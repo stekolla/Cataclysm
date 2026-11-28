@@ -775,9 +775,9 @@ TEST_CASE("tacoma_nurse_projects", "[npc][mission][tacoma]") {
     CHECK(doctors == 1);
 }
 
-/// Follow the personal-story dialogue from introduction to resolution, including alternate
+/// Follow Tacoma's story dialogue from introduction to resolution, including alternate
 /// outcomes, missing evidence, and safeguards against taking a second reward.
-TEST_CASE("tacoma_personal_story_dialogue", "[npc][mission][tacoma]") {
+TEST_CASE("tacoma_story_dialogue", "[npc][mission][tacoma]") {
     auto& player = get_avatar();
     auto previous_avatar = avatar();
     std::swap(player, previous_avatar);
@@ -789,16 +789,21 @@ TEST_CASE("tacoma_personal_story_dialogue", "[npc][mission][tacoma]") {
     auto& overmap = ACTIVE_OVERMAP_BUFFER;
     const auto location = player.abs_omt_pos();
     const auto target = location + point_rel_omt(1, 0);
+    const auto regional_target = location + point_rel_omt(8, 0);
     const auto old_terrain = overmap.ter(target);
+    const auto old_regional_terrain = overmap.ter(regional_target);
     auto visibility = std::vector<std::pair<tripoint_abs_omt, bool>>();
-    for (auto y = -1; y <= 1; ++y) {
-        for (auto x = -1; x <= 1; ++x) {
-            const auto tile = target + point_rel_omt(x, y);
-            visibility.emplace_back(tile, overmap.seen(tile));
+    for (const auto& center : {target, regional_target}) {
+        for (auto y = -1; y <= 1; ++y) {
+            for (auto x = -1; x <= 1; ++x) {
+                const auto tile = center + point_rel_omt(x, y);
+                visibility.emplace_back(tile, overmap.seen(tile));
+            }
         }
     }
     const auto restore_overmap = on_out_of_scope([&] {
         overmap.ter_set(target, old_terrain);
+        overmap.ter_set(regional_target, old_regional_terrain);
         for (const auto& [tile, seen] : visibility) { overmap.set_seen(tile, seen); }
     });
 
@@ -890,6 +895,102 @@ TEST_CASE("tacoma_personal_story_dialogue", "[npc][mission][tacoma]") {
         CHECK(ruth.has_amount(itype_id("tacoma_keene_records"), 1) == records);
         CHECK(player.charges_of(itype_id("tacoma_keene_bean_seed")) == 10);
         CHECK(find_reply("TALK_RANCH_FARMER_1_GRANDFATHER", "Do you think") == d.responses.end());
+    }
+    SECTION("Barton evidence can be reported with or without the survivor's account") {
+        auto& rhea = spawn_npc(player.bub_pos() + point(2, 0), "ranch_scavenger_1");
+        auto& lyle = spawn_npc(player.bub_pos() + point(3, 0), "tacoma_lyle");
+        overmap.ter_set(regional_target, oter_id("tacoma_hoist_works_north"));
+        d.beta = &rhea;
+        CHECK(find_reply("TALK_RANCH_SCAVENGER_1_RISK", "Is somebody") == d.responses.end());
+        player.set_value("npctalk_var_tacoma_depot_open", "yes");
+        const auto offer = speak("TALK_RANCH_SCAVENGER_1_RISK", "Is somebody");
+        speak(offer.c_str(), "Mark Barton");
+        REQUIRE(player.get_active_missions().size() == 1);
+        CHECK(player.get_active_missions().front()->get_target() == regional_target);
+        CHECK(find_reply("TALK_RANCH_SCAVENGER_1", "I have the foreman's") == d.responses.end());
+        player.i_add(item::spawn("tacoma_hoist_docket"));
+        const auto confront = GENERATE(false, true);
+        if (confront) {
+            d.beta = &lyle;
+            const auto statement = speak("TALK_TACOMA_LYLE", "Your note says");
+            speak(statement.c_str(), "I'll tell her");
+        }
+        d.beta = &rhea;
+        const auto report = speak("TALK_RANCH_SCAVENGER_1", "I have the foreman's");
+        CHECK((find_reply(report.c_str(), "Let him give") != d.responses.end()) == confront);
+        const auto trust = rhea.op_of_u.trust;
+        speak(report.c_str(), confront ? "Let him give" : "File the docket");
+        CHECK(player.get_active_missions().empty());
+        CHECK(rhea.op_of_u.trust == trust + (confront ? 2 : 1));
+        CHECK(player.amount_of(itype_id("tacoma_barton_goggles")) == 1);
+        CHECK(find_reply("TALK_RANCH_SCAVENGER_1", "I have the foreman's") == d.responses.end());
+    }
+
+    SECTION("Calvin requires all three tallies before offering harvest terms") {
+        auto& dale = spawn_npc(player.bub_pos() + point(2, 0), "ranch_farmer_2");
+        auto& joan = spawn_npc(player.bub_pos() + point(3, 0), "ranch_crop_overseer");
+        auto& calvin = spawn_npc(player.bub_pos() + point(4, 0), "ranch_foreman");
+        auto& owen = spawn_npc(player.bub_pos() + point(5, 0), "evac_merchant");
+        overmap.ter_set(target, oter_id("ranch_camp_67_north"));
+        player.set_value("npctalk_var_tacoma_fields_prepared", "yes");
+        d.beta = &dale;
+        const auto complaint = speak("TALK_RANCH_FARMER_2_SHARES", "Has anything");
+        speak(complaint.c_str(), "I'll ask Joan");
+        d.beta = &joan;
+        const auto field = speak("TALK_RANCH_CROP_OVERSEER", "Dale says");
+        speak(field.c_str(), "I'll take a copy");
+        d.beta = &calvin;
+        const auto costs = speak("TALK_RANCH_FOREMAN", "Can I see what");
+        speak(costs.c_str(), "I'll put that");
+        CHECK(find_reply("TALK_RANCH_FOREMAN", "I can account") == d.responses.end());
+        d.beta = &owen;
+        const auto receipt = speak("TALK_EVAC_MERCHANT", "What does Tacoma owe");
+        speak(receipt.c_str(), "I need a copy");
+        d.beta = &calvin;
+        const auto terms = speak("TALK_RANCH_FOREMAN", "I can account");
+        const auto split = GENERATE(false, true);
+        speak(terms.c_str(), split ? "Set aside one" : "Keep both");
+        CHECK(find_reply("TALK_RANCH_FOREMAN", "I can account") == d.responses.end());
+        d.beta = &dale;
+        CHECK(find_reply("TALK_RANCH_FARMER_2", "How did that harvest") != d.responses.end());
+    }
+
+    SECTION("Owen restocks Tacoma staples only after the Alder agreement") {
+        const auto restore_turn = restore_on_out_of_scope(calendar::turn);
+        auto& joan = spawn_npc(player.bub_pos() + point(2, 0), "ranch_crop_overseer");
+        auto& calvin = spawn_npc(player.bub_pos() + point(3, 0), "ranch_foreman");
+        auto& inez = spawn_npc(player.bub_pos() + point(4, 0), "tacoma_gate_keeper");
+        auto& owen = spawn_npc(player.bub_pos() + point(5, 0), "evac_merchant");
+        overmap.ter_set(regional_target, oter_id("tacoma_weigh_station_north"));
+        player.set_value("npctalk_var_tacoma_fields_prepared", "yes");
+        owen.shop_restock();
+        const auto wheat = itype_id("seed_wheat");
+        CHECK(owen.charges_of(wheat) == 0);
+        d.beta = &joan;
+        const auto lead = speak("TALK_RANCH_CROP_OVERSEER", "Are the new rows");
+        speak(lead.c_str(), "I'll ask Calvin");
+        d.beta = &calvin;
+        const auto offer = speak("TALK_RANCH_FOREMAN", "Joan says there is");
+        speak(offer.c_str(), "Mark Alder");
+        REQUIRE(player.get_active_missions().size() == 1);
+        CHECK(player.get_active_missions().front()->get_target() == regional_target);
+        d.beta = &owen;
+        CHECK(find_reply("TALK_EVAC_MERCHANT", "Inez can open") == d.responses.end());
+        d.beta = &inez;
+        const auto terms = speak("TALK_TACOMA_ROUTE_KEEPER", "Tacoma wants");
+        speak(terms.c_str(), "Tacoma can supply");
+        d.beta = &owen;
+        const auto agree = speak("TALK_EVAC_MERCHANT", "Inez can open");
+        speak(agree.c_str(), "Confirm the trial");
+        CHECK(player.get_active_missions().empty());
+        CHECK(find_reply("TALK_EVAC_MERCHANT", "Inez can open") == d.responses.end());
+        owen.shop_restock();
+        CHECK(owen.charges_of(wheat) == 0);
+        calendar::turn += 3_days * get_option<float>("RESTOCK_DELAY_MULT");
+        owen.shop_restock();
+        CHECK(owen.charges_of(wheat) == 8);
+        CHECK(owen.has_amount(itype_id("crowbar"), 1));
+        CHECK(joan.myclass == npc_class_id("NC_TACOMA_CROP_MERCHANT"));
     }
 }
 

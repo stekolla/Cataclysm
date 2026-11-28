@@ -1,0 +1,251 @@
+[
+  {
+    "type": "overmap_terrain",
+    "id": "tacoma_hoist_works",
+    "name": "Barton hoist works",
+    "sym": "H",
+    "color": "light_gray",
+    "see_cost": 2
+  },
+  {
+    "type": "overmap_special",
+    "id": "Barton Hoist Works",
+    "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "tacoma_hoist_works_north" } ],
+    "locations": [ "field" ],
+    "city_distance": [ 4, -1 ],
+    "occurrences": [ 0, 1 ],
+    "flags": [ "CLASSIC", "GLOBALLY_UNIQUE" ]
+  },
+  {
+    "type": "GENERIC",
+    "id": "tacoma_hoist_docket",
+    "name": { "str": "marked lifting docket" },
+    "description": "On the back of a load sheet, Mo has written 'one drive unit, no load until all three sign.' Under it, in another hand: 'Move it out while they're checking the west doors. My truck, my price. - Lyle.'",
+    "weight": "70 g",
+    "volume": "50 ml",
+    "material": [ "paper" ],
+    "symbol": "?",
+    "color": "white",
+    "flags": [ "MISSION_ITEM", "TRADER_AVOID" ]
+  },
+  {
+    "type": "ARMOR",
+    "id": "tacoma_barton_goggles",
+    "copy-from": "goggles_welding",
+    "looks_like": "goggles_welding",
+    "name": { "str_sp": "Barton flip-shade goggles" },
+    "description": "Heavy welding goggles from the Barton hoist works. Somebody engraved three names along the brow so the next shift would know who left them there."
+  },
+  {
+    "type": "npc",
+    "id": "tacoma_lyle",
+    "name_unique": "Lyle Dennett",
+    "name_suffix": "Scavenger",
+    "gender": "male",
+    "class": "NC_SCAVENGER",
+    "attitude": 0,
+    "mission": 3,
+    "chat": "TALK_TACOMA_LYLE",
+    "faction": "tacoma_commune"
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "tacoma_hoist_works",
+    "object": {
+      "fill_ter": "t_region_groundcover",
+      "set": [
+        { "square": "terrain", "id": "t_concrete", "x": 1, "y": 2, "x2": 22, "y2": 22 },
+        { "square": "terrain", "id": "t_floor", "x": 3, "y": 3, "x2": 20, "y2": 17 },
+        { "line": "terrain", "id": "t_wall_metal", "x": 3, "y": 3, "x2": 20, "y2": 3 },
+        { "line": "terrain", "id": "t_wall_metal", "x": 3, "y": 3, "x2": 3, "y2": 17 },
+        { "line": "terrain", "id": "t_wall_metal", "x": 20, "y": 3, "x2": 20, "y2": 17 },
+        { "line": "terrain", "id": "t_wall_metal", "x": 3, "y": 17, "x2": 20, "y2": 17 },
+        { "line": "terrain", "id": "t_wall_metal", "x": 3, "y": 7, "x2": 12, "y2": 7 },
+        { "line": "terrain", "id": "t_wall_metal", "x": 12, "y": 3, "x2": 12, "y2": 12 },
+        { "point": "terrain", "id": "t_door_metal_c", "x": 7, "y": 3 },
+        { "point": "terrain", "id": "t_door_metal_c", "x": 9, "y": 7 },
+        { "point": "terrain", "id": "t_door_metal_c", "x": 20, "y": 13 },
+        { "line": "terrain", "id": "t_floor", "x": 6, "y": 17, "x2": 9, "y2": 17 },
+        { "line": "terrain", "id": "t_chainfence", "x": 13, "y": 20, "x2": 22, "y2": 20 },
+        { "point": "terrain", "id": "t_chaingate_c", "x": 19, "y": 20 },
+        { "line": "furniture", "id": "f_rack", "x": 14, "y": 5, "x2": 18, "y2": 5 },
+        { "line": "furniture", "id": "f_rack", "x": 14, "y": 9, "x2": 18, "y2": 9 },
+        { "point": "furniture", "id": "f_desk", "x": 6, "y": 5 },
+        { "point": "furniture", "id": "f_rubble", "x": 9, "y": 15 }
+      ],
+      "place_graffiti": [
+        { "text": "CHALK: Mo and Anya at west doors. Nobody moves the drive until we have a clean lane.", "x": 10, "y": 14 },
+        {
+          "text": "A drag mark begins at the empty mounting bolts and bends toward the loading apron.",
+          "x": 17,
+          "y": 12
+        },
+        { "text": "BARTON WORKS. Shift board: lift team, shipping office, west doors.", "x": 5, "y": 4 }
+      ],
+      "place_item": [
+        { "item": "tacoma_hoist_docket", "x": 6, "y": 5 },
+        { "item": "rope_6", "x": 16, "y": 5 },
+        { "item": "wrench", "x": 17, "y": 9 }
+      ],
+      "place_monster": [
+        { "monster": "mon_zombie_tough", "x": 8, "y": 14 },
+        { "monster": "mon_zombie", "x": 5, "y": 15 },
+        { "monster": "mon_zombie_fat", "x": 16, "y": 11 }
+      ],
+      "place_npcs": [ { "class": "tacoma_lyle", "x": 20, "y": 22 } ]
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TACOMA_THIRD_MAN",
+    "name": "The Third Man",
+    "description": "Find out what ended Rhea's expedition to the Barton hoist works. Look for records at the site, then confront Lyle or take the evidence straight to Rhea.",
+    "goal": "MGOAL_CONDITION",
+    "goal_condition": { "not": { "u_has_var": "tacoma_third_man_outcome", "value": "" } },
+    "difficulty": 4,
+    "value": 0,
+    "start": {
+      "assign_mission_target": {
+        "om_terrain": "tacoma_hoist_works",
+        "om_special": "Barton Hoist Works",
+        "min_distance": 8,
+        "search_range": 70,
+        "z": 0
+      }
+    }
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_SCAVENGER_1_RISK",
+    "responses": [
+      {
+        "text": "Is somebody out there now?",
+        "topic": "TALK_TACOMA_THIRD_MAN_OFFER",
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_depot_open", "value": "yes" },
+            { "u_has_var": "tacoma_third_man_outcome", "value": "" },
+            { "not": { "u_has_mission": "MISSION_TACOMA_THIRD_MAN" } }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_THIRD_MAN_OFFER",
+    "dynamic_line": "Mo, Anya, Lyle. Three went to Barton for a hoist drive. Lyle made it to the road and radioed that the dead got the other two. Then he walked right back to the works. He never asked me to send help. I'd like you to find out why, without dragging another crew into whatever happened.",
+    "responses": [
+      {
+        "text": "Mark Barton. I'll check what they left behind.",
+        "topic": "TALK_RANCH_SCAVENGER_1",
+        "effect": { "assign_mission": "MISSION_TACOMA_THIRD_MAN" }
+      },
+      { "text": "I won't take that on.", "topic": "TALK_RANCH_SCAVENGER_1" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_LYLE",
+    "dynamic_line": {
+      "u_has_var": "tacoma_lyle_statement",
+      "value": "yes",
+      "yes": "I can wait here. For once I know that's the job.",
+      "no": "There's nothing left in there worth going back for. If you see Rhea, tell her I said that."
+    },
+    "responses": [
+      {
+        "text": "Your note says you planned to move the drive while they were out of the way. What happened at the doors?",
+        "topic": "TALK_TACOMA_LYLE_STATEMENT",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_TACOMA_THIRD_MAN" },
+            { "u_has_item": "tacoma_hoist_docket" },
+            { "not": { "u_has_var": "tacoma_lyle_statement", "value": "yes" } }
+          ]
+        }
+      },
+      { "text": "I'll be going.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_LYLE_STATEMENT",
+    "dynamic_line": "I started the truck before they were clear. The noise brought the dead down on the doors. Mo waved for me to wait. I didn't. I came back because I wanted to tell myself I'd gone for help. Rhea can have the drive, but I don't want her telling the next crew it was the truck's fault.",
+    "responses": [
+      {
+        "text": "I'll tell her what you told me. Sit tight.",
+        "topic": "TALK_TACOMA_LYLE",
+        "effect": { "u_add_var": "tacoma_lyle_statement", "value": "yes" }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_SCAVENGER_1",
+    "responses": [
+      {
+        "text": "I have the foreman's docket from Barton.",
+        "topic": "TALK_TACOMA_THIRD_MAN_REPORT",
+        "condition": { "and": [ { "u_has_mission": "MISSION_TACOMA_THIRD_MAN" }, { "u_has_item": "tacoma_hoist_docket" } ] }
+      },
+      {
+        "text": "Have you sent another crew back to Barton?",
+        "topic": "TALK_TACOMA_THIRD_MAN_AFTERMATH",
+        "condition": { "not": { "u_has_var": "tacoma_third_man_outcome", "value": "" } }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_THIRD_MAN_REPORT",
+    "dynamic_line": {
+      "u_has_var": "tacoma_lyle_statement",
+      "value": "yes",
+      "yes": "He gave you the part he left out over the radio. I can put him in front of the crew and make him say it again, or bar him from field runs. I'm not putting him behind a wheel either way.",
+      "no": "This proves he tried to take the drive himself. It doesn't tell me why he left the doors. You can still ask him. If you can't get to him, I can work with what you've got."
+    },
+    "responses": [
+      {
+        "text": "Let him give the account himself and make it right on depot duty.",
+        "condition": { "u_has_var": "tacoma_lyle_statement", "value": "yes" },
+        "success": {
+          "topic": "TALK_TACOMA_THIRD_MAN_AFTERMATH",
+          "opinion": { "trust": 2 },
+          "effect": [
+            { "u_sell_item": "tacoma_hoist_docket" },
+            { "u_add_var": "tacoma_third_man_outcome", "value": "testimony" },
+            { "finish_mission": "MISSION_TACOMA_THIRD_MAN", "success": true },
+            { "u_buy_item": "tacoma_barton_goggles" }
+          ]
+        }
+      },
+      {
+        "text": "File the docket and keep him off the crew. Don't send anybody after him on my account.",
+        "success": {
+          "topic": "TALK_TACOMA_THIRD_MAN_AFTERMATH",
+          "opinion": { "trust": 1 },
+          "effect": [
+            { "u_sell_item": "tacoma_hoist_docket" },
+            { "u_add_var": "tacoma_third_man_outcome", "value": "barred" },
+            { "finish_mission": "MISSION_TACOMA_THIRD_MAN", "success": true },
+            { "u_buy_item": "tacoma_barton_goggles" }
+          ]
+        }
+      },
+      { "text": "Hold off. I don't have the whole story yet.", "topic": "TALK_RANCH_SCAVENGER_1" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_THIRD_MAN_AFTERMATH",
+    "dynamic_line": {
+      "u_has_var": "tacoma_third_man_outcome",
+      "value": "testimony",
+      "yes": "Not yet. First Lyle tells the crew what happened, and we decide whether we ever need that drive. Mo had spare goggles in his kit. I'd rather somebody use them than put another name on a shelf.",
+      "no": "No. I crossed Lyle off the field roster and wrote down why. The next crew gets to know before I ask them to ride with anybody. Take the old Barton goggles from Mo's kit. He'd have wanted somebody to use them."
+    },
+    "responses": [ { "text": "Thanks, Rhea.", "topic": "TALK_RANCH_SCAVENGER_1" } ]
+  }
+]

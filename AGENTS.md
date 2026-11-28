@@ -13,6 +13,8 @@
   `count - 1` to an item's default charges; a container reward uses the specified quantity.
 - For an unbound mission (`assign_mission`), keep NPC-specific item exchanges in the
   resolving dialogue. Mission end effects otherwise address a placeholder NPC.
+- Put `npc_class` variants after their base class in the same file. Forward class
+  inheritance may not resolve in time for dialogue effects.
 - Choose the smallest relevant validation route. Run one build at a time; rebuild only when
   inputs change or a failure requires it. Reuse the browser game built by the Wasm test suite
   for manual checks. If the user objects to waiting, ask before starting another long build

@@ -1,0 +1,196 @@
+[
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SHARE_DALE",
+    "dynamic_line": "I hauled seventeen sacks to the store. At supper I saw ten on the books and nothing under workers' shares. I'm not saying Calvin stole seven sacks. I'm saying I couldn't tell you where they went, and I'm the one who carried them.",
+    "responses": [
+      {
+        "text": "I'll ask Joan, Calvin, and Owen to show me what they counted.",
+        "topic": "TALK_RANCH_FARMER_2",
+        "effect": { "u_add_var": "tacoma_share_open", "value": "yes" },
+        "condition": { "not": { "u_has_var": "tacoma_share_open", "value": "yes" } }
+      },
+      { "text": "That's between you and Calvin for now.", "topic": "TALK_RANCH_FARMER_2" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SHARE_JOAN",
+    "dynamic_line": "Seventeen came in wet. Three went on screens for seed and four spoiled before we could dry them. Ten sound sacks went to Calvin. I never sent him the scrap of paper with the other seven. I figured I'd be the only one who needed to know.",
+    "responses": [
+      {
+        "text": "I'll take a copy of the field tally.",
+        "topic": "TALK_RANCH_CROP_OVERSEER",
+        "effect": { "u_add_var": "tacoma_share_joan", "value": "yes" }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SHARE_CALVIN",
+    "dynamic_line": "Six fed the camp; two are waiting for Owen. I've held the other two for the next stretch of bad weather. I promised a cut of what was left after costs, but I never told anybody who got to decide what a cost was. Turns out that meant me.",
+    "responses": [
+      {
+        "text": "I'll put that beside the other tallies.",
+        "topic": "TALK_RANCH_FOREMAN",
+        "effect": { "u_add_var": "tacoma_share_calvin", "value": "yes" }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SHARE_OWEN",
+    "dynamic_line": "Two sacks is what we agreed on. I have the receipt for the seed and belts we sent this spring. I need Tacoma to send something back or I can't make a case for the next delivery. I don't need to decide what their crew eats.",
+    "responses": [
+      {
+        "text": "I need a copy of the agreed two-sack payment, not a new contract.",
+        "topic": "TALK_EVAC_MERCHANT",
+        "effect": { "u_add_var": "tacoma_share_owen", "value": "yes" }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SHARE_TERMS",
+    "dynamic_line": "Seven never made it to the store. Eight are spoken for. The last two are still ours to decide about. If I post every line alongside Joan's next tally, nobody has to take my word for it. But are we splitting those two or putting them away?",
+    "responses": [
+      {
+        "text": "Set aside one for bad weather and divide one among the crew. Review the split at the next weighing.",
+        "success": {
+          "topic": "TALK_TACOMA_SHARE_CALVIN_DONE",
+          "opinion": { "trust": 1 },
+          "effect": [
+            { "u_add_var": "tacoma_share_terms", "value": "split" },
+            { "mapgen_update": "tacoma_post_harvest_split", "om_terrain": "ranch_camp_67", "search_range": 12 }
+          ]
+        }
+      },
+      {
+        "text": "Keep both in reserve, but let the crew choose when to open it. Make their share the first line at the next weighing.",
+        "success": {
+          "topic": "TALK_TACOMA_SHARE_CALVIN_DONE",
+          "opinion": { "trust": 1 },
+          "effect": [
+            { "u_add_var": "tacoma_share_terms", "value": "reserve" },
+            { "mapgen_update": "tacoma_post_harvest_reserve", "om_terrain": "ranch_camp_67", "search_range": 12 }
+          ]
+        }
+      },
+      { "text": "Let me think about it.", "topic": "TALK_RANCH_FOREMAN" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SHARE_CALVIN_DONE",
+    "dynamic_line": "I'll put the numbers by the office. Joan can bring her field tally and Dale can read mine without asking for the key. If the next crop comes in wet, at least we'll all be arguing about the same sacks.",
+    "responses": [ { "text": "Let Dale know when they're up.", "topic": "TALK_RANCH_FOREMAN" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SHARE_DALE_DONE",
+    "dynamic_line": {
+      "u_has_var": "tacoma_share_terms",
+      "value": "split",
+      "yes": "We split one sack by the scales. I took my portion home instead of eating it on the walk back. First time in a while I could say what I'd earned before the day was over.",
+      "no": "We haven't opened the reserve. But yesterday Calvin asked us before he moved it. That's not quite a share you can carry home. It's more than a promise nobody can find."
+    },
+    "responses": [ { "text": "See what the next weighing brings.", "topic": "TALK_RANCH_FARMER_2" } ]
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "tacoma_post_harvest_split",
+    "object": {
+      "place_graffiti": [
+        {
+          "text": "HARVEST TALLY: 17 in. 3 seed, 4 spoiled, 6 kitchen, 2 Refugee Center. Of the last 2, one to the crew and one to reserve. Review at the next weighing.",
+          "x": 17,
+          "y": 13
+        }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "tacoma_post_harvest_reserve",
+    "object": {
+      "place_graffiti": [
+        {
+          "text": "HARVEST TALLY: 17 in. 3 seed, 4 spoiled, 6 kitchen, 2 Refugee Center. The crew decides when to use the last 2. List their share first at the next weighing.",
+          "x": 17,
+          "y": 13
+        }
+      ]
+    }
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FARMER_2_SHARES",
+    "responses": [
+      {
+        "text": "Has anything actually come up short?",
+        "topic": "TALK_TACOMA_SHARE_DALE",
+        "condition": {
+          "and": [ { "u_has_var": "tacoma_fields_prepared", "value": "yes" }, { "u_has_var": "tacoma_share_terms", "value": "" } ]
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FARMER_2",
+    "responses": [
+      {
+        "text": "How did that harvest agreement turn out?",
+        "topic": "TALK_TACOMA_SHARE_DALE_DONE",
+        "condition": { "not": { "u_has_var": "tacoma_share_terms", "value": "" } }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_CROP_OVERSEER",
+    "responses": [
+      {
+        "text": "Dale says seven sacks are missing from the tally.",
+        "topic": "TALK_TACOMA_SHARE_JOAN",
+        "condition": { "and": [ { "u_has_var": "tacoma_share_open", "value": "yes" }, { "u_has_var": "tacoma_share_terms", "value": "" } ] }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_EVAC_MERCHANT",
+    "responses": [
+      {
+        "text": "What does Tacoma owe for the spring deliveries?",
+        "topic": "TALK_TACOMA_SHARE_OWEN",
+        "condition": { "and": [ { "u_has_var": "tacoma_share_open", "value": "yes" }, { "u_has_var": "tacoma_share_terms", "value": "" } ] }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FOREMAN",
+    "responses": [
+      {
+        "text": "Can I see what you deducted for operating costs?",
+        "topic": "TALK_TACOMA_SHARE_CALVIN",
+        "condition": { "and": [ { "u_has_var": "tacoma_share_open", "value": "yes" }, { "u_has_var": "tacoma_share_terms", "value": "" } ] }
+      },
+      {
+        "text": "I can account for all seventeen sacks. Let's talk about the last two.",
+        "topic": "TALK_TACOMA_SHARE_TERMS",
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_share_calvin", "value": "yes" },
+            { "u_has_var": "tacoma_share_joan", "value": "yes" },
+            { "u_has_var": "tacoma_share_owen", "value": "yes" },
+            { "u_has_var": "tacoma_share_terms", "value": "" }
+          ]
+        }
+      }
+    ]
+  }
+]

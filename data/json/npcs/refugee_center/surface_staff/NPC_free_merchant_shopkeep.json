@@ -66,7 +66,11 @@
         "generator_7500w": { "retail_percent": 175 },
         "helmet_larmor": { "purchase_percent": 15 },
         "boots_larmor": { "purchase_percent": 15 },
-        "gauntlets_larmor": { "purchase_percent": 15 }
+        "gauntlets_larmor": { "purchase_percent": 15 },
+        "seed_wheat": { "retail_percent": 210 },
+        "seed_beans": { "retail_percent": 210 },
+        "dry_beans": { "retail_percent": 210 },
+        "flour": { "retail_percent": 210 }
       }
     },
     "skills": [
@@ -79,6 +83,12 @@
       { "skill": "speech", "bonus": { "rng": [ 3, 5 ] } },
       { "skill": "barter", "bonus": { "rng": [ 3, 5 ] } }
     ]
+  },
+  {
+    "type": "npc_class",
+    "id": "NC_EVAC_SHOPKEEP_TACOMA",
+    "copy-from": "NC_EVAC_SHOPKEEP",
+    "shopkeeper_item_group": "owen_hardware_with_tacoma_stock"
   },
   {
     "type": "item_group",
@@ -223,7 +233,12 @@
   {
     "id": "TALK_EVAC_MERCHANT_TRADE_STOCK",
     "type": "talk_topic",
-    "dynamic_line": "Hardware, mostly: tools, building supplies, and spare parts. I don't deal in guns or ammunition. If you've got food to sell, talk to Ruth Calder in the back.",
+    "dynamic_line": {
+      "u_has_var": "tacoma_surplus_agreement",
+      "value": "yes",
+      "yes": "Hardware, mostly. I also carry a little of Tacoma's flour, beans, and seed now. If you've got food to sell, talk to Ruth Calder in the back.",
+      "no": "Hardware, mostly: tools, building supplies, and spare parts. I don't deal in guns or ammunition. If you've got food to sell, talk to Ruth Calder in the back."
+    },
     "responses": [ { "text": "Good to know.", "topic": "TALK_NONE" } ]
   },
   {

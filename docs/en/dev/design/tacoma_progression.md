@@ -56,6 +56,22 @@ These stories are independent of construction and of one another:
   second cache. The seed tin is required and the planting book is optional. Ruth
   shares ten Keene bean seeds.
 
+## Regional stories
+
+- **The Third Man:** Ask Rhea about the risks of a run after the depot opens.
+  Barton has a separate entrance to the shipping office; killing its occupants is
+  not an objective. The lifting docket can stand on its own or support Lyle's
+  account. The two resolutions affect Rhea's trust and award the Barton goggles.
+- **A Fair Share:** After the fields are ready, ask Dale about the workers' shares.
+  Compare the field, camp, and Refugee Center tallies in any order. Calvin posts
+  whichever compromise the player proposes. It does not change construction costs
+  or add a standing wage system.
+- **The First Surplus:** After the fields are ready, ask Joan about the yield.
+  Calvin marks the closed Alder scale lane; Inez offers two ways to open it.
+  Once Owen confirms, the lane is cleared and he carries small lots of staple
+  seeds, flour, and beans from his next normal restock. His hardware inventory
+  remains. Tacoma offers larger seed lots, more varieties, and farm supplies.
+
 ## Save compatibility
 
 Validate on a fresh game. Already-generated Tacoma tiles and partially completed or

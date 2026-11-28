@@ -209,7 +209,7 @@ TEST_CASE("tacoma_phase_two_map_updates", "[mapgen][tacoma]") {
 
 /// The personal-story sites exist before accepting work. Repairs and quarantine remove
 /// the relevant hazard without erasing the surrounding fence or food store.
-TEST_CASE("tacoma_personal_story_sites", "[mapgen][tacoma]") {
+TEST_CASE("tacoma_story_sites", "[mapgen][tacoma]") {
     const auto static_npcs = override_option("STATIC_NPC", "false");
     const auto restore_mapgen = restore_on_out_of_scope(disable_mapgen);
     disable_mapgen = false;
@@ -258,6 +258,28 @@ TEST_CASE("tacoma_personal_story_sites", "[mapgen][tacoma]") {
             site.i_at(point_omt_ms(11, 20)).only_item().typeId() == itype_id("tacoma_keene_seeds"));
         CHECK(site.i_at(point_omt_ms(17, 7)).only_item().typeId()
               == itype_id("tacoma_keene_records"));
+    }
+
+    SECTION("Barton evidence is reachable through the separate shipping office") {
+        reset();
+        auto works = mapgendata(site, mapgendata::dummy_settings);
+        REQUIRE(run_mapgen_func("tacoma_hoist_works", works));
+        CHECK(site.ter(point_omt_ms(7, 3)) == ter_id("t_door_metal_c"));
+        CHECK(site.ter(point_omt_ms(12, 5)) == ter_id("t_wall_metal"));
+        CHECK(
+            site.i_at(point_omt_ms(6, 5)).only_item().typeId() == itype_id("tacoma_hoist_docket"));
+    }
+
+    SECTION("Alder agreement clears the truck lane without removing the surrounding fence") {
+        reset();
+        auto station = mapgendata(site, mapgendata::dummy_settings);
+        REQUIRE(run_mapgen_func("tacoma_weigh_station", station));
+        REQUIRE(site.ter(point_omt_ms(12, 15)) == ter_id("t_chaingate_c"));
+        REQUIRE(site.furn(point_omt_ms(12, 16)) == furn_id("f_rubble"));
+        REQUIRE(run_mapgen_update_func("tacoma_open_alder_lane", station));
+        CHECK(site.ter(point_omt_ms(12, 15)) == ter_id("t_pavement"));
+        CHECK(site.furn(point_omt_ms(12, 16)) == furn_id("f_null"));
+        CHECK(site.ter(point_omt_ms(8, 15)) == ter_id("t_chainfence"));
     }
 }
 

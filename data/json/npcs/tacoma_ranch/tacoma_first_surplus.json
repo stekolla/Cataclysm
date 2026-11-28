@@ -1,0 +1,249 @@
+[
+  {
+    "type": "overmap_terrain",
+    "id": "tacoma_weigh_station",
+    "name": "Alder weigh station",
+    "sym": "W",
+    "color": "light_gray",
+    "see_cost": 2
+  },
+  {
+    "type": "overmap_special",
+    "id": "Alder Weigh Station",
+    "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "tacoma_weigh_station_north" } ],
+    "connections": [ { "point": [ 0, -1, 0 ], "connection": "local_road" }, { "point": [ 0, 1, 0 ], "connection": "local_road" } ],
+    "locations": [ "field" ],
+    "city_distance": [ 3, -1 ],
+    "occurrences": [ 0, 1 ],
+    "flags": [ "CLASSIC", "GLOBALLY_UNIQUE" ]
+  },
+  {
+    "type": "npc",
+    "id": "tacoma_gate_keeper",
+    "name_unique": "Inez Shaw",
+    "name_suffix": "Road Steward",
+    "gender": "female",
+    "class": "NC_SCAVENGER",
+    "attitude": 0,
+    "mission": 3,
+    "chat": "TALK_TACOMA_ROUTE_KEEPER",
+    "faction": "no_faction"
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "tacoma_weigh_station",
+    "object": {
+      "fill_ter": "t_region_groundcover",
+      "set": [
+        { "square": "terrain", "id": "t_pavement", "x": 9, "y": 0, "x2": 14, "y2": 23 },
+        { "square": "terrain", "id": "t_floor", "x": 2, "y": 7, "x2": 7, "y2": 13 },
+        { "line": "terrain", "id": "t_wall_wood", "x": 2, "y": 7, "x2": 7, "y2": 7 },
+        { "line": "terrain", "id": "t_wall_wood", "x": 2, "y": 7, "x2": 2, "y2": 13 },
+        { "line": "terrain", "id": "t_wall_wood", "x": 7, "y": 7, "x2": 7, "y2": 13 },
+        { "line": "terrain", "id": "t_wall_wood", "x": 2, "y": 13, "x2": 7, "y2": 13 },
+        { "point": "terrain", "id": "t_door_c", "x": 7, "y": 10 },
+        { "line": "terrain", "id": "t_chainfence", "x": 0, "y": 15, "x2": 23, "y2": 15 },
+        { "line": "terrain", "id": "t_chaingate_c", "x": 9, "y": 15, "x2": 14, "y2": 15 },
+        { "line": "furniture", "id": "f_rubble", "x": 10, "y": 16, "x2": 13, "y2": 16 },
+        { "point": "furniture", "id": "f_counter", "x": 4, "y": 9 }
+      ],
+      "place_graffiti": [
+        {
+          "text": "HEAVY LOADS: bridge OUT. Use scale lane by arrangement. Ask Inez before moving any markers.",
+          "x": 9,
+          "y": 12
+        }
+      ],
+      "place_npcs": [ { "class": "tacoma_gate_keeper", "x": 5, "y": 10 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "tacoma_open_alder_lane",
+    "object": {
+      "set": [
+        { "line": "terrain", "id": "t_pavement", "x": 9, "y": 15, "x2": 14, "y2": 15 },
+        { "line": "furniture", "id": "f_null", "x": 10, "y": 16, "x2": 13, "y2": 16 }
+      ],
+      "place_graffiti": [ { "text": "ALDER SCALE LANE. Walking speed. Loaded trucks wait for the other end to clear.", "x": 9, "y": 12 } ]
+    }
+  },
+  {
+    "type": "item_group",
+    "id": "owen_hardware_with_tacoma_stock",
+    "subtype": "collection",
+    "entries": [
+      { "group": "NC_EVAC_SHOPKEEP_misc" },
+      { "item": "seed_wheat", "charges": 8 },
+      { "item": "seed_beans", "charges": 8 },
+      { "item": "dry_beans", "charges": 4 },
+      { "item": "flour", "charges": 4 }
+    ]
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TACOMA_FIRST_SURPLUS",
+    "name": "The First Surplus",
+    "description": "Open a route for Tacoma's surplus. Discuss a service-lane agreement with Inez at Alder weigh station and confirm it with Owen Mercer at the Refugee Center.",
+    "goal": "MGOAL_CONDITION",
+    "goal_condition": { "u_has_var": "tacoma_surplus_agreement", "value": "yes" },
+    "difficulty": 3,
+    "value": 0,
+    "start": {
+      "assign_mission_target": {
+        "om_terrain": "tacoma_weigh_station",
+        "om_special": "Alder Weigh Station",
+        "min_distance": 5,
+        "search_range": 48,
+        "reveal_radius": 1,
+        "z": 0
+      }
+    },
+    "end": { "update_mapgen": { "mapgen_update_id": "tacoma_open_alder_lane" } }
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_CROP_OVERSEER",
+    "responses": [
+      {
+        "text": "Are the new rows producing enough to send anything out?",
+        "topic": "TALK_TACOMA_SURPLUS_JOAN",
+        "condition": {
+          "and": [ { "u_has_var": "tacoma_fields_prepared", "value": "yes" }, { "u_has_var": "tacoma_surplus_agreement", "value": "" } ]
+        }
+      },
+      {
+        "text": "What are you sending down to the Center?",
+        "topic": "TALK_TACOMA_SURPLUS_JOAN_DONE",
+        "condition": { "u_has_var": "tacoma_surplus_agreement", "value": "yes" }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SURPLUS_JOAN",
+    "dynamic_line": "There's flour and beans we can spare now, after setting aside enough to sow. One pickup load, not a promise for the whole year. Ask Calvin where he's going to drive it. The bridge has been out since the rain.",
+    "responses": [
+      {
+        "text": "I'll ask Calvin about the road.",
+        "topic": "TALK_RANCH_CROP_OVERSEER",
+        "effect": { "u_add_var": "tacoma_surplus_ready", "value": "yes" }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FOREMAN",
+    "responses": [
+      {
+        "text": "Joan says there is a load to spare. How would you get it to Owen?",
+        "topic": "TALK_TACOMA_SURPLUS_CALVIN",
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_surplus_ready", "value": "yes" },
+            { "u_has_var": "tacoma_surplus_agreement", "value": "" },
+            { "not": { "u_has_mission": "MISSION_TACOMA_FIRST_SURPLUS" } }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SURPLUS_CALVIN",
+    "dynamic_line": "Inez keeps the Alder scales. There is a dry service lane, but they shut it after loaded trucks chewed up the shoulder. We can spare hands to clear the rubbled stretch or lumber for lane markers and foot traffic. Find out what she'll accept. Owen needs to agree before we send anybody.",
+    "responses": [
+      {
+        "text": "Mark Alder. I'll see what terms she wants.",
+        "topic": "TALK_RANCH_FOREMAN",
+        "effect": { "assign_mission": "MISSION_TACOMA_FIRST_SURPLUS" }
+      },
+      { "text": "Let me think about it.", "topic": "TALK_RANCH_FOREMAN" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_ROUTE_KEEPER",
+    "dynamic_line": "You can walk around the gate. If somebody told you it was all right to drive over the ditch, tell them I have their axle by the shed.",
+    "responses": [
+      {
+        "text": "Tacoma wants to use the scale lane. What do you need to open it?",
+        "topic": "TALK_TACOMA_ROUTE_TERMS",
+        "condition": { "u_has_mission": "MISSION_TACOMA_FIRST_SURPLUS" }
+      },
+      { "text": "I'll stay off the shoulder.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_ROUTE_TERMS",
+    "dynamic_line": "Someone has to move that rubble. After that I need a way to make drivers wait for a clear lane. Tacoma can send a crew and I'll take the first watch. Or I can get my neighbors on the rubble if you bring lumber for a separate walker path and the Center sends somebody with each load.",
+    "responses": [
+      {
+        "text": "Tacoma can clear the lane. We'll tell the drivers to wait for your signal.",
+        "topic": "TALK_TACOMA_ROUTE_KEEPER",
+        "effect": { "u_add_var": "tacoma_route_terms", "value": "crew" }
+      },
+      {
+        "text": "Tacoma can supply lumber for the footpath. Ask the Center to bring a spotter.",
+        "topic": "TALK_TACOMA_ROUTE_KEEPER",
+        "effect": { "u_add_var": "tacoma_route_terms", "value": "lumber" }
+      },
+      { "text": "I'll come back when I have an answer.", "topic": "TALK_TACOMA_ROUTE_KEEPER" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_EVAC_MERCHANT",
+    "responses": [
+      {
+        "text": "Inez can open the Alder lane for Tacoma's first surplus.",
+        "topic": "TALK_TACOMA_SURPLUS_OWEN",
+        "condition": {
+          "and": [ { "u_has_mission": "MISSION_TACOMA_FIRST_SURPLUS" }, { "not": { "u_has_var": "tacoma_route_terms", "value": "" } } ]
+        }
+      },
+      {
+        "text": "How did the Tacoma delivery work out?",
+        "topic": "TALK_TACOMA_SURPLUS_OWEN_DONE",
+        "condition": { "u_has_var": "tacoma_surplus_agreement", "value": "yes" }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SURPLUS_OWEN",
+    "dynamic_line": {
+      "u_has_var": "tacoma_route_terms",
+      "value": "crew",
+      "yes": "Tacoma clears the rubble and Inez directs traffic? I'll make sure nobody from here tries to jump the queue. We'll buy a limited load and see what sells.",
+      "no": "Lumber for the walking path and a spotter from us. I can send somebody with each load. We'll buy a limited load and see what sells."
+    },
+    "responses": [
+      {
+        "text": "Confirm the trial delivery. Tacoma keeps control of what it can spare.",
+        "topic": "TALK_TACOMA_SURPLUS_OWEN_DONE",
+        "effect": [
+          { "npc_change_class": "NC_EVAC_SHOPKEEP_TACOMA" },
+          { "u_add_var": "tacoma_surplus_agreement", "value": "yes" },
+          { "finish_mission": "MISSION_TACOMA_FIRST_SURPLUS", "success": true }
+        ]
+      },
+      { "text": "Hold off a little longer.", "topic": "TALK_EVAC_MERCHANT" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SURPLUS_OWEN_DONE",
+    "dynamic_line": "Check my shelves after the next restock. I'll carry a little of the flour, dry beans, and staple seed. If you want more than that or want to choose your varieties, you still need to go to Joan.",
+    "responses": [ { "text": "I'll check back.", "topic": "TALK_EVAC_MERCHANT" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SURPLUS_JOAN_DONE",
+    "dynamic_line": "Owen gets what fits on two shelves, not the next planting. I've marked the loads we're willing to sell. Anyone who wants more can come out here and talk to me.",
+    "responses": [ { "text": "Sounds like a start.", "topic": "TALK_RANCH_CROP_OVERSEER" } ]
+  }
+]
