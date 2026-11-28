@@ -13,6 +13,14 @@ This guide explains how to format and lint code in Cataclysm.
 | Markdown        | dprint              | `build-scripts/fmt.sh docs`  |
 | Lua             | dprint              | `build-scripts/fmt.sh lua`   |
 
+On pushes to `main` and pull requests, CI selects the relevant formatters from the changed files.
+It checks changed C++ and game JSON files and uses the existing dprint configs for Markdown and
+Lua. A formatter config or implementation change checks that formatter's full scope.
+
+CI builds the browser game for changes to game code, data, or browser assets, and runs fast Linux
+tests for changes to game code, data, or tests. Shared build and CI changes, an unavailable Git
+diff, and manual dispatch run all checks. There are no scheduled runs.
+
 ## C++ Formatting
 
 Top-level `src/*.cpp` and `src/*.h` files use [astyle](http://astyle.sourceforge.net/). Most other C++ files use [clang-format](https://clang.llvm.org/docs/ClangFormat.html). Formatter fixtures are left unchanged.

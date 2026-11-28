@@ -7,6 +7,7 @@ cd "$repo_root"
 usage() {
     cat >&2 <<'USAGE'
 usage: build-scripts/fmt.sh [--all|cpp [--all|files...]|json [--all|files...]|docs|lua]
+       build-scripts/fmt.sh {--ci-plan|--ci-check} {<base-commit>|--all}
 USAGE
 }
 
@@ -17,6 +18,15 @@ case "${1:-}" in
     --all)
         mode=all
         shift
+        ;;
+    --ci-plan|--ci-check)
+        if (( $# != 2 )); then
+            usage
+            exit 2
+        fi
+        mode="$1"
+        base="$2"
+        shift 2
         ;;
     cpp|json|docs|lua)
         mode="$1"
@@ -65,29 +75,118 @@ format_docs=false
 format_lua=false
 stage_files=()
 
+select_file() {
+    local file="${1#./}"
+    case "$file" in
+        *.cpp|*.h|*.hpp)
+            cpp_files+=( "$file" )
+            ;;
+        *.json)
+            if [[ "$file" == data/names/* || "$file" == .vscode/* ]]; then
+                return 0
+            fi
+            json_files+=( "$file" )
+            ;;
+        *.md)
+            format_docs=true
+            ;;
+        *.lua)
+            format_lua=true
+            ;;
+        *)
+            return 0
+            ;;
+    esac
+    if [[ "$mode" == staged ]]; then
+        stage_files+=( "$file" )
+    fi
+}
+
+if [[ "$mode" == --ci-* ]]; then
+    all_cpp=false
+    all_json=false
+    if [[ "$base" == --all ]]; then
+        all_cpp=true
+        all_json=true
+        format_docs=true
+        format_lua=true
+    else
+        paths=$(mktemp)
+        trap 'rm -f -- "$paths"' EXIT
+        git diff --no-renames --name-only -z "$base" HEAD -- > "$paths"
+        while IFS= read -r -d '' file; do
+            case "$file" in
+                .astylerc|.clang-format|build-scripts/format-cpp.sh)
+                    all_cpp=true
+                    ;;
+                build-scripts/format-json.sh|scripts/format/*)
+                    all_json=true
+                    ;;
+                dprint-docs.json)
+                    format_docs=true
+                    ;;
+                dprint.json)
+                    format_lua=true
+                    ;;
+                build-scripts/fmt.sh)
+                    all_cpp=true
+                    all_json=true
+                    format_docs=true
+                    format_lua=true
+                    ;;
+            esac
+            # CI checks the same JSON tree as --all, rather than editor or tool metadata.
+            if [[ -f "$file" && ! -L "$file" && ( "$file" != *.json || "$file" == data/* ) ]]; then
+                select_file "$file"
+            fi
+        done < "$paths"
+    fi
+
+    cpp=false
+    json=false
+    dprint_needed=false
+    if [[ "$all_cpp" == true || ${cpp_files[0]+set} ]]; then cpp=true; fi
+    if [[ "$all_json" == true || ${json_files[0]+set} ]]; then json=true; fi
+    if [[ "$format_docs" == true || "$format_lua" == true ]]; then dprint_needed=true; fi
+    if [[ "$mode" == --ci-plan ]]; then
+        printf 'json=%s\ndprint=%s\n' "$json" "$dprint_needed"
+        if [[ "$all_cpp" == true ]]; then
+            build-scripts/format-cpp.sh --ci-plan
+        elif [[ "$cpp" == true ]]; then
+            build-scripts/format-cpp.sh --ci-plan "${cpp_files[@]}"
+        else
+            printf 'astyle=false\nclang_format=false\n'
+        fi
+        exit 0
+    fi
+
+    if [[ "$format_docs" == true ]]; then
+        dprint check --config dprint-docs.json --allow-no-files
+    fi
+    if [[ "$format_lua" == true ]]; then
+        dprint check --allow-no-files
+    fi
+    if [[ "$all_cpp" == true ]]; then
+        build-scripts/format-cpp.sh
+    elif [[ "$cpp" == true ]]; then
+        build-scripts/format-cpp.sh "${cpp_files[@]}"
+    fi
+    if [[ "$json" == true ]]; then
+        ccache --zero-stats
+        if [[ "$all_json" == true ]]; then
+            build-scripts/format-json.sh
+        else
+            build-scripts/format-json.sh "${json_files[@]}"
+        fi
+        ccache --show-stats
+    fi
+    git diff --exit-code
+    exit 0
+fi
+
 if [[ "$mode" == staged ]]; then
     while IFS= read -r -d '' file; do
-        file="${file#./}"
-        case "$file" in
-            *.cpp|*.h|*.hpp)
-                cpp_files+=( "$file" )
-                stage_files+=( "$file" )
-                ;;
-            *.json)
-                if [[ "$file" != data/names/* && "$file" != .vscode/* ]]; then
-                    json_files+=( "$file" )
-                    stage_files+=( "$file" )
-                fi
-                ;;
-            *.md)
-                format_docs=true
-                stage_files+=( "$file" )
-                ;;
-            *.lua)
-                format_lua=true
-                stage_files+=( "$file" )
-                ;;
-        esac
+        select_file "$file"
     done < <(git diff --cached --name-only --diff-filter=ACMR -z)
 fi
 

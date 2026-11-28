@@ -16,10 +16,36 @@ permissions:
   contents: read
 
 env:
-  CATA_DOCKER_IMAGE: cataclysm-bn-build-env:ci
+  CATA_DOCKER_IMAGE: cataclysm-build-env:ci
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      base: ${{ steps.classify.outputs.base }}
+      astyle: ${{ steps.classify.outputs.astyle }}
+      clang_format: ${{ steps.classify.outputs.clang_format }}
+      json: ${{ steps.classify.outputs.json }}
+      dprint: ${{ steps.classify.outputs.dprint }}
+      wasm: ${{ steps.classify.outputs.wasm }}
+      linux: ${{ steps.classify.outputs.linux }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || github.event_name == 'workflow_dispatch' && 1 || 0 }}
+          persist-credentials: false
+      - name: Classify changes
+        id: classify
+        shell: bash
+        env:
+          BASE: ${{ github.event.before }}
+        run: bash build-scripts/ci-changes.sh
+
   formatting:
+    needs: changes
+    if: >-
+      needs.changes.outputs.dprint == 'true' || needs.changes.outputs.astyle == 'true' ||
+      needs.changes.outputs.clang_format == 'true' || needs.changes.outputs.json == 'true'
     runs-on: ubuntu-24.04
     env:
       CCACHE_DIR: ${{ github.workspace }}/out/formatter-ccache
@@ -28,15 +54,33 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          fetch-depth: ${{ needs.changes.outputs.base == '--all' && 1 || github.event_name == 'pull_request' && 2 || 0 }}
           persist-credentials: false
-      - name: Install formatters
+      - name: Install dprint
+        if: needs.changes.outputs.dprint == 'true'
+        run: npm install --global dprint@0.47.5
+      - name: Install native formatter tools
+        if: >-
+          needs.changes.outputs.astyle == 'true' || needs.changes.outputs.clang_format == 'true' ||
+          needs.changes.outputs.json == 'true'
+        env:
+          ASTYLE: ${{ needs.changes.outputs.astyle }}
+          CLANG_FORMAT: ${{ needs.changes.outputs.clang_format }}
+          JSON: ${{ needs.changes.outputs.json }}
         run: |
+          packages=()
+          if [[ "$ASTYLE" == true ]]; then packages+=(astyle); fi
+          if [[ "$CLANG_FORMAT" == true ]]; then packages+=(pipx); fi
+          if [[ "$JSON" == true ]]; then packages+=(ccache cmake ninja-build g++-14); fi
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends astyle ccache cmake ninja-build g++-14 pipx
+          sudo apt-get install -y --no-install-recommends "${packages[@]}"
+      - name: Install clang-format
+        if: needs.changes.outputs.clang_format == 'true'
+        run: |
           pipx install clang-format==22.1.8
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          npm install --global dprint@0.47.5
       - name: Cache JSON formatter compiler outputs
+        if: needs.changes.outputs.json == 'true'
         uses: actions/cache@v5
         with:
           path: out/formatter-ccache
@@ -45,14 +89,13 @@ jobs:
             formatter-ccache-${{ runner.os }}-${{ runner.arch }}-gcc14-
       - name: Check formatting
         env:
+          BASE: ${{ needs.changes.outputs.base }}
           CXX: g++-14
-        run: |
-          ccache --zero-stats
-          build-scripts/fmt.sh --all
-          git diff --exit-code
-          ccache --show-stats
+        run: bash build-scripts/fmt.sh --ci-check "$BASE"
 
   build:
+    needs: changes
+    if: needs.changes.outputs.wasm == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -84,6 +127,8 @@ jobs:
           '
 
   fast-tests:
+    needs: changes
+    if: needs.changes.outputs.linux == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5

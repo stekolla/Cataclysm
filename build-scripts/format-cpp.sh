@@ -6,6 +6,11 @@ cd "$repo_root"
 
 clang_format_sources=()
 astyle_sources=()
+plan=false
+if [[ "${1:-}" == --ci-plan ]]; then
+    plan=true
+    shift
+fi
 
 append_source() {
     local file="${1#"$repo_root/"}"
@@ -44,6 +49,15 @@ else
                -o -path 'tests/catch' -o -path 'scripts/clang-tidy-plugin/test' \) -prune -o \
             -type f \( -name '*.cpp' -o -name '*.h' -o -name '*.hpp' \) -print0
     )
+fi
+
+if [[ "$plan" == true ]]; then
+    astyle=false
+    clang_format=false
+    if [[ ${astyle_sources[0]+set} ]]; then astyle=true; fi
+    if [[ ${clang_format_sources[0]+set} ]]; then clang_format=true; fi
+    printf 'astyle=%s\nclang_format=%s\n' "$astyle" "$clang_format"
+    exit 0
 fi
 
 if (( ${#clang_format_sources[@]} > 0 )); then
