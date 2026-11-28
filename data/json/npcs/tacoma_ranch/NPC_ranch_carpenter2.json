@@ -20,6 +20,27 @@
       { "text": "Have you always worked in construction?", "topic": "TALK_RANCH_CONSTRUCTION_2_JOB" },
       { "text": "What's Samir like to work with?", "topic": "TALK_RANCH_CONSTRUCTION_2_SAMIR" },
       { "text": "What's the best thing you've built here?", "topic": "TALK_RANCH_CONSTRUCTION_2_WORK" },
+      {
+        "text": "I went out to look at your brace.",
+        "topic": "TALK_TACOMA_CARPENTERS_BRACE",
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_west_fence_visited", "value": "yes" },
+            { "not": { "u_has_var": "tacoma_west_fence_resolution", "value": "helped" } },
+            { "not": { "u_has_var": "tacoma_west_fence_resolution", "value": "told_samir" } }
+          ]
+        }
+      },
+      {
+        "text": "Is the brace holding?",
+        "topic": "TALK_TACOMA_CARPENTERS_AFTERMATH",
+        "condition": {
+          "or": [
+            { "u_has_var": "tacoma_west_fence_resolution", "value": "helped" },
+            { "u_has_var": "tacoma_west_fence_resolution", "value": "told_samir" }
+          ]
+        }
+      },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
   },
@@ -36,7 +57,21 @@
     "type": "talk_topic",
     "id": "TALK_RANCH_CONSTRUCTION_2_EXPERIENCE",
     "dynamic_line": "I assembled a desk once. Only had three screws left over. Look, I said I had more experience than I did, and now I check every measurement twice because somebody's going to sleep under this work. I'd rather you remembered the second part.",
-    "responses": [ { "text": "I'll remember it.", "topic": "TALK_RANCH_CONSTRUCTION_2" } ]
+    "responses": [
+      {
+        "text": "Is there something you're worried about right now?",
+        "topic": "TALK_TACOMA_CARPENTERS_SECRET",
+        "condition": {
+          "not": {
+            "or": [
+              { "u_has_mission": "MISSION_TACOMA_INSPECT_WEST_FENCE" },
+              { "u_has_var": "tacoma_west_fence_visited", "value": "yes" }
+            ]
+          }
+        }
+      },
+      { "text": "I'll remember it.", "topic": "TALK_RANCH_CONSTRUCTION_2" }
+    ]
   },
   {
     "type": "talk_topic",

@@ -207,6 +207,60 @@ TEST_CASE("tacoma_phase_two_map_updates", "[mapgen][tacoma]") {
     CHECK(fields.furn(existing_crop) == furn_id("f_plant_seed"));
 }
 
+/// The personal-story sites exist before accepting work. Repairs and quarantine remove
+/// the relevant hazard without erasing the surrounding fence or food store.
+TEST_CASE("tacoma_personal_story_sites", "[mapgen][tacoma]") {
+    const auto static_npcs = override_option("STATIC_NPC", "false");
+    const auto restore_mapgen = restore_on_out_of_scope(disable_mapgen);
+    disable_mapgen = false;
+    auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
+    auto site = mapgen_constructor(buffer);
+    const auto location = tripoint_abs_omt(12, 13, 0);
+    const auto reset = [&] {
+        site.reset_scratch_omt(location, ter_id("t_dirt"), furn_id("f_null"), trap_id("tr_null"));
+    };
+
+    SECTION("West fence") {
+        reset();
+        auto fence = mapgendata(site, mapgendata::dummy_settings);
+        const auto brace = point_omt_ms(2, 12);
+        REQUIRE(run_mapgen_func("ranch_camp_64", fence));
+        REQUIRE(site.ter(brace) == ter_id("t_tacoma_fence_loose_brace"));
+        REQUIRE(run_mapgen_update_func("tacoma_repair_west_fence", fence));
+        CHECK(site.ter(brace) == ter_id("t_fence_barbed"));
+        CHECK(site.ter(point_omt_ms(2, 11)) == ter_id("t_fence_barbed"));
+    }
+
+    SECTION("Grain store") {
+        reset();
+        auto store = mapgendata(site, mapgendata::dummy_settings);
+        const auto sacks = point_omt_ms(10, 13);
+        const auto ledger = point_omt_ms(12, 10);
+        const auto provisions = point_omt_ms(9, 10);
+        REQUIRE(run_mapgen_func("ranch_camp_62", store));
+        REQUIRE(site.furn(sacks) == furn_id("f_tacoma_grain_sacks"));
+        REQUIRE(site.i_at(ledger).only_item().typeId() == itype_id("tacoma_grain_manifest"));
+        const auto provisions_type = site.i_at(provisions).only_item().typeId();
+        REQUIRE(run_mapgen_update_func("tacoma_quarantine_grain", store));
+        CHECK(site.furn(sacks) == furn_id("f_null"));
+        CHECK(site.furn(provisions) == furn_id("f_rack_wood"));
+        CHECK(site.i_at(provisions).only_item().typeId() == provisions_type);
+    }
+
+    SECTION("Keene smallholding") {
+        reset();
+        auto farm = mapgendata(site, mapgendata::dummy_settings);
+        REQUIRE(run_mapgen_func("keene_smallholding", farm));
+        CHECK(site.furn(point_omt_ms(9, 4)) == furn_id("f_crate_o"));
+        CHECK(site.i_at(point_omt_ms(9, 4)).empty());
+        CHECK(site.furn(point_omt_ms(11, 20)) == furn_id("f_crate_o"));
+        CHECK(
+            site.i_at(point_omt_ms(11, 20)).only_item().typeId() == itype_id("tacoma_keene_seeds"));
+        CHECK(site.i_at(point_omt_ms(17, 7)).only_item().typeId()
+              == itype_id("tacoma_keene_records"));
+    }
+}
+
 /// The finished ward and physician furnishings must not replace the original dispensary.
 TEST_CASE("tacoma_clinic_map_updates", "[mapgen][tacoma]") {
     const auto static_npcs = override_option("STATIC_NPC", "false");

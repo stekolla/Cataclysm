@@ -19,7 +19,24 @@
       { "text": "How did you end up farming?", "topic": "TALK_RANCH_FARMER_1_JOB" },
       { "text": "What's in the notebook?", "topic": "TALK_RANCH_FARMER_1_NOTES" },
       { "text": "Who helps you with the crops?", "topic": "TALK_RANCH_FARMER_1_MARTA" },
+      {
+        "text": "Have you noticed anyone feeling ill after the communal meals?",
+        "topic": "TALK_TACOMA_GRAIN_CLUE_RUTH",
+        "condition": {
+          "or": [ { "u_has_mission": "MISSION_TACOMA_BITTER_HARVEST" }, { "u_has_var": "tacoma_grain_withdrawn", "value": "yes" } ]
+        }
+      },
       { "text": "What would a good year here look like?", "topic": "TALK_RANCH_FARMER_1_FUTURE" },
+      {
+        "text": "I found your grandfather's seed tin.",
+        "topic": "TALK_TACOMA_LAST_SEEDS_RETURN",
+        "condition": { "and": [ { "u_has_mission": "MISSION_TACOMA_LAST_SEEDS" }, { "u_has_item": "tacoma_keene_seeds" } ] }
+      },
+      {
+        "text": "Did you find a place for the old beans?",
+        "topic": "TALK_TACOMA_LAST_SEEDS_AFTERMATH",
+        "condition": { "u_has_var": "tacoma_keene_seeds_returned", "value": "yes" }
+      },
       { "text": "I'd like to hire your services.", "topic": "TALK_RANCH_FARMER_1_HIRE" },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
@@ -43,7 +60,18 @@
     "type": "talk_topic",
     "id": "TALK_RANCH_FARMER_1_GRANDFATHER",
     "dynamic_line": "Pole beans tall enough to hide in. I'd eat the little ones raw and put the empty pods back in his basket. He saved seed every year, in envelopes with the date and how the plants had done. I wish I'd asked him more about that part.",
-    "responses": [ { "text": "You remember more than you think.", "topic": "TALK_RANCH_FARMER_1" } ]
+    "responses": [
+      {
+        "text": "Do you think any of those envelopes might still be at the farm?",
+        "topic": "TALK_TACOMA_LAST_SEEDS_OFFER",
+        "condition": {
+          "not": {
+            "or": [ { "u_has_mission": "MISSION_TACOMA_LAST_SEEDS" }, { "u_has_var": "tacoma_keene_seeds_returned", "value": "yes" } ]
+          }
+        }
+      },
+      { "text": "You remember more than you think.", "topic": "TALK_RANCH_FARMER_1" }
+    ]
   },
   {
     "type": "talk_topic",

@@ -29,6 +29,21 @@
       { "text": "What's your job here?", "topic": "TALK_RANCH_FOREMAN_JOB" },
       { "text": "What takes priority right now?", "topic": "TALK_RANCH_FOREMAN_PRIORITIES" },
       { "text": "How are the crews getting on?", "topic": "TALK_RANCH_FOREMAN_CREWS" },
+      {
+        "text": "Did anything change in the kitchen before Marta got sick?",
+        "topic": "TALK_TACOMA_GRAIN_CLUE_CALVIN",
+        "condition": { "u_has_mission": "MISSION_TACOMA_BITTER_HARVEST" }
+      },
+      {
+        "text": "The receiving ledger says treated seed went into the kitchen bin.",
+        "topic": "TALK_TACOMA_GRAIN_LEDGER",
+        "condition": { "and": [ { "u_has_mission": "MISSION_TACOMA_BITTER_HARVEST" }, { "u_has_item": "tacoma_grain_manifest" } ] }
+      },
+      {
+        "text": "How are you checking deliveries now?",
+        "topic": "TALK_TACOMA_GRAIN_AFTERMATH_CALVIN",
+        "condition": { "u_has_var": "tacoma_grain_withdrawn", "value": "yes" }
+      },
       { "text": "I'd like to hear about the development projects.", "topic": "TALK_RANCH_FOREMAN_PROJECTS" },
       {
         "text": "Where can I find that many planks?",

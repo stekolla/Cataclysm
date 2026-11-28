@@ -596,6 +596,7 @@
         { "item": "birdfood", "x": [ 62, 64 ], "y": 5, "amount": [ 0, 1 ], "repeat": [ 3, 6 ] },
         { "item": "stepladder", "x": 65, "y": 5 }
       ],
+      "place_terrain": [ { "ter": "t_tacoma_fence_loose_brace", "x": 2, "y": 36 } ],
       "place_npcs": [
         { "class": "ranch_crop_overseer", "x": 61, "y": 12 },
         { "class": "ranch_farmer_1", "x": 60, "y": 14 },
@@ -737,7 +738,8 @@
         ".....................................................................%..",
         ".....................................................................%.."
       ],
-      "palettes": [ "ranch_camp" ]
+      "palettes": [ "ranch_camp" ],
+      "place_nested": [ { "chunks": [ "tacoma_grain_store" ], "x": 31, "y": 8 } ]
     }
   },
   {

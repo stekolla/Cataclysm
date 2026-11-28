@@ -1,0 +1,201 @@
+[
+  {
+    "type": "overmap_terrain",
+    "id": "keene_smallholding",
+    "name": "overgrown smallholding",
+    "sym": "f",
+    "color": "light_green",
+    "see_cost": 2
+  },
+  {
+    "type": "overmap_special",
+    "id": "Keene Smallholding",
+    "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "keene_smallholding_north" } ],
+    "locations": [ "field" ],
+    "city_distance": [ 5, -1 ],
+    "city_sizes": [ 0, 12 ],
+    "occurrences": [ 0, 1 ],
+    "flags": [ "CLASSIC", "FARM", "GLOBALLY_UNIQUE" ]
+  },
+  {
+    "type": "GENERIC",
+    "id": "tacoma_keene_seeds",
+    "name": { "str": "Keene family seed tin" },
+    "description": "A dented biscuit tin packed with folded envelopes. Their labels record the year, the bed, and which plants stood up to a late frost. A packet the size of your thumb says 'Ruth's good beans'.",
+    "weight": "500 g",
+    "volume": "750 ml",
+    "material": [ "steel" ],
+    "symbol": ";",
+    "color": "light_gray",
+    "flags": [ "MISSION_ITEM", "TRADER_AVOID" ]
+  },
+  {
+    "type": "GENERIC",
+    "id": "tacoma_keene_records",
+    "name": { "str": "Keene planting book" },
+    "description": "A ledger of planting dates and weather. Between two pages is a pressed bean flower and a drawing signed 'Ruth, age 8'. The last page lists a neighbor's address and how long the food in the car was meant to last.",
+    "weight": "125 g",
+    "volume": "200 ml",
+    "material": [ "paper" ],
+    "symbol": "?",
+    "color": "white",
+    "flags": [ "MISSION_ITEM", "TRADER_AVOID" ]
+  },
+  {
+    "type": "COMESTIBLE",
+    "id": "tacoma_keene_bean_seed",
+    "copy-from": "seed_beans",
+    "name": { "str_sp": "Keene bean seeds" },
+    "description": "Beans saved from the Keene family's garden. Ruth's grandfather kept seed from plants that held up after a late frost.",
+    "charges": 1
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "keene_smallholding",
+    "object": { "fill_ter": "t_region_groundcover", "place_nested": [ { "chunks": [ "keene_shed_and_cottage" ], "x": 4, "y": 2 } ] }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "keene_shed_and_cottage",
+    "object": {
+      "mapgensize": [ 16, 20 ],
+      "rows": [
+        "                ",
+        " wwwwww  wwwvww ",
+        " wR..rw  wE..Bw ",
+        " w*.*.*  w....w ",
+        " w.*..w  wtt..w ",
+        " ww+www  w..D.w ",
+        "   :     www+ww ",
+        "   ::::::::::   ",
+        "    :      :    ",
+        "    :      :    ",
+        " ######  ###### ",
+        " ######  ###### ",
+        "                ",
+        " ######  ###### ",
+        " ######  ###### ",
+        "                ",
+        "  VVVVVVVVVVVV  ",
+        "  V   :      V  ",
+        "  V   :C     V  ",
+        "  VVVVGVVVVVVV  "
+      ],
+      "terrain": {
+        "w": "t_wall_wood",
+        "v": "t_window_domestic",
+        "*": "t_floor",
+        ".": "t_floor",
+        "+": "t_door_c",
+        "R": "t_floor",
+        "r": "t_floor",
+        "E": "t_floor",
+        "B": "t_floor",
+        "t": "t_floor",
+        "D": "t_floor",
+        "C": "t_dirt",
+        "#": "t_dirtmound",
+        ":": "t_dirt",
+        "V": "t_splitrail_fence",
+        "G": "t_splitrail_fencegate_c"
+      },
+      "furniture": {
+        "*": "f_rubble",
+        "R": "f_rack_wood",
+        "r": "f_crate_o",
+        "E": "f_bookcase",
+        "B": "f_bed",
+        "t": "f_table",
+        "D": "f_dresser",
+        "C": "f_crate_o"
+      },
+      "place_item": [
+        { "item": "hoe", "x": 2, "y": 2 },
+        { "item": "tacoma_keene_records", "x": 13, "y": 5 },
+        { "item": "tacoma_keene_seeds", "x": 7, "y": 18 }
+      ],
+      "place_graffiti": [
+        {
+          "text": "The top shelf's soaked again. Good envelopes moved to the box past the bean rows. Ruth knows the gate that sticks.",
+          "x": 5,
+          "y": 2
+        },
+        { "text": "RUTH'S ROW. No picking until Grandpa says so.", "x": 1, "y": 13 }
+      ]
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TACOMA_LAST_SEEDS",
+    "name": "The Last Seeds",
+    "description": "Search the Keene smallholding for Ruth's grandfather's seed collection. Bring the tin to Ruth. His planting book is optional.",
+    "goal": "MGOAL_CONDITION",
+    "goal_condition": { "u_has_var": "tacoma_keene_seeds_returned", "value": "yes" },
+    "difficulty": 2,
+    "value": 0,
+    "start": {
+      "assign_mission_target": {
+        "om_terrain": "keene_smallholding",
+        "om_special": "Keene Smallholding",
+        "reveal_radius": 1,
+        "search_range": 150,
+        "z": 0
+      }
+    },
+    "end": { "effect": { "u_add_var": "tacoma_keene_seeds_returned", "value": "yes" } }
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_LAST_SEEDS_OFFER",
+    "dynamic_line": "I still remember the way there. I don't think he's coming back. I keep thinking there might be envelopes in the shed, though. It'd be nice to grow something I can recognize without reading the stake.",
+    "responses": [
+      {
+        "text": "Show me on the map. I'll see what survived.",
+        "topic": "TALK_RANCH_FARMER_1",
+        "effect": { "assign_mission": "MISSION_TACOMA_LAST_SEEDS" }
+      },
+      { "text": "I don't know when I'll get out that way.", "topic": "TALK_RANCH_FARMER_1" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_LAST_SEEDS_RETURN",
+    "dynamic_line": "I'd know that tin with my eyes closed. The lid always catches at the corner. Oh. He kept mine. I thought he gave me an empty packet so I wouldn't feel left out.",
+    "responses": [
+      {
+        "text": "His planting book was still there, too. Here.",
+        "topic": "TALK_TACOMA_LAST_SEEDS_AFTERMATH",
+        "condition": { "u_has_item": "tacoma_keene_records" },
+        "effect": [
+          { "u_sell_item": "tacoma_keene_seeds" },
+          { "u_sell_item": "tacoma_keene_records" },
+          { "u_buy_item": "tacoma_keene_bean_seed", "count": 10 },
+          { "u_add_var": "tacoma_keene_records_returned", "value": "yes" },
+          { "finish_mission": "MISSION_TACOMA_LAST_SEEDS", "success": true }
+        ]
+      },
+      {
+        "text": "Keep the tin, Ruth. See what comes up.",
+        "topic": "TALK_TACOMA_LAST_SEEDS_AFTERMATH",
+        "effect": [
+          { "u_sell_item": "tacoma_keene_seeds" },
+          { "u_buy_item": "tacoma_keene_bean_seed", "count": 10 },
+          { "finish_mission": "MISSION_TACOMA_LAST_SEEDS", "success": true }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_LAST_SEEDS_AFTERMATH",
+    "dynamic_line": {
+      "u_has_var": "tacoma_keene_records_returned",
+      "value": "yes",
+      "yes": "I can read his notes now without having to ask what a word means. I'm going to put a clean page in for this year. Take a few beans for your own row, if you have one.",
+      "no": "Joan gave me a row where it doesn't matter if nothing comes up. I'll keep notes just like he did. Take a few beans for your own row, if you have one."
+    },
+    "responses": [ { "text": "Let me know how that row goes.", "topic": "TALK_RANCH_FARMER_1" } ]
+  }
+]

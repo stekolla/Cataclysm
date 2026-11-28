@@ -41,8 +41,18 @@ disagree about whose work and needs should come first.
 - Calvin talks about what the bar changes even if the other projects are not complete.
   Joan discusses her expanded fields and Lou runs the full brewery when the bar opens.
 - Find Rhea at the site of the future depot. Talking about team equipment unlocks
-  Calvin's depot project; Rhea does not trade until it opens. Nina's concern, Eddie's
-  inexperience, Ruth's memories, and Dale's dispute are hooks, not active personal quests.
+  Calvin's depot project; Rhea does not trade until it opens.
+- Marta's illness leads to **The Bitter Harvest**. Ruth notices the pattern in who is
+  sick, Joan can rule out the local crop, and Calvin identifies the recent shipment.
+  Both disclosure choices withdraw the unsafe grain. Marta recovers, and the crew
+  adjusts its meal and receiving routines.
+- **The Carpenter's Secret** follows Eddie's admission that he is learning on the job.
+  The west fence has a visible faulty brace. The player can help Eddie correct it
+  directly or encourage him to ask Samir for help.
+- **The Last Seeds** grows out of Ruth's childhood memories. The seed tin is in a
+  separate cache beyond the ruined shed. Returning the planting book is optional.
+  Joan sets aside a trial row; Marta and Ruth discuss what to do with the first beans.
+- Dale's dispute is still a conversation, not an active quest.
 - Use a fresh game to verify the new first visit. Existing saves with already-generated
   Tacoma tiles or earlier construction progress aren't migrated. An old tile won't
   generate its newly placed residents, and completed field preparation won't add the new

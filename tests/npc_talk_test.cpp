@@ -775,6 +775,124 @@ TEST_CASE("tacoma_nurse_projects", "[npc][mission][tacoma]") {
     CHECK(doctors == 1);
 }
 
+/// Follow the personal-story dialogue from introduction to resolution, including alternate
+/// outcomes, missing evidence, and safeguards against taking a second reward.
+TEST_CASE("tacoma_personal_story_dialogue", "[npc][mission][tacoma]") {
+    auto& player = get_avatar();
+    auto previous_avatar = avatar();
+    std::swap(player, previous_avatar);
+    const auto restore_avatar = on_out_of_scope([&] { std::swap(player, previous_avatar); });
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    player.setID(g->assign_npc_id(), true);
+    g->faction_manager_ptr->create_if_needed();
+    auto& overmap = ACTIVE_OVERMAP_BUFFER;
+    const auto location = player.abs_omt_pos();
+    const auto target = location + point_rel_omt(1, 0);
+    const auto old_terrain = overmap.ter(target);
+    auto visibility = std::vector<std::pair<tripoint_abs_omt, bool>>();
+    for (auto y = -1; y <= 1; ++y) {
+        for (auto x = -1; x <= 1; ++x) {
+            const auto tile = target + point_rel_omt(x, y);
+            visibility.emplace_back(tile, overmap.seen(tile));
+        }
+    }
+    const auto restore_overmap = on_out_of_scope([&] {
+        overmap.ter_set(target, old_terrain);
+        for (const auto& [tile, seen] : visibility) { overmap.set_seen(tile, seen); }
+    });
+
+    auto d = dialogue();
+    d.alpha = &player;
+    const auto find_reply = [&](const char* topic, std::string_view text) {
+        d.gen_responses(talk_topic(topic));
+        return std::ranges::find_if(d.responses, [&](const auto& reply) {
+            return reply.truetext.translated().starts_with(text);
+        });
+    };
+    const auto speak = [&](const char* topic, std::string_view text) {
+        const auto response = find_reply(topic, text);
+        REQUIRE(response != d.responses.end());
+        return response->success.apply(d).id;
+    };
+
+    SECTION("Marta's illness") {
+        auto& marta = spawn_npc(player.bub_pos() + point(2, 0), "ranch_ill_1");
+        auto& calvin = spawn_npc(player.bub_pos() + point(3, 0), "ranch_foreman");
+        overmap.ter_set(target, oter_id("ranch_camp_62_north"));
+        d.beta = &marta;
+        const auto sickness = speak("TALK_RANCH_ILL_1_TACOMA", "Why haven't you");
+        speak(sickness.c_str(), "I wasn't going");
+        CHECK(player.get_active_missions().empty());
+        speak(sickness.c_str(), "I'll ask around");
+        const auto jobs = player.get_active_missions();
+        REQUIRE(jobs.size() == 1);
+        CHECK(jobs.front()->get_target() == target);
+        d.beta = &calvin;
+        CHECK(find_reply("TALK_RANCH_FOREMAN", "The receiving ledger") == d.responses.end());
+        player.i_add(item::spawn("tacoma_grain_manifest"));
+        const auto ledgers = speak("TALK_RANCH_FOREMAN", "The receiving ledger");
+        const auto disclose = GENERATE("Tell everyone", "Tell the cooks");
+        speak(ledgers.c_str(), disclose);
+        CHECK(player.get_active_missions().empty());
+        CHECK(player.charges_of(itype_id("FMCNote")) == 6);
+        CHECK_FALSE(player.has_amount(itype_id("tacoma_grain_manifest"), 1));
+        CHECK(calvin.has_amount(itype_id("tacoma_grain_manifest"), 1));
+        CHECK(find_reply("TALK_RANCH_FOREMAN", "The receiving ledger") == d.responses.end());
+        d.beta = &marta;
+        CHECK(find_reply("TALK_RANCH_ILL_1_TACOMA", "Why haven't you") == d.responses.end());
+    }
+
+    SECTION("Eddie's brace") {
+        auto& eddie = spawn_npc(player.bub_pos() + point(2, 0), "ranch_construction_2");
+        overmap.ter_set(target, oter_id("ranch_camp_64_north"));
+        d.beta = &eddie;
+        const auto secret = speak("TALK_RANCH_CONSTRUCTION_2_EXPERIENCE", "Is there something");
+        speak(secret.c_str(), "Mark it");
+        const auto jobs = player.get_active_missions();
+        REQUIRE(jobs.size() == 1);
+        REQUIRE(jobs.front()->get_target() == target);
+        jobs.front()->process();
+        CHECK(jobs.front()->in_progress());
+        player.setpos(player.bub_pos() + point(24, 0));
+        REQUIRE(player.abs_omt_pos() == target);
+        jobs.front()->process();
+        CHECK_FALSE(jobs.front()->in_progress());
+        const auto brace = speak("TALK_RANCH_CONSTRUCTION_2", "I went out");
+        CHECK(find_reply(brace.c_str(), "We can seat") == d.responses.end());
+        const auto help = GENERATE(false, true);
+        if (help) { player.set_skill_level(skill_id("fabrication"), 2); }
+        speak(brace.c_str(), help ? "We can seat" : "Tell Samir");
+        CHECK(player.charges_of(itype_id("FMCNote")) == (help ? 3 : 2));
+        CHECK(find_reply("TALK_RANCH_CONSTRUCTION_2", "I went out") == d.responses.end());
+        CHECK(find_reply("TALK_RANCH_CONSTRUCTION_2", "Is the brace holding") != d.responses.end());
+    }
+
+    SECTION("Ruth's seed tin") {
+        auto& ruth = spawn_npc(player.bub_pos() + point(2, 0), "ranch_farmer_1");
+        overmap.ter_set(target, oter_id("keene_smallholding_north"));
+        d.beta = &ruth;
+        const auto offer = speak("TALK_RANCH_FARMER_1_GRANDFATHER", "Do you think");
+        speak(offer.c_str(), "Show me on the map");
+        const auto jobs = player.get_active_missions();
+        REQUIRE(jobs.size() == 1);
+        CHECK(jobs.front()->get_target() == target);
+        CHECK(find_reply("TALK_RANCH_FARMER_1", "I found your grandfather") == d.responses.end());
+        player.i_add(item::spawn("tacoma_keene_seeds"));
+        const auto turn_in = speak("TALK_RANCH_FARMER_1", "I found your grandfather");
+        const auto records = GENERATE(false, true);
+        if (records) { player.i_add(item::spawn("tacoma_keene_records")); }
+        speak(turn_in.c_str(), records ? "His planting book" : "Keep the tin");
+        CHECK(player.get_active_missions().empty());
+        CHECK_FALSE(player.has_amount(itype_id("tacoma_keene_seeds"), 1));
+        CHECK_FALSE(player.has_amount(itype_id("tacoma_keene_records"), 1));
+        CHECK(ruth.has_amount(itype_id("tacoma_keene_seeds"), 1));
+        CHECK(ruth.has_amount(itype_id("tacoma_keene_records"), 1) == records);
+        CHECK(player.charges_of(itype_id("tacoma_keene_bean_seed")) == 10);
+        CHECK(find_reply("TALK_RANCH_FARMER_1_GRANDFATHER", "Do you think") == d.responses.end());
+    }
+}
+
 static const efftype_id effect_gave_quest_item("gave_quest_item");
 static const efftype_id effect_currently_busy("currently_busy");
 static const efftype_id effect_infection("infection");

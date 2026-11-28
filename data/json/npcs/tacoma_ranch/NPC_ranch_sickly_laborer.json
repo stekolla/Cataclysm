@@ -47,15 +47,29 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_ILL_1_RUTH",
-    "dynamic_line": "Ruth writes down every seed that goes in. I laughed until she could tell me exactly which beans came up when the others rotted. Now I give her the clean paper off the flour sacks.",
+    "dynamic_line": {
+      "u_has_var": "tacoma_keene_seeds_returned",
+      "value": "yes",
+      "yes": "Ruth asked whether I'd help her cook the first beans from her grandfather's tin. I said the first ones were hers to eat off the vine. She didn't know I knew about that.",
+      "no": "Ruth writes down every seed that goes in. I laughed until she could tell me exactly which beans came up when the others rotted. Now I give her the clean paper off the flour sacks."
+    },
     "responses": [ { "text": "Sounds like a good partnership.", "topic": "TALK_RANCH_ILL_1" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_ILL_1_TACOMA",
-    "dynamic_line": "I came because I wanted enough ground to grow what I cook. Turns out that also means cooking whatever grows. Lately I hand out dinner and tell people I already ate. It's easier than explaining why I didn't.",
+    "dynamic_line": {
+      "u_has_var": "tacoma_grain_withdrawn",
+      "value": "yes",
+      "yes": "I ate with the others instead of telling them I'd already had mine. Took it slow, but it stayed down. Tomorrow I'm making soup again. If we don't have enough grain, soup doesn't mind.",
+      "no": "I came because I wanted enough ground to grow what I cook. Turns out that also means cooking whatever grows. Lately I hand out dinner and tell people I already ate. It's easier than explaining why I didn't."
+    },
     "responses": [
-      { "text": "Why haven't you been eating?", "topic": "TALK_RANCH_ILL_1_SICK" },
+      {
+        "text": "Why haven't you been eating?",
+        "topic": "TALK_RANCH_ILL_1_SICK",
+        "condition": { "not": { "u_has_var": "tacoma_grain_withdrawn", "value": "yes" } }
+      },
       { "text": "I'll leave it there.", "topic": "TALK_RANCH_ILL_1" }
     ]
   },
@@ -63,6 +77,25 @@
     "type": "talk_topic",
     "id": "TALK_RANCH_ILL_1_SICK",
     "dynamic_line": "I feel sick after meals, mostly. I thought it was something I ate. Hard to ask around when you're the one who stirred the pot. And before you say it, I can still work.",
-    "responses": [ { "text": "I wasn't going to tell you otherwise.", "topic": "TALK_RANCH_ILL_1" } ]
+    "responses": [
+      {
+        "text": "I'll ask around quietly and take a look at the kitchen supplies.",
+        "topic": "TALK_RANCH_ILL_1",
+        "condition": { "not": { "u_has_mission": "MISSION_TACOMA_BITTER_HARVEST" } },
+        "effect": { "assign_mission": "MISSION_TACOMA_BITTER_HARVEST" }
+      },
+      {
+        "text": "If it's worse right after dinner, what went into the pot matters more than who stirred it.",
+        "topic": "TALK_TACOMA_GRAIN_MEDICAL",
+        "condition": { "u_has_skill": { "skill": "firstaid", "level": 2 } }
+      },
+      { "text": "I wasn't going to tell you otherwise.", "topic": "TALK_RANCH_ILL_1" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_GRAIN_MEDICAL",
+    "dynamic_line": "The new grain got here just before I started feeling like this. I didn't want to sound ungrateful; people went out of their way to bring it back. The kitchen keeps it east of the garage.",
+    "responses": [ { "text": "That gives me a place to start.", "topic": "TALK_RANCH_ILL_1_SICK" } ]
   }
 ]

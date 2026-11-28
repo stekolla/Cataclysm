@@ -121,6 +121,13 @@
     "type": "talk_topic",
     "dynamic_line": "If you want seed, I've got some to spare. If you want to tell me when to plant it, there are three people ahead of you.",
     "responses": [
+      {
+        "text": "What do you make of the trouble with the meals?",
+        "topic": "TALK_TACOMA_GRAIN_CLUE_JOAN",
+        "condition": {
+          "or": [ { "u_has_mission": "MISSION_TACOMA_BITTER_HARVEST" }, { "u_has_var": "tacoma_grain_withdrawn", "value": "yes" } ]
+        }
+      },
       { "text": "What do you do here?", "topic": "TALK_RANCH_CROP_OVERSEER_JOB" },
       { "text": "What do you wish Tacoma would do differently?", "topic": "TALK_RANCH_CROP_OVERSEER_CALVIN" },
       { "text": "How are the new growers doing?", "topic": "TALK_RANCH_CROP_OVERSEER_CREW" },
@@ -228,7 +235,12 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_CROP_OVERSEER_CREW",
-    "dynamic_line": "Ruth brings me a page of questions and leaves with two pages of answers, most of them her own. Dale wants to know where every sack is going. With those two around, I can go to bed without counting the seed sacks twice.",
+    "dynamic_line": {
+      "u_has_var": "tacoma_keene_seeds_returned",
+      "value": "yes",
+      "yes": "Ruth has a short row for her grandfather's beans. It isn't on the kitchen tally. If it comes up, we'll save a few envelopes for next year. If it doesn't, she won't owe anybody a thing.",
+      "no": "Ruth brings me a page of questions and leaves with two pages of answers, most of them her own. Dale wants to know where every sack is going. With those two around, I can go to bed without counting the seed sacks twice."
+    },
     "responses": [ { "text": "Sounds like a crew worth keeping.", "topic": "TALK_RANCH_CROP_OVERSEER" } ]
   },
   {

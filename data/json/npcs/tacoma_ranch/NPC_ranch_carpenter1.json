@@ -18,6 +18,17 @@
     "responses": [
       { "text": "Were you a builder before this?", "topic": "TALK_RANCH_CONSTRUCTION_1_ROOFS" },
       { "text": "How's Eddie getting on?", "topic": "TALK_RANCH_CONSTRUCTION_1_EDDIE" },
+      {
+        "text": "What makes a diagonal fence brace slip?",
+        "topic": "TALK_TACOMA_CARPENTERS_SAMIR",
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_west_fence_visited", "value": "yes" },
+            { "not": { "u_has_var": "tacoma_west_fence_resolution", "value": "helped" } },
+            { "not": { "u_has_var": "tacoma_west_fence_resolution", "value": "told_samir" } }
+          ]
+        }
+      },
       { "text": "I'll give you some room.", "topic": "TALK_DONE" }
     ]
   },
@@ -30,7 +41,12 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_CONSTRUCTION_1_EDDIE",
-    "dynamic_line": "He's good at telling three people whose turn it is to hold something. Less good at picking the right board. I've worked with men who wouldn't admit they'd cut a board short even after you showed them the gap. Eddie asks for another board. I'll take that.",
+    "dynamic_line": {
+      "u_has_var": "tacoma_west_fence_resolution",
+      "value": "told_samir",
+      "yes": "He told me about the brace before I'd noticed it. We reset it together. Next day he drew a picture of the footing so nobody else would do the same thing. Pinned it up with two nails, which is exactly the right number.",
+      "no": "He's good at telling three people whose turn it is to hold something. Less good at picking the right board. I've worked with men who wouldn't admit they'd cut a board short even after you showed them the gap. Eddie asks for another board. I'll take that."
+    },
     "responses": [ { "text": "I'll say hello if I see him.", "topic": "TALK_RANCH_CONSTRUCTION_1" } ]
   }
 ]

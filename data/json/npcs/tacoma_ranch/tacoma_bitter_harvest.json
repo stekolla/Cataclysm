@@ -1,0 +1,146 @@
+[
+  {
+    "type": "GENERIC",
+    "id": "tacoma_grain_manifest",
+    "name": { "str": "grain store receiving ledger" },
+    "description": "On the last page: 'Lot G-19: treated planting seed. Never mill for food.' On the same line, in different ink: 'Sacks torn. Combined in kitchen bin.'",
+    "weight": "95 g",
+    "volume": "150 ml",
+    "material": [ "paper" ],
+    "symbol": "?",
+    "color": "white",
+    "flags": [ "MISSION_ITEM", "TRADER_AVOID" ]
+  },
+  {
+    "type": "furniture",
+    "id": "f_tacoma_grain_sacks",
+    "copy-from": "f_rack_wood",
+    "looks_like": "f_rack_wood",
+    "name": "mixed grain sacks",
+    "description": "Several torn sacks slump against the kitchen grain bin. One corner is stamped G-19. Some of the kernels that escaped onto the boards are bright pink."
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "tacoma_grain_store",
+    "object": {
+      "mapgensize": [ 9, 9 ],
+      "rows": [
+        "         ",
+        " wwwwww  ",
+        " wtt.rw  ",
+        " w..www  ",
+        " w..w    ",
+        " wbsw    ",
+        " w+.w    ",
+        " wwwww   ",
+        "         "
+      ],
+      "terrain": { "w": "t_wall_wood", ".": "t_floor", "t": "t_floor", "r": "t_floor", "b": "t_floor", "s": "t_floor", "+": "t_door_c" },
+      "furniture": { "t": "f_rack_wood", "r": "f_desk", "b": "f_crate_c", "s": "f_tacoma_grain_sacks" },
+      "place_item": [
+        { "item": "flour", "x": 2, "y": 2 },
+        { "item": "dry_beans", "x": 3, "y": 2 },
+        { "item": "tacoma_grain_manifest", "x": 5, "y": 2 }
+      ],
+      "place_graffiti": [ { "text": "KITCHEN BIN. Refill from pallet, then sweep the spill.", "x": 2, "y": 5 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "tacoma_quarantine_grain",
+    "object": {
+      "set": [ { "point": "furniture", "id": "f_null", "x": 10, "y": 13 } ],
+      "place_graffiti": [ { "text": "BIN REMOVED. Do not use any grain marked G-19.", "x": 10, "y": 13 } ]
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TACOMA_BITTER_HARVEST",
+    "name": "The Bitter Harvest",
+    "description": "Find out what is making Marta and other Tacoma residents sick. Ask around or investigate the grain store and bring convincing evidence to Calvin.",
+    "goal": "MGOAL_CONDITION",
+    "goal_condition": { "u_has_var": "tacoma_grain_withdrawn", "value": "yes" },
+    "difficulty": 2,
+    "value": 0,
+    "start": { "assign_mission_target": { "om_terrain": "ranch_camp_62", "reveal_radius": 0, "search_range": 12, "z": 0 } },
+    "end": {
+      "effect": { "u_add_var": "tacoma_grain_withdrawn", "value": "yes" },
+      "update_mapgen": { "mapgen_update_id": "tacoma_quarantine_grain" }
+    }
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_GRAIN_CLUE_CALVIN",
+    "dynamic_line": "I figured it was something going around the bunks. But the kitchen started on a salvaged shipment this week. It's in the lean-to east of the garage. If that's where the trouble started, I need something more to go on than an upset stomach.",
+    "responses": [ { "text": "I'll look at the shipment.", "topic": "TALK_RANCH_FOREMAN" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_GRAIN_AFTERMATH_CALVIN",
+    "dynamic_line": "Joan and I count the sacks together now. I read the labels out loud and she writes them down. It's slower. So is sitting up with six people who can't keep their dinner down.",
+    "responses": [ { "text": "It sounds worth the extra time.", "topic": "TALK_RANCH_FOREMAN" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_GRAIN_LEDGER",
+    "dynamic_line": "Those are my initials on the receiving line. I signed for grain and didn't check what kind. We'll pull the whole bin and find something else for dinner. What do I tell the people who already ate it?",
+    "responses": [
+      {
+        "text": "Tell everyone what happened. They need to know why they might feel sick.",
+        "topic": "TALK_TACOMA_GRAIN_DECISION",
+        "effect": [
+          { "u_sell_item": "tacoma_grain_manifest" },
+          { "u_buy_item": "FMCNote", "count": 6 },
+          { "u_add_var": "tacoma_grain_disclosure", "value": "public" },
+          { "finish_mission": "MISSION_TACOMA_BITTER_HARVEST", "success": true }
+        ]
+      },
+      {
+        "text": "Tell the cooks and the people who ate it first. Make sure nobody misses the warning.",
+        "topic": "TALK_TACOMA_GRAIN_DECISION",
+        "effect": [
+          { "u_sell_item": "tacoma_grain_manifest" },
+          { "u_buy_item": "FMCNote", "count": 6 },
+          { "u_add_var": "tacoma_grain_disclosure", "value": "targeted" },
+          { "finish_mission": "MISSION_TACOMA_BITTER_HARVEST", "success": true }
+        ]
+      },
+      { "text": "Give me a minute to think.", "topic": "TALK_RANCH_FOREMAN" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_GRAIN_DECISION",
+    "dynamic_line": {
+      "u_has_var": "tacoma_grain_disclosure",
+      "value": "public",
+      "yes": "I'll explain it myself at the next meal. No point asking anybody to trust the next pot unless I'm willing to explain the last one.",
+      "no": "I'll get the serving list from the kitchen and send somebody to each bunk. We'll post a warning on the store, too. I don't want anybody taking a scoop home."
+    },
+    "responses": [ { "text": "I'll tell Marta the bin is gone.", "topic": "TALK_RANCH_FOREMAN" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_GRAIN_CLUE_JOAN",
+    "dynamic_line": {
+      "u_has_var": "tacoma_grain_withdrawn",
+      "value": "yes",
+      "yes": "I saved potatoes for seed and cooked half of them instead. We'll plant a shorter row. I'd much rather know exactly what's in the pot.",
+      "no": "Nothing I've seen in our rows would explain it. I still have the stakes up for every planting. Ask where the kitchen grain came from. It wasn't from those fields."
+    },
+    "responses": [ { "text": "I'll check the grain store.", "topic": "TALK_RANCH_CROP_OVERSEER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_GRAIN_CLUE_RUTH",
+    "dynamic_line": {
+      "u_has_var": "tacoma_grain_withdrawn",
+      "value": "yes",
+      "yes": "Marta ate lunch with me today. She said the potatoes had no business tasting that good. I decided not to tell her I'd burned the first batch.",
+      "no": "I brought potatoes from the field crew's lunch and felt fine. Two people who had seconds at the communal pot both went to bed before dark. I wrote it down because it was odd, not because I knew what it meant."
+    },
+    "responses": [ { "text": "That's worth knowing.", "topic": "TALK_RANCH_FARMER_1" } ]
+  }
+]

@@ -41,8 +41,25 @@ Joan's new stock arrives on her normal restock.
 The workshop owns the finished shed, outhouse, and all parked vehicles on tile 61.
 The sawmill does not place temporary versions of the workshop buildings over them.
 
+## Personal stories
+
+These stories are independent of construction and of one another:
+
+- **The Bitter Harvest:** Ask Marta about her health. Ruth, Joan, and Calvin have
+  optional leads. The receiving ledger in the grain store lets Calvin withdraw the
+  bad shipment; the player chooses how he warns the residents and receives 6 Merch.
+- **The Carpenter's Secret:** Ask Eddie about his experience and visit the marked
+  west fence tile. The loose brace is visible there, but the objective tracks
+  arriving at the tile, not examining a particular square. Help Eddie with
+  fabrication or two planks for 3 Merch, or send him to Samir for 2 Merch.
+- **The Last Seeds:** Ask Ruth about her grandfather. The damaged shed points to a
+  second cache. The seed tin is required and the planting book is optional. Ruth
+  shares ten Keene bean seeds.
+
 ## Save compatibility
 
 Validate on a fresh game. Already-generated Tacoma tiles and partially completed or
 retired missions are not migrated. Earlier completions do not retroactively grant
-the flags used for the project menu and its dependencies.
+the flags used for the project menu and its dependencies. The grain store and loose
+brace do not appear on ranch tiles generated before the personal stories were added.
+Dropped evidence can be picked up again; permanently destroyed evidence is not replaced.

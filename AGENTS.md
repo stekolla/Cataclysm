@@ -11,6 +11,8 @@
   shared responses already attached to the same topic.
 - For scripted item rewards, verify actual delivered quantities. Bare `u_buy_item` adds
   `count - 1` to an item's default charges; a container reward uses the specified quantity.
+- For an unbound mission (`assign_mission`), keep NPC-specific item exchanges in the
+  resolving dialogue. Mission end effects otherwise address a placeholder NPC.
 - Choose the smallest relevant validation route. Run one build at a time; rebuild only when
   inputs change or a failure requires it. Reuse the browser game built by the Wasm test suite
   for manual checks. If the user objects to waiting, ask before starting another long build
