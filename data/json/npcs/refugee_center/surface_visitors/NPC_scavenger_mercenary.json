@@ -11,6 +11,16 @@
     "faction": "wasteland_scavengers"
   },
   {
+    "type": "npc",
+    "id": "tacoma_bar_patron",
+    "name_suffix": "Merc",
+    "class": "NC_SCAVENGER_MERC",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_TACOMA_BAR_PATRON",
+    "faction": "wasteland_scavengers"
+  },
+  {
     "type": "npc_class",
     "id": "NC_SCAVENGER_MERC",
     "name": { "str": "Mercenary" },
@@ -77,7 +87,7 @@
     ]
   },
   {
-    "id": "TALK_SCAVENGER_MERC",
+    "id": [ "TALK_SCAVENGER_MERC", "TALK_TACOMA_BAR_PATRON" ],
     "type": "talk_topic",
     "dynamic_line": { "u_is_wearing": "badge_marshal", "yes": "I haven't done anything wrong…", "no": "…" },
     "responses": [
@@ -86,6 +96,23 @@
       { "text": "What would it cost to hire you?", "topic": "TALK_SCAVENGER_MERC_HIRE" },
       { "text": "Well, bye.", "topic": "TALK_DONE" }
     ]
+  },
+  {
+    "id": "TALK_TACOMA_BAR_PATRON",
+    "type": "talk_topic",
+    "responses": [
+      {
+        "text": "Do you come here often, or just when there's work?",
+        "topic": "TALK_TACOMA_NIGHT_PATRON",
+        "condition": { "u_has_var": "tacoma_one_more_night", "value": "yes" }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_NIGHT_PATRON",
+    "dynamic_line": "First time I came in, I asked Lou who was hiring. He said nobody, but I could sit anyway. Now he puts out two cups if he sees me with my pack on. One for here, one for the road. I don't usually finish the second one until I can see the lights behind me.",
+    "responses": [ { "text": "It's good to have a place to come back to.", "topic": "TALK_TACOMA_BAR_PATRON" } ]
   },
   {
     "id": "TALK_SCAVENGER_MERC_NEW",

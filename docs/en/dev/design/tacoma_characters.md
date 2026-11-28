@@ -33,6 +33,16 @@ disagree about whose work and needs should come first.
 
 ## State and continuity
 
+At the completed bar, Lou recounts interactions he witnessed rather than
+repeating private confessions. He knows whether Marta is eating with Ruth, what
+Dale told Joan about the tally, whether Nell heard the fence rattle, and who
+brought the rinse water. Eddie remembers the sign he and Samir joked about; the
+bar patron knows Lou as someone who lets people stay without buying or hiring.
+
+Dana and Pablo Nunez still live at the Refugee Center even if Calvin offers
+them a place. They lost the pregnancy after the bus attack. Their plans for
+Tacoma are future plans, not an arrival or a new pregnancy.
+
 - Nine residents are part of the unbuilt ranch map. Owen's prospectus mission
   points to the garage but doesn't place or replace anyone. Early and late dialogue can
   assume those residents know one another.

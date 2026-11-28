@@ -72,6 +72,29 @@ These stories are independent of construction and of one another:
   seeds, flour, and beans from his next normal restock. His hardware inventory
   remains. Tacoma offers larger seed lots, more varieties, and farm supplies.
 
+## Community stories
+
+**One More Night:** Once the bar opens, ask Lou about the crews and stay a little
+longer. His stories reflect whether the bad grain was withdrawn, how the crew
+settled its share, whether the west fence was repaired, and whether the well
+opened. Eddie and the patron at the bar have follow-up conversations. The scene
+does not move any residents, gate bar services, or award items.
+
+**A New Home:** Calvin can still agree to take Dana and Pablo, and the couple can
+make plans to move. They remain at the Refugee Center. Pablo's acceptance
+acknowledges the loss of their pregnancy and does not claim that they have arrived.
+
+To complete this story safely, dialogue would need an identity-preserving
+relocation effect. Mapgen places new NPCs; it cannot move the two existing
+characters with their missions, inventory, and relationships. NPC positioning
+can update overmap ownership, but dialogue has no way to resolve the two
+originals by persistent character ID and safely coordinate an active or unloaded
+move for both. The smallest reusable effect should validate both destinations
+before moving either character, update the active map and overmap indexes, and
+record arrival only on success. A save/reload test should verify that both
+originals retain their state and that neither is duplicated. The same effect
+could move other recruits from the Refugee Center to established settlements.
+
 ## Save compatibility
 
 Validate on a fresh game. Already-generated Tacoma tiles and partially completed or

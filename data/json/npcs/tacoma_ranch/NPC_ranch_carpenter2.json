@@ -41,6 +41,11 @@
           ]
         }
       },
+      {
+        "text": "Lou told me about your 'No shop talk' sign.",
+        "topic": "TALK_TACOMA_NIGHT_SIGN",
+        "condition": { "u_has_var": "tacoma_one_more_night", "value": "yes" }
+      },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
   },
@@ -84,5 +89,11 @@
     "id": "TALK_RANCH_CONSTRUCTION_2_WORK",
     "dynamic_line": "A door that shut without Samir having to lift it by the handle. I hung it myself. Someday I'd like to build a room people go into because they want to, not because it's the only door that locks.",
     "responses": [ { "text": "I'd like to see that room.", "topic": "TALK_RANCH_CONSTRUCTION_2" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_NIGHT_SIGN",
+    "dynamic_line": "I made it from the offcut Samir handed me. I was going to paint the other side 'Except Samir,' but I figured he'd come in and turn it around every night. Between you and me, I like that room better without a sign.",
+    "responses": [ { "text": "Leave it under the counter, then.", "topic": "TALK_RANCH_CONSTRUCTION_2" } ]
   }
 ]

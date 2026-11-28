@@ -821,6 +821,47 @@ TEST_CASE("tacoma_story_dialogue", "[npc][mission][tacoma]") {
         return response->success.apply(d).id;
     };
 
+    /// Visit Lou before and after the other stories to check that the bar reflects
+    /// completed events and opens follow-ups without interrupting normal trade.
+    SECTION("One More Night reflects settlement history") {
+        auto& lou = spawn_npc(player.bub_pos() + point(2, 0), "ranch_bartender");
+        auto& patron = spawn_npc(player.bub_pos() + point(3, 0), "tacoma_bar_patron");
+        auto& eddie = spawn_npc(player.bub_pos() + point(4, 0), "ranch_construction_2");
+        d.beta = &patron;
+        CHECK(find_reply("TALK_TACOMA_BAR_PATRON", "Do you come here") == d.responses.end());
+        d.beta = &lou;
+        const auto crews = speak("TALK_RANCH_BARKEEP", "What's it like");
+        const auto night = speak(crews.c_str(), "I can stay");
+        const auto marta = speak(night.c_str(), "How's Marta");
+        const auto dale = speak(night.c_str(), "Has Dale");
+        const auto fence = speak(night.c_str(), "Does Eddie");
+        const auto well = speak(night.c_str(), "What has changed");
+        const auto line = [&](const auto& topic) { return d.dynamic_line(talk_topic(topic)); };
+        CHECK(line(marta).find("hot water") != std::string::npos);
+        CHECK(line(dale).find("radio") != std::string::npos);
+        CHECK(line(fence).find("fetched her a better chair") != std::string::npos);
+        CHECK(line(well).find("borrowing rinse water") != std::string::npos);
+
+        player.set_value("npctalk_var_tacoma_grain_withdrawn", "yes");
+        player.set_value("npctalk_var_tacoma_share_terms", "split");
+        player.set_value("npctalk_var_tacoma_west_fence_resolution", "told_samir");
+        player.set_value("npctalk_var_tacoma_well_open", "yes");
+        CHECK(line(marta).find("two bowls of soup") != std::string::npos);
+        CHECK(line(dale).find("one sack home") != std::string::npos);
+        CHECK(line(fence).find("west fence didn't rattle") != std::string::npos);
+        CHECK(line(well).find("first bucket up from the well") != std::string::npos);
+        player.set_value("npctalk_var_tacoma_share_terms", "reserve");
+        CHECK(line(dale).find("crew would draw up its own reserve list") != std::string::npos);
+        CHECK(find_reply("TALK_RANCH_BARKEEP", "Let me see what you keep") != d.responses.end());
+
+        d.beta = &patron;
+        CHECK(find_reply("TALK_TACOMA_BAR_PATRON", "Do you come here") != d.responses.end());
+        CHECK(find_reply("TALK_TACOMA_BAR_PATRON", "What would it cost") != d.responses.end());
+        CHECK(find_reply("TALK_SCAVENGER_MERC", "Do you come here") == d.responses.end());
+        d.beta = &eddie;
+        CHECK(find_reply("TALK_RANCH_CONSTRUCTION_2", "Lou told me") != d.responses.end());
+    }
+
     SECTION("Marta's illness") {
         auto& marta = spawn_npc(player.bub_pos() + point(2, 0), "ranch_ill_1");
         auto& calvin = spawn_npc(player.bub_pos() + point(3, 0), "ranch_foreman");

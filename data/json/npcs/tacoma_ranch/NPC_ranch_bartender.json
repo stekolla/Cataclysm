@@ -108,6 +108,74 @@
     "type": "talk_topic",
     "id": "TALK_RANCH_BARKEEP_CREWS",
     "dynamic_line": "Calvin picks the chair where he can see the door. Joan picks one where she can't see the fields. Eddie sits with anybody who laughs at his first joke. I'm happiest when they've all been here half an hour and nobody's asked what time it is.",
-    "responses": [ { "text": "Sounds like the room is doing its job.", "topic": "TALK_RANCH_BARKEEP" } ]
+    "responses": [
+      {
+        "text": "I can stay a little longer. What have people been talking about?",
+        "topic": "TALK_TACOMA_ONE_MORE_NIGHT",
+        "effect": { "u_add_var": "tacoma_one_more_night", "value": "yes" }
+      },
+      { "text": "Sounds like the room is doing its job.", "topic": "TALK_RANCH_BARKEEP" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_ONE_MORE_NIGHT",
+    "dynamic_line": "Pull up a chair. Eddie asked me to put up a sign that says 'No shop talk.' Samir asked if that meant Eddie would finally stop bringing his tape measure. Eddie said it depended how straight I hung the sign. It's still under the counter.",
+    "responses": [
+      { "text": "How's Marta getting on?", "topic": "TALK_TACOMA_NIGHT_MARTA" },
+      { "text": "Has Dale been in?", "topic": "TALK_TACOMA_NIGHT_DALE" },
+      { "text": "Does Eddie ever leave work at the door?", "topic": "TALK_TACOMA_NIGHT_EDDIE" },
+      { "text": "What has changed around here since the bar opened?", "topic": "TALK_TACOMA_NIGHT_FACILITIES" },
+      { "text": "I'll leave the chair for the next person.", "topic": "TALK_RANCH_BARKEEP" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_NIGHT_MARTA",
+    "dynamic_line": {
+      "u_has_var": "tacoma_grain_withdrawn",
+      "value": "yes",
+      "yes": "Ruth brought two bowls of soup in. Marta said she'd already served everybody. Ruth said, 'Good. Then these are ours.' They stayed until I'd washed everything but those bowls.",
+      "no": "Marta asked for hot water and sat with Ruth awhile. Ruth was trying to tell a story without mentioning beans. She got as far as 'my grandfather' before they both started laughing."
+    },
+    "responses": [ { "text": "What else have people been saying?", "topic": "TALK_TACOMA_ONE_MORE_NIGHT" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_NIGHT_DALE",
+    "dynamic_line": {
+      "u_has_var": "tacoma_share_terms",
+      "value": "split",
+      "yes": "Dale said one sack home now meant someone could make breakfast without signing for it. Joan asked if he'd help count the reserve in the morning. He said yes, as long as she didn't start counting tonight.",
+      "no": {
+        "u_has_var": "tacoma_share_terms",
+        "value": "reserve",
+        "yes": "Dale told Joan the crew would draw up its own reserve list. She slid over a clean coaster for him to start on. He slid it right back: 'Tomorrow. I just wanted you to hear it from me.'",
+        "no": "He sat next to Joan for half an hour without talking about sacks. They disagreed about whether the radio needed a better aerial or a better station. I turned it down and they agreed on that."
+      }
+    },
+    "responses": [ { "text": "What else have people been saying?", "topic": "TALK_TACOMA_ONE_MORE_NIGHT" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_NIGHT_EDDIE",
+    "dynamic_line": {
+      "u_has_var": "tacoma_west_fence_resolution",
+      "value": "",
+      "yes": "He brought in a peg to fix Nell's chair. She made him sit in it first. He rocked back and forth awhile, then put the peg back in his pocket and fetched her a better chair.",
+      "no": "Nell said the west fence didn't rattle on her shift. Eddie looked like he might tell her the whole story. Instead he asked if she'd like him to fix the short leg on her chair. She said only if she could watch."
+    },
+    "responses": [ { "text": "What else have people been saying?", "topic": "TALK_TACOMA_ONE_MORE_NIGHT" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_NIGHT_FACILITIES",
+    "dynamic_line": {
+      "u_has_var": "tacoma_well_open",
+      "value": "yes",
+      "yes": "Nell brought the first bucket up from the well for me. I offered her a drink on the house. She dipped her cup in the bucket and said she'd already taken one.",
+      "no": "I'm still borrowing rinse water from the kitchen. Joan makes me carry the bucket back full of empties, says it's the only way she gets her jars back."
+    },
+    "responses": [ { "text": "What else have people been saying?", "topic": "TALK_TACOMA_ONE_MORE_NIGHT" } ]
   }
 ]

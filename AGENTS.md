@@ -15,6 +15,8 @@
   resolving dialogue. Mission end effects otherwise address a placeholder NPC.
 - Put `npc_class` variants after their base class in the same file. Forward class
   inheritance may not resolve in time for dialogue effects.
+- `dynamic_line` does not accept a top-level `or` like a response condition does.
+  Use supported conditional line forms and verify them by loading the data.
 - Choose the smallest relevant validation route. Run one build at a time; rebuild only when
   inputs change or a failure requires it. Reuse the browser game built by the Wasm test suite
   for manual checks. If the user objects to waiting, ask before starting another long build
