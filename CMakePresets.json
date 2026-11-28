@@ -20,8 +20,6 @@
         "BACKTRACE": "OFF",
         "DYNAMIC_LINKING": "OFF",
         "BUILD_SDL3": "ON",
-        "USE_PREFIX_DATA_DIR": "OFF",
-        "USE_HOME_DIR": "OFF",
         "TESTS": "OFF"
       }
     },
@@ -40,8 +38,6 @@
         "BACKTRACE": "OFF",
         "DYNAMIC_LINKING": "OFF",
         "BUILD_SDL3": "ON",
-        "USE_PREFIX_DATA_DIR": "OFF",
-        "USE_HOME_DIR": "OFF",
         "TESTS": "ON",
         "CATA_FORMAT_TARGETS": "OFF",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
@@ -63,9 +59,7 @@
         "CATA_SDL": "OFF",
         "CATA_TESTS_ONLY": "ON",
         "TESTS": "ON",
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "USE_PREFIX_DATA_DIR": "OFF",
-        "USE_HOME_DIR": "OFF"
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     }
   ],
@@ -73,12 +67,12 @@
     {
       "name": "wasm-tiles",
       "configurePreset": "wasm-tiles",
-      "targets": ["cataclysm-bn-tiles"]
+      "targets": ["cataclysm-tiles"]
     },
     {
       "name": "wasm-tests",
       "configurePreset": "wasm-tests",
-      "targets": ["cataclysm-bn-tiles", "cata_test-tiles"]
+      "targets": ["cataclysm-tiles", "cata_test-tiles"]
     },
     {
       "name": "linux-tests",

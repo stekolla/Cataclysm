@@ -125,113 +125,113 @@ endfunction()
 # Build tiles version if requested
 if (TILES)
     add_library(
-            cataclysm-bn-tiles-common OBJECT
+            cataclysm-tiles-common OBJECT
             ${CATACLYSM_BN_SOURCES}
             ${CATACLYSM_BN_HEADERS})
-    target_include_directories(cataclysm-bn-tiles-common INTERFACE ${CMAKE_SOURCE_DIR}/src)
+    target_include_directories(cataclysm-tiles-common INTERFACE ${CMAKE_SOURCE_DIR}/src)
 
     if (WIN32)
         add_definitions(-DUSE_WINMAIN)
         add_executable(
-                cataclysm-bn-tiles WIN32
+                cataclysm-tiles WIN32
                 ${MAIN_CPP}
                 ${MESSAGES_CPP}
                 ${RESOURCE_RC})
     else ()
-        add_executable(cataclysm-bn-tiles
+        add_executable(cataclysm-tiles
                 ${MAIN_CPP}
                 ${MESSAGES_CPP})
     endif ()
 
-    setup_common_target_properties(cataclysm-bn-tiles-common)
+    setup_common_target_properties(cataclysm-tiles-common)
 
     # Tiles-specific setup
-    target_compile_definitions(cataclysm-bn-tiles-common PUBLIC TILES)
-    link_sdl_core(cataclysm-bn-tiles-common)
+    target_compile_definitions(cataclysm-tiles-common PUBLIC TILES)
+    link_sdl_core(cataclysm-tiles-common)
     if (DYNAMIC_ATLAS)
-        target_compile_definitions(cataclysm-bn-tiles-common PUBLIC DYNAMIC_ATLAS)
+        target_compile_definitions(cataclysm-tiles-common PUBLIC DYNAMIC_ATLAS)
     endif()
-    target_link_libraries(cataclysm-bn-tiles PRIVATE cataclysm-bn-tiles-common)
+    target_link_libraries(cataclysm-tiles PRIVATE cataclysm-tiles-common)
     if (EMSCRIPTEN)
-        cata_configure_web_target(cataclysm-bn-tiles)
+        cata_configure_web_target(cataclysm-tiles)
     endif ()
 
     # Windows specific tiles libraries
     if (WIN32)
-        target_link_libraries(cataclysm-bn-tiles-common PUBLIC setupapi.lib)
+        target_link_libraries(cataclysm-tiles-common PUBLIC setupapi.lib)
         if (SOUND)
-            target_link_libraries(cataclysm-bn-tiles-common PUBLIC shlwapi.lib)
+            target_link_libraries(cataclysm-tiles-common PUBLIC shlwapi.lib)
         endif()
     endif()
 
     if (NOT DYNAMIC_LINKING)
-        target_link_libraries(cataclysm-bn-tiles-common PUBLIC
+        target_link_libraries(cataclysm-tiles-common PUBLIC
             SDL3_image::SDL3_image-static
             SDL3_ttf::SDL3_ttf-static
         )
     else()
-        target_link_libraries(cataclysm-bn-tiles-common PUBLIC
+        target_link_libraries(cataclysm-tiles-common PUBLIC
             SDL3_image::SDL3_image
             SDL3_ttf::SDL3_ttf
         )
     endif ()
 
     if (SOUND)
-        link_sdl_mixer(cataclysm-bn-tiles-common)
+        link_sdl_mixer(cataclysm-tiles-common)
     endif ()
 
-    set_target_properties(cataclysm-bn-tiles PROPERTIES VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    set_target_properties(cataclysm-tiles PROPERTIES VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
     if (COMMAND cata_copy_windows_lavapipe_runtime)
-        cata_copy_windows_lavapipe_runtime(cataclysm-bn-tiles)
+        cata_copy_windows_lavapipe_runtime(cataclysm-tiles)
     endif()
 
     if (CATA_SHADERS)
-        add_dependencies(cataclysm-bn-tiles-common cata_shaders)
+        add_dependencies(cataclysm-tiles-common cata_shaders)
     endif ()
 endif ()
 
 # Build curses version if requested
 if (CURSES)
-    add_library(cataclysm-bn-common OBJECT
+    add_library(cataclysm-common OBJECT
             ${CATACLYSM_BN_SOURCES}
             ${CATACLYSM_BN_HEADERS})
-    target_include_directories(cataclysm-bn-common INTERFACE ${CMAKE_SOURCE_DIR}/src)
+    target_include_directories(cataclysm-common INTERFACE ${CMAKE_SOURCE_DIR}/src)
 
     if (NOT CATA_TESTS_ONLY)
         if (WIN32)
-            add_executable(cataclysm-bn
+            add_executable(cataclysm
                     ${MAIN_CPP}
                     ${MESSAGES_CPP}
                     ${RESOURCE_RC})
         else ()
-            add_executable(cataclysm-bn
+            add_executable(cataclysm
                     ${MAIN_CPP}
                     ${MESSAGES_CPP})
         endif ()
     endif ()
 
-    setup_common_target_properties(cataclysm-bn-common)
+    setup_common_target_properties(cataclysm-common)
 
     # Curses-specific setup
-    target_include_directories(cataclysm-bn-common PUBLIC ${CURSES_INCLUDE_DIR})
-    target_link_libraries(cataclysm-bn-common PUBLIC ${CURSES_LIBRARIES})
+    target_include_directories(cataclysm-common PUBLIC ${CURSES_INCLUDE_DIR})
+    target_link_libraries(cataclysm-common PUBLIC ${CURSES_LIBRARIES})
     if (CATA_SDL)
-        link_sdl_core(cataclysm-bn-common)
+        link_sdl_core(cataclysm-common)
     endif()
     if (SOUND)
-        link_sdl_mixer(cataclysm-bn-common)
+        link_sdl_mixer(cataclysm-common)
     endif()
     if (NOT CATA_TESTS_ONLY)
-        target_link_libraries(cataclysm-bn PRIVATE cataclysm-bn-common)
+        target_link_libraries(cataclysm PRIVATE cataclysm-common)
     endif ()
 
     if (CATA_SHADERS)
-        add_dependencies(cataclysm-bn-common cata_shaders)
+        add_dependencies(cataclysm-common cata_shaders)
     endif ()
 
     if (NOT CATA_TESTS_ONLY)
         if (COMMAND cata_copy_windows_lavapipe_runtime)
-            cata_copy_windows_lavapipe_runtime(cataclysm-bn)
+            cata_copy_windows_lavapipe_runtime(cataclysm)
         endif()
     endif ()
 endif ()

@@ -250,7 +250,7 @@ luna::set_fx( ut, "get_value",
 
 ## Coding Conventions
 
-Follow Cataclysm-BN C++23 style (see AGENTS.md):
+Follow cataclysm C++23 style (see AGENTS.md):
 
 ```cpp
 /// Doc comments with triple slash

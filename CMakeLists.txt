@@ -34,19 +34,6 @@ option(CURSES "Build curses version." "ON")
 option(SOUND "Support for in-game sounds & music." "OFF")
 option(BACKTRACE "Support for printing stack backtraces on crash" "ON")
 option(LIBBACKTRACE "Print backtrace with libbacktrace." "OFF")
-option(USE_XDG_DIR "Use XDG directories for save and config files." "OFF")
-# On Windows, default to current directory for backwards compatibility
-# On other platforms, use home directory
-if(WIN32)
-    set(USE_HOME_DIR_DEFAULT OFF)
-else()
-    set(USE_HOME_DIR_DEFAULT ON)
-endif()
-option(USE_HOME_DIR "Use user's home directory for save and config files." ${USE_HOME_DIR_DEFAULT})
-cmake_dependent_option(USE_PREFIX_DATA_DIR
-    "Use UNIX system directories for game data in release build." ON
-    "UNIX" OFF
-)
 option(DYNAMIC_LINKING
         "Use dynamic linking. Or use static to remove MinGW dependency instead." "ON")
 option(USE_UNITY_BUILD "Use unity build." "OFF")
@@ -231,11 +218,6 @@ if ((TILES OR SOUND) AND NOT CATA_TESTS_ONLY)
         "Link SDL3 core for GPU platform services used by existing game targets." FORCE)
 endif ()
 
-# Can't use both home and xdg directories
-if (USE_XDG_DIR)
-    set(USE_HOME_DIR OFF)
-endif ()
-
 # Set build types and display info
 if ("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
     set(RELEASE 0)
@@ -250,17 +232,6 @@ if ("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
 else ()
     set(RELEASE 1)
     add_definitions(-DRELEASE)
-    # Use CMAKE_INSTALL_PREFIX as storage of data,gfx, etc.. Useful only on *nix OS.
-    if(USE_PREFIX_DATA_DIR)
-        if ("${CMAKE_SYSTEM_NAME}" MATCHES "(Linux|FreeBSD|Darwin)")
-            add_definitions(-DPREFIX=${CMAKE_INSTALL_PREFIX})
-            configure_file(
-                "${CMAKE_SOURCE_DIR}/src/prefix.h.in"
-                "${CMAKE_SOURCE_DIR}/src/prefix.h"
-                @ONLY)
-            add_definitions(-DDATA_DIR_PREFIX)
-        endif ()
-    endif ()
 endif ()
 
 message(STATUS "GIT_BINARY                    : ${GIT_EXECUTABLE}")
@@ -271,8 +242,6 @@ message(STATUS "CURSES                        : ${CURSES}")
 message(STATUS "SOUND                         : ${SOUND}")
 message(STATUS "BACKTRACE                     : ${BACKTRACE}")
 message(STATUS "LIBBACKTRACE                  : ${LIBBACKTRACE}")
-message(STATUS "USE_XDG_DIR                   : ${USE_XDG_DIR}")
-message(STATUS "USE_HOME_DIR                  : ${USE_HOME_DIR}")
 message(STATUS "UNITY_BUILD                   : ${USE_UNITY_BUILD}")
 if (LINKER)
     message(STATUS "LINKER                        : ${LINKER}")
@@ -607,14 +576,6 @@ if (BACKTRACE)
 endif ()
 
 # Ok. Now create build and install recipes
-
-if (USE_HOME_DIR)
-    add_definitions(-DUSE_HOME_DIR)
-endif ()
-
-if (USE_XDG_DIR)
-    add_definitions(-DUSE_XDG_DIR)
-endif ()
 
 add_subdirectory(src)
 

@@ -52,9 +52,9 @@ CataclysmWin.layout
 cata_test
 cata_test-tiles
 cataclysm
-cataclysm-bn
+cataclysm
 cataclysm-tiles
-cataclysm-bn-tiles
+cataclysm-tiles
 json_formatter
 *.exe.manifest
 cataclysm-vcpkg

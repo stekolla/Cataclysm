@@ -6,15 +6,6 @@
 #include "title_screen.h"
 
 #include <clocale>
-#include <cstdlib>
-
-#if defined(_WIN32)
-#    include <windows.h>
-#endif
-#if defined(__ANDROID__)
-#    include <SDL3/SDL.h>
-#    include <jni.h>
-#endif
 /**
  * Return a locale specific path, or if there is no path for the current
  * locale, return the default path.
@@ -41,78 +32,13 @@ static std::string memorialdir_value;
 
 void PATH_INFO::init_base_path(std::string path) { base_path_value = as_norm_dir(path); }
 
-#if defined(__ANDROID__)
-// Okay so this fine function right here
-// Gets Documents/cataclysm-bn
-// And points the user directory to it for android
-void PATH_INFO::init_user_dir(std::string dir) {
-    if (get_options().android_get_default_setting("Use Legacy Storage", false)) {
-        user_dir_value = as_norm_dir(dir);
-        return;
-    }
-    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
-    auto activity = static_cast<jobject>(SDL_GetAndroidActivity());
+auto PATH_INFO::init_user_dir(std::string dir) -> void { user_dir_value = as_norm_dir(dir); }
 
-    jclass clazz = env->GetObjectClass(activity);
-
-    // Method signature:
-    // ()Ljava/lang/String;
-    jmethodID method_id = env->GetMethodID(clazz, "getDocumentsDirectory", "()Ljava/lang/String;");
-
-    jstring jpath = (jstring)env->CallObjectMethod(activity, method_id);
-
-    // Convert jstring → std::string
-    const char* chars = env->GetStringUTFChars(jpath, nullptr);
-    std::string path(chars);
-    dir = path + "/cataclysm-bn/";
-    user_dir_value = as_norm_dir(dir);
-
-    env->ReleaseStringUTFChars(jpath, chars);
-
-    // Cleanup local refs
-    env->DeleteLocalRef(jpath);
-    env->DeleteLocalRef(clazz);
-    env->DeleteLocalRef(activity);
-}
-#endif
-#if !defined(__ANDROID__)
-void PATH_INFO::init_user_dir(std::string dir) {
-    if (dir.empty()) {
-        const char* user_dir;
-#    if defined(_WIN32)
-        user_dir = getenv("LOCALAPPDATA");
-        // On Windows userdir without dot
-        dir = std::string(user_dir) + "/cataclysm-bn/";
-#    elif defined(MACOSX)
-        user_dir = getenv("HOME");
-        dir = std::string(user_dir) + "/Library/Application Support/Cataclysm-BN/";
-#    elif defined(USE_XDG_DIR)
-        user_dir = getenv("XDG_DATA_HOME");
-        if (user_dir) {
-            dir = std::string(user_dir) + "/cataclysm-bn/";
-        } else {
-            user_dir = getenv("HOME");
-            dir = std::string(user_dir) + "/.local/share/cataclysm-bn/";
-        }
-#    else
-        user_dir = getenv("HOME");
-        dir = std::string(user_dir) + "/.cataclysm-bn/";
-#    endif
-    }
-
-    user_dir_value = as_norm_dir(dir);
-}
-#endif
 void PATH_INFO::set_standard_filenames() {
     // Special: data_dir and gfx_dir
     if (!base_path_value.empty()) {
-#if defined(DATA_DIR_PREFIX)
-        datadir_value = base_path_value + "share/cataclysm-bn/";
-        gfxdir_value = datadir_value + "gfx/";
-#else
         datadir_value = base_path_value + "data/";
         gfxdir_value = base_path_value + "gfx/";
-#endif
     } else {
         datadir_value = "data/";
         gfxdir_value = "gfx/";
@@ -125,19 +51,7 @@ void PATH_INFO::set_standard_filenames() {
     savedir_value = user_dir_value + "save/";
     memorialdir_value = user_dir_value + "memorial/";
 
-#if defined(USE_XDG_DIR)
-    const char* user_dir;
-    std::string dir;
-    if ((user_dir = getenv("XDG_CONFIG_HOME"))) {
-        dir = std::string(user_dir) + "/cataclysm-bn/";
-    } else {
-        user_dir = getenv("HOME");
-        dir = std::string(user_dir) + "/.config/cataclysm-bn/";
-    }
-    config_dir_value = dir;
-#else
     config_dir_value = user_dir_value + "config/";
-#endif
     options_value = config_dir_value + "options.json";
     autopickup_value = config_dir_value + "auto_pickup.json";
 }

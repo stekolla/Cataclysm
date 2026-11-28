@@ -47,11 +47,6 @@
 #include "path_display.h"
 #include "get_version.h"
 
-#if defined(PREFIX)
-#   undef PREFIX
-#   include "prefix.h"
-#endif
-
 class ui_adaptor;
 
 #if defined(CATA_SDL)
@@ -238,29 +233,9 @@ int main( int argc, char *argv[] )
     // Start the standard output logging redirector
     start_logger( "cdda" );
 
-    // On Android first launch, we copy all data files from the APK into the app's writeable folder so std::io stuff works.
-    // Use the external storage so it's publicly modifiable data (so users can mess with installed data, save games etc.)
-    std::string external_storage_path( SDL_GetAndroidExternalStoragePath() );
-
-    PATH_INFO::init_base_path( external_storage_path );
-#else
-    // Set default file paths
-#if defined(PREFIX)
-    PATH_INFO::init_base_path( std::string( PREFIX ) );
-#else
+#endif
     PATH_INFO::init_base_path( "" );
-#endif
-#endif
-
-#if defined(__ANDROID__)
-    PATH_INFO::init_user_dir( external_storage_path );
-#else
-#   if defined(USE_HOME_DIR) || defined(USE_XDG_DIR)
-    PATH_INFO::init_user_dir( "" );
-#   else
     PATH_INFO::init_user_dir( "." );
-#   endif
-#endif
     PATH_INFO::set_standard_filenames();
 
     MAP_SHARING::setDefaults();
@@ -686,26 +661,6 @@ int main( int argc, char *argv[] )
         }
     };
 
-#if defined(__ANDROID__)
-    if( !dir_exist( PATH_INFO::user_dir() ) ) {
-        check_dir_good( PATH_INFO::user_dir() );
-        std::string external_storage_path( SDL_GetAndroidExternalStoragePath() );
-        if( dir_exist( external_storage_path + "/config" ) ) {
-            std::filesystem::copy( external_storage_path + "/config", PATH_INFO::user_dir() + "config",
-                                   std::filesystem::copy_options::recursive );
-            std::filesystem::copy( external_storage_path + "/font", PATH_INFO::user_dir() + "font",
-                                   std::filesystem::copy_options::recursive );
-            std::filesystem::copy( external_storage_path + "/gfx", PATH_INFO::user_dir() + "gfx",
-                                   std::filesystem::copy_options::recursive );
-            std::filesystem::copy( external_storage_path + "/save", PATH_INFO::user_dir() + "save",
-                                   std::filesystem::copy_options::recursive );
-            std::filesystem::copy( external_storage_path + "/sound", PATH_INFO::user_dir() + "sound",
-                                   std::filesystem::copy_options::recursive );
-            std::filesystem::copy( external_storage_path + "/templates", PATH_INFO::user_dir() + "templates",
-                                   std::filesystem::copy_options::recursive );
-        }
-    }
-#endif
     check_dir_good( PATH_INFO::user_dir() );
     check_dir_good( PATH_INFO::config_dir() );
     check_dir_good( PATH_INFO::savedir() );

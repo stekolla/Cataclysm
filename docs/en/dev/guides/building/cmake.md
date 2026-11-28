@@ -23,7 +23,7 @@ From the repository root, build and serve the game:
 ./play
 ```
 
-Open <http://127.0.0.1:8000/cataclysm-bn-tiles.html> when the build finishes. Leave the command
+Open <http://127.0.0.1:8000/cataclysm-tiles.html> when the build finishes. Leave the command
 running while you play; press Ctrl+C to stop it. The first build can take a while, but later runs
 reuse it.
 

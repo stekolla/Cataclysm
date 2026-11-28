@@ -178,7 +178,7 @@ def check_game_size(devtools, width, height, scale):
 
 def check_game(devtools, base_url):
     devtools.resize(1280, 720, 2)
-    devtools.send("Page.navigate", url=f"{base_url}/cataclysm-bn-tiles.html")
+    devtools.send("Page.navigate", url=f"{base_url}/cataclysm-tiles.html")
     for width, height in [(1280, 720), (1024, 640), (500, 300)]:
         check_game_size(devtools, width, height, 2)
 

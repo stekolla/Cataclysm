@@ -16,7 +16,7 @@ fi
 export CATA_UID="$(id -u)"
 export CATA_GID="$(id -g)"
 
-cata_image="${CATA_DOCKER_IMAGE:-cataclysm-bn-build-env:emsdk-6.0.8-python-ccache}"
+cata_image="${CATA_DOCKER_IMAGE:-cataclysm-build-env:emsdk-6.0.8-python-ccache}"
 if ! docker image inspect "${cata_image}" >/dev/null 2>&1; then
     docker build --tag "${cata_image}" --file docker/Dockerfile docker/
 fi

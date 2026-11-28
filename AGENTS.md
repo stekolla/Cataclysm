@@ -1,9 +1,14 @@
 # Cataclysm - Agent Guidelines
 
+- Use **Cataclysm: Fault Lines** as the project name and `cataclysm` as the base for
+  project-owned technical names. Keep Bright Nights references for lineage, attribution,
+  and genuine upstream links or remotes.
 - Search for an existing solution before writing new code. Fix the cause of bugs without
   removing requested behavior or visible content unless asked.
 - This project ships a browser game, not a native game. Run the repository's Docker wrappers
   from the repository root, not CMake on the host. See the [build guide](docs/en/dev/guides/building/cmake.md).
+  Linux builds are for tests only. Preserve browser storage and test fixture paths; do not
+  document or add native player save paths.
 - Format touched files before building or testing. Do not retain unrelated formatter changes.
 - For dialogue and mission JSON, run a test that loads game data. JSON syntax checks do not
   catch definitions accidentally nested inside a response array.
