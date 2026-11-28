@@ -17,7 +17,7 @@
 #    define CATCH_CONFIG_IMPL_ONLY
 #endif
 #define CATCH_CONFIG_RUNNER
-#include "../src/locale.h"
+#include "../src/cata_locale.h"
 #include "../src/map/map.h"
 #include "../src/overmap/overmap.h"
 #include "../src/overmap/overmapbuffer.h"
