@@ -2,8 +2,9 @@
   {
     "type": "npc",
     "id": "ranch_ill_1",
-    "//": "Flavor",
+    "name_unique": "Marta Salcedo",
     "name_suffix": "Laborer",
+    "gender": "female",
     "class": "NC_HUNTER",
     "attitude": 0,
     "mission": 7,
@@ -13,30 +14,55 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_ILL_1",
-    "dynamic_line": "Please leave me alone...",
+    "dynamic_line": "If you're here from the kitchen, tell them the beans need another hour. Telling the beans won't help. I've tried.",
     "responses": [
-      { "text": "What is your job here?", "topic": "TALK_RANCH_ILL_1_JOB" },
-      { "text": "Do you need any help?", "topic": "TALK_RANCH_ILL_1_HIRE" },
-      { "text": "What's wrong?", "topic": "TALK_RANCH_ILL_1_SICK" },
+      { "text": "Did you cook before all this?", "topic": "TALK_RANCH_ILL_1_JOB" },
+      { "text": "What would you plant if it were up to you?", "topic": "TALK_RANCH_ILL_1_GARDEN" },
+      { "text": "Do you and Ruth work together?", "topic": "TALK_RANCH_ILL_1_RUTH" },
+      { "text": "How do you like it here?", "topic": "TALK_RANCH_ILL_1_TACOMA" },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_ILL_1_JOB",
-    "dynamic_line": "I was just a laborer till they could find me something a bit more permanent but being constantly sick has prevented me from doing much of anything.",
-    "responses": [ { "text": "That's sad.", "topic": "TALK_RANCH_ILL_1" } ]
+    "dynamic_line": "Dinner shift at a restaurant. I had a little garden on the fire escape, which the building manager called an obstruction. The cooks called it the herb order. Here I work the ground and help with the meals. Nobody's complained about the fire escape yet.",
+    "responses": [
+      { "text": "What do you miss cooking?", "topic": "TALK_RANCH_ILL_1_KITCHEN" },
+      { "text": "I'll let you work.", "topic": "TALK_RANCH_ILL_1" }
+    ]
   },
   {
     "type": "talk_topic",
-    "id": "TALK_RANCH_ILL_1_HIRE",
-    "dynamic_line": "I don't know what you could do.  I've tried everything.  Just give me time...",
-    "responses": [ { "text": "OK.", "topic": "TALK_RANCH_ILL_1" } ]
+    "id": "TALK_RANCH_ILL_1_KITCHEN",
+    "dynamic_line": "Tomatoes on toast. You don't need a restaurant for that. You need a tomato that smells like a tomato. I used to eat the first one of the season standing at the sink so I wouldn't have to share.",
+    "responses": [ { "text": "I'll leave you the first one.", "topic": "TALK_RANCH_ILL_1" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_ILL_1_GARDEN",
+    "dynamic_line": "Joan's right about beans and potatoes. But I'd put garlic along the ends of the rows. A little goes a long way when everybody's eating from the same pot for the fourth night running.",
+    "responses": [ { "text": "I'd eat that.", "topic": "TALK_RANCH_ILL_1" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_ILL_1_RUTH",
+    "dynamic_line": "Ruth writes down every seed that goes in. I laughed until she could tell me exactly which beans came up when the others rotted. Now I give her the clean paper off the flour sacks.",
+    "responses": [ { "text": "Sounds like a good partnership.", "topic": "TALK_RANCH_ILL_1" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_ILL_1_TACOMA",
+    "dynamic_line": "I came because I wanted enough ground to grow what I cook. Turns out that also means cooking whatever grows. Lately I hand out dinner and tell people I already ate. It's easier than explaining why I didn't.",
+    "responses": [
+      { "text": "Why haven't you been eating?", "topic": "TALK_RANCH_ILL_1_SICK" },
+      { "text": "I'll leave it there.", "topic": "TALK_RANCH_ILL_1" }
+    ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_ILL_1_SICK",
-    "dynamic_line": "I keep getting sick!  At first I thought it was something I ate but now it seems like I can't keep anything down...",
-    "responses": [ { "text": "Uhm.", "topic": "TALK_RANCH_ILL_1" } ]
+    "dynamic_line": "I feel sick after meals, mostly. I thought it was something I ate. Hard to ask around when you're the one who stirred the pot. And before you say it, I can still work.",
+    "responses": [ { "text": "I wasn't going to tell you otherwise.", "topic": "TALK_RANCH_ILL_1" } ]
   }
 ]

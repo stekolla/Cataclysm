@@ -4,6 +4,8 @@
     "id": "ranch_doctor",
     "//": "Provides advanced medical attention.",
     "name_suffix": "Doctor",
+    "name_unique": "Ellis Rane",
+    "gender": "male",
     "class": "NC_DOCTOR",
     "attitude": 0,
     "mission": 7,
@@ -13,11 +15,25 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_DOCTOR",
-    "dynamic_line": "Thanks for helping set up the clinic. If you need help with an implant, we can talk.",
+    "dynamic_line": "Ellis Rane. If it's about an implant, talk to me. If Nina told you to sit down first, sit down first.",
     "responses": [
       { "text": "Can you help me with an implant?", "topic": "TALK_RANCH_DOCTOR_BIONICS" },
+      { "text": "Why did you take the job here?", "topic": "TALK_RANCH_DOCTOR_CLINIC" },
+      { "text": "What do you do when you're off duty?", "topic": "TALK_RANCH_DOCTOR_OFF_DUTY" },
       { "text": "…", "topic": "TALK_DONE" }
     ]
+  },
+  {
+    "id": "TALK_RANCH_DOCTOR_CLINIC",
+    "type": "talk_topic",
+    "dynamic_line": "Nina could tell me exactly what was in every cupboard, including what was missing. That's the sort of clinic I can work in. I won't promise hospital care out of these cupboards, but I'll tell you plainly what I can do.",
+    "responses": [ { "text": "I'd rather know up front.", "topic": "TALK_RANCH_DOCTOR" } ]
+  },
+  {
+    "id": "TALK_RANCH_DOCTOR_OFF_DUTY",
+    "type": "talk_topic",
+    "dynamic_line": "I do crosswords in pencil. Puzzles are a pleasant change: if one word won't fit, you don't have to explain why it hurts.",
+    "responses": [ { "text": "I'll keep an eye out for a puzzle book.", "topic": "TALK_RANCH_DOCTOR" } ]
   },
   {
     "id": "TALK_RANCH_DOCTOR_BIONICS",

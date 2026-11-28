@@ -67,6 +67,9 @@ When generating objects with json definitions, use REQUIRE statements to assert 
 the objects that the test needs. This protects the test from shifting json definitions by making it
 apparent what about the object changed to cause the test to break.
 
+`clear_all_state()` disables normal map generation. When a test needs production mapgen, save the
+previous `disable_mapgen` value and turn mapgen back on after clearing state.
+
 ## Writing test cases
 
 You can choose several ways to organize and express your tests, but the basic unit is a `TEST_CASE`.

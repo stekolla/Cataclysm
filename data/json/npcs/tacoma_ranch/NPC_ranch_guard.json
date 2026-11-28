@@ -2,8 +2,9 @@
   {
     "type": "npc",
     "id": "commune_guard",
-    "//": "A generic guard for the Tacoma Commune faction.",
+    "name_unique": "Nell Harding",
     "name_suffix": "Guard",
+    "gender": "female",
     "class": "NC_BOUNTY_HUNTER",
     "attitude": 0,
     "mission": 8,
@@ -13,15 +14,23 @@
   {
     "id": "TALK_RANCH_GUARD",
     "type": "talk_topic",
-    "dynamic_line": [
-      "I'm not in charge here, you're looking for someone else...",
-      "Keep civil or I'll bring the pain.",
-      "Just on watch, move along.",
-      {
-        "u_male": [ "Sir.", "Rough out there, isn't it?" ],
-        "no": [ "Ma'am", "Ma'am, you really shouldn't be traveling out there." ]
-      }
-    ],
-    "responses": [ { "text": "Don't mind me…", "topic": "TALK_DONE" } ]
+    "dynamic_line": "Coming in or going out? Either's fine. I'd just like to know which way I'm going to see you next.",
+    "responses": [
+      { "text": "Have you been on watch long?", "topic": "TALK_RANCH_GUARD_WATCH" },
+      { "text": "Who covers for you?", "topic": "TALK_RANCH_GUARD_RELIEF" },
+      { "text": "I'll let you watch.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "id": "TALK_RANCH_GUARD_WATCH",
+    "type": "talk_topic",
+    "dynamic_line": "Used to guard a shopping center. The doors locked at nine whether I was any good at my job or not. Here I know whose bed is on this side of the fence. I like having a shift somebody actually comes to relieve.",
+    "responses": [ { "text": "It's good to know who's coming.", "topic": "TALK_RANCH_GUARD" } ]
+  },
+  {
+    "id": "TALK_RANCH_GUARD_RELIEF",
+    "type": "talk_topic",
+    "dynamic_line": "Samir will stand here if I need a minute. He's the only one who tells me which gate is going to stick instead of just telling me to get it fixed. I bring his tools inside when it rains.",
+    "responses": [ { "text": "That sounds like a fair trade.", "topic": "TALK_RANCH_GUARD" } ]
   }
 ]

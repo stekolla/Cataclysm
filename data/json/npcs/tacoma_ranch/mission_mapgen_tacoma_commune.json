@@ -159,12 +159,6 @@
   {
     "type": "mapgen",
     "method": "json",
-    "update_mapgen_id": "tacoma_spawn_crop_overseer",
-    "object": { "place_npcs": [ { "class": "ranch_crop_overseer", "x": 12, "y": 7 } ] }
-  },
-  {
-    "type": "mapgen",
-    "method": "json",
     "nested_mapgen_id": "tacoma_commune_west_wall_door",
     "object": { "mapgensize": [ 2, 1 ], "rows": [ "q+" ], "terrain": { "q": "t_wall_wood", "+": "t_door_c" } }
   },
@@ -1042,8 +1036,7 @@
         " wwww ",
         "      "
       ],
-      "terrain": { ".": "t_dirtfloor", "0": "t_pit", "w": "t_wall_wood", "+": "t_door_c" },
-      "place_npcs": [ { "class": "ranch_ill_1", "x": 3, "y": 2 } ]
+      "terrain": { ".": "t_dirtfloor", "0": "t_pit", "w": "t_wall_wood", "+": "t_door_c" }
     }
   },
   {

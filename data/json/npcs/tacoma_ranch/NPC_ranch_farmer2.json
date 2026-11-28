@@ -2,8 +2,9 @@
   {
     "type": "npc",
     "id": "ranch_farmer_2",
-    "//": "Flavor",
+    "name_unique": "Dale Voss",
     "name_suffix": "Farmer",
+    "gender": "male",
     "class": "NC_HUNTER",
     "attitude": 0,
     "mission": 7,
@@ -13,9 +14,11 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_FARMER_2",
-    "dynamic_line": "You mind?",
+    "dynamic_line": "If you're here to count the sacks, start at that end. If you're here to tell me I counted wrong, get your own pencil.",
     "responses": [
       { "text": "What are you doing here?", "topic": "TALK_RANCH_FARMER_2_JOB" },
+      { "text": "Who decides what the workers get?", "topic": "TALK_RANCH_FARMER_2_SHARES" },
+      { "text": "What keeps you here?", "topic": "TALK_RANCH_FARMER_2_STAY" },
       { "text": "I'd like to hire your services.", "topic": "TALK_RANCH_FARMER_2_HIRE" },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
@@ -23,13 +26,25 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_FARMER_2_JOB",
-    "dynamic_line": "I'm just a lucky guy that went from being chased by the undead to the noble life of a dirt farmer.  We get room and board but won't see a share of our labor unless the crop is a success.",
+    "dynamic_line": "I used to dispatch trucks out of a warehouse. When the trucks stopped coming, I signed up for a bunk and meals here. Now I move sacks twenty feet instead of two hundred miles. Funny thing: the paperwork still matters.",
     "responses": [ { "text": "It could be worse…", "topic": "TALK_RANCH_FARMER_2" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_FARMER_2_HIRE",
-    "dynamic_line": "I've got no time for you.  If you want to make a trade or need a job look for the foreman or crop overseer.",
+    "dynamic_line": "Ask Joan Calder if you want to trade. Calvin Rusk handles jobs for outsiders. I handle the bit where somebody has to pick up the other end.",
     "responses": [ { "text": "I'll talk with them then…", "topic": "TALK_RANCH_FARMER_2" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FARMER_2_SHARES",
+    "dynamic_line": "Calvin says there's a share for the workers if the crop comes good. Fine. Write down what counts as a good crop and what gets taken out first. If I ran a dispatch sheet the way he runs that promise, I'd have drivers stranded all over the county.",
+    "responses": [ { "text": "You'd like to see the figures.", "topic": "TALK_RANCH_FARMER_2" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FARMER_2_STAY",
+    "dynamic_line": "Last time I came in late, Ruth had covered my row. She didn't even put it in that notebook of hers. So now I check who's missing before supper. A bunk matters more when somebody notices it's empty.",
+    "responses": [ { "text": "I can see why you'd stay.", "topic": "TALK_RANCH_FARMER_2" } ]
   }
 ]

@@ -3,6 +3,8 @@
     "type": "npc",
     "id": "ranch_scrapper_1",
     "name_suffix": "Scrapper",
+    "name_unique": "Benji Ortiz",
+    "gender": "male",
     "class": "NC_TACOMA_WORKSHOP_MERCHANT",
     "attitude": 0,
     "mission": 7,
@@ -57,9 +59,10 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_SCRAPPER",
-    "dynamic_line": "Don't mind me.",
+    "dynamic_line": "If that socket rolls under your boot, step on it. It's the only one I can't replace.",
     "responses": [
       { "text": "What is your job here?", "topic": "TALK_RANCH_SCRAPPER_JOB" },
+      { "text": "What's the worst thing you've ever gotten running?", "topic": "TALK_RANCH_SCRAPPER_TOW" },
       { "text": "Have any spare parts or tools for sale?", "topic": "TALK_RANCH_SCRAPPER", "effect": "start_trade" },
       { "text": "What kinds of parts are you looking for?", "topic": "TALK_RANCH_SCRAPPER_HIRE" },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
@@ -68,8 +71,14 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_SCRAPPER_JOB",
-    "dynamic_line": "I chop up useless vehicles for spare parts and raw materials.  If we can't use a vehicle immediately we haul it into the ring we are building to surround the outpost.  It provides a measure of defense in the event that we get attacked.",
+    "dynamic_line": "Roadside assistance, same as before, except now the wrecks that won't run get a second career as a fence. Rhea's good at getting a crew home on time. I'm good at making sure they have something to drive home in. We disagree about the stuff in between.",
     "responses": [ { "text": "Interesting.", "topic": "TALK_RANCH_SCRAPPER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_SCRAPPER_TOW",
+    "dynamic_line": "A hatchback with a door off a freezer. The owner said it was temporary. I towed it three times in four years and that door never came off. When I heard Tacoma had trucks nobody wanted to touch, I figured at least I'd be among friends.",
+    "responses": [ { "text": "I hope they paid you in something from the freezer.", "topic": "TALK_RANCH_SCRAPPER" } ]
   },
   {
     "type": "talk_topic",

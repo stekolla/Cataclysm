@@ -2,8 +2,9 @@
   {
     "type": "npc",
     "id": "ranch_construction_1",
-    "//": "Flavor",
+    "name_unique": "Samir Holt",
     "name_suffix": "Carpenter",
+    "gender": "male",
     "class": "NC_HUNTER",
     "attitude": 0,
     "mission": 7,
@@ -13,7 +14,23 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_CONSTRUCTION_1",
-    "dynamic_line": "My partner is in charge of fortifying this place, you should ask him about what needs to be done.",
-    "responses": [ { "text": "I'll talk to him then…", "topic": "TALK_DONE" } ]
+    "dynamic_line": "Mind the loose end. I haven't fixed it down yet.",
+    "responses": [
+      { "text": "Were you a builder before this?", "topic": "TALK_RANCH_CONSTRUCTION_1_ROOFS" },
+      { "text": "How's Eddie getting on?", "topic": "TALK_RANCH_CONSTRUCTION_1_EDDIE" },
+      { "text": "I'll give you some room.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_CONSTRUCTION_1_ROOFS",
+    "dynamic_line": "Roofer. I came out with Calvin because the Refugee Center had plenty of roofs and not enough beds under them. I miss going home after a job and not knowing whether it rained. Meant the roof was somebody else's problem.",
+    "responses": [ { "text": "You don't get much of that here.", "topic": "TALK_RANCH_CONSTRUCTION_1" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_CONSTRUCTION_1_EDDIE",
+    "dynamic_line": "He's good at telling three people whose turn it is to hold something. Less good at picking the right board. I've worked with men who wouldn't admit they'd cut a board short even after you showed them the gap. Eddie asks for another board. I'll take that.",
+    "responses": [ { "text": "I'll say hello if I see him.", "topic": "TALK_RANCH_CONSTRUCTION_1" } ]
   }
 ]

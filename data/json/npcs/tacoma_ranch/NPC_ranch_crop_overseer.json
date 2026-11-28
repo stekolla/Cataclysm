@@ -2,7 +2,9 @@
   {
     "type": "npc",
     "id": "ranch_crop_overseer",
+    "name_unique": "Joan Calder",
     "name_suffix": "Crop Overseer",
+    "gender": "female",
     "class": "NC_TACOMA_CROP_MERCHANT",
     "attitude": 0,
     "mission": 7,
@@ -117,13 +119,15 @@
   {
     "id": "TALK_RANCH_CROP_OVERSEER",
     "type": "talk_topic",
-    "dynamic_line": "Need something for your garden?",
+    "dynamic_line": "If you want seed, I've got some to spare. If you want to tell me when to plant it, there are three people ahead of you.",
     "responses": [
       { "text": "What do you do here?", "topic": "TALK_RANCH_CROP_OVERSEER_JOB" },
+      { "text": "What do you wish Tacoma would do differently?", "topic": "TALK_RANCH_CROP_OVERSEER_CALVIN" },
+      { "text": "How are the new growers doing?", "topic": "TALK_RANCH_CROP_OVERSEER_CREW" },
       {
         "text": "Do you need help with any farm projects?",
         "topic": "TALK_MISSION_LIST",
-        "condition": "has_available_mission"
+        "condition": { "and": [ "has_available_mission", { "u_has_var": "tacoma_fields_prepared", "value": "yes" } ] }
       },
       {
         "text": "About the farm project…",
@@ -154,16 +158,13 @@
       "rejected": "Let me know if you change your mind.",
       "advice": "Try farm supply sheds, or make it from commercial fertilizer or bone meal.",
       "inquire": "Have you brought the liquid fertilizer?",
-      "success": "The extra rows are ready and another farmer is here to work them.  I'll have more seed and supplies at the next restock.",
+      "success": "The extra rows are ready. Dale and Ruth have more room to work now, and I'll have more seed and supplies at the next restock.",
       "success_lie": "I still need the fertilizer.",
       "failure": "The new rows will have to wait."
     },
     "end": {
       "effect": [ { "u_buy_item": "FMCNote", "count": 5 }, { "npc_change_class": "NC_TACOMA_CROP_MERCHANT_EXPANDED" } ],
-      "update_mapgen": [
-        { "om_terrain": "ranch_camp_65", "mapgen_update_id": "tacoma_expand_fields" },
-        { "om_terrain": "ranch_camp_66", "place_npcs": [ { "class": "ranch_farmer_2", "x": 9, "y": 22 } ] }
-      ]
+      "update_mapgen": [ { "om_terrain": "ranch_camp_65", "mapgen_update_id": "tacoma_expand_fields" } ]
     }
   },
   {
@@ -205,9 +206,30 @@
     "dynamic_line": {
       "npc_has_class": "NC_TACOMA_CROP_MERCHANT_GREENHOUSE",
       "yes": "I look after the fields and the greenhouse.  Under glass we can keep more delicate crops sheltered and offer a wider choice of seed and produce.",
-      "no": "I manage the fields and make sure Tacoma has enough seed and food.  I also sell seed, tools, and whatever we can spare."
+      "no": "I ran a commercial nursery. People used to ask me how to keep a hydrangea blue. Now they ask how many potatoes a family needs in February. Better question. I came because somebody needed to ask it before February."
     },
-    "responses": [ { "text": "Good to know.", "topic": "TALK_RANCH_CROP_OVERSEER" } ]
+    "responses": [
+      { "text": "Do you miss growing flowers?", "topic": "TALK_RANCH_CROP_OVERSEER_FLOWERS" },
+      { "text": "Good to know.", "topic": "TALK_RANCH_CROP_OVERSEER" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_CROP_OVERSEER_FLOWERS",
+    "dynamic_line": "Yes. I wouldn't give up a row of beans for them, but one day I'd like a patch of sweet peas by my own door. Something I don't have to weigh.",
+    "responses": [ { "text": "I hope you get it.", "topic": "TALK_RANCH_CROP_OVERSEER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_CROP_OVERSEER_CALVIN",
+    "dynamic_line": "Give the crop a date on the calendar that can't move. Calvin can postpone fixing a roof by calling it a spring job. Spring won't postpone itself because all our good hands are on his roof. I trust that roof when he's done with it, mind you.",
+    "responses": [ { "text": "You want planting treated as a deadline, too.", "topic": "TALK_RANCH_CROP_OVERSEER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_CROP_OVERSEER_CREW",
+    "dynamic_line": "Ruth brings me a page of questions and leaves with two pages of answers, most of them her own. Dale wants to know where every sack is going. With those two around, I can go to bed without counting the seed sacks twice.",
+    "responses": [ { "text": "Sounds like a crew worth keeping.", "topic": "TALK_RANCH_CROP_OVERSEER" } ]
   },
   {
     "type": "talk_topic",

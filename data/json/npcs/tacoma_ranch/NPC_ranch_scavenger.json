@@ -4,6 +4,8 @@
     "id": "ranch_scavenger_1",
     "//": "Mission source, shopkeep",
     "name_suffix": "Scavenger Boss",
+    "name_unique": "Rhea Vance",
+    "gender": "female",
     "class": "NC_TACOMA_SCAVENGER_MERCHANT",
     "attitude": 0,
     "mission": 3,
@@ -78,9 +80,11 @@
   {
     "id": "TALK_RANCH_SCAVENGER_1",
     "type": "talk_topic",
-    "dynamic_line": "Welcome to the junk shop.",
+    "dynamic_line": "The stock's for sale. The map isn't. When the crew gets back, I'll take the pins out.",
     "responses": [
       { "text": "What is your job here?", "topic": "TALK_RANCH_SCAVENGER_1_JOB" },
+      { "text": "What makes a run worth it?", "topic": "TALK_RANCH_SCAVENGER_1_RISK" },
+      { "text": "Do you and Benji agree on what to bring back?", "topic": "TALK_RANCH_SCAVENGER_1_BENJI" },
       { "text": "Do you need any help?", "topic": "TALK_MISSION_LIST", "condition": "has_available_mission" },
       {
         "text": "About the team equipment…",
@@ -95,12 +99,24 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_SCAVENGER_1_JOB",
-    "dynamic_line": "I send teams out for things we can't make here.  We keep what Tacoma needs and sell the rest.  I'm always interested in sturdy clothes, packs, and tools that still work.",
+    "dynamic_line": "I supervised a freight yard. I used to know what I'd sent out, who had it, and when they were due back. Tacoma needed somebody to do the same without a radio that reaches. We keep what the town needs and sell what's left.",
     "responses": [ { "text": "I'll think about it.", "topic": "TALK_RANCH_SCAVENGER_1" } ]
   },
   {
     "type": "talk_topic",
+    "id": "TALK_RANCH_SCAVENGER_1_RISK",
+    "dynamic_line": "It has to be worth a second trip if something goes wrong on the first. I put a chair out when somebody's due back. If it gets dark and I'm still sitting in it, I know what I'm doing in the morning. I'd rather have a boring evening and a half-empty truck.",
+    "responses": [ { "text": "A half-empty truck still comes home.", "topic": "TALK_RANCH_SCAVENGER_1" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_SCAVENGER_1_BENJI",
+    "dynamic_line": "Benji hears 'it needs a tow' and thinks there's still hope. I hear it and start counting how long my people have to stand in the open. That said, if Benji tells me a truck will get my crew home, I send them in that truck.",
+    "responses": [ { "text": "That's a vote of confidence.", "topic": "TALK_RANCH_SCAVENGER_1" } ]
+  },
+  {
     "id": "TALK_RANCH_SCAVENGER_ASK_RESTOCK",
+    "type": "talk_topic",
     "dynamic_line": "Nope, current run hasn't returned yet.  Come back in <interval>.  You might find something you like.",
     "responses": [ { "text": "Alright, thanks.", "topic": "TALK_RANCH_SCAVENGER_1" } ]
   },

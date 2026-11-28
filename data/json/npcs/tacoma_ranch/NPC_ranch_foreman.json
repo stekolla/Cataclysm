@@ -2,8 +2,9 @@
   {
     "type": "npc",
     "id": "ranch_foreman",
-    "//": "Appears at the ranch after you progress in the refugee center quests.  Faction critical.",
+    "name_unique": "Calvin Rusk",
     "name_suffix": "Foreman",
+    "gender": "male",
     "class": "NC_BOUNTY_HUNTER",
     "attitude": 0,
     "mission": 7,
@@ -17,7 +18,7 @@
     "dynamic_line": {
       "u_is_wearing": "badge_marshal",
       "yes": "Can I help you, marshal?",
-      "no": { "u_male": true, "yes": "Morning sir, how can I help you?", "no": "Morning ma'am, how can I help you?" }
+      "no": "Calvin Rusk. If you're here to see what we're building, you don't have to sign up for a shift."
     },
     "responses": [
       {
@@ -27,7 +28,13 @@
       },
       { "text": "I heard you were setting up an outpost out here.", "topic": "TALK_RANCH_FOREMAN_OUTPOST" },
       { "text": "What's your job here?", "topic": "TALK_RANCH_FOREMAN_JOB" },
-      { "text": "What do you need done?", "topic": "TALK_MISSION_LIST" },
+      { "text": "What takes priority right now?", "topic": "TALK_RANCH_FOREMAN_PRIORITIES" },
+      { "text": "How are the crews getting on?", "topic": "TALK_RANCH_FOREMAN_CREWS" },
+      {
+        "text": "I'd like to hear about the development projects.",
+        "topic": "TALK_MISSION_LIST",
+        "condition": "has_available_mission"
+      },
       {
         "text": "Where can I find that many planks?",
         "topic": "TALK_RANCH_FOREMAN_LUMBERMILL",
@@ -92,15 +99,19 @@
       "npc_has_var": "tacoma_bar_open",
       "value": "yes",
       "yes": "We started with a barn and a fence.  Now we've got beds, fields, clean water, a clinic, a workshop, and people to trade with.  There's even somewhere to sit down after a shift.  We've still got mouths to feed and fences to mend, but this feels like a town.",
-      "no": "Ya, that representative from the Old Guard asked the two of us to come out here and begin fortifying this place as a refugee camp.  I'm not sure how fast he expects the two of us to get setup but we were assured additional men were coming out here to assist us. "
+      "no": "The Old Guard sent Samir and me to make the place defensible. The Free Merchants saw a way to feed more people than they could fit in the Refugee Center. Same fence on the map, two different reasons to build it."
     },
-    "responses": [ { "text": "How many refugees are you expecting?", "topic": "TALK_RANCH_FOREMAN_REFUGEES" } ]
+    "responses": [
+      { "text": "What do the Free Merchants get out of it?", "topic": "TALK_RANCH_FOREMAN_MERCHANTS" },
+      { "text": "What do you want Tacoma to become?", "topic": "TALK_RANCH_FOREMAN_REFUGEES" },
+      { "text": "I see.", "topic": "TALK_RANCH_FOREMAN" }
+    ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_FOREMAN_REFUGEES",
-    "dynamic_line": "Could easily be hundreds as far as I know.  They chose this ranch because of its rather remote location, decent fence, and huge cleared field.  With as much land as we have fenced off we could build a village if we had the materials.  We would have tried to secure a small town or something but the lack of good farmland and number of undead makes it more practical for us to build from scratch.  The refugee center I came from is constantly facing starvation and undead assaults.",
-    "responses": [ { "text": "Hopefully moving out here was worth it…", "topic": "TALK_RANCH_FOREMAN" } ]
+    "dynamic_line": "A village, if the ground and the fence hold. We considered taking over a town, but a town comes with a thousand locked doors and not much farmland. I'd like someone to put up a house here someday without having to ask me where it goes.",
+    "responses": [ { "text": "I hope they get to.", "topic": "TALK_RANCH_FOREMAN" } ]
   },
   {
     "type": "talk_topic",
@@ -109,9 +120,32 @@
       "npc_has_var": "tacoma_bar_open",
       "value": "yes",
       "yes": "I drew up the plans and kept the crews supplied.  These days it's more about looking after what we've built than starting something new.  The Crop Overseer and the other crews handle their own projects.",
-      "no": "I'm the engineer in charge of turning this place into a working camp.  This is going to be an uphill battle, we used most of our initial supplies getting here and boarding up the windows.  I've got a huge list of tasks that need to get done so if you could help us keep supplied I'd appreciate it.  If you have material to drop off you can just back your vehicle into here and dump it on the ground, we'll sort it."
+      "no": "I was a municipal public-works engineer. Used to keep a pair of dry socks in my office for water-main calls. I brought the habit with me. Most days here I'm the person who has to decide which leak gets the last good wrench."
     },
     "responses": [ { "text": "I'll keep that in mind.", "topic": "TALK_RANCH_FOREMAN" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FOREMAN_MERCHANTS",
+    "dynamic_line": "They helped us get started, and they expect food once we can spare it. Owen Mercer has to keep people fed today. I have to make sure there's still seed to put in the ground next year. Neither of us can do the other's job.",
+    "responses": [ { "text": "That explains the arrangement.", "topic": "TALK_RANCH_FOREMAN" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FOREMAN_PRIORITIES",
+    "dynamic_line": {
+      "npc_has_var": "tacoma_bar_open",
+      "value": "yes",
+      "yes": "Maintenance. A roof doesn't stop needing shingles just because somebody opened a bar under it. The difference is I can sit down with the roofers now and ask what they'd do first.",
+      "no": "A dry place to sleep and a fence that holds. Joan says a good fence just gives you a safe place to starve. She's right about the food. I'd still like her planting crew to come home in one piece."
+    },
+    "responses": [ { "text": "Fair enough.", "topic": "TALK_RANCH_FOREMAN" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FOREMAN_CREWS",
+    "dynamic_line": "Dale wants everyone to see how the shares are figured. I wish he'd sit through one morning of finding out which supplies we can't afford. Then again, when somebody doesn't show for a shift, Dale's usually the one who goes to check on them. I just change the roster.",
+    "responses": [ { "text": "Sounds like you need him.", "topic": "TALK_RANCH_FOREMAN" } ]
   },
   {
     "type": "talk_topic",
@@ -233,8 +267,7 @@
             { "chunks": [ "tacoma_commune_makeshift_bed" ], "x": 4, "y": 5 },
             { "chunks": [ "tacoma_commune_makeshift_bed" ], "x": 4, "y": 19 },
             { "chunks": [ "tacoma_commune_makeshift_bed" ], "x": 4, "y": 23 }
-          ],
-          "place_npcs": [ { "class": "ranch_construction_2", "x": 19, "y": 8 } ]
+          ]
         }
       ]
     }
@@ -258,12 +291,12 @@
       "rejected": "Come back when you get a chance.  We need skilled survivors.",
       "advice": "Try farm sheds and gardening stores, or prepare seed from produce.  Raw potatoes can be cut into seed pieces.",
       "inquire": "Do you have the seeds?",
-      "success": "The fields are ready for planting.  Look for the Crop Overseer if you want to trade for seed or tools.",
+      "success": "The fields are ready for planting. Let Joan Calder know if you'd like to help with the next set of rows.",
       "success_lie": "What good does this do us?",
       "failure": "It was a lost cause anyways…"
     },
     "end": {
-      "effect": { "u_buy_item": "FMCNote", "count": 10 },
+      "effect": [ { "u_buy_item": "FMCNote", "count": 10 }, { "u_add_var": "tacoma_fields_prepared", "value": "yes" } ],
       "update_mapgen": [
         {
           "om_terrain": "ranch_camp_46",
@@ -287,15 +320,10 @@
           "om_terrain": "ranch_camp_56",
           "place_vehicles": [ { "vehicle": "hippie_van", "x": 10, "y": 10, "rotation": 270, "chance": 100 } ]
         },
-        {
-          "om_terrain": "ranch_camp_65",
-          "place_furniture": [ { "furn": "f_bookcase", "x": 17, "y": 11 } ],
-          "place_npcs": [ { "class": "ranch_farmer_1", "x": 19, "y": 20 } ]
-        },
+        { "om_terrain": "ranch_camp_65", "place_furniture": [ { "furn": "f_bookcase", "x": 17, "y": 11 } ] },
         { "om_terrain": "ranch_camp_66", "place_npcs": [ { "class": "ranch_woodcutter_1", "x": 4, "y": 11 } ] },
         { "om_terrain": "ranch_camp_46", "mapgen_update_id": "tacoma_field_rows_46" },
-        { "om_terrain": "ranch_camp_55", "mapgen_update_id": "tacoma_field_rows_55" },
-        { "om_terrain": "ranch_camp_57", "mapgen_update_id": "tacoma_spawn_crop_overseer" }
+        { "om_terrain": "ranch_camp_55", "mapgen_update_id": "tacoma_field_rows_55" }
       ]
     }
   },

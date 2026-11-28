@@ -1,9 +1,13 @@
-# Tacoma: housing and agriculture
+# Tacoma: development progression
+
+The [character foundation](tacoma_characters.md) moves several residents to the initial map.
+Players can find Tacoma independently or still get directions through Owen Mercer's prospectus
+mission. No construction work is required to meet the initial residents or buy basic seed
+and tools from Joan Calder.
 
 The foreman's first two requests still enclose and furnish the barn. The third accepts
-40 seeds of any one of six staple crops and prepares both field blocks. It also brings
-in the first farmer and opens trade with the Crop Overseer. The existing Refugee Center
-introduction and optional Occupied Lumbermill lead are unchanged.
+40 seeds of any one of six staple crops, prepares both field blocks, and opens Joan's
+field-improvement project. The optional Occupied Lumbermill lead is unchanged.
 
 The Overseer uses standard curated stock, Merch, and normal shop restocking. Wheat,
 corn, beans, and seed potatoes are always stocked. Fresh produce is optional, ages
@@ -19,12 +23,12 @@ itself; the lumberjack's existing service is unchanged. The foreman then opens t
 In parallel, the Crop Overseer requests 30 units of liquid fertilizer (5 Merch).
 The expanded stock uses the same prices and appears at the next normal restock.
 
-| Legacy stages | New owner and location |
-| --- | --- |
-| 5–7: pit, covered well, pump and fireplaces | Secure Clean Water installs the finished pump on the existing sidewalk apron (58), with the original fireplaces and logs (66). |
-| 5, 7–8: second farmer, plot clearance and rows | Improve the Fields adds the rows (65) and second farmer (66), independently of the foreman. |
-| 4–8: sawmill stages and roof | Complete the Sawmill places the final layout (58) and roof (58 z+1), without the temporary frames and destructive tile clearing. The mill gets the woodworker; the original lumberjack stays at the barn. |
-| 4–8: vehicles, defenses, tool shed, outhouse | Complete the Sawmill preserves these updates (56, 59, 66, 67, 68). Vehicle placement skips obstructed footprints rather than merging with parked vehicles. |
+| Legacy stages                                  | New owner and location                                                                                                                                                                                    |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 5–7: pit, covered well, pump and fireplaces    | Secure Clean Water installs the finished pump on the existing sidewalk apron (58), with the original fireplaces and logs (66).                                                                            |
+| 5, 7–8: second farmer, plot clearance and rows | Improve the Fields adds the rows (65) without needing the later foreman projects. Both farmers are present on arrival.                                                                                    |
+| 4–8: sawmill stages and roof                   | Complete the Sawmill places the final layout (58) and roof (58 z+1), without the temporary frames and destructive tile clearing. The mill gets the woodworker; the original lumberjack stays at the barn. |
+| 4–8: vehicles, defenses, tool shed, outhouse   | Complete the Sawmill preserves these updates (56, 59, 66, 67, 68). Vehicle placement skips obstructed footprints rather than merging with parked vehicles.                                                |
 
 The former stages 4–8 are removed. Only the new project route is supported.
 

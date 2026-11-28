@@ -2,8 +2,9 @@
   {
     "type": "npc",
     "id": "ranch_farmer_1",
-    "//": "Flavor",
+    "name_unique": "Ruth Keene",
     "name_suffix": "Farmer",
+    "gender": "female",
     "class": "NC_FARMER",
     "attitude": 0,
     "mission": 7,
@@ -13,9 +14,12 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_FARMER_1",
-    "dynamic_line": "…",
+    "dynamic_line": "Could you stand on this side of the string? I know it looks like I'm growing nothing, but I'd like to be sure it was me who killed it.",
     "responses": [
-      { "text": "What are you doing here?", "topic": "TALK_RANCH_FARMER_1_JOB" },
+      { "text": "How did you end up farming?", "topic": "TALK_RANCH_FARMER_1_JOB" },
+      { "text": "What's in the notebook?", "topic": "TALK_RANCH_FARMER_1_NOTES" },
+      { "text": "Who helps you with the crops?", "topic": "TALK_RANCH_FARMER_1_MARTA" },
+      { "text": "What would a good year here look like?", "topic": "TALK_RANCH_FARMER_1_FUTURE" },
       { "text": "I'd like to hire your services.", "topic": "TALK_RANCH_FARMER_1_HIRE" },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
@@ -23,8 +27,35 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_FARMER_1_JOB",
-    "dynamic_line": "I was sent here to assist in setting-up the farm.  Most of us have no real skills that transfer from before the Cataclysm so things are a bit of trial and error.",
-    "responses": [ { "text": "…", "topic": "TALK_RANCH_FARMER_1" } ]
+    "dynamic_line": "At the Refugee Center they asked who'd ever kept anything alive. I said I'd helped in my grandfather's garden. Apparently that beat my actual qualifications, which were invoices and an excellent phone manner. Joan's been teaching me to tell soil that's dry from soil that just looks dry.",
+    "responses": [
+      { "text": "What did your grandfather grow?", "topic": "TALK_RANCH_FARMER_1_GRANDFATHER" },
+      { "text": "Good luck with the rows.", "topic": "TALK_RANCH_FARMER_1" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FARMER_1_NOTES",
+    "dynamic_line": "Planting dates, depths, and which row washed out after the rain. There was a column for the seed drill. Now it says 'finger' all the way down. If I can work out why one row does better than another, it won't feel quite so much like guessing.",
+    "responses": [ { "text": "At least you can compare them.", "topic": "TALK_RANCH_FARMER_1" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FARMER_1_GRANDFATHER",
+    "dynamic_line": "Pole beans tall enough to hide in. I'd eat the little ones raw and put the empty pods back in his basket. He saved seed every year, in envelopes with the date and how the plants had done. I wish I'd asked him more about that part.",
+    "responses": [ { "text": "You remember more than you think.", "topic": "TALK_RANCH_FARMER_1" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FARMER_1_MARTA",
+    "dynamic_line": "Marta showed me which leaves I could pick without killing the plant. Then she cooked them and I realized I'd been throwing away a perfectly good lunch. I write her tips in the margin so she won't make fun of me for adding another column.",
+    "responses": [ { "text": "I'd want her on my side, too.", "topic": "TALK_RANCH_FARMER_1" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FARMER_1_FUTURE",
+    "dynamic_line": "Enough put by that I can plant one row just to see what happens. Not one row the whole kitchen is counting on. I'd like to show somebody else how to do it by then, too.",
+    "responses": [ { "text": "That sounds like a good year.", "topic": "TALK_RANCH_FARMER_1" } ]
   },
   {
     "type": "talk_topic",

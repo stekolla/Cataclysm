@@ -3,7 +3,9 @@
     "type": "npc",
     "id": "ranch_construction_2",
     "//": "Construction skill trainer",
+    "name_unique": "Eddie Marsh",
     "name_suffix": "Carpenter",
+    "gender": "male",
     "class": "NC_COWBOY",
     "attitude": 0,
     "mission": 7,
@@ -13,16 +15,39 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_CONSTRUCTION_2",
-    "dynamic_line": "Howdy.",
+    "dynamic_line": "You're looking at a load-bearing board. Well, eventually. Right now I'm looking for the other end of the tape.",
     "responses": [
-      { "text": "What are you doing here?", "topic": "TALK_RANCH_CONSTRUCTION_2_JOB" },
+      { "text": "Have you always worked in construction?", "topic": "TALK_RANCH_CONSTRUCTION_2_JOB" },
+      { "text": "What's Samir like to work with?", "topic": "TALK_RANCH_CONSTRUCTION_2_SAMIR" },
+      { "text": "What's the best thing you've built here?", "topic": "TALK_RANCH_CONSTRUCTION_2_WORK" },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_CONSTRUCTION_2_JOB",
-    "dynamic_line": "I was among one of the first groups of immigrants sent here to fortify the outpost.  I might have exaggerated my construction skills to get the hell out of the refugee center.  Unless you are a trader there isn't much work there and food was really becoming scarce when I left.",
-    "responses": [ { "text": "I see.", "topic": "TALK_RANCH_CONSTRUCTION_2" } ]
+    "dynamic_line": "Office administrator. I could find a form nobody had seen in six years. At the Refugee Center there weren't many forms to find and the meal line got a little longer every morning. When they asked for people to help set up Tacoma, I said I'd managed building projects. I left out which side of the desk.",
+    "responses": [
+      { "text": "How much building had you actually done?", "topic": "TALK_RANCH_CONSTRUCTION_2_EXPERIENCE" },
+      { "text": "I can see why you volunteered.", "topic": "TALK_RANCH_CONSTRUCTION_2" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_CONSTRUCTION_2_EXPERIENCE",
+    "dynamic_line": "I assembled a desk once. Only had three screws left over. Look, I said I had more experience than I did, and now I check every measurement twice because somebody's going to sleep under this work. I'd rather you remembered the second part.",
+    "responses": [ { "text": "I'll remember it.", "topic": "TALK_RANCH_CONSTRUCTION_2" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_CONSTRUCTION_2_SAMIR",
+    "dynamic_line": "He hands me the offcut and asks what I'd do with it. If I say something truly inspired, we use it. If I say something stupid, we try it on the ground first. I used to get my work corrected in reply-all, so this is a big improvement.",
+    "responses": [ { "text": "That sounds like a good way to learn.", "topic": "TALK_RANCH_CONSTRUCTION_2" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_CONSTRUCTION_2_WORK",
+    "dynamic_line": "A door that shut without Samir having to lift it by the handle. I hung it myself. Someday I'd like to build a room people go into because they want to, not because it's the only door that locks.",
+    "responses": [ { "text": "I'd like to see that room.", "topic": "TALK_RANCH_CONSTRUCTION_2" } ]
   }
 ]

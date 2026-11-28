@@ -4,6 +4,8 @@
     "id": "ranch_bartender",
     "//": "Mission source, shopkeep",
     "name_suffix": "Bartender",
+    "name_unique": "Lou Finch",
+    "gender": "male",
     "class": "NC_TACOMA_BARTENDER",
     "attitude": 0,
     "mission": 3,
@@ -78,10 +80,11 @@
   {
     "id": "TALK_RANCH_BARKEEP",
     "type": "talk_topic",
-    "dynamic_line": "Want a drink?",
+    "dynamic_line": "If you want a drink, say what kind. If you want a good joke, give me a few years.",
     "responses": [
       { "text": "What is your job here?", "topic": "TALK_RANCH_BARKEEP_JOB" },
       { "text": "I'm looking for information.", "topic": "TALK_RANCH_BARKEEP_INFORMATION" },
+      { "text": "What's it like when the crews come in?", "topic": "TALK_RANCH_BARKEEP_CREWS" },
       {
         "text": "Need any help with the brewery?",
         "topic": "TALK_MISSION_LIST",
@@ -102,15 +105,21 @@
     "dynamic_line": {
       "npc_has_class": "NC_TACOMA_BARTENDER_EXPANDED",
       "yes": "I run the bar.  With the extra vats and storage, I can keep more than one batch going.  The good bottles the scavengers bring in are still for special occasions.",
-      "no": "If it isn't obvious, I oversee the bar here.  The scavengers bring in old world alcohol that we sell for special occasions.  For most that come through here though, the drinks we brew ourselves are the only thing they can afford."
+      "no": "I worked the door at a music venue. Out here I missed having a place to go after work where nobody would ask for another hour. So I run one. The cheaper drinks are made here. The good bottles Rhea's crew finds can wait for an occasion."
     },
     "responses": [ { "text": "I see.", "topic": "TALK_RANCH_BARKEEP" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_BARKEEP_INFORMATION",
-    "dynamic_line": "We have a policy of keeping information to ourselves.  Ask the patrons if you want to hear rumors or news.",
-    "responses": [ { "text": "Thanks for nothing.", "topic": "TALK_RANCH_BARKEEP" } ]
+    "dynamic_line": "Ask the patrons for news. If somebody says something over my counter, it doesn't go on the menu. Unless it's a good joke, which hasn't happened yet.",
+    "responses": [ { "text": "I'll ask around.", "topic": "TALK_RANCH_BARKEEP" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_BARKEEP_CREWS",
+    "dynamic_line": "Calvin picks the chair where he can see the door. Joan picks one where she can't see the fields. Eddie sits with anybody who laughs at his first joke. I'm happiest when they've all been here half an hour and nobody's asked what time it is.",
+    "responses": [ { "text": "Sounds like the room is doing its job.", "topic": "TALK_RANCH_BARKEEP" } ]
   },
   {
     "type": "mission_definition",

@@ -4,6 +4,8 @@
     "id": "ranch_barber",
     "//": "Provides hair cuts",
     "name_suffix": "Barber",
+    "name_unique": "Kit Avery",
+    "gender": "female",
     "class": "NC_HUNTER",
     "attitude": 0,
     "mission": 7,
@@ -16,7 +18,7 @@
     "dynamic_line": "Can I interest you in a trim?  It'll cost you 6 merch for a haircut or 3 for a beard trim.  I can do color and styling too.",
     "responses": [
       { "text": "What is your job here?", "topic": "TALK_RANCH_BARBER_JOB" },
-      { "text": "Do you need any help?", "topic": "TALK_RANCH_BARBER_HIRE" },
+      { "text": "I bet you hear everything in that chair.", "topic": "TALK_RANCH_BARBER_HIRE" },
       {
         "text": "[3 Merch] I'll have a shave",
         "topic": "TALK_RANCH_BARBER_CUT",
@@ -35,14 +37,14 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_BARBER_JOB",
-    "dynamic_line": "What?  I'm a barber… I cut hair.  There's demand for cheap cuts and a shave out here.",
-    "responses": [ { "text": "Sorry.", "topic": "TALK_RANCH_BARBER" } ]
+    "dynamic_line": "I owned a salon. Came here when I realized people were cutting their own hair by lantern light. You can learn to do that, but ten minutes of looking like yourself again shouldn't require a lantern or two mirrors.",
+    "responses": [ { "text": "I hadn't thought about it like that.", "topic": "TALK_RANCH_BARBER" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_BARBER_HIRE",
-    "dynamic_line": "I can't imagine what I'd need your assistance with.",
-    "responses": [ { "text": "Fine.", "topic": "TALK_RANCH_BARBER" } ]
+    "dynamic_line": "People tell me things. So do people who sit at Lou's counter. We get on well because I don't ask him what they said and he doesn't ask me. Come by with a dirty joke sometime. Those don't have to be true.",
+    "responses": [ { "text": "I'll see what I can come up with.", "topic": "TALK_RANCH_BARBER" } ]
   },
   {
     "type": "talk_topic",

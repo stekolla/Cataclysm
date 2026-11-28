@@ -1,0 +1,50 @@
+# Tacoma character bible
+
+Tacoma grows food near enough to supply the Refugee Center, but it is its own community.
+The Free Merchants helped start it and expect a share when there is food to spare. The Old
+Guard backed a defensible site. Residents have their own reasons for staying, and they
+disagree about whose work and needs should come first.
+
+## On the first visit
+
+| Resident            | Template               | Voice, history, and relationships                                                                                                                                                                                                                                                        |
+| ------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Calvin Rusk (he)    | `ranch_foreman`        | Former public-works engineer; thinks in deadlines and repairs. Came with Samir to make the site defensible. Wants Tacoma to outgrow his oversight. Respects Joan's judgment but usually puts shelter first. Thinks Dale underestimates costs; Dale notices people that Calvin overlooks. |
+| Joan Calder (she)   | `ranch_crop_overseer`  | Former nursery manager; came to make food production dependable. Dry and exact about growing seasons. Trusts Calvin's work even when she disagrees with his priorities. Teaches Ruth, trusts Dale's counts, and wants flowers of her own someday.                                        |
+| Marta Salcedo (she) | `ranch_ill_1`          | Former restaurant cook; came for enough ground to grow what she cooks. Helps with meals and crops. Trades tips and clean paper with Ruth. Wants to keep working and privately admits that she feels sick after meals; she doesn't know why.                                              |
+| Ruth Keene (she)    | `ranch_farmer_1`       | Former office worker assigned to the farm on the strength of childhood gardening. Keeps careful notes to make sense of her mistakes. Learns from Joan and Marta. Remembers her grandfather's seed envelopes but hasn't asked anyone to look for them.                                    |
+| Dale Voss (he)      | `ranch_farmer_2`       | Former warehouse dispatcher who signed up for a bunk and meals. Blunt about the work-share arrangement, dependable when it matters. Wants Calvin to explain what comes out of the harvest before workers see a share; checks who is missing at supper.                                   |
+| Eddie Marsh (he)    | `ranch_construction_2` | Former office administrator; exaggerated his building experience to get out of the Refugee Center. Jokes when nervous and takes pride in getting real work right. Trusts Samir to correct him without making a show of it.                                                               |
+| Samir Holt (he)     | `ranch_construction_1` | Former roofer; came with Calvin to make more room for refugees. Few words, practical favors. Knows Eddie is inexperienced but cares more about the finished work. Covers Nell's watch when needed.                                                                                       |
+| Nell Harding (she)  | `commune_guard`        | Former shopping-center guard; values a regular shift and people who come to relieve her. Keeps track of strangers rather than threatening them. Trusts Samir to tell her what's wrong with the gate.                                                                                     |
+
+## Residents who arrive with services
+
+| Resident            | Template              | Voice, history, and relationships                                                                                                                                                                                           |
+| ------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Leon Sato (he)      | `ranch_woodcutter_1`  | Former transit worker assigned to lumber because of his build. Resents not being asked, though he respects what Otis teaches him. Watches the weather and hums old soul music.                                              |
+| Otis Byrne (he)     | `ranch__woodcutter_2` | Former mill-equipment repairer who came for the idle saw. Precise and sparing with words. Uses Leon's logs; measures his work by what other people can build with it.                                                       |
+| Nina Flores (she)   | `ranch_nurse_1`       | Former care-facility night nurse; came for a chance at a working clinic. Makes it easy to ask for help. Respects that Marta wants to be useful and won't take that away from her.                                           |
+| Dr. Ellis Rane (he) | `ranch_doctor`        | Joined the clinic because Nina knew its capabilities and shortages. Plain about what he can treat, comfortable with implants, and fond of crosswords off shift.                                                             |
+| Benji Ortiz (he)    | `ranch_scrapper_1`    | Former roadside-assistance operator; came for the vehicles no one else wanted. Sees another use for almost everything. Keeps Rhea's crew on the road and argues with her about what is worth towing.                        |
+| Rhea Vance (she)    | `ranch_scavenger_1`   | Former freight-yard supervisor; took charge of Tacoma's runs to keep track of the people and gear sent out. Rates a safe return above a full truck. Relies on Benji's repairs even when his salvage plans make her nervous. |
+| Kit Avery (she)     | `ranch_barber`        | Former salon owner; came to give people a chance to look like themselves again. Sharp and discreet. Shares Lou's rule that listening doesn't entitle you to repeat what you heard.                                          |
+| Lou Finch (he)      | `ranch_bartender`     | Former music-venue worker; wanted a place people could go after a shift. Likes bad jokes. Notices how Calvin, Joan, and Eddie unwind without taking sides or repeating private conversations.                               |
+
+## State and continuity
+
+- The first eight residents are part of the unbuilt ranch map. Owen's prospectus mission
+  points to the garage but doesn't place or replace anyone. Early and late dialogue can
+  assume those residents know one another.
+- Joan sells starter stock on arrival. The field-preparation mission unlocks her first
+  project; the field and greenhouse upgrades still expand her stock at normal restock.
+- Calvin comments on maintaining a finished settlement after the bar opens. Joan and Lou
+  acknowledge their own facility expansions. The other new conversations establish
+  relationships without changing the existing project and service outcomes.
+- Rhea still arrives with the depot. Moving her ahead of its opening should keep the
+  depot's trade separate from her introduction. Nina's concern, Eddie's inexperience,
+  Ruth's memories, and Dale's dispute are hooks, not active personal quests.
+- Use a fresh game to verify the new first visit. Existing saves with already-generated
+  Tacoma tiles or earlier construction progress aren't migrated. An old tile won't
+  generate its newly placed residents, and completed field preparation won't add the new
+  dialogue flag retroactively.

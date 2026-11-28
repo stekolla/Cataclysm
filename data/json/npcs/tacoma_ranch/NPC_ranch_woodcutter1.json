@@ -4,6 +4,8 @@
     "id": "ranch_woodcutter_1",
     "//": "Can purchase wood",
     "name_suffix": "Lumberjack",
+    "name_unique": "Leon Sato",
+    "gender": "male",
     "class": "NC_COWBOY",
     "attitude": 0,
     "mission": 7,
@@ -16,6 +18,7 @@
     "dynamic_line": "You need something?",
     "responses": [
       { "text": "What are you doing here?", "topic": "TALK_RANCH_WOODCUTTER_JOB" },
+      { "text": "Why do you keep looking up?", "topic": "TALK_RANCH_WOODCUTTER_WEATHER" },
       { "text": "I'd like to hire your services.", "topic": "TALK_RANCH_WOODCUTTER_HIRE" },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
@@ -23,8 +26,14 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_WOODCUTTER_JOB",
-    "dynamic_line": "I'm one of the migrants that got diverted to this outpost when I arrived at the refugee center.  They said I was big enough to swing an ax so my profession became lumberjack… didn't have any say in it.  If I want to eat then I'll be cutting wood from now till kingdom come.",
+    "dynamic_line": "Transit worker. I could keep a whole bus route moving in a snowstorm. At the Refugee Center they looked at my shoulders and put me on the lumber crew. Otis taught me how to square a cut. Nobody's asked me whether I'd rather learn something else.",
     "responses": [ { "text": "Oh.", "topic": "TALK_RANCH_WOODCUTTER" } ]
+  },
+  {
+    "id": "TALK_RANCH_WOODCUTTER_WEATHER",
+    "type": "talk_topic",
+    "dynamic_line": "Weather's the one thing I don't have to bring back by the armful. At the bus depot I had a little radio for the forecast. They played old soul records between reports. Out here I still get the forecast, but I have to hum the good parts myself.",
+    "responses": [ { "text": "Anything worth humming today?", "topic": "TALK_RANCH_WOODCUTTER" } ]
   },
   {
     "id": "TALK_RANCH_WOODCUTTER_HIRE",

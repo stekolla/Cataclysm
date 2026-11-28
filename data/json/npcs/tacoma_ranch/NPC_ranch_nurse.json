@@ -4,6 +4,7 @@
     "id": "ranch_nurse_1",
     "//": "Mission source for clinic.  Provides medical attention.",
     "name_suffix": "Nurse",
+    "name_unique": "Nina Flores",
     "gender": "female",
     "class": "NC_TACOMA_CLINIC_NURSE",
     "attitude": 0,
@@ -85,9 +86,10 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_NURSE",
-    "dynamic_line": "How can I help you?",
+    "dynamic_line": "Take a seat if you need one. You don't have to be a patient to sit down.",
     "responses": [
       { "text": "What is your job here?", "topic": "TALK_RANCH_NURSE_JOB" },
+      { "text": "How do you get people to come in when they need help?", "topic": "TALK_RANCH_NURSE_TRUST" },
       {
         "text": "Do you need help with the clinic?",
         "topic": "TALK_MISSION_LIST",
@@ -106,8 +108,14 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_NURSE_JOB",
-    "dynamic_line": "I look after the clinic's patients and keep the dispensary stocked with basic medical supplies.",
+    "dynamic_line": "I worked nights at a care facility. Sometimes I'd mend a resident's cardigan just to have a reason to sit and hear what they'd been doing all day. I came here for a chance at a proper clinic. Keeping the dispensary stocked is the harder half of that.",
     "responses": [ { "text": "OK.", "topic": "TALK_RANCH_NURSE" } ]
+  },
+  {
+    "id": "TALK_RANCH_NURSE_TRUST",
+    "type": "talk_topic",
+    "dynamic_line": "Don't give somebody a reason to wish they hadn't told you. Marta once told me that people take away your knife if you look tired in a kitchen. I told her I could check on her without telling her who's allowed to cook.",
+    "responses": [ { "text": "That seems fair.", "topic": "TALK_RANCH_NURSE" } ]
   },
   {
     "id": "TALK_RANCH_NURSE_AID",

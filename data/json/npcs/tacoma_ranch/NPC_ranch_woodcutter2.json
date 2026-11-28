@@ -4,6 +4,8 @@
     "id": "ranch__woodcutter_2",
     "//": "Flavor",
     "name_suffix": "Woodworker",
+    "name_unique": "Otis Byrne",
+    "gender": "male",
     "class": "NC_COWBOY",
     "attitude": 0,
     "mission": 7,
@@ -16,6 +18,7 @@
     "dynamic_line": "Don't have much time to talk.",
     "responses": [
       { "text": "What is your job here?", "topic": "TALK_RANCH_WOODCUTTER_2_JOB" },
+      { "text": "Have you always worked with a saw?", "topic": "TALK_RANCH_WOODCUTTER_2_MILL" },
       { "text": "Do you need any help?", "topic": "TALK_RANCH_WOODCUTTER_2_HIRE" },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
@@ -23,8 +26,14 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_WOODCUTTER_2_JOB",
-    "dynamic_line": "I turn the logs that laborers bring in into lumber to expand the outpost.  Maintaining the saw is a chore but breaks the monotony.",
+    "dynamic_line": "Leon brings me logs. I make one face flat, then the rest square to it. If you skip the first part, people spend the next twenty years blaming their doors.",
     "responses": [ { "text": "…", "topic": "TALK_RANCH_WOODCUTTER_2" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_WOODCUTTER_2_MILL",
+    "dynamic_line": "I used to fix mill equipment. Came here when I heard there was a saw nobody had started. I like machines that tell you when something's wrong. This one sings when the blade's out of true. People usually wait till the door won't close.",
+    "responses": [ { "text": "I'll listen for it.", "topic": "TALK_RANCH_WOODCUTTER_2" } ]
   },
   {
     "type": "talk_topic",

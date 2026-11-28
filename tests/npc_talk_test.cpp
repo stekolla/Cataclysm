@@ -1,6 +1,7 @@
 #include "../src/map/map.h"
 #include "../src/overmap/overmapbuffer.h"
 #include "avatar.h"
+#include "cached_options.h"
 #include "calendar.h"
 #include "cata_utility.h"
 #include "catch/catch.hpp"
@@ -15,12 +16,17 @@
 #include "inventory.h"
 #include "item.h"
 #include "item_category.h"
+#include "map/mapbuffer_registry.h"
 #include "map_helpers.h"
+#include "mapgen/mapgen_constructor.h"
+#include "mapgen/mapgen_functions.h"
+#include "mapgen/mapgendata.h"
 #include "mission.h"
 #include "npc.h"
 #include "npc_favor.h"
 #include "npctalk.h"
 #include "options.h"
+#include "options_helpers.h"
 #include "pimpl.h"
 #include "player.h"
 #include "player_helpers.h"
@@ -292,8 +298,80 @@ TEST_CASE("tacoma_field_seed_delivery", "[npc][mission]") {
     CHECK(job->get_follow_up() == mission_type_id("MISSION_TACOMA_SECURE_WATER"));
 }
 
-/// Take the Overseer's offer before any foreman infrastructure job, then turn in an exact
-/// fertilizer delivery, then build the greenhouse without taking a foreman job.
+/// Generate the two inhabited Tacoma tiles without quests and check that each resident can
+/// be reached at a usable spawn and has a path into conversation without accepting work.
+TEST_CASE("tacoma_first_visit_residents", "[npc][dialogue][mapgen][tacoma]") {
+    const auto static_npcs = override_option("STATIC_NPC", "true");
+    const auto restore_turn = restore_on_out_of_scope(calendar::turn);
+    const auto restore_mapgen = restore_on_out_of_scope(disable_mapgen);
+    auto& player = get_avatar();
+    auto previous_avatar = avatar();
+    std::swap(player, previous_avatar);
+    const auto restore_avatar = on_out_of_scope([&] { std::swap(player, previous_avatar); });
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    disable_mapgen = false;
+    g->faction_manager_ptr->create_if_needed();
+
+    struct resident {
+        std::string_view name;
+        std::string_view topic;
+    };
+    const auto agriculture = std::vector<resident>{
+        {"Joan Calder", "TALK_RANCH_CROP_OVERSEER_CALVIN"},
+        {"Ruth Keene", "TALK_RANCH_FARMER_1_NOTES"},
+        {"Dale Voss", "TALK_RANCH_FARMER_2_SHARES"},
+        {"Marta Salcedo", "TALK_RANCH_ILL_1_TACOMA"},
+    };
+    const auto garage = std::vector<resident>{
+        {"Calvin Rusk", "TALK_RANCH_FOREMAN_OUTPOST"},
+        {"Samir Holt", "TALK_RANCH_CONSTRUCTION_1_EDDIE"},
+        {"Eddie Marsh", "TALK_RANCH_CONSTRUCTION_2_SAMIR"},
+        {"Nell Harding", "TALK_RANCH_GUARD_WATCH"},
+    };
+    auto& overmap = ACTIVE_OVERMAP_BUFFER;
+    auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
+    const auto check_residents =
+        [&](const std::string& mapgen, const tripoint_abs_omt& site, const auto& expected) {
+            CAPTURE(mapgen);
+            auto site_map = mapgen_constructor(buffer);
+            site_map
+                .reset_scratch_omt(site, ter_id("t_dirt"), furn_id("f_null"), trap_id("tr_null"));
+            auto mapgen_data = mapgendata(site_map, mapgendata::dummy_settings);
+            REQUIRE(run_mapgen_func(mapgen, mapgen_data));
+            const auto residents = overmap.get_npcs_near_omt(site, 0);
+            const auto remove_residents = on_out_of_scope([&] {
+                for (const auto& person : residents) { overmap.remove_npc(person->getID()); }
+            });
+            REQUIRE(residents.size() == expected.size());
+            for (const auto& entry : expected) {
+                CAPTURE(entry.name);
+                const auto matches_name = [&](const auto& person) {
+                    return person->name.starts_with(entry.name);
+                };
+                const auto found = std::ranges::find_if(residents, matches_name);
+                REQUIRE(found != residents.end());
+                const auto local = point_omt_ms(
+                    ((*found)->abs_pos() - project_to<coords::ms>(site)).xy().raw());
+                CHECK(site_map.ter(local).obj().movecost > 0);
+                CHECK(site_map.furn(local).obj().movecost >= 0);
+                auto d = dialogue();
+                d.alpha = &player;
+                d.beta = found->get();
+                d.gen_responses(talk_topic(d.beta->chatbin.first_topic));
+                CHECK(std::ranges::any_of(d.responses, [&](const auto& response) {
+                    return response.success.next_topic.id == entry.topic;
+                }));
+            }
+        };
+
+    check_residents("ranch_camp_57", tripoint_abs_omt(11, 13, 0), agriculture);
+    check_residents("ranch_camp_67", tripoint_abs_omt(12, 13, 0), garage);
+    CHECK(player.get_active_missions().empty());
+}
+
+/// Trade on first arrival, then take Joan's fertilizer and greenhouse projects once the
+/// fields are prepared, without completing any of Calvin's later projects.
 TEST_CASE("tacoma_crop_overseer_offers_independent_work", "[npc][mission][tacoma]") {
     const auto restore_turn = restore_on_out_of_scope(calendar::turn);
     auto& player = get_avatar();
@@ -325,6 +403,10 @@ TEST_CASE("tacoma_crop_overseer_offers_independent_work", "[npc][mission][tacoma
             return reply.success.next_topic.id == next.id;
         });
     };
+    d.gen_responses(greeting);
+    CHECK(find_response(greeting) != d.responses.end());
+    CHECK(find_response(offer) == d.responses.end());
+    player.set_value("npctalk_var_tacoma_fields_prepared", "yes");
     d.gen_responses(greeting);
     REQUIRE(find_response(offer) != d.responses.end());
     d.add_topic(offer.id);

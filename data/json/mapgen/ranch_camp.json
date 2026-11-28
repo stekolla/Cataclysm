@@ -594,6 +594,12 @@
       "place_item": [
         { "item": "birdfood", "x": [ 62, 64 ], "y": 5, "amount": [ 0, 1 ], "repeat": [ 3, 6 ] },
         { "item": "stepladder", "x": 65, "y": 5 }
+      ],
+      "place_npcs": [
+        { "class": "ranch_crop_overseer", "x": 61, "y": 12 },
+        { "class": "ranch_farmer_1", "x": 60, "y": 14 },
+        { "class": "ranch_farmer_2", "x": 64, "y": 15 },
+        { "class": "ranch_ill_1", "x": 66, "y": 17 }
       ]
     }
   },
@@ -665,7 +671,13 @@
         "R": { "item": "home_hw", "chance": 60 },
         "r": { "item": "home_hw", "chance": 60 }
       },
-      "place_vehicles": [ { "vehicle": "pickup", "x": 13, "y": 40, "chance": 100, "rotation": 270 } ]
+      "place_vehicles": [ { "vehicle": "pickup", "x": 13, "y": 40, "chance": 100, "rotation": 270 } ],
+      "place_npcs": [
+        { "class": "ranch_foreman", "x": 17, "y": 38, "add_trait": "NPC_MISSION_LEV_1" },
+        { "class": "ranch_construction_1", "x": 9, "y": 41 },
+        { "class": "ranch_construction_2", "x": 16, "y": 42 },
+        { "class": "commune_guard", "x": 2, "y": 45 }
+      ]
     }
   },
   {
