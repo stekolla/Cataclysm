@@ -3,7 +3,8 @@
     "type": "npc",
     "id": "NPC_scrap_trader",
     "class": "NC_SCRAP_TRADER",
-    "name_suffix": "scrapper",
+    "name_unique": "Frank Dwyer",
+    "gender": "male",
     "attitude": 0,
     "mission": 3,
     "chat": "TALK_NPC_SCRAP_TRADER",
@@ -66,42 +67,174 @@
     "dynamic_line": {
       "npc_has_var": "scrap_trader_railgun_repaired",
       "value": "yes",
-      "yes": "Never thought I'd get that rifle working.  Glad you came along.  Looking for salvage today?",
-      "no": "Haven't had much company out here.  Looking for tools, parts, or just a bit of scrap?"
+      "yes": "Good to see you.  Still pleased we got that rifle working.  Looking for parts?",
+      "no": "Watch your footing.  Some of this stuff's sharper than it looks.  Looking for parts?"
     },
     "speaker_effect": { "condition": { "npc_has_class": "NC_SCAVENGER" }, "effect": { "npc_change_class": "NC_SCRAP_TRADER" } },
     "responses": [
       { "text": "Let me see what you've got.", "effect": "start_trade", "topic": "TALK_NPC_SCRAP_TRADER" },
-      { "text": "What's your story?", "topic": "TALK_NPC_SCRAP_TRADER_STORY" },
-      { "text": "Why stay here of all places?", "topic": "TALK_NPC_SCRAP_TRADER_FORT" },
       {
-        "text": "Found anything out of the ordinary?",
+        "text": "Working on anything interesting?",
         "condition": { "not": "has_no_available_mission" },
         "topic": "TALK_MISSION_LIST"
       },
       { "text": "About that job…", "condition": "has_assigned_mission", "topic": "TALK_MISSION_INQUIRE" },
+      { "text": "Mind if I ask you a few things?", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" },
+      { "text": "Could I use that spare bed?", "topic": "TALK_NPC_SCRAP_TRADER_HOME_STAY" },
+      {
+        "text": "Any advice for using that rail rifle?",
+        "condition": { "npc_has_var": "scrap_trader_railgun_repaired", "value": "yes" },
+        "topic": "TALK_NPC_SCRAP_TRADER_RIFLE"
+      },
       { "text": "See you around.", "topic": "TALK_DONE" }
     ]
   },
   {
     "type": "talk_topic",
-    "id": "TALK_NPC_SCRAP_TRADER_STORY",
-    "dynamic_line": "I used to work the yard.  I was on a solo shift when <the_cataclysm> hit, so I stayed put.  These days I pull anything useful out of the junk and sell it to whoever comes through.",
-    "responses": [ { "text": "Makes sense.", "topic": "TALK_NONE" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_NPC_SCRAP_TRADER_FORT",
-    "dynamic_line": "Like I said, I was already here when the dead got pissed off.  This place had barbed wire, tools, and enough scrap to put up those walls myself.",
+    "id": "TALK_NPC_SCRAP_TRADER_CHAT",
+    "dynamic_line": "Sure.  Not like I've got a line of customers.",
     "responses": [
-      { "text": "Interesting.", "topic": "TALK_NONE" },
-      { "text": "Think I could stay here?", "topic": "TALK_NPC_SCRAP_TRADER_HOME_STAY" }
+      { "text": "You worked here before everything happened?", "topic": "TALK_NPC_SCRAP_TRADER_STORY" },
+      { "text": "How did you survive out here?", "topic": "TALK_NPC_SCRAP_TRADER_FORT" },
+      { "text": "Ever think about leaving?", "topic": "TALK_NPC_SCRAP_TRADER_STAY" },
+      { "text": "How do you decide what's worth keeping?", "topic": "TALK_NPC_SCRAP_TRADER_SALVAGE" },
+      { "text": "What's the strangest thing you've salvaged?", "topic": "TALK_NPC_SCRAP_TRADER_FIND" },
+      { "text": "Do much business with the Free Merchants?", "topic": "TALK_NPC_SCRAP_TRADER_MERCHANTS" },
+      { "text": "What are you working on lately?", "topic": "TALK_NPC_SCRAP_TRADER_PROJECTS" },
+      { "text": "That's all I wanted to ask.", "topic": "TALK_NPC_SCRAP_TRADER" }
     ]
   },
   {
     "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_STORY",
+    "dynamic_line": "Seven years.  Started out sorting metal and pulling parts from wrecks.  Eventually I was doing a bit of everything.  Engines, transmissions, electrical work, whatever needed fixing.\n\nMostly I liked figuring out why somebody had thrown away something perfectly good.",
+    "responses": [
+      { "text": "You liked the work?", "topic": "TALK_NPC_SCRAP_TRADER_WORK" },
+      { "text": "What happened when things went bad?", "topic": "TALK_NPC_SCRAP_TRADER_FORT" },
+      { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_WORK",
+    "dynamic_line": "Still do.  Difference is, now I keep what I find and nobody asks me to fill out a work order.",
+    "responses": [ { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_FORT",
+    "dynamic_line": "I was working late when everything started going wrong.  By the time I understood what was happening, leaving seemed like a worse idea than staying.\n\nHad tools, fuel, plenty of steel, and a fence around most of the property.  I spent the next few days making sure the fence went all the way around.",
+    "responses": [
+      { "text": "You built all this yourself?", "topic": "TALK_NPC_SCRAP_TRADER_BARRICADE" },
+      { "text": "Must've been frightening.", "topic": "TALK_NPC_SCRAP_TRADER_NIGHTS" },
+      { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_BARRICADE",
+    "dynamic_line": "Most of it.  Used junked cars to block the bigger gaps.  Not pretty, but the dead don't care much about appearances.",
+    "responses": [
+      { "text": "Must've been frightening.", "topic": "TALK_NPC_SCRAP_TRADER_NIGHTS" },
+      { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_NIGHTS",
+    "dynamic_line": "Sure was.  Worst part was hearing something against the fence at night and not knowing whether it was the wind.\n\nStill happens sometimes.  These days I generally know which way to point the gun.",
+    "responses": [ { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_STAY",
+    "dynamic_line": "For where?  I've got tools, shelter, and a decent fence.  I know every inch of this place.\n\nGo somewhere else and I'd be starting over, probably working for somebody who doesn't know a starter motor from a coffee grinder.",
+    "responses": [
+      { "text": "Doesn't it get lonely?", "topic": "TALK_NPC_SCRAP_TRADER_COMPANY" },
+      { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_COMPANY",
+    "dynamic_line": "Sometimes.\n\nThen three travelers show up, eat my food, borrow my tools, and ask whether I can fix their truck for free.\n\nUsually cures me for a while.",
+    "responses": [ { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_SALVAGE",
+    "dynamic_line": "Depends what it is.  A smashed engine might still have a good alternator.  A burned-out machine might have a perfectly useful motor.\n\nMost people see the whole thing.  I look for the parts that haven't failed yet.",
+    "responses": [
+      { "text": "What kind of scrap are you interested in buying?", "topic": "TALK_NPC_SCRAP_TRADER_BUYING" },
+      { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_BUYING",
+    "dynamic_line": "Metal, motors, wiring, electronic components, working tools.  Anything somebody can actually use to build or repair something.\n\nDon't haul a refrigerator halfway across the county just because it's heavy, though.",
+    "responses": [ { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_FIND",
+    "dynamic_line": "Found two washing machines in a garage once.  One had a perfectly good motor but the door was missing.  Other one had a good door and a burned-out motor.\n\nSpent half a day making one working machine out of the pair.",
+    "responses": [
+      { "text": "How'd that turn out?", "topic": "TALK_NPC_SCRAP_TRADER_WASHER" },
+      { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_WASHER",
+    "dynamic_line": "First time I ran it, the damn thing walked itself right off the pallet.\n\nSold the parts separately after that.",
+    "responses": [ { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_MERCHANTS",
+    "dynamic_line": "Some.  They'll buy things they know they can sell again.  Nothing wrong with that.\n\nI'm more interested in the awkward stuff.  Somebody needs a particular motor, a gearbox, or a box of odd-sized bolts.  That's where I can help.",
+    "responses": [
+      { "text": "Ever thought about joining them?", "topic": "TALK_NPC_SCRAP_TRADER_INDEPENDENT" },
+      { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_INDEPENDENT",
+    "dynamic_line": "Never saw much reason.  They're doing their thing, I'm doing mine.\n\nHappy to sell them parts.  Don't need a boss.",
+    "responses": [ { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_PROJECTS",
+    "dynamic_line": {
+      "npc_has_var": "scrap_trader_railgun_repaired",
+      "value": "yes",
+      "yes": "Back to starters and generators.  Nothing quite as interesting as that rifle lately.\n\nSuppose that's the trouble with finally finishing something.",
+      "no": "Couple of starters, an old generator, and a military rifle that's been giving me trouble.\n\nThe generator's the practical job.  The rifle's the interesting one."
+    },
+    "responses": [ { "text": "Let me ask you something else.", "topic": "TALK_NPC_SCRAP_TRADER_CHAT" } ]
+  },
+  {
+    "type": "talk_topic",
     "id": "TALK_NPC_SCRAP_TRADER_HOME_STAY",
-    "dynamic_line": "Sure, I'm fine with it.  There's a spare bed over there for anyone who needs it.  Just don't hog it.",
+    "dynamic_line": "Sure.  It's not much, but the roof holds and the bed's dry.\n\nJust leave the tools where you found them.",
     "responses": [ { "text": "Thanks.", "topic": "TALK_NPC_SCRAP_TRADER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_RIFLE",
+    "dynamic_line": "Keep a charged UPS handy.  The rifle needs power as much as it needs ammunition.\n\nAnd don't mistake the smaller size for a quiet weapon.  Anything nearby is going to hear you use it.",
+    "responses": [
+      { "text": "Anything else?", "topic": "TALK_NPC_SCRAP_TRADER_RAILS" },
+      { "text": "Thanks for the advice.", "topic": "TALK_NPC_SCRAP_TRADER" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_NPC_SCRAP_TRADER_RAILS",
+    "dynamic_line": "Don't waste good ammunition if the cheaper rails will do the job.\n\nBeyond that, I'd say try not to break it.  Took me long enough to get the thing working.",
+    "responses": [ { "text": "Thanks for the advice.", "topic": "TALK_NPC_SCRAP_TRADER" } ]
   }
 ]

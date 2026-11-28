@@ -3,7 +3,7 @@
     "type": "GENERIC",
     "id": "scrap_trader_shipping_manifest",
     "name": { "str": "shipping manifest" },
-    "description": "A warehouse manifest that lists shipments from a military equipment supplier.  Someone penciled a forwarding address beside one of the entries.",
+    "description": "A shipping ledger from the industrial center's warehouse.  One entry records a replacement power-control assembly for a military electromagnetic rifle, supplied under a repair contract.  The assembly was transferred to an auxiliary military helipad and marked received shortly before the Cataclysm.  The issue-out field is blank.",
     "weight": "15 g",
     "volume": "50 ml",
     "material": [ "paper" ],
@@ -14,7 +14,7 @@
     "type": "GENERIC",
     "id": "scrap_trader_power_controller",
     "name": { "str": "sealed power-control assembly" },
-    "description": "A small sealed box containing a replacement power controller for a military electromagnetic rifle.",
+    "description": "A replacement power-control assembly in a sealed military spare-parts package.  The contractor markings match those listed on the industrial center's shipping manifest.  The label identifies it as a controller for a military electromagnetic rifle.",
     "weight": "750 g",
     "volume": "750 ml",
     "material": [ "aluminum", "plastic" ],
@@ -25,7 +25,7 @@
     "type": "mission_definition",
     "id": "MISSION_SCRAP_TRADER_SHIPMENT",
     "name": "Trace the Shipment",
-    "description": "Recover the shipping manifest from the industrial center's warehouse office and return it to the scrap trader.",
+    "description": "Find the shipping records in the marked industrial center's warehouse office.  Frank Dwyer believes the facility handled replacement parts for his damaged military rail rifle.  Return the manifest to him at the Occupied Scrap Yard.",
     "reward_description": "A lead on the replacement controller.",
     "goal": "MGOAL_FIND_ITEM",
     "difficulty": 3,
@@ -35,25 +35,28 @@
     "followup": "MISSION_SCRAP_TRADER_CONTROLLER",
     "start": {
       "assign_mission_target": { "om_terrain": "industrial_center_warehouse", "om_special": "Industrial_Center", "reveal_radius": 1 },
-      "update_mapgen": { "place_item": [ { "item": "scrap_trader_shipping_manifest", "x": 16, "y": 3 } ] }
+      "update_mapgen": {
+        "place_item": [ { "item": "scrap_trader_shipping_manifest", "x": 16, "y": 3 } ],
+        "place_monster": [ { "monster": "mon_zombie_soldier", "x": 16, "y": 8 } ]
+      }
     },
     "dialogue": {
-      "describe": "I pulled an army rail rifle out of a wreck.  Never seen one like it.",
-      "offer": "The rifle's mostly sound, but its power controller is fried.  The industrial center used to handle shipments from the maker.  Bring me the manifest from the warehouse office and maybe we can track down a spare.  If we get the rifle working, it's yours.",
-      "accepted": "I've marked the warehouse.  Look in the little office on the shipping floor.",
-      "rejected": "Fair enough.  It'll keep.",
-      "advice": "Look for paperwork on the desks in the warehouse office.",
-      "inquire": "Found the shipping manifest yet?",
-      "success": "Here it is.  The army pulled a spare controller from the shipment and sent it to a military helipad just before everything went bad.  If it's still there, we've got a shot at fixing that rifle.",
-      "success_lie": "I need the manifest, not a guess.",
-      "failure": "Guess the trail's gone cold."
+      "describe": "I've got an old military rifle that's been taking up space on my workbench.",
+      "offer": "Pulled a military rail rifle out of a wreck a while back.  Most of it's in good shape, but the power controller's burned out.\n\nThere's a contractor's mark on the housing.  An industrial center not far from here used to handle military parts from the same supplier.\n\nIf their warehouse records survived, we might be able to find out where a replacement went.\n\nBring me the shipping manifest from their warehouse office.  If we can track down the part and get this thing working, the rifle's yours.  I've had my fun trying to fix it.",
+      "accepted": "I've marked the industrial center on your map.  Look for the little office off the warehouse floor.  That's where they kept the shipping paperwork.",
+      "rejected": "Fair enough.  It's not going anywhere.",
+      "advice": "Warehouse office.  Look for the shipping records on the desks.  The contractor's paperwork should mention military electronic components.",
+      "inquire": "Any luck with those shipping records?",
+      "success": "Here we go.  Replacement power controller, same contractor, same equipment family.\n\nLooks like the military had one sent to an auxiliary helipad.  It was marked received, but there's no record of anyone issuing it out.\n\nThat's a better lead than I've had in weeks.",
+      "success_lie": "I need the actual manifest to check the part number.  Can't do much with a guess.",
+      "failure": "Shame.  That was my best lead."
     }
   },
   {
     "type": "mission_definition",
     "id": "MISSION_SCRAP_TRADER_CONTROLLER",
     "name": "Special Delivery",
-    "description": "Recover the sealed power-control assembly from the marked military helipad and return it to the scrap trader.",
+    "description": "The industrial center's records show that a replacement power-control assembly was delivered to a military helipad but never issued.  Search the marked installation for the sealed assembly and return it to Frank Dwyer at the Occupied Scrap Yard.",
     "reward_description": "The repaired rail rifle, 12 rebar rails, 4 steel rails, a UPS, and a charged heavy battery.",
     "goal": "MGOAL_FIND_ITEM",
     "difficulty": 5,
@@ -75,15 +78,15 @@
       ]
     },
     "dialogue": {
-      "describe": "The spare controller went to a military helipad.",
-      "offer": "The manifest shows the box made it to the helipad, but nobody signed it out.  Check the storeroom for a sealed power-control assembly.  Bring it back and I'll give you the repaired rifle, two kinds of rails, and a UPS with a heavy battery.",
-      "accepted": "I've marked the helipad.  Watch yourself out there.",
-      "rejected": "Can't blame you for passing on an army yard.",
-      "advice": "Check the racks near the northwest corner of the hangar.",
-      "inquire": "Did you find the sealed assembly?",
-      "success": "The plugs match.  There, that's got it.  Rifle's yours, as promised.  Fit the charged battery into the UPS and keep it on you.",
-      "success_lie": "That's not the box I'm looking for.",
-      "failure": "Shame.  I doubt I'll see another one of those."
+      "describe": "The shipping records put the replacement controller at a military helipad.",
+      "offer": "According to that manifest, the controller made it to the helipad's supply stores, but nobody signed it out.\n\nCould still be sitting there.  Look for a sealed power-control assembly on the storage racks near the northwest side of the hangar.\n\nBring it back and I'll fit it to the rifle.\n\nLike I promised, the rifle's yours if we get it working.  I've got some rails and a UPS with a battery to go with it.",
+      "accepted": "I've marked the helipad.  It's a military site, so watch yourself.  No telling what's still wandering around there.",
+      "rejected": "Can't blame you.  That place isn't somewhere I'd go without a good reason.",
+      "advice": "Look for a sealed power-control assembly on the storage racks.  Should have a military parts label on it.",
+      "inquire": "Find the controller?",
+      "success": "That's the one.  Connectors match, housing fits...\n\nWell, look at that.  Power's steady.  I was half expecting it to blow another fuse.\n\nThat's a fine piece of equipment.  Glad I finally got it working.\n\nRifle's yours, as promised.  Here are the rails, UPS, and battery.  Keep the UPS charged if you want to use it.",
+      "success_lie": "Need the actual assembly.  Can't repair a rifle with a story.",
+      "failure": "Well, it was worth a look.  I'll hang on to the rifle in case I ever come across another controller."
     }
   }
 ]
