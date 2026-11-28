@@ -54,7 +54,6 @@ Furthermore, there are additional criteria:
 - Content mods need to be providing some kind of curated experience. Either they introduce a set of
   locations, encounters, equipment, or progression mechanisms that do not fit the style of the core
   game, or they in some fashion modify the game according to some well-defined concept.
--
   - Mods which do not qualify as curated experiences: Grab bag mods with no defined purpose (i.e.
     adding a bunch of random guns), "settings" mods that just turn off a possibly undesired but
     working feature (acid ants).

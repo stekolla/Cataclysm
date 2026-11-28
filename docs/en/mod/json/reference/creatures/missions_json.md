@@ -137,16 +137,16 @@ This is a dictionary of strings. The NPC says these exact strings in response to
 inquiring about the mission or reporting its completion. The standard dialogue lines below are
 required for NPC mission origins. The legacy `success_lie` line is optional.
 
-| string ID     | Usage                                                                                     |
-| ------------- | ----------------------------------------------------------------------------------------- |
-| `describe`    | The NPC's overall description of the mission                                              |
-| `offer`       | The specifics of the mission given when the player selects that mission for consideration |
-| `accepted`    | The NPC's response if the player accepts the mission                                      |
-| `rejected`    | The NPC's response if the player refuses the mission                                      |
-| `advice`      | If the player asks for advice on how to complete the mission, they hear this              |
-| `inquire`     | This is used if the NPC asks the player how the mission is going                          |
-| `success`     | The NPC's response to a report that the mission was successful                            |
-| `failure`     | The NPC's response if the player reports a failed mission                                 |
+| string ID  | Usage                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `describe` | The NPC's overall description of the mission                                              |
+| `offer`    | The specifics of the mission given when the player selects that mission for consideration |
+| `accepted` | The NPC's response if the player accepts the mission                                      |
+| `rejected` | The NPC's response if the player refuses the mission                                      |
+| `advice`   | If the player asks for advice on how to complete the mission, they hear this              |
+| `inquire`  | This is used if the NPC asks the player how the mission is going                          |
+| `success`  | The NPC's response to a report that the mission was successful                            |
+| `failure`  | The NPC's response if the player reports a failed mission                                 |
 
 ### start
 
@@ -179,20 +179,20 @@ particular overmap terrain and designating it as the mission target. Its paramet
 over how it is picked and how some effects (such as revealing the surrounding area) are applied
 afterwards. The `om_terrain` is the only required field.
 
-| Identifier                                 | Description                                                                                                              |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `om_terrain`                               | ID of overmap terrain which will be selected as the target. Mandatory.                                                   |
-| `om_terrain_match_type`                    | Matching rule to use with `om_terrain`. Defaults to TYPE. Details below.                                                 |
-| `om_special`                               | ID of overmap special containing the overmap terrain.                                                                    |
-| `om_terrain_replace`                       | ID of overmap terrain to be found and replaced if `om_terrain` cannot be found.                                          |
-| `reveal_radius`                            | Radius in overmap terrain coordinates to reveal.                                                                         |
-| `must_see`                                 | If true, the `om_terrain` must have been seen already.                                                                   |
-| `cant_see`                                 | If true, the `om_terrain` must not have been seen already.                                                               |
-| `random`                                   | If true, a random matching `om_terrain` is used. If false, the closest is used.                                          |
-| `search_range`                             | Range in overmap terrain coordinates to look for a matching `om_terrain`.                                                |
-| `min_distance`                             | Range in overmap terrain coordinates. Instances of `om_terrain` in this range will be ignored.                           |
-| `origin_npc`                               | Start the search at the NPC's, rather than the player's, current position.                                               |
-| `z`                                        | If specified, will be used rather than the player or NPC's z when searching.                                             |
+| Identifier                           | Description                                                                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `om_terrain`                         | ID of overmap terrain which will be selected as the target. Mandatory.                                                   |
+| `om_terrain_match_type`              | Matching rule to use with `om_terrain`. Defaults to TYPE. Details below.                                                 |
+| `om_special`                         | ID of overmap special containing the overmap terrain.                                                                    |
+| `om_terrain_replace`                 | ID of overmap terrain to be found and replaced if `om_terrain` cannot be found.                                          |
+| `reveal_radius`                      | Radius in overmap terrain coordinates to reveal.                                                                         |
+| `must_see`                           | If true, the `om_terrain` must have been seen already.                                                                   |
+| `cant_see`                           | If true, the `om_terrain` must not have been seen already.                                                               |
+| `random`                             | If true, a random matching `om_terrain` is used. If false, the closest is used.                                          |
+| `search_range`                       | Range in overmap terrain coordinates to look for a matching `om_terrain`.                                                |
+| `min_distance`                       | Range in overmap terrain coordinates. Instances of `om_terrain` in this range will be ignored.                           |
+| `origin_npc`                         | Start the search at the NPC's, rather than the player's, current position.                                               |
+| `z`                                  | If specified, will be used rather than the player or NPC's z when searching.                                             |
 | `offset_x`,, `offset_y`,, `offset_z` | After finding or creating `om_terrain`, offset the mission target terrain by the offsets in overmap terrain coordinates. |
 
 **example**
