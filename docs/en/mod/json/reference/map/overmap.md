@@ -202,6 +202,7 @@ referenced overmap terrains (e.g. the `_north` version for all).
 | `see_cost`        | Affects player vision on overmap. Higher values obstruct vision more.                                                                                                                       |
 | `travel_cost`     | Affects pathfinding cost. Higher values are harder to travel through (reference: Forest = 10 )                                                                                              |
 | `extras`          | Reference to a named `map_extras` in region_settings, defines which map extras can be applied.                                                                                              |
+| `zombie_evolution_head_start_days` | Optional non-negative number of extra days of evolution for zombies first spawned on this terrain by mapgen or overmap groups. Defaults to 0. |
 | `mondensity`      | Summed with values for adjacent overmap terrains to influence density of monsters spawned here.                                                                                             |
 | `spawns`          | Spawns added once at mapgen. Monster group, % chance, population range (min/max).                                                                                                           |
 | `flags`           | See `Overmap terrains` in [json_flags.md](../json_flags.md).                                                                                                                                |

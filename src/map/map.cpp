@@ -7995,6 +7995,13 @@ void map::spawn_monsters_submap_group(
         return;
     }
 
+    const size_t existing_monsters = group.monsters.size();
+    const int evolution_head_start_days =
+        pop > 0
+            ? get_overmapbuffer(bound_dimension_)
+                  .ter(project_to<coords::omt>(map_local_to_abs(*this, gp)))
+                  ->get_zombie_evolution_head_start_days()
+            : 0;
     if (pop) {
         // Populate the group from its population variable.
         for (int m = 0; m < pop; m++) {
@@ -8014,7 +8021,8 @@ void map::spawn_monsters_submap_group(
     // Find horde's target submap
     // TODO: fix point types
     auto horde_target = project_to<coords::ms>(group.target);
-    for (auto& tmp : group.monsters) {
+    for (size_t i = 0; i < group.monsters.size(); ++i) {
+        auto& tmp = group.monsters[i];
         for (int tries = 0; tries < 10 && !locations.empty(); tries++) {
             const auto p = random_entry_removed(locations);
             if (!tmp.can_move_to(p)) {
@@ -8032,7 +8040,7 @@ void map::spawn_monsters_submap_group(
             }
 
             monster* const placed = g->place_critter_at(make_shared_fast<monster>(tmp), p);
-            if (placed) { placed->on_load(); }
+            if (placed) { placed->on_load(i < existing_monsters ? 0 : evolution_head_start_days); }
             break;
         }
     }
@@ -8054,6 +8062,11 @@ void map::spawn_monsters_submap(const tripoint_bub_sm& gp, bool ignore_sight) {
         map_local_to_abs(*this, gp));
     if (current_submap == nullptr) { return; }
     const auto gp_ms = project_to<coords::ms>(gp);
+    if (current_submap->spawns.empty()) { return; }
+    const int evolution_head_start_days =
+        get_overmapbuffer(bound_dimension_)
+            .ter(project_to<coords::omt>(map_local_to_abs(*this, gp)))
+            ->get_zombie_evolution_head_start_days();
 
     for (auto& i : current_submap->spawns) {
         const auto center = gp_ms + i.pos.raw();
@@ -8081,7 +8094,7 @@ void map::spawn_monsters_submap(const tripoint_bub_sm& gp, bool ignore_sight) {
             const auto place_it = [&](const tripoint_bub_ms& p) {
                 monster* const placed = g->place_critter_at(make_shared_fast<monster>(tmp), p);
                 if (placed) {
-                    placed->on_load();
+                    placed->on_load(evolution_head_start_days);
                     cata::run_hooks("on_creature_spawn", [&](sol::table& params) {
                         params["creature"] = placed;
                     });

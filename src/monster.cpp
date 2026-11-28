@@ -644,6 +644,11 @@ int monster::next_upgrade_time()
 
 void monster::try_upgrade( bool pin_time )
 {
+    try_upgrade_with_head_start( pin_time, 0 );
+}
+
+void monster::try_upgrade_with_head_start( bool pin_time, int evolution_head_start_days )
+{
     if( !can_upgrade() ) {
         return;
     }
@@ -662,6 +667,9 @@ void monster::try_upgrade( bool pin_time )
             // offset by starting season
             // TODO: revisit this and make it simpler
             upgrade_time += to_days<int>( calendar::start_of_cataclysm - calendar::turn_zero );
+            if( type->in_species( ZOMBIE ) ) {
+                upgrade_time -= evolution_head_start_days;
+            }
         }
     }
 
@@ -686,6 +694,10 @@ void monster::try_upgrade( bool pin_time )
         if( type->upgrade_into ) {
             //If we upgrade into a blacklisted monster, treat it as though we are non-upgradeable
             if( MonsterGroupManager::monster_is_blacklisted( type->upgrade_into ) ) {
+                // Negative dates from the head start must not be mistaken for an unset schedule.
+                if( evolution_head_start_days > 0 ) {
+                    upgrade_time = std::max( 0, upgrade_time );
+                }
                 return;
             }
             poly( type->upgrade_into );
@@ -3686,11 +3698,21 @@ auto monster::action_move_factor() const -> int
 
 void monster::batch_turns( int n )
 {
-    if( n <= 0 || is_dead_state() ) {
+    batch_turns( n, 0 );
+}
+
+void monster::batch_turns( int n, int evolution_head_start_days )
+{
+    if( is_dead_state() ) {
         return;
     }
-
-    try_upgrade( false );
+    if( n > 0 || ( evolution_head_start_days > 0 && type->in_species( ZOMBIE ) &&
+                   type->age_grow <= 0 ) ) {
+        try_upgrade_with_head_start( false, evolution_head_start_days );
+    }
+    if( n <= 0 ) {
+        return;
+    }
     if( has_flag( MF_MILKABLE ) ) {
         refill_udders();
     }
@@ -4794,9 +4816,9 @@ void monster::on_unload()
     last_updated = calendar::turn;
 }
 
-void monster::on_load()
+void monster::on_load( int evolution_head_start_days )
 {
-    batch_turns( to_turns<int>( calendar::turn - last_updated ) );
+    batch_turns( to_turns<int>( calendar::turn - last_updated ), evolution_head_start_days );
 
     last_updated = calendar::turn;
 

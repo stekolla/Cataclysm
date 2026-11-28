@@ -176,6 +176,7 @@ public:
     unsigned char travel_cost = 5; // Affects the pathfinding and travel times
     std::string extras = "none";
     int mondensity = 0;
+    int zombie_evolution_head_start_days = 0;
     // Spawns are added to the submaps *once* upon mapgen of the submaps
     overmap_static_spawns static_spawns;
     bool was_loaded = false;
@@ -261,6 +262,9 @@ public:
 
     auto get_mondensity() const -> int { return type->mondensity; }
 
+    auto get_zombie_evolution_head_start_days() const -> int {
+        return type->zombie_evolution_head_start_days;
+    }
     auto get_static_spawns() const -> const overmap_static_spawns& { return type->static_spawns; }
 
     auto get_land_use_code() const -> overmap_land_use_code_id { return type->land_use_code; }

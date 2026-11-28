@@ -1,5 +1,20 @@
 [
   {
+    "id": "mon_test_evolution_start",
+    "copy-from": "debug_mon",
+    "type": "MONSTER",
+    "name": { "str": "evolution test zombie" },
+    "species": [ "ZOMBIE" ],
+    "upgrades": { "half_life": 1, "into": "mon_test_evolution_middle" }
+  },
+  {
+    "id": "mon_test_evolution_middle",
+    "copy-from": "mon_test_evolution_start",
+    "type": "MONSTER",
+    "name": { "str": "evolved test zombie" },
+    "upgrades": { "half_life": 1, "into": "debug_mon" }
+  },
+  {
     "id": "mon_test_special_attack",
     "copy-from": "debug_mon",
     "type": "MONSTER",

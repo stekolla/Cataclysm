@@ -718,6 +718,7 @@ void oter_type_t::load(const JsonObject& jo, const std::string& src) {
     assign(jo, "travel_cost", travel_cost, strict);
     assign(jo, "extras", extras, strict);
     assign(jo, "mondensity", mondensity, strict);
+    assign(jo, "zombie_evolution_head_start_days", zombie_evolution_head_start_days, strict, 0);
     assign(jo, "spawns", static_spawns, strict);
     assign(jo, "color", color, strict);
     assign(jo, "land_use_code", land_use_code, strict);

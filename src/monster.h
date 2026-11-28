@@ -744,12 +744,11 @@ class monster : public Creature, public location_visitable<monster>
          */
         void on_unload();
         /**
-         * Retroactively update monster.
-         * Call this after a preexisting monster has been placed on map.
-         * Don't call for monsters that have been freshly created, it may cause
-         * the monster to upgrade itself into another monster type.
+         * Catch up after placing a monster on the map.
+         * Map spawners can supply the terrain's evolution head start on first placement.
+         * Restored monsters use their saved evolution schedule.
          */
-        void on_load();
+        void on_load( int evolution_head_start_days = 0 );
 
         const pathfinding_settings &get_legacy_pathfinding_settings() const override;
         std::set<tripoint_bub_ms> get_legacy_path_avoid() const override;
@@ -804,6 +803,8 @@ class monster : public Creature, public location_visitable<monster>
 
     private:
         auto action_move_factor() const -> int override;
+        void batch_turns( int n, int evolution_head_start_days );
+        void try_upgrade_with_head_start( bool pin_time, int evolution_head_start_days );
 
         // ID of the dimension this monster belongs to.  Empty = primary dimension.
         // Persisted across saves so cross-dimension LOD assignment survives reload.

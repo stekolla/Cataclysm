@@ -3,6 +3,8 @@
 #include "../src/vehicle/vpart_position.h"
 #include "action_time_scale.h"
 #include "avatar.h"
+#include "calendar.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
 #include "game.h"
@@ -750,4 +752,35 @@ TEST_CASE("zombie_technician_pull_uses_physical_clear_path", "[monster][z-level]
         CHECK_FALSE(mattack::pull_metal_weapon(&technician));
         CHECK(you.primary_weapon().typeId() == flaregun_id);
     }
+}
+
+/// New zombies can evolve on day one, and subsequent loads keep their original schedule.
+TEST_CASE("zombie_evolution_head_start_on_first_load", "[monster][evolution]") {
+    const auto evolution_factor = override_option("MONSTER_UPGRADE_FACTOR", "0.5");
+    const auto always_evolve = override_option("ALWAYS_EVOLVE", "true");
+    const auto evolution_attempts = override_option("EVOLVE_MAX_ITERS", "1");
+    restore_on_out_of_scope restore_turn(calendar::turn);
+    const auto first_day =
+        calendar::start_of_cataclysm - time_past_midnight(calendar::start_of_cataclysm);
+    calendar::turn = first_day;
+
+    const mtype_id initial("mon_test_evolution_start");
+    const mtype_id evolved("mon_test_evolution_middle");
+    monster normal(initial);
+    normal.on_load();
+    CHECK(normal.type->id == initial);
+
+    monster advanced(initial);
+    advanced.on_load(1);
+    REQUIRE(advanced.type->id == evolved);
+    advanced.on_unload();
+
+    calendar::turn += 6_hours;
+    advanced.on_load();
+    CHECK(advanced.type->id == evolved);
+
+    advanced.on_unload();
+    calendar::turn = first_day + 1_days;
+    advanced.on_load();
+    CHECK(advanced.type->id == mtype_id("debug_mon"));
 }
