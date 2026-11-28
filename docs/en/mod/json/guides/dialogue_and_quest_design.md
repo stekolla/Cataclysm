@@ -29,21 +29,21 @@ goal; the author does not need a separate mission for each recruitment route.
 Map each player action and visible consequence to the simplest supported behavior that
 preserves it. An incidental conversation can use talk topics without a mission.
 
-| Requirement | Mechanism to check |
-| --- | --- |
-| Record information or decisions | Player and NPC dialogue variables |
+| Requirement                                                 | Mechanism to check                                              |
+| ----------------------------------------------------------- | --------------------------------------------------------------- |
+| Record information or decisions                             | Player and NPC dialogue variables                               |
 | Complete after a condition established across conversations | `MGOAL_CONDITION` with dialogue conditions and persistent state |
-| Show different dialogue by quest state | Dialogue conditions and talk topics |
-| Offer persuasion, intimidation, or deception | Dialogue trials |
-| Reveal skill-dependent information | Skill conditions and dialogue |
-| Recover evidence | Mission-specific items |
-| Send the player to an authored location | `assign_mission_target` |
-| Place an encounter | Mission mapgen |
-| Track a combat objective | Existing monster and NPC mission goals |
-| Change a location | `update_mapgen` |
-| Change a merchant's stock | NPC class changes |
-| Change relationships | NPC opinion and faction effects |
-| Deliver a reward | Mission completion effects |
+| Show different dialogue by quest state                      | Dialogue conditions and talk topics                             |
+| Offer persuasion, intimidation, or deception                | Dialogue trials                                                 |
+| Reveal skill-dependent information                          | Skill conditions and dialogue                                   |
+| Recover evidence                                            | Mission-specific items                                          |
+| Send the player to an authored location                     | `assign_mission_target`                                         |
+| Place an encounter                                          | Mission mapgen                                                  |
+| Track a combat objective                                    | Existing monster and NPC mission goals                          |
+| Change a location                                           | `update_mapgen`                                                 |
+| Change a merchant's stock                                   | NPC class changes                                               |
+| Change relationships                                        | NPC opinion and faction effects                                 |
+| Deliver a reward                                            | Mission completion effects                                      |
 
 If mission completion already records the state you need, check it instead of adding a second
 flag. A new service at one settlement does not need a simulated settlement economy, and an NPC

@@ -262,7 +262,7 @@ void mission_type::load( const JsonObject &jo, const std::string &src )
 
     assign_function( jo, "place", place, tripoint_function_map );
     const auto parse_phase = [&]( const std::string & phase,
-                                  std::function<void( mission * )> &phase_func, bool collect_rewards ) {
+    std::function<void( mission * )> &phase_func, bool collect_rewards ) {
         if( jo.has_string( phase ) ) {
             if( collect_rewards ) {
                 likely_rewards.clear();

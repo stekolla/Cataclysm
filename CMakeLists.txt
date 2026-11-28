@@ -69,6 +69,24 @@ option(CATA_SDL "Link SDL3 core for GPU platform services used by existing game 
 option(CATA_GPU_VERIFY "Enable GPU output verification against CPU reference via readback (development only, requires CATA_SDL)." "OFF")
 set(CATA_SHADERS OFF)
 
+find_program(CCACHE_FOUND ccache)
+if (CCACHE_FOUND AND CATA_CCACHE)
+    # Configure ccache for git worktrees
+    # Set base_dir to make paths relative, enabling cache sharing across worktrees
+    # see https://ccache.dev/manual/latest.html#_configuration_options
+    set(CATA_CCACHE_CMD
+        "${CMAKE_COMMAND}" -E env
+        "CCACHE_BASEDIR=${CMAKE_SOURCE_DIR}"
+        "CCACHE_NOHASHDIR=true"
+        "${CCACHE_FOUND}"
+    )
+
+    set(CMAKE_C_COMPILER_LAUNCHER   ${CATA_CCACHE_CMD})
+    set(CMAKE_CXX_COMPILER_LAUNCHER ${CATA_CCACHE_CMD})
+    set(CMAKE_C_LINKER_LAUNCHER     ${CATA_CCACHE_CMD})
+    set(CMAKE_CXX_LINKER_LAUNCHER   ${CATA_CCACHE_CMD})
+endif ()
+
 if (NOT EMSCRIPTEN AND CATA_TOOLING_ONLY)
     if (JSON_FORMAT)
         add_subdirectory(scripts/format)
@@ -351,6 +369,10 @@ if (CATA_SDL)
                     EXCLUDE_FROM_ALL
             )
             FetchContent_MakeAvailable(SDL3)
+            if (EMSCRIPTEN AND TARGET SDL3-static AND CCACHE_FOUND AND CATA_CCACHE)
+                # A freshly generated PCH prevents SDL objects from hitting the cache.
+                set_property(TARGET SDL3-static PROPERTY DISABLE_PRECOMPILE_HEADERS ON)
+            endif ()
             # SDL compiles with a PCH. Clang writes a timestamp into it, so ccache misses every SDL file on every build.
             if (TARGET SDL3-shared)
                 target_compile_options(SDL3-shared PRIVATE
@@ -592,24 +614,6 @@ endif ()
 
 if (USE_XDG_DIR)
     add_definitions(-DUSE_XDG_DIR)
-endif ()
-
-find_program(CCACHE_FOUND ccache)
-if (CCACHE_FOUND AND CATA_CCACHE)
-    # Configure ccache for git worktrees
-    # Set base_dir to make paths relative, enabling cache sharing across worktrees
-    # see https://ccache.dev/manual/latest.html#_configuration_options
-    set(CATA_CCACHE_CMD
-        "${CMAKE_COMMAND}" -E env
-        "CCACHE_BASEDIR=${CMAKE_SOURCE_DIR}"
-        "CCACHE_NOHASHDIR=true"
-        "${CCACHE_FOUND}"
-    )
-
-    set(CMAKE_C_COMPILER_LAUNCHER   ${CATA_CCACHE_CMD})
-    set(CMAKE_CXX_COMPILER_LAUNCHER ${CATA_CCACHE_CMD})
-    set(CMAKE_C_LINKER_LAUNCHER     ${CATA_CCACHE_CMD})
-    set(CMAKE_CXX_LINKER_LAUNCHER   ${CATA_CCACHE_CMD})
 endif ()
 
 add_subdirectory(src)

@@ -718,7 +718,7 @@ auto main_menu::load_character_tab() -> bool
         std::string character_name;
     };
 
-    auto saves = std::vector<continue_entry>{};
+    auto saves = std::vector<continue_entry> {};
     for( const auto &world_name : world_generator->all_worldnames() ) {
         auto *world = world_generator->get_world( world_name );
         for( const auto &save : world->world_saves ) {
@@ -735,7 +735,7 @@ auto main_menu::load_character_tab() -> bool
         return false;
     }
 
-    ranges::sort( saves, []( const auto &lhs, const auto &rhs ) {
+    ranges::sort( saves, []( const auto & lhs, const auto & rhs ) {
         return lhs.character_name == rhs.character_name ? lhs.world->world_name < rhs.world->world_name
                : lhs.character_name < rhs.character_name;
     } );

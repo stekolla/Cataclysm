@@ -51,7 +51,7 @@ auto stock_allows( const std::set<const itype *> &stock, const item &it ) -> boo
         return false;
     }
     return !merchandise.is_container() ||
-           std::ranges::all_of( merchandise.contents.all_items_top(), [&]( const auto * inside ) {
+    std::ranges::all_of( merchandise.contents.all_items_top(), [&]( const auto * inside ) {
         return stock_allows( stock, *inside );
     } );
 }
@@ -76,12 +76,12 @@ auto commercial_quote( const merchant_pricing &profile, const std::set<const ity
                        const item &it, bool npc_sells ) -> std::optional<float>
 {
     if( it.made_of( LIQUID ) || it.is_dangerous() ||
-        it.has_item_with( []( const auto & candidate ) { return candidate.has_flag( bomb_flag ); } ) ) {
+    it.has_item_with( []( const auto & candidate ) { return candidate.has_flag( bomb_flag ); } ) ) {
         return std::nullopt;
     }
     if( npc_sells ? profile.curated_stock && !stock_allows( stock, it ) :
-        it.has_item_with( [&]( const auto & candidate ) {
-        return merchant_percent( profile, candidate, false ) == 0;
+    it.has_item_with( [&]( const auto & candidate ) {
+    return merchant_percent( profile, candidate, false ) == 0;
     } ) ) {
         return std::nullopt;
     }
@@ -212,8 +212,8 @@ std::vector<item_pricing> npc_trading::init_buying( Character &buyer, Character 
                        item_group::every_possible_item_from( np.myclass->get_shopkeeper_items() ) :
                        std::set<const itype *> {};
     const auto check_item = [fac, adjust, is_npc, commercial, &profile, &stock, &np, &result,
-                             &seller]( const std::vector<item *> &locs,
-                                       int count = 1 ) {
+                                  &seller]( const std::vector<item *> &locs,
+    int count = 1 ) {
         item *it_ptr = locs.front();
         if( it_ptr == nullptr || it_ptr->is_null() ) {
             return;

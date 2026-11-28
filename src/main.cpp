@@ -22,6 +22,7 @@
 #else
 #   include <csignal>
 #endif
+#include "cata_locale.h"
 #include "catalua.h"
 #include "color.h"
 #include "crash.h"
@@ -32,7 +33,6 @@
 #include "game_ui.h"
 #include "init.h"
 #include "input.h"
-#include "locale.h"
 #include "loading_ui.h"
 #include "runtime_handlers.h"
 #include "string_formatter.h"

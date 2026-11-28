@@ -515,10 +515,13 @@ Several additional callback tables let you react to item events.
 | `on_unwield`, `can_wield`, `can_unwield` | `user`, `item`              |
 
 ---
+
 ### game.iwearable_functions
-| Callbacks | params fields |
-|-----------|---------------|
+
+| Callbacks                                          | params fields  |
+| -------------------------------------------------- | -------------- |
 | `on_wear`, `on_takeoff`, `can_wear`, `can_takeoff` | `user`, `item` |
+
 ---
 
 ### game.iequippable_functions
@@ -529,11 +532,14 @@ Several additional callback tables let you react to item events.
 | `on_repair`, `on_break` | `user`, `item`                             |
 
 ---
+
 ### game.istate_functions
+
 | Callbacks            | params fields         |
-|--------------------- | --------------------- |
+| -------------------- | --------------------- |
 | `on_tick`, `on_drop` | `user`, `item`, `pos` |
 | `on_pickup`          | `user`, `item`        |
+
 ---
 
 ### game.iconsume_functions
@@ -577,11 +583,14 @@ instead of mutating `params`.
 | `on_miss`         | `user`, `item`                              |
 
 ---
+
 ### game.iranged_functions
+
 | Callbacks                             | params fields                         |
 | ------------------------------------- | ------------------------------------- |
 | `on_fire`                             | `user`, `item`, `target_pos`, `shots` |
 | `on_reload`, `can_fire`, `can_reload` | `user`, `item`                        |
+
 ---
 
 `can_*` callbacks return `bool` — return `false` to block the action.

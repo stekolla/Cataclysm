@@ -5,6 +5,9 @@ ARG PLAYWRIGHT_VERSION=1.64.1
 ENV DEBIAN_FRONTEND=noninteractive \
     EMSDK=/emsdk \
     HOME=/tmp \
+    CCACHE_DIR=/tmp/cata-cache/ccache \
+    CCACHE_MAXSIZE=2G \
+    CCACHE_COMPILERCHECK=content \
     PLAYWRIGHT_BROWSERS_PATH=/opt/playwright-browsers \
     CHROME_BIN=/usr/local/bin/cata-chromium
 
@@ -12,6 +15,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential \
         ca-certificates \
+        ccache \
         cmake \
         curl \
         git \

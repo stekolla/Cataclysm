@@ -26,19 +26,19 @@
 
 ## Read the guidance for your task
 
-| Work | Start here |
-| --- | --- |
-| C++ | [Code style](docs/en/dev/explanation/code_style.md) |
-| Formatting, linting, or tooling | [Formatting and linting](docs/en/dev/guides/formatting.md) |
-| Tests, including browser UI and missions | [Testing guide](docs/en/dev/guides/testing.md) and [test-quality skill](.agents/skills/test-quality/SKILL.md) |
-| Browser saves | [Browser save behavior](docs/en/game/game_files_and_save_corruption.md) |
-| Lua and C++ bindings | [Lua authoring conventions](docs/en/mod/lua/guides/authoring_conventions.md) |
+| Work                                                     | Start here                                                                                                                                                                                                                      |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C++                                                      | [Code style](docs/en/dev/explanation/code_style.md)                                                                                                                                                                             |
+| Formatting, linting, or tooling                          | [Formatting and linting](docs/en/dev/guides/formatting.md)                                                                                                                                                                      |
+| Tests, including browser UI and missions                 | [Testing guide](docs/en/dev/guides/testing.md) and [test-quality skill](.agents/skills/test-quality/SKILL.md)                                                                                                                   |
+| Browser saves                                            | [Browser save behavior](docs/en/game/game_files_and_save_corruption.md)                                                                                                                                                         |
+| Lua and C++ bindings                                     | [Lua authoring conventions](docs/en/mod/lua/guides/authoring_conventions.md)                                                                                                                                                    |
 | New or substantially revised NPCs, dialogue, or missions | [Dialogue and quest design](docs/en/mod/json/guides/dialogue_and_quest_design.md), then the [NPC](docs/en/mod/json/reference/creatures/npcs.md) and [mission](docs/en/mod/json/reference/creatures/missions_json.md) references |
-| New or substantially revised factions or settlements | [Faction and settlement design](docs/en/mod/json/guides/faction_and_settlement_design.md) |
-| Item data | [Items cookbook](docs/en/dev/guides/items.md) |
-| Generated files or overmap terrain matching | [Development practices](docs/en/dev/explanation/best_practices.md) |
-| End-to-end task workflow | [Development workflow](docs/en/contribute/contributing.md#quickstart) |
-| General development or review | [Developer docs](docs/en/dev/index.md) |
+| New or substantially revised factions or settlements     | [Faction and settlement design](docs/en/mod/json/guides/faction_and_settlement_design.md)                                                                                                                                       |
+| Item data                                                | [Items cookbook](docs/en/dev/guides/items.md)                                                                                                                                                                                   |
+| Generated files or overmap terrain matching              | [Development practices](docs/en/dev/explanation/best_practices.md)                                                                                                                                                              |
+| End-to-end task workflow                                 | [Development workflow](docs/en/contribute/contributing.md#quickstart)                                                                                                                                                           |
+| General development or review                            | [Developer docs](docs/en/dev/index.md)                                                                                                                                                                                          |
 
 ## Contribution workflow
 

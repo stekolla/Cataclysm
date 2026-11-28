@@ -25,14 +25,14 @@ Choose one primary gameplay focus for each major faction or location. Let it fol
 the group wants, what it can do, and what its surroundings make possible. Secondary roles
 can support that focus without making the location interchangeable with its neighbors.
 
-| Focus | What it can offer |
-| --- | --- |
-| Survival and self-sufficiency | Food, medicine, shelter, or practical knowledge |
-| Trade and economy | A market, reliable supplies, or access to trade partners |
-| Construction and production | Workshops, infrastructure, or settlement projects |
-| Combat and security | Defensive improvements, specialized equipment, or operations |
-| Exploration and discovery | Leads, unusual locations, or research |
-| Social and narrative | Personal stories, competing interests, or difficult decisions |
+| Focus                         | What it can offer                                             |
+| ----------------------------- | ------------------------------------------------------------- |
+| Survival and self-sufficiency | Food, medicine, shelter, or practical knowledge               |
+| Trade and economy             | A market, reliable supplies, or access to trade partners      |
+| Construction and production   | Workshops, infrastructure, or settlement projects             |
+| Combat and security           | Defensive improvements, specialized equipment, or operations  |
+| Exploration and discovery     | Leads, unusual locations, or research                         |
+| Social and narrative          | Personal stories, competing interests, or difficult decisions |
 
 Make NPCs, quests, merchants, services, and rewards reinforce the chosen role. A construction
 settlement might offer materials, workshop access, and projects that improve its facilities.
@@ -81,16 +81,16 @@ Before creating or substantially revising a faction or location, answer these qu
 few sentences or bullets. Describe the intended player experience, not the implementation.
 For a small location, mark dimensions that do not apply rather than inventing content.
 
-| Dimension | Question |
-| --- | --- |
-| Identity | Who are they, what do they want, and what sets them apart? |
-| Gameplay focus | What part of the game does this place emphasize? |
-| Player motivation | Why would the player seek it out? |
-| Core activities | What does the player actually do there? |
-| Progression | What changes as the player acts, and what depends on those changes? |
-| Rewards and services | What practical or narrative value does the player receive? |
-| Lasting value | What might bring the player back after the main quests? |
-| World relationships | Which other groups or locations matter here, and why? |
+| Dimension            | Question                                                            |
+| -------------------- | ------------------------------------------------------------------- |
+| Identity             | Who are they, what do they want, and what sets them apart?          |
+| Gameplay focus       | What part of the game does this place emphasize?                    |
+| Player motivation    | Why would the player seek it out?                                   |
+| Core activities      | What does the player actually do there?                             |
+| Progression          | What changes as the player acts, and what depends on those changes? |
+| Rewards and services | What practical or narrative value does the player receive?          |
+| Lasting value        | What might bring the player back after the main quests?             |
+| World relationships  | Which other groups or locations matter here, and why?               |
 
 For existing content, infer the current role from lore, geography, NPCs, quests, and resources.
 Inventory what players can do and receive, then trace how those opportunities change through

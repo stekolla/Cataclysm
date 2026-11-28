@@ -1,6 +1,6 @@
 # Factions, Settlements, and Regional Recovery
 
-*Cataclysm: Fault Lines - working design framing*
+_Cataclysm: Fault Lines - working design framing_
 
 **Status:** Directional guidance, not a lore canon or implementation specification. Update this document as faction designs are reviewed and decisions are made.
 
@@ -71,14 +71,14 @@ These categories can overlap. They should not be forced into a one-faction-per-l
 
 These are design directions to validate against actual gameplay, not claims that every benefit is already implemented.
 
-| Location or organization | Primary role | Distinctive player value to preserve or develop |
-| --- | --- | --- |
-| Free Merchants / Refugee Center | Regional commerce, exchange, procurement, and introductions | General market, common currency, supplier connections, trade opportunities |
-| Tacoma Commune | Agricultural town and growing residential community | Food production, settlement facilities, local services, useful base of operations |
-| Lumberyard | Timber production and processing | Reliable bulk lumber, logs, and specialist wood products |
-| Scrap yard | Salvage and materials recovery | Scrap metal, specialty metals, and industrial materials |
-| Cabin chemist | Independent laboratory and specialist merchant | Chemical and medical supplies, laboratory equipment, and expeditions that introduce mutation research |
-| Old Guard | Regional security and military coordination | Security assistance, intelligence, military operations and access |
+| Location or organization        | Primary role                                                | Distinctive player value to preserve or develop                                                       |
+| ------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Free Merchants / Refugee Center | Regional commerce, exchange, procurement, and introductions | General market, common currency, supplier connections, trade opportunities                            |
+| Tacoma Commune                  | Agricultural town and growing residential community         | Food production, settlement facilities, local services, useful base of operations                     |
+| Lumberyard                      | Timber production and processing                            | Reliable bulk lumber, logs, and specialist wood products                                              |
+| Scrap yard                      | Salvage and materials recovery                              | Scrap metal, specialty metals, and industrial materials                                               |
+| Cabin chemist                   | Independent laboratory and specialist merchant              | Chemical and medical supplies, laboratory equipment, and expeditions that introduce mutation research |
+| Old Guard                       | Regional security and military coordination                 | Security assistance, intelligence, military operations and access                                     |
 
 Other factions, including Isherwood Farm and Hub 01, need their own design briefs before their roles are finalized.
 
@@ -98,12 +98,12 @@ Some Tacoma residents describe work quotas, limited choices, and difficult condi
 
 **Independent specialists:** Remain worth visiting directly, even when connected to the Free Merchants. A regional agreement can improve convenience or supply through the network without eliminating the supplier's own advantage.
 
-| Need | Tacoma's appropriate capability | Regional specialist's advantage |
-| --- | --- | --- |
-| Building materials | Basic processing and construction for local projects | Lumberyard offers dependable larger quantities and specialized timber |
-| Metal and equipment | Repair, salvage use, small fabrication | Scrap yard supplies bulk and specialty metals |
-| Medical needs | Clinic and treatment services | Chemist manufactures specialized medicines and chemicals |
-| Food | Agriculture, preservation, and eventual surplus | Free Merchants distribute and trade across settlements |
+| Need                | Tacoma's appropriate capability                      | Regional specialist's advantage                                       |
+| ------------------- | ---------------------------------------------------- | --------------------------------------------------------------------- |
+| Building materials  | Basic processing and construction for local projects | Lumberyard offers dependable larger quantities and specialized timber |
+| Metal and equipment | Repair, salvage use, small fabrication               | Scrap yard supplies bulk and specialty metals                         |
+| Medical needs       | Clinic and treatment services                        | Chemist manufactures specialized medicines and chemicals              |
+| Food                | Agriculture, preservation, and eventual surplus      | Free Merchants distribute and trade across settlements                |
 
 The division is about **comparative advantage**, not prohibiting overlapping items or services.
 
@@ -160,12 +160,12 @@ Resolve these during faction-specific reviews rather than answering them specula
 These are priorities for future design reviews, not implementation commitments or a required
 order for players.
 
-| Faction | Potential direction | Priority |
-| --- | --- | --- |
-| **Great Library** | Preserve knowledge and put it to work rebuilding civilization. Explore quests to recover and share records, research or reference services, and relationships with communities that can use what the Library saves. | High |
-| **Isolated Artisans** | Keep them small-scale specialists in crafting, modification, and equipment. Connect their stories to other factions through shared material needs and services that complement, rather than replace, local workshops. | High |
-| **Grey Moose Militia** | Explore community-led defense and local autonomy as an alternative to the Old Guard's vision of military authority. Develop stronger ties with the Isherwood Family and show where their interests align or conflict. | Medium |
-| **Marloss Evangelists** | Explore an optional progression path centered on the occult, transformation, and otherworldly aspects of the Cataclysm, distinct from conventional military or high-technology endgame paths. | Future exploration |
+| Faction                 | Potential direction                                                                                                                                                                                                   | Priority           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| **Great Library**       | Preserve knowledge and put it to work rebuilding civilization. Explore quests to recover and share records, research or reference services, and relationships with communities that can use what the Library saves.   | High               |
+| **Isolated Artisans**   | Keep them small-scale specialists in crafting, modification, and equipment. Connect their stories to other factions through shared material needs and services that complement, rather than replace, local workshops. | High               |
+| **Grey Moose Militia**  | Explore community-led defense and local autonomy as an alternative to the Old Guard's vision of military authority. Develop stronger ties with the Isherwood Family and show where their interests align or conflict. | Medium             |
+| **Marloss Evangelists** | Explore an optional progression path centered on the occult, transformation, and otherworldly aspects of the Cataclysm, distinct from conventional military or high-technology endgame paths.                         | Future exploration |
 
 For each review, identify what the faction offers that others do not, who it has reason to
 cooperate or disagree with, and what those relationships let the player choose. Favor distinctive

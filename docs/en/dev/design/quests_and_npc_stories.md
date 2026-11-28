@@ -78,14 +78,15 @@ An NPC should have a recognizable identity independent of the quest they offer.
 
 Before developing a story around an NPC, understand:
 
-| Question | Purpose |
-| --- | --- |
-| Who are they? | Their background, profession, circumstances, and personality |
-| What do they want? | Their immediate and longer-term motivations |
-| What do they believe? | Their understanding of the world and current situation |
-| What are they worried about? | Their fears, responsibilities, or vulnerabilities |
-| How do they relate to others? | Their relationships, loyalties, and disagreements |
-| Why involve the player? | What the player can do that the NPC cannot or will not do themselves |
+| Question                      | Purpose                                                              |
+| ----------------------------- | -------------------------------------------------------------------- |
+| Who are they?                 | Their background, profession, circumstances, and personality         |
+| What do they want?            | Their immediate and longer-term motivations                          |
+| What do they believe?         | Their understanding of the world and current situation               |
+| What are they worried about?  | Their fears, responsibilities, or vulnerabilities                    |
+| How do they relate to others? | Their relationships, loyalties, and disagreements                    |
+| Why involve the player?       | What the player can do that the NPC cannot or will not do themselves |
+
 Not every detail needs to appear in dialogue.
 
 The purpose is to establish a consistent character whose behavior follows from their circumstances.
@@ -159,7 +160,7 @@ story.
 
 ## 4. Use Narrative Techniques Deliberately
 
-Classic RPGs such as *Planescape: Torment* and *Fallout 1 and 2* demonstrate that simple gameplay systems can support sophisticated stories.
+Classic RPGs such as _Planescape: Torment_ and _Fallout 1 and 2_ demonstrate that simple gameplay systems can support sophisticated stories.
 
 Their most useful techniques are broadly applicable.
 
@@ -203,7 +204,7 @@ The player might discover:
 
 Whenever possible, discovering useful information should give the player a meaningful new option.
 
-In *Fallout*, evidence concerning super mutant sterility can fundamentally change the confrontation with the Master.
+In _Fallout_, evidence concerning super mutant sterility can fundamentally change the confrontation with the Master.
 
 The principle is valuable even for much smaller stories.
 
@@ -247,23 +248,25 @@ A scene is a distinct encounter, discovery, interaction, or challenge.
 
 For each scene, identify:
 
-| Element | Question |
-| --- | --- |
-| Location | Where does this happen? |
-| Characters | Who is involved? |
-| Player activity | What does the player actually do? |
-| Information | What can the player learn? |
-| Change | What becomes possible or different afterward? |
+| Element         | Question                                      |
+| --------------- | --------------------------------------------- |
+| Location        | Where does this happen?                       |
+| Characters      | Who is involved?                              |
+| Player activity | What does the player actually do?             |
+| Information     | What can the player learn?                    |
+| Change          | What becomes possible or different afterward? |
+
 For example, an investigation might consist of:
 
-| Scene | Player activity | Narrative purpose |
-| --- | --- | --- |
-| Meet a sick laborer | Conversation | Establish the problem |
-| Question other residents | Investigation through dialogue | Introduce competing explanations |
-| Explore a storage building | Exploration | Discover physical evidence |
-| Examine shipment records | Discovery | Establish what actually happened |
-| Confront the foreman | Dialogue and decision | Resolve the conflict |
-| Return later | Conversation | Observe consequences |
+| Scene                      | Player activity                | Narrative purpose                |
+| -------------------------- | ------------------------------ | -------------------------------- |
+| Meet a sick laborer        | Conversation                   | Establish the problem            |
+| Question other residents   | Investigation through dialogue | Introduce competing explanations |
+| Explore a storage building | Exploration                    | Discover physical evidence       |
+| Examine shipment records   | Discovery                      | Establish what actually happened |
+| Confront the foreman       | Dialogue and decision          | Resolve the conflict             |
+| Return later               | Conversation                   | Observe consequences             |
+
 This does not necessarily require six missions.
 
 It might be implemented as one condition-based quest, several short missions, or a combination of formal objectives and optional dialogue.
@@ -286,17 +289,18 @@ Different quests should offer different experiences, particularly within a major
 
 Useful activities include:
 
-| Activity | Examples |
-| --- | --- |
-| Exploration | Discovering a hidden location, following clues, investigating ruins |
-| Combat | Eliminating a threat, surviving an encounter, protecting someone |
-| Investigation | Comparing testimony, interpreting evidence, uncovering a deception |
-| Social interaction | Persuasion, negotiation, recruitment, resolving disputes |
-| Technical problem-solving | Diagnosing equipment, identifying a structural problem |
-| Resource gathering | Procuring specific materials that matter to the situation |
-| Personal favors | Recovering something meaningful, helping someone regain a capability |
-| Construction | Improving a settlement or establishing a useful facility |
-| Discovery | Learning about regional history, factions, or unusual events |
+| Activity                  | Examples                                                             |
+| ------------------------- | -------------------------------------------------------------------- |
+| Exploration               | Discovering a hidden location, following clues, investigating ruins  |
+| Combat                    | Eliminating a threat, surviving an encounter, protecting someone     |
+| Investigation             | Comparing testimony, interpreting evidence, uncovering a deception   |
+| Social interaction        | Persuasion, negotiation, recruitment, resolving disputes             |
+| Technical problem-solving | Diagnosing equipment, identifying a structural problem               |
+| Resource gathering        | Procuring specific materials that matter to the situation            |
+| Personal favors           | Recovering something meaningful, helping someone regain a capability |
+| Construction              | Improving a settlement or establishing a useful facility             |
+| Discovery                 | Learning about regional history, factions, or unusual events         |
+
 Not every quest needs a unique mechanic.
 
 An interesting retrieval mission may be better than a poorly conceived combat encounter.
@@ -653,12 +657,12 @@ Avoid building specialized systems for individual quests unless the experience c
 
 Different stories require different amounts of planning.
 
-| Story scale | Typical characteristics | Documentation |
-| --- | --- | --- |
-| Incidental encounter | Conversation, discovery, minor interaction | Short concept and dialogue outline |
-| Personal quest | One character, focused problem, limited consequences | Brief narrative and implementation outline |
-| Local adventure | Multiple scenes, exploration or combat, some state changes | Scene outline, encounter design, tests |
-| Major storyline | Several characters or locations, revelations, choices, lasting consequences | Full narrative design and implementation plan |
+| Story scale          | Typical characteristics                                                     | Documentation                                 |
+| -------------------- | --------------------------------------------------------------------------- | --------------------------------------------- |
+| Incidental encounter | Conversation, discovery, minor interaction                                  | Short concept and dialogue outline            |
+| Personal quest       | One character, focused problem, limited consequences                        | Brief narrative and implementation outline    |
+| Local adventure      | Multiple scenes, exploration or combat, some state changes                  | Scene outline, encounter design, tests        |
+| Major storyline      | Several characters or locations, revelations, choices, lasting consequences | Full narrative design and implementation plan |
 
 These are guidelines, not rigid categories.
 
@@ -853,10 +857,10 @@ What might they discover, decide, or experience?
 ### Scene outline
 
 | Scene | Location | Player activity | Narrative development |
-| --- | --- | --- | --- |
-| 1 |  |  | |
-| 2 |  |  | |
-| 3 |  |  | |
+| ----- | -------- | --------------- | --------------------- |
+| 1     |          |                 |                       |
+| 2     |          |                 |                       |
+| 3     |          |                 |                       |
 
 ### Outcomes
 
