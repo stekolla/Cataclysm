@@ -9,7 +9,6 @@
     "attitude": 0,
     "mission": 7,
     "chat": "TALK_RANCH_FOREMAN",
-    "mission_offered": "MISSION_RANCH_FOREMAN_1",
     "faction": "tacoma_commune"
   },
   {
@@ -30,10 +29,11 @@
       { "text": "What's your job here?", "topic": "TALK_RANCH_FOREMAN_JOB" },
       { "text": "What takes priority right now?", "topic": "TALK_RANCH_FOREMAN_PRIORITIES" },
       { "text": "How are the crews getting on?", "topic": "TALK_RANCH_FOREMAN_CREWS" },
+      { "text": "I'd like to hear about the development projects.", "topic": "TALK_RANCH_FOREMAN_PROJECTS" },
       {
-        "text": "I'd like to hear about the development projects.",
-        "topic": "TALK_MISSION_LIST",
-        "condition": "has_available_mission"
+        "text": "About the work I took on…",
+        "topic": "TALK_MISSION_LIST_ASSIGNED",
+        "condition": "has_assigned_mission"
       },
       {
         "text": "Where can I find that many planks?",
@@ -46,6 +46,94 @@
         "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_1" }
       },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FOREMAN_PROJECTS",
+    "dynamic_line": "Pick what makes sense for the trips you're making. We can work on more than one thing at a time.",
+    "responses": [
+      {
+        "text": "I'll bring 40 planks to close in the barn and fit it out. (24 Merch)",
+        "topic": "TALK_RANCH_FOREMAN",
+        "condition": {
+          "not": { "or": [ { "u_has_mission": "MISSION_RANCH_FOREMAN_1" }, { "u_has_var": "tacoma_accommodations", "value": "yes" } ] }
+        },
+        "effect": { "add_mission": "MISSION_RANCH_FOREMAN_1" }
+      },
+      {
+        "text": "I'll bring 40 matching staple seeds so you can prepare the fields. (10 Merch)",
+        "topic": "TALK_RANCH_FOREMAN",
+        "condition": {
+          "not": { "or": [ { "u_has_mission": "MISSION_RANCH_FOREMAN_3" }, { "u_has_var": "tacoma_fields_prepared", "value": "yes" } ] }
+        },
+        "effect": { "add_mission": "MISSION_RANCH_FOREMAN_3" }
+      },
+      {
+        "text": "I'll bring 12 steel pipes for the well. (12 Merch)",
+        "topic": "TALK_RANCH_FOREMAN",
+        "condition": {
+          "not": { "or": [ { "u_has_mission": "MISSION_TACOMA_SECURE_WATER" }, { "u_has_var": "tacoma_well_open", "value": "yes" } ] }
+        },
+        "effect": { "add_mission": "MISSION_TACOMA_SECURE_WATER" }
+      },
+      {
+        "text": "I'll find an electric motor for the sawmill. (10 Merch)",
+        "topic": "TALK_RANCH_FOREMAN",
+        "condition": {
+          "not": {
+            "or": [ { "u_has_mission": "MISSION_TACOMA_COMPLETE_SAWMILL" }, { "u_has_var": "tacoma_sawmill_open", "value": "yes" } ]
+          }
+        },
+        "effect": { "add_mission": "MISSION_TACOMA_COMPLETE_SAWMILL" }
+      },
+      {
+        "text": "I'll bring two matching first-aid kits for the clinic. (24 Merch)",
+        "topic": "TALK_RANCH_FOREMAN",
+        "condition": {
+          "not": { "or": [ { "u_has_mission": "MISSION_TACOMA_OPEN_CLINIC" }, { "u_has_var": "tacoma_clinic_open", "value": "yes" } ] }
+        },
+        "effect": { "add_mission": "MISSION_TACOMA_OPEN_CLINIC" }
+      },
+      {
+        "text": "I'll bring an arc welder for the workshop. (12 Merch)",
+        "topic": "TALK_RANCH_FOREMAN",
+        "condition": {
+          "not": {
+            "or": [ { "u_has_mission": "MISSION_TACOMA_EQUIP_WORKSHOP" }, { "u_has_var": "tacoma_workshop_open", "value": "yes" } ]
+          }
+        },
+        "effect": { "add_mission": "MISSION_TACOMA_EQUIP_WORKSHOP" }
+      },
+      {
+        "text": "I'll bring two two-way radios to get the scavenger depot open. (8 Merch)",
+        "topic": "TALK_RANCH_FOREMAN",
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_met_rhea", "value": "yes" },
+            {
+              "not": {
+                "or": [ { "u_has_mission": "MISSION_TACOMA_ESTABLISH_SCAVENGERS" }, { "u_has_var": "tacoma_depot_open", "value": "yes" } ]
+              }
+            }
+          ]
+        },
+        "effect": { "add_mission": "MISSION_TACOMA_ESTABLISH_SCAVENGERS" }
+      },
+      {
+        "text": "I'll bring a brewing still for the bar. (2 Merch)",
+        "topic": "TALK_RANCH_FOREMAN",
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_accommodations", "value": "yes" },
+            {
+              "not": { "or": [ { "u_has_mission": "MISSION_TACOMA_OPEN_BAR" }, { "npc_has_var": "tacoma_bar_open", "value": "yes" } ] }
+            }
+          ]
+        },
+        "effect": { "add_mission": "MISSION_TACOMA_OPEN_BAR" }
+      },
+      { "text": "Not right now.", "topic": "TALK_RANCH_FOREMAN" }
     ]
   },
   {
@@ -98,7 +186,7 @@
     "dynamic_line": {
       "npc_has_var": "tacoma_bar_open",
       "value": "yes",
-      "yes": "We started with a barn and a fence.  Now we've got beds, fields, clean water, a clinic, a workshop, and people to trade with.  There's even somewhere to sit down after a shift.  We've still got mouths to feed and fences to mend, but this feels like a town.",
+      "yes": "We started with a barn and a fence. Now there's somewhere to sit down after a shift. We've still got mouths to feed and fences to mend, but that room makes this feel a little less like a work camp.",
       "no": "The Old Guard sent Samir and me to make the place defensible. The Free Merchants saw a way to feed more people than they could fit in the Refugee Center. Same fence on the map, two different reasons to build it."
     },
     "responses": [
@@ -119,7 +207,7 @@
     "dynamic_line": {
       "npc_has_var": "tacoma_bar_open",
       "value": "yes",
-      "yes": "I drew up the plans and kept the crews supplied.  These days it's more about looking after what we've built than starting something new.  The Crop Overseer and the other crews handle their own projects.",
+      "yes": "I draw up plans and keep the crews supplied. I used to do that for the town. At least now when I have to change the schedule, I can go down to the bar and tell people myself.",
       "no": "I was a municipal public-works engineer. Used to keep a pair of dry socks in my office for water-main calls. I brought the habit with me. Most days here I'm the person who has to decide which leak gets the last good wrench."
     },
     "responses": [ { "text": "I'll keep that in mind.", "topic": "TALK_RANCH_FOREMAN" } ]
@@ -157,28 +245,27 @@
   {
     "id": "MISSION_RANCH_FOREMAN_1",
     "type": "mission_definition",
-    "name": { "str": "Cut 200 planks" },
-    "description": "Bring 200 planks to Tacoma's foreman to enclose the barn.",
+    "name": "Make the Barn Livable",
+    "description": "Bring 40 planks to Calvin Rusk to close in the barn and fit it out with beds. Tacoma has the bedding on hand.",
     "goal": "MGOAL_FIND_ITEM",
     "difficulty": 5,
     "value": 50000,
     "item": "2x4",
-    "count": 200,
+    "count": 40,
     "origins": [ "ORIGIN_SECONDARY" ],
-    "followup": "MISSION_RANCH_FOREMAN_2",
     "dialogue": {
       "describe": "We need help…",
-      "offer": "We need to enclose the barn before the new arrivals move in.  Bring us 200 planks and we'll supply the rest and do the work.  I can pay you 40 Merch.",
+      "offer": "We have bedding and most of the salvage sorted. Bring 40 planks and we can close off the drafts and fit the barn out with beds. I'll pay 24 Merch.",
       "accepted": "The more men we can bring to the camp the quicker improvements can be made.",
       "rejected": "Come back when you get a chance.  We need skilled survivors.",
       "advice": "Avoid destroying the furniture, we'll be needing it.",
       "inquire": "Do you have them?",
-      "success": "That closes off the barn entrances.  Now we can make room for people to sleep inside.",
+      "success": "Doors close, beds are made. For once the night crew can come in without waking everyone up.",
       "success_lie": "What good does this do us?",
       "failure": "It was a lost cause anyways…"
     },
     "end": {
-      "effect": { "u_buy_item": "FMCNote", "count": 40 },
+      "effect": [ { "u_buy_item": "FMCNote", "count": 24 }, { "u_add_var": "tacoma_accommodations", "value": "yes" } ],
       "update_mapgen": [
         {
           "om_terrain": "ranch_camp_65",
@@ -203,36 +290,7 @@
             { "chunks": [ "tacoma_commune_west_wall_door" ], "x": 13, "y": 0 },
             { "chunks": [ "tacoma_commune_east_wall_door" ], "x": 15, "y": 0 }
           ]
-        }
-      ]
-    }
-  },
-  {
-    "id": "MISSION_RANCH_FOREMAN_2",
-    "type": "mission_definition",
-    "name": { "str": "Find 25 Blankets" },
-    "description": "Obtain 25 blankets, fur blankets, electric blankets etc for the Tacoma Commune.",
-    "goal": "MGOAL_FIND_ITEM_GROUP",
-    "difficulty": 5,
-    "value": 50000,
-    "item_group": "blankets",
-    "count": 25,
-    "origins": [ "ORIGIN_SECONDARY" ],
-    "followup": "MISSION_RANCH_FOREMAN_3",
-    "dialogue": {
-      "describe": "We need help…",
-      "offer": "The barn is enclosed, but it's still cold inside.  We'll build bed frames in the stalls.  Bring us 25 blankets or equivalent bedding and I'll pay you 25 Merch.",
-      "accepted": "I'd start with looting hotels or you could sew them together… but that would be a last resort.",
-      "rejected": "Come back when you get a chance.  We need skilled survivors.",
-      "advice": "Avoid destroying the furniture here, we'll be needing it.",
-      "inquire": "Do you have them?",
-      "success": "The beds are ready.  The new arrivals have a safer, warmer place to sleep now.",
-      "success_lie": "What good does this do us?",
-      "failure": "It was a lost cause anyways…"
-    },
-    "end": {
-      "effect": { "u_buy_item": "FMCNote", "count": 25 },
-      "update_mapgen": [
+        },
         {
           "om_terrain": "ranch_camp_65",
           "//": "Beds in the barn",
@@ -283,10 +341,9 @@
     "item_group": "tacoma_staple_seeds",
     "count": 40,
     "origins": [ "ORIGIN_SECONDARY" ],
-    "followup": "MISSION_TACOMA_SECURE_WATER",
     "dialogue": {
       "describe": "We need help…",
-      "offer": "We have beds for the workers and land to grow on, but not enough seed to plant a field.  Bring 40 seeds of one crop: wheat, corn, barley, beans, potatoes, or carrots.  I'll pay you 10 Merch.",
+      "offer": "Joan's crew can get the ground ready, but they need enough seed to plant a whole row. Bring 40 seeds of one crop: wheat, corn, barley, beans, potatoes, or carrots. I'll pay 10 Merch.",
       "accepted": "One crop will give us enough for a proper planting.",
       "rejected": "Come back when you get a chance.  We need skilled survivors.",
       "advice": "Try farm sheds and gardening stores, or prepare seed from produce.  Raw potatoes can be cut into seed pieces.",
@@ -318,7 +375,7 @@
         },
         {
           "om_terrain": "ranch_camp_56",
-          "place_vehicles": [ { "vehicle": "hippie_van", "x": 10, "y": 10, "rotation": 270, "chance": 100 } ]
+          "place_vehicles": [ { "vehicle": "hippie_van", "x": 10, "y": 10, "rotation": 270, "chance": 100, "merge_wrecks": false } ]
         },
         { "om_terrain": "ranch_camp_65", "place_furniture": [ { "furn": "f_bookcase", "x": 17, "y": 11 } ] },
         { "om_terrain": "ranch_camp_66", "place_npcs": [ { "class": "ranch_woodcutter_1", "x": 4, "y": 11 } ] },
@@ -331,17 +388,16 @@
     "id": "MISSION_TACOMA_SECURE_WATER",
     "type": "mission_definition",
     "name": "Secure Clean Water",
-    "description": "Bring 50 steel pipes to Tacoma's foreman for <reward_count:FMCNote> Merch so the workers can finish the well and install a hand pump.",
+    "description": "Bring 12 steel pipes to Tacoma's foreman for <reward_count:FMCNote> Merch so the workers can finish the well and install a hand pump.",
     "goal": "MGOAL_FIND_ITEM",
     "difficulty": 5,
     "value": 6000,
     "item": "pipe",
-    "count": 50,
+    "count": 12,
     "origins": [ "ORIGIN_SECONDARY" ],
-    "followup": "MISSION_TACOMA_COMPLETE_SAWMILL",
     "dialogue": {
       "describe": "We need safe drinking water.",
-      "offer": "People are getting sick from the water we've been using.  We can dig and line a well ourselves, but we need 50 steel pipes for the hand pump and its fittings.  I'll pay you 24 Merch.",
+      "offer": "We can dig and line a well ourselves. Bring 12 steel pipes to finish the pump and its fittings. I'll pay 12 Merch.",
       "accepted": "We'll handle the digging and stonework while you're out.",
       "rejected": "Let me know if you change your mind.",
       "advice": "Look for steel pipes in workshops or salvage them from plumbing.",
@@ -351,7 +407,7 @@
       "failure": "We'll have to keep making do until we can finish the well."
     },
     "end": {
-      "effect": { "u_buy_item": "FMCNote", "count": 24 },
+      "effect": [ { "u_buy_item": "FMCNote", "count": 12 }, { "u_add_var": "tacoma_well_open", "value": "yes" } ],
       "update_mapgen": [
         { "om_terrain": "ranch_camp_58", "mapgen_update_id": "tacoma_complete_well" },
         { "om_terrain": "ranch_camp_66", "mapgen_update_id": "tacoma_barn_fireplaces" }
@@ -362,27 +418,26 @@
     "id": "MISSION_TACOMA_COMPLETE_SAWMILL",
     "type": "mission_definition",
     "name": "Complete the Sawmill",
-    "description": "Bring two electric motors to Tacoma's foreman for <reward_count:FMCNote> Merch to finish the local sawmill.",
+    "description": "Bring an electric motor to Tacoma's foreman for <reward_count:FMCNote> Merch to finish the local sawmill.",
     "goal": "MGOAL_FIND_ITEM",
     "difficulty": 5,
     "value": 4500,
     "item": "motor",
-    "count": 2,
+    "count": 1,
     "origins": [ "ORIGIN_SECONDARY" ],
-    "followup": "MISSION_TACOMA_OPEN_CLINIC",
     "dialogue": {
       "describe": "We need to start cutting our own lumber.",
-      "offer": "We've got clean water and the crew can put up a sawmill, but the machinery needs two electric motors.  Bring them here and I'll pay you 18 Merch.",
+      "offer": "The crew can put up a sawmill. We need an electric motor to finish the machinery. I'll pay 10 Merch.",
       "accepted": "We'll use the mill for our own building and repairs.",
       "rejected": "Let me know if you change your mind.",
       "advice": "Check workshops and salvage yards for ordinary electric motors.",
-      "inquire": "Did you find both motors?",
-      "success": "The sawmill is ready.  We've also started the tool shed and outhouse.  Now we can turn our attention to the clinic.",
-      "success_lie": "I still need both motors.",
+      "inquire": "Did you find the motor?",
+      "success": "The sawmill is ready. Ask Otis if you want to hear what he's going to do with it.",
+      "success_lie": "I still need the motor.",
       "failure": "The machinery will have to wait."
     },
     "end": {
-      "effect": { "u_buy_item": "FMCNote", "count": 18 },
+      "effect": [ { "u_buy_item": "FMCNote", "count": 10 }, { "u_add_var": "tacoma_sawmill_open", "value": "yes" } ],
       "update_mapgen": [
         {
           "om_terrain": "ranch_camp_56",
@@ -403,10 +458,6 @@
           "om_terrain": "ranch_camp_58_z1",
           "place_nested": [ { "chunks": [ "tacoma_commune_lumbermill_roof_1" ], "x": 0, "y": 0 } ]
         },
-        {
-          "om_terrain": "ranch_camp_59",
-          "place_nested": [ { "chunks": [ "tacoma_commune_toolshed_8" ], "x": 13, "y": 16 } ]
-        },
         { "om_terrain": "ranch_camp_66", "set": [ { "point": "terrain", "id": "t_palisade", "x": 23, "y": 22 } ] },
         {
           "om_terrain": "ranch_camp_67",
@@ -414,10 +465,6 @@
             { "square": "terrain", "id": "t_palisade", "x": 21, "y": 19, "x2": 23, "y2": 19 },
             { "square": "terrain", "id": "t_palisade", "x": 0, "y": 22, "x2": 5, "y2": 22 }
           ]
-        },
-        {
-          "om_terrain": "ranch_camp_68",
-          "place_nested": [ { "chunks": [ "tacoma_commune_outhouse_8" ], "x": 16, "y": 0 } ]
         }
       ]
     }
@@ -426,32 +473,35 @@
     "type": "mission_definition",
     "id": "MISSION_TACOMA_OPEN_CLINIC",
     "name": "Open the Clinic",
-    "description": "Bring Tacoma's foreman six matching first-aid kits so the clinic can open. Payment: <reward_count:FMCNote> Merch.",
+    "description": "Bring Tacoma's foreman two matching first-aid kits so the clinic can open. Payment: <reward_count:FMCNote> Merch.",
     "goal": "MGOAL_FIND_ITEM_GROUP",
     "difficulty": 5,
     "value": 18000,
     "item_group": "first_aid_kits_any",
-    "count": 6,
+    "count": 2,
     "origins": [ "ORIGIN_SECONDARY" ],
-    "followup": "MISSION_TACOMA_EQUIP_WORKSHOP",
     "dialogue": {
       "describe": "We need to open a clinic.",
-      "offer": "The crew can build a clinic, but the nurse needs supplies to open it. Bring me six first-aid kits of the same kind: compact kits, individual kits, or full kits. I'll pay you 72 Merch.",
+      "offer": "Nina needs a pair of matching first-aid kits to open the clinic. Compact, individual, or full kits will do. I'll pay 24 Merch.",
       "accepted": "We'll have a place ready for the nurse to work.",
       "rejected": "Let me know if you change your mind.",
       "advice": "Check pharmacies, clinics, and emergency supply cabinets. Bring the kits unopened.",
-      "inquire": "Have you found all six kits?",
+      "inquire": "Have you found both kits?",
       "success": "The clinic is open. The nurse can treat injuries and sells basic medical supplies. We're not set up for surgery yet.",
-      "success_lie": "I still need six matching kits.",
+      "success_lie": "I still need two matching kits.",
       "failure": "We'll have to wait to open the clinic."
     },
     "end": {
-      "effect": { "u_buy_item": "FMCNote", "count": 72 },
+      "effect": [ { "u_buy_item": "FMCNote", "count": 24 }, { "u_add_var": "tacoma_clinic_open", "value": "yes" } ],
       "update_mapgen": [
         { "om_terrain": "ranch_camp_50", "mapgen_update_id": "tacoma_open_clinic" },
+        { "om_terrain": "ranch_camp_50", "mapgen_update_id": "tacoma_expand_clinic" },
         {
           "om_terrain": "ranch_camp_50_z1",
-          "place_nested": [ { "chunks": [ "tacoma_commune_clinic_roof_1" ], "x": 0, "y": 0 } ]
+          "place_nested": [
+            { "chunks": [ "tacoma_commune_clinic_roof_1" ], "x": 0, "y": 0 },
+            { "chunks": [ "tacoma_commune_clinic_roof_2" ], "x": 0, "y": 0 }
+          ]
         }
       ]
     }
@@ -460,27 +510,26 @@
     "id": "MISSION_TACOMA_EQUIP_WORKSHOP",
     "type": "mission_definition",
     "name": "Equip the Vehicle Workshop",
-    "description": "Deliver two arc welders to Tacoma's foreman to finish the vehicle workshop. Payment: <reward_count:FMCNote> Merch.",
+    "description": "Deliver an arc welder to Tacoma's foreman to finish the vehicle workshop. Payment: <reward_count:FMCNote> Merch.",
     "goal": "MGOAL_FIND_ITEM",
     "difficulty": 5,
     "value": 6000,
     "item": "welder",
-    "count": 2,
+    "count": 1,
     "origins": [ "ORIGIN_SECONDARY" ],
-    "followup": "MISSION_TACOMA_ESTABLISH_SCAVENGERS",
     "dialogue": {
       "describe": "We need welding equipment for the workshop.",
-      "offer": "We're bringing in more vehicles than we can keep running.  Bring me two arc welders and we'll finish setting up the workshop.  I'll pay 24 Merch.",
+      "offer": "Benji can do more than strip the wrecks if he's got an arc welder. Bring one and I'll pay 12 Merch.",
       "accepted": "The Scrapper can put them to work right away.",
       "rejected": "Let me know if you change your mind.",
       "advice": "Try garages and mechanics' shops.  The welders don't need batteries.",
-      "inquire": "Have you found both welders?",
+      "inquire": "Have you found a welder?",
       "success": "The workshop is open.  The Scrapper has spare tools and parts to trade.",
-      "success_lie": "I still need two arc welders.",
+      "success_lie": "I still need an arc welder.",
       "failure": "The workshop will have to wait."
     },
     "end": {
-      "effect": { "u_buy_item": "FMCNote", "count": 24 },
+      "effect": [ { "u_buy_item": "FMCNote", "count": 12 }, { "u_add_var": "tacoma_workshop_open", "value": "yes" } ],
       "update_mapgen": [
         {
           "om_terrain": "ranch_camp_59",
@@ -509,7 +558,8 @@
             { "vehicle": "car", "chance": 100, "rotation": 270, "x": 7, "y": 19, "merge_wrecks": false },
             { "vehicle": "cube_van", "chance": 100, "rotation": 90, "x": 10, "y": 8, "merge_wrecks": false },
             { "vehicle": "car_sports", "chance": 100, "rotation": 90, "x": 3, "y": 5, "merge_wrecks": false },
-            { "vehicle": "flatbed_truck", "chance": 100, "rotation": 270, "x": 18, "y": 6, "merge_wrecks": false }
+            { "vehicle": "flatbed_truck", "chance": 100, "rotation": 270, "x": 18, "y": 6, "merge_wrecks": false },
+            { "vehicle": "car_mini", "chance": 100, "rotation": 270, "x": 12, "y": 18, "merge_wrecks": false }
           ]
         },
         {
@@ -537,7 +587,6 @@
     "item": "two_way_radio",
     "count": 2,
     "origins": [ "ORIGIN_SECONDARY" ],
-    "followup": "MISSION_TACOMA_OPEN_BAR",
     "dialogue": {
       "describe": "Our scavenging teams need radios.",
       "offer": "We can grow food here, but we still rely on scavengers for supplies.  We're putting a depot at the north end of the settlement.  Bring me two two-way radios so the teams can stay in touch out there.  I'll pay 8 Merch.",
@@ -545,21 +594,17 @@
       "rejected": "Let me know if you change your mind.",
       "advice": "Try electronics stores or police stations.",
       "inquire": "Do you have the two-way radios?",
-      "success": "The depot is open.  Talk to the Scavenger Boss if you want to trade for what the teams bring back.",
+      "success": "The depot is open. Ask Rhea if you want to see what the teams brought back.",
       "success_lie": "I still need two radios.",
       "failure": "The teams will have to make do without radios."
     },
     "end": {
-      "effect": { "u_buy_item": "FMCNote", "count": 8 },
+      "effect": [ { "u_buy_item": "FMCNote", "count": 8 }, { "u_add_var": "tacoma_depot_open", "value": "yes" } ],
       "update_mapgen": [
         { "om_terrain": "ranch_camp_49", "mapgen_update_id": "tacoma_open_scavenger_depot" },
         {
           "om_terrain": "ranch_camp_49_z1",
           "place_nested": [ { "chunks": [ "tacoma_commune_junk_shop_roof_1" ], "x": 0, "y": 0 } ]
-        },
-        {
-          "om_terrain": "ranch_camp_61",
-          "place_vehicles": [ { "vehicle": "car_mini", "chance": 100, "rotation": 270, "x": 12, "y": 18, "merge_wrecks": false } ]
         },
         { "om_terrain": "ranch_camp_66", "place_npcs": [ { "class": "ranch_barber", "x": 5, "y": 3 } ] },
         {
@@ -582,12 +627,12 @@
     "origins": [ "ORIGIN_SECONDARY" ],
     "dialogue": {
       "describe": "We need a still for the bar.",
-      "offer": "We've got places to sleep and work.  It's about time we had a place to sit and talk after a shift.  Bring me a brewing still and we'll open the bar.  I'll pay 2 Merch.",
+      "offer": "People have a place to sleep now. It's about time we had somewhere to sit and talk after a shift. Bring me a brewing still and we'll open the bar. I'll pay 2 Merch.",
       "accepted": "The crew can handle the building.",
       "rejected": "Let me know if you change your mind.",
       "advice": "Try farms or look for a still design in a homebrewing book.",
       "inquire": "Have you found a still?",
-      "success": "The bar is open.  That was the last big job on my list.  We've still got work to do, but Tacoma feels like a place people might want to stay.",
+      "success": "Lou's opened the bar. First time I've heard people arguing over what to drink instead of whose shift it is.",
       "success_lie": "I still need a brewing still.",
       "failure": "The bar can wait."
     },
@@ -595,9 +640,14 @@
       "effect": [ { "u_buy_item": "FMCNote", "count": 2 }, { "npc_add_var": "tacoma_bar_open", "value": "yes" } ],
       "update_mapgen": [
         { "om_terrain": "ranch_camp_51", "mapgen_update_id": "tacoma_open_bar" },
+        { "om_terrain": "ranch_camp_51", "mapgen_update_id": "tacoma_expand_brewery" },
         {
           "om_terrain": "ranch_camp_51_z1",
-          "place_nested": [ { "chunks": [ "tacoma_commune_bar_roof_1" ], "x": 0, "y": 0 } ]
+          "place_nested": [
+            { "chunks": [ "tacoma_commune_bar_roof_1" ], "x": 0, "y": 0 },
+            { "chunks": [ "tacoma_commune_bar_roof_2" ], "x": 0, "y": 0 },
+            { "chunks": [ "tacoma_commune_bar_roof_3" ], "x": 0, "y": 0 }
+          ]
         }
       ]
     }

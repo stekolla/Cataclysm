@@ -6,11 +6,11 @@
     "name_suffix": "Nurse",
     "name_unique": "Nina Flores",
     "gender": "female",
-    "class": "NC_TACOMA_CLINIC_NURSE",
+    "class": "NC_TACOMA_CLINIC_NURSE_EXPANDED",
     "attitude": 0,
     "mission": 7,
     "chat": "TALK_RANCH_NURSE",
-    "mission_offered": "MISSION_TACOMA_EXPAND_CLINIC",
+    "mission_offered": "MISSION_TACOMA_RECRUIT_PHYSICIAN",
     "faction": "tacoma_commune"
   },
   {
@@ -146,40 +146,6 @@
     "id": "TALK_RANCH_NURSE_AID_DONE",
     "dynamic_line": "Hold still then.  It's the best I can do on short notice.",
     "responses": [ { "text": "…", "topic": "TALK_DONE" } ]
-  },
-  {
-    "type": "mission_definition",
-    "id": "MISSION_TACOMA_EXPAND_CLINIC",
-    "name": "Expand Medical Care",
-    "description": "Bring the Tacoma nurse three hotplates for the new ward. Payment: <reward_count:FMCNote> Merch.",
-    "goal": "MGOAL_FIND_ITEM",
-    "difficulty": 5,
-    "value": 1250,
-    "item": "hotplate",
-    "count": 3,
-    "origins": [ "ORIGIN_SECONDARY" ],
-    "followup": "MISSION_TACOMA_RECRUIT_PHYSICIAN",
-    "dialogue": {
-      "describe": "We need more room for patients.",
-      "offer": "The crew can build a ward and furnish it, but I need three hotplates to sterilize equipment and prepare supplies. I'll pay you 5 Merch. The dispensary will carry more supplies after its next restock.",
-      "accepted": "I'll get the beds ready.",
-      "rejected": "Let me know if you change your mind.",
-      "advice": "Try kitchens, break rooms, and laboratories. They don't need batteries.",
-      "inquire": "Did you bring the hotplates?",
-      "success": "The new ward is ready for patients. I'll have more wound-care supplies and kits at the next restock.",
-      "success_lie": "I still need all three hotplates.",
-      "failure": "The ward will have to wait."
-    },
-    "end": {
-      "effect": [ { "u_buy_item": "FMCNote", "count": 5 }, { "npc_change_class": "NC_TACOMA_CLINIC_NURSE_EXPANDED" } ],
-      "update_mapgen": [
-        { "om_terrain": "ranch_camp_50", "mapgen_update_id": "tacoma_expand_clinic" },
-        {
-          "om_terrain": "ranch_camp_50_z1",
-          "place_nested": [ { "chunks": [ "tacoma_commune_clinic_roof_2" ], "x": 0, "y": 0 } ]
-        }
-      ]
-    }
   },
   {
     "type": "mission_definition",

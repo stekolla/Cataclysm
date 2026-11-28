@@ -899,8 +899,7 @@
         "r": "t_floor",
         ":": "t_floor"
       },
-      "furniture": { "c": "f_counter", "t": "f_table", "r": "f_rack", ":": "f_olight_nogrid" },
-      "place_npcs": [ { "class": "ranch_scavenger_1", "x": 10, "y": 20 } ]
+      "furniture": { "c": "f_counter", "t": "f_table", "r": "f_rack", ":": "f_olight_nogrid" }
     }
   },
   {

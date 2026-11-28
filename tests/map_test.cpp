@@ -174,8 +174,8 @@ TEST_CASE("mapgen_water_fixtures_are_already_plumbed", "[mapgen][fluid_grid][reg
     CHECK(vars->get("fluid_grid_assigned_liquid", "") == "water");
 }
 
-/// Run the actual Tacoma updates in both project orders and check that the well, buildings,
-/// existing crops, and items on the sawmill work site survive.
+/// Run the well and sawmill updates in both orders and check that the pump, machinery,
+/// crops, and items on the sawmill work site survive.
 TEST_CASE("tacoma_phase_two_map_updates", "[mapgen][tacoma]") {
     const auto static_npcs = override_option("STATIC_NPC", "false");
     auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
@@ -193,12 +193,11 @@ TEST_CASE("tacoma_phase_two_map_updates", "[mapgen][tacoma]") {
     worksite.spawn_item(machinery, itype_id("hammer"));
     fields.furn_set(existing_crop, furn_id("f_plant_seed"));
 
-    const auto fields_first = GENERATE(false, true);
-    if (fields_first) { REQUIRE(run_mapgen_update_func("tacoma_expand_fields", agriculture)); }
-    REQUIRE(run_mapgen_update_func("tacoma_complete_well", construction));
-    CHECK(worksite.ter(pump).obj().examine == &iexamine::clean_water_source);
-    REQUIRE(run_mapgen_update_func("tacoma_complete_sawmill", construction));
-    if (!fields_first) { REQUIRE(run_mapgen_update_func("tacoma_expand_fields", agriculture)); }
+    const auto well_first = GENERATE(false, true);
+    auto apply = [&](const char* id) { REQUIRE(run_mapgen_update_func(id, construction)); };
+    apply(well_first ? "tacoma_complete_well" : "tacoma_complete_sawmill");
+    apply(well_first ? "tacoma_complete_sawmill" : "tacoma_complete_well");
+    REQUIRE(run_mapgen_update_func("tacoma_expand_fields", agriculture));
 
     CHECK(worksite.ter(pump).obj().examine == &iexamine::clean_water_source);
     CHECK(worksite.ter(machinery) == ter_id("t_machinery_old"));

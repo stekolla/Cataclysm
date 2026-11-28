@@ -6,11 +6,10 @@
     "name_suffix": "Scavenger Boss",
     "name_unique": "Rhea Vance",
     "gender": "female",
-    "class": "NC_TACOMA_SCAVENGER_MERCHANT",
+    "class": "NC_TACOMA_SCAVENGER_MERCHANT_EXPANDED",
     "attitude": 0,
     "mission": 3,
     "chat": "TALK_RANCH_SCAVENGER_1",
-    "mission_offered": "MISSION_TACOMA_EQUIP_SCAVENGERS",
     "faction": "tacoma_commune"
   },
   {
@@ -80,19 +79,32 @@
   {
     "id": "TALK_RANCH_SCAVENGER_1",
     "type": "talk_topic",
-    "dynamic_line": "The stock's for sale. The map isn't. When the crew gets back, I'll take the pins out.",
+    "dynamic_line": {
+      "u_has_var": "tacoma_depot_open",
+      "value": "yes",
+      "yes": "The stock's for sale. The map isn't. When the crew gets back, I'll take the pins out.",
+      "no": "Mind the chalk marks. I'm laying out where the next run goes, and where we meet if we get split up."
+    },
     "responses": [
       { "text": "What is your job here?", "topic": "TALK_RANCH_SCAVENGER_1_JOB" },
       { "text": "What makes a run worth it?", "topic": "TALK_RANCH_SCAVENGER_1_RISK" },
       { "text": "Do you and Benji agree on what to bring back?", "topic": "TALK_RANCH_SCAVENGER_1_BENJI" },
-      { "text": "Do you need any help?", "topic": "TALK_MISSION_LIST", "condition": "has_available_mission" },
       {
-        "text": "About the team equipment…",
-        "topic": "TALK_MISSION_LIST_ASSIGNED",
-        "condition": "has_assigned_mission"
+        "text": "What would it take to get the teams equipped?",
+        "topic": "TALK_RANCH_SCAVENGER_DEPOT",
+        "condition": { "not": { "u_has_var": "tacoma_depot_open", "value": "yes" } }
       },
-      { "text": "Let's see what you've managed to find.", "topic": "TALK_RANCH_SCAVENGER_1", "effect": "start_trade" },
-      { "text": "Any lucky find?", "topic": "TALK_RANCH_SCAVENGER_ASK_RESTOCK" },
+      {
+        "text": "Let's see what you've managed to find.",
+        "topic": "TALK_RANCH_SCAVENGER_1",
+        "condition": { "u_has_var": "tacoma_depot_open", "value": "yes" },
+        "effect": "start_trade"
+      },
+      {
+        "text": "Any lucky find?",
+        "topic": "TALK_RANCH_SCAVENGER_ASK_RESTOCK",
+        "condition": { "u_has_var": "tacoma_depot_open", "value": "yes" }
+      },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
   },
@@ -121,29 +133,15 @@
     "responses": [ { "text": "Alright, thanks.", "topic": "TALK_RANCH_SCAVENGER_1" } ]
   },
   {
-    "type": "mission_definition",
-    "id": "MISSION_TACOMA_EQUIP_SCAVENGERS",
-    "name": "Equip the Scavenging Teams",
-    "description": "Deliver five wearable flashlights to Tacoma's Scavenger Boss to improve the depot's stock. Payment: <reward_count:FMCNote> Merch.",
-    "goal": "MGOAL_FIND_ITEM",
-    "difficulty": 3,
-    "value": 750,
-    "item": "wearable_light",
-    "count": 5,
-    "origins": [ "ORIGIN_SECONDARY" ],
-    "dialogue": {
-      "describe": "Our recruits need hands-free lights.",
-      "offer": "It's hard to search a dark building with one hand holding a light.  Bring me five wearable flashlights for the recruits.  I'll pay 3 Merch, and we ought to have more to sell after the next run.",
-      "accepted": "The teams will put them to good use.",
-      "rejected": "No problem.  We're still open for trade.",
-      "advice": "You can make them yourself if you can't find enough.",
-      "inquire": "Have you found all five lights?",
-      "success": "That equips the new team.  Check back after we restock for a wider selection.",
-      "success_lie": "I still need five wearable flashlights.",
-      "failure": "The recruits will have to share lights for now."
-    },
-    "end": {
-      "effect": [ { "u_buy_item": "FMCNote", "count": 3 }, { "npc_change_class": "NC_TACOMA_SCAVENGER_MERCHANT_EXPANDED" } ]
-    }
+    "type": "talk_topic",
+    "id": "TALK_RANCH_SCAVENGER_DEPOT",
+    "dynamic_line": "Two working radios. One for the team, one for somebody waiting here. Calvin's already put aside the lumber for my depot. Ask him about the radios if you're headed somewhere you might find a pair.",
+    "responses": [
+      {
+        "text": "I'll keep that in mind.",
+        "topic": "TALK_RANCH_SCAVENGER_1",
+        "effect": { "u_add_var": "tacoma_met_rhea", "value": "yes" }
+      }
+    ]
   }
 ]

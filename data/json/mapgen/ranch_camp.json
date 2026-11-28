@@ -470,7 +470,8 @@
         "........xxxxxxx.................................x.............x........."
       ],
       "palettes": [ "ranch_camp" ],
-      "place_monsters": [ { "monster": "GROUP_DOMESTIC", "x": [ 3, 23 ], "y": [ 3, 23 ], "repeat": [ 4, 6 ], "density": 0.1 } ]
+      "place_monsters": [ { "monster": "GROUP_DOMESTIC", "x": [ 3, 23 ], "y": [ 3, 23 ], "repeat": [ 4, 6 ], "density": 0.1 } ],
+      "place_npcs": [ { "class": "ranch_scavenger_1", "x": 10, "y": 44 } ]
     }
   },
   {

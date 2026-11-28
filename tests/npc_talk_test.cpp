@@ -222,8 +222,8 @@ TEST_CASE("tacoma_lumbermill_discovery", "[npc][mission][dialogue]") {
     d.gen_responses(foreman_topic);
     CHECK(find_reply("TALK_RANCH_FOREMAN_LUMBERMILL") == d.responses.end());
 
-    REQUIRE(foreman.chatbin.missions.size() == 1);
-    auto* planks = foreman.chatbin.missions.front();
+    auto* planks =
+        mission::reserve_new(mission_type_id("MISSION_RANCH_FOREMAN_1"), foreman.getID());
     planks->assign(player);
     d.gen_responses(foreman_topic);
     REQUIRE(find_reply("TALK_RANCH_FOREMAN_LUMBERMILL") != d.responses.end());
@@ -295,10 +295,10 @@ TEST_CASE("tacoma_field_seed_delivery", "[npc][mission]") {
     CHECK_FALSE(job->is_complete(giver));
     give("seed_wheat", 1);
     CHECK(job->is_complete(giver));
-    CHECK(job->get_follow_up() == mission_type_id("MISSION_TACOMA_SECURE_WATER"));
+    CHECK(job->get_follow_up().is_null());
 }
 
-/// Generate the two inhabited Tacoma tiles without quests and check that each resident can
+/// Generate the inhabited Tacoma tiles without quests and check that each resident can
 /// be reached at a usable spawn and has a path into conversation without accepting work.
 TEST_CASE("tacoma_first_visit_residents", "[npc][dialogue][mapgen][tacoma]") {
     const auto static_npcs = override_option("STATIC_NPC", "true");
@@ -367,6 +367,8 @@ TEST_CASE("tacoma_first_visit_residents", "[npc][dialogue][mapgen][tacoma]") {
 
     check_residents("ranch_camp_57", tripoint_abs_omt(11, 13, 0), agriculture);
     check_residents("ranch_camp_67", tripoint_abs_omt(12, 13, 0), garage);
+    check_residents("ranch_camp_49", tripoint_abs_omt(13, 13, 0),
+                    std::vector<resident>{{"Rhea Vance", "TALK_RANCH_SCAVENGER_DEPOT"}});
     CHECK(player.get_active_missions().empty());
 }
 
@@ -507,7 +509,7 @@ TEST_CASE("tacoma_crop_overseer_offers_independent_work", "[npc][mission][tacoma
 }
 
 /// Check the opening delivery against real inventories: a different kind of kit does not
-/// count toward the six matching kits, and the next foreman job is the workshop.
+/// count toward the two matching kits, and no unrelated project is queued afterward.
 TEST_CASE("tacoma_clinic_opening_delivery", "[npc][mission][tacoma]") {
     auto& player = get_avatar();
     auto previous_avatar = avatar();
@@ -520,18 +522,18 @@ TEST_CASE("tacoma_clinic_opening_delivery", "[npc][mission][tacoma]") {
     auto* job = mission::reserve_new(mission_type_id("MISSION_TACOMA_OPEN_CLINIC"), giver);
     job->assign(player);
 
-    for (auto i = 0; i < 5; ++i) { player.i_add(item::spawn("1st_aid_ifak")); }
+    player.i_add(item::spawn("1st_aid_ifak"));
     player.i_add(item::spawn("1st_aid"));
     player.invalidate_crafting_inventory();
     CHECK_FALSE(job->is_complete(giver));
     player.i_add(item::spawn("1st_aid_ifak"));
     player.invalidate_crafting_inventory();
     CHECK(job->is_complete(giver));
-    CHECK(job->get_follow_up() == mission_type_id("MISSION_TACOMA_EQUIP_WORKSHOP"));
+    CHECK(job->get_follow_up().is_null());
 }
 
-/// Open the bar via a still delivery, then expand it through the spawned bartender's only quest.
-TEST_CASE("tacoma_bar_and_brewery_projects", "[npc][mission][tacoma]") {
+/// Open the bar with a still and verify Lou offers the complete drinks selection immediately.
+TEST_CASE("tacoma_bar_opening", "[npc][mission][tacoma]") {
     const auto restore_turn = restore_on_out_of_scope(calendar::turn);
     auto& player = get_avatar();
     auto previous_avatar = avatar();
@@ -569,9 +571,6 @@ TEST_CASE("tacoma_bar_and_brewery_projects", "[npc][mission][tacoma]") {
     overmap.ter_set(roof, oter_id("ranch_camp_51_z1_north"));
 
     const auto bar_id = mission_type_id("MISSION_TACOMA_OPEN_BAR");
-    auto* depot = mission::
-        reserve_new(mission_type_id("MISSION_TACOMA_ESTABLISH_SCAVENGERS"), foreman.getID());
-    CHECK(depot->get_follow_up() == bar_id);
     auto* opening = mission::reserve_new(bar_id, foreman.getID());
     opening->assign(player);
     CHECK(opening->get_follow_up().is_null());
@@ -599,38 +598,14 @@ TEST_CASE("tacoma_bar_and_brewery_projects", "[npc][mission][tacoma]") {
     bartender.shop_restock();
     const auto beer = itype_id("hb_beer");
     const auto brandy = itype_id("brandy");
-    const auto original_beer = bartender.charges_of(beer);
-    CHECK(original_beer >= 3);
-    CHECK(bartender.charges_of(brandy) == 0);
-
-    REQUIRE(bartender.chatbin.missions.size() == 1);
-    auto* expansion = bartender.chatbin.missions.front();
-    REQUIRE(expansion->get_type().id == mission_type_id("MISSION_TACOMA_EXPAND_BREWERY"));
-    bartender.chatbin.mission_selected = expansion;
-    talk_function::assign_mission(bartender);
-    player.i_add(item::spawn("yeast", calendar::turn, 19));
-    player.invalidate_crafting_inventory();
-    CHECK_FALSE(expansion->is_complete(bartender.getID()));
-    player.i_add(item::spawn("yeast", calendar::turn, 1));
-    player.invalidate_crafting_inventory();
-    REQUIRE(expansion->is_complete(bartender.getID()));
-    expansion->wrap_up();
-    expansion->wrap_up();
-    CHECK(player.charges_of(merch) == 8);
-    CHECK(player.charges_of(itype_id("yeast")) == 0);
-    CHECK(find_bartenders().size() == 1);
-    talk_function::clear_mission(bartender);
     CHECK(bartender.chatbin.missions.empty());
-    bartender.shop_restock();
-    CHECK(bartender.charges_of(beer) == original_beer);
-    calendar::turn += 3_days * get_option<float>("RESTOCK_DELAY_MULT");
-    bartender.shop_restock();
     CHECK(bartender.charges_of(beer) >= 7);
     CHECK(bartender.charges_of(brandy) >= 1);
 }
 
-/// Complete the depot's optional delivery and check that better stock arrives only at restock.
-TEST_CASE("tacoma_scavenger_stock_upgrade", "[npc][mission][tacoma]") {
+/// Meet Rhea before trade is offered, then deliver radios to open her depot without
+/// completing any other project. Check that the job is available and paid only once.
+TEST_CASE("tacoma_scavenger_depot_introduction", "[npc][mission][tacoma]") {
     const auto restore_turn = restore_on_out_of_scope(calendar::turn);
     auto& player = get_avatar();
     auto previous_avatar = avatar();
@@ -642,36 +617,98 @@ TEST_CASE("tacoma_scavenger_stock_upgrade", "[npc][mission][tacoma]") {
     g->faction_manager_ptr->create_if_needed();
     auto& boss = spawn_npc(player.bub_pos() + point(2, 0), "ranch_scavenger_1");
     const auto sewing_kit = itype_id("sewing_kit");
-    boss.shop_restock();
-    CHECK(boss.has_amount(itype_id("backpack"), 1));
-    CHECK_FALSE(boss.has_amount(sewing_kit, 1));
-    REQUIRE(boss.chatbin.missions.size() == 1);
-    auto* job = boss.chatbin.missions.front();
-    REQUIRE(job->get_type().id == mission_type_id("MISSION_TACOMA_EQUIP_SCAVENGERS"));
-    boss.chatbin.mission_selected = job;
-    talk_function::assign_mission(boss);
-    for (auto i = 0; i < 4; ++i) { player.i_add(item::spawn("wearable_light")); }
+    auto& foreman = spawn_npc(player.bub_pos() + point(4, 0), "ranch_foreman");
+    auto d = dialogue();
+    d.alpha = &player;
+    d.beta = &foreman;
+    const auto projects = talk_topic("TALK_RANCH_FOREMAN_PROJECTS");
+    const auto find_project = [&](std::string_view text) {
+        d.gen_responses(projects);
+        return std::ranges::find_if(d.responses, [&](const auto& reply) {
+            return reply.truetext.translated().find(text) != std::string::npos;
+        });
+    };
+    CHECK(find_project("radios") == d.responses.end());
+    CHECK(find_project("brewing still") == d.responses.end());
+    CHECK(find_project("first-aid kits") != d.responses.end());
+    const auto decline = find_project("Not right now.");
+    REQUIRE(decline != d.responses.end());
+    decline->success.apply(d);
+    CHECK(player.get_active_missions().empty());
+    d.beta = &boss;
+    const auto scavenger = talk_topic("TALK_RANCH_SCAVENGER_1");
+    const auto can_trade = [&] {
+        d.gen_responses(scavenger);
+        return std::ranges::any_of(d.responses, [](const auto& reply) {
+            return reply.success.next_topic.id == "TALK_RANCH_SCAVENGER_ASK_RESTOCK";
+        });
+    };
+    CHECK_FALSE(can_trade());
+    d.gen_responses(talk_topic("TALK_RANCH_SCAVENGER_DEPOT"));
+    REQUIRE(d.responses.size() == 1);
+    d.responses.front().success.apply(d);
+    d.beta = &foreman;
+    const auto accept = find_project("radios");
+    REQUIRE(accept != d.responses.end());
+    accept->success.apply(d);
+    const auto assigned = player.get_active_missions();
+    REQUIRE(assigned.size() == 1);
+    auto& job = *assigned.front();
+    CHECK(job.mission_id() == mission_type_id("MISSION_TACOMA_ESTABLISH_SCAVENGERS"));
+    CHECK(job.get_npc_id() == foreman.getID());
+    CHECK(find_project("radios") == d.responses.end());
+    CHECK(find_project("first-aid kits") != d.responses.end());
+    d.beta = &boss;
+    CHECK_FALSE(can_trade());
+
+    CHECK_FALSE(job.is_complete(foreman.getID()));
+    player.i_add(item::spawn("two_way_radio"));
+    player.i_add(item::spawn("two_way_radio"));
     player.invalidate_crafting_inventory();
-    CHECK_FALSE(job->is_complete(boss.getID()));
-    player.i_add(item::spawn("wearable_light"));
-    player.invalidate_crafting_inventory();
-    REQUIRE(job->is_complete(boss.getID()));
-    job->wrap_up();
-    job->wrap_up();
-    CHECK_FALSE(player.has_amount(itype_id("wearable_light"), 1));
-    CHECK(player.charges_of(itype_id("FMCNote")) == 3);
-    talk_function::clear_mission(boss);
-    CHECK(boss.chatbin.missions.empty());
-    boss.shop_restock();
-    CHECK_FALSE(boss.has_amount(sewing_kit, 1));
-    calendar::turn += 3_days * get_option<float>("RESTOCK_DELAY_MULT");
+    REQUIRE(job.is_complete(foreman.getID()));
+
+    auto& overmap = ACTIVE_OVERMAP_BUFFER;
+    const auto depot = player.abs_omt_pos();
+    const auto roof = depot + tripoint_rel_omt(0, 0, 1);
+    const auto barn = depot + tripoint_rel_omt(1, 0, 0);
+    const auto parking = depot + tripoint_rel_omt(0, 1, 0);
+    const auto previous_terrain =
+        std::array{overmap.ter(depot), overmap.ter(roof), overmap.ter(barn), overmap.ter(parking)};
+    auto visibility = std::vector<std::pair<tripoint_abs_omt, bool>>();
+    for (auto z = 0; z <= 1; ++z) {
+        for (auto y = -1; y <= 2; ++y) {
+            for (auto x = -1; x <= 2; ++x) {
+                const auto tile = depot + tripoint_rel_omt(x, y, z);
+                visibility.emplace_back(tile, overmap.seen(tile));
+            }
+        }
+    }
+    const auto restore_overmap = on_out_of_scope([&] {
+        overmap.ter_set(depot, previous_terrain[0]);
+        overmap.ter_set(roof, previous_terrain[1]);
+        overmap.ter_set(barn, previous_terrain[2]);
+        overmap.ter_set(parking, previous_terrain[3]);
+        for (const auto& [tile, seen] : visibility) { overmap.set_seen(tile, seen); }
+    });
+    overmap.ter_set(depot, oter_id("ranch_camp_49_north"));
+    overmap.ter_set(roof, oter_id("ranch_camp_49_z1_north"));
+    overmap.ter_set(barn, oter_id("ranch_camp_66_north"));
+    overmap.ter_set(parking, oter_id("ranch_camp_70_north"));
+    job.wrap_up();
+    job.wrap_up();
+    CHECK(player.charges_of(itype_id("FMCNote")) == 8);
+    CHECK_FALSE(player.has_amount(itype_id("two_way_radio"), 1));
+    CHECK(can_trade());
     boss.shop_restock();
     CHECK(boss.has_amount(sewing_kit, 1));
     CHECK(boss.has_amount(itype_id("backpack"), 2));
+    d.beta = &foreman;
+    CHECK(find_project("radios") == d.responses.end());
+    CHECK(find_project("brewing still") == d.responses.end());
 }
 
-/// Complete the nurse's two projects on a loaded clinic tile, without taking a workshop job.
-/// Check the exact payments, restock transition, and one physician spawn.
+/// Recruit the physician on a loaded clinic tile without a separate ward or workshop delivery.
+/// Check the full clinic stock, exact payment, and one physician spawn.
 TEST_CASE("tacoma_nurse_projects", "[npc][mission][tacoma]") {
     const auto restore_turn = restore_on_out_of_scope(calendar::turn);
     auto& player = get_avatar();
@@ -724,19 +761,11 @@ TEST_CASE("tacoma_nurse_projects", "[npc][mission][tacoma]") {
     const auto bandages = itype_id("bandages");
     const auto merch = itype_id("FMCNote");
     nurse.shop_restock();
-    const auto initial_stock = nurse.charges_of(bandages);
-    REQUIRE(initial_stock >= 6);
-    complete("MISSION_TACOMA_EXPAND_CLINIC", "hotplate", 3);
-    CHECK(player.charges_of(merch) == 5);
-    nurse.shop_restock();
-    CHECK(nurse.charges_of(bandages) == initial_stock);
-    calendar::turn += 3_days * get_option<float>("RESTOCK_DELAY_MULT");
-    nurse.shop_restock();
     CHECK(nurse.charges_of(bandages) >= 14);
     CHECK(nurse.has_amount(itype_id("1st_aid"), 1));
 
     complete("MISSION_TACOMA_RECRUIT_PHYSICIAN", "anesthetic_kit", 1);
-    CHECK(player.charges_of(merch) == 29);
+    CHECK(player.charges_of(merch) == 24);
     CHECK(nurse.chatbin.missions.empty());
     g->load_npcs();
     auto doctors = 0;

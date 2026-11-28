@@ -33,17 +33,16 @@ disagree about whose work and needs should come first.
 
 ## State and continuity
 
-- The first eight residents are part of the unbuilt ranch map. Owen's prospectus mission
+- Nine residents are part of the unbuilt ranch map. Owen's prospectus mission
   points to the garage but doesn't place or replace anyone. Early and late dialogue can
   assume those residents know one another.
 - Joan sells starter stock on arrival. The field-preparation mission unlocks her first
   project; the field and greenhouse upgrades still expand her stock at normal restock.
-- Calvin comments on maintaining a finished settlement after the bar opens. Joan and Lou
-  acknowledge their own facility expansions. The other new conversations establish
-  relationships without changing the existing project and service outcomes.
-- Rhea still arrives with the depot. Moving her ahead of its opening should keep the
-  depot's trade separate from her introduction. Nina's concern, Eddie's inexperience,
-  Ruth's memories, and Dale's dispute are hooks, not active personal quests.
+- Calvin talks about what the bar changes even if the other projects are not complete.
+  Joan discusses her expanded fields and Lou runs the full brewery when the bar opens.
+- Find Rhea at the site of the future depot. Talking about team equipment unlocks
+  Calvin's depot project; Rhea does not trade until it opens. Nina's concern, Eddie's
+  inexperience, Ruth's memories, and Dale's dispute are hooks, not active personal quests.
 - Use a fresh game to verify the new first visit. Existing saves with already-generated
   Tacoma tiles or earlier construction progress aren't migrated. An old tile won't
   generate its newly placed residents, and completed field preparation won't add the new

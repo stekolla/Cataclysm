@@ -6,11 +6,10 @@
     "name_suffix": "Bartender",
     "name_unique": "Lou Finch",
     "gender": "male",
-    "class": "NC_TACOMA_BARTENDER",
+    "class": "NC_TACOMA_BARTENDER_EXPANDED",
     "attitude": 0,
     "mission": 3,
     "chat": "TALK_RANCH_BARKEEP",
-    "mission_offered": "MISSION_TACOMA_EXPAND_BREWERY",
     "faction": "tacoma_commune"
   },
   {
@@ -86,12 +85,6 @@
       { "text": "I'm looking for information.", "topic": "TALK_RANCH_BARKEEP_INFORMATION" },
       { "text": "What's it like when the crews come in?", "topic": "TALK_RANCH_BARKEEP_CREWS" },
       {
-        "text": "Need any help with the brewery?",
-        "topic": "TALK_MISSION_LIST",
-        "condition": "has_available_mission"
-      },
-      { "text": "About the yeast…", "topic": "TALK_MISSION_LIST_ASSIGNED", "condition": "has_assigned_mission" },
-      {
         "text": "Let me see what you keep behind the counter.",
         "topic": "TALK_RANCH_BARKEEP",
         "effect": "start_trade"
@@ -102,11 +95,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_BARKEEP_JOB",
-    "dynamic_line": {
-      "npc_has_class": "NC_TACOMA_BARTENDER_EXPANDED",
-      "yes": "I run the bar.  With the extra vats and storage, I can keep more than one batch going.  The good bottles the scavengers bring in are still for special occasions.",
-      "no": "I worked the door at a music venue. Out here I missed having a place to go after work where nobody would ask for another hour. So I run one. The cheaper drinks are made here. The good bottles Rhea's crew finds can wait for an occasion."
-    },
+    "dynamic_line": "I worked the door at a music venue. Out here I missed having a place to go after work where nobody would ask for another hour. So I run one. We've got enough vats to keep a few batches going. The good bottles Rhea's crew finds can wait for an occasion.",
     "responses": [ { "text": "I see.", "topic": "TALK_RANCH_BARKEEP" } ]
   },
   {
@@ -120,41 +109,5 @@
     "id": "TALK_RANCH_BARKEEP_CREWS",
     "dynamic_line": "Calvin picks the chair where he can see the door. Joan picks one where she can't see the fields. Eddie sits with anybody who laughs at his first joke. I'm happiest when they've all been here half an hour and nobody's asked what time it is.",
     "responses": [ { "text": "Sounds like the room is doing its job.", "topic": "TALK_RANCH_BARKEEP" } ]
-  },
-  {
-    "type": "mission_definition",
-    "id": "MISSION_TACOMA_EXPAND_BREWERY",
-    "name": "Expand the Brewery",
-    "description": "Deliver 20 units of yeast to Tacoma's bartender to expand the brewery. Payment: <reward_count:FMCNote> Merch.",
-    "goal": "MGOAL_FIND_ITEM",
-    "difficulty": 3,
-    "value": 1500,
-    "item": "yeast",
-    "count": 20,
-    "origins": [ "ORIGIN_SECONDARY" ],
-    "dialogue": {
-      "describe": "I need fresh yeast for the brewery.",
-      "offer": "The crew can add a brewing room and some storage, but I need fresh yeast before I can fill the new vats.  Bring me 20 units and I'll pay 6 Merch.",
-      "accepted": "I'll get the vats ready.",
-      "rejected": "No problem.  The bar's still open.",
-      "advice": "Try bakeries or kitchen cupboards.",
-      "inquire": "Did you find enough yeast?",
-      "success": "The extension is ready.  Check back after we restock if you want to try something new.",
-      "success_lie": "I still need 20 units of yeast.",
-      "failure": "I'll stick to smaller batches for now."
-    },
-    "end": {
-      "effect": [ { "u_buy_item": "FMCNote", "count": 6 }, { "npc_change_class": "NC_TACOMA_BARTENDER_EXPANDED" } ],
-      "update_mapgen": [
-        { "om_terrain": "ranch_camp_51", "mapgen_update_id": "tacoma_expand_brewery" },
-        {
-          "om_terrain": "ranch_camp_51_z1",
-          "place_nested": [
-            { "chunks": [ "tacoma_commune_bar_roof_2" ], "x": 0, "y": 0 },
-            { "chunks": [ "tacoma_commune_bar_roof_3" ], "x": 0, "y": 0 }
-          ]
-        }
-      ]
-    }
   }
 ]
