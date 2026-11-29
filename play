@@ -9,10 +9,12 @@ fi
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export CATA_DOCKER_PUBLISH=1
 
+started=$(date +%s)
 exec bash "$repo_root/build-scripts/run-docker.sh" bash -lc '
     set -euo pipefail
-    cmake --preset wasm-tiles
-    cmake --build --preset wasm-tiles
+    printf "Docker startup: %ss\n" "$(( $(date +%s) - $1 ))"
+    bash build-scripts/build-preset.sh wasm-tiles
+    printf "Ready to serve after %ss\n" "$(( $(date +%s) - $1 ))"
     echo "Open http://127.0.0.1:8000/cataclysm-tiles.html"
     exec python3 -m http.server 8000 --bind 0.0.0.0 --directory out/build/wasm-tiles/web
-'
+' _ "$started"

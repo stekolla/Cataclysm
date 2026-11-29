@@ -1,56 +1,71 @@
 # Testing Cataclysm
 
-The test cases in `tests/` use the [Catch2 framework](https://github.com/catchorg/Catch2). Run the
-Linux test-only route and browser route through the repository's Docker environment:
+The test cases in `tests/` use the [Catch2 framework](https://github.com/catchorg/Catch2).
+Start with a named regression or a narrow tag that covers the behavior you changed.
+
+## Run focused checks
+
+Pass a quoted Catch2 test name, tag, or wildcard to a suite. Use `--list` to find eligible
+case names. Listing uses the existing binary and skips game initialization. Use `--no-build`
+when the binary already contains the C++ you need to verify. The Linux runner reads the current
+JSON from the checkout and uses a fresh test directory for each focused run.
 
 ```sh
-./test              # Isolated Linux unit tests (also: ./test unit)
-./test integration  # Linux tests that use the game harness
-./test linux        # Both Linux suites
-./test wasm         # Browser tests
-./test all          # Linux and browser suites, sequentially
+./test unit 'dialogue_escape_does_not_select_an_option'
+./test integration --list
+./test integration 'refugee_center_staff_offer_their_own_work' --no-build
+./test data 'owen_mercer_dialogue' --no-build
+./test wasm 'dialogue_window_handles_keyboard_input'
+./test wasm 'dialogue_window_handles_keyboard_input' --no-build
 ```
 
-Use `./test integration` for non-graphical gameplay checks and `./test wasm` for changes that
-need the browser, video, or GPU. `./test all` already runs all routes; don't repeat them afterward.
-For visible changes such as a main-menu edit, check the running browser game as well: the
-automated suites do not verify every screen. See the [build guide](building/cmake.md#testing-and-reusing-a-browser-build)
-to serve the Wasm test build without rebuilding it.
+Unit cases skip game initialization. Data cases use the production definition loader and test
+fixtures without creating a playable world or loading a map. Integration cases use the game
+harness. Focused Wasm builds update only the test executable and its assets. The runner rejects
+filters that match no eligible cases.
 
-Both Linux suites use the same test executable but run in separate processes. The unit suite
-selects `[unit]` cases and does not load game data, initialize a world, or build a map. Mark cases
-`[unit]` only if they can run without that setup. The integration suite runs the remaining
-eligible Linux cases, including unclassified legacy cases. Both exclude `[slow]`, `[wasm]`,
-and hidden cases, as before. CI runs only the unit suite. Run integration and browser
-tests explicitly when a change needs them. Tests that require video or GPU initialization
-must have the `[wasm]` tag and run through the browser route. The browser route builds the Wasm game
-and test runner, then runs the tests in headless Chromium.
+`./test focus` and `./test focus --wasm` remain available for existing-build reruns. Prefer a
+named suite so the runner can select the appropriate initialization. When invoking the Linux
+binary directly, use a fresh `--user-dir` for each concurrent run.
 
-The test launcher streams output locally and in CI. The Catch2 runner prints each completed
-case's duration by default, followed by case totals, assertion totals, and elapsed time.
-Use `--durations no` when invoking the Catch2 binary directly to suppress the per-case timings.
+## Choose validation by change
 
-The browser runner uses a fixed random seed and CPU compute. It also checks the canvas, viewport
-resizing, default tileset, and saved settings. Both runners use fixtures from `tests/data/TEST_DATA`
-in temporary user directories; the player-facing browser archive excludes those fixtures. The Wasm
-test runner embeds the ASCII and isometric tilesets used by tile-context tests.
+| Change                                  | Start with                                                                                         |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Markdown                                | Formatting and affected links                                                                      |
+| Dialogue wording or item prices         | Changed-file syntax and format checks, then `./test data game_data_loads_and_finalizes --no-build` |
+| Dialogue conditions or knowledge gates  | A named data test with `--no-build` for JSON-only edits                                            |
+| Mission objectives, rewards, or effects | A named data or integration test based on whether the effect needs a world                         |
+| C++ logic                               | An incremental build and a named test                                                              |
+| Browser input or rendering              | A named Wasm test using the affected window or renderer                                            |
+| Browser assets                          | Refresh the asset packages and inspect the affected result                                         |
 
-After building a suite, list the registered CTest checks or rerun a named check without rebuilding:
+Run the affected full suite when a change touches shared behavior outside the focused checks
+or the scope of a regression is unclear. Use a manual playthrough when behavior spans screens
+or systems and automated checks leave a gap. [Serve the existing Wasm build](building.md#testing-and-reusing-a-browser-build).
 
 ```sh
-bash build-scripts/run-docker.sh ctest --test-dir out/build/wasm-tests --show-only
-bash build-scripts/run-docker.sh ctest --test-dir out/build/wasm-tests \
-    --verbose --no-tests=error -R '<CTest test name regex>'
+./test unit          # Isolated Linux unit suite (also: ./test)
+./test data          # Linux data suite
+./test integration   # Linux gameplay integration suite
+./test linux         # All three Linux suites
+./test browser-smoke # Standalone player game startup, sizing, and browser saves
+./test wasm          # Wasm suite and standalone player smoke checks
+./test all           # Linux and Wasm routes, sequentially
 ```
 
-Use `out/build/linux-tests` with `-R '^unit$'` or `-R '^integration$'` to run a Linux suite
-without rebuilding. `-R` selects CTest checks, not Catch2 case names or tags.
+CI runs the Linux unit suite. Use `[unit]` for isolated cases, `[data]` for cases that need
+loaded definitions, and `[wasm]` for cases that need the browser, video, or GPU. Legacy cases
+without one of those tags remain in integration. The launcher reports elapsed time separately
+from test initialization and execution. Catch2 case durations measure individual assertions and
+test setup within the case.
 
 ## Guidelines
 
 Write isolated `[unit]` tests by default. Test the smallest behavior that proves the contract
-without booting game systems. Add an integration test only when the interaction itself is the
-contract, such as a save failure rolling back a dimension transition. Give each new test a short
+without booting game systems. Use a data test for definition-dependent logic. Add an integration
+test when the behavior needs interacting game systems, such as a save failure rolling back a
+dimension transition. Give each new test a short
 `///` comment explaining what it checks, why it matters, and how it exercises the behavior.
 
 ### Browser and UI changes

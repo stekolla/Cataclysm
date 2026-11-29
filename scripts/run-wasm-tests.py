@@ -13,7 +13,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 from urllib.request import urlopen
 
 from websocket import create_connection
@@ -90,9 +90,9 @@ def connect_browser(browser, profile):
     raise RuntimeError("Chromium did not start its debugging endpoint.")
 
 
-def run_catch_tests(devtools, url):
+def run_catch_tests(devtools, url, timeout):
     devtools.send("Page.navigate", url=url)
-    deadline = time.monotonic() + 15 * 60
+    deadline = time.monotonic() + timeout
     output_length = 0
     while time.monotonic() < deadline:
         state = devtools.evaluate("""({
@@ -108,7 +108,7 @@ def run_catch_tests(devtools, url):
                 raise RuntimeError(f"Wasm tests failed with exit code {state['code']}.")
             return
         time.sleep(1)
-    raise RuntimeError("Wasm tests timed out after 15 minutes.")
+    raise RuntimeError(f"Wasm tests timed out after {timeout} seconds.")
 
 
 SIZE_STATE = """(() => {
@@ -193,7 +193,7 @@ def check_game(devtools, base_url):
     print("Browser game sizing, tileset, and saved-profile checks passed.")
 
 
-def run(test_page, chrome):
+def run(test_page, chrome, test_filter, list_tests, smoke_only):
     handler = partial(QuietHandler, directory=test_page.parent)
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         server_thread = Thread(target=server.serve_forever, daemon=True)
@@ -220,8 +220,17 @@ def run(test_page, chrome):
                         devtools = DevTools(socket)
                         devtools.send("Page.enable")
                         devtools.send("Runtime.enable")
-                        run_catch_tests(devtools, f"{base_url}/{quote(test_page.name)}")
-                        check_game(devtools, base_url)
+                        if not smoke_only:
+                            test_url = f"{base_url}/{quote(test_page.name)}"
+                            if test_filter:
+                                test_url += "?" + urlencode({"filter": test_filter})
+                            elif list_tests:
+                                test_url += "?list"
+                            run_catch_tests(
+                                devtools, test_url, 90 if test_filter or list_tests else 15 * 60
+                            )
+                        if smoke_only or (not test_filter and not list_tests):
+                            check_game(devtools, base_url)
                         # Closing Chromium can disconnect DevTools before it replies.
                         devtools.request("Browser.close")
                         browser.wait(timeout=10)
@@ -242,13 +251,21 @@ def main():
     parser.add_argument(
         "test_page", type=Path, help="Generated cata_test-tiles.html file"
     )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--list", action="store_true")
+    mode.add_argument("--smoke-only", action="store_true")
+    mode.add_argument("--filter", help="Catch2 name or tag. Skip the standalone game checks.")
     args = parser.parse_args()
-    if not args.test_page.is_file():
+    if args.filter is not None and (not args.filter.strip() or args.filter.startswith("-")):
+        parser.error("--filter requires a Catch2 name or tag")
+    if not args.smoke_only and not args.test_page.is_file():
         parser.error(f"Test page does not exist: {args.test_page}")
+    if (args.filter or args.list) and '"--wasm-tests"' not in args.test_page.read_text(encoding="utf-8"):
+        parser.error("Wasm test build lacks suite selection. Rebuild the cata_test-tiles target first.")
     chrome = os.environ.get("CHROME_BIN")
     if not chrome:
         parser.error("Set CHROME_BIN to a Chromium or Chrome executable.")
-    run(args.test_page.resolve(), chrome)
+    run(args.test_page.resolve(), chrome, args.filter, args.list, args.smoke_only)
 
 
 if __name__ == "__main__":

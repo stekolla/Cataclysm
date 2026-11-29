@@ -42,7 +42,7 @@ address and port. Use one Cataclysm tab per site to keep saves consistent.
 
 ## Testing and Reusing a Browser Build
 
-See the [testing guide](../testing.md) to choose a suite. If you already built the game with
+See the [testing guide](testing.md) to choose a suite. If you already built the game with
 `./test wasm` or `./test all`, serve that output without rebuilding. From the repository root,
 with port 8000 free:
 
@@ -52,6 +52,20 @@ CATA_DOCKER_PUBLISH=1 bash build-scripts/run-docker.sh \
 ```
 
 Open the same URL as for `./play`.
+
+## Refresh Browser Assets
+
+`./play` refreshes changed assets before serving. Data and tiles use external packages, so a
+content-only change leaves a current Wasm executable in place. To refresh just the common
+package in an already configured browser build, run:
+
+```sh
+bash build-scripts/run-docker.sh cmake --build --preset wasm-tiles --target cataclysm-assets
+```
+
+Serve or distribute the player HTML, JavaScript, Wasm, `cataclysm-assets.js`, and
+`cataclysm-assets.data` together from the `wasm-tiles/web` output. The Wasm test build also has
+a separate `cataclysm-test-assets` package for test fixtures and tilesets.
 
 ## Troubleshooting
 

@@ -2,32 +2,121 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+docker_runner="$repo_root/build-scripts/run-docker.sh"
+started=$(date +%s)
 
-run_tests() {
-    bash "$repo_root/build-scripts/run-docker.sh" bash -lc '
-        set -euo pipefail
-        cmake --preset "$1"
-        cmake --build --preset "$1"
-        ctest --test-dir "out/build/$1" --verbose --no-tests=error -R "$2"
-    ' _ "$1" "$2"
+usage() {
+    printf '%s\n' 'usage: ./test [unit|data|integration|wasm] [<Catch2 filter>|--list] [--no-build]' \
+        '       ./test [linux|all|browser-smoke]' \
+        '       ./test focus [--wasm] <Catch2 filter>' >&2
+    exit 2
 }
 
-if (( $# > 1 )); then
-    echo "usage: ./test [unit|integration|linux|wasm|all]" >&2
-    exit 2
+suite=${1:-unit}
+if (( $# )); then shift; fi
+filter=
+list=false
+reuse=false
+if [[ "$suite" == focus ]]; then
+    suite=legacy-focus
+    reuse=true
+    if [[ "${1:-}" == --wasm ]]; then
+        suite=wasm
+        shift
+    fi
+    if (( $# != 1 )) || [[ "$1" == -* ]]; then usage; fi
 fi
 
-case "${1:-unit}" in
-    unit) run_tests linux-tests '^unit$' ;;
-    integration) run_tests linux-tests '^integration$' ;;
-    linux|fast) run_tests linux-tests '^(unit|integration)$' ;;
-    wasm) run_tests wasm-tests '^test-tiles$' ;;
-    all)
-        run_tests linux-tests '^(unit|integration)$'
-        run_tests wasm-tests '^test-tiles$'
-        ;;
-    *)
-        echo "usage: ./test [unit|integration|linux|wasm|all]" >&2
-        exit 2
-        ;;
+while (( $# )); do
+    case "$1" in
+        --list) [[ "$list" == false ]] || usage; list=true ;;
+        --no-build) [[ "$reuse" == false ]] || usage; reuse=true ;;
+        -*) usage ;;
+        *[![:space:]]*)
+            [[ -z "$filter" ]] || usage
+            filter=$1 ;;
+        *) usage ;;
+    esac
+    shift
+done
+
+case "$suite" in
+    unit|data|integration|wasm|legacy-focus) ;;
+    linux|fast|all|browser-smoke)
+        [[ -z "$filter" && "$list" == false && "$reuse" == false ]] || usage ;;
+    *) usage ;;
 esac
+if [[ "$list" == true ]]; then
+    [[ -z "$filter" ]] || usage
+    reuse=true
+elif [[ "$reuse" == true && -z "$filter" ]]; then
+    usage
+fi
+
+trap 'printf "Total elapsed: %ss\n" "$(( $(date +%s) - started ))" >&2' EXIT
+read -r -d '' run_in_docker <<'INNER' || true
+set -euo pipefail
+suite=$1 filter=$2 reuse=$3 list=$4
+printf 'Docker startup: %ss\n' "$(( $(date +%s) - $5 ))" >&2
+
+run_suite() {
+    bash build-scripts/build-preset.sh "$1"
+    ctest --test-dir "out/build/$1" --verbose --no-tests=error -R "$2"
+}
+
+browser_runner() {
+    python3 scripts/run-wasm-tests.py out/build/wasm-tests/web/cata_test-tiles.html "$@"
+}
+
+case "$suite" in
+    linux|fast|all)
+        run_suite linux-tests '^(unit|data|integration)$'
+        if [[ "$suite" == all ]]; then run_suite wasm-tests '^test-tiles$'; fi
+        exit ;;
+    browser-smoke)
+        bash build-scripts/build-preset.sh wasm-tests --target cataclysm-tiles
+        browser_runner --smoke-only
+        exit ;;
+esac
+
+if [[ -z "$filter" && "$list" == false ]]; then
+    case "$suite" in
+        wasm) run_suite wasm-tests '^test-tiles$' ;;
+        *) run_suite linux-tests "^$suite$" ;;
+    esac
+    exit
+fi
+
+if [[ "$suite" == wasm ]]; then
+    if [[ "$reuse" == false ]]; then
+        bash build-scripts/build-preset.sh wasm-tests --target cata_test-tiles
+    else
+        printf '%s\n' 'Reusing the Wasm test build.'
+    fi
+    if [[ "$list" == true ]]; then browser_runner --list; else browser_runner --filter "$filter"; fi
+    exit
+fi
+
+binary=out/build/linux-tests/tests/cata_test
+if [[ "$reuse" == false ]]; then
+    bash build-scripts/build-preset.sh linux-tests
+elif [[ ! -x "$binary" ]]; then
+    printf '%s\n' 'Linux test binary missing. Build it first with ./test unit.' >&2
+    exit 1
+else
+    printf '%s\n' 'Reusing the Linux test binary.'
+fi
+args=(--rng-seed 1 --warn NoTests)
+case "$suite" in
+    unit) args+=(--unit-tests) ;;
+    data) args+=(--data-tests) ;;
+    integration) args+=(--integration-tests) ;;
+esac
+if [[ "$list" == true ]]; then
+    exec "$binary" "${args[@]}" --list-test-names-only
+fi
+test_dir=$(mktemp -d /tmp/cataclysm-test.XXXXXXXX)
+exec "$binary" "${args[@]}" --user-dir="$test_dir" "$filter"
+INNER
+
+bash "$docker_runner" bash -c "$run_in_docker" _ "$suite" "$filter" "$reuse" "$list" "$started"

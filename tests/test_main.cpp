@@ -32,6 +32,7 @@
 #include "filesystem.h"
 #include "game.h"
 #include "init.h"
+#include "init_content.h"
 #include "loading_ui.h"
 #include "mod_manager.h"
 #include "options.h"
@@ -81,6 +82,13 @@
 
 #    include <SDL3/SDL.h>
 #endif
+
+/// Verifies that the production definition loader finalizes without creating a playable world.
+TEST_CASE("game_data_loads_and_finalizes", "[data]") {
+    CHECK(init::is_data_loaded());
+    CHECK_FALSE(world_generator->active_world);
+    CHECK(std::filesystem::is_empty(PATH_INFO::savedir()));
+}
 
 using name_value_pair_t = std::pair<std::string, std::string>;
 using option_overrides_t = std::vector<name_value_pair_t>;
@@ -172,7 +180,7 @@ static auto extract_mod_selection(std::vector<const char*>& arg_vec) -> std::vec
 
 static void init_global_game_state(
     const std::vector<mod_id>& mods, option_overrides_t& option_overrides,
-    const std::string& user_dir) {
+    const std::string& user_dir, bool data_only) {
     if (!remove_tree(user_dir)) {
         assert(!"Unable to remove user_dir directory.  Check permissions.");
     }
@@ -226,13 +234,23 @@ static void init_global_game_state(
     }
 
 #if defined(CATA_SDL)
-    init_test_sdl_gpu();
+    if (!data_only) { init_test_sdl_gpu(); }
 #endif
     init_colors();
 
     g = std::make_unique<game>();
     g->new_game = true;
     g->load_static_data();
+
+    if (data_only) {
+        loading_ui ui(false);
+        const auto start = std::chrono::steady_clock::now();
+        init::load_content_packs(ui, mods);
+        cata_printf(
+            "Data load and finalization: %.3f seconds (no world or map)\n",
+            std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
+        return;
+    }
 
     world_generator->set_active_world(nullptr);
     world_generator->init();
@@ -381,6 +399,12 @@ auto main(int argc, const char* argv[]) -> int {
 
     std::vector<const char*> arg_vec(argv, argv + argc);
     const auto unit_tests = check_remove_flags(arg_vec, {"--unit-tests"});
+    const auto data_tests = check_remove_flags(arg_vec, {"--data-tests"});
+    const auto integration_tests = check_remove_flags(arg_vec, {"--integration-tests"});
+    const auto wasm_tests = check_remove_flags(arg_vec, {"--wasm-tests"});
+    if (static_cast<int>(unit_tests) + data_tests + integration_tests + wasm_tests > 1) {
+        return EXIT_FAILURE;
+    }
 
     std::vector<mod_id> mods = extract_mod_selection(arg_vec);
     mod_id def_core_mod_id = mod_management::get_default_core_content_pack();
@@ -416,7 +440,8 @@ auto main(int argc, const char* argv[]) -> int {
     if (result != 0 || session.configData().showHelp) {
         cata_printf("Cataclysm-specific options:\n");
         cata_printf(
-            "  --unit-tests                 Run only isolated tests without loading a world.\n");
+            "  --unit-tests                 Run isolated tests without loading game data.\n"
+            "  --data-tests                 Load game data without initializing a world or map.\n");
         cata_printf(
             "  --mods=<mod1,mod2,…>         Loads the list of mods before executing "
             "tests.\n");
@@ -441,13 +466,59 @@ auto main(int argc, const char* argv[]) -> int {
         return result;
     }
 
-    if (unit_tests) {
-        if (!session.configData().testsOrTags.empty()) {
-            cata_print_stderr(
-                "--unit-tests selects [unit] cases; do not supply a separate filter.\n");
+    if (unit_tests || data_tests || integration_tests || wasm_tests) {
+        const char* eligibility =
+            unit_tests   ? "[unit]~[data]~[slow]~[wasm]~[.]"
+            : data_tests ? "[data]~[unit]~[slow]~[wasm]~[.]"
+            : wasm_tests
+                ? "[wasm]~[unit]~[data]"
+                : "~[unit]~[data]~[slow]~[wasm]~[.]";
+        auto config_data = session.configData();
+        config_data.testsOrTags = {eligibility};
+        const Catch::Config suite(config_data);
+        const auto& requested = session.config().testSpec();
+        if (!requested.getInvalidArgs().empty()
+            || (!session.configData().testsOrTags.empty() && !requested.hasFilters())) {
+            cata_print_stderr("Invalid Catch2 test specification.\n");
             return EXIT_FAILURE;
         }
-        session.configData().testsOrTags = {"[unit]~[slow]~[wasm]~[.]"};
+        const auto& cases = Catch::getRegistryHub().getTestCaseRegistry().getAllTests();
+        std::vector<std::string> names;
+        std::string filter;
+        for (const auto& test : cases) {
+            if (!suite.testSpec().matches(test)
+                || (requested.hasFilters() && !requested.matches(test))) {
+                continue;
+            }
+            names.push_back(test.name);
+            if (!filter.empty()) { filter += ','; }
+            filter += '"';
+            for (const char ch : test.name) {
+                if (ch == ',' || ch == '"' || ch == '\\') { filter += '\\'; }
+                filter += ch;
+            }
+            filter += '"';
+        }
+        if (names.empty()) {
+            cata_print_stderr("No test cases matched in the selected suite.\n");
+            return EXIT_FAILURE;
+        }
+        if (config_data.listTestNamesOnly) {
+            for (const auto& name : names) { cata_printf("%s\n", name); }
+            return EXIT_SUCCESS;
+        }
+        if (requested.hasFilters()) {
+            config_data.testsOrTags = {filter};
+            const Catch::Config resolved(config_data);
+            for (const auto& test : cases) {
+                if (resolved.testSpec().matches(test)
+                    != (std::ranges::find(names, test.name) != names.end())) {
+                    cata_print_stderr("Could not safely resolve the requested test names.\n");
+                    return EXIT_FAILURE;
+                }
+            }
+        }
+        session.useConfigData(config_data);
     }
 
     if (session.configData().listTags || session.configData().listTests
@@ -471,7 +542,11 @@ auto main(int argc, const char* argv[]) -> int {
     DebugLog(DL::Info, DC::Main) << "Randomness seeded to: " << seed;
 
     if (unit_tests) {
+        const auto start = std::chrono::steady_clock::now();
         result = session.run();
+        cata_printf(
+            "Selected tests: %.3f seconds (no game initialization)\n",
+            std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
         return debug_has_error_been_observed() ? EXIT_FAILURE : result;
     }
 
@@ -482,8 +557,9 @@ auto main(int argc, const char* argv[]) -> int {
         g.reset();
         DynamicDataLoader::get_instance().unload_data();
     });
+    const auto init_started = std::chrono::steady_clock::now();
     try {
-        init_global_game_state(mods, option_overrides_for_test_suite, user_dir);
+        init_global_game_state(mods, option_overrides_for_test_suite, user_dir, data_tests);
     } catch (const std::exception& err) {
         cata_print_stderr(string_format("Terminated: %s\n", err.what()));
         cata_print_stderr(
@@ -492,6 +568,9 @@ auto main(int argc, const char* argv[]) -> int {
         return EXIT_FAILURE;
     }
 
+    cata_printf(
+        "Test initialization: %.3f seconds\n",
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - init_started).count());
     bool error_during_initialization = debug_has_error_been_observed();
 
     const auto start = std::chrono::system_clock::now();
@@ -503,13 +582,15 @@ auto main(int argc, const char* argv[]) -> int {
     const auto end = std::chrono::system_clock::now();
     std::time_t end_time = std::chrono::system_clock::to_time_t(end);
 
-    clear_all_state();
+    if (!data_tests) {
+        clear_all_state();
 
-    auto world_name = world_generator->active_world->info->world_name;
-    if (result == 0 || dont_save) {
-        world_generator->delete_world(world_name, true);
-    } else {
-        cata_printf("Test world \"%s\" left for inspection.\n", world_name.c_str());
+        auto world_name = world_generator->active_world->info->world_name;
+        if (result == 0 || dont_save) {
+            world_generator->delete_world(world_name, true);
+        } else {
+            cata_printf("Test world \"%s\" left for inspection.\n", world_name.c_str());
+        }
     }
 
     std::chrono::duration<double> elapsed_seconds = end - start;

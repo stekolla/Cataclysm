@@ -10,9 +10,13 @@
     <pre id="output"></pre>
     <script>
         const output = document.querySelector("#output");
+        const params = new URLSearchParams(location.search);
+        const args = ["--rng-seed", "1", "--warn", "NoTests", "--wasm-tests"];
+        if (params.has("list")) args.push("--list-test-names-only");
+        if (params.has("filter")) args.push(params.get("filter"));
         var Module = {
             canvas: document.querySelector("#canvas"),
-            arguments: ["--rng-seed", "1", "[wasm]"],
+            arguments: args,
             print(message) {
                 output.textContent += `${message}\n`;
             },
@@ -28,6 +32,17 @@
             }
         };
     </script>
+    <script>
+        function failAssetLoad(reason) {
+            Module.onAbort(`Could not load Cataclysm assets. ${reason}`);
+            (Module.preRun ??= []).push(() => Module.addRunDependency("failed-asset-loader"));
+        }
+        window.addEventListener("unhandledrejection", (event) => {
+            failAssetLoad(event.reason);
+        }, {once: true});
+    </script>
+    <script src="cataclysm-assets.js" onerror="failAssetLoad(this.src)"></script>
+    <script src="cataclysm-test-assets.js" onerror="failAssetLoad(this.src)"></script>
     {{{ SCRIPT }}}
 </body>
 </html>

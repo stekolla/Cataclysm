@@ -14,6 +14,31 @@ add_compile_options(
     "$<$<COMPILE_LANGUAGE:C>:-sSUPPORT_LONGJMP=wasm>"
 )
 
+function(cata_web_package name)
+    set(web_dir "${CMAKE_BINARY_DIR}/web")
+    file(MAKE_DIRECTORY "${web_dir}")
+    set(package_inputs)
+    foreach(mapping IN LISTS ARGN)
+        string(REGEX REPLACE "@.*$" "" source_dir "${mapping}")
+        file(GLOB_RECURSE inputs CONFIGURE_DEPENDS LIST_DIRECTORIES FALSE "${source_dir}/*")
+        list(APPEND package_inputs ${inputs})
+    endforeach()
+    # A removed file disappears from DEPENDS, so also track the complete input list.
+    string(REPLACE ";" "\n" manifest "${package_inputs}")
+    set(manifest_file "${CMAKE_BINARY_DIR}/${name}.inputs")
+    file(GENERATE OUTPUT "${manifest_file}" CONTENT "${manifest}\n")
+    set(packager "${EMSCRIPTEN_BIN_DIR}/tools/file_packager.py")
+    add_custom_command(
+        OUTPUT "${web_dir}/${name}.data" "${web_dir}/${name}.js"
+        COMMAND "${CMAKE_COMMAND}" -E time "${Python3_EXECUTABLE}" "${packager}"
+            "${name}.data" --preload ${ARGN} "--js-output=${name}.js" --no-node
+        DEPENDS "${packager}" "${manifest_file}" ${package_inputs}
+        WORKING_DIRECTORY "${web_dir}"
+        COMMENT "Packaging ${name}"
+        VERBATIM)
+    add_custom_target(${name} DEPENDS "${web_dir}/${name}.data" "${web_dir}/${name}.js")
+endfunction()
+
 function(cata_configure_web_target target)
     set(web_dir "${CMAKE_BINARY_DIR}/web")
     get_target_property(is_test_runner ${target} CATA_WASM_TEST_RUNNER)
@@ -23,29 +48,27 @@ function(cata_configure_web_target target)
         set(shell "${CMAKE_SOURCE_DIR}/build-data/web/shell.html")
     endif()
     set(storage "${CMAKE_SOURCE_DIR}/build-data/web/storage.js")
-    set(data "${CMAKE_SOURCE_DIR}/data")
-    set(tiles "${CMAKE_SOURCE_DIR}/gfx/MSX++UnDeadPeopleEdition")
-    file(GLOB_RECURSE assets CONFIGURE_DEPENDS "${data}/*" "${tiles}/*")
+    if (NOT TARGET cataclysm-assets)
+        cata_web_package(cataclysm-assets
+            "${CMAKE_SOURCE_DIR}/data@/data"
+            "${CMAKE_SOURCE_DIR}/gfx/MSX++UnDeadPeopleEdition@/gfx/MSX++UnDeadPeopleEdition")
+    endif()
+    add_dependencies(${target} cataclysm-assets)
     set(test_exit_runtime)
     if (is_test_runner)
         set(test_exit_runtime -sEXIT_RUNTIME=1)
-        set(test_data "${CMAKE_SOURCE_DIR}/tests/data/TEST_DATA")
-        file(GLOB_RECURSE test_assets CONFIGURE_DEPENDS "${test_data}/*")
-        set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS ${test_assets})
-        target_link_options(${target} PRIVATE "SHELL:--preload-file '${test_data}@/tests/data/TEST_DATA'")
-        foreach(test_tileset ASCIITileset HitButton_iso)
-            set(test_tiles "${CMAKE_SOURCE_DIR}/gfx/${test_tileset}")
-            file(GLOB_RECURSE test_tile_assets CONFIGURE_DEPENDS "${test_tiles}/*")
-            set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS ${test_tile_assets})
-            target_link_options(${target} PRIVATE "SHELL:--preload-file '${test_tiles}@/gfx/${test_tileset}'")
-        endforeach()
+        cata_web_package(cataclysm-test-assets
+            "${CMAKE_SOURCE_DIR}/tests/data/TEST_DATA@/tests/data/TEST_DATA"
+            "${CMAKE_SOURCE_DIR}/gfx/ASCIITileset@/gfx/ASCIITileset"
+            "${CMAKE_SOURCE_DIR}/gfx/HitButton_iso@/gfx/HitButton_iso")
+        add_dependencies(${target} cataclysm-test-assets)
     endif()
 
     set_target_properties(${target} PROPERTIES
         SUFFIX ".html"
         RUNTIME_OUTPUT_DIRECTORY "${web_dir}"
     )
-    set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${shell}" "${storage}" ${assets})
+    set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${shell}" "${storage}")
     target_link_options(${target} PRIVATE
         # Keep the compiler's Release optimization and skip whole-program optimization.
         -O1
@@ -57,9 +80,9 @@ function(cata_configure_web_target target)
         -sENVIRONMENT=web
         ${test_exit_runtime}
         -lidbfs.js
+        -sFORCE_FILESYSTEM
+        "-sEXPORTED_RUNTIME_METHODS=FS_createPath,FS_createDataFile,addRunDependency,removeRunDependency"
         "SHELL:--pre-js '${storage}'"
         "SHELL:--shell-file '${shell}'"
-        "SHELL:--preload-file '${data}@/data'"
-        "SHELL:--preload-file '${tiles}@/gfx/MSX++UnDeadPeopleEdition'"
     )
 endfunction()

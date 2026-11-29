@@ -41,6 +41,7 @@
 #include "fstream_utils.h"
 #include "gates.h"
 #include "harvest.h"
+#include "init_content.h"
 #include "item_action.h"
 #include "item_category.h"
 #include "item_factory.h"
@@ -1001,12 +1002,14 @@ static auto normalize_mod_load_order(std::vector<mod_id> mods) -> std::vector<mo
     return mods;
 }
 
-void init::load_core_bn_modfiles() {
+void init::load_content_packs(loading_ui& ui, const std::vector<mod_id>& packs) {
     clear_loaded_data();
+    load_and_finalize_packs(ui, _("Loading content packs"), normalize_mod_load_order(packs));
+}
 
+void init::load_core_bn_modfiles() {
     loading_ui ui(false);
-    load_and_finalize_packs(
-        ui, _("Loading content packs"), {mod_management::get_default_core_content_pack()});
+    load_content_packs(ui, {mod_management::get_default_core_content_pack()});
 }
 
 void init::load_world_modfiles(

@@ -14,6 +14,7 @@
 #include "faction.h"
 #include "fluid_grid.h"
 #include "game.h"
+#include "input.h"
 #include "inventory.h"
 #include "item.h"
 #include "item_category.h"
@@ -29,6 +30,7 @@
 #include "npctalk.h"
 #include "options.h"
 #include "options_helpers.h"
+#include "output.h"
 #include "pimpl.h"
 #include "player.h"
 #include "player_helpers.h"
@@ -36,6 +38,10 @@
 #include "string_formatter.h"
 #include "string_id.h"
 #include "type_id.h"
+
+#if defined(__EMSCRIPTEN__)
+#    include <SDL3/SDL.h>
+#endif
 
 #include <algorithm>
 #include <cstdio>
@@ -2871,3 +2877,389 @@ TEST_CASE("npc_talk_effect_change_first_topic", "[npc_talk]") {
     effect_2.apply(d);
     CHECK(talker_npc.chatbin.first_topic == "TALK_TEST_CHANGE_FIRST_TOPIC_1");
 }
+
+/// Checks that incompatible reply forms fail during parsing, before gameplay can discard effects.
+TEST_CASE("dialogue_reply_rejects_ambiguous_json", "[unit][npc_talk]") {
+    const auto field =
+        GENERATE(R"("topic":"TALK_DONE")", R"("success":{})", R"("failure":{})", R"("trial":{})");
+    auto input = std::istringstream(string_format(R"({"text":"Ask","reply":"Answer",%s})", field));
+    auto json = JsonIn(input);
+    CHECK_THROWS_WITH(talk_response(json.get_object()), Catch::Contains("reply cannot be combined"));
+
+    auto repeat_input = std::istringstream(
+        R"({"for_item":"FMCNote","response":{"text":"Ask","reply":"Answer"}})");
+    auto repeat_json = JsonIn(repeat_input);
+    CHECK_THROWS_WITH(json_talk_repeat_response(repeat_json.get_object()),
+                      Catch::Contains("reply is not supported in repeat responses"));
+}
+
+/// Uses the same keyboard navigation decoding as the response screen, even with no options.
+TEST_CASE("dialogue_escape_does_not_select_an_option", "[unit][npc_talk]") {
+    const auto d = dialogue();
+    REQUIRE(d.responses.empty());
+    const auto leave = d.navigation_for_key(KEY_ESCAPE);
+    REQUIRE(leave);
+    CHECK(leave->action == dialogue_action::leave);
+    CHECK_FALSE(leave->authored);
+    CHECK_FALSE(d.navigation_for_key(KEY_BACKSPACE));
+    CHECK_FALSE(d.navigation_for_key(KEY_ENTER));
+    CHECK_FALSE(d.navigation_for_key('q'));
+}
+
+/// Exercises entry, selection and refresh through fixture topics with effects and gated choices.
+TEST_CASE("dialogue_inline_reply_refresh_and_back", "[npc_talk][dialogue]") {
+    auto speaker = avatar();
+    auto listener = npc();
+    listener.name = "Listener";
+    listener.personality.aggression = 0;
+    auto d = dialogue();
+    d.alpha = &speaker;
+    d.beta = &listener;
+    auto window = dialogue_window();
+    const auto root = talk_topic("TALK_TEST_REPLY_ROOT");
+    auto menu = talk_topic("TALK_TEST_REPLY_MENU");
+    menu.item_type = itype_id("FMCNote");
+    const auto nested = talk_topic("TALK_TEST_REPLY_NESTED");
+    d.add_topic(root);
+    d.initialize_navigation(0);
+    d.prepare_responses(window, root, true);
+    CHECK_FALSE(d.can_go_back());
+    CHECK(speaker.get_value("npctalk_var_reply_entries") == "1");
+    d.cur_item = itype_id("water");
+    d.reason = "parent reason";
+    d.transition_to(menu, d.parent_context());
+    d.prepare_responses(window, menu, true);
+    REQUIRE(d.can_go_back());
+    REQUIRE(d.responses.size() == 3);
+    const auto selected = d.responses[0].create_option_line(d, 'a');
+    const auto before = window.messages().size();
+    const auto result = d.select_response(window, menu, 0, selected.text);
+    CHECK(result.action == dialogue_action::stay);
+    CHECK(result.topic.item_type == menu.item_type);
+    CHECK(result.authored);
+    REQUIRE(window.messages().size() == before + 2);
+    CHECK(window.messages()[before].find("Ask about the item") != std::string::npos);
+    CHECK(window.messages().back().find(item::nname(menu.item_type, 2)) != std::string::npos);
+    CHECK(speaker.get_value("npctalk_var_reply_asked") == "yes");
+    CHECK(speaker.get_value("npctalk_var_reply_count") == "1");
+
+    d.prepare_responses(window, menu, false);
+    REQUIRE(d.responses.size() == 4);
+    CHECK_FALSE(d.has_discussed(d.responses[0]));
+    CHECK(d.has_discussed(d.responses[1]));
+    CHECK_FALSE(d.responses[1].create_option_line(d, 'b').fresh_reply);
+    CHECK(window.messages().size() == before + 2);
+    CHECK(speaker.get_value("npctalk_var_reply_count") == "1");
+
+    const auto repeated = d.select_response(window, menu, 1, selected.text);
+    CHECK(repeated.action == dialogue_action::stay);
+    CHECK(speaker.get_value("npctalk_var_reply_count") == "2");
+    CHECK(window.messages().size() == before + 4);
+    auto new_conversation = dialogue();
+    new_conversation.add_topic(menu);
+    new_conversation.cur_item = menu.item_type;
+    CHECK_FALSE(new_conversation.has_discussed(d.responses[1]));
+
+    d.transition_to(nested, d.parent_context());
+    d.prepare_responses(window, nested, true);
+    REQUIRE(d.responses.empty());
+    CHECK(d.navigation_for_key(KEY_ESCAPE)->action == dialogue_action::leave);
+    CHECK(d.navigation_for_key(KEY_BACKSPACE)->action == dialogue_action::back);
+    const auto before_back = window.messages().size();
+    REQUIRE(d.resume_parent());
+    CHECK(d.topic_stack.back().item_type == menu.item_type);
+    d.prepare_responses(window, d.topic_stack.back(), false);
+    REQUIRE(d.responses.size() == 4);
+    REQUIRE(d.resume_parent());
+    REQUIRE(d.topic_stack.size() == 1);
+    CHECK(d.topic_stack.back().id == root.id);
+    CHECK(d.cur_item == itype_id("water"));
+    CHECK(d.reason == "parent reason");
+    d.prepare_responses(window, root, false);
+    REQUIRE(d.responses.size() == 2);
+    CHECK(window.messages().size() == before_back);
+    CHECK(speaker.get_value("npctalk_var_reply_entries") == "1");
+
+    d.transition_to(root, d.parent_context());
+    REQUIRE(d.topic_stack.size() == 1);
+    d.prepare_responses(window, root, true);
+    CHECK(window.messages().size() == before_back + 1);
+    CHECK(speaker.get_value("npctalk_var_reply_entries") == "2");
+}
+
+/// Checks Back eligibility across startup, unmarked, and mission frames.
+TEST_CASE("dialogue_back_does_not_expose_startup_frames", "[npc_talk][dialogue]") {
+    auto speaker = avatar();
+    auto listener = npc();
+    auto d = dialogue();
+    d.alpha = &speaker;
+    d.beta = &listener;
+    const auto root = talk_topic("TALK_TEST_REPLY_ROOT");
+    const auto menu = talk_topic("TALK_TEST_REPLY_MENU");
+    d.add_topic(root);
+    d.add_topic(menu);
+    d.initialize_navigation(0);
+    CHECK_FALSE(d.can_go_back());
+    CHECK_FALSE(d.parent_context());
+    d.transition_to(talk_topic("TALK_NONE"));
+    REQUIRE(d.topic_stack.size() == 1);
+    const auto parent = d.parent_context();
+    REQUIRE(parent);
+    d.transition_to(talk_topic("TALK_TEST_START"), parent);
+    CHECK_FALSE(d.can_go_back());
+    d.transition_to(talk_topic("TALK_MISSION_DESCRIBE"), d.parent_context());
+    CHECK_FALSE(d.parent_context());
+    d.transition_to(talk_topic("TALK_MISSION_OFFER"));
+    CHECK_FALSE(d.can_go_back());
+    d.transition_to(talk_topic("TALK_NONE"));
+    REQUIRE(d.topic_stack.size() == 2);
+    CHECK(d.topic_stack.back().id == "TALK_TEST_START");
+    d.transition_to(talk_topic("TALK_DONE"));
+    CHECK(d.done);
+}
+
+/// A hostile reply applies its opinion once and skips evaluation of the NPC line.
+TEST_CASE("dialogue_reply_honors_hostile_termination", "[npc_talk][dialogue]") {
+    auto speaker = avatar();
+    auto listener = npc();
+    listener.personality.aggression = 0;
+    auto d = dialogue();
+    d.alpha = &speaker;
+    d.beta = &listener;
+    const auto menu = talk_topic("TALK_TEST_REPLY_MENU");
+    d.add_topic(menu);
+    auto window = dialogue_window();
+    d.prepare_responses(window, menu, true);
+    REQUIRE(d.responses.size() == 3);
+    const auto hostile = d.responses[2].create_option_line(d, 'c');
+    CHECK(hostile.col == c_red);
+    const auto before = window.messages().size();
+    const auto result = d.select_response(window, menu, 2, hostile.text);
+    CHECK(result.action == dialogue_action::forced_end);
+    CHECK(result.topic.id == "TALK_DONE");
+    CHECK(result.authored);
+    CHECK(listener.op_of_u.anger == 100);
+    CHECK(window.messages().size() == before + 1);
+}
+
+/// Uses Owen's production topics to check repeatable answers and the unchanged discovery gates.
+TEST_CASE("owen_inline_replies_preserve_discovery", "[npc_talk][refugee_center][dialogue]") {
+    auto speaker = avatar();
+    auto listener = npc();
+    listener.name = "Owen";
+    listener.personality.aggression = 0;
+    auto d = dialogue();
+    d.alpha = &speaker;
+    d.beta = &listener;
+    auto window = dialogue_window();
+    const auto root = talk_topic("TALK_EVAC_MERCHANT");
+    const auto center = talk_topic("TALK_EVAC_MERCHANT_CENTER");
+    const auto stock = talk_topic("TALK_EVAC_MERCHANT_STOCK");
+    const auto world = talk_topic("TALK_EVAC_MERCHANT_WORLD");
+    const auto hub = talk_topic("TALK_EVAC_MERCHANT_HUB01");
+    const auto hub_activity = talk_topic("TALK_EVAC_MERCHANT_HUB01_ACTIVITY");
+    const auto hub_offer = talk_topic("TALK_EVAC_MERCHANT_HUB01_DELIVERY_MISSION_OFFER");
+
+    const auto has_topic = [&d](const talk_topic& topic) {
+        return std::ranges::any_of(d.responses, [&](const auto& response) {
+            return response.success.next_topic.id == topic.id;
+        });
+    };
+    const auto ask = [&](const std::string& text) {
+        const auto found = std::ranges::find_if(d.responses, [&](const auto& response) {
+            return response.truetext.translated() == text;
+        });
+        REQUIRE(found != d.responses.end());
+        REQUIRE(found->reply);
+        const auto count = window.messages().size();
+        const auto result = d.select_response(
+            window, d.topic_stack.back(), std::distance(d.responses.begin(), found), text);
+        CHECK(result.action == dialogue_action::stay);
+        REQUIRE(window.messages().size() == count + 2);
+        return window.messages().back();
+    };
+
+    d.add_topic(root);
+    d.initialize_navigation(0);
+    d.prepare_responses(window, root, true);
+    CHECK(has_topic(center));
+    CHECK(has_topic(stock));
+    CHECK(has_topic(world));
+    CHECK_FALSE(has_topic(hub));
+    CHECK_FALSE(has_topic(hub_offer));
+
+    d.transition_to(center, d.parent_context());
+    d.prepare_responses(window, center, true);
+    REQUIRE(d.can_go_back());
+    const auto ranch = talk_topic("TALK_EVAC_MERCHANT_RANCH");
+    CHECK_FALSE(has_topic(ranch));
+    const auto story = ask("What's your story?");
+    CHECK(story.find("I ran a little shop.") != std::string::npos);
+    d.prepare_responses(window, center, false);
+    CHECK(ask("What's your story?") == story);
+    CHECK_FALSE(has_topic(ranch));
+    speaker.set_value("npctalk_var_knowledge_flag_tacoma_started", "yes");
+    d.prepare_responses(window, center, false);
+    CHECK(has_topic(ranch));
+    REQUIRE(d.resume_parent());
+
+    d.transition_to(stock, d.parent_context());
+    d.prepare_responses(window, stock, true);
+    REQUIRE(d.can_go_back());
+    CHECK(ask("What kind of salvage are you buying?").find("tools, building supplies")
+          != std::string::npos);
+    speaker.set_value("npctalk_var_tacoma_surplus_agreement", "yes");
+    CHECK(ask("What kind of salvage are you buying?").find("Tacoma's flour") != std::string::npos);
+    const auto restock = ask("When will you have new stuff in stock?");
+    CHECK(restock.find("<interval>") == std::string::npos);
+    REQUIRE(d.resume_parent());
+
+    d.gen_responses(world);
+    CHECK(has_topic(hub));
+    CHECK_FALSE(has_topic(hub_offer));
+    d.gen_responses(hub);
+    CHECK(has_topic(hub_activity));
+    CHECK_FALSE(has_topic(hub_offer));
+    d.gen_responses(hub_activity);
+    CHECK(has_topic(hub_offer));
+    speaker
+        .set_value("npctalk_var_dialogue_intercom_completed_free_merchants_hub_delivery_1", "yes");
+    d.gen_responses(hub_activity);
+    CHECK_FALSE(has_topic(hub_offer));
+}
+
+
+/// Checks Owen's production discovery gates without starting map-dependent missions.
+TEST_CASE("owen_mercer_dialogue", "[data][dialogue]") {
+    const auto* hub_job = mission_type::get(
+        mission_type_id("MISSION_FREE_MERCHANTS_HUB_DELIVERY_1"));
+    REQUIRE(hub_job != nullptr);
+    auto active_hub_job = hub_job->create(character_id());
+    auto saved_player = avatar();
+    auto& player = get_avatar();
+    std::swap(player, saved_player);
+    const auto restore_player = on_out_of_scope([&] { std::swap(player, saved_player); });
+    auto owen = npc();
+    auto conversation = dialogue();
+    conversation.alpha = &player;
+    conversation.beta = &owen;
+
+    const auto offers = [&](const std::string& from, const std::string& to) {
+        conversation.gen_responses(talk_topic(from));
+        return std::ranges::count_if(conversation.responses, [&](const talk_response& response) {
+            return response.success.next_topic.id == to;
+        });
+    };
+    const std::string root = "TALK_EVAC_MERCHANT";
+    const std::string center = "TALK_EVAC_MERCHANT_CENTER";
+    const std::string world = "TALK_EVAC_MERCHANT_WORLD";
+    const std::string hub = "TALK_EVAC_MERCHANT_HUB01";
+    const std::string activity = "TALK_EVAC_MERCHANT_HUB01_ACTIVITY";
+    const std::string offer = "TALK_EVAC_MERCHANT_HUB01_DELIVERY_MISSION_OFFER";
+    const std::string accept = "TALK_EVAC_MERCHANT_HUB_DELIVERY_ACCEPTED";
+    const std::string chemist = "TALK_EVAC_MERCHANT_CABIN_CHEMIST";
+    const std::string ranch = "TALK_EVAC_MERCHANT_RANCH";
+
+    CHECK(offers(root, world) == 1);
+    CHECK(offers(root, hub) == 0);
+    CHECK(offers(world, hub) == 1);
+    CHECK(offers(hub, activity) == 1);
+    CHECK(offers(activity, offer) == 1);
+    CHECK(offers(offer, accept) == 1);
+    CHECK(offers(root, chemist) == 1);
+    CHECK(offers(center, ranch) == 0);
+
+    SECTION("An accepted delivery cannot be offered or accepted again") {
+        player.on_mission_assignment(active_hub_job);
+        CHECK(offers(activity, offer) == 0);
+        CHECK(offers(offer, accept) == 0);
+    }
+    SECTION("A completed delivery also closes the offer") {
+        player.set_value(
+            "npctalk_var_dialogue_intercom_completed_free_merchants_hub_delivery_1", "yes");
+        CHECK(offers(activity, offer) == 0);
+        CHECK(offers(offer, accept) == 0);
+    }
+    SECTION("Discovery changes the returning menu") {
+        player.set_value("npctalk_var_knowledge_flag_tacoma_started", "yes");
+        player.set_value("npctalk_var_cabin_chemist_lead", "yes");
+        CHECK(offers(center, ranch) == 1);
+        CHECK(offers(root, chemist) == 0);
+    }
+}
+
+
+#if defined(__EMSCRIPTEN__)
+/// Runs the real response window with SDL keyboard events and a local dialogue fixture.
+TEST_CASE("dialogue_window_handles_keyboard_input", "[npc_talk][wasm]") {
+    auto restore_test_mode = restore_on_out_of_scope(test_mode);
+    auto restore_screen_width = restore_on_out_of_scope(TERMX);
+    auto restore_screen_height = restore_on_out_of_scope(TERMY);
+    auto restore_screen = restore_on_out_of_scope(catacurses::stdscr);
+    const auto restore_timeout = on_out_of_scope([timeout = inp_mngr.get_timeout()] {
+        inp_mngr.set_timeout(timeout);
+    });
+    const auto close_screen = on_out_of_scope([] { catacurses::endwin(); });
+    {
+        // Interface startup reloads options. Keep the test world's loaded options.
+        const auto restore_options = restore_on_out_of_scope(get_options());
+        catacurses::init_interface();
+    }
+    TERMX = get_terminal_width();
+    TERMY = get_terminal_height();
+    test_mode = false;
+
+    auto speaker = avatar();
+    auto listener = npc();
+    auto d = dialogue();
+    d.alpha = &speaker;
+    d.beta = &listener;
+    auto window = dialogue_window();
+    const auto root = talk_topic("TALK_TEST_REPLY_ROOT");
+    const auto menu = talk_topic("TALK_TEST_REPLY_MENU");
+    d.add_topic(root);
+    d.initialize_navigation(0);
+    d.prepare_responses(window, root, true);
+
+    const auto press = [&](SDL_Keycode key) {
+        SDL_Event event = {};
+        event.type = SDL_EVENT_KEY_DOWN;
+        event.key.key = key;
+        REQUIRE(SDL_PushEvent(&event));
+        return d.opt(window, "Listener");
+    };
+
+    auto history_size = window.messages().size();
+    const auto leave = press(SDLK_ESCAPE);
+    REQUIRE(leave.action == dialogue_action::leave);
+    CHECK_FALSE(leave.authored);
+    CHECK(window.messages().size() == history_size);
+
+    d.transition_to(menu, d.parent_context());
+    d.prepare_responses(window, menu, true);
+    REQUIRE(d.can_go_back());
+    history_size = window.messages().size();
+    const auto back = press(SDLK_BACKSPACE);
+    REQUIRE(back.action == dialogue_action::back);
+    CHECK_FALSE(back.authored);
+    REQUIRE(d.resume_parent());
+    d.prepare_responses(window, d.topic_stack.back(), false);
+    CHECK(window.messages().size() == history_size);
+
+    // Give q a real response to catch conflicts with inherited quit bindings.
+    d.responses.resize(17, d.responses.front());
+    auto& letter_response = d.responses.back();
+    letter_response.truetext = no_translation("Selected by letter.");
+    letter_response.success.next_topic = talk_topic("TALK_DONE");
+    SDL_Event letter = {};
+    letter.type = SDL_EVENT_TEXT_INPUT;
+    letter.text.text = "q";
+    REQUIRE(SDL_PushEvent(&letter));
+    const auto selected = d.opt(window, "Listener");
+    CHECK(selected.action == dialogue_action::transition);
+    CHECK(selected.authored);
+    CHECK(selected.topic.id == "TALK_DONE");
+    REQUIRE(window.messages().size() == history_size + 1);
+    CHECK_THAT(window.messages().back(), Catch::Contains("Selected by letter."));
+}
+#endif

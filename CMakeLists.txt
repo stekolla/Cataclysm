@@ -43,7 +43,7 @@ option(CATA_TESTS_ONLY "Build the Linux curses test executable without the game"
 option(CATA_CLANG_TIDY_PLUGIN "Build Cata's custom clang-tidy plugin" "OFF")
 option(CATA_CCACHE "Try to find and build with ccache" "ON")
 option(TESTS "Compile Cata's tests" "ON")
-if (EMSCRIPTEN AND TESTS)
+if (EMSCRIPTEN)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
 endif()
 set(CATA_CLANG_TIDY_INCLUDE_DIR "" CACHE STRING
@@ -118,9 +118,18 @@ include(GetGitRevisionDescription)
 git_describe(GIT_VERSION --tags --always --match "[0-9A-Z]*.[0-9A-Z]*")
 if (NOT "${GIT_VERSION}" MATCHES "GIT-NOTFOUND")
     string(REPLACE "-NOTFOUND" "" GIT_VERSION ${GIT_VERSION})
-    string(TIMESTAMP _timestamp %Y-%m-%d-%H%M)
-    file(WRITE ${CMAKE_SOURCE_DIR}/src/version.h
-         "// NOLINT(cata-header-guard)\n\#define VERSION \"${GIT_VERSION}\"\n\#define BUILD_TIMESTAMP \"${_timestamp}\"\n")
+    set(version_header "${CMAKE_SOURCE_DIR}/src/version.h")
+    set(version_line "#define VERSION \"${GIT_VERSION}\"")
+    set(previous_version)
+    if (EXISTS "${version_header}")
+        file(STRINGS "${version_header}" previous_version REGEX "^#define VERSION ")
+    endif()
+    # Asset additions and removals regenerate Ninja files without changing the build version.
+    if (NOT previous_version STREQUAL version_line)
+        string(TIMESTAMP _timestamp %Y-%m-%d-%H%M)
+        file(WRITE "${version_header}"
+            "// NOLINT(cata-header-guard)\n${version_line}\n#define BUILD_TIMESTAMP \"${_timestamp}\"\n")
+    endif()
     message(STATUS "${PROJECT_NAME} build version is: ${GIT_VERSION}")
     add_definitions(-DGIT_VERSION)
 

@@ -11,8 +11,8 @@
   storage and test fixture paths. Do not document or add native player save paths.
 - Format touched files before building or testing. Do not retain unrelated formatter changes.
 - Write isolated `[unit]` tests by default. Use integration tests only for behavior that
-  requires real systems to interact. CI runs only the unit suite; run relevant integration
-  or browser tests explicitly when changing those interactions.
+  requires real systems to interact. Use `[data]` when a test needs loaded definitions without
+  a world or map. CI runs only the unit suite.
 - Use the formatter versions from the CI workflow, not newer local substitutes. After bulk
   formatting, run the formatting checks and compile the game and tests before pushing.
 - For dialogue and mission JSON, run a test that loads game data. JSON syntax checks do not
@@ -27,13 +27,17 @@
   inheritance may not resolve in time for dialogue effects.
 - `dynamic_line` does not accept a top-level `or` like a response condition does.
   Use supported conditional line forms and verify them by loading the data.
-- Choose the smallest relevant validation route. **Never overlap local Linux and Wasm Docker
-  builds.** They share the Docker VM's memory, and overlap slows both. Check `docker ps` before
-  starting either build, and wait for any active build to exit, including background builds
-  started in an earlier turn. Rebuild only when inputs change or a failure requires it.
-  Reuse the browser game built by the Wasm test suite
-  for manual checks. If the user objects to waiting, ask before starting another long build
-  and report what remains unverified.
+- Start with a named case in the smallest relevant suite. Reuse a compatible build with
+  `--no-build`, including for data checks after JSON-only edits. Use a focused Wasm case for
+  browser input or rendering. Reserve full suites for broader regression risk and manual
+  playthroughs for behavior that spans screens or systems where automation leaves a gap.
+  Markdown changes need formatting and link checks.
+- **Never overlap local Linux and Wasm Docker builds.** They share the Docker VM's memory.
+  Check `docker ps` before starting either build and wait for any active build to exit,
+  including background builds started in an earlier turn. Rebuild only when inputs change
+  or a failure requires it. Reuse the browser game built by the Wasm test suite for manual
+  checks. If the user objects to waiting, ask before starting another long build and report
+  what remains unverified.
 - When a mistake reveals a missing or incorrect rule, update the relevant guide or skill and
   fix the current branch before summarizing.
 

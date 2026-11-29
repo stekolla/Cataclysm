@@ -43,6 +43,16 @@
             }
         };
     </script>
+    <script>
+        function failAssetLoad(reason) {
+            Module.onAbort(`Could not load Cataclysm assets. ${reason}`);
+            (Module.preRun ??= []).push(() => Module.addRunDependency("failed-asset-loader"));
+        }
+        window.addEventListener("unhandledrejection", (event) => {
+            failAssetLoad(event.reason);
+        }, {once: true});
+    </script>
+    <script src="cataclysm-assets.js" onerror="failAssetLoad(this.src)"></script>
     {{{ SCRIPT }}}
 </body>
 </html>
