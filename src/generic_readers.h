@@ -25,7 +25,7 @@ struct supports_relative : std::false_type { };
 
 template<typename T>
 struct supports_relative < T, std::void_t < decltype( std::declval<T &>() += std::declval<T &>() )
->> : std::true_type {};
+        >> : std::true_type {};
 
 // Explicitly specialize these templates for a couple types
 // So the compiler does not attempt to use a template that it should not

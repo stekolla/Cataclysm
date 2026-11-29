@@ -61,7 +61,7 @@ std::vector<map_item_stack> filter_item_stacks( const std::vector<map_item_stack
 
     auto z = item_filter_from_string( filter );
     std::ranges::copy_if( stack,
-    std::back_inserter( ret ), [z]( const map_item_stack & a ) {
+                          std::back_inserter( ret ), [z]( const map_item_stack & a ) {
         if( a.example != nullptr ) {
             return z( *a.example );
         }

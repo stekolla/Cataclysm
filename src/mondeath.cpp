@@ -149,7 +149,7 @@ static void scatter_chunks( const itype_id &chunk_name, int chunk_amt, monster &
     for( int i = 0; i < chunk_amt; i += pile_size ) {
         bool drop_chunks = true;
         tripoint_bub_ms tarp( z.bub_pos() + point_rel_ms( rng( -distance, distance ), rng( -distance,
-                              distance ) ) );
+                distance ) ) );
         const auto traj = line_to( z.bub_pos(), tarp );
         auto prev_point = z.bub_pos();
         for( size_t j = 0; j < traj.size(); j++ ) {
@@ -259,7 +259,7 @@ void mdeath::splatter( monster &z )
         }
         // add corpse with gib flag
         detached_ptr<item> corpse = item::make_corpse( z.type->id, calendar::turn, z.unique_name,
-                                    z.get_upgrade_time() );
+            z.get_upgrade_time() );
         // Set corpse to damage that aligns with being pulped
         corpse->set_damage( 4000 );
         corpse->set_flag( STATIC( flag_id( "GIBBED" ) ) );
@@ -670,7 +670,7 @@ void mdeath::focused_beam( monster &z )
         item &settings = *z.get_items()[0];
 
         const auto p = z.bub_pos() + point_rel_ms( settings.get_var( "SL_SPOT_X", 0 ),
-                       settings.get_var( "SL_SPOT_Y", 0 ) );
+            settings.get_var( "SL_SPOT_Y", 0 ) );
 
         std::vector <tripoint_bub_ms> traj = line_to( z.bub_pos(), p, 0, 0 );
         auto last_point = z.bub_pos();
@@ -846,7 +846,7 @@ void mdeath::jabberwock( monster &z )
 
     bool vorpal = ch && ch->is_player() &&
                   ( ch->primary_weapon().damage_melee( DT_CUT ) >= ( ch->primary_weapon().damage_melee(
-                              DT_BASH ) * 1.5 ) ) &&
+                          DT_BASH ) * 1.5 ) ) &&
                   ch->primary_weapon().volume() > 500_ml;
 
     if( vorpal && !ch->primary_weapon().has_technique( matec_id( "VORPAL" ) ) ) {
@@ -955,8 +955,8 @@ void mdeath::broken_ammo( monster &z )
 }
 
 static std::vector<detached_ptr<item>> butcher_cbm_item( const itype_id &what,
-                                    const time_point &birthday, const std::vector<flag_id> &flags,
-                                    const std::vector<fault_id> &faults )
+        const time_point &birthday, const std::vector<flag_id> &flags,
+        const std::vector<fault_id> &faults )
 {
     detached_ptr<item> something = item::spawn( what, birthday );
     for( const flag_id &flg : flags ) {
@@ -971,8 +971,8 @@ static std::vector<detached_ptr<item>> butcher_cbm_item( const itype_id &what,
 }
 
 static std::vector<detached_ptr<item>> butcher_cbm_group( const item_group_id &group,
-                                    const time_point &birthday, const std::vector<flag_id> &flags,
-                                    const std::vector<fault_id> &faults )
+        const time_point &birthday, const std::vector<flag_id> &flags,
+        const std::vector<fault_id> &faults )
 {
     std::vector<detached_ptr<item>> spawned = item_group::items_from( group, birthday );
     for( detached_ptr<item> &it : spawned ) {
@@ -989,7 +989,7 @@ static std::vector<detached_ptr<item>> butcher_cbm_group( const item_group_id &g
 void make_mon_corpse( monster &z, int damageLvl )
 {
     detached_ptr<item> corpse = item::make_corpse( z.type->id, calendar::turn, z.unique_name,
-                                z.get_upgrade_time() );
+        z.get_upgrade_time() );
     corpse->set_damage( damageLvl );
     if( z.has_effect( effect_onfire ) ) {
         corpse->burnt += ( z.get_hp_max() / 2 ) * ( damageLvl + 1 );
@@ -1006,9 +1006,9 @@ void make_mon_corpse( monster &z, int damageLvl )
         for( const harvest_entry &entry : *z.type->harvest ) {
             if( entry.type == "bionic" || entry.type == "bionic_group" ) {
                 std::vector<detached_ptr<item>> contained_bionics =
-                                                 entry.type == "bionic"
-                                                 ? butcher_cbm_item( itype_id( entry.drop ), calendar::turn, entry.flags, entry.faults )
-                                                 : butcher_cbm_group( item_group_id( entry.drop ), calendar::turn, entry.flags, entry.faults );
+                    entry.type == "bionic"
+                    ? butcher_cbm_item( itype_id( entry.drop ), calendar::turn, entry.flags, entry.faults )
+                    : butcher_cbm_group( item_group_id( entry.drop ), calendar::turn, entry.flags, entry.faults );
                 for( detached_ptr<item> &it : contained_bionics ) {
                     // Disgusting hack: use components instead of contents to hide stuff
                     corpse->add_component( std::move( it ) );

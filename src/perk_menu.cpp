@@ -97,9 +97,9 @@ void draw_perk_menu( Character &player )
 
         w_head = catacurses::newwin( head_height, ui_width, point( ui_start_x, ui_start_y + 1 ) );
         w_list = catacurses::newwin( list_height, list_width, point( ui_start_x,
-                                     ui_start_y + head_height ) );
+            ui_start_y + head_height ) );
         w_info = catacurses::newwin( info_height, info_width, point( ui_start_x + list_width,
-                                     ui_start_y + head_height ) );
+            ui_start_y + head_height ) );
         ui.position( point( ui_start_x, ui_start_y ), point( ui_width, TERMY ) );
     } );
     ui.mark_resize();

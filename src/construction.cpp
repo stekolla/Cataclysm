@@ -264,7 +264,7 @@ void finalize()
         constructions_sorted.push_back( c.id.id() );
     }
     std::ranges::sort( constructions_sorted,
-    [&]( const construction_id & l, const construction_id & r ) -> bool {
+                       [&]( const construction_id & l, const construction_id & r ) -> bool {
         lexicographic<construction> cmp;
         return cmp( l->id, r->id );
     } );
@@ -308,7 +308,7 @@ static std::vector<const construction *> constructions_by_group( const construct
 static void sort_constructions_by_name( std::vector<construction_group_str_id> &list )
 {
     std::ranges::sort( list,
-    []( const construction_group_str_id & a, const construction_group_str_id & b ) {
+                       []( const construction_group_str_id & a, const construction_group_str_id & b ) {
         return localized_compare( a->name(), b->name() );
     } );
 }
@@ -538,7 +538,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
     const auto recalc_buffer = [&]() {
         const int hint_width = available_window_width;
         const std::string notes_line_combined = std::accumulate( notes.begin(), notes.end(), std::string(),
-        []( const std::string & acc, const std::string & note ) {
+            []( const std::string & acc, const std::string & note ) {
             return acc.empty() ? note : acc + ", " + note;
         } );
         const std::vector<std::string> folded_notes = foldstring( notes_line_combined, hint_width );
@@ -593,11 +593,11 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                 }, enumeration_conjunction::arrow );
             };
             const auto terrain_it = std::ranges::find_if( options,
-            []( const construction * con_variant ) {
+                []( const construction * con_variant ) {
                 return !con_variant->post_terrain.is_empty();
             } );
             const auto furniture_it = std::ranges::find_if( options,
-            []( const construction * con_variant ) {
+                []( const construction * con_variant ) {
                 return !con_variant->post_furniture.is_empty();
             } );
             const auto origin_line = terrain_it != options.end()
@@ -606,7 +606,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                                          ? origin_from_tile( ( *furniture_it )->post_furniture.obj() )
                                          : std::nullopt );
             const auto origin_to_display = origin_line.value_or( string_format( "'%s'",
-                                           _( "Cataclysm" ) ) );
+                _( "Cataclysm" ) ) );
             add_header_line( colorize( _( "Origin: " ) + origin_to_display, c_light_blue ) );
             construct_separator_line = std::string( available_window_width,
                                                     static_cast<char>( LINE_OXOX ) );
@@ -614,7 +614,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
             const auto category_it = [&]() {
                 for( const construction *con_variant : options ) {
                     const auto it = std::ranges::find_if( construct_cat,
-                    [&]( const construction_category & cat ) {
+                                                          [&]( const construction_category & cat ) {
                         return cat.id == con_variant->category;
                     } );
                     if( it != construct_cat.end() ) {
@@ -674,7 +674,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                         result_tile = &result_ter;
                         if( !result_ter.src.empty() ) {
                             result_mod_origin = enumerate_as_string( result_ter.src.begin(),
-                            result_ter.src.end(), []( const auto & source ) {
+                                result_ter.src.end(), []( const auto & source ) {
                                 return string_format( "'%s'", source.second.str() );
                             }, enumeration_conjunction::arrow );
                         }
@@ -685,7 +685,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                         result_tile = &result_furn;
                         if( !result_furn.src.empty() ) {
                             result_mod_origin = enumerate_as_string( result_furn.src.begin(),
-                            result_furn.src.end(), []( const auto & source ) {
+                                result_furn.src.end(), []( const auto & source ) {
                                 return string_format( "'%s'", source.second.str() );
                             }, enumeration_conjunction::arrow );
                         }
@@ -709,7 +709,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                             add_line( string_format( "%s %s",
                                                      _( "Bash str:" ),
                                                      colorize( string_format( "%d - %d", result_tile->bash.str_min,
-                                                               result_tile->bash.str_max ),
+                                                             result_tile->bash.str_max ),
                                                                color_data ) ) );
                         }
                     }
@@ -725,7 +725,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                 } else {
                     std::string current_line = _( "Required skills: " ) + enumerate_as_string(
                                                    current_con->required_skills.begin(), current_con->required_skills.end(),
-                    []( const std::pair<skill_id, int> &skill ) {
+                                                   []( const std::pair<skill_id, int> &skill ) {
                         nc_color col;
                         int s_lvl = g->u.get_skill_level( skill.first );
                         if( s_lvl < skill.second ) {
@@ -776,7 +776,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                         return verbose_multipliers ? "cyan" : "light_gray";
                     };
                     auto format_multiplier = [&]( const std::string & label,
-                    float multiplier ) -> std::string {
+                                                  float multiplier ) -> std::string {
                         const auto percent = static_cast<int>( multiplier * 100 );
                         return string_format( _( "> %1$s: <color_%2$s>%3$d%%</color>" ), label,
                                               multiplier_color( percent ), percent );
@@ -789,7 +789,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                         crafting_tools_speed_multiplier( g->u, current_con->requirements.obj() );
                     const auto mutation_mult = g->u.mutation_value( "construction_speed_modifier" );
                     const auto ench_mult = 1.0 + g->u.bonus_from_enchantments( 1.0,
-                                           enchantment_value_id( "CONSTRUCTION_SPEED_CON" ) );
+                        enchantment_value_id( "CONSTRUCTION_SPEED_CON" ) );
                     const auto scaling = get_option<int>( "CONSTRUCTION_SCALING" );
                     const auto game_opt_mult = scaling == 0 ? 9999.0f : 100.0f / scaling;
                     const auto total_mult =
@@ -797,7 +797,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
 
                     const auto total_label = _( "Total" );
                     const auto multipliers =
-                    std::array<std::pair<std::string, float>, 6> { {
+                        std::array<std::pair<std::string, float>, 6> { {
                             { total_label, total_mult },
                             { _( "Assistants" ), assistants_mult },
                             { _( "Tools" ), tools_mult },
@@ -838,14 +838,14 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                 }
 
                 add_folded( current_con->requirements->get_folded_tools_list( available_window_width, color_stage,
-                            total_inv ) );
+                        total_inv ) );
 
                 const auto get_folded_flags_list = [&]( const auto & flags ) ->
-                std::vector<std::string> {
+                                                   std::vector<std::string> {
                     return foldstring(
-                        colorize( _( "Terrain needs: " ), color_stage ) + enumerate_as_string( flags.begin(), flags.end(),
-                    []( const auto & flag ) -> std::string { return colorize( flag, color_data ); },
-                    enumeration_conjunction::and_ ), available_window_width );
+                               colorize( _( "Terrain needs: " ), color_stage ) + enumerate_as_string( flags.begin(), flags.end(),
+                                   []( const auto & flag ) -> std::string { return colorize( flag, color_data ); },
+                                   enumeration_conjunction::and_ ), available_window_width );
                 };
 
                 if( !current_con->pre_flags.empty() ) {
@@ -853,7 +853,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                 }
 
                 add_folded( current_con->requirements->get_folded_components_list( available_window_width,
-                            color_stage, total_inv, is_crafting_component ) );
+                        color_stage, total_inv, is_crafting_component ) );
 
                 construct_buffers.push_back( current_buffer );
             }
@@ -868,7 +868,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                 //handle text too large for one screen
                 if( construct_buffers[i].size() > static_cast<size_t>( available_buffer_height ) ) {
                     construct_buffer_breakpoints.push_back( static_cast<int>( current_buffer_location +
-                                                            static_cast<size_t>( available_buffer_height ) ) );
+                            static_cast<size_t>( available_buffer_height ) ) );
                 }
                 current_buffer_location += construct_buffers[i].size();
                 if( i < construct_buffers.size() - 1 ) {
@@ -922,7 +922,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
         } else {
             tab_labels.reserve( construct_cat_order.size() );
             std::ranges::transform( construct_cat_order, std::back_inserter( tab_labels ),
-            [&]( const size_t idx ) {
+                                    [&]( const size_t idx ) {
                 return construct_cat[idx].name();
             } );
         }
@@ -976,7 +976,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                 const int adjusted_time = first_option->adjusted_time();
                 if( base_time > 0 && adjusted_time > 0 ) {
                     const int speed_percent = static_cast<int>( std::round( 100.0f * base_time /
-                                              static_cast<float>( adjusted_time ) ) );
+                        static_cast<float>( adjusted_time ) ) );
                     const bool is_slow = speed_percent < 100;
                     const nc_color line_color = is_slow ? i_yellow : i_green;
                     construction_speed_line = std::pair<nc_color, std::string> {
@@ -1038,7 +1038,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
 
         if( !notes.empty() ) {
             const std::string notes_line = std::accumulate( notes.begin(), notes.end(), std::string(),
-            []( const std::string & acc, const std::string & note ) {
+                []( const std::string & acc, const std::string & note ) {
                 return acc.empty() ? note : acc + ", " + note;
             } );
             const int hint_width = available_window_width;
@@ -1108,7 +1108,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                 filter = uistate.construction_filter;
                 if( uistate.construction_tab.is_valid() ) {
                     const auto it = std::ranges::find_if( construct_cat_order,
-                    [&]( const size_t idx ) {
+                                                          [&]( const size_t idx ) {
                         return construct_cat[idx].id == uistate.construction_tab;
                     } );
                     if( it != construct_cat_order.end() ) {
@@ -1123,7 +1123,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
             }
             set_filter_mode( !filter.empty() );
             const auto group_matches_filter = [&]( const construction_group_str_id & group_id,
-            const std::string & filter_string ) -> bool {
+                                                   const std::string & filter_string ) -> bool {
                 if( filter_string.empty() )
                 {
                     return true;
@@ -1142,7 +1142,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                     return lcmatch( tool_name, term ) || lcmatch( tool.type.str(), term );
                 };
                 const auto match_quality = []( const quality_requirement & quality_req,
-                const std::string & term ) -> bool {
+                                               const std::string & term ) -> bool {
                     const std::string quality_name = quality_req.type->name.translated();
                     return lcmatch( quality_name, term ) || lcmatch( quality_req.type.str(), term );
                 };
@@ -1150,7 +1150,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                     return lcmatch( skill.obj().name(), term ) || lcmatch( skill.str(), term );
                 };
                 const auto match_description = []( const map_data_common_t *tile,
-                const std::string & term ) -> bool {
+                                                   const std::string & term ) -> bool {
                     if( tile == nullptr )
                     {
                         return false;
@@ -1162,7 +1162,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                     return std::ranges::any_of( group_options, pred );
                 };
                 const auto option_description_matches = [&]( const construction * con,
-                const std::string & term ) -> bool {
+                    const std::string & term ) -> bool {
                     if( con->post_terrain.is_empty() && con->post_furniture.is_empty() )
                     {
                         return false;
@@ -1224,7 +1224,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                                     const auto &qualities = con->requirements->get_qualities();
                                     return std::ranges::any_of( qualities, [&]( const auto & alt_group ) {
                                         return std::ranges::any_of( alt_group,
-                                        [&]( const quality_requirement & quality_req ) {
+                                                                    [&]( const quality_requirement & quality_req ) {
                                             return match_quality( quality_req, term );
                                         } );
                                     } );
@@ -1240,7 +1240,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                             case 's':
                                 return any_option_matches( [&]( const construction * con ) {
                                     return std::ranges::any_of( con->required_skills,
-                                    [&]( const std::pair<skill_id, int> &skill_pair ) {
+                                                                [&]( const std::pair<skill_id, int> &skill_pair ) {
                                         return match_skill( skill_pair.first, term );
                                     } );
                                 } );
@@ -1272,7 +1272,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
             const auto fill_constructs = [&]( const std::vector<construction_group_str_id> &source ) {
                 constructs.clear();
                 std::ranges::copy_if( source, std::back_inserter( constructs ),
-                [&]( const construction_group_str_id & group ) {
+                                      [&]( const construction_group_str_id & group ) {
                     return group_matches_filter( group, filter );
                 } );
             };
@@ -1319,15 +1319,15 @@ std::optional<construction_id> construction_menu( const bool blueprint )
             };
             if( !filter.empty() ) {
                 notes.push_back( strip_period( string_format( _( "Press [<color_red>%s</color>] to clear filter." ),
-                                               ctxt.get_desc( "RESET_FILTER" ) ) ) );
+                        ctxt.get_desc( "RESET_FILTER" ) ) ) );
             }
             if( tabcount > 1 ) {
                 notes.push_back( strip_period( string_format( _( "Press [<color_yellow>%s or %s</color>] to tab." ),
-                                               ctxt.get_desc( "LEFT" ),
-                                               ctxt.get_desc( "RIGHT" ) ) ) );
+                        ctxt.get_desc( "LEFT" ),
+                        ctxt.get_desc( "RIGHT" ) ) ) );
             }
             notes.push_back( strip_period( string_format( _( "Press [<color_yellow>%s</color>] to search." ),
-                                           ctxt.get_desc( "FILTER" ) ) ) );
+                    ctxt.get_desc( "FILTER" ) ) ) );
             if( !hide_unconstructable ) {
                 notes.push_back( strip_period( string_format(
                                                    _( "Press [<color_yellow>%s</color>] to hide unavailable constructions." ),
@@ -1372,7 +1372,7 @@ std::optional<construction_id> construction_menu( const bool blueprint )
                 filter_example{ .key = 's', .example = _( "mechanics" ), .description = _( "<color_cyan>any skill</color> required" ) }
             };
             const filter_example &widest_example = std::ranges::max( prefix_examples, std::less<>(),
-            []( const filter_example & entry ) {
+                []( const filter_example & entry ) {
                 return utf8_width( entry.example );
             } );
             const int max_example_length = utf8_width( widest_example.example );
@@ -1399,14 +1399,14 @@ std::optional<construction_id> construction_menu( const bool blueprint )
             description += _( "\nUse <color_red>up/down arrow</color> to go through your search history." );
 
             string_input_popup()
-            .title( _( "Search:" ) )
-            .width( 85 )
-            .description( description )
-            .desc_color( c_light_gray )
-            .max_length( 100 )
-            .identifier( "construction_filter" )
-            .hist_use_uilist( true )
-            .edit( filter );
+                .title( _( "Search:" ) )
+                .width( 85 )
+                .description( description )
+                .desc_color( c_light_gray )
+                .max_length( 100 )
+                .identifier( "construction_filter" )
+                .hist_use_uilist( true )
+                .edit( filter );
             uistate.construction_filter = filter;
             set_filter_mode( !filter.empty() );
             update_info = true;
@@ -1576,14 +1576,14 @@ bool can_construct( const construction &con, const tripoint_bub_ms &p )
     place_okay &= has_pre_terrain( con, p );
     // see if the (deny) flags check out
     place_okay &= std::ranges::none_of( con.deny_flags,
-    [&p, &here]( const std::string & flag ) -> bool {
+                                        [&p, &here]( const std::string & flag ) -> bool {
         const furn_id &furn = here.furn( p );
         const ter_id &ter = here.ter( p );
         return furn == f_null ? ter->has_flag( flag ) : furn->has_flag( flag );
     } );
     // see if the flags check out
     place_okay &= std::ranges::all_of( con.pre_flags,
-    [&p, &here]( const std::string & flag ) -> bool {
+                                       [&p, &here]( const std::string & flag ) -> bool {
         const furn_id &furn = here.furn( p );
         const ter_id &ter = here.ter( p );
         return furn == f_null ? ter->has_flag( flag ) : furn->has_flag( flag );
@@ -1658,7 +1658,7 @@ void place_construction( const construction_group_str_id &group )
     const construction &con = *valid.find( pnt )->second;
     // create the partial construction struct
     std::unique_ptr<partial_con> pc = std::make_unique<partial_con>( pnt,
-                                      get_map().get_bound_dimension() );
+        get_map().get_bound_dimension() );
     pc->id = con.id;
     pc->counter = 0;
     // Set the trap that has the examine function
@@ -1780,7 +1780,7 @@ void complete_construction( Character &who, tripoint_abs_ms &where )
     // Spawn byproducts
     if( built.byproduct_item_group ) {
         std::vector<detached_ptr<item>> items_list = item_group::items_from( built.byproduct_item_group,
-                                     calendar::turn );
+            calendar::turn );
         here.spawn_items( who.bub_pos(), std::move( items_list ) );
     }
 
@@ -2283,7 +2283,7 @@ void construction::load( const JsonObject &jo, const std::string &/*src*/ )
 
     if( jo.has_member( "byproducts" ) ) {
         byproduct_item_group = item_group::load_item_group( jo.get_member( "byproducts" ),
-                               "collection" );
+            "collection" );
     }
 
     static const std::map<std::string, std::function<bool( const tripoint_bub_ms & )>> pre_special_map
@@ -2440,8 +2440,8 @@ void construction::finalize()
         debugmsg( "Invalid construction category (%s) defined for construction (%s)", category, id );
     }
     requirement_data requirements_ = std::accumulate( reqs_using.begin(), reqs_using.end(),
-                                     *requirements,
-    []( const requirement_data & lhs, const std::pair<requirement_id, int> &rhs ) {
+        *requirements,
+        []( const requirement_data & lhs, const std::pair<requirement_id, int> &rhs ) {
         return lhs + ( *rhs.first * rhs.second );
     } );
 

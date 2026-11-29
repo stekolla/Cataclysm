@@ -125,8 +125,8 @@ auto compatible_ammo_for_gun( const gun_actor &gun_attack ) -> std::vector<itype
 
     const auto gun_ammo_types = gun->ammo_types();
     for( const auto *const ammo_item : item_controller->find( [&gun_ammo_types](
-    const itype & candidate ) {
-    return candidate.ammo != nullptr && gun_ammo_types.contains( candidate.ammo->type );
+                const itype & candidate ) {
+        return candidate.ammo != nullptr && gun_ammo_types.contains( candidate.ammo->type );
     } ) ) {
         if( !ranges::contains( compatible_ammo, ammo_item->get_id() ) ) {
             compatible_ammo.push_back( ammo_item->get_id() );
@@ -616,11 +616,11 @@ int monster::next_upgrade_time()
         const int scaling = get_option<int>( "ANIMAL_LIFE_CYCLE_SCALING" );
         if( type->has_flag( MF_ANIMAL ) && scaling == 0 ) {
             return std::max( 1, static_cast<int>( std::ceil( type->age_grow *
-                                                  calendar::season_ratio() ) ) );
+                    calendar::season_ratio() ) ) );
         }
         if( type->has_flag( MF_ANIMAL ) ) {
             return std::max( 1, static_cast<int>( std::ceil( type->age_grow * scaling /
-                                                  100.0 ) ) );
+                    100.0 ) ) );
         }
         return type->age_grow;
     }
@@ -732,12 +732,12 @@ void monster::try_reproduce()
     const int scaling = get_option<int>( "ANIMAL_LIFE_CYCLE_SCALING" );
     if( type->has_flag( MF_ANIMAL ) && scaling == 0 ) {
         baby_timer_scaling = time_duration::from_days( std::max( 1,
-                             static_cast<int>( std::ceil( to_days<int>( *type->baby_timer ) *
-                                               calendar::season_ratio() ) ) ) );
+            static_cast<int>( std::ceil( to_days<int>( *type->baby_timer ) *
+                                         calendar::season_ratio() ) ) ) );
     } else if( type->has_flag( MF_ANIMAL ) ) {
         baby_timer_scaling = time_duration::from_days( std::max( 1,
-                             static_cast<int>( std::ceil( to_days<int>( *type->baby_timer ) *
-                                               scaling / 100.0 ) ) ) );
+            static_cast<int>( std::ceil( to_days<int>( *type->baby_timer ) *
+                                         scaling / 100.0 ) ) ) );
     }
 
     if( !baby_timer ) {
@@ -1107,7 +1107,7 @@ static std::pair<std::string, nc_color> speed_description( float mon_speed_ratin
 /// How many process_turn ticks until leftover moves are positive (can_act).
 /// Empty when the card should stay qualitative-only (immobile / inattentive).
 static std::optional<std::pair<std::string, nc_color>> action_readiness_description(
-            const monster &mon )
+    const monster &mon )
 {
     if( mon.has_flag( MF_IMMOBILE ) ) {
         return std::nullopt;
@@ -1183,7 +1183,7 @@ int monster::print_info( const catacurses::window &w, int vStart, int vLines, in
     }
     if( display_mod_source ) {
         const std::string mod_src = enumerate_as_string( type->src.begin(),
-        type->src.end(), []( const std::pair<mtype_id, mod_id> &source ) {
+            type->src.end(), []( const std::pair<mtype_id, mod_id> &source ) {
             return string_format( "'%s'", source.second->name() );
         }, enumeration_conjunction::arrow );
         vStart += fold_and_print( w, point( column, vStart + 1 ), getmaxx( w ) - 2, c_cyan,
@@ -1255,8 +1255,8 @@ auto pet_requirements_description( const monster &mon ) -> std::string
         std::vector<std::string> trait_reqs;
         for( const TraitSet &trait_set : petfood.tamer_traits ) {
             trait_reqs.emplace_back( enumerate_as_string( trait_set.begin(), trait_set.end(),
-            []( const trait_id & trait ) { return trait.obj().name(); },
-            enumeration_conjunction::or_ ) );
+                    []( const trait_id & trait ) { return trait.obj().name(); },
+                    enumeration_conjunction::or_ ) );
         }
         ss += string_format( "  %s: %s\n", _( "Traits" ),
                              enumerate_as_string( trait_reqs, enumeration_conjunction::and_ ) );
@@ -1280,7 +1280,7 @@ auto pet_requirements_description( const monster &mon ) -> std::string
     } );
     if( !pet_armors.empty() ) {
         const itype *const example = *std::ranges::min_element( pet_armors, {},
-        []( const itype * t ) { return t->nname( 1 ).size(); } );
+            []( const itype * t ) { return t->nname( 1 ).size(); } );
         ss += string_format( _( "It can wear pet armor such as %s." ), example->nname( 1 ) ) + "\n";
     }
 
@@ -1315,7 +1315,7 @@ std::string monster::extended_description() const
 
     if( display_mod_source ) {
         const std::string mod_src = enumerate_as_string( type->src.begin(),
-        type->src.end(), []( const std::pair<mtype_id, mod_id> &source ) {
+            type->src.end(), []( const std::pair<mtype_id, mod_id> &source ) {
             return string_format( "'%s'", source.second->name() );
         }, enumeration_conjunction::arrow );
         ss += colorize( string_format( _( "Origin: %s" ), mod_src ), c_light_blue );
@@ -1341,8 +1341,8 @@ std::string monster::extended_description() const
     ss += colorize( hp_bar.first, hp_bar.second ) + "\n";
 
     const std::pair<std::string, nc_color> speed_desc = speed_description(
-                speed_rating(),
-                has_flag( MF_IMMOBILE ) );
+            speed_rating(),
+            has_flag( MF_IMMOBILE ) );
     ss += colorize( speed_desc.first, speed_desc.second ) + "\n";
     if( const auto ready = action_readiness_description( *this ) ) {
         ss += colorize( ready->first, ready->second ) + "\n";
@@ -1368,9 +1368,9 @@ std::string monster::extended_description() const
     const auto describe_flags = [this, &ss](
                                     std::string_view format,
                                     const std::vector<flag_description> &&flags_names,
-    std::string_view if_empty = "" ) {
+                                    std::string_view if_empty = "" ) {
         std::string flag_descriptions = enumerate_as_string( flags_names.begin(),
-        flags_names.end(), [this]( const flag_description & fd ) {
+            flags_names.end(), [this]( const flag_description & fd ) {
             return type->has_flag( fd.first ) || monster_flags.contains( fd.first ) ? fd.second : "";
         } );
         if( !flag_descriptions.empty() ) {
@@ -1385,9 +1385,9 @@ std::string monster::extended_description() const
     const auto describe_properties = [&ss](
                                          std::string_view format,
                                          const std::vector<property_description> &property_names,
-    std::string_view if_empty = "" ) {
+                                         std::string_view if_empty = "" ) {
         std::string property_descriptions = enumerate_as_string( property_names.begin(),
-        property_names.end(), []( const property_description & pd ) {
+            property_names.end(), []( const property_description & pd ) {
             return pd.first ? pd.second : "";
         } );
         if( !property_descriptions.empty() ) {
@@ -1917,8 +1917,8 @@ Attitude monster::attitude_to( const Creature &other ) const
             // Unfriendly monsters go by faction attitude
             return Attitude::A_FRIENDLY;
         } else if( g->u.has_trait( trait_PROF_FERAL ) && ( faction == faction_zombie ||
-                   type->in_species( ZOMBIE ) ) && ( m->faction == faction_zombie ||
-                           m->type->in_species( ZOMBIE ) ) ) {
+                type->in_species( ZOMBIE ) ) && ( m->faction == faction_zombie ||
+                        m->type->in_species( ZOMBIE ) ) ) {
             // Zombies ignoring a feral survivor aren't quite the same as friendly
             // Ignore actually-friendly zombies/ferals but not other friendlies like reprogramed bots
             return Attitude::A_FRIENDLY;
@@ -2945,7 +2945,7 @@ bool monster::move_effects( bool )
                 item *it = get_tied_item();
 
                 const bool broken = rng( type->melee_dice * type->melee_sides, std::min( 10000,
-                                         type->melee_dice * type->melee_sides * 250 ) ) > 800;
+                    type->melee_dice * type->melee_sides * 250 ) ) > 800;
                 if( !broken ) {
                     g->m.add_item_or_charges( bub_pos(), it->detach() );
                 } else {
@@ -4078,7 +4078,7 @@ void monster::drop_items_on_death()
                                          calendar::start_of_cataclysm );
     for( const item_group_id &death_drop : type->death_drops | std::views::drop( 1 ) ) {
         auto group_items = item_group::items_from( death_drop,
-                           calendar::start_of_cataclysm );
+            calendar::start_of_cataclysm );
         std::ranges::move( group_items, std::back_inserter( items ) );
     }
 
@@ -4384,7 +4384,7 @@ void monster::make_pet( Character &actor )
     }
 
     cata::run_hooks( "on_monster_tame", [&](
-    auto & params ) { params["avatar"] = &actor; params["monster"] = *this; }
+                         auto & params ) { params["avatar"] = &actor; params["monster"] = *this; }
                    );
 }
 
@@ -4802,7 +4802,7 @@ bool monster::will_join_horde( int size )
     } else if( mha == MHA_ALWAYS ) {
         return true;
     } else if( !g->m.is_outside( bub_pos() ) && ( mha == MHA_OUTDOORS ||
-               mha == MHA_OUTDOORS_AND_LARGE ) ) {
+            mha == MHA_OUTDOORS_AND_LARGE ) ) {
         return false;
     } else if( size < 3 && ( mha == MHA_LARGE || mha == MHA_OUTDOORS_AND_LARGE ) ) {
         return false;

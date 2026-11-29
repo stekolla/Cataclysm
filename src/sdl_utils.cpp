@@ -218,11 +218,11 @@ std::vector<SDL_Color> color_linear_interpolate( const SDL_Color &start_color,
     for( unsigned i = 0; i < steps - 2; i++ ) {
         const float percent = ( i + 1 ) * step;
         const Uint8 r = static_cast<Uint8>( start_color.r + static_cast<Uint8>( percent *
-                                            ( end_color.r - start_color.r ) ) );
+            ( end_color.r - start_color.r ) ) );
         const Uint8 g = static_cast<Uint8>( start_color.g + static_cast<Uint8>( percent *
-                                            ( end_color.g - start_color.g ) ) );
+            ( end_color.g - start_color.g ) ) );
         const Uint8 b = static_cast<Uint8>( start_color.b + static_cast<Uint8>( percent *
-                                            ( end_color.b - start_color.b ) ) );
+            ( end_color.b - start_color.b ) ) );
         colors.push_back( { r, g, b, 255 } );
     }
     colors.push_back( end_color );

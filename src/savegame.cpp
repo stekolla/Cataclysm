@@ -215,7 +215,7 @@ auto game::unserialize( std::istream &fin ) -> bool
         data.read( "calendar_start", tmpcalstart );
         calendar_config &calendar_config = calendar::config;
         calendar_config._initial_season = static_cast<season_type>( data.get_int( "initial_season",
-                                          static_cast<int>( SPRING ) ) );
+            static_cast<int>( SPRING ) ) );
         // 0.E stable
         if( savegame_loading_version < 26 ) {
             tmpturn *= 6;
@@ -240,7 +240,7 @@ auto game::unserialize( std::istream &fin ) -> bool
         data.read( "om_y", com.y );
         auto saved_reality_bubble_size = g_reality_bubble_size;
         const auto has_saved_reality_bubble_size = data.read( "reality_bubble_size",
-                saved_reality_bubble_size );
+            saved_reality_bubble_size );
         if( has_saved_reality_bubble_size ) {
             // For all saves post bubble size changing PR with a bubble size
             resize_reality_bubble_to( saved_reality_bubble_size );
@@ -350,7 +350,7 @@ auto game::unserialize( std::istream &fin ) -> bool
         // legacy origin so remaining bubble-space fields still decode against
         // that offset.
         const auto saved_origin = tripoint_abs_sm( lev.x + com.x * OMAPX * 2,
-                                  lev.y + com.y * OMAPY * 2, lev.z );
+            lev.y + com.y * OMAPY * 2, lev.z );
         auto load_origin = saved_origin;
         auto player_pos = project_to<coords::ms>(
                               saved_origin + tripoint_rel_sm( g_half_mapsize, g_half_mapsize, 0 ) );
@@ -359,7 +359,7 @@ auto game::unserialize( std::istream &fin ) -> bool
             load_origin = reality_bubble_origin_from_player( player_pos, g_reality_bubble_size );
         } else if( has_saved_reality_bubble_size ) {
             const auto saved_player_sm = reality_bubble_center_from_origin( saved_origin,
-                                         saved_reality_bubble_size );
+                saved_reality_bubble_size );
             player_pos = project_to<coords::ms>( saved_player_sm );
             load_origin = reality_bubble_origin_from_player( player_pos, g_reality_bubble_size );
         }
@@ -656,7 +656,7 @@ void overmap::unserialize( std::istream &fin, const std::string &file_path )
                 };
                 const auto liquids = entry.get_array( "liquids" );
                 std::ranges::for_each( std::views::iota( size_t{ 0 }, liquids.size() ),
-                [&]( size_t i ) {
+                                       [&]( size_t i ) {
                     const auto liquid_entry = liquids.get_array( i );
                     auto liquid_entry_iter = liquid_entry.begin();
                     const auto liquid_type = itype_id( ( *liquid_entry_iter ).get_string() );
@@ -680,7 +680,7 @@ void overmap::unserialize( std::istream &fin, const std::string &file_path )
                         const std::string radio_name = jsin.get_string();
                         const auto mapping =
                             std::ranges::find_if( radio_type_names,
-                        [radio_name]( const std::pair<radio_type, std::string> &p ) {
+                                                  [radio_name]( const std::pair<radio_type, std::string> &p ) {
                             return p.second == radio_name;
                         } );
                         if( mapping != radio_type_names.end() ) {
@@ -1241,7 +1241,7 @@ void overmap::serialize( std::ostream &fout ) const
         json.start_array();
         json.write( conn.first );
         std::ranges::for_each( std::views::iota( size_t{ 0 }, six_cardinal_directions.size() ),
-        [&]( size_t i ) {
+                               [&]( size_t i ) {
             if( conn.second[i] ) {
                 json.write( six_cardinal_directions[i] );
             }
@@ -1274,7 +1274,7 @@ void overmap::serialize( std::ostream &fout ) const
     json.end_array();
 
     std::vector<std::pair<om_pos_dir, std::string>> flattened_joins_used(
-                joins_used.begin(), joins_used.end() );
+        joins_used.begin(), joins_used.end() );
     json.member( "joins_used", flattened_joins_used );
     json.member( "mapgen_arg_storage", mapgen_arg_storage );
     fout << '\n';

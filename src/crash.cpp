@@ -38,127 +38,127 @@ static EXCEPTION_POINTERS *g_exception_info = nullptr;
 extern "C" {
 
 #if defined(_WIN32)
-    static void dump_to( const char *file )
-    {
-        HANDLE handle = CreateFile( file, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
-                                    FILE_ATTRIBUTE_NORMAL, nullptr );
-        MINIDUMP_EXCEPTION_INFORMATION mdei = {};
-        MINIDUMP_EXCEPTION_INFORMATION *mdei_ptr = nullptr;
-        if( g_exception_info ) {
-            mdei.ThreadId          = GetCurrentThreadId();
-            mdei.ExceptionPointers = g_exception_info;
-            mdei.ClientPointers    = FALSE;
-            mdei_ptr               = &mdei;
-        }
-        MiniDumpWriteDump( GetCurrentProcess(),
-                           GetCurrentProcessId(),
-                           handle,
-                           static_cast<MINIDUMP_TYPE>( MiniDumpNormal | MiniDumpWithUnloadedModules ),
-                           mdei_ptr, nullptr, nullptr );
-        CloseHandle( handle );
+static void dump_to( const char *file )
+{
+    HANDLE handle = CreateFile( file, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+                                FILE_ATTRIBUTE_NORMAL, nullptr );
+    MINIDUMP_EXCEPTION_INFORMATION mdei = {};
+    MINIDUMP_EXCEPTION_INFORMATION *mdei_ptr = nullptr;
+    if( g_exception_info ) {
+        mdei.ThreadId          = GetCurrentThreadId();
+        mdei.ExceptionPointers = g_exception_info;
+        mdei.ClientPointers    = FALSE;
+        mdei_ptr               = &mdei;
     }
+    MiniDumpWriteDump( GetCurrentProcess(),
+                       GetCurrentProcessId(),
+                       handle,
+                       static_cast<MINIDUMP_TYPE>( MiniDumpNormal | MiniDumpWithUnloadedModules ),
+                       mdei_ptr, nullptr, nullptr );
+    CloseHandle( handle );
+}
 #endif
 
-    static void log_crash( const char *type, const char *msg )
-    {
-        // This implementation is not technically async-signal-safe for many
-        // reasons, including the memory allocations and the SDL message box.
-        // But it should usually work in practice, unless for example the
-        // program segfaults inside malloc.
+static void log_crash( const char *type, const char *msg )
+{
+    // This implementation is not technically async-signal-safe for many
+    // reasons, including the memory allocations and the SDL message box.
+    // But it should usually work in practice, unless for example the
+    // program segfaults inside malloc.
 
-        // Flush the debug log before writing the crash report so that any
-        // messages written just before the crash are on disk.
-        flush_debug_log();
+    // Flush the debug log before writing the crash report so that any
+    // messages written just before the crash are on disk.
+    flush_debug_log();
 
-        const std::string crash_log_file = PATH_INFO::crash();
+    const std::string crash_log_file = PATH_INFO::crash();
 #if defined(_WIN32)
-        const std::string minidump_file = crash_log_file + ".dmp";
-        dump_to( minidump_file.c_str() );
+    const std::string minidump_file = crash_log_file + ".dmp";
+    dump_to( minidump_file.c_str() );
 #endif
-        std::ostringstream log_text;
+    std::ostringstream log_text;
 #if defined(__ANDROID__)
-        // At this point, Android JVM is already doomed
-        // No further UI interaction (including the SDL message box)
-        // Show a dialogue at next launch
-        log_text << "VERSION: " << getVersionString()
-                 << '\n' << type << ' ' << msg;
+    // At this point, Android JVM is already doomed
+    // No further UI interaction (including the SDL message box)
+    // Show a dialogue at next launch
+    log_text << "VERSION: " << getVersionString()
+             << '\n' << type << ' ' << msg;
 #else
-        log_text << "The program has crashed."
-                 << "\nSee the log file for a stack trace."
-                 << "\nCRASH LOG FILE: " << crash_log_file
+    log_text << "The program has crashed."
+             << "\nSee the log file for a stack trace."
+             << "\nCRASH LOG FILE: " << crash_log_file
 #if defined(_WIN32)
-                 << "\nMINIDUMP FILE:  " << minidump_file
-                 << "\n(Attach both files when reporting this crash)"
+             << "\nMINIDUMP FILE:  " << minidump_file
+             << "\n(Attach both files when reporting this crash)"
 #endif
-                 << "\nVERSION: " << getVersionString()
-                 << "\nTYPE: " << type
-                 << "\nMESSAGE: " << msg;
+             << "\nVERSION: " << getVersionString()
+             << "\nTYPE: " << type
+             << "\nMESSAGE: " << msg;
 #if defined(TILES)
-        if( SDL_ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, "Error",
-                                      log_text.str().c_str(), nullptr ) != 0 ) {
-            log_text << "Error creating SDL message box: " << SDL_GetError() << '\n';
-        }
-#endif
-#endif
-        log_text << "\nSTACK TRACE:\n";
-        debug_write_backtrace( log_text );
-        std::cerr << log_text.str();
-        FILE *file = fopen( crash_log_file.c_str(), "w" );
-        if( file ) {
-            fwrite( log_text.str().data(), 1, log_text.str().size(), file );
-            fclose( file );
-        }
-#if defined(__ANDROID__)
-        // Create a placeholder dummy file "config/crash.log.prompt"
-        // to let the app show a dialog box at next start
-        file = fopen( ( crash_log_file + ".prompt" ).c_str(), "w" );
-        if( file ) {
-            fwrite( "0", 1, 1, file );
-            fclose( file );
-        }
-#endif
+    if( SDL_ShowSimpleMessageBox( SDL_MESSAGEBOX_ERROR, "Error",
+                                  log_text.str().c_str(), nullptr ) != 0 ) {
+        log_text << "Error creating SDL message box: " << SDL_GetError() << '\n';
     }
+#endif
+#endif
+    log_text << "\nSTACK TRACE:\n";
+    debug_write_backtrace( log_text );
+    std::cerr << log_text.str();
+    FILE *file = fopen( crash_log_file.c_str(), "w" );
+    if( file ) {
+        fwrite( log_text.str().data(), 1, log_text.str().size(), file );
+        fclose( file );
+    }
+#if defined(__ANDROID__)
+    // Create a placeholder dummy file "config/crash.log.prompt"
+    // to let the app show a dialog box at next start
+    file = fopen( ( crash_log_file + ".prompt" ).c_str(), "w" );
+    if( file ) {
+        fwrite( "0", 1, 1, file );
+        fclose( file );
+    }
+#endif
+}
 
-    static void signal_handler( int sig )
-    {
+static void signal_handler( int sig )
+{
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunknown-pragmas"
 #pragma GCC diagnostic ignored "-Wold-style-cast"
 #pragma GCC diagnostic ignored "-Wzero-as-null-pointer-constant"
-        signal( sig, SIG_DFL );
+    signal( sig, SIG_DFL );
 #pragma GCC diagnostic pop
 #if defined(_WIN32)
-        if( g_crash_logged.test_and_set() ) {
-            raise( sig );
-            return;
-        }
+    if( g_crash_logged.test_and_set() ) {
+        raise( sig );
+        return;
+    }
 #endif
-        const char *msg;
-        switch( sig ) {
-            case SIGSEGV:
-                msg = "SIGSEGV: Segmentation fault";
-                break;
-            case SIGILL:
-                msg = "SIGILL: Illegal instruction";
-                break;
-            case SIGABRT:
-                msg = "SIGABRT: Abnormal termination";
-                break;
-            case SIGFPE:
-                msg = "SIGFPE: Arithmetical error";
-                break;
-            default:
-                return;
-        }
-        log_crash( "Signal", msg );
+    const char *msg;
+    switch( sig ) {
+        case SIGSEGV:
+            msg = "SIGSEGV: Segmentation fault";
+            break;
+        case SIGILL:
+            msg = "SIGILL: Illegal instruction";
+            break;
+        case SIGABRT:
+            msg = "SIGABRT: Abnormal termination";
+            break;
+        case SIGFPE:
+            msg = "SIGFPE: Arithmetical error";
+            break;
+        default:
+            return;
+    }
+    log_crash( "Signal", msg );
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunknown-pragmas"
 #pragma GCC diagnostic ignored "-Wold-style-cast"
 #pragma GCC diagnostic ignored "-Wzero-as-null-pointer-constant"
-        std::signal( SIGABRT, SIG_DFL );
+    std::signal( SIGABRT, SIG_DFL );
 #pragma GCC diagnostic pop
-        abort();
-    }
+    abort();
+}
 } // extern "C"
 
 #if defined(_WIN32)
@@ -247,8 +247,8 @@ void init_crash_handlers()
     SetUnhandledExceptionFilter( windows_exception_filter );
 #else
     for( auto sig : {
-             SIGSEGV, SIGILL, SIGABRT, SIGFPE
-         } ) {
+        SIGSEGV, SIGILL, SIGABRT, SIGFPE
+    } ) {
         std::signal( sig, signal_handler );
     }
 #endif

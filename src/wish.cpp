@@ -93,7 +93,7 @@ class wish_mutate_callback: public uilist_callback
                 uilist category_menu;
                 // We'll keep vector of values to map it later from user input
                 std::vector<std::pair<const string_id<mutation_category_trait>, std::set<mutation_branch>>*>
-                        entries;
+                entries;
                 int c = 0;
                 auto ch = '0';
                 category_menu.addentry( c, true, ch, "ALL" );
@@ -254,7 +254,7 @@ class wish_mutate_callback: public uilist_callback
                 line2 += 2;
 
                 std::vector<std::string> desc = foldstring( mdata.desc(),
-                                                menu->pad_right - 1 );
+                    menu->pad_right - 1 );
                 for( auto &elem : desc ) {
                     mvwprintz( menu->window, point( startx, line2 ), c_light_gray, elem );
                     line2++;
@@ -436,7 +436,7 @@ void debug_menu::wishbionics( Character &c )
                 string_input_popup popup;
                 const int64_t new_value = popup
                                           .title( string_format( _( "Set the value to (in kJ)?  Currently: %s" ),
-                                                  units::display( power_max ) ) )
+                                              units::display( power_max ) ) )
                                           .only_digits( true )
                                           .query_int64_t();
                 if( !popup.canceled() ) {
@@ -449,7 +449,7 @@ void debug_menu::wishbionics( Character &c )
                 string_input_popup popup;
                 const int64_t new_value = popup
                                           .title( string_format( _( "Set the value to (in J)?  Currently: %s" ),
-                                                  units::display( power_max ) ) )
+                                              units::display( power_max ) ) )
                                           .only_digits( true )
                                           .query_int64_t();
                 if( !popup.canceled() ) {
@@ -462,7 +462,7 @@ void debug_menu::wishbionics( Character &c )
                 string_input_popup popup;
                 const int64_t new_value = popup
                                           .title( string_format( _( "Set the value to (in kJ)?  Currently: %s" ),
-                                                  units::display( power_level ) ) )
+                                              units::display( power_level ) ) )
                                           .only_digits( true )
                                           .query_int64_t();
                 if( !popup.canceled() ) {
@@ -474,7 +474,7 @@ void debug_menu::wishbionics( Character &c )
                 string_input_popup popup;
                 const int64_t new_value = popup
                                           .title( string_format( _( "Set the value to (in J)?  Currently: %s" ),
-                                                  units::display( power_level ) ) )
+                                              units::display( power_level ) ) )
                                           .only_digits( true )
                                           .query_int64_t();
                 if( !popup.canceled() ) {
@@ -536,7 +536,7 @@ class wish_monster_callback: public uilist_callback
 
         void refresh( uilist *menu ) override {
             catacurses::window w_info = catacurses::newwin( menu->w_height - 2, menu->pad_right,
-                                        point( menu->w_x + menu->w_width - 1 - menu->pad_right, 1 ) );
+                point( menu->w_x + menu->w_width - 1 - menu->pad_right, 1 ) );
 
             const int entnum = menu->selected;
             const bool valid_entnum = entnum >= 0 && static_cast<size_t>( entnum ) < mtypes.size();
@@ -668,17 +668,17 @@ class wish_item_callback: public uilist_callback
             const auto *selected_type = standard_itype_ids[menu->selected];
             const auto selected_item = item::spawn_temporary( selected_type, calendar::turn );
             auto containers = item_controller->all()
-            | filter( []( const auto * type ) {
+                              | filter( []( const auto * type ) {
                 return type->container != nullptr || type->has_flag( flag_id( "DIGITAL_STORAGE" ) );
             } )
-            | filter( [&]( const auto * type ) {
+                              | filter( [&]( const auto * type ) {
                 const auto candidate = item::spawn_temporary( type, calendar::turn );
                 return candidate->can_contain( *selected_item ) &&
                        ( is_digital_file( *selected_item ) ||
                          ( selected_item->volume() > 0_ml &&
                            selected_item->charges_per_volume( candidate->get_container_capacity() ) > 0 ) );
             } )
-            | ranges::to<std::vector>();
+                              | ranges::to<std::vector>();
             ranges::sort( containers, []( const auto * lhs, const auto * rhs ) {
                 return localized_compare( lhs->get_id().str(), rhs->get_id().str() );
             } );
@@ -735,10 +735,10 @@ class wish_item_callback: public uilist_callback
             if( entnum >= 0 && static_cast<size_t>( entnum ) < standard_itype_ids.size() ) {
                 item &tmp = *item::spawn_temporary( standard_itype_ids[entnum], calendar::turn );
                 const std::string header = string_format( "#%d: %s%s%s", entnum,
-                                           standard_itype_ids[entnum]->get_id().c_str(),
-                                           incontainer ? string_format( _( " (in %s)" ),
-                                                   container ? container->str() : _( "default container" ) ) : "",
-                                           has_flag ? _( " (flagged)" ) : "" );
+                    standard_itype_ids[entnum]->get_id().c_str(),
+                    incontainer ? string_format( _( " (in %s)" ),
+                                                 container ? container->str() : _( "default container" ) ) : "",
+                    has_flag ? _( " (flagged)" ) : "" );
                 mvwprintz( menu->window, point( startx + ( menu->pad_right - 1 - utf8_width( header ) ) / 2, 1 ),
                            c_cyan, header );
 
@@ -801,7 +801,7 @@ void debug_menu::wishitem( Character *who, const tripoint_bub_ms &pos )
     std::ranges::sort( opts, localized_compare );
     std::vector<const itype *> itypes;
     std::ranges::transform( opts, std::back_inserter( itypes ),
-    []( const auto & pair ) {
+                            []( const auto & pair ) {
         return pair.second;
     } );
 
@@ -886,11 +886,11 @@ void debug_menu::wishitem( Character *who, const tripoint_bub_ms &pos )
                     }
                 } else {
                     popup
-                    .title( _( "How many?" ) )
-                    .description( granted->tname() );
+                        .title( _( "How many?" ) )
+                        .description( granted->tname() );
                 }
                 popup.width( 20 )
-                .edit( amount );
+                     .edit( amount );
                 canceled = popup.canceled();
             }
             if( !canceled ) {
@@ -996,11 +996,11 @@ void debug_menu::wishskill( Character *who )
             const Skill &skill = *sorted_skills[skill_id];
             who->set_skill_level( skill.ident(), skset );
             skmenu.textformatted[0] = string_format( _( "%s set to %d             " ),
-                                      skill.name(),
-                                      who->get_skill_level( skill.ident() ) ).substr( 0, skmenu.w_width - 4 );
+                skill.name(),
+                who->get_skill_level( skill.ident() ) ).substr( 0, skmenu.w_width - 4 );
             skmenu.entries[skill_id + skoffset].txt = string_format( _( "@ %d: %s  " ),
-                    who->get_skill_level( skill.ident() ),
-                    skill.name() );
+                who->get_skill_level( skill.ident() ),
+                skill.name() );
             skmenu.entries[skill_id + skoffset].text_color =
                 who->get_skill_level( skill.ident() ) == origskills[skill_id] ?
                 skmenu.text_color : c_yellow;
@@ -1024,8 +1024,8 @@ void debug_menu::wishskill( Character *who )
                                    skset != -1 ? skset : origskills[skill_id];
                     who->set_skill_level( skill.ident(), std::max( 0, changeto ) );
                     skmenu.entries[skill_id + skoffset].txt = string_format( _( "@ %d: %s  " ),
-                            who->get_skill_level( skill.ident() ),
-                            skill.name() );
+                        who->get_skill_level( skill.ident() ),
+                        skill.name() );
                     who->get_skill_level_object( skill.ident() ).practice();
                     skmenu.entries[skill_id + skoffset].text_color =
                         who->get_skill_level( skill.ident() ) == origskills[skill_id] ? skmenu.text_color : c_yellow;

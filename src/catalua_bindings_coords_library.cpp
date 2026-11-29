@@ -176,7 +176,7 @@ auto lua_project_remain_to( const sol::object &val,
 {
     if( val.is<lua_point_coord>() ) {
         const auto [coarse, remainder] = lua_project_point_remain_to( val.as<lua_point_coord>(),
-                                         result_scale );
+            result_scale );
         if( !coarse || !remainder ) {
             return std::make_tuple( lua_coord_result{ sol::nil }, std::optional<lua_point_coord>() );
         }
@@ -184,7 +184,7 @@ auto lua_project_remain_to( const sol::object &val,
     }
     if( val.is<lua_tripoint_coord>() ) {
         const auto [coarse, remainder] = lua_project_tripoint_remain_to( val.as<lua_tripoint_coord>(),
-                                         result_scale );
+            result_scale );
         if( !coarse || !remainder ) {
             return std::make_tuple( lua_coord_result{ sol::nil }, std::optional<lua_point_coord>() );
         }
@@ -222,14 +222,14 @@ auto lua_project_combine_impl( const lua_coord_value &coarse_coord,
     const auto result_xy = refined_coarse + fine_coord->xy;
     if( coarse_coord.is_tripoint ) {
         return make_coord_result( lua_coord_value{ coarse_coord.origin, fine_coord->scale,
-                                  result_xy, coarse_coord.z, true } );
+                result_xy, coarse_coord.z, true } );
     }
     if( fine_coord->is_tripoint ) {
         return make_coord_result( lua_coord_value{ coarse_coord.origin, fine_coord->scale,
-                                  result_xy, fine_coord->z, true } );
+                result_xy, fine_coord->z, true } );
     }
     return make_coord_result( lua_coord_value{ coarse_coord.origin, fine_coord->scale,
-                              result_xy, 0, false } );
+            result_xy, 0, false } );
 }
 
 auto lua_project_combine( const sol::object &coarse, const sol::object &fine ) -> lua_coord_result
@@ -385,7 +385,7 @@ auto tripoint_factory( const coord_factory_spec &spec, const tripoint &raw ) -> 
 auto bind_point_factory( luna::userlib &lib, const coord_factory_spec &spec ) -> void
 {
     luna::set_fx( lib, std::string( "point_" ) + std::string( spec.name ),
-    [spec]( const int x, const int y ) {
+                  [spec]( const int x, const int y ) {
         return point_factory( spec, point( x, y ) );
     } );
 }
@@ -393,7 +393,7 @@ auto bind_point_factory( luna::userlib &lib, const coord_factory_spec &spec ) ->
 auto bind_tripoint_factory( luna::userlib &lib, const coord_factory_spec &spec ) -> void
 {
     luna::set_fx( lib, std::string( "tripoint_" ) + std::string( spec.name ),
-    [spec]( const int x, const int y, const int z ) {
+                  [spec]( const int x, const int y, const int z ) {
         return tripoint_factory( spec, tripoint( x, y, z ) );
     } );
 }
@@ -549,18 +549,18 @@ auto cata::detail::reg_coords_library( sol::state &lua ) -> void
     auto lib = luna::begin_lib( lua_view, "coords" );
 
     luna::set_fx( lib, "point", sol::overload(
-    []( const std::string & origin, const std::string & scale, const point & raw ) {
+                      []( const std::string & origin, const std::string & scale, const point & raw ) {
         return lua_coords::make_point_coord( origin, scale, raw );
     },
-    []( const std::string & origin, const std::string & scale, const int x, const int y ) {
+                      []( const std::string & origin, const std::string & scale, const int x, const int y ) {
         return lua_coords::make_point_coord( origin, scale, point( x, y ) );
     } ) );
     luna::set_fx( lib, "tripoint", sol::overload(
-    []( const std::string & origin, const std::string & scale, const tripoint & raw ) {
+                      []( const std::string & origin, const std::string & scale, const tripoint & raw ) {
         return lua_coords::make_tripoint_coord( origin, scale, raw );
     },
-    []( const std::string & origin, const std::string & scale, const int x, const int y,
-        const int z ) {
+                      []( const std::string & origin, const std::string & scale, const int x, const int y,
+                          const int z ) {
         return lua_coords::make_tripoint_coord( origin, scale, tripoint( x, y, z ) );
     } ) );
     lua_coords::bind_coord_factories( lib );

@@ -643,7 +643,7 @@ void starting_inv( npc &who, const npc_class_id &type )
     // If wielding a gun, get some additional ammo for it
     if( who.primary_weapon().is_gun() ) {
         detached_ptr<item> ammo = item::in_its_container( item::spawn(
-                                      who.primary_weapon().ammo_default() ) );
+                who.primary_weapon().ammo_default() ) );
         if( ammo->made_of( LIQUID ) ) {
             detached_ptr<item> container = item::spawn( "bottle_plastic" );
             container->put_in( std::move( ammo ) );
@@ -1132,7 +1132,7 @@ void npc::start_read( item &it, Character *pl )
     const int time_taken = time_to_read( chosen, *pl );
     const double penalty = static_cast<double>( time_taken ) / time_to_read( chosen, *pl );
     std::unique_ptr<player_activity> act = std::make_unique<player_activity>( ACT_READ, time_taken, 0,
-                                           pl->getID().get_value() );
+        pl->getID().get_value() );
     act->targets.emplace_back( it );
     act->str_values.push_back( std::to_string( penalty ) );
     // push an identifier of martial art book to the action handling
@@ -1422,7 +1422,7 @@ void npc::invalidate_range_cache()
     if( primary_weapon().is_gun() ) {
         confident_range_cache =
             confident_shoot_range( primary_weapon(), ranged::get_most_accurate_sight( *this,
-                                   primary_weapon() ) );
+                primary_weapon() ) );
     } else {
         confident_range_cache = primary_weapon().reach_range( *this );
     }
@@ -1615,10 +1615,10 @@ float npc::vehicle_danger( int radius ) const
             int size = std::max( last_part->mount.x(), last_part->mount.y() );
 
             double normal = std::sqrt( static_cast<float>( ( b.x - a.x ) * ( b.x - a.x ) + ( b.y - a.y ) *
-                                       ( b.y - a.y ) ) );
+                ( b.y - a.y ) ) );
             int closest = static_cast<int>( std::abs( ( bub_pos().x() - a.x ) * ( b.y - a.y ) -
-                                            ( bub_pos().y() - a.y ) *
-                                            ( b.x - a.x ) ) / normal );
+                ( bub_pos().y() - a.y ) *
+                ( b.x - a.x ) ) / normal );
 
             if( size > closest ) {
                 danger = i;
@@ -2596,7 +2596,7 @@ auto npc::print_info( const catacurses::window &w, int line, int vLines, int col
     }
 
     const std::string worn_str = enumerate_as_string( worn.begin(),
-    worn.end(), []( const item * const & it ) {
+        worn.end(), []( const item * const & it ) {
         return it->tname();
     } );
     if( !worn_str.empty() ) {
@@ -3185,7 +3185,7 @@ bool npc::dispose_item( item &obj, const std::string & )
     }
 
     const auto mn = std::ranges::min_element( opts,
-    []( const dispose_option & lop, const dispose_option & rop ) {
+        []( const dispose_option & lop, const dispose_option & rop ) {
         return lop.moves < rop.moves;
     } );
 
@@ -3846,13 +3846,13 @@ bool npc_follower_rules::has_override_enable( ally_rule test ) const
 void npc_follower_rules::enable_override( ally_rule setit )
 {
     override_enable = static_cast<ally_rule>( static_cast<int>( override_enable ) |
-                      static_cast<int>( setit ) );
+        static_cast<int>( setit ) );
 }
 
 void npc_follower_rules::disable_override( ally_rule clearit )
 {
     override_enable = static_cast<ally_rule>( static_cast<int>( override_enable ) &
-                      ~static_cast<int>( clearit ) );
+        ~static_cast<int>( clearit ) );
 }
 
 bool npc_follower_rules::has_override( ally_rule test ) const

@@ -17,15 +17,15 @@ namespace detail
 {
 template<typename T, typename U>
 concept has_converter_from_str = !std::convertible_to<U, std::string> &&
-/**/requires( T t, const std::string &a, U &b ) { { t( a, b ) } -> std::same_as<bool>; };
+                                 /**/requires( T t, const std::string &a, U &b ) { { t( a, b ) } -> std::same_as<bool>; };
 
 template<typename T, typename U>
 concept has_converter_to_str = !std::convertible_to<U, std::string> &&
-/**/requires( T t, const U &a, std::string &b ) { { t( a, b ) } -> std::same_as<bool>; };
+                               /**/requires( T t, const U &a, std::string &b ) { { t( a, b ) } -> std::same_as<bool>; };
 
 template<typename T, typename U>
 concept has_cache_test =
-/**/requires( T t, const std::string &a, const U &b ) { { t.should_cache( a, b ) } -> std::same_as<bool>; };
+    /**/requires( T t, const std::string &a, const U &b ) { { t.should_cache( a, b ) } -> std::same_as<bool>; };
 } // namespace detail
 
 template<typename T>
@@ -80,7 +80,7 @@ struct cached_converter {
         cached_converter( Args &&... args ) : _conv( std::forward<Args>( args )... ) {};
 
         bool operator()( const value_type &val, std::string &repr ) const
-        requires detail::has_converter_to_str<Inner, typename Inner::value_type> {
+            requires detail::has_converter_to_str<Inner, typename Inner::value_type> {
             const bool res = _conv( val, repr );
 
             if( res ) {
@@ -99,7 +99,7 @@ struct cached_converter {
         }
 
         bool operator()( const std::string &repr, value_type &val ) const
-        requires detail::has_converter_from_str<Inner, typename Inner::value_type> {
+            requires detail::has_converter_from_str<Inner, typename Inner::value_type> {
             const auto key = _hash( repr );
             if( cache_contains( key ) ) {
                 val = cache_get( key );

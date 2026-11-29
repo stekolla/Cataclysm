@@ -149,7 +149,7 @@ void help::display_help()
     const auto init_windows = [&]( ui_adaptor & ui ) {
         w_help_border = catacurses::newwin( FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH,
                                             point( TERMX > FULL_SCREEN_WIDTH ? ( TERMX - FULL_SCREEN_WIDTH ) / 2 : 0,
-                                                    TERMY > FULL_SCREEN_HEIGHT ? ( TERMY - FULL_SCREEN_HEIGHT ) / 2 : 0 ) );
+                                                TERMY > FULL_SCREEN_HEIGHT ? ( TERMY - FULL_SCREEN_HEIGHT ) / 2 : 0 ) );
         w_help = catacurses::newwin( FULL_SCREEN_HEIGHT - 2, FULL_SCREEN_WIDTH - 2,
                                      point( 1 + ( TERMX > FULL_SCREEN_WIDTH ? ( TERMX - FULL_SCREEN_WIDTH ) / 2 : 0 ),
                                             1 + ( TERMY > FULL_SCREEN_HEIGHT ? ( TERMY - FULL_SCREEN_HEIGHT ) / 2 : 0 ) ) );
@@ -183,7 +183,7 @@ void help::display_help()
                     std::vector<std::string> i18n_help_texts;
                     i18n_help_texts.reserve( help_texts[i].second.size() );
                     std::transform( help_texts[i].second.begin(), help_texts[i].second.end(),
-                    std::back_inserter( i18n_help_texts ), [&]( std::string & line ) {
+                                    std::back_inserter( i18n_help_texts ), [&]( std::string & line ) {
                         std::string line_proc = _( line );
                         size_t pos = line_proc.find( "<press_", 0, 7 );
                         while( pos != std::string::npos ) {
@@ -217,7 +217,7 @@ void help::display_help()
                         scrollable_text( get_w_help_border, _( " HELP " ),
                                          std::accumulate( i18n_help_texts.begin() + 1, i18n_help_texts.end(),
                                                           i18n_help_texts.front(),
-                        []( const std::string & lhs, const std::string & rhs ) {
+                                                          []( const std::string & lhs, const std::string & rhs ) {
                             return lhs + "\n\n" + rhs;
                         } ) );
 

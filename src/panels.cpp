@@ -142,7 +142,7 @@ auto split_widget_lines( const std::string &text,
                          const nc_color color ) -> std::vector<lua_widget_line>
 {
     auto parts = text | std::views::split( '\n' )
-    | std::views::transform( [color]( const auto & part ) {
+                 | std::views::transform( [color]( const auto & part ) {
         return lua_widget_line{
             .text = std::ranges::to<std::string>( part ),
             .color = color,
@@ -172,7 +172,7 @@ auto resolve_widget_color( const sol::object &obj ) -> std::optional<nc_color>
     }
     if( obj.is<std::string>() ) {
         const auto id = get_all_colors().name_to_id( obj.as<std::string>(),
-                        report_color_error::no );
+            report_color_error::no );
         return get_all_colors().get( id );
     }
     return std::nullopt;
@@ -497,7 +497,7 @@ void overmap_ui::draw_overmap_chunk( const catacurses::window &w_minimap, const 
         }
     }
     const int sight_points = player_character.overmap_sight_range( g->light_level(
-                                 player_character.bub_pos().z() ) );
+            player_character.bub_pos().z() ) );
     for( int i = -3; i <= 3; i++ ) {
         for( int j = -3; j <= 3; j++ ) {
             if( i > -3 && i < 3 && j > -3 && j < 3 ) {
@@ -533,7 +533,7 @@ static void decorate_panel( const std::string &name, const catacurses::window &w
     const std::string &title = name;
     static const char *title_suffix = " ";
     static const std::string full_title = string_format( "%s%s%s",
-                                          title_prefix, title, title_suffix );
+        title_prefix, title, title_suffix );
     const int start_pos = center_text_pos( full_title, 0, getmaxx( w ) - 1 );
     mvwprintz( w, point( start_pos, 0 ), c_white, title_prefix );
     wprintz( w, c_light_red, title );
@@ -997,7 +997,7 @@ static int get_int_digits( const int &digits )
 static void draw_limb_health( avatar &u, const catacurses::window &w, const bodypart_str_id &bp )
 {
     static auto print_symbol_num = []( const catacurses::window & w, int num, const std::string & sym,
-    const nc_color & color ) {
+                                       const nc_color & color ) {
         while( num-- > 0 ) {
             wprintz( w, color, sym );
         }
@@ -1595,7 +1595,7 @@ static void draw_loc_labels( const avatar &u, const catacurses::window &w, bool 
     }
     // display lighting
     const std::pair<std::string, nc_color> ll = get_light_level(
-                character_funcs::fine_detail_vision_mod( get_avatar() ) );
+            character_funcs::fine_detail_vision_mod( get_avatar() ) );
     mvwprintz( w, point( 1, 3 ), c_light_gray, "%s ", _( "Light:" ) );
     wprintz( w, ll.second, ll.first );
 
@@ -1782,7 +1782,7 @@ static void draw_env_compact( avatar &u, const catacurses::window &w )
     mvwprintz( w, point( 8, 1 ), c_light_gray, "%s", u.martial_arts_data->selected_style_name( u ) );
     // location
     mvwprintz( w, point( 8, 2 ), c_white, utf8_truncate( ACTIVE_OVERMAP_BUFFER.ter(
-                   u.abs_omt_pos() )->get_name(), getmaxx( w ) - 8 ) );
+                u.abs_omt_pos() )->get_name(), getmaxx( w ) - 8 ) );
     // weather
     const weather_manager &weather = get_weather();
     if( g->get_levz() < 0 ) {
@@ -1793,7 +1793,7 @@ static void draw_env_compact( avatar &u, const catacurses::window &w )
     }
     // display lighting
     const std::pair<std::string, nc_color> ll = get_light_level(
-                character_funcs::fine_detail_vision_mod( get_avatar() ) );
+            character_funcs::fine_detail_vision_mod( get_avatar() ) );
     mvwprintz( w, point( 8, 4 ), ll.second, ll.first );
     // wind
     const oter_id &cur_om_ter = ACTIVE_OVERMAP_BUFFER.ter( u.abs_omt_pos() );
@@ -1945,15 +1945,15 @@ static void draw_armor_padding( const avatar &u, const catacurses::window &w )
 
     unsigned int max_length = getmaxx( w ) - 8;
     print_colored_text( w, point( 8, 0 ), color, color, get_armor( u, bodypart_id( "head" ),
-                        max_length ) );
+            max_length ) );
     print_colored_text( w, point( 8, 1 ), color, color, get_armor( u, bodypart_id( "torso" ),
-                        max_length ) );
+            max_length ) );
     print_colored_text( w, point( 8, 2 ), color, color, get_armor( u, bodypart_id( "arm_r" ),
-                        max_length ) );
+            max_length ) );
     print_colored_text( w, point( 8, 3 ), color, color, get_armor( u, bodypart_id( "leg_r" ),
-                        max_length ) );
+            max_length ) );
     print_colored_text( w, point( 8, 4 ), color, color, get_armor( u, bodypart_id( "foot_r" ),
-                        max_length ) );
+            max_length ) );
     wnoutrefresh( w );
 }
 
@@ -1970,15 +1970,15 @@ static void draw_armor( const avatar &u, const catacurses::window &w )
 
     unsigned int max_length = getmaxx( w ) - 7;
     print_colored_text( w, point( 7, 0 ), color, color, get_armor( u, bodypart_id( "head" ),
-                        max_length ) );
+            max_length ) );
     print_colored_text( w, point( 7, 1 ), color, color, get_armor( u, bodypart_id( "torso" ),
-                        max_length ) );
+            max_length ) );
     print_colored_text( w, point( 7, 2 ), color, color, get_armor( u, bodypart_id( "arm_r" ),
-                        max_length ) );
+            max_length ) );
     print_colored_text( w, point( 7, 3 ), color, color, get_armor( u, bodypart_id( "leg_r" ),
-                        max_length ) );
+            max_length ) );
     print_colored_text( w, point( 7, 4 ), color, color, get_armor( u, bodypart_id( "foot_r" ),
-                        max_length ) );
+            max_length ) );
     wnoutrefresh( w );
 }
 static std::string get_armor_comp( const avatar &u, bodypart_id bp )
@@ -2234,7 +2234,7 @@ static void draw_location_classic( const avatar &u, const catacurses::window &w 
 
     mvwprintz( w, point_zero, c_light_gray, _( "Location:" ) );
     mvwprintz( w, point( 10, 0 ), c_white, utf8_truncate( ACTIVE_OVERMAP_BUFFER.ter(
-                   u.abs_omt_pos() )->get_name(), getmaxx( w ) - 13 ) );
+                u.abs_omt_pos() )->get_name(), getmaxx( w ) - 13 ) );
 
     wnoutrefresh( w );
 }
@@ -2262,7 +2262,7 @@ static void draw_lighting_classic( const avatar &u, const catacurses::window &w 
     werase( w );
 
     const std::pair<std::string, nc_color> ll = get_light_level(
-                character_funcs::fine_detail_vision_mod( get_avatar() ) );
+            character_funcs::fine_detail_vision_mod( get_avatar() ) );
     mvwprintz( w, point_zero, c_light_gray, _( "Lighting:" ) );
     mvwprintz( w, point( 10, 0 ), ll.second, ll.first );
 
@@ -2364,12 +2364,12 @@ static void print_mana( const player &u, const catacurses::window &w, const std:
 
     auto mana_pair = mana_stat( u );
     const std::string mana_string = string_format( fmt_string,
-                                    //~ translation should not exceed 4 console cells
-                                    utf8_justify( _( "Mana" ), j1 ),
-                                    colorize( utf8_justify( mana_pair.second, j2 ), mana_pair.first ),
-                                    //~ translation should not exceed 9 console cells
-                                    utf8_justify( _( "Max Mana" ), j3 ),
-                                    colorize( utf8_justify( std::to_string( u.magic->max_mana( u ) ), j4 ), c_light_blue ) );
+        //~ translation should not exceed 4 console cells
+        utf8_justify( _( "Mana" ), j1 ),
+        colorize( utf8_justify( mana_pair.second, j2 ), mana_pair.first ),
+        //~ translation should not exceed 9 console cells
+        utf8_justify( _( "Max Mana" ), j3 ),
+        colorize( utf8_justify( std::to_string( u.magic->max_mana( u ) ), j4 ), c_light_blue ) );
     nc_color gray = c_light_gray;
     print_colored_text( w, point_zero, gray, gray, mana_string );
 
@@ -2645,7 +2645,7 @@ auto panel_manager::sync_lua_panels() -> void
     auto &saved_layouts = saved_panel_layouts();
 
     auto find_saved_entry = [&]( const std::vector<panel_layout_entry> &entries,
-    const std::string & widget_id ) {
+                                 const std::string & widget_id ) {
         return std::ranges::find_if( entries, [&]( const panel_layout_entry & entry ) {
             return entry.lua_id && *entry.lua_id == widget_id;
         } );
@@ -2653,14 +2653,14 @@ auto panel_manager::sync_lua_panels() -> void
 
     auto compute_insert_index = [&]( const std::vector<panel_layout_entry> &entries,
                                      const std::string & widget_id,
-    const std::vector<window_panel> &layout ) -> std::optional<int> {
+                                     const std::vector<window_panel> &layout ) -> std::optional<int> {
         const auto entry_it = find_saved_entry( entries, widget_id );
         if( entry_it == entries.end() )
         {
             return std::nullopt;
         }
         const auto entry_index = static_cast<size_t>(
-            std::ranges::distance( entries.begin(), entry_it ) );
+                                     std::ranges::distance( entries.begin(), entry_it ) );
         auto before_view = entries | std::views::take( entry_index );
         const auto insert_index = std::ranges::count_if( before_view, [&]( const panel_layout_entry & entry )
         {
@@ -2926,13 +2926,13 @@ void panel_manager::show_adm()
         col_offset = column_widths[0] + 2;
         int col_width = column_widths[1] - 4;
         mvwprintz( w, point( col_offset, 1 ), c_light_green, trunc_ellipse( ctxt.get_desc( "TOGGLE_PANEL" ),
-                   col_width ) + ":" );
+                col_width ) + ":" );
         mvwprintz( w, point( col_offset, 2 ), c_white, _( "Toggle panels on/off" ) );
         mvwprintz( w, point( col_offset, 3 ), c_light_green, trunc_ellipse( ctxt.get_desc( "MOVE_PANEL" ),
-                   col_width ) + ":" );
+                col_width ) + ":" );
         mvwprintz( w, point( col_offset, 4 ), c_white, _( "Change display order" ) );
         mvwprintz( w, point( col_offset, 5 ), c_light_green, trunc_ellipse( ctxt.get_desc( "QUIT" ),
-                   col_width ) + ":" );
+                col_width ) + ":" );
         mvwprintz( w, point( col_offset, 6 ), c_white, _( "Exit" ) );
 
         wnoutrefresh( w );

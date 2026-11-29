@@ -109,7 +109,7 @@ auto build_category_ranges( const std::vector<item_pricing> &list,
 {
     auto ranges = std::vector<category_range> {};
     std::ranges::for_each( std::views::iota( size_t{0}, filtered.size() ),
-    [&]( size_t idx ) {
+                           [&]( size_t idx ) {
         const auto list_index = filtered[idx];
         const auto &ip = list[list_index];
         const auto category_id = ip.locs.front()->get_category().get_id();
@@ -250,7 +250,7 @@ auto trading_window::update_win( npc &np, const std::string &deal ) -> void
     const auto hint_y1 = head_title_y;
     const auto hint_y2 = head_title_y + 1;
     const auto draw_hint = [&]( int x, int y, const std::string & key,
-    const std::string & label ) -> void {
+                                const std::string & label ) -> void {
         mvwprintz( w_head, point( x, y ), c_light_gray, "[" );
         x += 1;
         mvwprintz( w_head, point( x, y ), c_light_gray, key );
@@ -332,13 +332,13 @@ auto trading_window::update_win( npc &np, const std::string &deal ) -> void
         return is_theirs ? ip.u_has : ip.npc_has;
     };
     const auto sum_selected = [&]( const std::vector<item_pricing> &list,
-    bool is_theirs ) -> selection_totals {
+                                   bool is_theirs ) -> selection_totals {
         return std::ranges::fold_left( list | std::views::transform( [&]( const item_pricing & ip )
         {
             const auto amount = selected_amount( ip, is_theirs );
             return selection_totals{ .volume = ip.vol * amount, .weight = ip.weight * amount };
         } ), selection_totals{},
-        []( const selection_totals & acc, const selection_totals & value ) -> selection_totals {
+                                       []( const selection_totals & acc, const selection_totals & value ) -> selection_totals {
             return selection_totals{
                 .volume = acc.volume + value.volume,
                 .weight = acc.weight + value.weight };
@@ -372,7 +372,7 @@ auto trading_window::update_win( npc &np, const std::string &deal ) -> void
         const auto visible = std::views::iota( offset, end );
         const auto max_width = [&]( auto make_width ) -> int {
             return std::ranges::fold_left( visible | std::views::transform( make_width ), 0,
-            []( int acc, int value ) { return std::max( acc, value ); } );
+                                           []( int acc, int value ) { return std::max( acc, value ); } );
         };
         const auto qty_label = _( "amt" );
         const auto weight_label = _( "weight" );
@@ -394,8 +394,8 @@ auto trading_window::update_win( npc &np, const std::string &deal ) -> void
             const auto &ip = list[filtered[idx]];
             const auto available_amount = ip.charges > 0 ? ip.charges : std::max( ip.count, 1 );
             const auto vol_str = string_format(
-                "%.2f",
-                convert_volume( to_milliliter( ip.vol * available_amount ) ) );
+                                     "%.2f",
+                                     convert_volume( to_milliliter( ip.vol * available_amount ) ) );
             return utf8_width( vol_str );
         } );
         auto price_w = max_width( [&]( size_t idx ) -> int {
@@ -436,12 +436,12 @@ auto trading_window::update_win( npc &np, const std::string &deal ) -> void
             const auto pane_used_volume = pane_max_volume - pane_free_volume;
             const auto pane_used_weight = pane_max_weight - pane_free_weight;
             const auto weight_used_str = string_format( "%.2f",
-                                         convert_weight( pane_used_weight ) );
+                convert_weight( pane_used_weight ) );
             const auto weight_max_str = string_format( "%.2f",
-                                        convert_weight( pane_max_weight ) );
+                convert_weight( pane_max_weight ) );
             const auto weight_str = string_format( _( "/%s %s" ), weight_max_str, weight_units() );
             const auto vol_used_str = string_format( "%.2f",
-                                      convert_volume( to_milliliter( pane_used_volume ) ) );
+                convert_volume( to_milliliter( pane_used_volume ) ) );
             const auto vol_max_str = string_format( "%.2f",
                                                     convert_volume( to_milliliter( pane_max_volume ) ) );
             const auto vol_str = string_format( _( "/%s %s" ), vol_max_str, volume_units_abbr() );
@@ -489,7 +489,7 @@ auto trading_window::update_win( npc &np, const std::string &deal ) -> void
         const auto is_editing_here = filter_edit && ( filter_edit_theirs == they );
         if( is_editing_here || !( they ? them_filter : you_filter ).empty() ) {
             const auto filter_label_free = std::max( win_w - filter_label_width -
-                                           utf8_width( filter_input_sep ), 0 );
+                utf8_width( filter_input_sep ), 0 );
             const auto &pane_filter = they ? them_filter : you_filter;
             const auto &active_text = is_editing_here && filter_popup ? filter_popup->text() :
                                       pane_filter;
@@ -508,7 +508,7 @@ auto trading_window::update_win( npc &np, const std::string &deal ) -> void
             if( help_height > 0 ) {
                 const auto clear_width = std::string( win_w, ' ' );
                 std::ranges::for_each( std::views::iota( help_start_y,
-                help_start_y + help_height ), [&]( int y ) {
+                        help_start_y + help_height ), [&]( int y ) {
                     mvwprintz( w_whose, point( 1, y ), c_white, clear_width );
                 } );
                 draw_item_filter_rules( w_whose, help_start_y, help_height,
@@ -702,13 +702,13 @@ auto trading_window::show_item_data( size_t index, bool target_is_theirs ) -> in
         }
         if( folded.size() > static_cast<size_t>( inner_h ) ) {
             scrollbar()
-            .offset_x( getmaxx( w_popup ) - 1 )
-            .offset_y( 1 )
-            .content_size( static_cast<int>( folded.size() ) )
-            .viewport_pos( static_cast<int>( scroll_pos ) )
-            .viewport_size( inner_h )
-            .scroll_to_last( false )
-            .apply( w_popup );
+                .offset_x( getmaxx( w_popup ) - 1 )
+                .offset_y( 1 )
+                .content_size( static_cast<int>( folded.size() ) )
+                .viewport_pos( static_cast<int>( scroll_pos ) )
+                .viewport_size( inner_h )
+                .scroll_to_last( false )
+                .apply( w_popup );
         }
         wnoutrefresh( w_popup );
     } );
@@ -759,10 +759,10 @@ auto trading_window::build_filtered_indices( const std::vector<item_pricing> &li
     }
     const auto filter_fn = item_filter_from_string( filter );
     return std::views::iota( size_t{0}, list.size() )
-    | std::views::filter( [&]( size_t idx ) {
+           | std::views::filter( [&]( size_t idx ) {
         return filter_fn( *list[idx].locs.front() );
     } )
-    | std::ranges::to<std::vector>();
+           | std::ranges::to<std::vector>();
 }
 
 auto trading_window::get_var_trade( const item &it, int total_count, int amount_hint ) -> int
@@ -884,15 +884,15 @@ auto trading_window::perform_trade( npc &np, const std::string &deal ) -> bool
                                            const std::vector<size_t> &filtered_indices,
                                            const std::vector<category_range> &category_ranges,
                                            size_t &category_cursor,
-    size_t cursor ) -> void {
+                                           size_t cursor ) -> void {
         if( category_ranges.empty() || filtered_indices.empty() )
         {
             return;
         }
         const auto cursor_category = list[filtered_indices[cursor]]
-        .locs.front()->get_category().get_id();
+                                     .locs.front()->get_category().get_id();
         const auto match = std::ranges::find_if( category_ranges,
-                [&]( const category_range & entry )
+            [&]( const category_range & entry )
         {
             return entry.id == cursor_category;
         } );
@@ -924,8 +924,8 @@ auto trading_window::perform_trade( npc &np, const std::string &deal ) -> bool
     };
     using balance_map = std::unordered_map<int, balance_choice>;
     const auto calc_category_autobalance_plan = [&]( const std::vector<item_pricing> &list,
-            const std::vector<size_t> &filtered_indices,
-    const category_range & range ) -> std::unordered_map<size_t, int> {
+        const std::vector<size_t> &filtered_indices,
+        const category_range & range ) -> std::unordered_map<size_t, int> {
         auto plan = std::unordered_map<size_t, int> {};
         auto entries = std::vector<balance_item_entry> {};
         std::ranges::for_each( std::views::iota( range.start, range.end ),
@@ -995,7 +995,7 @@ auto trading_window::perform_trade( npc &np, const std::string &deal ) -> bool
                     return;
                 }
                 std::ranges::for_each( std::views::iota( min_amount, max_amount_bound + 1 ),
-                [&]( int amount ) {
+                                       [&]( int amount ) {
                     const auto new_balance = prev_balance +
                                              unit * ( amount - current_amount );
                     const auto inserted = next.emplace( new_balance, balance_choice{
@@ -1065,8 +1065,8 @@ auto trading_window::perform_trade( npc &np, const std::string &deal ) -> bool
         const auto current_amount = get_current_amount( ip );
         const auto max_amount = get_max_amount( ip );
         const auto ideal = static_cast<double>( current_amount ) -
-        static_cast<double>( state.your_balance ) /
-        static_cast<double>( unit_balance_delta );
+                           static_cast<double>( state.your_balance ) /
+                           static_cast<double>( unit_balance_delta );
         const auto clamp_amount = [&]( int amount ) -> int {
             return std::clamp( amount, 0, max_amount );
         };
@@ -1080,12 +1080,12 @@ auto trading_window::perform_trade( npc &np, const std::string &deal ) -> bool
             return state.your_balance + unit_balance_delta * ( amount - current_amount );
         };
         const auto non_debt_candidates = candidates
-        | std::views::filter( [&]( int amount ) { return result_balance( amount ) >= 0; } )
-        | std::ranges::to<std::vector>();
+                                         | std::views::filter( [&]( int amount ) { return result_balance( amount ) >= 0; } )
+                                         | std::ranges::to<std::vector>();
         if( !non_debt_candidates.empty() )
         {
             return *std::ranges::min_element(
-            non_debt_candidates, [&]( int lhs, int rhs ) {
+                       non_debt_candidates, [&]( int lhs, int rhs ) {
                 const auto lhs_balance = result_balance( lhs );
                 const auto rhs_balance = result_balance( rhs );
                 const auto lhs_abs = std::abs( lhs_balance );
@@ -1137,7 +1137,7 @@ auto trading_window::perform_trade( npc &np, const std::string &deal ) -> bool
                 auto &new_cursor = focus_them ? them_cursor : you_cursor;
                 auto &new_category_cursor = focus_them ? them_category_cursor : you_category_cursor;
                 const auto new_category_ranges = build_category_ranges( new_target_list,
-                                                 new_filtered );
+                    new_filtered );
                 if( !new_category_ranges.empty() ) {
                     if( new_category_cursor >= new_category_ranges.size() ) {
                         new_category_cursor = new_category_ranges.size() - 1;
@@ -1187,7 +1187,7 @@ auto trading_window::perform_trade( npc &np, const std::string &deal ) -> bool
                         }
                     };
                     std::ranges::for_each( std::views::iota( range.start, range.end ),
-                    [&]( size_t idx ) {
+                                           [&]( size_t idx ) {
                         apply_amount( target_list[filtered[idx]] );
                     } );
                 }
@@ -1213,7 +1213,7 @@ auto trading_window::perform_trade( npc &np, const std::string &deal ) -> bool
                 const auto &range = category_ranges[category_cursor];
                 const auto plan = calc_category_autobalance_plan( target_list, filtered, range );
                 std::ranges::for_each( std::views::iota( range.start, range.end ),
-                [&]( size_t idx ) {
+                                       [&]( size_t idx ) {
                     const auto list_index = filtered[idx];
                     auto &ip = target_list[list_index];
                     const auto plan_it = plan.find( list_index );
@@ -1263,9 +1263,9 @@ auto trading_window::perform_trade( npc &np, const std::string &deal ) -> bool
                                               filter_input_x );
             const auto filter_input_y = getmaxy( filter_win ) - 1;
             filter_popup->max_length( 256 )
-            .text( active_filter )
-            .identifier( "npc_trade" )
-            .window( filter_win, point( filter_input_x, filter_input_y ), filter_input_end );
+                .text( active_filter )
+                .identifier( "npc_trade" )
+                .window( filter_win, point( filter_input_x, filter_input_y ), filter_input_end );
             auto sentry = ime_sentry{};
             do {
                 ui_manager::redraw();
@@ -1410,7 +1410,7 @@ auto trading_window::perform_trade( npc &np, const std::string &deal ) -> bool
                     const auto cursor_category = target_list[filtered[cursor]]
                                                  .locs.front()->get_category().get_id();
                     const auto match = std::ranges::find_if( category_ranges,
-                    [&]( const category_range & entry ) {
+                        [&]( const category_range & entry ) {
                         return entry.id == cursor_category;
                     } );
                     if( match != category_ranges.end() ) {

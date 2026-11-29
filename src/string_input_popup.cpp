@@ -92,7 +92,7 @@ void string_input_popup::create_window()
     w_full = catacurses::newwin( w_height, w_width, point( w_x, w_y ) );
     if( !_description.empty() ) {
         w_description = catacurses::newwin( description_height, w_width - 1, point( w_x,
-                                            w_y + 1 ) );
+            w_y + 1 ) );
         desc_view_ptr = std::make_unique<scrolling_text_view>( w_description );
         desc_view_ptr->set_text( _description );
     }
@@ -264,7 +264,7 @@ void string_input_popup::draw( ui_adaptor *const ui, const utf8_wrapper &ret,
     int start_x_edit = _startx;
     // Clear the line
     mvwprintw( w_title_and_entry, point( _startx, _starty ), std::string( std::max( 0, scrmax ),
-               ' ' ) );
+            ' ' ) );
     // Print the whole input string in default color
     mvwprintz( w_title_and_entry, point( _startx, _starty ), _string_color, "%s", ds.c_str() );
     size_t sx = ds.display_width();
@@ -310,7 +310,7 @@ void string_input_popup::draw( ui_adaptor *const ui, const utf8_wrapper &ret,
         }
         if( l > 0 ) {
             mvwprintz( w_title_and_entry, point( _startx + sx, _starty ), _underscore_color, std::string( l,
-                       '_' ) );
+                    '_' ) );
         }
     }
     if( !edit.empty() ) {
@@ -456,7 +456,7 @@ const std::string &string_input_popup::query_string( const bool loop, const bool
             _canceled = true;
             return _text;
         } else if( action == "TEXT.CONFIRM" || ( action == "TEXT.RIGHT" && !( edit.empty() &&
-                   _position + 1 <= static_cast<int>( ret.size() ) ) ) ) {
+                _position + 1 <= static_cast<int>( ret.size() ) ) ) ) {
             add_to_history( ret.str() );
             _confirmed = true;
             _text = ret.str();

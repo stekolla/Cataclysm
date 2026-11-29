@@ -27,7 +27,7 @@ static std::string get_achievements_text( const achievements_tracker &achievemen
     std::vector<const achievement *> valid_achievements = achievements.valid_achievements();
     valid_achievements.erase(
         std::remove_if( valid_achievements.begin(), valid_achievements.end(),
-    [&]( const achievement * a ) {
+                        [&]( const achievement * a ) {
         return achievements.is_hidden( a );
     } ), valid_achievements.end() );
     using sortable_achievement =
@@ -35,7 +35,7 @@ static std::string get_achievements_text( const achievements_tracker &achievemen
     std::vector<sortable_achievement> sortable_achievements;
     std::transform( valid_achievements.begin(), valid_achievements.end(),
                     std::back_inserter( sortable_achievements ),
-    [&]( const achievement * ach ) {
+                    [&]( const achievement * ach ) {
         achievement_completion comp = achievements.is_completed( ach->id );
         return std::make_tuple( comp, ach->name().translated(), ach );
     } );

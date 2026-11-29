@@ -16,9 +16,10 @@ int format_float( char *buf, std::size_t size, const char *format, int precision
                   T value )
 {
 #ifdef FMT_FUZZ
-    if( precision > 100000 )
+    if( precision > 100000 ) {
         throw std::runtime_error(
             "fuzz mode - avoid large allocation inside snprintf" );
+    }
 #endif
     // Suppress the warning about nonliteral format string.
     int ( *snprintf_ptr )( char *, size_t, const char *, ... ) = FMT_SNPRINTF;
@@ -34,7 +35,7 @@ FMT_NOEXCEPT;
 // DEPRECATED! This function exists for ABI compatibility.
 template <typename Char>
 typename basic_format_context<std::back_insert_iterator<buffer<Char>>,
-         Char>::iterator
+                              Char>::iterator
          vformat_to( buffer<Char> &buf, basic_string_view<Char> format_str,
                      basic_format_args<basic_format_context<
                      std::back_insert_iterator<buffer<type_identity_t<Char>>>,

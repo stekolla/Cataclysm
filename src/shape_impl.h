@@ -281,7 +281,7 @@ class cone_factory : public shape_factory_impl
             std::shared_ptr<cylinder> cyl = std::make_shared<cylinder>( length - 1.0, 0.5 );
             // Offset to prevent it reaching backwards when rotated
             std::shared_ptr<shape_impl> offset_cyl = std::make_shared<offset_shape>( cyl,
-                    rl_vec3d( 0.0, -0.5, 0.0 ) );
+                rl_vec3d( 0.0, -0.5, 0.0 ) );
             auto mindist = std::make_shared<shape_min>( c, offset_cyl );
             auto mindist_minus_origin = std::make_shared<shape_exclude_circle>( mindist, 0.5 );
             rl_vec3d diff = end - start;
@@ -290,7 +290,7 @@ class cone_factory : public shape_factory_impl
             std::shared_ptr<rotate_z_shape> r = std::make_shared<rotate_z_shape>(
                                                     mindist_minus_origin, rotation_angle );
             std::shared_ptr<offset_shape> o = std::make_shared<offset_shape>( r,
-                                              rl_vec3d( start.x, start.y, start.z ) );
+                rl_vec3d( start.x, start.y, start.z ) );
             return std::make_shared<shape>( o, start.as_point() );
         }
 

@@ -613,11 +613,11 @@ struct make_event_helper<Type, std::index_sequence<I...>> {
         return event(
                    Type,
                    time,
-        std::map<std::string, cata_variant> { {
-                Spec::fields[I].first,
-                cata_variant::make<Spec::fields[I].second>( args )
-            } ...
-        } );
+                   std::map<std::string, cata_variant> { {
+            Spec::fields[I].first,
+            cata_variant::make<Spec::fields[I].second>( args )
+        } ...
+                                                       } );
     }
 };
 

@@ -52,7 +52,7 @@ void cata::detail::reg_requirement( sol::state &lua )
 
         DOC( "Check if requirements can be made with given inventory" );
         luna::set_fx( ut, "can_make_with_inventory",
-        []( const requirement_data & req, const inventory & inv ) -> bool {
+                      []( const requirement_data & req, const inventory & inv ) -> bool {
             return req.can_make_with_inventory( inv, return_true<item>, 1 );
         } );
 

@@ -448,8 +448,8 @@ void uilist::inputfilter()
     input_context ctxt = create_filter_input_context();
     filter_popup = std::make_unique<string_input_popup>();
     filter_popup->context( ctxt ).text( filter )
-    .max_length( 256 )
-    .window( window, point( 4, w_height - 1 ), w_width - 4 );
+        .max_length( 256 )
+        .window( window, point( 4, w_height - 1 ), w_width - 4 );
     ime_sentry sentry;
     do {
         ui_manager::redraw();
@@ -612,7 +612,7 @@ void uilist::setup()
         if( desc_enabled ) {
             const int min_desc_width = std::min( max_desc_width, std::max( w_width, descwidth_final ) - 4 );
             int descwidth = find_minimum_fold_width( footer_text.empty() ? entries[i].desc : footer_text,
-                            desc_lines, min_desc_width, max_desc_width );
+                desc_lines, min_desc_width, max_desc_width );
             descwidth += 4; // 2x border + 2x ' ' pad
             if( descwidth_final < descwidth ) {
                 descwidth_final = descwidth;
@@ -689,7 +689,7 @@ void uilist::setup()
         for( const uilist_entry &ent : entries ) {
             // -2 for borders, -2 for padding
             desc_lines = std::max<int>( desc_lines, foldstring( footer_text.empty() ? ent.desc : footer_text,
-                                        w_width - 4 ).size() );
+                w_width - 4 ).size() );
         }
         if( desc_lines <= 0 ) {
             desc_enabled = false;
@@ -766,17 +766,17 @@ void uilist::apply_scrollbar()
     }
 
     scrollbar()
-    .offset_x( sbside )
-    .offset_y( estart )
-    .content_size( fentries.size() )
-    .viewport_pos( vshift )
-    .viewport_size( vmax )
-    .border_color( border_color )
-    .arrow_color( border_color )
-    .slot_color( c_light_gray )
-    .bar_color( c_cyan_cyan )
-    .scroll_to_last( false )
-    .apply( window );
+        .offset_x( sbside )
+        .offset_y( estart )
+        .content_size( fentries.size() )
+        .viewport_pos( vshift )
+        .viewport_size( vmax )
+        .border_color( border_color )
+        .arrow_color( border_color )
+        .slot_color( c_light_gray )
+        .bar_color( c_cyan_cyan )
+        .scroll_to_last( false )
+        .apply( window );
 }
 
 /**

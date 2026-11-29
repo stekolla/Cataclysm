@@ -266,7 +266,7 @@ auto make_circle_shape( const zone_bounds &bounds, const bool border_only ) -> c
     const double center_x = static_cast<double>( bounds.min.x() + bounds.max.x() ) / 2.0;
     const double center_y = static_cast<double>( bounds.min.y() + bounds.max.y() ) / 2.0;
     const double radius = static_cast<double>( std::max( bounds.max.x() - bounds.min.x(),
-                          bounds.max.y() - bounds.min.y() ) ) / 2.0;
+        bounds.max.y() - bounds.min.y() ) ) / 2.0;
     const double outer_radius = radius + 1.0;
     const double inner_radius = border_only ? std::max( radius - 1.0, 0.0 ) : 0.0;
 
@@ -502,12 +502,12 @@ loot_options::query_loot_result loot_options::query_loot()
 {
     // Show the filter syntax inside the popup itself, so it stays visible while typing.
     string_input_popup()
-    .title( _( "Filter:" ) )
-    .description( item_filter_rules_text( item_filter_type::FILTER ) )
-    .width( 55 )
-    .identifier( "item_filter" )
-    .max_length( 256 )
-    .edit( mark );
+        .title( _( "Filter:" ) )
+        .description( item_filter_rules_text( item_filter_type::FILTER ) )
+        .width( 55 )
+        .identifier( "item_filter" )
+        .max_length( 256 )
+        .edit( mark );
     return changed;
 }
 
@@ -521,7 +521,7 @@ plot_options::query_seed_result plot_options::query_seed()
     } );
     auto &mgr = zone_manager::get_manager();
     const std::unordered_set<tripoint_abs_ms> &zone_src_set = mgr.get_near( zone_LOOT_SEEDS,
-            p.abs_pos(), 60 );
+        p.abs_pos(), 60 );
     for( const tripoint_abs_ms &elem : zone_src_set ) {
         auto elem_loc = abs_to_bub( elem );
         for( item * const &it : here.i_at( elem_loc ) ) {
@@ -736,10 +736,10 @@ std::optional<std::string> zone_manager::query_name( const std::string &default_
 {
     string_input_popup popup;
     popup
-    .title( _( "Zone name:" ) )
-    .width( 55 )
-    .text( default_name )
-    .query();
+        .title( _( "Zone name:" ) )
+        .width( 55 )
+        .text( default_name )
+        .query();
     if( popup.canceled() ) {
         return {};
     } else {
@@ -754,7 +754,7 @@ std::optional<zone_type_id> zone_manager::query_type() const
     std::copy( types.begin(), types.end(),
                std::back_inserter<std::vector<std::pair<zone_type_id, zone_type>>>( types_vec ) );
     std::sort( types_vec.begin(), types_vec.end(),
-    []( const std::pair<zone_type_id, zone_type> &lhs, const std::pair<zone_type_id, zone_type> &rhs ) {
+               []( const std::pair<zone_type_id, zone_type> &lhs, const std::pair<zone_type_id, zone_type> &rhs ) {
         return localized_compare( lhs.second.name(), rhs.second.name() );
     } );
 
@@ -1301,7 +1301,7 @@ void zone_manager::add( const std::string &name, const zone_type_id &type, const
     map &here = get_map();
     new_zone.set_dimension( here.get_bound_dimension() );
     if( const std::optional<vpart_reference> vp = here.veh_at( abs_to_bub(
-                start ) ).part_with_feature( "CARGO", false ) ) {
+            start ) ).part_with_feature( "CARGO", false ) ) {
         // TODO:Allow for loot zones on vehicles to be larger than 1x1
         if( start == end && query_yn( _( "Bind this zone to the cargo part here?" ) ) ) {
             // TODO: refactor zone options for proper validation code
@@ -1369,8 +1369,8 @@ auto zone_manager::remove_dimension_zones( const dimension_id &dim_id ) -> bool
     namespace ranges = std::ranges;
     using namespace std::views;
     auto remaining = zones |
-    filter( [&]( const auto & zone ) { return zone.get_dimension() != dim_id; } ) |
-    ranges::to<std::vector>();
+                     filter( [&]( const auto & zone ) { return zone.get_dimension() != dim_id; } ) |
+                     ranges::to<std::vector>();
     if( remaining.size() == zones.size() ) {
         return true;
     }
@@ -1489,7 +1489,7 @@ void zone_manager::deserialize( JsonIn &jsin )
 {
     jsin.read( zones );
     zones.erase( std::remove_if( zones.begin(), zones.end(),
-    [this]( const zone_data & it ) -> bool {
+                                 [this]( const zone_data & it ) -> bool {
         const zone_type_id zone_type = it.get_type();
         const bool is_valid = has_type( zone_type );
 
@@ -1497,7 +1497,7 @@ void zone_manager::deserialize( JsonIn &jsin )
 
         return !is_valid;
     } ),
-    zones.end() );
+                 zones.end() );
 }
 
 void zone_data::serialize( JsonOut &json ) const
@@ -1562,7 +1562,7 @@ void zone_data::deserialize( JsonIn &jsin )
 bool zone_manager::save_zones()
 {
     const auto saved = g->get_active_world()->write_to_player_file( ".zones.json",
-    [&]( std::ostream & fout ) {
+        [&]( std::ostream & fout ) {
         auto jsout = JsonOut( fout );
         serialize( jsout );
     }, _( "zones date" ) );
@@ -1610,7 +1610,7 @@ void zone_manager::revert_vzones()
     for( auto zone : removed_vzones ) {
         //Code is copied from add() to avoid yn query
         if( const std::optional<vpart_reference> vp = here.veh_at( abs_to_bub(
-                    zone.get_start_point() ) ).part_with_feature( "CARGO", false ) ) {
+                zone.get_start_point() ) ).part_with_feature( "CARGO", false ) ) {
             zone.set_is_vehicle( true );
             vp->vehicle().loot_zones.emplace( vp->mount(), zone );
             vp->vehicle().zones_dirty = false;

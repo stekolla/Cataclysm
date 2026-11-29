@@ -194,7 +194,7 @@ void Character::recalc_speed_bonus()
         }
         float temperature_speed_modifier = mutation_value( "temperature_speed_modifier" );
         temperature_speed_modifier += bonus_from_enchantments( temperature_speed_modifier,
-                                      enchantment_value_id( "BODYTEMP_SPEED" ) );
+            enchantment_value_id( "BODYTEMP_SPEED" ) );
         if( temperature_speed_modifier != 0 ) {
             const auto player_local_temp = units::to_fahrenheit( get_weather().get_temperature( abs_pos() ) );
             if( has_trait( trait_COLDBLOOD4 ) || player_local_temp < 65 ) {
@@ -265,7 +265,7 @@ void Character::process_turn()
     if( bio_portal_tap_linked && has_bionic( bionic_id( "bio_portal_tap" ) ) ) {
         constexpr int TAP_KJ_PER_TURN = 1;  // draw up to 1 kJ per turn from the grid
         auto *pt = active_tiles::furn_at<portal_tile>( bio_portal_tap_pos,
-                   MAPBUFFER_REGISTRY.get( bio_portal_tap_dim_id ) );
+            MAPBUFFER_REGISTRY.get( bio_portal_tap_dim_id ) );
         if( pt != nullptr && pt->linked ) {
             // Look up the grid at the portal position.
             if( auto *tracker = get_distribution_grid_tracker_for( bio_portal_tap_dim_id ) ) {
@@ -492,7 +492,7 @@ void Character::process_one_effect( effect &it, bool is_new )
         mod = 1;
         if( is_new || it.activated( calendar::turn, "HUNGER", val, reduced, mod ) ) {
             mod_stored_kcal( -10 * bound_mod_to_vals( ( max_stored_kcal() - get_stored_kcal() ) / 10,
-                             val, it.get_max_val( "HUNGER", reduced ), it.get_min_val( "HUNGER", reduced ) ) );
+                    val, it.get_max_val( "HUNGER", reduced ), it.get_min_val( "HUNGER", reduced ) ) );
         }
     }
 
@@ -524,8 +524,8 @@ void Character::process_one_effect( effect &it, bool is_new )
         mod = 1;
         if( is_new || it.activated( calendar::turn, "SLEEPDEBT", val, reduced, mod ) ) {
             mod_sleep_deprivation( bound_mod_to_vals( get_sleep_deprivation(), val, it.get_max_val( "SLEEPDEBT",
-                                   reduced ),
-                                   it.get_min_val( "SLEEPDEBT", reduced ) ) );
+                    reduced ),
+                    it.get_min_val( "SLEEPDEBT", reduced ) ) );
         }
     }
 
@@ -899,14 +899,14 @@ void Character::reset_stats()
     {
         ZoneScopedN( "enchantment_stat_bonuses" );
         mod_str_bonus( enchantment_cache->calc_bonus( enchantment_value_id( "STRENGTH" ), get_str_base(),
-                       true ) );
+                true ) );
         mod_dex_bonus( enchantment_cache->calc_bonus( enchantment_value_id( "DEXTERITY" ), get_dex_base(),
-                       true ) );
+                true ) );
         mod_per_bonus( enchantment_cache->calc_bonus( enchantment_value_id( "PERCEPTION" ), get_per_base(),
-                       true ) );
+                true ) );
         mod_int_bonus( enchantment_cache->calc_bonus( enchantment_value_id( "INTELLIGENCE" ),
-                       get_int_base(),
-                       true ) );
+                get_int_base(),
+                true ) );
     }
     mod_num_dodges_bonus( enchantment_cache->calc_bonus(
                               enchantment_value_id( "BONUS_DODGE" ),
@@ -1210,7 +1210,7 @@ void do_pause( Character &who )
             }, true );
         } else if( here.has_flag( "SWIMMABLE", who.bub_pos() ) ) {
             who.drench( 40, { { bodypart_str_id( "foot_l" ), bodypart_str_id( "foot_r" ), bodypart_str_id( "leg_l" ), bodypart_str_id( "leg_r" ) } },
-            false );
+                        false );
         }
     }
 

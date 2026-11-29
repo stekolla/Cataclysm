@@ -40,7 +40,7 @@ void cata::detail::reg_spell_type( sol::state &lua )
 
         // The string conversion function references this object's str_id.
         luna::set_fx( ut, sol::meta_function::to_string,
-        []( const UT_CLASS & id ) -> std::string { return string_format( "%s[%s]", luna::detail::luna_traits<UT_CLASS>::name, id.id.c_str() ); } );
+                      []( const UT_CLASS & id ) -> std::string { return string_format( "%s[%s]", luna::detail::luna_traits<UT_CLASS>::name, id.id.c_str() ); } );
 
         SET_MEMB_RO( id );
         DOC( "The name of the primary effect this spell will enact." );
@@ -90,7 +90,7 @@ void cata::detail::reg_spell_type( sol::state &lua )
 
         DOC( "Other spells cast by this spell." );
         luna::set_fx( ut, "additional_spells",
-        []( const UT_CLASS & spid ) -> std::vector<fake_spell> { std::vector<fake_spell> rv = spid.additional_spells; return rv; } );
+                      []( const UT_CLASS & spid ) -> std::vector<fake_spell> { std::vector<fake_spell> rv = spid.additional_spells; return rv; } );
 
         DOC( "Returns a (long) list of every spell in the game." );
         SET_FX_T( get_all, const std::vector<spell_type> &() );
@@ -115,7 +115,7 @@ void cata::detail::reg_spell_fake( sol::state &lua )
         );
 
         luna::set_fx( ut, sol::meta_function::to_string,
-        []( const UT_CLASS & id ) -> std::string { return string_format( "%s[%s]", luna::detail::luna_traits<UT_CLASS>::name, id.id.c_str() ); } );
+                      []( const UT_CLASS & id ) -> std::string { return string_format( "%s[%s]", luna::detail::luna_traits<UT_CLASS>::name, id.id.c_str() ); } );
 
         SET_MEMB_RO( id );
 
@@ -234,8 +234,8 @@ void cata::detail::reg_known_magic( sol::state &lua )
         DOC( "Check if the character knows a specific spell by spell_id." );
         luna::set_fx( ut, "knows_spell",
                       sol::overload(
-        []( const UT_CLASS & km, const spell_id & sp ) -> bool { return km.knows_spell( sp ); },
-        []( const UT_CLASS & km ) -> bool { return km.knows_spell(); } ) );
+                          []( const UT_CLASS & km, const spell_id & sp ) -> bool { return km.knows_spell( sp ); },
+                          []( const UT_CLASS & km ) -> bool { return km.knows_spell(); } ) );
 
         DOC( "Learn a new spell. Requires a Character reference and spell_id. Optional force(boolean) parameter bypasses restrictions." );
         luna::set_fx( ut, "learn_spell",
@@ -279,7 +279,7 @@ void cata::detail::reg_known_magic( sol::state &lua )
 
         DOC( "Calculate the time in moves required for the character to memorize/learn a spell." );
         luna::set_fx( ut, "time_to_learn_spell",
-        []( const UT_CLASS & km, const Character & guy, const spell_id & sp ) -> int { return km.time_to_learn_spell( guy, sp ); } );
+                      []( const UT_CLASS & km, const Character & guy, const spell_id & sp ) -> int { return km.time_to_learn_spell( guy, sp ); } );
 
         DOC( "Whether casting ignores all distractions. Can be read and written." );
         SET_MEMB( casting_ignore );

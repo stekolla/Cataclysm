@@ -65,8 +65,8 @@ class basic_animation
         void popup() const {
             static_popup popup;
             popup
-            .wait_message( "%s", _( "Hang on a bit…" ) )
-            .on_top( true );
+                .wait_message( "%s", _( "Hang on a bit…" ) )
+                .on_top( true );
         }
         void draw() const {
             g->invalidate_main_ui_adaptor();
@@ -129,7 +129,7 @@ bool is_radius_visible( const tripoint_bub_ms &center, int radius )
 bool is_layer_visible( const std::map<tripoint_bub_ms, explosion_tile> &layer )
 {
     return std::ranges::any_of( layer,
-    []( const std::pair<tripoint_bub_ms, explosion_tile> &element ) {
+                                []( const std::pair<tripoint_bub_ms, explosion_tile> &element ) {
         return is_point_visible( element.first );
     } );
 }
@@ -159,7 +159,7 @@ void draw_explosion_curses( game &g, const tripoint_bub_ms &center, const int r,
 
     int frame = 0;
     shared_ptr_fast<game::draw_callback_t> explosion_cb =
-    make_shared_fast<game::draw_callback_t>( [&]() {
+        make_shared_fast<game::draw_callback_t>( [&]() {
         if( r == 0 ) {
             mvwputch( g.w_terrain, point( p.y(), p.x() ), col, '*' );
         }
@@ -214,7 +214,7 @@ void draw_custom_explosion_curses( game &g,
 
     auto last_layer_it = layers.begin();
     shared_ptr_fast<game::draw_callback_t> explosion_cb =
-    make_shared_fast<game::draw_callback_t>( [&]() {
+        make_shared_fast<game::draw_callback_t>( [&]() {
         for( auto it = layers.begin(); it != std::next( last_layer_it ); ++it ) {
             for( const auto &pr : *it ) {
                 // update tripoint in relation to top left corner of curses window
@@ -333,7 +333,7 @@ void explosion_handler::draw_explosion( const tripoint_bub_ms &p, const int r, c
 
     int i = 1;
     shared_ptr_fast<game::draw_callback_t> explosion_cb =
-    make_shared_fast<game::draw_callback_t>( [&]() {
+        make_shared_fast<game::draw_callback_t>( [&]() {
         // TODO: not xpos ypos?
         tilecontext->init_explosion( p, i, exp_name );
     } );
@@ -410,7 +410,7 @@ void explosion_handler::draw_custom_explosion( const tripoint_bub_ms &,
     const auto set_neighbors = [&]( const tripoint_bub_ms & pos,
                                     explosion_neighbors & ngh,
                                     explosion_neighbors here,
-    explosion_neighbors there ) {
+                                    explosion_neighbors there ) {
         if( ( ngh & here ) == N_NO_NEIGHBORS ) {
             auto other = neighbors.find( pos );
             if( other != neighbors.end() ) {
@@ -425,7 +425,7 @@ void explosion_handler::draw_custom_explosion( const tripoint_bub_ms &,
     const auto unset_neighbor = [&]( const tripoint_bub_ms & pos,
                                      const explosion_neighbors ngh,
                                      explosion_neighbors here,
-    explosion_neighbors there ) {
+                                     explosion_neighbors there ) {
         if( ( ngh & here ) != N_NO_NEIGHBORS ) {
             auto other = neighbors.find( pos );
             if( other != neighbors.end() ) {
@@ -487,7 +487,7 @@ void explosion_handler::draw_custom_explosion( const tripoint_bub_ms &,
     std::map<tripoint_bub_ms, explosion_tile> combined_layer;
 
     shared_ptr_fast<game::draw_callback_t> explosion_cb =
-    make_shared_fast<game::draw_callback_t>( [&]() {
+        make_shared_fast<game::draw_callback_t>( [&]() {
         tilecontext->init_custom_explosion_layer( combined_layer, exp_name );
     } );
     g->add_draw_callback( explosion_cb );
@@ -1123,9 +1123,9 @@ void draw_zones_curses( const catacurses::window &w, const zone_draw_options &op
         if( has_points )
         {
             const auto min_x = std::ranges::minmax_element( options.points, {}, [](
-                const tripoint_bub_ms & p ) { return p.x(); } );
+                    const tripoint_bub_ms & p ) { return p.x(); } );
             const auto min_y = std::ranges::minmax_element( options.points, {}, [](
-            const tripoint_bub_ms & p ) { return p.y(); } );
+                    const tripoint_bub_ms & p ) { return p.y(); } );
             return std::pair<point_bub_ms, point_bub_ms>( point_bub_ms( min_x.min->x(), min_y.min->y() ),
                     point_bub_ms( min_x.max->x(), min_y.max->y() ) );
         }
@@ -1372,7 +1372,7 @@ static void draw_cone_aoe_curses( const tripoint_bub_ms &, const bucketed_points
 
     auto it = waves.begin();
     shared_ptr_fast<game::draw_callback_t> wave_cb =
-    make_shared_fast<game::draw_callback_t>( [&]() {
+        make_shared_fast<game::draw_callback_t>( [&]() {
         // All the buckets up until now
         for( auto inner_it = waves.begin(); inner_it != std::next( it ); inner_it++ ) {
             for( const point_with_value &pr : *inner_it ) {
@@ -1436,7 +1436,7 @@ void draw_cone_aoe( const tripoint_bub_ms &origin, const std::map<tripoint_bub_m
     wave_animation anim;
 
     shared_ptr_fast<game::draw_callback_t> wave_cb =
-    make_shared_fast<game::draw_callback_t>( [&]() {
+        make_shared_fast<game::draw_callback_t>( [&]() {
         tilecontext->init_draw_cone_aoe( origin, combined_layer );
     } );
     g->add_draw_callback( wave_cb );
@@ -1448,8 +1448,8 @@ void draw_cone_aoe( const tripoint_bub_ms &origin, const std::map<tripoint_bub_m
         }
         combined_layer.insert( combined_layer.end(), layer.begin(), layer.end() );
         if( std::ranges::any_of( combined_layer,
-        []( const point_with_value & element ) {
-        return is_point_visible( tripoint_bub_ms( element.pt ) );
+                                 []( const point_with_value & element ) {
+            return is_point_visible( tripoint_bub_ms( element.pt ) );
         } ) ) {
             anim.progress();
         }

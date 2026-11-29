@@ -266,8 +266,8 @@ static auto pick_one_up( const pick_one_up_options &opts ) -> bool
     const bool note_item_favorite = loc->is_favorite;
     const std::string note_item_name = loc->display_name();
     const std::optional<tripoint_abs_omt> note_item_pos = note_item_favorite
-            ? get_note_pos_from_item( *loc )
-            : std::nullopt;
+        ? get_note_pos_from_item( *loc )
+        : std::nullopt;
 
     const std::optional<int> &quantity = selection.quantity;
     // If the faction would murder you on sight, we no longer care about stealing from them since it can't make things worse
@@ -319,7 +319,7 @@ static auto pick_one_up( const pick_one_up_options &opts ) -> bool
         } else if( !u.can_pick_weight( newloc->weight() + children_weight, false ) ) {
             if( !opts.autopickup ) {
                 const std::string &explain = string_format( _( "The %s is too heavy!" ),
-                                             newloc->display_name() );
+                    newloc->display_name() );
                 option = handle_problematic_pickup( *newloc, offered_swap, !children.empty(), explain );
                 did_prompt = true;
             } else {
@@ -328,7 +328,7 @@ static auto pick_one_up( const pick_one_up_options &opts ) -> bool
         } else if( newloc->is_bucket() && !newloc->is_container_empty() ) {
             if( !opts.autopickup ) {
                 const std::string &explain = string_format( _( "Can't stash %s while it's not empty" ),
-                                             newloc->display_name() );
+                    newloc->display_name() );
                 option = handle_problematic_pickup( *newloc, offered_swap, !children.empty(), explain );
                 did_prompt = true;
             } else {
@@ -337,7 +337,7 @@ static auto pick_one_up( const pick_one_up_options &opts ) -> bool
         } else if( !u.can_pick_volume( newloc->volume() + children_volume ) ) {
             if( !opts.autopickup ) {
                 const std::string &explain = string_format( _( "Not enough capacity to stash %s" ),
-                                             newloc->display_name() );
+                    newloc->display_name() );
                 option = handle_problematic_pickup( *newloc, offered_swap, !children.empty(), explain );
                 did_prompt = true;
             } else {
@@ -422,8 +422,8 @@ static auto pick_one_up( const pick_one_up_options &opts ) -> bool
                 const bool child_favorite = added.is_favorite;
                 const std::string child_note_name = added.display_name();
                 const std::optional<tripoint_abs_omt> child_note_pos = child_favorite
-                        ? get_note_pos_from_item( added )
-                        : std::nullopt;
+                    ? get_note_pos_from_item( added )
+                    : std::nullopt;
                 auto &pickup_entry = map_pickup[added.tname()];
                 pickup_entry.first = &added;
                 pickup_entry.second += added.count();
@@ -469,11 +469,11 @@ bool do_pickup( std::vector<pick_drop_selection> &targets, bool autopickup )
 
         // TODO: This invocation is very ugly, should get a proper structure or something
         problem = !pick_one_up( pick_one_up_options{ .selection = current_target,
-                                .got_water = got_water,
-                                .offered_swap = offered_swap,
-                                .map_pickup = map_pickup,
-                                .autopickup = autopickup,
-                                .preferred_option = std::nullopt } );
+            .got_water = got_water,
+            .offered_swap = offered_swap,
+            .map_pickup = map_pickup,
+            .autopickup = autopickup,
+            .preferred_option = std::nullopt } );
     }
 
     if( !map_pickup.empty() ) {
@@ -494,7 +494,7 @@ bool do_pickup( std::vector<pick_drop_selection> &targets, bool autopickup )
 }
 
 static std::vector<std::optional<size_t>> calculate_parents(
-        const std::vector<std::list<item_stack::iterator>> &stacked_here )
+    const std::vector<std::list<item_stack::iterator>> &stacked_here )
 {
     std::vector<std::optional<size_t>> parents( stacked_here.size() );
     if( !stacked_here.empty() ) {
@@ -529,7 +529,7 @@ std::vector<stacked_items> stack_for_pickup_ui( const
         std::vector<item_stack::iterator> &unstacked )
 {
     const std::pair<time_point, int> no_parent = std::make_pair(
-                calendar::before_time_starts, 0 );
+            calendar::before_time_starts, 0 );
     std::map<std::pair<time_point, int>, parent_child_check_t> parent_child_check;
     // First, we need to check which parent-child groups exist
     for( const item_stack::iterator &it : unstacked ) {
@@ -583,7 +583,7 @@ std::vector<stacked_items> stack_for_pickup_ui( const
 
         // Each sub-stack has to be sorted separately
         std::ranges::sort( restacked_children,
-        []( const std::list<item_stack::iterator> &lhs, const std::list<item_stack::iterator> &rhs ) {
+                           []( const std::list<item_stack::iterator> &lhs, const std::list<item_stack::iterator> &rhs ) {
             return **lhs.front() < **rhs.front();
         } );
         restacked_with_parents.emplace_back( stacked_items{ pr.second.parent, restacked_children } );
@@ -591,7 +591,7 @@ std::vector<stacked_items> stack_for_pickup_ui( const
 
     // Sorting by parent is a bit arbitrary (parent-less go last) - sort by count?
     std::ranges::sort( restacked_with_parents,
-    []( const stacked_items & lhs, stacked_items & rhs ) {
+                       []( const stacked_items & lhs, stacked_items & rhs ) {
         return lhs.parent.has_value() && ( !rhs.parent.has_value() || **lhs.parent < **rhs.parent );
     } );
 
@@ -636,8 +636,8 @@ auto pick_up_from_items( const std::vector<item_stack::iterator> &here, const in
     // Not many items, just grab them
     if( static_cast<int>( here.size() ) <= min && min != -1 ) {
         g->u.assign_activity( std::make_unique<player_activity>( std::make_unique<pickup_activity_actor>(
-        std::vector<pickup::pick_drop_selection> { { *here.front(), std::nullopt, {} } },
-        starting_pos ) ) );
+                    std::vector<pickup::pick_drop_selection> { { *here.front(), std::nullopt, {} } },
+                    starting_pos ) ) );
         return;
     }
 
@@ -838,7 +838,7 @@ auto pick_up_from_items( const std::vector<item_stack::iterator> &here, const in
                         //Picking up none or all the cards in a stack
                         if( !getitem[true_it].pick || !getitem[true_it].count ) {
                             item_name = ( *stacked_here[true_it].front() )->display_money( stacked_here[true_it].size(),
-                                        charges_total );
+                                charges_total );
                         } else {
                             unsigned int charges = 0;
                             int item_count = getitem[true_it].count ? *getitem[true_it].count : 0;
@@ -875,28 +875,28 @@ auto pick_up_from_items( const std::vector<item_stack::iterator> &here, const in
                        ctxt.get_desc( "LEFT", 1 ) );
 
             center_print( w_pickup, maxitems + 1, c_light_gray, string_format( _( "[%s] Help" ),
-                          ctxt.get_desc( "HELP_KEYBINDINGS", 1 ) ) );
+                    ctxt.get_desc( "HELP_KEYBINDINGS", 1 ) ) );
 
             right_print( w_pickup, maxitems + 1, 0, c_light_gray, string_format( _( "[%s] Mark" ),
-                         ctxt.get_desc( "RIGHT", 1 ) ) );
+                    ctxt.get_desc( "RIGHT", 1 ) ) );
 
             mvwprintw( w_pickup, point( 0, maxitems + 2 ), _( "[%s] Prev" ),
                        ctxt.get_desc( "PREV_TAB", 1 ) );
 
             center_print( w_pickup, maxitems + 2, c_light_gray, string_format( _( "[%s] All" ),
-                          ctxt.get_desc( "SELECT_ALL", 1 ) ) );
+                    ctxt.get_desc( "SELECT_ALL", 1 ) ) );
 
             right_print( w_pickup, maxitems + 2, 0, c_light_gray, string_format( _( "[%s] Next" ),
-                         ctxt.get_desc( "NEXT_TAB", 1 ) ) );
+                    ctxt.get_desc( "NEXT_TAB", 1 ) ) );
 
             const std::string fmted_weight_predict = colorize(
-                        string_format( "%.1f", round_up( convert_weight( weight_predict ), 1 ) ),
-                        weight_predict > g->u.weight_capacity() ? c_red : c_white );
+                    string_format( "%.1f", round_up( convert_weight( weight_predict ), 1 ) ),
+                    weight_predict > g->u.weight_capacity() ? c_red : c_white );
             const std::string fmted_weight_capacity = string_format(
-                        "%.1f", round_up( convert_weight( g->u.weight_capacity() ), 1 ) );
+                    "%.1f", round_up( convert_weight( g->u.weight_capacity() ), 1 ) );
             const std::string fmted_volume_predict = colorize(
-                        format_volume( volume_predict ),
-                        volume_predict > g->u.volume_capacity() ? c_red : c_white );
+                    format_volume( volume_predict ),
+                    volume_predict > g->u.volume_capacity() ? c_red : c_white );
             const std::string fmted_volume_capacity = format_volume( g->u.volume_capacity() );
 
             trim_and_print( w_pickup, point_zero, pickupW, c_white,
@@ -975,9 +975,9 @@ auto pick_up_from_items( const std::vector<item_stack::iterator> &here, const in
                 new_filter = filter;
                 string_input_popup popup;
                 popup
-                .title( _( "Set filter" ) )
-                .width( 30 )
-                .edit( new_filter );
+                    .title( _( "Set filter" ) )
+                    .width( 30 )
+                    .edit( new_filter );
                 if( !popup.canceled() ) {
                     filter_changed = true;
                 }
@@ -1007,11 +1007,11 @@ auto pick_up_from_items( const std::vector<item_stack::iterator> &here, const in
                         auto direct_map_pickup = pickup_map{};
                         auto direct_target = direct_targets.front();
                         const auto handled = pick_one_up( pick_one_up_options{ .selection = direct_target,
-                                                          .got_water = direct_got_water,
-                                                          .offered_swap = direct_offered_swap,
-                                                          .map_pickup = direct_map_pickup,
-                                                          .autopickup = false,
-                                                          .preferred_option = preferred_option } );
+                            .got_water = direct_got_water,
+                            .offered_swap = direct_offered_swap,
+                            .map_pickup = direct_map_pickup,
+                            .autopickup = false,
+                            .preferred_option = preferred_option } );
                         if( !direct_map_pickup.empty() ) {
                             show_pickup_message( direct_map_pickup );
                         }
@@ -1096,7 +1096,7 @@ auto pick_up_from_items( const std::vector<item_stack::iterator> &here, const in
                     if( selected_stack.pick ) {
                         parent_stack.all_children_picked = std::ranges::all_of(
                                                                parent_stack.children,
-                        [&]( size_t child_index ) {
+                                                               [&]( size_t child_index ) {
                             return getitem[child_index].pick;
                         } );
                     } else {
@@ -1122,9 +1122,9 @@ auto pick_up_from_items( const std::vector<item_stack::iterator> &here, const in
                         // items available
                         string_input_popup popup;
                         popup
-                        .title( _( "Set filter" ) )
-                        .width( 30 )
-                        .edit( new_filter );
+                            .title( _( "Set filter" ) )
+                            .width( 30 )
+                            .edit( new_filter );
                         if( popup.canceled() ) {
                             new_filter = filter;
                             filter_changed = false;
@@ -1221,8 +1221,8 @@ auto pick_up_from_items( const std::vector<item_stack::iterator> &here, const in
 
     std::vector<pickup::pick_drop_selection> targets = pickup::optimize_pickup( locations, quantities );
     g->u.assign_activity( std::make_unique<player_activity>( std::make_unique<pickup_activity_actor>
-                          ( targets,
-                            starting_pos ) ) );
+            ( targets,
+              starting_pos ) ) );
     if( min == -1 ) {
         // Auto pickup will need to auto resume since there can be several of them on the stack.
         g->u.activity->auto_resume = true;
@@ -1249,7 +1249,7 @@ auto pickup::pick_up( const tripoint_bub_ms &p, int min, from_where get_items_fr
             const auto map_has_items = g->m.has_items( p );
             if( veh_has_items && map_has_items ) {
                 auto amenu = uilist( _( "Get items from where?" ), { _( "Get items from vehicle cargo" ),
-                                     _( "Get items on the ground" )
+                    _( "Get items on the ground" )
                                                                    } );
                 if( amenu.ret == UILIST_CANCEL ) {
                     return;

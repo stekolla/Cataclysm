@@ -12,7 +12,7 @@ void cata::detail::reg_perk( sol::state &lua )
 {
 #define UT_CLASS perk
     sol::usertype<perk> ut = luna::new_usertype<perk>( lua, luna::no_bases,
-                             luna::no_constructor );
+        luna::no_constructor );
     SET_MEMB( id );
     SET_FX( get_name );
     SET_FX( get_description );

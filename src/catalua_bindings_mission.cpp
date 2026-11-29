@@ -42,7 +42,7 @@ void cata::detail::reg_mission( sol::state &lua )
         SET_FX( has_target );
         DOC( "Returns the target of the mission as absolute overmap terrain coordinates." );
         luna::set_fx( ut, "get_target_point",
-        []( const mission & m ) -> tripoint_abs_omt {
+                      []( const mission & m ) -> tripoint_abs_omt {
             return m.get_target();
         } );
         // as far as i can tell, there's no reason to include the base mission_type. we already MissionTypeIdRaw and Mission covers the rest
@@ -81,25 +81,25 @@ void cata::detail::reg_mission( sol::state &lua )
         SET_FX( step_complete );
         DOC( "Returns true if the mission goal has been completed (optionally checked against given NPC ID)." );
         luna::set_fx( ut, "is_complete",
-        []( const mission & m, sol::optional<character_id> npc_id ) -> bool {
+                      []( const mission & m, sol::optional<character_id> npc_id ) -> bool {
             return m.is_complete( npc_id.value_or( character_id() ) );
         } );
 
         DOC( "Assigns this mission to the given avatar." );
         luna::set_fx( ut, "assign",
-        []( mission & m, avatar & u ) -> void {
+                      []( mission & m, avatar & u ) -> void {
             m.assign( u );
         } );
 
         DOC( "Reserves a new mission of the given type for the specified NPC. Returns the new mission." );
         luna::set_fx( ut, "reserve_new",
-        []( const mission_type_id & type, const character_id & npc_id ) -> mission * {
+                      []( const mission_type_id & type, const character_id & npc_id ) -> mission * {
             return mission::reserve_new( type, npc_id );
         } );
 
         DOC( "Reserves a random mission at the specified origin and position for the given NPC. Returns the new mission." );
         luna::set_fx( ut, "reserve_random",
-        []( mission_origin origin, const tripoint_abs_omt & p, const character_id & npc_id ) -> mission * {
+                      []( mission_origin origin, const tripoint_abs_omt & p, const character_id & npc_id ) -> mission * {
             return mission::reserve_random( origin, p, npc_id );
         } );
 
@@ -188,7 +188,7 @@ void cata::detail::reg_mission_type( sol::state &lua )
 
         DOC( "Returns a random mission type ID at the specified origin and overmap tile position." );
         luna::set_fx( ut, "get_random_mission_id",
-        []( mission_origin origin, const tripoint_abs_omt & p ) -> mission_type_id {
+                      []( mission_origin origin, const tripoint_abs_omt & p ) -> mission_type_id {
             return mission_type::get_random_id( origin, p );
         } );
 

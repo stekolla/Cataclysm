@@ -408,7 +408,7 @@ std::vector<std::string> get_files_from_path( const std::string &pattern,
         const std::string &root_path, const bool recursive_search, const bool match_extension )
 {
     return find_file_if_bfs( root_path, recursive_search, [&]( const dirent & entry,
-    const std::string &, bool ) {
+            const std::string &, bool ) {
         return name_contains( entry, pattern, match_extension );
     } );
 }
@@ -418,7 +418,7 @@ std::vector<std::string> get_files_from_path_exclude( const std::string &pattern
         const bool recursive_search, const bool match_extension )
 {
     return find_file_if_bfs( root_path, recursive_search, [&]( const dirent & entry,
-    const std::string & full, bool ) {
+            const std::string & full, bool ) {
         return name_contains( entry, pattern, match_extension ) &&
                !full.contains( exclude_path_pattern );
     } );
@@ -439,7 +439,7 @@ std::vector<std::string> get_directories_with( const std::string &pattern,
     }
 
     auto files = find_file_if_bfs( root_path, recursive_search, [&]( const dirent & entry,
-    const std::string &, bool ) {
+        const std::string &, bool ) {
         return name_contains( entry, pattern, true );
     } );
 
@@ -471,7 +471,7 @@ std::vector<std::string> get_directories_with( const std::vector<std::string> &p
     const auto ext_end = std::end( patterns );
 
     auto files = find_file_if_bfs( root_path, recursive_search, [&]( const dirent & entry,
-    const std::string &, bool ) {
+        const std::string &, bool ) {
         return std::any_of( ext_beg, ext_end, [&]( const std::string & ext ) {
             return name_contains( entry, ext, true );
         } );
@@ -491,7 +491,7 @@ std::vector<std::string> get_directories_with( const std::vector<std::string> &p
 bool copy_file( const std::string &source_path, const std::string &dest_path )
 {
     cata_ifstream source_stream = std::move( cata_ifstream().mode( cata_ios_mode::binary ).open(
-                                      source_path ) );
+            source_path ) );
     if( !source_stream.is_open() ) {
         return false;
     }
@@ -509,7 +509,7 @@ std::string ensure_valid_file_name( const std::string &file_name )
     // do any replacement in the file name, if needed.
     std::string new_file_name = file_name;
     std::transform( new_file_name.begin(), new_file_name.end(),
-    new_file_name.begin(), [&]( const char c ) {
+                    new_file_name.begin(), [&]( const char c ) {
         if( invalid_chars.find( c ) != std::string::npos ) {
             return replacement_char;
         }

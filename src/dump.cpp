@@ -153,7 +153,7 @@ bool game::dump_stats( const std::string &what, dump_mode mode,
                 std::transform( e->gun->valid_mod_locations.begin(),
                                 e->gun->valid_mod_locations.end(),
                                 std::inserter( locations, locations.begin() ),
-                []( const std::pair<gunmod_location, int> &q ) {
+                                []( const std::pair<gunmod_location, int> &q ) {
                     return q.first.name();
                 } );
             }
@@ -166,7 +166,7 @@ bool game::dump_stats( const std::string &what, dump_mode mode,
             std::vector<std::string> r;
             r.push_back( obj.tname( 1, false ) );
             r.push_back( !obj.ammo_types().empty() ? enumerate_as_string( obj.ammo_types().begin(),
-            obj.ammo_types().end(), []( const ammotype & at ) {
+                    obj.ammo_types().end(), []( const ammotype & at ) {
                 return at.str();
             }, enumeration_conjunction::none ) : "" );
             r.push_back( std::to_string( obj.volume() / units::legacy_volume_factor ) );
@@ -211,7 +211,7 @@ bool game::dump_stats( const std::string &what, dump_mode mode,
         recipe_subset dict;
         for( const auto &r : recipe_dict ) {
             if( opts.empty() || std::ranges::any_of( opts, [&r]( const std::string & s ) {
-            if( r.second.skill_used == skill_id( s ) && r.second.difficulty > 0 ) {
+                if( r.second.skill_used == skill_id( s ) && r.second.difficulty > 0 ) {
                     return true;
                 }
                 const auto iter = r.second.required_skills.find( skill_id( s ) );
@@ -224,7 +224,7 @@ bool game::dump_stats( const std::string &what, dump_mode mode,
         // only consider skills that are required by at least one recipe
         std::vector<Skill> sk;
         std::copy_if( Skill::skills.begin(), Skill::skills.end(),
-        std::back_inserter( sk ), [&dict]( const Skill & s ) {
+                      std::back_inserter( sk ), [&dict]( const Skill & s ) {
             return std::ranges::any_of( dict, [&s]( const recipe * r ) {
                 return r->skill_used == s.ident() ||
                        r->required_skills.contains( s.ident() );
@@ -272,7 +272,7 @@ bool game::dump_stats( const std::string &what, dump_mode mode,
             r.push_back( std::to_string( veh_fueled.coeff_rolling_drag() ) );
             r.push_back( std::to_string( veh_fueled.static_drag( false ) ) );
             r.push_back( std::to_string( static_cast<int>( 50 *
-                                         veh_fueled.k_traction( veh_fueled.wheel_area() ) ) ) );
+                    veh_fueled.k_traction( veh_fueled.wheel_area() ) ) ) );
             rows.push_back( r );
         };
         for( auto &e : vehicle_prototype::get_all() ) {
@@ -307,7 +307,7 @@ bool game::dump_stats( const std::string &what, dump_mode mode,
 
     if( scol >= 0 ) {
         std::sort( rows.begin(), rows.end(), [&scol]( const std::vector<std::string> &lhs,
-        const std::vector<std::string> &rhs ) {
+                const std::vector<std::string> &rhs ) {
             return localized_compare( lhs[ scol ], rhs[ scol ] );
         } );
     }

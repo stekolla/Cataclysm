@@ -378,7 +378,7 @@ class JsonIn
         /// Overload for game objects
         template<typename T>
         auto read( detached_ptr<T> &out, bool throw_on_error = false ) -> decltype( T::spawn( *this ),
-                true ) {
+            true ) {
             try {
                 out = T::spawn( *this );
                 return true;
@@ -444,7 +444,7 @@ class JsonIn
         // array ~> vector, deque, list
         template < typename T>
         auto read( T &v, bool throw_on_error = false ) -> decltype( v.front(),
-                true ) requires( !std::is_same_v<void, typename T::value_type> ) {
+            true ) requires( !std::is_same_v<void, typename T::value_type> ) {
             if( !test_array() ) {
                 return error_or_false( throw_on_error, "Expected json array" );
             }

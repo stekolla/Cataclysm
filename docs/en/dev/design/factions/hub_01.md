@@ -20,19 +20,19 @@ Hub 01 should feel like a functioning scientific institution adapting to extraor
 
 ## Established foundation
 
-| Established content | Source and qualification |
-| --- | --- |
-| Hub 01 consists of the surviving staff of a pre-Cataclysm research laboratory. | [`robofac` faction definition](../../../../../data/json/npcs/factions.json). Its complete original mandate is not established. |
-| Hub 01 personnel rarely leave their laboratory and rely on robotics and advanced technology to survive. | Same faction definition. Existing field research demonstrates that this isolation is not absolute. |
-| The Ancillia are a loose association of traders, mercenaries, scouts, and other skilled survivors working on Hub 01's behalf. | [`robofac_auxiliaries` faction definition](../../../../../data/json/npcs/factions.json). Members have their own reasons for cooperating. |
-| Hub 01 initially restricts access to its facilities and requires the player to demonstrate their usefulness before allowing trade. | [Intercom dialogue and missions](../../../../../data/json/npcs/robofac/NPC_ROBOFAC_INTERCOM.json). |
-| Existing research involves robotics, artificial intelligence, cybernetic memory storage, and photonics. | Intercom missions. These establish particular research activities, not the institution's complete capabilities. |
-| Hub 01 has lost scientific personnel and important research assets. | The missions concerning Dr. Prado's field test and the deceased head of AI research. |
-| Hub 01 has historical connections to XEDRA and federal research operations. | The intercom's account of government evacuation efforts. This does not establish current Old Guard authority over Hub 01. |
-| The institution has dedicated security personnel and leadership. | [Ulysses Rourke](../../../../../data/json/npcs/robofac/NPC_Ulysses_Rourke.json) and other security NPC definitions. |
-| Hub 01 uses its own currency and compensates external contractors. | `RobofacCoin` and existing mission rewards. |
-| Free Merchant caravaneers supply Hub 01 with food from surrounding communities. | [Hub 01 caravaneer dialogue](../../../../../data/json/npcs/robofac/ROBOFAC_SURFACE_FREEMERCHANT.json). |
-| External contractors possess limited knowledge of Hub 01's internal activities and have their own perspectives on the institution. | [Hub mercenary dialogue](../../../../../data/json/npcs/robofac/NPC_ROBOFAC_MERC_1.json). |
+| Established content                                                                                                                | Source and qualification                                                                                                                 |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Hub 01 consists of the surviving staff of a pre-Cataclysm research laboratory.                                                     | [`robofac` faction definition](../../../../../data/json/npcs/factions.json). Its complete original mandate is not established.           |
+| Hub 01 personnel rarely leave their laboratory and rely on robotics and advanced technology to survive.                            | Same faction definition. Existing field research demonstrates that this isolation is not absolute.                                       |
+| The Ancillia are a loose association of traders, mercenaries, scouts, and other skilled survivors working on Hub 01's behalf.      | [`robofac_auxiliaries` faction definition](../../../../../data/json/npcs/factions.json). Members have their own reasons for cooperating. |
+| Hub 01 initially restricts access to its facilities and requires the player to demonstrate their usefulness before allowing trade. | [Intercom dialogue and missions](../../../../../data/json/npcs/robofac/NPC_ROBOFAC_INTERCOM.json).                                       |
+| Existing research involves robotics, artificial intelligence, cybernetic memory storage, and photonics.                            | Intercom missions. These establish particular research activities, not the institution's complete capabilities.                          |
+| Hub 01 has lost scientific personnel and important research assets.                                                                | The missions concerning Dr. Prado's field test and the deceased head of AI research.                                                     |
+| Hub 01 has historical connections to XEDRA and federal research operations.                                                        | The intercom's account of government evacuation efforts. This does not establish current Old Guard authority over Hub 01.                |
+| The institution has dedicated security personnel and leadership.                                                                   | [Ulysses Rourke](../../../../../data/json/npcs/robofac/NPC_Ulysses_Rourke.json) and other security NPC definitions.                      |
+| Hub 01 uses its own currency and compensates external contractors.                                                                 | `RobofacCoin` and existing mission rewards.                                                                                              |
+| Free Merchant caravaneers supply Hub 01 with food from surrounding communities.                                                    | [Hub 01 caravaneer dialogue](../../../../../data/json/npcs/robofac/ROBOFAC_SURFACE_FREEMERCHANT.json).                                   |
+| External contractors possess limited knowledge of Hub 01's internal activities and have their own perspectives on the institution. | [Hub mercenary dialogue](../../../../../data/json/npcs/robofac/NPC_ROBOFAC_MERC_1.json).                                                 |
 
 ## Origins and membership
 
@@ -44,15 +44,15 @@ The [shared world timeline](../world_timeline.md) places the normal narrative st
 
 The institution's membership should reflect the variety of people necessary to operate a research facility.
 
-| Background | Likely contribution | Narrative implications |
-| --- | --- | --- |
-| Research scientists | Specialized scientific knowledge, experimentation, analysis | May remain committed to previous research or see the collapse as requiring entirely different priorities. |
-| Engineers and technical specialists | Robotics, cybernetics, electronics, equipment development and maintenance | Must reconcile sophisticated technical requirements with limited materials and manufacturing capabilities. |
-| Laboratory technicians | Equipment operation, experimental procedures, practical technical knowledge | Their experience may be indispensable even when they lack the status of senior researchers. |
-| Infrastructure and support personnel | Power, ventilation, communications, maintenance, food, and other essential services | Understand the practical dependencies that make continued scientific work possible. |
-| Administrators and logistical personnel | Resource allocation, procurement, coordination, institutional continuity | Must balance competing research and operational needs. |
-| Security personnel | Facility protection, access control, risk management | Responsible for protecting people and technologies that may be difficult or impossible to replace. |
-| Ancillia and external specialists | Recovery operations, scouting, trade, transport, and other external work | Cooperate for compensation, technological access, personal relationships, or their own ambitions. |
+| Background                              | Likely contribution                                                                 | Narrative implications                                                                                     |
+| --------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Research scientists                     | Specialized scientific knowledge, experimentation, analysis                         | May remain committed to previous research or see the collapse as requiring entirely different priorities.  |
+| Engineers and technical specialists     | Robotics, cybernetics, electronics, equipment development and maintenance           | Must reconcile sophisticated technical requirements with limited materials and manufacturing capabilities. |
+| Laboratory technicians                  | Equipment operation, experimental procedures, practical technical knowledge         | Their experience may be indispensable even when they lack the status of senior researchers.                |
+| Infrastructure and support personnel    | Power, ventilation, communications, maintenance, food, and other essential services | Understand the practical dependencies that make continued scientific work possible.                        |
+| Administrators and logistical personnel | Resource allocation, procurement, coordination, institutional continuity            | Must balance competing research and operational needs.                                                     |
+| Security personnel                      | Facility protection, access control, risk management                                | Responsible for protecting people and technologies that may be difficult or impossible to replace.         |
+| Ancillia and external specialists       | Recovery operations, scouting, trade, transport, and other external work            | Cooperate for compensation, technological access, personal relationships, or their own ambitions.          |
 
 These are character sources, not required roster slots. Hub 01 should contain people with different levels of education, professional status, practical competence, and commitment to the institution.
 
@@ -112,14 +112,14 @@ Do not give every scientist the same detached or arrogant personality. Hub 01's 
 
 ## Internal tensions
 
-| Pressure | Credible competing perspectives | Narrative implications |
-| --- | --- | --- |
-| Preservation versus advancement | Existing knowledge and equipment are irreplaceable; continued experimentation is necessary for scientific progress. | Decisions about which research and capabilities justify scarce resources. |
-| Isolation versus engagement | Restricted access protects the institution; cooperation provides resources, knowledge, and opportunities. | Differing attitudes toward contractors, recruitment, and external relationships. |
-| Research versus immediate survival | Scientific work may provide substantial future benefits; infrastructure and operational needs cannot be deferred indefinitely. | Competing priorities between research and support personnel. |
-| Technological control versus exchange | Advanced technology can be dangerous or difficult to replace; sharing or trading it can benefit the institution and others. | Questions about who should have access to particular capabilities. |
-| Scientific ambition versus ethical responsibility | Research may offer valuable discoveries while imposing risks on participants or others. | Disagreements over experimentation, acceptable risk, and practical applications. |
-| Institutional expertise versus external experience | Researchers possess specialized knowledge; contractors possess experience with conditions outside the facility. | Misunderstanding, cooperation, and growing mutual respect. |
+| Pressure                                           | Credible competing perspectives                                                                                                | Narrative implications                                                           |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Preservation versus advancement                    | Existing knowledge and equipment are irreplaceable; continued experimentation is necessary for scientific progress.            | Decisions about which research and capabilities justify scarce resources.        |
+| Isolation versus engagement                        | Restricted access protects the institution; cooperation provides resources, knowledge, and opportunities.                      | Differing attitudes toward contractors, recruitment, and external relationships. |
+| Research versus immediate survival                 | Scientific work may provide substantial future benefits; infrastructure and operational needs cannot be deferred indefinitely. | Competing priorities between research and support personnel.                     |
+| Technological control versus exchange              | Advanced technology can be dangerous or difficult to replace; sharing or trading it can benefit the institution and others.    | Questions about who should have access to particular capabilities.               |
+| Scientific ambition versus ethical responsibility  | Research may offer valuable discoveries while imposing risks on participants or others.                                        | Disagreements over experimentation, acceptable risk, and practical applications. |
+| Institutional expertise versus external experience | Researchers possess specialized knowledge; contractors possess experience with conditions outside the facility.                | Misunderstanding, cooperation, and growing mutual respect.                       |
 
 These are **narrative tensions, not predefined ideological parties**. A researcher may favor greater external cooperation in one situation and oppose it in another. Security personnel may recognize opportunities that scientists overlook.
 

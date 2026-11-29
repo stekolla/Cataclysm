@@ -106,8 +106,8 @@ auto cata::detail::reg_types( sol::state &lua ) -> void
         DOC( "String ids of the starting locations allowed by this scenario." );
         luna::set_fx( ut, "allowed_start_locations", []( const UT_CLASS & x ) -> std::vector<std::string> {
             return x.allowed_start_locations()
-            | std::views::transform( []( const start_location_id & loc ) { return loc.str(); } )
-            | std::ranges::to<std::vector<std::string>>();
+                   | std::views::transform( []( const start_location_id & loc ) { return loc.str(); } )
+                   | std::ranges::to<std::vector<std::string>>();
         } );
         DOC( "String id of the starting vehicle, or an empty string if the scenario has none." );
         luna::set_prop( ut, "starting_vehicle",
@@ -121,8 +121,8 @@ auto cata::detail::reg_types( sol::state &lua ) -> void
         luna::set_fx( ut, "permitted_professions", []( const UT_CLASS & x ) -> std::vector<std::string> {
             const auto profs = x.permitted_professions();
             return profs
-            | std::views::transform( []( const profession_id & prof ) { return prof.str(); } )
-            | std::ranges::to<std::vector<std::string>>();
+                   | std::views::transform( []( const profession_id & prof ) { return prof.str(); } )
+                   | std::ranges::to<std::vector<std::string>>();
         } );
         DOC( "Returns true if the scenario is blacklisted." );
         luna::set_prop( ut, "is_blacklisted", []( const UT_CLASS & x ) -> bool { return x.scen_is_blacklisted(); } );
@@ -150,7 +150,7 @@ auto cata::detail::reg_types( sol::state &lua ) -> void
         luna::set_fx( ut, "allowed_start", &UT_CLASS::allowed_start );
         DOC( "Monster groups surrounding the start: array of (mongroup_id, chance) pairs." );
         luna::set_fx( ut, "surround_groups",
-        []( const UT_CLASS & x ) -> std::vector<std::pair<mongroup_id, float>> {
+                      []( const UT_CLASS & x ) -> std::vector<std::pair<mongroup_id, float>> {
             return x.surround_groups() | std::ranges::to<std::vector<std::pair<mongroup_id, float>>>();
         } );
     }
@@ -248,7 +248,7 @@ auto cata::detail::reg_types( sol::state &lua ) -> void
         luna::set_fx( ut, "get_covered_parts", []( const UT_CLASS & c ) {
             auto ret = std::set<bodypart_id> {};
             std::ranges::transform( c.covers, std::inserter( ret, ret.end() ),
-            []( const bodypart_str_id & v ) -> bodypart_id {
+                                    []( const bodypart_str_id & v ) -> bodypart_id {
                 return bodypart_id( v );
             } );
             return ret;

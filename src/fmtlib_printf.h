@@ -567,16 +567,17 @@ OutputIt basic_printf_context<OutputIt, Char>::format()
         format_arg arg = get_arg( arg_index );
         // For d, i, o, u, x, and X conversion specifiers, if a precision is
         // specified, the '0' flag is ignored
-        if( specs.precision >= 0 && arg.is_integral() )
+        if( specs.precision >= 0 && arg.is_integral() ) {
             specs.fill[0] =
                 ' ';  // Ignore '0' flag for non-numeric types or if '-' present.
+        }
         if( specs.precision >= 0 && arg.type() == detail::type::cstring_type ) {
             auto str = visit_format_arg( detail::get_cstring<Char>(), arg );
             auto str_end = str + specs.precision;
             auto nul = std::find( str, str_end, Char() );
             arg = detail::make_arg<basic_printf_context>( basic_string_view<Char>(
-                        str,
-                        detail::to_unsigned( nul != str_end ? nul - str : specs.precision ) ) );
+                    str,
+                    detail::to_unsigned( nul != str_end ? nul - str : specs.precision ) ) );
         }
         if( specs.alt && visit_format_arg( detail::is_zero_int(), arg ) ) {
             specs.alt = false;
@@ -715,7 +716,7 @@ inline std::basic_string<Char> vsprintf(
 */
 template <typename S, typename... Args,
           typename Char = enable_if_t<detail::is_string<S>::value, char_t<S>>>
-                                      inline std::basic_string<Char> sprintf( const S &format, const Args &... args )
+inline std::basic_string<Char> sprintf( const S &format, const Args &... args )
 {
     using context = basic_printf_context_t<Char>;
     return vsprintf( to_string_view( format ), make_format_args<context>( args... ) );
@@ -745,7 +746,7 @@ inline int vfprintf(
  */
 template <typename S, typename... Args,
           typename Char = enable_if_t<detail::is_string<S>::value, char_t<S>>>
-                                      inline int fprintf( std::FILE *f, const S &format, const Args &... args )
+inline int fprintf( std::FILE *f, const S &format, const Args &... args )
 {
     using context = basic_printf_context_t<Char>;
     return vfprintf( f, to_string_view( format ),

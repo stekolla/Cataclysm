@@ -251,7 +251,7 @@ inline int fold_and_print( const catacurses::window &w, point begin,
                            const char *const mes, Args &&... args )
 {
     return fold_and_print( w, begin, width, base_color, string_format( mes,
-                           std::forward<Args>( args )... ) );
+            std::forward<Args>( args )... ) );
 }
 /**
  * Like @ref fold_and_print, but starts the output with the N-th line of the folded string.
@@ -581,7 +581,7 @@ std::string shortcut_text( nc_color shortcut_color, const std::string &fmt );
 // extra_resolution
 std::pair<std::string, nc_color> get_bar( float cur, float max, int width = 5,
         bool extra_resolution = true,
-const std::vector<nc_color> &colors = { c_green, c_light_green, c_yellow, c_light_red, c_red } );
+        const std::vector<nc_color> &colors = { c_green, c_light_green, c_yellow, c_light_red, c_red } );
 
 /**
  * @return Pair of a string containing the bar, and its color
@@ -784,8 +784,8 @@ void draw_tabs( const catacurses::window &, const std::vector<std::string> &tab_
 template<typename TabList, typename CurrentTab>
 void draw_tabs( const catacurses::window &w, const TabList &tab_list,
                 const CurrentTab &current_tab, int max_tab_width = -1 )
-requires std::is_same_v<CurrentTab,
-std::remove_const_t<typename TabList::value_type::first_type>> {
+    requires std::is_same_v<CurrentTab,
+                            std::remove_const_t<typename TabList::value_type::first_type>> {
     std::vector<std::string> tab_text;
     std::transform( tab_list.begin(), tab_list.end(), std::back_inserter( tab_text ),
                     []( const typename TabList::value_type & pair )
@@ -806,8 +806,8 @@ std::remove_const_t<typename TabList::value_type::first_type>> {
 template<typename TabList, typename TabKeys, typename CurrentTab>
 void draw_tabs( const catacurses::window &w, const TabList &tab_list, const TabKeys &keys,
                 const CurrentTab &current_tab, int max_tab_width = -1 )
-requires std::is_same_v<CurrentTab,
-std::remove_const_t<typename TabList::value_type::first_type>> {
+    requires std::is_same_v<CurrentTab,
+                            std::remove_const_t<typename TabList::value_type::first_type>> {
     std::vector<typename TabList::value_type> ordered_tab_list;
     for( const auto &key : keys )
     {

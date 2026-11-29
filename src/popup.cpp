@@ -84,9 +84,9 @@ query_popup &query_popup::default_color( const nc_color &d_color )
 }
 
 std::vector<std::vector<std::string>> query_popup::fold_query(
-                                       const std::string &category,
-                                       const std::vector<query_option> &options,
-                                       const int max_width, const int horz_padding )
+    const std::string &category,
+    const std::vector<query_option> &options,
+    const int max_width, const int horz_padding )
 {
     input_context ctxt( category );
 

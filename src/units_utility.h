@@ -34,7 +34,7 @@ units::angle normalize( units::angle, units::angle mod = 360_degrees );
 
 template<typename T, typename U>
 units::quantity<T, U> round_to_multiple_of( units::quantity<T, U> val, units::quantity<T, U> of )
-requires std::is_floating_point_v<T> {
+    requires std::is_floating_point_v<T> {
     int multiple = std::lround( val / of );
     return multiple * of;
 }

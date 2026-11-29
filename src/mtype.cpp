@@ -61,9 +61,9 @@ mtype::mtype()
     aggro_character = true;
 
     flags
-    .set( MF_HUMAN )
-    .set( MF_BONES )
-    .set( MF_LEATHER );
+        .set( MF_HUMAN )
+        .set( MF_BONES )
+        .set( MF_LEATHER );
 }
 
 std::string mtype::nname( unsigned int quantity ) const
@@ -282,7 +282,7 @@ void mtype::faction_display( catacurses::window &w, const point &top_left, const
     int y = 0;
     // Name & symbol
     trim_and_print( w, top_left + point( 2, y ), width, c_white, string_format( "%s  %s", colorize( sym,
-                    color ), nname() ) );
+            color ), nname() ) );
     y++;
     // Difficulty
     std::string diff_str;
@@ -305,7 +305,7 @@ void mtype::faction_display( catacurses::window &w, const point &top_left, const
     std::vector<std::string> origin_list =
         foldstring( string_format( "%s: %s", colorize( _( "Origin" ), c_white ),
                                    enumerate_as_string( src.begin(), src.end(),
-    []( const std::pair<mtype_id, mod_id> &source ) {
+                                       []( const std::pair<mtype_id, mod_id> &source ) {
         return string_format( "'%s'", source.second->name() );
     }, enumeration_conjunction::arrow ) ), width );
     for( const std::string &org : origin_list ) {
@@ -326,7 +326,7 @@ void mtype::faction_display( catacurses::window &w, const point &top_left, const
     // Species
     std::vector<std::string> species_list =
         foldstring( string_format( "%s: %s", colorize( _( "Species" ), c_white ),
-    enumerate_as_string( species_descriptions(), []( const std::string & sp ) {
+                                   enumerate_as_string( species_descriptions(), []( const std::string & sp ) {
         return colorize( sp, c_yellow );
     } ) ), width );
     for( const std::string &sp : species_list ) {

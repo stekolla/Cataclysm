@@ -395,7 +395,7 @@ std::string requirement_data::print_all_objs( const std::string &header,
         }
         std::vector<std::string> alternatives;
         std::transform( list.begin(), list.end(), std::back_inserter( alternatives ),
-        []( const T & t ) {
+                        []( const T & t ) {
             return t.to_string();
         } );
         std::sort( alternatives.begin(), alternatives.end(), localized_compare );
@@ -572,7 +572,7 @@ void requirement_data::finalize()
             return d.get_tools();
         } );
         inline_requirements<item_comp>( r.second.components,
-        []( const requirement_data & d ) -> const auto & {
+                                        []( const requirement_data & d ) -> const auto & {
             return d.get_components();
         } );
         // We're altering a vector of vectors, which SHOULD be safe, but better safe than sorry
@@ -703,12 +703,12 @@ std::vector<std::string> requirement_data::get_folded_tools_list( int width, nc_
     }
 
     std::vector<std::string> folded_qualities = get_folded_list( width, crafting_inv, return_true<item>,
-            qualities );
+        qualities );
     output_buffer.insert( output_buffer.end(), folded_qualities.begin(), folded_qualities.end() );
 
     std::vector<std::string> folded_tools = get_folded_list( width, crafting_inv, return_true<item>,
-                                            tools,
-                                            batch );
+        tools,
+        batch );
     output_buffer.insert( output_buffer.end(), folded_tools.begin(), folded_tools.end() );
     return output_buffer;
 }
@@ -750,8 +750,8 @@ bool requirement_data::has_comps( const inventory &crafting_inv,
         int UPS_charges_used = std::numeric_limits<int>::max();
         for( const auto &tool : set_of_tools ) {
             if( tool.has( crafting_inv, filter, batch, flags,
-            [ &UPS_charges_used ]( int charges ) {
-            UPS_charges_used = std::min( UPS_charges_used, charges );
+                          [ &UPS_charges_used ]( int charges ) {
+                UPS_charges_used = std::min( UPS_charges_used, charges );
             } ) ) {
                 tool.available = available_status::a_true;
             } else {
@@ -1148,7 +1148,7 @@ requirement_data requirement_data::disassembly_requirements() const
     // Remove duplicate qualities
     {
         const auto itr = std::unique( qualities.begin(), qualities.end(),
-        []( const quality_requirement & a, const quality_requirement & b ) {
+                                      []( const quality_requirement & a, const quality_requirement & b ) {
             return a.type == b.type;
         } );
         qualities.resize( std::distance( qualities.begin(), itr ) );
@@ -1156,14 +1156,14 @@ requirement_data requirement_data::disassembly_requirements() const
 
     // Remove empty variant sections
     ret.tools.erase( std::remove_if( ret.tools.begin(), ret.tools.end(),
-    []( const std::vector<tool_comp> &tcv ) {
+                                     []( const std::vector<tool_comp> &tcv ) {
         return tcv.empty();
     } ), ret.tools.end() );
     // Remove unrecoverable components
     ret.components.erase( std::remove_if( ret.components.begin(), ret.components.end(),
-    []( std::vector<item_comp> &cov ) {
+                                          []( std::vector<item_comp> &cov ) {
         cov.erase( std::remove_if( cov.begin(), cov.end(),
-        []( const item_comp & comp ) {
+                                   []( const item_comp & comp ) {
             //TODO!: Why are we constructing a fresh item exactly?
             return !comp.recoverable ||
                    item::spawn_temporary( comp.type )->has_flag( STATIC( flag_id( "UNRECOVERABLE" ) ) );
@@ -1197,7 +1197,7 @@ requirement_data requirement_data::continue_requirements( const std::vector<item
     // that we still have
     // We also need to consume whatever charges we use in case two requirements share a common type
     ret.components.erase( std::remove_if( ret.components.begin(), ret.components.end(),
-    [&craft_components]( std::vector<item_comp> &comps ) {
+                                          [&craft_components]( std::vector<item_comp> &comps ) {
         item_comp &comp = comps.front();
         if( item::count_by_charges( comp.type ) && comp.count > 0 ) {
             int qty = craft_components.charges_of( comp.type, comp.count );
@@ -1220,12 +1220,12 @@ requirement_data requirement_data::continue_requirements( const std::vector<item
 
 template<typename T, typename Accum>
 static std::vector<std::vector<T>> consolidate( std::vector<std::vector<T>> old_vec,
-                                const Accum &accum )
+        const Accum &accum )
 {
     const auto type_lt = []( const T & lhs, const T & rhs ) -> bool {
         //TODO change to use localized sorting
         return std::forward_as_tuple( lhs.type.str(), lhs.requirement )
-        < std::forward_as_tuple( rhs.type.str(), rhs.requirement );
+               < std::forward_as_tuple( rhs.type.str(), rhs.requirement );
     };
     // in order to simplify blueprint requirements, we merge a longer requirement
     // list into a shorter requirement list whose types are a subsequence of the
@@ -1236,7 +1236,7 @@ static std::vector<std::vector<T>> consolidate( std::vector<std::vector<T>> old_
         std::sort( old_inner.begin(), old_inner.end(), type_lt );
     }
     std::sort( old_vec.begin(), old_vec.end(),
-    [&type_lt]( const std::vector<T> &lhs, const std::vector<T> &rhs ) -> bool {
+               [&type_lt]( const std::vector<T> &lhs, const std::vector<T> &rhs ) -> bool {
         return std::lexicographical_compare( lhs.begin(), lhs.end(), rhs.begin(), rhs.end(),
                                              type_lt );
     } );
@@ -1294,7 +1294,7 @@ static std::vector<std::vector<T>> consolidate( std::vector<std::vector<T>> old_
 void requirement_data::consolidate()
 {
     qualities = ::consolidate( qualities,
-    []( const quality_requirement & lhs, const quality_requirement & rhs ) {
+                               []( const quality_requirement & lhs, const quality_requirement & rhs ) {
         quality_requirement ret = lhs;
         ret.count = std::max( ret.count, rhs.count );
         ret.level = std::max( ret.level, rhs.level );
@@ -1302,7 +1302,7 @@ void requirement_data::consolidate()
     } );
 
     tools = ::consolidate( tools,
-    []( const tool_comp & lhs, const tool_comp & rhs ) {
+                           []( const tool_comp & lhs, const tool_comp & rhs ) {
         tool_comp ret = lhs;
         if( ret.count < 0 && rhs.count < 0 ) {
             ret.count = std::min( ret.count, rhs.count );
@@ -1315,7 +1315,7 @@ void requirement_data::consolidate()
     } );
 
     components = ::consolidate( components,
-    []( const item_comp & lhs, const item_comp & rhs ) {
+                                []( const item_comp & lhs, const item_comp & rhs ) {
         item_comp ret = lhs;
         ret.count += rhs.count;
         return ret;
@@ -1421,7 +1421,7 @@ static void expand_item_in_reqs(
 
     std::vector<item_comp> this_requirement = to_expand[index];
     auto duplicate = std::find_if( this_requirement.begin(), this_requirement.end(),
-    [&]( const item_comp & c ) {
+                                   [&]( const item_comp & c ) {
         return c.type == leftover.type;
     } );
     if( duplicate == this_requirement.end() ) {
@@ -1483,7 +1483,7 @@ deduped_requirement_data::deduped_requirement_data( const requirement_data &in,
         for( size_t i = next.index + 1; i != next.components.size(); ++i ) {
             std::transform( next.components[i].begin(), next.components[i].end(),
                             std::inserter( later_itypes, later_itypes.end() ),
-            []( const item_comp & c ) {
+                            []( const item_comp & c ) {
                 return c.type;
             } );
         }
@@ -1492,7 +1492,7 @@ deduped_requirement_data::deduped_requirement_data( const requirement_data &in,
 
         auto first_duplicated = std::stable_partition(
                                     this_requirement.begin(), this_requirement.end(),
-        [&]( const item_comp & c ) {
+                                    [&]( const item_comp & c ) {
             return !later_itypes.contains( c.type );
         }
                                 );
@@ -1542,7 +1542,7 @@ bool deduped_requirement_data::can_make_with_inventory(
     int batch, cost_adjustment flags ) const
 {
     return std::any_of( alternatives().begin(), alternatives().end(),
-    [&]( const requirement_data & alt ) {
+                        [&]( const requirement_data & alt ) {
         return alt.can_make_with_inventory( crafting_inv, filter, batch, flags );
     } );
 }

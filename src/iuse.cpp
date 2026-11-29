@@ -509,7 +509,7 @@ static int alcohol( player &p, const item &it, const int strength )
                                            45_minutes ) - ( alc_strength( strength, 36_seconds, 1_minutes, 72_seconds ) * p.str_max );
     if( p.has_trait( trait_ALCMET ) ) {
         duration = alc_strength( strength, 6_minutes, 14_minutes, 18_minutes ) - ( alc_strength( strength,
-                   36_seconds, 1_minutes, 1_minutes ) * p.str_max );
+            36_seconds, 1_minutes, 1_minutes ) * p.str_max );
         // Metabolizing the booze improves the nutritional value;
         // might not be healthy, and still causes Thirst problems, though
         p.mod_stored_kcal( 10 * ( std::abs( it.get_comestible() ? it.type->comestible->stim : 0 ) ) );
@@ -895,7 +895,7 @@ int iuse::oxygen_bottle( player *p, item *it, bool, const tripoint_bub_ms & )
 {
     p->moves -= to_moves<int>( 10_seconds );
     p->add_msg_player_or_npc( m_neutral, string_format( _( "You breathe deeply from the %s" ),
-                              it->tname() ),
+            it->tname() ),
                               string_format( _( "<npcname> breathes from the %s" ),
                                       it->tname() ) );
     if( p->has_effect( effect_smoke ) ) {
@@ -1200,7 +1200,7 @@ static void marloss_common( player &p, item &it, const trait_id &current_color )
     }
 
     int marloss_count = std::count_if( mycus_colors.begin(), mycus_colors.end(),
-    [&p]( const std::pair<trait_id, add_type> &pr ) {
+                                       [&p]( const std::pair<trait_id, add_type> &pr ) {
         return p.has_trait( pr.first );
     } );
 
@@ -1454,8 +1454,8 @@ int iuse::petfood( player *p, item *it, bool, const tripoint_bub_ms & )
     }
 
     const std::optional<tripoint_bub_ms> pnt_ = choose_adjacent( string_format(
-                _( "Tame which animal with the %s?" ),
-                it->tname() ) );
+            _( "Tame which animal with the %s?" ),
+            it->tname() ) );
     if( !pnt_ ) {
         return 0;
     }
@@ -1679,8 +1679,8 @@ int iuse::remove_all_mods( player *p, item *, bool, const tripoint_bub_ms & )
         }
         return false;
     },
-    _( "Remove mods from tool?" ), 1,
-    _( "You don't have any modified tools." ) );
+                                   _( "Remove mods from tool?" ), 1,
+                                   _( "You don't have any modified tools." ) );
 
     if( !loc ) {
         add_msg( m_info, _( "Never mind." ) );
@@ -1690,7 +1690,7 @@ int iuse::remove_all_mods( player *p, item *, bool, const tripoint_bub_ms & )
     if( !loc->ammo_remaining() || avatar_funcs::unload_item( *p->as_avatar(), *loc ) ) {
         bool done = false;
         loc->contents.remove_top_items_with(
-        [&p, &done]( detached_ptr<item> &&e ) {
+            [&p, &done]( detached_ptr<item> &&e ) {
             if( !done && e->is_toolmod() && !e->is_irremovable() ) {
                 done = true;
                 add_msg( m_info, _( "You remove the %s from the tool." ), e->tname() );
@@ -1710,7 +1710,7 @@ int iuse::good_fishing_spot( const tripoint_bub_ms &pos )
     int fishable_locations = g->get_fishable_locations( 60, pos ).size();
     const oter_id &cur_omt =
         get_overmapbuffer( get_map().get_bound_dimension() ).ter( tripoint_abs_omt( project_to<coords::omt>(
-                    bub_to_abs( pos ) ) ) );
+                bub_to_abs( pos ) ) ) );
     std::string om_id = cur_omt.id().c_str();
     if( fishable_locations < 100 && !g->m.has_flag( "CURRENT", pos ) &&
         om_id.find( "river_" ) == std::string::npos && !cur_omt->is_lake() &&
@@ -1790,8 +1790,8 @@ int iuse::fishing_rod( player *p, item *it, bool, const tripoint_bub_ms & )
     const auto fishable_locations = g->get_fishable_locations( 60, *found );
     p->activity->coord_set.reserve( fishable_locations.size() );
     std::ranges::transform( fishable_locations, std::inserter( p->activity->coord_set,
-                            p->activity->coord_set.end() ),
-    []( const tripoint_bub_ms & pnt ) { return bub_to_abs( pnt ); } );
+            p->activity->coord_set.end() ),
+                            []( const tripoint_bub_ms & pnt ) { return bub_to_abs( pnt ); } );
     return 0;
 }
 
@@ -1885,10 +1885,10 @@ int iuse::fish_trap( player *p, item *it, bool t, const tripoint_bub_ms &pos )
             for( int i = 0; i < caught; i++ ) {
                 p->practice( skill_survival, rng( 4, 8 ) );
                 const std::vector<mtype_id> fish_group = MonsterGroupManager::GetMonstersFromGroup(
-                            GROUP_FISH );
+                        GROUP_FISH );
                 const mtype_id &fish_mon = random_entry_ref( fish_group );
                 g->m.add_item_or_charges( pos, item::make_corpse( fish_mon, it->birthday() + rng( 0_turns,
-                                          3_hours ) ) );
+                        3_hours ) ) );
             }
         }
         return 0;
@@ -2294,7 +2294,7 @@ int iuse::note_bionics( player *p, item *it, bool t, const tripoint_bub_ms &pos 
         if( !cbms.empty() ) {
             corpse->set_flag( flag_CBM_SCANNED );
             auto bionics_string = enumerate_as_string( cbms.begin(), cbms.end(),
-            []( const auto entry ) { return entry->type_name(); }, enumeration_conjunction::none );
+                []( const auto entry ) { return entry->type_name(); }, enumeration_conjunction::none );
             //~ %1 is corpse name, %2 is direction, %3 is bionic name
             p->add_msg_if_player( m_good, _( "A %1$s located %2$s contains %3$s." ),
                                   corpse->display_name().c_str(),
@@ -2345,7 +2345,7 @@ int iuse::hammer( player *p, item *it, bool, const tripoint_bub_ms & )
     };
 
     const std::optional<tripoint_bub_ms> pnt_ = choose_adjacent_highlight(
-                _( "Pry where?" ), _( "There is nothing to pry nearby." ), f, false );
+            _( "Pry where?" ), _( "There is nothing to pry nearby." ), f, false );
     if( !pnt_ ) {
         return 0;
     }
@@ -2361,8 +2361,8 @@ int iuse::hammer( player *p, item *it, bool, const tripoint_bub_ms & )
     } else {
         // pry action
         std::unique_ptr<player_activity> act = std::make_unique<player_activity>( ACT_PRY_NAILS,
-                                               to_moves<int>( 30_seconds ),
-                                               -1 );
+            to_moves<int>( 30_seconds ),
+            -1 );
         act->placement = bub_to_abs( pnt );
         p->assign_activity( std::move( act ) );
         return it->type->charges_to_use();
@@ -2390,8 +2390,8 @@ int iuse::crowbar( player *p, item *it, bool, const tripoint_bub_ms &pos )
     };
 
     const std::optional<tripoint_bub_ms> pnt_ = ( pos != p->bub_pos() ) ? pos :
-            choose_adjacent_highlight(
-                _( "Pry where?" ), _( "There is nothing to pry nearby." ), can_pry, false );
+        choose_adjacent_highlight(
+            _( "Pry where?" ), _( "There is nothing to pry nearby." ), can_pry, false );
     if( !pnt_ ) {
         return 0;
     }
@@ -2487,7 +2487,7 @@ int iuse::crowbar( player *p, item *it, bool, const tripoint_bub_ms &pos )
 
             /** @EFFECT_MECHANICS reduces chance of breaking window with crowbar */
             if( dice( 4, diff ) > ( dice( 2, p->get_skill_level( skill_mechanics ) ) + dice( 2,
-                                    p->str_cur ) ) * pry_level ) {
+                    p->str_cur ) ) * pry_level ) {
                 p->add_msg_if_player( m_mixed, pry->break_message );
                 sound_event se;
                 se.origin = pnt;
@@ -2639,8 +2639,8 @@ int iuse::dig( player *p, item *it, bool t, const tripoint_bub_ms & )
     };
 
     const std::optional<tripoint_bub_ms> pnt_ = choose_adjacent_highlight(
-                _( "Deposit excavated materials where?" ),
-                _( "There is nowhere to deposit the excavated materials." ), f, false );
+            _( "Deposit excavated materials where?" ),
+            _( "There is nowhere to deposit the excavated materials." ), f, false );
     if( !pnt_ ) {
         return 0;
     }
@@ -2675,7 +2675,7 @@ int iuse::dig( player *p, item *it, bool t, const tripoint_bub_ms & )
     }
 
     digging_moves_and_byproducts moves_and_byproducts = dig_pit_moves_and_byproducts( p, it, dig_point,
-            false );
+        false );
 
     const std::vector<npc *> helpers = character_funcs::get_crafting_helpers( *p, 3 );
     for( const npc *np : helpers ) {
@@ -2684,12 +2684,12 @@ int iuse::dig( player *p, item *it, bool t, const tripoint_bub_ms & )
     moves_and_byproducts.moves = moves_and_byproducts.moves * ( 10 - helpers.size() ) / 10;
 
     p->assign_activity( std::make_unique<player_activity>( std::make_unique<dig_activity_actor>(
-                            moves_and_byproducts.moves,
-                            dig_point,
-                            moves_and_byproducts.result_terrain.id().str(),
-                            deposit_point,
-                            moves_and_byproducts.byproducts_item_group
-                        ) ) );
+                moves_and_byproducts.moves,
+                dig_point,
+                moves_and_byproducts.result_terrain.id().str(),
+                deposit_point,
+                moves_and_byproducts.byproducts_item_group
+            ) ) );
 
     return it->type->charges_to_use();
 }
@@ -2727,8 +2727,8 @@ int iuse::dig_channel( player *p, item *it, bool t, const tripoint_bub_ms & )
     };
 
     const std::optional<tripoint_bub_ms> pnt_ = choose_adjacent_highlight(
-                _( "Deposit excavated materials where?" ),
-                _( "There is nowhere to deposit the excavated materials." ), f, false );
+            _( "Deposit excavated materials where?" ),
+            _( "There is nowhere to deposit the excavated materials." ), f, false );
     if( !pnt_ ) {
         return 0;
     }
@@ -2741,7 +2741,7 @@ int iuse::dig_channel( player *p, item *it, bool t, const tripoint_bub_ms & )
     }
 
     digging_moves_and_byproducts moves_and_byproducts = dig_pit_moves_and_byproducts( p, it, dig_point,
-            true );
+        true );
 
     const std::vector<npc *> helpers = character_funcs::get_crafting_helpers( *p, 3 );
     for( const npc *np : helpers ) {
@@ -2750,12 +2750,12 @@ int iuse::dig_channel( player *p, item *it, bool t, const tripoint_bub_ms & )
     moves_and_byproducts.moves = moves_and_byproducts.moves * ( 10 - helpers.size() ) / 10;
 
     p->assign_activity( std::make_unique<player_activity>( std::make_unique<dig_channel_activity_actor>(
-                            moves_and_byproducts.moves,
-                            dig_point,
-                            moves_and_byproducts.result_terrain.id().str(),
-                            deposit_point,
-                            moves_and_byproducts.byproducts_item_group
-                        ) ) );
+                moves_and_byproducts.moves,
+                dig_point,
+                moves_and_byproducts.result_terrain.id().str(),
+                deposit_point,
+                moves_and_byproducts.byproducts_item_group
+            ) ) );
     return it->type->charges_to_use();
 }
 
@@ -2778,7 +2778,7 @@ int iuse::fill_pit( player *p, item *it, bool t, const tripoint_bub_ms & )
     };
 
     const std::optional<tripoint_bub_ms> pnt_ = choose_adjacent_highlight(
-                _( "Fill which pit or mound?" ), _( "There is no pit or mound to fill nearby." ), f, false );
+            _( "Fill which pit or mound?" ), _( "There is no pit or mound to fill nearby." ), f, false );
     if( !pnt_ ) {
         return 0;
     }
@@ -2825,7 +2825,7 @@ int iuse::clear_rubble( player *p, item *it, bool, const tripoint_bub_ms & )
     };
 
     const std::optional<tripoint_bub_ms> pnt_ = choose_adjacent_highlight(
-                _( "Clear rubble where?" ), _( "There is no rubble to clear nearby." ), f, false );
+            _( "Clear rubble where?" ), _( "There is no rubble to clear nearby." ), f, false );
     if( !pnt_ ) {
         return 0;
     }
@@ -2991,7 +2991,7 @@ int iuse::pick_lock( player *p, item *it, bool, const tripoint_bub_ms &pos )
     }
 
     you.assign_activity( std::make_unique<player_activity>( lockpick_activity_actor::use_item( duration,
-                         *it, bub_to_abs( *target ) ) ) );
+            *it, bub_to_abs( *target ) ) ) );
     return it->type->charges_to_use();
 }
 
@@ -3164,7 +3164,7 @@ int iuse::geiger( player *p, item *it, bool t, const tripoint_bub_ms &pos )
             };
 
             const std::optional<tripoint_bub_ms> pnt_ = choose_adjacent_highlight( _( "Scan whom?" ),
-                    _( "There is no one to scan nearby." ), f, false );
+                _( "There is no one to scan nearby." ), f, false );
             if( !pnt_ ) {
                 return 0;
             }
@@ -3878,7 +3878,7 @@ int iuse::tazer( player *p, item *it, bool, const tripoint_bub_ms &pos )
         // TODO: Maybe - Execute an attack and maybe zap something other than torso
         // Maybe, because it's torso (heart) that fails when zapped with electricity
         int dam = target->deal_damage( p, bodypart_id( "torso" ), damage_instance( DT_ELECTRIC, rng( 5,
-                                       25 ) ) ).total_damage();
+            25 ) ) ).total_damage();
         if( dam > 0 ) {
             p->add_msg_player_or_npc( m_good,
                                       _( "You shock %s!" ),
@@ -4029,13 +4029,13 @@ int iuse::dive_tank( player *p, item *it, bool t, const tripoint_bub_ms & )
                 p->add_msg_if_player( m_bad, _( "Air in your %s runs out." ), it->tname() );
                 it->set_var( "overwrite_env_resist", 0 );
                 it->convert( itype_id( it->typeId().str().substr( 0,
-                                       it->typeId().str().size() - 3 ) ) );
+                        it->typeId().str().size() - 3 ) ) );
                 it->deactivate(); // 3 = "_on"
             }
         } else { // not worn = off thanks to on-demand regulator
             it->set_var( "overwrite_env_resist", 0 );
             it->convert( itype_id( it->typeId().str().substr( 0,
-                                   it->typeId().str().size() - 3 ) ) );
+                    it->typeId().str().size() - 3 ) ) );
             it->deactivate(); // 3 = "_on"
         }
 
@@ -4046,7 +4046,7 @@ int iuse::dive_tank( player *p, item *it, bool t, const tripoint_bub_ms & )
             p->add_msg_if_player( _( "You turn off the regulator and close the air valve." ) );
             it->set_var( "overwrite_env_resist", 0 );
             it->convert( itype_id( it->typeId().str().substr( 0,
-                                   it->typeId().str().size() - 3 ) ) );
+                    it->typeId().str().size() - 3 ) ) );
             it->deactivate(); // 3 = "_on"
         } else { //on
             if( !p->is_worn( *it ) ) {
@@ -4062,7 +4062,7 @@ int iuse::dive_tank( player *p, item *it, bool t, const tripoint_bub_ms & )
     if( it->charges == 0 ) {
         it->set_var( "overwrite_env_resist", 0 );
         it->convert( itype_id( it->typeId().str().substr( 0,
-                               it->typeId().str().size() - 3 ) ) );
+                it->typeId().str().size() - 3 ) ) );
         it->deactivate(); // 3 = "_on"
     }
     return it->type->charges_to_use();
@@ -4107,7 +4107,7 @@ int iuse::solarpack_off( player *p, item *it, bool, const tripoint_bub_ms & )
 
     // 3 = "_on"
     it->convert( itype_id( it->typeId().str().substr( 0,
-                           it->typeId().str().size() - 3 ) ) );
+            it->typeId().str().size() - 3 ) ) );
     it->deactivate();
     return 0;
 }
@@ -4288,7 +4288,7 @@ int iuse::vortex( player *p, item *it, bool, const tripoint_bub_ms & )
 
     while( !spawn.empty() ) {
         monster *const mon = g->place_critter_at( mon_vortex,
-                             random_entry_removed( spawn ) + p->bub_pos() );
+            random_entry_removed( spawn ) + p->bub_pos() );
         if( !mon ) {
             continue;
         }
@@ -4461,7 +4461,7 @@ int iuse::mind_splicer( player *p, item *it, bool, const tripoint_bub_ms & )
     for( auto &map_it : g->m.i_at( p->bub_pos() ) ) {
         if( map_it->typeId() == itype_rmi2_corpse &&
             query_yn( _( "Use the mind splicer kit on the %s?" ), colorize( map_it->tname(),
-                      map_it->color_in_inventory() ) ) ) {
+                    map_it->color_in_inventory() ) ) ) {
 
             auto filter = []( const item & it ) {
                 return it.typeId() == itype_data_card;
@@ -4482,7 +4482,7 @@ int iuse::mind_splicer( player *p, item *it, bool, const tripoint_bub_ms & )
                     skill_firstaid ) - 1 ) - 10_minutes * ( p->get_dex() - 8 ), 30_minutes );
 
             std::unique_ptr<player_activity> act = std::make_unique<player_activity>( ACT_MIND_SPLICER,
-                                                   to_moves<int>( time ) );
+                to_moves<int>( time ) );
             act->targets.emplace_back( &data_card );
             p->assign_activity( std::move( act ) );
             return it->type->charges_to_use();
@@ -4575,7 +4575,7 @@ int iuse::chop_tree( player *p, item *it, bool t, const tripoint_bub_ms & )
     };
 
     const std::optional<tripoint_bub_ms> pnt_ = choose_adjacent_highlight(
-                _( "Chop down which tree?" ), _( "There is no tree to chop down nearby." ), f, false );
+            _( "Chop down which tree?" ), _( "There is no tree to chop down nearby." ), f, false );
     if( !pnt_ ) {
         return 0;
     }
@@ -4618,14 +4618,14 @@ int iuse::chop_logs( player *p, item *it, bool t, const tripoint_bub_ms & )
         t_stump
     };
     const std::function<bool( const tripoint_bub_ms & )> f = [&allowed_ter_id](
-    const tripoint_bub_ms & pnt ) {
+            const tripoint_bub_ms & pnt ) {
         const ter_id type = g->m.ter( pnt );
         const bool is_allowed_terrain = allowed_ter_id.contains( type );
         return is_allowed_terrain;
     };
 
     const std::optional<tripoint_bub_ms> pnt_ = choose_adjacent_highlight(
-                _( "Chop which tree trunk?" ), _( "There is no tree trunk to chop nearby." ), f, false );
+            _( "Chop which tree trunk?" ), _( "There is no tree trunk to chop nearby." ), f, false );
     if( !pnt_ ) {
         return 0;
     }
@@ -4668,7 +4668,7 @@ int iuse::oxytorch( player *p, item *it, bool, const tripoint_bub_ms & )
 
     map &here = get_map();
     const std::function<bool( const tripoint_bub_ms & )> f =
-    [&here, p]( const tripoint_bub_ms & pnt ) {
+        [&here, p]( const tripoint_bub_ms & pnt ) {
         if( pnt == p->bub_pos() ) {
             return false;
         } else if( here.has_furn( pnt ) ) {
@@ -4680,7 +4680,7 @@ int iuse::oxytorch( player *p, item *it, bool, const tripoint_bub_ms & )
     };
 
     const std::optional<tripoint_bub_ms> pnt_ = choose_adjacent_highlight(
-                _( "Cut up metal where?" ), _( "There is no metal to cut up nearby." ), f, false );
+            _( "Cut up metal where?" ), _( "There is no metal to cut up nearby." ), f, false );
     if( !pnt_ ) {
         return 0;
     }
@@ -4694,8 +4694,8 @@ int iuse::oxytorch( player *p, item *it, bool, const tripoint_bub_ms & )
         return 0;
     }
     const int fuel_requirement = it->ammo_required() * ( here.has_furn( pnt ) ? to_seconds<int>
-                                 ( here.furn( pnt )->oxytorch->duration() ) : to_seconds<int>( here.ter(
-                                         pnt )->oxytorch->duration() ) );
+        ( here.furn( pnt )->oxytorch->duration() ) : to_seconds<int>( here.ter(
+                pnt )->oxytorch->duration() ) );
 
     if( fuel_requirement > it->ammo_remaining() ) {
         p->add_msg_if_player( m_bad,
@@ -4705,8 +4705,8 @@ int iuse::oxytorch( player *p, item *it, bool, const tripoint_bub_ms & )
     }
 
     p->assign_activity( std::make_unique<player_activity>( std::make_unique<oxytorch_activity_actor>(
-                            pnt, safe_reference<item>( *it )
-                        ) ) );
+                pnt, safe_reference<item>( *it )
+            ) ) );
 
     return 0;
 }
@@ -4723,7 +4723,7 @@ int iuse::hacksaw( player *p, item *it, bool t, const tripoint_bub_ms & )
 
     map &here = get_map();
     const std::function<bool( const tripoint_bub_ms & )> f =
-    [&here, p]( const tripoint_bub_ms & pnt ) {
+        [&here, p]( const tripoint_bub_ms & pnt ) {
         if( pnt == p->bub_pos() ) {
             return false;
         } else if( here.has_furn( pnt ) ) {
@@ -4735,7 +4735,7 @@ int iuse::hacksaw( player *p, item *it, bool t, const tripoint_bub_ms & )
     };
 
     const std::optional<tripoint_bub_ms> pnt_ = choose_adjacent_highlight(
-                _( "Cut up metal where?" ), _( "There is no metal to cut up nearby." ), f, false );
+            _( "Cut up metal where?" ), _( "There is no metal to cut up nearby." ), f, false );
     if( !pnt_ ) {
         return 0;
     }
@@ -4751,8 +4751,8 @@ int iuse::hacksaw( player *p, item *it, bool t, const tripoint_bub_ms & )
     }
 
     p->assign_activity( std::make_unique<player_activity>( std::make_unique<hacksaw_activity_actor>(
-                            pnt, safe_reference<item>( *it )
-                        ) ) );
+                pnt, safe_reference<item>( *it )
+            ) ) );
 
     return 0;
 }
@@ -4766,7 +4766,7 @@ int iuse::boltcutters( player *p, item *it, bool, const tripoint_bub_ms & )
 
     map &here = get_map();
     const std::function<bool( const tripoint_bub_ms & )> f =
-    [&here, p]( const tripoint_bub_ms & pnt ) {
+        [&here, p]( const tripoint_bub_ms & pnt ) {
         if( pnt == p->bub_pos() ) {
             return false;
         } else if( here.has_furn( pnt ) ) {
@@ -4778,7 +4778,7 @@ int iuse::boltcutters( player *p, item *it, bool, const tripoint_bub_ms & )
     };
 
     const std::optional<tripoint_bub_ms> pnt_ = choose_adjacent_highlight(
-                _( "Cut up metal where?" ), _( "There is no metal to cut up nearby." ), f, false );
+            _( "Cut up metal where?" ), _( "There is no metal to cut up nearby." ), f, false );
     if( !pnt_ ) {
         return 0;
     }
@@ -4794,8 +4794,8 @@ int iuse::boltcutters( player *p, item *it, bool, const tripoint_bub_ms & )
     }
 
     p->assign_activity( std::make_unique<player_activity>( std::make_unique<boltcutting_activity_actor>(
-                            pnt, safe_reference<item>( *it )
-                        ) ) );
+                pnt, safe_reference<item>( *it )
+            ) ) );
 
     return 0;
 }
@@ -5683,7 +5683,7 @@ int iuse::toolmod_attach( player *p, item *it, bool, const tripoint_bub_ms & )
         return e.is_tool() && e.toolmods().empty() && !e.magazine_current() &&
                !( e.has_flag( flag_NO_RELOAD ) && !it->type->mod->magazine_adaptor.empty() ) &&
                std::any_of( it->type->mod->acceptable_ammo.begin(),
-        it->type->mod->acceptable_ammo.end(), [&]( const ammotype & at ) {
+                            it->type->mod->acceptable_ammo.end(), [&]( const ammotype & at ) {
             return e.ammo_types( false ).count( at );
         } );
     };
@@ -5856,7 +5856,7 @@ int iuse::robotcontrol( player *p, item *it, bool, const tripoint_bub_ms & )
             /** @EFFECT_COMPUTER speeds up hacking preperation */
             int move_cost = std::max( 100, 1000 - p->int_cur * 10 - p->get_skill_level( skill_computer ) * 10 );
             std::unique_ptr<player_activity> act = std::make_unique<player_activity>( ACT_ROBOT_CONTROL,
-                                                   move_cost );
+                move_cost );
             act->monsters.emplace_back( z );
 
             p->assign_activity( std::move( act ) );
@@ -6011,7 +6011,7 @@ auto export_files_to_storage( player &who, item &reader, item *file = nullptr ) 
         return false;
     }
     auto *card = game_menus::inv::titled_filter_menu( is_writable_digital_media, *you,
-                 _( "Choose storage media" ) );
+        _( "Choose storage media" ) );
     if( card == nullptr ) {
         return false;
     }
@@ -6026,7 +6026,7 @@ auto export_files_to_storage( player &who, item &reader, item *file = nullptr ) 
     }
     who.mod_moves( -to_moves<int>( 2_seconds ) );
     who.add_msg_if_player( m_good, vgettext( "You copy %d file onto the storage device.",
-                           "You copy %d files onto the storage device.", copied ), copied );
+            "You copy %d files onto the storage device.", copied ), copied );
     return true;
 }
 
@@ -6110,7 +6110,7 @@ auto wipe_storage_media( player &who, item &reader ) -> bool
         return &media != &reader && is_digital_storage_media( media );
     };
     auto *storage = game_menus::inv::titled_filter_menu( filter, *you,
-                    _( "Select storage media to wipe" ) );
+        _( "Select storage media to wipe" ) );
     if( storage == nullptr ) {
         return false;
     }
@@ -6192,7 +6192,7 @@ auto browse_digital_files( player &who, item &reader ) -> void
         const auto music_wait = digital_music_cooldown_remaining( who, *file );
         const auto description = file->charges <= 0 ? _( "This collection contains no music." ) :
                                  music_wait > 0_turns ? string_format( _( "Available in %s." ),
-                                         to_string( music_wait ) ) : std::string{};
+                                     to_string( music_wait ) ) : std::string{};
         actions.addentry_desc( listen_file, file->charges > 0 && music_wait <= 0_turns, 'm',
                                _( "Listen" ), description );
     }
@@ -6210,7 +6210,7 @@ auto browse_digital_files( player &who, item &reader ) -> void
     actions.addentry( delete_file, true, 'd', _( "Delete file" ) );
     actions.addentry( copy_file, true, 'c', _( "Copy to storage media" ) );
     actions.desc_enabled = ranges::any_of( actions.entries,
-    []( const auto & entry ) { return !entry.desc.empty(); } );
+                                           []( const auto & entry ) { return !entry.desc.empty(); } );
     actions.query();
     if( actions.ret >= use_action_start &&
         actions.ret < use_action_start + static_cast<int>( use_methods.size() ) ) {
@@ -6223,7 +6223,7 @@ auto browse_digital_files( player &who, item &reader ) -> void
         draw_item_info( [&data]() -> catacurses::window {
             const auto width = std::min( TERMX, FULL_SCREEN_WIDTH );
             const auto buffer = data.get_item_name() + "\n" + std::string( data.padding, '\n' ) +
-            format_item_info( data.get_item_display(), data.get_item_compare() );
+                                format_item_info( data.get_item_display(), data.get_item_compare() );
             const auto lines = static_cast<int>( foldstring( buffer, std::max( 1, width - 5 ) ).size() );
             const auto height = std::min( { TERMY, FULL_SCREEN_HEIGHT, lines + 2 } );
             return catacurses::newwin( height, width,
@@ -6292,7 +6292,7 @@ int iuse::einktabletpc( player *p, item *it, bool t, const tripoint_bub_ms &pos 
                        && digital_reader_can_access_storage( *it, storage );
             };
             auto *storage = game_menus::inv::titled_filter_menu( compatible_sd, *you,
-                            _( "Select SD card" ) );
+                _( "Select SD card" ) );
             if( storage == nullptr ) { return 0; }
             const auto copied = download_digital_reading_material( *it, *storage, *p );
             if( copied > 0 ) {
@@ -6417,7 +6417,7 @@ int iuse::einktabletpc( player *p, item *it, bool t, const tripoint_bub_ms &pos 
         amenu.addentry( ei_scan_book, true, 'a', _( "Scan book or text" ) );
         amenu.addentry( ei_download, true, 'w', _( "Download data from storage media" ) );
         const auto has_files = std::ranges::any_of( it->contents.all_items_top(),
-        []( const auto * file ) { return is_digital_file( *file ); } );
+            []( const auto * file ) { return is_digital_file( *file ); } );
         amenu.addentry( ei_export, has_files, 'e', _( "Copy files to storage media" ) );
         amenu.addentry( ei_delete_storage, true, 'x', _( "Delete files from storage media" ) );
         amenu.addentry( ei_wipe_storage, true, 'z', _( "Wipe storage media" ) );
@@ -6439,7 +6439,7 @@ int iuse::einktabletpc( player *p, item *it, bool t, const tripoint_bub_ms &pos 
         if( choice == ei_scan_book ) {
             if( auto *you = p->as_avatar() ) {
                 if( auto *book = game_menus::inv::titled_filter_menu( is_scannable_text, *you,
-                                 _( "Scan which book or text?" ) ) ) {
+                    _( "Scan which book or text?" ) ) ) {
                     start_book_scan( *p, *it, *book );
                 }
             }
@@ -6599,7 +6599,7 @@ int iuse::einktabletpc( player *p, item *it, bool t, const tripoint_bub_ms &pos 
 
             /** @EFFECT_COMPUTER increases chance of safely decrypting memory card */
             const int success = p->get_skill_level( skill_computer ) * rng( 1,
-                                p->get_skill_level( skill_computer ) ) *
+                p->get_skill_level( skill_computer ) ) *
                                 rng( 1, p->int_cur ) - rng( 30, 80 );
             if( success > 0 ) {
                 p->practice( skill_computer, rng( 5, 10 ) );
@@ -6658,7 +6658,7 @@ static std::string colorized_item_name( const item &item )
 static std::string colorized_item_description( const item &item )
 {
     iteminfo_query query = iteminfo_query(
-    std::vector<iteminfo_parts> {
+                               std::vector<iteminfo_parts> {
         iteminfo_parts::DESCRIPTION,
         iteminfo_parts::DESCRIPTION_NOTES,
         iteminfo_parts::DESCRIPTION_CONTENTS
@@ -6751,7 +6751,7 @@ static std::string format_object_pair( const std::pair<std::string, int> &pair,
 static std::string format_object_pair_article( const std::pair<std::string, int> &pair )
 {
     return format_object_pair( pair, pgettext( "Article 'a', replace it with empty "
-                               "string if it is not used in language", "a " ) );
+            "string if it is not used in language", "a " ) );
 }
 static std::string format_object_pair_no_article( const std::pair<std::string, int> &pair )
 {
@@ -6832,7 +6832,7 @@ static std::string effects_description_for_creature( Creature *const creature, s
             pose = _( "rides" );
             monster *const mon = g->critter_at<monster>( creature->bub_pos(), false );
             figure_effects += pronoun_sex + string_format( _( " is riding %s. " ),
-                              colorize( mon->name(), c_light_blue ) );
+                colorize( mon->name(), c_light_blue ) );
         }
         if( creature->has_effect( effect_glowy_led ) ) {
             figure_effects += _( "A bionic LED is <color_yellow>glowing</color> softly. " );
@@ -6887,14 +6887,14 @@ static object_names_collection enumerate_objects_around_point( const tripoint_bu
                                          min_visible_volume;
 
         std::string furn_desc = colorized_feature_description_at( point_around_figure, item_found,
-                                volume_to_search );
+            volume_to_search );
 
         const item &item = get_top_item_at_point( point_around_figure, volume_to_search );
 
         const optional_vpart_position veh_part_pos = g->m.veh_at( point_around_figure );
         std::string unusual_ter_desc = colorized_ter_name_flags_at( point_around_figure,
-                                       camera_ter_whitelist_flags,
-                                       camera_ter_whitelist_types );
+            camera_ter_whitelist_flags,
+            camera_ter_whitelist_types );
         std::string ter_desc = colorized_ter_name_flags_at( point_around_figure );
 
         const std::string trap_name = colorized_trap_name_at( point_around_figure );
@@ -6920,7 +6920,7 @@ static object_names_collection enumerate_objects_around_point( const tripoint_bu
                 // point is center
                 //~ %1$s: vehicle part name, %2$s: vehicle name
                 description_part_on_figure = string_format( pgettext( "vehicle part", "%1$s from %2$s" ),
-                                             veh_part_pos.part_displayed()->part().name(), veh_name );
+                    veh_part_pos.part_displayed()->part().name(), veh_name );
                 if( ret_obj.vehicles.contains( veh_name ) &&
                     local_vehicles_recorded.contains( veh_hash ) ) {
                     // remove vehicle name only if we previously added THIS vehicle name (in case of same name)
@@ -6938,7 +6938,7 @@ static object_names_collection enumerate_objects_around_point( const tripoint_bu
             if( point == point_around_figure && create_figure_desc ) {
                 //~ %1$s: terrain description, %2$s: item name
                 description_terrain_on_figure = string_format( pgettext( "terrain and item", "%1$s with a %2$s" ),
-                                                ter_desc, item_name );
+                    ter_desc, item_name );
             } else {
                 ret_obj.items[ item_name ] ++;
             }
@@ -6994,7 +6994,7 @@ static object_names_collection enumerate_objects_around_point( const tripoint_bu
             // store objects to description_figures_status
             std::string objects_text = enumerate_as_string( objects_combined_desc );
             ret_obj.obj_nearby_text = string_format( vgettext( "Nearby is %s.", "Nearby are %s.",
-                                      objects_combined_num ), objects_text );
+                objects_combined_num ), objects_text );
         }
     }
     return ret_obj;
@@ -7023,7 +7023,7 @@ static extended_photo_def photo_def_for_camera_point( const tripoint_bub_ms &aim
     int total_tiles_num = 0;
 
     const auto map_deincrement_or_erase = []( std::unordered_map<std::string, int> &obj_map,
-    const std::string & key ) {
+        const std::string & key ) {
         if( obj_map.contains( key ) ) {
             obj_map[ key ] --;
             if( obj_map[ key ] <= 0 ) {
@@ -7086,8 +7086,8 @@ static extended_photo_def photo_def_for_camera_point( const tripoint_bub_ms &aim
             description_figures_appearance[ figure_name ] = figure_appearance;
 
             object_names_collection obj_collection = enumerate_objects_around_point( current, 1, aim_point, 2,
-                    camera_pos, min_visible_volume, true,
-                    ignored_points, vehicles_recorded );
+                camera_pos, min_visible_volume, true,
+                ignored_points, vehicles_recorded );
             std::string figure_text = pose + obj_collection.figure_text;
 
             if( !figure_effects.empty() ) {
@@ -7107,14 +7107,14 @@ static extended_photo_def photo_def_for_camera_point( const tripoint_bub_ms &aim
 
     // scan for everythin NOT near critters
     object_names_collection obj_coll = enumerate_objects_around_point( aim_point, 2, aim_point, 2,
-                                       camera_pos, min_visible_volume, false,
-                                       ignored_points, vehicles_recorded );
+        camera_pos, min_visible_volume, false,
+        ignored_points, vehicles_recorded );
 
     std::string photo_text = _( "This is a photo of " );
 
     bool found_item_aim_point;
     std::string furn_desc = colorized_feature_description_at( aim_point, found_item_aim_point,
-                            0_ml );
+        0_ml );
     const item &item = get_top_item_at_point( aim_point, 0_ml );
     const std::string trap_name = colorized_trap_name_at( aim_point );
     std::string ter_name = colorized_ter_name_flags_at( aim_point, {}, {} );
@@ -7132,8 +7132,8 @@ static extended_photo_def photo_def_for_camera_point( const tripoint_bub_ms &aim
 
     if( !description_figures_status.empty() ) {
         std::string names = enumerate_as_string( description_figures_status.begin(),
-                            description_figures_status.end(),
-        []( const std::pair<std::string, std::string> &it ) {
+            description_figures_status.end(),
+            []( const std::pair<std::string, std::string> &it ) {
             return colorize( it.first, c_light_blue );
         } );
 
@@ -7161,7 +7161,7 @@ static extended_photo_def photo_def_for_camera_point( const tripoint_bub_ms &aim
             item_name = trap_name + item_name + field_desc;
             photo.name = item_name;
             photo_text += item_name + ". " + string_format( _( "It lies on the %s." ),
-                          ter_name );
+                ter_name );
             map_deincrement_or_erase( obj_coll.items, item_name );
         }
         if( found_furniture_aim_point && !furn_aim->description.empty() ) {
@@ -7193,39 +7193,39 @@ static extended_photo_def photo_def_for_camera_point( const tripoint_bub_ms &aim
 
     if( !obj_coll.items.empty() ) {
         std::string obj_list = enumerate_as_string( obj_coll.items.begin(), obj_coll.items.end(),
-                               format_object_pair_article );
+            format_object_pair_article );
         photo_text += "\n\n" + string_format( vgettext( "There is something lying on the ground: %s.",
-                                              "There are some things lying on the ground: %s.", num_of( obj_coll.items ) ),
+            "There are some things lying on the ground: %s.", num_of( obj_coll.items ) ),
                                               obj_list );
     }
     if( !obj_coll.furniture.empty() ) {
         std::string obj_list = enumerate_as_string( obj_coll.furniture.begin(), obj_coll.furniture.end(),
-                               format_object_pair_article );
+            format_object_pair_article );
         photo_text += "\n\n" + string_format( vgettext( "Something is visible in the background: %s.",
-                                              "Some objects are visible in the background: %s.", num_of( obj_coll.furniture ) ),
+            "Some objects are visible in the background: %s.", num_of( obj_coll.furniture ) ),
                                               obj_list );
     }
     if( !obj_coll.vehicles.empty() ) {
         std::string obj_list = enumerate_as_string( obj_coll.vehicles.begin(), obj_coll.vehicles.end(),
-                               format_object_pair_no_article );
+            format_object_pair_no_article );
         photo_text += "\n\n" + string_format( vgettext( "There is %s parked in the background.",
-                                              "There are %s parked in the background.", num_of( obj_coll.vehicles ) ),
+            "There are %s parked in the background.", num_of( obj_coll.vehicles ) ),
                                               obj_list );
     }
     if( !obj_coll.terrain.empty() ) {
         std::string obj_list = enumerate_as_string( obj_coll.terrain.begin(), obj_coll.terrain.end(),
-                               format_object_pair_no_article );
+            format_object_pair_no_article );
         photo_text += "\n\n" + string_format( vgettext( "There is %s in the background.",
-                                              "There are %s in the background.", num_of( obj_coll.terrain ) ),
+            "There are %s in the background.", num_of( obj_coll.terrain ) ),
                                               obj_list );
     }
 
     // TODO: fix point types
     const oter_id &cur_ter =
         get_overmapbuffer( get_map().get_bound_dimension() ).ter( tripoint_abs_omt( project_to<coords::omt>(
-                    bub_to_abs( aim_point ) ) ) );
+                bub_to_abs( aim_point ) ) ) );
     std::string overmap_desc = string_format( _( "In the background you can see a %s" ),
-                               colorize( cur_ter->get_name(), cur_ter->get_color() ) );
+        colorize( cur_ter->get_name(), cur_ter->get_color() ) );
     if( outside_tiles_num == total_tiles_num ) {
         photo_text += _( "\n\nThis photo was taken <color_dark_gray>outside</color>." );
     } else if( outside_tiles_num == 0 ) {
@@ -7269,7 +7269,7 @@ static extended_photo_def photo_def_for_camera_point( const tripoint_bub_ms &aim
 
         photo_text += string_format( _( "It is %s. " ), time_string );
         photo_text += string_format( _( "The weather is %s." ), colorize( get_weather().weather_id->name,
-                                     get_weather().weather_id->color ) );
+            get_weather().weather_id->color ) );
     }
 
     for( const auto &figure : description_figures_appearance ) {
@@ -7300,7 +7300,7 @@ static std::vector<std::string> describe_character( Character *guy )
     }
 
     const std::string worn_str = enumerate_as_string( guy->worn.begin(), guy->worn.end(),
-    []( const item * const & it ) {
+        []( const item * const & it ) {
         return it->tname();
     } );
     if( !worn_str.empty() ) {
@@ -7619,7 +7619,7 @@ int iuse::camera( player *p, item *it, bool, const tripoint_bub_ms & )
                 std::vector<monster *> monster_vec;
                 std::vector<Character *> character_vec;
                 extended_photo_def photo = photo_def_for_camera_point( trajectory_point, p->bub_pos(), monster_vec,
-                                           character_vec );
+                    character_vec );
                 photo.quality = photo_quality;
 
                 auto &album = camera_photo_collection( *it );
@@ -7670,7 +7670,7 @@ int iuse::camera( player *p, item *it, bool, const tripoint_bub_ms & )
                     }
                     if( !blinded_names.empty() ) {
                         p->add_msg_if_player( _( "%s looks blinded." ), enumerate_as_string( blinded_names.begin(),
-                        blinded_names.end(), []( const std::string & it ) {
+                                blinded_names.end(), []( const std::string & it ) {
                             return colorize( it, c_light_blue );
                         } ) );
                     }
@@ -7835,7 +7835,7 @@ int iuse::foodperson( player *p, item *it, bool t, const tripoint_bub_ms &pos )
     }
 
     time_duration shift = time_duration::from_turns( it->magazine_current()->ammo_remaining() *
-                          it->type->tool->turns_per_charge - it->type->tool->turns_active );
+        it->type->tool->turns_per_charge - it->type->tool->turns_active );
 
     p->add_msg_if_player( m_info, _( "Your HUD lights-up: \"Your shift ends in %s\"." ),
                           to_string( shift ) );
@@ -8863,7 +8863,7 @@ int iuse::weather_tool( player *p, item *it, bool, const tripoint_bub_ms & )
         const oter_id &cur_om_ter = get_overmapbuffer( p->get_dimension() ).ter( p->abs_omt_pos() );
         /* windpower defined in internal velocity units (=.01 mph) */
         const double windpower = 100 * get_local_windpower( weather.windspeed + vehwindspeed, cur_om_ter,
-                                 p->abs_pos(), weather.winddirection, g->is_sheltered( p->bub_pos() ) );
+            p->abs_pos(), weather.winddirection, g->is_sheltered( p->bub_pos() ) );
         const int windpower_vehicle_units = std::lround( windpower * 0.44704 );
         std::string dirstring = get_dirstring( weather.winddirection );
         p->add_msg_if_player( m_neutral, _( "Wind: %.1f %2$s from the %3$s.\nFeels like: %4$s." ),
@@ -9007,14 +9007,14 @@ int iuse::capture_monster_act( player *p, item *it, bool, const tripoint_bub_ms 
             return 0;
         }
         const std::function<bool( const tripoint_bub_ms & )> adjacent_capturable = [](
-        const tripoint_bub_ms & pnt ) {
+                const tripoint_bub_ms & pnt ) {
             const monster *mon_ptr = g->critter_at<monster>( pnt );
             return mon_ptr != nullptr;
         };
         const std::string query = string_format( _( "Grab which creature to place in the %s?" ),
-                                  it->tname() );
+            it->tname() );
         const std::optional<tripoint_bub_ms> target_ = choose_adjacent_highlight( query,
-                _( "There is no creature nearby you can capture." ), adjacent_capturable, false );
+            _( "There is no creature nearby you can capture." ), adjacent_capturable, false );
         if( !target_ ) {
             p->add_msg_if_player( m_info, _( "You cannot use a %s there." ), it->tname() );
             return 0;
@@ -9305,8 +9305,8 @@ int iuse::report_grid_connections( player *p, item *, bool, const tripoint_bub_m
 {
     tripoint_abs_omt pos_abs = project_to<coords::omt>( tripoint_abs_ms( bub_to_abs( pos ) ) );
     std::vector<tripoint_rel_omt> connections = get_overmapbuffer(
-                p->get_dimension() ).electric_grid_connectivity_at(
-                pos_abs );
+            p->get_dimension() ).electric_grid_connectivity_at(
+            pos_abs );
 
     std::vector<std::string> connection_names;
     connection_names.reserve( connections.size() );
@@ -9375,8 +9375,8 @@ int iuse::modify_grid_connections( player *p, item *it, bool, const tripoint_bub
 {
     tripoint_abs_omt pos_abs = project_to<coords::omt>( tripoint_abs_ms( bub_to_abs( pos ) ) );
     std::vector<tripoint_rel_omt> connections = get_overmapbuffer(
-                p->get_dimension() ).electric_grid_connectivity_at(
-                pos_abs );
+            p->get_dimension() ).electric_grid_connectivity_at(
+            pos_abs );
 
     uilist ui;
 
@@ -9406,9 +9406,9 @@ int iuse::modify_grid_connections( player *p, item *it, bool, const tripoint_bub
         get_overmapbuffer( p->get_dimension() ).remove_grid_connection( pos_abs, destination_pos_abs );
     } else {
         std::set<tripoint_abs_omt> lhs_locations = get_overmapbuffer( p->get_dimension() ).electric_grid_at(
-                    pos_abs );
+                pos_abs );
         std::set<tripoint_abs_omt> rhs_locations = get_overmapbuffer( p->get_dimension() ).electric_grid_at(
-                    destination_pos_abs );
+                destination_pos_abs );
         int cost_mult;
         if( lhs_locations == rhs_locations ) {
             cost_mult = 0;
@@ -9463,7 +9463,7 @@ int iuse::modify_grid_connections( player *p, item *it, bool, const tripoint_bub
         p->invalidate_crafting_inventory();
 
         bool success = get_overmapbuffer( p->get_dimension() ).add_grid_connection( pos_abs,
-                       destination_pos_abs );
+            destination_pos_abs );
         if( success ) {
             return it->type->charges_to_use();
         }
@@ -9482,10 +9482,10 @@ auto iuse::modify_fluid_grid_connections( player *p, item *it, bool,
 
     auto connection_present = std::bitset<six_cardinal_directions.size()> {};
     std::ranges::for_each( std::views::iota( size_t{ 0 }, six_cardinal_directions.size() ),
-    [&]( size_t i ) {
+                           [&]( size_t i ) {
         const auto &delta = six_cardinal_directions[i];
         connection_present[i] = std::ranges::find( connections,
-                                tripoint_rel_omt( delta ) ) != connections.end();
+            tripoint_rel_omt( delta ) ) != connections.end();
         const auto name = direction_name( direction_from( delta ) );
         const auto i_int = static_cast<int>( i );
         const auto format = connection_present[i]

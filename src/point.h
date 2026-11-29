@@ -411,7 +411,7 @@ inline std::vector<_Point> closest_points_first( _Point center, int max_dist )
 template<typename _Point>
 inline spiral_generator<_Point>::iterator::iterator( const spiral_generator &g, bool )
     : generator( detail::spiral_generator_impl::exhausted( point{ point_traits<_Point>::x( g.center ), point_traits<_Point>::y( g.center ) },
-                 g.min_dist, g.max_dist ) )
+            g.min_dist, g.max_dist ) )
     , origin( g.center )
     , current( detail::convert_point( generator.current(), g.center ) )
 {

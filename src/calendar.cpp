@@ -113,7 +113,7 @@ moon_phase get_moon_phase( const time_point &p )
     const time_duration nearest_midnight = num_middays * 1_days;
     const double phase_change = nearest_midnight / moon_phase_duration;
     const int current_phase = static_cast<int>( std::round( phase_change * static_cast<int>
-                              ( MOON_PHASE_MAX ) ) ) %
+        ( MOON_PHASE_MAX ) ) ) %
                               static_cast<int>( MOON_PHASE_MAX );
 
     return static_cast<moon_phase>( current_phase );
@@ -290,8 +290,10 @@ static std::string to_string_clipped( const int num, const clipped_unit type,
         case clipped_align::none:
             switch( type ) {
                 default:
-                case clipped_unit::forever:
-                    return _( "forever" );
+                case clipped_unit::forever {
+                            :
+                            return _( "forever" );
+                        }
                 case clipped_unit::second:
                     return string_format( vgettext( "%d second", "%d seconds", num ), num );
                 case clipped_unit::minute:
@@ -310,9 +312,11 @@ static std::string to_string_clipped( const int num, const clipped_unit type,
         case clipped_align::right:
             switch( type ) {
                 default:
-                case clipped_unit::forever:
-                    //~ Right-aligned time string. should right-align with other strings with this same comment
-                    return _( "    forever" );
+                case clipped_unit::forever {
+                            :
+                            //~ Right-aligned time string. should right-align with other strings with this same comment
+                            return _( "    forever" );
+                        }
                 case clipped_unit::second:
                     //~ Right-aligned time string. should right-align with other strings with this same comment
                     return string_format( vgettext( "%3d  second", "%3d seconds", num ), num );
@@ -419,7 +423,7 @@ std::string to_string_approx( const time_duration &dur, const bool verbose )
 {
     time_duration d = dur;
     const auto make_result = [verbose]( const time_duration & d, const char *verbose_str,
-    const char *short_str ) {
+                                        const char *short_str ) {
         return string_format( verbose ? verbose_str : short_str, to_string_clipped( d ) );
     };
 

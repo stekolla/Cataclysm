@@ -1062,7 +1062,7 @@ action_id handle_action_menu()
             make_register_categories( entries, categories_by_int, last_category );
         const auto register_lua_action_entries = [&]( const std::string & selected_category ) {
             const auto matches_category =
-            [&]( const cata::lua_action_menu::entry & entry_to_check ) -> bool {
+                [&]( const cata::lua_action_menu::entry & entry_to_check ) -> bool {
                 return entry_to_check.category_id == selected_category;
             };
             auto filtered = lua_entries | std::views::filter( matches_category );
@@ -1076,7 +1076,7 @@ action_id handle_action_menu()
         if( category_id == "back" ) {
             auto lua_category_ids = std::set<std::string> {};
             std::ranges::for_each( lua_entries,
-            [&]( const cata::lua_action_menu::entry & menu_entry ) {
+                                   [&]( const cata::lua_action_menu::entry & menu_entry ) {
                 lua_category_ids.insert( menu_entry.category_id );
             } );
 
@@ -1106,12 +1106,12 @@ action_id handle_action_menu()
                 }
             }
             auto extra_categories = lua_category_ids
-            | std::views::filter( [&]( const std::string & category ) {
+                                    | std::views::filter( [&]( const std::string & category ) {
                 return !is_action_menu_base_category( category ) &&
                        category != "debug" &&
                        category != "back";
             } )
-            | std::ranges::to<std::vector>();
+                                    | std::ranges::to<std::vector>();
             if( !extra_categories.empty() ) {
                 register_categories( std::move( extra_categories ) );
             }

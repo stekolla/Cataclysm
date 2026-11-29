@@ -776,8 +776,8 @@ Pathfinding::ExpansionOutcome Pathfinding::expand_2d_up_to(
                                 obstacle_g = this->settings.door_open_cost;
                             } else if( can_bash ) {
                                 const int htd = cur_vehicle->hits_to_destroy( obstacle_part,
-                                                this->settings.bash_strength_val * this->settings.bash_strength_quanta,
-                                                DT_BASH );
+                                    this->settings.bash_strength_val * this->settings.bash_strength_quanta,
+                                    DT_BASH );
                                 if( htd == 0 ) {
                                     // We cannot bash down this part
                                     obstacle_g = INFINITY;
@@ -803,7 +803,7 @@ Pathfinding::ExpansionOutcome Pathfinding::expand_2d_up_to(
                         const bool door_opens_from_inside = terrain.has_flag( "OPENCLOSE_INSIDE" ) ||
                                                             furniture.has_flag( "OPENCLOSE_INSIDE" );
                         const bool is_cur_point_inside = !here.is_outside( abs_to_map_local( here,
-                                                         cur_point_with_z ) );
+                            cur_point_with_z ) );
                         const bool valid_to_open = door_opens_from_inside ? is_cur_point_inside : true;
                         if( valid_to_open ) {
                             obstacle_g = this->settings.door_open_cost;
@@ -904,7 +904,7 @@ std::vector<tripoint_abs_ms> Pathfinding::get_route_2d(
 
     auto d_map_it = std::ranges::find_if(
                         Pathfinding::d_maps,
-    [&to, &path_settings, z]( auto & map ) {
+                        [&to, &path_settings, z]( auto & map ) {
         return map->dest == to && map->z == z && map->settings == path_settings;
     } );
 
@@ -1141,8 +1141,8 @@ std::vector<tripoint_abs_ms> Pathfinding::get_route_3d(
             const Pathfinding::ZLevelChange next = z_path.back();
 
             const std::vector<tripoint_abs_ms> path_segment = Pathfinding::get_route_2d(
-                        cur_pos, next.from.xy(), next.from.z(),
-                        path_settings, route_settings );
+                    cur_pos, next.from.xy(), next.from.z(),
+                    path_settings, route_settings );
             if( path_segment.empty() ) {
                 // Give up early based on our inability to path to that z-change
                 result.clear();
@@ -1162,8 +1162,8 @@ std::vector<tripoint_abs_ms> Pathfinding::get_route_3d(
 
         // We arrived to final Z level
         const std::vector<tripoint_abs_ms> final_segment = Pathfinding::get_route_2d(
-                    cur_pos, to.xy(), to.z(),
-                    path_settings, route_settings );
+                cur_pos, to.xy(), to.z(),
+                path_settings, route_settings );
         if( final_segment.empty() ) {
             result.clear();
             return result;
@@ -1217,7 +1217,7 @@ std::vector<tripoint_bub_ms> Pathfinding::route(
     here.clip_to_bounds( to );
 
     const auto abs_route = Pathfinding::route( bub_to_abs( from ), bub_to_abs( to ),
-                           maybe_path_settings, maybe_route_settings );
+        maybe_path_settings, maybe_route_settings );
     std::vector<tripoint_bub_ms> result;
     result.reserve( abs_route.size() );
     for( const tripoint_abs_ms &p : abs_route ) {

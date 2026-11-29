@@ -77,7 +77,7 @@ bool run(
     const bool is_wielded = you.is_wielding( itm );
     const bool cant_unwield_if_weapon = is_wielded && !you.can_unwield( itm ).success();
     const bool cant_unwield_existing_weapon = you.is_armed() &&
-            !you.can_unwield( you.primary_weapon() ).success();
+        !you.can_unwield( you.primary_weapon() ).success();
     const bool cant_takeoff_if_worn = you.is_wearing( itm ) &&
                                       !you.can_takeoff( itm ).success();
     const bool cant_dispose_of = cant_unwield_if_weapon || cant_takeoff_if_worn;
@@ -101,7 +101,7 @@ bool run(
                   INT_MIN is treated as a null value
     */
     const auto add_entry = [&]( const char *act, hint_rating hint, std::function<bool()> &&on_select,
-    int number = INT_MIN ) {
+                                int number = INT_MIN ) {
         action_entry ae;
         ae.action = act;
         ae.on_select = std::move( on_select );
@@ -227,13 +227,13 @@ bool run(
 
     if( !itm.is_favorite ) {
         add_entry( "FAVORITE_ADD",
-        hint_rating::good, [&]() {
+                   hint_rating::good, [&]() {
             itm.is_favorite = true;
             return false;
         } );
     } else {
         add_entry( "FAVORITE_REMOVE",
-        hint_rating::good, [&]() {
+                   hint_rating::good, [&]() {
             itm.is_favorite = false;
             return false;
         } );
@@ -273,7 +273,7 @@ bool run(
             auto &target = *clothing[static_cast<size_t>( menu.ret - 1 )];
             auto clothing_id = target.get_var( "DROP_WITH_CLOTHING_ID", 0 );
             const auto clothing_id_in_use = std::ranges::any_of( you.worn,
-            [&target, clothing_id]( const auto * worn ) {
+                [&target, clothing_id]( const auto * worn ) {
                 return worn != &target && worn->get_var( "DROP_WITH_CLOTHING_ID", 0 ) == clothing_id;
             } );
             if( clothing_id <= 0 || clothing_id_in_use ) {

@@ -766,7 +766,7 @@ bool gun_actor::call( monster &z ) const
 
         const item gun_item( gun_type );
         const bool has_trail = std::ranges::any_of( gun_item.ammo_effects(),
-        []( const ammo_effect_str_id & ae ) { return ae->trail_field_type && ae->trail_field_type != fd_null; } );
+            []( const ammo_effect_str_id & ae ) { return ae->trail_field_type && ae->trail_field_type != fd_null; } );
 
         auto res = creature_functions::auto_find_hostile_target( z, { .range = max_range, .trail = has_trail, .area = 0 } );
         if( res ) {

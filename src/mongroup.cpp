@@ -289,8 +289,8 @@ const MonsterGroup &MonsterGroupManager::GetMonsterGroup( const mongroup_id &gro
 auto MonsterGroupManager::get_all_group_ids() -> std::vector<mongroup_id>
 {
     return MonsterGroup::get_all()
-    | std::views::transform( []( const MonsterGroup & group ) { return group.id; } )
-    | std::ranges::to<std::vector<mongroup_id>>();
+           | std::views::transform( []( const MonsterGroup & group ) { return group.id; } )
+           | std::ranges::to<std::vector<mongroup_id>>();
 }
 
 void MonsterGroupManager::LoadMonsterBlacklist( const JsonObject &jo )

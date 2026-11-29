@@ -39,10 +39,10 @@ struct entry_data {
 };
 
 template<class T, typename F = std::pair<const std::string, void ( T::* )(
-             const input_context &,
-             const input_event &,
-             int,
-             uilist & )>>
+        const input_context &,
+        const input_event &,
+        int,
+        uilist & )>>
 void register_callback( uilist &menu, T &callback )
 {
     menu.callback = &callback;

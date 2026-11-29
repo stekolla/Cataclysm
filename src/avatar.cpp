@@ -626,15 +626,15 @@ bool avatar::read( item *loc, const bool continuous )
 
             auto max_length = [&length]( const std::map<npc *, std::string> &m ) {
                 auto max_ele = std::ranges::max_element( m,
-                               [&length]( const std::pair<npc *, std::string> &left,
-                const std::pair<npc *, std::string> &right ) {
+                    [&length]( const std::pair<npc *, std::string> &left,
+                               const std::pair<npc *, std::string> &right ) {
                     return length( left ) < length( right );
                 } );
                 return max_ele == m.end() ? 0 : length( *max_ele );
             };
 
             auto get_text =
-            [&]( const std::map<npc *, std::string> &m, const std::pair<npc *, std::string> &elem ) {
+                [&]( const std::map<npc *, std::string> &m, const std::pair<npc *, std::string> &elem ) {
                 const int lvl = elem.first->get_skill_level( skill );
                 const std::string lvl_text = skill ? string_format( _( " | current level: %d" ), lvl ) : "";
                 const std::string name_text = elem.first->disp_name() + elem.second;
@@ -725,11 +725,11 @@ bool avatar::read( item *loc, const bool continuous )
     }
 
     if( !continuous ||
-    !std::ranges::all_of( learners, [&]( const std::pair<npc *, std::string> &elem ) {
-    return std::count( activity->values.begin(), activity->values.end(),
-                       elem.first->getID().get_value() ) != 0;
+        !std::ranges::all_of( learners, [&]( const std::pair<npc *, std::string> &elem ) {
+        return std::count( activity->values.begin(), activity->values.end(),
+                           elem.first->getID().get_value() ) != 0;
     } ) ||
-    !std::all_of( activity->values.begin(), activity->values.end(), [&]( int elem ) {
+        !std::all_of( activity->values.begin(), activity->values.end(), [&]( int elem ) {
         return learners.contains( g->find_npc( character_id( elem ) ) );
     } ) ) {
 
@@ -737,7 +737,7 @@ bool avatar::read( item *loc, const bool continuous )
             add_msg( m_info, _( "%s studies with you." ), learners.begin()->first->disp_name() );
         } else if( !learners.empty() ) {
             const std::string them = enumerate_as_string( learners.begin(),
-            learners.end(), [&]( const std::pair<npc *, std::string> &elem ) {
+                learners.end(), [&]( const std::pair<npc *, std::string> &elem ) {
                 return elem.first->disp_name();
             } );
             add_msg( m_info, _( "%s study with you." ), them );
@@ -1600,7 +1600,7 @@ bool avatar::invoke_item( item *used, const tripoint_bub_ms &pt )
     }
 
     umenu.desc_enabled = std::ranges::any_of( umenu.entries,
-    []( const uilist_entry & elem ) {
+        []( const uilist_entry & elem ) {
         return !elem.desc.empty();
     } );
 

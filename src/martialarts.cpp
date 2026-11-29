@@ -538,13 +538,13 @@ std::string ma_requirements::get_description( bool buff ) const
     std::string dump;
 
     if( std::any_of( min_skill.begin(), min_skill.end(), []( const std::pair<skill_id, int> &pr ) {
-    return pr.second > 0;
-} ) ) {
+        return pr.second > 0;
+    } ) ) {
         dump += string_format( _( "<bold>%s required: </bold>" ),
                                vgettext( "Skill", "Skills", min_skill.size() ) );
 
         dump += enumerate_as_string( min_skill.begin(),
-        min_skill.end(), []( const std::pair<skill_id, int>  &pr ) {
+                                     min_skill.end(), []( const std::pair<skill_id, int>  &pr ) {
             int player_skill = get_player_character().get_skill_level( skill_id( pr.first ) );
             if( get_player_character().has_active_bionic( bio_cqb ) ) {
                 player_skill = std::max( player_skill, BIO_CQB_LEVEL );;
@@ -555,14 +555,14 @@ std::string ma_requirements::get_description( bool buff ) const
     }
 
     if( std::any_of( min_damage.begin(),
-    min_damage.end(), []( const std::pair<damage_type, int>  &pr ) {
-    return pr.second > 0;
-} ) ) {
+                     min_damage.end(), []( const std::pair<damage_type, int>  &pr ) {
+        return pr.second > 0;
+    } ) ) {
         dump += vgettext( "<bold>Damage type required: </bold>",
                           "<bold>Damage types required: </bold>", min_damage.size() );
 
         dump += enumerate_as_string( min_damage.begin(),
-        min_damage.end(), []( const std::pair<damage_type, int>  &pr ) {
+                                     min_damage.end(), []( const std::pair<damage_type, int>  &pr ) {
             return string_format( _( "%s: <stat>%d</stat>" ), name_by_dt( pr.first ), pr.second );
         }, enumeration_conjunction::none ) + "\n";
     }
@@ -571,7 +571,7 @@ std::string ma_requirements::get_description( bool buff ) const
         dump += vgettext( "<bold>Weapon category required: </bold>",
                           "<bold>Weapon categories required: </bold>", weapon_categories_allowed.size() );
         dump += enumerate_as_string( weapon_categories_allowed.begin(),
-        weapon_categories_allowed.end(), []( const weapon_category_id & w_cat ) {
+                                     weapon_categories_allowed.end(), []( const weapon_category_id & w_cat ) {
             if( !w_cat.is_valid() ) {
                 return w_cat.str();
             }
@@ -583,7 +583,7 @@ std::string ma_requirements::get_description( bool buff ) const
         dump += vgettext( "<bold>Mutation required: </bold>",
                           "<bold>Mutations required: </bold>", mutations_required.size() );
         dump += enumerate_as_string( mutations_required.begin(),
-        mutations_required.end(), []( const trait_id & mut ) {
+                                     mutations_required.end(), []( const trait_id & mut ) {
             if( !mut.is_valid() ) {
                 return mut.str();
             }
@@ -901,7 +901,7 @@ bool martialart::has_weapon( const itype_id &itt ) const
 {
     return weapons.contains( itt ) ||
            std::any_of( itt->weapon_category.begin(), itt->weapon_category.end(),
-    [&]( const weapon_category_id & weap ) {
+                        [&]( const weapon_category_id & weap ) {
         return weapon_category.contains( weap );
     } );
 }
@@ -1027,7 +1027,7 @@ bool character_martial_arts::can_leg_block( const Character &owner ) const
     const martialart &ma = style_selected.obj();
     ///\EFFECT_UNARMED increases ability to perform leg block
     int unarmed_skill = owner.has_active_bionic( bio_cqb ) ? std::max( owner.get_skill_level(
-                            skill_unarmed ), BIO_CQB_LEVEL ) : owner.get_skill_level(
+            skill_unarmed ), BIO_CQB_LEVEL ) : owner.get_skill_level(
                             skill_unarmed );
 
     // Success conditions.
@@ -1047,7 +1047,7 @@ bool character_martial_arts::can_arm_block( const Character &owner ) const
     const martialart &ma = style_selected.obj();
     ///\EFFECT_UNARMED increases ability to perform arm block
     int unarmed_skill = owner.has_active_bionic( bio_cqb ) ? std::max( owner.get_skill_level(
-                            skill_unarmed ), BIO_CQB_LEVEL ) : owner.get_skill_level(
+            skill_unarmed ), BIO_CQB_LEVEL ) : owner.get_skill_level(
                             skill_unarmed );
 
     // Success conditions.
@@ -1249,7 +1249,7 @@ float Character::mabuff_attack_cost_mult() const
         // This is correct, so that a 20% buff (1.2) plus a 20% buff (1.2)
         // becomes 1.4 instead of 2.4 (which would be a 240% buff)
         ret *= d.get_intensity() * ( b.bonuses.get_mult( *this,
-                                     affected_stat::MOVE_COST ) - 1 ) + 1;
+            affected_stat::MOVE_COST ) - 1 ) + 1;
     } );
     return ret;
 }
@@ -1552,7 +1552,7 @@ bool ma_style_callback::key( const input_context &ctxt, const input_event &event
         }
 
         auto buff_desc = [&]( const std::string & title, const std::vector<mabuff_id> &buffs,
-        bool passive = false ) {
+                              bool passive = false ) {
             if( !buffs.empty() ) {
                 buffer += string_format( _( "<header>%s buffs:</header>" ), title );
                 for( const auto &buff : buffs ) {
@@ -1599,7 +1599,7 @@ bool ma_style_callback::key( const input_context &ctxt, const input_event &event
                                      itp->weapon_category.end(), cat_check ) ) {
                         // If so, add it to the categories it applies to.
                         std::string weaponname = wielded ? colorize( item::nname( weap_id ) + _( " [wielded]" ),
-                                                 c_light_cyan ) :
+                            c_light_cyan ) :
                                                  carried ? colorize( item::nname( weap_id ), c_yellow ) : item::nname( weap_id );
                         weapons_by_category[cat].push_back( weaponname );
                     }
@@ -1630,7 +1630,7 @@ bool ma_style_callback::key( const input_context &ctxt, const input_event &event
                         return it.typeId() == weap_id;
                     } );
                     std::string weaponname = wielded ? colorize( item::nname( wid ) + _( " [wielded]" ),
-                                             c_light_cyan ) :
+                        c_light_cyan ) :
                                              carried ? colorize( item::nname( wid ), c_yellow ) : item::nname( wid );
                     weapons.push_back( weaponname );
                 }
@@ -1649,7 +1649,7 @@ bool ma_style_callback::key( const input_context &ctxt, const input_event &event
             std::vector<std::string> mutations;
             for( const trait_id &mut : ma.mutation ) {
                 std::string mutname = player.has_trait( mut ) ? colorize( mut->name() + _( " [have]" ),
-                                      c_light_cyan ) : mut->name();
+                    c_light_cyan ) : mut->name();
                 mutations.push_back( mutname );
             }
             std::sort( mutations.begin(), mutations.end(), localized_compare );

@@ -231,9 +231,9 @@ class query_popup
         mutable std::vector<button> buttons;
 
         static std::vector<std::vector<std::string>> fold_query(
-                    const std::string &category,
-                    const std::vector<query_option> &options,
-                    int max_width, int horz_padding );
+            const std::string &category,
+            const std::vector<query_option> &options,
+            int max_width, int horz_padding );
         void invalidate_ui() const;
         void init() const;
 

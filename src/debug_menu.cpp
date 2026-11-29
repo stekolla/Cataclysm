@@ -118,7 +118,7 @@
 
 
 extern std::map<std::string, weighted_int_list<std::shared_ptr<mapgen_function_json_nested>> >
-        nested_mapgen;
+nested_mapgen;
 
 #if defined(TILES)
 #include "sdl_wrappers.h"
@@ -465,7 +465,7 @@ void teleport_overmap( bool specific_coordinates )
         where = tripoint_abs_omt( OMAPX * coord.x(), OMAPY * coord.y(), coord.z() );
     } else {
         const std::optional<tripoint_rel_ms> dir_ = choose_direction(
-                    _( "Where is the desired overmap?" ) );
+                _( "Where is the desired overmap?" ) );
         if( !dir_ ) {
             return;
         }
@@ -558,7 +558,7 @@ static Character &pick_character( Character &preselected )
     avatar &u = get_avatar();
     u.view_offset = u.bub_pos() - preselected.bub_pos();
     auto iter = std::find_if( locations.begin(),
-    locations.end(), [&preselected]( const tripoint_bub_ms & p ) {
+                              locations.end(), [&preselected]( const tripoint_bub_ms & p ) {
         return p == preselected.bub_pos();
     } );
     size_t preselect_index = iter != locations.end() ? std::distance( locations.begin(), iter ) : 0;
@@ -924,9 +924,9 @@ void character_edit_menu( Character &c )
                     std::string buf = get_avatar().get_save_id();
                     string_input_popup popup;
                     popup
-                    .title( _( "Rename save file (WARNING: this will duplicate the save):" ) )
-                    .width( 85 )
-                    .edit( buf );
+                        .title( _( "Rename save file (WARNING: this will duplicate the save):" ) )
+                        .width( 85 )
+                        .edit( buf );
                     if( popup.confirmed() ) {
                         get_avatar().set_save_id( buf );
                     }
@@ -936,9 +936,9 @@ void character_edit_menu( Character &c )
                     std::string buf = p.name;
                     string_input_popup popup;
                     popup
-                    .title( _( "Rename character:" ) )
-                    .width( 85 )
-                    .edit( buf );
+                        .title( _( "Rename character:" ) )
+                        .width( 85 )
+                        .edit( buf );
                     if( popup.confirmed() ) {
                         p.name = buf;
                     }
@@ -947,9 +947,9 @@ void character_edit_menu( Character &c )
                 case 2: {
                     string_input_popup popup;
                     popup
-                    .title( _( "Enter age in years.  Minimum 16, maximum 55" ) )
-                    .text( string_format( "%d", p.base_age() ) )
-                    .only_digits( true );
+                        .title( _( "Enter age in years.  Minimum 16, maximum 55" ) )
+                        .text( string_format( "%d", p.base_age() ) )
+                        .only_digits( true );
                     const int result = popup.query_int();
                     if( result != 0 ) {
                         p.set_base_age( clamp( result, 16, 55 ) );
@@ -959,9 +959,9 @@ void character_edit_menu( Character &c )
                 case 3: {
                     string_input_popup popup;
                     popup
-                    .title( _( "Enter height in centimeters.  Minimum 145, maximum 200" ) )
-                    .text( string_format( "%d", p.base_height() ) )
-                    .only_digits( true );
+                        .title( _( "Enter height in centimeters.  Minimum 145, maximum 200" ) )
+                        .text( string_format( "%d", p.base_height() ) )
+                        .only_digits( true );
                     const int result = popup.query_int();
                     if( result != 0 ) {
                         p.set_base_height( clamp( result, 145, 200 ) );
@@ -1492,7 +1492,7 @@ static std::optional<tripoint_range<tripoint_bub_ms>> select_area()
 
     auto initial_pos = g->u.bub_pos();
     const look_around_result first = g->look_around( false, initial_pos, initial_pos,
-                                     false, true, false, false, tripoint_bub_ms::zero(), LA_MODE_3D );
+        false, true, false, false, tripoint_bub_ms::zero(), LA_MODE_3D );
 
     if( !first.position ) {
         return std::nullopt;
@@ -1500,7 +1500,7 @@ static std::optional<tripoint_range<tripoint_bub_ms>> select_area()
 
     popup.message( "%s", _( "Select second point." ) );
     const look_around_result second = g->look_around( false, initial_pos, *first.position,
-                                      true, true, false, false, tripoint_bub_ms::zero(), LA_MODE_3D );
+        true, true, false, false, tripoint_bub_ms::zero(), LA_MODE_3D );
 
     if( !second.position ) {
         return std::nullopt;
@@ -1555,12 +1555,12 @@ void debug()
             temp->form_opinion( u );
             temp->mission = NPC_MISSION_NULL;
             temp->add_new_mission( mission::reserve_random( ORIGIN_ANY_NPC, temp->abs_omt_pos(),
-                                   temp->getID() ) );
+                    temp->getID() ) );
             std::string new_fac_id = "solo_";
             new_fac_id += temp->name;
             // create a new "lone wolf" faction for this one NPC
             faction *new_solo_fac = g->faction_manager_ptr->add_new_faction( temp->name,
-                                    faction_id( new_fac_id ), faction_id( "no_faction" ) );
+                faction_id( new_fac_id ), faction_id( "no_faction" ) );
             temp->set_fac( new_solo_fac ? new_solo_fac->id : faction_id( "no_faction" ) );
             cata::run_hooks( "on_creature_spawn", [&]( sol::table & params ) {
                 params["creature"] = temp.get();
@@ -1632,7 +1632,7 @@ void debug()
 
             const tripoint_range<tripoint_bub_ms> points = points_opt.value();
             std::vector<Creature *> creatures = g->get_creatures_if(
-            [&points]( const Creature & critter ) -> bool {
+                                                    [&points]( const Creature & critter ) -> bool {
                 return !critter.is_avatar() && critter.is_monster() && points.is_point_inside( critter.bub_pos() );
             } );
 
@@ -1650,7 +1650,7 @@ void debug()
             const tripoint_range<tripoint_bub_ms> points = points_opt.value();
 
             const int count = std::accumulate( points.begin(), points.end(), 0,
-            [&m]( int sum, const tripoint_bub_ms & p ) {
+                                               [&m]( int sum, const tripoint_bub_ms & p ) {
                 const int size = m.i_at( p ).size();
                 m.i_clear( p );
                 return sum + size;
@@ -1666,7 +1666,7 @@ void debug()
 
             const tripoint_range<tripoint_bub_ms> points = points_opt.value();
             std::vector<Creature *> creatures = g->get_creatures_if(
-            [&points]( const Creature & critter ) -> bool {
+                                                    [&points]( const Creature & critter ) -> bool {
                 return !critter.is_avatar() && points.is_point_inside( critter.bub_pos() );
             } );
 
@@ -1744,7 +1744,7 @@ void debug()
         case DEBUG_SPAWN_ARTIFACT:
             if( const std::optional<tripoint_bub_ms> center = g->look_around( LA_MODE_3D ) ) {
                 artifact_natural_property prop = static_cast<artifact_natural_property>( rng( ARTPROP_NULL + 1,
-                                                 ARTPROP_MAX - 1 ) );
+                    ARTPROP_MAX - 1 ) );
                 m.create_anomaly( *center, prop );
                 m.spawn_natural_artifact( *center, prop );
             }
@@ -2266,9 +2266,9 @@ void debug()
             int amount = 0;
             string_input_popup popup;
             popup
-            .title( _( "By how much?  (in kJ, negative to discharge)" ) )
-            .width( 30 )
-            .edit( amount );
+                .title( _( "By how much?  (in kJ, negative to discharge)" ) )
+                .width( 30 )
+                .edit( amount );
             if( !popup.canceled() ) {
                 vehicle &veh = v_part_pos->vehicle();
                 if( amount >= 0 ) {

@@ -87,7 +87,7 @@ template <typename T>
 void apply_all_to_unassigned( T &skills )
 {
     auto iter = std::find_if( skills.begin(), skills.end(),
-    []( decltype( *begin( skills ) ) &pr ) {
+                              []( decltype( *begin( skills ) ) &pr ) {
         return pr.first.str() == "ALL";
     } );
 
@@ -335,8 +335,8 @@ void npc_class::load( const JsonObject &jo, const std::string & )
         for( const JsonMember member : jo.get_object( "mutation_rounds" ) ) {
             const mutation_category_id mutation( member.name() );
             const auto category_match = [&mutation]( const
-                                        std::pair<const mutation_category_id, mutation_category_trait>
-            &p ) {
+                std::pair<const mutation_category_id, mutation_category_trait>
+                &p ) {
                 return p.second.id == mutation;
             };
             if( std::ranges::find_if( mutation_categories,

@@ -80,7 +80,7 @@ void activity_type::load( const JsonObject &jo )
     assign( jo, "rest_amount", result.rest_amount_, false );
     assign( jo, "suppress_comfort_lines", result.suppress_comfort_lines_, false );
     result.bubble_effect_ = jo.get_enum_value<activity_bubble_effect>( "bubble_size_effect",
-                            activity_bubble_effect::none );
+        activity_bubble_effect::none );
     if( jo.has_member( "complex_moves" ) ) {
         result.complex_moves_ = true;
         auto c_moves = jo.get_object( "complex_moves" );

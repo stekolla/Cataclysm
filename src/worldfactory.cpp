@@ -121,7 +121,7 @@ WORLDINFO *worldfactory::make_new_world( bool show_prompt, const std::string &wo
 void worldfactory::set_active_world( WORLDINFO *new_world )
 {
     DebugLog( DL::Info, DC::Main ) << "Setting active world to " << ( new_world ?
-                                   new_world->folder_path() : "NULL" );
+            new_world->folder_path() : "NULL" );
 
     if( new_world ) {
         get_options().set_world_options( &new_world->WORLD_OPTIONS );
@@ -1233,7 +1233,7 @@ int worldfactory::show_worldgen_tab_confirm( const catacurses::window &win, WORL
 
         // +1 for end-of-text cursor
         spopup.window( w_confirmation, namebar_pos, namebar_pos.x + max_worldname_len + 1 )
-        .context( ctxt );
+              .context( ctxt );
 
         ui.position_from_window( win );
     };
@@ -1499,7 +1499,7 @@ void worldfactory::delete_world( const std::string &worldname, const bool delete
     auto file_paths = get_files_from_path( "", worldpath, true, true );
     if( !delete_folder ) {
         std::vector<std::string>::iterator forbidden = std::ranges::find_if( file_paths,
-                isForbidden );
+            isForbidden );
         while( forbidden != file_paths.end() ) {
             file_paths.erase( forbidden );
             forbidden = std::ranges::find_if( file_paths, isForbidden );

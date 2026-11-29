@@ -256,7 +256,7 @@ static bool sting_shoot( monster *z, Creature *target, damage_instance &dam, flo
     proj.add_effect( ammo_effect_NO_OVERSHOOT );
 
     dealt_projectile_attack atk = projectile_attack( proj, z->bub_pos(), target->bub_pos(),
-                                  dispersion_sources{ 500 }, z );
+        dispersion_sources{ 500 }, z );
     if( atk.dealt_dam.total_damage() > 0 ) {
         target->add_msg_if_player( m_bad, _( "The %s shoots a dart into you!" ), z->name() );
         return true;
@@ -733,7 +733,7 @@ bool mattack::acid_barf( monster *z )
     bodypart_str_id hit = target->get_random_body_part().id();
     int dam = rng( 5, 12 );
     dam = target->deal_damage( z, hit.id(), damage_instance( DT_ACID,
-                               dam ) ).total_damage();
+        dam ) ).total_damage();
     target->add_env_effect( effect_corroding, hit, 5, time_duration::from_turns( dam / 2 + 5 ), hit );
 
     if( dam > 0 ) {
@@ -882,8 +882,8 @@ bool mattack::pull_metal_weapon( monster *z )
 
     // Can't see/reach target, no attack
     if( !z->sees( *target ) || !map_funcs::physical_clear_path( {
-    .m = g->m,
-    .from = z->bub_pos(),
+        .m = g->m,
+        .from = z->bub_pos(),
         .to = target->bub_pos(),
         .range = max_distance,
         .cost_min = 1,
@@ -910,7 +910,7 @@ bool mattack::pull_metal_weapon( monster *z )
                 success = std::max( 100 - ( 6 * ( foe->str_cur - 6 ) ) - ( 6 * wp_skill ), 0 );
             }
             success = pull_metal_weapon_success_chance( success,
-                      rl_dist( z->bub_pos(), target->bub_pos() ) );
+                rl_dist( z->bub_pos(), target->bub_pos() ) );
             auto m_type = foe == &g->u ? m_bad : m_neutral;
             if( rng( 1, 100 ) <= success ) {
                 target->add_msg_player_or_npc( m_type, _( "%s is pulled away from your hands!" ),
@@ -1764,7 +1764,7 @@ bool mattack::triffid_heartbeat( monster *z )
         while( g->m.route( g->u.bub_pos(), z->bub_pos(), root_pathfind ).empty() &&
                tries < 20 ) {
             auto p = point_bub_ms{ rng( g->u.bub_pos().x(), z->bub_pos().x() - 3 ), rng( g->u.bub_pos().y(),
-                                   z->bub_pos().y() - 3 ) };
+                z->bub_pos().y() - 3 ) };
             tripoint_bub_ms dest( p, z->bub_pos().z() );
             tries++;
             g->m.ter_set( dest, t_dirt );
@@ -2326,8 +2326,8 @@ bool mattack::impale( monster *z )
     }
 
     int dam = target->deal_damage( z, bodypart_id( "torso" ), damage_instance( DT_STAB, rng( 10, 20 ),
-                                   rng( 5, 15 ),
-                                   .5 ) ).total_damage();
+        rng( 5, 15 ),
+        .5 ) ).total_damage();
     if( dam > 0 ) {
         auto msg_type = target == &g->u ? m_bad : m_info;
         target->add_msg_player_or_npc( msg_type,
@@ -3651,8 +3651,8 @@ void mattack::taze( monster *z, Creature *target )
     }
 
     int dam = target->deal_damage( z, target->get_random_body_part(), damage_instance( DT_ELECTRIC,
-                                   rng( 1,
-                                        5 ) ) ).total_damage();
+        rng( 1,
+             5 ) ) ).total_damage();
     if( dam == 0 ) {
         target->add_msg_player_or_npc( _( "The %s unsuccessfully attempts to shock you." ),
                                        _( "The %s unsuccessfully attempts to shock <npcname>." ),
@@ -3734,7 +3734,7 @@ void mattack::rifle( monster *z, Creature *target )
     tmp->set_primary_weapon( std::move( gun ) );
     int burst = std::max( tmp->primary_weapon().gun_get_mode( gun_mode_id( "AUTO" ) ).qty, 1 );
     z->ammo[ ammo_type ] -= ranged::fire_gun( *tmp, target->bub_pos(),
-                            burst ) * tmp->primary_weapon().ammo_required();
+        burst ) * tmp->primary_weapon().ammo_required();
 
     if( target == &g->u ) {
         z->add_effect( effect_targeted, 3_turns );
@@ -3815,7 +3815,7 @@ void mattack::frag( monster *z, Creature *target ) // This is for the bots, not 
     int burst = std::max( tmp->primary_weapon().gun_get_mode( gun_mode_id( "AUTO" ) ).qty, 1 );
 
     z->ammo[ ammo_type ] -= ranged::fire_gun( *tmp, target->bub_pos(),
-                            burst ) * tmp->primary_weapon().ammo_required();
+        burst ) * tmp->primary_weapon().ammo_required();
 
     if( target == &g->u ) {
         z->add_effect( effect_targeted, 3_turns );
@@ -3896,7 +3896,7 @@ void mattack::tankgun( monster *z, Creature *target )
     int burst = std::max( tmp->primary_weapon().gun_get_mode( gun_mode_id( "AUTO" ) ).qty, 1 );
 
     z->ammo[ ammo_type ] -= ranged::fire_gun( *tmp, target->bub_pos(),
-                            burst ) * tmp->primary_weapon().ammo_required();
+        burst ) * tmp->primary_weapon().ammo_required();
 }
 
 void mattack::atgm( monster *z, Creature *target )
@@ -3970,7 +3970,7 @@ void mattack::atgm( monster *z, Creature *target )
     int burst = std::max( tmp->primary_weapon().gun_get_mode( gun_mode_id( "AUTO" ) ).qty, 1 );
 
     z->ammo[ ammo_type ] -= ranged::fire_gun( *tmp, target->bub_pos(),
-                            burst ) * tmp->primary_weapon().ammo_required();
+        burst ) * tmp->primary_weapon().ammo_required();
 }
 
 bool mattack::searchlight( monster *z )
@@ -5073,7 +5073,7 @@ bool mattack::longswipe( monster *z )
 
     int dam = rng( 6, 10 );
     dam = target->deal_damage( z, bodypart_id( "head" ), damage_instance( DT_CUT,
-                               dam ) ).total_damage();
+        dam ) ).total_damage();
     if( dam > 0 ) {
         auto msg_type = target == &g->u ? m_bad : m_warning;
         target->add_msg_player_or_npc( msg_type,
@@ -5557,7 +5557,7 @@ bool mattack::evolve_kill_strike( monster *z )
     damage_instance damage( z->type->melee_damage );
     damage.mult_damage( 1.33f );
     damage.add( damage_instance( DT_STAB, dice( z->type->melee_dice, z->type->melee_sides ), rng( 5,
-                                 15 ), 1.0, 0.5 ) );
+            15 ), 1.0, 0.5 ) );
     int damage_dealt = target->deal_damage( z, bodypart_id( "torso" ), damage ).total_damage();
     if( damage_dealt > 0 ) {
         auto msg_type = target == &g->u ? m_bad : m_warning;
@@ -5668,8 +5668,8 @@ bool mattack::tindalos_teleport( monster *z )
     }
     if( one_in( 7 ) ) {
         if( monster *const afterimage = g->place_critter_around( mon_hound_tindalos_afterimage,
-                                        z->bub_pos(),
-                                        1 ) ) {
+            z->bub_pos(),
+            1 ) ) {
             z->moves -= 140;
             afterimage->make_ally( *z );
             if( g->u.sees( *z ) ) {

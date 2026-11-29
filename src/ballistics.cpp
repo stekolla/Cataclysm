@@ -452,7 +452,7 @@ auto projectile_attack( const projectile &proj_arg, const tripoint_bub_ms &sourc
         // Continue line is very "stiff" when the original range is short
         // TODO: Make it use a more distant point for more realistic extended lines
         std::vector<tripoint_bub_ms> trajectory_extension = continue_line( trajectory,
-                extend_to_range - range );
+            extend_to_range - range );
         trajectory.reserve( trajectory.size() + trajectory_extension.size() );
         trajectory.insert( trajectory.end(), trajectory_extension.begin(), trajectory_extension.end() );
     }
@@ -598,7 +598,7 @@ auto projectile_attack( const projectile &proj_arg, const tripoint_bub_ms &sourc
 
         // If the target's in a vehicle and we're at a different height, hit the vehicle instead, unless you're firing down into a roof-less vehicle.
         const bool z_level_vehicle = here.veh_at( tp ) && ( source.z() < tp.z() || ( source.z() > tp.z() &&
-                                     here.veh_at( tp )->part_with_feature( "ROOF", true ) ) );
+            here.veh_at( tp )->part_with_feature( "ROOF", true ) ) );
 
         // Penalize damage and/or range on overpenetration.
         auto apply_overpenetration_penalty = [&]( bool modify_damage ) {

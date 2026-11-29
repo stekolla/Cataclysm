@@ -744,7 +744,7 @@ void talk_function::leave( npc &p )
     new_fac_id += p.name;
     // create a new "lone wolf" faction for this one NPC
     faction *new_solo_fac = g->faction_manager_ptr->add_new_faction( p.name,
-                            faction_id( new_fac_id ), faction_id( "no_faction" ) );
+        faction_id( new_fac_id ), faction_id( "no_faction" ) );
     p.set_fac( new_solo_fac ? new_solo_fac->id : faction_id( "no_faction" ) );
     if( new_solo_fac ) {
         new_solo_fac->known_by_u = true;
@@ -846,7 +846,7 @@ void talk_function::player_weapon_drop( npc &/*p*/ )
 void talk_function::lead_to_safety( npc &p )
 {
     const auto mission = mission::reserve_new( mission_type_id( "MISSION_REACH_SAFETY" ),
-                         character_id() );
+        character_id() );
     mission->assign( g->u );
     p.goal = mission->get_target();
     p.set_attitude( NPCATT_LEAD );
@@ -912,8 +912,8 @@ void talk_function::start_training( npc &p )
         return;
     }
     std::unique_ptr<player_activity> act = std::make_unique<player_activity>( ACT_TRAIN,
-                                           to_moves<int>( time ),
-                                           p.getID().get_value(), 0, name );
+        to_moves<int>( time ),
+        p.getID().get_value(), 0, name );
     act->values.push_back( expert_multiplier );
     g->u.assign_activity( std::move( act ) );
 

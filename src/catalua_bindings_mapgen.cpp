@@ -14,7 +14,7 @@
 void cata::detail::reg_mapgendata( sol::state &lua )
 {
     sol::usertype<mapgendata> ut = luna::new_usertype<mapgendata>( lua, luna::no_bases,
-                                   luna::no_constructor );
+        luna::no_constructor );
 
     DOC( "Gets it's oter id." );
     luna::set_fx( ut, "id", []( mapgendata & dat ) { return dat.terrain_type(); } );

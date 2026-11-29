@@ -47,7 +47,7 @@ class data_set
 
         template <typename Value, typename Conv = type_converter_t<Value>>
         void set( const key_type &name, const Value &value, const Conv &converter = {} )
-        requires detail::has_converter_to_str<Conv, Value> {
+            requires detail::has_converter_to_str<Conv, Value> {
             std::string str;
             if( !converter( value, str ) ) {
                 throw std::runtime_error( "failed to convert value to string" );

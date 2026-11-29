@@ -231,7 +231,7 @@ std::optional<dimension_travel_options>
     return dimension_travel_options{
         .dim_id = dimension_id( opts.get_or( "dimension_id", std::string{} ) ),
         .target_omt = target_omt.value_or(
-            target_ms ? project_to<coords::omt>( *target_ms ) : tripoint_abs_omt( tripoint_zero ) ),
+                          target_ms ? project_to<coords::omt>( *target_ms ) : tripoint_abs_omt( tripoint_zero ) ),
         .target_ms = target_ms,
         .has_target = target_ms.has_value() || target_omt.has_value(),
         .world_type = read_optional_string( opts, "world_type" ),
@@ -327,7 +327,7 @@ auto pregen_special_fits_bounds( const dimension_travel_options &opts ) -> bool
     const auto overmap_terrain_overlaps = [&]( const tripoint_abs_omt & pos ) {
         const auto overmap_terrain_origin = opts.bounds_min_omt.value_or( opts.target_omt );
         return opts.overmap_terrain &&
-        std::ranges::any_of( *opts.overmap_terrain, [&]( const overmap_terrain_entry & entry ) {
+               std::ranges::any_of( *opts.overmap_terrain, [&]( const overmap_terrain_entry & entry ) {
             return overmap_terrain_origin + entry.offset == pos;
         } );
     };
@@ -337,7 +337,7 @@ auto pregen_special_fits_bounds( const dimension_travel_options &opts ) -> bool
     }
 
     return point_is_in_bounds( special_omt, *opts.bounds_min_omt, *opts.bounds_max_omt ) &&
-    std::ranges::all_of( special.required_locations(), [&]( const auto & loc ) {
+           std::ranges::all_of( special.required_locations(), [&]( const auto & loc ) {
         const auto pos = special_omt + loc.p;
         return point_is_in_bounds( pos, *opts.bounds_min_omt, *opts.bounds_max_omt ) &&
                !overmap_terrain_overlaps( pos );
@@ -514,7 +514,7 @@ void cata::detail::reg_game_api( sol::state &lua )
                   []() -> distribution_grid_tracker & { return get_distribution_grid_tracker(); } );
     luna::set_fx( lib, "light_ambient_lit", []() -> float { return LIGHT_AMBIENT_LIT; } );
     luna::set_fx( lib, "add_msg", sol::overload(
-    add_msg_lua, []( sol::variadic_args va ) { add_msg_lua( game_message_type::m_neutral, va ); }
+                      add_msg_lua, []( sol::variadic_args va ) { add_msg_lua( game_message_type::m_neutral, va ); }
                   ) );
     DOC( "Teleports player to absolute coordinate in overmap" );
     luna::set_fx( lib, "place_player_overmap_at", []( const tripoint_abs_omt & p ) -> void { g->place_player_overmap( p ); } );
@@ -568,7 +568,7 @@ void cata::detail::reg_game_api( sol::state &lua )
     DOC( "Override weather for all OMTs in a radius around center. Radius is in OMT tiles.  Optionally expires at a given time_point." );
     luna::set_fx( lib, "set_omt_weather_override",
                   []( const tripoint_abs_omt & center, const int radius,
-    const std::string & weather, const sol::optional<time_point> &expires_at ) -> void {
+                      const std::string & weather, const sol::optional<time_point> &expires_at ) -> void {
         if( radius < 0 )
         {
             throw std::runtime_error( "set_omt_weather_override radius must be non-negative" );
@@ -579,8 +579,8 @@ void cata::detail::reg_game_api( sol::state &lua )
             throw std::runtime_error( string_format( "invalid weather id: %s", weather ) );
         }
         const auto maybe_expires_at = expires_at ?
-        std::optional<time_point>( *expires_at ) :
-        std::nullopt;
+                                      std::optional<time_point>( *expires_at ) :
+                                      std::nullopt;
         get_weather().set_omt_weather_override( {
             .center = center,
             .radius = radius,
@@ -591,7 +591,7 @@ void cata::detail::reg_game_api( sol::state &lua )
     } );
     DOC( "Clear weather overrides for all OMTs in a radius around center. Radius is in OMT tiles." );
     luna::set_fx( lib, "clear_omt_weather_override",
-    []( const tripoint_abs_omt & center, const int radius ) -> void {
+                  []( const tripoint_abs_omt & center, const int radius ) -> void {
         if( radius < 0 )
         {
             throw std::runtime_error( "clear_omt_weather_override radius must be non-negative" );
@@ -606,7 +606,7 @@ void cata::detail::reg_game_api( sol::state &lua )
     } );
     DOC( "Get the current OMT weather override at a location, or nil if none is set." );
     luna::set_fx( lib, "get_omt_weather_override",
-    []( const tripoint_abs_omt & location ) -> sol::optional<std::string> {
+                  []( const tripoint_abs_omt & location ) -> sol::optional<std::string> {
         if( const weather_type_id *result = get_weather().get_omt_weather_override( location ) )
         {
             return result->str();
@@ -615,7 +615,7 @@ void cata::detail::reg_game_api( sol::state &lua )
     } );
     DOC( "Returns true if an OMT weather override exists at the given location." );
     luna::set_fx( lib, "has_omt_weather_override",
-    []( const tripoint_abs_omt & location ) -> bool {
+                  []( const tripoint_abs_omt & location ) -> bool {
         return get_weather().has_omt_weather_override( location );
     } );
     DOC( "Get recent player message log entries. Returns array of { time=string, text=string }." );
@@ -673,7 +673,7 @@ void cata::detail::reg_game_api( sol::state &lua )
     DOC( "Registers `fn` to run once every `interval` of game time.  " );
     DOC( "`fn` receives no arguments. Return `false` from it to unregister it; any other return value keeps it registered." );
     luna::set_fx( lib, "add_on_every_x_hook",
-    []( sol::this_state lua_this, time_duration interval, sol::protected_function f ) {
+                  []( sol::this_state lua_this, time_duration interval, sol::protected_function f ) {
         sol::state_view lua( lua_this );
         std::vector<on_every_x_hooks> &hooks = lua["game"]["cata_internal"]["on_every_x_hooks"];
         for( auto &entry : hooks ) {
@@ -722,62 +722,62 @@ void cata::detail::reg_game_api( sol::state &lua )
     } );
 
     luna::set_fx( lib, "get_creature_at", sol::overload(
-    []( const tripoint_bub_ms & p, sol::optional<bool> allow_hallucination ) -> Creature * {
+                      []( const tripoint_bub_ms & p, sol::optional<bool> allow_hallucination ) -> Creature * {
         return g->critter_at<Creature>( p, allow_hallucination.value_or( false ) );
     },
-    []( const tripoint & p, sol::optional<bool> allow_hallucination ) -> Creature * {
+                      []( const tripoint & p, sol::optional<bool> allow_hallucination ) -> Creature * {
         return g->critter_at<Creature>( tripoint_bub_ms( p ), allow_hallucination.value_or( false ) );
     } ) );
     luna::set_fx( lib, "get_monster_at", sol::overload(
-    []( const tripoint_bub_ms & p, sol::optional<bool> allow_hallucination ) -> monster * {
+                      []( const tripoint_bub_ms & p, sol::optional<bool> allow_hallucination ) -> monster * {
         return g->critter_at<monster>( p, allow_hallucination.value_or( false ) );
     },
-    []( const tripoint & p, sol::optional<bool> allow_hallucination ) -> monster * {
+                      []( const tripoint & p, sol::optional<bool> allow_hallucination ) -> monster * {
         return g->critter_at<monster>( tripoint_bub_ms( p ), allow_hallucination.value_or( false ) );
     } ) );
     luna::set_fx( lib, "place_monster_at", sol::overload(
-    []( const mtype_id & id, const tripoint_bub_ms & p ) { return place_lua_monster_around( id, p, 0 ); },
-    []( const mtype_id & id, const tripoint & p ) { return place_lua_monster_around( id, tripoint_bub_ms( p ), 0 ); } ) );
+                      []( const mtype_id & id, const tripoint_bub_ms & p ) { return place_lua_monster_around( id, p, 0 ); },
+                      []( const mtype_id & id, const tripoint & p ) { return place_lua_monster_around( id, tripoint_bub_ms( p ), 0 ); } ) );
     luna::set_fx( lib, "place_monster_around", sol::overload(
-    []( const mtype_id & id, const tripoint_bub_ms & p, const int radius ) {
+                      []( const mtype_id & id, const tripoint_bub_ms & p, const int radius ) {
         return place_lua_monster_around( id, p, radius );
     },
-    []( const mtype_id & id, const tripoint & p, const int radius ) {
+                      []( const mtype_id & id, const tripoint & p, const int radius ) {
         return place_lua_monster_around( id, tripoint_bub_ms( p ), radius );
     } ) );
     luna::set_fx( lib, "spawn_hallucination", sol::overload(
                       []( const tripoint_bub_ms & p ) -> bool { return g->spawn_hallucination( p ); },
                       []( const tripoint & p ) -> bool { return g->spawn_hallucination( tripoint_bub_ms( p ) ); } ) );
     luna::set_fx( lib, "get_character_at", sol::overload(
-    []( const tripoint_bub_ms & p, sol::optional<bool> allow_hallucination ) -> Character * {
+                      []( const tripoint_bub_ms & p, sol::optional<bool> allow_hallucination ) -> Character * {
         return g->critter_at<Character>( p, allow_hallucination.value_or( false ) );
     },
-    []( const tripoint & p, sol::optional<bool> allow_hallucination ) -> Character * {
+                      []( const tripoint & p, sol::optional<bool> allow_hallucination ) -> Character * {
         return g->critter_at<Character>( tripoint_bub_ms( p ), allow_hallucination.value_or( false ) );
     } ) );
     luna::set_fx( lib, "get_npc_at", sol::overload(
-    []( const tripoint_bub_ms & p, sol::optional<bool> allow_hallucination ) -> npc * {
+                      []( const tripoint_bub_ms & p, sol::optional<bool> allow_hallucination ) -> npc * {
         return g->critter_at<npc>( p, allow_hallucination.value_or( false ) );
     },
-    []( const tripoint & p, sol::optional<bool> allow_hallucination ) -> npc * {
+                      []( const tripoint & p, sol::optional<bool> allow_hallucination ) -> npc * {
         return g->critter_at<npc>( tripoint_bub_ms( p ), allow_hallucination.value_or( false ) );
     } ) );
 
     luna::set_fx( lib, "choose_adjacent",
                   []( const std::string & message,
-    sol::optional<bool> allow_vertical ) -> std::optional<tripoint_bub_ms> {
+                      sol::optional<bool> allow_vertical ) -> std::optional<tripoint_bub_ms> {
         return choose_adjacent( message, allow_vertical.value_or( false ) );
     } );
     luna::set_fx( lib, "choose_adjacent_highlight", sol::overload(
                       []( const std::string & message, const std::string & failure_message, const action_id & actionId,
-    sol::optional<bool> allow_vertical ) -> std::optional<tripoint_bub_ms> {
+                          sol::optional<bool> allow_vertical ) -> std::optional<tripoint_bub_ms> {
         return choose_adjacent_highlight( message, failure_message, actionId, allow_vertical.value_or( false ) );
     }, [](
-        const std::string & message,
-        const std::string & failure_message,
-        const std::function < auto( const tripoint_bub_ms & ) -> bool > &allowed,
-        sol::optional<bool> allow_vertical
-    ) -> std::optional<tripoint_bub_ms> {
+                          const std::string & message,
+                          const std::string & failure_message,
+                          const std::function < auto( const tripoint_bub_ms & ) -> bool > &allowed,
+                          sol::optional<bool> allow_vertical
+                      ) -> std::optional<tripoint_bub_ms> {
         return choose_adjacent_highlight( message, failure_message, allowed, allow_vertical.value_or( false ) );
     } ) );
     luna::set_fx( lib, "choose_adjacent_uilist", [](
@@ -785,19 +785,19 @@ void cata::detail::reg_game_api( sol::state &lua )
                       const std::string & failure_message,
                       const sol::protected_function & allowed,
                       const sol::protected_function & name
-    ) -> std::optional<tripoint_bub_ms> {
+                  ) -> std::optional<tripoint_bub_ms> {
         return choose_adjacent_uilist( message, failure_message, allowed, name );
     } );
     luna::set_fx( lib, "choose_area", [](
                       const std::string & message,
                       const tripoint_bub_ms & start_pos,
                       const bool allow_vertical
-    ) -> std::optional<std::pair<tripoint_bub_ms, tripoint_bub_ms>> {
+                  ) -> std::optional<std::pair<tripoint_bub_ms, tripoint_bub_ms>> {
         return choose_area( message, start_pos, allow_vertical );
     } );
 
     luna::set_fx( lib, "choose_direction", []( const std::string & message,
-    sol::optional<bool> allow_vertical ) -> std::optional<tripoint_rel_ms> {
+            sol::optional<bool> allow_vertical ) -> std::optional<tripoint_rel_ms> {
         return choose_direction( message, allow_vertical.value_or( false ) );
     } );
     luna::set_fx( lib, "look_around", []() {
@@ -817,7 +817,7 @@ void cata::detail::reg_game_api( sol::state &lua )
     luna::set_fx( lib, "remove_npc_follower", []( npc & p ) { g->remove_npc_follower( p.getID() ); } );
 
     luna::set_fx( lib, "fling_creature", []( Creature & c, const units::angle & dir, float force,
-    bool controlled ) {
+            bool controlled ) {
         g->fling_creature( &c, dir, force, controlled );
     } );
     DOC( "Opens an item selection menu listing the player's inventory and nearby items that pass a filter, and returns the chosen item or nil.  " );

@@ -112,12 +112,10 @@ static const std::unordered_set<sounds::sound_t> NO_STACK_SOUND_TYPES = {
 };
 
 // For use with the floodfill logic.
-static constexpr auto tile_structure_sound_absorption_tier = std::array<short, 4>
-{
+static constexpr auto tile_structure_sound_absorption_tier = std::array<short, 4> {
     {SOUND_ABSORPTION_OPEN_FIELD, SOUND_ABSORPTION_BARRIER, SOUND_ABSORPTION_THICK_BARRIER, SOUND_ABSORPTION_WALL}
 };
-static constexpr auto tile_base_sound_absorption_tier = std::array<short, 4>
-{
+static constexpr auto tile_base_sound_absorption_tier = std::array<short, 4> {
     {SOUND_ABSORPTION_OPEN_FIELD, SOUND_ABSORPTION_LIGHT_VEGITATION, SOUND_ABSORPTION_FOREST_FALL, SOUND_ABSORPTION_FOREST}
 };
 
@@ -154,9 +152,9 @@ static constexpr auto base_absorp_from_index( const uint8_t &index )
 static constexpr auto absorption_from_checkvar_bitset( const std::bitset<8> &checkvars ) -> short
 {
     const uint8_t &base_absp_cnd = ( checkvars[0] && checkvars[1] ) ? 3 : ( !checkvars[0] &&
-                                   checkvars[1] ) ? 2 : checkvars[0] + checkvars[1];
+        checkvars[1] ) ? 2 : checkvars[0] + checkvars[1];
     const uint8_t &tile_absp_cnd = ( checkvars[2] && checkvars[3] ) ? 3 : ( !checkvars[2] &&
-                                   checkvars[3] ) ? 2 : checkvars[2] + checkvars[3];
+        checkvars[3] ) ? 2 : checkvars[2] + checkvars[3];
     return base_absorp_from_index( base_absp_cnd ) + tile_absorp_from_index( tile_absp_cnd );
 }
 
@@ -186,8 +184,7 @@ static constexpr std::pair<bool, bool> s_wall_false_false = { false, false };
 static constexpr std::pair<bool, bool> s_wall_true_false = { true, false };
 static constexpr std::pair<bool, bool> s_wall_false_true = { false, true };
 static constexpr std::pair<bool, bool> s_wall_true_true = { true, true };
-static constexpr auto s_wall_bool_pairs = std::array<std::pair<bool, bool>, 4>
-{
+static constexpr auto s_wall_bool_pairs = std::array<std::pair<bool, bool>, 4> {
     {
         s_wall_false_false, s_wall_true_false, s_wall_false_true, s_wall_true_true
     }
@@ -338,17 +335,17 @@ static short svol_at( const sound_instance_cache &sound_inst, const tripoint_bub
     // Determine if we can use the up escape.
     // Broken out for readability. If we are not on the same Z level we can use the vertical escape, or if we are outside, the sound is indoors and escaped.
     const bool use_vert_escape = ( !samez ) ? true : ( ( lineofsight &&
-                                 samez ) ? false : ( !listener_indoors && sound_inst.source_indoors &&
-                                         sound_inst.escaped_indoors ) );
+        samez ) ? false : ( !listener_indoors && sound_inst.source_indoors &&
+                            sound_inst.escaped_indoors ) );
 
     const int vol_escape = ( use_vert_escape ) ? std::max( vertical_escape_vol,
-                           sound_inst.base_distance_vol_by_dir[san_dir] ) : sound_inst.base_distance_vol_by_dir[san_dir];
+        sound_inst.base_distance_vol_by_dir[san_dir] ) : sound_inst.base_distance_vol_by_dir[san_dir];
 
     if( vol_escape > MAXIMUM_VOLUME_ATMOSPHERE ||
         vol_escape > dBspl_to_mdBspl( sound_inst.sound.volume ) ) {
         const uint8_t actualdir = ( use_vert_escape &&
                                     vertical_escape_vol > sound_inst.base_distance_vol_by_dir[san_dir] ) ? ( (
-                                                sound_inst.origin.z() <= tri.z() ) ? SDI_UP : SDI_DOWN ) : san_dir;
+                                            sound_inst.origin.z() <= tri.z() ) ? SDI_UP : SDI_DOWN ) : san_dir;
         add_msg( m_debug,
                  "Error in sounds::svol:at(). Sound [ %1s ] from %i:%i:%i with origin volume of %i dB, has impossible escape vol in %i direction of %i mdB.",
                  sound_inst.sound.description, sound_inst.sound.origin.x(), sound_inst.sound.origin.y(),
@@ -356,7 +353,7 @@ static short svol_at( const sound_instance_cache &sound_inst, const tripoint_bub
     }
     const int zadj = vol_z_adjust( sound_inst.origin, tri, lineofsight );
     const int cumulative_dist_loss = get_cumulative_vol_dist_loss( sound_inst.flood_radius, distance,
-                                     t_absorp );
+        t_absorp );
     if( ( zadj + cumulative_dist_loss ) > MAXIMUM_VOLUME_ATMOSPHERE ) {
         return 0;
     }
@@ -373,7 +370,7 @@ static short svol_at( const sound_instance_cache &sound_inst, const tripoint_bub
         heard_volume > dBspl_to_mdBspl( sound_inst.sound.volume ) ) {
         const uint8_t actualdir = ( use_vert_escape &&
                                     vertical_escape_vol > sound_inst.base_distance_vol_by_dir[san_dir] ) ? ( (
-                                                sound_inst.origin.z() <= tri.z() ) ? SDI_UP : SDI_DOWN ) : san_dir;
+                                            sound_inst.origin.z() <= tri.z() ) ? SDI_UP : SDI_DOWN ) : san_dir;
         add_msg( m_debug,
                  "Error in sounds::svol:at(). Sound [ %1s ] from %i:%i:%i with origin volume of %i dB, has impossible heard vol in %i direction of %i mdB at a distance of %i manhattan.xt",
                  sound_inst.sound.description, sound_inst.sound.origin.x(), sound_inst.sound.origin.y(),
@@ -508,11 +505,11 @@ void map::flood_fill_sound( const sound_event soundevent, const int zlev )
         auto &svol = temp_sound_cache.volume;
 
         temp_sound_cache.source_indoors = !outside_cache[map_cache.idx( temp_sound_cache.origin.x(),
-                                                         temp_sound_cache.origin.y() )];
+            temp_sound_cache.origin.y() )];
 
         // Set this for use with the slightly cheaper direct line propagation.
         temp_sound_cache.terrain_sound_absorbtion_at_source = absorption_cache[map_cache.idx(
-                    temp_sound_cache.origin.x(), temp_sound_cache.origin.y() )];
+                temp_sound_cache.origin.x(), temp_sound_cache.origin.y() )];
         // And lets make a pair of vectors to store our up and down escapes. Stored as volume, distance. We seed the first value at 0,0.
         std::vector<std::pair<const short, const uint8_t>> up_escape_vector = {{0, 0}};
         std::vector<std::pair<const short, const uint8_t>> down_escape_vector = {{0, 0}};
@@ -617,8 +614,8 @@ void map::flood_fill_sound( const sound_event soundevent, const int zlev )
             return temp_sound_cache.p_to_env_index( p );
         };
 
-        auto check_escape = [&]( const int &cv_env_x, const int &cv_env_y, const short & tile_vol,
-        const uint8_t &dist ) {
+        auto check_escape = [&]( const int &cv_env_x, const int &cv_env_y, const short &tile_vol,
+                                 const uint8_t &dist ) {
             if( checkvars[cv_env_x][cv_env_y][6] && check_up_valid ) {
                 if( !checkvars[cv_env_x][cv_env_y][4] ) {
                     up_escape_vector.push_back( {tile_vol, dist} );
@@ -721,8 +718,8 @@ void map::flood_fill_sound( const sound_event soundevent, const int zlev )
                     // Cap our tile distance between 1 and 121 to prevent overflow. We dont have or need distance loss values past dist_vol_loss[121]
                     // as the change in distance loss values past this point are negligible for gameplay scale.
                     const uint8_t dist_for_vol_loss = get_distance_for_volume_loss( ptile.dist,
-                                                      ( adj_tile_dir == dirs_to_check.front() ||
-                                                        adj_tile_dir == dirs_to_check.back() ) );
+                        ( adj_tile_dir == dirs_to_check.front() ||
+                          adj_tile_dir == dirs_to_check.back() ) );
                     const short vol_to_check = std::max( 0,
                                                          ( ptile.vol - ( absorption_from_checkvar_bitset( adj_tile_checkvars ) ) -
                                                            ( dist_vol_loss[dist_for_vol_loss] ) - snowbonus ) );
@@ -819,7 +816,7 @@ void map::flood_fill_sound( const sound_event soundevent, const int zlev )
             const auto &clockwise = wall_check_by_sdirection[i].second;
             escape_direction_vol[i] = ( escape_direction_vol[clockwise] != 0 ||
                                         escape_direction_vol[cclockwise] != 0 ) ? sqrt( ( pow( escape_direction_vol[cclockwise],
-                                                2 ) + pow( escape_direction_vol[clockwise], 2 ) ) / 2 ) : 0;
+                                            2 ) + pow( escape_direction_vol[clockwise], 2 ) ) / 2 ) : 0;
         }
         // Now lets sum up our up and down escapes. If our distance value is less than our flood radius, reduce volume by the appropriate amount.
 
@@ -872,8 +869,8 @@ void map::flood_fill_sound( const sound_event soundevent, const int zlev )
         vol_tally = std::round( vol_tally );
         // We use this for an easy distance check threshold when feeding monsters sound.
         temp_sound_cache.approximate_minvol_distance = average_minvol_distance(
-                    temp_sound_cache.flood_radius, static_cast<short>( vol_tally ),
-                    temp_sound_cache.terrain_sound_absorbtion_at_source );
+                temp_sound_cache.flood_radius, static_cast<short>( vol_tally ),
+                temp_sound_cache.terrain_sound_absorbtion_at_source );
 
         // The sound cache should be built out by now.
         // Add our new sound cache to the games sound_caches vector.
@@ -965,13 +962,13 @@ void map::batch_flood_fill_sounds()
                 auto &svol = temp_sound_cache.volume;
                 auto &f_radius = temp_sound_cache.flood_radius;
                 temp_sound_cache.source_indoors = !outside_cache[map_cache.idx( temp_sound_cache.origin.x(),
-                                                                 temp_sound_cache.origin.y() )];
+                    temp_sound_cache.origin.y() )];
                 auto &escape_vol = temp_sound_cache.base_distance_vol_by_dir;
                 // Set this for use with the slightly cheaper direct line propagation.
                 temp_sound_cache.terrain_sound_absorbtion_at_source = absorption_cache[map_cache.idx(
-                            temp_sound_cache.origin.x(), temp_sound_cache.origin.y() )];
+                        temp_sound_cache.origin.x(), temp_sound_cache.origin.y() )];
                 const auto vol_enum_index = get_san_dir( static_cast<uint8_t>( get_flood_dist_enum(
-                                                flooded_sound.volume ) ) );
+                        flooded_sound.volume ) ) );
                 const auto &actual_check_radius = total_check_radius_by_index[vol_enum_index];
                 // const auto &actual_env_length = total_check_envelop_by_index[vol_enum_index];
                 const auto checkvar_index_p = temp_sound_cache.origin + point{-total_check_radius_DEAFENING, -total_check_radius_DEAFENING};
@@ -1038,8 +1035,8 @@ void map::batch_flood_fill_sounds()
                     }
                 }
 
-                auto check_escape = [&]( const int &cv_env_x, const int &cv_env_y, const short & tile_vol,
-                const uint8_t &dist ) {
+                auto check_escape = [&]( const int &cv_env_x, const int &cv_env_y, const short &tile_vol,
+                                         const uint8_t &dist ) {
                     const auto &tilevars = checkvars[cv_env_x][cv_env_y];
                     if( tilevars[6] && check_up_valid ) {
                         if( !tilevars[4] && tile_vol > escape_vol[SDI_UP] ) {
@@ -1129,8 +1126,8 @@ void map::batch_flood_fill_sounds()
                             // Cap our tile distance between 1 and 121 to prevent overflow. We dont have or need distance loss values past dist_vol_loss[121]
                             // as the change in distance loss values past this point are negligible for gameplay scale.
                             const uint8_t dist_for_vol_loss = get_distance_for_volume_loss( ptile.dist,
-                                                              ( adj_tile_dir == dirs_to_check.front() ||
-                                                                adj_tile_dir == dirs_to_check.back() ) );
+                                ( adj_tile_dir == dirs_to_check.front() ||
+                                  adj_tile_dir == dirs_to_check.back() ) );
                             const short vol_to_check = std::max( 0,
                                                                  ( ptile.vol - absorption_from_checkvar_bitset( adjt_checkvars ) -
                                                                    ( dist_vol_loss[dist_for_vol_loss] ) - snowbonus ) );
@@ -1227,7 +1224,7 @@ void map::batch_flood_fill_sounds()
                     const auto &clockwise = wall_check_by_sdirection[i].second;
                     escape_vol[i] = ( escape_vol[clockwise] != 0 ||
                                       escape_vol[cclockwise] != 0 ) ? std::round( sqrt( ( pow( escape_vol[cclockwise],
-                                              2 ) + pow( escape_vol[clockwise], 2 ) ) / 2 ) ) : 0;
+                                          2 ) + pow( escape_vol[clockwise], 2 ) ) / 2 ) ) : 0;
                 }
 
                 if( temp_sound_cache.source_indoors && escape_vol[SDI_UP] > 0 ) {
@@ -1248,8 +1245,8 @@ void map::batch_flood_fill_sounds()
                 }
                 // We use this for an easy distance check threshold when feeding monsters sound.
                 temp_sound_cache.approximate_minvol_distance = average_minvol_distance(
-                            temp_sound_cache.flood_radius, static_cast<short>( vol_tally ),
-                            temp_sound_cache.terrain_sound_absorbtion_at_source );
+                        temp_sound_cache.flood_radius, static_cast<short>( vol_tally ),
+                        temp_sound_cache.terrain_sound_absorbtion_at_source );
 
 
                 // The sound cache should be built out by now.
@@ -1502,8 +1499,8 @@ auto submap::rebuild_absorption_cache( const map &m, const tripoint_bub_sm &grid
         // We could technically run through checking adjacent tiles as we do below, but vehicles are dynamic and rechecking all of the vehicles tiles every turn would not provide enough benifit.
         if( const auto &vp = m.veh_at( btri ) ) {
             if( vp.part_with_feature( "FULL_BOARD", true ) || ( vp.obstacle_at_part() &&
-                    ( vp.part_with_feature( VPFLAG_OPENABLE, true ) ||
-                      vp->part_with_feature( VPFLAG_WINDOW, true ) ) ) ) {
+                ( vp.part_with_feature( VPFLAG_OPENABLE, true ) ||
+                  vp->part_with_feature( VPFLAG_WINDOW, true ) ) ) ) {
                 absorption_cache[sp.x()][sp.y()] = SOUND_ABSORPTION_THICK_BARRIER;
                 sound_wall_cache[sp.x()][sp.y()] = true;
                 continue;
@@ -1519,7 +1516,7 @@ auto submap::rebuild_absorption_cache( const map &m, const tripoint_bub_sm &grid
         // If we are not case 3, we need to deal with the annoying possibility
         // that windows/doors/damaged walls may be block_wind/no_scent but paradoxically have reduced scent or permeable
         const bool case2_full = ( case3 ) ? false : ( ccv[1] && !ccv[0] ) && ( ( blockswind || noscent ) &&
-                                !ccv[4] );
+            !ccv[4] );
         const bool case1 = ( case3 || case2_full ) ? false : ( ccv[0] && !ccv[1] );
         // If we have furniture that is valid, apply a barrier absorption and move on.
         // For whatever it is worth, it gets to count as a sound wall.
@@ -1536,8 +1533,8 @@ auto submap::rebuild_absorption_cache( const map &m, const tripoint_bub_sm &grid
             // The tile may still have checkvars[5] or [6], which count for (some) sound reduction
             absorption_cache[sp.x()][sp.y()] = ( ccv[5] ||
                                                  ccv[6] ) ? ( ( ccv[2] ) ? SOUND_ABSORPTION_BARRIER + default_terrain_absorption :
-                                                         SOUND_ABSORPTION_OPEN_FIELD ) : ( ( ccv[2] ) ? default_terrain_absorption :
-                                                                 SOUND_ABSORPTION_OPEN_FIELD ) ;
+                                                     SOUND_ABSORPTION_OPEN_FIELD ) : ( ( ccv[2] ) ? default_terrain_absorption :
+                                                         SOUND_ABSORPTION_OPEN_FIELD ) ;
             continue;
         }
         // Alrighty, here we go. Queary the adjacent terrain to see if it blocks sound or connects to a wall.
@@ -1643,7 +1640,7 @@ auto submap::rebuild_absorption_cache( const map &m, const tripoint_bub_sm &grid
                                                     tile_cw_check( opp_rc[2] );
                         if( roofcheck || opp_roofcheck ) {
                             absorption_cache[sp.x()][sp.y()] = ( case3 ) ? SOUND_ABSORPTION_WALL : ( (
-                                                                   case2_full ) ? SOUND_ABSORPTION_BARRIER : SOUND_ABSORPTION_OPEN_FIELD );
+                                    case2_full ) ? SOUND_ABSORPTION_BARRIER : SOUND_ABSORPTION_OPEN_FIELD );
                             sound_wall_cache[sp.x()][sp.y()] = case3 || case2_full;
                             terminate_checks = true;
                             break;
@@ -1656,14 +1653,14 @@ auto submap::rebuild_absorption_cache( const map &m, const tripoint_bub_sm &grid
                         if( ( point_valid[c_wall.first] || out_of_bounds[c_wall.first] ) &&
                             ( tile_cw_check( diag_tile.first ) || opp_invert_corner( diag_tile.first ) ) ) {
                             absorption_cache[sp.x()][sp.y()] = ( case3 ) ? SOUND_ABSORPTION_WALL : ( (
-                                                                   case2_full ) ? SOUND_ABSORPTION_BARRIER : SOUND_ABSORPTION_OPEN_FIELD );
+                                    case2_full ) ? SOUND_ABSORPTION_BARRIER : SOUND_ABSORPTION_OPEN_FIELD );
                             sound_wall_cache[sp.x()][sp.y()] = case3 || case2_full;
                             terminate_checks = true;
                             break;
                         } else if( ( point_valid[c_wall.second] || out_of_bounds[c_wall.second] ) &&
                                    ( tile_cw_check( diag_tile.second ) || opp_invert_corner( diag_tile.second ) ) ) {
                             absorption_cache[sp.x()][sp.y()] = ( case3 ) ? SOUND_ABSORPTION_WALL : ( (
-                                                                   case2_full ) ? SOUND_ABSORPTION_BARRIER : SOUND_ABSORPTION_OPEN_FIELD );
+                                    case2_full ) ? SOUND_ABSORPTION_BARRIER : SOUND_ABSORPTION_OPEN_FIELD );
                             sound_wall_cache[sp.x()][sp.y()] = case3 || case2_full;
                             terminate_checks = true;
                             break;
@@ -2110,8 +2107,8 @@ void sounds::process_sounds()
             const short default_terrain_absorption = terrain_sound_attenuation( abs_omt, season, true );
 
             const int sig_power = get_signal_for_hordes( sound.sound, ground_ambient_vol,
-                                  default_terrain_absorption,
-                                  alt_adjust );
+                default_terrain_absorption,
+                alt_adjust );
             if( sig_power > 0 ) {
                 get_overmapbuffer( get_avatar().get_dimension() ).signal_hordes( project_to<coords::sm>( bub_to_abs(
                             s_origin ) ), sig_power );
@@ -2155,7 +2152,7 @@ void sounds::process_sounds()
                     }
                 }
             } else if( ( key.noise_angers || key.noise_fear ) && ( key.monfaction == sound.sound.monfaction ||
-                       key.monfaction->attitude( sound.sound.monfaction ) == MFA_FRIENDLY ) &&
+                    key.monfaction->attitude( sound.sound.monfaction ) == MFA_FRIENDLY ) &&
                        sound.sound.category < sound_t::destructive_activity ) {
                 // If we are afraid of noises or angered by noises, make sure we dont trigger on our faction or friendly faction noises below a category threshold.
                 continue;
@@ -2232,13 +2229,13 @@ void sounds::process_sounds()
         // Make sure our volume threshold is not nonsensically low. Underground monsters are especially prone to getting too or below the volume threshold.
         // This results in them technically hearing all sounds on the map, which is not ideal. Volume threshold is set to be atleast 10dB for sanity and performance reasons.
         const short critter_vol_threshold = std::max( ( critter_ambient_vol -
-                                            ( goodhearing ? 2000 : 1000 ) ), 1000 );
+            ( goodhearing ? 2000 : 1000 ) ), 1000 );
 
         const auto &level_cache = map.get_cache_ref( critterloc.z() );
         const short critter_t_absorb = level_cache.absorption_cache[level_cache.idx( critterloc.x(),
-                                                        critterloc.y() )];
+            critterloc.y() )];
         const bool critter_indoors = !level_cache.outside_cache[level_cache.idx( critterloc.x(),
-                                                      critterloc.y() )];
+            critterloc.y() )];
 
         for( auto &iter : s_list ) {
             const auto &sound = sound_instance_caches[iter];
@@ -2255,7 +2252,7 @@ void sounds::process_sounds()
             // We grab either the average of our terrain absorption, or zero if both are zero.
             const short avg_t_absorp = ( sound.terrain_sound_absorbtion_at_source == 0 &&
                                          critter_t_absorb == 0 ) ? 0 : std::round( ( sound.terrain_sound_absorbtion_at_source +
-                                                 critter_t_absorb ) / 2 );
+                                             critter_t_absorb ) / 2 );
             // Which we already have a handler for.
             const short heard_vol = svol_at( sound, critterloc, avg_t_absorp, critter_indoors, lineofsight );
 
@@ -2461,9 +2458,9 @@ void sounds::process_sounds_npc()
             // Threshold for instant hearing loss is 12000mdB
             // Volume for garunteed deafening is 14000mdB
             const short deafening_threshold = std::max( 0.0f,
-                                              std::floor( 12000 - ( 200 * ( volume_multiplier - 1 ) ) ) ) ;
+                std::floor( 12000 - ( 200 * ( volume_multiplier - 1 ) ) ) ) ;
             const short deafening_garuntee = std::max( 0.0f,
-                                             std::floor( 14000 - ( 200 * ( volume_multiplier - 1 ) ) ) ) ;
+                std::floor( 14000 - ( 200 * ( volume_multiplier - 1 ) ) ) ) ;
             // How far below ambient can this character hear? Default of 20dB, caps out at 30dB below ambient for sanity.
             // The player character gets a better calc, but these are NPCs and we dont love them enough.
             const short below_ambient = std::min( 3000.0f,
@@ -2495,7 +2492,7 @@ void sounds::process_sounds_npc()
                 }
                 const auto &average_t_absorp = ( npc_t_absorb == 0 &&
                                                  element.terrain_sound_absorbtion_at_source == 0 ) ? 0 : std::round( ( npc_t_absorb +
-                                                         element.terrain_sound_absorbtion_at_source ) / 2 );
+                                                     element.terrain_sound_absorbtion_at_source ) / 2 );
                 // Do an early filter for sounds that would always be indaudible.
                 // Check to see if the NPC is deaf here as well, as we may deafen them part way through the process.
                 const auto tile_vol = svol_at( element, who.bub_pos(), average_t_absorp,
@@ -2523,7 +2520,7 @@ void sounds::process_sounds_npc()
                 if( tile_vol - ( ( passive_sound_dampening ) + active_sound_dampening )  >=
                     deafening_threshold ) {
                     const bool is_sound_deafening = ( tile_vol - ( ( passive_sound_dampening ) +
-                                                      active_sound_dampening ) )
+                        active_sound_dampening ) )
                                                     >= rng( deafening_threshold, deafening_garuntee );
 
                     // Deaf NPCs hear no sound, but still are at risk of additional hearing loss.
@@ -2584,15 +2581,15 @@ void sounds::process_sound_markers( Character *who )
     // Ambient underground is 20dB, ambient in a above ground building is 40. The assumption is that there are zombies making noise, and its not perfectly dead quiet.
     // Weather sound attenuation ranges from 0 - 8. We add this to existing ambient if applicable to approximate the sound of rain, snow, etc.
     const short weather_vol = dBspl_to_mdBspl( ( pcunderground &&
-                              !pcoutdoors ) ? 0 : ( !pcunderground &&
-                                      !pcoutdoors ) ? 2 * ( weather.weather_id->sound_attn ) : weather.weather_id->sound_attn );
+        !pcoutdoors ) ? 0 : ( !pcunderground &&
+                              !pcoutdoors ) ? 2 * ( weather.weather_id->sound_attn ) : weather.weather_id->sound_attn );
 
     // Wind volume should be somewhere VAUGELY around 40dB+mph in reality, however Cata frequently simulates absolutely batshit insane steady windspeeds.
     const short wind_volume = dBspl_to_mdBspl( ( pcunderground ||
-                              !pcoutdoors ) ? 0 : weather.windspeed );
+        !pcoutdoors ) ? 0 : weather.windspeed );
 
     const short ambient_vol = wind_volume + weather_vol + ( (
-                                  pcunderground ) ? AMBIENT_VOLUME_UNDERGROUND : AMBIENT_VOLUME_ABOVEGROUND );
+            pcunderground ) ? AMBIENT_VOLUME_UNDERGROUND : AMBIENT_VOLUME_ABOVEGROUND );
 
     const short passive_sound_dampening = dBspl_to_mdBspl( who->get_char_hearing_protection() );
 
@@ -2609,9 +2606,9 @@ void sounds::process_sound_markers( Character *who )
     // Threshold for instant hearing loss is 12000mdB
     // Volume for garunteed deafening is 14000mdB
     const short deafening_threshold = std::max( 0.0f,
-                                      std::floor( 12000 - ( 200 * ( volume_multiplier - 1 ) ) ) ) ;
+        std::floor( 12000 - ( 200 * ( volume_multiplier - 1 ) ) ) ) ;
     const short deafening_garuntee = std::max( 0.0f,
-                                     std::floor( 14000 - ( 200 * ( volume_multiplier - 1 ) ) ) ) ;
+        std::floor( 14000 - ( 200 * ( volume_multiplier - 1 ) ) ) ) ;
 
     // Lets figure out our loudest volume in tile, and a few other bits of diagnostic information.
     short loudest_vol = 0;
@@ -2670,7 +2667,7 @@ void sounds::process_sound_markers( Character *who )
             loudest_sound_flood_radius = element.flood_radius;
             loudest_sound_escape_dir = sounds::direction_index_to_sound_source( loc, element.sound.origin );
             loudest_sound_escape_vol = element.base_distance_vol_by_dir[get_sound_direction_index(
-                                           loudest_sound_escape_dir )];
+                    loudest_sound_escape_dir )];
         }
         loudest_vol = std::max( loudest_vol, tile_vol );
 
@@ -2809,7 +2806,7 @@ void sounds::process_sound_markers( Character *who )
             const std::string &sfx_variant = element.sound.variant;
             if( !sfx_id.empty() ) {
                 sfx::play_variant_sound( sfx_id, sfx_variant, sfx::get_heard_volume( element.sound.origin,
-                                         element.sound.volume ), !NO_STACK_SOUND_TYPES.contains( element.sound.category ) );
+                        element.sound.volume ), !NO_STACK_SOUND_TYPES.contains( element.sound.category ) );
             }
 
             // Place footstep markers.
@@ -2943,7 +2940,7 @@ void sounds::clear_floodfill_que( const bool &soundperf )
                  map.m_sound_cache.filtered_sound_lists_cleared, map.m_sound_cache.filtered_sound_lists_made );
     }
     map.m_sound_cache.prior_turn_sound_vector_size = ( soundperf ) ? 0 :
-            map.m_sound_cache.sound_instances.size();
+        map.m_sound_cache.sound_instances.size();
     map.m_sound_cache.sounds_this_turn = 0;
     map.m_sound_cache.attempted_monster_sounds = 0;
     map.m_sound_cache.attempted_NPC_sounds = 0;
@@ -3163,7 +3160,7 @@ void sfx::do_vehicle_exterior_engine_sfx()
 
 
     const short t_absorp_player = map.get_cache_ref( ploc.z() ).absorption_cache[map.get_cache_ref(
-                                      ploc.z() ).idx( ploc.x(), ploc.y() )];
+            ploc.z() ).idx( ploc.x(), ploc.y() )];
 
     for( wrapped_vehicle vehicle : vehs ) {
         if( vehicle.v->vehicle_noise > 0 ) {
@@ -3174,10 +3171,10 @@ void sfx::do_vehicle_exterior_engine_sfx()
                                                    dBspl_to_mdBspl( static_cast<short>( vehicle.v->vehicle_noise ) ) );
             const auto &veh_idx = map.get_cache_ref( veh_loc.z() ).idx( veh_loc.x(), veh_loc.y() );
             const auto &t_absorp_avg = static_cast<short>( std::round( ( t_absorp_player + ( map.get_cache_ref(
-                                           veh_loc.z() ).absorption_cache[veh_idx] ) ) / 2 ) );
+                    veh_loc.z() ).absorption_cache[veh_idx] ) ) / 2 ) );
             const short adjusted_vol = mdBspl_to_dBspl( std::max( 0,
-                                       unadjusted_vol - get_cumulative_vol_dist_loss( 1, dist, t_absorp_avg ) - vol_z_adjust( veh_loc,
-                                               ploc, player_character.sees( veh_loc ) ) ) );
+                unadjusted_vol - get_cumulative_vol_dist_loss( 1, dist, t_absorp_avg ) - vol_z_adjust( veh_loc,
+                    ploc, player_character.sees( veh_loc ) ) ) );
             if( adjusted_vol > noise_factor ) {
 
                 noise_factor = adjusted_vol;
@@ -3378,9 +3375,9 @@ void sfx::generate_gun_sound( const tripoint_bub_ms &source, const item &firing,
 
         const auto mods = firing.gunmods();
         if( std::ranges::any_of( mods,
-        []( const item * e ) {
-        return e->type->gunmod->loudness < -20;
-    } ) ) {
+                                 []( const item * e ) {
+            return e->type->gunmod->loudness < -20;
+        } ) ) {
             weapon_id = itype_weapon_fire_suppressed;
         }
 
@@ -3949,11 +3946,11 @@ int sfx::get_heard_volume( const tripoint_bub_ms &source, const short &origin_vo
     const auto &lev_cache = get_map().get_cache_ref( ploc.z() );
     const auto &absorp_cache = lev_cache.absorption_cache;
     const auto &avg_t_absorp = static_cast<short>( std::round( 0.5 * ( absorp_cache[lev_cache.idx(
-                                   ploc.x(), ploc.y() )] + absorp_cache[lev_cache.idx( source.x(), source.y() )] ) ) );
+            ploc.x(), ploc.y() )] + absorp_cache[lev_cache.idx( source.x(), source.y() )] ) ) );
     const auto &o_vol = ( in_mdB ) ? origin_volume : dBspl_to_mdBspl( origin_volume );
     // We are currently working in mdB spl. We will need to convert this to our sfx volume, which is 0 - 100.
     int heard_volume = std::max( 0, o_vol - get_cumulative_vol_dist_loss( 1, distance,
-                                 avg_t_absorp ) - vol_z_adjust( source, ploc, get_avatar().sees( source ) ) );
+        avg_t_absorp ) - vol_z_adjust( source, ploc, get_avatar().sees( source ) ) );
     // Return 0 if we were too far to hear it to avoid a divide by zero error.
     if( heard_volume == 0 ) {
         return 0;

@@ -322,7 +322,7 @@ static void generate_weather_anim_frame( const weather_type_id &wtype, weather_p
 
     const weather_animation_t &anim = wtype->animation;
     point offset( u.view_offset.xy().raw() + point( -getmaxx( g->w_terrain ) / 2 + u.bub_pos().x(),
-                  -getmaxy( g->w_terrain ) / 2 + u.bub_pos().y() ) );
+            -getmaxy( g->w_terrain ) / 2 + u.bub_pos().y() ) );
 
     if( tile_iso && use_tiles ) {
         iStart.x = 0;
@@ -424,7 +424,7 @@ input_context game::get_player_input( std::string &action )
         ZoneScopedN( "get_player_input_animation_loop" );
 
         shared_ptr_fast<game::draw_callback_t> animation_cb =
-        make_shared_fast<game::draw_callback_t>( [&]() {
+            make_shared_fast<game::draw_callback_t>( [&]() {
             if( animate_weather ) {
                 draw_weather( wPrint );
             }
@@ -498,8 +498,8 @@ input_context game::get_player_input( std::string &action )
             if( uquit == QUIT_WATCH ) {
                 deathcam_msg_popup = std::make_unique<static_popup>();
                 deathcam_msg_popup
-                ->wait_message( c_red, _( "Press %s to accept your fate…" ), ctxt.get_desc( "QUIT" ) )
-                .on_top( true );
+                    ->wait_message( c_red, _( "Press %s to accept your fate…" ), ctxt.get_desc( "QUIT" ) )
+                    .on_top( true );
             }
 
             {
@@ -693,8 +693,8 @@ static void open()
 {
     player &u = g->u;
     const std::optional<tripoint_bub_ms> openp_ = choose_adjacent_highlight( _( "Open where?" ),
-            pgettext( "no door, gate, curtain, etc.", "There is nothing that can be opened nearby." ),
-            ACTION_OPEN, false );
+        pgettext( "no door, gate, curtain, etc.", "There is nothing that can be opened nearby." ),
+        ACTION_OPEN, false );
 
     if( !openp_ ) {
         return;
@@ -714,7 +714,7 @@ static void open()
         } else {
             // If there are any OPENABLE parts here, they must be already open
             if( const std::optional<vpart_reference> already_open = vp.part_with_feature( "OPENABLE",
-                    true ) ) {
+                true ) ) {
                 const std::string name = already_open->info().name();
                 add_msg( m_info, _( "That %s is already open." ), name );
             }
@@ -739,8 +739,8 @@ static void open()
 static void close()
 {
     if( const std::optional<tripoint_bub_ms> pnt = choose_adjacent_highlight( _( "Close where?" ),
-            pgettext( "no door, gate, etc.", "There is nothing that can be closed nearby." ),
-            ACTION_CLOSE, false ) ) {
+        pgettext( "no door, gate, etc.", "There is nothing that can be closed nearby." ),
+        ACTION_CLOSE, false ) ) {
         doors::close_door( get_map(), g->u, *pnt );
     }
 }
@@ -1004,7 +1004,7 @@ static void smash()
                 if( vol > 20 ) {
                     // Hurt left arm too, if it was big
                     u.deal_damage( nullptr, bodypart_id( "hand_l" ), damage_instance( DT_CUT, rng( 0,
-                                   static_cast<int>( vol * .5 ) ) ) );
+                            static_cast<int>( vol * .5 ) ) ) );
                 }
                 u.remove_primary_weapon();
                 u.check_dead_state();
@@ -1089,8 +1089,8 @@ static auto parse_custom_wait_duration( const std::string &value ) -> std::optio
     const auto numeric_text = trimmed_value.substr( 0, digits_end );
     auto amount = std::int64_t( 0 );
     const auto parse_result = std::from_chars( numeric_text.data(),
-                              numeric_text.data() + numeric_text.size(),
-                              amount );
+        numeric_text.data() + numeric_text.size(),
+        amount );
     if( parse_result.ec != std::errc() ) {
         return std::nullopt;
     }
@@ -1113,7 +1113,7 @@ static auto parse_custom_wait_duration( const std::string &value ) -> std::optio
         }
     }
     const auto normalized_unit = static_cast<char>( std::tolower( static_cast<unsigned char>
-                                 ( unit ) ) );
+        ( unit ) ) );
     switch( normalized_unit ) {
         case 's':
             return amount * 1_seconds;
@@ -1158,7 +1158,7 @@ static void wait()
 
     const auto add_menu_item = [ &as_m, &durations ]
                                ( int retval, int hotkey, const std::string &caption = "",
-    const time_duration &duration = time_duration::from_turns( calendar::INDEFINITELY_LONG ) ) {
+                                 const time_duration &duration = time_duration::from_turns( calendar::INDEFINITELY_LONG ) ) {
 
         std::string text( caption );
 
@@ -1231,7 +1231,7 @@ static void wait()
     }
 
     as_m.text = ( has_watch ) ? string_format( _( "It's %s now. " ),
-                to_string_time_of_day( calendar::turn ) ) : "";
+        to_string_time_of_day( calendar::turn ) ) : "";
     as_m.text += setting_alarm ? _( "Set alarm for when?" ) : _( "Wait for how long?" );
     as_m.query(); /* calculate key and window variables, generate window, and loop until we get a valid answer */
 
@@ -1281,7 +1281,7 @@ static void wait()
         }
 
         u.assign_activity( std::make_unique<player_activity>( actType,
-                           to_moves<int>( time_to_wait ), 0 ), false );
+                to_moves<int>( time_to_wait ), 0 ), false );
     }
 }
 
@@ -1675,9 +1675,9 @@ static void fire()
                 //~ draw (first) gun contained in holster
                 //~ %1$s: weapon name, %2$s: container name, %3$d: remaining ammo count
                 options.push_back( _( "Draw: " ) + string_format( pgettext( "holster", "%1$s from %2$s (%3$d)" ),
-                                   w->contents.front().tname(),
-                                   w->type_name(),
-                                   w->contents.front().ammo_remaining() ) );
+                        w->contents.front().tname(),
+                        w->type_name(),
+                        w->contents.front().ammo_remaining() ) );
 
                 actions.emplace_back( [&] { u.invoke_item( w, "holster" ); } );
 
@@ -1754,7 +1754,7 @@ namespace
 auto start_spellcasting_activity( player &u, spell &sp ) -> void
 {
     auto cast_spell = std::make_unique<player_activity>( ACT_SPELLCASTING,
-                      sp.casting_time( u ) );
+        sp.casting_time( u ) );
     // [0] this is used as a spell level override for items casting spells
     cast_spell->values.emplace_back( -1 );
     // [1] if this value is 1, the spell never fails
@@ -1963,7 +1963,7 @@ bool game::handle_action()
     const auto controlled_vehicle = remote_vehicle != nullptr ? remote_vehicle :
                                     local_vehicle_in_control ? player_vehicle : nullptr;
     const auto veh_ctrl = !u.is_dead_state() && ( local_vehicle_in_control ||
-                          remote_vehicle != nullptr );
+        remote_vehicle != nullptr );
 
     // If performing an action with right mouse button, co-ordinates
     // of location clicked.
@@ -2233,8 +2233,8 @@ bool game::handle_action()
                         ZoneScopedN( "handle_action_auto_travel_route" );
                         for( int i = 0; i < SEEX; i++ ) {
                             tripoint_bub_ms auto_travel_destination( u.bub_pos().x() + dest_delta.x() * ( SEEX - i ),
-                                    u.bub_pos().y() + dest_delta.y() * ( SEEX - i ),
-                                    u.bub_pos().z() );
+                                u.bub_pos().y() + dest_delta.y() * ( SEEX - i ),
+                                u.bub_pos().z() );
                             destination_preview = m.route( u.bub_pos(),
                                                            auto_travel_destination,
                                                            u.get_legacy_pathfinding_settings(),

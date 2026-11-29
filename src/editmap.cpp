@@ -302,7 +302,7 @@ shared_ptr_fast<game::draw_callback_t> editmap::game_draw_callback_t_container::
     shared_ptr_fast<game::draw_callback_t> cb = cbw.lock();
     if( !cb ) {
         cbw = cb = make_shared_fast<game::draw_callback_t>(
-        [this]() {
+                       [this]() {
             em->draw_main_ui_overlay();
         } );
         g->add_draw_callback( cb );
@@ -385,7 +385,7 @@ std::optional<tripoint_bub_ms> editmap::edit()
 
         // \u00A0 is the non-breaking space
         info_txt_curr = string_format( pgettext( "keybinding descriptions",
-                                       "%s, %s, [%s,%s,%s,%s]\u00A0fast scroll, %s, %s, %s, %s, %s, %s" ),
+            "%s, %s, [%s,%s,%s,%s]\u00A0fast scroll, %s, %s, %s, %s, %s, %s" ),
                                        ctxt.describe_key_and_name( "EDIT_TRAPS" ),
                                        ctxt.describe_key_and_name( "EDIT_FIELDS" ),
                                        ctxt.get_desc( "LEFT_WIDE", 1 ), ctxt.get_desc( "RIGHT_WIDE", 1 ),
@@ -667,7 +667,7 @@ void editmap::update_view_with_help( const std::string &txt, const std::string &
              );
     const auto &visibility_cache = here.get_visibility_variables_cache();
     const auto al = map::apparent_light_helper( map_cache, target,
-                    visibility_cache.visibility_scale_factor );
+        visibility_cache.visibility_scale_factor );
     const auto apparent_light = static_cast<int>(
                                     here.apparent_light_at( target, visibility_cache ) );
     mvwprintw( w_info, point( 1, off++ ), _( "outside: %d sheltered: %d floor: %d obstructed: %d" ),
@@ -741,8 +741,8 @@ void editmap::update_view_with_help( const std::string &txt, const std::string &
         off++;
         if( target_stack_size > 1 ) {
             mvwprintw( w_info, point( 1, off ), vgettext( "There is %d other item there as well.",
-                       "There are %d other items there as well.",
-                       target_stack_size - 1 ),
+                    "There are %d other items there as well.",
+                    target_stack_size - 1 ),
                        target_stack_size - 1 );
             off++;
         }
@@ -1196,7 +1196,7 @@ void editmap::edit_fld()
         input_context ctxt( fmenu.input_category );
         // \u00A0 is the non-breaking space
         info_txt_curr = string_format( pgettext( "keybinding descriptions",
-                                       "%s, %s, [%s,%s]\u00A0intensity, %s, %s, %s" ),
+            "%s, %s, [%s,%s]\u00A0intensity, %s, %s, %s" ),
                                        ctxt.describe_key_and_name( "EDITMAP_TAB" ),
                                        ctxt.describe_key_and_name( "EDITMAP_MOVE" ),
                                        ctxt.get_desc( "LEFT", 1 ), ctxt.get_desc( "RIGHT", 1 ),
@@ -1378,13 +1378,13 @@ void editmap::edit_itm()
             imenu.addentry( imenu_bday, true, -1, pgettext( "item manipulation debug menu entry", "bday: %d" ),
                             to_turn<int>( it.birthday() ) );
             imenu.addentry( imenu_damage, true, -1, pgettext( "item manipulation debug menu entry",
-                            "damage: %d" ), it.damage() );
+                    "damage: %d" ), it.damage() );
             imenu.addentry( imenu_burnt, true, -1, pgettext( "item manipulation debug menu entry",
-                            "burnt: %d" ), it.burnt );
+                    "burnt: %d" ), it.burnt );
             imenu.addentry( imenu_sep, false, 0, pgettext( "item manipulation debug menu entry",
-                            "-[ light emission ]-" ) );
+                    "-[ light emission ]-" ) );
             imenu.addentry( imenu_savetest, true, -1, pgettext( "item manipulation debug menu entry",
-                            "savetest" ) );
+                    "savetest" ) );
             imenu.input_category = "EDIT_ITEMS";
             imenu.additional_actions = {
                 { "HELP_KEYBINDINGS", translation() } // to refresh the view after exiting from keybindings
@@ -1614,7 +1614,7 @@ int editmap::select_shape( shapetype shape, int mode )
             info_title_curr = _( "Moving selection" );
         } else {
             info_txt_curr = string_format( pgettext( "keybinding descriptions",
-                                           "%s, %s, %s, %s, %s, %s, %s" ),
+                "%s, %s, %s, %s, %s, %s, %s" ),
                                            ctxt.describe_key_and_name( "EDITMAP_MOVE" ),
                                            ctxt.describe_key_and_name( "RESIZE" ),
                                            ctxt.describe_key_and_name( "SWAP" ),
@@ -1840,7 +1840,7 @@ void editmap::mapgen_preview( const point_abs_ms &tc, uilist &gmenu )
         input_context ctxt( gpmenu.input_category );
         // \u00A0 is the non-breaking space
         info_txt_curr = string_format( pgettext( "keybinding descriptions",
-                                       "[%s,%s]\u00A0prev/next oter type, [%s,%s]\u00A0select, %s, %s" ),
+            "[%s,%s]\u00A0prev/next oter type, [%s,%s]\u00A0select, %s, %s" ),
                                        ctxt.get_desc( "LEFT", 1 ), ctxt.get_desc( "RIGHT", 1 ),
                                        ctxt.get_desc( "UP", 1 ), ctxt.get_desc( "DOWN", 1 ),
                                        ctxt.describe_key_and_name( "CONFIRM" ),

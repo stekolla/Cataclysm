@@ -333,6 +333,6 @@ auto line_to( const C &a, const C &b, int t = 0, int t2 = 0 ) -> std::vector<C>
     auto result = std::vector<C> {};
     result.reserve( raw_line.size() );
     std::ranges::transform( raw_line, std::back_inserter( result ),
-    []( const auto & p ) { return C( p ); } );
+                            []( const auto & p ) { return C( p ); } );
     return result;
 }

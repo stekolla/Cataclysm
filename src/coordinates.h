@@ -247,15 +247,15 @@ class coord_point
             return raw_.y;
         }
         constexpr auto xy() const
-        requires std::same_as<Point, tripoint> {
+            requires std::same_as<Point, tripoint> {
             return coord_point<point, Origin, Scale>( raw_.xy() );
         }
         constexpr auto &z()
-        requires std::same_as<Point, tripoint> {
+            requires std::same_as<Point, tripoint> {
             return raw_.z;
         }
         constexpr auto z() const
-        requires std::same_as<Point, tripoint> {
+            requires std::same_as<Point, tripoint> {
             return raw_.z;
         }
 
@@ -326,13 +326,13 @@ class coord_point
         // The final pass of the migration might want to grep for this, but not all uses
         // are guaranteed to be problematic.
         template<typename Target>
-        requires std::same_as<typename Target::value_type, Point>
+            requires std::same_as<typename Target::value_type, Point>
         [[nodiscard]] auto reinterpret_as() const -> Target {
             return Target( raw_ );
         }
 
         auto rotate( int turns, point dim = {1, 1} ) const -> coord_point
-        requires std::same_as<Point, point> {
+            requires std::same_as<Point, point> {
             return coord_point( raw_.rotate( turns, dim ) );
         }
 
@@ -374,7 +374,7 @@ template < typename PointL, typename PointR, origin OriginR, scale Scale>
 constexpr auto operator+(
     const coord_point<PointL, origin::relative, Scale> &l,
     const coord_point<PointR, OriginR, Scale> &r )
-requires( OriginR != origin::relative )
+    requires( OriginR != origin::relative )
 {
     using PointResult = decltype( PointL() + PointR() );
     return coord_point<PointResult, OriginR, Scale>( l.raw() + r.raw() );
@@ -393,7 +393,7 @@ template < typename PointL, typename PointR, origin Origin, scale Scale>
 constexpr auto operator-(
     const coord_point<PointL, Origin, Scale> &l,
     const coord_point<PointR, Origin, Scale> &r )
-requires( Origin != origin::relative )
+    requires( Origin != origin::relative )
 {
     using PointResult = decltype( PointL() + PointR() );
     return coord_point<PointResult, origin::relative, Scale>( l.raw() - r.raw() );
@@ -544,7 +544,7 @@ inline quotient_remainder_tripoint<Origin, ResultScale, SourceScale> project_rem
     quotient_remainder_point<Origin, ResultScale, SourceScale> point_result =
         project_remain<ResultScale>( src.xy() );
     return { point_result.quotient, point_result.remainder,
-        { point_result.quotient, src.z() }, { point_result.remainder, src.z() } };
+    { point_result.quotient, src.z() }, { point_result.remainder, src.z() } };
 }
 
 template<typename PointL, typename PointR, origin CoarseOrigin, scale CoarseScale,
@@ -756,13 +756,13 @@ direction direction_from( const coords::coord_point<Point, Origin, Scale> &loc1,
 
 template<typename Point, coords::origin Origin, coords::scale Scale>
 std::vector<coords::coord_point<Point, Origin, Scale>>
-        line_to( const coords::coord_point<Point, Origin, Scale> &loc1,
-                 const coords::coord_point<Point, Origin, Scale> &loc2 )
+line_to( const coords::coord_point<Point, Origin, Scale> &loc1,
+         const coords::coord_point<Point, Origin, Scale> &loc2 )
 {
     std::vector<Point> raw_result = line_to( loc1.raw(), loc2.raw() );
     std::vector<coords::coord_point<Point, Origin, Scale>> result;
     std::transform( raw_result.begin(), raw_result.end(), std::back_inserter( result ),
-    []( const Point & p ) {
+                    []( const Point & p ) {
         return coords::coord_point<Point, Origin, Scale>( p );
     } );
     return result;
@@ -797,8 +797,8 @@ coords::coord_point<Point, Origin, Scale> move_along_line( const
 
 template<typename Point, coords::origin Origin, coords::scale Scale>
 std::vector<coords::coord_point<Point, Origin, Scale>>
-        continue_line( const std::vector<coords::coord_point<Point, Origin, Scale>> &line,
-                       const int distance )
+continue_line( const std::vector<coords::coord_point<Point, Origin, Scale>> &line,
+               const int distance )
 {
     return line_to( line.back(), move_along_line( line.back(), line, distance ) );
 }

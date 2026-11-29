@@ -369,14 +369,14 @@ const uint64_t basic_data<T>::grisu_pow10_significands[] = {
 template <typename T>
 const int16_t basic_data<T>::grisu_pow10_exponents[] = {
     -1220, -1193, -1166, -1140, -1113, -1087, -1060, -1034, -1007, -980, -954,
-        -927,  -901,  -874,  -847,  -821,  -794,  -768,  -741,  -715,  -688, -661,
-        -635,  -608,  -582,  -555,  -529,  -502,  -475,  -449,  -422,  -396, -369,
-        -343,  -316,  -289,  -263,  -236,  -210,  -183,  -157,  -130,  -103, -77,
-        -50,   -24,   3,     30,    56,    83,    109,   136,   162,   189,  216,
-        242,   269,   295,   322,   348,   375,   402,   428,   455,   481,  508,
-        534,   561,   588,   614,   641,   667,   694,   720,   747,   774,  800,
-        827,   853,   880,   907,   933,   960,   986,   1013,  1039,  1066
-    };
+    -927,  -901,  -874,  -847,  -821,  -794,  -768,  -741,  -715,  -688, -661,
+    -635,  -608,  -582,  -555,  -529,  -502,  -475,  -449,  -422,  -396, -369,
+    -343,  -316,  -289,  -263,  -236,  -210,  -183,  -157,  -130,  -103, -77,
+    -50,   -24,   3,     30,    56,    83,    109,   136,   162,   189,  216,
+    242,   269,   295,   322,   348,   375,   402,   428,   455,   481,  508,
+    534,   561,   588,   614,   641,   667,   694,   720,   747,   774,  800,
+    827,   853,   880,   907,   933,   960,   986,   1013,  1039,  1066
+};
 
 template <typename T>
 const divtest_table_entry<uint32_t> basic_data<T>::divtest_table_for_pow5_32[] = {
@@ -1335,7 +1335,7 @@ class bigint
         void subtract_bigits( int index, bigit other, bigit &borrow ) {
             auto result = static_cast<double_bigit>( ( *this )[index] ) - other - borrow;
             ( *this )[index] = static_cast<bigit>( result );
-            borrow = static_cast<bigit>( result >>( bigit_bits * 2 - 1 ) );
+            borrow = static_cast<bigit>( result >> ( bigit_bits * 2 - 1 ) );
         }
 
         void remove_leading_zeros() {
@@ -1878,7 +1878,7 @@ inline uint64_t umul96_lower64( uint32_t x, uint64_t y ) FMT_NOEXCEPT {
 inline int floor_log10_pow2( int e ) FMT_NOEXCEPT {
     FMT_ASSERT( e <= 1700 && e >= -1700, "too large exponent" );
     const int shift = 22;
-    return ( e * static_cast<int>( data::log10_2_significand >>( 64 - shift ) ) ) >>
+    return ( e * static_cast<int>( data::log10_2_significand >> ( 64 - shift ) ) ) >>
             shift;
 }
 
@@ -1997,7 +1997,7 @@ template <> struct cache_accessor<float> {
 
     static uint32_t compute_delta( const cache_entry_type &cache,
                                    int beta_minus_1 ) FMT_NOEXCEPT {
-        return static_cast<uint32_t>( cache >>( 64 - 1 - beta_minus_1 ) );
+        return static_cast<uint32_t>( cache >> ( 64 - 1 - beta_minus_1 ) );
     }
 
     static bool compute_mul_parity( carrier_uint two_f,
@@ -2012,14 +2012,14 @@ template <> struct cache_accessor<float> {
     static carrier_uint compute_left_endpoint_for_shorter_interval_case(
         const cache_entry_type &cache, int beta_minus_1 ) FMT_NOEXCEPT {
         return static_cast<carrier_uint>(
-            ( cache - ( cache >>( float_info<float>::significand_bits + 2 ) ) ) >>
+            ( cache - ( cache >> ( float_info<float>::significand_bits + 2 ) ) ) >>
             ( 64 - float_info<float>::significand_bits - 1 - beta_minus_1 ) );
     }
 
     static carrier_uint compute_right_endpoint_for_shorter_interval_case(
         const cache_entry_type &cache, int beta_minus_1 ) FMT_NOEXCEPT {
         return static_cast<carrier_uint>(
-            ( cache + ( cache >>( float_info<float>::significand_bits + 1 ) ) ) >>
+            ( cache + ( cache >> ( float_info<float>::significand_bits + 1 ) ) ) >>
             ( 64 - float_info<float>::significand_bits - 1 - beta_minus_1 ) );
     }
 
@@ -2043,7 +2043,7 @@ template <> struct cache_accessor<double> {
 
 #if FMT_USE_FULL_CACHE_DRAGONBOX
         return data::dragonbox_pow10_significands_128[k -
-                  float_info<double>::min_k];
+                float_info<double>::min_k];
 #else
         static const int compression_ratio = 27;
 
@@ -2054,7 +2054,7 @@ template <> struct cache_accessor<double> {
 
         // Get base cache.
         uint128_wrapper base_cache =
-        data::dragonbox_pow10_significands_128[cache_index];
+            data::dragonbox_pow10_significands_128[cache_index];
         if( offset == 0 ) {
             return base_cache;
         }
@@ -2067,7 +2067,7 @@ template <> struct cache_accessor<double> {
         uint64_t pow5 = data::powers_of_5_64[offset];
         uint128_wrapper recovered_cache = umul128( base_cache.high(), pow5 );
         uint128_wrapper middle_low =
-        umul128( base_cache.low() - ( kb < 0 ? 1u : 0u ), pow5 );
+            umul128( base_cache.low() - ( kb < 0 ? 1u : 0u ), pow5 );
 
         recovered_cache += middle_low.high();
 
@@ -2075,7 +2075,7 @@ template <> struct cache_accessor<double> {
         uint64_t middle_to_low = recovered_cache.low() << ( 64 - alpha );
 
         recovered_cache =
-        uint128_wrapper{
+            uint128_wrapper{
             ( recovered_cache.low() >> alpha ) | high_to_middle,
             ( ( middle_low.low() >> alpha ) | middle_to_low )};
 
@@ -2752,9 +2752,10 @@ int snprintf_float( T value, int precision, float_specs specs,
         auto begin = buf.data() + offset;
         auto capacity = buf.capacity() - offset;
 #ifdef FMT_FUZZ
-        if( precision > 100000 )
+        if( precision > 100000 ) {
             throw std::runtime_error(
                 "fuzz mode - avoid large allocation inside snprintf" );
+        }
 #endif
         // Suppress the warning about a nonliteral format string.
         // Cannot use auto because of a bug in MinGW (#1532).

@@ -58,7 +58,7 @@ item *visitable<T>::find_parent( const item &it )
 {
     item *res = nullptr;
     if( visit_items( [&]( item * node, item * parent ) {
-    if( node == &it ) {
+        if( node == &it ) {
             res = parent;
             return VisitResponse::ABORT;
         }
@@ -402,7 +402,7 @@ const
 template <typename T>
 VisitResponse
 visitable<T>::visit_items( const std::function<VisitResponse( const item *,
-                           const item * )> &func ) const
+        const item * )> &func ) const
 {
     return const_cast<visitable<T> *>( this )->visit_items(
                static_cast<const std::function<VisitResponse( item *, item * )>&>( func ) );
@@ -848,7 +848,7 @@ void location_visitable<Character>::remove_items_with( const
     }
 
     if( !ch->primary_weapon().attempt_detach( [&last, &filter]( detached_ptr<item> &&e ) {
-    last = filter( std::move( e ) );
+        last = filter( std::move( e ) );
         // NOLINTNEXTLINE(bugprone-use-after-move)
         return std::move( e );
     } ) ) {

@@ -80,14 +80,14 @@ void cata::detail::reg_bionics( sol::state &lua )
         // Activate/deactivate on a character
         DOC( "Activates this bionic on the given character. Optional block_message (default true) suppresses messages." );
         luna::set_fx( ut, "activate", []( UT_CLASS & bio, Character & ch,
-        std::optional<bool> block_message ) -> bool {
+                                          std::optional<bool> block_message ) -> bool {
             if( !ch.has_bionic( bio.id ) )
             {
                 return false;
             }
             bionic &real_bio = ch.get_bionic_state( bio.id );
             real_bio.powered = real_bio.info().has_flag( STATIC( flag_id( "BIONIC_TOGGLED" ) ) ) ||
-            real_bio.info().charge_time > 0;
+                               real_bio.info().charge_time > 0;
             if( real_bio.info().charge_time > 0 )
             {
                 real_bio.charge_timer = real_bio.info().charge_time;
@@ -101,7 +101,7 @@ void cata::detail::reg_bionics( sol::state &lua )
 
         DOC( "Deactivates this bionic on the given character. Optional block_message (default true) suppresses messages." );
         luna::set_fx( ut, "deactivate", []( UT_CLASS & bio, Character & ch,
-        std::optional<bool> block_message ) -> bool {
+                                            std::optional<bool> block_message ) -> bool {
             if( !ch.has_bionic( bio.id ) )
             {
                 return false;
@@ -112,7 +112,7 @@ void cata::detail::reg_bionics( sol::state &lua )
 
         // to_string
         luna::set_fx( ut, sol::meta_function::to_string,
-        []( const UT_CLASS & bio ) -> std::string {
+                      []( const UT_CLASS & bio ) -> std::string {
             return string_format( "%s[%s]",
                                   luna::detail::luna_traits<UT_CLASS>::name, bio.id.c_str() );
         } );
@@ -197,7 +197,7 @@ void cata::detail::mod_bionic_data( sol::state &lua )
         // Coverage power gen penalty (optional<float>)
         DOC( "Returns the coverage power gen penalty, or nil if not set." );
         luna::set_fx( ut, "coverage_power_gen_penalty",
-        []( const UT_CLASS & bd ) -> sol::optional<float> {
+                      []( const UT_CLASS & bd ) -> sol::optional<float> {
             if( bd.coverage_power_gen_penalty.has_value() )
             {
                 return bd.coverage_power_gen_penalty.value();
@@ -372,7 +372,7 @@ void cata::detail::mod_bionic_data( sol::state &lua )
 
         // to_string
         luna::set_fx( ut, sol::meta_function::to_string,
-        []( const UT_CLASS & bd ) -> std::string {
+                      []( const UT_CLASS & bd ) -> std::string {
             return string_format( "%s[%s]",
                                   luna::detail::luna_traits<UT_CLASS>::name, bd.id.c_str() );
         } );

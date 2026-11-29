@@ -359,7 +359,7 @@ auto ordered_liquid_types( const fluid_grid::liquid_storage_state &state ) -> st
 {
     auto ordered = std::vector<itype_id> { itype_water, itype_water_clean };
     std::ranges::for_each( state.stored_by_type | std::views::keys,
-    [&]( const itype_id & liquid_type ) {
+                           [&]( const itype_id & liquid_type ) {
         if( std::ranges::find( ordered, liquid_type ) == ordered.end() ) {
             ordered.push_back( liquid_type );
         }
@@ -476,7 +476,7 @@ auto anchor_for_grid( const std::set<tripoint_abs_omt> &grid ) -> tripoint_abs_o
     }
 
     return *std::ranges::min_element( grid, []( const tripoint_abs_omt & lhs,
-    const tripoint_abs_omt & rhs ) {
+            const tripoint_abs_omt & rhs ) {
         return lhs.raw() < rhs.raw();
     } );
 }
@@ -609,7 +609,7 @@ auto build_grid_members( const overmap &om, const tripoint_om_omt &p ) -> grid_m
         result.emplace( elem );
         const auto &connections_bitset = connection_bitset_at( om, elem );
         std::ranges::for_each( std::views::iota( size_t{ 0 }, six_cardinal_directions.size() ),
-        [&]( size_t i ) {
+                               [&]( size_t i ) {
             if( connections_bitset.test( i ) ) {
                 const auto other = elem + six_cardinal_directions[i];
                 if( !result.contains( other ) ) {
@@ -693,7 +693,7 @@ auto submap_tank_cache_at( const tripoint_abs_sm &sm_coord,
                     }
                 } else {
                     std::ranges::for_each( config.allowed_liquids,
-                    [&]( const itype_id & liquid ) {
+                                           [&]( const itype_id & liquid ) {
                         entry.capacity_by_liquid[liquid] += *tank_capacity;
                     } );
                 }
@@ -920,7 +920,7 @@ auto remove_tank_storage( fluid_grid::liquid_storage_state &state,
         const auto liquid = itype_id( assigned );
         const auto grid = fluid_grid::grid_at( project_to<coords::omt>( p ) );
         const auto remaining_liquid_capacity = std::max( 0_ml,
-                                               calculate_liquid_capacity_for_grid( grid, mb, liquid ) - capacity );
+            calculate_liquid_capacity_for_grid( grid, mb, liquid ) - capacity );
         const auto held = state.stored_for( liquid );
         const auto spilled = std::min( spill_limit, std::max( 0_ml, held - remaining_liquid_capacity ) );
         if( spilled > 0_ml ) {
@@ -931,12 +931,12 @@ auto remove_tank_storage( fluid_grid::liquid_storage_state &state,
             }
         }
         const auto assigned_capacity = calculate_assigned_liquid_capacity_for_grid( grid, mb,
-                                       liquid ) - capacity;
+            liquid ) - capacity;
         assign_autofill_tanks_for_grid( grid, mb, liquid,
                                         std::max( 0_ml, state.stored_for( liquid ) - assigned_capacity ) );
     } else {
         removed = reduce_storage( state, std::min( spill_limit,
-                                  std::max( 0_ml, state.stored_total() - remaining_capacity ) ) );
+            std::max( 0_ml, state.stored_total() - remaining_capacity ) ) );
     }
     state.capacity = remaining_capacity;
     return removed;
@@ -1065,7 +1065,7 @@ class fluid_storage_grid
             }
 
             const auto max_charges = charges_from_volume( liquid_type,
-                                     std::min( available_volume, type_available_volume ) );
+                std::min( available_volume, type_available_volume ) );
             const auto added = std::min( charges, max_charges );
             if( added <= 0 ) {
                 return 0;
@@ -1231,7 +1231,7 @@ class fluid_grid_tracker
                 base + point_south_east
             };
             const auto has_transformer = std::ranges::any_of( submaps,
-            [&]( const tripoint_abs_sm & sm ) {
+                [&]( const tripoint_abs_sm & sm ) {
                 return is_within_bounds( sm ) && submap_has_transformer( sm, *mb );
             } );
             if( has_transformer ) {
@@ -1447,7 +1447,7 @@ auto grid_connectivity_at( const tripoint_abs_omt &p ) -> std::vector<tripoint_r
 
     const auto &connections_bitset = connection_bitset_at( p );
     std::ranges::for_each( std::views::iota( size_t{ 0 }, six_cardinal_directions.size() ),
-    [&]( size_t i ) {
+                           [&]( size_t i ) {
         if( connections_bitset.test( i ) ) {
             ret.emplace_back( six_cardinal_directions[i] );
         }
@@ -1638,7 +1638,7 @@ auto process_transformers_at( const tripoint_abs_omt &p, time_point to ) -> void
         }
 
         std::ranges::for_each( inst.config->transforms,
-        [&]( const fluid_grid_transform_recipe & recipe ) {
+                               [&]( const fluid_grid_transform_recipe & recipe ) {
             auto capped_batches = recipe.inputs.empty()
                                   ? std::numeric_limits<double>::max()
                                   : batches_for_inputs( recipe.inputs, available );
@@ -1741,9 +1741,9 @@ auto process_transformers_at( const tripoint_abs_omt &p, time_point to ) -> void
         const auto held = units::to_milliliter<double>( state.stored_for( output.first ) );
         const auto assigned_capacity = units::to_milliliter<double>(
                                            calculate_assigned_liquid_capacity_for_grid( grid, mbuf,
-                                                   output.first ) );
+                                               output.first ) );
         const auto required_autofill = std::max( 0.0, ( output.second - input ) * scale + held -
-                                       assigned_capacity );
+            assigned_capacity );
         assign_autofill_tanks_for_grid( grid, mbuf, output.first,
                                         units::from_milliliter( static_cast<std::int64_t>( std::ceil(
                                                 required_autofill ) ) ) );
@@ -1947,7 +1947,7 @@ auto unassign_tank_liquid( const tripoint_abs_ms &p ) -> bool
         return false;
     }
     const auto assigned_capacity = calculate_assigned_liquid_capacity_for_grid( grid, mbuf,
-                                   liquid ) - capacity;
+        liquid ) - capacity;
     assign_autofill_tanks_for_grid( grid, mbuf, liquid,
                                     std::max( 0_ml, state.stored_for( liquid ) - assigned_capacity ) );
     vars.erase( "fluid_grid_assigned_liquid" );

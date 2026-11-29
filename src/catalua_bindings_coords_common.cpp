@@ -266,7 +266,7 @@ auto make_point_coord( const coords::origin origin, const coords::scale scale,
 {
     if( !is_registered_coord( origin, scale ) ) {
         throw std::runtime_error( string_format( "%s%s is not a supported point coordinate type",
-                                  origin_type_name( origin ), scale_type_name( scale ) ) );
+                origin_type_name( origin ), scale_type_name( scale ) ) );
     }
     return lua_point_coord{ raw, origin, scale };
 }
@@ -276,7 +276,7 @@ auto make_tripoint_coord( const coords::origin origin, const coords::scale scale
 {
     if( !is_registered_coord( origin, scale ) ) {
         throw std::runtime_error( string_format( "%s%s is not a supported tripoint coordinate type",
-                                  origin_type_name( origin ), scale_type_name( scale ) ) );
+                origin_type_name( origin ), scale_type_name( scale ) ) );
     }
     return lua_tripoint_coord{ raw, origin, scale };
 }
@@ -288,7 +288,7 @@ auto make_point_coord( const std::string &origin_name, const std::string &scale_
     const auto scale = parse_scale( scale_name );
     if( !origin || !scale ) {
         throw std::runtime_error( string_format( "Invalid coordinate kind %s/%s",
-                                  origin_name, scale_name ) );
+                origin_name, scale_name ) );
     }
     return make_point_coord( *origin, *scale, raw );
 }
@@ -300,7 +300,7 @@ auto make_tripoint_coord( const std::string &origin_name, const std::string &sca
     const auto scale = parse_scale( scale_name );
     if( !origin || !scale ) {
         throw std::runtime_error( string_format( "Invalid coordinate kind %s/%s",
-                                  origin_name, scale_name ) );
+                origin_name, scale_name ) );
     }
     return make_tripoint_coord( *origin, *scale, raw );
 }

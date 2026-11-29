@@ -212,7 +212,7 @@ auto ammo_state_text( const monster &z ) -> std::string
     }
 
     return enumerate_as_string( z.type->starting_ammo.begin(), z.type->starting_ammo.end(),
-    [&z]( const auto & ammo_entry ) {
+                                [&z]( const auto & ammo_entry ) {
         const auto &[ammo_id, max_ammo] = ammo_entry;
         const auto current_ammo = z.ammo_count_for_slot( ammo_id );
         return string_format( _( "%s %d/%d" ), ammo_slot_name( z, ammo_id ), current_ammo, max_ammo );
@@ -315,7 +315,7 @@ auto reload_monster_weapons( avatar &you, monster &z ) -> void
     }
 
     const auto reload_option_iter = std::ranges::find_if( reload_options,
-    [&selected_slot]( const monster_reload_option & reload_option ) {
+        [&selected_slot]( const monster_reload_option & reload_option ) {
         return reload_option.ammo_id == selected_slot;
     } );
     if( reload_option_iter == reload_options.end() ) {
@@ -324,14 +324,14 @@ auto reload_monster_weapons( avatar &you, monster &z ) -> void
 
     const auto selected_ammo = select_ammo_variant(
                                    string_format( _( "Reload the %s with what?" ),
-                                           ammo_slot_name( z, selected_slot ) ),
+                                       ammo_slot_name( z, selected_slot ) ),
                                    reload_option_iter->compatible_ammo );
     if( selected_ammo.is_empty() ) {
         return;
     }
 
     const auto selected_ammo_iter = std::ranges::find_if( reload_option_iter->compatible_ammo,
-    [&selected_ammo]( const monster_ammo_option & ammo_option ) {
+        [&selected_ammo]( const monster_ammo_option & ammo_option ) {
         return ammo_option.ammo_id == selected_ammo;
     } );
     if( selected_ammo_iter == reload_option_iter->compatible_ammo.end() ) {
@@ -374,14 +374,14 @@ auto unload_monster_weapons( avatar &you, monster &z ) -> void
     const auto loaded_ammo = loaded_slot_ammo( z, selected_slot );
     const auto selected_ammo = select_ammo_variant(
                                    string_format( _( "Unload which ammo from the %s?" ),
-                                           ammo_slot_name( z, selected_slot ) ),
+                                       ammo_slot_name( z, selected_slot ) ),
                                    loaded_ammo );
     if( selected_ammo.is_empty() ) {
         return;
     }
 
     const auto loaded_ammo_iter = std::ranges::find_if( loaded_ammo,
-    [&selected_ammo]( const monster_ammo_option & ammo_option ) {
+        [&selected_ammo]( const monster_ammo_option & ammo_option ) {
         return ammo_option.ammo_id == selected_ammo;
     } );
     if( loaded_ammo_iter == loaded_ammo.end() ) {
@@ -668,7 +668,7 @@ bool monexamine::pet_menu( monster &z )
     }
 
     const auto hook_results = cata::run_hooks( "on_monster_get_examine_menu_entries",
-    [&]( auto & params ) { params["avatar"] = &you; params["monster"] = &z; } );
+        [&]( auto & params ) { params["avatar"] = &you; params["monster"] = &z; } );
     for( const auto results = cata::get_hook_results( hook_results ); const auto &result : results ) {
         if( !result.is<sol::table>() ) { continue; }
 
@@ -851,7 +851,7 @@ bool monexamine::pet_menu( monster &z )
             cb_actor->call_on_examine_menu_entry( you, z, entry_str_id );
         }
         cata::run_hooks( "on_monster_examine_menu_entry", [&](
-        auto & params ) { params["avatar"] = &you; params["monster"] = &z; params["entry"] = entry_str_id; } );
+                             auto & params ) { params["avatar"] = &you; params["monster"] = &z; params["entry"] = entry_str_id; } );
     }
 
     return true;
@@ -861,7 +861,7 @@ void monexamine::shear_animal( monster &z )
 {
     avatar &you = get_avatar();
     const int moves = to_moves<int>( time_duration::from_minutes( 30 / you.max_quality(
-                                         qual_shear ) ) );
+            qual_shear ) ) );
 
     you.assign_activity( activity_id( "ACT_SHEAR" ), moves, -1 );
     you.activity->coords.push_back( z.abs_pos() );
@@ -1070,7 +1070,7 @@ bool monexamine::mfriend_menu( monster &z )
     }
 
     const auto hook_results = cata::run_hooks( "on_monster_get_examine_menu_entries",
-    [&]( auto & params ) { params["avatar"] = &you; params["monster"] = &z; } );
+        [&]( auto & params ) { params["avatar"] = &you; params["monster"] = &z; } );
     for( const auto results = cata::get_hook_results( hook_results ); const auto &result : results ) {
         if( !result.is<sol::table>() ) { continue; }
 
@@ -1142,7 +1142,7 @@ bool monexamine::mfriend_menu( monster &z )
             cb_actor->call_on_examine_menu_entry( you, z, entry_str_id );
         }
         cata::run_hooks( "on_monster_examine_menu_entry", [&](
-        auto & params ) { params["avatar"] = &you; params["monster"] = &z; params["entry"] = entry_str_id; } );
+                             auto & params ) { params["avatar"] = &you; params["monster"] = &z; params["entry"] = entry_str_id; } );
     }
 
     return true;

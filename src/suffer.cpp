@@ -637,7 +637,7 @@ void Character::suffer_from_schizophrenia()
     // Follower turns hostile
     if( one_turn_in( 4_hours ) ) {
         std::vector<shared_ptr_fast<npc>> followers = get_overmapbuffer(
-                                           get_dimension() ).get_npcs_near_player( 12 );
+                get_dimension() ).get_npcs_near_player( 12 );
 
         std::string who_gets_angry = name;
         if( !followers.empty() ) {
@@ -1295,7 +1295,7 @@ void Character::suffer_from_radiation()
     // Spread less radiation when sleeping (slower metabolism etc.)
     // Otherwise it can quickly get to the point where you simply can't sleep at all
     const bool rad_mut_proc = rad_mut > 0 && x_in_y( rad_mut, to_turns<int>( in_sleep_state() ?
-                              3_hours : 30_minutes ) );
+        3_hours : 30_minutes ) );
 
     bool has_helmet = false;
     const bool power_armored = is_wearing_power_armor( &has_helmet );
@@ -1341,7 +1341,7 @@ void Character::suffer_from_radiation()
             mutate();
             mod_rad( -50 );
         } else if( get_rad() > 50 && rng( 1, 3000 ) < get_rad() && ( stomach.get_calories() > 0 ||
-                   radiation_increasing || !in_sleep_state() ) ) {
+                radiation_increasing || !in_sleep_state() ) ) {
             vomit();
             mod_rad( -1 );
         }
@@ -1717,7 +1717,7 @@ void Character::suffer()
         process_bionic( bio );
     }
     mod_power_level( units::from_joule( bonus_from_enchantments( 0.0, ench_val_PASSIVE_BIONIC_POWER,
-                                        true ) ) );
+            true ) ) );
 
     for( std::pair<const trait_id, char_trait_data> &mut : my_mutations ) {
         const mutation_branch &mdata = mut.first.obj();
@@ -1952,8 +1952,8 @@ void Character::apply_wetness_morale( const units::temperature &temperature )
     // First, a quick check if we have any wetness to calculate morale from
     // Faster than checking all worn items for friendliness
     if( !std::any_of( get_body().begin(), get_body().end(),
-    []( const std::pair<const bodypart_str_id, bodypart> &elem ) {
-    return elem.second.get_wetness() != 0;
+                      []( const std::pair<const bodypart_str_id, bodypart> &elem ) {
+        return elem.second.get_wetness() != 0;
     } ) ) {
         return;
     }
@@ -2087,7 +2087,7 @@ void Character::add_addiction( add_type type, int strength )
 bool Character::has_addiction( add_type type ) const
 {
     return std::ranges::any_of( addictions,
-    [type]( const addiction & ad ) {
+                                [type]( const addiction & ad ) {
         return ad.type == type && ad.intensity >= MIN_ADDICTION_LEVEL;
     } );
 }
@@ -2095,7 +2095,7 @@ bool Character::has_addiction( add_type type ) const
 void Character::rem_addiction( add_type type )
 {
     auto iter = std::ranges::find_if( addictions,
-    [type]( const addiction & ad ) {
+                                      [type]( const addiction & ad ) {
         return ad.type == type;
     } );
 
@@ -2108,7 +2108,7 @@ void Character::rem_addiction( add_type type )
 int Character::addiction_level( add_type type ) const
 {
     auto iter = std::ranges::find_if( addictions,
-    [type]( const addiction & ad ) {
+                                      [type]( const addiction & ad ) {
         return ad.type == type;
     } );
     return iter != addictions.end() ? iter->intensity : 0;

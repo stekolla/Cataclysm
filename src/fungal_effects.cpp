@@ -238,7 +238,7 @@ void fungal_effects::spread_fungus_one_tile( const tripoint_bub_ms &p, const int
             // Can't use item_stack::only_item() since there might be fertilizer
             map_stack items = m.i_at( p );
             const map_stack::iterator seed = std::ranges::find_if( items,
-            []( const item * const & it ) {
+                []( const item * const & it ) {
                 return it->is_seed();
             } );
             if( seed == items.end() || !( *seed )->is_seed() ) {

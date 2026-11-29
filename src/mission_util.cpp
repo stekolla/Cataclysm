@@ -160,7 +160,7 @@ tripoint_abs_omt mission_util::target_closest_lab_entrance(
 
     find_params.types.front().first = "hidden_lab_stairs";
     tripoint_abs_omt underground = omb.find_closest( tripoint_abs_omt( origin.xy(), -1 ),
-                                   find_params );
+        find_params );
 
     tripoint_abs_omt closest;
     if( square_dist( surface.xy(), origin.xy() ) <= square_dist( underground.xy(), origin.xy() ) ) {
@@ -514,7 +514,7 @@ bool mission_util::set_update_mapgen( const JsonObject &jo,
         const std::string om_terrain = jo.get_string( "om_terrain" );
         const auto mission_func = [update_map, om_terrain]( mission * miss ) {
             tripoint_abs_omt update_pos3 = mission_util::reveal_om_ter( om_terrain, 1, false,
-                                           get_overmapbuffer( miss->get_dimension() ) );
+                get_overmapbuffer( miss->get_dimension() ) );
             update_map( update_pos3, miss );
         };
         funcs.emplace_back( mission_func );

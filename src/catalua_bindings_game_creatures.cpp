@@ -139,7 +139,7 @@ auto reg_game_api_creature_queries( luna::userlib &lib ) -> void
     DOC( "* `radius` (integer, optional): Search radius in overmap terrain tiles. Defaults to 0.  " );
     DOC( "* `ignore_z` (boolean, optional): If true, matches every z-level. Defaults to false." );
     luna::set_fx( lib, "get_monsters_near_omt", []( sol::this_state s,
-    sol::table params ) -> sol::table {
+            sol::table params ) -> sol::table {
         sol::state_view lua( s );
         auto out = lua.create_table();
         const auto p = params["center"].get<tripoint_abs_omt>();

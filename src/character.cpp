@@ -454,7 +454,7 @@ static auto temp_equalizer( Character &c, const bodypart_str_id &bp1_id,
     bodypart &bp1 = iter_lhs->second;
     bodypart &bp2 = iter_rhs->second;
     const auto diff = units::from_legacy_bodypart_temp_delta( static_cast<int>(
-                          units::to_legacy_bodypart_temp_delta( bp2.get_temp_cur() - bp1.get_temp_cur() ) * 0.001 ) );
+            units::to_legacy_bodypart_temp_delta( bp2.get_temp_cur() - bp1.get_temp_cur() ) * 0.001 ) );
     bp1.set_temp_cur( bp1.get_temp_cur() + diff );
     bp2.set_temp_cur( bp2.get_temp_cur() - diff );
 }
@@ -916,7 +916,7 @@ int Character::sight_range( int light_level ) const
      * log(LIGHT_AMBIENT_LOW / light_level) * (1 / LIGHT_TRANSPARENCY_OPEN_AIR) <= distance
      */
     int range = static_cast<int>( -std::log( get_vision_threshold( static_cast<int>
-                                  ( get_map().ambient_light_at( bub_pos() ) ) ) / static_cast<float>( light_level ) ) *
+        ( get_map().ambient_light_at( bub_pos() ) ) ) / static_cast<float>( light_level ) ) *
                                   ( 1.0 / LIGHT_TRANSPARENCY_OPEN_AIR ) );
 
     range += bonus_from_enchantments( range, ench_val_SIGHT_RANGE );
@@ -989,7 +989,7 @@ int Character::overmap_sight_range( int light_level ) const
     float multiplier = mutation_value( "overmap_multiplier" );
     // Binoculars double your sight range.
     const bool has_optic = ( has_item_with_flag( flag_ZOOM ) || ( is_mounted() &&
-                             mounted_creature->has_flag( MF_MECH_RECON_VISION ) ) );
+        mounted_creature->has_flag( MF_MECH_RECON_VISION ) ) );
     if( has_optic ) {
         multiplier += 1;
     }
@@ -1213,7 +1213,7 @@ int Character::swim_speed() const
     }
     /** @EFFECT_SWIMMING increases swim speed */
     ret += ( 50 - get_skill_level( skill_swimming ) * 2 ) * ( ( encumb( body_part_leg_l ) + encumb(
-                body_part_leg_r ) ) / 10 );
+            body_part_leg_r ) ) / 10 );
     ret += ( 80 - get_skill_level( skill_swimming ) * 3 ) * ( encumb( body_part_torso ) / 10 );
     if( get_skill_level( skill_swimming ) < 10 ) {
         for( auto &i : worn ) {
@@ -2040,7 +2040,7 @@ float Character::night_vision_sight_range() const
     if( worn_with_flag( flag_GNVE_EFFECT ) ) {
         best = 18.0;
     } else if( worn_with_flag( flag_RECON_VISION ) || ( is_mounted() &&
-               mounted_creature->has_flag( MF_MECH_RECON_VISION ) ) ||
+            mounted_creature->has_flag( MF_MECH_RECON_VISION ) ) ||
                worn_with_flag( flag_GNV_EFFECT ) || has_effect_with_flag( flag_EFFECT_NIGHT_VISION ) ) {
         best = 10.0;
     }
@@ -2048,7 +2048,7 @@ float Character::night_vision_sight_range() const
         best = std::max( best, mut->night_vision_range );
     }
     return std::max( best, float( bonus_from_enchantments( 0,
-                                  enchantment_value_id( "NIGHT_VISION" ) ) ) );
+            enchantment_value_id( "NIGHT_VISION" ) ) ) );
 }
 
 // This must be called when any of the following change:
@@ -2176,8 +2176,8 @@ float Character::get_vision_threshold( float light_level ) const
     // As light_level goes from LIGHT_AMBIENT_MINIMAL to LIGHT_AMBIENT_LIT,
     // dimming goes from 1.0 to 2.0.
     const float dimming_from_light = 1.0 + ( ( light_level -
-                                     LIGHT_AMBIENT_MINIMAL ) /
-                                     ( LIGHT_AMBIENT_LIT - LIGHT_AMBIENT_MINIMAL ) );
+        LIGHT_AMBIENT_MINIMAL ) /
+        ( LIGHT_AMBIENT_LIT - LIGHT_AMBIENT_MINIMAL ) );
 
     // -1 because SOME math was changed from LIGHT_AMBIENT_MINIMAL to LIGHT_AMBIENT_LOW
     // but kept in other places.
@@ -2675,7 +2675,7 @@ detached_ptr<item> Character::wear_item( detached_ptr<item> &&wear,
                                _( "This %s is too big to wear comfortably!  Maybe it could be refitted." ),
                                to_wear.tname() );
         } else if( size_matters && !supertinymouse && ( to_wear.has_flag( flag_UNDERSIZE ) ||
-                   to_wear.has_flag( flag_resized_small ) ) ) {
+                to_wear.has_flag( flag_resized_small ) ) ) {
             add_msg_if_player( m_warning,
                                _( "This %s is too small to wear comfortably!  Maybe it could be refitted." ),
                                to_wear.tname() );
@@ -3041,7 +3041,7 @@ std::list<item *> Character::get_dependent_worn_items( const item &it ) const
                 continue;
             }
             const auto iter = std::ranges::find_if( dependent,
-            [&wit]( const item * dit ) {
+                                                    [&wit]( const item * dit ) {
                 return wit == dit;
             } );
             if( iter == dependent.end() ) { // Not in the list yet
@@ -3094,12 +3094,12 @@ void Character::drop( const drop_locations &what, const tripoint_bub_ms &target,
 
     if( stash ) {
         assign_activity( std::make_unique<player_activity>( std::make_unique<stash_activity_actor>( *this,
-                         what,
-                         target - bub_pos() ) ) );
+                what,
+                target - bub_pos() ) ) );
     } else {
         assign_activity( std::make_unique<player_activity>( std::make_unique<drop_activity_actor>( *this,
-                         what, false,
-                         target - bub_pos() ) ) );
+                what, false,
+                target - bub_pos() ) ) );
     }
 }
 
@@ -3257,7 +3257,7 @@ units::mass Character::weight_carried_reduced_by( const excluded_stacks &without
             // Exclude wielded item if using lifting tool
             if( weaponweight + ret > weight_capacity() ) {
                 const float liftrequirement = std::ceil( units::to_gram<float>( weaponweight ) /
-                                              units::to_gram<float>( TOOL_LIFT_FACTOR ) );
+                    units::to_gram<float>( TOOL_LIFT_FACTOR ) );
                 if( g->new_game || best_nearby_lifting_assist() < liftrequirement ) {
                     ret += weaponweight;
                 }
@@ -3413,7 +3413,7 @@ ret_val<bool> Character::can_wear( const item &it, bool with_equip_change ) cons
     // If so it will cause random segfaults on NPC generation
     if( !is_pool_worker_thread() ) {
         const auto &hook_results = cata::run_hooks( "on_character_try_wear",
-        [&]( sol::table & params ) {
+            [&]( sol::table & params ) {
             params["who"] = this;
             params["item"] = &it;
         }, {.exit_early = true} );
@@ -3421,7 +3421,7 @@ ret_val<bool> Character::can_wear( const item &it, bool with_equip_change ) cons
         bool allowed = hook_results.get<bool>( "allowed" );
         if( !allowed ) {
             return ret_val<bool>::make_failure( hook_results.get_or( "message",
-                                                _( "Wearing that is blocked for an unknown reason. One of your lua mods isn't returning the hook right." ) ) );
+                    _( "Wearing that is blocked for an unknown reason. One of your lua mods isn't returning the hook right." ) ) );
         }
     }
 
@@ -3732,7 +3732,7 @@ ret_val<bool> Character::can_takeoff( const item &it, bool dropping ) const
     // If so it will cause random segfaults on NPC generation
     if( !is_pool_worker_thread() ) {
         const auto &hook_results = cata::run_hooks( "on_character_try_takeoff",
-        [&]( sol::table & params ) {
+            [&]( sol::table & params ) {
             params["who"] = this;
             params["item"] = &it;
         }, {.exit_early = true} );
@@ -3740,7 +3740,7 @@ ret_val<bool> Character::can_takeoff( const item &it, bool dropping ) const
         bool allowed = hook_results.get<bool>( "allowed" );
         if( !allowed ) {
             return ret_val<bool>::make_failure( hook_results.get_or( "message",
-                                                _( "Taking that off is blocked for an unknown reason. One of your lua mods isn't returning the hook right." ) ) );
+                    _( "Taking that off is blocked for an unknown reason. One of your lua mods isn't returning the hook right." ) ) );
         }
     }
     if( dropping && !get_dependent_worn_items( it ).empty() ) {
@@ -3930,9 +3930,9 @@ ret_val<bool> Character::can_swap( const item &it ) const
 // pretty much the same as inventory::remove_randomly_by_volume but I didn't see a point in
 // adding it to the inventory class when it's only called here in Character::drop_invalid_inventory
 std::vector<detached_ptr<item>> remove_randomly_by_weight( location_inventory &,
-                             const units::mass & );
+        const units::mass & );
 std::vector<detached_ptr<item>> remove_randomly_by_weight( location_inventory &inv,
-                             const units::mass &weight )
+        const units::mass &weight )
 {
     std::vector<item *> contents;
     std::vector<detached_ptr<item>> result;
@@ -4487,7 +4487,7 @@ bool Character::meets_skill_requirements( const std::map<skill_id, int> &req,
 bool Character::meets_skill_requirements( const construction &con ) const
 {
     return std::ranges::all_of( con.required_skills,
-    [&]( const std::pair<skill_id, int> &pr ) {
+                                [&]( const std::pair<skill_id, int> &pr ) {
         return get_skill_level( pr.first ) >= pr.second;
     } );
 }
@@ -4574,7 +4574,7 @@ void Character::do_skill_rust( const time_duration &duration )
         return !g->get_npcs_if( [this, &self_omt]( const npc & other )
         {
             return other.is_ally( *this ) &&
-            rl_dist( other.abs_omt_pos().xy(), self_omt.xy() ) <= 1;
+                   rl_dist( other.abs_omt_pos().xy(), self_omt.xy() ) <= 1;
         } ).empty();
     }();
 
@@ -4583,7 +4583,7 @@ void Character::do_skill_rust( const time_duration &duration )
         SkillLevel &skill_level_obj = pair.second;
 
         const int pred_tick = has_trait_flag( trait_flag_PRED2 ) ? calendar::ticks_between( duration,
-                              8_hours ) :
+            8_hours ) :
                               has_trait_flag( trait_flag_PRED3 ) ? calendar::ticks_between( duration, 4_hours ) :
                               has_trait_flag( trait_flag_PRED4 ) ? calendar::ticks_between( duration, 3_hours ) : 0;
 
@@ -4618,7 +4618,7 @@ void Character::do_skill_rust( const time_duration &duration )
                                      has_active_bionic( bio_memory );
 
         const int n_ticks = calendar::ticks_between( duration,
-                            skill_level_obj.rust_interval( rust_rate_tmp ) );
+            skill_level_obj.rust_interval( rust_rate_tmp ) );
 
         if( is_npc() && n_ticks > 0 ) {
             // Catch-up path: simulate all rust ticks that would have fired during duration.
@@ -4716,7 +4716,7 @@ units::mass Character::get_weight() const
     if( has_trait( trait_DEBUG_WEIGHTLESSNESS ) ) { return 0_gram; }
 
     auto worn_weight = std::ranges::fold_left( worn, 0_gram,
-    []( const auto sum, const auto * const itm ) { return sum + itm->weight(); } );
+        []( const auto sum, const auto * const itm ) { return sum + itm->weight(); } );
     worn_weight += bonus_from_enchantments( worn_weight / 1_gram,
                                             ench_val_WEIGHTMOD_WORN ) * 1_gram; // Weight of worn items
     worn_weight = std::max( 0_gram, worn_weight );
@@ -4728,11 +4728,11 @@ units::mass Character::get_weight() const
     invweight = std::max( 0_gram, invweight );
     auto weaponweight = primary_weapon().weight();
     weaponweight += bonus_from_enchantments( weaponweight / 1_gram,
-                    ench_val_WEIGHTMOD_WEAPON ) * 1_gram;
+        ench_val_WEIGHTMOD_WEAPON ) * 1_gram;
     weaponweight = std::max( 0_gram, weaponweight );
     auto bionicsweight = bionics_weight();
     bionicsweight += bonus_from_enchantments( bionicsweight / 1_gram,
-                     ench_val_WEIGHTMOD_BIONICS ) * 1_gram;
+        ench_val_WEIGHTMOD_BIONICS ) * 1_gram;
     bionicsweight = std::max( 0_gram, bionicsweight );
     return weight + invweight + weaponweight + bionicsweight + worn_weight;
 }
@@ -4996,7 +4996,7 @@ location_vector<item>::iterator Character::position_to_wear_new_item( const item
     // lower layer.
     return std::ranges::find_if(
                std::ranges::reverse_view( worn ),
-    [&]( const item * const & w ) {
+               [&]( const item * const & w ) {
         return w->get_layer() <= new_item.get_layer();
     }
            ).base();
@@ -5111,7 +5111,7 @@ void Character::mut_cbm_encumb( char_encumbrance_data &vals ) const
         const auto ench_id = enchantment_value_id( "ENCUMBRANCE_" + to_upper_case( id.id().str() ) );
         if( ench_id.is_valid() ) {
             vals.elems[id.id()].encumbrance += bonus_from_enchantments( vals.elems[id.id()].encumbrance,
-                                               ench_id );
+                ench_id );
         }
     }
 }
@@ -5157,22 +5157,22 @@ int Character::get_int() const
 int Character::get_str_base() const
 {
     return std::max( 0, str_max + int( bonus_from_enchantments( str_max, ench_val_STRENGTH_PERMANENT,
-                                       true ) ) );
+            true ) ) );
 }
 int Character::get_dex_base() const
 {
     return std::max( 0, dex_max + int( bonus_from_enchantments( dex_max, ench_val_DEXTERITY_PERMANENT,
-                                       true ) ) );
+            true ) ) );
 }
 int Character::get_per_base() const
 {
     return std::max( 0, per_max + int( bonus_from_enchantments( per_max, ench_val_PERCEPTION_PERMANENT,
-                                       true ) ) );
+            true ) ) );
 }
 int Character::get_int_base() const
 {
     return std::max( 0, int_max + int( bonus_from_enchantments( int_max,
-                                       ench_val_INTELLIGENCE_PERMANENT, true ) ) );
+            ench_val_INTELLIGENCE_PERMANENT, true ) ) );
 }
 
 int Character::get_str_bonus() const
@@ -5564,7 +5564,7 @@ void Character::set_fatigue( int nfatigue )
 void Character::set_sleep_deprivation( int nsleep_deprivation )
 {
     sleep_deprivation = std::min( static_cast< int >( sleep_deprivation_levels::massive ), std::max( 0,
-                                  nsleep_deprivation ) );
+        nsleep_deprivation ) );
 }
 
 int Character::get_fatigue() const
@@ -5666,7 +5666,7 @@ void Character::regen( int rate_multiplier )
     int pain_ticks = rate_multiplier;
     while( get_pain() > 0 && pain_ticks-- > 0 ) {
         mod_pain( -roll_remainder( ( 0.2f + get_pain() / 50.0f ) * ( 1.0f +
-                                   mutation_value( "pain_recovery" ) ) ) );
+                mutation_value( "pain_recovery" ) ) ) );
     }
 
     float rest = rest_quality();
@@ -5770,7 +5770,7 @@ void Character::update_health( int external_modifiers )
     // Apply enchantment healthy_rate as a multiplier to the target health level
     // healthy_rate > 1.0 boosts health toward max, < 1.0 reduces it toward negative
     effective_healthy_mod += bonus_from_enchantments( effective_healthy_mod,
-                             enchantment_value_id( "HEALTHY_MULT" ) );
+        enchantment_value_id( "HEALTHY_MULT" ) );
 
     // Health tends toward healthy_mod.
     // For small differences, it changes 4 points per day
@@ -6087,7 +6087,7 @@ needs_rates Character::calc_needs_rates() const
     if( has_trait( trait_TRANSPIRATION ) ) {
         // Transpiration, the act of moving nutrients with evaporating water, can take a very heavy toll on your thirst when it's really hot.
         rates.thirst *= ( ( units::to_fahrenheit( get_weather().get_temperature(
-                                abs_pos() ) ) - 32.5f ) / 40.0f );
+                abs_pos() ) ) - 32.5f ) / 40.0f );
     }
 
     if( is_npc() ) {
@@ -6383,7 +6383,7 @@ std::map<bodypart_id, int> get_wind_resistance( const Character &chr,
 {
     std::map<bodypart_id, int> wind_res_per_bp = warmth::wind_resistance_from_clothing( clothing_map );
     std::map<bodypart_id, int> wind_res_per_bp_bonus = warmth::wind_resistance_from_clothing(
-                bonus_clothing_map );
+            bonus_clothing_map );
     for( auto &pair : wind_res_per_bp ) {
         const int exposed = std::max( 0, 100 - pair.second );
         const auto exposed_it = wind_res_per_bp_bonus.find( pair.first );
@@ -6796,8 +6796,8 @@ void apply_blisters( Character &chr, const bodypart_id &bp, BodyTemperatureModif
                         std::max( static_cast<int>( std::sqrt( body_mods.heat_radiation - 111 ) ), 0 ) : 0;
 
     blister_count += chr.bonus_from_enchantments( blister_count,
-                     enchantment_value_id( "BLISTER_COUNT" ),
-                     true );
+        enchantment_value_id( "BLISTER_COUNT" ),
+        true );
 
     if( body_mods.fire_armor_per_bp.empty() && blister_count > 0 ) {
         body_mods.fire_armor_per_bp = chr.get_armor_fire( body_mods.clothing_map );
@@ -6838,7 +6838,7 @@ void update_bodytemp_bps( Character &chr, BodyTemperatureModifiers &body_mods )
         const auto adjusted_temp = submerged_bp
                                    ? units::temperature( body_mods.water_temperature )
                                    : units::temperature( BODYTEMP_NORM + ( body_mods.ambient_temperature - body_mods.ambient_norm ) /
-                                           5.0 );
+                                       5.0 );
 
         // Represents the fact that the body generates heat when it is cold.
         const auto scaled_temperature = logarithmic_range(
@@ -6854,16 +6854,16 @@ void update_bodytemp_bps( Character &chr, BodyTemperatureModifiers &body_mods )
                                   ( warmth_it != body_mods.warmth_per_bp.end() ? warmth_it->second : 0 ) ) );
         const auto warmth_bonus_it = body_mods.warmth_per_bp_bonus.find( bp );
         const auto clothing_warmth_adjusted_bonus = units::from_legacy_bodypart_temp_delta(
-                    static_cast<int>( homeostasis_adjustment *
-                                      ( warmth_bonus_it != body_mods.warmth_per_bp_bonus.end() ? warmth_bonus_it->second : 0 ) ) );
+                static_cast<int>( homeostasis_adjustment *
+                                  ( warmth_bonus_it != body_mods.warmth_per_bp_bonus.end() ? warmth_bonus_it->second : 0 ) ) );
 
         const auto wind_res_it = body_mods.wind_res_per_bp.find( bp );
         const int wind_res = ( wind_res_it != body_mods.wind_res_per_bp.end() ) ? wind_res_it->second : 0;
         double bp_windpower = body_mods.total_windpower * ( 1 - wind_res / 100.0 );
         const int bp_wind_chill = submerged_bp ? 0 : get_local_windchill( units::to_fahrenheit(
-                                      body_mods.ambient_temperature ),
-                                  body_mods.air_humidity,
-                                  bp_windpower );
+                body_mods.ambient_temperature ),
+            body_mods.air_humidity,
+            bp_windpower );
         const auto bugged_windchill = units::from_celsius_delta( bp_wind_chill * 100.0 / 500.0 );
 
         // Convergent temperature is affected by ambient temperature,
@@ -6876,19 +6876,19 @@ void update_bodytemp_bps( Character &chr, BodyTemperatureModifiers &body_mods )
 
         if( bp_stats.get_frostbite_timer() > 0 ) {
             bp_stats.set_frostbite_timer( bp_stats.get_frostbite_timer() - std::min( 5,
-                                          body_mods.heat_radiation ) );
+                    body_mods.heat_radiation ) );
         }
         apply_blisters( chr, bp, body_mods );
         bp_conv = chr.temp_corrected_by_climate_control( bp_conv, bp );
         bp_conv = adjust_bp_conv_for_bonus_warmth( chr, bp, bp_stats, bp_conv, body_mods,
-                  clothing_warmth_adjusted_bonus );
+            clothing_warmth_adjusted_bonus );
 
         // The current temperature model can't account for water temperature conduction well
         // Hack: cut non-water effects by 80% when in water
         if( submerged_bp ) {
             const auto legacy_adjusted_temp = units::to_legacy_bodypart_temp( adjusted_temp );
             bp_conv = units::from_legacy_bodypart_temp( ( units::to_legacy_bodypart_temp( bp_conv ) -
-                      legacy_adjusted_temp ) / 5 + legacy_adjusted_temp );
+                legacy_adjusted_temp ) / 5 + legacy_adjusted_temp );
         }
 
         bp_conv = adjust_bp_conv_for_insulation( bp_conv, clothing_warmth_adjustment );
@@ -6950,7 +6950,7 @@ void Character::update_bodytemp( const map &m, const weather_manager &weather )
     body_mods.ambient_norm = 19_c;
     body_mods.sheltered = weather::is_sheltered( m, _bub_pos );
     body_mods.air_humidity = get_local_humidity( weather_point.humidity, weather.weather_id,
-                             body_mods.sheltered );
+        body_mods.sheltered );
 
     body_mods.best_fire = get_heat_radiation( _bub_pos, true );
     body_mods.has_pyromania = has_trait( trait_PYROMANIA );
@@ -6969,7 +6969,7 @@ void Character::update_bodytemp( const map &m, const weather_manager &weather )
     const ter_id ter_at_pos = m.ter( bub_pos() );
     body_mods.submerged = !in_vehicle && ter_at_pos->has_flag( TFLAG_DEEP_WATER );
     body_mods.submerged_low = !in_vehicle && ( body_mods.submerged ||
-                              ter_at_pos->has_flag( TFLAG_SWIMMABLE ) );
+        ter_at_pos->has_flag( TFLAG_SWIMMABLE ) );
     const auto water_temperature_raw = units::to_millidegree_celsius(
                                            weather.get_water_temperature( abs_pos() ) ) / 10;
     // Rescale so that 0C is BODYTEMP legacy 0 and 30C is BODYTEMP_NORM.
@@ -6978,13 +6978,13 @@ void Character::update_bodytemp( const map &m, const weather_manager &weather )
     const optional_vpart_position vp = m.veh_at( _bub_pos );
     if( vp ) {
         body_mods.vehicle_wind_speed = std::lround( cmps_to_mps( std::abs( vp->vehicle().velocity ) ) *
-                                       2.23694 );
+            2.23694 );
     }
     const oter_id &cur_om_ter = get_overmapbuffer( get_dimension() ).ter( abs_omt_pos() );
     body_mods.total_windpower = get_local_windpower( weather.windspeed + body_mods.vehicle_wind_speed,
-                                cur_om_ter,
-                                abs_pos(),
-                                weather.winddirection, body_mods.sheltered );
+        cur_om_ter,
+        abs_pos(),
+        weather.winddirection, body_mods.sheltered );
 
     equalize_temperature( *this );
     set_clothing_map( *this, body_mods.clothing_map, body_mods.clothing_map_bonus );
@@ -7065,7 +7065,7 @@ float Character::get_dodge_base() const
     /** @EFFECT_DEX increases dodge base */
     /** @EFFECT_DODGE increases dodge_base */
     return get_dex() / 4.0f + ( has_active_bionic( bionic_id( bio_cqb ) ) ? std::max( get_skill_level(
-                                    skill_dodge ), BIO_CQB_LEVEL ) : get_skill_level(
+                skill_dodge ), BIO_CQB_LEVEL ) : get_skill_level(
                                     skill_dodge ) );
 }
 float Character::get_hit_base() const
@@ -7293,7 +7293,7 @@ bodypart_str_id Character::body_window( const std::string &menu_header,
         // BITTEN block
         if( bitten ) {
             desc += colorize( string_format( "%s: ", get_effect( effect_bite,
-                                             bp.id() ).get_speed_name() ), c_red );
+                bp.id() ).get_speed_name() ), c_red );
             desc += colorize( _( "It has a deep bite wound that needs cleaning." ), c_red ) + "\n";
             if( bite > 0 ) {
                 desc += colorize( string_format( _( "Chance to clean and disinfect: %d %%" ),
@@ -7305,7 +7305,7 @@ bodypart_str_id Character::body_window( const std::string &menu_header,
         // INFECTED block
         if( infected ) {
             desc += colorize( string_format( "%s: ", get_effect( effect_infected,
-                                             bp.id() ).get_speed_name() ), c_red );
+                bp.id() ).get_speed_name() ), c_red );
             desc += colorize( _( "It has a deep wound that looks infected.  Antibiotics might be required." ),
                               c_red ) + "\n";
             if( infect > 0 ) {
@@ -7352,7 +7352,7 @@ bodypart_str_id Character::body_window( const std::string &menu_header,
         bmenu.addentry( parts.size(), true, 'q', "%s", _( "Cancel" ) );
     } else {
         const int preferred_index = get_best_selection_index( *this, parts, bandage_power,
-                                    disinfectant_power );
+            disinfectant_power );
         bmenu.selected = preferred_index;
     }
 
@@ -7745,7 +7745,7 @@ int Character::visibility( bool, int ) const
             here.has_flag( "SHRUB", bub_pos() ) ) ) {
         stealth_modifier += camo_modifier;
     } else if( worn_with_flag( flag_URBAN_CAMO ) && ( here.has_flag( "ROAD", bub_pos() ) ||
-               here.has_flag( "MINEABLE", bub_pos() ) ) ) {
+            here.has_flag( "MINEABLE", bub_pos() ) ) ) {
         stealth_modifier += camo_modifier;
     }
     stealth_modifier += bonus_from_enchantments( stealth_modifier, enchantment_value_id( "STEALTH" ) );
@@ -7796,7 +7796,7 @@ float Character::active_light() const
     lumination = std::max( lumination, mut_lum );
 
     lumination = std::max( lumination, float( bonus_from_enchantments( 0,
-                           enchantment_value_id( "LUMINATION" ) ) ) );
+        enchantment_value_id( "LUMINATION" ) ) ) );
 
     if( lumination < 25 && has_artifact_with( AEP_GLOW ) ) {
         lumination = 25;
@@ -7816,7 +7816,7 @@ enchantment_vision_id Character::sees_with_specials( const Creature &critter,
             // Players should not use map::sees
             // Likewise, players should not be "looked at" with map::sees, not to break symmetry
             sees_position = get_map().pl_line_of_sight( critter.bub_pos(),
-                            sight_range( current_daylight_level( calendar::turn ) ) );
+                sight_range( current_daylight_level( calendar::turn ) ) );
         } else {
             sees_position = get_map().sees( bub_pos(), critter.bub_pos(),
                                             sight_range( current_daylight_level( calendar::turn ) ) );
@@ -7857,7 +7857,7 @@ enchantment_vision_id Character::sees_with_specials( const Creature &critter,
             // Players should not use map::sees
             // Likewise, players should not be "looked at" with map::sees, not to break symmetry
             sees_position = get_map().pl_line_of_sight( critter.bub_pos(),
-                            sight_range( current_daylight_level( calendar::turn ) ) );
+                sight_range( current_daylight_level( calendar::turn ) ) );
         } else {
             sees_position = get_map().sees( bub_pos(), critter.bub_pos(),
                                             sight_range( current_daylight_level( calendar::turn ) ) );
@@ -7877,7 +7877,7 @@ detached_ptr<item> Character::pour_into( item &container, detached_ptr<item> &&l
 {
     std::string err;
     const int amount = std::min( limit, container.get_remaining_capacity_for_liquid( *liquid, *this,
-                                 &err ) );
+        &err ) );
 
     if( !err.empty() ) {
         add_msg_if_player( m_bad, err );
@@ -8010,7 +8010,7 @@ std::string Character::extended_description() const
     // Find length of bp names, to align
     // accumulate looks weird here, any better function?
     int longest = std::accumulate( bps.begin(), bps.end(), 0,
-    []( int m, bodypart_id bp ) {
+                                   []( int m, bodypart_id bp ) {
         return std::max( m, utf8_width( body_part_name_as_heading( bp->token, 1 ) ) );
     } );
 
@@ -8022,7 +8022,7 @@ std::string Character::extended_description() const
         const nc_color state_col = limb_color( bp.id(), true, true, true );
         nc_color name_color = state_col;
         std::pair<std::string, nc_color> hp_bar = get_hp_bar( get_part_hp_cur( bp ), get_part_hp_max( bp ),
-                false );
+            false );
 
         ss += colorize( left_justify( bp_heading, longest ), name_color );
         ss += colorize( hp_bar.first, hp_bar.second );
@@ -8755,7 +8755,7 @@ void Character::update_stamina( int turns )
                                bonus_from_enchantments( 1.0, enchantment_value_id( "STAMINA_REGEN" ) );
     // But mouth encumbrance interferes, even with mutated stamina.
     stamina_recovery += stamina_multiplier * std::max( 1.0f,
-                        base_regen_rate - ( encumb( body_part_mouth ) / 5.0f ) );
+        base_regen_rate - ( encumb( body_part_mouth ) / 5.0f ) );
     // TODO: recovering stamina causes hunger/thirst/fatigue.
     // TODO: Tiredness slowing recovery
 
@@ -8932,7 +8932,7 @@ detached_ptr<item> Character::dispose_item( detached_ptr<item> &&obj, const std:
 
     for( const auto &e : opts ) {
         menu.addentry( -1, e.enabled, e.invlet, string_format( e.enabled ? "%s | %-7d" : "%s |",
-                       e.prompt, e.moves ) );
+                e.prompt, e.moves ) );
     }
 
     menu.query();
@@ -9675,7 +9675,7 @@ static void item_armor_enchantment_adjust(
 )
 {
     du.amount += armor.bonus_from_enchantments( guy, du.amount,
-                 enchantment_value_id( "ITEM_ARMOR_" + du.get_internal_name() ) );
+        enchantment_value_id( "ITEM_ARMOR_" + du.get_internal_name() ) );
     du.amount = std::max( 0.0f, du.amount );
 }
 
@@ -9684,7 +9684,7 @@ static void item_armor_enchantment_adjust(
 static void armor_enchantment_adjust( const Character &guy, damage_unit &du )
 {
     du.amount += guy.bonus_from_enchantments( du.amount,
-                 enchantment_value_id( "ARMOR_" + du.get_internal_name() ) );
+        enchantment_value_id( "ARMOR_" + du.get_internal_name() ) );
     du.amount = std::max( 0.0f, du.amount );
 }
 
@@ -9875,7 +9875,7 @@ bool Character::armor_absorb( damage_unit &du, item &armor, const bodypart_id &b
         }
         const int armor_chip_resist = armor.chip_resistance( !armor.has_flag( flag_STURDY ) );
         const bool armor_resisted = raw_dmg >= armor_chip_resist ? rng( 1,
-                                    raw_dmg ) <= armor_chip_resist : !one_in( 100 );
+            raw_dmg ) <= armor_chip_resist : !one_in( 100 );
         // Base chance to avoid armor damage is 50/67% (if sturdy), or if chip resist exceeds 1d<damage> (floor of 1%)
         if( !one_in( armor.has_flag( flag_STURDY ) ? 3 : 2 ) || armor_resisted ) {
             return false;
@@ -10256,7 +10256,7 @@ dealt_damage_instance Character::deal_damage( Creature *source, bodypart_id bp,
 
     //damage applied here
     dealt_damage_instance dealt_dams = Creature::deal_damage( source, bp, d, source_weapon,
-                                       source_projectile );
+        source_projectile );
     //block reduction should be by applied this point
     int dam = dealt_dams.total_damage();
 
@@ -10268,7 +10268,7 @@ dealt_damage_instance Character::deal_damage( Creature *source, bodypart_id bp,
             //monster hits player melee
             SCT.add( point( bub_pos().x(), bub_pos().y() ),
                      direction_from( point_zero, point( bub_pos().x() - source->bub_pos().x(),
-                                     bub_pos().y() - source->bub_pos().y() ) ),
+                             bub_pos().y() - source->bub_pos().y() ) ),
                      get_hp_bar( dam, get_hp_max( bp ) ).first, m_bad, body_part_name( bp ), m_neutral );
         }
     }
@@ -11157,8 +11157,8 @@ std::string Character::is_snuggling() const
 
     if( in_vehicle ) {
         if( const std::optional<vpart_reference> vp = here.veh_at( bub_pos() ).part_with_feature(
-                    VPFLAG_CARGO,
-                    false ) ) {
+                VPFLAG_CARGO,
+                false ) ) {
             vehicle *const veh = &vp->vehicle();
             const int cargo = vp->part_index();
             if( !veh->get_items( cargo ).empty() ) {
@@ -11216,7 +11216,7 @@ std::map<bodypart_id, int> Character::warmth( const std::map<bodypart_id, std::v
             // Warmth reduced linearly with wetness
             const auto &materials = it->made_of();
             float max_wet_resistance = std::accumulate( materials.begin(), materials.end(), 0.0f,
-            []( float best, const material_id & mat ) {
+                []( float best, const material_id & mat ) {
                 return std::max( best, mat->warmth_when_wet() );
             } );
             float wet_mult = 1.0f - max_wet_resistance * wetness_map[bp];
@@ -11238,7 +11238,7 @@ static std::map<bodypart_id, int> acc_clothing_warmth( const
     std::map<bodypart_id, int> ret;
     for( const std::pair<const bodypart_id, std::vector<const item *>> &pr : clothing_map ) {
         ret[pr.first] = std::accumulate( pr.second.begin(), pr.second.end(), 0,
-        [accumulation_function]( int acc, const item * it ) {
+                                         [accumulation_function]( int acc, const item * it ) {
             return accumulation_function( acc, it->get_warmth() );
         } );
     }
@@ -11346,7 +11346,7 @@ auto Character::floor_item_warmth( const tripoint_bub_ms &pos ) -> units::temper
     map &here = get_map();
     if( !!here.veh_at( pos ) ) {
         if( const std::optional<vpart_reference> vp = here.veh_at( pos ).part_with_feature( VPFLAG_CARGO,
-                false ) ) {
+            false ) ) {
             vehicle *const veh = &vp->vehicle();
             const int cargo = vp->part_index();
             vehicle_stack vehicle_items = veh->get_items( cargo );
@@ -11381,9 +11381,9 @@ auto Character::bodytemp_modifier_traits( bool overheated ) const -> units::temp
         mod = mod + ( overheated ? iter->bodytemp_min : iter->bodytemp_max );
     }
     const auto enchantment_bonus = [this]( const units::temperature_delta base,
-    const enchantment_value_id & value ) -> units::temperature_delta {
+                                           const enchantment_value_id & value ) -> units::temperature_delta {
         return units::from_legacy_bodypart_temp_delta(
-            bonus_from_enchantments( units::to_legacy_bodypart_temp_delta( base ), value ) );
+                   bonus_from_enchantments( units::to_legacy_bodypart_temp_delta( base ), value ) );
     };
     mod += overheated ? enchantment_bonus( mod, enchantment_value_id( "BODYTEMP_MIN" ) ) :
            enchantment_bonus( mod, enchantment_value_id( "BODYTEMP_MAX" ) );
@@ -11397,9 +11397,9 @@ auto Character::bodytemp_modifier_traits_floor() const -> units::temperature_del
         mod = mod + iter->bodytemp_sleep;
     }
     const auto enchantment_bonus = [this]( const units::temperature_delta base,
-    const enchantment_value_id & value ) -> units::temperature_delta {
+                                           const enchantment_value_id & value ) -> units::temperature_delta {
         return units::from_legacy_bodypart_temp_delta(
-            bonus_from_enchantments( units::to_legacy_bodypart_temp_delta( base ), value ) );
+                   bonus_from_enchantments( units::to_legacy_bodypart_temp_delta( base ), value ) );
     };
     mod += enchantment_bonus( mod, enchantment_value_id( "BODYTEMP_SLEEP" ) );
     return mod;
@@ -11435,13 +11435,13 @@ units::temperature
 {
     // Climate Control eases the effects of high and low ambient temps
     const auto enchantment_bonus = [this]( const units::temperature base,
-    const enchantment_value_id & value ) -> units::temperature_delta {
+                                           const enchantment_value_id & value ) -> units::temperature_delta {
         return units::from_legacy_bodypart_temp_delta(
-            bonus_from_enchantments( units::to_legacy_bodypart_temp( base ), value ) );
+                   bonus_from_enchantments( units::to_legacy_bodypart_temp( base ), value ) );
     };
     if( temperature > BODYTEMP_NORM ) {
         temperature = temperature - enchantment_bonus( temperature,
-                      climate_ids_for( id ).cooling );
+            climate_ids_for( id ).cooling );
         if( in_climate_control() ) {
             temperature = temperature - units::from_legacy_bodypart_temp_delta( 1250 );
         }
@@ -11451,7 +11451,7 @@ units::temperature
             temperature = temperature + units::from_legacy_bodypart_temp_delta( 1250 );
         }
         temperature = temperature + enchantment_bonus( temperature,
-                      climate_ids_for( id ).heating );
+            climate_ids_for( id ).heating );
         return std::min( BODYTEMP_NORM, temperature );
     }
     return temperature;
@@ -11586,7 +11586,7 @@ bool Character::has_charges( const itype_id &it, int quantity,
 }
 
 std::vector<detached_ptr<item>> Character::use_amount( itype_id it, int quantity,
-                             const std::function<bool( const item & )> &filter )
+        const std::function<bool( const item & )> &filter )
 {
     std::vector<detached_ptr<item>> ret;
 
@@ -11612,7 +11612,7 @@ bool Character::use_charges_if_avail( const itype_id &it, int quantity )
 }
 
 std::vector<detached_ptr<item>> Character::use_charges( const itype_id &what, int qty,
-                             const std::function<bool( const item & )> &filter )
+        const std::function<bool( const item & )> &filter )
 {
     std::vector<detached_ptr<item>> res;
     if( qty <= 0 ) {
@@ -11950,7 +11950,7 @@ int Character::adjust_for_focus( int amount ) const
 {
     int effective_focus = focus_pool;
     effective_focus += bonus_from_enchantments( effective_focus,
-                       enchantment_value_id( "EFFECTIVE_FOCUS" ) );
+        enchantment_value_id( "EFFECTIVE_FOCUS" ) );
 
     if( has_trait( trait_FASTLEARNER ) ) {
         effective_focus += 15;
@@ -12282,7 +12282,7 @@ std::vector<Creature *> Character::get_visible_creatures( const int range ) cons
 {
     return g->get_creatures_if( [this, range]( const Creature & critter ) -> bool {
         return this != &critter && bub_pos() != critter.bub_pos() && // TODO: get rid of fake npcs (pos() check)
-        rl_dist( bub_pos(), critter.bub_pos() ) <= range && sees( critter );
+               rl_dist( bub_pos(), critter.bub_pos() ) <= range && sees( critter );
     } );
 }
 
@@ -12292,8 +12292,8 @@ std::vector<Creature *> Character::get_hostile_creatures( int range ) const
         // Fixes circular distance range for ranged attacks
         float dist_to_creature = std::round( rl_dist_exact( abs_pos(), critter.abs_pos() ) );
         return this != &critter && abs_pos() != critter.abs_pos() && // TODO: get rid of fake npcs (pos() check)
-        dist_to_creature <= range && critter.attitude_to( *this ) == Attitude::A_HOSTILE
-        && sees( critter );
+               dist_to_creature <= range && critter.attitude_to( *this ) == Attitude::A_HOSTILE
+               && sees( critter );
     } );
 }
 
@@ -12345,9 +12345,9 @@ bool Character::can_hear( const tripoint_bub_ms &source, const int volume ) cons
     const float volume_multiplier = hearing_ability();
     // terrain absorption at the characters location.
     const auto tabsp = ( get_map().inbounds( bub_pos() ) ) ? cache.absorption_cache[cache.idx(
-                           bub_pos().x(), bub_pos().y() )] : 0;
+            bub_pos().x(), bub_pos().y() )] : 0;
     return ( ( dBspl_to_mdBspl( volume ) ) - get_cumulative_vol_dist_loss( 3, dist,
-             tabsp ) ) >= ( SOUND_MINIMUM_VOLUME_FOR_PROPAGATION - ( ( volume_multiplier * 500 ) - 500 ) );
+            tabsp ) ) >= ( SOUND_MINIMUM_VOLUME_FOR_PROPAGATION - ( ( volume_multiplier * 500 ) - 500 ) );
 }
 
 float Character::hearing_ability() const
@@ -12368,7 +12368,7 @@ float Character::hearing_ability() const
     volume_multiplier *= Character::mutation_value( "hearing_modifier" );
 
     volume_multiplier += bonus_from_enchantments( volume_multiplier,
-                         enchantment_value_id( "HEARING" ) );
+        enchantment_value_id( "HEARING" ) );
 
     if( has_effect( effect_deaf ) ) {
         // Scale linearly up to 30 minutes
@@ -12398,7 +12398,7 @@ std::vector<std::string> Character::short_description_parts() const
         result.push_back( _( "Wielding: " ) + primary_weapon().tname() );
     }
     const std::string worn_str = enumerate_as_string( worn.begin(), worn.end(),
-    []( const item * const & it ) {
+        []( const item * const & it ) {
         return it->tname();
     } );
     if( !worn_str.empty() ) {
@@ -13083,7 +13083,7 @@ void Character::knock_back_to( const tripoint_bub_ms &to )
     // First, see if we hit a monster
     if( monster *const critter = g->critter_at<monster>( to ) ) {
         deal_damage( critter, bodypart_id( "torso" ), damage_instance( DT_BASH,
-                     static_cast<float>( critter->type->size ) ) );
+            static_cast<float>( critter->type->size ) ) );
         add_effect( effect_stunned, 1_turns );
         /** @EFFECT_STR_MAX allows knocked back player to knock back, damage, stun some monsters */
         if( ( str_max - 6 ) / 4 > critter->type->size ) {
@@ -13103,7 +13103,7 @@ void Character::knock_back_to( const tripoint_bub_ms &to )
 
     if( npc *const np = g->critter_at<npc>( to ) ) {
         deal_damage( np, bodypart_id( "torso" ), damage_instance( DT_BASH,
-                     static_cast<float>( np->get_size() + 1 ) ) );
+            static_cast<float>( np->get_size() + 1 ) ) );
         add_effect( effect_stunned, 1_turns );
         np->deal_damage( this, bodypart_id( "torso" ), damage_instance( DT_BASH, 3 ) );
         add_msg_player_or_npc( _( "You bounce off %s!" ), _( "<npcname> bounces off %s!" ),

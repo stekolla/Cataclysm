@@ -307,7 +307,7 @@ class ExplosionEvent
         static ExplosionEvent mob_movement( const tripoint_bub_ms position, Creature *mob, float angle,
                                             float velocity, float cur_relative_time ) {
             return ExplosionEvent( Kind::MOB_MOVEMENT, position,
-            PropelledEntity{
+                                   PropelledEntity{
                 mob,
                 rl_vec2d( position.x() + 0.5, position.y() + 0.5 ),
                 angle,
@@ -318,7 +318,7 @@ class ExplosionEvent
         static ExplosionEvent item_movement( const tripoint_bub_ms position, safe_reference<item> item,
                                              float angle, float velocity, float cur_relative_time ) {
             return ExplosionEvent( Kind::ITEM_MOVEMENT, position,
-            PropelledEntity{
+                                   PropelledEntity{
                 item,
                 rl_vec2d( position.x() + 0.5, position.y() + 0.5 ),
                 angle,
@@ -626,7 +626,7 @@ bool ExplosionProcess::process_next()
                 break;
             case ExplosionEvent::Kind::FIELD_ADDITION: {
                 const auto &[field, intensity,
-                                    hit_player] = std::get<ExplosionEvent::FieldToAdd>( event.target );
+                             hit_player] = std::get<ExplosionEvent::FieldToAdd>( event.target );
                 add_field( event.position, field, intensity, hit_player );
                 break;
             }
@@ -674,14 +674,14 @@ void ExplosionProcess::project_shrapnel( const tripoint_bub_ms position )
                 damage_instance half_impact = fragment.impact;
                 half_impact.mult_damage( 0.5f );
                 dealt_damage_instance dealt = critter->deal_damage( emitter.value_or( nullptr ), bp,
-                                              fragment.impact );
+                    fragment.impact );
                 if( dealt.total_damage() > 0 ) {
                     damage_taken += dealt.total_damage();
                 }
             }
         } else {
             dealt_damage_instance dealt = critter->deal_damage( emitter.value_or( nullptr ), bps[0],
-                                          fragment.impact );
+                fragment.impact );
             if( dealt.total_damage() > 0 ) {
                 damage_taken += dealt.total_damage();
             }
@@ -762,7 +762,7 @@ void ExplosionProcess::blast_tile( const tripoint_bub_ms position, const int rl_
             if( critter != nullptr && !is_dead_for_explosion( *critter ) &&
                 !mobs_blasted.contains( critter ) ) {
                 const int blast_damage = blast_power * critter_blast_percentage( critter, blast_radius,
-                                         rl_distance );
+                    rl_distance );
                 const auto shockwave_dmg = damage_instance::physical( blast_damage, 0, 0, 0.4f );
 
                 if( critter->is_player() ) {
@@ -790,7 +790,7 @@ void ExplosionProcess::blast_tile( const tripoint_bub_ms position, const int rl_
                         const int part_dam = rng( blast_damage * blast_part.low_mul, blast_damage * blast_part.high_mul );
                         const auto dmg_instance = damage_instance( DT_BASH, part_dam, 0, blast_part.armor_mul );
                         const auto result = player_ptr->deal_damage( emitter.value_or( nullptr ), blast_part.bp,
-                                            dmg_instance );
+                            dmg_instance );
                         const int res_dmg = result.total_damage();
 
                         if( res_dmg > 0 ) {
@@ -843,7 +843,7 @@ void ExplosionProcess::blast_tile( const tripoint_bub_ms position, const int rl_
             const float offset_distance = std::max( rl_distance - 1.0, 0.0 );
             const float terrain_random_factor = rng_float( 0.0, ExplosionConstants::BASH_RANDOM_FACTOR );
             const float terrain_factor = std::min( std::max( offset_distance / blast_radius -
-                                                   terrain_random_factor, 0.0f ), 1.0f );
+                terrain_random_factor, 0.0f ), 1.0f );
             float terrain_blast_force = blast_power * obstacle_blast_percentage( blast_radius, rl_distance );
 
             // Multibash is done by bashing the tile with decaying force.
@@ -1021,8 +1021,8 @@ void ExplosionProcess::move_entity( const tripoint_bub_ms position,
             rl_vec2d new_position_vec = datum.position +
                                         rl_vec2d( cur_distance_travelled, 0.0 ).rotated( datum.angle );
             auto maybe_new_position = tripoint_bub_ms( static_cast<int>( new_position_vec.x ),
-                                      static_cast<int>( new_position_vec.y ),
-                                      position.z() );
+                static_cast<int>( new_position_vec.y ),
+                position.z() );
             if( !here.inbounds( maybe_new_position ) ||
                 here.impassable( maybe_new_position ) ||
                 ( is_mob && maybe_new_position != position && g->critter_at( maybe_new_position ) ) ||
@@ -1059,8 +1059,8 @@ void ExplosionProcess::move_entity( const tripoint_bub_ms position,
                 const auto mass_kg = weight / 1000.0_gram;
 
                 const auto max_hardness = ( target->made_of()
-                | std::views::transform( []( const auto & x ) { return x.obj().bash_resist(); } )
-                | cata::ranges::max() ).value_or( 0 );
+                                            | std::views::transform( []( const auto & x ) { return x.obj().bash_resist(); } )
+                                            | cata::ranges::max() ).value_or( 0 );
 
                 const auto acts_as_shrapnel = max_hardness >= 3 && unit_vol_ml < 50.0;
                 const auto effective_velocity_ms = new_velocity * ( acts_as_shrapnel ? 10.0 : 3.0 );
@@ -1383,7 +1383,7 @@ static std::map<const Creature *, int> legacy_shrapnel( const tripoint_bub_ms &s
     }
 
     std::stable_sort( blast_map.begin(), blast_map.end(), []( dist_point_pair pair1,
-    dist_point_pair pair2 ) {
+            dist_point_pair pair2 ) {
         return pair1.first < pair2.first;
     } );
 
@@ -1399,7 +1399,7 @@ static std::map<const Creature *, int> legacy_shrapnel( const tripoint_bub_ms &s
 
         const std::vector<tripoint_bub_ms> line_of_movement = line_to( blast_center, position );
         const bool has_obstacles = std::any_of( line_of_movement.begin(),
-        line_of_movement.end(), [position, &last_position]( tripoint_bub_ms ray_position ) {
+                                                line_of_movement.end(), [position, &last_position]( tripoint_bub_ms ray_position ) {
             if( get_map().obstructed_by_vehicle_rotation( last_position, ray_position ) ) {
                 return true;
             }
@@ -1462,7 +1462,7 @@ static std::map<const Creature *, int> legacy_blast( const tripoint_bub_ms &p, c
     here.bash( p, fire ? power : ( 2 * power ), true, false, false );
 
     std::priority_queue< std::pair<float, tripoint_bub_ms>, std::vector<std::pair<float, tripoint_bub_ms>>, pair_greater_cmp_first >
-            open;
+    open;
     std::set<tripoint_bub_ms> closed;
     std::map<tripoint_bub_ms, float> dist_map;
     open.emplace( 0.0f, p );
@@ -1690,7 +1690,7 @@ void explosion_funcs::regular( const queued_explosion &qe )
     }
 
     const auto print_damage = [&]( const std::pair<const Creature *, int> &pr,
-    const std::function<bool( const Creature & )> &predicate ) {
+                                   const std::function<bool( const Creature & )> &predicate ) {
         if( predicate( *pr.first ) && g->u.sees( *pr.first ) ) {
             const Creature *critter = pr.first;
             bool blasted = damaged_by_blast.contains( critter );
@@ -2012,7 +2012,7 @@ void explosion_funcs::resonance_cascade( const queued_explosion &qe )
     const time_duration maxglow = time_duration::from_turns( 100 - 5 * trig_dist( p, g->u.bub_pos() ) );
     if( maxglow > 0_turns ) {
         const time_duration minglow = std::max( 0_turns, time_duration::from_turns( 60 - 5 * trig_dist( p,
-                                                g->u.bub_pos() ) ) );
+            g->u.bub_pos() ) ) );
         g->u.add_effect( effect_teleglow, rng( minglow, maxglow ) * 100 );
     }
 

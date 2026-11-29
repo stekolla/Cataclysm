@@ -1480,7 +1480,7 @@ double weapon_value( const Character &who, const item &weap, int ammo );
 double gun_value( const Character &who, const item &weap, int ammo );
 /** Chooses best gun_mode for range */
 std::pair<gun_mode_id, std::optional<gun_mode>> best_mode_for_range(
-            const Character &who, const item &firing, int dist );
+    const Character &who, const item &firing, int dist );
 /** Evaluate item as a melee weapon */
 double melee_value( const Character &who, const item &weap );
 /** Evaluate unarmed melee value */

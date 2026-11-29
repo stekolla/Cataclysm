@@ -119,7 +119,7 @@ static void eff_fun_onfire( player &u, effect &it )
 {
     const int intense = it.get_intensity();
     u.deal_damage( nullptr, it.get_bp(), damage_instance( DT_HEAT, rng( intense,
-                   intense * 2 ) ) );
+            intense * 2 ) ) );
 }
 static void eff_fun_spores( player &u, effect &it )
 {
@@ -284,7 +284,7 @@ static void eff_fun_hallu( player &u, effect &it )
             se.description = _( random_entry_ref( npc_hallu ) );
             se.id = "speech";
             se.variant = loudness < 70 ? ( u.male ? "NPC_m" : "NPC_f" ) : ( u.male ? "NPC_m_loud" :
-                         "NPC_f_loud" );
+                "NPC_f_loud" );
             sounds::sound( se );
         }
     } else if( dur == peakTime ) {
@@ -1195,7 +1195,7 @@ void Character::hardcoded_effects( effect &it )
                         woke_up = true;
                     }
                 } else if( tirednessVal < g->m.ambient_light_at( bub_pos() ) && ( get_fatigue() < 10 ||
-                           one_in( get_fatigue() / 2 ) ) ) {
+                        one_in( get_fatigue() / 2 ) ) ) {
                     add_msg_if_player( _( "It's too bright to sleep." ) );
                     // Set ourselves up for removal
                     it.set_duration( 0_turns );

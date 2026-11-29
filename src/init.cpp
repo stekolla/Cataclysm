@@ -270,8 +270,8 @@ void DynamicDataLoader::add( const std::string &type,
                              const std::function<void( const JsonObject &, const std::string & )> &f )
 {
     const auto pair = type_function_map.emplace( type, [f]( const JsonObject & obj,
-                      const std::string & src,
-    const std::string &, const std::string & ) {
+        const std::string & src,
+        const std::string &, const std::string & ) {
         f( obj, src );
     } );
     if( !pair.second ) {
@@ -283,7 +283,7 @@ void DynamicDataLoader::add( const std::string &type,
                              const std::function<void( const JsonObject & )> &f )
 {
     const auto pair = type_function_map.emplace( type, [f]( const JsonObject & obj, const std::string &,
-    const std::string &, const std::string & ) {
+        const std::string &, const std::string & ) {
         f( obj );
     } );
     if( !pair.second ) {

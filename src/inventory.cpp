@@ -629,7 +629,7 @@ void inventory::form_from_map( map &m, std::vector<tripoint_bub_ms> pts, const C
 }
 
 std::vector<detached_ptr<item>> location_inventory::reduce_stack( const int position,
-                             const int quantity )
+        const int quantity )
 {
     int pos = 0;
     std::vector<detached_ptr<item>> ret;
@@ -698,7 +698,7 @@ item &inventory::remove_item( const int position )
 }
 
 std::vector<detached_ptr<item>> location_inventory::remove_randomly_by_volume(
-                                 const units::volume &volume )
+    const units::volume &volume )
 {
     std::vector<detached_ptr<item>> result;
     units::volume volume_dropped = 0_ml;
@@ -825,7 +825,7 @@ int inventory::position_by_type( const itype_id &type ) const
 }
 
 std::vector<detached_ptr<item>> location_inventory::use_amount( itype_id it, int quantity,
-                             const std::function<bool( const item & )> &filter )
+        const std::function<bool( const item & )> &filter )
 {
     inv.items.sort( stack_compare );
     std::vector<detached_ptr<item>> ret;
@@ -1030,7 +1030,7 @@ units::mass inventory::weight_without( const excluded_stacks &without ) const
     units::mass ret = weight();
 
     for_each_item_in_both( items, without,
-    [&]( const item & i ) {
+                           [&]( const item & i ) {
         ret -= i.weight();
     }
                          );
@@ -1059,7 +1059,7 @@ units::volume inventory::volume_without( const excluded_stacks &without ) const
     units::volume ret = volume();
 
     for_each_item_in_both( items, without,
-    [&]( const item & i ) {
+                           [&]( const item & i ) {
         ret -= i.volume();
     }
                          );

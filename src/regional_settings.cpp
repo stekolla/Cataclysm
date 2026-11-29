@@ -124,7 +124,7 @@ auto check_isolated_city_settings( consistency_report &rep,
     }
 
     const auto check_anchor = [&rep]( const char *member,
-    const isolated_city_special_settings & anchor ) {
+                                      const isolated_city_special_settings & anchor ) {
         if( !anchor.special.is_valid() ) {
             rep.warn( "isolated_city.%s references unknown overmap special \"%s\"",
                       member, anchor.special.str() );
@@ -521,7 +521,7 @@ static void load_overmap_lake_settings( const JsonObject &jo,
                 alias_entry.read( "om_terrain", alias.overmap_terrain );
                 alias_entry.read( "alias", alias.alias );
                 alias.match_type = alias_entry.get_enum_value<ot_match_type>( "om_terrain_match_type",
-                                   ot_match_type::contains );
+                    ot_match_type::contains );
                 overmap_lake_settings.shore_extendable_overmap_terrain_aliases.emplace_back( alias );
             }
         }
@@ -716,7 +716,7 @@ void load_region_settings( const JsonObject &jo )
             jo.throw_error( "city: park_sigma required for default" );
         }
         const auto load_building_types = [&jo, &cjo, strict]( const std::string & type,
-        building_bin & dest ) {
+            building_bin & dest ) {
             if( !cjo.has_object( type ) && strict ) {
                 jo.throw_error( "city: \"" + type + "\": { … } required for default" );
             } else {
@@ -1128,7 +1128,7 @@ void forest_biome::finalize()
     }
 
     std::sort( biome_components.begin(), biome_components.end(), []( const forest_biome_component & a,
-    const forest_biome_component & b ) {
+            const forest_biome_component & b ) {
         return a.sequence < b.sequence;
     } );
 
@@ -1173,7 +1173,7 @@ void forest_trail_settings::finalize()
 void overmap_lake_settings::finalize()
 {
     const auto check_column_oters = []( const std::vector<oter_str_id> &oters,
-    const std::string & member ) {
+                                        const std::string & member ) {
         for( const auto &oter : oters ) {
             if( !oter.is_valid() ) {
                 debugmsg( "Tried to add invalid overmap terrain %s to overmap_lake_settings %s.",

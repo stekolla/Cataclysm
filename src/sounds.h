@@ -189,14 +189,14 @@ static constexpr uint8_t total_check_radius_DEAFENING = flood_radius_DEAFENING +
 // The total check envelopes should only be used when defining the size of a checkvars array.
 static constexpr uint8_t total_check_envelope_SILENT = ( 1 + ( 2 * total_check_radius_SILENT ) );
 static constexpr uint8_t total_check_envelope_NEARLY_SILENT = ( 1 + ( 2 *
-        total_check_radius_NEARLY_SILENT ) );
+    total_check_radius_NEARLY_SILENT ) );
 static constexpr uint8_t total_check_envelope_QUIET = ( 1 + ( 2 * total_check_radius_QUIET ) );
 static constexpr uint8_t total_check_envelope_NORMAL = ( 1 + ( 2 * total_check_radius_NORMAL ) );
 static constexpr uint8_t total_check_envelope_LOUD = ( 1 + ( 2 * total_check_radius_LOUD ) );
 static constexpr uint8_t total_check_envelope_VERY_LOUD = ( 1 + ( 2 *
-        total_check_radius_VERY_LOUD ) );
+    total_check_radius_VERY_LOUD ) );
 static constexpr uint8_t total_check_envelope_DEAFENING = ( 1 + ( 2 *
-        total_check_radius_DEAFENING ) );
+    total_check_radius_DEAFENING ) );
 
 enum class sound_vol_for_flood_dist : int {
     SILENT,
@@ -230,16 +230,15 @@ struct enum_traits<floodfill_checkvar_envelope_size> {
     static constexpr auto last = floodfill_checkvar_envelope_size::_LAST;
 };
 
-static constexpr auto flood_dist_enum_by_index = std::array<sound_vol_for_flood_dist, 7>
-{
+static constexpr auto flood_dist_enum_by_index = std::array<sound_vol_for_flood_dist, 7> {
     {
         sound_vol_for_flood_dist::SILENT,
-                                 sound_vol_for_flood_dist::NEARLY_SILENT,
-                                 sound_vol_for_flood_dist::QUIET,
-                                 sound_vol_for_flood_dist::NORMAL,
-                                 sound_vol_for_flood_dist::LOUD,
-                                 sound_vol_for_flood_dist::VERY_LOUD,
-                                 sound_vol_for_flood_dist::DEAFENING
+        sound_vol_for_flood_dist::NEARLY_SILENT,
+        sound_vol_for_flood_dist::QUIET,
+        sound_vol_for_flood_dist::NORMAL,
+        sound_vol_for_flood_dist::LOUD,
+        sound_vol_for_flood_dist::VERY_LOUD,
+        sound_vol_for_flood_dist::DEAFENING
     }
 };
 
@@ -313,8 +312,7 @@ static constexpr auto get_flood_radius_by_enum( const enum sound_vol_for_flood_d
 //     {flood_radius_SILENT, flood_radius_NEARLY_SILENT, flood_radius_QUIET, flood_radius_NORMAL, flood_radius_LOUD, flood_radius_VERY_LOUD, flood_radius_DEAFENING}
 // };
 
-static constexpr auto total_check_radius_by_index = std::array<uint8_t, 7>
-{
+static constexpr auto total_check_radius_by_index = std::array<uint8_t, 7> {
     {total_check_radius_SILENT, total_check_radius_NEARLY_SILENT, total_check_radius_QUIET, total_check_radius_NORMAL, total_check_radius_LOUD, total_check_radius_VERY_LOUD, total_check_radius_DEAFENING}
 };
 
@@ -621,8 +619,7 @@ struct sound_event {
 // Doing the calc out every time for those would bog things down.
 // With this, we should be able to do everything with addition/subtraction.
 // Distance 1 only happens at the source of a sound, i.e., the reference volume.
-static constexpr auto dist_vol_loss = std::array<short, 122>
-{
+static constexpr auto dist_vol_loss = std::array<short, 122> {
     0, 1500, 602, 352, 250, 194, 158, 134, 116, 102, 92, 83, 76, 70, 64, 60, 56, 53, 50, 47, 45, 42, 40,
     39, 37, 35, 34, 33, 32, 30, 29, 28, 28, 27, 26, 25, 24, 24, 23, 23, 22, 21, 21, 20, 20, 20, 19, 19,
     18, 18, 18, 17, 17, 17, 16, 16, 16, 15, 15, 15, 15, 14, 14, 14, 14, 13, 13, 13, 13, 13, 12, 12, 12,
@@ -768,23 +765,19 @@ static constexpr uint8_t SDI_DOWN   = 8;
 // Sound Direction Index, Up +Z
 static constexpr uint8_t SDI_UP     = 9;
 
-static constexpr auto sanitized_sound_direction_indexes_full = std::array<uint8_t, 10>
-{
+static constexpr auto sanitized_sound_direction_indexes_full = std::array<uint8_t, 10> {
     {SDI_NW, SDI_N, SDI_NE, SDI_E, SDI_SE, SDI_S, SDI_SW, SDI_W, SDI_DOWN, SDI_UP}
 };
 
-static constexpr auto sanitized_sound_direction_indexes = std::array<uint8_t, 8>
-{
+static constexpr auto sanitized_sound_direction_indexes = std::array<uint8_t, 8> {
     {SDI_NW, SDI_N, SDI_NE, SDI_E, SDI_SE, SDI_S, SDI_SW, SDI_W}
 };
 // Provides the cartesion sound direction indexes in clockwise order starting from zero.
-static constexpr auto sanitized_sound_direction_indexes_cartesian = std::array<uint8_t, 4>
-{
+static constexpr auto sanitized_sound_direction_indexes_cartesian = std::array<uint8_t, 4> {
     { SDI_N, SDI_E, SDI_S, SDI_W }
 };
 // Provides the diagonal sound direction indexes in clockwise order starting from zero.
-static constexpr auto sanitized_sound_direction_indexes_diagonal = std::array<uint8_t, 4>
-{
+static constexpr auto sanitized_sound_direction_indexes_diagonal = std::array<uint8_t, 4> {
     { SDI_NW, SDI_NE, SDI_SE, SDI_SW }
 };
 
@@ -808,9 +801,8 @@ static constexpr auto get_sound_direction_index( const uint8_t &dir )
 // [-1 , 1 ] [ 0 , 1 ] [ 1 , 1 ]   [ 0 ] [ 1 ] [ 2 ]
 // [-1 , 0 ] [ 0 , 0 ] [ 1 , 0 ] = [ 7 ] [ 8 ] [ 3 ]
 // [-1 , -1] [ 0 , -1] [ 1 , -1]   [ 6 ] [ 5 ] [ 4 ]
-static constexpr auto spropagation_tiles_by_sdirection = std::array<std::array<uint8_t, 5>, 8 >
-{
-    { {SDI_SW, SDI_W, SDI_NW, SDI_N, SDI_NE},   //Direction "0"
+static constexpr auto spropagation_tiles_by_sdirection = std::array<std::array<uint8_t, 5>, 8 > {
+    {   {SDI_SW, SDI_W, SDI_NW, SDI_N, SDI_NE},   //Direction "0"
         {SDI_W, SDI_NW, SDI_N, SDI_NE, SDI_E},  //Direction "1"
         {SDI_NW, SDI_N, SDI_NE, SDI_E, SDI_SE}, //Direction "2"
         {SDI_N, SDI_NE, SDI_E, SDI_SE, SDI_S},  //Direction "3"
@@ -828,9 +820,8 @@ static constexpr auto spropagation_tiles_by_sdirection = std::array<std::array<u
 // [-1 , 1 ] [ 0 , 1 ] [ 1 , 1 ]   [ 0 ] [ 1 ] [ 2 ]
 // [-1 , 0 ] [ 0 , 0 ] [ 1 , 0 ] = [ 7 ] [ 8 ] [ 3 ]
 // [-1 , -1] [ 0 , -1] [ 1 , -1]   [ 6 ] [ 5 ] [ 4 ]
-static constexpr auto wall_check_by_sdirection = std::array<std::pair<uint8_t, uint8_t >, 8>
-{
-    { {SDI_W, SDI_N},   //Direction "0"
+static constexpr auto wall_check_by_sdirection = std::array<std::pair<uint8_t, uint8_t >, 8> {
+    {   {SDI_W, SDI_N},   //Direction "0"
         {SDI_W, SDI_E}, //Direction "1"
         {SDI_N, SDI_E}, //Direction "2"
         {SDI_N, SDI_S}, //Direction "3"
@@ -846,9 +837,8 @@ static constexpr auto wall_check_by_sdirection = std::array<std::pair<uint8_t, u
 // [-1 , 0 ] [ 0 , 0 ] [ 1 , 0 ] = [ 7 ] [ 8 ] [ 3 ]
 // [-1 , -1] [ 0 , -1] [ 1 , -1]   [ 6 ] [ 5 ] [ 4 ]
 // This is also used when building out the absorption and sound wall caches.
-static constexpr auto wall_sdir_invalidation = std::array<std::pair<uint8_t, uint8_t >, 8>
-{
-    { {SDI_W, SDI_N},       //Direction "0"
+static constexpr auto wall_sdir_invalidation = std::array<std::pair<uint8_t, uint8_t >, 8> {
+    {   {SDI_W, SDI_N},       //Direction "0"
         {SDI_NW, SDI_NE},   //Direction "1"
         {SDI_N, SDI_E},     //Direction "2"
         {SDI_NE, SDI_SE},   //Direction "3"
@@ -863,8 +853,7 @@ static constexpr auto wall_sdir_invalidation = std::array<std::pair<uint8_t, uin
 // [-1 , 1 ] [ 0 , 1 ] [ 1 , 1 ]   [ 0 ] [ 1 ] [ 2 ]
 // [-1 , 0 ] [ 0 , 0 ] [ 1 , 0 ] = [ 7 ] [ 8 ] [ 3 ]
 // [-1 , -1] [ 0 , -1] [ 1 , -1]   [ 6 ] [ 5 ] [ 4 ]
-static constexpr auto opposite_tile_by_sdir = std::array<uint8_t, 8>
-{
+static constexpr auto opposite_tile_by_sdir = std::array<uint8_t, 8> {
     {
         SDI_SE, //Direction "0"
         SDI_S,  //Direction "1"
@@ -878,8 +867,7 @@ static constexpr auto opposite_tile_by_sdir = std::array<uint8_t, 8>
 };
 // We only actually check this on cardinal directions
 // Provides an array of 3 sdir indexes to check for a roof clockwise of a given direction index.
-static constexpr auto roof_to_check_by_sdir = std::array<std::array<uint8_t, 3>, 8>
-{
+static constexpr auto roof_to_check_by_sdir = std::array<std::array<uint8_t, 3>, 8> {
     {
         {SDI_N, SDI_NE, SDI_E},     //Direction "0"
         {SDI_NE, SDI_E, SDI_SE},    //Direction "1"
@@ -928,8 +916,8 @@ static constexpr short get_cumulative_vol_dist_loss( const int &dist1, const int
         return 0;
     }
     const int result = ( std::floor( SOUND_MINIMUM_VOLUME_FOR_PROPAGATION * log10( static_cast<float>
-                                     ( dist2 ) / static_cast<float>( dist1 ) ) ) + ( ( dist2 > dist1 ) ? ( (
-                                             dist2 - dist1 ) * t_absorp ) : 0 ) );
+        ( dist2 ) / static_cast<float>( dist1 ) ) ) + ( ( dist2 > dist1 ) ? ( (
+                dist2 - dist1 ) * t_absorp ) : 0 ) );
     return std::min( static_cast<int>( MAXIMUM_VOLUME_ATMOSPHERE ), result );
 
 }

@@ -156,7 +156,7 @@ inline void realDebugmsg( const char *const filename, const char *const line,
                           const char *const funcname, const DL debug_level, const char *const mes, Args &&... args )
 {
     return realDebugmsg( filename, line, funcname, debug_level, string_format( mes,
-                         std::forward<Args>( args )... ) );
+            std::forward<Args>( args )... ) );
 }
 
 // A fatal error for use in constexpr functions

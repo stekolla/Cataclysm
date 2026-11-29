@@ -188,7 +188,7 @@ JsonObject::JsonObject( JsonIn &j )
         auto n = jsin->get_member_name();
         const auto p = jsin->tell();
         const auto iter = std::ranges::lower_bound( positions, n, std::less<>(),
-                          &json_member_position::name );
+            &json_member_position::name );
         if( iter != positions.end() && iter->name == n ) {
             j.error( "duplicate entry in json object" );
         }
@@ -206,7 +206,7 @@ auto JsonObject::find_member( const std::string &name ) const ->
 std::vector<json_member_position>::const_iterator
 {
     const auto iter = std::ranges::lower_bound( positions, name, std::less<>(),
-                      &json_member_position::name );
+        &json_member_position::name );
     if( iter != positions.end() && iter->name == name ) {
         return iter;
     }
@@ -2145,7 +2145,7 @@ static std::string escape_data( std::string str )
 std::string JsonIn::line_number( int offset_modifier )
 {
     const std::string &name = escape_property( path ? normalize_relative_path( *path )
-                              : "<unknown source file>" );
+        : "<unknown source file>" );
     if( stream && stream->eof() ) {
         switch( error_log_format ) {
             case error_log_format_t::human_readable:

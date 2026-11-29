@@ -28,8 +28,8 @@ auto path_info( const section &title,
                 const std::vector<section> &xs ) -> std::string
 {
     const std::string result = string_format( "%s: %s\n",
-                               colorize( title.name, c_white ),
-                               colorize( title.path, c_light_cyan ) );
+        colorize( title.name, c_white ),
+        colorize( title.path, c_light_cyan ) );
 
     const auto printer = create_line_printer( title.path );
 

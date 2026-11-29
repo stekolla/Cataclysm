@@ -14,10 +14,10 @@ class energy_in_joule_tag
 using energy = quantity<int, energy_in_joule_tag>;
 
 const energy energy_min = units::energy( std::numeric_limits<units::energy::value_type>::min(),
-                          units::energy::unit_type{} );
+    units::energy::unit_type{} );
 
 const energy energy_max = units::energy( std::numeric_limits<units::energy::value_type>::max(),
-                          units::energy::unit_type{} );
+    units::energy::unit_type{} );
 
 template<typename value_type>
 constexpr quantity<value_type, energy_in_joule_tag> from_joule(

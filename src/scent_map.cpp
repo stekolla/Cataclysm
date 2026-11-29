@@ -122,7 +122,7 @@ void scent_map::decay()
             }
             bool any_nonzero = false;
             std::ranges::for_each( std::span( &sm->scent_values[0][0], SEEX * SEEY ),
-            [&any_nonzero]( auto & v ) {
+                                   [&any_nonzero]( auto & v ) {
                 v = std::max( 0, v - 1 );
                 any_nonzero |= v > 0;
             } );
@@ -195,7 +195,7 @@ bool scent_map::inbounds( const tripoint_bub_ms &p ) const
     const int levz = gm.get_levz();
     const bool scent_map_z_level_inbounds = ( p.z() == levz ) ||
                                             ( std::abs( p.z() - levz ) == SCENT_MAP_Z_REACH &&
-                                                    get_map().valid_move( p, tripoint_bub_ms( p.xy(), levz ), false, true ) );
+                                                get_map().valid_move( p, tripoint_bub_ms( p.xy(), levz ), false, true ) );
     if( !scent_map_z_level_inbounds ) {
         return false;
     }

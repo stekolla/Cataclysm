@@ -42,7 +42,7 @@ auto reg_game_api_world_helpers( luna::userlib &lib ) -> void
     luna::set_fx( lib, "get_overmap_buffer", []() -> overmapbuffer & { return get_active_overmapbuffer(); } );
     DOC( "Run a built-in examine action at a position." );
     luna::set_fx( lib, "call_builtin_examine",
-    []( const std::string & examine_id, player & who, const tripoint_bub_ms & pos ) -> void {
+                  []( const std::string & examine_id, player & who, const tripoint_bub_ms & pos ) -> void {
         iexamine_function_from_string( examine_id )( who, pos );
     } );
 

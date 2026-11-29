@@ -303,7 +303,7 @@ void game_menus::inv::common( avatar &you )
             return 50;
         };
         started_action = examine_item_menu::run( *location, func_pos_x, func_width,
-                         examine_item_menu::menu_pos_t::right );
+            examine_item_menu::menu_pos_t::right );
     } while( !started_action );
 }
 
@@ -490,7 +490,7 @@ class disassemble_inventory_preset : public pickup_inventory_preset
                 const item *i = loc;
                 const auto components = i->get_uncraft_components();
                 return enumerate_as_string( components.begin(), components.end(),
-                []( const decltype( components )::value_type & comps ) {
+                                            []( const decltype( components )::value_type & comps ) {
                     return comps.to_string();
                 } );
             }, _( "YIELD" ) );
@@ -568,7 +568,7 @@ class comestible_inventory_preset : public inventory_selector_preset
                 int converted_volume_scale = 0;
                 const int charges = std::max( it.charges, 1 );
                 const double converted_volume = round_up( convert_volume( it.volume().value() / charges,
-                                                &converted_volume_scale ), 2 );
+                    &converted_volume_scale ), 2 );
 
                 //~ Eat menu Volume: <num><unit>
                 return string_format( _( "%.2f%s" ), converted_volume, volume_units_abbr() );
@@ -817,9 +817,9 @@ item *game_menus::inv::consume_food( player &p )
         return !it.is_comestible() || it.get_comestible()->comesttype == "FOOD" ||
                it.has_flag( flag_USE_EAT_VERB );
     } ),
-    _( "Consume food" ), 1,
-    _( "You have no food to consume." ),
-    get_consume_needs_hint( p ) );
+                         _( "Consume food" ), 1,
+                         _( "You have no food to consume." ),
+                         get_consume_needs_hint( p ) );
 }
 
 item *game_menus::inv::consume_drink( player &p )
@@ -832,9 +832,9 @@ item *game_menus::inv::consume_drink( player &p )
         return it.is_comestible() && it.get_comestible()->comesttype == "DRINK" &&
                !it.has_flag( flag_USE_EAT_VERB );
     } ),
-    _( "Consume drink" ), 1,
-    _( "You have no drink to consume." ),
-    get_consume_needs_hint( p ) );
+                         _( "Consume drink" ), 1,
+                         _( "You have no drink to consume." ),
+                         get_consume_needs_hint( p ) );
 }
 
 item *game_menus::inv::consume_meds( player &p )
@@ -846,9 +846,9 @@ item *game_menus::inv::consume_meds( player &p )
     return inv_internal( p, comestible_filtered_inventory_preset( p, []( const item & it ) {
         return it.is_medication();
     } ),
-    _( "Consume medication" ), 1,
-    _( "You have no medication to consume." ),
-    get_consume_needs_hint( p ) );
+                         _( "Consume medication" ), 1,
+                         _( "You have no medication to consume." ),
+                         get_consume_needs_hint( p ) );
 }
 
 class activatable_inventory_preset : public pickup_inventory_preset
@@ -1466,7 +1466,7 @@ class salvage_inventory_preset : public pickup_inventory_preset
             append_cell( []( const item * loc ) {
                 auto components = salvage::salvage_results( *loc );
                 return enumerate_as_string( components.begin(), components.end(),
-                []( const decltype( components )::value_type & comps ) {
+                                            []( const decltype( components )::value_type & comps ) {
                     int c = std::floor( comps.second );
                     //%1$s: item name, % 2$d :  count
                     return string_format( "%1$d %2$s", c, comps.first->nname( c ) );
@@ -1475,7 +1475,7 @@ class salvage_inventory_preset : public pickup_inventory_preset
 
             append_cell( []( const item * loc ) {
                 return to_string_clipped( time_duration::from_turns( salvage::moves_to_salvage(
-                                              *loc ) / 100 ) );
+                            *loc ) / 100 ) );
             }, _( "TIME" ) );
         }
 
@@ -1518,7 +1518,7 @@ class repair_inventory_preset: public inventory_selector_preset
                 auto listed_components = std::set<itype_id> {};
                 auto material_list = std::vector<std::string> {};
                 std::ranges::for_each( valid_entries, [ this, &listed_components, &material_list, &crafting_inv,
-                      comp_needed ]( const auto & entry ) {
+                                                        comp_needed ]( const auto & entry ) {
                     const auto &component_id = entry.obj().repaired_with();
                     if( listed_components.contains( component_id ) ) {
                         return;
@@ -1527,7 +1527,7 @@ class repair_inventory_preset: public inventory_selector_preset
                     const auto num_comp = get_cached_component_count( crafting_inv, component_id );
                     if( num_comp > 0 ) {
                         material_list.emplace_back( colorize( string_format( _( "%s (%d)" ), item::nname( component_id ),
-                                                              num_comp ), num_comp < comp_needed ? c_red : c_unset ) );
+                                num_comp ), num_comp < comp_needed ? c_red : c_unset ) );
                     }
                 } );
 
@@ -1913,7 +1913,7 @@ void game_menus::inv::swap_letters( player &p )
 
     while( true ) {
         const std::string invlets = colorize_symbols( inv_chars.get_allowed_chars(),
-        [ &p ]( const std::string::value_type & elem ) {
+            [ &p ]( const std::string::value_type & elem ) {
             if( p.inv_assigned_invlet().contains( elem ) ) {
                 return c_yellow;
             } else if( p.invlet_to_item( elem ) != nullptr ) {
@@ -1955,7 +1955,7 @@ static item *autodoc_internal( player &u, player &patient,
                 return it.has_quality( qual_ANESTHESIA );
             } );
             const int drug_count = std::accumulate( a_filter.begin(), a_filter.end(), 0,
-            []( int sum, const item * it ) {
+                                                    []( int sum, const item * it ) {
                 return sum + it->ammo_remaining();
             } );
             hint = string_format( _( "<color_yellow>Available anesthetic: %i mL</color>" ), drug_count );
@@ -2080,9 +2080,9 @@ class bionic_install_preset: public inventory_selector_preset
             const bool has_install_program = !install_programs.empty();
 
             const int adjusted_skill = installer.bionics_adjusted_skill( skill_firstaid,
-                                       skill_computer,
-                                       skill_electronics,
-                                       -1 );
+                skill_computer,
+                skill_electronics,
+                -1 );
 
             if( g->u.has_trait( trait_DEBUG_BIONICS ) ) {
                 chance_of_failure = 0;
@@ -2173,9 +2173,9 @@ class bionic_install_surgeon_preset : public inventory_selector_preset
 
             // Override player's skills with surgeon skill
             const int adjusted_skill = installer.bionics_adjusted_skill( skill_firstaid,
-                                       skill_computer,
-                                       skill_electronics,
-                                       20 );
+                skill_computer,
+                skill_electronics,
+                20 );
 
             if( g->u.has_trait( trait_DEBUG_BIONICS ) ) {
                 chance_of_failure = 0;
@@ -2257,9 +2257,9 @@ class bionic_uninstall_preset : public inventory_selector_preset
             player &installer = p;
 
             const int adjusted_skill = installer.bionics_adjusted_skill( skill_firstaid,
-                                       skill_computer,
-                                       skill_electronics,
-                                       -1 );
+                skill_computer,
+                skill_electronics,
+                -1 );
 
             if( g->u.has_trait( trait_DEBUG_BIONICS ) ) {
                 chance_of_failure = 0;

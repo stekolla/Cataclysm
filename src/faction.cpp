@@ -599,7 +599,7 @@ int npc::faction_display( const catacurses::window &fac_w, const int width ) con
     }
     std::string best_three_noncombat = _( "Best other skills: " );
     std::string best_skill_text = string_format( _( "Best combat skill: %s: %d" ),
-                                  best_skill().obj().name(), best_skill_level() );
+        best_skill().obj().name(), best_skill_level() );
     mvwprintz( fac_w, point( width, ++y ), col, best_skill_text );
     mvwprintz( fac_w, point( width, ++y ), col, best_three_noncombat + skill_strs[0] );
     mvwprintz( fac_w, point( width + 20, ++y ), col, skill_strs[1] );
@@ -769,7 +769,7 @@ void faction_manager::display() const
                         const int y = i - top_of_page + 3;
                         trim_and_print( w_missions, point( 1, y ), 28, selection == i ? hilite( col ) : col,
                                         string_format( "%s  %s", colorize( creatures[i]->sym,
-                                                       selection == i ? hilite( creatures[i]->color ) : creatures[i]->color ),
+                                                selection == i ? hilite( creatures[i]->color ) : creatures[i]->color ),
                                                        creatures[i]->nname() ) );
                     }
                     if( !cur_creature.is_null() ) {
@@ -799,7 +799,7 @@ void faction_manager::display() const
 
     auto compare_second =
         []( const std::pair<snippet_id, std::string> &a,
-    const std::pair<snippet_id, std::string> &b ) {
+            const std::pair<snippet_id, std::string> &b ) {
         return localized_compare( a.second, b.second );
     };
     std::sort( lore.begin(), lore.end(), compare_second );
