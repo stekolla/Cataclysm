@@ -70,7 +70,7 @@ void test_typed_printf(const char* const old_pattern, const char* const new_patt
     test_new_old_pattern(old_pattern, new_pattern, std::numeric_limits<T>::max());
 }
 
-TEST_CASE("string_formatter") {
+TEST_CASE("string_formatter", "[unit]") {
     test_typed_printf<signed char>("%hhi", "%i");
     test_typed_printf<unsigned char>("%hhu", "%u");
 
@@ -517,7 +517,7 @@ TEST_CASE("string_formatter") {
     importet_test(415, "00EDCB5433          ", "% -+0*.*X", 20, 10, 3989525555U);
 }
 
-TEST_CASE("string_formatter_errors") {
+TEST_CASE("string_formatter_errors", "[unit]") {
     CHECK_THROWS(test_for_error("%6$-*5$.*4$f", 1, 2, 3));
     CHECK_THROWS(test_for_error("%6$-*5$.*4$f", 1, 2, 3, 4));
     CHECK_THROWS(test_for_error("%6$-*5$.*4$f", 1, 2, 3, 4, 5));

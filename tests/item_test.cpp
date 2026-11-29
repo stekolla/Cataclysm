@@ -8,6 +8,7 @@
 #include "itype.h"
 #include "map/field_type.h"
 #include "math_defines.h"
+#include "relic.h"
 #include "ret_val.h"
 #include "type_id.h"
 #include "units.h"
@@ -23,16 +24,32 @@
 
 static_assert(std::is_same_v<units::volume::value_type, std::int64_t>);
 
-TEST_CASE("item_volume", "[item]") {
-    // Need to pick some item here which is count_by_charges and for which each
-    // charge is at least 1_ml.  Battery works for now.
-    item& i = *item::spawn_temporary(
-        "battery", calendar::start_of_cataclysm, item::default_charges_tag());
+namespace {
+
+struct unit_item_type: itype {
+    explicit unit_item_type(const char* name) { id = itype_id(name); }
+};
+
+struct charge_volume_fixture: unit_item_type {
+    charge_volume_fixture(): unit_item_type("unit_test_charges") {
+        ammo = cata::value_ptr<islot_ammo>(new islot_ammo());
+        volume = 100_ml;
+        stack_size = 100;
+        rigid = true;
+    }
+};
+
+} // namespace
+
+TEST_CASE("item_volume", "[unit][item]") {
+    const auto type = charge_volume_fixture();
+    const auto stack = item::spawn(&type, calendar::turn_zero, 100);
+    auto& i = *stack;
     REQUIRE(i.count_by_charges());
     // Would be better with Catch2 generators
     const units::volume big_volume = units::from_milliliter(std::numeric_limits<int>::max() / 2);
     for (units::volume v : {0_ml, 1_ml, i.volume(), big_volume}) {
-        INFO("checking batteries that fit in " << v);
+        INFO("checking charges that fit in " << v);
         const int charges_that_should_fit = i.charges_per_volume(v);
         i.charges = charges_that_should_fit;
         CHECK(i.volume() <= v); // this many charges should fit
@@ -41,34 +58,41 @@ TEST_CASE("item_volume", "[item]") {
     }
 }
 
-TEST_CASE("solitary_item_has_no_charges", "[item]") {
-    const item& grenade =
-        *item::spawn_temporary("grenade", calendar::start_of_cataclysm, item::solitary_tag());
+TEST_CASE("solitary_item_has_no_charges", "[unit][item]") {
+    const auto type = unit_item_type("unit_test_solitary");
+    const auto solitary = item::spawn(&type, calendar::turn_zero, item::solitary_tag());
 
-    REQUIRE_FALSE(grenade.count_by_charges());
-    CHECK(grenade.charges == 0);
+    REQUIRE_FALSE(solitary->count_by_charges());
+    CHECK(solitary->charges == 0);
 }
 
 TEST_CASE("large_item_storage_volumes", "[item][volume]") {
-    constexpr auto legacy_int_limit_ml = static_cast<std::int64_t>(std::numeric_limits<int>::max());
-    const auto volume_above_legacy_int_limit = units::from_milliliter(legacy_int_limit_ml + 1);
-    CHECK(units::to_milliliter(volume_above_legacy_int_limit) == legacy_int_limit_ml + 1);
-
     const item& large_container = *item::spawn_temporary("test_large_container");
     CHECK(large_container.get_container_capacity() == 3000000_liter);
 }
 
-TEST_CASE("charge_volume_calculation_uses_wide_intermediate", "[item][volume]") {
-    item& battery = *item::spawn_temporary(
-        "battery", calendar::start_of_cataclysm, item::default_charges_tag());
-    REQUIRE(battery.count_by_charges());
+/// Checks that a container carries a capacity above the old 32-bit limit without a world fixture.
+TEST_CASE("large_container_capacity_preserves_wide_volume", "[unit][item][volume]") {
+    constexpr auto capacity_ml = static_cast<std::int64_t>(std::numeric_limits<int>::max()) + 1;
+    auto type = unit_item_type("unit_test_large_container");
+    type.container = cata::value_ptr<islot_container>(new islot_container{
+        .contains = units::from_milliliter(capacity_ml),
+    });
+    const auto container = item::spawn(&type, calendar::turn_zero, item::solitary_tag());
+    CHECK(units::to_milliliter(container->get_container_capacity()) == capacity_ml);
+}
+
+TEST_CASE("charge_volume_calculation_uses_wide_intermediate", "[unit][item][volume]") {
+    const auto type = charge_volume_fixture();
+    const auto stack = item::spawn(&type, calendar::turn_zero, item::default_charges_tag());
+    REQUIRE(stack->count_by_charges());
 
     const auto volume_with_int_overflowing_product = units::from_milliliter(
         static_cast<std::int64_t>(std::numeric_limits<int>::max()) / 2 + 1);
-    CHECK(battery.charges_per_volume(volume_with_int_overflowing_product)
+    CHECK(stack->charges_per_volume(volume_with_int_overflowing_product)
           == units::to_milliliter(volume_with_int_overflowing_product));
-    CHECK(battery.charges_per_volume(units::volume_max) == item::INFINITE_CHARGES);
-    CHECK(battery.type->charges_per_volume(units::volume_max) == item::INFINITE_CHARGES);
+    CHECK(stack->charges_per_volume(units::volume_max) == item::INFINITE_CHARGES);
+    CHECK(type.charges_per_volume(units::volume_max) == item::INFINITE_CHARGES);
 }
 
 TEST_CASE("simple_item_layers", "[item]") {
@@ -97,23 +121,30 @@ TEST_CASE("ethereal_item_with_malformed_counter_expires_without_throwing", "[ite
     CHECK_FALSE(ethereal);
 }
 
-TEST_CASE("gun_cycle_mode_wraps_from_last_to_first", "[item]") {
-    item& reach_bow = *item::spawn_temporary("reach_bow");
-    const auto modes = reach_bow.gun_all_modes();
+TEST_CASE("gun_cycle_mode_wraps_from_last_to_first", "[unit][item]") {
+    auto type = unit_item_type("unit_test_gun_modes");
+    type.gun = cata::value_ptr<islot_gun>(new islot_gun());
+    const auto first = gun_mode_id("DEFAULT");
+    const auto middle = gun_mode_id("MIDDLE");
+    const auto last = gun_mode_id("Z_LAST");
+    for (const auto& mode : {first, middle, last}) {
+        type.gun->modes.emplace(mode, gun_modifier_data(mode.str(), 1, {}));
+    }
+    const auto gun = item::spawn(&type, calendar::turn_zero, item::solitary_tag());
 
-    REQUIRE(modes.size() >= 2);
+    REQUIRE(gun->gun_set_mode(first));
+    gun->gun_cycle_mode();
+    CHECK(gun->gun_get_mode_id() == middle);
 
-    const auto first_mode = modes.begin()->first;
-    const auto second_mode = std::next(modes.begin())->first;
-    const auto last_mode = std::prev(modes.end())->first;
+    REQUIRE(gun->gun_set_mode(last));
+    gun->gun_cycle_mode();
+    CHECK(gun->gun_get_mode_id() == first);
+}
 
-    REQUIRE(reach_bow.gun_set_mode(first_mode));
-    reach_bow.gun_cycle_mode();
-    CHECK(reach_bow.gun_get_mode_id() == second_mode);
-
-    REQUIRE(reach_bow.gun_set_mode(last_mode));
-    reach_bow.gun_cycle_mode();
-    CHECK(reach_bow.gun_get_mode_id() == first_mode);
+/// Checks that the production reach bow loads multiple modes to choose from.
+TEST_CASE("reach_bow_loads_multiple_firing_modes", "[integration][item]") {
+    const auto gun = item::spawn("reach_bow");
+    CHECK(gun->gun_all_modes().size() >= 2);
 }
 
 TEST_CASE("common_liquids_define_spill_fields", "[item][liquid][field]") {

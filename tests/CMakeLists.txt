@@ -1,4 +1,4 @@
-file(GLOB CATACLYSM_BN_TEST_SOURCES ${CMAKE_SOURCE_DIR}/tests/*.cpp)
+file(GLOB CATACLYSM_TEST_SOURCES ${CMAKE_SOURCE_DIR}/tests/*.cpp)
 
 # Catch2 v2 uses __COUNTER__, which Clang 22 reports under -Wpedantic.
 set(CATCH2_COMPILE_OPTIONS $<$<CXX_COMPILER_ID:Clang>:-Wno-c2y-extensions>)
@@ -8,16 +8,20 @@ if (CATA_TESTS_ONLY)
         message(FATAL_ERROR "Native tests require the Linux curses test-only configuration.")
     endif()
 
-    add_executable(cata_test ${CATACLYSM_BN_TEST_SOURCES})
+    add_executable(cata_test ${CATACLYSM_TEST_SOURCES})
     target_link_libraries(cata_test PRIVATE cataclysm-common)
     target_compile_options(cata_test PRIVATE ${CATCH2_COMPILE_OPTIONS})
     target_compile_definitions(cata_test PRIVATE CATCH_CONFIG_ENABLE_BENCHMARKING)
     add_test(
-        NAME test
-        COMMAND $<TARGET_FILE:cata_test> --rng-seed 1 "~[slow]~[wasm]~[.]"
+        NAME unit
+        COMMAND $<TARGET_FILE:cata_test> --rng-seed 1 --unit-tests
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+    add_test(
+        NAME integration
+        COMMAND $<TARGET_FILE:cata_test> --rng-seed 1 "~[unit]~[slow]~[wasm]~[.]"
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 elseif (EMSCRIPTEN AND TILES AND NOT CURSES)
-    add_executable(cata_test-tiles ${CATACLYSM_BN_TEST_SOURCES})
+    add_executable(cata_test-tiles ${CATACLYSM_TEST_SOURCES})
     target_link_libraries(cata_test-tiles PRIVATE cataclysm-tiles-common)
     target_compile_options(cata_test-tiles PRIVATE ${CATCH2_COMPILE_OPTIONS})
     target_compile_definitions(cata_test-tiles PRIVATE CATCH_CONFIG_ENABLE_BENCHMARKING)

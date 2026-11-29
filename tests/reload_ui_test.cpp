@@ -1,7 +1,7 @@
 #include "catch/catch.hpp"
 #include "reload/reload_ui.h"
 
-TEST_CASE("reload_hotkey_preparation", "[reload][reload_ui]") {
+TEST_CASE("reload_hotkey_preparation", "[unit][reload][reload_ui]") {
     const auto last_ammo = itype_id("38_special");
 
     SECTION("matching ammunition without an inherited key uses the opening key") {
@@ -82,7 +82,7 @@ TEST_CASE("reload_hotkey_preparation", "[reload][reload_ui]") {
     }
 }
 
-TEST_CASE("reload_picker_wielded_key", "[reload][reload_ui]") {
+TEST_CASE("reload_picker_wielded_key", "[unit][reload][reload_ui]") {
     SECTION("an unlettered row shows the reload key and answers every binding") {
         const auto key = reload_ui::resolve_wielded_key(
             {.reload_keys = {'r', 'R'},

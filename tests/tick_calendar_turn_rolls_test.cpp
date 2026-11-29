@@ -29,7 +29,7 @@ auto run_ticks(const int tick_length, const int turns, Fn&& after_tick) -> void 
     }
 }
 
-auto prepare_avatar() -> avatar& { // *NOPAD*
+auto prepare_avatar() -> avatar& {
     clear_all_state();
     auto& guy = get_avatar();
     clear_character(guy, true);

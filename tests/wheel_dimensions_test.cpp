@@ -19,7 +19,7 @@ auto read_dimension(const std::string& json, const std::string& member) -> int {
 
 } // namespace
 
-TEST_CASE("wheel dimensions accept metric strings and legacy inches", "[wheel][units]") {
+TEST_CASE("wheel dimensions accept metric strings and legacy inches", "[unit][wheel][units]") {
     CHECK(read_dimension(R"({"diameter":17})", "diameter") == 425);
     CHECK(read_dimension(R"({"diameter":"425 mm"})", "diameter") == 425);
     CHECK(read_dimension(R"({"width":"225mm"})", "width") == 225);

@@ -228,7 +228,7 @@ TEST_CASE("sqlite partial save commits release transactions for retry", "[world]
     CHECK(w->read_player_mm_omt(dim, dimension_save_mmr, read_empty_json));
 }
 
-TEST_CASE("dimension prefix queries report SQLite errors", "[world][sqlite]") {
+TEST_CASE("dimension prefix queries report SQLite errors", "[unit][world][sqlite]") {
     const auto operation = GENERATE(as<std::string>{}, "prepare", "bind", "read", "delete");
     auto* db = static_cast<sqlite3*>(nullptr);
     const auto cleanup = on_out_of_scope([&]() { sqlite3_close(db); });
@@ -263,7 +263,7 @@ TEST_CASE("dimension prefix queries report SQLite errors", "[world][sqlite]") {
     CHECK(sqlite3_exec(db, "SELECT 1", nullptr, nullptr, nullptr) == SQLITE_OK);
 }
 
-TEST_CASE("dimension prefix queries preserve literal prefix boundaries", "[world][sqlite]") {
+TEST_CASE("dimension prefix queries preserve literal prefix boundaries", "[unit][world][sqlite]") {
     auto* db = static_cast<sqlite3*>(nullptr);
     const auto cleanup = on_out_of_scope([&]() { sqlite3_close(db); });
     REQUIRE(sqlite3_open(":memory:", &db) == SQLITE_OK);

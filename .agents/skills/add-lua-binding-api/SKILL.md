@@ -54,12 +54,12 @@ auto cata::detail::reg_game_api( sol::state &lua ) -> void
 
     // Get player
     luna::set_fx( lib, "get_player",
-        []() -> Character& { return get_player_character(); } // *NOPAD*
+        []() -> Character& { return get_player_character(); }
     );
 
     // Get avatar (more specific)
     luna::set_fx( lib, "get_avatar",
-        []() -> avatar& { return get_avatar(); } // *NOPAD*
+        []() -> avatar& { return get_avatar(); }
     );
 
     // Get current time
@@ -86,7 +86,7 @@ auto cata::detail::reg_map_api( sol::state &lua ) -> void
 
     // Get map reference
     luna::set_fx( lib, "get_map",
-        []() -> map& { return get_map(); } // *NOPAD*
+        []() -> map& { return get_map(); }
     );
 
     // Spawn item at location
@@ -330,9 +330,9 @@ luna::set_fx( lib, "spawn_monster",
     }
 );
 
-// or as reference return with NOPAD
+// or return a reference
 luna::set_fx( lib, "get_creature",
-    []( const tripoint &pos ) -> creature& { // *NOPAD*
+    []( const tripoint &pos ) -> creature& {
         return g->critter_at( pos );
     }
 );
@@ -343,7 +343,7 @@ luna::set_fx( lib, "get_creature",
 ```cpp
 // Return reference, not copy (for large objects)
 luna::set_fx( lib, "get_map",
-    []() -> map& { return get_map(); } // *NOPAD*
+    []() -> map& { return get_map(); }
 );
 ```
 

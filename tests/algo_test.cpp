@@ -22,7 +22,7 @@ static void check_cycle_finding(
     CHECK(loops == expected);
 }
 
-TEST_CASE("find_cycles_small") {
+TEST_CASE("find_cycles_small", "[unit][algo]") {
     std::unordered_map<int, std::vector<int>> g = {
         {0, {1}},
         {1, {0}},
@@ -32,7 +32,7 @@ TEST_CASE("find_cycles_small") {
     };
     check_cycle_finding(g, expected);
 }
-TEST_CASE("find_cycles") {
+TEST_CASE("find_cycles", "[unit][algo]") {
     std::unordered_map<int, std::vector<int>> g = {
         {0, {0, 1}},
         {1, {0, 2, 3, 17}},
@@ -60,7 +60,7 @@ struct fold_accumulator {
     }
 };
 
-TEST_CASE("sort_by_rating", "[algo]") {
+TEST_CASE("sort_by_rating", "[unit][algo]") {
     auto input = std::vector{foo{3}, foo{1}, foo{2}};
 
     cata::sort_by_rating(input.begin(), input.end(), &foo::value);
@@ -68,7 +68,7 @@ TEST_CASE("sort_by_rating", "[algo]") {
     CHECK(input == std::vector{foo{1}, foo{2}, foo{3}});
 }
 
-TEST_CASE("group_by", "[algo]") {
+TEST_CASE("group_by", "[unit][algo]") {
     auto input = std::vector{foo{1}, foo{2}, foo{3}};
 
     auto output = cata::group_by(input, &foo::i);
@@ -78,7 +78,7 @@ TEST_CASE("group_by", "[algo]") {
     CHECK(output[3] == std::vector{foo{3}});
 }
 
-TEST_CASE("flat_map", "[ranges]") {
+TEST_CASE("flat_map", "[unit][ranges]") {
     using namespace cata::ranges;
     auto fn = [](const int i) -> std::vector<int> { return {i, i * 2}; };
 
@@ -97,7 +97,7 @@ TEST_CASE("flat_map", "[ranges]") {
     }
 }
 
-TEST_CASE("max", "[ranges]") {
+TEST_CASE("max", "[unit][ranges]") {
     using namespace cata::ranges;
 
     SECTION("general case") {
@@ -115,7 +115,7 @@ TEST_CASE("max", "[ranges]") {
     }
 }
 
-TEST_CASE("max_by", "[ranges]") {
+TEST_CASE("max_by", "[unit][ranges]") {
     using namespace cata::ranges;
 
     SECTION("general case") {
@@ -155,7 +155,7 @@ TEST_CASE("max_by", "[ranges]") {
     }
 }
 
-TEST_CASE("min", "[ranges]") {
+TEST_CASE("min", "[unit][ranges]") {
     using namespace cata::ranges;
 
     SECTION("general case") {
@@ -172,7 +172,7 @@ TEST_CASE("min", "[ranges]") {
         CHECK(!output.has_value());
     }
 }
-TEST_CASE("fold_left", "[ranges]") {
+TEST_CASE("fold_left", "[unit][ranges]") {
     using namespace cata::ranges;
 
     auto input = std::vector{1, 2, 3};
@@ -181,7 +181,7 @@ TEST_CASE("fold_left", "[ranges]") {
     CHECK(output.total == 6);
 }
 
-TEST_CASE("min_by", "[ranges]") {
+TEST_CASE("min_by", "[unit][ranges]") {
     using namespace cata::ranges;
 
     SECTION("general case") {
@@ -221,7 +221,7 @@ TEST_CASE("min_by", "[ranges]") {
     }
 }
 
-TEST_CASE("complex pipeline", "[ranges]") {
+TEST_CASE("complex pipeline", "[unit][ranges]") {
     using namespace cata::ranges;
 
     auto dup = [](const int i) -> int { return i * 2; };

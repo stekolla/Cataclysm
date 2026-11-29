@@ -31,12 +31,12 @@ template <typename T> static void test_serialization(const T& val, const std::st
     }
 }
 
-TEST_CASE("serialize_vector", "[json]") {
+TEST_CASE("serialize_vector", "[unit][json]") {
     std::vector<std::string> c = {"foo", "bar"};
     test_serialization(c, R"(["foo","bar"])");
 }
 
-TEST_CASE("serialize_map", "[json]") {
+TEST_CASE("serialize_map", "[unit][json]") {
     std::map<std::string, std::string> s_map = {{"foo", "foo_val"}, {"bar", "bar_val"}};
     test_serialization(s_map, R"({"bar":"bar_val","foo":"foo_val"})");
     std::map<mtype_id, std::string> string_id_map = {{mtype_id("foo"), "foo_val"}};
@@ -45,12 +45,12 @@ TEST_CASE("serialize_map", "[json]") {
     test_serialization(enum_map, R"({"FOOT_L":"foo_val"})");
 }
 
-TEST_CASE("serialize_pair", "[json]") {
+TEST_CASE("serialize_pair", "[unit][json]") {
     std::pair<std::string, int> p = {"foo", 42};
     test_serialization(p, R"(["foo",42])");
 }
 
-TEST_CASE("serialize_sequences", "[json]") {
+TEST_CASE("serialize_sequences", "[unit][json]") {
     std::vector<std::string> v = {"foo", "bar"};
     test_serialization(v, R"(["foo","bar"])");
     std::array<std::string, 2> a = {{"foo", "bar"}};
@@ -59,7 +59,7 @@ TEST_CASE("serialize_sequences", "[json]") {
     test_serialization(l, R"(["foo","bar"])");
 }
 
-TEST_CASE("serialize_set", "[json]") {
+TEST_CASE("serialize_set", "[unit][json]") {
     std::set<std::string> s_set = {"foo", "bar"};
     test_serialization(s_set, R"(["bar","foo"])");
     std::set<mtype_id> string_id_set = {mtype_id("foo")};
@@ -327,7 +327,7 @@ static void test_string_error_throws_matches(
     CHECK_THROWS_MATCHES(jsin.string_error("<message>", offset), JsonError, matcher);
 }
 
-TEST_CASE("jsonin_get_string", "[json]") {
+TEST_CASE("jsonin_get_string", "[unit][json]") {
     restore_on_out_of_scope<error_log_format_t> restore_error_log_format(error_log_format);
     error_log_format = error_log_format_t::human_readable;
 
@@ -594,7 +594,7 @@ TEST_CASE("jsonin_get_string", "[json]") {
         R"("foo\nbar")", 5);
 }
 
-TEST_CASE("serialize_optional", "[json]") {
+TEST_CASE("serialize_optional", "[unit][json]") {
     SECTION("simple_empty_optional") {
         std::optional<int> o;
         test_serialization(o, "null");
@@ -674,7 +674,7 @@ template <typename T> static void test_number_roundtrip(T val, T eps, int ulps) 
     }
 }
 
-TEST_CASE("serialize_integers", "[json]") {
+TEST_CASE("serialize_integers", "[unit][json]") {
     SECTION("bad_values") {
         std::vector<std::string> to_check = {"", " ", "1e", "2E", "00", "a"};
         for (const auto& str : to_check) {
@@ -751,7 +751,7 @@ TEST_CASE("serialize_integers", "[json]") {
     }
 }
 
-TEST_CASE("truncate_doubles", "[json]") {
+TEST_CASE("truncate_doubles", "[unit][json]") {
     std::vector<std::pair<std::string, int>> test{
         std::make_pair("123456789.", 123456789),
         std::make_pair("12345678.9", 12345678),
@@ -798,7 +798,7 @@ TEST_CASE("truncate_doubles", "[json]") {
     }
 }
 
-TEST_CASE("serialize_doubles", "[json]") {
+TEST_CASE("serialize_doubles", "[unit][json]") {
     // 64-bit IEEE 754 float -> text -> float roundtrip is only guaranteed for 15 decimal digits
     constexpr double eps = 1E-15;
 
@@ -942,7 +942,7 @@ auto parse_sample_from(std::istream& stream) -> parsed_sample {
 /// The game reads data files into memory_istream. The parser has a faster path for it that reads
 /// the buffer directly. The test parses the same text through std::istringstream and through
 /// memory_istream, and both must give the same values.
-TEST_CASE("json_memory_stream_parses_like_string_stream", "[json]") {
+TEST_CASE("json_memory_stream_parses_like_string_stream", "[unit][json]") {
     auto string_stream = std::istringstream(parse_sample);
     auto memory_stream = memory_istream(parse_sample);
 
@@ -961,7 +961,7 @@ TEST_CASE("json_memory_stream_parses_like_string_stream", "[json]") {
 /// same memory_istream share these records. Deferred data loading uses a second reader like
 /// this. The test skips "a" in the first reader, reads "a" in a second reader, and then
 /// continues in the first. Both must read the correct values.
-TEST_CASE("json_reader_reuses_values_skipped_by_another_reader", "[json]") {
+TEST_CASE("json_reader_reuses_values_skipped_by_another_reader", "[unit][json]") {
     auto stream = memory_istream(parse_sample);
     auto first = JsonIn(stream, std::string("sample.json"));
     const auto top = first.get_object();
@@ -983,7 +983,7 @@ TEST_CASE("json_reader_reuses_values_skipped_by_another_reader", "[json]") {
 
 /// JsonObject sorts its members, so it checks for duplicate names itself. A file with two "b"
 /// members must give an error.
-TEST_CASE("json_object_rejects_duplicate_members", "[json]") {
+TEST_CASE("json_object_rejects_duplicate_members", "[unit][json]") {
     auto stream = memory_istream(R"({ "b": 1, "a": 2, "b": 3 })");
     auto jsin = JsonIn(stream);
     CHECK_THROWS_WITH(jsin.get_object(), Catch::Contains("duplicate entry in json object"));
@@ -992,7 +992,7 @@ TEST_CASE("json_object_rejects_duplicate_members", "[json]") {
 /// When a JsonObject is destroyed, it reports the members that the code did not read. Read
 /// members are marked by their position in the sorted list. The test reads "a" and "c" and
 /// leaves "b". Only "b" must be reported. Members that start with "//" are comments.
-TEST_CASE("json_object_reports_only_unvisited_members", "[json]") {
+TEST_CASE("json_object_reports_only_unvisited_members", "[unit][json]") {
     const auto message = capture_debugmsg_during([]() {
         auto stream = memory_istream(R"({ "c": 1, "a": 2, "b": 3, "// note": 4 })");
         auto jsin = JsonIn(stream, std::string("sample.json"));

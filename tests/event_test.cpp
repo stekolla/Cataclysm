@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-TEST_CASE("construct_event", "[event]") {
+TEST_CASE("construct_event", "[unit][event]") {
     cata::event e =
         cata::event::make<event_type::character_kills_monster>(character_id(7), mtype_id("zombie"));
     CHECK(e.type() == event_type::character_kills_monster);

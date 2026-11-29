@@ -23,7 +23,6 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       base: ${{ steps.classify.outputs.base }}
-      astyle: ${{ steps.classify.outputs.astyle }}
       clang_format: ${{ steps.classify.outputs.clang_format }}
       json: ${{ steps.classify.outputs.json }}
       dprint: ${{ steps.classify.outputs.dprint }}
@@ -44,7 +43,7 @@ jobs:
   formatting:
     needs: changes
     if: >-
-      needs.changes.outputs.dprint == 'true' || needs.changes.outputs.astyle == 'true' ||
+      needs.changes.outputs.dprint == 'true' ||
       needs.changes.outputs.clang_format == 'true' || needs.changes.outputs.json == 'true'
     runs-on: ubuntu-24.04
     env:
@@ -63,18 +62,18 @@ jobs:
         run: git fetch --no-tags --depth=1 origin "$BASE"
       - name: Install dprint
         if: needs.changes.outputs.dprint == 'true'
-        run: npm install --global dprint@0.47.5
+        run: |
+          source build-scripts/formatter-versions.sh
+          npm install --global "dprint@$DPRINT_VERSION"
       - name: Install native formatter tools
         if: >-
-          needs.changes.outputs.astyle == 'true' || needs.changes.outputs.clang_format == 'true' ||
+          needs.changes.outputs.clang_format == 'true' ||
           needs.changes.outputs.json == 'true'
         env:
-          ASTYLE: ${{ needs.changes.outputs.astyle }}
           CLANG_FORMAT: ${{ needs.changes.outputs.clang_format }}
           JSON: ${{ needs.changes.outputs.json }}
         run: |
           packages=()
-          if [[ "$ASTYLE" == true ]]; then packages+=(astyle); fi
           if [[ "$CLANG_FORMAT" == true ]]; then packages+=(pipx); fi
           if [[ "$JSON" == true ]]; then packages+=(ccache cmake ninja-build g++-14); fi
           sudo apt-get update
@@ -82,7 +81,8 @@ jobs:
       - name: Install clang-format
         if: needs.changes.outputs.clang_format == 'true'
         run: |
-          pipx install clang-format==22.1.8
+          source build-scripts/formatter-versions.sh
+          pipx install "clang-format==$CLANG_FORMAT_VERSION"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Cache JSON formatter compiler outputs
         if: needs.changes.outputs.json == 'true'
@@ -147,9 +147,9 @@ jobs:
           key: linux-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/Dockerfile') }}-${{ github.sha }}
           restore-keys: |
             linux-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/Dockerfile') }}-
-      - name: Run fast unit tests
+      - name: Run Linux unit tests
         run: |
           bash build-scripts/run-docker.sh ccache --zero-stats
-          ./test fast
+          ./test unit
       - name: Report compiler cache statistics
         run: bash build-scripts/run-docker.sh ccache --show-stats

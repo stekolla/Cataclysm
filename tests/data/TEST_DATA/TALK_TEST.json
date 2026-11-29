@@ -317,44 +317,6 @@
   },
   {
     "type": "talk_topic",
-    "id": "TALK_TEST_OR",
-    "dynamic_line": "This is a test conversation that shouldn't appear in the game.",
-    "responses": [
-      { "text": "This is a basic test response.", "topic": "TALK_DONE" },
-      {
-        "text": "This is an or trait test response.",
-        "topic": "TALK_DONE",
-        "condition": {
-          "or": [
-            { "u_has_any_trait": [ "CANINE_EARS", "LUPINE_EARS", "FELINE_EARS", "URSINE_EARS", "ELFA_EARS" ] },
-            "npc_available",
-            { "u_has_ecash": 500 }
-          ]
-        }
-      }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_TEST_AND",
-    "dynamic_line": "This is a test conversation that shouldn't appear in the game.",
-    "responses": [
-      { "text": "This is a basic test response.", "topic": "TALK_DONE" },
-      {
-        "text": "This is an and cash, available, trait test response.",
-        "topic": "TALK_DONE",
-        "condition": {
-          "and": [
-            { "u_has_any_trait": [ "CANINE_EARS", "LUPINE_EARS", "FELINE_EARS", "URSINE_EARS", "ELFA_EARS" ] },
-            "npc_available",
-            { "u_has_ecash": 500 }
-          ]
-        }
-      }
-    ]
-  },
-  {
-    "type": "talk_topic",
     "id": "TALK_TEST_NESTED",
     "dynamic_line": "This is a test conversation that shouldn't appear in the game.",
     "responses": [

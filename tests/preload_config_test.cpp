@@ -57,7 +57,8 @@ TEST_CASE("preload config loads legacy numeric texture streaming", "[preload_con
     CHECK(preload_config::get_texture_streaming() == preload_config::tristate::auto_select);
 }
 
-TEST_CASE("preload config accepts explicit compute acceleration backends", "[preload_config]") {
+TEST_CASE(
+    "preload config accepts explicit compute acceleration backends", "[unit][preload_config]") {
     CHECK(preload_config::compute_accel_from_string("auto")
           == preload_config::compute_accel::auto_select);
     CHECK(preload_config::compute_accel_from_string("cpu") == preload_config::compute_accel::cpu);

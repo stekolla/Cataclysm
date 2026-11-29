@@ -20,7 +20,7 @@ TEST_CASE("static_string_ids_equality_test", "[string_id]") {
     CHECK(fd_nuke_gas.id() != string_id<field_type>("fd_nuke_gas1"));
 }
 
-TEST_CASE("string_ids_intern_test", "[string_id]") {
+TEST_CASE("string_ids_intern_test", "[unit][string_id]") {
     static constexpr int num_ids = 100000;
 
     struct test_obj {};
@@ -51,7 +51,7 @@ TEST_CASE("string_ids_intern_test", "[string_id]") {
     }
 }
 
-TEST_CASE("string_ids_collection_equality", "[string_id]") {
+TEST_CASE("string_ids_collection_equality", "[unit][string_id]") {
     struct test_obj {};
     using id = string_id<test_obj>;
 
@@ -72,7 +72,7 @@ TEST_CASE("string_ids_collection_equality", "[string_id]") {
     CHECK(vec1 == vec2);
 }
 
-TEST_CASE("string_id_sorting_test", "[string_id]") {
+TEST_CASE("string_id_sorting_test", "[unit][string_id]") {
     struct test_obj {};
     using id = string_id<test_obj>;
 

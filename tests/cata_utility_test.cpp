@@ -7,7 +7,7 @@
 
 #include <set>
 
-TEST_CASE("divide_round_up", "[utility]") {
+TEST_CASE("divide_round_up", "[unit][utility]") {
     CHECK(divide_round_up(0, 5) == 0);
     CHECK(divide_round_up(1, 5) == 1);
     CHECK(divide_round_up(4, 5) == 1);
@@ -15,7 +15,7 @@ TEST_CASE("divide_round_up", "[utility]") {
     CHECK(divide_round_up(6, 5) == 2);
 }
 
-TEST_CASE("divide_round_up_units", "[utility]") {
+TEST_CASE("divide_round_up_units", "[unit][utility]") {
     CHECK(divide_round_up(0_ml, 5_ml) == 0);
     CHECK(divide_round_up(1_ml, 5_ml) == 1);
     CHECK(divide_round_up(4_ml, 5_ml) == 1);
@@ -31,7 +31,7 @@ struct repl_test_data {
     std::string expected;
 };
 
-TEST_CASE("replace_all", "[utility]") {
+TEST_CASE("replace_all", "[unit][utility]") {
     static const std::vector<repl_test_data> data = {{
         {0, "aaaaaaa", "aa", "aaab", "aaabaaabaaaba"},
         {1, "aaaaaaa", "bb", "aa", "aaaaaaa"},
@@ -49,7 +49,7 @@ TEST_CASE("replace_all", "[utility]") {
     }
 }
 
-TEST_CASE("replace_first", "[utility]") {
+TEST_CASE("replace_first", "[unit][utility]") {
     static const std::vector<repl_test_data> data = {{
         {0, "aaaaaaa", "aa", "aaab", "aaabaaaaa"},
         {1, "aaaaaaa", "bb", "aa", "aaaaaaa"},
@@ -68,7 +68,7 @@ TEST_CASE("replace_first", "[utility]") {
     }
 }
 
-TEST_CASE("trim_whitespaces", "[utility]") {
+TEST_CASE("trim_whitespaces", "[unit][utility]") {
     CHECK(trim_whitespaces("abc") == "abc");
     CHECK(trim_whitespaces("  abc") == "abc");
     CHECK(trim_whitespaces("abc  ") == "abc");
@@ -89,7 +89,7 @@ TEST_CASE("trim_whitespaces", "[utility]") {
     CHECK(trim_whitespaces("") == "");
 }
 
-TEST_CASE("equal_ignoring_elements", "[utility]") {
+TEST_CASE("equal_ignoring_elements", "[unit][utility]") {
     SECTION("empty sets") {
         CHECK(equal_ignoring_elements<std::set<int>>({1, 2, 3}, {1, 2, 3}, {}));
         CHECK(equal_ignoring_elements<std::set<int>>({}, {}, {}));

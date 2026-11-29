@@ -18,7 +18,7 @@ static std::array<tripoint, 9> range_1_2d_centered = {
      {tripoint_south},
      {tripoint_south_east}}};
 
-TEST_CASE("Radius one 2D square centered at origin.") {
+TEST_CASE("Radius one 2D square centered at origin.", "[unit][map_iterator]") {
     for (const tripoint& candidate :
          tripoint_range<tripoint>(tripoint_north_west, tripoint_south_east)) {
         REQUIRE(std::ranges::contains(range_1_2d_centered, candidate));
@@ -36,13 +36,13 @@ static std::array<tripoint, 9> range_1_2d_offset = {
      {-4, -3, 0},
      {-3, -3, 0}}};
 
-TEST_CASE("Radius one 2D square centered at -4/-4/0.") {
+TEST_CASE("Radius one 2D square centered at -4/-4/0.", "[unit][map_iterator]") {
     for (const tripoint& candidate : tripoint_range<tripoint>({-5, -5, 0}, {-3, -3, 0})) {
         REQUIRE(std::ranges::contains(range_1_2d_offset, candidate));
     }
 }
 
-TEST_CASE("Radius one 2D square centered at -4/-4/0 in abs_omt coords.") {
+TEST_CASE("Radius one 2D square centered at -4/-4/0 in abs_omt coords.", "[unit][map_iterator]") {
     for (const tripoint_abs_omt& candidate :
          tripoint_range<tripoint_abs_omt>({-5, -5, 0}, {-3, -3, 0})) {
         REQUIRE(std::ranges::contains(range_1_2d_offset, candidate.raw()));
@@ -106,19 +106,19 @@ static std::array<tripoint, 343> range_3_3d_offset = {
      {5, 10, 4},  {6, 10, 4},  {7, 10, 4},  {8, 10, 4},  {9, 10, 4},  {10, 10, 4},  {11, 10, 4},
      {5, 11, 4},  {6, 11, 4},  {7, 11, 4},  {8, 11, 4},  {9, 11, 4},  {10, 11, 4},  {11, 11, 4}}};
 
-TEST_CASE("Radius three 3D square centered at 8/8/1.") {
+TEST_CASE("Radius three 3D square centered at 8/8/1.", "[unit][map_iterator]") {
     for (const tripoint& candidate : tripoint_range<tripoint>({5, 5, -2}, {11, 11, 4})) {
         REQUIRE(std::ranges::contains(range_3_3d_offset, candidate));
     }
 }
 
-TEST_CASE("tripoint_range is a C++20 forward_range") {
+TEST_CASE("tripoint_range is a C++20 forward_range", "[unit][map_iterator]") {
     STATIC_REQUIRE(std::forward_iterator<tripoint_range<tripoint>::iterator>);
     STATIC_REQUIRE(std::ranges::forward_range<tripoint_range<tripoint>>);
     STATIC_REQUIRE(std::ranges::view<tripoint_range<tripoint>>);
 }
 
-TEST_CASE("tripoint_range works with std::ranges algorithms") {
+TEST_CASE("tripoint_range works with std::ranges algorithms", "[unit][map_iterator]") {
     auto range = tripoint_range<tripoint>(tripoint_north_west, tripoint_south_east);
 
     // Test std::ranges::find
@@ -141,7 +141,7 @@ TEST_CASE("tripoint_range works with std::ranges algorithms") {
     REQUIRE(dist == 9);
 }
 
-TEST_CASE("tripoint_range iterator is default constructible and copyable") {
+TEST_CASE("tripoint_range iterator is default constructible and copyable", "[unit][map_iterator]") {
     tripoint_range<tripoint>::iterator default_iter;
     tripoint_range<tripoint>::iterator another_iter;
 
@@ -153,7 +153,7 @@ TEST_CASE("tripoint_range iterator is default constructible and copyable") {
     REQUIRE(*default_iter == *another_iter);
 }
 
-TEST_CASE("tripoint_range works with std::ranges::views") {
+TEST_CASE("tripoint_range works with std::ranges::views", "[unit][map_iterator]") {
     auto range = tripoint_range<tripoint>({-1, -1, 0}, {1, 1, 0});
 
     // Test with filter view
@@ -173,7 +173,8 @@ TEST_CASE("tripoint_range works with std::ranges::views") {
     REQUIRE(std::ranges::distance(transformed) == 9);
 }
 
-TEST_CASE("tripoint_range iterator survives temporary range (no dangling)") {
+TEST_CASE(
+    "tripoint_range iterator survives temporary range (no dangling)", "[unit][map_iterator]") {
     // Critical safety test: Iterator must store bounds by value, not pointer to parent
     // This would crash with old implementation storing range*
     auto it = points_in_radius(tripoint_zero, 1).begin();
@@ -184,7 +185,7 @@ TEST_CASE("tripoint_range iterator survives temporary range (no dangling)") {
     REQUIRE(*it == tripoint(0, -1, 0));
 }
 
-TEST_CASE("tripoint_range copied iterator remains valid") {
+TEST_CASE("tripoint_range copied iterator remains valid", "[unit][map_iterator]") {
     auto range = tripoint_range<tripoint>(tripoint_zero, tripoint(2, 2, 0));
     auto it1 = range.begin();
     auto it2 = it1; // Copy iterator

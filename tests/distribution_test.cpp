@@ -4,7 +4,7 @@
 
 #include <sstream>
 
-TEST_CASE("poisson_distribution", "[distribution]") {
+TEST_CASE("poisson_distribution", "[unit][distribution]") {
     std::string s = R"({ "poisson": 10 })";
     std::istringstream is(s);
     JsonIn jin(is);

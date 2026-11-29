@@ -1,11 +1,24 @@
 #include "catch/catch.hpp"
 #include "json.h"
 #include "options.h"
+#include "title_screen.h"
 
 #include <algorithm>
 #include <sstream>
 
 TEST_CASE("json_option_definitions_are_loaded", "[options][json]") {
+    REQUIRE(get_options().has_option("LOADING_SCREEN_IMAGES"));
+    CHECK(get_options().get_option("LOADING_SCREEN_IMAGES").getValue() == "true");
+
+    REQUIRE(get_options().has_option(title_screen::option_id));
+    const auto title_screen_choices = get_options().get_option(title_screen::option_id).getItems();
+    CHECK(std::ranges::any_of(title_screen_choices, [](const auto& choice) {
+        return choice.first == title_screen::default_option_id;
+    }));
+    CHECK(std::ranges::any_of(title_screen_choices, [](const auto& choice) {
+        return choice.first == title_screen::random_option_id;
+    }));
+
     const auto& reload_on_death = get_options().get_option("RELOAD_ON_CHARACTER_DEATH");
     CHECK(reload_on_death.getType() == "bool");
     CHECK(reload_on_death.getValue(true) == "true");

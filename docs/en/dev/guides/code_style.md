@@ -1,22 +1,7 @@
 # C++ Code Style Guide
 
-All C++ code in the project is styled. Run `build-scripts/fmt.sh` before pushing, or `build-scripts/fmt.sh cpp` for C++-only changes. The helper uses astyle only for top-level `src/*.cpp` and `src/*.h`; most other C++ files use clang-format. Formatter fixtures are left unchanged.
-
-Where astyle is still used, use version 3.1. Version 3.0.1 will disagree in only a few places, while Version 3.6.6 will disagree in nearly every file.
-
-Blocks of code can be passed through astyle to ensure that their formatting is correct:
-
-```sh
-astyle --style=1tbs --attach-inlines --indent=spaces=4 --align-pointer=name --max-code-length=100 --break-after-logical --indent-classes --indent-switches --indent-preproc-define --indent-col1-comments --min-conditional-indent=0 --pad-oper --add-braces --convet-tabs --unpad-paren --pad-paren-in --keep-one-line-blocks
-```
-
-These options are mirrored in `.astylerc` and `doc/CODE_STYLE.txt`.
-
-For example, from `vi`, set marks a and b around the block, then:
-
-```sh
-:'a,'b ! astyle --style=1tbs --attach-inlines --indent=spaces=4 --align-pointer=name --max-code-length=100 --break-after-logical --indent-classes --indent-switches --indent-preproc-define --indent-col1-comments --min-conditional-indent=0 --pad-oper --add-braces --convet-tabs --unpad-paren --pad-paren-in --keep-one-line-blocks
-```
+Run `build-scripts/fmt.sh` before pushing, or `build-scripts/fmt.sh cpp` for C++-only changes.
+The helper uses clang-format for project C++ and skips vendored code and formatter fixtures.
 
 ## Code Example
 
@@ -58,8 +43,6 @@ These are less generic guidelines and more pain points we've stumbled across ove
   types for functions and function type aliases, such as `std::function<auto( int ) -> bool>`.
 - Use single-line functions and lambdas where possible. Prefer `auto` lambda parameters and
   direct function or member references when they can replace a lambda.
-- In astyle files (top-level `src/*.cpp` and `src/*.h`), append `// *NOPAD*` to reference and
-  pointer returns and to `<=>` declarations. Do not add this workaround in clang-format files.
 - Use `snake_case`, triple-slash documentation comments, and `<=>` for comparisons. Keep unused
   parameter names as comments, for example `bool /*is_avatar*/`.
 - Use designated initializers. For functions with more than three parameters, use an options

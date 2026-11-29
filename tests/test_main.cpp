@@ -377,8 +377,10 @@ CATCH_REGISTER_LISTENER(CataListener)
 
 auto main(int argc, const char* argv[]) -> int {
     Catch::Session session;
+    session.configData().showDurations = Catch::ShowDurations::Always;
 
     std::vector<const char*> arg_vec(argv, argv + argc);
+    const auto unit_tests = check_remove_flags(arg_vec, {"--unit-tests"});
 
     std::vector<mod_id> mods = extract_mod_selection(arg_vec);
     mod_id def_core_mod_id = mod_management::get_default_core_content_pack();
@@ -412,7 +414,9 @@ auto main(int argc, const char* argv[]) -> int {
     // Note: this must not be invoked before all DDA-specific flags are stripped from arg_vec!
     int result = session.applyCommandLine(arg_vec.size(), arg_vec.data());
     if (result != 0 || session.configData().showHelp) {
-        cata_printf("Cataclysm: BN specific options:\n");
+        cata_printf("Cataclysm-specific options:\n");
+        cata_printf(
+            "  --unit-tests                 Run only isolated tests without loading a world.\n");
         cata_printf(
             "  --mods=<mod1,mod2,…>         Loads the list of mods before executing "
             "tests.\n");
@@ -437,6 +441,15 @@ auto main(int argc, const char* argv[]) -> int {
         return result;
     }
 
+    if (unit_tests) {
+        if (!session.configData().testsOrTags.empty()) {
+            cata_print_stderr(
+                "--unit-tests selects [unit] cases; do not supply a separate filter.\n");
+            return EXIT_FAILURE;
+        }
+        session.configData().testsOrTags = {"[unit]~[slow]~[wasm]~[.]"};
+    }
+
     if (session.configData().listTags || session.configData().listTests
         || session.configData().listTestNamesOnly || session.configData().listReporters) {
         return session.run();
@@ -457,6 +470,11 @@ auto main(int argc, const char* argv[]) -> int {
     }
     DebugLog(DL::Info, DC::Main) << "Randomness seeded to: " << seed;
 
+    if (unit_tests) {
+        result = session.run();
+        return debug_has_error_been_observed() ? EXIT_FAILURE : result;
+    }
+
     auto _on_out_of_scope = on_out_of_scope([]() {
 #if defined(CATA_SDL)
         shutdown_test_sdl_gpu();
@@ -465,7 +483,6 @@ auto main(int argc, const char* argv[]) -> int {
         DynamicDataLoader::get_instance().unload_data();
     });
     try {
-        // TODO: Only init game if we're running tests that need it.
         init_global_game_state(mods, option_overrides_for_test_suite, user_dir);
     } catch (const std::exception& err) {
         cata_print_stderr(string_format("Terminated: %s\n", err.what()));

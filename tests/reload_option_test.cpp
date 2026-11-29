@@ -137,7 +137,7 @@ TEST_CASE("canteen_reload_option", "[reload],[reload_option],[liquid]") {
     CHECK(canteen_option.qty() == 2);
 }
 
-TEST_CASE("reload_empty_option_value_initialization", "[reload][reload_option]") {
+TEST_CASE("reload_empty_option_value_initialization", "[unit][reload][reload_option]") {
     const auto option = item_reload_option();
 
     CHECK(option.ammo == nullptr);

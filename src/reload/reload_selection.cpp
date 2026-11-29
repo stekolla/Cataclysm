@@ -1,25 +1,16 @@
 #include "reload_selection.h"
 
+#include "ammo_order.h"
 #include "item.h"
 #include "player.h"
 
-#include <algorithm>
 #include <utility>
 
 namespace reload_selection {
 auto order_ammo(std::vector<item_reload_option>& options) -> void {
-    std::ranges::
-        stable_sort(options, [](const item_reload_option& lhs, const item_reload_option& rhs) {
-            return lhs.ammo->ammo_remaining() > rhs.ammo->ammo_remaining();
-        });
-    std::ranges::
-        stable_sort(options, [](const item_reload_option& lhs, const item_reload_option& rhs) {
-            return lhs.moves() < rhs.moves();
-        });
-    std::ranges::
-        stable_sort(options, [](const item_reload_option& lhs, const item_reload_option& rhs) {
-            return (lhs.ammo->ammo_remaining() != 0) > (rhs.ammo->ammo_remaining() != 0);
-        });
+    stable_order_by_ammo_rank(options, [](const auto& option) -> ammo_rank {
+        return {.rounds = option.ammo->ammo_remaining(), .moves = option.moves()};
+    });
 }
 
 auto prepare(const player& who, item& base, selection_options options) -> selection_result {

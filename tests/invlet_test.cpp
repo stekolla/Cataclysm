@@ -698,8 +698,7 @@ static void verify_invlet_consistency(const invlet_favorites& fav) {
     }
 }
 
-TEST_CASE("invlet_favourites_can_erase", "[invlet]") {
-    clear_all_state();
+TEST_CASE("invlet_favourites_can_erase", "[unit][invlet]") {
     invlet_favorites fav;
     fav.set('a', itype_id("a"));
     verify_invlet_consistency(fav);
@@ -709,8 +708,7 @@ TEST_CASE("invlet_favourites_can_erase", "[invlet]") {
     CHECK(fav.invlets_for(itype_id("a")).empty());
 }
 
-TEST_CASE("invlet_favourites_removes_clashing_on_insertion", "[invlet]") {
-    clear_all_state();
+TEST_CASE("invlet_favourites_removes_clashing_on_insertion", "[unit][invlet]") {
     invlet_favorites fav;
     fav.set('a', itype_id("a"));
     verify_invlet_consistency(fav);
@@ -722,8 +720,7 @@ TEST_CASE("invlet_favourites_removes_clashing_on_insertion", "[invlet]") {
     CHECK(fav.invlets_for(itype_id("b")) == "a");
 }
 
-TEST_CASE("invlet_favourites_retains_order_on_insertion", "[invlet]") {
-    clear_all_state();
+TEST_CASE("invlet_favourites_retains_order_on_insertion", "[unit][invlet]") {
     invlet_favorites fav;
     fav.set('a', itype_id("a"));
     fav.set('b', itype_id("a"));

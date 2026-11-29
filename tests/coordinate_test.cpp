@@ -10,7 +10,7 @@ static_assert(tripoint::dimension == 3, "");
 static_assert(point_abs_omt::dimension == 2, "");
 static_assert(tripoint_abs_omt::dimension == 3, "");
 
-TEST_CASE("coordinate_strings", "[point][coords]") {
+TEST_CASE("coordinate_strings", "[unit][point][coords]") {
     CHECK(point_abs_omt(point(3, 4)).to_string() == "(3,4)");
 
     SECTION("coord_point_matches_point") {
@@ -20,7 +20,7 @@ TEST_CASE("coordinate_strings", "[point][coords]") {
     }
 }
 
-TEST_CASE("coordinate_operations", "[point][coords]") {
+TEST_CASE("coordinate_operations", "[unit][point][coords]") {
     SECTION("construct_from_raw_point") {
         point p = GENERATE(take(num_trials, random_points()));
         point_abs_ms cp(p);
@@ -135,7 +135,7 @@ TEST_CASE("coordinate_operations", "[point][coords]") {
     }
 }
 
-TEST_CASE("coordinate_comparison", "[point][coords]") {
+TEST_CASE("coordinate_comparison", "[unit][point][coords]") {
     SECTION("compare_points") {
         point p0 = GENERATE(take(num_trials, random_points()));
         point p1 = GENERATE(take(num_trials, random_points()));
@@ -165,7 +165,7 @@ TEST_CASE("coordinate_comparison", "[point][coords]") {
     }
 }
 
-TEST_CASE("coordinate_hash", "[point][coords]") {
+TEST_CASE("coordinate_hash", "[unit][point][coords]") {
     SECTION("point_hash") {
         point p = GENERATE(take(num_trials, random_points()));
         point_abs_ms cp(p);
@@ -180,7 +180,7 @@ TEST_CASE("coordinate_hash", "[point][coords]") {
 }
 
 
-TEST_CASE("combine_is_opposite_of_remain", "[point][coords]") {
+TEST_CASE("combine_is_opposite_of_remain", "[unit][point][coords]") {
     SECTION("point_point") {
         point p = GENERATE(take(num_trials, random_points()));
         CAPTURE(p);
@@ -213,7 +213,7 @@ TEST_CASE("combine_is_opposite_of_remain", "[point][coords]") {
     }
 }
 
-TEST_CASE("coord_point_distances", "[point][coords]") {
+TEST_CASE("coord_point_distances", "[unit][point][coords]") {
     point_abs_omt p0;
     point_abs_omt p1(10, 10);
     tripoint_abs_omt t0;
@@ -232,7 +232,7 @@ TEST_CASE("coord_point_distances", "[point][coords]") {
     SECTION("manhattan") { CHECK(manhattan_dist(p0, p1) == 20); }
 }
 
-TEST_CASE("coord_point_midpoint", "[point][coords]") {
+TEST_CASE("coord_point_midpoint", "[unit][point][coords]") {
     point_abs_omt p0(2, 2);
     point_abs_omt p1(8, 17);
     tripoint_abs_omt t0(2, 2, 2);

@@ -20,7 +20,7 @@ struct test_obj {
 
 } // namespace
 
-TEST_CASE("generic_factory_insert_convert_valid", "[generic_factory]") {
+TEST_CASE("generic_factory_insert_convert_valid", "[unit][generic_factory]") {
     test_obj_id id_0("id_0");
     test_obj_id id_1("id_1");
     test_obj_id id_2("id_2");
@@ -73,7 +73,7 @@ TEST_CASE("generic_factory_insert_convert_valid", "[generic_factory]") {
     REQUIRE_FALSE(test_factory.is_valid(id_2));
 }
 
-TEST_CASE("generic_factory_repeated_overwrite", "[generic_factory]") {
+TEST_CASE("generic_factory_repeated_overwrite", "[unit][generic_factory]") {
     test_obj_id id_1("id_1");
     generic_factory<test_obj> test_factory("test_factory");
     REQUIRE_FALSE(test_factory.is_valid(id_1));
@@ -87,7 +87,7 @@ TEST_CASE("generic_factory_repeated_overwrite", "[generic_factory]") {
     CHECK(test_factory.obj(id_1).value == "2");
 }
 
-TEST_CASE("generic_factory_repeated_invalidation", "[generic_factory]") {
+TEST_CASE("generic_factory_repeated_invalidation", "[unit][generic_factory]") {
     // if id is static, factory must be static (or singleton by other means)
     static test_obj_id id_1("id_1");
     static generic_factory<test_obj> test_factory("test_factory");
@@ -111,7 +111,7 @@ TEST_CASE("generic_factory_common_null_ids", "[generic_factory]") {
     CHECK(field_type_str_id::NULL_ID().is_valid());
 }
 
-TEST_CASE("generic_factory_version_wrapper", "[generic_factory]") {
+TEST_CASE("generic_factory_version_wrapper", "[unit][generic_factory]") {
     generic_factory<test_obj> test_factory("test_factory");
     generic_factory<test_obj>::Version v1;
     generic_factory<test_obj>::Version v2;
@@ -136,7 +136,7 @@ TEST_CASE("generic_factory_version_wrapper", "[generic_factory]") {
     CHECK_FALSE(test_factory.is_valid(v2));
 }
 
-TEST_CASE("string_ids_comparison", "[generic_factory][string_id]") {
+TEST_CASE("string_ids_comparison", "[unit][generic_factory][string_id]") {
     //  checks equality correctness for the following combinations of parameters:
     bool equal = GENERATE(true, false);         // whether ids are equal
     bool first_cached = GENERATE(true, false);  // whether _version is current (first id)

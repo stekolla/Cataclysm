@@ -5,7 +5,7 @@
 #include <cmath>
 #include <cstddef>
 
-TEST_CASE("fast_floor", "[math]") {
+TEST_CASE("fast_floor", "[unit][math]") {
     REQUIRE(fast_floor(-2.0) == -2);
     REQUIRE(fast_floor(-1.9) == -2);
     REQUIRE(fast_floor(-1.1) == -2);

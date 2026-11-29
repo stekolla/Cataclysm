@@ -26,7 +26,7 @@ static auto count_unique_elements(std::vector<size_t>& found_elements) -> size_t
     return std::distance(found_elements.begin(), range_end);
 }
 
-TEST_CASE("point_hash_distribution", "[hash]") {
+TEST_CASE("point_hash_distribution", "[unit][hash]") {
     std::vector<size_t> found_hashes;
     found_hashes.reserve(NUM_ENTRIES_2D);
     size_t element_count = 0;
@@ -39,7 +39,7 @@ TEST_CASE("point_hash_distribution", "[hash]") {
     CHECK(count_unique_elements(found_hashes) > element_count * 0.9);
 }
 
-TEST_CASE("tripoint_hash_distribution", "[hash]") {
+TEST_CASE("tripoint_hash_distribution", "[unit][hash]") {
     std::vector<size_t> found_hashes;
     found_hashes.reserve(NUM_ENTRIES_3D);
     size_t element_count = 0;

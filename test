@@ -8,24 +8,26 @@ run_tests() {
         set -euo pipefail
         cmake --preset "$1"
         cmake --build --preset "$1"
-        ctest --test-dir "out/build/$1" --output-on-failure
-    ' _ "$1"
+        ctest --test-dir "out/build/$1" --verbose --no-tests=error -R "$2"
+    ' _ "$1" "$2"
 }
 
 if (( $# > 1 )); then
-    echo "usage: ./test [fast|wasm|all]" >&2
+    echo "usage: ./test [unit|integration|linux|wasm|all]" >&2
     exit 2
 fi
 
-case "${1:-fast}" in
-    fast) run_tests linux-tests ;;
-    wasm) run_tests wasm-tests ;;
+case "${1:-unit}" in
+    unit) run_tests linux-tests '^unit$' ;;
+    integration) run_tests linux-tests '^integration$' ;;
+    linux|fast) run_tests linux-tests '^(unit|integration)$' ;;
+    wasm) run_tests wasm-tests '^test-tiles$' ;;
     all)
-        run_tests linux-tests
-        run_tests wasm-tests
+        run_tests linux-tests '^(unit|integration)$'
+        run_tests wasm-tests '^test-tiles$'
         ;;
     *)
-        echo "usage: ./test [fast|wasm|all]" >&2
+        echo "usage: ./test [unit|integration|linux|wasm|all]" >&2
         exit 2
         ;;
 esac

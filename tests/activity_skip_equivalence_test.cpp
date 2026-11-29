@@ -105,7 +105,7 @@ TEST_CASE("wait ends on time when a monster appears", "[activity][fixed_window]"
 // and outside skip windows.
 TEST_CASE(
     "waiting in cold or rain gives the same body state at TIME_ACTION_SCALE 100 and 10",
-    "[activity][fixed_window][speed]") {
+    "[integration][activity][fixed_window][speed]") {
     const auto [weather, temperature] = GENERATE(table<std::string, units::temperature>({
         {"clear", -10_c},
         {"rain", 10_c},

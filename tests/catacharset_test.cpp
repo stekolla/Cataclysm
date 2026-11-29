@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-TEST_CASE("utf8_width", "[catacharset][i18n]") {
+TEST_CASE("utf8_width", "[unit][catacharset][i18n]") {
     CHECK(utf8_width("Hello, world!", false) == 13);
     CHECK(utf8_width("你好，世界！", false) == 12);
     CHECK(utf8_width("Hello, 世界!", false) == 12);
@@ -19,7 +19,7 @@ TEST_CASE("utf8_width", "[catacharset][i18n]") {
     CHECK(utf8_width("à̸̠你⃫", false) == 3);
 }
 
-TEST_CASE("utf8_display_split", "[catacharset][i18n]") {
+TEST_CASE("utf8_display_split", "[unit][catacharset][i18n]") {
     CHECK(utf8_display_split("你好") == std::vector<std::string>{"你", "好"});
     CHECK(utf8_display_split("à") == std::vector<std::string>{"à"});
     CHECK(utf8_display_split("y\u0300") == std::vector<std::string>{"y\u0300"});
@@ -27,12 +27,12 @@ TEST_CASE("utf8_display_split", "[catacharset][i18n]") {
     CHECK(utf8_display_split("    ") == std::vector<std::string>{" ", " ", " ", " "});
 }
 
-TEST_CASE("base64", "[catacharset]") {
+TEST_CASE("base64", "[unit][catacharset]") {
     CHECK(base64_encode("hello") == "#aGVsbG8=");
     CHECK(base64_decode("#aGVsbG8=") == "hello");
 }
 
-TEST_CASE("utf8_to_wstr", "[catacharset][i18n]") {
+TEST_CASE("utf8_to_wstr", "[unit][catacharset][i18n]") {
     if (!try_set_utf8_locale()) {
         // On platforms where we can't set the locale, ignore this test
         WARN("Skipped (unable to set locale)");
@@ -44,7 +44,7 @@ TEST_CASE("utf8_to_wstr", "[catacharset][i18n]") {
     CHECK(utf8_to_wstr(src) == dest);
 }
 
-TEST_CASE("wstr_to_utf8", "[catacharset][i18n]") {
+TEST_CASE("wstr_to_utf8", "[unit][catacharset][i18n]") {
     if (!try_set_utf8_locale()) {
         // On platforms where we can't set the locale, ignore this test
         WARN("Skipped (unable to set locale)");

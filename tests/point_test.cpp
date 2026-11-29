@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-TEST_CASE("rectangle_containment_raw", "[point]") {
+TEST_CASE("rectangle_containment_raw", "[unit][point]") {
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     half_open_rectangle<point> r1(point(0, 0), point(2, 2));
     CHECK(!r1.contains(point(0, -1))); // NOLINT(cata-use-named-point-constants)
@@ -24,7 +24,7 @@ TEST_CASE("rectangle_containment_raw", "[point]") {
     CHECK(!r2.contains(point(0, 3)));
 }
 
-TEST_CASE("rectangle_containment_coord", "[point]") {
+TEST_CASE("rectangle_containment_coord", "[unit][point]") {
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     half_open_rectangle<point_abs_omt> r1(point_abs_omt(0, 0), point_abs_omt(2, 2));
     CHECK(!r1.contains(point_abs_omt(0, -1))); // NOLINT(cata-use-named-point-constants)
@@ -42,7 +42,7 @@ TEST_CASE("rectangle_containment_coord", "[point]") {
     CHECK(!r2.contains(point_abs_omt(0, 3)));
 }
 
-TEST_CASE("rectangle_overlapping", "[point]") {
+TEST_CASE("rectangle_overlapping", "[unit][point]") {
     SECTION("inclusive") {
         // NOLINTNEXTLINE(cata-use-named-point-constants)
         inclusive_rectangle<point> r1(point(0, 0), point(2, 2));
@@ -114,7 +114,7 @@ TEST_CASE("rectangle_overlapping", "[point]") {
     }
 }
 
-TEST_CASE("cuboid_shrinks", "[point]") {
+TEST_CASE("cuboid_shrinks", "[unit][point]") {
     half_open_cuboid<tripoint> b(tripoint_zero, tripoint(3, 3, 3));
     CAPTURE(b);
     CHECK(b.contains(tripoint(1, 0, 0))); // NOLINT(cata-use-named-point-constants)
@@ -131,17 +131,17 @@ TEST_CASE("cuboid_shrinks", "[point]") {
     CHECK(b.contains(tripoint(1, 1, 2)));
 }
 
-TEST_CASE("point_to_string", "[point]") {
+TEST_CASE("point_to_string", "[unit][point]") {
     CHECK(point_south.to_string() == "(0,1)");
     CHECK(tripoint(-1, 0, 1).to_string() == "(-1,0,1)");
 }
 
-TEST_CASE("tripoint_xy", "[point]") {
+TEST_CASE("tripoint_xy", "[unit][point]") {
     tripoint p(1, 2, 3);
     CHECK(p.xy() == point(1, 2));
 }
 
-TEST_CASE("closest_points_first_tripoint", "[point]") {
+TEST_CASE("closest_points_first_tripoint", "[unit][point]") {
     const tripoint center = {1, -1, 2};
 
     GIVEN("min_dist > max_dist") {
@@ -196,7 +196,7 @@ TEST_CASE("closest_points_first_tripoint", "[point]") {
     }
 }
 
-TEST_CASE("closest_points_first_point_abs_omt", "[point]") {
+TEST_CASE("closest_points_first_point_abs_omt", "[unit][point]") {
     const point_abs_omt center(1, 3);
 
     GIVEN("min_dist > max_dist") {

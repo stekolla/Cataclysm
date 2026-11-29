@@ -18,7 +18,7 @@ namespace {
 /// a lock with insertions, and the id -> string table never moves, so it is read without one.
 class intern_table {
 public:
-    auto get(const int id) const -> const std::string& { // *NOPAD*
+    auto get(const int id) const -> const std::string& {
         const auto index = static_cast<size_t>(id);
         const auto* const chunk = chunks_[index >> chunk_bits].load(std::memory_order_acquire);
         return *chunk[index & chunk_mask];
@@ -63,8 +63,7 @@ private:
     std::array<std::atomic<const std::string* const*>, max_chunks> chunks_ = {};
 };
 
-auto get_intern_table() -> intern_table& // *NOPAD*
-{
+auto get_intern_table() -> intern_table& {
     static auto table = intern_table{};
     return table;
 }

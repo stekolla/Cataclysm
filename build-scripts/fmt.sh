@@ -3,6 +3,16 @@ set -euo pipefail
 
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
+source build-scripts/formatter-versions.sh
+
+run_dprint() {
+    local version
+    if ! version=$(dprint --version 2>&1) || [[ "$version" != "dprint $DPRINT_VERSION" ]]; then
+        printf 'error: CI requires dprint %s; found: %s\n' "$DPRINT_VERSION" "$version" >&2
+        return 1
+    fi
+    dprint "$@"
+}
 
 usage() {
     cat >&2 <<'USAGE'
@@ -60,12 +70,12 @@ if [[ "$mode" == json ]]; then
 fi
 
 if [[ "$mode" == docs ]]; then
-    dprint fmt --config dprint-docs.json
+    run_dprint fmt --config dprint-docs.json
     exit 0
 fi
 
 if [[ "$mode" == lua ]]; then
-    dprint fmt
+    run_dprint fmt
     exit 0
 fi
 
@@ -116,7 +126,7 @@ if [[ "$mode" == --ci-* ]]; then
         git diff --no-renames --name-only -z "$base" HEAD -- > "$paths"
         while IFS= read -r -d '' file; do
             case "$file" in
-                .astylerc|.clang-format|build-scripts/format-cpp.sh)
+                .clang-format|build-scripts/format-cpp.sh)
                     all_cpp=true
                     ;;
                 build-scripts/format-json.sh|scripts/format/*)
@@ -128,7 +138,7 @@ if [[ "$mode" == --ci-* ]]; then
                 dprint.json)
                     format_lua=true
                     ;;
-                build-scripts/fmt.sh)
+                build-scripts/fmt.sh|build-scripts/formatter-versions.sh)
                     all_cpp=true
                     all_json=true
                     format_docs=true
@@ -155,16 +165,16 @@ if [[ "$mode" == --ci-* ]]; then
         elif [[ "$cpp" == true ]]; then
             build-scripts/format-cpp.sh --ci-plan "${cpp_files[@]}"
         else
-            printf 'astyle=false\nclang_format=false\n'
+            printf 'clang_format=false\n'
         fi
         exit 0
     fi
 
     if [[ "$format_docs" == true ]]; then
-        dprint check --config dprint-docs.json --allow-no-files
+        run_dprint check --config dprint-docs.json --allow-no-files
     fi
     if [[ "$format_lua" == true ]]; then
-        dprint check --allow-no-files
+        run_dprint check --allow-no-files
     fi
     if [[ "$all_cpp" == true ]]; then
         build-scripts/format-cpp.sh
@@ -191,8 +201,8 @@ if [[ "$mode" == staged ]]; then
 fi
 
 if [[ "$mode" == all ]]; then
-    dprint fmt --config dprint-docs.json
-    dprint fmt
+    run_dprint fmt --config dprint-docs.json
+    run_dprint fmt
     build-scripts/format-cpp.sh
     build-scripts/format-json.sh
 else
@@ -203,10 +213,10 @@ else
         fi
     done
     if "$format_docs"; then
-        dprint fmt --config dprint-docs.json --staged --allow-no-files
+        run_dprint fmt --config dprint-docs.json --staged --allow-no-files
     fi
     if "$format_lua"; then
-        dprint fmt --staged --allow-no-files
+        run_dprint fmt --staged --allow-no-files
     fi
     if [[ ${cpp_files[0]+set} ]]; then
         build-scripts/format-cpp.sh "${cpp_files[@]}"

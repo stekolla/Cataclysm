@@ -400,7 +400,7 @@ auto read_saved_player_dimension_state(world& active_world)
 
 } // namespace
 
-TEST_CASE("lua_class_members", "[lua]") {
+TEST_CASE("lua_class_members", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     // Create global table for test
@@ -1027,7 +1027,7 @@ TEST_CASE("lua_place_monster_pins_upgrade_time", "[lua][monster]") {
     CHECK(test_data.get<int>("upgrade_time") > current_day);
 }
 
-TEST_CASE("lua_typed_coords_projection", "[lua]") {
+TEST_CASE("lua_typed_coords_projection", "[unit][lua]") {
     auto lua = make_lua_state();
 
     auto test_data = lua.create_table();
@@ -1075,7 +1075,7 @@ TEST_CASE("voltmeter_lua_uses_typed_coordinates", "[lua][voltmeter]") {
     CHECK(test_data.get<std::string>("connections_info_type") == "string");
 }
 
-TEST_CASE("luna_rejects_duplicate_member_registration", "[lua]") {
+TEST_CASE("luna_rejects_duplicate_member_registration", "[unit][lua]") {
     auto lua = make_lua_state();
     auto lib = luna::begin_lib(lua, "duplicate_member_test");
     luna::set_fx(lib, "same_name", []() -> int { return 1; });
@@ -1088,7 +1088,7 @@ TEST_CASE("luna_rejects_duplicate_member_registration", "[lua]") {
     luna::finalize_lib(lib);
 }
 
-TEST_CASE("lua_coord_cpp_helpers", "[lua]") {
+TEST_CASE("lua_coord_cpp_helpers", "[unit][lua]") {
     auto lua = make_lua_state();
     const auto cpp_pos = tripoint_abs_omt(1, 2, 3);
     const auto lua_pos = cata::detail::lua_coords::to_lua(cpp_pos);
@@ -1365,7 +1365,7 @@ TEST_CASE("lua_dimension_rejects_travel_during_save", "[lua][sqlite]") {
     CHECK(get_avatar().abs_pos() == original_pos);
 }
 
-TEST_CASE("lua_dimension_failed_travel_save_can_retry", "[lua][sqlite]") {
+TEST_CASE("lua_dimension_failed_travel_save_can_retry", "[integration][lua][sqlite]") {
     const auto metadata_failure = GENERATE(true, false);
     CAPTURE(metadata_failure);
     clear_all_state();
@@ -1570,7 +1570,7 @@ TEST_CASE("lua_dimension_places_complete_special_at_overmap_edges", "[lua]") {
     }
 }
 
-TEST_CASE("lua_examine_dimension_travel_reenters_mapgen_and_save_hooks", "[lua]") {
+TEST_CASE("lua_examine_dimension_travel_reenters_mapgen_and_save_hooks", "[integration][lua]") {
     clear_all_state();
     initialize_dimension_test_storage();
     const auto dim = dimension_id("lua_test_examine_travel");
@@ -1636,7 +1636,7 @@ TEST_CASE("lua_examine_dimension_travel_reenters_mapgen_and_save_hooks", "[lua]"
     CHECK(get_avatar().abs_pos() == return_pos);
 }
 
-TEST_CASE("lua_dimension_landing", "[lua]") {
+TEST_CASE("lua_dimension_landing", "[integration][lua]") {
     clear_all_state();
     initialize_dimension_test_storage();
     const auto dim = dimension_id("lua_test_landing");
@@ -2138,7 +2138,7 @@ assert(gapi[cleanup](opts.dimension_id))
     restore_mod_storage.cancel();
 }
 
-TEST_CASE("lua_called_from_cpp", "[lua]") {
+TEST_CASE("lua_called_from_cpp", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     // Create global table for test
@@ -2185,7 +2185,7 @@ TEST_CASE("lua_called_from_cpp", "[lua]") {
     CHECK(out_data.get<std::string>("s") == "Bright Nights");
 }
 
-TEST_CASE("lua_runtime_error", "[lua]") {
+TEST_CASE("lua_runtime_error", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     // Running Lua script that has a runtime error
@@ -2202,7 +2202,7 @@ TEST_CASE("lua_runtime_error", "[lua]") {
         Catch::Message(expected));
 }
 
-TEST_CASE("lua_called_error_on_lua_side", "[lua]") {
+TEST_CASE("lua_called_error_on_lua_side", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     // Running Lua script that calls error()
@@ -2224,7 +2224,7 @@ static void cpp_call_error(sol::this_state L) {
     luaL_error(L.lua_state(), "Error called on Cpp side!");
 }
 
-TEST_CASE("lua_called_error_on_cpp_side", "[lua]") {
+TEST_CASE("lua_called_error_on_cpp_side", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     lua.globals()["cpp_call_error"] = cpp_call_error;
@@ -2249,7 +2249,7 @@ static void cpp_throw_exception() {
     throw std::runtime_error("Exception thrown on Cpp side!");
 }
 
-TEST_CASE("lua_called_cpp_func_throws", "[lua]") {
+TEST_CASE("lua_called_cpp_func_throws", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     lua.globals()["cpp_throw_exception"] = cpp_throw_exception;
@@ -2273,7 +2273,7 @@ struct custom_udata {
     int unused = 0;
 };
 
-TEST_CASE("lua_get_luna_type", "[lua]") {
+TEST_CASE("lua_get_luna_type", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     SECTION("number") {
@@ -2449,7 +2449,7 @@ TEST_CASE("lua_mapgen_tile_vars", "[lua][mapgen]") {
     CHECK_FALSE(tm.ter_vars(pos)->contains("lua_key"));
 }
 
-TEST_CASE("lua_table_serde", "[lua]") {
+TEST_CASE("lua_table_serde", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     sol::table st = lua.create_table();
@@ -2536,7 +2536,7 @@ TEST_CASE("lua_table_serde", "[lua]") {
     CHECK(inner_val.as<int>() == 4);
 }
 
-TEST_CASE("lua_table_serde_error_no_reg", "[lua]") {
+TEST_CASE("lua_table_serde_error_no_reg", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     sol::table t = lua.create_table();
@@ -2551,7 +2551,7 @@ TEST_CASE("lua_table_serde_error_no_reg", "[lua]") {
     CHECK(dmsg == "Tried to serialize usertype that was not registered with luna.");
 }
 
-TEST_CASE("lua_table_serde_error_no_luna", "[lua]") {
+TEST_CASE("lua_table_serde_error_no_luna", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     lua.new_usertype<custom_udata>("CustomUData");
@@ -2568,12 +2568,12 @@ TEST_CASE("lua_table_serde_error_no_luna", "[lua]") {
     CHECK(dmsg == "Tried to serialize usertype that was not registered with luna.");
 }
 
-TEST_CASE("lua_table_serde_error_no_ser", "[lua]") {
+TEST_CASE("lua_table_serde_error_no_ser", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     sol::table t = lua.create_table();
-    avatar* av_ptr = &get_avatar();
-    t["my_member"] = av_ptr;
+    auto character = avatar{};
+    t["my_member"] = &character;
 
     // Trying to serialize unserializable type results in error
     std::string data;
@@ -2584,7 +2584,7 @@ TEST_CASE("lua_table_serde_error_no_ser", "[lua]") {
     CHECK(dmsg == "Tried to serialize usertype that does not allow serialization.");
 }
 
-TEST_CASE("lua_table_serde_error_rec_table", "[lua]") {
+TEST_CASE("lua_table_serde_error_rec_table", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     sol::table t1 = lua.create_table();
@@ -2676,7 +2676,7 @@ TEST_CASE("catalua_regression_sol_1444", "[lua]") {
     run_lua_test_script(lua, "regression_sol_1444.lua");
 }
 
-TEST_CASE("catalua_table_compare", "[lua]") {
+TEST_CASE("catalua_table_compare", "[unit][lua]") {
     sol::state lua = make_lua_state();
     sol::table a = lua.create_table();
     sol::table b = lua.create_table();
@@ -2853,7 +2853,7 @@ static void run_serde_test(sol::state& lua, sol::table original) {
     REQUIRE(eq);
 }
 
-TEST_CASE("catalua_table_serde", "[lua]") {
+TEST_CASE("catalua_table_serde", "[unit][lua]") {
     sol::state lua = make_lua_state();
     sol::table t = lua.create_table();
     SECTION("empty table") { run_serde_test(lua, t); }
@@ -2931,7 +2931,7 @@ TEST_CASE("catalua_table_serde", "[lua]") {
     }
 }
 
-TEST_CASE("lua_units_functions", "[lua]") {
+TEST_CASE("lua_units_functions", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     // Test variables
@@ -3056,7 +3056,7 @@ test_data["torso_celsius_after_all_celsius_set"] = all_celsius[torso]:to_celsius
     avatar.set_temp_cur(BODYTEMP_NORM);
 }
 
-TEST_CASE("lua_require_relative", "[lua]") {
+TEST_CASE("lua_require_relative", "[unit][lua]") {
     sol::state lua = make_lua_state();
 
     // Create global table for test
@@ -3199,7 +3199,7 @@ static auto init_test_lua_hook_state(cata::lua_state& state) -> void {
     lua.globals()["cata"] = cata_tbl;
 }
 
-TEST_CASE("lua_has_hooks_tracks_registered_entries", "[lua]") {
+TEST_CASE("lua_has_hooks_tracks_registered_entries", "[unit][lua]") {
     cata::lua_state state;
     init_test_lua_hook_state(state);
     sol::state& lua = state.lua;
@@ -3214,7 +3214,7 @@ TEST_CASE("lua_has_hooks_tracks_registered_entries", "[lua]") {
     CHECK(cata::has_hooks("on_creature_do_turn", {.state = &state}));
 }
 
-TEST_CASE("lua_hooks_order_and_chaining", "[lua]") {
+TEST_CASE("lua_hooks_order_and_chaining", "[unit][lua]") {
     cata::lua_state state;
     init_test_lua_hook_state(state);
     sol::state& lua = state.lua;
@@ -3237,7 +3237,7 @@ TEST_CASE("lua_hooks_order_and_chaining", "[lua]") {
     CHECK(results_tbl.get<std::string>("prev_seen") == "p5_ret");
 }
 
-TEST_CASE("lua_hooks_exit_early", "[lua]") {
+TEST_CASE("lua_hooks_exit_early", "[unit][lua]") {
     cata::lua_state state;
     init_test_lua_hook_state(state);
     sol::state& lua = state.lua;

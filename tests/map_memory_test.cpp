@@ -17,7 +17,7 @@ static constexpr tripoint_abs_ms p2{5, 7, -1};
 static constexpr tripoint_abs_ms p3{SEEX * 2 + 5, SEEY + 7, -1};
 static constexpr tripoint_abs_ms p4{SEEX * 3 + 2, SEEY * 7 + 1, -1};
 
-TEST_CASE("map_memory_keeps_region", "[map_memory]") {
+TEST_CASE("map_memory_keeps_region", "[unit][map_memory]") {
     map_memory memory;
     CHECK(memory.prepare_region(p1, p2));
     CHECK(!memory.prepare_region(p1, p2));
@@ -32,7 +32,7 @@ TEST_CASE("map_memory_keeps_region", "[map_memory]") {
         tripoint_abs_ms(p2.xy(), -p2.z()), tripoint_abs_ms(p3.xy(), -p3.z())));
 }
 
-TEST_CASE("map_memory_defaults", "[map_memory]") {
+TEST_CASE("map_memory_defaults", "[unit][map_memory]") {
     map_memory memory;
     memory.prepare_region(p1, p2);
     CHECK(memory.get_symbol(p1) == 0);
@@ -42,7 +42,7 @@ TEST_CASE("map_memory_defaults", "[map_memory]") {
     CHECK(default_tile.rotation == 0);
 }
 
-TEST_CASE("map_memory_remembers", "[map_memory]") {
+TEST_CASE("map_memory_remembers", "[unit][map_memory]") {
     map_memory memory;
     memory.prepare_region(p1, p2);
     memory.memorize_symbol(p1, 1);
@@ -51,7 +51,7 @@ TEST_CASE("map_memory_remembers", "[map_memory]") {
     CHECK(memory.get_symbol(p2) == 2);
 }
 
-TEST_CASE("map_memory_overwrites", "[map_memory]") {
+TEST_CASE("map_memory_overwrites", "[unit][map_memory]") {
     map_memory memory;
     memory.prepare_region(p1, p2);
     memory.memorize_symbol(p1, 1);
@@ -61,7 +61,7 @@ TEST_CASE("map_memory_overwrites", "[map_memory]") {
     CHECK(memory.get_symbol(p2) == 3);
 }
 
-TEST_CASE("map_memory_forgets", "[map_memory]") {
+TEST_CASE("map_memory_forgets", "[unit][map_memory]") {
     map_memory memory;
     memory.memorize_symbol(tripoint_abs_ms::zero(), 1);
     memory.memorize_symbol(p3, 1);

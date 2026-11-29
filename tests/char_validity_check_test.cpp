@@ -1,7 +1,7 @@
 #include "catch/catch.hpp"
 #include "char_validity_check.h"
 
-TEST_CASE("char_validity_check") {
+TEST_CASE("char_validity_check", "[unit]") {
     CHECK(is_char_allowed(' ') == true);
     CHECK(is_char_allowed('!') == true);
     CHECK(is_char_allowed('\0') == false);

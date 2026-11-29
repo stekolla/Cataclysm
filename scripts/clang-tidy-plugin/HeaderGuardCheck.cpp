@@ -39,7 +39,7 @@ static auto getHeaderGuard(StringRef Filename) -> std::string {
     bool Found = false;
     while (std::string::npos != (LastSlash = TopDir.find_last_of("/\\"))) {
         TopDir = TopDir.substr(0, LastSlash);
-        if (pathExists(TopDir + "/.astylerc")) {
+        if (pathExists(TopDir + "/.clang-format")) {
             Found = true;
             break;
         }

@@ -6,11 +6,11 @@
 #include "debug.h"
 #include "enum_conversions.h"
 #include "flag.h"
-#include "itype.h"
 #include "generic_factory.h"
 #include "generic_readers.h"
-#include "mtype.h"
+#include "itype.h"
 #include "monster.h"
+#include "mtype.h"
 #include "rng.h"
 #include "type_id.h"
 #include "type_id_implement.h"
@@ -21,61 +21,54 @@
 #include <utility>
 #include <vector>
 
-namespace
-{
-generic_factory<character_value> all_character_values( "Character Value" );
+namespace {
+generic_factory<character_value> all_character_values("Character Value");
 }
 
-IMPLEMENT_STRING_AND_INT_IDS( character_value, all_character_values );
+IMPLEMENT_STRING_AND_INT_IDS(character_value, all_character_values);
 
-void character_value::load_character_values( const JsonObject &jo, const std::string &src )
-{
-    all_character_values.load( jo, src );
+void character_value::load_character_values(const JsonObject& jo, const std::string& src) {
+    all_character_values.load(jo, src);
 }
 
-void character_value::load( const JsonObject &jo, const std::string &/*src*/ )
-{
-    optional( jo, was_loaded, "desc", desc );
-    optional( jo, was_loaded, "hardcode_value", hardcode_value,
-              enum_flags_reader<hardcode_character_value>( "hardcode_character_value" ),
-              hardcode_character_value::none );
-    optional( jo, was_loaded, "var_value", character_var_value, "" );
-    optional( jo, was_loaded, "min_value", min_value, INT_MIN );
-    optional( jo, was_loaded, "max_value", max_value, INT_MAX );
+void character_value::load(const JsonObject& jo, const std::string& /*src*/) {
+    optional(jo, was_loaded, "desc", desc);
+    optional(jo, was_loaded, "hardcode_value", hardcode_value,
+             enum_flags_reader<hardcode_character_value>("hardcode_character_value"),
+             hardcode_character_value::none);
+    optional(jo, was_loaded, "var_value", character_var_value, "");
+    optional(jo, was_loaded, "min_value", min_value, INT_MIN);
+    optional(jo, was_loaded, "max_value", max_value, INT_MAX);
 }
 
-void character_value::check() const
-{
-    if( character_var_value.empty() && hardcode_value == hardcode_character_value::none ) {
-        debugmsg( "Character Value %s lacks any value, it will always be 0.", id.str() );
+void character_value::check() const {
+    if (character_var_value.empty() && hardcode_value == hardcode_character_value::none) {
+        debugmsg("Character Value %s lacks any value, it will always be 0.", id.str());
     }
-    if( !character_var_value.empty() && hardcode_value != hardcode_character_value::none ) {
-        debugmsg( "Character Value %s has two values, defaulting to only %s.", id.str(),
-                  character_var_value );
+    if (!character_var_value.empty() && hardcode_value != hardcode_character_value::none) {
+        debugmsg("Character Value %s has two values, defaulting to only %s.", id.str(),
+                 character_var_value);
     }
-    if( min_value > max_value ) {
-        debugmsg( "Character Value %s has greater min value then max value, it will be capped to `min_value`",
-                  id.str() );
+    if (min_value > max_value) {
+        debugmsg(
+            "Character Value %s has greater min value then max value, it will be capped to `min_value`",
+            id.str());
     }
 }
 
 void character_value::check_consistency() { all_character_values.check(); }
 
 
-auto character_value::get_all() -> std::vector<character_value>
-{
+auto character_value::get_all() -> std::vector<character_value> {
     return all_character_values.get_all();
 }
 
 void character_value::reset() { all_character_values.reset(); }
 
-int character_value::get_amount( const Character &ch ) const
-{
+int character_value::get_amount(const Character& ch) const {
     int res = 0;
-    if( character_var_value != "" ) {
-        ch.get_value( character_var_value, res );
-    }
-    switch( hardcode_value ) {
+    if (character_var_value != "") { ch.get_value(character_var_value, res); }
+    switch (hardcode_value) {
         case hardcode_character_value::strength:
             res = ch.get_str();
             break;
@@ -90,8 +83,8 @@ int character_value::get_amount( const Character &ch ) const
             break;
         case hardcode_character_value::health_points: {
             int max = 0;
-            for( const std::pair<const bodypart_str_id, bodypart> &elem : ch.get_body() ) {
-                max = std::max( max, elem.second.get_hp_cur() );
+            for (const std::pair<const bodypart_str_id, bodypart>& elem : ch.get_body()) {
+                max = std::max(max, elem.second.get_hp_cur());
             }
             res = max;
             break;
@@ -103,7 +96,7 @@ int character_value::get_amount( const Character &ch ) const
             res = ch.get_stamina();
             break;
         case hardcode_character_value::bionic_power:
-            res = units::to_kilojoule( ch.get_power_level() );
+            res = units::to_kilojoule(ch.get_power_level());
             break;
         case hardcode_character_value::fatigue:
             res = ch.get_fatigue();
@@ -121,7 +114,7 @@ int character_value::get_amount( const Character &ch ) const
             res = ch.get_healthy();
             break;
         case hardcode_character_value::hunger:
-            res = ceil( 100 - ch.get_kcal_percent() * 100 );
+            res = ceil(100 - ch.get_kcal_percent() * 100);
             break;
         case hardcode_character_value::morale:
             res = ch.get_morale_level();
@@ -133,22 +126,18 @@ int character_value::get_amount( const Character &ch ) const
             res = 0;
             break;
     }
-    return std::max( std::min( res, max_value ), min_value );
+    return std::max(std::min(res, max_value), min_value);
 }
 
-std::string character_value::get_desc() const
-{
-    return desc.translated();
-}
+std::string character_value::get_desc() const { return desc.translated(); }
 
-template<> struct enum_traits<character_value::hardcode_character_value> {
+template <> struct enum_traits<character_value::hardcode_character_value> {
     static constexpr auto last = character_value::hardcode_character_value::none;
 };
-template<>
-std::string io::enum_to_string<character_value::hardcode_character_value>
-( character_value::hardcode_character_value res )
-{
-    switch( res ) {
+template <>
+std::string io::enum_to_string<character_value::hardcode_character_value>(
+    character_value::hardcode_character_value res) {
+    switch (res) {
         case character_value::hardcode_character_value::strength:
             return "STR";
         case character_value::hardcode_character_value::dexterity:

@@ -22,6 +22,7 @@
 #include "units.h"
 #include "units_temperature.h"
 #include "weather/weather.h"
+#include "weather/wetness_morale.h"
 
 #include <array>
 #include <list>
@@ -101,7 +102,35 @@ TEST_CASE("heat_radiation_takes_hotter_of_fire_and_terrain", "[bodytemp]") {
     CHECK(get_heat_radiation(pos, false) == lava_only);
 }
 
-TEST_CASE("wetness_morale_interpolates_body_temperature", "[bodytemp][morale]") {
+/// Check skin-temperature interpolation and clamping without an avatar or clothing fixtures.
+TEST_CASE("wetness_morale_interpolates_body_temperature", "[unit][bodytemp][morale]") {
+    const auto ambient = wetness_morale::temperature_modifier(50_f);
+    struct wetness_case {
+        units::temperature temperature;
+        int friendly;
+        int unfriendly;
+    };
+    for (const auto& test : std::to_array<wetness_case>(
+             {{.temperature = 33_c, .friendly = 5, .unfriendly = -10},
+              {.temperature = 34_c, .friendly = 5, .unfriendly = -10},
+              {.temperature = 35.5_c, .friendly = 5, .unfriendly = -11},
+              {.temperature = 37_c, .friendly = 6, .unfriendly = -12},
+              {.temperature = 40_c, .friendly = 7, .unfriendly = -15},
+              {.temperature = 41_c, .friendly = 7, .unfriendly = -15}})) {
+        CAPTURE(test.temperature);
+        CHECK(
+            wetness_morale::body_part_contribution(20, test.temperature, ambient) == test.friendly);
+        CHECK(wetness_morale::body_part_contribution(-40, test.temperature, ambient)
+              == test.unfriendly);
+    }
+
+    const auto cold_ambient = wetness_morale::temperature_modifier(0_f);
+    CHECK(wetness_morale::body_part_contribution(20, 34_c, cold_ambient) == 2);
+    CHECK(wetness_morale::body_part_contribution(-40, 34_c, cold_ambient) == -15);
+}
+
+/// Check that real clothing changes the sign and magnitude of applied wetness morale.
+TEST_CASE("wetness_morale_uses_worn_clothing", "[bodytemp][morale]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto& dummy = get_avatar();
@@ -109,24 +138,10 @@ TEST_CASE("wetness_morale_interpolates_body_temperature", "[bodytemp][morale]") 
     const auto clothed = GENERATE(false, true);
     if (clothed) { dummy.wear_item(item::spawn("test_longshirt")); }
     dummy.get_part(body_part_torso).set_wetness(40);
-    struct wetness_case {
-        units::temperature temperature;
-        int naked_morale;
-        int clothed_morale;
-    };
-    for (const auto& test : std::to_array<wetness_case>(
-             {{.temperature = 33_c, .naked_morale = 5, .clothed_morale = -10},
-              {.temperature = 34_c, .naked_morale = 5, .clothed_morale = -10},
-              {.temperature = 35.5_c, .naked_morale = 5, .clothed_morale = -11},
-              {.temperature = 37_c, .naked_morale = 6, .clothed_morale = -12},
-              {.temperature = 40_c, .naked_morale = 7, .clothed_morale = -15},
-              {.temperature = 41_c, .naked_morale = 7, .clothed_morale = -15}})) {
-        CAPTURE(test.temperature, clothed);
-        dummy.clear_morale();
-        dummy.set_temp_cur(test.temperature);
-        for (auto turn = 0; turn < 20; ++turn) { dummy.apply_wetness_morale(50_f); }
-        CHECK(dummy.get_morale(MORALE_WET) == (clothed ? test.clothed_morale : test.naked_morale));
-    }
+    dummy.clear_morale();
+    dummy.set_temp_cur(37_c);
+    for (auto turn = 0; turn < 20; ++turn) { dummy.apply_wetness_morale(50_f); }
+    CHECK(dummy.get_morale(MORALE_WET) == (clothed ? -12 : 6));
 }
 
 struct body_part_temp {

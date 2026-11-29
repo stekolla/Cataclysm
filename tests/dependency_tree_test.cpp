@@ -29,7 +29,7 @@ static auto make_tree(const t_key_dep_map& dependencies, const t_key_dep_map& co
     return tree;
 }
 
-TEST_CASE("deptree_get_node", "[dependency_tree]") {
+TEST_CASE("deptree_get_node", "[unit][dependency_tree]") {
     t_key_dep_map dep_map = {{{"a", {}}, {"b", {{"c", "d"}}}}};
 
     t_key_dep_map conf_map = {{{"e", {}}, {"c", {{"e", "f"}}}}};
@@ -44,7 +44,7 @@ TEST_CASE("deptree_get_node", "[dependency_tree]") {
     REQUIRE_FALSE(tree.get_node(mod_id("f")));
 }
 
-TEST_CASE("deptree_basic", "[dependency_tree]") {
+TEST_CASE("deptree_basic", "[unit][dependency_tree]") {
     t_key_dep_map dep_map = {
         {{"a", {}},
          {"b", {}},
@@ -70,7 +70,7 @@ TEST_CASE("deptree_basic", "[dependency_tree]") {
     CHECK(node->get_dependents_as_strings() == mod_manager::t_mod_list{{mod_id("f"), mod_id("e")}});
 }
 
-TEST_CASE("deptree_missing_dependency", "[dependency_tree]") {
+TEST_CASE("deptree_missing_dependency", "[unit][dependency_tree]") {
     t_key_dep_map dep_map = {{{"a", {}}, {"c", {"e"}}, {"d", {{"c", "b", "a"}}}}};
 
     t_key_dep_map conf_map = {};
@@ -87,7 +87,7 @@ TEST_CASE("deptree_missing_dependency", "[dependency_tree]") {
         node->get_dependencies_as_strings() == mod_manager::t_mod_list{{mod_id("c"), mod_id("a")}});
 }
 
-TEST_CASE("deptree_circular_dependency", "[dependency_tree]") {
+TEST_CASE("deptree_circular_dependency", "[unit][dependency_tree]") {
     t_key_dep_map dep_map = {
         {{"a", {}}, {"b", {{"a", "d"}}}, {"c", {{"a", "d"}}}, {"d", {{"c", "b", "a"}}}}};
 
@@ -103,7 +103,7 @@ TEST_CASE("deptree_circular_dependency", "[dependency_tree]") {
     CHECK_FALSE(node->is_available());
 }
 
-TEST_CASE("deptree_multiple_dep_cycles", "[dependency_tree]") {
+TEST_CASE("deptree_multiple_dep_cycles", "[unit][dependency_tree]") {
     t_key_dep_map dep_map = {
         {{"a", {"b"}},
          {"b", {"a"}},
@@ -125,7 +125,7 @@ TEST_CASE("deptree_multiple_dep_cycles", "[dependency_tree]") {
     CHECK_FALSE(node->is_available());
 }
 
-TEST_CASE("deptree_conflicting_dependency", "[dependency_tree]") {
+TEST_CASE("deptree_conflicting_dependency", "[unit][dependency_tree]") {
     t_key_dep_map dep_map = {
         {{"a", {}}, {"b", {}}, {"c", {"b"}}, {"d", {{"a", "c"}}}, {"e", {"c"}}}};
 
@@ -141,7 +141,7 @@ TEST_CASE("deptree_conflicting_dependency", "[dependency_tree]") {
     CHECK_FALSE(node->is_available());
 }
 
-TEST_CASE("deptree_complex_conflict", "[dependency_tree]") {
+TEST_CASE("deptree_complex_conflict", "[unit][dependency_tree]") {
     t_key_dep_map dep_map = {
         {{"a", {"b"}}, {"b", {"c"}}, {"c", {"d"}}, {"d", {"a"}}, {"e", {{"a", "b", "c", "d"}}}}};
 

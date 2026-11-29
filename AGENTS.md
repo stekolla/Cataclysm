@@ -5,11 +5,16 @@
   and genuine upstream links or remotes.
 - Search for an existing solution before writing new code. Fix the cause of bugs without
   removing requested behavior or visible content unless asked.
-- This project ships a browser game, not a native game. Run the repository's Docker wrappers
-  from the repository root, not CMake on the host. See the [build guide](docs/en/dev/guides/building.md).
-  Linux builds are for tests only. Preserve browser storage and test fixture paths; do not
-  document or add native player save paths.
+- Follow the [build guide](docs/en/dev/guides/building.md). Use the repository's CMake presets
+  through the documented Docker wrappers from the repository root. Do not use `just` or a
+  `justfile`. Build the game for browsers and use Linux builds only for tests. Preserve browser
+  storage and test fixture paths. Do not document or add native player save paths.
 - Format touched files before building or testing. Do not retain unrelated formatter changes.
+- Write isolated `[unit]` tests by default. Use integration tests only for behavior that
+  requires real systems to interact. CI runs only the unit suite; run relevant integration
+  or browser tests explicitly when changing those interactions.
+- Use the formatter versions from the CI workflow, not newer local substitutes. After bulk
+  formatting, run the formatting checks and compile the game and tests before pushing.
 - For dialogue and mission JSON, run a test that loads game data. JSON syntax checks do not
   catch definitions accidentally nested inside a response array.
 - Before adding mission responses to an NPC, check `TALK_COMMON_MISSION.json` for
@@ -22,8 +27,11 @@
   inheritance may not resolve in time for dialogue effects.
 - `dynamic_line` does not accept a top-level `or` like a response condition does.
   Use supported conditional line forms and verify them by loading the data.
-- Choose the smallest relevant validation route. Run one build at a time; rebuild only when
-  inputs change or a failure requires it. Reuse the browser game built by the Wasm test suite
+- Choose the smallest relevant validation route. **Never overlap local Linux and Wasm Docker
+  builds.** They share the Docker VM's memory, and overlap slows both. Check `docker ps` before
+  starting either build, and wait for any active build to exit, including background builds
+  started in an earlier turn. Rebuild only when inputs change or a failure requires it.
+  Reuse the browser game built by the Wasm test suite
   for manual checks. If the user objects to waiting, ask before starting another long build
   and report what remains unverified.
 - When a mistake reveals a missing or incorrect rule, update the relevant guide or skill and

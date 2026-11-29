@@ -25,7 +25,7 @@ static auto parse_volume_quantity(const std::string& json) -> units::volume {
     return read_from_json_string<units::volume>(jsin, units::volume_units);
 }
 
-TEST_CASE("units_have_correct_ratios", "[units]") {
+TEST_CASE("units_have_correct_ratios", "[unit][units]") {
     CHECK(1_liter == 1000_ml);
     CHECK(1.0_liter == 1000.0_ml);
     CHECK(1_gram == 1000_milligram);
@@ -58,7 +58,8 @@ TEST_CASE("units_have_correct_ratios", "[units]") {
 }
 
 
-TEST_CASE("body_temperature_units_preserve_legacy_body_temperature_scale", "[units][bodytemp]") {
+TEST_CASE(
+    "body_temperature_units_preserve_legacy_body_temperature_scale", "[unit][units][bodytemp]") {
     const auto thresholds = std::to_array<std::pair<units::temperature, int>>({
         {BODYTEMP_FREEZING, 500},
         {BODYTEMP_VERY_COLD, 2000},
@@ -89,7 +90,7 @@ TEST_CASE("body_temperature_units_preserve_legacy_body_temperature_scale", "[uni
     }
 }
 
-TEST_CASE("fahrenheit_deltas_preserve_fractional_celsius", "[units][bodytemp]") {
+TEST_CASE("fahrenheit_deltas_preserve_fractional_celsius", "[unit][units][bodytemp]") {
     CHECK(1_f_delta == units::from_millidegree_celsius_delta(555));
     CHECK(units::from_fahrenheit_delta(-1) == units::from_millidegree_celsius_delta(-555));
     CHECK(9_f_delta == 5_c_delta);
@@ -99,7 +100,7 @@ TEST_CASE("fahrenheit_deltas_preserve_fractional_celsius", "[units][bodytemp]") 
     CHECK(units::to_millidegree_celsius_delta(units::from_fahrenheit_delta(0.9)) == Approx(500));
 }
 
-TEST_CASE("large_volume_json_round_trip", "[units][volume]") {
+TEST_CASE("large_volume_json_round_trip", "[unit][units][volume]") {
     const auto large_volume = units::from_milliliter(
         static_cast<std::int64_t>(std::numeric_limits<int>::max()) + 1);
     const auto serialized_volume = serialize_wrapper([&](JsonOut& jsout) {
@@ -132,7 +133,7 @@ auto assign_sound_quantity(const std::string& json) -> units::sound {
     return result;
 }
 
-TEST_CASE("sound parsing from JSON", "[units]") {
+TEST_CASE("sound parsing from JSON", "[unit][units]") {
     CHECK_THROWS(parse_sound_quantity("\"\""));     // empty string
     CHECK_THROWS(parse_sound_quantity("27"));       // not a string at all
     CHECK_THROWS(parse_sound_quantity("\"    \"")); // only spaces
@@ -151,7 +152,7 @@ TEST_CASE("sound parsing from JSON", "[units]") {
           == units::from_decibel(approximate_dB_volume_from_legacy_tile_distance_vol(2) + 50));
 }
 
-TEST_CASE("energy parsing from JSON", "[units]") {
+TEST_CASE("energy parsing from JSON", "[unit][units]") {
     CHECK_THROWS(parse_energy_quantity("\"\""));     // empty string
     CHECK_THROWS(parse_energy_quantity("27"));       // not a string at all
     CHECK_THROWS(parse_energy_quantity("\"    \"")); // only spaces
@@ -172,7 +173,7 @@ static auto parse_time_duration(const std::string& json) -> time_duration {
     return read_from_json_string<time_duration>(jsin, time_duration::units);
 }
 
-TEST_CASE("time_duration parsing from JSON", "[units]") {
+TEST_CASE("time_duration parsing from JSON", "[unit][units]") {
     CHECK_THROWS(parse_time_duration("\"\""));     // empty string
     CHECK_THROWS(parse_time_duration("27"));       // not a string at all
     CHECK_THROWS(parse_time_duration("\"    \"")); // only spaces
@@ -195,7 +196,7 @@ static auto parse_angle(const std::string& json) -> units::angle {
     return read_from_json_string<units::angle>(jsin, units::angle_units);
 }
 
-TEST_CASE("angle parsing from JSON", "[units]") {
+TEST_CASE("angle parsing from JSON", "[unit][units]") {
     CHECK_THROWS(parse_angle("\"\""));     // empty string
     CHECK_THROWS(parse_angle("27"));       // not a string at all
     CHECK_THROWS(parse_angle("\"    \"")); // only spaces
@@ -206,7 +207,7 @@ TEST_CASE("angle parsing from JSON", "[units]") {
     CHECK(parse_angle("\"+1 arcmin\"") == 1_arcmin);
 }
 
-TEST_CASE("angles_to_trig_functions") {
+TEST_CASE("angles_to_trig_functions", "[unit]") {
     CHECK(sin(0_radians) == 0);
     CHECK(sin(0.5_pi_radians) == Approx(1));
     CHECK(sin(270_degrees) == Approx(-1));
@@ -218,7 +219,7 @@ TEST_CASE("angles_to_trig_functions") {
     CHECK(units::atan2(-1, 0) == -90_degrees);
 }
 
-TEST_CASE("rounding") {
+TEST_CASE("rounding", "[unit]") {
     CHECK(round_to_multiple_of(0_degrees, 15_degrees) == 0_degrees);
     CHECK(round_to_multiple_of(1_degrees, 15_degrees) == 0_degrees);
     CHECK(round_to_multiple_of(7_degrees, 15_degrees) == 0_degrees);

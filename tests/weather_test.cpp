@@ -320,7 +320,7 @@ TEST_CASE("windchill sanity check", "[wind_chill][slow]") {
     }
 }
 
-TEST_CASE("local wind chill calculation", "[weather][wind_chill]") {
+TEST_CASE("local wind chill calculation", "[unit][weather][wind_chill]") {
     // `get_local_windchill` returns degrees F offset from current temperature,
     // representing the amount of temperature difference from wind chill alone.
     //

@@ -7,6 +7,7 @@
 #include "catch/catch.hpp"
 #include "character.h"
 #include "character_id.h"
+#include "condition.h"
 #include "coordinates.h"
 #include "dialogue.h"
 #include "effect.h"
@@ -16,6 +17,7 @@
 #include "inventory.h"
 #include "item.h"
 #include "item_category.h"
+#include "json.h"
 #include "map/mapbuffer_registry.h"
 #include "map_helpers.h"
 #include "mapgen/mapgen_constructor.h"
@@ -38,6 +40,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -374,7 +377,7 @@ TEST_CASE("tacoma_first_visit_residents", "[npc][dialogue][mapgen][tacoma]") {
 
 /// Trade on first arrival, then take Joan's fertilizer and greenhouse projects once the
 /// fields are prepared, without completing any of Calvin's later projects.
-TEST_CASE("tacoma_crop_overseer_offers_independent_work", "[npc][mission][tacoma]") {
+TEST_CASE("tacoma_crop_overseer_offers_independent_work", "[integration][npc][mission][tacoma]") {
     const auto restore_turn = restore_on_out_of_scope(calendar::turn);
     auto& player = get_avatar();
     auto previous_avatar = avatar();
@@ -1593,14 +1596,14 @@ TEST_CASE("refugee_center_milestone_dialogue", "[npc_talk][refugee_center]") {
     CHECK(d.dynamic_line(uyen).find("water pressure") == std::string::npos);
     CHECK(d.dynamic_line(garry).find("workshop") == std::string::npos);
     CHECK(d.dynamic_line(stan).find("workshop") == std::string::npos);
-    CHECK(d.dynamic_line(security).find("approach is safer") == std::string::npos);
+    CHECK(d.dynamic_line(security).find("approach has been quieter lately") == std::string::npos);
     u.set_value("npctalk_var_mission_flag_evac_maintenance_pump", "yes");
     u.set_value("npctalk_var_mission_completed_Boris_mission_2", "yes");
     u.set_value("npctalk_var_mission_flag_evac_security_approach", "yes");
     CHECK(d.dynamic_line(uyen).find("water pressure") != std::string::npos);
     CHECK(d.dynamic_line(garry).find("workshop") != std::string::npos);
     CHECK(d.dynamic_line(stan).find("workshop") != std::string::npos);
-    CHECK(d.dynamic_line(security).find("approach is safer") != std::string::npos);
+    CHECK(d.dynamic_line(security).find("approach has been quieter lately") != std::string::npos);
 }
 
 /// Turn in coffee before the canning chain and check each reward and the final jar-buyback unlock.
@@ -2337,38 +2340,26 @@ TEST_CASE("npc_talk_switch", "[npc_talk]") {
     CHECK(d.responses[2].text == "This is another basic test response.");
 }
 
-TEST_CASE("npc_talk_or", "[npc_talk]") {
-    clear_all_state();
-    dialogue d;
-    npc& talker_npc = prep_test(d);
-    avatar& player_character = get_avatar();
+/// Evaluates the JSON boolean operators on a local speaker without loading dialogue topics.
+TEST_CASE("dialogue_boolean_conditions", "[unit][npc_talk]") {
+    auto speaker = avatar();
+    auto d = dialogue();
+    d.alpha = &speaker;
 
-    d.add_topic("TALK_TEST_OR");
-    player_character.cash = 0;
-    talker_npc.add_effect(effect_currently_busy, 9999_turns);
-    gen_response_lines(d, 1);
-    CHECK(d.responses[0].text == "This is a basic test response.");
-    player_character.toggle_trait(trait_id("ELFA_EARS"));
-    gen_response_lines(d, 2);
-    CHECK(d.responses[0].text == "This is a basic test response.");
-    CHECK(d.responses[1].text == "This is an or trait test response.");
-}
-
-TEST_CASE("npc_talk_and", "[npc_talk]") {
-    clear_all_state();
-    dialogue d;
-    npc& talker_npc = prep_test(d);
-    avatar& player_character = get_avatar();
-
-    player_character.toggle_trait(trait_id("ELFA_EARS"));
-    d.add_topic("TALK_TEST_AND");
-    gen_response_lines(d, 1);
-    CHECK(d.responses[0].text == "This is a basic test response.");
-    player_character.cash = 800;
-    talker_npc.remove_effect(effect_currently_busy);
-    gen_response_lines(d, 2);
-    CHECK(d.responses[0].text == "This is a basic test response.");
-    CHECK(d.responses[1].text == "This is an and cash, available, trait test response.");
+    const auto [source, cash, expected] = GENERATE(table<const char*, int, bool>({
+        {R"({"and":[{"u_has_ecash":10},{"u_has_ecash":20}]})", 10, false},
+        {R"({"and":[{"u_has_ecash":10},{"u_has_ecash":20}]})", 20, true},
+        {R"({"or":[{"u_has_ecash":20},{"u_has_ecash":10}]})", 0, false},
+        {R"({"or":[{"u_has_ecash":20},{"u_has_ecash":10}]})", 10, true},
+        {R"({"not":{"u_has_ecash":20}})", 20, false},
+        {R"({"not":{"u_has_ecash":20}})", 10, true},
+    }));
+    CAPTURE(source, cash);
+    auto input = std::istringstream(source);
+    auto json = JsonIn(input);
+    const auto condition = conditional_t<dialogue>(json.get_object());
+    speaker.cash = cash;
+    CHECK(condition(d) == expected);
 }
 
 TEST_CASE("npc_talk_nested", "[npc_talk]") {

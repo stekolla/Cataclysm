@@ -1,8 +1,8 @@
 #pragma once
 
-#include <vector>
-
 #include "detached_ptr.h"
+
+#include <vector>
 
 class item;
 
@@ -13,5 +13,5 @@ struct cultivated_harvest_options {
 };
 
 /// Generate a harvest with the trait inheritance configured in seed_data.
-auto get_cultivated_harvest( const item &seed, const cultivated_harvest_options &options ) ->
-std::vector<detached_ptr<item>>;
+auto get_cultivated_harvest(const item& seed, const cultivated_harvest_options& options)
+    -> std::vector<detached_ptr<item>>;

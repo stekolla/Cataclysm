@@ -2,10 +2,10 @@ set(MAIN_CPP ${CMAKE_SOURCE_DIR}/src/main.cpp)
 set(MESSAGES_CPP ${CMAKE_SOURCE_DIR}/src/messages.cpp)
 set(RESOURCE_RC ${CMAKE_SOURCE_DIR}/src/resource.rc)
 
-file(GLOB_RECURSE CATACLYSM_BN_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.cpp)
-list(FILTER CATACLYSM_BN_SOURCES EXCLUDE REGEX "/src/(lua|sol|third-party)/")
+file(GLOB_RECURSE CATACLYSM_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.cpp)
+list(FILTER CATACLYSM_SOURCES EXCLUDE REGEX "/src/(lua|sol|third-party)/")
 
-list(REMOVE_ITEM CATACLYSM_BN_SOURCES ${MAIN_CPP} ${MESSAGES_CPP})
+list(REMOVE_ITEM CATACLYSM_SOURCES ${MAIN_CPP} ${MESSAGES_CPP})
 
 # Lua binding translation units are template-heavy and primarily run at startup;
 # compile them with no optimization to reduce build times.
@@ -23,8 +23,8 @@ foreach (catalua_src IN LISTS CATALUA_BINDINGS_SOURCES)
         SKIP_PRECOMPILE_HEADERS ON)
 endforeach ()
 
-file(GLOB_RECURSE CATACLYSM_BN_HEADERS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.h)
-list(FILTER CATACLYSM_BN_HEADERS EXCLUDE REGEX "/src/(lua|sol|third-party)/")
+file(GLOB_RECURSE CATACLYSM_HEADERS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.h)
+list(FILTER CATACLYSM_HEADERS EXCLUDE REGEX "/src/(lua|sol|third-party)/")
 
 add_subdirectory(lua)
 if (UNIX AND NOT EMSCRIPTEN)
@@ -126,8 +126,8 @@ endfunction()
 if (TILES)
     add_library(
             cataclysm-tiles-common OBJECT
-            ${CATACLYSM_BN_SOURCES}
-            ${CATACLYSM_BN_HEADERS})
+            ${CATACLYSM_SOURCES}
+            ${CATACLYSM_HEADERS})
     target_include_directories(cataclysm-tiles-common INTERFACE ${CMAKE_SOURCE_DIR}/src)
 
     if (WIN32)
@@ -193,8 +193,8 @@ endif ()
 # Build curses version if requested
 if (CURSES)
     add_library(cataclysm-common OBJECT
-            ${CATACLYSM_BN_SOURCES}
-            ${CATACLYSM_BN_HEADERS})
+            ${CATACLYSM_SOURCES}
+            ${CATACLYSM_HEADERS})
     target_include_directories(cataclysm-common INTERFACE ${CMAKE_SOURCE_DIR}/src)
 
     if (NOT CATA_TESTS_ONLY)

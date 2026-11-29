@@ -7,6 +7,7 @@
 #include "map_helpers.h"
 #include "npc.h"
 #include "player_helpers.h"
+#include "reload/ammo_order.h"
 #include "reload/reload.h"
 #include "reload/reload_selection.h"
 #include "reload/reload_ui.h"
@@ -15,6 +16,7 @@
 #include "vehicle/vehicle.h"
 
 #include <map>
+#include <ranges>
 #include <utility>
 #include <vector>
 
@@ -170,63 +172,23 @@ TEST_CASE("reload_loaded_revolver_rejects_speedloader", "[reload][reload_selecti
     CHECK(potential.options.front().target == &gun);
 }
 
-TEST_CASE("reload_stable_ordering", "[reload][reload_selection]") {
-    clear_all_state();
-    auto& who = get_avatar();
-    auto& target = who.i_add(item::spawn("sw_619", calendar::start_of_cataclysm, 0));
-
-    auto more_owner = item::spawn("38_speedloader", calendar::start_of_cataclysm, 0);
-    more_owner->put_in(item::spawn("38_special", calendar::start_of_cataclysm, 6));
-    auto& more = who.i_add(std::move(more_owner));
-
-    auto tie_first_owner = item::spawn("38_speedloader", calendar::start_of_cataclysm, 0);
-    tie_first_owner->put_in(item::spawn("38_special", calendar::start_of_cataclysm, 3));
-    auto& tie_first = who.i_add(std::move(tie_first_owner));
-
-    auto tie_second_owner = item::spawn("38_speedloader", calendar::start_of_cataclysm, 0);
-    tie_second_owner->put_in(item::spawn("38_special", calendar::start_of_cataclysm, 3));
-    auto& tie_second = who.i_add(std::move(tie_second_owner));
-
-    auto less_owner = item::spawn("38_speedloader", calendar::start_of_cataclysm, 0);
-    less_owner->put_in(item::spawn("38_special", calendar::start_of_cataclysm, 1));
-    auto& less = who.i_add(std::move(less_owner));
-
-    auto expensive_owner = item::spawn("38_speedloader", calendar::start_of_cataclysm, 0);
-    expensive_owner->put_in(item::spawn("38_special", calendar::start_of_cataclysm, 6));
-    auto& expensive = *expensive_owner;
-    get_map().add_item_or_charges(who.bub_pos() + tripoint_east, std::move(expensive_owner));
-    auto& empty = who.i_add(item::spawn("38_speedloader", calendar::start_of_cataclysm, 0));
-
-    auto more_option = item_reload_option(&who, &target, &target, more);
-    auto tie_first_option = item_reload_option(&who, &target, &target, tie_first);
-    auto tie_second_option = item_reload_option(&who, &target, &target, tie_second);
-    auto less_option = item_reload_option(&who, &target, &target, less);
-    auto expensive_option = item_reload_option(&who, &target, &target, expensive);
-    auto empty_option = item_reload_option(&who, &target, &target, empty);
-    more_option.qty(1);
-    tie_first_option.qty(1);
-    tie_second_option.qty(1);
-    less_option.qty(1);
-    expensive_option.qty(1);
-    empty_option.qty(1);
-
-    REQUIRE(more_option.moves() == tie_first_option.moves());
-    REQUIRE(tie_first_option.moves() == tie_second_option.moves());
-    REQUIRE(tie_second_option.moves() == less_option.moves());
-    REQUIRE(expensive_option.moves() > more_option.moves());
-
-    auto options = std::vector<item_reload_option>{
-        tie_first_option, expensive_option, less_option,
-        empty_option,     more_option,      tie_second_option};
-    reload_selection::order_ammo(options);
-
-    REQUIRE(options.size() == 6);
-    CHECK(options[0].ammo == &more);
-    CHECK(options[1].ammo == &tie_first);
-    CHECK(options[2].ammo == &tie_second);
-    CHECK(options[3].ammo == &less);
-    CHECK(options[4].ammo == &expensive);
-    CHECK(options[5].ammo == &empty);
+/// Check ranking precedence and stable ties with explicit round counts and move costs.
+TEST_CASE("reload_stable_ordering", "[unit][reload][reload_selection]") {
+    struct candidate {
+        int id;
+        reload_selection::ammo_rank rank;
+    };
+    auto options = std::vector<candidate>{
+        {.id = 2, .rank = {.rounds = 3, .moves = 20}},
+        {.id = 5, .rank = {.rounds = 6, .moves = 30}},
+        {.id = 4, .rank = {.rounds = 1, .moves = 20}},
+        {.id = 6, .rank = {.rounds = 0, .moves = 10}},
+        {.id = 1, .rank = {.rounds = 6, .moves = 20}},
+        {.id = 3, .rank = {.rounds = 3, .moves = 20}},
+    };
+    reload_selection::stable_order_by_ammo_rank(options, &candidate::rank);
+    CHECK((options | std::views::transform(&candidate::id) | std::ranges::to<std::vector>())
+          == std::vector{1, 2, 3, 4, 5, 6});
 }
 
 TEST_CASE("reload_npc_empty_selection", "[reload][reload_selection]") {

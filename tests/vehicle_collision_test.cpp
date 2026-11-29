@@ -9,7 +9,7 @@
 #include "type_id.h"
 #include "vehicle/vehicle.h"
 
-TEST_CASE("mps_cmps_round_trip_converges_to_zero", "[vehicle]") {
+TEST_CASE("mps_cmps_round_trip_converges_to_zero", "[unit][vehicle]") {
     constexpr auto max_iterations = 200;
 
     for (auto v = 1; v <= 50; ++v) {

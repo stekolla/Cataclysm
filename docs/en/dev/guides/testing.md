@@ -4,22 +4,31 @@ The test cases in `tests/` use the [Catch2 framework](https://github.com/catchor
 Linux test-only route and browser route through the repository's Docker environment:
 
 ```sh
-./test       # Linux tests
-./test wasm  # Browser tests
-./test all   # Both
+./test              # Isolated Linux unit tests (also: ./test unit)
+./test integration  # Linux tests that use the game harness
+./test linux        # Both Linux suites
+./test wasm         # Browser tests
+./test all          # Linux and browser suites, sequentially
 ```
 
-Use `./test` for non-graphical gameplay checks and `./test wasm` for changes that need the
-browser, video, or GPU. `./test all` already runs both routes; don't repeat them afterward.
+Use `./test integration` for non-graphical gameplay checks and `./test wasm` for changes that
+need the browser, video, or GPU. `./test all` already runs all routes; don't repeat them afterward.
 For visible changes such as a main-menu edit, check the running browser game as well: the
 automated suites do not verify every screen. See the [build guide](building/cmake.md#testing-and-reusing-a-browser-build)
 to serve the Wasm test build without rebuilding it.
 
-The Linux route builds the curses test executable without building a native game. It runs the
-Catch2 selection that excludes `[slow]` and `[wasm]` tests in one process, so it can still take a
-while. Tests that require video or GPU initialization
+Both Linux suites use the same test executable but run in separate processes. The unit suite
+selects `[unit]` cases and does not load game data, initialize a world, or build a map. Mark cases
+`[unit]` only if they can run without that setup. The integration suite runs the remaining
+eligible Linux cases, including unclassified legacy cases. Both exclude `[slow]`, `[wasm]`,
+and hidden cases, as before. CI runs only the unit suite. Run integration and browser
+tests explicitly when a change needs them. Tests that require video or GPU initialization
 must have the `[wasm]` tag and run through the browser route. The browser route builds the Wasm game
 and test runner, then runs the tests in headless Chromium.
+
+The test launcher streams output locally and in CI. The Catch2 runner prints each completed
+case's duration by default, followed by case totals, assertion totals, and elapsed time.
+Use `--durations no` when invoking the Catch2 binary directly to suppress the per-case timings.
 
 The browser runner uses a fixed random seed and CPU compute. It also checks the canvas, viewport
 resizing, default tileset, and saved settings. Both runners use fixtures from `tests/data/TEST_DATA`
@@ -31,15 +40,17 @@ After building a suite, list the registered CTest checks or rerun a named check 
 ```sh
 bash build-scripts/run-docker.sh ctest --test-dir out/build/wasm-tests --show-only
 bash build-scripts/run-docker.sh ctest --test-dir out/build/wasm-tests \
-    --output-on-failure --no-tests=error -R '<CTest test name regex>'
+    --verbose --no-tests=error -R '<CTest test name regex>'
 ```
 
-Use `out/build/linux-tests` for the fast suite. `-R` selects CTest checks, not Catch2 case names
-or tags.
+Use `out/build/linux-tests` with `-R '^unit$'` or `-R '^integration$'` to run a Linux suite
+without rebuilding. `-R` selects CTest checks, not Catch2 case names or tags.
 
 ## Guidelines
 
-Add or update focused Catch2 tests in `tests/` for changed behavior. Give each new test a short
+Write isolated `[unit]` tests by default. Test the smallest behavior that proves the contract
+without booting game systems. Add an integration test only when the interaction itself is the
+contract, such as a save failure rolling back a dimension transition. Give each new test a short
 `///` comment explaining what it checks, why it matters, and how it exercises the behavior.
 
 ### Browser and UI changes

@@ -4,14 +4,14 @@ This guide explains how to format and lint code in Cataclysm.
 
 ## Quick Reference
 
-| Scope           | Tool                | Command                      |
-| --------------- | ------------------- | ---------------------------- |
-| Staged files    | all formatters      | `build-scripts/fmt.sh`       |
-| All files       | all formatters      | `build-scripts/fmt.sh --all` |
-| C++ (`.cpp/.h`) | astyle/clang-format | `build-scripts/fmt.sh cpp`   |
-| JSON            | json_formatter      | `build-scripts/fmt.sh json`  |
-| Markdown        | dprint              | `build-scripts/fmt.sh docs`  |
-| Lua             | dprint              | `build-scripts/fmt.sh lua`   |
+| Scope           | Tool           | Command                      |
+| --------------- | -------------- | ---------------------------- |
+| Staged files    | all formatters | `build-scripts/fmt.sh`       |
+| All files       | all formatters | `build-scripts/fmt.sh --all` |
+| C++ (`.cpp/.h`) | clang-format   | `build-scripts/fmt.sh cpp`   |
+| JSON            | json_formatter | `build-scripts/fmt.sh json`  |
+| Markdown        | dprint         | `build-scripts/fmt.sh docs`  |
+| Lua             | dprint         | `build-scripts/fmt.sh lua`   |
 
 On pushes to `main` and pull requests, CI selects the relevant formatters from the changed files.
 It checks changed C++ and game JSON files and uses the existing dprint configs for Markdown and
@@ -23,18 +23,17 @@ diff, and manual dispatch run all checks. There are no scheduled runs.
 
 ## C++ Formatting
 
-Top-level `src/*.cpp` and `src/*.h` files use [astyle](http://astyle.sourceforge.net/). Most other C++ files use [clang-format](https://clang.llvm.org/docs/ClangFormat.html). Formatter fixtures are left unchanged.
+Project C++ files use [clang-format](https://clang.llvm.org/docs/ClangFormat.html). Vendored code and formatter fixtures are left unchanged.
 
 ```sh
-# Install formatters (Ubuntu/Debian)
-sudo apt install astyle clang-format
-
-# Install formatters (Fedora)
-sudo dnf install astyle clang-tools-extra
-
-# Install formatters (macOS)
-brew install astyle clang-format
+# From the repository root, use the same pins as CI.
+source build-scripts/formatter-versions.sh
+pipx install "clang-format==$CLANG_FORMAT_VERSION"
+npm install --global "dprint@$DPRINT_VERSION"
 ```
+
+Use `build-scripts/fmt.sh` rather than invoking the tools directly. It shares the version
+pins with CI and the pre-commit hook, and rejects mismatched tools before invoking them.
 
 ### Using the helper
 
@@ -44,7 +43,7 @@ build-scripts/fmt.sh cpp
 build-scripts/fmt.sh
 ```
 
-If you already have a CMake build tree with `bash` available, `cmake --build <build-dir> --target format` calls the same C++ helper. The style configurations are in `.astylerc` and `.clang-format` at the repository root.
+If you already have a CMake build tree with `bash` available, `cmake --build <build-dir> --target format` calls the same C++ helper. C++ style is configured in `.clang-format` at the repository root.
 
 ## JSON Formatting
 
@@ -143,7 +142,7 @@ Run `build-scripts/fmt.sh cpp` for C++. The dprint extension uses the repository
 
 ### Vim/Neovim
 
-Use the helper instead of calling astyle or clang-format directly:
+Use the helper instead of calling clang-format directly:
 
 ```vim
 autocmd BufWritePre *.cpp,*.h !build-scripts/fmt.sh cpp %
@@ -162,15 +161,12 @@ build-scripts/format-json.sh
 
 ### C++ formatter not found
 
-Make sure `astyle` and `clang-format` are installed and in your PATH:
+Make sure the pinned `clang-format` is installed and on your PATH:
 
 ```sh
-# Check if formatters are available
-which astyle
-which clang-format
-
-# Install if missing (Ubuntu/Debian)
-sudo apt install astyle clang-format
+clang-format --version
+source build-scripts/formatter-versions.sh
+pipx install "clang-format==$CLANG_FORMAT_VERSION"
 ```
 
 Then rerun:

@@ -2,7 +2,7 @@
 #include "make_static.h"
 #include "string_id.h"
 
-TEST_CASE("make_static_macro_test", "[make_static_macro]") {
+TEST_CASE("make_static_macro_test", "[unit][make_static_macro]") {
     using test_id_type = string_id<int>;
 
     CHECK(1 == STATIC(1));

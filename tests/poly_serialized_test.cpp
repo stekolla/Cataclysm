@@ -64,7 +64,7 @@ template <typename T> void test_serialization(const T& val, const std::string& s
 }
 
 
-TEST_CASE("Save+load creates poly_serialized with correct type and value", "[polymorphism]") {
+TEST_CASE("Save+load creates poly_serialized with correct type and value", "[unit][polymorphism]") {
     SECTION("has_int") {
         auto ptr = cata::poly_serialized<has_type>(has_type::create("has_int"));
         test_serialization(ptr, R"(["has_int",{"a":0}])");

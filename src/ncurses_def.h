@@ -1,13 +1,12 @@
 #pragma once
 #if !(defined(TILES) || defined(_WIN32))
 
-#include "hsv_color.h"
-#include "color_loader.h"
+#    include "color_loader.h"
+#    include "hsv_color.h"
 
-namespace ncurses
-{
+namespace ncurses {
 
-auto color_to_RGB( const nc_color &color ) -> RGBColor;
+auto color_to_RGB(const nc_color& color) -> RGBColor;
 
 } // namespace ncurses
 

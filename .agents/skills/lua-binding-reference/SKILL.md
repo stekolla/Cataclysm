@@ -300,7 +300,7 @@ end
 ```cpp
 // Function that returns owned object
 luna::set_fx( ut, "remove_item",
-    []( character &ch, item &it ) -> detached_ptr<item> { return detached_ptr<item>( ch.i_rem( &it ) ); } // *NOPAD*
+    []( character &ch, item &it ) -> detached_ptr<item> { return detached_ptr<item>( ch.i_rem( &it ) ); }
 );
 
 // Function that takes ownership
@@ -326,7 +326,7 @@ bool( const std::string & ) const
 // Non-const methods
 void()
 void( int, std::string )
-int&()  // NOPAD comment needed for references
+int&()
 
 // Static methods
 static int create( std::string )
@@ -440,14 +440,13 @@ player:add_msg("Hello from Lua!")
 
 ## Common Issues and Solutions
 
-| Issue                             | Solution                                                                 |
-| --------------------------------- | ------------------------------------------------------------------------ |
-| `luna_traits<T>::impl is false`   | Add `LUNA_*` macro to `catalua_luna_doc.h`                               |
-| Linker error: undefined reference | Include the header file with implementation                              |
-| Ambiguous function call           | Use `sol::resolve<signature>()`                                          |
-| Type not copyable                 | Use `luna::no_constructor` and provide factory                           |
-| Comparison operators missing      | Implement `operator==` and `operator<` for type                          |
-| Formatter changes `// *NOPAD*`    | Follow [AGENTS.md](../../../AGENTS.md) for astyle and clang-format rules |
+| Issue                             | Solution                                        |
+| --------------------------------- | ----------------------------------------------- |
+| `luna_traits<T>::impl is false`   | Add `LUNA_*` macro to `catalua_luna_doc.h`      |
+| Linker error: undefined reference | Include the header file with implementation     |
+| Ambiguous function call           | Use `sol::resolve<signature>()`                 |
+| Type not copyable                 | Use `luna::no_constructor` and provide factory  |
+| Comparison operators missing      | Implement `operator==` and `operator<` for type |
 
 ## Key References
 

@@ -182,14 +182,39 @@ TEST_CASE("digital_storage_accepts_files_only", "[digital_media][item]") {
     CHECK_FALSE(media->contents.empty());
 }
 
+/// Check that a wipe clears local records but preserves unrelated metadata without loading devices.
+TEST_CASE("digital_storage_wipe_clears_only_storage_metadata", "[unit][digital_media][wipe]") {
+    auto storage_type = itype{};
+    storage_type.item_tags.insert(flag_id("DIGITAL_STORAGE"));
+    auto storage = item::spawn(&storage_type, calendar::turn_zero, item::solitary_tag());
+    storage->set_var("digital_storage_ports", "USB");
+    storage->set_var("item_note", "Keep this drive");
+    storage->set_var("MC_EXTENDED_PHOTOS", "old photos");
+    storage->set_var("MC_MONSTER_PHOTOS", ",mon_zombie,3,");
+    storage->set_var("DIGITAL_SELECTED_MUSIC", "old selection");
+    storage->set_var("specimen_sample", "mon_zombie");
+
+    REQUIRE(wipe_digital_storage(*storage));
+    CHECK_FALSE(storage->has_var("MC_EXTENDED_PHOTOS"));
+    CHECK_FALSE(storage->has_var("MC_MONSTER_PHOTOS"));
+    CHECK_FALSE(storage->has_var("DIGITAL_SELECTED_MUSIC"));
+    CHECK_FALSE(storage->has_var("specimen_sample"));
+    CHECK(storage->get_var("DIGITAL_INITIALIZED", 0) == 1);
+    CHECK(storage->get_var("digital_storage_ports") == "USB");
+    CHECK(storage->get_var("item_note") == "Keep this drive");
+
+    auto physical = item::spawn();
+    physical->set_var("item_note", "Keep this too");
+    CHECK_FALSE(wipe_digital_storage(*physical));
+    CHECK_FALSE(physical->has_var("DIGITAL_INITIALIZED"));
+    CHECK(physical->get_var("item_note") == "Keep this too");
+}
+
 TEST_CASE("wiping_storage_erases_files_encryption_and_legacy_data", "[digital_media][wipe]") {
     const auto media_id =
         GENERATE("usb_drive", "sd_memory_card", "hard_drive", "genome_drive_black_rat");
     auto media = item::spawn(media_id);
     const auto ports = media->get_var("digital_storage_ports");
-    media->set_var("item_note", "Keep this drive");
-    media->set_var("MC_EXTENDED_PHOTOS", "old photos");
-    media->set_var("MC_MONSTER_PHOTOS", ",mon_zombie,3,");
     media->set_flag(flag_MC_ENCRYPTED);
     media->set_flag(flag_MC_HAS_DATA);
     media->put_in(item::spawn("test_digital_instruction"));
@@ -201,19 +226,13 @@ TEST_CASE("wiping_storage_erases_files_encryption_and_legacy_data", "[digital_me
     CHECK(media->contents.empty());
     CHECK_FALSE(media->has_flag(flag_MC_ENCRYPTED));
     CHECK_FALSE(media->has_flag(flag_MC_HAS_DATA));
-    CHECK_FALSE(media->has_var("MC_EXTENDED_PHOTOS"));
-    CHECK_FALSE(media->has_var("MC_MONSTER_PHOTOS"));
     CHECK_FALSE(media->has_var("specimen_sample"));
     CHECK(media->get_var("digital_storage_ports") == ports);
-    CHECK(media->get_var("item_note") == "Keep this drive");
     initialize_digital_media(*media);
     CHECK(media->contents.empty());
     const auto loaded = reload_item(*media);
     initialize_digital_media(*loaded);
     CHECK(loaded->contents.empty());
-
-    auto physical = item::spawn("bottle_plastic");
-    CHECK_FALSE(wipe_digital_storage(*physical));
 }
 
 TEST_CASE("wiping_reader_storage_clears_local_files_and_legacy_records", "[digital_media][wipe]") {
@@ -1382,9 +1401,10 @@ TEST_CASE("reader_ports_control_storage_transfers", "[digital_media][ports]") {
     CHECK(storage->contents.num_item_stacks() == (compatible ? 2 : 1));
 }
 
-TEST_CASE("digital_storage_ports_match_complete_tokens", "[digital_media][ports]") {
-    auto reader = item::spawn("wrist_comp_budget");
-    auto storage = item::spawn("usb_drive");
+TEST_CASE("digital_storage_ports_match_complete_tokens", "[unit][digital_media][ports]") {
+    auto reader = item::spawn();
+    auto storage = item::spawn();
+    storage->set_var("digital_storage_ports", "USB");
     reader->set_var("digital_reader_ports", "USB_C,USB");
     CHECK(digital_reader_can_access_storage(*reader, *storage));
     reader->set_var("digital_reader_ports", "USB_C");

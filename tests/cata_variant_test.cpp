@@ -12,7 +12,7 @@
 #include <string>
 #include <utility>
 
-TEST_CASE("variant_construction", "[variant]") {
+TEST_CASE("variant_construction", "[unit][variant]") {
     SECTION("itype_id") {
         cata_variant v = cata_variant::make<cata_variant_type::itype_id>(itype_id("anvil"));
         CHECK(v.type() == cata_variant_type::itype_id);
@@ -46,7 +46,7 @@ TEST_CASE("variant_construction", "[variant]") {
     }
 }
 
-TEST_CASE("variant_copy_move", "[variant]") {
+TEST_CASE("variant_copy_move", "[unit][variant]") {
     cata_variant v = cata_variant(mtype_id("zombie"));
     cata_variant v2 = v;
     CHECK(v2.get<mtype_id>() == mtype_id("zombie"));
@@ -58,7 +58,7 @@ TEST_CASE("variant_copy_move", "[variant]") {
     CHECK(v5.get<mtype_id>() == mtype_id("zombie"));
 }
 
-TEST_CASE("variant_type_name_round_trip", "[variant]") {
+TEST_CASE("variant_type_name_round_trip", "[unit][variant]") {
     int num_types = static_cast<int>(cata_variant_type::num_types);
     for (int i = 0; i < num_types; ++i) {
         cata_variant_type type = static_cast<cata_variant_type>(i);
@@ -67,13 +67,13 @@ TEST_CASE("variant_type_name_round_trip", "[variant]") {
     }
 }
 
-TEST_CASE("variant_default_constructor", "[variant]") {
+TEST_CASE("variant_default_constructor", "[unit][variant]") {
     cata_variant v;
     CHECK(v.type() == cata_variant_type::void_);
     CHECK(v.get_string().empty());
 }
 
-TEST_CASE("variant_serialization", "[variant]") {
+TEST_CASE("variant_serialization", "[unit][variant]") {
     cata_variant v = cata_variant(mtype_id("zombie"));
     std::ostringstream os;
     JsonOut jsout(os);
@@ -81,7 +81,7 @@ TEST_CASE("variant_serialization", "[variant]") {
     CHECK(os.str() == R"(["mtype_id","zombie"])");
 }
 
-TEST_CASE("variant_deserialization", "[variant]") {
+TEST_CASE("variant_deserialization", "[unit][variant]") {
     std::istringstream is(R"(["mtype_id","zombie"])");
     JsonIn jsin(is);
     cata_variant v;
@@ -89,12 +89,12 @@ TEST_CASE("variant_deserialization", "[variant]") {
     CHECK(v == cata_variant(mtype_id("zombie")));
 }
 
-TEST_CASE("variant_from_string") {
+TEST_CASE("variant_from_string", "[unit]") {
     cata_variant v = cata_variant::from_string(cata_variant_type::mtype_id, "mon_zombie");
     CHECK(v == cata_variant(mtype_id("mon_zombie")));
 }
 
-TEST_CASE("variant_type_for", "[variant]") {
+TEST_CASE("variant_type_for", "[unit][variant]") {
     CHECK(cata_variant_type_for<bool>() == cata_variant_type::bool_);
     CHECK(cata_variant_type_for<int>() == cata_variant_type::int_);
     CHECK(cata_variant_type_for<skill_id>() == cata_variant_type::skill_id);

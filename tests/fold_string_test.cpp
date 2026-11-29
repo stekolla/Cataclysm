@@ -17,7 +17,7 @@ static void check_equal(
     }
 }
 
-TEST_CASE("fold-string") {
+TEST_CASE("fold-string", "[unit]") {
     SECTION("Case 1 - test wrapping of lorem ipsum") {
         const auto folded = foldstring(
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit.  Pellentesque a.", 17);

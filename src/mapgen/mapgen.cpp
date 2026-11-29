@@ -663,7 +663,7 @@ namespace {
 
 /// Guards the registries that setting up mapgen functions adds to (inline item groups and
 /// color palettes), since that happens on several threads at once.
-auto shared_registry_mutex() -> std::mutex& { // *NOPAD*
+auto shared_registry_mutex() -> std::mutex& {
     static auto mutex = std::mutex{};
     return mutex;
 }

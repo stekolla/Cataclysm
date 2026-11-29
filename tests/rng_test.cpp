@@ -59,7 +59,7 @@ TEST_CASE("x_in_y_distribution", "[.]") {
     }
 }
 
-TEST_CASE("random_entry_preserves_constness") {
+TEST_CASE("random_entry_preserves_constness", "[unit]") {
     const std::vector<int> v0{4321};
     int i0 = *random_entry_opt(v0);
     CHECK(i0 == 4321);

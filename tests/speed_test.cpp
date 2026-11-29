@@ -4,6 +4,7 @@
 #include "activity_speed.h"
 #include "avatar.h"
 #include "calendar.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "character_effects.h"
 #include "character_functions.h"
@@ -183,24 +184,20 @@ TEST_CASE("Activity progress conversion uses realized actor move budget", "[spee
     CHECK(action_time_scale::actor_moves_for_activity_progress(50.0, actor_factor) == 51);
 }
 
-TEST_CASE("Global action scale below 100 advances calendar by larger ticks", "[speed]") {
-    clear_all_state();
-    const auto global_scale = override_option("TIME_ACTION_SCALE", "33");
-
+TEST_CASE("Global action scale below 100 advances calendar by larger ticks", "[unit][speed]") {
     auto remainder = 0;
     auto elapsed_turns = 0;
     for (const auto unused : std::views::iota(0, 33)) {
         static_cast<void>(unused);
-        elapsed_turns += action_time_scale::calendar_turns_for_next_tick(remainder);
+        elapsed_turns += action_time_scale::calendar_turns_for_next_tick(remainder, 33);
     }
 
     CHECK(elapsed_turns == 100);
     CHECK(remainder == 0);
 
-    remainder = 1;
-    const auto peeked_turns = action_time_scale::calendar_turns_for_remainder(remainder);
-    CHECK(remainder == 1);
-    CHECK(action_time_scale::calendar_turns_for_next_tick(remainder) == peeked_turns);
+    auto scaled_remainder = 1;
+    CHECK(action_time_scale::calendar_turns_for_next_tick(scaled_remainder, 100) == 1);
+    CHECK(scaled_remainder == 0);
 }
 
 TEST_CASE("Calendar tick reset exposes the next global action turn", "[speed]") {
@@ -213,12 +210,16 @@ TEST_CASE("Calendar tick reset exposes the next global action turn", "[speed]") 
     CHECK(action_time_scale::calendar_turns_this_tick() == 5);
     CHECK(action_time_scale::calendar_duration_this_tick() == 5_turns);
 
+    auto remainder = 1;
+    const auto peeked_turns = action_time_scale::calendar_turns_for_remainder(remainder);
+    CHECK(remainder == 1);
+    CHECK(action_time_scale::calendar_turns_for_next_tick(remainder) == peeked_turns);
+
     action_time_scale::set_calendar_turns_this_tick(1);
 }
 
-TEST_CASE("Calendar tick helpers expose elapsed turn boundaries", "[speed]") {
-    clear_all_state();
-
+TEST_CASE("Calendar tick helpers expose elapsed turn boundaries", "[unit][speed]") {
+    const auto restore_turn = restore_on_out_of_scope(calendar::turn);
     calendar::turn = calendar::turn_zero + 12_turns;
     const auto tick_scope = action_time_scale::scoped_calendar_turns_this_tick(3);
 

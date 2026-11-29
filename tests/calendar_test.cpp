@@ -1,7 +1,16 @@
 #include "calendar.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
 
-TEST_CASE("time_duration_to_string", "[calendar]") {
+TEST_CASE("time_duration_to_string", "[unit][calendar]") {
+    const auto original_length = to_days<int>(calendar::season_length());
+    const auto original_config = calendar::config;
+    const auto restore_calendar = on_out_of_scope([&] {
+        calendar::set_season_length(original_length);
+        calendar::set_calendar_config(original_config);
+    });
+    calendar::set_season_length(91);
+    calendar::set_eternal_season(false);
     CHECK(to_string(10_seconds) == "10 seconds");
     CHECK(to_string(60_seconds) == "1 minute");
     CHECK(to_string(70_seconds) == "1 minute and 10 seconds");
@@ -15,7 +24,11 @@ TEST_CASE("time_duration_to_string", "[calendar]") {
     CHECK(to_string(8_days) == "1 week and 1 day");
 }
 
-TEST_CASE("time_duration_to_string_eternal_season", "[calendar]") {
+TEST_CASE("time_duration_to_string_eternal_season", "[unit][calendar]") {
+    const auto original_config = calendar::config;
+    const auto restore_calendar = on_out_of_scope([&] {
+        calendar::set_calendar_config(original_config);
+    });
     calendar::set_eternal_season(true);
     CHECK(to_string(7_days) == "1 week");
     CHECK(to_string(8_days) == "1 week and 1 day");
@@ -26,7 +39,6 @@ TEST_CASE("time_duration_to_string_eternal_season", "[calendar]") {
     CHECK(to_string(365_days) == "52 weeks and 1 day");
     CHECK(to_string(465_days) == "66 weeks and 3 days");
     CHECK(to_string(3650_days) == "521 weeks and 3 days");
-    calendar::set_eternal_season(false);
 }
 
 TEST_CASE("time_point_to_string", "[calendar]") {

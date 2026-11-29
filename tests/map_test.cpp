@@ -1666,7 +1666,7 @@ TEST_CASE("free_bubble_conversions_follow_avatar_position") {
     CHECK(you.bub_pos() == moved_bub);
 }
 
-TEST_CASE("reality_bubble_origin_helpers_use_explicit_size") {
+TEST_CASE("reality_bubble_origin_helpers_use_explicit_size", "[unit][map]") {
     const auto player_sm = tripoint_abs_sm(100, 200, 2);
     const auto player_abs = project_to<coords::ms>(player_sm) + tripoint_rel_ms(3, 4, 0);
 

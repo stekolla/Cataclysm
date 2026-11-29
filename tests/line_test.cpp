@@ -180,7 +180,7 @@ static void check_bresenham_cube(const tripoint& src, int dist) {
     }
 }
 
-TEST_CASE("3D_bresenham", "[line]") {
+TEST_CASE("3D_bresenham", "[unit][line]") {
     SECTION("From tripoint_zero to its immediate neighbours") {
         check_bresenham_cube(tripoint_zero, 1);
     }
@@ -189,7 +189,7 @@ TEST_CASE("3D_bresenham", "[line]") {
     }
 }
 
-TEST_CASE("test_normalized_angle", "[line]") {
+TEST_CASE("test_normalized_angle", "[unit][line]") {
     CHECK(get_normalized_angle(point_zero, {10, 0}) == Approx(0.0));
     CHECK(get_normalized_angle(point_zero, {0, 10}) == Approx(0.0));
     CHECK(get_normalized_angle(point_zero, {-10, 0}) == Approx(0.0));
@@ -200,7 +200,7 @@ TEST_CASE("test_normalized_angle", "[line]") {
     CHECK(get_normalized_angle(point_zero, {-10, -10}) == Approx(1.0));
 }
 
-TEST_CASE("Test bounds for mapping x/y/z/ offsets to direction enum", "[line]") {
+TEST_CASE("Test bounds for mapping x/y/z/ offsets to direction enum", "[unit][line]") {
 
     // Test the unit cube, which are the only values this function is valid for.
     REQUIRE(make_xyz_unit(tripoint(-1, -1, 1)) == direction::ABOVENORTHWEST);
@@ -358,7 +358,7 @@ TEST_CASE("Test bounds for mapping x/y/z/ offsets to direction enum", "[line]") 
     REQUIRE(make_xyz(tripoint(60, 30, -1)) == direction::BELOWSOUTHEAST);
 }
 
-TEST_CASE("direction_from", "[point][line][coords]") {
+TEST_CASE("direction_from", "[unit][point][line][coords]") {
     for (int x = -2; x <= 2; ++x) {
         for (int y = -2; y <= 2; ++y) {
             for (int z = -2; z <= 2; ++z) {
@@ -372,13 +372,13 @@ TEST_CASE("direction_from", "[point][line][coords]") {
     }
 }
 
-TEST_CASE("direction_name", "[line]") {
+TEST_CASE("direction_name", "[unit][line]") {
     CHECK(direction_name(direction_from(tripoint_north_east + tripoint_above))
           == "northeast and above");
     CHECK(direction_name_short(direction_from(tripoint_north_east + tripoint_above)) == "UP_NE");
 }
 
-TEST_CASE("squares_closer_to_test", "[line]") {
+TEST_CASE("squares_closer_to_test", "[unit][line]") {
     // TODO: make this ordering agnostic.
     auto actual = squares_closer_to(tripoint_zero, {10, 0, 0});
     std::vector<tripoint> expected = {tripoint_east, tripoint_south_east, tripoint_north_east};
@@ -470,7 +470,7 @@ static void line_to_comparison(const int iterations) {
 }
 
 // Check the boundaries of inputs we can give line_to without breaking it.
-TEST_CASE("line_to_boundaries", "[line]") {
+TEST_CASE("line_to_boundaries", "[unit][line]") {
     for (int i = -60; i < 60; ++i) {
         for (int j = -60; j < 60; ++j) {
             const point a(std::abs(i) * 2, std::abs(j) * 2);
@@ -493,11 +493,11 @@ TEST_CASE("line_to_boundaries", "[line]") {
     }
 }
 
-TEST_CASE("line_to_regression", "[line]") { line_to_comparison(1); }
+TEST_CASE("line_to_regression", "[unit][line]") { line_to_comparison(1); }
 
 TEST_CASE("line_to_performance", "[.]") { line_to_comparison(10000); }
 
-TEST_CASE("coord_point_line_to_consistency", "[point][coords][line]") {
+TEST_CASE("coord_point_line_to_consistency", "[unit][point][coords][line]") {
     point p0 = GENERATE(take(5, random_points()));
     point p1 = GENERATE(take(5, random_points()));
     CAPTURE(p0, p1);

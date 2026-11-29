@@ -18,8 +18,8 @@ struct attitude_group_change {
     attitude_group to;
 };
 
-/// Returns the attitude group change to show to the player, or nothing when the group stays the same.
-/// Show nothing when the NPC starts an activity (NPCATT_ACTIVITY).
-/// When the NPC stops an activity, compare with the attitude before the activity.
-auto visible_attitude_change( const npc &guy,
-                              const attitude_change &change ) -> std::optional<attitude_group_change>;
+/// Returns the attitude group change to show to the player, or nothing when the group stays the
+/// same. Show nothing when the NPC starts an activity (NPCATT_ACTIVITY). When the NPC stops an
+/// activity, compare with the attitude before the activity.
+auto visible_attitude_change(const npc& guy, const attitude_change& change)
+    -> std::optional<attitude_group_change>;

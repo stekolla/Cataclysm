@@ -202,7 +202,6 @@ struct legacy_pathfinding_tile {
     auto part_index() const -> int { return vehicle_part; }
 };
 
-// Astyle can snort my carpet dust
 auto get_legacy_pathfinding_tile(const map& here, const tripoint_abs_ms& p)
     -> std::optional<legacy_pathfinding_tile> {
     const auto bubble_pos = abs_to_map_local(here, p);

@@ -18,7 +18,7 @@ namespace {
 constexpr auto shooter_pos = tripoint_bub_ms(60, 60, 0);
 const auto act_aim = activity_id("ACT_AIM");
 
-auto set_up_shooter() -> avatar& { // *NOPAD*
+auto set_up_shooter() -> avatar& {
     clear_all_state();
     g->place_player(shooter_pos);
     return get_avatar();

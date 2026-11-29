@@ -32,7 +32,7 @@ auto make_temp_rect_range(const int width, const int height, const point count)
 
 } // namespace
 
-TEST_CASE("tripoint_range_iterator_safety", "[iterator][safety]") {
+TEST_CASE("tripoint_range_iterator_safety", "[unit][iterator][safety]") {
     // Get iterator from a temporary range object.
     // The range object is destroyed at the end of this statement.
     auto it = make_temp_tripoint_range().begin();
@@ -51,7 +51,7 @@ TEST_CASE("tripoint_range_iterator_safety", "[iterator][safety]") {
     REQUIRE(*it == tripoint_bub_ms(1, 1, 0));
 }
 
-TEST_CASE("rect_range_iterator_safety_numeric", "[iterator][safety]") {
+TEST_CASE("rect_range_iterator_safety_numeric", "[unit][iterator][safety]") {
     auto it = make_temp_rect_range(10, 10, point(2, 2)).begin();
 
     // The dereference returns {x, y, width, height} struct where x,y are computed.
@@ -66,7 +66,7 @@ TEST_CASE("rect_range_iterator_safety_numeric", "[iterator][safety]") {
     REQUIRE(rect2.x == 10); // Second element (width=10)
 }
 
-TEST_CASE("rect_range models a C++20 random_access_range", "[iterator][safety][ranges]") {
+TEST_CASE("rect_range models a C++20 random_access_range", "[unit][iterator][safety][ranges]") {
     using test_rect_range = rect_range<test_rect>;
 
     STATIC_REQUIRE(std::random_access_iterator<test_rect_range::iterator>);
@@ -86,7 +86,8 @@ TEST_CASE("rect_range models a C++20 random_access_range", "[iterator][safety][r
     REQUIRE(std::ranges::distance(range) == 6);
 }
 
-TEST_CASE("rect_range iterator comparisons include range geometry", "[iterator][safety][ranges]") {
+TEST_CASE(
+    "rect_range iterator comparisons include range geometry", "[unit][iterator][safety][ranges]") {
     const auto base_range = rect_range<test_rect>(10, 10, point(2, 2));
     const auto different_step = rect_range<test_rect>(20, 10, point(2, 2));
     const auto different_size = rect_range<test_rect>(10, 10, point(2, 3));
@@ -255,7 +256,7 @@ TEST_CASE("vehicle_part_range_std_ranges_algorithms", "[iterator][safety][ranges
     REQUIRE(indices.size() == 4);
 }
 
-TEST_CASE("vehicle_part_range_concepts", "[iterator][safety][ranges]") {
+TEST_CASE("vehicle_part_range_concepts", "[unit][iterator][safety][ranges]") {
     // Verify that our ranges satisfy std::ranges concepts
     static_assert(std::ranges::range<vehicle_part_range>);
     static_assert(std::ranges::input_range<vehicle_part_range>);

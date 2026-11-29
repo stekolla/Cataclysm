@@ -7,7 +7,7 @@ static void test_remove_color_tags(const std::string& original, const std::strin
     CHECK(remove_color_tags(original) == expected);
 }
 
-TEST_CASE("string_test") {
+TEST_CASE("string_test", "[unit]") {
     SECTION("Case 1 - test remove_color_tags") {
         test_remove_color_tags("<color_red>TestString</color>", "TestString");
         test_remove_color_tags(
@@ -26,7 +26,7 @@ TEST_CASE("string_test") {
     }
 }
 
-TEST_CASE("trim_by_length") {
+TEST_CASE("trim_by_length", "[unit]") {
     CHECK(trim_by_length("ABC", 2) == "A…");
     CHECK(trim_by_length("ABC", 3) == "ABC");
     CHECK(trim_by_length("ABCDEF", 4) == "ABC…");

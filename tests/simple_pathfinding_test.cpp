@@ -4,7 +4,6 @@
 #include "cuboid_rectangle.h"
 #include "line.h"
 #include "point.h"
-#include "state_helpers.h"
 
 template <typename Point> static void test_greedy_line_path() {
     const Point start(0, 0); // NOLINT(cata-use-named-point-constants,cata-point-initialization)
@@ -24,8 +23,7 @@ template <typename Point> static void test_greedy_line_path() {
     CHECK(pth.nodes[0].pos == Point(3, 0));
 }
 
-TEST_CASE("greedy_simple_line_path", "[pathfinding]") {
-    clear_all_state();
+TEST_CASE("greedy_simple_line_path", "[unit][pathfinding]") {
     test_greedy_line_path<point>();
     test_greedy_line_path<point_abs_omt>();
 }
@@ -63,14 +61,10 @@ template <typename Point> static void test_greedy_u_bend() {
     CHECK(pth.nodes[0].dir == om_direction::type::south);
 }
 
-TEST_CASE("greedy_u_bend", "[pathfinding]") {
-    clear_all_state();
-    test_greedy_u_bend<point_om_omt>();
-}
+TEST_CASE("greedy_u_bend", "[unit][pathfinding]") { test_greedy_u_bend<point_om_omt>(); }
 
 
-TEST_CASE("find_overmap_path_u_bend", "[pathfinding]") {
-    clear_all_state();
+TEST_CASE("find_overmap_path_u_bend", "[unit][pathfinding]") {
     using Point = tripoint_abs_omt;
     const Point start(0, 0, 0);
     const Point finish(2, 0, 0);
@@ -98,8 +92,7 @@ TEST_CASE("find_overmap_path_u_bend", "[pathfinding]") {
     CHECK(pth.points[0] == Point(2, 0, 0));
 }
 
-TEST_CASE("find_overmap_path_bridge", "[pathfinding]") {
-    clear_all_state();
+TEST_CASE("find_overmap_path_bridge", "[unit][pathfinding]") {
     using Point = tripoint_abs_omt;
     const Point start(0, 0, 0);
     const Point finish(2, 0, 0);

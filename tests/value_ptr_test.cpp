@@ -3,7 +3,7 @@
 
 #include <utility>
 
-TEST_CASE("value_ptr copy constructor", "[value_ptr]") {
+TEST_CASE("value_ptr copy constructor", "[unit][value_ptr]") {
     cata::value_ptr<int> a = cata::make_value<int>(7);
     REQUIRE(!!a);
     cata::value_ptr<int> b(a);
@@ -14,7 +14,7 @@ TEST_CASE("value_ptr copy constructor", "[value_ptr]") {
     CHECK(!!b);
 }
 
-TEST_CASE("value_ptr copy assignment", "[value_ptr]") {
+TEST_CASE("value_ptr copy assignment", "[unit][value_ptr]") {
     cata::value_ptr<int> a = cata::make_value<int>(7);
     REQUIRE(!!a);
     cata::value_ptr<int> b;
@@ -27,7 +27,7 @@ TEST_CASE("value_ptr copy assignment", "[value_ptr]") {
     CHECK(!!b);
 }
 
-TEST_CASE("value_ptr move constructor", "[value_ptr]") {
+TEST_CASE("value_ptr move constructor", "[unit][value_ptr]") {
     cata::value_ptr<int> a = cata::make_value<int>(7);
     REQUIRE(!!a);
     cata::value_ptr<int> b(std::move(a));
@@ -35,7 +35,7 @@ TEST_CASE("value_ptr move constructor", "[value_ptr]") {
     CHECK(!!b);
 }
 
-TEST_CASE("value_ptr move assignment", "[value_ptr]") {
+TEST_CASE("value_ptr move assignment", "[unit][value_ptr]") {
     cata::value_ptr<int> a = cata::make_value<int>(7);
     cata::value_ptr<int> b = std::move(a);
     CHECK(!a); // NOLINT(bugprone-use-after-move)

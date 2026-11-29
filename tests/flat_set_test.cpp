@@ -21,7 +21,7 @@ BOOST_CONCEPT_ASSERT( ( boost::UniqueAssociativeContainer<cata::flat_set<int>> )
 BOOST_CONCEPT_ASSERT( ( boost::ReversibleContainer<cata::flat_set<int>> ) );
 #endif
 
-TEST_CASE("flat_set", "[flat_set]") {
+TEST_CASE("flat_set", "[unit][flat_set]") {
     cata::flat_set<int> s;
     s.insert(2);
     s.insert(1);
@@ -47,7 +47,7 @@ TEST_CASE("flat_set", "[flat_set]") {
     CHECK(s.find(5) == s.end());
 }
 
-TEST_CASE("flat_set_ranged_operations", "[flat_set]") {
+TEST_CASE("flat_set_ranged_operations", "[unit][flat_set]") {
     std::vector<int> in1{0, 0, 2, 4, 6};
     cata::flat_set<int> s(in1.begin(), in1.end());
     {
@@ -70,7 +70,7 @@ TEST_CASE("flat_set_ranged_operations", "[flat_set]") {
     }
 }
 
-TEST_CASE("reversed_flat_set_insertion", "[flat_set]") {
+TEST_CASE("reversed_flat_set_insertion", "[unit][flat_set]") {
     cata::flat_set<int, std::greater<int>> s;
     s.insert(2);
     s.insert(1);
@@ -86,14 +86,14 @@ TEST_CASE("reversed_flat_set_insertion", "[flat_set]") {
     CHECK(s.count(5) == 0);
 }
 
-TEST_CASE("flat_set_std_inserter", "[flat_set]") {
+TEST_CASE("flat_set_std_inserter", "[unit][flat_set]") {
     std::vector<int> in{0, 2, 3, 4};
     cata::flat_set<int> s;
     std::copy(in.begin(), in.end(), std::inserter(s, s.end()));
     check_containers_equal(s, in);
 }
 
-TEST_CASE("flat_set_comparison", "[flat_set]") {
+TEST_CASE("flat_set_comparison", "[unit][flat_set]") {
     using int_set = cata::flat_set<int>;
     // NOLINTNEXTLINE(readability-container-size-empty)
     CHECK(int_set{} == int_set{});
@@ -116,7 +116,7 @@ struct int_like {
     INT_LIKE_OPERATOR(<);
 };
 
-TEST_CASE("flat_set_transparent_lookup", "[flat_set]") {
+TEST_CASE("flat_set_transparent_lookup", "[unit][flat_set]") {
     cata::flat_set<int_like> s;
     s.insert(int_like{0});
     CHECK(s.count(0) == 1);
