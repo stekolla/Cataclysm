@@ -704,6 +704,9 @@ bool main_menu::new_character_tab()
     if( !g->start_game() ) {
         return false;
     }
+    if( !g->save( false ) ) {
+        popup( _( "Could not create a starting save. Save manually to create a reload point." ) );
+    }
     cleanup.cancel();
     return true;
 }

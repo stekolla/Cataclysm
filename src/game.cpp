@@ -1909,7 +1909,10 @@ bool game::cleanup_at_end()
 
     // Clear dimension tracking state before clearing MAPBUFFER and item types.
     // Metadata must be cleared so stale pointers are not accessed after unload_data().
+    submap_loader.drain_lazy_loads();
+    release_active_load_regions();
     fire_loader.clear( submap_loader );
+    submap_loader.flush_prev_desired();
     kept_pocket_dimension_id_ = dimension_id();
     loaded_dimensions_.clear();
 
@@ -2116,11 +2119,11 @@ bool game::do_turn()
         ZoneScopedN( "do_turn_initial_cleanup" );
         cleanup_arenas();
         if( is_game_over() ) {
-            return cleanup_at_end();
+            return uquit == QUIT_RELOAD || cleanup_at_end();
         }
     }
     if( try_activity_fixed_window_skip() ) {
-        return false;
+        return uquit == QUIT_RELOAD;
     }
     const bool asleep = u.in_sleep_state();
     const auto vehperf = asleep && !character_funcs::is_driving( u ) &&
@@ -2301,7 +2304,7 @@ bool game::do_turn()
                 }
 
                 if( is_game_over() ) {
-                    return cleanup_at_end();
+                    return uquit == QUIT_RELOAD || cleanup_at_end();
                 }
 
                 if( !soundperf && u.moves <= 0 ) {
@@ -3108,6 +3111,10 @@ auto game::try_activity_fixed_window_skip() -> bool
     }
     u.in_skip_state = true;
     const auto skipped_turns = execute_activity_fixed_window_skip( duration );
+    if( uquit == QUIT_RELOAD ) {
+        u.in_skip_state = false;
+        return true;
+    }
     if( skipped_turns <= 0 ) {
         next_activity_fixed_window_check_ = calendar::turn + 1_minutes;
         if( log_activity_skip_state ) {
@@ -3966,11 +3973,9 @@ bool game::is_game_over()
     }
     // is_dead_state() already checks hp_torso && hp_head, no need to for loop it
     if( u.is_dead_state() ) {
-        if( get_option<bool>( "PROMPT_ON_CHARACTER_DEATH" ) &&
-            !query_yn(
-                _( "Your character is dead, do you accept this?\n\nSelect Yes to abandon the character to their fate, select No to try again." ) ) ) {
-            g->quickload();
-            return false;
+        if( get_option<bool>( "RELOAD_ON_CHARACTER_DEATH" ) ) {
+            uquit = QUIT_RELOAD;
+            return true;
         }
 
         auto followers = get_follower_list()
@@ -4132,6 +4137,50 @@ bool game::load_dimension_data()
     return get_active_world()->read_from_file( filename,
             std::bind( &game::unserialize_dimension_data, this, _1 ),
             true );
+}
+
+auto game::reload_after_death() -> bool
+{
+    if( uquit != QUIT_RELOAD ) {
+        return false;
+    }
+
+    const auto reload_requested = [] {
+        background_pane background;
+        uilist menu;
+        menu.text = _( "You died." );
+        menu.allow_cancel = false;
+        menu.addentry( 0, true, 'c', _( "Continue from last save" ) );
+        menu.addentry( 1, true, 'q', _( "Quit to title" ) );
+        menu.query();
+        return menu.ret == 0;
+    }();
+
+    const auto save = save_t::from_save_id( u.get_save_id() );
+    const auto *active_world = get_active_world();
+    const auto has_save = active_world && active_world->info->save_exists( save ) &&
+                          active_world->file_exist( save.base_path() + SAVE_EXTENSION );
+    uquit = QUIT_NOSAVED;
+    cleanup_at_end();
+    if( !reload_requested ) {
+        return false;
+    }
+    if( has_save ) {
+        try {
+            setup();
+            if( load( save ) && !u.is_dead_state() ) {
+                add_msg( m_info, _( "Loaded your last save." ) );
+                return true;
+            }
+        } catch( const std::exception &err ) {
+            dbg( DL::Warn ) << "Could not reload after death: " << err.what();
+        }
+        cleanup_at_end();
+    }
+
+    background_pane background;
+    popup( _( "Could not load your last save. Returning to the title screen." ) );
+    return false;
 }
 
 bool game::load( const std::string &world )

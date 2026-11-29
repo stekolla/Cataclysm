@@ -1,13 +1,13 @@
 [
   {
     "type": "OPTION",
-    "name": "PROMPT_ON_CHARACTER_DEATH",
+    "name": "RELOAD_ON_CHARACTER_DEATH",
     "stype": "bool",
     "scope": "global",
     "page": "general",
-    "menu_text": "Prompt on character death",
-    "tooltip": "If enabled, when your character dies, the player is given a prompt that gives the option to reload the last saved game instead of dying.",
-    "default": false
+    "menu_text": "Reload on character death",
+    "tooltip": "If enabled, you can reload your last save when your character dies. Turn this off to play with permanent death.",
+    "default": true
   },
   {
     "type": "OPTION_SPACE",

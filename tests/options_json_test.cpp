@@ -6,9 +6,9 @@
 #include <sstream>
 
 TEST_CASE("json_option_definitions_are_loaded", "[options][json]") {
-    auto& prompt_on_death = get_options().get_option("PROMPT_ON_CHARACTER_DEATH");
-    CHECK(prompt_on_death.getType() == "bool");
-    CHECK_FALSE(prompt_on_death.getDefaultText(false).empty());
+    const auto& reload_on_death = get_options().get_option("RELOAD_ON_CHARACTER_DEATH");
+    CHECK(reload_on_death.getType() == "bool");
+    CHECK(reload_on_death.getValue(true) == "true");
 
     auto& default_character_name = get_options().get_option("DEF_CHAR_NAME");
     CHECK(default_character_name.getType() == "string_input");

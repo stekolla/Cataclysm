@@ -2856,8 +2856,10 @@ bool game::handle_action()
                     if( query_yn( _( "REALLY commit suicide?" ) ) ) {
                         u.apply_damage( &u, body_part_head, 99999 );
                         u.moves = 0;
-                        u.place_corpse();
-                        uquit = QUIT_SUICIDE;
+                        if( !get_option<bool>( "RELOAD_ON_CHARACTER_DEATH" ) ) {
+                            u.place_corpse();
+                            uquit = QUIT_SUICIDE;
+                        }
                     }
                 }
                 break;
