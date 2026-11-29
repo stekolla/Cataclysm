@@ -14,6 +14,7 @@ struct talk_data {
     char letter;
     nc_color col;
     std::string text;
+    bool fresh_reply = false;
 };
 
 class ui_adaptor;
@@ -26,8 +27,10 @@ public:
 
     void clear_window_texts();
     std::optional<size_t> handle_scrolling(int ch);
-    void display_responses(const std::vector<talk_data>& responses, size_t selected_response);
+    void display_responses(
+        const std::vector<talk_data>& responses, size_t selected_response, bool back_available);
     void refresh_response_display();
+    const std::vector<std::string>& messages() const { return history; }
     /** Adds message to history. It must be already translated. */
     void add_to_history(const std::string& msg);
 

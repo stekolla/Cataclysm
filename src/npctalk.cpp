@@ -1080,7 +1080,11 @@ void npc::talk_to_u(bool radio_contact, bool enforce_first_topic) {
             d.missions_assigned.push_back(mission);
         }
     }
-    if (!enforce_first_topic) { d.add_topic(chatbin.first_topic); }
+    std::optional<size_t> navigation_root;
+    if (!enforce_first_topic) {
+        d.add_topic(chatbin.first_topic);
+        if (d.topic_stack.back().id == chatbin.first_topic) { navigation_root = 0; }
+    }
     if (radio_contact) {
         d.add_topic("TALK_RADIO");
         d.by_radio = true;
@@ -1128,7 +1132,9 @@ void npc::talk_to_u(bool radio_contact, bool enforce_first_topic) {
         }
     }
 
-    if (d.topic_stack.back().id == "TALK_NONE") {
+    const bool uses_startup_placeholder = d.topic_stack.empty();
+    if (uses_startup_placeholder) { d.add_topic(chatbin.first_topic); }
+    if (!uses_startup_placeholder && d.topic_stack.back().id == "TALK_NONE") {
         d.topic_stack.back() = talk_topic(pick_talk_topic(you));
     }
 
@@ -1167,27 +1173,46 @@ void npc::talk_to_u(bool radio_contact, bool enforce_first_topic) {
         auto new_topic = result.second.as<sol::table>().get<std::string>("result");
         if (!new_topic.empty() && new_topic != d.topic_stack.back().id) { d.add_topic(new_topic); }
     }
-    if (enforce_first_topic) { d.add_topic(chatbin.first_topic); }
+    if (enforce_first_topic) {
+        if (uses_startup_placeholder) { d.topic_stack.erase(d.topic_stack.begin()); }
+        d.add_topic(chatbin.first_topic);
+        if (d.topic_stack.back().id == chatbin.first_topic) {
+            navigation_root = d.topic_stack.size() - 1;
+        }
+    }
+    d.initialize_navigation(navigation_root);
 
     dialogue_window d_win;
     // Main dialogue loop
+    bool entering = true;
     do {
-        if (chatbin.mission_selected != nullptr) {
-            if (chatbin.mission_selected->is_assigned()
-                && chatbin.mission_selected->get_assigned_player_id() != you.getID()) {
-                // Don't talk about a mission that is assigned to someone else.
-                chatbin.mission_selected = nullptr;
+        if (entering) {
+            if (chatbin.mission_selected != nullptr) {
+                if (chatbin.mission_selected->is_assigned()
+                    && chatbin.mission_selected->get_assigned_player_id() != you.getID()) {
+                    // Don't talk about a mission that is assigned to someone else.
+                    chatbin.mission_selected = nullptr;
+                }
+            }
+            if (chatbin.mission_selected == nullptr) {
+                // if possible, select a mission to talk about
+                if (!chatbin.missions.empty()) {
+                    chatbin.mission_selected = chatbin.missions.front();
+                } else if (!d.missions_assigned.empty()) {
+                    chatbin.mission_selected = d.missions_assigned.front();
+                }
             }
         }
-        if (chatbin.mission_selected == nullptr) {
-            // if possible, select a mission to talk about
-            if (!chatbin.missions.empty()) {
-                chatbin.mission_selected = chatbin.missions.front();
-            } else if (!d.missions_assigned.empty()) {
-                chatbin.mission_selected = d.missions_assigned.front();
-            }
+        d.prepare_responses(d_win, d.topic_stack.back(), entering);
+        entering = true;
+        const auto parent = d.parent_context();
+        const auto selection = d.opt(d_win, name);
+        if (selection.action == dialogue_action::leave) { break; }
+        if (selection.action == dialogue_action::back) {
+            entering = !d.resume_parent();
+            continue;
         }
-        talk_topic next = d.opt(d_win, name, d.topic_stack.back());
+        talk_topic next = selection.topic;
 
         const auto hook_results = cata::run_hooks("on_dialogue_option", [&, this](auto& params) {
             params["npc"] = this;
@@ -1202,25 +1227,18 @@ void npc::talk_to_u(bool radio_contact, bool enforce_first_topic) {
             // auto allowed = result.second.as<sol::table>().get<sol::object>( "allowed" );
             // if ( allowed.is<bool>() && !allowed.as<bool>() ) { break; };
         }
-        if (!final_result.empty() && final_result != d.topic_stack.back().id) {
+        const bool redirected =
+            selection.action != dialogue_action::forced_end && !final_result.empty()
+            && final_result != d.topic_stack.back().id;
+        if (redirected) {
             next = talk_topic(final_result);
+        } else if (selection.action == dialogue_action::stay) {
+            entering = false;
+            continue;
         }
 
-        if (next.id == "TALK_NONE") {
-            int cat = topic_category(d.topic_stack.back());
-            do {
-                d.topic_stack.pop_back();
-            } while (
-                !d.topic_stack.empty() && cat != -1 && topic_category(d.topic_stack.back()) == cat);
-        }
-        if (next.id == "TALK_DONE" || d.topic_stack.empty()) {
-            d.beta->say(_("Bye."));
-            d.done = true;
-        } else if (next.id == d.topic_stack.back().id) {
-            d.topic_stack.back() = next;
-        } else if (next.id != "TALK_NONE") {
-            d.add_topic(next);
-        }
+        d.transition_to(next, selection.authored && !redirected ? parent : std::nullopt);
+        if (d.done) { d.beta->say(_("Bye.")); }
     } while (!d.done);
 
     cata::run_hooks("on_dialogue_end", [&, this](auto& params) { params["npc"] = this; });
@@ -1680,7 +1698,11 @@ void dialogue::gen_responses(const talk_topic& the_topic) {
         add_response_done(_("Bye."));
     }
 
-    if (ret.empty()) { add_response_done(_("Bye.")); }
+    if (ret.empty()
+        && (iter == json_talk_topics.end()
+            || !(iter->second.has_replies() || iter->second.allows_back()))) {
+        add_response_done(_("Bye."));
+    }
 }
 
 static int parse_mod(const dialogue& d, const std::string& attribute, const int factor) {
@@ -2008,6 +2030,86 @@ void dialogue::add_topic(const talk_topic& topic) {
     }
 }
 
+void dialogue::initialize_navigation(std::optional<size_t> root) {
+    navigation_root = root;
+    navigation_parents.resize(topic_stack.size());
+}
+
+bool dialogue::is_current_mission(const mission* selected) const {
+    return !selected
+        || std::ranges::find(beta->chatbin.missions, selected) != beta->chatbin.missions.end()
+        || std::ranges::find_if(beta->chatbin.missions_assigned, [&](const mission* assigned) {
+               return assigned == selected && assigned->get_assigned_player_id() == alpha->getID();
+           }) != beta->chatbin.missions_assigned.end();
+}
+
+std::optional<dialogue_parent_context> dialogue::parent_context() const {
+    if (topic_stack.empty() || navigation_parents.size() != topic_stack.size()) {
+        return std::nullopt;
+    }
+    const auto index = topic_stack.size() - 1;
+    if (topic_category(topic_stack.back()) != -1
+        || (index != navigation_root && !navigation_parents[index])
+        || !is_current_mission(beta->chatbin.mission_selected)) {
+        return std::nullopt;
+    }
+    return dialogue_parent_context{cur_item, reason, beta->chatbin.mission_selected};
+}
+
+void dialogue::transition_to(
+    const talk_topic& next, std::optional<dialogue_parent_context> parent) {
+    if (next.id == "TALK_NONE") {
+        const int category = topic_category(topic_stack.back());
+        do {
+            topic_stack.pop_back();
+        } while (
+            !topic_stack.empty() && category != -1
+            && topic_category(topic_stack.back()) == category);
+        navigation_parents.resize(topic_stack.size());
+        if (navigation_root && *navigation_root >= topic_stack.size()) { navigation_root.reset(); }
+    }
+    if (next.id == "TALK_DONE" || topic_stack.empty()) {
+        done = true;
+    } else if (next.id == topic_stack.back().id) {
+        topic_stack.back() = next;
+    } else if (next.id != "TALK_NONE") {
+        add_topic(next);
+        const bool normal_entry = topic_stack.back().id == next.id && topic_category(next) == -1;
+        navigation_parents.push_back(normal_entry ? std::move(parent) : std::nullopt);
+    }
+}
+
+bool dialogue::can_go_back() const {
+    if (topic_stack.size() < 2 || navigation_parents.size() != topic_stack.size()) { return false; }
+    const auto topic = json_talk_topics.find(topic_stack.back().id);
+    const auto& parent = navigation_parents.back();
+    return parent && topic != json_talk_topics.end() && topic->second.allows_back()
+        && parent->selected_mission == beta->chatbin.mission_selected
+        && is_current_mission(parent->selected_mission);
+}
+
+bool dialogue::resume_parent() {
+    if (!can_go_back()) { return false; }
+    const auto& parent = *navigation_parents.back();
+    cur_item = parent.item_type;
+    reason = parent.reason;
+    topic_stack.pop_back();
+    navigation_parents.pop_back();
+    return true;
+}
+
+bool dialogue::has_discussed(const talk_response& response) const {
+    return response.reply && !topic_stack.empty()
+        && discussed.contains({topic_stack.back().id, cur_item, response.reply});
+}
+
+std::optional<dialogue_result> dialogue::navigation_for_key(int key) const {
+    // The inherited QUIT action also binds keys used for authored responses, including q.
+    if (key == KEY_ESCAPE) { return dialogue_result{dialogue_action::leave}; }
+    if (key == KEY_BACKSPACE && can_go_back()) { return dialogue_result{dialogue_action::back}; }
+    return std::nullopt;
+}
+
 talk_data talk_response::create_option_line(const dialogue& d, const char letter) {
     std::string ftext;
     text = (truefalse_condition(d) ? truetext : falsetext).translated();
@@ -2024,20 +2126,20 @@ talk_data talk_response::create_option_line(const dialogue& d, const char letter
             pgettext("talk option", "[%1$s %2$d%%] %3$s"), trial.name(), trial.calc_chance(d),
             text);
     }
-    parse_tags(ftext, *d.alpha, *d.beta, success.next_topic.item_type);
+    parse_tags(ftext, *d.alpha, *d.beta, reply ? d.cur_item : success.next_topic.item_type);
 
     nc_color color;
     std::set<dialogue_consequence> consequences = get_consequences(d);
     if (consequences.contains(dialogue_consequence::hostile)) {
         color = c_red;
-    } else if (text[0] == '*' || consequences.contains(dialogue_consequence::helpless)) {
+    } else if (text.starts_with('*') || consequences.contains(dialogue_consequence::helpless)) {
         color = c_light_red;
-    } else if (text[0] == '&' || consequences.contains(dialogue_consequence::action)) {
+    } else if (text.starts_with('&') || consequences.contains(dialogue_consequence::action)) {
         color = c_green;
     } else {
         color = c_white;
     }
-    return {letter, color, ftext};
+    return {letter, color, ftext, color == c_white && reply && !d.has_discussed(*this)};
 }
 
 std::set<dialogue_consequence> talk_response::get_consequences(const dialogue& d) const {
@@ -2073,15 +2175,15 @@ const talk_topic& special_talk(char ch) {
     return no_topic;
 }
 
-talk_topic dialogue::opt(
-    dialogue_window& d_win, const std::string& npc_name, const talk_topic& topic) {
-    std::string challenge = dynamic_line(topic);
-    gen_responses(topic);
+static void append_npc_line(
+    dialogue_window& window, const dialogue& d, std::string challenge, const itype_id& item_type) {
+    if (challenge.empty()) { return; }
+
     // Put quotes around challenge (unless it's an action)
     if (challenge[0] != '*' && challenge[0] != '&') { challenge = "\"" + challenge + "\""; }
 
     // Parse any tags in challenge
-    parse_tags(challenge, *alpha, *beta, topic.item_type);
+    parse_tags(challenge, *d.alpha, *d.beta, item_type);
     capitalize_letter(challenge);
 
     // Prepend "My Name: "
@@ -2090,18 +2192,31 @@ talk_topic dialogue::opt(
         challenge = challenge.substr(1);
     } else if (challenge[0] == '*') {
         challenge = string_format(
-            pgettext("npc does something", "%s %s"), colorize(beta->name, c_light_green),
+            pgettext("npc does something", "%s %s"), colorize(d.beta->name, c_light_green),
             challenge.substr(1));
     } else {
         challenge = string_format(
-            pgettext("npc says something", "%s: %s"), colorize(beta->name, c_light_green),
+            pgettext("npc says something", "%s: %s"), colorize(d.beta->name, c_light_green),
             challenge);
     }
 
-    d_win.add_to_history(challenge);
+    window.add_to_history(challenge);
+}
 
-    apply_speaker_effects(topic);
+void dialogue::prepare_responses(dialogue_window& window, const talk_topic& topic, bool entering) {
+    if (entering) {
+        const auto opening = dynamic_line(topic);
+        gen_responses(topic);
+        append_npc_line(window, *this, opening, topic.item_type);
+        apply_speaker_effects(topic);
+    } else {
+        const auto selected = beta->chatbin.mission_selected;
+        if (!is_current_mission(selected)) { beta->chatbin.mission_selected = nullptr; }
+        gen_responses(topic);
+    }
+}
 
+dialogue_result dialogue::opt(dialogue_window& d_win, const std::string& npc_name) {
     std::vector<talk_data> response_lines;
     for (size_t i = 0; i < responses.size(); i++) {
         response_lines.push_back(responses[i].create_option_line(*this, 'a' + i));
@@ -2121,9 +2236,10 @@ talk_topic dialogue::opt(
     ui.on_screen_resize([&](ui_adaptor& ui) { d_win.resize_dialogue(ui); });
     ui.mark_resize();
 
+    const bool back_available = can_go_back();
     ui.on_redraw([&](const ui_adaptor&) {
         d_win.print_header(npc_name);
-        d_win.display_responses(response_lines, selected_response);
+        d_win.display_responses(response_lines, selected_response, back_available);
     });
 
     int ch;
@@ -2133,12 +2249,17 @@ talk_topic dialogue::opt(
         d_win.refresh_response_display();
         do {
             ui_manager::redraw();
-            ch = inp_mngr.get_input_event().get_first_input();
+            const auto event = inp_mngr.get_input_event();
+            ch = event.get_first_input();
+            if (event.type != input_event_t::keyboard && event.type != input_event_t::gamepad) {
+                ch = -1;
+            }
+            if (const auto nav = navigation_for_key(ch)) { return *nav; }
             if (ch == KEY_UP) {
                 if (selected_response > 0) {
                     selected_response -= 1;
                 } else {
-                    selected_response = response_count - 1;
+                    selected_response = response_count == 0 ? 0 : response_count - 1;
                 }
                 continue;
             }
@@ -2156,7 +2277,7 @@ talk_topic dialogue::opt(
                 continue;
             }
             auto st = special_talk(ch);
-            if (st.id != "TALK_NONE") { return st; }
+            if (st.id != "TALK_NONE") { return {dialogue_action::transition, st}; }
             if (ch == KEY_ENTER || ch == '\n' || ch == '\r') {
                 ch = static_cast<int>(selected_response);
             } else {
@@ -2172,34 +2293,52 @@ talk_topic dialogue::opt(
         }
     } while (!okay);
 
-    talk_response chosen = responses[ch];
-    std::string response_printed = string_format(
-        pgettext("you say something", "%s: %s"), colorize(_("You"), c_green),
-        response_lines[ch].text);
-    d_win.add_to_history(response_printed);
+    return select_response(d_win, topic_stack.back(), ch, response_lines[ch].text);
+}
 
-    if (chosen.mission_selected != nullptr) {
+dialogue_result dialogue::select_response(
+    dialogue_window& window, const talk_topic& topic, size_t index,
+    const std::string& display_text) {
+    const talk_response chosen = responses.at(index);
+    std::string response_printed = string_format(
+        pgettext("you say something", "%s: %s"), colorize(_("You"), c_green), display_text);
+    window.add_to_history(response_printed);
+
+    if (!chosen.reply && chosen.mission_selected != nullptr) {
         beta->chatbin.mission_selected = chosen.mission_selected;
     }
 
     // We can't set both skill and style or training will bug out
     // TODO: Allow setting both skill and style
-    if (chosen.skill) {
+    if (!chosen.reply && chosen.skill) {
         beta->chatbin.skill = chosen.skill;
         beta->chatbin.style = matype_id::NULL_ID();
         beta->chatbin.dialogue_spell = spell_id();
-    } else if (chosen.style) {
+    } else if (!chosen.reply && chosen.style) {
         beta->chatbin.style = chosen.style;
         beta->chatbin.skill = skill_id::NULL_ID();
         beta->chatbin.dialogue_spell = spell_id();
-    } else if (chosen.dialogue_spell != spell_id()) {
+    } else if (!chosen.reply && chosen.dialogue_spell != spell_id()) {
         beta->chatbin.style = matype_id::NULL_ID();
         beta->chatbin.skill = skill_id::NULL_ID();
         beta->chatbin.dialogue_spell = chosen.dialogue_spell;
     }
     const bool success = chosen.trial.roll(*this);
     const auto& effects = success ? chosen.success : chosen.failure;
-    return effects.apply(*this);
+    const auto next = effects.apply(*this);
+    if (done || (next.id == "TALK_DONE" && beta->turned_hostile())
+        || (chosen.reply && (beta->is_enemy() || next.id == "TALK_DONE"))) {
+        return {dialogue_action::forced_end, talk_topic("TALK_DONE"), true};
+    }
+    if (chosen.reply) {
+        const auto saved_reason = reason;
+        auto line = (*chosen.reply)(*this);
+        reason = saved_reason;
+        append_npc_line(window, *this, std::move(line), cur_item);
+        discussed.emplace(topic.id, cur_item, chosen.reply);
+        return {dialogue_action::stay, topic, true};
+    }
+    return {dialogue_action::transition, next, true};
 }
 
 talk_trial::talk_trial(const JsonObject& jo) {
@@ -3091,6 +3230,19 @@ talk_response::talk_response(const JsonObject& jo) {
         jo.read("text", truetext);
         truefalse_condition = [](const dialogue&) { return true; };
     }
+    if (jo.has_member("reply")) {
+        for (const auto* field : {"topic", "success", "failure", "trial"}) {
+            if (jo.has_member(field)) {
+                jo.throw_error(string_format("reply cannot be combined with %s", field), "reply");
+            }
+        }
+        if (!jo.has_string("reply") && !jo.has_array("reply") && !jo.has_object("reply")) {
+            jo.throw_error("reply must be a dynamic line (string, array or object)", "reply");
+        }
+        reply = std::make_shared<dynamic_line_t>(dynamic_line_t::from_member(jo, "reply"));
+        success.load_effect(jo);
+        return;
+    }
     if (jo.has_member("trial")) {
         JsonObject trial_obj = jo.get_object("trial");
         trial = talk_trial(trial_obj);
@@ -3139,6 +3291,9 @@ json_talk_repeat_response::json_talk_repeat_response(const JsonObject& jo) {
     }
     if (jo.has_object("response")) {
         JsonObject response_obj = jo.get_object("response");
+        if (response_obj.has_member("reply")) {
+            response_obj.throw_error("reply is not supported in repeat responses", "reply");
+        }
         response = json_talk_response(response_obj);
     } else {
         jo.throw_error("Repeat response with no response!");
@@ -3324,6 +3479,7 @@ bool json_dynamic_line_effect::test_condition(const dialogue& d) const { return 
 void json_dynamic_line_effect::apply(dialogue& d) const { effect.apply(d); }
 
 void json_talk_topic::load(const JsonObject& jo) {
+    allow_back = jo.get_bool("allow_back", allow_back);
     if (jo.has_member("dynamic_line")) {
         dynamic_line = dynamic_line_t::from_member(jo, "dynamic_line");
     }
@@ -3384,6 +3540,10 @@ bool json_talk_topic::gen_responses(dialogue& d) const {
     }
 
     return replace_built_in_responses;
+}
+
+bool json_talk_topic::has_replies() const {
+    return std::ranges::any_of(responses, &json_talk_response::has_reply);
 }
 
 std::string json_talk_topic::get_dynamic_line(const dialogue& d) const { return dynamic_line(d); }

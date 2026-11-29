@@ -52,11 +52,45 @@ preserves the intended experience, [revisit the design or justify the missing ca
 
 ## Implement the offer and conversation
 
-Keep trading, available work, and progress reports close to the main conversation. Group
-optional background questions under clear topics and give each submenu a way back. Use
-shared responses where appropriate without forcing NPCs into the same conversational template.
-Keep the actual accept-or-decline choice; skip extra confirmations that add no decision.
-Don't offer reputation or reward negotiation if it changes neither the outcome nor the reaction.
+Keep trading, available work, and progress reports close to the main conversation. Use authored
+topic transitions for follow-up questions that open new branches, decisions, negotiations, quest
+interactions, and gradual disclosure. Use shared responses where appropriate. Keep actual
+accept-or-decline choices and use conditions to preserve when players discover information.
+
+Use an inline `reply` for an optional question that leaves the conversation in the same context.
+The player can read the answer and choose again immediately. Previously discussed replies remain
+selectable while their authored conditions are met.
+
+```json
+{
+  "type": "talk_topic",
+  "id": "EXAMPLE_INFORMATION_MENU",
+  "allow_back": true,
+  "dynamic_line": "What would you like to know?",
+  "responses": [
+    { "text": "How are supplies holding up?", "reply": "We're managing." }
+  ]
+}
+```
+
+A `reply` accepts the same string, random array, or conditional object as `dynamic_line`.
+Keep availability conditions, switches, defaults, and conditional player text on the response.
+Use top-level effects and opinions as needed, chiefly to record knowledge. On selection, the game
+applies the response effects once, evaluates the reply if dialogue continues, then regenerates the
+options with current state. Keep transactions and consequential choices in explicit branches.
+A response with `reply` cannot also contain `topic`, `success`, `failure`, or `trial`.
+Repeat responses currently require authored transitions.
+
+Set `allow_back` on informational submenus where returning to the parent is safe. Backspace resumes
+an eligible parent after an ordinary player-driven transition. The conversation root, automatic
+startup contexts, and consequential branches should use their authored flow. Back leaves committed
+choices in place. Escape leaves any response screen, and natural farewells can still use
+`TALK_DONE`. Use the keyboard navigation hints in place of artificial acknowledgements or
+return lines. Existing `TALK_NONE` responses retain their category-based behavior.
+
+A normal topic entry displays the opening line and runs the entry speaker effects. These can run
+again on deliberate re-entry under the existing sentinel rules. Inline replies, Back, paging,
+and redraws skip the opening line and entry effects.
 
 Gate each line on the event that makes it true. At the Refugee Center, Milton's clearing
 mission and the opening of Boris's workshop are separate milestones. Accepting a job is not

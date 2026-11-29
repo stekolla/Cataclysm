@@ -928,5 +928,45 @@
     },
     "start": { "effect": { "u_buy_item": "FMCNote", "count": 1 } },
     "end": { "effect": { "u_buy_item": "FMCNote", "count": 2 } }
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TEST_REPLY_ROOT",
+    "dynamic_line": "Conversation opened.",
+    "speaker_effect": { "effect": { "u_adjust_var": "reply_entries", "adjustment": 1 } },
+    "responses": [
+      { "text": "Open the menu.", "topic": "TALK_TEST_REPLY_MENU" },
+      { "text": "Ask again.", "reply": "Welcome back.", "condition": { "u_has_var": "reply_asked", "value": "yes" } }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": [ "TALK_TEST_REPLY_MENU", "TALK_TEST_REPLY_NESTED" ],
+    "allow_back": true,
+    "responses": [ { "text": "This answer is hidden.", "reply": "Hidden.", "condition": { "u_has_var": "never_set", "value": "yes" } } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TEST_REPLY_MENU",
+    "dynamic_line": "What would you like to know?",
+    "responses": [
+      {
+        "text": "Ask about the item.",
+        "reply": "Another question.",
+        "condition": { "u_has_var": "reply_asked", "value": "yes" }
+      },
+      {
+        "text": "Ask about the item.",
+        "reply": { "u_has_var": "reply_asked", "value": "yes", "yes": [ "Those are <topic_item>." ], "no": "Too early." },
+        "effect": [ { "u_add_var": "reply_asked", "value": "yes" }, { "u_adjust_var": "reply_count", "adjustment": 1 } ]
+      },
+      { "text": "More questions.", "topic": "TALK_TEST_REPLY_NESTED" },
+      { "text": "Insult the listener.", "reply": "This must never be printed.", "opinion": { "anger": 100 } }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TEST_REPLY_NESTED",
+    "dynamic_line": "No further questions."
   }
 ]

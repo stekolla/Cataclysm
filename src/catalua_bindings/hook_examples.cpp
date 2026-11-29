@@ -100,11 +100,11 @@ auto cata::detail::reg_hooks_examples(sol::state& lua) -> void {
     DOC_PARAMS("params");
     luna::set_fx(lib, "on_dialogue_start", [](const sol::table&) {});
 
-    DOC("Called when a dialogue option is selected.  ");
+    DOC("Called when a dialogue option is selected. Back and Leave do not call this hook.  ");
     DOC("Return a new talk_topic id to add it as the next topic.  ");
     DOC("The hook receives a table with keys:  ");
     DOC("* `npc` (NPC): The NPC speaking  ");
-    DOC("* `next_topic` (string): The topic that was selected  ");
+    DOC("* `next_topic` (string): The topic that was selected. Inline replies pass the current topic ID.  ");
     DOC_PARAMS("params");
     luna::set_fx(lib, "on_dialogue_option", [](const sol::table&) {});
 

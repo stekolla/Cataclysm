@@ -7,8 +7,11 @@
 #include "type_id.h"
 
 #include <functional>
+#include <memory>
+#include <optional>
 #include <set>
 #include <string>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -17,6 +20,7 @@ class JsonObject;
 class martialart;
 class mission;
 struct dialogue;
+struct dynamic_line_t;
 
 enum talk_trial_type : unsigned char {
     TALK_TRIAL_NONE,       // No challenge here!
@@ -142,7 +146,7 @@ struct talk_effect_t {
      */
     npc_opinion mission_opinion;
     /**
-     * Topic to switch to. TALK_DONE ends the talking, TALK_NONE keeps the current topic.
+     * Topic to switch to. TALK_DONE ends dialogue and TALK_NONE performs the legacy category pop.
      */
     talk_topic next_topic = talk_topic("TALK_NONE");
 
@@ -203,12 +207,27 @@ struct talk_response {
 
     talk_effect_t success;
     talk_effect_t failure;
+    std::shared_ptr<const dynamic_line_t> reply;
 
     talk_data create_option_line(const dialogue& d, char letter);
     std::set<dialogue_consequence> get_consequences(const dialogue& d) const;
 
     talk_response();
     talk_response(const JsonObject&);
+};
+
+enum class dialogue_action { transition, stay, back, leave, forced_end };
+
+struct dialogue_result {
+    dialogue_action action;
+    talk_topic topic = talk_topic("TALK_NONE");
+    bool authored = false;
+};
+
+struct dialogue_parent_context {
+    itype_id item_type;
+    std::string reason;
+    mission* selected_mission;
 };
 
 struct dialogue {
@@ -231,9 +250,21 @@ struct dialogue {
     /** Missions that have been assigned by this npc to the player they currently speak to. */
     std::vector<mission*> missions_assigned;
 
-    talk_topic opt(dialogue_window& d_win, const std::string& npc_name, const talk_topic& topic);
+    dialogue_result opt(dialogue_window& d_win, const std::string& npc_name);
+    void prepare_responses(dialogue_window& window, const talk_topic& topic, bool entering);
+    dialogue_result select_response(
+        dialogue_window& window, const talk_topic& topic, size_t index,
+        const std::string& display_text);
 
     dialogue() = default;
+
+    void initialize_navigation(std::optional<size_t> root);
+    std::optional<dialogue_parent_context> parent_context() const;
+    void transition_to(const talk_topic& next, std::optional<dialogue_parent_context> parent = {});
+    bool can_go_back() const;
+    bool resume_parent();
+    bool has_discussed(const talk_response& response) const;
+    std::optional<dialogue_result> navigation_for_key(int key) const;
 
     mutable itype_id cur_item;
     mutable std::string reason;
@@ -253,6 +284,13 @@ struct dialogue {
     void add_topic(const talk_topic& topic);
 
 private:
+    std::optional<size_t> navigation_root;
+    // Indexed by child frame. Startup frames and overlays have no return context.
+    std::vector<std::optional<dialogue_parent_context>> navigation_parents;
+    std::set<std::tuple<std::string, itype_id, std::shared_ptr<const dynamic_line_t>>> discussed;
+
+    bool is_current_mission(const mission* selected) const;
+
     /**
      * Add a simple response that switches the topic to the new one. If first == true, force
      * this topic to the front of the responses.
@@ -355,6 +393,7 @@ private:
 public:
     json_talk_response() = default;
     json_talk_response(const JsonObject& jo);
+    bool has_reply() const { return actual_response.reply != nullptr; }
 
     /**
      * Callback from @ref json_talk_topic::gen_responses, see there.
@@ -394,6 +433,7 @@ public:
 class json_talk_topic {
 private:
     bool replace_built_in_responses = false;
+    bool allow_back = false;
     std::vector<json_talk_response> responses;
     dynamic_line_t dynamic_line;
     std::vector<json_dynamic_line_effect> speaker_effects;
@@ -421,6 +461,8 @@ public:
      * responses will be added (behind those added here).
      */
     bool gen_responses(dialogue& d) const;
+    bool has_replies() const;
+    bool allows_back() const { return allow_back; }
 };
 
 void unload_talk_topics();

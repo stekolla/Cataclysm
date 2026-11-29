@@ -1,215 +1,193 @@
 #!/usr/bin/env python3
 
-import json
 import argparse
-import os
+import json
+from pathlib import Path
 
-# no one references these, but we may want them again some day
-OBSOLETE_TOPICS = [
+# These topics are reserved for possible future use.
+OBSOLETE_TOPICS = {
     "TALK_DENY_GUARD", "TALK_FRIEND_UNCOMFORTABLE", "TALK_USE_ITEM", "TALK_GIVE_ITEM"
-]
+}
+
+# Defined or referenced in src/npctalk.cpp.
+BUILT_IN_TOPICS = {
+    "TALK_NONE", "TALK_DONE", "TALK_TRAIN", "TALK_HOW_MUCH_FURTHER", "TALK_SEDATED"
+}
+ENGINE_REFERENCES = {
+    "TALK_WAKE_UP", "TALK_RADIO", "TALK_MISSION_DESCRIBE_URGENT",
+    "TALK_MISSION_DESCRIBE", "TALK_SHELTER", "TALK_SIZE_UP", "TALK_LOOK_AT",
+    "TALK_OPINION", "TALK_SHOUT", "TALK_STRANGER_AGGRESSIVE", "TALK_LEADER",
+    "TALK_TRAIN_START", "TALK_STOLE_ITEM", "TALK_SEDATED"
+}
+START_TOPICS = {
+    "TALK_RADIO", "TALK_LEADER", "TALK_FRIEND", "TALK_STOLE_ITEM",
+    "TALK_MISSION_DESCRIBE_URGENT", "TALK_SEDATED", "TALK_WAKE_UP",
+    "TALK_MUG", "TALK_STRANGER_AGGRESSIVE", "TALK_STRANGER_SCARED",
+    "TALK_STRANGER_WARY", "TALK_STRANGER_FRIENDLY", "TALK_STRANGER_NEUTRAL",
+    "TALK_SHELTER", "TALK_CAMP_OVERSEER"
+}
+OVERLAYS = {"TALK_SIZE_UP", "TALK_LOOK_AT", "TALK_OPINION", "TALK_SHOUT"}
+# Still loadable as npc_chatbin.first_topic by savegame_legacy.cpp.
+LEGACY_START_TOPICS = {"TALK_EVAC_MERCHANT_NEW"}
 
 
-args = argparse.ArgumentParser(description="Confirm that every talk topic in every response in a "
-                                           "dialogue JSON is defined, and that every defined talk "
-                                           "topic is referenced in at least one response.\n"
-                                           "Also checks that every dialogue path reaches "
-                                           "TALK_DONE and every topic is reachable from an NPC's"
-                                           "starting topic.  Reports nothing on success.")
-args.add_argument("dialogue_json", nargs="+", action="store",
-                  help="specify json folder to validate.  The valdiator will walk the folder's "
-                  "tree and validate all JSON files in it.  Use 'data/json/npcs/ "
-                  "to validate the dialogue in the vanilla game.")
-argsDict = vars(args.parse_args())
-
-def get_dialogue_from_json():
-    dialogue = []
-
-    for arg_path in argsDict.get("dialogue_json", []):
-        if arg_path.endswith("/"):
-            arg_path = arg_path[:-1]
-        for subdir_path, dirnames, filenames in os.walk(arg_path):
-           for filename in filenames:
-               path = f"{subdir_path}/{filename}"
-               if path == "data/json/npcs/TALK_TEST.json":
-                   continue
-               if path.endswith(".json"):
-                   with open(path) as dialogue_file:
-                       dialogue += json.load(dialogue_file)
- 
-    return dialogue
-
-
-def add_topic_by_chat(topics, topic_id, topic_branches=None, this_ids=None):
-    topics.setdefault(topic_id, {})
-    if topic_branches is not None:
-        topic_branches.setdefault(topic_id, {"responses": [], "ends": False, "parent": None})
-    if this_ids is not None:
-        this_ids.append(topic_id)
-    topics[topic_id]["in_response"] = True
-
-
-def add_topic_by_id(topics, topic_id, topic_branches=None, this_ids=None):
-    if topic_id in OBSOLETE_TOPICS:
-        return
-    if topic_branches is not None:
-        topic_branches.setdefault(topic_id, {"responses": [], "ends": False, "parent": None})
-    if this_ids is not None:
-        this_ids.append(topic_id)
-    topics.setdefault(topic_id, {})
-    topics[topic_id]["valid"] = True
-
-
-def add_topic_by_response(topics, response, topic_branches=None, this_ids=None):
-    topic_id = response.get("topic")
-    if not topic_id:
-        return
-    topics.setdefault(topic_id, {})
-    topics[topic_id]["in_response"] = True
-    if not topic_branches:
-        return
-    for parent_id in this_ids:
-        if topic_id == "TALK_DONE":
-            topic_branches[parent_id]["ends"] = True
-        elif topic_id == "TALK_NONE":
-            for previous_id in topic_branches:
-                if parent_id in topic_branches[previous_id]["responses"]:
-                    topic_branches[parent_id]["responses"].append(previous_id)
-        else:
-            topic_branches[parent_id]["responses"].append(topic_id)
-
-
-def parse_response(topics, response, topic_branches=None, this_ids=None):
-    if response.get("topic"):
-        add_topic_by_response(topics, response, topic_branches, this_ids)
-    else:
-        success_r = response.get("success", {})
-        add_topic_by_response(topics, success_r, topic_branches, this_ids)
-        failure_r = response.get("failure", {})
-        add_topic_by_response(topics, failure_r, topic_branches, this_ids)
-
-    
-def validate(dialogue):
-    topics = {}
-    topic_branches = {
-        "TALK_TRAIN": {"responses": ["TALK_TRAIN_START"], "ends": False, "parent": None},
-        "TALK_HOW_MUCH_FURTHER": {"responses": ["TALK_DONE"], "ends": True, "parent": None},
-        "TALK_SEDATED": {"responses": ["TALK_DONE"], "ends": True, "parent": None},
-    }
-    # defined in src/npctalk.cpp
-    defined_ids = [ "TALK_NONE", "TALK_DONE", "TALK_TRAIN", "TALK_HOW_MUCH_FURTHER",
-                    "TALK_SEDATED" ]
-    for topic_id in defined_ids:
-        add_topic_by_id(topics, topic_id)
-
-    # referenced in src/npctalk.cpp
-    refered_ids = [ "TALK_WAKE_UP", "TALK_RADIO", "TALK_MISSION_DESCRIBE_URGENT",
-                    "TALK_MISSION_DESCRIBE", "TALK_SHELTER", "TALK_SIZE_UP", "TALK_LOOK_AT",
-                    "TALK_OPINION", "TALK_SHOUT", "TALK_STRANGER_AGGRESSIVE", "TALK_LEADER",
-                    "TALK_TRAIN_START", "TALK_STOLE_ITEM", "TALK_SEDATED" ]
-    for topic_id in refered_ids:
-        add_topic_by_chat(topics, topic_id)
-
-    # TALK_TRAIN_START is technically not a start id
-    start_topics = [ "TALK_RADIO", "TALK_LEADER", "TALK_FRIEND", "TALK_STOLE_ITEM",
-                     "TALK_MISSION_DESCRIBE_URGENT", "TALK_SEDATED", "TALK_WAKE_UP",
-                     "TALK_MUG", "TALK_STRANGER_AGGRESSIVE", "TALK_STRANGER_SCARED",
-                     "TALK_STRANGER_WARY", "TALK_STRANGER_FRIENDLY", "TALK_STRANGER_NEUTRAL",
-                     "TALK_SHELTER", "TALK_CAMP_OVERSEER" ]
-    for talk_topic in dialogue:
-        if not isinstance(talk_topic, dict):
+def read_dialogue(directories):
+    files = {path for directory in directories for path in Path(directory).rglob("*.json")}
+    for path in sorted(files):
+        if path == Path("data/json/npcs/TALK_TEST.json"):
             continue
-        if talk_topic.get("type") == "npc":
-            chat = talk_topic.get("chat")
-            if chat:
-                start_topics.append(chat)
-                add_topic_by_chat(topics, chat, topic_branches)
-            continue
-        if talk_topic.get("type") != "talk_topic":
-            continue
+        with path.open(encoding="utf-8") as source:
+            for entry in json.load(source):
+                yield path, entry
 
-        topic_id = talk_topic.get("id")
-        this_ids = []
-        if isinstance(topic_id, list):
-            for loop_topic_id in topic_id:
-                add_topic_by_id(topics, loop_topic_id, topic_branches, this_ids)
-        else:
-            add_topic_by_id(topics, topic_id, topic_branches, this_ids)
-        for response in talk_topic.get("responses", []):
-            parse_response(topics, response, topic_branches, this_ids)
-        repeated = talk_topic.get("repeat_responses", [])
-        if isinstance(repeated, list):
-            for repeated in talk_topic.get("repeat_responses", []):
-                response = repeated.get("response", {})
-                parse_response(topics, response, topic_branches, this_ids)
-        else:
-            response = repeated.get("response", {})
-            parse_response(topics, response, topic_branches, this_ids)
 
-    all_topics_valid = True
-    for topic_id, topic_record in topics.items():
-        if not topic_record.get("valid", False):
-            all_topics_valid = False
-            if topic_id in start_topics:
-                print(f"talk topic {topic_id} referenced in an NPC chat but not defined")
-            else:
-                print(f"talk topic {topic_id} referenced in a response but not defined")
-        if not topic_record.get("in_response", False):
-            all_topics_valid = False
-            print(f"talk topic {topic_id} defined but not referenced in a response")
-        if topic_id in OBSOLETE_TOPICS:
-            all_topics_valid = False
-            print(f"talk topic {topic_id} referenced despite being listed as obsolete.")
+def is_dynamic_line(value):
+    if isinstance(value, str):
+        return True
+    if isinstance(value, list):
+        return all(is_dynamic_line(line) for line in value)
+    if isinstance(value, dict):
+        # The game loader checks which conditions and special line forms are supported.
+        return bool(value) and all(
+            is_dynamic_line(value[field]) for field in ("yes", "no") if field in value
+        ) and ("and" not in value or (
+            isinstance(value["and"], list) and is_dynamic_line(value["and"])
+        ))
+    return False
 
-    no_change = False
-    passes = 0
-    while not no_change and passes < len(topic_branches):
-        no_change = True
-        passes += 1
-        for topic_id in topic_branches:
-            branch_record = topic_branches[topic_id]
-            if branch_record["ends"] or not topics[topic_id].get("valid", False):
+
+class DialogueGraph:
+    def __init__(self):
+        self.defined = set(BUILT_IN_TOPICS)
+        self.referenced = set(ENGINE_REFERENCES)
+        self.roots = set(START_TOPICS)
+        self.edges = {"TALK_TRAIN": {"TALK_TRAIN_START"}}
+        self.malformed = False
+
+    def error(self, path, topic_ids, message):
+        self.malformed = True
+        print(f"{path}: {', '.join(topic_ids)}: {message}")
+
+    def add_topic(self, path, topic):
+        ids = topic.get("id")
+        if isinstance(ids, str):
+            ids = [ids]
+        if not isinstance(ids, list) or not ids or any(not isinstance(i, str) or not i for i in ids):
+            self.error(path, ["talk_topic"], "expected a topic ID or an array of topic IDs")
+            return
+        ids = [i for i in ids if i not in OBSOLETE_TOPICS]
+        self.defined.update(ids)
+        for topic_id in ids:
+            self.edges.setdefault(topic_id, set())
+        if "allow_back" in topic and not isinstance(topic["allow_back"], bool):
+            self.error(path, ids, "allow_back must be a boolean")
+        self.add_responses(path, ids, topic.get("responses", []), repeat=False)
+        repeats = topic.get("repeat_responses", [])
+        if isinstance(repeats, dict):
+            repeats = [repeats]
+        if not isinstance(repeats, list):
+            self.error(path, ids, "repeat_responses must be an object or an array")
+            return
+        self.add_responses(
+            path, ids, [repeat.get("response") if isinstance(repeat, dict) else None
+                        for repeat in repeats], repeat=True
+        )
+
+    def add_responses(self, path, ids, responses, repeat):
+        if not isinstance(responses, list):
+            self.error(path, ids, "responses must be an array")
+            return
+        for response in responses:
+            if not isinstance(response, dict) or not {"text", "truefalsetext"} & response.keys():
+                self.error(path, ids, "a response must be an object with text or truefalsetext")
                 continue
-            for response_id in branch_record["responses"]:
-                if topic_branches.get(response_id, {}).get("ends", False):
-                    # useful debug statement that I'm leaving here
-                    # print("pass {} {} terminates by {}".format(passes, topic_id, response_id))
-                    branch_record["ends"] = True
-                    no_change = False
-                    break
-
-    no_change = False
-    passes = 0
-    while not no_change and passes < len(topic_branches):
-        no_change = True
-        passes += 1
-        for topic_id in topic_branches:
-            # skip undefined topics
-            if not topics[topic_id].get("valid", False):
+            if "reply" in response:
+                incompatible = sorted({"topic", "success", "failure", "trial"} & response.keys())
+                if incompatible:
+                    self.error(path, ids, f"reply cannot be combined with {', '.join(incompatible)}")
+                if repeat:
+                    self.error(path, ids, "reply is not supported in repeat responses")
+                if not is_dynamic_line(response["reply"]):
+                    self.error(path, ids, "reply must be a dynamic line (string, array or object)")
                 continue
-            branch_record = topic_branches[topic_id]
-            if branch_record["parent"] not in start_topics and topic_id in start_topics:
-                branch_record["parent"] = topic_id
-                no_change = False
-            if not branch_record["parent"]:
-                continue
-            for response_id in branch_record["responses"]:
-                response_record = topic_branches.get(response_id, {})
-                if response_record.get("parent", False) in start_topics:
+            if "trial" in response:
+                trial = response["trial"]
+                if not isinstance(trial, dict):
+                    self.error(path, ids, "trial must be an object")
+                elif trial.get("type", "NONE") != "NONE" and "failure" not in response:
+                    self.error(path, ids, "a response with a trial requires a failure branch")
+            if "topic" in response and "success" not in response:
+                self.add_destination(path, ids, response["topic"])
+            for branch in ("success", "failure"):
+                if branch not in response:
                     continue
-                response_record["parent"] = branch_record["parent"]
-                no_change = False
+                outcome = response[branch]
+                if not isinstance(outcome, dict):
+                    self.error(path, ids, f"{branch} must be an object")
+                elif "topic" in outcome:
+                    self.add_destination(path, ids, outcome["topic"])
+            if not {"topic", "success", "failure", "effect"} & response.keys():
+                self.error(path, ids, "a response requires a topic, branch, effect or reply")
 
-    # print(json.dumps(topic_branches, indent=2))
-    skip_topics = ["TALK_DONE", "TALK_SIZE_UP", "TALK_LOOK_AT", "TALK_OPINION", "TALK_SHOUT"]
+    def add_destination(self, path, ids, destination):
+        if isinstance(destination, dict):
+            inline_id = destination.get("id")
+            if not isinstance(inline_id, str) or not inline_id:
+                self.error(path, ids, "an inline topic needs a string ID")
+                return
+            self.add_topic(path, destination)
+            destination = inline_id
+        if not isinstance(destination, str) or not destination:
+            self.error(path, ids, "a response topic must be an ID or an inline topic")
+            return
+        self.referenced.add(destination)
+        if destination not in {"TALK_NONE", "TALK_DONE"}:
+            for parent in ids:
+                self.edges[parent].add(destination)
 
-    for topic_id in topic_branches:
-        if topic_id in skip_topics or not topics[topic_id].get("valid"):
+    def report_links(self):
+        self.roots.update(LEGACY_START_TOPICS & self.defined)
+        self.referenced.update(self.roots & self.defined)
+        for topic in sorted(self.referenced - self.defined):
+            source = "an NPC chat" if topic in self.roots else "a response"
+            print(f"talk topic {topic} referenced in {source} but not defined")
+        for topic in sorted(self.defined - self.referenced):
+            print(f"talk topic {topic} defined but not referenced in a response")
+        for topic in sorted(self.referenced & OBSOLETE_TOPICS):
+            print(f"talk topic {topic} referenced despite being listed as obsolete.")
+
+        # Engine Leave makes an outgoing edge to TALK_DONE unnecessary. Reachability still
+        # matters: every authored choice must connect to a starting topic.
+        pending = list(self.roots)
+        reachable = set()
+        while pending:
+            topic = pending.pop()
+            if topic not in reachable and topic in self.defined:
+                reachable.add(topic)
+                pending.extend(self.edges.get(topic, ()))
+        for topic in sorted(self.edges.keys() - reachable - OVERLAYS - {"TALK_DONE"}):
+            print(f"no path from a start topic to {topic}")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Check dialogue response definitions, topic links and reachability from NPC chats."
+    )
+    parser.add_argument("dialogue_json", nargs="+", help="JSON directories to scan recursively")
+    args = parser.parse_args()
+    graph = DialogueGraph()
+    for path, entry in read_dialogue(args.dialogue_json):
+        if not isinstance(entry, dict):
             continue
-        branch_record = topic_branches[topic_id]
-        if not branch_record["ends"]:
-            print(f"{topic_id} does not reach TALK_DONE")
-        if not branch_record["parent"] in start_topics:
-            print(f"no path from a start topic to {topic_id}")
+        if entry.get("type") == "npc" and isinstance(entry.get("chat"), str):
+            graph.roots.add(entry["chat"])
+            graph.referenced.add(entry["chat"])
+        elif entry.get("type") == "talk_topic":
+            graph.add_topic(path, entry)
+    graph.report_links()
+    # Link diagnostics have historically been informational. Malformed responses fail validation.
+    return int(graph.malformed)
 
-validate(get_dialogue_from_json())
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,5 +1,6 @@
 #include "dialogue_win.h"
 
+#include "catacharset.h"
 #include "input.h"
 #include "output.h"
 #include "point.h"
@@ -66,7 +67,7 @@ void dialogue_window::clear_window_texts() {
 void dialogue_window::add_to_history(const std::string& msg) {
     size_t idx = history.size();
     history.push_back(msg);
-    cache_msg(msg, idx);
+    if (d_win) { cache_msg(msg, idx); }
 }
 
 void dialogue_window::print_history() {
@@ -91,6 +92,7 @@ struct page_entry {
     std::vector<std::string> lines;
     size_t response_index = 0;
     char letter = '\0';
+    bool fresh_reply = false;
 };
 
 struct page {
@@ -109,6 +111,7 @@ static std::vector<page> split_to_pages(
         const std::vector<std::string> folded = foldstring(resp.text, fold_width);
         page_entry this_entry;
         this_entry.col = resp.col;
+        this_entry.fresh_reply = resp.fresh_reply;
         this_entry.response_index = response_index;
         response_index++;
         if (!folded.empty()) {
@@ -143,7 +146,8 @@ static void print_responses(
     int curr_y = y_start;
     for (const page_entry& entry : responses.entries) {
         const auto selected = entry.response_index == selected_response;
-        const auto base_col = entry.col == c_white ? c_light_gray : entry.col;
+        const auto base_col =
+            entry.col == c_white ? (entry.fresh_reply ? c_white : c_light_gray) : entry.col;
         const auto col = selected ? hilite(entry.col) : base_col;
         const auto letter_col = selected ? hilite(entry.col) : c_light_green;
         bool first_line = true;
@@ -162,7 +166,7 @@ static void print_responses(
     }
 }
 
-static void print_keybindings(const catacurses::window& w) {
+static void print_keybindings(const catacurses::window& w, bool back_available) {
     const int winx = getmaxx(w);
 
     const std::string col0 = _("[L] Look at");
@@ -170,8 +174,8 @@ static void print_keybindings(const catacurses::window& w) {
     const std::string col2 = _("[Y] Yell");
     const std::string col3 = _("[O] Check opinion");
 
-    const int col0_width = std::max(static_cast<int>(col0.size()), static_cast<int>(col2.size()));
-    const int col1_width = std::max(static_cast<int>(col1.size()), static_cast<int>(col3.size()));
+    const int col0_width = std::max(utf8_width(col0), utf8_width(col2));
+    const int col1_width = std::max(utf8_width(col1), utf8_width(col3));
 
     const int grid_width = col0_width + 2 + col1_width;
     const int x = std::max(1, winx - 1 - grid_width);
@@ -181,6 +185,15 @@ static void print_keybindings(const catacurses::window& w) {
     mvwprintz(w, point(x + col0_width + 2, y), c_light_gray, col1);
     mvwprintz(w, point(x, y + 1), c_light_gray, col2);
     mvwprintz(w, point(x + col0_width + 2, y + 1), c_light_gray, col3);
+
+    const auto leave = _("[Esc] Leave");
+    const auto hint_y = y + 1;
+    trim_and_print(w, point(1, hint_y), x - 2, c_light_gray, leave);
+    const auto back_x = 1 + utf8_width(leave) + 2;
+    if (back_available && back_x < x - 1) {
+        trim_and_print(
+            w, point(back_x, hint_y), x - back_x - 1, c_light_gray, _("[Backspace] Back"));
+    }
 }
 
 void dialogue_window::cache_msg(const std::string& msg, size_t idx) {
@@ -203,7 +216,7 @@ std::optional<size_t> dialogue_window::handle_scrolling(const int ch) {
 }
 
 void dialogue_window::display_responses(
-    const std::vector<talk_data>& responses, size_t selected_response) {
+    const std::vector<talk_data>& responses, size_t selected_response, bool back_available) {
     const int win_maxy = getmaxy(d_win);
     clear_window_texts();
     print_history();
@@ -233,7 +246,7 @@ void dialogue_window::display_responses(
         if (curr_page >= pages.size()) { curr_page = pages.size() - 1; }
         print_responses(d_win, pages[curr_page], selected_response);
     }
-    print_keybindings(d_win);
+    print_keybindings(d_win, back_available);
     can_scroll_up = curr_page > 0;
     can_scroll_down = curr_page + 1 < pages.size();
 
