@@ -175,12 +175,17 @@
   },
   {
     "//": "table of contents: common response strings appearing in this list of topics",
-    "id": "TALK_EVAC_MERCHANT",
+    "id": [ "TALK_EVAC_MERCHANT", "TALK_EVAC_MERCHANT_NEW" ],
     "type": "talk_topic",
     "responses": [
       {
         "text": "Can I talk to you about that fellow over there in the dinosaur suit?",
-        "condition": { "u_has_mission": "MISSION_BEGGAR_2_PERMISSION" },
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_BEGGAR_2_PERMISSION" },
+            { "not": { "u_has_var": "Dave_Permission", "type": "mission", "value": "yes" } }
+          ]
+        },
         "topic": "TALK_FREE_MERCHANTS_MERCHANT_DavePermission"
       },
       {
@@ -195,11 +200,7 @@
         },
         "topic": "TALK_EVAC_MERCHANT_Boris_Mission_1"
       },
-      {
-        "text": "Heard anything about the outside world?",
-        "topic": "TALK_EVAC_MERCHANT_WORLD",
-        "condition": { "u_has_var": "met_owen_mercer", "value": "yes" }
-      },
+      { "text": "Heard anything about the outside world?", "topic": "TALK_EVAC_MERCHANT_WORLD" },
       {
         "text": "I've made arrangements with four of the people in the lobby.",
         "condition": { "u_has_var": "beggars_recruited", "type": "general", "context": "recruit", "value": "yes" },
@@ -216,16 +217,8 @@
         "topic": "TALK_EVAC_MERCHANT",
         "condition": { "u_has_var": "met_owen_mercer", "value": "yes" }
       },
-      {
-        "text": "Can I ask you about the Refugee Center?",
-        "topic": "TALK_EVAC_MERCHANT_CENTER",
-        "condition": { "u_has_var": "met_owen_mercer", "value": "yes" }
-      },
-      {
-        "text": "Can I ask about your stock?",
-        "topic": "TALK_EVAC_MERCHANT_STOCK",
-        "condition": { "u_has_var": "met_owen_mercer", "value": "yes" }
-      },
+      { "text": "Can I ask you about the Refugee Center?", "topic": "TALK_EVAC_MERCHANT_CENTER" },
+      { "text": "Can I ask about your stock?", "topic": "TALK_EVAC_MERCHANT_STOCK" },
       {
         "text": "I'm looking for supplies.",
         "effect": "start_trade",
@@ -247,18 +240,11 @@
   },
   {
     "type": "talk_topic",
-    "id": [
-      "TALK_EVAC_MERCHANT_NEW",
-      "TALK_EVAC_MERCHANT_PLANS2",
-      "TALK_EVAC_MERCHANT_PLANS3",
-      "TALK_EVAC_MERCHANT_RANCH2",
-      "TALK_EVAC_MERCHANT_Boris_Mission_1b",
-      "TALK_EVAC_MERCHANT_Boris_Mission_1c"
-    ],
+    "id": [ "TALK_EVAC_MERCHANT_Boris_Mission_1b", "TALK_EVAC_MERCHANT_Boris_Mission_1c" ],
     "responses": [ { "text": "What were we talking about?", "topic": "TALK_NONE" } ]
   },
   {
-    "id": "TALK_EVAC_MERCHANT",
+    "id": [ "TALK_EVAC_MERCHANT", "TALK_EVAC_MERCHANT_NEW" ],
     "type": "talk_topic",
     "dynamic_line": {
       "u_has_var": "met_owen_mercer",
@@ -272,36 +258,13 @@
     }
   },
   {
-    "id": "TALK_EVAC_MERCHANT_NEW",
-    "type": "talk_topic",
-    "dynamic_line": "We're still using it as a shelter, but we're full. If you've come to trade, I can help with tools and supplies. If you've got food to sell, Ruth Calder handles that in the back."
-  },
-  {
-    "id": "TALK_EVAC_MERCHANT_PLANS",
-    "type": "talk_topic",
-    "dynamic_line": "We started with six buses full of people who'd never had to survive anything like this. We took in the people we thought had the best chance of making it. It was a miserable way to make decisions, but we thought it was the only way to keep the place going. People started bringing in things they'd salvaged, and we found we could trade for supplies we couldn't get ourselves. That's what we're trying to build on now.",
-    "responses": [ { "text": "How do you keep this place safe?", "topic": "TALK_EVAC_MERCHANT_PLANS2" } ]
-  },
-  {
-    "id": "TALK_EVAC_MERCHANT_PLANS2",
-    "type": "talk_topic",
-    "dynamic_line": "We have to be careful who we let into the shelter. The guards downstairs have orders to shoot if outsiders try to get in. Some of us had to kill our own children when things first went wrong. We can't afford to let something like that happen again.",
-    "responses": [ { "text": "How many people are living here?", "topic": "TALK_EVAC_MERCHANT_PLANS3" } ]
-  },
-  {
-    "id": "TALK_EVAC_MERCHANT_PLANS3",
-    "type": "talk_topic",
-    "dynamic_line": "A few dozen downstairs, and more up here than we've got room for. There used to be quite a few more. We lost people in the confusion, and every death put the rest of us at risk. It wasn't a good time."
-  },
-  {
     "id": "TALK_EVAC_MERCHANT_HUB01",
     "type": "talk_topic",
     "allow_back": true,
-    "dynamic_line": "There was an odd group that came through here a couple of days after the power went out. Two armed guards in brown uniforms escorting someone in a hazmat suit. They looked organized, but I couldn't tell you who they worked for.\n\nThey paid us in advance to recover some old FEMA records from the shelter computers and deliver them to a location nearby. We've got the records, but nobody's been particularly eager to make the delivery. Would you be willing to take them?",
+    "dynamic_line": "There was an odd group that came through here a couple of days after the power went out. Two armed guards in brown uniforms escorting someone in a hazmat suit. They looked organized, but I couldn't tell you who they worked for.\n\nThey paid us in advance to recover some old FEMA records from the shelter computers and deliver them to a location nearby. We've got the records, but nobody's been particularly eager to make the delivery. Would you be willing to take them?\n\nIf you take the job, I'll give you the hard drive and mark the location on your map. It's an isolated building, so be careful approaching it.",
     "responses": [
       {
         "text": "I could make the delivery for you.",
-        "reply": "I'd appreciate that. Here's the hard drive. I'll mark the location on your map. It's an isolated building, so be careful approaching it. I don't know what you'll find there.",
         "effect": { "add_mission": "MISSION_FREE_MERCHANTS_HUB_DELIVERY_1" },
         "condition": {
           "and": [
@@ -310,41 +273,10 @@
               "not": { "u_has_var": "completed_free_merchants_hub_delivery_1", "type": "dialogue", "context": "intercom", "value": "yes" }
             }
           ]
-        }
+        },
+        "topic": "TALK_NONE"
       },
-      {
-        "text": "I think I'll leave that one alone.",
-        "topic": "TALK_NONE",
-        "condition": {
-          "and": [
-            { "not": { "u_has_mission": "MISSION_FREE_MERCHANTS_HUB_DELIVERY_1" } },
-            {
-              "not": { "u_has_var": "completed_free_merchants_hub_delivery_1", "type": "dialogue", "context": "intercom", "value": "yes" }
-            }
-          ]
-        }
-      }
-    ]
-  },
-  {
-    "id": "TALK_EVAC_MERCHANT_NO",
-    "type": "talk_topic",
-    "dynamic_line": "We still have people waiting for a place downstairs. If you've got skills or supplies we need, we can work something out without taking you in.",
-    "responses": [ { "text": "Fine…", "topic": "TALK_NONE" } ]
-  },
-  {
-    "id": "TALK_EVAC_MERCHANT_HELL_NO",
-    "type": "talk_topic",
-    "dynamic_line": "There isn't a chance in hell!  We had one guy come in here with bloody fur all over his body… well I guess that isn't all that strange but I'm pretty sure whatever toxic waste is still out there is bound to mutate more than just his hair.",
-    "responses": [ { "text": "Fine… *coughupyourscough*", "topic": "TALK_NONE" } ]
-  },
-  {
-    "id": "TALK_EVAC_MERCHANT_ASK_JOIN",
-    "type": "talk_topic",
-    "dynamic_line": "We don't have enough space or food to take on more people. You're welcome to trade here and work with us, but that's different from finding you a bed and feeding you every day.",
-    "responses": [
-      { "text": "What if I can pull my own weight?", "topic": "TALK_EVAC_MERCHANT_NO" },
-      { "text": "I guess I'll look somewhere else…", "topic": "TALK_NONE" }
+      { "text": "I think I'll leave that one alone.", "topic": "TALK_NONE" }
     ]
   },
   {
@@ -383,7 +315,8 @@
         "text": "Know anyone who deals in chemicals or laboratory equipment?",
         "topic": "TALK_EVAC_MERCHANT_CABIN_CHEMIST",
         "condition": { "not": { "u_has_var": "cabin_chemist_lead", "value": "yes" } }
-      }
+      },
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" }
     ]
   },
   {
@@ -393,17 +326,19 @@
     "responses": [
       {
         "text": "Would there be a reward if I found them somewhere to go?",
-        "topic": "TALK_EVAC_MERCHANT_BEGGARS1_Reward",
-        "condition": { "u_has_skill": { "skill": "speech", "level": 1 } },
-        "effect": { "npc_add_var": "beggars_reward_agreed", "type": "general", "context": "recruit", "value": "yes" }
-      }
+        "condition": {
+          "and": [
+            { "u_has_skill": { "skill": "speech", "level": 1 } },
+            {
+              "not": { "npc_has_var": "beggars_reward_agreed", "type": "general", "context": "recruit", "value": "yes" }
+            }
+          ]
+        },
+        "effect": { "npc_add_var": "beggars_reward_agreed", "type": "general", "context": "recruit", "value": "yes" },
+        "reply": "If you can find them somewhere to go without anyone getting hurt, we can pay you for the trouble. It would help us out, too."
+      },
+      { "text": "I'll see what I can do about them.", "topic": "TALK_NONE" }
     ]
-  },
-  {
-    "id": "TALK_EVAC_MERCHANT_BEGGARS1_Reward",
-    "type": "talk_topic",
-    "dynamic_line": "If you can find them somewhere to go without anyone getting hurt, we can pay you for the trouble. It would help us out, too.",
-    "responses": [ { "text": "I'll see what I can do.", "topic": "TALK_NONE" } ]
   },
   {
     "id": "TALK_EVAC_MERCHANT_BEGGARS2",
@@ -425,34 +360,20 @@
     "responses": [
       {
         "text": "Then I'd like to collect it.",
-        "topic": "TALK_EVAC_MERCHANT_BEGGARS2_Reward2",
+        "reply": "Five Merch a head for the four people you found a place for. Here you go.",
+        "effect": [
+          { "u_buy_item": "FMCNote", "count": 20 },
+          { "npc_add_var": "beggars_reward_collected", "type": "general", "context": "recruit", "value": "yes" }
+        ],
         "condition": { "not": { "npc_has_var": "beggars_reward_collected", "type": "general", "context": "recruit", "value": "yes" } }
       },
       {
         "text": "I thought there was still a payment due.",
-        "topic": "TALK_EVAC_MERCHANT_BEGGARS2_RewardNo",
+        "reply": "I've already paid you for that.",
         "condition": { "npc_has_var": "beggars_reward_collected", "type": "general", "context": "recruit", "value": "yes" }
       },
-      { "text": "Nevermind.", "topic": "TALK_NONE" }
+      { "text": "Let's talk about something else.", "topic": "TALK_NONE" }
     ]
-  },
-  {
-    "id": "TALK_EVAC_MERCHANT_BEGGARS2_Reward2",
-    "type": "talk_topic",
-    "dynamic_line": "Five Merch a head for the four people you found a place for. Here you go.",
-    "speaker_effect": {
-      "effect": [
-        { "u_buy_item": "FMCNote", "count": 20 },
-        { "npc_add_var": "beggars_reward_collected", "type": "general", "context": "recruit", "value": "yes" }
-      ]
-    },
-    "responses": [ { "text": "Thanks.", "topic": "TALK_NONE" } ]
-  },
-  {
-    "id": "TALK_EVAC_MERCHANT_BEGGARS2_RewardNo",
-    "type": "talk_topic",
-    "dynamic_line": "I've already paid you for that.",
-    "responses": [ { "text": "Oh, my bad.", "topic": "TALK_NONE" } ]
   },
   {
     "id": "TALK_EVAC_MERCHANT_RANCH",
@@ -461,34 +382,51 @@
     "responses": [
       {
         "text": "Didn't that free up some space for the beggars and people stuck upstairs?",
-        "topic": "TALK_EVAC_MERCHANT_RANCH2"
+        "reply": "Unfortunately, no.  Most of the people who left were already stuck upstairs, they were taking on less risk than those with a safe bed already.  We only got a few people out of the basement, and it was already overcrowded when we started.  We're kind of hoping more folk will head out to the ranch for sun, fresh air, and hard work… but people are a bit afraid of getting attacked by zombie hordes, as you might guess."
       },
-      { "text": "Thanks for the story.", "topic": "TALK_NONE" }
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" }
     ]
-  },
-  {
-    "id": "TALK_EVAC_MERCHANT_RANCH2",
-    "type": "talk_topic",
-    "dynamic_line": "Unfortunately, no.  Most of the people who left were already stuck upstairs, they were taking on less risk than those with a safe bed already.  We only got a few people out of the basement, and it was already overcrowded when we started.  We're kind of hoping more folk will head out to the ranch for sun, fresh air, and hard work… but people are a bit afraid of getting attacked by zombie hordes, as you might guess."
   },
   {
     "type": "talk_topic",
     "id": "TALK_EVAC_MERCHANT_Boris_Mission_1",
     "dynamic_line": "Hmm.  Most of the people downstairs aren't willing to come up for things like that.  If you sweeten the pot a bit, we could get a few folks I'm sure.",
-    "speaker_effect": { "effect": { "npc_add_var": "cleanup_asked", "type": "mission", "context": "Boris_mission_1", "value": "yes" } },
     "responses": [
       {
         "text": "How about five Merch to do it?",
-        "condition": { "u_has_items": { "item": "FMCNote", "count": 5 } },
-        "effect": { "u_adjust_var": "Boris_mission_1", "type": "mission", "context": "cleanup_promises", "adjustment": 1 },
+        "condition": {
+          "and": [
+            { "u_has_items": { "item": "FMCNote", "count": 5 } },
+            {
+              "not": { "npc_has_var": "cleanup_asked", "type": "mission", "context": "Boris_mission_1", "value": "yes" }
+            }
+          ]
+        },
+        "effect": [
+          { "u_consume_item": "FMCNote", "count": 5 },
+          { "npc_add_var": "cleanup_asked", "type": "mission", "context": "Boris_mission_1", "value": "yes" },
+          { "u_adjust_var": "Boris_mission_1", "type": "mission", "context": "cleanup_promises", "adjustment": 1 }
+        ],
         "topic": "TALK_EVAC_MERCHANT_Boris_Mission_1b"
       },
       {
         "text": "How about ten Merch to do it?",
-        "condition": { "u_has_items": { "item": "FMCNote", "count": 10 } },
-        "effect": { "u_adjust_var": "Boris_mission_1", "type": "mission", "context": "cleanup_promises", "adjustment": 3 },
+        "condition": {
+          "and": [
+            { "u_has_items": { "item": "FMCNote", "count": 10 } },
+            {
+              "not": { "npc_has_var": "cleanup_asked", "type": "mission", "context": "Boris_mission_1", "value": "yes" }
+            }
+          ]
+        },
+        "effect": [
+          { "u_consume_item": "FMCNote", "count": 10 },
+          { "npc_add_var": "cleanup_asked", "type": "mission", "context": "Boris_mission_1", "value": "yes" },
+          { "u_adjust_var": "Boris_mission_1", "type": "mission", "context": "cleanup_promises", "adjustment": 3 }
+        ],
         "topic": "TALK_EVAC_MERCHANT_Boris_Mission_1c"
-      }
+      },
+      { "text": "Let's talk about something else.", "topic": "TALK_NONE" }
     ]
   },
   {
@@ -667,7 +605,7 @@
         "text": "He wants permission to build himself a little shelter outside of your lobby, somewhere out of the way.  He'd need access to your washrooms and things, but you could clear him out of this space.",
         "topic": "TALK_FREE_MERCHANTS_MERCHANT_DavePermission2"
       },
-      { "text": "Forget I said anything.", "topic": "TALK_DONE" }
+      { "text": "Let's talk about something else.", "topic": "TALK_NONE" }
     ]
   },
   {
@@ -677,9 +615,10 @@
     "responses": [
       {
         "text": "What about the rooftop?  There's a stair access there, I can see it from outside, and he'd probably be able to do a bit of a lookout job.",
-        "topic": "TALK_FREE_MERCHANTS_MERCHANT_DavePermission3"
+        "topic": "TALK_FREE_MERCHANTS_MERCHANT_DavePermission3",
+        "condition": { "not": { "u_has_var": "Dave_Permission", "type": "mission", "value": "yes" } }
       },
-      { "text": "Forget I said anything.", "topic": "TALK_DONE" }
+      { "text": "Let's leave it there for now.", "topic": "TALK_NONE" }
     ]
   },
   {
@@ -687,7 +626,7 @@
     "id": "TALK_FREE_MERCHANTS_MERCHANT_DavePermission3",
     "dynamic_line": "*rubs his chin.  \"It's probably technically a fire hazard, but there's not much to light up there besides what Dave brings.  And a few of the guards are pretty attached to him, so we could maybe send folks up to keep an eye on him and make sure he's doing okay.  That wouldn't interfere with comings and goings, either.\"  He pauses a moment, looking at his ledger as if it contains answers.  \"You know what?  Sure.  If Dave is okay with it, I can talk the others into letting him have rooftop access to build himself a little shelter, as long as he continues to keep it clean up there like he has in here.\"",
     "speaker_effect": { "effect": { "u_add_var": "Dave_Permission", "type": "mission", "value": "yes" } },
-    "responses": [ { "text": "Thanks.  I'll go let him know.", "topic": "TALK_DONE" } ]
+    "responses": [ { "text": "Thanks.  I'll go let him know.", "topic": "TALK_NONE" } ]
   },
   {
     "type": "talk_topic",
@@ -730,8 +669,22 @@
         "text": "I heard this place was a refugee center…",
         "reply": "We're still using it as a shelter, but we're full. If you've come to trade, I can help with tools and supplies. If you've got food to sell, Ruth Calder handles that in the back."
       },
-      { "text": "What are you doing here?", "topic": "TALK_EVAC_MERCHANT_PLANS" },
-      { "text": "Is there any way I can join your group?", "topic": "TALK_EVAC_MERCHANT_ASK_JOIN" },
+      {
+        "text": "How did the Free Merchants get started?",
+        "reply": "We started with six buses full of people who'd never had to survive anything like this. We took in the people we thought had the best chance of making it. It was a miserable way to make decisions, but we thought it was the only way to keep the place going. People started bringing in things they'd salvaged, and we found we could trade for supplies we couldn't get ourselves. That's what we're trying to build on now."
+      },
+      {
+        "text": "How do you keep this place safe?",
+        "reply": "We have to be careful who we let into the shelter. The guards downstairs have orders to shoot if outsiders try to get in. Some of us had to kill our own children when things first went wrong. We can't afford to let something like that happen again."
+      },
+      {
+        "text": "How many people are living here?",
+        "reply": "A few dozen downstairs, and more up here than we've got room for. There used to be quite a few more. We lost people in the confusion, and every death put the rest of us at risk. It wasn't a good time."
+      },
+      {
+        "text": "Is there any way I can join your group?",
+        "reply": "We don't have enough space or food to take on more people. You're welcome to trade here and work with us, but that's different from finding you a bed and feeding you every day. We still have people waiting for a place downstairs. If you've got skills or supplies we need, we can work something out without taking you in."
+      },
       {
         "text": "Why are those people living in the lobby?",
         "condition": { "not": { "u_has_var": "beggars_recruited", "type": "general", "context": "recruit", "value": "yes" } },
@@ -754,7 +707,8 @@
       {
         "text": "What's your story?",
         "reply": "I ran a little shop. Nothing particularly impressive, but it paid the bills. I suppose that's why I ended up doing this. I'd rather not get into the rest of it. I've got enough to think about here."
-      }
+      },
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" }
     ]
   },
   {
@@ -778,7 +732,8 @@
           "Next shipment should arrive in around <interval>.",
           "Stick around for <interval>, there will surely be something you'd like."
         ]
-      }
+      },
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" }
     ]
   }
 ]

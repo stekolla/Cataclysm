@@ -63,20 +63,77 @@
   },
   {
     "type": "talk_topic",
-    "//": "common talk responses",
-    "id": [
-      "TALK_REFUGEE_Pablo_1_firstmeet",
-      "TALK_REFUGEE_Pablo_2",
-      "TALK_REFUGEE_Pablo_Background1",
-      "TALK_REFUGEE_Pablo_Background2_pregnancy",
-      "TALK_REFUGEE_Pablo_Background2_sorry",
-      "TALK_REFUGEE_Pablo_Background2_survivors",
-      "TALK_REFUGEE_Pablo_Background2_cleared",
-      "TALK_REFUGEE_Pablo_Situation",
-      "TALK_REFUGEE_Pablo_Tacoma",
-      "TALK_REFUGEE_Pablo_Tacoma2",
-      "TALK_REFUGEE_Pablo_Recruit"
-    ],
+    "id": "TALK_REFUGEE_Pablo_1",
+    "dynamic_line": {
+      "u_has_var": "u_met_Pablo_Nunez",
+      "type": "general",
+      "context": "meeting",
+      "value": "yes",
+      "yes": [ "Hello, nice to see you again.", "It's good to see you're still around." ],
+      "no": "Hi there.  I'm Pablo, nice to see a new face."
+    },
+    "responses": [
+      {
+        "text": "Pablo, hey?  Nice to meet you.",
+        "effect": { "u_add_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" },
+        "condition": { "not": { "u_has_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" } },
+        "topic": "TALK_REFUGEE_Pablo_1_firstmeet"
+      },
+      {
+        "text": "I'm trying to put a cleanup crew together to tidy up the back room.  Can you help?",
+        "condition": {
+          "and": [
+            { "u_has_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" },
+            {
+              "and": [
+                { "u_has_mission": "MISSION_REFUGEE_Boris_CLEANUP" },
+                {
+                  "not": { "npc_has_var": "cleanup_asked", "type": "mission", "context": "Boris_mission_1", "value": "yes" }
+                }
+              ]
+            }
+          ]
+        },
+        "topic": "TALK_REFUGEE_Refuse_Boris_Mission_1"
+      },
+      {
+        "text": "What's your story?",
+        "topic": "TALK_REFUGEE_Pablo_Background1",
+        "condition": { "u_has_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" }
+      },
+      {
+        "text": "How are things here?",
+        "topic": "TALK_REFUGEE_Pablo_Situation",
+        "condition": { "u_has_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" }
+      },
+      {
+        "text": "Dana wanted me to be the one to let you know: they've got work for you over at the ranch.  You could get out of here if you want.",
+        "topic": "TALK_REFUGEE_Pablo_Tacoma2",
+        "condition": {
+          "and": [
+            { "u_has_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" },
+            { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_3" }
+          ]
+        },
+        "effect": { "u_add_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_4" }
+      },
+      {
+        "text": "Hi Pablo, nice to meet you.  I gotta go though.",
+        "effect": { "u_add_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" },
+        "condition": { "not": { "u_has_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" } },
+        "topic": "TALK_DONE"
+      },
+      {
+        "text": "Hi Pablo, nice to see you too.  I gotta go though.",
+        "condition": { "u_has_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" },
+        "topic": "TALK_DONE"
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_REFUGEE_Pablo_1_firstmeet",
+    "dynamic_line": "We don't get many new faces around here.  How can I help you?",
     "responses": [
       {
         "text": "I'm trying to put a cleanup crew together to tidy up the back room.  Can you help?",
@@ -98,61 +155,18 @@
         "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_3" },
         "effect": { "u_add_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_4" }
       },
-      { "text": "What were you saying before?", "topic": "TALK_NONE" },
-      { "text": "I'd better get going.  Bye, Pablo.", "topic": "TALK_DONE" }
+      { "text": "I'd better get going.", "topic": "TALK_DONE" }
     ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Pablo_1",
-    "dynamic_line": {
-      "u_has_var": "u_met_Pablo_Nunez",
-      "type": "general",
-      "context": "meeting",
-      "value": "yes",
-      "yes": [ "Hello, nice to see you again.", "It's good to see you're still around." ],
-      "no": "Hi there.  I'm Pablo, nice to see a new face."
-    },
-    "responses": [
-      {
-        "text": "Pablo, hey?  Nice to meet you.",
-        "effect": { "u_add_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" },
-        "condition": { "not": { "u_has_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" } },
-        "topic": "TALK_REFUGEE_Pablo_1_firstmeet"
-      },
-      {
-        "text": "Hi, Pablo.  What's up?",
-        "topic": "TALK_REFUGEE_Pablo_2",
-        "condition": { "u_has_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" }
-      },
-      {
-        "text": "Hi Pablo, nice to meet you.  I gotta go though.",
-        "effect": { "u_add_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" },
-        "condition": { "not": { "u_has_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" } },
-        "topic": "TALK_DONE"
-      },
-      {
-        "text": "Hi Pablo, nice to see you too.  I gotta go though.",
-        "condition": { "u_has_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" },
-        "topic": "TALK_DONE"
-      }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Pablo_1_firstmeet",
-    "dynamic_line": "We don't get many new faces around here.  How can I help you?"
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Pablo_2",
-    "dynamic_line": "It's been a rough time, adapting to everything that's going on.  What would you like to know about?"
   },
   {
     "type": "talk_topic",
     "id": "TALK_REFUGEE_Pablo_Background1",
     "dynamic_line": "I was an accountant before.  Just finished my CPA last year and I already had a position as a manager at my firm.  Everything was looking good.  We decided we were ready for a baby.  Hindsight makes us idiots, hey?",
-    "responses": [ { "text": "How did you wind up in this place?", "topic": "TALK_REFUGEE_Pablo_Background2" } ]
+    "responses": [
+      { "text": "How did you wind up in this place?", "topic": "TALK_REFUGEE_Pablo_Background2" },
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
@@ -161,20 +175,22 @@
     "responses": [
       { "text": "What about the pregnancy?", "topic": "TALK_REFUGEE_Pablo_Background2_pregnancy" },
       { "text": "What happened to the other crash survivors?", "topic": "TALK_REFUGEE_Pablo_Background2_survivors" },
-      { "text": "What were you saying before?", "topic": "TALK_NONE" },
-      { "text": "I'd better get going.  Bye, Pablo.", "topic": "TALK_DONE" }
-    ]
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
     "id": "TALK_REFUGEE_Pablo_Background2_pregnancy",
     "dynamic_line": "The doctor did what she could but after the accident and the stress of the attack… No.",
-    "responses": [ { "text": "I'm sorry for your loss.", "topic": "TALK_REFUGEE_Pablo_Background2_sorry" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Pablo_Background2_sorry",
-    "dynamic_line": "Thanks.  No, really, thank you.  Others have gone through so much I feel like we should suck it up, but Rhy says we should let ourselves mourn properly and she seems to know her stuff."
+    "responses": [
+      {
+        "text": "I'm sorry for your loss.",
+        "reply": "Thanks.  No, really, thank you.  Others have gone through so much I feel like we should suck it up, but Rhy says we should let ourselves mourn properly and she seems to know her stuff."
+      },
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
@@ -183,15 +199,12 @@
     "responses": [
       {
         "text": "I've been back to the quarantined area, cleared it out.  It was ugly back there.",
-        "topic": "TALK_REFUGEE_Pablo_Background2_cleared",
-        "condition": { "u_has_var": "FMShopkeep_Mission1", "type": "mission", "context": "flag", "value": "yes" }
-      }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Pablo_Background2_cleared",
-    "dynamic_line": "Thanks for that, both for taking away the constant worry about all those <zombies> close at hand, and for putting those poor souls at rest at last."
+        "condition": { "u_has_var": "FMShopkeep_Mission1", "type": "mission", "context": "flag", "value": "yes" },
+        "reply": "Thanks for that, both for taking away the constant worry about all those <zombies> close at hand, and for putting those poor souls at rest at last."
+      },
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
@@ -216,22 +229,41 @@
             { "not": { "u_has_var": "Pablo_ask_tacoma", "type": "recruit", "context": "general", "value": "yes" } }
           ]
         }
-      }
-    ]
+      },
+      {
+        "text": "Would you and Dana consider coming to work at my camp?",
+        "topic": "TALK_REFUGEE_Pablo_Recruit",
+        "condition": {
+          "and": [
+            { "not": { "u_has_var": "Pablo_ask_recruit", "type": "recruit", "context": "general", "value": "yes" } },
+            { "not": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_4" } }
+          ]
+        },
+        "effect": { "u_add_var": "Pablo_ask_recruit", "type": "recruit", "context": "general", "value": "yes" }
+      },
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
     "id": "TALK_REFUGEE_Pablo_Tacoma",
-    "dynamic_line": "I heard about that place.  What use would they have for an accountant, though?  If they have work for my wife Dana and I, I'd definitely consider it.  Ask Dana what she thinks."
+    "dynamic_line": "I heard about that place.  What use would they have for an accountant, though?  If they have work for my wife Dana and I, I'd definitely consider it.  Ask Dana what she thinks.",
+    "allow_back": true,
+    "responses": [ { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_REFUGEE_Pablo_Tacoma2",
-    "dynamic_line": "That's good news. Thank you. I've talked to traders who've been there. I can haul supplies or keep the books, whatever they need. Moving won't undo what happened, and I don't expect it to. But Dana and I can make plans again. We'll pack what we can carry and ask about a place on the next caravan."
+    "dynamic_line": "That's good news. Thank you. I've talked to traders who've been there. I can haul supplies or keep the books, whatever they need. Moving won't undo what happened, and I don't expect it to. But Dana and I can make plans again. We'll pack what we can carry and ask about a place on the next caravan.",
+    "allow_back": true,
+    "responses": [ { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_REFUGEE_Pablo_Recruit",
-    "dynamic_line": "Really?  I might consider it.  Talk to my wife, Dana.  She's put down a lot more roots here, it would be up to her I think.  I'd go anywhere right now."
+    "dynamic_line": "Really?  I might consider it.  Talk to my wife, Dana.  She's put down a lot more roots here, it would be up to her I think.  I'd go anywhere right now.",
+    "allow_back": true,
+    "responses": [ { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" } ]
   }
 ]

@@ -25,6 +25,25 @@
 #include <utility>
 #include <vector>
 
+namespace {
+
+auto find_authored_reply(dialogue& d, std::string_view menu, std::string_view text)
+    -> const talk_response* {
+    d.gen_responses(talk_topic(std::string(menu)));
+    const auto response = std::ranges::find_if(d.responses, [&](const auto& response) {
+        return response.reply && response.truetext.translated() == text;
+    });
+    return response == d.responses.end() ? nullptr : &*response;
+}
+
+auto authored_reply_line(dialogue& d, std::string_view menu, std::string_view text) -> std::string {
+    const auto response = find_authored_reply(d, menu, text);
+    REQUIRE(response);
+    return (*response->reply)(d);
+}
+
+} // namespace
+
 /// Spawn each staff member to verify their fixed name and the mission chain in their work menu.
 TEST_CASE("refugee_center_staff_offer_their_own_work", "[npc_talk][mission]") {
     struct staff_missions {
@@ -271,9 +290,9 @@ TEST_CASE("refugee_center_supply_mission_rewards", "[npc_talk][refugee_center]")
                     d.gen_responses(talk_topic(menu));
                     CHECK(find_response(accept) == d.responses.end());
                 };
-            recruit("TALK_REFUGEE_Aleesha_2", "TALK_REFUGEE_Accept_Boris_Mission_1",
+            recruit("TALK_REFUGEE_Aleesha_1_firstmeet", "TALK_REFUGEE_Accept_Boris_Mission_1",
                     "refugee_AleeshaSeward");
-            recruit("TALK_REFUGEE_Garry_2", "TALK_REFUGEE_Accept_Boris_Mission_1",
+            recruit("TALK_REFUGEE_Garry_1_firstmeet", "TALK_REFUGEE_Accept_Boris_Mission_1",
                     "refugee_GarryVilleneuve");
             recruit("TALK_OLD_GUARD_REP", "TALK_OLD_GUARD_REP_Accept_Boris_Mission_1",
                     "old_guard_rep");
@@ -292,11 +311,21 @@ TEST_CASE("refugee_center_supply_mission_rewards", "[npc_talk][refugee_center]")
             d.gen_responses(talk_topic("TALK_EVAC_MERCHANT"));
             REQUIRE(find_response(offer) != d.responses.end());
             d.apply_speaker_effects(talk_topic(offer));
+            d.gen_responses(talk_topic(offer));
+            const auto decline = find_response("TALK_NONE");
+            REQUIRE(decline != d.responses.end());
+            CHECK(decline->success.apply(d).id == "TALK_NONE");
+            d.gen_responses(talk_topic("TALK_EVAC_MERCHANT"));
+            CHECK(find_response(offer) != d.responses.end());
             u.i_add(item::spawn(merch, calendar::turn, 5));
             d.gen_responses(talk_topic(offer));
             const auto hire = find_response("TALK_EVAC_MERCHANT_Boris_Mission_1b");
             REQUIRE(hire != d.responses.end());
+            const auto before_payment = u.charges_of(merch);
             CHECK(hire->success.apply(d).id == "TALK_EVAC_MERCHANT_Boris_Mission_1b");
+            CHECK(u.charges_of(merch) == before_payment - 5);
+            d.gen_responses(talk_topic("TALK_EVAC_MERCHANT"));
+            CHECK(find_response(offer) == d.responses.end());
         } else {
             const auto supply = itype_id(delivery.item_id);
             REQUIRE(supply.is_valid());
@@ -329,13 +358,17 @@ TEST_CASE("refugee_center_supply_mission_rewards", "[npc_talk][refugee_center]")
             CHECK(giver->get_effect(revival).get_duration() == 14_days);
         }
         if (name == "refugee_JennyForcette") {
-            const auto project = d.dynamic_line(talk_topic("TALK_REFUGEE_JENNY_Project2"));
+            const auto project_line = [&] {
+                return authored_reply_line(
+                    d, "TALK_REFUGEE_JENNY_Project1", "Tell me more about your project.");
+            };
+            const auto project = project_line();
             if (delivery.reward == 4) {
                 CHECK(project.find("still need a 60-liter metal tank") != std::string::npos);
             } else {
                 CHECK(project.find("start building a prototype") != std::string::npos);
                 u.remove_value("npctalk_var_mission_completed_Jenny_mission_3");
-                CHECK(d.dynamic_line(talk_topic("TALK_REFUGEE_JENNY_Project2")) == project);
+                CHECK(project_line() == project);
             }
         }
     }
@@ -363,7 +396,7 @@ TEST_CASE("refugee_center_supply_mission_rewards", "[npc_talk][refugee_center]")
         d.gen_responses(trading);
         CHECK(find_response(sold) == d.responses.end());
     } else if (name == "refugee_VanessaToby") {
-        d.gen_responses(talk_topic("TALK_REFUGEE_Vanessa_2"));
+        d.gen_responses(talk_topic("TALK_REFUGEE_Vanessa_1_firstmeet"));
         CHECK(find_response("TALK_REFUGEE_Vanessa_Haircut") != d.responses.end());
         const auto services = talk_topic("TALK_REFUGEE_Vanessa_Haircut");
         d.gen_responses(services);
@@ -397,27 +430,36 @@ TEST_CASE("refugee_center_milestone_dialogue", "[npc_talk][refugee_center]") {
             return reply.success.next_topic.id == next;
         });
     };
-    CHECK_FALSE(has_option("TALK_REFUGEE_Dana_Situation", "TALK_REFUGEE_Dana_Preservation"));
-    CHECK_FALSE(has_option("TALK_REFUGEE_JENNY_Project1", "TALK_REFUGEE_JENNY_Solar"));
+    const auto dana = "TALK_REFUGEE_Dana_1";
+    const auto situation = "TALK_REFUGEE_Dana_Situation";
+    const auto project = "TALK_REFUGEE_JENNY_Project1";
+    const auto solar = "Does Mara's solar setup help with your project?";
+    CHECK_FALSE(has_option(dana, situation));
+    CHECK_FALSE(find_authored_reply(d, project, solar));
     u.set_value("npctalk_var_mission_flag_FMShopkeep_Mission5", "yes");
     u.set_value("npctalk_var_mission_flag_FMShopkeep_Mission4", "yes");
-    CHECK(has_option("TALK_REFUGEE_Dana_Situation", "TALK_REFUGEE_Dana_Preservation"));
-    CHECK(has_option("TALK_REFUGEE_JENNY_Project1", "TALK_REFUGEE_JENNY_Solar"));
+    CHECK(has_option(dana, situation));
+    CHECK(find_authored_reply(d, situation, "How's Ruth's food storage coming along?"));
+    CHECK(find_authored_reply(d, project, solar));
 
-    const auto uyen = talk_topic("TALK_REFUGEE_Uyen_Situation");
-    const auto garry = talk_topic("TALK_REFUGEE_Garry_Situation");
-    const auto stan = talk_topic("TALK_REFUGEE_Stan_Situation");
+    const auto uyen = "TALK_REFUGEE_Uyen_1";
+    const auto garry = "TALK_REFUGEE_Garry_1_firstmeet";
+    const auto stan = "TALK_REFUGEE_Stan_1_firstmeet";
+    const auto situation_line = [&](std::string_view menu) {
+        return authored_reply_line(d, menu, "How are things here?");
+    };
     const auto security = talk_topic("TALK_EVAC_SECURITY_CHIEF");
-    CHECK(d.dynamic_line(uyen).find("water pressure") == std::string::npos);
-    CHECK(d.dynamic_line(garry).find("workshop") == std::string::npos);
-    CHECK(d.dynamic_line(stan).find("workshop") == std::string::npos);
+    CHECK(situation_line(uyen).find("water pressure") == std::string::npos);
+    CHECK(situation_line(garry).find("workshop") == std::string::npos);
+    CHECK(situation_line(stan).find("workshop") == std::string::npos);
+    u.set_value("npctalk_var_met_milton_lang", "yes");
     CHECK(d.dynamic_line(security).find("approach has been quieter lately") == std::string::npos);
     u.set_value("npctalk_var_mission_flag_evac_maintenance_pump", "yes");
     u.set_value("npctalk_var_mission_completed_Boris_mission_2", "yes");
     u.set_value("npctalk_var_mission_flag_evac_security_approach", "yes");
-    CHECK(d.dynamic_line(uyen).find("water pressure") != std::string::npos);
-    CHECK(d.dynamic_line(garry).find("workshop") != std::string::npos);
-    CHECK(d.dynamic_line(stan).find("workshop") != std::string::npos);
+    CHECK(situation_line(uyen).find("water pressure") != std::string::npos);
+    CHECK(situation_line(garry).find("workshop") != std::string::npos);
+    CHECK(situation_line(stan).find("workshop") != std::string::npos);
     CHECK(d.dynamic_line(security).find("approach has been quieter lately") != std::string::npos);
 }
 
@@ -435,12 +477,13 @@ TEST_CASE("refugee_center_guards_direct_players_to_staff", "[npc_talk]") {
     auto d = dialogue();
     d.alpha = &get_avatar();
     d.beta = &guard;
-    const auto referral = talk_topic("TALK_GUARD_FM_STAFF");
     d.gen_responses(talk_topic(guard.chatbin.first_topic));
-    REQUIRE(std::ranges::any_of(d.responses, [&referral](const auto& response) {
-        return response.success.next_topic.id == referral.id;
-    }));
-    const auto directions = d.dynamic_line(referral);
+    const auto referral = std::ranges::find_if(d.responses, [](const auto& response) {
+        return response.truetext.translated() == "Who should I talk to if I'm looking for work?";
+    });
+    REQUIRE(referral != d.responses.end());
+    REQUIRE(referral->reply);
+    const auto directions = (*referral->reply)(d);
     CHECK(directions.contains("Owen Mercer"));
     CHECK(directions.contains("Ruth Calder"));
     CHECK(directions.contains("Milton Lang"));

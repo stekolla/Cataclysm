@@ -45,10 +45,18 @@
       "no": "Heh, you look important."
     },
     "responses": [
-      { "text": "I'm actually new.", "topic": "TALK_ARSONIST_NEW" },
+      {
+        "text": "I'm actually new.",
+        "reply": "Guess that makes two of us.  Well, kind of.  I don't think we're open, though.  Full up as hell; it's almost a crowd downstairs.  Did you see the trader at the entrance?  There's the one to ask.",
+        "condition": { "not": { "u_has_var": "refugee_center_arsonist_introduction", "value": "yes" } },
+        "effect": { "u_add_var": "refugee_center_arsonist_introduction", "value": "yes" }
+      },
       { "text": "What are you doing here?", "topic": "TALK_ARSONIST_DOING" },
       { "text": "Heard anything about the outside world?", "topic": "TALK_ARSONIST_WORLD" },
-      { "text": "Is there any way I can join your group?", "topic": "TALK_ARSONIST_JOIN" },
+      {
+        "text": "Is there any way I can join your group?",
+        "reply": "I don't know.  I mean, if you can make yourself useful.  But that's become a real hazy thing nowadays.  It depends who you ask.  The merchant definitely doesn't want me here when I'm not selling, but… some people get away with it."
+      },
       { "text": "Do you have any jobs for me?", "topic": "TALK_MISSION_LIST" },
       { "text": "What's with your ears?", "topic": "TALK_ARSONIST_MUTATION" },
       {
@@ -61,36 +69,16 @@
   },
   {
     "type": "talk_topic",
-    "id": "TALK_ARSONIST_NEW",
-    "dynamic_line": "Guess that makes two of us.  Well, kind of.  I don't think we're open, though.  Full up as hell; it's almost a crowd downstairs.  Did you see the trader at the entrance?  There's the one to ask.",
-    "responses": [ { "text": "Sucks…", "topic": "TALK_ARSONIST" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_ARSONIST_DOING_REBAR",
-    "dynamic_line": "Well, there's a guy downstairs who got a working pneumatic cannon.  It shoots metal like… like a cannon without the bang.  Cost-efficient as hell.  And there's no shortage of improvised weapons you can make.  The big thing though, seems to be continuing construction of fortifications.  Very few of those monsters seem to be able to break through a fence or wall constructed with the stuff.",
-    "responses": [ { "text": "Well, then…", "topic": "TALK_ARSONIST" } ]
-  },
-  {
-    "type": "talk_topic",
     "id": "TALK_ARSONIST_WORLD",
     "dynamic_line": "Nothing optimistic, at least.  Had a pal on the road with a ham radio, but she's gone and so is that thing.  Kaput.",
     "responses": [
-      { "text": "…", "topic": "TALK_ARSONIST" },
-      { "text": "Nothing optimistic?", "topic": "TALK_ARSONIST_WORLD_OPTIMISTIC" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_ARSONIST_WORLD_OPTIMISTIC",
-    "dynamic_line": "Most of the emergency camps have dissolved by now.  The cities are mobbed, the forests crawling with glowing eyes and zombies.  Some insane shit out there, and everyone with a radio seems to feel like documenting their last awful moments.",
-    "responses": [ { "text": "I feel bad for asking.", "topic": "TALK_ARSONIST" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_ARSONIST_JOIN",
-    "dynamic_line": "I don't know.  I mean, if you can make yourself useful.  But that's become a real hazy thing nowadays.  It depends who you ask.  The merchant definitely doesn't want me here when I'm not selling, but… some people get away with it.",
-    "responses": [ { "text": "…", "topic": "TALK_ARSONIST" } ]
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" },
+      {
+        "text": "Nothing optimistic?",
+        "reply": "Most of the emergency camps have dissolved by now.  The cities are mobbed, the forests crawling with glowing eyes and zombies.  Some insane shit out there, and everyone with a radio seems to feel like documenting their last awful moments."
+      }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
@@ -101,7 +89,7 @@
       "no": "Ssh.  Some people in here hate… mutations.  This was an accident."
     },
     "responses": [
-      { "text": "Sorry to ask", "topic": "TALK_ARSONIST" },
+      { "text": "Sorry I asked.", "topic": "TALK_NONE" },
       { "text": "You're disgusting.", "topic": "TALK_ARSONIST_MUTATION_INSULT" }
     ]
   },
@@ -110,16 +98,15 @@
     "id": "TALK_ARSONIST_DOING",
     "dynamic_line": "I burn down buildings and sell the Free Merchants the materials.  No, seriously.  If you've seen burned wreckage in place of suburbs or even see the pile of rebar for sale, that's probably me.  They've kept me well off in exchange, I guess.",
     "responses": [
-      { "text": "I'll buy.", "effect": "start_trade", "topic": "TALK_ARSONIST" },
-      { "text": "When will you have more materials in?", "topic": "TALK_ARSONIST_RESTOCK" },
-      { "text": "Who needs rebar?", "topic": "TALK_ARSONIST_DOING_REBAR" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_ARSONIST_RESTOCK",
-    "dynamic_line": "Around <interval>.",
-    "responses": [ { "text": "Alright then, bye.", "topic": "TALK_DONE" } ]
+      { "text": "I'll buy.", "effect": "start_trade", "topic": "TALK_NONE" },
+      { "text": "When will you have more materials in?", "reply": "Around <interval>." },
+      {
+        "text": "Who needs rebar?",
+        "reply": "Well, there's a guy downstairs who got a working pneumatic cannon.  It shoots metal like… like a cannon without the bang.  Cost-efficient as hell.  And there's no shortage of improvised weapons you can make.  The big thing though, seems to be continuing construction of fortifications.  Very few of those monsters seem to be able to break through a fence or wall constructed with the stuff."
+      },
+      { "text": "No trade right now.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "id": "MISSION_ARSONIST_1_AMMONIUM_NITRATE",
@@ -154,7 +141,11 @@
     "type": "talk_topic",
     "id": "TALK_ARSONIST_TRADING",
     "dynamic_line": "I made some nice things with that ammonium nitrate you got me.  Want to trade?",
-    "responses": [ { "text": "I'll buy.", "effect": "start_trade", "topic": "TALK_ARSONIST" } ]
+    "responses": [
+      { "text": "I'll buy.", "effect": "start_trade", "topic": "TALK_NONE" },
+      { "text": "No trade right now.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",

@@ -176,7 +176,7 @@ TEST_CASE("ruth_calder_quotes_and_transfers_bulk_food", "[npc_talk][quartermaste
         CHECK(carried(ruth) == before_stock);
         CHECK(ruth.op_of_u.owed == before_credit);
 
-        d.responses[0].success.apply(d);
+        CHECK(d.responses[0].success.apply(d).id == "TALK_NONE");
         CHECK(carried(u) == 0);
         CHECK(carried(ruth) == before_stock + quantity);
         CHECK(u.charges_of(merch) == before_currency + payment);

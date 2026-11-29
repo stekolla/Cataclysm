@@ -37,6 +37,20 @@ TEST_CASE("dana_refugee_bread_and_tacoma_dialogue", "[npc_talk][refugee_center]"
     const auto greeting = "TALK_REFUGEE_Dana_1";
     const auto bakery = "TALK_REFUGEE_Dana_Background_baking";
     const auto sold = "TALK_REFUGEE_Dana_Background_baking2";
+    const auto pablo_situation = "TALK_REFUGEE_Pablo_Situation";
+    const auto pablo_camp = "TALK_REFUGEE_Pablo_Recruit";
+    const auto dana_camp = "TALK_REFUGEE_Dana_Recruit";
+    CHECK(offers(greeting, dana_camp) == 0);
+    REQUIRE(offers(pablo_situation, pablo_camp) == 1);
+    const auto invite = std::ranges::find_if(d.responses, [&](const auto& reply) {
+        return reply.success.next_topic.id == pablo_camp;
+    });
+    REQUIRE(invite != d.responses.end());
+    CHECK(invite->success.apply(d).id == pablo_camp);
+    CHECK(offers(pablo_situation, pablo_camp) == 0);
+    CHECK(offers(greeting, dana_camp) == 1);
+    CHECK(offers("TALK_REFUGEE_Dana_1_firstmeet", dana_camp) == 1);
+    CHECK(offers(dana_camp, "TALK_NONE") == 1);
     CHECK(offers(greeting, "TALK_REFUGEE_Dana_Background") == 1);
     CHECK(offers(greeting, "TALK_REFUGEE_Dana_Tacoma") == 0);
     const auto ranch = "npctalk_var_recruit_general_Nunez_Tacoma";
@@ -58,9 +72,10 @@ TEST_CASE("dana_refugee_bread_and_tacoma_dialogue", "[npc_talk][refugee_center]"
     };
     select(greeting, "TALK_REFUGEE_Dana_Tacoma2");
     CHECK(u.get_value(ranch) == "phase_3");
-    select("TALK_REFUGEE_Pablo_2", "TALK_REFUGEE_Pablo_Tacoma2");
+    const auto pablo = "TALK_REFUGEE_Pablo_1_firstmeet";
+    select(pablo, "TALK_REFUGEE_Pablo_Tacoma2");
     CHECK(u.get_value(ranch) == "phase_4");
-    CHECK(offers("TALK_REFUGEE_Pablo_2", "TALK_REFUGEE_Pablo_Tacoma2") == 0);
+    CHECK(offers(pablo, "TALK_REFUGEE_Pablo_Tacoma2") == 0);
     CHECK(offers(greeting, "TALK_REFUGEE_Dana_Tacoma") == 0);
     CHECK(offers(greeting, "TALK_REFUGEE_Dana_Tacoma2") == 0);
 

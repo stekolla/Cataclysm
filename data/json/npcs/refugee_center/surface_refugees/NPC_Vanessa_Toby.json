@@ -69,13 +69,128 @@
   },
   {
     "type": "talk_topic",
-    "//": "common talk responses",
-    "id": [
-      "TALK_REFUGEE_Vanessa_1_firstmeet",
-      "TALK_REFUGEE_Vanessa_2",
-      "TALK_REFUGEE_Vanessa_Background",
-      "TALK_REFUGEE_Vanessa_Situation"
-    ],
+    "id": "TALK_REFUGEE_Vanessa_1",
+    "dynamic_line": {
+      "u_has_var": "u_met_Vanessa_Toby",
+      "type": "general",
+      "context": "meeting",
+      "value": "yes",
+      "yes": "Oh, you're back.",
+      "no": "Oh, great.  Another new mouth to feed?  Just what we need.  Well, I'm Vanessa."
+    },
+    "speaker_effect": { "effect": { "u_add_var": "u_met_Vanessa_Toby", "type": "general", "context": "meeting", "value": "yes" } },
+    "responses": [
+      {
+        "text": "I'm not a new mouth to feed, but nice to meet you too.",
+        "condition": { "not": { "u_has_var": "u_met_Vanessa_Toby", "type": "general", "context": "meeting", "value": "yes" } },
+        "topic": "TALK_REFUGEE_Vanessa_1_firstmeet"
+      },
+      {
+        "text": "I'm trying to put a cleanup crew together to tidy up the back room.  Can you help?",
+        "condition": {
+          "and": [
+            { "u_has_var": "u_met_Vanessa_Toby", "type": "general", "context": "meeting", "value": "yes" },
+            {
+              "and": [
+                { "u_has_mission": "MISSION_REFUGEE_Boris_CLEANUP" },
+                {
+                  "not": { "npc_has_var": "cleanup_asked", "type": "mission", "context": "Boris_mission_1", "value": "yes" }
+                }
+              ]
+            }
+          ]
+        },
+        "topic": "TALK_REFUGEE_Vanessa_Refuse_Boris_Mission_1"
+      },
+      {
+        "text": "What's your story?",
+        "topic": "TALK_REFUGEE_Vanessa_Background",
+        "condition": {
+          "and": [
+            { "u_has_var": "u_met_Vanessa_Toby", "type": "general", "context": "meeting", "value": "yes" },
+            { "not": { "u_has_var": "Vanessa_Mission1", "type": "mission", "context": "flag", "value": "yes" } }
+          ]
+        }
+      },
+      {
+        "text": "What's your story?",
+        "condition": {
+          "and": [
+            { "u_has_var": "u_met_Vanessa_Toby", "type": "general", "context": "meeting", "value": "yes" },
+            {
+              "not": { "not": { "u_has_var": "Vanessa_Mission1", "type": "mission", "context": "flag", "value": "yes" } }
+            }
+          ]
+        },
+        "reply": "I don't really want to talk about my life before this shit-show, if that's what you mean.  I don't need a shoulder to cry on.  I'm a hairdresser, is that enough personal information for you?"
+      },
+      {
+        "text": "How are things here?",
+        "reply": {
+          "u_has_var": "Vanessa_Mission1",
+          "type": "mission",
+          "context": "flag",
+          "value": "yes",
+          "no": "You want the sarcastic version, or the really sarcastic version?  I'm stuck in a dank shitty brick building with two dozen strangers, the world's dead, and there's not enough food to go around.  Why don't you fuckin' figure it out?",
+          "yes": "Well, I'm stuck in a dank shitty brick building with two dozen strangers, the world's dead, and there's not enough food to go around.  At least I can do some work to keep me busy though, and the extra merch does go a long way to keeping my belly full.  People like getting a good haircut."
+        },
+        "condition": { "u_has_var": "u_met_Vanessa_Toby", "type": "general", "context": "meeting", "value": "yes" }
+      },
+      {
+        "text": "Is there anything I can do to help you out?",
+        "topic": "TALK_MISSION_LIST",
+        "condition": {
+          "and": [
+            { "u_has_var": "u_met_Vanessa_Toby", "type": "general", "context": "meeting", "value": "yes" },
+            { "not": "has_no_available_mission" }
+          ]
+        }
+      },
+      {
+        "text": "I'd like to hire out those scissors of yours.",
+        "topic": "TALK_REFUGEE_Vanessa_Haircut",
+        "condition": {
+          "and": [
+            { "u_has_var": "u_met_Vanessa_Toby", "type": "general", "context": "meeting", "value": "yes" },
+            {
+              "and": [
+                { "not": { "npc_has_effect": "vanessa_haircut_in_progress" } },
+                { "not": { "npc_has_effect": "vanessa_shave_in_progress" } },
+                { "u_has_var": "Vanessa_Mission1", "type": "mission", "context": "flag", "value": "yes" }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "text": "Hmm, can we change this haircut a little please?",
+        "topic": "TALK_DONE",
+        "effect": "barber_hair",
+        "condition": {
+          "and": [
+            { "u_has_var": "u_met_Vanessa_Toby", "type": "general", "context": "meeting", "value": "yes" },
+            { "npc_has_effect": "vanessa_haircut_in_progress" }
+          ]
+        }
+      },
+      {
+        "text": "Hmm, can we change this shave a little please?",
+        "topic": "TALK_DONE",
+        "effect": "barber_beard",
+        "condition": {
+          "and": [
+            { "u_has_var": "u_met_Vanessa_Toby", "type": "general", "context": "meeting", "value": "yes" },
+            { "npc_has_effect": "vanessa_shave_in_progress" }
+          ]
+        }
+      },
+      { "text": "Yeah, no.  I'm going.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_REFUGEE_Vanessa_1_firstmeet",
+    "dynamic_line": "Well that's good.  If you're going to pull your own weight I guess that's an improvement.",
     "responses": [
       {
         "text": "I'm trying to put a cleanup crew together to tidy up the back room.  Can you help?",
@@ -89,8 +204,27 @@
         },
         "topic": "TALK_REFUGEE_Vanessa_Refuse_Boris_Mission_1"
       },
-      { "text": "What's your story?", "topic": "TALK_REFUGEE_Vanessa_Background" },
-      { "text": "How are things here?", "topic": "TALK_REFUGEE_Vanessa_Situation" },
+      {
+        "text": "What's your story?",
+        "topic": "TALK_REFUGEE_Vanessa_Background",
+        "condition": { "not": { "u_has_var": "Vanessa_Mission1", "type": "mission", "context": "flag", "value": "yes" } }
+      },
+      {
+        "text": "What's your story?",
+        "condition": { "not": { "not": { "u_has_var": "Vanessa_Mission1", "type": "mission", "context": "flag", "value": "yes" } } },
+        "reply": "I don't really want to talk about my life before this shit-show, if that's what you mean.  I don't need a shoulder to cry on.  I'm a hairdresser, is that enough personal information for you?"
+      },
+      {
+        "text": "How are things here?",
+        "reply": {
+          "u_has_var": "Vanessa_Mission1",
+          "type": "mission",
+          "context": "flag",
+          "value": "yes",
+          "no": "You want the sarcastic version, or the really sarcastic version?  I'm stuck in a dank shitty brick building with two dozen strangers, the world's dead, and there's not enough food to go around.  Why don't you fuckin' figure it out?",
+          "yes": "Well, I'm stuck in a dank shitty brick building with two dozen strangers, the world's dead, and there's not enough food to go around.  At least I can do some work to keep me busy though, and the extra merch does go a long way to keeping my belly full.  People like getting a good haircut."
+        }
+      },
       {
         "text": "Is there anything I can do to help you out?",
         "topic": "TALK_MISSION_LIST",
@@ -119,45 +253,8 @@
         "effect": "barber_beard",
         "condition": { "npc_has_effect": "vanessa_shave_in_progress" }
       },
-      { "text": "What were you saying before?", "topic": "TALK_NONE" },
       { "text": "I'd better get going.", "topic": "TALK_DONE" }
     ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Vanessa_1",
-    "dynamic_line": {
-      "u_has_var": "u_met_Vanessa_Toby",
-      "type": "general",
-      "context": "meeting",
-      "value": "yes",
-      "yes": "Oh, you're back.",
-      "no": "Oh, great.  Another new mouth to feed?  Just what we need.  Well, I'm Vanessa."
-    },
-    "speaker_effect": { "effect": { "u_add_var": "u_met_Vanessa_Toby", "type": "general", "context": "meeting", "value": "yes" } },
-    "responses": [
-      {
-        "text": "I'm not a new mouth to feed, but nice to meet you too.",
-        "condition": { "not": { "u_has_var": "u_met_Vanessa_Toby", "type": "general", "context": "meeting", "value": "yes" } },
-        "topic": "TALK_REFUGEE_Vanessa_1_firstmeet"
-      },
-      {
-        "text": "Hi, Vanessa.  What's up?",
-        "condition": { "u_has_var": "u_met_Vanessa_Toby", "type": "general", "context": "meeting", "value": "yes" },
-        "topic": "TALK_REFUGEE_Vanessa_2"
-      },
-      { "text": "Yeah, no.  I'm going.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Vanessa_1_firstmeet",
-    "dynamic_line": "Well that's good.  If you're going to pull your own weight I guess that's an improvement."
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Vanessa_2",
-    "dynamic_line": "Not much is up.  Not enough, in fact.  Here we are stuck in this slum pit with a bunch of strangers, and all we can do is sit around staring at our hands."
   },
   {
     "type": "talk_topic",
@@ -168,20 +265,10 @@
         "text": "Could you give me a haircut?",
         "topic": "TALK_REFUGEE_Vanessa_Haircut_no",
         "condition": { "not": { "u_has_var": "Vanessa_Mission1", "type": "mission", "context": "flag", "value": "yes" } }
-      }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Vanessa_Situation",
-    "dynamic_line": {
-      "u_has_var": "Vanessa_Mission1",
-      "type": "mission",
-      "context": "flag",
-      "value": "yes",
-      "no": "You want the sarcastic version, or the really sarcastic version?  I'm stuck in a dank shitty brick building with two dozen strangers, the world's dead, and there's not enough food to go around.  Why don't you fuckin' figure it out?",
-      "yes": "Well, I'm stuck in a dank shitty brick building with two dozen strangers, the world's dead, and there's not enough food to go around.  At least I can do some work to keep me busy though, and the extra merch does go a long way to keeping my belly full.  People like getting a good haircut."
-    }
+      },
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
@@ -189,9 +276,9 @@
     "dynamic_line": "I can see you need one, but last time I used these shears it was to stab a zombie in the face.  I don't think you'd want them in your hair.  Maybe you could help me get set up properly?",
     "responses": [
       { "text": "What can I do to help you out?", "topic": "TALK_MISSION_LIST" },
-      { "text": "What were you saying before?", "topic": "TALK_NONE" },
-      { "text": "I'd better get going.", "topic": "TALK_DONE" }
-    ]
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
@@ -231,16 +318,17 @@
           { "npc_add_effect": "vanessa_haircut_in_progress", "duration": 100 }
         ]
       },
-      { "text": "That's a bit rich for my blood.  What were you saying before?", "topic": "TALK_NONE" },
-      { "text": "That's a bit rich for my blood.  I better head out.", "topic": "TALK_DONE" }
-    ]
+      { "text": "Not today, thanks.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
     "id": "TALK_REFUGEE_Vanessa_Refuse_Boris_Mission_1",
     "dynamic_line": "Ha ha ha ha!  No.",
     "speaker_effect": { "effect": { "npc_add_var": "cleanup_asked", "type": "mission", "context": "Boris_mission_1", "value": "yes" } },
-    "responses": [ { "text": "I don't know what I expected.", "topic": "TALK_DONE" } ]
+    "responses": [ { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" } ],
+    "allow_back": true
   },
   {
     "id": "MISSION_REFUGEE_Vanessa_1",

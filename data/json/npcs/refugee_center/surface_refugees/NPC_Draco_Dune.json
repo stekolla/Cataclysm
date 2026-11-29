@@ -73,7 +73,40 @@
       "type": "general",
       "context": "meeting",
       "value": "yes",
-      "yes": "Always good to see you, friend.",
+      "yes": {
+        "u_has_var": "Draco_Dune_convo_depth",
+        "type": "general",
+        "context": "meeting",
+        "value": "7",
+        "yes": {
+          "and": [
+            "Always good to see you, friend.",
+            " ",
+            {
+              "u_has_var": "NC_REFUGEE_Draco_has_guitar",
+              "type": "general",
+              "context": "mission",
+              "value": "yes",
+              "yes": "My savior!  My patron of the arts!  You're always welcome here, friend.",
+              "no": "Man, just imagine what I could do with a new guitar."
+            }
+          ]
+        },
+        "no": {
+          "and": [
+            "Always good to see you, friend.",
+            " ",
+            {
+              "u_has_var": "Draco_Dune_convo_depth",
+              "type": "general",
+              "context": "meeting",
+              "value": "3",
+              "yes": "Let me ask you something.  What type are you?",
+              "no": "Well, look at you.  Asking after random folks like some sort of shepherd!  No, don't take offense now… I mean it well.  We could use more folks askin' after other folks.  I figure it makes the world go round, now, more than ever.  I'm well, friend, considering I have both of my legs and much of my health left to me.  A bit of pain in the back, but can't really complain much if that's the worst of it, right?  You look like you've had a story of your own to tell, just getting here.  I'm writing it in my imagination right now.  Fought through countless hordes, run ragged, chased at every turn, yeah, no thank-you any more of that for me!"
+            }
+          ]
+        }
+      },
       "no": "Well now, good to see another new face!  Welcome to the center, friend, I'm Draco."
     },
     "responses": [
@@ -85,19 +118,26 @@
         "switch": true
       },
       {
-        "text": "Hi, Draco, how are you doing?",
+        "text": "What about you, what's your story?",
+        "topic": "TALK_REFUGEE_Draco_3",
+        "effect": { "u_add_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "3" },
         "condition": {
           "and": [
-            { "not": { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "3" } },
+            { "u_has_var": "u_met_Draco_Dune", "type": "general", "context": "meeting", "value": "yes" },
             {
-              "not": { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "7" }
+              "and": [
+                { "not": { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "3" } },
+                {
+                  "not": { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "7" }
+                }
+              ]
             }
           ]
-        },
-        "topic": "TALK_REFUGEE_Draco_2"
+        }
       },
       {
-        "text": "Hi again, Draco, nice to see you too.",
+        "text": "Uhh, what do you mean?",
+        "reply": "You know, what kinda person are you?  What motivates you?",
         "condition": {
           "and": [
             { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "3" },
@@ -105,13 +145,69 @@
               "not": { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "7" }
             }
           ]
-        },
-        "topic": "TALK_REFUGEE_Draco_5a"
+        }
       },
       {
-        "text": "Hi again, Draco, nice to see you too.",
-        "condition": { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "7" },
-        "topic": "TALK_REFUGEE_Draco_7"
+        "text": "I'll tell you what type I am.",
+        "topic": "TALK_REFUGEE_Draco_5c",
+        "condition": {
+          "and": [
+            { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "3" },
+            {
+              "not": { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "7" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "No, not playing this game.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "and": [
+            { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "3" },
+            {
+              "not": { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "7" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "Let's talk about getting you that guitar.",
+        "topic": "TALK_MISSION_LIST",
+        "condition": {
+          "and": [
+            { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "7" },
+            { "not": "has_no_available_mission" }
+          ]
+        }
+      },
+      {
+        "text": "I've been thinking about that deal you mentioned.",
+        "condition": {
+          "and": [
+            { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "7" },
+            {
+              "u_has_var": "NC_REFUGEE_Draco_offered_weed_deal",
+              "type": "general",
+              "context": "barter",
+              "value": "yes"
+            }
+          ]
+        },
+        "topic": "TALK_REFUGEE_Draco_10_approve"
+      },
+      {
+        "text": "Anything you buying or selling, by chance?",
+        "condition": {
+          "and": [
+            { "u_has_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "7" },
+            {
+              "not": { "u_has_var": "NC_REFUGEE_Draco_offered_weed_deal", "type": "general", "context": "barter", "value": "yes" }
+            }
+          ]
+        },
+        "effect": { "u_add_var": "NC_REFUGEE_Draco_offered_weed_deal", "type": "general", "context": "barter", "value": "yes" },
+        "topic": "TALK_REFUGEE_Draco_8"
       },
       {
         "text": "Hi Draco, nice to meet you.  I gotta go though.",
@@ -173,18 +269,9 @@
     "id": "TALK_REFUGEE_Draco_5a",
     "dynamic_line": "Let me ask you something.  What type are you?",
     "responses": [
-      { "text": "Uhh, what do you mean?", "topic": "TALK_REFUGEE_Draco_5b" },
+      { "text": "Uhh, what do you mean?", "reply": "You know, what kinda person are you?  What motivates you?" },
       { "text": "I'll tell you what type I am.", "topic": "TALK_REFUGEE_Draco_5c" },
       { "text": "No, not playing this game.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Draco_5b",
-    "dynamic_line": "You know, what kinda person are you?  What motivates you?",
-    "responses": [
-      { "text": "I'll tell you what type I am.", "topic": "TALK_REFUGEE_Draco_5c" },
-      { "text": "Leaving.", "topic": "TALK_DONE" }
     ]
   },
   {
@@ -284,7 +371,11 @@
     "type": "talk_topic",
     "id": "TALK_REFUGEE_Draco_8",
     "dynamic_line": "Well now, my friend-o!  You just asked a mighty fine question.  Folks have been missing the little things in life.  New shoes, new cellphones, can't exactly go shopping, or, well, I guess you sorta can, if you mind the broken glass.  I left my wallet in an outdoorsman's store when I 'bought' this warmer coat.  Figured that's kinda it, you know?  It didn't matter anymore.  I don't think my insurance's going to pay out for any health care I get now.  I did what you see in the movies though, I rolled a joint with a hundred dollar bill.  Ended up coughing and rerolling it in regular paper though.  Was too harsh.  Just letting you know in case you get the smart idea of trying it.",
-    "responses": [ { "text": "Go on.", "topic": "TALK_REFUGEE_Draco_9" } ]
+    "responses": [
+      { "text": "Go on.", "topic": "TALK_REFUGEE_Draco_9" },
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
@@ -298,8 +389,10 @@
         "topic": "TALK_REFUGEE_Draco_10_approve",
         "effect": { "u_add_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "3" }
       },
-      { "text": "I'm not comfortable with where this is going.", "topic": "TALK_REFUGEE_Draco_10_disapprove" }
-    ]
+      { "text": "I'm not comfortable with where this is going.", "topic": "TALK_REFUGEE_Draco_10_disapprove" },
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
@@ -313,8 +406,9 @@
         "effect": { "u_add_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "3" }
       },
       { "text": "Nope, sorry.", "topic": "TALK_REFUGEE_Draco_10_hasnt_found_weed" },
-      { "text": "I'm not doing this.", "topic": "TALK_DONE" }
-    ]
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
@@ -326,8 +420,9 @@
         "topic": "TALK_REFUGEE_Draco_10_approve",
         "effect": { "u_add_var": "Draco_Dune_convo_depth", "type": "general", "context": "meeting", "value": "3" }
       },
-      { "text": "Find somebody else, dude.", "topic": "TALK_DONE" }
-    ]
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
@@ -406,9 +501,9 @@
         ],
         "topic": "TALK_REFUGEE_Draco_10_sold"
       },
-      { "text": "Oh, alright.  I'll be back later with the goods.", "topic": "TALK_REFUGEE_Draco_7" },
-      { "text": "On second thought, maybe later.", "topic": "TALK_DONE" }
-    ]
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
@@ -416,18 +511,16 @@
     "dynamic_line": "Well, let me know when you have.  I'm not going anywhere.",
     "responses": [
       { "text": "Sure.", "topic": "TALK_REFUGEE_Draco_10_approve" },
-      { "text": "Let's talk about something else.", "topic": "TALK_REFUGEE_Draco_7" },
-      { "text": "I'm not your drug dealer, buddy.", "topic": "TALK_DONE" }
-    ]
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
     "id": "TALK_REFUGEE_Draco_10_sold",
     "dynamic_line": "Sold!  Thanks for helping me out, friend.",
-    "responses": [
-      { "text": "No problem, Draco.", "topic": "TALK_REFUGEE_Draco_7" },
-      { "text": "You're welcome.  Later.", "topic": "TALK_DONE" }
-    ]
+    "responses": [ { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" } ],
+    "allow_back": true
   },
   {
     "id": "MISSION_REFUGEE_Draco_GET_GUITAR",

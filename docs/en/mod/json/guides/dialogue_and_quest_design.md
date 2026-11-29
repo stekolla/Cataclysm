@@ -85,8 +85,35 @@ Set `allow_back` on informational submenus where returning to the parent is safe
 an eligible parent after an ordinary player-driven transition. The conversation root, automatic
 startup contexts, and consequential branches should use their authored flow. Back leaves committed
 choices in place. Escape leaves any response screen, and natural farewells can still use
-`TALK_DONE`. Use the keyboard navigation hints in place of artificial acknowledgements or
-return lines. Existing `TALK_NONE` responses retain their category-based behavior.
+`TALK_DONE`.
+
+Backspace and Escape are optional navigation shortcuts and escape mechanisms, not substitutes for authored conversation flow. A normal conversation must be navigable using its presented responses alone. Optional informational questions should use inline replies and remain in context. Every subject menu must provide a natural response to return to its parent or change the subject. One such response per menu is appropriate; do not require an acknowledgment or return after each individual informational answer. Preserve explicit accept/decline choices for decisions. A resolved or declined offer should return to a useful conversation context, not leave an empty response list or force an unrelated farewell. An intentional dismissal, hostile outcome, departure or activity handoff may end dialogue.
+
+Significant first encounters should establish the NPC's identity or explain why they are
+addressing the player. Skip mandatory small talk on return visits, and keep available
+services and active quests accessible even on the first visit.
+
+For example, a nested information menu can have these responses:
+
+```json
+[
+  { "text": "When do you open?", "reply": "At dawn." },
+  { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" }
+]
+```
+
+In a nested offer, both choices can return to the same parent:
+
+```json
+[
+  { "text": "I'll take the job.", "effect": { "add_mission": "MISSION_EXAMPLE" }, "topic": "TALK_NONE" },
+  { "text": "Not right now.", "topic": "TALK_NONE" }
+]
+```
+
+`TALK_NONE` pops the dialogue stack. Built-in topics use category-aware popping, so verify
+where each choice leads. Naming an ancestor topic pushes a new frame rather than popping
+back to it.
 
 A normal topic entry displays the opening line and runs the entry speaker effects. These can run
 again on deliberate re-entry under the existing sentinel rules. Inline replies, Back, paging,

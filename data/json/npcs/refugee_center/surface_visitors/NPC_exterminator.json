@@ -18,51 +18,44 @@
     "type": "talk_topic",
     "dynamic_line": "Zombies aside,  I feel like I'm fighting wasps constantly...",
     "responses": [
-      { "text": "Wasps?", "topic": "TALK_EXTERMINATOR_WASPS" },
-      { "text": "What do you do around here?", "topic": "TALK_EXTERMINATOR_DO" },
+      {
+        "text": "Wasps?",
+        "reply": "Ants, bees, slimes, spiders... I like them.  Wasps though... wasps are fucking everywhere.  The problem with wasps is that at this point I'm just so fed up with stumbling upon them all the time."
+      },
+      {
+        "text": "What do you do around here?",
+        "reply": "I hunt wasps.  I bet I've eliminated half the ones around here, but there's always more out there."
+      },
       { "text": "Got anything for sale?", "topic": "TALK_EXTERMINATOR_SALE" },
-      { "text": "Got any wasp hunting advice?", "topic": "TALK_EXTERMINATOR_ADVICE" },
+      {
+        "text": "Got any wasp hunting advice?",
+        "reply": [
+          "Wasp nests are especially weak to flame, being made of paper and all.",
+          "Some of those radio towers have become infested by wasps, you can see their nests on there.",
+          "There used to be even more wasps around here, those things used to be everywhere.  Can you imagine that?",
+          "Wasp queens like to hide, but they're deadly if you decide to go knocking on their nest."
+        ]
+      },
       { "text": "Need any help?", "topic": "TALK_MISSION_LIST" },
+      { "text": "About that job…", "topic": "TALK_MISSION_INQUIRE", "condition": "has_assigned_mission" },
+      {
+        "text": "About one of those jobs…",
+        "topic": "TALK_MISSION_LIST_ASSIGNED",
+        "condition": "has_many_assigned_missions"
+      },
       { "text": "Goodbye.", "topic": "TALK_DONE" }
     ]
-  },
-  {
-    "id": "TALK_EXTERMINATOR_WASPS",
-    "type": "talk_topic",
-    "dynamic_line": "Ants, bees, slimes, spiders... I like them.  Wasps though... wasps are fucking everywhere.  The problem with wasps is that at this point I'm just so fed up with stumbling upon them all the time.",
-    "responses": [ { "text": "Sounds rough.", "topic": "TALK_EXTERMINATOR" } ]
-  },
-  {
-    "id": "TALK_EXTERMINATOR_DO",
-    "type": "talk_topic",
-    "dynamic_line": "I hunt wasps.  I bet I've eliminated half the ones around here, but there's always more out there.",
-    "responses": [ { "text": "Interesting.", "topic": "TALK_EXTERMINATOR" } ]
   },
   {
     "id": "TALK_EXTERMINATOR_SALE",
     "type": "talk_topic",
     "dynamic_line": "Sure, just bagged a fresh round of wasps.  You probably want to avoid the meat, but the chitin and such should be useful.",
     "responses": [
-      { "text": "…", "effect": "start_trade", "topic": "TALK_EXTERMINATOR" },
-      { "text": "Know when you'll get more?", "topic": "TALK_EXTERMINATOR_RESTOCK" }
-    ]
-  },
-  {
-    "id": "TALK_EXTERMINATOR_RESTOCK",
-    "type": "talk_topic",
-    "dynamic_line": "Around <interval>.",
-    "responses": [ { "text": "Thanks for the info, bye.", "topic": "TALK_DONE" } ]
-  },
-  {
-    "id": "TALK_EXTERMINATOR_ADVICE",
-    "type": "talk_topic",
-    "dynamic_line": [
-      "Wasp nests are especially weak to flame, being made of paper and all.",
-      "Some of those radio towers have become infested by wasps, you can see their nests on there.",
-      "There used to be even more wasps around here, those things used to be everywhere.  Can you imagine that?",
-      "Wasp queens like to hide, but they're deadly if you decide to go knocking on their nest."
+      { "text": "Let's see what you have.", "effect": "start_trade", "topic": "TALK_NONE" },
+      { "text": "Know when you'll get more?", "reply": "Around <interval>." },
+      { "text": "No trade right now.", "topic": "TALK_NONE" }
     ],
-    "responses": [ { "text": "…", "topic": "TALK_EXTERMINATOR" } ]
+    "allow_back": true
   },
   {
     "id": "MISSION_EXTERMINATOR_1",

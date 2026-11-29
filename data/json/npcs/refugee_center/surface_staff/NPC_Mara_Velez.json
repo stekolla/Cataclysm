@@ -16,7 +16,12 @@
   {
     "type": "talk_topic",
     "id": "TALK_EVAC_MAINTENANCE_LEAD",
-    "dynamic_line": "Mara Velez.  I keep the lights and water running around here.  What can I do for you?",
+    "dynamic_line": {
+      "u_has_var": "met_mara_velez",
+      "value": "yes",
+      "yes": "What can I do for you?",
+      "no": "Mara Velez.  I keep the lights and water running around here.  What can I do for you?"
+    },
     "responses": [
       {
         "text": "Do you need a hand with maintenance?",
@@ -28,43 +33,41 @@
         "topic": "TALK_MISSION_LIST_ASSIGNED",
         "condition": { "not": "has_no_assigned_mission" }
       },
-      { "text": "How did you get into maintenance?", "topic": "TALK_EVAC_MAINTENANCE_BACKGROUND" },
-      { "text": "What's the hardest thing to keep running?", "topic": "TALK_EVAC_MAINTENANCE_REPAIRS" },
-      { "text": "I'll leave you to it.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_EVAC_MAINTENANCE_BACKGROUND",
-    "dynamic_line": "I did maintenance for the school district.  The oldest building still had hand-lettered tags on the pipes, and half of them were wrong.  I got used to tracing things myself.  My first week here I spent more time finding shutoff valves than sleeping.",
-    "responses": [ { "text": "Can I ask you something else?", "topic": "TALK_NONE" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_EVAC_MAINTENANCE_REPAIRS",
-    "dynamic_line": {
-      "u_has_var": "FMShopkeep_Mission4",
-      "type": "mission",
-      "context": "flag",
-      "value": "yes",
-      "yes": "The plumbing still keeps me busy, but the roof panels are taking some of the load off the RTGs.  If you want another engineering project, talk to Jenny Forcette.  She's got a few of her own.",
-      "no": {
-        "u_has_var": "evac_maintenance_pump",
-        "type": "mission",
-        "context": "flag",
-        "value": "yes",
-        "yes": "The new pump is holding.  Now I'd like to give the RTGs a little help.  There's a whole roof up there doing nothing.",
-        "no": {
-          "u_has_var": "evac_maintenance_supplies",
+      {
+        "text": "How did you get into maintenance?",
+        "reply": "I did maintenance for the school district.  The oldest building still had hand-lettered tags on the pipes, and half of them were wrong.  I got used to tracing things myself.  My first week here I spent more time finding shutoff valves than sleeping."
+      },
+      {
+        "text": "What's the hardest thing to keep running?",
+        "reply": {
+          "u_has_var": "FMShopkeep_Mission4",
           "type": "mission",
           "context": "flag",
           "value": "yes",
-          "yes": "The plumbing.  A blown light can wait.  A leak in a washroom turns into a line down the hall by breakfast.  Right now I'm watching the pump.",
-          "no": "This week it's the wiring.  I can trace a bad connection, but I've about run out of good wire and boards to replace it with."
+          "yes": "The plumbing still keeps me busy, but the roof panels are taking some of the load off the RTGs.  If you want another engineering project, talk to Jenny Forcette.  She's got a few of her own.",
+          "no": {
+            "u_has_var": "evac_maintenance_pump",
+            "type": "mission",
+            "context": "flag",
+            "value": "yes",
+            "yes": "The new pump is holding.  Now I'd like to give the RTGs a little help.  There's a whole roof up there doing nothing.",
+            "no": {
+              "u_has_var": "evac_maintenance_supplies",
+              "type": "mission",
+              "context": "flag",
+              "value": "yes",
+              "yes": "The plumbing.  A blown light can wait.  A leak in a washroom turns into a line down the hall by breakfast.  Right now I'm watching the pump.",
+              "no": "This week it's the wiring.  I can trace a bad connection, but I've about run out of good wire and boards to replace it with."
+            }
+          }
         }
-      }
-    },
-    "responses": [ { "text": "I'll keep an eye out.", "topic": "TALK_NONE" } ]
+      },
+      { "text": "I'll leave you to it.", "topic": "TALK_DONE" }
+    ],
+    "speaker_effect": {
+      "condition": { "not": { "u_has_var": "met_mara_velez", "value": "yes" } },
+      "effect": { "u_add_var": "met_mara_velez", "value": "yes" }
+    }
   },
   {
     "id": "MISSION_EVAC_MAINTENANCE_SUPPLIES",

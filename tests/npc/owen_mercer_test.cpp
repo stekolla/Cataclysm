@@ -43,9 +43,11 @@ TEST_CASE("owen_inline_replies_preserve_discovery", "[npc_talk][refugee_center][
     d.add_topic(root);
     d.initialize_navigation(0);
 
-    SECTION("The introduction appears once and unlocks the regular menu") {
+    SECTION("The introduction appears once and the regular subjects are already available") {
         d.prepare_responses(window, root, true);
         CHECK(window.messages().back().find("I'm Owen Mercer.") != std::string::npos);
+        CHECK(select("Can I ask you about the Refugee Center?").topic.id
+              == "TALK_EVAC_MERCHANT_CENTER");
         CHECK(ask("I heard this was a refugee center.").find("we're full") != std::string::npos);
         d.prepare_responses(window, root, false);
         CHECK(select("Can I ask you about the Refugee Center?").topic.id
@@ -67,7 +69,8 @@ TEST_CASE("owen_inline_replies_preserve_discovery", "[npc_talk][refugee_center][
         CHECK(story.find("I ran a little shop.") != std::string::npos);
         d.prepare_responses(window, center, false);
         CHECK(ask("What's your story?") == story);
-        REQUIRE(d.resume_parent());
+        d.transition_to(select("I'd like to ask about something else.").topic, d.parent_context());
+        REQUIRE(d.topic_stack.back().id == root.id);
     }
 
     SECTION("Stock replies reflect the current trade agreement") {
@@ -83,7 +86,8 @@ TEST_CASE("owen_inline_replies_preserve_discovery", "[npc_talk][refugee_center][
               != std::string::npos);
         const auto restock = ask("When will you have new stuff in stock?");
         CHECK(restock.find("<interval>") == std::string::npos);
-        REQUIRE(d.resume_parent());
+        d.transition_to(select("I'd like to ask about something else.").topic, d.parent_context());
+        REQUIRE(d.topic_stack.back().id == root.id);
     }
 
     SECTION("Outside-world replies stay in the same menu") {
@@ -134,11 +138,12 @@ TEST_CASE("owen_mercer_dialogue", "[data][dialogue]") {
     const auto offers = [&](const std::string& from, const std::string& to) {
         conversation.gen_responses(talk_topic(from));
         return std::ranges::count_if(conversation.responses, [&](const talk_response& response) {
-            return response.success.next_topic.id == to;
+            return !response.reply && response.success.next_topic.id == to;
         });
     };
     const std::string root = "TALK_EVAC_MERCHANT";
     const std::string center = "TALK_EVAC_MERCHANT_CENTER";
+    const std::string stock = "TALK_EVAC_MERCHANT_STOCK";
     const std::string world = "TALK_EVAC_MERCHANT_WORLD";
     const std::string hub = "TALK_EVAC_MERCHANT_HUB01";
     const std::string chemist = "TALK_EVAC_MERCHANT_CABIN_CHEMIST";
@@ -157,19 +162,29 @@ TEST_CASE("owen_mercer_dialogue", "[data][dialogue]") {
         };
     const auto settlements = "Any other settlements nearby?";
     const auto accept = "I could make the delivery for you.";
-    CHECK(offers(root, world) == 0);
+    CHECK(offers(root, world) == 1);
     player.set_value("npctalk_var_met_owen_mercer", "yes");
     CHECK(offers(root, world) == 1);
     CHECK(offers(root, hub) == 0);
     CHECK(offers(world, hub) == 1);
-    reply_contains(hub, accept, "Here's the hard drive.");
+    CHECK(offers(hub, "TALK_NONE") == 2);
+    const auto accepts_delivery = [&](const auto& response) {
+        return response.truetext.translated() == accept && !response.reply
+            && response.success.next_topic.id == "TALK_NONE";
+    };
+    CHECK(std::ranges::count_if(conversation.responses, accepts_delivery) == 1);
     CHECK(offers(root, chemist) == 0);
     CHECK(offers(world, chemist) == 1);
     CHECK(offers(center, ranch) == 0);
+    CHECK(offers(root, "TALK_NONE") == 0);
+    for (const auto& menu : {center, stock, world, std::string("TALK_EVAC_MERCHANT_BEGGARS1")}) {
+        CHECK(offers(menu, "TALK_NONE") == 1);
+    }
 
     SECTION("An accepted delivery cannot be offered or accepted again") {
         player.on_mission_assignment(active_hub_job);
         CHECK(offers(world, hub) == 0);
+        CHECK(offers(hub, "TALK_NONE") == 1);
         reply_contains(world, settlements, "You've got the records");
     }
     SECTION("A completed delivery also closes the offer") {

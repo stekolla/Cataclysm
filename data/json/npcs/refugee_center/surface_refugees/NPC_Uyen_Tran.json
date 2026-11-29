@@ -62,8 +62,16 @@
   },
   {
     "type": "talk_topic",
-    "//": "common talk responses",
-    "id": [ "TALK_REFUGEE_Uyen_1", "TALK_REFUGEE_Uyen_2", "TALK_REFUGEE_Uyen_Background", "TALK_REFUGEE_Uyen_Situation" ],
+    "id": "TALK_REFUGEE_Uyen_1",
+    "dynamic_line": {
+      "u_has_var": "u_met_Uyen_Tran",
+      "type": "general",
+      "context": "meeting",
+      "value": "yes",
+      "yes": [ "Hello again.", "Good to see you're still around.", "Oh, hi." ],
+      "no": "Hi there.  You look new, nice to meet you.  My name's Uyen."
+    },
+    "speaker_effect": { "effect": { "u_add_var": "u_met_Uyen_Tran", "type": "general", "context": "meeting", "value": "yes" } },
     "responses": [
       {
         "text": "I'm trying to put a cleanup crew together to tidy up the back room.  Can you help?",
@@ -79,8 +87,27 @@
         "success": { "topic": "TALK_REFUGEE_Accept_Boris_Mission_1" },
         "failure": { "topic": "TALK_REFUGEE_Refuse_Boris_Mission_1" }
       },
-      { "text": "What's your story?", "topic": "TALK_REFUGEE_Uyen_Background" },
-      { "text": "How are things here?", "topic": "TALK_REFUGEE_Uyen_Situation" },
+      {
+        "text": "What's your story?",
+        "topic": "TALK_REFUGEE_Uyen_Background",
+        "condition": { "not": { "u_has_var": "Uyen_teach", "type": "knowledge", "context": "flag", "value": "yes" } }
+      },
+      {
+        "text": "What's your story?",
+        "condition": { "u_has_var": "Uyen_teach", "type": "knowledge", "context": "flag", "value": "yes" },
+        "reply": "I was a paramedic.  I was there through some of the absolute worst of it, to this day I can't tell you how I made it out.  One thing led to another and I got pushed onto a bus to help take care of a couple people who needed assistance for travel.  Broken arms, that kinda stuff.  I got here early, I was one of the first to arrive.  Then, this woman in processing 'lost' my paperwork while I was busy helping a guy with a bad gash on his head.  If I hadn't made a stink about it, I'd probably be out in the lobby with those poor souls that couldn't get in at all."
+      },
+      {
+        "text": "How are things here?",
+        "reply": {
+          "u_has_var": "evac_maintenance_pump",
+          "type": "mission",
+          "context": "flag",
+          "value": "yes",
+          "yes": "Mara got the water pressure back in the washrooms.  It's easier to keep hands and cuts clean when you can count on the taps.  We're still packed in pretty tight, though.",
+          "no": "We've got it okay, I guess, as long as this doesn't last too long.  The situation is pretty tight, though.  If we're stuck here for too long people are going to start getting a bit stir crazy."
+        }
+      },
       {
         "text": "Could you teach me a bit about first aid?",
         "condition": { "u_has_var": "Uyen_teach", "type": "knowledge", "context": "flag", "value": "yes" },
@@ -91,37 +118,8 @@
         "topic": "TALK_MISSION_LIST",
         "condition": { "not": "has_no_available_mission" }
       },
-      { "text": "What were you saying before?", "topic": "TALK_NONE" },
-      { "text": "Actually I'm just heading out.", "topic": "TALK_DONE" }
+      { "text": "I'm afraid I can't talk right now.", "topic": "TALK_DONE" }
     ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Uyen_1",
-    "dynamic_line": {
-      "u_has_var": "u_met_Uyen_Tran",
-      "type": "general",
-      "context": "meeting",
-      "value": "yes",
-      "yes": [ "Hello again.", "Good to see you're still around.", "Oh, hi." ],
-      "no": "Hi there.  You look new, nice to meet you.  My name's Uyen."
-    },
-    "speaker_effect": { "effect": { "u_add_var": "u_met_Uyen_Tran", "type": "general", "context": "meeting", "value": "yes" } },
-    "responses": [ { "text": "I'm afraid I can't talk right now.", "topic": "TALK_DONE" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Uyen_1_firstmeet",
-    "dynamic_line": "What brings you around here?  We don't see a lot of new faces.",
-    "responses": [
-      { "text": "Just a traveler.  Can I ask you a few things?", "topic": "TALK_REFUGEE_Uyen_2" },
-      { "text": "Actually I'm just heading out.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Uyen_2",
-    "dynamic_line": "I'm always good for a talk.  It gets pretty boring down here."
   },
   {
     "type": "talk_topic",
@@ -129,8 +127,9 @@
     "dynamic_line": "I was a paramedic.  I was there through some of the absolute worst of it, to this day I can't tell you how I made it out.  One thing led to another and I got pushed onto a bus to help take care of a couple people who needed assistance for travel.  Broken arms, that kinda stuff.  I got here early, I was one of the first to arrive.  Then, this woman in processing 'lost' my paperwork while I was busy helping a guy with a bad gash on his head.  If I hadn't made a stink about it, I'd probably be out in the lobby with those poor souls that couldn't get in at all.",
     "responses": [
       { "text": "Could you teach me a bit about first aid?", "topic": "TALK_REFUGEE_Uyen_Teach" },
-      { "text": "What were you saying before?", "topic": "TALK_NONE" }
-    ]
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
@@ -139,21 +138,9 @@
     "speaker_effect": { "effect": { "u_add_var": "Uyen_teach", "type": "knowledge", "context": "flag", "value": "yes" } },
     "responses": [
       { "text": "All right, let's do it!", "topic": "TALK_TRAIN" },
-      { "text": "What were you saying before?", "topic": "TALK_NONE" },
-      { "text": "Actually, I had better go.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_REFUGEE_Uyen_Situation",
-    "dynamic_line": {
-      "u_has_var": "evac_maintenance_pump",
-      "type": "mission",
-      "context": "flag",
-      "value": "yes",
-      "yes": "Mara got the water pressure back in the washrooms.  It's easier to keep hands and cuts clean when you can count on the taps.  We're still packed in pretty tight, though.",
-      "no": "We've got it okay, I guess, as long as this doesn't last too long.  The situation is pretty tight, though.  If we're stuck here for too long people are going to start getting a bit stir crazy."
-    }
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ],
+    "allow_back": true
   },
   {
     "id": "MISSION_REFUGEE_Uyen_1",

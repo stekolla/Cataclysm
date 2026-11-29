@@ -47,30 +47,27 @@
         "condition": { "not": "has_no_available_mission" }
       },
       { "text": "Can I ask about the Refugee Center?", "topic": "TALK_FREE_MERCHANT_STOCKS_CENTER" },
-      { "text": "What were you saying before that?", "topic": "TALK_NONE" },
       { "text": "I'd better get going.  Bye!", "topic": "TALK_DONE" }
     ]
   },
   {
     "type": "talk_topic",
-    "id": [
-      "TALK_FREE_MERCHANT_STOCKS_NEW",
-      "TALK_FREE_MERCHANT_STOCKS_ALL",
-      "TALK_FREE_MERCHANT_STOCKS_BACKGROUND",
-      "TALK_FREE_MERCHANT_STOCKS_FMCN",
-      "TALK_FREE_MERCHANT_STOCKS_REFUGEES",
-      "TALK_FREE_MERCHANT_STOCKS_BEGGARS",
-      "TALK_FREE_MERCHANT_STOCKS_SEALED1",
-      "TALK_FREE_MERCHANT_STOCKS_SEALED2",
-      "TALK_FREE_MERCHANT_STOCKS_RANCH",
-      "TALK_FREE_MERCHANT_STOCKS_Boris_Mission_1"
-    ],
+    "id": [ "TALK_FREE_MERCHANT_STOCKS_Boris_Mission_1" ],
     "responses": [ { "text": "What were we talking about?", "topic": "TALK_NONE" } ]
   },
   {
     "id": "TALK_FREE_MERCHANT_STOCKS",
     "type": "talk_topic",
-    "dynamic_line": "What can I help you with?"
+    "dynamic_line": {
+      "u_has_var": "met_ruth_calder",
+      "value": "yes",
+      "yes": "What can I help you with?",
+      "no": "Ruth Calder. I'm the quartermaster. I look after the food stocks here."
+    },
+    "speaker_effect": {
+      "condition": { "not": { "u_has_var": "met_ruth_calder", "value": "yes" } },
+      "effect": { "u_add_var": "met_ruth_calder", "value": "yes" }
+    }
   },
   {
     "type": "talk_topic",
@@ -95,17 +92,14 @@
       ],
       "response": { "text": "Delivering <topic_item>.", "topic": "TALK_FREE_MERCHANT_STOCKS_SELL" }
     },
-    "responses": [
-      { "text": "That's all for now.  Can we discuss something else?", "topic": "TALK_NONE" },
-      { "text": "That's all for now.  I'd best get going.", "topic": "TALK_DONE" }
-    ]
+    "responses": [ { "text": "That's all for now.", "topic": "TALK_NONE" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_FREE_MERCHANT_STOCKS_SELL",
     "dynamic_line": "<bulk_sale_quote>",
     "responses": [
-      { "text": "Sell them.", "topic": "TALK_DONE", "effect": "u_bulk_sale_accept" },
+      { "text": "Sell them.", "topic": "TALK_NONE", "effect": "u_bulk_sale_accept" },
       { "text": "Maybe later.", "topic": "TALK_NONE" }
     ]
   },
@@ -126,71 +120,17 @@
         "effect": [ { "u_consume_item": "jar_3l_glass", "count": 5 }, { "u_buy_item": "FMCNote" } ],
         "topic": "TALK_FREE_MERCHANT_STOCKS_JARS"
       },
-      { "text": "That's all for now.  Can we discuss something else?", "topic": "TALK_NONE" },
-      { "text": "That's all for now.  I'd best get going.", "topic": "TALK_DONE" }
+      { "text": "That's all for now.", "topic": "TALK_NONE" }
     ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_FREE_MERCHANT_STOCKS_NEW",
-    "dynamic_line": {
-      "gendered_line": "Ruth Calder. I'm the quartermaster. I look after the food stocks here. We lost a lot of supplies in the confusion when we first arrived. We've had some fresh meat and vegetables coming in, but what I really need is food we can keep: cornmeal, jerky, fruit wine, things like that.",
-      "relevant_genders": [ "npc" ]
-    },
-    "responses": [
-      { "text": "Why cornmeal, jerky, and fruit wine?", "topic": "TALK_FREE_MERCHANT_STOCKS_WHY" },
-      {
-        "text": "Okay, but I meant \"who are you\", like, \"what's your story?\"",
-        "topic": "TALK_FREE_MERCHANT_STOCKS_BACKGROUND"
-      }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_FREE_MERCHANT_STOCKS_WHY",
-    "dynamic_line": "They keep, and people can make them from things they find or produce around here. We've had a little help from local farmers and hunters, but we still need more suppliers. I buy the foods we can store at regular rates in Merch and carry any fraction over to your next sale. For general trade or leads on other food production work, ask Owen up front. The folks at Tacoma Ranch are still building up their food supply, too.",
-    "responses": [
-      { "text": "Are you looking to buy anything else?", "topic": "TALK_FREE_MERCHANT_STOCKS_ALL" },
-      { "text": "Very well… let's talk about something else.", "topic": "TALK_NONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_FREE_MERCHANT_STOCKS_BACKGROUND",
-    "dynamic_line": "I ordered food for a college dining hall.  When a delivery fell through, I still had to feed six hundred people before noon.  Here it's the same problem most days, only I can't call the supplier.  Now, if that's all, I've got stock to count."
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_FREE_MERCHANT_STOCKS_ALL",
-    "dynamic_line": "I'm actually accepting a number of different foodstuffs: beer, sugar, flour, smoked meat, smoked fish, dried fruit and vegetables, cooking oil, preservatives like salt and vinegar; and as mentioned before, jerky, cornmeal, and fruit wine."
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_FREE_MERCHANT_STOCKS_FMCN",
-    "dynamic_line": "We call them \"Free Merchant Certified Notes\".  We started signing money almost as soon as we got here as a way of showing it represented actual goods and services we had to trade.  Within a few days we'd organized the system, and now it's been evolving into a form of cash.  Internally they're traded for labor and services in exchange for food rations and other trade goods, but we've been using them with suppliers we regularly trade with as well, those that have faith in us."
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_FREE_MERCHANT_STOCKS_REFUGEES",
-    "dynamic_line": "Yeah, it's a tough situation.  When we started out here nobody was really in charge, and we let more in than we really had capacity to feed and support.  When the dust settled and we'd established a little order, there were still all these people upstairs waiting for a place to live, and no space.  We've set up a little space for them, but it's not ideal."
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_FREE_MERCHANT_STOCKS_BEGGARS",
-    "dynamic_line": {
-      "u_has_var": "beggars_recruited",
-      "type": "general",
-      "context": "recruit",
-      "value": "yes",
-      "yes": "That should take a little pressure off our supplies. I hope they've found somewhere safe.",
-      "no": "There weren't enough beds or supplies when they arrived. We've been letting them stay by the entrance. It's not a good arrangement, but we haven't found a better one."
-    }
   },
   {
     "type": "talk_topic",
     "id": "TALK_FREE_MERCHANT_STOCKS_SEALED1",
     "dynamic_line": "The downstairs section is off limits. There isn't enough room down there as it is. The second bay was a staging area when we first arrived. Things went wrong in there, and we had to seal it. Milton's looking for someone to clear it.",
-    "responses": [ { "text": "What went wrong with your staging area?", "topic": "TALK_FREE_MERCHANT_STOCKS_SEALED1wrong" } ]
+    "responses": [
+      { "text": "What went wrong with your staging area?", "topic": "TALK_FREE_MERCHANT_STOCKS_SEALED1wrong" },
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" }
+    ]
   },
   {
     "type": "talk_topic",
@@ -219,12 +159,10 @@
         "no": "I'm glad you cleared it. It still needs a good deal of cleaning before anyone can use it. I expect the people living up here will have some ideas about what to do with the space."
       }
     },
-    "responses": [ { "text": "What happened in there originally?", "topic": "TALK_FREE_MERCHANT_STOCKS_SEALED1wrong" } ]
-  },
-  {
-    "id": "TALK_FREE_MERCHANT_STOCKS_RANCH",
-    "type": "talk_topic",
-    "dynamic_line": "One of the people evacuated here had a connection to a working ranch, and we helped get him and a crew out there. If they can get it producing reliably, it'll make a real difference to our food supply. I'm not counting on a harvest until they've got one to send us."
+    "responses": [
+      { "text": "What happened in there originally?", "topic": "TALK_FREE_MERCHANT_STOCKS_SEALED1wrong" },
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" }
+    ]
   },
   {
     "id": "TALK_FREE_MERCHANT_STOCKS_Boris_Mission_1",
@@ -344,13 +282,44 @@
     "id": "TALK_FREE_MERCHANT_STOCKS_CENTER",
     "dynamic_line": "What would you like to know?",
     "responses": [
-      { "text": "Who are you?", "topic": "TALK_FREE_MERCHANT_STOCKS_NEW" },
+      {
+        "text": "Who are you?",
+        "reply": {
+          "gendered_line": "Ruth Calder. I'm the quartermaster. I look after the food stocks here. We lost a lot of supplies in the confusion when we first arrived. We've had some fresh meat and vegetables coming in, but what I really need is food we can keep: cornmeal, jerky, fruit wine, things like that.",
+          "relevant_genders": [ "npc" ]
+        }
+      },
+      {
+        "text": "What's your story?",
+        "reply": "I ordered food for a college dining hall.  When a delivery fell through, I still had to feed six hundred people before noon.  Here it's the same problem most days, only I can't call the supplier.  Now, if that's all, I've got stock to count."
+      },
+      {
+        "text": "Why cornmeal, jerky, and fruit wine?",
+        "reply": "They keep, and people can make them from things they find or produce around here. We've had a little help from local farmers and hunters, but we still need more suppliers. I buy the foods we can store at regular rates in Merch and carry any fraction over to your next sale. For general trade or leads on other food production work, ask Owen up front. The folks at Tacoma Ranch are still building up their food supply, too."
+      },
+      {
+        "text": "Are you looking to buy anything else?",
+        "reply": "I'm actually accepting a number of different foodstuffs: beer, sugar, flour, smoked meat, smoked fish, dried fruit and vegetables, cooking oil, preservatives like salt and vinegar; and as mentioned before, jerky, cornmeal, and fruit wine."
+      },
       {
         "text": "What's the deal with this written-on paper money you guys use?",
-        "topic": "TALK_FREE_MERCHANT_STOCKS_FMCN"
+        "reply": "We call them \"Free Merchant Certified Notes\".  We started signing money almost as soon as we got here as a way of showing it represented actual goods and services we had to trade.  Within a few days we'd organized the system, and now it's been evolving into a form of cash.  Internally they're traded for labor and services in exchange for food rations and other trade goods, but we've been using them with suppliers we regularly trade with as well, those that have faith in us."
       },
-      { "text": "The refugees stuck up here seem a bit disgruntled.", "topic": "TALK_FREE_MERCHANT_STOCKS_REFUGEES" },
-      { "text": "What about the people living in the lobby?", "topic": "TALK_FREE_MERCHANT_STOCKS_BEGGARS" },
+      {
+        "text": "The refugees stuck up here seem a bit disgruntled.",
+        "reply": "Yeah, it's a tough situation.  When we started out here nobody was really in charge, and we let more in than we really had capacity to feed and support.  When the dust settled and we'd established a little order, there were still all these people upstairs waiting for a place to live, and no space.  We've set up a little space for them, but it's not ideal."
+      },
+      {
+        "text": "What about the people living in the lobby?",
+        "reply": {
+          "u_has_var": "beggars_recruited",
+          "type": "general",
+          "context": "recruit",
+          "value": "yes",
+          "yes": "That should take a little pressure off our supplies. I hope they've found somewhere safe.",
+          "no": "There weren't enough beds or supplies when they arrived. We've been letting them stay by the entrance. It's not a good arrangement, but we haven't found a better one."
+        }
+      },
       {
         "text": "What's the deal with the closed-off areas of the building?",
         "topic": "TALK_FREE_MERCHANT_STOCKS_SEALED1",
@@ -364,7 +333,7 @@
       {
         "text": "Tell me more about that ranch of yours.",
         "condition": { "u_has_var": "tacoma_started", "type": "knowledge", "context": "flag", "value": "yes" },
-        "topic": "TALK_FREE_MERCHANT_STOCKS_RANCH"
+        "reply": "One of the people evacuated here had a connection to a working ranch, and we helped get him and a crew out there. If they can get it producing reliably, it'll make a real difference to our food supply. I'm not counting on a harvest until they've got one to send us."
       },
       { "text": "Back to the other topics.", "topic": "TALK_NONE" }
     ]

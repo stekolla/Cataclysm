@@ -17,19 +17,24 @@
     "type": "talk_topic",
     "id": "TALK_EVAC_SECURITY_CHIEF",
     "dynamic_line": {
-      "u_has_var": "evac_security_approach",
-      "type": "mission",
-      "context": "flag",
+      "u_has_var": "met_milton_lang",
       "value": "yes",
-      "yes": "The approach has been quieter lately. What do you need?",
-      "no": {
-        "u_has_var": "FMShopkeep_Mission1",
+      "yes": {
+        "u_has_var": "evac_security_approach",
         "type": "mission",
         "context": "flag",
         "value": "yes",
-        "yes": "We've got the back bay under control. What can I do for you?",
-        "no": "Milton Lang.  I run security for the center.  Keep civil and stay out of the sealed bay unless we have business there."
-      }
+        "yes": "The approach has been quieter lately. What do you need?",
+        "no": {
+          "u_has_var": "FMShopkeep_Mission1",
+          "type": "mission",
+          "context": "flag",
+          "value": "yes",
+          "yes": "We've got the back bay under control. What can I do for you?",
+          "no": "Keep civil and stay out of the sealed bay unless we have business there.  What do you need?"
+        }
+      },
+      "no": "Milton Lang.  I run security for the center.  What do you need?"
     },
     "responses": [
       {
@@ -68,22 +73,20 @@
           ]
         }
       },
-      { "text": "How did you end up running security?", "topic": "TALK_EVAC_SECURITY_CHIEF_BACKGROUND" },
-      { "text": "What should I know while I'm here?", "topic": "TALK_EVAC_SECURITY_CHIEF_RULES" },
+      {
+        "text": "How did you end up running security?",
+        "reply": "I worked nights at a distribution warehouse.  Kept track of who came through the loading dock and broke up the odd fight over a parking space.  Here I started taking the shifts nobody wanted.  After we sealed the bay, people started coming to me to see who was on watch.  Eventually I just took over the roster."
+      },
+      {
+        "text": "What should I know while I'm here?",
+        "reply": "Keep the hallways clear, especially near the doors.  If someone gets hurt or starts acting strange, get a guard.  We've had people try to handle it quietly for a friend's sake.  That never ends well."
+      },
       { "text": "I'll let you get back to it.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_EVAC_SECURITY_CHIEF_BACKGROUND",
-    "dynamic_line": "I worked nights at a distribution warehouse.  Kept track of who came through the loading dock and broke up the odd fight over a parking space.  Here I started taking the shifts nobody wanted.  After we sealed the bay, people started coming to me to see who was on watch.  Eventually I just took over the roster.",
-    "responses": [ { "text": "Can I ask you something else?", "topic": "TALK_NONE" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_EVAC_SECURITY_CHIEF_RULES",
-    "dynamic_line": "Keep the hallways clear, especially near the doors.  If someone gets hurt or starts acting strange, get a guard.  We've had people try to handle it quietly for a friend's sake.  That never ends well.",
-    "responses": [ { "text": "Got it.", "topic": "TALK_NONE" } ]
+    ],
+    "speaker_effect": {
+      "condition": { "not": { "u_has_var": "met_milton_lang", "value": "yes" } },
+      "effect": { "u_add_var": "met_milton_lang", "value": "yes" }
+    }
   },
   {
     "id": "MISSION_FREE_MERCHANTS_EVAC_1",
@@ -134,19 +137,19 @@
     "responses": [
       {
         "text": "Here's a two-way radio.",
-        "topic": "TALK_EVAC_SECURITY_RADIO_CHECK_DELIVERY",
         "condition": {
           "and": [ { "u_has_item": "two_way_radio" }, { "not": { "u_compare_var": "evac_security_radios", "op": ">=", "value": 2 } } ]
         },
-        "effect": [ { "u_sell_item": "two_way_radio" }, { "u_adjust_var": "evac_security_radios", "adjustment": 1 } ]
+        "effect": [ { "u_sell_item": "two_way_radio" }, { "u_adjust_var": "evac_security_radios", "adjustment": 1 } ],
+        "topic": "TALK_EVAC_SECURITY_RADIO_CHECK_DELIVERY"
       },
       {
         "text": "Here's a flashlight.",
-        "topic": "TALK_EVAC_SECURITY_RADIO_CHECK_DELIVERY",
         "condition": {
           "and": [ { "u_has_item": "flashlight" }, { "not": { "u_compare_var": "evac_security_flashlights", "op": ">=", "value": 2 } } ]
         },
-        "effect": [ { "u_sell_item": "flashlight" }, { "u_adjust_var": "evac_security_flashlights", "adjustment": 1 } ]
+        "effect": [ { "u_sell_item": "flashlight" }, { "u_adjust_var": "evac_security_flashlights", "adjustment": 1 } ],
+        "topic": "TALK_EVAC_SECURITY_RADIO_CHECK_DELIVERY"
       },
       { "text": "That's all for now.", "topic": "TALK_NONE" }
     ]
