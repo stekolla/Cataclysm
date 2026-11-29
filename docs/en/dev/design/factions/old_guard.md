@@ -1,222 +1,233 @@
 # The Old Guard
 
-**Profile type:** Remnant federal/military institution; scope and unity uncertain  
-**Fidelity:** Sparse established content, substantial design direction  
-**Faction ID:** `old_guard`  
-**Related locations:** Old Guard contacts and outposts; known presence at the Refugee Center  
-**Reviewed against:** `main` at `205a076` (2026-11-28)
+**Profile type:** Surviving federal and military institution, with dispersed commands\
+**Fidelity:** Established in-game material plus agreed narrative direction; institutional details remain incomplete\
+**Faction ID:** `old_guard`\
+**Related locations:** Refugee Center contacts, Necropolis expedition, other regional Old Guard operations\
+**Narrative timeframe:** The player enters the aftermath several weeks after the catastrophic collapse; this is lore guidance, not an engine-calendar requirement.
 
-> **Design status:** This document establishes a working narrative direction, **not** a fully implemented history or command structure. Its central premise follows the intended direction for the faction: military and federal institutional remnants retaining order while adapting to losses and increasingly relying on people without formal military backgrounds. Specific ranks, bases, campaigns, and recruitment policies remain open unless existing content supports them.
+> **Design intent:** The Old Guard regards itself as the legitimate continuation of the United States federal government. Its personnel, commands, and practices are not homogeneous. Player-facing stories concern the Old Guard **in the local region**, not control of the institution nationally. Preserve uncertainty about distant leadership, its real capabilities, and its eventual fate.
 
 ## Identity
 
-The Old Guard is what remains of federal authority after the Cataclysm. It retains people trained to operate within military or government institutions, along with some of their procedures, equipment, records, and sense of obligation. It wants to preserve organized security and continuity in a world where the infrastructure that once made those things possible has largely failed.
+The Old Guard comprises surviving personnel, assets, and relationships inherited from federal and military institutions. It did not form from scratch after the Cataclysm. Its members inherited ranks, obligations, procedures, training, equipment, and a conviction that government authority does not simply cease to exist because its ability to function has been devastated.
 
-Its defining contradiction is **inherited institutional responsibility versus radically diminished practical capacity**. Command, discipline, and planning still have value. Yet the Old Guard may lack functioning supply chains, reliable communications, sufficient trained personnel, and the ability to enforce decisions far beyond a protected site.
+**Its institutional starting position is continuity:** the Old Guard considers itself the legitimate surviving federal government, or part of that government's continuing structure. This is the organization's claim to authority, not a guarantee that every detachment agrees about its meaning or that civilians recognize it in practice.
 
-The Old Guard should feel meaningfully more military and institutional than Tacoma or the Free Merchants. It should also feel like a group of human survivors forced to improvise. Its professional culture is an asset, a constraint, and a subject of disagreement.
+The defining tension is **inherited authority and responsibility versus greatly diminished capacity**. The Old Guard may have capable soldiers and functioning equipment while lacking dependable communications, replacement personnel, fuel, supplies, transport, and the civilian institutions on which military operations once depended. It must adapt to survive, yet its members disagree about which adaptations preserve their duty and which undermine it.
 
-## Established foundation - what the game actually supports
+Its institutional scale distinguishes it from the Free Merchants and Tacoma. The player can become important to a regional command and its neighboring communities without determining the fate of the Old Guard as a whole.
 
-| Established content | Evidence and limit of the claim |
-| --- | --- |
-| The Old Guard is described as the remains of the federal government. | [`old_guard` faction definition](../../../../../data/json/npcs/factions.json). This does **not** establish who commands it nationwide or how much territory it controls. |
-| Patrols of soldiers have been observed operating under its banner; the extent of its strength is unknown. | Same faction description. Do not invent a comprehensive order of battle from this. |
-| The Old Guard has at least some capacity to assign duties to a civilian medical professional. | The `science_rep` doctor at the Refugee Center says the Old Guard drafted him to screen arrivals for infection risk. This is the doctor's account of his own experience, not proof of a uniform recruitment policy. |
-| This doctor is interested in reports about unusual undead and mutations and pursues medical/scientific information. | [Old Guard doctor dialogue and missions](../../../../../data/json/npcs/refugee_center/surface_staff/NPC_old_guard_doctor.json). His interests need not represent the entire faction's strategy. |
-| The Old Guard was involved in supporting Tacoma's defensible site. | [Tacoma character bible](../tacoma_characters.md). The kind and duration of this involvement are not fully specified. |
-| Old Guard and Free Merchant faction relations are defined and are not simply identical memberships. | [`factions.json`](../../../../../data/json/npcs/factions.json). JSON relations define game behavior, not a complete diplomatic history. |
+## Established foundation
 
-**Important uncertainty:** Existing content does not conclusively establish a single intact federal command, standardized rank structure across all remnants, the legal authority of particular officers, or complete control of any region. It also does not automatically establish that every isolated government or scientific group (including Hub 01) answers to the Old Guard.
+The evidence below describes **existing game content**, including statements made by NPCs. A character's report about distant events establishes what that character says or believes, not necessarily an independently verified world fact.
 
-## Origins and membership
+| Existing evidence                                                                                                                                                                                                       | Source and interpretation                                                                                                                                                                                                                                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Old Guard is identified as the remains of the federal government; soldiers patrol under its banner, while its total strength is unknown.                                                                            | [`old_guard` faction definition](../../../../../data/json/npcs/factions.json). This does not define a nationwide command structure or exact force size.                                                                                                                                                                                                 |
+| A regional federal liaison says the government was not entirely destroyed and that he coordinates civilian and militia support for military operations.                                                                 | [Old Guard representative](../../../../../data/json/npcs/refugee_center/surface_visitors/NPC_old_guard_representative.json). This is a local representative describing his assignment and institutional understanding.                                                                                                                                  |
+| The liaison describes severely degraded communications between regional commands and identifies the **2nd Fleet** as a major surviving center of operations, with military and civilian vessels off the Atlantic coast. | Same dialogue. Preserve the reported existence and significance of the fleet in the setting, but do not treat every statement about its composition, reach, or policies as verified knowledge available to every character.                                                                                                                             |
+| The liaison reports that he was conscripted and describes instances of the Old Guard compelling civilians to surrender needed resources.                                                                                | Same dialogue. This establishes an existing account of coercive authority, not a universal practice adopted by all commands.                                                                                                                                                                                                                            |
+| A doctor at the Refugee Center says he was drafted by the Old Guard to screen arrivals for possible infection.                                                                                                          | [Old Guard doctor](../../../../../data/json/npcs/refugee_center/surface_staff/NPC_old_guard_doctor.json). His professional interests in unusual mutations are his own; they are not automatically national Old Guard policy.                                                                                                                            |
+| A military expedition at the Necropolis is attempting to secure a damaged underground facility and restore systems for potential regional use.                                                                          | [Necropolis captain](../../../../../data/json/npcs/necropolis/NPC_Old_Guard_Captain.json) and [communications specialist](../../../../../data/json/npcs/necropolis/NPC_Old_Guard_Commo.json). The captain describes entering with approximately two dozen personnel and hopes of establishing a base; those are his account and operational intentions. |
+| The Old Guard cooperates with the Free Merchants on regional security and receives personnel and supplies in return.                                                                                                    | [Old Guard liaison](../../../../../data/json/npcs/refugee_center/surface_visitors/NPC_old_guard_representative.json). Specific reciprocal obligations remain context-dependent.                                                                                                                                                                         |
+| The Old Guard supported the establishment of a defensible site at Tacoma.                                                                                                                                               | [Tacoma character bible](../tacoma_characters.md). This does not imply that Tacoma is under permanent military rule.                                                                                                                                                                                                                                    |
+| The Old Guard is hostile to Hell's Raiders in faction relations and existing missions.                                                                                                                                  | [`factions.json`](../../../../../data/json/npcs/factions.json) and [liaison missions](../../../../../data/json/npcs/refugee_center/surface_visitors/NPC_old_guard_representative.json).                                                                                                                                                                 |
 
-### Pre-Cataclysm foundation - design direction
+**Limits of the evidence:** The sources do not establish the current nationwide hierarchy, the actual reach or condition of the 2nd Fleet, uniform recruitment or requisition policies, the full set of surviving federal institutions, or uninterrupted control over any territory. Nor do they make every former government scientist or secured laboratory part of the Old Guard.
 
-The Old Guard's identity should originate in surviving personnel and institutions connected to the federal government and military. Some members had legitimate operational roles before the collapse. They may retain training, uniforms, habits, records, and the expectation that orders come through a chain of command.
+## Origins, history, and membership
 
-Unlike a newly formed militia, this organization begins with a preexisting conception of authority and professional duty. Unlike a functioning pre-Cataclysm military, it can no longer take personnel replacement, fuel, ammunition, medical support, or communications for granted.
+### Continuity through the collapse
 
-### Who is there now - design direction
+**Design direction:** Some commands, facilities, and personnel survive in recognizable organizational form. Others are cut off, depleted, dispersed, or reunited with unfamiliar survivors. At the narrative start, only several weeks have passed since the catastrophic collapse, but the Old Guard's knowledge, practices, facilities, and internal relationships can predate it by years or decades.
 
-A plausible Old Guard population includes several overlapping cohorts:
+This allows a regional detachment to be professional and organized without requiring it to have built a new military from nothing in a few weeks. It also allows different commands to have experienced radically different losses and adaptations.
 
-| Background | Likely contribution | Plausible motive or friction |
-| --- | --- | --- |
-| Career officer or government commander | Planning, priorities, coordination, command decisions | Preserving authority and standards without reliable information or resources. |
-| Veteran enlisted soldier or NCO | Fieldcraft, unit discipline, training, practical leadership | Protecting subordinates while executing orders that may not fit present conditions. |
-| Military logistical or maintenance specialist | Vehicle repair, stores, medical logistics, communications | Knows how much of the old system depended on supplies that no longer arrive. |
-| Career civil servant or administrator | Records, allocation, continuity, procedural knowledge | Tries to make legitimate, auditable decisions when normal institutions have collapsed. |
-| Civilian doctor, engineer, or technician attached to the organization | Expertise unavailable inside the remaining force | May resent military authority or appreciate its protection, while still wanting professional discretion. |
-| Recent civilian recruit | Labor, local knowledge, transport, security, specialized civilian skills | Learning unfamiliar rules; may prioritize hometown and family over abstract institutional goals. |
-| Local auxiliary or occasional contractor | Guides, intelligence, scavenging, supply, temporary work | Cooperates for practical reasons without treating themselves as a soldier. |
+Do not equate surviving the catastrophe with maintaining a functioning nationwide government. The institution's **claim** of continuity may extend much farther than its operational capacity.
 
-These are **character sources, not required NPC roster slots**. An isolated post may contain only a few of them. A person in civilian clothes may be more committed to the institution than someone in uniform. A veteran may favor improvisation; a new recruit may prefer strict rules because they offer predictability.
+### People within and around the organization
 
-### Recruitment, consent, and belonging
+A plausible Old Guard population includes several overlapping groups. These are sources for characters, **not** mandatory roster categories or fixed political camps.
 
-**Established:** At least one doctor describes being drafted into an Old Guard assignment.
+| Background                        | Experience they bring                                                          | Possible concerns and motivations                                                                     |
+| --------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Career officers                   | Command, planning, coordination, institutional expectations                    | Carrying out a duty without reliable orders; protecting a command's legitimacy and people             |
+| Enlisted soldiers and NCOs        | Field operations, training, unit discipline, practical leadership              | Squad loyalty, exhaustion, mission risk, distrust of unrealistic plans                                |
+| Military support personnel        | Logistics, communications, maintenance, medicine, administration               | Keeping systems functioning after their supply chains and specialist teams disappear                  |
+| Civilian federal employees        | Emergency management, records, technical work, public administration           | Maintaining public service and lawful process without normal civilian institutions                    |
+| Attached civilian specialists     | Medicine, engineering, agriculture, transport, communications, local knowledge | Professional autonomy, safety, fairness, and the terms of their assignment                            |
+| Recent volunteers and recruits    | Civilian expertise, labor, local ties, additional manpower                     | Finding security or purpose; learning military routines; divided loyalty to family and community      |
+| Conscripted personnel             | Skills or labor a command considers necessary                                  | Unequal power, resentment, reluctant commitment, or growing identification with their colleagues      |
+| Contractors and local auxiliaries | Reconnaissance, trading, recovery, guides, specialist services                 | Cooperation for compensation, protection, relationships, or shared objectives without full membership |
 
-**Design direction:** Personnel losses and missing specialist skills pressure the group to recruit, attach, or compel civilians into roles formerly filled by trained personnel. Different local commanders might handle this differently. The range of voluntary enlistment, practical contracts, emergency conscription, and informal cooperation is narratively useful but **not yet a single canonical recruitment policy**.
+**Recruitment and coercion:** Existing dialogue establishes instances of conscription and compulsory requisition. Future content should neither erase those practices nor assume they are uniform across the institution. Distinguish formal enlistment, voluntary cooperation, employment, emergency attachment, and involuntary service whenever the difference matters to a character.
 
-This creates two distinct questions for characters: *What duty do I accept?* and *Who has the right to assign it?* Do not resolve either by declaring that every recruit loves the Old Guard or every veteran despises civilians.
+A professional soldier need not be doctrinaire. A civilian recruit may become a strong believer in federal continuity. A drafted specialist may remain loyal to colleagues while questioning the authority of the command. Characters should be defined by their experiences, obligations, relationships, and judgments rather than by a faction-wide personality.
 
-## Goals and immediate circumstances
+## Purpose, goals, and constraints
 
-### Immediate priorities - design direction
+### Institutional purpose
 
-1. Keep remaining personnel alive and functioning.
-2. Secure defensible sites, equipment, routes, supplies, and communications.
-3. Maintain training, basic discipline, and some reliable process for making decisions.
-4. Gather intelligence on threats that ordinary civilian settlements cannot easily assess.
-5. Preserve useful records and technical knowledge, especially where they affect security and public health.
+**Agreed design direction:** The Old Guard seeks to preserve legitimate federal authority, organized security, and the capacity to restore functioning government and public services. Different personnel disagree about how that responsibility should be interpreted and what can realistically be achieved.
 
-These priorities can compete. Sending experienced troops to secure a distant installation may expose a local community; keeping troops home may mean losing the only chance to recover critical equipment.
+The faction's broader purpose does not require the profile to specify a national restoration plan, a single supreme leader, or an inevitable political outcome.
 
-### Longer-term aims - design direction
+### Regional priorities
 
-The organization should want some form of functioning authority and coordination to survive the emergency, potentially including renewed government services and territorial security. Its members may disagree about how restoration works, whether old command remains legitimate, and whether an emergency structure should become permanent.
+Regional commands may need to:
 
-Do **not** preordain a successful restoration of the federal government, declare a single recognized leader, or assume the player must become an Old Guard operative. Those are major future design decisions.
+- Protect surviving personnel and civilians while securing defensible positions and routes.
+- Recover and maintain scarce equipment, fuel, ammunition, medicine, communications, and transport.
+- Establish reliable intelligence on local threats and the condition of nearby installations.
+- Coordinate with civilian communities for supplies, information, skills, shelter, and assistance.
+- Train and integrate people who lack formal military experience.
+- Reconnect with other commands where feasible, while planning for continued isolation.
 
-### Material reality
+These priorities compete for manpower, resources, time, and public confidence. Competence does not eliminate scarcity. Even a well-led military operation may depend on a civilian mechanic, a farmer, or a salvager.
 
-A former military background supplies training and access to some specialized equipment. It does not magically replenish stores, repair vehicles, power radios, or feed troops. Even a disciplined operation depends on civilian agriculture, salvage, medical care, transport, and outside information.
+### Institutional diversity
 
-As a result, the Old Guard can be **competent but constrained**. Its people may work hard to keep vehicles, uniforms, communications, and procedures serviceable because these are some of the few remaining advantages they can protect.
+**No single Old Guard location should stand in for the entire faction.** Commands may differ in resources, leadership, communication, personnel, local conditions, and interpretation of orders. Some retain a recognizably formal structure. Others rely heavily on local improvisation. Cooperation or abuse by one command is not automatically evidence of identical practice elsewhere.
 
-## Authority, culture, and institutional tensions
+The 2nd Fleet and other distant centers of power belong to the broader setting. They can be discussed through partial reports, orders, rumors, and indirect consequences, but their activities are not extensions of the player's regional progression track.
 
-### Why orders are followed
+## Authority, governance, and culture
 
-**Design direction:** Rank and formal procedures still matter, but legitimacy may increasingly depend on a leader's competence, fair treatment, local relationships, and ability to protect people. A small isolated detachment may behave differently from a better-supplied command post.
+### Formal authority and practical legitimacy
 
-Officers may preserve customs that genuinely prevent dangerous mistakes. They may also demand paperwork or control mechanisms that no longer fit the situation. Both should emerge from character and circumstances, not a one-note joke about bureaucracy.
+The Old Guard begins with the institutional assumption that federal authority remains valid. Ranks and orders matter. So do regulations, legal responsibilities, and established procedures. However, the ability to exercise authority depends increasingly on local competence, resources, cooperation, and the confidence of those affected.
 
-### Core tensions
+This distinction creates multiple credible positions:
 
-| Tension | Legitimate concerns on different sides | Story consequence |
-| --- | --- | --- |
-| Discipline versus improvisation | Standard procedures reduce error and preserve safety; unconventional repairs and decisions may be the only viable option. | A commander, maintainer, and attached civilian reach different assessments of risk. |
-| Chain of command versus local judgment | Coordination needs clear responsibility; distant orders may depend on outdated information. | Units must decide what to do when communications fail. |
-| Institutional authority versus public consent | Order can protect vulnerable people; claims of authority require credibility and may become coercive. | Civilians cooperate, negotiate, protest, or avoid contact for intelligible reasons. |
-| Force protection versus civilian protection | Trained troops are irreplaceable; outside communities need help now. | Leaders must choose which risks to assume and who bears them. |
-| Experienced personnel versus new recruits | Veterans know how to work as a unit; recruits may possess indispensable local or technical knowledge. | Training, mentoring, resentment, and mutual respect become possible. |
-| Long-range recovery versus today's supplies | Archives, infrastructure, and communication matter for the future; food, medicine, and fuel matter today. | Different departments fight for scarce resources without necessarily acting maliciously. |
+- **Institutional continuity:** Established authority and procedure prevent fragmentation and must be preserved.
+- **Practical adaptation:** Unworkable procedures and missing chains of support must be changed if the institution is to survive.
+- **Civilian legitimacy:** Protection and responsible treatment of civilians are essential to the institution's claim to govern.
+- **Emergency necessity:** Exceptional threats and shortages can justify extraordinary measures, including measures that others regard as coercive or unacceptable.
 
-Don't force each tension into a moral dilemma. Many situations should resolve through ordinary competence, shared work, or humor. Some actual abuses of authority may be culpable rather than an evenly balanced disagreement.
+These positions are **pressures and perspectives**, not predetermined political parties. One person may hold several simultaneously or change their judgment as circumstances change. Adaptation can be an expression of institutional loyalty, not necessarily rebellion.
 
-### Organizational habits and language
+### Internal tensions
 
-Members may use military terminology, ranks, checklists, radio procedure, watch rotations, incident reports, and briefings where their experience makes those natural. However:
+| Tension                                     | Why it arises                                                                                            | What it can reveal about characters                                         |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Authority versus consent                    | Commands claim jurisdiction over people and resources they may not be able to protect.                   | Different beliefs about duty, legitimacy, coercion, and mutual obligation   |
+| Discipline versus improvisation             | Standard procedures prevent mistakes; unavailable equipment or staff makes them difficult to follow.     | Whether someone recognizes the purpose of rules or only their form          |
+| National orders versus local judgment       | Communications are unreliable, and distant assumptions may be wrong.                                     | Responsibility when no superior can be reached                              |
+| Professionals versus newcomers              | Military experience and civilian expertise do not map neatly onto authority or competence.               | Mentorship, resentment, trust, shared responsibility, prejudice, or respect |
+| Force protection versus civilian needs      | Trained personnel are difficult to replace, while nearby communities face immediate danger.              | What risks leaders ask others to bear and for whose benefit                 |
+| Restoration versus immediate survival       | Reconnecting facilities and institutions consumes resources needed for food, medicine, and security now. | Differences in planning horizons rather than simple selfishness             |
+| Local identity versus institutional loyalty | Units develop relationships with the communities and personnel who sustain them.                         | Conflicting obligations that need not become disloyalty or mutiny           |
 
-- Avoid giving every member the same clipped military voice.
-- Let officers speak differently from mechanics, drafted medics, and local recruits.
-- Keep technical speech specific to expertise; soldiers are not experts in every subject.
-- Do not use jargon when it makes basic dialogue less comprehensible to the player.
-- Show off-duty identity: jokes, fatigue, homesickness, civilian interests, bonds, and private doubts.
+Avoid automatic moral symmetry: coercion or mistreatment can be wrong even when its perpetrator cites genuine shortages. Equally, do not assume every demand for discipline is abusive or every improvised approach is wise.
 
-A character can be loyal to their squad while questioning the institution. Another can believe deeply in the institution without being competent in combat. Both belong in the population.
+### Everyday culture
 
-## External relationships
+Professional habits should be recognizable where relevant: watch schedules, radio protocol, briefings, accountability for equipment, maintenance logs, rank, and risk assessment. Show their practical value as well as the problems caused by damaged communications and supply chains.
 
-### Civilian settlements
+Military affiliation does not erase personal identity. Soldiers, civilian employees, volunteers, and conscripts retain hobbies, humor, grief, friendships, family obligations, fears, and different ways of speaking. An NCO may care more about a missing soldier than a mission report. An administrator may take public service more seriously than any uniformed officer. A mechanic may be proud of keeping a vehicle running and exhausted by the effort.
 
-**Design direction:** Settlements may welcome security assistance while resisting interference in local governance or resource allocation. The Old Guard may prefer predictable partners and safe routes, yet have insufficient manpower to protect everyone.
+Do not use one clipped, jargon-heavy voice for all members or make technical expertise universal to anyone in uniform.
 
-**Tacoma:** It has benefited from Old Guard support for a defensible site. Do not extend that into current military rule over Tacoma without an explicit new decision.
+## Relations with other groups
 
-### Free Merchants
+### Free Merchants and the Refugee Center
 
-**Established:** The two factions have separate definitions and non-hostile but not fully shared relationships. The Free Merchants are a valuable commercial organization, not simply a military supply branch.
+**Established:** The regional Old Guard and Free Merchants cooperate in security and the exchange of personnel and supplies. They remain distinct organizations with different sources of authority.
 
-**Design direction:** They may exchange supplies, information, protection, or access while disagreeing over price, obligations, freedom of movement, and military priorities. Neither should automatically dominate the other.
+**Design direction:** Cooperation can be both necessary and contested. The Old Guard may see protection of supply routes as a public duty or operational necessity. Free Merchant personnel may expect negotiation and reciprocal benefit. Neither group should be written as an automatic subordinate of the other, and a local arrangement does not establish nationwide policy.
 
-### Grey Moose Militia and other local defense groups
+### Tacoma and other civilian communities
 
-**Proposal / future area:** A volunteer defense organization could contrast local consent and community loyalty with inherited federal authority. That may produce cooperation as easily as rivalry. Do not assume an active Old Guard-Militia war or a formal treaty; neither is established here.
+**Established:** Old Guard support contributed to Tacoma's defensible site. **Open:** The exact continuing military obligations, if any, are not defined.
 
-### Scientists and other government remnants
+Civilian communities can welcome competent protection and reject intrusive demands. Individual Old Guard members may form genuine local ties while holding differing views about the authority of their command. Do not turn regional assistance into military ownership of every settlement.
 
-The doctor's research interests and other government-looking locations should not cause every technical project to be assigned to the Old Guard. Determine organizational membership from actual NPC and quest evidence. An apparent military connection, old insignia, or rumor is not sufficient to establish command authority.
+### Local defense groups and militias
 
-## Designing Old Guard NPCs
+**Design opportunity:** A locally organized militia may emphasize accountability to its own community, whereas the Old Guard claims continuity with federal authority. Their interests can overlap in security and diverge over command, recruitment, equipment, and jurisdiction. Cooperation, rivalry, or mixed relations should arise from future established content, not be presumed here.
 
-Build a person before writing a rank or a mission. Ask what they did before the collapse, how their training transfers, what they value, what they are trying to protect, and which colleagues they rely on.
+### Scientific and other surviving institutions
 
-### Illustrative three-person pattern - not an established location
+A surviving laboratory, federal installation, or scientific employee is not automatically under Old Guard command. Establish affiliations through actual dialogue, records, missions, or approved narrative decisions. A character's assumptions about another group's origins can be mistaken.
 
-Suppose a small post must restore communications.
+### Distant Old Guard commands
 
-**The officer** was trained to coordinate several units. She wants a dependable radio network and insists on confirming equipment compatibility before risking personnel on a recovery mission. She may be correct about safety and wrong about which tools remain available.
+The 2nd Fleet and other reported centers of power provide context for a larger surviving institution. Their existence does not make them directly accessible, subordinate to the regional command, or responsive to player choices. Orders or intelligence from elsewhere can introduce opportunities and constraints without requiring the player to reshape national leadership.
 
-**The veteran NCO** knows his troops are exhausted and wants to avoid losing anyone over a piece of hardware. He understands the need for communication but distrusts plans that assume a functioning convoy or rescue force.
+## Player experience and regional agency
 
-**The civilian technician** previously maintained commercial telecommunications equipment. She knows how to jury-rig an antenna from available materials but resents being treated as an untrained recruit simply because she has never worn a uniform.
+### The scale of the player's influence
 
-Their disagreement can produce a real decision about equipment, risk, and work. It need not produce a treason plot, bureaucratic villain, or automatic shootout. One outcome might simply be a working radio and mutual respect.
+**Agreed design constraint:** The player may become influential within the **regional Old Guard presence**. The player does not control the Old Guard nationally, dictate policy for distant commands, replace its central leadership, or determine the fate of the federal government.
 
-This example is a **design pattern**, not permission to add these three NPCs or this quest anywhere without a separate content specification.
+Within the region, the player's actions should matter. Depending on future stories, they may influence:
 
-### Non-quest life
+- The effectiveness of local operations, facilities, communications, and supply arrangements.
+- Relationships between a regional command and surrounding civilian communities.
+- How local leaders balance institutional procedure with adaptation to present conditions.
+- The opportunities, treatment, and responsibilities of volunteers, civilians, and new recruits.
+- Which local priorities, approaches, or people acquire influence.
 
-Old Guard members should still have personal stories and ordinary concerns: a mechanic proud of keeping an ancient vehicle running, a recruit studying field manuals, a medic who prefers talking to patients, a career soldier missing family routines, or an administrator trying to find paper for reports. Such details make the organization inhabited rather than an endless sequence of military jobs.
+These are **possible forms of agency**, not a commitment to particular quest branches, leaders, or endings. A regional command may improve substantially while other Old Guard units remain unchanged or behave differently.
 
-### Knowledge boundaries
+### Player's first impression
 
-Most personnel know their assignment, local conditions, and limited reports from elsewhere. They do not necessarily know the full history of the Cataclysm, the whereabouts of central government leadership, the real strength of the Old Guard, or the outcome of events at other sites. A character may confidently claim these things, but the writing must treat that as *their claim* unless independently established.
+Old Guard contacts and installations should convey professional training, recognizable organizational practices, and access to specialized equipment or information. Their limitations should also be evident: exhausted people, shortages, incomplete orders, damaged infrastructure, and difficult decisions.
 
-## Gameplay and faction-story direction
+The player may encounter a liaison, an isolated detachment, a military expedition, a conscripted civilian, or a functioning outpost. These should feel connected by institutional origins without behaving as a uniform set of NPCs.
 
-### Player's first encounter
+### Suitable story material
 
-**Design direction:** Players should notice professional organization, recognizable procedures, and a different relationship to dangerous equipment and information than at civilian settlements. They should also see signs that this organization is operating under severe strain.
+- Recovering intelligence, supplies, or equipment where military expertise gives context to the risks.
+- Restoring communications or securing an installation that could improve regional capacity.
+- Negotiating cooperation with civilian settlements while confronting questions of obligation and authority.
+- Exploring friction and camaraderie among veterans, support staff, recruits, and attached civilians.
+- Deciding how a local operation responds when standing orders no longer fit its circumstances.
+- Personal stories about loss, fatigue, pride, family, competence, and ordinary life beyond duty.
 
-An Old Guard site may be a useful source of military operations, training, technical intelligence, secure access, or equipment. A large garrison can support complex stories. An isolated contact might have only one meaningful lead and a short personal conversation.
+Not every story must be an institutional crisis. Some can be direct military assignments with worthwhile exploration, a useful reward, and a credible reason for the request. Others can be small character stories with no larger political consequence.
 
-### Suitable experiences
+### Character design example — proposal, not established content
 
-- Recover supplies or intelligence from dangerous places where military expertise helps interpret what is found.
-- Help a post solve a practical maintenance or communications problem.
-- Encounter different expectations between veterans, support staff, and new civilian personnel.
-- Observe how security decisions affect neighboring civilian communities.
-- Learn about pre-Cataclysm institutions through records and imperfect recollections.
-- Earn specialized access or equipment commensurate with risk and the player's contribution.
+An isolated communications post has an experienced officer, a veteran NCO, and a recently attached civilian radio technician. The officer wants reliable contact with neighboring commands; the NCO worries that a recovery mission would cost the unit its last trained personnel; the technician proposes an improvised local solution but resents being dismissed for lacking military credentials.
 
-These are **design possibilities**, not mandatory quests. A simple military retrieval mission is acceptable if it delivers a worthwhile location, challenge, and reward. Don't add political intrigue to every job.
+These characters have defensible perspectives shaped by experience and obligation. Resolving their disagreement might improve communications and relationships without changing the Old Guard elsewhere. This is an example of **how to derive local stories**, not an approved new post, roster, or quest.
 
-### Longer-term development
+## Characterization and design boundaries
 
-**Design direction:** Cooperation could make some detachments more capable or better connected, while tension over authority and scarce resources remains believable. Changes should be visible through secured sites, functioning services, new information, equipment, relationships, or operational opportunities - not through a mandatory faction-allegiance system invented for one storyline.
+- **Do not homogenize the institution.** Commands and personnel vary in resources, practices, priorities, values, and willingness to cooperate.
+- **Do not imply that player actions change national policy.** Regional successes and leadership decisions remain regional unless a separate future story deliberately establishes broader effects.
+- **Do not treat the 2nd Fleet as the player's faction headquarters.** Distant centers of power should retain independent existence and agency.
+- **Do not erase the organization's claim to federal authority.** That claim is foundational even when particular characters contest or reinterpret it.
+- **Do not equate the claim with effective control.** Legitimate authority, asserted authority, and practical control are different things.
+- **Do not write every veteran as rigid or every civilian recruit as inept.** Expertise, judgment, and character vary independently of rank and origin.
+- **Do not sanitize or universalize coercion.** Existing content acknowledges conscription and requisition; their legitimacy and prevalence are not settled for all commands.
+- **Do not make every military or scientific site an Old Guard possession.** Affiliations require evidence.
+- **Do not require enlistment for every interaction.** Contractors, civilians, traders, and independent survivors can have meaningful regional relationships with the Old Guard.
+- **Do not predetermine national restoration, regional secession, leadership replacement, or faction collapse.** Those are future story choices, not premises of this guide.
 
-## Characterization and design constraints
+## Open questions
 
-- **Do not portray every Old Guard NPC as a rigid career soldier.** Civilian professionals and recruits can belong or be attached to its operations.
-- **Do not portray every veteran as a bully or obstructionist.** Training, discipline, and risk management frequently matter.
-- **Do not portray every new recruit as inept.** Civilian expertise can exceed military expertise in relevant tasks.
-- **Do not confuse claimed legitimacy with actual control.** Avoid inventing nationwide command, large standing armies, or unbroken supply chains.
-- **Do not make the Old Guard the automatic antagonist of every independent settlement.** Security cooperation and political disagreement can coexist.
-- **Do not make the Old Guard the source of every military, laboratory, or government-related discovery.** Establish organizational ties through evidence.
-- **Do not require the player to enlist to interact with every site.** The game remains an open-world sandbox.
-- **Do not force every story into a chain-of-command crisis.** Personal life, ordinary repairs, camaraderie, and exploration matter too.
+These are intentionally unresolved. Future work should answer only what a specific faction, location, or story design actually needs.
 
-## Open questions requiring later design decisions
+1. What is the practical command relationship between regional detachments and distant Old Guard centers of power?
+2. How consistent are regional policies on recruitment, conscription, requisition, and civilian jurisdiction?
+3. How do different Old Guard units interpret their obligations toward neighboring independent communities?
+4. What regional personalities and working relationships should become central to future stories?
+5. What operational capabilities and relationships could change visibly through player involvement?
+6. Which reports about the 2nd Fleet or other distant operations are reliable, incomplete, or intentionally misleading?
 
-1. Which federal and military organizations actually survived, and how coherent are their present command relationships?
-2. Which Old Guard sites are operational, isolated, abandoned, or in contact with one another?
-3. What is the range of recruitment practices, including voluntary service, employment, and conscription? Does it vary by commander and location?
-4. What authority does the Old Guard claim over civilians, and what authority can it actually exercise?
-5. What do ordinary Old Guard members know or believe about the surviving federal government?
-6. What formal ties, if any, exist with Hub 01, specific scientific groups, and local defense organizations?
-7. How should its larger story develop without turning every location into a political allegiance choice or implying a canonical ending?
-
-Future implementation plans should answer only the questions necessary for their scope, and record the answers explicitly rather than relying on the coding agent's assumptions.
+**Do not answer these through offhand dialogue or an implementation agent's assumptions.** Establish consequential details when a relevant story is designed and approved.
 
 ## Related sources
 
 - [`old_guard` faction definition](../../../../../data/json/npcs/factions.json)
+- [Regional Old Guard liaison and missions](../../../../../data/json/npcs/refugee_center/surface_visitors/NPC_old_guard_representative.json)
 - [Old Guard doctor at the Refugee Center](../../../../../data/json/npcs/refugee_center/surface_staff/NPC_old_guard_doctor.json)
+- [Necropolis captain and expedition](../../../../../data/json/npcs/necropolis/NPC_Old_Guard_Captain.json)
+- [Necropolis communications specialist](../../../../../data/json/npcs/necropolis/NPC_Old_Guard_Commo.json)
 - [Tacoma character bible](../tacoma_characters.md)
-- [Faction and character design](../faction_and_character_design.md)
+- [Faction and character design guide](../faction_and_character_design.md)
 - [Regional faction and settlement roles](../factions_and_settlements.md)
-- [Game lore, including provisional material](../../../game/lore/factions.md)
+- [World lore, including provisional material](../../../game/lore/factions.md)
