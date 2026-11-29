@@ -4,12 +4,34 @@
 #include "input.h"
 #include "item.h"
 #include "json.h"
+#include "mission.h"
 #include "npc.h"
 #include "string_formatter.h"
 #include "type_id.h"
 
 #include <sstream>
 #include <string>
+
+/// Loads a local mission and checks that acceptance delivers its advice without extra questions.
+TEST_CASE("dialogue_mission_acceptance_includes_advice", "[data][npc_talk]") {
+    auto input = std::istringstream(R"({"type_id":"MISSION_TEST_TURN_IN_KILL"})");
+    auto json = JsonIn(input);
+    auto quest = mission();
+    quest.deserialize(json);
+    auto speaker = avatar();
+    auto listener = npc();
+    listener.chatbin.mission_selected = &quest;
+    auto d = dialogue();
+    d.alpha = &speaker;
+    d.beta = &listener;
+    const auto accepted = talk_topic("TALK_MISSION_ACCEPTED");
+
+    CHECK(d.dynamic_line(accepted) == "Thank you.  Good luck.");
+    d.gen_responses(accepted);
+    REQUIRE(d.responses.size() == 2);
+    CHECK(d.responses[0].success.next_topic.id == "TALK_NONE");
+    CHECK(d.responses[1].success.next_topic.id == "TALK_DONE");
+}
 
 /// Checks that incompatible reply forms fail during parsing, before gameplay can discard effects.
 TEST_CASE("dialogue_reply_rejects_ambiguous_json", "[unit][npc_talk]") {
@@ -80,7 +102,7 @@ TEST_CASE("dialogue_inline_reply_refresh_and_back", "[npc_talk][dialogue]") {
     REQUIRE(d.responses.size() == 4);
     CHECK_FALSE(d.has_discussed(d.responses[0]));
     CHECK(d.has_discussed(d.responses[1]));
-    CHECK_FALSE(d.responses[1].create_option_line(d, 'b').fresh_reply);
+    CHECK(d.responses[1].create_option_line(d, 'b').col == selected.col);
     CHECK(window.messages().size() == before + 2);
     CHECK(speaker.get_value("npctalk_var_reply_count") == "1");
 
@@ -165,7 +187,7 @@ TEST_CASE("dialogue_reply_honors_hostile_termination", "[npc_talk][dialogue]") {
     d.prepare_responses(window, menu, true);
     REQUIRE(d.responses.size() == 3);
     const auto hostile = d.responses[2].create_option_line(d, 'c');
-    CHECK(hostile.col == c_red);
+    CHECK(hostile.col == c_white);
     const auto before = window.messages().size();
     const auto result = d.select_response(window, menu, 2, hostile.text);
     CHECK(result.action == dialogue_action::forced_end);

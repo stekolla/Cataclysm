@@ -61,12 +61,7 @@
   {
     "id": "TALK_MISSION_ACCEPTED",
     "type": "talk_topic",
-    "responses": [
-      { "text": "Not a problem.", "topic": "TALK_NONE" },
-      { "text": "Got any advice?", "topic": "TALK_MISSION_ADVICE" },
-      { "text": "Can you share some equipment?", "topic": "TALK_SHARE_EQUIPMENT" },
-      { "text": "I'll be back soon!", "topic": "TALK_DONE" }
-    ]
+    "responses": [ { "text": "Not a problem.", "topic": "TALK_NONE" }, { "text": "I'll be back soon!", "topic": "TALK_DONE" } ]
   },
   {
     "id": "TALK_MISSION_ADVICE",

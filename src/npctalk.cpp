@@ -1323,6 +1323,22 @@ std::string dialogue::dynamic_line(const talk_topic& the_topic) const {
             }
         }
 
+        if (topic == "TALK_MISSION_ACCEPTED") {
+            const auto entry = type.dialogue.find("advice");
+            if (entry != type.dialogue.end()) {
+                const auto advice = entry->second.translated();
+                const auto first = advice.find_first_not_of(" \t\r\n");
+                if (first != std::string::npos) {
+                    const auto last = advice.find_last_not_of(" \t\r\n");
+                    const auto trimmed = advice.substr(first, last - first + 1);
+                    if (trimmed != "…" && trimmed.find_first_not_of('.') != std::string::npos
+                        && !ret.contains(trimmed)) {
+                        return ret + "  " + trimmed;
+                    }
+                }
+            }
+        }
+
         return ret;
     }
 
@@ -2128,18 +2144,7 @@ talk_data talk_response::create_option_line(const dialogue& d, const char letter
     }
     parse_tags(ftext, *d.alpha, *d.beta, reply ? d.cur_item : success.next_topic.item_type);
 
-    nc_color color;
-    std::set<dialogue_consequence> consequences = get_consequences(d);
-    if (consequences.contains(dialogue_consequence::hostile)) {
-        color = c_red;
-    } else if (text.starts_with('*') || consequences.contains(dialogue_consequence::helpless)) {
-        color = c_light_red;
-    } else if (text.starts_with('&') || consequences.contains(dialogue_consequence::action)) {
-        color = c_green;
-    } else {
-        color = c_white;
-    }
-    return {letter, color, ftext, color == c_white && reply && !d.has_discussed(*this)};
+    return {letter, c_white, ftext};
 }
 
 std::set<dialogue_consequence> talk_response::get_consequences(const dialogue& d) const {

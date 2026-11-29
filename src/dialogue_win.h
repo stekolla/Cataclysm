@@ -14,7 +14,6 @@ struct talk_data {
     char letter;
     nc_color col;
     std::string text;
-    bool fresh_reply = false;
 };
 
 class ui_adaptor;

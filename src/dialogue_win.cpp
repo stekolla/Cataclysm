@@ -92,7 +92,6 @@ struct page_entry {
     std::vector<std::string> lines;
     size_t response_index = 0;
     char letter = '\0';
-    bool fresh_reply = false;
 };
 
 struct page {
@@ -111,7 +110,6 @@ static std::vector<page> split_to_pages(
         const std::vector<std::string> folded = foldstring(resp.text, fold_width);
         page_entry this_entry;
         this_entry.col = resp.col;
-        this_entry.fresh_reply = resp.fresh_reply;
         this_entry.response_index = response_index;
         response_index++;
         if (!folded.empty()) {
@@ -146,9 +144,7 @@ static void print_responses(
     int curr_y = y_start;
     for (const page_entry& entry : responses.entries) {
         const auto selected = entry.response_index == selected_response;
-        const auto base_col =
-            entry.col == c_white ? (entry.fresh_reply ? c_white : c_light_gray) : entry.col;
-        const auto col = selected ? hilite(entry.col) : base_col;
+        const auto col = selected ? hilite(entry.col) : entry.col;
         const auto letter_col = selected ? hilite(entry.col) : c_light_green;
         bool first_line = true;
         for (const std::string& line : entry.lines) {

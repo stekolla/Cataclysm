@@ -57,6 +57,13 @@ topic transitions for follow-up questions that open new branches, decisions, neg
 interactions, and gradual disclosure. Use shared responses where appropriate. Keep actual
 accept-or-decline choices and use conditions to preserve when players discover information.
 
+Quest acceptance should communicate the objective, necessary instructions, and relevant advice
+as part of the acceptance exchange. Do not require players to select additional generic questions
+to obtain information necessary to complete a quest.
+
+Equipment provision should be an intentional part of individual quest design, not a generic
+post-acceptance negotiation.
+
 Use an inline `reply` for an optional question that leaves the conversation in the same context.
 The player can read the answer and choose again immediately. Previously discussed replies remain
 selectable while their authored conditions are met.
