@@ -124,6 +124,7 @@ public:
     auto has_flag(const std::string& flag) const -> bool { return flags_.count(flag); }
     void set_flag(const std::string& flag) { flags_.insert(flag); }
     auto use_absolute_spawn_loc() const -> bool { return use_absolute_spawn_loc_; }
+    auto absolute_spawn_loc() const -> point_abs_om { return absolute_spawn_loc_; }
     auto at_absolute_spawn_loc(point_abs_om point) const -> bool {
         return point == absolute_spawn_loc_;
     }

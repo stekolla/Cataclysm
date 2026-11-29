@@ -13,6 +13,7 @@
 #include "npc.h"
 #include "overmap/omdata.h"
 #include "overmap/overmap.h"
+#include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
 #include "point.h"
 #include "popup.h"
@@ -174,6 +175,30 @@ static overmapbuffer& get_omb_for_params(const mission_target_params& params) {
 static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
     const tripoint_abs_omt& origin_pos, const mission_target_params& params) {
     auto& omb = get_omb_for_params(params);
+    if (params.overmap_special && params.overmap_special->is_valid()) {
+        const auto& special = params.overmap_special->obj();
+        if (special.use_absolute_spawn_loc() && special.has_flag("GLOBALLY_UNIQUE")) {
+            const auto location = special.absolute_spawn_loc();
+            const auto* om = omb.get_existing(location);
+            if (!om && params.create_if_necessary && !params.must_see) { om = &omb.get(location); }
+            if (om) {
+                const auto z = params.z.value_or(origin_pos.z());
+                const auto corner = project_to<coords::omt>(location);
+                for (auto y = 0; y < OMAPY; ++y) {
+                    for (auto x = 0; x < OMAPX; ++x) {
+                        const auto tile = tripoint_om_omt(x, y, z);
+                        if (is_ot_match(params.overmap_terrain, om->ter(tile),
+                                        params.overmap_terrain_match_type)
+                            && (!params.must_see || om->seen(tile))
+                            && (!params.cant_see || !om->seen(tile))) {
+                            return tripoint_abs_omt(corner + point(x, y), z);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     tripoint_abs_omt target_pos = overmap::invalid_tripoint;
 
     auto make_find_params = [&](bool existing_only) {

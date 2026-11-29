@@ -91,10 +91,23 @@ TEST_CASE("refugee_center_staff_offer_their_own_work", "[npc_talk][mission]") {
     });
 
     auto d = dialogue();
+    auto speaker = avatar();
     CHECK(staff.name == expected.name);
-    d.alpha = &get_avatar();
+    d.alpha = &speaker;
     d.beta = &staff;
-    d.gen_responses(talk_topic(staff.chatbin.first_topic));
+    const auto root = talk_topic(staff.chatbin.first_topic);
+    if (root.id == "TALK_EVAC_MERCHANT") {
+        auto window = dialogue_window();
+        d.add_topic(root);
+        d.initialize_navigation(0);
+        d.prepare_responses(window, root, true);
+        REQUIRE(d.responses.size() == 1);
+        const auto intro = d.responses.front().create_option_line(d, 'a');
+        REQUIRE(d.select_response(window, root, 0, intro.text).action == dialogue_action::stay);
+        d.prepare_responses(window, root, false);
+    } else {
+        d.gen_responses(root);
+    }
     REQUIRE(std::ranges::any_of(d.responses, [](const auto& response) {
         return response.success.next_topic.id == "TALK_MISSION_LIST";
     }));

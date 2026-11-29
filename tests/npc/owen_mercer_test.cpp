@@ -43,11 +43,12 @@ TEST_CASE("owen_inline_replies_preserve_discovery", "[npc_talk][refugee_center][
     d.add_topic(root);
     d.initialize_navigation(0);
 
-    SECTION("The introduction appears once and the regular subjects are already available") {
+    SECTION("Only the introductory response is available until the player selects it") {
         d.prepare_responses(window, root, true);
         CHECK(window.messages().back().find("I'm Owen Mercer.") != std::string::npos);
-        CHECK(select("Can I ask you about the Refugee Center?").topic.id
-              == "TALK_EVAC_MERCHANT_CENTER");
+        REQUIRE(d.responses.size() == 1);
+        d.prepare_responses(window, root, false);
+        REQUIRE(d.responses.size() == 1);
         CHECK(ask("I heard this was a refugee center.").find("we're full") != std::string::npos);
         d.prepare_responses(window, root, false);
         CHECK(select("Can I ask you about the Refugee Center?").topic.id
@@ -162,7 +163,7 @@ TEST_CASE("owen_mercer_dialogue", "[data][dialogue]") {
         };
     const auto settlements = "Any other settlements nearby?";
     const auto accept = "I could make the delivery for you.";
-    CHECK(offers(root, world) == 1);
+    CHECK(offers(root, world) == 0);
     player.set_value("npctalk_var_met_owen_mercer", "yes");
     CHECK(offers(root, world) == 1);
     CHECK(offers(root, hub) == 0);

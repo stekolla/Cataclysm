@@ -182,6 +182,7 @@
         "text": "Can I talk to you about that fellow over there in the dinosaur suit?",
         "condition": {
           "and": [
+            { "u_has_var": "met_owen_mercer", "value": "yes" },
             { "u_has_mission": "MISSION_BEGGAR_2_PERMISSION" },
             { "not": { "u_has_var": "Dave_Permission", "type": "mission", "value": "yes" } }
           ]
@@ -192,6 +193,7 @@
         "text": "I'm trying to put a cleanup crew together to tidy up the back room.  Can you offer any help?",
         "condition": {
           "and": [
+            { "u_has_var": "met_owen_mercer", "value": "yes" },
             { "u_has_mission": "MISSION_REFUGEE_Boris_CLEANUP" },
             {
               "not": { "npc_has_var": "cleanup_asked", "type": "mission", "context": "Boris_mission_1", "value": "yes" }
@@ -200,10 +202,19 @@
         },
         "topic": "TALK_EVAC_MERCHANT_Boris_Mission_1"
       },
-      { "text": "Heard anything about the outside world?", "topic": "TALK_EVAC_MERCHANT_WORLD" },
+      {
+        "text": "Heard anything about the outside world?",
+        "topic": "TALK_EVAC_MERCHANT_WORLD",
+        "condition": { "u_has_var": "met_owen_mercer", "value": "yes" }
+      },
       {
         "text": "I've made arrangements with four of the people in the lobby.",
-        "condition": { "u_has_var": "beggars_recruited", "type": "general", "context": "recruit", "value": "yes" },
+        "condition": {
+          "and": [
+            { "u_has_var": "met_owen_mercer", "value": "yes" },
+            { "u_has_var": "beggars_recruited", "type": "general", "context": "recruit", "value": "yes" }
+          ]
+        },
         "topic": "TALK_EVAC_MERCHANT_BEGGARS2"
       },
       {
@@ -217,25 +228,27 @@
         "topic": "TALK_EVAC_MERCHANT",
         "condition": { "u_has_var": "met_owen_mercer", "value": "yes" }
       },
-      { "text": "Can I ask you about the Refugee Center?", "topic": "TALK_EVAC_MERCHANT_CENTER" },
-      { "text": "Can I ask about your stock?", "topic": "TALK_EVAC_MERCHANT_STOCK" },
       {
-        "text": "I'm looking for supplies.",
-        "effect": "start_trade",
-        "topic": "TALK_EVAC_MERCHANT",
-        "condition": { "not": { "u_has_var": "met_owen_mercer", "value": "yes" } }
+        "text": "Can I ask you about the Refugee Center?",
+        "topic": "TALK_EVAC_MERCHANT_CENTER",
+        "condition": { "u_has_var": "met_owen_mercer", "value": "yes" }
+      },
+      {
+        "text": "Can I ask about your stock?",
+        "topic": "TALK_EVAC_MERCHANT_STOCK",
+        "condition": { "u_has_var": "met_owen_mercer", "value": "yes" }
       },
       {
         "text": "I heard this was a refugee center.",
         "reply": "We're still using it as a shelter, but we're full. If you've come to trade, I can help with tools and supplies. If you've got food to sell, Ruth Calder handles that in the back.",
+        "effect": { "u_add_var": "met_owen_mercer", "value": "yes" },
         "condition": { "not": { "u_has_var": "met_owen_mercer", "value": "yes" } }
       },
       {
-        "text": "I'm looking for work.",
-        "topic": "TALK_MISSION_LIST",
-        "condition": { "and": [ { "not": "has_no_available_mission" }, { "not": { "u_has_var": "met_owen_mercer", "value": "yes" } } ] }
-      },
-      { "text": "Well, I'd better be going.  Bye.", "topic": "TALK_DONE" }
+        "text": "Well, I'd better be going.  Bye.",
+        "topic": "TALK_DONE",
+        "condition": { "u_has_var": "met_owen_mercer", "value": "yes" }
+      }
     ]
   },
   {
@@ -251,10 +264,6 @@
       "value": "yes",
       "yes": { "u_is_wearing": "badge_marshal", "yes": "Welcome marshal…", "no": "What can I do for you?" },
       "no": "Haven't seen you around here before. I'm Owen Mercer. I handle trade for the Free Merchants here. If you're looking for somewhere to stay, I'm afraid we're full. What brings you here?"
-    },
-    "speaker_effect": {
-      "condition": { "not": { "u_has_var": "met_owen_mercer", "value": "yes" } },
-      "effect": { "u_add_var": "met_owen_mercer", "value": "yes" }
     }
   },
   {
@@ -578,7 +587,8 @@
         "om_special": "hub_01",
         "reveal_radius": 1,
         "random": true,
-        "search_range": 240
+        "search_range": 240,
+        "z": 0
       }
     },
     "goal_condition": { "u_has_var": "completed_free_merchants_hub_delivery_1", "type": "dialogue", "context": "intercom", "value": "yes" },
