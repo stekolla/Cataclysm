@@ -1,6 +1,7 @@
 [
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": [
       "aircraft_carrier_1a",
       "aircraft_carrier_1b",
@@ -131,6 +132,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": [
       "aircraft_carrier_1a_-1",
       "aircraft_carrier_1b_-1",

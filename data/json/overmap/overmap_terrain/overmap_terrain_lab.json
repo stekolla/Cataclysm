@@ -83,6 +83,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": "lab_finale",
     "name": "science lab",
     "sym": "L",
@@ -137,6 +138,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": "ice_lab_finale",
     "name": "science lab",
     "sym": "L",
@@ -178,6 +180,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": "tower_lab_finale",
     "name": "science lab tower",
     "sym": "L",
@@ -385,6 +388,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": [
       "central_lab_core_center",
       "central_lab_core_edge",
@@ -401,6 +405,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "copy-from": "central_lab_core_center",
     "id": [
       "central_lab_down",
@@ -438,18 +443,21 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "copy-from": "central_lab_core_center",
     "id": [ "central_lab_finale_access_bay" ],
     "name": "central lab - access bay"
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "copy-from": "central_lab_core_center",
     "id": [ "central_lab_finale_observation" ],
     "name": "central lab - observation"
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": [
       "central_lab_finale_edge",
       "central_lab_finale_corner",
@@ -465,6 +473,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": "central_lab_endgame",
     "name": "central lab - superportal",
     "sym": "L",

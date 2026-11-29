@@ -1,6 +1,7 @@
 [
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": "fema_entrance",
     "name": "military camp",
     "sym": "+",
@@ -11,6 +12,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": [ "fema", "fema_1_3", "fema_2_1", "fema_2_2", "fema_2_3", "fema_3_1", "fema_3_2", "fema_3_3" ],
     "name": "military camp",
     "sym": "M",
@@ -21,6 +23,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": [ "FEMA_tlc", "FEMA_te", "FEMA_trc", "FEMA_le", "FEMA_mid", "FEMA_re", "FEMA_blc", "FEMA_brc" ],
     "name": "FEMA refugee camp",
     "sym": "F",
@@ -31,6 +34,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": "FEMA_entrance",
     "name": "FEMA refugee camp",
     "sym": "+",
@@ -113,6 +117,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": "bunker",
     "name": "military bunker",
     "sym": "B",
@@ -129,6 +134,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": "bunker_basement",
     "name": "military bunker",
     "sym": "B",
@@ -138,6 +144,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": "outpost",
     "name": "military outpost",
     "sym": "M",
@@ -161,6 +168,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": [ "silo", "silo_1", "silo_2", "silo_3", "silo_4", "silo_finale" ],
     "name": "missile silo",
     "sym": "0",
@@ -204,6 +212,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "abstract": "generic_mil_helipad",
     "name": "military helipad",
     "sym": "H",
@@ -227,6 +236,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "abstract": "generic_military_base",
     "name": "military base",
     "color": "red",
@@ -581,6 +591,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "abstract": "generic_mil_airfield",
     "name": "generic military airfield",
     "sym": "M",
@@ -811,6 +822,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
     "id": [ "mil_barracks" ],
     "name": "military barracks",
     "looks_like": "mil_base_2d1",

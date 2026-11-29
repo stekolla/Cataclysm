@@ -102,6 +102,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "id": [ "police", "police_1", "police_2" ],
     "name": "police station",
     "copy-from": "generic_city_building",
@@ -110,6 +111,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "id": [ "police_roof", "police_roof_1", "police_roof_2", "police_upper_roof_2" ],
     "name": "police station roof",
     "copy-from": "generic_city_building",
@@ -117,6 +119,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "id": "police_2ndfloor_1",
     "name": "police station 2nd floor",
     "copy-from": "generic_city_building",
@@ -124,6 +127,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "abstract": "generic_hospital",
     "copy-from": "generic_city_building",
     "name": "hospital",

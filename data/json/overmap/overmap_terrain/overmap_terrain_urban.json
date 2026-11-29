@@ -1119,6 +1119,7 @@
   {
     "id": "urban_31_1",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1129,6 +1130,7 @@
   {
     "id": "urban_31_2",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1139,6 +1141,7 @@
   {
     "id": "urban_31_3",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1149,6 +1152,7 @@
   {
     "id": "urban_31_4",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1159,6 +1163,7 @@
   {
     "id": "urban_31_5",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1169,6 +1174,7 @@
   {
     "id": "urban_31_6",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1179,6 +1185,7 @@
   {
     "id": "urban_31_7",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1189,6 +1196,7 @@
   {
     "id": "urban_31_8",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1199,6 +1207,7 @@
   {
     "id": "urban_31_9",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1209,6 +1218,7 @@
   {
     "id": "urban_31_10",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1219,6 +1229,7 @@
   {
     "id": "urban_31_11",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1229,6 +1240,7 @@
   {
     "id": "urban_31_12",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1239,6 +1251,7 @@
   {
     "id": "urban_31_13",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1249,6 +1262,7 @@
   {
     "id": "urban_31_15",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1259,6 +1273,7 @@
   {
     "id": "urban_31_16",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1269,6 +1284,7 @@
   {
     "id": "urban_31_17",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -1279,6 +1295,7 @@
   {
     "id": "urban_31_19",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "name": "police station",
     "sym": "v",
     "color": "h_yellow",
@@ -2029,6 +2046,7 @@
   {
     "id": "urban_35_1",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2039,6 +2057,7 @@
   {
     "id": "urban_35_2",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2049,6 +2068,7 @@
   {
     "id": "urban_35_3",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2059,6 +2079,7 @@
   {
     "id": "urban_35_4",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2069,6 +2090,7 @@
   {
     "id": "urban_35_5",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2079,6 +2101,7 @@
   {
     "id": "urban_35_6",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2089,6 +2112,7 @@
   {
     "id": "urban_35_7",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2099,6 +2123,7 @@
   {
     "id": "urban_35_8",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2109,6 +2134,7 @@
   {
     "id": "urban_35_9",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2119,6 +2145,7 @@
   {
     "id": "urban_35_10",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2129,6 +2156,7 @@
   {
     "id": "urban_35_11",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2139,6 +2167,7 @@
   {
     "id": "urban_35_12",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2149,6 +2178,7 @@
   {
     "id": "urban_35_13",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2159,6 +2189,7 @@
   {
     "id": "urban_35_14",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2169,6 +2200,7 @@
   {
     "id": "urban_35_15",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2179,6 +2211,7 @@
   {
     "id": "urban_35_16",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2189,6 +2222,7 @@
   {
     "id": "urban_35_17",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2199,6 +2233,7 @@
   {
     "id": "urban_35_18",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2209,6 +2244,7 @@
   {
     "id": "urban_35_19",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2219,6 +2255,7 @@
   {
     "id": "urban_35_20",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2229,6 +2266,7 @@
   {
     "id": "urban_35_21",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2239,6 +2277,7 @@
   {
     "id": "urban_35_22",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -2249,6 +2288,7 @@
   {
     "id": "urban_35_23",
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 28,
     "name": "hospital",
     "sym": "H",
     "color": "red",

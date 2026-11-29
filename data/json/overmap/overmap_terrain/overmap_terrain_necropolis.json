@@ -158,6 +158,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "id": "necropolis_a_16",
     "name": "police station",
     "sym": "<",
@@ -168,6 +169,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "id": "necropolis_a_17",
     "name": "police station",
     "sym": "v",

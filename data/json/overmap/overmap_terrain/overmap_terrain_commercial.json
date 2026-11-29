@@ -46,8 +46,17 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "office_doctor", "office_doctor_1", "office_doctor_2" ],
+    "id": [ "office_doctor", "office_doctor_1" ],
     "copy-from": "generic_city_building",
+    "name": "doctor's office",
+    "color": "i_light_red",
+    "extend": { "flags": [ "SOURCE_MEDICINE" ] }
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "office_doctor_2",
+    "copy-from": "generic_city_building",
+    "zombie_evolution_head_start_days": 28,
     "name": "doctor's office",
     "color": "i_light_red",
     "extend": { "flags": [ "SOURCE_MEDICINE" ] }
@@ -237,6 +246,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "id": [ "s_electronics", "s_electronics_1", "s_electronics_2" ],
     "copy-from": "generic_city_building",
     "name": "electronics store",
@@ -245,6 +255,7 @@
   },
   {
     "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 14,
     "id": [ "s_electronics_roof", "s_electronics_roof_1", "s_electronics_roof_2" ],
     "copy-from": "generic_city_building",
     "name": "electronics store roof",
@@ -284,6 +295,7 @@
     "type": "overmap_terrain",
     "id": [ "s_gun", "s_gun_1", "s_gun_2", "s_gun_3", "s_gun_4" ],
     "copy-from": "generic_city_building",
+    "zombie_evolution_head_start_days": 14,
     "name": "gun store",
     "color": "red",
     "extend": { "flags": [ "SOURCE_GUN", "SOURCE_AMMO" ] }
@@ -293,11 +305,13 @@
     "id": [ "s_gun_roof", "s_gun_roof_1", "s_gun_roof_3", "s_gun_roof_4" ],
     "name": "gun store roof",
     "copy-from": "generic_city_building",
-    "color": "red"
+    "color": "red",
+    "zombie_evolution_head_start_days": 14
   },
   {
     "type": "overmap_terrain",
     "id": "s_gun_2ndfloor_4",
+    "zombie_evolution_head_start_days": 14,
     "name": "gun store 2nd floor",
     "copy-from": "generic_city_building",
     "color": "red"
