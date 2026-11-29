@@ -126,7 +126,7 @@ static bool should_combine_bps( const Character &ch,
            // @todo Is ::at safe here?
            enc_data.elems.at( l ) == enc_data.elems.at( r ) &&
            temperature_print_rescaling( get_temp_conv( ch,
-                   l ) ) == temperature_print_rescaling( get_temp_conv( ch, r ) ) &&
+                                        l ) ) == temperature_print_rescaling( get_temp_conv( ch, r ) ) &&
            // selected_clothing covers both or neither parts
            ( !selected_clothing ||
              ( selected_clothing->covers( l.id() ) == selected_clothing->covers( r.id() ) ) );
@@ -180,7 +180,7 @@ void character_display::print_encumbrance( ui_adaptor &ui, const catacurses::win
 {
     // bool represents whether the part has been combined with its other half
     const std::vector<std::pair<bodypart_str_id, bool>> bps = list_and_combine_bps( ch,
-        selected_clothing );
+            selected_clothing );
 
     // width/height excluding title & scrollbar
     const int height = getmaxy( win ) - 1;
@@ -188,7 +188,7 @@ void character_display::print_encumbrance( ui_adaptor &ui, const catacurses::win
     const int width = getmaxx( win ) - ( do_draw_scrollbar ? 1 : 0 );
     // index of the first printed bodypart from `bps`
     const int firstline = clamp( line - height / 2, 0, std::max( 0,
-        static_cast<int>( bps.size() ) - height ) );
+                                 static_cast<int>( bps.size() ) - height ) );
 
     /*** I chose to instead only display X+Y instead of X+Y=Z. More room was needed ***
      *** for displaying triple digit encumbrance, due to new encumbrance system.    ***
@@ -300,7 +300,7 @@ static std::string get_encumbrance_description( const Character &who, const body
             s += string_format( _( "Melee attack rolls: <color_white>%+d%%</color>\n" ), melee_roll_pen );
             s += dodge_skill_text( -( eff_encumbrance / 10.0 ) );
             s += swim_cost_text( ( eff_encumbrance / 10.0 ) * ( 80 - who.get_skill_level(
-                    skill_swimming ) * 3 ) );
+                                     skill_swimming ) * 3 ) );
             s += melee_cost_text( eff_encumbrance );
             break;
         }
@@ -340,7 +340,7 @@ static std::string get_encumbrance_description( const Character &who, const body
         case bp_leg_r:
             s += run_cost_text( static_cast<int>( eff_encumbrance * 0.15 ) );
             s += swim_cost_text( ( eff_encumbrance / 10 ) * ( 50 - who.get_skill_level(
-                    skill_swimming ) * 2 ) / 2 );
+                                     skill_swimming ) * 2 ) / 2 );
             s += dodge_skill_text( -eff_encumbrance / 10.0 / 4.0 );
             break;
         case bp_foot_l:
@@ -422,7 +422,7 @@ static void draw_stats_tab( ui_adaptor &ui, const catacurses::window &w_stats, c
     };
 
     const auto set_highlight_cursor = [&highlight_line, &ui, &w_stats]
-                                      ( const unsigned line_to_draw ) {
+    ( const unsigned line_to_draw ) {
         if( highlight_line( line_to_draw ) ) {
             ui.set_cursor( w_stats, point( 1, line_to_draw + 1 ) );
         }
@@ -430,7 +430,7 @@ static void draw_stats_tab( ui_adaptor &ui, const catacurses::window &w_stats, c
 
     // Stats
     const auto display_stat = [&line_color, &set_highlight_cursor, &w_stats]
-                              ( const char *name, const int cur, const int max, const unsigned line_to_draw ) {
+    ( const char *name, const int cur, const int max, const unsigned line_to_draw ) {
         nc_color cstatus;
         if( cur <= 0 ) {
             cstatus = c_dark_gray;
@@ -597,7 +597,7 @@ static void draw_traits_tab( ui_adaptor &ui, const catacurses::window &w_traits,
     const bool do_draw_scrollbar = height < static_cast<int>( traitslist.size() );
     const int width = getmaxx( w_traits ) - 1 - ( do_draw_scrollbar ? 1 : 0 );
     const std::pair<const int, const int> range = subindex_around_cursor( traitslist.size(), height,
-        line, is_current_tab );
+            line, is_current_tab );
 
     for( size_t i = range.first; i < static_cast<size_t>( range.second ); ++i ) {
         const auto &mdata = traitslist[i].obj();
@@ -653,7 +653,7 @@ static void draw_bionics_tab( ui_adaptor &ui, const catacurses::window &w_bionic
     const bool do_draw_scrollbar = height < static_cast<int>( bionicslist.size() );
     const int width = getmaxx( w_bionics ) - 1 - ( do_draw_scrollbar ? 1 : 0 );
     const std::pair<const int, const int> range = subindex_around_cursor( bionicslist.size(), height,
-        line, is_current_tab );
+            line, is_current_tab );
 
     for( size_t i = range.first; i < static_cast<size_t>( range.second ); ++i ) {
         const bool highlight_line = is_current_tab && i == line;
@@ -711,7 +711,7 @@ static void draw_effects_tab( ui_adaptor &ui, const catacurses::window &w_effect
     const bool do_draw_scrollbar = height < static_cast<int>( effect_name_and_text.size() );
     const int width = getmaxx( w_effects ) - 1 - ( do_draw_scrollbar ? 1 : 0 );
     const std::pair<const int, const int> range = subindex_around_cursor( effect_name_and_text.size(),
-        height, line, is_current_tab );
+            height, line, is_current_tab );
 
     for( size_t i = range.first; i < static_cast<size_t>( range.second ); ++i ) {
         const bool highlight_line = is_current_tab && i == line;
@@ -927,7 +927,7 @@ static void draw_skills_info( const catacurses::window &w_info, const Character 
     if( selectedSkill ) {
         auto description = selectedSkill->description();
         const auto hook_results = cata::run_hooks( "on_character_display_skill_info",
-            [&]( sol::table & params ) {
+        [&]( sol::table & params ) {
             params["character"] = &you;
             params["skill"] = selectedSkill->ident();
         } );
@@ -993,13 +993,13 @@ static void draw_speed_tab( const catacurses::window &w_speed,
 
     float temperature_speed_modifier = you.mutation_value( "temperature_speed_modifier" );
     temperature_speed_modifier += you.bonus_from_enchantments( temperature_speed_modifier,
-        enchantment_value_id( "BODYTEMP_SPEED" ) );
+                                  enchantment_value_id( "BODYTEMP_SPEED" ) );
 
     if( temperature_speed_modifier != 0 ) {
         nc_color pen_color;
         std::string pen_sign;
         const auto player_local_temp = units::to_fahrenheit( get_weather().get_temperature(
-                you.abs_pos() ) );
+                                           you.abs_pos() ) );
         if( you.has_trait( trait_id( "COLDBLOOD4" ) ) && player_local_temp > 65 ) {
             pen_color = c_green;
             pen_sign = "+";
@@ -1017,7 +1017,7 @@ static void draw_speed_tab( const catacurses::window &w_speed,
     }
 
     int quick_bonus = static_cast<int>( std::round( ( you.mutation_value( "speed_modifier" ) - 1 ) *
-        100 ) );
+                                        100 ) );
     if( quick_bonus != 0 ) {
         std::string pen_sign = quick_bonus >= 0 ? "+" : "-";
         nc_color pen_color = quick_bonus >= 0 ? c_green : c_red;
@@ -1027,7 +1027,7 @@ static void draw_speed_tab( const catacurses::window &w_speed,
         ++line;
     }
     const auto ench_speed = int( ceil( you.bonus_from_enchantments( 100,
-        enchantment_value_id( "SPEED" ) ) ) );
+                                       enchantment_value_id( "SPEED" ) ) ) );
     if( ench_speed > 0 ) {
         mvwprintz( w_speed, point( 1, line ), c_green,
                    pgettext( "speed bonus", "Misc Speed        +%2d%%" ), ench_speed );
@@ -1241,7 +1241,7 @@ static bool handle_player_display_action( Character &you, unsigned int &line,
                 }
                 if( selectedSkill ) {
                     const auto hook_results = cata::run_hooks( "on_character_display_skill_action",
-                        [&]( sol::table & params ) {
+                    [&]( sol::table & params ) {
                         params["character"] = &you;
                         params["skill"] = selectedSkill->ident();
                     } );
@@ -1256,10 +1256,10 @@ static bool handle_player_display_action( Character &you, unsigned int &line,
     } else if( action == "CHANGE_PROFESSION_NAME" ) {
         string_input_popup popup;
         popup.title( _( "Profession Name: " ) )
-             .width( 25 )
-             .text( "" )
-             .max_length( 25 )
-             .query();
+        .width( 25 )
+        .text( "" )
+        .max_length( 25 )
+        .query();
 
         you.custom_profession = popup.text();
         add_msg( "You now consider yourself to be a %s.", popup.text() );
@@ -1267,10 +1267,10 @@ static bool handle_player_display_action( Character &you, unsigned int &line,
     } else if( action == "CHANGE_NAME" ) {
         string_input_popup popup;
         popup.title( _( "Name: " ) )
-             .width( 50 )
-             .text( "" )
-             .max_length( 50 )
-             .query();
+        .width( 50 )
+        .text( "" )
+        .max_length( 50 )
+        .query();
 
         you.name = popup.text();
         add_msg( "From now on, you will refer to yourself as '%s.'", popup.text() );
@@ -1350,11 +1350,11 @@ void character_display::disp_info( Character &ch )
         if( bmi < character_weight_category::underweight ) {
             const float str_penalty = 1.0f - ( ( bmi - 13.0f ) / 3.0f );
             starvation_text += std::string( _( "Strength" ) ) + " -" + string_format( "%2.0f%%\n",
-                str_penalty * 100.0f );
+                               str_penalty * 100.0f );
             starvation_text += std::string( _( "Dexterity" ) ) + " -" + string_format( "%2.0f%%\n",
-                str_penalty * 50.0f );
+                               str_penalty * 50.0f );
             starvation_text += std::string( _( "Intelligence" ) ) + " -" + string_format( "%2.0f%%",
-                str_penalty * 50.0f );
+                               str_penalty * 50.0f );
         }
 
         effect_name_and_text.emplace_back( starvation_name, starvation_text );
@@ -1420,7 +1420,7 @@ void character_display::disp_info( Character &ch )
     const unsigned int bionics_win_size_y_max = 2 + bionics_list.size();
 
     const std::vector<const Skill *> player_skill = Skill::get_skills_sorted_by(
-            [&]( const Skill & a, const Skill & b ) {
+    [&]( const Skill & a, const Skill & b ) {
         skill_displayType_id type_a = a.display_category();
         skill_displayType_id type_b = b.display_category();
 
@@ -1536,7 +1536,7 @@ void character_display::disp_info( Character &ch )
     ui_adaptor ui_traits;
     ui_traits.on_screen_resize( [&]( ui_adaptor & ui_traits ) {
         std::tie( trait_win_size_y, bionics_win_size_y ) = calculate_shared_column_win_height(
-                static_cast<unsigned>( TERMY ) - infooffsetybottom, trait_win_size_y_max, bionics_win_size_y_max );
+                    static_cast<unsigned>( TERMY ) - infooffsetybottom, trait_win_size_y_max, bionics_win_size_y_max );
         w_traits = catacurses::newwin( trait_win_size_y, grid_width,
                                        point( grid_width + 1, infooffsetybottom ) );
         w_traits_border = catacurses::newwin( trait_win_size_y + 1, grid_width + 2,
@@ -1560,7 +1560,7 @@ void character_display::disp_info( Character &ch )
     ui_adaptor ui_bionics;
     ui_bionics.on_screen_resize( [&]( ui_adaptor & ui_bionics ) {
         std::tie( trait_win_size_y, bionics_win_size_y ) = calculate_shared_column_win_height(
-                static_cast<unsigned>( TERMY ) - infooffsetybottom, trait_win_size_y_max, bionics_win_size_y_max );
+                    static_cast<unsigned>( TERMY ) - infooffsetybottom, trait_win_size_y_max, bionics_win_size_y_max );
         w_bionics = catacurses::newwin( bionics_win_size_y, grid_width,
                                         point( grid_width + 1,
                                                infooffsetybottom + trait_win_size_y + 1 ) );

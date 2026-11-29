@@ -460,10 +460,10 @@ void rule::test_pattern() const
         iContentWidth = FULL_SCREEN_WIDTH - 30;
 
         w_test_rule_border = catacurses::newwin( iContentHeight + 2, iContentWidth,
-            iOffset );
+                             iOffset );
         w_test_rule_content = catacurses::newwin( iContentHeight,
-            iContentWidth - 2,
-            iOffset + point_south_east );
+                              iContentWidth - 2,
+                              iOffset + point_south_east );
 
         ui.position_from_window( w_test_rule_border );
     };
@@ -472,8 +472,8 @@ void rule::test_pattern() const
 
     int nmatch = vMatchingItems.size();
     const std::string buf = string_format( vgettext( "%1$d item matches: %2$s",
-        "%1$d items match: %2$s",
-        nmatch ), nmatch, sRule );
+                                           "%1$d items match: %2$s",
+                                           nmatch ), nmatch, sRule );
 
     int iLine = 0;
 

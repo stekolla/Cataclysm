@@ -1018,7 +1018,7 @@ bool Character::activate_bionic( bionic &bio, bool eff_only, bool *close_bionics
         if( target.has_value() ) {
             add_msg_activate();
             assign_activity( std::make_unique<player_activity>( lockpick_activity_actor::use_bionic(
-                        item::spawn( bio.info().fake_item ), bub_to_abs( *target ) ) ) );
+                                 item::spawn( bio.info().fake_item ), bub_to_abs( *target ) ) ) );
             if( close_bionics_ui ) {
                 *close_bionics_ui = true;
             }
@@ -1056,7 +1056,7 @@ bool Character::activate_bionic( bionic &bio, bool eff_only, bool *close_bionics
         const auto player_local_temp = weather.get_temperature( g->u.abs_pos() );
         /* windpower defined in internal velocity units (=.01 mph) */
         double windpower = 100.0f * get_local_windpower( weather.windspeed + vehwindspeed,
-            cur_om_ter, abs_pos(), weather.winddirection, g->is_sheltered( bub_pos() ) );
+                           cur_om_ter, abs_pos(), weather.winddirection, g->is_sheltered( bub_pos() ) );
         add_msg_if_player( m_info, _( "Temperature: %s." ), print_temperature( player_local_temp ) );
         add_msg_if_player( m_info, _( "Relative Humidity: %s." ),
                            print_humidity(
@@ -1198,7 +1198,7 @@ bool Character::activate_bionic( bionic &bio, bool eff_only, bool *close_bionics
 
     } else if( bio.id == bio_probability_travel ) {
         if( const std::optional<tripoint_bub_ms> pnt = choose_adjacent(
-                _( "Tunnel in which direction?" ) ) ) {
+                    _( "Tunnel in which direction?" ) ) ) {
             if( g->m.impassable( *pnt ) ) {
                 add_msg_activate();
                 g->phasing_move( *pnt );
@@ -1440,8 +1440,8 @@ bool Character::burn_fuel( bionic &bio, bool start )
                             }
                             const weather_manager &wm = get_weather();
                             const double windpower = get_local_windpower( wm.windspeed + vehwindspeed,
-                                get_overmapbuffer( get_dimension() ).ter( abs_omt_pos() ), abs_pos(), wm.winddirection,
-                                g->is_sheltered( bub_pos() ) );
+                                                     get_overmapbuffer( get_dimension() ).ter( abs_omt_pos() ), abs_pos(), wm.winddirection,
+                                                     g->is_sheltered( bub_pos() ) );
                             mod_power_level( units::from_kilojoule( fuel_energy ) * windpower * effective_efficiency );
                         } else {
                             mod_power_level( units::from_kilojoule( fuel_energy ) * effective_efficiency );
@@ -1528,8 +1528,8 @@ void Character::passive_power_gen( bionic &bio )
             }
             const weather_manager &weather = get_weather();
             const double windpower = get_local_windpower( weather.windspeed + vehwindspeed,
-                get_overmapbuffer( get_dimension() ).ter( abs_omt_pos() ), abs_pos(), weather.winddirection,
-                g->is_sheltered( bub_pos() ) );
+                                     get_overmapbuffer( get_dimension() ).ter( abs_omt_pos() ), abs_pos(), weather.winddirection,
+                                     g->is_sheltered( bub_pos() ) );
             mod_power_level( units::from_kilojoule( fuel_energy ) * windpower * effective_passive_efficiency );
         } else {
             mod_power_level( units::from_kilojoule( fuel_energy ) * effective_passive_efficiency );
@@ -1593,7 +1593,7 @@ itype_id Character::find_remote_fuel( bool look_only )
                 if( vp ) {
                     if( !look_only ) {
                         set_value( "rem_battery", std::to_string( vp->vehicle().fuel_left( fuel_type_battery,
-                                true ) ) );
+                                   true ) ) );
                     }
                     remote_fuel = fuel_type_battery;
                 }
@@ -1614,7 +1614,7 @@ itype_id Character::find_remote_fuel( bool look_only )
                 if( !look_only ) {
                     if( has_charges( itype_UPS, 1, used_ups ) ) {
                         set_value( "rem_battery", std::to_string( charges_of( itype_UPS,
-                                units::to_kilojoule( max_power_level ), used_ups ) ) );
+                                   units::to_kilojoule( max_power_level ), used_ups ) ) );
                     } else {
                         set_value( "rem_battery", std::to_string( 0 ) );
                     }
@@ -1735,8 +1735,8 @@ float Character::get_effective_efficiency( bionic &bio, float fuel_efficiency )
             }
         }
         effective_efficiency = fuel_efficiency * ( 1.0 - ( coverage / ( 100.0 *
-            occupied_bodyparts.size() ) )
-            * coverage_penalty.value() );
+                               occupied_bodyparts.size() ) )
+                               * coverage_penalty.value() );
     }
     return effective_efficiency;
 }
@@ -1867,7 +1867,7 @@ void Character::process_bionic( bionic &bio )
             std::vector<effect *> bleeding_list = get_all_effects_of_type( effect_bleed );
             // Essential parts (Head/Torso) first.
             std::ranges::sort( bleeding_list,
-                               []( effect * a, effect * b ) {
+            []( effect * a, effect * b ) {
                 return a->get_bp()->essential > b->get_bp()->essential;
             } );
             if( !bleeding_list.empty() ) {
@@ -2036,7 +2036,7 @@ void Character::process_bionic( bionic &bio )
             if( !cbms.empty() ) {
                 corpse->set_flag( flag_CBM_SCANNED );
                 auto bionics_string = enumerate_as_string( cbms.begin(), cbms.end(),
-                    []( const auto entry ) { return entry->type_name(); }, enumeration_conjunction::none );
+                []( const auto entry ) { return entry->type_name(); }, enumeration_conjunction::none );
                 //~ %1 is corpse name, %2 is direction, %3 is bionic name
                 add_msg_if_player( m_good, _( "A %1$s located %2$s contains %3$s." ),
                                    corpse->display_name().c_str(),
@@ -2076,7 +2076,7 @@ void Character::bionics_uninstall_failure( int difficulty, int success, float ad
     // difficulties), only minor consequences occur.  At low skill levels, severe consequences
     // are more likely.
     const int failure_level = static_cast<int>( std::sqrt( success * 4.0 * difficulty /
-        adjusted_skill ) );
+                              adjusted_skill ) );
     const int fail_type = std::min( 5, failure_level );
 
     if( fail_type <= 1 ) {
@@ -2113,7 +2113,7 @@ void Character::bionics_uninstall_failure( monster &installer, Character &patien
     // difficulties), only minor consequences occur.  At low skill levels, severe consequences
     // are more likely.
     const int failure_level = static_cast<int>( std::sqrt( success * 4.0 * difficulty /
-        adjusted_skill ) );
+                              adjusted_skill ) );
     const int fail_type = std::min( 5, failure_level );
 
     bool u_see = sees( patient );
@@ -2165,7 +2165,7 @@ float Character::bionics_adjusted_skill( const skill_id &most_important_skill,
 
     // for chance_of_success calculation, shift skill down to a float between ~0.4 - 30
     float adjusted_skill = static_cast<float>( pl_skill ) - std::min( static_cast<float>( 40 ),
-        static_cast<float>( pl_skill ) - static_cast<float>( pl_skill ) / static_cast<float>( 10.0 ) );
+                           static_cast<float>( pl_skill ) - static_cast<float>( pl_skill ) / static_cast<float>( 10.0 ) );
     adjusted_skill *= env_surgery_bonus( 1 ) + get_effect_int( effect_assisted );
     return adjusted_skill;
 }
@@ -2208,7 +2208,7 @@ int bionic_manip_cos( float adjusted_skill, int bionic_difficulty )
     // we will base chance_of_success on a ratio of skill and difficulty
     // when skill=difficulty, this gives us 1.  skill < difficulty gives a fraction.
     float skill_difficulty_parameter = static_cast<float>( adjusted_skill /
-        ( 4.0 * bionic_difficulty ) );
+                                       ( 4.0 * bionic_difficulty ) );
 
     // when skill == difficulty, chance_of_success is 50%. Chance of success drops quickly below that
     // to reserve bionics for characters with the appropriate skill.  For more difficult bionics, the
@@ -2285,14 +2285,14 @@ bool Character::can_uninstall_bionic( const bionic_id &b_id, Character &installe
     float adjusted_skill;
     if( autodoc ) {
         adjusted_skill = installer.bionics_adjusted_skill( skill_firstaid,
-            skill_computer,
-            skill_electronics,
-            skill_level );
+                         skill_computer,
+                         skill_electronics,
+                         skill_level );
     } else {
         adjusted_skill = installer.bionics_adjusted_skill( skill_electronics,
-            skill_firstaid,
-            skill_mechanics,
-            skill_level );
+                         skill_firstaid,
+                         skill_mechanics,
+                         skill_level );
     }
     int chance_of_success = bionic_manip_cos( adjusted_skill, difficulty + 2 );
 
@@ -2330,18 +2330,18 @@ bool Character::uninstall_bionic( const bionic_id &b_id, Character &installer, b
     int pl_skill;
     if( autodoc ) {
         adjusted_skill = installer.bionics_adjusted_skill( skill_firstaid,
-            skill_computer,
-            skill_electronics,
-            skill_level );
+                         skill_computer,
+                         skill_electronics,
+                         skill_level );
         pl_skill = installer.bionics_pl_skill( skill_firstaid,
                                                skill_computer,
                                                skill_electronics,
                                                skill_level );
     } else {
         adjusted_skill = installer.bionics_adjusted_skill( skill_electronics,
-            skill_firstaid,
-            skill_mechanics,
-            skill_level );
+                         skill_firstaid,
+                         skill_mechanics,
+                         skill_level );
         pl_skill = installer.bionics_pl_skill( skill_electronics,
                                                skill_firstaid,
                                                skill_mechanics,
@@ -2406,8 +2406,8 @@ void Character::perform_uninstall( bionic_id bid, int difficulty, int success, i
         g->events().send<event_type::fails_to_remove_cbm>( getID(), bid );
         // for chance_of_success calculation, shift skill down to a float between ~0.4 - 30
         float adjusted_skill = static_cast<float>( pl_skill ) - std::min( static_cast<float>( 40 ),
-            static_cast<float>( pl_skill ) - static_cast<float>( pl_skill ) / static_cast<float>
-            ( 10.0 ) );
+                               static_cast<float>( pl_skill ) - static_cast<float>( pl_skill ) / static_cast<float>
+                               ( 10.0 ) );
         bionics_uninstall_failure( difficulty, success, adjusted_skill );
 
     }
@@ -2500,14 +2500,14 @@ bool Character::can_install_bionics( const itype &type, Character &installer, bo
 
     if( autodoc ) {
         adjusted_skill = installer.bionics_adjusted_skill( skill_firstaid,
-            skill_computer,
-            skill_electronics,
-            skill_level );
+                         skill_computer,
+                         skill_electronics,
+                         skill_level );
     } else {
         adjusted_skill = installer.bionics_adjusted_skill( skill_electronics,
-            skill_firstaid,
-            skill_mechanics,
-            skill_level );
+                         skill_firstaid,
+                         skill_mechanics,
+                         skill_level );
     }
     int chance_of_success = bionic_manip_cos( adjusted_skill, difficult );
 
@@ -2607,18 +2607,18 @@ bool Character::install_bionics( const itype &type, Character &installer, bool a
     int pl_skill;
     if( autodoc ) {
         adjusted_skill = installer.bionics_adjusted_skill( skill_firstaid,
-            skill_computer,
-            skill_electronics,
-            skill_level );
+                         skill_computer,
+                         skill_electronics,
+                         skill_level );
         pl_skill = installer.bionics_pl_skill( skill_firstaid,
                                                skill_computer,
                                                skill_electronics,
                                                skill_level );
     } else {
         adjusted_skill = installer.bionics_adjusted_skill( skill_electronics,
-            skill_firstaid,
-            skill_mechanics,
-            skill_level );
+                         skill_firstaid,
+                         skill_mechanics,
+                         skill_level );
         pl_skill = installer.bionics_pl_skill( skill_electronics,
                                                skill_firstaid,
                                                skill_mechanics,
@@ -2700,8 +2700,8 @@ void Character::perform_install( bionic_id bid, bionic_id upbid, int difficulty,
 
         // for chance_of_success calculation, shift skill down to a float between ~0.4 - 30
         float adjusted_skill = static_cast<float>( pl_skill ) - std::min( static_cast<float>( 40 ),
-            static_cast<float>( pl_skill ) - static_cast<float>( pl_skill ) / static_cast<float>
-            ( 10.0 ) );
+                               static_cast<float>( pl_skill ) - static_cast<float>( pl_skill ) / static_cast<float>
+                               ( 10.0 ) );
         bionics_install_failure( installer_name, difficulty, success, adjusted_skill );
     }
     get_map().invalidate_map_cache( g->get_levz() );
@@ -2735,14 +2735,13 @@ void Character::do_damage_for_bionic_failure( int min_damage, int max_damage )
             damage = hp * 0.8f;
         }
         apply_damage( this, bp, damage, true );
-        if( damage > 15 ) {
+        if( damage > 15 )
             add_msg_player_or_npc( m_bad, _( "Your %s is severely damaged." ),
                                    _( "<npcname>'s %s is severely damaged." ),
                                    body_part_name_accusative( bp ) );
-        } else {
+        else
             add_msg_player_or_npc( m_bad, _( "Your %s is damaged." ), _( "<npcname>'s %s is damaged." ),
                                    body_part_name_accusative( bp ) );
-        }
 
     }
 }
@@ -2786,7 +2785,7 @@ void Character::bionics_install_failure( const std::string &installer,
         case 5: {
             std::vector<bionic_id> valid;
             std::ranges::copy_if( faulty_bionics, std::back_inserter( valid ),
-                                  [&]( const bionic_id & id ) {
+            [&]( const bionic_id & id ) {
                 return !has_bionic( id );
             } );
 
@@ -2796,7 +2795,7 @@ void Character::bionics_install_failure( const std::string &installer,
                     units::energy old_power = get_max_power_level();
                     add_msg( m_bad, _( "%s lose power capacity!" ), disp_name() );
                     set_max_power_level( units::from_kilojoule( rng( 0,
-                            units::to_kilojoule( get_max_power_level() ) - 25 ) ) );
+                                         units::to_kilojoule( get_max_power_level() ) - 25 ) ) );
                     if( get_max_power_level() < units::from_kilojoule( 0 ) ) {
                         set_max_power_level( units::from_kilojoule( 0 ) );
                     }

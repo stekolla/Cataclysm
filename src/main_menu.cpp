@@ -141,7 +141,7 @@ std::vector<int> main_menu::print_menu_items( const catacurses::window &w_in,
 
         std::string temp = shortcut_text( iSel == i ? hilite( c_yellow ) : c_yellow, vItems[i] );
         text += string_format( "[%s]", colorize( temp,
-            iSel == i ? hilite( c_light_gray ) : c_light_gray ) );
+                               iSel == i ? hilite( c_light_gray ) : c_light_gray ) );
     }
 
     int text_width = utf8_width_notags( text.c_str() );
@@ -294,7 +294,7 @@ void main_menu::print_menu( const catacurses::window &w_open, int iSel, const po
         }
     } else {
         std::vector<std::string> lines = foldstring( string_format( _( "Tip of the day: %s" ),
-            vdaytip ), window_width - 2 );
+                                         vdaytip ), window_width - 2 );
         center_print( w_open, window_height - 2, c_light_cyan, lines[0] );
         if( lines.size() > 1 ) {
             center_print( w_open, window_height - 1, c_light_cyan, lines[1] );
@@ -333,7 +333,7 @@ void main_menu::print_menu( const catacurses::window &w_open, int iSel, const po
 
     iLine++;
     center_print( w_open, iLine, c_light_blue, string_format( _( "Version: %s" ),
-            getVersionString() ) );
+                  getVersionString() ) );
 
     int menu_length = 0;
     for( size_t i = 0; i < vMenuItems.size(); ++i ) {

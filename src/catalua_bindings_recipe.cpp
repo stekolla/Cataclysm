@@ -53,15 +53,15 @@ void cata::detail::reg_recipe( sol::state &lua )
 
         luna::set_fx( ut, "get_from_skill_used", []( const skill_id & sk ) -> std::vector<recipe> {
             return recipe_dict
-                   | views::values
-                   | views::filter( [&]( const recipe & r ) { return r.skill_used == sk; } )
-                   | ranges::to<std::vector<recipe>>();
+            | views::values
+            | views::filter( [&]( const recipe & r ) { return r.skill_used == sk; } )
+            | ranges::to<std::vector<recipe>>();
         } );
         luna::set_fx( ut, "get_from_flag", []( const std::string & flag_name ) -> std::vector<recipe> {
             return recipe_dict
-                   | views::values
-                   | views::filter( [&]( const recipe & r ) { return r.has_flag( flag_name ); } )
-                   | ranges::to<std::vector<recipe>>();
+            | views::values
+            | views::filter( [&]( const recipe & r ) { return r.has_flag( flag_name ); } )
+            | ranges::to<std::vector<recipe>>();
         } );
         luna::set_fx( ut, "get_all", []() -> std::vector<recipe> { return recipe_dict | views::values | ranges::to<std::vector<recipe>>(); } );
     }

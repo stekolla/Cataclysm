@@ -338,13 +338,13 @@ std::string base64_decode( const std::string &str )
     for( int i = 0, j = 0; i < input_length; ) {
 
         unsigned sextet_a = data[i] == '=' ? 0 & i++ : base64_decoding_table[static_cast<unsigned char>
-            ( data[i++] )];
+                            ( data[i++] )];
         unsigned sextet_b = data[i] == '=' ? 0 & i++ : base64_decoding_table[static_cast<unsigned char>
-            ( data[i++] )];
+                            ( data[i++] )];
         unsigned sextet_c = data[i] == '=' ? 0 & i++ : base64_decoding_table[static_cast<unsigned char>
-            ( data[i++] )];
+                            ( data[i++] )];
         unsigned sextet_d = data[i] == '=' ? 0 & i++ : base64_decoding_table[static_cast<unsigned char>
-            ( data[i++] )];
+                            ( data[i++] )];
 
         unsigned triple = ( sextet_a << 3 * 6 )
                           + ( sextet_b << 2 * 6 )

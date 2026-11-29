@@ -65,7 +65,7 @@ void print_list_scrollable( catacurses::window *win, std::vector<std::string> li
     }
     if( active && entries_per_page < static_cast<int>( list.size() ) ) {
         draw_scrollbar( *win, *selection, entries_per_page, list.size(), point( xoffset,
-                0 + borderspace ) );
+                        0 + borderspace ) );
     }
 
 }
@@ -194,7 +194,7 @@ void diary::show_diary_ui( diary *c_diary )
     ui_diary.on_screen_resize( [&]( ui_adaptor & ui ) {
         const std::pair<point, point> beg_and_max = diary_window_position();
         point beg = ( uis_padding() != 0 ) ? point( uis_padding() + MAX_DAIRY_UI_WIDTH / 4 - 3,
-            beg_and_max.first.y - 1 ) : beg_and_max.first + point( uis_padding() - 3, -1 );
+                    beg_and_max.first.y - 1 ) : beg_and_max.first + point( uis_padding() - 3, -1 );
         point max = point( TERMX - beg.x - 5,
                            beg_and_max.second.y ) - point( uis_padding(), 0 );
         const int midx = max.x / 2;
@@ -236,7 +236,7 @@ void diary::show_diary_ui( diary *c_diary )
 
         w_pages = catacurses::newwin( max.y + 5,
                                       ( uis_padding() != 0 ) ? MAX_DAIRY_UI_WIDTH / 4 - 7 : beg.x - 7, point( uis_padding(),
-                                          beg.y - 3 ) );
+                                              beg.y - 3 ) );
 
         ui.position_from_window( w_pages );
     } );
@@ -247,7 +247,7 @@ void diary::show_diary_ui( diary *c_diary )
         print_list_scrollable( &w_pages, c_diary->get_pages_list(), &selected[window_mode::PAGE_WIN],
                                currwin == window_mode::PAGE_WIN, true, report_color_error::yes );
         center_print( w_pages, 0, c_light_gray, string_format( _( "pages: %d" ),
-                c_diary->get_pages_list().size() ) );
+                      c_diary->get_pages_list().size() ) );
 
         wnoutrefresh( w_pages );
     } );
@@ -297,7 +297,7 @@ void diary::show_diary_ui( diary *c_diary )
         center_print( w_info, 0, c_light_gray, string_format( _( "Info" ) ) );
         if( currwin == window_mode::CHANGE_WIN || currwin == window_mode::TEXT_WIN ) {
             fold_and_print( w_info, point_south_east, getmaxx( w_info ) - 2, c_white, string_format( "%s",
-                    c_diary->get_desc_map()[selected[window_mode::CHANGE_WIN]] ) );
+                            c_diary->get_desc_map()[selected[window_mode::CHANGE_WIN]] ) );
         }
 
         wnoutrefresh( w_info );

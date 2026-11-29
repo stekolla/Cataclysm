@@ -172,7 +172,7 @@ static void assign( const JsonObject &jo, const std::string &name,
     mods.clear();
     for( JsonArray curr : jo.get_array( name ) ) {
         mods.emplace( gun_mode_id( curr.get_string( 0 ) ), gun_modifier_data( curr.get_string( 1 ),
-                curr.get_int( 2 ), curr.size() >= 4 ? curr.get_tags( 3 ) : std::set<std::string>() ) );
+                      curr.get_int( 2 ), curr.size() >= 4 ? curr.get_tags( 3 ) : std::set<std::string>() ) );
     }
 }
 
@@ -371,7 +371,7 @@ void Item_factory::finalize_pre( itype &obj )
                 }
             };
             obj.ammo->special_cookoff = std::any_of( ammo_effects.begin(), ammo_effects.end(),
-                []( const ammo_effect_str_id & ae_id ) {
+            []( const ammo_effect_str_id & ae_id ) {
                 return special_cookoff_tags.contains( ae_id );
             } );
         } else {
@@ -547,7 +547,7 @@ void Item_factory::finalize_pre( itype &obj )
 
         if( obj.gun->handling < 0 ) {
             bool burst_only = std::all_of( obj.gun->modes.begin(), obj.gun->modes.end(),
-                                           []( const std::pair<gun_mode_id, gun_modifier_data> &pr ) {
+            []( const std::pair<gun_mode_id, gun_modifier_data> &pr ) {
                 return pr.second.qty() > 1 || pr.second.flags().contains( "MELEE" );
             } );
             // TODO: specify in JSON via classes
@@ -668,7 +668,7 @@ void Item_factory::finalize_pre( itype &obj )
     if( obj.armor ) {
 
         auto set_resist = [&obj]( damage_type dt,
-                                  std::function<int( const material_type & )> resist_getter ) {
+        std::function<int( const material_type & )> resist_getter ) {
             if( obj.armor->resistance.flat.contains( dt ) ) {
                 return;
             }
@@ -747,7 +747,7 @@ void Item_factory::finalize_post( itype &obj )
             // tool has a possible repair action, check if the materials are compatible
             const auto &opts = dynamic_cast<const repair_item_actor *>( func->get_actor_ptr() )->materials;
             if( std::any_of( obj.materials.begin(), obj.materials.end(), [&opts]( const material_id & m ) {
-                return opts.contains( m );
+            return opts.contains( m );
             } ) ) {
                 obj.repair.insert( tool );
             }
@@ -1267,8 +1267,8 @@ void Item_factory::init()
     // An empty dummy group, it will not spawn anything. However, it makes that item group
     // id valid, so it can be used all over the place without need to explicitly check for it.
     m_template_groups[item_group_id( "EMPTY_GROUP" )] = std::make_unique<Item_group>
-        ( Item_group::G_COLLECTION, 100, 0,
-          0 );
+            ( Item_group::G_COLLECTION, 100, 0,
+              0 );
 }
 
 bool Item_factory::check_ammo_type( std::string &msg, const ammotype &ammo ) const
@@ -1283,9 +1283,9 @@ bool Item_factory::check_ammo_type( std::string &msg, const ammotype &ammo ) con
     }
 
     if( std::none_of( m_templates.begin(),
-                      m_templates.end(), [&ammo]( const decltype( m_templates )::value_type & e ) {
-        return e.second.ammo && e.second.ammo->type == ammo;
-    } ) ) {
+    m_templates.end(), [&ammo]( const decltype( m_templates )::value_type & e ) {
+    return e.second.ammo && e.second.ammo->type == ammo;
+} ) ) {
         msg += string_format( "there is no actual ammo of type %s defined\n", ammo.c_str() );
         return false;
     }
@@ -1628,7 +1628,7 @@ void Item_factory::check_definitions() const
                 for( const std::unordered_set<weapon_category_id> &test_wv : type->gunmod->usable_category ) {
                     if( wv == test_wv ) {
                         std::string group_format = ( "[" ) + enumerate_as_string( wv.begin(),
-                            wv.end(), []( const weapon_category_id & wcid ) {
+                        wv.end(), []( const weapon_category_id & wcid ) {
                             return string_format( "%s", wcid.c_str() );
                         }, enumeration_conjunction::none ) + ( "]" );
                         msg += string_format( "gunmod includes and excludes weapon category group %s\n", group_format );
@@ -2403,7 +2403,7 @@ void Item_factory::load( islot_book &slot, const JsonObject &jo, const std::stri
         slot.time = jo.get_int( "time" );
     } else if( jo.has_string( "time" ) ) {
         slot.time = to_minutes<int>( read_from_json_string<time_duration>( *jo.get_raw( "time" ),
-            time_duration::units ) );
+                                     time_duration::units ) );
     }
     assign( jo, "skill", slot.skill, strict );
     assign( jo, "martial_art", slot.martial_art, strict );
@@ -2693,7 +2693,7 @@ void Item_factory::load_magazine( const JsonObject &jo, const std::string &src )
 void Item_factory::load( islot_battery &slot, const JsonObject &jo, const std::string & )
 {
     slot.max_capacity = read_from_json_string<units::energy>( *jo.get_raw( "max_capacity" ),
-        units::energy_units );
+                        units::energy_units );
 }
 
 void Item_factory::load_battery( const JsonObject &jo, const std::string &src )
@@ -3174,7 +3174,7 @@ void Item_factory::set_qualities_from_json( const JsonObject &jo, const std::str
     if( jo.has_array( member ) ) {
         for( JsonArray curr : jo.get_array( member ) ) {
             const auto quali = std::pair<quality_id, int>( quality_id( curr.get_string( 0 ) ),
-                curr.get_int( 1 ) );
+                               curr.get_int( 1 ) );
             if( def.qualities.contains( quali.first ) ) {
                 curr.throw_error( "Duplicated quality", 0 );
             }

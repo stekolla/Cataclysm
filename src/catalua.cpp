@@ -860,7 +860,7 @@ void reg_lua_icallback_actors( lua_state &state, Item_factory &ifactory )
                 }
                 const auto tbl = ref.second.as<sol::table>();
                 auto on_durability_change = tbl.get_or<sol::function>( "on_durability_change",
-                    sol::lua_nil );
+                                            sol::lua_nil );
                 auto on_repair = tbl.get_or<sol::function>( "on_repair", sol::lua_nil );
                 auto on_break = tbl.get_or<sol::function>( "on_break", sol::lua_nil );
                 ifactory.add_iequippable_actor(
@@ -1085,7 +1085,7 @@ void reg_lua_icallback_actors( lua_state &state, Item_factory &ifactory )
                 const auto tbl = ref.second.as<sol::table>();
                 auto on_tame = tbl.get_or<sol::function>( "on_tame", sol::lua_nil );
                 auto get_examine_menu_entries = tbl.get_or<sol::function>( "get_examine_menu_entries",
-                    sol::lua_nil );
+                                                sol::lua_nil );
                 auto on_examine_menu_entry = tbl.get_or<sol::function>( "on_examine_menu_entry", sol::lua_nil );
                 monster_callback_actors[key] = std::make_unique<lua_monster_callback_actor>(
                                                    key, std::move( on_tame ), std::move( get_examine_menu_entries ),
@@ -1171,7 +1171,7 @@ void run_on_every_x_hooks( lua_state &state )
             entry.functions.erase(
                 std::remove_if(
                     entry.functions.begin(), entry.functions.end(),
-                    [&entry]( auto & func ) {
+            [&entry]( auto & func ) {
                 try {
                     sol::protected_function_result res = func();
                     check_func_result( res );
@@ -1186,7 +1186,7 @@ void run_on_every_x_hooks( lua_state &state )
                 return false;
             }
                 ),
-                entry.functions.end()
+            entry.functions.end()
             );
         }
     }

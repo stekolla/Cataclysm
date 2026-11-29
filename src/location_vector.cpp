@@ -65,7 +65,7 @@ noexcept
 
 template<typename T>
 typename location_vector<T>::iterator &location_vector<T>::iterator::operator=( const
-    location_vector<T>::iterator &source )
+        location_vector<T>::iterator &source )
 {
     this->it = source.it;
     this->home = source.home;

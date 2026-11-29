@@ -98,7 +98,7 @@ int distribution_grid::mod_resource( int amt, bool recurse )
             }
 
             vehicle_connector_tile *connector = active_tiles::furn_at<vehicle_connector_tile>( loc.absolute,
-                mb );
+                                                mb );
             if( connector != nullptr ) {
                 for( const tripoint_abs_ms &veh_abs : connector->connected_vehicles ) {
                     vehicle *veh = vehicle::find_vehicle( veh_abs, mb );
@@ -193,7 +193,7 @@ int distribution_grid::get_resource( bool recurse ) const
             }
 
             vehicle_connector_tile *connector = active_tiles::furn_at<vehicle_connector_tile>( loc.absolute,
-                mb );
+                                                mb );
             if( connector != nullptr ) {
                 for( const tripoint_abs_ms &veh_abs : connector->connected_vehicles ) {
                     vehicle *veh = vehicle::find_vehicle( veh_abs, mb );
@@ -241,10 +241,10 @@ auto distribution_grid::get_power_stat_local() const -> power_stat
 
     auto get_vehicle_stats = [&]( const vehicle_connector_tile * connector ) -> power_stat {
         return connector->connected_vehicles
-               | std::views::transform( [&]( const auto & pos ) { return vehicle::find_vehicle( pos, mb ); } )
-               | std::views::filter( []( auto * v ) { return v; } )
-               | std::views::transform( [&]( auto * veh ) { return to_stat( veh->net_battery_charge_rate_w() ); } )
-               | cata::ranges::fold_left( power_stat{}, std::plus<>{} );
+        | std::views::transform( [&]( const auto & pos ) { return vehicle::find_vehicle( pos, mb ); } )
+        | std::views::filter( []( auto * v ) { return v; } )
+        | std::views::transform( [&]( auto * veh ) { return to_stat( veh->net_battery_charge_rate_w() ); } )
+        | cata::ranges::fold_left( power_stat{}, std::plus<>{} );
     };
 
     auto get_loc_stats = [&]( const tile_location & loc ) -> power_stat {
@@ -335,7 +335,7 @@ void distribution_grid_tracker::add_export_node( cross_dimension_export_node nod
     // Avoid double-registration: if a node for this source already exists
     // (e.g. from a previous load that wasn't cleaned up), replace it.
     auto existing = std::ranges::find_if( export_nodes_,
-                                          [&]( const cross_dimension_export_node & n ) {
+    [&]( const cross_dimension_export_node & n ) {
         return n.source_pos == node.source_pos;
     } );
     if( existing != export_nodes_.end() ) {
@@ -389,7 +389,7 @@ void distribution_grid_tracker::add_export_node( cross_dimension_export_node nod
     if( register_reverse ) {
         auto &remote_tracker = ensure_distribution_grid_tracker_for( reverse_target_dim );
         const auto already = std::ranges::any_of( remote_tracker.get_export_nodes(),
-            [&]( const cross_dimension_export_node & n ) {
+        [&]( const cross_dimension_export_node & n ) {
             return n.source_pos == reverse_target_pos
                    && n.target_pos == reverse_source_pos;
         } );
@@ -407,7 +407,7 @@ void distribution_grid_tracker::add_export_node( cross_dimension_export_node nod
 void distribution_grid_tracker::remove_export_node( const tripoint_abs_ms &source_pos )
 {
     auto it = std::ranges::find_if( export_nodes_,
-                                    [&]( const cross_dimension_export_node & n ) {
+    [&]( const cross_dimension_export_node & n ) {
         return n.source_pos == source_pos;
     } );
     if( it != export_nodes_.end() ) {
@@ -440,7 +440,7 @@ static void sync_glt_paused( mapbuffer &buf, const tripoint_abs_ms &pos, bool pa
 void distribution_grid_tracker::pause_export_node( const tripoint_abs_ms &source_pos )
 {
     auto it = std::ranges::find_if( export_nodes_,
-                                    [&]( const cross_dimension_export_node & n ) {
+    [&]( const cross_dimension_export_node & n ) {
         return n.source_pos == source_pos;
     } );
     if( it != export_nodes_.end() && !it->paused ) {
@@ -456,7 +456,7 @@ void distribution_grid_tracker::pause_export_node( const tripoint_abs_ms &source
 void distribution_grid_tracker::resume_export_node( const tripoint_abs_ms &source_pos )
 {
     auto it = std::ranges::find_if( export_nodes_,
-                                    [&]( const cross_dimension_export_node & n ) {
+    [&]( const cross_dimension_export_node & n ) {
         return n.source_pos == source_pos;
     } );
     if( it != export_nodes_.end() && it->paused ) {
@@ -500,8 +500,8 @@ distribution_grid &distribution_grid_tracker::make_distribution_grid_at(
         return empty_grid;
     }
     const std::set<tripoint_abs_omt> overmap_positions = get_overmapbuffer(
-            dimension_id_ ).electric_grid_at(
-            project_to<coords::omt>( sm_pos ) );
+                dimension_id_ ).electric_grid_at(
+                project_to<coords::omt>( sm_pos ) );
     if( overmap_positions.empty() ) {
         // Remote submap not yet loaded — grid data unavailable.  Return the
         // same empty sentinel used when ELECTRIC_GRID is disabled so callers
@@ -522,7 +522,7 @@ distribution_grid &distribution_grid_tracker::make_distribution_grid_at(
         submap_positions.emplace_back( tp + point_south_east );
     }
     shared_ptr_fast<distribution_grid> dist_grid = make_shared_fast<distribution_grid>
-        ( submap_positions, mb );
+            ( submap_positions, mb );
     for( const tripoint_abs_sm &smp : submap_positions ) {
         shared_ptr_fast<distribution_grid> &old_grid = parent_distribution_grids[smp];
         if( old_grid != dist_grid ) {

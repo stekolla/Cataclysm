@@ -280,13 +280,13 @@ auto update_nested_can_craft( Character &crafter,
     }
 
     const auto can_craft = std::ranges::any_of( rec.nested_category_data, [&](
-            const recipe_id & nested_id ) {
+    const recipe_id & nested_id ) {
         const auto *nested_rec = &nested_id.obj();
         auto &nested_avail = ensure_availability( crafter, nested_rec, availability_cache,
-            available_recipes );
+                             available_recipes );
         if( nested_rec->is_nested() ) {
             nested_avail.can_craft = update_nested_can_craft( crafter, *nested_rec, availability_cache,
-                nested_can_craft_cache, visiting, available_recipes, show_unavailable );
+                                     nested_can_craft_cache, visiting, available_recipes, show_unavailable );
         }
         return nested_avail.can_craft;
     } );
@@ -379,10 +379,10 @@ auto expand_nested_recipes( std::vector<const recipe *> &out_current,
     } );
 
     std::ranges::stable_sort( children, [
-                                  &availability_cache, &crafter = opts.crafter,
-                                  unread_recipes_first = opts.unread_recipes_first,
-                                  highlight_unread_recipes = opts.highlight_unread_recipes
-                              ]( const recipe * const a, const recipe * const b ) {
+                               &availability_cache, &crafter = opts.crafter,
+                               unread_recipes_first = opts.unread_recipes_first,
+                               highlight_unread_recipes = opts.highlight_unread_recipes
+    ]( const recipe * const a, const recipe * const b ) {
         if( highlight_unread_recipes && unread_recipes_first ) {
             const auto a_read = uistate.read_recipes.count( a->ident() );
             const auto b_read = uistate.read_recipes.count( b->ident() );
@@ -492,7 +492,7 @@ static std::vector<std::string> recipe_info(
                                           mutation_mult * game_opt_mult;
 
         const auto enchant_mult_add = crafter.bonus_from_enchantments( total_mult_without_enchant,
-            enchantment_value_id( "CRAFTING_SPEED" ) );
+                                      enchantment_value_id( "CRAFTING_SPEED" ) );
 
         const auto total_mult = total_mult_without_enchant + enchant_mult_add;
 
@@ -617,11 +617,11 @@ static std::vector<std::string> recipe_info(
         oss << _( "Recipe not memorized yet\n" );
         oss << _( "id: " ) << recp.ident() << "\n";
         const std::set<itype_id> books_with_recipe = show_unavailable
-            ? crafting::get_books_for_recipe( &recp )
-            : crafting::get_books_for_recipe( crafter, crafting_inv, &recp );
+                ? crafting::get_books_for_recipe( &recp )
+                : crafting::get_books_for_recipe( crafter, crafting_inv, &recp );
         const std::string enumerated_books =
             enumerate_as_string( books_with_recipe.begin(), books_with_recipe.end(),
-                                 []( const itype_id & type_id ) {
+        []( const itype_id & type_id ) {
             return colorize( item::nname( type_id ), c_cyan );
         } );
         if( books_with_recipe.size() != 0 ) {
@@ -693,7 +693,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
             const int batch_size,
             const int fold_width,
             const nc_color & color
-        ) -> const std::vector<std::string> & { // *NOPAD*
+    ) -> const std::vector<std::string> & { // *NOPAD*
         if( recipe_info_cache.recp != &recp
             || recipe_info_cache.qry_comps != qry_comps
             || recipe_info_cache.batch_size != batch_size
@@ -718,7 +718,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
     int item_info_scroll_popup = 0;
 
     const auto item_info_data_from_recipe =
-        [&]( const recipe * rec, const int count, int &scroll_pos ) {
+    [&]( const recipe * rec, const int count, int &scroll_pos ) {
         if( item_info_cache.last_recipe != rec || item_info_cache.batch_size != count ) {
             item_info_cache.last_recipe = rec;
             item_info_cache.batch_size = count;
@@ -746,7 +746,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
         const auto category_label_upper = to_upper_case( category_label );
         const auto category_name_label = _( "Category: " );
         const auto category_entry = std::ranges::find_if( info,
-            [&]( const iteminfo & entry ) {
+        [&]( const iteminfo & entry ) {
             return entry.sType == "BASE" && entry.sName == category_name_label;
         } );
         if( category_entry != info.end() ) {
@@ -834,7 +834,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
         w_head = catacurses::newwin( headHeight, width, point( wStart, 0 ) );
         w_subhead = catacurses::newwin( subHeadHeight, width, point( wStart, 3 ) );
         w_data = catacurses::newwin( dataHeight, width, point( wStart,
-            headHeight + subHeadHeight ) );
+                                     headHeight + subHeadHeight ) );
 
         if( isWide ) {
             item_info_width = width - FULL_SCREEN_WIDTH - 1;
@@ -888,7 +888,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
     std::map<std::string, std::map<std::string, bool>> is_subcat_unread;
 
     const auto recipes_from_cat = [enable_nested_categories]( const recipe_subset & recipes,
-        const std::string & cat, const std::string & subcat ) {
+    const std::string & cat, const std::string & subcat ) {
         if( subcat == "CSC_*_FAVORITE" ) {
             return std::make_pair( recipes.favorite(), false );
         } else if( subcat == "CSC_*_RECENT" ) {
@@ -904,7 +904,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
     };
 
     const auto remove_nested_categories = [enable_nested_categories]( std::vector<const recipe *>
-        &recipes ) {
+    &recipes ) {
         if( !enable_nested_categories ) {
             std::erase_if( recipes, []( const recipe * recp ) {
                 return recp->is_nested();
@@ -1031,8 +1031,8 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
 
                 if( total_lines > dataLines ) {
                     scrollbar().offset_x( xpos + fold_width + 1 ).content_size( total_lines )
-                        .viewport_pos( recipe_info_scroll ).viewport_size( dataLines )
-                        .apply( w_data );
+                    .viewport_pos( recipe_info_scroll ).viewport_size( dataLines )
+                    .apply( w_data );
                 }
             }
         }
@@ -1044,7 +1044,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
             if( current[line]->is_nested() ) {
                 const auto &nested = *current[line];
                 const auto known_items = std::ranges::count_if(
-                                             nested.nested_category_data, [&]( const recipe_id & nested_id ) {
+                nested.nested_category_data, [&]( const recipe_id & nested_id ) {
                     return available_recipes.contains( nested_id.obj() );
                 } );
                 const auto origin_name = nested.src.empty() || !nested.src.back().second.is_valid()
@@ -1144,7 +1144,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
                         // If we didn't match the pattern or if we have no string and no number, it's a name search
                         if( filter_match.empty() || ( !filter_match[2].matched && !filter_match[4].matched ) ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::name, qry_filter_str,
-                                nullptr, mode );
+                                               nullptr, mode );
                             continue;
                         }
 
@@ -1175,25 +1175,25 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
                             continue;
                         } else if( prefix == "c" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::component, txt, condPtr,
-                                mode );
+                                               mode );
                             continue;
                         } else if( prefix == "Q" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::quality, txt, condPtr,
-                                mode );
+                                               mode );
                             continue;
                         } else if( prefix == "s" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::skill, txt, condPtr, mode );
                             continue;
                         } else if( prefix == "p" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::primary_skill, txt, condPtr,
-                                mode );
+                                               mode );
                             continue;
                         } else if( prefix == "r" ) {
                             if( !query_is_yes( txt ) ) {
                                 mode = !mode;
                             }
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::reversible, txt, condPtr,
-                                mode );
+                                               mode );
                             continue;
                         } else if( prefix == "m" ) {
                             auto &learned = crafter.get_learned_recipes();
@@ -1207,67 +1207,67 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
                             break;
                         } else if( prefix == "q" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::quality_result, txt,
-                                condPtr, mode );
+                                               condPtr, mode );
                             continue;
                         } else if( prefix == "b" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::byproduct, txt, condPtr,
-                                mode );
+                                               mode );
                             continue;
                         } else if( prefix == "dt" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::damage_total, txt, condPtr,
-                                mode );
+                                               mode );
                             continue;
                         } else if( prefix == "db" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::damage_bash, txt, condPtr,
-                                mode );
+                                               mode );
                             continue;
                         } else if( prefix == "dc" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::damage_cut, txt, condPtr,
-                                mode );
+                                               mode );
                             continue;
                         } else if( prefix == "dp" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::damage_pierce, txt, condPtr,
-                                mode );
+                                               mode );
                             continue;
                         } else if( prefix == "pb" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::protection_bash, txt,
-                                condPtr, mode );
+                                               condPtr, mode );
                             continue;
                         } else if( prefix == "pc" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::protection_cut, txt,
-                                condPtr, mode );
+                                               condPtr, mode );
                             continue;
                         } else if( prefix == "pbl" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::protection_ballistic, txt,
-                                condPtr, mode );
+                                               condPtr, mode );
                             continue;
                         } else if( prefix == "pa" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::protection_acid, txt,
-                                condPtr, mode );
+                                               condPtr, mode );
                             continue;
                         } else if( prefix == "pf" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::protection_fire, txt,
-                                condPtr, mode );
+                                               condPtr, mode );
                             continue;
                         } else if( prefix == "pe" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::protection_env, txt,
-                                condPtr, mode );
+                                               condPtr, mode );
                             continue;
                         } else if( prefix == "w" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::warmth, txt, condPtr,
-                                mode );
+                                               mode );
                             continue;
                         } else if( prefix == "st" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::storage, txt, condPtr,
-                                mode );
+                                               mode );
                             continue;
                         } else if( prefix == "en" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::encumbrance, txt, condPtr,
-                                mode );
+                                               mode );
                             continue;
                         } else if( prefix == "d" ) {
                             filtered_recipes = filtered_recipes.reduce( recipe_subset::search_type::description_result, txt,
-                                condPtr, mode );
+                                               condPtr, mode );
                             continue;
                         }
 
@@ -1300,7 +1300,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
                     remove_nested_categories( picking );
                     current.clear();
                     std::ranges::copy_if( picking, std::back_inserter( current ),
-                                          []( const recipe * const recp ) {
+                    []( const recipe * const recp ) {
                         return !uistate.hidden_recipes.contains( recp->ident() );
                     } );
                     num_hidden = picking.size() - current.size();
@@ -1318,7 +1318,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
                     if( !nested_child_ids.empty() ) {
                         auto filtered_current = std::vector<const recipe *>();
                         std::ranges::copy_if( current, std::back_inserter( filtered_current ),
-                                              [&]( const recipe * recp ) {
+                        [&]( const recipe * recp ) {
                             return recp->is_nested() || !nested_child_ids.contains( recp->ident() );
                         } );
                         current = std::move( filtered_current );
@@ -1329,7 +1329,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
                 for( const recipe *e : current ) {
                     if( !availability_cache.contains( e ) ) {
                         availability_cache.emplace( e, availability( crafter, e, 1,
-                                available_recipes.contains( *e ) ) );
+                                                    available_recipes.contains( *e ) ) );
                     }
                 }
 
@@ -1349,7 +1349,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
                     std::ranges::stable_sort( current, [
                                                   &crafter, &availability_cache, &available_recipes, unread_recipes_first,
                                                   highlight_unread_recipes
-                                              ]( const recipe * const a, const recipe * const b ) {
+                    ]( const recipe * const a, const recipe * const b ) {
                         if( highlight_unread_recipes && unread_recipes_first ) {
                             const bool a_known = available_recipes.contains( *a );
                             const bool b_known = available_recipes.contains( *b );
@@ -1397,7 +1397,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
 
                 available.reserve( current.size() );
                 std::ranges::transform( current,
-                                        std::back_inserter( available ), [&]( const recipe * e ) {
+                std::back_inserter( available ), [&]( const recipe * e ) {
                     return availability_cache.at( e );
                 } );
             }
@@ -1493,7 +1493,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
             do {
                 subtab.prev();
             } while( subtab.cur() != start && shown_recipes.empty_category( tab.cur(),
-                    subtab.cur() != "CSC_ALL" ? subtab.cur() : "" ) );
+                     subtab.cur() != "CSC_ALL" ? subtab.cur() : "" ) );
             recalc = true;
         } else if( action == "PREV_TAB" ) {
             tab.prev();
@@ -1508,7 +1508,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
             do {
                 subtab.next();
             } while( subtab.cur() != start && shown_recipes.empty_category( tab.cur(),
-                    subtab.cur() != "CSC_ALL" ? subtab.cur() : "" ) );
+                     subtab.cur() != "CSC_ALL" ? subtab.cur() : "" ) );
             recalc = true;
         } else if( action == "NEXT_TAB" ) {
             tab.next();
@@ -1527,7 +1527,7 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
             } else if( current[line]->is_nested() ) {
                 nested_toggle( current[line]->ident(), recalc, keepline );
             } else if( !crafter.check_eligible_containers_for_crafting( *current[line],
-                    ( batch ) ? line + 1 : 1 ) ) {
+                       ( batch ) ? line + 1 : 1 ) ) {
                 // popup is already inside check
             } else {
                 chosen = current[line];
@@ -1707,13 +1707,13 @@ const recipe *select_crafting_recipe( int &batch_size_out, Character &crafter )
                 _( "\nUse <color_red>up/down arrow</color> to go through your search history." );
 
             string_input_popup()
-                .title( _( "Search:" ) )
-                .width( 160 )
-                .description( description )
-                .desc_color( c_light_gray )
-                .identifier( "craft_recipe_filter" )
-                .hist_use_uilist( true )
-                .edit( filterstring );
+            .title( _( "Search:" ) )
+            .width( 160 )
+            .description( description )
+            .desc_color( c_light_gray )
+            .identifier( "craft_recipe_filter" )
+            .hist_use_uilist( true )
+            .edit( filterstring );
             recalc = true;
             recalc_unread = highlight_unread_recipes;
         } else if( action == "QUIT" ) {
@@ -1879,7 +1879,7 @@ std::string peek_related_recipe( const recipe *current, const recipe_subset &ava
 {
     auto compare_second =
         []( const std::pair<itype_id, std::string> &a,
-            const std::pair<itype_id, std::string> &b ) {
+    const std::pair<itype_id, std::string> &b ) {
         return localized_compare( a.second, b.second );
     };
 
@@ -2023,7 +2023,7 @@ static void draw_can_craft_indicator( const catacurses::window &w, const recipe 
         right_print( w, 0, 1, i_red, _( "too sad to craft effectively" ) );
     } else if( crafting_speed_multiplier( crafter, rec, false ) < 1.0f ) {
         right_print( w, 0, 1, i_yellow, string_format( _( "crafting is slow %d%%" ),
-                static_cast<int>( crafting_speed_multiplier( crafter, rec, false ) * 100 ) ) );
+                     static_cast<int>( crafting_speed_multiplier( crafter, rec, false ) * 100 ) ) );
     } else {
         right_print( w, 0, 1, i_green, _( "craftable" ) );
     }

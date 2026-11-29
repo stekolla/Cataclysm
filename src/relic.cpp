@@ -361,7 +361,7 @@ bool check_recharge_reqs( const item &itm, const relic_recharge &rech, const Cha
             bool soaked = false;
             if( possess ) {
                 soaked = std::any_of( carrier->get_body().begin(), carrier->get_body().end(),
-                                      []( const std::pair<const bodypart_str_id, bodypart> &elem ) {
+                []( const std::pair<const bodypart_str_id, bodypart> &elem ) {
                     return elem.second.get_wetness() != 0;
                 } );
             }
@@ -501,7 +501,7 @@ bool process_recharge_entry( item &itm, const relic_recharge &rech, Character *c
         // If not, either give it default ammo, or increment charges directly.
         if( !itm.ammo_types().empty() ) {
             itm.ammo_set( itm.ammo_default(), clamp( itm.ammo_remaining() + rech.rate * rate_multiplier, 0,
-                    itm.ammo_capacity() ) );
+                          itm.ammo_capacity() ) );
         } else {
             itm.charges = clamp( itm.charges + rech.rate * rate_multiplier, 0, itm.ammo_capacity() );
         }

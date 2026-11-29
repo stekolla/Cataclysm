@@ -82,7 +82,7 @@ item_penalties get_item_penalties( const location_vector<item>::const_iterator &
             continue;
         }
         const int num_items = std::count_if( c.worn.begin(), c.worn.end(),
-                                             [&layer, &bp, &c]( item * const & i ) {
+        [&layer, &bp, &c]( item * const & i ) {
             return i->get_layer() == layer && i->covers( bp )
                    && !( i->has_flag( flag_SEMITANGIBLE ) || is_compact( *i, c ) );
         } );
@@ -597,7 +597,7 @@ void show_armor_layers_ui( Character &who )
         // Left header
         mvwprintz( w_sort_left, point_zero, c_light_gray, _( "(Innermost)" ) );
         right_print( w_sort_left, 0, 0, c_light_gray, string_format( _( "Storage (%s)" ),
-                volume_units_abbr() ) );
+                     volume_units_abbr() ) );
         // Left list
         const int max_drawindex = std::min( leftListSize - leftListOffset, leftListLines );
         for( int drawindex = 0; drawindex < max_drawindex; drawindex++ ) {
@@ -670,7 +670,7 @@ void show_armor_layers_ui( Character &who )
         const auto &combine_bp = [&who]( const bodypart_id & cover ) -> bool {
             const bodypart_id opposite = cover.obj().opposite_part;
             return cover != opposite &&
-                   items_cover_bp( who, cover ) == items_cover_bp( who, opposite );
+            items_cover_bp( who, cover ) == items_cover_bp( who, opposite );
         };
 
         cata::flat_set<bodypart_id> rl;
@@ -695,7 +695,7 @@ void show_armor_layers_ui( Character &who )
             }
             if( curr >= rightListOffset && pos <= rightListLines ) {
                 const bool is_highlighted = cover == bp || ( combine_bp( cover ) &&
-                    static_cast<bodypart_id>( cover.obj().opposite_part ) == bp );
+                                            static_cast<bodypart_id>( cover.obj().opposite_part ) == bp );
 
                 mvwprintz( w_sort_right, point( 1, pos ), ( is_highlighted ? c_yellow : c_white ),
                            "%s:", body_part_name_as_heading( cover, combine_bp( cover ) ? 2 : 1 ) );
@@ -870,7 +870,7 @@ void show_armor_layers_ui( Character &who )
         } else if( action == "SORT_ARMOR" ) {
             std::stable_sort( who.worn.begin(),
                               who.worn.end(),
-                              []( item * const & l, item * const & r ) {
+            []( item * const & l, item * const & r ) {
                 return l->get_layer() < r->get_layer();
             }
                             );
@@ -894,7 +894,7 @@ void show_armor_layers_ui( Character &who )
                         bool found = false;
                         leftListIndex =
                             std::count_if( who.worn.begin(), who.worn.end(),
-                                           [&]( item * const & i ) {
+                        [&]( item * const & i ) {
                             if( i == loc ) {
                                 found = true;
                             }
@@ -915,7 +915,7 @@ void show_armor_layers_ui( Character &who )
                 // wear the item
                 loc->obtain( who );
                 const std::optional<location_vector<item>::iterator> position = ( leftListSize > 0 ) ?
-                    access_tmp_worn( leftListIndex ) : std::optional<location_vector<item>::iterator>( std::nullopt );
+                        access_tmp_worn( leftListIndex ) : std::optional<location_vector<item>::iterator>( std::nullopt );
                 if( !who.as_player()->wear_possessed( *loc, true, position ) &&
                     who.is_npc() ) {
                     // TODO: Pass the reason here

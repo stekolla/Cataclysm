@@ -62,7 +62,7 @@ auto get_grabbed_vehicle_movecost( vehicle *veh ) -> int
 
     const auto &wheel_indices = veh->wheelcache;
     return std::accumulate( wheel_indices.begin(), wheel_indices.end(), 0,
-                            [&]( const int sum, const int p ) {
+    [&]( const int sum, const int p ) {
         const auto wheel_pos = veh->bub_part_location( p );
         const int mapcost = map.move_cost( wheel_pos, veh );
         const int movecost = str_req / static_cast<int>( wheel_indices.size() ) * mapcost;

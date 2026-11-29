@@ -55,9 +55,9 @@ static q_result yn_ignore_query( const std::string &text )
                          .context( "YN_IGNORE_QUERY" )
                          .message( force_uc
                                    ? pgettext( "YN_IGNORE_QUERY",
-                                       "<color_light_red>%s (Case Sensitive)</color>" )
+                                           "<color_light_red>%s (Case Sensitive)</color>" )
                                    : pgettext( "YN_IGNORE_QUERY",
-                                       "<color_light_red>%s</color>" ),
+                                           "<color_light_red>%s</color>" ),
                                    text )
                          .option( "YES", allow_key )
                          .option( "SKIP", allow_key )
@@ -164,7 +164,7 @@ static q_result prompt_warnings( const Character &who, const item &target,
 
 //Returns vector of pairs <material, fraction>, where fraction = [0.0f, 1.0f]
 static std::vector<std::pair< material_id, float>> salvage_result_proportions(
-    const item &target )
+            const item &target )
 {
     auto &materials = target.made_of();
     std::vector<std::pair< material_id, float>> salvagable_materials;
@@ -214,7 +214,7 @@ void complete_salvage( Character &who, item &cut, tripoint_abs_ms pos )
     // If the item being cut is not damaged, no additional losses will be incurred.
     if( cut.damage() > 0 ) {
         float component_success_chance = std::min( std::pow( 0.8, cut.damage_level( 4 ) ),
-            1.0 );
+                                         1.0 );
         salvagable_percent *= component_success_chance;
     }
 

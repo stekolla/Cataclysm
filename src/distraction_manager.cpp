@@ -140,7 +140,7 @@ void distraction_manager_gui::show()
         }
 
         draw_scrollbar( w_border, currentLine, iContentHeight, num_distractions, point( 0,
-                iHeaderHeight + 1 ) );
+                        iHeaderHeight + 1 ) );
 
         calcStartPos( startPosition, currentLine, iContentHeight, num_distractions );
 

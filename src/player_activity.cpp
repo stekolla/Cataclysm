@@ -157,15 +157,15 @@ void player_activity::init_all_moves( Character &who )
             return actor->calc_morale_factor( who );
         };
         speed.tools_factor_custom_formula = [&]( const q_reqs & reqs,
-            const inventory & inv ) {
+        const inventory & inv ) {
             return actor->calc_tools_factor( reqs, inv );
         };
         speed.stats_factor_custom_formula = [&]( const Character & who,
-            const stat_reqs & reqs ) {
+        const stat_reqs & reqs ) {
             return actor->calc_stats_factors( who, reqs );
         };
         speed.skills_factor_custom_formula = [&]( const Character & who,
-            const skill_reqs & reqs ) {
+        const skill_reqs & reqs ) {
             return actor->calc_skill_factor( who, reqs );
         };
 
@@ -190,7 +190,7 @@ std::vector<weak_ptr_fast<npc>> &player_activity::assistants()
 }
 
 std::vector<weak_ptr_fast<npc>> player_activity::get_assistants( const Character &who,
-        unsigned short max )
+                             unsigned short max )
 {
     if( max < 1 ) {
         return {};
@@ -267,7 +267,7 @@ static std::string craft_progress_message( const avatar &u, const player_activit
                                       mutation_mult * game_opt_mult;
 
     const auto enchant_mult_add = u.bonus_from_enchantments( total_mult_without_enchant,
-        enchantment_value_id( "CRAFTING_SPEED" ) );
+                                  enchantment_value_id( "CRAFTING_SPEED" ) );
 
     const float total_mult = total_mult_without_enchant + enchant_mult_add;
 
@@ -360,7 +360,7 @@ std::optional<std::string> player_activity::get_progress_message( const avatar &
                     progress_desc += string_format( _( "  - Estimated time: %s\n" ),
                                                     to_string( time_duration::from_turns(
                                                             action_time_scale::turns_for_progress( actor->progress.get_moves_left(),
-                                                                progress_per_calendar_turn ) ) ) );
+                                                                    progress_per_calendar_turn ) ) ) );
                     progress_desc += " - Current: ";
                 }
                 progress_desc += string_format( "%.1f%%\n",
@@ -372,7 +372,7 @@ std::optional<std::string> player_activity::get_progress_message( const avatar &
                 progress_desc += string_format( _( "Time left: %s\n" ),
                                                 to_string( time_duration::from_turns(
                                                         action_time_scale::turns_for_progress( actor->progress.front().moves_left,
-                                                            progress_per_calendar_turn ) ) ) );
+                                                                progress_per_calendar_turn ) ) ) );
             }
         } else {
             if( !targets.empty() && targets.front().is_accessible() && !targets.front().is_destroyed() ) {
@@ -386,7 +386,7 @@ std::optional<std::string> player_activity::get_progress_message( const avatar &
                 progress_desc += string_format( _( "Time left: %s\n" ),
                                                 to_string( time_duration::from_turns(
                                                         action_time_scale::turns_for_progress( moves_left,
-                                                            progress_per_calendar_turn ) ) ) );
+                                                                progress_per_calendar_turn ) ) ) );
             }
             if( moves_total <= 0 && moves_left <= 0 ) {
                 progress_desc = "";
@@ -551,7 +551,7 @@ void player_activity::do_turn( player &p )
     */
     if( !type->special() ) {
         const auto consume_activity_progress = [&]( const int moves_total,
-            const bool complex_partial_cost ) {
+        const bool complex_partial_cost ) {
             if( actor ) {
                 if( actor->progress.get_moves_left() >= moves_total ) {
                     actor->progress.mod_moves_left( -moves_total );
@@ -624,7 +624,7 @@ void player_activity::do_turn( player &p )
         }
         auto_resume = true;
         std::unique_ptr<player_activity> new_act = std::make_unique<player_activity>
-            ( ACT_WAIT_STAMINA, to_moves<int>( 1_minutes ) );
+                ( ACT_WAIT_STAMINA, to_moves<int>( 1_minutes ) );
         new_act->values.push_back( 200 + p.get_stamina_max() / 3 );
         p.assign_activity( std::move( new_act ) );
         return;

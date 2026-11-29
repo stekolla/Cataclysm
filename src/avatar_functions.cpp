@@ -236,7 +236,7 @@ void mend_item( avatar &you, item &obj, bool interactive )
                 const std::set<itype_id> &rep = obj.repaired_with();
                 if( !rep.empty() ) {
                     const std::string repair_options =
-                        enumerate_as_string( rep.begin(), rep.end(), []( const itype_id & e ) {
+                    enumerate_as_string( rep.begin(), rep.end(), []( const itype_id & e ) {
                         return item::nname( e );
                     }, enumeration_conjunction::or_ );
 
@@ -282,7 +282,7 @@ void mend_item( avatar &you, item &obj, bool interactive )
             } else {
                 descr += string_format( _( "Skills: %s\n" ),
                                         enumerate_as_string( method.skills.begin(), method.skills.end(),
-                                            [&]( const std::pair<skill_id, int> &sk ) -> std::string {
+                [&]( const std::pair<skill_id, int> &sk ) -> std::string {
                     if( you.get_skill_level( sk.first ) >= sk.second )
                     {
                         return string_format( pgettext( "skill requirement",
@@ -603,9 +603,9 @@ void use_item( avatar &you, item &used )
         unload_item( you, used );
 
     } else if( !used.is_craft() && ( used.is_medication() || ( !used.type->has_use() &&
-            ( used.is_food() ||
-              used.get_contained().is_food() ||
-              used.get_contained().is_medication() ) ) ) ) {
+                                     ( used.is_food() ||
+                                       used.get_contained().is_food() ||
+                                       used.get_contained().is_medication() ) ) ) ) {
         you.consume( used );
 
     } else if( used.is_book() ) {

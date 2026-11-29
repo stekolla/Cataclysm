@@ -239,7 +239,7 @@ void player_morale::morale_point::decay( const time_duration &ticks )
 int player_morale::morale_point::normalize_bonus( int bonus, int max_bonus, bool capped ) const
 {
     return ( ( std::abs( bonus ) > std::abs( max_bonus ) && ( max_bonus != 0 ||
-            capped ) ) ? max_bonus : bonus );
+               capped ) ) ? max_bonus : bonus );
 }
 
 bool player_morale::mutation_data::get_active() const
@@ -275,9 +275,9 @@ player_morale::player_morale() :
     using namespace std::placeholders;
     // Cannot use 'this' because the object is copyable
     const auto set_optimist       = std::bind( &player_morale::set_permanent, _1, MORALE_PERM_OPTIMIST,
-        _2 );
+                                    _2 );
     const auto set_badtemper      = std::bind( &player_morale::set_permanent, _1, MORALE_PERM_BADTEMPER,
-        _2 );
+                                    _2 );
     const auto set_stylish        = std::bind( &player_morale::set_stylish, _1, _2 );
     const auto update_constrained = std::bind( &player_morale::update_constrained_penalty, _1 );
     const auto update_masochist   = std::bind( &player_morale::update_masochist_bonus, _1 );
@@ -668,8 +668,8 @@ void player_morale::display( int focus_eq, int pain_penalty, int fatigue_cap )
         { morale_line::separation_line {} },
 
         positive_morale.empty() &&negative_morale.empty() ?
-                       morale_line( _( "Nothing affects your morale" ), c_dark_gray ) :
-                       morale_line( _( "Source" ), _( "Value" ), c_light_gray ),
+        morale_line( _( "Nothing affects your morale" ), c_dark_gray ) :
+        morale_line( _( "Source" ), _( "Value" ), c_light_gray ),
     };
 
     struct middle_morale_line {
@@ -743,7 +743,7 @@ void player_morale::display( int focus_eq, int pain_penalty, int fatigue_cap )
     const int max_window_width = std::max( {
         std::accumulate( top_lines.begin(), top_lines.end(), 0, calc_max_width ),
         std::accumulate( middle_lines.begin(), middle_lines.end(), 0,
-                         []( const int width, const middle_morale_line & ml ) -> int {
+        []( const int width, const middle_morale_line & ml ) -> int {
             return std::max( width, ml.ml.max_width() );
         } ),
         std::accumulate( bottom_lines.begin(), bottom_lines.end(), 0, calc_max_width )
@@ -850,7 +850,7 @@ bool player_morale::consistent_with( const player_morale &morale ) const
             }
 
             const auto iter = std::ranges::find_if( rhs.points,
-                                                    [ &lhp ]( const morale_point & rhp ) {
+            [ &lhp ]( const morale_point & rhp ) {
                 return lhp.matches( rhp );
             } );
 

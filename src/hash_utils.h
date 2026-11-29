@@ -90,7 +90,7 @@ namespace hash64_detail
 
 template<typename T>
 T maybe_mix_bits( std::uint64_t val )
-    requires( sizeof( T ) < 8 )
+requires( sizeof( T ) < 8 )
 {
     std::uint32_t hi = val >> 32;
     std::uint32_t lo = val;
@@ -101,7 +101,7 @@ T maybe_mix_bits( std::uint64_t val )
 
 template<typename T>
 T maybe_mix_bits( std::uint64_t val )
-    requires( sizeof( T ) >= 8 )
+requires( sizeof( T ) >= 8 )
 {
     return val;
 }

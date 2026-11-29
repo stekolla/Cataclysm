@@ -721,7 +721,7 @@ template <typename T> class buffer
         buffer( T *p = nullptr, size_t sz = 0, size_t cap = 0 ) FMT_NOEXCEPT
     :
         ptr_( p ),
-        size_( sz ),
+              size_( sz ),
         capacity_( cap ) {}
 
         ~buffer() = default;
@@ -889,9 +889,9 @@ template <typename T> class iterator_buffer<T *, T> final : public buffer<T>
 // A buffer that writes to a container with the contiguous storage.
 template <typename Container>
 class iterator_buffer<std::back_insert_iterator<Container>,
-                      enable_if_t<is_contiguous<Container>::value,
-                                  typename Container::value_type>>
-    final : public buffer<typename Container::value_type>
+          enable_if_t<is_contiguous<Container>::value,
+          typename Container::value_type>>
+          final : public buffer<typename Container::value_type>
 {
     private:
         Container &container_;
@@ -1522,7 +1522,7 @@ FMT_CONSTEXPR_DECL FMT_INLINE auto visit_format_arg(
             return vis( arg.value_.string.data );
         case detail::type::string_type:
             return vis( basic_string_view<char_type>( arg.value_.string.data,
-                    arg.value_.string.size ) );
+                        arg.value_.string.size ) );
         case detail::type::pointer_type:
             return vis( arg.value_.pointer );
         case detail::type::custom_type:
@@ -1557,16 +1557,16 @@ template <typename OutputIt>
 struct is_back_insert_iterator : std::false_type {};
 template <typename Container>
 struct is_back_insert_iterator<std::back_insert_iterator<Container>>
-    : std::true_type {};
+            : std::true_type {};
 
 template <typename OutputIt>
 struct is_contiguous_back_insert_iterator : std::false_type {};
 template <typename Container>
 struct is_contiguous_back_insert_iterator<std::back_insert_iterator<Container>>
-    : is_contiguous<Container> {};
+            : is_contiguous<Container> {};
 template <typename Char>
 struct is_contiguous_back_insert_iterator<buffer_appender<Char>>
-    : std::true_type {};
+            : std::true_type {};
 
 // A type-erased reference to an std::locale to avoid heavy <locale> include.
 class locale_ref
@@ -1782,7 +1782,7 @@ class format_arg_store
               basic_format_arg<Context>>;
 
         detail::arg_data<value_type, typename Context::char_type, num_args,
-                         num_named_args>
+               num_named_args>
                data_;
 
         friend class basic_format_args<Context>;
@@ -1936,7 +1936,7 @@ class dynamic_format_arg_store
                 data->pop_back();
             };
             std::unique_ptr<std::vector<basic_format_arg<Context>>, decltype( pop_one )>
-            guard{&data_, pop_one};
+                    guard{&data_, pop_one};
             named_info_.push_back( {arg.name, static_cast<int>( data_.size() - 2u )} );
             data_[0].value_.named_args = {named_info_.data(), named_info_.size()};
             guard.release();
@@ -2238,7 +2238,7 @@ template <typename OutputIt, typename S, typename... Args,
           bool enable = detail::is_output_iterator<OutputIt, char_t<S>>::value>
 inline auto format_to( OutputIt out, const S &format_str, Args && ... args ) ->
 OutputIt
-    requires( enable )
+requires( enable )
 {
     const auto &vargs = fmt::make_args_checked<Args...>( format_str, args... );
     return vformat_to( out, to_string_view( format_str ), vargs );
@@ -2275,7 +2275,7 @@ template <typename OutputIt, typename S, typename... Args,
 inline auto format_to_n( OutputIt out, size_t n, const S &format_str,
                          const Args &... args ) ->
 format_to_n_result<OutputIt>
-    requires( enable )
+requires( enable )
 {
     const auto &vargs = fmt::make_args_checked<Args...>( format_str, args... );
     return vformat_to_n( out, n, to_string_view( format_str ), vargs );

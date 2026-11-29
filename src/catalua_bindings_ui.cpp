@@ -34,10 +34,10 @@ void cata::detail::reg_ui_elements( sol::state &lua )
         luna::set_fx( ut, "add", []( uilist & ui, int retval, const std::string & text ) { ui.addentry( retval, true, MENU_AUTOASSIGN, text ); } );
         DOC( "Adds an entry with desc(second `string`). `desc_enabled(true)` is required for showing desc." );
         luna::set_fx( ut, "add_w_desc", []( uilist & ui, int retval, const std::string & text,
-                                            const std::string & desc ) { ui.addentry_desc( retval, true, MENU_AUTOASSIGN, text, desc ); } );
+        const std::string & desc ) { ui.addentry_desc( retval, true, MENU_AUTOASSIGN, text, desc ); } );
         DOC( "Adds an entry with desc and col(third `string`). col is additional text on the right of the entry name." );
         luna::set_fx( ut, "add_w_col", []( uilist & ui, int retval, const std::string & text,
-                                           const std::string & desc, const std::string col ) { ui.addentry_col( retval, true, MENU_AUTOASSIGN, text, col, desc ); } );
+        const std::string & desc, const std::string col ) { ui.addentry_col( retval, true, MENU_AUTOASSIGN, text, col, desc ); } );
         DOC( "Entries from uilist. Remember, in lua, the first element of vector is `entries[1]`, not `entries[0]`." );
         luna::set( ut, "entries", &uilist::entries );
         DOC( "Changes the color. Default color is `c_magenta`." );

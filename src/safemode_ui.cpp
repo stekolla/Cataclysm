@@ -171,7 +171,7 @@ void safemode::show( const std::string &custom_name_in, bool is_safemode_in )
         mvwprintz( w_header, point( column_pos[COLUMN_PROXIMITY] + 2, 3 ), c_white, _( "Dist" ) );
         mvwprintz( w_header, point( column_pos[COLUMN_WHITE_BLACKLIST] + 2, 3 ), c_white, _( "B/W" ) );
         mvwprintz( w_header, point( column_pos[COLUMN_CATEGORY] + 2, 3 ), c_white, pgettext( "category",
-                "Cat" ) );
+                   "Cat" ) );
 
         int locx = 17;
         locx += shortcut_print( w_header, point( locx, 2 ), c_white,
@@ -376,10 +376,10 @@ void safemode::show( const std::string &custom_name_in, bool is_safemode_in )
                 } );
 
                 current_tab[line].rule = wildcard_trim_rule( string_input_popup()
-                    .title( _( "Safe Mode Rule:" ) )
-                    .width( 30 )
-                    .text( current_tab[line].rule )
-                    .query_string() );
+                                         .title( _( "Safe Mode Rule:" ) )
+                                         .width( 30 )
+                                         .text( current_tab[line].rule )
+                                         .query_string() );
             } else if( column == COLUMN_WHITE_BLACKLIST ) {
                 current_tab[line].whitelist = !current_tab[line].whitelist;
             } else if( column == COLUMN_CATEGORY ) {
@@ -407,7 +407,7 @@ void safemode::show( const std::string &custom_name_in, bool is_safemode_in )
                         attitude = Attitude::A_NEUTRAL;
                 }
             } else if( column == COLUMN_PROXIMITY && ( current_tab[line].category == SOUND ||
-                    !current_tab[line].whitelist ) ) {
+                       !current_tab[line].whitelist ) ) {
                 const auto text = string_input_popup()
                                   .title( _( "Proximity Distance (0=max view distance)" ) )
                                   .width( 4 )
@@ -523,9 +523,9 @@ void safemode::test_pattern( const int tab_in, const int row_in )
         content_width = FULL_SCREEN_WIDTH - 30;
 
         w_test_rule_border = catacurses::newwin( content_height + 2, content_width,
-            offset );
+                             offset );
         w_test_rule_content = catacurses::newwin( content_height, content_width - 2,
-            offset + point_south_east );
+                              offset + point_south_east );
 
         ui.position_from_window( w_test_rule_border );
     };
@@ -534,8 +534,8 @@ void safemode::test_pattern( const int tab_in, const int row_in )
 
     int nmatch = creature_list.size();
     const std::string buf = string_format( vgettext( "%1$d monster matches: %2$s",
-        "%1$d monsters match: %2$s",
-        nmatch ), nmatch, temp_rules[row_in].rule.c_str() );
+                                           "%1$d monsters match: %2$s",
+                                           nmatch ), nmatch, temp_rules[row_in].rule.c_str() );
 
     int line = 0;
 
@@ -691,11 +691,11 @@ void safemode::set_rule( const rules_class &rule_in, const std::string &name_in,
                 if( rule_in.attitude == Attitude::A_ANY ) {
                     for( auto &att : attitude_any ) {
                         safemode_rules_hostile[name_in][att] = rule_state_class( rs_in, rule_in.proximity,
-                            HOSTILE_SPOTTED );
+                                                               HOSTILE_SPOTTED );
                     }
                 } else {
                     safemode_rules_hostile[name_in][rule_in.attitude] = rule_state_class( rs_in, rule_in.proximity,
-                        HOSTILE_SPOTTED );
+                            HOSTILE_SPOTTED );
                 }
             }
             break;

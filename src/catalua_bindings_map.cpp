@@ -217,8 +217,8 @@ auto replace_vehicle_impl( map &m, const replace_vehicle_target &target,
     }
 
     auto *const added_vehicle = m.add_vehicle( request.replacement_type, target.pos,
-        request.options.orientation, -1, request.options.status,
-        true, request.locked, request.has_keys );
+                                request.options.orientation, -1, request.options.status,
+                                true, request.locked, request.has_keys );
     if( added_vehicle == nullptr ) { return false; }
 
     configure_vehicle_locks( *added_vehicle, request );
@@ -236,8 +236,8 @@ auto replace_mapgen_vehicle_impl( mapgen_constructor &m, vehicle *const target,
     const auto pos = project_remain<coords::omt>( target->abs_ms_location() ).remainder;
     m.destroy_vehicle( target );
     auto *const added_vehicle = m.add_vehicle( request.replacement_type, pos,
-        request.options.orientation, -1, request.options.status,
-        true, request.locked, request.has_keys );
+                                request.options.orientation, -1, request.options.status,
+                                true, request.locked, request.has_keys );
     if( added_vehicle == nullptr ) { return false; }
 
     configure_vehicle_locks( *added_vehicle, request );
@@ -365,19 +365,19 @@ void cata::detail::reg_map( sol::state &lua )
         } );
         DOC( "Drains up to `amount` charges of the given fuel type from the vehicle. Returns the charges actually drained." );
         luna::set_fx( ut, "drain_fuel", []( const wrapped_vehicle & wrapped, const itype_id & fuel,
-                                            const int amount ) -> int {
+        const int amount ) -> int {
             if( wrapped.v == nullptr ) { return 0; }
             return wrapped.v->drain( fuel, amount );
         } );
         DOC( "Drains up to `amount` charges from the onboard batteries. Returns the charges actually drained." );
         luna::set_fx( ut, "drain_batteries", []( const wrapped_vehicle & wrapped,
-                const int amount ) -> int {
+        const int amount ) -> int {
             if( wrapped.v == nullptr ) { return 0; }
             return wrapped.v->drain( itype_id( "battery" ), amount );
         } );
         DOC( "Charges the onboard batteries by up to `amount`. Returns the charges actually added." );
         luna::set_fx( ut, "charge_batteries", []( const wrapped_vehicle & wrapped,
-                const int amount ) -> int {
+        const int amount ) -> int {
             if( wrapped.v == nullptr ) { return 0; }
             return wrapped.v->charge_battery( amount, false );
         } );
@@ -390,19 +390,19 @@ void cata::detail::reg_map( sol::state &lua )
         DOC( "Convert bubble coordinates to absolute coordinates." );
         luna::set_fx( ut, "bub_to_abs",
                       sol::overload(
-                          []( const map &, const tripoint_bub_ms & pos ) -> tripoint_abs_ms {
+        []( const map &, const tripoint_bub_ms & pos ) -> tripoint_abs_ms {
             return bub_to_abs( pos );
         },
-                          []( const map &, const tripoint_bub_sm & pos ) -> tripoint_abs_sm {
+        []( const map &, const tripoint_bub_sm & pos ) -> tripoint_abs_sm {
             return bub_to_abs( pos );
         } ) );
         DOC( "Convert absolute coordinates to bubble coordinates." );
         luna::set_fx( ut, "abs_to_bub",
                       sol::overload(
-                          []( const map &, const tripoint_abs_ms & pos ) -> tripoint_bub_ms {
+        []( const map &, const tripoint_abs_ms & pos ) -> tripoint_bub_ms {
             return abs_to_bub( pos );
         },
-                          []( const map &, const tripoint_abs_sm & pos ) -> tripoint_bub_sm {
+        []( const map &, const tripoint_abs_sm & pos ) -> tripoint_bub_sm {
             return abs_to_bub( pos );
         } ) );
         DOC( "Returns the dimension id currently bound to this map. Empty string means the overworld." );
@@ -420,7 +420,7 @@ void cata::detail::reg_map( sol::state &lua )
         luna::set_fx( ut, "ambient_light_at", []( map & m, tripoint_bub_ms p ) { return m.ambient_light_at( p ); } );
         DOC( "Get the local ambient temperature in degrees Celsius at a map-square position." );
         luna::set_fx( ut, "get_temperature_c",
-                      []( const map &, const tripoint_bub_ms & p ) -> double {
+        []( const map &, const tripoint_bub_ms & p ) -> double {
             return units::to_celsius<double>( get_weather().get_temperature( bub_to_abs( p ) ) );
         } );
 
@@ -435,7 +435,7 @@ void cata::detail::reg_map( sol::state &lua )
         DOC( "For stackable (count-by-charges) items such as ammo, `count` is the stack size. For non-stackable items, pass a negative value (e.g. -1), since a positive one is still applied as charges. Tools spawned with a negative value get their default charges." );
         DOC( "Returns nil. Use gapi.create_item and Map:add_item to modify before placement." );
         luna::set_fx( ut, "create_item_at", []( map & m, const tripoint_bub_ms & p, const itype_id & itype,
-                                                int count ) -> void {
+        int count ) -> void {
             auto new_item = item::spawn( itype, calendar::turn, count );
             m.add_item_or_charges( p, std::move( new_item ) );
         } );
@@ -447,18 +447,18 @@ void cata::detail::reg_map( sol::state &lua )
 
         DOC( "Spawns a natural artifact at a position on the map. Omit `property` to choose one at random." );
         luna::set_fx( ut, "spawn_natural_artifact_at", []( map & m, const tripoint_bub_ms & p,
-                sol::optional<std::string> property ) -> void {
+        sol::optional<std::string> property ) -> void {
             const auto prop = property && !property->empty()
-                              ? io::string_to_enum<artifact_natural_property>( *property )
-                              : ARTPROP_NULL;
+            ? io::string_to_enum<artifact_natural_property>( *property )
+            : ARTPROP_NULL;
             m.spawn_natural_artifact( p, prop );
         } );
 
         DOC( "Creates a new corpse at a position on the map. You can skip `Opt` ones by omitting them or passing `nil`. `MtypeId` specifies which monster's body it is, `TimePoint` indicates when it died, `string` gives it a custom name, and `int` determines the revival time if the monster has the `REVIVES` flag." );
         luna::set_fx( ut, "create_corpse_at", []( map & m, const tripoint_bub_ms & p,
-                sol::optional<mtype_id> mtype,
-                sol::optional<time_point> turn, sol::optional<std::string> name,
-                sol::optional<int> upgrade_time ) -> void {
+                      sol::optional<mtype_id> mtype,
+                      sol::optional<time_point> turn, sol::optional<std::string> name,
+        sol::optional<int> upgrade_time ) -> void {
             mtype_id the_id = mtype.value_or( mtype_id::NULL_ID() );
             time_point the_tp = turn.value_or( calendar::turn );
             std::string the_name = name.value_or( "" );
@@ -469,35 +469,35 @@ void cata::detail::reg_map( sol::state &lua )
         } );
 
         luna::set_fx( ut, "has_items_at", sol::overload(
-                          []( const map & m, const tripoint_bub_ms & p ) -> bool {
+        []( const map & m, const tripoint_bub_ms & p ) -> bool {
             return m.has_items( p );
         },
-                          []( const map & m, const tripoint & p ) -> bool {
+        []( const map & m, const tripoint & p ) -> bool {
             return m.has_items( tripoint_bub_ms( p ) );
         } ) );
         luna::set_fx( ut, "remove_item_at", sol::overload(
-                          []( map & m, const tripoint_bub_ms & p, item * it ) -> void {
+        []( map & m, const tripoint_bub_ms & p, item * it ) -> void {
             m.i_rem( p, it );
         },
-                          []( map & m, const tripoint & p, item * it ) -> void {
+        []( map & m, const tripoint & p, item * it ) -> void {
             m.i_rem( tripoint_bub_ms( p ), it );
         } ) );
 
         DOC( "Removes an item from the map and returns it as a detached_ptr. The item is now owned by Lua - store it in a table to keep it alive, or let it be GC'd to destroy it. Use add_item to place it back on a map." );
         luna::set_fx( ut, "detach_item_at", sol::overload(
-                          []( map & m, const tripoint_bub_ms & p, item * it ) -> detached_ptr<item> {
+        []( map & m, const tripoint_bub_ms & p, item * it ) -> detached_ptr<item> {
             return m.i_rem( p, it );
         },
-                          []( map & m, const tripoint & p, item * it ) -> detached_ptr<item> {
+        []( map & m, const tripoint & p, item * it ) -> detached_ptr<item> {
             return m.i_rem( tripoint_bub_ms( p ), it );
         } ) );
 
         DOC( "Places a detached item onto the map. Returns nil on success (item now owned by map), or returns the item back if placement failed." );
         luna::set_fx( ut, "add_item", sol::overload(
-                          []( map & m, const tripoint_bub_ms & p, detached_ptr<item> &it ) -> detached_ptr<item> {
+        []( map & m, const tripoint_bub_ms & p, detached_ptr<item> &it ) -> detached_ptr<item> {
             return m.add_item_or_charges( p, std::move( it ) );
         },
-                          []( map & m, const tripoint & p, detached_ptr<item> &it ) -> detached_ptr<item> {
+        []( map & m, const tripoint & p, detached_ptr<item> &it ) -> detached_ptr<item> {
             return m.add_item_or_charges( tripoint_bub_ms( p ), std::move( it ) );
         } ) );
         luna::set_fx( ut, "clear_items_at", sol::overload(
@@ -505,14 +505,14 @@ void cata::detail::reg_map( sol::state &lua )
                           []( map & m, const tripoint & p ) -> void { m.i_clear( tripoint_bub_ms( p ) ); } ) );
 
         luna::set_fx( ut, "get_items_at", sol::overload(
-                          []( map & m, const tripoint_bub_ms & p ) {
+        []( map & m, const tripoint_bub_ms & p ) {
             return m.i_at( p );
         },
-                          []( map & m, const tripoint & p ) {
+        []( map & m, const tripoint & p ) {
             return m.i_at( tripoint_bub_ms( p ) );
         } ) );
         luna::set_fx( ut, "get_items_in_radius", []( map & m, const tripoint_bub_ms & p,
-                int radius ) -> std::vector<map_stack> {
+        int radius ) -> std::vector<map_stack> {
             std::vector<map_stack> items;
             for( const auto pt : m.points_in_radius( p, radius ) )
             {
@@ -523,7 +523,7 @@ void cata::detail::reg_map( sol::state &lua )
 
         DOC( "Returns all points within a radius from the center point. `radiusz` defaults to 0." );
         luna::set_fx( ut, "points_in_radius", []( const map & m, const tripoint_bub_ms & center,
-                int radius, sol::optional<int> radiusz ) -> std::vector<tripoint_bub_ms> {
+        int radius, sol::optional<int> radiusz ) -> std::vector<tripoint_bub_ms> {
             auto points = std::vector<tripoint_bub_ms>{};
             std::ranges::copy( m.points_in_radius( center, radius, radiusz.value_or( 0 ) ),
                                std::back_inserter( points ) );
@@ -534,14 +534,14 @@ void cata::detail::reg_map( sol::state &lua )
         luna::set_fx( ut, "get_vehicles", []( map & m ) -> std::vector<wrapped_vehicle> { return m.get_vehicles(); } );
 
         const auto has_vehicle_part_with_feature_at_lua = []( map & m, const tripoint_bub_ms & pos,
-            const std::string & feature, sol::optional<bool> unbroken ) -> bool {
+        const std::string & feature, sol::optional<bool> unbroken ) -> bool {
             return vehicle_part_with_feature_at( m, pos, feature, unbroken.value_or( true ) ).has_value();
         };
         DOC( "Returns whether a vehicle at this position has an available part with the given feature." );
         luna::set_fx( ut, "has_vehicle_part_with_feature_at", has_vehicle_part_with_feature_at_lua );
 
         const auto get_vehicle_fuel_left_at_lua = []( map & m, const tripoint_bub_ms & pos,
-            const std::string & feature, const itype_id & fuel, sol::optional<bool> recurse ) -> int {
+        const std::string & feature, const itype_id & fuel, sol::optional<bool> recurse ) -> int {
             const auto part = vehicle_part_with_feature_at( m, pos, feature, true );
             return part ? part->vehicle().fuel_left( fuel, recurse.value_or( false ) ) : 0;
         };
@@ -549,7 +549,7 @@ void cata::detail::reg_map( sol::state &lua )
         luna::set_fx( ut, "get_vehicle_fuel_left_at", get_vehicle_fuel_left_at_lua );
 
         const auto drain_vehicle_fuel_at_lua = []( map & m, const tripoint_bub_ms & pos,
-            const std::string & feature, const itype_id & fuel, const int amount ) -> int {
+        const std::string & feature, const itype_id & fuel, const int amount ) -> int {
             const auto part = vehicle_part_with_feature_at( m, pos, feature, true );
             return part ? part->vehicle().drain( fuel, amount ) : 0;
         };
@@ -564,7 +564,7 @@ void cata::detail::reg_map( sol::state &lua )
         DOC( "* `locks` (boolean, optional): If false, removes locking door parts and spawns the vehicle unlocked with keys. Otherwise locks follow the normal spawn rules." );
         luna::set_fx( ut, "replace_vehicle", sol::overload(
                           []( map & m, const wrapped_vehicle & wrapped, const std::string & vehicle_id,
-                              sol::optional<sol::table> opts ) -> bool {
+        sol::optional<sol::table> opts ) -> bool {
             const auto target = get_replace_vehicle_target( wrapped );
             if( !target.has_value() ) { return false; }
 
@@ -573,8 +573,8 @@ void cata::detail::reg_map( sol::state &lua )
 
             return replace_vehicle_impl( m, *target, *request );
         },
-                          []( map & m, const tripoint_bub_ms & pos, const std::string & vehicle_id,
-                              sol::optional<sol::table> opts ) -> bool {
+        []( map & m, const tripoint_bub_ms & pos, const std::string & vehicle_id,
+            sol::optional<sol::table> opts ) -> bool {
             const auto target = get_replace_vehicle_target( m, pos );
             if( !target.has_value() ) { return false; }
 
@@ -586,7 +586,7 @@ void cata::detail::reg_map( sol::state &lua )
 
         DOC( "Moves an item from one position to another, preserving all item state including contents." );
         luna::set_fx( ut, "move_item_to", []( map & m, const tripoint_bub_ms & from, item * it,
-                                              const tripoint_bub_ms & to ) -> void {
+        const tripoint_bub_ms & to ) -> void {
             detached_ptr<item> detached = m.i_rem( from, it );
             if( detached )
             {
@@ -609,13 +609,13 @@ void cata::detail::reg_map( sol::state &lua )
         luna::set_fx( ut, "set_furn_at", []( map & m, const tripoint_bub_ms & p, const furn_id & id ) { m.furn_set( p, id ); } );
         DOC( "Returns a furniture variable at the position, or `default` (empty string if omitted) when it is not set." );
         luna::set_fx( ut, "get_furn_var_at", []( const map & m, const tripoint_bub_ms & p,
-                const std::string & key, sol::optional<std::string> default_value ) -> std::string {
+        const std::string & key, sol::optional<std::string> default_value ) -> std::string {
             const auto *vars = m.furn_vars( p );
             return vars ? vars->get( key, default_value.value_or( "" ) ) : default_value.value_or( "" );
         } );
         DOC( "Sets a furniture variable at the position. Returns false if the position is out of bounds." );
         luna::set_fx( ut, "set_furn_var_at", []( map & m, const tripoint_bub_ms & p,
-                const std::string & key, const std::string & value ) -> bool {
+        const std::string & key, const std::string & value ) -> bool {
             auto *vars = m.furn_vars( p );
             if( !vars ) { return false; }
             vars->set( key, value );
@@ -623,13 +623,13 @@ void cata::detail::reg_map( sol::state &lua )
         } );
         DOC( "Returns whether a furniture variable is set at the position." );
         luna::set_fx( ut, "has_furn_var_at", []( const map & m, const tripoint_bub_ms & p,
-                const std::string & key ) -> bool {
+        const std::string & key ) -> bool {
             const auto *vars = m.furn_vars( p );
             return vars && vars->contains( key );
         } );
         DOC( "Removes a furniture variable at the position. Returns whether a variable was removed." );
         luna::set_fx( ut, "erase_furn_var_at", []( map & m, const tripoint_bub_ms & p,
-                const std::string & key ) -> bool {
+        const std::string & key ) -> bool {
             auto *vars = m.furn_vars( p );
             if( !vars || !vars->contains( key ) ) { return false; }
             vars->erase( key );
@@ -638,13 +638,13 @@ void cata::detail::reg_map( sol::state &lua )
 
         DOC( "Returns a terrain variable at the position, or `default` (empty string if omitted) when it is not set." );
         luna::set_fx( ut, "get_ter_var_at", []( const map & m, const tripoint_bub_ms & p,
-                                                const std::string & key, sol::optional<std::string> default_value ) -> std::string {
+        const std::string & key, sol::optional<std::string> default_value ) -> std::string {
             const auto *vars = m.ter_vars( p );
             return vars ? vars->get( key, default_value.value_or( "" ) ) : default_value.value_or( "" );
         } );
         DOC( "Sets a terrain variable at the position. Returns false if the position is out of bounds." );
         luna::set_fx( ut, "set_ter_var_at", []( map & m, const tripoint_bub_ms & p,
-                                                const std::string & key, const std::string & value ) -> bool {
+        const std::string & key, const std::string & value ) -> bool {
             auto *vars = m.ter_vars( p );
             if( !vars ) { return false; }
             vars->set( key, value );
@@ -652,13 +652,13 @@ void cata::detail::reg_map( sol::state &lua )
         } );
         DOC( "Returns whether a terrain variable is set at the position." );
         luna::set_fx( ut, "has_ter_var_at", []( const map & m, const tripoint_bub_ms & p,
-                                                const std::string & key ) -> bool {
+        const std::string & key ) -> bool {
             const auto *vars = m.ter_vars( p );
             return vars && vars->contains( key );
         } );
         DOC( "Removes a terrain variable at the position. Returns whether a variable was removed." );
         luna::set_fx( ut, "erase_ter_var_at", []( map & m, const tripoint_bub_ms & p,
-                const std::string & key ) -> bool {
+        const std::string & key ) -> bool {
             auto *vars = m.ter_vars( p );
             if( !vars || !vars->contains( key ) ) { return false; }
             vars->erase( key );
@@ -674,12 +674,12 @@ void cata::detail::reg_map( sol::state &lua )
         luna::set_fx( ut, "set_field_int_at", &map::set_field_intensity );
         luna::set_fx( ut, "set_field_age_at", &map::set_field_age );
         luna::set_fx( ut, "add_field_at", []( map & m, const tripoint_bub_ms & p, const field_type_id & fid,
-                                              int intensity, const time_duration & age ) -> bool {
+        int intensity, const time_duration & age ) -> bool {
             return m.add_field( p, fid, intensity, age );
         } );
         luna::set_fx( ut, "remove_field_at", &map::remove_field );
         luna::set_fx( ut, "get_field_ids_at", []( const map & m,
-                const tripoint_bub_ms & p ) -> std::vector<field_type_id> {
+        const tripoint_bub_ms & p ) -> std::vector<field_type_id> {
             auto field_ids = std::vector<field_type_id>{};
             const auto &fields = m.field_at( p );
             for( const auto &[field_id, entry] : fields )
@@ -690,7 +690,7 @@ void cata::detail::reg_map( sol::state &lua )
             return field_ids;
         } );
         luna::set_fx( ut, "get_field_name_at", []( map & m, const tripoint_bub_ms & p,
-                const field_type_id & fid ) -> std::string {
+        const field_type_id & fid ) -> std::string {
             field_entry *fe = m.get_field( p, fid );
             return fe ? fe->name() : std::string();
         } );
@@ -714,9 +714,9 @@ void cata::detail::reg_map( sol::state &lua )
         luna::set_fx( ut, "is_ot_match", []( std::string ref, oter_id & id, ot_match_type match ) -> bool { return is_ot_match( ref, id, match ); } );
         luna::set_fx( ut, "draw_fill_background", []( map & m, std::string ref ) { m.draw_fill_background( ter_id( ref ) ); } );
         luna::set_fx( ut, "place_spawns", []( map & m, std::string id, int chance, tripoint_bub_ms topleft,
-                                              tripoint_bub_ms bottomright, float density, bool single ) { m.place_spawns( mongroup_id( id ), chance, topleft, bottomright, density, single ); } );
+        tripoint_bub_ms bottomright, float density, bool single ) { m.place_spawns( mongroup_id( id ), chance, topleft, bottomright, density, single ); } );
         luna::set_fx( ut, "place_items", []( map & m, std::string id, int chance, tripoint_bub_ms topleft,
-                                             tripoint_bub_ms bottomright, bool onflat ) { m.place_items( item_group_id( id ), chance, topleft, bottomright, onflat, calendar::start_of_cataclysm ); } );
+        tripoint_bub_ms bottomright, bool onflat ) { m.place_items( item_group_id( id ), chance, topleft, bottomright, onflat, calendar::start_of_cataclysm ); } );
         luna::set_fx( ut, "rotate", []( map & m, int turns ) { m.rotate( turns ); } );
         luna::set_fx( ut, "make_rubble", []( map & m, tripoint_bub_ms point, furn_id & fid, ter_id & tid ) { m.make_rubble( point, fid, tid ); } );
         luna::set_fx( ut, "destroy", []( map & m, tripoint_bub_ms point ) { m.destroy( point ); } );
@@ -730,7 +730,7 @@ void cata::detail::reg_map( sol::state &lua )
 
         DOC( "Forcibly places an npc using a template at a position on the mapgen surface. Returns the npc." );
         luna::set_fx( ut, "place_npc", []( mapgen_constructor & m, point_omt_ms p,
-                                           std::string id_str ) -> npc * {
+        std::string id_str ) -> npc * {
             character_id char_id = m.place_npc( p, string_id<npc_template>( id_str ), true );
             return g->find_npc( char_id );
         } );
@@ -739,15 +739,15 @@ void cata::detail::reg_map( sol::state &lua )
         DOC( "`count` sets the item's charges, not the number of items: exactly one item is created." );
         DOC( "For stackable (count-by-charges) items such as ammo, `count` is the stack size. For non-stackable items, pass a negative value (e.g. -1), since a positive one is still applied as charges. Tools spawned with a negative value get their default charges." );
         luna::set_fx( ut, "create_item_at", []( mapgen_constructor & m, const point_omt_ms & p,
-                                                const itype_id & itype, int count ) -> void {
+        const itype_id & itype, int count ) -> void {
             auto new_item = item::spawn( itype, calendar::turn, count );
             m.add_item_or_charges( p, std::move( new_item ) );
         } );
 
         luna::set_fx( ut, "create_corpse_at", []( mapgen_constructor & m, const point_omt_ms & p,
-                sol::optional<mtype_id> mtype,
-                sol::optional<time_point> turn, sol::optional<std::string> name,
-                sol::optional<int> upgrade_time ) -> void {
+                      sol::optional<mtype_id> mtype,
+                      sol::optional<time_point> turn, sol::optional<std::string> name,
+        sol::optional<int> upgrade_time ) -> void {
             mtype_id the_id = mtype.value_or( mtype_id::NULL_ID() );
             time_point the_tp = turn.value_or( calendar::turn );
             std::string the_name = name.value_or( "" );
@@ -758,7 +758,7 @@ void cata::detail::reg_map( sol::state &lua )
         } );
 
         luna::set_fx( ut, "add_item", []( mapgen_constructor & m, const point_omt_ms & p,
-                                          detached_ptr<item> &it ) -> detached_ptr<item> {
+        detached_ptr<item> &it ) -> detached_ptr<item> {
             return m.add_item_or_charges( p, std::move( it ) );
         } );
         luna::set_fx( ut, "clear_items_at", []( mapgen_constructor & m, const point_omt_ms & p ) -> void { m.i_clear( p ); } );
@@ -767,7 +767,7 @@ void cata::detail::reg_map( sol::state &lua )
             return m.i_at( p );
         } );
         luna::set_fx( ut, "get_items_in_radius", []( mapgen_constructor & m,
-                const point_omt_ms & p, int radius ) -> std::vector<map_stack> {
+        const point_omt_ms & p, int radius ) -> std::vector<map_stack> {
             std::vector<map_stack> items;
             for( const auto pt : m.points_in_radius( p, radius ) )
             {
@@ -777,7 +777,7 @@ void cata::detail::reg_map( sol::state &lua )
         } );
 
         luna::set_fx( ut, "points_in_radius", []( const mapgen_constructor & m,
-                const point_omt_ms & center, int radius ) -> std::vector<point_omt_ms> {
+        const point_omt_ms & center, int radius ) -> std::vector<point_omt_ms> {
             auto points = std::vector<point_omt_ms>{};
             std::ranges::copy( m.points_in_radius( center, radius ),
                                std::back_inserter( points ) );
@@ -793,7 +793,7 @@ void cata::detail::reg_map( sol::state &lua )
         DOC( "* `status` (integer, optional): Initial damage. -1 is light damage, 0 is undamaged, 1 is disabled (destroyed tires or engine). Defaults to -1.  " );
         DOC( "* `locks` (boolean, optional): If false, removes locking door parts and spawns the vehicle unlocked with keys. Otherwise locks follow the normal spawn rules." );
         luna::set_fx( ut, "replace_vehicle", []( mapgen_constructor & m, vehicle * target,
-                const std::string & vehicle_id, const sol::optional<sol::table> &opts ) -> bool {
+        const std::string & vehicle_id, const sol::optional<sol::table> &opts ) -> bool {
             if( target == nullptr )
             {
                 return false;
@@ -818,34 +818,34 @@ void cata::detail::reg_map( sol::state &lua )
         } );
 
         luna::set_fx( ut, "has_flag_at",
-                      []( const mapgen_constructor & m, const std::string & flag, const point_omt_ms & p ) {
+        []( const mapgen_constructor & m, const std::string & flag, const point_omt_ms & p ) {
             return m.has_flag( flag, p );
         } );
         luna::set_fx( ut, "has_ter_flag_at",
-                      []( const mapgen_constructor & m, const std::string & flag, const point_omt_ms & p ) {
+        []( const mapgen_constructor & m, const std::string & flag, const point_omt_ms & p ) {
             return m.has_flag_ter( flag, p );
         } );
         luna::set_fx( ut, "get_ter_at",
-                      []( const mapgen_constructor & m, const point_omt_ms & p ) { return m.ter( p ); } );
+        []( const mapgen_constructor & m, const point_omt_ms & p ) { return m.ter( p ); } );
         luna::set_fx( ut, "set_ter_at",
-                      []( mapgen_constructor & m, const point_omt_ms & p, const ter_id & id ) { return m.ter_set( p, id ); } );
+        []( mapgen_constructor & m, const point_omt_ms & p, const ter_id & id ) { return m.ter_set( p, id ); } );
         luna::set_fx( ut, "has_furn_flag_at",
-                      []( const mapgen_constructor & m, const std::string & flag, const point_omt_ms & p ) {
+        []( const mapgen_constructor & m, const std::string & flag, const point_omt_ms & p ) {
             return m.has_flag_furn( flag, p );
         } );
         luna::set_fx( ut, "get_furn_at",
-                      []( const mapgen_constructor & m, const point_omt_ms & p ) { return m.furn( p ); } );
+        []( const mapgen_constructor & m, const point_omt_ms & p ) { return m.furn( p ); } );
         luna::set_fx( ut, "set_furn_at",
-                      []( mapgen_constructor & m, const point_omt_ms & p, const furn_id & id ) { m.furn_set( p, id ); } );
+        []( mapgen_constructor & m, const point_omt_ms & p, const furn_id & id ) { m.furn_set( p, id ); } );
         DOC( "Returns a furniture variable at the position, or `default` (empty string if omitted) when it is not set." );
         luna::set_fx( ut, "get_furn_var_at", []( const mapgen_constructor & m, const point_omt_ms & p,
-                const std::string & key, sol::optional<std::string> default_value ) -> std::string {
+        const std::string & key, sol::optional<std::string> default_value ) -> std::string {
             const auto *vars = m.furn_vars( p );
             return vars ? vars->get( key, default_value.value_or( "" ) ) : default_value.value_or( "" );
         } );
         DOC( "Sets a furniture variable at the position. Returns false if the position is out of bounds." );
         luna::set_fx( ut, "set_furn_var_at", []( mapgen_constructor & m, const point_omt_ms & p,
-                const std::string & key, const std::string & value ) -> bool {
+        const std::string & key, const std::string & value ) -> bool {
             auto *vars = m.furn_vars( p );
             if( !vars ) { return false; }
             vars->set( key, value );
@@ -853,13 +853,13 @@ void cata::detail::reg_map( sol::state &lua )
         } );
         DOC( "Returns whether a furniture variable is set at the position." );
         luna::set_fx( ut, "has_furn_var_at", []( const mapgen_constructor & m, const point_omt_ms & p,
-                const std::string & key ) -> bool {
+        const std::string & key ) -> bool {
             const auto *vars = m.furn_vars( p );
             return vars && vars->contains( key );
         } );
         DOC( "Removes a furniture variable at the position. Returns whether a variable was removed." );
         luna::set_fx( ut, "erase_furn_var_at", []( mapgen_constructor & m, const point_omt_ms & p,
-                const std::string & key ) -> bool {
+        const std::string & key ) -> bool {
             auto *vars = m.furn_vars( p );
             if( !vars || !vars->contains( key ) ) { return false; }
             vars->erase( key );
@@ -868,13 +868,13 @@ void cata::detail::reg_map( sol::state &lua )
 
         DOC( "Returns a terrain variable at the position, or `default` (empty string if omitted) when it is not set." );
         luna::set_fx( ut, "get_ter_var_at", []( const mapgen_constructor & m, const point_omt_ms & p,
-                                                const std::string & key, sol::optional<std::string> default_value ) -> std::string {
+        const std::string & key, sol::optional<std::string> default_value ) -> std::string {
             const auto *vars = m.ter_vars( p );
             return vars ? vars->get( key, default_value.value_or( "" ) ) : default_value.value_or( "" );
         } );
         DOC( "Sets a terrain variable at the position. Returns false if the position is out of bounds." );
         luna::set_fx( ut, "set_ter_var_at", []( mapgen_constructor & m, const point_omt_ms & p,
-                                                const std::string & key, const std::string & value ) -> bool {
+        const std::string & key, const std::string & value ) -> bool {
             auto *vars = m.ter_vars( p );
             if( !vars ) { return false; }
             vars->set( key, value );
@@ -882,24 +882,24 @@ void cata::detail::reg_map( sol::state &lua )
         } );
         DOC( "Returns whether a terrain variable is set at the position." );
         luna::set_fx( ut, "has_ter_var_at", []( const mapgen_constructor & m, const point_omt_ms & p,
-                                                const std::string & key ) -> bool {
+        const std::string & key ) -> bool {
             const auto *vars = m.ter_vars( p );
             return vars && vars->contains( key );
         } );
         DOC( "Removes a terrain variable at the position. Returns whether a variable was removed." );
         luna::set_fx( ut, "erase_ter_var_at", []( mapgen_constructor & m, const point_omt_ms & p,
-                const std::string & key ) -> bool {
+        const std::string & key ) -> bool {
             auto *vars = m.ter_vars( p );
             if( !vars || !vars->contains( key ) ) { return false; }
             vars->erase( key );
             return true;
         } );
         luna::set_fx( ut, "get_temperature",
-                      []( const mapgen_constructor & m, const point_omt_ms & p ) { return m.get_temperature( p ); } );
+        []( const mapgen_constructor & m, const point_omt_ms & p ) { return m.get_temperature( p ); } );
         luna::set_fx( ut, "set_temperature",
-                      []( mapgen_constructor & m, const point_omt_ms & p, const int temp ) { m.set_temperature( p, temp ); } );
+        []( mapgen_constructor & m, const point_omt_ms & p, const int temp ) { m.set_temperature( p, temp ); } );
         luna::set_fx( ut, "add_field_at", []( mapgen_constructor & m, const point_omt_ms & p,
-                                              const field_type_id & fid, int intensity, const time_duration & age ) -> bool {
+        const field_type_id & fid, int intensity, const time_duration & age ) -> bool {
             return m.add_field( p, fid, intensity, age );
         } );
         luna::set_fx( ut, "remove_field_at", &mapgen_constructor::remove_field );
@@ -911,19 +911,19 @@ void cata::detail::reg_map( sol::state &lua )
         luna::set_fx( ut, "is_ot_match",
                       []( std::string ref, oter_id & id, ot_match_type match ) -> bool { return is_ot_match( ref, id, match ); } );
         luna::set_fx( ut, "draw_fill_background",
-                      []( mapgen_constructor & m, std::string ref ) { m.draw_fill_background( ter_id( ref ) ); } );
+        []( mapgen_constructor & m, std::string ref ) { m.draw_fill_background( ter_id( ref ) ); } );
         luna::set_fx( ut, "place_spawns", []( mapgen_constructor & m, std::string id, int chance,
-                                              point_omt_ms topleft, point_omt_ms bottomright, float density, bool single ) {
+        point_omt_ms topleft, point_omt_ms bottomright, float density, bool single ) {
             m.place_spawns( mongroup_id( id ), chance, topleft, bottomright, density, single );
         } );
         luna::set_fx( ut, "place_items", []( mapgen_constructor & m, std::string id, int chance,
-                                             point_omt_ms topleft, point_omt_ms bottomright, bool onflat ) {
+        point_omt_ms topleft, point_omt_ms bottomright, bool onflat ) {
             m.place_items( item_group_id( id ), chance, topleft, bottomright, onflat,
                            calendar::start_of_cataclysm );
         } );
         luna::set_fx( ut, "rotate", []( mapgen_constructor & m, int turns ) { m.rotate( turns ); } );
         luna::set_fx( ut, "make_rubble", []( mapgen_constructor & m, point_omt_ms point,
-                                             furn_id & fid, ter_id & tid ) { m.make_rubble( point, fid, tid ); } );
+        furn_id & fid, ter_id & tid ) { m.make_rubble( point, fid, tid ); } );
         luna::set_fx( ut, "destroy", []( mapgen_constructor & m, point_omt_ms point ) { m.destroy( point ); } );
     }
 
@@ -932,7 +932,7 @@ void cata::detail::reg_map( sol::state &lua )
     {
         DOC( "Iterate over this using pairs() for reading. Can also be indexed." );
         sol::usertype<item_stack> ut = luna::new_usertype<item_stack>( lua, luna::no_bases,
-            luna::no_constructor );
+                                       luna::no_constructor );
 
         luna::set_fx( ut, sol::meta_function::pairs, item_stack_lua_pairs );
         luna::set_fx( ut, sol::meta_function::length, item_stack_lua_length );
@@ -964,7 +964,7 @@ void cata::detail::reg_map( sol::state &lua )
     // Register 'map_stack' class to be used in Lua
     {
         sol::usertype<map_stack> ut = luna::new_usertype<map_stack>( lua, luna::bases<item_stack>(),
-            luna::no_constructor );
+                                      luna::no_constructor );
 
         luna::set_fx( ut, "as_item_stack", []( map_stack & ref ) -> item_stack& { return ref; } );
 
@@ -1013,9 +1013,9 @@ void cata::detail::reg_distribution_grid( sol::state &lua )
         luna::set_fx( ut, "update", &distribution_grid::update );
         DOC( "Modify resource amount. First argument is amount, second (optional) controls recursive behavior (default true)" );
         luna::set_fx( ut, "get_resource",
-                      []( const distribution_grid & g, sol::optional<bool> recurse ) { return g.get_resource( recurse.value_or( true ) ); } );
+        []( const distribution_grid & g, sol::optional<bool> recurse ) { return g.get_resource( recurse.value_or( true ) ); } );
         luna::set_fx( ut, "mod_resource",
-                      []( distribution_grid & g, int amt, sol::optional<bool> recurse ) { return g.mod_resource( amt, recurse.value_or( true ) ); } );
+        []( distribution_grid & g, int amt, sol::optional<bool> recurse ) { return g.mod_resource( amt, recurse.value_or( true ) ); } );
         DOC( "Get current resource amount. Boolean argument (optional) controls recursive behavior (default true)" );
         DOC( "Get vector of absolute map square coordinates of grid contents" );
         luna::set_fx( ut, "get_contents", &distribution_grid::get_contents );
@@ -1045,7 +1045,7 @@ void cata::detail::reg_distribution_grid( sol::state &lua )
         luna::set_fx( ut, "update", &distribution_grid_tracker::update );
         DOC( "Notify tracker that a tile at the given position has changed" );
         luna::set_fx( ut, "on_changed",
-                      []( distribution_grid_tracker & tr, const tripoint_abs_ms & p ) {
+        []( distribution_grid_tracker & tr, const tripoint_abs_ms & p ) {
             tr.on_changed( p );
         } );
         DOC( "Notify tracker that game options have changed" );

@@ -41,7 +41,7 @@ auto load() -> void
 {
     read_from_file_json(
         PATH_INFO::preload(),
-        [&]( JsonIn & jsin ) {
+    [&]( JsonIn & jsin ) {
         const auto jObj = jsin.get_object();
 
         s_state.accel = compute_accel_from_string(
@@ -58,10 +58,10 @@ auto load() -> void
         } else {
             s_state.texture_streaming = tristate_from_legacy_int(
                                             jObj.get_int( "texture_streaming",
-                                                static_cast<int>( tristate::auto_select ) ) );
+                                                    static_cast<int>( tristate::auto_select ) ) );
         }
     },
-        true );
+    true );
 }
 
 auto save() -> void

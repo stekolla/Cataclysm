@@ -656,7 +656,7 @@ template <typename OutChar, typename InputIt, typename OutputIt,
 OutputIt copy_str( InputIt begin, InputIt end, OutputIt it )
 {
     return std::transform( begin, end, it,
-                           []( char c ) {
+    []( char c ) {
         return static_cast<char8_type>( c );
     } );
 }
@@ -1844,7 +1844,7 @@ template <typename OutputIt, typename Char, typename UInt> struct int_writer {
     void on_dec() {
         auto num_digits = count_digits( abs_value );
         out = write_int(
-                  out, num_digits, get_prefix(), specs, [this, num_digits]( iterator it ) {
+        out, num_digits, get_prefix(), specs, [this, num_digits]( iterator it ) {
             return format_decimal<Char>( it, abs_value, num_digits ).end;
         } );
     }
@@ -1856,7 +1856,7 @@ template <typename OutputIt, typename Char, typename UInt> struct int_writer {
         }
         int num_digits = count_digits<4>( abs_value );
         out = write_int( out, num_digits, get_prefix(), specs,
-                         [this, num_digits]( iterator it ) {
+        [this, num_digits]( iterator it ) {
             return format_uint<4, Char>( it, abs_value, num_digits,
                                          specs.type != 'x' );
         } );
@@ -1869,7 +1869,7 @@ template <typename OutputIt, typename Char, typename UInt> struct int_writer {
         }
         int num_digits = count_digits<1>( abs_value );
         out = write_int( out, num_digits, get_prefix(), specs,
-                         [this, num_digits]( iterator it ) {
+        [this, num_digits]( iterator it ) {
             return format_uint<1, Char>( it, abs_value, num_digits );
         } );
     }
@@ -1882,7 +1882,7 @@ template <typename OutputIt, typename Char, typename UInt> struct int_writer {
             prefix[prefix_size++] = '0';
         }
         out = write_int( out, num_digits, get_prefix(), specs,
-                         [this, num_digits]( iterator it ) {
+        [this, num_digits]( iterator it ) {
             return format_uint<3, Char>( it, abs_value, num_digits );
         } );
     }
@@ -1942,7 +1942,7 @@ template <typename OutputIt, typename Char, typename UInt> struct int_writer {
         auto data = buffer.data();
         out = write_padded<align::right>(
                   out, specs, usize, usize,
-                  [ = ]( iterator it ) {
+        [ = ]( iterator it ) {
             return copy_str<Char>( data, data + size, it );
         } );
     }
@@ -2397,7 +2397,7 @@ OutputIt write( OutputIt out, const void *value )
 
 template <typename Char, typename OutputIt, typename T>
 auto write( OutputIt out, const T &value ) -> OutputIt
-    requires( mapped_type_constant<T, basic_format_context<OutputIt, Char>>::value ==
+requires( mapped_type_constant<T, basic_format_context<OutputIt, Char>>::value ==
           type::custom_type )
 {
     using context_type = basic_format_context<OutputIt, Char>;
@@ -3544,9 +3544,9 @@ struct format_handler : detail::error_handler {
         } else {
             using parse_context_t = basic_format_parse_context<Char>;
             specs_checker<specs_handler<parse_context_t, Context>> handler(
-                specs_handler<parse_context_t, Context>( specs, parse_context,
-                        context ),
-                arg.type() );
+                        specs_handler<parse_context_t, Context>( specs, parse_context,
+                                context ),
+                        arg.type() );
             begin = parse_format_specs( begin, end, handler );
             if( begin == end || *begin != '}' ) {
                 on_error( "missing '}' in format string" );
@@ -3705,11 +3705,11 @@ void handle_dynamic_spec( int &value, arg_ref<typename Context::char_type> ref,
             break;
         case arg_id_kind::index:
             value = detail::get_dynamic_spec<Handler>( ctx.arg( ref.val.index ),
-                ctx.error_handler() );
+                    ctx.error_handler() );
             break;
         case arg_id_kind::name:
             value = detail::get_dynamic_spec<Handler>( ctx.arg( ref.val.name ),
-                ctx.error_handler() );
+                    ctx.error_handler() );
             break;
     }
 }
@@ -4329,8 +4329,8 @@ inline void vformat_to(
 
 template <typename S, typename... Args, size_t SIZE = inline_buffer_size,
           typename Char = enable_if_t<detail::is_string<S>::value, char_t<S>>>
-inline typename buffer_context<Char>::iterator format_to(
-    basic_memory_buffer<Char, SIZE> &buf, const S &format_str, Args && ... args )
+                                      inline typename buffer_context<Char>::iterator format_to(
+                                              basic_memory_buffer<Char, SIZE> &buf, const S &format_str, Args && ... args )
 {
     const auto &vargs = fmt::make_args_checked<Args...>( format_str, args... );
     detail::vformat_to( buf, to_string_view( format_str ), vargs );
@@ -4348,7 +4348,7 @@ using format_to_n_context FMT_DEPRECATED_ALIAS = buffer_context<Char>;
 
 template <typename OutputIt, typename Char = typename OutputIt::value_type>
 using format_to_n_args FMT_DEPRECATED_ALIAS =
-    basic_format_args<buffer_context<Char>>;
+basic_format_args<buffer_context<Char>>;
 
 template <typename OutputIt, typename Char, typename... Args>
 FMT_DEPRECATED format_arg_store<buffer_context<Char>, Args...>
@@ -4392,12 +4392,12 @@ namespace detail
 #  if FMT_USE_UDL_TEMPLATE
 template <typename Char, Char... CHARS> class udl_formatter
 {
-    public:
-        template <typename... Args>
-        std::basic_string<Char> operator()( Args &&... args ) const {
-            static FMT_CONSTEXPR_DECL Char s[] = {CHARS..., '\0'};
-            return format( FMT_STRING( s ), std::forward<Args>( args )... );
-        }
+public:
+    template <typename... Args>
+    std::basic_string<Char> operator()( Args &&... args ) const {
+        static FMT_CONSTEXPR_DECL Char s[] = {CHARS..., '\0'};
+        return format( FMT_STRING( s ), std::forward<Args>( args )... );
+    }
 };
 #  else
 template <typename Char> struct udl_formatter {

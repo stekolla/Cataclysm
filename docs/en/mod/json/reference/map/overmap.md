@@ -190,28 +190,28 @@ referenced overmap terrains (e.g. the `_north` version for all).
 
 ### Fields
 
-| Identifier                         | Description                                                                                                                                                                                 |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`                             | Must be `overmap_terrain`.                                                                                                                                                                  |
-| `id`                               | Unique id.                                                                                                                                                                                  |
-| `name`                             | Name for the location shown in game.                                                                                                                                                        |
-| `sym`                              | Symbol used when drawing the location, like `"F"` (or you may use an ASCII value like `70`).                                                                                                |
-| `color`                            | Color to draw the symbol in. See [COLOR.md](../graphics/color.md).                                                                                                                          |
-| `looks_like`                       | Id of another overmap terrain to be used for the graphical tile, if this doesn't have one.                                                                                                  |
-| `connect_group`                    | Specify that this overmap terrain might be graphically connected to its neighbours, should a tileset wish to. It will connect to any other `overmap_terrain` with the same `connect_group`. |
-| `see_cost`                         | Affects player vision on overmap. Higher values obstruct vision more.                                                                                                                       |
-| `travel_cost`                      | Affects pathfinding cost. Higher values are harder to travel through (reference: Forest = 10 )                                                                                              |
-| `extras`                           | Reference to a named `map_extras` in region_settings, defines which map extras can be applied.                                                                                              |
-| `zombie_evolution_head_start_days` | Optional non-negative number of extra days of evolution for zombies first spawned on this terrain by mapgen or overmap groups. Defaults to 0.                                               |
-| `mondensity`                       | Summed with values for adjacent overmap terrains to influence density of monsters spawned here.                                                                                             |
-| `spawns`                           | Spawns added once at mapgen. Monster group, % chance, population range (min/max).                                                                                                           |
-| `flags`                            | See `Overmap terrains` in [json_flags.md](../json_flags.md).                                                                                                                                |
-| `mapgen`                           | Specify a C++ mapgen function. Don't do this--use JSON.                                                                                                                                     |
-| `mapgen_straight`                  | Specify a C++ mapgen function for a LINEAR feature variation. Prefer JSON instead.                                                                                                          |
-| `mapgen_curved`                    | Specify a C++ mapgen function for a LINEAR feature variation. Prefer JSON instead.                                                                                                          |
-| `mapgen_end`                       | Specify a C++ mapgen function for a LINEAR feature variation. Prefer JSON instead.                                                                                                          |
-| `mapgen_tee`                       | Specify a C++ mapgen function for a LINEAR feature variation. Prefer JSON instead.                                                                                                          |
-| `mapgen_four_way`                  | Specify a C++ mapgen function for a LINEAR feature variation. Prefer JSON instead.                                                                                                          |
+| Identifier        | Description                                                                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`            | Must be `overmap_terrain`.                                                                                                                                                                  |
+| `id`              | Unique id.                                                                                                                                                                                  |
+| `name`            | Name for the location shown in game.                                                                                                                                                        |
+| `sym`             | Symbol used when drawing the location, like `"F"` (or you may use an ASCII value like `70`).                                                                                                |
+| `color`           | Color to draw the symbol in. See [COLOR.md](../graphics/color.md).                                                                                                                          |
+| `looks_like`      | Id of another overmap terrain to be used for the graphical tile, if this doesn't have one.                                                                                                  |
+| `connect_group`   | Specify that this overmap terrain might be graphically connected to its neighbours, should a tileset wish to. It will connect to any other `overmap_terrain` with the same `connect_group`. |
+| `see_cost`        | Affects player vision on overmap. Higher values obstruct vision more.                                                                                                                       |
+| `travel_cost`     | Affects pathfinding cost. Higher values are harder to travel through (reference: Forest = 10 )                                                                                              |
+| `extras`          | Reference to a named `map_extras` in region_settings, defines which map extras can be applied.                                                                                              |
+| `zombie_evolution_head_start_days` | Optional non-negative number of extra days of evolution for zombies first spawned on this terrain by mapgen or overmap groups. Defaults to 0. |
+| `mondensity`      | Summed with values for adjacent overmap terrains to influence density of monsters spawned here.                                                                                             |
+| `spawns`          | Spawns added once at mapgen. Monster group, % chance, population range (min/max).                                                                                                           |
+| `flags`           | See `Overmap terrains` in [json_flags.md](../json_flags.md).                                                                                                                                |
+| `mapgen`          | Specify a C++ mapgen function. Don't do this--use JSON.                                                                                                                                     |
+| `mapgen_straight` | Specify a C++ mapgen function for a LINEAR feature variation. Prefer JSON instead.                                                                                                          |
+| `mapgen_curved`   | Specify a C++ mapgen function for a LINEAR feature variation. Prefer JSON instead.                                                                                                          |
+| `mapgen_end`      | Specify a C++ mapgen function for a LINEAR feature variation. Prefer JSON instead.                                                                                                          |
+| `mapgen_tee`      | Specify a C++ mapgen function for a LINEAR feature variation. Prefer JSON instead.                                                                                                          |
+| `mapgen_four_way` | Specify a C++ mapgen function for a LINEAR feature variation. Prefer JSON instead.                                                                                                          |
 
 ### Example
 

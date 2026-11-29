@@ -59,18 +59,18 @@ std::unique_ptr<Font> Font::load_font( SDL_Renderer_Ptr &renderer, SDL_PixelForm
         // Try to load as bitmap font from user font dir, then from font dir.
         try {
             return std::unique_ptr<Font>( std::make_unique<BitmapFont>( renderer, format, width, height,
-                    palette,
-                    typeface ) );
+                                          palette,
+                                          typeface ) );
         } catch( std::exception & ) {
             try {
                 return std::unique_ptr<Font>( std::make_unique<BitmapFont>( renderer, format, width, height,
-                        palette,
-                        PATH_INFO::user_fontdir() + typeface ) );
+                                              palette,
+                                              PATH_INFO::user_fontdir() + typeface ) );
             } catch( std::exception & ) {
                 try {
                     return std::unique_ptr<Font>( std::make_unique<BitmapFont>( renderer, format, width, height,
-                            palette,
-                            PATH_INFO::fontdir() + typeface ) );
+                                                  palette,
+                                                  PATH_INFO::fontdir() + typeface ) );
                 } catch( std::exception &err ) {
                     dbg( DL::Error ) << "Failed to load font " << typeface << ": " << err.what();
                     // Continue to load as truetype font
@@ -81,7 +81,7 @@ std::unique_ptr<Font> Font::load_font( SDL_Renderer_Ptr &renderer, SDL_PixelForm
     // Not loaded as bitmap font (or it failed), try to load as truetype
     try {
         return std::unique_ptr<Font>( std::make_unique<CachedTTFFont>( width, height,
-                palette, typeface, fontsize, fontblending ) );
+                                      palette, typeface, fontsize, fontblending ) );
     } catch( std::exception &err ) {
         dbg( DL::Error ) << "Failed to load font " << typeface << ": " << err.what();
     }
@@ -652,7 +652,7 @@ FontFallbackList::FontFallbackList(
 {
     for( const std::string &typeface : typefaces ) {
         std::unique_ptr<Font> font = Font::load_font( renderer, format, typeface, fontsize, w, h, palette,
-            fontblending );
+                                     fontblending );
         if( !font ) {
             throw std::runtime_error( "Cannot load font " + typeface );
         }

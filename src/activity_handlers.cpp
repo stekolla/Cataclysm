@@ -647,8 +647,8 @@ butchery_setup consider_butchery( const item &corpse_item, player &u, butcher_ty
                     butcherable_rating::no_tree_rope_rack );
             }
             if( !( here.has_nearby_table( u.bub_pos(), PICKUP_RANGE ) ||
-                   inv.has_item_with( []( const item & it ) {
-                return it.has_flag( flag_FLAT_SURFACE );
+            inv.has_item_with( []( const item & it ) {
+            return it.has_flag( flag_FLAT_SURFACE );
             } ) ) ) {
                 not_this_one(
                     _( "To perform a full butchery on a corpse this big, you need a table nearby or something else with a flat surface.  A leather tarp spread out on the ground could suffice." ),
@@ -706,7 +706,7 @@ butchery_setup consider_butchery( const item &corpse_item, player &u, butcher_ty
 
     // applies to all butchery actions
     const bool is_human = corpse.id == mtype_id::NULL_ID() || ( corpse.in_species( HUMAN ) &&
-        !corpse.in_species( ZOMBIE ) );
+                          !corpse.in_species( ZOMBIE ) );
     if( is_human && !( u.has_trait_flag( trait_flag_CANNIBAL ) ||
                        u.has_trait_flag( trait_flag_PSYCHOPATH ) ||
                        u.has_trait_flag( trait_flag_SAPIOVORE ) ) ) {
@@ -995,7 +995,7 @@ static void butchery_drops_harvest( item *corpse_item, const mtype &mt, player &
                                             corpse_item->has_flag( flag_FIELD_DRESS_FAILED ) || corpse_item->has_flag( flag_QUARTERED );
         const bool already_harvested = ( corpse_item->has_flag( flag_SKINNED ) && entry.type == "skin" ) ||
                                        ( has_any_field_dressing && entry.type == "offal" ) || ( ( has_any_field_dressing ||
-                                           corpse_item->has_flag( flag_BLED ) || action != BLEED ) && entry.type == "blood" );
+                                               corpse_item->has_flag( flag_BLED ) || action != BLEED ) && entry.type == "blood" );
         if( already_harvested ) {
             roll = 0;
         }
@@ -1164,7 +1164,7 @@ static void butchery_drops_harvest( item *corpse_item, const mtype &mt, player &
 
     if( action != DISSECT ) {
         p.practice( skill_survival, std::max( 0, practice ), std::max( mt.size - creature_size::medium,
-                0 ) + 4 );
+                    0 ) + 4 );
     }
 }
 
@@ -1304,10 +1304,10 @@ void activity_handlers::butcher_finish( player_activity *act, player *p )
         here.add_splatter( type_blood, p->bub_pos(), rng( corpse->size + 2, ( corpse->size + 1 ) * 2 ) );
         for( int i = 1; i <= corpse->size; i++ ) {
             here.add_splatter_trail( type_gib, p->bub_pos(), random_entry( here.points_in_radius( p->bub_pos(),
-                corpse->size + 1 ) ) );
+                                     corpse->size + 1 ) ) );
             here.add_splatter_trail( type_blood, p->bub_pos(),
                                      random_entry( here.points_in_radius( p->bub_pos(),
-                                             corpse->size + 1 ) ) );
+                                                   corpse->size + 1 ) ) );
         }
 
         // Ready to move on to the next item, if there is one
@@ -1394,10 +1394,10 @@ void activity_handlers::butcher_finish( player_activity *act, player *p )
                 here.add_splatter( type_blood, p->bub_pos(), rng( corpse->size + 2, ( corpse->size + 1 ) * 2 ) );
                 for( int i = 1; i <= corpse->size; i++ ) {
                     here.add_splatter_trail( type_gib, p->bub_pos(), random_entry( here.points_in_radius( p->bub_pos(),
-                        corpse->size + 1 ) ) );
+                                             corpse->size + 1 ) ) );
                     here.add_splatter_trail( type_blood, p->bub_pos(),
                                              random_entry( here.points_in_radius( p->bub_pos(),
-                                                     corpse->size + 1 ) ) );
+                                                           corpse->size + 1 ) ) );
                 }
 
             } else {
@@ -1421,10 +1421,10 @@ void activity_handlers::butcher_finish( player_activity *act, player *p )
                 here.add_splatter( type_blood, p->bub_pos(), rng( corpse->size + 2, ( corpse->size + 1 ) * 2 ) );
                 for( int i = 1; i <= corpse->size; i++ ) {
                     here.add_splatter_trail( type_gib, p->bub_pos(), random_entry( here.points_in_radius( p->bub_pos(),
-                        corpse->size + 1 ) ) );
+                                             corpse->size + 1 ) ) );
                     here.add_splatter_trail( type_blood, p->bub_pos(),
                                              random_entry( here.points_in_radius( p->bub_pos(),
-                                                     corpse->size + 1 ) ) );
+                                                           corpse->size + 1 ) ) );
                 }
 
             }
@@ -1584,7 +1584,7 @@ void activity_handlers::fill_liquid_do_turn( player_activity *act, player *p )
         // 1. Prepare source lambda
         liquid_source_type source_type = static_cast<liquid_source_type>( act_ref.values.at( 0 ) );
         auto transfer = [source_type, &here,
-                         &act_ref]( const std::function < detached_ptr<item>( detached_ptr<item> &&it ) > & cb ) {
+                     &act_ref]( const std::function < detached_ptr<item>( detached_ptr<item> &&it ) > & cb ) {
             auto pos = act_ref.coords.at( 0 );
             static const units::volume volume_per_second = units::from_liter( 4.0F / 6.0F );
             const auto amount_index = act_ref.values.size() > liquid_target_amount_index ?
@@ -1789,8 +1789,8 @@ void activity_handlers::forage_finish( player_activity *act, player *p )
     // 10% to drop a item/items from this group.
     if( one_in( 10 ) ) {
         const std::vector<item *> dropped = here.put_items_from_loc( item_group_id( "trash_forest" ),
-            p->bub_pos(),
-            calendar::turn );
+                                            p->bub_pos(),
+                                            calendar::turn );
         for( item * const &it : dropped ) {
             add_msg( m_good, _( "You found: %s!" ), it->tname() );
             found_something = true;
@@ -1840,8 +1840,8 @@ void activity_handlers::hotwire_finish( player_activity *act, player *p )
 {
     //Grab this now, in case the vehicle gets shifted
     if( const optional_vpart_position vp = g->m.veh_at( tripoint_abs_ms( act->values[0],
-        act->values[1],
-        p->bub_pos().z() ) ) ) {
+                                           act->values[1],
+                                           p->bub_pos().z() ) ) ) {
         vehicle *const veh = &vp->vehicle();
         const int mech_skill = act->values[2];
         if( mech_skill > rng( 1, 6 ) ) {
@@ -3007,7 +3007,7 @@ void activity_handlers::repair_item_finish( player_activity *act, player *p )
             }
             std::string color = nearby_amount < items_needed ? "red" : "light_blue";
             material_list.emplace_back( string_format( _( "%s (<color_%s>%d</color>)" ),
-                    item::nname( component_id ), color, nearby_amount ) );
+                                        item::nname( component_id ), color, nearby_amount ) );
         }
         std::string material_list_string = join( material_list, ", " );
 
@@ -3320,7 +3320,7 @@ static void rod_fish( player *p,
     const std::pair<std::string, int> *caught = fishables.pick();
     if( caught->first.contains( "fish" ) ) {
         const std::vector<mtype_id> fish_group = MonsterGroupManager::GetMonstersFromGroup(
-                mongroup_id( "GROUP_FISH" ) );
+                    mongroup_id( "GROUP_FISH" ) );
         const mtype_id fish_mon = random_entry_ref( fish_group );
         here.add_item_or_charges(
             p->bub_pos(), item::make_corpse( fish_mon, calendar::turn +
@@ -3331,7 +3331,7 @@ static void rod_fish( player *p,
         itype_id possible( caught->first );
         if( possible.is_valid() ) {
             here.add_item_or_charges( p->bub_pos(), item::spawn( caught->first, calendar::turn,
-                    caught->second ),
+                                      caught->second ),
                                       true );
             p->add_msg_if_player( m_good, _( "You reeled in %s." ) );
         }
@@ -3413,7 +3413,7 @@ void activity_handlers::repair_item_do_turn( player_activity *act, player *p )
         p->moves = 0;
     } else {
         p->moves -= action_time_scale::actor_moves_for_activity_progress( *p,
-            act->moves_left * vision_mod );
+                    act->moves_left * vision_mod );
         act->moves_left = 0;
     }
 }
@@ -3439,8 +3439,8 @@ void activity_handlers::read_do_turn( player_activity *act, player *p )
             return;
         }
         const auto drain_interval_minutes = std::max<int64_t>( 1,
-            reader->get().get_var( "digital_read_charge_interval_minutes",
-                                   int64_t{ 1 } ) );
+                                            reader->get().get_var( "digital_read_charge_interval_minutes",
+                                                    int64_t{ 1 } ) );
         const auto drain_interval = time_duration::from_minutes( drain_interval_minutes );
         if( action_time_scale::once_every_this_tick( drain_interval ) ) {
             auto &device = reader->get();
@@ -3660,7 +3660,7 @@ void activity_handlers::operation_do_turn( player_activity *act, player *p )
     const bionic_id upbid = bid->upgraded_bionic;
     const bool autodoc = act->str_values[is_autodoc] == "true";
     const bool u_see = g->u.sees( p->bub_pos() ) && ( !g->u.has_effect( effect_narcosis ) ||
-        g->u.has_bionic( bio_painkiller ) || g->u.has_trait( trait_NOPAIN ) );
+                       g->u.has_bionic( bio_painkiller ) || g->u.has_trait( trait_NOPAIN ) );
 
     if( act->values.size() <= operation_attempted_value ) {
         act->values.resize( operation_attempted_value + 1, 0 );
@@ -3816,9 +3816,9 @@ void activity_handlers::operation_finish( player_activity *act, player *p )
             add_msg( m_good,
                      _( "The Autodoc returns to its resting position after successfully performing the operation." ) );
             const std::list<tripoint_bub_ms> autodocs = here.find_furnitures_or_vparts_with_flag_in_radius(
-                    p->bub_pos(),
-                    1,
-                    flag_AUTODOC );
+                        p->bub_pos(),
+                        1,
+                        flag_AUTODOC );
             sound_event se;
             se.origin = autodocs.front();
             se.volume = 60;
@@ -3833,9 +3833,9 @@ void activity_handlers::operation_finish( player_activity *act, player *p )
                 add_msg( m_warning,
                          _( "The Autodoc completes installation and activates bionic but reports about complications during operation." ) );
                 const std::list<tripoint_bub_ms> autodocs = here.find_furnitures_or_vparts_with_flag_in_radius(
-                        p->bub_pos(),
-                        1,
-                        flag_AUTODOC );
+                            p->bub_pos(),
+                            1,
+                            flag_AUTODOC );
                 sound_event se;
                 se.origin = autodocs.front();
                 se.volume = 60;
@@ -3850,9 +3850,9 @@ void activity_handlers::operation_finish( player_activity *act, player *p )
                 add_msg( m_bad,
                          _( "The Autodoc jerks back to its resting position after failing the operation." ) );
                 const std::list<tripoint_bub_ms> autodocs = here.find_furnitures_or_vparts_with_flag_in_radius(
-                        p->bub_pos(),
-                        1,
-                        flag_AUTODOC );
+                            p->bub_pos(),
+                            1,
+                            flag_AUTODOC );
                 sound_event se;
                 se.origin = autodocs.front();
                 se.volume = 60;
@@ -4025,7 +4025,7 @@ void activity_handlers::craft_do_turn( player_activity *act, player *p )
     const auto tools_mult_cached = static_cast<float>( act->values[craft_tools_mult_percent_idx] ) /
                                    100.0f;
     const float crafting_speed = crafting_speed_multiplier( *p, *craft, bench_location{ bench_t, act->coords.front() },
-        tools_mult_cached );
+                                 tools_mult_cached );
     const int assistants = p->available_assistant_count( craft->get_making() );
     const bool is_long = act->values[craft_is_long_idx];
 
@@ -4046,7 +4046,7 @@ void activity_handlers::craft_do_turn( player_activity *act, player *p )
     const double base_total_moves = std::max( 1, rec.batch_time( craft->charges, 1.0f, 0 ) );
     // Current expected total moves, includes crafting speed modifiers and assistants
     const double cur_total_moves = std::max( 1, rec.batch_time( craft->charges, crafting_speed,
-        assistants ) );
+                                   assistants ) );
     // Delta progress in moves adjusted for current crafting speed
     const double delta_progress = action_time_scale::activity_progress_from_actor_moves( *p ) *
                                   base_total_moves / cur_total_moves;
@@ -4618,7 +4618,7 @@ void activity_handlers::fertilize_plot_do_turn( player_activity *act, player *p 
         if( ask_user && ( fertilizer.is_empty() || !p->has_charges( fertilizer, 1 ) ) )
         {
             fertilizer = iexamine::choose_fertilizer( *p, "plant",
-                false /* Don't confirm action with player */ );
+                    false /* Don't confirm action with player */ );
             act->str_values[0] = fertilizer.str();
         }
     };
@@ -4846,8 +4846,8 @@ void activity_handlers::spellcasting_finish( player_activity *act, player *p )
         do {
             avatar &you = *p->as_avatar();
             std::vector<tripoint_bub_ms> trajectory = target_handler::mode_spell( you, spell_being_cast,
-                no_fail,
-                no_mana );
+                    no_fail,
+                    no_mana );
             g->refresh_player_visibility_cache_if_needed( true );
 
             if( !trajectory.empty() ) {
@@ -4864,7 +4864,7 @@ void activity_handlers::spellcasting_finish( player_activity *act, player *p )
         } while( !target_is_valid );
     } else if( spell_being_cast.has_flag( RANDOM_TARGET ) ) {
         const std::optional<tripoint_bub_ms> target_ = spell_being_cast.random_valid_target( *p,
-            p->bub_pos() );
+                p->bub_pos() );
         if( !target_ ) {
             p->add_msg_if_player( game_message_params{ m_bad, gmf_bypass_cooldown },
                                   _( "Your spell can't find a suitable target." ) );
@@ -4957,7 +4957,7 @@ void activity_handlers::spellcasting_finish( player_activity *act, player *p )
     }
     const auto hook_results = cata::run_hooks(
                                   "on_spell_cast",
-                                  [ & ]( sol::table & params ) {
+    [ & ]( sol::table & params ) {
         params["char"] = p;
         params["spell"] = spell_being_cast;
         params["target_pos"] = cata::detail::lua_coords::to_lua( target );

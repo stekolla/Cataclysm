@@ -156,7 +156,7 @@ auto_note_manager_gui::auto_note_manager_gui()
         bool isAutoNoteEnabled = settings.has_auto_note_enabled( extra.id );
 
         mapExtraCache.emplace( extra.id, std::make_pair( extra,
-                isAutoNoteEnabled ) );
+                               isAutoNoteEnabled ) );
 
         if( settings.was_discovered( extra.id ) ) {
             displayCache.push_back( extra.id );

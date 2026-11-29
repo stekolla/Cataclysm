@@ -379,7 +379,7 @@ bool aim_activity_actor::load_RAS_weapon()
         return true;
     };
     auto opt = ammo_location_is_valid() ? item_reload_option( &you, weapon, weapon,
-        *you.ammo_location ) : reload_ui::select_ammo( you, *gun );
+               *you.ammo_location ) : reload_ui::select_ammo( you, *gun );
     if( !opt ) {
         // Menu canceled
         return false;
@@ -539,8 +539,8 @@ void dig_activity_actor::finish( player_activity &act, Character &who )
             here.furn_set( location, f_coffin_c );
         }
         std::vector<item *> dropped = get_map().place_items( item_group_id( "allclothes" ), 50, location,
-            location, false,
-            calendar::turn );
+                                      location, false,
+                                      calendar::turn );
         get_map().place_items( item_group_id( "grave" ), 25, location, location, false, calendar::turn );
         get_map().place_items( item_group_id( "jewelry_front" ), 20, location, location, false,
                                calendar::turn );
@@ -933,7 +933,7 @@ static hack_result hack_attempt( Character &who, const bool using_bionic )
             } else {
                 who.add_msg_if_player( m_bad, _( "Your power is drained!" ) );
                 who.mod_power_level( units::from_kilojoule( -rng( 25,
-                        units::to_kilojoule( who.get_power_level() ) ) ) );
+                                     units::to_kilojoule( who.get_power_level() ) ) ) );
             }
         }
         return HACK_FAIL;
@@ -987,7 +987,7 @@ void hacking_activity_actor::finish( player_activity &act, Character &who )
                 }
                 const tripoint_bub_ms pTank = *pTank_;
                 const std::optional<tripoint_bub_ms> pGasPump = iexamine::getGasPumpByNumber( examp,
-                    uistate.ags_pay_gas_selected_pump );
+                        uistate.ags_pay_gas_selected_pump );
                 if( pGasPump && iexamine::toPumpFuel( pTank, *pGasPump, tankGasUnits ) ) {
                     who.add_msg_if_player( _( "You hack the terminal and route all available fuel to your pump!" ) );
                     se.origin = examp;
@@ -1275,7 +1275,7 @@ void hacksaw_activity_actor::do_turn( player_activity &/* act */, Character &who
         } else { // who.is_npc()
             if( get_avatar().sees( who.bub_pos() ) ) {
                 add_msg( _( "%1$s %2$s ran out of charges." ), who.disp_name( false,
-                        true ), tool->tname() );
+                         true ), tool->tname() );
             }
         }
         who.cancel_activity();
@@ -1424,7 +1424,7 @@ void boltcutting_activity_actor::do_turn( player_activity &/* act */, Character 
         } else { // who.is_npc()
             if( get_avatar().sees( who.bub_pos() ) ) {
                 add_msg( _( "%1$s %2$s ran out of charges." ), who.disp_name( false,
-                        true ), tool->tname() );
+                         true ), tool->tname() );
             }
         }
         who.cancel_activity();
@@ -1751,7 +1751,7 @@ std::optional<tripoint_bub_ms> lockpick_activity_actor::select_location( avatar 
     }
 
     const std::optional<tripoint_bub_ms> target = choose_adjacent_highlight(
-            _( "Use your lockpick where?" ), _( "There is nothing to lockpick nearby." ), is_pickable, false );
+                _( "Use your lockpick where?" ), _( "There is nothing to lockpick nearby." ), is_pickable, false );
     if( !target ) {
         return std::nullopt;
     }
@@ -1862,7 +1862,7 @@ void oxytorch_activity_actor::do_turn( player_activity &/*act*/, Character &who 
         } else { // who.is_npc()
             if( get_avatar().sees( who.bub_pos() ) ) {
                 add_msg( _( "%1$s %2$s ran out of charges." ), who.disp_name( false,
-                        true ), tool->tname() );
+                         true ), tool->tname() );
             }
         }
         who.cancel_activity();
@@ -2107,7 +2107,7 @@ void throw_activity_actor::do_turn( player_activity &act, Character &who )
     }
 
     target_handler::trajectory trajectory = target_handler::mode_throw( *who.as_avatar(), *it,
-        blind_throw_pos.has_value() );
+                                            blind_throw_pos.has_value() );
 
     // If we previously shifted our position, put ourselves back now that we've picked our target.
     if( blind_throw_pos ) {
@@ -2226,8 +2226,8 @@ void craft_activity_actor::calc_all_moves( player_activity &act, Character &who 
             const auto moves_elapsed = action_time_scale::activity_progress_for_turns( elapsed_turns );
             const int old_counter = craft_item->get_counter();
             const int new_counter = static_cast<int>( std::min(
-                    old_counter + moves_elapsed / base_total_moves * 10'000'000.0,
-                    10'000'000.0 ) );
+                                        old_counter + moves_elapsed / base_total_moves * 10'000'000.0,
+                                        10'000'000.0 ) );
             craft_item->set_counter( new_counter );
             craft_counter = new_counter;
 
@@ -2367,13 +2367,13 @@ void craft_activity_actor::do_turn( player_activity &act, Character &who )
     const int old_counter = craft_item->get_counter();
     const double base_total_moves = std::max( 1, making.batch_time( batch_size, 1.0f, 0 ) );
     const double cur_total_moves = std::max( 1, making.batch_time( batch_size, crafting_speed,
-        assistants ) );
+                                   assistants ) );
     const auto scaled_moves = action_time_scale::activity_progress_from_actor_moves( who );
     const auto delta_progress = scaled_moves * base_total_moves / cur_total_moves;
     const double current_progress = old_counter * base_total_moves / 10'000'000.0 + delta_progress;
     const int new_counter = static_cast<int>( std::min(
-            std::round( current_progress / base_total_moves * 10'000'000.0 ),
-            10'000'000.0 ) );
+                                std::round( current_progress / base_total_moves * 10'000'000.0 ),
+                                10'000'000.0 ) );
     const int five_percent_steps = new_counter / 500'000 - old_counter / 500'000;
     craft_item->set_counter( new_counter );
     craft_counter = new_counter;
@@ -2456,10 +2456,10 @@ act_progress_message craft_activity_actor::get_progress_message(
     const auto total_mult = act.speed.total();
     const auto remaining_moves = static_cast<int>( std::ceil( remaining_pct * base_total_moves ) );
     const auto remaining_turns = action_time_scale::turns_for_progress( remaining_moves,
-        act.speed.calendar_moves_per_turn() );
+                                 act.speed.calendar_moves_per_turn() );
 
     const std::string time_desc = string_format( _( "Time left: %s" ),
-        to_string( time_duration::from_turns( remaining_turns ) ) );
+                                  to_string( time_duration::from_turns( remaining_turns ) ) );
 
     const auto fmt_spd = [&]( float level, const std::string & name ) -> std::string {
         const int pct = static_cast<int>( level * 100 );

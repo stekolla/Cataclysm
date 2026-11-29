@@ -105,7 +105,7 @@ class worldfactory
         pimpl<mod_ui> mman_ui;
 
         using worldgen_display = std::function<int ( const catacurses::window &, WORLDINFO *,
-            const std::function<bool()> )>;
+                                 const std::function<bool()> )>;
 
         std::vector<worldgen_display> tabs;
 };

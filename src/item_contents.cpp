@@ -184,7 +184,7 @@ void item_contents::migrate_item( item &obj, const std::set<itype_id> &migration
 {
     for( const itype_id &c : migrations ) {
         if( std::ranges::none_of( items, [&]( const item * const & e ) {
-            return e->typeId() == c;
+        return e->typeId() == c;
         } ) ) {
             obj.put_in( item::spawn( c, obj.birthday() ) );
         }
@@ -199,7 +199,7 @@ bool item_contents::has_any_with( const std::function<bool( const item &it )> &f
 bool item_contents::stacks_with( const item_contents &rhs ) const
 {
     return std::equal( items.begin(), items.end(), rhs.items.begin(), []( const item * const & a,
-            const item * const & b ) {
+    const item * const & b ) {
         return a->charges == b->charges && a->stacks_with( *b );
     } );
 }
@@ -223,7 +223,7 @@ const std::vector<item *> &item_contents::all_items_top() const
 detached_ptr<item> item_contents::remove_top( item *it )
 {
     auto iter = std::ranges::find_if( items,
-                                      [&it]( item *&against ) {
+    [&it]( item *&against ) {
         return against == it;
     } );
     detached_ptr<item> ret;

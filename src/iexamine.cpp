@@ -347,7 +347,7 @@ void iexamine::nanofab( player &p, const tripoint_bub_ms &examp )
     auto nanofab_template = g->inv_map_splice( []( const item & e ) {
         return e.has_var( "NANOFAB_GROUP_ID" ) || e.has_var( "NANOFAB_ITEM_ID" );
     }, _( "Introduce nanofabricator template:" ), PICKUP_RANGE,
-        _( "You don't have any usable templates." ) );
+    _( "You don't have any usable templates." ) );
 
     if( !nanofab_template ) {
         return;
@@ -629,7 +629,7 @@ class atm_menu
         }
     private:
         int value_of_money_bundle = item::spawn_temporary( itype_money_bundle,
-            calendar::start_of_cataclysm )->price( false );
+                                    calendar::start_of_cataclysm )->price( false );
 
         void add_choice( const int i, const char *const title ) {
             amenu.addentry( i, true, -1, title );
@@ -949,7 +949,7 @@ void iexamine::vending( player &p, const tripoint_bub_ms &examp )
     ui_adaptor ui;
     ui.on_screen_resize( [&]( ui_adaptor & ui ) {
         const point padding( std::max( 0, TERMX - FULL_SCREEN_WIDTH ) / 4, std::max( 0,
-                TERMY - FULL_SCREEN_HEIGHT ) / 6 );
+                             TERMY - FULL_SCREEN_HEIGHT ) / 6 );
         const int window_h   = FULL_SCREEN_HEIGHT + std::max( 0, TERMY - FULL_SCREEN_HEIGHT ) * 2 / 3;
         const int window_w   = FULL_SCREEN_WIDTH + std::max( 0, TERMX - FULL_SCREEN_WIDTH ) / 2;
         w_items_w  = window_w / 2;
@@ -1060,8 +1060,8 @@ void iexamine::vending( player &p, const tripoint_bub_ms &examp )
         const auto name_color = cur_item->color_in_inventory( p );
         const auto cost = format_money( cur_item->price( false ) );
         const std::string header_text = string_format( "<%s> %s",
-            colorize( cur_item->display_name(), name_color ),
-            cost );
+                                        colorize( cur_item->display_name(), name_color ),
+                                        cost );
         trim_and_print( w_item_info, point_east, std::max( 0, w_info_w - 3 ), c_light_gray, header_text );
         wnoutrefresh( w_item_info );
     } );
@@ -1200,7 +1200,7 @@ static bool try_start_hacking( player &p, const tripoint_bub_ms &examp )
     if( use_bionic ) {
         p.mod_power_level( -25_kJ );
         p.assign_activity( std::make_unique<player_activity>( std::make_unique<hacking_activity_actor>(
-                    hacking_activity_actor::use_bionic {} ) ) );
+                               hacking_activity_actor::use_bionic {} ) ) );
     } else {
         p.use_charges( itype_electrohack, 25 );
         p.assign_activity( std::make_unique<player_activity>
@@ -1634,7 +1634,7 @@ static auto find_best_prying_tool( player &p ) -> item *
     }
 
     const auto best_tool = std::ranges::max_element( prying_items, []( const item * a,
-        const item * b ) -> bool {
+    const item * b ) -> bool {
         return a->get_quality( quality_id( "PRY" ) ) < b->get_quality( quality_id( "PRY" ) );
     } );
 
@@ -1812,7 +1812,7 @@ static bool pick_lock( player &p, const tripoint_bub_ms &examp )
             p.mod_power_level( -bio_lockpick->power_activate );
             p.add_msg_if_player( m_info, _( "You activate your %s." ), bio_lockpick->name );
             p.assign_activity( std::make_unique<player_activity>( lockpick_activity_actor::use_bionic(
-                        item::spawn( bio_lockpick->fake_item ), bub_to_abs( examp ) ) ) );
+                                   item::spawn( bio_lockpick->fake_item ), bub_to_abs( examp ) ) ) );
             return true;
         } else {
             p.add_msg_if_player( m_info, _( "You don't have enough power to activate your %s." ),
@@ -2608,7 +2608,7 @@ std::vector<seed_tuple> iexamine::get_seed_entries( const std::vector<item *> &s
 
     // Sort by name
     std::ranges::sort( seed_entries,
-                       []( const seed_tuple & l, const seed_tuple & r ) {
+    []( const seed_tuple & l, const seed_tuple & r ) {
         return std::get<1>( l ).compare( std::get<1>( r ) ) < 0;
     } );
 
@@ -2649,7 +2649,7 @@ int iexamine::query_seed( const std::vector<seed_tuple> &seed_entries, int min_r
 void iexamine::plant_seed( player &p, const tripoint_bub_ms &examp, const itype_id &seed_id )
 {
     std::unique_ptr<player_activity> act = std::make_unique<player_activity>( ACT_PLANT_SEED,
-        to_moves<int>( 30_seconds ) );
+                                           to_moves<int>( 30_seconds ) );
     act->placement = bub_to_abs( examp );
     act->str_values.emplace_back( seed_id );
     p.assign_activity( std::move( act ) );
@@ -2719,8 +2719,8 @@ void iexamine::dirtmound( player &p, const tripoint_bub_ms &examp )
  * @ref islot_seed::byproducts) are included.
  */
 std::vector<detached_ptr<item>> iexamine::get_harvest_items( const itype &type,
-        const int plant_count,
-        const int seed_count, const bool byproducts )
+                             const int plant_count,
+                             const int seed_count, const bool byproducts )
 {
     std::vector<detached_ptr<item>> result;
     if( !type.seed ) {
@@ -2774,7 +2774,7 @@ void iexamine::harvest_plant( player &p, const tripoint_bub_ms &examp, bool from
     // Can't use item_stack::only_item() since there might be fertilizer
     map_stack items = here.i_at( examp );
     map_stack::iterator seed_it = std::ranges::find_if( items,
-        []( const item * const & it ) {
+    []( const item * const & it ) {
         return it->is_seed();
     } );
 
@@ -2799,8 +2799,8 @@ void iexamine::harvest_plant( player &p, const tripoint_bub_ms &examp, bool from
             add_msg( m_info,
                      _( "We have altered this unit's configuration to extract and provide local nutriment.  The Mycus provides." ) );
         } else if( ( p.has_trait( trait_M_DEFENDER ) ) || ( ( p.has_trait( trait_M_SPORES ) ||
-                p.has_trait( trait_M_FERTILE ) ) &&
-                one_in( 2 ) ) ) {
+                   p.has_trait( trait_M_FERTILE ) ) &&
+                   one_in( 2 ) ) ) {
             g->place_critter_at( mon_fungal_blossom, examp );
             add_msg( m_info, _( "The seed blooms forth!  We have brought true beauty to this world." ) );
         } else if( ( p.has_trait( trait_THRESH_MYCUS ) ) || one_in( 4 ) ) {
@@ -2879,7 +2879,7 @@ void iexamine::fertilize_plant( player &p, const tripoint_bub_ms &tile, const it
     // Can't use item_stack::only_item() since there might be fertilizer
     map_stack items = here.i_at( tile );
     map_stack::iterator seed_it = std::ranges::find_if( items,
-        []( const item * const & it ) {
+    []( const item * const & it ) {
         return it->is_seed();
     } );
     if( seed_it == items.end() ) {
@@ -2940,7 +2940,7 @@ void iexamine::aggie_plant( player &p, const tripoint_bub_ms &examp )
     // Can't use item_stack::only_item() since there might be fertilizer
     map_stack items = here.i_at( examp );
     map_stack::iterator seed_it = std::ranges::find_if( items,
-        []( const item * const & it ) {
+    []( const item * const & it ) {
         return it->is_seed();
     } );
 
@@ -3000,7 +3000,7 @@ void iexamine::kiln_empty( player &p, const tripoint_bub_ms &examp )
             fuel_present = true;
         } else {
             add_msg( m_bad, _( "This kiln contains %s, which can't be made into charcoal!" ), i->tname( 1,
-                    false ) );
+                     false ) );
             return;
         }
     }
@@ -3312,7 +3312,7 @@ void iexamine::fireplace( player &p, const tripoint_bub_ms &examp )
 
     std::multimap<int, item *> firestarters;
     for( item *it : p.items_with( []( const item & it ) {
-        return it.has_flag( flag_FIRESTARTER ) || it.has_flag( flag_FIRE );
+    return it.has_flag( flag_FIRESTARTER ) || it.has_flag( flag_FIRE );
     } ) ) {
         const auto usef = it->type->get_use( "firestarter" );
         if( usef != nullptr && usef->get_actor_ptr() != nullptr ) {
@@ -3739,7 +3739,7 @@ void iexamine::keg( player &p, const tripoint_bub_ms &examp )
                 const auto pos_abs_ms = bub_to_abs( where );
                 if( fluid_grid::assign_tank_liquid( pos_abs_ms, it->typeId() ) ) {
                     const auto added = fluid_grid::add_liquid_charges( pos_abs_omt, it->typeId(),
-                        it->charges );
+                                       it->charges );
                     it->charges -= added;
                     if( it->charges <= 0 ) {
                         transferred.push_back( it );
@@ -3775,7 +3775,7 @@ void iexamine::keg( player &p, const tripoint_bub_ms &examp )
             return entry.second > 0_ml && can_dispense_liquid( entry.first );
         } ) | std::views::keys | std::ranges::to<std::vector>();
         const auto assignable_liquid_types = stats.stored_by_type | std::views::filter( [&](
-                const auto & entry ) {
+        const auto & entry ) {
             return entry.second > 0_ml && furn.fluid_grid->allows_liquid( entry.first );
         } ) | std::views::keys | std::ranges::to<std::vector>();
         auto liquid_type = itype_water;
@@ -4016,7 +4016,7 @@ void iexamine::keg( player &p, const tripoint_bub_ms &examp )
                          volume_units_abbr() );
                 add_msg( m_info, _( "This tank can dispense:" ) );
                 auto dispensable_liquids = fluid_stats.stored_by_type |
-                                           std::views::filter( [&]( const auto & entry ) {
+                std::views::filter( [&]( const auto & entry ) {
                     return entry.second > 0_ml && can_dispense_liquid( entry.first );
                 } );
                 if( std::ranges::empty( dispensable_liquids ) ) {
@@ -4028,14 +4028,14 @@ void iexamine::keg( player &p, const tripoint_bub_ms &examp )
                         const auto liquid = item( entry.first, calendar::turn );
                         const auto maximum = fluid_stats.capacity_by_type.at( entry.first );
                         add_msg( m_info, colorize( string_format( _( "%1$s: %2$s %3$s." ),
-                                item::nname( entry.first ), format_volume( entry.second ) +
-                                " / " + format_volume( maximum ), volume_units_abbr() ),
+                                                   item::nname( entry.first ), format_volume( entry.second ) +
+                                                   " / " + format_volume( maximum ), volume_units_abbr() ),
                                                    liquid.color() ) );
                     } );
                 }
                 add_msg( m_info, _( "Liquids stored in the fluid grid:" ) );
                 auto grid_liquids = fluid_stats.stored_by_type |
-                                    std::views::filter( []( const auto & entry ) {
+                std::views::filter( []( const auto & entry ) {
                     return entry.second > 0_ml;
                 } );
                 if( std::ranges::empty( grid_liquids ) ) {
@@ -4045,8 +4045,8 @@ void iexamine::keg( player &p, const tripoint_bub_ms &examp )
                         const auto liquid = item( entry.first, calendar::turn );
                         const auto maximum = fluid_stats.capacity_by_type.at( entry.first );
                         add_msg( m_info, colorize( string_format( _( "%1$s: %2$s %3$s." ),
-                                item::nname( entry.first ), format_volume( entry.second ) +
-                                " / " + format_volume( maximum ), volume_units_abbr() ),
+                                                   item::nname( entry.first ), format_volume( entry.second ) +
+                                                   " / " + format_volume( maximum ), volume_units_abbr() ),
                                                    liquid.color() ) );
                     } );
                 }
@@ -4352,7 +4352,7 @@ detached_ptr<item> iexamine::pour_into_keg( const tripoint_bub_ms &pos,
             return std::move( liquid );
         }
         const auto added = fluid_grid::add_liquid_charges( pos_abs_omt, liquid->typeId(),
-            liquid->charges );
+                           liquid->charges );
         if( added > 0 ) {
             add_msg( _( "You pour %1$s into the %2$s." ), obj.tname(), keg_name );
             liquid->charges -= added;
@@ -4586,7 +4586,7 @@ void iexamine::tree_maple_tapped( player &p, const tripoint_bub_ms &examp )
 
         case REMOVE_CONTAINER: {
             g->u.assign_activity( std::make_unique<player_activity>( std::make_unique<pickup_activity_actor>(
-                        std::vector<pickup::pick_drop_selection> { { container, std::nullopt, {} } }, g->u.bub_pos() ) ) );
+            std::vector<pickup::pick_drop_selection> { { container, std::nullopt, {} } }, g->u.bub_pos() ) ) );
             return;
         }
 
@@ -4804,7 +4804,7 @@ void iexamine::trap( player &p, const tripoint_bub_ms &examp )
                 }
             } else {
                 p.assign_activity( std::make_unique<player_activity>( std::make_unique<construction_activity_actor>
-                        ( bub_to_abs( examp ) ) ) );
+                                   ( bub_to_abs( examp ) ) ) );
                 return;
             }
         } else {
@@ -4837,14 +4837,14 @@ void iexamine::water_source( player &, const tripoint_bub_ms &examp )
 void iexamine::clean_water_source( player &, const tripoint_bub_ms & )
 {
     liquid_handler::handle_liquid( item::spawn( "water_clean", calendar::start_of_cataclysm,
-            item::INFINITE_CHARGES ) );
+                                   item::INFINITE_CHARGES ) );
 }
 
 //Note that these three functions are checked by pointer in map::water_from. Yes it's awful.
 void iexamine::liquid_source( player &, const tripoint_bub_ms &examp )
 {
     liquid_handler::handle_liquid( item::spawn( get_map().furn( examp ).obj().provides_liquids,
-            calendar::turn, item::INFINITE_CHARGES ) );
+                                   calendar::turn, item::INFINITE_CHARGES ) );
 }
 
 auto iexamine::fluid_grid_fixture( player &p, const tripoint_bub_ms &examp ) -> void
@@ -4885,11 +4885,11 @@ auto iexamine::fluid_grid_fixture( player &p, const tripoint_bub_ms &examp ) -> 
 
     const auto fluid_stats = fluid_grid::storage_stats_at( pos_abs_omt );
     const auto available_liquids = fluid_stats.stored_by_type
-                                   | std::views::filter( [&]( const auto & entry ) {
+    | std::views::filter( [&]( const auto & entry ) {
         return entry.second > 0_ml && fluid_grid.allows_liquid( entry.first );
     } )
-                                   | std::views::keys
-                                   | std::ranges::to<std::vector>();
+    | std::views::keys
+    | std::ranges::to<std::vector>();
     auto assigned_liquid = std::optional<itype_id> {};
     if( !fluid_grid.universal_liquids ) {
         const auto *vars = here.furn_vars( examp );
@@ -5125,7 +5125,7 @@ void iexamine::reload_furniture( player &p, const tripoint_bub_ms &examp )
             for( auto &itm : items ) {
                 if( itm->type == cur_ammo ) {
                     g->u.assign_activity( std::make_unique<player_activity>( std::make_unique<pickup_activity_actor>(
-                                std::vector<pickup::pick_drop_selection> { { itm, std::nullopt, {} } }, g->u.bub_pos() ) ) );
+                    std::vector<pickup::pick_drop_selection> { { itm, std::nullopt, {} } }, g->u.bub_pos() ) ) );
                     return;
                 }
             }
@@ -5177,7 +5177,7 @@ void iexamine::reload_furniture( player &p, const tripoint_bub_ms &examp )
     }
 
     const std::string popupmsg = string_format( _( "Put how much %1$s into the %2$s?%3$s" ),
-        cur_ammo->nname( actual_max ), f.name(), source_desc );
+                                 cur_ammo->nname( actual_max ), f.name(), source_desc );
     int amount = string_input_popup()
                  .title( popupmsg )
                  .width( 20 )
@@ -5241,7 +5241,7 @@ void iexamine::reload_furniture( player &p, const tripoint_bub_ms &examp )
     }
 
     const int amount_in_furn_after_placing = count_charges_in_list( &ammo_types.at( ammo_index ),
-        items );
+            items );
     //~ %1$s - furniture, %2$d - number, %3$s items.
     add_msg( _( "The %1$s contains %2$d %3$s." ), f.name(), amount_in_furn_after_placing,
              cur_ammo->nname( amount_in_furn_after_placing ) );
@@ -5773,7 +5773,7 @@ void iexamine::pay_gas( player &p, const tripoint_bub_ms &examp )
         }
 
         const std::optional<tripoint_bub_ms> pGasPump = getGasPumpByNumber( examp,
-            uistate.ags_pay_gas_selected_pump );
+                uistate.ags_pay_gas_selected_pump );
         if( !pGasPump || !toPumpFuel( pTank, *pGasPump, liters * 1000 ) ) {
             return;
         }
@@ -5811,7 +5811,7 @@ void iexamine::pay_gas( player &p, const tripoint_bub_ms &examp )
         item *cashcard = &( p.i_at( pos ) );
         // Okay, we have a cash card. Now we need to know what's left in the pump.
         const std::optional<tripoint_bub_ms> pGasPump = getGasPumpByNumber( examp,
-            uistate.ags_pay_gas_selected_pump );
+                uistate.ags_pay_gas_selected_pump );
         int amount = pGasPump ? fromPumpFuel( pTank, *pGasPump ) : 0;
         if( amount >= 0 ) {
             sound_event se;
@@ -5962,10 +5962,10 @@ auto jump_over_tile_window_cut_bodyparts( const player &p ) -> std::vector<bodyp
     using namespace std::views;
 
     return risky_bodyparts
-           | filter( [&p]( const bodypart_id & bp ) {
+    | filter( [&p]( const bodypart_id & bp ) {
         return !p.wearing_something_on( bp );
     } )
-           | ranges::to<std::vector>();
+    | ranges::to<std::vector>();
 }
 
 auto maybe_cut_from_smashing_window( player &p,
@@ -6456,7 +6456,7 @@ static item *cyborg_on_couch( const tripoint_bub_ms &couch_pos )
     }
     // if we're in a autodoc couch on a vehicle, go through the items in it, and return the item if's a cyborg
     if( const std::optional<vpart_reference> vp = get_map().veh_at( couch_pos ).part_with_feature(
-            flag_AUTODOC_COUCH, false ) ) {
+                flag_AUTODOC_COUCH, false ) ) {
         auto dest_veh = &vp->vehicle();
         int dest_part = vp->part_index();
         for( item * const &it : dest_veh->get_items( dest_part ) ) {
@@ -6476,8 +6476,8 @@ static item *cyborg_on_couch( const tripoint_bub_ms &couch_pos )
 static player &best_installer( player &p, player &null_player, int difficulty )
 {
     float player_skill = p.bionics_adjusted_skill( skill_firstaid,
-        skill_computer,
-        skill_electronics );
+                         skill_computer,
+                         skill_electronics );
 
     std::vector< std::pair<float, int>> ally_skills;
     ally_skills.reserve( g->allies().size() );
@@ -6488,12 +6488,12 @@ static player &best_installer( player &p, player &null_player, int difficulty )
         player &ally = *g->critter_by_id<player>( e->getID() );
         ally_skill.second = i;
         ally_skill.first = ally.bionics_adjusted_skill( skill_firstaid,
-            skill_computer,
-            skill_electronics );
+                           skill_computer,
+                           skill_electronics );
         ally_skills.push_back( ally_skill );
     }
     std::ranges::sort( ally_skills, [&]( const std::pair<float, int> &lhs,
-                                         const std::pair<float, int> &rhs ) {
+    const std::pair<float, int> &rhs ) {
         return rhs.first < lhs.first;
     } );
     int player_cos = bionic_manip_cos( player_skill, difficulty );
@@ -6615,9 +6615,9 @@ void iexamine::autodoc( player &p, const tripoint_bub_ms &examp )
     std::string autodoc_header = _( "Autodoc Mk. XI.  Status: Online.  Please choose operation" );
     if( unsafe_usage ) {
         const std::string &warning_sign = colorize( " /", c_yellow ) + colorize( "!",
-            c_red ) + colorize( "\\", c_yellow );
+                                          c_red ) + colorize( "\\", c_yellow );
         const std::string &warning = warning_sign + colorize( _( " WARNING: Operator missing" ),
-            c_red ) + warning_sign;
+                                     c_red ) + warning_sign;
         autodoc_header = warning +
                          _( "\n Using the Autodoc without an operator can lead to <color_light_cyan>serious injuries</color> and <color_light_cyan>various internal bionic malfunctions</color>.\n Manufacturer <color_light_green>guarantees automated bionic installation in functional condition</color>.\n Manufacturer <color_light_cyan>does not guarantee automated bionic uninstallation</color>.\n By continuing with the operation you accept the risks and acknowledge that you will not take any legal actions against this facility in case of an accident.\n\nThe following skills affect autodoc installation: Computers, First Aid, and Electronics." );
     }
@@ -6636,7 +6636,7 @@ void iexamine::autodoc( player &p, const tripoint_bub_ms &examp )
     }
     // find splints in vehicle
     if( const std::optional<vpart_reference> vp = get_map().veh_at( examp ).part_with_feature(
-            flag_AUTODOC, false ) ) {
+                flag_AUTODOC, false ) ) {
         auto dest_veh = &vp->vehicle();
         int dest_part = vp->part_index();
         for( item *&it : dest_veh->get_items( dest_part ) ) {
@@ -7055,8 +7055,8 @@ static void cloning_vat_activate( player &p, const tripoint_bub_ms &examp )
         const auto specimen_id = mtype_id( syringes[z]->get_var( "specimen_sample" ) );
         const auto size = std::max( 1, cloning_utils::specimen_required_sample_size( specimen_id ) );
         specimen_menu.addentry( z, true, MENU_AUTOASSIGN, string_format( "%s [%s]",
-                syringes[z]->display_name(),
-                to_string( time_duration::from_turns( turns_to_clone * size ) ) ) );
+                                syringes[z]->display_name(),
+                                to_string( time_duration::from_turns( turns_to_clone * size ) ) ) );
     }
     specimen_menu.query();
     const int choice = specimen_menu.ret;
@@ -7119,7 +7119,7 @@ static void cloning_vat_activate( player &p, const tripoint_bub_ms &examp )
                         }
                     }
                     const shared_ptr_fast<monster> newmon_ptr = make_shared_fast<monster>
-                        ( mtype_id( chosen->name.str() ) );
+                            ( mtype_id( chosen->name.str() ) );
                     monster &newmon = *newmon_ptr;
 
                     if( chosen ) {
@@ -7268,7 +7268,7 @@ void iexamine::mill_finalize( player &, const tripoint_bub_ms &examp, const time
             it->mod_last_rot_check( milling_time );
             const islot_milling &mdata = *it->type->milling_data;
             detached_ptr<item> result = item::spawn( mdata.into_, start_time + milling_time,
-                it->count() * mdata.conversion_rate_ );
+                                        it->count() * mdata.conversion_rate_ );
             detached_ptr<item> det;
             iter = items.erase( iter, &det );
             result->add_component( std::move( det ) );
@@ -7388,7 +7388,7 @@ static void smoker_finalize( player &, const tripoint_bub_ms &examp, const time_
                 it->mod_last_rot_check( 6_hours );
 
                 detached_ptr<item> result = item::spawn( it->get_comestible()->smoking_result, start_time + 6_hours,
-                    it->charges );
+                                            it->charges );
 
                 // Set flag to tell set_relative_rot() to calc from bday not now
                 result->set_flag( flag_PROCESSING_RESULT );
@@ -7506,7 +7506,7 @@ static void smoker_load_food( player &p, const tripoint_bub_ms &examp,
 
     // ... then ask how many to put it
     const std::string popupmsg = string_format( _( "Insert how many %s into the rack?" ),
-        item::nname( what->typeId(), count ) );
+                                 item::nname( what->typeId(), count ) );
     int amount = string_input_popup()
                  .title( popupmsg )
                  .width( 20 )
@@ -7536,9 +7536,9 @@ static void smoker_load_food( player &p, const tripoint_bub_ms &examp,
     } );
 
     comp_selection<item_comp> selected = p.select_item_component( comps, 1, inv, true,
-        is_non_rotten_crafting_component );
+                                         is_non_rotten_crafting_component );
     std::vector<detached_ptr<item>> moved = p.consume_items( selected, 1,
-        is_non_rotten_crafting_component );
+                                            is_non_rotten_crafting_component );
 
     for( detached_ptr<item> &m : moved ) {
         p.mod_moves( -p.item_handling_cost( *m ) );
@@ -7615,7 +7615,7 @@ static void mill_load_food( player &p, const tripoint_bub_ms &examp,
 
     // ... then ask how many to put it
     const std::string popupmsg = string_format( _( "Insert how many %s into the mill?" ),
-        item::nname( what->typeId(), count ) );
+                                 item::nname( what->typeId(), count ) );
     int amount = string_input_popup()
                  .title( popupmsg )
                  .width( 20 )
@@ -7645,9 +7645,9 @@ static void mill_load_food( player &p, const tripoint_bub_ms &examp,
     } );
 
     comp_selection<item_comp> selected = p.select_item_component( comps, 1, inv, true,
-        is_non_rotten_crafting_component );
+                                         is_non_rotten_crafting_component );
     std::vector<detached_ptr<item>> moved = p.consume_items( selected, 1,
-        is_non_rotten_crafting_component );
+                                            is_non_rotten_crafting_component );
     for( detached_ptr<item> &m : moved ) {
         p.mod_moves( -p.item_handling_cost( *m ) );
         add_msg( m_info, pgettext( "item amount and name", "You carefully place %s %s in the mill." ),
@@ -7712,7 +7712,7 @@ void iexamine::cloning_vat_examine( player &p, const tripoint_bub_ms &examp )
         }
 
         const std::string prompt = string_format( _( "Cancel incubation (%s left)" ),
-            to_string( time_duration::from_turns( ( *items_here.begin() )->get_counter() ) ) );
+                                   to_string( time_duration::from_turns( ( *items_here.begin() )->get_counter() ) ) );
 
         uilist menu;
         menu.text = _( "What to do with the active cloning vat?" );
@@ -7871,7 +7871,7 @@ void iexamine::quern_examine( player &p, const tripoint_bub_ms &examp )
                 for( auto it_mill : mill_list ) {
                     pop += "-> " + item::nname( it_mill.first->typeId(),
                                                 it_mill.first->count() ) + ( ( it_mill.second > 1 ) ? " (" + std::to_string(
-                                                        it_mill.second ) + ")\n" : "\n" );
+                                                            it_mill.second ) + ")\n" : "\n" );
                 }
             }
             popup( pop, PF_NONE );
@@ -8337,7 +8337,7 @@ void iexamine::power_portal( player &p, const tripoint_bub_ms &examp )
         }
         case 1: { // Link using keycard
             const auto target_dim = dimension_id( keycard->get_var( "portal_target_dim",
-                std::string{} ) );
+                                                  std::string{} ) );
             const auto target_pos = keycard->get_var( "portal_target_pos", tripoint_abs_ms::zero() );
             if( target_pos == abs_pos && target_dim == local_dim ) {
                 add_msg( m_bad, _( "You can't link a portal to itself." ) );
@@ -8634,7 +8634,7 @@ void iexamine::multicooker( player &p, const tripoint_bub_ms &pos )
         }
 
         grid.mod_resource( vars->get( "COOKTIME", 0 ) * vars->get( "CRAFTSPEEDMULT",
-                1.0 ) / 6000 * vars->get( "CHARGE_PER_MIN", 0.0 ) + vars->get( "CHARGE_START", 0.0 ) );
+                           1.0 ) / 6000 * vars->get( "CHARGE_PER_MIN", 0.0 ) + vars->get( "CHARGE_START", 0.0 ) );
         vars->erase( "RESULT" );
         vars->erase( "ACTIVE" );
         vars->erase( "STARTTIME" );
@@ -8670,8 +8670,8 @@ void iexamine::multicooker( player &p, const tripoint_bub_ms &pos )
                 const bool can_make = r->deduped_requirements().can_make_with_inventory(
                                           crafting_inv, r->get_component_filter() );
                 dmenu.addentry( counter++, can_make, -1, string_format( _( "%s (%1.f charges)" ), r->result_name(),
-                        r->time * vars->get( "CRAFTSPEEDMULT", 1.0 ) / 6000 * vars->get( "CHARGE_PER_MIN",
-                                0.0 ) + vars->get( "CHARGE_START", 0.0 ) ) );
+                                r->time * vars->get( "CRAFTSPEEDMULT", 1.0 ) / 6000 * vars->get( "CHARGE_PER_MIN",
+                                        0.0 ) + vars->get( "CHARGE_START", 0.0 ) ) );
             }
         }
 
@@ -8698,8 +8698,8 @@ void iexamine::multicooker( player &p, const tripoint_bub_ms &pos )
                 const bool can_make = meal->deduped_requirements().can_make_with_inventory(
                                           crafting_inv, meal->get_component_filter(), i );
                 batchmenu.addentry( counter++, can_make, -1, string_format( _( "%s batches (%1.f charges)" ), i,
-                        meal->batch_time( i, 1, 0 ) * vars->get( "CRAFTSPEEDMULT",
-                                1.0 ) / 6000 * vars->get( "CHARGE_PER_MIN", 0.0 ) + vars->get( "CHARGE_START", 0.0 ) ) );
+                                    meal->batch_time( i, 1, 0 ) * vars->get( "CRAFTSPEEDMULT",
+                                            1.0 ) / 6000 * vars->get( "CHARGE_PER_MIN", 0.0 ) + vars->get( "CHARGE_START", 0.0 ) ) );
             }
 
             batchmenu.query();
@@ -8715,7 +8715,7 @@ void iexamine::multicooker( player &p, const tripoint_bub_ms &pos )
             // See the CHARGE_PER_MIN calc being 6000 instead of 60
             int mealtime = meal->batch_time( batchcount, 1, 0 ) * vars->get( "CRAFTSPEEDMULT", 1.0 ) / 100;
             int all_charges = mealtime / 6000 * vars->get( "CHARGE_PER_MIN", 0.0 ) + vars->get( "CHARGE_START",
-                0.0 );
+                              0.0 );
 
             if( battery < all_charges ) {
 

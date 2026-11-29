@@ -241,7 +241,7 @@ auto add_death_drop_group( std::vector<item_group_id> &death_drops,
     }
 
     const auto death_drop = item_group::load_item_group( jo.get_member( member_name ),
-        "distribution" );
+                            "distribution" );
     if( death_drop ) {
         death_drops.push_back( death_drop );
     }
@@ -929,7 +929,7 @@ void mtype::load( const JsonObject &jo, const std::string &src )
 
     if( jo.has_member( "monster_weapon" ) ) {
         monster_weapon = item_group::load_item_group( jo.get_member( "monster_weapon" ),
-            "distribution" );
+                         "distribution" );
     }
     if( jo.has_member( "death_drops" ) ) {
         death_drops.clear();
@@ -1065,7 +1065,7 @@ void mtype::load( const JsonObject &jo, const std::string &src )
             baby_timer = time_duration::from_days( repro.get_int( "baby_timer" ) );
         } else if( repro.has_string( "baby_timer" ) ) {
             baby_timer = read_from_json_string<time_duration>( *repro.get_raw( "baby_timer" ),
-                time_duration::units );
+                         time_duration::units );
         }
         optional( repro, was_loaded, "baby_monster", baby_monster, auto_flags_reader<mtype_id> {},
                   mtype_id::NULL_ID() );
@@ -1108,7 +1108,7 @@ void mtype::load( const JsonObject &jo, const std::string &src )
         const auto inject_float = [&jop, this]( std::string field ) {
             if( jop.has_member( field ) ) {
                 this->recorded_path_settings.insert_or_assign( field,
-                    static_cast<float>( jop.get_float( field ) ) );
+                        static_cast<float>( jop.get_float( field ) ) );
             }
         };
         const auto inject_bool = [&jop, this]( std::string field ) {
@@ -1183,7 +1183,7 @@ void mtype::setup_pathfinding_deferred()
     };
 
     const auto extract_into_with_default =
-        [this]<typename T>( std::string field, T & out, T default_val ) {
+    [this]<typename T>( std::string field, T & out, T default_val ) {
         if( this->recorded_path_settings.contains( field ) ) {
             out = std::get<T>( this->recorded_path_settings[field] );
         } else {
@@ -1292,7 +1292,7 @@ void mtype::setup_pathfinding_deferred()
     buffed_legacy_settings.allow_climb_stairs = true;
     buffed_legacy_settings.max_length = std::max( 30, buffed_legacy_settings.max_length );
     buffed_legacy_settings.max_dist = std::max( buffed_legacy_settings.max_length * 5,
-        buffed_legacy_settings.max_dist );
+                                      buffed_legacy_settings.max_dist );
     this->legacy_path_settings_buffed = buffed_legacy_settings;
 
     PathfindingSettings buffed_path_settings = this->path_settings;

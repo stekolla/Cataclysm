@@ -232,7 +232,7 @@ Creature::Creature( const Creature &source )
     for( auto &bp : source.body ) {
         auto placed = body.emplace( std::piecewise_construct, std::forward_as_tuple( bp.first ),
                                     std::forward_as_tuple( bp.second.get_str_id(),
-                                        new wield_item_location( this ) ) );
+                                            new wield_item_location( this ) ) );
         placed.first->second.set_hp_max( bp.second.get_hp_max() );
         placed.first->second.set_hp_cur( bp.second.get_hp_cur() );
 
@@ -999,13 +999,13 @@ void Creature::deal_projectile_attack( Creature *source, item *source_weapon,
         // Capping NPCs out at a x0.8 percentage, because I dont love them.
         // HP percentage provides an int 0-100 value, so adjust to what we are using.
         const double stamina_percentage = ( sourceplayer ) ? ( ( ( sender->get_stamina() > 0 ?
-            ( sender->get_stamina() ) :
-            1 ) ) / sender->get_stamina_max() ) : std::min( 0.8, std::max( 0.01,
-                0.01 * ( sender->hp_percentage() ) ) );
+                                          ( sender->get_stamina() ) :
+                                          1 ) ) / sender->get_stamina_max() ) : std::min( 0.8, std::max( 0.01,
+                                                  0.01 * ( sender->hp_percentage() ) ) );
         // NPCs get a worse skill ratio, 0.1 instead of 0.15. If they felt pain, got hungry/thirsty, or got tired they could get an equivalent skill adjust.
         const double wep_skill_adjust = sender_skill * ( ( sourceplayer ) ? 0.15 : 0.1 );
         hit_location_variance = std::max( 0.05, std::min( 0.9,
-            ( hit_location_variance - ( ( stat_adjust + wep_skill_adjust ) * stamina_percentage ) ) ) );
+                                          ( hit_location_variance - ( ( stat_adjust + wep_skill_adjust ) * stamina_percentage ) ) ) );
 
         // If accuracy is 0.2 or less, use source creature stats/skill/etc to potentially provide extra severity.
         // Monsters and spells dont get this effect.
@@ -1017,7 +1017,7 @@ void Creature::deal_projectile_attack( Creature *source, item *source_weapon,
             // standard severity for an aimed critical is x1.5, critical acc is 0.2
             // Stats over 8 provide an increase to max severity acheivable.
             const double stat_adjust = std::max( ( 0.05 * ( ( sender_dex ) +
-                ( sender_per ) - 16.0 ) ), 0.0 );
+                                                   ( sender_per ) - 16.0 ) ), 0.0 );
             severity += ( ( wep_skill_adjust + stat_adjust ) * ( ( 0.2 - goodhit ) * 5.0 ) );
         }
     }
@@ -1043,18 +1043,18 @@ void Creature::deal_projectile_attack( Creature *source, item *source_weapon,
     } else if( hit_value <= accuracy_goodhit ) {
         // 80% chance to hit the torso, 5% for each limb.
         ( !one_in( 5 ) ) ? bp_hit = bodypart_str_id( "torso" ) : ( one_in( 2 ) ? ( one_in(
-                2 ) ? bp_hit = bodypart_str_id( "leg_l" ) : bp_hit = bodypart_str_id( "leg_r" ) ) : ( one_in(
-                        2 ) ? bp_hit = bodypart_str_id( "arm_l" ) : bp_hit = bodypart_str_id( "arm_r" ) ) );
+                                        2 ) ? bp_hit = bodypart_str_id( "leg_l" ) : bp_hit = bodypart_str_id( "leg_r" ) ) : ( one_in(
+                                                2 ) ? bp_hit = bodypart_str_id( "arm_l" ) : bp_hit = bodypart_str_id( "arm_r" ) ) );
     } else if( hit_value <= accuracy_standard ) {
         // 50% chance to hit the torso, 12.5% for each limb.
         ( one_in( 2 ) ) ? bp_hit = bodypart_str_id( "torso" ) : ( one_in( 2 ) ? ( one_in(
-                2 ) ? bp_hit = bodypart_str_id( "leg_l" ) : bp_hit = bodypart_str_id( "leg_r" ) ) : ( one_in(
-                        2 ) ? bp_hit = bodypart_str_id( "arm_l" ) : bp_hit = bodypart_str_id( "arm_r" ) ) );
+                                       2 ) ? bp_hit = bodypart_str_id( "leg_l" ) : bp_hit = bodypart_str_id( "leg_r" ) ) : ( one_in(
+                                               2 ) ? bp_hit = bodypart_str_id( "arm_l" ) : bp_hit = bodypart_str_id( "arm_r" ) ) );
     } else {
         // 20% chance to hit the torso, 20% for each limb
         ( one_in( 5 ) ) ? bp_hit = bodypart_str_id( "torso" ) : ( one_in( 2 ) ? ( one_in(
-                2 ) ? bp_hit = bodypart_str_id( "leg_l" ) : bp_hit = bodypart_str_id( "leg_r" ) ) : ( one_in(
-                        2 ) ? bp_hit = bodypart_str_id( "arm_l" ) : bp_hit = bodypart_str_id( "arm_r" ) ) );
+                                       2 ) ? bp_hit = bodypart_str_id( "leg_l" ) : bp_hit = bodypart_str_id( "leg_r" ) ) : ( one_in(
+                                               2 ) ? bp_hit = bodypart_str_id( "arm_l" ) : bp_hit = bodypart_str_id( "arm_r" ) ) );
     }
     if( goodhit <= accuracy_standard ) {
         severity += ammo_severity_bonus;
@@ -1498,7 +1498,7 @@ void Creature::add_effect( const efftype_id &eff_id, const time_duration &dur,
             const int prev_int = e.get_intensity();
             // If we do, mod the duration, factoring in the mod value
             e.mod_duration( time_duration::from_turns( static_cast<int>(
-                        to_turns<int64_t>( dur ) * e.get_dur_add_perc() / 100 ) ) );
+                                to_turns<int64_t>( dur ) * e.get_dur_add_perc() / 100 ) ) );
             // Limit to max duration
             if( e.get_max_duration() > 0_turns && e.get_duration() > e.get_max_duration() ) {
                 e.set_duration( e.get_max_duration() );
@@ -2253,7 +2253,7 @@ std::vector<bodypart_id> Creature::get_all_body_parts( bool only_main ) const
     }
 
     std::ranges::sort( all_bps,
-                       []( const bodypart_id & lhs, const bodypart_id & rhs ) {
+    []( const bodypart_id & lhs, const bodypart_id & rhs ) {
         return lhs->sort_order < rhs->sort_order;
     } );
     return all_bps;

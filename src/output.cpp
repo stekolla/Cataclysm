@@ -209,7 +209,7 @@ void print_colored_text( const catacurses::window &w, point p, nc_color &color,
 
         if( seg[0] == '<' ) {
             const color_tag_parse_result::tag_type type = update_color_stack(
-                    color_stack, seg, color_error );
+                        color_stack, seg, color_error );
             if( type != color_tag_parse_result::non_color_tag ) {
                 seg = rm_prefix( seg );
             }
@@ -407,7 +407,7 @@ void scrollable_text( const std::function<catacurses::window()> &init_window,
             print_colored_text( w, point( text2.x, pos_y ), dummy, dummy, lines[line] );
         }
         scrollbar().offset_x( width - 1 ).offset_y( text2.y ).content_size( lines.size() )
-            .viewport_pos( std::min( beg_line, max_beg_line ) ).viewport_size( text_h ).apply( w );
+        .viewport_pos( std::min( beg_line, max_beg_line ) ).viewport_size( text_h ).apply( w );
         wnoutrefresh( w );
     } );
 
@@ -638,11 +638,11 @@ void border_helper::draw_border( const catacurses::window &win )
                 const point pbottom( x, end.y - 1 );
                 if( x > beg.x ) {
                     border_connection_map.value()[ptop].left =
-                    border_connection_map.value()[pbottom].left = true;
+                        border_connection_map.value()[pbottom].left = true;
                 }
                 if( x < end.x - 1 ) {
                     border_connection_map.value()[ptop].right =
-                    border_connection_map.value()[pbottom].right = true;
+                        border_connection_map.value()[pbottom].right = true;
                 }
             }
             for( int y = beg.y; y < end.y; ++y ) {
@@ -650,11 +650,11 @@ void border_helper::draw_border( const catacurses::window &win )
                 const point pright( end.x - 1, y );
                 if( y > beg.y ) {
                     border_connection_map.value()[pleft].top =
-                    border_connection_map.value()[pright].top = true;
+                        border_connection_map.value()[pright].top = true;
                 }
                 if( y < end.y - 1 ) {
                     border_connection_map.value()[pleft].bottom =
-                    border_connection_map.value()[pright].bottom = true;
+                        border_connection_map.value()[pright].bottom = true;
                 }
             }
         }
@@ -1394,14 +1394,14 @@ void draw_scrollbar( const catacurses::window &window, const int iCurrentLine,
                      nc_color bar_color, const bool bDoNotScrollToEnd )
 {
     scrollbar()
-        .offset_x( offset.x )
-        .offset_y( offset.y )
-        .content_size( iNumLines )
-        .viewport_pos( iCurrentLine )
-        .viewport_size( iContentHeight )
-        .slot_color( bar_color )
-        .scroll_to_last( !bDoNotScrollToEnd )
-        .apply( window );
+    .offset_x( offset.x )
+    .offset_y( offset.y )
+    .content_size( iNumLines )
+    .viewport_pos( iCurrentLine )
+    .viewport_size( iContentHeight )
+    .slot_color( bar_color )
+    .scroll_to_last( !bDoNotScrollToEnd )
+    .apply( window );
 }
 
 scrollbar::scrollbar()

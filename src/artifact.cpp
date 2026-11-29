@@ -840,13 +840,13 @@ itype_id new_artifact()
         }
         // Assign dream data (stored individually so they can be overridden in json)
         def.artifact->dream_msg_unmet  = artifact_dream_data[static_cast<int>
-            ( def.artifact->charge_req )].msg_unmet;
+                                         ( def.artifact->charge_req )].msg_unmet;
         def.artifact->dream_msg_met    = artifact_dream_data[static_cast<int>
-            ( def.artifact->charge_req )].msg_met;
+                                         ( def.artifact->charge_req )].msg_met;
         def.artifact->dream_freq_unmet = artifact_dream_data[static_cast<int>
-            ( def.artifact->charge_req )].freq_unmet;
+                                         ( def.artifact->charge_req )].freq_unmet;
         def.artifact->dream_freq_met   = artifact_dream_data[static_cast<int>
-            ( def.artifact->charge_req )].freq_met;
+                                         ( def.artifact->charge_req )].freq_met;
         // Stronger artifacts have a higher chance of picking their dream
         def.artifact->dream_freq_unmet *= ( 1 + 0.1 * ( num_bad + num_good ) );
         def.artifact->dream_freq_met   *= ( 1 + 0.1 * ( num_bad + num_good ) );
@@ -875,8 +875,8 @@ itype_id new_artifact()
         def.armor->warmth = info.warmth;
         def.armor->storage = info.storage;
         std::string description = string_format( info.plural ?
-            _( "This is the %s.\nThey are the only ones of their kind." ) :
-            _( "This is the %s.\nIt is the only one of its kind." ), def.nname( 1 ) );
+                                  _( "This is the %s.\nThey are the only ones of their kind." ) :
+                                  _( "This is the %s.\nIt is the only one of its kind." ), def.nname( 1 ) );
 
         // Modify the armor further
         if( !one_in( 4 ) ) {
@@ -963,8 +963,8 @@ itype_id new_natural_artifact( artifact_natural_property prop )
     const artifact_shape_datum &shape_data = random_entry_ref( artifact_shape_data );
     // Pick a property
     const artifact_natural_property property = ( prop > ARTPROP_NULL ? prop :
-        static_cast<artifact_natural_property>( rng( ARTPROP_NULL + 1,
-            ARTPROP_MAX - 1 ) ) );
+            static_cast<artifact_natural_property>( rng( ARTPROP_NULL + 1,
+                    ARTPROP_MAX - 1 ) ) );
     const artifact_property_datum &property_data = artifact_property_data[property];
 
     def.sym = ":";
@@ -1063,13 +1063,13 @@ itype_id new_natural_artifact( artifact_natural_property prop )
     }
     // Assign dream data (stored individually so they can be overridden in json)
     def.artifact->dream_msg_unmet  = artifact_dream_data[static_cast<int>
-        ( def.artifact->charge_req )].msg_unmet;
+                                     ( def.artifact->charge_req )].msg_unmet;
     def.artifact->dream_msg_met    = artifact_dream_data[static_cast<int>
-        ( def.artifact->charge_req )].msg_met;
+                                     ( def.artifact->charge_req )].msg_met;
     def.artifact->dream_freq_unmet = artifact_dream_data[static_cast<int>
-        ( def.artifact->charge_req )].freq_unmet;
+                                     ( def.artifact->charge_req )].freq_unmet;
     def.artifact->dream_freq_met   = artifact_dream_data[static_cast<int>
-        ( def.artifact->charge_req )].freq_met;
+                                     ( def.artifact->charge_req )].freq_met;
     item_controller->add_item_type( static_cast<itype &>( def ) );
     return def.get_id();
 }
@@ -1239,7 +1239,7 @@ void it_artifact_tool::deserialize( const JsonObject &jo )
         artifact->dream_freq_unmet = jo.get_int( "dream_freq_unmet" );
     } else {
         artifact->dream_freq_unmet = artifact_dream_data[static_cast<int>
-            ( artifact->charge_req )].freq_unmet;
+                                     ( artifact->charge_req )].freq_unmet;
     }
     if( jo.has_int( "dream_freq_met" ) ) {
         artifact->dream_freq_met   = jo.get_int( "dream_freq_met" );

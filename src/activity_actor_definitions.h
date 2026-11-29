@@ -263,7 +263,7 @@ class dig_channel_activity_actor : public activity_actor
          */
         bool can_resume_with_internal( const activity_actor &other, const Character & ) const override {
             const dig_channel_activity_actor &dc_actor = static_cast<const dig_channel_activity_actor &>
-                ( other );
+                    ( other );
             return equivalent_activity( dc_actor );
         }
 
@@ -426,7 +426,7 @@ class boltcutting_activity_actor : public activity_actor
         bool can_resume_with_internal( const activity_actor &other,
                                        const Character &/*who*/ ) const override {
             const boltcutting_activity_actor &actor = static_cast<const boltcutting_activity_actor &>
-                ( other );
+                    ( other );
             return actor.target == target && actor.tool == tool;
         }
 };
@@ -538,7 +538,7 @@ class toggle_gate_activity_actor : public activity_actor
          */
         bool can_resume_with_internal( const activity_actor &other, const Character & ) const override {
             const toggle_gate_activity_actor &og_actor = static_cast<const toggle_gate_activity_actor &>
-                ( other );
+                    ( other );
             return placement == og_actor.placement;
         }
 

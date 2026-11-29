@@ -174,7 +174,7 @@ void activity_speed::calc_light_factor( const Character &who, const activity_tar
             // deficit_scale: scales how much each point of skill deficit adds to penalty
             // deficit_scale is set so speed hits 5% floor just before blocking threshold
             auto calc_light_with_blocking = [&]( float block_divisor, float base_penalty,
-                                                 float deficit_scale ) -> float {
+            float deficit_scale ) -> float {
                 // Block when skill deficit exceeds threshold for current darkness
                 if( skill_deficit >= darkness * block_divisor )
                 {

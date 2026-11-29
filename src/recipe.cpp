@@ -119,7 +119,7 @@ void recipe::load( const JsonObject &jo, const std::string &src )
         time = jo.get_int( "time" );
     } else if( jo.has_string( "time" ) ) {
         time = to_moves<int>( read_from_json_string<time_duration>( *jo.get_raw( "time" ),
-            time_duration::units ) );
+                              time_duration::units ) );
     }
     assign( jo, "difficulty", difficulty, strict, 0, MAX_SKILL );
     assign( jo, "flags", flags );
@@ -318,7 +318,7 @@ void recipe::finalize()
 void recipe::add_requirements( const std::vector<std::pair<requirement_id, int>> &reqs )
 {
     requirements_ = std::accumulate( reqs.begin(), reqs.end(), requirements_,
-                                     []( const requirement_data & lhs, const std::pair<requirement_id, int> &rhs ) {
+    []( const requirement_data & lhs, const std::pair<requirement_id, int> &rhs ) {
         return lhs + ( *rhs.first * rhs.second );
     } );
 }
@@ -473,7 +473,7 @@ std::string required_skills_as_string( Iter first, Iter last, const Character *c
     }
 
     return enumerate_as_string( first, last,
-                                [&]( const std::pair<skill_id, int> &skill ) {
+    [&]( const std::pair<skill_id, int> &skill ) {
         const int player_skill = c ? c->get_skill_level( skill.first ) : 0;
         std::string difficulty_color = skill.second > player_skill ? "yellow" : "green";
         std::string skill_level_string = print_skill_level ? "" : ( std::to_string( player_skill ) + "/" );
@@ -493,7 +493,7 @@ std::string required_skills_as_string( Iter first, Iter last )
     }
 
     return enumerate_as_string( first, last,
-                                [&]( const std::pair<skill_id, int> &skill ) {
+    [&]( const std::pair<skill_id, int> &skill ) {
         return string_format( "<color_white>%s (%d)</color>", skill.first.obj().name(),
                               skill.second );
     } );

@@ -807,7 +807,7 @@ If the 5. parameter can be used to construct a `MemberType`, it is assumed to be
 otherwise it is assumed to be the reader.
 */
 template<typename MemberType, typename DefaultType = MemberType>
-    requires( std::is_constructible_v<MemberType, const DefaultType &> )
+requires( std::is_constructible_v<MemberType, const DefaultType &> )
 inline void optional( const JsonObject &jo, const bool was_loaded, const std::string &name,
                       MemberType &member, const DefaultType &default_value )
 {
@@ -820,7 +820,7 @@ inline void optional( const JsonObject &jo, const bool was_loaded, const std::st
 }
 
 template<typename MemberType, typename ReaderType, typename DefaultType = MemberType>
-    requires( !std::is_constructible_v<MemberType, const ReaderType &> )
+requires( !std::is_constructible_v<MemberType, const ReaderType &> )
 inline void optional( const JsonObject &jo, const bool was_loaded, const std::string &name,
                       MemberType &member, const ReaderType &reader )
 {

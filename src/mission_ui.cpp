@@ -270,7 +270,7 @@ auto game::list_missions() -> void
             details_offset = std::max( 0, details_offset - std::max( 1, getmaxy( w_missions ) - 6 ) );
         } else if( action == "PAGE_DOWN" && !umissions.empty() ) {
             details_offset = std::min( max_details_offset, details_offset + std::max( 1,
-                getmaxy( w_missions ) - 6 ) );
+                                       getmaxy( w_missions ) - 6 ) );
         } else if( action == "CONFIRM" ) {
             if( tab == tab_mode::TAB_ACTIVE && selection < umissions.size() ) {
                 u.set_active_mission( *umissions[selection] );

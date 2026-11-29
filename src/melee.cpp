@@ -171,7 +171,7 @@ auto technique_move_cost( const Character &self, const Creature &target, const i
                           const ma_technique &technique ) -> int
 {
     auto move_cost = with_cross_z_melee_cost( self.attack_cost( weapon ), self.bub_pos(),
-        target.bub_pos() );
+                     target.bub_pos() );
     move_cost *= technique.move_cost_multiplier( self );
     move_cost += technique.move_cost_penalty( self );
     return move_cost;
@@ -469,13 +469,13 @@ auto mutation_attack_unavailable_reason( const Character &self, const mut_attack
     }
 
     const auto blocker = std::ranges::find_if( mut_atk.blocker_mutations,
-        [&self]( const trait_id & mut ) { return self.has_trait( mut ); } );
+    [&self]( const trait_id & mut ) { return self.has_trait( mut ); } );
     if( blocker != mut_atk.blocker_mutations.end() ) {
         return string_format( _( "blocked by %s" ), blocker->obj().name() );
     }
 
     const auto missing = std::ranges::find_if( mut_atk.required_mutations,
-        [&self]( const trait_id & mut ) { return !self.has_trait( mut ); } );
+    [&self]( const trait_id & mut ) { return !self.has_trait( mut ); } );
     if( missing != mut_atk.required_mutations.end() ) {
         return string_format( _( "requires %s" ), missing->obj().name() );
     }
@@ -542,7 +542,7 @@ auto weapon_requirement_reason( const item &weapon, const ma_requirements &reqs 
         for( const auto &req : reqs.min_damage ) {
             if( weapon.damage_melee( req.first ) < req.second ) {
                 missing_damage.push_back( string_format( _( "%s %d+" ), name_by_dt( req.first ),
-                        req.second ) );
+                                          req.second ) );
             }
         }
         if( !missing_damage.empty() ) {
@@ -596,7 +596,7 @@ auto character_requirement_reason( const Character &self, const ma_technique &te
 
     if( !style_muts.empty() ) {
         const auto has_style_mut = std::ranges::any_of( style_muts,
-            [&self]( const trait_id & mut ) {
+        [&self]( const trait_id & mut ) {
             return self.has_trait( mut );
         } );
         if( !has_style_mut ) {
@@ -617,11 +617,11 @@ auto character_requirement_reason( const Character &self, const ma_technique &te
         auto missing_skills = std::vector<std::string>();
         for( const auto &req : tec.reqs.min_skill ) {
             const auto current_skill = cqb ? std::max( self.get_skill_level(
-                    req.first ), BIO_CQB_LEVEL ) : self.get_skill_level( req.first );
+                                           req.first ), BIO_CQB_LEVEL ) : self.get_skill_level( req.first );
             if( current_skill < req.second ) {
                 missing_skills.push_back( string_format( _( "%s %d+ (have %d)" ),
-                        req.first->name(), req.second,
-                        current_skill ) );
+                                          req.first->name(), req.second,
+                                          current_skill ) );
             }
         }
         if( !missing_skills.empty() ) {
@@ -632,7 +632,7 @@ auto character_requirement_reason( const Character &self, const ma_technique &te
 
     if( !tec.reqs.weapon_categories_allowed.empty() && is_armed ) {
         const auto matches_category = std::ranges::any_of( tec.reqs.weapon_categories_allowed,
-            [&weapon]( const weapon_category_id & cat ) {
+        [&weapon]( const weapon_category_id & cat ) {
             return weapon.typeId()->weapon_category.contains( cat );
         } );
         if( !matches_category ) {
@@ -647,7 +647,7 @@ auto character_requirement_reason( const Character &self, const ma_technique &te
 
     if( !tec.reqs.mutations_required.empty() ) {
         const auto has_required_mutation = std::ranges::any_of( tec.reqs.mutations_required,
-            [&self]( const trait_id & mut ) {
+        [&self]( const trait_id & mut ) {
             return self.has_trait( mut );
         } );
         if( !has_required_mutation ) {
@@ -969,7 +969,7 @@ auto choose_melee_technique( Character &self, Creature &target, const item &weap
             .selectable = false,
             .requirements = entry.requirements,
             .why_unavailable = entry.available ? _( "automatic extra attack" ) :
-                               entry.why_unavailable,
+            entry.why_unavailable,
             .description = replace_colors( entry.description ),
         } );
     }
@@ -979,7 +979,7 @@ auto choose_melee_technique( Character &self, Creature &target, const item &weap
     }
 
     std::ranges::sort( menu_entries, []( const technique_menu_entry & lhs,
-                                         const technique_menu_entry & rhs ) {
+    const technique_menu_entry & rhs ) {
         const auto source_rank = []( const technique_menu_entry::source_group_t source ) {
             switch( source ) {
                 case technique_menu_entry::source_group_t::weapon:
@@ -1004,19 +1004,19 @@ auto choose_melee_technique( Character &self, Creature &target, const item &weap
     } );
 
     auto technique_reference_text = string_format( _( "<header>Active martial art:</header> %s\n" ),
-        self.martial_arts_data->selected_style_name( self ) );
+                                    self.martial_arts_data->selected_style_name( self ) );
     for( const auto &entry : menu_entries ) {
         technique_reference_text += string_format( _( "<header>Source:</header> %s\n" ),
-            technique_source_header( entry.source_group ) );
+                                    technique_source_header( entry.source_group ) );
         technique_reference_text += string_format( _( "<header>Technique:</header> <bold>%s</bold>\n" ),
-            entry.name );
+                                    entry.name );
         technique_reference_text += entry.description + "\n";
         if( entry.enabled && !entry.selectable && !entry.why_unavailable.empty() ) {
             technique_reference_text += string_format( _( "<header>Trigger:</header> %s\n" ),
-                entry.why_unavailable );
+                                        entry.why_unavailable );
         } else if( !entry.enabled && !entry.why_unavailable.empty() ) {
             technique_reference_text += string_format( _( "<bad>Unavailable:</bad> %s\n" ),
-                entry.why_unavailable );
+                                        entry.why_unavailable );
         }
         technique_reference_text += "--\n";
     }
@@ -1115,7 +1115,7 @@ std::vector<mutation_attack_prompt_entry>
             }
 
             const auto reason = mutation_attack_unavailable_reason( self, mut_atk,
-                usable_body_parts );
+                                usable_body_parts );
             auto requirements = mutation_attack_chance_summary( self, mut_atk );
             if( mut_atk.bp != num_bp ) {
                 requirements += string_format( _( ", uses %s" ), body_part_name( mut_atk.bp ) );
@@ -1131,13 +1131,13 @@ std::vector<mutation_attack_prompt_entry>
                     .id = trait,
                     .attack = mut_atk,
                 } ),
-                               .available = reason.empty(),
+                .available = reason.empty(),
             } );
         }
     }
 
     std::ranges::sort( entries, []( const mutation_attack_prompt_entry & lhs,
-                                    const mutation_attack_prompt_entry & rhs ) {
+    const mutation_attack_prompt_entry & rhs ) {
         if( lhs.available != rhs.available ) {
             return lhs.available > rhs.available;
         }
@@ -1479,8 +1479,8 @@ int Character::get_melee_stamina_cost( const item &weapon )
     // Previously calculated as 2_gram * std::max( 1, str_cur )
     const int weight_cost = weapon.weight() / ( 16_gram );
     const int encumbrance_cost = roll_remainder( ( encumb( body_part_arm_l ) + encumb(
-            body_part_arm_r ) ) *
-        2.0f );
+                                     body_part_arm_r ) ) *
+                                 2.0f );
     const int deft_bonus = has_trait( trait_DEFT ) ? 50 : 0;
     const float strbonus = 1 / ( 2 + ( str_cur * 0.25f ) );
     const float skill_cost = std::max( 0.667f, ( ( 30.0f - melee ) / 30.0f ) );
@@ -1763,7 +1763,7 @@ void Character::melee_attack( Creature &t, bool allow_special, const matec_id *f
     }
 
     const int mod_sta = -with_cross_z_melee_cost( get_melee_stamina_cost( cur_weapon ), bub_pos(),
-        t.bub_pos() );
+                        t.bub_pos() );
     mod_stamina( std::min( -50, mod_sta ) );
     add_msg( m_debug, "Stamina burn: %d", std::min( -50, mod_sta ) );
     mod_moves( -move_cost );
@@ -2106,7 +2106,7 @@ void melee::roll_bash_damage( const Character &c, bool crit, damage_instance &di
                 per_hand += bash_bonus + unarmed_bonus;
                 const std::pair<int, int> rand_bash = mut->rand_bash_bonus;
                 per_hand += average ? ( rand_bash.first + rand_bash.second ) / 2.0f : rng( rand_bash.first,
-                    rand_bash.second );
+                            rand_bash.second );
             }
             bash_dam += per_hand; // First hand
             if( left_empty && right_empty ) {
@@ -2213,7 +2213,7 @@ void melee::roll_cut_damage( const Character &c, bool crit, damage_instance &di,
                 per_hand += cut_bonus + unarmed_bonus;
                 const std::pair<int, int> rand_cut = mut->rand_cut_bonus;
                 per_hand += average ? ( rand_cut.first + rand_cut.second ) / 2.0f : rng( rand_cut.first,
-                    rand_cut.second );
+                            rand_cut.second );
             }
             // TODO: add acidproof check back to slime hands (probably move it elsewhere)
 
@@ -2347,7 +2347,7 @@ void melee::roll_non_physical_damage( const Character &c, bool crit, damage_inst
     const auto internal_name = damage_unit( dt, 0.0 ).get_internal_name();
 
     type_dam += weap.bonus_from_enchantments( type_dam,
-        enchantment_value_id( "MELEE_DAMAGE_" + internal_name ), true );
+                enchantment_value_id( "MELEE_DAMAGE_" + internal_name ), true );
 
     if( type_dam <= 0 ) {
         return; // No negative damage!
@@ -2383,7 +2383,7 @@ matec_id Character::pick_technique( Creature &t, const item &weap,
         .dodge_counter = dodge_counter,
         .block_counter = block_counter,
     } ),
-                         tec_none );
+    tec_none );
 }
 
 bool Character::valid_aoe_technique( Creature &t, const ma_technique &technique )
@@ -2932,7 +2932,7 @@ bool Character::block_hit( Creature *source, bodypart_id &bp_hit, damage_instanc
             block_parts.emplace_back( "arm_r" );
         }
         block_parts.erase( std::remove_if( block_parts.begin(),
-                                           block_parts.end(), [this]( bodypart_id & bpid ) {
+        block_parts.end(), [this]( bodypart_id & bpid ) {
             return get_part_hp_cur( bpid ) <= 0;
         } ), block_parts.end() );
 
@@ -3196,10 +3196,10 @@ std::string Character::melee_special_effects( Creature &t, damage_instance &d, i
     if( weap.has_flag( flag_HURT_WHEN_WIELDED ) && x_in_y( 2, 3 ) ) {
         add_msg_if_player( m_bad, _( "The %s cuts your hand!" ), weap.tname() );
         deal_damage( nullptr, bodypart_id( "hand_r" ), damage_instance::physical( 0,
-                weap.damage_melee( DT_CUT ), 0 ) );
+                     weap.damage_melee( DT_CUT ), 0 ) );
         if( weap.is_two_handed( *this ) ) { // Hurt left hand too, if it was big
             deal_damage( nullptr, bodypart_id( "hand_l" ), damage_instance::physical( 0,
-                    weap.damage_melee( DT_CUT ), 0 ) );
+                         weap.damage_melee( DT_CUT ), 0 ) );
         }
     }
 
@@ -3228,11 +3228,11 @@ std::string Character::melee_special_effects( Creature &t, damage_instance &d, i
         weap.contents.spill_contents( bub_pos() );
         // Take damage
         deal_damage( nullptr, bodypart_id( "arm_r" ), damage_instance::physical( 0, rng( 0, vol * 2 ),
-                0 ) );
+                     0 ) );
         if( weap.is_two_handed( *this ) ) { // Hurt left arm too, if it was big
             //redeclare shatter_dam because deal_damage mutates it
             deal_damage( nullptr, bodypart_id( "arm_l" ), damage_instance::physical( 0, rng( 0, vol * 2 ),
-                    0 ) );
+                         0 ) );
         }
         d.add_damage( DT_CUT, rng( 0, 5 + static_cast<int>( vol * 1.5 ) ) ); // Hurt the monster extra
         remove_primary_weapon();
@@ -3257,7 +3257,7 @@ static auto hardcoded_mutation_attack( const Character &u, const trait_id &id ) 
 
         /** @EFFECT_UNARMED increases number of hits with BEAK_PECK */
         int num_hits = std::max( 1, std::min<int>( 6,
-            u.get_dex() + u.get_skill_level( skill_unarmed ) - rng( 4, 10 ) ) );
+                                 u.get_dex() + u.get_skill_level( skill_unarmed ) - rng( 4, 10 ) ) );
         return damage_instance::physical( 0, 0, num_hits * 10 );
     }
 
@@ -3333,8 +3333,8 @@ std::vector<special_attack> Character::mutation_attacks( Creature &t ) const
 
             // If player has any blocker, bail out
             if( std::any_of( mut_atk.blocker_mutations.begin(), mut_atk.blocker_mutations.end(),
-                             [this]( const trait_id & blocker ) {
-                return has_trait( blocker );
+            [this]( const trait_id & blocker ) {
+            return has_trait( blocker );
             } ) ) {
                 add_msg( m_debug, "%s not procing: blocked", pr.c_str() );
                 continue;
@@ -3342,8 +3342,8 @@ std::vector<special_attack> Character::mutation_attacks( Creature &t ) const
 
             // Player must have all needed traits
             if( !std::all_of( mut_atk.required_mutations.begin(), mut_atk.required_mutations.end(),
-                              [this]( const trait_id & need ) {
-                return has_trait( need );
+            [this]( const trait_id & need ) {
+            return has_trait( need );
             } ) ) {
                 add_msg( m_debug, "%s not procing: unmet req", pr.c_str() );
                 continue;
@@ -3532,14 +3532,14 @@ void player_hit_message( Character *attacker, const std::string &message,
         //player hits monster melee
         SCT.add( point( t.bub_pos().x(), t.bub_pos().y() ),
                  direction_from( point_zero, point( t.bub_pos().x() - attacker->bub_pos().x(),
-                         t.bub_pos().y() - attacker->bub_pos().y() ) ),
+                                 t.bub_pos().y() - attacker->bub_pos().y() ) ),
                  get_hp_bar( dam, t.get_hp_max(), true ).first, m_good,
                  sSCTmod, gmtSCTcolor );
 
         if( t.get_hp() > 0 ) {
             SCT.add( point( t.bub_pos().x(), t.bub_pos().y() ),
                      direction_from( point_zero, point( t.bub_pos().x() - attacker->bub_pos().x(),
-                             t.bub_pos().y() - attacker->bub_pos().y() ) ),
+                                     t.bub_pos().y() - attacker->bub_pos().y() ) ),
                      get_hp_bar( t.get_hp(), t.get_hp_max(), true ).first, m_good,
                      //~ "hit points", used in scrolling combat text
                      _( "hp" ), m_neutral,
@@ -3558,7 +3558,7 @@ int Character::attack_cost( const item &weap ) const
 {
     const int base_move_cost = weap.attack_cost() / 2;
     const int melee_skill = has_active_bionic( bionic_id( bio_cqb ) ) ? std::max( get_skill_level(
-            skill_melee ), BIO_CQB_LEVEL ) : get_skill_level(
+                                skill_melee ), BIO_CQB_LEVEL ) : get_skill_level(
                                 skill_melee );
     /** @EFFECT_MELEE increases melee attack speed */
     const int skill_cost = ( base_move_cost * ( 15 - melee_skill ) / 15 );
@@ -3818,7 +3818,7 @@ float melee::melee_hit_range( float accuracy )
 float melee::hit_chance( float accuracy )
 {
     return 0.5 * ( 1 + erf( -( accuracy * accuracy_roll_stddev ) / ( accuracy_roll_stddev *
-            M_SQRT2 ) ) );
+                            M_SQRT2 ) ) );
 }
 
 melee_statistic_data melee::get_stats()
@@ -3848,7 +3848,7 @@ double melee::expected_damage( const Character &c, const item &weapon,
     // TODO: Proper calculation here
     // TODO: Crits
     float reduced_damage_sum = std::accumulate( attack.damage.begin(), attack.damage.end(),
-        0.0, [&resists]( double acc, const damage_unit & du ) {
+    0.0, [&resists]( double acc, const damage_unit & du ) {
         return acc + std::max( 0.0f, du.amount - resists.get_effective_resist( du ) );
     } );
 

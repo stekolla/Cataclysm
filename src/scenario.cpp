@@ -177,7 +177,7 @@ void scenario::check_definition() const
         }
     }
     if( std::ranges::any_of( professions, [&]( const string_id<profession> &p ) {
-        return std::count( professions.begin(), professions.end(), p ) > 1;
+    return std::count( professions.begin(), professions.end(), p ) > 1;
     } ) ) {
         debugmsg( "Duplicate entries in the professions array." );
     }

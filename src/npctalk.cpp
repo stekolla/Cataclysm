@@ -273,7 +273,7 @@ static void npc_temp_orders_menu( const std::vector<npc *> &npc_list )
     while( !done ) {
         int override_count = 0;
         std::string output_string = string_format( _( "%s currently has these temporary orders:" ),
-            guy->name );
+                                    guy->name );
         for( const auto &rule : ally_rule_strs ) {
             if( guy->rules.has_override_enable( rule.second.rule ) ) {
                 override_count++;
@@ -619,11 +619,11 @@ void game::chat()
             std::string popupdesc = _( "Enter a sentence to yell" );
             string_input_popup popup;
             popup.title( _( "Yell a sentence" ) )
-                 .width( 64 )
-                 .description( popupdesc )
-                 .identifier( "sentence" )
-                 .max_length( 128 )
-                 .query();
+            .width( 64 )
+            .description( popupdesc )
+            .identifier( "sentence" )
+            .max_length( 128 )
+            .query();
             yell_msg = popup.text();
             is_order = false;
             break;
@@ -672,11 +672,11 @@ void game::chat()
 
             string_input_popup popup;
             popup.title( _( "" ) )
-                 .width( 64 )
-                 .description( popupdesc )
-                 .identifier( "sentence" )
-                 .max_length( 128 )
-                 .query();
+            .width( 64 )
+            .description( popupdesc )
+            .identifier( "sentence" )
+            .max_length( 128 )
+            .query();
             monologue_msg = popup.text();
             is_order = false;
             break;
@@ -912,7 +912,7 @@ void npc::handle_sound( const short heard_vol, sound_event sound )
     // Grab the attitude of our monster or set it to null if it the source is not a monster.
     const monster *mon = critter->as_monster();
     const monster_attitude mon_att = ( source_monster && mon ) ? ( mon->attitude(
-            this->as_character() ) ) : MATT_NULL;
+                                         this->as_character() ) ) : MATT_NULL;
 
     // NPCs should generally ignore low priority sounds from non-hostile monsters such as dogs
     const bool mon_nonhostile = ( source_monster ) ? ( mon_att != MATT_ATTACK ) : false;
@@ -1326,7 +1326,7 @@ std::string dialogue::dynamic_line( const talk_topic &the_topic ) const
     if( topic == "TALK_SEDATED" ) {
         int firstaid_lvl = get_player_character().get_skill_level( skill_id( "firstaid" ) );
         time_duration dur = character_funcs::estimate_effect_dur( firstaid_lvl, effect_narcosis, 15_minutes,
-            6, *beta );
+                            6, *beta );
         return string_format(
                    _( "%1$s is sedated and can't be moved or woken up until the medication or sedation wears off.\nYou estimate it will wear off in %2$s." ),
                    beta->name, to_string_approx( dur ) );
@@ -1721,7 +1721,7 @@ void dialogue::gen_responses( const talk_topic &the_topic )
             const spell &temp_spell = p->magic->get_spell( sp );
             const bool knows = you.magic->knows_spell( sp );
             const int cost = p->calc_spell_training_cost( knows, temp_spell.get_difficulty(),
-                temp_spell.get_level() );
+                             temp_spell.get_level() );
             std::string text;
             if( knows ) {
                 text = string_format( _( "%s: 1 hour lesson (cost %s)" ), temp_spell.name(),
@@ -2235,11 +2235,11 @@ talk_topic dialogue::opt( dialogue_window &d_win, const std::string &npc_name,
         challenge = challenge.substr( 1 );
     } else if( challenge[0] == '*' ) {
         challenge = string_format( pgettext( "npc does something", "%s %s" ), colorize( beta->name,
-            c_light_green ),
+                                   c_light_green ),
                                    challenge.substr( 1 ) );
     } else {
         challenge = string_format( pgettext( "npc says something", "%s: %s" ), colorize( beta->name,
-            c_light_green ),
+                                   c_light_green ),
                                    challenge );
     }
 
@@ -2327,8 +2327,8 @@ talk_topic dialogue::opt( dialogue_window &d_win, const std::string &npc_name,
 
     talk_response chosen = responses[ch];
     std::string response_printed = string_format( pgettext( "you say something", "%s: %s" ),
-        colorize( _( "You" ), c_green ),
-        response_lines[ch].text );
+                                   colorize( _( "You" ), c_green ),
+                                   response_lines[ch].text );
     d_win.add_to_history( response_printed );
 
     if( chosen.mission_selected != nullptr ) {
@@ -3675,7 +3675,7 @@ void json_talk_topic::load( const JsonObject &jo )
         jo.throw_error( "no responses for talk topic defined", "responses" );
     }
     replace_built_in_responses = jo.get_bool( "replace_built_in_responses",
-        replace_built_in_responses );
+                                 replace_built_in_responses );
 }
 
 bool json_talk_topic::gen_responses( dialogue &d ) const
@@ -3700,7 +3700,7 @@ bool json_talk_topic::gen_responses( dialogue &d ) const
         for( const item_category_id &category_id : repeat.for_category ) {
             const bool include_containers = repeat.include_containers;
             const auto items_with = actor->items_with( [category_id,
-                include_containers]( const item & it ) {
+            include_containers]( const item & it ) {
                 if( include_containers ) {
                     return it.get_category().get_id() == category_id;
                 }
@@ -3860,7 +3860,7 @@ std::string give_item_to( npc &p, bool allow_use )
     }
     avatar &you = get_avatar();
     item *loc = game_menus::inv::titled_menu( you, _( "Offer what?" ),
-        _( "You have no items to offer." ) );
+                _( "You have no items to offer." ) );
     if( !loc ) {
         return _( "Changed your mind?" );
     }
@@ -3912,8 +3912,8 @@ std::string give_item_to( npc &p, bool allow_use )
                 can_wear = p.can_wear( given );
                 if( ( can_wear.success() ||
                       query_yn( can_wear.str() + _( " Should I take something off?" ) ) )
-                    && given.attempt_detach( [&]( detached_ptr<item> &&it ) {
-                    return p.wear_if_wanted( std::move( it ), reason );
+                && given.attempt_detach( [&]( detached_ptr<item> &&it ) {
+                return p.wear_if_wanted( std::move( it ), reason );
                 } ) ) {
                     taken = true;
                 } else {

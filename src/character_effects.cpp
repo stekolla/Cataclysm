@@ -58,11 +58,11 @@ stat_mod get_pain_penalty( const Character &ch )
 
     ret.strength = stat_penalty + ch.bonus_from_enchantments( stat_penalty, ench_val_PAIN_PENALTY_STR );
     ret.dexterity = stat_penalty + ch.bonus_from_enchantments( stat_penalty,
-        ench_val_PAIN_PENALTY_DEX );
+                    ench_val_PAIN_PENALTY_DEX );
     ret.intelligence = stat_penalty + ch.bonus_from_enchantments( stat_penalty,
-        ench_val_PAIN_PENALTY_INT );
+                       ench_val_PAIN_PENALTY_INT );
     ret.perception = stat_penalty + ch.bonus_from_enchantments( stat_penalty,
-        ench_val_PAIN_PENALTY_PER );
+                     ench_val_PAIN_PENALTY_PER );
     ret.speed += ch.bonus_from_enchantments( ret.speed, ench_val_PAIN_PENALTY_SPD );
 
     ret.strength = std::max( ret.strength, 0 );

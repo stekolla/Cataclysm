@@ -38,10 +38,10 @@ void minesweeper_game::new_level()
             }
 
             string_input_popup()
-                .title( sType )
-                .width( 5 )
-                .description( desc )
-                .edit( iVal );
+            .title( sType )
+            .width( 5 )
+            .description( desc )
+            .edit( iVal );
         } while( iVal < iMin || iVal > iMax );
     };
 
@@ -141,7 +141,7 @@ int minesweeper_game::start_game()
                              TERMY > FULL_SCREEN_HEIGHT ? ( TERMY - FULL_SCREEN_HEIGHT ) / 2 : 0 );
 
         w_minesweeper_border = catacurses::newwin( FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH,
-            iCenter );
+                               iCenter );
         w_minesweeper = catacurses::newwin( FULL_SCREEN_HEIGHT - 2, FULL_SCREEN_WIDTH - 2,
                                             iCenter + point_south_east );
         max = point( FULL_SCREEN_WIDTH - 4, FULL_SCREEN_HEIGHT - 4 );

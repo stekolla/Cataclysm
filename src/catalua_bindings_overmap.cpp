@@ -63,26 +63,26 @@ void cata::detail::reg_overmap( sol::state &lua )
         DOC( "Get all overmap tiles belonging to the electric grid at the given position" );
         luna::set_fx( ut, "electric_grid_at",
                       []( overmapbuffer & buf, const tripoint_abs_omt & p ) ->
-                      std::vector<tripoint_abs_omt> {
+        std::vector<tripoint_abs_omt> {
             return electric_grid_at_vector( buf, p );
         } );
 
         DOC( "Get all electric grid connections from the given position" );
         luna::set_fx( ut, "electric_grid_connectivity_at",
                       []( overmapbuffer & buf, const tripoint_abs_omt & p ) ->
-                      std::vector<tripoint_rel_omt> {
+        std::vector<tripoint_rel_omt> {
             return buf.electric_grid_connectivity_at( p );
         } );
 
         DOC( "Add an electric grid connection between two positions" );
         luna::set_fx( ut, "add_grid_connection",
-                      []( overmapbuffer & buf, const tripoint_abs_omt & lhs, const tripoint_abs_omt & rhs ) -> bool {
+        []( overmapbuffer & buf, const tripoint_abs_omt & lhs, const tripoint_abs_omt & rhs ) -> bool {
             return buf.add_grid_connection( lhs, rhs );
         } );
 
         DOC( "Remove an electric grid connection between two positions" );
         luna::set_fx( ut, "remove_grid_connection",
-                      []( overmapbuffer & buf, const tripoint_abs_omt & lhs, const tripoint_abs_omt & rhs ) -> bool {
+        []( overmapbuffer & buf, const tripoint_abs_omt & lhs, const tripoint_abs_omt & rhs ) -> bool {
             return buf.remove_grid_connection( lhs, rhs );
         } );
     }
@@ -117,25 +117,25 @@ void cata::detail::reg_overmap( sol::state &lua )
 
         DOC( "Helper method to add a terrain type to search for." );
         luna::set_fx( ut, "add_type",
-                      []( omt_find_params & p, const std::string & type, ot_match_type match ) -> void {
+        []( omt_find_params & p, const std::string & type, ot_match_type match ) -> void {
             p.types.emplace_back( type, match );
         } );
 
         DOC( "Helper method to add a terrain type to exclude from search." );
         luna::set_fx( ut, "add_exclude_type",
-                      []( omt_find_params & p, const std::string & type, ot_match_type match ) -> void {
+        []( omt_find_params & p, const std::string & type, ot_match_type match ) -> void {
             p.exclude_types.emplace_back( type, match );
         } );
 
         DOC( "Set the search range in overmap tiles (min, max)." );
         luna::set_fx( ut, "set_search_range",
-                      []( omt_find_params & p, int min, int max ) -> void {
+        []( omt_find_params & p, int min, int max ) -> void {
             p.search_range = { min, max };
         } );
 
         DOC( "Set the search layer range (z-levels)." );
         luna::set_fx( ut, "set_search_layers",
-                      []( omt_find_params & p, int min, int max ) -> void {
+        []( omt_find_params & p, int min, int max ) -> void {
             p.search_layers = std::make_pair( min, max );
         } );
     }
@@ -148,14 +148,14 @@ void cata::detail::reg_overmap( sol::state &lua )
     // Finding methods
     DOC( "Find all overmap terrain tiles matching the given parameters. Returns TripointAbsOmt values." );
     luna::set_fx( lib, "find_all",
-                  []( const tripoint_abs_omt & origin, omt_find_params params ) -> std::vector<tripoint_abs_omt> {
+    []( const tripoint_abs_omt & origin, omt_find_params params ) -> std::vector<tripoint_abs_omt> {
         params.force_sync = true;
         return get_active_overmapbuffer().find_all( origin, params );
     } );
 
     DOC( "Find the closest overmap terrain tile matching the given parameters. Returns TripointAbsOmt or nil if not found." );
     luna::set_fx( lib, "find_closest",
-                  []( const tripoint_abs_omt & origin, omt_find_params params ) -> sol::optional<tripoint_abs_omt> {
+    []( const tripoint_abs_omt & origin, omt_find_params params ) -> sol::optional<tripoint_abs_omt> {
         params.force_sync = true;
         auto result = get_active_overmapbuffer().find_closest( origin, params );
         if( result == tripoint_abs_omt::min() )
@@ -167,7 +167,7 @@ void cata::detail::reg_overmap( sol::state &lua )
 
     DOC( "Find a random overmap terrain tile matching the given parameters. Returns TripointAbsOmt or nil if not found." );
     luna::set_fx( lib, "find_random",
-                  []( const tripoint_abs_omt & origin, omt_find_params params ) -> sol::optional<tripoint_abs_omt> {
+    []( const tripoint_abs_omt & origin, omt_find_params params ) -> sol::optional<tripoint_abs_omt> {
         params.force_sync = true;
         auto result = get_active_overmapbuffer().find_random( origin, params );
         if( result == tripoint_abs_omt::min() )
@@ -184,20 +184,20 @@ void cata::detail::reg_overmap( sol::state &lua )
 
     DOC( "Check if the terrain at the given position matches the type and match mode. Returns boolean." );
     luna::set_fx( lib, "check_ot",
-                  []( const std::string & otype, ot_match_type match_type, const tripoint_abs_omt & p ) -> bool {
+    []( const std::string & otype, ot_match_type match_type, const tripoint_abs_omt & p ) -> bool {
         return get_active_overmapbuffer().check_ot( otype, match_type, p );
     } );
 
     // Visibility methods
     DOC( "Check if the terrain at the given position has been seen by the player. Returns boolean." );
     luna::set_fx( lib, "seen",
-                  []( const tripoint_abs_omt & p ) -> bool {
+    []( const tripoint_abs_omt & p ) -> bool {
         return get_active_overmapbuffer().seen( p );
     } );
 
     DOC( "Set the seen status of terrain at the given position." );
     luna::set_fx( lib, "set_seen",
-                  []( const tripoint_abs_omt & p, sol::optional<bool> seen_val ) -> void {
+    []( const tripoint_abs_omt & p, sol::optional<bool> seen_val ) -> void {
         get_active_overmapbuffer().set_seen( p, seen_val.value_or( true ) );
     } );
 
@@ -205,7 +205,7 @@ void cata::detail::reg_overmap( sol::state &lua )
     DOC( "Optional filter callback receives oter_id and should return true to reveal that tile." );
     luna::set_fx( lib, "reveal",
                   []( const tripoint_abs_omt & center, int radius,
-                      sol::optional<sol::protected_function> filter_fn ) -> bool {
+    sol::optional<sol::protected_function> filter_fn ) -> bool {
         if( filter_fn.has_value() )
         {
             auto filter = filter_fn.value();
@@ -221,13 +221,13 @@ void cata::detail::reg_overmap( sol::state &lua )
 
     DOC( "Check if the terrain at the given position has been explored by the player. Returns boolean." );
     luna::set_fx( lib, "is_explored",
-                  []( const tripoint_abs_omt & p ) -> bool {
+    []( const tripoint_abs_omt & p ) -> bool {
         return get_active_overmapbuffer().is_explored( p );
     } );
 
     DOC( "Get a player note at the given position. Returns string or nil." );
     luna::set_fx( lib, "get_note",
-                  []( const tripoint_abs_omt & p ) -> sol::optional<std::string> {
+    []( const tripoint_abs_omt & p ) -> sol::optional<std::string> {
         const auto &note_text = get_active_overmapbuffer().note( p );
         if( note_text.empty() )
         {
@@ -238,7 +238,7 @@ void cata::detail::reg_overmap( sol::state &lua )
 
     DOC( "Set a player note at the given position. Pass nil or empty string to clear." );
     luna::set_fx( lib, "set_note",
-                  []( const tripoint_abs_omt & pos, const sol::optional<std::string> &note_text ) -> void {
+    []( const tripoint_abs_omt & pos, const sol::optional<std::string> &note_text ) -> void {
         if( note_text.has_value() && !note_text->empty() )
         {
             get_active_overmapbuffer().add_note( pos, *note_text );
@@ -250,25 +250,25 @@ void cata::detail::reg_overmap( sol::state &lua )
     // Electric grid methods
     DOC( "Get all overmap tiles belonging to the electric grid at the given position. Returns TripointAbsOmt values." );
     luna::set_fx( lib, "electric_grid_at",
-                  []( const tripoint_abs_omt & p ) -> std::vector<tripoint_abs_omt> {
+    []( const tripoint_abs_omt & p ) -> std::vector<tripoint_abs_omt> {
         return electric_grid_at_vector( get_active_overmapbuffer(), p );
     } );
 
     DOC( "Get all electric grid connections from the given position. Returns TripointRelOmt offsets." );
     luna::set_fx( lib, "electric_grid_connectivity_at",
-                  []( const tripoint_abs_omt & p ) -> std::vector<tripoint_rel_omt> {
+    []( const tripoint_abs_omt & p ) -> std::vector<tripoint_rel_omt> {
         return get_active_overmapbuffer().electric_grid_connectivity_at( p );
     } );
 
     DOC( "Add an electric grid connection between two positions. Returns true on success." );
     luna::set_fx( lib, "add_grid_connection",
-                  []( const tripoint_abs_omt & lhs, const tripoint_abs_omt & rhs ) -> bool {
+    []( const tripoint_abs_omt & lhs, const tripoint_abs_omt & rhs ) -> bool {
         return get_active_overmapbuffer().add_grid_connection( lhs, rhs );
     } );
 
     DOC( "Remove an electric grid connection between two positions. Returns true on success." );
     luna::set_fx( lib, "remove_grid_connection",
-                  []( const tripoint_abs_omt & lhs, const tripoint_abs_omt & rhs ) -> bool {
+    []( const tripoint_abs_omt & lhs, const tripoint_abs_omt & rhs ) -> bool {
         return get_active_overmapbuffer().remove_grid_connection( lhs, rhs );
     } );
 
@@ -290,13 +290,13 @@ void cata::detail::reg_overmap( sol::state &lua )
     // Horde and monster group methods
     DOC( "List monster groups influencing the given overmap tile (absolute OMT coordinates)." );
     luna::set_fx( lib, "monster_groups_at",
-                  []( const tripoint_abs_omt & p ) -> std::vector<mongroup *> {
+    []( const tripoint_abs_omt & p ) -> std::vector<mongroup *> {
         return get_active_overmapbuffer().monsters_at( p );
     } );
 
     DOC( "List hordes influencing the given overmap tile (absolute OMT coordinates)." );
     luna::set_fx( lib, "hordes_at",
-                  []( const tripoint_abs_omt & p ) -> std::vector<mongroup *> {
+    []( const tripoint_abs_omt & p ) -> std::vector<mongroup *> {
         auto hordes = std::vector<mongroup *>{};
         const auto groups = get_active_overmapbuffer().monsters_at( p );
         std::ranges::copy_if( groups, std::back_inserter( hordes ), []( const mongroup * group )
@@ -308,7 +308,7 @@ void cata::detail::reg_overmap( sol::state &lua )
 
     DOC( "Count hordes influencing the given overmap tile (absolute OMT coordinates)." );
     luna::set_fx( lib, "horde_count",
-                  []( const tripoint_abs_omt & p ) -> int {
+    []( const tripoint_abs_omt & p ) -> int {
         auto groups = get_active_overmapbuffer().monsters_at( p );
         return static_cast<int>( std::ranges::count_if( groups, []( const mongroup * group )
         {
@@ -318,25 +318,25 @@ void cata::detail::reg_overmap( sol::state &lua )
 
     DOC( "Check if a horde is present at the given overmap tile." );
     luna::set_fx( lib, "has_horde",
-                  []( const tripoint_abs_omt & p ) -> bool {
+    []( const tripoint_abs_omt & p ) -> bool {
         return get_active_overmapbuffer().has_horde( p );
     } );
 
     DOC( "Get the estimated size of the horde at the given overmap tile." );
     luna::set_fx( lib, "horde_size",
-                  []( const tripoint_abs_omt & p ) -> int {
+    []( const tripoint_abs_omt & p ) -> int {
         return get_active_overmapbuffer().get_horde_size( p );
     } );
 
     DOC( "Signal nearby hordes toward an absolute submap position with the given strength." );
     luna::set_fx( lib, "signal_hordes",
-                  []( const tripoint_abs_sm & center_sm, int sig_power ) -> void {
+    []( const tripoint_abs_sm & center_sm, int sig_power ) -> void {
         get_active_overmapbuffer().signal_hordes( center_sm, sig_power );
     } );
 
     DOC( "Advance horde movement across all loaded overmaps." );
     luna::set_fx( lib, "move_hordes",
-                  []() -> void {
+    []() -> void {
         get_active_overmapbuffer().move_hordes();
     } );
 
@@ -351,7 +351,7 @@ void cata::detail::reg_overmap( sol::state &lua )
     DOC( "* `diffuse` (boolean, optional): If true, monster density doesn't depend on distance from `pos`. Defaults to false.  " );
     DOC( "* `target` (TripointAbsOmt, optional): Initial movement target." );
     luna::set_fx( lib, "create_horde",
-                  []( const sol::table & opts ) -> mongroup * {
+    []( const sol::table & opts ) -> mongroup * {
         const sol::object type_obj = opts.get<sol::object>( "type" );
         mongroup_id type_id = mongroup_id::NULL_ID();
         if( type_obj.is<std::string>() )

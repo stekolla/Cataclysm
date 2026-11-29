@@ -1886,13 +1886,13 @@ class Character : public Creature, public location_visitable<Character>
         // has_amount works ONLY for quantity.
         // has_charges works ONLY for charges.
         std::vector<detached_ptr<item>> use_amount( itype_id it, int quantity,
-                const std::function<bool( const item & )> &filter = return_true<item> );
+                                     const std::function<bool( const item & )> &filter = return_true<item> );
         // Uses up charges
         bool use_charges_if_avail( const itype_id &it, int quantity );
 
         // Uses up charges
         std::vector<detached_ptr<item>> use_charges( const itype_id &what, int qty,
-                const std::function<bool( const item & )> &filter = return_true<item> );
+                                     const std::function<bool( const item & )> &filter = return_true<item> );
 
         bool has_fire( int quantity ) const;
         void use_fire( int quantity );
@@ -2193,7 +2193,7 @@ class Character : public Creature, public location_visitable<Character>
          * (see the Lua consume callbacks).
          */
         ret_val<edible_rating> will_eat( const item &food, bool interactive = false,
-                                         const consume_overrides &overrides = {} ) const;
+        const consume_overrides &overrides = {} ) const;
         /** Determine character's capability of recharging their CBMs. */
         bool can_feed_furnace_with( const item &it ) const;
         rechargeable_cbm get_cbm_rechargeable_with( const item &it ) const;
@@ -2659,14 +2659,14 @@ class Character : public Creature, public location_visitable<Character>
                                int batch, inventory &map_inv, bool can_cancel = false,
                                const std::function<bool( const item & )> &filter = return_true<item>, bool player_inv = true );
         std::vector<detached_ptr<item>> consume_items( const comp_selection<item_comp> &is, int batch,
-                const std::function<bool( const item & )> &filter = return_true<item> );
+                                     const std::function<bool( const item & )> &filter = return_true<item> );
         std::vector<detached_ptr<item>> consume_items( map &m, const comp_selection<item_comp> &is,
-                int batch,
-                const tripoint_bub_ms &origin, int radius,
-                const std::function<bool( const item & )> &filter = return_true<item> );
+                                     int batch,
+                                     const tripoint_bub_ms &origin, int radius,
+                                     const std::function<bool( const item & )> &filter = return_true<item> );
         std::vector<detached_ptr<item>> consume_items( const std::vector<item_comp> &components,
-                int batch = 1,
-                const std::function<bool( const item & )> &filter = return_true<item> );
+                                     int batch = 1,
+                                     const std::function<bool( const item & )> &filter = return_true<item> );
         /** Consume tools for the next multiplier * 5% progress of the craft */
         bool craft_consume_tools( item &craft, int mulitplier, bool start_craft );
         void consume_tools( const comp_selection<tool_comp> &tool, int batch );

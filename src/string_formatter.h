@@ -130,7 +130,7 @@ inline typename std::enable_if < std::is_same<RT, std::string_view>::value &&is_
 template<typename RT, typename T>
 inline std::string_view
 convert( RT *, const string_formatter &, T &&value, int )
-    requires( std::is_same_v<RT, std::string_view >
+requires( std::is_same_v<RT, std::string_view >
           &&is_string_view<T>::value )
 {
     return value;
@@ -142,7 +142,7 @@ inline typename std::enable_if < std::is_same<RT, std::string_view>::value &&is_
     return value;
 }
 template<typename RT, typename T>
-    requires( is_string_view<RT>::value &&is_translation<T>::value )
+requires( is_string_view<RT>::value &&is_translation<T>::value )
 inline std::string_view convert( RT *, const string_formatter &sf, T &&value, int )
 {
     return string_formatter_set_temp_buffer( sf, value.translated() );
@@ -294,7 +294,7 @@ class string_formatter
 
         template<typename RT, unsigned int current_index, typename T, typename ...Args>
         RT get_nth_arg_as( const unsigned int requested, T &&head,
-                           Args &&... args ) const requires reader_detail::handler<std::decay_t<T>>::is_indexable_container {
+        Args &&... args ) const requires reader_detail::handler<std::decay_t<T>>::is_indexable_container {
             if( requested <= current_index + head.size() ) {
                 return convert<RT, decltype( head.at( 0 ) )>( static_cast<RT *>( nullptr ), *this,
                         head.at( requested - current_index ), 0 );
@@ -333,7 +333,7 @@ class string_formatter
                 case 'i':
                     add_long_long_length_modifier();
                     return do_formating( get_nth_arg_as<signed long long int, 0>( format_arg_index,
-                            std::forward<Args>( args )... ) );
+                                         std::forward<Args>( args )... ) );
                 case 'o':
                 case 'x':
                 case 'X':
@@ -344,7 +344,7 @@ class string_formatter
                 case 'u':
                     add_long_long_length_modifier();
                     return do_formating( get_nth_arg_as<unsigned long long int, 0>( format_arg_index,
-                            std::forward<Args>( args )... ) );
+                                         std::forward<Args>( args )... ) );
                 case 'a':
                 case 'A':
                 case 'g':
@@ -356,10 +356,10 @@ class string_formatter
                     return do_formating( get_nth_arg_as<double, 0>( format_arg_index, std::forward<Args>( args )... ) );
                 case 'p':
                     return do_formating( get_nth_arg_as<void *, 0>( format_arg_index,
-                            std::forward<Args>( args )... ) );
+                                         std::forward<Args>( args )... ) );
                 case 's':
                     return do_formating( get_nth_arg_as<std::string_view, 0>( format_arg_index,
-                            std::forward<Args>( args )... ) );
+                                         std::forward<Args>( args )... ) );
                 default:
                     throw_error( "Unsupported format conversion: " + std::string( 1, c ) );
             }
@@ -456,7 +456,7 @@ inline std::string string_format( std::string_view format, Args &&...args )
 template<typename T, typename ...Args>
 inline std::string
 string_format( T &&format, Args &&...args )
-    requires cata::is_translation<T>::value {
+requires cata::is_translation<T>::value {
     return string_format( format.translated(), std::forward<Args>( args )... );
 }
 /**@}*/

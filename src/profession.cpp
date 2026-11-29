@@ -64,9 +64,9 @@ static class json_item_substitution
         std::vector<std::pair<item_group_id, trait_requirements>> itemgroup_bonuses;
     public:
         std::vector<detached_ptr<item>> get_bonus_items( const std::vector<trait_id> &traits,
-                const std::set<itype_id> &no_bonus ) const;
+                                     const std::set<itype_id> &no_bonus ) const;
         std::vector<detached_ptr<item>> get_substitution( const item &it,
-                const std::vector<trait_id> &traits ) const;
+                                     const std::vector<trait_id> &traits ) const;
 } item_substitutions;
 
 profession::profession()
@@ -227,7 +227,7 @@ void profession::load( const JsonObject &jo, const std::string & )
         }
         if( items_obj.has_object( "female" ) ) {
             _starting_items_female = item_group::load_item_group( items_obj.get_member( "female" ),
-                "collection" );
+                                     "collection" );
         }
     }
     optional( jo, was_loaded, "no_bonus", no_bonus, auto_flags_reader<itype_id> {} );
@@ -463,7 +463,7 @@ static void clear_faults( item &it )
 }
 
 std::vector<detached_ptr<item>> profession::items( bool male,
-        const std::vector<trait_id> &traits ) const
+                             const std::vector<trait_id> &traits ) const
 {
     std::vector<detached_ptr<item>> result;
     auto add_legacy_items = [&result]( const itypedecvec & vec ) {
@@ -481,10 +481,10 @@ std::vector<detached_ptr<item>> profession::items( bool male,
     add_legacy_items( male ? legacy_starting_items_male : legacy_starting_items_female );
 
     std::vector<detached_ptr<item>> group_both = item_group::items_from( _starting_items,
-        advanced_spawn_time() );
+                                 advanced_spawn_time() );
     std::vector<detached_ptr<item>> group_gender = item_group::items_from(
-            male ? _starting_items_male :
-            _starting_items_female, advanced_spawn_time() );
+                                     male ? _starting_items_male :
+                                     _starting_items_female, advanced_spawn_time() );
     result.insert( result.end(),
                    std::make_move_iterator( group_both.begin() ),
                    std::make_move_iterator( group_both.end() ) );
@@ -540,7 +540,7 @@ std::vector<detached_ptr<item>> profession::items( bool male,
     }
 
     std::ranges::stable_sort( result,
-                              []( const detached_ptr<item> &first, const detached_ptr<item> &second ) {
+    []( const detached_ptr<item> &first, const detached_ptr<item> &second ) {
         return first->get_layer() < second->get_layer();
     } );
     return result;
@@ -714,12 +714,12 @@ void json_item_substitution::load( const JsonObject &jo )
     const bool item_mode = jo.has_string( "item" );
     const bool itemgroup_mode = jo.has_string( "item_group" );
     const std::string title = jo.get_string( item_mode ? "item" : itemgroup_mode ? "item_group" :
-        "trait" );
+                              "trait" );
 
     auto check_duplicate_item = [&]( const itype_id & it ) {
         return substitutions.contains( it ) ||
                std::ranges::find_if( bonuses,
-                                     [&it]( const std::pair<itype_id, trait_requirements> &p ) {
+        [&it]( const std::pair<itype_id, trait_requirements> &p ) {
             return p.first == it;
         } ) != bonuses.end();
     };
@@ -745,7 +745,7 @@ void json_item_substitution::load( const JsonObject &jo )
     } else if( itemgroup_mode ) {
         if( jo.has_member( "bonus" ) ) {
             itemgroup_bonuses.emplace_back( item_group::load_item_group( jo.get_member( "item_group" ),
-                    "collection" ),
+                                            "collection" ),
                                             trait_requirements( jo.get_object( "bonus" ) ) );
         }
     } else {
@@ -812,7 +812,7 @@ bool json_item_substitution::trait_requirements::meets_condition( const std::vec
 }
 
 std::vector<detached_ptr<item>> json_item_substitution::get_substitution( const item &it,
-        const std::vector<trait_id> &traits ) const
+                             const std::vector<trait_id> &traits ) const
 {
     auto iter = substitutions.find( it.typeId() );
     std::vector<detached_ptr<item>> ret;
@@ -826,7 +826,7 @@ std::vector<detached_ptr<item>> json_item_substitution::get_substitution( const 
     }
 
     const auto sub = std::find_if( iter->second.begin(),
-                                   iter->second.end(), [&traits]( const substitution & s ) {
+    iter->second.end(), [&traits]( const substitution & s ) {
         return s.trait_reqs.meets_condition( traits );
     } );
     if( sub == iter->second.end() ) {
@@ -856,7 +856,7 @@ std::vector<detached_ptr<item>> json_item_substitution::get_substitution( const 
 }
 
 std::vector<detached_ptr<item>> json_item_substitution::get_bonus_items( const std::vector<trait_id>
-        &traits, const std::set<itype_id> &no_bonus ) const
+                             &traits, const std::set<itype_id> &no_bonus ) const
 {
     std::vector<detached_ptr<item>> ret;
     for( const auto &pair : bonuses ) {

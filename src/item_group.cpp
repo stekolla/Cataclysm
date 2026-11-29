@@ -107,7 +107,7 @@ detached_ptr<item> Single_item_creator::create_single( const time_point &birthda
 }
 
 std::vector<detached_ptr<item>> Single_item_creator::create( const time_point &birthday,
-        RecursionList &rec ) const
+                             RecursionList &rec ) const
 {
     std::vector<detached_ptr<item>> result;
     int cnt = 1;
@@ -323,7 +323,7 @@ void Single_item_creator::check_consistency( const std::string &context ) const
                         // This is taken from iuse.cpp iuse::toolmod_attach
                         if( contents->is_toolmod() ) {
                             bool is_acceptable_ammo_mod = std::any_of( contents->type->mod->acceptable_ammo.begin(),
-                                contents->type->mod->acceptable_ammo.end(), [&]( const ammotype & at ) {
+                            contents->type->mod->acceptable_ammo.end(), [&]( const ammotype & at ) {
                                 return item->ammo_types( false ).count( at );
                             } );
                             if( ( contents->has_flag( flag_USE_UPS ) &&
@@ -473,8 +473,8 @@ void Single_item_creator::inherit_ammo_mag_chances( const int ammo, const int ma
 Item_modifier::Item_modifier()
     : damage( 0, 0 )
     , count( 1, 1 )
-    // Dirt in guns is capped unless overwritten in the itemgroup
-    // most guns should not be very dirty or dirty at all
+      // Dirt in guns is capped unless overwritten in the itemgroup
+      // most guns should not be very dirty or dirty at all
     , dirt( 0, 500 )
     , charges( -1, -1 )
     , with_ammo( 0 )
@@ -547,7 +547,7 @@ detached_ptr<item> Item_modifier::modify( detached_ptr<item> &&new_item ) const
         }
 
         if( max_capacity != -1 && ( charges_max > max_capacity || ( charges_min != 1 &&
-                charges_max == -1 ) ) ) {
+                                    charges_max == -1 ) ) ) {
             charges_max = max_capacity;
         }
 
@@ -556,7 +556,7 @@ detached_ptr<item> Item_modifier::modify( detached_ptr<item> &&new_item ) const
         }
 
         ch = charges_min == charges_max ? charges_min : rng( charges_min,
-            charges_max );
+                charges_max );
     } else if( cont != nullptr && !cont->is_null() && new_item->made_of( LIQUID ) ) {
         new_item->charges = std::max( 1, max_capacity );
     }
@@ -734,7 +734,7 @@ void Item_group::add_entry( std::unique_ptr<Item_spawn_data> ptr )
 }
 
 std::vector<detached_ptr<item>> Item_group::create( const time_point &birthday,
-        RecursionList &rec ) const
+                             RecursionList &rec ) const
 {
     std::vector<detached_ptr<item>> result;
     if( type == G_COLLECTION ) {
@@ -888,7 +888,7 @@ std::vector<detached_ptr<item>> Item_group::every_item_modified( bool /*modify*/
 }
 
 std::vector<detached_ptr<item>> item_group::items_from( const item_group_id &group_id,
-        const time_point &birthday )
+                             const time_point &birthday )
 {
     const auto group = item_controller->get_group( group_id );
     if( group == nullptr ) {

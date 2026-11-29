@@ -52,14 +52,14 @@ struct four_quadrants {
     friend four_quadrants operator*( const four_quadrants &l, const four_quadrants &r ) {
         four_quadrants result;
         std::ranges::transform( l.values, r.values, result.values.begin(),
-                                []( float a, float b ) { return a * b; } );
+        []( float a, float b ) { return a * b; } );
         return result;
     }
 
     friend four_quadrants elementwise_max( const four_quadrants &l, const four_quadrants &r ) {
         four_quadrants result;
         std::ranges::transform( l.values, r.values, result.values.begin(),
-                                []( float a, float b ) { return std::max( a, b ); } );
+        []( float a, float b ) { return std::max( a, b ); } );
         return result;
     }
 

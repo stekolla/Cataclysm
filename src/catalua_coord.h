@@ -191,7 +191,7 @@ auto sol_lua_get( sol::types<Coord>, lua_State *L, const int index,
 {
     using Value = lua_coord_value_t<Coord>;
     if( const auto coord = cata::detail::lua_coords::coord_from_lua<Value>( L, index,
-        tracking ) ) {
+                           tracking ) ) {
         return *coord;
     }
     tracking.use( 1 );
@@ -205,7 +205,7 @@ auto sol_lua_check_get( sol::types<Coord>, lua_State *L,
 {
     using Value = lua_coord_value_t<Coord>;
     if( const auto coord = cata::detail::lua_coords::coord_from_lua<Value>( L, index,
-        tracking ) ) {
+                           tracking ) ) {
         return *coord;
     }
     tracking.use( 1 );

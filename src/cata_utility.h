@@ -59,7 +59,7 @@ double round_up( double val, unsigned int dp );
 */
 template<typename T>
 T divide_round_up( T num, T den )
-    requires std::is_integral_v<T> {
+requires std::is_integral_v<T> {
     return ( num + den - 1 ) / den;
 }
 

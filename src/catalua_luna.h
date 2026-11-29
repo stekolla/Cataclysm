@@ -232,7 +232,7 @@ struct doc_typename<std::variant<Args...>> {
             }
             ret += doc_type<Args>();
         }
-          (), ... );
+        (), ... );
         return ret + " )";
     }
 };
@@ -262,7 +262,7 @@ struct doc_typename<std::tuple<Args...>> {
             ret += " ";
             ret += doc_type<Args>();
         }
-          (), ... );
+        (), ... );
         if( !is_first ) {
             ret += " ";
         }
@@ -488,7 +488,7 @@ void doc_member_fx_impl( sol::table &dt, sol::types<Functions...> && )
     ( [&]() {
         doc_member_fx_overload<Class, Functions>( dt, overloads );
     }
-      (), ... );
+    (), ... );
     dt[KEY_MEMBER_OVERLOADS] = overloads;
 }
 
@@ -541,7 +541,7 @@ void doc_free_fx_impl( sol::table &dt, sol::types<Functions...> && )
     ( [&]() {
         doc_free_fx_overload<Functions>( dt, overloads );
     }
-      (), ... );
+    (), ... );
     dt[KEY_MEMBER_OVERLOADS] = overloads;
 }
 

@@ -194,7 +194,7 @@ template<typename T>
 static std::string component_list_string( const std::vector<comp_selection<T>> &components )
 {
     return enumerate_as_string( components.begin(), components.end(),
-                                []( const comp_selection<T> &comp ) {
+    []( const comp_selection<T> &comp ) {
         return comp.nname();
     } );
 }
@@ -226,7 +226,7 @@ detached_ptr<item> craft_command::create_in_progress_craft()
     std::vector<item_comp> comps_used;
     if( crafter->has_trait( trait_DEBUG_HS ) ) {
         detached_ptr<item> new_craft = item::spawn( rec, batch_size, std::move( used ),
-            std::move( comps_used ) );
+                                       std::move( comps_used ) );
         new_craft->set_tools_to_continue( true );
         return new_craft;
     }
@@ -258,7 +258,7 @@ detached_ptr<item> craft_command::create_in_progress_craft()
 
         //Handle duplicate component requirement
         auto found_it = std::ranges::find_if( comps_used,
-                                              [&comp_used]( const item_comp & c ) {
+        [&comp_used]( const item_comp & c ) {
             return c.type == comp_used.type;
         } );
         if( found_it != comps_used.end() ) {
@@ -270,7 +270,7 @@ detached_ptr<item> craft_command::create_in_progress_craft()
     }
 
     detached_ptr<item> new_craft = item::spawn( rec, batch_size, std::move( used ),
-        std::move( comps_used ) );
+                                   std::move( comps_used ) );
 
     new_craft->set_cached_tool_selections( tool_selections );
     new_craft->set_tools_to_continue( true );
@@ -385,7 +385,7 @@ skill_id craft_command::get_skill_id()
 }
 
 std::vector<comp_selection<item_comp>> craft_command::check_item_components_missing(
-    const inventory &map_inv ) const
+                                        const inventory &map_inv ) const
 {
     std::vector<comp_selection<item_comp>> missing;
 
@@ -450,7 +450,7 @@ std::vector<comp_selection<item_comp>> craft_command::check_item_components_miss
 }
 
 std::vector<comp_selection<tool_comp>> craft_command::check_tool_components_missing(
-    const inventory &map_inv ) const
+                                        const inventory &map_inv ) const
 {
     std::vector<comp_selection<tool_comp>> missing;
 

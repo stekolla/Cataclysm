@@ -210,7 +210,7 @@ static void draw_bionics_titlebar( const catacurses::window &window, Character *
                 continue;
             }
             fuel_string += temp_fuel.tname() + ": " + colorize( who->get_value( fuel.str() ),
-                c_green ) + "/" + std::to_string( who->get_total_fuel_capacity( fuel ) ) + " ";
+                           c_green ) + "/" + std::to_string( who->get_total_fuel_capacity( fuel ) ) + " ";
         }
         if( bio.info().is_remote_fueled && who->has_active_bionic( bio.id ) ) {
             const itype_id rem_fuel = who->find_remote_fuel( true );
@@ -220,7 +220,7 @@ static void draw_bionics_titlebar( const catacurses::window &window, Character *
                     fuel_string += colorize( tmp_rem_fuel.tname(), c_green ) + " ";
                 } else {
                     fuel_string += tmp_rem_fuel.tname() + ": " + colorize( who->get_value( "rem_" + rem_fuel.str() ),
-                        c_green ) + " ";
+                                   c_green ) + " ";
                 }
                 found_fuel = true;
             }
@@ -246,7 +246,7 @@ static void draw_bionics_titlebar( const catacurses::window &window, Character *
 
     const int pwr_str_pos = right_print( window, 1, 1, c_white,
                                          string_format( _( "Bionic Power: <color_light_blue>%s</color>/<color_light_blue>%ikJ</color>" ),
-                                             power_string, units::to_kilojoule( who->get_max_power_level() ) ) );
+                                                 power_string, units::to_kilojoule( who->get_max_power_level() ) ) );
 
     mvwputch( window, point( pwr_str_pos - 1, 1 ), BORDER_COLOR, LINE_XOXO ); // |
     mvwputch( window, point( pwr_str_pos - 1, 2 ), BORDER_COLOR, LINE_XXOO ); // |_
@@ -332,7 +332,7 @@ static std::string build_bionic_poweronly_string( const bionic &bio )
     }
     if( bio.is_auto_start_on() && ( !bio.info().fuel_opts.empty() || bio.info().is_remote_fueled ) ) {
         const std::string label = string_format( _( "(auto start < %d %%)" ),
-            static_cast<int>( bio.get_auto_start_thresh() * 100 ) );
+                                  static_cast<int>( bio.get_auto_start_thresh() * 100 ) );
         properties.push_back( label );
     }
 
@@ -405,7 +405,7 @@ static void draw_description( const catacurses::window &win, const bionic &bio,
         int body_part_count = who.get_all_body_parts().size();
         const bool each_bp_on_new_line = ypos + body_part_count + 1 < getmaxy( win );
         fold_and_print( win, point( 0, ypos ), width, c_light_gray, list_occupied_bps( bio.id,
-                _( "This bionic occupies the following body parts:" ), each_bp_on_new_line ) );
+                        _( "This bionic occupies the following body parts:" ), each_bp_on_new_line ) );
     }
     wnoutrefresh( win );
 }
@@ -699,7 +699,7 @@ void show_bionics_ui( Character &who )
                 }
                 const bool is_highlighted = cursor == static_cast<int>( i );
                 const nc_color col = get_bionic_text_color( *( *current_bionic_list )[i],
-                    is_highlighted );
+                                     is_highlighted );
                 const std::string desc = string_format( "%c %s", ( *current_bionic_list )[i]->invlet,
                                                         build_bionic_powerdesc_string(
                                                                 *( *current_bionic_list )[i] ).c_str() );

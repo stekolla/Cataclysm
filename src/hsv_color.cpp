@@ -83,7 +83,7 @@ std::string RGBColor::friendly_name() const
     }
 
     const auto min = std::ranges::min_element( named_colors,
-        [&]( const RGBColor & c1,    const RGBColor & c2 ) {
+    [&]( const RGBColor & c1,    const RGBColor & c2 ) {
         const auto da = distFunc( c1, *this );
         const auto db = distFunc( c2, *this );
         return  da < db;

@@ -99,7 +99,7 @@ auto try_shove_grabbed_vehicle( avatar &you ) -> bool
 
     const auto shove_strength = character_funcs::get_lift_strength_with_helpers( you );
     const auto effective_shove_strength = vehicle_throw::effective_throw_strength( you.get_size(),
-        shove_strength );
+                                          shove_strength );
     const auto shove_strength_req = vehicle_throw::strength_requirement( veh );
     if( effective_shove_strength < shove_strength_req ) {
         if( shove_strength >= shove_strength_req ) {
@@ -118,7 +118,7 @@ auto try_shove_grabbed_vehicle( avatar &you ) -> bool
         return true;
     }
     if( ranges::any_of( trajectory, [&]( const tripoint_bub_ms & target_pos ) {
-        return target_pos.z() != grabbed_part_pos.z();
+    return target_pos.z() != grabbed_part_pos.z();
     } ) ) {
         add_msg( m_info, _( "You can't shove the %s vertically." ), veh.name );
         return true;
@@ -130,7 +130,7 @@ auto try_shove_grabbed_vehicle( avatar &you ) -> bool
 
     const auto grabbed_part_index = static_cast<int>( grabbed_vehicle_target->vp.part_index() );
     const auto shove_velocity = vehicle_throw::shove_velocity( effective_shove_strength,
-        shove_strength_req );
+                                shove_strength_req );
     auto moved = false;
     for( const auto &target_pos : trajectory ) {
         if( !is_in_reality_bubble_bounds( target_pos ) ) {
@@ -326,7 +326,7 @@ auto throw_grabbed_creature( avatar &you ) -> bool
     }
 
     const target_handler::trajectory trajectory = target_handler::mode_throw_creature( you, *target,
-        range );
+            range );
     if( trajectory.empty() ) {
         return true;
     }
@@ -529,7 +529,7 @@ bool avatar_action::move( avatar &you, map &m, const tripoint_rel_ms &d )
     }
 
     const auto skip_pit_escape = pit_trap_helpers::skips_pit_escape_check( m.tr_at( you.bub_pos() ),
-        m.tr_at( dest_loc ) );
+                                 m.tr_at( dest_loc ) );
     if( !you.move_effects( attacking, skip_pit_escape ) ) {
         you.moves -= 100;
         return false;
@@ -758,7 +758,7 @@ bool avatar_action::move( avatar &you, map &m, const tripoint_rel_ms &d )
             if( m.veh_at( dest_loc ) ) {
                 char part_mod = 0;
                 const vpart_id &vp_id = m.veh_at( dest_loc )->vehicle().part_id_string( m.veh_at(
-                        dest_loc )->part_index(), false, part_mod );
+                                            dest_loc )->part_index(), false, part_mod );
                 you.memorize_tile( bub_to_abs( dest_loc ), "vp_" + vp_id.str(), 0, 0 );
             } else {
                 if( m.has_furn( dest_loc ) ) {
@@ -955,7 +955,7 @@ static auto attack_best_hostile( avatar &you, map &m ) -> void
     }
 
     Creature &best = **std::max_element( critters.begin(), critters.end(),
-                                         []( const Creature * l, const Creature * r ) {
+    []( const Creature * l, const Creature * r ) {
         return rate_critter( *l ) > rate_critter( *r );
     } );
 
@@ -1154,14 +1154,14 @@ void avatar_action::fire_ranged_gear( avatar &you, item *gun )
 void avatar_action::fire_ranged_mutation( avatar &you, detached_ptr<item> &&fake_gun )
 {
     you.assign_activity( std::make_unique<player_activity>( aim_activity_actor::use_mutation(
-                std::move( fake_gun ) ) ), false );
+                             std::move( fake_gun ) ) ), false );
 }
 
 void avatar_action::fire_ranged_bionic( avatar &you, detached_ptr<item> &&fake_gun,
                                         const units::energy &cost_per_shot )
 {
     you.assign_activity( std::make_unique<player_activity>( aim_activity_actor::use_bionic(
-                std::move( fake_gun ), cost_per_shot ) ),
+                             std::move( fake_gun ), cost_per_shot ) ),
                          false );
 }
 
@@ -1352,7 +1352,7 @@ void avatar_action::plthrow( avatar &you, item *loc,
     // But only if you don't have enough free hands
     const auto &wielded = you.wielded_items();
     int required_arms = std::accumulate( wielded.begin(), wielded.end(), 0,
-                                         [&you]( int acc, const item * it ) {
+    [&you]( int acc, const item * it ) {
         return acc + ( it->is_two_handed( you ) ? 2 : 1 );
     } );
     if( !you.is_wielding( *loc ) &&
@@ -1365,7 +1365,7 @@ void avatar_action::plthrow( avatar &you, item *loc,
     }
 
     you.assign_activity( std::make_unique<player_activity>( std::make_unique<throw_activity_actor>
-            ( *loc, blind_throw_from_pos ) ), false );
+                         ( *loc, blind_throw_from_pos ) ), false );
 }
 
 void avatar_action::use_item( avatar &you, item *loc )
@@ -1676,7 +1676,7 @@ void avatar_action::reload_weapon( bool try_everything )
     }
     std::vector<item *> reloadables = character_funcs::find_reloadables( u );
     std::sort( reloadables.begin(), reloadables.end(),
-               [&u, &compatible_magazines]( const item * ap, const item * bp ) {
+    [&u, &compatible_magazines]( const item * ap, const item * bp ) {
         // Current wielded weapon comes first.
         if( u.is_wielding( *bp ) ) {
             return false;
@@ -1719,7 +1719,7 @@ void avatar_action::reload_weapon( bool try_everything )
         auto opt = reload_ui::select_ammo( u, turret.base(), { .prompt = true } );
         if( opt ) {
             u.assign_activity( std::make_unique<player_activity>( activity_id( "ACT_RELOAD" ), opt.moves(),
-                    opt.qty() ) );
+                               opt.qty() ) );
             u.activity->targets.emplace_back( turret.base() );
             u.activity->targets.emplace_back( opt.ammo );
         }

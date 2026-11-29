@@ -265,7 +265,7 @@ size_t inventory_column::get_height() const
 inventory_selector_preset::inventory_selector_preset()
 {
     append_cell(
-        std::function<std::string( const inventory_entry & )>( [ this ]( const inventory_entry & entry ) {
+    std::function<std::string( const inventory_entry & )>( [ this ]( const inventory_entry & entry ) {
         return get_caption( entry );
     } ) );
 }
@@ -351,7 +351,7 @@ void inventory_selector_preset::append_cell( const
 {
     // Don't capture by reference here. The func should be able to die earlier than the object itself
     append_cell( std::function<std::string( const inventory_entry & )>( [ func ](
-                const inventory_entry & entry ) {
+    const inventory_entry & entry ) {
         return func( entry.any_item() );
     } ), title, stub );
 }
@@ -467,7 +467,7 @@ size_t inventory_column::get_entry_cell_width( const inventory_entry &entry,
 size_t inventory_column::get_cells_width() const
 {
     return std::accumulate( cells.begin(), cells.end(), static_cast<size_t>( 0 ), []( size_t lhs,
-            const cell_t &cell ) {
+    const cell_t &cell ) {
         return lhs + cell.current_width;
     } );
 }
@@ -594,7 +594,7 @@ void inventory_column::expand_to_fit( const inventory_entry &entry )
 
     if( !denial.empty() ) {
         reserved_width = std::max( get_entry_cell_width( entry, 0 ) + min_denial_gap + utf8_width( denial,
-            true ),
+                                   true ),
                                    reserved_width );
     }
 }
@@ -620,7 +620,7 @@ size_t inventory_column::page_of( size_t index ) const
 size_t inventory_column::page_of( const inventory_entry &entry ) const
 {
     return page_of( std::distance( entries.begin(), std::find( entries.begin(), entries.end(),
-            entry ) ) );
+                                   entry ) ) );
 }
 bool inventory_column::has_available_choices() const
 {
@@ -731,7 +731,7 @@ void inventory_column::set_stack_favorite( const item *location, bool favorite )
         }
     } else if( location->where() == item_location_type::vehicle ) {
         const std::optional<vpart_reference> vp = g->m.veh_at(
-                location->abs_pos() ).part_with_feature( "CARGO", true );
+                    location->abs_pos() ).part_with_feature( "CARGO", true );
         assert( vp );
 
         auto items = vp->vehicle().get_items( vp->part_index() );
@@ -796,7 +796,7 @@ void inventory_column::add_entry( const inventory_entry &entry )
         return;
     }
     const auto iter = std::find_if( entries.rbegin(), entries.rend(),
-                                    [ &entry ]( const inventory_entry & cur ) {
+    [ &entry ]( const inventory_entry & cur ) {
         const item_category *cur_cat = cur.get_category_ptr();
         const item_category *new_cat = entry.get_category_ptr();
 
@@ -831,7 +831,7 @@ void inventory_column::prepare_paging( const std::string &filter )
     entries_cell_cache.clear();
 
     const auto filter_fn = filter_from_string<inventory_entry>(
-                               filter, [this]( const std::string & filter ) {
+    filter, [this]( const std::string & filter ) {
         return preset.get_filter( filter );
     } );
 
@@ -848,7 +848,7 @@ void inventory_column::prepare_paging( const std::string &filter )
     }
 
     const auto new_end = std::remove_if( entries.begin(),
-                                         entries.end(), [&filter_fn]( const inventory_entry & entry ) {
+    entries.end(), [&filter_fn]( const inventory_entry & entry ) {
         return !entry.is_item() || !filter_fn( entry );
     } );
     entries.erase( new_end, entries.end() );
@@ -994,9 +994,9 @@ void inventory_column::draw( const catacurses::window &win, point pos ) const
 
         if( !denial.empty() ) {
             const size_t max_denial_width = std::max( static_cast<int>( get_width() - ( min_denial_gap +
-                get_entry_cell_width( index, 0 ) ) ), 0 );
+                                            get_entry_cell_width( index, 0 ) ) ), 0 );
             const size_t denial_width = std::min( max_denial_width, static_cast<size_t>( utf8_width( denial,
-                true ) ) );
+                                                  true ) ) );
 
             trim_and_print( win, point( pos.x + get_width() - denial_width, yy ), denial_width, c_red, denial );
         }
@@ -1161,13 +1161,13 @@ void selection_column::on_change( const inventory_entry &entry )
 
 // TODO: Move it into some 'item_stack' class.
 static std::vector<std::list<item *>> restack_items( const item_stack::const_iterator &from,
-        const item_stack::const_iterator &to, bool check_components = false )
+                                   const item_stack::const_iterator &to, bool check_components = false )
 {
     std::vector<std::list<item *>> res;
 
     for( auto it = from; it != to; ++it ) {
         auto match = std::find_if( res.begin(), res.end(),
-                                   [ &it, check_components ]( const std::list<item *> &e ) {
+        [ &it, check_components ]( const std::list<item *> &e ) {
             return ( *it )->display_stacked_with( *const_cast<item *>( e.back() ), check_components );
         } );
 
@@ -1182,14 +1182,14 @@ static std::vector<std::list<item *>> restack_items( const item_stack::const_ite
 }
 
 static std::vector<std::list<item *>> restack_items( const std::vector<item *>::const_iterator
-        &from,
-        const std::vector<item *>::const_iterator &to, bool check_components = false )
+                                   &from,
+                                   const std::vector<item *>::const_iterator &to, bool check_components = false )
 {
     std::vector<std::list<item *>> res;
 
     for( auto it = from; it != to; ++it ) {
         auto match = std::find_if( res.begin(), res.end(),
-                                   [ &it, check_components ]( const std::list<item *> &e ) {
+        [ &it, check_components ]( const std::list<item *> &e ) {
             return ( *it )->display_stacked_with( *const_cast<item *>( e.back() ), check_components );
         } );
 
@@ -1208,7 +1208,7 @@ const item_category *inventory_selector::naturalize_category( const item_categor
 {
     const auto find_cat_by_id = [ this ]( const item_category_id & id ) {
         const auto iter = std::find_if( categories.begin(),
-                                        categories.end(), [ &id ]( const item_category & cat ) {
+        categories.end(), [ &id ]( const item_category & cat ) {
             return cat.get_id() == id;
         } );
         return iter != categories.end() ? &*iter : nullptr;
@@ -1219,7 +1219,7 @@ const item_category *inventory_selector::naturalize_category( const item_categor
     if( dist != 0 ) {
         const std::string suffix = direction_suffix( u.bub_pos().raw(), pos.raw() );
         const item_category_id id = item_category_id( string_format( "%s_%s", category.get_id().c_str(),
-            suffix.c_str() ) );
+                                    suffix.c_str() ) );
 
         const auto existing = find_cat_by_id( id );
         if( existing != nullptr ) {
@@ -1614,7 +1614,7 @@ size_t inventory_selector::get_layout_height() const
     const auto visible_columns = get_visible_columns();
     // Find and return the highest column's height.
     const auto iter = std::max_element( visible_columns.begin(), visible_columns.end(),
-                                        []( const inventory_column * lhs, const inventory_column * rhs ) {
+    []( const inventory_column * lhs, const inventory_column * rhs ) {
         return lhs->get_height() < rhs->get_height();
     } );
 
@@ -1727,7 +1727,7 @@ std::vector<std::string> inventory_selector::get_stats() const
     for( size_t j = 1; j < stats.front().size(); ++j ) {
         // Calculate actual cell width for each stat.
         std::transform( stats.begin(), stats.end(), widths.begin(),
-                        [j]( const stat & elem ) {
+        [j]( const stat & elem ) {
             return utf8_width( elem[j], true );
         } );
         // Determine the max width.
@@ -1775,7 +1775,7 @@ void inventory_selector::set_filter()
 {
     spopup = std::make_unique<string_input_popup>();
     spopup->max_length( 256 ).identifier( "inventory" )
-        .text( filter );
+    .text( filter );
 
     shared_ptr_fast<ui_adaptor> current_ui = ui.lock();
     if( current_ui ) {
@@ -1866,7 +1866,7 @@ void inventory_selector::draw_columns( const catacurses::window &w ) const
 
     const int free_space = screen_width - get_columns_width( columns );
     const int max_gap = ( columns.size() > 1 ) ? free_space / ( static_cast<int>
-        ( columns.size() ) - 1 ) :
+                        ( columns.size() ) - 1 ) :
                         free_space;
     const int gap = centered ? max_gap : std::min<int>( max_gap, normal_column_gap );
     const int gap_rounding_error = centered && columns.size() > 1
@@ -2062,7 +2062,7 @@ std::vector<inventory_column *> inventory_selector::get_visible_columns() const
 {
     std::vector<inventory_column *> res( columns.size() );
     const auto iter = std::copy_if( columns.begin(), columns.end(), res.begin(),
-                                    []( const inventory_column * e ) {
+    []( const inventory_column * e ) {
         return e->visible();
     } );
     res.resize( std::distance( res.begin(), iter ) );
@@ -2090,7 +2090,7 @@ void inventory_selector::set_active_column( size_t index )
 size_t inventory_selector::get_columns_width( const std::vector<inventory_column *> &columns ) const
 {
     return std::accumulate( columns.begin(), columns.end(), static_cast< size_t >( 0 ),
-                            []( const size_t &lhs, const inventory_column * column ) {
+    []( const size_t &lhs, const inventory_column * column ) {
         return lhs + column->get_width();
     } );
 }
@@ -2257,7 +2257,7 @@ size_t inventory_multiselector::query_count( size_t count = 0 )
 
     spopup = std::make_unique<string_input_popup>();
     spopup->max_length( 256 ).identifier( "inventory" )
-        .text( count_str );
+    .text( count_str );
 
     shared_ptr_fast<ui_adaptor> current_ui = ui.lock();
     if( current_ui ) {
@@ -2402,7 +2402,7 @@ std::vector<iuse_location> inventory_iuse_selector::execute()
 
             if( count == 0 ) {
                 const bool clear = std::none_of( selected.begin(), selected.end(),
-                                                 []( const inventory_entry * elem ) {
+                []( const inventory_entry * elem ) {
                     return elem->chosen_count > 0;
                 } );
 
@@ -2496,7 +2496,7 @@ void inventory_drop_selector::process_selected( int &count,
 {
     if( count == 0 ) {
         const bool clear = std::none_of( selected.begin(), selected.end(),
-                                         []( const inventory_entry * elem ) {
+        []( const inventory_entry * elem ) {
             return elem->chosen_count > 0;
         } );
 
@@ -2583,13 +2583,13 @@ drop_locations inventory_drop_selector::execute()
 
                 // Any non favorite item to select?
                 const bool select_nonfav = std::any_of( selected.begin(), selected.end(),
-                                                        []( const inventory_entry * elem ) {
+                []( const inventory_entry * elem ) {
                     return ( !elem->any_item()->is_favorite ) && elem->chosen_count == 0;
                 } );
 
                 // Otherwise, any favorite item to select?
                 const bool select_fav = !select_nonfav && std::any_of( selected.begin(), selected.end(),
-                    []( const inventory_entry * elem ) {
+                []( const inventory_entry * elem ) {
                     return elem->any_item()->is_favorite && elem->chosen_count == 0;
                 } );
 
@@ -2734,13 +2734,13 @@ std::vector<pickup::pick_drop_selection> inventory_pickup_selector::execute()
 
             // Any non favorite item to select?
             const bool select_nonfav = std::any_of( selected.begin(), selected.end(),
-                                                    []( const inventory_entry * elem ) {
+            []( const inventory_entry * elem ) {
                 return ( !elem->any_item()->is_favorite ) && elem->chosen_count == 0;
             } );
 
             // Otherwise, any favorite item to select?
             const bool select_fav = !select_nonfav && std::any_of( selected.begin(), selected.end(),
-                []( const inventory_entry * elem ) {
+            []( const inventory_entry * elem ) {
                 return elem->any_item()->is_favorite && elem->chosen_count == 0;
             } );
 

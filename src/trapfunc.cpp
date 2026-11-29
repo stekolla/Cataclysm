@@ -513,10 +513,10 @@ bool trapfunc::shotgun( const tripoint_bub_ms &p, Creature *c, item * )
             }
             if( shots > 1 ) {
                 z->deal_damage( nullptr, body_part_torso.id(), damage_instance( DT_BULLET, rng( 60,
-                        80 ), 0, 1.5f ) );
+                                80 ), 0, 1.5f ) );
             }
             z->deal_damage( nullptr, body_part_torso.id(), damage_instance( DT_BULLET, rng( 60,
-                    80 ), 0, 1.5f ) );
+                            80 ), 0, 1.5f ) );
         }
         c->check_dead_state();
     }

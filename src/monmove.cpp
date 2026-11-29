@@ -785,7 +785,7 @@ monster_plan_t monster::compute_plan( const monster::compute_plan_context &ctx )
                         continue;
                     }
                     std::ranges::for_each( fac.second,
-                                           [&]( const weak_ptr_fast<monster> &weak ) {
+                    [&]( const weak_ptr_fast<monster> &weak ) {
                         const shared_ptr_fast<monster> shared = weak.lock();
                         if( shared ) {
                             process_sight( *shared );
@@ -839,7 +839,7 @@ monster_plan_t monster::compute_plan( const monster::compute_plan_context &ctx )
             } else {
                 // Main-thread fallback: use the live faction map with weak_ptr.
                 std::ranges::for_each( myfaction_iter->second,
-                                       [&]( const weak_ptr_fast<monster> &weak ) {
+                [&]( const weak_ptr_fast<monster> &weak ) {
                     const shared_ptr_fast<monster> shared = weak.lock();
                     if( shared ) {
                         process_faction_member( *shared );
@@ -1622,7 +1622,7 @@ void monster::execute_action( const monster_action_t &action )
     const auto reclassify_destination = [&]() {
         resolved_action.target = nullptr;
         resolved_action.stagger_adjust = get_stagger_adjust( bub_pos().raw(),
-            dest.raw(), dest.raw() );
+                                         dest.raw(), dest.raw() );
 
         const Creature *critter_here = g->critter_at( dest, is_hallucination() );
         if( !pacified && critter_here != nullptr &&
@@ -1948,7 +1948,7 @@ void monster::nursebot_operate( player *dragged_foe )
 
             //8 intelligence*4 + 8 first aid*4 + 3 computer *3 + 4 electronic*1 = 77
             const float adjusted_skill = static_cast<float>( 77 ) - std::min( static_cast<float>( 40 ),
-                static_cast<float>( 77 ) - static_cast<float>( 77 ) / static_cast<float>( 10.0 ) );
+                                         static_cast<float>( 77 ) - static_cast<float>( 77 ) / static_cast<float>( 10.0 ) );
 
             g->u.uninstall_bionic( target_cbm, *this, *dragged_foe, adjusted_skill );
 
@@ -2067,7 +2067,7 @@ tripoint_bub_ms monster::scent_move() const
         {
             const auto &receptive_species = type_scent->receptive_species;
             right_scent = right_scent || std::ranges::any_of( type->species,
-                [&]( const species_id & species ) {
+            [&]( const species_id & species ) {
                 return receptive_species.contains( species );
             } );
         }
@@ -2355,7 +2355,7 @@ bool monster::attack_at( const tripoint_bub_ms &p )
         return false;
     }
     if( p.z() != bub_pos().z() && !map_funcs::physical_clear_path( {
-        .m = get_map(),
+    .m = get_map(),
         .from = bub_pos(),
         .to = p,
         .range = rl_dist( bub_pos(), p ),
@@ -2427,7 +2427,7 @@ bool monster::move_to( const tripoint_bub_ms &p, bool force, bool step_on_critte
 {
     const auto hook_results = cata::run_hooks(
                                   "on_monster_try_move",
-                                  [ &, this]( sol::table & params ) {
+    [ &, this]( sol::table & params ) {
         params["monster"] = this;
         params["from"] = cata::detail::lua_coords::to_lua( bub_pos() );
         params["to"] = cata::detail::lua_coords::to_lua( p );
@@ -2512,8 +2512,8 @@ bool monster::move_to( const tripoint_bub_ms &p, bool force, bool step_on_critte
         // Note: Keep this as float here or else it will cancel valid moves
         const float cost = static_cast<float>( climbs() &&
                                                g->m.has_flag( TFLAG_NO_FLOOR, p ) ? calc_climb_cost( bub_pos(),
-                                                   destination ) : calc_movecost( bub_pos(),
-                                                       destination ) );
+                                                       destination ) : calc_movecost( bub_pos(),
+                                                               destination ) );
         if( cost > 0.0f ) {
             moves -= static_cast<int>( std::ceil( cost ) );
         } else {
@@ -2879,7 +2879,7 @@ void monster::knock_back_to( const tripoint_bub_ms &to )
         apply_damage( p, bodypart_id( "torso" ), 3 );
         add_effect( effect_stunned, 1_turns );
         p->deal_damage( this, bodypart_id( "torso" ), damage_instance( DT_BASH,
-                static_cast<float>( type->size ) ) );
+                        static_cast<float>( type->size ) ) );
         if( u_see ) {
             add_msg( _( "The %1$s bounces off %2$s!" ), name(), p->name );
         }
@@ -3049,8 +3049,8 @@ void monster::shove_vehicle( const tripoint_bub_ms &remote_destination,
                 this->mod_moves( -shove_moves );
                 const auto destination_delta( remote_destination - nearby_destination );
                 const auto shove_delta = tripoint_rel_ms( clamp( destination_delta.x(), -1, 1 ),
-                    clamp( destination_delta.y(), -1, 1 ),
-                    clamp( destination_delta.z(), -1, 1 ) );
+                                         clamp( destination_delta.y(), -1, 1 ),
+                                         clamp( destination_delta.z(), -1, 1 ) );
                 veh.skidding = true;
                 veh.velocity = shove_velocity;
                 if( shove_delta != tripoint_rel_ms::zero() ) {

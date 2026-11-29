@@ -64,8 +64,8 @@ class thread
             using Call = decltype( std::bind( f, args... ) );
             Call *call = new Call( std::bind( f, args... ) );
             mHandle = reinterpret_cast<HANDLE>( _beginthreadex( nullptr, 0, threadfunc<Call>,
-                static_cast<LPVOID>( call ), 0,
-                reinterpret_cast<unsigned *>( & ( mThreadId.mId ) ) ) );
+                                                static_cast<LPVOID>( call ), 0,
+                                                reinterpret_cast<unsigned *>( & ( mThreadId.mId ) ) ) );
         }
         template <class Call>
         static unsigned int __stdcall threadfunc( void *arg ) {

@@ -148,7 +148,7 @@ class messages_impl
 
             // update the cooldown message timer due to coalescing
             const auto cooldown_it = std::ranges::find_if( cooldown_templates,
-                [&m]( game_message & am ) -> bool {
+            [&m]( game_message & am ) -> bool {
                 return m.message == am.message;
             } );
             if( cooldown_it != cooldown_templates.end() ) {
@@ -216,7 +216,7 @@ class messages_impl
             // We look for **exactly the same** message string in the cooldown templates
             // If there is one, this means the same message was already displayed.
             const auto cooldown_it = std::ranges::find_if( cooldown_templates,
-                [&message]( game_message & m_cooldown ) -> bool {
+            [&message]( game_message & m_cooldown ) -> bool {
                 return m_cooldown.message == message.message;
             } );
             if( cooldown_it == cooldown_templates.end() ) {
@@ -256,7 +256,7 @@ class messages_impl
             const int offset = static_cast<std::ptrdiff_t>( messages.size() - count );
 
             std::transform( begin( messages ) + offset, end( messages ), back_inserter( result ),
-                            []( const game_message & msg ) {
+            []( const game_message & msg ) {
                 return std::make_pair( to_string_time_of_day( msg.timestamp_in_turns ),
                                        msg.get_with_count() );
             } );
@@ -295,7 +295,7 @@ class messages_impl
             // Is the message string already in the cooldown queue?
             // If it's not we must put it in the cooldown queue now, otherwise just increment the number of times we have seen it.
             const auto cooldown_message_it = std::ranges::find_if( cooldown_templates,
-                [&message]( game_message & cooldown_message ) -> bool {
+            [&message]( game_message & cooldown_message ) -> bool {
                 return cooldown_message.message == message.message;
             } );
             if( cooldown_message_it == cooldown_templates.end() ) {
@@ -459,7 +459,7 @@ inline void Messages::dialog::set_size()
 {
     w_width
         = std::min( TERMX, static_cast<int>( FULL_SCREEN_WIDTH * ( uistate.msg_window_wide_display ? 1.8 :
-            1 ) ) );
+                    1 ) ) );
     w_height = std::min( TERMY, uistate.msg_window_full_height_display ? TERMY : FULL_SCREEN_HEIGHT );
     w_x = ( TERMX - w_width ) / 2;
     w_y = ( TERMY - w_height ) / 2;
@@ -543,12 +543,12 @@ void Messages::dialog::show()
     draw_border( w, border_color );
 
     scrollbar()
-        .offset_x( 0 )
-        .offset_y( border_width )
-        .content_size( folded_filtered.size() )
-        .viewport_pos( offset )
-        .viewport_size( max_lines )
-        .apply( w );
+    .offset_x( 0 )
+    .offset_y( border_width )
+    .content_size( folded_filtered.size() )
+    .viewport_pos( offset )
+    .viewport_size( max_lines )
+    .apply( w );
 
     // Range of window lines to print
     size_t line_from = 0, line_to;
@@ -755,10 +755,10 @@ void Messages::dialog::input( const ui_adaptor &ui )
             };
 
             const auto lines = folded_filtered
-                               | std::views::transform( [&]( const size_t idx ) { return folded_all[idx].first; } )
-                               | std::ranges::to<std::set>()
-                               | std::views::reverse
-                               | std::views::transform( format_as_logfmt );
+            | std::views::transform( [&]( const size_t idx ) { return folded_all[idx].first; } )
+            | std::ranges::to<std::set>()
+            | std::views::reverse
+            | std::views::transform( format_as_logfmt );
 
             const auto clipboard_text = std::ranges::fold_left( lines, std::string{}, std::plus<> {} );
 

@@ -36,20 +36,20 @@ std::function<bool( const item & )> basic_item_filter( std::string filter )
         case 'm':
             return [filter]( const item & i ) {
                 return std::any_of( i.made_of().begin(), i.made_of().end(),
-                                    [&filter]( const material_id & mat ) {
+                [&filter]( const material_id & mat ) {
                     return lcmatch( mat->name(), filter );
                 } );
             };
         case 'M':
             return [filter]( const item & i ) {
                 return !i.made_of().empty() && std::ranges::all_of( i.made_of(),
-                        [&filter]( const material_id & mat ) { return lcmatch( mat->name(), filter ); } );
+                [&filter]( const material_id & mat ) { return lcmatch( mat->name(), filter ); } );
             };
         // qualities
         case 'q':
             return [filter]( const item & i ) {
                 return std::any_of( i.quality_of().begin(), i.quality_of().end(),
-                                    [&filter]( const std::pair<quality_id, int> &e ) {
+                [&filter]( const std::pair<quality_id, int> &e ) {
                     return lcmatch( e.first->name, filter );
                 } );
             };
@@ -114,20 +114,20 @@ std::function<bool( const itype & )> basic_itype_filter( std::string filter )
         case 'm':
             return [filter]( const itype & i ) {
                 return std::any_of( i.materials.begin(), i.materials.end(),
-                                    [&filter]( const material_id & mat ) {
+                [&filter]( const material_id & mat ) {
                     return lcmatch( mat->name(), filter );
                 } );
             };
         case 'M':
             return [filter]( const itype & i ) {
                 return !i.materials.empty() && std::ranges::all_of( i.materials,
-                        [&filter]( const material_id & mat ) { return lcmatch( mat->name(), filter ); } );
+                [&filter]( const material_id & mat ) { return lcmatch( mat->name(), filter ); } );
             };
         // qualities
         case 'q':
             return [filter]( const itype & i ) {
                 return std::any_of( i.qualities.begin(), i.qualities.end(),
-                                    [&filter]( const std::pair<quality_id, int> &e ) {
+                [&filter]( const std::pair<quality_id, int> &e ) {
                     return lcmatch( e.first->name, filter );
                 } );
             };
@@ -204,20 +204,20 @@ std::function<bool( const item & )> wildcard_item_filter( std::string filter )
         case 'm':
             return [filter]( const item & i ) {
                 return std::any_of( i.made_of().begin(), i.made_of().end(),
-                                    [&filter]( const material_id & mat ) {
+                [&filter]( const material_id & mat ) {
                     return wildcard_match( mat->name(), filter );
                 } );
             };
         case 'M':
             return [filter]( const item & i ) {
                 return !i.made_of().empty() && std::ranges::all_of( i.made_of(),
-                        [&filter]( const material_id & mat ) { return wildcard_match( mat->name(), filter ); } );
+                [&filter]( const material_id & mat ) { return wildcard_match( mat->name(), filter ); } );
             };
         // qualities
         case 'q':
             return [filter]( const item & i ) {
                 return std::any_of( i.quality_of().begin(), i.quality_of().end(),
-                                    [&filter]( const std::pair<quality_id, int> &e ) {
+                [&filter]( const std::pair<quality_id, int> &e ) {
                     return wildcard_match( e.first->name.translated(), filter );
                 } );
             };
@@ -284,20 +284,20 @@ std::function<bool( const itype & )> wildcard_itype_filter( std::string filter )
         case 'm':
             return [filter]( const itype & i ) {
                 return std::any_of( i.materials.begin(), i.materials.end(),
-                                    [&filter]( const material_id & mat ) {
+                [&filter]( const material_id & mat ) {
                     return wildcard_match( mat->name(), filter );
                 } );
             };
         case 'M':
             return [filter]( const itype & i ) {
                 return !i.materials.empty() && std::ranges::all_of( i.materials,
-                        [&filter]( const material_id & mat ) { return wildcard_match( mat->name(), filter ); } );
+                [&filter]( const material_id & mat ) { return wildcard_match( mat->name(), filter ); } );
             };
         // qualities
         case 'q':
             return [filter]( const itype & i ) {
                 return std::any_of( i.qualities.begin(), i.qualities.end(),
-                                    [&filter]( const std::pair<quality_id, int> &e ) {
+                [&filter]( const std::pair<quality_id, int> &e ) {
                     return wildcard_match( e.first->name.translated(), filter );
                 } );
             };

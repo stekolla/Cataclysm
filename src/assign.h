@@ -122,7 +122,7 @@ bool assign( const JsonObject &jo, const std::string &name, std::pair<T, T> &val
 // handled below in a separate function.
 template < typename T>
 bool assign( const JsonObject &jo, const std::string &name, T &val, bool = false )
-    requires( std::is_class_v<T> && !is_optional<T>::value ) //*NOPAD*
+requires( std::is_class_v<T> && !is_optional<T>::value ) //*NOPAD*
 {
     T out;
     if( !jo.read( name, out ) ) {
@@ -354,14 +354,14 @@ auto assign( const JsonObject &jo,
 template < typename lvt, typename ut, typename s>
 inline units::quantity<lvt, ut> mult_unit( const JsonObject &, const std::string &,
         const units::quantity<lvt, ut> &val, const s scalar )
-    requires units::quantity_details<ut>::common_zero_point::value {
+requires units::quantity_details<ut>::common_zero_point::value {
     return val * scalar;
 }
 
 template < typename lvt, typename ut, typename s>
 inline units::quantity<lvt, ut> mult_unit( const JsonObject &err, const std::string &name,
         const units::quantity<lvt, ut> &, const s )
-    requires( !units::quantity_details<ut>::common_zero_point::value )
+requires( !units::quantity_details<ut>::common_zero_point::value )
 {
     err.throw_error( "Multiplying units with multiple scales with different zero points is not well defined",
                      name );
@@ -441,7 +441,7 @@ class time_duration;
 template<typename T>
 inline bool
 read_with_factor( const JsonObject &jo, const std::string &name, T &val, const T &factor )
-    requires std::is_same_v<std::decay_t<T>, time_duration> {
+requires std::is_same_v<std::decay_t<T>, time_duration> {
     int tmp;
     if( jo.read( name, tmp, false ) )
     {
@@ -549,8 +549,8 @@ bool assign( const JsonObject &jo,
              const damage_instance &lo =
                  damage_instance( DT_NULL, 0.0f, 0.0f, 0.0f, 0.0f ),
              const damage_instance &hi = damage_instance( DT_NULL,
-                 float_max,
-                 float_max,
-                 float_max,
-                 float_max ) );
+                     float_max,
+                     float_max,
+                     float_max,
+                     float_max ) );
 

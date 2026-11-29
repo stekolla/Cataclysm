@@ -529,8 +529,8 @@ void Character::load( const JsonObject &data )
             temp_selected_style = matype_id( "style_none" );
         }
         martial_arts_data = pimpl<character_martial_arts>( character_martial_arts(
-                temp_styles, temp_selected_style, temp_keep_hands_free
-            ) );
+                                temp_styles, temp_selected_style, temp_keep_hands_free
+                            ) );
     } else {
         data.read( "martial_arts_data", martial_arts_data );
     }
@@ -1292,7 +1292,7 @@ void avatar::load( const JsonObject &data )
     // We must inform them when they get loaded the next time.
     // Only active missions need checking, failed/complete will not change anymore.
     const auto last = std::remove_if( active_missions.begin(),
-                                      active_missions.end(), []( mission const * m ) {
+    active_missions.end(), []( mission const * m ) {
         return m->has_failed();
     } );
     std::copy( last, active_missions.end(), std::back_inserter( failed_missions ) );
@@ -2794,11 +2794,11 @@ void item::io( Archive &archive )
     archive.io( "components", components, io::empty_default_tag() );
     archive.io( "recipe_charges", recipe_charges, 1 );
     archive.template io<const itype>( "curammo", curammo, load_curammo,
-                                      []( const itype & i ) {
+    []( const itype & i ) {
         return i.get_id().str();
     } );
     archive.template io<const mtype>( "corpse", corpse, load_corpse,
-                                      []( const mtype & i ) {
+    []( const mtype & i ) {
         return i.id.str();
     } );
     archive.io( "craft_data", craft_data_, decltype( craft_data_ )() );
@@ -3154,7 +3154,7 @@ void vehicle_part::deserialize( JsonIn &jsin )
     // legacy turrets loaded ammo via a pseudo CARGO space
     if( is_turret() && !items.empty() ) {
         const int qty = std::accumulate( items.begin(), items.end(), 0, []( int lhs,
-            const item * const & rhs ) {
+        const item * const & rhs ) {
             return lhs + rhs->charges;
         } );
         ammo_set( ( *items.begin() )->ammo_current(), qty );
@@ -4447,7 +4447,7 @@ void submap::store( JsonOut &jsout ) const
     // Serialize scent values using RLE (value, count pairs).
     // Omitted entirely when all tiles are zero to keep typical saves compact.
     if( std::ranges::any_of( &scent_values[0][0], &scent_values[0][0] + SEEX * SEEY,
-                             []( int v ) { return v != 0; } ) ) {
+    []( int v ) { return v != 0; } ) ) {
         jsout.member( "scent_values" );
         jsout.start_array();
         int last_scent = -1;
@@ -4455,7 +4455,7 @@ void submap::store( JsonOut &jsout ) const
         std::ranges::for_each(
             cata::views::cartesian_product( std::views::iota( 0, SEEY ),
                                             std::views::iota( 0, SEEX ) ),
-            [&]( auto ji ) {
+        [&]( auto ji ) {
             auto [j, i] = ji;
             auto v = scent_values[i][j];
             if( v == last_scent ) {

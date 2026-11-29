@@ -138,7 +138,7 @@ bool Character::has_one_of_traits( const TraitSet &trait_set ) const
 bool Character::has_trait_flag( const trait_flag_str_id &b ) const
 {
     return std::ranges::any_of( cached_mutations,
-                                [&b]( const mutation_branch * mut ) -> bool {
+    [&b]( const mutation_branch * mut ) -> bool {
         return mut->flags.contains( b );
     } );
 }
@@ -146,7 +146,7 @@ bool Character::has_trait_flag( const trait_flag_str_id &b ) const
 bool Character::has_trait_type( const std::string &mut_type ) const
 {
     return std::ranges::any_of( cached_mutations,
-                                [&mut_type]( const mutation_branch * mut ) -> bool {
+    [&mut_type]( const mutation_branch * mut ) -> bool {
         return mut->types.contains( mut_type );
     } );
 }
@@ -594,7 +594,7 @@ void Character::activate_mutation( const trait_id &mut )
 
         if( has_trait( trait_ROOTS2 ) || has_trait( trait_ROOTS3 ) ) {
             const time_duration startup_time = has_trait( trait_ROOTS3 ) ? rng( 15_minutes,
-                30_minutes ) : rng( 60_minutes, 90_minutes );
+                                               30_minutes ) : rng( 60_minutes, 90_minutes );
             activity->values.push_back( to_turns<int>( startup_time ) );
             return;
         } else {
@@ -732,11 +732,11 @@ static T normalized_map( const T &ctn )
 {
     T ret;
     float sum = std::accumulate( std::begin( ctn ), std::end( ctn ), 0.0f,
-                                 []( float acc, const V & v ) {
+    []( float acc, const V & v ) {
         return acc + v.second;
     } );
     std::transform( std::begin( ctn ), std::end( ctn ), std::inserter( ret, ret.end() ),
-                    [sum]( const V & v ) {
+    [sum]( const V & v ) {
         return V( v.first, v.second / sum );
     } );
     return ret;
@@ -753,7 +753,7 @@ static std::map<mutation_category_id, float> calc_category_weights(
 {
     std::map<mutation_category_id, float> category_weights;
     auto max_lvl_iter = std::ranges::max_element( mcl,
-        []( const auto & best, const auto & current ) {
+    []( const auto & best, const auto & current ) {
         return current.second > best.second;
     } );
     float h_lvl = std::max<float>( max_lvl_iter->second, 20.0f );
@@ -857,14 +857,14 @@ std::map<trait_id, float> Character::mutation_chances() const
 
         if( pm.to.is_valid() ) {
             float cat_mod = std::accumulate( pm.to->category.begin(), pm.to->category.end(), 0.0f,
-                                             [&add_weighs]( float m, const mutation_category_id & cat ) {
+            [&add_weighs]( float m, const mutation_category_id & cat ) {
                 return std::max( m, add_weighs.at( cat ) );
             } );
             float c = score_difference_to_chance( direction + score_diff );
             chances[pm.to] += c * cat_mod;
         } else if( pm.from.is_valid() ) {
             float cat_mod = std::accumulate( pm.from->category.begin(), pm.from->category.end(), 0.0f,
-                                             [&rem_weighs]( float m, const mutation_category_id & cat ) {
+            [&rem_weighs]( float m, const mutation_category_id & cat ) {
                 return std::min( m, rem_weighs.at( cat ) );
             } );
             float c = score_difference_to_chance( direction - score_diff );
@@ -1580,7 +1580,7 @@ static mutagen_rejection try_reject_mutagen( Character &guy, const item &it, boo
         }
     };
     if( std::ranges::any_of( safe, [&it]( const std::string & flag ) {
-        return it.type->can_use( flag );
+    return it.type->can_use( flag );
     } ) ) {
         return mutagen_rejection::accepted;
     }
@@ -1871,7 +1871,7 @@ std::string Character::visible_mutations( const int visibility_cap ) const
 {
     const std::vector<trait_id> &my_muts = get_mutations();
     const std::string trait_str = enumerate_as_string( my_muts.begin(), my_muts.end(),
-        [visibility_cap ]( const trait_id & pr ) -> std::string {
+    [visibility_cap ]( const trait_id & pr ) -> std::string {
         const auto &mut_branch = pr.obj();
         // Finally some use for visibility trait of mutations
         if( mut_branch.visibility > 0 && mut_branch.visibility >= visibility_cap )

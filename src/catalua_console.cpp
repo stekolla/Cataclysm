@@ -183,7 +183,7 @@ void show_lua_console_impl()
     auto input_area_size = collapsed_input_area_size;
 
     const auto get_input_area_size = [&]( const point & window_size,
-                                          const bool expanded ) -> int {
+    const bool expanded ) -> int {
         const auto max_input_size = std::max( collapsed_input_area_size, window_size.y - 8 );
         if( !expanded )
         {
@@ -258,13 +258,13 @@ void show_lua_console_impl()
         }
 
         scrollbar()
-            .offset_x( 0 )
-            .offset_y( 1 )
-            .content_size( log_folded.size() )
-            .viewport_size( log_size.y )
-            .viewport_pos( static_cast<int>( log_folded.size() ) - log_scroll_pos - log_size.y )
-            .scroll_to_last( false )
-            .apply( w_console );
+        .offset_x( 0 )
+        .offset_y( 1 )
+        .content_size( log_folded.size() )
+        .viewport_size( log_size.y )
+        .viewport_pos( static_cast<int>( log_folded.size() ) - log_scroll_pos - log_size.y )
+        .scroll_to_last( false )
+        .apply( w_console );
 
         wnoutrefresh( w_console );
 
@@ -385,7 +385,7 @@ void show_lua_console_impl()
             string_editor_window ew(
                 create_string_editor,
                 history_cursor == CURRENT_INPUT ? current_input : get_input_history()[history_cursor],
-                string_editor_window::string_editor_window_options{
+            string_editor_window::string_editor_window_options{
                 .show_line_numbers = true,
             }
             );

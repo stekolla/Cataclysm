@@ -19,7 +19,7 @@ auto has_broken_limb_penalty( const Character &c, const bodypart_id &bp ) -> boo
 auto mending_modifier( const Character &c ) -> float
 {
     auto val = 0.25 + c.mutation_value( "mending_modifier" ) + c.bonus_from_enchantments( 0.25,
-        enchantment_value_id( "MENDING_MULT" ) );
+               enchantment_value_id( "MENDING_MULT" ) );
     return clamp( val, 0.0, 1.0 );
 }
 

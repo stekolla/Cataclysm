@@ -55,7 +55,7 @@ auto cata::detail::reg_monster_groups( sol::state &lua ) -> void
         SET_MEMB( freq_total );
         DOC( "Check if a monster type appears in this group." );
         luna::set_fx( ut, "contains",
-                      []( const UT_CLASS & group, const mtype_id & type_id ) -> bool {
+        []( const UT_CLASS & group, const mtype_id & type_id ) -> bool {
             return group.IsMonsterInGroup( type_id );
         } );
     }
@@ -79,11 +79,11 @@ auto cata::detail::reg_monster_groups( sol::state &lua ) -> void
 
         DOC( "Get individual monster instances tracked inside the horde (if any)." );
         luna::set_fx( ut, "monsters",
-                      []( UT_CLASS & group ) -> std::vector<monster *> {
+        []( UT_CLASS & group ) -> std::vector<monster *> {
             namespace views = std::views;
             return group.monsters
-                   | views::transform( []( monster & m ) { return &m; } )
-                   | std::ranges::to<std::vector<monster *>>();
+            | views::transform( []( monster & m ) { return &m; } )
+            | std::ranges::to<std::vector<monster *>>();
         } );
 
         DOC( "Get the group position in absolute submap coordinates." );
@@ -146,31 +146,31 @@ auto cata::detail::reg_monster_groups( sol::state &lua ) -> void
 
     DOC( "List all monster group ids currently loaded." );
     luna::set_fx( lib, "get_all_ids",
-                  []() -> std::vector<mongroup_id> {
+    []() -> std::vector<mongroup_id> {
         return MonsterGroupManager::get_all_group_ids();
     } );
 
     DOC( "Get all monster group definitions." );
     luna::set_fx( lib, "get_all",
-                  []() -> std::vector<MonsterGroup> {
+    []() -> std::vector<MonsterGroup> {
         namespace views = std::views;
         return MonsterGroupManager::get_all_group_ids()
-               | views::transform( []( const mongroup_id & group_id )
+        | views::transform( []( const mongroup_id & group_id )
         {
             return group_id.obj();
         } )
-               | std::ranges::to<std::vector<MonsterGroup>>();
+        | std::ranges::to<std::vector<MonsterGroup>>();
     } );
 
     DOC( "Get the monster ids directly listed in a group (default monster first)." );
     luna::set_fx( lib, "get_monsters_from_group",
-                  []( const mongroup_id & group_id ) -> std::vector<mtype_id> {
+    []( const mongroup_id & group_id ) -> std::vector<mtype_id> {
         return MonsterGroupManager::GetMonstersFromGroup( group_id );
     } );
 
     DOC( "Get a monster group definition by id." );
     luna::set_fx( lib, "get_group",
-                  []( const mongroup_id & group_id ) -> const MonsterGroup & {
+    []( const mongroup_id & group_id ) -> const MonsterGroup & {
         return group_id.obj();
     } );
 
@@ -184,12 +184,12 @@ auto cata::detail::reg_monster_type_ids( sol::state &lua ) -> void
 
     DOC( "List all monster type ids currently loaded." );
     luna::set_fx( lib, "get_all_ids",
-                  []() -> std::vector<mtype_id> {
+    []() -> std::vector<mtype_id> {
         namespace views = std::views;
         const auto &mtypes = MonsterGenerator::generator().get_all_mtypes();
         return mtypes
-               | views::transform( []( const mtype & type ) { return type.id; } )
-               | std::ranges::to<std::vector<mtype_id>>();
+        | views::transform( []( const mtype & type ) { return type.id; } )
+        | std::ranges::to<std::vector<mtype_id>>();
     } );
 
     luna::finalize_lib( lib );

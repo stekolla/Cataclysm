@@ -23,8 +23,8 @@ auto bind_point_axis_properties( sol::usertype<lua_point_coord> &ut ) -> void
 
     std::ranges::for_each( axes, [&ut]( const point_coord_axis & axis ) {
         luna::set_prop( ut, axis.name,
-                        [member = axis.member]( const lua_point_coord & coord ) { return coord.raw.*member; },
-                        [member = axis.member]( lua_point_coord & coord, const int value ) { coord.raw.*member = value; }
+        [member = axis.member]( const lua_point_coord & coord ) { return coord.raw.*member; },
+        [member = axis.member]( lua_point_coord & coord, const int value ) { coord.raw.*member = value; }
                       );
     } );
 }
@@ -187,25 +187,25 @@ auto reg_lua_point_coord( sol::state &lua ) -> void
     DOC( "Rectilinear distance to another PointCoord with matching origin and scale. Returns nil if the argument is incompatible." );
     DOC_PARAMS( "other" );
     luna::set_fx( ut, "rl_dist", []( const lua_point_coord & lhs,
-                                     const lua_point_coord & rhs ) {
+    const lua_point_coord & rhs ) {
         return lua_point_coord_rl_dist( lhs, rhs );
     } );
     DOC( "Euclidean distance to another PointCoord with matching origin and scale. Returns nil if the argument is incompatible." );
     DOC_PARAMS( "other" );
     luna::set_fx( ut, "trig_dist", []( const lua_point_coord & lhs,
-                                       const lua_point_coord & rhs ) {
+    const lua_point_coord & rhs ) {
         return lua_point_coord_trig_dist( lhs, rhs );
     } );
     DOC( "Chebyshev distance to another PointCoord with matching origin and scale. Returns nil if the argument is incompatible." );
     DOC_PARAMS( "other" );
     luna::set_fx( ut, "square_dist", []( const lua_point_coord & lhs,
-                                         const lua_point_coord & rhs ) {
+    const lua_point_coord & rhs ) {
         return lua_point_coord_square_dist( lhs, rhs );
     } );
 
     luna::set_fx( ut, sol::meta_function::to_string, &point_to_string );
     luna::set_fx( ut, sol::meta_function::equal_to, []( const lua_point_coord & lhs,
-            const lua_point_coord & rhs ) -> bool {
+    const lua_point_coord & rhs ) -> bool {
         return same_coord_kind( lhs, rhs ) && lhs.raw == rhs.raw;
     } );
     luna::set_fx( ut, sol::meta_function::less_than, &lua_point_less_than );

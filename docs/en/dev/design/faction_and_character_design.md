@@ -1,12 +1,12 @@
 # Designing Factions and Characters
 
-_Cataclysm: Fault Lines - narrative design guide_
+*Cataclysm: Fault Lines - narrative design guide*
 
 ## Purpose and scope
 
 Use this guide before creating or substantially revising a human faction, settlement population, recurring NPC, or story involving several members of a community. It describes **how to make narrative decisions**. It does not replace the quest design guide or the JSON authoring references.
 
-The aim is a world populated by people who had lives before the Cataclysm, made different choices during it, and now face pressures they did not choose. Factions are organizations and social arrangements made from those people, not collections of identical quest givers. Their goals, institutions, and circumstances should make new character and story ideas more _likely_, without prescribing every individual's personality.
+The aim is a world populated by people who had lives before the Cataclysm, made different choices during it, and now face pressures they did not choose. Factions are organizations and social arrangements made from those people, not collections of identical quest givers. Their goals, institutions, and circumstances should make new character and story ideas more *likely*, without prescribing every individual's personality.
 
 The design sequence is:
 
@@ -31,13 +31,13 @@ A **character** has a history, relationships, preferences, limitations, and moti
 
 Separate these levels when making decisions:
 
-| Level          | Question                                                       | Example                                                                                  |
-| -------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Regional world | What systems have collapsed, and what needs remain?            | Food, safe travel, communication, trade, and legitimacy.                                 |
-| Faction        | What do members collectively try to achieve?                   | The Old Guard tries to maintain organized security and institutional continuity.         |
-| Location       | Why is this site here, and what can it actually support?       | An isolated military post lacks its former supply chain.                                 |
-| NPC            | How does this person interpret and respond to those pressures? | An NCO worries about lives; a civilian mechanic worries about keeping one truck running. |
-| Story          | What situation results, and what can the player do?            | A repair plan conflicts with an order to conserve scarce parts.                          |
+| Level | Question | Example |
+| --- | --- | --- |
+| Regional world | What systems have collapsed, and what needs remain? | Food, safe travel, communication, trade, and legitimacy. |
+| Faction | What do members collectively try to achieve? | The Old Guard tries to maintain organized security and institutional continuity. |
+| Location | Why is this site here, and what can it actually support? | An isolated military post lacks its former supply chain. |
+| NPC | How does this person interpret and respond to those pressures? | An NCO worries about lives; a civilian mechanic worries about keeping one truck running. |
+| Story | What situation results, and what can the player do? | A repair plan conflicts with an order to conserve scarce parts. |
 
 Avoid two opposite errors: making all characters mouthpieces for faction policy, or making a faction's members so interchangeable that affiliation changes nothing.
 
@@ -47,14 +47,14 @@ Consult the relevant faction profile, existing NPC dialogue, missions, maps, and
 
 Use the following status vocabulary in profiles and design proposals:
 
-| Status               | Meaning                                                                                                               | Contributor rule                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **Established**      | Already supported by shipped game content or an explicit settled design decision. Specify which kind when it matters. | Preserve it. If sources conflict, document the conflict; do not silently choose a replacement. |
-| **Design direction** | Adopted guidance for future writing, not necessarily a fact that has happened in the game.                            | Use to guide new content. Do not make every character describe it as completed history.        |
-| **Proposal**         | An illustrative or unapproved possibility.                                                                            | Do not implement or canonize without review.                                                   |
-| **Open**             | An unresolved question or gap in available evidence.                                                                  | Keep the uncertainty visible; do not improvise a definitive answer.                            |
+| Status | Meaning | Contributor rule |
+| --- | --- | --- |
+| **Established** | Already supported by shipped game content or an explicit settled design decision. Specify which kind when it matters. | Preserve it. If sources conflict, document the conflict; do not silently choose a replacement. |
+| **Design direction** | Adopted guidance for future writing, not necessarily a fact that has happened in the game. | Use to guide new content. Do not make every character describe it as completed history. |
+| **Proposal** | An illustrative or unapproved possibility. | Do not implement or canonize without review. |
+| **Open** | An unresolved question or gap in available evidence. | Keep the uncertainty visible; do not improvise a definitive answer. |
 
-Shipped dialogue may establish only that _a speaker claims_ something. For instance, a military officer's assurance that central command will restore order is a statement of the officer's belief unless the world itself corroborates it.
+Shipped dialogue may establish only that *a speaker claims* something. For instance, a military officer's assurance that central command will restore order is a statement of the officer's belief unless the world itself corroborates it.
 
 When documents disagree, use this procedure:
 
@@ -83,7 +83,7 @@ Separate immediate necessities, medium-term ambitions, and ideals. Ask what the 
 
 ### Organization and legitimacy
 
-Who gives orders? Why do others accept them? Is authority based on rank, skill, ownership, kinship, consent, scarcity, or force? Which decisions are made formally, and which are made by whoever is available? Distinguish the organization's _claimed_ authority from the territory and loyalty it actually controls.
+Who gives orders? Why do others accept them? Is authority based on rank, skill, ownership, kinship, consent, scarcity, or force? Which decisions are made formally, and which are made by whoever is available? Distinguish the organization's *claimed* authority from the territory and loyalty it actually controls.
 
 ### Culture and internal tension
 
@@ -99,7 +99,7 @@ What is the faction trying to become, and what would success or failure plausibl
 
 ## 4. Design populations, not occupational stereotypes
 
-Before naming NPCs, sketch a plausible _mix_ of people at the site. Consider:
+Before naming NPCs, sketch a plausible *mix* of people at the site. Consider:
 
 - Founders and people who joined later.
 - Skilled professionals, apprentices, and untrained workers.
@@ -118,17 +118,17 @@ Give competence consequences: who asks whom for help, which errors occur, whose 
 
 Use this small model for recurring characters:
 
-| Dimension     | Design decision                                                                         |
-| ------------- | --------------------------------------------------------------------------------------- |
-| Before        | Previous work, relationships, habits, and sources of identity.                          |
-| Now           | Current role and why they ended up doing it.                                            |
-| Capabilities  | Specific strengths, relevant gaps, and what they are learning.                          |
-| Motivation    | What they want this week and what future they hope is possible.                         |
-| Beliefs       | What they think happened and what they think should happen next.                        |
-| Pressure      | What limits them: scarcity, fear, obligation, pride, or another person.                 |
+| Dimension | Design decision |
+| --- | --- |
+| Before | Previous work, relationships, habits, and sources of identity. |
+| Now | Current role and why they ended up doing it. |
+| Capabilities | Specific strengths, relevant gaps, and what they are learning. |
+| Motivation | What they want this week and what future they hope is possible. |
+| Beliefs | What they think happened and what they think should happen next. |
+| Pressure | What limits them: scarcity, fear, obligation, pride, or another person. |
 | Relationships | At least one useful tie, disagreement, obligation, or shared history where appropriate. |
-| Voice         | How education, personality, mood, and circumstances shape speech.                       |
-| Off-duty life | A habit, interest, joke, routine, or preference unrelated to the next mission.          |
+| Voice | How education, personality, mood, and circumstances shape speech. |
+| Off-duty life | A habit, interest, joke, routine, or preference unrelated to the next mission. |
 
 Do not put the entire profile into dialogue. Reveal it through reactions, choices, routine conversation, remembered details, and the work the person actually does. A character can be private or evasive without lacking a defined internal identity.
 
@@ -209,7 +209,7 @@ Before approving new faction or NPC content, ask:
 - Could these people plausibly have ended up here, with these skills and relationships?
 - Do at least some members see the same circumstances differently for understandable reasons?
 - Are recurring NPCs recognizable outside of the missions they offer?
-- Does competence reflect experience, including what characters are _not_ good at?
+- Does competence reflect experience, including what characters are *not* good at?
 - Does the character's voice belong to them rather than a faction stereotype?
 - Can the player understand why someone needs help and what their involvement changes?
 - Is the scale proportional, without obligatory twists, moral dilemmas, or extra quest stages?

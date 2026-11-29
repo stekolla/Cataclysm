@@ -80,9 +80,9 @@ auto get_loading_image_search_roots( const MOD_INFORMATION &mod ) -> std::unorde
 
     const auto root_paths = std::array<std::string, 2> { mod.path, modinfo_root };
     return root_paths
-           | filter( []( const std::string & root_path ) { return !root_path.empty(); } )
-           | transform( []( const std::string & root_path ) { return std::filesystem::path( root_path ).lexically_normal().generic_string(); } )
-           | std::ranges::to<std::unordered_set>();
+    | filter( []( const std::string & root_path ) { return !root_path.empty(); } )
+    | transform( []( const std::string & root_path ) { return std::filesystem::path( root_path ).lexically_normal().generic_string(); } )
+    | std::ranges::to<std::unordered_set>();
 }
 
 auto path_is_inside_root( const std::filesystem::path &root_path,
@@ -126,8 +126,8 @@ std::vector<std::string>
     using namespace std::views;
 
     return get_files_from_path( "", directory_path, true )
-           | filter( []( const std::string & path ) { return file_exist( path ) && has_loading_image_extension( path ); } )
-           | std::ranges::to<std::vector>();
+    | filter( []( const std::string & path ) { return file_exist( path ) && has_loading_image_extension( path ); } )
+    | std::ranges::to<std::vector>();
 }
 
 auto get_loading_image_matches_at_root( const std::string &image_name,
@@ -169,7 +169,7 @@ auto get_loading_image_matches_at_root( const std::string &image_name,
                && has_loading_image_extension( path )
                && ( filename == image_filename || filename.ends_with( author_prefixed_filename ) );
     } )
-           | std::ranges::to<std::vector>();
+    | std::ranges::to<std::vector>();
 }
 
 auto get_loading_image_matches( const loading_image_match_options &opts ) ->
@@ -178,8 +178,8 @@ std::vector<std::string>
     using namespace cata::ranges;
 
     return get_loading_image_search_roots( opts.mod )
-           | flat_map( [&]( const std::string & root_path ) { return get_loading_image_matches_at_root( opts.image_name, root_path ); } )
-           | std::ranges::to<std::vector>();
+    | flat_map( [&]( const std::string & root_path ) { return get_loading_image_matches_at_root( opts.image_name, root_path ); } )
+    | std::ranges::to<std::vector>();
 }
 
 auto get_loading_image_matches_for_mod( const MOD_INFORMATION *mod ) -> std::vector<std::string>
@@ -187,8 +187,8 @@ auto get_loading_image_matches_for_mod( const MOD_INFORMATION *mod ) -> std::vec
     using namespace cata::ranges;
 
     return mod->loading_images
-           | flat_map( [mod]( const std::string & image_name ) { return get_loading_image_matches( loading_image_match_options{ .mod = *mod, .image_name = image_name } ); } )
-           | std::ranges::to<std::vector>();
+    | flat_map( [mod]( const std::string & image_name ) { return get_loading_image_matches( loading_image_match_options{ .mod = *mod, .image_name = image_name } ); } )
+    | std::ranges::to<std::vector>();
 }
 
 auto get_loading_image_paths( const std::vector<mod_id> &mods ) -> std::unordered_set<std::string>
@@ -197,11 +197,11 @@ auto get_loading_image_paths( const std::vector<mod_id> &mods ) -> std::unordere
     using namespace std::views;
 
     const auto paths = mods
-                       | filter( []( const mod_id & mod ) { return mod.is_valid(); } )
-                       | transform( []( const mod_id & mod ) { return &*mod; } )
-                       | filter( []( const MOD_INFORMATION * mod ) { return !mod->loading_images.empty(); } )
-                       | flat_map( get_loading_image_matches_for_mod )
-                       | std::ranges::to<std::vector>();
+    | filter( []( const mod_id & mod ) { return mod.is_valid(); } )
+    | transform( []( const mod_id & mod ) { return &*mod; } )
+    | filter( []( const MOD_INFORMATION * mod ) { return !mod->loading_images.empty(); } )
+    | flat_map( get_loading_image_matches_for_mod )
+    | std::ranges::to<std::vector>();
     return std::unordered_set<std::string>( paths.begin(), paths.end() );
 }
 
@@ -218,7 +218,7 @@ auto choose_loading_image_paths() -> std::vector<std::string>
 
 /// Loading images being decoded on worker threads before they are shown, by path.
 auto pending_loading_images() -> std::unordered_map<std::string, std::future<SDL_Surface_Ptr>>
-& // *NOPAD*
+        & // *NOPAD*
 {
     static auto images = std::unordered_map<std::string, std::future<SDL_Surface_Ptr>> {};
     return images;
@@ -228,7 +228,7 @@ auto pending_loading_images() -> std::unordered_map<std::string, std::future<SDL
 /// image, and decoding one on the spot holds the main thread up for tens of milliseconds.
 /// Images decoded ahead earlier are dropped, except the one at `current_path`.
 auto decode_loading_image_ahead( const std::string &path,
-                                 const std::string &current_path = {} ) -> void {
+const std::string &current_path = {} ) -> void {
     auto &pool = get_thread_pool();
     if( pool.num_workers() == 0 )
     {
@@ -308,7 +308,7 @@ auto get_loading_image_rect( const point &image_size ) -> std::optional<SDL_Rect
     }
 
     return get_scaled_loading_image_size( { .image_size = image_size, .screen_size = window_size } )
-           .transform( [&window_size, &buffer_size]( const point & scaled_size ) {
+    .transform( [&window_size, &buffer_size]( const point & scaled_size ) {
         const auto output_rect = SDL_Rect{
             ( window_size.x - scaled_size.x ) / 2,
             ( window_size.y - scaled_size.y ) / 2,
@@ -429,7 +429,7 @@ auto loading_image_splash::draw_current_loading_image() -> bool
 {
     while( !this->selection_state->current_path.empty() ) {
         const auto *const cache = get_loading_image_cache( *loading_image_cache_state,
-            this->selection_state->current_path );
+                                  this->selection_state->current_path );
         if( cache != nullptr ) {
             const auto rect = get_loading_image_rect( cache->image_size );
             if( !rect ) {

@@ -24,8 +24,8 @@ auto bind_tripoint_axis_properties( sol::usertype<lua_tripoint_coord> &ut ) -> v
 
     std::ranges::for_each( axes, [&ut]( const tripoint_coord_axis & axis ) {
         luna::set_prop( ut, axis.name,
-                        [member = axis.member]( const lua_tripoint_coord & coord ) { return coord.raw.*member; },
-                        [member = axis.member]( lua_tripoint_coord & coord, const int value ) { coord.raw.*member = value; }
+        [member = axis.member]( const lua_tripoint_coord & coord ) { return coord.raw.*member; },
+        [member = axis.member]( lua_tripoint_coord & coord, const int value ) { coord.raw.*member = value; }
                       );
     } );
 }
@@ -204,25 +204,25 @@ auto reg_lua_tripoint_coord( sol::state &lua ) -> void
     DOC( "Rectilinear distance to another TripointCoord with matching origin and scale. Returns nil if the argument is incompatible." );
     DOC_PARAMS( "other" );
     luna::set_fx( ut, "rl_dist", []( const lua_tripoint_coord & lhs,
-                                     const lua_tripoint_coord & rhs ) {
+    const lua_tripoint_coord & rhs ) {
         return lua_tripoint_coord_rl_dist( lhs, rhs );
     } );
     DOC( "Euclidean distance to another TripointCoord with matching origin and scale. Returns nil if the argument is incompatible." );
     DOC_PARAMS( "other" );
     luna::set_fx( ut, "trig_dist", []( const lua_tripoint_coord & lhs,
-                                       const lua_tripoint_coord & rhs ) {
+    const lua_tripoint_coord & rhs ) {
         return lua_tripoint_coord_trig_dist( lhs, rhs );
     } );
     DOC( "Chebyshev distance to another TripointCoord with matching origin and scale. Returns nil if the argument is incompatible." );
     DOC_PARAMS( "other" );
     luna::set_fx( ut, "square_dist", []( const lua_tripoint_coord & lhs,
-                                         const lua_tripoint_coord & rhs ) {
+    const lua_tripoint_coord & rhs ) {
         return lua_tripoint_coord_square_dist( lhs, rhs );
     } );
 
     luna::set_fx( ut, sol::meta_function::to_string, &tripoint_to_string );
     luna::set_fx( ut, sol::meta_function::equal_to, []( const lua_tripoint_coord & lhs,
-            const lua_tripoint_coord & rhs ) -> bool {
+    const lua_tripoint_coord & rhs ) -> bool {
         return same_coord_kind( lhs, rhs ) && lhs.raw == rhs.raw;
     } );
     luna::set_fx( ut, sol::meta_function::less_than, &lua_tripoint_less_than );
@@ -259,9 +259,9 @@ auto reg_raw_tripoint( sol::state &lua ) -> void
 
     luna::set_fx( ut, sol::meta_function::to_string, &tripoint::to_string );
     luna::set_fx( ut, sol::meta_function::equal_to, []( const tripoint & a,
-            const tripoint & b ) -> bool { return a == b; } );
+                  const tripoint & b ) -> bool { return a == b; } );
     luna::set_fx( ut, sol::meta_function::less_than, []( const tripoint & a,
-            const tripoint & b ) -> bool { return a < b; } );
+                  const tripoint & b ) -> bool { return a < b; } );
 
     luna::set_fx( ut, sol::meta_function::addition, sol::overload(
                       sol::resolve< tripoint( const tripoint & ) const > ( &tripoint::operator+ ),

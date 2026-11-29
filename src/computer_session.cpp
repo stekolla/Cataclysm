@@ -1075,7 +1075,7 @@ void computer_session::action_irradiator()
                         here.adjust_radiation( dest, rng( 50, 500 ) );
                         for( const auto &radorigin : here.points_in_radius( dest, 5 ) ) {
                             here.adjust_radiation( radorigin, rng( 50, 500 ) / ( rl_dist( radorigin,
-                                    dest ) > 0 ? rl_dist( radorigin, dest ) : 1 ) );
+                                                   dest ) > 0 ? rl_dist( radorigin, dest ) : 1 ) );
                         }
                         if( here.pl_sees( dest, 10 ) ) {
                             g->u.irradiate( rng_float( 50, 250 ) / rl_dist( g->u.bub_pos(), dest ) );
@@ -1091,7 +1091,7 @@ void computer_session::action_irradiator()
                     here.adjust_radiation( dest, rng( 20, 50 ) );
                     for( const auto &radorigin : here.points_in_radius( dest, 5 ) ) {
                         here.adjust_radiation( radorigin, rng( 20, 50 ) / ( rl_dist( radorigin,
-                                dest ) > 0 ? rl_dist( radorigin, dest ) : 1 ) );
+                                               dest ) > 0 ? rl_dist( radorigin, dest ) : 1 ) );
                     }
                     // if unshielded, rad source irradiates player directly, reduced by distance to source
                     if( here.pl_sees( dest, 10 ) ) {
@@ -1429,12 +1429,12 @@ void computer_session::failure_amigara()
     g->timed_events.add( TIMED_EVENT_AMIGARA, calendar::turn + 30_seconds );
     g->u.add_effect( effect_amigara, 2_minutes );
     explosion_handler::explosion( tripoint_bub_ms( rng( 0, g_mapsize_x ), rng( 0, g_mapsize_y ),
-            g->get_levz() ),
+                                  g->get_levz() ),
                                   nullptr,
                                   10,
                                   0.7, false, 10 );
     explosion_handler::explosion( tripoint_bub_ms( rng( 0, g_mapsize_x ), rng( 0, g_mapsize_y ),
-            g->get_levz() ),
+                                  g->get_levz() ),
                                   nullptr,
                                   10,
                                   0.7, false, 10 );
@@ -1507,7 +1507,7 @@ void computer_session::action_emerg_ref_center()
     missions.insert( missions.end(), completed_missions.begin(), completed_missions.end() );
 
     const bool has_mission = std::ranges::any_of( missions, [ &mission_type,
-        &mission_target ]( mission * mission ) {
+    &mission_target ]( mission * mission ) {
         if( mission->get_type().id == mission_type ) {
             mission_target = mission->get_target();
             return true;

@@ -850,7 +850,7 @@ bool Character::eat( item &food, bool force )
     consume_overrides lua_overrides;
     if( cata::has_hooks( "on_character_try_consume" ) ) {
         const auto &hook_results = cata::run_hooks( "on_character_try_consume",
-            [ &, this ]( sol::table & params ) {
+        [ &, this ]( sol::table & params ) {
             params["char"] = this;
             params["item"] = &food;
             params["nutrition"] = compute_effective_nutrients( food ).kcal;

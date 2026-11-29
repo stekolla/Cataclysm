@@ -318,7 +318,7 @@ tile_item_location::tile_item_location( const tripoint_abs_ms &position,
 detached_ptr<item> tile_item_location::detach( item *it )
 {
     detached_ptr<item> res = MAPBUFFER_REGISTRY.get( dim_ ).remove_item( pos_, it,
-        resident_tile_lookup() );
+                             resident_tile_lookup() );
     if( res ) {
         return res;
     }
@@ -367,7 +367,7 @@ int tile_item_location::obtain_cost( const Character &ch, int qty, const item *i
 {
     const item *split_stack = cost_split_helper( it, qty );
     int mv = dynamic_cast<const player *>( &ch )->item_handling_cost( *split_stack, true,
-        MAP_HANDLING_PENALTY );
+             MAP_HANDLING_PENALTY );
     mv += 100 * rl_dist( ch.abs_pos(), pos_ );
     return mv;
 }
@@ -572,7 +572,7 @@ int vehicle_item_location::obtain_cost( const Character &ch, int qty, const item
 {
     const item *obj = cost_split_helper( it, qty );
     int mv = dynamic_cast<const player *>( &ch )->item_handling_cost( *obj, true,
-        VEHICLE_HANDLING_PENALTY );
+             VEHICLE_HANDLING_PENALTY );
     const vehicle_part *const part = veh->find_part_hack( hack_id );
     const tripoint_bub_ms part_pos = part ? veh->mount_to_bubble( part->mount ) :
                                      veh->bub_ms_location();

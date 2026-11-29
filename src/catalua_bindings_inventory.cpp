@@ -27,19 +27,19 @@ void cata::detail::reg_inventory( sol::state &lua )
 
         DOC( "Check if inventory has the specified tool" );
         luna::set_fx( ut, "has_tools",
-                      []( const inventory & inv, const itype_id & id, int quantity ) -> bool {
+        []( const inventory & inv, const itype_id & id, int quantity ) -> bool {
             return inv.has_tools( id, quantity, return_true<item> );
         } );
 
         DOC( "Check if inventory has the specified components" );
         luna::set_fx( ut, "has_components",
-                      []( const inventory & inv, const itype_id & id, int quantity ) -> bool {
+        []( const inventory & inv, const itype_id & id, int quantity ) -> bool {
             return inv.has_components( id, quantity, return_true<item> );
         } );
 
         DOC( "Check if inventory has the specified charges" );
         luna::set_fx( ut, "has_charges",
-                      []( const inventory & inv, const itype_id & id, int quantity ) -> bool {
+        []( const inventory & inv, const itype_id & id, int quantity ) -> bool {
             return inv.has_charges( id, quantity, return_true<item> );
         } );
 

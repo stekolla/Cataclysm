@@ -231,8 +231,8 @@ void mission_type::load( const JsonObject &jo, const std::string &src )
     }
 
     if( std::ranges::any_of( origins, []( mission_origin origin ) {
-        return origin == ORIGIN_ANY_NPC || origin == ORIGIN_OPENER_NPC || origin == ORIGIN_SECONDARY;
-    } ) ) {
+    return origin == ORIGIN_ANY_NPC || origin == ORIGIN_OPENER_NPC || origin == ORIGIN_SECONDARY;
+} ) ) {
         auto djo = jo.get_object( "dialogue" );
         // TODO: There should be a cleaner way to do it
         mandatory( djo, was_loaded, "describe", dialogue[ "describe" ] );
@@ -262,7 +262,7 @@ void mission_type::load( const JsonObject &jo, const std::string &src )
 
     assign_function( jo, "place", place, tripoint_function_map );
     const auto parse_phase = [&]( const std::string & phase,
-                                  std::function<void( mission * )> &phase_func, bool collect_rewards ) {
+    std::function<void( mission * )> &phase_func, bool collect_rewards ) {
         if( jo.has_string( phase ) ) {
             if( collect_rewards ) {
                 likely_rewards.clear();

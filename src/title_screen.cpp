@@ -119,8 +119,8 @@ auto add_candidate_file( std::map<std::string, title_candidate> &candidates,
         candidate.name = opts.name;
     }
     if( std::ranges::none_of( candidate.files, [&]( const title_file & file ) {
-        return file.language == opts.language && file.path == opts.path;
-    } ) ) {
+    return file.language == opts.language && file.path == opts.path;
+} ) ) {
         candidate.files.emplace_back( opts.language, opts.path );
     }
 }
@@ -354,7 +354,7 @@ auto resolve_path() -> std::string
     }
 
     const auto candidate = std::ranges::find_if( candidates, [&selected]( const title_candidate &
-        entry ) {
+    entry ) {
         return entry.option == selected;
     } );
     if( candidate == candidates.end() ) {

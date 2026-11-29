@@ -109,20 +109,20 @@ void mutation_category_trait::load( const JsonObject &jsobj )
     new_category.iv_morale_max   = jsobj.get_int( "iv_morale_max", 0 );
     new_category.iv_sound = jsobj.get_bool( "iv_sound", false );
     new_category.raw_iv_sound_message = jsobj.get_string( "iv_sound_message",
-        translate_marker( "You inject yoursel-arRGH!" ) );
+                                        translate_marker( "You inject yoursel-arRGH!" ) );
     new_category.raw_iv_sound_id = jsobj.get_string( "iv_sound_id", "shout" );
     new_category.raw_iv_sound_variant = jsobj.get_string( "iv_sound_variant", "default" );
     new_category.iv_noise = jsobj.get_int( "iv_noise", 0 );
     new_category.iv_sleep = jsobj.get_bool( "iv_sleep", false );
     new_category.raw_iv_sleep_message = jsobj.get_string( "iv_sleep_message",
-        translate_marker( "You fall asleep." ) );
+                                        translate_marker( "You fall asleep." ) );
     new_category.iv_sleep_dur = jsobj.get_int( "iv_sleep_dur", 0 );
     static_cast<void>( translate_marker_context( "memorial_male", "Crossed a threshold" ) );
     static_cast<void>( translate_marker_context( "memorial_female", "Crossed a threshold" ) );
     new_category.raw_memorial_message = jsobj.get_string( "memorial_message",
-        "Crossed a threshold" );
+                                        "Crossed a threshold" );
     new_category.raw_junkie_message = jsobj.get_string( "junkie_message",
-        translate_marker( "Oh, yeah!  That's the stuff!" ) );
+                                      translate_marker( "Oh, yeah!  That's the stuff!" ) );
 
     mutation_category_traits[new_category.id] = new_category;
 }
@@ -926,8 +926,8 @@ void mutation_branch::add_entry( Trait_group &tg, const JsonObject &obj )
         ptr = std::make_unique<Single_trait_creator>( id, probability );
     } else if( obj.has_member( "group" ) ) {
         ptr = std::make_unique<Trait_group_creator>( trait_group::Trait_group_tag(
-                obj.get_string( "group" ) ),
-            probability );
+                    obj.get_string( "group" ) ),
+                probability );
     }
 
     if( !ptr ) {

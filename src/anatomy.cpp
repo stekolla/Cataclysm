@@ -87,7 +87,7 @@ void anatomy::check() const
 
     for( size_t i = 0; i < 3; i++ ) {
         const float size_all = std::accumulate( cached_bps.begin(), cached_bps.end(), 0.0f, [i]( float acc,
-            const bodypart_id & bp ) {
+        const bodypart_id & bp ) {
             return acc + bp->hit_size_relative[i];
         } );
         if( size_all <= 0.0f ) {

@@ -345,7 +345,7 @@ tripoint_bub_ms npc::good_escape_direction( bool include_pos )
         zone_type_id retreat_zone = zone_type_id( "NPC_RETREAT" );
         const zone_manager &mgr = zone_manager::get_manager();
         std::optional<tripoint_abs_ms> retreat_target = mgr.get_nearest( retreat_zone, abs_pos(), 60,
-            fac_id );
+                fac_id );
         if( retreat_target && *retreat_target != abs_pos() ) {
             update_path( abs_to_bub( tripoint_abs_ms( *retreat_target ) ) );
             if( !path.empty() ) {
@@ -423,7 +423,7 @@ std::vector<sphere> npc::find_dangerous_explosives() const
     std::vector<sphere> result;
 
     const auto active_items = get_map().get_active_items_in_radius( bub_pos(), g_max_view_distance,
-        special_item_type::explosive );
+                              special_item_type::explosive );
 
     for( const auto &elem : active_items ) {
         const auto use = elem->type->get_use( "explosion" );
@@ -491,14 +491,14 @@ void npc::assess_danger()
     // result different from what a generic NPC would get.  When false, we can use each
     // monster's per-npcmove-pass cached attitude instead of recomputing it.
     const auto has_special_attitude_traits = guaranteed_hostile() || is_hallucination() ||
-        has_mutation_attitude_rules ||
-        has_trait( trait_ANIMALEMPATH ) || has_trait( trait_ANIMALEMPATH2 ) ||
-        has_trait( trait_ANIMALDISCORD ) || has_trait( trait_ANIMALDISCORD2 ) ||
-        has_trait( trait_PROF_FERAL ) || has_trait( trait_BEE ) ||
-        has_trait( trait_FLOWERS ) || has_trait( trait_THRESH_MYCUS ) ||
-        has_trait( trait_MYCUS_FRIEND ) || has_trait( trait_PHEROMONE_MAMMAL ) ||
-        has_trait( trait_PHEROMONE_INSECT ) || has_trait( trait_TERRIFYING ) ||
-        has_effect( effect_attention ) || has_effect( effect_feral_infighting_punishment );
+            has_mutation_attitude_rules ||
+            has_trait( trait_ANIMALEMPATH ) || has_trait( trait_ANIMALEMPATH2 ) ||
+            has_trait( trait_ANIMALDISCORD ) || has_trait( trait_ANIMALDISCORD2 ) ||
+            has_trait( trait_PROF_FERAL ) || has_trait( trait_BEE ) ||
+            has_trait( trait_FLOWERS ) || has_trait( trait_THRESH_MYCUS ) ||
+            has_trait( trait_MYCUS_FRIEND ) || has_trait( trait_PHEROMONE_MAMMAL ) ||
+            has_trait( trait_PHEROMONE_INSECT ) || has_trait( trait_TERRIFYING ) ||
+            has_effect( effect_attention ) || has_effect( effect_feral_infighting_punishment );
 
     float assessment = 0.0f;
     float highest_priority = 1.0f;
@@ -521,7 +521,7 @@ void npc::assess_danger()
     const bool no_fighting = rules.has_flag( ally_rule::forbid_engage );
     // Companion NPCs will additionally break off to return to the player when in trouble if not already ordered to.
     const bool must_retreat = is_walking_with() && ( emergency() ||
-        rules.has_flag( ally_rule::follow_close ) ) &&
+                              rules.has_flag( ally_rule::follow_close ) ) &&
                               !too_close( bub_pos(), player_character.bub_pos(), follow_distance() );
 
     // Set this for non-companion NPCs too so all NPCs will switch to self-defense if low on stamina or wounded.
@@ -534,8 +534,8 @@ void npc::assess_danger()
     }
 
     const auto ok_by_rules = [max_range, def_radius, this, &player_character]( const Creature & c,
-        int dist,
-        int scaled_dist ) {
+                             int dist,
+    int scaled_dist ) {
         // If we're forbidden to attack, no need to check engagement rules
         if( rules.has_flag( ally_rule::forbid_engage ) ) {
             return false;
@@ -565,7 +565,7 @@ void npc::assess_danger()
     // start with a decayed version of last turn's map
     for( direction threat_dir : npc_threat_dir ) {
         cur_threat_map[std::to_underlying( threat_dir )] = 0.25f * ai_cache.threat_map[std::to_underlying(
-                threat_dir )];
+                    threat_dir )];
     }
     map &here = get_map();
     // cache string_id -> int_id conversion before hot loop
@@ -579,7 +579,7 @@ void npc::assess_danger()
         }
         const int dist = rl_dist( bub_pos(), pt );
         cur_threat_map[std::to_underlying( direction_from( bub_pos(),
-                pt ) )] += 2.0f * ( NPC_DANGER_MAX - dist );
+                                           pt ) )] += 2.0f * ( NPC_DANGER_MAX - dist );
         if( dist < 3 && !has_effect( effect_npc_fire_bad ) ) {
             warn_about( "fire_bad", 1_minutes );
             add_effect( effect_npc_fire_bad, 5_turns );
@@ -731,7 +731,7 @@ void npc::assess_danger()
         return;
     }
     const auto handle_hostile = [&]( const Character & foe, float foe_threat,
-                                     const std::string & bogey, const std::string & warning ) {
+    const std::string & bogey, const std::string & warning ) {
         int dist = rl_dist( bub_pos(), foe.bub_pos() );
         if( foe_threat > ( 8.0f + personality.bravery + rng( 0, 5 ) ) ) {
             warn_about( "monster", 10_minutes, bogey, dist, foe.bub_pos() );
@@ -821,7 +821,7 @@ void npc::assess_danger()
         ai_cache.threat_map[std::to_underlying( threat_dir )] =
             cur_threat_map[std::to_underlying( threat_dir )] + 0.1f *
             ( cur_threat_map[std::to_underlying( dir_right )] + cur_threat_map[std::to_underlying(
-                    dir_left )] );
+                        dir_left )] );
     }
     if( assessment <= 2.0f ) {
         assessment = -10.0f + 5.0f * assessment; // Low danger if no monsters around
@@ -1010,8 +1010,8 @@ void npc::move()
         ZoneScopedN( "npc_fleeing_selector" );
         action = method_of_fleeing();
     } else if( has_effect( effect_asthma ) && ( has_charges( itype_inhaler, 1 ) ||
-            has_charges( itype_oxygen_tank, 1 ) ||
-            has_charges( itype_smoxygen_tank, 1 ) ) ) {
+               has_charges( itype_oxygen_tank, 1 ) ||
+               has_charges( itype_smoxygen_tank, 1 ) ) ) {
         action = npc_heal;
     } else if( target != nullptr && ai_cache.danger > 0 ) {
         ZoneScopedN( "npc_attack_selector" );
@@ -1668,7 +1668,7 @@ void npc::act_follow_embarked()
     }
 
     std::sort( seats.begin(), seats.end(),
-               []( const std::pair<int, int> &l, const std::pair<int, int> &r ) {
+    []( const std::pair<int, int> &l, const std::pair<int, int> &r ) {
         return l.first > r.first;
     } );
 
@@ -1894,7 +1894,7 @@ npc_action npc::method_of_attack()
 
     // TODO: Needs a check for transparent but non-passable tiles on the way
     int effective_range = g_mode ? confident_gun_mode_range( g_mode,
-        ranged::get_most_accurate_sight( *this, *g_mode ) ) : 0;
+                          ranged::get_most_accurate_sight( *this, *g_mode ) ) : 0;
     if( g_mode && sees( *critter ) && ranged::aim_per_move( *this, *g_mode, recoil ) > 0 &&
         effective_range >= dist ) {
         add_msg( m_debug, "%s is aiming", disp_name() );
@@ -1936,7 +1936,7 @@ static bool wants_to_reload_with( const item &weap, const item &ammo, bool dange
     // To prevent them from constantly swapping magazines while entering range.
     // If not in danger, swap magazines if ammo is greater than current.
     bool want_swap = ammo.ammo_remaining() > weap.ammo_remaining() && ( !danger ||
-        ammo.ammo_remaining() > weap.ammo_required() );
+                     ammo.ammo_remaining() > weap.ammo_required() );
     return combat_reload || want_swap;
 }
 
@@ -2518,7 +2518,7 @@ int npc::confident_shoot_range( const item &it, int recoil ) const
         return 0;
     }
     const auto gun_mode_cmp = []( const std::pair<gun_mode_id, gun_mode> &lhs,
-                                  const std::pair<gun_mode_id, gun_mode> &rhs ) {
+    const std::pair<gun_mode_id, gun_mode> &rhs ) {
         return lhs.second.qty < rhs.second.qty;
     };
     std::map<gun_mode_id, gun_mode> modes = it.gun_all_modes();
@@ -2599,7 +2599,7 @@ auto item::ideal_ranged_dps( const Character &who, std::optional<gun_mode> &mode
     }
     std::vector<ranged::aim_type> aim_types = ranged::get_aim_types( who, *this );
     auto regular = std::find_if( aim_types.begin(),
-                                 aim_types.end(), []( const ranged::aim_type & at ) {
+    aim_types.end(), []( const ranged::aim_type & at ) {
         return at.action == std::string( "AIMED_SHOT" );
     } );
     if( regular == aim_types.end() ) {
@@ -2791,7 +2791,7 @@ void npc::move_to( const tripoint_bub_ms &pt, bool no_bashing, std::set<tripoint
 
     const auto hook_results = cata::run_hooks(
                                   "on_npc_try_move",
-                                  [ &, this]( sol::table & params ) {
+    [ &, this]( sol::table & params ) {
         params["npc"] = this;
         params["from"] = cata::detail::lua_coords::to_lua( bub_pos() );
         params["to"] = cata::detail::lua_coords::to_lua( p );
@@ -2807,7 +2807,7 @@ void npc::move_to( const tripoint_bub_ms &pt, bool no_bashing, std::set<tripoint
 
     const auto char_hook_results = cata::run_hooks(
                                        "on_character_try_move",
-                                       [ &, this]( sol::table & params ) {
+    [ &, this]( sol::table & params ) {
         params["char"] = static_cast<Character *>( this );
         params["from"] = cata::detail::lua_coords::to_lua( bub_pos() );
         params["to"] = cata::detail::lua_coords::to_lua( p );
@@ -3107,7 +3107,7 @@ void npc::avoid_friendly_fire()
     std::vector<tripoint_bub_ms> candidates = closest_points_first( bub_pos(), 1 );
     candidates.erase( candidates.begin() );
     std::sort( candidates.begin(), candidates.end(),
-               [&tar, &center]( const tripoint_bub_ms & l, const tripoint_bub_ms & r ) {
+    [&tar, &center]( const tripoint_bub_ms & l, const tripoint_bub_ms & r ) {
         return ( rl_dist( l, tar ) - rl_dist( l, center ) ) <
                ( rl_dist( r, tar ) - rl_dist( r, center ) );
     } );
@@ -3225,11 +3225,11 @@ static std::optional<tripoint_bub_ms> nearest_passable( const tripoint_bub_ms &p
     // Let's pick the closest one to us that is passable
     std::vector<tripoint_bub_ms> candidates = closest_points_first( p, 1 );
     std::sort( candidates.begin(), candidates.end(), [ closest_to ]( const tripoint_bub_ms & l,
-            const tripoint_bub_ms & r ) {
+    const tripoint_bub_ms & r ) {
         return rl_dist( closest_to, l ) < rl_dist( closest_to, r );
     } );
     auto iter = std::find_if( candidates.begin(), candidates.end(), [&here,
-        &p]( const tripoint_bub_ms & pt ) {
+    &p]( const tripoint_bub_ms & pt ) {
         return here.passable( pt ) && !here.obstructed_by_vehicle_rotation( p, pt );
     } );
     if( iter != candidates.end() ) {
@@ -3261,14 +3261,14 @@ void npc::move_away_from( const std::vector<sphere> &spheres, bool no_bashing )
 
     map &here = get_map();
     std::copy_if( range.begin(), range.end(), std::back_inserter( escape_points ),
-                  [&here]( const tripoint_bub_ms & elem ) {
+    [&here]( const tripoint_bub_ms & elem ) {
         return here.passable( elem );
     } );
 
     cata::sort_by_rating( escape_points.begin(),
-                          escape_points.end(), [&]( const tripoint_bub_ms & elem ) {
+    escape_points.end(), [&]( const tripoint_bub_ms & elem ) {
         const int danger = std::accumulate( spheres.begin(), spheres.end(), 0,
-                                            [&]( const int sum, const sphere & s ) {
+        [&]( const int sum, const sphere & s ) {
             return sum + std::max( s.radius - rl_dist( elem.raw(), s.center ), 0 );
         } );
 
@@ -3342,7 +3342,7 @@ void npc::find_item()
 
     const auto consider_item =
         [&wanted, &best_value, whitelisting, volume_allowed, weight_allowed, this]
-        ( const item & it, const tripoint_bub_ms & p ) {
+    ( const item & it, const tripoint_bub_ms & p ) {
         if( it.made_of( LIQUID ) ) {
             // Don't even consider liquids.
             return;
@@ -3510,7 +3510,7 @@ void npc::pick_up_item()
 
     map &here = get_map();
     const std::optional<vpart_reference> vp = here.veh_at( wanted_item_pos ).part_with_feature(
-            VPFLAG_CARGO, false );
+                VPFLAG_CARGO, false );
     const bool has_cargo = vp && !vp->has_feature( "LOCKED" );
 
     if( ( !here.has_items( wanted_item_pos ) && !has_cargo &&
@@ -3958,7 +3958,7 @@ bool npc::wield_better_weapon()
     std::map<itype_id, gun_mode_id> mode_pairs;
 
     const auto compare_weapon =
-        [this, &best, &best_dps, can_use_gun, use_silent, dist, &mode_pairs ]( const item & it ) {
+    [this, &best, &best_dps, can_use_gun, use_silent, dist, &mode_pairs ]( const item & it ) {
         bool gun_usable = can_use_gun && dist != 0 && ( !use_silent || it.is_silent() );
         double dps = 0.0f;
         auto [mode_id, mode_] = npc_ai::best_mode_for_range( *this, it, dist );
@@ -4742,7 +4742,7 @@ void npc::set_omt_destination()
         omt_path.clear();
         if( goal != overmap::invalid_tripoint ) {
             omt_path = get_overmapbuffer( get_dimension() ).get_travel_path( surface_omt_loc, goal,
-                overmap_path_params::for_npc() );
+                       overmap_path_params::for_npc() );
         }
         if( !omt_path.empty() ) {
             break;
@@ -5024,8 +5024,8 @@ void npc::warn_about( const std::string &type, const time_duration &d, const std
     } else {
         const std::string range_str = range < 1 ? "<punc>" :
                                       string_format( _( " %s, %s" ),
-                                          direction_name( direction_from( bub_pos(), danger_pos ) ),
-                                          distance_string( range ) );
+                                              direction_name( direction_from( bub_pos(), danger_pos ) ),
+                                              distance_string( range ) );
         const std::string speech = string_format( _( "%s %s%s" ), snip, name, range_str );
         complain_about( warning_name, d, speech, is_enemy(), spriority );
     }
@@ -5083,7 +5083,7 @@ bool npc::complain()
         const auto &eff = get_effect( effect_infected, bp );
         int intensity = eff.get_intensity();
         const std::string speech = string_format( _( "My %s wound is infected…" ),
-            body_part_name( bp ) );
+                                   body_part_name( bp ) );
         if( complain_about( infected_string, time_duration::from_hours( 4 - intensity ), speech,
                             intensity >= 3 ) ) {
             // Only one complaint per turn
@@ -5095,7 +5095,7 @@ bool npc::complain()
     if( has_effect( effect_bite ) ) {
         bodypart_str_id bp = bp_affected( *this, effect_bite );
         const std::string speech = string_format( _( "The bite wound on my %s looks bad." ),
-            body_part_name( bp ) );
+                                   body_part_name( bp ) );
         if( complain_about( bite_string, 1_hours, speech ) ) {
             return true;
         }
@@ -5124,7 +5124,7 @@ bool npc::complain()
     // Since NPCs can't starve to death, respect the rules
     if( get_kcal_percent() < 0.9 &&
         complain_about( hunger_string, std::max( 3_hours,
-                time_duration::from_minutes( get_kcal_percent() * 60 * 7 ) ), _( "<hungry>" ) ) ) {
+                        time_duration::from_minutes( get_kcal_percent() * 60 * 7 ) ), _( "<hungry>" ) ) ) {
         return true;
     }
 
@@ -5168,7 +5168,7 @@ void npc::do_reload( item &it )
     // If in danger, don't spend multiple turns reloading a weapon to full one by one.
     // Get enough to shoot the enemy once, then unload it on them.
     int qty = ai_cache.danger > 0 ? std::max( 1, std::min( usable_ammo->charges,
-        it.ammo_required() - it.ammo_remaining() ) ) :
+              it.ammo_required() - it.ammo_remaining() ) ) :
               std::max( 1, std::min( usable_ammo->charges, it.ammo_capacity() - it.ammo_remaining() ) );
     int reload_time = item_reload_cost( it, *usable_ammo, qty );
     // TODO: Consider printing this info to player too

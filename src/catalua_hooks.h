@@ -28,7 +28,7 @@ struct hook_opts {
 /// Returns `params.results`.
 auto run_hooks( std::string_view hook_name,
                 std::function < auto( sol::table &params ) -> void > init = nullptr,
-                const hook_opts &opts = {} ) -> sol::table;
+const hook_opts &opts = {} ) -> sol::table;
 
 /// Return whether a hook currently has registered entries without building params/results tables.
 auto has_hooks( std::string_view hook_name, const hook_opts &opts = {} ) -> bool;

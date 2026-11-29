@@ -225,8 +225,8 @@ tripoint_abs_omt start_location::find_player_initial_location() const
 
             const auto &terrains = special.all_terrains();
             if( std::ranges::none_of( terrains,
-                                      [&loc]( const oter_str_id & t ) {
-                return is_ot_match( loc.first, t, loc.second );
+            [&loc]( const oter_str_id & t ) {
+            return is_ot_match( loc.first, t, loc.second );
             } ) ) {
                 continue;
             }

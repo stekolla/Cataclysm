@@ -55,12 +55,12 @@ auto fire_spread_loader::request_for_fire( const dimension_id &dim, tripoint_abs
     const auto in_bubble = submap_loader.is_properly_requested( dim, pos );
     if( !in_bubble ) {
         const auto adjacent_to_proper = std::ranges::any_of( cardinal_offsets,
-            [&]( const auto & delta ) {
+        [&]( const auto & delta ) {
             const auto nbr = pos + delta;
             return submap_loader.is_properly_requested( dim, nbr );
         } );
         const auto adjacent_to_tracked = std::ranges::any_of( cardinal_offsets,
-            [&]( const auto & delta ) {
+        [&]( const auto & delta ) {
             const auto nbr_key = dim_pos_key{ dim, pos + delta };
             return fire_handles_.contains( nbr_key );
         } );
@@ -142,7 +142,7 @@ auto fire_spread_loader::prune_disconnected( submap_load_manager &loader ) -> vo
             return;
         }
         const auto adjacent_to_proper = std::ranges::any_of( cardinal_offsets,
-            [&]( const auto & delta ) {
+        [&]( const auto & delta ) {
             const auto nbr = key.second + delta;
             return loader.is_properly_requested( key.first, nbr );
         } );

@@ -134,7 +134,7 @@ std::vector<mod_id> mod_manager::all_mods() const
 {
     std::vector<mod_id> result;
     std::transform( mod_map.begin(), mod_map.end(),
-                    std::back_inserter( result ), []( const decltype( mod_manager::mod_map )::value_type & pair ) {
+    std::back_inserter( result ), []( const decltype( mod_manager::mod_map )::value_type & pair ) {
         return pair.first;
     } );
     return result;
@@ -144,7 +144,7 @@ std::vector<MOD_INFORMATION> mod_manager::all_mod_objects() const
 {
     std::vector<MOD_INFORMATION> result;
     std::transform( mod_map.begin(), mod_map.end(),
-                    std::back_inserter( result ), []( const decltype( mod_manager::mod_map )::value_type & pair ) {
+    std::back_inserter( result ), []( const decltype( mod_manager::mod_map )::value_type & pair ) {
         return pair.second;
     } );
     return result;
@@ -169,8 +169,8 @@ void mod_manager::refresh_mod_list()
     add_mods( mod_management::load_mods_from( PATH_INFO::user_moddir() ) );
 
     std::optional<t_mod_list> default_list = mod_management::load_mod_list(
-            PATH_INFO::mods_user_default()
-        );
+                PATH_INFO::mods_user_default()
+            );
     if( !default_list ) {
         default_list = mod_management::load_mod_list( PATH_INFO::mods_dev_default() );
     }

@@ -52,7 +52,7 @@ void mission_start::standard( mission * )
 void mission_start::place_dog( mission *miss )
 {
     const tripoint_abs_omt house = mission_util::random_house_in_closest_city( get_overmapbuffer(
-            miss->get_dimension() ) );
+                                       miss->get_dimension() ) );
     npc *dev = g->find_npc( miss->npc_id );
     if( dev == nullptr ) {
         debugmsg( "Couldn't find NPC!  %d", miss->npc_id.get_value() );
@@ -72,7 +72,7 @@ void mission_start::place_dog( mission *miss )
 void mission_start::place_zombie_mom( mission *miss )
 {
     const tripoint_abs_omt house = mission_util::random_house_in_closest_city( get_overmapbuffer(
-            miss->get_dimension() ) );
+                                       miss->get_dimension() ) );
 
     miss->target = house;
     get_overmapbuffer( miss->get_dimension() ).reveal( house, 6 );
@@ -105,7 +105,7 @@ void mission_start::kill_horde_master( mission *miss )
 
     const tripoint_abs_omt center = p->abs_omt_pos();
     tripoint_abs_omt site = get_overmapbuffer( miss->get_dimension() ).find_closest( center,
-        find_params );
+                            find_params );
 
     miss->target = site;
     get_overmapbuffer( miss->get_dimension() ).reveal( site, 6 );
@@ -239,7 +239,7 @@ void mission_start::place_npc_software( mission *miss )
         find_params.search_layers = { 0, 0 };
 
         place = get_overmapbuffer( miss->get_dimension() ).find_closest( dev->abs_omt_pos(),
-            find_params );
+                find_params );
     }
     miss->target = place;
     get_overmapbuffer( miss->get_dimension() ).reveal( place, 6 );
@@ -256,7 +256,7 @@ void mission_start::place_npc_software( mission *miss )
 
     compmap.ter_set( comppoint, t_console );
     computer *tmpcomp = compmap.add_computer( comppoint, string_format( _( "%s's Terminal" ),
-        dev->name ), 0 );
+                        dev->name ), 0 );
     tmpcomp->set_mission( miss->get_id() );
     tmpcomp->add_option( _( "Download Software" ), COMPACT_DOWNLOAD_SOFTWARE, 0 );
 }
@@ -264,7 +264,7 @@ void mission_start::place_npc_software( mission *miss )
 void mission_start::place_priest_diary( mission *miss )
 {
     const tripoint_abs_omt place = mission_util::random_house_in_closest_city( get_overmapbuffer(
-            miss->get_dimension() ) );
+                                       miss->get_dimension() ) );
     miss->target = place;
     get_overmapbuffer( miss->get_dimension() ).reveal( place, 2 );
     map compmap( 2 );
@@ -457,7 +457,7 @@ void mission_start::create_lab_console( mission *miss )
     find_params.search_layers = std::nullopt;
 
     const tripoint_abs_omt place = get_overmapbuffer( miss->get_dimension() ).find_closest( loc,
-        find_params );
+                                   find_params );
 
     create_lab_consoles( miss, place, "lab", 2, translate_marker( "Workstation" ),
                          translate_marker( "Download Memory Contents" ) );
@@ -500,7 +500,7 @@ void mission_start::create_ice_lab_console( mission *miss )
     find_params.search_layers = std::nullopt;
 
     const tripoint_abs_omt place = get_overmapbuffer( miss->get_dimension() ).find_closest( loc,
-        find_params );
+                                   find_params );
 
     create_lab_consoles( miss, place, "ice_lab", 3, translate_marker( "Durable Storage Archive" ),
                          translate_marker( "Download Archives" ) );
@@ -524,7 +524,7 @@ void mission_start::reveal_lab_train_depot( mission *miss )
     find_params.search_layers = std::nullopt;
 
     const tripoint_abs_omt place = get_overmapbuffer( miss->get_dimension() ).find_closest( loc,
-        find_params );
+                                   find_params );
 
     map compmap( 2 );
     compmap.load( project_to<coords::sm>( place.xy() ), false );

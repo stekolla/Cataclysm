@@ -53,7 +53,7 @@ auto dest( const elevator::tiles &elevator_here,
 {
     elevator::tiles tiles;
     std::ranges::transform( elevator_here, std::back_inserter( tiles ),
-                            [turns, &sm_orig, movez]( tripoint_bub_ms const & p ) {
+    [turns, &sm_orig, movez]( tripoint_bub_ms const & p ) {
         return tripoint_bub_ms( rotate_point_sm( { p.xy(), movez }, sm_orig, turns ) );
     } );
 

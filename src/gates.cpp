@@ -227,7 +227,7 @@ void gates::toggle_gate( const tripoint_bub_ms &pos )
         } else {
             const auto is_door = [&]( const tripoint_bub_ms & pos ) -> bool {
                 return here.ter( pos ) == gate.floor.id() ||
-                       here.ter( pos ) == gate.door.id();
+                here.ter( pos ) == gate.door.id();
             };
             std::unordered_set<tripoint_bub_ms> visited;
             for( point gate_offset : four_adjacent_offsets ) {
@@ -308,7 +308,7 @@ void doors::close_door( map &m, Character &who, const tripoint_bub_ms &closep )
         vehicle *const veh = &vp->vehicle();
         const int vpart = vp->part_index();
         const int closable = veh->next_part_to_close( vpart,
-            veh_pointer_or_null( m.veh_at( who.bub_pos() ) ) != veh );
+                             veh_pointer_or_null( m.veh_at( who.bub_pos() ) ) != veh );
         const int inside_closable = veh->next_part_to_close( vpart );
         const int openable = veh->next_part_to_open( vpart );
         if( closable >= 0 ) {
@@ -348,7 +348,7 @@ void doors::close_door( map &m, Character &who, const tripoint_bub_ms &closep )
             const units::volume max_nudge = 25_liter;
 
             const auto toobig = std::ranges::find_if( items_in_way,
-                [&max_nudge]( const item * const & it ) {
+            [&max_nudge]( const item * const & it ) {
                 return it->volume() > max_nudge;
             } );
             if( toobig != items_in_way.end() ) {

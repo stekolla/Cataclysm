@@ -206,7 +206,7 @@ void diary::mission_changes()
 
     } else {
         auto add_missions = [&]( const std::string & name, const std::vector<int> *missions,
-                                 const std::vector<int> *prev_missions ) {
+        const std::vector<int> *prev_missions ) {
             bool flag = true;
             for( const int uid : *missions ) {
                 if( std::find( prev_missions->begin(), prev_missions->end(), uid ) == prev_missions->end() ) {
@@ -306,7 +306,7 @@ void diary::kill_changes()
                 std::string symbol = m.sym;
                 std::string nname = m.nname( elem.second );
                 add_to_change_list( string_format( "%4d ", elem.second ) + colorize( symbol,
-                        color ) + " " + colorize( nname, c_light_gray ), m.get_description() );
+                                    color ) + " " + colorize( nname, c_light_gray ), m.get_description() );
             }
             add_to_change_list( " " );
         }
@@ -338,7 +338,7 @@ void diary::kill_changes()
                         }
                         kills = kills - prev_kills;
                         add_to_change_list( string_format( "%4d ", kills ) + colorize( symbol,
-                                color ) + " " + colorize( nname, c_light_gray ), m.get_description() );
+                                            color ) + " " + colorize( nname, c_light_gray ), m.get_description() );
                     }
                 } else {
                     if( flag ) {
@@ -346,7 +346,7 @@ void diary::kill_changes()
                         flag = false;
                     }
                     add_to_change_list( string_format( "%4d ", kills ) + colorize( symbol,
-                            color ) + " " + colorize( nname, c_light_gray ), m.get_description() );
+                                        color ) + " " + colorize( nname, c_light_gray ), m.get_description() );
                 }
 
 
@@ -655,10 +655,10 @@ std::vector<std::string> diary::get_head_text()
 
         std::string complete_time_text = to_string( get_page_ptr()->turn ); // get complete time
         std::string day_and_time_text = complete_time_text.substr( complete_time_text.find_last_of( ',' ) +
-            2 );
+                                        2 );
         day_and_time_text[0] = std::toupper( day_and_time_text[0] );
         std::string year_and_season_text = complete_time_text.substr( 0,
-            complete_time_text.find_last_of( ',' ) + 1 );
+                                           complete_time_text.find_last_of( ',' ) + 1 );
 
         std::string overmap_position_text = ( !get_page_ptr()->overmap_position_str.empty() ) ?
                                             string_format(
@@ -783,7 +783,7 @@ bool diary::store()
 
     std::string name = base64_encode( get_avatar().get_save_id() + "_diary" );
     const bool is_writen = g->get_active_world()->write_to_file( name + ".json", [&](
-            std::ostream & fout ) {
+    std::ostream & fout ) {
         serialize( fout );
     }, _( "diary data" ) );
     return is_writen;

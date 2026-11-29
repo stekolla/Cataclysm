@@ -322,7 +322,7 @@ point folded_text::codepoint_coordinates( int cpt_idx, bool zero_x ) const
     }
     // find the line before the cursor position
     auto it = std::lower_bound( lines.begin(), lines.end(), cpt_idx,
-                                []( const folded_line & l, const int p ) {
+    []( const folded_line & l, const int p ) {
         return l.cpts_end < p;
     } );
     if( it == lines.end() ) {
@@ -462,10 +462,10 @@ void string_editor_window::print_editor( ui_adaptor &ui )
 
     if( ftsize > _max.y ) {
         scrollbar()
-            .content_size( ftsize )
-            .viewport_pos( topoflist )
-            .viewport_size( _max.y )
-            .apply( _win );
+        .content_size( ftsize )
+        .viewport_pos( topoflist )
+        .viewport_size( _max.y )
+        .apply( _win );
     }
 
     if( cursor_pos ) {

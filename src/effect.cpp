@@ -93,7 +93,7 @@ std::vector<efftype_id> find_all_effect_types()
     std::vector<efftype_id> all;
     all.reserve( effect_types.size() );
     std::ranges::transform( effect_types, std::back_inserter( all ),
-                            []( const std::pair<efftype_id, effect_type> &pr ) {
+    []( const std::pair<efftype_id, effect_type> &pr ) {
         return pr.first;
     } );
     return all;
@@ -635,7 +635,7 @@ std::string effect::disp_name() const
     std::string ret;
     if( eff_type->use_name_ints() ) {
         const translation &d_name = eff_type->name[ std::min<size_t>( intensity,
-            eff_type->name.size() ) - 1 ];
+                                                      eff_type->name.size() ) - 1 ];
         if( d_name.empty() ) {
             return std::string();
         }
@@ -1141,7 +1141,7 @@ double effect::get_percentage( const std::string &arg, int val, bool reduced ) c
     auto &mod_data = eff_type->mod_data;
     auto found_top_base = mod_data.find( std::make_tuple( "base_mods", reduced, arg, "chance_top" ) );
     auto found_top_scale = mod_data.find( std::make_tuple( "scaling_mods", reduced, arg,
-        "chance_top" ) );
+                                          "chance_top" ) );
     // Convert to int or 0
     int top_base = 0;
     int top_scale = 0;
@@ -1170,7 +1170,7 @@ double effect::get_percentage( const std::string &arg, int val, bool reduced ) c
     int tick = 0;
     auto found_bot_base = mod_data.find( std::make_tuple( "base_mods", reduced, arg, "chance_bot" ) );
     auto found_bot_scale = mod_data.find( std::make_tuple( "scaling_mods", reduced, arg,
-        "chance_bot" ) );
+                                          "chance_bot" ) );
     auto found_tick_base = mod_data.find( std::make_tuple( "base_mods", reduced, arg, "tick" ) );
     auto found_tick_scale = mod_data.find( std::make_tuple( "scaling_mods", reduced, arg, "tick" ) );
     if( found_bot_base != mod_data.end() ) {
@@ -1220,7 +1220,7 @@ bool effect::activated( const time_point &when, const std::string &arg, int val,
     auto &mod_data = eff_type->mod_data;
     auto found_top_base = mod_data.find( std::make_tuple( "base_mods", reduced, arg, "chance_top" ) );
     auto found_top_scale = mod_data.find( std::make_tuple( "scaling_mods", reduced, arg,
-        "chance_top" ) );
+                                          "chance_top" ) );
     // Convert to int or 0
     int top_base = 0;
     int top_scale = 0;
@@ -1249,7 +1249,7 @@ bool effect::activated( const time_point &when, const std::string &arg, int val,
     int tick = 0;
     auto found_bot_base = mod_data.find( std::make_tuple( "base_mods", reduced, arg, "chance_bot" ) );
     auto found_bot_scale = mod_data.find( std::make_tuple( "scaling_mods", reduced, arg,
-        "chance_bot" ) );
+                                          "chance_bot" ) );
     auto found_tick_base = mod_data.find( std::make_tuple( "base_mods", reduced, arg, "tick" ) );
     auto found_tick_scale = mod_data.find( std::make_tuple( "scaling_mods", reduced, arg, "tick" ) );
     if( found_bot_base != mod_data.end() ) {
@@ -1440,14 +1440,14 @@ void load_effect_type( const JsonObject &jo )
 
     if( jo.has_string( "max_duration" ) ) {
         new_etype.max_duration = read_from_json_string<time_duration>( *jo.get_raw( "max_duration" ),
-            time_duration::units );
+                                 time_duration::units );
     } else {
         new_etype.max_duration = time_duration::from_turns( jo.get_int( "max_duration", 0 ) );
     }
 
     if( jo.has_string( "int_dur_factor" ) ) {
         new_etype.int_dur_factor = read_from_json_string<time_duration>( *jo.get_raw( "int_dur_factor" ),
-            time_duration::units );
+                                   time_duration::units );
     } else {
         new_etype.int_dur_factor = time_duration::from_turns( jo.get_int( "int_dur_factor", 0 ) );
     }
@@ -1482,7 +1482,7 @@ void load_effect_type( const JsonObject &jo )
     assign( jo, "morale", new_etype.morale );
 
     const auto morale_effect = std::ranges::find_if( new_etype.mod_data,
-        []( decltype( *new_etype.mod_data.begin() ) & pr ) {
+    []( decltype( *new_etype.mod_data.begin() ) & pr ) {
         return std::get<2>( pr.first ) == "MORALE";
     } );
     bool has_morale_effect = morale_effect != new_etype.mod_data.end();

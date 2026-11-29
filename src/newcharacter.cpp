@@ -877,16 +877,16 @@ tab_direction set_points( avatar &u, points_left &points )
     std::vector<point_limit_tuple> opts;
 
     const point_limit_tuple multi_pool = std::make_tuple( points_left::MULTI_POOL,
-        _( "Multiple pools" ),
-        _( "Stats, traits and skills have separate point pools.\n"
-           "Putting stat points into traits and skills is allowed and putting trait points into skills is allowed.\n"
-           "Scenarios and professions affect skill point pool." ) );
+                                         _( "Multiple pools" ),
+                                         _( "Stats, traits and skills have separate point pools.\n"
+                                            "Putting stat points into traits and skills is allowed and putting trait points into skills is allowed.\n"
+                                            "Scenarios and professions affect skill point pool." ) );
 
     const point_limit_tuple one_pool = std::make_tuple( points_left::ONE_POOL, _( "Single pool" ),
-        _( "Stats, traits and skills share a single point pool." ) );
+                                       _( "Stats, traits and skills share a single point pool." ) );
 
     const point_limit_tuple freeform = std::make_tuple( points_left::FREEFORM, _( "Freeform" ),
-        _( "No point limits are enforced." ) );
+                                       _( "No point limits are enforced." ) );
 
     if( point_pool == "multi_pool" ) {
         opts = {{ multi_pool }};
@@ -1265,7 +1265,7 @@ tab_direction set_traits( avatar &u, points_left &points )
 
     for( auto &vStartingTrait : vStartingTraits ) {
         std::sort( vStartingTrait.begin(), vStartingTrait.end(), []( const trait_entry & a,
-                const trait_entry & b ) {
+        const trait_entry & b ) {
             return trait_display_nocolor_sort( a.id, b.id );
         } );
     }
@@ -1529,7 +1529,7 @@ tab_direction set_traits( avatar &u, points_left &points )
             // Look through the profession bionics, and see if any of them conflict with this trait
             std::vector<bionic_id> cbms_blocking_trait = bionics_cancelling_trait( u.prof->CBMs(), cur_trait );
             std::vector<bionic_id> cbms_blocking_trait2 = bionics_cancelling_trait( u.get_bionics(),
-                cur_trait );
+                    cur_trait );
             for( auto cbm : cbms_blocking_trait2 ) {
                 cbms_blocking_trait.push_back( cbm );
             }
@@ -1549,7 +1549,7 @@ tab_direction set_traits( avatar &u, points_left &points )
                            u.prof->gender_appropriate_name( u.male ) );
                 } else {
                     const auto mandatory_type = std::ranges::find_if( cur_trait.obj().types,
-                        []( const auto & t ) { return mutation_type_is_mandatory( t ); } );
+                    []( const auto & t ) { return mutation_type_is_mandatory( t ); } );
                     if( mandatory_type != cur_trait.obj().types.end() ) {
                         inc_type = 0;
                         popup( _( "You need to select 1 %s." ), mutation_type_display_name( *mandatory_type ) );
@@ -1708,7 +1708,7 @@ tab_direction set_bionics( avatar &u, points_left &points )
 
     for( auto &vStartingBionic : vStartingBionics ) {
         std::sort( vStartingBionic.begin(), vStartingBionic.end(), []( const bionic_entry & a,
-                const bionic_entry & b ) {
+        const bionic_entry & b ) {
             return localized_compare( a.id->name.translated(), b.id->name.translated() );
         } );
     }
@@ -2337,7 +2337,7 @@ tab_direction set_profession( avatar &u, points_left &points,
             // Profession skills
             std::vector<std::pair<skill_id, int>> prof_skills = sorted_profs[cur_id]->skills();
             std::stable_sort( prof_skills.begin(), prof_skills.end(),
-                              []( const std::pair<skill_id, int> &a, const std::pair<skill_id, int> &b ) {
+            []( const std::pair<skill_id, int> &a, const std::pair<skill_id, int> &b ) {
                 return localized_compare( std::make_pair( a.first->display_category(), a.first->name() ),
                                           std::make_pair( b.first->display_category(), b.first->name() ) );
             } );
@@ -2383,12 +2383,12 @@ tab_direction set_profession( avatar &u, points_left &points,
                 }
                 buffer += colorize( _( "Wielded:" ), c_cyan ) + "\n";
                 buffer += !buffer_wielded.empty() ? buffer_wielded : pgettext( "set_profession_item_wielded",
-                    "None\n" );
+                          "None\n" );
                 buffer += colorize( _( "Worn:" ), c_cyan ) + "\n";
                 buffer += !buffer_worn.empty() ? buffer_worn : pgettext( "set_profession_item_worn", "None\n" );
                 buffer += colorize( _( "Inventory:" ), c_cyan ) + "\n";
                 buffer += !buffer_inventory.empty() ? buffer_inventory : pgettext( "set_profession_item_inventory",
-                    "None\n" );
+                          "None\n" );
             }
 
             // Profession bionics, active bionics shown first
@@ -2512,7 +2512,7 @@ tab_direction set_profession( avatar &u, points_left &points,
         if( recalc_profs ) {
             sorted_profs = g->scen->permitted_professions();
             const auto new_end = std::remove_if( sorted_profs.begin(),
-                                                 sorted_profs.end(), [&]( const string_id<profession> &arg ) {
+            sorted_profs.end(), [&]( const string_id<profession> &arg ) {
                 return !lcmatch( arg->gender_appropriate_name( u.male ), filterstring );
             } );
             sorted_profs.erase( new_end, sorted_profs.end() );
@@ -2605,10 +2605,10 @@ tab_direction set_profession( avatar &u, points_left &points,
             recalc_profs = true;
         } else if( action == "FILTER" ) {
             string_input_popup()
-                .title( _( "Search:" ) )
-                .width( 60 )
-                .description( _( "Search by profession name." ) )
-                .edit( filterstring );
+            .title( _( "Search:" ) )
+            .width( 60 )
+            .description( _( "Search by profession name." ) )
+            .edit( filterstring );
             recalc_profs = true;
         } else if( action == "QUIT" && query_yn( _( "Return to main menu?" ) ) ) {
             retval = tab_direction::QUIT;
@@ -2748,13 +2748,13 @@ tab_direction set_skills( avatar &u, points_left &points )
         for( auto &elem : recipes ) {
             std::sort( elem.second.begin(), elem.second.end(),
                        []( const std::pair<std::string, int> &lhs,
-                           const std::pair<std::string, int> &rhs ) {
+            const std::pair<std::string, int> &rhs ) {
                 return localized_compare( std::make_pair( lhs.second, lhs.first ),
                                           std::make_pair( rhs.second, rhs.first ) );
             } );
 
             const std::string rec_temp = enumerate_as_string( elem.second.begin(), elem.second.end(),
-                []( const std::pair<std::string, int> &rec ) {
+            []( const std::pair<std::string, int> &rec ) {
                 return string_format( "%s (%d)", rec.first, rec.second );
             } );
 
@@ -2828,7 +2828,7 @@ tab_direction set_skills( avatar &u, points_left &points )
         }
 
         draw_scrollbar( w, skill_list[cur_pos].second - 1, iContentHeight - 1, display_line - 1, point( 0,
-                5 ) );
+                        5 ) );
 
         wnoutrefresh( w );
         wnoutrefresh( w_description );
@@ -3025,7 +3025,7 @@ tab_direction set_magic( avatar &u, points_left &points )
         }
 
         draw_scrollbar( w, spell_list[cur_pos].second - 1, iContentHeight - 1, display_line - 1, point( 0,
-                5 ) );
+                        5 ) );
 
         wnoutrefresh( w );
         wnoutrefresh( w_description );
@@ -3396,7 +3396,7 @@ tab_direction set_scenario( avatar &u, points_left &points,
             // Reset if the current scenario is no longer selectable, such as when a mod whitelist hides it.
             if( !scenario_is_selectable( *g->scen, scenario_sorter.cities_enabled ) ) {
                 const auto *fallback_scenario = first_selectable_scenario( sorted_scens,
-                    scenario_sorter.cities_enabled );
+                                                scenario_sorter.cities_enabled );
                 reset_scenario( u, fallback_scenario );
                 points.init_from_options();
                 points.skill_points -= g->scen->point_cost();
@@ -3446,10 +3446,10 @@ tab_direction set_scenario( avatar &u, points_left &points,
             recalc_scens = true;
         } else if( action == "FILTER" ) {
             string_input_popup()
-                .title( _( "Search:" ) )
-                .width( 60 )
-                .description( _( "Search by scenario name." ) )
-                .edit( filterstring );
+            .title( _( "Search:" ) )
+            .width( 60 )
+            .description( _( "Search by scenario name." ) )
+            .edit( filterstring );
             recalc_scens = true;
         } else if( action == "QUIT" && query_yn( _( "Return to main menu?" ) ) ) {
             retval = tab_direction::QUIT;
@@ -3474,7 +3474,7 @@ static void draw_height( const catacurses::window &w_height, const avatar &you,
     mvwprintz( w_height, point_zero, highlight ? h_light_gray : c_light_gray, _( "Height:" ) );
     unsigned height_pos = 1 + utf8_width( _( "Height:" ) );
     mvwprintz( w_height, point( height_pos, 0 ), c_white, string_format( _( "%d cm" ),
-            you.base_height() ) );
+               you.base_height() ) );
     wnoutrefresh( w_height );
 }
 
@@ -3539,7 +3539,7 @@ tab_direction set_description( avatar &you, points_left &points )
         w_bionics = catacurses::newwin( std::max( 1, TERMY - 10 ), 30, point( 59, 9 ) );
         w_misc = catacurses::newwin( std::max( 1, TERMY - 10 ), 30, point( 90, 9 ) );
         w_gear = catacurses::newwin( std::max( 1, TERMY - 10 ), std::max( 1, TERMX - 122 ), point( 121,
-            9 ) );
+                                     9 ) );
 
         // Very bottom Row
         w_guide = catacurses::newwin( 6, std::max( 1, TERMX - 3 ), point( 2, TERMY - 7 ) );
@@ -3594,7 +3594,7 @@ tab_direction set_description( avatar &you, points_left &points )
     select_location.text = _( "Select a starting location." );
     int offset = 1;
     const std::string random_start_location_text = string_format( RANDOM_START_LOC_TEXT_TEMPLATE,
-        g->scen->start_location_targets_count() );
+            g->scen->start_location_targets_count() );
     uilist_entry entry_random_start_location( RANDOM_START_LOC_ENTRY, true, -1,
             random_start_location_text );
     select_location.entries.emplace_back( entry_random_start_location );
@@ -3710,7 +3710,7 @@ tab_direction set_description( avatar &you, points_left &points )
         }
 
         std::sort( current_bionics.begin(), current_bionics.end(), []( const bionic_id & a,
-                const bionic_id & b ) {
+        const bionic_id & b ) {
             return localized_compare( a->name.translated(), b->name.translated() );
         } );
 
@@ -4195,18 +4195,18 @@ tab_direction set_description( avatar &you, points_left &points )
             switch( current_selector ) {
                 case char_creation::NAME: {
                     popup.title( _( "Enter name.  Cancel to delete all." ) )
-                         .text( you.name )
-                         .only_digits( false );
+                    .text( you.name )
+                    .only_digits( false );
                     you.name = popup.query_string();
                     no_name_entered = you.name.empty();
                     break;
                 }
                 case char_creation::AGE: {
                     const std::string title = string_format( _( "Enter age in years.  Minimum %d, maximum %d" ),
-                        min_allowed_age, max_allowed_age );
+                                              min_allowed_age, max_allowed_age );
                     popup.title( title )
-                         .text( string_format( "%d", you.base_age() ) )
-                         .only_digits( true );
+                    .text( string_format( "%d", you.base_age() ) )
+                    .only_digits( true );
                     const int result = popup.query_int();
                     if( result != 0 ) {
                         you.set_base_age( clamp( result, min_allowed_age, max_allowed_age ) );
@@ -4215,8 +4215,8 @@ tab_direction set_description( avatar &you, points_left &points )
                 }
                 case char_creation::HEIGHT: {
                     popup.title( _( "Enter height in centimeters.  Minimum 145, maximum 200" ) )
-                         .text( string_format( "%d", you.base_height() ) )
-                         .only_digits( true );
+                    .text( string_format( "%d", you.base_height() ) )
+                    .only_digits( true );
                     const int result = popup.query_int();
                     if( result != 0 ) {
                         you.set_base_height( clamp( result, 145, 200 ) );
@@ -4404,7 +4404,7 @@ void reset_scenario( avatar &u, const scenario *scen )
     psorter.sort_by_points = true;
     const std::vector<profession_id> permitted = scen->permitted_professions();
     const profession_id &default_prof = *std::min_element( permitted.begin(), permitted.end(),
-        psorter );
+                                        psorter );
 
     const auto previous_hair_style = selected_cosmetic_trait( u, type_hair_style );
     const auto previous_hair_color = selected_cosmetic_trait( u, type_hair_color );

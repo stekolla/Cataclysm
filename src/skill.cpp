@@ -159,7 +159,7 @@ void SkillDisplayType::load( const JsonObject &jsobj )
                                      jsobj.has_string( "ident" ) ? jsobj.get_string( "ident" ) :
                                      jsobj.get_string( "id" ) );
     skillTypes.erase( std::remove_if( begin( skillTypes ),
-                                      end( skillTypes ), [&]( const SkillDisplayType & s ) {
+    end( skillTypes ), [&]( const SkillDisplayType & s ) {
         return s._ident == ident;
     } ), end( skillTypes ) );
 
@@ -433,7 +433,7 @@ bool SkillLevelMap::meets_skill_requirements( const std::map<skill_id, int> &req
         const item &context ) const
 {
     return std::all_of( req.begin(), req.end(),
-                        [this, &context]( const std::pair<skill_id, int> &pr ) {
+    [this, &context]( const std::pair<skill_id, int> &pr ) {
         return get_skill_level( pr.first, context ) >= pr.second;
     } );
 }

@@ -176,7 +176,7 @@ void WORLDINFO::load_options( JsonIn &jsin )
         jo.allow_omitted_members();
         const std::string name = opts.migrateOptionName( jo.get_string( "name" ) );
         const std::string value = opts.migrateOptionValue( jo.get_string( "name" ),
-            jo.get_string( "value" ) );
+                                  jo.get_string( "value" ) );
 
         if( opts.has_option( name ) && opts.get_option( name ).getPage() == "world_default" ) {
             WORLD_OPTIONS[ name ].setValue( value );
@@ -198,7 +198,7 @@ void WORLDINFO::load_legacy_options( std::istream &fin )
             // In 0.C some lines consisted of a space and nothing else
             const std::string name = opts.migrateOptionName( sLine.substr( 0, ipos ) );
             const std::string value = opts.migrateOptionValue( sLine.substr( 0, ipos ), sLine.substr( ipos + 1,
-                sLine.length() ) );
+                                      sLine.length() ) );
 
             if( ipos != 0 && opts.get_option( name ).getPage() == "world_default" ) {
                 WORLD_OPTIONS[name].setValue( value );
@@ -1177,7 +1177,7 @@ auto world::has_dimension_data( const std::string &dim_id ) -> bool
     }
 
     return ::dir_exist( info->folder_path() + "/" + dim_prefix ) ||
-           std::ranges::any_of( player_paths, [&]( const std::string & path ) {
+    std::ranges::any_of( player_paths, [&]( const std::string & path ) {
         return ::dir_exist( info->folder_path() + "/" + path + dim_prefix ) ||
                ::dir_exist( info->folder_path() + "/" + path + ".mm1/" + dim_prefix );
     } );

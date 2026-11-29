@@ -93,8 +93,8 @@ bool character_martial_arts::pick_style( const avatar &you )  // Style selection
 
     // Any other keys quit the menu
     const std::vector<matype_id> &selectable_styles = you.has_active_bionic(
-            bio_cqb ) ? bio_cqb_styles :
-        ma_styles;
+                bio_cqb ) ? bio_cqb_styles :
+            ma_styles;
 
     input_context ctxt( "MELEE_STYLE_PICKER" );
     ctxt.register_action( "SHOW_DESCRIPTION" );
@@ -210,7 +210,7 @@ void character_martial_arts::selected_style_check()
 std::string character_martial_arts::enumerate_known_styles( const itype_id &weap ) const
 {
     return enumerate_as_string( ma_styles.begin(), ma_styles.end(),
-                                [weap]( const matype_id & mid ) {
+    [weap]( const matype_id & mid ) {
         return mid->has_weapon( weap ) ? colorize( mid->name.translated(), c_cyan ) : std::string();
     } );
 }

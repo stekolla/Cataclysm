@@ -117,7 +117,7 @@ void game::extended_description( const tripoint_bub_ms &p )
                     const furn_id fid = m.furn( p );
                     if( display_mod_source ) {
                         const std::string mod_src = enumerate_as_string( fid->src.begin(),
-                            fid->src.end(), []( const std::pair<furn_str_id, mod_id> &source ) {
+                        fid->src.end(), []( const std::pair<furn_str_id, mod_id> &source ) {
                             return string_format( "'%s'", source.second->name() );
                         }, enumeration_conjunction::arrow );
                         desc = colorize( string_format( _( "\nOrigin: %s\n" ), mod_src ), c_light_blue );
@@ -135,7 +135,7 @@ void game::extended_description( const tripoint_bub_ms &p )
                     const ter_id tid = m.ter( p );
                     if( display_mod_source ) {
                         const std::string mod_src = enumerate_as_string( tid->src.begin(),
-                            tid->src.end(), []( const std::pair<ter_str_id, mod_id> &source ) {
+                        tid->src.end(), []( const std::pair<ter_str_id, mod_id> &source ) {
                             return string_format( "'%s'", source.second->name() );
                         }, enumeration_conjunction::arrow );
                         desc = colorize( string_format( _( "\nOrigin: %s\n" ), mod_src ), c_light_blue );
@@ -152,7 +152,7 @@ void game::extended_description( const tripoint_bub_ms &p )
         if( !signage.empty() ) {
             // NOLINTNEXTLINE(cata-text-style): the question mark does not end a sentence
             desc += u.has_trait( trait_ILLITERATE ) ? _( "\nSign: ???" ) : string_format( _( "\nSign: %s" ),
-                signage );
+                    signage );
         }
 
         werase( w_main );
@@ -184,7 +184,7 @@ std::string map_data_common_t::extended_description() const
     ss << "<color_light_gray>" << description << "</color>\n";
     ss << "--" << '\n';
     bool has_any_harvest = std::ranges::any_of( harvest_by_season,
-        []( const harvest_id & hv ) {
+    []( const harvest_id & hv ) {
         return !hv.obj().empty();
     } );
 
@@ -212,7 +212,7 @@ std::string map_data_common_t::extended_description() const
 
             // List the seasons first
             ss << enumerate_as_string( range.first, range.second,
-                                       []( const std::pair<harvest_id, season_type> &pr ) {
+            []( const std::pair<harvest_id, season_type> &pr ) {
                 if( pr.second == season_of_year( calendar::turn ) ) {
                     return "<good>" + calendar::name_season( pr.second ) + "</good>";
                 }

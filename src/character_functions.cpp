@@ -287,7 +287,7 @@ comfort_response_t base_comfort_value( const Character &who, const tripoint_bub_
     bool fungaloid_cosplay = who.has_trait( trait_M_SKIN3 );
     bool websleep = who.has_trait( trait_WEB_WALKER );
     bool webforce = who.has_trait( trait_THRESH_SPIDER ) && ( who.has_trait( trait_WEB_SPINNER ) ||
-        ( who.has_trait( trait_WEB_WEAVER ) ) );
+                    ( who.has_trait( trait_WEB_WEAVER ) ) );
     bool in_shell = who.has_active_mutation( trait_SHELL2 );
     bool watersleep = who.has_trait( trait_WATERSLEEP );
     bool music = who.has_active_item_with_action( "MP3_ON" );
@@ -520,7 +520,7 @@ bool roll_can_sleep( Character &who )
 bool can_interface_armor( const Character &who )
 {
     bool okay = std::any_of( who.my_bionics->begin(), who.my_bionics->end(),
-                             []( const bionic & b ) {
+    []( const bionic & b ) {
         return b.powered && b.info().has_flag( STATIC( flag_id( "BIONIC_ARMOR_INTERFACE" ) ) );
     } );
     return okay;
@@ -638,7 +638,7 @@ bool try_wield_contents( Character &who, item &container, item *internal_item, b
         std::vector<std::string> opts;
         std::vector<item *> container_contents = container.contents.all_items_top();
         std::ranges::transform( container_contents,
-                                std::back_inserter( opts ), []( const item * elem ) {
+        std::back_inserter( opts ), []( const item * elem ) {
             return elem->display_name();
         } );
         if( opts.size() > 1 ) {

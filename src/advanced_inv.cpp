@@ -229,10 +229,10 @@ void advanced_inventory::print_items( const advanced_inventory_pane &pane, bool 
         std::string volume_capacity = format_volume( g->u.volume_capacity() );
         // align right, so calculate formatted head length
         const std::string formatted_head = string_format( "%.1f/%.1f %s  %s/%s %s",
-            weight_carried, weight_capacity, weight_units(),
-            volume_carried,
-            volume_capacity,
-            volume_units_abbr() );
+                                           weight_carried, weight_capacity, weight_units(),
+                                           volume_carried,
+                                           volume_capacity,
+                                           volume_units_abbr() );
         const int hrightcol = columns - 1 - utf8_width( formatted_head );
         nc_color color = weight_carried > weight_capacity ? c_red : c_light_green;
         mvwprintz( window, point( hrightcol, 4 ), color, "%.1f", weight_carried );
@@ -339,7 +339,7 @@ void advanced_inventory::print_items( const advanced_inventory_pane &pane, bool 
             }
             if( stolen ) {
                 item_name = string_format( "%s %s", stolen_string, it.display_money( sitem.items.size(),
-                    charges_total ) );
+                                           charges_total ) );
             } else {
                 item_name = it.display_money( sitem.items.size(), charges_total );
             }
@@ -534,7 +534,7 @@ int advanced_inventory::print_header( advanced_inventory_pane &pane, aim_locatio
         bool in_vehicle = pane.in_vehicle() && squares[data_location].id == area && sel == area &&
                           area != AIM_ALL;
         bool all_brackets = area == AIM_ALL && ( data_location >= AIM_SOUTHWEST &&
-            data_location <= AIM_NORTHEAST );
+                            data_location <= AIM_NORTHEAST );
         nc_color bcolor = c_red;
         nc_color kcolor = c_red;
         if( squares[data_location].canputitems( pane.get_cur_item_ptr() ) ) {
@@ -947,11 +947,11 @@ bool advanced_inventory::move_all_items( bool nested_call )
 
             if( dpane.get_area() == AIM_INVENTORY ) {
                 std::vector<pickup::pick_drop_selection> targets = pickup::optimize_pickup( target_items,
-                    quantities );
+                        quantities );
                 g->u.assign_activity( std::make_unique<player_activity>( std::make_unique<pickup_activity_actor>(
-                            targets,
-                            panes[src].in_vehicle() ? std::nullopt : std::optional<tripoint_bub_ms>( g->u.bub_pos() )
-                        ) ) );
+                                          targets,
+                                          panes[src].in_vehicle() ? std::nullopt : std::optional<tripoint_bub_ms>( g->u.bub_pos() )
+                                      ) ) );
             } else {
                 g->u.assign_activity( std::make_unique<player_activity>
                                       ( std::make_unique<move_items_activity_actor>(
@@ -1166,11 +1166,11 @@ void advanced_inventory::start_activity( const aim_location destarea,
 
         if( destarea == AIM_INVENTORY ) {
             std::vector<pickup::pick_drop_selection> targets = pickup::optimize_pickup( target_items,
-                quantities );
+                    quantities );
             g->u.assign_activity( std::make_unique<player_activity>( std::make_unique<pickup_activity_actor>(
-                        targets,
-                        from_vehicle ? std::nullopt : std::optional<tripoint_bub_ms>( g->u.bub_pos() )
-                    ) ) );
+                                      targets,
+                                      from_vehicle ? std::nullopt : std::optional<tripoint_bub_ms>( g->u.bub_pos() )
+                                  ) ) );
         } else {
             // Stash the destination
             const tripoint_rel_ms relative_destination = squares[destarea].off;
@@ -1244,8 +1244,8 @@ bool advanced_inventory::action_move_item( advanced_inv_listitem *sitem,
 
             drop_locations to_move = { drop_location( *itm, amount_to_move ) };
             g->u.assign_activity( std::make_unique<player_activity>( std::make_unique<drop_activity_actor>
-                    ( g->u, to_move,
-                      !to_vehicle, squares[destarea].off ) ) );
+                                  ( g->u, to_move,
+                                    !to_vehicle, squares[destarea].off ) ) );
         }
         // exit so that the activity can be carried out
         exit = true;
@@ -1266,8 +1266,8 @@ bool advanced_inventory::action_move_item( advanced_inv_listitem *sitem,
         } else {
             drop_locations to_move = { drop_location( *itm, amount_to_move ) };
             g->u.assign_activity( std::make_unique<player_activity>( std::make_unique<drop_activity_actor>
-                    ( g->u, to_move,
-                      !to_vehicle, squares[destarea].off ) ) );
+                                  ( g->u, to_move,
+                                    !to_vehicle, squares[destarea].off ) ) );
         }
         // exit so that the activity can be carried out
         exit = true;
@@ -1364,8 +1364,8 @@ void advanced_inventory::display()
             constexpr int min_w_height = 10;
             const int min_w_width = FULL_SCREEN_WIDTH;
             const int max_w_width = get_option<bool>( "AIM_WIDTH" ) ? TERMX : std::max( 120,
-                TERMX - 2 * ( panel_manager::get_manager().get_width_right() +
-                              panel_manager::get_manager().get_width_left() ) );
+                                    TERMX - 2 * ( panel_manager::get_manager().get_width_right() +
+                                                  panel_manager::get_manager().get_width_left() ) );
 
             w_height = TERMY < min_w_height + head_height ? min_w_height : TERMY - head_height;
             w_width = TERMX < min_w_width ? min_w_width : TERMX > max_w_width ? max_w_width :
@@ -1381,9 +1381,9 @@ void advanced_inventory::display()
             minimap = catacurses::newwin( minimap_height, minimap_width,
                                           point( colstart + ( w_width - ( minimap_width + 1 ) ), headstart + 1 ) );
             panes[left].window = catacurses::newwin( w_height, w_width / 2, point( colstart,
-                headstart + head_height ) );
+                                 headstart + head_height ) );
             panes[right].window = catacurses::newwin( w_height, w_width / 2, point( colstart + w_width / 2,
-                headstart + head_height ) );
+                                  headstart + head_height ) );
 
             // 2 for the borders, 5 for the header stuff
             itemsPerPage = w_height - 2 - 5;
@@ -1440,8 +1440,8 @@ void advanced_inventory::display()
             inCategoryMode = !inCategoryMode;
         } else if( action == "ITEMS_DEFAULT" ) {
             for( side cside : {
-                left, right
-            } ) {
+                     left, right
+                 } ) {
                 auto &pane = panes[cside];
                 int i_location = cside == left ? save_state->saved_area : save_state->saved_area_right;
                 aim_location location = static_cast<aim_location>( i_location );
@@ -1745,7 +1745,7 @@ bool advanced_inventory::query_charges( aim_location destarea, const advanced_in
         const int cntmax = p.max_size - p.get_item_count();
         // For items counted by charges, adding it adds 0 items if something there stacks with it.
         const bool adds0 = by_charges && std::any_of( panes[dest].items.begin(), panes[dest].items.end(),
-            [&it]( const advanced_inv_listitem & li ) {
+        [&it]( const advanced_inv_listitem & li ) {
             return li.is_item_entry() && li.items.front()->stacks_with( it );
         } );
         if( cntmax <= 0 && !adds0 ) {

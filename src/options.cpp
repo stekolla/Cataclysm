@@ -355,7 +355,7 @@ auto parse_string_items( const JsonObject &jo ) -> std::vector<options_manager::
     auto result = std::vector<options_manager::id_and_option>();
     for( const JsonObject item_jo : jo.get_array( "items" ) ) {
         const auto label = read_translation_member( item_jo, "label",
-            no_translation( item_jo.get_string( "value" ) ) );
+                           no_translation( item_jo.get_string( "value" ) ) );
         result.emplace_back( item_jo.get_string( "value" ), label );
     }
     return result;
@@ -436,7 +436,7 @@ auto parse_option_definition( const JsonObject &jo ) -> option_definition
         option.default_float = static_cast<float>( jo.get_float( "default" ) );
         option.has_default_float_android = jo.has_float( "default_android" );
         option.default_float_android = static_cast<float>( jo.get_float( "default_android",
-            option.default_float ) );
+                                       option.default_float ) );
 #if defined(__ANDROID__)
         if( option.has_default_float_android ) {
             option.default_float = option.default_float_android;
@@ -558,7 +558,7 @@ auto options_manager::insert_page_item( Page &page, const PageItem &item ) -> vo
     }
 
     const auto group_range = std::find_if( page.items_.rbegin(),
-                                           page.items_.rend(), [&]( const PageItem & existing ) {
+    page.items_.rend(), [&]( const PageItem & existing ) {
         return existing.group == item.group;
     } );
     if( group_range == page.items_.rend() ) {
@@ -1114,7 +1114,7 @@ std::string options_manager::cOpt::getValueName() const
 {
     if( sType == "string_select" ) {
         const auto iter = std::ranges::find_if( vItems,
-                                                [&]( const id_and_option & e ) {
+        [&]( const id_and_option & e ) {
             return e.first == sSet;
         } );
         if( iter != vItems.end() ) {
@@ -1140,13 +1140,13 @@ std::string options_manager::cOpt::getDefaultText( const bool bTranslated ) cons
 {
     if( sType == "string_select" ) {
         const auto iter = std::ranges::find_if( vItems,
-                                                [this]( const id_and_option & elem ) {
+        [this]( const id_and_option & elem ) {
             return elem.first == sDefault;
         } );
         const std::string defaultName = iter == vItems.end() ? std::string() :
                                         bTranslated ? iter->second.translated() : iter->first;
         const std::string &sItems = enumerate_as_string( vItems.begin(), vItems.end(),
-            [bTranslated]( const id_and_option & elem ) {
+        [bTranslated]( const id_and_option & elem ) {
             return bTranslated ? elem.second.translated() : elem.first;
         }, enumeration_conjunction::none );
         return string_format( _( "Default: %s - Values: %s" ), defaultName, sItems );
@@ -1239,10 +1239,10 @@ void options_manager::cOpt::setNext()
     } else if( sType == "string_input" ) {
         int iMenuTextLength = utf8_width( _( sMenuText ) );
         string_input_popup()
-            .width( iMaxLength > 80 ? 80 : iMaxLength < iMenuTextLength ? iMenuTextLength : iMaxLength + 1 )
-            .description( _( sMenuText ) )
-            .max_length( iMaxLength )
-            .edit( sSet );
+        .width( iMaxLength > 80 ? 80 : iMaxLength < iMenuTextLength ? iMenuTextLength : iMaxLength + 1 )
+        .description( _( sMenuText ) )
+        .max_length( iMaxLength )
+        .edit( sSet );
 
     } else if( sType == "bool" ) {
         bSet = !bSet;
@@ -1435,7 +1435,7 @@ std::vector<options_manager::id_and_option> options_manager::load_tilesets_from(
     // Use local map as build_resource_list will clear the first parameter
     std::map<std::string, std::string> local_tilesets;
     auto tileset_names = build_resource_list( local_tilesets, "tileset", path,
-        PATH_INFO::tileset_conf() );
+                         PATH_INFO::tileset_conf() );
 
     // Copy found tilesets
     TILESETS.insert( local_tilesets.begin(), local_tilesets.end() );
@@ -1451,12 +1451,12 @@ std::vector<options_manager::id_and_option> options_manager::build_tilesets_list
 
     // Load from data directory
     std::vector<options_manager::id_and_option> data_tilesets = load_tilesets_from(
-            PATH_INFO::gfxdir() );
+                PATH_INFO::gfxdir() );
     result.insert( result.end(), data_tilesets.begin(), data_tilesets.end() );
 
     // Load from user directory
     std::vector<options_manager::id_and_option> user_tilesets = load_tilesets_from(
-            PATH_INFO::user_gfx() );
+                PATH_INFO::user_gfx() );
     for( const options_manager::id_and_option &id : user_tilesets ) {
         if( !std::ranges::contains( result, id ) ) {
             result.emplace_back( id );
@@ -1477,7 +1477,7 @@ std::vector<options_manager::id_and_option> options_manager::load_soundpack_from
     // build_resource_list will clear &resource_option - first param
     std::map<std::string, std::string> local_soundpacks;
     auto soundpack_names = build_resource_list( local_soundpacks, "soundpack", path,
-        PATH_INFO::soundpack_conf() );
+                           PATH_INFO::soundpack_conf() );
 
     // Copy over found soundpacks
     SOUNDPACKS.insert( local_soundpacks.begin(), local_soundpacks.end() );
@@ -1526,7 +1526,7 @@ void options_manager::Page::removeRepeatedEmptyLines()
 {
     const auto empty = [&]( const PageItem & it ) -> bool {
         return it.type == ItemType::BlankLine ||
-               ( it.type == ItemType::Option && get_options().get_option( it.data ).is_hidden() );
+        ( it.type == ItemType::Option && get_options().get_option( it.data ).is_hidden() );
     };
 
     while( !items_.empty() && empty( items_.front() ) ) {
@@ -1567,7 +1567,7 @@ auto options_manager::parse_option_definition_entry( const JsonObject &jo ) -> v
             return;
         }
         add_option_group( parsed.page, Group( parsed.id, parsed.title, parsed.desc ),
-                          []( const std::string & ) {} );
+        []( const std::string & ) {} );
         return;
     }
     if( type == option_type ) {
@@ -1620,11 +1620,11 @@ auto options_manager::parse_option_definition_entry( const JsonObject &jo ) -> v
                  parsed.items, parsed.default_string, parsed.hide );
         } else if( parsed.stype == "int_map" ) {
             const auto int_items = parsed.int_map_items
-                                   | std::views::transform( []( const int_map_item_definition & item ) {
+            | std::views::transform( []( const int_map_item_definition & item ) {
                 return std::tuple<int, std::string>( item.value,
                                                      std::string( item.label.debug_get_raw() ) );
             } )
-                                   | std::ranges::to<std::vector>();
+            | std::ranges::to<std::vector>();
             add( parsed.name, parsed.page, std::string( parsed.menu_text.debug_get_raw() ),
                  std::string( parsed.tooltip.debug_get_raw() ),
                  int_items, parsed.default_int, parsed.default_int, parsed.hide, parsed.verbose );
@@ -1780,13 +1780,13 @@ void options_manager::add_options_interface()
     add_empty_line();
 
     add( "HEALTH_STYLE", interface, translate_marker( "Health Display Style" ),
-         translate_marker( "Switch health-related display styling such as HP and hunger" ), {
+    translate_marker( "Switch health-related display styling such as HP and hunger" ), {
         {"number", translate_marker( "Numerical" ) },
         {"bar", to_translation( "health display style", "Bar" ) },
         {"bar_alt", translate_marker( "Bar (Alt)" ) },
         {"bar_ascii", translate_marker( "Bar (Old)" ) },
     },
-         "bar" );
+    "bar" );
 
     add_empty_line();
 
@@ -1806,13 +1806,13 @@ void options_manager::add_options_interface()
     add( "USE_CELSIUS", interface, translate_marker( "Temperature units" ),
          translate_marker( "Switch between Celsius, Fahrenheit and Kelvin." ),
     { { "celsius", translate_marker( "Celsius" ) }, { "fahrenheit", translate_marker( "Fahrenheit" ) }, { "kelvin", translate_marker( "Kelvin" ) } },
-         "fahrenheit"
+    "fahrenheit"
        );
 
     add( "USE_METRIC_SPEEDS", interface, translate_marker( "Speed units" ),
          translate_marker( "Switch between km/h, mph and tiles/turn." ),
     { { "km/h", translate_marker( "km/h" ) }, { "mph", translate_marker( "mph" ) }, { "t/t", translate_marker( "tiles/turn" ) } },
-         "mph"
+    "mph"
        );
 
     add( "USE_METRIC_WEIGHTS", interface, translate_marker( "Mass units" ),
@@ -1823,16 +1823,16 @@ void options_manager::add_options_interface()
     add( "VOLUME_UNITS", interface, translate_marker( "Volume units" ),
          translate_marker( "Switch between the Liter ( L ), Cup ( c ), or Quart ( qt )." ),
     {  { "l", translate_marker( "Liter" ) }, { "c", translate_marker( "Cup" ) }, { "qt", translate_marker( "Quart" ) } },
-         "l"
+    "l"
        );
     add( "DISTANCE_UNITS", interface, translate_marker( "Distance units" ),
          translate_marker( "Metric or Imperial" ),
     { { "metric", translate_marker( "Metric" ) }, { "imperial", translate_marker( "Imperial" ) } },
-         "metric" );
+    "metric" );
     add( "SOUND_DISPLAY_TYPE", interface, translate_marker( "Sound Display Type" ),
          translate_marker( "Switch between decibles, relative decibels, and rough tile distance." ),
     {  { "decibels", translate_marker( "Decibels" ) }, { "relative_decibels", translate_marker( "Relative Decibels" ) }, { "tiles", translate_marker( "Rough Tiles" ) } },
-         "tiles"
+    "tiles"
        );
 
     add(
@@ -1841,7 +1841,7 @@ void options_manager::add_options_interface()
         translate_marker( "Overmap coordinates format" ),
         translate_marker( "Are overmap coordinates displayed using absolute format like 338, 416 or subdivided into two components like 1'158, 2'56?" ),
     { { "subdivided", translate_marker( "Subdivided" ) }, { "absolute", translate_marker( "Absolute" ) } },
-        "absolute"
+    "absolute"
     );
 
     add( "24_HOUR", interface, translate_marker( "Time format" ),
@@ -1853,7 +1853,7 @@ void options_manager::add_options_interface()
         //~ 24h time, e.g.  23:59
         { "24h", translate_marker( "24h" ) }
     },
-         "12h" );
+    "12h" );
 
     add_empty_line();
 
@@ -1956,8 +1956,8 @@ void options_manager::add_options_interface()
          * `Ctrl` + `Cursor Right` -> `1` = `Move Southwest`.
 
          */
-         translate_marker( "Allows diagonal movement with cursor keys using CTRL and SHIFT modifiers.  Diagonal movement action keys are taken from keybindings, so you need these to be configured." ), { { "none", translate_marker( "None" ) }, { "mode1", translate_marker( "Mode 1: Numpad Emulation" ) }, { "mode2", translate_marker( "Mode 2: CW/CCW" ) }, { "mode3", translate_marker( "Mode 3: L/R Tilt" ) } },
-         "none", COPT_CURSES_HIDE );
+    translate_marker( "Allows diagonal movement with cursor keys using CTRL and SHIFT modifiers.  Diagonal movement action keys are taken from keybindings, so you need these to be configured." ), { { "none", translate_marker( "None" ) }, { "mode1", translate_marker( "Mode 1: Numpad Emulation" ) }, { "mode2", translate_marker( "Mode 2: CW/CCW" ) }, { "mode3", translate_marker( "Mode 3: L/R Tilt" ) } },
+    "none", COPT_CURSES_HIDE );
 
 
     add( "SUGGEST_AUTOWALK_STAIRCASE", interface, translate_marker( "Suggest autowalk to staircases" ),
@@ -2004,7 +2004,7 @@ void options_manager::add_options_interface()
          translate_marker( "Where new log messages should show." ),
          //~ sidebar/message log flow direction
     { { "new_top", translate_marker( "Top" ) }, { "new_bottom", translate_marker( "Bottom" ) } },
-         "new_bottom"
+    "new_bottom"
        );
 
     add( "MESSAGE_TTL", interface, translate_marker( "Sidebar log message display duration" ),
@@ -2031,13 +2031,13 @@ void options_manager::add_options_interface()
     add( "LOOKAROUND_POSITION", interface, translate_marker( "Look around position" ),
          translate_marker( "Switch between look around panel being left or right." ),
     { { "left", translate_marker( "Left" ) }, { "right", translate_marker( "Right" ) } },
-         "right"
+    "right"
        );
 
     add( "PICKUP_POSITION", interface, translate_marker( "Pickup position" ),
          translate_marker( "Switch between pickup panel being left, right, or overlapping the sidebar." ),
     { { "left", translate_marker( "Left" ) }, { "right", translate_marker( "Right" ) }, { "overlapping", translate_marker( "Overlapping" ) } },
-         "left"
+    "left"
        );
 
     add( "ACCURACY_DISPLAY", interface, translate_marker( "Aim window display style" ),
@@ -2049,7 +2049,7 @@ void options_manager::add_options_interface()
     add( "MORALE_STYLE", interface, translate_marker( "Morale style" ),
          translate_marker( "Morale display style in sidebar." ),
     { { "vertical", translate_marker( "Vertical" ) }, { "horizontal", translate_marker( "Horizontal" ) } },
-         "Vertical"
+    "Vertical"
        );
 
     add( "AIM_WIDTH", interface, translate_marker( "Full screen Advanced Inventory Manager" ),
@@ -2087,17 +2087,17 @@ void options_manager::add_options_interface()
     add( "SHIFT_LIST_ITEM_VIEW", interface, translate_marker( "Shift list item view" ),
          translate_marker( "Centered or to edge, shift the view toward the selected item if it is outside of your current viewport." ),
     { { "false", translate_marker( "False" ) }, { "centered", translate_marker( "Centered" ) }, { "edge", translate_marker( "To edge" ) } },
-         "centered"
+    "centered"
        );
 
     add( "AUTO_INV_ASSIGN", interface, translate_marker( "Auto inventory letters" ),
          translate_marker( "Enabled: automatically assign letters to any carried items that lack them.  Disabled: do not auto-assign letters.  "
-                           "Favorites: only auto-assign letters to favorited items." ), {
+    "Favorites: only auto-assign letters to favorited items." ), {
         { "disabled", translate_marker( "Disabled" ) },
         { "enabled", translate_marker( "Enabled" ) },
         { "favorites", translate_marker( "Favorites" ) }
     },
-         "favorites" );
+    "favorites" );
 
     add( "ITEM_HEALTH_BAR", interface, translate_marker( "Show item health bars" ),
          // NOLINTNEXTLINE(cata-text-style): one space after "etc."
@@ -2142,16 +2142,16 @@ void options_manager::add_options_interface()
         //~ hide mouse cursor when keyboard is used
         { "hidekb", translate_marker( "HideKB" ) }
     },
-         "show", COPT_CURSES_HIDE );
+    "show", COPT_CURSES_HIDE );
 
     add( "EDGE_SCROLL", interface, translate_marker( "Edge scrolling" ),
-         translate_marker( "Edge scrolling with the mouse." ), {
+    translate_marker( "Edge scrolling with the mouse." ), {
         std::make_tuple( -1, translate_marker( "Disabled" ) ),
         std::make_tuple( 100, translate_marker( "Slow" ) ),
         std::make_tuple( 30, translate_marker( "Normal" ) ),
         std::make_tuple( 10, translate_marker( "Fast" ) )
     },
-         30, 30, COPT_CURSES_HIDE );
+    30, 30, COPT_CURSES_HIDE );
 
 }
 
@@ -2225,7 +2225,7 @@ void options_manager::add_options_graphics()
        );
 
     add( "NIGHT_VISION_DEFAULT_COLOR", graphics, translate_marker( "Night Vision Default Colors" ),
-         translate_marker( "Choose from default night vision colors." ), {
+    translate_marker( "Choose from default night vision colors." ), {
         { "#2eab01", translate_marker( "Green" ) },
         { "#ff141c", to_translation( "color", "Red" ) },
         { "#888888", translate_marker( "Gray" ) },
@@ -2239,7 +2239,7 @@ void options_manager::add_options_graphics()
 
     add( "ENHANCED_NIGHT_VISION_DEFAULT_COLOR", graphics,
          translate_marker( "Enhanced Night Vision Default Colors" ),
-         translate_marker( "Choose from default night vision colors." ), {
+    translate_marker( "Choose from default night vision colors." ), {
         { "#6cf5e7", translate_marker( "White Phosphor" ) },
         { "#33e84e", translate_marker( "Green Phosphor" ) },
         { "#888888", translate_marker( "Gray" ) },
@@ -2269,7 +2269,7 @@ void options_manager::add_options_graphics()
 #if defined(TILES)
     add_option_group( graphics, Group( "font_params", to_translation( "Font settings" ),
                                        to_translation( "Font display settings.  To change font type or source file, edit fonts.json in config directory." ) ),
-                      [&]( auto & page_id ) {
+    [&]( auto & page_id ) {
         add( "USE_DRAW_ASCII_LINES_ROUTINE", page_id, translate_marker( "SDL ASCII lines" ),
              translate_marker( "Use SDL ASCII line drawing routine instead of Unicode Line Drawing characters.  Use this option when your selected font doesn't contain necessary glyphs." ),
              true, COPT_CURSES_HIDE );
@@ -2376,7 +2376,7 @@ void options_manager::add_options_graphics()
     add_empty_line();
 
     add( "MEMORY_MAP_MODE", graphics, translate_marker( "Memory map drawing mode" ),
-         translate_marker( "Specified the mode in which the memory map is drawn." ), {
+    translate_marker( "Specified the mode in which the memory map is drawn." ), {
         { "color_pixel_darken", translate_marker( "Darkened" ) },
         { "color_pixel_sepia", translate_marker( "Sepia" ) }
     }, "color_pixel_sepia", COPT_CURSES_HIDE
@@ -2407,7 +2407,7 @@ void options_manager::add_options_graphics()
        );
 
     add( "PIXEL_MINIMAP_MODE", graphics, translate_marker( "Pixel minimap drawing mode" ),
-         translate_marker( "Specified the mode in which the minimap drawn." ), {
+    translate_marker( "Specified the mode in which the minimap drawn." ), {
         { "solid", translate_marker( "Solid" ) },
         { "squares", translate_marker( "Squares" ) },
         { "dots", translate_marker( "Dots" ) }
@@ -2482,7 +2482,7 @@ void options_manager::add_options_graphics()
     add( "FULLSCREEN", graphics, translate_marker( "Fullscreen" ),
          translate_marker( "Starts Cataclysm in one of the fullscreen modes.  Requires restart." ),
     { { "no", translate_marker( "No" ) }, { "maximized", translate_marker( "Maximized" ) }, { "fullscreen", translate_marker( "Fullscreen" ) }, { "windowedbl", translate_marker( "Windowed borderless" ) } },
-         default_fullscreen, COPT_CURSES_HIDE
+    default_fullscreen, COPT_CURSES_HIDE
        );
 
     add( "MINIMIZE_ON_FOCUS_LOSS", graphics,
@@ -2494,8 +2494,8 @@ void options_manager::add_options_graphics()
 #   if !defined(TILES)
     // No renderer selection in non-TILES mode
     add( "RENDERER", graphics, translate_marker( "Renderer" ),
-         translate_marker( "Set which renderer to use.  Requires restart." ),   {   { "software", translate_marker( "software" ) } },
-         "software", COPT_CURSES_HIDE );
+    translate_marker( "Set which renderer to use.  Requires restart." ),   {   { "software", translate_marker( "software" ) } },
+    "software", COPT_CURSES_HIDE );
 #   else
     std::vector<options_manager::id_and_option> renderer_list = cata_tiles::build_renderer_list();
 #       if defined(__EMSCRIPTEN__)
@@ -2533,7 +2533,7 @@ void options_manager::add_options_graphics()
         { "on", translate_marker( "Enable" ) },
         { "off", translate_marker( "Disable" ) }
     },
-         "auto" );
+    "auto" );
 #endif
 
 #if defined(SDL_HINT_RENDER_BATCHING)
@@ -2567,12 +2567,12 @@ void options_manager::add_options_graphics()
 
 #if !defined(__ANDROID__)
     add( "SCALING_FACTOR", graphics, translate_marker( "Display scaling factor" ),
-         translate_marker( "Factor by which to scale the game display, 1x means no scaling.  Requires restart." ), {
+    translate_marker( "Factor by which to scale the game display, 1x means no scaling.  Requires restart." ), {
         { "1", translate_marker( "1x" ) },
         { "2", translate_marker( "2x" ) },
         { "4", translate_marker( "4x" ) }
     },
-         "1", COPT_CURSES_HIDE );
+    "1", COPT_CURSES_HIDE );
 #endif
 
 #if defined(CATA_SDL) && !defined(__EMSCRIPTEN__)
@@ -2585,7 +2585,7 @@ void options_manager::add_options_graphics()
         { "cpu", translate_marker( "CPU compute" ) },
         { "gpu_software", translate_marker( "Software GPU (debug)" ) }
     },
-         "auto" );
+    "auto" );
 #endif
 
 }
@@ -2633,7 +2633,7 @@ void options_manager::add_options_debug()
 
     add_option_group( debug, Group( "debug_log", to_translation( "Logging" ),
                                     to_translation( "Configure debug.log verbosity." ) ),
-                      [&]( auto & page_id ) {
+    [&]( auto & page_id ) {
         for( const debug_log_level &e : debug_log_levels ) {
             add( e.opt_id, page_id, e.opt_name, e.opt_descr, e.opt_default );
         }
@@ -2691,7 +2691,7 @@ void options_manager::add_options_debug()
         { "intcap", translate_marker( "IntCap" ) },
         { "off", translate_marker( "Off" ) }
     },
-         "off" );
+    "off" );
 
     add_empty_line();
 
@@ -2763,7 +2763,7 @@ void options_manager::add_options_world_default()
     add_empty_line();
 
     add( "WORLD_END", world_default, translate_marker( "World end handling" ),
-         translate_marker( "Handling of game world when last character dies." ), {
+    translate_marker( "Handling of game world when last character dies." ), {
         { "reset", translate_marker( "Reset" ) }, { "delete", translate_marker( "Delete" ) },
         { "query", translate_marker( "Query" ) }, { "keep", translate_marker( "Keep" ) }
     }, "reset"
@@ -2876,7 +2876,7 @@ void options_manager::add_options_world_default()
     add_option_group( world_default, Group( "skill_buff_category",
                                             to_translation( "Enabled Skill Buffs" ),
                                             to_translation( "Enable or disable major skill buffs" ) ),
-                      [&]( const std::string & page_id ) {
+    [&]( const std::string & page_id ) {
         add( "cooking_kcal_buff", page_id,
              translate_marker( "Cooking Calories Buff" ),
              translate_marker( "Include the scaling calories from cooking buff?" ),
@@ -2960,7 +2960,7 @@ void options_manager::add_options_world_default()
     add_option_group( world_default, Group( "item_category_spawn_rate",
                                             to_translation( "Item category scaling factors" ),
                                             to_translation( "Spawn rate for item categories. For map generation: values ≤ 1.0 represent a chance to spawn, >1.0 means extra spawns. For monster drops: values >1.0 increase spawn probability (capped at 100%). Set to 0.0 to disable spawning items from that category." ) ),
-                      [&]( const std::string & page_id ) {
+    [&]( const std::string & page_id ) {
         for( const auto &opt : item_category_options ) {
             add( std::string( "SPAWN_RATE_" ) + opt.id_suffix, page_id, opt.name, opt.description,
                  0.0, 20.0, 1.0, 0.01 );
@@ -3011,7 +3011,7 @@ void options_manager::add_options_world_default()
     add_option_group( world_default, Group( "time_scaling",
                                             to_translation( "Time Scaling" ),
                                             to_translation( "Configure experimental calendar and action-rate scaling." ) ),
-                      [&]( const std::string & page_id ) {
+    [&]( const std::string & page_id ) {
         for( const auto &option : time_scale_options ) {
             add( option.id, page_id, option.name, option.description,
                  1, time_scale_max_percent, 100, COPT_NO_HIDE, "%i%%" );
@@ -3136,7 +3136,7 @@ void options_manager::add_options_world_default()
     add( "STARTING_NPC", world_default, translate_marker( "Starting NPCs spawn" ),
          translate_marker( "Determines whether starting NPCs should spawn, and if they do, how exactly." ),
     { { "never", translate_marker( "Never" ) }, { "always", translate_marker( "Always" ) }, { "scenario", translate_marker( "Scenario-based" ) } },
-         "scenario"
+    "scenario"
        );
 
     get_option( "STARTING_NPC" ).setPrerequisite( "STATIC_NPC" );
@@ -3160,21 +3160,21 @@ void options_manager::add_options_world_default()
                            "'Off' unloads normally. 'None' keeps loaded but frozen for fast travel. "
                            "'Minimal' simulates fields only (fire, gas). "
                            "'Moderate' adds vehicle systems (solar charging). "
-                           "'Full' simulates everything including off-screen combat." ), {
+    "'Full' simulates everything including off-screen combat." ), {
         { "off", translate_marker( "Off" ) },
         { "none", translate_marker( "None (Fast Travel)" ) },
         { "minimal", translate_marker( "Minimal (Fields)" ) },
         { "moderate", translate_marker( "Moderate (Fields + Vehicles)" ) },
         { "full", translate_marker( "Full (Everything)" ) }
     },
-         "off" );
+    "off" );
 
     add_empty_line();
 
     add( "CHARACTER_POINT_POOLS", world_default, translate_marker( "Character point pools" ),
          translate_marker( "Allowed point pools for character generation." ),
     { { "any", translate_marker( "Any" ) }, { "multi_pool", translate_marker( "Multi-pool only" ) }, { "no_freeform", translate_marker( "No freeform" ) } },
-         "any"
+    "any"
        );
 
     add( "ENFORCE_PROFESSION_AGE_RANGE", world_default,
@@ -3606,8 +3606,8 @@ std::string options_manager::show( bool ingame, const bool world_options_only,
     // temporary alias so the code below does not need to be changed
     options_container &OPTIONS = options;
     options_container &ACTIVE_WORLD_OPTIONS = world_options.has_value() ?
-        *world_options.value() :
-        OPTIONS;
+            *world_options.value() :
+            OPTIONS;
 
     if( !world_options_only ) {
         refresh_title_screen_option();
@@ -3736,7 +3736,7 @@ std::string options_manager::show( bool ingame, const bool world_options_only,
 
         // Format name & value strings for given entry
         const auto fmt_name_value = [&]( const PageItem & it, bool is_selected )
-                                    -> std::pair<string_col, string_col> {
+        -> std::pair<string_col, string_col> {
             const auto in_group_prefix = "  ";
             switch( it.type )
             {
@@ -4139,7 +4139,7 @@ void options_manager::deserialize( JsonIn &jsin )
 
         const std::string name = migrateOptionName( joOptions.get_string( "name" ) );
         const std::string value = migrateOptionValue( joOptions.get_string( "name" ),
-            joOptions.get_string( "value" ) );
+                                  joOptions.get_string( "value" ) );
 
         add_retry( name, value );
         options[ name ].setValue( value );
@@ -4263,8 +4263,8 @@ void options_manager::cache_to_globals()
     merge_comestible_mode = ( [] {
         const auto opt = ::get_option<std::string>( "MERGE_COMESTIBLES" );
         return opt == "legacy" ? merge_comestible_t::merge_legacy
-               : opt == "liquid" ? merge_comestible_t::merge_liquid
-               : merge_comestible_t::merge_all;
+        : opt == "liquid" ? merge_comestible_t::merge_liquid
+        : merge_comestible_t::merge_all;
     } )();
 
     similarity_threshold = ::get_option<float>( "MERGE_COMESTIBLES_THRESHOLD" );
