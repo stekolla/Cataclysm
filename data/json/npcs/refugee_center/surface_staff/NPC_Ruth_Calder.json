@@ -2,7 +2,7 @@
   {
     "type": "npc",
     "id": "evac_broker",
-    "//": "Appears in the refugee center as a bulk trader.  Promotes production of nonperishable food.",
+    "//": "See: NPC_Ruth_Calder.md",
     "name_unique": "Ruth Calder",
     "name_suffix": "Quartermaster",
     "gender": "female",
@@ -134,7 +134,7 @@
     "type": "talk_topic",
     "id": "TALK_FREE_MERCHANT_STOCKS_NEW",
     "dynamic_line": {
-      "gendered_line": "Ruth Calder.  I'm the quartermaster.  I oversee the food stocks for the center.  There was significant looting during the panic when we first arrived so most of our food was carried away.  I manage what we have left and do everything I can to increase our supplies.  We've got a few growing sources of fresh meats and vegetables, so I prioritize non-perishable food, such as cornmeal, jerky, and fruit wine.",
+      "gendered_line": "Ruth Calder. I'm the quartermaster. I look after the food stocks here. We lost a lot of supplies in the confusion when we first arrived. We've had some fresh meat and vegetables coming in, but what I really need is food we can keep: cornmeal, jerky, fruit wine, things like that.",
       "relevant_genders": [ "npc" ]
     },
     "responses": [
@@ -148,7 +148,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_FREE_MERCHANT_STOCKS_WHY",
-    "dynamic_line": "All three are easy to locally produce in significant quantities and are non-perishable.  We have a local farmer or two and a few hunter types that have been making attempts to provide us with the nutritious supplies.  We do always need more suppliers though.  I buy the foods we can keep in bulk, at regular rates in Merch.  I carry any fraction of a Merch over to your next sale.  For general trade or leads on other food production work, ask the Merchant up front.  The folks at Tacoma Ranch are building up their food supply, too.",
+    "dynamic_line": "They keep, and people can make them from things they find or produce around here. We've had a little help from local farmers and hunters, but we still need more suppliers. I buy the foods we can store at regular rates in Merch and carry any fraction over to your next sale. For general trade or leads on other food production work, ask Owen up front. The folks at Tacoma Ranch are still building up their food supply, too.",
     "responses": [
       { "text": "Are you looking to buy anything else?", "topic": "TALK_FREE_MERCHANT_STOCKS_ALL" },
       { "text": "Very well… let's talk about something else.", "topic": "TALK_NONE" }
@@ -182,14 +182,14 @@
       "type": "general",
       "context": "recruit",
       "value": "yes",
-      "yes": "I do.  I don't know what you did to convince them to move out, but our supply chain and I both thank you.  I hope it wasn't too unseemly.",
-      "no": "Even once we got things sorted out, there weren't enough beds for everyone, and definitely not enough supplies.  These are harsh times.  We're doing what we can for those folks… at least they've got shelter."
+      "yes": "That should take a little pressure off our supplies. I hope they've found somewhere safe.",
+      "no": "There weren't enough beds or supplies when they arrived. We've been letting them stay by the entrance. It's not a good arrangement, but we haven't found a better one."
     }
   },
   {
     "type": "talk_topic",
     "id": "TALK_FREE_MERCHANT_STOCKS_SEALED1",
-    "dynamic_line": "Well, there's the downstairs section, we can't fit more people down there so it's out of bounds.  Then there's the second bay that we were using as a staging area at first.  Things went… wrong.  I hear the security chief is offering a reward to clear it out, if you're feeling suicidal.",
+    "dynamic_line": "The downstairs section is off limits. There isn't enough room down there as it is. The second bay was a staging area when we first arrived. Things went wrong in there, and we had to seal it. Milton's looking for someone to clear it.",
     "responses": [ { "text": "What went wrong with your staging area?", "topic": "TALK_FREE_MERCHANT_STOCKS_SEALED1wrong" } ]
   },
   {
@@ -204,12 +204,27 @@
   {
     "type": "talk_topic",
     "id": "TALK_FREE_MERCHANT_STOCKS_SEALED2",
-    "dynamic_line": "Thank you for that.  We don't have any immediate plans for the area.  Once it's cleaned up I suppose we'll let the people living up here decide what to do with it."
+    "dynamic_line": {
+      "u_has_var": "Boris_mission_2",
+      "type": "mission",
+      "context": "completed",
+      "value": "yes",
+      "yes": "Boris has what he needs to start setting up a workshop. We'll see what else we can do with the space.",
+      "no": {
+        "u_has_var": "Boris_mission_1",
+        "type": "mission",
+        "context": "completed",
+        "value": "yes",
+        "yes": "Boris has a crew lined up to clean it. He's hoping to make some room to work in there.",
+        "no": "I'm glad you cleared it. It still needs a good deal of cleaning before anyone can use it. I expect the people living up here will have some ideas about what to do with the space."
+      }
+    },
+    "responses": [ { "text": "What happened in there originally?", "topic": "TALK_FREE_MERCHANT_STOCKS_SEALED1wrong" } ]
   },
   {
     "id": "TALK_FREE_MERCHANT_STOCKS_RANCH",
     "type": "talk_topic",
-    "dynamic_line": "I'm so glad we've got that up and running.  One of the people evacuated here had a connection to a functioning ranch, and we got him and a crew out there as quickly as we were able.  We're hoping they'll be able to supply us in enough foodstuffs to make this place self-sufficient and even to trade with other communities as they arise."
+    "dynamic_line": "One of the people evacuated here had a connection to a working ranch, and we helped get him and a crew out there. If they can get it producing reliably, it'll make a real difference to our food supply. I'm not counting on a harvest until they've got one to send us."
   },
   {
     "id": "TALK_FREE_MERCHANT_STOCKS_Boris_Mission_1",
@@ -284,15 +299,15 @@
     "origins": [ "ORIGIN_SECONDARY" ],
     "followup": "MISSION_BROKER_1",
     "dialogue": {
-      "describe": "We need help…",
+      "describe": "We need jars to start preserving food.",
       "offer": "While we've managed to secure day to day food supplies, it's very much hand to mouth.  Our reserves would barely last a few days if something kept our people locked in.  We need a stockpile to avoid that.  We have a bit of meat and vegetables coming in, and we need a way to make them last.  Some of our people know enough about food canning that if we had a good stock of canning jars, we could make pickles and canned meats to get us set for the winter.  Bring me twenty-five half-liter glass jars to get us started and I'll pay you 20 Merch.",
       "accepted": "It'll take a load off my shoulders if I can finally stop worrying about this.",
       "rejected": "We'll hold for the moment, but I'll get an ulcer if I have to keep worrying.  If you reconsider let me know.",
       "advice": "Grocery stores, house kitchens, there's plenty of places to look.",
       "inquire": "How is the search going?",
       "success": "That's one less thing to worry about.  Glad to have someone like you on our side.  Here's your 20 Merch.",
-      "success_lie": "What good does this do us?",
-      "failure": "It was a lost cause anyways…"
+      "success_lie": "I still need those jars.",
+      "failure": "I'll see if I can find another source of jars."
     }
   },
   {
@@ -313,14 +328,14 @@
     },
     "origins": [ "ORIGIN_SECONDARY" ],
     "dialogue": {
-      "describe": "I do have some work for you.",
+      "describe": "We need some larger jars for the food stores.",
       "offer": "The jars you brought will get us started with canning.  We could use some larger jars for things we put up in bulk, though.  Can you bring me twenty large three-liter jars?  I'll pay you 25 Merch.",
       "accepted": "Thank you.  Once we get a cottage industry set up with some of our inhabitants, I'll be able to start buying these from you and other scavengers in smaller lots.  This should be enough to test out our equipment.",
       "rejected": "Oh well.  I'll see if I can find another supplier, thanks.",
       "advice": "Grocery stores, house kitchens, there's plenty of places to look.",
       "inquire": "How is the search going?",
       "success": "Here's your 25 Merch.  We've got what we need to keep the canning operation going now.  I'll buy spare jars in small batches.  If you're looking for more work growing or putting up food, ask the Merchant up front about Tacoma Ranch.",
-      "success_lie": "What good does this do us?",
+      "success_lie": "I need the large jars, not the small ones.",
       "failure": "I wonder where all the jars went…"
     }
   },
@@ -335,7 +350,7 @@
         "topic": "TALK_FREE_MERCHANT_STOCKS_FMCN"
       },
       { "text": "The refugees stuck up here seem a bit disgruntled.", "topic": "TALK_FREE_MERCHANT_STOCKS_REFUGEES" },
-      { "text": "Do you know about those beggars in the lobby?", "topic": "TALK_FREE_MERCHANT_STOCKS_BEGGARS" },
+      { "text": "What about the people living in the lobby?", "topic": "TALK_FREE_MERCHANT_STOCKS_BEGGARS" },
       {
         "text": "What's the deal with the closed-off areas of the building?",
         "topic": "TALK_FREE_MERCHANT_STOCKS_SEALED1",

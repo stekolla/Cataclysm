@@ -2,6 +2,7 @@
   {
     "type": "npc",
     "id": "evac_maintenance_lead",
+    "//": "See: NPC_Mara_Velez.md",
     "name_unique": "Mara Velez",
     "name_suffix": "Maintenance Lead",
     "gender": "female",
@@ -194,15 +195,15 @@
       ]
     },
     "dialogue": {
-      "describe": "We need help…",
+      "describe": "I'd like to put some solar panels on the roof.",
       "offer": "Our power comes from RTGs, and we can't run generators underground.  We've got plenty of space on the roof, though.  Bring me ten solar panels and I can hook them up to cover some of what we use.  The center can pay you 60 Certified Notes.",
-      "accepted": "If you can do this for us our survival options would vastly increase.",
+      "accepted": "I'll work out where to run the cables while you're looking for the panels.",
       "rejected": "Let me know if you change your mind.  I still have to figure out where to run the cables.",
       "advice": "Solar panels are pretty common on electric cars and on rooftops.",
       "inquire": "How is the search going?",
       "success": "You got them!  I'll get these up on the roof.  Here's what the center owes you.  If you're looking for another engineering project, talk to Jenny Forcette.",
-      "success_lie": "What good does this do us?",
-      "failure": "It was a lost cause anyways…"
+      "success_lie": "I need all ten panels for this setup.",
+      "failure": "We'll have to keep making do with the power we've got."
     }
   }
 ]

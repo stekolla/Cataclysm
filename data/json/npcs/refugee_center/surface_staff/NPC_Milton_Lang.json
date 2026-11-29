@@ -2,6 +2,7 @@
   {
     "type": "npc",
     "id": "evac_security_chief",
+    "//": "See: NPC_Milton_Lang.md",
     "name_unique": "Milton Lang",
     "name_suffix": "Security Chief",
     "gender": "male",
@@ -20,13 +21,13 @@
       "type": "mission",
       "context": "flag",
       "value": "yes",
-      "yes": "The approach is safer now.  Traders can get to our doors without passing that pack.  For bigger threats farther out, talk to the Old Guard representative.",
+      "yes": "The approach has been quieter lately. What do you need?",
       "no": {
         "u_has_var": "FMShopkeep_Mission1",
         "type": "mission",
         "context": "flag",
         "value": "yes",
-        "yes": "Milton Lang.  I run security for the center.  We've got the back bay under control.  What do you need?",
+        "yes": "We've got the back bay under control. What can I do for you?",
         "no": "Milton Lang.  I run security for the center.  Keep civil and stay out of the sealed bay unless we have business there."
       }
     },
@@ -115,15 +116,15 @@
     },
     "origins": [ "ORIGIN_SECONDARY" ],
     "dialogue": {
-      "describe": "We need help…",
-      "offer": "I need someone to clear out the dead in the back bay.  Fearful of going outside during the first days of the Cataclysm we ended up throwing our dead and the zombies we managed to kill in the sealed back bay.  Our promising leader at the time even fell… he turned into something different.  Kill all of them and make sure they won't bother us again.  We can't pay much, besides some of our own internal money which isn't good for that much yet, but it would help us to reclaim the bay.",
+      "describe": "We need the back bay cleared.",
+      "offer": "We lost control of the back bay in the first days. We ended up sealing it with the dead inside, including the man who'd been trying to get people out. He's turned into something worse than the others. I need you to clear the whole bay. I can't risk sending the watch in and leaving the doors unguarded. I can pay you 25 Certified Notes.",
       "accepted": "Please be careful, we don't need any more deaths.",
       "rejected": "Come back if you change your mind.  We need that bay secured.",
       "advice": "If you can, get a friend or two to help you.",
       "inquire": "Will they be bothering us any longer?",
-      "success": "Thank you, having that big of a threat close to home was nerve wracking.  Here's some of our local certified notes, we've been paying these to our workers in exchange for supplies.  They're getting some value in the center as a trade item, I'm afraid they're all we have to spare at the moment.",
-      "success_lie": "What good does this do us?",
-      "failure": "It was a lost cause anyways…"
+      "success": "Thank you. Having those things on the other side of the barricade has been a worry for all of us. Here's your 25 Certified Notes.",
+      "success_lie": "I need the whole bay clear before anyone goes back in.",
+      "failure": "We'll keep the bay sealed."
     }
   },
   {
