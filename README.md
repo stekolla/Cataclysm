@@ -1,6 +1,6 @@
 # Cataclysm: Fault Lines
 
-![Cataclysm screenshots](docs/en/contribute/img/readme-title.png)
+![Cataclysm screenshots](docs/img/readme-title.png)
 
 Cataclysm: Fault Lines is a roguelike with sci-fi elements set in a post-apocalyptic world.
 
@@ -26,7 +26,7 @@ you played.
 
 ## Contributing
 
-Start with the [development workflow](docs/en/contribute/contributing.md#quickstart) or find
+Start with the [development workflow](docs/en/dev/guides/workflow.md#quickstart) or find
 task-specific build, test, and modding guides in the [developer index](docs/en/dev/index.md).
 
 > Cataclysm and its inherited content are developed under the Creative Commons Attribution-ShareAlike 3.0 license. The
@@ -67,11 +67,11 @@ be submitted via debug menu.
 
 Run `Submit a bug report on github` inside the game to submit an issue.
 
-|   1. open Options (ESC) -> Debug Menu (a)   |              2. open Info (i)               |
-| :-----------------------------------------: | :-----------------------------------------: |
-| ![](docs/en/contribute/img/readme-bug1.png) | ![](docs/en/contribute/img/readme-bug2.png) |
-|    3. Submit a bug report on github (U)     |      4. An link to issue is generated       |
-| ![](docs/en/contribute/img/readme-bug3.png) | ![](docs/en/contribute/img/readme-bug4.png) |
+| 1. open Options (ESC) -> Debug Menu (a) |         2. open Info (i)         |
+| :-------------------------------------: | :------------------------------: |
+|      ![](docs/img/readme-bug1.png)      |  ![](docs/img/readme-bug2.png)   |
+|  3. Submit a bug report on github (U)   | 4. An link to issue is generated |
+|      ![](docs/img/readme-bug3.png)      |  ![](docs/img/readme-bug4.png)   |
 
 It will open a bug report on browser with `Version and configuration` filled in.
 

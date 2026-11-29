@@ -1,7 +1,7 @@
 # Items Cookbook
 
 Here are some common tasks that you might want to do with items.
-[For more on item(game objects), check here.](../explanation/game_objects.md)
+[For more on item(game objects), check here.](game_objects.md)
 
 ## Item data conventions
 

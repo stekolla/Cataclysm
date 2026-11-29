@@ -16,12 +16,10 @@ Do not reverse this process by inventing a mission objective and then assigning 
 
 Read alongside:
 
-- [Faction profiles and their status](factions/README.md) - group-specific social and narrative direction.
 - [Factions, Settlements, and Regional Recovery](factions_and_settlements.md) - regional gameplay roles, specialization, cooperation, and progression.
 - [Designing Quests and NPC Stories](quests_and_npc_stories.md) - player experience, scenes, narrative techniques, choice, and rewards.
 - [Faction and Settlement Design](../../mod/json/guides/faction_and_settlement_design.md) - applying regional design to locations and services.
 - [Authoring NPC Dialogue and Quests](../../mod/json/guides/dialogue_and_quest_design.md) - implementation, states, and validation.
-- [World lore](../../game/lore/factions.md) - background, including material flagged as future plans rather than implemented facts.
 
 ## 1. Distinguish organizations, places, and people
 

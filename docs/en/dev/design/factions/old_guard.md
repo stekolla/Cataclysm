@@ -219,15 +219,3 @@ These are intentionally unresolved. Future work should answer only what a specif
 6. Which reports about the 2nd Fleet or other distant operations are reliable, incomplete, or intentionally misleading?
 
 **Do not answer these through offhand dialogue or an implementation agent's assumptions.** Establish consequential details when a relevant story is designed and approved.
-
-## Related sources
-
-- [`old_guard` faction definition](../../../../../data/json/npcs/factions.json)
-- [Regional Old Guard liaison and missions](../../../../../data/json/npcs/refugee_center/surface_visitors/NPC_old_guard_representative.json)
-- [Old Guard doctor at the Refugee Center](../../../../../data/json/npcs/refugee_center/surface_staff/NPC_old_guard_doctor.json)
-- [Necropolis captain and expedition](../../../../../data/json/npcs/necropolis/NPC_Old_Guard_Captain.json)
-- [Necropolis communications specialist](../../../../../data/json/npcs/necropolis/NPC_Old_Guard_Commo.json)
-- [Tacoma character bible](../tacoma_characters.md)
-- [Faction and character design guide](../faction_and_character_design.md)
-- [Regional faction and settlement roles](../factions_and_settlements.md)
-- [World lore, including provisional material](../../../game/lore/factions.md)

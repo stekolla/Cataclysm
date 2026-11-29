@@ -164,6 +164,12 @@ or appearance. See [Field Types](../map/field_type.md) for field properties.
 
 ### Armor
 
+Coverage is the chance that a worn armor layer intercepts damage to the targeted body part.
+Resistance determines how much damage that layer can mitigate when it intercepts the hit.
+Without an explicit acid resistance override, acid protection uses the mean resistance of
+the item's materials, reduced when environmental protection is below 10. Acid protection
+describes protection for the wearer, not how quickly the armor corrodes.
+
 Armor can be defined like this:
 
 ```json

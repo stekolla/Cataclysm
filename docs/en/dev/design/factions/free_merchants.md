@@ -296,17 +296,3 @@ These are **not prerequisites** for using this profile to create new content.
 - Which decisions should materially change the region, and how should the player influence them?
 
 Leave these questions open until a specific narrative project warrants resolving them.
-
-## Related sources
-
-- [Designing Factions and Characters](../faction_and_character_design.md)
-- [Factions, Settlements, and Regional Recovery](../factions_and_settlements.md)
-- [Designing Quests and NPC Stories](../quests_and_npc_stories.md)
-- [Tacoma Commune](tacoma_commune.md)
-- [The Old Guard](old_guard.md)
-- [Free Merchant and related faction definitions](../../../../../data/json/npcs/factions.json)
-- [Owen Mercer](../../../../../data/json/npcs/refugee_center/surface_staff/NPC_free_merchant_shopkeep.json)
-- [Ruth Calder](../../../../../data/json/npcs/refugee_center/surface_staff/NPC_free_merchant_broker.json)
-- [Milton Lang](../../../../../data/json/npcs/refugee_center/surface_staff/NPC_free_merchant_security_chief.json)
-- [Mara Velez](../../../../../data/json/npcs/refugee_center/surface_staff/NPC_free_merchant_maintenance.json)
-- [Old Guard representative](../../../../../data/json/npcs/refugee_center/surface_visitors/NPC_old_guard_representative.json)

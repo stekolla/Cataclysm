@@ -1,6 +1,6 @@
 # Mod and content authoring
 
-Use the [browser build guide](../dev/guides/building/cmake.md) to test content. Files in the
+Use the [browser build guide](../dev/guides/building.md) to test content. Files in the
 source tree must be rebuilt into the browser bundle before the running game can use them.
 
 ## JSON content

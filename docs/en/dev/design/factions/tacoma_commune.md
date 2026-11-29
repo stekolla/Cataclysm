@@ -203,14 +203,3 @@ These are future design opportunities, **not prerequisites for further Tacoma co
 3. How do residents' personal priorities change as immediate survival becomes less precarious?
 4. Which new regional connections would create valuable, visible outcomes for the player?
 5. How can persistent NPC relocation be supported without losing character identity or state?
-
-## Related sources
-
-- [World timeline](../world_timeline.md)
-- [Tacoma character bible](../tacoma_characters.md)
-- [Tacoma progression and continuity](../tacoma_progression.md)
-- [Factions, Settlements, and Regional Recovery](../factions_and_settlements.md)
-- [Designing Factions and Characters](../faction_and_character_design.md)
-- [Designing Quests and NPC Stories](../quests_and_npc_stories.md)
-- [`tacoma_commune` faction data](../../../../../data/json/npcs/factions.json)
-- [Tacoma NPC and story definitions](../../../../../data/json/npcs/tacoma_ranch/)

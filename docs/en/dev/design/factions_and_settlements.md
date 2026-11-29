@@ -178,7 +178,7 @@ faction.
 - [Faction and settlement design guide](../../mod/json/guides/faction_and_settlement_design.md)
 - [Tacoma progression and save compatibility](tacoma_progression.md)
   for designing or reviewing individual locations
-- [General game design principles](../explanation/design_document.md)
+- [General game design principles](../guides/design_document.md)
 - [Designing quests and NPC stories](quests_and_npc_stories.md)
 - [Merchant and item economy](../../mod/json/guides/postapoc_price_guide.md)
 

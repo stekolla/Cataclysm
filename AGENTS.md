@@ -6,7 +6,7 @@
 - Search for an existing solution before writing new code. Fix the cause of bugs without
   removing requested behavior or visible content unless asked.
 - This project ships a browser game, not a native game. Run the repository's Docker wrappers
-  from the repository root, not CMake on the host. See the [build guide](docs/en/dev/guides/building/cmake.md).
+  from the repository root, not CMake on the host. See the [build guide](docs/en/dev/guides/building.md).
   Linux builds are for tests only. Preserve browser storage and test fixture paths; do not
   document or add native player save paths.
 - Format touched files before building or testing. Do not retain unrelated formatter changes.
@@ -31,9 +31,14 @@
 
 ## Read the guidance for your task
 
+Before editing, open the relevant guide. Use the [developer task index](docs/en/dev/index.md)
+for tasks not listed below. Read the instructions at the destination, not just the index.
+Use the guide's workflow and verification steps for the affected behavior.
+
 | Work                                                     | Start here                                                                                                                                                                                                                      |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C++                                                      | [Code style](docs/en/dev/explanation/code_style.md)                                                                                                                                                                             |
+| C++                                                      | [Code style](docs/en/dev/guides/code_style.md)                                                                                                                                                                                  |
+| Documentation                                            | [Writing and updating documentation](docs/en/dev/guides/docs.md)                                                                                                                                                                |
 | Formatting, linting, or tooling                          | [Formatting and linting](docs/en/dev/guides/formatting.md)                                                                                                                                                                      |
 | Tests, including browser UI and missions                 | [Testing guide](docs/en/dev/guides/testing.md) and [test-quality skill](.agents/skills/test-quality/SKILL.md)                                                                                                                   |
 | Browser saves                                            | [Browser save behavior](docs/en/game/game_files_and_save_corruption.md)                                                                                                                                                         |
@@ -41,15 +46,18 @@
 | New or substantially revised NPCs, dialogue, or missions | [Dialogue and quest design](docs/en/mod/json/guides/dialogue_and_quest_design.md), then the [NPC](docs/en/mod/json/reference/creatures/npcs.md) and [mission](docs/en/mod/json/reference/creatures/missions_json.md) references |
 | New or substantially revised factions or settlements     | [Faction and settlement design](docs/en/mod/json/guides/faction_and_settlement_design.md)                                                                                                                                       |
 | Item data                                                | [Items cookbook](docs/en/dev/guides/items.md)                                                                                                                                                                                   |
-| Generated files or overmap terrain matching              | [Development practices](docs/en/dev/explanation/best_practices.md)                                                                                                                                                              |
-| End-to-end task workflow                                 | [Development workflow](docs/en/contribute/contributing.md#quickstart)                                                                                                                                                           |
-| General development or review                            | [Developer docs](docs/en/dev/index.md)                                                                                                                                                                                          |
+| Generated files or overmap terrain matching              | [Development practices](docs/en/dev/guides/best_practices.md)                                                                                                                                                                   |
+| End-to-end task workflow                                 | [Development workflow](docs/en/dev/guides/workflow.md#quickstart)                                                                                                                                                               |
+
+For documentation work, follow the linked guide's **Before editing** and **Before handing it
+back** steps. This applies to new pages and substantive rewrites as well as documentation
+changed alongside code.
 
 ## Contribution workflow
 
 1. For an issue link, fetch it with `gh`, then run `git gtr new <type>/<issue-id>/<slug>`
    (`feat`, `fix`, `refactor`, `chore`, `build`, `ci`).
-2. Commit atomically with [Conventional Commits](docs/en/contribute/pr_title_guidelines.md);
+2. Commit atomically with [Conventional Commits](docs/en/dev/guides/pr_title_guidelines.md);
    omit the body and footer unless critical.
 3. Follow the [PR skill](.agents/skills/pr/SKILL.md) and use the repository's PR template if available.
    Prefer ASD-STE100 Simplified Technical English. Track `gh pr checks` until done; fix

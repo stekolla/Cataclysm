@@ -1,7 +1,7 @@
 # Modding with Lua
 
 The browser build bundles Lua source along with JSON. Use the
-[browser build guide](../../../dev/guides/building/cmake.md) to rebuild after editing source
+[browser build guide](../../../dev/guides/building.md) to rebuild after editing source
 files, then reload the browser page. Start with the [first JSON mod workflow](../../json/tutorial/modding.md#try-a-minimal-mod-in-the-browser)
 for mod metadata and world setup; place your Lua scripts in the same mod directory.
 

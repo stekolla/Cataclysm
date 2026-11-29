@@ -9,7 +9,7 @@ _Cataclysm: Fault Lines — shared world chronology_
 
 This document establishes **when** events happen and **what the world is generally like** when the player begins. It gives designers a common timeframe against which to evaluate survivor histories, institutions, infrastructure, dialogue, and environmental storytelling.
 
-It does **not** describe the origins, achievements, membership, or goals of individual factions. Those belong in the [faction profiles](factions/README.md). A group can inherit equipment, knowledge, and relationships from before the collapse or assemble them afterward; its own profile must explain which.
+It does **not** describe why dimensional boundaries failed or give the history of individual groups.
 
 The working narrative baseline is:
 
@@ -99,11 +99,9 @@ Other survivors have continued living while the player was out of view. They hav
 7. **Do not assume player-dependent changes have happened.** Descriptions of a place's starting condition must agree with its initial map, services, characters, and available quests. Subsequent improvements belong to the relevant story or progression design.
 8. **Let local timelines differ.** Not every refuge was occupied on the same day, and not every group began organizing at the same pace. The shared timeline defines bounds; faction and location documents explain their individual histories.
 
-## Relationship to older lore and game systems
+## Relationship to game systems
 
-This document supersedes **one narrative statement** in the older [lore timeline](../../game/lore/timeline.md): "the game begins" at **T+5 days**. In the typical Fault Lines starting-world narrative, T+5 falls within the immediate aftermath; the intended player-entry context is approximately **T+35–42 days**. Earlier events in that timeline remain useful background unless revised separately.
-
-The older lore documents themselves identify portions of their account as subject to revision. Do not silently change established historical events or declare speculative details settled. Record consequential conflicts for review.
+Use **T+35–42 days** as the typical player-entry context. The working chronology is the shared reference; do not infer a precise pre-collapse calendar from it.
 
 This document does **not** prescribe changes to:
 
@@ -117,14 +115,6 @@ The chronology is a **narrative reference**, not a technical requirement to adva
 
 ## Where faction-specific history belongs
 
-Each [faction profile](factions/README.md) should establish its own origins, pre-collapse resources and relationships, response to the emergency, early organization, and actual condition when the player first meets it. Profiles should cite the relevant game content and distinguish established facts from adopted design direction, proposals, and unresolved questions.
+Each survivor faction profile should establish its own origins, pre-collapse resources and relationships, response to the emergency, early organization, and actual condition when the player first meets it. Profiles should cite the relevant game content and distinguish established facts from adopted design direction, proposals, and unresolved questions.
 
 Do not expand this shared timeline with faction-by-faction founding dates or achievements. Maintain those details in the faction profiles, where they can be reviewed and revised without duplicating chronology across documents.
-
-## Related sources
-
-- [Existing lore timeline](../../game/lore/timeline.md) — pre-collapse events and earlier starting-point statement.
-- [How it all started](../../game/lore/beginning.md) — the larger causes of the catastrophe.
-- [Faction and character design](faction_and_character_design.md) — how to establish believable social histories and individual motivations.
-- [Faction profiles](factions/README.md) — group-specific history, goals, and character direction.
-- [Factions, settlements, and regional recovery](factions_and_settlements.md) — regional gameplay and development principles.

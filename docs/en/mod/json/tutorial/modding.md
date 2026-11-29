@@ -9,7 +9,7 @@
 
 Certain features of the game can be modified through data files, including professions, monsters,
 and NPCs. The browser build bundles these files, so rebuild it after making changes. See the
-[browser build guide](../../../dev/guides/building/cmake.md).
+[browser build guide](../../../dev/guides/building.md).
 
 The majority of modding is done by editing JSON files. An in-depth review of all json files and
 their appropriate fields is available in [JSON_INFO](../reference/json_info.md).
@@ -41,7 +41,7 @@ recognize the folder as a mod, it **must** have a `modinfo.json` file present wi
    ]
    ```
 
-3. Use [`./play`](../../../dev/guides/building/cmake.md#build-and-run) to rebuild and serve the
+3. Use [`./play`](../../../dev/guides/building.md#build-and-run) to rebuild and serve the
    browser game. If it was already running, save and quit before restarting the build and
    reloading the browser page.
 4. Create a disposable world, select **Authoring Example** in the mod list, and start custom
