@@ -1,0 +1,110 @@
+#include "avatar.h"
+#include "calendar.h"
+#include "cata_utility.h"
+#include "catch/catch.hpp"
+#include "character_id.h"
+#include "coordinates.h"
+#include "dialogue.h"
+#include "faction.h"
+#include "game.h"
+#include "item.h"
+#include "mission.h"
+#include "npc.h"
+#include "npctalk.h"
+#include "state_helpers.h"
+#include "type_id.h"
+
+#include <algorithm>
+#include <string>
+#include <utility>
+
+/// Exercise the shared turn-in choices before and after the objective, including failed jobs.
+TEST_CASE(
+    "mission_turn_in_requires_objective_and_uses_only_explicit_rewards", "[npc_talk][mission]") {
+    const auto suffix = GENERATE("KILL", "ASSASSINATE", "TRAVEL");
+    const auto fail_mission = GENERATE(false, true);
+    CAPTURE(suffix, fail_mission);
+    auto& u = get_avatar();
+    auto previous_avatar = avatar();
+    std::swap(u, previous_avatar);
+    const auto restore_avatar = on_out_of_scope([&] { std::swap(u, previous_avatar); });
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    u.setID(g->assign_npc_id(), true);
+    g->faction_manager_ptr->create_if_needed();
+    auto giver = npc();
+    auto* giver_faction = giver.get_faction();
+    REQUIRE(giver_faction != nullptr);
+    const auto restore_likes = restore_on_out_of_scope(giver_faction->likes_u);
+    const auto restore_respect = restore_on_out_of_scope(giver_faction->respects_u);
+    const auto restore_power = restore_on_out_of_scope(giver_faction->power);
+    giver.setID(g->assign_npc_id(), true);
+    auto d = dialogue();
+    d.alpha = &u;
+    d.beta = &giver;
+    auto* job = mission::
+        reserve_new(mission_type_id(std::string("MISSION_TEST_TURN_IN_") + suffix), giver.getID());
+    giver.add_new_mission(job);
+    d.add_topic("TALK_MISSION_LIST");
+    REQUIRE(d.topic_stack.back().id == "TALK_MISSION_OFFER");
+    d.gen_responses(d.topic_stack.back());
+    const auto accept = std::ranges::find_if(d.responses, [](const auto& response) {
+        return response.success.next_topic.id == "TALK_MISSION_ACCEPTED";
+    });
+    REQUIRE(accept != d.responses.end());
+    CHECK(accept->success.apply(d).id == "TALK_MISSION_ACCEPTED");
+    REQUIRE(job->in_progress());
+    const auto merch = itype_id("FMCNote");
+    REQUIRE(u.charges_of(merch) == 1);
+    REQUIRE(job->get_likely_rewards().size() == 1);
+    CHECK(job->get_likely_rewards().front().first == 2);
+
+    auto* new_offer = mission::reserve_new(job->get_type().id, giver.getID());
+    giver.add_new_mission(new_offer);
+    d.add_topic("TALK_MISSION_LIST");
+    CHECK(d.topic_stack.back().id == "TALK_MISSION_OFFER");
+    CHECK(giver.chatbin.mission_selected == new_offer);
+    CHECK_FALSE(new_offer->is_assigned());
+    d.add_topic("TALK_MISSION_INQUIRE");
+    CHECK(giver.chatbin.mission_selected == job);
+
+    const auto query = talk_topic("TALK_MISSION_INQUIRE");
+    d.gen_responses(query);
+    CHECK(std::ranges::none_of(d.responses, [](const auto& response) {
+        return response.success.next_topic.id == "TALK_MISSION_SUCCESS";
+    }));
+    talk_function::mission_success(giver);
+    CHECK(job->in_progress());
+
+    if (job->get_type().goal == MGOAL_GO_TO) {
+        job->set_target(u.abs_omt_pos());
+    } else {
+        job->step_complete(1);
+    }
+    if (fail_mission) { job->fail(); }
+    d.gen_responses(query);
+    if (fail_mission) {
+        REQUIRE(d.responses.size() == 1);
+        CHECK(d.responses.front().success.apply(d).id == "TALK_MISSION_FAILURE");
+        d.gen_responses(talk_topic("TALK_MISSION_FAILURE"));
+        REQUIRE(d.responses.size() == 1);
+        CHECK(d.responses.front().success.apply(d).id == "TALK_NONE");
+        CHECK(u.get_failed_missions().size() == 1);
+        CHECK(u.charges_of(merch) == 1);
+    } else {
+        const auto report = std::ranges::find_if(d.responses, [](const auto& response) {
+            return response.success.next_topic.id == "TALK_MISSION_SUCCESS";
+        });
+        REQUIRE(report != d.responses.end());
+        CHECK(report->success.apply(d).id == "TALK_MISSION_SUCCESS");
+        talk_function::mission_success(giver);
+        CHECK(u.get_completed_missions().size() == 1);
+        CHECK(u.charges_of(merch) == 3);
+        d.gen_responses(talk_topic("TALK_MISSION_SUCCESS"));
+        REQUIRE(d.responses.size() == 1);
+        CHECK(d.responses.front().success.apply(d).id == "TALK_NONE");
+    }
+    CHECK(u.get_active_missions().empty());
+    CHECK(giver.chatbin.missions_assigned.empty());
+    CHECK(giver.op_of_u.owed == 0);
+}

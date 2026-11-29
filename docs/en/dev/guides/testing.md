@@ -62,6 +62,10 @@ test setup within the case.
 
 ## Guidelines
 
+Put tests for a named NPC's authored dialogue, trade, missions, or rewards in
+`tests/npc/<npc_name>_test.cpp`. Keep multi-NPC progression tests with the settlement or
+questline they cover, and keep dialogue engine and browser tests separate from NPC content.
+
 Write isolated `[unit]` tests by default. Test the smallest behavior that proves the contract
 without booting game systems. Use a data test for definition-dependent logic. Add an integration
 test when the behavior needs interacting game systems, such as a save failure rolling back a

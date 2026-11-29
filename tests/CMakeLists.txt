@@ -1,4 +1,6 @@
-file(GLOB CATACLYSM_TEST_SOURCES ${CMAKE_SOURCE_DIR}/tests/*.cpp)
+file(GLOB CATACLYSM_TEST_SOURCES CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/npc/*.cpp)
 
 # Catch2 v2 uses __COUNTER__, which Clang 22 reports under -Wpedantic.
 set(CATCH2_COMPILE_OPTIONS $<$<CXX_COMPILER_ID:Clang>:-Wno-c2y-extensions>)
