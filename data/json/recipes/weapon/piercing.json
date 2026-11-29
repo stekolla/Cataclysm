@@ -268,7 +268,7 @@
     "autolearn": [ [ "fabrication", 3 ], [ "survival", 3 ] ],
     "components": [
       [ [ "spear_wood", 1 ], [ "pointy_stick", 1 ] ],
-      [ [ "rag", 1 ], [ "felt_patch", 1 ], [ "leather", 1 ], [ "fur", 1 ] ],
+      [ [ "rag", 1 ], [ "felt_patch", 1 ], [ "leather", 1 ], [ "cured_pelt", 1 ] ],
       [ [ "duct_tape", 20 ], [ "filament", 20, "LIST" ] ],
       [ [ "rock", 1 ], [ "ceramic_shard", 1 ], [ "sharp_rock", 1 ] ]
     ]
@@ -901,7 +901,7 @@
     "book_learn": [ [ "textbook_weapeast", 5 ] ],
     "qualities": [ { "id": "HAMMER", "level": 3 } ],
     "using": [ [ "blacksmithing_standard", 12 ], [ "steel_standard", 2 ] ],
-    "components": [ [ [ "fur", 2 ], [ "leather", 2 ] ] ]
+    "components": [ [ [ "cured_pelt", 2 ], [ "leather", 2 ] ] ]
   },
   {
     "type": "recipe",

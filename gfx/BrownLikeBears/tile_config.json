@@ -2753,7 +2753,6 @@
         { "id": "footrags_fur", "fg": 1018, "rotates": false, "multitile": false },
         { "id": "footrags_leather", "fg": 1018, "rotates": false, "multitile": false },
         { "id": "fsurvivor_suit", "fg": 1201, "rotates": false, "multitile": false },
-        { "id": "fur", "fg": 814, "rotates": false, "multitile": false },
         { "id": "fur_blanket", "fg": 1169, "rotates": false, "multitile": false },
         { "id": "fur_cat_ears", "fg": 1064, "rotates": false, "multitile": false },
         { "id": "fur_collar", "fg": 1234, "rotates": false, "multitile": false },

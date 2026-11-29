@@ -8092,13 +8092,6 @@
             "multitile":false
         },
         {
-            "id": "fur",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
             "id": "leather",
             "fg":-1,
             "bg":-1,

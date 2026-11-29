@@ -656,7 +656,7 @@ Example:
     { "drop": "stomach_large", "scale_num": [ 1, 1 ], "max": 1, "type": "offal" },
     { "drop": "bone", "type": "bone", "mass_ratio": 0.15 },
     { "drop": "sinew", "type": "bone", "mass_ratio": 0.00035 },
-    { "drop": "fur", "type": "skin", "mass_ratio": 0.02 },
+    { "drop": "raw_fur", "type": "skin", "mass_ratio": 0.02 },
     { "drop": "fat", "type": "flesh", "mass_ratio": 0.07 }
   ]
 },

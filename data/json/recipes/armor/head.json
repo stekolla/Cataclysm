@@ -210,7 +210,7 @@
     "book_learn": [ [ "mag_animecon", 2 ] ],
     "using": [ [ "sewing_standard", 10 ] ],
     "tools": [ [ [ "surface_heat", 5, "LIST" ] ] ],
-    "components": [ [ [ "fur", 2 ] ], [ [ "plastic_chunk", 3 ] ] ]
+    "components": [ [ [ "cured_pelt", 2 ] ], [ [ "plastic_chunk", 3 ] ] ]
   },
   {
     "result": "faux_fur_cat_ears",
@@ -364,7 +364,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 2 ], [ "manual_tailor", 2 ], [ "tailor_portfolio", 2 ] ],
     "using": [ [ "sewing_standard", 8 ] ],
-    "components": [ [ [ "fur", 3 ] ] ]
+    "components": [ [ [ "cured_pelt", 3 ] ] ]
   },
   {
     "result": "hat_faux_fur",
@@ -513,7 +513,7 @@
     "time": "4 h",
     "book_learn": [ [ "textbook_armschina", 5 ] ],
     "using": [ [ "sewing_standard", 18 ], [ "blacksmithing_intermediate", 8 ], [ "steel_standard", 2 ] ],
-    "components": [ [ [ "fur", 6 ] ] ]
+    "components": [ [ [ "cured_pelt", 6 ] ] ]
   },
   {
     "result": "helmet_galea",
@@ -843,7 +843,7 @@
     "using": [ [ "sewing_standard", 40 ] ],
     "tools": [ [ [ "soldering_standard", 30, "LIST" ], [ "surface_heat", 30, "LIST" ] ] ],
     "components": [
-      [ [ "fur", 8 ] ],
+      [ [ "cured_pelt", 8 ] ],
       [ [ "fabric_standard", 2, "LIST" ] ],
       [ [ "kevlar_plate", 4 ] ],
       [ [ "hood_rain", 1 ], [ "bag_plastic", 2 ], [ "bag_zipper", 2 ], [ "bag_zipper_small", 8 ] ],
@@ -1176,7 +1176,7 @@
       [ [ "mask_filter", 2 ], [ "mask_gas", 1 ], [ "mask_bunker", 1 ] ],
       [ [ "glasses_safety", 2 ], [ "glasses_bal", 1 ] ],
       [ [ "kevlar_plate", 4 ] ],
-      [ [ "fur", 6 ] ]
+      [ [ "cured_pelt", 6 ] ]
     ]
   },
   {
@@ -1332,7 +1332,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 1 ], [ "manual_tailor", 1 ], [ "tailor_portfolio", 1 ] ],
     "using": [ [ "sewing_standard", 3 ] ],
-    "components": [ [ [ "fur", 4 ] ] ]
+    "components": [ [ [ "cured_pelt", 4 ] ] ]
   },
   {
     "result": "scarf_fur_long",
@@ -1362,7 +1362,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 1 ], [ "manual_tailor", 1 ], [ "tailor_portfolio", 1 ] ],
     "using": [ [ "sewing_standard", 9 ] ],
-    "components": [ [ [ "fur", 12 ] ] ]
+    "components": [ [ [ "cured_pelt", 12 ] ] ]
   },
   {
     "result": "scarf_long",
@@ -1727,6 +1727,6 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 3 ], [ "manual_tailor", 3 ], [ "tailor_portfolio", 3 ] ],
     "using": [ [ "sewing_standard", 16 ] ],
-    "components": [ [ [ "fur", 6 ] ] ]
+    "components": [ [ [ "cured_pelt", 6 ] ] ]
   }
 ]

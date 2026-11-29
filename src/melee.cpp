@@ -80,7 +80,7 @@
 static const bionic_id bio_cqb("bio_cqb");
 static const bionic_id bio_memory("bio_memory");
 
-static const itype_id itype_fur("fur");
+static const itype_id itype_cured_pelt("cured_pelt");
 static const itype_id itype_leather("leather");
 static const itype_id itype_rag("rag");
 
@@ -1143,7 +1143,7 @@ bool Character::handle_melee_wear(item& shield, float wear_multiplier) {
         units::volume big_vol = 0_ml;
 
         // Items that should have no bearing on durability
-        const std::set<itype_id> blacklist = {itype_rag, itype_leather, itype_fur};
+        const std::set<itype_id> blacklist = {itype_rag, itype_leather, itype_cured_pelt};
 
         for (auto& comp : shield.get_components()) {
             if (!blacklist.contains(comp->typeId())) {

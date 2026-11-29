@@ -31,50 +31,5 @@
     "symbol": "$",
     "material": [ "gold" ],
     "volume": "2 ml"
-  },
-  {
-    "type": "GENERIC",
-    "id": "FlatCoin",
-    "category": "valuables",
-    "name": { "str": "FlatCoin" },
-    "description": "This is a coin that has been flattened in a novelty coin flattening machine.  The machine has been somewhat crudely altered so that the design - which appears to once have been Mickey Mouse - is overlaid with a handwritten emblem of a book.  There is some text that faintly reads 'Campus Exchange Token'.",
-    "price": "5 cent",
-    "price_postapoc": "250 cent",
-    "stackable": true,
-    "weight": "18 g",
-    "to_hit": -3,
-    "color": "brown",
-    "symbol": "$",
-    "material": [ "copper" ]
-  },
-  {
-    "type": "GENERIC",
-    "id": "signed_chit",
-    "category": "valuables",
-    "name": { "str": "chit" },
-    "description": "This is a slip of paper signed by the issuer.",
-    "price": "5 cent",
-    "price_postapoc": "250 cent",
-    "stackable": true,
-    "weight": "1 g",
-    "to_hit": -3,
-    "color": "white",
-    "symbol": "$",
-    "material": [ "paper" ]
-  },
-  {
-    "type": "GENERIC",
-    "id": "icon",
-    "category": "valuables",
-    "name": { "str": "icon" },
-    "description": "This is a small picture, about the same size as an ID card, symbolizing a religious figure.  On the back, there is a text that faintly reads 'New England Church Community'.",
-    "price": "2 USD",
-    "price_postapoc": "250 cent",
-    "stackable": true,
-    "weight": "1 g",
-    "to_hit": -3,
-    "color": "white",
-    "symbol": "$",
-    "material": [ "paper" ]
   }
 ]

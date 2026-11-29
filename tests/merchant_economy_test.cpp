@@ -66,6 +66,35 @@ auto quote_for(const auto& quotes, const char* type, int quantity = 1) -> int {
 
 } // namespace
 
+/// Check that both trade lists exclude foreign currency, even inside a container.
+TEST_CASE("hub_currency_stays_in_hub_trade", "[npc][trade][merchant]") {
+    for (const auto* trader :
+         {"evac_merchant", "roabofac_free_merchant", "robofac_intercom", "robofac_merc_1"}) {
+        CAPTURE(trader);
+        auto fixture = merchant_test(trader);
+        auto& [merchant, player] = fixture;
+        merchant.inv_clear();
+
+        const auto hub = merchant.get_faction()->currency == itype_id("RobofacCoin");
+        const auto* accepted = hub ? "RobofacCoin" : "FMCNote";
+        const auto* refused = hub ? "FMCNote" : "RobofacCoin";
+        for (auto* owner : {static_cast<Character*>(&merchant), static_cast<Character*>(&player)}) {
+            give(*owner, item::spawn(accepted));
+            give(*owner, item::spawn(refused));
+            auto box = item::spawn("box_small");
+            box->put_in(item::spawn(refused));
+            give(*owner, std::move(box));
+        }
+
+        const auto state = fixture.quotes();
+        for (const auto* quotes : {&state.yours, &state.theirs}) {
+            CHECK(quote_for(*quotes, accepted) == (hub ? 5000 : 250));
+            CHECK(line_for(*quotes, refused) == quotes->end());
+            CHECK(line_for(*quotes, "box_small") == quotes->end());
+        }
+    }
+}
+
 /// Bulk shelf stock should not slow the manager down, but heavy personal gear still should.
 TEST_CASE("curated_stock_does_not_slow_shopkeepers", "[npc][trade][merchant]") {
     auto fixture = merchant_test("NPC_lumbermill_merchant");

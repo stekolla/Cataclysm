@@ -558,9 +558,9 @@
     "replace": "leather"
   },
   {
-    "id": [ "tanning_pelt", "tanned_pelt" ],
+    "id": [ "tanning_pelt", "tanned_pelt", "fur", "FlatCoin", "signed_chit", "icon" ],
     "type": "MIGRATION",
-    "replace": "fur"
+    "replace": "FMCNote"
   },
   {
     "id": "raw_butter",

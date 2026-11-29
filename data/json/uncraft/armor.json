@@ -131,7 +131,7 @@
     "type": "uncraft",
     "time": "30 s",
     "qualities": [ { "id": "CUT", "level": 1 } ],
-    "components": [ [ [ "fur", 1 ] ] ],
+    "components": [ [ [ "cured_pelt", 1 ] ] ],
     "flags": [ "BLIND_EASY" ]
   },
   {
@@ -395,7 +395,7 @@
     "type": "uncraft",
     "time": "30 s",
     "qualities": [ { "id": "CUT", "level": 1 } ],
-    "components": [ [ [ "fur", 1 ] ] ],
+    "components": [ [ [ "cured_pelt", 1 ] ] ],
     "flags": [ "BLIND_EASY" ]
   },
   {
@@ -403,7 +403,7 @@
     "type": "uncraft",
     "time": "30 s",
     "qualities": [ { "id": "CUT", "level": 1 } ],
-    "components": [ [ [ "fur", 1 ] ], [ [ "plastic_chunk", 1 ] ] ],
+    "components": [ [ [ "cured_pelt", 1 ] ], [ [ "plastic_chunk", 1 ] ] ],
     "flags": [ "BLIND_EASY" ]
   },
   {
@@ -419,7 +419,7 @@
     "type": "uncraft",
     "time": "30 s",
     "qualities": [ { "id": "CUT", "level": 1 } ],
-    "components": [ [ [ "fur", 1 ] ], [ [ "plastic_chunk", 1 ] ] ],
+    "components": [ [ [ "cured_pelt", 1 ] ], [ [ "plastic_chunk", 1 ] ] ],
     "flags": [ "BLIND_EASY" ]
   },
   {
@@ -435,7 +435,7 @@
     "type": "uncraft",
     "time": "30 s",
     "qualities": [ { "id": "CUT", "level": 1 } ],
-    "components": [ [ [ "fur", 1 ] ] ],
+    "components": [ [ [ "cured_pelt", 1 ] ] ],
     "flags": [ "BLIND_EASY" ]
   },
   {

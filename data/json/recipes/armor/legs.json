@@ -140,7 +140,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 1 ], [ "manual_tailor", 1 ], [ "tailor_portfolio", 1 ] ],
     "using": [ [ "sewing_standard", 15 ] ],
-    "components": [ [ [ "fur", 4 ] ] ]
+    "components": [ [ [ "cured_pelt", 4 ] ] ]
   },
   {
     "result": "hot_pants_leather",
@@ -243,7 +243,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 1 ], [ "manual_tailor", 1 ], [ "tailor_portfolio", 1 ] ],
     "using": [ [ "sewing_standard", 10 ] ],
-    "components": [ [ [ "fur", 10 ] ] ]
+    "components": [ [ [ "cured_pelt", 10 ] ] ]
   },
   {
     "result": "leggings",
@@ -354,7 +354,7 @@
     "time": "3 m",
     "autolearn": true,
     "reversible": true,
-    "components": [ [ [ "fur", 2 ], [ "cured_pelt", 2 ] ] ],
+    "components": [ [ [ "cured_pelt", 2 ] ] ],
     "flags": [ "BLIND_HARD" ]
   },
   {
@@ -459,7 +459,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 1 ], [ "manual_tailor", 1 ], [ "tailor_portfolio", 1 ] ],
     "using": [ [ "sewing_standard", 10 ] ],
-    "components": [ [ [ "fur", 6 ] ] ]
+    "components": [ [ [ "cured_pelt", 6 ] ] ]
   },
   {
     "result": "pants_fur",
@@ -472,7 +472,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 2 ], [ "manual_tailor", 2 ], [ "tailor_portfolio", 2 ] ],
     "using": [ [ "sewing_standard", 18 ] ],
-    "components": [ [ [ "rag", 10 ] ], [ [ "fur", 6 ] ] ]
+    "components": [ [ [ "rag", 10 ] ], [ [ "cured_pelt", 6 ] ] ]
   },
   {
     "result": "pants_faux_fur",
@@ -637,7 +637,7 @@
     "time": "75 m",
     "autolearn": true,
     "using": [ [ "sewing_standard", 36 ] ],
-    "components": [ [ [ "fur", 45 ] ] ]
+    "components": [ [ [ "cured_pelt", 45 ] ] ]
   },
   {
     "result": "stockings_snake_tail_leather",

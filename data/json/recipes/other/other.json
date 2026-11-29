@@ -112,7 +112,7 @@
     "decomp_learn": 0,
     "autolearn": true,
     "qualities": [ { "id": "CUT", "level": 1 } ],
-    "components": [ [ [ "fur", 24 ] ], [ [ "filament", 10, "LIST" ] ] ]
+    "components": [ [ [ "cured_pelt", 24 ] ], [ [ "filament", 10, "LIST" ] ] ]
   },
   {
     "type": "recipe",
@@ -286,7 +286,7 @@
     "book_learn": [ [ "scots_cookbook", 3 ] ],
     "using": [ [ "sewing_standard", 20 ] ],
     "components": [
-      [ [ "large_stomach_sealed", 1 ], [ "leather", 10 ], [ "fur", 10 ] ],
+      [ [ "large_stomach_sealed", 1 ], [ "leather", 10 ], [ "cured_pelt", 10 ] ],
       [ [ "stick", 1 ], [ "2x4", 1 ] ],
       [ [ "fabric_standard", 3, "LIST" ] ],
       [ [ "adhesive", 1, "LIST" ] ]
@@ -316,7 +316,7 @@
     "reversible": true,
     "autolearn": true,
     "using": [ [ "sewing_standard", 30 ] ],
-    "components": [ [ [ "leather", 12 ], [ "fur", 12 ] ] ]
+    "components": [ [ [ "leather", 12 ], [ "cured_pelt", 12 ] ] ]
   },
   {
     "type": "recipe",

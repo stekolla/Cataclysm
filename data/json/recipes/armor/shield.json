@@ -12,7 +12,7 @@
     "components": [
       [ [ "nail_glue", 8, "LIST" ] ],
       [ [ "2x4", 4 ], [ "wood_panel", 1 ] ],
-      [ [ "rag", 2 ], [ "felt_patch", 2 ], [ "fur", 2 ], [ "leather", 2 ] ]
+      [ [ "rag", 2 ], [ "felt_patch", 2 ], [ "cured_pelt", 2 ], [ "leather", 2 ] ]
     ]
   },
   {
@@ -28,7 +28,7 @@
     "components": [
       [ [ "nail_glue", 16, "LIST" ] ],
       [ [ "2x4", 8 ], [ "wood_panel", 2 ] ],
-      [ [ "rag", 2 ], [ "felt_patch", 2 ], [ "fur", 2 ], [ "leather", 2 ] ]
+      [ [ "rag", 2 ], [ "felt_patch", 2 ], [ "cured_pelt", 2 ], [ "leather", 2 ] ]
     ]
   },
   {
@@ -42,7 +42,7 @@
     "autolearn": true,
     "reversible": true,
     "qualities": [ { "id": "CUT", "level": 1 }, { "id": "HAMMER", "level": 1 } ],
-    "components": [ [ [ "shield_wooden", 1 ] ], [ [ "fur", 4 ], [ "leather", 4 ] ] ]
+    "components": [ [ [ "shield_wooden", 1 ] ], [ [ "cured_pelt", 4 ], [ "leather", 4 ] ] ]
   },
   {
     "result": "shield_leather_large",
@@ -55,7 +55,7 @@
     "autolearn": true,
     "reversible": true,
     "qualities": [ { "id": "CUT", "level": 1 }, { "id": "HAMMER", "level": 1 } ],
-    "components": [ [ [ "shield_wooden_large", 1 ] ], [ [ "fur", 8 ], [ "leather", 8 ] ] ]
+    "components": [ [ [ "shield_wooden_large", 1 ] ], [ [ "cured_pelt", 8 ], [ "leather", 8 ] ] ]
   },
   {
     "result": "shield_kevlar",
@@ -252,7 +252,7 @@
     "components": [
       [ [ "nail_glue", 6, "LIST" ] ],
       [ [ "2x4", 3 ] ],
-      [ [ "rag", 1 ], [ "felt_patch", 1 ], [ "fur", 1 ], [ "leather", 1 ] ]
+      [ [ "rag", 1 ], [ "felt_patch", 1 ], [ "cured_pelt", 1 ], [ "leather", 1 ] ]
     ]
   },
   {

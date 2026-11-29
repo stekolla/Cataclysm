@@ -75,7 +75,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 1 ], [ "manual_tailor", 1 ], [ "tailor_portfolio", 1 ] ],
     "using": [ [ "sewing_standard", 12 ] ],
-    "components": [ [ [ "fur", 3 ] ] ]
+    "components": [ [ [ "cured_pelt", 3 ] ] ]
   },
   {
     "result": "bikini_top_leather",
@@ -146,7 +146,7 @@
     "time": "1 m 30 s",
     "reversible": true,
     "autolearn": true,
-    "components": [ [ [ "fur", 12 ], [ "cured_pelt", 12 ] ] ],
+    "components": [ [ [ "cured_pelt", 12 ] ] ],
     "flags": [ "BLIND_HARD" ]
   },
   {
@@ -190,7 +190,7 @@
       [ "tailor_portfolio", 3 ]
     ],
     "using": [ [ "sewing_standard", 20 ] ],
-    "components": [ [ [ "rag", 11 ] ], [ [ "fur", 12 ] ] ]
+    "components": [ [ [ "rag", 11 ] ], [ [ "cured_pelt", 12 ] ] ]
   },
   {
     "result": "coat_faux_fur",
@@ -296,7 +296,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 2 ], [ "manual_tailor", 2 ], [ "tailor_portfolio", 2 ] ],
     "using": [ [ "sewing_standard", 60 ] ],
-    "components": [ [ [ "fur", 40 ] ] ]
+    "components": [ [ [ "cured_pelt", 40 ] ] ]
   },
   {
     "result": "duster_faux_fur",
@@ -818,7 +818,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 2 ], [ "manual_tailor", 2 ], [ "tailor_portfolio", 2 ] ],
     "using": [ [ "sewing_standard", 50 ] ],
-    "components": [ [ [ "fur", 34 ] ] ]
+    "components": [ [ [ "cured_pelt", 34 ] ] ]
   },
   {
     "result": "sleeveless_duster_faux_fur",
@@ -842,7 +842,7 @@
     "skill_used": "tailor",
     "time": "6 m",
     "autolearn": true,
-    "byproducts": [ [ "fur", 6 ] ],
+    "byproducts": [ [ "cured_pelt", 6 ] ],
     "qualities": [ { "id": "CUT", "level": 1 } ],
     "flags": [ "NO_RESIZE" ],
     "components": [ [ [ "duster_fur", 1 ] ] ]
@@ -967,7 +967,7 @@
     "skill_used": "tailor",
     "time": "6 m",
     "autolearn": true,
-    "byproducts": [ [ "fur", 2 ] ],
+    "byproducts": [ [ "cured_pelt", 2 ] ],
     "qualities": [ { "id": "CUT", "level": 1 } ],
     "flags": [ "NO_RESIZE" ],
     "components": [ [ [ "trenchcoat_fur", 1 ] ] ]
@@ -997,7 +997,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 2 ], [ "manual_tailor", 2 ], [ "tailor_portfolio", 2 ] ],
     "using": [ [ "sewing_standard", 38 ] ],
-    "components": [ [ [ "fur", 28 ] ] ]
+    "components": [ [ [ "cured_pelt", 28 ] ] ]
   },
   {
     "result": "sleeveless_trenchcoat_faux_fur",
@@ -1194,7 +1194,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 2 ], [ "manual_tailor", 2 ], [ "tailor_portfolio", 2 ] ],
     "using": [ [ "sewing_standard", 45 ] ],
-    "components": [ [ [ "fur", 30 ] ] ]
+    "components": [ [ [ "cured_pelt", 30 ] ] ]
   },
   {
     "result": "trenchcoat_faux_fur",

@@ -621,7 +621,7 @@
     "autolearn": true,
     "time": "2 h",
     "using": [ [ "sewing_standard", 100 ] ],
-    "components": [ [ [ "leather", 12 ], [ "fur", 12 ] ], [ [ "cordage", 2, "LIST" ] ] ]
+    "components": [ [ [ "leather", 12 ], [ "cured_pelt", 12 ] ], [ [ "cordage", 2, "LIST" ] ] ]
   },
   {
     "result": "yoke_harness",
@@ -634,7 +634,11 @@
     "book_learn": [ [ "textbook_fabrication", 5 ], [ "textbook_carpentry", 5 ] ],
     "qualities": [ { "id": "HAMMER", "level": 1 } ],
     "using": [ [ "sewing_standard", 100 ] ],
-    "components": [ [ [ "leather", 6 ], [ "fur", 6 ] ], [ [ "wood_structural", 4, "LIST" ] ], [ [ "rope_natural_short", 4, "LIST" ] ] ]
+    "components": [
+      [ [ "leather", 6 ], [ "cured_pelt", 6 ] ],
+      [ [ "wood_structural", 4, "LIST" ] ],
+      [ [ "rope_natural_short", 4, "LIST" ] ]
+    ]
   },
   {
     "result": "seatbelt",
@@ -1950,7 +1954,12 @@
     "reversible": true,
     "autolearn": true,
     "using": [ [ "sewing_standard", 50 ], [ "welding_standard", 5 ] ],
-    "components": [ [ [ "pipe", 4 ] ], [ [ "spring", 2 ] ], [ [ "fabric_hides_proper", 12, "LIST" ], [ "fur", 12 ] ], [ [ "rag", 8 ] ] ]
+    "components": [
+      [ [ "pipe", 4 ] ],
+      [ [ "spring", 2 ] ],
+      [ [ "fabric_hides_proper", 12, "LIST" ], [ "cured_pelt", 12 ] ],
+      [ [ "rag", 8 ] ]
+    ]
   },
   {
     "type": "recipe",

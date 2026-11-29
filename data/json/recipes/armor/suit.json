@@ -86,7 +86,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_tailor", 3 ], [ "tailor_portfolio", 3 ] ],
     "using": [ [ "sewing_standard", 68 ] ],
-    "components": [ [ [ "fur", 48 ] ] ]
+    "components": [ [ [ "cured_pelt", 48 ] ] ]
   },
   {
     "result": "armor_larmor",
@@ -392,7 +392,7 @@
       [ "tailor_portfolio", 1 ]
     ],
     "using": [ [ "sewing_standard", 18 ] ],
-    "components": [ [ [ "fur", 15 ] ] ]
+    "components": [ [ [ "cured_pelt", 15 ] ] ]
   },
   {
     "result": "cloak_leather",
@@ -908,7 +908,7 @@
     "components": [
       [ [ "fabric_standard", 10, "LIST" ] ],
       [ [ "leather", 20 ] ],
-      [ [ "fur", 20 ] ],
+      [ [ "cured_pelt", 20 ] ],
       [ [ "coat_rain", 1 ], [ "jacket_windbreaker", 1 ], [ "jacket_evac", 1 ], [ "coat_gut", 1 ] ],
       [
         [ "tacvest", 1 ],

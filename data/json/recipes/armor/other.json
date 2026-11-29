@@ -123,7 +123,7 @@
     "decomp_learn": 0,
     "autolearn": true,
     "using": [ [ "sewing_standard", 24 ] ],
-    "components": [ [ [ "rag", 30 ] ], [ [ "fur", 10 ] ] ]
+    "components": [ [ [ "rag", 30 ] ], [ [ "cured_pelt", 10 ] ] ]
   },
   {
     "result": "afs_quilt_patchwork",
@@ -150,7 +150,7 @@
     "using": [ [ "sewing_standard", 10 ] ],
     "tools": [ [ [ "surface_heat", 5, "LIST" ] ] ],
     "components": [
-      [ [ "fur", 4 ] ],
+      [ [ "cured_pelt", 4 ] ],
       [ [ "cordage", 1, "LIST" ] ],
       [ [ "plastic_chunk", 10 ], [ "bottle_plastic", 5 ], [ "bottle_plastic_small", 10 ], [ "jug_plastic", 1 ] ]
     ]
@@ -185,7 +185,7 @@
     "book_learn": [ [ "mag_animecon", 2 ] ],
     "using": [ [ "sewing_standard", 5 ] ],
     "tools": [ [ [ "soldering_standard", 10, "LIST" ], [ "surface_heat", 10, "LIST" ] ] ],
-    "components": [ [ [ "fur", 2 ] ], [ [ "scrap", 1 ] ] ]
+    "components": [ [ [ "cured_pelt", 2 ] ], [ [ "scrap", 1 ] ] ]
   },
   {
     "result": "faux_fur_collar",
@@ -354,7 +354,7 @@
     "autolearn": true,
     "book_learn": [ [ "textbook_survival", 2 ], [ "trappers_companion", 3 ], [ "survival_book", 2 ], [ "pocket_survival", 2 ] ],
     "using": [ [ "sewing_standard", 30 ] ],
-    "components": [ [ [ "rag", 10 ] ], [ [ "fur", 20 ] ] ]
+    "components": [ [ [ "rag", 10 ] ], [ [ "cured_pelt", 20 ] ] ]
   },
   {
     "result": "survivor_belt_notools",

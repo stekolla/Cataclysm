@@ -9514,13 +9514,6 @@
          "multitile" : false
       },
       {
-         "id" : "fur",
-         "fg" : 1186,
-         "bg" : 193,
-         "rotates" : false,
-         "multitile" : false
-      },
-      {
          "id" : "leather",
          "fg" : 1187,
          "bg" : 193,

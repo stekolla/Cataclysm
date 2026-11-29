@@ -90,7 +90,7 @@
     "type": "clothing_mod",
     "id": "furred",
     "flag": "furred",
-    "item": "fur",
+    "item": "cured_pelt",
     "implement_prompt": "Line it with fur",
     "destroy_prompt": "Destroy fur lining",
     "mod_value": [

@@ -767,7 +767,8 @@
   },
   {
     "type": "recipe",
-    "result": "fur",
+    "result": "leather",
+    "id_suffix": "from_pelt",
     "category": "CC_OTHER",
     "subcategory": "CSC_OTHER_MATERIALS",
     "skill_used": "survival",
@@ -817,8 +818,8 @@
   },
   {
     "type": "recipe",
-    "result": "fur",
-    "id_suffix": "modern",
+    "result": "leather",
+    "id_suffix": "modern_from_pelt",
     "category": "CC_OTHER",
     "subcategory": "CSC_OTHER_MATERIALS",
     "skill_used": "survival",
@@ -1338,7 +1339,7 @@
     "time": "20 m",
     "autolearn": true,
     "qualities": [ { "id": "CUT", "level": 1 } ],
-    "components": [ [ [ "leather", 1 ], [ "fur", 1 ], [ "cured_hide", 1 ], [ "cured_pelt", 1 ] ] ]
+    "components": [ [ [ "leather", 1 ], [ "cured_hide", 1 ], [ "cured_pelt", 1 ] ] ]
   },
   {
     "type": "recipe",
@@ -1349,7 +1350,7 @@
     "time": "40 m",
     "autolearn": true,
     "qualities": [ { "id": "CUT", "level": 1 } ],
-    "components": [ [ [ "leather", 2 ], [ "fur", 2 ], [ "cured_hide", 2 ], [ "cured_pelt", 2 ] ] ]
+    "components": [ [ [ "leather", 2 ], [ "cured_hide", 2 ], [ "cured_pelt", 2 ] ] ]
   },
   {
     "type": "recipe",
@@ -1374,7 +1375,7 @@
     "time": "6 m",
     "autolearn": true,
     "qualities": [ { "id": "CUT", "level": 1 } ],
-    "components": [ [ [ "fur", 1 ] ] ]
+    "components": [ [ [ "cured_pelt", 1 ] ] ]
   },
   {
     "result": "material_aluminium_ingot",

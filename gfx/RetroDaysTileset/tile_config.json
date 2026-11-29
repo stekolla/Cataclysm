@@ -2049,7 +2049,7 @@
         { "id": "funnel", "fg": 897, "rotates": false },
         { "id": [ "fur_blanket", "sleeping_bag_fur" ], "fg": 1071, "rotates": false },
         { "id": "fur_rollmat", "fg": 1061, "rotates": false },
-        { "id": [ "fur", "tanbark", "birchbark", "willowbark" ], "fg": 1360, "rotates": false },
+        { "id": [ "tanbark", "birchbark", "willowbark" ], "fg": 1360, "rotates": false },
         { "id": "g_carpet", "fg": 1060, "rotates": false },
         { "id": [ "g_paint", "jar_sauerkraut_pickled" ], "fg": 518, "rotates": false },
         { "id": "game_watch", "fg": 1140, "rotates": false },

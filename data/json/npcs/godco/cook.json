@@ -138,10 +138,10 @@
   {
     "type": "talk_topic",
     "id": "TALK_GODCO_cook_ask_food_bribe",
-    "dynamic_line": "You can't buy edibles here.  We currently have a shortage of them, and we can't afford to give away any more.  Your money is worthless anyway.",
+    "dynamic_line": "We're short on food.  Even if you've got Merch, I can't sell any of our rations.",
     "responses": [
       { "text": "It was worth a try.", "topic": "TALK_GODCO_cook_1" },
-      { "text": "Why is my money worthless?", "topic": "TALK_GODCO_cook_currency" }
+      { "text": "You take Merch here?", "topic": "TALK_GODCO_cook_currency" }
     ]
   },
   {
@@ -184,7 +184,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_GODCO_cook_currency",
-    "dynamic_line": "We use religious icons as our currency.  These were made before <the_cataclysm>, and the name of our community is written on the back.  It's a lot more handy than old-world dollars, those are basicly just firestarters here.",
+    "dynamic_line": "We use Merch here.  Traders on the road take it too.  Old-world dollars are mostly good for starting fires these days.",
     "responses": [
       { "text": "Oh, okay.", "topic": "TALK_GODCO_cook_1" },
       { "text": "What can I buy here?", "topic": "TALK_GODCO_cook_ask_goods" }
@@ -213,7 +213,7 @@
       "success_lie": "Thanks for trying…  I guess.",
       "failure": "Don't worry about it, it's not that important."
     },
-    "end": { "effect": [ { "u_buy_item": "icon", "count": 2 } ] }
+    "end": { "effect": [ { "u_buy_item": "FMCNote", "count": 2 } ] }
   },
   {
     "id": "MISSION_GODCO_COOK_FOOD_2",
@@ -238,7 +238,7 @@
       "success_lie": "Thanks for trying…  I guess.",
       "failure": "It's not a big deal, it isn't that urgent."
     },
-    "end": { "effect": [ { "u_buy_item": "icon", "count": 5 } ] }
+    "end": { "effect": [ { "u_buy_item": "FMCNote", "count": 5 } ] }
   },
   {
     "id": "MISSION_GODCO_COOK_FOOD_3",
@@ -262,6 +262,6 @@
       "success_lie": "Thanks for trying…  I guess.",
       "failure": "Don't worry about it, it's not that important."
     },
-    "end": { "effect": [ { "u_buy_item": "icon", "count": 3 } ] }
+    "end": { "effect": [ { "u_buy_item": "FMCNote", "count": 3 } ] }
   }
 ]

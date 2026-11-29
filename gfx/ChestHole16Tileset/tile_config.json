@@ -8070,12 +8070,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_fur",
-          "fg": 1239,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_fur_rollmat",
           "fg": 2378,
           "bg": 632,
@@ -29970,12 +29964,6 @@
         {
           "id": ["vp_funnel", "leather_funnel", "makeshift_funnel"],
           "fg": 2377,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "fur",
-          "fg": 1239,
           "bg": 632,
           "rotates": false
         },

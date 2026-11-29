@@ -70,7 +70,7 @@ crafting menu groupings.
 [
   [ "rag", 1 ],
   [ "leather", 1 ],
-  [ "fur", 1 ]
+  [ "cured_pelt", 1 ]
 ],
 [
   [ "plant_fibre", 20, false ], // Optional flag for recoverability, default is true.

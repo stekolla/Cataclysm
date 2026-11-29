@@ -33,7 +33,7 @@
     "difficulty": 3,
     "time": "5 m",
     "qualities": [ [ { "id": "CUT", "level": 1 } ], [ { "id": "SAW_M", "level": 1 } ] ],
-    "components": [ [ [ "fur", 16 ] ], [ [ "leather", 16 ] ], [ [ "scrap", 6 ] ] ]
+    "components": [ [ [ "cured_pelt", 16 ] ], [ [ "leather", 16 ] ], [ [ "scrap", 6 ] ] ]
   },
   {
     "result": "gloves_plate",
@@ -42,6 +42,6 @@
     "difficulty": 3,
     "time": "4 m",
     "qualities": [ [ { "id": "CUT", "level": 1 } ], [ { "id": "SAW_M", "level": 1 } ] ],
-    "components": [ [ [ "fur", 10 ] ], [ [ "leather", 10 ] ], [ [ "scrap", 8 ] ] ]
+    "components": [ [ [ "cured_pelt", 10 ] ], [ [ "leather", 10 ] ], [ [ "scrap", 8 ] ] ]
   }
 ]

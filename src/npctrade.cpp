@@ -32,6 +32,8 @@ static const flag_id json_flag_NO_UNWIELD("NO_UNWIELD");
 namespace {
 
 const auto bomb_flag = flag_id("BOMB");
+const auto hub_coin = itype_id("RobofacCoin");
+const auto merch = itype_id("FMCNote");
 
 auto merchandise_type(const item& it) -> const item& {
     const auto& contents = it.contents.all_items_top();
@@ -196,8 +198,9 @@ std::vector<item_pricing> npc_trading::init_buying(
         commercial && is_npc && np.myclass->has_curated_stock()
             ? item_group::every_possible_item_from(np.myclass->get_shopkeeper_items())
             : std::set<const itype*>{};
+    const auto excluded_currency = fac && fac->currency == hub_coin ? merch : hub_coin;
     const auto check_item =
-        [fac, adjust, is_npc, commercial, &profile, &stock, &np, &result,
+        [fac, adjust, is_npc, commercial, excluded_currency, &profile, &stock, &np, &result,
          &seller](const std::vector<item*>& locs, int count = 1) {
             item* it_ptr = locs.front();
             if (it_ptr == nullptr || it_ptr->is_null()) { return; }
@@ -205,6 +208,12 @@ std::vector<item_pricing> npc_trading::init_buying(
 
             // Don't sell items we don't own.
             if (!it.is_owned_by(seller)) { return; }
+
+            if (it.has_item_with([&](const item& part) {
+                    return part.typeId() == excluded_currency;
+                })) {
+                return;
+            }
 
             if (commercial) {
                 if (fac && it.typeId() == fac->currency) {

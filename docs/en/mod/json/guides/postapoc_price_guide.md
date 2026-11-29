@@ -86,6 +86,35 @@ earlier player sales and old stock do not bypass the sale restrictions.
 For non-allied curated merchants, owned goods in the shop's catalog do not count toward
 the overburden speed penalty. Worn gear, wielded items, and non-stock inventory still count.
 
+## Currency and regional commerce
+
+Free Merchant Certified Notes (Merch) are the default currency for commercial transactions and
+monetary quest rewards.
+
+Independent settlements, merchants, and factions may accept Merch without being affiliated with
+the Free Merchants. Accepting Merch reflects participation in the emerging regional economy and
+does not imply political allegiance.
+
+Use an alternative currency only when it serves a meaningful gameplay purpose, such as any of
+the following.
+
+- Maintaining a distinct faction progression path.
+- Restricting access to specialized or high-value resources.
+- Rewarding participation in activities that are not readily interchangeable with ordinary
+  commercial activity.
+
+A separate currency must have meaningful opportunities to both earn and spend it. Its gameplay
+benefits must justify the added complexity and restrictions for the player. Faction identity,
+independence, culture, and narrative flavor alone do not justify a separate currency.
+
+Hub 01 is an established exception because its separate economy supports access to advanced
+technology through faction-specific gameplay. Trade Hub 01 Gold Coins only with Hub 01 and its
+Ancillia. Their trade windows exclude Merch, including when it is packed with other goods.
+
+Ordinary commodities, religious objects, trade tokens, and other items can carry narrative
+significance without functioning as currencies. Direct material rewards and ordinary barter
+remain valid ways to compensate the player.
+
 ## Use quest rewards as purchasing-power benchmarks
 
 Keep faction currency denominations stable and trade the merchant's own currency at face
@@ -97,9 +126,6 @@ what a merchant charges or whether they will trade it at all.
 | ---------------------------------------- | ----------------------: |
 | Free Merchant Certified Note (`FMCNote`) |                     250 |
 | Hub 01 Gold Coin (`RobofacCoin`)         |                   5,000 |
-| Campus Exchange Token (`FlatCoin`)       |                     250 |
-| Signed chit (`signed_chit`)              |                     250 |
-| Church icon (`icon`)                     |                     250 |
 
 Use existing rewards to set useful baskets before considering a mission change. At Owen's
 novice quotes, a small reward of **5 Merch** covers 200 nails and three pipes or ten planks.

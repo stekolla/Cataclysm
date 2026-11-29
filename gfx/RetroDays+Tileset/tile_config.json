@@ -5381,7 +5381,7 @@
         { "id": [ "molle_pack", "gobag", "rucksack" ], "fg": 1976, "rotates": false },
         { "id": [ "chestwrap_leather", "leather" ], "fg": 1977, "rotates": false },
         { "id": [ "v_curtain_item", "sheet" ], "fg": 1978, "rotates": false },
-        { "id": [ "fur", "tanbark", "birchbark", "willowbark" ], "fg": 1979, "rotates": false },
+        { "id": [ "tanbark", "birchbark", "willowbark" ], "fg": 1979, "rotates": false },
         { "id": "shield_buckler", "fg": 1980, "rotates": false },
         { "id": "shield_heater", "fg": 1981, "rotates": false },
         { "id": "shield_hoplon", "fg": 1982, "rotates": false },
