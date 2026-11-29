@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || github.event_name == 'workflow_dispatch' && 1 || 0 }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
           persist-credentials: false
       - name: Classify changes
         id: classify
@@ -54,8 +54,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: ${{ needs.changes.outputs.base == '--all' && 1 || github.event_name == 'pull_request' && 2 || 0 }}
+          fetch-depth: ${{ needs.changes.outputs.base != '--all' && github.event_name == 'pull_request' && 2 || 1 }}
           persist-credentials: false
+      - name: Fetch push base
+        if: github.event_name == 'push' && needs.changes.outputs.base != '--all'
+        env:
+          BASE: ${{ needs.changes.outputs.base }}
+        run: git fetch --no-tags --depth=1 origin "$BASE"
       - name: Install dprint
         if: needs.changes.outputs.dprint == 'true'
         run: npm install --global dprint@0.47.5

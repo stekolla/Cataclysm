@@ -101,8 +101,12 @@ Install the optional pre-commit hook with [`prek`](https://github.com/j178/prek)
 prek install
 ```
 
+If you already use `pre-commit`, run `pre-commit install` instead. Both runners use the same
+hook configuration.
+
 When you commit, the hook runs `build-scripts/fmt.sh`. It formats and re-stages eligible staged
-files only. If any selected file also has unstaged changes, it stops before formatting.
+files only. When run directly, the script refuses to format a selected file with unstaged changes;
+hook runners may temporarily stash those changes before invoking the script.
 
 To run the same formatting manually against staged files:
 

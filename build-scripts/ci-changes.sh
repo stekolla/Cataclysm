@@ -9,6 +9,13 @@ wasm=false
 linux=false
 mode=changed
 
+# A shallow push checkout only needs the other endpoint of the tree diff.
+if [[ "$GITHUB_EVENT_NAME" == push && -n "$base" && "$base" != 0000000000000000000000000000000000000000 ]] &&
+    ! git rev-parse --quiet --verify "$base^{commit}" >/dev/null &&
+    ! git fetch --no-tags --depth=1 origin "$base"; then
+    echo '::warning::Could not fetch the push base.'
+fi
+
 # Pull requests build GitHub's merge commit. Compare it to the base it actually used.
 if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
     echo 'Manual dispatch: running all checks.'
