@@ -45,7 +45,11 @@ void batch_turns_field(submap& sm, int n) {
     ZoneScoped;
     if (n <= 0 || sm.field_count == 0) { return; }
 
+    auto processed = std::bitset<SEEX * SEEY>{};
     std::ranges::for_each(sm.field_cache, [&](const point_sm_ms& local) {
+        const auto idx = static_cast<std::size_t>(local.x() + local.y() * SEEX);
+        if (processed.test(idx)) { return; }
+        processed.set(idx);
         field& curfield = sm.get_field(local);
         if (!curfield.displayed_field_type()) { return; }
         for (auto it = curfield.begin(); it != curfield.end();) {

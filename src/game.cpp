@@ -2518,34 +2518,55 @@ auto game::has_activity_skip_relevant_vehicle() -> bool {
     });
 }
 
-auto game::has_activity_skip_active_fire() -> bool {
-    const auto submap_has_active_fire = [](const submap& sm) {
-        if (sm.field_count == 0) { return false; }
-        for (const auto& local : sm.field_cache) {
-            const auto& curfield = sm.get_field(local);
-            for (const auto& field_pair : curfield) {
-                const auto& cur = field_pair.second;
-                if (cur.is_field_alive() && cur.get_field_type().obj().has_fire) { return true; }
-            }
-        }
-        return false;
-    };
+struct activity_skip_fire_submap {
+    dimension_id dim;
+    tripoint_abs_sm pos;
+    auto operator==(const activity_skip_fire_submap&) const -> bool = default;
+};
 
-    auto has_fire = false;
+namespace {
+
+auto submap_has_fire(const submap& sm) -> bool {
+    return sm.field_count > 0 && std::ranges::any_of(sm.field_cache, [&](const auto local) {
+               return std::ranges::any_of(sm.get_field(local), [](const auto& field_pair) {
+                   const auto& cur = field_pair.second;
+                   return cur.is_field_alive() && cur.get_field_type().obj().has_fire;
+               });
+           });
+}
+
+auto activity_skip_fire_submaps() -> std::vector<activity_skip_fire_submap> {
+    auto fire_submaps = std::vector<activity_skip_fire_submap>{};
     MAPBUFFER_REGISTRY.for_each([&](const dimension_id& dim, mapbuffer& mb) {
-        if (has_fire || (pocket_simulation_level == pocket_sim_level::off && !dim.is_empty())) {
-            return;
-        }
-        mb.for_each_simulated_submap([&](const tripoint_abs_sm&, submap& sm) {
-            if (has_fire) { return; }
-            if (submap_has_active_fire(sm)) {
-                has_fire = true;
-                return;
-            }
+        if (pocket_simulation_level == pocket_sim_level::off && !dim.is_empty()) { return; }
+        mb.for_each_simulated_submap([&](const tripoint_abs_sm& pos, submap& sm) {
+            if (submap_has_fire(sm)) { fire_submaps.push_back({.dim = dim, .pos = pos}); }
         });
     });
-    return has_fire;
+    return fire_submaps;
 }
+
+auto add_activity_skip_fire_neighbors(
+    std::vector<activity_skip_fire_submap>& fire_submaps, const int skipped_turns) -> void {
+    // Visit only preexisting entries; newly reached submaps start full field ticks next tick.
+    for (auto i = std::size_t{0}, listed = fire_submaps.size(); i < listed; ++i) {
+        const auto [dim, pos] = fire_submaps[i];
+        auto& mb = MAPBUFFER_REGISTRY.get(dim);
+        for (const auto& neighbor : tripoint_range<tripoint_abs_sm>(
+                 pos + tripoint_rel_sm(-1, -1, -1), pos + tripoint_rel_sm(1, 1, 1))) {
+            if (neighbor == pos) { continue; }
+            auto* sm = mb.get_submap(neighbor);
+            if (sm == nullptr || !submap_has_fire(*sm)) { continue; }
+            const auto reached = activity_skip_fire_submap{.dim = dim, .pos = neighbor};
+            if (std::ranges::contains(fire_submaps, reached)) { continue; }
+            // Catch up non-fire fields only. Vehicles are handled once at the window end.
+            batch_turns_field(*sm, skipped_turns);
+            fire_submaps.push_back(reached);
+        }
+    }
+}
+
+} // namespace
 
 auto game::can_activity_fixed_window_skip(const time_duration& duration) -> bool {
     if (new_game || queue_screenshot || uquit == QUIT_WATCH) {
@@ -2594,10 +2615,6 @@ auto game::can_activity_fixed_window_skip(const time_duration& duration) -> bool
         if (log_activity_skip_state) { add_msg("You are controlling a vehicle"); }
         return false;
     }
-    if (has_activity_skip_active_fire()) {
-        if (log_activity_skip_state) { add_msg("Fire is being processed, cannot skip time"); }
-        return false;
-    }
     if (has_activity_skip_relevant_vehicle()) { return false; }
     if (const std::optional<time_point> event_time = timed_events.next_event_time();
         event_time && *event_time <= calendar::turn + duration) {
@@ -2637,6 +2654,7 @@ auto game::execute_activity_fixed_window_skip(const time_duration& duration) -> 
     const auto starting_activity = u.activity->id();
     auto activity_monsters = activity_monmove_cache{};
     const auto requested_turns = to_turns<int>(duration);
+    auto fire_submaps = activity_skip_fire_submaps();
     // A monster or NPC that appears stops the fast-forward. Time for this turn already passed, so
     // finish the turn for the player first.
     auto window_ends = false;
@@ -2686,6 +2704,11 @@ auto game::execute_activity_fixed_window_skip(const time_duration& duration) -> 
         debug_hour_timer.print_time();
         process_voluntary_act_interrupt();
         process_activity();
+        for (const auto& [dim, pos] : fire_submaps) {
+            auto& mb = MAPBUFFER_REGISTRY.get(dim);
+            if (auto* sm = mb.get_submap(pos)) { process_fields_in_submap(dim, *sm, pos, mb); }
+        }
+        add_activity_skip_fire_neighbors(fire_submaps, skipped_turns);
         if (is_game_over()) {
             if (log_activity_skip_state) { add_msg("You died, cannot skip time"); }
             break;
@@ -2768,19 +2791,27 @@ auto game::execute_activity_fixed_window_skip(const time_duration& duration) -> 
         if (!activity_continues || (!u.in_sleep_state() && u.activity->complete())) { break; }
     }
     handle_bulk_weather_field_decay(weather.weather_id, skipped_turns);
-    run_activity_skip_batch_turns(skipped_turns);
+    run_activity_skip_batch_turns(skipped_turns, fire_submaps);
     return skipped_turns;
 }
 
-auto game::run_activity_skip_batch_turns(const int skipped_turns) -> void {
+auto game::run_activity_skip_batch_turns(
+    const int skipped_turns, const std::vector<activity_skip_fire_submap>& fire_submaps) -> void {
     if (skipped_turns <= 0) { return; }
 
     {
         ZoneScopedN("activity_fixed_window_batch_submaps");
         MAPBUFFER_REGISTRY.for_each([&](const dimension_id& dim, mapbuffer& mb) {
             if (pocket_simulation_level == pocket_sim_level::off && !dim.is_empty()) { return; }
-            mb.for_each_simulated_submap([&](const tripoint_abs_sm&, submap& sm) {
-                run_submap_batch_turns(sm, skipped_turns);
+            mb.for_each_simulated_submap([&](const tripoint_abs_sm& pos, submap& sm) {
+                if (std::ranges::
+                        contains(fire_submaps, activity_skip_fire_submap{.dim = dim, .pos = pos})) {
+                    for (const auto& veh : sm.vehicles) {
+                        if (veh) { veh->update_time(calendar::turn, true); }
+                    }
+                } else {
+                    run_submap_batch_turns(sm, skipped_turns);
+                }
                 sm.last_touched = calendar::turn;
             });
         });

@@ -28,6 +28,31 @@ filters that match no eligible cases.
 named suite so the runner can select the appropriate initialization. When invoking the Linux
 binary directly, use a fresh `--user-dir` for each concurrent run.
 
+To benchmark waiting near 576 burning tiles, build the Linux test runner and run the hidden
+benchmark with a fixed seed:
+
+```sh
+bash build-scripts/run-docker.sh bash -ec '
+  cmake --build --preset linux-tests
+  PROFILE_WAIT_SCENE=fire out/build/linux-tests/tests/cata_test --rng-seed 1 \
+    --user-dir="$(mktemp -d)" \
+    "activity skip wait timing"
+'
+```
+
+The benchmark reports milliseconds per game tick for field and map-cache work with a fixed
+ground-fire footprint, then milliseconds per calendar turn for an actual one-minute wait. The
+phase workload changes one source per tick to exercise lightmap rebuilds; it is not a breakdown
+of the actual wait.
+
+Use `PROFILE_WAIT_SCENE=fireplace` or `PROFILE_WAIT_SCENE=hay_fire` to benchmark a refueled
+fireplace or a spreading fire across a submap boundary. Fixed-window waits still tick fields
+in the submaps reached by fire; other submaps use the normal end-of-window batch update.
+
+The open-ground scene also reports how many fire tiles remain above ground at the end of the
+phase workload. Ground fires spread, grow, and naturally decay on three-second pulses, but
+still age, consume local fuel, and respond to water between pulses.
+
 ## Choose validation by change
 
 | Change                                  | Start with                                                                                         |

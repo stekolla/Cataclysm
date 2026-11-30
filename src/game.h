@@ -80,6 +80,7 @@ enum class dump_mode { TSV, HTML };
 enum class monster_activity_ai_mode : int { normal, activity_skip };
 
 struct activity_monmove_cache;
+struct activity_skip_fire_submap;
 
 enum quit_status {
     QUIT_NO = 0,  // Still playing
@@ -1058,8 +1059,8 @@ private:
     auto can_activity_fixed_window_skip(const time_duration& duration) -> bool;
     auto has_activity_skip_blocking_npc_state() -> bool;
     auto has_activity_skip_relevant_vehicle() -> bool;
-    auto has_activity_skip_active_fire() -> bool;
-    auto run_activity_skip_batch_turns(int skipped_turns) -> void;
+    auto run_activity_skip_batch_turns(
+        int skipped_turns, const std::vector<activity_skip_fire_submap>& fire_submaps) -> void;
     auto handle_wait_activity_redraw(bool force = false) -> void;
     auto run_activity_cadence_boundary() -> void;
     void handle_key_blocking_activity(); // Abort reading etc.

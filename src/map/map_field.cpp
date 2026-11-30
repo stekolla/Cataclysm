@@ -1287,6 +1287,11 @@ auto process_fields_in_submap(
     map& map = get_map();
     const auto in_bubble = submap_loader.is_properly_requested(dim, pos);
     const auto dirty_context = field_cache_dirty_context{map, dim};
+    constexpr auto fire_pulse_interval = 3_seconds;
+    const auto fire_pulse_attempts = std::views::
+        iota(0, to_turns<int>(fire_pulse_interval)
+                    * action_time_scale::calendar_ticks_crossed_this_tick(fire_pulse_interval));
+    const auto fire_pulse = !fire_pulse_attempts.empty();
 
     auto has_fire = false;
     auto dirty_transparency_cache = false;
@@ -1448,13 +1453,15 @@ auto process_fields_in_submap(
                         cur.mod_field_age(10_seconds * cur.get_field_intensity() * tick_turns);
                     }
 
-                    // --- Z-rise: level-3 fire spreads upward ---
-                    if (can_spread && pos.z() < OVERMAP_HEIGHT && cur.get_field_intensity() == 3) {
+                    // Raging fires can ignite material above them, not empty air.
+                    if (fire_pulse && can_spread && pos.z() < OVERMAP_HEIGHT
+                        && cur.get_field_intensity() == 3) {
                         const tripoint_abs_sm above_pos(pos.raw() + tripoint{0, 0, 1});
                         auto* above_sm = mb.lookup_submap_in_memory(above_pos);
                         if (above_sm) {
                             const auto& above_ter = above_sm->get_ter(local).obj();
-                            if (above_ter.has_flag(TFLAG_NO_FLOOR) || above_ter.is_flammable()) {
+                            if (above_ter.is_flammable()
+                                || above_sm->get_furn(local).obj().is_flammable()) {
                                 auto* fire_above = above_sm->get_field(local).find_field(fd_fire);
                                 if (fire_above) {
                                     fire_above->mod_field_age(-2_turns);
@@ -1475,7 +1482,10 @@ auto process_fields_in_submap(
                     const auto in_pit = can_spread && ter.id.id() == t_pit;
                     auto adjacent_fires = 0;
 
-                    if (can_spread && cur.get_field_intensity() > 1 && one_in(3)) {
+                    if (fire_pulse && can_spread && cur.get_field_intensity() > 1
+                        && std::ranges::any_of(fire_pulse_attempts, [](const auto) {
+                               return one_in(3);
+                           })) {
                         // Flashpoint: fuel adjacent fires from our excess age.
                         const auto end_it = static_cast<size_t>(rng(0, 7));
                         std::ranges::for_each(std::views::iota(0u, 8u), [&](size_t c) {
@@ -1496,7 +1506,8 @@ auto process_fields_in_submap(
                             }
                             if (dstfld) { ++adjacent_fires; }
                         });
-                    } else if (cur.get_field_age() < 0_turns && cur.get_field_intensity() < 3) {
+                    } else if (fire_pulse && cur.get_field_age() < 0_turns
+                               && cur.get_field_intensity() < 3) {
                         // Intensity growth from neighbours.
                         auto maximum_intensity = 1;
                         if (cur.get_field_age() < -500_minutes) {
@@ -1521,7 +1532,7 @@ auto process_fields_in_submap(
                     }
 
                     // Fire spreading to adjacent tiles.
-                    if (can_spread) {
+                    if (fire_pulse && can_spread) {
                         std::ranges::for_each(eight_dirs_sm, [&](const point& d) {
                             auto dst = get_nb(d);
                             if (!dst.valid() || dst.get_field().find_field(fd_fire) != nullptr) {
@@ -1542,29 +1553,35 @@ auto process_fields_in_submap(
                             const auto& dfur = dst.get_furn_t();
                             if (in_pit != (dter.id.id() == t_pit)) { return; }
                             auto* nearwebfld = dst.get_field().find_field(fd_web);
-                            if (one_in(cur.get_field_intensity() * 2)) { return; }
                             auto spread_chance = 25 * (cur.get_field_intensity() - 1);
                             if (nearwebfld) { spread_chance = 50 + spread_chance / 2; }
-                            const auto power = cur.get_field_intensity() + (one_in(5) ? 1 : 0);
+                            const auto ignition_attempt = [&](const auto) {
+                                if (one_in(cur.get_field_intensity() * 2)) { return false; }
+                                const auto power = cur.get_field_intensity() + (one_in(5) ? 1 : 0);
+                                return rng(1, 100) < spread_chance
+                                    && (check_flammable(dter) || check_flammable(dfur)
+                                        || nearwebfld)
+                                    && ((power >= 3 && cur.get_field_age() < 0_turns && one_in(20))
+                                        || (power >= 2
+                                            && (check_basic_flammable(dter)
+                                                || check_basic_flammable(dfur))
+                                            && one_in(2))
+                                        || (power >= 2
+                                            && (check_ash_flammable(dter)
+                                                || check_ash_flammable(dfur))
+                                            && one_in(2))
+                                        || (power >= 3
+                                            && (check_hard_flammable(dter)
+                                                || check_hard_flammable(dfur))
+                                            && one_in(5))
+                                        || nearwebfld
+                                        || (std::ranges::any_of(
+                                                dst.get_items().as_vector(),
+                                                [](const item* i) { return i && i->flammable(); })
+                                            && one_in(5)));
+                            };
                             const auto can_ignite =
-                                rng(1, 100) < spread_chance
-                                && (check_flammable(dter) || check_flammable(dfur) || nearwebfld)
-                                && ((power >= 3 && cur.get_field_age() < 0_turns && one_in(20))
-                                    || (power >= 2
-                                        && (check_basic_flammable(dter)
-                                            || check_basic_flammable(dfur))
-                                        && one_in(2))
-                                    || (power >= 2
-                                        && (check_ash_flammable(dter) || check_ash_flammable(dfur))
-                                        && one_in(2))
-                                    || (power >= 3
-                                        && (check_hard_flammable(dter) || check_hard_flammable(dfur))
-                                        && one_in(5))
-                                    || nearwebfld
-                                    || (std::ranges::any_of(
-                                            dst.get_items().as_vector(),
-                                            [](const item* i) { return i && i->flammable(); })
-                                        && one_in(5)));
+                                std::ranges::any_of(fire_pulse_attempts, ignition_attempt);
                             if (can_ignite) {
                                 auto* newfire = sub_add_field(dst, fd_fire, 1, 0_turns);
                                 if (newfire) {
@@ -1577,7 +1594,7 @@ auto process_fields_in_submap(
                     }
 
                     // --- Z-fall: fire on open-air tile falls to z-level below ---
-                    if (no_floor && pos.z() > -OVERMAP_DEPTH) {
+                    if (fire_pulse && no_floor && pos.z() > -OVERMAP_DEPTH) {
                         const tripoint_abs_sm below_pos(pos.raw() + tripoint{0, 0, -1});
                         auto* below_sm = mb.lookup_submap_in_memory(below_pos);
                         if (below_sm) {
@@ -1924,8 +1941,13 @@ auto process_fields_in_submap(
             cur.set_field_age(
                 cur.get_field_age() + action_time_scale::calendar_duration_this_tick());
             const auto& fdata = cur.get_field_type().obj();
+            const auto decay_attempt = [&](const auto) {
+                return dice(2, to_turns<int>(cur.get_field_age())) > to_turns<int>(fdata.half_life);
+            };
             if (fdata.half_life > 0_turns && cur.get_field_age() > 0_turns
-                && dice(2, to_turns<int>(cur.get_field_age())) > to_turns<int>(fdata.half_life)) {
+                && (cur.get_field_type() == fd_fire
+                        ? std::ranges::any_of(fire_pulse_attempts, decay_attempt)
+                        : decay_attempt(0))) {
                 cur.set_field_age(0_turns);
                 cur.set_field_intensity(cur.get_field_intensity() - 1);
             }

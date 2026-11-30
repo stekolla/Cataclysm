@@ -1,5 +1,6 @@
 #include "../src/map/submap.h"
 #include "../src/map/submap_load_manager.h"
+#include "action_time_scale.h"
 #include "avatar.h"
 #include "batch_turns.h"
 #include "cached_options.h"
@@ -103,15 +104,57 @@ TEST_CASE("adjacent_fire_ignites_fuel_fields", "[simulation][field][fire]") {
     plant_field(*sm, fuel_pt, fuel_field);
 
     auto& dummy = get_avatar();
+    const auto turn = restore_on_out_of_scope(calendar::turn);
+    const auto tick = action_time_scale::scoped_calendar_turns_this_tick{1};
+    calendar::turn = calendar::turn_zero + 1_seconds;
     process_fields_in_submap(dummy.get_dimension(), *sm, FAR_SM_POS, MAPBUFFER);
     REQUIRE(sm->get_field(fuel_pt).find_field(fuel_field) != nullptr);
 
+    calendar::turn += 1_seconds;
+    process_fields_in_submap(dummy.get_dimension(), *sm, FAR_SM_POS, MAPBUFFER);
+    CHECK(sm->get_field(fuel_pt).find_field(fuel_field) != nullptr);
+    CHECK(sm->get_field(fuel_pt).find_field(fd_fire) == nullptr);
+
+    calendar::turn += 1_seconds;
     process_fields_in_submap(dummy.get_dimension(), *sm, FAR_SM_POS, MAPBUFFER);
 
     CHECK(sm->get_field(fuel_pt).find_field(fuel_field) == nullptr);
     const auto* fuel_fire = sm->get_field(fuel_pt).find_field(fd_fire);
     REQUIRE(fuel_fire != nullptr);
     CHECK(fuel_fire->get_field_intensity() >= 2);
+}
+
+/// Run a fire pulse across two floors and check that it ignites fuel, not empty air.
+TEST_CASE("raging_fire_only_spreads_upward_to_flammable_tiles", "[simulation][field][fire]") {
+    clear_all_state();
+    put_player_underground();
+    const auto cleanup = on_out_of_scope([] {
+        MAPBUFFER.unload_omt(project_to<coords::omt>(FAR_SM_POS), false);
+    });
+    const auto above_pos = FAR_SM_POS + tripoint_rel_sm{0, 0, 1};
+    auto* ground = make_blank_submap(MAPBUFFER, FAR_SM_POS);
+    auto* above = make_blank_submap(MAPBUFFER, above_pos);
+    REQUIRE(ground != nullptr);
+    REQUIRE(above != nullptr);
+
+    const auto air = point_sm_ms{3, 3};
+    const auto wood = point_sm_ms{8, 8};
+    above->set_ter(air, ter_id("t_open_air"));
+    above->set_ter(wood, ter_id("t_floor"));
+    REQUIRE(above->get_ter(wood).obj().is_flammable());
+    for (const auto local : {air, wood}) {
+        ground->set_ter(local, ter_id("t_rock_floor"));
+        plant_fire(*ground, local, 3);
+        ground->get_field(local).find_field(fd_fire)->set_field_age(-2_minutes);
+    }
+
+    const auto turn = restore_on_out_of_scope(calendar::turn);
+    const auto tick = action_time_scale::scoped_calendar_turns_this_tick{2};
+    calendar::turn = calendar::turn_zero + 4_seconds;
+    process_fields_in_submap(get_avatar().get_dimension(), *ground, FAR_SM_POS, MAPBUFFER);
+
+    CHECK(above->get_field(air).find_field(fd_fire) == nullptr);
+    CHECK(above->get_field(wood).find_field(fd_fire) != nullptr);
 }
 
 TEST_CASE(
@@ -187,7 +230,11 @@ TEST_CASE(
     plant_field(*sm, fuel_pt, fuel_field);
 
     auto& dummy = get_avatar();
+    const auto turn = restore_on_out_of_scope(calendar::turn);
+    const auto tick = action_time_scale::scoped_calendar_turns_this_tick{1};
+    calendar::turn = calendar::turn_zero + 2_seconds;
     process_fields_in_submap(dummy.get_dimension(), *sm, FAR_SM_POS, MAPBUFFER);
+    calendar::turn += 1_seconds;
     process_fields_in_submap(dummy.get_dimension(), *sm, FAR_SM_POS, MAPBUFFER);
 
     CHECK(sm->get_field(fuel_pt).find_field(fuel_field) != nullptr);
@@ -252,13 +299,18 @@ TEST_CASE(
     plant_field(*sm, second_fuel_pt, fuel_field);
 
     auto& dummy = get_avatar();
+    const auto turn = restore_on_out_of_scope(calendar::turn);
+    const auto tick = action_time_scale::scoped_calendar_turns_this_tick{1};
+    calendar::turn = calendar::turn_zero + 2_seconds;
     process_fields_in_submap(dummy.get_dimension(), *sm, FAR_SM_POS, MAPBUFFER);
+    calendar::turn += 1_seconds;
     process_fields_in_submap(dummy.get_dimension(), *sm, FAR_SM_POS, MAPBUFFER);
 
     CHECK(sm->get_field(first_fuel_pt).find_field(fuel_field) == nullptr);
     CHECK(sm->get_field(second_fuel_pt).find_field(fuel_field) != nullptr);
     REQUIRE(sm->get_field(first_fuel_pt).find_field(fd_fire) != nullptr);
 
+    calendar::turn += 3_seconds;
     process_fields_in_submap(dummy.get_dimension(), *sm, FAR_SM_POS, MAPBUFFER);
 
     CHECK(sm->get_field(first_fuel_pt).find_field(fuel_field) == nullptr);
