@@ -65,6 +65,7 @@
 #include "game/active_world.h"
 #include "game/creature_lookup.h"
 #include "game/creature_queries.h"
+#include "game/player_visibility.h"
 #include "game/savegame_format.h"
 #include "game_constants.h"
 #include "game_inventory.h"
@@ -6789,6 +6790,16 @@ bool game::is_empty(const tripoint_bub_ms& p) {
 
 bool game::is_in_sunlight(const tripoint_bub_ms& p) {
     return weather::is_in_sunlight(m, p, get_weather().weather_id);
+}
+
+auto is_in_player_map_sunlight(const tripoint_bub_ms& pos) -> bool {
+    return weather::is_in_sunlight(get_player_map(), pos, get_weather().weather_id);
+}
+
+auto player_map_light_level(int z) -> unsigned char { return g->light_level(z); }
+
+auto refresh_player_visibility_cache_if_needed() -> void {
+    g->refresh_player_visibility_cache_if_needed();
 }
 
 bool game::is_sheltered(const tripoint_bub_ms& p) { return weather::is_sheltered(m, p); }

@@ -11,7 +11,7 @@
 #include "character_encumbrance.h"
 #include "debug.h"
 #include "effect.h"
-#include "game.h"
+#include "game/player_visibility.h"
 #include "input.h"
 #include "melee.h"
 #include "messages.h"
@@ -948,8 +948,9 @@ static void draw_speed_tab(
                   left_justify(_("Starving"), 20), pen);
         ++line;
     }
-    if (you.has_trait(trait_id("SUNLIGHT_DEPENDENT")) && !g->is_in_sunlight(you.bub_pos())) {
-        pen = (g->light_level(you.bub_pos().z()) >= 12 ? 5 : 10);
+    if (you.has_trait(trait_id("SUNLIGHT_DEPENDENT"))
+        && !is_in_player_map_sunlight(you.bub_pos())) {
+        pen = (player_map_light_level(you.bub_pos().z()) >= 12 ? 5 : 10);
         //~ %s: Out of Sunlight (already left-justified), %2d%%: speed penalty
         mvwprintz(w_speed, point(1, line), c_red, pgettext("speed penalty", "%s-%2d%%"),
                   left_justify(_("Out of Sunlight"), 20), pen);
@@ -1307,20 +1308,20 @@ void character_display::disp_info(Character& ch) {
         effect_name_and_text.emplace_back(starvation_name, starvation_text);
     }
 
-    if ((ch.has_trait(trait_id("TROGLO")) && g->is_in_sunlight(ch.bub_pos())
+    if ((ch.has_trait(trait_id("TROGLO")) && is_in_player_map_sunlight(ch.bub_pos())
          && get_weather().weather_id->sun_intensity >= sun_intensity_type::high)
-        || (ch.has_trait(trait_id("TROGLO2")) && g->is_in_sunlight(ch.bub_pos())
+        || (ch.has_trait(trait_id("TROGLO2")) && is_in_player_map_sunlight(ch.bub_pos())
             && get_weather().weather_id->sun_intensity < sun_intensity_type::high)) {
         effect_name_and_text.emplace_back(
             _("In Sunlight"),
             _("The sunlight irritates you.\n"
               "Strength - 1;    Dexterity - 1;    Intelligence - 1;    Perception - 1"));
-    } else if (ch.has_trait(trait_id("TROGLO2")) && g->is_in_sunlight(ch.bub_pos())) {
+    } else if (ch.has_trait(trait_id("TROGLO2")) && is_in_player_map_sunlight(ch.bub_pos())) {
         effect_name_and_text.emplace_back(
             _("In Sunlight"),
             _("The sunlight irritates you badly.\n"
               "Strength - 2;    Dexterity - 2;    Intelligence - 2;    Perception - 2"));
-    } else if (ch.has_trait(trait_id("TROGLO3")) && g->is_in_sunlight(ch.bub_pos())) {
+    } else if (ch.has_trait(trait_id("TROGLO3")) && is_in_player_map_sunlight(ch.bub_pos())) {
         effect_name_and_text.emplace_back(
             _("In Sunlight"),
             _("The sunlight irritates you terribly.\n"

@@ -4,7 +4,8 @@
 #include "cuboid_rectangle.h"
 #include "debug.h"
 #include "enums.h"
-#include "game.h"
+#include "game/creature_lookup.h"
+#include "game/player_visibility.h"
 #include "hash_utils.h"
 #include "map/map.h"
 #include "map/mapdata.h"
@@ -606,7 +607,7 @@ auto vehicle::autodrive_controller::check_drivable(tripoint_bub_ms pt) const -> 
 
     // check for creatures
     // TODO: padding around monsters
-    Creature* critter = g->critter_at(pt, true);
+    auto* critter = critter_at(pt, true);
     if (critter && driver.sees(*critter)) { return false; }
 
     // don't drive over visible traps
@@ -1078,7 +1079,7 @@ auto vehicle::do_autodrive(Character& driver) -> autodrive_result {
         stop_autodriving(false);
         return autodrive_result::abort;
     }
-    if (driver.is_avatar()) { g->refresh_player_visibility_cache_if_needed(); }
+    if (driver.is_avatar()) { refresh_player_visibility_cache_if_needed(); }
     const tripoint_abs_ms veh_pos = abs_ms_location();
     const tripoint_abs_omt veh_omt = project_to<coords::omt>(veh_pos);
     std::vector<tripoint_abs_omt>& omt_path = driver.omt_path;
