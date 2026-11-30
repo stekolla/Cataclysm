@@ -11,6 +11,7 @@ class monster;
 class time_point;
 
 void wipe_map_terrain();
+/// Clear monsters without removing NPCs.
 void clear_creatures();
 void clear_npcs();
 void clear_fields(int zlevel);
@@ -19,6 +20,7 @@ void clear_map();
 void clear_overmap();
 void put_player_underground();
 auto move_player_out_of_the_way() -> void;
+auto move_player_vertically(int z_change, bool force) -> void;
 auto spawn_test_monster(const std::string& monster_type, const tripoint_bub_ms& start) -> monster&;
 void clear_vehicles();
 void build_test_map(const ter_id& terrain);

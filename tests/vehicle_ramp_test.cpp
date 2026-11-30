@@ -9,7 +9,6 @@
 #include "catch/catch.hpp"
 #include "coordinates.h"
 #include "enums.h"
-#include "game.h"
 #include "game_constants.h"
 #include "item.h"
 #include "itype.h"
@@ -211,7 +210,7 @@ static void ramp_transition_angled(
         here.unboard_vehicle(*vp, &player_character, false);
         here.ter_set(map_starting_point, ter_id("t_pavement"));
         player_character.setpos(map_starting_point);
-        if (z_change) { g->vertical_move(z_change, true); }
+        if (z_change) { move_player_vertically(z_change, true); }
     }
     here.destroy_vehicle(veh_ptr);
 }

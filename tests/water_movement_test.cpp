@@ -2,7 +2,6 @@
 #include "avatar.h"
 #include "catch/catch.hpp"
 #include "creature.h"
-#include "game.h"
 #include "map_helpers.h"
 #include "player_helpers.h"
 #include "state_helpers.h"
@@ -32,7 +31,7 @@ TEST_CASE("avatar diving", "[diving][!mayfail]") {
         dummy.setpos(test_origin);
 
         WHEN("avatar dives down") {
-            g->vertical_move(-1, false);
+            move_player_vertically(-1, false);
 
             THEN("avatar is underwater at z0") {
                 REQUIRE(dummy.bub_pos() == test_origin);
@@ -42,7 +41,7 @@ TEST_CASE("avatar diving", "[diving][!mayfail]") {
         }
 
         WHEN("avatar swims up") {
-            g->vertical_move(1, false);
+            move_player_vertically(1, false);
 
             THEN("avatar is not underwater at z0") {
                 REQUIRE(dummy.bub_pos() == test_origin);
@@ -57,7 +56,7 @@ TEST_CASE("avatar diving", "[diving][!mayfail]") {
         dummy.setpos(test_origin);
 
         WHEN("avatar dives down") {
-            g->vertical_move(-1, false);
+            move_player_vertically(-1, false);
 
             THEN("avatar is underwater at z-1") {
                 REQUIRE(dummy.bub_pos() == test_origin + tripoint_below);
@@ -67,7 +66,7 @@ TEST_CASE("avatar diving", "[diving][!mayfail]") {
         }
 
         WHEN("avatar swims up") {
-            g->vertical_move(1, false);
+            move_player_vertically(1, false);
 
             THEN("avatar is not underwater at z0") {
                 REQUIRE(dummy.bub_pos() == test_origin);
@@ -82,7 +81,7 @@ TEST_CASE("avatar diving", "[diving][!mayfail]") {
         dummy.setpos(test_origin + tripoint_below);
 
         WHEN("avatar dives down") {
-            g->vertical_move(-1, false);
+            move_player_vertically(-1, false);
 
             THEN("avatar is underwater at z-2") {
                 REQUIRE(dummy.bub_pos() == test_origin + tripoint_rel_ms(0, 0, -2));
@@ -92,7 +91,7 @@ TEST_CASE("avatar diving", "[diving][!mayfail]") {
         }
 
         WHEN("avatar swims up") {
-            g->vertical_move(1, false);
+            move_player_vertically(1, false);
 
             THEN("avatar is underwater at z0") {
                 REQUIRE(dummy.bub_pos() == test_origin);
@@ -107,7 +106,7 @@ TEST_CASE("avatar diving", "[diving][!mayfail]") {
         dummy.setpos(test_origin + tripoint(0, 0, -2));
 
         WHEN("avatar dives down") {
-            g->vertical_move(-1, false);
+            move_player_vertically(-1, false);
 
             THEN("avatar is underwater at z-2") {
                 REQUIRE(dummy.bub_pos() == test_origin + tripoint_rel_ms(0, 0, -2));
@@ -117,7 +116,7 @@ TEST_CASE("avatar diving", "[diving][!mayfail]") {
         }
 
         WHEN("avatar swims up") {
-            g->vertical_move(1, false);
+            move_player_vertically(1, false);
 
             THEN("avatar is underwater at z-1") {
                 REQUIRE(dummy.bub_pos() == test_origin + tripoint_below);
