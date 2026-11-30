@@ -62,5 +62,41 @@
       "terrain": { ".": "t_thconc_floor" },
       "place_npcs": [ { "class": "robofac_merc_1", "x": 1, "y": 1 } ]
     }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "hub_research_executive_office",
+    "object": { "place_npcs": [ { "class": "hub_director_cohen", "x": 6, "y": 20 } ] }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "hub_research_western_office",
+    "object": { "place_npcs": [ { "class": "hub_researcher_voss", "x": 16, "y": 5 } ] }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "hub_research_dining_room",
+    "object": { "place_npcs": [ { "class": "hub_researcher_mercer", "x": 15, "y": 22 } ] }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "hub_research_library",
+    "object": { "place_npcs": [ { "class": "hub_researcher_weiss", "x": 13, "y": 4 } ] }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "hub_research_southwestern_office",
+    "object": { "place_npcs": [ { "class": "hub_researcher_okafor", "x": 1, "y": 10 } ] }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "hub_research_eastern_workshop",
+    "object": { "place_npcs": [ { "class": "hub_researcher_rao", "x": 10, "y": 13 } ] }
   }
 ]

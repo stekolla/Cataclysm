@@ -34,6 +34,22 @@ Hub 01 should feel like a functioning scientific institution adapting to extraor
 | Free Merchant caravaneers supply Hub 01 with food from surrounding communities.                                                    | [Hub 01 caravaneer dialogue](../../../../../data/json/npcs/robofac/ROBOFAC_SURFACE_FREEMERCHANT.json).                                   |
 | External contractors possess limited knowledge of Hub 01's internal activities and have their own perspectives on the institution. | [Hub mercenary dialogue](../../../../../data/json/npcs/robofac/NPC_ROBOFAC_MERC_1.json).                                                 |
 
+### Xenoscience investigations
+
+Light Retrieval opens access to the Hub interior. Director Cohen works in the easternmost office on level −2 and
+commissions five independent [xenoscience investigations](../../../../../data/json/npcs/robofac/NPC_Dr_Miriam_Cohen.json).
+Voss is in a western office on −2. Mercer and Weiss are in the dining room and library on −3,
+respectively. Okafor is in the southwestern office and Rao is in the eastern workshop on −4.
+Their advice is optional; players accept
+assignments from Cohen and report back to her. Bury the Light is part of the anomalous physics
+investigation rather than an automatic intercom assignment. The advanced mi-go recovery takes
+place in a defended encampment because the existing airborne ship has no established access route.
+These investigations do not unlock fabrication or applied research services.
+
+On saves that already completed Light Retrieval, speak to the intercom once to place the
+research staff. An existing Bury the Light assignment retains its original quest-giver.
+If the intercom had only offered the job, take it from Cohen instead.
+
 ## Origins and membership
 
 Hub 01 differs from the Free Merchants and Tacoma in that its organizational identity predates the Cataclysm. Its surviving personnel already had professional responsibilities, working relationships, specialized facilities, and established procedures.

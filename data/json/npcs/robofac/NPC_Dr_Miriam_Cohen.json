@@ -1,0 +1,857 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_director_cohen",
+    "name_unique": "Dr. Miriam Cohen",
+    "name_suffix": "Director",
+    "gender": "female",
+    "class": "NC_SCIENTIST",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_COHEN",
+    "faction": "robofac"
+  },
+  {
+    "type": "npc",
+    "id": "hub_researcher_mercer",
+    "name_unique": "Dr. Elias Mercer",
+    "gender": "male",
+    "class": "NC_SCIENTIST",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_ELIAS_MERCER",
+    "faction": "robofac"
+  },
+  {
+    "type": "npc",
+    "id": "hub_researcher_rao",
+    "name_unique": "Dr. Priya Rao",
+    "gender": "female",
+    "class": "NC_SCIENTIST",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_RAO",
+    "faction": "robofac"
+  },
+  {
+    "type": "npc",
+    "id": "hub_researcher_voss",
+    "name_unique": "Dr. Lena Voss",
+    "gender": "female",
+    "class": "NC_SCIENTIST",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_VOSS",
+    "faction": "robofac"
+  },
+  {
+    "type": "npc",
+    "id": "hub_researcher_okafor",
+    "name_unique": "Dr. Gabriel Okafor",
+    "gender": "male",
+    "class": "NC_SCIENTIST",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_OKAFOR",
+    "faction": "robofac"
+  },
+  {
+    "type": "npc",
+    "id": "hub_researcher_weiss",
+    "name_unique": "Dr. Anton Weiss",
+    "gender": "male",
+    "class": "NC_SCIENTIST",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_WEISS",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN",
+    "dynamic_line": "Miriam Cohen.  I direct research here.  What can I do for you?",
+    "responses": [
+      { "text": "What does Hub 01 do?", "topic": "TALK_HUB_COHEN_PURPOSE" },
+      {
+        "text": "I have an assignment to report on.",
+        "topic": "TALK_MISSION_LIST_ASSIGNED",
+        "condition": { "not": "has_no_assigned_mission" }
+      },
+      {
+        "text": "I'd like to discuss your xenoscience investigations.",
+        "condition": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" },
+        "topic": "TALK_HUB_COHEN_RESEARCH"
+      },
+      { "text": "I'll be going.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_PURPOSE",
+    "allow_back": true,
+    "dynamic_line": "I managed research programs before the Cataclysm.  Now my first job is to keep the people and equipment that make research possible.  Robotics, cybernetics, and directed energy each have their own teams.  Xenoscience is my field assignment: understanding what crossed over and what happened to the world it crossed into.",
+    "responses": [
+      {
+        "text": "Where does the mainframe fit in?",
+        "reply": "The mainframe keeps the facility running.  It coordinates access, maintains the archives, and assists with analysis.  It can tell us which records survived; it doesn't tell my researchers what conclusions to draw."
+      },
+      { "text": "Let's go back.", "topic": "TALK_NONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_RESEARCH",
+    "allow_back": true,
+    "dynamic_line": "The investigations are independent.  Report your findings to me.  If you want more context, ask me about a project and I'll tell you where to find the specialist.",
+    "responses": [
+      { "text": "Tell me about the blob investigation.", "topic": "TALK_HUB_COHEN_BLOB" },
+      { "text": "What is Rao investigating?", "topic": "TALK_HUB_COHEN_LEECH" },
+      { "text": "What is Voss learning about the mi-go?", "topic": "TALK_HUB_COHEN_MIGO" },
+      { "text": "What does Okafor need?", "topic": "TALK_HUB_COHEN_SHOGGOTH" },
+      { "text": "What is Weiss investigating?", "topic": "TALK_HUB_COHEN_PHYSICS" },
+      {
+        "text": "What follow-up work is ready?",
+        "topic": "TALK_MISSION_LIST",
+        "condition": { "not": "has_no_available_mission" }
+      },
+      {
+        "text": "I have an assignment to report on.",
+        "topic": "TALK_MISSION_LIST_ASSIGNED",
+        "condition": { "not": "has_no_assigned_mission" }
+      },
+      { "text": "Back to the beginning.", "topic": "TALK_NONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_MIGO",
+    "dynamic_line": {
+      "u_has_var": "beyond_our_engineering",
+      "type": "dialogue",
+      "context": "hub_xenoscience",
+      "value": "complete",
+      "yes": "Voss has the control system.  She can now compare what the mi-go built with what grows inside their bodies.",
+      "no": {
+        "u_has_var": "anatomy_of_the_other",
+        "type": "dialogue",
+        "context": "hub_xenoscience",
+        "value": "complete",
+        "yes": "Voss has examined the specimen.  Check our follow-up assignments for the next recovery, or report on a job you've already taken.",
+        "no": {
+          "u_has_mission": "MISSION_HUB_ANATOMY_OF_THE_OTHER",
+          "yes": "Voss is waiting for one anatomical specimen.  An ordinary mi-go is enough.",
+          "no": "Bring me one anatomical specimen from an ordinary mi-go.  Voss wants a baseline before she examines what they build.  Her office is at the west end of this level.  I'll pay two Hub coins."
+        }
+      }
+    },
+    "responses": [
+      {
+        "text": "I'll bring back a mi-go specimen.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_ANATOMY_OF_THE_OTHER" } },
+            {
+              "not": { "u_has_var": "anatomy_of_the_other", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        },
+        "topic": "TALK_HUB_COHEN_MIGO_ACCEPTED",
+        "effect": { "add_mission": "MISSION_HUB_ANATOMY_OF_THE_OTHER" }
+      },
+      { "text": "Back to the investigations.", "topic": "TALK_NONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_MIGO_ACCEPTED",
+    "dynamic_line": "A specimen you already have is fine.  Don't go looking for an armored one.  And if you hear a human voice near a mi-go, don't assume it came from a person.",
+    "responses": [ { "text": "Back to the mi-go investigation.", "topic": "TALK_NONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_PHYSICS",
+    "dynamic_line": {
+      "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4",
+      "completed": true,
+      "yes": "Weiss has PROCEDURE 025-EPSILON.  He'll compare the pre-Cataclysm observations with our records of the portal storms.",
+      "no": {
+        "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4",
+        "yes": "We're still waiting for PROCEDURE 025-EPSILON from the physics laboratory.  Return it to whoever sent you.",
+        "no": "Recover PROCEDURE 025-EPSILON from the classified physics laboratory.  Weiss thinks the procedure will tell us what the researchers observed before the first portal storms, while they could still control their experiments.  You'll find him in the library southeast of the elevator on the habitation level, at minus three.  I'll pay four Hub coins for the document."
+      }
+    },
+    "responses": [
+      {
+        "text": "I'll look for PROCEDURE 025-EPSILON.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true } },
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } }
+          ]
+        },
+        "topic": "TALK_HUB_COHEN_PHYSICS_ACCEPTED",
+        "effect": { "add_mission": "MISSION_ROBOFAC_INTERCOM_4" }
+      },
+      { "text": "Back to the investigations.", "topic": "TALK_NONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_PHYSICS_ACCEPTED",
+    "dynamic_line": "Start in the subway tunnels.  The lab is underground, and we don't know the condition of its access routes.  Bring the procedure back; don't try to repeat the experiment.",
+    "responses": [ { "text": "Back to anomalous physics.", "topic": "TALK_NONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_LEECH",
+    "dynamic_line": {
+      "u_has_var": "living_circuit",
+      "type": "dialogue",
+      "context": "hub_xenoscience",
+      "value": "complete",
+      "yes": "Rao has both specimens.  She's testing whether a signal tree can direct the rest of the colony to discharge together.",
+      "no": {
+        "u_has_var": "living_capacitors",
+        "type": "dialogue",
+        "context": "hub_xenoscience",
+        "value": "complete",
+        "yes": "Rao has a blossom.  The signal tree is next; check our follow-up assignments.",
+        "no": {
+          "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS",
+          "yes": "Rao is waiting for one leech flower.  The infestation is at the marked microlab subway station.",
+          "no": "Bring me one leech flower.  A microlab subway station has an infestation, and Dr. Priya Rao wants to study how the blossoms store charge.  You can find her in the eastern workshop on the research level, at minus four.  I'll pay two Hub coins."
+        }
+      }
+    },
+    "responses": [
+      {
+        "text": "I'll bring back a leech flower.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
+            {
+              "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        },
+        "topic": "TALK_HUB_COHEN_LEECH_ACCEPTED",
+        "effect": { "add_mission": "MISSION_HUB_LIVING_CAPACITORS" }
+      },
+      { "text": "Back to the investigations.", "topic": "TALK_NONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_LEECH_ACCEPTED",
+    "dynamic_line": "Take the subway to the marked station.  Look for an indigo blossom on the platform and butcher it to collect the flower.  Don't depend on powered gear near the colony.",
+    "responses": [ { "text": "Back to the power leech investigation.", "topic": "TALK_NONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_SHOGGOTH",
+    "dynamic_line": {
+      "u_has_var": "indefinite_regeneration",
+      "type": "dialogue",
+      "context": "hub_xenoscience",
+      "value": "complete",
+      "yes": "Okafor has viable tissue and the containment records.  He's studying how the tissue repairs itself without losing its structure.",
+      "no": {
+        "u_has_var": "limits_of_life",
+        "type": "dialogue",
+        "context": "hub_xenoscience",
+        "value": "complete",
+        "yes": "Okafor has read the records.  Check our follow-up assignments if you're ready to investigate the containment breach.",
+        "no": {
+          "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE",
+          "yes": "Okafor is waiting for the containment records from the Central Lab's surface offices.",
+          "no": "Bring me the classified shoggoth records from the Central Lab's surface offices.  Dr. Gabriel Okafor wants to know what XEDRA learned before its experiments went wrong.  His office is southwest of the elevator on the research level, at minus four.  I'll pay three Hub coins."
+        }
+      }
+    },
+    "responses": [
+      {
+        "text": "I'll recover the containment records.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE" } },
+            {
+              "not": { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        },
+        "topic": "TALK_HUB_COHEN_SHOGGOTH_ACCEPTED",
+        "effect": { "add_mission": "MISSION_HUB_LIMITS_OF_LIFE" }
+      },
+      { "text": "Back to the investigations.", "topic": "TALK_NONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_SHOGGOTH_ACCEPTED",
+    "dynamic_line": "Search the marked surface office.  We only need the records; there is no reason to go into containment yet.",
+    "responses": [ { "text": "Back to the shoggoth investigation.", "topic": "TALK_NONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_BLOB",
+    "dynamic_line": {
+      "u_has_var": "living_contamination",
+      "type": "dialogue",
+      "context": "hub_xenoscience",
+      "value": "complete",
+      "yes": {
+        "u_has_var": "collective_intelligence",
+        "type": "dialogue",
+        "context": "hub_xenoscience",
+        "value": "complete",
+        "yes": "We have both samples.  Mercer can now compare what ordinary blobs do on their own with what a brain blob does in a colony.",
+        "no": {
+          "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE",
+          "yes": "Mercer is waiting for the brain blob specimen from the marked slime pit.",
+          "no": "Mercer found differences between your samples that don't make sense if each blob is acting alone.  Bring me one specimen from a brain blob, and I'll pay three Hub coins.  I can mark a slime pit where you should find one."
+        }
+      },
+      "no": {
+        "u_has_mission": "MISSION_HUB_LIVING_CONTAMINATION",
+        "yes": "Mercer is waiting for ten blob globs.  Ordinary blobs will do.",
+        "no": "Dr. Elias Mercer studies the blob.  You'll find him in the dining room west of the elevator on the habitation level, at minus three.  He needs ten blob globs for comparison.  Ordinary blobs will do; bring scraps from any encounter, including ones you've already collected.  I'll pay one Hub coin."
+      }
+    },
+    "responses": [
+      {
+        "text": "I'll collect the blob globs.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CONTAMINATION" } },
+            {
+              "not": { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        },
+        "topic": "TALK_HUB_COHEN_BLOB_ACCEPTED",
+        "effect": { "add_mission": "MISSION_HUB_LIVING_CONTAMINATION" }
+      },
+      {
+        "text": "Mark the pit.  I'll bring back a brain blob specimen.",
+        "condition": {
+          "and": [
+            { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            {
+              "not": { "u_has_var": "collective_intelligence", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE" } }
+          ]
+        },
+        "topic": "TALK_HUB_COHEN_BRAIN_BLOB_ACCEPTED",
+        "effect": { "add_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE" }
+      },
+      { "text": "Back to the investigations.", "topic": "TALK_NONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_BRAIN_BLOB_ACCEPTED",
+    "dynamic_line": "Look for the largest mass near the marked pit.  Blunt impacts do little, and smaller blobs can split and keep moving.  Leave as soon as you have the specimen.  You don't need to clear the colony.",
+    "responses": [ { "text": "Back to the blob investigation.", "topic": "TALK_NONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_BLOB_ACCEPTED",
+    "dynamic_line": "Keep the scraps separate from any food.  We want samples we can compare, not a second exposure experiment.",
+    "responses": [ { "text": "Back to the blob investigation.", "topic": "TALK_NONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ELIAS_MERCER",
+    "dynamic_line": "Elias Mercer.  I'm a molecular biologist.  I'm trying to separate what the blob does to a host from what it can do on its own.",
+    "responses": [
+      { "text": "What have you learned about the blob?", "topic": "TALK_HUB_ELIAS_MERCER_RESEARCH" },
+      { "text": "Goodbye.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ELIAS_MERCER_RESEARCH",
+    "dynamic_line": {
+      "u_has_var": "living_contamination",
+      "type": "dialogue",
+      "context": "hub_xenoscience",
+      "value": "complete",
+      "yes": {
+        "u_has_var": "collective_intelligence",
+        "type": "dialogue",
+        "context": "hub_xenoscience",
+        "value": "complete",
+        "yes": "The brain blob specimen behaves differently from the others.  The smaller blobs seem to respond to it, but I still can't say whether it's directing them or just giving them something to gather around.",
+        "no": "Your samples don't all respond to the same conditions.  That adaptability is one reason the blob is useful in mutagen research.  What I can't tell yet is whether separate blobs share information."
+      },
+      "no": "The blob adapts to living tissue, and that's why it matters to mutagen research.  In the field, don't assume that cutting a mass apart stops it.  The pieces can move independently, and blunt impacts aren't very effective."
+    },
+    "responses": [ { "text": "Back to the beginning.", "topic": "TALK_NONE" }, { "text": "Goodbye.", "topic": "TALK_DONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_RAO",
+    "dynamic_line": "Priya Rao.  I'm a biophysicist.  The power leeches are doing something more interesting than stealing electricity.",
+    "responses": [ { "text": "What are you studying?", "topic": "TALK_HUB_RAO_RESEARCH" }, { "text": "Goodbye.", "topic": "TALK_DONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_RAO_RESEARCH",
+    "dynamic_line": {
+      "u_has_var": "living_circuit",
+      "type": "dialogue",
+      "context": "hub_xenoscience",
+      "value": "complete",
+      "yes": "The signal tree organ can pass a pulse through several branches in sequence.  If that's what it does in the colony, it could cue several organisms to discharge at once.",
+      "no": {
+        "u_has_var": "living_capacitors",
+        "type": "dialogue",
+        "context": "hub_xenoscience",
+        "value": "complete",
+        "yes": "Your blossom stores charge even after it's separated from the stalk.  Now I want to know whether the stalk tells it when to release that charge, or whether the signal comes from farther away.",
+        "no": "They generate and store charge in living tissue.  I want to know whether they can also use it to communicate.  Around a colony, keep a clear retreat and don't assume an unpowered room is safe."
+      }
+    },
+    "responses": [ { "text": "Back to the beginning.", "topic": "TALK_NONE" }, { "text": "Goodbye.", "topic": "TALK_DONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_VOSS",
+    "dynamic_line": "Lena Voss, xenobiology.  I study the mi-go, including the things they make.",
+    "responses": [
+      { "text": "What do you know about the mi-go?", "topic": "TALK_HUB_VOSS_RESEARCH" },
+      { "text": "Goodbye.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_VOSS_RESEARCH",
+    "dynamic_line": {
+      "u_has_var": "beyond_our_engineering",
+      "type": "dialogue",
+      "context": "hub_xenoscience",
+      "value": "complete",
+      "yes": "The control system links several living components and keeps them synchronized.  Imagine a sensor that grows its own interface.  That's a possibility now, not a device I can build you.",
+      "no": {
+        "u_has_var": "living_machines",
+        "type": "dialogue",
+        "context": "hub_xenoscience",
+        "value": "complete",
+        "yes": "The device and the specimen use similar internal structures, but the device is arranged for a different job.  They did not just cut out an organ and bolt it to something.",
+        "no": {
+          "u_has_var": "anatomy_of_the_other",
+          "type": "dialogue",
+          "context": "hub_xenoscience",
+          "value": "complete",
+          "yes": "Your specimen has distinct structures where I expected fairly uniform tissue.  Now I have something to compare with the devices in their buildings.",
+          "no": "They're intelligent, and their structures suggest they can make living material perform mechanical work.  I want to find where anatomy ends and machinery begins.  If you hear a familiar voice in one of their buildings, don't assume it belongs to a person."
+        }
+      }
+    },
+    "responses": [ { "text": "Back to the beginning.", "topic": "TALK_NONE" }, { "text": "Goodbye.", "topic": "TALK_DONE" } ]
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ANATOMY_OF_THE_OTHER",
+    "name": { "str": "Anatomy of the Other" },
+    "description": "Collect an anatomical specimen from an ordinary mi-go and bring it to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_migo_specimen",
+    "difficulty": 3,
+    "value": 500,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "followup": "MISSION_HUB_LIVING_MACHINES",
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 2 },
+        { "u_add_var": "anatomy_of_the_other", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Voss needs a specimen from an ordinary mi-go.",
+      "offer": "Bring me one mi-go anatomical specimen.  I'll pay two Hub coins.",
+      "accepted": "An ordinary mi-go is enough.  You don't have to take on a guard.",
+      "rejected": "Voss can wait.",
+      "advice": "If you hear a human voice near a mi-go, it may be mimicry.",
+      "inquire": "Have you recovered the specimen?",
+      "success": "Thank you.  Now Voss has a baseline for comparing the mi-go to their devices.",
+      "failure": "I'll tell Voss we still need a sample."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_LIVING_MACHINES",
+    "name": { "str": "Living Machines" },
+    "description": "Recover one biomechanical device from the ground floor of the marked mi-go scout tower.  Return to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_migo_device",
+    "difficulty": 4,
+    "value": 1000,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "followup": "MISSION_HUB_BEYOND_OUR_ENGINEERING",
+    "start": {
+      "assign_mission_target": { "om_terrain": "mi-go_scout_tower_1", "om_special": "Mi-Go Scout Tower", "reveal_radius": 1, "z": 0 },
+      "update_mapgen": { "place_item": [ { "item": "hub_migo_device", "x": 12, "y": 10 } ] }
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 4 },
+        { "u_add_var": "living_machines", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Voss needs a device to compare with the anatomical specimen.",
+      "offer": "Recover one living device from the scout tower I've marked.  I'll pay four Hub coins.",
+      "accepted": "Search the ground floor.  The tower can get dangerously hot.  Get the device and leave; clearing the tower isn't part of the job.",
+      "rejected": "Tell me if you reconsider.",
+      "advice": "You don't need to go upstairs.",
+      "inquire": "Did you find the device?",
+      "success": "Voss recognizes features from the tissue sample.  Whoever made this used the same structures to do a different job.",
+      "failure": "We'll keep working with the specimen."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_BEYOND_OUR_ENGINEERING",
+    "name": { "str": "Beyond Our Engineering" },
+    "description": "Recover one biomechanical control system from the large eastern chamber of the marked mi-go encampment.  Report to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_migo_control_system",
+    "difficulty": 6,
+    "value": 1500,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "mi-go_camp2", "om_special": "Mi-Go Encampment", "reveal_radius": 1, "z": 0 },
+      "update_mapgen": {
+        "place_item": [ { "item": "hub_migo_control_system", "x": 15, "y": 12 } ],
+        "place_monster": [ { "monster": "mon_mi_go_guard", "x": 14, "y": 11 }, { "monster": "mon_mi_go_myrmidon", "x": 16, "y": 13 } ]
+      }
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 6 },
+        {
+          "u_add_var": "beyond_our_engineering",
+          "type": "dialogue",
+          "context": "hub_xenoscience",
+          "value": "complete"
+        }
+      ]
+    },
+    "dialogue": {
+      "describe": "Voss needs a control system that links multiple living devices.",
+      "offer": "Find the control system in the large chamber at the encampment I've marked.  I'll pay six Hub coins.",
+      "accepted": "This isn't another scout tower.  Expect armored defenders.  The work is on the ground level.  Plan your retreat before you enter.",
+      "rejected": "I won't send you into that camp unprepared.",
+      "advice": "Once you have the system, get out.",
+      "inquire": "Did you recover the control system?",
+      "success": "Voss thinks integration like this could be useful in sensors and prosthetics.  First we have to understand how the parts stay alive together.",
+      "failure": "We won't send anyone else until we know what went wrong."
+    }
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_OKAFOR",
+    "dynamic_line": "Gabriel Okafor.  My field is regenerative medicine.  Lately that means trying to understand how a shoggoth puts itself back together.",
+    "responses": [
+      { "text": "What are you trying to learn?", "topic": "TALK_HUB_OKAFOR_RESEARCH" },
+      { "text": "Goodbye.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_OKAFOR_RESEARCH",
+    "dynamic_line": {
+      "u_has_var": "indefinite_regeneration",
+      "type": "dialogue",
+      "context": "hub_xenoscience",
+      "value": "complete",
+      "yes": "The tissue still restores damaged edges after removal.  It isn't rebuilding a whole shoggoth.  The difference matters if we want repairs to stop when the job is done.",
+      "no": {
+        "u_has_var": "limits_of_life",
+        "type": "dialogue",
+        "context": "hub_xenoscience",
+        "value": "complete",
+        "yes": "They logged shapes returning after damage, not just tissue growing back.  The records also say that heat slowed recovery.  If you go into the lower lab, don't rely on wearing it down.",
+        "no": "Human wounds scar.  A shoggoth replaces what it loses while it's still moving.  I want to know what tells the new tissue where to grow.  If you encounter one, ordinary attrition won't get you far.  Plan your exit before you commit."
+      }
+    },
+    "responses": [ { "text": "Back to the beginning.", "topic": "TALK_NONE" }, { "text": "Goodbye.", "topic": "TALK_DONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_WEISS",
+    "dynamic_line": "Anton Weiss.  I was a theoretical physicist when the difference between theory and experiment was more reassuring.",
+    "responses": [
+      { "text": "What are you studying now?", "topic": "TALK_HUB_WEISS_RESEARCH" },
+      { "text": "Goodbye.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_WEISS_RESEARCH",
+    "allow_back": true,
+    "dynamic_line": {
+      "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4",
+      "completed": true,
+      "yes": "The procedure describes changes the team could measure before the storms.  Now I can ask whether the storms amplified an existing effect instead of creating it.  Those are very different explanations.",
+      "no": "I'm comparing what the old portal experiments predicted with what actually happened.  If you enter one of those labs, keep track of the route you came in by, even when your instruments seem to disagree."
+    },
+    "responses": [
+      {
+        "text": "What is a nanomaterial forge?",
+        "reply": "A forge turns feedstock and a fabrication template into parts that are difficult to machine conventionally.  It has applications in sensors, circuitry, and precision manufacturing.  Knowing what it does isn't the same as having one ready for use."
+      },
+      { "text": "Back to the beginning.", "topic": "TALK_NONE" }
+    ]
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_LIVING_CONTAMINATION",
+    "name": { "str": "Living Contamination" },
+    "description": "Bring ten blob globs from any blob encounter to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coin.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "slime_scrap",
+    "count": 10,
+    "difficulty": 2,
+    "value": 250,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "has_generic_rewards": false,
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 1 },
+        { "u_add_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Mercer needs slime samples.",
+      "offer": "Bring me ten blob globs.  Ordinary blobs will do, and specimens you already have are fine.",
+      "accepted": "Keep the scraps separate from any food.",
+      "rejected": "The work can wait.",
+      "advice": "You don't need to seek out a particular colony.",
+      "inquire": "Have you collected ten blob globs?",
+      "success": "Thank you.  Mercer can compare how each sample adapts.  It's the same flexibility that makes the blob useful in mutagen research.",
+      "success_lie": "I need actual material for this.",
+      "failure": "I'll tell Mercer to postpone the comparison."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_LIVING_CAPACITORS",
+    "name": { "str": "Living Capacitors" },
+    "description": "Butcher a leech blossom for one leech flower.  Look on the platform at the marked microlab subway station, or bring a flower you already have to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "leech_flower",
+    "difficulty": 3,
+    "value": 500,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "followup": "MISSION_HUB_LIVING_CIRCUIT",
+    "start": {
+      "assign_mission_target": { "om_terrain": "microlab_sub_station", "om_special": "4x4_microlab", "reveal_radius": 1, "z": -2 },
+      "update_mapgen": {
+        "place_monster": [ { "monster": "mon_leech_blossom", "x": 12, "y": 10 }, { "monster": "mon_leech_stalk", "x": 11, "y": 12 } ]
+      }
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 2 },
+        { "u_add_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Rao needs a leech flower to study charge storage.",
+      "offer": "Bring me a leech flower.  I'll pay two Hub coins.",
+      "accepted": "Look for the indigo blossom on the platform and butcher it for the flower.  Don't rely on powered gear close to the colony.",
+      "rejected": "Let me know if you reconsider.",
+      "advice": "The station is on the subway.",
+      "inquire": "Have you collected the flower?",
+      "success": "Rao can measure how long the blossom holds a charge without the rest of the colony.",
+      "failure": "Tell me if you find another source."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_LIVING_CIRCUIT",
+    "name": { "str": "The Living Circuit" },
+    "description": "Recover one conductive organ from the signal tree at the marked microlab station.  Report to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_signal_tree_organ",
+    "difficulty": 4,
+    "value": 750,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "microlab_sub_station", "om_special": "4x4_microlab", "reveal_radius": 1, "z": -2 },
+      "update_mapgen": {
+        "place_monster": [ { "monster": "mon_leech_radio", "x": 12, "y": 19 }, { "monster": "mon_leech_pod_cluster", "x": 14, "y": 21 } ]
+      }
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 3 },
+        { "u_add_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Rao needs a conductive organ from a signal tree.",
+      "offer": "Recover the conductive organ from a signal tree at the marked station.  I'll pay three Hub coins.",
+      "accepted": "Search the rooms beyond the platform.  The tree flashes before it discharges.  Keep a clear way back to the tunnel.",
+      "rejected": "Rao can keep working with the blossom for now.",
+      "advice": "You don't need to kill every member of the colony.",
+      "inquire": "Have you recovered the organ?",
+      "success": "Now Rao can compare the pulses from the tree with the discharges from the blossom.",
+      "failure": "We'll work with the data we have."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_LIMITS_OF_LIFE",
+    "name": { "str": "The Limits of Life" },
+    "description": "Recover the classified shoggoth containment records from the marked Central Lab surface office.  Bring them to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_shoggoth_records",
+    "difficulty": 4,
+    "value": 750,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "followup": "MISSION_HUB_INDEFINITE_REGENERATION",
+    "start": {
+      "assign_mission_target": {
+        "om_terrain": "central_lab_surface_office",
+        "om_terrain_match_type": "TYPE",
+        "om_special": "Central Lab",
+        "reveal_radius": 1,
+        "z": 0
+      },
+      "update_mapgen": { "place_item": [ { "item": "hub_shoggoth_records", "x": 10, "y": 9 } ] }
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 3 },
+        { "u_add_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Okafor needs XEDRA's shoggoth research records.",
+      "offer": "Recover the classified containment records from the Central Lab's surface offices.  I'll pay three Hub coins.",
+      "accepted": "Stay on the surface for this one.  The records are all we need.",
+      "rejected": "The records can wait.",
+      "advice": "Search the marked surface office.",
+      "inquire": "Have you found the records?",
+      "success": "The logs distinguish the recovery of shape from mere growth.  There's also a breach report from the lower containment bay.",
+      "failure": "I'll tell Okafor not to count on those records."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_INDEFINITE_REGENERATION",
+    "name": { "str": "Indefinite Regeneration" },
+    "description": "Recover one viable shoggoth tissue specimen from the breached containment bay on level -10 of the Central Lab.  Report to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_shoggoth_tissue",
+    "difficulty": 6,
+    "value": 1500,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": {
+        "om_terrain": "central_lab_finale_access_bay",
+        "om_terrain_match_type": "TYPE",
+        "om_special": "Central Lab",
+        "reveal_radius": 1,
+        "z": -10
+      },
+      "update_mapgen": { "place_monster": [ { "monster": "mon_shoggoth", "x": 12, "y": 19 } ] }
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 6 },
+        {
+          "u_add_var": "indefinite_regeneration",
+          "type": "dialogue",
+          "context": "hub_xenoscience",
+          "value": "complete"
+        }
+      ]
+    },
+    "dialogue": {
+      "describe": "Okafor needs live tissue from a shoggoth.",
+      "offer": "Recover a viable tissue specimen from the shoggoth in the lower containment bay.  I'll pay six Hub coins.",
+      "accepted": "The bay is on level minus ten.  You won't win by inflicting slow damage; even deep wounds close while it moves.  The records say heat slowed that recovery.  Keep a way out.",
+      "rejected": "We won't send you into containment until you're ready.",
+      "advice": "Take the sample and leave once the creature is down.",
+      "inquire": "Have you recovered viable tissue?",
+      "success": "It's still repairing damage at the edges.  Okafor can study that without having to bring the entire creature here.",
+      "failure": "We won't send another team down blind."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_ROBOFAC_INTERCOM_4",
+    "name": { "str": "Bury the Light" },
+    "description": "Search the underground physics laboratory for PROCEDURE 025-EPSILON.  Use the subway to reach the lab and bring the document back to the Hub 01 contact who assigned you the job for <reward_count:RobofacCoin> Hub coins.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "physics_anomaly_epsilon",
+    "difficulty": 5,
+    "value": 1000,
+    "start": {
+      "assign_mission_target": { "om_terrain": "microlab_portal_elevator_nether_glass", "om_special": "physics_microlab", "z": -10 }
+    },
+    "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 4 } },
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "has_generic_rewards": false,
+    "dialogue": {
+      "describe": "Weiss needs a procedure from an underground physics laboratory.",
+      "offer": "Recover PROCEDURE 025-EPSILON from the classified physics laboratory.  I'll pay four Hub coins for it.",
+      "accepted": "Search for a way in from the subway.  Bring the procedure back without trying to repeat the experiment.",
+      "rejected": "Let me know if you change your mind.",
+      "advice": "The subway is our only lead on the entrance.",
+      "inquire": "Have you found PROCEDURE 025-EPSILON?",
+      "success": "The team observed the effect well before the first storms.  We'll ask Weiss whether that could explain why it spread so quickly afterward.",
+      "success_lie": "We need the procedure itself.",
+      "failure": "Then Weiss will have to work from our own logs."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_COLLECTIVE_INTELLIGENCE",
+    "name": { "str": "Collective Intelligence" },
+    "description": "Recover one brain blob specimen from the marked slime pit.  Return it to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.  You do not need to clear the colony.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_brain_blob_specimen",
+    "difficulty": 4,
+    "value": 750,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "has_generic_rewards": false,
+    "start": {
+      "assign_mission_target": {
+        "om_terrain": "slimepit_down",
+        "om_terrain_match_type": "EXACT",
+        "om_special": "Slime Pit",
+        "reveal_radius": 2,
+        "z": 0
+      },
+      "update_mapgen": { "place_monster": [ { "monster": "mon_blob_brain", "x": 12, "y": 12 } ] }
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 3 },
+        {
+          "u_add_var": "collective_intelligence",
+          "type": "dialogue",
+          "context": "hub_xenoscience",
+          "value": "complete"
+        }
+      ]
+    },
+    "dialogue": {
+      "describe": "Mercer needs a specimen from a brain blob.",
+      "offer": "Bring me a brain blob specimen from the colony I've marked.  I'll pay three Hub coins.",
+      "accepted": "Leave as soon as you have the specimen.  You don't need to clear the colony.",
+      "rejected": "Then Mercer will work with the samples he has.",
+      "advice": "Smaller blobs can split and keep moving, and blunt impacts aren't very effective.",
+      "inquire": "Have you recovered the specimen?",
+      "success": "Thank you.  Now Mercer can test whether the large blob is coordinating the others or just attracting them.",
+      "success_lie": "I need the specimen, not an account of the fight.",
+      "failure": "I'll tell Mercer to postpone his work on the colony."
+    }
+  }
+]

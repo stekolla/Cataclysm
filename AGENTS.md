@@ -19,6 +19,8 @@
   catch definitions accidentally nested inside a response array.
 - Before adding mission responses to an NPC, check `TALK_COMMON_MISSION.json` for
   shared responses already attached to the same topic.
+- `has_assigned_mission` and `has_available_mission` mean exactly one. For menus that
+  support one or more missions, negate the corresponding `has_no_*_mission` condition.
 - For scripted item rewards, verify actual delivered quantities. Bare `u_buy_item` adds
   `count - 1` to an item's default charges; a container reward uses the specified quantity.
 - For an unbound mission (`assign_mission`), keep NPC-specific item exchanges in the

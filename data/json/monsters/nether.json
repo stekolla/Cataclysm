@@ -885,6 +885,7 @@
   },
   {
     "id": "mon_shoggoth",
+    "death_drops": { "subtype": "collection", "items": [ [ "hub_shoggoth_tissue", 100 ] ] },
     "type": "MONSTER",
     "name": { "str": "shoggoth" },
     "description": "A gargantuan protoplasmic blob, constantly reshaping, forming new pseudopods seemingly at will.  All over its body are eyes that form and disappear.  It looks at you with malice.",

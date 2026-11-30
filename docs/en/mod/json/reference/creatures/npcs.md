@@ -870,7 +870,7 @@ These conditions can be tested for the player using the `"u_"` form, and for the
 
 #### Player Only conditions
 
-`"u_has_mission"` | string | `true` if the mission is assigned to the player character.
+`"u_has_mission"` | string | `true` if the mission is assigned to the player character. Add `"completed": true` to the same condition object to check the player's completed missions instead.
 `"u_has_ecash"` | int | `true` if the player character has at least `u_has_ecash` ecash available in
 his pre-cataclysm bank account. NPCs should **not** deal in e-cash, only personal debts and items
 (including faction currency). `"u_are_owed"` | int | `true` if the NPC's op_of_u.owed is at least

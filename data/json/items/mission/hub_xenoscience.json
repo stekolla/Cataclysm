@@ -1,0 +1,83 @@
+[
+  {
+    "type": "GENERIC",
+    "id": "hub_brain_blob_specimen",
+    "flags": [ "MISSION_ITEM" ],
+    "name": { "str": "brain blob specimen" },
+    "description": "A dense fold of black gel from a brain blob.  The rest of the creature sloughed away when it died, leaving this structure intact.",
+    "weight": "500 g",
+    "volume": "500 ml",
+    "symbol": "~",
+    "color": "dark_gray",
+    "material": [ "flesh" ],
+    "price": "0 cent",
+    "price_postapoc": "0 cent"
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_migo_specimen",
+    "flags": [ "MISSION_ITEM" ],
+    "name": { "str": "mi-go anatomical specimen" },
+    "description": "A cross-section of ridged mi-go tissue.  The branching fibers look distinct from the layers around them.",
+    "weight": "550 g",
+    "volume": "500 ml",
+    "symbol": "~",
+    "color": "magenta"
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_migo_device",
+    "flags": [ "MISSION_ITEM" ],
+    "name": { "str": "mi-go biomechanical device" },
+    "description": "A small resin housing with a flexible membrane that contracts when its contacts are disturbed.",
+    "weight": "750 g",
+    "volume": "750 ml",
+    "symbol": ";",
+    "color": "magenta"
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_migo_control_system",
+    "flags": [ "MISSION_ITEM" ],
+    "name": { "str": "mi-go biomechanical control system" },
+    "description": "A resin assembly wrapped around a network of living cords.  The cords pulse in sequence even when disconnected.",
+    "weight": "3 kg",
+    "volume": "3 L",
+    "symbol": ";",
+    "color": "magenta"
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_signal_tree_organ",
+    "flags": [ "MISSION_ITEM" ],
+    "name": { "str": "signal tree conductive organ" },
+    "description": "A cluster of fibrous nodes from a signal tree.  Their yellow veins converge on a single dark core.",
+    "weight": "500 g",
+    "volume": "500 ml",
+    "symbol": "~",
+    "color": "yellow"
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_shoggoth_records",
+    "flags": [ "MISSION_ITEM" ],
+    "name": { "str_sp": "classified shoggoth containment records" },
+    "description": "A sealed XEDRA dossier.  The experiment logs distinguish replacement of lost tissue from recovery of its original shape.  The containment checklist ends with a handwritten amendment directing staff away from the lower bay after a breach.",
+    "weight": "200 g",
+    "volume": "250 ml",
+    "material": [ "paper" ],
+    "symbol": "?",
+    "color": "light_gray"
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_shoggoth_tissue",
+    "flags": [ "MISSION_ITEM" ],
+    "name": { "str_sp": "viable shoggoth tissue" },
+    "description": "A dark specimen that slowly draws its torn edges together without changing its overall shape.",
+    "weight": "650 g",
+    "volume": "500 ml",
+    "symbol": "~",
+    "color": "dark_gray"
+  }
+]

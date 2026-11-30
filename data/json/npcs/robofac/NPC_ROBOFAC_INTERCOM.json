@@ -167,7 +167,34 @@
     "end": {
       "effect": [
         { "u_buy_item": "RobofacCoin", "count": 4 },
-        { "u_add_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
+        { "u_add_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" },
+        {
+          "mapgen_update": "hub_research_executive_office",
+          "om_terrain": "robofachq_exe_a3",
+          "z": -2,
+          "search_range": 5
+        },
+        {
+          "mapgen_update": "hub_research_western_office",
+          "om_terrain": "robofachq_exe_b0",
+          "z": -2,
+          "search_range": 5
+        },
+        { "mapgen_update": "hub_research_dining_room", "om_terrain": "robofachq_hab_a0", "z": -3, "search_range": 5 },
+        { "mapgen_update": "hub_research_library", "om_terrain": "robofachq_hab_b2", "z": -3, "search_range": 5 },
+        {
+          "mapgen_update": "hub_research_southwestern_office",
+          "om_terrain": "robofachq_res_b1",
+          "z": -4,
+          "search_range": 5
+        },
+        {
+          "mapgen_update": "hub_research_eastern_workshop",
+          "om_terrain": "robofachq_res_b3",
+          "z": -4,
+          "search_range": 5
+        },
+        { "u_add_var": "hub_research_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
       ],
       "update_mapgen": [
         {
@@ -183,7 +210,6 @@
     },
     "origins": [ "ORIGIN_SECONDARY" ],
     "has_generic_rewards": false,
-    "followup": "MISSION_ROBOFAC_INTERCOM_4",
     "dialogue": {
       "describe": "…",
       "offer": "Our facility once sourced advanced photonic circuitry from a nearby robotics manufacturer.  Their building suffered major damage during the portal storms, and collapsed almost entirely.  However, preliminary scouting reveals that the basement prototyping lab likely remains intact.  We ask you to investigate the ruins, and if possible, retrieve a template for the fabrication of said photonic circuitry.",
@@ -191,34 +217,7 @@
       "rejected": "Return if you change your mind.",
       "advice": "The scout drone also revealed extensive heat signatures and high concentrations of toxic compounds within the ruins, plan accordingly.  We are willing to sell you some protective gear at a discount, if you require it.",
       "inquire": "Have you retrieved the blueprints?",
-      "success": "Fantastic.  You have our thanks and payment.  The elevator access doors have been opened, and you are now authorized to use the elevator.",
-      "success_lie": "What good does this do us?",
-      "failure": "Simply useless…"
-    }
-  },
-  {
-    "id": "MISSION_ROBOFAC_INTERCOM_4",
-    "type": "mission_definition",
-    "name": { "str": "Bury the Light" },
-    "description": "Reach the <color_red>physics lab</color> and retrieve the document <color_light_blue>PROCEDURE 025-EPSILON</color>.",
-    "goal": "MGOAL_FIND_ITEM",
-    "item": "physics_anomaly_epsilon",
-    "difficulty": 5,
-    "value": 1000,
-    "start": {
-      "assign_mission_target": { "om_terrain": "microlab_portal_elevator_nether_glass", "om_special": "physics_microlab", "z": -10 }
-    },
-    "end": { "effect": [ { "u_buy_item": "RobofacCoin", "count": 4 } ] },
-    "origins": [ "ORIGIN_SECONDARY" ],
-    "has_generic_rewards": false,
-    "dialogue": {
-      "describe": "…",
-      "offer": "We have identified the location of an underground classified research facility that our records indicate was dedicated to the study of 'advanced physics'.  We need you to investigate this facility and retrieve a critical document that is likely located inside, titled 'PROCEDURE 025-EPSILON'.",
-      "accepted": "We await results, mercenary.",
-      "rejected": "Return if you change your mind.",
-      "advice": "The lab itself should be similar in format to a standard microlab, and thus is likely only accessible through the subway system.  We have no information as to what could be inside this facility.",
-      "inquire": "Have you found the document?",
-      "success": "Fascinating.  It is possible the portal storms caused a sort of synergy with the anomaly, causing its effects to expand greatly during the initial days of the Cataclysm.  This would align with the development of...",
+      "success": "Fantastic.  You have our thanks and payment.  The elevator access doors are open, and you are authorized to enter the Hub.  If you want more fieldwork, speak to Director Cohen in the easternmost office on the executive level, two floors below ground.",
       "success_lie": "What good does this do us?",
       "failure": "Simply useless…"
     }
@@ -263,10 +262,51 @@
         "no": "Hold there.  I don't care how you got access to this location, but you are coming no further.  Go away."
       }
     },
-    "speaker_effect": {
-      "effect": { "u_add_var": "u_met_robofac_intercom", "type": "dialogue", "context": "intercom", "value": "yes" },
-      "sentinel": "robofac_intercom_firstmeet"
-    },
+    "speaker_effect": [
+      {
+        "effect": { "u_add_var": "u_met_robofac_intercom", "type": "dialogue", "context": "intercom", "value": "yes" },
+        "sentinel": "robofac_intercom_firstmeet"
+      },
+      {
+        "condition": {
+          "and": [
+            { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" },
+            {
+              "not": { "u_has_var": "hub_research_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
+            }
+          ]
+        },
+        "effect": [
+          { "mapgen_update": "hub_research_executive_office", "om_terrain": "robofachq_exe_a3", "z": -2, "search_range": 5 },
+          {
+            "mapgen_update": "hub_research_western_office",
+            "om_terrain": "robofachq_exe_b0",
+            "z": -2,
+            "search_range": 5
+          },
+          {
+            "mapgen_update": "hub_research_dining_room",
+            "om_terrain": "robofachq_hab_a0",
+            "z": -3,
+            "search_range": 5
+          },
+          { "mapgen_update": "hub_research_library", "om_terrain": "robofachq_hab_b2", "z": -3, "search_range": 5 },
+          {
+            "mapgen_update": "hub_research_southwestern_office",
+            "om_terrain": "robofachq_res_b1",
+            "z": -4,
+            "search_range": 5
+          },
+          {
+            "mapgen_update": "hub_research_eastern_workshop",
+            "om_terrain": "robofachq_res_b3",
+            "z": -4,
+            "search_range": 5
+          },
+          { "u_add_var": "hub_research_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
+        ]
+      }
+    ],
     "responses": [
       {
         "text": "I was sent here by the traders at the refugee center.  They told me to deliver this hard drive to you.",
@@ -379,7 +419,14 @@
       },
       {
         "text": "Any jobs you need done?",
-        "condition": { "u_has_var": "completed_robofac_intercom_1", "type": "dialogue", "context": "intercom", "value": "yes" },
+        "condition": {
+          "and": [
+            { "u_has_var": "completed_robofac_intercom_1", "type": "dialogue", "context": "intercom", "value": "yes" },
+            {
+              "not": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
+            }
+          ]
+        },
         "topic": "TALK_MISSION_LIST"
       },
       {

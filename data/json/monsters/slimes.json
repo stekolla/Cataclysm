@@ -55,6 +55,7 @@
     "harvest": "exempt",
     "special_attacks": [ [ "CALLBLOBS", 0 ] ],
     "death_function": [ "BRAINBLOB" ],
+    "death_drops": { "subtype": "collection", "items": [ [ "hub_brain_blob_specimen", 100 ] ] },
     "flags": [ "SEES", "HEARS", "GOODHEARING", "NOHEAD", "POISON", "NO_BREATHE", "ACIDPROOF", "QUEEN" ]
   },
   {
