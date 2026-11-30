@@ -2,7 +2,7 @@
 #include "avatar.h"
 #include "calendar.h"
 #include "catch/catch.hpp"
-#include "game.h"
+#include "game/creature_lookup.h"
 #include "item.h"
 #include "map_helpers.h"
 #include "memory_fast.h"
@@ -239,7 +239,7 @@ TEST_CASE("train_pet_finish removes effect_well_fed", "[pet][monster][training][
     p.set_skill_level(skill_survival, mon.type->pet_training->min_skill);
 
     player_activity act(ACT_TRAIN_PET);
-    act.monsters.push_back(g->shared_from(mon));
+    act.monsters.push_back(shared_critter_from(mon));
     act.str_values.push_back(mon.get_name());
 
     activity_handlers::train_pet_finish(&act, &p);
@@ -262,7 +262,7 @@ TEST_CASE(
     p.set_skill_level(skill_survival, 25);
 
     player_activity act(ACT_TRAIN_PET);
-    act.monsters.push_back(g->shared_from(mon));
+    act.monsters.push_back(shared_critter_from(mon));
     act.str_values.push_back(mon.get_name());
 
     activity_handlers::train_pet_finish(&act, &p);
@@ -284,7 +284,7 @@ TEST_CASE("train_pet_finish does not exceed max_level", "[pet][monster][training
     p.set_skill_level(skill_survival, 25);
 
     player_activity act(ACT_TRAIN_PET);
-    act.monsters.push_back(g->shared_from(mon));
+    act.monsters.push_back(shared_critter_from(mon));
     act.str_values.push_back(mon.get_name());
 
     activity_handlers::train_pet_finish(&act, &p);
@@ -311,7 +311,7 @@ TEST_CASE(
     p.set_skill_level(skill_survival, mon.type->pet_training->min_skill - 1);
 
     player_activity act(ACT_TRAIN_PET);
-    act.monsters.push_back(g->shared_from(mon));
+    act.monsters.push_back(shared_critter_from(mon));
     act.str_values.push_back(mon.get_name());
 
     activity_handlers::train_pet_finish(&act, &p);
@@ -359,7 +359,7 @@ TEST_CASE(
     p.set_skill_level(skill_survival, mon.type->pet_training->min_skill);
 
     player_activity act(ACT_TRAIN_PET);
-    act.monsters.push_back(g->shared_from(mon));
+    act.monsters.push_back(shared_critter_from(mon));
     act.str_values.push_back(mon.get_name());
 
     activity_handlers::train_pet_finish(&act, &p);
@@ -536,7 +536,7 @@ TEST_CASE("configurable pet tame and training skills", "[pet][monster][skill]") 
         p.set_skill_level(skill_melee, mon.type->pet_training->min_skill - 1);
 
         player_activity act(ACT_TRAIN_PET);
-        act.monsters.push_back(g->shared_from(mon));
+        act.monsters.push_back(shared_critter_from(mon));
         act.str_values.push_back(mon.get_name());
 
         activity_handlers::train_pet_finish(&act, &p);
@@ -557,7 +557,7 @@ TEST_CASE("configurable pet tame and training skills", "[pet][monster][skill]") 
         p.set_skill_level(skill_melee, 25);
 
         player_activity act(ACT_TRAIN_PET);
-        act.monsters.push_back(g->shared_from(mon));
+        act.monsters.push_back(shared_critter_from(mon));
         act.str_values.push_back(mon.get_name());
 
         activity_handlers::train_pet_finish(&act, &p);

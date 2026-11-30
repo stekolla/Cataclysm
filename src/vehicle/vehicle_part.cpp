@@ -6,7 +6,7 @@
 #include "enums.h"
 #include "flag.h"
 #include "flat_set.h"
-#include "game.h"
+#include "game/creature_lookup.h"
 #include "item.h"
 #include "item_contents.h"
 #include "itype.h"
@@ -458,7 +458,7 @@ auto vehicle_part::wheel_width() const -> int {
 auto vehicle_part::crew() const -> npc* {
     if (is_broken() || !crew_id.is_valid()) { return nullptr; }
 
-    npc* const res = g->critter_by_id<npc>(crew_id);
+    npc* const res = critter_by_id<npc>(crew_id);
     if (!res) { return nullptr; }
     return res->is_player_ally() ? res : nullptr;
 }
@@ -548,7 +548,7 @@ auto vehicle::can_enable(const vehicle_part& pt, bool alert) const -> bool {
 
     // Disallow running a planter underground for now
     if (pt.info().has_flag("PLANTER")
-        && (!warm_enough_to_plant(g->u.abs_pos()) || bub_ms_location().z() < 0)) {
+        && (!warm_enough_to_plant(get_avatar().abs_pos()) || bub_ms_location().z() < 0)) {
         if (alert) { add_msg(m_bad, _("It is too cold to plant anything now.")); }
         return false;
     }

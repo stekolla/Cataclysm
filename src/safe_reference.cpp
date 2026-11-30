@@ -3,7 +3,7 @@
 #include "avatar.h"
 #include "character.h"
 #include "coordinates.h"
-#include "game.h"
+#include "game/creature_lookup.h"
 #include "item.h"
 #include "json.h"
 #include "map/map.h"
@@ -90,7 +90,7 @@ template <> void deserialize<item>(safe_reference<item>& out, JsonIn& js) {
                 who_id = get_avatar().getID();
             }
 
-            auto* who = g->critter_by_id<Character>(who_id);
+            auto* who = critter_by_id<Character>(who_id);
             if (!who) {
                 debugmsg(
                     "Could not find character for item location.  May not have been loaded yet.");

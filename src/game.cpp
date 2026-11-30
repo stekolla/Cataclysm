@@ -6539,6 +6539,26 @@ template player* game::critter_by_id<player>(const character_id&);
 template npc* game::critter_by_id<npc>(const character_id&);
 template Creature* game::critter_by_id<Creature>(const character_id&);
 
+template <typename T> auto critter_by_id(const character_id& id) -> T* {
+    return g->critter_by_id<T>(id);
+}
+
+template auto critter_by_id<Creature>(const character_id&) -> Creature*;
+template auto critter_by_id<Character>(const character_id&) -> Character*;
+template auto critter_by_id<player>(const character_id&) -> player*;
+template auto critter_by_id<npc>(const character_id&) -> npc*;
+
+template <typename T> auto shared_critter_from(const T& critter) -> shared_ptr_fast<T> {
+    return g->shared_from(critter);
+}
+
+template auto shared_critter_from<Creature>(const Creature&) -> shared_ptr_fast<Creature>;
+template auto shared_critter_from<Character>(const Character&) -> shared_ptr_fast<Character>;
+template auto shared_critter_from<player>(const player&) -> shared_ptr_fast<player>;
+template auto shared_critter_from<avatar>(const avatar&) -> shared_ptr_fast<avatar>;
+template auto shared_critter_from<monster>(const monster&) -> shared_ptr_fast<monster>;
+template auto shared_critter_from<npc>(const npc&) -> shared_ptr_fast<npc>;
+
 static bool can_place_monster(const monster& mon, const tripoint_bub_ms& p) {
     if (const monster* const critter = g->critter_at<monster>(p)) {
         // Creature_tracker handles this. The hallucination monster will simply vanish
