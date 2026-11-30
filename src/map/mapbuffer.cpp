@@ -15,7 +15,9 @@
 #include "flag.h"
 #include "fluid_grid.h"
 #include "fstream_utils.h"
-#include "game.h"
+#include "game/active_world.h"
+#include "game/creature_lookup.h"
+#include "game/current_dimension.h"
 #include "game/savegame_format.h"
 #include "game_constants.h"
 #include "harvest.h"
@@ -238,8 +240,8 @@ auto handle_decayed_corpse(const actualize_tile_options& options, const item& co
 }
 
 auto rotten_item_spawn(const actualize_tile_options& options, const item& source) -> void {
-    if (options.active_bubble_pos && g != nullptr
-        && g->critter_at(*options.active_bubble_pos) != nullptr) {
+    if (options.active_bubble_pos && get_player_map_if_available()
+        && critter_at(*options.active_bubble_pos) != nullptr) {
         return;
     }
 
@@ -264,7 +266,8 @@ auto rotten_item_spawn(const actualize_tile_options& options, const item& source
         });
     }
 
-    if (!options.active_bubble_pos || g == nullptr || !g->u.sees(*options.active_bubble_pos)) {
+    if (!options.active_bubble_pos || !get_player_map_if_available()
+        || !get_avatar().sees(*options.active_bubble_pos)) {
         return;
     }
 
@@ -320,8 +323,8 @@ auto fill_funnels(const actualize_tile_options& options) -> void {
     if (!tr.is_funnel()) { return; }
 
     auto is_outside = options.sm.outside_cache[options.local.x()][options.local.y()];
-    if (options.active_bubble_pos && g != nullptr) {
-        is_outside = g->m.is_outside(*options.active_bubble_pos);
+    if (const auto* here = get_player_map_if_available(); options.active_bubble_pos && here) {
+        is_outside = here->is_outside(*options.active_bubble_pos);
     }
     if (!is_outside) { return; }
 
@@ -1146,9 +1149,10 @@ void mapbuffer::remove_submap(tripoint_abs_sm addr) {
         return;
     }
     // Safety: skip freeing if submap still in bubble
-    if (g != nullptr && m_target->second && g->m.get_bound_dimension() == dimension_id_) {
+    if (const auto* live_map = get_player_map_if_available();
+        live_map && m_target->second && live_map->get_bound_dimension() == dimension_id_) {
         const submap* doomed = m_target->second.get();
-        const map& here = g->m;
+        const auto& here = *live_map;
         if (here.inbounds(addr)) {
             debugmsg("remove_submap: skipping free of submap at %s (ptr %p) "
                      "— reality bubble still references it (dim='%s')",
@@ -1262,8 +1266,9 @@ void mapbuffer::unload_omt(const tripoint_abs_omt& omt_addr, bool save) {
     // This prevents use-after-free when submap_loader eviction races with
     // map::shift() / copy_grid() during large map shifts (e.g. pocket entry).
     // Only the bubble's own dimension can alias grid[]; other dimensions share coordinates.
-    if (g != nullptr && g->m.get_bound_dimension() == dimension_id_) {
-        const map& here = g->m;
+    if (const auto* live_map = get_player_map_if_available();
+        live_map && live_map->get_bound_dimension() == dimension_id_) {
+        const auto& here = *live_map;
         to_delete.remove_if([&](const tripoint_abs_sm& p) {
             const auto it = submaps.find(p);
             if (it == submaps.end() || !it->second) { return false; }
@@ -1318,7 +1323,7 @@ auto mapbuffer::lookup_submap(const tripoint_abs_sm& p) -> submap* {
             deserialize_into_vec(jsin, loaded, already_loaded);
             found = true;
         } else {
-            found = g->get_active_world()->read_map_omt(
+            found = get_active_world()->read_map_omt(
                 dimension_id_.str(), omt_addr, [this, &loaded, &already_loaded](JsonIn& jsin) {
                     deserialize_into_vec(jsin, loaded, already_loaded);
                 });
@@ -1605,8 +1610,8 @@ auto mapbuffer::creature_at(const tripoint_abs_ms& p, const bool allow_hallucina
         if (allow_hallucination || !mon_ptr->is_hallucination()) { return mon_ptr.get(); }
         return nullptr;
     }
-    if (g != nullptr && dimension_id_ == g->get_current_dimension_id() && g->u.abs_pos() == p) {
-        return &g->u;
+    if (is_current_dimension(dimension_id_) && get_avatar().abs_pos() == p) {
+        return &get_avatar();
     }
     if (const auto guy = find_active_npc(p)) { return guy.get(); }
     return nullptr;
@@ -1786,7 +1791,9 @@ auto mapbuffer::set_furn(const tripoint_abs_ms& p, const mapbuffer_set_furn_opti
 
 auto mapbuffer::veh_at(const tripoint_abs_ms& p, const mapbuffer_lookup_options options)
     -> optional_vpart_position {
-    if (const auto local = active_reality_bubble_local(p)) { return g->m.veh_at(*local); }
+    if (const auto local = active_reality_bubble_local(p)) {
+        return get_player_map().veh_at(*local);
+    }
 
     const auto target_sm = project_to<coords::sm>(p);
     if (get_submap(target_sm, options) == nullptr) { return optional_vpart_position(std::nullopt); }
@@ -1795,7 +1802,9 @@ auto mapbuffer::veh_at(const tripoint_abs_ms& p, const mapbuffer_lookup_options 
 }
 
 auto mapbuffer::vehicle_part_at_loaded_tile(const tripoint_abs_ms& p) -> optional_vpart_position {
-    if (const auto local = active_reality_bubble_local(p)) { return g->m.veh_at(*local); }
+    if (const auto local = active_reality_bubble_local(p)) {
+        return get_player_map().veh_at(*local);
+    }
 
     std::lock_guard<std::recursive_mutex> lk(submaps_mutex_);
     return indexed_vehicle_part_at_unlocked(p);
@@ -2128,7 +2137,7 @@ auto mapbuffer::set_lum(
         {
             .mode = mapbuffer_lookup_mode::resident_only,
         });
-    if (active_reality_bubble_local(p)) { g->m.invalidate_lightmap_caches(); }
+    if (active_reality_bubble_local(p)) { get_player_map().invalidate_lightmap_caches(); }
     return true;
 }
 
@@ -2391,7 +2400,7 @@ auto mapbuffer::add_item_or_charges(
             return false;
         }
         if (new_item->made_of(LIQUID) || !new_item->has_flag(flag_DROP_ACTION_ONLY_IF_LIQUID)) {
-            const auto destroyed = new_item->on_drop(*local, g->m);
+            const auto destroyed = new_item->on_drop(*local, get_player_map());
             if (destroyed) { new_item = detached_ptr<item>(); }
             return destroyed;
         }
@@ -2406,7 +2415,7 @@ auto mapbuffer::add_item_or_charges(
         const auto max_path_length = 4 * max_dist;
         const auto setting =
             pathfinding_settings(0, max_dist, max_path_length, 0, false, true, false, false, false);
-        return !g->m.route(*source_local, *target_local, setting).empty();
+        return !get_player_map().route(*source_local, *target_local, setting).empty();
     };
 
     auto place_item = [&](const tripoint_abs_ms& target, mapbuffer_tile_lookup& tile) {
@@ -2417,7 +2426,9 @@ auto mapbuffer::add_item_or_charges(
             }
         }
 
-        if (const auto local = active_reality_bubble_local(target)) { g->m.support_dirty(*local); }
+        if (const auto local = active_reality_bubble_local(target)) {
+            get_player_map().support_dirty(*local);
+        }
         new_item = add_item(target, std::move(new_item), options.lookup);
     };
 
@@ -2479,7 +2490,7 @@ auto mapbuffer::add_item(
     }
 
     tile->sm->is_uniform = false;
-    if (active_reality_bubble_local(p)) { g->m.invalidate_max_populated_zlev(p.z()); }
+    if (active_reality_bubble_local(p)) { get_player_map().invalidate_max_populated_zlev(p.z()); }
 
     const auto adds_luminance = new_item->is_emissive();
     tile->sm->update_lum_add(tile->local, *new_item);
@@ -2881,12 +2892,13 @@ auto mapbuffer::partial_con_remove(const tripoint_abs_ms& p, const mapbuffer_loo
 
 auto mapbuffer::active_reality_bubble_local(const tripoint_abs_ms& p) const
     -> std::optional<tripoint_bub_ms> {
-    if (g == nullptr) { return std::nullopt; }
+    const auto* here = get_player_map_if_available();
+    if (!here) { return std::nullopt; }
 
-    if (g->m.get_bound_dimension() != dimension_id_) { return std::nullopt; }
+    if (here->get_bound_dimension() != dimension_id_) { return std::nullopt; }
 
-    const auto local = abs_to_map_local(g->m, p);
-    if (!g->m.inbounds(local)) { return std::nullopt; }
+    const auto local = abs_to_map_local(*here, p);
+    if (!here->inbounds(local)) { return std::nullopt; }
 
     return local;
 }
@@ -2896,7 +2908,7 @@ auto mapbuffer::invalidate_active_terrain_set_caches(
     const auto local = active_reality_bubble_local(p);
     if (!local) { return; }
 
-    auto& here = g->m;
+    auto& here = get_player_map();
     const auto& old_terrain = old_id.obj();
     const auto& new_terrain = new_id.obj();
 
@@ -2968,7 +2980,8 @@ auto mapbuffer::sync_furniture_change_side_tables(
         if (tracker != nullptr) { tracker->on_changed(p); }
     }
 
-    if (g != nullptr && g->m.get_bound_dimension() == dimension_id_
+    if (const auto* here = get_player_map_if_available();
+        here && here->get_bound_dimension() == dimension_id_
         && (old_furniture.fluid_grid || new_furniture.fluid_grid)) {
         fluid_grid::on_structure_changed(p);
     }
@@ -2979,7 +2992,7 @@ auto mapbuffer::invalidate_active_furniture_set_caches(
     const auto local = active_reality_bubble_local(p);
     if (!local) { return; }
 
-    auto& here = g->m;
+    auto& here = get_player_map();
     const auto& old_furniture = old_id.obj();
     const auto& new_furniture = new_id.obj();
 
@@ -3024,11 +3037,11 @@ auto mapbuffer::sync_active_trap_change_side_tables(
     const auto local = active_reality_bubble_local(p);
     if (!local) { return; }
 
-    auto& here = g->m;
+    auto& here = get_player_map();
     const auto sm_abs = project_to<coords::sm>(p);
 
     if (old_id != tr_null) {
-        g->u.add_known_trap(*local, tr_null.obj());
+        get_avatar().add_known_trap(*local, tr_null.obj());
         if (old_id.obj().is_funnel()) {
             std::erase_if(here.funnel_locations_, [&](const auto& entry) {
                 return entry.first == sm_abs && entry.second == local_tile;
@@ -3044,7 +3057,7 @@ auto mapbuffer::invalidate_active_field_add_caches(
     const auto local = active_reality_bubble_local(p);
     if (!local) { return; }
 
-    auto& here = g->m;
+    auto& here = get_player_map();
     const auto& field_type = type.obj();
     here.invalidate_max_populated_zlev(local->z());
 
@@ -3063,7 +3076,7 @@ auto mapbuffer::invalidate_active_field_remove_caches(
     const auto local = active_reality_bubble_local(p);
     if (!local) { return; }
 
-    auto& here = g->m;
+    auto& here = get_player_map();
     const auto& field_type = type.obj();
     if (field_type.dirty_transparency_cache || !field_type.is_transparent()) {
         here.set_transparency_cache_dirty(*local);
@@ -3083,7 +3096,7 @@ void mapbuffer::sync_active_item_submap_index(const tripoint_abs_ms& p, const su
 }
 
 void mapbuffer::invalidate_active_item_luminance_cache(const tripoint_abs_ms& p) const {
-    if (active_reality_bubble_local(p)) { g->m.invalidate_lightmap_caches(); }
+    if (active_reality_bubble_local(p)) { get_player_map().invalidate_lightmap_caches(); }
 }
 
 void mapbuffer::save(bool delete_after_save, bool notify_tracker, bool show_progress) {
@@ -3166,7 +3179,7 @@ void mapbuffer::save(bool delete_after_save, bool notify_tracker, bool show_prog
     std::map<tripoint_abs_omt, std::string> pending_snapshot;
     {
         std::lock_guard<std::mutex> pw_lk(pending_writes_mutex_);
-        if (g->get_active_world()->is_save_tx_active()) {
+        if (get_active_world()->is_save_tx_active()) {
             for (const auto& [omt_addr, data] : pending_writes_) {
                 transaction_pending_writes_.insert_or_assign(omt_addr, data);
             }
@@ -3180,7 +3193,7 @@ void mapbuffer::save(bool delete_after_save, bool notify_tracker, bool show_prog
             submaps.contains(base) || submaps.contains(base + point_east)
             || submaps.contains(base + point_south) || submaps.contains(base + point_south_east);
         if (!in_memory) {
-            g->get_active_world()
+            get_active_world()
                 ->write_map_omt(dimension_id_.str(), omt_addr, [&data](std::ostream& fout) {
                     fout << data;
                 });
@@ -3235,7 +3248,7 @@ void mapbuffer::save_omt(
 
     if (disable_mapgen) { return; }
 
-    g->get_active_world()->write_map_omt(dimension_id_.str(), omt_addr, [&](std::ostream& fout) {
+    get_active_world()->write_map_omt(dimension_id_.str(), omt_addr, [&](std::ostream& fout) {
         JsonOut jsout(fout);
         jsout.start_array();
         for (const tripoint_abs_sm& submap_addr : submap_addrs) {
@@ -3340,7 +3353,7 @@ auto mapbuffer::preload_omt(const tripoint_abs_omt& omt_addr) -> bool {
         JsonIn jsin(iss);
         deserialize_into_vec(jsin, loaded, already_loaded);
     } else {
-        g->get_active_world()->read_map_omt(
+        get_active_world()->read_map_omt(
             dimension_id_.str(), omt_addr, [this, &loaded, &already_loaded](JsonIn& jsin) {
                 deserialize_into_vec(jsin, loaded, already_loaded);
             });

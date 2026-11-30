@@ -65,6 +65,7 @@
 #include "game/active_world.h"
 #include "game/creature_lookup.h"
 #include "game/creature_queries.h"
+#include "game/current_dimension.h"
 #include "game/player_visibility.h"
 #include "game/savegame_format.h"
 #include "game_constants.h"
@@ -12667,6 +12668,10 @@ Creature* game::get_creature_if(const std::function<bool(const Creature&)>& pred
 }
 
 world* game::get_active_world() const { return ::get_active_world(); }
+
+auto is_current_dimension(const dimension_id& id) -> bool {
+    return g != nullptr && g->get_current_dimension_id() == id;
+}
 
 void game::shift_destination_preview(const point_rel_ms& delta) {
     for (tripoint_bub_ms& p : destination_preview) { p = p + delta; }
