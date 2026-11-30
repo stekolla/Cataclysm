@@ -32,6 +32,7 @@ cata_docker_args=(
     --volume "${emscripten_cache}:/emsdk/upstream/emscripten/cache"
     --workdir /workspace
     --env HOME=/tmp
+    --env "CCACHE_MAXSIZE=${CCACHE_MAXSIZE:-8G}"
     --env CHROME_BIN=/usr/local/bin/cata-chromium
     # Forward interrupts to build subprocesses as well as their parent shell.
     --env TINI_KILL_PROCESS_GROUP=1

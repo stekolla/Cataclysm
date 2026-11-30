@@ -32,6 +32,8 @@ available at `out/build/wasm-tiles/web`.
 
 Docker builds use `out/docker-build` on the host, separate from host builds in `out/build`. Existing
 builds in `out/build` are not modified; the first build in Docker's new directory starts from scratch.
+The Docker wrapper defaults to an 8 GB compiler cache. Set `CCACHE_MAXSIZE` before running
+`./play` or `./test` to use a different limit.
 
 The browser build uses the Undead People tileset, matching the upstream desktop default, and CPU
 compute. It fills the browser viewport and resizes with it. If the viewport is smaller than the
