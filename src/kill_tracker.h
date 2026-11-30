@@ -56,3 +56,6 @@ private:
     std::map<mtype_id, int> kills;      // player's kill count
     std::vector<std::string> npc_kills; // names of NPCs the player killed
 };
+
+/// Return the active game's kill tracker.
+auto get_kill_tracker() -> kill_tracker&;

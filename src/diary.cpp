@@ -7,8 +7,9 @@
 #include "character_martial_arts.h"
 #include "filesystem.h"
 #include "fstream_utils.h"
-#include "game.h"
+#include "game/active_world.h"
 #include "json.h"
+#include "kill_tracker.h"
 #include "magic/magic.h"
 #include "mission.h"
 #include "mtype.h"
@@ -628,8 +629,8 @@ void diary::new_page() {
     std::unique_ptr<diary_page> page(new diary_page());
     page->m_text = std::string();
     page->turn = calendar::turn;
-    page->kills = g->get_kill_tracker().kills;
-    page->npc_kills = g->get_kill_tracker().npc_kills;
+    page->kills = get_kill_tracker().kills;
+    page->npc_kills = get_kill_tracker().npc_kills;
     avatar* u = &get_avatar();
 
     page->overmap_position_str = overmap_ui::fmt_omt_coords(u->abs_omt_pos());
@@ -670,9 +671,7 @@ void diary::export_to_md(bool last_export) {
     std::string path =
         last_export
             ? PATH_INFO::memorialdir()
-            : (g->get_active_world()
-                   ? g->get_active_world()->info->folder_path()
-                   : PATH_INFO::savedir());
+            : (get_active_world() ? get_active_world()->info->folder_path() : PATH_INFO::savedir());
     path += "/" + owner + "s_diary.md";
     myfile.open(path);
 
@@ -695,10 +694,10 @@ void diary::export_to_md(bool last_export) {
 }
 
 bool diary::store() {
-    if (!g->get_active_world()) { return false; }
+    if (!get_active_world()) { return false; }
 
     std::string name = base64_encode(get_avatar().get_save_id() + "_diary");
-    const bool is_writen = g->get_active_world()->write_to_file(
+    const bool is_writen = get_active_world()->write_to_file(
         name + ".json", [&](std::ostream& fout) { serialize(fout); }, _("diary data"));
     return is_writen;
 }
@@ -742,11 +741,11 @@ void diary::serialize(JsonOut& jsout) {
 
 
 void diary::load() {
-    if (!g->get_active_world()) { return; }
+    if (!get_active_world()) { return; }
 
     std::string name = base64_encode(get_avatar().get_save_id() + "_diary");
-    if (g->get_active_world()->file_exist(name + ".json")) {
-        g->get_active_world()->read_from_file(name + ".json", [&](std::istream& fin) {
+    if (get_active_world()->file_exist(name + ".json")) {
+        get_active_world()->read_from_file(name + ".json", [&](std::istream& fin) {
             deserialize(fin);
         });
     }

@@ -3,7 +3,7 @@
 #include "catch/catch.hpp"
 #include "character_id.h"
 #include "event.h"
-#include "game.h"
+#include "event_bus.h"
 #include "memorial_logger.h"
 #include "mutation.h"
 #include "player_helpers.h"
@@ -16,8 +16,6 @@
 #include <memory>
 #include <string>
 #include <vector>
-
-class event_bus;
 
 template <event_type Type, typename... Args>
 void check_memorial(memorial_logger& m, event_bus& b, const std::string& ref, Args... args) {
@@ -46,12 +44,12 @@ void check_memorial(memorial_logger& m, event_bus& b, const std::string& ref, Ar
 
 TEST_CASE("memorials") {
     clear_all_state();
-    memorial_logger& m = g->memorial();
+    memorial_logger& m = get_memorial_logger();
     m.clear();
-    event_bus& b = g->events();
+    event_bus& b = get_event_bus();
 
-    character_id ch = g->u.getID();
-    std::string u_name = g->u.name;
+    character_id ch = get_avatar().getID();
+    std::string u_name = get_avatar().name;
     character_id ch2 = character_id(ch.get_value() + 1);
     mutagen_technique mutagen = mutagen_technique::injected_purifier;
     mtype_id mon("mon_zombie_kevlar_2");

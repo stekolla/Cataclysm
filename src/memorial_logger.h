@@ -40,3 +40,6 @@ public:
 private:
     std::vector<std::string> log;
 };
+
+/// Return the active game's memorial logger.
+auto get_memorial_logger() -> memorial_logger&;

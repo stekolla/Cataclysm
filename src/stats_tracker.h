@@ -182,3 +182,6 @@ private:
 
     std::unordered_set<string_id<score>> initial_scores;
 };
+
+/// Return the active game's stats tracker.
+auto get_stats_tracker() -> stats_tracker&;

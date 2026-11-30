@@ -3800,6 +3800,12 @@ kill_tracker& game::get_kill_tracker() { return *kill_tracker_ptr; }
 
 memorial_logger& game::memorial() { return *memorial_logger_ptr; }
 
+auto get_stats_tracker() -> stats_tracker& { return g->stats(); }
+
+auto get_kill_tracker() -> kill_tracker& { return g->get_kill_tracker(); }
+
+auto get_memorial_logger() -> memorial_logger& { return g->memorial(); }
+
 spell_events& game::spell_events_subscriber() { return *spell_events_ptr; }
 
 void game::disp_NPC_epilogues() {
