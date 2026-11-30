@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_natalie_brooks",
+    "name_unique": "Natalie Brooks",
+    "name_suffix": "Security officer, off duty",
+    "gender": "female",
+    "class": "NC_HUB_OFF_DUTY_SECURITY",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_NATALIE_BROOKS",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_NATALIE_BROOKS",
+    "dynamic_line": "Brooks. Off duty. If you have a security question, Walsh is upstairs. If you want to know who's winning, I'm ahead by two.",
+    "responses": [
+      {
+        "text": "Do you train down here a lot?",
+        "reply": "I used to run outside with no route in mind. Here I know which tile squeaks on my seventeenth lap. Still better than sitting around waiting for the next shift."
+      },
+      {
+        "text": "Do you ever get outside now?",
+        "reply": "On duty sometimes. Not the same thing. Next time you come in, tell me where you went when nobody was paying you to go there."
+      },
+      { "text": "Good luck with the next lap.", "topic": "TALK_DONE" }
+    ]
+  }
+]

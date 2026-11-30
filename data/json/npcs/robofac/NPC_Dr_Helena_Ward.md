@@ -43,7 +43,7 @@ Ward commissions recovery of clinical equipment, military manufacturing specific
 
 Her dialogue should explain pre-Cataclysm cybernetics, the differences between commercial and restricted technology, installation risks, power requirements, implant limitations and the potential consequences of surgical complications. Information should be useful to players unfamiliar with the CBM system without becoming a compulsory tutorial.
 
-Ward should accept suitable CBMs acquired outside Hub 01 for surgery. She does not require the player to install an implant, undergo a procedure or use a particular augmentation to complete a research assignment. New CBMs may be granted as ordinary physical mission rewards or purchased through existing trade mechanics. Installation and removal remain separate, optional services.
+Ward accepts suitable CBMs acquired outside Hub 01 for surgery. She does not require the player to install an implant, undergo a procedure or use a particular augmentation to complete a research assignment. CBMs can be earned as physical mission rewards or bought from Rebecca Stein. Ward provides installation and removal as separate, optional services.
 
 Her voice is concise, deliberate and clinically literate. She explains what a device does, what it requires and what could go wrong without exaggerated promises or unnecessary scientific exposition. Her responses should respect a player's decision to pursue or decline augmentation.
 

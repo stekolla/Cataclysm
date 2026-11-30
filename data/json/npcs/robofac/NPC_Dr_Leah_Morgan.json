@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_leah_morgan",
+    "name_unique": "Dr. Leah Morgan",
+    "name_suffix": "Research associate",
+    "gender": "female",
+    "class": "NC_HUB_LAB_SCIENTIST",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_LEAH_MORGAN",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_LEAH_MORGAN",
+    "dynamic_line": "Leah Morgan. See those two columns? I was hoping to be rid of one of them by now. Turns out I've been wrong about both.",
+    "responses": [
+      {
+        "text": "How do you decide which results to trust?",
+        "reply": "First I ask Nina what we actually measured. Then I see whether my explanation rules anything out. If I'd use the same explanation for opposite results, I haven't explained much."
+      },
+      {
+        "text": "What's it like presenting to Cohen?",
+        "reply": "I used to bring a slide full of caveats so she wouldn't think I'd missed anything. She took one look and asked me which caveat I'd actually test first. Now I put that on the first slide."
+      },
+      { "text": "I'll let you think.", "topic": "TALK_DONE" }
+    ]
+  }
+]

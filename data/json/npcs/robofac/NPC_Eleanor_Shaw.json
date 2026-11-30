@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_eleanor_shaw",
+    "name_unique": "Eleanor Shaw",
+    "name_suffix": "Librarian and scientific information specialist",
+    "gender": "female",
+    "class": "NC_HUB_ADMINISTRATION",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_ELEANOR_SHAW",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ELEANOR_SHAW",
+    "dynamic_line": "Technical references on the tall shelves. Mysteries on the low ones. Check the spine if you can't tell which is which.",
+    "responses": [
+      {
+        "text": "What do researchers come here looking for?",
+        "reply": "Usually a paper they're certain they remember. Then we find it and it says the opposite. Dr. Weiss is one of the few who looks pleased when that happens."
+      },
+      {
+        "text": "What are you reading?",
+        "reply": "A story where the detective can gather every suspect in one room. I used to think that was contrived."
+      },
+      { "text": "I'll let you read.", "topic": "TALK_DONE" }
+    ]
+  }
+]

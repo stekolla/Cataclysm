@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_victor_lin",
+    "name_unique": "Victor Lin",
+    "name_suffix": "Mainframe systems engineer",
+    "gender": "male",
+    "class": "NC_HUB_OFF_DUTY_ENGINEER",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_VICTOR_LIN",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_VICTOR_LIN",
+    "dynamic_line": "I promised myself I'd read something without a wiring diagram. This one's about sea birds. So far, none of them need a firmware update.",
+    "responses": [
+      {
+        "text": "What do you work on?",
+        "reply": "The mainframe. I keep the equipment running and help people get useful answers out of it. Those are two separate problems; a rack of healthy machines doesn't guarantee a sensible answer."
+      },
+      {
+        "text": "What would you do if it went down?",
+        "reply": "Ask Tomas whether we still have power before I touch anything. Then I'd find out what we can do without it. I wish we asked that second question more often while it's working."
+      },
+      { "text": "Enjoy the birds.", "topic": "TALK_DONE" }
+    ]
+  }
+]

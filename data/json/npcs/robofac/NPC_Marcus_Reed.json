@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_marcus_reed",
+    "name_unique": "Marcus Reed",
+    "name_suffix": "Electrical engineer",
+    "gender": "male",
+    "class": "NC_HUB_ENGINEER",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_MARCUS_REED",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_MARCUS_REED",
+    "dynamic_line": "Marcus Reed. I'm the person who asks where the power is coming from right after someone says their design is finished.",
+    "responses": [
+      {
+        "text": "What makes a design practical?",
+        "reply": "I'd like it to work off the bench and twice in a row. Keller and I usually agree about that. We just disagree about how long I should get to spend proving it."
+      },
+      {
+        "text": "Do you ever agree on anything else?",
+        "reply": "The rules of a board game, if they're printed on the box. Even then I recommend keeping the box nearby."
+      },
+      { "text": "Good luck with the tests.", "topic": "TALK_DONE" }
+    ]
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_julian_park",
+    "name_unique": "Dr. Julian Park",
+    "name_suffix": "Biomedical engineer",
+    "gender": "male",
+    "class": "NC_HUB_LAB_SCIENTIST",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_JULIAN_PARK",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_JULIAN_PARK",
+    "dynamic_line": "Julian Park. It's an implant on a test stand. Nothing alive is attached to that wire, in case you were wondering.",
+    "responses": [
+      {
+        "text": "What does the test stand tell you?",
+        "reply": "Whether the device keeps working when the conditions change. It can't tell me how a person will adapt to the device. Ward makes me put that in the first paragraph. Fair enough."
+      },
+      {
+        "text": "Is that a plant label?",
+        "reply": "Basil, in theory. In practice it's a pot of damp soil I keep apologizing to. I'd never get away with this much optimism on the bench."
+      },
+      { "text": "Good luck with the basil.", "topic": "TALK_DONE" }
+    ]
+  }
+]

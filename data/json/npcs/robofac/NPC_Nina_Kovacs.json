@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_nina_kovacs",
+    "name_unique": "Nina Kovacs",
+    "name_suffix": "Laboratory technician",
+    "gender": "female",
+    "class": "NC_HUB_LAB_TECHNICIAN",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_NINA_KOVACS",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_NINA_KOVACS",
+    "dynamic_line": "You can set your bag on the floor. The clear part of the bench is clear on purpose.",
+    "responses": [
+      {
+        "text": "What are you working on?",
+        "reply": "Preparing the next set of samples. Leah asks what happened before she got the results. I like that about her. Some people seem to think samples arrive labeled and ready to read."
+      },
+      {
+        "text": "What do you do between runs?",
+        "reply": "Word puzzles. At least if a puzzle has two equally good answers I can blame the person who wrote it."
+      },
+      { "text": "I'll leave your bench alone.", "topic": "TALK_DONE" }
+    ]
+  }
+]

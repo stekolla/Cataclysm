@@ -3,6 +3,7 @@
     "type": "npc",
     "id": "hub_researcher_keller",
     "name_unique": "Dr. Adrian Keller",
+    "name_suffix": "Head of Energy Weapons Research",
     "gender": "male",
     "class": "NC_HUB_ENERGY_RESEARCHER",
     "attitude": 0,
@@ -26,7 +27,10 @@
         "condition": { "not": "has_no_assigned_mission" },
         "topic": "TALK_MISSION_LIST_ASSIGNED"
       },
-      { "text": "Let's trade.", "effect": "start_trade", "topic": "TALK_HUB_KELLER" },
+      {
+        "text": "Where can I get energy equipment?",
+        "reply": "Isabel Torres handles all sales and replacements. Look for her on the east side of this workshop. I can explain what the equipment does; Isabel knows what is actually on the rack."
+      },
       { "text": "I'd like to learn about your equipment.", "topic": "TALK_HUB_KELLER_EQUIPMENT" },
       { "text": "Goodbye.", "topic": "TALK_DONE" }
     ]

@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_maya_chen",
+    "name_unique": "Maya Chen",
+    "name_suffix": "Controls engineer",
+    "gender": "female",
+    "class": "NC_HUB_ENGINEER",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_MAYA_CHEN",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_MAYA_CHEN",
+    "dynamic_line": "Did you bring something back from a trial? Tell me what you saw before you tell me what you think it meant.",
+    "responses": [
+      {
+        "text": "What do you look for in a field report?",
+        "reply": "What the machine did when you expected it to do something else. 'It stopped at the doorway' gives me somewhere to start. 'It got scared' mostly tells me that you did."
+      },
+      {
+        "text": "What can the controller do?",
+        "reply": "You can interrupt an attack briefly, or try a longer override to make the robot friendly. They're different commands. I wouldn't stand in the open counting on the second one."
+      },
+      { "text": "Thanks, Maya.", "topic": "TALK_DONE" }
+    ]
+  }
+]

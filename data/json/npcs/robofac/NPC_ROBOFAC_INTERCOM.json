@@ -2,7 +2,7 @@
   {
     "type": "npc",
     "id": "robofac_intercom",
-    "//": "Voice behind the robofac hq intercom.  For the player to chat with an NPC through the intercom, the npc must have name_unique: the intercom.",
+    "//": "Rachel Bennett speaks through this technical NPC. Display the device's name, not a staff title.",
     "name_unique": "the intercom",
     "gender": "female",
     "class": "NC_ROBOFAC_INTERCOM",
@@ -167,40 +167,7 @@
     "end": {
       "effect": [
         { "u_buy_item": "RobofacCoin", "count": 4 },
-        { "u_add_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" },
-        {
-          "mapgen_update": "hub_research_executive_office",
-          "om_terrain": "robofachq_exe_a3",
-          "z": -2,
-          "search_range": 5
-        },
-        {
-          "mapgen_update": "hub_research_western_office",
-          "om_terrain": "robofachq_exe_b0",
-          "z": -2,
-          "search_range": 5
-        },
-        { "mapgen_update": "hub_research_dining_room", "om_terrain": "robofachq_hab_a0", "z": -3, "search_range": 5 },
-        { "mapgen_update": "hub_research_library", "om_terrain": "robofachq_hab_b2", "z": -3, "search_range": 5 },
-        {
-          "mapgen_update": "hub_research_southwestern_office",
-          "om_terrain": "robofachq_res_b1",
-          "z": -4,
-          "search_range": 5
-        },
-        {
-          "mapgen_update": "hub_research_eastern_workshop",
-          "om_terrain": "robofachq_res_b3",
-          "z": -4,
-          "search_range": 5
-        },
-        { "u_add_var": "hub_research_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" },
-        { "mapgen_update": "hub_robotics_workshop", "om_terrain": "robofachq_res_b3", "z": -4, "search_range": 5 },
-        { "u_add_var": "hub_robotics_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" },
-        { "mapgen_update": "hub_cybernetics_clinic", "om_terrain": "robofachq_res_b0", "z": -4, "search_range": 5 },
-        { "u_add_var": "hub_cybernetics_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" },
-        { "mapgen_update": "hub_energy_workshop", "om_terrain": "robofachq_res_b2", "z": -4, "search_range": 5 },
-        { "u_add_var": "hub_energy_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
+        { "u_add_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
       ],
       "update_mapgen": [
         {
@@ -223,7 +190,7 @@
       "rejected": "Return if you change your mind.",
       "advice": "The scout drone also revealed extensive heat signatures and high concentrations of toxic compounds within the ruins, plan accordingly.  We are willing to sell you some protective gear at a discount, if you require it.",
       "inquire": "Have you retrieved the blueprints?",
-      "success": "Fantastic.  You have our thanks and payment.  The elevator access doors are open, and you are authorized to enter the Hub.  If you want more fieldwork, speak to Director Cohen in the easternmost office on the executive level, two floors below ground.",
+      "success": "You have our thanks and your payment. The elevator doors are open now. Get off at minus two and I'll meet you at reception. For more fieldwork, Director Cohen is in the easternmost office on that floor.",
       "success_lie": "What good does this do us?",
       "failure": "Simply useless…"
     }
@@ -272,87 +239,6 @@
       {
         "effect": { "u_add_var": "u_met_robofac_intercom", "type": "dialogue", "context": "intercom", "value": "yes" },
         "sentinel": "robofac_intercom_firstmeet"
-      },
-      {
-        "condition": {
-          "and": [
-            { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" },
-            {
-              "not": { "u_has_var": "hub_energy_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
-            }
-          ]
-        },
-        "effect": [
-          { "mapgen_update": "hub_energy_workshop", "om_terrain": "robofachq_res_b2", "z": -4, "search_range": 5 },
-          { "u_add_var": "hub_energy_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
-        ]
-      },
-      {
-        "condition": {
-          "and": [
-            { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" },
-            {
-              "not": { "u_has_var": "hub_cybernetics_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
-            }
-          ]
-        },
-        "effect": [
-          { "mapgen_update": "hub_cybernetics_clinic", "om_terrain": "robofachq_res_b0", "z": -4, "search_range": 5 },
-          { "u_add_var": "hub_cybernetics_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
-        ]
-      },
-      {
-        "condition": {
-          "and": [
-            { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" },
-            {
-              "not": { "u_has_var": "hub_robotics_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
-            }
-          ]
-        },
-        "effect": [
-          { "mapgen_update": "hub_robotics_workshop", "om_terrain": "robofachq_res_b3", "z": -4, "search_range": 5 },
-          { "u_add_var": "hub_robotics_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
-        ]
-      },
-      {
-        "condition": {
-          "and": [
-            { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" },
-            {
-              "not": { "u_has_var": "hub_research_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
-            }
-          ]
-        },
-        "effect": [
-          { "mapgen_update": "hub_research_executive_office", "om_terrain": "robofachq_exe_a3", "z": -2, "search_range": 5 },
-          {
-            "mapgen_update": "hub_research_western_office",
-            "om_terrain": "robofachq_exe_b0",
-            "z": -2,
-            "search_range": 5
-          },
-          {
-            "mapgen_update": "hub_research_dining_room",
-            "om_terrain": "robofachq_hab_a0",
-            "z": -3,
-            "search_range": 5
-          },
-          { "mapgen_update": "hub_research_library", "om_terrain": "robofachq_hab_b2", "z": -3, "search_range": 5 },
-          {
-            "mapgen_update": "hub_research_southwestern_office",
-            "om_terrain": "robofachq_res_b1",
-            "z": -4,
-            "search_range": 5
-          },
-          {
-            "mapgen_update": "hub_research_eastern_workshop",
-            "om_terrain": "robofachq_res_b3",
-            "z": -4,
-            "search_range": 5
-          },
-          { "u_add_var": "hub_research_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
-        ]
       }
     ],
     "responses": [

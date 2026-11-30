@@ -1,0 +1,29 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_jamie_foster",
+    "name_unique": "Jamie Foster",
+    "name_suffix": "Kitchen assistant",
+    "class": "NC_HUB_KITCHEN_STAFF",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_JAMIE_FOSTER",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_JAMIE_FOSTER",
+    "dynamic_line": "Hey! Did you come in from outside today? Tell me something ordinary first. Was it raining?",
+    "responses": [
+      {
+        "text": "What do you miss about outside?",
+        "reply": "Walking home the long way. I had a puzzle folded in my pocket for the bus, but sometimes it was nice enough to walk. Now I can do the walk from the kitchen to my room with my eyes shut. Rosa would prefer I didn't."
+      },
+      {
+        "text": "How's the kitchen doing?",
+        "reply": "Rosa can tell if I diced something wrong from across the room. I'm pretty sure that's what they mean by anomaly detection upstairs. No? Fine, don't tell the researchers I said it."
+      },
+      { "text": "See you later, Jamie.", "topic": "TALK_DONE" }
+    ]
+  }
+]

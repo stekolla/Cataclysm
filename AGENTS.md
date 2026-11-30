@@ -21,14 +21,16 @@
   shared responses already attached to the same topic.
 - `has_assigned_mission` and `has_available_mission` mean exactly one. For menus that
   support one or more missions, negate the corresponding `has_no_*_mission` condition.
+- `u_has_mission` reads the active avatar. Dialogue tests for this condition must put
+  mission state on `get_avatar()` and restore it afterward; a local dialogue actor is not enough.
 - In read-only C++ mission queries, use `get_type().id`; `mission_id()` is not const.
 - To check loot membership through nested item groups, use `item_group::every_possible_item_from`.
 - For scripted item rewards, verify actual delivered quantities. Bare `u_buy_item` adds
   `count - 1` to an item's default charges; a container reward uses the specified quantity.
 - For an unbound mission (`assign_mission`), keep NPC-specific item exchanges in the
   resolving dialogue. Mission end effects otherwise address a placeholder NPC.
-- Put `npc_class` variants after their base class in the same file. Forward class
-  inheritance may not resolve in time for dialogue effects.
+- Put `npc_class` variants after their base class in the same file. Forward `copy-from`
+  references can leave the variant undefined at NPC template validation.
 - In `npc_class.skills`, write fixed base levels as `"level": { "constant": 7 }`.
   A bare number is accepted for `bonus`, not for `level`.
 - `dynamic_line` does not accept a top-level `or` like a response condition does.

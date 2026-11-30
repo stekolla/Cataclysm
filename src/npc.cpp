@@ -1944,7 +1944,7 @@ bool npc::is_friendly(const Character& p) const {
 
 bool npc::is_minion() const { return is_player_ally() && op_of_u.trust >= 5; }
 
-bool npc::guaranteed_hostile() const {
+auto npc::guaranteed_hostile() const -> bool {
     return is_enemy() || (my_fac && my_fac->likes_u < -10)
         || ::get_avatar().has_trait(trait_PROF_FERAL);
 }

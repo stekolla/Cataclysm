@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_claire_dawson",
+    "name_unique": "Claire Dawson",
+    "name_suffix": "Clinical nurse",
+    "gender": "female",
+    "class": "NC_HUB_CLINIC_STAFF",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_CLAIRE_DAWSON",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_CLAIRE_DAWSON",
+    "dynamic_line": "Claire Dawson, clinic nurse. If you're looking for Ward, follow the glass offices. If someone said they'd be right back, have a seat.",
+    "responses": [
+      {
+        "text": "Do you help with the implant surgeries?",
+        "reply": "I get people ready and check on them afterward. A patient can pass every test and still be too dizzy to make it to the elevator. I like to find that out before they stand up."
+      },
+      {
+        "text": "Do people listen to your advice?",
+        "reply": "When I see them at dinner, sometimes they tell me they rested like I asked. The ones who did it never bring it up first."
+      },
+      { "text": "Thanks, Claire.", "topic": "TALK_DONE" }
+    ]
+  }
+]

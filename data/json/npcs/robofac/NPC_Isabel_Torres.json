@@ -1,0 +1,31 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_isabel_torres",
+    "name_unique": "Isabel Torres",
+    "name_suffix": "Fabrication technician",
+    "gender": "female",
+    "class": "NC_HUB_ENERGY_MERCHANT",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_ISABEL_TORRES",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ISABEL_TORRES",
+    "dynamic_line": "Isabel Torres. Come around this side so I can see you. Behind the bench is for people wearing eye protection.",
+    "responses": [
+      { "text": "Let me see what you have for sale.", "effect": "start_trade", "topic": "TALK_HUB_ISABEL_TORRES" },
+      {
+        "text": "What do you make here?",
+        "reply": "What Keller can get working and I can get working a second time. Those aren't always the same thing. Sophie is usually the one who gets us to agree what 'working' means."
+      },
+      {
+        "text": "What's that little piece beside the tools?",
+        "reply": "A latch for my locker. Made it from an offcut. No one asked me to, which is why it's the thing I enjoyed making most this week."
+      },
+      { "text": "I'll stay clear of the bench.", "topic": "TALK_DONE" }
+    ]
+  }
+]

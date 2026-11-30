@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_rosa_alvarez",
+    "name_unique": "Rosa Alvarez",
+    "name_suffix": "Head cook",
+    "gender": "female",
+    "class": "NC_HUB_KITCHEN_STAFF",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_ROSA_ALVAREZ",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ROSA_ALVAREZ",
+    "dynamic_line": "Mind the hot pans. If you're looking for a seat, the tables are out there, not in here.",
+    "responses": [
+      {
+        "text": "Do people still eat together?",
+        "reply": "I make sure there's a reason to. Miriam Patel notices when someone stops showing up. I notice when their bowl stops coming back to the sink. Between us we usually catch it."
+      },
+      {
+        "text": "Does anyone thank the cook?",
+        "reply": "Jamie does, usually right before asking if the burnt bit is up for grabs. That's how I know my assistant has good taste."
+      },
+      { "text": "I'll get out of your way.", "topic": "TALK_DONE" }
+    ]
+  }
+]

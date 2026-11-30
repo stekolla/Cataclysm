@@ -173,11 +173,23 @@
   },
   {
     "type": "npc_class",
-    "id": "NC_HUB_CYBERNETIC_SURGEON",
+    "id": "NC_HUB_RESEARCH_LEAD",
     "copy-from": "NC_SCIENTIST",
+    "name": { "str": "Hub scientist" },
+    "common": false,
+    "worn_override": "NC_ROBOFAC_SCIENTIST_worn",
+    "carry_override": "hub_staff_papers",
+    "weapon_override": "EMPTY_GROUP"
+  },
+  {
+    "type": "npc_class",
+    "id": "NC_HUB_CYBERNETIC_SURGEON",
+    "copy-from": "NC_HUB_RESEARCH_LEAD",
     "name": { "str": "Hub cybernetic surgeon" },
     "job_description": "I run the cybernetics clinic.",
     "common": false,
+    "worn_override": "hub_staff_clinic",
+    "carry_override": "hub_staff_medical_supplies",
     "traits": [
       { "group": "NPC_starting_traits" },
       { "group": "Appearance_demographics" },
@@ -190,7 +202,18 @@
       { "skill": "mechanics", "level": { "constant": 5 } },
       { "skill": "firstaid", "bonus": 0 },
       { "skill": "electronics", "bonus": 0 }
-    ],
+    ]
+  },
+  {
+    "type": "npc_class",
+    "id": "NC_HUB_CLINIC_MERCHANT",
+    "copy-from": "NC_SCIENTIST",
+    "name": { "str": "Hub clinic supply technician" },
+    "job_description": "I issue medical supplies for the Hub.",
+    "common": false,
+    "carry_override": "EMPTY_GROUP",
+    "weapon_override": "EMPTY_GROUP",
+    "worn_override": "hub_staff_clinic",
     "trade_pricing": { "curated_stock": true, "retail_percent": 100 },
     "shopkeeper_mission_stock": [
       { "completed_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "group": "bionics_commercial" },
@@ -206,10 +229,21 @@
   {
     "type": "npc_class",
     "id": "NC_HUB_ENERGY_RESEARCHER",
-    "copy-from": "NC_SCIENTIST",
+    "copy-from": "NC_HUB_RESEARCH_LEAD",
     "name": { "str": "Hub energy weapons researcher" },
     "job_description": "I run the energy weapons workshop.",
+    "common": false
+  },
+  {
+    "type": "npc_class",
+    "id": "NC_HUB_ENERGY_MERCHANT",
+    "copy-from": "NC_SCIENTIST",
+    "name": { "str": "Hub energy equipment technician" },
+    "job_description": "I issue equipment from the energy workshop.",
     "common": false,
+    "carry_override": "EMPTY_GROUP",
+    "weapon_override": "EMPTY_GROUP",
+    "worn_override": "hub_staff_workshop",
     "trade_pricing": {
       "curated_stock": true,
       "retail_percent": 100,

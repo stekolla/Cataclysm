@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_curtis_bell",
+    "name_unique": "Curtis Bell",
+    "name_suffix": "Armorer",
+    "gender": "male",
+    "class": "NC_HUB_ENGINEER",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_CURTIS_BELL",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_CURTIS_BELL",
+    "dynamic_line": "Bell. That's the issue rack, not a display. Leave it as you found it, please.",
+    "responses": [
+      {
+        "text": "Do you get to work with the workshop's prototypes?",
+        "reply": "Sometimes. I ask what breaks first and whether the person carrying it can fix it in the dark. Keller used to think I was being rude. Now he brings a spare."
+      },
+      {
+        "text": "What's on your bench?",
+        "reply": "An old hand drill. I'm making a new gear for it. No report to file, no one waiting for it, and if it doesn't work I get to call it a hobby."
+      },
+      { "text": "I'll leave the rack alone.", "topic": "TALK_DONE" }
+    ]
+  }
+]

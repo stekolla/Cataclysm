@@ -55,7 +55,7 @@
     "id": "robofac",
     "name": "Hub 01",
     "mon_faction": "robofac",
-    "likes_u": -200,
+    "likes_u": 0,
     "respects_u": 0,
     "known_by_u": false,
     "size": 100,

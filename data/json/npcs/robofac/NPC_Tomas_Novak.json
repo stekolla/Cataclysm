@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_tomas_novak",
+    "name_unique": "Tomas Novak",
+    "name_suffix": "Facilities engineer",
+    "gender": "male",
+    "class": "NC_HUB_OFF_DUTY_ENGINEER",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_TOMAS_NOVAK",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_TOMAS_NOVAK",
+    "dynamic_line": "Is it leaking? Is anyone in danger? No? Then it can wait until I've finished my lunch.",
+    "responses": [
+      {
+        "text": "What do you keep running?",
+        "reply": "Power, air, water. The drawings tell you how it all went together at the start. Samir and I mark them up whenever we find out how it actually goes together now."
+      },
+      {
+        "text": "Do you ever get a quiet shift?",
+        "reply": "If everyone forgets my name, it was a good shift. If Victor comes looking for me and he's carrying his lunch, I know he thinks it's really serious."
+      },
+      { "text": "Enjoy your lunch.", "topic": "TALK_DONE" }
+    ]
+  }
+]

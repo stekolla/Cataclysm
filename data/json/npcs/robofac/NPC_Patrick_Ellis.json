@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_patrick_ellis",
+    "name_unique": "Patrick Ellis",
+    "name_suffix": "Biological containment specialist",
+    "gender": "male",
+    "class": "NC_HUB_LAB_TECHNICIAN",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_PATRICK_ELLIS",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_PATRICK_ELLIS",
+    "dynamic_line": "Patrick Ellis. You can talk to me out here. There's no reason to open the cell to look at it.",
+    "responses": [
+      {
+        "text": "Do you have to stop experiments often?",
+        "reply": "Less often if they tell me what they're planning before they've booked the room. Walsh and I both like to know who's calling a halt if something unexpected happens. It shouldn't be an argument at the time."
+      },
+      {
+        "text": "What's the hardest rule to teach?",
+        "reply": "Say you don't know. It's especially hard when you're in front of someone you want to impress. That's when I most need to hear it."
+      },
+      { "text": "I'll keep the doors shut.", "topic": "TALK_DONE" }
+    ]
+  }
+]

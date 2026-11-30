@@ -32,11 +32,9 @@ local make_monster_faction_id = function(id)
   return result
 end
 
-_G.FactionId = { new = make_string_id }
 _G.MonsterFactionId = { new = make_monster_faction_id }
 _G.MonsterTypeId = { new = make_string_id }
 _G.OtMatchType = { PREFIX = 1 }
-_G.NpcAttitude = { NPCATT_KILL = 1, NPCATT_TALK = 2, NPCATT_NULL = 3 }
 
 ---@param text string
 ---@return string
@@ -58,13 +56,14 @@ local make_tripoint = function(x, y, z) return { x = x, y = y, z = z } end
 
 ---@class FakePlayer: FakeCharacter
 local player = {}
+local cleared = false
 
 ---@class FakeGlobalSquareLocation
 
 ---@param _self FakePlayer
 ---@param _ string
 ---@return string
-player.get_value = function(_self, _) return "yes" end
+player.get_value = function(_self, _) return cleared and "yes" or "" end
 
 ---@param _self FakePlayer
 ---@return FakeGlobalSquareLocation
@@ -87,33 +86,6 @@ local check_ot = function(otype, _match_type, omt)
 end
 _G.overmapbuffer = { check_ot = check_ot }
 
----@class FakeNpc
-local npc = {}
-local npc_authorized = false
-local npc_attitude_cleared = false
-
----@param _self FakeNpc
----@return FakeStringId
-npc.get_faction_id = function(_self) return make_string_id("robofac") end
-
----@param _self FakeNpc
----@return string
-npc.get_first_topic = function(_self) return "TALK_HUB_SECURITY" end
-
----@param _self FakeNpc
----@param id FakeStringId
----@return nil
-npc.set_faction_id = function(_self, id) npc_authorized = id:str() == "robofac_auxiliaries" end
-
----@param _self FakeNpc
----@return integer
-npc.get_attitude = function(_self) return NpcAttitude.NPCATT_KILL end
-
----@param _self FakeNpc
----@param attitude integer
----@return nil
-npc.set_attitude = function(_self, attitude) npc_attitude_cleared = attitude == NpcAttitude.NPCATT_NULL end
-
 ---@class FakeMonster
 local monster = {}
 
@@ -121,27 +93,14 @@ local monster = {}
 ---@return FakeStringId
 monster.get_type = function(_self) return make_string_id("mon_robofac_turret_light") end
 
-local npc_omt_queries = 0
 local monster_omt_queries = 0
-local npc_query_radius = -1
 local monster_query_radius = -1
-local npc_query_ignores_z = false
 local monster_query_ignores_z = false
 
 ---@class FakeNearbyOmtCreatureQuery
 ---@field center FakeCoord
 ---@field radius integer
 ---@field ignore_z boolean?
-
----@param params FakeNearbyOmtCreatureQuery
----@return FakeNpc[]
-local get_npcs_near_omt = function(params)
-  npc_omt_queries = npc_omt_queries + 1
-  npc_query_radius = params.radius
-  npc_query_ignores_z = params.ignore_z == true
-  if params.center.x == 11 and params.center.y == 20 and params.center.z == 0 then return { npc } end
-  return {}
-end
 
 ---@param params FakeNearbyOmtCreatureQuery
 ---@return FakeMonster[]
@@ -161,7 +120,6 @@ local get_avatar = function() return player end
 
 _G.gapi = {
   get_avatar = get_avatar,
-  get_npcs_near_omt = get_npcs_near_omt,
   get_monsters_near_omt = get_monsters_near_omt,
   get_all_npcs = fail_slow_scan,
   get_all_monsters = fail_slow_scan,
@@ -175,14 +133,13 @@ package.path = package.path .. ";data/json/?.lua"
 package.loaded["lua.robofac"] = nil
 
 local robofac = require("lua.robofac")
+local elevator = { player = player, om_terrain = "robofachq_surface_entrance_north" }
+test_data.elevator_allowed_before_clearance = robofac.on_elevator_try_use(elevator)
+cleared = true
+test_data.elevator_allowed_after_clearance = robofac.on_elevator_try_use(elevator)
 robofac.authorize_hub01_after_dialogue()
 
-test_data.npc_authorized = npc_authorized
-test_data.npc_attitude_cleared = npc_attitude_cleared
 test_data.monster_authorized = monster.faction == "robofac_authorized:int"
-test_data.npc_omt_queries = npc_omt_queries
 test_data.monster_omt_queries = monster_omt_queries
-test_data.npc_query_radius = npc_query_radius
 test_data.monster_query_radius = monster_query_radius
-test_data.npc_query_ignores_z = npc_query_ignores_z
 test_data.monster_query_ignores_z = monster_query_ignores_z

@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_frank_ortega",
+    "name_unique": "Frank Ortega",
+    "name_suffix": "Research equipment technician",
+    "gender": "male",
+    "class": "NC_HUB_ENGINEER",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_FRANK_ORTEGA",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_FRANK_ORTEGA",
+    "dynamic_line": "If that machine made the noise again, just tell me what it sounded like. Please don't make it do it again.",
+    "responses": [
+      {
+        "text": "What do people bring you to fix?",
+        "reply": "Shared equipment. It means four people can honestly tell me they haven't changed a thing, and I still have to ask Samir who last used it."
+      },
+      {
+        "text": "What's the little radio for?",
+        "reply": "That's mine. When it doesn't work, I know exactly who had it apart last. It's a nice change."
+      },
+      { "text": "I'll leave the machines alone.", "topic": "TALK_DONE" }
+    ]
+  }
+]

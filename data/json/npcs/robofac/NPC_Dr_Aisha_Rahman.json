@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_aisha_rahman",
+    "name_unique": "Dr. Aisha Rahman",
+    "name_suffix": "General physician",
+    "gender": "female",
+    "class": "NC_HUB_CLINIC_STAFF",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_AISHA_RAHMAN",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_AISHA_RAHMAN",
+    "dynamic_line": "Aisha Rahman. If you're here about an implant, Ward is in the other room. If it's about the person attached to it, go on.",
+    "responses": [
+      {
+        "text": "What keeps you busy in a research lab?",
+        "reply": "Mostly the same things that kept me busy before. People get tired, hurt themselves and decide to see whether it gets better on its own. Claire knows which ones will say that before they open their mouths."
+      },
+      {
+        "text": "Does it get easier working with the same patients?",
+        "reply": "I know who's likely to turn up limping. Unfortunately they know where I have lunch, so now I get asked about rashes over soup."
+      },
+      { "text": "Take care, Doctor.", "topic": "TALK_DONE" }
+    ]
+  }
+]

@@ -34,6 +34,21 @@ Hub 01 should feel like a functioning scientific institution adapting to extraor
 | Free Merchant caravaneers supply Hub 01 with food from surrounding communities.                                                    | [Hub 01 caravaneer dialogue](../../../../../data/json/npcs/robofac/ROBOFAC_SURFACE_FREEMERCHANT.json).                                   |
 | External contractors possess limited knowledge of Hub 01's internal activities and have their own perspectives on the institution. | [Hub mercenary dialogue](../../../../../data/json/npcs/robofac/NPC_ROBOFAC_MERC_1.json).                                                 |
 
+### Interior population and visitor services
+
+The three principal underground floors contain 49 permanently placed people: 13 on administration
+(−2), 12 on habitation (−3), and 24 on research (−4). They include eight generic guards at
+security posts and 38 named staff. See the [roster](hub_01_population.md) and
+[floor assignments](hub_01_placement.md).
+
+Rachel Bennett speaks through the surface intercom and greets cleared visitors at reception on −2.
+Hub staff and guards start neutral and keep their faction membership. Light Retrieval opens access
+and lets turrets recognize the visitor; it does not spawn the staff or change their faction standing.
+Rachel directs visitors to research leads
+and departmental merchants. General trade remains at the intercom, including after clearance.
+Leila Haddad handles procurement inside the Hub but does not run a separate public inventory.
+The elevator shows floor names; access to the restricted lower levels is unchanged.
+
 ### Xenoscience investigations
 
 Light Retrieval opens access to the Hub interior. Director Cohen works in the easternmost office on level −2 and
@@ -46,22 +61,24 @@ investigation rather than an automatic intercom assignment. The advanced mi-go r
 place in a defended encampment because the existing airborne ship has no established access route.
 These investigations supply prerequisites for applied research. They do not unlock fabrication.
 
-On saves that already completed Light Retrieval, speak to the intercom once to place the
-research staff. An existing Bury the Light assignment retains its original quest-giver.
-If the intercom had only offered the job, take it from Cohen instead.
+### Robotics workshop
+
+Dr. Nadia Sokolov leads the robotics trials in the eastern workshop on −4. Owen Fletcher issues
+controllers, robots and TALON power cells at the workshop. He uses the existing active-trial and
+completion gates for purchases; Sokolov still assigns trials and issues their original rewards.
 
 ### Cybernetics clinic
 
-After Light Retrieval, Dr. Helena Ward works in the western clinic on the research level (−4).
-On older saves that already have Hub access, speak to the intercom once to place her.
+Dr. Helena Ward works in the western clinic on the research level (−4).
 The [cybernetics assignments](../../../../../data/json/npcs/robofac/cybernetics_missions.json)
 begin with A Steady Hand, which opens paid installation and removal and unlocks commercial stock.
 Beyond Commercial Grade adds advanced stock; Experimental Medicine adds experimental stock.
-Ward can operate on suitable implants from any source, including ones she does not sell.
+Rebecca Stein sells the unlocked CBMs in the clinic supply room. Ward can operate on suitable
+implants from any source. Aisha Rahman and Claire Dawson do not provide additional player services.
 
 The hybrid projects each require one conventional milestone and one xenoscience result. No hybrid
 requires another hybrid, surgery, or a field trial. Each turn-in gives one physical CBM and
-adds one replacement per ordinary restock. The clinic carries one of each module from the
+adds one replacement per ordinary restock. Stein carries one of each module from the
 unlocked canonical tier pools per restock. Finishing the conventional program does not unlock
 hybrid stock.
 
@@ -81,9 +98,9 @@ to their creators and does not harvest them. It uses standard electrical immunit
 
 ### Energy weapons workshop
 
-After Light Retrieval, Dr. Adrian Keller works in the south laboratory on the research level (−4),
-just west of the robotics workshop. On a save with existing Hub access, speak to the intercom once
-to place him. The four conventional [assignments](../../../../../data/json/npcs/robofac/energy_missions.json)
+Dr. Adrian Keller works in the south laboratory on the research level (−4),
+just west of the robotics workshop. Isabel Torres handles equipment sales and replacements on the
+east side of the energy workshop. The four conventional [assignments](../../../../../data/json/npcs/robofac/energy_missions.json)
 pay in Hub coins and unlock stock at normal restocks. They do not give out weapons. Managing the
 Heat, Contained Fury, and Controlled Discharge open independently after A Reliable Beam.
 
@@ -339,3 +356,4 @@ These are future design opportunities, not prerequisites for developing addition
 7. Which consequential developments should the player be able to influence, and what effects might those developments have on the wider region?
 
 Resolve these questions when specific narrative or gameplay development warrants doing so.
+See [future Hub 01 design](hub_01_planned_design.md) for open technology and balance decisions.

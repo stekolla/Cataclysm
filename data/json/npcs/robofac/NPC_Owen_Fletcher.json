@@ -1,0 +1,124 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_owen_fletcher",
+    "name_unique": "Owen Fletcher",
+    "name_suffix": "Robotics workshop technician",
+    "gender": "male",
+    "class": "NC_HUB_ENGINEER",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_OWEN_FLETCHER",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_OWEN_FLETCHER",
+    "dynamic_line": "Fletcher. I handle equipment issue. If it's about an experiment, that's Sokolov. If it's about a missing controller, I'm going to ask how you lost it.",
+    "responses": [
+      { "text": "What field equipment can I buy?", "topic": "TALK_HUB_FLETCHER_STOCK" },
+      {
+        "text": "Do field units come back in good shape?",
+        "reply": "The ones that come back at all usually have a story. Leila wants a count. I want to know why the same panel is bent on every single one."
+      },
+      { "text": "See you, Owen.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_FLETCHER_STOCK",
+    "dynamic_line": "This is what I can release. Anything still in trials is a replacement, not an invitation to start your own test.",
+    "responses": [
+      {
+        "text": "I'll buy a controller for $30.",
+        "topic": "TALK_HUB_FLETCHER_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_CONTROL" },
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_robotics_controller", "cost": 3000 }
+      },
+      {
+        "text": "I'll buy a bodyguard android for $250.",
+        "topic": "TALK_HUB_FLETCHER_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" },
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_bodyguard", "cost": 25000 }
+      },
+      {
+        "text": "I'll buy a recon drone for $100.",
+        "topic": "TALK_HUB_FLETCHER_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_RECON" },
+            { "u_has_var": "recon", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_recon", "cost": 10000 }
+      },
+      {
+        "text": "I'll buy a laser TALON for $250.",
+        "topic": "TALK_HUB_FLETCHER_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" },
+            { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_talon", "cost": 25000 }
+      },
+      {
+        "text": "I'll buy sixty TALON power cells for $10.",
+        "topic": "TALK_HUB_FLETCHER_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" },
+            { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_talon_cell", "count": 60, "cost": 1000 }
+      },
+      {
+        "text": "I'll buy an assault android for $300.",
+        "topic": "TALK_HUB_FLETCHER_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" },
+            { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_assault", "cost": 30000 }
+      },
+      {
+        "text": "I'll buy a self-repair android for $300.",
+        "topic": "TALK_HUB_FLETCHER_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_REGEN" },
+            { "u_has_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_regenerative", "cost": 30000 }
+      },
+      {
+        "text": "I'll buy a discharge android for $300.",
+        "topic": "TALK_HUB_FLETCHER_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" },
+            { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_electric", "cost": 30000 }
+      },
+      { "text": "Back to the workshop.", "topic": "TALK_HUB_OWEN_FLETCHER" },
+      { "text": "Thanks, Owen.", "topic": "TALK_DONE" }
+    ]
+  }
+]

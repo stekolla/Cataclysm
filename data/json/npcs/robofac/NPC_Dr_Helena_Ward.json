@@ -3,6 +3,7 @@
     "type": "npc",
     "id": "hub_researcher_ward",
     "name_unique": "Dr. Helena Ward",
+    "name_suffix": "Head of Cybernetics",
     "gender": "female",
     "class": "NC_HUB_CYBERNETIC_SURGEON",
     "attitude": 0,
@@ -17,6 +18,10 @@
     "responses": [
       { "text": "What did you do before the Cataclysm?", "topic": "TALK_HUB_WARD_BACKGROUND" },
       { "text": "How do implants and surgery work?", "topic": "TALK_HUB_WARD_INFO" },
+      {
+        "text": "Who handles implant supplies?",
+        "reply": "Rebecca Stein, in the supply room south of here. I make the decisions about surgery, not what goes on her shelves."
+      },
       { "text": "What research work do you have?", "topic": "TALK_HUB_WARD_RESEARCH" },
       {
         "text": "I have an assignment to report on.",
@@ -24,8 +29,8 @@
         "condition": { "not": "has_no_assigned_mission" }
       },
       {
-        "text": "I'd like to see your stock.",
-        "topic": "TALK_HUB_WARD_STOCK",
+        "text": "Tell me about Hub cybernetics.",
+        "topic": "TALK_HUB_WARD_MODULES",
         "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true }
       },
       {
@@ -51,7 +56,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_SURGERY",
-    "dynamic_line": "I can install suitable modules you've brought from anywhere, or remove a working or faulty implant. You don't need to buy the module from me. The procedure and the hardware are priced separately.",
+    "dynamic_line": "I can install suitable modules you've brought from anywhere, or remove a working or faulty implant. Stein sells hardware; I charge for the procedure.",
     "responses": [
       { "text": "Show me what you can install.", "topic": "TALK_HUB_WARD_SURGERY", "effect": "bionic_install" },
       { "text": "Show me what you can remove.", "topic": "TALK_HUB_WARD_SURGERY", "effect": "bionic_remove" },
@@ -60,20 +65,9 @@
   },
   {
     "type": "talk_topic",
-    "id": "TALK_HUB_WARD_STOCK",
-    "dynamic_line": {
-      "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL",
-      "completed": true,
-      "yes": "We can source commercial, advanced and experimental CBMs. Finished Hub projects are stocked separately. Check again after our next delivery if a module is out of stock.",
-      "no": {
-        "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED",
-        "completed": true,
-        "yes": "We can source commercial and advanced CBMs now. Finished Hub projects are stocked separately.",
-        "no": "We can source commercial CBMs. For more specialized units, I still need the restricted specifications."
-      }
-    },
+    "id": "TALK_HUB_WARD_MODULES",
+    "dynamic_line": "I can explain how the finished Hub modules work. Rebecca Stein handles inventory in the clinic supply room to the south.",
     "responses": [
-      { "text": "Let's trade.", "topic": "TALK_HUB_WARD_STOCK", "effect": "start_trade" },
       {
         "text": "Explain the Adaptive Subdermal Matrix.",
         "topic": "TALK_HUB_WARD_ADAPTIVE",
@@ -99,38 +93,40 @@
         "topic": "TALK_HUB_WARD_REPULSOR",
         "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY", "completed": true }
       },
-      { "text": "Back to the clinic.", "topic": "TALK_HUB_WARD" }
-    ]
+      { "text": "Back to the clinic.", "topic": "TALK_HUB_WARD" },
+      { "text": "Goodbye.", "topic": "TALK_DONE" }
+    ],
+    "allow_back": true
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_ADAPTIVE",
     "dynamic_line": "Switch it on before a fight. It hardens immediately under the skin, even where you aren't wearing armor. It draws twelve kilojoules per second. It won't keep out a gas or protect you from heat or shock.",
-    "responses": [ { "text": "Back to the stock list.", "topic": "TALK_HUB_WARD_STOCK" } ]
+    "responses": [ { "text": "Back to Hub cybernetics.", "topic": "TALK_HUB_WARD_MODULES" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_OVERDRIVE",
     "dynamic_line": "Switch it on when you need time to move, reload or get a shot off. It makes you faster; it doesn't improve your aim. At eighteen kilojoules per second, you'll want to switch it off when you've made enough room.",
-    "responses": [ { "text": "Back to the stock list.", "topic": "TALK_HUB_WARD_STOCK" } ]
+    "responses": [ { "text": "Back to Hub cybernetics.", "topic": "TALK_HUB_WARD_MODULES" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_REGENERATIVE",
     "dynamic_line": "Turn it on when you can't stop for treatment. It repairs injured tissue quickly, spending eight kilojoules and twelve kilocalories per injured part each second. It stops when the eligible wounds close or it runs out of resources. It won't set a broken limb, stop bleeding, or treat an infection.",
-    "responses": [ { "text": "Back to the stock list.", "topic": "TALK_HUB_WARD_STOCK" } ]
+    "responses": [ { "text": "Back to Hub cybernetics.", "topic": "TALK_HUB_WARD_MODULES" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_ACCUMULATOR",
     "dynamic_line": "There's no switch. It adds six hundred kilojoules of storage and diverts incoming shocks, even if your reserves are full. Direct shocks from hostile creatures can charge it. Ambient electricity can't, and it's not an EMP shield.",
-    "responses": [ { "text": "Back to the stock list.", "topic": "TALK_HUB_WARD_STOCK" } ]
+    "responses": [ { "text": "Back to Hub cybernetics.", "topic": "TALK_HUB_WARD_MODULES" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_REPULSOR",
     "dynamic_line": "Activate it and choose a visible creature within eight tiles. It pushes that creature away from you. Larger targets don't travel as far, and they can hit whatever is behind them. Each discharge costs sixty-five kilojoules. Canceling the selection costs nothing.",
-    "responses": [ { "text": "Back to the stock list.", "topic": "TALK_HUB_WARD_STOCK" } ]
+    "responses": [ { "text": "Back to Hub cybernetics.", "topic": "TALK_HUB_WARD_MODULES" } ]
   },
   {
     "type": "talk_topic",

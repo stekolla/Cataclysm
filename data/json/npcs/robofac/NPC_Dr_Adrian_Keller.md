@@ -4,7 +4,7 @@
 
 - **Role:** Lead of Hub 01's applied energy weapons research program.
 - **Background:** Photonics, pulsed-power engineering, plasma containment and experimental weapons development.
-- **Gameplay role:** Research quest-giver, specialist merchant and source of practical guidance on energy weapons, modifications and ammunition logistics.
+- **Gameplay role:** Research quest-giver and source of practical guidance on energy weapons, modifications and ammunition logistics. Isabel Torres handles equipment sales and replacements.
 
 Keller's immediate priority is restoring the Hub's ability to manufacture and maintain existing energy weapons. His longer-term work applies discoveries in xenoscience and anomalous physics to weapons that could not have been built with conventional pre-Cataclysm engineering.
 
@@ -49,4 +49,4 @@ His dialogue should be concise, specific and grounded in observable results. He 
 
 ## Character design notes
 
-Keller is a proposed new NPC, not an established pre-existing Fault Lines character. His former employers, precise military affiliations and personal history remain open. Do not attribute the A7, XM-P or other existing named weapons to him without a deliberate lore decision. His department's scope is Energy Weapons Research, encompassing laser, plasma, electrical and alien-derived energy weapons; electromagnetic kinetic projectile weapons are not its primary focus. Do not resolve the mainframe AI's wider agenda or introduce a personal questline as part of this implementation.
+Keller's former employers, precise military affiliations and personal history remain open. Do not attribute the A7, XM-P or other existing named weapons to him without a deliberate lore decision. His department's scope is Energy Weapons Research, encompassing laser, plasma, electrical and alien-derived energy weapons; electromagnetic kinetic projectile weapons are not its primary focus. Do not resolve the mainframe AI's wider agenda or introduce a personal questline.

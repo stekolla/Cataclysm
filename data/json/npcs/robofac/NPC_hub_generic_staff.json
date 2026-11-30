@@ -1,0 +1,74 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_generic_researcher",
+    "name_suffix": "Hub Researcher",
+    "class": "NC_HUB_LAB_SCIENTIST",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_GENERIC_RESEARCHER",
+    "faction": "robofac"
+  },
+  {
+    "type": "npc",
+    "id": "hub_generic_lab_technician",
+    "name_suffix": "Hub Laboratory Technician",
+    "class": "NC_HUB_LAB_TECHNICIAN",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_GENERIC_LAB_TECHNICIAN",
+    "faction": "robofac"
+  },
+  {
+    "type": "npc",
+    "id": "hub_generic_off_duty",
+    "name_suffix": "Hub Employee, off duty",
+    "class": "NC_HUB_STAFF",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_GENERIC_OFF_DUTY",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_GENERIC_RESEARCHER",
+    "dynamic_line": [
+      "Oh, hello. I was halfway through an argument with a footnote.",
+      "Are you looking for a department head? Reception keeps a directory."
+    ],
+    "responses": [
+      {
+        "text": "Has your work changed since the Cataclysm?",
+        "reply": "We used to call another lab if we got a result we couldn't explain. Now we hand it to whoever has time and ask them to prove us wrong."
+      },
+      { "text": "I'll let you work.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_GENERIC_LAB_TECHNICIAN",
+    "dynamic_line": [
+      "If you've brought a sample, take it to whoever asked you for it.",
+      "I have a minute. The machine is still warming up."
+    ],
+    "responses": [
+      {
+        "text": "What do you do here?",
+        "reply": "Calibrate the instruments and do the prep. If two people get different results, I want to know it wasn't because one of them started with a dirty tray."
+      },
+      { "text": "See you around.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_GENERIC_OFF_DUTY",
+    "dynamic_line": [ "Nothing's beeping and nobody's looking for me. A good lunch so far.", "You can sit if you like. I'm off shift." ],
+    "responses": [
+      {
+        "text": "What's it like living where you work?",
+        "reply": "If you're lucky, the person you argued with all morning sits down at lunch and asks you to pass the salt. Then at least you know you're still speaking."
+      },
+      { "text": "Enjoy your break.", "topic": "TALK_DONE" }
+    ]
+  }
+]

@@ -808,23 +808,33 @@ TEST_CASE("lua_activity_without_callback_finishes", "[lua]") {
     CHECK(get_avatar().activity->is_null());
 }
 
-TEST_CASE("robofac_authorization_updates_real_active_creatures", "[lua][robofac]") {
+/// A real Hub turret only changes to the visitor-friendly faction after Light Retrieval.
+TEST_CASE("robofac_authorization_updates_real_active_turrets", "[lua][robofac]") {
     clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     auto lua = make_lua_state();
 
     auto test_data = lua.create_table();
     lua.globals()["test_data"] = test_data;
 
-    auto& security = spawn_npc(tripoint_bub_ms{50, 50, 0}, "hub_security");
-    security.set_attitude(NPCATT_KILL);
+    auto& avatar = get_avatar();
+    const auto clearance = std::string(
+        "npctalk_var_dialogue_intercom_completed_robofac_intercom_3");
+    const auto previous = avatar.get_value(clearance);
+    const auto restore_clearance = on_out_of_scope([&] {
+        if (previous.empty()) {
+            avatar.remove_value(clearance);
+        } else {
+            avatar.set_value(clearance, previous);
+        }
+    });
+    avatar.remove_value(clearance);
     auto& turret = spawn_test_monster("mon_robofac_turret_light", tripoint_bub_ms{51, 50, 0});
-    test_data["security"] = &security;
     test_data["turret"] = &turret;
 
     run_lua_test_script(lua, "robofac_actual_authorization_test.lua");
 
-    CHECK(test_data.get<std::string>("security_faction") == "robofac_auxiliaries");
-    CHECK(test_data.get<npc_attitude>("security_attitude") == NPCATT_NULL);
+    CHECK_FALSE(test_data.get<bool>("turret_authorized_before_clearance"));
     CHECK(test_data.get<bool>("turret_authorized"));
 }
 
@@ -3095,6 +3105,7 @@ TEST_CASE("lua_require_dotted", "[lua]") {
     REQUIRE(result_mul == 21); // 3 * 7
 }
 
+/// Use a fake location and UI to check elevator access and the scope of its turret scan.
 TEST_CASE("robofac_authorization_scans_nearby_hub01_tiles", "[lua][robofac]") {
     auto lua = make_lua_state();
     auto test_data = lua.create_table();
@@ -3102,15 +3113,12 @@ TEST_CASE("robofac_authorization_scans_nearby_hub01_tiles", "[lua][robofac]") {
 
     run_lua_test_script(lua, "robofac_authorization_scan_test.lua");
 
-    CHECK(test_data.get<bool>("npc_authorized"));
-    CHECK(test_data.get<bool>("npc_attitude_cleared"));
+    CHECK_FALSE(test_data.get<bool>("elevator_allowed_before_clearance"));
+    CHECK(test_data.get<bool>("elevator_allowed_after_clearance"));
     CHECK(test_data.get<bool>("monster_authorized"));
     CHECK(test_data.get<std::string>("hub01_prefix") == "robofachq");
-    CHECK(test_data.get<int>("npc_omt_queries") == 1);
-    CHECK(test_data.get<int>("monster_omt_queries") == 1);
-    CHECK(test_data.get<int>("npc_query_radius") == 4);
+    CHECK(test_data.get<int>("monster_omt_queries") == 2);
     CHECK(test_data.get<int>("monster_query_radius") == 4);
-    CHECK(test_data.get<bool>("npc_query_ignores_z"));
     CHECK(test_data.get<bool>("monster_query_ignores_z"));
 }
 

@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_samir_desai",
+    "name_unique": "Samir Desai",
+    "name_suffix": "Maintenance technician",
+    "gender": "male",
+    "class": "NC_HUB_OFF_DUTY_ENGINEER",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_SAMIR_DESAI",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SAMIR_DESAI",
+    "dynamic_line": "Sit down if you like. That chair doesn't wobble anymore. Three guesses why.",
+    "responses": [
+      {
+        "text": "Do you fix whatever needs fixing?",
+        "reply": "Things that keep people fed or warm come first. Then I get to the chair. Frank says I ought to write down what I did to it; Tomas says I ought to take a day off."
+      },
+      {
+        "text": "What do you do on a day off?",
+        "reply": "Play a little music. Nothing with a screw to tighten or a gauge to check. Unless you count tuning by ear."
+      },
+      { "text": "See you, Samir.", "topic": "TALK_DONE" }
+    ]
+  }
+]

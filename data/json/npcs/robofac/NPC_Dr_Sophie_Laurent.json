@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_sophie_laurent",
+    "name_unique": "Dr. Sophie Laurent",
+    "name_suffix": "Photonics researcher",
+    "gender": "female",
+    "class": "NC_HUB_LAB_SCIENTIST",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_SOPHIE_LAURENT",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOPHIE_LAURENT",
+    "dynamic_line": "Please leave the bench where it is. I've spent the afternoon ruling out everything except the bench moving.",
+    "responses": [
+      {
+        "text": "How can you tell when the optics are right?",
+        "reply": "When Isabel takes the assembly apart, puts it back together and gets the same result I did. Once is interesting. Once with my hands on all the screws is not proof."
+      },
+      {
+        "text": "Is that a circuit sketch?",
+        "reply": "A bird. No optical purpose whatsoever. I find it restful to draw a line without measuring what comes out at the other end."
+      },
+      { "text": "I'll be careful of the bench.", "topic": "TALK_DONE" }
+    ]
+  }
+]

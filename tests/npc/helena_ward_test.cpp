@@ -35,7 +35,10 @@ TEST_CASE("helena_ward_cybernetics_gates", "[data][dialogue][hub_01]") {
     std::swap(player, saved_player);
     const auto restore_player = on_out_of_scope([&] { std::swap(player, saved_player); });
     auto ward = npc();
-    const auto& job_class = npc_class_id("NC_HUB_CYBERNETIC_SURGEON").obj();
+    const auto& ward_template = string_id<npc_template>("hub_researcher_ward").obj();
+    const auto& stein_template = string_id<npc_template>("hub_rebecca_stein").obj();
+    const auto& job_class = stein_template.guy->myclass.obj();
+    CHECK_FALSE(ward_template.guy->myclass->has_shopkeeper_stock());
     auto conversation = dialogue();
     conversation.alpha = &player;
     conversation.beta = &ward;
@@ -59,17 +62,19 @@ TEST_CASE("helena_ward_cybernetics_gates", "[data][dialogue][hub_01]") {
         });
     };
     const auto root = std::string("TALK_HUB_WARD");
+    const auto& merchant_root = stein_template.guy->chatbin.first_topic;
     const auto research = root + "_RESEARCH";
     const auto prefix = std::string("MISSION_HUB_CYBERNETICS_");
 
     CHECK_FALSE(offers(root, root + "_SURGERY"));
-    CHECK_FALSE(offers(root, root + "_STOCK"));
+    CHECK_FALSE(offers(merchant_root, "TALK_HUB_STEIN_STOCK"));
     CHECK(offers(research, root + "_SURGERY_OFFER"));
     CHECK_FALSE(offers(research, root + "_ADVANCED_OFFER"));
     CHECK(job_class.shopkeeper_stock_for(player).empty());
     complete(prefix + "SURGERY");
     CHECK(offers(root, root + "_SURGERY"));
-    CHECK(offers(root, root + "_STOCK"));
+    CHECK(offers(merchant_root, "TALK_HUB_STEIN_STOCK"));
+    CHECK_FALSE(offers(merchant_root, root + "_SURGERY"));
     CHECK(offers(research, root + "_ADVANCED_OFFER"));
     CHECK(stocks(itype_id("bio_metabolics")));
     CHECK_FALSE(stocks(itype_id("bio_nanobots")));
@@ -132,6 +137,7 @@ TEST_CASE("helena_ward_recovery_and_rewards", "[integration][mission][hub_01]") 
     player.setID(dialogue_test_helpers::allocate_character_id(), true);
     get_faction_manager().create_if_needed();
     auto& ward = spawn_npc(player.bub_pos() + point_rel_ms(5, 0), "hub_researcher_ward");
+    auto& stein = spawn_npc(player.bub_pos() + point_rel_ms(6, 0), "hub_rebecca_stein");
     auto* faction = ward.get_faction();
     REQUIRE(faction != nullptr);
     const auto restore_likes = restore_on_out_of_scope(faction->likes_u);
@@ -269,8 +275,8 @@ TEST_CASE("helena_ward_recovery_and_rewards", "[integration][mission][hub_01]") 
             CHECK(player.amount_of(entry.reward) == 1);
             CHECK_FALSE(player.has_bionic(entry.reward->bionic->id));
             calendar::turn += 4_days;
-            ward.shop_restock();
-            CHECK(ward.amount_of(entry.reward) == 1);
+            stein.shop_restock();
+            CHECK(stein.amount_of(entry.reward) == 1);
         }
     }
 }

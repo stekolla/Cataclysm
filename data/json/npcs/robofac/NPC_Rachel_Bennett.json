@@ -1,0 +1,49 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_rachel_bennett",
+    "name_unique": "Rachel Bennett",
+    "name_suffix": "Receptionist and communications coordinator",
+    "gender": "female",
+    "class": "NC_HUB_ADMINISTRATION",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_RACHEL_BENNETT",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_RACHEL_BENNETT",
+    "dynamic_line": {
+      "u_has_var": "met_reception",
+      "type": "dialogue",
+      "context": "hub_01",
+      "value": "yes",
+      "yes": "Back again. Need a room number, or just a name?",
+      "no": "Rachel Bennett. You've heard me through the intercom. It makes both of us sound cross. Welcome inside."
+    },
+    "speaker_effect": {
+      "sentinel": "hub_01_reception",
+      "effect": { "u_add_var": "met_reception", "type": "dialogue", "context": "hub_01", "value": "yes" }
+    },
+    "responses": [
+      {
+        "text": "Where can I find Director Cohen?",
+        "reply": "East end of this floor. Follow the main hall around the glass to her office. If you have samples for her, tell her what you brought before you set anything down."
+      },
+      {
+        "text": "Where are the research departments?",
+        "reply": "Research is on minus four. Ward's clinic is on the west side. Keller's energy workshop is along the south side, and Sokolov is farther east in robotics. Minus three, in between, is where we eat, sleep and try not to talk shop."
+      },
+      {
+        "text": "Who handles trade?",
+        "reply": "General trade is still through the surface intercom. Leila Haddad handles procurement in the shared offices south of here. For specialist gear, ask for Rebecca Stein in the clinic supply room, Isabel Torres on the east side of the energy workshop, or Owen Fletcher just inside robotics."
+      },
+      {
+        "text": "Is it quieter at the desk than on the intercom?",
+        "reply": "Daniel says it's the quietest place in the building. Daniel has never sat here when the elevator and the intercom both go off."
+      },
+      { "text": "Thanks, Rachel.", "topic": "TALK_DONE" }
+    ]
+  }
+]

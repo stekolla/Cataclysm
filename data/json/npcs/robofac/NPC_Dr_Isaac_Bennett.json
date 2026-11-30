@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_isaac_bennett",
+    "name_unique": "Dr. Isaac Bennett",
+    "name_suffix": "Robotics engineer",
+    "gender": "male",
+    "class": "NC_HUB_ENGINEER",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_ISAAC_BENNETT",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ISAAC_BENNETT",
+    "dynamic_line": "Hold that thought. I need both hands until this catches. There. What can I do for you?",
+    "responses": [
+      {
+        "text": "Which parts of the robots do you build?",
+        "reply": "Frames and joints, mostly. Maya tells me what the controls asked for. I tell her whether a knee can physically do it without hitting its own housing."
+      },
+      {
+        "text": "Do you ever get tired of making things?",
+        "reply": "Of making things with wires, sure. I have a bit of maple waiting to become a box. If the lid sticks, nobody needs me to file an incident report."
+      },
+      { "text": "I'll leave you to it.", "topic": "TALK_DONE" }
+    ]
+  }
+]

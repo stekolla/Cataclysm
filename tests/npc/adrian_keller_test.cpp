@@ -34,7 +34,10 @@ TEST_CASE("adrian_keller_research_and_stock_gates", "[data][dialogue][hub_01]") 
     std::swap(player, saved_player);
     const auto restore_player = on_out_of_scope([&] { std::swap(player, saved_player); });
     auto keller = npc();
-    const auto& job_class = npc_class_id("NC_HUB_ENERGY_RESEARCHER").obj();
+    const auto& keller_template = string_id<npc_template>("hub_researcher_keller").obj();
+    const auto& torres_template = string_id<npc_template>("hub_isabel_torres").obj();
+    const auto& job_class = torres_template.guy->myclass.obj();
+    CHECK_FALSE(keller_template.guy->myclass->has_shopkeeper_stock());
     auto conversation = dialogue();
     conversation.alpha = &player;
     conversation.beta = &keller;
@@ -139,6 +142,7 @@ TEST_CASE("adrian_keller_mission_objectives_and_rewards", "[integration][mission
     player.setID(dialogue_test_helpers::allocate_character_id(), true);
     get_faction_manager().create_if_needed();
     auto& keller = spawn_npc(player.bub_pos() + point_rel_ms(5, 0), "hub_researcher_keller");
+    auto& torres = spawn_npc(player.bub_pos() + point_rel_ms(6, 0), "hub_isabel_torres");
     auto* faction = keller.get_faction();
     REQUIRE(faction != nullptr);
     const auto restore_likes = restore_on_out_of_scope(faction->likes_u);
@@ -276,8 +280,8 @@ TEST_CASE("adrian_keller_mission_objectives_and_rewards", "[integration][mission
         player.use_amount(job.gear, 1);
         REQUIRE_FALSE(player.has_amount(job.gear, 1));
         calendar::turn += 4_days;
-        keller.shop_restock();
-        CHECK(keller.amount_of(job.gear) == 1);
+        torres.shop_restock();
+        CHECK(torres.amount_of(job.gear) == 1);
 
         get_map().spawn_monsters(true);
         auto targets = std::vector<monster*>{};
@@ -304,7 +308,7 @@ TEST_CASE("adrian_keller_mission_objectives_and_rewards", "[integration][mission
 
     if (job.branch == "PLASMA") {
         calendar::turn += 4_days;
-        keller.shop_restock();
-        CHECK(keller.charges_of(itype_id("plasma")) >= 24);
+        torres.shop_restock();
+        CHECK(torres.charges_of(itype_id("plasma")) >= 24);
     }
 }

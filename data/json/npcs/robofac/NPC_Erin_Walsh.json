@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_erin_walsh",
+    "name_unique": "Erin Walsh",
+    "name_suffix": "Security lieutenant",
+    "gender": "female",
+    "class": "NC_ROBOFAC_SECURITY",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_ERIN_WALSH",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ERIN_WALSH",
+    "dynamic_line": "Lieutenant Walsh. If you're not sure whether you can go through a door, asking is quicker for both of us.",
+    "responses": [
+      {
+        "text": "Where am I allowed to go?",
+        "reply": "The elevator takes visitors to administration, habitation and research. A locked door still means stop. Rourke handles exceptions. I can explain a rule; I can't make one disappear."
+      },
+      {
+        "text": "What do you do between incidents?",
+        "reply": "Drills, mostly. I also keep the birthday list. Bell knows how to spot a missing magazine at twenty paces, but somehow his own birthday takes him by surprise every year."
+      },
+      { "text": "Understood. See you.", "topic": "TALK_DONE" }
+    ]
+  }
+]

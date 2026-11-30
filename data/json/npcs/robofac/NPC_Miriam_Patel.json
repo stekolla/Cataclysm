@@ -1,0 +1,30 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_miriam_patel",
+    "name_unique": "Miriam Patel",
+    "name_suffix": "Residential services coordinator",
+    "gender": "female",
+    "class": "NC_HUB_ADMINISTRATION",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_MIRIAM_PATEL",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_MIRIAM_PATEL",
+    "dynamic_line": "Miriam Patel. Feel free to sit here. If you're looking for someone in the bedrooms, knock first.",
+    "responses": [
+      {
+        "text": "What do you look after down here?",
+        "reply": "Rooms, laundry, quiet hours. People think quiet hours are a rule about noise. They're a way of giving someone permission not to be useful for a little while."
+      },
+      {
+        "text": "Do you get any quiet time yourself?",
+        "reply": "Sometimes Rosa and I have tea after the dishes. We try not to talk about who's upset with whom. We're getting better at it."
+      },
+      { "text": "Thanks, Miriam.", "topic": "TALK_DONE" }
+    ]
+  }
+]

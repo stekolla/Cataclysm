@@ -1,0 +1,162 @@
+[
+  {
+    "type": "npc_class",
+    "id": "NC_HUB_STAFF",
+    "name": { "str": "Hub employee" },
+    "job_description": "I work here at the Hub.",
+    "common": false,
+    "traits": [ { "group": "Appearance_demographics" } ],
+    "carry_override": "EMPTY_GROUP",
+    "weapon_override": "EMPTY_GROUP",
+    "worn_override": "hub_staff_casual"
+  },
+  {
+    "type": "npc_class",
+    "id": "NC_HUB_ADMINISTRATION",
+    "copy-from": "NC_HUB_STAFF",
+    "name": { "str": "Hub administrator" },
+    "job_description": "I keep the Hub's office running.",
+    "carry_override": "hub_staff_papers",
+    "worn_override": "hub_staff_office"
+  },
+  {
+    "type": "npc_class",
+    "id": "NC_HUB_LAB_SCIENTIST",
+    "copy-from": "NC_HUB_STAFF",
+    "name": { "str": "Hub researcher" },
+    "job_description": "I work in research.",
+    "worn_override": "NC_ROBOFAC_SCIENTIST_worn",
+    "skills": [ { "skill": "computer", "level": { "rng": [ 3, 5 ] } } ]
+  },
+  {
+    "type": "npc_class",
+    "id": "NC_HUB_LAB_TECHNICIAN",
+    "copy-from": "NC_HUB_STAFF",
+    "name": { "str": "Hub laboratory technician" },
+    "job_description": "I keep the laboratory running.",
+    "worn_override": "hub_staff_lab",
+    "skills": [ { "skill": "electronics", "level": { "rng": [ 2, 4 ] } } ]
+  },
+  {
+    "type": "npc_class",
+    "id": "NC_HUB_ENGINEER",
+    "copy-from": "NC_HUB_STAFF",
+    "name": { "str": "Hub engineer" },
+    "job_description": "I work on the Hub's equipment.",
+    "worn_override": "hub_staff_workshop",
+    "carry_override": "hub_staff_tools",
+    "skills": [ { "skill": "mechanics", "level": { "rng": [ 3, 5 ] } }, { "skill": "electronics", "level": { "rng": [ 3, 5 ] } } ]
+  },
+  {
+    "type": "npc_class",
+    "id": "NC_HUB_OFF_DUTY_ENGINEER",
+    "copy-from": "NC_HUB_ENGINEER",
+    "worn_override": "hub_staff_casual",
+    "carry_override": "EMPTY_GROUP"
+  },
+  {
+    "type": "npc_class",
+    "id": "NC_HUB_CLINIC_STAFF",
+    "copy-from": "NC_HUB_STAFF",
+    "name": { "str": "Hub clinic staff" },
+    "job_description": "I work in the Hub clinic.",
+    "worn_override": "hub_staff_clinic",
+    "carry_override": "hub_staff_medical_supplies",
+    "skills": [ { "skill": "firstaid", "level": { "rng": [ 3, 5 ] } } ]
+  },
+  {
+    "type": "npc_class",
+    "id": "NC_HUB_KITCHEN_STAFF",
+    "copy-from": "NC_HUB_STAFF",
+    "name": { "str": "Hub kitchen staff" },
+    "job_description": "I work in the kitchen.",
+    "worn_override": "hub_staff_kitchen",
+    "skills": [ { "skill": "cooking", "level": { "rng": [ 2, 4 ] } } ]
+  },
+  {
+    "type": "npc_class",
+    "id": "NC_HUB_OFF_DUTY_SECURITY",
+    "copy-from": "NC_HUB_STAFF",
+    "name": { "str": "Off-duty Hub security officer" },
+    "job_description": "I work in security.",
+    "skills": [ { "skill": "pistol", "level": { "rng": [ 3, 5 ] } }, { "skill": "gun", "level": { "rng": [ 3, 5 ] } } ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_staff_casual",
+    "subtype": "collection",
+    "entries": [
+      { "group": "hub_staff_underwear" },
+      { "item": "jeans" },
+      { "item": "sneakers" },
+      { "item": "tshirt" },
+      { "item": "hoodie", "prob": 40 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_staff_underwear",
+    "subtype": "collection",
+    "entries": [ { "item": "under_armor" }, { "item": "under_armor_shorts" }, { "item": "socks" } ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_staff_office",
+    "subtype": "collection",
+    "entries": [
+      { "group": "hub_staff_underwear" },
+      { "item": "pants" },
+      { "item": "dress_shoes" },
+      { "distribution": [ { "item": "dress_shirt" }, { "item": "polo_shirt" } ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_staff_lab",
+    "subtype": "collection",
+    "entries": [ { "group": "NC_ROBOFAC_SCIENTIST_worn" }, { "item": "glasses_safety" }, { "item": "gloves_rubber" } ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_staff_workshop",
+    "subtype": "collection",
+    "entries": [
+      { "group": "hub_staff_underwear" },
+      { "item": "jumpsuit" },
+      { "item": "boots" },
+      { "item": "tool_belt" },
+      { "item": "glasses_safety" },
+      { "item": "gloves_work", "prob": 50 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_staff_clinic",
+    "subtype": "collection",
+    "entries": [ { "group": "hub_staff_office" }, { "item": "coat_lab" }, { "item": "gloves_medical", "prob": 50 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_staff_kitchen",
+    "subtype": "collection",
+    "entries": [ { "group": "hub_staff_casual" }, { "item": "apron_leather" } ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_staff_papers",
+    "subtype": "collection",
+    "entries": [ { "item": "pen" }, { "item": "paper", "count": [ 1, 3 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_staff_tools",
+    "subtype": "collection",
+    "entries": [ { "item": "screwdriver" }, { "item": "wrench" } ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_staff_medical_supplies",
+    "subtype": "collection",
+    "entries": [ { "item": "bandages", "charges": 1 } ]
+  }
+]

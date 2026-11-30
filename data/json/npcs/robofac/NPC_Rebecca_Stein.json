@@ -1,0 +1,55 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_rebecca_stein",
+    "name_unique": "Rebecca Stein",
+    "name_suffix": "Medical supply technician",
+    "gender": "female",
+    "class": "NC_HUB_CLINIC_MERCHANT",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_REBECCA_STEIN",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_REBECCA_STEIN",
+    "dynamic_line": "Rebecca Stein, supplies. I can tell you what's on the shelf. If you want to know whether it belongs in you, ask Ward.",
+    "responses": [
+      {
+        "text": "What implants are in stock?",
+        "topic": "TALK_HUB_STEIN_STOCK",
+        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true }
+      },
+      {
+        "text": "What's it like keeping the clinic stocked?",
+        "reply": "Claire tells me what we're actually using, which isn't always what we expected to use. I keep two lists: what we need next, and what we'd miss most if the next delivery never came."
+      },
+      {
+        "text": "Are those more stock lists?",
+        "reply": "Recipes. Same principle, really. If someone writes 'some flour,' I want to know how much before I start."
+      },
+      { "text": "Thanks, Rebecca.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_STEIN_STOCK",
+    "dynamic_line": {
+      "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL",
+      "completed": true,
+      "yes": "We can source commercial, advanced and experimental CBMs. Finished Hub projects are stocked separately. Check again after our next delivery if a module is out of stock.",
+      "no": {
+        "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED",
+        "completed": true,
+        "yes": "We can source commercial and advanced CBMs now. Finished Hub projects are stocked separately.",
+        "no": "Commercial modules for now. I can list more specialized units once Ward has the restricted specifications."
+      }
+    },
+    "responses": [
+      { "text": "Let's trade.", "topic": "TALK_HUB_STEIN_STOCK", "effect": "start_trade" },
+      { "text": "Back to the clinic.", "topic": "TALK_HUB_REBECCA_STEIN" },
+      { "text": "Thanks, Rebecca.", "topic": "TALK_DONE" }
+    ]
+  }
+]

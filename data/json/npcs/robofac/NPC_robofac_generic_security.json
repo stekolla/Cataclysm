@@ -70,6 +70,12 @@
     "id": "TALK_HUB_SECURITY",
     "type": "talk_topic",
     "dynamic_line": [ "Keep it civil, merc.", "Just on watch, move along.", { "u_male": [ "Sir." ], "no": [ "Ma'am" ] } ],
-    "responses": [ { "text": "…", "topic": "TALK_DONE" } ]
+    "responses": [
+      {
+        "text": "Where can I ask about access?",
+        "reply": "Reception is beside the elevator on the administration level. Talk to Walsh in the security office if it's a clearance question."
+      },
+      { "text": "I'll leave you to it.", "topic": "TALK_DONE" }
+    ]
   }
 ]
