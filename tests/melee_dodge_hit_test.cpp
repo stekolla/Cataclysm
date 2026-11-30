@@ -3,7 +3,7 @@
 #include "catch/catch.hpp"
 #include "creature.h"
 #include "flag.h"
-#include "game.h"
+#include "game/creature_lookup.h"
 #include "item.h"
 #include "map_helpers.h"
 #include "monster.h"
@@ -70,7 +70,7 @@ TEST_CASE("monster::get_hit_base", "[monster][melee][hit]") {
 
 TEST_CASE("Character::get_hit_base", "[character][melee][hit][dex]") {
     clear_all_state();
-    avatar& dummy = g->u;
+    auto& dummy = get_avatar();
     clear_character(dummy);
 
     SECTION("character get_hit_base increases by 1/4 for each point of DEX") {
@@ -94,7 +94,7 @@ TEST_CASE("monster::get_dodge_base", "[monster][melee][dodge]") {
 
 TEST_CASE("Character::get_dodge_base", "[character][melee][dodge][dex][skill]") {
     clear_all_state();
-    avatar& dummy = g->u;
+    auto& dummy = get_avatar();
     clear_character(dummy);
 
     // Character::get_dodge_base is simply DEXTERITY / 4 + DODGE_SKILL
@@ -174,7 +174,7 @@ TEST_CASE("monster::get_dodge with effects", "[monster][melee][dodge][effect]") 
 
 TEST_CASE("Character::get_dodge", "[player][melee][dodge]") {
     clear_all_state();
-    avatar& dummy = g->u;
+    auto& dummy = get_avatar();
     clear_character(dummy);
 
     const float base_dodge = dummy.get_dodge_base();
@@ -193,7 +193,7 @@ TEST_CASE("Character::get_dodge", "[player][melee][dodge]") {
 
 TEST_CASE("Character::get_dodge with effects", "[player][melee][dodge][effect]") {
     clear_all_state();
-    avatar& dummy = g->u;
+    auto& dummy = get_avatar();
     clear_character(dummy);
 
     // Compare all effects against base dodge ability
@@ -247,7 +247,7 @@ TEST_CASE("Character::get_dodge with effects", "[player][melee][dodge][effect]")
 
 TEST_CASE("player::get_dodge while grabbed", "[player][melee][dodge][grab]") {
     clear_all_state();
-    avatar& dummy = g->u;
+    auto& dummy = get_avatar();
     clear_character(dummy);
 
     // Base dodge rate when not grabbed
@@ -260,16 +260,16 @@ TEST_CASE("player::get_dodge while grabbed", "[player][melee][dodge][grab]") {
     auto mon4_pos = dummy.bub_pos() + tripoint_west;
 
     // Surrounded by zombies!
-    monster* zed1 = g->place_critter_at(mtype_id("debug_mon"), mon1_pos);
-    monster* zed2 = g->place_critter_at(mtype_id("debug_mon"), mon2_pos);
-    monster* zed3 = g->place_critter_at(mtype_id("debug_mon"), mon3_pos);
-    monster* zed4 = g->place_critter_at(mtype_id("debug_mon"), mon4_pos);
+    auto& zed1 = spawn_test_monster("debug_mon", mon1_pos);
+    auto& zed2 = spawn_test_monster("debug_mon", mon2_pos);
+    auto& zed3 = spawn_test_monster("debug_mon", mon3_pos);
+    auto& zed4 = spawn_test_monster("debug_mon", mon4_pos);
 
     // Make sure zombies are in their places
-    REQUIRE(g->critter_at<monster>(mon1_pos));
-    REQUIRE(g->critter_at<monster>(mon2_pos));
-    REQUIRE(g->critter_at<monster>(mon3_pos));
-    REQUIRE(g->critter_at<monster>(mon4_pos));
+    REQUIRE(critter_at<monster>(mon1_pos) == &zed1);
+    REQUIRE(critter_at<monster>(mon2_pos) == &zed2);
+    REQUIRE(critter_at<monster>(mon3_pos) == &zed3);
+    REQUIRE(critter_at<monster>(mon4_pos) == &zed4);
 
     // Get grabbed
     dummy.add_effect(efftype_id("grabbed"), 1_minutes);
@@ -278,41 +278,41 @@ TEST_CASE("player::get_dodge while grabbed", "[player][melee][dodge][grab]") {
     // When grabbed, dodge skill reduces for each additional grab
 
     SECTION("1 grab: 75% dodge") {
-        zed1->add_effect(efftype_id("grabbing"), 1_minutes);
-        REQUIRE(zed1->has_effect(efftype_id("grabbing")));
+        zed1.add_effect(efftype_id("grabbing"), 1_minutes);
+        REQUIRE(zed1.has_effect(efftype_id("grabbing")));
 
         CHECK(dummy.get_dodge() == base_dodge * 0.75f);
     }
 
     SECTION("2 grabs: 50% dodge") {
-        zed1->add_effect(efftype_id("grabbing"), 1_minutes);
-        zed2->add_effect(efftype_id("grabbing"), 1_minutes);
-        REQUIRE(zed1->has_effect(efftype_id("grabbing")));
-        REQUIRE(zed2->has_effect(efftype_id("grabbing")));
+        zed1.add_effect(efftype_id("grabbing"), 1_minutes);
+        zed2.add_effect(efftype_id("grabbing"), 1_minutes);
+        REQUIRE(zed1.has_effect(efftype_id("grabbing")));
+        REQUIRE(zed2.has_effect(efftype_id("grabbing")));
 
         CHECK(dummy.get_dodge() == base_dodge * 0.5f);
     }
 
     SECTION("3 grabs: 25% dodge") {
-        zed1->add_effect(efftype_id("grabbing"), 1_minutes);
-        zed2->add_effect(efftype_id("grabbing"), 1_minutes);
-        zed3->add_effect(efftype_id("grabbing"), 1_minutes);
-        REQUIRE(zed1->has_effect(efftype_id("grabbing")));
-        REQUIRE(zed2->has_effect(efftype_id("grabbing")));
-        REQUIRE(zed3->has_effect(efftype_id("grabbing")));
+        zed1.add_effect(efftype_id("grabbing"), 1_minutes);
+        zed2.add_effect(efftype_id("grabbing"), 1_minutes);
+        zed3.add_effect(efftype_id("grabbing"), 1_minutes);
+        REQUIRE(zed1.has_effect(efftype_id("grabbing")));
+        REQUIRE(zed2.has_effect(efftype_id("grabbing")));
+        REQUIRE(zed3.has_effect(efftype_id("grabbing")));
 
         CHECK(dummy.get_dodge() == base_dodge * 0.25f);
     }
 
     SECTION("4 grabs: 0% dodge") {
-        zed1->add_effect(efftype_id("grabbing"), 1_minutes);
-        zed2->add_effect(efftype_id("grabbing"), 1_minutes);
-        zed3->add_effect(efftype_id("grabbing"), 1_minutes);
-        zed4->add_effect(efftype_id("grabbing"), 1_minutes);
-        REQUIRE(zed1->has_effect(efftype_id("grabbing")));
-        REQUIRE(zed2->has_effect(efftype_id("grabbing")));
-        REQUIRE(zed3->has_effect(efftype_id("grabbing")));
-        REQUIRE(zed4->has_effect(efftype_id("grabbing")));
+        zed1.add_effect(efftype_id("grabbing"), 1_minutes);
+        zed2.add_effect(efftype_id("grabbing"), 1_minutes);
+        zed3.add_effect(efftype_id("grabbing"), 1_minutes);
+        zed4.add_effect(efftype_id("grabbing"), 1_minutes);
+        REQUIRE(zed1.has_effect(efftype_id("grabbing")));
+        REQUIRE(zed2.has_effect(efftype_id("grabbing")));
+        REQUIRE(zed3.has_effect(efftype_id("grabbing")));
+        REQUIRE(zed4.has_effect(efftype_id("grabbing")));
 
         CHECK(dummy.get_dodge() == 0.0f);
     }
