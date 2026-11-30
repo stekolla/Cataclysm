@@ -9,6 +9,7 @@
 #include "enums.h"
 #include "filesystem.h"
 #include "fstream_utils.h"
+#include "game/active_world.h"
 #include "game/savegame_format.h"
 #include "ime.h"
 #include "input.h"
@@ -40,6 +41,10 @@ using namespace std::placeholders;
 
 // single instance of world generator
 std::unique_ptr<worldfactory> world_generator;
+
+auto get_active_world() -> world* {
+    return world_generator ? world_generator->active_world.get() : nullptr;
+}
 
 /**
  * Max utf-8 character worldname length.

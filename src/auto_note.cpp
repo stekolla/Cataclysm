@@ -5,7 +5,7 @@
 #include "cursesdef.h"
 #include "filesystem.h"
 #include "fstream_utils.h"
-#include "game.h"
+#include "game/active_world.h"
 #include "generic_factory.h"
 #include "input.h"
 #include "json.h"
@@ -24,7 +24,7 @@ namespace auto_notes {
 void auto_note_settings::clear() { autoNoteEnabled.clear(); }
 
 bool auto_note_settings::save() {
-    world* world = g->get_active_world();
+    world* world = get_active_world();
     if (!world->player_file_exist(".sav")) { return true; }
 
     return world->write_to_player_file(
@@ -78,7 +78,7 @@ void auto_note_settings::load() {
         }
     };
 
-    if (!g->get_active_world()->read_from_player_file_json(".ano.json", parseJson, true)) {
+    if (!get_active_world()->read_from_player_file_json(".ano.json", parseJson, true)) {
         default_initialize();
         save();
     }

@@ -6,7 +6,7 @@
 #include "debug.h"
 #include "filesystem.h"
 #include "fstream_utils.h"
-#include "game.h"
+#include "game/active_world.h"
 #include "input.h"
 #include "item.h"
 #include "item_factory.h"
@@ -106,7 +106,7 @@ void user_interface::show() {
         tmpx += shortcut_print(w_header, point(tmpx, 0), c_white, c_light_green, _("<E>nable")) + 2;
         tmpx +=
             shortcut_print(w_header, point(tmpx, 0), c_white, c_light_green, _("<D>isable")) + 2;
-        if (!g->u.name.empty()) {
+        if (!get_avatar().name.empty()) {
             shortcut_print(w_header, point(tmpx, 0), c_white, c_light_green, _("<T>est"));
         }
         tmpx = 0;
@@ -359,7 +359,7 @@ void user_interface::show() {
                 iLine--;
                 iColumn = 1;
             }
-        } else if (action == "TEST_RULE" && currentPageNonEmpty && !g->u.name.empty()) {
+        } else if (action == "TEST_RULE" && currentPageNonEmpty && !get_avatar().name.empty()) {
             cur_rules[iLine].test_pattern();
         } else if (action == "SWITCH_AUTO_PICKUP_OPTION") {
             // TODO: Now that NPCs use this function, it could be used for them too
@@ -380,7 +380,7 @@ void player_settings::show() {
 
     ui.title = _(" AUTO PICKUP MANAGER ");
     ui.tabs.emplace_back(_("[<Global>]"), global_rules);
-    if (!g->u.name.empty()) { ui.tabs.emplace_back(_("[<Character>]"), character_rules); }
+    if (!get_avatar().name.empty()) { ui.tabs.emplace_back(_("[<Character>]"), character_rules); }
     ui.is_autopickup = true;
 
     ui.show();
@@ -388,7 +388,7 @@ void player_settings::show() {
     if (!ui.bStuffChanged) { return; }
 
     save_global();
-    if (!g->u.name.empty()) { save_character(); }
+    if (!get_avatar().name.empty()) { save_character(); }
     invalidate();
 }
 
@@ -629,9 +629,9 @@ bool player_settings::save_global() { return save(false); }
 bool player_settings::save(const bool bCharacter) {
     if (bCharacter) {
         // Character not saved yet.
-        if (!g->get_active_world()->player_file_exist(".sav")) { return true; }
+        if (!get_active_world()->player_file_exist(".sav")) { return true; }
 
-        return g->get_active_world()->write_to_player_file(
+        return get_active_world()->write_to_player_file(
             ".apu.json",
             [&](std::ostream& fout) {
                 JsonOut jout(fout, true);
@@ -655,7 +655,7 @@ void player_settings::load_global() { load(false); }
 
 void player_settings::load(const bool bCharacter) {
     if (bCharacter) {
-        g->get_active_world()->read_from_player_file_json(
+        get_active_world()->read_from_player_file_json(
             ".apu.json",
             [&](JsonIn& jsin) { (bCharacter ? character_rules : global_rules).deserialize(jsin); },
             true);

@@ -4,7 +4,7 @@
 #include "debug.h"
 #include "filesystem.h"
 #include "fstream_utils.h"
-#include "game.h"
+#include "game/active_world.h"
 #include "game_constants.h"
 #include "line.h"
 #include "map/map.h"
@@ -189,7 +189,7 @@ shared_ptr_fast<mm_submap> map_memory::load_submap(const tripoint_abs_sm& sm_pos
     const auto loader = [&](JsonIn& jsin) { mmr.deserialize(jsin); };
 
     try {
-        if (!g->get_active_world()->read_player_mm_omt(reg, loader)) {
+        if (!get_active_world()->read_player_mm_omt(reg, loader)) {
             // Region not found
             return nullptr;
         }
@@ -279,7 +279,7 @@ bool map_memory::save(const tripoint_abs_ms& pos) {
                 fout << serialize_wrapper([&](JsonOut& jsout) { reg.serialize(jsout); });
             };
 
-            const bool res = g->get_active_world()->write_player_mm_omt(regp, writer);
+            const bool res = get_active_world()->write_player_mm_omt(regp, writer);
             result = result & res;
         }
         const auto regp_sm = project_to<coords::sm>(regp);

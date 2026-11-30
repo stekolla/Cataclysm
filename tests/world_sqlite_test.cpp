@@ -5,7 +5,7 @@
 #include "coordinates.h"
 #include "debug_log_capture.h"
 #include "filesystem.h"
-#include "game.h"
+#include "game/active_world.h"
 #include "init.h"
 #include "map/mapbuffer.h"
 #include "map/mapbuffer_registry.h"
@@ -57,7 +57,7 @@ auto assure_legacy_dimension_dirs(world& w, const std::string& dim_id) -> void {
     const auto segment_dir =
         "dimensions/" + dim_id + "/maps/" + std::to_string(segment_addr.x()) + "."
         + std::to_string(segment_addr.y()) + "." + std::to_string(segment_addr.z());
-    const auto save_id = base64_encode(g->u.get_save_id());
+    const auto save_id = base64_encode(get_avatar().get_save_id());
 
     REQUIRE(w.assure_dir_exist("dimensions"));
     REQUIRE(w.assure_dir_exist("dimensions/" + dim_id));
@@ -100,7 +100,7 @@ auto check_dimension_save_records(world& w, const std::string& dim_id, bool expe
 } // namespace
 
 TEST_CASE("sqlite map database accepts concurrent map writes", "[world][sqlite]") {
-    auto* const w = g->get_active_world();
+    auto* const w = get_active_world();
     REQUIRE(w != nullptr);
     REQUIRE(w->info->world_save_format == save_format::V2_COMPRESSED_SQLITE3);
 
@@ -128,7 +128,7 @@ TEST_CASE("sqlite map database accepts concurrent map writes", "[world][sqlite]"
 TEST_CASE("sqlite save rollback preserves resident and evicted map data", "[world][sqlite]") {
     const auto evicted = GENERATE(false, true);
     CAPTURE(evicted);
-    auto* const w = g->get_active_world();
+    auto* const w = get_active_world();
     REQUIRE(w != nullptr);
     REQUIRE(w->info->world_save_format == save_format::V2_COMPRESSED_SQLITE3);
     const auto dim = dimension_id("sqlite_save_rollback_" + get_pid_string());
@@ -171,7 +171,7 @@ TEST_CASE("sqlite save rollback preserves resident and evicted map data", "[worl
 
 TEST_CASE(
     "sqlite player connections opened during saves participate in rollback", "[world][sqlite]") {
-    auto* const w = g->get_active_world();
+    auto* const w = get_active_world();
     REQUIRE(w != nullptr);
     REQUIRE(w->info->world_save_format == save_format::V2_COMPRESSED_SQLITE3);
     const auto dim = "sqlite_player_rollback_" + get_pid_string();
@@ -192,7 +192,7 @@ TEST_CASE(
 }
 
 TEST_CASE("sqlite partial save commits release transactions for retry", "[world][sqlite]") {
-    auto* const w = g->get_active_world();
+    auto* const w = get_active_world();
     REQUIRE(w != nullptr);
     REQUIRE(w->info->world_save_format == save_format::V2_COMPRESSED_SQLITE3);
     const auto dim = "sqlite_partial_commit_" + get_pid_string();
@@ -288,7 +288,7 @@ TEST_CASE("dimension prefix queries preserve literal prefix boundaries", "[unit]
 }
 
 TEST_CASE("delete_dimension_data rejects unsafe dimension ids", "[world]") {
-    auto* const w = g->get_active_world();
+    auto* const w = get_active_world();
     REQUIRE(w != nullptr);
 
     CHECK_FALSE(w->delete_dimension_data(""));
@@ -300,19 +300,19 @@ TEST_CASE("delete_dimension_data rejects unsafe dimension ids", "[world]") {
 }
 
 TEST_CASE("delete_dimension_data removes sqlite dimension save data", "[world][sqlite]") {
-    auto* const w = g->get_active_world();
+    auto* const w = get_active_world();
     REQUIRE(w != nullptr);
     REQUIRE(w->info->world_save_format == save_format::V2_COMPRESSED_SQLITE3);
     const auto dim_id = "sqlite_delete_dimension_" + get_pid_string();
     const auto sibling_dim_id = dim_id + "_extra";
-    const auto original_save_id = g->u.get_save_id();
+    const auto original_save_id = get_avatar().get_save_id();
     const auto other_save_id = "sqlite_dimension_other_player_" + get_pid_string();
     const auto original_world_saves = w->info->world_saves;
     const auto other_db_path =
         w->info->folder_path() + "/" + base64_encode(other_save_id) + ".sqlite3";
     const auto restore_player = on_out_of_scope([&]() {
         w->release_player_db();
-        g->u.set_save_id(original_save_id);
+        get_avatar().set_save_id(original_save_id);
         w->info->world_saves = original_world_saves;
         if (file_exist(other_db_path)) { remove_file(other_db_path); }
     });
@@ -325,31 +325,31 @@ TEST_CASE("delete_dimension_data removes sqlite dimension save data", "[world][s
     check_dimension_save_records(*w, sibling_dim_id, true);
 
     w->release_player_db();
-    g->u.set_save_id(other_save_id);
+    get_avatar().set_save_id(other_save_id);
     write_player_dimension_records(*w, dim_id);
     write_player_dimension_records(*w, sibling_dim_id);
     check_player_dimension_records(*w, dim_id, true);
     check_player_dimension_records(*w, sibling_dim_id, true);
 
     w->release_player_db();
-    g->u.set_save_id(original_save_id);
+    get_avatar().set_save_id(original_save_id);
     CHECK(w->has_dimension_data(dim_id));
     REQUIRE(w->delete_dimension_data(dim_id));
     check_dimension_save_records(*w, dim_id, false);
     check_dimension_save_records(*w, sibling_dim_id, true);
 
     w->release_player_db();
-    g->u.set_save_id(other_save_id);
+    get_avatar().set_save_id(other_save_id);
     check_player_dimension_records(*w, dim_id, false);
     check_player_dimension_records(*w, sibling_dim_id, true);
 
     w->release_player_db();
-    g->u.set_save_id(original_save_id);
+    get_avatar().set_save_id(original_save_id);
     REQUIRE(w->delete_dimension_data(sibling_dim_id));
 }
 
 TEST_CASE("delete_dimension_data removes legacy dimension save data", "[world]") {
-    auto* const w = g->get_active_world();
+    auto* const w = get_active_world();
     REQUIRE(w != nullptr);
     const auto original_format = w->info->world_save_format;
     const auto restore_format = on_out_of_scope([&]() {
@@ -372,7 +372,7 @@ TEST_CASE("delete_dimension_data removes legacy dimension save data", "[world]")
 }
 
 TEST_CASE("sqlite map database accepts concurrent map reads", "[world][sqlite]") {
-    auto* const w = g->get_active_world();
+    auto* const w = get_active_world();
     REQUIRE(w != nullptr);
     REQUIRE(w->info->world_save_format == save_format::V2_COMPRESSED_SQLITE3);
 
@@ -400,7 +400,7 @@ TEST_CASE("sqlite map database accepts concurrent map reads", "[world][sqlite]")
 }
 
 TEST_CASE("sqlite_read_that_throws_does_not_hide_later_writes", "[world][sqlite]") {
-    auto* const w = g->get_active_world();
+    auto* const w = get_active_world();
     REQUIRE(w->info->world_save_format == save_format::V2_COMPRESSED_SQLITE3);
     const auto dim_id = "sqlite_failed_read_" + get_pid_string();
     const auto write = [&](const std::string& text) {

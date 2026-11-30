@@ -62,6 +62,7 @@
 #include "flag_trait.h"
 #include "fluid_grid.h"
 #include "fstream_utils.h"
+#include "game/active_world.h"
 #include "game/creature_lookup.h"
 #include "game/savegame_format.h"
 #include "game_constants.h"
@@ -12591,7 +12592,7 @@ Creature* game::get_creature_if(const std::function<bool(const Creature&)>& pred
     return nullptr;
 }
 
-world* game::get_active_world() const { return world_generator->active_world.get(); }
+world* game::get_active_world() const { return ::get_active_world(); }
 
 void game::shift_destination_preview(const point_rel_ms& delta) {
     for (tripoint_bub_ms& p : destination_preview) { p = p + delta; }

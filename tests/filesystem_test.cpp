@@ -2,7 +2,7 @@
 #include "catch/catch.hpp"
 #include "filesystem.h"
 #include "fstream_utils.h"
-#include "game.h"
+#include "game/active_world.h"
 #include "path_info.h"
 #include "string_formatter.h"
 #include "world.h"
@@ -29,7 +29,7 @@ static void filesystem_test_group(
 
     // Make sure there's no interference from e.g. uncleaned old runs
     std::string base =
-        g->get_active_world()->info->folder_path() + "/fs_test_" + get_pid_string() + "_"
+        get_active_world()->info->folder_path() + "/fs_test_" + get_pid_string() + "_"
         + std::to_string(serial) + "/";
     CAPTURE(base);
     REQUIRE(!dir_exist(base));
