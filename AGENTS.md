@@ -33,6 +33,10 @@
   A bare number is accepted for `bonus`, not for `level`.
 - `dynamic_line` does not accept a top-level `or` like a response condition does.
   Use supported conditional line forms and verify them by loading the data.
+- A supplemental `talk_topic` definition needs at least one response on the topic already,
+  even if the supplement adds only `speaker_effect`.
+- Keep all tagged targets of a `MGOAL_KILL_MONSTERS` encounter in the same 12-by-12 submap.
+  The kill goal counts targets as their submap loads, not when mission mapgen places them.
 - Start with a named case in the smallest relevant suite. Reuse a compatible build with
   `--no-build`, including for data checks after JSON-only edits. Use a focused Wasm case for
   browser input or rendering. Reserve full suites for broader regression risk and manual

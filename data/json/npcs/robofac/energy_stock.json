@@ -1,0 +1,56 @@
+[
+  {
+    "type": "item_group",
+    "id": "hub_energy_beam_stock",
+    "subtype": "collection",
+    "items": [ [ "v29", 100 ], [ "laser_rifle", 100 ], [ "laser_cannon", 100 ], [ "beam_scatterer", 100 ], [ "focusing_lens", 100 ] ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_energy_heat_stock",
+    "subtype": "collection",
+    "items": [
+      [ "hub_precision_laser", 100 ],
+      [ "hub_rapid_laser", 100 ],
+      [ "hub_advanced_cooling", 100 ],
+      [ "effective_emitter", 100 ],
+      [ "high_density_capacitor", 100 ]
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_energy_plasma_stock",
+    "subtype": "collection",
+    "items": [
+      [ "plasma_rifle", 100 ],
+      [ "plasma_gun", 100 ],
+      [ "plasma", 100 ],
+      [ "hub_plasma_containment", 100 ],
+      [ "hub_plasma_regulator", 100 ]
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_energy_discharge_stock",
+    "subtype": "collection",
+    "items": [ [ "emp_gun", 100 ], [ "electrolaser_conversion", 100 ], [ "hub_pulse_modulator", 100 ] ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_energy_arc_stock",
+    "subtype": "collection",
+    "items": [ [ "hub_arc_rifle", 100 ] ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_energy_pulse_stock",
+    "subtype": "collection",
+    "items": [ [ "hub_concussive_pulse_rifle", 100 ] ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_energy_gravity_stock",
+    "subtype": "collection",
+    "items": [ [ "hub_gravitic_rifle", 100 ] ]
+  }
+]

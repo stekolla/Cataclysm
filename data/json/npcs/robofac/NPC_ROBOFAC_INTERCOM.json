@@ -198,7 +198,9 @@
         { "mapgen_update": "hub_robotics_workshop", "om_terrain": "robofachq_res_b3", "z": -4, "search_range": 5 },
         { "u_add_var": "hub_robotics_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" },
         { "mapgen_update": "hub_cybernetics_clinic", "om_terrain": "robofachq_res_b0", "z": -4, "search_range": 5 },
-        { "u_add_var": "hub_cybernetics_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
+        { "u_add_var": "hub_cybernetics_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" },
+        { "mapgen_update": "hub_energy_workshop", "om_terrain": "robofachq_res_b2", "z": -4, "search_range": 5 },
+        { "u_add_var": "hub_energy_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
       ],
       "update_mapgen": [
         {
@@ -270,6 +272,20 @@
       {
         "effect": { "u_add_var": "u_met_robofac_intercom", "type": "dialogue", "context": "intercom", "value": "yes" },
         "sentinel": "robofac_intercom_firstmeet"
+      },
+      {
+        "condition": {
+          "and": [
+            { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" },
+            {
+              "not": { "u_has_var": "hub_energy_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
+            }
+          ]
+        },
+        "effect": [
+          { "mapgen_update": "hub_energy_workshop", "om_terrain": "robofachq_res_b2", "z": -4, "search_range": 5 },
+          { "u_add_var": "hub_energy_staff_placed", "type": "dialogue", "context": "intercom", "value": "yes" }
+        ]
       },
       {
         "condition": {

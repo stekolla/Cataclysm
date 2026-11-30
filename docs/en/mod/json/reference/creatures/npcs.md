@@ -62,8 +62,10 @@ For help choosing rates and stock, see the [merchant economy guide](../../guides
 - A curated merchant can also define `shopkeeper_mission_stock` as a list of objects with
   `completed_mission` and `group` IDs. After the player completes the mission, the next normal
   restock adds one of every item type in that group alongside any base collection. Group
-  weights and quantities do not apply to mission stock. Gate the trade dialogue separately
-  if the NPC should not trade before a milestone.
+  weights and quantities do not apply to mission stock. Set `include_active` to `true` to
+  also sell that group while the mission is active, for example to offer a paid replacement
+  for field equipment. Completed and active missions use the same restock schedule.
+  Gate the trade dialogue separately if the NPC should not trade before a milestone.
 
 ### "lua_ai"
 

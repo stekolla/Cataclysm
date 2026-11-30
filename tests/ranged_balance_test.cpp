@@ -1,3 +1,4 @@
+#include "avatar.h"
 #include "ballistics.h"
 #include "bodypart.h"
 #include "calendar.h"
@@ -14,6 +15,7 @@
 #include "inventory.h"
 #include "item.h"
 #include "json.h"
+#include "map/map.h"
 #include "map_helpers.h"
 #include "monster.h"
 #include "npc.h"
@@ -326,6 +328,219 @@ TEST_CASE("plasma_impact_damages_adjacent_targets", "[ranged][energy]") {
     clear_map();
 }
 
+/// Load the actual mod definitions and verify that fitting them changes only supported weapons.
+TEST_CASE("hub_energy_mod_compatibility_and_preview", "[data][ranged][energy][hub_01]") {
+    auto rapid = item::spawn("hub_rapid_laser");
+    const auto precision = item::spawn("hub_precision_laser");
+    auto cooler = item::spawn("hub_advanced_cooling");
+    REQUIRE(rapid->is_gunmod_compatible(*cooler).success());
+    CHECK_FALSE(precision->is_gunmod_compatible(*cooler).success());
+    const auto rapid_drain = rapid->get_gun_ups_drain();
+    const auto burst = rapid->gun_get_mode(gun_mode_id("AUTO")).qty;
+    rapid->put_in(std::move(cooler));
+    CHECK(rapid->gun_get_mode(gun_mode_id("AUTO")).qty > burst);
+    CHECK(rapid->get_gun_ups_drain() > rapid_drain);
+
+    auto cannon = item::spawn("plasma_gun");
+    auto plasma_rifle = item::spawn("plasma_rifle");
+    auto regulator = item::spawn("hub_plasma_regulator");
+    REQUIRE(cannon->is_gunmod_compatible(*regulator).success());
+    CHECK_FALSE(plasma_rifle->is_gunmod_compatible(*regulator).success());
+    cannon->put_in(std::move(regulator));
+    CHECK(cannon->ammo_required() == 2);
+    CHECK_FALSE(cannon->is_gunmod_compatible(*item::spawn("hub_plasma_regulator")).success());
+
+    for (auto* gun : {&*plasma_rifle, &*cannon}) {
+        gun->ammo_set(itype_id("plasma"), 10);
+        auto containment = item::spawn("hub_plasma_containment");
+        REQUIRE(gun->is_gunmod_compatible(*containment).success());
+        const auto range = gun->gun_range();
+        const auto drain = gun->get_gun_ups_drain();
+        gun->put_in(std::move(containment));
+        CHECK(gun->gun_range() >= range + 6);
+        CHECK(gun->get_gun_ups_drain() > drain);
+    }
+
+    auto projector = item::spawn("emp_gun");
+    auto modulator = item::spawn("hub_pulse_modulator");
+    REQUIRE(projector->is_gunmod_compatible(*modulator).success());
+    CHECK_FALSE(rapid->is_gunmod_compatible(*modulator).success());
+    projector->put_in(std::move(modulator));
+    CHECK(projector->ammo_effects().contains(ammo_effect_str_id("EMP")));
+    CHECK(projector->ammo_effects().contains(ammo_effect_str_id("ELECTRIC_STUN_STRONG")));
+}
+
+/// Fire the regulated cannon and each UPS-only rifle with Keller's battery setup to verify
+/// that firing consumes its advertised power and hydrogen and cannot produce free shots.
+TEST_CASE("hub_energy_weapons_consume_the_previewed_power_and_fuel", "[ranged][energy][hub_01]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    rng_set_engine_seed(1);
+    auto& shooter = get_avatar();
+    shooter.setpos(map_local_to_abs(get_map(), shooter_pos));
+    const auto id =
+        GENERATE("plasma_gun", "emp_gun", "hub_precision_laser", "hub_rapid_laser", "hub_arc_rifle",
+                 "hub_concussive_pulse_rifle", "hub_gravitic_rifle");
+    CAPTURE(id);
+    auto gun = item::spawn(id);
+    const auto fueled = gun->typeId() == itype_id("plasma_gun");
+    if (fueled) {
+        gun->put_in(item::spawn("hub_plasma_regulator"));
+        gun->put_in(item::spawn("hub_plasma_containment"));
+        gun->ammo_set(itype_id("plasma"), 6);
+    }
+    if (gun->typeId() == itype_id("emp_gun")) { gun->put_in(item::spawn("hub_pulse_modulator")); }
+    auto shots = 1;
+    if (gun->typeId() == itype_id("hub_rapid_laser")) {
+        gun->put_in(item::spawn("hub_advanced_cooling"));
+        shots = gun->gun_get_mode(gun_mode_id("AUTO")).qty;
+    }
+    const auto fuel = gun->ammo_remaining();
+    const auto power = gun->get_gun_ups_drain();
+    const auto target = shooter_pos + tripoint_rel_ms(12, 0, 0);
+    REQUIRE(power > 0);
+    auto messages = std::vector<std::string>{};
+    CHECK_FALSE(
+        ranged::gunmode_checks_weapon(shooter, get_map(), messages, gun->gun_current_mode()));
+
+    auto ups = item::spawn("UPS_off");
+    auto battery = item::spawn("heavy_disposable_cell");
+    const auto charge = battery->ammo_remaining();
+    REQUIRE(charge >= power);
+    REQUIRE(ups->magazine_compatible().contains(battery->typeId()));
+    ups->put_in(std::move(battery));
+    auto& power_supply = shooter.i_add(std::move(ups));
+    CHECK(ranged::gunmode_checks_weapon(shooter, get_map(), messages, gun->gun_current_mode()));
+    REQUIRE(ranged::fire_gun(shooter, target, shots, *gun, nullptr) == shots);
+    CHECK(power_supply.ammo_remaining() == charge - power * shots);
+    CHECK(gun->ammo_remaining() == fuel - (fueled ? 2 : 0));
+}
+
+namespace {
+
+auto hub_test_shot(const item& gun) -> projectile {
+    auto shot = projectile();
+    shot.speed = gun.gun_speed();
+    shot.range = gun.gun_range();
+    shot.impact = gun.gun_damage();
+    for (const auto& effect : gun.ammo_effects()) { shot.add_effect(effect); }
+    return shot;
+}
+
+} // namespace
+
+/// Resolve a real Arc Rifle projectile against nearby creatures, including excluded targets
+/// and a longer hostile chain than the rifle can follow.
+TEST_CASE(
+    "hub_arc_is_bounded_and_only_jumps_to_clear_susceptible_hostiles", "[ranged][energy][hub_01]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    rng_set_engine_seed(1);
+    auto& shooter = get_avatar();
+    shooter.setpos(map_local_to_abs(get_map(), shooter_pos));
+    const auto gun = item::spawn("hub_arc_rifle");
+    const auto at = [&](int x, int y) { return shooter_pos + tripoint_rel_ms(x, y, 0); };
+    const auto hostile = [&](const char* id, int x, int y) -> monster& {
+        auto& target = spawn_test_monster(id, at(x, y));
+        target.anger = 100;
+        return target;
+    };
+    auto& first = hostile("mon_zombie_tough", 4, 0);
+    const auto shot = hub_test_shot(*gun);
+    CHECK_FALSE(shot.has_effect(ammo_effect_str_id("EMP")));
+
+    SECTION("secondary jumps skip allies, neutral creatures and electrical immunity") {
+        auto& second = hostile("mon_zombie_tough", 6, 0);
+        auto& third = hostile("mon_zombie_tough", 8, 0);
+        const auto& fourth = hostile("mon_zombie_tough", 10, 0);
+        auto& ally = spawn_test_monster("mon_hub_talon", at(4, 1));
+        ally.friendly = -1;
+        const auto& neutral = spawn_test_monster("mon_test_explosion_target", at(4, -1));
+        const auto& immune = hostile("mon_zombie_electric", 5, 1);
+        CHECK(shooter.attitude_to(neutral) == Attitude::A_NEUTRAL);
+        REQUIRE(immune.is_immune_damage(DT_ELECTRIC));
+        REQUIRE(
+            projectile_attack(shot, shooter_pos, first.bub_pos(), dispersion_sources{}, &shooter)
+                .hit_critter
+            == &first);
+        for (const auto* struck : {&first, &second, &third}) {
+            CHECK(struck->get_hp() < struck->get_hp_max());
+            CHECK(struck->has_effect(efftype_id("stunned")));
+        }
+        for (const auto* untouched :
+             std::array<const monster*, 4>{&fourth, &ally, &neutral, &immune}) {
+            CHECK(untouched->get_hp() == untouched->get_hp_max());
+        }
+    }
+
+    SECTION("an intervening obstacle prevents propagation") {
+        const auto& behind = hostile("mon_zombie_tough", 4, 2);
+        get_map().ter_set(at(4, 1), ter_id("t_wall"));
+        REQUIRE(
+            projectile_attack(shot, shooter_pos, first.bub_pos(), dispersion_sources{}, &shooter)
+                .hit_critter
+            == &first);
+        CHECK(behind.get_hp() == behind.get_hp_max());
+    }
+}
+
+/// Shoot at a tile with and without a creature in the line of fire. The impact blast must
+/// harm a friendly near the impact, not teleport to the aimed tile when the shot is intercepted.
+TEST_CASE("hub_concussive_pulse_blast_follows_projectile_impact", "[ranged][energy][hub_01]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    auto shooter = standard_npc("Shooter", shooter_pos, {}, 5, 8, 8, 8, 8);
+    const auto gun = item::spawn("hub_concussive_pulse_rifle");
+    const auto intercept = GENERATE(false, true);
+    const auto aimed = shooter_pos + tripoint_rel_ms(18, 0, 0);
+    const auto impact = intercept ? shooter_pos + tripoint_rel_ms(7, 0, 0) : aimed;
+    if (intercept) { spawn_test_monster("mon_zombie_hulk", impact); }
+    auto& ally =
+        spawn_test_monster("mon_test_explosion_sturdy_target", impact + point_rel_ms(0, 2));
+    ally.friendly = -1;
+    const auto& outside = spawn_test_monster(
+        "mon_test_explosion_sturdy_target", aimed + point_rel_ms(0, intercept ? 2 : 6));
+    rng_set_engine_seed(2);
+    const auto result =
+        projectile_attack(hub_test_shot(*gun), shooter_pos, aimed, dispersion_sources{}, &shooter);
+    CHECK(result.end_point == impact);
+    CHECK(ally.get_hp() < ally.get_hp_max());
+    CHECK(outside.get_hp() == outside.get_hp_max());
+}
+
+/// Hit a large melee target far beyond the CBM's reach. Terrain and other creatures must
+/// stop displacement while taking the ordinary collision path.
+TEST_CASE(
+    "hub_gravitic_projectile_pushes_large_targets_until_blocked", "[ranged][energy][hub_01]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    rng_set_engine_seed(1);
+    auto shooter = standard_npc("Shooter", shooter_pos, {}, 5, 8, 8, 8, 8);
+    const auto gun = item::spawn("hub_gravitic_rifle");
+    const auto start = shooter_pos + tripoint_rel_ms(14, 0, 0);
+    auto& target = spawn_test_monster("mon_zombie_hulk", start);
+    auto expected = start + point_rel_ms(6, 0);
+    auto* obstruction = static_cast<monster*>(nullptr);
+    SECTION("open ground") {}
+    SECTION("wall") {
+        expected = start + point_rel_ms(1, 0);
+        get_map().ter_set(expected + point_rel_ms(1, 0), ter_id("t_wall"));
+    }
+    SECTION("another creature") {
+        expected = start + point_rel_ms(1, 0);
+        obstruction = &spawn_test_monster("mon_zombie_hulk", expected + point_rel_ms(1, 0));
+    }
+    const auto result =
+        projectile_attack(hub_test_shot(*gun), shooter_pos, start, dispersion_sources{}, &shooter);
+    REQUIRE(result.hit_critter == &target);
+    CHECK(target.bub_pos() == expected);
+    if (obstruction) { CHECK(obstruction->bub_pos() == expected + point_rel_ms(1, 0)); }
+}
+
 /// Report repeatable accuracy and direct-hit logistics using loaded weapons and real armor.
 /// Run explicitly on each data revision; this measures balance rather than enforcing fixed numbers.
 TEST_CASE("energy_weapon_balance_benchmark", "[.][ranged][energy]") {
@@ -342,9 +557,15 @@ TEST_CASE("energy_weapon_balance_benchmark", "[.][ranged][energy]") {
         loadout{.weapon = "v29"},
         loadout{.weapon = "laser_rifle"},
         loadout{.weapon = "laser_cannon"},
+        loadout{.weapon = "recon_mech_laser_rebuilt"},
         loadout{.weapon = "plasma_rifle", .ammo = "plasma"},
         loadout{.weapon = "plasma_gun", .ammo = "plasma"},
         loadout{.weapon = "emp_gun"},
+        loadout{.weapon = "hub_precision_laser"},
+        loadout{.weapon = "hub_rapid_laser"},
+        loadout{.weapon = "hub_arc_rifle"},
+        loadout{.weapon = "hub_concussive_pulse_rifle"},
+        loadout{.weapon = "hub_gravitic_rifle"},
     };
     constexpr auto targets = std::array{
         "mon_zombie",
@@ -361,7 +582,8 @@ TEST_CASE("energy_weapon_balance_benchmark", "[.][ranged][energy]") {
         "mon_secubot",
         "mon_zombie_scorched",
     };
-    std::cout << "\nweapon ammo range UPS/shot ammo/shot burst hit% (6/15/28 tiles, skill 5 then 10)\n";
+    std::cout
+        << "\nweapon ammo range UPS/shot ammo/shot burst hit% (6/15/28/50 tiles, skill 5 then 10)\n";
     for (const auto& loadout : loadouts) {
         auto shooter = standard_npc("Shooter", shooter_pos, {}, 5, 8, 8, 8, 8);
         auto weapon = item::spawn(loadout.weapon);
@@ -379,7 +601,7 @@ TEST_CASE("energy_weapon_balance_benchmark", "[.][ranged][energy]") {
             shooter.set_skill_level(skill_id("gun"), skill);
             shooter.set_skill_level(gun.gun_skill(), skill);
             const auto dispersion = get_dispersion(shooter, 300);
-            for (const auto range : {6, 15, 28}) {
+            for (const auto range : {6, 15, 28, 50}) {
                 if (range > gun.gun_range()) {
                     std::cout << " -";
                     continue;
@@ -411,6 +633,47 @@ TEST_CASE("energy_weapon_balance_benchmark", "[.][ranged][energy]") {
         }
         std::cout << '\n';
     }
+
+    std::cout << "\nMeasured laser performance with up to 300 aim moves per trigger "
+                 "and one fully charged trial battery:\n"
+                 "weapon skill target tiles UPS_spent trigger_pulls moves killed\n";
+    for (const auto* id : {"laser_rifle", "hub_precision_laser", "hub_rapid_laser"}) {
+        for (const auto skill : {5, 10}) {
+            for (const auto* target_id : {"mon_zombie", "mon_zombie_hulk", "mon_zombie_kevlar_1"}) {
+                for (const auto distance : {6, 15, 28, 50}) {
+                    clear_map();
+                    rng_set_engine_seed(1);
+                    auto shooter = standard_npc("Shooter", shooter_pos, {}, skill, 8, 8, 8, 8);
+                    shooter.wield(item::spawn(id));
+                    auto& gun = shooter.primary_weapon();
+                    if (distance > gun.gun_range()) { continue; }
+                    auto ups = item::spawn("UPS_off");
+                    ups->put_in(item::spawn("heavy_disposable_cell"));
+                    auto& supply = shooter.i_add(std::move(ups));
+                    const auto charge = supply.ammo_remaining();
+                    const auto mode = gun.gun_get_mode(gun_mode_id("AUTO"));
+                    const auto target_pos = shooter_pos + tripoint_rel_ms(distance, 0, 0);
+                    auto& target = spawn_test_monster(target_id, target_pos);
+                    auto pulls = 0;
+                    auto moves = 0;
+                    while (!target.is_dead_state()
+                           && supply.ammo_remaining() >= gun.get_gun_ups_drain()) {
+                        shooter.moves = 300;
+                        shooter.aim();
+                        const auto fired = ranged::
+                            fire_gun(shooter, target_pos, mode ? mode.qty : 1, gun, nullptr);
+                        if (fired == 0) { break; }
+                        ++pulls;
+                        moves += 300 - shooter.moves;
+                    }
+                    std::cout << id << ' ' << skill << ' ' << target_id << ' ' << distance << ' '
+                              << charge - supply.ammo_remaining() << ' ' << pulls << ' ' << moves
+                              << ' ' << target.is_dead_state() << '\n';
+                }
+            }
+        }
+    }
+    clear_map();
 }
 
 TEST_CASE("unskilled_shooter_accuracy", "[ranged][balance][slow]") {

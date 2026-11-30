@@ -1,0 +1,209 @@
+[
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ENERGY_BEAM",
+    "name": { "str": "A Reliable Beam" },
+    "description": "Recover the photonics manufacturing assembly from the marked warehouse and return it to Dr. Keller at Hub 01.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_energy_photonics_assembly",
+    "difficulty": 3,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "warehouse", "om_special": "warehouse", "z": 0, "reveal_radius": 1 },
+      "update_mapgen": {
+        "set": [ { "point": "terrain", "id": "t_door_c", "x": 4, "y": 2 } ],
+        "place_item": [ { "item": "hub_energy_photonics_assembly", "x": 9, "y": 12 } ]
+      }
+    },
+    "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 2 } },
+    "dialogue": {
+      "describe": "Recover a photonics manufacturing assembly.",
+      "offer": "Bring back the optics contractor's tooling.",
+      "accepted": "Look on the main warehouse floor. This is the tooling, not another copy of the photonics template.",
+      "rejected": "The design will keep.",
+      "advice": "The assembly is on the warehouse floor.",
+      "inquire": "Did you find the photonics assembly?",
+      "success": "We can make the emitters to the same tolerances each time now. The V29 saves power, the A7 is more versatile, and the cannon is what you take against armor. I'll stock them and the basic lenses. Here are two Hub coins for the recovery.",
+      "failure": "I'll look for another set of tooling."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ENERGY_HEAT",
+    "name": { "str": "Managing the Heat" },
+    "description": "Recover the thermal regulation assembly near the stairs in the marked military bunker basement and return it to Dr. Keller.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_energy_thermal_assembly",
+    "difficulty": 4,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "bunker_basement", "om_special": "Military Bunker", "z": -1, "reveal_radius": 1 },
+      "update_mapgen": { "place_item": [ { "item": "hub_energy_thermal_assembly", "x": 13, "y": 20 } ] }
+    },
+    "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 4 } },
+    "dialogue": {
+      "describe": "Recover a thermal regulation assembly.",
+      "offer": "The marked military bunker has the thermal regulation assembly.",
+      "accepted": "Search the basement landing near the stairs. Be prepared for military access controls.",
+      "rejected": "I'll keep working on the standard optics.",
+      "advice": "Search near the basement stairs.",
+      "inquire": "Did you recover the thermal regulation assembly?",
+      "success": "The marksman rifle lets its emitter cool between shots. The rapid-fire rifle spreads the load, but each shot won't do as much. They're both for sale now, along with cooling and power upgrades. Here are four Hub coins.",
+      "failure": "The standard line will have to do for now."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ENERGY_PLASMA",
+    "name": { "str": "Contained Fury" },
+    "description": "Recover the experimental plasma containment equipment from the basement offices of the marked brick XEDRA complex. Return it to Dr. Keller.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_energy_plasma_equipment",
+    "difficulty": 5,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "lab_surface_brick_basementE1", "om_special": "lab_surface_big", "z": -1, "reveal_radius": 1 },
+      "update_mapgen": { "place_item": [ { "item": "hub_energy_plasma_equipment", "x": 6, "y": 13 } ] }
+    },
+    "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 4 } },
+    "dialogue": {
+      "describe": "Recover experimental plasma containment equipment.",
+      "offer": "Bring back the containment equipment from the marked XEDRA complex.",
+      "accepted": "Take the stairs down and search the eastern basement offices.",
+      "rejected": "I'll leave the plasma bench idle.",
+      "advice": "Bring the equipment back without switching it on.",
+      "inquire": "Did the containment gear survive?",
+      "success": "This gets the XM-P and the PPA-5 back into production. Both need solid hydrogen and both can hurt bystanders. I'll stock fuel and upgrades as well as the weapons. Here are four Hub coins.",
+      "failure": "I won't start up a containment line without it."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ENERGY_DISCHARGE",
+    "name": { "str": "Controlled Discharge" },
+    "description": "Recover the electrical pulse generator from the marked underground lab substation on level minus two and return it to Dr. Keller.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_energy_pulse_generator",
+    "difficulty": 4,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "microlab_sub_station", "om_special": "4x4_microlab", "z": -2, "reveal_radius": 1 },
+      "update_mapgen": { "place_item": [ { "item": "hub_energy_pulse_generator", "x": 9, "y": 11 } ] }
+    },
+    "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 4 } },
+    "dialogue": {
+      "describe": "Recover an electrical pulse generator.",
+      "offer": "The marked lab substation has the pulse generator I need.",
+      "accepted": "Search the equipment room at the underground substation on level minus two.",
+      "rejected": "The electrical bench can wait.",
+      "advice": "Look inside the equipment room, not on the tracks.",
+      "inquire": "Did you find the pulse generator?",
+      "success": "Good. We can stock the XM34, a conversion for ordinary lasers, and a modulator for the XM34. An EMP interrupts electronics; a discharge can stun something that actually takes electrical damage. The conversion doesn't produce an EMP. Here are four Hub coins.",
+      "failure": "I'll look for another generator."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ENERGY_ARC",
+    "name": { "str": "Path of Least Resistance" },
+    "description": "Eliminate the marked dead inside the warehouse, using any means, and report to Dr. Keller. The Arc Rifle is yours to keep.",
+    "goal": "MGOAL_KILL_MONSTERS",
+    "monster_kill_goal": 0,
+    "difficulty": 5,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "warehouse", "om_special": "warehouse", "z": 0, "reveal_radius": 1 },
+      "update_mapgen": {
+        "set": [ { "point": "terrain", "id": "t_door_c", "x": 4, "y": 2 } ],
+        "place_monster": [
+          { "monster": "mon_zombie", "x": 12, "y": 8, "target": true },
+          { "monster": "mon_zombie", "x": 14, "y": 9, "target": true },
+          { "monster": "mon_zombie_tough", "x": 15, "y": 11, "target": true },
+          { "monster": "mon_zombie_tough", "x": 12, "y": 11, "target": true }
+        ]
+      },
+      "effect": [ { "u_buy_item": "hub_arc_rifle" }, { "u_buy_item": "heavy_disposable_cell" } ]
+    },
+    "dialogue": {
+      "describe": "Clear a warehouse with clustered threats.",
+      "offer": "Clear the marked dead from the warehouse.",
+      "accepted": "Use a carried UPS with a charged battery or a powered UPS implant. Aim at a hostile near other hostiles.",
+      "rejected": "We can leave the rifle on the bench.",
+      "advice": "A clear connection matters between each target, not just between you and the first one.",
+      "inquire": "Are the marked dead gone?",
+      "success": "We can use that warehouse again. Keep the rifle; I've put production units on the shelf.",
+      "failure": "I'll warn our salvage crew away."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ENERGY_PULSE",
+    "name": { "str": "Unstable Containment" },
+    "description": "Eliminate the marked dead in the rear of the junkyard, using any means, and report to Dr. Keller. The Concussive Pulse Rifle is yours to keep.",
+    "goal": "MGOAL_KILL_MONSTERS",
+    "monster_kill_goal": 0,
+    "difficulty": 6,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "junkyard_2a", "om_special": "junkyard", "z": 0, "reveal_radius": 1 },
+      "update_mapgen": {
+        "place_monster": [
+          { "monster": "mon_zombie_tough", "x": 12, "y": 12, "target": true },
+          { "monster": "mon_zombie", "x": 14, "y": 12, "target": true },
+          { "monster": "mon_zombie", "x": 16, "y": 12, "target": true },
+          { "monster": "mon_zombie_tough", "x": 14, "y": 13, "target": true },
+          { "monster": "mon_zombie", "x": 16, "y": 14, "target": true }
+        ]
+      },
+      "effect": [ { "u_buy_item": "hub_concussive_pulse_rifle" }, { "u_buy_item": "heavy_disposable_cell" } ]
+    },
+    "dialogue": {
+      "describe": "Clear the dead from a salvage yard.",
+      "offer": "Clear the marked dead at the rear of the junkyard.",
+      "accepted": "Power it with a charged UPS or UPS implant. Aim at the ground near a group and keep clear of the blast.",
+      "rejected": "The yard can wait.",
+      "advice": "Don't fire through anything you want to keep. The burst can hurt allies.",
+      "inquire": "Can the salvage crew use the yard?",
+      "success": "I'll send the crew in. Keep the prototype. I have production units available for trade.",
+      "failure": "I'll keep our crews out of the yard."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ENERGY_GRAVITY",
+    "name": { "str": "Force Without Mass" },
+    "description": "Eliminate the marked dead in the military bunker's surface compound, using any means, and report to Dr. Keller. The Gravitic Rifle is yours to keep.",
+    "goal": "MGOAL_KILL_MONSTERS",
+    "monster_kill_goal": 0,
+    "difficulty": 7,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "bunker", "om_special": "Military Bunker", "z": 0, "reveal_radius": 1 },
+      "update_mapgen": {
+        "set": [ { "point": "terrain", "id": "t_chaingate_c", "x": 11, "y": 0 } ],
+        "place_monster": [
+          { "monster": "mon_zombie_brute", "x": 12, "y": 8, "target": true },
+          { "monster": "mon_zombie_hulk", "x": 15, "y": 10, "target": true }
+        ]
+      },
+      "effect": [ { "u_buy_item": "hub_gravitic_rifle" }, { "u_buy_item": "heavy_disposable_cell" } ]
+    },
+    "dialogue": {
+      "describe": "Clear powerful melee threats from a bunker compound.",
+      "offer": "Clear the marked dead from the surface compound. You don't need to enter the bunker.",
+      "accepted": "Power it with a charged UPS or UPS implant. Aim at a creature to push it away from you.",
+      "rejected": "I'll leave the projection stage off.",
+      "advice": "Keep your distance; a big target won't move as far as a small one.",
+      "inquire": "Are the marked dead out of the compound?",
+      "success": "The field can do more than protect someone at arm's length. Keep the rifle. I'll stock more as we build them.",
+      "failure": "I'll keep the compound off the salvage list."
+    }
+  }
+]

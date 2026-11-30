@@ -288,6 +288,7 @@ void npc_class::load(const JsonObject& jo, const std::string&) {
             shopkeeper_mission_stock.push_back({
                 .completed_mission = mission_type_id(stock.get_string("completed_mission")),
                 .group = item_group_id(stock.get_string("group")),
+                .include_active = stock.get_bool("include_active", false),
             });
         }
     }
@@ -396,9 +397,12 @@ auto npc_class::shopkeeper_stock_for(const avatar& customer) const -> std::vecto
     if (!shopkeeper_mission_stock.empty()) {
         const auto completed = customer.get_completed_missions();
         for (const auto& entry : shopkeeper_mission_stock) {
-            if (std::ranges::any_of(completed, [&](const auto* job) {
-                    return job->get_type().id == entry.completed_mission;
-                })) {
+            const auto matches = [&](const auto* job) {
+                return job->get_type().id == entry.completed_mission;
+            };
+            if (std::ranges::any_of(completed, matches)
+                || (entry.include_active
+                    && std::ranges::any_of(customer.get_active_missions(), matches))) {
                 groups.push_back(entry.group);
             }
         }

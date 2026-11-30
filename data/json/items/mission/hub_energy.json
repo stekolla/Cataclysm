@@ -1,0 +1,46 @@
+[
+  {
+    "type": "GENERIC",
+    "id": "hub_energy_photonics_assembly",
+    "name": { "str": "photonics manufacturing assembly", "str_pl": "photonics manufacturing assemblies" },
+    "description": "A padded case containing the tooling Keller needs to turn the photonics template into repeatable production.",
+    "flags": [ "MISSION_ITEM" ],
+    "weight": "1800 g",
+    "volume": "2 L",
+    "symbol": ";",
+    "color": "light_gray"
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_energy_thermal_assembly",
+    "name": { "str": "thermal regulation assembly", "str_pl": "thermal regulation assemblies" },
+    "description": "A transport rack holding a pulsed-power regulator and its matched heat-transfer hardware.",
+    "flags": [ "MISSION_ITEM" ],
+    "weight": "3200 g",
+    "volume": "3 L",
+    "symbol": ";",
+    "color": "light_gray"
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_energy_plasma_equipment",
+    "name": { "str": "case of plasma containment equipment", "str_pl": "cases of plasma containment equipment" },
+    "description": "A sealed XEDRA instrument case with a test fixture for plasma containment and fuel regulation.",
+    "flags": [ "MISSION_ITEM" ],
+    "weight": "4600 g",
+    "volume": "4 L",
+    "symbol": ";",
+    "color": "light_gray"
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_energy_pulse_generator",
+    "name": { "str": "electrical pulse generator" },
+    "description": "A rack-mounted generator from an underground laboratory. Keller needs the intact unit to restore the electrical research bench.",
+    "flags": [ "MISSION_ITEM" ],
+    "weight": "2900 g",
+    "volume": "3 L",
+    "symbol": ";",
+    "color": "light_gray"
+  }
+]

@@ -78,6 +78,11 @@
         "condition": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
       },
       {
+        "text": "Who runs energy weapons research?",
+        "reply": "Dr. Adrian Keller.  His lab is on level minus four, just west of the robotics workshop.  He has the photonics template you recovered.",
+        "condition": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
+      },
+      {
         "text": "I have an assignment to report on.",
         "topic": "TALK_MISSION_LIST_ASSIGNED",
         "condition": { "not": "has_no_assigned_mission" }

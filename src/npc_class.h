@@ -76,6 +76,7 @@ private:
     struct mission_stock {
         mission_type_id completed_mission;
         item_group_id group;
+        bool include_active = false;
     };
     std::vector<mission_stock> shopkeeper_mission_stock;
 

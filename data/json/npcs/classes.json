@@ -205,6 +205,44 @@
   },
   {
     "type": "npc_class",
+    "id": "NC_HUB_ENERGY_RESEARCHER",
+    "copy-from": "NC_SCIENTIST",
+    "name": { "str": "Hub energy weapons researcher" },
+    "job_description": "I run the energy weapons workshop.",
+    "common": false,
+    "trade_pricing": {
+      "curated_stock": true,
+      "retail_percent": 100,
+      "items": {
+        "v29": { "retail_percent": 400 },
+        "laser_rifle": { "retail_percent": 500 },
+        "laser_cannon": { "retail_percent": 650 },
+        "plasma_rifle": { "retail_percent": 550 },
+        "plasma_gun": { "retail_percent": 650 },
+        "emp_gun": { "retail_percent": 550 },
+        "beam_scatterer": { "retail_percent": 450 },
+        "focusing_lens": { "retail_percent": 450 },
+        "effective_emitter": { "retail_percent": 650 },
+        "high_density_capacitor": { "retail_percent": 650 },
+        "electrolaser_conversion": { "retail_percent": 750 }
+      }
+    },
+    "shopkeeper_mission_stock": [
+      { "completed_mission": "MISSION_HUB_ENERGY_BEAM", "group": "hub_energy_beam_stock" },
+      { "completed_mission": "MISSION_HUB_ENERGY_HEAT", "group": "hub_energy_heat_stock" },
+      { "completed_mission": "MISSION_HUB_ENERGY_PLASMA", "group": "hub_energy_plasma_stock" },
+      { "completed_mission": "MISSION_HUB_ENERGY_DISCHARGE", "group": "hub_energy_discharge_stock" },
+      { "completed_mission": "MISSION_HUB_ENERGY_ARC", "group": "hub_energy_arc_stock", "include_active": true },
+      { "completed_mission": "MISSION_HUB_ENERGY_PULSE", "group": "hub_energy_pulse_stock", "include_active": true },
+      {
+        "completed_mission": "MISSION_HUB_ENERGY_GRAVITY",
+        "group": "hub_energy_gravity_stock",
+        "include_active": true
+      }
+    ]
+  },
+  {
+    "type": "npc_class",
     "id": "NC_TCLHEADSCIENTIST",
     "name": { "str": "Head Scientist" },
     "job_description": "I'm a head scientist from the trans-coast logistics center…",

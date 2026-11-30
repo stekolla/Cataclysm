@@ -34,6 +34,7 @@
 #include "explosion.h"
 #include "flag.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game/player_visibility.h"
 #include "generic_factory.h"
 #include "handle_liquid.h"
@@ -602,14 +603,16 @@ auto select_repulsor_target(Character& operator_) -> Creature* { // *NOPAD*
 
 } // namespace
 
-auto gravitic_repulsor::repel_from(Creature& target, const tripoint_bub_ms& origin) -> void {
+auto gravitic_repulsor::repel_from(
+    Creature& target, const tripoint_bub_ms& origin, int extra_distance) -> void {
     auto& here = get_map();
-    const auto distance = 7 - static_cast<int>(target.get_size());
+    const auto distance = 7 - static_cast<int>(target.get_size()) + extra_distance;
     auto direction = line_to(origin, target.bub_pos());
     direction.insert(direction.begin(), origin);
     for (const auto& next : continue_line(direction, distance)) {
         const auto prev = target.bub_pos();
         if (!here.inbounds(next) || here.obstructed_by_vehicle_rotation(prev, next)) { break; }
+        if (target.is_monster() && ::critter_at(next) == &get_avatar()) { break; }
         target.knock_back_to(next);
         if (target.bub_pos() != next || target.is_dead_state()) { break; }
     }

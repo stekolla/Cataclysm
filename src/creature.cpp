@@ -119,6 +119,7 @@ auto Creature::invalidate_mapbuffer_cache() const -> void {
 static const ammo_effect_str_id ammo_effect_APPLY_SAP("APPLY_SAP");
 static const ammo_effect_str_id ammo_effect_BEANBAG("BEANBAG");
 static const ammo_effect_str_id ammo_effect_ELECTRIC_STUN("ELECTRIC_STUN");
+static const auto ammo_effect_ELECTRIC_STUN_STRONG = ammo_effect_str_id("ELECTRIC_STUN_STRONG");
 static const ammo_effect_str_id ammo_effect_BLINDS_EYES("BLINDS_EYES");
 static const ammo_effect_str_id ammo_effect_BOUNCE("BOUNCE");
 static const ammo_effect_str_id ammo_effect_IGNITE("IGNITE");
@@ -746,8 +747,9 @@ namespace {
 auto get_stun_strength(const projectile& proj, creature_size size, bool dealt_electric_damage)
     -> int {
     const auto stun_strength =
-        (proj.has_effect(ammo_effect_BEANBAG)
-         || (dealt_electric_damage && proj.has_effect(ammo_effect_ELECTRIC_STUN)))
+        dealt_electric_damage && proj.has_effect(ammo_effect_ELECTRIC_STUN_STRONG) ? 8
+        : (proj.has_effect(ammo_effect_BEANBAG)
+           || (dealt_electric_damage && proj.has_effect(ammo_effect_ELECTRIC_STUN)))
             ? 4
         : proj.has_effect(ammo_effect_LARGE_BEANBAG)
             ? 16
@@ -913,7 +915,7 @@ void Creature::deal_projectile_attack(
         // throw. Doing this here because checking if a magic projectile is attached causes issues.
         const double sender_skill =
             (thrownattack) ? sender->get_skill_level(skill_throw)
-            : (source_weapon->is_gun())
+            : (source_weapon && source_weapon->is_gun())
                 ? sender->get_skill_level(source_weapon->gun_skill())
                 : 0.0;
         const double stat_adjust = 0.05 * ((sender_dex) + (sender_per)-16);

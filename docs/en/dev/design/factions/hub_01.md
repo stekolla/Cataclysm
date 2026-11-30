@@ -79,6 +79,63 @@ parts adds 24 kJ and 36 kcal per second while all three still need treatment. Th
 values, not a balance target for every build. The accumulator cannot attribute electrical fields
 to their creators and does not harvest them. It uses standard electrical immunity, not EMP immunity.
 
+### Energy weapons workshop
+
+After Light Retrieval, Dr. Adrian Keller works in the south laboratory on the research level (−4),
+just west of the robotics workshop. On a save with existing Hub access, speak to the intercom once
+to place him. The four conventional [assignments](../../../../../data/json/npcs/robofac/energy_missions.json)
+pay in Hub coins and unlock stock at normal restocks. They do not give out weapons. Managing the
+Heat, Contained Fury, and Controlled Discharge open independently after A Reliable Beam.
+
+| Assignment           | Objective and site                                                | Coins | Procurement unlocked                                          |
+| -------------------- | ----------------------------------------------------------------- | ----- | ------------------------------------------------------------- |
+| A Reliable Beam      | Photonics tooling on the floor of a warehouse                     | 2     | V29, A7, handheld laser cannon, scatterer, focusing lens      |
+| Managing the Heat    | Thermal regulation assembly near the military bunker stairs       | 4     | Two Hub laser rifles, cooling assembly, emitter, capacitor    |
+| Contained Fury       | Containment equipment in the brick XEDRA complex basement offices | 4     | XM-P, PPA-5, 25 hydrogen charges per restock, two plasma mods |
+| Controlled Discharge | Pulse generator in a lab substation equipment room at level −2    | 4     | XM34, electrolaser conversion, XM34 pulse modulator           |
+
+| Trial                    | Prerequisites                             | Site                                            | Prototype list price |
+| ------------------------ | ----------------------------------------- | ----------------------------------------------- | -------------------- |
+| Path of Least Resistance | Controlled Discharge + The Living Circuit | Warehouse, four clustered zombies               | $850                 |
+| Unstable Containment     | Contained Fury + Beyond Our Engineering   | Junkyard, five zombies in the rear yard         | $1,050               |
+| Force Without Mass       | Managing the Heat + Bury the Light        | Bunker surface compound, one brute and one hulk | $950                 |
+
+Each trial grants one rifle when accepted. A charged disposable heavy battery supplies the trial, with
+a UPS for players who have neither a carried UPS nor a UPS implant. Any means of killing the marked
+targets counts. Players keep the prototype, and they can buy a replacement from normal stock during
+and after the assignment. Losing the prototype does not prevent completion or grant a free replacement.
+
+| Rifle                | Range | Direct damage / penetration | UPS per shot | Modes         | List price |
+| -------------------- | ----- | --------------------------- | ------------ | ------------- | ---------- |
+| Hub precision laser  | 55    | 45 heat / 12                | 80           | Semi          | $550       |
+| Hub rapid-fire laser | 28    | 20 heat / 1                 | 28           | Semi, 9 shots | $500       |
+| Hub Arc Rifle        | 24    | 35 electric / 5             | 85           | Semi          | $850       |
+| Hub Concussive Pulse | 32    | 28 bash                     | 220          | Semi          | $1,050     |
+| Hub Gravitic Rifle   | 34    | 22 bash                     | 155          | Semi          | $950       |
+
+The cooling assembly ($100) increases the rapid-fire burst from 9 to 12 with 15% more power per shot.
+The containment assembly ($120) adds eight tiles of plasma range at 60% more power. The fuel
+regulator ($140) changes the PPA-5 from three hydrogen charges to two, with 50% more power draw.
+The pulse modulator ($125) strengthens the XM34's electrical stun and increases draw by 40%.
+It leaves EMP intact, and no stun occurs without electrical damage.
+
+The Arc Rifle follows a damaging hit on a hostile with at most two jumps. Each jump can travel four
+tiles and retains 60% of the previous shot's damage. Secondary jumps skip friends, neutral creatures,
+electrically immune targets, and paths blocked by terrain or another creature. The Concussive Pulse
+Rifle uses the conventional 70-damage, five-tile explosion preset without fragmentation. The M433
+has the same base blast damage, a smaller one-tile blast radius, and fragments out to seven tiles.
+The Gravitic Rifle uses the CBM's size and collision logic with three extra tiles of displacement on
+same-level hits; it does not push stationary or immobile targets. These are starting values for
+playtesting, not final balance targets.
+
+Run `./test focus energy_weapon_balance_benchmark` with a current Linux test build to reproduce
+the initial comparison. The precision laser landed 78% of sampled shots at 50 tiles at skill 5
+and 99% at skill 10; the A7 cannot fire that far. In the seeded firing test at 15 tiles, the
+rapid-fire laser took 280 moves and 504 UPS to kill an unarmored hulk at skill 5, against the A7's
+363 moves and 640 UPS. At skill 10 both took 167 moves, with the A7 using slightly less power.
+The A7 was more economical against a lone ordinary zombie or kevlar zombie. These tests hold the
+target in place; they do not measure encounters with moving hordes.
+
 ## Origins and membership
 
 Hub 01 differs from the Free Merchants and Tacoma in that its organizational identity predates the Cataclysm. Its surviving personnel already had professional responsibilities, working relationships, specialized facilities, and established procedures.

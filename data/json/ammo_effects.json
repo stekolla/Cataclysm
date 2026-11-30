@@ -340,6 +340,21 @@
     "//": "Stuns weaker creatures only if the projectile deals electrical damage."
   },
   {
+    "id": "ELECTRIC_STUN_STRONG",
+    "type": "ammo_effect",
+    "//": "A stronger stun than ELECTRIC_STUN, also requiring electrical damage."
+  },
+  {
+    "id": "HOSTILE_ARC",
+    "type": "ammo_effect",
+    "//": "After an electrical hit, jumps up to twice to distinct hostile non-immune creatures within four tiles of each hit. Requires an unobstructed path and loses damage each jump."
+  },
+  {
+    "id": "GRAVITIC_PUSH",
+    "type": "ammo_effect",
+    "//": "Pushes a creature hit by the projectile away from the shot's origin, using normal size scaling and collisions."
+  },
+  {
     "id": "BLINDS_EYES",
     "type": "ammo_effect",
     "//": "Blinds if hits eyes."

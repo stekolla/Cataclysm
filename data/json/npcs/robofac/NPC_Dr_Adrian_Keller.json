@@ -1,0 +1,223 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_researcher_keller",
+    "name_unique": "Dr. Adrian Keller",
+    "gender": "male",
+    "class": "NC_HUB_ENERGY_RESEARCHER",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_KELLER",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_KELLER",
+    "dynamic_line": {
+      "u_has_mission": "MISSION_HUB_ENERGY_BEAM",
+      "completed": true,
+      "yes": "The optics line is running again. What can I do for you?",
+      "no": "Adrian Keller. I run energy weapons research. That photonics template you brought back is good. Now I need the tooling to make what's on it."
+    },
+    "responses": [
+      { "text": "What work do you have?", "topic": "TALK_HUB_KELLER_RESEARCH" },
+      {
+        "text": "I have an assignment to report on.",
+        "condition": { "not": "has_no_assigned_mission" },
+        "topic": "TALK_MISSION_LIST_ASSIGNED"
+      },
+      { "text": "Let's trade.", "effect": "start_trade", "topic": "TALK_HUB_KELLER" },
+      { "text": "I'd like to learn about your equipment.", "topic": "TALK_HUB_KELLER_EQUIPMENT" },
+      { "text": "Goodbye.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_KELLER_EQUIPMENT",
+    "dynamic_line": "Tell me what you need it to do. I'll tell you what it costs to do it.",
+    "allow_back": true,
+    "responses": [
+      {
+        "text": "Why use a laser instead of a firearm?",
+        "reply": "Power is easier to replace than cartridges if you can recharge a UPS. Still, a long shot needs good optics and a steady aim. A fast laser can waste an entire battery on a target its beam can't burn through."
+      },
+      {
+        "text": "How do plasma weapons work in the field?",
+        "reply": "Bring a UPS and solid hydrogen. Plasma hits hard at close and middle distances. It can start fires or hurt someone standing near your target. More reach doesn't make that safe."
+      },
+      {
+        "text": "Is an electrolaser the same as an EMP projector?",
+        "reply": "No. An electrical discharge can injure or stun a target that conducts it. An EMP disrupts electronics. The XM34 does both; a converted laser doesn't produce an EMP. If the target shrugs off electricity, don't count on a stun."
+      },
+      {
+        "text": "What can I change on a conventional weapon?",
+        "reply": "A focusing lens trades damage for reach. A scatterer does the opposite. A more efficient emitter and a higher-output capacitor compete for the same slot. A cooling assembly only helps on the rapid-fire platform it fits."
+      },
+      {
+        "text": "What makes the prototypes different?",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ENERGY_ARC", "completed": true },
+            { "u_has_mission": "MISSION_HUB_ENERGY_PULSE", "completed": true },
+            { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true }
+          ]
+        },
+        "reply": "We used Cohen's research to solve problems that conventional designs couldn't. Those weapons use electricity, but what they deliver is different: an arc that can change targets, a packet that bursts on impact, or a shove from across a room."
+      },
+      { "text": "Back to the workshop.", "topic": "TALK_HUB_KELLER" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_KELLER_RESEARCH",
+    "dynamic_line": {
+      "u_has_mission": "MISSION_HUB_ENERGY_BEAM",
+      "completed": true,
+      "yes": "We can make reliable optics now. There's other work when you're ready for it.",
+      "no": "We have the design, not the means to make it. I need a precision photonics assembly first."
+    },
+    "responses": [
+      {
+        "text": "I'll recover the photonics assembly.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_BEAM" } },
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_BEAM", "completed": true } }
+          ]
+        },
+        "topic": "TALK_HUB_KELLER_BEAM",
+        "effect": { "add_mission": "MISSION_HUB_ENERGY_BEAM" }
+      },
+      {
+        "text": "I'll recover the thermal regulation assembly.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_ENERGY_BEAM", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_HEAT" } },
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_HEAT", "completed": true } }
+          ]
+        },
+        "topic": "TALK_HUB_KELLER_HEAT",
+        "effect": { "add_mission": "MISSION_HUB_ENERGY_HEAT" }
+      },
+      {
+        "text": "I'll recover the plasma containment equipment.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_ENERGY_BEAM", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_PLASMA" } },
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_PLASMA", "completed": true } }
+          ]
+        },
+        "topic": "TALK_HUB_KELLER_PLASMA",
+        "effect": { "add_mission": "MISSION_HUB_ENERGY_PLASMA" }
+      },
+      {
+        "text": "I'll recover the electrical pulse generator.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_ENERGY_BEAM", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_DISCHARGE" } },
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_DISCHARGE", "completed": true } }
+          ]
+        },
+        "topic": "TALK_HUB_KELLER_DISCHARGE",
+        "effect": { "add_mission": "MISSION_HUB_ENERGY_DISCHARGE" }
+      },
+      {
+        "text": "I'll take the Arc Rifle and clear the warehouse.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_ENERGY_DISCHARGE", "completed": true },
+            { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_ARC" } },
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_ARC", "completed": true } }
+          ]
+        },
+        "topic": "TALK_HUB_KELLER_ARC",
+        "effect": { "add_mission": "MISSION_HUB_ENERGY_ARC" }
+      },
+      {
+        "text": "I'll take the Concussive Pulse Rifle and clear the yard.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_ENERGY_PLASMA", "completed": true },
+            { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_PULSE" } },
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_PULSE", "completed": true } }
+          ]
+        },
+        "topic": "TALK_HUB_KELLER_PULSE",
+        "effect": { "add_mission": "MISSION_HUB_ENERGY_PULSE" }
+      },
+      {
+        "text": "I'll take the Gravitic Rifle and clear the bunker compound.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_ENERGY_HEAT", "completed": true },
+            { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" } },
+            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true } }
+          ]
+        },
+        "topic": "TALK_HUB_KELLER_GRAVITY",
+        "effect": { "add_mission": "MISSION_HUB_ENERGY_GRAVITY" }
+      },
+      { "text": "Back to the workshop.", "topic": "TALK_HUB_KELLER" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_KELLER_BEAM",
+    "dynamic_line": "The optics contractor stored a precision assembly in the marked warehouse. Look on the main floor. The template can't make emitters by itself. With the assembly we can make lasers that run on UPS power instead of needing cartridges.",
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_KELLER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_KELLER_HEAT",
+    "dynamic_line": "Look in the marked bunker basement, near the stairs. The assembly regulates power between shots and draws heat away from the emitter. I need both if we're going to build a rifle that can fire a long burst without ruining its optics.",
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_KELLER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_KELLER_PLASMA",
+    "dynamic_line": "The brick XEDRA complex kept a containment assembly with its experimental equipment. Search the marked basement offices. Don't power anything up; I need the assembly intact.",
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_KELLER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_KELLER_DISCHARGE",
+    "dynamic_line": "There's a pulse generator in the equipment room at the marked underground substation. It shapes a discharge. It doesn't make a target any less immune to electricity.",
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_KELLER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_KELLER_ARC",
+    "dynamic_line": "Rao showed me how the leeches pass a charge from one body to another. Load the spare battery into a UPS and carry it, or use a powered UPS implant. Aim at one of the marked dead near the others. The arc jumps to nearby hostiles it has a clear path to. It won't jump to an ally, but the first shot can hit one. Keep the rifle; what matters is that the marked dead are gone.",
+    "speaker_effect": {
+      "condition": { "not": { "or": [ { "u_has_item": "UPS_off" }, { "u_has_bionics": "bio_ups" } ] } },
+      "effect": { "u_buy_item": "UPS_off" }
+    },
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_KELLER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_KELLER_PULSE",
+    "dynamic_line": "Voss's work gave me a way to hold the packet together until impact. Load the spare battery into a UPS and carry it, or use a powered UPS implant. Aim at a creature or at the ground near a group. Keep your distance. The packet bursts at the first thing that stops it, and the blast doesn't spare allies. Keep the rifle; clear the marked dead however you can.",
+    "speaker_effect": {
+      "condition": { "not": { "or": [ { "u_has_item": "UPS_off" }, { "u_has_bionics": "bio_ups" } ] } },
+      "effect": { "u_buy_item": "UPS_off" }
+    },
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_KELLER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_KELLER_GRAVITY",
+    "dynamic_line": "Weiss helped me focus the field downrange. Load the spare battery into a UPS and carry it, or use a powered UPS implant. Hit a creature to shove it away from you. Big targets won't move as far. Use a wall or another creature if you want to stop one hard. The rifle is yours whether or not you use it; I need the marked dead gone.",
+    "speaker_effect": {
+      "condition": { "not": { "or": [ { "u_has_item": "UPS_off" }, { "u_has_bionics": "bio_ups" } ] } },
+      "effect": { "u_buy_item": "UPS_off" }
+    },
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_KELLER" } ]
+  }
+]

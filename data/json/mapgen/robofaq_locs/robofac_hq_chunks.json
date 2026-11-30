@@ -108,6 +108,12 @@
   {
     "type": "mapgen",
     "method": "json",
+    "update_mapgen_id": "hub_energy_workshop",
+    "object": { "place_npcs": [ { "class": "hub_researcher_keller", "x": 14, "y": 15 } ] }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
     "update_mapgen_id": "hub_cybernetics_clinic",
     "object": {
       "place_npcs": [ { "class": "hub_researcher_ward", "x": 16, "y": 5 } ],

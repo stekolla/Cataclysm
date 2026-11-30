@@ -21,6 +21,7 @@
 #    include "sdltiles.h"
 #endif                    // TILES
 #include "cata_utility.h" // for normal_cdf
+#include "character/gravitic_repulsor.h"
 #include "creature.h"
 #include "damage.h"
 #include "debug.h"
@@ -51,11 +52,15 @@ static const ammo_effect_str_id ammo_effect_ACT_ON_RANGED_HIT("ACT_ON_RANGED_HIT
 static const ammo_effect_str_id ammo_effect_BOUNCE("BOUNCE");
 static const ammo_effect_str_id ammo_effect_BURST("BURST");
 static const ammo_effect_str_id ammo_effect_DRAW_AS_LINE("DRAW_AS_LINE");
+static const auto ammo_effect_ELECTRIC_STUN = ammo_effect_str_id("ELECTRIC_STUN");
+static const auto ammo_effect_GRAVITIC_PUSH = ammo_effect_str_id("GRAVITIC_PUSH");
 static const ammo_effect_str_id ammo_effect_HEAVY_HIT("HEAVY_HIT");
+static const auto ammo_effect_HOSTILE_ARC = ammo_effect_str_id("HOSTILE_ARC");
 static const ammo_effect_str_id ammo_effect_JET("JET");
 static const ammo_effect_str_id ammo_effect_NET_TANGLE("NET_TANGLE");
 static const ammo_effect_str_id ammo_effect_MUZZLE_SMOKE("MUZZLE_SMOKE");
 static const ammo_effect_str_id ammo_effect_NO_EMBED("NO_EMBED");
+static const auto ammo_effect_NO_DAMAGE_SCALING = ammo_effect_str_id("NO_DAMAGE_SCALING");
 static const ammo_effect_str_id ammo_effect_NO_ITEM_DAMAGE("NO_ITEM_DAMAGE");
 static const ammo_effect_str_id ammo_effect_NO_OVERSHOOT("NO_OVERSHOOT");
 static const ammo_effect_str_id ammo_effect_NO_PENETRATE_OBSTACLES("NO_PENETRATE_OBSTACLES");
@@ -88,6 +93,61 @@ scoped_projectile_animation_suppression::~scoped_projectile_animation_suppressio
 }
 
 namespace {
+
+auto arc_path_clear(const map& here, const tripoint_bub_ms& from, const Creature& target) -> bool {
+    const auto destination = target.bub_pos();
+    auto previous = from;
+    for (const auto& step : here.find_clear_path(from, destination)) {
+        if (here.impassable(step) || here.obstructed_by_vehicle_rotation(previous, step)
+            || (step != destination && ::critter_at(step) != nullptr)) {
+            return false;
+        }
+        previous = step;
+    }
+    return true;
+}
+
+auto jump_hostile_arc(Creature& origin, const dealt_projectile_attack& initial) -> void {
+    auto* hit = initial.hit_critter;
+    if (!hit || hit->is_hallucination() || initial.dealt_dam.type_damage(DT_ELECTRIC) <= 0
+        || origin.attitude_to(*hit) != Attitude::A_HOSTILE) {
+        return;
+    }
+    constexpr auto jump_range = 4;
+    constexpr auto max_jumps = 2;
+    auto visited = std::set<const Creature*>{&origin, hit};
+    auto arc = projectile();
+    arc.speed = initial.proj.speed;
+    arc.range = jump_range;
+    arc.impact = initial.proj.impact;
+    arc.add_effect(ammo_effect_DRAW_AS_LINE);
+    arc.add_effect(ammo_effect_ELECTRIC_STUN);
+    arc.add_effect(ammo_effect_NO_DAMAGE_SCALING);
+    arc.add_effect(ammo_effect_NO_OVERSHOOT);
+    arc.add_effect(ammo_effect_NO_PENETRATE_OBSTACLES);
+
+    auto& here = get_map();
+    for (auto jump = 0; jump < max_jumps; ++jump) {
+        const auto from = hit->bub_pos();
+        const auto nearby = closest_points_first(from, jump_range);
+        const auto next = std::ranges::find_if(nearby, [&](const auto& pos) {
+            if (pos == from || rl_dist(from, pos) > jump_range) { return false; }
+            const auto* candidate = ::critter_at(pos);
+            return candidate && !visited.contains(candidate) && !candidate->is_hallucination()
+                && !candidate->is_dead_state() && !candidate->is_immune_damage(DT_ELECTRIC)
+                && origin.attitude_to(*candidate) == Attitude::A_HOSTILE
+                && arc_path_clear(here, from, *candidate);
+        });
+        if (next == nearby.end()) { break; }
+        arc.impact.mult_damage(0.6);
+        const auto result = projectile_attack(
+            arc, from, *next, dispersion_sources{}, &origin, nullptr, nullptr,
+            initial.suppress_damage_message);
+        hit = result.hit_critter;
+        if (!hit || result.dealt_dam.type_damage(DT_ELECTRIC) <= 0) { break; }
+        visited.insert(hit);
+    }
+}
 
 void drop_or_embed_projectile(dealt_projectile_attack& attack) {
     auto& proj = attack.proj;
@@ -674,6 +734,14 @@ auto projectile_attack(
     apply_ammo_effects(tp, proj.get_ammo_effects(), origin);
     const auto& expl = proj.get_custom_explosion();
     if (expl) { explosion_handler::explosion(tp, expl, origin); }
+
+    if (proj.has_effect(ammo_effect_HOSTILE_ARC) && origin) { jump_hostile_arc(*origin, attack); }
+    if (proj.has_effect(ammo_effect_GRAVITIC_PUSH) && last_hit_critter
+        && !last_hit_critter->is_dead_state() && !last_hit_critter->is_hallucination()
+        && !last_hit_critter->has_flag(MF_IMMOBILE) && !last_hit_critter->has_flag(MF_STATIONARY)
+        && last_hit_critter->bub_pos().z() == source.z() && last_hit_critter->bub_pos() != source) {
+        gravitic_repulsor::repel_from(*last_hit_critter, source, 3);
+    }
 
     // TODO: Move this outside now that we have hit point in return values?
     if (proj.has_effect(ammo_effect_BOUNCE)) {
