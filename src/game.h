@@ -961,6 +961,7 @@ public:
         bool allow_ledge_examine) const;
 
 private:
+    auto init_bubble_config_from_options() -> void;
     auto player_visibility_cache_current() const -> bool;
     void chat(); // Talk to a nearby NPC  'C'
 
