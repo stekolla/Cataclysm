@@ -954,6 +954,7 @@ void map::batch_flood_fill_sounds() {
     ZoneScoped;
     // Our que of sound events to flood fill
     auto& batch_que = sound_batch_floodfill_que;
+    if (batch_que.empty()) { return; }
     const bool is_winter = season_of_year(calendar::turn) == WINTER;
     const auto& snowbonus = (is_winter) ? SOUND_ABSORPTION_SNOW_BONUS : SOUND_ABSORPTION_OPEN_FIELD;
 
@@ -1000,8 +1001,6 @@ void map::batch_flood_fill_sounds() {
      */
     std::bitset<8> checkvars[total_check_envelope_DEAFENING][total_check_envelope_DEAFENING] = {
         {0}};
-    memset(checkvars, 0, sizeof(checkvars));
-
     // Now we step through our zlevels
     for (int z = -OVERMAP_DEPTH; z <= OVERMAP_HEIGHT; z++) {
 

@@ -175,12 +175,17 @@ void scent_map::update(const tripoint_bub_ms& center, map& m) {
     // block=0 reduce=1 normal=5
     auto& _scent_lc = m.access_cache(center.z());
     const int st_sy = _scent_lc.cache_y;
-    auto scent_transfer = std::vector<char>(static_cast<size_t>(_scent_lc.cache_x) * st_sy, 0);
+    constexpr auto CACHE_DIM = 3 + SCENT_RADIUS * 2;
+    const auto cache_x_offset = center.x() - SCENT_RADIUS - 1;
+    const auto cache_y_offset = center.y() - SCENT_RADIUS - 1;
+    auto scent_transfer = std::array<char, CACHE_DIM * CACHE_DIM>{};
     const auto* blocked_data = _scent_lc.vehicle_obstructed_cache.data();
     const int scent_cache_x = _scent_lc.cache_x;
     const auto safe_st = [&](int ax, int ay) -> char {
-        if (ax < 0 || ax >= scent_cache_x || ay < 0 || ay >= st_sy) { return char(0); }
-        return scent_transfer[ax * st_sy + ay];
+        const auto x = ax - cache_x_offset;
+        const auto y = ay - cache_y_offset;
+        if (x < 0 || x >= CACHE_DIM || y < 0 || y >= CACHE_DIM) { return char(0); }
+        return scent_transfer[x * CACHE_DIM + y];
     };
     const auto safe_bd = [&](int ax, int ay) -> diagonal_blocks {
         if (ax < 0 || ax >= scent_cache_x || ay < 0 || ay >= st_sy) { return {}; }
@@ -198,9 +203,8 @@ void scent_map::update(const tripoint_bub_ms& center, map& m) {
     const int scentmap_maxy = center.y() + SCENT_RADIUS;
 
     // The new scent flag searching function. Should be wayyy faster than the old one.
-    m.scent_blockers(
-        scent_transfer, st_sy, tripoint_bub_ms(scentmap_minx - 1, scentmap_miny - 1, center.z()),
-        tripoint_bub_ms(scentmap_maxx + 1, scentmap_maxy + 1, center.z()));
+    m.scent_blockers(scent_transfer, tripoint_bub_ms(cache_x_offset, cache_y_offset, center.z()),
+                     tripoint_bub_ms(scentmap_maxx + 1, scentmap_maxy + 1, center.z()));
 
     for (int x = 0; x < SCENT_RADIUS * 2 + 3; ++x) {
         sum_3_scent_y[0][x] = 0;
@@ -217,9 +221,6 @@ void scent_map::update(const tripoint_bub_ms& center, map& m) {
     // scentmap_maxy+1), which is exactly CACHE_DIM x CACHE_DIM tiles. Cache x-index == loop
     // variable x (= abs_x - cache_x_offset); cache y-index == abs_y - cache_y_offset (i.e. y, y+1,
     // or y+2 in the passes below).
-    constexpr int CACHE_DIM = 3 + SCENT_RADIUS * 2;
-    const int cache_x_offset = scentmap_minx - 1;
-    const int cache_y_offset = scentmap_miny - 1;
     std::array<std::array<int, CACHE_DIM>, CACHE_DIM> scent_cache = {};
     std::array<std::array<bool, CACHE_DIM>, CACHE_DIM> liquid_mask = {};
 

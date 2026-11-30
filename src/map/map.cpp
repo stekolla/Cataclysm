@@ -5524,6 +5524,11 @@ void map::process_items(int turns) {
 
     auto total_active_items = int64_t{0};
     auto total_rottable_active_items = int64_t{0};
+#if defined(USE_TRACY) && defined(TRACY_ENABLE)
+    constexpr auto count_active_items = true;
+#else
+    constexpr auto count_active_items = false;
+#endif
 
     // Process vehicle items from in-bubble submaps via per-z-level caches.
     // Out-of-bubble vehicle items are handled by batch_turns_items().
@@ -5537,7 +5542,7 @@ void map::process_items(int turns) {
             }
         }
         std::ranges::for_each(veh_submaps, [&](submap* sm) {
-            {
+            if constexpr (count_active_items) {
                 ZoneScopedN("process_items_count_vehicle_active_items");
                 for (const auto& veh : sm->vehicles) {
                     if (!veh) { continue; }
@@ -5569,7 +5574,7 @@ void map::process_items(int turns) {
             submap* const current_submap = get_mapbuffer().lookup_submap_in_memory(abs_pos);
             if (current_submap == nullptr) { continue; }
             if (!current_submap->active_items.empty()) {
-                {
+                if constexpr (count_active_items) {
                     ZoneScopedN("process_items_count_active_items");
                     const auto counts = current_submap->active_items.count();
                     total_active_items += counts.total;
@@ -9236,22 +9241,23 @@ auto map::function_over(const tripoint_bub_ms& start, const tripoint_bub_ms& end
 }
 
 void map::scent_blockers(
-    std::vector<char>& scent_transfer, int st_sy, const tripoint_bub_ms& min,
-    const tripoint_bub_ms& max) {
-    if (st_sy <= 0) { return; }
-    const auto scent_cache_x = static_cast<int>(scent_transfer.size() / static_cast<size_t>(st_sy));
+    std::span<char> scent_transfer, const tripoint_bub_ms& min, const tripoint_bub_ms& max) {
+    const auto height = max.y() - min.y() + 1;
+    const auto index_at = [&](const tripoint_bub_ms& p) {
+        return static_cast<size_t>((p.x() - min.x()) * height + p.y() - min.y());
+    };
     const auto reduce = TFLAG_REDUCE_SCENT;
     const auto block = TFLAG_NO_SCENT;
     auto fill_values = [&](const tripoint_bub_sm& gp, const submap* sm, point_sm_ms lp) {
         // We need to generate the x/y coordinates, because we can't get them "for free"
-        const auto p = project_combine(gp, lp);
+        const auto index = index_at(project_combine(gp, lp));
         if (sm->get_ter(lp).obj().has_flag(block)) {
-            scent_transfer[p.x() * st_sy + p.y()] = 0;
+            scent_transfer[index] = 0;
         } else if (sm->get_ter(lp).obj().has_flag(reduce)
                    || sm->get_furn(lp).obj().has_flag(reduce)) {
-            scent_transfer[p.x() * st_sy + p.y()] = 1;
+            scent_transfer[index] = 1;
         } else {
-            scent_transfer[p.x() * st_sy + p.y()] = 5;
+            scent_transfer[index] = 5;
         }
 
         return ITER_CONTINUE;
@@ -9261,11 +9267,8 @@ void map::scent_blockers(
 
     const inclusive_cuboid<tripoint_bub_ms> local_bounds(min, max);
     const auto mark_vehicle_obstruction = [&](const tripoint_bub_ms& part_pos) {
-        if (!local_bounds.contains(part_pos) || part_pos.x() < 0 || part_pos.y() < 0
-            || part_pos.x() >= scent_cache_x || part_pos.y() >= st_sy) {
-            return;
-        }
-        const auto index = static_cast<size_t>(part_pos.x() * st_sy + part_pos.y());
+        if (!local_bounds.contains(part_pos) || !inbounds(part_pos)) { return; }
+        const auto index = index_at(part_pos);
         if (scent_transfer[index] == 5) { scent_transfer[index] = 1; }
     };
 

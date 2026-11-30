@@ -1289,6 +1289,7 @@ auto process_fields_in_submap(
     const auto dirty_context = field_cache_dirty_context{map, dim};
 
     auto has_fire = false;
+    auto dirty_transparency_cache = false;
     // Snapshot before iterating: wandering-field spread can push_back to sm.field_cache
     // within the same submap (line ~1742), which would invalidate the range iterators.
     // Newly-added entries are newborn (age 0) and skip all effects anyway, so processing
@@ -1301,8 +1302,6 @@ auto process_fields_in_submap(
         if (processed_positions.test(idx)) { return; }
         processed_positions.set(idx);
         auto& curfield = sm.get_field(local);
-
-        bool dirty_transparency_cache = false;
 
         if (!curfield.displayed_field_type()) { return; }
 
@@ -1320,10 +1319,6 @@ auto process_fields_in_submap(
                     dirty_transparency_cache = true;
                 }
                 curfield.remove_field(it++);
-                if (in_bubble && dirty_transparency_cache) {
-                    map.set_transparency_cache_dirty(abs_to_bub(project_to<coords::ms>(pos)));
-                    map.set_seen_cache_dirty(abs_to_bub(project_to<coords::ms>(pos)));
-                }
                 continue;
             }
 
@@ -1550,10 +1545,6 @@ auto process_fields_in_submap(
                             if (one_in(cur.get_field_intensity() * 2)) { return; }
                             auto spread_chance = 25 * (cur.get_field_intensity() - 1);
                             if (nearwebfld) { spread_chance = 50 + spread_chance / 2; }
-                            const auto dst_has_flammable_items =
-                                std::ranges::any_of(dst.get_items().as_vector(), [](const item* i) {
-                                    return i && i->flammable();
-                                });
                             const auto power = cur.get_field_intensity() + (one_in(5) ? 1 : 0);
                             const auto can_ignite =
                                 rng(1, 100) < spread_chance
@@ -1569,7 +1560,11 @@ auto process_fields_in_submap(
                                     || (power >= 3
                                         && (check_hard_flammable(dter) || check_hard_flammable(dfur))
                                         && one_in(5))
-                                    || nearwebfld || (dst_has_flammable_items && one_in(5)));
+                                    || nearwebfld
+                                    || (std::ranges::any_of(
+                                            dst.get_items().as_vector(),
+                                            [](const item* i) { return i && i->flammable(); })
+                                        && one_in(5)));
                             if (can_ignite) {
                                 auto* newfire = sub_add_field(dst, fd_fire, 1, 0_turns);
                                 if (newfire) {
@@ -1946,13 +1941,14 @@ auto process_fields_in_submap(
                 ++it;
             }
 
-            if (in_bubble && dirty_transparency_cache) {
-                map.set_transparency_cache_dirty(abs_to_bub(project_to<coords::ms>(pos)));
-                map.set_seen_cache_dirty(abs_to_bub(project_to<coords::ms>(pos)));
-            }
-
         } // end field-entry loop
     });
+
+    if (in_bubble && dirty_transparency_cache) {
+        const auto bub_pos = abs_to_bub(project_to<coords::ms>(pos));
+        map.set_transparency_cache_dirty(bub_pos);
+        map.set_seen_cache_dirty(bub_pos);
+    }
 
     // Compact + deduplicate the field_cache in one O(n) pass.
     //

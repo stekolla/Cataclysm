@@ -1876,8 +1876,7 @@ public:
      * Should be way faster than if done in `game.cpp` using public map functions.
      */
     void scent_blockers(
-        std::vector<char>& scent_transfer, int st_sy, const tripoint_bub_ms& min,
-        const tripoint_bub_ms& max);
+        std::span<char> scent_transfer, const tripoint_bub_ms& min, const tripoint_bub_ms& max);
 
     // Computers
     auto computer_at(const tripoint_bub_ms& p) -> computer*;

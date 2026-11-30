@@ -31,8 +31,6 @@ void old_scent_map_update(
     std::array<std::array<bool, MAPSIZE_Y>, MAPSIZE_X> reduces_scent;
 
 
-    std::vector<char> monkey(MAPSIZE_X * MAPSIZE_Y, 0);
-
     // for loop constants
     const int scentmap_minx = center.x() - SCENT_RADIUS;
     const int scentmap_maxx = center.x() + SCENT_RADIUS;
@@ -44,15 +42,25 @@ void old_scent_map_update(
     const int diffusivity = 100;
 
     // The new scent flag searching function. Should be wayyy faster than the old one.
-    m.scent_blockers(monkey, MAPSIZE_Y, tripoint_bub_ms(scentmap_minx - 1, scentmap_miny - 1, 0),
-                     tripoint_bub_ms(scentmap_maxx + 1, scentmap_maxy + 1, 0));
+    const auto cache_min = tripoint_bub_ms(scentmap_minx - 1, scentmap_miny - 1, 0);
+    const auto cache_max = tripoint_bub_ms(scentmap_maxx + 1, scentmap_maxy + 1, 0);
+    const auto cache_height = cache_max.y() - cache_min.y() + 1;
+    const auto cache_width = cache_max.x() - cache_min.x() + 1;
+    auto scent_transfer = std::vector<char>(cache_width * cache_height, 0);
+    m.scent_blockers(scent_transfer, cache_min, cache_max);
 
     for (int x = 0; x < MAPSIZE_X; x++) {
         for (int y = 0; y < MAPSIZE_Y; y++) {
-            if (monkey[x * MAPSIZE_Y + y] == 0) {
+            const auto cache_x = x - cache_min.x();
+            const auto cache_y = y - cache_min.y();
+            const auto transfer =
+                cache_x >= 0 && cache_x < cache_width && cache_y >= 0 && cache_y < cache_height
+                    ? scent_transfer[cache_x * cache_height + cache_y]
+                    : 0;
+            if (transfer == 0) {
                 blocks_scent[x][y] = true;
                 reduces_scent[x][y] = false;
-            } else if (monkey[x * MAPSIZE_Y + y] == 1) {
+            } else if (transfer == 1) {
                 blocks_scent[x][y] = false;
                 reduces_scent[x][y] = true;
             } else {
@@ -134,11 +142,14 @@ TEST_CASE("scent_blockers_ignore_vehicle_parts_outside_cache", "[scent]") {
     REQUIRE(veh->install_part(tripoint_mnt_veh(-1, 0, 0), vpart_id("windshield"), true) >= 0);
     REQUIRE(veh->install_part(tripoint_mnt_veh(1, 0, 0), vpart_id("windshield"), true) >= 0);
 
-    auto scent_transfer = std::vector<char>(MAPSIZE_X * MAPSIZE_Y, 5);
-    here.scent_blockers(
-        scent_transfer, MAPSIZE_Y, tripoint_bub_ms(-5, -5, 0), tripoint_bub_ms(5, 5, 0));
+    const auto cache_min = tripoint_bub_ms(0, 0, 0);
+    const auto cache_max = tripoint_bub_ms(5, 5, 0);
+    const auto cache_height = cache_max.y() - cache_min.y() + 1;
+    const auto cache_width = cache_max.x() - cache_min.x() + 1;
+    auto scent_transfer = std::vector<char>(cache_width * cache_height, 5);
+    here.scent_blockers(scent_transfer, cache_min, cache_max);
 
-    CHECK(scent_transfer[MAPSIZE_Y] == 1);
+    CHECK(scent_transfer[cache_height] == 1);
 }
 
 TEST_CASE("scent_does_not_diffuse_through_walls", "[scent]") {
