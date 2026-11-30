@@ -240,6 +240,8 @@ auto get_map() -> map& { return tl_map_context ? *tl_map_context : get_player_ma
 
 auto get_player_map() -> map& { return g->m; }
 
+auto get_player_map_if_available() -> map* { return g ? &get_player_map() : nullptr; }
+
 static auto checked_reality_bubble_size(const int reality_bubble_size) -> int {
     return std::clamp(reality_bubble_size, 0, REALITY_BUBBLE_SIZE_MAX);
 }

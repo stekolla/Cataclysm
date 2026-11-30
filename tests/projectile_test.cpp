@@ -6,7 +6,7 @@
 #include "coordinates.h"
 #include "damage.h"
 #include "dispersion.h"
-#include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "item.h"
 #include "map_helpers.h"
@@ -77,7 +77,7 @@ TEST_CASE("projectiles_through_obstacles", "[projectile]") {
         here.furn_set(pt, furn_id("f_null"));
         here.set_transparency_cache_dirty(pt);
         here.build_map_cache(pt.z());
-        REQUIRE_FALSE(g->critter_at(pt));
+        REQUIRE_FALSE(critter_at(pt));
         REQUIRE(here.is_transparent(pt));
     }
 
@@ -185,7 +185,7 @@ TEST_CASE("adjacent_friendly_fire_prevention", "[projectile][ballistics]") {
     auto& ally = spawn_npc(friendly_pos, "thug");
     ally.set_fac(faction_id("your_followers"));
     ally.set_attitude(NPCATT_FOLLOW);
-    REQUIRE(g->critter_at(friendly_pos) == &ally);
+    REQUIRE(critter_at(friendly_pos) == &ally);
     REQUIRE(ally.is_player_ally());
 
     // Set up avatar as shooter
@@ -238,14 +238,14 @@ TEST_CASE("npc_adjacent_friendly_fire_prevention", "[projectile][ballistics]") {
     auto& shooter = spawn_npc(shooter_pos, "thug");
     shooter.set_fac(faction_id("your_followers"));
     shooter.set_attitude(NPCATT_FOLLOW);
-    REQUIRE(g->critter_at(shooter_pos) == &shooter);
+    REQUIRE(critter_at(shooter_pos) == &shooter);
     REQUIRE(shooter.is_player_ally());
 
     // Create friendly NPC at adjacent position
     auto& ally = spawn_npc(friendly_pos, "thug");
     ally.set_fac(faction_id("your_followers"));
     ally.set_attitude(NPCATT_FOLLOW);
-    REQUIRE(g->critter_at(friendly_pos) == &ally);
+    REQUIRE(critter_at(friendly_pos) == &ally);
     REQUIRE(ally.is_player_ally());
 
     // Verify they're friendly to each other
@@ -293,13 +293,13 @@ TEST_CASE("npc_protects_adjacent_player", "[projectile][ballistics]") {
     auto& player = get_avatar();
     player.setpos(player_pos);
     player.set_body();
-    REQUIRE(g->critter_at(player_pos) == &player);
+    REQUIRE(critter_at(player_pos) == &player);
 
     // Create NPC shooter
     auto& shooter = spawn_npc(shooter_pos, "thug");
     shooter.set_fac(faction_id("your_followers"));
     shooter.set_attitude(NPCATT_FOLLOW);
-    REQUIRE(g->critter_at(shooter_pos) == &shooter);
+    REQUIRE(critter_at(shooter_pos) == &shooter);
     REQUIRE(shooter.is_player_ally());
 
     // Verify NPC is friendly to player
@@ -349,8 +349,8 @@ TEST_CASE("monster_adjacent_ally_fire_prevention", "[projectile][ballistics]") {
     monster& shooter = spawn_test_monster("mon_zombie", shooter_pos);
     monster& ally = spawn_test_monster("mon_zombie", ally_pos);
 
-    REQUIRE(g->critter_at(shooter_pos) == &shooter);
-    REQUIRE(g->critter_at(ally_pos) == &ally);
+    REQUIRE(critter_at(shooter_pos) == &shooter);
+    REQUIRE(critter_at(ally_pos) == &ally);
 
     // Verify they're friendly to each other (same faction, both unfriendly to player)
     REQUIRE(shooter.attitude_to(ally) == Attitude::A_FRIENDLY);
@@ -400,8 +400,8 @@ TEST_CASE("hostile_npc_adjacent_ally_fire_prevention", "[projectile][ballistics]
     ally.set_fac(faction_id("hells_raiders"));
     ally.set_attitude(NPCATT_KILL);
 
-    REQUIRE(g->critter_at(shooter_pos) == &shooter);
-    REQUIRE(g->critter_at(ally_pos) == &ally);
+    REQUIRE(critter_at(shooter_pos) == &shooter);
+    REQUIRE(critter_at(ally_pos) == &ally);
 
     // Verify they're friendly to each other (same faction)
     REQUIRE(shooter.attitude_to(ally) == Attitude::A_FRIENDLY);
@@ -449,12 +449,12 @@ TEST_CASE("friendly_monster_iff_respects_adjacent_player", "[projectile][monster
     auto& player = get_avatar();
     player.setpos(player_pos);
     player.set_body();
-    REQUIRE(g->critter_at(player_pos) == &player);
+    REQUIRE(critter_at(player_pos) == &player);
 
     // Create friendly monster
     monster& friendly_mon = spawn_test_monster("mon_zombie", monster_pos);
     friendly_mon.friendly = 1;
-    REQUIRE(g->critter_at(monster_pos) == &friendly_mon);
+    REQUIRE(critter_at(monster_pos) == &friendly_mon);
     REQUIRE(friendly_mon.friendly != 0);
 
     // Verify monster is friendly to player
@@ -463,7 +463,7 @@ TEST_CASE("friendly_monster_iff_respects_adjacent_player", "[projectile][monster
     // Create hostile monster directly behind player (in line of fire)
     monster& hostile = spawn_test_monster("mon_zombie_tough", hostile_pos);
     hostile.friendly = 0;
-    REQUIRE(g->critter_at(hostile_pos) == &hostile);
+    REQUIRE(critter_at(hostile_pos) == &hostile);
 
     // Attempt to find a hostile target - with player adjacent and in line of fire
     int boo_hoo = 0;

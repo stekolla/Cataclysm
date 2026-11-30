@@ -2560,6 +2560,9 @@ auto get_map() -> map&;
 /// Return the live player map, including when get_map() has a scoped override.
 auto get_player_map() -> map&;
 
+/// Return the live player map if a game has been created.
+auto get_player_map_if_available() -> map*;
+
 auto player_reality_bubble_origin() -> tripoint_abs_sm;
 auto reality_bubble_origin_from_player(const tripoint_abs_ms& player_pos, int reality_bubble_size)
     -> tripoint_abs_sm;

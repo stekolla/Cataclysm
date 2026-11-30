@@ -1,6 +1,7 @@
+#include "creature.h"
 #include "enums.h"
 #include "explosion.h"
-#include "game.h"
+#include "game/creature_lookup.h"
 #include "line.h"
 #include "map/map.h"
 #include "map_iterator.h"
@@ -127,7 +128,7 @@ void execute_shaped_attack(
     // Terrain will be shown damaged, but having it in unknown state would complicate timing the
     // animation
     for (const auto& [point, coverage] : final_coverage) {
-        Creature* critter = g->critter_at(point);
+        Creature* critter = critter_at(point);
         // Skip friendly creatures within 1 tile of attacker to prevent adjacent friendly fire in
         // AOE
         if (critter != nullptr && attacker.attitude_to(*critter) == Attitude::A_FRIENDLY

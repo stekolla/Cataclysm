@@ -4,7 +4,7 @@
 #include "creature.h"
 #include "field_type.h"
 #include "flag.h"
-#include "game.h"
+#include "game/creature_lookup.h"
 #include "item.h"
 #include "itype.h"
 #include "iuse_actor.h"
@@ -24,16 +24,17 @@ static const auto effect_crushed = efftype_id("crushed");
 namespace map_mutation_hooks {
 
 auto on_furniture_changed(const furniture_changed_options& options) -> void {
-    if (g == nullptr) { return; }
+    auto* const player_map = get_player_map_if_available();
+    if (player_map == nullptr) { return; }
 
-    auto& here = g->m;
+    auto& here = *player_map;
     if (here.get_bound_dimension() != options.dim_id) { return; }
 
     const auto local = abs_to_map_local(here, options.p);
     if (!here.inbounds(local)) { return; }
 
     if (options.old_furniture == f_rubble && options.new_furniture == f_null) {
-        if (auto* const critter = g->critter_at<Creature>(options.p)) {
+        if (auto* const critter = critter_at<Creature>(options.p)) {
             critter->remove_effect(effect_crushed);
         }
     }
@@ -42,9 +43,10 @@ auto on_furniture_changed(const furniture_changed_options& options) -> void {
 auto prepare_item_for_placement(const item_placement_options& options) -> bool {
     if (!options.item_to_place) { return false; }
 
-    if (g == nullptr) { return true; }
+    auto* const player_map = get_player_map_if_available();
+    if (player_map == nullptr) { return true; }
 
-    auto& here = g->m;
+    auto& here = *player_map;
     if (here.get_bound_dimension() != options.dim_id) { return true; }
 
     const auto local = abs_to_map_local(here, options.p);

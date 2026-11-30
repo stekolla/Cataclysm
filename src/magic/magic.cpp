@@ -18,7 +18,7 @@
 #include "event.h"
 #include "faction.h"
 #include "flag.h"
-#include "game.h"
+#include "game/creature_lookup.h"
 #include "generic_factory.h"
 #include "input.h"
 #include "inventory.h"
@@ -1122,7 +1122,7 @@ auto spell::is_valid_target(valid_target t) const -> bool { return type->valid_t
 
 auto spell::is_valid_target(const Creature& caster, const tripoint_bub_ms& p) const -> bool {
     bool valid = false;
-    if (Creature* const cr = g->critter_at<Creature>(p)) {
+    if (Creature* const cr = critter_at<Creature>(p)) {
         Attitude cr_att = cr->attitude_to(caster);
         valid = valid || (cr_att != Attitude::A_FRIENDLY && is_valid_target(target_hostile));
         valid = valid
@@ -1141,7 +1141,7 @@ auto spell::is_valid_effect_target(valid_target t) const -> bool { return type->
 auto spell::target_by_monster_id(const tripoint_bub_ms& p) const -> bool {
     if (type->targeted_monster_ids.empty()) { return true; }
     bool valid = false;
-    if (monster* const target = g->critter_at<monster>(p)) {
+    if (monster* const target = critter_at<monster>(p)) {
         if (type->targeted_monster_ids.contains(target->type->id)) { valid = true; }
     }
     return valid;
@@ -1343,9 +1343,9 @@ auto spell::effect_data() const -> std::string { return type->effect_str; }
 auto spell::summon_vehicle_id() const -> vproto_id { return vproto_id(type->effect_str); }
 
 auto spell::heal(const tripoint_bub_ms& target) const -> int {
-    monster* const mon = g->critter_at<monster>(target);
+    monster* const mon = critter_at<monster>(target);
     if (mon) { return mon->heal(-damage()); }
-    Character* const p = g->critter_at<Character>(target);
+    Character* const p = critter_at<Character>(target);
     if (p) {
         p->healall(-damage());
         return -damage();
@@ -2611,8 +2611,8 @@ void spell_events::notify(const cata::event& e) {
                  it != spell_cast.learn_spells.end(); ++it) {
                 std::string learn_spell_id = it->first;
                 int learn_at_level = it->second;
-                if (slvl >= learn_at_level && !g->u.magic->knows_spell(learn_spell_id)) {
-                    g->u.magic->learn_spell(learn_spell_id, g->u);
+                if (slvl >= learn_at_level && !get_avatar().magic->knows_spell(learn_spell_id)) {
+                    get_avatar().magic->learn_spell(learn_spell_id, get_avatar());
                     spell_type spell_learned = spell_factory.obj(spell_id(learn_spell_id));
                     add_msg(_("Your experience and knowledge in creating and manipulating magical "
                               "energies to cast %s have opened your eyes to new possibilities, you "

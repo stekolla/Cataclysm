@@ -1,7 +1,7 @@
 #include "../src/map/map.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
-#include "game.h"
+#include "game/creature_lookup.h"
 #include "map_helpers.h"
 #include "monster.h"
 #include "mtype.h"
@@ -101,7 +101,7 @@ TEST_CASE("vehicle_collision_with_hallucination_terminates", "[vehicle]") {
 
     auto& hallucination = spawn_test_monster("mon_chicken", hallucination_pos);
     hallucination.hallucination = true;
-    REQUIRE(g->critter_at<monster>(hallucination_pos, true) == &hallucination);
+    REQUIRE(critter_at<monster>(hallucination_pos, true) == &hallucination);
 
     veh_ptr->velocity = 5000;
     const auto ret = veh_ptr->part_collision(vehicle_part_collision_options{

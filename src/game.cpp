@@ -62,6 +62,7 @@
 #include "flag_trait.h"
 #include "fluid_grid.h"
 #include "fstream_utils.h"
+#include "game/creature_lookup.h"
 #include "game/savegame_format.h"
 #include "game_constants.h"
 #include "game_inventory.h"
@@ -6460,6 +6461,27 @@ template const Character* game::critter_at<Character>(const tripoint_abs_ms&, bo
 template Character* game::critter_at<Character>(const tripoint_abs_ms&, bool);
 template const Creature* game::critter_at<Creature>(const tripoint_abs_ms&, bool) const;
 template Creature* game::critter_at<Creature>(const tripoint_abs_ms&, bool);
+
+template <typename T> auto critter_at(const tripoint_bub_ms& p, bool allow_hallucination) -> T* {
+    return g->critter_at<T>(p, allow_hallucination);
+}
+
+template <typename T> auto critter_at(const tripoint_abs_ms& p, bool allow_hallucination) -> T* {
+    return g->critter_at<T>(p, allow_hallucination);
+}
+
+template auto critter_at<Creature>(const tripoint_bub_ms&, bool) -> Creature*;
+template auto critter_at<Character>(const tripoint_bub_ms&, bool) -> Character*;
+template auto critter_at<player>(const tripoint_bub_ms&, bool) -> player*;
+template auto critter_at<avatar>(const tripoint_bub_ms&, bool) -> avatar*;
+template auto critter_at<monster>(const tripoint_bub_ms&, bool) -> monster*;
+template auto critter_at<npc>(const tripoint_bub_ms&, bool) -> npc*;
+template auto critter_at<Creature>(const tripoint_abs_ms&, bool) -> Creature*;
+template auto critter_at<Character>(const tripoint_abs_ms&, bool) -> Character*;
+template auto critter_at<player>(const tripoint_abs_ms&, bool) -> player*;
+template auto critter_at<avatar>(const tripoint_abs_ms&, bool) -> avatar*;
+template auto critter_at<monster>(const tripoint_abs_ms&, bool) -> monster*;
+template auto critter_at<npc>(const tripoint_abs_ms&, bool) -> npc*;
 
 template <typename T> shared_ptr_fast<T> game::shared_from(const T& critter) {
     if (static_cast<const Creature*>(&critter) == static_cast<const Creature*>(&u)) {

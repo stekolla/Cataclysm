@@ -8,7 +8,7 @@
 #    include "color.h"
 #    include "creature.h"
 #    include "debug.h"
-#    include "game.h"
+#    include "game/creature_lookup.h"
 #    include "game_constants.h"
 #    include "int_id.h"
 #    include "map/lightmap.h"
@@ -503,7 +503,7 @@ void pixel_minimap::render_critters(const tripoint_bub_ms& center) {
 
             if (lighting == lit_level::DARK || lighting == lit_level::BLANK) { continue; }
 
-            const auto critter = g->critter_at(tripoint_bub_ms(p), true);
+            const auto critter = critter_at(tripoint_bub_ms(p), true);
 
             if (critter == nullptr || !get_avatar().sees(*critter)) { continue; }
 
@@ -521,7 +521,7 @@ void pixel_minimap::render_critters(const tripoint_bub_ms& center) {
 
 // the main call for drawing the pixel minimap to the screen
 void pixel_minimap::draw(const SDL_Rect& screen_rect, const tripoint_bub_ms& center) {
-    if (!g) { return; }
+    if (get_player_map_if_available() == nullptr) { return; }
 
     if (screen_rect.w <= 0 || screen_rect.h <= 0) { return; }
 

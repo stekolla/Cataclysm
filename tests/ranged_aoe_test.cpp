@@ -3,7 +3,7 @@
 #include "calendar.h"
 #include "catch/catch.hpp"
 #include "dispersion.h"
-#include "game.h"
+#include "game/creature_lookup.h"
 #include "itype.h"
 #include "map/field_type.h"
 #include "map_helpers.h"
@@ -52,7 +52,7 @@ static auto fire_shell_at_target(
     target.worn.clear();
     target.set_dodge_bonus(-100.0f);
     for (const auto& armor_id : armor_ids) { target.worn.push_back(item::spawn(armor_id)); }
-    REQUIRE(g->critter_at<avatar>(target_pos) != nullptr);
+    REQUIRE(critter_at<avatar>(target_pos) != nullptr);
 
     auto shooter = standard_npc("shooter", shooter_pos);
     shooter.set_skill_level(skill_gun, 10);
@@ -275,7 +275,7 @@ TEST_CASE(
     target.setpos(target_pos);
     target.worn.clear();
     target.set_dodge_bonus(-100.0f);
-    REQUIRE(g->critter_at<avatar>(target_pos) != nullptr);
+    REQUIRE(critter_at<avatar>(target_pos) != nullptr);
 
     auto shooter = standard_npc("shooter", shooter_pos);
     set_time(calendar::turn_zero + 12_hours);

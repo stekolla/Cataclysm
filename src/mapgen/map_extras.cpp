@@ -12,7 +12,7 @@
 #include "enum_conversions.h"
 #include "enums.h"
 #include "fungal_effects.h"
-#include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "generic_factory.h"
 #include "int_id.h"
@@ -985,7 +985,7 @@ static auto mx_portal(mapgen_constructor& m, const tripoint_abs_omt& /*abs_offse
         const auto mon_pos = random_point(points, [&](const point_omt_ms& p) {
             /// TODO: wrong: this checks for creatures on the main game map. Not within the map m.
             return !m.has_flag_ter(TFLAG_NO_FLOOR, p) && *portal_pos != p
-                && !g->critter_at(project_combine(m.get_abs_omt(), p));
+                && !critter_at(project_combine(m.get_abs_omt(), p));
         });
 
         // If we couldn't get a random location, we can't place a monster and we know that there are
