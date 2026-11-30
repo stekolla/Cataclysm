@@ -98,5 +98,11 @@
     "method": "json",
     "update_mapgen_id": "hub_research_eastern_workshop",
     "object": { "place_npcs": [ { "class": "hub_researcher_rao", "x": 10, "y": 13 } ] }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "hub_robotics_workshop",
+    "object": { "place_npcs": [ { "class": "hub_researcher_sokolov", "x": 8, "y": 14 } ] }
   }
 ]

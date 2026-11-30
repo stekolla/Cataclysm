@@ -1,0 +1,359 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_researcher_sokolov",
+    "name_unique": "Dr. Nadia Sokolov",
+    "gender": "female",
+    "class": "NC_SCIENTIST",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_SOKOLOV",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV",
+    "dynamic_line": "Nadia Sokolov.  I run the robotics workshop.  You brought back Prado's recorder.  That was enough to show me what his machine did when it stopped taking commands.",
+    "responses": [
+      { "text": "You worked with Prado?", "topic": "TALK_HUB_SOKOLOV_PRADO" },
+      { "text": "How does your controller work?", "topic": "TALK_HUB_SOKOLOV_CONTROLLER" },
+      { "text": "What field work do you need done?", "topic": "TALK_HUB_SOKOLOV_RESEARCH" },
+      { "text": "What equipment can I buy?", "topic": "TALK_HUB_SOKOLOV_STOCK" },
+      {
+        "text": "I have an assignment to report on.",
+        "topic": "TALK_MISSION_LIST_ASSIGNED",
+        "condition": { "not": "has_no_assigned_mission" }
+      },
+      { "text": "Goodbye.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_PRADO",
+    "dynamic_line": "We built the machine together.  Prado wanted it to protect people without someone watching over it.  I want the next one to listen when someone tells it to stop.",
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_CONTROLLER",
+    "dynamic_line": "Activate the controller and select Interrupt hostile robot.  Pick a visible hostile robot within ten tiles on your level.  It stops attacking for a few seconds.  The controller takes batteries.  If you want an ally instead, the IFF override takes longer and can fail.",
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_RESEARCH",
+    "dynamic_line": {
+      "u_has_var": "control",
+      "type": "dialogue",
+      "context": "hub_robotics",
+      "value": "complete",
+      "yes": "The module helped me fix how our robots take orders.  Now I need field tests at a few sites the Hub wants to use.",
+      "no": "First I need a working control module from a warehouse with a riot control bot inside.  Once we have that, we can test the prototypes at other sites."
+    },
+    "responses": [
+      {
+        "text": "I'll recover the control module.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_CONTROL" } },
+            { "not": { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        },
+        "topic": "TALK_HUB_SOKOLOV_CONTROL_ACCEPTED",
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_CONTROL" }
+      },
+      {
+        "text": "I'll clear the salvage site for the bodyguard trial.",
+        "topic": "TALK_HUB_SOKOLOV_BODYGUARD_ACCEPTED",
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
+            {
+              "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+            }
+          ]
+        },
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" }
+      },
+      {
+        "text": "I'll recover the field recorder for the recon trial.",
+        "topic": "TALK_HUB_SOKOLOV_RECON_ACCEPTED",
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_RECON" } },
+            { "not": { "u_has_var": "recon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        },
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_RECON" }
+      },
+      {
+        "text": "I'll clear the warehouse for the laser TALON trial.",
+        "topic": "TALK_HUB_SOKOLOV_TALON_ACCEPTED",
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
+            { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        },
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_TALON" }
+      },
+      {
+        "text": "I'll clear the site with the fast-moving dead.",
+        "topic": "TALK_HUB_SOKOLOV_ASSAULT_ACCEPTED",
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            {
+              "u_has_var": "beyond_our_engineering",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete"
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
+            { "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        },
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_ASSAULT" }
+      },
+      {
+        "text": "I'll clear the larger warehouse for the self-repair trial.",
+        "topic": "TALK_HUB_SOKOLOV_REGEN_ACCEPTED",
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            {
+              "u_has_var": "indefinite_regeneration",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete"
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_REGEN" } },
+            { "not": { "u_has_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        },
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_REGEN" }
+      },
+      {
+        "text": "I'll clear the close-quarters site for the discharge trial.",
+        "topic": "TALK_HUB_SOKOLOV_ELECTRIC_ACCEPTED",
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
+            { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        },
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" }
+      },
+      { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_CONTROL_ACCEPTED",
+    "dynamic_line": "Here's a charged controller.  Activate it, select Interrupt hostile robot, and pick the bot when you can see it within ten tiles.  You'll have a few seconds to move.  I need the module, not a dead robot.  Keep the controller when you get back.",
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ROBOTICS_CONTROL",
+    "name": { "str": "Command and Control" },
+    "description": "Recover the control module from the marked warehouse and bring it to Dr. Sokolov at Hub 01.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_robotics_control_module",
+    "difficulty": 3,
+    "value": 500,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "warehouse", "om_special": "warehouse", "reveal_radius": 1, "z": 0 },
+      "update_mapgen": {
+        "set": [ { "point": "terrain", "id": "t_door_c", "x": 4, "y": 2 } ],
+        "place_item": [ { "item": "hub_robotics_control_module", "x": 8, "y": 11 } ],
+        "place_monster": [ { "monster": "mon_riotbot", "x": 8, "y": 9 } ]
+      },
+      "effect": { "u_buy_item": "hub_robotics_controller" }
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 3 },
+        { "u_add_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Recover a robot control module.",
+      "offer": "Bring back the control module from the warehouse.",
+      "accepted": "Use the controller to interrupt the robot if it blocks your route.",
+      "rejected": "Let me know if you change your mind.",
+      "advice": "You don't need to destroy the bot.  Just bring back the module.",
+      "inquire": "Did you find the control module?",
+      "success": "Now we can compare a working control module with what Prado recorded.  Here's your pay.",
+      "failure": "I'll look for another module."
+    }
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_STOCK",
+    "dynamic_line": "I sell replacements for experiments in the field and equipment we've finished testing.",
+    "responses": [
+      {
+        "text": "I'll buy a controller for $30.",
+        "topic": "TALK_HUB_SOKOLOV_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_CONTROL" },
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_robotics_controller", "cost": 3000 }
+      },
+      {
+        "text": "I'll buy a bodyguard android for $250.",
+        "topic": "TALK_HUB_SOKOLOV_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" },
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_bodyguard", "cost": 25000 }
+      },
+      {
+        "text": "I'll buy a recon drone for $100.",
+        "topic": "TALK_HUB_SOKOLOV_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_RECON" },
+            { "u_has_var": "recon", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_recon", "cost": 10000 }
+      },
+      {
+        "text": "I'll buy a laser TALON for $250.",
+        "topic": "TALK_HUB_SOKOLOV_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" },
+            { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_talon", "cost": 25000 }
+      },
+      {
+        "text": "I'll buy sixty TALON power cells for $10.",
+        "topic": "TALK_HUB_SOKOLOV_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" },
+            { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_talon_cell", "count": 60, "cost": 1000 }
+      },
+      {
+        "text": "I'll buy an assault android for $300.",
+        "topic": "TALK_HUB_SOKOLOV_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" },
+            { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_assault", "cost": 30000 }
+      },
+      {
+        "text": "I'll buy a self-repair android for $300.",
+        "topic": "TALK_HUB_SOKOLOV_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_REGEN" },
+            { "u_has_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_regenerative", "cost": 30000 }
+      },
+      {
+        "text": "I'll buy a discharge android for $300.",
+        "topic": "TALK_HUB_SOKOLOV_STOCK",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" },
+            { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+          ]
+        },
+        "effect": { "u_buy_item": "hub_electric", "cost": 30000 }
+      },
+      { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_BODYGUARD_ACCEPTED",
+    "dynamic_line": "Here's the heavy android.  Activate it and pick the square beside you where you want it to stand.  Examine it to change its orders or deactivate it and pick it up.  Let its armor take the first few hits if you want to test it.  Clear the marked dead however you like, and keep the android.",
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_RECON_ACCEPTED",
+    "dynamic_line": "Activate the drone beside you and carry this receiver.  When the drone sees a hostile creature, it can mark it for you even if you can't see it yourself.  It doesn't show the rooms or let you fly it by hand.  Examine it to give orders or pack it up.  Bring back the recorder; you can keep the drone.",
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_TALON_ACCEPTED",
+    "dynamic_line": "Here's the TALON and a set of power cells.  Keep the cells in your inventory when you activate it.  Give it a clear line of fire and don't step in front of it.  To reload, deactivate it, collect the unused cells, and deploy it with fresh ones.  You only need to clear the marked dead.  The TALON is yours.",
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_ASSAULT_ACCEPTED",
+    "dynamic_line": "Voss's control-system work helped us build faster joints.  Activate the android beside you.  It can close on runners, but it doesn't have the bodyguard's armor.  Examine it for orders or to pack it up.  Clear the marked dead by any means.  Keep the android.",
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_REGEN_ACCEPTED",
+    "dynamic_line": "Okafor's findings helped us make joints that seal up after a hit.  Activate the android beside you and give it time between fights if it takes damage.  It only repairs itself while active.  Examine it for orders or to pack it up.  Clear both groups; you can keep the android.",
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_ELECTRIC_ACCEPTED",
+    "dynamic_line": "Rao helped us route the discharge through pads on the arms.  The current goes into what it hits, not into the room.  Activate the android beside you and examine it to give orders or pack it up.  Clear the marked dead however you want.  Keep the android.",
+    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
+  },
+  {
+    "type": "TOOL",
+    "id": "hub_robotics_controller",
+    "name": { "str": "Hub 01 robot controller" },
+    "description": "A portable controller that can briefly interrupt hostile robots or run the slower HackPRO override.",
+    "symbol": ";",
+    "color": "light_gray",
+    "material": [ "plastic", "steel" ],
+    "weight": "500 g",
+    "volume": "500 ml",
+    "price": "30 USD",
+    "ammo": [ "battery" ],
+    "max_charges": 100,
+    "initial_charges": 100,
+    "charges_per_use": 20,
+    "flags": [ "DRONE_CAM" ],
+    "use_action": "ROBOTCONTROL"
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_robotics_control_module",
+    "name": { "str": "robot control module" },
+    "description": "A working industrial robot controller requested by Dr. Sokolov.",
+    "symbol": ";",
+    "color": "light_gray",
+    "material": [ "plastic", "steel" ],
+    "weight": "400 g",
+    "volume": "500 ml",
+    "price": "10 USD"
+  }
+]

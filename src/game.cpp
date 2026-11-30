@@ -356,6 +356,7 @@ static const efftype_id effect_onfire("onfire");
 static const efftype_id effect_pacified("pacified");
 static const efftype_id effect_pet("pet");
 static const efftype_id effect_ridden("ridden");
+static const efftype_id effect_robot_shutdown("robot_shutdown");
 static const efftype_id effect_riding("riding");
 static const efftype_id effect_sleep("sleep");
 static const efftype_id effect_stunned("stunned");
@@ -6295,6 +6296,11 @@ void game::monmove(const monster_activity_ai_mode mode, activity_monmove_cache* 
         for (const auto& entry : eligible) {
             monster& critter = *entry.second;
             if (critter.is_dead()) { continue; }
+            if (critter.has_effect(effect_robot_shutdown)) {
+                critter.moves = 0;
+                check_bio_alarm(critter);
+                continue;
+            }
             ++monmove_executed_eligible;
             if (has_creature_do_turn_hooks || has_monster_do_turn_hooks) {
                 ZoneScopedN("monmove_turn_hooks");

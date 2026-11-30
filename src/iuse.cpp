@@ -5359,21 +5359,32 @@ int iuse::robotcontrol(player* p, item* it, bool, const tripoint_bub_ms&) {
         return 0;
     }
 
-    int choice = uilist(
-        _("Welcome to hackPRO!:"),
-        {_("Prepare IFF protocol override"), _("Set friendly robots to passive mode"),
-         _("Set friendly robots to combat mode")});
+    const auto has_shutdown = it->typeId() == itype_id("hub_robotics_controller");
+    auto options = std::vector<std::string>{
+        _("Prepare IFF protocol override"), _("Set friendly robots to passive mode"),
+        _("Set friendly robots to combat mode")};
+    if (has_shutdown) { options.push_back(_("Interrupt hostile robot")); }
+    const auto choice = uilist(_("Welcome to hackPRO!:"), options);
     switch (choice) {
-        case 0: { // attempt to make a robot friendly
+        case 0:
+        case 3: {
+            const auto shutdown = choice == 3;
             uilist pick_robot;
-            pick_robot.text = _("Choose an endpoint to hack.");
+            pick_robot.text =
+                shutdown ? _("Choose a visible robot to interrupt.")
+                         : _("Choose an endpoint to hack.");
             // Build a list of all unfriendly robots in range.
             // TODO: change into vector<Creature*>
             std::vector<shared_ptr_fast<monster>> mons;
             std::vector<tripoint_bub_ms> locations;
             int entry_num = 0;
             for (const monster& candidate : g->all_monsters()) {
-                if (robotcontrol_can_target(p, candidate)) {
+                if (robotcontrol_can_target(p, candidate)
+                    && (!shutdown
+                        || (!candidate.is_hallucination()
+                            && (candidate.type->in_species(species_id("ROBOT"))
+                                || candidate.type->in_species(species_id("ROBOT_FLYING")))
+                            && candidate.bub_pos().z() == p->bub_pos().z() && p->sees(candidate)))) {
                     mons.push_back(g->shared_from(candidate));
                     pick_robot.addentry(entry_num++, true, MENU_AUTOASSIGN, candidate.name());
                     tripoint_bub_ms seen_loc;
@@ -5388,17 +5399,23 @@ int iuse::robotcontrol(player* p, item* it, bool, const tripoint_bub_ms&) {
             }
             if (mons.empty()) {
                 p->add_msg_if_player(m_info, _("No enemy robots in range."));
-                return it->type->charges_to_use();
+                return shutdown ? 0 : it->type->charges_to_use();
             }
             pointmenu_cb callback(locations);
             pick_robot.callback = &callback;
             pick_robot.query();
             if (pick_robot.ret < 0 || static_cast<size_t>(pick_robot.ret) >= mons.size()) {
                 p->add_msg_if_player(m_info, _("Never mind"));
-                return it->type->charges_to_use();
+                return shutdown ? 0 : it->type->charges_to_use();
             }
             const size_t mondex = pick_robot.ret;
             shared_ptr_fast<monster> z = mons[mondex];
+            if (shutdown) {
+                z->add_effect(efftype_id("robot_shutdown"), 4_turns);
+                p->mod_moves(-100);
+                p->add_msg_if_player(_("You interrupt the %s's controls."), z->name());
+                return it->type->charges_to_use();
+            }
             p->add_msg_if_player(_("You start reprogramming the %s into an ally."), z->name());
 
             /** @EFFECT_INT speeds up hacking preperation */

@@ -1,0 +1,252 @@
+[
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ROBOTICS_BODYGUARD",
+    "name": { "str": "A Better Bodyguard" },
+    "description": "Clear the marked dead from the salvage warehouse and report to Dr. Sokolov.",
+    "goal": "MGOAL_KILL_MONSTERS",
+    "monster_kill_goal": 0,
+    "difficulty": 3,
+    "value": 500,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "abandonedwarehouse", "z": 0, "reveal_radius": 1 },
+      "update_mapgen": {
+        "place_monster": [
+          { "monster": "mon_zombie", "x": 13, "y": 7, "target": true },
+          { "monster": "mon_zombie", "x": 16, "y": 10, "target": true },
+          { "monster": "mon_zombie_tough", "x": 13, "y": 12, "target": true }
+        ]
+      },
+      "effect": { "u_buy_item": "hub_bodyguard" }
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 4 },
+        { "u_add_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Clear a warehouse for salvage.",
+      "offer": "Clear the marked dead so my team can bring back the parts.",
+      "accepted": "The bodyguard is yours to keep.",
+      "rejected": "The parts can wait.",
+      "advice": "There's room on the warehouse floor to fight behind the android.",
+      "inquire": "Is the salvage site clear?",
+      "success": "We can start bringing the parts back.  Now I've got a chassis for some of the other labs' ideas.",
+      "failure": "I'll tell my team to stay away."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ROBOTICS_RECON",
+    "name": { "str": "Eyes in the Dark" },
+    "description": "Recover the field recorder from the marked warehouse and bring it to Dr. Sokolov.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_recon_recorder",
+    "difficulty": 3,
+    "value": 500,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "abandonedwarehouse_4", "z": 0, "reveal_radius": 1 },
+      "update_mapgen": {
+        "place_item": [ { "item": "hub_recon_recorder", "x": 11, "y": 13 } ],
+        "place_monster": [ { "monster": "mon_zombie", "x": 10, "y": 8 }, { "monster": "mon_zombie", "x": 17, "y": 11 } ]
+      },
+      "effect": [ { "u_buy_item": "hub_recon" }, { "u_buy_item": "hub_recon_receiver" } ]
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 4 },
+        { "u_add_var": "recon", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Recover a recorder left by a field team.",
+      "offer": "Find the recorder we left inside the warehouse.  You don't need to clear the building.",
+      "accepted": "Carry the receiver when you want to see the drone's marks.",
+      "rejected": "It will keep.",
+      "advice": "The drone marks creatures it can see, not rooms or items.",
+      "inquire": "Did you find the recorder?",
+      "success": "The field logs are intact.  I can use them to improve the next batch of drones.",
+      "failure": "We'll work from what the team remembered."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ROBOTICS_TALON",
+    "name": { "str": "Force Projection" },
+    "description": "Clear the marked dead from the supply warehouse and report to Dr. Sokolov.",
+    "goal": "MGOAL_KILL_MONSTERS",
+    "monster_kill_goal": 0,
+    "difficulty": 4,
+    "value": 700,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "abandonedwarehouse_1", "z": 0, "reveal_radius": 1 },
+      "update_mapgen": {
+        "place_monster": [
+          { "monster": "mon_zombie", "x": 11, "y": 8, "target": true },
+          { "monster": "mon_zombie", "x": 16, "y": 8, "target": true },
+          { "monster": "mon_zombie_tough", "x": 13, "y": 10, "target": true }
+        ]
+      },
+      "effect": [ { "u_buy_item": "hub_talon" }, { "u_buy_item": "hub_talon_cell", "count": 60 } ]
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 4 },
+        { "u_add_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Secure a warehouse that holds supplies for the Hub.",
+      "offer": "Clear the marked dead out of the supply warehouse.",
+      "accepted": "Carry the power cells when you deploy the TALON.",
+      "rejected": "I'll tell the supply team to hold back.",
+      "advice": "Leave the TALON a clear field of fire.",
+      "inquire": "Can the supply team go in?",
+      "success": "I'll send the supply team.  We can build more TALONs now.",
+      "failure": "We'll look elsewhere for supplies."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ROBOTICS_ASSAULT",
+    "name": { "str": "Beyond the Human Form" },
+    "description": "Eliminate the marked fast-moving dead and report to Dr. Sokolov.",
+    "goal": "MGOAL_KILL_MONSTERS",
+    "monster_kill_goal": 0,
+    "difficulty": 4,
+    "value": 800,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "abandonedwarehouse_2", "z": 0, "reveal_radius": 1 },
+      "update_mapgen": {
+        "place_monster": [
+          { "monster": "mon_zombie_runner", "x": 8, "y": 8, "target": true },
+          { "monster": "mon_zombie_runner", "x": 12, "y": 9, "target": true },
+          { "monster": "mon_zombie_dog", "x": 14, "y": 11, "target": true }
+        ]
+      },
+      "effect": { "u_buy_item": "hub_assault" }
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 5 },
+        { "u_add_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Clear out a group of fast-moving dead.",
+      "offer": "Clear the marked runners and the dog from the site.",
+      "accepted": "The new android is fast, but it's not a shield.",
+      "rejected": "I'll keep working on the joints.",
+      "advice": "The site has room to spread out.  Don't let the dead surround you.",
+      "inquire": "Did you clear the site?",
+      "success": "Good.  I'll tell Voss we've got a field-ready chassis.",
+      "failure": "I'll have to leave that site alone."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ROBOTICS_REGEN",
+    "name": { "str": "Self-Sustaining Systems" },
+    "description": "Clear both groups of marked dead at the warehouse and report to Dr. Sokolov.",
+    "goal": "MGOAL_KILL_MONSTERS",
+    "monster_kill_goal": 0,
+    "difficulty": 5,
+    "value": 900,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "abandonedwarehouse_3", "z": 0, "reveal_radius": 1 },
+      "update_mapgen": {
+        "place_monster": [
+          { "monster": "mon_zombie", "x": 15, "y": 9, "target": true },
+          { "monster": "mon_zombie_tough", "x": 16, "y": 10, "target": true },
+          { "monster": "mon_zombie", "x": 7, "y": 14, "target": true },
+          { "monster": "mon_zombie", "x": 9, "y": 14, "target": true },
+          { "monster": "mon_zombie_tough", "x": 14, "y": 14, "target": true }
+        ]
+      },
+      "effect": { "u_buy_item": "hub_regenerative" }
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 5 },
+        { "u_add_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Clear two groups of dead from a warehouse.",
+      "offer": "There are dead on both sides of the warehouse.  Clear both groups.",
+      "accepted": "Keep the android active if you want it to mend.",
+      "rejected": "I'll tell the salvage team to wait.",
+      "advice": "Handle one group at a time if you can.",
+      "inquire": "Are both groups down?",
+      "success": "I'll let the salvage team in.  Okafor and I can finish the next batch of joints.",
+      "failure": "We'll leave the warehouse alone for now."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ROBOTICS_ELECTRIC",
+    "name": { "str": "Controlled Discharge" },
+    "description": "Clear the marked dead from the military surplus store and report to Dr. Sokolov.",
+    "goal": "MGOAL_KILL_MONSTERS",
+    "monster_kill_goal": 0,
+    "difficulty": 4,
+    "value": 800,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "mil_surplus", "om_terrain_match_type": "TYPE", "z": 0, "reveal_radius": 1 },
+      "update_mapgen": {
+        "place_monster": [
+          { "monster": "mon_zombie", "x": 11, "y": 11, "target": true },
+          { "monster": "mon_zombie", "x": 13, "y": 14, "target": true },
+          { "monster": "mon_zombie_tough", "x": 17, "y": 16, "target": true }
+        ]
+      },
+      "effect": { "u_buy_item": "hub_electric" }
+    },
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 5 },
+        { "u_add_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Clear the dead from a surplus store.",
+      "offer": "The dead are among the shelves at the surplus store.  Clear the marked group.",
+      "accepted": "The android discharges only on contact.",
+      "rejected": "I won't send anyone in.",
+      "advice": "Stay out of the android's way in the narrow aisles.",
+      "inquire": "Is the surplus store clear?",
+      "success": "I'll tell Rao we've finished the field trial.",
+      "failure": "I'll keep the other units in the workshop."
+    }
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_recon_recorder",
+    "name": { "str": "Hub 01 field recorder" },
+    "description": "A recorder a Hub 01 team left behind in a warehouse.",
+    "symbol": ";",
+    "color": "light_gray",
+    "material": [ "plastic", "steel" ],
+    "weight": "500 g",
+    "volume": "500 ml"
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_recon_receiver",
+    "name": { "str": "Hub 01 drone receiver" },
+    "description": "A passive receiver that displays targets marked by a friendly drone.  Carry it to see the marks.",
+    "symbol": ";",
+    "color": "light_gray",
+    "material": [ "plastic", "steel" ],
+    "weight": "250 g",
+    "volume": "250 ml",
+    "flags": [ "DRONE_CAM" ]
+  }
+]

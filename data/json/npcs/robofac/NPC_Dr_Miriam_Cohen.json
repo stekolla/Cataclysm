@@ -73,6 +73,11 @@
     "responses": [
       { "text": "What does Hub 01 do?", "topic": "TALK_HUB_COHEN_PURPOSE" },
       {
+        "text": "Who handles robotics?",
+        "reply": "Dr. Nadia Sokolov.  You'll find her in the eastern workshop on the research level, at minus four.  She wants to talk to you about Prado's recorder.",
+        "condition": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
+      },
+      {
         "text": "I have an assignment to report on.",
         "topic": "TALK_MISSION_LIST_ASSIGNED",
         "condition": { "not": "has_no_assigned_mission" }

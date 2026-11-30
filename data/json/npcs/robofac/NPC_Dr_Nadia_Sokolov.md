@@ -1,5 +1,11 @@
 # Dr. Nadia Sokolov — Head of Robotics
 
+The initial in-game assignment, _Command and Control_, becomes available after _Light Retrieval_. Sokolov works in the eastern workshop on the research level. The controller's interruption works on visible hostile electronic robots within ten tiles on the same level. It does not convert them or affect friendly robots. — Head of Robotics
+
+Completing the controller trial opens the bodyguard, reconnaissance, and TALON assignments independently. The bodyguard trial and the corresponding xenoscience investigation unlock each of the three hybrid androids. Sokolov sells replacements during active trials and keeps completed prototypes in her stock.
+
+Activate an inactive prototype to deploy it and examine the robot to give orders or recover it. Pack robots up before traveling if you need to guarantee they come with you. The recon receiver shows creatures marked by the drone, not terrain or a camera view. The TALON takes power cells on deployment and drops unused cells when deactivated; pick them up before redeploying. — Head of Robotics
+
 ## Overview
 
 - **Role:** Lead of Hub 01's applied robotics research program.

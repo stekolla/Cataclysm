@@ -220,6 +220,12 @@
   },
   {
     "type": "effect_type",
+    "id": "robot_shutdown",
+    "name": [ "Control interruption" ],
+    "desc": [ "This robot cannot act while its controls are interrupted." ]
+  },
+  {
+    "type": "effect_type",
     "id": "has_bag",
     "name": [ "Has Bag" ],
     "desc": [ "AI tag used for critters holding your bags.  This is a bug if you have it." ],

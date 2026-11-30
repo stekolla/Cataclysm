@@ -1,0 +1,99 @@
+[
+  {
+    "type": "MONSTER",
+    "id": "mon_hub_bodyguard",
+    "copy-from": "mon_robofac_prototype",
+    "name": { "str": "Hub 01 bodyguard android" },
+    "description": "A heavy android with overlapping armor plates built to hold a close-range line.",
+    "hp": 145,
+    "speed": 90,
+    "attack_cost": 110,
+    "armor_cut": 24,
+    "armor_bullet": 20,
+    "path_settings": { "max_dist": 20 },
+    "revert_to_itype": "hub_bodyguard",
+    "special_attacks": [  ],
+    "death_drops": {  },
+    "delete": { "flags": [ "BASHES" ] }
+  },
+  {
+    "type": "MONSTER",
+    "id": "mon_hub_assault",
+    "copy-from": "mon_hub_bodyguard",
+    "name": { "str": "Hub 01 assault android" },
+    "description": "A light android whose articulated legs can quickly close on a moving target.",
+    "hp": 95,
+    "speed": 145,
+    "attack_cost": 80,
+    "armor_bash": 8,
+    "armor_cut": 12,
+    "armor_bullet": 8,
+    "revert_to_itype": "hub_assault"
+  },
+  {
+    "type": "MONSTER",
+    "id": "mon_hub_regenerative",
+    "copy-from": "mon_hub_bodyguard",
+    "name": { "str": "Hub 01 self-repair android" },
+    "description": "An android with flexible joint coverings.  The coverings slowly close over cuts during operation.",
+    "hp": 115,
+    "armor_bash": 8,
+    "armor_cut": 12,
+    "armor_bullet": 8,
+    "regenerates": 1,
+    "revert_to_itype": "hub_regenerative"
+  },
+  {
+    "type": "MONSTER",
+    "id": "mon_hub_electric",
+    "copy-from": "mon_hub_bodyguard",
+    "name": { "str": "Hub 01 discharge android" },
+    "description": "An android with insulated contact pads on its arms.  Only a direct strike closes the discharge circuit.",
+    "hp": 110,
+    "armor_bash": 9,
+    "armor_cut": 16,
+    "armor_bullet": 10,
+    "melee_cut": 0,
+    "melee_dice": 2,
+    "melee_damage": [ { "damage_type": "electric", "amount": 12 } ],
+    "revert_to_itype": "hub_electric"
+  },
+  {
+    "type": "MONSTER",
+    "id": "mon_hub_recon",
+    "copy-from": "mon_eyebot",
+    "name": { "str": "Hub 01 reconnaissance drone" },
+    "description": "A small flying drone with a low-light camera and no weapons.",
+    "vision_night": 12,
+    "path_settings": { "max_dist": 20 },
+    "revert_to_itype": "hub_recon",
+    "special_attacks": [ [ "PHOTOGRAPH", 10 ] ],
+    "death_drops": {  },
+    "delete": { "flags": [ "POLICE_EYEBOT" ] }
+  },
+  {
+    "type": "MONSTER",
+    "id": "mon_hub_talon",
+    "copy-from": "mon_secubot",
+    "name": { "str": "Hub 01 laser TALON" },
+    "description": "A tracked support robot with a battery-fed laser mounted above its sensor array.",
+    "speed": 75,
+    "path_settings": { "max_dist": 20 },
+    "revert_to_itype": "hub_talon",
+    "starting_ammo": { "hub_talon_cell": 60 },
+    "special_attacks": [
+      {
+        "type": "gun",
+        "cooldown": 3,
+        "move_cost": 120,
+        "gun_type": "hub_talon_laser",
+        "ammo_type": "hub_talon_cell",
+        "fake_skills": [ [ "gun", 4 ], [ "rifle", 4 ] ],
+        "ranges": [ [ 2, 15, "DEFAULT" ] ],
+        "require_targeting_monster": true,
+        "targeting_cost": 100,
+        "no_ammo_sound": "a low battery beep"
+      }
+    ]
+  }
+]

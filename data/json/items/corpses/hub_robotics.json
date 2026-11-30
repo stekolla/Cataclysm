@@ -1,0 +1,126 @@
+[
+  {
+    "type": "TOOL",
+    "id": "hub_bodyguard",
+    "name": { "str": "inactive Hub 01 bodyguard android" },
+    "description": "A folded heavy android.  Activate it to deploy it nearby.  Examine it again to recover it.",
+    "weight": "70 kg",
+    "volume": "50 L",
+    "price": "250 USD",
+    "material": [ "steel" ],
+    "symbol": ";",
+    "color": "light_gray",
+    "flags": [ "SPAWN_FRIENDLY" ],
+    "use_action": { "type": "place_monster", "monster_id": "mon_hub_bodyguard", "is_pet": true, "moves": 100 }
+  },
+  {
+    "type": "TOOL",
+    "id": "hub_assault",
+    "copy-from": "hub_bodyguard",
+    "name": { "str": "inactive Hub 01 assault android" },
+    "description": "A light android built to intercept fast targets.  Activate it to deploy it nearby.",
+    "weight": "45 kg",
+    "volume": "40 L",
+    "price": "300 USD",
+    "use_action": { "type": "place_monster", "monster_id": "mon_hub_assault", "is_pet": true, "moves": 100 }
+  },
+  {
+    "type": "TOOL",
+    "id": "hub_regenerative",
+    "copy-from": "hub_bodyguard",
+    "name": { "str": "inactive Hub 01 self-repair android" },
+    "description": "A lightly armored android that slowly heals itself while active.  Activate it to deploy it nearby.",
+    "price": "300 USD",
+    "use_action": { "type": "place_monster", "monster_id": "mon_hub_regenerative", "is_pet": true, "moves": 100 }
+  },
+  {
+    "type": "TOOL",
+    "id": "hub_electric",
+    "copy-from": "hub_bodyguard",
+    "name": { "str": "inactive Hub 01 discharge android" },
+    "description": "An android that delivers electrical shocks on contact.  Activate it to deploy it nearby.",
+    "price": "300 USD",
+    "use_action": { "type": "place_monster", "monster_id": "mon_hub_electric", "is_pet": true, "moves": 100 }
+  },
+  {
+    "type": "TOOL",
+    "id": "hub_recon",
+    "copy-from": "bot_eyebot",
+    "name": { "str": "inactive Hub 01 reconnaissance drone" },
+    "description": "A camera drone that marks hostile creatures for a drone-capable receiver.  Activate it nearby, then use a receiver such as Sokolov's controller to see its marks.",
+    "price": "100 USD",
+    "flags": [ "SPAWN_FRIENDLY" ],
+    "use_action": { "type": "place_monster", "monster_id": "mon_hub_recon", "is_pet": true, "moves": 100 }
+  },
+  {
+    "type": "TOOL",
+    "id": "hub_talon",
+    "copy-from": "hub_bodyguard",
+    "name": { "str": "inactive Hub 01 laser TALON" },
+    "description": "A tracked robot with a battery-fed laser.  It draws TALON cells from your inventory when you deploy it.  Recover it and pick up the unused cells before redeploying.",
+    "weight": "41 kg",
+    "volume": "50 L",
+    "price": "250 USD",
+    "use_action": { "type": "place_monster", "monster_id": "mon_hub_talon", "is_pet": true, "moves": 100 }
+  },
+  {
+    "type": "GENERIC",
+    "id": "broken_hub_bodyguard",
+    "copy-from": "broken_robofac_prototype",
+    "name": { "str": "wrecked Hub 01 bodyguard" },
+    "description": "A damaged chassis that cannot be deployed again."
+  },
+  {
+    "type": "GENERIC",
+    "id": "broken_hub_assault",
+    "copy-from": "broken_hub_bodyguard",
+    "name": { "str": "wrecked Hub 01 assault android" }
+  },
+  {
+    "type": "GENERIC",
+    "id": "broken_hub_regenerative",
+    "copy-from": "broken_hub_bodyguard",
+    "name": { "str": "wrecked Hub 01 self-repair android" }
+  },
+  {
+    "type": "GENERIC",
+    "id": "broken_hub_electric",
+    "copy-from": "broken_hub_bodyguard",
+    "name": { "str": "wrecked Hub 01 discharge android" }
+  },
+  {
+    "type": "GENERIC",
+    "id": "broken_hub_recon",
+    "copy-from": "broken_eyebot",
+    "name": { "str": "wrecked Hub 01 recon drone" }
+  },
+  {
+    "type": "GENERIC",
+    "id": "broken_hub_talon",
+    "copy-from": "broken_secubot",
+    "name": { "str": "wrecked Hub 01 laser TALON" }
+  },
+  {
+    "type": "AMMO",
+    "id": "hub_talon_cell",
+    "copy-from": "battery",
+    "name": { "str": "TALON power cell" },
+    "description": "A removable power cell for the Hub 01 laser TALON.  Each cell provides one shot.",
+    "count": 1,
+    "price": "25 cent",
+    "price_postapoc": "15 cent",
+    "delete": { "flags": [ "NO_DROP", "TRADER_AVOID" ] }
+  },
+  {
+    "type": "GUN",
+    "id": "hub_talon_laser",
+    "copy-from": "laser_rifle",
+    "name": { "str": "TALON laser emitter" },
+    "description": "An integrated laser emitter for the Hub 01 TALON.",
+    "ammo": [ "battery" ],
+    "clip_size": 60,
+    "ups_charges": 0,
+    "modes": [ [ "DEFAULT", "semi", 1 ] ],
+    "ammo_effects": [ "LASER" ]
+  }
+]
