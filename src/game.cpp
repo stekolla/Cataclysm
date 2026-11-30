@@ -444,7 +444,7 @@ static void achievement_attained(const achievement* a) {
 game::game()
     : map_ptr(1),
       liveview(*liveview_ptr),
-      scent_ptr(*this, *map_ptr),
+      scent_ptr(*u_ptr, *map_ptr),
       achievements_tracker_ptr(*stats_tracker_ptr, *kill_tracker_ptr, achievement_attained),
       m(*map_ptr),
       u(*u_ptr),

@@ -14,7 +14,7 @@
 
 static constexpr int SCENT_MAP_Z_REACH = 1;
 
-class game;
+class avatar;
 class map;
 class JsonObject;
 
@@ -41,7 +41,7 @@ protected:
     std::optional<tripoint_bub_ms> player_last_position;
     time_point player_last_moved = calendar::before_time_starts;
 
-    const game& gm;
+    const avatar& player_;
     map& m_;
 
     // Per-dimension sets of absolute submap positions that currently have at least
@@ -51,7 +51,7 @@ protected:
     std::map<dimension_id, std::set<tripoint_abs_sm>> scent_submaps_;
 
 public:
-    scent_map(const game& g, map& m): gm(g), m_(m) {}
+    scent_map(const avatar& player, map& m): player_(player), m_(m) {}
 
     void deserialize(const std::string& data, bool is_type = false);
     std::string serialize(bool is_type = false) const;

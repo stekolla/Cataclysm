@@ -6,7 +6,6 @@
 #include "coordinates.h"
 #include "crafting.h"
 #include "enums.h"
-#include "game.h" // Just for get_convection_temperature(), TODO: Remove
 #include "item.h"
 #include "itype.h"
 #include "map_helpers.h"

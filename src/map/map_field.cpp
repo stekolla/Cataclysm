@@ -15,7 +15,6 @@
 #include "field_type.h"
 #include "fire.h"
 #include "fungal_effects.h"
-#include "game.h"
 #include "game_constants.h"
 #include "int_id.h"
 #include "item.h"

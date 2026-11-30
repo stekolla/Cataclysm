@@ -1305,14 +1305,6 @@ public:
     void remove_fake_item(item* it);
 };
 
-// Returns temperature modifier from direct heat radiation of nearby sources
-// @param location Location affected by heat sources
-// @param direct forces return of heat intensity (and not temperature modifier) of
-// adjacent hottest heat source
-int get_heat_radiation(const tripoint_bub_ms& location, bool direct);
-// Returns temperature modifier from hot air fields of given location
-int get_convection_temperature(const tripoint_bub_ms& location);
-
 namespace cata_event_dispatch {
 // Constructs and dispatches an avatar movement event with the necessary parameters
 // @param u The avatar moving

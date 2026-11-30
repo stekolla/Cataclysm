@@ -1,13 +1,13 @@
 #include "scent_map.h"
 
 #include "assign.h"
+#include "avatar.h"
 #include "cached_options.h"
 #include "calendar.h"
 #include "color.h"
 #include "cuboid_rectangle.h"
 #include "cursesdef.h"
 #include "debug.h"
-#include "game.h"
 #include "generic_factory.h"
 #include "map/map.h"
 #include "map/mapbuffer.h"
@@ -83,7 +83,7 @@ void scent_map::decay() {
     // Decay scent on tracked submaps across every dimension within scent z-range.
     // Called during precipitation, so rain washes away scent globally.
     // Only submaps registered in scent_submaps_ are visited; no mapbuffer scan needed.
-    const int levz = gm.get_levz();
+    const int levz = player_.abs_pos().z();
     MAPBUFFER_REGISTRY.for_each([&](const dimension_id& dim_id, mapbuffer& buf) {
         auto dim_it = scent_submaps_.find(dim_id);
         if (dim_it == scent_submaps_.end()) { return; }
@@ -119,7 +119,7 @@ int scent_map::get(const tripoint_bub_ms& p) const {
     if (!inbounds(p)) { return 0; }
 
     const auto raw_scent = raw_scent_at(p.x(), p.y(), p.z());
-    if (raw_scent > 0) { return raw_scent - std::abs(gm.get_levz() - p.z()); }
+    if (raw_scent > 0) { return raw_scent - std::abs(player_.abs_pos().z() - p.z()); }
     return 0;
 }
 
@@ -133,7 +133,7 @@ void scent_map::set_unsafe(const tripoint_bub_ms& p, int value, const scenttype_
 }
 
 int scent_map::get_unsafe(const tripoint_bub_ms& p) const {
-    return raw_scent_at(p.x(), p.y(), p.z()) - std::abs(gm.get_levz() - p.z());
+    return raw_scent_at(p.x(), p.y(), p.z()) - std::abs(player_.abs_pos().z() - p.z());
 }
 
 scenttype_id scent_map::get_type(const tripoint_bub_ms& p) const {
@@ -147,7 +147,7 @@ bool scent_map::inbounds(const tripoint_bub_ms& p) const {
     // A z-level can access scentmap if it is within SCENT_MAP_Z_REACH flying z-level move from
     // player's z-level That is, if a flying critter could move directly up or down (or stand still)
     // and be on same z-level as player
-    const int levz = gm.get_levz();
+    const int levz = player_.abs_pos().z();
     const bool scent_map_z_level_inbounds =
         (p.z() == levz)
         || (std::abs(p.z() - levz) == SCENT_MAP_Z_REACH

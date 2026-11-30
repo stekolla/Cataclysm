@@ -254,3 +254,11 @@ private:
 };
 
 auto get_weather() -> weather_manager&;
+
+// Returns temperature modifier from direct heat radiation of nearby sources
+// @param location Location affected by heat sources
+// @param direct forces return of heat intensity (and not temperature modifier) of
+// adjacent hottest heat source
+int get_heat_radiation(const tripoint_bub_ms& location, bool direct);
+// Returns temperature modifier from hot air fields of given location
+int get_convection_temperature(const tripoint_bub_ms& location);

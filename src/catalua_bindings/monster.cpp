@@ -11,7 +11,6 @@
 #include "enums.h"
 #include "flag.h"
 #include "flag_trait.h"
-#include "game.h"
 #include "inventory.h"
 #include "map/map.h"
 #include "monfaction.h"
