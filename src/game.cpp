@@ -3808,6 +3808,8 @@ auto get_memorial_logger() -> memorial_logger& { return g->memorial(); }
 
 auto get_faction_manager() -> faction_manager& { return *g->faction_manager_ptr; }
 
+auto get_creature_tracker() -> const Creature_tracker& { return *g->critter_tracker; }
+
 spell_events& game::spell_events_subscriber() { return *spell_events_ptr; }
 
 void game::disp_NPC_epilogues() {

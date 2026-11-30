@@ -93,3 +93,6 @@ private:
     /** Remove the monsters entry in @ref monsters_by_location */
     void remove_from_location_map(const monster& critter);
 };
+
+/// Return the creature tracker for the active dimension.
+auto get_creature_tracker() -> const Creature_tracker&;

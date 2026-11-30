@@ -9,7 +9,7 @@
 #include "dispersion.h"
 #include "effect.h"
 #include "enums.h"
-#include "game.h"
+#include "game/creature_iteration.h"
 #include "gun_mode.h"
 #include "item.h"
 #include "line.h"
@@ -133,7 +133,7 @@ void mdefense::return_fire(monster& m, Creature* source, const dealt_projectile_
 
     // No return fire from dead monsters.
     // Second set is due to how the EMP projector kills critters
-    if (m.is_dead_state() || !g->critter_tracker->find(m.bub_pos())) { return; }
+    if (m.is_dead_state() || !get_creature_tracker().find(m.bub_pos())) { return; }
 
     // If target actually was not damaged by projectile - then do not bother
     // Also it covers potential exploit - peek throwing potential can be used to exhaust turret ammo
@@ -177,7 +177,7 @@ void mdefense::revenge_aggro(monster& m, Creature* source, const dealt_projectil
     if (source == nullptr) { return; }
 
     size_t aggroed = 0;
-    for (monster& ally : g->all_monsters()) {
+    for (monster& ally : creature_iteration::all_monsters()) {
         if (rl_dist_fast(ally.bub_pos(), m.bub_pos()) <= 40
             && ally.attitude_to(m) == Attitude::A_FRIENDLY) {
             ally.anger = std::max(ally.anger, 100);

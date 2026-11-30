@@ -4,7 +4,7 @@
 #include "catalua_bindings_utils.h"
 #include "catalua_luna_doc.h"
 #include "creature_tracker.h"
-#include "game.h"
+#include "game/creature_iteration.h"
 #include "monster.h"
 #include "npc.h"
 
@@ -18,10 +18,10 @@ auto reg_game_api_creature_queries(luna::userlib& lib) -> void {
     luna::set_fx(lib, "get_all_creatures", [](sol::this_state s) -> sol::table {
         sol::state_view lua(s);
         auto out = lua.create_table();
-        auto npc_rng = g->all_npcs();
-        auto mon_rng = g->all_monsters();
+        auto npc_rng = creature_iteration::all_npcs();
+        auto mon_rng = creature_iteration::all_monsters();
         auto idx = 1;
-        out[idx++] = static_cast<Creature*>(&g->u);
+        out[idx++] = static_cast<Creature*>(&get_avatar());
         if (npc_rng.items) {
             for (const auto& wp : *npc_rng.items) {
                 const auto sp = wp.lock();
@@ -41,7 +41,7 @@ auto reg_game_api_creature_queries(luna::userlib& lib) -> void {
     luna::set_fx(lib, "get_all_npcs", [](sol::this_state s) -> sol::table {
         sol::state_view lua(s);
         auto out = lua.create_table();
-        auto rng = g->all_npcs();
+        auto rng = creature_iteration::all_npcs();
         auto idx = 1;
         if (rng.items) {
             for (const auto& wp : *rng.items) {
@@ -56,7 +56,7 @@ auto reg_game_api_creature_queries(luna::userlib& lib) -> void {
     luna::set_fx(lib, "get_all_monsters", [](sol::this_state s) -> sol::table {
         sol::state_view lua(s);
         auto out = lua.create_table();
-        auto rng = g->all_monsters();
+        auto rng = creature_iteration::all_monsters();
         auto idx = 1;
         if (rng.items) {
             for (const auto& wp : *rng.items) {
@@ -98,7 +98,7 @@ auto reg_game_api_creature_queries(luna::userlib& lib) -> void {
         const auto radius = params["radius"].get_or(0);
         const auto all_z = params["ignore_z"].get_or(false);
         auto idx = 1;
-        auto npcs = g->all_npcs();
+        auto npcs = creature_iteration::all_npcs();
         if (npcs.items) {
             for (const auto& wp : *npcs.items) {
                 const auto sp = wp.lock();
@@ -125,7 +125,7 @@ auto reg_game_api_creature_queries(luna::userlib& lib) -> void {
             const auto radius = params["radius"].get_or(0);
             const auto all_z = params["ignore_z"].get_or(false);
             auto idx = 1;
-            for (const auto& sp : g->critter_tracker->get_monsters_list()) {
+            for (const auto& sp : get_creature_tracker().get_monsters_list()) {
                 if (!sp || sp->is_dead()) { continue; }
                 const auto pos = project_to<coords::omt>(sp->abs_pos());
                 if ((all_z || pos.z() == p.z()) && square_dist(pos.xy(), p.xy()) <= radius) {
@@ -139,7 +139,7 @@ auto reg_game_api_creature_queries(luna::userlib& lib) -> void {
     luna::set_fx(lib, "get_simulated_npcs", [](sol::this_state s) -> sol::table {
         sol::state_view lua(s);
         auto out = lua.create_table();
-        auto rng = g->all_npcs();
+        auto rng = creature_iteration::all_npcs();
         auto idx = 1;
         if (rng.items) {
             for (const auto& wp : *rng.items) {
@@ -154,7 +154,7 @@ auto reg_game_api_creature_queries(luna::userlib& lib) -> void {
     luna::set_fx(lib, "get_player_pets", [](sol::this_state s) -> sol::table {
         sol::state_view lua(s);
         auto out = lua.create_table();
-        auto rng = g->all_monsters();
+        auto rng = creature_iteration::all_monsters();
         auto idx = 1;
         if (rng.items) {
             for (const auto& wp : *rng.items) {
