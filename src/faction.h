@@ -132,3 +132,6 @@ public:
 
     faction* get(const faction_id& id, bool complain = true);
 };
+
+/// Return the active game's faction manager.
+auto get_faction_manager() -> faction_manager&;

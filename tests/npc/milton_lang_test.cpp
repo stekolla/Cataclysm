@@ -3,7 +3,7 @@
 #include "avatar.h"
 #include "cata_utility.h"
 #include "dialogue.h"
-#include "game.h"
+#include "faction.h"
 #include "mission.h"
 #include "npc.h"
 #include "type_id.h"
@@ -12,7 +12,7 @@
 
 /// Check Milton's dialogue before and after the Back Bay turn-in, and after accepting the pen job.
 TEST_CASE("milton_offers_incident_reports_after_back_bay", "[npc_talk][mission]") {
-    g->faction_manager_ptr->create_if_needed();
+    get_faction_manager().create_if_needed();
     auto milton = npc();
     milton.load_npc_template(string_id<npc_template>("evac_security_chief"));
     const auto remove_milton = on_out_of_scope([&milton] {

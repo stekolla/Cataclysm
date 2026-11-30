@@ -7,7 +7,6 @@
 #include "coordinates.h"
 #include "dialogue.h"
 #include "faction.h"
-#include "game.h"
 #include "item.h"
 #include "mission.h"
 #include "npc.h"
@@ -17,7 +16,7 @@
 /// Check the manager's three linked jobs and the exact turn-in thresholds for their materials.
 TEST_CASE("lumbermill_mission_progression", "[npc][mission][dialogue]") {
     clear_all_state();
-    g->faction_manager_ptr->create_if_needed();
+    get_faction_manager().create_if_needed();
     auto& player = get_avatar();
     auto manager = npc();
     manager.load_npc_template(string_id<npc_template>("NPC_lumbermill_merchant"));

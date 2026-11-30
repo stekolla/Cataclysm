@@ -2,7 +2,6 @@
 #include "calendar.h"
 #include "catch/catch.hpp"
 #include "faction.h"
-#include "game.h"
 #include "item.h"
 #include "npc.h"
 #include "npctrade.h"
@@ -21,7 +20,7 @@ struct merchant_test {
 
     explicit merchant_test(const char* template_id = "evac_merchant") {
         clear_all_state();
-        g->faction_manager_ptr->create_if_needed();
+        get_faction_manager().create_if_needed();
         merchant.load_npc_template(string_id<npc_template>(template_id));
         merchant.remove_primary_weapon();
         merchant.clear_skills();

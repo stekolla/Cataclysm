@@ -3806,6 +3806,8 @@ auto get_kill_tracker() -> kill_tracker& { return g->get_kill_tracker(); }
 
 auto get_memorial_logger() -> memorial_logger& { return g->memorial(); }
 
+auto get_faction_manager() -> faction_manager& { return *g->faction_manager_ptr; }
+
 spell_events& game::spell_events_subscriber() { return *spell_events_ptr; }
 
 void game::disp_NPC_epilogues() {
