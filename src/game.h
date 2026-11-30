@@ -249,7 +249,8 @@ public:
     void add_draw_callback(const shared_ptr_fast<draw_callback_t>& cb);
 
 private:
-    bool is_looking = false;
+    class look_around_state;
+    pimpl<look_around_state> look_around_ui;
     std::vector<weak_ptr_fast<draw_callback_t>> draw_callbacks;
     auto delete_dimension(const dimension_id& dim_id, bool remove_zones) -> bool;
 
@@ -707,13 +708,6 @@ public:
         const tripoint_bub_ms& lp, const catacurses::window& w_info, int& line, int last_line,
         const visibility_variables& cache);
 
-    // Shared method to print "look around" info
-    void print_all_tile_info(
-        const tripoint_bub_ms& lp, const catacurses::window& w_look, const std::string& area_name,
-        int column, int& line, int last_line, const visibility_variables& cache);
-
-    void draw_look_around_cursor(const tripoint_bub_ms& lp, const visibility_variables& cache);
-
     /** Long description of (visible) things at tile. */
     void extended_description(const tripoint_bub_ms& p);
 
@@ -969,29 +963,6 @@ public:
 private:
     auto player_visibility_cache_current() const -> bool;
     void chat(); // Talk to a nearby NPC  'C'
-
-    // Internal methods to show "look around" info
-    void print_fields_info(
-        const tripoint_bub_ms& lp, const catacurses::window& w_look, int column, int& line);
-    void print_terrain_info(
-        const tripoint_bub_ms& lp, const catacurses::window& w_look, const std::string& area_name,
-        int column, int& line);
-    void print_trap_info(
-        const tripoint_bub_ms& lp, const catacurses::window& w_look, int column, int& line);
-    void print_creature_info(
-        const Creature* creature, const catacurses::window& w_look, int column, int& line,
-        int last_line);
-    void print_vehicle_info(
-        const vehicle* veh, int veh_part, const catacurses::window& w_look, int column, int& line,
-        int last_line);
-    void print_visibility_info(
-        const catacurses::window& w_look, int column, int& line, visibility_type visibility);
-    void print_items_info(
-        const tripoint_bub_ms& lp, const catacurses::window& w_look, int column, int& line,
-        int last_line);
-    void print_graffiti_info(
-        const tripoint_bub_ms& lp, const catacurses::window& w_look, int column, int& line,
-        int last_line);
 
     input_context get_player_input(std::string& action);
 
