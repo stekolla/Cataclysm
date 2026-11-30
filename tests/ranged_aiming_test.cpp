@@ -7,7 +7,6 @@
 #include "catch/catch.hpp"
 #include "coordinates.h"
 #include "dispersion.h"
-#include "game.h"
 #include "item.h"
 #include "map_helpers.h"
 #include "monster.h"
@@ -32,20 +31,20 @@
 static constexpr tripoint_bub_ms shooter_pos(60, 60, 0);
 
 static auto update_player_visibility_cache() -> void {
-    g->m.invalidate_map_cache(shooter_pos.z());
-    g->m.build_map_cache(shooter_pos.z());
-    g->m.update_visibility_cache(shooter_pos.z());
+    get_player_map().invalidate_map_cache(shooter_pos.z());
+    get_player_map().build_map_cache(shooter_pos.z());
+    get_player_map().update_visibility_cache(shooter_pos.z());
 }
 
 static auto set_up_player_vision() -> void {
-    g->place_player(shooter_pos);
-    g->u.worn.clear();
-    g->reset_light_level();
+    place_player_for_test(shooter_pos);
+    get_avatar().worn.clear();
+    reset_light_level_for_test();
 
-    REQUIRE(!g->u.is_blind());
-    REQUIRE(!g->u.in_sleep_state());
+    REQUIRE(!get_avatar().is_blind());
+    REQUIRE(!get_avatar().in_sleep_state());
 
-    g->u.recalc_sight_limits();
+    get_avatar().recalc_sight_limits();
 
     calendar::turn = calendar::turn_zero + 12_hours;
 
@@ -56,7 +55,7 @@ static auto set_up_player_vision() -> void {
 TEST_CASE("Aiming at a clearly visible target", "[ranged][aiming]") {
     clear_all_state();
     set_up_player_vision();
-    player& shooter = g->u;
+    player& shooter = get_avatar();
     arm_character(shooter, "glock_19");
     int max_range = shooter.primary_weapon().gun_range(&shooter);
     REQUIRE(max_range >= 10);
@@ -108,7 +107,7 @@ TEST_CASE(
     clear_all_state();
     set_up_player_vision();
     const auto no_projectile_animation = override_option("ANIMATION_PROJECTILES", "false");
-    auto& shooter = g->u;
+    auto& shooter = get_avatar();
     arm_character(shooter, "glock_19");
 
     auto& here = get_map();
@@ -144,8 +143,8 @@ TEST_CASE(
 TEST_CASE("Aiming at a loaded target on another z-level", "[ranged][aiming][zlevel]") {
     clear_all_state();
 
-    g->place_player(shooter_pos);
-    auto& shooter = g->u;
+    place_player_for_test(shooter_pos);
+    auto& shooter = get_avatar();
     clear_character(shooter, true);
     shooter.add_effect(efftype_id("debug_clairvoyance"), 1_seconds);
     shooter.recalc_sight_limits();
@@ -170,29 +169,29 @@ TEST_CASE("Aiming at a loaded target on another z-level", "[ranged][aiming][zlev
 
 TEST_CASE("Aiming at a target behind wall", "[ranged][aiming]") {
     clear_all_state();
-    player& shooter = g->u;
+    player& shooter = get_avatar();
     clear_character(shooter, true);
     shooter.add_effect(efftype_id("debug_clairvoyance"), 1_seconds);
     arm_character(shooter, "glock_19");
     int max_range = shooter.primary_weapon().gun_range(&shooter);
     REQUIRE(max_range >= 5);
     for (int y_off = -1; y_off <= 1; y_off++) {
-        g->m.ter_set(shooter_pos + point(1, y_off), t_wall);
+        get_player_map().ter_set(shooter_pos + point(1, y_off), t_wall);
     }
 
     set_up_player_vision();
     monster& z = spawn_test_monster("debug_mon", shooter_pos + point(2, 0));
     WHEN("There is no direct, passable line to target") {
-        const auto path = g->m.find_clear_path(shooter.bub_pos(), z.bub_pos());
+        const auto path = get_player_map().find_clear_path(shooter.bub_pos(), z.bub_pos());
         int impassable_tiles =
             std::count_if(path.begin(), path.end(), [](const tripoint_bub_ms& p) {
-                return g->m.impassable(p);
+                return get_player_map().impassable(p);
             });
         REQUIRE(impassable_tiles >= 1);
         AND_WHEN("All the tiles on the most direct line are opaque") {
             int non_transparent_tiles =
                 std::count_if(path.begin(), path.end(), [](const tripoint_bub_ms& p) {
-                    return !g->m.is_transparent(p);
+                    return !get_player_map().is_transparent(p);
                 });
             REQUIRE(non_transparent_tiles > 0);
             AND_WHEN("The shooter sees the target due to a non-vision effect") {
@@ -210,27 +209,27 @@ TEST_CASE("Aiming at a target behind wall", "[ranged][aiming]") {
 TEST_CASE("Aiming at a target behind bars", "[ranged][aiming]") {
     clear_all_state();
     set_up_player_vision();
-    player& shooter = g->u;
+    player& shooter = get_avatar();
     arm_character(shooter, "glock_19");
     int max_range = shooter.primary_weapon().gun_range(&shooter);
     REQUIRE(max_range >= 5);
     for (int y_off = -1; y_off <= 1; y_off++) {
-        g->m.ter_set(shooter_pos + point(1, y_off), t_window_bars);
+        get_player_map().ter_set(shooter_pos + point(1, y_off), t_window_bars);
     }
     monster& z = spawn_test_monster("debug_mon", shooter_pos + point(2, 0));
     update_player_visibility_cache();
     WHEN("There is no direct, passable line to target") {
-        const auto path = g->m.find_clear_path(shooter.bub_pos(), z.bub_pos());
+        const auto path = get_player_map().find_clear_path(shooter.bub_pos(), z.bub_pos());
         int impassable_tiles =
             std::count_if(path.begin(), path.end(), [](const tripoint_bub_ms& p) {
-                return g->m.impassable(p);
+                return get_player_map().impassable(p);
             });
         REQUIRE(impassable_tiles >= 1);
         // Transparent and NOT hardcoded to absorb bullets (t_window etc.)
         AND_WHEN("All the tiles on the most direct line are transparent") {
             int non_transparent_tiles =
                 std::count_if(path.begin(), path.end(), [](const tripoint_bub_ms& p) {
-                    return !g->m.is_transparent(p);
+                    return !get_player_map().is_transparent(p);
                 });
             REQUIRE(non_transparent_tiles == 0);
             THEN("The target is in targetable creatures") {
@@ -244,7 +243,7 @@ TEST_CASE("Aiming at a target behind bars", "[ranged][aiming]") {
 TEST_CASE("Aiming a turret from a solid vehicle", "[ranged][aiming]") {
     clear_all_state();
     set_up_player_vision();
-    avatar& shooter = g->u;
+    avatar& shooter = get_avatar();
     shooter.setpos(shooter_pos);
     arm_character(shooter, "glock_19");
     int max_range = shooter.primary_weapon().gun_range(&shooter);
@@ -252,36 +251,36 @@ TEST_CASE("Aiming a turret from a solid vehicle", "[ranged][aiming]") {
 
     monster& z = spawn_test_monster("debug_mon", shooter_pos + point(5, 0));
 
-    const auto path = g->m.find_clear_path(shooter.bub_pos(), z.bub_pos());
+    const auto path = get_player_map().find_clear_path(shooter.bub_pos(), z.bub_pos());
     int impassable_tiles_before =
         std::count_if(path.begin(), path.end(), [](const tripoint_bub_ms& p) {
-            return g->m.impassable(p);
+            return get_player_map().impassable(p);
         });
     REQUIRE(impassable_tiles_before == 0);
 
-    vehicle* veh =
-        g->m.add_vehicle(vproto_id("turret_test"), shooter_pos, 0_degrees, 100, 0, false);
+    vehicle* veh = get_player_map().add_vehicle(
+        vproto_id("turret_test"), shooter_pos, 0_degrees, 100, 0, false);
     REQUIRE(veh != nullptr);
     update_player_visibility_cache();
 
     WHEN("Shooter's line of fire becomes blocked by vehicle's windshield") {
         int impassable_tiles_after =
             std::count_if(path.begin(), path.end(), [](const tripoint_bub_ms& p) {
-                return g->m.impassable(p);
+                return get_player_map().impassable(p);
             });
         REQUIRE(impassable_tiles_after >= 1);
         REQUIRE(shooter.sees(z));
         AND_WHEN("All the blocking tiles are impassable only because of the vehicle") {
             int non_vehicle_blocking_tiles =
                 std::count_if(path.begin(), path.end(), [&veh](const tripoint_bub_ms& p) {
-                    return g->m.move_cost(p, veh) == 0;
+                    return get_player_map().move_cost(p, veh) == 0;
                 });
             REQUIRE(non_vehicle_blocking_tiles == 0);
             AND_WHEN("The shooter aims the turret") {
                 turret_data turret = veh->turret_query(map_local_to_abs(get_map(), shooter_pos));
                 REQUIRE(static_cast<bool>(turret));
                 REQUIRE(turret.query() == turret_data::status::ready);
-                REQUIRE(avatar_action::can_fire_turret(shooter, g->m, turret));
+                REQUIRE(avatar_action::can_fire_turret(shooter, get_player_map(), turret));
                 THEN("The list of targets inclues the target") {
                     std::vector<Creature*> t =
                         ranged::targetable_creatures(shooter, max_range, turret);

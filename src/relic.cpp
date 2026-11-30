@@ -5,7 +5,6 @@
 #include "character.h"
 #include "creature.h"
 #include "enchantments/enchantment.h"
-#include "game.h"
 #include "json.h"
 #include "magic/magic.h"
 #include "map/field.h"
@@ -335,7 +334,10 @@ bool process_recharge_entry(item& itm, const relic_recharge& rech, Character* ca
             break;
         }
         case relic_recharge_type::solar: {
-            if (!g->is_in_sunlight(itm.bub_pos())) { return false; }
+            if (!weather::
+                    is_in_sunlight(get_player_map(), itm.bub_pos(), get_weather().weather_id)) {
+                return false;
+            }
             break;
         }
         case relic_recharge_type::pain: {

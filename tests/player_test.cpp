@@ -8,7 +8,6 @@
 #include "calendar.h"
 #include "cata_utility.h"
 #include "catch/catch.hpp"
-#include "game.h"
 #include "hash_utils.h"
 #include "item.h"
 #include "map/field_type.h"
@@ -52,7 +51,7 @@ TEST_CASE("heat_radiation_sums_visible_sources_across_submaps", "[bodytemp]") {
     auto& here = get_map();
     // x = 59 and x = 60 lie in different submaps.
     const auto pos = tripoint_bub_ms(59, 60, 0);
-    g->place_player(pos);
+    place_player_for_test(pos);
     here.add_field(pos + point(2, 0), fd_fire, 2);
     here.ter_set(pos + point(-2, 2), ter_id("t_lava"));
     // Outside the radius of 6.
@@ -84,7 +83,7 @@ TEST_CASE("heat_radiation_takes_hotter_of_fire_and_terrain", "[bodytemp]") {
         here.invalidate_map_cache(0);
         here.build_map_cache(0);
     };
-    g->place_player(pos);
+    place_player_for_test(pos);
 
     here.add_field(source, fd_fire, 3);
     rebuild();
@@ -349,12 +348,12 @@ static void guarantee_neutral_weather(const player& p, weather_manager& weather)
     weather.override_humidity(0);
     REQUIRE(!get_map().has_flag(TFLAG_SWIMMABLE, p.bub_pos()));
     REQUIRE(!get_map().has_flag(TFLAG_DEEP_WATER, p.bub_pos()));
-    REQUIRE(!g->is_in_sunlight(p.bub_pos()));
+    REQUIRE(!weather::is_in_sunlight(get_player_map(), p.bub_pos(), get_weather().weather_id));
     REQUIRE(!get_map().veh_at(p.bub_pos()));
 
     const w_point& wp = weather.get_precise();
     const oter_id& cur_om_ter = ACTIVE_OVERMAP_BUFFER.ter(p.abs_omt_pos());
-    bool sheltered = g->is_sheltered(p.bub_pos());
+    bool sheltered = weather::is_sheltered(get_player_map(), p.bub_pos());
     double total_windpower = get_local_windpower(
         weather.windspeed, cur_om_ter, p.abs_pos(), weather.winddirection, sheltered);
     int air_humidity = get_local_humidity(wp.humidity, weather.weather_id, sheltered);
@@ -578,7 +577,7 @@ TEST_CASE("Player body temperatures in water.", "[.][bodytemp]") {
     get_map().ter_set(pos, t_water_dp);
     REQUIRE(get_map().has_flag(TFLAG_SWIMMABLE, pos));
     REQUIRE(get_map().has_flag(TFLAG_DEEP_WATER, pos));
-    REQUIRE(!g->is_in_sunlight(pos));
+    REQUIRE(!weather::is_in_sunlight(get_player_map(), pos, get_weather().weather_id));
     get_weather().weather_id = WEATHER_CLOUDY;
 
     dummy.drench(
@@ -636,7 +635,7 @@ TEST_CASE("Water hypothermia check.", "[.][bodytemp]") {
     get_map().ter_set(pos, t_water_dp);
     REQUIRE(get_map().has_flag(TFLAG_SWIMMABLE, pos));
     REQUIRE(get_map().has_flag(TFLAG_DEEP_WATER, pos));
-    REQUIRE(!g->is_in_sunlight(pos));
+    REQUIRE(!weather::is_in_sunlight(get_player_map(), pos, get_weather().weather_id));
     get_weather().weather_id = WEATHER_CLOUDY;
 
     dummy.drench(

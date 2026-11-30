@@ -5,10 +5,10 @@
 #include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
-#include "game.h"
 #include "map/lightmap.h"
 #include "map_helpers.h"
 #include "options_helpers.h"
+#include "player_helpers.h"
 #include "state_helpers.h"
 #include "type_id.h"
 
@@ -32,7 +32,7 @@ TEST_CASE("solar_cache_uses_date_sensitive_hour", "[vision][zlevel][sun]") {
     REQUIRE(winter_before_sunrise < sunrise(winter_before_sunrise));
 
     calendar::turn = summer_after_sunrise;
-    g->reset_light_level();
+    reset_light_level_for_test();
     here.invalidate_map_cache(sample.z());
     here.build_map_cache(sample.z());
 
@@ -42,7 +42,7 @@ TEST_CASE("solar_cache_uses_date_sensitive_hour", "[vision][zlevel][sun]") {
     REQUIRE(summer_light > LIGHT_AMBIENT_LIT);
 
     calendar::turn = winter_before_sunrise;
-    g->reset_light_level();
+    reset_light_level_for_test();
     here.build_map_cache(sample.z());
 
     const auto& winter_cache = here.access_cache(sample.z());
@@ -59,9 +59,9 @@ TEST_CASE("opening_floor_invalidates_below_seen_cache", "[vision][zlevel]") {
     const ter_id t_open_air("t_open_air");
 
     // Place the player on z=1 so we have a meaningful "below".
-    g->place_player(tripoint_bub_ms(60, 60, 1));
+    place_player_for_test(tripoint_bub_ms(60, 60, 1));
 
-    const auto hole_pos = g->u.bub_pos() + point_east;
+    const auto hole_pos = get_avatar().bub_pos() + point_east;
 
     // Ensure deterministic starting terrain.
     here.ter_set(hole_pos, t_floor);
@@ -88,12 +88,12 @@ TEST_CASE("solid_floor_blocks_directly_below_visibility", "[vision][zlevel]") {
 
     const ter_id t_floor("t_floor");
 
-    g->place_player(tripoint_bub_ms(60, 60, 1));
+    place_player_for_test(tripoint_bub_ms(60, 60, 1));
 
     calendar::turn = calendar::turn_zero + 12_hours;
-    g->reset_light_level();
+    reset_light_level_for_test();
 
-    const auto player_pos = g->u.bub_pos();
+    const auto player_pos = get_avatar().bub_pos();
     const auto below_pos = player_pos + tripoint_below;
 
     here.ter_set(player_pos, t_floor);
@@ -118,20 +118,20 @@ TEST_CASE("opening_floor_rebuilds_below_visibility", "[vision][zlevel]") {
     const ter_id t_floor("t_floor");
     const ter_id t_open_air("t_open_air");
 
-    g->place_player(tripoint_bub_ms(60, 60, 1));
+    place_player_for_test(tripoint_bub_ms(60, 60, 1));
 
     calendar::turn = calendar::turn_zero + 12_hours;
-    g->reset_light_level();
+    reset_light_level_for_test();
 
-    const auto hole_pos = g->u.bub_pos() + point_east;
+    const auto hole_pos = get_avatar().bub_pos() + point_east;
 
     here.ter_set(hole_pos, t_open_air);
     here.ter_set(hole_pos + tripoint_below, t_floor);
 
     here.invalidate_map_cache(hole_pos.z());
     here.invalidate_map_cache(hole_pos.z() - 1);
-    here.build_map_cache(g->u.bub_pos().z());
-    here.update_visibility_cache(g->u.bub_pos().z());
+    here.build_map_cache(get_avatar().bub_pos().z());
+    here.update_visibility_cache(get_avatar().bub_pos().z());
 
     const level_cache& below_cache = here.access_cache(hole_pos.z() - 1);
 

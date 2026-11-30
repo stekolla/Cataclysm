@@ -17,6 +17,7 @@ auto player_has_item_of_type(const std::string&) -> bool;
 void clear_character(player&, bool debug_storage = true);
 void clear_avatar();
 void place_player_for_test(const tripoint_bub_ms& destination);
+auto reset_light_level_for_test() -> void;
 void process_activity(player& dummy);
 
 auto load_npcs_for_test() -> void;

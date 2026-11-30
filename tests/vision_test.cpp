@@ -7,7 +7,6 @@
 #include "catch/catch.hpp"
 #include "character.h"
 #include "coordinates.h"
-#include "game.h"
 #include "game_constants.h"
 #include "item.h"
 #include "map/field.h"
@@ -55,14 +54,14 @@ static void full_map_test(
     const ter_id t_flat_roof("t_flat_roof");
     const ter_id t_open_air("t_open_air");
 
-    const auto reset_light = on_out_of_scope([] { g->reset_light_level(); });
+    const auto reset_light = on_out_of_scope([] { reset_light_level_for_test(); });
     const auto restore_time = restore_on_out_of_scope<time_point>(calendar::turn);
     const auto restore_weather = restore_on_out_of_scope<weather_type_id>(get_weather().weather_id);
     Character& player_character = get_player_character();
-    g->place_player(tripoint_bub_ms(60, 60, 0));
+    place_player_for_test(tripoint_bub_ms(60, 60, 0));
     get_weather().weather_id = weather_type_id("clear");
     calendar::turn = time;
-    g->reset_light_level();
+    reset_light_level_for_test();
 
     if (!!(flags & vision_test_flags::crouching)) {
         player_character.set_movement_mode(character_movemode::CMM_CROUCH);
@@ -563,16 +562,16 @@ TEST_CASE("vision_single_tile_skylight", "[shadowcasting][vision]") {
 /// A light-override field blocks skylight diffusion along a roofed corridor.
 TEST_CASE("daylight_diffusion_respects_light_override", "[shadowcasting][vision]") {
     clear_all_state();
-    const auto reset_light = on_out_of_scope([] { g->reset_light_level(); });
+    const auto reset_light = on_out_of_scope([] { reset_light_level_for_test(); });
     const auto restore_time = restore_on_out_of_scope<time_point>(calendar::turn);
     const auto restore_weather = restore_on_out_of_scope<weather_type_id>(get_weather().weather_id);
     const auto cleanup = on_out_of_scope([] { clear_map(); });
     auto& here = get_map();
     const auto origin = tripoint_bub_ms(60, 60, 0);
-    g->place_player(origin);
+    place_player_for_test(origin);
     get_weather().weather_id = weather_type_id("clear");
     calendar::turn = midday;
-    g->reset_light_level();
+    reset_light_level_for_test();
 
     for (auto x = -1; x <= 8; ++x) {
         for (auto y = -1; y <= 1; ++y) {
@@ -627,7 +626,7 @@ TEST_CASE("vision_player_opaque_neighbors_still_visible_night", "[shadowcasting]
 namespace {
 auto check_vehicle_vision(const bool from_inside) -> void {
     clear_all_state();
-    const auto reset_light = on_out_of_scope([] { g->reset_light_level(); });
+    const auto reset_light = on_out_of_scope([] { reset_light_level_for_test(); });
     const auto restore_time = restore_on_out_of_scope<time_point>(calendar::turn);
     const auto restore_weather = restore_on_out_of_scope<weather_type_id>(get_weather().weather_id);
     const auto cleanup = on_out_of_scope([] { clear_map(); });
@@ -641,10 +640,10 @@ auto check_vehicle_vision(const bool from_inside) -> void {
     const auto window = veh->mount_to_bubble(tripoint_mnt_veh(1, 0, 0));
     const auto outside = window + (window - inside);
     REQUIRE(inside != window);
-    g->place_player(from_inside ? inside : outside);
+    place_player_for_test(from_inside ? inside : outside);
     get_weather().weather_id = weather_type_id("clear");
     calendar::turn = midday;
-    g->reset_light_level();
+    reset_light_level_for_test();
     get_player_character().recalc_sight_limits();
     here.invalidate_map_cache(0);
     here.build_map_cache(0);
@@ -674,10 +673,10 @@ TEST_CASE("lighting_circular_distances", "[shadowcasting][vision]") {
 
     auto& player_character = get_player_character();
     const auto origin = tripoint_bub_ms(60, 60, 0);
-    g->place_player(origin);
+    place_player_for_test(origin);
     get_weather().weather_id = weather_type_id("clear");
     calendar::turn = midnight;
-    g->reset_light_level();
+    reset_light_level_for_test();
     player_character.set_movement_mode(character_movemode::CMM_WALK);
     player_character.worn.push_back(item::spawn("wearable_light_on"));
 

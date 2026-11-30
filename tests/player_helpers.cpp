@@ -132,6 +132,8 @@ auto place_player_for_test(const tripoint_bub_ms& destination) -> void {
     g->place_player(destination);
 }
 
+auto reset_light_level_for_test() -> void { g->reset_light_level(); }
+
 void process_activity(player& dummy) {
     do {
         dummy.moves += dummy.get_speed();
