@@ -1,5 +1,3 @@
-#include "ui/nearby_browser.h"
-
 #include "avatar.h"
 #include "avatar_action.h"
 #include "calendar.h"
@@ -9,6 +7,7 @@
 #include "coordinates.h"
 #include "creature.h"
 #include "cursesport.h"
+#include "game.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "game_ui.h"
@@ -35,6 +34,7 @@
 #include "translations.h"
 #include "travel/travel_destination.h"
 #include "type_id.h"
+#include "ui/nearby_browser_state.h"
 #include "ui_manager.h"
 #include "uistate.h"
 #include "units.h"
@@ -487,7 +487,7 @@ auto game::draw_trail_to_square(const tripoint_rel_ms& t, bool bDrawX) -> void {
     ::draw_trail(u.bub_pos(), u.bub_pos() + t, bDrawX);
 }
 
-auto game::nearby_browser_state::draw_item_list_border(
+auto nearby_browser_state::draw_item_list_border(
     const catacurses::window& window, int height, bool bRadiusSort) const -> void {
     const int width = getmaxx(window);
     for (int i = 1; i < TERMX; i++) {
@@ -553,9 +553,13 @@ auto game::nearby_browser_state::draw_item_list_border(
     }
 }
 
-auto game::list_items_monsters() -> void { nearby_browser->show(*this); }
+auto show_nearby_browser(game& session) -> void { session.nearby_browser->show(session); }
 
-auto game::nearby_browser_state::show(game& session) -> void {
+auto set_nearby_browser_monster_actions(game& session, bool enabled) -> void {
+    session.nearby_browser->allow_monster_look_fire = enabled;
+}
+
+auto nearby_browser_state::show(game& session) -> void {
     auto& u = session.u;
     static int vmenu_tab = [] { return uistate.vmenu_show_items ? 0 : 1; }();
 
@@ -639,8 +643,8 @@ auto game::nearby_browser_state::show(game& session) -> void {
     session.reenter_fullscreen();
 }
 
-auto game::nearby_browser_state::list_items(
-    game& session, const std::vector<map_item_stack>& item_list) -> menu_result {
+auto nearby_browser_state::list_items(game& session, const std::vector<map_item_stack>& item_list)
+    -> menu_result {
     auto& u = session.u;
     auto& m = session.m;
     std::vector<map_item_stack> ground_items = item_list;
@@ -1090,8 +1094,8 @@ auto game::nearby_browser_state::list_items(
     return menu_result::QUIT;
 }
 
-auto game::nearby_browser_state::list_monsters(
-    game& session, const std::vector<Creature*>& monster_list) -> menu_result {
+auto nearby_browser_state::list_monsters(game& session, const std::vector<Creature*>& monster_list)
+    -> menu_result {
     auto& u = session.u;
     const int iInfoHeight = 15;
     const int width = 45;

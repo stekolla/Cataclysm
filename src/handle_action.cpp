@@ -86,6 +86,7 @@
 #include "travel/travel_destination.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/nearby_browser.h"
 #include "ui_manager.h"
 #include "units.h"
 #include "utils/url.h"
@@ -2409,7 +2410,7 @@ bool game::handle_action() {
                 break;
 
             case ACTION_LIST_ITEMS:
-                list_items_monsters();
+                show_nearby_browser(*this);
                 break;
 
             case ACTION_ZONES:

@@ -59,6 +59,7 @@ static const std::string SAVE_EXTENSION_SHORTCUTS(".shortcuts");
 
 // The reference to the one and only game instance.
 class game;
+class nearby_browser_state;
 
 extern std::unique_ptr<game> g;
 
@@ -914,7 +915,6 @@ private:
     vehicle* place_vehicle_nearby(
         const vproto_id& id, const point_abs_omt& origin, int min_distance, int max_distance,
         const std::vector<std::string>& omt_search_types = {}, bool notwater = false);
-    void list_items_monsters(); // Called when you invoke the nearby browser.
 
     /** Check for dangerous stuff at dest_loc, return false if the player decides
     not to step there */
@@ -1207,7 +1207,8 @@ private:
     catacurses::window w_terrain_ptr;
     catacurses::window w_minimap_ptr;
 
-    class nearby_browser_state;
+    friend auto show_nearby_browser(game& session) -> void;
+    friend auto set_nearby_browser_monster_actions(game& session, bool enabled) -> void;
     pimpl<nearby_browser_state> nearby_browser;
 
     bool safe_mode_warning_logged = false;

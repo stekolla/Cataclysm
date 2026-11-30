@@ -636,7 +636,7 @@ auto game::look_around_state::show(
     const tripoint_bub_ms& end_point) -> look_around_result {
     auto& u = session.u;
     auto& m = session.m;
-    session.nearby_browser->allow_monster_look_fire = false;
+    set_nearby_browser_monster_actions(session, false);
     session.temp_exit_fullscreen();
 
     auto lp =
@@ -839,7 +839,7 @@ auto game::look_around_state::show(
             action = ctxt.handle_input();
         }
         if (action == "LIST_ITEMS") {
-            session.list_items_monsters();
+            show_nearby_browser(session);
         } else if (action == "TOGGLE_FAST_SCROLL") {
             fast_scroll = !fast_scroll;
         } else if (action == "toggle_pixel_minimap") {
@@ -974,7 +974,7 @@ auto game::look_around_state::show(
     active = false;
 
     session.reenter_fullscreen();
-    session.nearby_browser->allow_monster_look_fire = true;
+    set_nearby_browser_monster_actions(session, true);
 
     if (action == "CONFIRM" || action == "SELECT") {
         result.position =
