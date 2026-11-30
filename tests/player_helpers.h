@@ -15,6 +15,7 @@ auto get_remaining_charges(const std::string& tool_id) -> int;
 auto player_has_item_of_type(const std::string&) -> bool;
 void clear_character(player&, bool debug_storage = true);
 void clear_avatar();
+void place_player_for_test(const tripoint_bub_ms& destination);
 void process_activity(player& dummy);
 
 auto spawn_npc(const tripoint_bub_ms&, const std::string& npc_class) -> npc&;

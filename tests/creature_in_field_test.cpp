@@ -2,10 +2,10 @@
 #include "avatar.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
-#include "game.h"
 #include "item.h"
 #include "map_helpers.h"
 #include "monster.h"
+#include "player_helpers.h"
 #include "state_helpers.h"
 #include "type_id.h"
 
@@ -91,7 +91,7 @@ TEST_CASE("waiting in slippery fields does not knock characters down", "[avatar]
         here.add_field(you.bub_pos() + tripoint_rel_ms(1, 0, 0), field_type_id("test_fd_slip")));
     CHECK_FALSE(you.has_effect(effect_downed));
 
-    g->place_player(abs_to_bub(destination));
+    place_player_for_test(abs_to_bub(destination));
     REQUIRE(you.has_effect(effect_downed));
     you.remove_effect(effect_downed);
 
@@ -101,7 +101,7 @@ TEST_CASE("waiting in slippery fields does not knock characters down", "[avatar]
         CHECK_FALSE(you.has_effect(effect_downed));
     }
 
-    g->place_player(abs_to_bub(origin));
-    g->place_player(abs_to_bub(destination));
+    place_player_for_test(abs_to_bub(origin));
+    place_player_for_test(abs_to_bub(destination));
     CHECK(you.has_effect(effect_downed));
 }

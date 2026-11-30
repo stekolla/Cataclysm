@@ -5,7 +5,6 @@
 #include "catch/catch.hpp"
 #include "character_functions.h"
 #include "digital_media.h"
-#include "game.h"
 #include "inventory.h"
 #include "item.h"
 #include "item_contents.h"
@@ -116,7 +115,7 @@ TEST_CASE("scanned_books_can_be_read_in_darkness", "[digital_media][book_scannin
 
     set_time(calendar::turn_zero);
     constexpr auto pos = tripoint_bub_ms(60, 60, 0);
-    g->place_player(pos);
+    place_player_for_test(pos);
     auto& here = get_map();
     here.ter_set(pos, ter_id("t_floor"));
     here.furn_set(pos, furn_id("f_null"));

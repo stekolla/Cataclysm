@@ -8,7 +8,6 @@
 #include "character.h"
 #include "coordinates.h"
 #include "enums.h"
-#include "game.h"
 #include "itype.h"
 #include "iuse_actor.h"
 #include "map_helpers.h"
@@ -66,7 +65,7 @@ TEST_CASE(
     const auto source = tripoint_bub_ms(60, 60, 0);
     const auto target = tripoint_bub_ms(62, 60, 0);
     const auto water_field = field_type_id("fd_water");
-    g->place_player(tripoint_bub_ms(61, 60, 0));
+    place_player_for_test(tripoint_bub_ms(61, 60, 0));
     here.ter_set(source, ter_str_id("t_water_sh"));
     REQUIRE(here.water_from(source));
     const auto charges_per_turn =
@@ -111,7 +110,7 @@ TEST_CASE(
     const auto source = tripoint_bub_ms(60, 60, 0);
     const auto target = tripoint_bub_ms(62, 60, 0);
     const auto water_field = field_type_id("fd_water");
-    g->place_player(tripoint_bub_ms(61, 60, 0));
+    place_player_for_test(tripoint_bub_ms(61, 60, 0));
     auto* vehicle = here.add_vehicle(vproto_id("none"), source, 0_degrees, 0, 0);
     REQUIRE(vehicle);
     REQUIRE(vehicle->install_part(tripoint_mnt_veh::zero(), vpart_id("frame_vertical"), true) >= 0);

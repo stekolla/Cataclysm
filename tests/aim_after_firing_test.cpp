@@ -1,7 +1,6 @@
 #include "activity_actor_definitions.h"
 #include "avatar.h"
 #include "catch/catch.hpp"
-#include "game.h"
 #include "item.h"
 #include "map_helpers.h"
 #include "monster.h"
@@ -20,7 +19,7 @@ const auto act_aim = activity_id("ACT_AIM");
 
 auto set_up_shooter() -> avatar& {
     clear_all_state();
-    g->place_player(shooter_pos);
+    place_player_for_test(shooter_pos);
     return get_avatar();
 }
 

@@ -2,11 +2,11 @@
 #include "../src/vehicle/vpart_position.h"
 #include "auto_pickup.h"
 #include "catch/catch.hpp"
-#include "game.h"
 #include "item.h"
 #include "item_factory.h"
 #include "itype.h"
 #include "pickup.h"
+#include "player_helpers.h"
 #include "state_helpers.h"
 #include "type_id.h"
 #include "vehicle/vehicle.h"
@@ -25,7 +25,7 @@ TEST_CASE("nearby pickup finds items on all adjacent ground tiles", "[pickup]") 
 
     map& here = get_map();
     const auto center = tripoint_bub_ms{60, 60, 0};
-    g->place_player(center);
+    place_player_for_test(center);
 
     for (const tripoint_bub_ms& pos : here.points_in_radius(center, 2)) { here.i_clear(pos); }
 
@@ -48,7 +48,7 @@ TEST_CASE("nearby pickup finds adjacent vehicle cargo", "[pickup][vehicle]") {
     map& here = get_map();
     const auto center = tripoint_bub_ms{60, 60, 0};
     const auto cart_pos = center + tripoint_east;
-    g->place_player(center);
+    place_player_for_test(center);
 
     auto* const cart = here.add_vehicle(vproto_id("shopping_cart"), cart_pos, 0_degrees, 0, 0);
     REQUIRE(cart != nullptr);

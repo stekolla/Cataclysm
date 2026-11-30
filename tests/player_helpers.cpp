@@ -128,6 +128,10 @@ void clear_character(player& dummy, bool debug_storage) {
 
 void clear_avatar() { clear_character(g->u); }
 
+auto place_player_for_test(const tripoint_bub_ms& destination) -> void {
+    g->place_player(destination);
+}
+
 void process_activity(player& dummy) {
     do {
         dummy.moves += dummy.get_speed();

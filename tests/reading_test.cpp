@@ -7,7 +7,6 @@
 #include "catch/catch.hpp"
 #include "character_functions.h"
 #include "flag.h"
-#include "game.h"
 #include "item.h"
 #include "itype.h"
 #include "map/map_selector.h"
@@ -445,7 +444,7 @@ TEST_CASE("active night vision tiers allow fine detail vision in darkness", "[re
 
     auto& dummy = get_avatar();
     constexpr auto pos = tripoint_bub_ms(60, 60, 0);
-    g->place_player(pos);
+    place_player_for_test(pos);
 
     auto& here = get_map();
     here.ter_set(pos, ter_id("t_floor"));
