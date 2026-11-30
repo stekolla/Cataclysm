@@ -5,7 +5,7 @@
 #include "avatar.h"
 #include "cata_utility.h"
 #include "dialogue.h"
-#include "game.h"
+#include "game/creature_iteration.h"
 #include "item.h"
 #include "itype.h"
 #include "iuse_actor.h"
@@ -113,7 +113,7 @@ TEST_CASE("hub_laser_talon_preserves_batteries", "[hub_01][robotics]") {
     auto deploy = *actor;
     deploy.place_randomly = true;
     const auto active_talon = [&]() -> monster* {
-        for (auto& candidate : g->all_monsters()) {
+        for (auto& candidate : creature_iteration::all_monsters()) {
             if (candidate.type->id == mtype_id("mon_hub_talon")) { return &candidate; }
         }
         return nullptr;

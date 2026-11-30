@@ -2,7 +2,7 @@
 #include "avatar.h"
 #include "bodypart.h"
 #include "catch/catch.hpp"
-#include "game.h"
+#include "game/creature_iteration.h"
 #include "item.h"
 #include "map_helpers.h"
 #include "monfaction.h"
@@ -120,7 +120,7 @@ TEST_CASE("authorized_robofac_turrets_defend_hub_guards", "[monster][faction][np
     guard.on_attacked(you);
 
     auto monster_count = 0;
-    for (monster& critter : g->all_monsters()) {
+    for (monster& critter : creature_iteration::all_monsters()) {
         static_cast<void>(critter);
         monster_count++;
     }

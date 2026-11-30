@@ -1,6 +1,7 @@
 #include "catalua/catalua_creature_filters.h"
 
-#include "game.h"
+#include "game/creature_iteration.h"
+#include "line.h"
 #include "monster.h"
 #include "profile.h"
 #include "type_id.h"
@@ -157,7 +158,7 @@ auto filter_monsters_from_lua(const sol::table& filters) -> std::vector<monster*
             debugmsg("Unknown filter %s", str_key.c_str());
         }
     }
-    if (const auto rng = g->all_monsters(); rng.items) {
+    if (const auto rng = creature_iteration::all_monsters(); rng.items) {
         for (const auto& wp : *rng.items) {
             const auto sp = std::static_pointer_cast<monster>(wp.lock());
             if (!sp) { continue; }

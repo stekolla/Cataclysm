@@ -8,6 +8,7 @@
 #include "cursesdef.h"
 #include "dimension_info.h"
 #include "enums.h"
+#include "game/creature_iteration.h"
 #include "game_constants.h"
 #include "location_vector.h"
 #include "map/mapbuffer.h"
@@ -390,86 +391,9 @@ public:
     bool swap_critters(Creature&, Creature&);
 
 private:
-    friend class monster_range;
-    friend class Creature_range;
+    friend class creature_iteration::npc_range;
 
-    template <typename T>
-    class non_dead_range: public std::ranges::view_interface<non_dead_range<T>> {
-    public:
-        std::shared_ptr<std::vector<weak_ptr_fast<T>>> items;
-        non_dead_range(): items(std::make_shared<std::vector<weak_ptr_fast<T>>>()) {}
-
-        class iterator {
-        private:
-            std::shared_ptr<std::vector<weak_ptr_fast<T>>> data_ref;
-            typename std::vector<weak_ptr_fast<T>>::iterator iter;
-
-            auto valid() -> bool;
-
-        public:
-            using value_type = T;
-            using difference_type = std::ptrdiff_t;
-            using pointer = T*;
-            using reference = T&;
-            using iterator_category = std::forward_iterator_tag;
-            using iterator_concept = std::forward_iterator_tag;
-
-            shared_ptr_fast<T> current;
-
-            iterator() = default;
-
-            iterator(std::shared_ptr<std::vector<weak_ptr_fast<T>>> ref,
-                     typename std::vector<weak_ptr_fast<T>>::iterator t)
-                : data_ref(std::move(ref)),
-                  iter(t) {
-                if (data_ref) {
-                    while (iter != data_ref->end() && !valid()) { ++iter; }
-                }
-            }
-
-            iterator(const iterator&) = default;
-            iterator& operator=(const iterator&) = default;
-
-            auto operator==(const iterator& rhs) const -> bool { return iter == rhs.iter; }
-
-            auto operator++() -> iterator& {
-                if (!data_ref) { return *this; }
-
-                do { ++iter; } while (iter != data_ref->end() && !valid());
-                return *this;
-            }
-
-            auto operator++(int) -> iterator {
-                auto tmp = *this;
-                ++(*this);
-                return tmp;
-            }
-
-            auto operator*() const -> reference { return *current; }
-        };
-
-        auto begin() -> iterator {
-            if (!items) { return end(); }
-            return iterator(items, items->begin());
-        }
-
-        auto end() -> iterator {
-            if (!items) { return iterator(); }
-            return iterator(items, items->end());
-        }
-    };
-
-    class monster_range: public non_dead_range<monster> {
-    public:
-        monster_range(game& game_ref);
-    };
-
-    class npc_range: public non_dead_range<npc> {
-    public:
-        npc_range(game& game_ref);
-    };
-
-    class Creature_range: public non_dead_range<Creature> {
+    class Creature_range: public creature_iteration::non_dead_range<Creature> {
     private:
         shared_ptr_fast<player> u;
 
@@ -487,9 +411,9 @@ public:
      */
     Creature_range all_creatures();
     /// Same as @ref all_creatures but iterators only over monsters.
-    monster_range all_monsters();
+    creature_iteration::monster_range all_monsters();
     /// Same as @ref all_creatures but iterators only over npcs.
-    npc_range all_npcs();
+    creature_iteration::npc_range all_npcs();
     /// Direct non-allocating view of the active NPC list. Only use when no NPCs will be
     /// added or removed during iteration and dead entries are handled by the caller.
     const std::list<shared_ptr_fast<npc>>& raw_npcs() const { return active_npc; }

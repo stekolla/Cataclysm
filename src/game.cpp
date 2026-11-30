@@ -12558,17 +12558,17 @@ auto get_npcs_pointers_if(const std::function<bool(const npc&)>& pred)
     return g->get_npcs_pointers_if(pred);
 }
 
-template <> bool game::non_dead_range<monster>::iterator::valid() {
+template <> bool creature_iteration::non_dead_range<monster>::iterator::valid() {
     current = iter->lock();
     return current && !current->is_dead();
 }
 
-template <> bool game::non_dead_range<npc>::iterator::valid() {
+template <> bool creature_iteration::non_dead_range<npc>::iterator::valid() {
     current = iter->lock();
     return current && !current->is_dead();
 }
 
-template <> bool game::non_dead_range<Creature>::iterator::valid() {
+template <> bool creature_iteration::non_dead_range<Creature>::iterator::valid() {
     current = iter->lock();
     // There is no Creature::is_dead function, so we can't write
     // return current && !current->is_dead();
@@ -12579,7 +12579,7 @@ template <> bool game::non_dead_range<Creature>::iterator::valid() {
     return true; // must be g->u
 }
 
-game::monster_range::monster_range(game& game_ref) {
+creature_iteration::monster_range::monster_range(game& game_ref) {
     const auto& monsters = game_ref.critter_tracker->get_monsters_list();
     items->insert(items->end(), monsters.begin(), monsters.end());
 }
@@ -12591,15 +12591,23 @@ game::Creature_range::Creature_range(game& game_ref): u(&game_ref.u, [](Characte
     items->emplace_back(u);
 }
 
-game::npc_range::npc_range(game& game_ref) {
+creature_iteration::npc_range::npc_range(game& game_ref) {
     items->insert(items->end(), game_ref.active_npc.begin(), game_ref.active_npc.end());
 }
 
 game::Creature_range game::all_creatures() { return Creature_range(*this); }
 
-game::monster_range game::all_monsters() { return monster_range(*this); }
+auto game::all_monsters() -> creature_iteration::monster_range {
+    return creature_iteration::monster_range(*this);
+}
 
-game::npc_range game::all_npcs() { return npc_range(*this); }
+auto game::all_npcs() -> creature_iteration::npc_range {
+    return creature_iteration::npc_range(*this);
+}
+
+auto creature_iteration::all_monsters() -> monster_range { return g->all_monsters(); }
+
+auto creature_iteration::all_npcs() -> npc_range { return g->all_npcs(); }
 
 Creature* game::get_creature_if(const std::function<bool(const Creature&)>& pred) {
     for (Creature& critter : all_creatures()) {
