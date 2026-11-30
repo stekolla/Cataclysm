@@ -6,7 +6,6 @@
 #include "color.h"
 #include "crafting.h"
 #include "debug.h"
-#include "game.h"
 #include "generic_factory.h"
 #include "inventory.h"
 #include "item.h"
@@ -618,7 +617,7 @@ std::vector<std::string> requirement_data::get_folded_tools_list(
 bool requirement_data::can_make_with_inventory(
     const inventory& crafting_inv, const std::function<bool(const item&)>& filter, int batch,
     cost_adjustment flags) const {
-    if (g->u.has_trait(trait_DEBUG_HS)) { return true; }
+    if (get_avatar().has_trait(trait_DEBUG_HS)) { return true; }
 
     bool retval = true;
     // All functions must be called to update the available settings in the components.
@@ -663,7 +662,7 @@ bool requirement_data::has_comps(
 bool quality_requirement::has(
     const inventory& crafting_inv, const std::function<bool(const item&)>&, int, cost_adjustment,
     const std::function<void(int)>&) const {
-    if (g->u.has_trait(trait_DEBUG_HS)) { return true; }
+    if (get_avatar().has_trait(trait_DEBUG_HS)) { return true; }
     return crafting_inv.has_quality(type, level, count);
 }
 
@@ -676,7 +675,7 @@ nc_color quality_requirement::get_color(
 bool tool_comp::has(
     const inventory& crafting_inv, const std::function<bool(const item&)>& filter, int batch,
     cost_adjustment flags, std::function<void(int)> visitor) const {
-    if (g->u.has_trait(trait_DEBUG_HS)) { return true; }
+    if (get_avatar().has_trait(trait_DEBUG_HS)) { return true; }
     if (!by_charges()) {
         return crafting_inv.has_tools(type, std::abs(count), filter);
     } else {
@@ -708,7 +707,7 @@ nc_color tool_comp::get_color(
 bool item_comp::has(
     const inventory& crafting_inv, const std::function<bool(const item&)>& filter, int batch,
     cost_adjustment, const std::function<void(int)>&) const {
-    if (g->u.has_trait(trait_DEBUG_HS)) { return true; }
+    if (get_avatar().has_trait(trait_DEBUG_HS)) { return true; }
     const int cnt = std::abs(count) * batch;
     if (item::count_by_charges(type)) {
         return crafting_inv.has_charges(type, cnt, filter);

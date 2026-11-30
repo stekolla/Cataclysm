@@ -2,6 +2,8 @@
 
 #include "units.h"
 
+static constexpr int DEFAULT_TILESET_ZOOM = 16;
+
 // Fixed window sizes.
 static constexpr int HP_HEIGHT = 14;
 static constexpr int HP_WIDTH = 7;

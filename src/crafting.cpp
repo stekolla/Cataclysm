@@ -22,7 +22,6 @@
 #include "faction.h"
 #include "flag.h"
 #include "flat_set.h"
-#include "game.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "handle_liquid.h"
@@ -1564,7 +1563,7 @@ std::vector<detached_ptr<item>> Character::consume_items(
                        std::make_move_iterator(tmp.end()));
         } else {
             std::vector<detached_ptr<item>> tmp =
-                g->m.use_amount(loc, radius, selected_comp.type, real_count, filter);
+                get_player_map().use_amount(loc, radius, selected_comp.type, real_count, filter);
             std::vector<item*> as_p;
             as_p.reserve(tmp.size());
             for (detached_ptr<item>& i : tmp) { as_p.push_back(&*i); }
@@ -2278,9 +2277,10 @@ bench_location find_best_bench(const Character& who, const item& craft) {
     float best_bench_multi = bench_here.second;
     auto best_loc = who.bub_pos();
     std::vector<tripoint_bub_ms> reachable(PICKUP_RANGE * PICKUP_RANGE);
-    g->m.reachable_flood_steps(reachable, who.bub_pos(), PICKUP_RANGE, 1, 100);
+    get_player_map().reachable_flood_steps(reachable, who.bub_pos(), PICKUP_RANGE, 1, 100);
     for (const auto& adj : reachable) {
-        if (const cata::value_ptr<furn_workbench_info>& wb = g->m.furn(adj)->workbench) {
+        if (const cata::value_ptr<furn_workbench_info>& wb =
+                get_player_map().furn(adj)->workbench) {
             if (wb->multiplier > best_bench_multi) {
                 best_type = bench_type::furniture;
                 best_bench_multi = wb->multiplier;
@@ -2289,7 +2289,7 @@ bench_location find_best_bench(const Character& who, const item& craft) {
         }
 
         if (const std::optional<vpart_reference> vp =
-                g->m.veh_at(adj).part_with_feature("WORKBENCH", true)) {
+                get_player_map().veh_at(adj).part_with_feature("WORKBENCH", true)) {
             if (const std::optional<vpslot_workbench>& wb_info =
                     vp->part().info().get_workbench_info()) {
                 if (wb_info->multiplier > best_bench_multi) {
@@ -2323,7 +2323,7 @@ std::pair<bench_type, float> best_bench_here(
         }
     }
 
-    if (g->m.furn(loc)->workbench) {
+    if (get_player_map().furn(loc)->workbench) {
         float furn_mult = workbench_crafting_speed_multiplier(
             craft, bench_location{bench_type::furniture, abs_loc});
         if (furn_mult > best_mult) {
@@ -2333,7 +2333,7 @@ std::pair<bench_type, float> best_bench_here(
     }
 
     if (const std::optional<vpart_reference> vp =
-            g->m.veh_at(abs_loc).part_with_feature("WORKBENCH", true)) {
+            get_player_map().veh_at(abs_loc).part_with_feature("WORKBENCH", true)) {
         float veh_mult = workbench_crafting_speed_multiplier(
             craft, bench_location{bench_type::vehicle, abs_loc});
         if (veh_mult > best_mult) {

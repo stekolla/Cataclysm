@@ -3,7 +3,6 @@
 #include "avatar.h"
 #include "catacharset.h"
 #include "color.h"
-#include "game.h"
 #include "ime.h"
 #include "input.h"
 #include "item.h"
@@ -305,10 +304,10 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
     const auto your_selected = sum_selected(state.yours, false);
     const auto their_selected = sum_selected(state.theirs, true);
     const auto player_free_volume =
-        g->u.volume_capacity() - g->u.volume_carried() + your_selected.volume
+        get_avatar().volume_capacity() - get_avatar().volume_carried() + your_selected.volume
         - their_selected.volume;
     const auto player_free_weight =
-        g->u.weight_capacity() - g->u.weight_carried() + your_selected.weight
+        get_avatar().weight_capacity() - get_avatar().weight_carried() + your_selected.weight
         - their_selected.weight;
 
     them_filtered = build_filtered_indices(state.theirs, them_filter);
@@ -322,7 +321,7 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
         const auto& list = they ? state.theirs : state.yours;
         const auto& filtered = they ? them_filtered : you_filtered;
         const auto& offset = they ? them_off : you_off;
-        const auto& person = they ? static_cast<player&>(np) : static_cast<player&>(g->u);
+        const auto& person = they ? static_cast<player&>(np) : static_cast<player&>(get_avatar());
         auto& w_whose = they ? w_them : w_you;
         auto win_w = getmaxx(w_whose);
         // Borders
@@ -391,8 +390,10 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
         if (!they || !np.is_shopkeeper()) {
             const auto pane_free_volume = they ? state.volume_left : player_free_volume;
             const auto pane_free_weight = they ? state.weight_left : player_free_weight;
-            const auto pane_max_volume = they ? np.volume_capacity() : g->u.volume_capacity();
-            const auto pane_max_weight = they ? np.weight_capacity() : g->u.weight_capacity();
+            const auto pane_max_volume =
+                they ? np.volume_capacity() : get_avatar().volume_capacity();
+            const auto pane_max_weight =
+                they ? np.weight_capacity() : get_avatar().weight_capacity();
             const auto pane_used_volume = pane_max_volume - pane_free_volume;
             const auto pane_used_weight = pane_max_weight - pane_free_weight;
             const auto weight_used_str = string_format("%.2f", convert_weight(pane_used_weight));
@@ -503,7 +504,7 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
 
             if (np.will_exchange_items_freely()
                 && ip.locs.front()->where() != item_location_type::character) {
-                itname = itname + " (" + ip.locs.front()->describe_location(&g->u) + ")";
+                itname = itname + " (" + ip.locs.front()->describe_location(&get_avatar()) + ")";
                 color = c_light_blue;
             }
 

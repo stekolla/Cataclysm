@@ -49,8 +49,6 @@ class spell_events;
 class drop_token_provider;
 class submap;
 
-static constexpr int DEFAULT_TILESET_ZOOM = 16;
-
 // The reference to the one and only game instance.
 class game;
 class nearby_browser_state;

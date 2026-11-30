@@ -8,9 +8,10 @@
 #    include "color.h"
 #    include "cursesport.h"
 #    include "effect.h"
-#    include "game.h"
+#    include "game_constants.h"
 #    include "hsv_color.h"
 #    include "magic/magic.h"
+#    include "map/map.h"
 #    include "messages.h"
 #    include "output.h"
 #    include "overlay_ordering.h"
@@ -56,13 +57,13 @@ public:
             using Decayed = std::remove_reference_t<T>;
             using PtrBase = std::remove_const_t<std::remove_pointer_t<Decayed>>;
             if constexpr (std::is_same_v<PtrBase, item>) {
-                return get_item_color(*arg, g->m, tripoint_bub_ms::zero());
+                return get_item_color(*arg, get_player_map(), tripoint_bub_ms::zero());
             } else if constexpr (std::is_same_v<PtrBase, effect>) {
-                return get_effect_color(*arg, ch, g->m, tripoint_bub_ms::zero());
+                return get_effect_color(*arg, ch, get_player_map(), tripoint_bub_ms::zero());
             } else if constexpr (std::is_same_v<PtrBase, bionic>) {
-                return get_bionic_color(*arg, ch, g->m, tripoint_bub_ms::zero());
+                return get_bionic_color(*arg, ch, get_player_map(), tripoint_bub_ms::zero());
             } else if constexpr (std::is_same_v<PtrBase, mutation>) {
-                return get_mutation_color(*arg, ch, g->m, tripoint_bub_ms::zero());
+                return get_mutation_color(*arg, ch, get_player_map(), tripoint_bub_ms::zero());
             } else {
                 return color_tint_pair{std::nullopt, std::nullopt};
             }

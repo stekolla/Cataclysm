@@ -6,7 +6,6 @@
 #include "compress.h"
 #include "debug.h"
 #include "filesystem.h"
-#include "game.h"
 #include "map/mapbuffer.h"
 #include "map/mapbuffer_registry.h"
 #include "mod_manager.h"
@@ -919,7 +918,7 @@ bool world::write_player_mm_omt(const tripoint_abs_mmr& p, file_write_fn writer)
  * PLAYER OPERATIONS
  */
 
-std::string world::get_player_path() const { return base64_encode(g->u.get_save_id()); }
+std::string world::get_player_path() const { return base64_encode(get_avatar().get_save_id()); }
 
 auto world::get_player_paths() const -> std::vector<std::string> {
     namespace ranges = std::ranges;
@@ -949,18 +948,19 @@ sqlite3* world::get_player_db() {
     static std::mutex player_db_mutex;
     const auto lock = std::lock_guard<std::mutex>(player_db_mutex);
 
-    if (save_db && last_save_id != g->u.get_save_id()) {
+    if (save_db && last_save_id != get_avatar().get_save_id()) {
         sqlite3_close(save_db);
         save_db = nullptr;
     }
 
     if (!save_db) {
-        if (!last_save_id.empty() && last_save_id != g->u.get_save_id()) {
-            copy_file(info->folder_path() + "/" + base64_encode(last_save_id) + ".sqlite3",
-                      info->folder_path() + "/" + base64_encode(g->u.get_save_id()) + ".sqlite3");
+        if (!last_save_id.empty() && last_save_id != get_avatar().get_save_id()) {
+            copy_file(
+                info->folder_path() + "/" + base64_encode(last_save_id) + ".sqlite3",
+                info->folder_path() + "/" + base64_encode(get_avatar().get_save_id()) + ".sqlite3");
         }
         save_db = open_db(info->folder_path() + "/" + get_player_path() + ".sqlite3");
-        last_save_id = g->u.get_save_id();
+        last_save_id = get_avatar().get_save_id();
     }
 
     // A player connection first opened during a save must join that save's transaction.
