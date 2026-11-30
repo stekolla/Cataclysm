@@ -11,6 +11,7 @@
 #include "faction.h"
 #include "fluid_grid.h"
 #include "game.h" // IWYU pragma: associated
+#include "game/savegame_format.h"
 #include "game_constants.h"
 #include "hash_utils.h"
 #include "int_id.h"

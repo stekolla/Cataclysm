@@ -4,7 +4,7 @@
 #include "catalua_luna.h"
 #include "catalua_luna_doc.h"
 #include "debug.h"
-#include "game.h"
+#include "game/save_load.h"
 
 #include <string>
 #include <utility>
@@ -58,7 +58,7 @@ auto cata::detail::reg_debug_api(sol::state& lua) -> void {
         cata::get_lua_log_instance().set_log_capacity(v);
     });
     luna::set_fx(lib, "reload_lua_code", &cata::reload_lua_code);
-    luna::set_fx(lib, "save_game", []() -> bool { return g->save(false); });
+    luna::set_fx(lib, "save_game", []() -> bool { return save_load::save_active_game(false); });
 
     luna::finalize_lib(lib);
 }

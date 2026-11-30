@@ -1,3 +1,5 @@
+#include "game/save_load.h"
+
 #include "artifact.h"
 #include "auto_note.h"
 #include "auto_pickup.h"
@@ -16,6 +18,7 @@
 #include "fire_spread_loader.h"
 #include "fstream_utils.h"
 #include "game.h"
+#include "game/savegame_format.h"
 #include "game_constants.h"
 #include "init.h"
 #include "item.h"
@@ -438,6 +441,8 @@ auto game::save_uistate_data() const -> bool {
         },
         _("uistate data"));
 }
+
+auto save_load::save_active_game(bool quitting) -> bool { return g->save(quitting); }
 
 auto game::save(bool quitting) -> bool {
     world* world = get_active_world();

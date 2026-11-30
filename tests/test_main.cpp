@@ -31,6 +31,7 @@
 #include "distribution_grid.h"
 #include "filesystem.h"
 #include "game.h"
+#include "game/savegame_format.h"
 #include "init.h"
 #include "init_content.h"
 #include "loading_ui.h"

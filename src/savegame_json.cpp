@@ -38,6 +38,7 @@
 #include "flag.h"
 #include "flat_set.h"
 #include "game.h"
+#include "game/savegame_format.h"
 #include "game_constants.h"
 #include "int_id.h"
 #include "inventory.h"

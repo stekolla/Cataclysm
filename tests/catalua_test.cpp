@@ -27,6 +27,7 @@
 #include "flag.h"
 #include "fstream_utils.h"
 #include "game.h"
+#include "game/savegame_format.h"
 #include "game_constants.h"
 #include "iexamine.h"
 #include "init.h"

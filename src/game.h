@@ -51,14 +51,6 @@ class submap;
 
 static constexpr int DEFAULT_TILESET_ZOOM = 16;
 
-static const std::string SAVE_MASTER("master.gsav");
-static const std::string SAVE_ARTIFACTS("artifacts.gsav");
-static const std::string SAVE_DIMENSION_DATA("dimension_data.gsav");
-static const std::string SAVE_EXTENSION(".sav");
-static const std::string SAVE_EXTENSION_LOG(".log");
-static const std::string SAVE_EXTENSION_WEATHER(".weather");
-static const std::string SAVE_EXTENSION_SHORTCUTS(".shortcuts");
-
 // The reference to the one and only game instance.
 class game;
 class nearby_browser_state;
@@ -66,8 +58,6 @@ class zone_editor_state;
 
 extern std::unique_ptr<game> g;
 
-extern const int savegame_version;
-extern int savegame_loading_version;
 // Monotonically increasing counter; bumped whenever NPC faction membership or active NPC list
 // changes so each NPC can lazily invalidate its cached friends list.
 extern std::atomic<uint32_t> g_npc_friends_dirty_version;

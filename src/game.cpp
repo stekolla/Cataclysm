@@ -62,6 +62,7 @@
 #include "flag_trait.h"
 #include "fluid_grid.h"
 #include "fstream_utils.h"
+#include "game/savegame_format.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "game_ui.h"

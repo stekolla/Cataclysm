@@ -9,7 +9,7 @@
 #include "enums.h"
 #include "filesystem.h"
 #include "fstream_utils.h"
-#include "game.h"
+#include "game/savegame_format.h"
 #include "ime.h"
 #include "input.h"
 #include "json.h"
