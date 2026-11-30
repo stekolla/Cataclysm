@@ -1,13 +1,5 @@
 [
   {
-    "id": "bio_furnace",
-    "type": "bionic",
-    "name": { "str": "Internal Furnace" },
-    "description": "When this bionic is active, you can burn nearly any organic material as fuel (use 'E'), recharging your power level.  Some materials will burn better than others.",
-    "occupied_bodyparts": [ [ "torso", 40 ] ],
-    "flags": [ "BIONIC_POWER_SOURCE", "BIONIC_TOGGLED", "BIONIC_NPC_USABLE" ]
-  },
-  {
     "type": "effect_type",
     "id": "magnesium",
     "name": [ "Magnesium Supplements" ],
@@ -229,17 +221,6 @@
     "result": "tool_black_powder_charge",
     "type": "recipe",
     "obsolete": true
-  },
-  {
-    "id": "bio_scent_vision",
-    "type": "bionic",
-    "name": { "str": "Scent Vision" },
-    "description": "While this system is powered, you're able to visually sense your own scent, making it possible for you to recognize your surroundings even in complete darkness.",
-    "occupied_bodyparts": [ [ "head", 3 ] ],
-    "flags": [ "BIONIC_TOGGLED" ],
-    "act_cost": "2 J",
-    "react_cost": "2 J",
-    "time": 1
   },
   {
     "type": "terrain",

@@ -11,6 +11,7 @@
 #include <vector>
 
 class JsonObject;
+class avatar;
 
 class Trait_group;
 
@@ -72,6 +73,11 @@ private:
     std::map<skill_id, distribution> bonus_skills;
 
     item_group_id shopkeeper_item_group = item_group_id("EMPTY_GROUP");
+    struct mission_stock {
+        mission_type_id completed_mission;
+        item_group_id group;
+    };
+    std::vector<mission_stock> shopkeeper_mission_stock;
 
 public:
     npc_class_id id;
@@ -103,6 +109,8 @@ public:
     int roll_skill(const skill_id&) const;
 
     const item_group_id& get_shopkeeper_items() const;
+    auto has_shopkeeper_stock() const -> bool;
+    auto shopkeeper_stock_for(const avatar& customer) const -> std::vector<item_group_id>;
 
     void load(const JsonObject& jo, const std::string& src);
 

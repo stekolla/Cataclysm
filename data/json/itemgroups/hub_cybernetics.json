@@ -1,0 +1,44 @@
+[
+  {
+    "type": "item_group",
+    "id": "bionics_post_cataclysm",
+    "subtype": "collection",
+    "entries": [
+      { "group": "hub_cbm_adaptive_stock" },
+      { "group": "hub_cbm_overdrive_stock" },
+      { "group": "hub_cbm_regenerative_stock" },
+      { "group": "hub_cbm_accumulator_stock" },
+      { "group": "hub_cbm_repulsor_stock" }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_cbm_adaptive_stock",
+    "subtype": "collection",
+    "items": [ [ "bio_hub_adaptive_matrix", 100 ] ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_cbm_overdrive_stock",
+    "subtype": "collection",
+    "items": [ [ "bio_hub_neural_overdrive", 100 ] ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_cbm_regenerative_stock",
+    "subtype": "collection",
+    "items": [ [ "bio_hub_regenerative_matrix", 100 ] ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_cbm_accumulator_stock",
+    "subtype": "collection",
+    "items": [ [ "bio_hub_bioelectric_accumulator", 100 ] ]
+  },
+  {
+    "type": "item_group",
+    "id": "hub_cbm_repulsor_stock",
+    "subtype": "collection",
+    "items": [ [ "bio_hub_gravitic_repulsor", 100 ] ]
+  }
+]

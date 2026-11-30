@@ -206,7 +206,7 @@ enum class edible_rating {
     no_tool
 };
 
-enum class rechargeable_cbm { none = 0, reactor, furnace, other };
+enum class rechargeable_cbm { none = 0, reactor, other };
 
 struct special_attack {
     std::string text;
@@ -2184,7 +2184,6 @@ public:
     ret_val<edible_rating> will_eat(
         const item& food, bool interactive = false, const consume_overrides& overrides = {}) const;
     /** Determine character's capability of recharging their CBMs. */
-    bool can_feed_furnace_with(const item& it) const;
     rechargeable_cbm get_cbm_rechargeable_with(const item& it) const;
     int get_acquirable_energy(const item& it, rechargeable_cbm cbm) const;
     int get_acquirable_energy(const item& it) const;
@@ -2193,7 +2192,6 @@ public:
      * Recharge CBMs whenever possible.
      * @return true when recharging was successful.
      */
-    bool feed_furnace_with(item& it);
     bool fuel_bionic_with(item& it);
     /** Used to apply stimulation modifications from food and medication **/
     void modify_stimulation(const islot_comestible& comest);

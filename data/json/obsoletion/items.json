@@ -201,15 +201,6 @@
     "rating": "good"
   },
   {
-    "id": "bio_furnace",
-    "copy-from": "bionic_general",
-    "type": "BIONIC_ITEM",
-    "name": { "str": "Internal Furnace CBM" },
-    "description": "When this bionic is active, you can burn nearly any organic material as fuel (use 'E'), recharging your power level.  Some materials will burn better than others.",
-    "price": "4500 USD",
-    "difficulty": 4
-  },
-  {
     "id": "v29_cheap",
     "copy-from": "v29",
     "type": "GUN",
@@ -989,17 +980,6 @@
       "explosion": { "power": 1340, "shrapnel": { "casing_mass": 1000, "fragment_mass": 0.01 } }
     },
     "flags": [ "BOMB", "TRADER_AVOID" ]
-  },
-  {
-    "id": "bio_scent_vision",
-    "copy-from": "bionic_general",
-    "type": "BIONIC_ITEM",
-    "name": { "str": "Scent Vision CBM" },
-    "looks_like": "bio_int_enhancer",
-    "description": "This system lets the user visually sense their own scent, making it possible for them to recognize their surroundings even in complete darkness.",
-    "price": "4500 USD",
-    "weight": "100 g",
-    "difficulty": 8
   },
   {
     "id": "q_solarpack",
@@ -3442,52 +3422,6 @@
     "material": "steel"
   },
   {
-    "id": "bio_emp",
-    "copy-from": "bionic_general",
-    "type": "BIONIC_ITEM",
-    "name": { "str": "Directional EMP CBM" },
-    "looks_like": "bio_int_enhancer",
-    "description": "Small parabolic EMP field generators that are mounted in the palm of the user's right hand.  These can be used to instantly fire a wide, but short-ranged blast which will disable electronics and robots.",
-    "price": "7200 USD",
-    "difficulty": 5
-  },
-  {
-    "id": "bio_watch",
-    "copy-from": "bionic_general",
-    "type": "BIONIC_ITEM",
-    "name": { "str": "Obsolete Bionic" },
-    "looks_like": "bio_int_enhancer",
-    "description": "The effects of this bionic in the code have been replaced with Bionic Infolink, so this should no longer spawn.  If you're still finding these in the wild, update your mods.",
-    "price": "10 USD",
-    "weight": "10 g",
-    "installation_data": "AID_bio_watch"
-  },
-  {
-    "id": "AID_bio_watch",
-    "type": "GENERIC",
-    "copy-from": "AID_abstract",
-    "name": { "str_sp": "Internal Chronometer CBM installation data" },
-    "description": "Precise step-by-step instructions and other required data for installation of Internal Chronometer CBM, stored on a data card of proprietary form-factor, designed to be used extensively by an Autodoc, and allowing bionic installation with minimal failure chance.  Integrated security subroutine renders it unusable after installation."
-  },
-  {
-    "id": "bio_meteorologist",
-    "copy-from": "bionic_general",
-    "type": "BIONIC_ITEM",
-    "name": { "str": "Obsolete Bionic" },
-    "looks_like": "bio_int_enhancer",
-    "description": "The effects of this bionic in the code have been replaced with Bionic Infolink, so this should no longer spawn.  If you're still finding these in the wild, update your mods.",
-    "price": "3500 USD",
-    "weight": "700 g",
-    "installation_data": "AID_bio_meteorologist"
-  },
-  {
-    "id": "AID_bio_meteorologist",
-    "type": "GENERIC",
-    "copy-from": "AID_abstract",
-    "name": { "str_sp": "Weather Reader CBM installation data" },
-    "description": "Precise step-by-step instructions and other required data for installation of Weather Reader CBM, stored on a data card of proprietary form-factor, designed to be used extensively by an Autodoc, and allowing bionic installation with minimal failure chance.  Integrated security subroutine renders it unusable after installation."
-  },
-  {
     "id": "welder_crude",
     "type": "TOOL",
     "category": "tools",
@@ -4757,29 +4691,6 @@
     "material": [ "kevlar", "superalloy" ],
     "encumbrance": 20,
     "proportional": { "weight": 0.6, "price": 2, "price_postapoc": 2 }
-  },
-  {
-    "id": "bio_ods",
-    "copy-from": "bionic_general_npc_usable",
-    "type": "BIONIC_ITEM",
-    "name": { "str": "Obsolete Bionic" },
-    "looks_like": "bio_int_enhancer",
-    "description": "The effects of this bionic in the code have been replaced with Electroshock Unit, so this should no longer spawn.  If you're still finding these in the wild, update your mods."
-  },
-  {
-    "id": "bio_infrared",
-    "copy-from": "bionic_general",
-    "type": "BIONIC_ITEM",
-    "name": { "str": "Obsolete Bionic" },
-    "looks_like": "bio_int_enhancer",
-    "description": "The effects of this bionic in the code have been replaced with Hybrid Night Vision, so this should no longer spawn.  If you're still finding these in the wild, update your mods."
-  },
-  {
-    "id": "afs_bio_linguistic_coprocessor",
-    "copy-from": "bionic_general",
-    "type": "BIONIC_ITEM",
-    "name": { "str": "Obsolete Bionic" },
-    "description": "The effects of this bionic in the code have been replaced with Memory Coprocessor, so this should no longer spawn.  If you're still finding these in the wild, update your mods."
   },
   {
     "id": "eink_tablet_pc_music",

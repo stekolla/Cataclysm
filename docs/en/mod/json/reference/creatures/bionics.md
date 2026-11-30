@@ -8,12 +8,18 @@ item as described [here](#paired-item-definition). Even for a faulty bionic.
 
 ## Classifying and placing modules
 
-The base game classifies obtainable CBM items in `bionics_commercial`, `bionics_advanced`,
+The base game classifies pre-Cataclysm CBM items in `bionics_commercial`, `bionics_advanced`,
 and `bionics_experimental`. These are loot groups, not rules that restrict installation.
+Hub 01's hybrid implants are listed separately in `bionics_post_cataclysm`. They are research
+rewards and clinic stock, not historical loot or starting equipment.
 Place alternate physical modules in the same group as the implant they install. For example,
 the Atomic Battery is advanced, but its Micro Reactor conversion kit is experimental.
 Automatically included components, faulty implants, and debug modules do not go in the
 public loot groups.
+
+The retired Directional EMP, Internal Furnace, Infrared Vision, Weather Reader, Offensive
+Defense System, Scent Vision, Internal Chronometer, and Linguistic Coprocessor were removed.
+Existing saves and mods that still reference their IDs are not migrated.
 
 | Classification | Original market                          | Where to place it                                                     | Typical difficulty |
 | -------------- | ---------------------------------------- | --------------------------------------------------------------------- | ------------------ |

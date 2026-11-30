@@ -276,6 +276,9 @@ static const bionic_id bio_earplugs("bio_earplugs");
 static const bionic_id bio_ears("bio_ears");
 static const bionic_id bio_electrosense("bio_electrosense");
 static const bionic_id bio_faraday("bio_faraday");
+namespace {
+const auto bio_hub_bioelectric_accumulator = bionic_id("bio_hub_bioelectric_accumulator");
+} // namespace
 static const bionic_id bio_flashlight("bio_flashlight");
 static const bionic_id bio_gills("bio_gills");
 static const bionic_id bio_ground_sonar("bio_ground_sonar");
@@ -6685,8 +6688,8 @@ bool Character::is_immune_damage(const damage_type dt) const {
         case DT_PSI:
             return has_effect_with_flag(flag_EFFECT_PSI_IMMUNE) || worn_with_flag(flag_PSI_IMMUNE);
         case DT_ELECTRIC:
-            return has_active_bionic(bio_faraday) || worn_with_flag(flag_ELECTRIC_IMMUNE)
-                || has_artifact_with(AEP_RESIST_ELECTRICITY)
+            return has_bionic(bio_hub_bioelectric_accumulator) || has_active_bionic(bio_faraday)
+                || worn_with_flag(flag_ELECTRIC_IMMUNE) || has_artifact_with(AEP_RESIST_ELECTRICITY)
                 || has_effect_with_flag(flag_EFFECT_ELECTRIC_IMMUNE);
         default:
             return true;
@@ -9004,6 +9007,21 @@ dealt_damage_instance Character::deal_damage(
     if (bp.id().is_null()) {
         debugmsg("Wacky bodypart hit!");
         return dealt_damage_instance();
+    }
+
+    // Only attributed hostile monster strikes can charge it. Fields and friendly or
+    // character-sourced electricity have ambiguous or player-controlled provenance.
+    if (!is_dead_state() && has_bionic(bio_hub_bioelectric_accumulator) && source
+        && source->is_monster() && !source->is_hallucination()
+        && source->attitude_to(*this) == Attitude::A_HOSTILE) {
+        constexpr auto energy_per_damage = 2_kJ;
+        auto charge = 0_J;
+        for (const auto& unit : d.damage_units) {
+            if (unit.type == DT_ELECTRIC && unit.amount > 0 && unit.damage_multiplier > 0) {
+                charge += energy_per_damage * (unit.amount * unit.damage_multiplier);
+            }
+        }
+        mod_power_level(charge);
     }
 
     // damage applied here

@@ -1630,8 +1630,8 @@ void npc::shop_restock() {
     restock = calendar::turn + 3_days * get_option<float>("RESTOCK_DELAY_MULT");
     if (is_player_ally()) { return; }
 
-    const item_group_id& from = myclass->get_shopkeeper_items();
-    if (from == item_group_id("EMPTY_GROUP")) { return; }
+    const auto groups = myclass->shopkeeper_stock_for(get_avatar());
+    if (groups.empty()) { return; }
 
     units::volume total_space = volume_capacity();
     if (is_shopkeeper()) { total_space = units::from_liter(5000); }
@@ -1653,12 +1653,22 @@ void npc::shop_restock() {
     }
 
     if (myclass->has_curated_stock()) {
-        // The collection sets its own quantities; repeatedly sampling it would miss staples.
-        for (auto& it : item_group::items_from(from, calendar::turn)) {
-            it->set_owner(*this);
-            ret.push_back(std::move(it));
+        for (const auto& group : groups) {
+            if (group == myclass->get_shopkeeper_items()) {
+                for (auto& it : item_group::items_from(group, calendar::turn)) {
+                    it->set_owner(*this);
+                    ret.push_back(std::move(it));
+                }
+            } else {
+                for (const auto* type : item_group::every_possible_item_from(group)) {
+                    auto it = item::in_its_container(item::spawn(type->get_id(), calendar::turn));
+                    it->set_owner(*this);
+                    ret.push_back(std::move(it));
+                }
+            }
         }
     } else {
+        const auto& from = groups.front();
         auto count = 0;
         auto last_item = false;
         while (shop_value > 0 && total_space > 0_ml && !last_item) {
@@ -1706,8 +1716,7 @@ std::string npc::get_restock_interval() const {
 }
 
 bool npc::is_shopkeeper() const {
-    const item_group_id& from = myclass->get_shopkeeper_items();
-    return mission == NPC_MISSION_SHOPKEEP || from != item_group_id("EMPTY_GROUP");
+    return mission == NPC_MISSION_SHOPKEEP || myclass->has_shopkeeper_stock();
 }
 
 int npc::minimum_item_value() const {

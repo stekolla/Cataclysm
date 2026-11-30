@@ -13,6 +13,7 @@
 #include "catalua_icallback_actor.h"
 #include "character.h"
 #include "character/bionic_surgery.h"
+#include "character/gravitic_repulsor.h"
 #include "character_martial_arts.h"
 #include "character_stat.h"
 #include "color.h"
@@ -63,6 +64,7 @@
 #include "pldata.h"
 #include "point.h"
 #include "projectile.h"
+#include "ranged.h"
 #include "regen.h"
 #include "requirements.h"
 #include "rng.h"
@@ -165,7 +167,6 @@ static const bionic_id bio_earplugs("bio_earplugs");
 static const bionic_id bio_ears("bio_ears");
 static const bionic_id bio_electrosense("bio_electrosense");
 static const bionic_id bio_electrosense_voltmeter("bio_electrosense_voltmeter");
-static const bionic_id bio_emp("bio_emp");
 static const bionic_id bio_evap("bio_evap");
 static const bionic_id bio_eye_optic("bio_eye_optic");
 static const bionic_id bio_flashbang("bio_flashbang");
@@ -563,6 +564,56 @@ void npc::check_or_use_weapon_cbm() {
 //
 // Well, because like diseases, which are also in a Big Switch, bionics don't
 // share functions....
+namespace {
+
+const auto bio_hub_regenerative_matrix = bionic_id("bio_hub_regenerative_matrix");
+const auto bio_hub_gravitic_repulsor = bionic_id("bio_hub_gravitic_repulsor");
+
+auto select_repulsor_target(Character& operator_) -> Creature* { // *NOPAD*
+    constexpr auto range = 8;
+    auto& here = get_map();
+    const auto origin = operator_.bub_pos();
+    auto targets = ranged::targetable_creatures(operator_, range);
+    std::erase_if(targets, [&](const auto* target) {
+        const auto pos = target->bub_pos();
+        return pos.z() != origin.z() || target->is_hallucination() || !operator_.sees(*target)
+            || !here.clear_path(origin, pos, range, 1, 100);
+    });
+    if (targets.empty()) {
+        operator_.add_msg_if_player(m_info, _("There is no clear target for your repulsor."));
+        return nullptr;
+    }
+
+    auto menu = uilist{};
+    menu.text = _("Choose a creature to repel.");
+    auto locations = std::vector<tripoint_bub_ms>{};
+    for (const auto* target : targets) {
+        menu.addentry(
+            static_cast<int>(locations.size()), true, MENU_AUTOASSIGN, target->disp_name());
+        locations.push_back(target->bub_pos());
+    }
+    auto callback = pointmenu_cb(locations);
+    menu.callback = &callback;
+    menu.query();
+    if (menu.ret < 0 || static_cast<size_t>(menu.ret) >= targets.size()) { return nullptr; }
+    return targets[menu.ret];
+}
+
+} // namespace
+
+auto gravitic_repulsor::repel_from(Creature& target, const tripoint_bub_ms& origin) -> void {
+    auto& here = get_map();
+    const auto distance = 7 - static_cast<int>(target.get_size());
+    auto direction = line_to(origin, target.bub_pos());
+    direction.insert(direction.begin(), origin);
+    for (const auto& next : continue_line(direction, distance)) {
+        const auto prev = target.bub_pos();
+        if (!here.inbounds(next) || here.obstructed_by_vehicle_rotation(prev, next)) { break; }
+        target.knock_back_to(next);
+        if (target.bub_pos() != next || target.is_dead_state()) { break; }
+    }
+}
+
 bool Character::activate_bionic(bionic& bio, bool eff_only, bool* close_bionics_ui) {
     const bool mounted = is_mounted();
     if (bio.incapacitated_time > 0_turns) {
@@ -581,6 +632,17 @@ bool Character::activate_bionic(bionic& bio, bool eff_only, bool* close_bionics_
             add_msg_if_player(
                 m_info, _("You don't have the power to activate your %s."), bio.info().name);
             return false;
+        }
+
+        if (bio.id == bio_hub_gravitic_repulsor) {
+            if (!is_avatar()) { return false; }
+            auto* target = select_repulsor_target(*this);
+            if (!target) { return false; }
+            mod_power_level(-bio.info().power_activate);
+            gravitic_repulsor::repel_from(*target, bub_pos());
+            add_msg_if_player(_("You fire your gravitic repulsor."));
+            if (close_bionics_ui) { *close_bionics_ui = true; }
+            return true;
         }
 
         // HACK: burn_fuel() doesn't check for available fuel in remote source on start.
@@ -799,15 +861,6 @@ bool Character::activate_bionic(bionic& bio, bool eff_only, bool* close_bionics_
         } else {
             add_msg_activate();
             add_effect(effect_adrenaline, 3_minutes);
-        }
-    } else if (bio.id == bio_emp) {
-        if (const std::optional<tripoint_bub_ms> pnt = choose_adjacent(_("Create an EMP where?"))) {
-            add_msg_activate();
-            explosion_handler::emp_blast(*pnt);
-            mod_moves(-100);
-        } else {
-            refund_power();
-            return false;
         }
     } else if (bio.id == bio_hydraulics) {
         add_msg_activate();
@@ -1137,7 +1190,7 @@ bool Character::activate_bionic(bionic& bio, bool eff_only, bool* close_bionics_
 }
 
 bool Character::deactivate_bionic(bionic& bio, bool eff_only) {
-    if (bio.incapacitated_time > 0_turns) {
+    if (!eff_only && bio.incapacitated_time > 0_turns) {
         add_msg_if_player(
             m_info, _("Your %s is shorting out and can't be deactivated."), bio.info().name);
         return false;
@@ -1739,6 +1792,26 @@ void Character::process_bionic(bionic& bio) {
         se.id = "bionic";
         se.variant = static_cast<std::string>(bio_hydraulics);
         sounds::sound(se);
+    } else if (bio.id == bio_hub_regenerative_matrix) {
+        constexpr auto hp_per_pulse = 4;
+        const auto parts = get_all_body_parts(true);
+        const auto wounded = [this](const auto& bp) {
+            return get_part_hp_cur(bp) > 0 && get_part_hp_cur(bp) < get_part_hp_max(bp);
+        };
+        const auto can_repair = [&] {
+            return get_power_level() >= bio.info().power_trigger
+                && get_stored_kcal() >= bio.info().kcal_trigger;
+        };
+        for (const auto& bp : parts | std::views::filter(wounded)) {
+            if (!can_repair()) { break; }
+            heal(bp, hp_per_pulse);
+            mod_power_level(-bio.info().power_trigger);
+            mod_stored_kcal(-bio.info().kcal_trigger);
+        }
+        if (!can_repair() || std::ranges::none_of(parts, wounded)) {
+            add_msg_if_player(m_neutral, _("Your %s powers down."), bio.info().name);
+            deactivate_bionic(bio, true);
+        }
     } else if (bio.id == bio_nanobots) {
         int threshold_kcal =
             bio.info().kcal_trigger > 0 ? 0.85f * max_stored_kcal() + bio.info().kcal_trigger : 0;
@@ -2667,9 +2740,8 @@ void Character::remove_bionic(const bionic_id& b) {
     }
 
     *my_bionics = new_my_bionics;
-    reset_encumbrance();
+    recalculate_enchantment_cache();
     recalc_sight_limits();
-    if (!b->enchantments.empty()) { recalculate_enchantment_cache(); }
 }
 
 bool Character::has_bionics() const { return !my_bionics->empty() || has_max_power(); }

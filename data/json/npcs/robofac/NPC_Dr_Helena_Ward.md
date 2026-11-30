@@ -49,4 +49,7 @@ Her voice is concise, deliberate and clinically literate. She explains what a de
 
 ## Character design notes
 
-Ward is a proposed new character. Her background and relationships are extensions of the Hub 01 faction design, not established details from the existing source. Her exact former employers, military programs and personal history remain open. Do not establish a separate personal questline or resolve the Hub's broader institutional agenda as part of her initial implementation.
+Ward's clinic is on the western side of the research level (−4) and opens to visitors after
+Light Retrieval. A Steady Hand restores its surgical services and commercial inventory.
+Her exact former employers, military programs, and personal history remain open. She does not
+have a separate personal questline.

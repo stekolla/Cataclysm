@@ -173,6 +173,38 @@
   },
   {
     "type": "npc_class",
+    "id": "NC_HUB_CYBERNETIC_SURGEON",
+    "copy-from": "NC_SCIENTIST",
+    "name": { "str": "Hub cybernetic surgeon" },
+    "job_description": "I run the cybernetics clinic.",
+    "common": false,
+    "traits": [
+      { "group": "NPC_starting_traits" },
+      { "group": "Appearance_demographics" },
+      { "trait": "PROF_MED" },
+      { "trait": "PROF_AUTODOC" }
+    ],
+    "skills": [
+      { "skill": "firstaid", "level": { "constant": 8 } },
+      { "skill": "electronics", "level": { "constant": 7 } },
+      { "skill": "mechanics", "level": { "constant": 5 } },
+      { "skill": "firstaid", "bonus": 0 },
+      { "skill": "electronics", "bonus": 0 }
+    ],
+    "trade_pricing": { "curated_stock": true, "retail_percent": 100 },
+    "shopkeeper_mission_stock": [
+      { "completed_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "group": "bionics_commercial" },
+      { "completed_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "group": "bionics_advanced" },
+      { "completed_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "group": "bionics_experimental" },
+      { "completed_mission": "MISSION_HUB_CYBERNETICS_BLOB", "group": "hub_cbm_adaptive_stock" },
+      { "completed_mission": "MISSION_HUB_CYBERNETICS_MIGO", "group": "hub_cbm_overdrive_stock" },
+      { "completed_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH", "group": "hub_cbm_regenerative_stock" },
+      { "completed_mission": "MISSION_HUB_CYBERNETICS_LEECH", "group": "hub_cbm_accumulator_stock" },
+      { "completed_mission": "MISSION_HUB_CYBERNETICS_GRAVITY", "group": "hub_cbm_repulsor_stock" }
+    ]
+  },
+  {
+    "type": "npc_class",
     "id": "NC_TCLHEADSCIENTIST",
     "name": { "str": "Head Scientist" },
     "job_description": "I'm a head scientist from the trans-coast logistics center…",

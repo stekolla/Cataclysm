@@ -1120,17 +1120,6 @@
   },
   {
     "type": "snippet",
-    "category": "<need_junk>",
-    "//": "NPC complaint when they are low on CBM power and have an internal furnace.  Additional versions should continue to specify that the NPC needs junk (withered plants, paper, or wood) and they need them to recharge their power CBMs.",
-    "text": [
-      "I need some junk to power my internal furnace.",
-      "I can't recharge my CBMs without some firewood for my internal furnace.",
-      "I need something to use as fuel for my furnace.",
-      "Hey, <name_g>, can I get some waste paper or withered plants?  I need to recharge."
-    ]
-  },
-  {
-    "type": "snippet",
     "category": "<need_fuel>",
     "//": "NPC complaint when they are low on CBM power and have a fueled bionic.  Additional versions should continue to specify that the NPC needs fuel and they need it to recharge their power CBMs.",
     "text": [

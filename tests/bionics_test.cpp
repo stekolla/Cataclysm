@@ -4,6 +4,8 @@
 #include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "character/bionic_surgery.h"
+#include "character/gravitic_repulsor.h"
+#include "damage.h"
 #include "examine_item_menu.h"
 #include "item.h"
 #include "item_factory.h"
@@ -11,8 +13,11 @@
 #include "itype.h"
 #include "json.h"
 #include "map/map.h"
+#include "map_helpers.h"
 #include "mod_manager.h"
+#include "monster.h"
 #include "npc.h"
+#include "options_helpers.h"
 #include "pimpl.h"
 #include "player.h"
 #include "player_helpers.h"
@@ -37,9 +42,11 @@ TEST_CASE("bionic_surgery_loot_classifies_core_modules", "[data][bionics]") {
     };
     const auto tiers = std::array{
         items_in("bionics_commercial"), items_in("bionics_advanced"),
-        items_in("bionics_experimental")};
+        items_in("bionics_experimental"), items_in("bionics_post_cataclysm")};
+    const auto& experimental = tiers[2];
+    const auto& new_developments = tiers[3];
     const auto core = mod_management::get_default_core_content_pack();
-    const auto excluded = std::
+    const auto internal = std::
         set{itype_id("bio_reactoroverride"), itype_id("bio_perpetual_test"),
             itype_id("debug_bio_fuel_cell")};
     auto classified = std::set<const itype*>{};
@@ -49,13 +56,14 @@ TEST_CASE("bionic_surgery_loot_classifies_core_modules", "[data][bionics]") {
             CAPTURE(type->get_id().str());
             REQUIRE(type->bionic);
             CHECK(classified.insert(type).second);
+            CHECK_FALSE(internal.contains(type->get_id()));
             CHECK(type->bionic->difficulty > 0);
             CHECK_FALSE(type->bionic->id->has_flag(flag_id("BIONIC_FAULTY")));
         }
     }
     for (const auto* type : item_controller->all()) {
         if (type->src.empty() || type->src.back().second != core || !type->bionic
-            || excluded.contains(type->get_id())
+            || internal.contains(type->get_id())
             || type->bionic->id->has_flag(flag_id("BIONIC_FAULTY"))) {
             continue;
         }
@@ -69,17 +77,245 @@ TEST_CASE("bionic_surgery_loot_classifies_core_modules", "[data][bionics]") {
          {"hospital_medical_items", "hospital_lab", "bionics_clinic", "bionics_tech", "bionics_mil",
           "cyborg_harvest"}) {
         CAPTURE(group);
-        for (const auto* type : items_in(group)) { CHECK_FALSE(tiers[2].contains(type)); }
+        for (const auto* type : items_in(group)) {
+            CHECK_FALSE(experimental.contains(type));
+            CHECK_FALSE(new_developments.contains(type));
+        }
     }
-    for (const auto* type : tiers[2]) {
-        CHECK(item_group::group_contains_item(item_group_id("bionics_classified"), type->get_id()));
+    const auto vault_stock = items_in("bionics_classified");
+    for (const auto* type : experimental) {
+        CAPTURE(type->get_id().str());
+        CHECK(vault_stock.contains(type));
     }
+}
+
+/// Load the real definitions to catch retired CBMs reappearing as items or installed bionics.
+TEST_CASE("retired_cbms_are_not_defined", "[data][bionics]") {
+    for (const auto* id :
+         {"afs_bio_linguistic_coprocessor", "bio_emp", "bio_furnace", "bio_infrared",
+          "bio_meteorologist", "bio_ods", "bio_scent_vision", "bio_watch"}) {
+        CAPTURE(id);
+        CHECK_FALSE(itype_id(id).is_valid());
+        CHECK_FALSE(bionic_id(id).is_valid());
+    }
+    CHECK_FALSE(itype_id("AID_bio_watch").is_valid());
+    CHECK_FALSE(itype_id("AID_bio_meteorologist").is_valid());
 }
 
 static void clear_bionics(player& p) {
     p.my_bionics->clear();
     p.set_power_level(0_kJ);
     p.set_max_power_level(0_kJ);
+}
+
+/// Run the powered implants against real damage and turn processing, so first-hit protection
+/// and the loss of action credit on an unpaid turn cannot regress.
+TEST_CASE("hub_powered_cybernetics", "[integration][bionics][hub_01]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& patient = get_avatar();
+    patient.set_max_power_level(120_kJ);
+    patient.set_power_level(120_kJ);
+
+    SECTION("The matrix protects uncovered body parts and drains without being hit") {
+        const auto armor = bionic_id("bio_hub_adaptive_matrix");
+        patient.add_bionic(armor);
+        auto& state = patient.get_bionic_state(armor);
+        REQUIRE(patient.activate_bionic(state));
+        for (const auto& part :
+             {bodypart_id("eyes"), bodypart_id("hand_l"), bodypart_id("leg_r")}) {
+            for (const auto kind : {DT_BASH, DT_CUT, DT_STAB, DT_BULLET}) {
+                auto attack = damage_instance(kind, 50);
+                patient.absorb_hit(part, attack);
+                CHECK(attack.total_damage() <= 26);
+            }
+        }
+        auto heat = damage_instance(DT_HEAT, 10);
+        patient.absorb_hit(bodypart_id("eyes"), heat);
+        CHECK(heat.total_damage() == 10);
+        patient.process_bionic(state);
+        const auto reserve = patient.get_power_level();
+        patient.process_bionic(state);
+        CHECK(patient.get_power_level() == reserve - 12_kJ);
+        patient.set_power_level(0_kJ);
+        patient.process_bionic(state);
+        CHECK_FALSE(patient.has_active_bionic(armor));
+        auto attack = damage_instance(DT_BULLET, 50);
+        patient.absorb_hit(bodypart_id("eyes"), attack);
+        CHECK(attack.total_damage() == 50);
+    }
+
+    SECTION("Overdrive contributes to the actual move budget only while powered") {
+        const auto overdrive = bionic_id("bio_hub_neural_overdrive");
+        patient.add_bionic(overdrive);
+        patient.add_bionic(bionic_id("bio_speed"));
+        const auto moves_per_turn = [&] {
+            patient.set_moves(0);
+            patient.process_turn();
+            return patient.get_moves();
+        };
+        const auto normal = moves_per_turn();
+        REQUIRE(normal > 0);
+        patient.set_power_level(36_kJ);
+        REQUIRE(patient.activate_bionic(patient.get_bionic_state(overdrive)));
+        CHECK(moves_per_turn() >= normal * 1.5);
+        CHECK(moves_per_turn() >= normal * 1.5);
+        CHECK(patient.get_power_level() == 0_kJ);
+        auto& state = patient.get_bionic_state(overdrive);
+        state.incapacitated_time = 5_turns;
+        CHECK(moves_per_turn() == normal);
+        CHECK_FALSE(state.powered);
+    }
+
+    SECTION("Emergency repair spends resources only on injured, unbroken parts") {
+        const auto repair = bionic_id("bio_hub_regenerative_matrix");
+        const auto torso = bodypart_id("torso");
+        const auto arm = bodypart_id("arm_l");
+        patient.add_bionic(repair);
+        auto& state = patient.get_bionic_state(repair);
+        const auto max_hp = patient.get_part_hp_max(torso);
+        patient.set_part_hp_cur(torso, max_hp - 6);
+        patient.set_part_hp_cur(arm, 0);
+        patient.set_stored_kcal(24);
+        REQUIRE(patient.activate_bionic(state));
+        patient.process_bionic(state);
+        CHECK(patient.get_part_hp_cur(torso) == max_hp - 2);
+        CHECK(patient.get_part_hp_cur(arm) == 0);
+        CHECK(patient.get_stored_kcal() == 12);
+        CHECK(patient.get_power_level() == 112_kJ);
+        patient.process_bionic(state);
+        CHECK(patient.get_part_hp_cur(torso) == max_hp);
+        CHECK(patient.get_part_hp_cur(arm) == 0);
+        CHECK(patient.get_power_level() == 104_kJ);
+        CHECK_FALSE(patient.has_active_bionic(repair));
+    }
+}
+
+/// Use mixed hits and real attackers to check shock immunity, attribution, and the capacity clamp.
+TEST_CASE("hub_bioelectric_accumulator", "[integration][bionics][hub_01]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& patient = get_avatar();
+    const auto module = bionic_id("bio_hub_bioelectric_accumulator");
+    const auto before = patient.get_max_power_level();
+    patient.add_bionic(module);
+    CHECK(patient.get_max_power_level() == before + 600_kJ);
+    patient.set_power_level(0_kJ);
+
+    const auto torso = bodypart_id("torso");
+    auto& attacker = spawn_test_monster("mon_zombie", patient.bub_pos() + point_rel_ms(2, 0));
+    auto attack = damage_instance(DT_ELECTRIC, 6);
+    attack.add_damage(DT_BASH, 2);
+    const auto hit = [&](Creature* source) { return patient.deal_damage(source, torso, attack); };
+    const auto result = hit(&attacker);
+    CHECK(result.type_damage(DT_ELECTRIC) == 0);
+    CHECK(result.type_damage(DT_BASH) == 2);
+    CHECK_FALSE(patient.has_effect(efftype_id("zapped")));
+    CHECK(patient.get_power_level() == 12_kJ);
+    hit(nullptr);
+    hit(&patient);
+    CHECK(patient.get_power_level() == 12_kJ);
+    patient.set_power_level(patient.get_max_power_level() - 3_kJ);
+    CHECK(hit(&attacker).type_damage(DT_ELECTRIC) == 0);
+    CHECK(patient.get_power_level() == patient.get_max_power_level());
+    CHECK(hit(&attacker).type_damage(DT_ELECTRIC) == 0);
+    CHECK_FALSE(patient.has_effect(efftype_id("zapped")));
+}
+
+/// Fit all five implants with slot limits enabled, then reload an active build and remove
+/// implants to check that only effects from the remaining implants survive.
+TEST_CASE("hub_cybernetics_save_and_removal", "[integration][bionics][hub_01]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    const auto slots = override_option("CBM_SLOTS_ENABLED", "true");
+    auto& patient = get_avatar();
+    const auto armor = bionic_id("bio_hub_adaptive_matrix");
+    const auto overdrive = bionic_id("bio_hub_neural_overdrive");
+    const auto repair = bionic_id("bio_hub_regenerative_matrix");
+    const auto accumulator = bionic_id("bio_hub_bioelectric_accumulator");
+    const auto repulsor = bionic_id("bio_hub_gravitic_repulsor");
+    const auto modules = {armor, overdrive, repair, accumulator, repulsor};
+    for (const auto& module : modules) {
+        CAPTURE(module);
+        REQUIRE(patient.bionic_installation_issues(module).empty());
+        patient.add_bionic(module);
+    }
+
+    patient.set_power_level(patient.get_max_power_level());
+    for (const auto& module : {armor, overdrive, repair}) {
+        REQUIRE(patient.activate_bionic(patient.get_bionic_state(module)));
+    }
+    auto out = std::ostringstream();
+    auto writer = JsonOut(out);
+    patient.serialize(writer);
+    auto in = std::istringstream(out.str());
+    auto reader = JsonIn(in);
+    auto loaded = avatar();
+    loaded.deserialize(reader);
+    loaded.reset();
+
+    for (const auto& module : modules) { CHECK(loaded.has_bionic(module)); }
+    for (const auto& module : {armor, overdrive, repair}) {
+        CHECK(loaded.has_active_bionic(module));
+    }
+    CHECK(loaded.get_max_power_level() == patient.get_max_power_level());
+    CHECK(loaded.get_power_level() == patient.get_power_level());
+    CHECK(loaded.is_immune_damage(DT_ELECTRIC));
+    const auto damage_after_armor = [&] {
+        auto attack = damage_instance(DT_BULLET, 50);
+        loaded.absorb_hit(bodypart_id("eyes"), attack);
+        return attack.total_damage();
+    };
+    CHECK(damage_after_armor() == 12);
+    loaded.remove_bionic(armor);
+    CHECK(damage_after_armor() == 50);
+    CHECK(loaded.has_active_bionic(overdrive));
+    loaded.remove_bionic(accumulator);
+    CHECK_FALSE(loaded.is_immune_damage(DT_ELECTRIC));
+    CHECK(loaded.get_max_power_level() == patient.get_max_power_level() - 600_kJ);
+}
+
+/// Push an actual creature across empty and obstructed tiles to verify the repulsor's control
+/// range, size resistance, and collision handling without a targeting screen.
+TEST_CASE("hub_gravitic_repulsor", "[integration][bionics][hub_01]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& patient = get_avatar();
+    const auto origin = patient.bub_pos();
+    const auto module = bionic_id("bio_hub_gravitic_repulsor");
+    patient.add_bionic(module);
+    patient.set_max_power_level(120_kJ);
+    patient.set_power_level(120_kJ);
+    CHECK_FALSE(patient.activate_bionic(patient.get_bionic_state(module)));
+    CHECK(patient.get_power_level() == 120_kJ);
+
+    const auto start = origin + point_rel_ms(2, 0);
+    const auto neighbor_pos = start + point_rel_ms(0, 1);
+    auto& neighbor = spawn_test_monster("mon_zombie", neighbor_pos);
+
+    SECTION("An unobstructed medium creature is pushed five tiles without damage") {
+        auto& target = spawn_test_monster("mon_zombie", start);
+        const auto hp = target.get_hp();
+        gravitic_repulsor::repel_from(target, origin);
+        CHECK(target.bub_pos() == start + point_rel_ms(5, 0));
+        CHECK(target.get_hp() == hp);
+    }
+
+    SECTION("A larger creature moves less far") {
+        auto& target = spawn_test_monster("mon_zombie_hulk", start);
+        REQUIRE(target.get_size() > creature_size::medium);
+        gravitic_repulsor::repel_from(target, origin);
+        CHECK(target.bub_pos().x() > start.x());
+        CHECK(target.bub_pos().x() < start.x() + 5);
+    }
+
+    SECTION("A wall interrupts the push instead of teleporting the target") {
+        get_map().ter_set(start + point_rel_ms(3, 0), ter_id("t_wall"));
+        auto& target = spawn_test_monster("mon_zombie", start);
+        gravitic_repulsor::repel_from(target, origin);
+        CHECK(target.bub_pos() == start + point_rel_ms(2, 0));
+    }
+    CHECK(neighbor.bub_pos() == neighbor_pos);
 }
 
 static void test_consumable_charges(
@@ -156,18 +392,6 @@ TEST_CASE("bionics", "[bionics] [item]") {
             "battery_car"  // NO_UNLOAD, is_magazine()
         };
         for (auto it : never) { test_consumable_ammo(dummy, it, false, false); }
-    }
-
-    SECTION("bio_furnace") {
-        give_and_activate_bionic(dummy, bionic_id("bio_furnace"));
-        const auto& rag = *item::spawn_temporary("rag");
-        REQUIRE(dummy.get_cbm_rechargeable_with(rag) == rechargeable_cbm::furnace);
-
-        CHECK(
-            examine_item_menu::rate_action_eat(dummy, rag) == examine_item_menu::hint_rating::good);
-        dummy.set_power_level(dummy.get_max_power_level());
-        CHECK(
-            examine_item_menu::rate_action_eat(dummy, rag) == examine_item_menu::hint_rating::iffy);
     }
 
     // TODO: bio_cable

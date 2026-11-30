@@ -1,0 +1,63 @@
+[
+  {
+    "type": "bionic",
+    "id": "bio_hub_adaptive_matrix",
+    "name": { "str": "Adaptive Subdermal Matrix" },
+    "description": "Toggle the matrix to harden it under your skin. It instantly protects your entire body against blunt, cutting, piercing and ballistic damage without encumbrance. It draws 12 kJ per second and does not protect against environmental hazards.",
+    "occupied_bodyparts": [ [ "torso", 6 ], [ "head", 1 ], [ "arm_l", 2 ], [ "arm_r", 2 ], [ "leg_l", 2 ], [ "leg_r", 2 ] ],
+    "flags": [ "BIONIC_TOGGLED" ],
+    "act_cost": "12 kJ",
+    "react_cost": "12 kJ",
+    "time": 1,
+    "bio_enchantments": [
+      {
+        "condition": "ACTIVE",
+        "values": [
+          { "value": "ARMOR_BASH", "add": -24 },
+          { "value": "ARMOR_CUT", "add": -30 },
+          { "value": "ARMOR_STAB", "add": -24 },
+          { "value": "ARMOR_BULLET", "add": -38 }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "bionic",
+    "id": "bio_hub_neural_overdrive",
+    "name": { "str": "Neural Overdrive" },
+    "description": "Toggle the auxiliary neural network to accelerate your actions. It adds 75% to the speed that feeds your normal move budget, before combining with other speed enchantments. It draws 18 kJ per second and gives no direct bonus to accuracy or damage.",
+    "occupied_bodyparts": [ [ "head", 5 ] ],
+    "flags": [ "BIONIC_TOGGLED" ],
+    "act_cost": "18 kJ",
+    "react_cost": "18 kJ",
+    "time": 1,
+    "bio_enchantments": [ { "condition": "ACTIVE", "values": [ { "value": "SPEED", "multiply": 0.75 } ] } ]
+  },
+  {
+    "type": "bionic",
+    "id": "bio_hub_regenerative_matrix",
+    "name": { "str": "Regenerative Tissue Matrix" },
+    "description": "Toggle the matrix for emergency tissue repair. Every second it restores up to 4 HP to each eligible injured body part for 8 kJ and 12 kcal per part. It cannot mend broken limbs or treat bleeding, infection or radiation. It stops automatically when no eligible injuries remain or it runs out of resources.",
+    "occupied_bodyparts": [ [ "torso", 6 ] ],
+    "flags": [ "BIONIC_TOGGLED" ],
+    "trigger_cost": "8 kJ",
+    "kcal_trigger_cost": 12
+  },
+  {
+    "type": "bionic",
+    "id": "bio_hub_bioelectric_accumulator",
+    "name": { "str": "Bioelectric Accumulator" },
+    "description": "Passively prevents electrical shock, even when your reserves are full or empty. It adds 600 kJ of storage and recovers 2 kJ per point of incoming electrical damage from direct hostile creature strikes. It does not harvest electricity from fields, characters, or friendly creatures and does not block EMPs.",
+    "occupied_bodyparts": [ [ "torso", 6 ] ],
+    "flags": [ "BIONIC_SHOCKPROOF" ],
+    "capacity": "600 kJ"
+  },
+  {
+    "type": "bionic",
+    "id": "bio_hub_gravitic_repulsor",
+    "name": { "str": "Gravitic Repulsor" },
+    "description": "Select a visible target on your level within eight tiles. The repulsor pushes it directly away from you, up to five tiles for a human-sized target and less for larger ones. It costs 65 kJ per discharge. Canceling the selection costs nothing. Obstacles and other creatures can stop the target.",
+    "occupied_bodyparts": [ [ "arm_l", 4 ], [ "arm_r", 4 ] ],
+    "act_cost": "65 kJ"
+  }
+]

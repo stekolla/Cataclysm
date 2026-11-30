@@ -231,6 +231,18 @@ void Character::process_turn() {
         }
     }
 
+    // Pay for overdrive before awarding moves, including on the turn it powers down.
+    const auto& overdrive = STATIC(bionic_id("bio_hub_neural_overdrive"));
+    if (!is_dead_state() && has_bionic(overdrive)) {
+        auto& bio = get_bionic_state(overdrive);
+        if (bio.powered) {
+            action_time_scale::for_each_calendar_turn_this_tick([this, &bio] {
+                process_bionic(bio);
+                return bio.powered;
+            });
+        }
+    }
+
     Creature::process_turn();
 
     if (has_effect(effect_grabbing) && !character_has_adjacent_grabbed_target(*this)) {

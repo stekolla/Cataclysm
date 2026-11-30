@@ -86,8 +86,6 @@
           { "id": "overlay_wielded_afs_holo_transposition_caster", "fg": 58, "rotates": false },
           { "id": "afs_bio_dopamine_stimulators", "fg": 59, "bg": 9, "rotates": false },
           { "id": "overlay_wielded_afs_bio_dopamine_stimulators", "fg": 59, "rotates": false },
-          { "id": "afs_bio_linguistic_coprocessor", "fg": 60, "bg": 9, "rotates": false },
-          { "id": "overlay_wielded_afs_bio_linguistic_coprocessor", "fg": 60, "rotates": false },
           { "id": "afs_bio_missiles", "fg": 61, "bg": 9, "rotates": false },
           { "id": "overlay_wielded_afs_bio_missiles", "fg": 61, "rotates": false },
           { "id": "afs_bio_wind_turbine", "fg": 62, "bg": 9, "rotates": false },

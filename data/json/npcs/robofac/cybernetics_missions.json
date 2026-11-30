@@ -1,0 +1,220 @@
+[
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_CYBERNETICS_SURGERY",
+    "name": { "str": "A Steady Hand" },
+    "description": "Recover the cybernetic calibration case from the central surgery rooms of the marked hospital. Return it to Dr. Ward at Hub 01 for two Hub coins and access to implant surgery and commercial CBMs.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_cbm_calibration_case",
+    "difficulty": 3,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "hospital_5", "om_special": "hospital", "z": 0, "reveal_radius": 1 },
+      "update_mapgen": { "place_item": [ { "item": "hub_cbm_calibration_case", "x": 11, "y": 12 } ] }
+    },
+    "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 2 } },
+    "dialogue": {
+      "describe": "Recover a cybernetic calibration case.",
+      "offer": "Bring back the calibration equipment and clinical protocols from the marked hospital.",
+      "accepted": "Check the central surgery rooms near the AutoDoc.",
+      "rejected": "I won't start operating without it.",
+      "advice": "Look beside the AutoDoc, not in the pharmacy.",
+      "inquire": "Did you find the calibration case?",
+      "success": "The tolerances are intact. I can fit and remove implants now, and we can stock commercial modules. Bring your own CBM if you prefer. Calibrated equipment lowers the risk; it doesn't remove it.",
+      "failure": "The clinic will have to wait."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_CYBERNETICS_ADVANCED",
+    "name": { "str": "Beyond Commercial Grade" },
+    "description": "Recover the military cybernetics specifications from the technical passage in the marked bunker basement. Bring them to Dr. Ward at Hub 01 for four Hub coins and access to advanced CBMs.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_cbm_military_specs",
+    "difficulty": 4,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "bunker_basement", "om_special": "Military Bunker", "z": -1, "reveal_radius": 1 },
+      "update_mapgen": { "place_item": [ { "item": "hub_cbm_military_specs", "x": 12, "y": 20 } ] }
+    },
+    "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 4 } },
+    "dialogue": {
+      "describe": "Recover restricted military cybernetics specifications.",
+      "offer": "Bring back the specifications from the marked military bunker.",
+      "accepted": "Look in the basement. Be prepared for security and access controls.",
+      "rejected": "Then we'll keep to commercial modules.",
+      "advice": "Look near the basement stairs, not deep inside the armory.",
+      "inquire": "Did you find the specifications?",
+      "success": "The integration tables are all here. I'll put in orders for restricted military and industrial CBMs. We can start offering advanced units as shipments come in.",
+      "failure": "It will take longer to restore that supply."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL",
+    "name": { "str": "Experimental Medicine" },
+    "description": "Recover the experimental cybernetics archive from the eastern observation offices in the brick XEDRA complex's secure basement. Return it to Dr. Ward at Hub 01 for six Hub coins and access to experimental CBMs.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_cbm_experimental_archive",
+    "difficulty": 5,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "lab_surface_brick_basementE1", "om_special": "lab_surface_big", "z": -1, "reveal_radius": 1 },
+      "update_mapgen": { "place_item": [ { "item": "hub_cbm_experimental_archive", "x": 5, "y": 13 } ] }
+    },
+    "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 6 } },
+    "dialogue": {
+      "describe": "Recover the experimental cybernetics archive.",
+      "offer": "I need the classified implant records at the marked XEDRA site.",
+      "accepted": "Take the stairs down and search the eastern observation offices.",
+      "rejected": "The classified line will stay closed.",
+      "advice": "Leave the research equipment powered down. I only need the records.",
+      "inquire": "Did you find the archive?",
+      "success": "Some of the old experimental implants still surprise me. Now we have the records to supply and integrate them. What's new is what we can build using these methods and the Hub's own findings.",
+      "failure": "We'll keep looking for another copy."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_CYBERNETICS_BLOB",
+    "name": { "str": "Biological Compatibility" },
+    "description": "Recover the adaptive polymer production unit from the marked XEDRA materials test section on level minus five. Bring it to Dr. Ward at Hub 01 for an Adaptive Subdermal Matrix CBM.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_cbm_polymer_unit",
+    "difficulty": 6,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "lab_2x2_MUT_tier_1_NE", "om_special": "lab_mutagen_6_level", "z": -5, "reveal_radius": 1 },
+      "update_mapgen": { "place_item": [ { "item": "hub_cbm_polymer_unit", "x": 2, "y": 12 } ] }
+    },
+    "end": { "effect": { "u_buy_item": "bio_hub_adaptive_matrix" } },
+    "dialogue": {
+      "describe": "Recover an adaptive polymer production unit.",
+      "offer": "The materials lab has a polymer unit I can adapt for use in an implant.",
+      "accepted": "Search the work area beside the test chambers on level minus five.",
+      "rejected": "We can wait. I'm not putting live material into a patient.",
+      "advice": "Take the unit, not the culture vessels.",
+      "inquire": "Did you recover the polymer unit?",
+      "success": "This lets us make material that hardens on command without continuing to grow. Here's the first Adaptive Subdermal Matrix; I'll keep replacements in stock. Installation is your decision.",
+      "failure": "Without that unit, I can't control how the material behaves."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_CYBERNETICS_MIGO",
+    "name": { "str": "Faster Than Thought" },
+    "description": "Recover the high-bandwidth neural interface from the marked XEDRA diagnostics room on level minus three. Bring it to Dr. Ward at Hub 01 for a Neural Overdrive CBM.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_cbm_neural_interface",
+    "difficulty": 7,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "lab_health_z-3_B", "om_special": "lab_mutagen_6_level", "z": -3, "reveal_radius": 1 },
+      "update_mapgen": { "place_item": [ { "item": "hub_cbm_neural_interface", "x": 21, "y": 11 } ] }
+    },
+    "end": { "effect": { "u_buy_item": "bio_hub_neural_overdrive" } },
+    "dialogue": {
+      "describe": "Recover an experimental neural interface.",
+      "offer": "Bring back the high-bandwidth interface from the marked XEDRA clinical wing.",
+      "accepted": "Check the diagnostics room on level minus three.",
+      "rejected": "I won't ask Voss to improvise a connection to a human brain.",
+      "advice": "Leave the interface in its transport housing.",
+      "inquire": "Did you find the interface?",
+      "success": "We can route the extra signals through this architecture without copying mi-go anatomy. The first Neural Overdrive is yours. It takes power every second it's on. I'll stock more as we make them.",
+      "failure": "We'll keep the design at the bench for now."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_CYBERNETICS_SHOGGOTH",
+    "name": { "str": "The Self-Repairing Body" },
+    "description": "Recover the tissue cultivation stabilizer from the marked XEDRA tissue lab on level minus six. Bring it to Dr. Ward at Hub 01 for a Regenerative Tissue Matrix CBM.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_cbm_tissue_stabilizer",
+    "difficulty": 7,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": { "om_terrain": "lab_2x2_MUT_tier_2_NE", "om_special": "lab_mutagen_6_level", "z": -6, "reveal_radius": 1 },
+      "update_mapgen": { "place_item": [ { "item": "hub_cbm_tissue_stabilizer", "x": 8, "y": 7 } ] }
+    },
+    "end": { "effect": { "u_buy_item": "bio_hub_regenerative_matrix" } },
+    "dialogue": {
+      "describe": "Recover a tissue cultivation stabilizer.",
+      "offer": "I need the stabilizer from the XEDRA tissue laboratory.",
+      "accepted": "Search the test section on level minus six.",
+      "rejected": "Okafor can keep studying the repair response while we wait.",
+      "advice": "The stabilizer is a sealed instrument. Don't bring back any live material.",
+      "inquire": "Did you recover the stabilizer?",
+      "success": "With this we can make a synthetic tissue network that stops growing when the wound closes. Here's your Regenerative Tissue Matrix. It's for emergencies, not a replacement for a splint or infection treatment. I'll stock more units.",
+      "failure": "Then we can't stabilize the tissue yet."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_CYBERNETICS_LEECH",
+    "name": { "str": "Power Within" },
+    "description": "Recover the energy conversion assembly from storage off the marked research lab's elevator hall on level minus two. Enter from the surface outbuilding or the subway. Bring it to Dr. Ward at Hub 01 for a Bioelectric Accumulator CBM.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_cbm_conversion_assembly",
+    "difficulty": 6,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": {
+        "om_terrain": "microlab_generic_surface_connector",
+        "om_special": "4x4_microlab_surface",
+        "z": -2,
+        "reveal_radius": 1
+      },
+      "update_mapgen": { "place_item": [ { "item": "hub_cbm_conversion_assembly", "x": 7, "y": 5 } ] }
+    },
+    "end": { "effect": { "u_buy_item": "bio_hub_bioelectric_accumulator" } },
+    "dialogue": {
+      "describe": "Recover a biological energy conversion assembly.",
+      "offer": "Bring Rao and me the conversion assembly from the marked lab.",
+      "accepted": "Enter from the surface or the subway and search storage off the elevator hall on level minus two.",
+      "rejected": "That leaves conventional storage and insulation.",
+      "advice": "Be ready for automated security around the elevator.",
+      "inquire": "Did you find the conversion assembly?",
+      "success": "Rao can use this to route a shock into storage or harmlessly dissipate it if the battery is full. Here's your Bioelectric Accumulator. I'll stock additional units.",
+      "failure": "We'll leave the accumulator on the bench."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_CYBERNETICS_GRAVITY",
+    "name": { "str": "Beyond Physical Limits" },
+    "description": "Recover the containment assembly from the glass elevator observation chamber on level minus six of the marked physics lab. Return it to Dr. Ward at Hub 01 for a Gravitic Repulsor CBM.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_cbm_containment_assembly",
+    "difficulty": 7,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": {
+        "om_terrain": "microlab_portal_elevator_physics_glass",
+        "om_special": "physics_microlab",
+        "z": -6,
+        "reveal_radius": 1
+      },
+      "update_mapgen": { "place_item": [ { "item": "hub_cbm_containment_assembly", "x": 10, "y": 1 } ] }
+    },
+    "end": { "effect": { "u_buy_item": "bio_hub_gravitic_repulsor" } },
+    "dialogue": {
+      "describe": "Recover a compact anomalous-field containment assembly.",
+      "offer": "Bring back the containment assembly from the observation side of the glass elevator chamber.",
+      "accepted": "Return to the physics lab and stop at level minus six.",
+      "rejected": "No one should go back in there unprepared.",
+      "advice": "You don't need to descend to the room where you found the procedure.",
+      "inquire": "Did you recover the assembly?",
+      "success": "Weiss can use this to constrain the field to a single target. Here's your Gravitic Repulsor; I'll keep replacements in stock. It gives you room to move. Don't count on it to kill anything.",
+      "failure": "Without that assembly the field can't be contained."
+    }
+  }
+]

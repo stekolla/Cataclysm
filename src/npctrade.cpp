@@ -52,6 +52,14 @@ auto stock_allows(const std::set<const itype*>& stock, const item& it) -> bool {
            });
 }
 
+auto curated_stock(const npc& trader) -> std::set<const itype*> {
+    auto stock = std::set<const itype*>{};
+    for (const auto& group : trader.myclass->shopkeeper_stock_for(get_avatar())) {
+        stock.merge(item_group::every_possible_item_from(group));
+    }
+    return stock;
+}
+
 auto merchant_percent(const merchant_pricing& profile, const item& it, bool npc_sells) -> int {
     const auto field =
         npc_sells ? &merchant_price_rule::retail_percent : &merchant_price_rule::purchase_percent;
@@ -94,8 +102,7 @@ auto npc_trading::shelf_stock_weight(const Character& who) -> units::mass {
         return 0_gram;
     }
 
-    const auto stock = item_group::every_possible_item_from(
-        trader->myclass->get_shopkeeper_items());
+    const auto stock = curated_stock(*trader);
     const auto* fac = trader->get_faction();
     auto weight = 0_gram;
     for (const auto* stack : trader->inv_const_slice()) {
@@ -195,7 +202,7 @@ std::vector<item_pricing> npc_trading::init_buying(
     const auto commercial = profile && np.is_shopkeeper() && !np.will_exchange_items_freely();
     const auto stock =
         commercial && is_npc && np.myclass->has_curated_stock()
-            ? item_group::every_possible_item_from(np.myclass->get_shopkeeper_items())
+            ? curated_stock(np)
             : std::set<const itype*>{};
     const auto excluded_currency = fac && fac->currency == hub_coin ? merch : hub_coin;
     const auto check_item =

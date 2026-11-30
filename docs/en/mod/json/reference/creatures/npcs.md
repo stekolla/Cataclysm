@@ -59,6 +59,11 @@ For help choosing rates and stock, see the [merchant economy guide](../../guides
   merchandise budget. Restock timing and faction currency stock are unchanged. Only items in the
   group (including nested groups) and faction currency can appear for sale. Curated inventory
   represents shop shelves, so it is not limited by the NPC's personal carrying capacity.
+- A curated merchant can also define `shopkeeper_mission_stock` as a list of objects with
+  `completed_mission` and `group` IDs. After the player completes the mission, the next normal
+  restock adds one of every item type in that group alongside any base collection. Group
+  weights and quantities do not apply to mission stock. Gate the trade dialogue separately
+  if the NPC should not trade before a milestone.
 
 ### "lua_ai"
 

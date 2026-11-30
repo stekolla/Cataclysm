@@ -44,11 +44,40 @@ Their advice is optional; players accept
 assignments from Cohen and report back to her. Bury the Light is part of the anomalous physics
 investigation rather than an automatic intercom assignment. The advanced mi-go recovery takes
 place in a defended encampment because the existing airborne ship has no established access route.
-These investigations do not unlock fabrication or applied research services.
+These investigations supply prerequisites for applied research. They do not unlock fabrication.
 
 On saves that already completed Light Retrieval, speak to the intercom once to place the
 research staff. An existing Bury the Light assignment retains its original quest-giver.
 If the intercom had only offered the job, take it from Cohen instead.
+
+### Cybernetics clinic
+
+After Light Retrieval, Dr. Helena Ward works in the western clinic on the research level (−4).
+On older saves that already have Hub access, speak to the intercom once to place her.
+The [cybernetics assignments](../../../../../data/json/npcs/robofac/cybernetics_missions.json)
+begin with A Steady Hand, which opens paid installation and removal and unlocks commercial stock.
+Beyond Commercial Grade adds advanced stock; Experimental Medicine adds experimental stock.
+Ward can operate on suitable implants from any source, including ones she does not sell.
+
+The hybrid projects each require one conventional milestone and one xenoscience result. No hybrid
+requires another hybrid, surgery, or a field trial. Each turn-in gives one physical CBM and
+adds one replacement per ordinary restock. The clinic carries one of each module from the
+unlocked canonical tier pools per restock. Finishing the conventional program does not unlock
+hybrid stock.
+
+| Hybrid CBM                 | Required milestones                    | Difficulty / list price | Slots                               | Initial operating parameters                                                                        |
+| -------------------------- | -------------------------------------- | ----------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Adaptive Subdermal Matrix  | Advanced / Collective Intelligence     | 7 / $600                | Torso 6, head 1, each arm and leg 2 | 12 kJ to start and per second; 24 bash, 30 cut, 24 stab, 38 ballistic reduction                     |
+| Neural Overdrive           | Experimental / Beyond Our Engineering  | 9 / $900                | Head 5                              | 18 kJ to start and per second; +75% speed, additive with Synaptic Accelerator                       |
+| Regenerative Tissue Matrix | Experimental / Indefinite Regeneration | 8 / $800                | Torso 6                             | Up to 4 HP per eligible part per second for 8 kJ and 12 kcal per part                               |
+| Bioelectric Accumulator    | Advanced / The Living Circuit          | 7 / $650                | Torso 6                             | Passive shock immunity; 600 kJ of storage; 2 kJ per damage point from direct hostile monster shocks |
+| Gravitic Repulsor          | Experimental / Bury the Light          | 9 / $900                | Each arm 4                          | 65 kJ per discharge; 8-tile targeting range; up to 5 tiles of push for a human-sized target         |
+
+Overdrive changes the ordinary move budget; Time Dilation still grants its separate burst of moves.
+Armor and Overdrive together draw 30 kJ per second after activation. Treating three injured body
+parts adds 24 kJ and 36 kcal per second while all three still need treatment. These are starting
+values, not a balance target for every build. The accumulator cannot attribute electrical fields
+to their creators and does not harvest them. It uses standard electrical immunity, not EMP immunity.
 
 ## Origins and membership
 

@@ -21,6 +21,8 @@
   shared responses already attached to the same topic.
 - `has_assigned_mission` and `has_available_mission` mean exactly one. For menus that
   support one or more missions, negate the corresponding `has_no_*_mission` condition.
+- In read-only C++ mission queries, use `get_type().id`; `mission_id()` is not const.
+- To check loot membership through nested item groups, use `item_group::every_possible_item_from`.
 - For scripted item rewards, verify actual delivered quantities. Bare `u_buy_item` adds
   `count - 1` to an item's default charges; a container reward uses the specified quantity.
 - For an unbound mission (`assign_mission`), keep NPC-specific item exchanges in the

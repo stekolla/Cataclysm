@@ -274,6 +274,8 @@ void Character::suffer_while_underwater() {
 
 namespace {
 
+const auto bio_hub_neural_overdrive = bionic_id("bio_hub_neural_overdrive");
+
 auto grabbing_strength_from(const Creature& grabber) -> int {
     if (const monster* const mon = grabber.as_monster()) { return mon->get_grab_strength(); }
     return std::max(1, grabber.get_effect_int(effect_grabbing));
@@ -1614,7 +1616,9 @@ void Character::suffer() {
         }
     }
 
-    for (bionic& bio : get_bionic_collection()) { process_bionic(bio); }
+    for (bionic& bio : get_bionic_collection()) {
+        if (bio.id != bio_hub_neural_overdrive) { process_bionic(bio); }
+    }
     mod_power_level(
         units::from_joule(bonus_from_enchantments(0.0, ench_val_PASSIVE_BIONIC_POWER, true)));
 

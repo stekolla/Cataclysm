@@ -1,0 +1,57 @@
+[
+  {
+    "type": "BIONIC_ITEM",
+    "id": "bio_hub_adaptive_matrix",
+    "copy-from": "bionic_general",
+    "name": { "str": "Adaptive Subdermal Matrix CBM" },
+    "description": "A Hub 01 implant that hardens under the skin on demand, providing full-body physical protection without encumbrance. It uses 12 kJ to start and 12 kJ per second thereafter. Installation requires a qualified surgeon.",
+    "price": "12000 USD",
+    "price_postapoc": "600 USD",
+    "weight": "550 g",
+    "difficulty": 7
+  },
+  {
+    "type": "BIONIC_ITEM",
+    "id": "bio_hub_neural_overdrive",
+    "copy-from": "bionic_general",
+    "name": { "str": "Neural Overdrive CBM" },
+    "description": "A Hub 01 implant that adds 75% action speed while active without directly increasing damage or accuracy. It uses 18 kJ to start and 18 kJ per second thereafter. Installation requires a qualified surgeon.",
+    "price": "18000 USD",
+    "price_postapoc": "900 USD",
+    "weight": "300 g",
+    "difficulty": 9
+  },
+  {
+    "type": "BIONIC_ITEM",
+    "id": "bio_hub_regenerative_matrix",
+    "copy-from": "bionic_general",
+    "name": { "str": "Regenerative Tissue Matrix CBM" },
+    "description": "A Hub 01 implant that restores up to 4 HP per second to each injured, unbroken body part at a cost of 8 kJ and 12 kcal per part. It shuts off when it has nothing left to treat or runs short of resources. Installation requires a qualified surgeon.",
+    "price": "16000 USD",
+    "price_postapoc": "800 USD",
+    "weight": "500 g",
+    "difficulty": 8
+  },
+  {
+    "type": "BIONIC_ITEM",
+    "id": "bio_hub_bioelectric_accumulator",
+    "copy-from": "bionic_general",
+    "name": { "str": "Bioelectric Accumulator CBM" },
+    "description": "A Hub 01 implant that passively prevents electrical shock, adds 600 kJ of power storage, and converts qualifying hostile shocks into charge. It cannot charge from ambient electricity or block EMP effects. Installation requires a qualified surgeon.",
+    "price": "13000 USD",
+    "price_postapoc": "650 USD",
+    "weight": "650 g",
+    "difficulty": 7
+  },
+  {
+    "type": "BIONIC_ITEM",
+    "id": "bio_hub_gravitic_repulsor",
+    "copy-from": "bionic_general",
+    "name": { "str": "Gravitic Repulsor CBM" },
+    "description": "A Hub 01 implant that pushes one visible target away at up to eight tiles for 65 kJ per shot. Larger creatures move less far, and obstacles can stop them. Installation requires a qualified surgeon.",
+    "price": "18000 USD",
+    "price_postapoc": "900 USD",
+    "weight": "750 g",
+    "difficulty": 9
+  }
+]
