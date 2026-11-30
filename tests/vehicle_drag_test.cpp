@@ -6,7 +6,6 @@
 #include "calendar.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
-#include "game.h"
 #include "map_helpers.h"
 #include "player_helpers.h"
 #include "state_helpers.h"

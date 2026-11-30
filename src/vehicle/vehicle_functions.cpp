@@ -4,7 +4,6 @@
 #include "avatar.h"
 #include "calendar.h"
 #include "debug.h"
-#include "game.h"
 #include "item.h"
 #include "messages.h"
 #include "profile.h"

@@ -7,7 +7,6 @@
 #include "catch/catch.hpp"
 #include "coordinates.h"
 #include "flag.h"
-#include "game.h"
 #include "item.h"
 #include "map_helpers.h"
 #include "state_helpers.h"
@@ -287,7 +286,7 @@ TEST_CASE("Vehicle charging station", "[vehicle][power]") {
     GIVEN("Vehicle with a charged battery and an active recharging station on a box") {
         const tripoint_bub_ms vehicle_origin = tripoint_bub_ms(10, 10, 0);
         vehicle* veh_ptr =
-            g->m.add_vehicle(vproto_id("recharge_test"), vehicle_origin, 0_degrees, 100, 0);
+            get_map().add_vehicle(vproto_id("recharge_test"), vehicle_origin, 0_degrees, 100, 0);
         REQUIRE(veh_ptr != nullptr);
         REQUIRE(veh_ptr->fuel_left(fuel_type_battery) > 1000);
         veh_ptr->update_time(calendar::turn_zero, false);
@@ -312,7 +311,7 @@ TEST_CASE("Vehicle charging station", "[vehicle][power]") {
                 // Should use vehicle::update_time, but that doesn't do charging...
                 for (const auto _ : std::views::iota(0, to_turns<int>(1_hours))) {
                     (void)_;
-                    g->m.process_items();
+                    get_map().process_items();
                 }
 
                 THEN("The battery is fully charged") {
@@ -331,12 +330,12 @@ TEST_CASE("Vehicle charging station", "[vehicle][power]") {
             det = item::spawn("soldering_iron");
             item& tool = *det;
             REQUIRE(tool.magazine_current() == nullptr);
-            tool.reload(g->u, battery, 1);
+            tool.reload(get_avatar(), battery, 1);
             veh_ptr->add_item(cargo_part, std::move(det));
             WHEN("An hour passes") {
                 for (const auto _ : std::views::iota(0, to_turns<int>(1_hours))) {
                     (void)_;
-                    g->m.process_items();
+                    get_map().process_items();
                 }
 
                 THEN("The battery is fully charged") {

@@ -9,7 +9,6 @@
 #include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "distribution_grid.h"
-#include "game.h"
 #include "map/mapbuffer.h"
 #include "map_helpers.h"
 #include "state_helpers.h"
@@ -115,7 +114,7 @@ static auto set_up_grid(map& m) -> grid_setup {
     // TODO: clear_grids()
     clear_grid_connections(m);
 
-    const auto z = g->u.abs_pos().z();
+    const auto z = get_avatar().abs_pos().z();
     const auto vehicle_local_pos = tripoint_bub_ms(10, 10, z);
     const auto connector_local_pos = tripoint_bub_ms(13, 10, z);
     const auto battery_local_pos = tripoint_bub_ms(14, 10, z);
@@ -183,7 +182,7 @@ struct grid_setup_watcher {
 template <typename T, typename S>
 static auto set_up_grid_with_consumer(map& m, const furn_str_id& act_tile_id) -> S {
     // TODO: clear_grids()
-    const auto z = g->u.abs_pos().z();
+    const auto z = get_avatar().abs_pos().z();
     clear_grid_connections(m);
 
     const auto act_local_pos = tripoint_bub_ms(13, 10, z);
@@ -372,7 +371,7 @@ TEST_CASE("charge_watcher_in_bubble", "[grids][!mayfail]") {
 TEST_CASE("grid_furn_transform_queue_in_bubble", "[grids]") {
     clear_all_state();
     calendar::turn = calendar::turn_zero;
-    const auto z = g->u.abs_pos().z();
+    const auto z = get_avatar().abs_pos().z();
     move_player_out_of_the_way();
 
     const auto pos_local = tripoint_bub_ms(22, 7, z);
@@ -394,7 +393,7 @@ TEST_CASE("grid_furn_transform_queue_in_bubble", "[grids]") {
 TEST_CASE("grid_furn_transform_queue_outside_bubble", "[grids]") {
     clear_all_state();
     calendar::turn = calendar::turn_zero;
-    const auto z = g->u.abs_pos().z();
+    const auto z = get_avatar().abs_pos().z();
     move_player_out_of_the_way();
 
     const auto pos_local = tripoint_bub_ms(22, 7, z);
@@ -429,7 +428,7 @@ TEST_CASE("grid_furn_transform_queue_outside_bubble", "[grids]") {
 
 TEST_CASE("grid_power_stats", "[grids]") {
     clear_all_state();
-    const auto z = g->u.abs_pos().z();
+    const auto z = get_avatar().abs_pos().z();
     move_player_out_of_the_way();
     clear_grid_connections(get_map());
 
@@ -459,7 +458,7 @@ TEST_CASE("grid_power_stats", "[grids]") {
 
 TEST_CASE("counts_recharge_station_power_only_while_it_charges", "[grids]") {
     clear_all_state();
-    const auto z = g->u.abs_pos().z();
+    const auto z = get_avatar().abs_pos().z();
     move_player_out_of_the_way();
     clear_grid_connections(get_map());
 

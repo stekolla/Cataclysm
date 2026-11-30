@@ -2,7 +2,6 @@
 #include "avatar.h"
 #include "cata_utility.h"
 #include "dialogue.h"
-#include "game.h"
 #include "mission.h"
 #include "npc.h"
 #include "npctalk.h"

@@ -1,7 +1,6 @@
 #include "pathfinding.h"
 
 #include "coordinates.h"
-#include "game.h"
 #include "game_constants.h"
 #include "map/map.h"
 #include "map/mapbuffer.h"

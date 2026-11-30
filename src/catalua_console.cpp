@@ -3,7 +3,6 @@
 #include "catalua_impl.h"
 #include "catalua_log.h"
 #include "cursesdef.h"
-#include "game.h"
 #include "init.h"
 #include "input.h"
 #include "output.h"

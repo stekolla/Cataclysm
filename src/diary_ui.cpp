@@ -2,7 +2,6 @@
 #include "cursesdef.h"
 #include "debug.h"
 #include "diary.h"
-#include "game.h" // IWYU pragma: associated
 #include "input.h"
 #include "options.h"
 #include "output.h"

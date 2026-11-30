@@ -2,7 +2,6 @@
 #include "calendar.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
-#include "game.h"
 #include "json.h"
 #include "map_helpers.h"
 #include "regional_settings.h"

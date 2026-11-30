@@ -2,7 +2,6 @@
 #include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
-#include "game.h"
 #include "state_helpers.h"
 #include "travel/travel_destination.h"
 

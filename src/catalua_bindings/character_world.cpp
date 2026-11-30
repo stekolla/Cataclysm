@@ -5,7 +5,6 @@
 #include "craft_command.h"
 #include "crafting.h"
 #include "creature.h"
-#include "game.h"
 #include "inventory.h"
 #include "make_static.h"
 #include "map/map.h"

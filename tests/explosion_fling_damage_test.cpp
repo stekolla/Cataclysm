@@ -5,7 +5,6 @@
 #include "character_id.h"
 #include "explosion.h"
 #include "explosion_queue.h"
-#include "game.h"
 #include "item.h"
 #include "map_helpers.h"
 #include "monster.h"

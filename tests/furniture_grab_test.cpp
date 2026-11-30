@@ -6,7 +6,6 @@
 #include "catch/catch.hpp"
 #include "coordinates.h"
 #include "enums.h"
-#include "game.h"
 #include "game_constants.h"
 #include "map_helpers.h"
 #include "state_helpers.h"

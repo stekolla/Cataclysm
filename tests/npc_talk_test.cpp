@@ -14,7 +14,6 @@
 #include "effect.h"
 #include "faction.h"
 #include "fluid_grid.h"
-#include "game.h"
 #include "input.h"
 #include "inventory.h"
 #include "item.h"
@@ -301,7 +300,7 @@ TEST_CASE("npc_talk_allies", "[npc_talk]") {
     dialogue d;
     npc& talker_npc = prep_test(d);
 
-    for (npc* guy : g->allies()) { talk_function::leave(*guy); }
+    dialogue_test_helpers::dismiss_player_allies();
     talk_function::follow(talker_npc);
     d.add_topic("TALK_TEST_NPC_ALLIES");
     gen_response_lines(d, 2);

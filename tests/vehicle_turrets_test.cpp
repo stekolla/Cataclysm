@@ -7,7 +7,6 @@
 #include "coordinates.h"
 #include "creature_functions.h"
 #include "faction.h"
-#include "game.h"
 #include "item.h"
 #include "itype.h"
 #include "map_helpers.h"

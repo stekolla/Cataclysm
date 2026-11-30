@@ -2,7 +2,6 @@
 #include "../src/map/mapdata.h"
 #include "calendar.h"
 #include "catch/catch.hpp"
-#include "game.h"
 #include "map_helpers.h"
 #include "monster.h"
 #include "state_helpers.h"

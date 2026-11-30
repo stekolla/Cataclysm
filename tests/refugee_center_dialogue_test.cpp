@@ -9,7 +9,6 @@
 #include "dialogue.h"
 #include "dialogue_test_helpers.h"
 #include "faction.h"
-#include "game.h"
 #include "inventory.h"
 #include "item.h"
 #include "mission.h"
@@ -81,7 +80,7 @@ TEST_CASE("refugee_center_staff_offer_their_own_work", "[npc_talk][mission]") {
             .side_offer = "MISSION_EVAC_MAINTENANCE_KETTLE",
             .final_offer = mission_type_id("MISSION_FREE_MERCHANTS_EVAC_4")});
     CAPTURE(expected.npc_id);
-    g->faction_manager_ptr->create_if_needed();
+    npc_factions::finalize();
     auto staff = npc();
     staff.load_npc_template(string_id<npc_template>(expected.npc_id));
     const auto remove_staff = on_out_of_scope([&staff] {
@@ -232,13 +231,10 @@ TEST_CASE("refugee_center_supply_mission_rewards", "[npc_talk][refugee_center]")
     const auto restore_avatar = on_out_of_scope([&] { std::swap(u, previous_avatar); });
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
-    u.setID(g->assign_npc_id(), true);
-    g->faction_manager_ptr->create_if_needed();
-    const auto giver_id =
-        get_map().place_npc(u.bub_pos() + point(5, 0), string_id<npc_template>(npc_id), true);
-    g->load_npcs();
-    auto* giver = g->find_npc(giver_id);
-    REQUIRE(giver != nullptr);
+    dialogue_test_helpers::assign_avatar_id();
+    npc_factions::finalize();
+    auto* giver = &spawn_npc(u.bub_pos() + point(5, 0), npc_id);
+    const auto giver_id = giver->getID();
     auto* faction = giver->get_faction();
     REQUIRE(faction != nullptr);
     const auto restore_likes = restore_on_out_of_scope(faction->likes_u);
@@ -486,7 +482,7 @@ TEST_CASE("refugee_center_milestone_dialogue", "[npc_talk][refugee_center]") {
 
 /// Ask a generic guard for work to check that their referral names all four staff members.
 TEST_CASE("refugee_center_guards_direct_players_to_staff", "[npc_talk]") {
-    g->faction_manager_ptr->create_if_needed();
+    npc_factions::finalize();
     auto guard = npc();
     guard.load_npc_template(string_id<npc_template>("guard"));
     const auto remove_guard = on_out_of_scope([&guard] {

@@ -2,7 +2,6 @@
 #include "color.h"
 #include "cursesdef.h"
 #include "flag.h"
-#include "game.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "generic_factory.h"

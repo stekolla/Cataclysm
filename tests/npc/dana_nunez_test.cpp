@@ -7,7 +7,6 @@
 #include "character_id.h"
 #include "coordinates.h"
 #include "dialogue.h"
-#include "game.h"
 #include "item.h"
 #include "item_category.h"
 #include "mission.h"

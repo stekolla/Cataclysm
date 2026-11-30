@@ -1,7 +1,6 @@
 #include "../src/map/map.h"
 #include "catch/catch.hpp"
 #include "debug.h"
-#include "game.h"
 #include "item_stack.h"
 #include "map/utils/map_utils.h"
 #include "state_helpers.h"
