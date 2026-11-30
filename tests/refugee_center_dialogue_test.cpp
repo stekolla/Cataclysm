@@ -321,14 +321,22 @@ TEST_CASE("refugee_center_supply_mission_rewards", "[npc_talk][refugee_center]")
             });
             d.beta = &merchant;
             const auto offer = "TALK_EVAC_MERCHANT_Boris_Mission_1";
-            d.gen_responses(talk_topic("TALK_EVAC_MERCHANT"));
+            const auto merchant_menu = talk_topic("TALK_EVAC_MERCHANT");
+            d.gen_responses(merchant_menu);
+            CHECK(find_response(offer) == d.responses.end());
+            const auto introduction = std::ranges::find_if(d.responses, [](const auto& reply) {
+                return reply.truetext.translated() == "I heard this was a refugee center.";
+            });
+            REQUIRE(introduction != d.responses.end());
+            introduction->success.apply(d);
+            d.gen_responses(merchant_menu);
             REQUIRE(find_response(offer) != d.responses.end());
             d.apply_speaker_effects(talk_topic(offer));
             d.gen_responses(talk_topic(offer));
             const auto decline = find_response("TALK_NONE");
             REQUIRE(decline != d.responses.end());
             CHECK(decline->success.apply(d).id == "TALK_NONE");
-            d.gen_responses(talk_topic("TALK_EVAC_MERCHANT"));
+            d.gen_responses(merchant_menu);
             CHECK(find_response(offer) != d.responses.end());
             u.i_add(item::spawn(merch, calendar::turn, 5));
             d.gen_responses(talk_topic(offer));
@@ -337,7 +345,7 @@ TEST_CASE("refugee_center_supply_mission_rewards", "[npc_talk][refugee_center]")
             const auto before_payment = u.charges_of(merch);
             CHECK(hire->success.apply(d).id == "TALK_EVAC_MERCHANT_Boris_Mission_1b");
             CHECK(u.charges_of(merch) == before_payment - 5);
-            d.gen_responses(talk_topic("TALK_EVAC_MERCHANT"));
+            d.gen_responses(merchant_menu);
             CHECK(find_response(offer) == d.responses.end());
         } else {
             const auto supply = itype_id(delivery.item_id);
