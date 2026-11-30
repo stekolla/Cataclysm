@@ -1,5 +1,3 @@
-#include "ui/look_around.h"
-
 #include "action.h"
 #include "avatar.h"
 #include "avatar_action.h"
@@ -46,6 +44,7 @@
 #include "trap.h"
 #include "travel/travel_destination.h"
 #include "type_id.h"
+#include "ui/look_around_state.h"
 #include "ui/nearby_browser.h"
 #include "ui/zone_editor.h"
 #include "ui/zone_preview.h"
@@ -181,7 +180,7 @@ auto game::peek(const tripoint_rel_ms& p) -> void {
     m.invalidate_map_cache(get_levz());
     auto center = u.bub_pos();
     const look_around_result result =
-        look_around(/*show_window=*/true, center, center, false, false, true);
+        look_around::show(*this, /*show_window=*/true, center, center, false, false, true);
     restore_player_pos();
     restore_on_return.cancel();
     u.moves -= 200;
@@ -191,18 +190,18 @@ auto game::peek(const tripoint_rel_ms& p) -> void {
     }
 }
 
-auto game::pre_print_all_tile_info(
+auto look_around::print_tile_info(
     const tripoint_bub_ms& lp, const catacurses::window& w_info, int& line, int last_line,
     const visibility_variables& cache) -> void {
-    look_around_ui->print_tile_info(*this, lp, w_info, line, last_line, cache);
+    g->look_around_ui->print_tile_info(*g, lp, w_info, line, last_line, cache);
 }
 
-auto game::look_around(
-    bool show_window, tripoint_bub_ms& center, const tripoint_bub_ms& start_point,
+auto look_around::show(
+    game& session, bool show_window, tripoint_bub_ms& center, const tripoint_bub_ms& start_point,
     bool has_first_point, bool select_zone, bool peeking, bool is_moving_zone,
     const tripoint_bub_ms& end_point, look_around_mode /*mode*/) -> look_around_result {
-    return look_around_ui
-        ->show(*this, show_window, center, start_point, has_first_point, select_zone, peeking,
+    return session.look_around_ui
+        ->show(session, show_window, center, start_point, has_first_point, select_zone, peeking,
                is_moving_zone, end_point);
 }
 
@@ -219,11 +218,12 @@ auto game::look_around_state::print_tile_info(
     print_all_tile_info(session, lp, w_info, area_name, 1, first_line, last_line, cache);
 }
 
-auto game::look_around(look_around_mode mode) -> std::optional<tripoint_bub_ms> {
+auto look_around::show(game& session, look_around_mode mode) -> std::optional<tripoint_bub_ms> {
+    auto& u = session.u;
     auto center = u.bub_pos() + u.view_offset;
-    look_around_result result = look_around(
-        /*show_window=*/true, center, center, false, false, false, false, tripoint_bub_ms::zero(),
-        mode);
+    look_around_result result =
+        show(session, /*show_window=*/true, center, center, false, false, false, false,
+             tripoint_bub_ms::zero(), mode);
     return result.position;
 }
 

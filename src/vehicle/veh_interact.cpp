@@ -39,6 +39,7 @@
 #include "tileray.h"
 #include "translations.h"
 #include "ui.h"
+#include "ui/look_around.h"
 #include "ui_manager.h"
 #include "units.h"
 #include "units_utility.h"
@@ -3101,7 +3102,7 @@ void veh_interact::complete_vehicle(Character& who) {
                     popup(
                         _("Press space, choose a facing direction for the new %s and confirm with enter."),
                         vpinfo.name());
-                    const std::optional<tripoint_bub_ms> chosen = g->look_around();
+                    const std::optional<tripoint_bub_ms> chosen = look_around::show(*g);
                     if (!chosen) { continue; }
                     delta = *chosen - vehp;
                     // atan2 only gives reasonable values when delta is not all zero

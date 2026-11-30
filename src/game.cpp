@@ -165,7 +165,7 @@
 #include "trap.h"
 #include "type_id.h"
 #include "ui.h"
-#include "ui/look_around.h"
+#include "ui/look_around_state.h"
 #include "ui/nearby_browser_state.h"
 #include "ui/zone_editor_state.h"
 #include "ui_manager.h"

@@ -17,6 +17,7 @@
 #include "pimpl.h"
 #include "point.h"
 #include "type_id.h"
+#include "ui/look_around.h"
 #include "ui/zone_editor.h"
 #include "zone_draw_options.h"
 
@@ -128,28 +129,11 @@ class scent_map;
 class static_popup;
 class timed_event_manager;
 class ui_adaptor;
-struct visibility_variables;
 
 struct weather_printable;
 class weather_manager;
 
 using item_filter = std::function<bool(const item&)>;
-
-enum peek_act : int {
-    PA_BLIND_THROW
-    // obvious future additional value is PA_BLIND_FIRE
-};
-
-enum look_around_mode : int {
-    LA_MODE_DEFAULT, // -+ FOV Range
-    LA_MODE_2D,      // Same layer as origin
-    LA_MODE_3D       // 3D, Ignore FOV Setting
-};
-
-struct look_around_result {
-    std::optional<tripoint_bub_ms> position;
-    std::optional<peek_act> peek_action;
-};
 
 struct w_map {
     int id;
@@ -252,6 +236,14 @@ public:
     void add_draw_callback(const shared_ptr_fast<draw_callback_t>& cb);
 
 private:
+    friend auto look_around::show(
+        game& session, bool show_window, tripoint_bub_ms& center,
+        const tripoint_bub_ms& start_point, bool has_first_point, bool select_zone, bool peeking,
+        bool is_moving_zone, const tripoint_bub_ms& end_point, look_around_mode mode)
+        -> look_around_result;
+    friend auto look_around::print_tile_info(
+        const tripoint_bub_ms& p, const catacurses::window& window, int& line, int last_line,
+        const visibility_variables& cache) -> void;
     class look_around_state;
     pimpl<look_around_state> look_around_ui;
     std::vector<weak_ptr_fast<draw_callback_t>> draw_callbacks;
@@ -675,36 +667,6 @@ public:
     bool check_zone(const zone_type_id& type, const tripoint_bub_ms& where) const;
     /** Checks whether or not there is a zone of particular type nearby */
     bool check_near_zone(const zone_type_id& type, const tripoint_bub_ms& where) const;
-
-    // Look at nearby terrain ';', or select zone points
-    std::optional<tripoint_bub_ms> look_around(look_around_mode mode = LA_MODE_DEFAULT);
-    /**
-     * @brief
-     *
-     * @param show_window display the info window that holds the tile information in the position.
-     * @param center used to calculate the u.view_offset, could center the screen to the position it
-     * represents
-     * @param start_point  the start point of the targeting zone, also the initial local position of
-     * the cursor
-     * @param has_first_point should be true if the first point has been selected when editing the
-     * zone
-     * @param select_zone true if the zone is being edited
-     * @param peeking determines if the player is peeking
-     * @param is_moving_zone true if the zone is being moved, false by default
-     * @param end_point the end point of the targeting zone, only used if is_moving_zone is true,
-     * default is tripoint_zero
-     * @return look_around_result
-     */
-    look_around_result look_around(
-        bool show_window, tripoint_bub_ms& center, const tripoint_bub_ms& start_point,
-        bool has_first_point, bool select_zone, bool peeking, bool is_moving_zone = false,
-        const tripoint_bub_ms& end_point = tripoint_bub_ms::zero(),
-        look_around_mode mode = LA_MODE_DEFAULT);
-
-    // Shared method to print "look around" info
-    void pre_print_all_tile_info(
-        const tripoint_bub_ms& lp, const catacurses::window& w_info, int& line, int last_line,
-        const visibility_variables& cache);
 
     /** Long description of (visible) things at tile. */
     void extended_description(const tripoint_bub_ms& p);

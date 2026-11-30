@@ -1,53 +1,49 @@
 #pragma once
 
-#include "game.h"
+#include "coordinates.h"
 
-#include <string>
+#include <optional>
 
-auto get_fire_fuel_description(const tripoint_bub_ms& examp) -> std::string;
+class game;
+struct visibility_variables;
 
-class game::look_around_state {
-public:
-    bool active = false;
+namespace catacurses {
+class window;
+} // namespace catacurses
 
-    auto show(
-        game& session, bool show_window, tripoint_bub_ms& center,
-        const tripoint_bub_ms& start_point, bool has_first_point, bool select_zone, bool peeking,
-        bool is_moving_zone, const tripoint_bub_ms& end_point) -> look_around_result;
-
-    auto print_tile_info(
-        game& session, const tripoint_bub_ms& lp, const catacurses::window& w_info, int& first_line,
-        int last_line, const visibility_variables& cache) -> void;
-
-private:
-    auto draw_cursor_at(game& session, const tripoint_bub_ms& lp, const visibility_variables& cache)
-        -> void;
-    auto print_all_tile_info(
-        game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look,
-        const std::string& area_name, int column, int& line, int last_line,
-        const visibility_variables& cache) -> void;
-    auto print_fields_info(
-        game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look, int column,
-        int& line) -> void;
-    auto print_terrain_info(
-        game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look,
-        const std::string& area_name, int column, int& line) -> void;
-    auto print_trap_info(
-        game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look, int column,
-        int& line) -> void;
-    auto print_creature_info(
-        game& session, const Creature* creature, const catacurses::window& w_look, int column,
-        int& line, int last_line) -> void;
-    static auto print_vehicle_info(
-        const vehicle* veh, int veh_part, const catacurses::window& w_look, int column, int& line,
-        int last_line) -> void;
-    static auto print_visibility_info(
-        const catacurses::window& w_look, int column, int& line, visibility_type visibility)
-        -> void;
-    auto print_items_info(
-        game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look, int column,
-        int& line, int last_line) -> void;
-    auto print_graffiti_info(
-        game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look, int column,
-        int& line, int last_line) -> void;
+enum peek_act : int {
+    PA_BLIND_THROW
+    // obvious future additional value is PA_BLIND_FIRE
 };
+
+enum look_around_mode : int {
+    LA_MODE_DEFAULT, // -+ FOV Range
+    LA_MODE_2D,      // Same layer as origin
+    LA_MODE_3D       // 3D, Ignore FOV Setting
+};
+
+struct look_around_result {
+    std::optional<tripoint_bub_ms> position;
+    std::optional<peek_act> peek_action;
+};
+
+namespace look_around {
+
+/// Look at nearby terrain.
+auto show(game& session, look_around_mode mode = LA_MODE_DEFAULT) -> std::optional<tripoint_bub_ms>;
+
+/// Look at nearby terrain, peek, or select zone points.
+/// The cursor starts at start_point, and center controls the viewport.
+/// For a zone move, start_point and end_point define the existing zone.
+auto show(
+    game& session, bool show_window, tripoint_bub_ms& center, const tripoint_bub_ms& start_point,
+    bool has_first_point, bool select_zone, bool peeking, bool is_moving_zone = false,
+    const tripoint_bub_ms& end_point = tripoint_bub_ms::zero(),
+    look_around_mode mode = LA_MODE_DEFAULT) -> look_around_result;
+
+/// Print the active game's tile information for the mouse view.
+auto print_tile_info(
+    const tripoint_bub_ms& p, const catacurses::window& window, int& line, int last_line,
+    const visibility_variables& cache) -> void;
+
+} // namespace look_around

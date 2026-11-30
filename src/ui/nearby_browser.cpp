@@ -34,6 +34,7 @@
 #include "translations.h"
 #include "travel/travel_destination.h"
 #include "type_id.h"
+#include "ui/look_around.h"
 #include "ui/nearby_browser_state.h"
 #include "ui_manager.h"
 #include "uistate.h"
@@ -1386,7 +1387,7 @@ auto nearby_browser_state::list_monsters(game& session, const std::vector<Creatu
         } else if (action == "look") {
             hide_ui = true;
             ui.mark_resize();
-            session.look_around();
+            look_around::show(session);
             hide_ui = false;
             ui.mark_resize();
         } else if (action == "fire") {

@@ -64,6 +64,7 @@
 #include "translations.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/look_around.h"
 #include "ui_manager.h"
 #include "units.h"
 #include "units_utility.h"
@@ -674,7 +675,7 @@ void game::chat() {
             if (npcselect < 0) { return; }
 
             map& here = get_map();
-            std::optional<tripoint_bub_ms> p = look_around();
+            std::optional<tripoint_bub_ms> p = look_around::show(*this);
 
             if (!p) { return; }
 

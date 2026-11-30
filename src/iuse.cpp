@@ -100,6 +100,7 @@
 #include "trap.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/look_around.h"
 #include "units_utility.h"
 #include "value_ptr.h"
 #include "vehicle/veh_type.h"
@@ -4516,7 +4517,7 @@ int iuse::artifact(player* p, item* it, bool, const tripoint_bub_ms&) {
             } break;
 
             case AEA_FIREBALL: {
-                if (const std::optional<tripoint_bub_ms> fireball = g->look_around()) {
+                if (const std::optional<tripoint_bub_ms> fireball = look_around::show(*g)) {
                     // only the player can trigger artifact
                     explosion_handler::explosion(*fireball, p, 180, 0.5, true);
                 }
@@ -4559,7 +4560,7 @@ int iuse::artifact(player* p, item* it, bool, const tripoint_bub_ms&) {
             } break;
 
             case AEA_ACIDBALL: {
-                if (const std::optional<tripoint_bub_ms> acidball = g->look_around()) {
+                if (const std::optional<tripoint_bub_ms> acidball = look_around::show(*g)) {
                     for (const tripoint_bub_ms& tmp : g->m.points_in_radius(*acidball, 1)) {
                         g->m.add_field(tmp, fd_acid, rng(2, 3));
                     }
@@ -7053,7 +7054,7 @@ int iuse::camera(player* p, item* it, bool, const tripoint_bub_ms&) {
     if (c_wipe == choice) { return wipe_reader_storage(*p, *it) ? it->type->charges_to_use() : 0; }
 
     if (c_shot == choice) {
-        const std::optional<tripoint_bub_ms> aim_point_ = g->look_around();
+        const std::optional<tripoint_bub_ms> aim_point_ = look_around::show(*g);
 
         if (!aim_point_) {
             p->add_msg_if_player(_("Never mind."));

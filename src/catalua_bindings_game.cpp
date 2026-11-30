@@ -34,6 +34,7 @@
 #include "scenario.h"
 #include "sol/forward.hpp"
 #include "sol/sol.hpp"
+#include "ui/look_around.h"
 #include "units_temperature.h"
 #include "weather/weather.h"
 
@@ -742,7 +743,7 @@ void cata::detail::reg_game_api(sol::state& lua) {
            sol::optional<bool> allow_vertical) -> std::optional<tripoint_rel_ms> {
             return choose_direction(message, allow_vertical.value_or(false));
         });
-    luna::set_fx(lib, "look_around", []() { return g->look_around(); });
+    luna::set_fx(lib, "look_around", []() { return look_around::show(*g); });
 
     luna::set_fx(
         lib, "play_variant_sound",

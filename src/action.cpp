@@ -30,6 +30,7 @@
 #include "trap.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/look_around.h"
 #include "ui_manager.h"
 #include "vehicle/veh_type.h"
 #include "vehicle/vehicle.h"
@@ -1409,8 +1410,8 @@ std::optional<std::pair<tripoint_bub_ms, tripoint_bub_ms>> choose_area(
         _start_pos == tripoint_bub_ms::zero() ? (u.bub_pos() + u.view_offset) : _start_pos;
 
     const look_around_mode mode = allow_vertical ? LA_MODE_DEFAULT : LA_MODE_2D;
-    const auto [p0, _] = g->look_around(
-        false, center, center, false, true, false, false, tripoint_bub_ms::zero(), mode);
+    const auto [p0, _] = look_around::
+        show(*g, false, center, center, false, true, false, false, tripoint_bub_ms::zero(), mode);
     if (p0) {
         auto highlight = make_shared_fast<game::draw_callback_t>([&]() {
             zone_draw_options opt;
@@ -1420,8 +1421,8 @@ std::optional<std::pair<tripoint_bub_ms, tripoint_bub_ms>> choose_area(
         g->add_draw_callback(highlight);
 
         popup.message("%s (%s)", message, _("Select second point."));
-        const auto [p1, _] = g->look_around(
-            false, center, p0.value(), true, true, false, false, tripoint_bub_ms::zero(), mode);
+        const auto [p1, _] = look_around::show(
+            *g, false, center, p0.value(), true, true, false, false, tripoint_bub_ms::zero(), mode);
         if (p1) {
             auto first = tripoint_bub_ms(
                 std::min(p0->x(), p1->x()), std::min(p0->y(), p1->y()), std::min(p0->z(), p1->z()));

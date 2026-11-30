@@ -86,6 +86,7 @@
 #include "travel/travel_destination.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/look_around.h"
 #include "ui/nearby_browser.h"
 #include "ui/zone_editor.h"
 #include "ui_manager.h"
@@ -2006,7 +2007,7 @@ bool game::handle_action() {
             } break;
 
             case ACTION_LOOK:
-                look_around();
+                look_around::show(*this);
                 break;
 
             case ACTION_KEYBINDINGS:

@@ -3,12 +3,12 @@
 #include "color.h"
 #include "cursesdef.h"
 #include "cursesport.h"
-#include "game.h"
 #include "map/map.h"
 #include "options.h"
 #include "output.h"
 #include "panels.h"
 #include "translations.h"
+#include "ui/look_around.h"
 #include "ui_manager.h"
 
 #include <algorithm> // min & max
@@ -43,7 +43,7 @@ void live_view::show(const tripoint_bub_ms& p) {
             int line_out = START_LINE;
             // HACK: using dummy window to get the window height without refreshing.
             win = catacurses::newwin(1, width, point_zero);
-            g->pre_print_all_tile_info(mouse_position, win, line_out, line_limit, cache);
+            look_around::print_tile_info(mouse_position, win, line_out, line_limit, cache);
             const int live_view_box_height =
                 std::min(max_height, std::max(line_out + 2, MIN_BOX_HEIGHT));
 
@@ -55,7 +55,7 @@ void live_view::show(const tripoint_bub_ms& p) {
             werase(win);
             const visibility_variables& cache = get_map().get_visibility_variables_cache();
             int line_out = START_LINE;
-            g->pre_print_all_tile_info(mouse_position, win, line_out, getmaxy(win) - 2, cache);
+            look_around::print_tile_info(mouse_position, win, line_out, getmaxy(win) - 2, cache);
             draw_border(win);
             center_print(win, 0, c_white, _("< <color_green>Mouse View</color> >"));
             wnoutrefresh(win);

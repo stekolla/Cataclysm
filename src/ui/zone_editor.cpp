@@ -19,6 +19,7 @@
 #include "translations.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/look_around.h"
 #include "ui/zone_editor_state.h"
 #include "ui/zone_preview.h"
 #include "ui_manager.h"
@@ -343,12 +344,13 @@ auto zone_editor_state::show(game& session) -> void {
         auto center = u.bub_pos() + u.view_offset;
 
         const look_around_result first =
-            session.look_around(/*show_window=*/false, center, center, false, true, false);
+            look_around::show(session, /*show_window=*/false, center, center, false, true, false);
         if (first.position) {
             popup.message("%s", _("Select second point."));
 
-            const look_around_result second = session.look_around(
-                /*show_window=*/false, center, *first.position, true, true, false);
+            const look_around_result second = look_around::
+                show(session,
+                     /*show_window=*/false, center, *first.position, true, true, false);
             if (second.position) {
                 auto first_abs = bub_to_abs(tripoint_bub_ms(
                     std::min(first.position->x(), second.position->x()),
@@ -545,9 +547,9 @@ auto zone_editor_state::show(game& session) -> void {
                         // local position of the zone center, used to calculate the u.view_offset,
                         // could center the screen to the position it represents
                         auto view_center = abs_to_bub(zone.get_center_point());
-                        const look_around_result result_local = session.look_around(
-                            false, view_center, zone_local_start_point, false, false, false, true,
-                            zone_local_end_point);
+                        const look_around_result result_local = look_around::
+                            show(session, false, view_center, zone_local_start_point, false, false,
+                                 false, true, zone_local_end_point);
                         if (result_local.position) {
                             const auto new_start_point = bub_to_abs(*result_local.position);
                             if (new_start_point == zone.get_start_point()) {
