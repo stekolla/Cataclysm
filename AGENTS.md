@@ -27,6 +27,8 @@
   resolving dialogue. Mission end effects otherwise address a placeholder NPC.
 - Put `npc_class` variants after their base class in the same file. Forward class
   inheritance may not resolve in time for dialogue effects.
+- In `npc_class.skills`, write fixed base levels as `"level": { "constant": 7 }`.
+  A bare number is accepted for `bonus`, not for `level`.
 - `dynamic_line` does not accept a top-level `or` like a response condition does.
   Use supported conditional line forms and verify them by loading the data.
 - Start with a named case in the smallest relevant suite. Reuse a compatible build with

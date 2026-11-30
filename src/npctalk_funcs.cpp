@@ -4,6 +4,7 @@
 #include "bodypart.h"
 #include "calendar.h"
 #include "cata_utility.h"
+#include "character/bionic_surgery.h"
 #include "character_display.h"
 #include "character_id.h"
 #include "character_martial_arts.h"
@@ -16,6 +17,7 @@
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "item.h"
+#include "itype.h"
 #include "line.h"
 #include "magic/magic.h"
 #include "map/map.h"
@@ -319,69 +321,52 @@ void talk_function::insult_combat(npc& p) {
     p.set_attitude(NPCATT_KILL);
 }
 
-void talk_function::bionic_install(npc& p) {
-    item* bionic = game_menus::inv::install_bionic(g->u, g->u, true);
-
+auto talk_function::bionic_install(npc& p) -> void {
+    auto& patient = g->u;
+    auto* bionic = game_menus::inv::install_bionic(patient, patient, {.installer = p});
     if (!bionic) { return; }
 
-    const item* tmp = bionic;
-    const itype& it = *tmp->type;
-
-    signed int price = tmp->price(true) * 2;
-    if (!npc_trading::pay_npc(p, price)) { return; }
-
-    // Makes the doctor awesome at installing but not perfect
-    if (g->u.can_install_bionics(it, p, false, 20)) {
-        bionic->detach();
-        g->u.install_bionics(it, p, false, 20);
-    }
+    const auto& type = *bionic->type;
+    const auto surgery = bionic_surgery::assess(p, {.difficulty = type.bionic->difficulty});
+    if (!patient.can_install_bionics(type, surgery)) { return; }
+    if (!npc_trading::pay_npc(p, bionic_surgery::installation_fee(p, *bionic), bionic)) { return; }
+    bionic->detach();
+    patient.install_bionics(type, p, surgery);
 }
 
-void talk_function::bionic_remove(npc& p) {
-    const bionic_collection all_bio = *g->u.my_bionics;
-    if (all_bio.empty()) {
+auto talk_function::bionic_remove(npc& p) -> void {
+    auto& patient = g->u;
+    if (!patient.has_any_bionic()) {
         popup(_("You don't have any bionics installed…"));
         return;
     }
-    std::vector<itype_id> bionic_types;
-    std::vector<std::string> bionic_names;
-    for (const bionic& bio : all_bio) {
-        if (!std::ranges::contains(bionic_types, bio.info().itype())) {
-            bionic_types.push_back(bio.info().itype());
-            if (bio.info().itype().is_valid()) {
-                item* tmp = item::spawn_temporary(bio.id.str(), calendar::start_of_cataclysm);
-                bionic_names.push_back(
-                    tmp->tname() + " - " + format_money(50000 + (tmp->price(true) / 4)));
-            } else {
-                bionic_names.push_back(bio.id.str() + " - " + format_money(50000));
-            }
-        }
+    auto choices = uilist{};
+    choices.text = _("Which bionic do you wish to uninstall?");
+    auto ids = std::vector<bionic_id>{};
+    for (const auto& bio : patient.get_bionic_collection()) {
+        if (std::ranges::contains(ids, bio.id)) { continue; }
+        const auto difficulty = bionic_surgery::removal_difficulty(bio.id);
+        const auto surgery = bionic_surgery::assess(p, {.difficulty = difficulty, .removal = true});
+        const auto blocker = bionic_surgery::removal_blocker(patient, bio.id);
+        choices.addentry(
+            static_cast<int>(ids.size()), blocker.empty(), MENU_AUTOASSIGN,
+            blocker.empty()
+                ? string_format(
+                      _("%1$s - %2$s - %3$d%% failure"), bio.info().name,
+                      format_money(bionic_surgery::removal_fee(p, bio.id)), 100 - surgery.chance)
+                : string_format(_("%1$s - %2$s"), bio.info().name, blocker));
+        ids.push_back(bio.id);
     }
-    // Choose bionic if applicable
-    int bionic_index = uilist(_("Which bionic do you wish to uninstall?"), bionic_names);
-    // Did we cancel?
-    if (bionic_index < 0) {
-        popup(_("You decide to hold off…"));
+    choices.query();
+    if (choices.ret < 0) { return; }
+    const auto& id = ids[choices.ret];
+    const auto surgery = bionic_surgery::
+        assess(p, {.difficulty = bionic_surgery::removal_difficulty(id), .removal = true});
+    if (!patient.can_uninstall_bionic(id, surgery)
+        || !npc_trading::pay_npc(p, bionic_surgery::removal_fee(p, id))) {
         return;
     }
-
-    int price;
-    if (bionic_types[bionic_index].is_valid()) {
-        int tmp =
-            item::spawn_temporary(bionic_types[bionic_index], calendar::start_of_cataclysm)
-                ->price(true);
-        price = 50000 + (tmp / 4);
-    } else {
-        price = 50000;
-    }
-    if (!npc_trading::pay_npc(p, price)) { return; }
-
-    // Makes the doctor awesome at installing but not perfect
-    if (g->u.can_uninstall_bionic(bionic_id(bionic_types[bionic_index].str()), p, false)) {
-        g->u.amount_of(bionic_types[bionic_index]); // ??? this does nothing, it just queries the
-                                                    // count
-        g->u.uninstall_bionic(bionic_id(bionic_types[bionic_index].str()), p, false);
-    }
+    patient.uninstall_bionic(id, surgery);
 }
 
 void talk_function::give_equipment(npc& p) {
@@ -691,7 +676,7 @@ void talk_function::lead_to_safety(npc& p) {
     p.set_attitude(NPCATT_LEAD);
 }
 
-bool npc_trading::pay_npc(npc& np, int cost) {
+auto npc_trading::pay_npc(npc& np, int cost, const item* reserved) -> bool {
     // Free items should never trigger trading
     if (cost <= 0) { return true; }
 
@@ -700,7 +685,7 @@ bool npc_trading::pay_npc(npc& np, int cost) {
         return true;
     }
 
-    return npc_trading::trade(np, cost, _("Pay:"));
+    return npc_trading::trade(np, {.cost = cost, .title = _("Pay:"), .reserved = reserved});
 }
 
 void talk_function::start_training(npc& p) {

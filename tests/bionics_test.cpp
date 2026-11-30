@@ -1,11 +1,17 @@
 #include "avatar.h"
 #include "bionics.h"
 #include "calendar.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
+#include "character/bionic_surgery.h"
 #include "examine_item_menu.h"
 #include "item.h"
+#include "item_factory.h"
+#include "item_group.h"
 #include "itype.h"
 #include "json.h"
+#include "map/map.h"
+#include "mod_manager.h"
 #include "npc.h"
 #include "pimpl.h"
 #include "player.h"
@@ -14,11 +20,61 @@
 #include "type_id.h"
 #include "units.h"
 
+#include <algorithm>
+#include <array>
 #include <climits>
 #include <list>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <string>
+
+/// Check loaded loot groups, not spawned samples, so every obtainable module and restricted
+/// location is covered.
+TEST_CASE("bionic_surgery_loot_classifies_core_modules", "[data][bionics]") {
+    const auto items_in = [](const char* group) {
+        return item_group::every_possible_item_from(item_group_id(group));
+    };
+    const auto tiers = std::array{
+        items_in("bionics_commercial"), items_in("bionics_advanced"),
+        items_in("bionics_experimental")};
+    const auto core = mod_management::get_default_core_content_pack();
+    const auto excluded = std::
+        set{itype_id("bio_reactoroverride"), itype_id("bio_perpetual_test"),
+            itype_id("debug_bio_fuel_cell")};
+    auto classified = std::set<const itype*>{};
+    for (const auto& tier : tiers) {
+        REQUIRE_FALSE(tier.empty());
+        for (const auto* type : tier) {
+            CAPTURE(type->get_id().str());
+            REQUIRE(type->bionic);
+            CHECK(classified.insert(type).second);
+            CHECK(type->bionic->difficulty > 0);
+            CHECK_FALSE(type->bionic->id->has_flag(flag_id("BIONIC_FAULTY")));
+        }
+    }
+    for (const auto* type : item_controller->all()) {
+        if (type->src.empty() || type->src.back().second != core || !type->bionic
+            || excluded.contains(type->get_id())
+            || type->bionic->id->has_flag(flag_id("BIONIC_FAULTY"))) {
+            continue;
+        }
+        CAPTURE(type->get_id().str());
+        CHECK(classified.contains(type));
+    }
+    for (const auto* type : items_in("vault_good")) {
+        if (type->bionic) { CHECK(tiers[0].contains(type)); }
+    }
+    for (const auto* group :
+         {"hospital_medical_items", "hospital_lab", "bionics_clinic", "bionics_tech", "bionics_mil",
+          "cyborg_harvest"}) {
+        CAPTURE(group);
+        for (const auto* type : items_in(group)) { CHECK_FALSE(tiers[2].contains(type)); }
+    }
+    for (const auto* type : tiers[2]) {
+        CHECK(item_group::group_contains_item(item_group_id("bionics_classified"), type->get_id()));
+    }
+}
 
 static void clear_bionics(player& p) {
     p.my_bionics->clear();
@@ -324,9 +380,51 @@ TEST_CASE("bionic_uninstall_removes_its_power_capacity_once", "[bionics]") {
     dummy.add_bionic(bionic_id("bio_power_storage_mkII"));
     REQUIRE(dummy.get_max_power_level() == 350_kJ);
 
-    dummy.perform_uninstall(small_storage, 0, 100, 10);
+    dummy.perform_uninstall(
+        small_storage, 100,
+        {.operation = {.difficulty = 1, .removal = true},
+         .skill = 10,
+         .chance = 100,
+         .protection = 0,
+         .debug = false});
 
     CHECK(dummy.get_max_power_level() == 250_kJ);
+}
+
+/// Force one severe complication, then verify removal clears the fault without undoing the intended
+/// implant.
+TEST_CASE("bionic_surgery_severe_failure_allows_recovery", "[bionics]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope(clear_all_state);
+    auto& patient = get_avatar();
+    const auto intended = bionic_id("bio_blood_anal");
+    const auto surgery = bionic_surgery::assessment{
+        .operation = {.difficulty = bionic_surgery::removal_difficulty(intended)},
+        .skill = 5,
+        .chance = 25,
+        .protection = 1,
+        .debug = false};
+    patient.perform_install(intended, -75, surgery);
+    REQUIRE(patient.has_bionic(intended));
+
+    const auto installed = patient.get_bionics();
+    const auto fault = std::ranges::find_if(installed, [](const auto& id) {
+        return id->has_flag(flag_id("BIONIC_FAULTY"));
+    });
+    REQUIRE(fault != installed.end());
+    CHECK(bionic_surgery::removal_blocker(patient, *fault).empty());
+    patient.perform_uninstall(
+        *fault, 1,
+        {.operation = {.difficulty = bionic_surgery::removal_difficulty(*fault), .removal = true},
+         .skill = 25,
+         .chance = 100,
+         .protection = 2,
+         .debug = false});
+    CHECK_FALSE(patient.has_bionic(*fault));
+    CHECK(patient.has_bionic(intended));
+    auto recovered = get_map().i_at(patient.bub_pos());
+    REQUIRE(recovered.size() == 1);
+    CHECK(recovered.only_item().typeId() == itype_id("burnt_out_bionic"));
 }
 
 TEST_CASE("npc_with_negative_bionic_power_loads_with_zero_power", "[bionics][npc]") {

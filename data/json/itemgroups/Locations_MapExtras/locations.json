@@ -142,7 +142,8 @@
       { "group": "surgery", "prob": 80 },
       { "group": "drugs_emergency", "prob": 40 },
       { "group": "softdrugs", "prob": 20 },
-      { "group": "bionics_common", "prob": 10 },
+      { "group": "bionics_medical_commercial", "prob": 10 },
+      { "group": "bionics_medical_advanced", "prob": 1 },
       { "group": "harddrugs", "prob": 5 }
     ]
   },
@@ -192,7 +193,8 @@
       [ "fan", 5 ],
       [ "cleansuit", 10 ],
       [ "pouch_autoclave", 20 ],
-      { "group": "bionics_common", "prob": 20 },
+      { "group": "bionics_medical_commercial", "prob": 20 },
+      { "group": "bionics_medical_advanced", "prob": 2 },
       [ "oxy_powder", 2 ],
       [ "hazmat_suit", 5 ],
       [ "fungicide", 10 ],
@@ -2250,7 +2252,7 @@
     "//": "Useful or good stuff for bank vaults.",
     "items": [
       { "group": "bionics_bank_vault", "prob": 40 },
-      { "group": "bionic_power_storage_mil", "prob": 10 },
+      { "group": "bionic_power_storage_civ", "prob": 10 },
       { "group": "guns_obscure", "prob": 20 },
       { "group": "guns_bank_vault", "prob": 20 },
       { "group": "antique_bank_vault", "prob": 20 },

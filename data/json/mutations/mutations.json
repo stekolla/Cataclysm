@@ -6760,9 +6760,9 @@
   {
     "type": "mutation",
     "id": "PROF_AUTODOC",
-    "name": { "str": "Autodoc Specialist" },
+    "name": { "str": "Cybernetics Specialist" },
     "points": 0,
-    "description": "You're trained in proper operation of the Autodoc, an advanced machine used for surgical procedures.  Operations involving it will be moderately more likely to succeed.",
+    "description": "You were trained to install and remove cybernetics, by hand or with an AutoDoc.  Your training improves the odds and helps limit complications.",
     "valid": false,
     "purifiable": false,
     "profession": true

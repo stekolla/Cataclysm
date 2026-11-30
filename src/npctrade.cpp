@@ -338,6 +338,10 @@ auto npc_trading::update_npc_owed(const trade_state& state, npc& np) -> void {
 // NPC
 // cost is positive when the player owes the NPC money for a service to be performed
 auto npc_trading::trade(npc& np, int cost, const std::string& deal) -> bool {
+    return trade(np, {.cost = cost, .title = deal});
+}
+
+auto npc_trading::trade(npc& np, const trade_request& request) -> bool {
     // Only allow actual shopkeepers to refresh their inventory like this
     if (np.is_shopkeeper()) { np.shop_restock(); }
     // np.drop_items( np.weight_carried() - np.weight_capacity(),
@@ -346,10 +350,20 @@ auto npc_trading::trade(npc& np, int cost, const std::string& deal) -> bool {
     np.drop_invalid_inventory();
 
     auto state = trade_state{};
-    npc_trading::setup_trade_state(state, cost, np);
+    npc_trading::setup_trade_state(state, request.cost, np);
+    if (request.reserved) {
+        const auto reserved_offer = [&](const auto* offered) {
+            return offered == request.reserved || offered->has_item(*request.reserved);
+        };
+        for (auto& offer : state.yours) {
+            const auto removed = std::erase_if(offer.locs, reserved_offer);
+            if (offer.count > 0) { offer.count -= static_cast<int>(removed); }
+        }
+        std::erase_if(state.yours, [](const auto& offer) { return offer.locs.empty(); });
+    }
     auto trade_win = trading_window(state);
 
-    const auto traded = trade_win.perform_trade(np, deal);
+    const auto traded = trade_win.perform_trade(np, request.title);
     if (traded) {
         auto practice = 0;
 

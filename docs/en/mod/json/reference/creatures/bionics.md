@@ -6,6 +6,63 @@
 When adding a new bionic, if it's not included with another one, you must also add the corresponding CBM
 item as described [here](#paired-item-definition). Even for a faulty bionic.
 
+## Classifying and placing modules
+
+The base game classifies obtainable CBM items in `bionics_commercial`, `bionics_advanced`,
+and `bionics_experimental`. These are loot groups, not rules that restrict installation.
+Place alternate physical modules in the same group as the implant they install. For example,
+the Atomic Battery is advanced, but its Micro Reactor conversion kit is experimental.
+Automatically included components, faulty implants, and debug modules do not go in the
+public loot groups.
+
+| Classification | Original market                          | Where to place it                                                     | Typical difficulty |
+| -------------- | ---------------------------------------- | --------------------------------------------------------------------- | ------------------ |
+| Commercial     | Elective, medical or occupational use    | Clinics, hospitals, industrial sites and private bank vaults          | 1–6                |
+| Advanced       | Restricted military or institutional use | Military stores, labs, specialist industry and some clinical supplies | 5–10               |
+| Experimental   | Classified prototype programs            | Secure lab vaults, selected research rooms and exceptional salvage    | 8–13               |
+
+Set difficulty by the work needed to integrate the implant, not its rarity. For example, a
+Power Storage Mk. II is a restricted product, but its interface is still easy to fit. Each
+point adds 20 minutes to the operation and increases anesthetic demand. Removal adds two
+points for the success calculation, not for duration or anesthetic.
+
+Use the physical item's `price` for the pre-Cataclysm product and `price_postapoc` for
+present-day barter. Scarcity and utility need not track each other: an uncommon prototype
+can have less resale value than a broadly useful device. Keep both descriptions consistent
+with what the implant does in play.
+
+## Surgery
+
+NPC services use the actual surgeon's Intelligence, First Aid, Electronics, and Mechanics.
+The Old Guard doctor offers general implant surgery; Tacoma's Ellis Rane specializes in it.
+Fees scale with difficulty and specialist training. NPC surgeons supply their own
+anesthetic. Players confirm the procedure before paying or handing over the CBM.
+
+An AutoDoc uses the best available operator at the station, weighting First Aid, Computers,
+and Electronics. Matching installation data sets a minimum competence; it cannot make an
+expert worse. The initiating character supplies the data and anesthetic, even when operating
+on a companion. The removal menu also lists malfunctioning implants, including those
+without a recoverable module.
+
+`PROF_MED` improves odds and reduces complications. `PROF_AUTODOC` represents specialist
+training for both manual and assisted surgery and provides more protection. Even specialists
+can cause malfunctions. A failed installation still fits the intended implant; a failed
+removal leaves it installed. Nearby furniture can provide a `surgery_skill_multiplier`,
+so a future specialist clinic can improve odds without a character-specific exception.
+
+The following calibration uses difficulties 3, 8, and 12. It is not keyed to the loot groups.
+The previous general-surgeon row used the flat service override; the other previous rows
+use their actual skills with the old formula. The equipped specialist is an infrastructure
+example, not an available Hub 01 service.
+
+| Operator                                  | Previous success | Current success |
+| ----------------------------------------- | ---------------- | --------------- |
+| General surgeon                           | 98 / 93 / 89%    | 96 / 73 / 48%   |
+| AutoDoc learner                           | 16 / 4 / 2%      | 81 / 32 / 14%   |
+| Experienced AutoDoc operator              | 87 / 61 / 46%    | 98 / 84 / 65%   |
+| Cybernetics specialist                    | 90 / 68 / 54%    | 99 / 93 / 82%   |
+| Specialist with a 1.3 facility multiplier | 93 / 76 / 63%    | 99 / 97 / 91%   |
+
 ### Fields
 
 | Identifier                 | Description                                                                                                                                                          |
@@ -113,9 +170,10 @@ item as described [here](#paired-item-definition). Even for a faulty bionic.
   // The rest is general item fields
   "name": { "str": "Adrenaline Pump CBM" },
   "looks_like": "bio_int_enhancer",
-  "description": "A stimulator system that is implanted alongside the adrenal glands, allowing the user to trigger their body's adrenaline response at the cost of some bionic power.",
-  "price": "40 USD",
+  "description": "Originally prescribed for emergency endocrine support, this implant stimulates the adrenal glands on demand using bionic power.",
+  "price": "5200 USD",
+  "price_postapoc": "220 USD",
   "weight": "250 g",
-  "difficulty": 6
+  "difficulty": 5
 },
 ```

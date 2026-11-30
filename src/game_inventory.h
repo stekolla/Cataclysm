@@ -94,10 +94,13 @@ item* take_off(avatar& you);
 item* salvage(player& p);
 /** Repair menu. */
 item* repair(player& p, const repair_item_actor* actor, const item* main_tool);
+struct bionic_install_menu {
+    Character& installer;
+    bool autodoc = false;
+};
 /** Bionic install menu. */
-item* install_bionic(player& p, player& patient, bool surgeon = false);
-/** Bionic uninstall menu. */
-item* uninstall_bionic(player& p, player& patient);
+auto install_bionic(player& p, player& patient, const bionic_install_menu& options)
+    -> item*; // *NOPAD*
 /**Autoclave sterilize menu*/
 item* sterilize_cbm(player& p);
 /*@}*/

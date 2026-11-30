@@ -12,6 +12,7 @@
 #include "cata_utility.h"
 #include "catalua_icallback_actor.h"
 #include "character.h"
+#include "character/bionic_surgery.h"
 #include "character_martial_arts.h"
 #include "character_stat.h"
 #include "color.h"
@@ -1945,18 +1946,12 @@ void Character::process_bionic(bionic& bio) {
     }
 }
 
-void Character::bionics_uninstall_failure(int difficulty, int success, float adjusted_skill) {
-    // "success" should be passed in as a negative integer representing how far off we
-    // were for a successful removal.  We use this to determine consequences for failing.
-    success = std::abs(success);
-
-    // failure level is decided by how far off the character was from a successful removal, and
-    // this is scaled up or down by the ratio of difficulty/skill.  At high skill levels (or low
-    // difficulties), only minor consequences occur.  At low skill levels, severe consequences
-    // are more likely.
-    const int failure_level = static_cast<int>(
-        std::sqrt(success * 4.0 * difficulty / adjusted_skill));
-    const int fail_type = std::min(5, failure_level);
+auto Character::bionics_uninstall_failure(int margin, const bionic_surgery::assessment& surgery)
+    -> void {
+    const auto difficulty = surgery.operation.difficulty;
+    const auto severity = bionic_surgery::
+        complication_level(surgery.operation.chance_difficulty(), margin, surgery.skill);
+    const auto fail_type = bionic_surgery::protected_level(severity, surgery.protection);
 
     if (fail_type <= 1) {
         add_msg(m_neutral, _("The removal fails without incident."));
@@ -1964,7 +1959,6 @@ void Character::bionics_uninstall_failure(int difficulty, int success, float adj
     }
 
     add_msg(m_neutral, _("The removal is a failure."));
-    std::set<body_part> bp_hurt;
     switch (fail_type) {
         case 2:
         case 3:
@@ -2031,97 +2025,85 @@ void Character::bionics_uninstall_failure(
     }
 }
 
-// bionic manipulation adjusted skill
-float Character::bionics_adjusted_skill(
-    const skill_id& most_important_skill, const skill_id& important_skill,
-    const skill_id& least_important_skill, int skill_level) {
-    int pl_skill =
-        bionics_pl_skill(most_important_skill, important_skill, least_important_skill, skill_level);
-
-    // for chance_of_success calculation, shift skill down to a float between ~0.4 - 30
-    float adjusted_skill =
-        static_cast<float>(pl_skill)
-        - std::min(
-            static_cast<float>(40),
-            static_cast<float>(pl_skill) - static_cast<float>(pl_skill) / static_cast<float>(10.0));
-    adjusted_skill *= env_surgery_bonus(1) + get_effect_int(effect_assisted);
-    return adjusted_skill;
+auto bionic_surgery::training_for(const Character& installer) -> training {
+    return {.medical = installer.has_trait(trait_PROF_MED),
+            .specialist = installer.has_trait(trait_PROF_AUTODOC)};
 }
 
-int Character::bionics_pl_skill(
-    const skill_id& most_important_skill, const skill_id& important_skill,
-    const skill_id& least_important_skill, int skill_level) {
-    int pl_skill;
-    if (skill_level == -1) {
-        pl_skill =
-            int_cur * 4 + get_skill_level(most_important_skill) * 4
-            + get_skill_level(important_skill) * 3 + get_skill_level(least_important_skill) * 1;
-    } else {
-        // override chance as though all values were skill_level if it is provided
-        pl_skill = 12 * skill_level;
-    }
-
-    // Medical residents have some idea what they're doing
-    if (has_trait(trait_PROF_MED)) { pl_skill += 3; }
-
-    // People trained in bionics gain an additional advantage towards using it
-    if (has_trait(trait_PROF_AUTODOC)) { pl_skill += 7; }
-    return pl_skill;
+auto bionic_surgery::assess(Character& installer, const procedure& operation) -> assessment {
+    const auto qualifications = training_for(installer);
+    const auto skill = effective_skill(
+        {.intelligence = installer.int_cur,
+         .first_aid = installer.get_skill_level(skill_firstaid),
+         .electronics = installer.get_skill_level(skill_electronics),
+         .mechanics = installer.get_skill_level(skill_mechanics),
+         .computers = installer.get_skill_level(skill_computer),
+         .qualifications = qualifications},
+        operation, installer.env_surgery_bonus(1) + installer.get_effect_int(effect_assisted));
+    const auto debug =
+        g->u.has_trait(trait_DEBUG_BIONICS) || installer.has_trait(trait_DEBUG_BIONICS);
+    return {
+        .operation = operation,
+        .skill = skill,
+        .chance = debug ? 100 : success_chance(skill, operation.chance_difficulty()),
+        .protection = qualifications.protection(),
+        .debug = debug};
 }
 
-// bionic manipulation chance of success
-int bionic_manip_cos(float adjusted_skill, int bionic_difficulty) {
-    if (g->u.has_trait(trait_DEBUG_BIONICS)) { return 100; }
-
-    int chance_of_success = 0;
-    // we will base chance_of_success on a ratio of skill and difficulty
-    // when skill=difficulty, this gives us 1.  skill < difficulty gives a fraction.
-    float skill_difficulty_parameter = static_cast<float>(
-        adjusted_skill / (4.0 * bionic_difficulty));
-
-    // when skill == difficulty, chance_of_success is 50%. Chance of success drops quickly below
-    // that to reserve bionics for characters with the appropriate skill.  For more difficult
-    // bionics, the curve flattens out just above 80%
-    chance_of_success = static_cast<int>(
-        (100 * skill_difficulty_parameter)
-        / (skill_difficulty_parameter + std::sqrt(1 / skill_difficulty_parameter)));
-
-    return chance_of_success;
-}
-
-bool Character::can_uninstall_bionic(
-    const bionic_id& b_id, Character& installer, bool autodoc, int skill_level) {
-    // If malfunctioning bionics doesn't have associated item it gets predefined difficulty
-    int difficulty = BIONIC_NOITEM_DIFFICULTY;
-    if (b_id->itype().is_valid()) {
-        const itype* type = &*b_id->itype();
-        if (type->bionic) { difficulty = type->bionic->difficulty; }
-    }
-
-    if (!has_bionic(b_id)) {
-        popup(_("%s don't have this bionic installed."), disp_name());
-        return false;
-    }
-
-    if ((b_id == bio_reactor) || (b_id == bio_advreactor)) {
-        if (!g->u.query_yn(
-                _("WARNING: Removing a reactor may leave radioactive material!  Remove anyway?"))) {
-            return false;
+auto bionic_surgery::autodoc_operator(
+    player& operator_candidate,
+    const tripoint_bub_ms& autodoc) -> Character& // *NOPAD*
+{
+    auto* best = static_cast<Character*>(&operator_candidate);
+    const auto procedure = bionic_surgery::procedure{.difficulty = 1, .autodoc = true};
+    auto best_assessment = assess(*best, procedure);
+    const auto couch_flag = std::string{"AUTODOC_COUCH"};
+    for (auto* ally : g->allies()) {
+        if (ally->has_effect(effect_sleep) || ally->bub_pos().z() != autodoc.z()
+            || rl_dist(ally->bub_pos(), autodoc) > 1
+            || get_map().has_flag_furn_or_vpart(couch_flag, ally->bub_pos())) {
+            continue;
+        }
+        const auto candidate = assess(*ally, procedure);
+        if (!best_assessment.debug
+            && (candidate.debug || candidate.skill > best_assessment.skill)) {
+            best = ally;
+            best_assessment = candidate;
         }
     }
+    return *best;
+}
 
-    for (const bionic& i : get_bionic_collection()) {
+auto bionic_surgery::has_installation_data(Character& supplier, const itype& cbm) -> bool {
+    const auto& data = cbm.bionic->installation_data;
+    return !data.is_null()
+        && !supplier.crafting_inventory()
+                .items_with([&data](const auto& it) { return it.typeId() == data; })
+                .empty();
+}
+
+auto bionic_surgery::removal_difficulty(const bionic_id& id) -> int {
+    const auto item_id = id->itype();
+    return item_id.is_valid() && item_id->bionic
+             ? item_id->bionic->difficulty
+             : BIONIC_NOITEM_DIFFICULTY;
+}
+
+auto bionic_surgery::removal_blocker(const Character& patient, const bionic_id& b_id)
+    -> std::string {
+    if (!patient.has_bionic(b_id)) {
+        return string_format(_("%s does not have this bionic installed."), patient.disp_name());
+    }
+    for (const bionic& i : patient.get_bionic_collection()) {
         const bionic_id& bid = i.id;
         if (bid->is_included(b_id)) {
-            popup(_("%s must remove the %s bionic to remove the %s."), installer.disp_name(),
-                  bid->name, b_id->name);
-            return false;
+            return string_format(_("Remove %s first; it includes %s."), bid->name, b_id->name);
         }
     }
 
     // make sure the bionic you are removing is not required by other installed bionics
     std::vector<std::string> dependent_bionics;
-    for (const bionic& i : get_bionic_collection()) {
+    for (const bionic& i : patient.get_bionic_collection()) {
         const bionic_id& bid = i.id;
         // look at required bionics for every installed bionic
         for (const bionic_id& req_bid : bid->required_bionics) {
@@ -2129,105 +2111,65 @@ bool Character::can_uninstall_bionic(
         }
     }
     if (!dependent_bionics.empty()) {
-        std::string concatenated_list_of_dependent_bionics;
-        for (const std::string& req_bionic : dependent_bionics) {
-            concatenated_list_of_dependent_bionics += " " + req_bionic;
-            if (req_bionic != dependent_bionics.back()) {
-                concatenated_list_of_dependent_bionics += ",";
-            }
-        }
-        popup(_("%s cannot be removed because it is required by the following bionics:%s."),
-              b_id->name, concatenated_list_of_dependent_bionics);
-        return false;
+        return string_format(
+            _("%s cannot be removed because it is required by: %s."), b_id->name,
+            enumerate_as_string(dependent_bionics));
     }
 
     if (!b_id->can_uninstall) {
-        popup(_(b_id->no_uninstall_reason));
-        return false;
+        return b_id->no_uninstall_reason.empty()
+                 ? _("This bionic cannot be removed.")
+                 : _(b_id->no_uninstall_reason);
     }
-
-    // removal of bionics adds +2 difficulty over installation
-    float adjusted_skill;
-    if (autodoc) {
-        adjusted_skill = installer.bionics_adjusted_skill(
-            skill_firstaid, skill_computer, skill_electronics, skill_level);
-    } else {
-        adjusted_skill = installer.bionics_adjusted_skill(
-            skill_electronics, skill_firstaid, skill_mechanics, skill_level);
-    }
-    int chance_of_success = bionic_manip_cos(adjusted_skill, difficulty + 2);
-
-    if (chance_of_success >= 100) {
-        if (!g->u.query_yn(_("Are you sure you wish to uninstall the selected bionic?"),
-                           100 - chance_of_success)) {
-            return false;
-        }
-    } else {
-        if (!g->u.query_yn(
-                _("WARNING: %i percent chance of SEVERE damage to all body parts!  Continue anyway?"),
-                (100 - chance_of_success))) {
-            return false;
-        }
-    }
-
-    return true;
+    return {};
 }
 
-bool Character::uninstall_bionic(
-    const bionic_id& b_id, Character& installer, bool autodoc, int skill_level) {
-    // If malfunctioning bionics doesn't have associated item it gets predefined difficulty
-    int difficulty = BIONIC_NOITEM_DIFFICULTY;
-    if (b_id->itype().is_valid()) {
-        const itype* type = &*b_id->itype();
-        if (type->bionic) { difficulty = type->bionic->difficulty; }
+auto Character::can_uninstall_bionic(const bionic_id& id, const bionic_surgery::assessment& surgery)
+    -> bool {
+    if (const auto blocker = bionic_surgery::removal_blocker(*this, id); !blocker.empty()) {
+        popup("%s", blocker);
+        return false;
     }
-
-    // removal of bionics adds +2 difficulty over installation
-    float adjusted_skill;
-    int pl_skill;
-    if (autodoc) {
-        adjusted_skill = installer.bionics_adjusted_skill(
-            skill_firstaid, skill_computer, skill_electronics, skill_level);
-        pl_skill = installer.bionics_pl_skill(
-            skill_firstaid, skill_computer, skill_electronics, skill_level);
-    } else {
-        adjusted_skill = installer.bionics_adjusted_skill(
-            skill_electronics, skill_firstaid, skill_mechanics, skill_level);
-        pl_skill = installer.bionics_pl_skill(
-            skill_electronics, skill_firstaid, skill_mechanics, skill_level);
+    if ((id == bio_reactor || id == bio_advreactor)
+        && !g->u.query_yn(
+            _("WARNING: Removing a reactor may leave radioactive material!  Remove anyway?"))) {
+        return false;
     }
+    return surgery.chance == 100
+             ? g->u.query_yn(_("Are you sure you wish to uninstall the selected bionic?"))
+             : g->u.query_yn(
+                   _("WARNING: %i percent chance of failed removal, possibly with injury.  Continue anyway?"),
+                   100 - surgery.chance);
+}
 
-    int chance_of_success = bionic_manip_cos(adjusted_skill, difficulty + 2);
-
-    int success = chance_of_success - rng(1, 100);
-    if (installer.has_trait(trait_DEBUG_BIONICS)) {
-        perform_uninstall(b_id, difficulty, success, pl_skill);
-        return true;
+auto Character::uninstall_bionic(const bionic_id& b_id, const bionic_surgery::assessment& surgery)
+    -> void {
+    const auto difficulty = surgery.operation.difficulty;
+    const auto success = bionic_surgery::roll_margin(surgery.chance, rng(1, 100));
+    if (surgery.debug) {
+        perform_uninstall(b_id, success, surgery);
+        return;
     }
     assign_activity(ACT_OPERATION, to_moves<int>(difficulty * 20_minutes));
 
-    activity->values.push_back(difficulty);
-    activity->values.push_back(success);
-    activity->values.push_back(units::to_kilojoule(b_id->capacity));
-    activity->values.push_back(pl_skill);
-    activity->values.push_back(0);
-    activity->str_values.emplace_back("uninstall");
-    activity->str_values.push_back(b_id.str());
-    activity->str_values.emplace_back(""); // installer_name is unused for uninstall
-    if (autodoc) {
-        activity->str_values.emplace_back("true");
-    } else {
-        activity->str_values.emplace_back("false");
-    }
+    activity->values =
+        {difficulty,
+         success,
+         units::to_kilojoule(b_id->capacity),
+         0,
+         0,
+         static_cast<int>(std::lround(surgery.skill * 100)),
+         surgery.protection};
+    activity
+        ->str_values = {"uninstall", b_id.str(), "", surgery.operation.autodoc ? "true" : "false"};
     const auto operation_duration = scaled_operation_duration(difficulty);
     for (const std::pair<const bodypart_str_id, int>& elem : b_id->occupied_bodyparts) {
         add_effect(effect_under_op, operation_duration, elem.first, difficulty);
     }
-
-    return true;
 }
 
-void Character::perform_uninstall(bionic_id bid, int difficulty, int success, int pl_skill) {
+auto Character::perform_uninstall(
+    const bionic_id& bid, int success, const bionic_surgery::assessment& surgery) -> void {
     map& here = get_map();
     if (success > 0) {
         g->events().send<event_type::removes_cbm>(getID(), bid);
@@ -2243,7 +2185,7 @@ void Character::perform_uninstall(bionic_id bid, int difficulty, int success, in
 
         detached_ptr<item> cbm;
         if (bid->itype().is_valid() && !bid.obj().has_flag(flag_BIONIC_FAULTY)) {
-            cbm = item::spawn(bid.c_str());
+            cbm = item::spawn(bid->itype());
             cbm->faults.emplace(fault_bionic_nonsterile);
         } else {
             cbm = item::spawn(itype_burnt_out_bionic);
@@ -2251,13 +2193,7 @@ void Character::perform_uninstall(bionic_id bid, int difficulty, int success, in
         here.add_item(bub_pos(), std::move(cbm));
     } else {
         g->events().send<event_type::fails_to_remove_cbm>(getID(), bid);
-        // for chance_of_success calculation, shift skill down to a float between ~0.4 - 30
-        float adjusted_skill =
-            static_cast<float>(pl_skill)
-            - std::min(static_cast<float>(40),
-                       static_cast<float>(pl_skill)
-                           - static_cast<float>(pl_skill) / static_cast<float>(10.0));
-        bionics_uninstall_failure(difficulty, success, adjusted_skill);
+        bionics_uninstall_failure(success, surgery);
     }
     here.invalidate_map_cache(g->get_levz());
 }
@@ -2273,8 +2209,12 @@ bool Character::uninstall_bionic(
 
     const itype_id itemtype = target_cbm.info().itype();
     int difficulty = itemtype.is_valid() ? itemtype->bionic->difficulty : BIONIC_NOITEM_DIFFICULTY;
-    int chance_of_success = bionic_manip_cos(adjusted_skill, difficulty + 2);
-    int success = chance_of_success - rng(1, 100);
+    const auto ratio = 4.0 * (difficulty + 2) / adjusted_skill;
+    const auto chance =
+        g->u.has_trait(trait_DEBUG_BIONICS)
+            ? 100
+            : static_cast<int>(100.0 / (1.0 + std::pow(ratio, 1.5)));
+    const auto success = bionic_surgery::roll_margin(chance, rng(1, 100));
 
     const time_duration duration = difficulty * 20_minutes;
     // don't stack up the effect
@@ -2332,26 +2272,18 @@ bool Character::uninstall_bionic(
     return false;
 }
 
-bool Character::can_install_bionics(
-    const itype& type, Character& installer, bool autodoc, int skill_level) {
+auto Character::can_install_bionics(const itype& type, const bionic_surgery::assessment& surgery)
+    -> bool {
     if (!type.bionic) {
         debugmsg("Tried to install NULL bionic");
         return false;
     }
-    if (is_mounted()) { return false; }
+    if (is_mounted()) {
+        popup(_("You can't install bionics while mounted."));
+        return false;
+    }
 
     const bionic_id& bioid = type.bionic->id;
-    const int difficult = type.bionic->difficulty;
-    float adjusted_skill;
-
-    if (autodoc) {
-        adjusted_skill = installer.bionics_adjusted_skill(
-            skill_firstaid, skill_computer, skill_electronics, skill_level);
-    } else {
-        adjusted_skill = installer.bionics_adjusted_skill(
-            skill_electronics, skill_firstaid, skill_mechanics, skill_level);
-    }
-    int chance_of_success = bionic_manip_cos(adjusted_skill, difficult);
 
     if (!bioid->required_bionics.empty()) {
         std::string list_of_missing_required_bionics;
@@ -2395,28 +2327,11 @@ bool Character::can_install_bionics(
         return false;
     }
 
-    if (chance_of_success >= 100) {
-        if (!g->u.query_yn(_("Are you sure you wish to install the selected bionic?"),
-                           100 - chance_of_success)) {
-            return false;
-        }
-    } else {
-        if (autodoc) {
-            if (!g->u.query_yn(
-                    _("WARNING: There is a %i percent chance of complications, such as damage or faulty installation!  Continue anyway?"),
-                    (100 - chance_of_success))) {
-                return false;
-            }
-        } else {
-            if (!g->u.query_yn(
-                    _("WARNING: There is a %i percent chance of complications, such as damage or faulty installation!  The following skills affect self-installation: First Aid, Electronics, and Mechanics.\n\nContinue anyway?"),
-                    (100 - chance_of_success))) {
-                return false;
-            }
-        }
-    }
-
-    return true;
+    return surgery.chance == 100
+             ? g->u.query_yn(_("Are you sure you wish to install the selected bionic?"))
+             : g->u.query_yn(
+                   _("WARNING: There is a %i percent chance of complications, such as damage or faulty installation!  Continue anyway?"),
+                   100 - surgery.chance);
 }
 
 float Character::env_surgery_bonus(int radius) {
@@ -2430,75 +2345,42 @@ float Character::env_surgery_bonus(int radius) {
     return bonus;
 }
 
-bool Character::install_bionics(
-    const itype& type, Character& installer, bool autodoc, int skill_level) {
-    if (!type.bionic) {
-        debugmsg("Tried to install NULL bionic");
-        return false;
-    }
-
-    const bionic_id& bioid = type.bionic->id;
-    const bionic_id& upbioid = bioid->upgraded_bionic;
-    const int difficulty = type.bionic->difficulty;
-    float adjusted_skill;
-    int pl_skill;
-    if (autodoc) {
-        adjusted_skill = installer.bionics_adjusted_skill(
-            skill_firstaid, skill_computer, skill_electronics, skill_level);
-        pl_skill = installer.bionics_pl_skill(
-            skill_firstaid, skill_computer, skill_electronics, skill_level);
-    } else {
-        adjusted_skill = installer.bionics_adjusted_skill(
-            skill_electronics, skill_firstaid, skill_mechanics, skill_level);
-        pl_skill = installer.bionics_pl_skill(
-            skill_electronics, skill_firstaid, skill_mechanics, skill_level);
-    }
-    int chance_of_success = bionic_manip_cos(adjusted_skill, difficulty);
-
+auto Character::install_bionics(
+    const itype& type, Character& installer, const bionic_surgery::assessment& surgery) -> void {
+    const auto& bioid = type.bionic->id;
+    const auto difficulty = surgery.operation.difficulty;
     // Practice skills only if conducting manual installation
-    if (!autodoc) {
-        installer.practice(skill_electronics, static_cast<int>((100 - chance_of_success) * 1.5));
-        installer.practice(skill_firstaid, static_cast<int>((100 - chance_of_success) * 1.0));
-        installer.practice(skill_mechanics, static_cast<int>((100 - chance_of_success) * 0.5));
+    if (!surgery.operation.autodoc) {
+        installer.practice(skill_electronics, (100 - surgery.chance) * 3 / 2);
+        installer.practice(skill_firstaid, 100 - surgery.chance);
+        installer.practice(skill_mechanics, (100 - surgery.chance) / 2);
     }
 
-    int success = chance_of_success - rng(0, 99);
-    if (installer.has_trait(trait_DEBUG_BIONICS)) {
-        perform_install(
-            bioid, upbioid, difficulty, success, pl_skill, "NOT_MED", bioid->canceled_mutations);
-        return true;
+    const auto success = bionic_surgery::roll_margin(surgery.chance, rng(1, 100));
+    if (surgery.debug) {
+        perform_install(bioid, success, surgery);
+        return;
     }
     assign_activity(ACT_OPERATION, to_moves<int>(difficulty * 20_minutes));
-    activity->values.push_back(difficulty);
-    activity->values.push_back(success);
-    activity->values.push_back(units::to_joule(bioid->capacity));
-    activity->values.push_back(pl_skill);
-    activity->values.push_back(0);
-    activity->str_values.emplace_back("install");
-    activity->str_values.push_back(bioid.str());
-
-    if (installer.has_trait(trait_PROF_MED) || installer.has_trait(trait_PROF_AUTODOC)) {
-        activity->str_values.push_back(installer.disp_name(true));
-    } else {
-        activity->str_values.emplace_back("NOT_MED");
-    }
-    if (autodoc) {
-        activity->str_values.emplace_back("true");
-    } else {
-        activity->str_values.emplace_back("false");
-    }
+    activity->values =
+        {difficulty,
+         success,
+         units::to_joule(bioid->capacity),
+         0,
+         0,
+         static_cast<int>(std::lround(surgery.skill * 100)),
+         surgery.protection};
+    activity
+        ->str_values = {"install", bioid.str(), "", surgery.operation.autodoc ? "true" : "false"};
     const auto operation_duration = scaled_operation_duration(difficulty);
     for (const std::pair<const bodypart_str_id, int>& elem : bioid->occupied_bodyparts) {
         add_effect(effect_under_op, operation_duration, elem.first, difficulty);
     }
-
-    return true;
 }
 
-void Character::perform_install(
-    bionic_id bid, bionic_id upbid, int difficulty, int success, int pl_skill,
-    const std::string& installer_name, const std::vector<trait_id>& trait_to_rem) {
-
+auto Character::perform_install(
+    const bionic_id& bid, int success, const bionic_surgery::assessment& surgery) -> void {
+    const auto& upbid = bid->upgraded_bionic;
     g->events().send<event_type::installs_cbm>(getID(), bid);
     if (upbid != bionic_id("")) {
         remove_bionic(upbid);
@@ -2514,21 +2396,13 @@ void Character::perform_install(
 
     if (const auto* lcb = bid.obj().lua_callbacks) { lcb->call_on_installed(*this, bid); }
 
-    if (!trait_to_rem.empty()) {
-        for (const trait_id& tid : trait_to_rem) {
-            if (has_trait(tid)) { remove_mutation(tid); }
-        }
+    for (const auto& tid : bid->canceled_mutations) {
+        if (has_trait(tid)) { remove_mutation(tid); }
     }
     if (success <= 0) {
         g->events().send<event_type::fails_to_install_cbm>(getID(), bid);
 
-        // for chance_of_success calculation, shift skill down to a float between ~0.4 - 30
-        float adjusted_skill =
-            static_cast<float>(pl_skill)
-            - std::min(static_cast<float>(40),
-                       static_cast<float>(pl_skill)
-                           - static_cast<float>(pl_skill) / static_cast<float>(10.0));
-        bionics_install_failure(installer_name, difficulty, success, adjusted_skill);
+        bionics_install_failure(success, surgery);
     }
     get_map().invalidate_map_cache(g->get_levz());
 }
@@ -2572,25 +2446,13 @@ void Character::do_damage_for_bionic_failure(int min_damage, int max_damage) {
 }
 
 
-void Character::bionics_install_failure(
-    const std::string& installer, int difficulty, int success, float adjusted_skill) {
-    // "success" should be passed in as a negative integer representing how far off we
-    // were for a successful install.  We use this to determine consequences for failing.
-    success = std::abs(success);
-
-    // failure level is decided by how far off the character was from a successful install, and
-    // this is scaled up or down by the ratio of difficulty/skill.  At high skill levels (or low
-    // difficulties), only minor consequences occur.  At low skill levels, severe consequences
-    // are more likely.
-    int failure_level = static_cast<int>(std::sqrt(success * 4.0 * difficulty / adjusted_skill));
-    int fail_type = (failure_level > 5 ? 5 : failure_level);
-
-    if (installer != "NOT_MED") {
-        //~"Complications" is USian medical-speak for "unintended damage from a medical procedure".
-        add_msg(m_neutral, _("%s training helps to minimize the complications."), installer);
-        // In addition to the bonus, medical residents know enough OR protocol to avoid botching.
-        // Take MD and be immune to faulty bionics.
-        if (fail_type > 3) { fail_type = rng(1, 3); }
+auto Character::bionics_install_failure(int margin, const bionic_surgery::assessment& surgery)
+    -> void {
+    const auto difficulty = surgery.operation.difficulty;
+    const auto severity = bionic_surgery::complication_level(difficulty, margin, surgery.skill);
+    const auto fail_type = bionic_surgery::protected_level(severity, surgery.protection);
+    if (fail_type < bionic_surgery::protected_level(severity, 0)) {
+        add_msg(m_neutral, _("The operator's training limits the complications."));
     }
 
     switch (fail_type) {
@@ -2616,7 +2478,7 @@ void Character::bionics_install_failure(
                     units::energy old_power = get_max_power_level();
                     add_msg(m_bad, _("%s lose power capacity!"), disp_name());
                     set_max_power_level(units::from_kilojoule(
-                        rng(0, units::to_kilojoule(get_max_power_level()) - 25)));
+                        rng(0, std::max(0, units::to_kilojoule(get_max_power_level()) - 25))));
                     if (get_max_power_level() < units::from_kilojoule(0)) {
                         set_max_power_level(units::from_kilojoule(0));
                     }
@@ -2695,19 +2557,39 @@ bool cbm_needs_anesthesia(const Character& who) {
         || who.has_trait(trait_DEBUG_BIONICS));
 }
 
-bool has_enough_anesthesia(const itype* cbm, Character& doc, const Character& patient) {
-    if (!cbm->bionic) {
-        debugmsg("has_enough_anesthesia( const itype *cbm ): %s is not a bionic", cbm->get_id());
-        return false;
+auto bionic_surgery::anesthesia_requirement(int difficulty) -> requirement_data {
+    return *requirement_id("anesthetic") * (difficulty * 2 * 7);
+}
+
+auto bionic_surgery::anesthetic_amount(int difficulty) -> int {
+    const auto requirement = anesthesia_requirement(difficulty);
+    return requirement.get_tools().front().front().count;
+}
+
+auto bionic_surgery::has_enough_anesthesia(
+    int difficulty, Character& supplier, const Character& patient) -> bool {
+    return !cbm_needs_anesthesia(patient)
+        || anesthesia_requirement(difficulty)
+               .can_make_with_inventory(supplier.crafting_inventory(), is_crafting_component);
+}
+
+auto bionic_surgery::consume_anesthesia(int difficulty, Character& supplier) -> void {
+    const auto requirement = anesthesia_requirement(difficulty);
+    for (const auto& component : requirement.get_components()) {
+        supplier.consume_items(component, 1, is_crafting_component);
     }
+    for (const auto& tool : requirement.get_tools()) { supplier.consume_tools(tool); }
+    supplier.invalidate_crafting_inventory();
+}
 
-    if (!cbm_needs_anesthesia(patient)) { return true; }
+auto bionic_surgery::installation_fee(const Character& installer, const item& cbm) -> int {
+    const auto fee = 10000 + 10000 * cbm.type->bionic->difficulty + cbm.price(true) / 2;
+    return training_for(installer).specialist ? fee + fee / 2 : fee;
+}
 
-    const int weight = 7;
-    const requirement_data req_anesth =
-        *requirement_id("anesthetic") * cbm->bionic->difficulty * 2 * weight;
-
-    return req_anesth.can_make_with_inventory(doc.crafting_inventory(), is_crafting_component);
+auto bionic_surgery::removal_fee(const Character& installer, const bionic_id& id) -> int {
+    const auto fee = 10000 + 10000 * (removal_difficulty(id) + 2);
+    return training_for(installer).specialist ? fee + fee / 2 : fee;
 }
 
 void Character::add_bionic(const bionic_id& b) {

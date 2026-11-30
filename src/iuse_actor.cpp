@@ -20,6 +20,7 @@
 #include "catalua_icallback_actor.h"
 #include "catalua_sol.h"
 #include "character.h"
+#include "character/bionic_surgery.h"
 #include "character_functions.h"
 #include "character_id.h"
 #include "cloning_utils.h"
@@ -4228,11 +4229,10 @@ std::unique_ptr<iuse_actor> saw_stock_actor::clone() const {
 }
 
 int install_bionic_actor::use(player& p, item& it, bool, const tripoint_bub_ms&) const {
-    if (p.can_install_bionics(*it.type, p, false)) {
-        return p.install_bionics(*it.type, p, false) ? it.type->charges_to_use() : 0;
-    } else {
-        return 0;
-    }
+    const auto surgery = bionic_surgery::assess(p, {.difficulty = it.type->bionic->difficulty});
+    if (!p.can_install_bionics(*it.type, surgery)) { return 0; }
+    p.install_bionics(*it.type, p, surgery);
+    return it.type->charges_to_use();
 }
 
 ret_val<bool> install_bionic_actor::can_use(

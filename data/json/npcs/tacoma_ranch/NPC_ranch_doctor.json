@@ -6,11 +6,34 @@
     "name_suffix": "Doctor",
     "name_unique": "Ellis Rane",
     "gender": "male",
-    "class": "NC_DOCTOR",
+    "class": "NC_BIONIC_SURGEON",
     "attitude": 0,
     "mission": 7,
     "chat": "TALK_RANCH_DOCTOR",
     "faction": "tacoma_commune"
+  },
+  {
+    "type": "npc_class",
+    "id": "NC_BIONIC_SURGEON",
+    "name": { "str": "Cybernetic Surgeon" },
+    "job_description": "I fit and remove cybernetic implants.",
+    "common": false,
+    "bonus_str": { "rng": [ -2, 0 ] },
+    "bonus_int": 2,
+    "bonus_per": { "one_in": 4 },
+    "traits": [
+      { "group": "BG_survival_story_MEDICAL" },
+      { "group": "NPC_starting_traits" },
+      { "group": "Appearance_demographics" },
+      { "trait": "PROF_MED" },
+      { "trait": "PROF_AUTODOC" }
+    ],
+    "skills": [
+      { "skill": "firstaid", "level": { "constant": 7 } },
+      { "skill": "electronics", "level": { "constant": 5 } },
+      { "skill": "mechanics", "level": { "constant": 3 } },
+      { "skill": "computer", "level": { "constant": 3 } }
+    ]
   },
   {
     "type": "talk_topic",
@@ -38,7 +61,7 @@
   {
     "id": "TALK_RANCH_DOCTOR_BIONICS",
     "type": "talk_topic",
-    "dynamic_line": "I imagine we might be able to work something out.",
+    "dynamic_line": "I used to fit implants for a living. Bring me a sterile module and I'll quote you a price. I can take out a faulty implant, too.",
     "responses": [
       {
         "text": "I was wondering if you could install a cybernetic implant…",

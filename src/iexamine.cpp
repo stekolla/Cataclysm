@@ -33,6 +33,7 @@
 #include "catacharset.h"
 #include "catalua.h"
 #include "character.h"
+#include "character/bionic_surgery.h"
 #include "character_functions.h"
 #include "cloning_utils.h"
 #include "color.h"
@@ -192,11 +193,8 @@ static const itype_id itype_embryo_empty("embryo_empty");
 
 static const trap_str_id tr_unfinished_construction("tr_unfinished_construction");
 
-static const skill_id skill_computer("computer");
 static const skill_id skill_cooking("cooking");
-static const skill_id skill_electronics("electronics");
 static const skill_id skill_fabrication("fabrication");
-static const skill_id skill_firstaid("firstaid");
 static const skill_id skill_mechanics("mechanics");
 static const skill_id skill_survival("survival");
 
@@ -221,7 +219,6 @@ static const trait_id trait_THRESH_MARLOSS("THRESH_MARLOSS");
 static const trait_id trait_THRESH_MYCUS("THRESH_MYCUS");
 static const trait_id trait_WEB_BRIDGE("WEB_BRIDGE");
 
-static const quality_id qual_ANESTHESIA("ANESTHESIA");
 static const quality_id qual_DIG("DIG");
 static const quality_id qual_LOCKPICK("LOCKPICK");
 
@@ -5982,20 +5979,6 @@ static player& player_on_couch(
     return null_patient;
 }
 
-static Character& operator_present(
-    Character& p, const tripoint_bub_ms& autodoc_loc, Character& null_patient) {
-    map& here = get_map();
-    for (const auto& loc : here.points_in_radius(autodoc_loc, 1)) {
-        if (!here.has_flag_furn_or_vpart(flag_AUTODOC_COUCH, loc)) {
-            if (p.bub_pos() == loc) { return p; }
-            for (const npc* e : g->allies()) {
-                if (e->bub_pos() == loc) { return *g->critter_by_id<player>(e->getID()); }
-            }
-        }
-    }
-    return null_patient;
-}
-
 static item* cyborg_on_couch(const tripoint_bub_ms& couch_pos) {
     for (item* const& it : get_map().i_at(couch_pos)) {
         if (it->typeId() == itype_bot_broken_cyborg || it->typeId() == itype_bot_prototype_cyborg) {
@@ -6030,54 +6013,6 @@ static item* cyborg_on_couch(const tripoint_bub_ms& couch_pos) {
     return nullptr;
 }
 
-static player& best_installer(player& p, player& null_player, int difficulty) {
-    float player_skill =
-        p.bionics_adjusted_skill(skill_firstaid, skill_computer, skill_electronics);
-
-    std::vector<std::pair<float, int>> ally_skills;
-    ally_skills.reserve(g->allies().size());
-    for (size_t i = 0; i < g->allies().size(); i++) {
-        std::pair<float, int> ally_skill;
-        const npc* e = g->allies()[i];
-
-        player& ally = *g->critter_by_id<player>(e->getID());
-        ally_skill.second = i;
-        ally_skill.first =
-            ally.bionics_adjusted_skill(skill_firstaid, skill_computer, skill_electronics);
-        ally_skills.push_back(ally_skill);
-    }
-    std::ranges::
-        sort(ally_skills, [&](const std::pair<float, int>& lhs, const std::pair<float, int>& rhs) {
-            return rhs.first < lhs.first;
-        });
-    int player_cos = bionic_manip_cos(player_skill, difficulty);
-    for (size_t i = 0; i < g->allies().size(); i++) {
-        if (ally_skills[i].first > player_skill) {
-            const npc* e = g->allies()[ally_skills[i].second];
-            player& ally = *g->critter_by_id<player>(e->getID());
-            int ally_cos = bionic_manip_cos(ally_skills[i].first, difficulty);
-            if (e->has_effect(effect_sleep)) {
-                if (!g->u.query_yn(
-                        //~ %1$s is the name of the ally
-                        _("<color_white>%1$s is asleep, but has a <color_green>%2$d<color_white> chance of success compared to your <color_red>%3$d<color_white> chance of success.  Continue with a higher risk of failure?</color>"),
-                        ally.disp_name(), ally_cos, player_cos)) {
-                    return null_player;
-                } else {
-                    continue;
-                }
-            }
-            //~ %1$s is the name of the ally
-            add_msg(_("%1$s will perform the operation with a %2$d chance of success."),
-                    ally.disp_name(), ally_cos);
-            return ally;
-        } else {
-            break;
-        }
-    }
-
-    return p;
-}
-
 template <typename... Args>
 inline void popup_player_or_npc(
     player& p, const char* player_mes, const char* npc_mes, Args&&... args) {
@@ -6102,7 +6037,6 @@ void iexamine::autodoc(player& p, const tripoint_bub_ms& examp) {
     static avatar null_player;
     tripoint_bub_ms couch_pos;
     player& patient = player_on_couch(p, examp, null_player, adjacent_couch, couch_pos);
-    Character& Operator = operator_present(p, examp, null_player);
 
     // static item null_cyborg;
     item* cyborg = cyborg_on_couch(couch_pos);
@@ -6142,7 +6076,8 @@ void iexamine::autodoc(player& p, const tripoint_bub_ms& examp) {
                     }
                     int choice_index = uilist(_("Choose bionic to uninstall"), choice_names);
                     if (choice_index == 0) {
-                        g->save_cyborg(cyborg, couch_pos, p);
+                        g->save_cyborg(
+                            cyborg, couch_pos, bionic_surgery::autodoc_operator(p, examp));
                     } else {
                         popup(_("UNKNOWN COMMAND.  Autodoc Mk. XI. Crashed."));
                         return;
@@ -6167,7 +6102,9 @@ void iexamine::autodoc(player& p, const tripoint_bub_ms& examp) {
         return;
     }
 
-    const bool unsafe_usage = &Operator == &null_player || (&Operator == &p && &patient == &p);
+    auto& installer = bionic_surgery::autodoc_operator(p, examp);
+    const auto unsafe_usage =
+        get_map().has_flag_furn_or_vpart(flag_AUTODOC_COUCH, installer.bub_pos());
     std::string autodoc_header = _("Autodoc Mk. XI.  Status: Online.  Please choose operation");
     if (unsafe_usage) {
         const std::string& warning_sign =
@@ -6213,132 +6150,84 @@ void iexamine::autodoc(player& p, const tripoint_bub_ms& examp) {
 
     amenu.query();
 
-    bool needs_anesthesia = cbm_needs_anesthesia(patient);
-    std::vector<tool_comp> anesth_kit;
-
-    if (needs_anesthesia && amenu.ret < 2) {
-        const inventory& crafting_inv = p.crafting_inventory();
-        std::vector<item*> a_filter = crafting_inv.items_with([](const item& it) {
-            return it.has_quality(qual_ANESTHESIA);
-        });
-        for (const item* anesthesia_item : a_filter) {
-            if (anesthesia_item->ammo_remaining() >= 1) {
-                anesth_kit.emplace_back(anesthesia_item->typeId(), 1);
-            }
-        }
-    }
+    const auto prepare_surgery = [&](const bionic_surgery::assessment& surgery) {
+        if (surgery.debug) { return; }
+        const auto difficulty = surgery.operation.difficulty;
+        const auto duration = time_duration::from_turns(
+            action_time_scale::activity_turns_for_progress(to_moves<int>(difficulty * 20_minutes)));
+        const auto needs_anesthesia = cbm_needs_anesthesia(patient);
+        if (needs_anesthesia) { bionic_surgery::consume_anesthesia(difficulty, p); }
+        patient.introduce_into_anesthesia(duration, installer, needs_anesthesia);
+        installer.mod_moves(-to_moves<int>(1_minutes));
+    };
 
     switch (amenu.ret) {
         case INSTALL_CBM: {
-            item* bionic = game_menus::inv::install_bionic(p, patient);
-
+            auto* bionic = game_menus::inv::
+                install_bionic(p, patient, {.installer = installer, .autodoc = true});
             if (!bionic) { return; }
-
-            const itype* itemtype = bionic->type;
-
-            player& installer = best_installer(p, null_player, itemtype->bionic->difficulty);
-            if (&installer == &null_player) { return; }
-
-            std::vector<item_comp> progs;
-            bool has_install_program = false;
-
-            std::vector<item*> install_programs = p.crafting_inventory().items_with(
-                [itemtype](const item& it) -> bool {
-                    return it.typeId() == itemtype->bionic->installation_data;
-                });
-
-            if (!install_programs.empty()) {
-                has_install_program = true;
-                progs.emplace_back(install_programs[0]->typeId(), 1);
-            }
-
-            const int weight = 7;
-            const int surgery_duration = itemtype->bionic->difficulty * 2;
-            const requirement_data req_anesth =
-                *requirement_id("anesthetic") * surgery_duration * weight;
-
-            if (patient.can_install_bionics(
-                    (*itemtype), installer, true, has_install_program ? 10 : -1)) {
-                const auto duration = time_duration::from_turns(
-                    action_time_scale::activity_turns_for_progress(
-                        to_moves<int>(itemtype->bionic->difficulty * 20_minutes)));
-                patient.introduce_into_anesthesia(duration, installer, needs_anesthesia);
-                bionic->detach();
-                if (needs_anesthesia) {
-                    for (const auto& e : req_anesth.get_components()) {
-                        p.consume_items(e, 1, is_crafting_component);
-                    }
-                    for (const auto& e : req_anesth.get_tools()) { p.consume_tools(e); }
-                    p.invalidate_crafting_inventory();
+            const auto& type = *bionic->type;
+            const auto surgery = bionic_surgery::assess(
+                installer,
+                {.difficulty = type.bionic->difficulty,
+                 .autodoc = true,
+                 .installation_data = bionic_surgery::has_installation_data(p, type)});
+            if (patient.can_install_bionics(type, surgery)) {
+                if (surgery.operation.installation_data) {
+                    p.consume_items(std::vector<item_comp>{{type.bionic->installation_data, 1}});
                 }
-                installer.mod_moves(-to_moves<int>(1_minutes));
-                patient
-                    .install_bionics((*itemtype), installer, true, has_install_program ? 10 : -1);
-
-                if (has_install_program) { patient.consume_items(progs); }
+                prepare_surgery(surgery);
+                bionic->detach();
+                patient.install_bionics(type, installer, surgery);
             }
             break;
         }
 
         case UNINSTALL_CBM: {
-            const bionic_collection& installed_bionics = *patient.my_bionics;
-            if (installed_bionics.empty()) {
+            if (!patient.has_any_bionic()) {
                 popup_player_or_npc(
                     patient, _("You don't have any bionics installed."),
                     _("<npcname> doesn't have any bionics installed."));
                 return;
             }
 
-            for (const bionic& bio : installed_bionics) {
-                if (bio.info().itype().is_valid()) {
-                    // put cbm items in your inventory
-                    detached_ptr<item> bionic_to_uninstall =
-                        item::spawn(bio.id.str(), calendar::turn);
-                    bionic_to_uninstall->set_flag(flag_IN_CBM);
-                    bionic_to_uninstall->set_flag(flag_NO_STERILE);
-                    bionic_to_uninstall->set_flag(flag_NO_PACKED);
-                    g->u.i_add(std::move(bionic_to_uninstall));
+            auto choices = uilist{};
+            choices.text =
+                string_format(_("%s: Choose an installed bionic to remove"), installer.disp_name());
+            auto ids = std::vector<bionic_id>{};
+            for (const auto& bio : patient.get_bionic_collection()) {
+                if (std::ranges::contains(ids, bio.id)) { continue; }
+                const auto difficulty = bionic_surgery::removal_difficulty(bio.id);
+                const auto surgery = bionic_surgery::
+                    assess(installer, {.difficulty = difficulty, .autodoc = true, .removal = true});
+                auto blocker = bionic_surgery::removal_blocker(patient, bio.id);
+                const auto anesthetic =
+                    cbm_needs_anesthesia(patient)
+                        ? bionic_surgery::anesthetic_amount(difficulty)
+                        : 0;
+                if (blocker.empty()
+                    && !bionic_surgery::has_enough_anesthesia(difficulty, p, patient)) {
+                    blocker = _("Not enough anesthetic");
                 }
+                auto label = string_format(
+                    _("%1$s - %2$d%% failure - %3$s - %4$d mL"), bio.info().name,
+                    100 - surgery.chance, to_string(difficulty * 20_minutes), anesthetic);
+                if (!blocker.empty()) { label += " - " + blocker; }
+                choices.addentry(
+                    static_cast<int>(ids.size()), blocker.empty(), MENU_AUTOASSIGN, label);
+                ids.push_back(bio.id);
             }
-
-            const item* bionic = game_menus::inv::uninstall_bionic(p, patient);
-            if (!bionic) {
-                g->u.remove_items_with([](detached_ptr<item>&& it) { // remove cbm items from
-                                                                     // inventory
-                    if (it->has_flag(flag_IN_CBM)) {
-                        detached_ptr<item> del = std::move(it); // This acts as a delete
-                    }
-                    return VisitResponse::SKIP;
-                });
-                return;
-            }
-            const item* it = bionic;
-            const itype* itemtype = it->type;
-            const bionic_id& bid = itemtype->bionic->id;
-
-            g->u.remove_items_with([](detached_ptr<item>&& it) { // remove cbm items from inventory
-                if (it->has_flag(flag_IN_CBM)) {
-                    detached_ptr<item> del = std::move(it); // This acts as a delete
-                }
-                return VisitResponse::SKIP;
-            });
-
-            // Malfunctioning bionics that don't have associated items and get a difficulty of 12
-            const int difficulty = itemtype->bionic ? itemtype->bionic->difficulty : 12;
-            const float volume_anesth = difficulty * 20 * 2; // 2ml/min
-
-            player& installer = best_installer(p, null_player, difficulty);
-            if (&installer == &null_player) { return; }
-
-            if (patient.can_uninstall_bionic(bid, installer, true)) {
-                const auto duration = time_duration::from_turns(
-                    action_time_scale::activity_turns_for_progress(
-                        to_moves<int>(difficulty * 20_minutes)));
-                patient.introduce_into_anesthesia(duration, installer, needs_anesthesia);
-                if (needs_anesthesia) { p.consume_tools(anesth_kit, volume_anesth); }
-                installer.mod_moves(-to_moves<int>(1_minutes));
-                patient.uninstall_bionic(bid, installer, true);
-            }
+            choices.query();
+            if (choices.ret < 0) { return; }
+            const auto& id = ids[choices.ret];
+            const auto surgery = bionic_surgery::assess(
+                installer,
+                {.difficulty = bionic_surgery::removal_difficulty(id),
+                 .autodoc = true,
+                 .removal = true});
+            if (!patient.can_uninstall_bionic(id, surgery)) { return; }
+            prepare_surgery(surgery);
+            patient.uninstall_bionic(id, surgery);
             break;
         }
 

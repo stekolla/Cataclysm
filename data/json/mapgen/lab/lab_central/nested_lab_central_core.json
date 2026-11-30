@@ -364,9 +364,8 @@
       "mapping": {
         "r": {
           "items": [
-            { "item": "bionics_common", "chance": 50 },
+            { "item": "bionics_classified", "chance": 55 },
             { "item": "bionic_power_storage_mil", "chance": 25 },
-            { "item": "bionics", "chance": 10 },
             { "item": "autodoc_installation_programs", "chance": 25 }
           ]
         }
@@ -1714,7 +1713,7 @@
       "palettes": [ "central_lab_palette" ],
       "items": {
         "r": [
-          { "item": "bionics", "chance": 50 },
+          { "item": "bionics_lab", "chance": 50 },
           { "item": "bionic_power_storage_mil", "chance": 25 },
           { "item": "autodoc_installation_programs", "chance": 10 }
         ]

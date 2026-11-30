@@ -57,6 +57,9 @@ class JsonOut;
 class SkillLevel;
 class SkillLevelMap;
 class bionic_collection;
+namespace bionic_surgery {
+struct assessment;
+}
 class character_martial_arts;
 class faction;
 class ma_technique;
@@ -1127,39 +1130,27 @@ public:
     void add_bionic(const bionic_id& b);
     /**Calculate skill bonus from tiles in radius*/
     float env_surgery_bonus(int radius);
-    /** Calculate skill for (un)installing bionics */
-    float bionics_adjusted_skill(
-        const skill_id& most_important_skill, const skill_id& important_skill,
-        const skill_id& least_important_skill, int skill_level = -1);
-    /** Calculate non adjusted skill for (un)installing bionics */
-    int bionics_pl_skill(
-        const skill_id& most_important_skill, const skill_id& important_skill,
-        const skill_id& least_important_skill, int skill_level = -1);
-    /**Is the installation possible*/
-    bool can_install_bionics(
-        const itype& type, Character& installer, bool autodoc = false, int skill_level = -1);
+    auto can_install_bionics(const itype& type, const bionic_surgery::assessment& surgery) -> bool;
     std::map<bodypart_id, int> bionic_installation_issues(const bionic_id& bioid) const;
     /** Initialize all the values needed to start the operation player_activity */
-    bool install_bionics(
-        const itype& type, Character& installer, bool autodoc = false, int skill_level = -1);
+    auto install_bionics(
+        const itype& type, Character& installer, const bionic_surgery::assessment& surgery) -> void;
     /**Success or failure of installation happens here*/
-    void perform_install(
-        bionic_id bid, bionic_id upbid, int difficulty, int success, int pl_skill,
-        const std::string& installer_name, const std::vector<trait_id>& trait_to_rem);
+    auto perform_install(const bionic_id& id, int margin, const bionic_surgery::assessment& surgery)
+        -> void;
     void do_damage_for_bionic_failure(int min_damage, int max_damage);
-    void bionics_install_failure(
-        const std::string& installer, int difficulty, int success, float adjusted_skill);
+    auto bionics_install_failure(int margin, const bionic_surgery::assessment& surgery) -> void;
 
     /**Is The uninstallation possible*/
-    bool can_uninstall_bionic(
-        const bionic_id& b_id, Character& installer, bool autodoc = false, int skill_level = -1);
+    auto can_uninstall_bionic(const bionic_id& id, const bionic_surgery::assessment& surgery)
+        -> bool;
     /** Initialize all the values needed to start the operation player_activity */
-    bool uninstall_bionic(
-        const bionic_id& b_id, Character& installer, bool autodoc = false, int skill_level = -1);
+    auto uninstall_bionic(const bionic_id& id, const bionic_surgery::assessment& surgery) -> void;
     /**Succes or failure of removal happens here*/
-    void perform_uninstall(bionic_id bid, int difficulty, int success, int pl_skill);
+    auto perform_uninstall(
+        const bionic_id& id, int margin, const bionic_surgery::assessment& surgery) -> void;
     /**When a player fails the surgery*/
-    void bionics_uninstall_failure(int difficulty, int success, float adjusted_skill);
+    auto bionics_uninstall_failure(int margin, const bionic_surgery::assessment& surgery) -> void;
 
     /**Used by monster to perform surgery*/
     bool uninstall_bionic(

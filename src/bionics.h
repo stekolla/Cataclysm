@@ -24,7 +24,10 @@ class JsonIn;
 class JsonObject;
 class JsonOut;
 class Character;
+class item;
 class player;
+struct requirement_data;
+struct itype;
 class lua_bionic_callback_actor;
 
 enum class character_stat : char;
@@ -250,10 +253,25 @@ std::string list_occupied_bps(
 /// Checks if Character needs anesthesia at all
 bool cbm_needs_anesthesia(const Character& who);
 
-/// Has enough anesthetic for surgery
-bool has_enough_anesthesia(const itype* cbm, Character& doc, const Character& patient);
+namespace bionic_surgery {
+struct assessment;
+struct procedure;
+struct training;
 
-int bionic_manip_cos(float adjusted_skill, int bionic_difficulty);
+auto training_for(const Character& installer) -> training;
+auto assess(Character& installer, const procedure& operation) -> assessment;
+auto autodoc_operator(player& operator_candidate, const tripoint_bub_ms& autodoc)
+    -> Character&; // *NOPAD*
+auto has_installation_data(Character& supplier, const itype& cbm) -> bool;
+auto removal_difficulty(const bionic_id& id) -> int;
+auto removal_blocker(const Character& patient, const bionic_id& id) -> std::string;
+auto anesthesia_requirement(int difficulty) -> requirement_data;
+auto anesthetic_amount(int difficulty) -> int;
+auto has_enough_anesthesia(int difficulty, Character& supplier, const Character& patient) -> bool;
+auto consume_anesthesia(int difficulty, Character& supplier) -> void;
+auto installation_fee(const Character& installer, const item& cbm) -> int;
+auto removal_fee(const Character& installer, const bionic_id& id) -> int;
+} // namespace bionic_surgery
 
 std::vector<bionic_id> bionics_cancelling_trait(
     const std::vector<bionic_id>& bios, const trait_id& tid);

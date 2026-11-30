@@ -200,7 +200,7 @@
         "p": { "item": "bionics", "chance": 20 },
         "T": [
           { "item": "bionics_sci", "chance": 100, "repeat": [ 1, 2 ] },
-          { "item": "bionics", "chance": 100, "repeat": [ 1, 2 ] },
+          { "item": "bionics_lab", "chance": 100, "repeat": [ 1, 2 ] },
           { "item": "bionic_power_storage_mil", "chance": 100 },
           { "item": "autodoc_installation_programs", "chance": 50 }
         ],

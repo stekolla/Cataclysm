@@ -1,6 +1,7 @@
 #include "bionics.h"
 #include "calendar.h"
 #include "catacharset.h"
+#include "character/bionic_surgery.h"
 #include "color.h"
 #include "cursesdef.h"
 #include "debug.h"
@@ -373,11 +374,13 @@ void debug_menu::wishbionics(Character& c) {
                 if (scbms.ret >= 0) {
                     const itype& cbm = *cbm_items[scbms.ret];
                     const bionic_id& bio = cbm.bionic->id;
-                    constexpr int difficulty = 0;
-                    constexpr int success = 1;
-                    constexpr int level = 99;
-                    c.perform_install(bio, bio->upgraded_bionic, difficulty, success, level,
-                                      "DEBUG", bio->canceled_mutations);
+                    c.perform_install(
+                        bio, 1,
+                        {.operation = {.difficulty = 0},
+                         .skill = 0,
+                         .chance = 100,
+                         .protection = 0,
+                         .debug = true});
                 }
                 break;
             }

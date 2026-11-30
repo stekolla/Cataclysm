@@ -28,6 +28,7 @@
 #include "catalua_hooks.h"
 #include "catalua_sol.h"
 #include "character.h"
+#include "character/bionic_surgery.h"
 #include "character_display.h"
 #include "character_functions.h"
 #include "character_martial_arts.h"
@@ -309,8 +310,6 @@ static const activity_id ACT_VEHICLE_REPAIR("ACT_VEHICLE_REPAIR");
 static const skill_id skill_melee("melee");
 static const skill_id skill_dodge("dodge");
 static const skill_id skill_firstaid("firstaid");
-static const skill_id skill_electronics("electronics");
-static const skill_id skill_computer("computer");
 
 static const species_id PLANT("PLANT");
 
@@ -320,7 +319,6 @@ static const efftype_id effect_accumulated_mutagen("accumulated_mutagen");
 static const efftype_id effect_adrenaline_mycus("adrenaline_mycus");
 static const efftype_id effect_ai_controlled("ai_controlled");
 static const efftype_id effect_ai_waiting("ai_waiting");
-static const efftype_id effect_assisted("assisted");
 static const efftype_id effect_bleed("bleed");
 static const efftype_id effect_bouldering("bouldering");
 static const efftype_id effect_contacts("contacts");
@@ -6800,11 +6798,6 @@ void static delete_cyborg_item(map& m, const tripoint_bub_ms& couch_pos, item* c
 }
 
 void game::save_cyborg(item* cyborg, const tripoint_bub_ms& couch_pos, Character& installer) {
-    int assist_bonus = installer.get_effect_int(effect_assisted);
-
-    float adjusted_skill =
-        installer.bionics_adjusted_skill(skill_firstaid, skill_computer, skill_electronics, -1);
-
     int damage = cyborg->damage();
     int dmg_lvl = cyborg->damage_level(4);
     int difficulty = 12;
@@ -6819,15 +6812,15 @@ void game::save_cyborg(item* cyborg, const tripoint_bub_ms& couch_pos, Character
         difficulty += dmg_lvl;
     }
 
-    int chance_of_success = bionic_manip_cos(adjusted_skill + assist_bonus, difficulty);
-    int success = chance_of_success - rng(1, 100);
-
+    const auto surgery =
+        bionic_surgery::assess(installer, {.difficulty = difficulty, .autodoc = true});
     if (!g->u.query_yn(
-            _("WARNING: %i percent chance of SEVERE damage to all body parts!  Continue anyway?"),
-            100 - chance_of_success)) {
+            _("WARNING: %i percent chance of failed removal.  A serious failure could destroy the patient.  Continue anyway?"),
+            100 - surgery.chance)) {
         return;
     }
 
+    const auto success = bionic_surgery::roll_margin(surgery.chance, rng(1, 100));
     if (success > 0) {
         add_msg(m_good, _("Successfully removed Personality override."));
         add_msg(m_bad, _("Autodoc immediately destroys the CBM upon removal."));
@@ -6849,10 +6842,13 @@ void game::save_cyborg(item* cyborg, const tripoint_bub_ms& couch_pos, Character
         load_npcs();
 
     } else {
-        const int failure_level = static_cast<int>(
-            std::sqrt(std::abs(success) * 4.0 * difficulty / adjusted_skill));
-        const int fail_type = std::min(5, failure_level);
+        const auto severity =
+            bionic_surgery::complication_level(difficulty, success, surgery.skill);
+        const auto fail_type = bionic_surgery::protected_level(severity, surgery.protection);
         switch (fail_type) {
+            case 0:
+                add_msg(m_info, _("The removal fails without further damage."));
+                break;
             case 1:
             case 2:
                 add_msg(m_info, _("The removal fails."));

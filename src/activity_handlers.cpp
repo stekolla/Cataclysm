@@ -12,6 +12,7 @@
 #include "calendar.h"
 #include "catalua_coord.h"
 #include "character.h"
+#include "character/bionic_surgery.h"
 #include "character_functions.h"
 #include "character_martial_arts.h"
 #include "clzones.h"
@@ -3396,11 +3397,13 @@ void activity_handlers::operation_do_turn(player_activity* act, player* p) {
     - values[0]: Difficulty
     - values[1]: success
     - values[2]: max_power_level
-    - values[3]: pl_skill
+    - values[3]: legacy raw skill
     - values[4]: operation attempted
+    - values[5]: effective skill (hundredths)
+    - values[6]: training protection
     - str_values[0]: install/uninstall
     - str_values[1]: bionic_id
-    - str_values[2]: installer_name
+    - str_values[2]: legacy installer_name
     - str_values[3]: bool autodoc
     */
     enum operation_value_ids {
@@ -3408,7 +3411,9 @@ void activity_handlers::operation_do_turn(player_activity* act, player* p) {
         success_value = 1,
         max_power_value = 2,
         pl_skill_value = 3,
-        operation_attempted_value = 4
+        operation_attempted_value = 4,
+        effective_skill_value = 5,
+        protection_value = 6
     };
     enum operation_str_value_ids {
         operation_type = 0,
@@ -3417,7 +3422,6 @@ void activity_handlers::operation_do_turn(player_activity* act, player* p) {
         is_autodoc = 3
     };
     const bionic_id bid(act->str_values[cbm_id]);
-    const bionic_id upbid = bid->upgraded_bionic;
     const bool autodoc = act->str_values[is_autodoc] == "true";
     const bool u_see =
         g->u.sees(p->bub_pos())
@@ -3490,7 +3494,7 @@ void activity_handlers::operation_do_turn(player_activity* act, player* p) {
                 }
             }
         } else {
-            if (action_time_scale::once_every_this_tick(message_freq) && u_see) {
+            if (autodoc && action_time_scale::once_every_this_tick(message_freq) && u_see) {
                 p->add_msg_player_or_npc(
                     m_info, _("The Autodoc is meticulously cutting you open."),
                     _("The Autodoc is meticulously cutting <npcname> open."));
@@ -3498,15 +3502,22 @@ void activity_handlers::operation_do_turn(player_activity* act, player* p) {
         }
     } else if (act->values[operation_attempted_value] == 0) {
         act->values[operation_attempted_value] = 1;
-        if (act->str_values[operation_type] == "uninstall") {
+        const auto removal = act->str_values[operation_type] == "uninstall";
+        const auto surgery = bionic_surgery::assessment{
+            .operation = {.difficulty = difficulty, .autodoc = autodoc, .removal = removal},
+            .skill = bionic_surgery::
+                saved_skill(act->values[pl_skill_value], act->get_value(effective_skill_value, -1)),
+            .chance = 0,
+            .protection = act->get_value(
+                protection_value, !removal && act->str_values[installer_name] != "NOT_MED"),
+            .debug = false};
+        if (removal) {
             if (u_see && autodoc) {
                 add_msg(m_info, _("The Autodoc attempts to carefully extract the bionic."));
             }
 
             if (p->has_bionic(bid)) {
-                p->perform_uninstall(
-                    bid, act->values[difficulty_value], act->values[success_value],
-                    act->values[pl_skill_value]);
+                p->perform_uninstall(bid, act->values[success_value], surgery);
             } else {
                 debugmsg(_("Tried to uninstall %s, but you don't have this bionic installed."),
                          bid.c_str());
@@ -3519,10 +3530,7 @@ void activity_handlers::operation_do_turn(player_activity* act, player* p) {
             }
 
             if (bid.is_valid()) {
-                p->perform_install(
-                    bid, upbid, act->values[difficulty_value], act->values[success_value],
-                    act->values[pl_skill_value], act->str_values[installer_name],
-                    bid->canceled_mutations);
+                p->perform_install(bid, act->values[success_value], surgery);
             } else {
                 debugmsg(_("%s is no a valid bionic_id"), bid.c_str());
                 p->remove_effect(effect_under_op);

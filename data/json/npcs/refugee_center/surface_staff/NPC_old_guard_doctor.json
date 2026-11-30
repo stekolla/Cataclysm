@@ -27,6 +27,7 @@
         "reply": "We can't.  There's nothing we can spare to sell and I've got no budget to buy from you.  I don't suppose you want to donate?"
       },
       { "text": "Can I do anything for you?", "topic": "TALK_MISSION_LIST" },
+      { "text": "Can you help me with an implant?", "topic": "TALK_SCIENCE_REP_BIONICS" },
       { "text": "About that job…", "topic": "TALK_MISSION_INQUIRE", "condition": "has_assigned_mission" },
       {
         "text": "About one of those jobs…",
@@ -34,6 +35,16 @@
         "condition": "has_many_assigned_missions"
       },
       { "text": "Well, bye.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "id": "TALK_SCIENCE_REP_BIONICS",
+    "type": "talk_topic",
+    "dynamic_line": "I can fit or remove civilian implants. I can try the restricted equipment, but I wasn't trained on it. If you want one fitted, bring a sterile module.",
+    "responses": [
+      { "text": "I'd like to install an implant.", "topic": "TALK_DONE", "effect": "bionic_install" },
+      { "text": "I'd like to remove an implant.", "topic": "TALK_DONE", "effect": "bionic_remove" },
+      { "text": "Not right now.", "topic": "TALK_NONE" }
     ]
   },
   {

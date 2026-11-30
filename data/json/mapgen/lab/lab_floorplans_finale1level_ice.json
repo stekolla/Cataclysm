@@ -450,7 +450,7 @@
       "mapping": {
         "r": {
           "items": [
-            { "item": "bionics_op", "chance": 100, "repeat": [ 2, 4 ] },
+            { "item": "bionics_classified", "chance": 100, "repeat": [ 2, 4 ] },
             { "item": "autodoc_installation_programs_advanced", "chance": 100, "repeat": [ 1, 3 ] }
           ]
         }

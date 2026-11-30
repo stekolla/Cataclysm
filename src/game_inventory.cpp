@@ -7,6 +7,7 @@
 #include "calendar.h"
 #include "cata_utility.h"
 #include "character.h"
+#include "character/bionic_surgery.h"
 #include "character_functions.h"
 #include "character_martial_arts.h"
 #include "color.h"
@@ -72,9 +73,6 @@ static const activity_id ACT_CONSUME_MEDS_MENU("ACT_CONSUME_MEDS_MENU");
 
 static const fault_id fault_bionic_nonsterile("fault_bionic_nonsterile");
 
-static const skill_id skill_computer("computer");
-static const skill_id skill_electronics("electronics");
-static const skill_id skill_firstaid("firstaid");
 
 static const quality_id qual_ANESTHESIA("ANESTHESIA");
 
@@ -135,15 +133,6 @@ std::string good_bad_none(int value) {
         return string_format("<bad>%d</bad>", value);
     }
     return std::string();
-}
-
-int anesthetic_requirement(int mult) {
-    const requirement_data req_anesth = *requirement_id("anesthetic") * mult;
-    if (!req_anesth.get_tools().empty() && !req_anesth.get_tools().front().empty()) {
-        return req_anesth.get_tools().front().front().count;
-    }
-
-    return 0;
 }
 
 } // namespace
@@ -1829,13 +1818,15 @@ void game_menus::inv::swap_letters(player& p) {
     }
 }
 
-static item* autodoc_internal(
-    player& u, player& patient, const inventory_selector_preset& preset, int radius,
-    bool uninstall = false, bool surgeon = false) {
+namespace {
+auto bionic_install_menu_for(
+    player& u, player& patient, const inventory_selector_preset& preset,
+    const game_menus::inv::bionic_install_menu& options) -> item* // *NOPAD*
+{
     inventory_pick_selector inv_s(u, preset);
     std::string hint;
 
-    if (!surgeon) { // surgeon use their own anesthetic, player just need money
+    if (options.autodoc) {
         if (patient.has_trait(trait_NOPAIN)) {
             hint = _("<color_yellow>Patient has Deadened nerves.  Anesthesia unneeded.</color>");
         } else if (patient.has_bionic(bio_painkiller)) {
@@ -1855,19 +1846,19 @@ static item* autodoc_internal(
             hint =
                 string_format(_("<color_yellow>Available anesthetic: %i mL</color>"), drug_count);
         }
+        if (!u.crafting_inventory()
+                 .items_with([](const auto& it) {
+                     return it.has_flag(flag_BIONIC_INSTALLATION_DATA);
+                 })
+                 .empty()) {
+            hint += _(
+                "\n<color_light_green>Found bionic installation data.  Affected CBMs are marked with an asterisk.</color>");
+        }
     }
 
-    std::vector<item*> install_programs = patient.crafting_inventory().items_with(
-        [](const item& it) -> bool { return it.has_flag(flag_BIONIC_INSTALLATION_DATA); });
-
-    if (!install_programs.empty()) {
-        hint += string_format(_(
-            "\n<color_light_green>Found bionic installation data.  Affected CBMs are marked with an asterisk.</color>"));
-    }
-
-    const auto title =
-        uninstall ? _("Bionic removal patient: %s") : _("Bionic installation patient: %s");
-    inv_s.set_title(string_format(title, patient.get_name()));
+    inv_s.set_title(string_format(
+        _("%1$s: Bionic installation for %2$s"), options.installer.disp_name(),
+        patient.get_name()));
 
     inv_s.set_hint(hint);
     inv_s.set_display_stats(false);
@@ -1877,7 +1868,7 @@ static item* autodoc_internal(
 
         inv_s.clear_items();
         inv_s.add_character_items(u);
-        inv_s.add_nearby_items(radius);
+        inv_s.add_nearby_items(5);
 
         if (inv_s.empty()) {
             popup(_("You don't have any bionics to install."), PF_GET_KEY);
@@ -1899,15 +1890,28 @@ static item* autodoc_internal(
 // Menu used by autodoc when installing a bionic
 class bionic_install_preset: public inventory_selector_preset {
 public:
-    bionic_install_preset(player& pl, player& patient): p(pl), pa(patient) {
+    bionic_install_preset(
+        player& pl, player& patient, const game_menus::inv::bionic_install_menu& options)
+        : p(pl),
+          pa(patient),
+          installer(options.installer),
+          autodoc(options.autodoc) {
         append_cell([this](const item* loc) { return get_failure_chance(loc); },
                     _("COMPLICATION CHANCE"));
 
         append_cell([this](const item* loc) { return get_operation_duration(loc); },
                     _("OPERATION DURATION"));
 
-        append_cell([this](const item* loc) { return get_anesth_amount(loc); },
-                    _("ANESTHETIC REQUIRED"));
+        if (autodoc) {
+            append_cell([this](const auto* loc) { return get_anesth_amount(loc); },
+                        _("ANESTHETIC REQUIRED"));
+        } else {
+            append_cell(
+                [this](const auto* loc) {
+                    return format_money(bionic_surgery::installation_fee(installer, *loc));
+                },
+                _("PRICE"));
+        }
     }
 
     bool is_shown(const item* loc) const override { return loc->is_bionic(); }
@@ -1917,7 +1921,10 @@ public:
         const itype* itemtype = it->type;
         const bionic_id& bid = itemtype->bionic->id;
 
-        if (it->has_fault(fault_bionic_nonsterile) && !pa.has_trait(trait_INFRESIST)) {
+        if (!autodoc && !it->is_owned_by(p, true)) {
+            return _("This module belongs to someone else.");
+        } else if (it->has_fault(fault_bionic_nonsterile)
+                   && (!autodoc || !pa.has_trait(trait_INFRESIST))) {
             // NOLINTNEXTLINE(cata-text-style): single space after the period for symmetry
             return _(
                 "/!\\ CBM is not sterile. /!\\ Please use autoclave or other methods to sterilize.");
@@ -1934,213 +1941,53 @@ public:
             return _("CBM not usable by NPC's");
         } else if (units::energy_max - pa.get_max_power_level() < bid->capacity) {
             return _("Max power capacity already reached");
-        } else if (!has_enough_anesthesia(itemtype, p, pa)) {
-            const int weight = 7;
-            const int duration = loc->type->bionic->difficulty * 2;
-            return string_format(_("%i mL"), anesthetic_requirement(duration * weight));
+        } else if (autodoc
+                   && !bionic_surgery::has_enough_anesthesia(itemtype->bionic->difficulty, p, pa)) {
+            return string_format(
+                _("Requires %i mL of anesthetic."),
+                bionic_surgery::anesthetic_amount(itemtype->bionic->difficulty));
         }
 
         return std::string();
     }
 
-protected:
+private:
     player& p;
     player& pa;
+    Character& installer;
+    bool autodoc;
 
-private:
     // Returns a formatted string of how long the operation will take.
-    std::string get_operation_duration(const item* loc) {
+    auto get_operation_duration(const item* loc) const -> std::string {
         const int difficulty = loc->type->bionic->difficulty;
         // 20 minutes per bionic difficulty.
         return to_string(time_duration::from_minutes(difficulty * 20));
     }
 
-    // Failure chance for bionic install. Combines multiple other functions together.
-    std::string get_failure_chance(const item* loc) {
-
-        const int difficulty = loc->type->bionic->difficulty;
-        int chance_of_failure = 100;
-        player& installer = p;
-
-        std::vector<item*> install_programs = p.crafting_inventory().items_with(
-            [loc](const item& it) -> bool {
-                return it.typeId() == loc->type->bionic->installation_data;
-            });
-
-        const bool has_install_program = !install_programs.empty();
-
-        const int adjusted_skill =
-            installer.bionics_adjusted_skill(skill_firstaid, skill_computer, skill_electronics, -1);
-
-        if (g->u.has_trait(trait_DEBUG_BIONICS)) {
-            chance_of_failure = 0;
-        } else {
-            chance_of_failure =
-                has_install_program ? 1 : 100 - bionic_manip_cos(adjusted_skill, difficulty);
-        }
-
+    auto get_failure_chance(const item* loc) const -> std::string {
+        const auto data = autodoc && bionic_surgery::has_installation_data(p, *loc->type);
+        const auto surgery = bionic_surgery::assess(
+            installer,
+            {.difficulty = loc->type->bionic->difficulty,
+             .autodoc = autodoc,
+             .installation_data = data});
         return string_format(
-            has_install_program ? _("<color_white>*</color> %i%%") : _("%i%%"), chance_of_failure);
+            data ? _("<color_white>*</color> %i%%") : _("%i%%"), 100 - surgery.chance);
     }
 
-    std::string get_anesth_amount(const item* loc) {
+    auto get_anesth_amount(const item* loc) const -> std::string {
         if (!cbm_needs_anesthesia(pa)) { return std::string("-"); }
-        const int weight = 7;
-        const int duration = loc->type->bionic->difficulty * 2;
-        return string_format(_("%i mL"), anesthetic_requirement(duration * weight));
+        return string_format(
+            _("%i mL"), bionic_surgery::anesthetic_amount(loc->type->bionic->difficulty));
     }
 };
+} // namespace
 
-// Menu used by surgeon when installing a bionic
-class bionic_install_surgeon_preset: public inventory_selector_preset {
-public:
-    bionic_install_surgeon_preset(player& pl, player& patient): p(pl), pa(patient) {
-        append_cell([this](const item* loc) { return get_failure_chance(loc); },
-                    _("FAILURE CHANCE"));
-
-        append_cell([this](const item* loc) { return get_operation_duration(loc); },
-                    _("OPERATION DURATION"));
-
-        append_cell([this](const item* loc) { return get_money_amount(loc); }, _("PRICE"));
-    }
-
-    bool is_shown(const item* loc) const override { return loc->is_bionic(); }
-
-    std::string get_denial(const item* loc) const override {
-        const item* it = loc;
-        const itype* itemtype = it->type;
-        const bionic_id& bid = itemtype->bionic->id;
-
-        if (it->has_fault(fault_bionic_nonsterile)) {
-            return _("CBM is not sterile.");
-        } else if (!bid->has_flag(flag_MULTIINSTALL) && pa.has_bionic(bid)) {
-            return _("CBM is already installed.");
-        } else if (bid->upgraded_bionic && !pa.has_bionic(bid->upgraded_bionic)
-                   && it->is_upgrade()) {
-            return _("No base version installed.");
-        } else if (std::any_of(bid->available_upgrades.begin(), bid->available_upgrades.end(),
-                               std::bind(&player::has_bionic, &pa, std::placeholders::_1))) {
-            return _("Superior version installed.");
-        } else if (pa.is_npc() && !bid->has_flag(flag_BIONIC_NPC_USABLE)) {
-            return _("CBM is not compatible with patient.");
-        }
-
-        return std::string();
-    }
-
-protected:
-    player& p;
-    player& pa;
-
-private:
-    // Returns a formatted string of how long the operation will take.
-    std::string get_operation_duration(const item* loc) {
-        const int difficulty = loc->type->bionic->difficulty;
-        // 20 minutes per bionic difficulty.
-        return to_string(time_duration::from_minutes(difficulty * 20));
-    }
-
-    // Failure chance for bionic install. Combines multiple other functions together.
-    std::string get_failure_chance(const item* loc) {
-
-        const int difficulty = loc->type->bionic->difficulty;
-        int chance_of_failure = 100;
-        player& installer = p;
-
-        // Override player's skills with surgeon skill
-        const int adjusted_skill =
-            installer.bionics_adjusted_skill(skill_firstaid, skill_computer, skill_electronics, 20);
-
-        if (g->u.has_trait(trait_DEBUG_BIONICS)) {
-            chance_of_failure = 0;
-        } else {
-            chance_of_failure = 100 - bionic_manip_cos(adjusted_skill, difficulty);
-        }
-
-        return string_format(_("%i%%"), chance_of_failure);
-    }
-
-    std::string get_money_amount(const item* loc) { return format_money(loc->price(true) * 2); }
-};
-
-item* game_menus::inv::install_bionic(player& p, player& patient, bool surgeon) {
-    if (surgeon) {
-        return autodoc_internal(
-            p, patient, bionic_install_surgeon_preset(p, patient), 5, false, surgeon);
-    } else {
-        return autodoc_internal(p, patient, bionic_install_preset(p, patient), 5);
-    }
-}
-// Menu used by autodoc when uninstalling a bionic
-class bionic_uninstall_preset: public inventory_selector_preset {
-public:
-    bionic_uninstall_preset(player& pl, player& patient): p(pl), pa(patient) {
-        append_cell([this](const item* loc) { return get_failure_chance(loc); },
-                    _("FAILURE CHANCE"));
-
-        append_cell([this](const item* loc) { return get_operation_duration(loc); },
-                    _("OPERATION DURATION"));
-
-        append_cell([this](const item* loc) { return get_anesth_amount(loc); },
-                    _("ANESTHETIC REQUIRED"));
-    }
-
-    bool is_shown(const item* loc) const override { return loc->has_flag(flag_IN_CBM); }
-
-    std::string get_denial(const item* loc) const override {
-        const itype* itemtype = loc->type;
-
-        if (!has_enough_anesthesia(itemtype, p, pa)) {
-            const int weight = 7;
-            const int duration = loc->type->bionic->difficulty * 2;
-            return string_format(_("%i mL"), anesthetic_requirement(duration * weight));
-        }
-
-        return std::string();
-    }
-
-protected:
-    player& p;
-    player& pa;
-
-private:
-    // Returns a formatted string of how long the operation will take.
-    std::string get_operation_duration(const item* loc) {
-        const int difficulty = loc->type->bionic->difficulty;
-        // 20 minutes per bionic difficulty.
-        return to_string(time_duration::from_minutes(difficulty * 20));
-    }
-
-    // Failure chance for bionic uninstall. Combines multiple other functions together.
-    std::string get_failure_chance(const item* loc) {
-
-        // Uninstall difficulty gets a +2
-        const int difficulty = loc->type->bionic->difficulty + 2;
-        int chance_of_failure = 100;
-        player& installer = p;
-
-        const int adjusted_skill =
-            installer.bionics_adjusted_skill(skill_firstaid, skill_computer, skill_electronics, -1);
-
-        if (g->u.has_trait(trait_DEBUG_BIONICS)) {
-            chance_of_failure = 0;
-        } else {
-            chance_of_failure = 100 - bionic_manip_cos(adjusted_skill, difficulty);
-        }
-
-        return string_format(_("%i%%"), chance_of_failure);
-    }
-
-    std::string get_anesth_amount(const item* loc) {
-        if (!cbm_needs_anesthesia(pa)) { return std::string("-"); }
-        const int weight = 7;
-        const int duration = loc->type->bionic->difficulty * 2;
-        return string_format(_("%i mL"), anesthetic_requirement(duration * weight));
-    }
-};
-
-item* game_menus::inv::uninstall_bionic(player& p, player& patient) {
-    return autodoc_internal(p, patient, bionic_uninstall_preset(p, patient), 0, true);
+auto game_menus::inv::install_bionic(
+    player& p, player& patient,
+    const bionic_install_menu& options) -> item* // *NOPAD*
+{
+    return bionic_install_menu_for(p, patient, bionic_install_preset(p, patient, options), options);
 }
 
 // Menu used by autoclave when sterilizing a bionic
