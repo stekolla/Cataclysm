@@ -1825,6 +1825,7 @@ bool mattack::fungus_inject(monster* z) {
         // only attacks g->u but the monster is friendly.
         return true;
     }
+    if (!z->is_aware_of(*target)) { return false; }
     add_msg(m_warning, _("The %s jabs at you with a needlelike point!"), z->name());
     z->moves -= 150;
 
@@ -2022,6 +2023,7 @@ bool mattack::fungus_fortify(monster* z) {
             &::get_avatar(), coord_to_angle(z->bub_pos(), ::get_avatar().bub_pos()), rng(10, 50));
     }
     if (fortified || mycus || peaceful) { return true; }
+    if (!z->is_aware_of(*target)) { return false; }
 
     // TODO: De-playerize the whole block
     const int dist = rl_dist(z->bub_pos(), ::get_avatar().bub_pos());
@@ -2386,7 +2388,9 @@ bool mattack::callblobs(monster* z) {
     // if we want to deal with NPCS and friendly monsters as well.
     // The strategy is to send about 1/3 of the available blobs after the player,
     // and keep the rest near the brain blob for protection.
-    auto enemy = ::get_avatar().bub_pos();
+    const auto* target = z->attack_target();
+    if (target == nullptr) { return false; }
+    const auto enemy = target->bub_pos();
     std::list<monster*> allies;
     std::vector<tripoint_bub_ms> nearby_points = closest_points_first(z->bub_pos(), 3);
     for (monster& candidate : ::creature_iteration::all_monsters()) {

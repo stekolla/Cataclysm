@@ -25,6 +25,7 @@
 "onmiss_buffs" : [],         // List of buffs that are automatically applied on a miss
 "oncrit_buffs" : [],         // List of buffs that are automatically applied on a crit
 "onkill_buffs" : [],         // List of buffs that are automatically applied upon killing an enemy
+"surprise_buffs" : [],       // Damage bonuses for melee attacks against a target unaware of the attacker
 "techniques" : [            // List of techniques available when this martial art is used
     "tec_debug_slow",
     "tec_debug_arpen"
@@ -33,6 +34,10 @@
 "weapon_category": [ "WEAPON_CAT1" ], // Weapons that have one of the categories in here are usable with this art.
 "mutation": [ "UNSTYLISH" ] // A list of mutations, at least 1 of which is needed to use this art
 ```
+
+`surprise_buffs` takes the same buff IDs or inline definitions as other buff lists. Only its
+damage bonuses and multipliers are applied, and only to the current strike. It does not apply
+an effect or count as an active buff for other techniques.
 
 ### Techniques
 
@@ -50,6 +55,7 @@
 "crit_tec" : true,          // This technique only works on a critical hit
 "crit_ok" : true,           // This technique works on both normal and critical hits
 "downed_target": true,      // Technique only works on a downed target
+"surprise_only": true,      // Technique only works against a target unaware of the attacker
 "stunned_target": true,     // Technique only works on a stunned target
 "human_target": true,       // Technique only works on a human-like target
 "knockback_dist": 1,        // Distance target is knocked back

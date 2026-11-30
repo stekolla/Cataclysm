@@ -169,6 +169,7 @@ void ma_technique::load(const JsonObject& jo, const std::string& src) {
     optional(jo, was_loaded, "crit_tec", crit_tec, false);
     optional(jo, was_loaded, "crit_ok", crit_ok, false);
     optional(jo, was_loaded, "downed_target", downed_target, false);
+    optional(jo, was_loaded, "surprise_only", surprise_only, false);
     optional(jo, was_loaded, "stunned_target", stunned_target, false);
     optional(jo, was_loaded, "wall_adjacent", wall_adjacent, false);
     optional(jo, was_loaded, "human_target", human_target, false);
@@ -256,6 +257,7 @@ void martialart::load(const JsonObject& jo, const std::string&) {
     optional(jo, was_loaded, "onmiss_buffs", onmiss_buffs, ma_buff_reader{});
     optional(jo, was_loaded, "oncrit_buffs", oncrit_buffs, ma_buff_reader{});
     optional(jo, was_loaded, "onkill_buffs", onkill_buffs, ma_buff_reader{});
+    optional(jo, was_loaded, "surprise_buffs", surprise_buffs, ma_buff_reader{});
 
     optional(jo, was_loaded, "techniques", techniques, auto_flags_reader<matec_id>{});
     optional(jo, was_loaded, "weapons", weapons, auto_flags_reader<itype_id>{});
@@ -298,6 +300,11 @@ static void check(const ma_requirements& req, const std::string& display_text) {
 
 void check_martialarts() {
     for (const auto& ma : martialarts.get_all()) {
+        for (const auto& buff : ma.surprise_buffs) {
+            if (!buff.is_valid()) {
+                debugmsg("Surprise buff %s in style %s doesn't exist.", buff.c_str(), ma.name);
+            }
+        }
         for (auto technique = ma.techniques.cbegin(); technique != ma.techniques.cend();
              ++technique) {
             if (!technique->is_valid()) {
@@ -953,6 +960,18 @@ void character_martial_arts::ma_onkill_effects(Character& owner) {
     style_selected->apply_onkill_buffs(owner);
 }
 
+auto character_martial_arts::apply_surprise_damage(
+    const Character& owner, damage_instance& damage) const -> void {
+    for (const auto& buff_id : style_selected->surprise_buffs) {
+        const auto& buff = buff_id.obj();
+        if (!buff.is_valid_character(owner)) { continue; }
+        for (auto& unit : damage.damage_units) {
+            unit.amount += buff.damage_bonus(owner, unit.type);
+            unit.damage_multiplier *= buff.damage_mult(owner, unit.type);
+        }
+    }
+}
+
 template <typename C, typename F> static void accumulate_ma_buff_effects(const C& container, F f) {
     for (auto& elem : container) {
         for (auto& eff : elem.second) {
@@ -1199,6 +1218,10 @@ std::string ma_technique::get_description() const {
         dump += _("* Only works on a <info>downed</info> target") + std::string("\n");
     }
 
+    if (surprise_only) {
+        dump += _("* Only works on an <info>unaware</info> target") + std::string("\n");
+    }
+
     if (stunned_target) {
         dump += _("* Only works on a <info>stunned</info> target") + std::string("\n");
     }
@@ -1369,6 +1392,7 @@ bool ma_style_callback::key(
         buff_desc(pgettext("martial art buff", "Attack"), ma.onattack_buffs);
         buff_desc(pgettext("martial art buff", "Crit"), ma.oncrit_buffs);
         buff_desc(pgettext("martial art buff", "Kill"), ma.onkill_buffs);
+        buff_desc(pgettext("martial art buff", "Surprise"), ma.surprise_buffs);
         buff_desc(pgettext("martial art buff", "Dodge"), ma.ondodge_buffs);
         buff_desc(pgettext("martial art buff", "Block"), ma.onblock_buffs);
         buff_desc(pgettext("martial art buff", "Get hit"), ma.ongethit_buffs);

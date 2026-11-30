@@ -6766,28 +6766,57 @@ bool Character::is_invisible() const {
             || has_trait(trait_DEBUG_CLOAK) || has_artifact_with(AEP_INVISIBLE));
 }
 
-int Character::visibility(bool, int) const {
+auto Character::visibility(bool /*check_color*/, int /*stillness*/) const -> int {
     // 0-100 %
     if (is_invisible()) { return 0; }
-    // TODO:
-    // if ( dark_clothing() && light check ...
-    int stealth_modifier = std::floor(mutation_value("stealth_modifier"));
-    int const crouching_bonus = 30;
-    if ((::get_avatar().movement_mode_is(CMM_CROUCH))) { stealth_modifier += crouching_bonus; };
-    int const prone_bonus = 50;
-    if (::get_avatar().movement_mode_is(CMM_PRONE)) { stealth_modifier += prone_bonus; }
-    map& here = get_map();
-    int const camo_modifier = 50;
+    auto stealth_modifier = static_cast<int>(std::floor(mutation_value("stealth_modifier")));
+    if (movement_mode_is(CMM_CROUCH)) { stealth_modifier += 30; }
+    if (movement_mode_is(CMM_PRONE)) { stealth_modifier += 50; }
+    const auto& here = get_map();
+    const auto pos = bub_pos();
     if (worn_with_flag(flag_NATURE_CAMO)
-        && (here.has_flag("PLOWABLE", bub_pos()) || here.has_flag("SHRUB", bub_pos()))) {
-        stealth_modifier += camo_modifier;
+        && (here.has_flag("PLOWABLE", pos) || here.has_flag(TFLAG_SHRUB, pos)
+            || here.has_flag(TFLAG_TREE, pos) || here.has_flag("DIGGABLE", pos))) {
+        stealth_modifier += 50;
     } else if (worn_with_flag(flag_URBAN_CAMO)
-               && (here.has_flag("ROAD", bub_pos()) || here.has_flag("MINEABLE", bub_pos()))) {
-        stealth_modifier += camo_modifier;
+               && (here.has_flag(TFLAG_ROAD, pos) || here.has_flag("MINEABLE", pos)
+                   || (!here.is_outside(pos) && here.has_flag(TFLAG_FLAT, pos)))) {
+        stealth_modifier += 50;
+    }
+
+    if (worn_with_flag(flag_id("LOW_LIGHT_CAMO")) && here.light_at(pos) <= lit_level::LOW) {
+        stealth_modifier += 50;
     }
     stealth_modifier += bonus_from_enchantments(stealth_modifier, enchantment_value_id("STEALTH"));
 
     return clamp(100 - stealth_modifier, 20, 160);
+}
+
+auto Character::footstep_volume() const -> int {
+    if (has_artifact_with(AEP_STEALTH) || has_enchantment_flag(enchantment_flag_id("SILENT"))) {
+        return 0;
+    }
+    auto volume = is_stealthy() ? 40 : 60;
+    const auto noise = mutation_value("noise_modifier");
+    if (noise == 0) { return 0; }
+    if (noise > 0 && noise < 1) {
+        volume -= 3.0 / noise;
+    } else if (noise >= 1) {
+        volume += (noise - 1) * 6.0;
+    }
+    if (movement_mode_is(CMM_RUN)) { volume += 10; }
+    if (movement_mode_is(CMM_CROUCH)) { volume -= 10; }
+    if (movement_mode_is(CMM_PRONE)) { volume -= 20; }
+    volume = std::max(0, volume);
+    return std::max(
+        0,
+        static_cast<int>(volume + bonus_from_enchantments(volume, enchantment_value_id("NOISE"))));
+}
+
+auto Character::emitted_scent() const -> int {
+    return has_active_bionic(bionic_id("bio_scent_mask")) || has_trait(trait_id("DEBUG_NOSCENT"))
+             ? 0
+             : scent;
 }
 
 /*
@@ -11037,20 +11066,24 @@ Attitude Character::attitude_to(const Creature& other) const {
     return Attitude::A_NEUTRAL;
 }
 
-bool Character::sees(const tripoint_bub_ms& t, bool, int, double) const {
+auto Character::sees(
+    const tripoint_bub_ms& t, bool is_avatar, int range_limit, double range_mod) const -> bool {
     if (t == bub_pos()) { return true; }
     const int wanted_range = rl_dist(bub_pos(), t);
 
     // Clairvoyance is now pretty cheap, so we can check it early
     if (wanted_range < clairvoyance()) { return true; }
 
-    bool can_see = is_player() ? get_map().pl_sees(t, wanted_range) : Creature::sees(t);
+    auto can_see =
+        is_player() ? get_map().pl_sees(t, wanted_range)
+                    : Creature::sees(t, is_avatar, range_limit, range_mod);
     if (can_see && wanted_range > unimpaired_range()) { can_see = false; }
 
     return can_see;
 }
 
 bool Character::sees(const Creature& critter) const {
+    if (get_dimension() != critter.get_dimension()) { return false; }
     // This handles only the player/npc specific stuff (monsters don't have traits or bionics).
     const int dist = rl_dist(bub_pos(), critter.bub_pos());
     if (dist < clairvoyance()) { return true; }

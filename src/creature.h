@@ -323,6 +323,12 @@ public:
     // begins a melee attack against the creature
     // returns hit - dodge (>=0 = hit, <0 = miss)
     virtual int deal_melee_attack(Creature* source, int hitroll);
+    auto melee_hit_spread(int hit_roll, double dodge) const -> int;
+
+    /// Direct contact is remembered briefly; sound and scent never identify a target.
+    auto remember_contact(const Creature& target) -> void;
+    auto last_contact_position(const Creature& target) const -> std::optional<tripoint_abs_ms>;
+    auto is_aware_of(const Creature& target) const -> bool;
 
     // completes a melee attack against the creature
     // dealt_dam is overwritten with the values of the damage dealt
@@ -909,6 +915,12 @@ public:
     const effects_map& get_effects() const;
 
 protected:
+    struct recent_contact {
+        weak_ptr_fast<Creature> target;
+        tripoint_abs_ms position;
+        time_point expires;
+    };
+    std::vector<recent_contact> recent_contacts;
     weak_ptr_fast<Creature> killer; // whoever killed us. this should be NULL unless we are dead
     void set_killer(Creature* nkiller);
 

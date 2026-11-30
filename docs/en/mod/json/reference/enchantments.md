@@ -511,8 +511,9 @@ Final value cannot go below 0.
 
 ##### NOISE
 
-Footstep noise value. `base_value` is the post-mutaiton multiplier to noise.
-Final value cannot go below 0.
+Footstep noise. `base_value` is the on-foot movement volume after martial arts, mutations,
+and movement mode. The final value cannot go below 0. A volume of 0 produces no footstep
+event; other sounds, such as an artifact rattling, can still occur.
 
 ##### SCENT
 
@@ -521,8 +522,9 @@ Final value cannot go below 0
 
 ##### STEALTH
 
-Stealth modifier value higher value increases stealth, lower value decreases it. `base_value` is the post mutation value
-Clamped between 20 and 160. With 160 being 60% more visible and 20 being 80% less visible
+Higher values reduce visibility. `base_value` includes mutations, posture, and applicable
+camouflage. Ordinary visibility ranges from 20% to 160% and scales the observer's vision range.
+Worn `LOW_LIGHT_CAMO` reduces visibility in dim light or darkness, not in full light.
 
 ##### MOTION_ALARM
 

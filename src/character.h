@@ -664,6 +664,8 @@ public:
     bool is_quiet() const;
     /** Returns true if the player has stealthy movement */
     bool is_stealthy() const;
+    auto footstep_volume() const -> int;
+    auto emitted_scent() const -> int;
 
     bool uncanny_dodge() override;
 
@@ -691,6 +693,7 @@ public:
         bool use_weighting = true;
         bool allow_counter_techniques = false;
         bool allow_defensive_techniques = false;
+        bool surprise = false;
     };
     /** Returns all valid techniques for the current combat context */
     std::vector<matec_id> get_valid_techniques(const technique_query_options& options);

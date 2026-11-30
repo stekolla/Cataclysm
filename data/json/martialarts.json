@@ -770,7 +770,7 @@
     "type": "martial_art",
     "id": "style_ninjutsu",
     "name": { "str": "Ninjutsu" },
-    "description": "Ninjutsu is a martial art and set of tactics used by ninja in feudal Japan.  It focuses on rapid, precise, silent strikes.  Ninjutsu is almost entirely silent and does extra damage on the first attack.  It also provides small combat bonuses every time you move.",
+    "description": "Ninjutsu is a martial art and set of tactics used by ninja in feudal Japan.  It focuses on rapid, precise, silent strikes.  It reduces movement noise and deals extra damage against targets that are unaware of you.  It also provides small combat bonuses every time you move.",
     "initiate": [ "You perform a kuji-in mantra with your hands. Rin, Kai, Jin!", "%s performs a series of intricate hand signs." ],
     "learn_difficulty": 6,
     "arm_block": 3,
@@ -778,37 +778,24 @@
       {
         "id": "buff_ninjutsu_static1",
         "name": "Ninjutsu Stance",
-        "description": "Your training allows you to make no noise when attacking and less noise when moving around.\n\nMelee and unarmed attacks generate 0 noise.  Moving generates 1/2 as much noise.",
+        "description": "Your training muffles melee impacts and reduces base movement noise by 20.",
         "unarmed_allowed": true,
         "melee_allowed": true,
         "quiet": true,
         "stealthy": true
-      },
-      {
-        "id": "buff_ninjutsu_static2",
-        "name": "Sneak Attack",
-        "description": "To a true shinobi, the first strike and the last strike are one in the same.\n\n+50% all damage.",
-        "unarmed_allowed": true,
-        "melee_allowed": true,
-        "mult_bonuses": [
-          { "stat": "damage", "type": "bash", "scale": 1.5 },
-          { "stat": "damage", "type": "cut", "scale": 1.5 },
-          { "stat": "damage", "type": "stab", "scale": 1.5 }
-        ]
       }
     ],
-    "onattack_buffs": [
+    "surprise_buffs": [
       {
-        "id": "buff_ninjutsu_onattack",
-        "name": "Loss of Surprise",
-        "description": "You intentions are known!  It will take you a few moments to sneak attack again.\n\n-50% all damage.\nLast 3 turns.",
+        "id": "buff_ninjutsu_surprise",
+        "name": "Sneak Attack",
+        "description": "Deal 75% more bash, cut and stab damage against an unaware target.",
         "unarmed_allowed": true,
         "melee_allowed": true,
-        "buff_duration": 3,
         "mult_bonuses": [
-          { "stat": "damage", "type": "bash", "scale": 0.5 },
-          { "stat": "damage", "type": "cut", "scale": 0.5 },
-          { "stat": "damage", "type": "stab", "scale": 0.5 }
+          { "stat": "damage", "type": "bash", "scale": 1.75 },
+          { "stat": "damage", "type": "cut", "scale": 1.75 },
+          { "stat": "damage", "type": "stab", "scale": 1.75 }
         ]
       }
     ],

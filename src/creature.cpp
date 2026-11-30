@@ -333,6 +333,38 @@ bool Creature::is_dangerous_field(const field_entry& entry) const {
     return entry.is_dangerous() && !is_immune_field(entry.get_field_type());
 }
 
+auto Creature::remember_contact(const Creature& target) -> void {
+    if (&target == this || target.is_hallucination() || get_dimension() != target.get_dimension()) {
+        return;
+    }
+    const auto ref = shared_critter_from(target);
+    if (!ref) { return; }
+    std::erase_if(recent_contacts, [&](const auto& contact) {
+        const auto whom = contact.target.lock();
+        return !whom || whom.get() == &target || contact.expires <= calendar::turn;
+    });
+    recent_contacts.push_back({
+        .target = ref,
+        .position = target.abs_pos(),
+        .expires = calendar::turn + 10_turns,
+    });
+}
+
+auto Creature::last_contact_position(const Creature& target) const
+    -> std::optional<tripoint_abs_ms> {
+    if (get_dimension() != target.get_dimension()) { return std::nullopt; }
+    for (const auto& contact : recent_contacts) {
+        if (contact.expires > calendar::turn && contact.target.lock().get() == &target) {
+            return contact.position;
+        }
+    }
+    return std::nullopt;
+}
+
+auto Creature::is_aware_of(const Creature& target) const -> bool {
+    return last_contact_position(target).has_value() || sees(target);
+}
+
 bool Creature::sees(const Creature& critter) const {
     // Creatures always see themselves (simplifies drawing).
     if (&critter == this) { return true; }
@@ -353,14 +385,12 @@ bool Creature::sees(const Creature& critter) const {
     map& here = get_map();
     const Character* ch = critter.as_character();
     const int wanted_range = rl_dist(bub_pos(), critter.bub_pos());
-    // Can always see adjacent monsters on the same level, unless they're through a vehicle wall.
-    // We also bypass lighting for vertically adjacent monsters, but still check for floors.
-    if (wanted_range <= 1
-        && (bub_pos().z() == critter.bub_pos().z() || here.sees(bub_pos(), critter.bub_pos(), 1))) {
+    if (wanted_range <= 1) {
         if (here.obscured_by_vehicle_rotation(bub_pos(), critter.bub_pos())) { return false; }
-        return visible(ch);
-    } else if (
-        (wanted_range > 1 && critter.digging())
+        // Keep close-range player interaction independent of AI visual acquisition.
+        if (is_player() && here.sees(bub_pos(), critter.bub_pos(), 1)) { return visible(ch); }
+    }
+    if ((wanted_range > 1 && critter.digging())
         || (critter.has_flag(MF_NIGHT_INVISIBILITY)
             && here.light_at(critter.bub_pos()) <= lit_level::LOW)
         || (critter.has_flag(MF_CAMOUFLAGE) && wanted_range > spotting_range())
@@ -397,12 +427,12 @@ bool Creature::sees(const Creature& critter) const {
                     default:
                         break;
                 }
-                range_mod = (0.5 * coverage * size_modifier) / 30.0;
+                range_mod = 100.0 / (100.0 + (coverage - threshold) * size_modifier);
             }
         }
         range_mod *= (double(ch->visibility()) / 100.0);
     }
-    return sees(critter.bub_pos(), critter.is_avatar(), 0, range_mod) && visible(ch);
+    return range_mod > 0 && sees(critter.bub_pos(), critter.is_avatar(), 0, range_mod);
 }
 
 bool Creature::sees(
@@ -438,7 +468,9 @@ bool Creature::sees(
     const int range_cur = sight_range(ambient) * range_mod;
     const int range_min = std::min(range_cur, range_max);
     const auto natural_light = g->natural_light_level(t.z());
-    const auto is_lit = ambient > natural_light;
+    // A dim artificial light should not give a concealed target the full daylight range.
+    const auto is_lit =
+        ambient > natural_light && (range_mod >= 1.0 || ambient >= default_daylight_level());
     if (wanted_range <= range_min || (wanted_range <= range_max && is_lit)) {
         int range = is_lit ? g_max_view_distance * range_mod : range_min;
         if (has_effect(effect_no_sight)) { range = 1; }
@@ -624,8 +656,8 @@ int Creature::size_melee_penalty() const {
     return 0;
 }
 
-int Creature::deal_melee_attack(Creature* source, int hitroll) {
-    int hit_spread = hitroll - dodge_roll() - size_melee_penalty();
+auto Creature::melee_hit_spread(int hit_roll, double dodge) const -> int {
+    auto hit_spread = static_cast<int>(hit_roll - dodge - size_melee_penalty());
     if (has_flag(MF_IMMOBILE)) {
         // Under normal circumstances, even a clumsy person would
         // not miss a turret.  It should, however, be possible to
@@ -634,6 +666,11 @@ int Creature::deal_melee_attack(Creature* source, int hitroll) {
         hit_spread += 40;
     }
 
+    return hit_spread;
+}
+
+int Creature::deal_melee_attack(Creature* source, int hitroll) {
+    const auto hit_spread = melee_hit_spread(hitroll, dodge_roll());
     // If attacker missed call targets on_dodge event
     if (hit_spread <= 0 && source != nullptr && !source->is_hallucination()) {
         on_dodge(source, source->get_melee());

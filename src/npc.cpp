@@ -2171,10 +2171,11 @@ auto npc::print_info(const catacurses::window& w, int line, int vLines, int colu
     Attitude att = attitude_to(::get_avatar());
     const std::pair<translation, nc_color> res = Creature::get_attitude_ui_data(att);
 
-    const std::string senses_str =
-        sees(::get_avatar()) ? _("Aware of your presence") : _("Unaware of you");
+    const auto visible = ::get_avatar().sees(*this);
+    const auto aware = visible && is_aware_of(::get_avatar());
+    const auto senses_str = visible ? (aware ? _("Aware of you") : _("Unaware of you")) : "";
     line = line + 1;
-    mvwprintz(w, point(column, line), sees(::get_avatar()) ? c_yellow : c_green, senses_str);
+    mvwprintz(w, point(column, line), aware ? c_yellow : c_green, senses_str);
     const auto info_width = getmaxx(w) - column - 1;
     const auto senses_end = column + utf8_width(senses_str);
     const auto info_end = column + info_width;

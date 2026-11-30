@@ -894,6 +894,7 @@ monster_plan_t monster::compute_plan(const monster::compute_plan_context& ctx) c
 }
 
 void monster::apply_plan(const monster_plan_t& plan) {
+    if (plan.observed_target != nullptr) { remember_contact(*plan.observed_target); }
     // Target movement updates last-known position; it does not by itself mean
     // the monster's current movement path is broken.
     if (plan.goal_kind == monster_plan_goal_kind::target_last_known) {
@@ -1202,7 +1203,7 @@ monster_action_t monster::decide_action() const {
             const auto* critter_here = ::critter_at(candidate, hallucination);
             if (critter_here != nullptr) {
                 const auto att = attitude_to(*critter_here);
-                if (att == Attitude::A_HOSTILE) {
+                if (att == Attitude::A_HOSTILE && sees(*critter_here)) {
                     // When attacking an adjacent enemy, we're direct.
                     next_step = candidate;
                     has_next_step = true;
@@ -1211,10 +1212,10 @@ monster_action_t monster::decide_action() const {
                 } else if (att == Attitude::A_FRIENDLY
                            && (critter_here->is_player() || critter_here->is_npc())) {
                     continue; // Friendly-firing the player or an NPC is illegal.
-                } else if (!can_attack_mon && !can_push_mon) {
+                } else if (att != Attitude::A_HOSTILE && !can_attack_mon && !can_push_mon) {
                     continue; // Non-hostile monster in the way; not pushy.
                 }
-                bad_choice = true;
+                bad_choice = att != Attitude::A_HOSTILE;
             }
 
             // Openable door?
@@ -1234,9 +1235,7 @@ monster_action_t monster::decide_action() const {
                 const auto* critter_above = ::critter_at(candidate + tripoint_above, hallucination);
                 if (here.inbounds_z(candidate.z() + 1) && critter_above != nullptr) {
                     const auto att = attitude_to(*critter_above);
-                    if (att == Attitude::A_HOSTILE && sees(candidate + tripoint_above)) {
-                        enemy_above = true;
-                    }
+                    if (att == Attitude::A_HOSTILE && sees(*critter_above)) { enemy_above = true; }
                 }
                 if (estimate <= 0 && !enemy_above) { continue; }
                 if (estimate < 5) { bad_choice = true; }
@@ -1269,8 +1268,7 @@ monster_action_t monster::decide_action() const {
             // avoids a redundant critter_at lookup for the attack case.
             const auto* critter_here =
                 action.target != nullptr ? action.target : ::critter_at(next_step, hallucination);
-            if (!pacified && critter_here != nullptr
-                && attitude_to(*critter_here) == Attitude::A_HOSTILE) {
+            if (!pacified && action.target != nullptr) {
                 action.kind = monster_action_kind::attack;
                 action.target = const_cast<Creature*>(critter_here);
             } else if (!pacified && can_open_doors
@@ -1441,14 +1439,17 @@ void monster::execute_action(const monster_action_t& action) {
     // Movement execution phase.
     auto dest = resolved_action.dest;
 
+    const auto can_target = [&](const Creature* occupant) {
+        return occupant != nullptr && attitude_to(*occupant) == Attitude::A_HOSTILE
+            && (sees(*occupant) || last_contact_position(*occupant) == occupant->abs_pos());
+    };
     const auto reclassify_destination = [&]() {
         resolved_action.target = nullptr;
         resolved_action.stagger_adjust =
             get_stagger_adjust(bub_pos().raw(), dest.raw(), dest.raw());
 
         const Creature* critter_here = ::critter_at(dest, is_hallucination());
-        if (!pacified && critter_here != nullptr
-            && attitude_to(*critter_here) == Attitude::A_HOSTILE) {
+        if (!pacified && can_target(critter_here)) {
             resolved_action.kind = monster_action_kind::attack;
             resolved_action.target = const_cast<Creature*>(critter_here);
         } else if (!pacified && has_flag(MF_CAN_OPEN_DOORS)
@@ -1594,7 +1595,8 @@ void monster::execute_action(const monster_action_t& action) {
     switch (resolved_action.kind) {
         case monster_action_kind::attack: {
             ZoneScopedN("mon_execute_attack_at");
-            did_something = !pacified && attack_at(dest);
+            did_something =
+                !pacified && can_target(::critter_at(dest, is_hallucination())) && attack_at(dest);
             break;
         }
         case monster_action_kind::open_door: {
@@ -1619,7 +1621,14 @@ void monster::execute_action(const monster_action_t& action) {
         }
         case monster_action_kind::move: {
             ZoneScopedN("mon_execute_move_to");
-            did_something = move_to(dest, false, false, resolved_action.stagger_adjust);
+            // An undetected occupant is discovered only if we actually try to enter its tile.
+            const auto* occupant = ::critter_at(dest, is_hallucination());
+            if (!pacified && occupant != nullptr && attitude_to(*occupant) == Attitude::A_HOSTILE
+                && can_move_to(dest) && can_squeeze_to(dest)) {
+                did_something = attack_at(dest);
+            } else {
+                did_something = move_to(dest, false, false, resolved_action.stagger_adjust);
+            }
             break;
         }
         default:
@@ -1867,7 +1876,6 @@ tripoint_bub_ms monster::scent_move() const {
             // Waterbound monsters can only smell you if you're in deep water.
             (!has_flag(MF_AQUATIC) || here.is_divable(dest))
             && ((can_move_to(dest) && !here.obstructed_by_vehicle_rotation(pos, dest))
-                || (dest == ::get_avatar().bub_pos())
                 || (can_bash && here.is_bashable(dest)
                     && here.bash_rating(bash_estimate(dest), dest) > 0))) {
             if ((!fleeing && smell > bestsmell) || (fleeing && smell < bestsmell)) {
@@ -2085,7 +2093,7 @@ int monster::group_bash_skill(const tripoint_bub_ms& target) const {
 }
 
 bool monster::attack_at(const tripoint_bub_ms& p) {
-    if (has_flag(MF_PACIFIST)) { return false; }
+    if (has_flag(MF_PACIFIST) || !can_squeeze_to(p)) { return false; }
     if (p.z() != bub_pos().z()
         && !map_funcs::physical_clear_path({
             .m = get_map(),
@@ -2100,6 +2108,8 @@ bool monster::attack_at(const tripoint_bub_ms& p) {
     }
 
     if (p == ::get_avatar().bub_pos()) {
+        if (get_dimension() != ::get_avatar().get_dimension()) { return false; }
+        remember_contact(::get_avatar());
         melee_attack(::get_avatar());
         return true;
     }

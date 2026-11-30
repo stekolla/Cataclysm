@@ -11,6 +11,7 @@ class JsonIn;
 class JsonOut;
 class avatar;
 class item;
+struct damage_instance;
 
 class character_martial_arts {
 private:
@@ -76,6 +77,7 @@ public:
     void ma_oncrit_effects(Character& owner);
     /** Fires all kill-triggered martial arts events */
     void ma_onkill_effects(Character& owner);
+    auto apply_surprise_damage(const Character& owner, damage_instance& damage) const -> void;
 
     /** Returns true if the player has the leg block technique available */
     bool can_leg_block(const Character& owner) const;

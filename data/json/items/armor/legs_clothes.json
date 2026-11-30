@@ -371,7 +371,7 @@
     "repairs_like": "jeans",
     "type": "ARMOR",
     "name": { "str_sp": "multicam black tactical pants" },
-    "description": "A tough set of army pants lined with pockets, in a not-very-stealthy black camo pattern.",
+    "description": "A tough set of army pants lined with pockets.  Their black camouflage blends into shadows, not daylight.",
     "weight": "720 g",
     "volume": "2500 ml",
     "price": "35 USD",
@@ -387,7 +387,7 @@
     "warmth": 20,
     "material_thickness": 2,
     "valid_mods": [ "steel_padded", "hard_steel_padded", "alloy_padded" ],
-    "flags": [ "VARSIZE", "POCKETS" ]
+    "flags": [ "VARSIZE", "POCKETS", "LOW_LIGHT_CAMO" ]
   },
   {
     "id": "pants_cargo",

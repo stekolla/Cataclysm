@@ -196,6 +196,7 @@ auto Character::get_valid_techniques(const technique_query_options& options)
         const ma_technique& tec = tec_id.obj();
 
         if (tec.dummy || (tec.defensive && !options.allow_defensive_techniques)) { continue; }
+        if (tec.surprise_only && !options.surprise) { continue; }
         if (tec.wall_adjacent && !wall_adjacent) { continue; }
         if (!options.allow_counter_techniques && options.dodge_counter != tec.dodge_counter) {
             continue;
@@ -671,6 +672,7 @@ auto technique_unavailable_reason(
 
     if (downed && tec.down_dur > 0) { return _("target already downed"); }
 
+    if (tec.surprise_only && !options.surprise) { return _("requires an unaware target"); }
     if (!downed && tec.downed_target) { return _("needs a downed target"); }
 
     if (!stunned && tec.stunned_target) { return _("needs a stunned target"); }
@@ -789,23 +791,17 @@ private:
     std::string reference_text;
 };
 
-auto choose_melee_technique(
-    Character& self, Creature& target, const item& weapon, const bool critical_hit)
+auto choose_melee_technique(Character& self, Character::technique_query_options options)
     -> technique_prompt_result {
+    const auto& weapon = options.weapon;
+    auto& target = options.target;
     const auto all_techniques = self.martial_arts_data->get_all_techniques(weapon);
     const auto weapon_techniques = weapon.get_techniques();
     std::set<matec_id> unique_techniques(all_techniques.begin(), all_techniques.end());
 
     auto menu_entries = std::vector<technique_menu_entry>();
     auto entry_index_by_name = std::map<std::string, size_t>();
-    const Character::technique_query_options options = {
-        .target = target,
-        .weapon = weapon,
-        .critical_hit = critical_hit,
-        .use_weighting = false,
-        .allow_counter_techniques = false,
-        .allow_defensive_techniques = false,
-    };
+    options.use_weighting = false;
 
     for (const matec_id& tec_id : unique_techniques) {
         const ma_technique& technique = tec_id.obj();
@@ -1333,11 +1329,6 @@ int Character::get_melee_stamina_cost(const item& weapon) {
 // we calculate if we would hit. In Creature::deal_melee_hit, we calculate if the target dodges.
 void Character::melee_attack(
     Creature& t, bool allow_special, const matec_id* force_technique, bool allow_unarmed) {
-    melee::melee_stats.attack_count += 1;
-    // Old check for if the target is player retained in case you somehow hit yourself
-    if (!t.is_player() && is_player()) {
-        t.add_effect(effect_hit_by_player, 10_minutes); // Flag as attacked by us for AI
-    }
     if (is_mounted()) {
         auto mons = mounted_creature.get();
         if (mons->has_flag(MF_RIDEABLE_MECH)) {
@@ -1359,7 +1350,49 @@ void Character::melee_attack(
         }
     }
     item& cur_weapon = allow_unarmed ? used_weapon() : primary_weapon();
+    if (cur_weapon.attack_cost() > attack_cost(cur_weapon) * 20) {
+        add_msg(m_bad, _("This weapon is too unwieldy to attack with!"));
+        return;
+    }
+
+    const auto surprise = !is_hallucination() && !t.is_hallucination() && !t.is_aware_of(*this);
     const attack_statblock& attack = melee::pick_attack(*this, cur_weapon, t);
+    const auto dodge = t.dodge_roll();
+    const auto hit_spread =
+        t.melee_hit_spread(hit_roll(cur_weapon, attack) + (surprise ? 5 : 0), dodge);
+    auto critical_hit = false;
+    auto technique_id = tec_none;
+    if (hit_spread >= 0) {
+        critical_hit = scored_crit(dodge, cur_weapon, attack);
+        const auto options = technique_query_options{
+            .target = t,
+            .weapon = cur_weapon,
+            .critical_hit = critical_hit,
+            .surprise = surprise,
+        };
+        if (force_technique && (!force_technique->obj().surprise_only || surprise)) {
+            technique_id = *force_technique;
+        } else if (allow_special && !force_technique) {
+            auto automatic = true;
+            if (is_player() && !is_auto_moving() && !melee::is_technique_prompt_suppressed()) {
+                const auto selection = choose_melee_technique(*this, options);
+                if (selection.canceled) { return; }
+                automatic = selection.mode != technique_prompt_result::mode_t::normal_attack
+                         && !selection.technique;
+                if (selection.technique) { technique_id = *selection.technique; }
+            }
+            if (automatic) { technique_id = random_entry(get_valid_techniques(options), tec_none); }
+        }
+    }
+
+    melee::melee_stats.attack_count += 1;
+    remember_contact(t);
+    t.remember_contact(*this);
+    if (!t.is_player() && is_player()) { t.add_effect(effect_hit_by_player, 10_minutes); }
+    if (auto* defender = t.as_monster();
+        defender && !is_hallucination() && defender->attitude_to(*this) == Attitude::A_HOSTILE) {
+        defender->set_dest(bub_pos());
+    }
 
     // Lua imelee on_melee_attack callback: fires before hit resolution.
     // Returning false from Lua forces a miss.
@@ -1368,12 +1401,12 @@ void Character::melee_attack(
         if (!imelee_cb->call_on_melee_attack(*this, t, cur_weapon)) { lua_force_miss = true; }
     }
 
-    int hit_spread = t.deal_melee_attack(this, hit_roll(cur_weapon, attack));
     const bool attack_hit = !lua_force_miss && hit_spread >= 0;
-
-    if (cur_weapon.attack_cost() > attack_cost(cur_weapon) * 20) {
-        add_msg(m_bad, _("This weapon is too unwieldy to attack with!"));
-        return;
+    if (hit_spread <= 0 && !is_hallucination()) { t.on_dodge(this, get_melee()); }
+    if (surprise && is_player() && sees(t)) {
+        add_msg(attack_hit ? m_good : m_bad,
+                attack_hit ? _("You catch %s unaware!") : _("Your surprise attack misses %s!"),
+                t.disp_name());
     }
 
     int move_cost = with_cross_z_melee_cost(attack_cost(cur_weapon), bub_pos(), t.bub_pos());
@@ -1428,32 +1461,7 @@ void Character::melee_attack(
         // Remember if we see the monster at start - it may change
         const bool seen = ::get_avatar().sees(t);
         // Start of attacks.
-        const bool critical_hit = scored_crit(t.dodge_roll(), cur_weapon, attack);
         if (critical_hit) { melee::melee_stats.actual_crit_count += 1; }
-        const bool has_force_technique = force_technique;
-
-        // Pick one or more special attacks
-        matec_id technique_id;
-        if (allow_special && !has_force_technique) {
-            if (is_player() && !is_auto_moving() && !melee::is_technique_prompt_suppressed()) {
-                const auto selected_technique =
-                    choose_melee_technique(*this, t, cur_weapon, critical_hit);
-                if (selected_technique.canceled) { return; }
-                if (selected_technique.mode == technique_prompt_result::mode_t::normal_attack) {
-                    technique_id = tec_none;
-                } else if (selected_technique.technique) {
-                    technique_id = *selected_technique.technique;
-                } else {
-                    technique_id = pick_technique(t, cur_weapon, critical_hit, false, false);
-                }
-            } else {
-                technique_id = pick_technique(t, cur_weapon, critical_hit, false, false);
-            }
-        } else if (has_force_technique) {
-            technique_id = *force_technique;
-        } else {
-            technique_id = tec_none;
-        }
 
         const ma_technique& technique = technique_id.obj();
         const bool use_weapon = !technique.force_unarmed;
@@ -1461,6 +1469,7 @@ void Character::melee_attack(
         damage_instance d;
         melee::roll_all_damage(
             *this, critical_hit, d, false, use_weapon ? cur_weapon : null_item_reference(), attack);
+        if (surprise) { martial_arts_data->apply_surprise_damage(*this, d); }
 
         // Don't kick if using a spear
         if (!use_weapon && reach_attacking) { technique_id = tec_none; }
@@ -1589,6 +1598,12 @@ void Character::melee_attack(
     if (t.as_character()) {
         dealt_projectile_attack dp = dealt_projectile_attack();
         t.as_character()->on_hit(this, bodypart_str_id::NULL_ID().id(), &dp);
+    }
+    if (is_player()) {
+        if (t.is_monster() && t.is_hallucination()) { t.die(this); }
+        if (auto* target_npc = t.as_npc(); target_npc && !target_npc->is_dead_state()) {
+            target_npc->on_attacked(*this);
+        }
     }
 
     cata::run_hooks("on_creature_melee_attacked", [&, this](auto& params) {

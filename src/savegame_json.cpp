@@ -3442,19 +3442,26 @@ void Creature::load(const JsonObject& jsin) {
     jsin.read("pain", pain);
 
     killer.reset();
+    recent_contacts.clear();
 
     if (jsin.has_object("effects")) {
         // Because JSON requires string keys we need to convert back to our bp keys
-        std::unordered_map<std::string, std::unordered_map<std::string, effect>> tmp_map;
-        jsin.read("effects", tmp_map);
+        const auto saved_effects = jsin.get_object("effects");
         int key_num = 0;
-        for (const auto& maps : tmp_map) {
-            const efftype_id id(maps.first);
+        for (const auto& member : saved_effects) {
+            const auto key = member.name();
+            // These Ninjutsu effects no longer exist; surprise is resolved on each strike.
+            if (key == "mabuff:buff_ninjutsu_static2" || key == "mabuff:buff_ninjutsu_onattack") {
+                continue;
+            }
+            const auto id = efftype_id(key);
             if (!id.is_valid()) {
                 debugmsg("Invalid effect: %s", id.c_str());
                 continue;
             }
-            for (const auto& i : maps.second) {
+            auto by_body_part = std::unordered_map<std::string, effect>();
+            member.read(by_body_part, true);
+            for (const auto& i : by_body_part) {
                 if (!(std::istringstream(i.first) >> key_num)) { key_num = 0; }
                 const bodypart_str_id& bp = convert_bp(static_cast<body_part>(key_num));
                 const effect& e = i.second;

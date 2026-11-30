@@ -567,7 +567,8 @@ void npc::assess_danger() {
                 if (friends_dirty) {
                     ai_cache.cached_npc_friends.emplace_back(::shared_critter_from(guy));
                 }
-            } else if (attitude_to(guy) != Attitude::A_NEUTRAL && sees(guy.bub_pos())) {
+            } else if (attitude_to(guy) != Attitude::A_NEUTRAL && sees(guy)) {
+                remember_contact(guy);
                 hostile_guys.emplace_back(::shared_critter_from(guy));
             }
         }
@@ -577,8 +578,10 @@ void npc::assess_danger() {
             remember_friend_position(guy);
         }
     }
-    if (sees(player_character.bub_pos())) {
+    const auto sees_player = sees(player_character);
+    if (sees_player) {
         if (is_enemy()) {
+            remember_contact(player_character);
             hostile_guys.emplace_back(::shared_critter_from(player_character));
         } else if (is_friendly(player_character)) {
             auto player_ref = ::shared_critter_from(player_character);
@@ -623,6 +626,7 @@ void npc::assess_danger() {
             // Character::sees() includes short-range special senses; do not replace it
             // with a terrain-only LOS cache here.
             if (!sees(critter)) { continue; }
+            remember_contact(critter);
             float critter_threat = evaluate_enemy(critter);
             // warn and consider the odds for distant enemies
             if ((is_enemy() || !critter.friendly)) {
@@ -725,7 +729,7 @@ void npc::assess_danger() {
         assessment = std::max(min_danger, assessment - guy_threat * 0.5f);
     }
 
-    if (sees(player_character.bub_pos())) {
+    if (sees_player) {
         // Mod for the player
         // cap player difficulty at 150
         float player_diff = evaluate_enemy(player_character);
@@ -920,7 +924,7 @@ void npc::move() {
      * something nasty is going to happen.
      */
 
-    if (is_enemy() && vehicle_danger(avoidance_vehicles_radius) > 0) {
+    if (is_enemy() && sees(player_character) && vehicle_danger(avoidance_vehicles_radius) > 0) {
         // TODO: Think about how this actually needs to work, for now assume flee from player
         ai_cache.target = ::shared_critter_from(player_character);
     }
@@ -1433,7 +1437,9 @@ void npc::act_shoot() {
 void npc::act_look_for_player() {
     ZoneScoped;
     Character& player_character = get_player_character();
-    if (saw_player_recently() && last_player_seen_pos && sees(*last_player_seen_pos)) {
+    if (is_enemy()) {
+        look_for_player(player_character);
+    } else if (saw_player_recently() && last_player_seen_pos && sees(*last_player_seen_pos)) {
         update_path(*last_player_seen_pos);
         move_to_next();
     } else {
@@ -2222,6 +2228,11 @@ npc_action npc::address_player() {
     }
 
     if (attitude == NPCATT_FLEE_TEMP) { return npc_flee; }
+
+    if (attitude == NPCATT_KILL) {
+        const auto last_contact = last_contact_position(player_character);
+        if (last_contact && *last_contact != abs_pos()) { return npc_look_for_player; }
+    }
 
     if (attitude == NPCATT_LEAD) {
         if (rl_dist(bub_pos(), player_character.bub_pos()) >= 12 || !sees(player_character)) {
@@ -3797,7 +3808,8 @@ bool npc::alt_attack() {
             const monster* const target_ptr = ::critter_at<monster>(pt);
             int newdist = rl_dist(bub_pos(), pt);
             // TODO: Change "newdist >= 2" to "newdist >= safe_distance(used)"
-            if (newdist <= conf && newdist >= 2 && target_ptr && wont_hit_friend(pt, *used, true)) {
+            if (newdist <= conf && newdist >= 2 && target_ptr && sees(*target_ptr)
+                && wont_hit_friend(pt, *used, true)) {
                 // Friendlyfire-safe!
                 ai_cache.target = ::shared_critter_from(*target_ptr);
                 if (!one_in(100)) {
@@ -4128,6 +4140,20 @@ void npc::mug_player(Character& mark) {
 }
 
 void npc::look_for_player(const Character& sought) {
+    if (is_enemy() && !sees(sought)) {
+        if (const auto last_contact = last_contact_position(sought)) {
+            const auto destination = abs_to_map_local(get_map(), *last_contact);
+            if (destination != bub_pos() && get_map().inbounds(destination)) {
+                update_path(destination);
+                if (!path.empty()) {
+                    move_to_next();
+                    return;
+                }
+            }
+        }
+        move_pause();
+        return;
+    }
     complain_about("look_for_player", 5_minutes, "<wait>", false);
     update_path(sought.bub_pos());
     move_to_next();

@@ -6,15 +6,19 @@
 #include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "character.h"
+#include "character_martial_arts.h"
 #include "coordinates.h"
 #include "game_constants.h"
 #include "item.h"
 #include "map/field.h"
 #include "map/lightmap.h"
 #include "map_helpers.h"
+#include "monster.h"
 #include "options_helpers.h"
 #include "player_helpers.h"
+#include "rng.h"
 #include "shadowcasting.h"
+#include "sounds.h"
 #include "state_helpers.h"
 #include "type_id.h"
 #include "vehicle/vehicle.h"
@@ -621,6 +625,133 @@ TEST_CASE("vision_player_opaque_neighbors_still_visible_night", "[shadowcasting]
         vision_test_flags::none};
 
     t.test_all();
+}
+
+/// A concealed avatar can approach an adjacent zombie, but a missed attack exposes them.
+TEST_CASE("stealth_conceals_at_melee_range_and_contact_reveals", "[vision][melee][stealth]") {
+    clear_all_state();
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    const auto restore_time = restore_on_out_of_scope<time_point>(calendar::turn);
+    const auto restore_weather = restore_on_out_of_scope<weather_type_id>(get_weather().weather_id);
+    const auto cleanup = on_out_of_scope([] {
+        clear_all_state();
+        reset_light_level_for_test();
+    });
+    auto& here = get_map();
+    auto& you = get_player_character();
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    place_player_for_test(origin);
+    auto& target = spawn_test_monster("mon_zombie", origin + tripoint_east);
+    auto& bystander = spawn_test_monster("mon_zombie", origin + tripoint_west);
+    auto& hunter = spawn_test_monster("mon_zombie_hunter", origin + tripoint_north);
+    get_weather().weather_id = weather_type_id("clear");
+
+    set_time(midnight);
+    CHECK(target.sees(you));
+
+    you.worn.push_back(item::spawn("jacket_tacticool"));
+    you.force_movement_mode(CMM_CROUCH);
+
+    set_time(midday);
+    here.build_map_cache(0);
+    CHECK(you.visibility() == 70);
+    CHECK(target.sees(you));
+
+    set_time(midnight);
+    here.build_map_cache(0);
+    CHECK(you.visibility() == 20);
+    CHECK_FALSE(target.sees(you));
+    CHECK(hunter.sees(you));
+    CHECK_FALSE(target.is_aware_of(you));
+    CHECK(you.sees(target));
+    target.plan();
+    CHECK(target.move_target() != origin);
+
+    target.set_dodge_bonus(100);
+    const auto starting_hp = target.get_hp();
+    rng_set_engine_seed(1);
+    you.melee_attack(target, false);
+    CHECK(target.get_hp() == starting_hp);
+    CHECK(target.is_aware_of(you));
+    CHECK_FALSE(bystander.is_aware_of(you));
+    you.force_movement_mode(CMM_PRONE);
+    CHECK(target.is_aware_of(you));
+    calendar::turn += 11_turns;
+    CHECK_FALSE(target.is_aware_of(you));
+
+    target.set_goal(origin);
+    target.set_moves(100);
+    target.move();
+    CHECK(target.is_aware_of(you));
+}
+
+/// Ninjutsu leaves walking audible but ordinary movement can become silent with soft footwear.
+TEST_CASE("stealth_footstep_modifiers_stack", "[vision][sound][stealth]") {
+    clear_all_state();
+    auto& you = get_player_character();
+    const auto cleanup = on_out_of_scope([&] {
+        you.martial_arts_data->reset_style();
+        clear_all_state();
+    });
+    const auto style = matype_id("style_ninjutsu");
+    you.martial_arts_data->set_style(style, true);
+    you.martial_arts_data->ma_static_effects(you);
+    CHECK(you.is_quiet());
+    CHECK(you.footstep_volume() == 40);
+    you.force_movement_mode(CMM_CROUCH);
+    CHECK(you.footstep_volume() == 30);
+    you.worn.push_back(item::spawn("mocassins"));
+    you.recalculate_enchantment_cache();
+    CHECK(you.footstep_volume() == 0);
+    you.force_movement_mode(CMM_RUN);
+    CHECK(you.footstep_volume() == 20);
+}
+
+/// A trained katana user can kill an unaware zombie without producing a melee sound.
+TEST_CASE("stealth_ninjutsu_katana_opening_is_lethal_and_quiet", "[vision][melee][stealth]") {
+    clear_all_state();
+    auto& you = get_player_character();
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    const auto restore_time = restore_on_out_of_scope<time_point>(calendar::turn);
+    const auto restore_weather = restore_on_out_of_scope<weather_type_id>(get_weather().weather_id);
+    const auto cleanup = on_out_of_scope([&] {
+        you.martial_arts_data->reset_style();
+        sounds::reset_sounds();
+        clear_all_state();
+        reset_light_level_for_test();
+    });
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    place_player_for_test(origin);
+    auto& target = spawn_test_monster("mon_zombie", origin + tripoint_east);
+    auto& bystander = spawn_test_monster("mon_zombie", origin + tripoint_west);
+    get_weather().weather_id = weather_type_id("clear");
+    set_time(midnight);
+    get_map().build_map_cache(0);
+    you.worn.push_back(item::spawn("jacket_tacticool"));
+    you.force_movement_mode(CMM_CROUCH);
+    you.set_skill_level(skill_id("melee"), 8);
+    you.set_skill_level(skill_id("cutting"), 8);
+    you.wield(item::spawn("katana"));
+    REQUIRE(you.primary_weapon().typeId() == itype_id("katana"));
+    you.martial_arts_data->set_style(matype_id("style_ninjutsu"), true);
+    you.martial_arts_data->ma_static_effects(you);
+    REQUIRE_FALSE(target.is_aware_of(you));
+    sounds::reset_sounds();
+    rng_set_engine_seed(1);
+
+    SECTION("the target is unaware") {
+        you.melee_attack(target, false);
+        CHECK(target.is_dead_state());
+    }
+
+    SECTION("the target remembers the attacker") {
+        target.remember_contact(you);
+        you.melee_attack(target, false);
+        CHECK_FALSE(target.is_dead_state());
+    }
+
+    CHECK(sounds::get_monster_sounds().first.empty());
+    CHECK_FALSE(bystander.is_aware_of(you));
 }
 
 namespace {

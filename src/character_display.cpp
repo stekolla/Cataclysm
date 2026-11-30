@@ -510,14 +510,18 @@ static void draw_stats_info(
             w_info, point(1, 3), col_temp, c_light_gray,
             string_format(_("Base night vision range: <color_white>%.1f</color>"),
                           vision::nv_range_from_per(you.get_per())));
-        print_colored_text(
-            w_info, point(1, 4), col_temp, c_light_gray,
-            string_format(_("Trap detection level: <color_white>%d</color>"), you.get_per()));
-        if (you.ranged_per_mod() > 0) {
-            print_colored_text(
-                w_info, point(1, 5), col_temp, c_light_gray,
-                string_format(_("Aiming penalty: <color_white>%+d</color>"), -you.ranged_per_mod()));
-        }
+        const auto trap_detection =
+            string_format(_("Trap detection level: <color_white>%d</color>"), you.get_per());
+        const auto aiming =
+            you.ranged_per_mod() > 0
+                ? string_format(_("Aiming penalty: <color_white>%+d</color>"), -you.ranged_per_mod())
+                : std::string();
+        trim_and_print(w_info, point(1, 4), getmaxx(w_info) - 2, c_light_gray,
+                       aiming.empty() ? trap_detection : trap_detection + "  " + aiming);
+        trim_and_print(
+            w_info, point(1, 5), getmaxx(w_info) - 2, c_light_gray,
+            _("Visibility: %d%%  On-foot noise: %d  Scent: %d"), you.visibility(),
+            you.footstep_volume(), you.emitted_scent());
     } else if (line == 4) {
         // NOLINTNEXTLINE(cata-use-named-point-constants)
         const int lines = fold_and_print(

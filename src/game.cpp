@@ -2177,10 +2177,9 @@ bool game::do_turn() {
     // No-scent debug mutation has to be processed here or else it takes time to start working
     {
         ZoneScopedN("do_turn_scent");
-        if (!u.has_active_bionic(bionic_id("bio_scent_mask"))
-            && !u.has_trait(trait_id("DEBUG_NOSCENT"))) {
-            scent.set(u.bub_pos(), u.scent, u.get_type_of_scent());
-            get_overmapbuffer(current_dimension_id_).set_scent(u.abs_omt_pos(), u.scent);
+        if (const auto emission = u.emitted_scent(); emission > 0) {
+            scent.set(u.bub_pos(), emission, u.get_type_of_scent());
+            get_overmapbuffer(current_dimension_id_).set_scent(u.abs_omt_pos(), emission);
         }
         scent.update(u.bub_pos(), m);
     }
@@ -7332,7 +7331,6 @@ bool game::npc_menu(npc& who, const bool& force) {
     } else if (choice == attack) {
         if (who.is_enemy() || query_yn(_("You may be attacked!  Proceed?"))) {
             avatar_action::melee_attack_while_handling_manual_combat_mode(u, who);
-            who.on_attacked(u);
         }
     } else if (choice == disarm) {
         if (who.is_enemy() || query_yn(_("You may be attacked!  Proceed?"))) {
@@ -9067,28 +9065,8 @@ bool game::walk_move(const tripoint_bub_ms& dest_loc, const bool via_ramp) {
     }
     if (!u.has_artifact_with(AEP_STEALTH)
         && !u.has_enchantment_flag(enchantment_flag_id("SILENT"))) {
-        int volume = u.is_stealthy() ? 40 : 60;
-        // Used to be a multiplier on tile distance, this approximates that
-        double noisemod = u.mutation_value("noise_modifier");
-        if (noisemod < 1) {
-            // Just in case someone goes below 0...
-            if (noisemod == 0) {
-                volume = 0;
-            } else if (noisemod > 0) {
-                volume -= (3.0 / noisemod);
-            }
-        } else {
-            volume += ((noisemod - 1) * 6.0);
-        }
-        volume += u.bonus_from_enchantments(volume, enchantment_value_id("NOISE"));
+        auto volume = u.footstep_volume();
         if (volume > 0) {
-            if (u.movement_mode_is(CMM_RUN)) {
-                volume += 10;
-            } else if (u.movement_mode_is(CMM_CROUCH)) {
-                volume -= 10;
-            } else if (u.movement_mode_is(CMM_PRONE)) {
-                volume -= 20;
-            }
             sound_event se;
             se.origin = dest_loc;
             se.category = sounds::sound_t::movement;
@@ -9116,12 +9094,12 @@ bool game::walk_move(const tripoint_bub_ms& dest_loc, const bool via_ramp) {
                         break;
                 }
                 if (mons->has_flag(MF_LOUDMOVES)) { volume += 10; }
-                se.volume = volume;
+                se.volume = std::max(0, volume);
                 se.description = mons->type->get_footsteps();
                 se.from_monster = true;
                 se.monfaction = mons->faction.id();
                 se.faction = faction_id("your_followers");
-                sounds::sound(se);
+                if (se.volume > 0) { sounds::sound(se); }
             } else {
                 se.volume = volume;
                 se.description = _("footsteps");

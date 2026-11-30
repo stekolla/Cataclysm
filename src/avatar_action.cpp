@@ -529,7 +529,6 @@ bool avatar_action::move(avatar& you, map& m, const tripoint_rel_ms& d) {
             }
 
             melee_attack_from_movement(you, critter);
-            if (critter.is_hallucination()) { critter.die(&you); }
             g->draw_hit_mon(dest_loc, critter, critter.is_dead());
             return false;
         } else if (critter.has_flag(MF_IMMOBILE) || critter.has_effect(effect_harnessed)
@@ -555,7 +554,6 @@ bool avatar_action::move(avatar& you, map& m, const tripoint_rel_ms& d) {
         }
 
         melee_attack_from_movement(you, np);
-        np.make_angry();
         return false;
     }
 

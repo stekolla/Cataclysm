@@ -951,7 +951,7 @@
     "id": "mocassins",
     "type": "ARMOR",
     "name": { "str": "pair of moccasins", "str_pl": "pairs of moccasins" },
-    "description": "Simple shoes made from animal pelts.",
+    "description": "Simple shoes made from animal pelts.  Their soft soles muffle footsteps.",
     "weight": "230 g",
     "volume": "500 ml",
     "price": "50 USD",
@@ -965,7 +965,8 @@
     "encumbrance": 2,
     "warmth": 20,
     "material_thickness": 2,
-    "flags": [ "VARSIZE", "WATERPROOF" ]
+    "flags": [ "VARSIZE", "WATERPROOF" ],
+    "relic_data": { "passive_effects": [ { "conditions": [ "WORN" ], "values": [ { "value": "NOISE", "add": -30 } ] } ] }
   },
   {
     "id": "motorbike_boots",

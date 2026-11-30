@@ -1,8 +1,12 @@
 
 #include "../src/map/map.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
+#include "character.h"
 #include "game.h"
 #include "map_helpers.h"
+#include "monster.h"
+#include "player_helpers.h"
 #include "scent_map.h"
 #include "state_helpers.h"
 #include "vehicle/veh_type.h"
@@ -169,6 +173,32 @@ TEST_CASE("scent_does_not_diffuse_through_walls", "[scent]") {
     CHECK(g->scent.get(origin + tripoint(2, 0, 0)) > 0);
     CHECK(g->scent.get(origin + tripoint(4, 0, 0)) == 0);
     CHECK(g->scent.get(origin + tripoint(0, -4, 0)) == 0);
+}
+
+/// A zombie can follow a usable scent gradient without identifying the creature that left it.
+TEST_CASE("stealth_scent_tracks_without_identifying_the_player", "[scent][stealth]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] {
+        g->scent.reset();
+        clear_all_state();
+    });
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    place_player_for_test(origin + tripoint_rel_ms(0, 3, 0));
+    auto& zombie = spawn_test_monster("mon_zombie", origin);
+    const auto trail = origin + tripoint_east;
+    g->scent.reset();
+
+    g->scent.set(origin, 5, scenttype_id("sc_human"));
+    g->scent.set(trail, 6, scenttype_id("sc_human"));
+    CHECK(zombie.scent_move() != trail);
+
+    g->scent.set(origin, 50, scenttype_id("sc_human"));
+    g->scent.set(trail, 75, scenttype_id("sc_human"));
+    CHECK(zombie.scent_move() == trail);
+    CHECK_FALSE(zombie.last_contact_position(get_player_character()).has_value());
+
+    g->scent.set(trail, 75, scenttype_id("sc_flower"));
+    CHECK(zombie.scent_move() != trail);
 }
 
 TEST_CASE("scent_matches_old", "[.]") {

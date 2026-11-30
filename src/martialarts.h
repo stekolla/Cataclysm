@@ -146,7 +146,8 @@ public:
     int weighting = 0; // how often this technique is used
 
     // conditional
-    bool downed_target = false;  // only works on downed enemies
+    bool downed_target = false; // only works on downed enemies
+    bool surprise_only = false;
     bool stunned_target = false; // only works on stunned enemies
     bool wall_adjacent = false;  // only works near a wall
     bool human_target = false;   // only works on humanoid enemies
@@ -308,6 +309,8 @@ public:
     std::vector<mabuff_id> onmiss_buffs;
     std::vector<mabuff_id> oncrit_buffs;
     std::vector<mabuff_id> onkill_buffs;
+    /// Damage modifiers evaluated for the opening strike only, never applied as effects.
+    std::vector<mabuff_id> surprise_buffs;
 
 public:
     LUA_TYPE_OPS(martialart, id);

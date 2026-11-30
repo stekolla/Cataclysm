@@ -1010,11 +1010,11 @@ int monster::print_info(const catacurses::window& w, int vStart, int vLines, int
     }
     mvwprintz(w, point(att_start, vStart), att.second, att.first);
 
-    const std::string senses_str =
-        sees(::get_avatar())
-            ? _("Can see to your current location")
-            : _("Can't see to your current location");
-    mvwprintz(w, point(column, ++vStart), sees(::get_avatar()) ? c_red : c_green, senses_str);
+    if (::get_avatar().sees(*this)) {
+        const auto aware = is_aware_of(::get_avatar());
+        mvwprintz(w, point(column, ++vStart), aware ? c_red : c_green,
+                  aware ? _("Aware of you") : _("Unaware of you"));
+    }
 
     const auto speed_desc = speed_description(speed_rating(), has_flag(MF_IMMOBILE));
     mvwprintz(w, point(column, ++vStart), speed_desc.second, speed_desc.first);
@@ -2166,6 +2166,8 @@ void monster::melee_attack(Creature& target, float accuracy) {
 
     if (!can_squeeze_to(target.bub_pos())) { return; }
 
+    remember_contact(target);
+    target.remember_contact(*this);
     int hitspread = target.deal_melee_attack(this, melee::melee_hit_range(accuracy));
     const bool attack_success = hitspread >= 0;
 

@@ -1313,6 +1313,7 @@
     "type": "technique",
     "id": "tec_ninjutsu_precise",
     "name": "Assassinate",
+    "surprise_only": true,
     "messages": [ "You attempt to slay %s in a single stroke", "<npcname> attempts to slay %s in a single stroke" ],
     "skill_requirements": [ { "name": "melee", "level": 5 } ],
     "unarmed_allowed": true,
