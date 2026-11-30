@@ -48,6 +48,7 @@
 #include "type_id.h"
 #include "ui/nearby_browser.h"
 #include "ui/zone_editor.h"
+#include "ui/zone_preview.h"
 #include "ui_manager.h"
 #include "uistate.h"
 #include "units_probability.h"
@@ -787,12 +788,12 @@ auto game::look_around_state::show(
     std::optional<tripoint_abs_ms> zone_start;
     std::optional<tripoint_abs_ms> zone_end;
     bool zone_cursor = true;
-    shared_ptr_fast<game::draw_callback_t> zone_cb = zone_editor::create_preview_callback({
+    auto zone_cb = make_shared_fast<game::draw_callback_t>(zone_editor::create_preview_callback({
         .zone_start = zone_start,
         .zone_end = zone_end,
         .zone_cursor = zone_cursor,
         .is_moving_zone = is_moving_zone,
-    });
+    }));
     session.add_draw_callback(zone_cb);
 
     active = true;
@@ -847,7 +848,7 @@ auto game::look_around_state::show(
 
             if (show_window && ui) { ui->mark_resize(); }
         } else if (action == "toggle_zone_overlay") {
-            g->toggle_zone_overlay();
+            zone_editor::toggle_overlay(*g);
         } else if (action == "LEVEL_UP" || action == "LEVEL_DOWN") {
 
             const int dz = (action == "LEVEL_UP" ? 1 : -1);

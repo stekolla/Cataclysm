@@ -43,6 +43,7 @@
 #include "string_utils.h"
 #include "translations.h"
 #include "ui.h"
+#include "ui/zone_editor.h"
 #include "units_mass.h"
 #include "units_temperature.h"
 #include "value_ptr.h"
@@ -554,7 +555,7 @@ void vehicle::autopilot_patrol_check() {
     if (mgr.has_near(zone_type_id("VEHICLE_PATROL"), abs_ms_location(), 60)) {
         enable_patrol();
     } else {
-        g->zones_manager();
+        zone_editor::show(*g);
     }
 }
 

@@ -17,6 +17,7 @@
 #include "pimpl.h"
 #include "point.h"
 #include "type_id.h"
+#include "ui/zone_editor.h"
 #include "zone_draw_options.h"
 
 #include <array>
@@ -60,6 +61,7 @@ static const std::string SAVE_EXTENSION_SHORTCUTS(".shortcuts");
 // The reference to the one and only game instance.
 class game;
 class nearby_browser_state;
+class zone_editor_state;
 
 extern std::unique_ptr<game> g;
 
@@ -673,11 +675,6 @@ public:
     bool check_zone(const zone_type_id& type, const tripoint_bub_ms& where) const;
     /** Checks whether or not there is a zone of particular type nearby */
     bool check_near_zone(const zone_type_id& type, const tripoint_bub_ms& where) const;
-    auto is_zone_overlay_enabled() const -> bool;
-    auto toggle_zone_overlay() -> void;
-    bool is_zones_manager_open() const;
-    bool is_zone_submap_grid_overlay_enabled() const;
-    void zones_manager();
 
     // Look at nearby terrain ';', or select zone points
     std::optional<tripoint_bub_ms> look_around(look_around_mode mode = LA_MODE_DEFAULT);
@@ -1232,7 +1229,11 @@ private:
     bool processing_npcs_ = false;
     /** Is this the first redraw since waiting (sleeping or activity) started */
     bool first_redraw_since_waiting_started = true;
-    class zone_editor_state;
+    friend auto zone_editor::show(game& session) -> void;
+    friend auto zone_editor::is_open(const game& session) -> bool;
+    friend auto zone_editor::overlay_enabled(const game& session) -> bool;
+    friend auto zone_editor::toggle_overlay(game& session) -> void;
+    friend auto zone_editor::submap_grid_enabled(const game& session) -> bool;
     pimpl<zone_editor_state> zone_editor_ui;
 
 

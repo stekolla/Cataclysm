@@ -167,7 +167,7 @@
 #include "ui.h"
 #include "ui/look_around.h"
 #include "ui/nearby_browser_state.h"
-#include "ui/zone_editor.h"
+#include "ui/zone_editor_state.h"
 #include "ui_manager.h"
 #include "uistate.h"
 #include "units.h"

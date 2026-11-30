@@ -87,6 +87,7 @@
 #include "type_id.h"
 #include "ui.h"
 #include "ui/nearby_browser.h"
+#include "ui/zone_editor.h"
 #include "ui_manager.h"
 #include "units.h"
 #include "utils/url.h"
@@ -2414,7 +2415,7 @@ bool game::handle_action() {
                 break;
 
             case ACTION_ZONES:
-                zones_manager();
+                zone_editor::show(*this);
                 break;
 
             case ACTION_LOOT:
@@ -3016,7 +3017,7 @@ bool game::handle_action() {
                 break;
 
             case ACTION_TOGGLE_ZONE_OVERLAY:
-                g->toggle_zone_overlay();
+                zone_editor::toggle_overlay(*g);
                 break;
 
             case ACTION_TOGGLE_HOUR_TIMER:

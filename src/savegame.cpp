@@ -35,7 +35,7 @@
 #include "stats_tracker.h"
 #include "string_id.h"
 #include "translations.h"
-#include "ui/zone_editor.h"
+#include "ui/zone_editor_state.h"
 #include "ui_manager.h"
 #include "weather/weather.h"
 #include "world_type.h"

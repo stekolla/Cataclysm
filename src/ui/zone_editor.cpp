@@ -1,5 +1,3 @@
-#include "ui/zone_editor.h"
-
 #include "avatar.h"
 #include "cached_options.h"
 #include "cata_utility.h"
@@ -8,6 +6,7 @@
 #include "coordinates.h"
 #include "cursesport.h"
 #include "faction.h"
+#include "game.h"
 #include "input.h"
 #include "line.h"
 #include "map/map.h"
@@ -20,6 +19,8 @@
 #include "translations.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/zone_editor_state.h"
+#include "ui/zone_preview.h"
 #include "ui_manager.h"
 #include "zone_draw_options.h"
 
@@ -31,15 +32,13 @@
 #include <utility>
 #include <vector>
 
-auto zone_editor::create_preview_callback(const preview_options& options)
-    -> shared_ptr_fast<game::draw_callback_t> {
+auto zone_editor::create_preview_callback(const preview_options& options) -> std::function<void()> {
     auto& zone_start = options.zone_start;
     auto& zone_end = options.zone_end;
     auto& zone_cursor = options.zone_cursor;
     auto point_generator = options.point_generator;
     const auto is_moving_zone = options.is_moving_zone;
-    return make_shared_fast<
-        game::draw_callback_t>([&, point_generator = std::move(point_generator), is_moving_zone]() {
+    return [&, point_generator = std::move(point_generator), is_moving_zone]() {
         if (zone_cursor) {
             if (is_moving_zone) {
                 // Use midpoint function? At least this works, but it's ugly.
@@ -85,7 +84,7 @@ auto zone_editor::create_preview_callback(const preview_options& options)
                 .points = std::move(points)};
             g->draw_zones(zone_options);
         }
-    });
+    };
 }
 
 namespace {
@@ -166,21 +165,24 @@ auto zones_manager_draw_borders(
 
 } // namespace
 
-auto game::is_zone_overlay_enabled() const -> bool { return zone_editor_ui->overlay_enabled; }
-
-auto game::toggle_zone_overlay() -> void {
-    zone_editor_ui->overlay_enabled = !zone_editor_ui->overlay_enabled;
+auto zone_editor::overlay_enabled(const game& session) -> bool {
+    return session.zone_editor_ui->overlay_enabled;
 }
 
-auto game::is_zones_manager_open() const -> bool { return zone_editor_ui->open; }
-
-auto game::is_zone_submap_grid_overlay_enabled() const -> bool {
-    return zone_editor_ui->submap_grid_enabled;
+auto zone_editor::toggle_overlay(game& session) -> void {
+    auto& enabled = session.zone_editor_ui->overlay_enabled;
+    enabled = !enabled;
 }
 
-auto game::zones_manager() -> void { zone_editor_ui->show(*this); }
+auto zone_editor::is_open(const game& session) -> bool { return session.zone_editor_ui->open; }
 
-auto game::zone_editor_state::show(game& session) -> void {
+auto zone_editor::submap_grid_enabled(const game& session) -> bool {
+    return session.zone_editor_ui->submap_grid_enabled;
+}
+
+auto zone_editor::show(game& session) -> void { session.zone_editor_ui->show(session); }
+
+auto zone_editor_state::show(game& session) -> void {
     auto& u = session.u;
     const auto stored_view_offset = u.view_offset;
 
@@ -314,12 +316,12 @@ auto game::zone_editor_state::show(game& session) -> void {
         }
         return std::vector<tripoint_bub_ms>();
     };
-    auto zone_cb = zone_editor::create_preview_callback({
+    auto zone_cb = make_shared_fast<game::draw_callback_t>(zone_editor::create_preview_callback({
         .zone_start = zone_start,
         .zone_end = zone_end,
         .zone_cursor = zone_cursor,
         .point_generator = zone_point_generator,
-    });
+    }));
     session.add_draw_callback(zone_cb);
 
     auto query_position = [&]() -> std::optional<std::pair<tripoint_abs_ms, tripoint_abs_ms>> {

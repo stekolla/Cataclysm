@@ -79,6 +79,7 @@
 #include "translations.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/zone_editor.h"
 #include "ui_manager.h"
 #include "uistate.h"
 #include "units.h"
@@ -1890,7 +1891,7 @@ void debug() {
             g->debug_submap_grid_overlay = !g->debug_submap_grid_overlay;
             break;
         case ACTION_TOGGLE_ZONE_OVERLAY:
-            g->toggle_zone_overlay();
+            zone_editor::toggle_overlay(*g);
             break;
         case DEBUG_HOUR_TIMER:
             g->toggle_debug_hour_timer();

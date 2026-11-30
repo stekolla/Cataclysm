@@ -72,6 +72,7 @@
 #    include "trap.h"
 #    include "travel/travel_destination.h"
 #    include "type_id.h"
+#    include "ui/zone_editor.h"
 #    include "utils/memory_stream.h"
 #    include "vehicle/veh_type.h"
 #    include "vehicle/vehicle.h"
@@ -2930,7 +2931,7 @@ void cata_tiles::draw(
 
     const bool iso_mode = tile_iso;
 
-    const bool show_zones_overlay = g->is_zone_overlay_enabled() && !iso_mode;
+    const bool show_zones_overlay = zone_editor::overlay_enabled(*g) && !iso_mode;
 
     struct zone_render_data {
         std::unordered_set<point_bub_ms> tiles;
@@ -4057,7 +4058,7 @@ void cata_tiles::draw(
 
     const bool draw_submap_grid =
         g->debug_submap_grid_overlay
-        || (g->is_zones_manager_open() && g->is_zone_submap_grid_overlay_enabled());
+        || (zone_editor::is_open(*g) && zone_editor::submap_grid_enabled(*g));
 
     if (draw_submap_grid && !iso_mode) {
         point_abs_sm sm_start = project_to<coords::sm>(
@@ -5783,7 +5784,7 @@ bool cata_tiles::draw_zone_mark(
     ZoneScoped;
     if (invisible[0]) { return false; }
 
-    if (!g->is_zones_manager_open()) { return false; }
+    if (!zone_editor::is_open(*g)) { return false; }
 
     const zone_manager& mgr = zone_manager::get_manager();
     const auto abs = bub_to_abs(p);
