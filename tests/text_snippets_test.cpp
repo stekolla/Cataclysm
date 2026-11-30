@@ -1,7 +1,7 @@
 #include "catch/catch.hpp"
 #include "text_snippets.h"
 
-TEST_CASE("random_snippet_with_small_seed", "[text_snippets][rng]") {
+TEST_CASE("random_snippet_with_small_seed", "[text_snippets][rng][data]") {
     const int seed_start = -10;
     const int seed_end = 10;
     int snip_change = 0;

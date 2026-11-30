@@ -22,7 +22,7 @@ auto load_list(const std::string& text) -> teleporter_list {
 /// inside the pocket dimension, the teleport fails, and the gate gets deactivated.
 /// Loads a save with one gate in "" and one in "pocket_a" at (1,2,0), and expects
 /// each to be found only in its own dimension, also after a save and load.
-TEST_CASE("translocator_gates_keep_their_dimension", "[magic][dimension]") {
+TEST_CASE("translocator_gates_keep_their_dimension", "[magic][dimension][unit]") {
     const auto pos = tripoint_abs_omt(1, 2, 0);
     const auto overworld = dimension_id();
     const auto pocket = dimension_id("pocket_a");

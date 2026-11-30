@@ -12,7 +12,7 @@
 
 namespace item_factory_test {
 
-TEST_CASE("load_tool_use_action", "[item_factory]") {
+TEST_CASE("load_tool_use_action", "[item_factory][data]") {
     std::ifstream file(TEST_ITEM_JSON_FILENAME, std::ios::binary);
     JsonIn jsin(file);
     JsonObject all_test_items(jsin.get_object());
@@ -127,7 +127,7 @@ TEST_CASE("load_tool_use_action", "[item_factory]") {
 /// Door examine and the activate menu look only for that action, so a crash axe (prying 2) could
 /// not pry (#10930). Walks every loaded item type with PRY >= 1, e.g. crash_axe, and expects the
 /// CROWBAR use.
-TEST_CASE("items_with_prying_quality_can_pry", "[item_factory]") {
+TEST_CASE("items_with_prying_quality_can_pry", "[item_factory][data]") {
     using namespace std::views;
     const auto pry = quality_id("PRY");
     const auto has_pry = [&](const itype* type) -> bool {

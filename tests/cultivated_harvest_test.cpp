@@ -64,7 +64,7 @@ TEST_CASE("drying_mushrooms_preserves_their_effects", "[farming][crafting][food]
     }
 }
 
-TEST_CASE("harvest_inheritance_is_configured_by_seed_json", "[farming]") {
+TEST_CASE("harvest_inheritance_is_configured_by_seed_json", "[farming][data]") {
     const auto seed_id = itype_id(GENERATE(
         "test_harvest_default", "test_harvest_flags", "test_harvest_poison", "test_harvest_both"));
     CAPTURE(seed_id);

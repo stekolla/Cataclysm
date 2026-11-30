@@ -103,7 +103,7 @@ TEST_CASE("generic_factory_repeated_invalidation", "[unit][generic_factory]") {
     }
 }
 
-TEST_CASE("generic_factory_common_null_ids", "[generic_factory]") {
+TEST_CASE("generic_factory_common_null_ids", "[generic_factory][data]") {
     CHECK(itype_id::NULL_ID().is_null());
     CHECK(itype_id::NULL_ID().is_valid());
 

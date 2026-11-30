@@ -2,7 +2,7 @@
 #include "mapgen/mapgen.h"
 #include "type_id.h"
 
-TEST_CASE("connects_to", "[mapgen][connects]") {
+TEST_CASE("connects_to", "[mapgen][connects][data]") {
     // connects_to returns true if a given oter connects to a given cardinal
     // compass direction, identified by an integer, clockwise from 0:North
 

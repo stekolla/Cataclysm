@@ -102,7 +102,7 @@ TEST_CASE("variant_type_for", "[unit][variant]") {
     CHECK(cata_variant_type_for<ter_id>() == cata_variant_type::ter_id);
 }
 
-TEST_CASE("variant_is_valid", "[variant]") {
+TEST_CASE("variant_is_valid", "[variant][data]") {
     // A string_id
     CHECK(cata_variant(mtype_id("mon_zombie")).is_valid());
     CHECK_FALSE(cata_variant(mtype_id("This is not a valid id")).is_valid());

@@ -12,7 +12,7 @@
 #    define TRANSLATE_TRANSLATION(msg) to_translation(msg).translated()
 #endif
 
-TEST_CASE("translations_sanity_test", "[translations][i18n]") {
+TEST_CASE("translations_sanity_test", "[translations][i18n][unit]") {
     const std::string test_string = "__untranslated_test_string__";
 
     CHECK(TRANSLATE_MACRO(test_string) == test_string);
@@ -20,7 +20,7 @@ TEST_CASE("translations_sanity_test", "[translations][i18n]") {
 }
 
 // English-only string wrappers must return the input unchanged.
-TEST_CASE("translations_macro_string_stability", "[translations][i18n]") {
+TEST_CASE("translations_macro_string_stability", "[translations][i18n][unit]") {
     std::vector<std::string> test_strings;
 
     SECTION("different input strings") {
@@ -41,7 +41,7 @@ TEST_CASE("translations_macro_string_stability", "[translations][i18n]") {
 }
 
 // The string wrapper must preserve the current input pointer when it returns that input.
-TEST_CASE("translations_macro_char_address", "[translations][i18n]") {
+TEST_CASE("translations_macro_char_address", "[translations][i18n][unit]") {
     SECTION("literal input address is preserved") {
         const char* test_string = "__untranslated_string1__";
         CHECK(TRANSLATE_MACRO(test_string) == test_string);
@@ -63,7 +63,7 @@ TEST_CASE("translations_macro_char_address", "[translations][i18n]") {
     }
 }
 
-TEST_CASE("translations_add_context", "[translations][i18n]") {
+TEST_CASE("translations_add_context", "[translations][i18n][unit]") {
     SECTION("if context is absent, set new context as translation's context") {
         translation orig = translation::to_translation("msg");
         translation exp = translation::to_translation("ctxt", "msg");

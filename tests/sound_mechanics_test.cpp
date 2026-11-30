@@ -22,7 +22,7 @@ struct sound_direction_case {
 };
 } // namespace
 
-TEST_CASE("sound_direction_index_matches_compass_directions", "[sound]") {
+TEST_CASE("sound_direction_index_matches_compass_directions", "[sound][unit]") {
     const auto source = tripoint_bub_ms(60, 60, 0);
     const auto cases = std::array<sound_direction_case, 12>{{
         {tripoint_bub_ms(50, 50, 0), SDI_NW, "northwest"},
@@ -49,7 +49,7 @@ TEST_CASE("sound_direction_index_matches_compass_directions", "[sound]") {
     CHECK(sounds::direction_index_to_sound_source(source, tripoint_bub_ms(60, 60, 1)) == SDI_UP);
 }
 
-TEST_CASE("sound_filter_key_distinguishes_noise_fear", "[sound]") {
+TEST_CASE("sound_filter_key_distinguishes_noise_fear", "[sound][unit]") {
     auto ignores_noise = sound_filter_key();
     auto fears_noise = ignores_noise;
     fears_noise.noise_fear = true;

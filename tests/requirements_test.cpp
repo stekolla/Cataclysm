@@ -9,7 +9,7 @@
 #include <string>
 #include <utility>
 
-TEST_CASE("No book grant a recipe at skill levels above autolearn", "[recipe]") {
+TEST_CASE("No book grant a recipe at skill levels above autolearn", "[recipe][data]") {
     for (const recipe* rec : recipe_dict.all_autolearn()) {
         // Booklearning requires only one skill - the primary one
         // If autolearn requires any other skill, booklearn is not 100% useless

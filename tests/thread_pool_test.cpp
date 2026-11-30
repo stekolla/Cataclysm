@@ -5,7 +5,7 @@
 #include <atomic>
 #include <stdexcept>
 
-TEST_CASE("nested_parallel_loops_complete_with_saturated_workers", "[thread_pool]") {
+TEST_CASE("nested_parallel_loops_complete_with_saturated_workers", "[thread_pool][data]") {
     const auto outer_count = std::max(2, static_cast<int>(get_thread_pool().num_workers()));
     const auto chunked = GENERATE(false, true);
     auto visits = std::atomic<int>{0};
@@ -26,7 +26,7 @@ namespace {
 
 } // namespace
 
-TEST_CASE("nested_parallel_loop_exceptions_reach_caller", "[thread_pool]") {
+TEST_CASE("nested_parallel_loop_exceptions_reach_caller", "[thread_pool][data]") {
     const auto chunked = GENERATE(false, true);
     CHECK_THROWS_WITH(
         parallel_for(0, 2,

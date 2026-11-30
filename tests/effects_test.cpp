@@ -77,7 +77,7 @@ TEST_CASE("Effect body part switching and inheritance on decay works as expected
     CHECK(dummy.has_effect(effect_test_juggling_l1, body_part_hand_l));
 }
 
-TEST_CASE("Effect enchantments with matching conditions are merged on load") {
+TEST_CASE("Effect enchantments with matching conditions are merged on load", "[data]") {
     // Enchantments raising different values still merge when their conditions match.
     REQUIRE(effect_test_merged_enchantments.is_valid());
 
@@ -101,7 +101,7 @@ TEST_CASE("Effect enchantments with matching conditions are merged on load") {
     }
 }
 
-TEST_CASE("Effect chances return top / bot where chance_bot is defined") {
+TEST_CASE("Effect chances return top / bot where chance_bot is defined", "[data]") {
     REQUIRE(effect_test_chance_bot_base.is_valid());
     REQUIRE(effect_test_chance_bot_scaling.is_valid());
     REQUIRE(effect_test_chance_bot_guaranteed.is_valid());

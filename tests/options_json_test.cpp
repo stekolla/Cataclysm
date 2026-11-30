@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <sstream>
 
-TEST_CASE("json_option_definitions_are_loaded", "[options][json]") {
+TEST_CASE("json_option_definitions_are_loaded", "[options][json][data]") {
     REQUIRE(get_options().has_option("LOADING_SCREEN_IMAGES"));
     CHECK(get_options().get_option("LOADING_SCREEN_IMAGES").getValue() == "true");
 
@@ -71,7 +71,7 @@ TEST_CASE("json_option_definitions_are_loaded", "[options][json]") {
     CHECK(world_end.getPage() == "world_default");
 }
 
-TEST_CASE("jsonized_options_keep_existing_saved_values", "[options][json]") {
+TEST_CASE("jsonized_options_keep_existing_saved_values", "[options][json][data]") {
     auto& default_character_name = get_options().get_option("DEF_CHAR_NAME");
     auto& sound_enabled = get_options().get_option("SOUND_ENABLED");
 

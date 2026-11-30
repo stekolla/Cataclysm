@@ -7,7 +7,7 @@
 
 // Test cases focused on item::type_name
 
-TEST_CASE("item name pluralization", "[item][type_name][plural]") {
+TEST_CASE("item name pluralization", "[item][type_name][plural][data]") {
     SECTION("singular and plural item names") {
 
         SECTION("plural is the same as singular") {
@@ -70,7 +70,7 @@ TEST_CASE("item name pluralization", "[item][type_name][plural]") {
     }
 }
 
-TEST_CASE("custom named item", "[item][type_name][named]") {
+TEST_CASE("custom named item", "[item][type_name][named][data]") {
     // Shop smart. Shop S-Mart.
     item& shotgun = *item::spawn_temporary("shotgun_410");
     shotgun.set_var("name", "Boomstick");
@@ -79,7 +79,7 @@ TEST_CASE("custom named item", "[item][type_name][named]") {
     CHECK(shotgun.type_name() == "Boomstick");
 }
 
-TEST_CASE("corpse item", "[item][type_name][corpse]") {
+TEST_CASE("corpse item", "[item][type_name][corpse][data]") {
     static const mtype_id mon_zombie("mon_zombie");
     static const mtype_id mon_chicken("mon_chicken");
 

@@ -7,7 +7,7 @@
 #include <thread>
 #include <vector>
 
-TEST_CASE("item arena cleanup tolerates concurrent destruction", "[arena]") {
+TEST_CASE("item arena cleanup tolerates concurrent destruction", "[arena][unit]") {
     constexpr auto worker_count = 8;
     constexpr auto items_per_worker = 5000;
 

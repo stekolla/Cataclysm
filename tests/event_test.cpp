@@ -28,7 +28,7 @@ struct test_subscriber: public event_subscriber {
     std::vector<cata::event> events;
 };
 
-TEST_CASE("send_event_through_bus", "[event]") {
+TEST_CASE("send_event_through_bus", "[event][data]") {
     event_bus bus;
     test_subscriber sub;
     bus.subscribe(&sub);
@@ -45,7 +45,7 @@ TEST_CASE("send_event_through_bus", "[event]") {
     CHECK(e.get<mtype_id>("victim_type") == mtype_id("zombie"));
 }
 
-TEST_CASE("destroy_bus_before_subscriber", "[event]") {
+TEST_CASE("destroy_bus_before_subscriber", "[event][data]") {
     test_subscriber sub;
     event_bus bus;
     bus.subscribe(&sub);
