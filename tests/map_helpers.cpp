@@ -171,6 +171,8 @@ auto move_player_out_of_the_way() -> void {
 
 auto move_player_vertically(int z_change, bool force) -> void { g->vertical_move(z_change, force); }
 
+auto apply_game_option_changes() -> void { g->on_options_changed(); }
+
 auto spawn_test_monster(const std::string& monster_type, const tripoint_bub_ms& start) -> monster& {
     monster* const added = g->place_critter_at(mtype_id(monster_type), start);
     REQUIRE(added);

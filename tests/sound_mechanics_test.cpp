@@ -2,7 +2,7 @@
 #include "avatar.h"
 #include "cata_utility.h"
 #include "catch/catch.hpp"
-#include "game.h"
+#include "map_helpers.h"
 #include "options_helpers.h"
 #include "sounds.h"
 #include "state_helpers.h"
@@ -119,14 +119,14 @@ TEST_CASE("sounds_keep_absolute_positions_when_reality_bubble_resizes", "[sound]
         you.setpos(original_position);
         {
             const auto initial_bubble = override_option("REALITY_BUBBLE_SIZE", "4");
-            g->on_options_changed();
+            apply_game_option_changes();
         }
         here.resize(MAPSIZE);
         here.load(original_map_origin, false);
         clear_all_state();
     });
     const auto larger_bubble = override_option("REALITY_BUBBLE_SIZE", "5");
-    g->on_options_changed();
+    apply_game_option_changes();
     you.setpos(map_local_to_abs(here, tripoint_bub_ms(72, 72, 0)));
     here.build_map_cache(0);
     sounds::reset_sounds();
@@ -168,7 +168,7 @@ TEST_CASE("sounds_keep_absolute_positions_when_reality_bubble_resizes", "[sound]
 
     {
         const auto smaller_bubble = override_option("REALITY_BUBBLE_SIZE", "3");
-        g->on_options_changed();
+        apply_game_option_changes();
         REQUIRE(here.getmapsize() == 9);
         REQUIRE(instances.size() == 1);
         REQUIRE(map_local_to_abs(here, instances.front().origin) == cached_absolute);
@@ -191,7 +191,7 @@ TEST_CASE("sounds_keep_absolute_positions_when_reality_bubble_resizes", "[sound]
              .from_monster = true});
     }
 
-    g->on_options_changed();
+    apply_game_option_changes();
     REQUIRE(here.getmapsize() == 13);
     here.batch_flood_fill_sounds();
     REQUIRE(instances.size() == retained_absolute.size() + 1);

@@ -17,6 +17,8 @@ void clear_npcs();
 void clear_fields(int zlevel);
 void clear_items(int zlevel);
 void clear_map();
+/// Apply option changes through the active game's production hook.
+auto apply_game_option_changes() -> void;
 void clear_overmap();
 void put_player_underground();
 auto move_player_out_of_the_way() -> void;
