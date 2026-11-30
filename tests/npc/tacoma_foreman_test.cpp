@@ -1,6 +1,7 @@
 #include "../../src/map/map.h"
 #include "../../src/overmap/overmapbuffer.h"
 #include "../catch/catch.hpp"
+#include "../dialogue_test_helpers.h"
 #include "../player_helpers.h"
 #include "../state_helpers.h"
 #include "avatar.h"
@@ -10,7 +11,6 @@
 #include "coordinates.h"
 #include "dialogue.h"
 #include "faction.h"
-#include "game.h"
 #include "item.h"
 #include "mission.h"
 #include "npc.h"
@@ -28,8 +28,8 @@ TEST_CASE("tacoma_lumbermill_discovery", "[npc][mission][dialogue]") {
     std::swap(player, previous_avatar);
     const auto restore_avatar = on_out_of_scope([&] { std::swap(player, previous_avatar); });
     clear_all_state();
-    player.setID(g->assign_npc_id(), true);
-    g->faction_manager_ptr->create_if_needed();
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    get_faction_manager().create_if_needed();
     auto foreman = npc();
     foreman.load_npc_template(string_id<npc_template>("ranch_foreman"));
     const auto cleanup = on_out_of_scope([&] {
@@ -107,8 +107,8 @@ TEST_CASE("tacoma_field_seed_delivery", "[npc][mission]") {
     const auto restore_avatar = on_out_of_scope([&] { std::swap(player, previous_avatar); });
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
-    player.setID(g->assign_npc_id(), true);
-    const auto giver = g->assign_npc_id();
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    const auto giver = dialogue_test_helpers::allocate_character_id();
     auto* job = mission::reserve_new(mission_type_id("MISSION_RANCH_FOREMAN_3"), giver);
     job->assign(player);
 
@@ -135,8 +135,8 @@ TEST_CASE("tacoma_clinic_opening_delivery", "[npc][mission][tacoma]") {
     const auto restore_avatar = on_out_of_scope([&] { std::swap(player, previous_avatar); });
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
-    player.setID(g->assign_npc_id(), true);
-    const auto giver = g->assign_npc_id();
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    const auto giver = dialogue_test_helpers::allocate_character_id();
     auto* job = mission::reserve_new(mission_type_id("MISSION_TACOMA_OPEN_CLINIC"), giver);
     job->assign(player);
 

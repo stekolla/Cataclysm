@@ -1,6 +1,7 @@
 #include "../../src/map/map.h"
 #include "../../src/overmap/overmapbuffer.h"
 #include "../catch/catch.hpp"
+#include "../dialogue_test_helpers.h"
 #include "../options_helpers.h"
 #include "../player_helpers.h"
 #include "../state_helpers.h"
@@ -10,7 +11,6 @@
 #include "character/bionic_surgery.h"
 #include "dialogue.h"
 #include "faction.h"
-#include "game.h"
 #include "item.h"
 #include "item_group.h"
 #include "itype.h"
@@ -129,8 +129,8 @@ TEST_CASE("helena_ward_recovery_and_rewards", "[integration][mission][hub_01]") 
     const auto restock_delay = override_option("RESTOCK_DELAY_MULT", "1.0");
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
-    player.setID(g->assign_npc_id(), true);
-    g->faction_manager_ptr->create_if_needed();
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    get_faction_manager().create_if_needed();
     auto& ward = spawn_npc(player.bub_pos() + point_rel_ms(5, 0), "hub_researcher_ward");
     auto* faction = ward.get_faction();
     REQUIRE(faction != nullptr);

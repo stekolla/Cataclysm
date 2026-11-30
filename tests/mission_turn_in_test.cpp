@@ -5,8 +5,8 @@
 #include "character_id.h"
 #include "coordinates.h"
 #include "dialogue.h"
+#include "dialogue_test_helpers.h"
 #include "faction.h"
-#include "game.h"
 #include "item.h"
 #include "mission.h"
 #include "npc.h"
@@ -30,15 +30,15 @@ TEST_CASE(
     const auto restore_avatar = on_out_of_scope([&] { std::swap(u, previous_avatar); });
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
-    u.setID(g->assign_npc_id(), true);
-    g->faction_manager_ptr->create_if_needed();
+    u.setID(dialogue_test_helpers::allocate_character_id(), true);
+    get_faction_manager().create_if_needed();
     auto giver = npc();
     auto* giver_faction = giver.get_faction();
     REQUIRE(giver_faction != nullptr);
     const auto restore_likes = restore_on_out_of_scope(giver_faction->likes_u);
     const auto restore_respect = restore_on_out_of_scope(giver_faction->respects_u);
     const auto restore_power = restore_on_out_of_scope(giver_faction->power);
-    giver.setID(g->assign_npc_id(), true);
+    giver.setID(dialogue_test_helpers::allocate_character_id(), true);
     auto d = dialogue();
     d.alpha = &u;
     d.beta = &giver;

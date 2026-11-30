@@ -1,4 +1,5 @@
 #include "../catch/catch.hpp"
+#include "../dialogue_test_helpers.h"
 #include "../player_helpers.h"
 #include "../state_helpers.h"
 #include "avatar.h"
@@ -8,7 +9,6 @@
 #include "coordinates.h"
 #include "dialogue.h"
 #include "faction.h"
-#include "game.h"
 #include "item.h"
 #include "mission.h"
 #include "npc.h"
@@ -24,8 +24,8 @@ TEST_CASE("cabin_chemist_mission_rewards", "[npc][mission][dialogue]") {
     const auto restore_avatar = on_out_of_scope([&] { std::swap(player, previous_avatar); });
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
-    player.setID(g->assign_npc_id(), true);
-    g->faction_manager_ptr->create_if_needed();
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    get_faction_manager().create_if_needed();
     auto& chemist = spawn_npc(player.bub_pos() + point(5, 0), "NPC_cabin_chemist");
     const auto& jobs = chemist.chatbin.missions;
     REQUIRE(jobs.size() == 1);
