@@ -1,12 +1,13 @@
 #include "../../src/map/map.h"
 #include "../catch/catch.hpp"
+#include "../dialogue_test_helpers.h"
+#include "../player_helpers.h"
 #include "../state_helpers.h"
 #include "avatar.h"
 #include "cata_utility.h"
 #include "coordinates.h"
 #include "dialogue.h"
 #include "faction.h"
-#include "game.h"
 #include "item.h"
 #include "mission.h"
 #include "npc.h"
@@ -102,12 +103,11 @@ TEST_CASE("miriam_cohen_living_contamination_turn_in", "[integration][mission][h
     const auto restore_player = on_out_of_scope([&] { std::swap(player, saved_player); });
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
-    player.setID(g->assign_npc_id(), true);
-    g->faction_manager_ptr->create_if_needed();
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    get_faction_manager().create_if_needed();
     const auto cohen_id = get_map().place_npc(
         player.bub_pos() + point_rel_ms(5, 0), string_id<npc_template>("hub_director_cohen"), true);
-    g->load_npcs();
-    auto* cohen = g->find_npc(cohen_id);
+    auto* cohen = load_npc_for_test(cohen_id);
     REQUIRE(cohen != nullptr);
     auto* hub_faction = cohen->get_faction();
     REQUIRE(hub_faction != nullptr);

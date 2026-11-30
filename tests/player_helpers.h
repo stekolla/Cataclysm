@@ -2,6 +2,7 @@
 #ifndef CATA_TESTS_PLAYER_HELPERS_H
 #    define CATA_TESTS_PLAYER_HELPERS_H
 
+#    include "character_id.h"
 #    include "coordinates.h"
 #    include "type_id.h"
 
@@ -18,6 +19,9 @@ void clear_avatar();
 void place_player_for_test(const tripoint_bub_ms& destination);
 void process_activity(player& dummy);
 
+auto load_npcs_for_test() -> void;
+auto reload_npcs_for_test() -> void;
+auto load_npc_for_test(character_id id) -> npc*;
 auto spawn_npc(const tripoint_bub_ms&, const std::string& npc_class) -> npc&;
 void give_and_activate_bionic(player& p, const bionic_id& bioid);
 

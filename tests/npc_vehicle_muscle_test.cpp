@@ -7,7 +7,6 @@
 #include "character_id.h"
 #include "coordinates.h"
 #include "faction.h"
-#include "game.h"
 #include "map_helpers.h"
 #include "npc.h"
 #include "npc_class.h"
@@ -29,9 +28,7 @@ static auto create_test_npc() -> npc& {
     const string_id<npc_template> test_guy("test_talker");
     const tripoint_bub_ms npc_pos(15, 15, 0);
     const character_id model_id = get_map().place_npc(npc_pos, test_guy);
-    g->load_npcs();
-
-    npc* model_npc = g->find_npc(model_id);
+    npc* model_npc = load_npc_for_test(model_id);
     REQUIRE(model_npc != nullptr);
 
     // Ensure NPC has working limbs

@@ -139,12 +139,19 @@ void process_activity(player& dummy) {
     } while (dummy.activity);
 }
 
+auto load_npcs_for_test() -> void { g->load_npcs(); }
+
+auto reload_npcs_for_test() -> void { g->reload_npcs(); }
+
+auto load_npc_for_test(character_id id) -> npc* {
+    load_npcs_for_test();
+    return g->find_npc(id);
+}
+
 auto spawn_npc(const tripoint_bub_ms& p, const std::string& npc_class) -> npc& {
     const string_id<npc_template> test_guy(npc_class);
     const character_id model_id = g->m.place_npc(p, test_guy, true);
-    g->load_npcs();
-
-    npc* guy = g->find_npc(model_id);
+    npc* guy = load_npc_for_test(model_id);
     REQUIRE(guy != nullptr);
     CHECK(!guy->in_vehicle);
     return *guy;

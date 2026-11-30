@@ -1,6 +1,7 @@
 #include "../../src/map/map.h"
 #include "../../src/overmap/overmapbuffer.h"
 #include "../catch/catch.hpp"
+#include "../dialogue_test_helpers.h"
 #include "../player_helpers.h"
 #include "../state_helpers.h"
 #include "avatar.h"
@@ -11,7 +12,6 @@
 #include "dialogue.h"
 #include "faction.h"
 #include "fluid_grid.h"
-#include "game.h"
 #include "item.h"
 #include "mission.h"
 #include "npc.h"
@@ -37,13 +37,12 @@ TEST_CASE("tacoma_crop_overseer_offers_independent_work", "[integration][npc][mi
         clear_all_state();
         fluid_grid::clear();
     });
-    player.setID(g->assign_npc_id(), true);
-    g->faction_manager_ptr->create_if_needed();
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    get_faction_manager().create_if_needed();
     const auto npc_id = get_map().place_npc(
         player.bub_pos() + point_rel_ms(1, 0), string_id<npc_template>("ranch_crop_overseer"),
         true);
-    g->load_npcs();
-    auto* overseer = g->find_npc(npc_id);
+    auto* overseer = load_npc_for_test(npc_id);
     REQUIRE(overseer != nullptr);
 
     auto d = dialogue();

@@ -1,6 +1,7 @@
 #include "../../src/map/map.h"
 #include "../../src/overmap/overmapbuffer.h"
 #include "../catch/catch.hpp"
+#include "../dialogue_test_helpers.h"
 #include "../player_helpers.h"
 #include "../state_helpers.h"
 #include "avatar.h"
@@ -10,7 +11,6 @@
 #include "coordinates.h"
 #include "dialogue.h"
 #include "faction.h"
-#include "game.h"
 #include "inventory.h"
 #include "item.h"
 #include "mission.h"
@@ -30,12 +30,11 @@ TEST_CASE("ruth_calder_completes_supply_missions", "[npc_talk][mission][quarterm
     const auto restore_avatar = on_out_of_scope([&] { std::swap(u, previous_avatar); });
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
-    u.setID(g->assign_npc_id(), true);
-    g->faction_manager_ptr->create_if_needed();
+    u.setID(dialogue_test_helpers::allocate_character_id(), true);
+    get_faction_manager().create_if_needed();
     const auto ruth_id = get_map().place_npc(
         u.bub_pos() + point(5, 0), string_id<npc_template>("evac_broker"), true);
-    g->load_npcs();
-    auto* ruth = g->find_npc(ruth_id);
+    auto* ruth = load_npc_for_test(ruth_id);
     REQUIRE(ruth != nullptr);
     auto d = dialogue();
     d.alpha = &u;
@@ -121,7 +120,7 @@ TEST_CASE("ruth_calder_quotes_and_transfers_bulk_food", "[npc_talk][quartermaste
         "jerky", "meat_smoked", "fish_smoked", "dry_veggy", "dry_fruit", "cooking_oil",
         "cooking_oil2", "cornmeal", "flour", "fruit_wine", "beer", "sugar", "salt", "vinegar"));
     CAPTURE(food.str());
-    g->faction_manager_ptr->create_if_needed();
+    get_faction_manager().create_if_needed();
     auto ruth = npc();
     ruth.set_fac(faction_id("free_merchants"));
     const auto cleanup = on_out_of_scope([&] { ruth.get_faction()->remove_member(ruth.getID()); });

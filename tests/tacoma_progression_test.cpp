@@ -8,9 +8,10 @@
 #include "character_id.h"
 #include "coordinates.h"
 #include "dialogue.h"
+#include "dialogue_test_helpers.h"
 #include "faction.h"
 #include "fluid_grid.h"
-#include "game.h"
+#include "game/creature_iteration.h"
 #include "inventory.h"
 #include "item.h"
 #include "mapgen/mapgen_constructor.h"
@@ -45,7 +46,7 @@ TEST_CASE("tacoma_first_visit_residents", "[npc][dialogue][mapgen][tacoma]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     disable_mapgen = false;
-    g->faction_manager_ptr->create_if_needed();
+    get_faction_manager().create_if_needed();
 
     struct resident {
         std::string_view name;
@@ -119,8 +120,8 @@ TEST_CASE("tacoma_bar_opening", "[npc][mission][tacoma]") {
         clear_all_state();
         fluid_grid::clear();
     });
-    player.setID(g->assign_npc_id(), true);
-    g->faction_manager_ptr->create_if_needed();
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    get_faction_manager().create_if_needed();
     auto& foreman = spawn_npc(player.bub_pos() + point(2, 0), "ranch_foreman");
     auto& overmap = ACTIVE_OVERMAP_BUFFER;
     const auto bar = player.abs_omt_pos();
@@ -158,8 +159,8 @@ TEST_CASE("tacoma_bar_opening", "[npc][mission][tacoma]") {
     CHECK(player.charges_of(merch) == 2);
     const auto find_bartenders = [] {
         auto bartenders = std::vector<npc*>();
-        g->load_npcs();
-        for (auto& resident : g->all_npcs()) {
+        load_npcs_for_test();
+        for (auto& resident : creature_iteration::all_npcs()) {
             if (resident.chatbin.first_topic == "TALK_RANCH_BARKEEP") {
                 bartenders.push_back(&resident);
             }
@@ -187,8 +188,8 @@ TEST_CASE("tacoma_scavenger_depot_introduction", "[npc][mission][tacoma]") {
     const auto restore_avatar = on_out_of_scope([&] { std::swap(player, previous_avatar); });
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
-    player.setID(g->assign_npc_id(), true);
-    g->faction_manager_ptr->create_if_needed();
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    get_faction_manager().create_if_needed();
     auto& boss = spawn_npc(player.bub_pos() + point(2, 0), "ranch_scavenger_1");
     const auto sewing_kit = itype_id("sewing_kit");
     auto& foreman = spawn_npc(player.bub_pos() + point(4, 0), "ranch_foreman");
@@ -290,8 +291,8 @@ TEST_CASE("tacoma_story_dialogue", "[npc][mission][tacoma]") {
     const auto restore_avatar = on_out_of_scope([&] { std::swap(player, previous_avatar); });
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
-    player.setID(g->assign_npc_id(), true);
-    g->faction_manager_ptr->create_if_needed();
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    get_faction_manager().create_if_needed();
     auto& overmap = ACTIVE_OVERMAP_BUFFER;
     const auto location = player.abs_omt_pos();
     const auto target = location + point_rel_omt(1, 0);

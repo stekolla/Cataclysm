@@ -3,7 +3,6 @@
 #include "catch/catch.hpp"
 #include "coordinates.h"
 #include "debug.h"
-#include "game.h"
 #include "item.h"
 #include "itype.h"
 #include "map/map.h"
@@ -48,7 +47,7 @@ TEST_CASE("npc_book_activity_safe_reference_cleanup", "[npc][safe_reference]") {
 
     // Unload NPCs — reload_npcs() calls unload_npcs() (clearing active_npc,
     // which destroys the NPC and releases its safe_reference) then load_npcs()
-    g->reload_npcs();
+    reload_npcs_for_test();
 
     const auto debug_msg = capture_debugmsg_during([]() { cleanup_references(); });
 

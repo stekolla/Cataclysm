@@ -1,5 +1,6 @@
 #include "../../src/overmap/overmapbuffer.h"
 #include "../catch/catch.hpp"
+#include "../dialogue_test_helpers.h"
 #include "../player_helpers.h"
 #include "../state_helpers.h"
 #include "avatar.h"
@@ -9,7 +10,7 @@
 #include "coordinates.h"
 #include "dialogue.h"
 #include "faction.h"
-#include "game.h"
+#include "game/creature_iteration.h"
 #include "item.h"
 #include "mission.h"
 #include "npc.h"
@@ -29,8 +30,8 @@ TEST_CASE("tacoma_nurse_projects", "[npc][mission][tacoma]") {
     const auto restore_avatar = on_out_of_scope([&] { std::swap(player, previous_avatar); });
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
-    player.setID(g->assign_npc_id(), true);
-    g->faction_manager_ptr->create_if_needed();
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    get_faction_manager().create_if_needed();
     auto& nurse = spawn_npc(player.bub_pos() + point(2, 0), "ranch_nurse_1");
     auto& overmap = ACTIVE_OVERMAP_BUFFER;
     const auto clinic = player.abs_omt_pos();
@@ -79,9 +80,9 @@ TEST_CASE("tacoma_nurse_projects", "[npc][mission][tacoma]") {
     complete("MISSION_TACOMA_RECRUIT_PHYSICIAN", "anesthetic_kit", 1);
     CHECK(player.charges_of(merch) == 24);
     CHECK(nurse.chatbin.missions.empty());
-    g->load_npcs();
+    load_npcs_for_test();
     auto doctors = 0;
-    for (auto& resident : g->all_npcs()) {
+    for (auto& resident : creature_iteration::all_npcs()) {
         if (resident.chatbin.first_topic == "TALK_RANCH_DOCTOR") { ++doctors; }
     }
     CHECK(doctors == 1);
