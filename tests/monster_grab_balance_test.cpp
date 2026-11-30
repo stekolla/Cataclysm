@@ -4,6 +4,7 @@
 #include "catch/catch.hpp"
 #include "creature.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "item.h"
 #include "map_helpers.h"
 #include "monster.h"
@@ -28,7 +29,7 @@
 
 TEST_CASE("Monster losing grabbing effect", "[player][melee][grab]") {
     clear_all_state();
-    avatar& dummy = g->u;
+    avatar& dummy = ::get_avatar();
     clear_character(dummy);
 
     // Four nearby spots
@@ -37,7 +38,7 @@ TEST_CASE("Monster losing grabbing effect", "[player][melee][grab]") {
     // Grabbed by a monster
     monster* zed = g->place_critter_at(mtype_id("debug_mon"), mon_pos);
 
-    REQUIRE(g->critter_at<monster>(mon_pos));
+    REQUIRE(::critter_at<monster>(mon_pos));
 
     // Get grabbed
     dummy.add_effect(efftype_id("grabbed"), 1_minutes);
@@ -79,7 +80,7 @@ TEST_CASE("Monster losing grabbing effect", "[player][melee][grab]") {
 
 TEST_CASE("Avatar drags manually grabbed monster while moving", "[player][melee][grab]") {
     clear_all_state();
-    avatar& dummy = g->u;
+    avatar& dummy = ::get_avatar();
     clear_character(dummy);
 
     const auto effect_grabbed = efftype_id("grabbed");
@@ -93,19 +94,19 @@ TEST_CASE("Avatar drags manually grabbed monster while moving", "[player][melee]
 
     REQUIRE(dummy.has_effect(effect_grabbing));
     REQUIRE(zed.has_effect(effect_grabbed));
-    REQUIRE(g->critter_at<monster>(monster_start) == &zed);
+    REQUIRE(::critter_at<monster>(monster_start) == &zed);
 
     const auto avatar_destination = avatar_start + tripoint_east;
     REQUIRE(g->walk_move(avatar_destination, false));
 
     CHECK(dummy.bub_pos() == avatar_destination);
     CHECK(zed.bub_pos() == avatar_start);
-    CHECK(g->critter_at<monster>(avatar_start) == &zed);
+    CHECK(::critter_at<monster>(avatar_start) == &zed);
 }
 
 TEST_CASE("Manually grabbed monster cannot walk away", "[player][melee][grab]") {
     clear_all_state();
-    avatar& dummy = g->u;
+    avatar& dummy = ::get_avatar();
     clear_character(dummy);
 
     const auto effect_grabbed = efftype_id("grabbed");
@@ -166,7 +167,7 @@ TEST_CASE(
 TEST_CASE("Crowd crush does not drain breath when disabled", "[player][melee][grab]") {
     const override_option crowd_crush("CROWD_CRUSH", "false");
     clear_all_state();
-    avatar& dummy = g->u;
+    avatar& dummy = ::get_avatar();
     clear_character(dummy);
 
     const auto effect_grabbed = efftype_id("grabbed");
@@ -189,7 +190,7 @@ TEST_CASE("Crowd crush does not drain breath when disabled", "[player][melee][gr
 TEST_CASE("Crowd crush drains breath while grabbed", "[player][melee][grab]") {
     const override_option crowd_crush("CROWD_CRUSH", "true");
     clear_all_state();
-    avatar& dummy = g->u;
+    avatar& dummy = ::get_avatar();
     clear_character(dummy);
 
     const auto effect_grabbed = efftype_id("grabbed");

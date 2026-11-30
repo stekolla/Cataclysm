@@ -20,6 +20,7 @@
 #include "effect.h"
 #include "fstream_utils.h"
 #include "game.h"
+#include "game/player_visibility.h"
 #include "game_constants.h"
 #include "game_ui.h"
 #include "input.h"
@@ -352,7 +353,7 @@ void overmap_ui::draw_overmap_chunk(
 
     for (int i = -(width / 2); i <= width - (width / 2) - 1; i++) {
         for (int j = -(height / 2); j <= height - (height / 2) - 1; j++) {
-            const tripoint_abs_omt omp(curs + point(i, j), g->get_levz());
+            const tripoint_abs_omt omp(curs + point(i, j), ::get_avatar().abs_pos().z());
             nc_color ter_color;
             std::string ter_sym;
             const bool seen = ACTIVE_OVERMAP_BUFFER.seen(omp);
@@ -428,13 +429,13 @@ void overmap_ui::draw_overmap_chunk(
         }
     }
     const int sight_points = player_character.overmap_sight_range(
-        g->light_level(player_character.bub_pos().z()));
+        ::player_map_light_level(player_character.bub_pos().z()));
     for (int i = -3; i <= 3; i++) {
         for (int j = -3; j <= 3; j++) {
             if (i > -3 && i < 3 && j > -3 && j < 3) {
                 continue; // only do hordes on the border, skip inner map
             }
-            const tripoint_abs_omt omp(curs + point(i, j), g->get_levz());
+            const tripoint_abs_omt omp(curs + point(i, j), ::get_avatar().abs_pos().z());
             int horde_size = ACTIVE_OVERMAP_BUFFER.get_horde_size(omp);
             if (horde_size >= HORDE_VISIBILITY_SIZE) {
                 if (ACTIVE_OVERMAP_BUFFER.seen(omp)
@@ -1140,7 +1141,7 @@ static void draw_time(const avatar& u, const catacurses::window& w) {
     // display time
     if (u.has_watch()) {
         mvwprintz(w, point(11, 0), c_light_gray, to_string_time_of_day(calendar::turn));
-    } else if (g->get_levz() >= 0) {
+    } else if (::get_avatar().abs_pos().z() >= 0) {
         wmove(w, point(11, 0));
         draw_time_graphic(w);
     } else {
@@ -1452,7 +1453,7 @@ static void draw_loc_labels(const avatar& u, const catacurses::window& w, bool m
     }
 
     // display weather
-    if (g->get_levz() < 0) {
+    if (::get_avatar().abs_pos().z() < 0) {
         // NOLINTNEXTLINE(cata-use-named-point-constants)
         mvwprintz(w, point(1, 2), c_light_gray, _("Sky  : Underground"));
     } else {
@@ -1476,7 +1477,7 @@ static void draw_loc_labels(const avatar& u, const catacurses::window& w, bool m
     if (u.has_watch()) {
         mvwprintz(w, point(1, 5), c_light_gray, _("Time : %s"),
                   to_string_time_of_day(calendar::turn));
-    } else if (g->get_levz() >= 0) {
+    } else if (::get_avatar().abs_pos().z() >= 0) {
         mvwprintz(w, point(1, 5), c_light_gray, _("Time : %s"), time_approx());
     } else {
         // NOLINTNEXTLINE(cata-text-style): the question mark does not end a sentence
@@ -1642,7 +1643,7 @@ static void draw_env_compact(avatar& u, const catacurses::window& w) {
         utf8_truncate(ACTIVE_OVERMAP_BUFFER.ter(u.abs_omt_pos())->get_name(), getmaxx(w) - 8));
     // weather
     const weather_manager& weather = get_weather();
-    if (g->get_levz() < 0) {
+    if (::get_avatar().abs_pos().z() < 0) {
         mvwprintz(w, point(8, 3), c_light_gray, _("Underground"));
     } else {
         mvwprintz(w, point(8, 3), get_weather().weather_id->color,
@@ -2062,7 +2063,7 @@ static void draw_location_classic(const avatar& u, const catacurses::window& w) 
 static void draw_weather_classic(avatar&, const catacurses::window& w) {
     werase(w);
 
-    if (g->get_levz() < 0) {
+    if (::get_avatar().abs_pos().z() < 0) {
         mvwprintz(w, point_zero, c_light_gray, _("Underground"));
     } else {
         mvwprintz(w, point_zero, c_light_gray, _("Weather :"));
@@ -2143,7 +2144,7 @@ static void draw_time_classic(const avatar& u, const catacurses::window& w) {
     // display time
     if (u.has_watch()) {
         mvwprintz(w, point(15, 0), c_light_gray, to_string_time_of_day(calendar::turn));
-    } else if (g->get_levz() >= 0) {
+    } else if (::get_avatar().abs_pos().z() >= 0) {
         wmove(w, point(15, 0));
         draw_time_graphic(w);
     } else {
@@ -2606,7 +2607,7 @@ void panel_manager::show_adm() {
     std::map<size_t, size_t> row_indices;
 
     g->show_panel_adm = true;
-    g->invalidate_main_ui_adaptor();
+    ::game_ui::invalidate_main_ui_adaptor();
 
     catacurses::window w;
 
@@ -2727,7 +2728,7 @@ void panel_manager::show_adm() {
                 for (size_t i = source_index; i != target_index; i += step_dir) {
                     std::swap(panels[i], panels[i + step_dir]);
                 }
-                g->invalidate_main_ui_adaptor();
+                ::game_ui::invalidate_main_ui_adaptor();
                 recalc = true;
             }
         } else if (!swapping && action == "MOVE_PANEL" && current_col == 2) {
@@ -2749,7 +2750,7 @@ void panel_manager::show_adm() {
             }
         } else if (!swapping && action == "TOGGLE_PANEL" && current_col == 0) {
             panels[row_indices[current_row]].toggle = !panels[row_indices[current_row]].toggle;
-            g->invalidate_main_ui_adaptor();
+            ::game_ui::invalidate_main_ui_adaptor();
         } else if (action == "QUIT") {
             exit = true;
             save();
@@ -2757,5 +2758,5 @@ void panel_manager::show_adm() {
     }
 
     g->show_panel_adm = false;
-    g->invalidate_main_ui_adaptor();
+    ::game_ui::invalidate_main_ui_adaptor();
 }

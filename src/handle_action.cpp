@@ -32,6 +32,7 @@
 #include "flag.h"
 #include "fstream_utils.h"
 #include "game.h" // IWYU pragma: associated
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "gates.h"
@@ -164,7 +165,7 @@ const flag_id flag_NO_GRAB("NO_GRAB");
 
 auto nearby_grabbed_creature(const avatar& you) -> Creature* {
     for (const auto& p : get_map().points_in_radius(you.bub_pos(), 1)) {
-        Creature* const target = g->critter_at<Creature>(p, true);
+        Creature* const target = ::critter_at<Creature>(p, true);
         if (target != nullptr && target != &you && target->has_effect(effect_grabbed)) {
             return target;
         }
@@ -329,7 +330,7 @@ static void generate_weather_anim_frame(const weather_type_id& wtype, weather_pr
         const lit_level lighting = visibility_cache[map_cache.idx(mapp.x(), mapp.y())];
 
         if (m.is_outside(mapp) && m.get_visibility(lighting, cache) == VIS_CLEAR
-            && !g->critter_at(mapp, true)) {
+            && !::critter_at(mapp, true)) {
             // Suppress if a critter is there
             wPrint.vdrops.emplace_back(iRand.x, iRand.y);
         }
@@ -531,7 +532,7 @@ input_context game::get_player_input(std::string& action) {
 }
 
 inline static void rcdrive(point_rel_ms d) {
-    player& u = g->u;
+    player& u = ::get_avatar();
     map& here = get_map();
     std::string car_location_string = u.get_value("remote_controlling");
 
@@ -593,7 +594,7 @@ inline static void rcdrive(point_rel_ms d) {
 
 static void pldrive(const tripoint_rel_veh& p) {
     if (!g->check_safe_mode_allowed()) { return; }
-    player& u = g->u;
+    player& u = ::get_avatar();
     vehicle* veh = g->remoteveh();
     bool remote = true;
     int part = -1;
@@ -650,7 +651,7 @@ static void pldrive(const tripoint_rel_veh& p) {
 inline static void pldrive(point_rel_veh d) { return pldrive(tripoint_rel_veh(d, 0)); }
 
 static void open() {
-    player& u = g->u;
+    player& u = ::get_avatar();
     const std::optional<tripoint_bub_ms> openp_ = choose_adjacent_highlight(
         _("Open where?"),
         pgettext("no door, gate, curtain, etc.", "There is nothing that can be opened nearby."),
@@ -697,7 +698,7 @@ static void close() {
             _("Close where?"),
             pgettext("no door, gate, etc.", "There is nothing that can be closed nearby."),
             ACTION_CLOSE, false)) {
-        doors::close_door(get_map(), g->u, *pnt);
+        doors::close_door(get_map(), ::get_avatar(), *pnt);
     }
 }
 
@@ -717,7 +718,7 @@ static auto jump() -> void {
 
 // Establish or release a grab on a vehicle
 static void grab() {
-    avatar& you = g->u;
+    avatar& you = ::get_avatar();
     map& here = get_map();
 
     if (release_grabbed_creature(you)) { return; }
@@ -745,7 +746,7 @@ static void grab() {
         you.grab(OBJECT_NONE);
         return;
     }
-    if (Creature* const target = g->critter_at<Creature>(grabp, false)) {
+    if (Creature* const target = ::critter_at<Creature>(grabp, false)) {
         grab_creature(you, *target);
     } else if (const auto target = vehicle_grab_target_at(here, grabp)) {
         if (!target->vp.vehicle().handle_potential_theft(get_avatar())) { return; }
@@ -768,7 +769,7 @@ static void grab() {
 }
 
 static void haul() {
-    player& u = g->u;
+    player& u = ::get_avatar();
     map& here = get_map();
 
     if (u.is_hauling()) {
@@ -789,7 +790,7 @@ static void haul() {
 }
 
 static void smash() {
-    player& u = g->u;
+    player& u = ::get_avatar();
     map& here = get_map();
     if (u.is_mounted()) {
         auto mons = u.mounted_creature.get();
@@ -898,7 +899,7 @@ static void smash() {
         return; // don't smash terrain if we've smashed a corpse
     }
 
-    vehicle* veh = veh_pointer_or_null(g->m.veh_at(smashp));
+    vehicle* veh = veh_pointer_or_null(::get_player_map().veh_at(smashp));
     if (veh != nullptr) {
         if (!veh->handle_potential_theft(get_avatar())) { return; }
     }
@@ -987,7 +988,7 @@ static void smash() {
 
 static int try_set_alarm() {
     uilist as_m;
-    const bool already_set = g->u.has_effect(effect_alarm_clock);
+    const bool already_set = ::get_avatar().has_effect(effect_alarm_clock);
 
     as_m.text =
         already_set ? _("You already have an alarm set.  What do you want to do?")
@@ -1053,7 +1054,7 @@ static auto parse_custom_wait_duration(const std::string& value) -> std::optiona
 static void wait() {
     std::map<int, time_duration> durations;
     uilist as_m;
-    player& u = g->u;
+    player& u = ::get_avatar();
     bool setting_alarm = false;
     map& here = get_map();
     const auto player_vehicle = here.veh_at(u.bub_pos());
@@ -1093,7 +1094,7 @@ static void wait() {
         for (int i = 1; i <= 9; ++i) { add_menu_item(i, '0' + i, "", i * 1_hours); }
 
     } else {
-        if (g->u.get_stamina() < g->u.get_stamina_max()) {
+        if (::get_avatar().get_stamina() < ::get_avatar().get_stamina_max()) {
             as_m.addentry(12, true, 'w', _("Wait until you catch your breath"));
             durations.emplace(12, 15_minutes); // to hide it from showing
         }
@@ -1112,7 +1113,7 @@ static void wait() {
         as_m.addentry(13, true, 'c', _("Custom input"));
     }
 
-    if (g->get_levz() >= 0 || has_watch) {
+    if (::get_avatar().abs_pos().z() >= 0 || has_watch) {
         const time_point last_midnight = calendar::turn - time_past_midnight(calendar::turn);
         const auto diurnal_time_before = [](const time_point& p) {
             // Either the given time is in the future (e.g. waiting for sunset while it's early
@@ -1264,7 +1265,8 @@ static void sleep() {
     time_duration try_sleep_dur = 24_hours;
     std::string deaf_text;
     // Infolink alarm is silent and works even if deaf
-    if (g->u.is_deaf() && !g->u.has_enchantment_flag(enchantment_flag_id("INTERNAL_ALARMCLOCK"))) {
+    if (::get_avatar().is_deaf()
+        && !::get_avatar().has_enchantment_flag(enchantment_flag_id("INTERNAL_ALARMCLOCK"))) {
         deaf_text = _("<color_c_red> (DEAF!)</color>");
     }
     if (u.has_alarm_clock()) {
@@ -1320,7 +1322,7 @@ static void loot() {
         MultiDissect = 16384
     };
 
-    player& u = g->u;
+    player& u = ::get_avatar();
     int flags = 0;
     auto& mgr = zone_manager::get_manager();
     const bool has_fertilizer = u.has_item_with_flag(flag_FERTILIZER);
@@ -1468,7 +1470,7 @@ static void loot() {
 }
 
 static void wear() {
-    avatar& u = g->u;
+    avatar& u = ::get_avatar();
     item* loc = game_menus::inv::wear(u);
 
     if (loc) {
@@ -1480,7 +1482,7 @@ static void wear() {
 }
 
 static void takeoff() {
-    avatar& u = g->u;
+    avatar& u = ::get_avatar();
     item* loc = game_menus::inv::take_off(u);
 
     if (loc) {
@@ -1492,7 +1494,7 @@ static void takeoff() {
 }
 
 static void read() {
-    avatar& u = g->u;
+    avatar& u = ::get_avatar();
     // Can read items from inventory or within one tile (including in vehicles)
     item* loc = game_menus::inv::read(u);
 
@@ -1525,7 +1527,7 @@ static void reach_attack(avatar& you) {
 }
 
 static void fire() {
-    avatar& u = g->u;
+    avatar& u = ::get_avatar();
     map& here = get_map();
 
     // Use vehicle turret or draw a pistol from a holster if unarmed
@@ -1621,7 +1623,7 @@ static void fire() {
 }
 
 static void open_movement_mode_menu() {
-    avatar& u = g->u;
+    avatar& u = ::get_avatar();
     uilist as_m;
 
     as_m.text = _("Change to which movement mode?");
@@ -1725,7 +1727,7 @@ auto try_cast_spell(player& u, spell& sp) -> bool {
 }
 
 auto cast_spell() -> void {
-    auto& u = g->u;
+    auto& u = ::get_avatar();
 
     auto spells = u.magic->spells();
 
@@ -1765,7 +1767,7 @@ auto cast_spell() -> void {
 }
 
 auto cast_last_spell() -> void {
-    auto& u = g->u;
+    auto& u = ::get_avatar();
 
     const auto last_cast_spell = u.magic->last_cast_spell();
     if (!last_cast_spell) {
@@ -2495,11 +2497,11 @@ bool game::handle_action() {
                 break;
 
             case ACTION_MEND:
-                avatar_action::mend(g->u, nullptr);
+                avatar_action::mend(::get_avatar(), nullptr);
                 break;
 
             case ACTION_THROW: {
-                avatar_action::plthrow(g->u, nullptr);
+                avatar_action::plthrow(::get_avatar(), nullptr);
                 break;
             }
 
@@ -2898,17 +2900,17 @@ bool game::handle_action() {
                 break;
 
             case ACTION_TOGGLE_THIEF_MODE:
-                if (g->u.get_value("THIEF_MODE") == "THIEF_ASK") {
+                if (::get_avatar().get_value("THIEF_MODE") == "THIEF_ASK") {
                     u.set_value("THIEF_MODE", "THIEF_HONEST");
                     u.set_value("THIEF_MODE_KEEP", "YES");
                     //~ Thief mode cycled between THIEF_ASK/THIEF_HONEST/THIEF_STEAL
                     add_msg(_("You will not pick up other peoples belongings."));
-                } else if (g->u.get_value("THIEF_MODE") == "THIEF_HONEST") {
+                } else if (::get_avatar().get_value("THIEF_MODE") == "THIEF_HONEST") {
                     u.set_value("THIEF_MODE", "THIEF_STEAL");
                     u.set_value("THIEF_MODE_KEEP", "YES");
                     //~ Thief mode cycled between THIEF_ASK/THIEF_HONEST/THIEF_STEAL
                     add_msg(_("You will pick up also those things that belong to others!"));
-                } else if (g->u.get_value("THIEF_MODE") == "THIEF_STEAL") {
+                } else if (::get_avatar().get_value("THIEF_MODE") == "THIEF_STEAL") {
                     u.set_value("THIEF_MODE", "THIEF_ASK");
                     u.set_value("THIEF_MODE_KEEP", "NO");
                     //~ Thief mode cycled between THIEF_ASK/THIEF_HONEST/THIEF_STEAL
@@ -2916,7 +2918,7 @@ bool game::handle_action() {
                 } else {
                     // ERROR
                     add_msg(_("THIEF_MODE CONTAINED BAD VALUE [ %s ]!"),
-                            g->u.get_value("THIEF_MODE"));
+                            ::get_avatar().get_value("THIEF_MODE"));
                 }
                 break;
 

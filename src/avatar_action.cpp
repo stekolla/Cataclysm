@@ -18,6 +18,7 @@
 #include "enums.h"
 #include "flag.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "gun_mode.h"
@@ -218,7 +219,7 @@ auto find_grabbed_creature(const avatar& you) -> Creature* {
     if (!you.has_effect(effect_grabbing)) { return nullptr; }
 
     for (const auto& p : get_map().points_in_radius(you.bub_pos(), 1)) {
-        Creature* const target = g->critter_at<Creature>(p, true);
+        Creature* const target = ::critter_at<Creature>(p, true);
         if (target != nullptr && target != &you && target->has_effect(effect_grabbed)) {
             return target;
         }
@@ -482,7 +483,7 @@ bool avatar_action::move(avatar& you, map& m, const tripoint_rel_ms& d) {
     // Are we displacing a monster?
 
     bool attacking = false;
-    if (g->critter_at(dest_loc)) { attacking = true; }
+    if (::critter_at(dest_loc)) { attacking = true; }
 
     const auto skip_pit_escape =
         pit_trap_helpers::skips_pit_escape_check(m.tr_at(you.bub_pos()), m.tr_at(dest_loc));
@@ -496,7 +497,7 @@ bool avatar_action::move(avatar& you, map& m, const tripoint_rel_ms& d) {
         return false;
     }
 
-    if (monster* const mon_ptr = g->critter_at<monster>(dest_loc, true)) {
+    if (monster* const mon_ptr = ::critter_at<monster>(dest_loc, true)) {
         monster& critter = *mon_ptr;
         // Additional checking to make sure we won't take a swing at friendly monsters.
         Character& u = get_player_character();
@@ -539,7 +540,7 @@ bool avatar_action::move(avatar& you, map& m, const tripoint_rel_ms& d) {
         // Successful displacing is handled (much) later
     }
     // If not a monster, maybe there's an NPC there
-    if (npc* const np_ = g->critter_at<npc>(dest_loc)) {
+    if (npc* const np_ = ::critter_at<npc>(dest_loc)) {
         npc& np = *np_;
         if (you.is_auto_moving()) {
             add_msg(_("NPC in the way, Auto-move canceled."));
@@ -1150,7 +1151,9 @@ void avatar_action::eat(avatar& you, item* loc) {
             add_msg(_("You leave the empty %s."), loc->tname());
         }
     }
-    if (g->u.get_value("THIEF_MODE_KEEP") != "YES") { g->u.set_value("THIEF_MODE", "THIEF_ASK"); }
+    if (::get_avatar().get_value("THIEF_MODE_KEEP") != "YES") {
+        ::get_avatar().set_value("THIEF_MODE", "THIEF_ASK");
+    }
 }
 
 void avatar_action::plthrow(

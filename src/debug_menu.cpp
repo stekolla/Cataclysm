@@ -26,9 +26,13 @@
 #include "faction.h"
 #include "filesystem.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
+#include "game/creature_queries.h"
 #include "game_constants.h"
 #include "game_info.h"
 #include "game_inventory.h"
+#include "game_ui.h"
 #include "input.h"
 #include "inventory.h"
 #include "item.h"
@@ -433,9 +437,9 @@ static int debug_menu_uilist(bool display_all_entries = true) {
 
 void teleport_short() {
     const std::optional<tripoint_bub_ms> where = look_around::show(*g, LA_MODE_3D);
-    if (!where || *where == g->u.bub_pos()) { return; }
+    if (!where || *where == ::get_avatar().bub_pos()) { return; }
     g->place_player(*where);
-    const auto new_pos = g->u.bub_pos();
+    const auto new_pos = ::get_avatar().bub_pos();
     add_msg(_("You teleport to point (%d,%d,%d)."), new_pos.x(), new_pos.y(), new_pos.z());
 }
 
@@ -463,12 +467,12 @@ void teleport_overmap(bool specific_coordinates) {
             _("Where is the desired overmap?"));
         if (!dir_) { return; }
         const auto offset = tripoint_rel_omt(OMAPX * dir_->x(), OMAPY * dir_->y(), dir_->z());
-        where = g->u.abs_omt_pos() + offset;
+        where = ::get_avatar().abs_omt_pos() + offset;
     }
 
     g->place_player_overmap(where);
 
-    const tripoint_abs_om new_pos = project_to<coords::om>(g->u.abs_omt_pos());
+    const tripoint_abs_om new_pos = project_to<coords::om>(::get_avatar().abs_omt_pos());
     add_msg(_("You teleport to overmap %s."), new_pos.to_string());
 }
 
@@ -526,7 +530,7 @@ void spawn_nested_mapgen() {
         const auto nested_offset = point_rel_ms(local_ms.x(), local_ms.y());
         (*ptr)->nest(md, nested_offset, 0);
         g->load_npcs();
-        get_map().invalidate_map_cache(g->get_levz());
+        get_map().invalidate_map_cache(::get_avatar().abs_pos().z());
     }
 }
 
@@ -535,8 +539,8 @@ static Character& pick_character(Character& preselected) {
     uilist charmenu;
     int charnum = 0;
     charmenu.addentry(charnum++, true, MENU_AUTOASSIGN, "%s", _("You"));
-    locations.emplace_back(g->u.bub_pos());
-    for (const npc& guy : g->all_npcs()) {
+    locations.emplace_back(::get_avatar().bub_pos());
+    for (const npc& guy : ::creature_iteration::all_npcs()) {
         charmenu.addentry(charnum++, true, MENU_AUTOASSIGN, guy.name);
         locations.emplace_back(guy.bub_pos());
     }
@@ -557,7 +561,7 @@ static Character& pick_character(Character& preselected) {
         return preselected;
     }
     const size_t index = charmenu.ret;
-    Character* c = g->critter_at<Character>(locations[index]);
+    Character* c = ::critter_at<Character>(locations[index]);
     return c != nullptr ? *c : preselected;
 }
 
@@ -755,7 +759,7 @@ void character_edit_menu(Character& c) {
             p.remove_primary_weapon();
             break;
         case edit_character::item_worn: {
-            item* loc = game_menus::inv::titled_menu(g->u, _("Make target equip"));
+            item* loc = game_menus::inv::titled_menu(::get_avatar(), _("Make target equip"));
             if (!loc) { break; }
             item& to_wear = *loc;
             if (to_wear.is_armor()) {
@@ -1145,7 +1149,7 @@ void character_edit_menu(Character& c) {
                         _("There are no spells to learn.  You must install a mod that adds some."));
             } else {
                 for (const spell_type& learn : spell_type::get_all()) {
-                    c.magic->learn_spell(&learn, g->u, true);
+                    c.magic->learn_spell(&learn, ::get_avatar(), true);
                 }
                 add_msg(
                     m_good,
@@ -1273,19 +1277,19 @@ void mission_debug::edit_player() {
     mmenu.text = _("Select mission to edit");
 
     add_header(mmenu, _("Active missions:"));
-    for (mission* m : g->u.active_missions) {
+    for (mission* m : ::get_avatar().active_missions) {
         mmenu.addentry(all_missions.size(), true, MENU_AUTOASSIGN, "%s", m->type->id.c_str());
         all_missions.emplace_back(m);
     }
 
     add_header(mmenu, _("Completed missions:"));
-    for (mission* m : g->u.completed_missions) {
+    for (mission* m : ::get_avatar().completed_missions) {
         mmenu.addentry(all_missions.size(), true, MENU_AUTOASSIGN, "%s", m->type->id.c_str());
         all_missions.emplace_back(m);
     }
 
     add_header(mmenu, _("Failed missions:"));
-    for (mission* m : g->u.failed_missions) {
+    for (mission* m : ::get_avatar().failed_missions) {
         mmenu.addentry(all_missions.size(), true, MENU_AUTOASSIGN, "%s", m->type->id.c_str());
         all_missions.emplace_back(m);
     }
@@ -1304,18 +1308,22 @@ static bool remove_from_vec(std::vector<mission*>& vec, mission* m) {
 }
 
 void mission_debug::remove_mission(mission& m) {
-    if (remove_from_vec(g->u.active_missions, &m)) { add_msg(_("Removing from active_missions")); }
-    if (remove_from_vec(g->u.completed_missions, &m)) {
+    if (remove_from_vec(::get_avatar().active_missions, &m)) {
+        add_msg(_("Removing from active_missions"));
+    }
+    if (remove_from_vec(::get_avatar().completed_missions, &m)) {
         add_msg(_("Removing from completed_missions"));
     }
-    if (remove_from_vec(g->u.failed_missions, &m)) { add_msg(_("Removing from failed_missions")); }
+    if (remove_from_vec(::get_avatar().failed_missions, &m)) {
+        add_msg(_("Removing from failed_missions"));
+    }
 
-    if (g->u.active_mission == &m) {
-        g->u.active_mission = nullptr;
+    if (::get_avatar().active_mission == &m) {
+        ::get_avatar().active_mission = nullptr;
         add_msg(_("Unsetting active mission"));
     }
 
-    const auto giver = g->find_npc(m.npc_id);
+    const auto giver = ::find_npc(m.npc_id);
     if (giver != nullptr) {
         if (remove_from_vec(giver->chatbin.missions_assigned, &m)) {
             add_msg(_("Removing from %s missions_assigned"), giver->name);
@@ -1378,7 +1386,7 @@ void benchmark(const int max_difference, bench_kind kind) {
         difference =
             std::chrono::duration_cast<std::chrono::milliseconds>(end_tick - start_tick).count();
         if (difference >= max_difference) { break; }
-        g->invalidate_main_ui_adaptor();
+        ::game_ui::invalidate_main_ui_adaptor();
         inp_mngr.pump_events();
         ui_manager::redraw_invalidated();
         if (kind == bench_kind::FPS) { refresh_display(); }
@@ -1422,7 +1430,7 @@ static std::optional<tripoint_range<tripoint_bub_ms>> select_area() {
     popup.on_top(true);
     popup.message("%s", _("Select first point."));
 
-    auto initial_pos = g->u.bub_pos();
+    auto initial_pos = ::get_avatar().bub_pos();
     const look_around_result first = look_around::
         show(*g, false, initial_pos, initial_pos, false, true, false, false,
              tripoint_bub_ms::zero(), LA_MODE_3D);
@@ -1442,8 +1450,8 @@ static std::optional<tripoint_range<tripoint_bub_ms>> select_area() {
 void debug() {
     bool debug_menu_has_hotkey = hotkey_for_action(ACTION_DEBUG, false) != -1;
     int action = debug_menu_uilist(debug_menu_has_hotkey);
-    avatar& u = g->u;
-    map& m = g->m;
+    avatar& u = ::get_avatar();
+    map& m = ::get_player_map();
     switch (action) {
         case DEBUG_WISH:
             debug_menu::wishitem(&u);
@@ -1486,7 +1494,7 @@ void debug() {
             std::string new_fac_id = "solo_";
             new_fac_id += temp->name;
             // create a new "lone wolf" faction for this one NPC
-            faction* new_solo_fac = g->faction_manager_ptr->add_new_faction(
+            faction* new_solo_fac = ::get_faction_manager().add_new_faction(
                 temp->name, faction_id(new_fac_id), faction_id("no_faction"));
             temp->set_fac(new_solo_fac ? new_solo_fac->id : faction_id("no_faction"));
             cata::run_hooks("on_creature_spawn", [&](sol::table& params) {
@@ -1527,14 +1535,17 @@ void debug() {
             s += _("Current turn: %d.\n%s\n");
             s += vgettext("%d creature exists.\n", "%d creatures exist.\n", g->num_creatures());
             popup_top(
-                s.c_str(), u.bub_pos().x(), g->u.bub_pos().y(), g->get_levx(), g->get_levy(),
-                get_overmapbuffer(get_avatar().get_dimension()).ter(g->u.abs_omt_pos())->get_name(),
+                s.c_str(), u.bub_pos().x(), ::get_avatar().bub_pos().y(), g->get_levx(),
+                g->get_levy(),
+                get_overmapbuffer(get_avatar().get_dimension())
+                    .ter(::get_avatar().abs_omt_pos())
+                    ->get_name(),
                 to_turns<int>(calendar::turn - calendar::turn_zero),
                 get_option<bool>("RANDOM_NPC")
                     ? _("NPCs are going to spawn.")
                     : _("NPCs are NOT going to spawn."),
                 g->num_creatures());
-            for (const npc& guy : g->all_npcs()) {
+            for (const npc& guy : ::creature_iteration::all_npcs()) {
                 auto t = guy.abs_sm_pos();
                 add_msg(m_info, _("%s: map ( %d:%d ) pos ( %d:%d )"), guy.name, t.x(), t.y(),
                         guy.bub_pos().x(), guy.bub_pos().y());
@@ -1547,7 +1558,7 @@ void debug() {
             if (get_option<bool>("STATS_THROUGH_KILLS")) {
                 add_msg(m_info, _("Kill xp: %d"), u.kill_xp());
             }
-            g->invalidate_main_ui_adaptor();
+            ::game_ui::invalidate_main_ui_adaptor();
             g->disp_NPCs();
             break;
         }
@@ -1556,7 +1567,7 @@ void debug() {
             if (!points_opt.has_value()) { break; }
 
             const tripoint_range<tripoint_bub_ms> points = points_opt.value();
-            std::vector<Creature*> creatures = g->get_creatures_if(
+            std::vector<Creature*> creatures = ::get_creatures_if(
                 [&points](const Creature& critter) -> bool {
                     return !critter.is_avatar() && critter.is_monster()
                         && points.is_point_inside(critter.bub_pos());
@@ -1583,7 +1594,7 @@ void debug() {
             if (!points_opt.has_value()) { break; }
 
             const tripoint_range<tripoint_bub_ms> points = points_opt.value();
-            std::vector<Creature*> creatures = g->get_creatures_if(
+            std::vector<Creature*> creatures = ::get_creatures_if(
                 [&points](const Creature& critter) -> bool {
                     return !critter.is_avatar() && points.is_point_inside(critter.bub_pos());
                 });
@@ -1593,7 +1604,7 @@ void debug() {
             g->cleanup_dead();
         } break;
         case DEBUG_KILL_NPCS:
-            for (npc& guy : g->all_npcs()) {
+            for (npc& guy : ::creature_iteration::all_npcs()) {
                 add_msg(_("%s's head implodes!"), guy.name);
                 guy.set_part_hp_cur(bodypart_id("head"), 0);
             }
@@ -1762,7 +1773,7 @@ void debug() {
         } break;
 
         case DEBUG_KILL_MONS: {
-            for (monster& critter : g->all_monsters()) {
+            for (monster& critter : ::creature_iteration::all_monsters()) {
                 // Use the normal death functions, useful for testing death
                 // and for getting a corpse.
                 critter.die(nullptr);
@@ -2062,7 +2073,7 @@ void debug() {
                     mx_map.load(where_omt);
                     MapExtras::apply_function(mx_str[mx_choice], mx_map, where_omt);
                     g->load_npcs();
-                    m.invalidate_map_cache(g->get_levz());
+                    m.invalidate_map_cache(::get_avatar().abs_pos().z());
                 }
             }
             break;
@@ -2075,7 +2086,7 @@ void debug() {
             break;
         case DEBUG_PRINT_FACTION_INFO: {
             int count = 0;
-            for (const auto& elem : g->faction_manager_ptr->all()) {
+            for (const auto& elem : ::get_faction_manager().all()) {
                 std::cout << std::to_string(count)
                           << " Faction_id key in factions map = " << elem.first.str() << '\n';
                 std::cout << std::to_string(count) << " Faction name associated with this id is "
@@ -2084,11 +2095,11 @@ void debug() {
                           << elem.second.id.str() << '\n';
                 count++;
             }
-            std::cout << "Player faction is " << g->u.get_faction()->id.str() << '\n';
+            std::cout << "Player faction is " << ::get_avatar().get_faction()->id.str() << '\n';
             break;
         }
         case DEBUG_PRINT_NPC_MAGIC: {
-            for (npc& guy : g->all_npcs()) {
+            for (npc& guy : ::creature_iteration::all_npcs()) {
                 const std::vector<spell_id> spells = guy.magic->spells();
                 if (spells.empty()) {
                     std::cout << guy.disp_name() << " does not know any spells." << '\n';
@@ -2165,7 +2176,7 @@ void debug() {
         }
 
         case DEBUG_VEHICLE_BATTERY_CHARGE: {
-            optional_vpart_position v_part_pos = g->m.veh_at(u.bub_pos());
+            optional_vpart_position v_part_pos = ::get_player_map().veh_at(u.bub_pos());
             if (!v_part_pos) {
                 add_msg(m_bad, _("There's no vehicle there."));
                 break;
@@ -2185,7 +2196,7 @@ void debug() {
             break;
         }
         case DEBUG_VEHICLE_EXPORT_JSON: {
-            const optional_vpart_position v_part_pos = g->m.veh_at(u.bub_pos());
+            const optional_vpart_position v_part_pos = ::get_player_map().veh_at(u.bub_pos());
             if (!v_part_pos) {
                 add_msg(m_bad, _("There's no vehicle there."));
                 break;
@@ -2227,7 +2238,7 @@ void debug() {
             break;
         }
     }
-    m.invalidate_map_cache(g->get_levz());
+    m.invalidate_map_cache(::get_avatar().abs_pos().z());
 }
 
 } // namespace debug_menu

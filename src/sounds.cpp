@@ -11,6 +11,8 @@
 #include "enums.h"
 #include "faction.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "item.h"
 #include "itype.h"
@@ -2420,7 +2422,7 @@ void sounds::process_sounds() {
     // Monsters just go to the loudest thing they hear, so we run through that here.
     // Monsters ignore movement sounds from their own faction, a bit omiscient but it simplifies
     // things.
-    for (monster& critter : g->all_monsters()) {
+    for (monster& critter : ::creature_iteration::all_monsters()) {
 
         // Monster is deaf, skip. We also skip hallucinations and monsters not loaded in.
         if (!critter.can_hear() || critter.is_hallucination() || !map.inbounds(critter.bub_pos())) {
@@ -2699,7 +2701,7 @@ void sounds::process_sounds_npc() {
     };
 
     // Now we work through all of our active NPCs.
-    for (npc& who : g->all_npcs()) {
+    for (npc& who : ::creature_iteration::all_npcs()) {
         // We only want NPCs who are simulated and inbounds to hear noises.
         if (who.is_simulated() && map.inbounds(who.bub_pos())) {
             bool is_deaf = who.is_deaf();
@@ -3254,7 +3256,7 @@ std::vector<tripoint_bub_ms> sounds::get_footstep_markers() {
     std::vector<tripoint_bub_ms> footsteps;
     footsteps.reserve(sound_markers.size());
     for (const auto& mark : sound_markers) {
-        if (!g->u.sees(mark.first)) { footsteps.push_back(mark.first); }
+        if (!::get_avatar().sees(mark.first)) { footsteps.push_back(mark.first); }
     }
     return footsteps;
 }
@@ -3662,7 +3664,7 @@ void sfx::generate_melee_sound(
     const tripoint_bub_ms& source, const tripoint_bub_ms& target, bool hit, bool targ_mon,
     const std::string& material) {
     if (test_mode) { return; }
-    const player* p = g->critter_at<npc>(source);
+    const player* p = ::critter_at<npc>(source);
     const int heard_volume = get_heard_volume(source, 80);
 
     skill_id weapon_skill;
@@ -3673,7 +3675,7 @@ void sfx::generate_melee_sound(
     int vol_targ;
     units::angle ang_targ;
     if (!p) {
-        p = &g->u;
+        p = &::get_avatar();
         // sound comes from the same place as the player is, calculation of angle wouldn't work
         ang_src = 0_degrees;
         vol_src = heard_volume;
@@ -4005,13 +4007,14 @@ void sfx::do_footstep() {
             start_sfx_timestamp = std::chrono::high_resolution_clock::now();
         };
 
-        auto veh_displayed_part = g->m.veh_at(g->u.bub_pos()).part_displayed();
+        auto veh_displayed_part =
+            ::get_player_map().veh_at(::get_avatar().bub_pos()).part_displayed();
 
         if (!veh_displayed_part && (water.contains(terrain))) {
             play_plmove_sound_variant("walk_water");
             return;
         }
-        if (!g->u.wearing_something_on(bodypart_id(bp_foot_l))) {
+        if (!::get_avatar().wearing_something_on(bodypart_id(bp_foot_l))) {
             play_plmove_sound_variant("walk_barefoot");
             return;
         }

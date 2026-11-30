@@ -23,6 +23,7 @@
 #include "enums.h"
 #include "fluid_grid.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "generic_factory.h"
 #include "hsv_color.h"
@@ -1678,7 +1679,7 @@ public:
         if (chosen_id.is_null()) { return; }
         character_id npc_id = dat.m.place_npc(point_omt_ms(x.get(), y.get()), chosen_id);
         if (dat.mission() && target) { dat.mission()->set_target_npc_id(npc_id); }
-        npc* p = g->find_npc(npc_id);
+        npc* p = ::find_npc(npc_id);
         if (p != nullptr) {
             for (const trait_id& new_trait : traits) { p->set_mutation(new_trait); }
         }

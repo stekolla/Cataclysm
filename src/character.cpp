@@ -40,7 +40,11 @@
 #include "flag.h"
 #include "fungal_effects.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
+#include "game/creature_queries.h"
 #include "game_constants.h"
+#include "game_ui.h"
 #include "int_id.h"
 #include "item_contents.h"
 #include "item_hauling.h"
@@ -456,7 +460,7 @@ static auto temp_equalizer(
     bp2.set_temp_cur(bp2.get_temp_cur() - diff);
 }
 
-Character& get_player_character() { return g->u; }
+Character& get_player_character() { return ::get_avatar(); }
 
 // *INDENT-OFF*
 Character::Character()
@@ -1201,7 +1205,7 @@ player_activity& Character::get_destination_activity() const { return *destinati
 
 void Character::mount_creature(monster& z) {
     const auto pnt = z.bub_pos();
-    shared_ptr_fast<monster> mons = g->shared_from(z);
+    shared_ptr_fast<monster> mons = ::shared_critter_from(z);
     if (mons == nullptr) {
         add_msg(m_debug, "mount_creature(): monster not found in critter_tracker");
         return;
@@ -1220,10 +1224,10 @@ void Character::mount_creature(monster& z) {
     mounted_creature = mons;
     mons->mounted_player = this;
     if (is_avatar()) {
-        if (g->u.is_hauling()) { g->u.stop_hauling(); }
-        if (g->u.get_grab_type() != OBJECT_NONE) {
+        if (::get_avatar().is_hauling()) { ::get_avatar().stop_hauling(); }
+        if (::get_avatar().get_grab_type() != OBJECT_NONE) {
             add_msg(m_warning, _("You let go of the grabbed object."));
-            g->u.grab(OBJECT_NONE);
+            ::get_avatar().grab(OBJECT_NONE);
         }
         g->place_player(pnt);
     } else {
@@ -1250,7 +1254,7 @@ bool Character::check_mount_will_move(const tripoint_bub_ms& dest_loc) {
     if (!is_mounted()) { return true; }
     if (mounted_creature->has_flag(MF_COMBAT_MOUNT)) { return true; }
     if (mounted_creature && mounted_creature->type->has_fear_trigger(mon_trigger::HOSTILE_CLOSE)) {
-        for (const monster& critter : g->all_monsters()) {
+        for (const monster& critter : ::creature_iteration::all_monsters()) {
             Attitude att = critter.attitude_to(*this);
             if (att == Attitude::A_HOSTILE && sees(critter)
                 && rl_dist(bub_pos(), critter.bub_pos()) <= 15
@@ -1280,7 +1284,7 @@ bool Character::check_mount_is_spooked() {
     if (mounted_creature && mounted_creature->type->has_fear_trigger(mon_trigger::HOSTILE_CLOSE)) {
         if (mounted_creature->has_flag(MF_COMBAT_MOUNT)) { return false; }
         const creature_size mount_size = mounted_creature->get_size();
-        for (const monster& critter : g->all_monsters()) {
+        for (const monster& critter : ::creature_iteration::all_monsters()) {
             double chance = 1.0;
             Attitude att = critter.attitude_to(*this);
             // actually too close now - horse might spook.
@@ -1378,7 +1382,7 @@ void Character::forced_dismount() {
             add_msg_if_player(m_bad, _("You hurt yourself!"));
             deal_damage(nullptr, hit, damage_instance(DT_BASH, damage));
             if (is_avatar()) {
-                g->memorial()
+                ::get_memorial_logger()
                     .add(pgettext("memorial_male", "Fell off a mount."),
                          pgettext("memorial_female", "Fell off a mount."));
             }
@@ -1389,13 +1393,14 @@ void Character::forced_dismount() {
         add_msg(m_debug, "Forced_dismount could not find a square to deposit player");
     }
     if (is_avatar()) {
-        if (g->u.get_grab_type() != OBJECT_NONE) {
+        if (::get_avatar().get_grab_type() != OBJECT_NONE) {
             add_msg(m_warning, _("You let go of the grabbed object."));
-            g->u.grab(OBJECT_NONE);
+            ::get_avatar().grab(OBJECT_NONE);
         }
         set_movement_mode(CMM_WALK);
-        if (g->u.is_auto_moving() || g->u.has_destination() || g->u.has_destination_activity()) {
-            g->u.clear_destination();
+        if (::get_avatar().is_auto_moving() || ::get_avatar().has_destination()
+            || ::get_avatar().has_destination_activity()) {
+            ::get_avatar().clear_destination();
         }
     }
     if (activity) { cancel_activity(); }
@@ -1420,9 +1425,9 @@ void Character::dismount() {
             && weapon.typeId() == critter->type->mech_weapon) {
             remove_item(weapon);
         }
-        if (is_avatar() && g->u.get_grab_type() != OBJECT_NONE) {
+        if (is_avatar() && ::get_avatar().get_grab_type() != OBJECT_NONE) {
             add_msg(m_warning, _("You let go of the grabbed object."));
-            g->u.grab(OBJECT_NONE);
+            ::get_avatar().grab(OBJECT_NONE);
         }
         critter->remove_effect(effect_ridden);
         critter->add_effect(effect_ai_waiting, 5_turns);
@@ -1624,7 +1629,7 @@ bool static try_remove_grab(Character& c) {
         }
     } else {
         for (auto&& dest : here.points_in_radius(c.bub_pos(), 1, 0)) {
-            const Creature* const grabber = g->critter_at<Creature>(dest);
+            const Creature* const grabber = ::critter_at<Creature>(dest);
             if (grabber != nullptr && grabber != &c && grabber->has_effect(effect_grabbing)) {
                 zed_number += grab_strength_from(*grabber);
             }
@@ -1646,7 +1651,7 @@ bool static try_remove_grab(Character& c) {
                 m_good, _("You break out of the grab!"), _("<npcname> breaks out of the grab!"));
             c.remove_effect(effect_grabbed);
             for (auto&& dest : here.points_in_radius(c.bub_pos(), 1, 0)) {
-                Creature* const grabber = g->critter_at<Creature>(dest);
+                Creature* const grabber = ::critter_at<Creature>(dest);
                 if (grabber != nullptr && grabber != &c && grabber->has_effect(effect_grabbing)) {
                     grabber->remove_effect(effect_grabbing);
                 }
@@ -2167,7 +2172,7 @@ void Character::conduct_blood_analysis() const {
     ctxt.register_action("HELP_KEYBINDINGS");
     bool stop = false;
     // Display new messages
-    g->invalidate_main_ui_adaptor();
+    ::game_ui::invalidate_main_ui_adaptor();
     while (!stop) {
         ui_manager::redraw();
         const std::string action = ctxt.handle_input();
@@ -3816,7 +3821,7 @@ void Character::practice(const skill_id& id, int amount, int cap, bool suppress_
         get_skill_level_object(id).train(amount);
         int newLevel = get_skill_level(id);
         if (newLevel > oldLevel) {
-            g->events().send<event_type::gains_skill_level>(getID(), id, newLevel);
+            ::get_event_bus().send<event_type::gains_skill_level>(getID(), id, newLevel);
             // Athletics (swimming) skill modifies encumbrance, so make sure encumbrance is updated.
             // No harm updating it for any skill level-up in general.
             reset_encumbrance();
@@ -3941,10 +3946,10 @@ void Character::do_skill_rust(const time_duration& duration) {
     // adjacent overmap tile (any z-level). Only evaluated if is_npc().
     const bool has_ally = [&]() -> bool {
         const tripoint_abs_omt self_omt = abs_omt_pos();
-        return !g->get_npcs_if([this, &self_omt](const npc& other) {
-                     return other.is_ally(*this)
-                         && rl_dist(other.abs_omt_pos().xy(), self_omt.xy()) <= 1;
-                 }).empty();
+        return !::get_npcs_if([this, &self_omt](const npc& other) {
+                    return other.is_ally(*this)
+                        && rl_dist(other.abs_omt_pos().xy(), self_omt.xy()) <= 1;
+                }).empty();
     }();
 
     for (std::pair<const skill_id, SkillLevel>& pair : *_skills) {
@@ -4539,28 +4544,28 @@ void Character::mod_int_bonus(int nint) {
 }
 
 void Character::mod_str_bonus(int nstr, bool force_on_tick) {
-    if (force_on_tick && g->u.in_skip_state
+    if (force_on_tick && ::get_avatar().in_skip_state
         && !action_time_scale::once_every_this_tick(activity_skip_stat_update_ticks)) {
         return;
     }
     mod_str_bonus(nstr);
 }
 void Character::mod_dex_bonus(int ndex, bool force_on_tick) {
-    if (force_on_tick && g->u.in_skip_state
+    if (force_on_tick && ::get_avatar().in_skip_state
         && !action_time_scale::once_every_this_tick(activity_skip_stat_update_ticks)) {
         return;
     }
     mod_dex_bonus(ndex);
 }
 void Character::mod_per_bonus(int nper, bool force_on_tick) {
-    if (force_on_tick && g->u.in_skip_state
+    if (force_on_tick && ::get_avatar().in_skip_state
         && !action_time_scale::once_every_this_tick(activity_skip_stat_update_ticks)) {
         return;
     }
     mod_per_bonus(nper);
 }
 void Character::mod_int_bonus(int nint, bool force_on_tick) {
-    if (force_on_tick && g->u.in_skip_state
+    if (force_on_tick && ::get_avatar().in_skip_state
         && !action_time_scale::once_every_this_tick(activity_skip_stat_update_ticks)) {
         return;
     }
@@ -5263,16 +5268,17 @@ void Character::check_needs_extremes() {
     // Check if we've overdosed... in any deadly way.
     if (get_stim() > 250) {
         add_msg_if_player(m_bad, _("You have a sudden heart attack!"));
-        g->events().send<event_type::dies_from_drug_overdose>(getID(), efftype_id());
+        ::get_event_bus().send<event_type::dies_from_drug_overdose>(getID(), efftype_id());
         set_part_hp_cur(bodypart_id("torso"), 0);
     } else if (get_stim() < -200 || get_painkiller() > 240) {
         add_msg_if_player(m_bad, _("Your breathing stops completely."));
-        g->events().send<event_type::dies_from_drug_overdose>(getID(), efftype_id());
+        ::get_event_bus().send<event_type::dies_from_drug_overdose>(getID(), efftype_id());
         set_part_hp_cur(bodypart_id("torso"), 0);
         // taking GHB greatly reduces the amount of stimulation needed to die
     } else if (get_effect_int(effect_took_antinarcoleptic) && get_stim() < -80) {
         add_msg_if_player(m_bad, _("Your breathing slows down to a stop."));
-        g->events().send<event_type::dies_from_drug_overdose>(getID(), effect_took_antinarcoleptic);
+        ::get_event_bus()
+            .send<event_type::dies_from_drug_overdose>(getID(), effect_took_antinarcoleptic);
         set_part_hp_cur(bodypart_id("torso"), 0);
     } else if (has_effect(effect_jetinjector) && get_effect_dur(effect_jetinjector) > 40_minutes) {
         if (!(has_trait(trait_NOPAIN))) {
@@ -5280,11 +5286,11 @@ void Character::check_needs_extremes() {
         } else {
             add_msg_if_player(_("Your heart spasms and stops."));
         }
-        g->events().send<event_type::dies_from_drug_overdose>(getID(), effect_jetinjector);
+        ::get_event_bus().send<event_type::dies_from_drug_overdose>(getID(), effect_jetinjector);
         set_part_hp_cur(bodypart_id("torso"), 0);
     } else if (get_effect_int(effect_drunk) > 4) {
         add_msg_if_player(m_bad, _("Your breathing slows down to a stop."));
-        g->events().send<event_type::dies_from_drug_overdose>(getID(), effect_drunk);
+        ::get_event_bus().send<event_type::dies_from_drug_overdose>(getID(), effect_drunk);
         set_part_hp_cur(bodypart_id("torso"), 0);
     }
 
@@ -5292,7 +5298,7 @@ void Character::check_needs_extremes() {
     if (is_player()) {
         if (get_stored_kcal() <= 0) {
             add_msg_if_player(m_bad, _("You have starved to death."));
-            g->events().send<event_type::dies_of_starvation>(getID());
+            ::get_event_bus().send<event_type::dies_of_starvation>(getID());
             set_part_hp_cur(bodypart_id("torso"), 0);
         } else if (action_time_scale::once_every_this_tick(6_hours)) {
             std::string category;
@@ -5317,7 +5323,7 @@ void Character::check_needs_extremes() {
     if (is_player() && get_thirst() >= thirst_levels::parched) {
         if (get_thirst() >= thirst_levels::dead) {
             add_msg_if_player(m_bad, _("You have died of dehydration."));
-            g->events().send<event_type::dies_of_thirst>(getID());
+            ::get_event_bus().send<event_type::dies_of_thirst>(getID());
             set_part_hp_cur(bodypart_id("torso"), 0);
         } else if (get_thirst() >= lerp(+thirst_levels::parched, +thirst_levels::dead, 0.333f)
                    && action_time_scale::once_every_this_tick(30_minutes)) {
@@ -5334,7 +5340,7 @@ void Character::check_needs_extremes() {
     if (get_fatigue() >= fatigue_levels::exhausted + 25 && !in_sleep_state()) {
         if (get_fatigue() >= fatigue_levels::massive) {
             add_msg_if_player(m_bad, _("Survivor sleep now."));
-            g->events().send<event_type::falls_asleep_from_exhaustion>(getID());
+            ::get_event_bus().send<event_type::falls_asleep_from_exhaustion>(getID());
             mod_fatigue(-10);
             fall_asleep();
         } else if (get_fatigue() >= 800 && action_time_scale::once_every_this_tick(30_minutes)) {
@@ -6053,7 +6059,7 @@ void Character::update_bodytemp(const map& m, const weather_manager& weather) {
         return;
     }
     auto& cache = skip_bodytemp_cache;
-    const auto skipping = this == &g->u && g->u.in_skip_state;
+    const auto skipping = this == &::get_avatar() && ::get_avatar().in_skip_state;
     if (skipping && cache.valid && cache.pos == abs_pos() && calendar::turn >= cache.computed_at
         && calendar::turn < cache.computed_at + activity_skip_stat_update_ticks) {
         equalize_temperature(*this);
@@ -6767,9 +6773,9 @@ int Character::visibility(bool, int) const {
     // if ( dark_clothing() && light check ...
     int stealth_modifier = std::floor(mutation_value("stealth_modifier"));
     int const crouching_bonus = 30;
-    if ((g->u.movement_mode_is(CMM_CROUCH))) { stealth_modifier += crouching_bonus; };
+    if ((::get_avatar().movement_mode_is(CMM_CROUCH))) { stealth_modifier += crouching_bonus; };
     int const prone_bonus = 50;
-    if (g->u.movement_mode_is(CMM_PRONE)) { stealth_modifier += prone_bonus; }
+    if (::get_avatar().movement_mode_is(CMM_PRONE)) { stealth_modifier += prone_bonus; }
     map& here = get_map();
     int const camo_modifier = 50;
     if (worn_with_flag(flag_NATURE_CAMO)
@@ -8039,7 +8045,7 @@ void Character::wake_up() {
     remove_effect(effect_lying_down);
     remove_effect(effect_alarm_clock);
     if (has_effect(effect_sleep)) {
-        g->events().send<event_type::character_wakes_up>(getID());
+        ::get_event_bus().send<event_type::character_wakes_up>(getID());
         remove_effect(effect_sleep);
         // Wake up might be called more than once per turn, but we only need to recalc after
         // removing sleep
@@ -8176,7 +8182,7 @@ void Character::signal_nemesis() {
 }
 
 void Character::vomit() {
-    g->events().send<event_type::throws_up>(getID());
+    ::get_event_bus().send<event_type::throws_up>(getID());
 
     map& here = get_map();
     if (get_effect_int(effect_fungus) >= 3) {
@@ -8475,7 +8481,7 @@ static void destroyed_armor_msg(
     const bool contents_ok = !container_only || holds_items;
     const bool should_show_popup = show_popup && weight_ok && volume_ok && contents_ok;
     if (who.is_avatar()) {
-        g->memorial().add(
+        ::get_memorial_logger().add(
             //~ %s is armor name
             pgettext("memorial_male", "Worn %s was completely destroyed."),
             pgettext("memorial_female", "Worn %s was completely destroyed."), pre_damage_name);
@@ -8613,7 +8619,7 @@ void Character::absorb_hit(const bodypart_id& bp, damage_instance& dam) {
             if (!destroy) { destroy = armor_absorb(elem, armor, bp); }
 
             if (destroy) {
-                if (g->u.sees(*this)) {
+                if (::get_avatar().sees(*this)) {
                     SCT.add(point(bub_pos().x(), bub_pos().y()), direction::NORTH,
                             remove_color_tags(pre_damage_name), m_neutral, _("destroyed"), m_info);
                 }
@@ -8829,7 +8835,7 @@ void Character::on_hit(
         as_player()->practice(skill_dodge, std::max(difficulty, 0), difficulty, true);
     }
 
-    bool u_see = g->u.sees(*this);
+    bool u_see = ::get_avatar().sees(*this);
     if (has_active_bionic(bio_shock) && get_power_level() >= bio_shock->power_trigger) {
         if (is_player()) {
             add_msg(m_good, _("Your electroshock unit shocks %s in mid-attack!"),
@@ -8971,8 +8977,8 @@ void Character::apply_damage(
 
     if (is_dead_state()) {
         // if the player killed himself, add it to the kill count list
-        if (!is_npc() && !get_killer() && source == g->u.as_character()) {
-            g->events().send<event_type::character_kills_character>(
+        if (!is_npc() && !get_killer() && source == ::get_avatar().as_character()) {
+            ::get_event_bus().send<event_type::character_kills_character>(
                 get_player_character().getID(), getID(), get_name());
         }
         set_killer(source);
@@ -9031,7 +9037,7 @@ dealt_damage_instance Character::deal_damage(
     int dam = dealt_dams.total_damage();
 
     // TODO: Pre or post blit hit tile onto "this"'s location here
-    if (dam > 0 && g->u.sees(bub_pos())) {
+    if (dam > 0 && ::get_avatar().sees(bub_pos())) {
         g->draw_hit_player(*this, dam);
 
         if (is_player() && source) {
@@ -9069,10 +9075,10 @@ dealt_damage_instance Character::deal_damage(
     }
 
     // Acid blood effects.
-    bool u_see = g->u.sees(*this);
+    bool u_see = ::get_avatar().sees(*this);
     int cut_dam = dealt_dams.type_damage(DT_CUT);
     if (source && has_trait(trait_ACIDBLOOD) && !one_in(3) && (dam >= 4 || cut_dam > 0)
-        && (rl_dist(g->u.bub_pos(), source->bub_pos()) <= 1)) {
+        && (rl_dist(::get_avatar().bub_pos(), source->bub_pos()) <= 1)) {
         if (is_player()) {
             add_msg(m_good, _("Your acidic blood splashes %s in mid-attack!"), source->disp_name());
         } else if (u_see) {
@@ -9184,7 +9190,7 @@ void Character::heal(const bodypart_id& healed, int dam) {
     const int cur_hp = get_part_hp_cur(healed);
     const int effective_heal = std::min(dam, max_hp - cur_hp);
     mod_part_hp_cur(healed, effective_heal);
-    g->events().send<event_type::character_heals_damage>(getID(), effective_heal);
+    ::get_event_bus().send<event_type::character_heals_damage>(getID(), effective_heal);
     if (cur_hp + dam >= max_hp) { remove_effect(effect_disabled, healed.id()); }
     // update morale in case healing reduced perceived pain
     morale->on_stat_change("perceived_pain", get_perceived_pain());
@@ -9204,7 +9210,7 @@ void Character::hurtall(int dam, Creature* source, bool disturb /*= true*/) {
         // Don't use apply_damage here or it will annoy the player with 6 queries
         const int dam_to_bodypart = std::min(dam, get_part_hp_cur(bp));
         mod_part_hp_cur(bp, -dam_to_bodypart);
-        g->events().send<event_type::character_takes_damage>(getID(), dam_to_bodypart);
+        ::get_event_bus().send<event_type::character_takes_damage>(getID(), dam_to_bodypart);
     }
 
     // Low pain: damage is spread all over the body, so not as painful as 6 hits in one part
@@ -9754,7 +9760,7 @@ void Character::fall_asleep() {
     if (has_active_mutation(trait_HIBERNATE)) {
         if (get_stored_kcal() > max_stored_kcal() * 0.9 && get_thirst() < thirst_levels::thirsty) {
             if (is_avatar()) {
-                g->memorial()
+                ::get_memorial_logger()
                     .add(pgettext("memorial_male", "Entered hibernation."),
                          pgettext("memorial_female", "Entered hibernation."));
             }
@@ -10540,7 +10546,7 @@ int Character::adjust_for_focus(int amount) const {
 
 std::set<tripoint_bub_ms> Character::get_legacy_path_avoid() const {
     std::set<tripoint_bub_ms> ret;
-    for (npc& guy : g->all_npcs()) {
+    for (npc& guy : ::creature_iteration::all_npcs()) {
         if (sees(guy)) { ret.insert(guy.bub_pos()); }
     }
 
@@ -10824,7 +10830,7 @@ bool Character::is_visible_in_range(const Creature& critter, const int range) co
 }
 
 std::vector<Creature*> Character::get_visible_creatures(const int range) const {
-    return g->get_creatures_if([this, range](const Creature& critter) -> bool {
+    return ::get_creatures_if([this, range](const Creature& critter) -> bool {
         return this != &critter && bub_pos() != critter.bub_pos() && // TODO: get rid of fake npcs
                                                                      // (pos() check)
                rl_dist(bub_pos(), critter.bub_pos()) <= range && sees(critter);
@@ -10832,7 +10838,7 @@ std::vector<Creature*> Character::get_visible_creatures(const int range) const {
 }
 
 std::vector<Creature*> Character::get_hostile_creatures(int range) const {
-    return g->get_creatures_if([this, range](const Creature& critter) -> bool {
+    return ::get_creatures_if([this, range](const Creature& critter) -> bool {
         // Fixes circular distance range for ranged attacks
         float dist_to_creature = std::round(rl_dist_exact(abs_pos(), critter.abs_pos()));
         return this != &critter && abs_pos() != critter.abs_pos() && // TODO: get rid of fake npcs
@@ -11383,7 +11389,7 @@ int Character::impact(const int force, const tripoint_bub_ms& p) {
     // control the impact as well
     const bool slam = p != bub_pos();
     std::string target_name = "a swarm of bugs";
-    Creature* critter = g->critter_at(p);
+    Creature* critter = ::critter_at(p);
     if (critter != this && critter != nullptr) {
         target_name = critter->disp_name();
         // Slamming into creatures and NPCs
@@ -11392,7 +11398,7 @@ int Character::impact(const int force, const tripoint_bub_ms& p) {
         // TODO: Modify based on something?
         mod = 1.0f;
         effective_force = force;
-    } else if (const optional_vpart_position vp = g->m.veh_at(p)) {
+    } else if (const optional_vpart_position vp = ::get_player_map().veh_at(p)) {
         // Slamming into vehicles
         // TODO: Integrate it with vehicle collision function somehow
         target_name = vp->vehicle().disp_name();
@@ -11410,17 +11416,17 @@ int Character::impact(const int force, const tripoint_bub_ms& p) {
         }
     } else {
         // Slamming into terrain/furniture
-        target_name = g->m.disp_name(p);
-        int hard_ground = g->m.ter(p)->is_diggable() ? 0 : 3;
+        target_name = ::get_player_map().disp_name(p);
+        int hard_ground = ::get_player_map().ter(p)->is_diggable() ? 0 : 3;
         armor_eff = 0.25f; // Not much
         // Get cut by stuff
         // This isn't impalement on metal wreckage, more like flying through a closed window
-        cut = g->m.has_flag(TFLAG_SHARP, p) ? 5 : 0;
+        cut = ::get_player_map().has_flag(TFLAG_SHARP, p) ? 5 : 0;
         effective_force = force + hard_ground;
         mod = slam ? 1.0f : fall_damage_mod();
-        if (g->m.has_furn(p)) {
+        if (::get_player_map().has_furn(p)) {
             // TODO: Make furniture matter
-        } else if (g->m.has_flag(TFLAG_SWIMMABLE, p)) {
+        } else if (::get_player_map().has_flag(TFLAG_SWIMMABLE, p)) {
             // TODO: Some formula of swimming
             effective_force /= 4;
         }
@@ -11511,12 +11517,12 @@ void Character::knock_back_to(const tripoint_bub_ms& to) {
         add_effect(effect_stunned, 2_turns);
         add_msg_player_or_npc(
             _("You bounce off a %s!"), _("<npcname> bounces off a %s!"),
-            g->m.obstacle_name(intervening));
+            ::get_player_map().obstacle_name(intervening));
         return;
     }
 
     // First, see if we hit a monster
-    if (monster* const critter = g->critter_at<monster>(to)) {
+    if (monster* const critter = ::critter_at<monster>(to)) {
         deal_damage(critter, bodypart_id("torso"),
                     damage_instance(DT_BASH, static_cast<float>(critter->type->size)));
         add_effect(effect_stunned, 1_turns);
@@ -11536,7 +11542,7 @@ void Character::knock_back_to(const tripoint_bub_ms& to) {
         return;
     }
 
-    if (npc* const np = g->critter_at<npc>(to)) {
+    if (npc* const np = ::critter_at<npc>(to)) {
         deal_damage(np, bodypart_id("torso"),
                     damage_instance(DT_BASH, static_cast<float>(np->get_size() + 1)));
         add_effect(effect_stunned, 1_turns);
@@ -11547,17 +11553,19 @@ void Character::knock_back_to(const tripoint_bub_ms& to) {
     }
 
     // If we're still in the function at this point, we're actually moving a tile!
-    if (g->m.has_flag("LIQUID", to) && g->m.has_flag(TFLAG_DEEP_WATER, to)) {
-        if (!is_npc()) { avatar_action::swim(g->m, g->u, to); }
+    if (::get_player_map().has_flag("LIQUID", to)
+        && ::get_player_map().has_flag(TFLAG_DEEP_WATER, to)) {
+        if (!is_npc()) { avatar_action::swim(::get_player_map(), ::get_avatar(), to); }
         // TODO: NPCs can't swim!
-    } else if (g->m.impassable(to)) { // Wait, it's a wall
+    } else if (::get_player_map().impassable(to)) { // Wait, it's a wall
 
         // It's some kind of wall.
         // TODO: who knocked us back? Maybe that creature should be the source of the damage?
         apply_damage(nullptr, bodypart_id("torso"), 3);
         add_effect(effect_stunned, 2_turns);
         add_msg_player_or_npc(
-            _("You bounce off a %s!"), _("<npcname> bounces off a %s!"), g->m.obstacle_name(to));
+            _("You bounce off a %s!"), _("<npcname> bounces off a %s!"),
+            ::get_player_map().obstacle_name(to));
 
     } else { // It's no wall
         setpos(to);

@@ -4,6 +4,7 @@
 #include "filesystem.h"
 #include "fstream_utils.h"
 #include "game.h"
+#include "game/active_world.h"
 #include "path_info.h"
 #include "point.h"
 #include "world.h"
@@ -31,8 +32,8 @@ TEST_CASE("graveyarddir_returns_user_dir_graveyard", "[graveyard]") {
 }
 
 TEST_CASE("move_save_to_graveyard_moves_character_files", "[graveyard]") {
-    const std::string save_dir = g->get_active_world()->info->folder_path() + "/";
-    const std::string prefix = base64_encode(g->u.get_save_id()) + ".";
+    const std::string save_dir = get_active_world()->info->folder_path() + "/";
+    const std::string prefix = base64_encode(::get_avatar().get_save_id()) + ".";
     const std::string graveyard_dir = PATH_INFO::graveyarddir();
     const std::string dirname = "test_char_" + get_pid_string();
     const std::string dest_dir = graveyard_dir + dirname + "/";
@@ -62,8 +63,8 @@ TEST_CASE("move_save_to_graveyard_moves_character_files", "[graveyard]") {
 }
 
 TEST_CASE("move_save_to_graveyard_ignores_unrelated_files", "[graveyard]") {
-    const std::string save_dir = g->get_active_world()->info->folder_path() + "/";
-    const std::string prefix = base64_encode(g->u.get_save_id()) + ".";
+    const std::string save_dir = get_active_world()->info->folder_path() + "/";
+    const std::string prefix = base64_encode(::get_avatar().get_save_id()) + ".";
     const std::string graveyard_dir = PATH_INFO::graveyarddir();
     const std::string dirname = "test_unrelated_" + get_pid_string();
     const std::string dest_dir = graveyard_dir + dirname + "/";
@@ -89,8 +90,8 @@ TEST_CASE("move_save_to_graveyard_ignores_unrelated_files", "[graveyard]") {
 }
 
 TEST_CASE("move_save_to_graveyard_creates_directories", "[graveyard]") {
-    const std::string save_dir = g->get_active_world()->info->folder_path() + "/";
-    const std::string prefix = base64_encode(g->u.get_save_id()) + ".";
+    const std::string save_dir = get_active_world()->info->folder_path() + "/";
+    const std::string prefix = base64_encode(::get_avatar().get_save_id()) + ".";
     const std::string graveyard_dir = PATH_INFO::graveyarddir();
     const std::string dirname = "test_mkdir_" + get_pid_string();
     const std::string dest_dir = graveyard_dir + dirname + "/";
@@ -118,12 +119,12 @@ TEST_CASE("move_save_to_graveyard_creates_directories", "[graveyard]") {
 // reproduces the scenario by opening the player db through a normal write, then
 // immediately calling move_save_to_graveyard.
 TEST_CASE("move_save_to_graveyard_with_open_player_db", "[graveyard]") {
-    world* w = g->get_active_world();
+    world* w = get_active_world();
     // Player db only exists in V2 saves; assert rather than silently pass on V1.
     REQUIRE(w->info->world_save_format == save_format::V2_COMPRESSED_SQLITE3);
 
     const std::string save_dir = w->info->folder_path() + "/";
-    const std::string prefix = base64_encode(g->u.get_save_id()) + ".";
+    const std::string prefix = base64_encode(::get_avatar().get_save_id()) + ".";
     const std::string graveyard_dir = PATH_INFO::graveyarddir();
     const std::string dirname = "test_open_db_" + get_pid_string();
     const std::string dest_dir = graveyard_dir + dirname + "/";

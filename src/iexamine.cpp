@@ -59,6 +59,9 @@
 #include "fluid_grid.h"
 #include "fungal_effects.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
+#include "game/creature_queries.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "handle_liquid.h"
@@ -516,7 +519,7 @@ void iexamine::translocator(player&, const tripoint_bub_ms& examp) {
     };
     const bool activated = player_character.translocators->knows_translocator(loc);
     if (!activated) {
-        g->u.translocators->activate_teleporter(loc);
+        ::get_avatar().translocators->activate_teleporter(loc);
         add_msg(m_info, _("Translocator gate active."));
     } else {
         const int choice =
@@ -526,7 +529,7 @@ void iexamine::translocator(player&, const tripoint_bub_ms& examp) {
             player_character.invoke_item(vtm);
         } else if (choice == 1) {
             if (query_yn(_("Deactivate this Translocator?"))) {
-                g->u.translocators->deactivate_teleporter(loc);
+                ::get_avatar().translocators->deactivate_teleporter(loc);
             }
         } else {
             add_msg(_("Never mind."));
@@ -1160,7 +1163,7 @@ void iexamine::cardreader(player& p, const tripoint_bub_ms& examp) {
                 }
             }
         }
-        for (monster& critter : g->all_monsters()) {
+        for (monster& critter : ::creature_iteration::all_monsters()) {
             // Check 1) same overmap coords, 2) turret, 3) hostile
             if (project_to<coords::omt>(critter.abs_pos())
                     == project_to<coords::omt>(bub_to_abs(examp))
@@ -1258,7 +1261,7 @@ void iexamine::cardreader_foodplace(player& p, const tripoint_bub_ms& examp) {
 }
 
 void iexamine::intercom(player& p, const tripoint_bub_ms& examp) {
-    const std::vector<npc*> intercom_npcs = g->get_npcs_if([examp](const npc& guy) {
+    const std::vector<npc*> intercom_npcs = ::get_npcs_if([examp](const npc& guy) {
         return guy.myclass == npc_class_id("NC_ROBOFAC_INTERCOM")
             && rl_dist(guy.bub_pos(), examp) < 10;
     });
@@ -1283,7 +1286,7 @@ void iexamine::rubble(player& p, const tripoint_bub_ms& examp) {
         return;
     }
     map& here = get_map();
-    if ((here.veh_at(examp) || !here.tr_at(examp).is_null() || g->critter_at(examp) != nullptr)
+    if ((here.veh_at(examp) || !here.tr_at(examp).is_null() || ::critter_at(examp) != nullptr)
         && !query_yn(_("Clear up that %s?"), here.furnname(examp))) {
         return;
     }
@@ -1329,7 +1332,7 @@ void iexamine::chainfence(player& p, const tripoint_bub_ms& examp) {
         if (g->slip_down()) { return; }
         p.moves += climb * 10;
         sfx::play_variant_sound(
-            "plmove", "clear_obstacle", sfx::get_heard_volume(g->u.bub_pos(), 60));
+            "plmove", "clear_obstacle", sfx::get_heard_volume(::get_avatar().bub_pos(), 60));
     }
     if (p.in_vehicle) { here.unboard_vehicle(p.bub_pos()); }
     p.setpos(examp);
@@ -1817,7 +1820,9 @@ void iexamine::fault(player&, const tripoint_bub_ms&) {
  */
 void iexamine::notify(player&, const tripoint_bub_ms& pos) {
     std::string message =
-        g->m.has_furn(pos) ? g->m.furn(pos).obj().message : g->m.ter(pos).obj().message;
+        ::get_player_map().has_furn(pos)
+            ? ::get_player_map().furn(pos).obj().message
+            : ::get_player_map().ter(pos).obj().message;
     if (!message.empty()) { popup(_(message)); }
 }
 
@@ -1828,17 +1833,18 @@ void iexamine::notify(player&, const tripoint_bub_ms& pos) {
 void iexamine::transform(player& p, const tripoint_bub_ms& pos) {
     std::string message;
     std::string prompt;
-    const bool has_lootable_items = !g->m.i_at(pos).empty();
-    const bool furn_is_deployed = !g->m.furn(pos).obj().deployed_item.is_empty();
+    const bool has_lootable_items = !::get_player_map().i_at(pos).empty();
+    const bool furn_is_deployed = !::get_player_map().furn(pos).obj().deployed_item.is_empty();
     const bool can_climb =
-        g->m.has_flag(flag_CLIMBABLE, pos) || g->m.has_flag(flag_CLIMB_SIMPLE, pos);
+        ::get_player_map().has_flag(flag_CLIMBABLE, pos)
+        || ::get_player_map().has_flag(flag_CLIMB_SIMPLE, pos);
 
-    if (g->m.has_furn(pos)) {
-        message = g->m.furn(pos).obj().message;
-        prompt = g->m.furn(pos).obj().prompt;
+    if (::get_player_map().has_furn(pos)) {
+        message = ::get_player_map().furn(pos).obj().message;
+        prompt = ::get_player_map().furn(pos).obj().prompt;
     } else {
-        message = g->m.ter(pos).obj().message;
-        prompt = g->m.ter(pos).obj().prompt;
+        message = ::get_player_map().ter(pos).obj().message;
+        prompt = ::get_player_map().ter(pos).obj().prompt;
     }
 
     if (has_lootable_items || furn_is_deployed || can_climb) {
@@ -1849,9 +1855,12 @@ void iexamine::transform(player& p, const tripoint_bub_ms& pos) {
         selection_menu
             .addentry(1, true, 't', !prompt.empty() ? _(prompt) : _("Transform furniture"));
         if (furn_is_deployed) {
-            selection_menu.addentry(2, true, 'T', _("Take down the %s"), g->m.furnname(pos));
+            selection_menu
+                .addentry(2, true, 'T', _("Take down the %s"), ::get_player_map().furnname(pos));
         }
-        if (can_climb) { selection_menu.addentry(3, true, 'c', _("Climb %s"), g->m.furnname(pos)); }
+        if (can_climb) {
+            selection_menu.addentry(3, true, 'c', _("Climb %s"), ::get_player_map().furnname(pos));
+        }
         selection_menu.query();
 
         switch (selection_menu.ret) {
@@ -1861,16 +1870,18 @@ void iexamine::transform(player& p, const tripoint_bub_ms& pos) {
                 return;
             case 1: {
                 if (!message.empty()) { add_msg(_(message)); }
-                if (g->m.has_furn(pos)) {
-                    g->m.furn_set(pos, g->m.get_furn_transforms_into(pos));
+                if (::get_player_map().has_furn(pos)) {
+                    ::get_player_map()
+                        .furn_set(pos, ::get_player_map().get_furn_transforms_into(pos));
                 } else {
-                    g->m.ter_set(pos, g->m.get_ter_transforms_into(pos));
+                    ::get_player_map()
+                        .ter_set(pos, ::get_player_map().get_ter_transforms_into(pos));
                 }
                 p.moves -= to_moves<int>(2_seconds);
                 return;
             }
             case 2: {
-                add_msg(m_info, _("You take down the %s."), g->m.furnname(pos));
+                add_msg(m_info, _("You take down the %s."), ::get_player_map().furnname(pos));
                 map_funcs::take_down_deployed_furniture(pos, pos);
                 return;
             }
@@ -1884,10 +1895,10 @@ void iexamine::transform(player& p, const tripoint_bub_ms& pos) {
         }
     } else {
         if (!message.empty()) { add_msg(_(message)); }
-        if (g->m.has_furn(pos)) {
-            g->m.furn_set(pos, g->m.get_furn_transforms_into(pos));
+        if (::get_player_map().has_furn(pos)) {
+            ::get_player_map().furn_set(pos, ::get_player_map().get_furn_transforms_into(pos));
         } else {
-            g->m.ter_set(pos, g->m.get_ter_transforms_into(pos));
+            ::get_player_map().ter_set(pos, ::get_player_map().get_ter_transforms_into(pos));
         }
         p.moves -= to_moves<int>(2_seconds);
     }
@@ -2488,7 +2499,7 @@ void iexamine::plant_seed(player& p, const tripoint_bub_ms& examp, const itype_i
  */
 void iexamine::dirtmound(player& p, const tripoint_bub_ms& examp) {
 
-    if (!warm_enough_to_plant(g->u.abs_pos())) {
+    if (!warm_enough_to_plant(::get_avatar().abs_pos())) {
         add_msg(m_info, _("It is too cold to plant anything now."));
         return;
     }
@@ -3915,7 +3926,7 @@ void iexamine::keg(player& p, const tripoint_bub_ms& examp) {
         drink->charges = 0;
         bool keg_full = false;
         for (int i = 0; i < charges_held && !keg_full; i++) {
-            g->u.use_charges(drink->typeId(), 1);
+            ::get_avatar().use_charges(drink->typeId(), 1);
             drink->charges++;
             keg_full = drink->volume() >= keg_cap;
         }
@@ -4304,10 +4315,10 @@ void iexamine::tree_maple_tapped(player& p, const tripoint_bub_ms& examp) {
         }
 
         case REMOVE_CONTAINER: {
-            g->u.assign_activity(
+            ::get_avatar().assign_activity(
                 std::make_unique<player_activity>(std::make_unique<pickup_activity_actor>(
                     std::vector<pickup::pick_drop_selection>{{container, std::nullopt, {}}},
-                    g->u.bub_pos())));
+                    ::get_avatar().bub_pos())));
             return;
         }
 
@@ -4354,7 +4365,7 @@ void iexamine::shrub_wildveggies(player& p, const tripoint_bub_ms& examp) {
     map& here = get_map();
     // Ask if there's something possibly more interesting than this shrub here
     if ((!here.i_at(examp).empty() || here.veh_at(examp) || !here.tr_at(examp).is_null()
-         || g->critter_at(examp) != nullptr)
+         || ::critter_at(examp) != nullptr)
         && !query_yn(_("Forage through %s?"), here.tername(examp))) {
         none(p, examp);
         return;
@@ -4808,10 +4819,10 @@ void iexamine::reload_furniture(player& p, const tripoint_bub_ms& examp) {
             auto items = here.i_at(examp);
             for (auto& itm : items) {
                 if (itm->type == cur_ammo) {
-                    g->u.assign_activity(
+                    ::get_avatar().assign_activity(
                         std::make_unique<player_activity>(std::make_unique<pickup_activity_actor>(
                             std::vector<pickup::pick_drop_selection>{{itm, std::nullopt, {}}},
-                            g->u.bub_pos())));
+                            ::get_avatar().bub_pos())));
                     return;
                 }
             }
@@ -4988,7 +4999,7 @@ void iexamine::use_furn_fake_item(player& p, const tripoint_bub_ms& examp) {
 
     // HACK: Evil hack incoming
     activity_handlers::repair_activity_hack::
-        patch_activity_for_furniture(*g->u.activity, examp, cur_tool.get_id());
+        patch_activity_for_furniture(*::get_avatar().activity, examp, cur_tool.get_id());
 
     const int discharged_ammo = original_charges - fake_item.charges;
 
@@ -5179,7 +5190,7 @@ static int findBestGasDiscount(player& p) {
 }
 
 static std::string str_to_illiterate_str(std::string s) {
-    if (!g->u.has_trait(trait_ILLITERATE)) {
+    if (!::get_avatar().has_trait(trait_ILLITERATE)) {
         return s;
     } else {
         for (auto& i : s) {
@@ -5973,7 +5984,7 @@ static player& player_on_couch(
         couch_pos = couch_loc;
         if (p.bub_pos() == couch_loc) { return p; }
         for (const npc* e : g->allies()) {
-            if (e->bub_pos() == couch_loc) { return *g->critter_by_id<player>(e->getID()); }
+            if (e->bub_pos() == couch_loc) { return *::critter_by_id<player>(e->getID()); }
         }
     }
     return null_patient;
@@ -6960,7 +6971,7 @@ static void smoker_load_food(
     comps.emplace_back(what->typeId(), amount);
 
     // select from where to get the items from and place them
-    inv.form_from_map(g->u.bub_pos(), PICKUP_RANGE, &g->u);
+    inv.form_from_map(::get_avatar().bub_pos(), PICKUP_RANGE, &::get_avatar());
     inv.remove_items_with([](const item& it) { return it.rotten(); });
 
     comp_selection<item_comp> selected =
@@ -7063,7 +7074,7 @@ static void mill_load_food(
     comps.emplace_back(what->typeId(), amount);
 
     // select from where to get the items from and place them
-    inv.form_from_map(g->u.bub_pos(), PICKUP_RANGE, &g->u);
+    inv.form_from_map(::get_avatar().bub_pos(), PICKUP_RANGE, &::get_avatar());
     inv.remove_items_with([](const item& it) { return it.rotten(); });
 
     comp_selection<item_comp> selected =
@@ -7084,7 +7095,7 @@ void iexamine::on_smoke_out(const tripoint_bub_ms& examp, const time_point& star
     map& here = get_map();
     if (here.furn(examp) == furn_str_id("f_smoking_rack_active")
         || here.furn(examp) == furn_str_id("f_metal_smoking_rack_active")) {
-        smoker_finalize(g->u, examp, start_time);
+        smoker_finalize(::get_avatar(), examp, start_time);
     }
 }
 
@@ -7642,14 +7653,16 @@ void iexamine::dimensional_portal(player& p, const tripoint_bub_ms& examp) {
 
             add_msg(m_good, _("You throw the armed %s into the portal!"), the_nuke->tname());
             the_nuke->detach();
-            g->m.translate_radius(t_dimensional_portal, t_thconc_floor, 5, examp, true);
+            ::get_player_map()
+                .translate_radius(t_dimensional_portal, t_thconc_floor, 5, examp, true);
             g->win();
             break;
         }
 
         case 1:
             p.set_all_parts_hp_cur(0);
-            g->m.translate_radius(t_dimensional_portal, t_thconc_floor, 5, examp, true);
+            ::get_player_map()
+                .translate_radius(t_dimensional_portal, t_thconc_floor, 5, examp, true);
             g->win();
             break;
         default:
@@ -7676,7 +7689,7 @@ void iexamine::check_power(player&, const tripoint_bub_ms& examp) {
 
 void iexamine::power_portal(player& p, const tripoint_bub_ms& examp) {
     const tripoint_abs_ms abs_pos(bub_to_abs(examp));
-    const auto local_dim = g->m.get_bound_dimension();
+    const auto local_dim = ::get_player_map().get_bound_dimension();
 
     // Look up the grid_link_tile for this portal.  Access through the correct
     // mapbuffer so this works regardless of which dimension the player is in.
@@ -8060,7 +8073,7 @@ void iexamine::multicooker(player& p, const tripoint_bub_ms& pos) {
 
         std::vector<const recipe*> dishes;
 
-        inventory crafting_inv = g->u.crafting_inventory();
+        inventory crafting_inv = ::get_avatar().crafting_inventory();
 
         for (itype item : furniture->crafting_pseudo_item_types()) {
             crafting_inv.add_item(
@@ -8070,7 +8083,7 @@ void iexamine::multicooker(player& p, const tripoint_bub_ms& pos) {
 
         int counter = 0;
 
-        for (const auto& r : g->u.get_learned_recipes()) {
+        for (const auto& r : ::get_avatar().get_learned_recipes()) {
             if (vars->get("CATEGORYIDS", std::set<std::string>()).contains(r->subcategory)
                 || vars->get("RECIPEIDS", std::set<std::string>()).contains(r->ident().str())) {
                 dishes.push_back(r);

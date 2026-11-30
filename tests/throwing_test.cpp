@@ -147,14 +147,14 @@ TEST_CASE("flung creatures only trigger landing traps if they cannot fly", "[thr
     clear_all_state();
     // Use a fixed player position so the test is independent of whatever
     // position prior tests in the same process left the avatar at.
-    g->u.setpos(tripoint_bub_ms{10, 10, 0});
+    ::get_avatar().setpos(tripoint_bub_ms{10, 10, 0});
     // Moving the avatar can load submaps outside the previously cleared area.
     clear_map();
     // Deterministic seed: fling_creature consumes RNG, and the test outcome
     // depends on the RNG state inherited from prior tests in the same process.
     rng_set_engine_seed(1U);
 
-    auto& here = g->m;
+    auto& here = ::get_player_map();
     const auto start = tripoint_bub_ms{40, 30, 0};
     const auto landing = tripoint_bub_ms{41, 30, 0};
     const auto beartrap = trap_str_id("tr_beartrap");
@@ -191,11 +191,11 @@ TEST_CASE("flung creatures only trigger landing traps if they cannot fly", "[thr
 
 TEST_CASE("flung creatures take damage when they slam into a wall", "[throwing][impact]") {
     clear_all_state();
-    g->u.setpos(tripoint_bub_ms{10, 10, 0});
+    ::get_avatar().setpos(tripoint_bub_ms{10, 10, 0});
     // Moving the avatar can load submaps outside the previously cleared area.
     clear_map();
 
-    auto& here = g->m;
+    auto& here = ::get_player_map();
     const auto source = tripoint_bub_ms{40, 30, 0};
     const auto target = tripoint_bub_ms{41, 30, 0};
     const auto landing = tripoint_bub_ms{42, 30, 0};
@@ -367,7 +367,7 @@ constexpr throw_test_pstats hi_skill_athlete_stats = {MAX_SKILL, 12, 12, 12};
 
 TEST_CASE("basic_throwing_sanity_tests", "[throwing],[balance]") {
     clear_all_state();
-    player& p = g->u;
+    player& p = ::get_avatar();
 
     SECTION("test_player_vs_zombie_rock_basestats") {
         test_throwing_player_versus(
@@ -439,7 +439,7 @@ TEST_CASE("basic_throwing_sanity_tests", "[throwing],[balance]") {
 
 TEST_CASE("throwing_skill_impact_test", "[throwing],[balance]") {
     clear_all_state();
-    player& p = g->u;
+    player& p = ::get_avatar();
     // we already cover low stats in the sanity tests and we only cover a few
     // ranges here because what we're really trying to capture is the effect
     // the throwing skill has while the sanity tests are more explicit.
@@ -464,7 +464,7 @@ TEST_CASE("throwing_skill_impact_test", "[throwing],[balance]") {
 
 TEST_CASE("time_to_throw_independent_of_number_of_projectiles", "[throwing],[balance]") {
     clear_all_state();
-    player& p = g->u;
+    player& p = ::get_avatar();
 
     detached_ptr<item> det = item::spawn("throwing_stick", calendar::turn, 10);
     item& thrown = *det;

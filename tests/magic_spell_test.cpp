@@ -4,6 +4,8 @@
 #include "catch/catch.hpp"
 #include "fstream_utils.h"
 #include "game.h"
+#include "game/creature_lookup.h"
+#include "game/player_visibility.h"
 #include "magic/magic.h"
 #include "magic/spell_targeting.h"
 #include "map_helpers.h"
@@ -138,7 +140,7 @@ TEST_CASE(
     monster& target = spawn_test_monster("mon_zombie", target_pos);
     map& here = get_map();
     here.invalidate_map_cache(you.bub_pos().z());
-    g->refresh_player_visibility_cache_if_needed();
+    ::refresh_player_visibility_cache_if_needed();
 
     spell hostile_spell(spell_id("test_spell_pew"));
     hostile_spell.set_level(5);
@@ -159,17 +161,17 @@ TEST_CASE("known magic remembers the last cast spell", "[magic][spell][save]") {
     const auto pew_id = spell_id("test_spell_pew");
     const auto lava_id = spell_id("test_spell_lava");
 
-    g->u.magic->learn_spell(pew_id, g->u, true);
-    g->u.magic->learn_spell(lava_id, g->u, true);
+    ::get_avatar().magic->learn_spell(pew_id, ::get_avatar(), true);
+    ::get_avatar().magic->learn_spell(lava_id, ::get_avatar(), true);
 
-    CHECK(!g->u.magic->last_cast_spell().has_value());
+    CHECK(!::get_avatar().magic->last_cast_spell().has_value());
 
-    g->u.magic->set_last_cast_spell(lava_id);
-    REQUIRE(g->u.magic->last_cast_spell().has_value());
-    CHECK(*g->u.magic->last_cast_spell() == lava_id);
+    ::get_avatar().magic->set_last_cast_spell(lava_id);
+    REQUIRE(::get_avatar().magic->last_cast_spell().has_value());
+    CHECK(*::get_avatar().magic->last_cast_spell() == lava_id);
 
     const auto serialized_magic = serialize_wrapper([&](JsonOut& jsout) {
-        g->u.magic->serialize(jsout);
+        ::get_avatar().magic->serialize(jsout);
     });
 
     auto loaded_magic = known_magic();
@@ -323,7 +325,7 @@ TEST_CASE("spell damage", "[magic][spell][damage]") {
     spell_id pew_physical_id("test_spell_pew_physical");
     spell_id pew_cut_id("test_spell_pew_melee_cut");
     const spell_type& pew_type = pew_id.obj();
-    avatar& dummy = g->u;
+    avatar& dummy = ::get_avatar();
     clear_character(dummy);
     dummy.set_primary_weapon(item::spawn("katana"));
     dummy.int_max = 16;
@@ -567,17 +569,17 @@ TEST_CASE("spell effect - target_attack", "[magic][spell][effect][target_attack]
     int after_hp = 0;
 
     // Avatar/spellcaster
-    avatar& dummy = g->u;
+    avatar& dummy = ::get_avatar();
     clear_character(dummy);
     dummy.setpos(dummy_loc);
     REQUIRE(dummy.bub_pos() == dummy_loc);
-    REQUIRE(g->critter_at(dummy_loc));
+    REQUIRE(::critter_at(dummy_loc));
     REQUIRE(g->num_creatures() == 1);
 
     // Monster/defender
     monster& mummy = spawn_test_monster("mon_zombie", mummy_loc);
     REQUIRE(mummy.bub_pos() == mummy_loc);
-    REQUIRE(g->critter_at(mummy_loc));
+    REQUIRE(::critter_at(mummy_loc));
     REQUIRE(g->num_creatures() == 2);
 
     // Spell with ranged target_attack effect
@@ -614,11 +616,11 @@ TEST_CASE("spell effect - summon", "[magic][spell][effect][summon]") {
     const tripoint_bub_ms dummy_loc = {60, 60, 0};
     const tripoint_bub_ms mummy_loc = {61, 60, 0};
 
-    avatar& dummy = g->u;
+    avatar& dummy = ::get_avatar();
     clear_character(dummy);
     dummy.setpos(dummy_loc);
     REQUIRE(dummy.bub_pos() == dummy_loc);
-    REQUIRE(g->critter_at(dummy_loc));
+    REQUIRE(::critter_at(dummy_loc));
     REQUIRE(g->num_creatures() == 1);
 
     spell_id mummy_id("test_spell_tp_mummy");
@@ -629,7 +631,7 @@ TEST_CASE("spell effect - summon", "[magic][spell][effect][summon]") {
     // Summon the mummy in the adjacent space
     mummy_spell.cast_spell_effect(dummy, mummy_loc);
 
-    CHECK(g->critter_at(mummy_loc));
+    CHECK(::critter_at(mummy_loc));
     CHECK(g->num_creatures() == 2);
 }
 
@@ -653,7 +655,7 @@ TEST_CASE("spell effect - recover_energy", "[magic][spell][effect][recover_energ
     // For that, "target_attack" with a negative damage is used.
 
     // Yer a wizard, ya dummy
-    player& dummy = g->u;
+    player& dummy = ::get_avatar();
     clear_character(dummy);
     SECTION("recover stamina") {
         spell_id montage_id("test_spell_montage");

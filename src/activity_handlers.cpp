@@ -52,6 +52,7 @@
 #include "flag.h"
 #include "fstream_utils.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "handle_liquid.h"
@@ -753,7 +754,7 @@ static void set_up_butchery_activity(player_activity& act, player& u, const butc
                             _("You try to look away, but this gruesome image will stay on your mind for some time."));
                         break;
                 }
-                g->u.add_morale(MORALE_BUTCHER, -50, 0, 2_days, 3_hours);
+                ::get_avatar().add_morale(MORALE_BUTCHER, -50, 0, 2_days, 3_hours);
             } else {
                 u.add_msg_if_player(m_good, _("It needs a coffin, not a knife."));
                 act.targets.pop_back();
@@ -1448,7 +1449,7 @@ void activity_handlers::shear_finish(player_activity* act, player* p) {
     item* shears = &*loc;
     map& here = get_map();
     const auto source_pos = act->coords.at(0);
-    auto* source_mon = g->critter_at<monster>(source_pos);
+    auto* source_mon = ::critter_at<monster>(source_pos);
     if (source_mon == nullptr) {
         debugmsg("could not find source creature for shearing");
         return;
@@ -1473,7 +1474,7 @@ void activity_handlers::milk_finish(player_activity* act, player* p) {
         debugmsg("milking activity with no position of monster stored");
         return;
     }
-    auto* source_mon = g->critter_at<monster>(act->coords.at(0));
+    auto* source_mon = ::critter_at<monster>(act->coords.at(0));
     if (source_mon == nullptr) {
         debugmsg("could not find source creature for liquid transfer");
         return;
@@ -1769,7 +1770,7 @@ void activity_handlers::game_do_turn(player_activity* act, player* p) {
 
 void activity_handlers::hotwire_finish(player_activity* act, player* p) {
     // Grab this now, in case the vehicle gets shifted
-    if (const optional_vpart_position vp = g->m.veh_at(
+    if (const optional_vpart_position vp = ::get_player_map().veh_at(
             tripoint_abs_ms(act->values[0], act->values[1], p->bub_pos().z()))) {
         vehicle* const veh = &vp->vehicle();
         const int mech_skill = act->values[2];
@@ -1798,7 +1799,7 @@ void activity_handlers::hotwire_finish(player_activity* act, player* p) {
 
 void activity_handlers::make_zlave_finish(player_activity* act, player* p) {
     act->set_to_null();
-    map_stack items = g->m.i_at(p->bub_pos());
+    map_stack items = ::get_player_map().i_at(p->bub_pos());
     const std::string corpse_name = act->str_values[0];
     item* body = nullptr;
 
@@ -2153,7 +2154,7 @@ static bool magic_train(player_activity* act, player* p) {
     if (!p) { return false; }
     const spell_id& sp_id = spell_id(act->name);
     if (sp_id.is_valid()) {
-        const bool knows = g->u.magic->knows_spell(sp_id);
+        const bool knows = ::get_avatar().magic->knows_spell(sp_id);
         if (knows) {
             spell& studying = p->magic->get_spell(sp_id);
             const int expert_multiplier = act->values.empty() ? 0 : act->values[0];
@@ -2184,7 +2185,7 @@ void activity_handlers::train_finish(player_activity* act, player* p) {
         int new_skill_level = p->get_skill_level(sk);
         if (old_skill_level != new_skill_level) {
             add_msg(m_good, _("You finish training %s to level %d."), skill_name, new_skill_level);
-            g->events().send<event_type::gains_skill_level>(p->getID(), sk, new_skill_level);
+            ::get_event_bus().send<event_type::gains_skill_level>(p->getID(), sk, new_skill_level);
         } else {
             add_msg(m_good, _("You get some training in %s."), skill_name);
         }
@@ -2196,7 +2197,7 @@ void activity_handlers::train_finish(player_activity* act, player* p) {
     if (ma_id.is_valid()) {
         const martialart& mastyle = ma_id.obj();
         // Trained martial arts,
-        g->events().send<event_type::learns_martial_art>(p->getID(), ma_id);
+        ::get_event_bus().send<event_type::learns_martial_art>(p->getID(), ma_id);
         p->martial_arts_data->learn_style(mastyle.id, p->is_avatar());
     } else if (!magic_train(act, p)) {
         debugmsg("train_finish without a valid skill or style or spell name");
@@ -2234,7 +2235,7 @@ void activity_handlers::vehicle_finish(player_activity* act, player* p) {
             debugmsg("process_activity invalid ACT_VEHICLE values:%d", act->values.size());
         } else {
             if (vp) {
-                here.invalidate_map_cache(g->get_levz());
+                here.invalidate_map_cache(::get_avatar().abs_pos().z());
                 tripoint_mnt_veh cursor_pos;
                 if (legacy) {
                     cursor_pos = tripoint_mnt_veh(act->values[2], act->values[3], 0);
@@ -3031,18 +3032,20 @@ void activity_handlers::wear_do_turn(player_activity* act, player* p) {
 }
 
 // This activity opens the menu (it's not meant to queue consumption of items)
-void activity_handlers::eat_menu_do_turn(player_activity*, player*) { avatar_action::eat(g->u); }
+void activity_handlers::eat_menu_do_turn(player_activity*, player*) {
+    avatar_action::eat(::get_avatar());
+}
 
 void activity_handlers::consume_food_menu_do_turn(player_activity*, player*) {
-    avatar_action::eat(g->u, game_menus::inv::consume_food(g->u));
+    avatar_action::eat(::get_avatar(), game_menus::inv::consume_food(::get_avatar()));
 }
 
 void activity_handlers::consume_drink_menu_do_turn(player_activity*, player*) {
-    avatar_action::eat(g->u, game_menus::inv::consume_drink(g->u));
+    avatar_action::eat(::get_avatar(), game_menus::inv::consume_drink(::get_avatar()));
 }
 
 void activity_handlers::consume_meds_menu_do_turn(player_activity*, player*) {
-    avatar_action::eat(g->u, game_menus::inv::consume_meds(g->u));
+    avatar_action::eat(::get_avatar(), game_menus::inv::consume_meds(::get_avatar()));
 }
 
 void activity_handlers::move_loot_do_turn(player_activity* act, player* p) {
@@ -3424,9 +3427,9 @@ void activity_handlers::operation_do_turn(player_activity* act, player* p) {
     const bionic_id bid(act->str_values[cbm_id]);
     const bool autodoc = act->str_values[is_autodoc] == "true";
     const bool u_see =
-        g->u.sees(p->bub_pos())
-        && (!g->u.has_effect(effect_narcosis) || g->u.has_bionic(bio_painkiller)
-            || g->u.has_trait(trait_NOPAIN));
+        ::get_avatar().sees(p->bub_pos())
+        && (!::get_avatar().has_effect(effect_narcosis) || ::get_avatar().has_bionic(bio_painkiller)
+            || ::get_avatar().has_trait(trait_NOPAIN));
 
     if (act->values.size() <= operation_attempted_value) {
         act->values.resize(operation_attempted_value + 1, 0);
@@ -3928,7 +3931,7 @@ void activity_handlers::chop_tree_finish(player_activity* act, player* p) {
             std::vector<tripoint_bub_ms> rough_tree_line = line_to(pos, proposed_to);
             for (const auto& elem : rough_tree_line) {
                 // Try not to drop onto a critter
-                if (g->critter_at(elem)) {
+                if (::critter_at(elem)) {
                     cantuse = true;
                     break;
                 }
@@ -4632,7 +4635,7 @@ void activity_handlers::spellcasting_finish(player_activity* act, player* p) {
                     spell_being_cast.xp());
             }
             if (spell_being_cast.get_level() != old_level) {
-                g->events().send<event_type::player_levels_spell>(
+                ::get_event_bus().send<event_type::player_levels_spell>(
                     spell_being_cast.id(), spell_being_cast.get_level());
             }
         }
@@ -4688,7 +4691,7 @@ void activity_handlers::study_spell_do_turn(player_activity* act, player* p) {
 
         if (new_level > old_level) {
             act->values[1] += new_level - old_level;
-            g->events().send<event_type::player_levels_spell>(studying.id(), new_level);
+            ::get_event_bus().send<event_type::player_levels_spell>(studying.id(), new_level);
             if (act->get_str_value(0) == "gain_level") { act->moves_left = 0; }
         } else if (act->get_str_value(0) == "gain_level") {
             act->moves_left = 1000000;

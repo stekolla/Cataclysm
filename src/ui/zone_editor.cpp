@@ -55,9 +55,9 @@ auto zone_editor::create_preview_callback(const preview_options& options) -> std
         }
         if (zone_start && zone_end) {
             const point_rel_ms offset2(
-                g->u.view_offset.xy()
-                + point_rel_ms(g->u.bub_pos().x() - getmaxx(g->w_terrain) / 2,
-                               g->u.bub_pos().y() - getmaxy(g->w_terrain) / 2));
+                ::get_avatar().view_offset.xy()
+                + point_rel_ms(::get_avatar().bub_pos().x() - getmaxx(g->w_terrain) / 2,
+                               ::get_avatar().bub_pos().y() - getmaxy(g->w_terrain) / 2));
 
             tripoint_rel_ms offset;
 #if defined(TILES)

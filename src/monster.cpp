@@ -23,6 +23,9 @@
 #include "flag.h"
 #include "flat_set.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
+#include "game/player_visibility.h"
 #include "game_constants.h"
 #include "init.h"
 #include "int_id.h"
@@ -179,7 +182,7 @@ namespace {
 
 auto adjacent_grabber_for(const monster& target) -> Creature* {
     for (const auto& p : get_map().points_in_radius(target.bub_pos(), 1, 0)) {
-        Creature* const grabber = g->critter_at<Creature>(p);
+        Creature* const grabber = ::critter_at<Creature>(p);
         if (grabber != nullptr && grabber != &target && grabber->has_effect(effect_grabbing)) {
             return grabber;
         }
@@ -320,12 +323,12 @@ static const std::map<monster_attitude, std::pair<std::string, color_id>> attitu
 // Returns all the players around pos who don't have grabbing monsters adjacent to them
 static std::vector<player*> find_targets_to_ungrab(const tripoint_bub_ms& pos) {
     std::vector<player*> result;
-    for (auto& player_pos : g->m.points_in_radius(pos, 1, 0)) {
-        player* p = g->critter_at<player>(player_pos);
+    for (auto& player_pos : ::get_player_map().points_in_radius(pos, 1, 0)) {
+        player* p = ::critter_at<player>(player_pos);
         if (!p || !p->has_effect(effect_grabbed)) { continue; }
         bool grabbed = false;
-        for (auto& mon_pos : g->m.points_in_radius(player_pos, 1, 0)) {
-            const monster* const mon = g->critter_at<monster>(mon_pos);
+        for (auto& mon_pos : ::get_player_map().points_in_radius(player_pos, 1, 0)) {
+            const monster* const mon = ::critter_at<monster>(mon_pos);
             if (mon && mon->has_effect(effect_grabbing)) {
                 grabbed = true;
                 break;
@@ -703,7 +706,7 @@ void monster::reproduce() {
         is_pet() ? spawn_disposition::SpawnDisp_Pet : spawn_disposition::SpawnDisp_Default;
 
     if (type->baby_monster) {
-        g->m.add_spawn(type->baby_monster, spawn_cnt, bub_pos(), disposition);
+        ::get_player_map().add_spawn(type->baby_monster, spawn_cnt, bub_pos(), disposition);
     } else {
         detached_ptr<item> item_to_spawn = item::spawn(type->baby_egg, birth, spawn_cnt);
 
@@ -711,7 +714,7 @@ void monster::reproduce() {
             item_to_spawn->set_flag(flag_SPAWN_FRIENDLY);
         }
 
-        g->m.add_item_or_charges(bub_pos(), std::move(item_to_spawn), true);
+        ::get_player_map().add_item_or_charges(bub_pos(), std::move(item_to_spawn), true);
     }
 }
 
@@ -882,7 +885,7 @@ void monster::get_HP_Bar(nc_color& color, std::string& text) const {
 std::pair<std::string, nc_color> monster::get_attitude() const {
     const avatar& ply = get_avatar();
     const auto att = attitude_names.at(
-        ply.has_trait(trait_INATTENTIVE) ? MATT_UNKNOWN : attitude(&g->u));
+        ply.has_trait(trait_INATTENTIVE) ? MATT_UNKNOWN : attitude(&::get_avatar()));
     return {_(att.first), all_colors.get(att.second)};
 }
 
@@ -1008,8 +1011,10 @@ int monster::print_info(const catacurses::window& w, int vStart, int vLines, int
     mvwprintz(w, point(att_start, vStart), att.second, att.first);
 
     const std::string senses_str =
-        sees(g->u) ? _("Can see to your current location") : _("Can't see to your current location");
-    mvwprintz(w, point(column, ++vStart), sees(g->u) ? c_red : c_green, senses_str);
+        sees(::get_avatar())
+            ? _("Can see to your current location")
+            : _("Can't see to your current location");
+    mvwprintz(w, point(column, ++vStart), sees(::get_avatar()) ? c_red : c_green, senses_str);
 
     const auto speed_desc = speed_description(speed_rating(), has_flag(MF_IMMOBILE));
     mvwprintz(w, point(column, ++vStart), speed_desc.second, speed_desc.first);
@@ -1272,7 +1277,7 @@ std::string monster::extended_description() const {
     if (!type->has_flag(m_flag::MF_NOHEAD)) { ss += std::string(_("It has a head.")) + "\n"; }
 
     if (is_pet()) {
-        if (bonded_character_id == g->u.getID()) {
+        if (bonded_character_id == ::get_avatar().getID()) {
             ss += string_format(_("It regards you as family. (%s)\n"), pet_bond_level);
         } else if (pet_bond_level > 5) {
             ss += string_format(_("It really likes you. (%s)\n"), pet_bond_level);
@@ -1322,7 +1327,7 @@ std::string monster::extended_description() const {
     ss += std::string(_("In melee, you can expect to:")) + "\n";
     ss += string_format(
         _("Deal average damage per second: <stat>%.1f</stat>"),
-        g->u.primary_weapon().effective_dps(g->u, *this));
+        ::get_avatar().primary_weapon().effective_dps(::get_avatar(), *this));
     ss += "\n";
 
     if (debug_mode) {
@@ -1600,7 +1605,7 @@ tripoint_bub_ms monster::move_target() { return goal; }
 Creature* monster::attack_target() {
     if (is_wandering()) { return nullptr; }
 
-    Creature* target = g->critter_at(move_target());
+    Creature* target = ::critter_at(move_target());
     if (target == nullptr || target == this || attitude_to(*target) == Attitude::A_FRIENDLY
         || !sees(*target)) {
         return nullptr;
@@ -1633,14 +1638,14 @@ Attitude monster::attitude_to(const Creature& other) const {
             // Friendly (to player) monsters are friendly to each other
             // Unfriendly monsters go by faction attitude
             return Attitude::A_FRIENDLY;
-        } else if (g->u.has_trait(trait_PROF_FERAL)
+        } else if (::get_avatar().has_trait(trait_PROF_FERAL)
                    && (faction == faction_zombie || type->in_species(ZOMBIE))
                    && (m->faction == faction_zombie || m->type->in_species(ZOMBIE))) {
             // Zombies ignoring a feral survivor aren't quite the same as friendly
             // Ignore actually-friendly zombies/ferals but not other friendlies like reprogramed
             // bots
             return Attitude::A_FRIENDLY;
-        } else if (g->u.has_trait(trait_THRESH_MYCUS)
+        } else if (::get_avatar().has_trait(trait_THRESH_MYCUS)
                    && ((friendly != 0 && m->type->in_species(FUNGUS))
                        || (m->friendly != 0 && type->in_species(FUNGUS)))) {
             // A mycus survivor's pets are accepted by wild fungus, and vice versa
@@ -1729,7 +1734,7 @@ auto monster::attitude(const Character* u) const -> monster_attitude {
 
     if (friendly != 0) {
         if (has_effect(effect_docile)) { return MATT_FPASSIVE; }
-        if (u == &g->u) { return MATT_FRIEND; }
+        if (u == &::get_avatar()) { return MATT_FRIEND; }
         // Zombies don't understand not attacking NPCs, but dogs and bots should.
         const npc* np = dynamic_cast<const npc*>(u);
         if (np != nullptr && !np->guaranteed_hostile() && !type->in_species(ZOMBIE)) {
@@ -1915,8 +1920,8 @@ void monster::process_triggers() {
 
     process_trigger(mon_trigger::FIRE, [this]() {
         int ret = 0;
-        for (const auto& p : g->m.points_in_radius(bub_pos(), 3)) {
-            ret += 5 * g->m.get_field_intensity(p, fd_fire);
+        for (const auto& p : ::get_player_map().points_in_radius(bub_pos(), 3)) {
+            ret += 5 * ::get_player_map().get_field_intensity(p, fd_fire);
         }
         return ret;
     });
@@ -2103,7 +2108,7 @@ bool monster::is_dead_state() const { return hp <= 0; }
 bool monster::uncanny_dodge() {
     if (!has_flag(MF_UNCANNY_DODGE)) { return false; }
 
-    const bool u_see_me = g->u.sees(*this);
+    const bool u_see_me = ::get_avatar().sees(*this);
     if (x_in_y(get_dodge(), 10)) {
         if (u_see_me) { add_msg(_("%s dodges… so fast!"), disp_name(false, true)); }
         mod_moves(-get_uncanny_dodge_cost());
@@ -2165,14 +2170,14 @@ void monster::melee_attack(Creature& target, float accuracy) {
     const bool attack_success = hitspread >= 0;
 
     if (target.is_player()
-        || (target.is_npc() && g->u.attitude_to(target) == Attitude::A_FRIENDLY)) {
+        || (target.is_npc() && ::get_avatar().attitude_to(target) == Attitude::A_FRIENDLY)) {
         // Make us a valid target
         add_effect(effect_hit_by_player, 10_minutes);
     }
 
     if (has_flag(MF_HIT_AND_RUN)) { add_effect(effect_run, 4_turns); }
 
-    const bool u_see_me = g->u.sees(*this);
+    const bool u_see_me = ::get_avatar().sees(*this);
 
     damage_instance damage = !is_hallucination() ? type->melee_damage : damage_instance();
     if (!is_hallucination() && type->melee_dice > 0) {
@@ -2224,7 +2229,7 @@ void monster::melee_attack(Creature& target, float accuracy) {
                         bp_hit->accusative.translated());
             } else if (target.is_npc()) {
                 if (has_effect(effect_ridden) && has_flag(MF_RIDEABLE_MECH)
-                    && bub_pos() == g->u.bub_pos()) {
+                    && bub_pos() == ::get_avatar().bub_pos()) {
                     //~ %1$s: name of your mount, %2$s: target NPC name, %3$d: damage value
                     add_msg(m_good, _("Your %1$s hits %2$s for %3$d damage!"), name(),
                             target.disp_name(), total_dealt);
@@ -2236,7 +2241,7 @@ void monster::melee_attack(Creature& target, float accuracy) {
                 }
             } else {
                 if (has_effect(effect_ridden) && has_flag(MF_RIDEABLE_MECH)
-                    && bub_pos() == g->u.bub_pos()) {
+                    && bub_pos() == ::get_avatar().bub_pos()) {
                     //~ %1$s: name of your mount, %2$s: target creature name, %3$d: damage value
                     add_msg(m_good, _("Your %1$s hits %2$s for %3$d damage!"), get_name(),
                             target.disp_name(), total_dealt);
@@ -2438,7 +2443,7 @@ bool monster::move_effects(bool) {
     // add them to hardcoded_movement_impairing in effect.cpp
     if (!effect_cache[MOVEMENT_IMPAIRED]) { return true; }
 
-    bool u_see_me = g->u.sees(*this);
+    bool u_see_me = ::get_avatar().sees(*this);
     if (has_effect(effect_tied)) {
         // friendly pet, will stay tied down and obey.
         if (friendly == -1) { return false; }
@@ -2463,7 +2468,7 @@ bool monster::move_effects(bool) {
             remove_effect(effect_tied);
             if (tied_item) {
                 if (u_see_me) { add_msg(_("The %s easily slips out of its bonds."), name()); }
-                g->m.add_item_or_charges(bub_pos(), remove_tied_item());
+                ::get_player_map().add_item_or_charges(bub_pos(), remove_tied_item());
             }
         } else {
             if (tied_item) {
@@ -2474,7 +2479,7 @@ bool monster::move_effects(bool) {
                         std::min(10000, type->melee_dice * type->melee_sides * 250))
                     > 800;
                 if (!broken) {
-                    g->m.add_item_or_charges(bub_pos(), it->detach());
+                    ::get_player_map().add_item_or_charges(bub_pos(), it->detach());
                 } else {
                     it->detach();
                 }
@@ -2509,8 +2514,8 @@ bool monster::move_effects(bool) {
     if (has_effect(effect_lightsnare)) {
         if (x_in_y(type->melee_dice * type->melee_sides, 12)) {
             remove_effect(effect_lightsnare);
-            g->m.spawn_item(bub_pos(), "string_36");
-            g->m.spawn_item(bub_pos(), "snare_trigger");
+            ::get_player_map().spawn_item(bub_pos(), "string_36");
+            ::get_player_map().spawn_item(bub_pos(), "snare_trigger");
             if (u_see_me) { add_msg(_("The %s escapes the light snare!"), name()); }
         }
         return false;
@@ -2519,8 +2524,8 @@ bool monster::move_effects(bool) {
         if (type->melee_dice * type->melee_sides >= 7) {
             if (x_in_y(type->melee_dice * type->melee_sides, 32)) {
                 remove_effect(effect_heavysnare);
-                g->m.spawn_item(bub_pos(), "rope_6");
-                g->m.spawn_item(bub_pos(), "snare_trigger");
+                ::get_player_map().spawn_item(bub_pos(), "rope_6");
+                ::get_player_map().spawn_item(bub_pos(), "snare_trigger");
                 if (u_see_me) { add_msg(_("The %s escapes the heavy snare!"), name()); }
             }
         }
@@ -2530,7 +2535,7 @@ bool monster::move_effects(bool) {
         if (type->melee_dice * type->melee_sides >= 18) {
             if (x_in_y(type->melee_dice * type->melee_sides, 200)) {
                 remove_effect(effect_beartrap);
-                g->m.spawn_item(bub_pos(), "beartrap");
+                ::get_player_map().spawn_item(bub_pos(), "beartrap");
                 if (u_see_me) { add_msg(_("The %s escapes the bear trap!"), name()); }
             }
         }
@@ -2765,7 +2770,7 @@ int monster::impact(int force, const tripoint_bub_ms& p) {
 
     const float mod = fall_damage_mod();
     int total_dealt = 0;
-    if (g->m.has_flag(TFLAG_SHARP, p)) {
+    if (::get_player_map().has_flag(TFLAG_SHARP, p)) {
         const int cut_damage = std::max(0.0f, 10 * mod - get_armor_cut(bodypart_id("torso")));
         apply_damage(nullptr, bodypart_id("torso"), cut_damage);
         total_dealt += 10 * mod;
@@ -2966,11 +2971,11 @@ void monster::process_turn() {
                 if (has_effect(effect_emp)) {
                     continue; // don't emit electricity while EMPed
                 } else if (has_effect(effect_supercharged)) {
-                    g->m.emit_field(bub_pos(), emit_id("emit_shock_cloud_big"));
+                    ::get_player_map().emit_field(bub_pos(), emit_id("emit_shock_cloud_big"));
                     continue;
                 }
             }
-            g->m.emit_field(bub_pos(), emid);
+            ::get_player_map().emit_field(bub_pos(), emid);
         }
     }
 
@@ -2995,8 +3000,8 @@ void monster::process_turn() {
     // Persist grabs as long as there's an adjacent target.
     if (has_effect(effect_grabbing)) {
         auto found_grabbed_target = false;
-        for (const auto& dest : g->m.points_in_radius(bub_pos(), 1, 0)) {
-            const Creature* const target = g->critter_at<Creature>(dest);
+        for (const auto& dest : ::get_player_map().points_in_radius(bub_pos(), 1, 0)) {
+            const Creature* const target = ::critter_at<Creature>(dest);
             if (target != nullptr && target != this && target->has_effect(effect_grabbed)) {
                 found_grabbed_target = true;
                 add_effect(effect_grabbing, 2_turns);
@@ -3020,12 +3025,12 @@ void monster::process_turn() {
                 sounds::sound(se);
             }
         } else {
-            for (const auto& zap : g->m.points_in_radius(bub_pos(), 1)) {
-                const bool player_sees = g->u.sees(zap);
-                const auto items = g->m.i_at(zap);
+            for (const auto& zap : ::get_player_map().points_in_radius(bub_pos(), 1)) {
+                const bool player_sees = ::get_avatar().sees(zap);
+                const auto items = ::get_player_map().i_at(zap);
                 for (const auto& item : items) {
                     if (item->made_of(LIQUID) && item->flammable()) { // start a fire!
-                        g->m.add_field(zap, fd_fire, 2, 1_minutes);
+                        ::get_player_map().add_field(zap, fd_fire, 2, 1_minutes);
                         sound_event se;
                         se.origin = bub_pos();
                         se.volume = 60;
@@ -3043,25 +3048,25 @@ void monster::process_turn() {
                     explosion_handler::emp_blast(zap); // Fries electronics due to the intensity of
                                                        // the field
                 }
-                const auto t = g->m.ter(zap);
+                const auto t = ::get_player_map().ter(zap);
                 if (t == ter_str_id("t_gas_pump") || t == ter_str_id("t_gas_pump_a")) {
                     if (one_in(4)) {
                         explosion_handler::explosion(bub_pos(), nullptr, 40, 0.8, true);
                         if (player_sees) {
                             add_msg(m_warning, _("The %s explodes in a fiery inferno!"),
-                                    g->m.tername(zap));
+                                    ::get_player_map().tername(zap));
                         }
                     } else {
                         if (player_sees) {
                             add_msg(m_warning, _("Lightning from %1$s engulfs the %2$s!"), name(),
-                                    g->m.tername(zap));
+                                    ::get_player_map().tername(zap));
                         }
-                        g->m.add_field(zap, fd_fire, 1, 2_turns);
+                        ::get_player_map().add_field(zap, fd_fire, 1, 2_turns);
                     }
                 }
             }
             if (get_weather().lightning_active && !has_effect(effect_supercharged)
-                && g->m.is_outside(bub_pos())) {
+                && ::get_player_map().is_outside(bub_pos())) {
                 get_weather().lightning_active = false; // only one supercharge per strike
                 sound_event se;
                 se.origin = bub_pos();
@@ -3079,10 +3084,10 @@ void monster::process_turn() {
                 se.variant = "default";
                 se.volume = 120;
                 sounds::sound(se);
-                if (g->u.sees(bub_pos())) {
+                if (::get_avatar().sees(bub_pos())) {
                     add_msg(m_bad, _("Lightning strikes the %s!"), name());
                     add_msg(m_bad, _("Your vision goes white!"));
-                    g->u.add_effect(effect_blind, rng(1_minutes, 2_minutes));
+                    ::get_avatar().add_effect(effect_blind, rng(1_minutes, 2_minutes));
                 }
                 add_effect(effect_supercharged, 12_hours);
             } else if (has_effect(effect_supercharged)
@@ -3219,7 +3224,7 @@ void monster::die(Creature* nkiller) {
             // has guilt flag or player is pacifist && monster is humanoid
             mdeath::guilt(*this);
         }
-        g->events().send<event_type::character_kills_monster>(ch->getID(), type->id);
+        ::get_event_bus().send<event_type::character_kills_monster>(ch->getID(), type->id);
         if (ch->is_player() && ch->has_trait(trait_KILLER)) {
             if (one_in(4)) {
                 const translation snip =
@@ -3285,7 +3290,7 @@ void monster::die(Creature* nkiller) {
     }
     if (!is_hallucination()) {
         for (detached_ptr<item>& it : inv.clear()) {
-            g->m.add_item_or_charges(bub_pos(), std::move(it));
+            ::get_player_map().add_item_or_charges(bub_pos(), std::move(it));
         }
     }
 
@@ -3344,7 +3349,7 @@ void monster::die(Creature* nkiller) {
     if (type->has_placate_trigger(mon_trigger::FRIEND_DIED)) { anger_adjust -= 15; }
 
     if (anger_adjust != 0 || morale_adjust != 0) {
-        for (monster& critter : g->all_monsters()) {
+        for (monster& critter : ::creature_iteration::all_monsters()) {
             if (critter.faction != this->faction) { continue; }
 
             if (critter.sees(*this)) {
@@ -3466,7 +3471,7 @@ void monster::drop_items_on_death() {
     // If there aren't any items left, there's nothing left to do
     if (items.empty()) { return; }
 
-    g->m.spawn_items(bub_pos(), std::move(items));
+    ::get_player_map().spawn_items(bub_pos(), std::move(items));
 }
 
 void monster::drop_monster_weapon() {
@@ -3497,7 +3502,7 @@ void monster::drop_monster_weapon() {
     // If there aren't any items left, there's nothing left to do
     if (items.empty()) { return; }
 
-    g->m.spawn_items(bub_pos(), std::move(items));
+    ::get_player_map().spawn_items(bub_pos(), std::move(items));
 }
 
 void monster::process_one_effect(effect& it, bool is_new) {
@@ -3593,12 +3598,12 @@ void monster::process_effects_internal() {
     // Prevent negative regeneration
     if (regeneration_amount < 0) { regeneration_amount = 0; }
     const int healed_amount = heal(round(regeneration_amount));
-    if (healed_amount > 0 && g->u.sees(*this)) {
+    if (healed_amount > 0 && ::get_avatar().sees(*this)) {
         add_msg(m_warning, _("The %1$s regenerates %2$s damage."), name(), healed_amount);
     }
 
     if (type->regenerates_in_dark) {
-        const float light = g->m.ambient_light_at(bub_pos());
+        const float light = ::get_player_map().ambient_light_at(bub_pos());
         add_msg(m_debug, _("%1$s local light level: %2$s"), name(), light);
         // Requires standing in a properly dark tile, scales as it gets darker
         if (light < 11.0f && one_in(2) && hp < get_hp_max()) {
@@ -3607,7 +3612,7 @@ void monster::process_effects_internal() {
                 std::min(static_cast<int>(110.0f - (light * 10.0f)), get_hp_max() - hp);
             dark_regen_amount = std::min(dark_regen_amount, 50);
             heal(round(dark_regen_amount));
-            if (dark_regen_amount > 0 && g->u.sees(*this)) {
+            if (dark_regen_amount > 0 && ::get_avatar().sees(*this)) {
                 add_msg(m_warning, _("The %1$s uses the darkness to regenerate %2$s damage."),
                         name(), dark_regen_amount);
             }
@@ -3617,7 +3622,7 @@ void monster::process_effects_internal() {
     // Monster will regen morale and aggression if it is on max HP
     // It regens more morale and aggression if is currently fleeing.
     if (type->regen_morale && hp >= get_hp_max()) {
-        if (is_fleeing(g->u)) {
+        if (is_fleeing(::get_avatar())) {
             morale = type->morale;
             // Don't restore global anger for FACTION_MEMORY monsters
             if (!has_flag(MF_FACTION_MEMORY)) { anger = type->agro; }
@@ -3631,8 +3636,8 @@ void monster::process_effects_internal() {
     }
 
     // If this critter dies in sunlight, check & assess damage.
-    if (has_flag(MF_SUNDEATH) && g->is_in_sunlight(bub_pos())) {
-        if (g->u.sees(*this)) {
+    if (has_flag(MF_SUNDEATH) && ::is_in_player_map_sunlight(bub_pos())) {
+        if (::get_avatar().sees(*this)) {
             add_msg(m_good, _("The %s burns horribly in the sunlight!"), name());
         }
         apply_damage(nullptr, bodypart_id("torso"), 100);
@@ -3661,15 +3666,17 @@ bool monster::make_fungus() {
 
     // A fungalized pet only stays loyal to a mycus survivor; otherwise it
     // reverts to a wild fungus hostile to the player.
-    if (friendly != 0 && !g->u.has_trait(trait_THRESH_MYCUS)
-        && !g->u.has_trait(trait_MYCUS_FRIEND)) {
+    if (friendly != 0 && !::get_avatar().has_trait(trait_THRESH_MYCUS)
+        && !::get_avatar().has_trait(trait_MYCUS_FRIEND)) {
         friendly = 0;
         remove_effect(effect_pet);
         get_mapbuffer().creature_tracker().update_faction(*this);
-        if (g->u.sees(bub_pos())) { add_msg(m_warning, _("The %s turns on you!"), name()); }
+        if (::get_avatar().sees(bub_pos())) {
+            add_msg(m_warning, _("The %s turns on you!"), name());
+        }
     }
 
-    if (g->u.sees(bub_pos())) {
+    if (::get_avatar().sees(bub_pos())) {
         add_msg(m_info, _("The spores transform %1$s into a %2$s!"), old_name, name());
     }
 
@@ -3755,22 +3762,22 @@ units::volume monster::get_volume() const {
 }
 
 void monster::add_msg_if_npc(const std::string& msg) const {
-    if (g->u.sees(*this)) { add_msg(replace_with_npc_name(msg)); }
+    if (::get_avatar().sees(*this)) { add_msg(replace_with_npc_name(msg)); }
 }
 
 void monster::add_msg_player_or_npc(
     const std::string& /*player_msg*/, const std::string& npc_msg) const {
-    if (g->u.sees(*this)) { add_msg(replace_with_npc_name(npc_msg)); }
+    if (::get_avatar().sees(*this)) { add_msg(replace_with_npc_name(npc_msg)); }
 }
 
 void monster::add_msg_if_npc(const game_message_params& params, const std::string& msg) const {
-    if (g->u.sees(*this)) { add_msg(params, replace_with_npc_name(msg)); }
+    if (::get_avatar().sees(*this)) { add_msg(params, replace_with_npc_name(msg)); }
 }
 
 void monster::add_msg_player_or_npc(
     const game_message_params& params, const std::string& /*player_msg*/,
     const std::string& npc_msg) const {
-    if (g->u.sees(*this)) { add_msg(params, replace_with_npc_name(npc_msg)); }
+    if (::get_avatar().sees(*this)) { add_msg(params, replace_with_npc_name(npc_msg)); }
 }
 
 units::mass monster::get_carried_weight() const {
@@ -3892,7 +3899,7 @@ void monster::on_hit(
     if (type->has_placate_trigger(mon_trigger::FRIEND_ATTACKED)) { anger_adjust -= 15; }
 
     if (anger_adjust != 0 || morale_adjust != 0) {
-        for (monster& critter : g->all_monsters()) {
+        for (monster& critter : ::creature_iteration::all_monsters()) {
             if (critter.faction != this->faction) { continue; }
 
             if (critter.sees(*this)) {
@@ -3951,8 +3958,9 @@ void monster::hear_sound(
 
     static const string_id<monfaction> faction_zombie("zombie");
     const bool feral_friend =
-        (faction == faction_zombie || type->in_species(ZOMBIE)) && g->u.has_trait(trait_PROF_FERAL)
-        && !g->u.has_effect(effect_feral_infighting_punishment);
+        (faction == faction_zombie || type->in_species(ZOMBIE))
+        && ::get_avatar().has_trait(trait_PROF_FERAL)
+        && !::get_avatar().has_effect(effect_feral_infighting_punishment);
 
     // Hackery: If player is currently a feral and you're a zombie, ignore any sounds made by the
     // player.
@@ -4033,7 +4041,7 @@ bool monster::will_join_horde(int size) {
         return false;
     } else if (mha == MHA_ALWAYS) {
         return true;
-    } else if (!g->m.is_outside(bub_pos())
+    } else if (!::get_player_map().is_outside(bub_pos())
                && (mha == MHA_OUTDOORS || mha == MHA_OUTDOORS_AND_LARGE)) {
         return false;
     } else if (size < 3 && (mha == MHA_LARGE || mha == MHA_OUTDOORS_AND_LARGE)) {
@@ -4098,7 +4106,9 @@ location_vector<item>::iterator monster::remove_item(
 std::vector<detached_ptr<item>> monster::clear_items() { return inv.clear(); }
 
 void monster::drop_items(const tripoint_bub_ms& p) {
-    for (detached_ptr<item>& it : inv.clear()) { g->m.add_item_or_charges(p, std::move(it)); }
+    for (detached_ptr<item>& it : inv.clear()) {
+        ::get_player_map().add_item_or_charges(p, std::move(it));
+    }
 }
 
 void monster::drop_items() { drop_items(bub_pos()); }

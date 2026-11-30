@@ -18,6 +18,8 @@
 #include "flag.h"
 #include "flag_trait.h"
 #include "game.h"
+#include "game/creature_lookup.h"
+#include "game/player_visibility.h"
 #include "handle_liquid.h"
 #include "itype.h"
 #include "iuse.h"
@@ -120,7 +122,7 @@ namespace {
 
 auto character_has_adjacent_grabbed_target(const Character& who) -> bool {
     for (const auto& p : get_map().points_in_radius(who.bub_pos(), 1, 0)) {
-        const Creature* const target = g->critter_at<Creature>(p);
+        const Creature* const target = ::critter_at<Creature>(p);
         if (target != nullptr && target != &who && target->has_effect(effect_grabbed)) {
             return true;
         }
@@ -182,8 +184,8 @@ void Character::recalc_speed_bonus() {
     // Threshold-crossing has its charms ;-)
     if (g != nullptr) {
         ZoneScopedN("temperature_dependent");
-        if (has_trait(trait_SUNLIGHT_DEPENDENT) && !g->is_in_sunlight(bub_pos())) {
-            mod_speed_bonus(-(g->light_level(bub_pos().z()) >= 12 ? 5 : 10));
+        if (has_trait(trait_SUNLIGHT_DEPENDENT) && !::is_in_player_map_sunlight(bub_pos())) {
+            mod_speed_bonus(-(::player_map_light_level(bub_pos().z()) >= 12 ? 5 : 10));
         }
         float temperature_speed_modifier = mutation_value("temperature_speed_modifier");
         temperature_speed_modifier += bonus_from_enchantments(
@@ -638,7 +640,7 @@ void Character::process_one_effect(effect& it, bool is_new) {
 void Character::process_effects_internal() {
     ZoneScoped;
     // Special Removals
-    if (has_effect(effect_darkness) && g->is_in_sunlight(bub_pos())) {
+    if (has_effect(effect_darkness) && ::is_in_player_map_sunlight(bub_pos())) {
         remove_effect(effect_darkness);
     }
     // Mycus can still accidentally get infected until they pick up immunity, but won't suffer from

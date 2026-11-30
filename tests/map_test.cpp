@@ -17,6 +17,7 @@
 #include "debug.h"
 #include "enums.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "iexamine.h"
 #include "item.h"
@@ -98,13 +99,13 @@ auto setup_adjacent_pit_move(const ter_id& origin_terrain, const ter_id& destina
     g->place_player(origin);
     here.ter_set(origin, origin_terrain);
     here.ter_set(destination, destination_terrain);
-    g->u.add_known_trap(origin, here.tr_at(origin));
-    g->u.add_known_trap(destination, here.tr_at(destination));
-    g->u.add_effect(effect_in_pit, 1_turns, bodypart_str_id::NULL_ID());
-    g->u.str_cur = 0;
-    g->u.dex_cur = 0;
-    g->u.set_skill_level(skill_dodge, 0);
-    g->u.moves = 1000;
+    ::get_avatar().add_known_trap(origin, here.tr_at(origin));
+    ::get_avatar().add_known_trap(destination, here.tr_at(destination));
+    ::get_avatar().add_effect(effect_in_pit, 1_turns, bodypart_str_id::NULL_ID());
+    ::get_avatar().str_cur = 0;
+    ::get_avatar().dex_cur = 0;
+    ::get_avatar().set_skill_level(skill_dodge, 0);
+    ::get_avatar().moves = 1000;
 
     return {.origin = origin, .destination = destination};
 }
@@ -408,57 +409,57 @@ TEST_CASE("mapgen_items_stay_on_sealed_container_tiles", "[mapgen][item][regress
 TEST_CASE("moving_between_adjacent_pit_traps") {
     SECTION("regular pit movement skips warning, escape check, and repeated damage") {
         const auto positions = setup_adjacent_pit_move(ter_id("t_pit"));
-        const auto hp_before = g->u.get_hp();
+        const auto hp_before = ::get_avatar().get_hp();
 
         CHECK(g->get_dangerous_tile(positions.destination).empty());
-        REQUIRE(avatar_action::move(g->u, get_map(), tripoint_rel_ms::east()));
+        REQUIRE(avatar_action::move(::get_avatar(), get_map(), tripoint_rel_ms::east()));
 
-        CHECK(g->u.bub_pos() == positions.destination);
-        CHECK(g->u.get_hp() == hp_before);
-        CHECK(g->u.has_effect(effect_in_pit));
+        CHECK(::get_avatar().bub_pos() == positions.destination);
+        CHECK(::get_avatar().get_hp() == hp_before);
+        CHECK(::get_avatar().has_effect(effect_in_pit));
     }
 
     SECTION("same spiked pit movement skips only the escape check") {
         const auto positions = setup_adjacent_pit_move(ter_id("t_pit_spiked"));
         const auto dangerous_prompt = override_option("DANGEROUS_TERRAIN_WARNING_PROMPT", "IGNORE");
-        const auto hp_before = g->u.get_hp();
+        const auto hp_before = ::get_avatar().get_hp();
 
         CHECK_FALSE(g->get_dangerous_tile(positions.destination).empty());
-        REQUIRE(avatar_action::move(g->u, get_map(), tripoint_rel_ms::east()));
+        REQUIRE(avatar_action::move(::get_avatar(), get_map(), tripoint_rel_ms::east()));
 
-        CHECK(g->u.bub_pos() == positions.destination);
-        CHECK(g->u.get_hp() < hp_before);
+        CHECK(::get_avatar().bub_pos() == positions.destination);
+        CHECK(::get_avatar().get_hp() < hp_before);
     }
 
     SECTION("same glass pit movement skips only the escape check") {
         const auto positions = setup_adjacent_pit_move(ter_id("t_pit_glass"));
         const auto dangerous_prompt = override_option("DANGEROUS_TERRAIN_WARNING_PROMPT", "IGNORE");
-        const auto hp_before = g->u.get_hp();
+        const auto hp_before = ::get_avatar().get_hp();
 
         CHECK_FALSE(g->get_dangerous_tile(positions.destination).empty());
-        REQUIRE(avatar_action::move(g->u, get_map(), tripoint_rel_ms::east()));
+        REQUIRE(avatar_action::move(::get_avatar(), get_map(), tripoint_rel_ms::east()));
 
-        CHECK(g->u.bub_pos() == positions.destination);
-        CHECK(g->u.get_hp() < hp_before);
+        CHECK(::get_avatar().bub_pos() == positions.destination);
+        CHECK(::get_avatar().get_hp() < hp_before);
     }
 
     SECTION("glass pit to regular pit skips warning, escape check, and repeated damage") {
         const auto positions = setup_adjacent_pit_move(ter_id("t_pit_glass"), ter_id("t_pit"));
-        const auto hp_before = g->u.get_hp();
+        const auto hp_before = ::get_avatar().get_hp();
 
         CHECK(g->get_dangerous_tile(positions.destination).empty());
-        REQUIRE(avatar_action::move(g->u, get_map(), tripoint_rel_ms::east()));
+        REQUIRE(avatar_action::move(::get_avatar(), get_map(), tripoint_rel_ms::east()));
 
-        CHECK(g->u.bub_pos() == positions.destination);
-        CHECK(g->u.get_hp() == hp_before);
-        CHECK(g->u.has_effect(effect_in_pit));
+        CHECK(::get_avatar().bub_pos() == positions.destination);
+        CHECK(::get_avatar().get_hp() == hp_before);
+        CHECK(::get_avatar().has_effect(effect_in_pit));
     }
 
     SECTION("different pit trap movement remains dangerous") {
         const auto positions = setup_adjacent_pit_move(ter_id("t_pit"));
         auto& here = get_map();
         here.ter_set(positions.destination, ter_id("t_pit_spiked"));
-        g->u.add_known_trap(positions.destination, here.tr_at(positions.destination));
+        ::get_avatar().add_known_trap(positions.destination, here.tr_at(positions.destination));
 
         CHECK_FALSE(g->get_dangerous_tile(positions.destination).empty());
     }
@@ -479,10 +480,10 @@ TEST_CASE("moving through a sharp window frame can cause bleeding") {
     auto started_bleeding = false;
     for (const auto attempt : std::views::iota(0, 64)) {
         (void)attempt;
-        reset_jumping_player(g->u, origin, 2);
+        reset_jumping_player(::get_avatar(), origin, 2);
 
         REQUIRE(g->walk_move(destination, false));
-        if (g->u.has_effect(effect_bleed)) {
+        if (::get_avatar().has_effect(effect_bleed)) {
             started_bleeding = true;
             break;
         }
@@ -508,67 +509,67 @@ TEST_CASE("jump_over_tile_is_generic_but_reuses_ledge_landing_rules", "[map][mov
     }
 
     g->place_player(origin);
-    g->u.str_cur = 8;
-    g->u.moves = 1000;
+    ::get_avatar().str_cur = 8;
+    ::get_avatar().moves = 1000;
 
     SECTION("can jump across clear adjacent ground") {
-        const auto moves_before = g->u.moves;
-        CHECK(iexamine::can_jump_over_tile(g->u, middle));
-        REQUIRE(iexamine::jump_over_tile(g->u, middle));
-        CHECK(g->u.bub_pos() == landing);
-        CHECK(g->u.moves < moves_before);
+        const auto moves_before = ::get_avatar().moves;
+        CHECK(iexamine::can_jump_over_tile(::get_avatar(), middle));
+        REQUIRE(iexamine::jump_over_tile(::get_avatar(), middle));
+        CHECK(::get_avatar().bub_pos() == landing);
+        CHECK(::get_avatar().moves < moves_before);
     }
 
     SECTION("can jump over a low obstacle") {
         here.ter_set(middle, ter_id("t_railing"));
 
-        const auto moves_before = g->u.moves;
-        CHECK(iexamine::can_jump_over_tile(g->u, middle));
-        REQUIRE(iexamine::jump_over_tile(g->u, middle));
-        CHECK(g->u.bub_pos() == landing);
-        CHECK(g->u.moves < moves_before);
+        const auto moves_before = ::get_avatar().moves;
+        CHECK(iexamine::can_jump_over_tile(::get_avatar(), middle));
+        REQUIRE(iexamine::jump_over_tile(::get_avatar(), middle));
+        CHECK(::get_avatar().bub_pos() == landing);
+        CHECK(::get_avatar().moves < moves_before);
     }
 
     SECTION("can jump into open air and immediately resolve the ledge fall") {
         const auto dangerous_prompt = override_option("DANGEROUS_TERRAIN_WARNING_PROMPT", "IGNORE");
         here.ter_set(landing, ter_id("t_open_air"));
-        const auto moves_before = g->u.moves;
-        CHECK(iexamine::can_jump_over_tile(g->u, middle));
-        REQUIRE(iexamine::jump_over_tile(g->u, middle));
-        CHECK(g->u.bub_pos() == landing_below);
-        CHECK(g->u.moves < moves_before);
+        const auto moves_before = ::get_avatar().moves;
+        CHECK(iexamine::can_jump_over_tile(::get_avatar(), middle));
+        REQUIRE(iexamine::jump_over_tile(::get_avatar(), middle));
+        CHECK(::get_avatar().bub_pos() == landing_below);
+        CHECK(::get_avatar().moves < moves_before);
     }
 
     SECTION("cannot jump over impassable furniture") {
         here.furn_set(middle, furn_id("f_bookcase"));
 
-        CHECK_FALSE(iexamine::can_jump_over_tile(g->u, middle));
-        CHECK_FALSE(iexamine::jump_over_tile(g->u, middle));
-        CHECK(g->u.bub_pos() == origin);
+        CHECK_FALSE(iexamine::can_jump_over_tile(::get_avatar(), middle));
+        CHECK_FALSE(iexamine::jump_over_tile(::get_avatar(), middle));
+        CHECK(::get_avatar().bub_pos() == origin);
     }
 
     SECTION("can jump over CLIMB_SIMPLE furniture") {
         here.furn_set(middle, furn_id("f_barricade_road"));
 
-        CHECK(iexamine::can_jump_over_tile(g->u, middle));
-        REQUIRE(iexamine::jump_over_tile(g->u, middle));
-        CHECK(g->u.bub_pos() == landing);
+        CHECK(iexamine::can_jump_over_tile(::get_avatar(), middle));
+        REQUIRE(iexamine::jump_over_tile(::get_avatar(), middle));
+        CHECK(::get_avatar().bub_pos() == landing);
     }
 
     SECTION("cannot jump through walls") {
         here.ter_set(middle, ter_id("t_wall"));
 
-        CHECK_FALSE(iexamine::can_jump_over_tile(g->u, middle));
-        CHECK_FALSE(iexamine::jump_over_tile(g->u, middle));
-        CHECK(g->u.bub_pos() == origin);
+        CHECK_FALSE(iexamine::can_jump_over_tile(::get_avatar(), middle));
+        CHECK_FALSE(iexamine::jump_over_tile(::get_avatar(), middle));
+        CHECK(::get_avatar().bub_pos() == origin);
     }
 
     SECTION("cannot jump through trees") {
         here.ter_set(middle, ter_id("t_tree"));
 
-        CHECK_FALSE(iexamine::can_jump_over_tile(g->u, middle));
-        CHECK_FALSE(iexamine::jump_over_tile(g->u, middle));
-        CHECK(g->u.bub_pos() == origin);
+        CHECK_FALSE(iexamine::can_jump_over_tile(::get_avatar(), middle));
+        CHECK_FALSE(iexamine::jump_over_tile(::get_avatar(), middle));
+        CHECK(::get_avatar().bub_pos() == origin);
     }
 
     SECTION("can jump through a closed window and bash it out") {
@@ -583,11 +584,11 @@ TEST_CASE("jump_over_tile_is_generic_but_reuses_ledge_landing_rules", "[map][mov
 
     SECTION("cannot jump through reinforced boarded windows") {
         here.ter_set(middle, ter_id("t_window_reinforced"));
-        reset_jumping_player(g->u, origin, 20);
+        reset_jumping_player(::get_avatar(), origin, 20);
 
-        CHECK_FALSE(iexamine::can_jump_over_tile(g->u, middle));
-        CHECK_FALSE(iexamine::jump_over_tile(g->u, middle));
-        CHECK(g->u.bub_pos() == origin);
+        CHECK_FALSE(iexamine::can_jump_over_tile(::get_avatar(), middle));
+        CHECK_FALSE(iexamine::jump_over_tile(::get_avatar(), middle));
+        CHECK(::get_avatar().bub_pos() == origin);
     }
 
     SECTION("jumping through a closed window can cut exposed body parts") {
@@ -615,12 +616,12 @@ TEST_CASE("jump_over_tile_is_generic_but_reuses_ledge_landing_rules", "[map][mov
         for (const auto attempt : std::views::iota(0, 16)) {
             (void)attempt;
             here.ter_set(middle, ter_id("t_fence_barbed"));
-            reset_jumping_player(g->u, origin, 2);
+            reset_jumping_player(::get_avatar(), origin, 2);
 
-            const auto hp_before = g->u.get_hp();
-            CHECK(iexamine::can_jump_over_tile(g->u, middle));
-            REQUIRE(iexamine::jump_over_tile(g->u, middle));
-            if (g->u.get_hp() < hp_before) {
+            const auto hp_before = ::get_avatar().get_hp();
+            CHECK(iexamine::can_jump_over_tile(::get_avatar(), middle));
+            REQUIRE(iexamine::jump_over_tile(::get_avatar(), middle));
+            if (::get_avatar().get_hp() < hp_before) {
                 took_damage = true;
                 break;
             }
@@ -634,11 +635,11 @@ TEST_CASE("jump_over_tile_is_generic_but_reuses_ledge_landing_rules", "[map][mov
         for (const auto attempt : std::views::iota(0, 32)) {
             (void)attempt;
             here.ter_set(middle, ter_id("t_fence_barbed"));
-            reset_jumping_player(g->u, origin, 2);
+            reset_jumping_player(::get_avatar(), origin, 2);
 
-            CHECK(iexamine::can_jump_over_tile(g->u, middle));
-            REQUIRE(iexamine::jump_over_tile(g->u, middle));
-            if (g->u.has_effect(effect_bleed)) {
+            CHECK(iexamine::can_jump_over_tile(::get_avatar(), middle));
+            REQUIRE(iexamine::jump_over_tile(::get_avatar(), middle));
+            if (::get_avatar().has_effect(effect_bleed)) {
                 started_bleeding = true;
                 break;
             }
@@ -676,22 +677,24 @@ TEST_CASE("jump_over_tile_is_generic_but_reuses_ledge_landing_rules", "[map][mov
 
     SECTION("can trip and end up downed when jumping over furniture") {
         here.furn_set(middle, furn_id("f_chair"));
-        g->u.dex_cur = 1;
+        ::get_avatar().dex_cur = 1;
         const auto limb_hp_before =
-            g->u.get_part_hp_cur(bodypart_id("arm_l")) + g->u.get_part_hp_cur(bodypart_id("arm_r"))
-            + g->u.get_part_hp_cur(bodypart_id("leg_l"))
-            + g->u.get_part_hp_cur(bodypart_id("leg_r"));
+            ::get_avatar().get_part_hp_cur(bodypart_id("arm_l"))
+            + ::get_avatar().get_part_hp_cur(bodypart_id("arm_r"))
+            + ::get_avatar().get_part_hp_cur(bodypart_id("leg_l"))
+            + ::get_avatar().get_part_hp_cur(bodypart_id("leg_r"));
 
-        CHECK(iexamine::can_jump_over_tile(g->u, middle));
-        REQUIRE(iexamine::jump_over_tile(g->u, middle));
-        CHECK(g->u.bub_pos() == landing);
-        CHECK(g->u.has_effect(effect_downed));
+        CHECK(iexamine::can_jump_over_tile(::get_avatar(), middle));
+        REQUIRE(iexamine::jump_over_tile(::get_avatar(), middle));
+        CHECK(::get_avatar().bub_pos() == landing);
+        CHECK(::get_avatar().has_effect(effect_downed));
         const auto limb_hp_after =
-            g->u.get_part_hp_cur(bodypart_id("arm_l")) + g->u.get_part_hp_cur(bodypart_id("arm_r"))
-            + g->u.get_part_hp_cur(bodypart_id("leg_l"))
-            + g->u.get_part_hp_cur(bodypart_id("leg_r"));
+            ::get_avatar().get_part_hp_cur(bodypart_id("arm_l"))
+            + ::get_avatar().get_part_hp_cur(bodypart_id("arm_r"))
+            + ::get_avatar().get_part_hp_cur(bodypart_id("leg_l"))
+            + ::get_avatar().get_part_hp_cur(bodypart_id("leg_r"));
         CHECK(limb_hp_after < limb_hp_before);
-        const auto downed_duration = g->u.get_effect(effect_downed).get_duration();
+        const auto downed_duration = ::get_avatar().get_effect(effect_downed).get_duration();
         CHECK(downed_duration >= 2_turns);
         CHECK(downed_duration <= 3_turns);
     }
@@ -699,29 +702,29 @@ TEST_CASE("jump_over_tile_is_generic_but_reuses_ledge_landing_rules", "[map][mov
     SECTION("cannot jump over creatures our size or larger") {
         here.ter_set(middle, ter_id("t_floor"));
         auto& blocking_creature = spawn_test_monster("mon_zombie", middle);
-        REQUIRE(blocking_creature.get_size() >= g->u.get_size());
+        REQUIRE(blocking_creature.get_size() >= ::get_avatar().get_size());
 
-        CHECK_FALSE(iexamine::can_jump_over_tile(g->u, middle));
-        CHECK_FALSE(iexamine::jump_over_tile(g->u, middle));
-        CHECK(g->u.bub_pos() == origin);
+        CHECK_FALSE(iexamine::can_jump_over_tile(::get_avatar(), middle));
+        CHECK_FALSE(iexamine::jump_over_tile(::get_avatar(), middle));
+        CHECK(::get_avatar().bub_pos() == origin);
     }
 
     SECTION("can jump over creatures smaller than us") {
         here.ter_set(middle, ter_id("t_floor"));
         auto& blocking_creature = spawn_test_monster("mon_dog", middle);
-        REQUIRE(blocking_creature.get_size() < g->u.get_size());
+        REQUIRE(blocking_creature.get_size() < ::get_avatar().get_size());
 
-        CHECK(iexamine::can_jump_over_tile(g->u, middle));
-        REQUIRE(iexamine::jump_over_tile(g->u, middle));
-        CHECK(g->u.bub_pos() == landing);
+        CHECK(iexamine::can_jump_over_tile(::get_avatar(), middle));
+        REQUIRE(iexamine::jump_over_tile(::get_avatar(), middle));
+        CHECK(::get_avatar().bub_pos() == landing);
     }
 
     SECTION("can jump while carrying more than a quarter of capacity") {
-        burden_jumping_player(g->u, 0.3f);
+        burden_jumping_player(::get_avatar(), 0.3f);
 
-        CHECK(iexamine::can_jump_over_tile(g->u, middle));
-        REQUIRE(iexamine::jump_over_tile(g->u, middle));
-        CHECK(g->u.bub_pos() == landing);
+        CHECK(iexamine::can_jump_over_tile(::get_avatar(), middle));
+        REQUIRE(iexamine::jump_over_tile(::get_avatar(), middle));
+        CHECK(::get_avatar().bub_pos() == landing);
     }
 
     SECTION("jumping burns stamina and heavier carried loads burn more") {
@@ -731,26 +734,26 @@ TEST_CASE("jump_over_tile_is_generic_but_reuses_ledge_landing_rules", "[map][mov
         };
 
         const auto jump_stamina_burn = [&](const float burden_proportion) {
-            clear_character(g->u, false);
-            g->u.setpos(origin);
-            g->u.str_cur = 8;
-            g->u.moves = 1000;
-            g->u.set_stamina(g->u.get_stamina_max());
-            burden_jumping_player(g->u, burden_proportion);
+            clear_character(::get_avatar(), false);
+            ::get_avatar().setpos(origin);
+            ::get_avatar().str_cur = 8;
+            ::get_avatar().moves = 1000;
+            ::get_avatar().set_stamina(::get_avatar().get_stamina_max());
+            burden_jumping_player(::get_avatar(), burden_proportion);
 
-            const auto move_cost = g->u.run_cost(200);
+            const auto move_cost = ::get_avatar().run_cost(200);
             const auto base_stamina_burn = divide_round_up(
                 get_option<int>("PLAYER_BASE_STAMINA_BURN_RATE") * move_cost * 14, 100);
-            const auto carried_weight_grams = units::to_gram(g->u.weight_carried());
+            const auto carried_weight_grams = units::to_gram(::get_avatar().weight_carried());
             const auto carry_capacity_grams = units::to_gram(
-                std::max(g->u.weight_capacity(), 1_gram));
+                std::max(::get_avatar().weight_capacity(), 1_gram));
             const auto carried_weight_percentage = std::
                 clamp(static_cast<int>(carried_weight_grams * 100 / carry_capacity_grams), 0, 100);
-            const auto stamina_before = g->u.get_stamina();
-            CHECK(iexamine::can_jump_over_tile(g->u, middle));
-            REQUIRE(iexamine::jump_over_tile(g->u, middle));
+            const auto stamina_before = ::get_avatar().get_stamina();
+            CHECK(iexamine::can_jump_over_tile(::get_avatar(), middle));
+            REQUIRE(iexamine::jump_over_tile(::get_avatar(), middle));
             return jump_stamina_result{
-                .actual_burn = stamina_before - g->u.get_stamina(),
+                .actual_burn = stamina_before - ::get_avatar().get_stamina(),
                 .expected_burn =
                     divide_round_up(base_stamina_burn * (100 + carried_weight_percentage), 100),
             };
@@ -766,24 +769,24 @@ TEST_CASE("jump_over_tile_is_generic_but_reuses_ledge_landing_rules", "[map][mov
     }
 
     SECTION("cannot start when too weak to jump") {
-        g->u.str_max = 3;
-        g->u.set_str_bonus(0);
-        g->u.str_cur = g->u.get_str();
+        ::get_avatar().str_max = 3;
+        ::get_avatar().set_str_bonus(0);
+        ::get_avatar().str_cur = ::get_avatar().get_str();
 
-        CHECK_FALSE(iexamine::can_start_jump_over_tile(g->u));
+        CHECK_FALSE(iexamine::can_start_jump_over_tile(::get_avatar()));
     }
 
     SECTION("cannot start when stamina is below the jump cost") {
-        const auto move_cost = g->u.run_cost(200);
+        const auto move_cost = ::get_avatar().run_cost(200);
         const auto required_stamina =
             divide_round_up(get_option<int>("PLAYER_BASE_STAMINA_BURN_RATE") * move_cost * 14, 100);
         REQUIRE(required_stamina > 0);
-        g->u.set_stamina(required_stamina - 1);
+        ::get_avatar().set_stamina(required_stamina - 1);
 
-        CHECK_FALSE(iexamine::can_start_jump_over_tile(g->u));
-        CHECK_FALSE(iexamine::can_jump_over_tile(g->u, middle));
-        CHECK_FALSE(iexamine::jump_over_tile(g->u, middle));
-        CHECK(g->u.bub_pos() == origin);
+        CHECK_FALSE(iexamine::can_start_jump_over_tile(::get_avatar()));
+        CHECK_FALSE(iexamine::can_jump_over_tile(::get_avatar(), middle));
+        CHECK_FALSE(iexamine::jump_over_tile(::get_avatar(), middle));
+        CHECK(::get_avatar().bub_pos() == origin);
     }
 }
 
@@ -792,15 +795,15 @@ TEST_CASE("destroy_grabbed_furniture") {
     GIVEN("Furniture grabbed by the player") {
         const tripoint_bub_ms test_origin(60, 60, 0);
         map& here = get_map();
-        g->u.setpos(test_origin);
+        ::get_avatar().setpos(test_origin);
         const tripoint_bub_ms grab_point = test_origin + tripoint_rel_ms::east();
         here.furn_set(grab_point, furn_id("f_chair"));
-        g->u.grab(OBJECT_FURNITURE, tripoint_rel_ms::east());
+        ::get_avatar().grab(OBJECT_FURNITURE, tripoint_rel_ms::east());
         WHEN("The furniture grabbed by the player is destroyed") {
             here.destroy(grab_point);
             THEN("The player's grab is released") {
-                CHECK(g->u.get_grab_type() == OBJECT_NONE);
-                CHECK(g->u.grab_point == tripoint_rel_ms::zero());
+                CHECK(::get_avatar().get_grab_type() == OBJECT_NONE);
+                CHECK(::get_avatar().grab_point == tripoint_rel_ms::zero());
             }
         }
     }
@@ -1166,15 +1169,15 @@ TEST_CASE(
 TEST_CASE("auto_stair_travel_finds_remembered_stairs", "[map][stair][autotravel]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
-    g->u.clear_map_memory();
+    ::get_avatar().clear_map_memory();
 
     const auto origin = tripoint_bub_ms(60, 60, 0);
     const auto remembered_stairs = origin + tripoint_rel_ms::east() * 5;
     auto& here = get_map();
 
-    g->u.setpos(origin);
+    ::get_avatar().setpos(origin);
     here.ter_set(remembered_stairs, ter_id("t_floor"));
-    g->u.memorize_terrain_tile(bub_to_abs(remembered_stairs), "t_stairs_up", 0, 0);
+    ::get_avatar().memorize_terrain_tile(bub_to_abs(remembered_stairs), "t_stairs_up", 0, 0);
 
     const auto found_stairs = g->find_local_stairs_leading_to(here, origin.z() + 1);
 
@@ -1185,11 +1188,11 @@ TEST_CASE("auto_stair_travel_finds_remembered_stairs", "[map][stair][autotravel]
 TEST_CASE("auto_stair_travel_finds_unseen_loaded_stairs", "[map][stair][autotravel]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
-    g->u.clear_map_memory();
+    ::get_avatar().clear_map_memory();
 
     const auto origin = tripoint_bub_ms(60, 60, 0);
     const auto unseen_stairs = origin + tripoint_rel_ms::east() * 5;
-    auto& you = g->u;
+    auto& you = ::get_avatar();
     auto& here = get_map();
 
     you.setpos(origin);
@@ -1209,7 +1212,7 @@ TEST_CASE("auto_stair_travel_finds_ramp_transitions", "[map][stair][autotravel]"
 
     const auto origin = tripoint_bub_ms(60, 60, 0);
     const auto ramp_down = origin + tripoint_rel_ms::east() * 5;
-    auto& you = g->u;
+    auto& you = ::get_avatar();
     auto& here = get_map();
 
     you.setpos(origin);
@@ -1226,7 +1229,7 @@ TEST_CASE("current_ramp_transition_finds_vertical_destination", "[map][stair][au
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
 
     const auto origin = tripoint_bub_ms(60, 60, 0);
-    auto& you = g->u;
+    auto& you = ::get_avatar();
     auto& here = get_map();
 
     you.setpos(origin);
@@ -1245,7 +1248,7 @@ TEST_CASE("auto_stair_travel_route_continues_with_vertical_move", "[map][stair][
 
     const auto origin = tripoint_bub_ms(60, 60, 0);
     const auto stairs = origin + tripoint_rel_ms::east();
-    auto& you = g->u;
+    auto& you = ::get_avatar();
     auto& here = get_map();
 
     you.setpos(origin);
@@ -1656,7 +1659,7 @@ TEST_CASE("free_bubble_conversions_follow_avatar_position") {
     CHECK(abs_to_bub(player_sm.xy()) == point_bub_sm(g_half_mapsize, g_half_mapsize));
     CHECK(bub_to_abs(point_bub_sm(g_half_mapsize, g_half_mapsize)) == player_sm.xy());
     CHECK(you.bub_pos() == expected_bub);
-    CHECK(g->critter_at<avatar>(player_abs) == &you);
+    CHECK(::critter_at<avatar>(player_abs) == &you);
 
     const auto moved_bub =
         tripoint_bub_ms(g_half_mapsize_x + 1, g_half_mapsize_y + 2, player_abs.z());
@@ -1711,23 +1714,23 @@ TEST_CASE("monster_tracker_uses_absolute_positions") {
     const auto monster_abs = mon->abs_pos();
 
     CHECK(mon->bub_pos() == monster_start);
-    CHECK(g->critter_at<monster>(monster_start) == mon);
-    CHECK(g->critter_at<monster>(monster_abs) == mon);
+    CHECK(::critter_at<monster>(monster_start) == mon);
+    CHECK(::critter_at<monster>(monster_abs) == mon);
 
     you.setpos(you.abs_pos() + tripoint_rel_ms(SEEX, 0, 0));
     const auto player_shifted_monster_pos = abs_to_bub(monster_abs);
     CHECK(mon->abs_pos() == monster_abs);
     CHECK(mon->bub_pos() == player_shifted_monster_pos);
-    CHECK(g->critter_at<monster>(monster_abs) == mon);
-    CHECK(g->critter_at<monster>(player_shifted_monster_pos) == mon);
-    CHECK(g->critter_at<monster>(monster_start) == nullptr);
+    CHECK(::critter_at<monster>(monster_abs) == mon);
+    CHECK(::critter_at<monster>(player_shifted_monster_pos) == mon);
+    CHECK(::critter_at<monster>(monster_start) == nullptr);
 
     const auto moved_abs = monster_abs + tripoint_rel_ms(1, 0, 0);
     mon->setpos(moved_abs);
     const auto moved_bub = abs_to_bub(moved_abs);
     CHECK(mon->abs_pos() == moved_abs);
-    CHECK(g->critter_at<monster>(moved_bub) == mon);
-    CHECK(g->critter_at<monster>(player_shifted_monster_pos) == nullptr);
+    CHECK(::critter_at<monster>(moved_bub) == mon);
+    CHECK(::critter_at<monster>(player_shifted_monster_pos) == nullptr);
 }
 
 TEST_CASE("binding_dimensions_rebuilds_vehicle_caches", "[map][vehicle][dimension]") {
@@ -1941,8 +1944,8 @@ TEST_CASE("bubble_guard_frees_other_dimension_submap_at_bubble_position") {
     static const dimension_id dim_id("unload_omt_test_dim");
     auto& buffer = MAPBUFFER_REGISTRY.get(dim_id);
     const auto cleanup = on_out_of_scope([&]() { MAPBUFFER_REGISTRY.unload_dimension(dim_id); });
-    const auto sm_pos = g->m.get_abs_sub() + tripoint_rel_sm(0, 0, 0);
-    REQUIRE(g->m.inbounds(sm_pos));
+    const auto sm_pos = ::get_player_map().get_abs_sub() + tripoint_rel_sm(0, 0, 0);
+    REQUIRE(::get_player_map().inbounds(sm_pos));
     auto* const sm = add_absolute_test_submap(buffer, sm_pos, ter_id("t_rock"));
     REQUIRE(sm != nullptr);
     // save() frees uniform submaps without writing them to disk.

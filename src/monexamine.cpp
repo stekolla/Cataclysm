@@ -11,6 +11,7 @@
 #include "debug.h"
 #include "enums.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game_inventory.h"
 #include "item.h"
 #include "itype.h"
@@ -1301,7 +1302,7 @@ void monexamine::play_with(monster& z) {
     avatar& you = get_avatar();
     const int turns = rng(50, 125) * 100;
     you.assign_activity(ACT_PLAY_WITH_PET, turns);
-    you.activity->monsters.push_back(g->shared_from(z));
+    you.activity->monsters.push_back(::shared_critter_from(z));
     you.activity->str_values.push_back(pet_name);
     z.add_effect(effect_ai_waiting, time_duration::from_turns(turns));
     z.on_pet_bonding(you.as_character());
@@ -1311,7 +1312,7 @@ void monexamine::train_pet(monster& z) {
     avatar& you = get_avatar();
     std::string pet_name = z.get_name();
     you.assign_activity(ACT_TRAIN_PET, to_moves<int>(60_minutes));
-    you.activity->monsters.push_back(g->shared_from(z));
+    you.activity->monsters.push_back(::shared_critter_from(z));
     you.activity->str_values.push_back(pet_name);
     z.add_effect(effect_ai_waiting, 60_minutes);
 }

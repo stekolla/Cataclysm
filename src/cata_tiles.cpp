@@ -21,6 +21,7 @@
 #    include "flag.h"
 #    include "fstream_utils.h"
 #    include "game.h"
+#    include "game/creature_lookup.h"
 #    include "game_constants.h"
 #    include "init.h"
 #    include "input.h"
@@ -211,7 +212,8 @@ auto colored_light_tint_for_tile(const colored_light_tint_options& opt) -> rende
         || opt.ll == lit_level::BLANK) {
         return {};
     }
-    if (opt.apply_visual_effects && (opt.nv_goggles || opt.env_goggles || g->u.is_underwater())) {
+    if (opt.apply_visual_effects
+        && (opt.nv_goggles || opt.env_goggles || ::get_avatar().is_underwater())) {
         return {};
     }
     if (!opt.here.inbounds(opt.pos)) { return {}; }
@@ -3014,10 +3016,10 @@ void cata_tiles::draw(
     const int max_row = s.y;
 
     // limit the render area to maximum view range (121x121 square centered on player)
-    const int min_visible_x = g->u.bub_pos().x() % SEEX;
-    const int min_visible_y = g->u.bub_pos().y() % SEEY;
-    const int max_visible_x = (g->u.bub_pos().x() % SEEX) + (g_mapsize - 1) * SEEX;
-    const int max_visible_y = (g->u.bub_pos().y() % SEEY) + (g_mapsize - 1) * SEEY;
+    const int min_visible_x = ::get_avatar().bub_pos().x() % SEEX;
+    const int min_visible_y = ::get_avatar().bub_pos().y() % SEEY;
+    const int max_visible_x = (::get_avatar().bub_pos().x() % SEEX) + (g_mapsize - 1) * SEEX;
+    const int max_visible_y = (::get_avatar().bub_pos().y() % SEEY) + (g_mapsize - 1) * SEEY;
 
     auto offscreen_memory_points = std::vector<point_bub_ms>{};
     const auto prepare_offscreen_memory_scan = [&]() {
@@ -3029,7 +3031,7 @@ void cata_tiles::draw(
             point_bub_ms(std::min(o.x(), min_visible_x), std::min(o.y(), min_visible_y));
         const auto max_mm_reg = point_bub_ms(
             std::max(s.x + o.x(), max_visible_x), std::max(s.y + o.y(), max_visible_y));
-        g->u.prepare_map_memory_region(
+        ::get_avatar().prepare_map_memory_region(
             bub_to_abs(tripoint_bub_ms(min_mm_reg, center.z())),
             bub_to_abs(tripoint_bub_ms(max_mm_reg, center.z())));
     };
@@ -3117,7 +3119,7 @@ void cata_tiles::draw(
     if (cache.u_is_boomered) { offscreen_type = VIS_BOOMER_DARK; }
 
     // retrieve night vision goggle status once per draw
-    auto vision_cache = g->u.get_vision_modes();
+    auto vision_cache = ::get_avatar().get_vision_modes();
     nv_goggles_activated = vision_cache[NV_GOGGLES];
     env_goggles_activated = vision_cache[ENV_GOGGLES];
 
@@ -3547,15 +3549,15 @@ void cata_tiles::draw(
                             } else {
                                 if (has_draw_override(pos) || has_memory) { invisible[0] = true; }
                                 for (int cz = pos.z(); !invisible[0] && cz <= -center.z(); cz++) {
-                                    const Creature* critter = g->critter_at({pos.xy(), cz}, true);
+                                    const Creature* critter = ::critter_at({pos.xy(), cz}, true);
                                     if (critter) {
-                                        enchantment_vision_id vision = g->u.sees_with_specials(
-                                            *critter);
+                                        enchantment_vision_id vision =
+                                            ::get_avatar().sees_with_specials(*critter);
                                         if (vision.is_valid() && !vision.is_null()) {
                                             if (!vision->use_normal_mon_tile()) {
                                                 invisible[0] = true;
                                             }
-                                        } else if (g->u.sees_with_infrared(*critter)) {
+                                        } else if (::get_avatar().sees_with_infrared(*critter)) {
                                             invisible[0] = true;
                                         }
                                     }
@@ -3745,10 +3747,10 @@ void cata_tiles::draw(
         if (here.check_seen_cache(p)) {
             const auto abs_pos = bub_to_abs(p);
             if (!t->has_flag(TFLAG_NO_MEMORY) && !t->has_flag(TFLAG_Z_TRANSPARENT)) {
-                g->u.memorize_tile(abs_pos, tname, subtile, rotation);
-                g->u.memorize_terrain_tile(abs_pos, tname, subtile, rotation);
+                ::get_avatar().memorize_tile(abs_pos, tname, subtile, rotation);
+                ::get_avatar().memorize_terrain_tile(abs_pos, tname, subtile, rotation);
             } else {
-                g->u.clear_memorized_tile(abs_pos);
+                ::get_avatar().clear_memorized_tile(abs_pos);
             }
         }
     };
@@ -3772,7 +3774,7 @@ void cata_tiles::draw(
             get_tile_values_with_ter(p, f.to_i(), neighborhood_ids.data(), subtile, rotation);
         }
         if (here.check_seen_cache(p)) {
-            g->u.memorize_tile(bub_to_abs(p), f.id().str(), subtile, rotation);
+            ::get_avatar().memorize_tile(bub_to_abs(p), f.id().str(), subtile, rotation);
         }
     };
 
@@ -3797,7 +3799,7 @@ void cata_tiles::draw(
         get_tile_values(fld.to_i(), neighborhood, subtile, rotation);
 
         if (here.check_seen_cache(p)) {
-            g->u.memorize_tile(bub_to_abs(p), fld.id().str(), subtile, rotation);
+            ::get_avatar().memorize_tile(bub_to_abs(p), fld.id().str(), subtile, rotation);
         }
     };
 
@@ -3806,7 +3808,7 @@ void cata_tiles::draw(
         if (invisible[0]) { return; }
         const auto& tr = here.tr_at(p);
         const auto& tr_id = tr.loadid;
-        if (!tr_id || !tr_id.obj().can_see(p, g->u) || tr_id == tr_ledge) { return; }
+        if (!tr_id || !tr_id.obj().can_see(p, ::get_avatar()) || tr_id == tr_ledge) { return; }
         const auto neighborhood_ids = std::array{
             static_cast<int>(here.tr_at(p + point_south).loadid),
             static_cast<int>(here.tr_at(p + point_east).loadid),
@@ -3816,7 +3818,7 @@ void cata_tiles::draw(
         auto rotation = 0;
         get_tile_values(tr_id.to_i(), neighborhood_ids.data(), subtile, rotation);
         if (here.check_seen_cache(p)) {
-            g->u.memorize_tile(bub_to_abs(p), tr_id.id().str(), subtile, rotation);
+            ::get_avatar().memorize_tile(bub_to_abs(p), tr_id.id().str(), subtile, rotation);
         }
     };
 
@@ -4024,18 +4026,19 @@ void cata_tiles::draw(
             void_highlight();
         }
         if (do_draw_cone_aoe) { draw_cone_aoe_frame(); }
-    } else if (g->u.view_offset != tripoint_rel_ms::zero() && !g->u.in_vehicle) {
+    } else if (::get_avatar().view_offset != tripoint_rel_ms::zero() && !::get_avatar().in_vehicle) {
         // check to see if player is located at ter
         const tile_search_params tile{"cursor", C_NONE, empty_string, 0, 0};
         const auto pos = tripoint_bub_ms(g->ter_view_p.xy(), center.z());
         draw_from_id_string(tile, pos, std::nullopt, std::nullopt, lit_level::LIT, false, 0, false);
     }
-    if (g->u.controlling_vehicle) {
+    if (::get_avatar().controlling_vehicle) {
         if (auto indicator_offset = g->get_veh_dir_indicator_location(true)) {
             const tile_search_params tile{"cursor", C_NONE, empty_string, 0, 0};
             const auto pos =
                 indicator_offset->xy()
-                + tripoint_bub_ms(g->u.bub_pos().x(), g->u.bub_pos().y(), center.z());
+                + tripoint_bub_ms(
+                    ::get_avatar().bub_pos().x(), ::get_avatar().bub_pos().y(), center.z());
             draw_from_id_string(
                 tile, pos, std::nullopt, std::nullopt, lit_level::LIT, false, 0, false);
         }
@@ -4476,18 +4479,18 @@ bool cata_tiles::draw_from_id_string(
         case C_MONSTER:
             // FIXME: add persistent id to Creature type, instead of using monster pointer address
             if (!monster_override.contains(pos)) {
-                seed = reinterpret_cast<uintptr_t>(g->critter_at<monster>(tripoint_bub_ms(pos)));
+                seed = reinterpret_cast<uintptr_t>(::critter_at<monster>(tripoint_bub_ms(pos)));
             }
             break;
         default:
             // player
             if (found_id.starts_with("player_")) {
-                seed = g->u.name[0];
+                seed = ::get_avatar().name[0];
                 break;
             }
             // NPC
             if (found_id.starts_with("npc_")) {
-                if (npc* const guy = g->critter_at<npc>(tripoint_bub_ms(pos))) {
+                if (npc* const guy = ::critter_at<npc>(tripoint_bub_ms(pos))) {
                     seed = guy->getID().get_value();
                     break;
                 }
@@ -4643,7 +4646,7 @@ bool cata_tiles::draw_sprite_at(
     } else if (overlay_count > 0 && static_z_effect) {
         fx_type = tileset_fx_type::z_overlay;
         effective_tint = {};
-    } else if (apply_visual_effects && g->u.is_underwater()) {
+    } else if (apply_visual_effects && ::get_avatar().is_underwater()) {
         fx_type =
             ll == lit_level::LOW ? tileset_fx_type::underwater_dark : tileset_fx_type::underwater;
     } else if (ll == lit_level::LOW) {
@@ -4907,9 +4910,9 @@ bool cata_tiles::apply_vision_effects(
 
 template <typename T>
 auto get_map_memory_of_at(const tripoint_bub_ms& p) -> std::optional<memorized_terrain_tile> {
-    if (!g->u.should_show_map_memory()) { return std::nullopt; }
+    if (!::get_avatar().should_show_map_memory()) { return std::nullopt; }
 
-    const memorized_terrain_tile t = g->u.get_memorized_tile(bub_to_abs(p));
+    const memorized_terrain_tile t = ::get_avatar().get_memorized_tile(bub_to_abs(p));
     if (!string_id<T>(t.tile).is_valid()) { return std::nullopt; }
 
     return t;
@@ -4918,9 +4921,10 @@ auto get_map_memory_of_at(const tripoint_bub_ms& p) -> std::optional<memorized_t
 template <>
 auto get_map_memory_of_at<vpart_info>(const tripoint_bub_ms& p)
     -> std::optional<memorized_terrain_tile> {
-    if (!g->u.should_show_map_memory()) { return std::nullopt; }
+    if (!::get_avatar().should_show_map_memory()) { return std::nullopt; }
 
-    const memorized_terrain_tile t = g->u.get_memorized_tile(bub_to_abs(tripoint_bub_ms(p)));
+    const memorized_terrain_tile t = ::get_avatar().get_memorized_tile(
+        bub_to_abs(tripoint_bub_ms(p)));
     if (!t.tile.starts_with("vp_")) { return std::nullopt; }
 
     const auto actual_part = t.tile.substr(3);
@@ -4931,19 +4935,21 @@ auto get_map_memory_of_at<vpart_info>(const tripoint_bub_ms& p)
 
 bool cata_tiles::has_memory_at(const tripoint_bub_ms& p) {
     ZoneScoped;
-    if (!g->u.should_show_map_memory()) { return false; }
+    if (!::get_avatar().should_show_map_memory()) { return false; }
 
     const auto abs = bub_to_abs(p);
     // Check overlay slot (furniture, vpart, trap) and terrain slot separately,
     // since terrain is now stored in its own slot and may be the only memory present.
-    return !g->u.get_memorized_tile(abs).tile.empty() || !g->u.get_terrain_tile(abs).tile.empty();
+    return !::get_avatar().get_memorized_tile(abs).tile.empty()
+        || !::get_avatar().get_terrain_tile(abs).tile.empty();
 }
 
 auto cata_tiles::get_ter_memory_at(const tripoint_bub_ms& p)
     -> std::optional<memorized_terrain_tile> {
     ZoneScoped;
-    if (!g->u.should_show_map_memory()) { return std::nullopt; }
-    const memorized_terrain_tile t = g->u.get_terrain_tile(bub_to_abs(tripoint_bub_ms(p)));
+    if (!::get_avatar().should_show_map_memory()) { return std::nullopt; }
+    const memorized_terrain_tile t = ::get_avatar().get_terrain_tile(
+        bub_to_abs(tripoint_bub_ms(p)));
     if (t.tile.empty()) { return std::nullopt; }
     return t;
 }
@@ -5042,10 +5048,10 @@ bool cata_tiles::draw_terrain(
         const std::string& tname = t.id().str();
         if (here.check_seen_cache(p)) {
             if (!t->has_flag(TFLAG_NO_MEMORY) && !t->has_flag(TFLAG_Z_TRANSPARENT)) {
-                g->u.memorize_tile(bub_to_abs(p), tname, subtile, rotation);
-                g->u.memorize_terrain_tile(bub_to_abs(p), tname, subtile, rotation);
+                ::get_avatar().memorize_tile(bub_to_abs(p), tname, subtile, rotation);
+                ::get_avatar().memorize_terrain_tile(bub_to_abs(p), tname, subtile, rotation);
             } else {
-                g->u.clear_memorized_tile(bub_to_abs(p));
+                ::get_avatar().clear_memorized_tile(bub_to_abs(p));
             }
         }
         // draw the actual terrain if there's no override
@@ -5145,7 +5151,7 @@ bool cata_tiles::draw_furniture(
 
         const std::string& fname = f.id().str();
         if (here.check_seen_cache(p)) {
-            g->u.memorize_tile(bub_to_abs(p), fname, subtile, rotation);
+            ::get_avatar().memorize_tile(bub_to_abs(p), fname, subtile, rotation);
         }
         // draw the actual furniture if there's no override
         if (!neighborhood_overridden) {
@@ -5231,7 +5237,7 @@ bool cata_tiles::draw_trap(
     auto [bgCol, fgCol] = get_trap_color(tr, here, p);
 
     // first memorize the actual trap
-    if (tr_id && !invisible[0] && tr_id.obj().can_see(p, g->u)) {
+    if (tr_id && !invisible[0] && tr_id.obj().can_see(p, ::get_avatar())) {
         const int neighborhood[4] =
             {static_cast<int>(trap_at(p + point_south).loadid),
              static_cast<int>(trap_at(p + point_east).loadid),
@@ -5242,7 +5248,7 @@ bool cata_tiles::draw_trap(
         get_tile_values(tr_id.to_i(), neighborhood, subtile, rotation);
         const std::string trname = tr_id.id().str();
         if (here.check_seen_cache(p) && tr_id != tr_ledge) {
-            g->u.memorize_tile(bub_to_abs(p), trname, subtile, rotation);
+            ::get_avatar().memorize_tile(bub_to_abs(p), trname, subtile, rotation);
         }
         // draw the actual trap if there's no override
         if (!neighborhood_overridden) {
@@ -5250,7 +5256,8 @@ bool cata_tiles::draw_trap(
             return draw_from_id_string(tile, p, bgCol, fgCol, ll, true, z_drop, false, height_3d);
         }
     }
-    if (overridden || (!invisible[0] && neighborhood_overridden && tr_id.obj().can_see(p, g->u))) {
+    if (overridden
+        || (!invisible[0] && neighborhood_overridden && tr_id.obj().can_see(p, ::get_avatar()))) {
         // and then draw the override trap
         const trap_id& tr2 = overridden ? override->second : tr_id;
         if (tr2) {
@@ -5350,7 +5357,7 @@ bool cata_tiles::draw_field_or_item(
         const tile_search_params tile{fld.id().str(), C_FIELD, empty_string, subtile, rotation};
         ret_draw_field = draw_from_id_string(tile, p, bgCol, fgCol, lit, nv, z_drop, false);
         if (here.check_seen_cache(p)) {
-            g->u.memorize_tile(bub_to_abs(p), tile.id, subtile, rotation);
+            ::get_avatar().memorize_tile(bub_to_abs(p), tile.id, subtile, rotation);
         }
     } else if (invisible[0]) {
         // try drawing memory if invisible and not overridden
@@ -5380,7 +5387,7 @@ bool cata_tiles::draw_field_or_item(
             mon_id = std::get<1>(it_override->second);
             hilite = std::get<2>(it_override->second);
             it_type = &*it_id;
-        } else if (!invisible[0] && here.sees_some_items(p, g->u)) {
+        } else if (!invisible[0] && here.sees_some_items(p, ::get_avatar())) {
             if (here.furn(p).id() == furn_f_mannequin) {
                 auto draw_mannequin_item = [&](const item& itm) {
                     if (itm.has_flag(flag_HIDDEN)) { return false; }
@@ -5458,7 +5465,7 @@ bool cata_tiles::draw_vpart(
         // Gets the visible part, should work fine once tileset vp_ids are updated to work with the
         // vehicle part json ids get the vpart_id
         char part_mod = 0;
-        const Creature* critter = g->critter_at(p, true);
+        const Creature* critter = ::critter_at(p, true);
         const auto displayed_part_is_roof_hidden = [&]() {
             const auto displayed_part = vp.part_displayed();
             if (!displayed_part) { return false; }
@@ -5574,7 +5581,7 @@ bool cata_tiles::draw_vpart(
             const vehicle& veh = vp->vehicle();
             const int veh_part = vp->part_index();
             char part_mod = 0;
-            const Creature* critter = g->critter_at(p, true);
+            const Creature* critter = ::critter_at(p, true);
             const auto displayed_part_is_roof_hidden = [&]() {
                 const auto displayed_part = vp.part_displayed();
                 if (!displayed_part) { return false; }
@@ -5662,12 +5669,12 @@ bool cata_tiles::draw_critter_at(
         result = draw_from_id_string(
             tile, p, std::nullopt, std::nullopt, lit_level::LIT, false, z_drop, false, height_3d);
     } else {
-        const Creature* pcritter = g->critter_at(p, true);
+        const Creature* pcritter = ::critter_at(p, true);
         if (pcritter == nullptr) { return false; }
         const Creature& critter = *pcritter;
-        enchantment_vision_id special = g->u.sees_with_specials(critter);
+        enchantment_vision_id special = ::get_avatar().sees_with_specials(critter);
         if (!invisible[0] || special != enchantment_vision_id::NULL_ID()) {
-            if (!g->u.sees(critter)) {
+            if (!::get_avatar().sees(critter)) {
                 if (special != enchantment_vision_id::NULL_ID()) {
                     // Fall through to normal vision otherwise.
                     // No need to duplicate code
@@ -5678,7 +5685,7 @@ bool cata_tiles::draw_critter_at(
                             tile, p, std::nullopt, std::nullopt, lit_level::LIT, false, z_drop,
                             false, height_3d);
                     }
-                } else if (g->u.sees_with_infrared(critter)) {
+                } else if (::get_avatar().sees_with_infrared(critter)) {
                     const tile_search_params tile{"infrared_creature", C_NONE, empty_string, 0, 0};
                     return draw_from_id_string(
                         tile, p, std::nullopt, std::nullopt, lit_level::LIT, false, z_drop, false,
@@ -5727,8 +5734,8 @@ bool cata_tiles::draw_critter_at(
                         tile{chosen_id, ent_category, ent_subcategory, subtile, rot_facing};
                     result = draw_from_id_string(
                         tile, p, bgCol, fgCol, ll, false, z_drop, false, height_3d);
-                    sees_player = m->sees(g->u);
-                    attitude = m->attitude_to(g->u);
+                    sees_player = m->sees(::get_avatar());
+                    attitude = m->attitude_to(::get_avatar());
                 }
             }
             const player* pl = dynamic_cast<const player*>(&critter);
@@ -5738,8 +5745,8 @@ bool cata_tiles::draw_critter_at(
                 if (pl->is_player()) {
                     is_player = true;
                 } else {
-                    sees_player = pl->sees(g->u);
-                    attitude = pl->attitude_to(g->u);
+                    sees_player = pl->sees(::get_avatar());
+                    attitude = pl->attitude_to(::get_avatar());
                 }
             }
         } else {
@@ -5755,7 +5762,7 @@ bool cata_tiles::draw_critter_at(
                         tile, p, std::nullopt, std::nullopt, lit_level::LIT, false, z_drop, false,
                         height_3d);
                 }
-            } else if (g->u.sees_with_infrared(critter)) {
+            } else if (::get_avatar().sees_with_infrared(critter)) {
                 const tile_search_params tile{"infrared_creature", C_NONE, empty_string, 0, 0};
                 return draw_from_id_string(
                     tile, p, std::nullopt, std::nullopt, lit_level::LIT, false, z_drop, false,
@@ -5767,7 +5774,9 @@ bool cata_tiles::draw_critter_at(
     }
     if (result && !is_player) {
         std::string draw_id = "overlay_" + Creature::attitude_raw_string(attitude);
-        if (sees_player && !g->u.has_trait(trait_INATTENTIVE)) { draw_id += "_sees_player"; }
+        if (sees_player && !::get_avatar().has_trait(trait_INATTENTIVE)) {
+            draw_id += "_sees_player";
+        }
         if (tileset_ptr->find_tile_type(draw_id)) {
             const tile_search_params tile{draw_id, C_NONE, empty_string, 0, 0};
             draw_from_id_string(
@@ -5809,7 +5818,8 @@ bool cata_tiles::draw_zombie_revival_indicators(
     ZoneScoped;
     map& here = get_map();
     if (tileset_ptr->find_tile_type(ZOMBIE_REVIVAL_INDICATOR) && !invisible[0]
-        && !item_override.contains(pos) && here.could_see_items(tripoint_bub_ms(pos), g->u)) {
+        && !item_override.contains(pos)
+        && here.could_see_items(tripoint_bub_ms(pos), ::get_avatar())) {
 
         const auto tile = here.get_tile_view_at(pos);
         if (!tile) { return false; }
@@ -6589,7 +6599,8 @@ void cata_tiles::draw_line() {
     if (line_trajectory.empty()) { return; }
     static const auto line_overlay = std::string{"animation_line"};
     const auto target_known =
-        avatar_knows_travel_destination(g->u, line_pos) || has_memory_at(tripoint_bub_ms(line_pos));
+        avatar_knows_travel_destination(::get_avatar(), line_pos)
+        || has_memory_at(tripoint_bub_ms(line_pos));
     if (should_draw_travel_line_overlay(is_target_line, target_known)) {
         for (const auto& p :
              line_trajectory
@@ -6665,7 +6676,7 @@ void cata_tiles::draw_sct_frame(std::multimap<point, formatted_text>& overlay_st
                     if (tileset_ptr->find_tile_type(generic_id)) {
                         draw_from_id_string(
                             {generic_id, C_NONE, empty_string, 0, 0},
-                            iD + tripoint_rel_ms(iOffsetX, iOffsetY, g->u.bub_pos().z()),
+                            iD + tripoint_rel_ms(iOffsetX, iOffsetY, ::get_avatar().bub_pos().z()),
                             std::nullopt, std::nullopt, lit_level::LIT, false, 0, false);
                     }
 

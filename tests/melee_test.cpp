@@ -233,7 +233,7 @@ TEST_CASE("stunning techniques stun regardless of knockback", "[melee][martial_a
     clear_all_state();
 
     const auto effect_stunned = efftype_id("stunned");
-    auto& dude = g->u;
+    auto& dude = ::get_avatar();
     dude.setpos(dude_pos);
 
     const auto check_stuns = [&dude, &effect_stunned](const matec_id& tec) {

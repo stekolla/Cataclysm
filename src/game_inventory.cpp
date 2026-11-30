@@ -19,6 +19,7 @@
 #include "examine_item_menu.h"
 #include "flag.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "input.h"
 #include "inventory.h"
 #include "inventory_ui.h"
@@ -397,7 +398,7 @@ item* game_menus::inv::container_for(avatar& you, const item& liquid, int radius
         }
 
         if (location.where() == item_location_type::character) {
-            Character* character = g->critter_at<Character>(location.abs_pos());
+            Character* character = ::critter_at<Character>(location.abs_pos());
             if (character == nullptr) {
                 debugmsg("Invalid location supplied to the liquid filter: no character found.");
                 return false;
@@ -521,7 +522,7 @@ public:
 
         append_cell(
             [this](const item* loc) {
-                if (g->u.can_estimate_rot()) {
+                if (::get_avatar().can_estimate_rot()) {
                     const islot_comestible item = get_edible_comestible(loc);
                     if (item.spoils > 0_turns) { return get_freshness(loc); }
                     return std::string("---");
@@ -532,7 +533,7 @@ public:
 
         append_cell(
             [this](const item* loc) {
-                if (g->u.can_estimate_rot()) {
+                if (::get_avatar().can_estimate_rot()) {
                     const islot_comestible item = get_edible_comestible(loc);
                     if (item.spoils > 0_turns) {
                         if (!get_consumable_item(loc).rotten()) {
@@ -593,7 +594,7 @@ public:
                 ? (*loc).get_contained()
                 : *loc;
 
-        if (loc->made_of(LIQUID) && !g->m.has_flag(flag_LIQUIDCONT, loc->bub_pos())) {
+        if (loc->made_of(LIQUID) && !::get_player_map().has_flag(flag_LIQUIDCONT, loc->bub_pos())) {
             return _("Can't drink spilt liquids");
         }
 
@@ -726,7 +727,9 @@ static std::string get_consume_needs_hint(player& p) {
 }
 
 item* game_menus::inv::consume(player& p) {
-    if (!g->u.has_activity(ACT_EAT_MENU)) { g->u.assign_activity(ACT_EAT_MENU); }
+    if (!::get_avatar().has_activity(ACT_EAT_MENU)) {
+        ::get_avatar().assign_activity(ACT_EAT_MENU);
+    }
 
     return inv_internal(
         p, comestible_inventory_preset(p), _("Consume item"), 1, _("You have nothing to consume."),
@@ -748,7 +751,9 @@ private:
 };
 
 item* game_menus::inv::consume_food(player& p) {
-    if (!g->u.has_activity(ACT_CONSUME_FOOD_MENU)) { g->u.assign_activity(ACT_CONSUME_FOOD_MENU); }
+    if (!::get_avatar().has_activity(ACT_CONSUME_FOOD_MENU)) {
+        ::get_avatar().assign_activity(ACT_CONSUME_FOOD_MENU);
+    }
 
     return inv_internal(
         p,
@@ -762,8 +767,8 @@ item* game_menus::inv::consume_food(player& p) {
 }
 
 item* game_menus::inv::consume_drink(player& p) {
-    if (!g->u.has_activity(ACT_CONSUME_DRINK_MENU)) {
-        g->u.assign_activity(ACT_CONSUME_DRINK_MENU);
+    if (!::get_avatar().has_activity(ACT_CONSUME_DRINK_MENU)) {
+        ::get_avatar().assign_activity(ACT_CONSUME_DRINK_MENU);
     }
 
     return inv_internal(
@@ -778,7 +783,9 @@ item* game_menus::inv::consume_drink(player& p) {
 }
 
 item* game_menus::inv::consume_meds(player& p) {
-    if (!g->u.has_activity(ACT_CONSUME_MEDS_MENU)) { g->u.assign_activity(ACT_CONSUME_MEDS_MENU); }
+    if (!::get_avatar().has_activity(ACT_CONSUME_MEDS_MENU)) {
+        ::get_avatar().assign_activity(ACT_CONSUME_MEDS_MENU);
+    }
 
     return inv_internal(
         p,

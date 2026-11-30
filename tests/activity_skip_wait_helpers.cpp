@@ -45,8 +45,8 @@ auto build_town() -> void {
 
 auto build_fireplace() -> void {
     auto& here = get_map();
-    const auto fire = g->u.bub_pos() + fireplace_fire;
-    const auto pile = g->u.bub_pos() + fireplace_pile;
+    const auto fire = ::get_avatar().bub_pos() + fireplace_fire;
+    const auto pile = ::get_avatar().bub_pos() + fireplace_pile;
     here.furn_set(fire, furn_str_id("f_fireplace"));
     here.add_item(fire, item::spawn(itype_id("splinter")));
     here.add_field(fire, fd_fire, 1);
@@ -59,7 +59,7 @@ auto build_fireplace() -> void {
 
 auto build_hay_fire() -> void {
     auto& here = get_map();
-    const auto start = g->u.bub_pos() + hay_row_start;
+    const auto start = ::get_avatar().bub_pos() + hay_row_start;
     for (auto i = 0; i < hay_row_length; ++i) {
         here.furn_set(start + point(i, 0), furn_str_id("f_hay"));
     }
@@ -73,13 +73,15 @@ auto setup_wait_scene(const wait_scene scene) -> void {
     g->place_player(tripoint_bub_ms(30, 66, 0));
     // Need to clear all sources of monsters (e.g. anthills) or the skip window will end.
     const auto map_omts = point_range<point_abs_omt>(
-        project_to<coords::omt>(g->m.get_abs_sub()),
+        project_to<coords::omt>(::get_player_map().get_abs_sub()),
         project_to<coords::omt>(
-            g->m.get_abs_sub() + point_rel_sm(g->m.getmapsize() - 1, g->m.getmapsize() - 1)));
+            ::get_player_map().get_abs_sub()
+            + point_rel_sm(
+                ::get_player_map().getmapsize() - 1, ::get_player_map().getmapsize() - 1)));
     for (const auto omt : map_omts) {
         ACTIVE_OVERMAP_BUFFER.get_om_global(omt).om->clear_mon_groups();
     }
-    g->m.clear_spawns();
+    ::get_player_map().clear_spawns();
     clear_creatures();
     calendar::turn = calendar::turn_zero + 12_hours;
     zone_manager::reset_manager();
@@ -98,8 +100,8 @@ auto setup_wait_scene(const wait_scene scene) -> void {
     weather.clear_temp_cache();
 
     g->reset_light_level();
-    g->m.invalidate_map_cache(g->get_levz());
-    g->m.build_map_cache(g->get_levz(), true);
+    ::get_player_map().invalidate_map_cache(::get_avatar().abs_pos().z());
+    ::get_player_map().build_map_cache(::get_avatar().abs_pos().z(), true);
     g->new_game = false;
 }
 
@@ -109,13 +111,13 @@ auto hold_weather(const weather_type_id& weather, const units::temperature tempe
     w.temperature = temperature;
     w.nextweather = calendar::turn + 3_hours;
     // A weather update also runs when the player is in a different submap than at the last one.
-    w.last_weather_position = g->u.abs_pos();
+    w.last_weather_position = ::get_avatar().abs_pos();
     w.clear_temp_cache();
 }
 
 auto wait_through_activity(const time_duration& duration)
     -> std::expected<wait_end_state, std::string> {
-    auto& u = g->u;
+    auto& u = ::get_avatar();
     u.set_moves(100);
     u.assign_activity(activity_id("ACT_WAIT"), to_moves<int>(duration), 0);
 

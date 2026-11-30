@@ -15,6 +15,7 @@
 #include "explosion.h"
 #include "faction.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "handle_liquid.h"
 #include "item.h"
 #include "line.h"
@@ -130,7 +131,7 @@ void spell_effect::teleport_random(const spell& sp, Creature& caster, const trip
 }
 
 static void swap_pos(Creature& caster, const tripoint_bub_ms& target) {
-    Creature* const critter = g->critter_at<Creature>(target);
+    Creature* const critter = ::critter_at<Creature>(target);
     if (critter != nullptr) { critter->setpos(caster.bub_pos()); }
     caster.setpos(target);
 }
@@ -417,8 +418,8 @@ static auto spell_effect_area(
 }
 
 static void add_effect_to_target(const tripoint_bub_ms& target, const spell& sp) {
-    Creature* const critter = g->critter_at<Creature>(target);
-    Character* const guy = g->critter_at<Character>(target);
+    Creature* const critter = ::critter_at<Creature>(target);
+    Character* const guy = ::critter_at<Character>(target);
     efftype_id spell_effect(sp.effect_data());
 
     // TODO: migrate duration from moves to time_duration
@@ -447,7 +448,7 @@ static void damage_targets(
     const spell& sp, Creature& caster, const std::set<tripoint_bub_ms>& targets) {
     bool sound_played = false;
     const int affected = std::ranges::count_if(targets, [&](const auto& target) {
-        return g->critter_at<Creature>(target) != nullptr;
+        return ::critter_at<Creature>(target) != nullptr;
     });
     for (const tripoint_bub_ms& target : targets) {
         if (!sp.is_valid_target(caster, target)) { continue; }
@@ -456,7 +457,7 @@ static void damage_targets(
             sound_played = true;
         }
         sp.create_field(target);
-        Creature* const cr = g->critter_at<Creature>(target);
+        Creature* const cr = ::critter_at<Creature>(target);
         if (!cr) { continue; }
 
         projectile bolt;
@@ -651,7 +652,7 @@ static void spell_move(
         || sp.is_valid_effect_target(target_hostile);
 
     if (can_target_creature) {
-        if (Creature* victim = g->critter_at<Creature>(from)) {
+        if (Creature* victim = ::critter_at<Creature>(from)) {
             Attitude cr_att = victim->attitude_to(get_avatar());
             bool valid =
                 cr_att != Attitude::A_FRIENDLY && sp.is_valid_effect_target(target_hostile);
@@ -755,20 +756,20 @@ void spell_effect::directed_push(const spell& sp, Creature& caster, const tripoi
         calc_ray_end(start_angle, push_distance, push_point, push_dest);
         const std::vector<tripoint_bub_ms> push_vec = line_to(push_point, push_dest);
 
-        const Creature* critter = g->critter_at<Creature>(push_point);
+        const Creature* critter = ::critter_at<Creature>(push_point);
         if (critter != nullptr) {
             const Attitude attitude_to_target = caster.attitude_to(
-                *g->critter_at<Creature>(push_point));
+                *::critter_at<Creature>(push_point));
 
-            monster* mon = g->critter_at<monster>(push_point);
-            Character* guy = g->critter_at<Character>(push_point);
+            monster* mon = ::critter_at<monster>(push_point);
+            Character* guy = ::critter_at<Character>(push_point);
 
             if ((sp.is_valid_target(target_self) && push_point == caster.bub_pos())
                 || (attitude_to_target == Attitude::A_FRIENDLY && sp.is_valid_target(target_ally))
                 || ((attitude_to_target == Attitude::A_HOSTILE
                      || attitude_to_target == Attitude::A_NEUTRAL)
                     && sp.is_valid_target(target_hostile))) {
-                if (g->critter_at<avatar>(push_point)) {
+                if (::critter_at<avatar>(push_point)) {
                     // defer this because this absolutely must be done last in order not to mess up
                     // our calculations
                     player_pushed = true;
@@ -843,7 +844,7 @@ void spell_effect::recover_energy(
     const std::string energy_source = sp.effect_data();
     // TODO: Change to Character
     // current limitation is that Character does not have stamina or power_level members
-    player* p = g->critter_at<player>(target);
+    player* p = ::critter_at<player>(target);
     if (!p) { return; }
 
     if (energy_source == "MANA") {
@@ -1007,7 +1008,7 @@ void spell_effect::vomit(const spell& sp, Creature& caster, const tripoint_bub_m
     bool sound_played = false;
     for (const tripoint_bub_ms& potential_target : area) {
         if (!sp.is_valid_target(caster, potential_target)) { continue; }
-        Character* const ch = g->critter_at<Character>(potential_target);
+        Character* const ch = ::critter_at<Character>(potential_target);
         if (!ch) { continue; }
         if (sp.has_flag(spell_flag::DUPE_SOUND) || !sound_played) {
             sound_played = true;
@@ -1039,7 +1040,7 @@ void spell_effect::mod_moves(const spell& sp, Creature& caster, const tripoint_b
     bool sound_played = false;
     for (const tripoint_bub_ms& potential_target : area) {
         if (!sp.is_valid_target(caster, potential_target)) { continue; }
-        Creature* critter = g->critter_at<Creature>(potential_target);
+        Creature* critter = ::critter_at<Creature>(potential_target);
         if (!critter) { continue; }
         if (sp.has_flag(spell_flag::DUPE_SOUND) || !sound_played) {
             sound_played = true;
@@ -1076,7 +1077,7 @@ void spell_effect::morale(const spell& sp, Creature& caster, const tripoint_bub_
     for (const tripoint_bub_ms& potential_target : area) {
         player* player_target;
         if (!(sp.is_valid_target(caster, potential_target)
-              && (player_target = g->critter_at<player>(potential_target)))) {
+              && (player_target = ::critter_at<player>(potential_target)))) {
             continue;
         }
         player_target->add_morale(
@@ -1095,7 +1096,7 @@ void spell_effect::charm_monster(const spell& sp, Creature& caster, const tripoi
     bool sound_played = false;
     for (const tripoint_bub_ms& potential_target : area) {
         if (!sp.is_valid_target(caster, potential_target)) { continue; }
-        monster* mon = g->critter_at<monster>(potential_target);
+        monster* mon = ::critter_at<monster>(potential_target);
         if (!mon) { continue; }
         if (sp.has_flag(spell_flag::DUPE_SOUND) || !sound_played) {
             sound_played = true;
@@ -1114,7 +1115,7 @@ void spell_effect::mutate(const spell& sp, Creature& caster, const tripoint_bub_
     bool sound_played = false;
     for (const tripoint_bub_ms& potential_target : area) {
         if (!sp.is_valid_target(caster, potential_target)) { continue; }
-        Character* guy = g->critter_at<Character>(potential_target);
+        Character* guy = ::critter_at<Character>(potential_target);
         if (!guy) { continue; }
         // 10000 represents 100.00% to increase granularity without swapping everything to a float
         if (sp.damage() < rng(1, 10000)) {
@@ -1181,7 +1182,7 @@ void spell_effect::dash(const spell& sp, Creature& caster, const tripoint_bub_ms
     caster.add_effect(dashing_effect, 1_turns);
     while (walk_point != trajectory.end()) {
         if (caster_you != nullptr) {
-            if (g->critter_at(*walk_point) || !g->walk_move(abs_to_bub(*walk_point), false)) {
+            if (::critter_at(*walk_point) || !g->walk_move(abs_to_bub(*walk_point), false)) {
                 --walk_point;
                 break;
             } else {

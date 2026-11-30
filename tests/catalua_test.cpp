@@ -27,6 +27,8 @@
 #include "flag.h"
 #include "fstream_utils.h"
 #include "game.h"
+#include "game/active_world.h"
+#include "game/creature_lookup.h"
 #include "game/savegame_format.h"
 #include "game_constants.h"
 #include "iexamine.h"
@@ -286,7 +288,7 @@ static void run_lua_test_script(sol::state& lua, const std::string& script_name)
 namespace {
 
 auto initialize_dimension_test_storage() -> sol::table {
-    auto* const active_world = g->get_active_world();
+    auto* const active_world = get_active_world();
     REQUIRE(active_world != nullptr);
     auto& lua = DynamicDataLoader::get_instance().lua->lua;
     auto storage = lua["game"]["cata_internal"]["mod_storage"].get<sol::table>();
@@ -312,7 +314,7 @@ auto dimension_test_cleanup(std::vector<dimension_id> dimensions) -> on_out_of_s
         }
         for (const auto& dim : dimensions) {
             g->delete_dimension(dim);
-            CHECK_FALSE(g->get_active_world()->has_dimension_data(dim.str()));
+            CHECK_FALSE(get_active_world()->has_dimension_data(dim.str()));
         }
         auto zones_stream = std::istringstream(original_zones);
         auto restored_zones = JsonIn(zones_stream);
@@ -1326,7 +1328,7 @@ TEST_CASE("plumbing_lua_data_hooks", "[lua]") {
 
 TEST_CASE("lua_dimension_rejects_legacy_save_travel", "[lua]") {
     clear_all_state();
-    auto* const active_world = g->get_active_world();
+    auto* const active_world = get_active_world();
     REQUIRE(active_world != nullptr);
     const auto restore_format = restore_on_out_of_scope<save_format>(
         active_world->info->world_save_format);
@@ -1348,7 +1350,7 @@ TEST_CASE("lua_dimension_rejects_legacy_save_travel", "[lua]") {
 }
 
 TEST_CASE("lua_dimension_rejects_travel_during_save", "[lua][sqlite]") {
-    auto* const active_world = g->get_active_world();
+    auto* const active_world = get_active_world();
     REQUIRE(active_world != nullptr);
     const auto cleanup = on_out_of_scope([&]() { active_world->rollback_save_tx(); });
     const auto original_dimension = g->get_current_dimension_id();
@@ -1376,7 +1378,7 @@ TEST_CASE("lua_dimension_failed_travel_save_can_retry", "[integration][lua][sqli
     g->place_player_overmap(tripoint_abs_omt::zero());
     const auto original_dimension = g->get_current_dimension_id();
     const auto original_pos = get_avatar().abs_pos();
-    auto* const active_world = g->get_active_world();
+    auto* const active_world = get_active_world();
     REQUIRE(active_world != nullptr);
     const auto metadata_path = active_world->info->folder_path() + "/dimension_data.gsav";
     auto* db = static_cast<sqlite3*>(nullptr);
@@ -1446,7 +1448,7 @@ TEST_CASE("lua_delete_dimension_keeps_despawned_monsters_until_turn_cleanup", "[
     REQUIRE(lua.safe_script("return gapi.place_player_dimension_at(opts)").get<bool>());
     auto& attacker =
         spawn_test_monster("mon_zombie", get_avatar().bub_pos() + tripoint_rel_ms::east());
-    const auto attacker_ref = weak_ptr_fast<monster>(g->shared_from(attacker));
+    const auto attacker_ref = weak_ptr_fast<monster>(::shared_critter_from(attacker));
     REQUIRE_FALSE(attacker_ref.expired());
 
     // A death hook can return home and delete the attacker's dimension during its attack.
@@ -1708,7 +1710,7 @@ TEST_CASE("failed dimension deletion preserves saved metadata", "[lua]") {
     const auto target_dimension_id = dimension_id("lua\\test_failed_delete");
     g->place_player_overmap(tripoint_abs_omt(tripoint_zero));
 
-    auto* const active_world = g->get_active_world();
+    auto* const active_world = get_active_world();
     REQUIRE(active_world != nullptr);
     REQUIRE(g->save(false));
     auto original_save = std::ostringstream{};
@@ -1769,7 +1771,7 @@ TEST_CASE("lua_dimension_cleanup_preserves_portal_load_requests", "[lua]") {
     const auto dim = dimension_id("lua_test_portal_cleanup");
     const auto cleanup = dimension_test_cleanup({dim});
     g->place_player_overmap(tripoint_abs_omt(0, 0, 0));
-    auto* const active_world = g->get_active_world();
+    auto* const active_world = get_active_world();
     REQUIRE(active_world != nullptr);
     const auto pos = tripoint_abs_sm(32, 32, 0);
     const auto handle = submap_loader.request_load(
@@ -1851,7 +1853,7 @@ TEST_CASE("lua_pocket_dimension_api", "[lua]") {
         jsin.start_array();
         jsin.end_array();
     };
-    auto* const active_world = g->get_active_world();
+    auto* const active_world = get_active_world();
     REQUIRE(active_world != nullptr);
     REQUIRE(active_world->write_map_omt(
         unloaded_delete_dimension_id, unloaded_delete_omt, write_empty_array));
@@ -1908,7 +1910,7 @@ TEST_CASE("dimension deletion can retry after saving zones fails", "[lua][sqlite
     get_avatar().setpos(return_pos);
     g->update_map(get_avatar());
 
-    auto* const active_world = g->get_active_world();
+    auto* const active_world = get_active_world();
     REQUIRE(active_world != nullptr);
     const auto target_pos =
         enter_test_pocket(target_dimension_id, tripoint_abs_omt(72, 72, 0)).entry_point;
@@ -1973,7 +1975,7 @@ TEST_CASE("dimension deletion can retry after a full save fails", "[lua][sqlite]
     const auto dim = dimension_id("lua_test_full_save_failure");
     const auto cleanup = dimension_test_cleanup({dim});
     g->place_player_overmap(tripoint_abs_omt::zero());
-    auto* const active_world = g->get_active_world();
+    auto* const active_world = get_active_world();
     REQUIRE(active_world != nullptr);
     enter_test_pocket(dim, tripoint_abs_omt(80, 80, 0));
     REQUIRE(g->travel_to_dimension(dimension_id(), world_type_id(), std::nullopt, std::nullopt));
@@ -2025,7 +2027,7 @@ TEST_CASE("lua dimension cleanup replaces records in temporary sqlite world", "[
     get_avatar().setpos(return_pos);
     g->update_map(get_avatar());
 
-    auto* const active_world = g->get_active_world();
+    auto* const active_world = get_active_world();
     REQUIRE(active_world != nullptr);
     const auto test_mod =
         std::ranges::find_if(active_world->info->active_mod_order, [](const auto& mod) {

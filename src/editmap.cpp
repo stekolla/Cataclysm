@@ -9,7 +9,10 @@
 #include "debug_menu.h"
 #include "fstream_utils.h"
 #include "game.h"
+#include "game/creature_lookup.h"
+#include "game/player_visibility.h"
 #include "game_constants.h"
+#include "game_ui.h"
 #include "input.h"
 #include "int_id.h"
 #include "item.h"
@@ -211,7 +214,7 @@ void editmap_hilight::draw(editmap& em, bool update) {
         for (auto& elem : points) {
             const tripoint_bub_ms& p = elem.first;
             // but only if there's no vehicles/mobs/npcs on a point
-            if (!here.veh_at(p) && !g->critter_at(p)) {
+            if (!here.veh_at(p) && !::critter_at(p)) {
                 const ter_t& terrain = here.ter(p).obj();
                 char t_sym = terrain.symbol();
                 nc_color t_col = terrain.color();
@@ -250,7 +253,7 @@ tripoint editmap::pos2screen(const tripoint_bub_ms& p) {
 bool editmap::eget_direction(tripoint_rel_ms& p, const std::string& action) const {
     p = tripoint_rel_ms::zero();
     if (action == "CENTER") {
-        p = g->u.bub_pos() - target;
+        p = ::get_avatar().bub_pos() - target;
     } else if (action == "LEFT_WIDE") {
         p.x() = -tmax.x / 2;
     } else if (action == "DOWN_WIDE") {
@@ -310,8 +313,8 @@ shared_ptr_fast<ui_adaptor> editmap::create_or_get_ui_adaptor() {
 }
 
 std::optional<tripoint_bub_ms> editmap::edit() {
-    restore_on_out_of_scope<tripoint_rel_ms> view_offset_prev(g->u.view_offset);
-    target = g->u.bub_pos() + g->u.view_offset;
+    restore_on_out_of_scope<tripoint_rel_ms> view_offset_prev(::get_avatar().view_offset);
+    target = ::get_avatar().bub_pos() + ::get_avatar().view_offset;
     input_context ctxt("EDITMAP");
     ctxt.set_iso(true);
     ctxt.register_directions();
@@ -386,7 +389,7 @@ std::optional<tripoint_bub_ms> editmap::edit() {
         } else if (action == "EDITMAP_SHOW_ALL") {
             uberdraw = !uberdraw;
         } else if (action == "EDIT_MONSTER") {
-            if (Creature* const critter = g->critter_at(target)) {
+            if (Creature* const critter = ::critter_at(target)) {
                 edit_critter(*critter);
             } else if (get_map().veh_at(target)) {
                 edit_veh();
@@ -434,7 +437,7 @@ void editmap::uber_draw_ter(const catacurses::window& w, map* m) {
         int sym = game_map ? '%' : ' ';
         if (p.x() >= 0 && p.x() < msize && p.y() >= 0 && p.y() < msize) {
             if (game_map) {
-                Creature* critter = g->critter_at(p);
+                Creature* critter = ::critter_at(p);
                 if (critter != nullptr) {
                     critter->draw(w, center.xy(), false);
                 } else {
@@ -459,13 +462,13 @@ void editmap::uber_draw_ter(const catacurses::window& w, map* m) {
 }
 
 void editmap::do_ui_invalidation() {
-    g->u.view_offset = target - g->u.bub_pos();
-    g->invalidate_main_ui_adaptor();
+    ::get_avatar().view_offset = target - ::get_avatar().bub_pos();
+    ::game_ui::invalidate_main_ui_adaptor();
     create_or_get_ui_adaptor()->invalidate_ui();
 }
 
 void editmap::draw_main_ui_overlay() {
-    const Creature* critter = g->critter_at(target);
+    const Creature* critter = ::critter_at(target);
 
     map& here = get_map();
 #if !defined(TILES)
@@ -523,7 +526,7 @@ void editmap::draw_main_ui_overlay() {
             } else {
 #endif
                 // but only if there's no vehicles/mobs/npcs on a point
-                if (!here.veh_at(p) && !g->critter_at(p)) {
+                if (!here.veh_at(p) && !::critter_at(p)) {
                     const ter_t& terrain = here.ter(p).obj();
                     char t_sym = terrain.symbol();
                     nc_color t_col = terrain.color();
@@ -613,9 +616,10 @@ void editmap::update_view_with_help(const std::string& txt, const std::string& t
     mvwprintw(
         w_info, point(1, off++), _("dist: %d u_see: %s veh: %s scent: %d"),
         rl_dist(player_character.bub_pos(), target), u_see_msg, veh_msg, g->scent.get(target));
-    mvwprintw(w_info, point(1, off++), _("sight_range: %d, daylight_sight_range: %d,"),
-              player_character.sight_range(g->light_level(player_character.bub_pos().z())),
-              player_character.sight_range(current_daylight_level(calendar::turn)));
+    mvwprintw(
+        w_info, point(1, off++), _("sight_range: %d, daylight_sight_range: %d,"),
+        player_character.sight_range(::player_map_light_level(player_character.bub_pos().z())),
+        player_character.sight_range(current_daylight_level(calendar::turn)));
     mvwprintw(
         w_info, point(1, off++), _("cache{transp:%.4f seen:%.4f cam:%.4f}"),
         map_cache.transparency_cache[map_cache.idx(target.x(), target.y())],
@@ -667,7 +671,7 @@ void editmap::update_view_with_help(const std::string& txt, const std::string& t
         off++; // 11
     }
 
-    const Creature* critter = g->critter_at(target);
+    const Creature* critter = ::critter_at(target);
     if (critter != nullptr) {
         off = critter->print_info(w_info, off, 5, 1);
     } else if (vp) {

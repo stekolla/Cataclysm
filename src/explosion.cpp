@@ -21,6 +21,8 @@
 #include "flat_set.h"
 #include "fragment_cloud.h" // IWYU pragma: associated
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "int_id.h"
 #include "item.h"
@@ -625,7 +627,7 @@ void ExplosionProcess::project_shrapnel(const tripoint_bub_ms position) {
     projectile fragment = shrapnel.value();
     fragment.add_effect(ammo_effect_NULL_SOURCE);
 
-    auto critter = g->critter_at(position);
+    auto critter = ::critter_at(position);
     if (critter && !is_dead_for_explosion(*critter)) {
         int damage_taken = 0;
         const auto bps = critter->get_all_body_parts(true);
@@ -717,7 +719,7 @@ void ExplosionProcess::blast_tile(const tripoint_bub_ms position, const int rl_d
 
         // Damage creatures. Done first to reduce the amount of flung enemies.
         {
-            Creature* critter = g->critter_at(position);
+            Creature* critter = ::critter_at(position);
 
             if (critter != nullptr && !is_dead_for_explosion(*critter)
                 && !mobs_blasted.contains(critter)) {
@@ -768,7 +770,7 @@ void ExplosionProcess::blast_tile(const tripoint_bub_ms position, const int rl_d
 
         // Fling creatures
         {
-            Creature* critter = g->critter_at(position);
+            Creature* critter = ::critter_at(position);
 
             if (critter != nullptr && !is_dead_for_explosion(*critter)
                 && !flung_set.contains(critter)) {
@@ -920,7 +922,7 @@ void ExplosionProcess::blast_tile(const tripoint_bub_ms position, const int rl_d
             }
         }
     }
-    request_redraw |= position.z() == g->u.bub_pos().z();
+    request_redraw |= position.z() == ::get_avatar().bub_pos().z();
 }
 
 void ExplosionProcess::add_field(
@@ -928,13 +930,13 @@ void ExplosionProcess::add_field(
     const bool hit_player) {
     map& here = get_map();
     here.add_field(position, field, intensity, 0_turns, hit_player);
-    request_redraw |= position.z() == g->u.bub_pos().z();
+    request_redraw |= position.z() == ::get_avatar().bub_pos().z();
 }
 
 void ExplosionProcess::remove_field(const tripoint_bub_ms position, field_type_id target) {
     map& here = get_map();
     here.remove_field(position, target);
-    request_redraw |= position.z() == g->u.bub_pos().z();
+    request_redraw |= position.z() == ::get_avatar().bub_pos().z();
 }
 
 void ExplosionProcess::move_entity(
@@ -979,7 +981,7 @@ void ExplosionProcess::move_entity(
                 static_cast<int>(new_position_vec.x), static_cast<int>(new_position_vec.y),
                 position.z());
             if (!here.inbounds(maybe_new_position) || here.impassable(maybe_new_position)
-                || (is_mob && maybe_new_position != position && g->critter_at(maybe_new_position))
+                || (is_mob && maybe_new_position != position && ::critter_at(maybe_new_position))
                 || here.obstructed_by_vehicle_rotation(position, maybe_new_position)) {
                 // TODO: Bash the obstacle with whatever is flung?
 
@@ -1081,7 +1083,7 @@ void ExplosionProcess::move_entity(
                     do_next = new_velocity >= 1;
                 };
                 const auto total_dmg = dmg.total_damage();
-                auto* hit_creature = g->critter_at(new_position);
+                auto* hit_creature = ::critter_at(new_position);
                 if (total_dmg >= 1 && hit_creature) {
                     auto hit_part = bodypart_id("torso");
                     if (one_in(3)) {
@@ -1130,8 +1132,8 @@ void ExplosionProcess::move_entity(
             recombination_targets.push_back(position);
             recombination_targets.push_back(new_position);
         }
-        request_redraw |= position.z() == g->u.bub_pos().z();
-        request_redraw |= new_position.z() == g->u.bub_pos().z();
+        request_redraw |= position.z() == ::get_avatar().bub_pos().z();
+        request_redraw |= new_position.z() == ::get_avatar().bub_pos().z();
     }
 
     if (do_next) {
@@ -1257,7 +1259,7 @@ static std::map<const Creature*, int> legacy_shrapnel(
             || rl_dist(src, target) > fragment.range) {
             continue;
         }
-        auto critter = g->critter_at(target);
+        auto critter = ::critter_at(target);
         if (critter && !is_dead_for_explosion(*critter)) {
             // dealt_dag->m.total_damage() == 0 means armor block
             // dealt_dag->m.total_damage() > 0 means took damage
@@ -1474,7 +1476,7 @@ static std::map<const Creature*, int> legacy_blast(
         }
     }
 
-    draw_custom_explosion(g->u.bub_pos(), explosion_colors, "explosion");
+    draw_custom_explosion(::get_avatar().bub_pos(), explosion_colors, "explosion");
 
     for (const tripoint_bub_ms& pt : closed) {
         const float force = power * obstacle_blast_percentage(radius, dist_map.at(pt));
@@ -1496,7 +1498,7 @@ static std::map<const Creature*, int> legacy_blast(
             vp->vehicle().damage(vp->part_index(), force, fire ? DT_HEAT : DT_BASH, false);
         }
 
-        Creature* critter = g->critter_at(pt, true);
+        Creature* critter = ::critter_at(pt, true);
         if (critter == nullptr) { continue; }
 
         player* pl = dynamic_cast<player*>(critter);
@@ -1612,7 +1614,7 @@ void explosion_funcs::regular(const queued_explosion& qe) {
     const auto print_damage =
         [&](const std::pair<const Creature*, int>& pr,
             const std::function<bool(const Creature&)>& predicate) {
-            if (predicate(*pr.first) && g->u.sees(*pr.first)) {
+            if (predicate(*pr.first) && ::get_avatar().sees(*pr.first)) {
                 const Creature* critter = pr.first;
                 bool blasted = damaged_by_blast.contains(critter);
                 bool shredded = damaged_by_shrapnel.contains(critter);
@@ -1662,22 +1664,23 @@ void explosion_funcs::flashbang(const queued_explosion& qe) {
     map& here = get_map();
 
     draw_explosion(p, 8, c_white, qe.graphics_name);
-    int dist = rl_dist(g->u.bub_pos(), p);
+    int dist = rl_dist(::get_avatar().bub_pos(), p);
     if (dist <= 8 && qe.affects_player) {
         // Deafening is now handled by the sound code.
-        if (here.sees(g->u.bub_pos(), p, 8)) {
+        if (here.sees(::get_avatar().bub_pos(), p, 8)) {
             int flash_mod = 0;
-            flash_mod = g->u.bonus_from_enchantments(0, ench_val_FLASH_PROTECTION);
-            if (g->u.worn_with_flag(flag_BLIND) || g->u.worn_with_flag(flag_FLASH_PROTECTION)) {
+            flash_mod = ::get_avatar().bonus_from_enchantments(0, ench_val_FLASH_PROTECTION);
+            if (::get_avatar().worn_with_flag(flag_BLIND)
+                || ::get_avatar().worn_with_flag(flag_FLASH_PROTECTION)) {
                 // Not really proper flash protection, but better than nothing
                 flash_mod = std::max(flash_mod, 3);
             }
-            g->u.add_env_effect(
+            ::get_avatar().add_env_effect(
                 effect_blind, body_part_eyes, (12 - flash_mod - dist) / 2,
                 time_duration::from_turns(10 - dist));
         }
     }
-    for (monster& critter : g->all_monsters()) {
+    for (monster& critter : ::creature_iteration::all_monsters()) {
         if (critter.type->in_species(ROBOT)) { continue; }
         // TODO: can the following code be called for all types of creatures
         dist = rl_dist(critter.bub_pos(), p);
@@ -1728,7 +1731,7 @@ void explosion_funcs::shockwave(const queued_explosion& qe) {
     se.variant = "shockwave";
     sounds::sound(se);
 
-    for (monster& critter : g->all_monsters()) {
+    for (monster& critter : ::creature_iteration::all_monsters()) {
         if (critter.bub_pos().z() != p.z()) { continue; }
         if (rl_dist(critter.bub_pos(), p) <= sw.radius) {
             add_msg(_("%s is caught in the shockwave!"), critter.name());
@@ -1736,23 +1739,23 @@ void explosion_funcs::shockwave(const queued_explosion& qe) {
         }
     }
     // TODO: combine the two loops and the case for g->u using all_creatures()
-    for (npc& guy : g->all_npcs()) {
+    for (npc& guy : ::creature_iteration::all_npcs()) {
         if (guy.bub_pos().z() != p.z()) { continue; }
         if (rl_dist(guy.bub_pos(), p) <= sw.radius) {
             add_msg(_("%s is caught in the shockwave!"), guy.name);
             g->knockback(p, guy.bub_pos(), sw.force, sw.stun, sw.dam_mult, qe.source);
         }
     }
-    if (rl_dist(g->u.bub_pos(), p) <= sw.radius && sw.affects_player
-        && (!g->u.has_trait(trait_LEG_TENT_BRACE) || g->u.footwear_factor() == 1
-            || (g->u.footwear_factor() == .5 && one_in(2)))) {
+    if (rl_dist(::get_avatar().bub_pos(), p) <= sw.radius && sw.affects_player
+        && (!::get_avatar().has_trait(trait_LEG_TENT_BRACE) || ::get_avatar().footwear_factor() == 1
+            || (::get_avatar().footwear_factor() == .5 && one_in(2)))) {
         add_msg(m_bad, _("You're caught in the shockwave!"));
-        g->knockback(p, g->u.bub_pos(), sw.force, sw.stun, sw.dam_mult, qe.source);
+        g->knockback(p, ::get_avatar().bub_pos(), sw.force, sw.stun, sw.dam_mult, qe.source);
     }
 }
 
 void scrambler_blast(const tripoint_bub_ms& p) {
-    if (monster* const mon_ptr = g->critter_at<monster>(p)) {
+    if (monster* const mon_ptr = ::critter_at<monster>(p)) {
         monster& critter = *mon_ptr;
         if (critter.has_flag(MF_ELECTRONIC)) { critter.make_friendly(); }
         add_msg(m_warning, _("The %s sparks and begins searching for a target!"), critter.name());
@@ -1765,7 +1768,7 @@ void emp_blast(const tripoint_bub_ms& p) {
     const auto terrain = here.ter(p);
     const auto console = here.has_flag(flag_CONSOLE, p);
     const auto card_reader = is_emp_card_reader(terrain);
-    auto* const mon_ptr = g->critter_at<monster>(p);
+    auto* const mon_ptr = ::critter_at<monster>(p);
     const auto player_here = u.bub_pos() == p;
     const auto has_items = here.has_items(p);
 
@@ -1892,11 +1895,12 @@ void explosion_funcs::resonance_cascade(const queued_explosion& qe) {
     map& here = get_map();
     const tripoint_bub_ms& p = qe.pos;
 
-    const time_duration maxglow = time_duration::from_turns(100 - 5 * trig_dist(p, g->u.bub_pos()));
+    const time_duration maxglow = time_duration::from_turns(
+        100 - 5 * trig_dist(p, ::get_avatar().bub_pos()));
     if (maxglow > 0_turns) {
-        const time_duration minglow =
-            std::max(0_turns, time_duration::from_turns(60 - 5 * trig_dist(p, g->u.bub_pos())));
-        g->u.add_effect(effect_teleglow, rng(minglow, maxglow) * 100);
+        const time_duration minglow = std::max(
+            0_turns, time_duration::from_turns(60 - 5 * trig_dist(p, ::get_avatar().bub_pos())));
+        ::get_avatar().add_effect(effect_teleglow, rng(minglow, maxglow) * 100);
     }
 
     const auto& qe_cache = get_map().access_cache(p.z());

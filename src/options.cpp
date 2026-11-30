@@ -17,6 +17,7 @@
 #include "input.h"
 #include "json.h"
 #include "line.h"
+#include "map/map.h"
 #include "mapsharing.h"
 #include "mod_manager.h"
 #include "output.h"
@@ -3757,7 +3758,9 @@ std::string options_manager::show(
                 world_generator->active_world->info->WORLD_OPTIONS = ACTIVE_WORLD_OPTIONS;
                 world_generator->active_world->info->save();
             }
-            if (ingame && colored_lighting_changed) { g->m.invalidate_lightmap_caches(); }
+            if (ingame && colored_lighting_changed) {
+                ::get_player_map().invalidate_lightmap_caches();
+            }
             g->on_options_changed();
         } else {
             terminal_size_changed = false;

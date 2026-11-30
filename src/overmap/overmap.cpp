@@ -16,6 +16,7 @@
 #include "fluid_grid.h"
 #include "fstream_utils.h"
 #include "game.h"
+#include "game/active_world.h"
 #include "generic_factory.h"
 #include "init.h"
 #include "json.h"
@@ -6545,12 +6546,12 @@ auto overmap::open(const dimension_id& dim_id, overmap_special_batch& enabled_sp
         overmap::unserialize(fin, string_format("overmap terrain %d.%d", loc.x(), loc.y()));
     };
 
-    if (g->get_active_world()->read_overmap(dim_id.str(), loc, ter_reader)) {
+    if (get_active_world()->read_overmap(dim_id.str(), loc, ter_reader)) {
         const auto plr_reader = [&](std::istream& fin) {
             overmap::
                 unserialize_view(fin, string_format("overmap visibility %d.%d", loc.x(), loc.y()));
         };
-        g->get_active_world()->read_overmap_player_visibility(dim_id.str(), loc, plr_reader);
+        get_active_world()->read_overmap_player_visibility(dim_id.str(), loc, plr_reader);
     } else { // No map exists!  Prepare neighbors, and generate one.
         auto& owning_omb = get_overmapbuffer(dim_id);
         std::vector<const overmap*> pointers;
@@ -6571,12 +6572,12 @@ auto overmap::open(const dimension_id& dim_id, overmap_special_batch& enabled_sp
 // Note: this may throw io errors from std::ofstream
 auto overmap::save(const dimension_id& dim_id) const -> void {
     if (load_failed) { return; }
-    g->get_active_world()
+    get_active_world()
         ->write_overmap_player_visibility(dim_id.str(), loc, [&](std::ostream& stream) {
             serialize_view(stream);
         });
 
-    g->get_active_world()->write_overmap(dim_id.str(), loc, [&](std::ostream& stream) {
+    get_active_world()->write_overmap(dim_id.str(), loc, [&](std::ostream& stream) {
         serialize(stream);
     });
 }

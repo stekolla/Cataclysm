@@ -4,6 +4,7 @@
 #include "debug.h"
 #include "filesystem.h"
 #include "game.h"
+#include "game/active_world.h"
 #include "game_constants.h"
 #include "map/map.h"
 #include "map/mapbuffer.h"
@@ -27,7 +28,7 @@ TEST_CASE("failed save load blocks saving over the broken save", "[save][load]")
     });
 
     const auto fixture_path = fs::path("tests/data/save/broken_load_save/#QnJva2VuU2F2ZQ==.sav");
-    const auto world_path = fs::path(g->get_active_world()->info->folder_path());
+    const auto world_path = fs::path(get_active_world()->info->folder_path());
     const auto save_path = world_path / "#QnJva2VuU2F2ZQ==.sav";
     REQUIRE(copy_file(fixture_path.string(), save_path.string()));
 

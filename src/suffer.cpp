@@ -13,6 +13,9 @@
 #include "event_bus.h"
 #include "flag.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
+#include "game/player_visibility.h"
 #include "game_constants.h"
 #include "int_id.h"
 #include "inventory.h"
@@ -283,8 +286,8 @@ auto grabbing_strength_from(const Creature& grabber) -> int {
 
 auto adjacent_grabbing_strength(Character& you) -> int {
     auto crowd = 0;
-    for (const auto& p : g->m.points_in_radius(you.bub_pos(), 1, 0)) {
-        const Creature* const grabber = g->critter_at<Creature>(p);
+    for (const auto& p : ::get_player_map().points_in_radius(you.bub_pos(), 1, 0)) {
+        const Creature* const grabber = ::critter_at<Creature>(p);
         if (grabber != nullptr && grabber != &you && grabber->has_effect(effect_grabbing)) {
             crowd += grabbing_strength_from(*grabber);
         }
@@ -642,7 +645,7 @@ void Character::suffer_from_schizophrenia() {
         // Weapon is concerned for player if bleeding
         // Weapon is concerned for itself if damaged
         // Otherwise random chit-chat
-        auto mons = g->all_monsters().items;
+        auto mons = ::creature_iteration::all_monsters().items;
 
         std::string i_talk_w;
         bool does_talk = false;
@@ -712,7 +715,7 @@ void Character::suffer_from_asthma(const int current_stim) {
 
     if (in_sleep_state() && !has_effect(effect_narcosis)) {
         inventory map_inv;
-        map_inv.form_from_map(g->u.bub_pos(), 2, &g->u);
+        map_inv.form_from_map(::get_avatar().bub_pos(), 2, &::get_avatar());
         // check if an inhaler is somewhere near
         bool nearby_use =
             auto_use || oxygenator || map_inv.has_charges(itype_inhaler, 1)
@@ -740,12 +743,13 @@ void Character::suffer_from_asthma(const int current_stim) {
             // create new variable to resolve a reference issue
             int amount = 1;
             map& here = get_map();
-            if (!here.use_charges(g->u.bub_pos(), 2, itype_inhaler, amount).empty()) {
+            if (!here.use_charges(::get_avatar().bub_pos(), 2, itype_inhaler, amount).empty()) {
                 add_msg_if_player(m_info, _("You use your inhaler and go back to sleep."));
                 add_effect(effect_took_antiasthmatic, rng(1_hours, 2_hours));
             } else if (
-                !here.use_charges(g->u.bub_pos(), 2, itype_oxygen_tank, amount).empty()
-                || !here.use_charges(g->u.bub_pos(), 2, itype_smoxygen_tank, amount).empty()) {
+                !here.use_charges(::get_avatar().bub_pos(), 2, itype_oxygen_tank, amount).empty()
+                || !here.use_charges(::get_avatar().bub_pos(), 2, itype_smoxygen_tank, amount)
+                        .empty()) {
                 add_msg_if_player(
                     m_info,
                     _("You take a deep breath from your oxygen tank "
@@ -898,7 +902,7 @@ void Character::suffer_feral_kill_withdrawl() {
 
 void Character::suffer_in_sunlight() {
     ZoneScoped;
-    if (!g->is_in_sunlight(bub_pos())) { return; }
+    if (!::is_in_player_map_sunlight(bub_pos())) { return; }
 
     const bool leafy =
         has_trait(trait_LEAVES) || has_trait(trait_LEAVES2) || has_trait(trait_LEAVES3);
@@ -1352,7 +1356,7 @@ void Character::suffer_from_bad_bionics() {
         add_msg_if_player(m_bad, _("You suffer a burning acidic discharge!"));
         hurtall(1, nullptr);
         sfx::play_variant_sound("bionics", "acid_discharge", 100);
-        sfx::do_player_death_hurt(g->u, false);
+        sfx::do_player_death_hurt(::get_avatar(), false);
     }
     if (has_bionic(bio_drain) && get_power_level() > 24_kJ && one_turn_in(1_hours)) {
         add_msg_if_player(m_bad, _("Your batteries discharge slightly."));
@@ -1590,7 +1594,7 @@ void Character::suffer() {
             case region_effect_type::generic:
                 break;
             case region_effect_type::sunlight:
-                if (!g->is_in_sunlight(bub_pos())) { continue; }
+                if (!::is_in_player_map_sunlight(bub_pos())) { continue; }
                 break;
             case region_effect_type::surface:
                 if (bub_pos().z() < 0 || !g->is_sheltered(bub_pos())) { continue; }
@@ -1907,7 +1911,7 @@ void Character::add_addiction(add_type type, int strength) {
         const std::string& type_name = addiction_type_name(type);
         add_msg(m_debug, "%s got addicted to %s", disp_name(), type_name);
         addictions.emplace_back(type, 1);
-        g->events().send<event_type::gains_addiction>(getID(), type);
+        ::get_event_bus().send<event_type::gains_addiction>(getID(), type);
     }
 }
 
@@ -1924,7 +1928,7 @@ void Character::rem_addiction(add_type type) {
 
     if (iter != addictions.end()) {
         addictions.erase(iter);
-        g->events().send<event_type::loses_addiction>(getID(), type);
+        ::get_event_bus().send<event_type::loses_addiction>(getID(), type);
     }
 }
 

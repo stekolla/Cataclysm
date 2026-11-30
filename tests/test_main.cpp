@@ -31,6 +31,7 @@
 #include "distribution_grid.h"
 #include "filesystem.h"
 #include "game.h"
+#include "game/active_world.h"
 #include "game/savegame_format.h"
 #include "init.h"
 #include "init_content.h"
@@ -264,24 +265,24 @@ static void init_global_game_state(
     calendar::set_season_length(get_option<int>("SEASON_LENGTH"));
 
     loading_ui ui(false);
-    init::load_world_modfiles(ui, g->get_active_world(), SAVE_ARTIFACTS);
+    init::load_world_modfiles(ui, get_active_world(), SAVE_ARTIFACTS);
 
-    g->u = avatar();
-    g->u.name = "Test Avatar";
+    ::get_avatar() = avatar();
+    ::get_avatar().name = "Test Avatar";
     g->scen = scenario::generic();
-    g->u.prof = profession::generic();
-    g->u.str_max = 8;
-    g->u.dex_max = 8;
-    g->u.int_max = 8;
-    g->u.per_max = 8;
-    g->u.set_body();
-    g->u.recalc_hp();
-    g->u.reset_stats();
+    ::get_avatar().prof = profession::generic();
+    ::get_avatar().str_max = 8;
+    ::get_avatar().dex_max = 8;
+    ::get_avatar().int_max = 8;
+    ::get_avatar().per_max = 8;
+    ::get_avatar().set_body();
+    ::get_avatar().recalc_hp();
+    ::get_avatar().reset_stats();
 
-    g->m = map();
+    ::get_player_map() = map();
     disable_mapgen = true;
 
-    g->m.load(g->m.get_abs_sub(), false);
+    ::get_player_map().load(::get_player_map().get_abs_sub(), false);
 
     get_weather().update_weather();
 }

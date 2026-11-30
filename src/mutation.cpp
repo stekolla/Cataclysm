@@ -1,5 +1,6 @@
 #include "mutation.h"
 
+#include "avatar.h"
 #include "avatar_action.h"
 #include "bionics.h"
 #include "catalua_icallback_actor.h"
@@ -449,7 +450,7 @@ void Character::activate_mutation(const trait_id& mut) {
     }
 
     if (mut == trait_WEB_WEAVER) {
-        g->m.add_field(bub_pos(), fd_web, 1);
+        ::get_player_map().add_field(bub_pos(), fd_web, 1);
         add_msg_if_player(_("You start spinning web with your spinnerets!"));
     } else if (mut == trait_SLIMESPAWNER) {
         monster* const slime = g->place_critter_around(mtype_id("mon_player_blob"), bub_pos(), 1);
@@ -503,8 +504,8 @@ void Character::activate_mutation(const trait_id& mut) {
         }
         // Check for adjacent trees.
         bool adjacent_tree = false;
-        for (const auto& p2 : g->m.points_in_radius(bub_pos(), 1)) {
-            if (g->m.has_flag("TREE", p2)) { adjacent_tree = true; }
+        for (const auto& p2 : ::get_player_map().points_in_radius(bub_pos(), 1)) {
+            if (::get_player_map().has_flag("TREE", p2)) { adjacent_tree = true; }
         }
         if (!adjacent_tree) {
             add_msg_if_player(m_info, _("You can only do that next to a tree."));
@@ -543,7 +544,7 @@ void Character::activate_mutation(const trait_id& mut) {
     } else if (!mdata.ranged_mutation.is_empty()) {
         add_msg_if_player(mdata.ranged_mutation_message());
         // TODO!: check later
-        avatar_action::fire_ranged_mutation(g->u, item::spawn(mdata.ranged_mutation));
+        avatar_action::fire_ranged_mutation(::get_avatar(), item::spawn(mdata.ranged_mutation));
         tdata.powered = false;
         return;
     }
@@ -1187,7 +1188,7 @@ bool Character::mutate_towards(const trait_id& mut) {
             rating, _("Your %1$s mutation turns into %2$s!"),
             _("<npcname>'s %1$s mutation turns into %2$s!"), replace_mdata.name(), mdata.name());
 
-        g->events().send<event_type::evolves_mutation>(getID(), replace_mdata.id, mdata.id);
+        ::get_event_bus().send<event_type::evolves_mutation>(getID(), replace_mdata.id, mdata.id);
         unset_mutation(replacing);
         mutation_replaced = true;
     }
@@ -1205,7 +1206,7 @@ bool Character::mutate_towards(const trait_id& mut) {
         add_msg_player_or_npc(
             rating, _("Your %1$s mutation turns into %2$s!"),
             _("<npcname>'s %1$s mutation turns into %2$s!"), replace_mdata.name(), mdata.name());
-        g->events().send<event_type::evolves_mutation>(getID(), replace_mdata.id, mdata.id);
+        ::get_event_bus().send<event_type::evolves_mutation>(getID(), replace_mdata.id, mdata.id);
         unset_mutation(replacing2);
         mutation_replaced = true;
     }
@@ -1227,7 +1228,7 @@ bool Character::mutate_towards(const trait_id& mut) {
         add_msg_player_or_npc(
             rating, _("Your innate %1$s trait turns into %2$s!"),
             _("<npcname>'s innate %1$s trait turns into %2$s!"), cancel_mdata.name(), mdata.name());
-        g->events().send<event_type::evolves_mutation>(getID(), cancel_mdata.id, mdata.id);
+        ::get_event_bus().send<event_type::evolves_mutation>(getID(), cancel_mdata.id, mdata.id);
         unset_mutation(i);
         mutation_replaced = true;
     }
@@ -1245,7 +1246,7 @@ bool Character::mutate_towards(const trait_id& mut) {
         add_msg_player_or_npc(
             rating, _("You gain a mutation called %s!"), _("<npcname> gains a mutation called %s!"),
             mdata.name());
-        g->events().send<event_type::gains_mutation>(getID(), mdata.id);
+        ::get_event_bus().send<event_type::gains_mutation>(getID(), mdata.id);
     }
 
     set_mutation(mut);
@@ -1433,9 +1434,9 @@ static mutagen_rejection try_reject_mutagen(Character& guy, const item& it, bool
         if (guy.has_trait(trait_M_SPORES) || guy.has_trait(trait_M_FERTILE)
             || guy.has_trait(trait_M_BLOSSOMS) || guy.has_trait(trait_M_BLOOM)) {
             guy.add_msg_if_player(m_good, _("We decontaminate it with spores."));
-            g->m.ter_set(guy.bub_pos(), t_fungus);
+            ::get_player_map().ter_set(guy.bub_pos(), t_fungus);
             if (guy.is_avatar()) {
-                g->memorial()
+                ::get_memorial_logger()
                     .add(pgettext("memorial_male", "Destroyed a harmful invader."),
                          pgettext("memorial_female", "Destroyed a harmful invader."));
             }
@@ -1466,7 +1467,7 @@ static mutagen_rejection try_reject_mutagen(Character& guy, const item& it, bool
                 _("It was probably that marloss -- how did you know to call it \"marloss\" anyway?"));
             guy.add_msg_if_player(m_warning, _("Best to stay clear of that alien crap in future."));
             if (guy.is_avatar()) {
-                g->memorial().add(
+                ::get_memorial_logger().add(
                     pgettext("memorial_male", "Burned out a particularly nasty fungal infestation."),
                     pgettext("memorial_female",
                              "Burned out a particularly nasty fungal infestation."));
@@ -1477,7 +1478,7 @@ static mutagen_rejection try_reject_mutagen(Character& guy, const item& it, bool
                 _("That was some toxic %s!  Let's stick with Marloss next time, that's safe."),
                 it.tname());
             if (guy.is_avatar()) {
-                g->memorial()
+                ::get_memorial_logger()
                     .add(pgettext("memorial_male", "Suffered a toxic marloss/mutagen reaction."),
                          pgettext("memorial_female", "Suffered a toxic marloss/mutagen reaction."));
             }
@@ -1491,7 +1492,7 @@ static mutagen_rejection try_reject_mutagen(Character& guy, const item& it, bool
 
 mutagen_attempt mutagen_common_checks(
     Character& guy, const item& it, bool strong, const mutagen_technique technique) {
-    g->events().send<event_type::administers_mutagen>(guy.getID(), technique);
+    ::get_event_bus().send<event_type::administers_mutagen>(guy.getID(), technique);
     mutagen_rejection status = try_reject_mutagen(guy, it, strong);
     if (status == mutagen_rejection::rejected) { return mutagen_attempt(false, 0); }
     if (status == mutagen_rejection::destroyed) {
@@ -1567,7 +1568,8 @@ void test_crossing_threshold(
             guy.add_msg_if_player(
                 m_good, _("Something strains mightily for a moment… and then… you're… FREE!"));
             guy.set_mutation(mutation_thresh[tier]);
-            g->events().send<event_type::crosses_mutation_threshold>(guy.getID(), m_category.id);
+            ::get_event_bus()
+                .send<event_type::crosses_mutation_threshold>(guy.getID(), m_category.id);
             guy.thresh_category = mutation_category; // Set the mutation category for the character
             guy.thresh_tier++; // Increment mutation tier, since this should always be + 1 tier
             // Manually removing Carnivore, since it tends to creep in

@@ -24,6 +24,8 @@
 #include "flag.h"
 #include "flat_set.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "int_id.h"
@@ -464,7 +466,7 @@ void npc::randomize_from_faction(faction* fac) {
 
 void npc::set_fac(const faction_id& id) {
     if (my_fac) { my_fac->remove_member(getID()); }
-    my_fac = g->faction_manager_ptr->get(id);
+    my_fac = ::get_faction_manager().get(id);
     if (my_fac) {
         if (!is_fake() && !is_hallucination()) {
             my_fac->add_to_membership(getID(), disp_name(), known_to_u);
@@ -484,7 +486,7 @@ void npc::apply_ownership_to_inv() {
 faction_id npc::get_fac_id() const { return fac_id; }
 
 faction* npc::get_faction() const {
-    if (!my_fac) { return g->faction_manager_ptr->get(faction_id("no_faction")); }
+    if (!my_fac) { return ::get_faction_manager().get(faction_id("no_faction")); }
     return my_fac;
 }
 
@@ -896,7 +898,7 @@ void npc::finish_read(item* it) {
     // NPCs don't need to identify the book or learn recipes yet.
     // NPCs don't read to other NPCs yet.
     const bool display_messages =
-        my_fac->id == faction_id("your_followers") && g->u.sees(bub_pos());
+        my_fac->id == faction_id("your_followers") && ::get_avatar().sees(bub_pos());
     bool continuous = false; // whether to continue reading or not
 
     int book_fun_for = character_funcs::get_book_fun_for(*this, book);
@@ -933,7 +935,8 @@ void npc::finish_read(item* it) {
         std::string skill_name = skill.obj().name();
 
         if (skill_level != originalSkillLevel) {
-            g->events().send<event_type::gains_skill_level>(getID(), skill, skill_level.level());
+            ::get_event_bus()
+                .send<event_type::gains_skill_level>(getID(), skill, skill_level.level());
             // NPC continue reading until they can no longer learn from the book.
             if (skill_level == reading->level) {
                 revert_after_activity();
@@ -1002,7 +1005,9 @@ void npc::do_npc_read() {
         Character* ch = dynamic_cast<Character*>(pl);
         if (!ch) { return; }
         if (can_read(*loc, fail_reasons)) {
-            if (g->u.sees(bub_pos())) { add_msg(m_info, _("%s starts reading."), disp_name()); }
+            if (::get_avatar().sees(bub_pos())) {
+                add_msg(m_info, _("%s starts reading."), disp_name());
+            }
             start_read(*loc, pl);
         } else {
             for (const auto& elem : fail_reasons) { say(elem); }
@@ -1143,7 +1148,7 @@ void npc::stow_weapon() {
     detached = wear_item(std::move(detached), false);
     if (!detached) {
         // Wearing the item was successful, remove weapon and post message.
-        if (g->u.sees(bub_pos())) {
+        if (::get_avatar().sees(bub_pos())) {
             add_msg_if_npc(m_info, _("<npcname> wears the %s."), weapon.tname());
         }
         moves -= 15;
@@ -1154,7 +1159,7 @@ void npc::stow_weapon() {
 
     for (auto& e : worn) {
         if (e->can_holster(weapon)) {
-            if (g->u.sees(bub_pos())) {
+            if (::get_avatar().sees(bub_pos())) {
                 //~ %1$s: weapon name, %2$s: holster name
                 add_msg_if_npc(m_info, _("<npcname> puts away the %1$s in the %2$s."),
                                weapon.tname(), e->tname());
@@ -1167,16 +1172,16 @@ void npc::stow_weapon() {
         }
     }
     if (volume_carried() + weapon.volume() <= volume_capacity()) {
-        if (g->u.sees(bub_pos())) {
+        if (::get_avatar().sees(bub_pos())) {
             add_msg_if_npc(m_info, _("<npcname> puts away the %s."), weapon.tname());
         }
         i_add(std::move(detached));
         moves -= 15;
     } else { // No room for weapon, so we drop it
-        if (g->u.sees(bub_pos())) {
+        if (::get_avatar().sees(bub_pos())) {
             add_msg_if_npc(m_info, _("<npcname> drops the %s."), weapon.tname());
         }
-        g->m.add_item_or_charges(bub_pos(), std::move(detached));
+        ::get_player_map().add_item_or_charges(bub_pos(), std::move(detached));
     }
 }
 
@@ -1192,7 +1197,7 @@ bool npc::wield(item& it) {
     moves -= 15;
     set_primary_weapon(it.detach());
 
-    if (g->u.sees(bub_pos())) {
+    if (::get_avatar().sees(bub_pos())) {
         add_msg_if_npc(m_info, _("<npcname> wields a %s."), primary_weapon().tname());
     }
     invalidate_range_cache();
@@ -1342,7 +1347,7 @@ void npc::form_opinion(const Character& u) {
 
 void npc::mutiny() {
     if (!my_fac || !is_player_ally()) { return; }
-    const bool seen = g->u.sees(bub_pos());
+    const bool seen = ::get_avatar().sees(bub_pos());
     if (seen) {
         add_msg(m_bad, _("%s is tired of your incompetent leadership and abuse!"), disp_name());
     }
@@ -1366,7 +1371,7 @@ void npc::mutiny() {
 float npc::vehicle_danger(int radius) const {
     const tripoint_bub_sm from(bub_pos().x() - radius, bub_pos().y() - radius, bub_pos().z());
     const tripoint_bub_sm to(bub_pos().x() + radius, bub_pos().y() + radius, bub_pos().z());
-    VehicleList vehicles = g->m.get_vehicles(from, to);
+    VehicleList vehicles = ::get_player_map().get_vehicles(from, to);
 
     int danger = 0;
 
@@ -1436,7 +1441,7 @@ void npc::on_attacked(const Creature& attacker) {
         hit_by_player = true;
 
         static const auto player_faction = mfaction_id("player");
-        for (monster& critter : g->all_monsters()) {
+        for (monster& critter : ::creature_iteration::all_monsters()) {
             if (!critter.type->has_anger_trigger(mon_trigger::FRIEND_ATTACKED)) { continue; }
             if (critter.generic_npc_attitude_to(attacked_faction) != Attitude::A_FRIENDLY) {
                 continue;
@@ -1519,11 +1524,11 @@ void npc::decide_needs() {
 
 void npc::say(const std::string& line, const sounds::sound_t spriority) const {
     std::string formatted_line = line;
-    parse_tags(formatted_line, g->u, *this);
+    parse_tags(formatted_line, ::get_avatar(), *this);
     if (has_trait(trait_MUTE)) { return; }
 
     std::string sound = string_format(_("%1$s saying \"%2$s\""), name, formatted_line);
-    if (g->u.sees(*this) && g->u.is_deaf()) {
+    if (::get_avatar().sees(*this) && ::get_avatar().is_deaf()) {
         add_msg(m_warning, _("%1$s says something but you can't hear it!"), name);
     }
     // Hallucinations don't make noise when they speak
@@ -1920,7 +1925,7 @@ bool npc::is_ally(const Character& p) const {
         const npc& guy = dynamic_cast<const npc&>(p);
         if (my_fac && guy.get_faction() && my_fac->id == guy.get_faction()->id) { return true; }
         if (faction_api_version < 2) {
-            if (is_ally(g->u) && guy.is_ally(g->u)) {
+            if (is_ally(::get_avatar()) && guy.is_ally(::get_avatar())) {
                 return true;
             } else if (get_attitude_group(get_attitude())
                        == guy.get_attitude_group(guy.get_attitude())) {
@@ -1931,7 +1936,7 @@ bool npc::is_ally(const Character& p) const {
     return false;
 }
 
-bool npc::is_player_ally() const { return is_ally(g->u); }
+bool npc::is_player_ally() const { return is_ally(::get_avatar()); }
 
 bool npc::is_friendly(const Character& p) const {
     return is_ally(p) || (p.is_player() && (is_walking_with() || is_player_ally()));
@@ -1940,7 +1945,8 @@ bool npc::is_friendly(const Character& p) const {
 bool npc::is_minion() const { return is_player_ally() && op_of_u.trust >= 5; }
 
 bool npc::guaranteed_hostile() const {
-    return is_enemy() || (my_fac && my_fac->likes_u < -10) || g->u.has_trait(trait_PROF_FERAL);
+    return is_enemy() || (my_fac && my_fac->likes_u < -10)
+        || ::get_avatar().has_trait(trait_PROF_FERAL);
 }
 
 bool npc::is_walking_with() const {
@@ -1997,12 +2003,12 @@ Attitude npc::attitude_to(const Creature& other) const {
 
     if (is_player_ally()) {
         // Friendly NPCs share player's alliances
-        return g->u.attitude_to(other);
+        return ::get_avatar().attitude_to(other);
     }
 
     if (other.is_npc()) {
         // Hostile NPCs are also hostile towards player's allies
-        if (is_enemy() && other.attitude_to(g->u) == Attitude::A_FRIENDLY) {
+        if (is_enemy() && other.attitude_to(::get_avatar()) == Attitude::A_FRIENDLY) {
             return Attitude::A_HOSTILE;
         }
 
@@ -2041,7 +2047,7 @@ void npc::npc_dismount() {
         return;
     }
     std::optional<tripoint_bub_ms> pnt;
-    for (const auto& elem : g->m.points_in_radius(bub_pos(), 1)) {
+    for (const auto& elem : ::get_player_map().points_in_radius(bub_pos(), 1)) {
         if (g->is_empty(elem)) {
             pnt = elem;
             break;
@@ -2102,14 +2108,14 @@ int npc::follow_distance() const {
     // HACK: If the player is standing on stairs, follow closely
     // This makes the stair hack less painful to use
     if (is_walking_with()
-        && (g->m.has_flag(TFLAG_GOES_DOWN, g->u.bub_pos())
-            || g->m.has_flag(TFLAG_GOES_UP, g->u.bub_pos()))) {
+        && (::get_player_map().has_flag(TFLAG_GOES_DOWN, ::get_avatar().bub_pos())
+            || ::get_player_map().has_flag(TFLAG_GOES_UP, ::get_avatar().bub_pos()))) {
         return 1;
     }
     // Uses ally_rule follow_distance_2 to determine if should follow by 2 or 4 tiles
     if (rules.has_flag(ally_rule::follow_distance_2)) { return 2; }
     // If NPC doesn't see player, change follow distance to 2
-    if (!sees(g->u)) { return 2; }
+    if (!sees(::get_avatar())) { return 2; }
     return 4;
 }
 
@@ -2162,12 +2168,13 @@ auto npc::print_info(const catacurses::window& w, int line, int vLines, int colu
         }
     }
 
-    Attitude att = attitude_to(g->u);
+    Attitude att = attitude_to(::get_avatar());
     const std::pair<translation, nc_color> res = Creature::get_attitude_ui_data(att);
 
-    const std::string senses_str = sees(g->u) ? _("Aware of your presence") : _("Unaware of you");
+    const std::string senses_str =
+        sees(::get_avatar()) ? _("Aware of your presence") : _("Unaware of you");
     line = line + 1;
-    mvwprintz(w, point(column, line), sees(g->u) ? c_yellow : c_green, senses_str);
+    mvwprintz(w, point(column, line), sees(::get_avatar()) ? c_yellow : c_green, senses_str);
     const auto info_width = getmaxx(w) - column - 1;
     const auto senses_end = column + utf8_width(senses_str);
     const auto info_end = column + info_width;
@@ -2205,8 +2212,8 @@ auto npc::print_info(const catacurses::window& w, int line, int vLines, int colu
         }
     }
 
-    const int per = g->u.get_per();
-    const int dist = rl_dist(g->u.bub_pos(), bub_pos());
+    const int per = ::get_avatar().get_per();
+    const int dist = rl_dist(::get_avatar().bub_pos(), bub_pos());
     int visibility_cap;
     if (per <= 1) {
         visibility_cap = INT_MAX;
@@ -2372,7 +2379,7 @@ void npc::die(Creature* nkiller) {
     }
     // Need to unboard from vehicle before dying, otherwise
     // the vehicle code cannot find us
-    if (in_vehicle) { g->m.unboard_vehicle(bub_pos(), true); }
+    if (in_vehicle) { ::get_player_map().unboard_vehicle(bub_pos(), true); }
     if (is_mounted()) {
         monster* critter = mounted_creature.get();
         critter->remove_effect(effect_ridden);
@@ -2395,41 +2402,44 @@ void npc::die(Creature* nkiller) {
     Character::die(nkiller);
 
     if (is_hallucination()) {
-        if (g->u.sees(*this)) { add_msg(_("%s disappears."), name.c_str()); }
+        if (::get_avatar().sees(*this)) { add_msg(_("%s disappears."), name.c_str()); }
         return;
     }
 
-    if (g->u.sees(*this)) { add_msg(_("%s dies!"), name); }
+    if (::get_avatar().sees(*this)) { add_msg(_("%s dies!"), name); }
 
     if (Character* ch = dynamic_cast<Character*>(get_killer())) {
-        g->events().send<event_type::character_kills_character>(ch->getID(), getID(), get_name());
+        ::get_event_bus()
+            .send<event_type::character_kills_character>(ch->getID(), getID(), get_name());
     }
 
-    if (get_killer() == &g->u && (!guaranteed_hostile() || hit_by_player)) {
-        bool cannibal = g->u.has_trait(trait_CANNIBAL);
-        bool psycho = g->u.has_trait(trait_PSYCHOPATH) || g->u.has_trait(trait_KILLER);
-        if (g->u.has_trait(trait_SAPIOVORE) || psycho) {
+    if (get_killer() == &::get_avatar() && (!guaranteed_hostile() || hit_by_player)) {
+        bool cannibal = ::get_avatar().has_trait(trait_CANNIBAL);
+        bool psycho =
+            ::get_avatar().has_trait(trait_PSYCHOPATH) || ::get_avatar().has_trait(trait_KILLER);
+        if (::get_avatar().has_trait(trait_SAPIOVORE) || psycho) {
             // No morale penalty
         } else if (cannibal) {
-            g->u.add_morale(MORALE_KILLED_INNOCENT, -5, 0, 2_days, 3_hours);
+            ::get_avatar().add_morale(MORALE_KILLED_INNOCENT, -5, 0, 2_days, 3_hours);
         } else {
-            g->u.add_morale(MORALE_KILLED_INNOCENT, -100, 0, 2_days, 3_hours);
+            ::get_avatar().add_morale(MORALE_KILLED_INNOCENT, -100, 0, 2_days, 3_hours);
         }
     }
 
-    if (get_killer() == &g->u && g->u.has_trait(trait_KILLER)) {
+    if (get_killer() == &::get_avatar() && ::get_avatar().has_trait(trait_KILLER)) {
         const translation snip =
             SNIPPET.random_from_category("killer_on_kill").value_or(translation());
-        g->u.add_msg_if_player(m_good, "%s", snip);
-        g->u.add_morale(MORALE_KILLER_HAS_KILLED, 5, 10, 6_hours, 4_hours);
-        g->u.rem_morale(MORALE_KILLER_NEED_TO_KILL);
+        ::get_avatar().add_msg_if_player(m_good, "%s", snip);
+        ::get_avatar().add_morale(MORALE_KILLER_HAS_KILLED, 5, 10, 6_hours, 4_hours);
+        ::get_avatar().rem_morale(MORALE_KILLER_NEED_TO_KILL);
     }
 
-    if (get_killer() == &g->u && g->u.has_trait(trait_PROF_FERAL)) {
-        if (!g->u.has_effect(effect_feral_killed_recently)) {
-            g->u.add_msg_if_player(m_good, _("The voices in your head quiet down a bit."));
+    if (get_killer() == &::get_avatar() && ::get_avatar().has_trait(trait_PROF_FERAL)) {
+        if (!::get_avatar().has_effect(effect_feral_killed_recently)) {
+            ::get_avatar()
+                .add_msg_if_player(m_good, _("The voices in your head quiet down a bit."));
         }
-        g->u.add_effect(effect_feral_killed_recently, 7_days);
+        ::get_avatar().add_effect(effect_feral_killed_recently, 7_days);
     }
     place_corpse();
 }
@@ -2440,7 +2450,7 @@ bool npc::is_simulated() const {
 
 void npc::erase() {
     if (dead) { return; }
-    if (in_vehicle) { g->m.unboard_vehicle(bub_pos(), true); }
+    if (in_vehicle) { ::get_player_map().unboard_vehicle(bub_pos(), true); }
     if (is_mounted()) {
         monster* critter = mounted_creature.get();
         critter->remove_effect(effect_ridden);
@@ -2570,7 +2580,7 @@ void npc::add_msg_if_npc(const std::string& msg) const { add_msg(replace_with_np
 
 void npc::add_msg_player_or_npc(
     const std::string& /*player_msg*/, const std::string& npc_msg) const {
-    if (g->u.sees(*this)) { add_msg(replace_with_npc_name(npc_msg)); }
+    if (::get_avatar().sees(*this)) { add_msg(replace_with_npc_name(npc_msg)); }
 }
 
 void npc::add_msg_if_npc(const game_message_params& params, const std::string& msg) const {
@@ -2580,7 +2590,7 @@ void npc::add_msg_if_npc(const game_message_params& params, const std::string& m
 void npc::add_msg_player_or_npc(
     const game_message_params& params, const std::string& /*player_msg*/,
     const std::string& npc_msg) const {
-    if (g->u.sees(*this)) { add_msg(params, replace_with_npc_name(npc_msg)); }
+    if (::get_avatar().sees(*this)) { add_msg(params, replace_with_npc_name(npc_msg)); }
 }
 
 void npc::add_msg_player_or_say(
@@ -2627,10 +2637,12 @@ void npc::on_load() {
     }
     if (!in_vehicle) {
         const auto player_bubble_pos = abs_to_bub(pos);
-        if (get_dimension() == g->m.get_bound_dimension()
+        if (get_dimension() == ::get_player_map().get_bound_dimension()
             && is_in_reality_bubble_bounds(player_bubble_pos)) {
-            if (g->m.veh_at(player_bubble_pos).part_with_feature(VPFLAG_BOARDABLE, true)) {
-                g->m.board_vehicle(player_bubble_pos, this);
+            if (::get_player_map()
+                    .veh_at(player_bubble_pos)
+                    .part_with_feature(VPFLAG_BOARDABLE, true)) {
+                ::get_player_map().board_vehicle(player_bubble_pos, this);
             }
         } else if (const auto vp = buffer.veh_at(pos).part_with_feature(VPFLAG_BOARDABLE, true)) {
             if (vp->part().has_flag(vehicle_part::passenger_flag)) {
@@ -2647,8 +2659,8 @@ void npc::on_load() {
         }
     }
     if (has_effect(effect_riding) && !mounted_creature) {
-        if (const monster* const mon = g->critter_at<monster>(pos)) {
-            mounted_creature = g->shared_from(*mon);
+        if (const monster* const mon = ::critter_at<monster>(pos)) {
+            mounted_creature = ::shared_critter_from(*mon);
         } else {
             add_msg(m_debug,
                     "NPC is meant to be riding, though the mount is not found when %s is loaded",
@@ -2697,7 +2709,7 @@ bool npc::dispose_item(item& obj, const std::string&) {
             opts.emplace_back(dispose_option{
                 item_store_cost(obj, *e, false, ptr->draw_cost), [this, ptr, &e, &obj] {
                     detached_ptr<item> failed = ptr->store(*this, *e, obj.detach());
-                    g->m.add_item_or_charges(bub_pos(), std::move(failed));
+                    ::get_player_map().add_item_or_charges(bub_pos(), std::move(failed));
                 }});
         }
     }
@@ -2713,7 +2725,7 @@ bool npc::dispose_item(item& obj, const std::string&) {
 
     if (opts.empty()) {
         // Drop it
-        g->m.add_item_or_charges(bub_pos(), obj.detach());
+        ::get_player_map().add_item_or_charges(bub_pos(), obj.detach());
         return true;
     }
 
@@ -2890,7 +2902,8 @@ std::ostream& operator<<(std::ostream& os, const npc_need& need) {
 bool npc::will_accept_from_player(const item& it) const {
     if (is_hallucination()) { return false; }
 
-    if (is_minion() || g->u.has_trait(trait_DEBUG_MIND_CONTROL) || it.has_flag(flag_NPC_SAFE)) {
+    if (is_minion() || ::get_avatar().has_trait(trait_DEBUG_MIND_CONTROL)
+        || it.has_flag(flag_NPC_SAFE)) {
         return true;
     }
 
@@ -2931,13 +2944,17 @@ std::set<tripoint_bub_ms> npc::get_legacy_path_avoid() const {
         ret.insert(critter.bub_pos());
     }
     if (rules.has_flag(ally_rule::avoid_doors)) {
-        for (const tripoint_bub_ms& p : g->m.points_in_radius(bub_pos(), 30)) {
-            if (g->m.can_open_door(this, p, true)) { ret.insert(p); }
+        for (const tripoint_bub_ms& p : ::get_player_map().points_in_radius(bub_pos(), 30)) {
+            if (::get_player_map().can_open_door(this, p, true)) { ret.insert(p); }
         }
     }
     if (rules.has_flag(ally_rule::hold_the_line)) {
-        for (const tripoint_bub_ms& p : g->m.points_in_radius(g->u.bub_pos(), 1)) {
-            if (g->m.close_door(p, true, true) || g->m.move_cost(p) > 2) { ret.insert(p); }
+        for (const tripoint_bub_ms& p :
+             ::get_player_map().points_in_radius(::get_avatar().bub_pos(), 1)) {
+            if (::get_player_map().close_door(p, true, true)
+                || ::get_player_map().move_cost(p) > 2) {
+                ret.insert(p);
+            }
         }
     }
     return ret;
@@ -3185,7 +3202,7 @@ void npc::set_attitude(npc_attitude new_attitude) {
             .to = new_attitude,
             .before_activity = before_activity,
         });
-    if (change && !is_fake() && g->u.sees(*this)) {
+    if (change && !is_fake() && ::get_avatar().sees(*this)) {
         switch (change->to) {
             case attitude_group::hostile:
                 add_msg_if_npc(m_bad, _("<npcname> gets angry!"));

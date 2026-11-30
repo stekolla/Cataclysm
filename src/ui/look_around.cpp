@@ -17,6 +17,7 @@
 #include "enums.h"
 #include "flag.h"
 #include "game_constants.h"
+#include "game_ui.h"
 #include "input.h"
 #include "item.h"
 #include "item_stack.h"
@@ -87,7 +88,7 @@ auto get_fire_fuel_description(const tripoint_bub_ms& examp) -> std::string {
             }
             time_duration fire_age = fire->get_field_age();
             // half-life inclusion
-            int mod = 5 - g->u.get_skill_level(skill_survival);
+            int mod = 5 - ::get_avatar().get_skill_level(skill_survival);
             mod = std::max(mod, 0);
             if (fire_age >= 0_turns) {
                 if (mod >= 4) { // = survival level 0-1
@@ -823,7 +824,7 @@ auto game::look_around_state::show(
                 bub_to_abs(lp) - (start_point.raw() + end_point.raw()) / 2 + start_point.raw();
             zone_end = bub_to_abs(lp) - (start_point.raw() + end_point.raw()) / 2 + end_point.raw();
         }
-        g->invalidate_main_ui_adaptor();
+        ::game_ui::invalidate_main_ui_adaptor();
         ui_manager::redraw();
 
         if (pixel_minimap_option) { ctxt.set_timeout(125); }

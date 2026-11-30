@@ -16,6 +16,7 @@
 #    include "filesystem.h"
 #    include "font_loader.h"
 #    include "game.h"
+#    include "game/player_visibility.h"
 #    include "game_ui.h"
 #    include "get_version.h"
 #    include "hash_utils.h"
@@ -836,7 +837,9 @@ void cata_tiles::draw_om(point dest, const tripoint_abs_omt& center_abs_omt, boo
     const bool has_debug_vision = you.has_trait(trait_id("DEBUG_NIGHTVISION"));
     // sight_points is hoisted for speed reasons.
     const int sight_points =
-        !has_debug_vision ? you.overmap_sight_range(g->light_level(you.bub_pos().z())) : 100;
+        !has_debug_vision
+            ? you.overmap_sight_range(::player_map_light_level(you.bub_pos().z()))
+            : 100;
     const bool showhordes = uistate.overmap_show_hordes;
     const bool viewing_weather =
         ((uistate.overmap_debug_weather || uistate.overmap_visible_weather)
@@ -1706,8 +1709,8 @@ void cata_cursesport::curses_drawwindow(const catacurses::window& w) {
         clear_window_area(w);
         tilecontext->draw_minimap(
             point(win->pos.x * fontwidth, win->pos.y * fontheight),
-            tripoint_bub_ms(g->u.bub_pos().xy(), g->ter_view_p.z()), win->width * font->width,
-            win->height * font->height);
+            tripoint_bub_ms(::get_avatar().bub_pos().xy(), g->ter_view_p.z()),
+            win->width * font->width, win->height * font->height);
         update = true;
 
     } else {
@@ -2106,7 +2109,8 @@ std::map<std::string, quick_shortcuts_t> quick_shortcuts_map;
 input_context touch_input_context;
 
 std::string get_quick_shortcut_name(const std::string& category) {
-    if (category == "DEFAULTMODE" && g->check_zone(zone_type_id("NO_AUTO_PICKUP"), g->u.bub_pos())
+    if (category == "DEFAULTMODE"
+        && g->check_zone(zone_type_id("NO_AUTO_PICKUP"), ::get_avatar().bub_pos())
         && get_option<bool>("ANDROID_SHORTCUT_ZONE")) {
         return "DEFAULTMODE____SHORTCUTS";
     }
@@ -2333,10 +2337,10 @@ void remove_stale_inventory_quick_shortcuts() {
             valid = inv_chars.valid(key);
             in_inventory = false;
             if (valid) {
-                in_inventory = g->u.inv_invlet_to_position(key) != INT_MIN;
+                in_inventory = ::get_avatar().inv_invlet_to_position(key) != INT_MIN;
                 if (!in_inventory) {
                     // We couldn't find this item in the inventory, let's check worn items
-                    for (const auto& item : g->u.worn) {
+                    for (const auto& item : ::get_avatar().worn) {
                         if (item->invlet == key) {
                             in_inventory = true;
                             break;
@@ -2345,7 +2349,7 @@ void remove_stale_inventory_quick_shortcuts() {
                 }
                 if (!in_inventory) {
                     // We couldn't find it in worn items either, check weapon held
-                    if (g->u.primary_weapon().invlet == key) { in_inventory = true; }
+                    if (::get_avatar().primary_weapon().invlet == key) { in_inventory = true; }
                 }
             }
             if (valid && !in_inventory) {
@@ -2464,10 +2468,13 @@ void draw_quick_shortcuts() {
         if (show_hint) {
             if (touch_input_context.get_category() == "INVENTORY" && inv_chars.valid(key)) {
                 // Special case for inventory items - show the inventory item name as help text
-                hint_text = g->u.inv_find_item(g->u.inv_invlet_to_position(key)).display_name();
+                hint_text =
+                    ::get_avatar()
+                        .inv_find_item(::get_avatar().inv_invlet_to_position(key))
+                        .display_name();
                 if (hint_text == "none") {
                     // We couldn't find this item in the inventory, let's check worn items
-                    for (const auto& item : g->u.worn) {
+                    for (const auto& item : ::get_avatar().worn) {
                         if (item->invlet == key) {
                             hint_text = item->display_name();
                             break;
@@ -2476,8 +2483,8 @@ void draw_quick_shortcuts() {
                 }
                 if (hint_text == "none") {
                     // We couldn't find it in worn items either, must be weapon held
-                    if (g->u.primary_weapon().invlet == key) {
-                        hint_text = g->u.primary_weapon().display_name();
+                    if (::get_avatar().primary_weapon().invlet == key) {
+                        hint_text = ::get_avatar().primary_weapon().display_name();
                     }
                 }
             } else {
@@ -2860,22 +2867,27 @@ static void CheckMessages() {
 
                 // Check if we're in a potential combat situation, if so, sort a few actions to the
                 // top.
-                if (!g->u.get_hostile_creatures(g_max_view_distance).empty()) {
+                if (!::get_avatar().get_hostile_creatures(g_max_view_distance).empty()) {
                     // Only prioritize movement options if we're not driving.
-                    if (!g->u.controlling_vehicle) { actions.insert(ACTION_CYCLE_MOVE); }
+                    if (!::get_avatar().controlling_vehicle) { actions.insert(ACTION_CYCLE_MOVE); }
                     // Only prioritize fire weapon options if we're wielding a ranged weapon.
-                    if (g->u.primary_weapon().is_gun()
-                        || g->u.primary_weapon().has_flag(STATIC(flag_id("REACH_ATTACK")))) {
+                    if (::get_avatar().primary_weapon().is_gun()
+                        || ::get_avatar().primary_weapon().has_flag(
+                            STATIC(flag_id("REACH_ATTACK")))) {
                         actions.insert(ACTION_FIRE);
                     }
                 }
 
                 // If we're already running, make it simple to toggle running to off.
-                if (g->u.movement_mode_is(CMM_RUN)) { actions.insert(ACTION_TOGGLE_RUN); }
+                if (::get_avatar().movement_mode_is(CMM_RUN)) { actions.insert(ACTION_TOGGLE_RUN); }
                 // If we're already crouching, make it simple to toggle crouching to off.
-                if (g->u.movement_mode_is(CMM_CROUCH)) { actions.insert(ACTION_TOGGLE_CROUCH); }
+                if (::get_avatar().movement_mode_is(CMM_CROUCH)) {
+                    actions.insert(ACTION_TOGGLE_CROUCH);
+                }
                 // If we're already prone, make it simple to toggle prone to off.
-                if (g->u.movement_mode_is(CMM_PRONE)) { actions.insert(ACTION_TOGGLE_PRONE); }
+                if (::get_avatar().movement_mode_is(CMM_PRONE)) {
+                    actions.insert(ACTION_TOGGLE_PRONE);
+                }
 
                 // We're not already running or in combat, so remove cycle walk/run
                 if (std::find(actions.begin(), actions.end(), ACTION_CYCLE_MOVE) == actions.end()) {
@@ -2887,9 +2899,9 @@ static void CheckMessages() {
                 // display that action at the top of the list.
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dy = -1; dy <= 1; dy++) {
-                        int x = g->u.bub_pos().x() + dx;
-                        int y = g->u.bub_pos().y() + dy;
-                        int z = g->u.bub_pos().z();
+                        int x = ::get_avatar().bub_pos().x() + dx;
+                        int y = ::get_avatar().bub_pos().y() + dy;
+                        int z = ::get_avatar().bub_pos().z();
                         const tripoint_bub_ms pos(x, y, z);
 
                         // Check if we're near a vehicle, if so, vehicle controls should be top.
@@ -2918,7 +2930,8 @@ static void CheckMessages() {
                                 if (cargopart >= 0 && (!veh->get_items(cargopart).empty())) {
                                     actions.insert(ACTION_PICKUP);
                                 }
-                                if (g->u.controlling_vehicle && veh->has_sufficient_lift()) {
+                                if (::get_avatar().controlling_vehicle
+                                    && veh->has_sufficient_lift()) {
                                     actions.insert(ACTION_MOVE_UP);
                                     actions.insert(ACTION_MOVE_DOWN);
                                 }
@@ -2993,13 +3006,13 @@ static void CheckMessages() {
                 }
 
                 // Check if we're significantly hungry or thirsty - if so, add eat
-                if (g->u.max_stored_kcal() - g->u.get_stored_kcal() > 1000
-                    || g->u.get_thirst() > thirst_levels::thirsty) {
+                if (::get_avatar().max_stored_kcal() - ::get_avatar().get_stored_kcal() > 1000
+                    || ::get_avatar().get_thirst() > thirst_levels::thirsty) {
                     actions.insert(ACTION_EAT);
                 }
 
                 // Check if we're dead tired - if so, add sleep
-                if (g->u.get_fatigue() > fatigue_levels::dead_tired) {
+                if (::get_avatar().get_fatigue() > fatigue_levels::dead_tired) {
                     actions.insert(ACTION_SLEEP);
                 }
 
@@ -4034,7 +4047,7 @@ std::optional<tripoint_bub_ms> input_context::get_coordinates(
         p = view_offset + selected - dim.window_size_cell / 2;
     }
 
-    return tripoint_bub_ms(p, g->get_levz());
+    return tripoint_bub_ms(p, ::get_avatar().abs_pos().z());
 }
 
 int get_terminal_width() { return TERMINAL_WIDTH; }

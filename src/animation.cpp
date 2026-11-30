@@ -7,7 +7,9 @@
 #include "cursesdef.h"
 #include "enums.h"
 #include "game.h"
+#include "game/player_visibility.h"
 #include "game_constants.h"
+#include "game_ui.h"
 #include "line.h"
 #include "map/map.h"
 #include "map/mapdata.h"
@@ -61,7 +63,7 @@ public:
         popup.wait_message("%s", _("Hang on a bit…")).on_top(true);
     }
     void draw() const {
-        g->invalidate_main_ui_adaptor();
+        ::game_ui::invalidate_main_ui_adaptor();
         ui_manager::redraw_invalidated();
         refresh_display();
     }
@@ -102,7 +104,7 @@ public:
 };
 
 bool is_point_visible(const tripoint_bub_ms& p, int margin = 0) {
-    return g->is_in_viewport(p, margin) && g->u.sees(p);
+    return g->is_in_viewport(p, margin) && ::get_avatar().sees(p);
 }
 
 bool is_radius_visible(const tripoint_bub_ms& center, int radius) {
@@ -336,17 +338,17 @@ void explosion_handler::draw_custom_explosion(
 #if defined(TILES)
     if (!use_tiles) {
         for (const auto& pr : all_area) {
-            const auto relative_point = relative_view_pos(g->u, pr.first);
+            const auto relative_point = relative_view_pos(::get_avatar(), pr.first);
             if (relative_point.z() == 0) {
                 neighbors[pr.first] = explosion_tile{N_NO_NEIGHBORS, pr.second};
             }
         }
     } else {
         // In tiles mode, the coordinates have to be absolute
-        const auto view_center = relative_view_pos(g->u, g->u.bub_pos());
+        const auto view_center = relative_view_pos(::get_avatar(), ::get_avatar().bub_pos());
         for (const auto& pr : all_area) {
             // Relative point is only used for z level check
-            const auto relative_point = relative_view_pos(g->u, pr.first);
+            const auto relative_point = relative_view_pos(::get_avatar(), pr.first);
             if (relative_point.z() == view_center.z()) {
                 neighbors[pr.first] = explosion_tile{N_NO_NEIGHBORS, pr.second};
             }
@@ -354,7 +356,7 @@ void explosion_handler::draw_custom_explosion(
     }
 #else
     for (const auto& pr : all_area) {
-        const tripoint_rel_ms relative_point = relative_view_pos(g->u, pr.first);
+        const tripoint_rel_ms relative_point = relative_view_pos(::get_avatar(), pr.first);
         if (relative_point.z() == 0) {
             neighbors[pr.first] = explosion_tile{N_NO_NEIGHBORS, pr.second};
         }
@@ -470,7 +472,7 @@ void draw_bullet_curses(
     map& m, const tripoint_bub_ms& t, const char bullet, const tripoint_bub_ms* const p) {
     if (!is_point_visible(t)) { return; }
 
-    const auto vp = g->u.bub_pos() + g->u.view_offset;
+    const auto vp = ::get_avatar().bub_pos() + ::get_avatar().view_offset;
 
     if (vp.z() != t.z()) { return; }
 
@@ -598,7 +600,7 @@ auto draw_bullet_trajectories_curses(game& g, const draw_bullet_trajectories_opt
 void draw_bullet_trajectories(const draw_bullet_trajectories_options& options) {
     if (options.trajectories.empty()) { return; }
 
-    g->refresh_player_visibility_cache_if_needed();
+    ::refresh_player_visibility_cache_if_needed();
 
 #if !defined(TILES)
     draw_bullet_trajectories_curses(*g, options);
@@ -824,7 +826,7 @@ void draw_line_curses(game& g, const std::vector<tripoint_bub_ms>& points) {
 
 #if defined(TILES)
 void draw_line_of(const draw_sprite_line_options& options) {
-    g->refresh_player_visibility_cache_if_needed();
+    ::refresh_player_visibility_cache_if_needed();
 
     if (!use_tiles) {
         draw_line_curses(*g, options.points);

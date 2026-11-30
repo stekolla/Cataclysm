@@ -14,6 +14,8 @@
 #include "event_bus.h"
 #include "faction.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "item.h"
@@ -102,7 +104,7 @@ void talk_function::assign_mission(npc& p) {
         debugmsg("assign_mission: mission_selected == nullptr");
         return;
     }
-    miss->assign(g->u);
+    miss->assign(::get_avatar());
     p.chatbin.missions_assigned.push_back(miss);
     const auto it = std::ranges::find(p.chatbin.missions, miss);
     p.chatbin.missions.erase(it);
@@ -115,7 +117,7 @@ void talk_function::mission_success(npc& p) {
         return;
     }
 
-    if (!miss->in_progress() || miss->get_assigned_player_id() != g->u.getID()
+    if (!miss->in_progress() || miss->get_assigned_player_id() != ::get_avatar().getID()
         || !miss->is_complete(p.getID())) {
         return;
     }
@@ -198,11 +200,11 @@ void talk_function::dismount(npc& p) { p.npc_dismount(); }
 
 void talk_function::find_mount(npc& p) {
     // first find one nearby
-    for (monster& critter : g->all_monsters()) {
+    for (monster& critter : ::creature_iteration::all_monsters()) {
         if (p.can_mount(critter)) {
             // keep the horse still for some time, so that NPC can catch up to it and mount it.
             p.assign_activity(ACT_FIND_MOUNT);
-            p.chosen_mount = g->shared_from(critter);
+            p.chosen_mount = ::shared_critter_from(critter);
             // we found one, that's all we need.
             return;
         }
@@ -245,7 +247,7 @@ void talk_function::goto_location(npc& p) {
     selection_menu.query();
     auto index = selection_menu.ret;
     if (index < 0 || index > 2 || index == 1) { return; }
-    if (index == 1) { destination = g->u.abs_omt_pos(); }
+    if (index == 1) { destination = ::get_avatar().abs_omt_pos(); }
     p.goal = destination;
     p.omt_path =
         get_overmapbuffer(p.get_dimension())
@@ -322,7 +324,7 @@ void talk_function::insult_combat(npc& p) {
 }
 
 auto talk_function::bionic_install(npc& p) -> void {
-    auto& patient = g->u;
+    auto& patient = ::get_avatar();
     auto* bionic = game_menus::inv::install_bionic(patient, patient, {.installer = p});
     if (!bionic) { return; }
 
@@ -335,7 +337,7 @@ auto talk_function::bionic_install(npc& p) -> void {
 }
 
 auto talk_function::bionic_remove(npc& p) -> void {
-    auto& patient = g->u;
+    auto& patient = ::get_avatar();
     if (!patient.has_any_bionic()) {
         popup(_("You don't have any bionics installed…"));
         return;
@@ -377,9 +379,9 @@ void talk_function::give_equipment(npc& p) {
     }
     const int chosen = rng(0, giving.size() - 1);
     item& it = *giving[chosen].locs.front();
-    it.set_owner(g->u);
+    it.set_owner(::get_avatar());
     popup(_("%1$s gives you a %2$s"), p.name, it.tname());
-    g->u.i_add(giving[chosen].locs.front()->detach());
+    ::get_avatar().i_add(giving[chosen].locs.front()->detach());
     p.op_of_u.owed -= giving[chosen].price;
     p.add_effect(effect_asked_for_item, 3_hours);
 }
@@ -411,7 +413,7 @@ void talk_function::give_all_aid(npc& p) {
     Character& u = get_player_character();
 
     give_aid_to(get_player_character());
-    for (npc& guy : g->all_npcs()) {
+    for (npc& guy : ::creature_iteration::all_npcs()) {
         if (guy.is_walking_with() && rl_dist(guy.bub_pos(), u.bub_pos()) < PICKUP_RANGE) {
             give_aid_to(guy);
         }
@@ -437,15 +439,15 @@ static void generic_barber(const std::string& mut_type) {
     std::vector<trait_id> hair_muts = get_mutations_in_type(mut_type);
     trait_id cur_hair;
     for (auto elem : hair_muts) {
-        if (g->u.has_trait(elem)) { cur_hair = elem; }
+        if (::get_avatar().has_trait(elem)) { cur_hair = elem; }
         index += 1;
         hair_menu.addentry(index, true, MENU_AUTOASSIGN, elem.obj().name());
     }
     hair_menu.query();
     int choice = hair_menu.ret;
     if (choice != 0) {
-        if (g->u.has_trait(cur_hair)) { g->u.remove_mutation(cur_hair, true); }
-        g->u.set_mutation(hair_muts[choice - 1]);
+        if (::get_avatar().has_trait(cur_hair)) { ::get_avatar().remove_mutation(cur_hair, true); }
+        ::get_avatar().set_mutation(hair_muts[choice - 1]);
         add_msg(m_info, _("You get a trendy new cut!"));
     }
 }
@@ -455,32 +457,32 @@ void talk_function::barber_beard(npc& /*p*/) { generic_barber("facial_hair"); }
 void talk_function::barber_hair(npc& /*p*/) { generic_barber("hair_style"); }
 
 void talk_function::buy_haircut(npc& p) {
-    g->u.add_morale(MORALE_HAIRCUT, 5, 5, 720_minutes, 3_minutes);
+    ::get_avatar().add_morale(MORALE_HAIRCUT, 5, 5, 720_minutes, 3_minutes);
     const int moves = to_moves<int>(20_minutes);
-    g->u.assign_activity(ACT_WAIT_NPC, moves);
-    g->u.activity->str_values.push_back(p.name);
+    ::get_avatar().assign_activity(ACT_WAIT_NPC, moves);
+    ::get_avatar().activity->str_values.push_back(p.name);
     add_msg(m_good, _("%s gives you a decent haircut…"), p.name);
 }
 
 void talk_function::buy_shave(npc& p) {
-    g->u.add_morale(MORALE_SHAVE, 10, 10, 360_minutes, 3_minutes);
+    ::get_avatar().add_morale(MORALE_SHAVE, 10, 10, 360_minutes, 3_minutes);
     const int moves = to_moves<int>(5_minutes);
-    g->u.assign_activity(ACT_WAIT_NPC, moves);
-    g->u.activity->str_values.push_back(p.name);
+    ::get_avatar().assign_activity(ACT_WAIT_NPC, moves);
+    ::get_avatar().activity->str_values.push_back(p.name);
     add_msg(m_good, _("%s gives you a decent shave…"), p.name);
 }
 
 void talk_function::morale_chat(npc& p) {
-    g->u.add_morale(MORALE_CHAT, rng(3, 10), 10, 200_minutes, 5_minutes / 2);
+    ::get_avatar().add_morale(MORALE_CHAT, rng(3, 10), 10, 200_minutes, 5_minutes / 2);
     add_msg(m_good, _("That was a pleasant conversation with %s…"), p.disp_name());
 }
 
 void talk_function::morale_chat_activity(npc& p) {
     const int moves = to_moves<int>(10_minutes);
-    g->u.assign_activity(ACT_SOCIALIZE, moves);
-    g->u.activity->str_values.push_back(p.name);
+    ::get_avatar().assign_activity(ACT_SOCIALIZE, moves);
+    ::get_avatar().activity->str_values.push_back(p.name);
     add_msg(m_good, _("That was a pleasant conversation with %s."), p.disp_name());
-    g->u.add_morale(MORALE_CHAT, rng(3, 10), 10, 200_minutes, 5_minutes / 2);
+    ::get_avatar().add_morale(MORALE_CHAT, rng(3, 10), 10, 200_minutes, 5_minutes / 2);
 }
 
 void talk_function::buy_10_logs(npc& p) {
@@ -553,7 +555,7 @@ void talk_function::follow(npc& p) {
     g->add_npc_follower(p.getID());
     p.set_attitude(NPCATT_FOLLOW);
     p.set_fac(faction_id("your_followers"));
-    g->u.cash += p.cash;
+    ::get_avatar().cash += p.cash;
     p.cash = 0;
 }
 
@@ -574,9 +576,9 @@ void talk_function::deny_personal_info(npc& p) {
 void talk_function::hostile(npc& p) {
     if (p.get_attitude() == NPCATT_KILL) { return; }
 
-    if (p.sees(g->u)) { add_msg(_("%s turns hostile!"), p.name); }
+    if (p.sees(::get_avatar())) { add_msg(_("%s turns hostile!"), p.name); }
 
-    g->events().send<event_type::npc_becomes_hostile>(p.getID(), p.name);
+    ::get_event_bus().send<event_type::npc_becomes_hostile>(p.getID(), p.name);
     p.set_attitude(NPCATT_KILL);
 }
 
@@ -591,7 +593,7 @@ void talk_function::leave(npc& p) {
     std::string new_fac_id = "solo_";
     new_fac_id += p.name;
     // create a new "lone wolf" faction for this one NPC
-    faction* new_solo_fac = g->faction_manager_ptr->add_new_faction(
+    faction* new_solo_fac = ::get_faction_manager().add_new_faction(
         p.name, faction_id(new_fac_id), faction_id("no_faction"));
     p.set_fac(new_solo_fac ? new_solo_fac->id : faction_id("no_faction"));
     if (new_solo_fac) { new_solo_fac->known_by_u = true; }
@@ -624,15 +626,15 @@ void talk_function::stranger_neutral(npc& p) {
 
 void talk_function::drop_stolen_item(npc& p) {
     map& here = get_map();
-    for (auto& elem : g->u.inv_dump()) {
+    for (auto& elem : ::get_avatar().inv_dump()) {
         if (elem->is_old_owner(p)) {
             detached_ptr<item> to_drop = elem->detach();
             to_drop->remove_old_owner();
             to_drop->set_owner(p);
-            here.add_item_or_charges(g->u.bub_pos(), std::move(to_drop));
+            here.add_item_or_charges(::get_avatar().bub_pos(), std::move(to_drop));
         }
     }
-    if (g->u.is_hauling()) { g->u.stop_hauling(); }
+    if (::get_avatar().is_hauling()) { ::get_avatar().stop_hauling(); }
     p.set_attitude(NPCATT_NULL);
 }
 
@@ -653,25 +655,30 @@ void talk_function::drop_weapon(npc& p) {
     get_map().add_item_or_charges(p.bub_pos(), p.remove_primary_weapon());
 }
 
-void talk_function::player_weapon_away(npc& /*p*/) { g->u.i_add(g->u.remove_primary_weapon()); }
+void talk_function::player_weapon_away(npc& /*p*/) {
+    ::get_avatar().i_add(::get_avatar().remove_primary_weapon());
+}
 
 void talk_function::player_weapon_drop(npc& /*p*/) {
-    for (item* weapon : g->u.wielded_items()) {
-        const auto ret = g->u.can_unwield(*weapon);
+    for (item* weapon : ::get_avatar().wielded_items()) {
+        const auto ret = ::get_avatar().can_unwield(*weapon);
         if (ret.success()) {
-            get_map().add_item_or_charges(g->u.bub_pos(), g->u.remove_primary_weapon());
+            get_map().add_item_or_charges(
+                ::get_avatar().bub_pos(), ::get_avatar().remove_primary_weapon());
         }
     }
 
-    for (bionic& i : *g->u.my_bionics) {
-        if (i.powered && i.info().has_flag(flag_BIONIC_WEAPON)) { g->u.deactivate_bionic(i); }
+    for (bionic& i : *::get_avatar().my_bionics) {
+        if (i.powered && i.info().has_flag(flag_BIONIC_WEAPON)) {
+            ::get_avatar().deactivate_bionic(i);
+        }
     }
 }
 
 void talk_function::lead_to_safety(npc& p) {
     const auto mission =
         mission::reserve_new(mission_type_id("MISSION_REACH_SAFETY"), character_id());
-    mission->assign(g->u);
+    mission->assign(::get_avatar());
     p.goal = mission->get_target();
     p.set_attitude(NPCATT_LEAD);
 }
@@ -696,23 +703,24 @@ void talk_function::start_training(npc& p) {
     const matype_id& style = p.chatbin.style;
     const spell_id& sp_id = p.chatbin.dialogue_spell;
     int expert_multiplier = 1;
-    if (skill.is_valid() && g->u.get_skill_level(skill) < p.get_skill_level(skill)) {
+    if (skill.is_valid() && ::get_avatar().get_skill_level(skill) < p.get_skill_level(skill)) {
         cost = calc_skill_training_cost(p, skill);
         time = calc_skill_training_time(p, skill);
         name = skill.str();
-    } else if (p.chatbin.style.is_valid() && !g->u.martial_arts_data->has_martialart(style)) {
+    } else if (p.chatbin.style.is_valid()
+               && !::get_avatar().martial_arts_data->has_martialart(style)) {
         cost = calc_ma_style_training_cost(p, style);
         time = calc_ma_style_training_time(p, style);
         name = p.chatbin.style.str();
         // already checked if can learn this spell in npctalk.cpp
     } else if (p.chatbin.dialogue_spell.is_valid()) {
         const spell& temp_spell = p.magic->get_spell(sp_id);
-        const bool knows = g->u.magic->knows_spell(sp_id);
+        const bool knows = ::get_avatar().magic->knows_spell(sp_id);
         cost =
             p.calc_spell_training_cost(knows, temp_spell.get_difficulty(), temp_spell.get_level());
         name = temp_spell.id().str();
         expert_multiplier =
-            knows ? temp_spell.get_level() - g->u.magic->get_spell(sp_id).get_level() : 1;
+            knows ? temp_spell.get_level() - ::get_avatar().magic->get_spell(sp_id).get_level() : 1;
         // quicker to learn with instruction as opposed to books.
         // if this is a known spell, then there is a set time to gain some exp.
         // if player doesn't know this spell, then the NPC will teach all of it
@@ -722,7 +730,7 @@ void talk_function::start_training(npc& p) {
         if (knows) {
             time = 1_hours;
         } else {
-            int seconds = g->u.magic->time_to_learn_spell(g->u, sp_id) / 50;
+            int seconds = ::get_avatar().magic->time_to_learn_spell(::get_avatar(), sp_id) / 50;
             time = time_duration::from_seconds(clamp(seconds, 7200, 21600));
         }
     } else {
@@ -734,7 +742,7 @@ void talk_function::start_training(npc& p) {
     std::unique_ptr<player_activity> act = std::make_unique<
         player_activity>(ACT_TRAIN, to_moves<int>(time), p.getID().get_value(), 0, name);
     act->values.push_back(expert_multiplier);
-    g->u.assign_activity(std::move(act));
+    ::get_avatar().assign_activity(std::move(act));
 
     p.add_effect(effect_asked_to_train, 6_hours);
 }
@@ -743,8 +751,8 @@ npc* pick_follower() {
     std::vector<npc*> followers;
     std::vector<tripoint_bub_ms> locations;
 
-    for (npc& guy : g->all_npcs()) {
-        if (guy.is_player_ally() && g->u.sees(guy)) {
+    for (npc& guy : ::creature_iteration::all_npcs()) {
+        if (guy.is_player_ally() && ::get_avatar().sees(guy)) {
             followers.push_back(&guy);
             locations.push_back(guy.bub_pos());
         }

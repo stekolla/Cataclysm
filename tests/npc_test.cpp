@@ -10,6 +10,8 @@
 #include "coordinates.h"
 #include "faction.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
 #include "item.h"
 #include "itype.h"
 #include "line.h"
@@ -135,7 +137,9 @@ static auto get_list_of_npcs(const std::string& title) -> std::string {
 
     std::ostringstream npc_list;
     npc_list << title << ":\n";
-    for (const npc& n : g->all_npcs()) { npc_list << "  " << &n << ": " << n.name << '\n'; }
+    for (const npc& n : ::creature_iteration::all_npcs()) {
+        npc_list << "  " << &n << ": " << n.name << '\n';
+    }
     return npc_list.str();
 }
 
@@ -289,7 +293,7 @@ static void check_npc_movement(const tripoint_bub_ms& origin) {
                 case 'B':
                 case 'C':
                     tripoint_bub_ms p = origin + point_rel_ms(x, y);
-                    npc* guy = g->critter_at<npc>(p);
+                    npc* guy = ::critter_at<npc>(p);
                     REQUIRE(guy != nullptr);
                     guy->move();
                     break;
@@ -302,7 +306,7 @@ static void check_npc_movement(const tripoint_bub_ms& origin) {
         for (int x = 0; x < width; ++x) {
             if (setup[y][x] == 'A') {
                 tripoint_bub_ms p = origin + point_rel_ms(x, y);
-                npc* guy = g->critter_at<npc>(p);
+                npc* guy = ::critter_at<npc>(p);
                 REQUIRE(guy != nullptr);
                 CHECK(!guy->has_effect(effect_bouldering));
             }
@@ -314,7 +318,7 @@ static void check_npc_movement(const tripoint_bub_ms& origin) {
         for (int x = 0; x < width; ++x) {
             if (setup[y][x] == 'R') {
                 tripoint_bub_ms p = origin + point_rel_ms(x, y);
-                npc* guy = g->critter_at<npc>(p);
+                npc* guy = ::critter_at<npc>(p);
                 REQUIRE(guy != nullptr);
                 CHECK(guy->has_effect(effect_bouldering));
             }
@@ -329,7 +333,7 @@ static void check_npc_movement(const tripoint_bub_ms& origin) {
                 case 'M':
                     CAPTURE(setup[y][x]);
                     tripoint_bub_ms p = origin + point_rel_ms(x, y);
-                    npc* guy = g->critter_at<npc>(p);
+                    npc* guy = ::critter_at<npc>(p);
                     CHECK(guy != nullptr);
                     break;
             }
@@ -343,7 +347,7 @@ static void check_npc_movement(const tripoint_bub_ms& origin) {
                 case 'B':
                 case 'C':
                     tripoint_bub_ms p = origin + point_rel_ms(x, y);
-                    npc* guy = g->critter_at<npc>(p);
+                    npc* guy = ::critter_at<npc>(p);
                     CHECK(guy == nullptr);
                     break;
             }
@@ -443,7 +447,7 @@ TEST_CASE("npc-movement") {
             } else {
                 REQUIRE(!here.veh_at(p).part_with_feature(VPFLAG_BOARDABLE, true).has_value());
             }
-            npc* guy = g->critter_at<npc>(p);
+            npc* guy = ::critter_at<npc>(p);
             if (type == 'A' || type == 'R' || type == 'W' || type == 'M' || type == 'B'
                 || type == 'C') {
 
@@ -504,7 +508,7 @@ TEST_CASE("npc_can_target_player") {
     // Set to daytime for visibiliity
     calendar::turn = calendar::turn_zero + 12_hours;
 
-    g->faction_manager_ptr->create_if_needed();
+    ::get_faction_manager().create_if_needed();
 
     g->place_player(tripoint_bub_ms::zero());
 
@@ -545,10 +549,10 @@ TEST_CASE("npc_move_through_vehicle_holes") {
 
     guy->move_to(mon_origin + tripoint_north_west, true, nullptr);
 
-    const npc* m = g->critter_at<npc>(mon_origin);
+    const npc* m = ::critter_at<npc>(mon_origin);
     CHECK(m != nullptr);
 
-    const npc* m2 = g->critter_at<npc>(mon_origin + tripoint_north_west);
+    const npc* m2 = ::critter_at<npc>(mon_origin + tripoint_north_west);
     CHECK(m2 == nullptr);
 }
 
@@ -594,7 +598,7 @@ TEST_CASE("shows_no_attitude_change_for_npc_activity", "[npc][attitude]") {
 TEST_CASE("calm_npc_reassesses_danger_every_5_turns_in_activity_skip", "[npc]") {
     clear_all_state();
     build_test_map(ter_id("t_floor"));
-    g->faction_manager_ptr->create_if_needed();
+    ::get_faction_manager().create_if_needed();
     clear_npcs();
     clear_creatures();
     auto& you = get_avatar();
@@ -622,7 +626,7 @@ TEST_CASE("calm_npc_reassesses_danger_every_5_turns_in_activity_skip", "[npc]") 
 TEST_CASE("calm_npc_reassesses_danger_in_a_multi_turn_tick_in_activity_skip", "[npc]") {
     clear_all_state();
     build_test_map(ter_id("t_floor"));
-    g->faction_manager_ptr->create_if_needed();
+    ::get_faction_manager().create_if_needed();
     clear_npcs();
     clear_creatures();
     auto& you = get_avatar();

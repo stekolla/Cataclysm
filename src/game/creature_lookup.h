@@ -5,6 +5,10 @@
 
 class Creature;
 class character_id;
+class npc;
+
+/// Find an NPC by ID across all dimensions, or return nullptr.
+auto find_npc(const character_id& id) -> npc*;
 
 /// Find a creature in the active game, using the game's normal lookup and rider rules.
 /// Supported types are Creature, Character, player, avatar, monster, and npc.

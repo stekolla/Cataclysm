@@ -39,8 +39,8 @@ auto wait_at_scale(const int scale, const wait_conditions& conditions = {}) -> w
         g->timed_events.add(TIMED_EVENT_NULL, calendar::turn + t);
     }
     rng_set_engine_seed(1);
-    g->u.add_effect(efftype_id("test_high"), 3_hours);
-    g->u.add_morale(morale_type("morale_food_good"), 20, 20, 3_hours, 1_hours);
+    ::get_avatar().add_effect(efftype_id("test_high"), 3_hours);
+    ::get_avatar().add_morale(morale_type("morale_food_good"), 20, 20, 3_hours, 1_hours);
 
     const auto state = wait_through_activity(conditions.duration);
     INFO(state.error_or(""));
@@ -95,7 +95,7 @@ TEST_CASE("wait ends on time when a monster appears", "[activity][fixed_window]"
     const auto action_scale = override_option("TIME_ACTION_SCALE", "100");
     setup_wait_scene(wait_scene::field);
     hold_weather(weather_type_id("clear"), 18_c);
-    g->m.add_spawn(mtype_id("mon_chicken"), 1, tripoint_bub_ms(60, 30, 0));
+    ::get_player_map().add_spawn(mtype_id("mon_chicken"), 1, tripoint_bub_ms(60, 30, 0));
     const auto end_turn = calendar::turn + 10_minutes;
 
     const auto state = wait_through_activity(10_minutes);
@@ -143,8 +143,9 @@ TEST_CASE("waiting next to a refueled fireplace skips time", "[activity][fixed_w
     const auto state = wait_through_activity(1_hours);
     INFO(state.error_or(""));
     REQUIRE(state.has_value());
-    CHECK(g->m.get_field(g->u.bub_pos() + fireplace_fire, fd_fire) != nullptr);
-    CHECK(g->m.i_at(g->u.bub_pos() + fireplace_pile).size() < 30);
+    CHECK(::get_player_map().get_field(::get_avatar().bub_pos() + fireplace_fire, fd_fire)
+          != nullptr);
+    CHECK(::get_player_map().i_at(::get_avatar().bub_pos() + fireplace_pile).size() < 30);
     const auto windows =
         to_turns<int>(1_hours) / to_turns<int>(activity_time_cadence::fixed_window());
     CHECK(state->do_turn_calls <= windows * 5);
@@ -159,23 +160,23 @@ TEST_CASE("waiting near a spreading fire skips time", "[activity][fixed_window]"
     setup_wait_scene(wait_scene::field);
     hold_weather(weather_type_id("clear"), 18_c);
     // The avatar stands 6 tiles east of a submap border, so x + 5 is the last tile of a submap.
-    const auto fire = g->u.bub_pos() + point(5, 24);
-    g->m.add_field(fire, fd_fire, 2);
-    for (auto i = 1; i <= 24; ++i) { g->m.add_field(fire + point(i, 0), fd_web, 1); }
+    const auto fire = ::get_avatar().bub_pos() + point(5, 24);
+    ::get_player_map().add_field(fire, fd_fire, 2);
+    for (auto i = 1; i <= 24; ++i) { ::get_player_map().add_field(fire + point(i, 0), fd_web, 1); }
     // Blood shares the ignition tile at the second boundary, so catch-up must handle
     // duplicate cached positions without aging it more than once.
     const auto blood = fire + point(13, 0);
-    g->m.add_field(blood, fd_blood, 1);
+    ::get_player_map().add_field(blood, fd_blood, 1);
 
     const auto state = wait_through_activity(5_minutes);
     INFO(state.error_or(""));
     REQUIRE(state.has_value());
     // Fire removes a web in the tile it spreads to.
     const auto webs_left = std::ranges::count_if(std::views::iota(1, 25), [&](int i) {
-        return g->m.get_field(fire + point(i, 0), fd_web) != nullptr;
+        return ::get_player_map().get_field(fire + point(i, 0), fd_web) != nullptr;
     });
     CHECK(webs_left == 0);
-    const auto* blood_field = g->m.get_field(blood, fd_blood);
+    const auto* blood_field = ::get_player_map().get_field(blood, fd_blood);
     REQUIRE(blood_field != nullptr);
     CAPTURE(state->do_turn_calls);
     CHECK(to_turns<int>(blood_field->get_field_age()) == to_turns<int>(5_minutes));

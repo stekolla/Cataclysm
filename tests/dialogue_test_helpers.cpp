@@ -6,6 +6,7 @@
 #include "dialogue.h"
 #include "faction.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "map_helpers.h"
 #include "npc.h"
@@ -20,7 +21,7 @@ auto create_test_talker(const tripoint_bub_ms& talker_pos) -> npc& {
     const auto model_id = get_map().place_npc(talker_pos, test_talker, true);
     g->load_npcs();
 
-    auto* model_npc = g->find_npc(model_id);
+    auto* model_npc = ::find_npc(model_id);
     REQUIRE(model_npc != nullptr);
 
     for (const trait_id& tr : model_npc->get_mutations()) { model_npc->unset_mutation(tr); }
@@ -43,7 +44,7 @@ auto prep_test(dialogue& d) -> npc& {
         tripoint_bub_ms(g_half_mapsize_x, g_half_mapsize_y, player_character.abs_pos().z());
     player_character.setpos(test_origin);
 
-    g->faction_manager_ptr->create_if_needed();
+    ::get_faction_manager().create_if_needed();
 
     auto& talker_npc = create_test_talker(player_character.bub_pos() + point(5, 0));
 

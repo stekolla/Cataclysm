@@ -4,6 +4,7 @@
 #include "enum_conversions.h"
 #include "enums.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "json.h"
 #include "line.h"
 #include "map_iterator.h"
@@ -49,7 +50,7 @@ static tripoint_abs_omt reveal_destination(const std::string& type, overmapbuffe
 }
 
 static void reveal_target(mission* miss, const std::string& omter_id) {
-    const npc* p = g->find_npc(miss->get_npc_id());
+    const npc* p = ::find_npc(miss->get_npc_id());
     if (p == nullptr) {
         debugmsg("couldn't find an NPC!");
         return;
@@ -62,7 +63,8 @@ static void reveal_target(mission* miss, const std::string& omter_id) {
         add_msg(_("%s has marked the only %s known to them on your map."), p->name,
                 oter->get_name());
         miss->set_target(destination);
-        if (one_in(3) && mission_util::reveal_road(g->u.abs_omt_pos(), destination, omb)) {
+        if (one_in(3)
+            && mission_util::reveal_road(::get_avatar().abs_omt_pos(), destination, omb)) {
             add_msg(_("%s also marks the road that leads to it…"), p->name);
         }
     }
@@ -129,7 +131,7 @@ tripoint_abs_omt mission_util::random_house_in_closest_city(overmapbuffer& omb) 
     const city_reference cref = omb.closest_city(center);
     if (!cref) {
         debugmsg("could not find closest city");
-        return g->u.abs_omt_pos();
+        return ::get_avatar().abs_omt_pos();
     }
     return random_house_in_city(cref, omb);
 }
@@ -298,7 +300,7 @@ static tripoint_abs_omt get_mission_om_origin(const mission_target_params& param
         if (params.guy) {
             guy = params.guy;
         } else if (params.mission_pointer) {
-            guy = g->find_npc(params.mission_pointer->get_npc_id());
+            guy = ::find_npc(params.mission_pointer->get_npc_id());
         }
         if (guy) { origin_pos = guy->abs_omt_pos(); }
     }
@@ -365,7 +367,7 @@ tripoint_abs_omt mission_util::target_om_ter_random(
     const std::string& omter, int reveal_rad, mission* miss, bool must_see, int range,
     tripoint_abs_omt loc) {
     auto& omb = get_overmapbuffer(miss->get_dimension());
-    if (loc == overmap::invalid_tripoint) { loc = g->u.abs_omt_pos(); }
+    if (loc == overmap::invalid_tripoint) { loc = ::get_avatar().abs_omt_pos(); }
 
     omt_find_params find_params{};
     find_params.types.emplace_back(omter, ot_match_type::type);
@@ -374,7 +376,7 @@ tripoint_abs_omt mission_util::target_om_ter_random(
     find_params.seen = must_see ? std::make_optional(true) : std::nullopt;
 
     auto places = omb.find_all(loc, find_params);
-    if (places.empty()) { return g->u.abs_omt_pos(); }
+    if (places.empty()) { return ::get_avatar().abs_omt_pos(); }
     const overmap* loc_om = omb.get_existing_om_global(loc).om;
     assert(loc_om);
 
@@ -510,10 +512,10 @@ auto mission_type::parse_funcs(
     talk_effects.load_effect(jo);
     phase_func = [funcs, talk_effects](mission* miss) {
         ::dialogue d;
-        d.beta = g->find_npc(miss->get_npc_id());
+        d.beta = ::find_npc(miss->get_npc_id());
         standard_npc default_npc("Default");
         if (d.beta == nullptr) { d.beta = &default_npc; }
-        d.alpha = &g->u;
+        d.alpha = &::get_avatar();
         for (const talk_effect_fun_t& effect : talk_effects.effects) { effect(d); }
         for (auto& mission_function : funcs) { mission_function(miss); }
     };

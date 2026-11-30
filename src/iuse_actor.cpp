@@ -39,6 +39,9 @@
 #include "flag.h"
 #include "flat_set.h"
 #include "game.h"
+#include "game/active_world.h"
+#include "game/creature_lookup.h"
+#include "game/player_visibility.h"
 #include "game_inventory.h"
 #include "handle_liquid.h"
 #include "hsv_color.h"
@@ -772,8 +775,8 @@ int unfold_vehicle_iuse::use(player& p, item& it, bool, const tripoint_bub_ms&) 
             }
         } catch (const JsonError& e) { debugmsg("Error restoring vehicle: %s", e.c_str()); }
     }
-    if (g->m.veh_at(p.bub_pos()).part_with_feature("BOARDABLE", true)) {
-        g->m.board_vehicle(p.bub_pos(), &p);
+    if (::get_player_map().veh_at(p.bub_pos()).part_with_feature("BOARDABLE", true)) {
+        ::get_player_map().board_vehicle(p.bub_pos(), &p);
     }
     return 1;
 }
@@ -1267,7 +1270,8 @@ int place_monster_iuse::use(player& p, item& it, bool, const tripoint_bub_ms& po
     // Transfer label from the item to monster nickname
     if (it.has_var("item_label")) { newmon.unique_name = it.get_var("item_label"); }
     // TODO: add a flag instead of monster id or something?
-    if (newmon.type->id == mtype_id("mon_laserturret") && !g->is_in_sunlight(newmon.bub_pos())) {
+    if (newmon.type->id == mtype_id("mon_laserturret")
+        && !::is_in_player_map_sunlight(newmon.bub_pos())) {
         p.add_msg_if_player(_("A flashing LED on the laser turret appears to indicate low light."));
     }
     return 1;
@@ -1622,7 +1626,7 @@ void reveal_map_actor::show_revealed(player& p, item& item, const tripoint_abs_o
 }
 
 int reveal_map_actor::use(player& p, item& it, bool, const tripoint_bub_ms&) const {
-    if (!it.already_used_by_player(p) && g->get_levz() < 0) {
+    if (!it.already_used_by_player(p) && ::get_avatar().abs_pos().z() < 0) {
         p.add_msg_if_player(_("You should read your %s when you get to the surface."), it.tname());
         return 0;
     } else if (!character_funcs::can_see_fine_details(p)) {
@@ -3580,7 +3584,7 @@ void heal_actor::load(const JsonObject& obj) {
 static player& get_patient(player& healer, const tripoint_bub_ms& pos) {
     if (healer.bub_pos() == pos) { return healer; }
 
-    player* const person = g->critter_at<player>(pos);
+    player* const person = ::critter_at<player>(pos);
     if (!person) {
         // Default to heal self on failure not to break old functionality
         add_msg(m_debug, "No heal target at position %d,%d,%d", pos.x(), pos.y(), pos.z());
@@ -4507,7 +4511,7 @@ int deploy_tent_actor::use(player& p, item& it, bool, const tripoint_bub_ms&) co
             add_msg(m_info, _("The %s is in the way."), vp->vehicle().name);
             return 0;
         }
-        if (const Creature* const c = g->critter_at(dest)) {
+        if (const Creature* const c = ::critter_at(dest)) {
             add_msg(m_info, _("%s is in the way."), c->disp_name(false, true));
             return 0;
         }
@@ -5094,7 +5098,7 @@ auto cloning_syringe_iuse::use(player& p, item& it, bool /*t*/, const tripoint_b
 
     // Extract the tripoint from the optional
     const tripoint_bub_ms& pnt = *pnt_;
-    const Creature* const critter = g->critter_at(pnt);
+    const Creature* const critter = ::critter_at(pnt);
     if (!critter) {
         add_msg(m_info, _("There's no creature there."));
         return 0;
@@ -5430,7 +5434,8 @@ static bool multicooker_hallu(player& p) {
             } else {
                 p.add_msg_if_player(m_info, _("You're surrounded by aggressive multi-cookers!"));
 
-                for (const tripoint_bub_ms& pn : g->m.points_in_radius(p.bub_pos(), 1)) {
+                for (const tripoint_bub_ms& pn :
+                     ::get_player_map().points_in_radius(p.bub_pos(), 1)) {
                     if (monster* const m = g->place_critter_at(mon_hallu_multicooker, pn)) {
                         m->hallucination = true;
                     }
@@ -5609,7 +5614,7 @@ int multicooker_iuse::use(player& p, item& it, bool t, const tripoint_bub_ms& po
 
             std::vector<const recipe*> dishes;
 
-            inventory crafting_inv = g->u.crafting_inventory();
+            inventory crafting_inv = ::get_avatar().crafting_inventory();
 
             const time_point bday = calendar::start_of_cataclysm;
             for (const std::string& item : temporary_tools) {
@@ -5619,7 +5624,7 @@ int multicooker_iuse::use(player& p, item& it, bool t, const tripoint_bub_ms& po
 
             int counter = 0;
 
-            for (const auto& r : g->u.get_learned_recipes()) {
+            for (const auto& r : ::get_avatar().get_learned_recipes()) {
                 if (subcategories.contains(r->subcategory) || recipes.contains(r->ident())) {
                     dishes.push_back(r);
                     const bool can_make = r->deduped_requirements().can_make_with_inventory(
@@ -6686,7 +6691,7 @@ void iuse_dimension_travel::load(const JsonObject& obj) {
 }
 
 int iuse_dimension_travel::use(player& p, item& it, bool, const tripoint_bub_ms& pos) const {
-    if (g->get_active_world()->info->world_save_format == save_format::V1) {
+    if (get_active_world()->info->world_save_format == save_format::V1) {
         popup(
             "Dimensions are currently disfunctional in v1 saves. Please migrate this save to v2 or dont use the feature.");
         return true;
@@ -6815,7 +6820,7 @@ void iuse_pocket_dimension::load(const JsonObject& obj) {
 }
 
 int iuse_pocket_dimension::use(player& p, item& it, bool, const tripoint_bub_ms&) const {
-    if (g->get_active_world()->info->world_save_format == save_format::V1) {
+    if (get_active_world()->info->world_save_format == save_format::V1) {
         popup(
             "Dimensions are currently disfunctional in v1 saves. Please migrate this save to v2 or dont use the feature.");
         return true;
@@ -6954,12 +6959,12 @@ static tripoint_bub_ms find_safe_spawn(const tripoint_bub_ms& target) {
     map& here = get_map();
 
     // First check if the target itself is passable
-    if (here.passable(target) && !g->critter_at(target)) { return target; }
+    if (here.passable(target) && !::critter_at(target)) { return target; }
 
     // Search in expanding radius for a passable spot
     for (int radius = 1; radius <= 10; radius++) {
         for (const tripoint_bub_ms& p : here.points_in_radius(target, radius)) {
-            if (here.passable(p) && !g->critter_at(p)) { return p; }
+            if (here.passable(p) && !::critter_at(p)) { return p; }
         }
     }
 

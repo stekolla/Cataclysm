@@ -10,6 +10,8 @@
 #include "field.h"
 #include "fragment_cloud.h" // IWYU pragma: keep
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/player_visibility.h"
 #include "game_constants.h"
 #include "hsv_color.h"
 #include "int_id.h"
@@ -1291,8 +1293,8 @@ void map::generate_lightmap(const int zlev) {
     build_sunlight_cache(zlev);
 
     apply_character_light(get_player_character());
-    for (npc& guy : g->all_npcs()) { apply_character_light(guy); }
-    for (monster& critter : g->all_monsters()) {
+    for (npc& guy : ::creature_iteration::all_npcs()) { apply_character_light(guy); }
+    for (monster& critter : ::creature_iteration::all_monsters()) {
         if (critter.is_hallucination()) { continue; }
         const auto& mp = critter.bub_pos();
         if (inbounds(mp)) {
@@ -1964,19 +1966,20 @@ static auto visibility_scale_factor_from_range(const float visibility_range) -> 
 
 auto map::make_visibility_variables(const int zlev) const -> visibility_variables {
     auto variables = visibility_variables{};
-    const auto player_pos = g->u.bub_pos();
+    const auto player_pos = ::get_avatar().bub_pos();
     variables.variables_set = true;
-    variables.g_light_level = static_cast<int>(g->light_level(zlev));
+    variables.g_light_level = static_cast<int>(::player_map_light_level(zlev));
     const auto& plr_ch = get_cache_ref(player_pos.z());
-    variables.vision_threshold = g->u.get_vision_threshold(
+    variables.vision_threshold = ::get_avatar().get_vision_threshold(
         plr_ch.lm[plr_ch.idx(player_pos.x(), player_pos.y())]);
-    variables.u_clairvoyance = g->u.clairvoyance();
-    variables.u_unimpaired_range = g->u.unimpaired_range();
-    variables.u_sight_impaired = g->u.sight_impaired();
-    variables.u_is_boomered = g->u.has_effect(effect_boomered);
-    variables.detail_range = scaled_visibility_range(perception_detail_range_base(g->u));
-    variables.visibility_range = std::max(
-        variables.detail_range, scaled_visibility_range(perception_visibility_range_base(g->u)));
+    variables.u_clairvoyance = ::get_avatar().clairvoyance();
+    variables.u_unimpaired_range = ::get_avatar().unimpaired_range();
+    variables.u_sight_impaired = ::get_avatar().sight_impaired();
+    variables.u_is_boomered = ::get_avatar().has_effect(effect_boomered);
+    variables.detail_range = scaled_visibility_range(perception_detail_range_base(::get_avatar()));
+    variables.visibility_range = std::
+        max(variables.detail_range,
+            scaled_visibility_range(perception_visibility_range_base(::get_avatar())));
     variables.visibility_scale_factor = visibility_scale_factor_from_range(
         variables.visibility_range);
     return variables;
@@ -2044,7 +2047,7 @@ auto map::apparent_light_helper(
 
 auto map::apparent_light_at(const tripoint_bub_ms& p, const visibility_variables& cache) const
     -> lit_level {
-    return apparent_light_at(p, cache, rl_dist(g->u.bub_pos(), p));
+    return apparent_light_at(p, cache, rl_dist(::get_avatar().bub_pos(), p));
 }
 
 auto map::apparent_light_at(
@@ -2109,7 +2112,7 @@ auto map::apparent_light_at(
 auto map::pl_sees(const tripoint_bub_ms& t, const int max_range) const -> bool {
     if (!inbounds(t)) { return false; }
 
-    if (max_range >= 0 && square_dist(t, g->u.bub_pos()) > max_range) {
+    if (max_range >= 0 && square_dist(t, ::get_avatar().bub_pos()) > max_range) {
         return false; // Out of range!
     }
 
@@ -2136,13 +2139,13 @@ auto map::pl_sees(const tripoint_bub_ms& t, const int max_range) const -> bool {
 auto map::pl_line_of_sight(const tripoint_bub_ms& t, const int max_range) const -> bool {
     if (!inbounds(t)) { return false; }
 
-    if (max_range >= 0 && square_dist(t, g->u.bub_pos()) > max_range) {
+    if (max_range >= 0 && square_dist(t, ::get_avatar().bub_pos()) > max_range) {
         // Out of range!
         return false;
     }
 
 #if defined(CATA_SDL)
-    return sees(g->u.bub_pos(), t, -1);
+    return sees(::get_avatar().bub_pos(), t, -1);
 #else
     const auto& map_cache = get_cache_ref(t.z());
     // Any epsilon > 0 is fine - it means lightmap processing visited the point

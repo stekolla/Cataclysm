@@ -102,7 +102,7 @@ auto find_nearby_items(const avatar& u, map& m, int iRadius) -> std::vector<map_
 
 auto draw_trail(const tripoint_bub_ms& start, const tripoint_bub_ms& end, bool bDrawX) -> void {
     std::vector<tripoint_bub_ms> pts;
-    auto center = g->u.bub_pos() + g->u.view_offset;
+    auto center = ::get_avatar().bub_pos() + ::get_avatar().view_offset;
     if (start != end) {
         // Draw trail
         pts = line_to(start, end, 0, 0);
@@ -124,8 +124,9 @@ auto draw_trail(const tripoint_bub_ms& start, const tripoint_bub_ms& end, bool b
         } else {
             mvwputch(
                 g->w_terrain,
-                pts.back().xy().raw() - g->u.view_offset.xy().raw()
-                    + point(POSX - g->u.bub_pos().x(), POSY - g->u.bub_pos().y()),
+                pts.back().xy().raw() - ::get_avatar().view_offset.xy().raw()
+                    + point(POSX - ::get_avatar().bub_pos().x(),
+                            POSY - ::get_avatar().bub_pos().y()),
                 c_white, sym);
         }
     }
@@ -473,7 +474,7 @@ auto list_vehicles(const vehicle_list_t& vehicle_list) -> vehicle_menu_ret {
             viewer.view_offset = stored_view_offset;
             trail_start = trail_end = std::nullopt;
         }
-        g->invalidate_main_ui_adaptor();
+        ::game_ui::invalidate_main_ui_adaptor();
 
         ui_manager::redraw();
         action = ctxt.handle_input();
@@ -1241,7 +1242,7 @@ auto nearby_browser_state::list_monsters(game& session, const std::vector<Creatu
                     const auto critter = monster_list[iCurMon];
                     const bool selected = iCurMon == iActive;
                     ++iCurMon;
-                    if (critter->sees(g->u) && player_knows) {
+                    if (critter->sees(::get_avatar()) && player_knows) {
                         mvwprintz(w_monsters, point(0, y), c_yellow, "!");
                     }
                     bool is_npc = false;

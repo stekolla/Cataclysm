@@ -13,6 +13,7 @@
 #include "dimension_info.h"
 #include "distribution_grid.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "iexamine.h"
 #include "init.h"
@@ -324,7 +325,7 @@ auto is_valid_dimension_travel_config(const dimension_travel_options& opts) -> b
 auto find_safe_spawn(const tripoint_bub_ms& target) -> std::optional<tripoint_bub_ms> {
     auto& here = get_map();
     const auto can_land = [&](const tripoint_bub_ms& point) {
-        const auto* occupant = g->critter_at(point);
+        const auto* occupant = ::critter_at(point);
         return !here.get_mapbuffer().is_outside_pocket_dimension_bounds(
                    map_local_to_abs(here, point))
             && here.passable(point) && (!occupant || occupant == &get_avatar());
@@ -643,21 +644,21 @@ void cata::detail::reg_game_api(sol::state& lua) {
         lib, "get_creature_at",
         sol::overload(
             [](const tripoint_bub_ms& p, sol::optional<bool> allow_hallucination) -> Creature* {
-                return g->critter_at<Creature>(p, allow_hallucination.value_or(false));
+                return ::critter_at<Creature>(p, allow_hallucination.value_or(false));
             },
             [](const tripoint& p, sol::optional<bool> allow_hallucination) -> Creature* {
-                return g
-                    ->critter_at<Creature>(tripoint_bub_ms(p), allow_hallucination.value_or(false));
+                return ::critter_at<
+                    Creature>(tripoint_bub_ms(p), allow_hallucination.value_or(false));
             }));
     luna::set_fx(
         lib, "get_monster_at",
         sol::overload(
             [](const tripoint_bub_ms& p, sol::optional<bool> allow_hallucination) -> monster* {
-                return g->critter_at<monster>(p, allow_hallucination.value_or(false));
+                return ::critter_at<monster>(p, allow_hallucination.value_or(false));
             },
             [](const tripoint& p, sol::optional<bool> allow_hallucination) -> monster* {
-                return g
-                    ->critter_at<monster>(tripoint_bub_ms(p), allow_hallucination.value_or(false));
+                return ::critter_at<
+                    monster>(tripoint_bub_ms(p), allow_hallucination.value_or(false));
             }));
     luna::set_fx(
         lib, "place_monster_at",
@@ -686,20 +687,20 @@ void cata::detail::reg_game_api(sol::state& lua) {
         lib, "get_character_at",
         sol::overload(
             [](const tripoint_bub_ms& p, sol::optional<bool> allow_hallucination) -> Character* {
-                return g->critter_at<Character>(p, allow_hallucination.value_or(false));
+                return ::critter_at<Character>(p, allow_hallucination.value_or(false));
             },
             [](const tripoint& p, sol::optional<bool> allow_hallucination) -> Character* {
-                return g->critter_at<
+                return ::critter_at<
                     Character>(tripoint_bub_ms(p), allow_hallucination.value_or(false));
             }));
     luna::set_fx(
         lib, "get_npc_at",
         sol::overload(
             [](const tripoint_bub_ms& p, sol::optional<bool> allow_hallucination) -> npc* {
-                return g->critter_at<npc>(p, allow_hallucination.value_or(false));
+                return ::critter_at<npc>(p, allow_hallucination.value_or(false));
             },
             [](const tripoint& p, sol::optional<bool> allow_hallucination) -> npc* {
-                return g->critter_at<npc>(tripoint_bub_ms(p), allow_hallucination.value_or(false));
+                return ::critter_at<npc>(tripoint_bub_ms(p), allow_hallucination.value_or(false));
             }));
 
     luna::set_fx(
@@ -818,8 +819,8 @@ void cata::detail::reg_game_api(sol::state& lua) {
         auto collect = [&](item* node) -> void {
             if (matches_item_filters(parsed, *node)) { out[idx++] = node; }
         };
-        for (const auto pt : g->m.points_in_radius(pos, radius)) {
-            for (const auto* it : g->m.i_at(pt)) {
+        for (const auto pt : ::get_player_map().points_in_radius(pos, radius)) {
+            for (const auto* it : ::get_player_map().i_at(pt)) {
                 // visit_items covers the item itself and everything inside its containers
                 const_cast<item*>(it)->visit_items([&collect](item* node, item*) -> VisitResponse {
                     collect(node);
@@ -866,10 +867,10 @@ void cata::detail::reg_game_api(sol::state& lua) {
         auto fn = opts.get<sol::protected_function>("func");
         auto& state = *DynamicDataLoader::get_instance().lua.get();
         inventory map_inv;
-        map_inv.form_from_map(g->u.bub_pos(), radius, &g->u);
-        map_inv.add_items(g->u.get_inv(), true);
-        map_inv.add_item(g->u.primary_weapon(), true);
-        map_inv.add_items(g->u.worn, true);
+        map_inv.form_from_map(::get_avatar().bub_pos(), radius, &::get_avatar());
+        map_inv.add_items(::get_avatar().get_inv(), true);
+        map_inv.add_item(::get_avatar().primary_weapon(), true);
+        map_inv.add_items(::get_avatar().worn, true);
         map_inv.edit_all_items([&](item& e) {
             auto params = state.lua.create_table();
             params["item"] = &e;

@@ -1,6 +1,7 @@
 #include "avatar.h"
 #include "debug.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "item.h"
 #include "messages.h"
 #include "mission.h" // IWYU pragma: associated
@@ -11,7 +12,7 @@
 #include <memory>
 
 void mission_end::deposit_box(mission* miss) {
-    npc* p = g->find_npc(miss->get_npc_id());
+    npc* p = ::find_npc(miss->get_npc_id());
     if (p == nullptr) {
         debugmsg("could not find mission NPC %d", miss->get_npc_id().get_value());
         return;
@@ -24,6 +25,6 @@ void mission_end::deposit_box(mission* miss) {
     } else if (one_in(3)) {
         itemName = "m4a1";
     }
-    g->u.i_add(item::spawn(itemName, calendar::start_of_cataclysm));
+    ::get_avatar().i_add(item::spawn(itemName, calendar::start_of_cataclysm));
     add_msg(m_good, _("%s gave you an item from the deposit box."), p->name);
 }

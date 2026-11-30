@@ -3,6 +3,7 @@
 #include "coordinates.h"
 #include "flood_fill.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "iexamine.h"
 #include "map/map.h"
 #include "map/mapdata.h"
@@ -144,7 +145,7 @@ auto move_creatures_away(const elevator::tiles& dest) -> void {
 
     const auto is_movable = [&](const tripoint_bub_ms& candidate) {
         return !here.has_flag(TFLAG_ELEVATOR, candidate) && here.passable(candidate)
-            && !g->critter_at(candidate);
+            && !::critter_at(candidate);
     };
 
     for (Creature& critter : g->all_creatures()) {

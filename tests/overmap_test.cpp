@@ -8,6 +8,7 @@
 #include "filesystem.h"
 #include "fluid_grid.h"
 #include "game.h"
+#include "game/active_world.h"
 #include "game_constants.h"
 #include "item.h"
 #include "map/map.h"
@@ -689,7 +690,7 @@ TEST_CASE("overmap_that_failed_to_load_is_not_saved", "[overmap]") {
     clear_all_state();
     const auto pos = point_abs_om(40, 40);
     const auto dim = dimension_id("overmap_failed_load_" + get_pid_string());
-    auto& w = *g->get_active_world();
+    auto& w = *get_active_world();
     REQUIRE(w.write_overmap(dim.str(), pos, [](std::ostream& out) { out << "not an overmap"; }));
 
     const auto om = std::make_unique<overmap>(pos, dim);

@@ -18,6 +18,7 @@
 #include "fire_spread_loader.h"
 #include "fstream_utils.h"
 #include "game.h"
+#include "game/active_world.h"
 #include "game/savegame_format.h"
 #include "game_constants.h"
 #include "init.h"
@@ -336,7 +337,7 @@ auto game::load(const save_t& name) -> bool {
     update_map(u);
     discard_monster_map_for_loaded_bubble(m, current_dimension_id_);
     m.build_floor_cache(get_levz());
-    for (auto& e : u.inv_dump()) { e->set_owner(g->u); }
+    for (auto& e : u.inv_dump()) { e->set_owner(::get_avatar()); }
     // legacy, needs to be here as we access the map.
     if (!u.getID().is_valid()) {
         // player does not have a real id, so assign a new one,

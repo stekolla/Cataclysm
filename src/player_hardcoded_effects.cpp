@@ -10,6 +10,7 @@
 #include "event.h"
 #include "event_bus.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "int_id.h"
 #include "map/field_type.h"
 #include "map/map.h"
@@ -166,7 +167,7 @@ static void eff_fun_fungus(player& u, effect& it) {
             break;
         case 3: {
             // Permanent symptoms
-            bool is_fungal_ter = g->m.has_flag_ter("FUNGUS", u.bub_pos());
+            bool is_fungal_ter = ::get_player_map().has_flag_ter("FUNGUS", u.bub_pos());
             if (!is_fungal_ter && one_in(600 + 4 * bonus)) {
                 u.add_effect(effect_nausea, 5_minutes);
             }
@@ -556,7 +557,7 @@ void Character::hardcoded_effects(effect& it) {
                     if (one_in(3)) { grub->friendly = -1; }
                 }
             }
-            g->events().send<event_type::dermatik_eggs_hatch>(getID());
+            ::get_event_bus().send<event_type::dermatik_eggs_hatch>(getID());
             remove_effect(effect_formication, convert_bp(bp));
             moves -= 600;
             triggered = true;
@@ -575,8 +576,8 @@ void Character::hardcoded_effects(effect& it) {
                 //~ %s is bodypart in accusative.
                 add_msg(m_warning, _("You start scratching your %s!"),
                         body_part_name_accusative(bp));
-                g->u.cancel_activity();
-            } else if (g->u.sees(bub_pos())) {
+                ::get_avatar().cancel_activity();
+            } else if (::get_avatar().sees(bub_pos())) {
                 //~ 1$s is NPC name, 2$s is bodypart in accusative.
                 add_msg(_("%1$s starts scratching their %2$s!"), name,
                         body_part_name_accusative(bp));
@@ -715,7 +716,7 @@ void Character::hardcoded_effects(effect& it) {
             if (one_in(6000 - (intense * 250))) {
                 if (!is_npc()) { add_msg(_("Glowing lights surround you, and you teleport.")); }
                 teleport::teleport(*this);
-                g->events().send<event_type::teleglow_teleports>(getID());
+                ::get_event_bus().send<event_type::teleglow_teleports>(getID());
                 if (one_in(10)) {
                     // Set ourselves up for removal
                     it.set_duration(0_turns);
@@ -726,9 +727,10 @@ void Character::hardcoded_effects(effect& it) {
             }
             if (one_in(7200 - (intense * 250))) {
                 add_msg_if_player(m_bad, _("You are beset with a vision of a prowling beast."));
-                for (const tripoint_bub_ms& dest : g->m.points_in_radius(bub_pos(), 6)) {
-                    if (g->m.is_cornerfloor(dest)) {
-                        g->m.add_field(dest, fd_tindalos_rift, 3);
+                for (const tripoint_bub_ms& dest :
+                     ::get_player_map().points_in_radius(bub_pos(), 6)) {
+                    if (::get_player_map().is_cornerfloor(dest)) {
+                        ::get_player_map().add_field(dest, fd_tindalos_rift, 3);
                         add_msg_if_player(
                             m_info, _("Your surroundings are permeated with a foul scent."));
                         break;
@@ -753,14 +755,16 @@ void Character::hardcoded_effects(effect& it) {
                     y = bub_pos().y() + rng(-4, 4);
                     tries++;
                     if (tries >= 10) { break; }
-                } while (g->critter_at(dest));
+                } while (::critter_at(dest));
                 if (tries < 10) {
-                    if (g->m.impassable(dest)) { g->m.make_rubble(dest, f_rubble_rock); }
+                    if (::get_player_map().impassable(dest)) {
+                        ::get_player_map().make_rubble(dest, f_rubble_rock);
+                    }
                     auto spawn_details_vec = MonsterGroupManager::GetResultFromGroup(GROUP_NETHER);
                     for (auto spawn_details : spawn_details_vec) {
                         g->place_critter_at(spawn_details.name, dest);
                     }
-                    if (g->u.sees(dest)) {
+                    if (::get_avatar().sees(dest)) {
                         g->cancel_activity_or_ignore_query(
                             distraction_type::hostile_spotted_far, _("A monster appears nearby!"));
                         add_msg(m_warning,
@@ -830,7 +834,7 @@ void Character::hardcoded_effects(effect& it) {
             it.set_duration(0_turns);
         } else if (dur > 2_hours) {
             add_msg_if_player(m_bad, _("Your asthma overcomes you.\nYou asphyxiate."));
-            g->events().send<event_type::dies_from_asthma_attack>(getID());
+            ::get_event_bus().send<event_type::dies_from_asthma_attack>(getID());
             hurtall(500, nullptr);
         } else if (dur > 70_minutes) {
             if (one_in(120)) { add_msg_if_player(m_bad, _("You wheeze and gasp for air.")); }
@@ -921,14 +925,14 @@ void Character::hardcoded_effects(effect& it) {
                 add_msg_if_player(_(
                     "You dissolve into beautiful paroxysms of energy.  Life fades from your nebulae and you are no more."));
             }
-            g->events().send<event_type::dies_from_drug_overdose>(getID(), id);
+            ::get_event_bus().send<event_type::dies_from_drug_overdose>(getID(), id);
             set_part_hp_cur(bodypart_id("torso"), 0);
         }
     } else if (id == effect_grabbed) {
         set_num_blocks_bonus(get_num_blocks_bonus() - 1);
         int zed_number = 0;
-        for (auto& dest : g->m.points_in_radius(bub_pos(), 1, 0)) {
-            const monster* const mon = g->critter_at<monster>(dest);
+        for (auto& dest : ::get_player_map().points_in_radius(bub_pos(), 1, 0)) {
+            const monster* const mon = ::critter_at<monster>(dest);
             if (mon && mon->has_effect(effect_grabbing)) { zed_number += mon->get_grab_strength(); }
         }
         if (zed_number > 0) {
@@ -1048,7 +1052,7 @@ void Character::hardcoded_effects(effect& it) {
                 if (action_time_scale::once_every_this_tick(4_turns)) { it.mod_duration(1_turns); }
             } else if (dur > 1_days) {
                 add_msg_if_player(m_bad, _("You succumb to the infection."));
-                g->events().send<event_type::dies_of_infection>(getID());
+                ::get_event_bus().send<event_type::dies_of_infection>(getID());
                 hurtall(500, nullptr);
             } else {
                 it.mod_duration(1_turns);
@@ -1111,7 +1115,7 @@ void Character::hardcoded_effects(effect& it) {
         if (action_time_scale::once_every_this_tick(10_minutes)
             && (has_trait(trait_CHLOROMORPH) || has_trait(trait_M_SKIN3)
                 || has_trait(trait_WATERSLEEP))
-            && g->m.is_outside(bub_pos())) {
+            && ::get_player_map().is_outside(bub_pos())) {
             if (has_trait(trait_CHLOROMORPH)) {
                 // Hunger and thirst fall before your Chloromorphic physiology!
                 if (g->natural_light_level(bub_pos().z()) >= 12
@@ -1122,7 +1126,7 @@ void Character::hardcoded_effects(effect& it) {
             }
             if (has_trait(trait_M_SKIN3)) {
                 // Spores happen!
-                if (g->m.has_flag_ter_or_furn("FUNGUS", bub_pos())) {
+                if (::get_player_map().has_flag_ter_or_furn("FUNGUS", bub_pos())) {
                     if (get_fatigue() >= 0) {
                         mod_fatigue(-5); // Local guides need less sleep on fungal soil
                     }
@@ -1144,7 +1148,7 @@ void Character::hardcoded_effects(effect& it) {
                 && !has_enchantment_flag(ench_flag_NO_LIGHT_WAKE)) {
                 if (has_trait(trait_HEAVYSLEEPER2) && !has_trait(trait_HIBERNATE)) {
                     // So you can too sleep through noon
-                    if ((tirednessVal * 1.25) < g->m.ambient_light_at(bub_pos())
+                    if ((tirednessVal * 1.25) < ::get_player_map().ambient_light_at(bub_pos())
                         && (get_fatigue() < 10 || one_in(get_fatigue() / 2))) {
                         add_msg_if_player(_("It's too bright to sleep."));
                         // Set ourselves up for removal
@@ -1154,14 +1158,14 @@ void Character::hardcoded_effects(effect& it) {
                     // Ursine hibernators would likely do so indoors.  Plants, though, might be in
                     // the sun.
                 } else if (has_trait(trait_HIBERNATE)) {
-                    if ((tirednessVal * 5) < g->m.ambient_light_at(bub_pos())
+                    if ((tirednessVal * 5) < ::get_player_map().ambient_light_at(bub_pos())
                         && (get_fatigue() < 10 || one_in(get_fatigue() / 2))) {
                         add_msg_if_player(_("It's too bright to sleep."));
                         // Set ourselves up for removal
                         it.set_duration(0_turns);
                         woke_up = true;
                     }
-                } else if (tirednessVal < g->m.ambient_light_at(bub_pos())
+                } else if (tirednessVal < ::get_player_map().ambient_light_at(bub_pos())
                            && (get_fatigue() < 10 || one_in(get_fatigue() / 2))) {
                     add_msg_if_player(_("It's too bright to sleep."));
                     // Set ourselves up for removal
@@ -1220,9 +1224,11 @@ void Character::hardcoded_effects(effect& it) {
                 } else {
                     int max_count = rng(1, 3);
                     int count = 0;
-                    for (const tripoint_bub_ms& mp : g->m.points_in_radius(bub_pos(), 1)) {
+                    for (const tripoint_bub_ms& mp :
+                         ::get_player_map().points_in_radius(bub_pos(), 1)) {
                         if (mp == bub_pos()) { continue; }
-                        if (g->m.has_flag("FLAT", mp) && g->m.pl_sees(mp, 2)) {
+                        if (::get_player_map().has_flag("FLAT", mp)
+                            && ::get_player_map().pl_sees(mp, 2)) {
                             g->spawn_hallucination(mp);
                             if (++count > max_count) { break; }
                         }

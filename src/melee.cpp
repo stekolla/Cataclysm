@@ -22,6 +22,7 @@
 #include "enums.h"
 #include "flag.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "item.h"
@@ -188,7 +189,7 @@ auto Character::get_valid_techniques(const technique_query_options& options)
 
     const bool downed = options.target.has_effect(effect_downed);
     const bool stunned = options.target.has_effect(effect_stunned);
-    const bool wall_adjacent = g->m.is_wall_adjacent(bub_pos());
+    const bool wall_adjacent = ::get_player_map().is_wall_adjacent(bub_pos());
     const auto monster_target = dynamic_cast<const monster*>(&options.target);
 
     for (const matec_id& tec_id : all) {
@@ -302,8 +303,8 @@ auto aoe_technique_is_valid(Character& self, Creature& target, const ma_techniqu
     if (technique.aoe == "wide") {
         const auto left = self.bub_pos() + tripoint_rel_ms(offset_a[lookup], offset_b[lookup], 0);
         const auto right = self.bub_pos() + tripoint_rel_ms(offset_b[lookup], -offset_a[lookup], 0);
-        return has_enemy(g->critter_at<monster>(left)) || has_enemy(g->critter_at<npc>(left))
-            || has_enemy(g->critter_at<monster>(right)) || has_enemy(g->critter_at<npc>(right));
+        return has_enemy(::critter_at<monster>(left)) || has_enemy(::critter_at<npc>(left))
+            || has_enemy(::critter_at<monster>(right)) || has_enemy(::critter_at<npc>(right));
     }
 
     if (technique.aoe == "impale") {
@@ -311,17 +312,17 @@ auto aoe_technique_is_valid(Character& self, Creature& target, const ma_techniqu
         const auto target_pos = target.bub_pos() + (target.bub_pos() - self.bub_pos());
         const auto right =
             target.bub_pos() + tripoint_rel_ms(offset_b[lookup], -offset_b[lookup], 0);
-        return has_enemy(g->critter_at<monster>(left)) || has_enemy(g->critter_at<npc>(left))
-            || has_enemy(g->critter_at<monster>(target_pos))
-            || has_enemy(g->critter_at<npc>(target_pos)) || has_enemy(g->critter_at<monster>(right))
-            || has_enemy(g->critter_at<npc>(right));
+        return has_enemy(::critter_at<monster>(left)) || has_enemy(::critter_at<npc>(left))
+            || has_enemy(::critter_at<monster>(target_pos))
+            || has_enemy(::critter_at<npc>(target_pos)) || has_enemy(::critter_at<monster>(right))
+            || has_enemy(::critter_at<npc>(right));
     }
 
     if (technique.aoe == "spin") {
         auto targets = 0;
-        for (const auto& tmp : g->m.points_in_radius(self.bub_pos(), 1)) {
+        for (const auto& tmp : ::get_player_map().points_in_radius(self.bub_pos(), 1)) {
             if (tmp == target.bub_pos()) { continue; }
-            if (has_enemy(g->critter_at<monster>(tmp)) || has_enemy(g->critter_at<npc>(tmp))) {
+            if (has_enemy(::critter_at<monster>(tmp)) || has_enemy(::critter_at<npc>(tmp))) {
                 ++targets;
             }
         }
@@ -350,8 +351,8 @@ auto technique_aoe_reason(Character& self, Creature& target, const ma_technique&
     if (technique.aoe == "wide") {
         const auto left = self.bub_pos() + tripoint_rel_ms(offset_a[lookup], offset_b[lookup], 0);
         const auto right = self.bub_pos() + tripoint_rel_ms(offset_b[lookup], -offset_a[lookup], 0);
-        if (has_enemy(g->critter_at<monster>(left)) || has_enemy(g->critter_at<npc>(left))
-            || has_enemy(g->critter_at<monster>(right)) || has_enemy(g->critter_at<npc>(right))) {
+        if (has_enemy(::critter_at<monster>(left)) || has_enemy(::critter_at<npc>(left))
+            || has_enemy(::critter_at<monster>(right)) || has_enemy(::critter_at<npc>(right))) {
             return {};
         }
         return _("needs another adjacent enemy");
@@ -362,10 +363,10 @@ auto technique_aoe_reason(Character& self, Creature& target, const ma_technique&
         const auto target_pos = target.bub_pos() + (target.bub_pos() - self.bub_pos());
         const auto right =
             target.bub_pos() + tripoint_rel_ms(offset_b[lookup], -offset_b[lookup], 0);
-        if (has_enemy(g->critter_at<monster>(left)) || has_enemy(g->critter_at<npc>(left))
-            || has_enemy(g->critter_at<monster>(target_pos))
-            || has_enemy(g->critter_at<npc>(target_pos)) || has_enemy(g->critter_at<monster>(right))
-            || has_enemy(g->critter_at<npc>(right))) {
+        if (has_enemy(::critter_at<monster>(left)) || has_enemy(::critter_at<npc>(left))
+            || has_enemy(::critter_at<monster>(target_pos))
+            || has_enemy(::critter_at<npc>(target_pos)) || has_enemy(::critter_at<monster>(right))
+            || has_enemy(::critter_at<npc>(right))) {
             return {};
         }
         return _("needs a target behind the enemy");
@@ -373,9 +374,9 @@ auto technique_aoe_reason(Character& self, Creature& target, const ma_technique&
 
     if (technique.aoe == "spin") {
         auto targets = 0;
-        for (const auto& tmp : g->m.points_in_radius(self.bub_pos(), 1)) {
+        for (const auto& tmp : ::get_player_map().points_in_radius(self.bub_pos(), 1)) {
             if (tmp == target.bub_pos()) { continue; }
-            if (has_enemy(g->critter_at<monster>(tmp)) || has_enemy(g->critter_at<npc>(tmp))) {
+            if (has_enemy(::critter_at<monster>(tmp)) || has_enemy(::critter_at<npc>(tmp))) {
                 ++targets;
             }
         }
@@ -543,7 +544,7 @@ auto character_requirement_reason(
         }
     }
 
-    if (tec.reqs.wall_adjacent && !g->m.is_wall_adjacent(self.bub_pos())) {
+    if (tec.reqs.wall_adjacent && !::get_player_map().is_wall_adjacent(self.bub_pos())) {
         return _("needs to be near a wall");
     }
 
@@ -644,7 +645,7 @@ auto technique_unavailable_reason(
     const ma_technique& tec) -> std::string {
     const bool downed = target.has_effect(effect_downed);
     const bool stunned = target.has_effect(effect_stunned);
-    const bool wall_adjacent = g->m.is_wall_adjacent(self.bub_pos());
+    const bool wall_adjacent = ::get_player_map().is_wall_adjacent(self.bub_pos());
     const auto monster_target = dynamic_cast<const monster*>(&target);
 
     if (tec.dummy) { return _("internal"); }
@@ -1205,7 +1206,7 @@ bool Character::handle_melee_wear(item& shield, float wear_multiplier) {
             if (comp->typeId() == big_comp && !is_armed()) {
                 wield(std::move(comp));
             } else {
-                g->m.add_item_or_charges(bub_pos(), std::move(comp));
+                ::get_player_map().add_item_or_charges(bub_pos(), std::move(comp));
             }
         }
     } else {
@@ -1402,7 +1403,7 @@ void Character::melee_attack(
             } else {
                 add_msg(_("You miss."));
             }
-        } else if (g->u.sees(*this)) {
+        } else if (::get_avatar().sees(*this)) {
             if (stumble_pen >= 60) {
                 add_msg(_("%s misses and stumbles with the momentum."), name);
             } else if (stumble_pen >= 10) {
@@ -1425,7 +1426,7 @@ void Character::melee_attack(
     } else {
         melee::melee_stats.hit_count += 1;
         // Remember if we see the monster at start - it may change
-        const bool seen = g->u.sees(t);
+        const bool seen = ::get_avatar().sees(t);
         // Start of attacks.
         const bool critical_hit = scored_crit(t.dodge_roll(), cur_weapon, attack);
         if (critical_hit) { melee::melee_stats.actual_crit_count += 1; }
@@ -1551,7 +1552,7 @@ void Character::melee_attack(
             if (dam >= 5 && has_artifact_with(AEP_SAP_LIFE)) { healall(rng(dam / 10, dam / 5)); }
 
             // Treat monster as seen if we see it before or after the attack
-            if (seen || g->u.sees(t)) {
+            if (seen || ::get_avatar().sees(t)) {
                 std::string message = melee_message(technique, *this, dealt_dam);
                 player_hit_message(this, message, t, dam, critical_hit);
             } else {
@@ -1610,7 +1611,7 @@ void Character::reach_attack(const tripoint_bub_ms& p) {
     }
 
     map& here = get_map();
-    Creature* critter = g->critter_at(p);
+    Creature* critter = ::critter_at(p);
     // Original target size, used when there are monsters in front of our target
     const int target_size = critter != nullptr ? static_cast<int>(critter->get_size() + 1) : 2;
     // Reset last target pos
@@ -1626,7 +1627,7 @@ void Character::reach_attack(const tripoint_bub_ms& p) {
     path.pop_back(); // Last point is our critter
     for (const tripoint_bub_ms& path_point : path) {
         // Possibly hit some unintended target instead
-        Creature* inter = g->critter_at(path_point);
+        Creature* inter = ::critter_at(path_point);
         int inter_block_size = inter != nullptr ? (inter->get_size() + 1) : 2;
         /** @EFFECT_STABBING decreases chance of hitting intervening target on reach attack */
         if (inter != nullptr
@@ -1651,8 +1652,8 @@ void Character::reach_attack(const tripoint_bub_ms& p) {
         } else if (
             here.impassable(path_point) &&
             // Fences etc. Spears can stab through those
-            !(primary_weapon().has_flag(flag_SPEAR) && g->m.has_flag("THIN_OBSTACLE", path_point)
-              && x_in_y(skill, 10))) {
+            !(primary_weapon().has_flag(flag_SPEAR)
+              && ::get_player_map().has_flag("THIN_OBSTACLE", path_point) && x_in_y(skill, 10))) {
             /** @EFFECT_STR increases bash effects when reach attacking past something */
             here.bash(path_point, str_cur + primary_weapon().damage_melee(DT_BASH));
             handle_melee_wear(primary_weapon());
@@ -1806,8 +1807,8 @@ float Character::get_dodge() const {
 
     if (has_effect(effect_grabbed)) {
         int zed_number = 0;
-        for (auto& dest : g->m.points_in_radius(bub_pos(), 1, 0)) {
-            const monster* const mon = g->critter_at<monster>(dest);
+        for (auto& dest : ::get_player_map().points_in_radius(bub_pos(), 1, 0)) {
+            const monster* const mon = ::critter_at<monster>(dest);
             if (mon && mon->has_effect(effect_grabbing)) { zed_number++; }
         }
         ret *= 1.0f - (0.25f * zed_number);
@@ -2184,13 +2185,13 @@ bool Character::valid_aoe_technique(
         auto left = bub_pos() + tripoint_rel_ms(offset_a[lookup], offset_b[lookup], 0);
         auto right = bub_pos() + tripoint_rel_ms(offset_b[lookup], -offset_a[lookup], 0);
 
-        monster* const mon_l = g->critter_at<monster>(left);
+        monster* const mon_l = ::critter_at<monster>(left);
         if (mon_l && mon_l->friendly == 0) { targets.push_back(mon_l); }
-        monster* const mon_r = g->critter_at<monster>(right);
+        monster* const mon_r = ::critter_at<monster>(right);
         if (mon_r && mon_r->friendly == 0) { targets.push_back(mon_r); }
 
-        npc* const npc_l = g->critter_at<npc>(left);
-        npc* const npc_r = g->critter_at<npc>(right);
+        npc* const npc_l = ::critter_at<npc>(left);
+        npc* const npc_r = ::critter_at<npc>(right);
         if (npc_l && npc_l->is_enemy()) { targets.push_back(npc_l); }
         if (npc_r && npc_r->is_enemy()) { targets.push_back(npc_r); }
         if (!targets.empty()) { return true; }
@@ -2204,16 +2205,16 @@ bool Character::valid_aoe_technique(
         tripoint_bub_ms target_pos = t.bub_pos() + (t.bub_pos() - bub_pos());
         auto right = t.bub_pos() + tripoint_rel_ms(offset_b[lookup], -offset_b[lookup], 0);
 
-        monster* const mon_l = g->critter_at<monster>(left);
-        monster* const mon_t = g->critter_at<monster>(target_pos);
-        monster* const mon_r = g->critter_at<monster>(right);
+        monster* const mon_l = ::critter_at<monster>(left);
+        monster* const mon_t = ::critter_at<monster>(target_pos);
+        monster* const mon_r = ::critter_at<monster>(right);
         if (mon_l && mon_l->friendly == 0) { targets.push_back(mon_l); }
         if (mon_t && mon_t->friendly == 0) { targets.push_back(mon_t); }
         if (mon_r && mon_r->friendly == 0) { targets.push_back(mon_r); }
 
-        npc* const npc_l = g->critter_at<npc>(left);
-        npc* const npc_t = g->critter_at<npc>(target_pos);
-        npc* const npc_r = g->critter_at<npc>(right);
+        npc* const npc_l = ::critter_at<npc>(left);
+        npc* const npc_t = ::critter_at<npc>(target_pos);
+        npc* const npc_r = ::critter_at<npc>(right);
         if (npc_l && npc_l->is_enemy()) { targets.push_back(npc_l); }
         if (npc_t && npc_t->is_enemy()) { targets.push_back(npc_t); }
         if (npc_r && npc_r->is_enemy()) { targets.push_back(npc_r); }
@@ -2221,11 +2222,11 @@ bool Character::valid_aoe_technique(
     }
 
     if (targets.empty() && technique.aoe == "spin") {
-        for (const tripoint_bub_ms& tmp : g->m.points_in_radius(bub_pos(), 1)) {
+        for (const tripoint_bub_ms& tmp : ::get_player_map().points_in_radius(bub_pos(), 1)) {
             if (tmp == t.bub_pos()) { continue; }
-            monster* const mon = g->critter_at<monster>(tmp);
+            monster* const mon = ::critter_at<monster>(tmp);
             if (mon && mon->friendly == 0) { targets.push_back(mon); }
-            npc* const np = g->critter_at<npc>(tmp);
+            npc* const np = ::critter_at<npc>(tmp);
             if (np && np->is_enemy()) { targets.push_back(np); }
         }
         // don't trigger circle for fewer than 2 targets
@@ -2385,10 +2386,10 @@ void Character::perform_technique(
         }
         // This technique makes the player follow into the tile the target was knocked from
         if (technique.knockback_follow) {
-            const optional_vpart_position vp0 = g->m.veh_at(bub_pos());
+            const optional_vpart_position vp0 = ::get_player_map().veh_at(bub_pos());
             vehicle* const veh0 = veh_pointer_or_null(vp0);
-            bool to_swimmable = g->m.has_flag("SWIMMABLE", prev_pos);
-            bool to_deepwater = g->m.has_flag(TFLAG_DEEP_WATER, prev_pos);
+            bool to_swimmable = ::get_player_map().has_flag("SWIMMABLE", prev_pos);
+            bool to_deepwater = ::get_player_map().has_flag(TFLAG_DEEP_WATER, prev_pos);
 
             // Check if it's possible to move to the new tile
             bool move_issue =
@@ -2398,7 +2399,7 @@ void Character::perform_technique(
                                                                                        // from
                                                                                        // moving
                                                                                        // vehicle
-                (veh0 != nullptr && veh0->player_in_control(g->u)) || // Player is driving
+                (veh0 != nullptr && veh0->player_in_control(::get_avatar())) || // Player is driving
                 has_effect(effect_amigara);
 
             if (!move_issue) {
@@ -2440,7 +2441,7 @@ void Character::perform_technique(
     if (technique.disarms && p != nullptr && p->is_armed()) {
         if (rng(get_skill_level(skill_melee) / 2, get_skill_level(skill_melee))
             >= p->get_skill_level(skill_melee)) {
-            g->m.add_item_or_charges(p->bub_pos(), p->remove_primary_weapon());
+            ::get_player_map().add_item_or_charges(p->bub_pos(), p->remove_primary_weapon());
             if (p->is_player()) {
                 add_msg_if_npc(m_bad, _("<npcname> disarms you!"));
             } else {
@@ -3166,7 +3167,7 @@ void player_hit_message(
         msgtype = m_neutral;
     } else if (crit) { // Player won't see exact numbers of damage dealt by NPC unless player has
                        // DEBUG_NIGHTVISION trait
-        if (attacker->is_npc() && !g->u.has_trait(trait_DEBUG_NIGHTVISION)) {
+        if (attacker->is_npc() && !::get_avatar().has_trait(trait_DEBUG_NIGHTVISION)) {
             //~ NPC hits something (critical)
             msg = string_format(_("%s. Critical!"), message);
         } else {
@@ -3176,7 +3177,7 @@ void player_hit_message(
         sSCTmod = _("Critical!");
         gmtSCTcolor = m_critical;
     } else {
-        if (attacker->is_npc() && !g->u.has_trait(trait_DEBUG_NIGHTVISION)) {
+        if (attacker->is_npc() && !::get_avatar().has_trait(trait_DEBUG_NIGHTVISION)) {
             //~ NPC hits something
             msg = string_format(_("%s."), message);
         } else {
@@ -3375,7 +3376,7 @@ void avatar_funcs::try_disarm_npc(avatar& you, npc& target) {
                     it.tname());
             const tripoint_bub_ms tp =
                 target.bub_pos() + tripoint_rel_ms(rng(-1, 1), rng(-1, 1), 0);
-            g->m.add_item_or_charges(tp, it.detach());
+            ::get_player_map().add_item_or_charges(tp, it.detach());
             you.mod_moves(-100);
         } else {
             add_msg(_("You grab at %s and pull with all your force, but in vain!"), it.tname());
@@ -3392,7 +3393,7 @@ void avatar_funcs::try_disarm_npc(avatar& you, npc& target) {
         add_msg(_("You smash %s with all your might forcing their %s to drop down nearby!"),
                 target.name, it.tname());
         const tripoint_bub_ms tp = target.bub_pos() + tripoint_rel_ms(rng(-1, 1), rng(-1, 1), 0);
-        g->m.add_item_or_charges(tp, it.detach());
+        ::get_player_map().add_item_or_charges(tp, it.detach());
     } else {
         add_msg(_("You smash %s with all your might but %s remains in their hands!"), target.name,
                 it.tname());

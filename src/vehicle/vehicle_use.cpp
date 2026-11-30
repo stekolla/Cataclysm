@@ -13,6 +13,7 @@
 #include "debug.h"
 #include "enums.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "iexamine.h"
 #include "input.h"
 #include "int_id.h"
@@ -402,7 +403,7 @@ void vehicle::control_engines() {
 
     if (engines_were_on && !engine_on) {
         add_msg(_("You turn off the %s's engines to change their configurations."), name);
-    } else if (!g->u.controlling_vehicle) {
+    } else if (!::get_avatar().controlling_vehicle) {
         add_msg(_("You change the %s's engine configuration."), name);
     }
 
@@ -460,26 +461,27 @@ auto vehicle::select_engine() -> int {
 
 auto vehicle::interact_vehicle_locked() -> bool {
     if (is_locked) {
-        const inventory& crafting_inv = g->u.crafting_inventory();
+        const inventory& crafting_inv = ::get_avatar().crafting_inventory();
         add_msg(_("You don't find any keys in the %s."), name);
         if (crafting_inv.has_quality(quality_id("SCREW"))) {
             if (query_yn(_("You don't find any keys in the %s. Attempt to hotwire vehicle?"),
                          name)) {
                 ///\EFFECT_MECHANICS speeds up vehicle hotwiring
-                int mechanics_skill = g->u.get_skill_level(skill_mechanics);
+                int mechanics_skill = ::get_avatar().get_skill_level(skill_mechanics);
                 const int hotwire_time = 6000 / ((mechanics_skill > 0) ? mechanics_skill : 1);
                 const int moves = to_moves<int>(time_duration::from_turns(hotwire_time));
                 // assign long activity
-                g->u.assign_activity(ACT_HOTWIRE_CAR, moves, -1, INT_MIN, _("Hotwire"));
+                ::get_avatar().assign_activity(ACT_HOTWIRE_CAR, moves, -1, INT_MIN, _("Hotwire"));
                 // use part 0 as the reference point
                 auto q = coord_translate(parts[0].mount);
                 const auto abs_veh_pos = abs_ms_location();
                 //[0]
-                g->u.activity->values.push_back(abs_veh_pos.x() + q.x());
+                ::get_avatar().activity->values.push_back(abs_veh_pos.x() + q.x());
                 //[1]
-                g->u.activity->values.push_back(abs_veh_pos.y() + q.y());
+                ::get_avatar().activity->values.push_back(abs_veh_pos.y() + q.y());
                 //[2]
-                g->u.activity->values.push_back(g->u.get_skill_level(skill_mechanics));
+                ::get_avatar().activity->values.push_back(
+                    ::get_avatar().get_skill_level(skill_mechanics));
             } else {
                 if (has_security_working() && query_yn(_("Trigger the %s's Alarm?"), name)) {
                     is_alarm_on = true;
@@ -515,7 +517,7 @@ void vehicle::smash_security_system() {
     // controls and security must both be valid
     if (c >= 0 && s >= 0) {
         ///\EFFECT_MECHANICS reduces chance of damaging controls when smashing security system
-        int skill = g->u.get_skill_level(skill_mechanics);
+        int skill = ::get_avatar().get_skill_level(skill_mechanics);
         int percent_controls = 70 / (1 + skill);
         int percent_alarm = (skill + 3) * 10;
         int rand = rng(1, 100);
@@ -524,7 +526,7 @@ void vehicle::smash_security_system() {
             damage_direct(c, part_info(c).durability / 4);
 
             if (parts[c].removed || parts[c].is_broken()) {
-                g->u.controlling_vehicle = false;
+                ::get_avatar().controlling_vehicle = false;
                 is_alarm_on = false;
                 add_msg(_("You destroy the controls…"));
             } else {
@@ -655,7 +657,7 @@ void vehicle::use_controls(const tripoint_bub_ms& pos) {
 
         has_electronic_controls = has_part("CTRL_ELECTRONIC") || has_part("REMOTE_CONTROLS");
 
-    } else if (veh_pointer_or_null(g->m.veh_at(pos)) == this) {
+    } else if (veh_pointer_or_null(::get_player_map().veh_at(pos)) == this) {
         if (you.controlling_vehicle) {
             options.emplace_back(_("Let go of controls"), keybind("RELEASE_CONTROLS"));
             actions.emplace_back([&] {
@@ -926,7 +928,7 @@ auto vehicle::fold_up() -> bool {
         return false;
     }
 
-    if (g->u.controlling_vehicle) {
+    if (::get_avatar().controlling_vehicle) {
         add_msg(
             m_warning,
             _("As the pitiless metal bars close on your nether regions, you reconsider trying to fold the %s while riding it."),
@@ -941,8 +943,8 @@ auto vehicle::fold_up() -> bool {
 
     add_msg(_("You painstakingly pack the %s into a portable configuration."), name);
 
-    if (g->u.get_grab_type() != OBJECT_NONE) {
-        g->u.grab(OBJECT_NONE);
+    if (::get_avatar().get_grab_type() != OBJECT_NONE) {
+        ::get_avatar().grab(OBJECT_NONE);
         add_msg(_("You let go of %s as you fold it."), name);
     }
 
@@ -963,7 +965,7 @@ auto vehicle::fold_up() -> bool {
     for (const vpart_reference& vp : get_any_parts("CARGO")) {
         const size_t p = vp.part_index();
         for (auto& elem : get_items(p).clear()) {
-            g->m.add_item_or_charges(g->u.bub_pos(), std::move(elem));
+            ::get_player_map().add_item_or_charges(::get_avatar().bub_pos(), std::move(elem));
         }
     }
 
@@ -995,19 +997,19 @@ auto vehicle::fold_up() -> bool {
         folding_veh_item->set_var("description", string_format(_("A folded %s."), name));
     }
 
-    g->m.add_item_or_charges(bub_part_location(0), std::move(folding_veh_item));
-    g->m.destroy_vehicle(this);
+    ::get_player_map().add_item_or_charges(bub_part_location(0), std::move(folding_veh_item));
+    ::get_player_map().destroy_vehicle(this);
 
     // TODO: take longer to fold bigger vehicles
     // TODO: make this interruptible
-    g->u.moves -= 500;
+    ::get_avatar().moves -= 500;
     return true;
 }
 
 auto vehicle::engine_cold_factor(const int e) const -> double {
     if (!part_info(engines[e]).has_flag("E_COLD_START")) { return 0.0; }
 
-    int eff_temp = units::to_fahrenheit(get_weather().get_temperature(g->u.abs_pos()));
+    int eff_temp = units::to_fahrenheit(get_weather().get_temperature(::get_avatar().abs_pos()));
     if (!parts[engines[e]].faults().contains(fault_glowplug)) { eff_temp = std::min(eff_temp, 20); }
 
     return 1.0 - (std::max(0, std::min(30, eff_temp)) / 30.0);
@@ -1225,8 +1227,8 @@ void vehicle::start_engines(const bool take_control, const bool autodrive) {
 
     if (!has_starting_engine_position) { starting_engine_position = abs_ms_location(); }
 
-    if (take_control && !g->u.controlling_vehicle) {
-        g->u.controlling_vehicle = true;
+    if (take_control && !::get_avatar().controlling_vehicle) {
+        ::get_avatar().controlling_vehicle = true;
         add_msg(_("You take control of the %s."), name);
     }
 
@@ -1236,9 +1238,9 @@ void vehicle::start_engines(const bool take_control, const bool autodrive) {
     }
 
     if (!autodrive) {
-        g->u.assign_activity(ACT_START_ENGINES, start_time);
-        g->u.activity->placement = starting_engine_position;
-        g->u.activity->values.push_back(take_control);
+        ::get_avatar().assign_activity(ACT_START_ENGINES, start_time);
+        ::get_avatar().activity->placement = starting_engine_position;
+        ::get_avatar().activity->values.push_back(take_control);
     }
 }
 
@@ -1292,7 +1294,7 @@ void vehicle::honk_horn() {
 }
 
 void vehicle::reload_seeds(const tripoint_bub_ms& pos) {
-    player& p = g->u;
+    player& p = ::get_avatar();
 
     std::vector<item*> seed_inv = p.items_with([](const item& itm) { return itm.is_seed(); });
 
@@ -1350,7 +1352,7 @@ void vehicle::beeper_sound() {
 
 void vehicle::play_music() {
     for (const vpart_reference& vp : get_enabled_parts("STEREO")) {
-        iuse::play_music(g->u, vp.pos(), 70, 30);
+        iuse::play_music(::get_avatar(), vp.pos(), 70, 30);
     }
 }
 
@@ -1376,24 +1378,26 @@ void vehicle::crash_terrain_around() {
         const tripoint_bub_ms start_pos = vp.pos();
         const transform_terrain_data& ttd = vp.info().transform_terrain;
         for (size_t i = 0;
-             i < eight_horizontal_neighbors.size() && !g->m.inbounds_z(crush_target.z()); i++) {
+             i < eight_horizontal_neighbors.size()
+             && !::get_player_map().inbounds_z(crush_target.z());
+             i++) {
             auto cur_pos = start_pos + eight_horizontal_neighbors.at(i);
             bool busy_pos = false;
             for (const vpart_reference& vp_tmp : get_all_parts()) {
                 busy_pos |= vp_tmp.pos() == cur_pos;
             }
             for (const std::string& flag : ttd.pre_flags) {
-                if (g->m.has_flag(flag, cur_pos) && !busy_pos) {
+                if (::get_player_map().has_flag(flag, cur_pos) && !busy_pos) {
                     crush_target = cur_pos;
                     break;
                 }
             }
         }
         // target chosen
-        if (g->m.inbounds_z(crush_target.z())) {
+        if (::get_player_map().inbounds_z(crush_target.z())) {
             velocity = 0;
             cruise_velocity = 0;
-            g->m.destroy(crush_target);
+            ::get_player_map().destroy(crush_target);
             sound_event se;
             se.origin = crush_target;
             se.volume = rng(50, 120);
@@ -1410,21 +1414,22 @@ void vehicle::transform_terrain() {
     for (const vpart_reference& vp : get_enabled_parts("TRANSFORM_TERRAIN")) {
         const tripoint_bub_ms start_pos = vp.pos();
         const transform_terrain_data& ttd = vp.info().transform_terrain;
-        bool prereq_fulfilled = ttd.diggable && g->m.ter(start_pos)->is_diggable();
+        bool prereq_fulfilled = ttd.diggable && ::get_player_map().ter(start_pos)->is_diggable();
         for (const std::string& flag : ttd.pre_flags) {
-            if (g->m.has_flag(flag, start_pos)) {
+            if (::get_player_map().has_flag(flag, start_pos)) {
                 prereq_fulfilled = true;
                 break;
             }
         }
         if (prereq_fulfilled) {
             const ter_id new_ter = ter_id(ttd.post_terrain);
-            if (new_ter != t_null) { g->m.ter_set(start_pos, new_ter); }
+            if (new_ter != t_null) { ::get_player_map().ter_set(start_pos, new_ter); }
             const furn_id new_furn = furn_id(ttd.post_furniture);
-            if (new_furn != f_null) { g->m.furn_set(start_pos, new_furn); }
+            if (new_furn != f_null) { ::get_player_map().furn_set(start_pos, new_furn); }
             const field_type_id new_field = field_type_id(ttd.post_field);
             if (new_field.id()) {
-                g->m.add_field(start_pos, new_field, ttd.post_field_intensity, ttd.post_field_age);
+                ::get_player_map()
+                    .add_field(start_pos, new_field, ttd.post_field_intensity, ttd.post_field_age);
             }
         } else {
             const int speed = std::abs(velocity);
@@ -1449,9 +1454,9 @@ void vehicle::operate_reaper() {
         const int plant_produced = rng(1, vp.info().bonus);
         const int seed_produced = rng(1, 3);
         const units::volume max_pickup_volume = vp.info().size / 20;
-        if (g->m.furn(reaper_pos) != f_plant_harvest) { continue; }
+        if (::get_player_map().furn(reaper_pos) != f_plant_harvest) { continue; }
         // Can't use item_stack::only_item() since there might be fertilizer
-        map_stack items = g->m.i_at(reaper_pos);
+        map_stack items = ::get_player_map().i_at(reaper_pos);
         map_stack::iterator seed =
             std::find_if(items.begin(), items.end(), [](const item* const& it) {
                 return it->is_seed();
@@ -1461,13 +1466,15 @@ void vehicle::operate_reaper() {
             // Otherworldly plants, the earth-made reaper can not handle those.
             continue;
         }
-        g->m.furn_set(reaper_pos, f_null);
+        ::get_player_map().furn_set(reaper_pos, f_null);
         auto harvest = get_cultivated_harvest(
             **seed,
             {.plant_count = plant_produced, .seed_count = seed_produced, .byproducts = false});
         seed = map_stack::iterator(); // clear the seed iterator to prevent warnings
-        g->m.i_clear(reaper_pos);
-        for (auto& i : harvest) { g->m.add_item_or_charges(reaper_pos, std::move(i)); }
+        ::get_player_map().i_clear(reaper_pos);
+        for (auto& i : harvest) {
+            ::get_player_map().add_item_or_charges(reaper_pos, std::move(i));
+        }
         sound_event se;
         se.origin = reaper_pos;
         se.volume = rng(50, 80);
@@ -1499,12 +1506,13 @@ void vehicle::operate_planter() {
             if (i->is_seed()) {
                 // If it is an "advanced model" then it will avoid damaging itself or becoming
                 // damaged. It's a real feature.
-                if (g->m.ter(loc) != t_dirtmound && vp.has_feature("ADVANCED_PLANTER")) {
+                if (::get_player_map().ter(loc) != t_dirtmound
+                    && vp.has_feature("ADVANCED_PLANTER")) {
                     // then don't put the item there.
                     break;
-                } else if (g->m.ter(loc) == t_dirtmound) {
-                    g->m.set(loc, t_dirt, f_plant_seed);
-                } else if (!g->m.has_flag("PLOWABLE", loc)) {
+                } else if (::get_player_map().ter(loc) == t_dirtmound) {
+                    ::get_player_map().set(loc, t_dirt, f_plant_seed);
+                } else if (!::get_player_map().has_flag("PLOWABLE", loc)) {
                     // If it isn't plowable terrain, then it will most likely be damaged.
                     damage(planter_id, rng(1, 10), DT_BASH, false);
                     sound_event se;
@@ -1521,13 +1529,13 @@ void vehicle::operate_planter() {
                     i->set_flag(flag_id("HIDDEN_ITEM"));
                     detached_ptr<item> det;
                     v.erase(it, &det);
-                    g->m.add_item(loc, std::move(det));
+                    ::get_player_map().add_item(loc, std::move(det));
                 } else {
                     detached_ptr<item> tmp = item::spawn(*i);
                     tmp->charges = 1;
                     tmp->set_age(0_turns);
                     tmp->set_flag(flag_id("HIDDEN_ITEM"));
-                    g->m.add_item(loc, std::move(tmp));
+                    ::get_player_map().add_item(loc, std::move(tmp));
                     i->charges--;
                 }
                 break;
@@ -1552,15 +1560,16 @@ void vehicle::operate_scoop() {
         se.variant = "scoop";
         sounds::sound(se);
         std::vector<tripoint_bub_ms> parts_points;
-        for (const tripoint_bub_ms& current : g->m.points_in_radius(bub_part_location(scoop), 1)) {
+        for (const tripoint_bub_ms& current :
+             ::get_player_map().points_in_radius(bub_part_location(scoop), 1)) {
             parts_points.push_back(current);
         }
         for (const tripoint_bub_ms& position : parts_points) {
-            g->m.mop_spills(position);
-            if (!g->m.has_items(position)) { continue; }
+            ::get_player_map().mop_spills(position);
+            if (!::get_player_map().has_items(position)) { continue; }
             item* that_item_there = nullptr;
-            map_stack items = g->m.i_at(position);
-            if (g->m.has_flag("SEALED", position)) {
+            map_stack items = ::get_player_map().i_at(position);
+            if (::get_player_map().has_flag("SEALED", position)) {
                 // Ignore it. Street sweepers are not known for their ability to harvest crops.
                 continue;
             }
@@ -1654,7 +1663,7 @@ auto vehicle::is_open(int part_index) const -> bool { return parts[part_index].o
 auto vehicle::can_close(int part_index, Character& who) -> bool {
     for (auto const& vec : find_lines_of_parts(part_index, "OPENABLE")) {
         for (auto const& partID : vec) {
-            const Creature* const mon = g->critter_at(bub_part_location(parts[partID]));
+            const Creature* const mon = ::critter_at(bub_part_location(parts[partID]));
             if (mon) {
                 if (mon->is_player()) {
                     who.add_msg_if_player(m_info, _("There's some buffoon in the way!"));
@@ -1717,7 +1726,7 @@ void vehicle::open_or_close(const int part_index, const bool opening) {
 void vehicle::use_monster_capture(int part, const tripoint_bub_ms& pos) {
     if (parts[part].is_broken() || parts[part].removed) { return; }
     item& base = parts[part].get_base();
-    base.type->invoke(g->u, base, pos);
+    base.type->invoke(::get_avatar(), base, pos);
     if (base.has_var("contained_name")) {
         parts[part].set_flag(vehicle_part::animal_flag);
     } else {
@@ -1733,7 +1742,7 @@ void vehicle::use_harness(int part, const tripoint_bub_ms& pos) {
         return;
     }
     const std::function<bool(const tripoint_bub_ms&)> f = [](const tripoint_bub_ms& pnt) {
-        monster* mon_ptr = g->critter_at<monster>(pnt);
+        monster* mon_ptr = ::critter_at<monster>(pnt);
         if (mon_ptr == nullptr) { return false; }
         monster& f = *mon_ptr;
         return (
@@ -1748,7 +1757,7 @@ void vehicle::use_harness(int part, const tripoint_bub_ms& pos) {
         return;
     }
     const tripoint_bub_ms& target = *pnt_;
-    monster* mon_ptr = g->critter_at<monster>(target);
+    monster* mon_ptr = ::critter_at<monster>(target);
     if (mon_ptr == nullptr) {
         add_msg(m_info, _("No creature there."));
         return;
@@ -1773,7 +1782,7 @@ void vehicle::use_harness(int part, const tripoint_bub_ms& pos) {
     if (m.has_effect(effect_tied)) {
         add_msg(m_info, _("You untie your %s."), m.get_name());
         m.remove_effect(effect_tied);
-        g->u.i_add(m.remove_tied_item());
+        ::get_avatar().i_add(m.remove_tied_item());
     }
 }
 
@@ -1862,7 +1871,7 @@ void vehicle::use_bike_rack(int part) {
         success = try_to_rack_nearby_vehicle(racks_parts);
     }
     if (success) {
-        get_map().invalidate_map_cache(g->get_levz());
+        get_map().invalidate_map_cache(::get_avatar().abs_pos().z());
         get_map().reset_vehicle_cache();
     }
 }
@@ -1873,7 +1882,7 @@ void vehicle::interact_with(const tripoint_bub_ms& pos, int interact_part) {
     map& here = get_map();
     std::vector<std::string> menu_items;
     std::vector<uilist_entry> options_message;
-    const bool has_items_on_ground = here.sees_some_items(pos, g->u);
+    const bool has_items_on_ground = here.sees_some_items(pos, ::get_avatar());
     const bool items_are_sealed = here.has_flag("SEALED", pos);
 
     auto turret = turret_query(bub_to_abs(pos));

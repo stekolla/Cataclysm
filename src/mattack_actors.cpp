@@ -8,6 +8,8 @@
 #include "creature_functions.h"
 #include "enums.h"
 #include "game.h"
+#include "game/creature_lookup.h"
+#include "game/player_visibility.h"
 #include "generic_factory.h"
 #include "gun_mode.h"
 #include "int_id.h"
@@ -133,9 +135,9 @@ bool leap_actor::call(monster& z) const {
 
     z.moves -= move_cost;
     const auto chosen = random_entry(options);
-    bool seen = g->u.sees(z); // We can see them jump...
+    bool seen = ::get_avatar().sees(z); // We can see them jump...
     z.setpos(chosen);
-    seen |= g->u.sees(z); // ... or we can see them land
+    seen |= ::get_avatar().sees(z); // ... or we can see them land
     if (seen) { add_msg(_("The %s leaps!"), z.name()); }
 
     return true;
@@ -183,11 +185,11 @@ bool mon_spellcasting_actor::call(monster& mon) const {
     if (targeted_attack && rl_dist(mon.bub_pos(), target) > spell_data.range()) { return false; }
 
     std::string target_name;
-    if (const Creature* target_monster = g->critter_at(target)) {
+    if (const Creature* target_monster = ::critter_at(target)) {
         target_name = target_monster->disp_name();
     }
 
-    if (g->u.sees(target)) {
+    if (::get_avatar().sees(target)) {
         add_msg(spell_data.message(), mon.disp_name(), spell_data.name(), target_name);
     }
 
@@ -212,7 +214,7 @@ void deployer_actor::load_internal(const JsonObject& obj, const std::string&) {
 bool deployer_actor::call(monster& mon) const {
     if (!mon.can_act()) { return false; }
     bool has_attack_target = mon.attack_target();
-    has_attack_target = has_attack_target || (!mon.friendly && mon.sees(g->u));
+    has_attack_target = has_attack_target || (!mon.friendly && mon.sees(::get_avatar()));
     if (!has_attack_target) {
         // this is an attack. there is no reason to attack if there isn't a real target.
         return false;
@@ -242,7 +244,7 @@ bool deployer_actor::call(monster& mon) const {
 
     std::vector<tripoint_bub_ms> empty_points_in_rad;
 
-    auto points_in_rad = g->m.points_in_radius(mon.bub_pos(), grenades.at(att).range);
+    auto points_in_rad = ::get_player_map().points_in_radius(mon.bub_pos(), grenades.at(att).range);
     for (tripoint_bub_ms p : points_in_rad) {
         if (g->is_empty(p)) { empty_points_in_rad.push_back(p); }
     }
@@ -340,7 +342,9 @@ Creature* melee_actor::find_target(monster& z) const {
     int distance = rl_dist(z.bub_pos(), target->bub_pos());
     if (distance < min_range || distance > max_range) { return nullptr; }
 
-    if (map_funcs::physical_floor_between(g->m, z.bub_pos(), target->bub_pos())) { return nullptr; }
+    if (map_funcs::physical_floor_between(::get_player_map(), z.bub_pos(), target->bub_pos())) {
+        return nullptr;
+    }
 
     return target;
 }
@@ -359,8 +363,8 @@ bool melee_actor::call(monster& z) const {
 
     auto prev_point = z.bub_pos();
     bool obstructed = false;
-    for (auto& pnt : g->m.find_clear_path(z.bub_pos(), target->bub_pos())) {
-        if (g->m.obstructed_by_vehicle_rotation(prev_point, pnt)) {
+    for (auto& pnt : ::get_player_map().find_clear_path(z.bub_pos(), target->bub_pos())) {
+        if (::get_player_map().obstructed_by_vehicle_rotation(prev_point, pnt)) {
             obstructed = true;
             if (one_in(2)) {
                 pnt.x() = prev_point.x();
@@ -368,9 +372,10 @@ bool melee_actor::call(monster& z) const {
                 pnt.y() = prev_point.y();
             }
         }
-        if (obstructed || g->m.impassable(pnt)) {
+        if (obstructed || ::get_player_map().impassable(pnt)) {
             target->add_msg_player_or_npc(
-                m_neutral, bounce_msg_u, bounce_msg_npc, z.name(), g->m.obstacle_name(pnt));
+                m_neutral, bounce_msg_u, bounce_msg_npc, z.name(),
+                ::get_player_map().obstacle_name(pnt));
             return true;
         }
         prev_point = pnt;
@@ -421,7 +426,8 @@ bool melee_actor::call(monster& z) const {
         if (ch != nullptr) { ch->irradiate(damage.total_damage(), damage_total > 0); }
     }
     if (throw_strength > 0 && !target->has_flag(MF_IMMOBILE)) {
-        auto msg_type = target->attitude_to(g->u) == Attitude::A_FRIENDLY ? m_bad : m_neutral;
+        auto msg_type =
+            target->attitude_to(::get_avatar()) == Attitude::A_FRIENDLY ? m_bad : m_neutral;
         target->add_msg_player_or_npc(
             msg_type, _("The %s hits you with such a force that it sends you flying!"),
             _("The %s hits <npcname> with such a force that it sends them flying!"), z.name());
@@ -441,7 +447,7 @@ void melee_actor::on_damage(monster& z, Creature& target, dealt_damage_instance&
             sfx::get_heard_angle(z.bub_pos()));
         sfx::do_player_death_hurt(dynamic_cast<player&>(target), false);
     }
-    auto msg_type = target.attitude_to(g->u) == Attitude::A_FRIENDLY ? m_bad : m_neutral;
+    auto msg_type = target.attitude_to(::get_avatar()) == Attitude::A_FRIENDLY ? m_bad : m_neutral;
     const bodypart_str_id bp = dealt.bp_hit;
     target.add_msg_player_or_npc(
         msg_type, hit_dmg_u, hit_dmg_npc, z.name(), body_part_name_accusative(bp));
@@ -673,7 +679,7 @@ bool gun_actor::call(monster& z) const {
         auto res = creature_functions::
             auto_find_hostile_target(z, {.range = max_range, .trail = has_trail, .area = 0});
         if (res) { return attempt_shoot(res.value().get().bub_pos(), &res.value().get()); }
-        if (const int hostiles = res.error(); hostiles > 0 && g->u.sees(z)) {
+        if (const int hostiles = res.error(); hostiles > 0 && ::get_avatar().sees(z)) {
             add_msg(
                 m_warning,
                 vgettext("Pointed in your direction, the %s emits an IFF warning beep.",
@@ -698,8 +704,8 @@ bool gun_actor::call(monster& z) const {
 }
 
 bool gun_actor::try_target(monster& z, Creature& target) const {
-    if (require_sunlight && !g->is_in_sunlight(z.bub_pos())) {
-        if (one_in(3) && g->u.sees(z)) { add_msg(_(failure_msg), z.name()); }
+    if (require_sunlight && !::is_in_player_map_sunlight(z.bub_pos())) {
+        if (one_in(3) && ::get_avatar().sees(z)) { add_msg(_(failure_msg), z.name()); }
         return false;
     }
 
@@ -790,7 +796,7 @@ void gun_actor::shoot(
     tmp.set_primary_weapon(std::move(gun));
     tmp.i_add(item::spawn("UPS_off", calendar::turn, 1000));
 
-    if (g->u.sees(z)) {
+    if (::get_avatar().sees(z)) {
         add_msg(m_warning, _(description), z.name(), tmp.primary_weapon().tname());
     }
 

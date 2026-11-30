@@ -26,6 +26,7 @@
 #include "faction.h"
 #include "flag.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "help.h"
 #include "init.h"
@@ -667,7 +668,7 @@ bool avatar::read(item* loc, const bool continuous) {
                     != 0;
             })
         || !std::all_of(activity->values.begin(), activity->values.end(), [&](int elem) {
-               return learners.contains(g->find_npc(character_id(elem)));
+               return learners.contains(::find_npc(character_id(elem)));
            })) {
 
         if (learners.size() == 1) {
@@ -837,7 +838,7 @@ void avatar::do_read(item* loc) {
     // learners and their penalties
     std::vector<std::pair<player*, double>> learners;
     for (size_t i = 0; i < activity->values.size(); i++) {
-        player* n = g->find_npc(character_id(activity->values[i]));
+        player* n = ::find_npc(character_id(activity->values[i]));
         if (n != nullptr) {
             const std::string& s = activity->get_str_value(i, "1");
             learners.emplace_back(n, strtod(s.c_str(), nullptr));
@@ -905,7 +906,7 @@ void avatar::do_read(item* loc) {
             std::string skill_name = skill.obj().name();
 
             if (skill_level != originalSkillLevel) {
-                g->events().send<event_type::gains_skill_level>(
+                ::get_event_bus().send<event_type::gains_skill_level>(
                     learner->getID(), skill, skill_level.level());
                 if (learner->is_player()) {
                     add_msg(m_good, _("You increase %s to level %d."), skill.obj().name(),
@@ -1101,7 +1102,7 @@ int avatar::get_int_base() const { return Character::get_int_base() + std::max(0
 
 int avatar::get_per_base() const { return Character::get_per_base() + std::max(0, per_upgrade); }
 
-int avatar::kill_xp() const { return g->get_kill_tracker().kill_xp(); }
+int avatar::kill_xp() const { return ::get_kill_tracker().kill_xp(); }
 
 static int xp_cutoffs(unsigned int level) {
     int coeff = get_option<int>("AVATAR_LEVEL_XP_COEFF");
@@ -1156,7 +1157,7 @@ void avatar::upgrade_stat(character_stat stat) {
 }
 
 faction* avatar::get_faction() const {
-    return g->faction_manager_ptr->get(faction_id("your_followers"));
+    return ::get_faction_manager().get(faction_id("your_followers"));
 }
 
 void avatar::set_movement_mode(character_movemode new_mode) {
@@ -1480,7 +1481,7 @@ bool avatar::add_faction_warning(const faction_id& id) {
     } else {
         warning_record[id] = std::make_pair(1, calendar::turn);
     }
-    faction* fac = g->faction_manager_ptr->get(id);
+    faction* fac = ::get_faction_manager().get(id);
     if (fac != nullptr && is_player() && fac->id != faction_id("no_faction")) {
         fac->likes_u -= 1;
         fac->respects_u -= 1;

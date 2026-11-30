@@ -42,15 +42,15 @@ static auto prepare_fixed_window_wait(const time_duration& duration) -> void {
     weather.clear_temp_cache();
 
     g->reset_light_level();
-    g->m.invalidate_map_cache(g->get_levz());
-    g->m.build_map_cache(g->get_levz(), true);
+    ::get_player_map().invalidate_map_cache(::get_avatar().abs_pos().z());
+    ::get_player_map().build_map_cache(::get_avatar().abs_pos().z(), true);
 
     g->new_game = false;
-    g->u.set_moves(100);
-    g->u.assign_activity(act_wait, to_moves<int>(duration), 0);
+    ::get_avatar().set_moves(100);
+    ::get_avatar().assign_activity(act_wait, to_moves<int>(duration), 0);
 
-    REQUIRE(g->u.activity);
-    REQUIRE(*g->u.activity);
+    REQUIRE(::get_avatar().activity);
+    REQUIRE(*::get_avatar().activity);
 }
 
 static auto expect_fixed_window_skip_blocked_by(auto setup_blocker) -> void {
@@ -71,7 +71,7 @@ static auto expect_fixed_window_skip_blocked_by(auto setup_blocker) -> void {
 
     CHECK_FALSE(g->do_turn());
     CHECK(calendar::turn == start_turn + 1_turns);
-    CHECK(static_cast<bool>(g->u.activity));
+    CHECK(static_cast<bool>(::get_avatar().activity));
 }
 
 TEST_CASE(
@@ -91,17 +91,17 @@ TEST_CASE(
     prepare_fixed_window_wait(duration);
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
 
-    const auto item_pos = g->u.bub_pos() + point_east;
+    const auto item_pos = ::get_avatar().bub_pos() + point_east;
     auto timer = item::spawn("gasbomb_act");
     timer->activate();
     REQUIRE(timer->has_explicit_turn_timer());
     const auto starting_counter = timer->get_counter();
     REQUIRE(starting_counter > to_turns<int>(duration));
-    g->m.add_item(item_pos, std::move(timer));
-    REQUIRE(g->m.i_at(item_pos).size() == 1);
+    ::get_player_map().add_item(item_pos, std::move(timer));
+    REQUIRE(::get_player_map().i_at(item_pos).size() == 1);
 
-    spawn_test_monster("mon_zombie", g->u.bub_pos() + tripoint_rel_ms(30, 0, 0));
-    auto& talker = spawn_npc(g->u.bub_pos() + point(5, 0), "test_talker");
+    spawn_test_monster("mon_zombie", ::get_avatar().bub_pos() + tripoint_rel_ms(30, 0, 0));
+    auto& talker = spawn_npc(::get_avatar().bub_pos() + point(5, 0), "test_talker");
     talker.mission = NPC_MISSION_SHOPKEEP;
 
     const auto start_turn = calendar::turn;
@@ -109,9 +109,9 @@ TEST_CASE(
     CHECK_FALSE(g->do_turn());
 
     CHECK(calendar::turn == start_turn + duration);
-    CHECK_FALSE(static_cast<bool>(g->u.activity));
+    CHECK_FALSE(static_cast<bool>(::get_avatar().activity));
 
-    auto& timer_after = g->m.i_at(item_pos).only_item();
+    auto& timer_after = ::get_player_map().i_at(item_pos).only_item();
     CHECK(timer_after.get_counter() == starting_counter - to_turns<int>(duration));
 }
 
@@ -137,7 +137,7 @@ TEST_CASE(
     CHECK_FALSE(g->do_turn());
 
     CHECK(calendar::turn == start_turn + duration);
-    CHECK_FALSE(static_cast<bool>(g->u.activity));
+    CHECK_FALSE(static_cast<bool>(::get_avatar().activity));
 }
 
 TEST_CASE(
@@ -148,8 +148,8 @@ TEST_CASE(
 
     SECTION("relevant vehicle") {
         expect_fixed_window_skip_blocked_by([] {
-            auto* veh =
-                g->m.add_vehicle(vproto_id("car"), g->u.bub_pos() + tripoint_east, 0_degrees, 0, 0);
+            auto* veh = ::get_player_map().add_vehicle(
+                vproto_id("car"), ::get_avatar().bub_pos() + tripoint_east, 0_degrees, 0, 0);
             REQUIRE(veh != nullptr);
             veh->is_following = true;
         });

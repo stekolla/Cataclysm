@@ -28,6 +28,7 @@
 #include "enums.h"
 #include "explosion_queue.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "item.h"
 #include "line.h"
 #include "map/map.h"
@@ -99,7 +100,7 @@ void drop_or_embed_projectile(dealt_projectile_attack& attack) {
 
     if (proj.has_effect(ammo_effect_SHATTER_SELF)) {
         // Drop the contents, not the thrown item
-        if (g->u.sees(pt)) { add_msg(_("The %s shatters!"), drop_item.tname()); }
+        if (::get_avatar().sees(pt)) { add_msg(_("The %s shatters!"), drop_item.tname()); }
 
         // copies the drop item to spill the contents
         drop_item.spill_contents(pt);
@@ -119,7 +120,7 @@ void drop_or_embed_projectile(dealt_projectile_attack& attack) {
 
     if (proj.has_effect(ammo_effect_BURST)) {
         // Drop the contents, not the thrown item
-        if (g->u.sees(pt)) { add_msg(_("The %s bursts!"), drop_item.tname()); }
+        if (::get_avatar().sees(pt)) { add_msg(_("The %s bursts!"), drop_item.tname()); }
 
         // copies the drop item to spill the contents
         drop_item.spill_contents(pt);
@@ -150,7 +151,7 @@ void drop_or_embed_projectile(dealt_projectile_attack& attack) {
 
     if (embed) {
         mon->add_item(std::move(drop));
-        if (g->u.sees(*mon)) {
+        if (::get_avatar().sees(*mon)) {
             add_msg(_("The %1$s embeds in %2$s!"), drop_item.tname(), mon->disp_name());
         }
     } else {
@@ -240,7 +241,7 @@ static void apply_net_tangle_aoe(const tripoint_bub_ms& center) {
     std::ranges::for_each(net_offsets, [&](const tripoint& offset) {
         const auto pt = center + offset;
         if (!here.inbounds(pt)) { return; }
-        if (Creature* cre = g->critter_at(pt, true)) {
+        if (Creature* cre = ::critter_at(pt, true)) {
             if (monster* mon = dynamic_cast<monster*>(cre)) { tie_monster_with_net(*mon); }
         }
     });
@@ -283,7 +284,7 @@ auto projectile_attack(
 
     double range = rl_dist(source, target_arg);
 
-    Creature* target_critter = g->critter_at(target_arg);
+    Creature* target_critter = ::critter_at(target_arg);
     map& here = get_map();
     const auto target_size =
         target_critter != nullptr
@@ -356,7 +357,7 @@ auto projectile_attack(
     // Unless the target was a wall, then we are aiming high enough to overshoot
     const bool no_overshoot =
         proj.has_effect(ammo_effect_NO_OVERSHOOT)
-        || (g->critter_at(target_arg) == nullptr && here.passable(target_arg));
+        || (::critter_at(target_arg) == nullptr && here.passable(target_arg));
 
     double extend_to_range = no_overshoot ? range : proj_arg.range;
 
@@ -511,7 +512,7 @@ auto projectile_attack(
             }
         }
 
-        Creature* critter = g->critter_at(tp);
+        Creature* critter = ::critter_at(tp);
         if (origin == critter) {
             // No hitting self with "weird" attacks.
             critter = nullptr;

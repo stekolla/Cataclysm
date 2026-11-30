@@ -7,6 +7,7 @@
 #include "debug.h"
 #include "enum_conversions.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "inventory.h"
 #include "item.h"
 #include "item_contents.h"
@@ -63,7 +64,7 @@ static std::unordered_map<int, mission> world_missions;
 auto mission::reserve_new(const mission_type_id& type, const character_id& npc_id) -> mission* {
     auto tmp = mission_type::get(type)->create(npc_id);
     if (npc_id.is_valid()) {
-        const npc* giver = g->find_npc(npc_id);
+        const npc* giver = ::find_npc(npc_id);
         if (giver != nullptr) { tmp.set_dimension(giver->get_dimension()); }
     }
     // TODO: Warn about overwrite?
@@ -119,7 +120,7 @@ void mission::on_creature_death(Creature& poor_dead_dude) {
             // The nemesis monster doesn't have a mission attached because it's an overmap horde.
             for (std::pair<const int, mission>& e : world_missions) {
                 mission& i = e.second;
-                if (i.type->goal == MGOAL_KILL_NEMESIS && g->u.getID() == i.player_id) {
+                if (i.type->goal == MGOAL_KILL_NEMESIS && ::get_avatar().getID() == i.player_id) {
                     i.step_complete(1);
                     return;
                 }
@@ -138,7 +139,7 @@ void mission::on_creature_death(Creature& poor_dead_dude) {
     npc* p = dynamic_cast<npc*>(&poor_dead_dude);
     if (p == nullptr) {
         // Must be the player
-        for (auto& miss : g->u.get_active_missions()) {
+        for (auto& miss : ::get_avatar().get_active_missions()) {
             // mission is free and can be reused
             miss->player_id = character_id();
         }
@@ -195,7 +196,7 @@ void mission::assign(avatar& u) {
     player_id = u.getID();
     u.on_mission_assignment(*this);
     if (status == mission_status::yet_to_start) {
-        const kill_tracker& kills = g->get_kill_tracker();
+        const kill_tracker& kills = ::get_kill_tracker();
         if (type->goal == MGOAL_KILL_MONSTER_TYPE && monster_type != mtype_id::NULL_ID()) {
             kill_count_to_reach = kills.kill_count(monster_type) + monster_kill_goal;
         } else if (type->goal == MGOAL_KILL_MONSTER_SPEC) {
@@ -217,7 +218,7 @@ void mission::assign(avatar& u) {
 
 void mission::fail() {
     status = mission_status::failure;
-    if (g->u.getID() == player_id) { g->u.on_mission_finished(*this); }
+    if (::get_avatar().getID() == player_id) { ::get_avatar().on_mission_finished(*this); }
 
     type->fail(this);
     cata::run_hooks("on_mission_end", [&](auto& params) {
@@ -228,7 +229,7 @@ void mission::fail() {
 
 void mission::set_target_to_mission_giver() {
     if (has_target() && !objective_destination) { objective_destination = target; }
-    const auto giver = g->find_npc(npc_id);
+    const auto giver = ::find_npc(npc_id);
     if (giver != nullptr) {
         target = giver->abs_omt_pos();
     } else {
@@ -258,7 +259,7 @@ void mission::step_complete(const int _step) {
 
 void mission::wrap_up() {
     if (!in_progress()) { return; }
-    auto& u = g->u;
+    auto& u = ::get_avatar();
     if (u.getID() != player_id) {
         // This is called from npctalk.cpp, the npc should only offer the option to wrap up mission
         // that have been assigned to the current player.
@@ -328,7 +329,7 @@ void mission::wrap_up() {
 auto mission::is_complete(const character_id& _npc_id) const -> bool {
     if (status == mission_status::success) { return true; }
 
-    auto& u = g->u;
+    auto& u = ::get_avatar();
     switch (type->goal) {
         case MGOAL_GO_TO: {
             const tripoint_abs_omt cur_pos = u.abs_omt_pos();
@@ -337,7 +338,7 @@ auto mission::is_complete(const character_id& _npc_id) const -> bool {
 
         case MGOAL_GO_TO_TYPE: {
             const auto cur_ter =
-                get_overmapbuffer(get_avatar().get_dimension()).ter(g->u.abs_omt_pos());
+                get_overmapbuffer(get_avatar().get_dimension()).ter(::get_avatar().abs_omt_pos());
             return is_ot_match(type->target_id.str(), cur_ter, ot_match_type::type);
         }
 
@@ -382,7 +383,7 @@ auto mission::is_complete(const character_id& _npc_id) const -> bool {
             });
 
         case MGOAL_RECRUIT_NPC: {
-            npc* p = g->find_npc(target_npc_id);
+            npc* p = ::find_npc(target_npc_id);
             return p != nullptr && p->is_player_ally();
         }
 
@@ -407,16 +408,16 @@ auto mission::is_complete(const character_id& _npc_id) const -> bool {
             return step >= 1;
 
         case MGOAL_KILL_MONSTER_TYPE:
-            return g->get_kill_tracker().kill_count(monster_type) >= kill_count_to_reach;
+            return ::get_kill_tracker().kill_count(monster_type) >= kill_count_to_reach;
 
         case MGOAL_KILL_MONSTER_SPEC:
-            return g->get_kill_tracker().kill_count(monster_species) >= kill_count_to_reach;
+            return ::get_kill_tracker().kill_count(monster_species) >= kill_count_to_reach;
 
         case MGOAL_CONDITION: {
             // For now, we only allow completing when talking to the mission originator.
             if (npc_id != _npc_id) { return false; }
 
-            npc* n = g->find_npc(_npc_id);
+            npc* n = ::find_npc(_npc_id);
             if (n == nullptr) { return false; }
 
             mission_goal_condition_context cc;
@@ -424,7 +425,7 @@ auto mission::is_complete(const character_id& _npc_id) const -> bool {
             cc.beta = n;
 
             for (auto& mission : n->chatbin.missions_assigned) {
-                if (mission->get_assigned_player_id() == g->u.getID()) {
+                if (mission->get_assigned_player_id() == ::get_avatar().getID()) {
                     cc.missions_assigned.push_back(mission);
                 }
             }

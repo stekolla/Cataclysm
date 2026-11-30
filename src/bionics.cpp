@@ -34,6 +34,7 @@
 #include "explosion.h"
 #include "flag.h"
 #include "game.h"
+#include "game/player_visibility.h"
 #include "generic_factory.h"
 #include "handle_liquid.h"
 #include "input.h"
@@ -708,7 +709,7 @@ bool Character::activate_bionic(bionic& bio, bool eff_only, bool* close_bionics_
         primary_weapon().invlet = '#';
         if (is_player() && bio.ammo_count > 0) {
             primary_weapon().ammo_set(bio.ammo_loaded, bio.ammo_count);
-            avatar_action::fire_wielded_weapon(g->u);
+            avatar_action::fire_wielded_weapon(::get_avatar());
         }
         clear_npc_ai_info_cache(npc_ai_info::ideal_weapon_value);
     } else if (bio.id == bio_ears && has_active_bionic(bio_earplugs)) {
@@ -731,7 +732,8 @@ bool Character::activate_bionic(bionic& bio, bool eff_only, bool* close_bionics_
         add_msg_activate();
         const w_point& weatherPoint = get_weather().get_precise();
         int humidity = get_local_humidity(
-            weatherPoint.humidity, get_weather().weather_id, g->is_sheltered(g->u.bub_pos()));
+            weatherPoint.humidity, get_weather().weather_id,
+            g->is_sheltered(::get_avatar().bub_pos()));
         // thirst units = 5 mL
         int water_available = std::lround(humidity * 3.0 / 100.0);
         if (water_available == 0) {
@@ -955,7 +957,8 @@ bool Character::activate_bionic(bionic& bio, bool eff_only, bool* close_bionics_
         mod_moves(-100);
     } else if (bio.id == bio_lockpick) {
         if (!is_avatar()) { return false; }
-        std::optional<tripoint_bub_ms> target = lockpick_activity_actor::select_location(g->u);
+        std::optional<tripoint_bub_ms> target = lockpick_activity_actor::select_location(
+            ::get_avatar());
         if (target.has_value()) {
             add_msg_activate();
             assign_activity(std::make_unique<player_activity>(lockpick_activity_actor::use_bionic(
@@ -993,7 +996,7 @@ bool Character::activate_bionic(bionic& bio, bool eff_only, bool* close_bionics_
         const oter_id& cur_om_ter = get_overmapbuffer(get_dimension()).ter(abs_omt_pos());
         /* cache g->get_temperature( player location ) since it is used twice. No reason to recalc
          */
-        const auto player_local_temp = weather.get_temperature(g->u.abs_pos());
+        const auto player_local_temp = weather.get_temperature(::get_avatar().abs_pos());
         /* windpower defined in internal velocity units (=.01 mph) */
         double windpower =
             100.0f
@@ -1003,7 +1006,8 @@ bool Character::activate_bionic(bionic& bio, bool eff_only, bool* close_bionics_
         add_msg_if_player(
             m_info, _("Relative Humidity: %s."),
             print_humidity(get_local_humidity(
-                weatherPoint.humidity, weather.weather_id, g->is_sheltered(g->u.bub_pos()))));
+                weatherPoint.humidity, weather.weather_id,
+                g->is_sheltered(::get_avatar().bub_pos()))));
         add_msg_if_player(
             m_info, _("Pressure: %s."), print_pressure(static_cast<int>(weatherPoint.pressure)));
         add_msg_if_player(
@@ -1152,7 +1156,7 @@ bool Character::activate_bionic(bionic& bio, bool eff_only, bool* close_bionics_
     } else if (bio.id == bio_probability_travel) {
         if (const std::optional<tripoint_bub_ms> pnt = choose_adjacent(
                 _("Tunnel in which direction?"))) {
-            if (g->m.impassable(*pnt)) {
+            if (::get_player_map().impassable(*pnt)) {
                 add_msg_activate();
                 g->phasing_move(*pnt);
             } else {
@@ -1229,7 +1233,7 @@ bool Character::deactivate_bionic(bionic& bio, bool eff_only) {
     if (bio.info().has_flag(flag_BIONIC_WEAPON)) {
         if (primary_weapon().typeId() == bio.info().fake_item) {
             add_msg_if_player(_("You withdraw your %s."), primary_weapon().tname());
-            if (g->u.sees(bub_pos())) {
+            if (::get_avatar().sees(bub_pos())) {
                 add_msg_if_npc(m_info, _("<npcname> withdraws their %s."), primary_weapon().tname());
             }
             bio.ammo_loaded =
@@ -1366,7 +1370,7 @@ bool Character::burn_fuel(bionic& bio, bool start) {
                         mod_power_level(power_gain);
                     } else if (is_perpetual_fuel) {
                         if (fuel == fuel_type_sun_light) {
-                            if (g->is_in_sunlight(bub_pos())) {
+                            if (::is_in_player_map_sunlight(bub_pos())) {
                                 const weather_type_id& wtype = current_weather(abs_pos());
                                 const float tick_sunlight =
                                     incident_sunlight(wtype, calendar::turn);
@@ -1726,7 +1730,7 @@ void Character::process_bionic(bionic& bio) {
         }
         if (!fuel_available.empty()
             && get_power_level() <= start_threshold * get_max_power_level()) {
-            g->u.activate_bionic(bio);
+            ::get_avatar().activate_bionic(bio);
         } else if (get_power_level() <= start_threshold * get_max_power_level()
                    && action_time_scale::once_every_this_tick(1_hours)) {
             add_msg_player_or_npc(
@@ -1903,7 +1907,8 @@ void Character::process_bionic(bionic& bio) {
         if (action_time_scale::once_every_this_tick(5_minutes)) {
             const w_point& weatherPoint = get_weather().get_precise();
             int humidity = get_local_humidity(
-                weatherPoint.humidity, get_weather().weather_id, g->is_sheltered(g->u.bub_pos()));
+                weatherPoint.humidity, get_weather().weather_id,
+                g->is_sheltered(::get_avatar().bub_pos()));
             // in thirst units = 5 mL water
             int water_available = std::lround(humidity * 3.0 / 100.0);
             // At 50% relative humidity or more, the player will draw 10 mL
@@ -2114,7 +2119,7 @@ auto bionic_surgery::assess(Character& installer, const procedure& operation) ->
          .qualifications = qualifications},
         operation, installer.env_surgery_bonus(1) + installer.get_effect_int(effect_assisted));
     const auto debug =
-        g->u.has_trait(trait_DEBUG_BIONICS) || installer.has_trait(trait_DEBUG_BIONICS);
+        ::get_avatar().has_trait(trait_DEBUG_BIONICS) || installer.has_trait(trait_DEBUG_BIONICS);
     return {
         .operation = operation,
         .skill = skill,
@@ -2204,13 +2209,13 @@ auto Character::can_uninstall_bionic(const bionic_id& id, const bionic_surgery::
         return false;
     }
     if ((id == bio_reactor || id == bio_advreactor)
-        && !g->u.query_yn(
+        && !::get_avatar().query_yn(
             _("WARNING: Removing a reactor may leave radioactive material!  Remove anyway?"))) {
         return false;
     }
     return surgery.chance == 100
-             ? g->u.query_yn(_("Are you sure you wish to uninstall the selected bionic?"))
-             : g->u.query_yn(
+             ? ::get_avatar().query_yn(_("Are you sure you wish to uninstall the selected bionic?"))
+             : ::get_avatar().query_yn(
                    _("WARNING: %i percent chance of failed removal, possibly with injury.  Continue anyway?"),
                    100 - surgery.chance);
 }
@@ -2245,7 +2250,7 @@ auto Character::perform_uninstall(
     const bionic_id& bid, int success, const bionic_surgery::assessment& surgery) -> void {
     map& here = get_map();
     if (success > 0) {
-        g->events().send<event_type::removes_cbm>(getID(), bid);
+        ::get_event_bus().send<event_type::removes_cbm>(getID(), bid);
 
         // until bionics can be flagged as non-removable
         add_msg_player_or_npc(
@@ -2265,16 +2270,16 @@ auto Character::perform_uninstall(
         }
         here.add_item(bub_pos(), std::move(cbm));
     } else {
-        g->events().send<event_type::fails_to_remove_cbm>(getID(), bid);
+        ::get_event_bus().send<event_type::fails_to_remove_cbm>(getID(), bid);
         bionics_uninstall_failure(success, surgery);
     }
-    here.invalidate_map_cache(g->get_levz());
+    here.invalidate_map_cache(::get_avatar().abs_pos().z());
 }
 
 bool Character::uninstall_bionic(
     const bionic& target_cbm, monster& installer, Character& patient, float adjusted_skill) {
     if (installer.ammo[itype_anesthetic] <= 0) {
-        if (g->u.sees(installer)) {
+        if (::get_avatar().sees(installer)) {
             add_msg(_("The %s's anesthesia kit looks empty."), installer.name());
         }
         return false;
@@ -2284,7 +2289,7 @@ bool Character::uninstall_bionic(
     int difficulty = itemtype.is_valid() ? itemtype->bionic->difficulty : BIONIC_NOITEM_DIFFICULTY;
     const auto ratio = 4.0 * (difficulty + 2) / adjusted_skill;
     const auto chance =
-        g->u.has_trait(trait_DEBUG_BIONICS)
+        ::get_avatar().has_trait(trait_DEBUG_BIONICS)
             ? 100
             : static_cast<int>(100.0 / (1.0 + std::pow(ratio, 1.5)));
     const auto success = bionic_surgery::roll_margin(chance, rng(1, 100));
@@ -2299,7 +2304,7 @@ bool Character::uninstall_bionic(
         add_msg(
             m_bad,
             _("You feel a tiny pricking sensation in your right arm, and lose all sensation before abruptly blacking out."));
-    } else if (g->u.sees(installer)) {
+    } else if (::get_avatar().sees(installer)) {
         add_msg(
             m_bad,
             _("The %1$s gently inserts a syringe into %2$s's arm and starts injecting something while holding them down."),
@@ -2313,7 +2318,7 @@ bool Character::uninstall_bionic(
 
     if (patient.is_player()) {
         add_msg(_("You fall asleep and %1$s starts operating."), installer.disp_name());
-    } else if (g->u.sees(patient)) {
+    } else if (::get_avatar().sees(patient)) {
         add_msg(_("%1$s falls asleep and %2$s starts operating."), patient.disp_name(),
                 installer.disp_name());
     }
@@ -2323,7 +2328,7 @@ bool Character::uninstall_bionic(
         if (patient.is_player()) {
             add_msg(m_neutral, _("Your parts are jiggled back into their familiar places."));
             add_msg(m_mixed, _("Successfully removed %s."), target_cbm.info().name);
-        } else if (patient.is_npc() && g->u.sees(patient)) {
+        } else if (patient.is_npc() && ::get_avatar().sees(patient)) {
             add_msg(m_neutral, _("%s's parts are jiggled back into their familiar places."),
                     patient.disp_name());
             add_msg(m_mixed, _("Successfully removed %s."), target_cbm.info().name);
@@ -2380,7 +2385,7 @@ auto Character::can_install_bionics(const itype& type, const bionic_surgery::ass
     }
 
     if (!conflicting_muts.empty()
-        && !g->u.query_yn(
+        && !::get_avatar().query_yn(
             _("Installing this bionic will remove the conflicting traits: %s.  Continue anyway?"),
             enumerate_as_string(conflicting_muts))) {
         return false;
@@ -2401,8 +2406,8 @@ auto Character::can_install_bionics(const itype& type, const bionic_surgery::ass
     }
 
     return surgery.chance == 100
-             ? g->u.query_yn(_("Are you sure you wish to install the selected bionic?"))
-             : g->u.query_yn(
+             ? ::get_avatar().query_yn(_("Are you sure you wish to install the selected bionic?"))
+             : ::get_avatar().query_yn(
                    _("WARNING: There is a %i percent chance of complications, such as damage or faulty installation!  Continue anyway?"),
                    100 - surgery.chance);
 }
@@ -2454,7 +2459,7 @@ auto Character::install_bionics(
 auto Character::perform_install(
     const bionic_id& bid, int success, const bionic_surgery::assessment& surgery) -> void {
     const auto& upbid = bid->upgraded_bionic;
-    g->events().send<event_type::installs_cbm>(getID(), bid);
+    ::get_event_bus().send<event_type::installs_cbm>(getID(), bid);
     if (upbid != bionic_id("")) {
         remove_bionic(upbid);
         //~ %1$s - name of the bionic to be upgraded (inferior), %2$s - name of the upgraded bionic
@@ -2473,11 +2478,11 @@ auto Character::perform_install(
         if (has_trait(tid)) { remove_mutation(tid); }
     }
     if (success <= 0) {
-        g->events().send<event_type::fails_to_install_cbm>(getID(), bid);
+        ::get_event_bus().send<event_type::fails_to_install_cbm>(getID(), bid);
 
         bionics_install_failure(success, surgery);
     }
-    get_map().invalidate_map_cache(g->get_levz());
+    get_map().invalidate_map_cache(::get_avatar().abs_pos().z());
 }
 
 void Character::do_damage_for_bionic_failure(int min_damage, int max_damage) {
@@ -2556,7 +2561,7 @@ auto Character::bionics_install_failure(int margin, const bionic_surgery::assess
                         set_max_power_level(units::from_kilojoule(0));
                     }
                     if (is_player()) {
-                        g->memorial().add(
+                        ::get_memorial_logger().add(
                             pgettext("memorial_male", "Lost %d units of power capacity."),
                             pgettext("memorial_female", "Lost %d units of power capacity."),
                             units::to_kilojoule(old_power - get_max_power_level()));
@@ -2570,7 +2575,7 @@ auto Character::bionics_install_failure(int margin, const bionic_surgery::assess
             } else {
                 const bionic_id& id = random_entry(valid);
                 add_bionic(id);
-                g->events().send<event_type::installs_faulty_cbm>(getID(), id);
+                ::get_event_bus().send<event_type::installs_faulty_cbm>(getID(), id);
                 add_msg(
                     m_bad,
                     _("Complication in installation caused a malfunction - %s.  Uninstall it to clear the malfunction."),

@@ -7,6 +7,7 @@
 #    include "debug.h"
 #    include "effect.h"
 #    include "game.h"
+#    include "game/creature_iteration.h"
 #    include "game_constants.h"
 #    include "gpu_platform.h"
 #    include "item.h"
@@ -1738,14 +1739,14 @@ auto add_character_sources(source_accumulator& acc) -> void {
     };
 
     add_char(get_player_character());
-    for (npc const& guy : g->all_npcs()) { add_char(guy); }
+    for (npc const& guy : ::creature_iteration::all_npcs()) { add_char(guy); }
 }
 
 auto add_monster_sources(source_accumulator& acc) -> void {
     ZoneScopedN("gpu_lm_collect_monster_sources");
     static const efftype_id effect_onfire("onfire");
 
-    for (monster const& critter : g->all_monsters()) {
+    for (monster const& critter : ::creature_iteration::all_monsters()) {
         if (critter.is_hallucination()) { continue; }
         auto const& pos = critter.bub_pos();
         if (!acc.m.inbounds(pos)) { continue; }

@@ -14,6 +14,9 @@
 #include "debug.h"
 #include "effect.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
+#include "game/player_visibility.h"
 #include "game_constants.h"
 #include "init.h"
 #include "int_id.h"
@@ -163,29 +166,35 @@ bool monster::is_immune_field(const field_type_id& fid) const {
 }
 
 bool monster::will_move_to(const tripoint_bub_ms& p) const {
-    if (g->m.impassable(p)) {
+    if (::get_player_map().impassable(p)) {
         auto above_p = p + tripoint_above;
         if (digging()) {
-            if (!g->m.has_flag("BURROWABLE", p)) { return false; }
-        } else if (!(can_climb() && g->m.has_flag("CLIMBABLE", p)
-                     && !g->m.has_floor_or_support(above_p))) {
+            if (!::get_player_map().has_flag("BURROWABLE", p)) { return false; }
+        } else if (!(can_climb() && ::get_player_map().has_flag("CLIMBABLE", p)
+                     && !::get_player_map().has_floor_or_support(above_p))) {
             return false;
         }
     }
 
-    if ((!can_submerge() && !flies()) && g->m.has_flag(TFLAG_DEEP_WATER, p)) { return false; }
-
-    if (digs() && !g->m.ter(p)->is_diggable() && !g->m.has_flag("BURROWABLE", p)) { return false; }
-
-    if (has_flag(MF_AQUATIC)
-        && (!g->m.has_flag("SWIMMABLE", p)
-            || g->m.veh_at(p).part_with_feature("BOARDABLE", true))) {
+    if ((!can_submerge() && !flies()) && ::get_player_map().has_flag(TFLAG_DEEP_WATER, p)) {
         return false;
     }
 
-    if (has_flag(MF_SUNDEATH) && g->is_in_sunlight(p)) { return false; }
+    if (digs() && !::get_player_map().ter(p)->is_diggable()
+        && !::get_player_map().has_flag("BURROWABLE", p)) {
+        return false;
+    }
 
-    if (get_size() > creature_size::medium && g->m.has_flag_ter(TFLAG_SMALL_PASSAGE, p)) {
+    if (has_flag(MF_AQUATIC)
+        && (!::get_player_map().has_flag("SWIMMABLE", p)
+            || ::get_player_map().veh_at(p).part_with_feature("BOARDABLE", true))) {
+        return false;
+    }
+
+    if (has_flag(MF_SUNDEATH) && ::is_in_player_map_sunlight(p)) { return false; }
+
+    if (get_size() > creature_size::medium
+        && ::get_player_map().has_flag_ter(TFLAG_SMALL_PASSAGE, p)) {
         return false; // if a large critter, can't move through tight passages
     }
 
@@ -210,14 +219,14 @@ bool monster::will_move_to(const tripoint_bub_ms& p) const {
     // technically this will shortcut in evaluation from fire or fall
     // before hitting simple or complex but this is more explicit
     if (avoid_fire || avoid_fall || avoid_simple || avoid_complex) {
-        const ter_id target = g->m.ter(p);
+        const ter_id target = ::get_player_map().ter(p);
 
         // Don't enter lava if we have any concept of heat being bad
         if (avoid_fire && target == t_lava) { return false; }
 
         if (avoid_fall) {
             // Don't throw ourselves off cliffs if we have a concept of falling
-            if (!g->m.has_floor(p) && !flies()) { return false; }
+            if (!::get_player_map().has_floor(p) && !flies()) { return false; }
 
             // Don't enter open pits ever unless tiny, can fly or climb well
             if (!(type->size == creature_size::tiny || can_climb())
@@ -227,23 +236,23 @@ bool monster::will_move_to(const tripoint_bub_ms& p) const {
         }
 
         // Some things are only avoided if we're not attacking
-        if (attitude(&g->u) != MATT_ATTACK) {
+        if (attitude(&::get_avatar()) != MATT_ATTACK) {
             // Sharp terrain is ignored while attacking
-            if (avoid_simple && g->m.has_flag("SHARP", p)
+            if (avoid_simple && ::get_player_map().has_flag("SHARP", p)
                 && !(type->size == creature_size::tiny || flies())) {
                 return false;
             }
         }
 
-        const field& target_field = g->m.field_at(p);
+        const field& target_field = ::get_player_map().field_at(p);
 
         // Higher awareness is needed for identifying these as threats.
         if (avoid_complex) {
-            const trap& target_trap = g->m.tr_at(p);
+            const trap& target_trap = ::get_player_map().tr_at(p);
             // Don't enter any dangerous fields
             if (is_dangerous_fields(target_field)) { return false; }
             // Don't step on any traps (if we can see)
-            if (has_flag(MF_SEES) && !target_trap.is_benign() && g->m.has_floor(p)) {
+            if (has_flag(MF_SEES) && !target_trap.is_benign() && ::get_player_map().has_floor(p)) {
                 return false;
             }
         }
@@ -371,7 +380,7 @@ monster_plan_t monster::compute_plan(const monster::compute_plan_context& ctx) c
                 if (mp != nullptr && !mp->is_dead()) { fn(*mp); }
             }
         } else {
-            for (monster& tmp : g->all_monsters()) {
+            for (monster& tmp : ::creature_iteration::all_monsters()) {
                 if (!tmp.is_dead()) { fn(tmp); }
             }
         }
@@ -382,7 +391,7 @@ monster_plan_t monster::compute_plan(const monster::compute_plan_context& ctx) c
                 if (np != nullptr && !np->is_dead()) { fn(*np); }
             }
         } else {
-            for (npc& who : g->all_npcs()) {
+            for (npc& who : ::creature_iteration::all_npcs()) {
                 if (!who.is_dead()) { fn(who); }
             }
         }
@@ -440,11 +449,11 @@ monster_plan_t monster::compute_plan(const monster::compute_plan_context& ctx) c
     {
         ZoneScopedN("cp_initial_target");
         if (local_friendly == 0 && !waiting) {
-            const float player_dist = rate_target(g->u, dist, smart_planning);
+            const float player_dist = rate_target(::get_avatar(), dist, smart_planning);
             if (player_dist < FLT_MAX) {
                 dist = player_dist;
-                fleeing = fleeing || is_fleeing(g->u);
-                target = &g->u;
+                fleeing = fleeing || is_fleeing(::get_avatar());
+                target = &::get_avatar();
                 if (dist <= 5) {
                     if (has_flag(MF_FACTION_MEMORY)) {
                         result.faction_angers.push_back(
@@ -490,7 +499,7 @@ monster_plan_t monster::compute_plan(const monster::compute_plan_context& ctx) c
                         if (type->baby_monster == tmp.type->id) {
                             // Mirrors original plan(): dist is updated so subsequent
                             // target selection uses the baby-player distance.
-                            dist = tmp.rate_target(g->u, dist, smart_planning);
+                            dist = tmp.rate_target(::get_avatar(), dist, smart_planning);
                             if (dist <= 3) {
                                 if (has_flag(MF_FACTION_MEMORY)) {
                                     result.faction_angers.push_back(
@@ -509,7 +518,7 @@ monster_plan_t monster::compute_plan(const monster::compute_plan_context& ctx) c
                         if (type->baby_monster == tmp.type->id) {
                             // Mirrors original plan(): dist is updated so subsequent
                             // target selection uses the baby-player distance.
-                            dist = tmp.rate_target(g->u, dist, smart_planning);
+                            dist = tmp.rate_target(::get_avatar(), dist, smart_planning);
                             if (dist <= 3) {
                                 if (has_flag(MF_FACTION_MEMORY)) {
                                     result.faction_angers.push_back(
@@ -732,7 +741,7 @@ monster_plan_t monster::compute_plan(const monster::compute_plan_context& ctx) c
     if (type->has_special_attack("OPERATE")) {
         if (has_effect(effect_operating)) {
             local_friendly = 100;
-            for (auto critter : g->m.get_creatures_in_radius(bub_pos(), 6)) {
+            for (auto critter : ::get_player_map().get_creatures_in_radius(bub_pos(), 6)) {
                 monster* mon = dynamic_cast<monster*>(critter);
                 if (mon != nullptr && mon->type->in_species(ZOMBIE)) {
                     local_anger = 100;
@@ -750,9 +759,11 @@ monster_plan_t monster::compute_plan(const monster::compute_plan_context& ctx) c
             bool found_path_to_couch = false;
             auto tmp_far(bub_pos() + point_rel_ms(12, 12));
             tripoint_bub_ms couch_loc;
-            for (const auto& couch_pos : g->m.find_furnitures_or_vparts_with_flag_in_radius(
+            for (const auto& couch_pos :
+                 ::get_player_map().find_furnitures_or_vparts_with_flag_in_radius(
                      bub_pos(), 10, flag_AUTODOC_COUCH)) {
-                if (g->m.clear_path(bub_pos(), tripoint_bub_ms(couch_pos), 10, 0, 100)) {
+                if (::get_player_map()
+                        .clear_path(bub_pos(), tripoint_bub_ms(couch_pos), 10, 0, 100)) {
                     if (rl_dist(bub_pos(), tripoint_bub_ms(couch_pos))
                         < rl_dist(bub_pos(), tmp_far)) {
                         tmp_far = tripoint_bub_ms(couch_pos);
@@ -821,12 +832,13 @@ monster_plan_t monster::compute_plan(const monster::compute_plan_context& ctx) c
         }
     } else if (local_friendly > 0 && one_in(3)) {
         local_friendly--;
-    } else if (local_friendly < 0 && !terrain_los_cache_blocks_current_positions(*this, g->u)
-               && sees(g->u)) {
+    } else if (
+        local_friendly < 0 && !terrain_los_cache_blocks_current_positions(*this, ::get_avatar())
+        && sees(::get_avatar())) {
         const auto allow_follow_player = local_goal == bub_pos();
         if (allow_follow_player && !has_flag(MF_PET_WONT_FOLLOW)) {
-            if (rl_dist(bub_pos(), g->u.bub_pos()) > 2) {
-                local_goal = g->u.bub_pos();
+            if (rl_dist(bub_pos(), ::get_avatar().bub_pos()) > 2) {
+                local_goal = ::get_avatar().bub_pos();
                 local_goal_kind = monster_plan_goal_kind::none;
             } else {
                 local_goal = bub_pos(); // unset_dest
@@ -836,7 +848,7 @@ monster_plan_t monster::compute_plan(const monster::compute_plan_context& ctx) c
             local_goal = bub_pos(); // unset_dest
             local_goal_kind = monster_plan_goal_kind::none;
         }
-        const auto& u = g->u;
+        const auto& u = ::get_avatar();
         const int distance_from_friend = rl_dist(bub_pos(), u.bub_pos());
         if (distance_from_friend < 12) {
             const bool is_bonded = bonded_character_id == u.getID();
@@ -855,14 +867,14 @@ monster_plan_t monster::compute_plan(const monster::compute_plan_context& ctx) c
     }
 
     if (has_effect(effect_led_by_leash) && local_friendly != 0) {
-        if (target != nullptr && rl_dist(g->u.bub_pos(), target->bub_pos()) < 2
-            && target->attitude_to(g->u) == Attitude::A_HOSTILE && !fleeing) {
-            if (rl_dist(bub_pos(), g->u.bub_pos()) > 5) {
-                local_goal = g->u.bub_pos();
+        if (target != nullptr && rl_dist(::get_avatar().bub_pos(), target->bub_pos()) < 2
+            && target->attitude_to(::get_avatar()) == Attitude::A_HOSTILE && !fleeing) {
+            if (rl_dist(bub_pos(), ::get_avatar().bub_pos()) > 5) {
+                local_goal = ::get_avatar().bub_pos();
                 local_goal_kind = monster_plan_goal_kind::none;
             }
-        } else if (rl_dist(bub_pos(), g->u.bub_pos()) > 1) {
-            local_goal = g->u.bub_pos();
+        } else if (rl_dist(bub_pos(), ::get_avatar().bub_pos()) > 1) {
+            local_goal = ::get_avatar().bub_pos();
             local_goal_kind = monster_plan_goal_kind::none;
         } else {
             local_goal = bub_pos(); // unset_dest
@@ -939,14 +951,15 @@ static float get_stagger_adjust(
  * water, it's liquid, the monster can drown, and there is no boardable vehicle part present.
  */
 bool monster::is_aquatic_danger(const tripoint_bub_ms& at_pos) {
-    return g->m.has_flag_ter(TFLAG_DEEP_WATER, at_pos) && g->m.has_flag(flag_LIQUID, at_pos)
-        && can_drown() && !g->m.veh_at(at_pos).part_with_feature("BOARDABLE", false);
+    return ::get_player_map().has_flag_ter(TFLAG_DEEP_WATER, at_pos)
+        && ::get_player_map().has_flag(flag_LIQUID, at_pos) && can_drown()
+        && !::get_player_map().veh_at(at_pos).part_with_feature("BOARDABLE", false);
 }
 
 bool monster::die_if_drowning(const tripoint_bub_ms& at_pos, const int chance) {
     if (is_aquatic_danger(at_pos) && one_in(chance)) {
         die(nullptr);
-        if (g->u.sees(at_pos)) { add_msg(_("The %s drowns!"), name()); }
+        if (::get_avatar().sees(at_pos)) { add_msg(_("The %s drowns!"), name()); }
         return true;
     }
     return false;
@@ -1010,7 +1023,7 @@ monster_action_t monster::decide_action() const {
 
     // Vehicle harness / pet-in-moving-vehicle checks (reads only).
     // execute_action() handles the remove_effect(effect_harnessed) write.
-    const auto vp = g->m.veh_at(pos);
+    const auto vp = ::get_player_map().veh_at(pos);
     if (vp && vp->vehicle().is_moving() && vp->vehicle().get_pet(vp->part_index())) {
         action.kind = monster_action_kind::idle;
         action.move_cost = moves;
@@ -1044,7 +1057,7 @@ monster_action_t monster::decide_action() const {
     // (5) Destination determination — reads only.
     //     Path trimming (erase of front==pos() elements), path.clear(),
     //     repath_requested flag, and actual A* are all deferred to execute_action.
-    const auto& here = g->m;
+    const auto& here = ::get_player_map();
     auto destination = pos;
 
     {
@@ -1173,8 +1186,8 @@ monster_action_t monster::decide_action() const {
                     && pos.y() / (SEEY * 2) == candidate.y() / (SEEY * 2)) {
                     const auto& upper = candidate.z() > pos.z() ? candidate : pos;
                     const auto& lower = candidate.z() > pos.z() ? pos : candidate;
-                    if (g->m.has_flag(TFLAG_GOES_DOWN, upper)
-                        && g->m.has_flag(TFLAG_GOES_UP, lower)) {
+                    if (::get_player_map().has_flag(TFLAG_GOES_DOWN, upper)
+                        && ::get_player_map().has_flag(TFLAG_GOES_UP, lower)) {
                         can_z_move = true;
                     }
                 }
@@ -1186,7 +1199,7 @@ monster_action_t monster::decide_action() const {
 
             auto bad_choice = false;
 
-            const auto* critter_here = g->critter_at(candidate, hallucination);
+            const auto* critter_here = ::critter_at(candidate, hallucination);
             if (critter_here != nullptr) {
                 const auto att = attitude_to(*critter_here);
                 if (att == Attitude::A_HOSTILE) {
@@ -1218,8 +1231,7 @@ monster_action_t monster::decide_action() const {
                 if (wandering && destination == wander_pos) { continue; }
                 const auto estimate = here.bash_rating(bash_estimate(candidate), candidate);
                 bool enemy_above = false;
-                const auto* critter_above =
-                    g->critter_at(candidate + tripoint_above, hallucination);
+                const auto* critter_above = ::critter_at(candidate + tripoint_above, hallucination);
                 if (here.inbounds_z(candidate.z() + 1) && critter_above != nullptr) {
                     const auto att = attitude_to(*critter_above);
                     if (att == Attitude::A_HOSTILE && sees(candidate + tripoint_above)) {
@@ -1256,7 +1268,7 @@ monster_action_t monster::decide_action() const {
             // Re-use action.target if set by the hostile-break in the candidate loop —
             // avoids a redundant critter_at lookup for the attack case.
             const auto* critter_here =
-                action.target != nullptr ? action.target : g->critter_at(next_step, hallucination);
+                action.target != nullptr ? action.target : ::critter_at(next_step, hallucination);
             if (!pacified && critter_here != nullptr
                 && attitude_to(*critter_here) == Attitude::A_HOSTILE) {
                 action.kind = monster_action_kind::attack;
@@ -1305,7 +1317,7 @@ void monster::execute_action(const monster_action_t& action) {
 
     // Pre-move mutations (behavior oracle, special attacks, floor, drowning,
     // move_effects) that happen before the movement execution.
-    map& here = g->m;
+    map& here = ::get_player_map();
 
     std::string beh_action;
     {
@@ -1318,13 +1330,13 @@ void monster::execute_action(const monster_action_t& action) {
     // The monster can consume objects it stands on.
     if (beh_action == "consume_items" && (!has_effect(effect_mon_mitosis) || hp < type->hp * 3)) {
         ZoneScopedN("mon_execute_consume_items");
-        if (g->u.sees(*this)) {
+        if (::get_avatar().sees(*this)) {
             add_msg(
                 _("The %s flows around the objects on the floor and they are quickly dissolved!"),
                 name());
         }
         static const auto volume_per_hp = 250_ml;
-        for (auto& elem : g->m.i_at(bub_pos())) {
+        for (auto& elem : ::get_player_map().i_at(bub_pos())) {
             hp += elem->volume() / volume_per_hp;
             if (has_flag(MF_ABSORBS_SPLITS) && !has_effect(effect_mon_mitosis)) {
                 while (hp / 2 > type->hp) {
@@ -1336,11 +1348,11 @@ void monster::execute_action(const monster_action_t& action) {
                     spawn->hp *= 0.75;
                     spawn->add_effect(effect_mon_mitosis, 1_minutes);
                     spawn->make_ally(*this);
-                    if (g->u.sees(*this)) { add_msg(_("The %s splits in two!"), name()); }
+                    if (::get_avatar().sees(*this)) { add_msg(_("The %s splits in two!"), name()); }
                 }
             }
         }
-        g->m.i_clear(bub_pos());
+        ::get_player_map().i_clear(bub_pos());
     }
 
     // Record position before moving (for dragging update at end).
@@ -1400,9 +1412,9 @@ void monster::execute_action(const monster_action_t& action) {
     }
 
     // Floor / drowning / moves-negative guards.
-    if (!flies() && g->m.has_flag(TFLAG_NO_FLOOR, bub_pos())) {
+    if (!flies() && ::get_player_map().has_flag(TFLAG_NO_FLOOR, bub_pos())) {
         ZoneScopedN("mon_execute_floor_trap");
-        g->m.creature_on_trap(*this, false);
+        ::get_player_map().creature_on_trap(*this, false);
         if (is_dead()) { return; }
     }
 
@@ -1434,7 +1446,7 @@ void monster::execute_action(const monster_action_t& action) {
         resolved_action.stagger_adjust =
             get_stagger_adjust(bub_pos().raw(), dest.raw(), dest.raw());
 
-        const Creature* critter_here = g->critter_at(dest, is_hallucination());
+        const Creature* critter_here = ::critter_at(dest, is_hallucination());
         if (!pacified && critter_here != nullptr
             && attitude_to(*critter_here) == Attitude::A_HOSTILE) {
             resolved_action.kind = monster_action_kind::attack;
@@ -1464,7 +1476,8 @@ void monster::execute_action(const monster_action_t& action) {
         if (get_option<bool>("USE_LEGACY_PATHFINDING")) {
             ZoneScopedN("mon_execute_route_legacy");
             auto pf_settings = get_legacy_pathfinding_settings();
-            maybe_new_path = g->m.route(bub_pos(), goal, pf_settings, get_legacy_path_avoid());
+            maybe_new_path =
+                ::get_player_map().route(bub_pos(), goal, pf_settings, get_legacy_path_avoid());
         } else {
             ZoneScopedN("mon_execute_route_pf");
             auto pair = get_pathfinding_pair();
@@ -1513,7 +1526,7 @@ void monster::execute_action(const monster_action_t& action) {
 
     // Vehicle harness handling (including the remove_effect write).
     {
-        const auto vp2 = g->m.veh_at(bub_pos());
+        const auto vp2 = ::get_player_map().veh_at(bub_pos());
         const bool harness_part = static_cast<bool>(vp2.part_with_feature("ANIMAL_CTRL", true));
         if (vp2 && vp2->vehicle().is_moving() && vp2->vehicle().get_pet(vp2->part_index())) {
             moves = 0;
@@ -1626,7 +1639,7 @@ void monster::execute_action(const monster_action_t& action) {
             remove_effect(effect_dragging);
         } else {
             const auto drag_to_bub = abs_to_bub(drag_to);
-            if (drag_to_bub != bub_pos() && g->critter_at(drag_to_bub) == nullptr) {
+            if (drag_to_bub != bub_pos() && ::critter_at(drag_to_bub) == nullptr) {
                 dragged_foe->setpos(drag_to);
             }
         }
@@ -1634,7 +1647,7 @@ void monster::execute_action(const monster_action_t& action) {
 
     // Leash check.
     if (has_effect(effect_led_by_leash)) {
-        if (rl_dist(bub_pos(), g->u.bub_pos()) > 8) {
+        if (rl_dist(bub_pos(), ::get_avatar().bub_pos()) > 8) {
             remove_effect(effect_led_by_leash);
             add_msg(m_info, _("You lose hold of a leash."));
         }
@@ -1673,7 +1686,7 @@ player* monster::find_dragged_foe() {
     // Dragged critters may die or otherwise become invalid, which is why we look
     // them up each time. Luckily, monsters dragging critters is relatively rare,
     // so this check should happen infrequently.
-    player* dragged_foe = g->critter_by_id<player>(dragged_foe_id);
+    player* dragged_foe = ::critter_by_id<player>(dragged_foe_id);
 
     if (dragged_foe == nullptr) {
         // Target no longer valid.
@@ -1692,10 +1705,11 @@ void monster::nursebot_operate(player* dragged_foe) {
     // Nothing to do if they can't operate, or they don't think they're dragging.
     if (!(type->has_special_attack("OPERATE") && has_effect(effect_dragging))) { return; }
 
-    if (rl_dist(bub_pos(), goal) == 1 && !g->m.has_flag_furn_or_vpart(flag_AUTODOC_COUCH, goal)
+    if (rl_dist(bub_pos(), goal) == 1
+        && !::get_player_map().has_flag_furn_or_vpart(flag_AUTODOC_COUCH, goal)
         && !has_effect(effect_operating)) {
         if (dragged_foe->has_effect(effect_grabbed) && !has_effect(effect_countdown)
-            && (g->critter_at(goal) == nullptr || g->critter_at(goal) == dragged_foe)) {
+            && (::critter_at(goal) == nullptr || ::critter_at(goal) == dragged_foe)) {
             add_msg(m_bad, _("The %1$s slowly but firmly puts %2$s down onto the autodoc couch."),
                     name(), dragged_foe->disp_name());
 
@@ -1704,7 +1718,7 @@ void monster::nursebot_operate(player* dragged_foe) {
             // There's still time to get away
             add_effect(effect_countdown, 2_turns);
             add_msg(m_bad, _("The %s produces a syringe full of some translucent liquid."), name());
-        } else if (g->critter_at(goal) != nullptr && has_effect(effect_dragging)) {
+        } else if (::critter_at(goal) != nullptr && has_effect(effect_dragging)) {
             sound_event se;
             se.origin = bub_pos();
             se.volume = 60;
@@ -1732,7 +1746,7 @@ void monster::nursebot_operate(player* dragged_foe) {
                     min(static_cast<float>(40),
                         static_cast<float>(77) - static_cast<float>(77) / static_cast<float>(10.0));
 
-            g->u.uninstall_bionic(target_cbm, *this, *dragged_foe, adjusted_skill);
+            ::get_avatar().uninstall_bionic(target_cbm, *this, *dragged_foe, adjusted_skill);
 
             dragged_foe->remove_effect(effect_grabbed);
             remove_effect(effect_dragging);
@@ -1793,10 +1807,12 @@ void monster::footsteps(const tripoint_bub_ms& p) {
 
 tripoint_bub_ms monster::scent_move() const {
     const auto pos = bub_pos();
-    const auto& here = g->m;
+    const auto& here = ::get_player_map();
 
     // TODO: Remove when scentmap is 3D
-    if (std::abs(pos.z() - g->get_levz()) > SCENT_MAP_Z_REACH) { return {-1, -1, INT_MIN}; }
+    if (std::abs(pos.z() - ::get_avatar().abs_pos().z()) > SCENT_MAP_Z_REACH) {
+        return {-1, -1, INT_MIN};
+    }
 
     const auto& tracked_scents = type->scents_tracked;
     const auto& ignored_scents = type->scents_ignored;
@@ -1812,7 +1828,7 @@ tripoint_bub_ms monster::scent_move() const {
     const auto current_smell = g->scent.get(pos);
     if (current_smell <= 0) { return next; }
 
-    const auto fleeing = is_fleeing(g->u);
+    const auto fleeing = is_fleeing(::get_avatar());
     if (fleeing) { bestsmell = current_smell; }
 
     if ((!fleeing && (current_smell < bestsmell || current_smell > smell_threshold))
@@ -1820,7 +1836,7 @@ tripoint_bub_ms monster::scent_move() const {
         return next;
     }
 
-    const auto player_scent = g->u.get_type_of_scent();
+    const auto player_scent = ::get_avatar().get_type_of_scent();
     const auto ignore_player_scent = !fleeing && is_pet() && has_flag(MF_PET_WONT_FOLLOW);
     const auto can_smell_scent_type = [&](const scenttype_id& type_scent) -> bool {
         auto right_scent = false;
@@ -1851,7 +1867,7 @@ tripoint_bub_ms monster::scent_move() const {
             // Waterbound monsters can only smell you if you're in deep water.
             (!has_flag(MF_AQUATIC) || here.is_divable(dest))
             && ((can_move_to(dest) && !here.obstructed_by_vehicle_rotation(pos, dest))
-                || (dest == g->u.bub_pos())
+                || (dest == ::get_avatar().bub_pos())
                 || (can_bash && here.is_bashable(dest)
                     && here.bash_rating(bash_estimate(dest), dest) > 0))) {
             if ((!fleeing && smell > bestsmell) || (fleeing && smell < bestsmell)) {
@@ -1876,8 +1892,8 @@ tripoint_bub_ms monster::scent_move() const {
 int monster::calc_movecost(const tripoint_bub_ms& f, const tripoint_bub_ms& t) const {
     int movecost = 0;
 
-    const int source_cost = g->m.move_cost(f);
-    const int dest_cost = g->m.move_cost(t);
+    const int source_cost = ::get_player_map().move_cost(f);
+    const int dest_cost = ::get_player_map().move_cost(t);
     // Flying monsters ignore terrain cost, but have increased cost for moving up and decreased cost
     // for moving down.
     if (flies()) {
@@ -1890,45 +1906,45 @@ int monster::calc_movecost(const tripoint_bub_ms& f, const tripoint_bub_ms& t) c
             // Moving up -> 4x slower
             movecost = 400;
         }
-    } else if (digging() && g->m.ter(t)->is_diggable()) {
+    } else if (digging() && ::get_player_map().ter(t)->is_diggable()) {
         // Digging monsters ignore terrain cost when moving into diggable terrain, but not when
         // moving out of it.
         movecost = 100;
     } else if (swims()) {
         // Swimming monsters move super fast in water
-        if (g->m.has_flag("SWIMMABLE", f)) {
+        if (::get_player_map().has_flag("SWIMMABLE", f)) {
             movecost += 25;
         } else {
-            movecost += 50 * g->m.move_cost(f);
+            movecost += 50 * ::get_player_map().move_cost(f);
         }
-        if (g->m.has_flag("SWIMMABLE", t)) {
+        if (::get_player_map().has_flag("SWIMMABLE", t)) {
             movecost += 25;
         } else {
-            movecost += 50 * g->m.move_cost(t);
+            movecost += 50 * ::get_player_map().move_cost(t);
         }
     } else if (can_submerge()) {
         // No-breathe monsters have to walk underwater slowly
-        if (g->m.has_flag("SWIMMABLE", f)) {
+        if (::get_player_map().has_flag("SWIMMABLE", f)) {
             movecost += 250;
         } else {
-            movecost += 50 * g->m.move_cost(f);
+            movecost += 50 * ::get_player_map().move_cost(f);
         }
-        if (g->m.has_flag("SWIMMABLE", t)) {
+        if (::get_player_map().has_flag("SWIMMABLE", t)) {
             movecost += 250;
         } else {
-            movecost += 50 * g->m.move_cost(t);
+            movecost += 50 * ::get_player_map().move_cost(t);
         }
         movecost /= 2;
     } else if (climbs()) {
-        if (g->m.has_flag("CLIMBABLE", f)) {
+        if (::get_player_map().has_flag("CLIMBABLE", f)) {
             movecost += 150;
         } else {
-            movecost += 50 * g->m.move_cost(f);
+            movecost += 50 * ::get_player_map().move_cost(f);
         }
-        if (g->m.has_flag("CLIMBABLE", t)) {
+        if (::get_player_map().has_flag("CLIMBABLE", t)) {
             movecost += 150;
         } else {
-            movecost += 50 * g->m.move_cost(t);
+            movecost += 50 * ::get_player_map().move_cost(t);
         }
         movecost /= 2;
     } else {
@@ -1937,9 +1953,11 @@ int monster::calc_movecost(const tripoint_bub_ms& f, const tripoint_bub_ms& t) c
 
     // If we're leading a pet around by a leash, make it a bit easier for them to catch up if they
     // fall behind too much.
-    if (has_effect(effect_led_by_leash) && rl_dist(f, g->u.bub_pos()) > 4) {
+    if (has_effect(effect_led_by_leash) && rl_dist(f, ::get_avatar().bub_pos()) > 4) {
         // Only give a bonus if the destination gets them closer to the player
-        if (rl_dist(f, g->u.bub_pos()) > rl_dist(t, g->u.bub_pos())) { movecost /= 2; }
+        if (rl_dist(f, ::get_avatar().bub_pos()) > rl_dist(t, ::get_avatar().bub_pos())) {
+            movecost /= 2;
+        }
     }
 
     return movecost;
@@ -1948,8 +1966,8 @@ int monster::calc_movecost(const tripoint_bub_ms& f, const tripoint_bub_ms& t) c
 int monster::calc_climb_cost(const tripoint_bub_ms& f, const tripoint_bub_ms& t) const {
     if (flies()) { return 100; }
 
-    if (climbs() && !g->m.has_flag(TFLAG_NO_FLOOR, t)) {
-        const int diff = g->m.climb_difficulty(f);
+    if (climbs() && !::get_player_map().has_flag(TFLAG_NO_FLOOR, t)) {
+        const int diff = ::get_player_map().climb_difficulty(f);
         if (diff <= 10) { return 150; }
     }
 
@@ -1993,14 +2011,14 @@ bool monster::bash_at(const tripoint_bub_ms& p) {
     if (is_hallucination()) { return false; }
 
     // Don't bash if a friendly monster is standing there
-    monster* target = g->critter_at<monster>(p);
+    monster* target = ::critter_at<monster>(p);
     if (target != nullptr && attitude_to(*target) == Attitude::A_FRIENDLY) { return false; }
 
     bool try_bash = !can_move_to(p) || one_in(3);
     if (!try_bash) { return false; }
 
     // Tamed monsters won't wreck your stuff.
-    bool can_bash = g->m.is_bashable(p) && bash_skill() > 0 && !is_pet();
+    bool can_bash = ::get_player_map().is_bashable(p) && bash_skill() > 0 && !is_pet();
     if (!can_bash) { return false; }
 
     map& here = get_map();
@@ -2011,7 +2029,7 @@ bool monster::bash_at(const tripoint_bub_ms& p) {
     bool is_flat_ground = here.has_flag("ROAD", p) || here.has_flag("FLAT", p);
 
     if (!is_obstructed && is_flat_ground) {
-        bool can_bash_ter = g->m.is_bashable_ter(p);
+        bool can_bash_ter = ::get_player_map().is_bashable_ter(p);
         bool try_bash_ter = one_in(50);
         if (!(can_bash_ter && try_bash_ter)) { return false; }
     }
@@ -2019,7 +2037,7 @@ bool monster::bash_at(const tripoint_bub_ms& p) {
     int bashskill = group_bash_skill(p);
     // Non-aquatic enemies currently in deep water bash less effectively.
     if (here.is_divable(bub_pos()) && !has_flag(MF_AQUATIC)) { bashskill *= 0.5; }
-    g->m.bash(p, bashskill);
+    ::get_player_map().bash(p, bashskill);
     moves -= 100;
     return true;
 }
@@ -2045,7 +2063,7 @@ int monster::group_bash_skill(const tripoint_bub_ms& target) const {
         for (const tripoint_bub_ms& in_path : path_to_target) {
             // If any point in the line from zombie to target is not a cooperating zombie,
             // it can't contribute.
-            mon = g->critter_at<monster>(in_path);
+            mon = ::critter_at<monster>(in_path);
             if (!mon) {
                 connected = false;
                 break;
@@ -2081,12 +2099,12 @@ bool monster::attack_at(const tripoint_bub_ms& p) {
         return false;
     }
 
-    if (p == g->u.bub_pos()) {
-        melee_attack(g->u);
+    if (p == ::get_avatar().bub_pos()) {
+        melee_attack(::get_avatar());
         return true;
     }
 
-    if (const auto mon_ = g->critter_at<monster>(p, is_hallucination())) {
+    if (const auto mon_ = ::critter_at<monster>(p, is_hallucination())) {
         monster& mon = *mon_;
 
         // Don't attack yourself.
@@ -2106,7 +2124,7 @@ bool monster::attack_at(const tripoint_bub_ms& p) {
         return false;
     }
 
-    npc* const guy = g->critter_at<npc>(p);
+    npc* const guy = ::critter_at<npc>(p);
     if (guy && type->melee_dice > 0) {
         // For now we're always attacking NPCs that are getting into our
         // way. This is consistent with how it worked previously, but
@@ -2151,34 +2169,38 @@ bool monster::move_to(
     // This is stair teleportation hackery.
     // TODO: Remove this in favor of stair alignment
     if (going_up) {
-        if (g->m.has_flag(TFLAG_GOES_UP, bub_pos())) {
+        if (::get_player_map().has_flag(TFLAG_GOES_UP, bub_pos())) {
             destination = find_closest_stair(p, TFLAG_GOES_DOWN);
         }
     } else if (z_move) {
-        if (g->m.has_flag(TFLAG_GOES_DOWN, bub_pos())) {
+        if (::get_player_map().has_flag(TFLAG_GOES_DOWN, bub_pos())) {
             destination = find_closest_stair(p, TFLAG_GOES_UP);
         }
     }
 
     // Allows climbing monsters to move on terrain with movecost <= 0
-    Creature* critter = g->critter_at(destination, is_hallucination());
-    if (g->m.has_flag("CLIMBABLE", destination)) {
+    Creature* critter = ::critter_at(destination, is_hallucination());
+    if (::get_player_map().has_flag("CLIMBABLE", destination)) {
         auto above_dest = destination + tripoint_above;
-        if (g->m.impassable(destination) && critter == nullptr
-            && !g->m.has_floor_or_support(above_dest)) {
+        if (::get_player_map().impassable(destination) && critter == nullptr
+            && !::get_player_map().has_floor_or_support(above_dest)) {
             if (flies()) {
                 moves -= 100;
                 force = true;
-                if (g->u.sees(*this)) {
+                if (::get_avatar().sees(*this)) {
                     add_msg(_("The %1$s flies over the %2$s."), name(),
-                            g->m.has_flag_furn("CLIMBABLE", p) ? g->m.furnname(p) : g->m.tername(p));
+                            ::get_player_map().has_flag_furn("CLIMBABLE", p)
+                                ? ::get_player_map().furnname(p)
+                                : ::get_player_map().tername(p));
                 }
             } else if (climbs()) {
                 moves -= 150;
                 force = true;
-                if (g->u.sees(*this)) {
+                if (::get_avatar().sees(*this)) {
                     add_msg(_("The %1$s climbs over the %2$s."), name(),
-                            g->m.has_flag_furn("CLIMBABLE", p) ? g->m.furnname(p) : g->m.tername(p));
+                            ::get_player_map().has_flag_furn("CLIMBABLE", p)
+                                ? ::get_player_map().furnname(p)
+                                : ::get_player_map().tername(p));
                 }
             }
         }
@@ -2204,7 +2226,7 @@ bool monster::move_to(
         // and the same regardless of the distance measurement mode.
         // Note: Keep this as float here or else it will cancel valid moves
         const float cost = static_cast<float>(
-            climbs() && g->m.has_flag(TFLAG_NO_FLOOR, p)
+            climbs() && ::get_player_map().has_flag(TFLAG_NO_FLOOR, p)
                 ? calc_climb_cost(bub_pos(), destination)
                 : calc_movecost(bub_pos(), destination));
         if (cost > 0.0f) {
@@ -2215,26 +2237,26 @@ bool monster::move_to(
     }
 
     // Check for moving into/out of water
-    bool was_water = g->m.is_divable(bub_pos());
-    bool will_be_water = on_ground && can_submerge() && g->m.is_divable(destination);
+    bool was_water = ::get_player_map().is_divable(bub_pos());
+    bool will_be_water = on_ground && can_submerge() && ::get_player_map().is_divable(destination);
 
     // Attitude check is kinda slow, better gate it
     if (was_water != will_be_water && !flies()) {
-        if (attitude(&g->u) != MATT_ATTACK) {
+        if (attitude(&::get_avatar()) != MATT_ATTACK) {
             // Nothing, no need to spam
-        } else if (was_water && !will_be_water && g->u.sees(p)) {
+        } else if (was_water && !will_be_water && ::get_avatar().sees(p)) {
             // Use more dramatic messages for swimming monsters
             //~ Message when a monster emerges from water
             //~ %1$s: monster name, %2$s: leaps/emerges, %3$s: terrain name
             add_msg(m_warning, pgettext("monster movement", "A %1$s %2$s from the %3$s!"), name(),
                     swims() || has_flag(MF_AQUATIC) ? _("leaps") : _("emerges"),
-                    g->m.tername(bub_pos()));
-        } else if (!was_water && will_be_water && g->u.sees(destination)) {
+                    ::get_player_map().tername(bub_pos()));
+        } else if (!was_water && will_be_water && ::get_avatar().sees(destination)) {
             //~ Message when a monster enters water
             //~ %1$s: monster name, %2$s: dives/sinks, %3$s: terrain name
             add_msg(m_warning, pgettext("monster movement", "A %1$s %2$s into the %3$s!"), name(),
                     swims() || has_flag(MF_AQUATIC) ? _("dives") : _("sinks"),
-                    g->m.tername(destination));
+                    ::get_player_map().tername(destination));
         }
     }
 
@@ -2243,7 +2265,8 @@ bool monster::move_to(
     set_underwater(will_be_water);
     // If an aquatic monster is aggressive and on the surface, have it swim where the player can see
     // it
-    if (g->m.is_divable(destination) && !g->m.has_flag(TFLAG_WATER_CUBE, destination) && anger > 10
+    if (::get_player_map().is_divable(destination)
+        && !::get_player_map().has_flag(TFLAG_WATER_CUBE, destination) && anger > 10
         && has_flag(MF_AQUATIC)) {
         set_underwater(false);
     }
@@ -2255,35 +2278,35 @@ bool monster::move_to(
     if (type->size != creature_size::tiny && on_ground) {
         const int sharp_damage = rng(1, 10);
         const int rough_damage = rng(1, 2);
-        if (g->m.has_flag("SHARP", bub_pos()) && !one_in(4)
+        if (::get_player_map().has_flag("SHARP", bub_pos()) && !one_in(4)
             && get_armor_cut(bodypart_id("torso")) < sharp_damage) {
             apply_damage(nullptr, bodypart_id("torso"), sharp_damage);
         }
-        if (g->m.has_flag("ROUGH", bub_pos()) && one_in(6)
+        if (::get_player_map().has_flag("ROUGH", bub_pos()) && one_in(6)
             && get_armor_cut(bodypart_id("torso")) < rough_damage) {
             apply_damage(nullptr, bodypart_id("torso"), rough_damage);
         }
     }
 
-    if (g->m.has_flag("UNSTABLE", destination) && on_ground) {
+    if (::get_player_map().has_flag("UNSTABLE", destination) && on_ground) {
         add_effect(effect_bouldering, 1_turns);
     } else if (has_effect(effect_bouldering)) {
         remove_effect(effect_bouldering);
     }
 
-    if (g->m.has_flag_ter_or_furn(TFLAG_NO_SIGHT, destination) && on_ground) {
+    if (::get_player_map().has_flag_ter_or_furn(TFLAG_NO_SIGHT, destination) && on_ground) {
         add_effect(effect_no_sight, 1_turns);
     } else if (has_effect(effect_no_sight)) {
         remove_effect(effect_no_sight);
     }
 
-    g->m.creature_on_trap(*this);
+    ::get_player_map().creature_on_trap(*this);
     if (is_dead()) { return true; }
     if (!will_be_water && (digs() || can_dig())) {
-        set_underwater(g->m.ter(bub_pos())->is_diggable());
+        set_underwater(::get_player_map().ter(bub_pos())->is_diggable());
     }
     // Diggers turn the dirt into dirtmound
-    if (digging() && g->m.ter(bub_pos())->is_diggable()) {
+    if (digging() && ::get_player_map().ter(bub_pos())->is_diggable()) {
         int factor = 0;
         switch (type->size) {
             case creature_size::tiny:
@@ -2307,23 +2330,23 @@ bool monster::move_to(
         }
         // TODO: make this take terrain type into account so diggers traveling under sand will
         // create mounds of sand etc.
-        if (one_in(factor)) { g->m.ter_set(bub_pos(), t_dirtmound); }
+        if (one_in(factor)) { ::get_player_map().ter_set(bub_pos(), t_dirtmound); }
     }
     // Acid trail monsters leave... a trail of acid
-    if (has_flag(MF_ACIDTRAIL)) { g->m.add_field(bub_pos(), fd_acid, 3); }
+    if (has_flag(MF_ACIDTRAIL)) { ::get_player_map().add_field(bub_pos(), fd_acid, 3); }
 
     // Not all acid trail monsters leave as much acid. Every time this monster takes a step, there
     // is a 1/5 chance it will drop a puddle.
     if (has_flag(MF_SHORTACIDTRAIL)) {
-        if (one_in(5)) { g->m.add_field(bub_pos(), fd_acid, 3); }
+        if (one_in(5)) { ::get_player_map().add_field(bub_pos(), fd_acid, 3); }
     }
 
     if (has_flag(MF_SLUDGETRAIL)) {
-        for (const auto& sludge_p : g->m.points_in_radius(bub_pos(), 1)) {
+        for (const auto& sludge_p : ::get_player_map().points_in_radius(bub_pos(), 1)) {
             const int fstr =
                 3
                 - (std::abs(sludge_p.x() - bub_pos().x()) + std::abs(sludge_p.y() - bub_pos().y()));
-            if (fstr >= 2) { g->m.add_field(sludge_p, fd_sludge, fstr); }
+            if (fstr >= 2) { ::get_player_map().add_field(sludge_p, fd_sludge, fstr); }
         }
     }
 
@@ -2331,7 +2354,8 @@ bool monster::move_to(
         if (one_in(10)) {
             // if it has more napalm, drop some and reduce ammo in tank
             if (ammo[itype_pressurized_tank] > 0) {
-                g->m.add_item_or_charges(bub_pos(), item::spawn("napalm", calendar::turn, 50));
+                ::get_player_map()
+                    .add_item_or_charges(bub_pos(), item::spawn("napalm", calendar::turn, 50));
                 ammo[itype_pressurized_tank] -= 50;
             } else {
                 // TODO: remove MF_DRIPS_NAPALM flag since no more napalm in tank
@@ -2342,7 +2366,7 @@ bool monster::move_to(
     if (has_flag(MF_DRIPS_GASOLINE)) {
         if (one_in(5)) {
             // TODO: use same idea that limits napalm dripping
-            g->m.add_item_or_charges(bub_pos(), item::spawn("gasoline"));
+            ::get_player_map().add_item_or_charges(bub_pos(), item::spawn("gasoline"));
         }
     }
     return true;
@@ -2357,7 +2381,7 @@ bool monster::push_to(const tripoint_bub_ms& p, const int boost, const size_t de
     if (!has_flag(MF_PUSH_MON) || depth > 2 || has_effect(effect_pushed)) { return false; }
 
     // TODO: Generalize this to Creature
-    monster* const critter = g->critter_at<monster>(p);
+    monster* const critter = ::critter_at<monster>(p);
     if (critter == nullptr || critter == this || p == bub_pos() || critter->movement_impaired()) {
         return false;
     }
@@ -2376,7 +2400,7 @@ bool monster::push_to(const tripoint_bub_ms& p, const int boost, const size_t de
     const int attack = stability_roll() + boost;
     if (defend > attack) { return false; }
 
-    const int movecost_from = 50 * g->m.move_cost(p);
+    const int movecost_from = 50 * ::get_player_map().move_cost(p);
     const int movecost_attacker = std::max(movecost_from, 200 - 10 * (attack - defend));
     const auto dir = p - bub_pos();
 
@@ -2392,10 +2416,10 @@ bool monster::push_to(const tripoint_bub_ms& p, const int boost, const size_t de
         if (direction_penalty > 2) { continue; }
 
         tripoint_bub_ms dest(p + d);
-        const int dest_movecost_from = 50 * g->m.move_cost(dest);
+        const int dest_movecost_from = 50 * ::get_player_map().move_cost(dest);
 
         // Pushing into cars/windows etc. is harder
-        const int movecost_penalty = g->m.move_cost(dest) - 2;
+        const int movecost_penalty = ::get_player_map().move_cost(dest) - 2;
         if (movecost_penalty <= -2 || get_map().obstructed_by_vehicle_rotation(p, dest)) {
             // Can't push into unpassable terrain
             continue;
@@ -2404,7 +2428,7 @@ bool monster::push_to(const tripoint_bub_ms& p, const int boost, const size_t de
         int roll = attack - (defend + direction_penalty + movecost_penalty);
         if (roll < 0) { continue; }
 
-        Creature* critter_recur = g->critter_at(dest);
+        Creature* critter_recur = ::critter_at(dest);
         if (!(critter_recur == nullptr || critter_recur->is_hallucination())) {
             // Try to push recursively
             monster* mon_recur = dynamic_cast<monster*>(critter_recur);
@@ -2412,7 +2436,7 @@ bool monster::push_to(const tripoint_bub_ms& p, const int boost, const size_t de
 
             if (critter->push_to(dest, roll, depth + 1)) {
                 // The tile isn't necessarily free, need to check
-                if (!g->critter_at(p)) { move_to(p); }
+                if (!::critter_at(p)) { move_to(p); }
 
                 moves -= movecost_attacker;
 
@@ -2425,7 +2449,7 @@ bool monster::push_to(const tripoint_bub_ms& p, const int boost, const size_t de
             }
         }
 
-        critter_recur = g->critter_at(dest);
+        critter_recur = ::critter_at(dest);
         if (critter_recur != nullptr) {
             if (critter_recur->is_hallucination()) { critter_recur->die(nullptr); }
         } else if (!critter->has_flag(MF_IMMOBILE)) {
@@ -2444,7 +2468,7 @@ bool monster::push_to(const tripoint_bub_ms& p, const int boost, const size_t de
     g->swap_critters(*critter, *this);
     critter->add_effect(effect_stunned, rng(0_turns, 2_turns));
     // Only print the message when near player or it can get spammy
-    if (rl_dist(g->u.bub_pos(), bub_pos()) < 4 && g->u.sees(*critter)) {
+    if (rl_dist(::get_avatar().bub_pos(), bub_pos()) < 4 && ::get_avatar().sees(*critter)) {
         add_msg(m_warning, _("%1$s tramples %2$s"), disp_name(false, true), critter->disp_name());
     }
 
@@ -2491,7 +2515,7 @@ void monster::stumble() {
             // But let them wander OUT of water if they are there.
             !(avoid_water && here.has_flag(TFLAG_SWIMMABLE, dest)
               && !here.has_flag(TFLAG_SWIMMABLE, bub_pos()))
-            && (g->critter_at(dest, is_hallucination()) == nullptr)) {
+            && (::critter_at(dest, is_hallucination()) == nullptr)) {
             if (move_to(dest, true, false)) { break; }
         }
     }
@@ -2507,10 +2531,10 @@ void monster::knock_back_to(const tripoint_bub_ms& to) {
         return;
     }
 
-    bool u_see = g->u.sees(to);
+    bool u_see = ::get_avatar().sees(to);
 
     // First, see if we hit another monster
-    if (monster* const z = g->critter_at<monster>(to)) {
+    if (monster* const z = ::critter_at<monster>(to)) {
         apply_damage(z, bodypart_id("torso"), static_cast<float>(z->type->size));
         add_effect(effect_stunned, 1_turns);
         if (type->size > 1 + z->type->size) {
@@ -2528,7 +2552,7 @@ void monster::knock_back_to(const tripoint_bub_ms& to) {
         return;
     }
 
-    if (npc* const p = g->critter_at<npc>(to)) {
+    if (npc* const p = ::critter_at<npc>(to)) {
         apply_damage(p, bodypart_id("torso"), 3);
         add_effect(effect_stunned, 1_turns);
         p->deal_damage(
@@ -2547,12 +2571,15 @@ void monster::knock_back_to(const tripoint_bub_ms& to) {
         if (u_see) { add_msg(_("The %s flops around and dies!"), name()); }
     }
 
-    if (g->m.impassable(to)) {
+    if (::get_player_map().impassable(to)) {
 
         // It's some kind of wall.
         apply_damage(nullptr, bodypart_id("torso"), static_cast<float>(type->size));
         add_effect(effect_stunned, 2_turns);
-        if (u_see) { add_msg(_("The %1$s bounces off a %2$s."), name(), g->m.obstacle_name(to)); }
+        if (u_see) {
+            add_msg(_("The %1$s bounces off a %2$s."), name(),
+                    ::get_player_map().obstacle_name(to));
+        }
 
     } else { // It's no wall
         setpos(to);
@@ -2570,7 +2597,7 @@ void monster::knock_back_to(const tripoint_bub_ms& to) {
          Injure monsters if they're gonna be walking through pits or whatever
  */
 bool monster::will_reach(const point_bub_ms& p) {
-    monster_attitude att = attitude(&g->u);
+    monster_attitude att = attitude(&::get_avatar());
     if (att != MATT_FOLLOW && att != MATT_ATTACK && att != MATT_FRIEND && att != MATT_ZLAVE) {
         return false;
     }
@@ -2582,8 +2609,8 @@ bool monster::will_reach(const point_bub_ms& p) {
         return false;
     }
 
-    auto path =
-        g->m.route(bub_pos(), tripoint_bub_ms(p, bub_pos().z()), get_legacy_pathfinding_settings());
+    auto path = ::get_player_map().route(
+        bub_pos(), tripoint_bub_ms(p, bub_pos().z()), get_legacy_pathfinding_settings());
     if (path.empty()) { return false; }
 
     if (has_flag(MF_SMELLS) && g->scent.get(bub_pos()) > 0
@@ -2603,14 +2630,14 @@ bool monster::will_reach(const point_bub_ms& p) {
 
 int monster::turns_to_reach(const point_bub_ms& p) {
     // HACK: This function is a(n old) temporary hack that should soon be removed
-    auto path =
-        g->m.route(bub_pos(), tripoint_bub_ms(p, bub_pos().z()), get_legacy_pathfinding_settings());
+    auto path = ::get_player_map().route(
+        bub_pos(), tripoint_bub_ms(p, bub_pos().z()), get_legacy_pathfinding_settings());
     if (path.empty()) { return 999; }
 
     double turns = 0.;
     for (size_t i = 0; i < path.size(); i++) {
         const tripoint_bub_ms& next = path[i];
-        if (g->m.impassable(next)) {
+        if (::get_player_map().impassable(next)) {
             // No bashing through, it looks stupid when you go back and find
             // the doors intact.
             return 999;
@@ -2628,7 +2655,7 @@ void monster::shove_vehicle(
     const tripoint_bub_ms& remote_destination, const tripoint_bub_ms& nearby_destination) {
     if (is_hallucination()) { return; }
     if (this->has_flag(MF_PUSH_VEH)) {
-        auto vp = g->m.veh_at(nearby_destination);
+        auto vp = ::get_player_map().veh_at(nearby_destination);
         if (vp) {
             vehicle& veh = vp->vehicle();
             const units::mass veh_mass = veh.total_mass();
@@ -2672,9 +2699,9 @@ void monster::shove_vehicle(
                     break;
             }
             if (shove_velocity > 0) {
-                if (g->u.sees(bub_pos())) {
+                if (::get_avatar().sees(bub_pos())) {
                     //~ %1$s - monster name, %2$s - vehicle name
-                    g->u.add_msg_if_player(
+                    ::get_avatar().add_msg_if_player(
                         m_bad, _("%1$s shoves %2$s out of their way!"), disp_name(false, true),
                         veh.disp_name());
                 }
@@ -2692,10 +2719,10 @@ void monster::shove_vehicle(
                         veh.vertical_velocity =
                             shove_delta.z() < 0 ? -shove_velocity : +shove_velocity;
                     }
-                    g->m.move_vehicle(veh, shove_delta, veh.face);
+                    ::get_player_map().move_vehicle(veh, shove_delta, veh.face);
                 }
                 veh.move = tileray(shove_delta.xy());
-                veh.smash(g->m, shove_damage_min, shove_damage_max, 0.10F);
+                veh.smash(::get_player_map(), shove_damage_min, shove_damage_max, 0.10F);
             }
         }
     }

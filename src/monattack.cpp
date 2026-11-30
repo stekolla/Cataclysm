@@ -23,7 +23,10 @@
 #include "flat_set.h"
 #include "fungal_effects.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
+#include "game_ui.h"
 #include "gun_mode.h"
 #include "int_id.h"
 #include "item.h"
@@ -213,7 +216,8 @@ static const bionic_id bio_uncanny_dodge("bio_uncanny_dodge");
 
 // shared utility functions
 static bool within_visual_range(monster* z, int max_range) {
-    return !(rl_dist(z->bub_pos(), g->u.bub_pos()) > max_range || !z->sees(g->u));
+    return !(
+        rl_dist(z->bub_pos(), ::get_avatar().bub_pos()) > max_range || !z->sees(::get_avatar()));
 }
 
 static bool within_target_range(const monster* const z, const Creature* const target, int range) {
@@ -227,7 +231,8 @@ static Creature* sting_get_target(monster* z, float range = 5.0f) {
     if (target == nullptr) { return nullptr; }
 
     // Can't see/reach target, no attack
-    if (!z->sees(*target) || !g->m.clear_path(z->bub_pos(), target->bub_pos(), range, 1, 100)) {
+    if (!z->sees(*target)
+        || !::get_player_map().clear_path(z->bub_pos(), target->bub_pos(), range, 1, 100)) {
         return nullptr;
     }
 
@@ -283,7 +288,7 @@ static bool is_adjacent(const monster* z, const Creature* target, const bool all
     const bool target_above = target->bub_pos().z() > z->bub_pos().z();
     const auto& up = target_above ? target->bub_pos() : z->bub_pos();
     const auto& down = target_above ? z->bub_pos() : target->bub_pos();
-    return g->m.ter(up) == t_open_air && g->m.is_outside(down);
+    return ::get_player_map().ter(up) == t_open_air && ::get_player_map().is_outside(down);
 }
 
 static std::unique_ptr<npc> make_fake_npc(monster* z, int str, int dex, int inte, int per) {
@@ -322,10 +327,10 @@ auto has_shriek_stun_hearing_protection(const Creature& target) -> bool {
 bool mattack::none(monster*) { return true; }
 
 bool mattack::eat_crop(monster* z) {
-    for (const auto& p : g->m.points_in_radius(z->bub_pos(), 1)) {
-        if (g->m.has_flag("PLANT", p) && one_in(4)) {
-            g->m.furn_set(p, furn_str_id(g->m.furn(p)->plant->base));
-            g->m.i_clear(p);
+    for (const auto& p : ::get_player_map().points_in_radius(z->bub_pos(), 1)) {
+        if (::get_player_map().has_flag("PLANT", p) && one_in(4)) {
+            ::get_player_map().furn_set(p, furn_str_id(::get_player_map().furn(p)->plant->base));
+            ::get_player_map().i_clear(p);
             return true;
         }
     }
@@ -333,12 +338,12 @@ bool mattack::eat_crop(monster* z) {
 }
 
 bool mattack::eat_food(monster* z) {
-    for (const auto& p : g->m.points_in_radius(z->bub_pos(), 1)) {
+    for (const auto& p : ::get_player_map().points_in_radius(z->bub_pos(), 1)) {
         // Protect crop seeds from carnivores, give omnivores eat_crop special also
-        if (g->m.has_flag("PLANT", p)) { continue; }
+        if (::get_player_map().has_flag("PLANT", p)) { continue; }
         // Don't snap up food RIGHT under the player's nose.
-        if (z->friendly && rl_dist(g->u.bub_pos(), p) <= 2) { continue; }
-        auto items = g->m.i_at(p);
+        if (z->friendly && rl_dist(::get_avatar().bub_pos(), p) <= 2) { continue; }
+        auto items = ::get_player_map().i_at(p);
         for (auto& item : items) {
             // Fun limit prevents scavengers from eating feces
             if (!item->is_food() || item->get_comestible_fun() < -20) { continue; }
@@ -346,9 +351,9 @@ bool mattack::eat_food(monster* z) {
             if (z->type->baby_egg != item->type->get_id()) {
                 int consumed = 1;
                 if (item->count_by_charges()) {
-                    g->m.use_charges(p, 0, item->type->get_id(), consumed);
+                    ::get_player_map().use_charges(p, 0, item->type->get_id(), consumed);
                 } else {
-                    g->m.use_amount(p, 0, item->type->get_id(), consumed);
+                    ::get_player_map().use_amount(p, 0, item->type->get_id(), consumed);
                 }
                 return true;
             }
@@ -361,10 +366,10 @@ bool mattack::antqueen(monster* z) {
     std::vector<tripoint_bub_ms> egg_points;
     std::vector<monster*> ants;
     // Count up all adjacent tiles the contain at least one egg.
-    for (const auto& dest : g->m.points_in_radius(z->bub_pos(), 2)) {
-        if (g->m.impassable(dest)) { continue; }
+    for (const auto& dest : ::get_player_map().points_in_radius(z->bub_pos(), 2)) {
+        if (::get_player_map().impassable(dest)) { continue; }
 
-        if (monster* const mon = g->critter_at<monster>(dest)) {
+        if (monster* const mon = ::critter_at<monster>(dest)) {
             if (mon->type->default_faction == mfaction_id("ant") && mon->type->upgrades) {
                 ants.push_back(mon);
             }
@@ -372,8 +377,8 @@ bool mattack::antqueen(monster* z) {
             continue;
         }
 
-        if (g->is_empty(dest) && g->m.has_items(dest)) {
-            for (auto& i : g->m.i_at(dest)) {
+        if (g->is_empty(dest) && ::get_player_map().has_items(dest)) {
+            for (auto& i : ::get_player_map().i_at(dest)) {
                 if (i->typeId() == itype_ant_egg) {
                     egg_points.push_back(dest);
                     // Done looking at this tile
@@ -387,23 +392,23 @@ bool mattack::antqueen(monster* z) {
         // It takes a while
         z->moves -= 100;
         monster* ant = random_entry(ants);
-        if (g->u.sees(*z) && g->u.sees(*ant)) {
+        if (::get_avatar().sees(*z) && ::get_avatar().sees(*ant)) {
             add_msg(m_warning, _("The %1$s feeds an %2$s and it grows!"), z->name(), ant->name());
         }
         ant->poly(ant->type->upgrade_into);
     } else if (egg_points.empty()) {
         // There's no eggs nearby--lay one.
-        if (g->u.sees(*z)) { add_msg(_("The %s lays an egg!"), z->name()); }
-        g->m.spawn_item(z->bub_pos(), "ant_egg", 1, 0, calendar::turn);
+        if (::get_avatar().sees(*z)) { add_msg(_("The %s lays an egg!"), z->name()); }
+        ::get_player_map().spawn_item(z->bub_pos(), "ant_egg", 1, 0, calendar::turn);
     } else {
         // There are eggs nearby.  Let's hatch some.
         // It takes a while
         z->moves -= 20 * egg_points.size();
-        if (g->u.sees(*z)) {
+        if (::get_avatar().sees(*z)) {
             add_msg(m_warning, _("The %s tends nearby eggs, and they hatch!"), z->name());
         }
         for (const tripoint_bub_ms& egg_pos : egg_points) {
-            map_stack items = g->m.i_at(egg_pos);
+            map_stack items = ::get_player_map().i_at(egg_pos);
             for (map_stack::iterator it = items.begin(); it != items.end();) {
                 if ((*it)->typeId() != itype_ant_egg) {
                     ++it;
@@ -454,7 +459,7 @@ bool mattack::shriek_alert(monster* z) {
         return false;
     }
 
-    if (g->u.sees(*z)) { add_msg(_("The %s begins shrieking!"), z->name()); }
+    if (::get_avatar().sees(*z)) { add_msg(_("The %s begins shrieking!"), z->name()); }
 
     z->moves -= 150;
     sound_event se;
@@ -499,7 +504,7 @@ bool mattack::shriek_stun(monster* z) {
         here.bash(cone, 4, true);
 
         // If a monster is there, chance for stun
-        Creature* target = g->critter_at(cone);
+        Creature* target = ::critter_at(cone);
         if (target == nullptr) { continue; }
         if (one_in(dist / 2) && !has_shriek_stun_hearing_protection(*target)) {
             target->add_effect(
@@ -532,7 +537,7 @@ bool mattack::howl(monster* z) {
 
     // TODO: Make this use mon's faction when those are in
     if (z->friendly != 0) {
-        for (monster& other : g->all_monsters()) {
+        for (monster& other : ::creature_iteration::all_monsters()) {
             if (other.type != z->type) { continue; }
             // Quote KA101: Chance of friendlying other howlers in the area, I'd imagine:
             // wolves use howls for communication and can convey that the ape is on Team Wolf.
@@ -549,7 +554,7 @@ bool mattack::howl(monster* z) {
 bool mattack::rattle(monster* z) {
     // TODO: Let it rattle at non-player friendlies
     const int min_dist = z->friendly != 0 ? 1 : 4;
-    Creature* target = &g->u;
+    Creature* target = &::get_avatar();
     // Can't use attack_target - the snake has no target
     if (rl_dist(z->bub_pos(), target->bub_pos()) > min_dist || !z->sees(*target)) { return false; }
 
@@ -576,7 +581,8 @@ bool mattack::acid(monster* z) {
     if (target == nullptr) { return false; }
 
     // Can't see/reach target, no attack
-    if (!z->sees(*target) || !g->m.clear_path(z->bub_pos(), target->bub_pos(), 10, 1, 100)) {
+    if (!z->sees(*target)
+        || !::get_player_map().clear_path(z->bub_pos(), target->bub_pos(), 10, 1, 100)) {
         return false;
     }
     // It takes a while
@@ -602,9 +608,10 @@ bool mattack::acid(monster* z) {
         projectile_attack(proj, z->bub_pos(), target->bub_pos(), dispersion_sources{5400}, z);
     const tripoint_bub_ms& hitp = dealt.end_point;
     const Creature* hit_critter = dealt.hit_critter;
-    if (hit_critter == nullptr && g->m.hit_with_acid(hitp) && g->u.sees(hitp)) {
-        add_msg(_("A glob of acid hits the %s!"), g->m.tername(hitp));
-        if (g->m.impassable(hitp)) {
+    if (hit_critter == nullptr && ::get_player_map().hit_with_acid(hitp)
+        && ::get_avatar().sees(hitp)) {
+        add_msg(_("A glob of acid hits the %s!"), ::get_player_map().tername(hitp));
+        if (::get_player_map().impassable(hitp)) {
             // TODO: Allow it to spill on the side it hit from
             return true;
         }
@@ -613,9 +620,10 @@ bool mattack::acid(monster* z) {
     for (int i = -3; i <= 3; i++) {
         for (int j = -3; j <= 3; j++) {
             auto dest = hitp + tripoint(i, j, 0);
-            if (g->m.passable(dest) && g->m.clear_path(dest, hitp, 6, 1, 100)
+            if (::get_player_map().passable(dest)
+                && ::get_player_map().clear_path(dest, hitp, 6, 1, 100)
                 && ((one_in(std::abs(j)) && one_in(std::abs(i))) || (i == 0 && j == 0))) {
-                g->m.add_field(dest, fd_acid, 2);
+                ::get_player_map().add_field(dest, fd_acid, 2);
             }
         }
     }
@@ -632,11 +640,11 @@ bool mattack::acid_barf(monster* z) {
 
     z->moves -= 80;
     // Make sure it happens before uncanny dodge
-    g->m.add_field(target->bub_pos(), fd_acid, 1);
+    ::get_player_map().add_field(target->bub_pos(), fd_acid, 1);
     bool uncanny = target->uncanny_dodge();
     // Can we dodge the attack? Uses player dodge function % chance (melee.cpp)
     if (uncanny || dodge_check(z, target)) {
-        auto msg_type = target == &g->u ? m_warning : m_info;
+        auto msg_type = target == &::get_avatar() ? m_warning : m_info;
         target->add_msg_player_or_npc(
             msg_type, _("The %s barfs acid at you, but you dodge!"),
             _("The %s barfs acid at <npcname>, but they dodge!"), z->name());
@@ -651,7 +659,7 @@ bool mattack::acid_barf(monster* z) {
     target->add_env_effect(effect_corroding, hit, 5, time_duration::from_turns(dam / 2 + 5), hit);
 
     if (dam > 0) {
-        auto msg_type = target == &g->u ? m_bad : m_info;
+        auto msg_type = target == &::get_avatar() ? m_bad : m_info;
         target->add_msg_player_or_npc(
             msg_type,
             //~ 1$s is monster name, 2$s bodypart in accusative
@@ -705,9 +713,10 @@ bool mattack::shockstorm(monster* z) {
     Creature* target = z->attack_target();
     if (target == nullptr) { return false; }
 
-    bool seen = g->u.sees(*z);
+    bool seen = ::get_avatar().sees(*z);
     // Can't see/reach target, no attack
-    if (!z->sees(*target) || !g->m.clear_path(z->bub_pos(), target->bub_pos(), 12, 1, 100)) {
+    if (!z->sees(*target)
+        || !::get_player_map().clear_path(z->bub_pos(), target->bub_pos(), 12, 1, 100)) {
         return false;
     }
 
@@ -715,10 +724,10 @@ bool mattack::shockstorm(monster* z) {
     z->moves -= 50;
 
     if (seen) {
-        auto msg_type = target == &g->u ? m_bad : m_neutral;
+        auto msg_type = target == &::get_avatar() ? m_bad : m_neutral;
         add_msg(msg_type, _("A bolt of electricity arcs towards %s!"), target->disp_name());
     }
-    if (!g->u.is_deaf()) {
+    if (!::get_avatar().is_deaf()) {
         sfx::play_variant_sound(
             "fire_gun", "bio_lightning", sfx::get_heard_volume(z->bub_pos(), 95), true);
     }
@@ -728,11 +737,11 @@ bool mattack::shockstorm(monster* z) {
     std::vector<tripoint_bub_ms> bolt = line_to(z->bub_pos(), tarp, 0, 0);
     // Fill the LOS with electricity
     for (auto& i : bolt) {
-        if (!one_in(4)) { g->m.add_field(i, fd_electricity, rng(1, 3)); }
+        if (!one_in(4)) { ::get_player_map().add_field(i, fd_electricity, rng(1, 3)); }
     }
     // 5x5 cloud of electricity at the square hit
-    for (const auto& dest : g->m.points_in_radius(tarp, 2)) {
-        if (!one_in(4)) { g->m.add_field(dest, fd_electricity, rng(1, 3)); }
+    for (const auto& dest : ::get_player_map().points_in_radius(tarp, 2)) {
+        if (!one_in(4)) { ::get_player_map().add_field(dest, fd_electricity, rng(1, 3)); }
     }
 
     return true;
@@ -773,7 +782,7 @@ bool mattack::pull_metal_weapon(monster* z) {
     // Can't see/reach target, no attack
     if (!z->sees(*target)
         || !map_funcs::physical_clear_path({
-            .m = g->m,
+            .m = ::get_player_map(),
             .from = z->bub_pos(),
             .to = target->bub_pos(),
             .range = max_distance,
@@ -802,7 +811,7 @@ bool mattack::pull_metal_weapon(monster* z) {
             }
             success =
                 pull_metal_weapon_success_chance(success, rl_dist(z->bub_pos(), target->bub_pos()));
-            auto m_type = foe == &g->u ? m_bad : m_neutral;
+            auto m_type = foe == &::get_avatar() ? m_bad : m_neutral;
             if (rng(1, 100) <= success) {
                 target->add_msg_player_or_npc(
                     m_type, _("%s is pulled away from your hands!"),
@@ -840,7 +849,7 @@ bool mattack::boomer(monster* z) {
     std::vector<tripoint_bub_ms> line = here.find_clear_path(z->bub_pos(), target->bub_pos());
     // It takes a while
     z->moves -= 250;
-    bool u_see = g->u.sees(*z);
+    bool u_see = ::get_avatar().sees(*z);
     if (u_see) { add_msg(m_warning, _("The %s spews bile!"), z->name()); }
     auto prev_point = z->bub_pos();
     bool obstructed = false;
@@ -859,7 +868,9 @@ bool mattack::boomer(monster* z) {
         // If bile hit a solid tile, return.
         if (obstructed || here.impassable(i)) {
             here.add_field(i, fd_bile, 3);
-            if (g->u.sees(i)) { add_msg(_("Bile splatters on the %s!"), here.tername(i)); }
+            if (::get_avatar().sees(i)) {
+                add_msg(_("Bile splatters on the %s!"), here.tername(i));
+            }
             return true;
         }
         prev_point = i;
@@ -890,7 +901,7 @@ bool mattack::boomer_glow(monster* z) {
     std::vector<tripoint_bub_ms> line = here.find_clear_path(z->bub_pos(), target->bub_pos());
     // It takes a while
     z->moves -= 250;
-    bool u_see = g->u.sees(*z);
+    bool u_see = ::get_avatar().sees(*z);
     if (u_see) { add_msg(m_warning, _("The %s spews bile!"), z->name()); }
     auto prev_point = z->bub_pos();
     bool obstructed = false;
@@ -906,7 +917,9 @@ bool mattack::boomer_glow(monster* z) {
         here.add_field(i, fd_bile, 1);
         if (obstructed || here.impassable(i)) {
             here.add_field(i, fd_bile, 3);
-            if (g->u.sees(i)) { add_msg(_("Bile splatters on the %s!"), here.tername(i)); }
+            if (::get_avatar().sees(i)) {
+                add_msg(_("Bile splatters on the %s!"), here.tername(i));
+            }
             return true;
         }
         prev_point = i;
@@ -945,19 +958,19 @@ bool mattack::resurrect(monster* z) {
     int raising_level = 0;
     if (z->has_effect(effect_raising)) { raising_level = z->get_effect_int(effect_raising) * 40; }
 
-    bool sees_necromancer = g->u.sees(*z);
+    bool sees_necromancer = ::get_avatar().sees(*z);
     std::vector<std::pair<tripoint_bub_ms, item*>> corpses;
     // Find all corpses that we can see within 10 tiles.
     int range = 10;
     bool found_eligible_corpse = false;
     int lowest_raise_score = INT_MAX;
-    for (const tripoint_bub_ms& p : g->m.points_in_radius(z->bub_pos(), range)) {
-        if (!g->is_empty(p) || g->m.get_field_intensity(p, fd_fire) > 1
-            || !g->m.sees(z->bub_pos(), p, -1)) {
+    for (const tripoint_bub_ms& p : ::get_player_map().points_in_radius(z->bub_pos(), range)) {
+        if (!g->is_empty(p) || ::get_player_map().get_field_intensity(p, fd_fire) > 1
+            || !::get_player_map().sees(z->bub_pos(), p, -1)) {
             continue;
         }
 
-        for (auto& i : g->m.i_at(p)) {
+        for (auto& i : ::get_player_map().i_at(p)) {
             const mtype* mt = i->get_mtype();
             if (!(i->is_corpse() && i->can_revive() && i->is_active() && mt->has_flag(MF_REVIVES)
                   && mt->in_species(ZOMBIE) && !mt->has_flag(MF_NO_NECRO))) {
@@ -1030,7 +1043,7 @@ bool mattack::resurrect(monster* z) {
     float corpse_damage = raised.second->damage_level(4);
     // Did we successfully raise something?
     if (g->revive_corpse(raised.first, *raised.second)) {
-        g->m.i_rem(raised.first, raised.second);
+        ::get_player_map().i_rem(raised.first, raised.second);
         if (sees_necromancer) {
             add_msg(m_info, _("The %s gestures at a nearby corpse."), z->name());
         }
@@ -1040,14 +1053,14 @@ bool mattack::resurrect(monster* z) {
         // Penalize speed by between 10% and 50% based on how damaged the corpse is.
         float speed_penalty = 0.1 + (corpse_damage * 0.1);
         z->set_speed_base(z->get_speed_base() - speed_penalty * z->type->speed);
-        monster* const zed = g->critter_at<monster>(raised.first);
+        monster* const zed = ::critter_at<monster>(raised.first);
         if (!zed) {
             debugmsg("Misplaced or failed to revive a zombie corpse");
             return true;
         }
 
         zed->make_ally(*z);
-        if (g->u.sees(*zed)) {
+        if (::get_avatar().sees(*zed)) {
             add_msg(m_warning, _("A nearby %s rises from the dead!"), zed->name());
         } else if (sees_necromancer) {
             // We saw the necromancer but not the revival
@@ -1116,7 +1129,7 @@ std::pair<std::array<tripoint_bub_ms, (2 * N + 1) * (2 * N + 1)>, size_t> find_e
 
     std::pair<std::array<tripoint_bub_ms, (2 * N + 1) * (2 * N + 1)>, size_t> result;
 
-    for (const tripoint_bub_ms& tmp : g->m.points_in_radius(origin, r)) {
+    for (const tripoint_bub_ms& tmp : ::get_player_map().points_in_radius(origin, r)) {
         if (g->is_empty(tmp)) { result.first[result.second++] = tmp; }
     }
 
@@ -1208,7 +1221,9 @@ bool mattack::science(monster* const z) // I said SCIENCE again!
     // TODO: mutate() doesn't like non-players right now
     // It will mutate NPCs, but it will say it mutated the player
     player* const foe = dynamic_cast<player*>(target);
-    if ((foe == &g->u) && dist <= 2) { valid_attacks[valid_attack_count++] = att_radiation; }
+    if ((foe == &::get_avatar()) && dist <= 2) {
+        valid_attacks[valid_attack_count++] = att_radiation;
+    }
 
     // need an open space for these attacks
     const auto empty_neighbors = find_empty_neighbors(*z);
@@ -1240,7 +1255,7 @@ bool mattack::science(monster* const z) // I said SCIENCE again!
             z->moves -= att_cost_rad;
 
             // if the player can see it
-            if (g->u.sees(*z)) {
+            if (::get_avatar().sees(*z)) {
                 // TODO: mutate() doesn't like non-players right now
                 add_msg(m_bad, _("%1$s fires a shimmering beam towards %2$s!"),
                         z->disp_name(false, true), target->disp_name());
@@ -1277,7 +1292,7 @@ bool mattack::science(monster* const z) // I said SCIENCE again!
             z->ammo[itype_bot_manhack]--;
 
             // if the player can see it
-            if (g->u.sees(*z)) {
+            if (::get_avatar().sees(*z)) {
                 add_msg(m_warning, _("A manhack flies out of one of the holes on the %s!"),
                         z->name());
             }
@@ -1291,7 +1306,7 @@ bool mattack::science(monster* const z) // I said SCIENCE again!
             z->moves -= att_cost_acid;
 
             // if the player can see it
-            if (g->u.sees(*z)) {
+            if (::get_avatar().sees(*z)) {
                 add_msg(
                     m_warning,
                     _("The %s shudders, and some sort of caustic fluid leaks from a its damaged shell!"),
@@ -1301,7 +1316,7 @@ bool mattack::science(monster* const z) // I said SCIENCE again!
             // fill empty tiles with acid
             for (size_t i = 0; i < empty_neighbor_count; ++i) {
                 const tripoint_bub_ms& p = empty_neighbors.first[i];
-                g->m.add_field(p, fd_acid, att_acid_intensity);
+                ::get_player_map().add_field(p, fd_acid, att_acid_intensity);
             }
 
             break;
@@ -1322,7 +1337,7 @@ bool mattack::science(monster* const z) // I said SCIENCE again!
             if (i == m_flavor.size() - 1) { z->moves -= att_cost_flavor; }
 
             // if the player can see it, else forget about it
-            if (g->u.sees(*z)) { add_msg(m_warning, _(m_flavor[i]), z->name()); }
+            if (::get_avatar().sees(*z)) { add_msg(m_warning, _(m_flavor[i]), z->name()); }
         } break;
     }
 
@@ -1349,19 +1364,19 @@ static bodypart_str_id body_part_hit_by_plant() {
 }
 
 bool mattack::growplants(monster* z) {
-    for (const auto& p : g->m.points_in_radius(z->bub_pos(), 3)) {
+    for (const auto& p : ::get_player_map().points_in_radius(z->bub_pos(), 3)) {
 
         // Only affect natural, dirtlike terrain or trees.
-        if (!(g->m.ter(p)->is_diggable() || g->m.has_flag_ter("TREE", p)
-              || g->m.ter(p) == t_tree_young)) {
+        if (!(::get_player_map().ter(p)->is_diggable() || ::get_player_map().has_flag_ter("TREE", p)
+              || ::get_player_map().ter(p) == t_tree_young)) {
             continue;
         }
 
-        if (g->m.is_bashable(p) && one_in(3)) {
+        if (::get_player_map().is_bashable(p) && one_in(3)) {
             // Destroy everything
-            g->m.destroy(p);
+            ::get_player_map().destroy(p);
             // And then make the ground fertile
-            g->m.ter_set(p, t_dirtmound);
+            ::get_player_map().ter_set(p, t_dirtmound);
             continue;
         }
 
@@ -1369,18 +1384,18 @@ bool mattack::growplants(monster* z) {
         if (!one_in(4)) {
             if (one_in(3)) {
                 // If no tree, perhaps underbrush
-                g->m.ter_set(p, t_underbrush);
+                ::get_player_map().ter_set(p, t_underbrush);
             }
 
             continue;
         }
 
         // Grow a tree and pierce stuff with it
-        Creature* critter = g->critter_at(p);
+        Creature* critter = ::critter_at(p);
         // Don't grow under friends (and self)
         if (critter != nullptr && z->attitude_to(*critter) == Attitude::A_FRIENDLY) { continue; }
 
-        g->m.ter_set(p, t_tree_young);
+        ::get_player_map().ter_set(p, t_tree_young);
         if (critter == nullptr || critter->uncanny_dodge()) { continue; }
 
         const bodypart_str_id hit = body_part_hit_by_plant();
@@ -1396,14 +1411,14 @@ bool mattack::growplants(monster* z) {
 
     // 1 in 5 chance of making existing vegetation grow larger
     if (!one_in(5)) { return true; }
-    for (const tripoint_bub_ms& p : g->m.points_in_radius(z->bub_pos(), 5)) {
-        const auto ter = g->m.ter(p);
+    for (const tripoint_bub_ms& p : ::get_player_map().points_in_radius(z->bub_pos(), 5)) {
+        const auto ter = ::get_player_map().ter(p);
         if (ter != t_tree_young && ter != t_underbrush) {
             // Skip as soon as possible to avoid all the checks
             continue;
         }
 
-        Creature* critter = g->critter_at(p);
+        Creature* critter = ::critter_at(p);
         if (critter != nullptr && z->attitude_to(*critter) == Attitude::A_FRIENDLY) {
             // Don't buff terrain below friends (and self)
             continue;
@@ -1412,10 +1427,10 @@ bool mattack::growplants(monster* z) {
         if (ter == t_tree_young) {
             // Young tree => tree
             // TODO: Make this deal damage too - young tree can be walked on, tree can't
-            g->m.ter_set(p, t_tree);
+            ::get_player_map().ter_set(p, t_tree);
         } else if (ter == t_underbrush) {
             // Underbrush => young tree
-            g->m.ter_set(p, t_tree_young);
+            ::get_player_map().ter_set(p, t_tree_young);
             if (critter != nullptr && !critter->uncanny_dodge()) {
                 const bodypart_str_id hit = body_part_hit_by_plant();
                 critter->add_msg_player_or_npc(
@@ -1436,7 +1451,7 @@ bool mattack::growplants(monster* z) {
 
 bool mattack::grow_vine(monster* z) {
     if (z->friendly) {
-        if (rl_dist(g->u.bub_pos(), z->bub_pos()) <= 3) {
+        if (rl_dist(::get_avatar().bub_pos(), z->bub_pos()) <= 3) {
             // Friendly vines keep the area around you free, so you can move.
             return false;
         }
@@ -1456,15 +1471,15 @@ bool mattack::grow_vine(monster* z) {
 
 bool mattack::vine(monster* z) {
     int vine_neighbors = 0;
-    bool parent_out_of_range = !g->m.inbounds(z->move_target());
-    monster* parent = g->critter_at<monster>(z->move_target());
+    bool parent_out_of_range = !::get_player_map().inbounds(z->move_target());
+    monster* parent = ::critter_at<monster>(z->move_target());
     if (!parent_out_of_range && (parent == nullptr || parent->type->id != mon_creeper_hub)) {
         // TODO: Should probably die instead.
         return true;
     }
     z->moves -= 100;
-    for (const tripoint_bub_ms& dest : g->m.points_in_radius(z->bub_pos(), 1)) {
-        Creature* critter = g->critter_at(dest);
+    for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z->bub_pos(), 1)) {
+        Creature* critter = ::critter_at(dest);
         if (critter != nullptr && z->attitude_to(*critter) == Attitude::A_HOSTILE) {
             if (critter->uncanny_dodge()) { return true; }
 
@@ -1483,7 +1498,7 @@ bool mattack::vine(monster* z) {
             return true;
         }
 
-        if (monster* const neighbor = g->critter_at<monster>(dest)) {
+        if (monster* const neighbor = ::critter_at<monster>(dest)) {
             if (neighbor->type->id == mon_creeper_vine) { vine_neighbors++; }
         }
     }
@@ -1540,33 +1555,35 @@ bool mattack::triffid_heartbeat(monster* z) {
         return true;
         // TODO: when friendly: open a way to the stairs, don't spawn monsters
     }
-    if (g->u.bub_pos().z() != z->bub_pos().z()) {
+    if (::get_avatar().bub_pos().z() != z->bub_pos().z()) {
         // Maybe remove this and allow spawning monsters above?
         return true;
     }
 
     static pathfinding_settings root_pathfind(10, 20, 50, 0, false, false, false, false, false);
-    if (rl_dist(z->bub_pos(), g->u.bub_pos()) > 5
-        && !g->m.route(g->u.bub_pos(), z->bub_pos(), root_pathfind).empty()) {
+    if (rl_dist(z->bub_pos(), ::get_avatar().bub_pos()) > 5
+        && !::get_player_map().route(::get_avatar().bub_pos(), z->bub_pos(), root_pathfind).empty()) {
         add_msg(m_warning, _("The root walls creak around you."));
-        for (const tripoint_bub_ms& dest : g->m.points_in_radius(z->bub_pos(), 3)) {
+        for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z->bub_pos(), 3)) {
             if (g->is_empty(dest) && one_in(4)) {
-                g->m.ter_set(dest, t_root_wall);
-            } else if (g->m.ter(dest) == t_root_wall && one_in(10)) {
-                g->m.ter_set(dest, t_dirt);
+                ::get_player_map().ter_set(dest, t_root_wall);
+            } else if (::get_player_map().ter(dest) == t_root_wall && one_in(10)) {
+                ::get_player_map().ter_set(dest, t_dirt);
             }
         }
         // Open blank tiles as long as there's no possible route
         int tries = 0;
-        while (g->m.route(g->u.bub_pos(), z->bub_pos(), root_pathfind).empty() && tries < 20) {
+        while (
+            ::get_player_map().route(::get_avatar().bub_pos(), z->bub_pos(), root_pathfind).empty()
+            && tries < 20) {
             auto p = point_bub_ms{
-                rng(g->u.bub_pos().x(), z->bub_pos().x() - 3),
-                rng(g->u.bub_pos().y(), z->bub_pos().y() - 3)};
+                rng(::get_avatar().bub_pos().x(), z->bub_pos().x() - 3),
+                rng(::get_avatar().bub_pos().y(), z->bub_pos().y() - 3)};
             tripoint_bub_ms dest(p, z->bub_pos().z());
             tries++;
-            g->m.ter_set(dest, t_dirt);
-            if (rl_dist(dest, g->u.bub_pos()) > 3 && g->num_creatures() < 30 && !g->critter_at(dest)
-                && one_in(20)) { // Spawn an extra monster
+            ::get_player_map().ter_set(dest, t_dirt);
+            if (rl_dist(dest, ::get_avatar().bub_pos()) > 3 && g->num_creatures() < 30
+                && !::critter_at(dest) && one_in(20)) { // Spawn an extra monster
                 mtype_id montype = mon_triffid;
                 if (one_in(4)) {
                     montype = mon_creeper_hub;
@@ -1608,17 +1625,20 @@ bool mattack::fungus(monster* z) {
     se.id = "misc";
     se.variant = "puff";
     sounds::sound(se);
-    if (g->u.sees(*z)) { add_msg(m_warning, _("Spores are released from the %s!"), z->name()); }
+    if (::get_avatar().sees(*z)) {
+        add_msg(m_warning, _("Spores are released from the %s!"), z->name());
+    }
 
-    bool on_fungus = g->m.has_flag_ter("FUNGUS", z->bub_pos());
+    bool on_fungus = ::get_player_map().has_flag_ter("FUNGUS", z->bub_pos());
     int radius = one_in(4) ? 2 : 1;
     double spore_chance = (on_fungus ? 0.5f : 0.2f) / ((radius + 1) * (radius + 1));
-    fungal_effects fe(*g, g->m);
-    for (const tripoint_bub_ms& sporep : g->m.points_in_radius(z->bub_pos(), radius)) {
+    fungal_effects fe(*g, ::get_player_map());
+    for (const tripoint_bub_ms& sporep :
+         ::get_player_map().points_in_radius(z->bub_pos(), radius)) {
         if (sporep == z->bub_pos()) { continue; }
         const int dist = rl_dist(z->bub_pos(), sporep);
-        if (!one_in(dist) || g->m.impassable(sporep)
-            || (dist > 1 && !g->m.clear_path(z->bub_pos(), sporep, 2, 1, 10))) {
+        if (!one_in(dist) || ::get_player_map().impassable(sporep)
+            || (dist > 1 && !::get_player_map().clear_path(z->bub_pos(), sporep, 2, 1, 10))) {
             continue;
         }
 
@@ -1644,7 +1664,9 @@ bool mattack::fungus_advanced(monster* z) {
     se.id = "misc";
     se.variant = "puff";
     sounds::sound(se);
-    if (g->u.sees(*z)) { add_msg(m_warning, _("Spores are released from the %s!"), z->name()); }
+    if (::get_avatar().sees(*z)) {
+        add_msg(m_warning, _("Spores are released from the %s!"), z->name());
+    }
 
     // Calculating spore spawn chance
     int radius = one_in(4) ? 2 : 1;
@@ -1671,12 +1693,13 @@ bool mattack::fungus_advanced(monster* z) {
     }
 
     // Applying spore launch in certain radius
-    fungal_effects fe(*g, g->m);
-    for (const tripoint_bub_ms& sporep : g->m.points_in_radius(z->bub_pos(), radius)) {
+    fungal_effects fe(*g, ::get_player_map());
+    for (const tripoint_bub_ms& sporep :
+         ::get_player_map().points_in_radius(z->bub_pos(), radius)) {
         if (sporep == z->bub_pos()) { continue; }
         const int dist = rl_dist(z->bub_pos(), sporep);
-        if (!one_in(dist) || g->m.impassable(sporep)
-            || (dist > 1 && !g->m.clear_path(z->bub_pos(), sporep, 2, 1, 10))) {
+        if (!one_in(dist) || ::get_player_map().impassable(sporep)
+            || (dist > 1 && !::get_player_map().clear_path(z->bub_pos(), sporep, 2, 1, 10))) {
             continue;
         }
 
@@ -1700,12 +1723,12 @@ bool mattack::fungus_haze(monster* z) {
     se.id = "misc";
     se.variant = "puff";
     sounds::sound(se);
-    if (g->u.sees(*z)) {
+    if (::get_avatar().sees(*z)) {
         add_msg(m_info, _("The %s pulses, and fresh fungal material bursts forth."), z->name());
     }
     z->moves -= 150;
-    for (const tripoint_bub_ms& dest : g->m.points_in_radius(z->bub_pos(), 3)) {
-        g->m.add_field(dest, fd_fungal_haze, rng(1, 2));
+    for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z->bub_pos(), 3)) {
+        ::get_player_map().add_field(dest, fd_fungal_haze, rng(1, 2));
     }
 
     return true;
@@ -1713,14 +1736,14 @@ bool mattack::fungus_haze(monster* z) {
 
 bool mattack::fungus_big_blossom(monster* z) {
     bool firealarm = false;
-    const auto u_see = g->u.sees(*z);
+    const auto u_see = ::get_avatar().sees(*z);
     // Fungal fire-suppressor! >:D
-    for (const tripoint_bub_ms& dest : g->m.points_in_radius(z->bub_pos(), 6)) {
-        if (g->m.get_field_intensity(dest, fd_fire) != 0) { firealarm = true; }
+    for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z->bub_pos(), 6)) {
+        if (::get_player_map().get_field_intensity(dest, fd_fire) != 0) { firealarm = true; }
         if (firealarm) {
-            g->m.remove_field(dest, fd_fire);
-            g->m.remove_field(dest, fd_smoke);
-            g->m.add_field(dest, fd_fungal_haze, 3);
+            ::get_player_map().remove_field(dest, fd_fire);
+            ::get_player_map().remove_field(dest, fd_smoke);
+            ::get_player_map().add_field(dest, fd_fungal_haze, 3);
         }
     }
     // Special effects handled outside the loop
@@ -1773,8 +1796,8 @@ bool mattack::fungus_big_blossom(monster* z) {
             add_msg(m_info, _("The %s pulses, and fresh fungal material bursts forth!"), z->name());
         }
         z->moves -= 150;
-        for (const tripoint_bub_ms& dest : g->m.points_in_radius(z->bub_pos(), 12)) {
-            g->m.add_field(dest, fd_fungal_haze, rng(1, 2));
+        for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z->bub_pos(), 12)) {
+            ::get_player_map().add_field(dest, fd_fungal_haze, rng(1, 2));
         }
     }
 
@@ -1783,15 +1806,16 @@ bool mattack::fungus_big_blossom(monster* z) {
 
 bool mattack::fungus_inject(monster* z) {
     // For faster copy+paste
-    Creature* target = &g->u;
-    if (rl_dist(z->bub_pos(), g->u.bub_pos()) > 1) { return false; }
+    Creature* target = &::get_avatar();
+    if (rl_dist(z->bub_pos(), ::get_avatar().bub_pos()) > 1) { return false; }
 
-    if (g->u.has_trait(trait_THRESH_MARLOSS) || g->u.has_trait(trait_THRESH_MYCUS)) {
+    if (::get_avatar().has_trait(trait_THRESH_MARLOSS)
+        || ::get_avatar().has_trait(trait_THRESH_MYCUS)) {
         z->friendly = 1;
         return true;
     }
-    if ((g->u.has_trait(trait_MARLOSS)) && (g->u.has_trait(trait_MARLOSS_BLUE))
-        && !g->u.crossed_threshold()) {
+    if ((::get_avatar().has_trait(trait_MARLOSS)) && (::get_avatar().has_trait(trait_MARLOSS_BLUE))
+        && !::get_avatar().crossed_threshold()) {
         add_msg(m_info, _("The %s seems to wave you toward the tower…"), z->name());
         z->anger = 0;
         return true;
@@ -1804,7 +1828,7 @@ bool mattack::fungus_inject(monster* z) {
     add_msg(m_warning, _("The %s jabs at you with a needlelike point!"), z->name());
     z->moves -= 150;
 
-    if (g->u.uncanny_dodge()) { return true; }
+    if (::get_avatar().uncanny_dodge()) { return true; }
 
     // Can we dodge the attack? Uses player dodge function % chance (melee.cpp)
     if (dodge_check(z, target)) {
@@ -1815,7 +1839,7 @@ bool mattack::fungus_inject(monster* z) {
 
     const bodypart_id hit = target->get_random_body_part();
     int dam = rng(5, 11);
-    dam = g->u.deal_damage(z, hit, damage_instance(DT_CUT, dam)).total_damage();
+    dam = ::get_avatar().deal_damage(z, hit, damage_instance(DT_CUT, dam)).total_damage();
 
     if (dam > 0) {
         //~ 1$s is monster name, 2$s bodypart in accusative
@@ -1823,7 +1847,7 @@ bool mattack::fungus_inject(monster* z) {
                 body_part_name_accusative(hit->token));
 
         if (one_in(10 - dam)) {
-            g->u.add_effect(effect_fungus, 10_minutes, bodypart_str_id::NULL_ID());
+            ::get_avatar().add_effect(effect_fungus, 10_minutes, bodypart_str_id::NULL_ID());
             add_msg(m_warning, _("You feel thousands of live spores pumping into you…"));
         }
     } else {
@@ -1833,17 +1857,19 @@ bool mattack::fungus_inject(monster* z) {
     }
 
     target->on_hit(z, hit);
-    g->u.check_dead_state();
+    ::get_avatar().check_dead_state();
 
     return true;
 }
 
 bool mattack::fungus_bristle(monster* z) {
-    if (g->u.has_trait(trait_THRESH_MARLOSS) || g->u.has_trait(trait_THRESH_MYCUS)) {
+    if (::get_avatar().has_trait(trait_THRESH_MARLOSS)
+        || ::get_avatar().has_trait(trait_THRESH_MYCUS)) {
         z->friendly = 1;
     }
-    if ((g->u.has_trait(trait_MARLOSS)) && (g->u.has_trait(trait_MARLOSS_BLUE))
-        && !g->u.crossed_threshold() && rl_dist(z->bub_pos(), g->u.bub_pos()) < 6) {
+    if ((::get_avatar().has_trait(trait_MARLOSS)) && (::get_avatar().has_trait(trait_MARLOSS_BLUE))
+        && !::get_avatar().crossed_threshold()
+        && rl_dist(z->bub_pos(), ::get_avatar().bub_pos()) < 6) {
         add_msg(m_info, _("The %s recedes, as if anticipating your arrival…"), z->name());
         z->no_corpse_quiet = true;
         z->no_extra_death_drops = true;
@@ -1853,7 +1879,7 @@ bool mattack::fungus_bristle(monster* z) {
     Creature* target = z->attack_target();
     if (target == nullptr || !is_adjacent(z, target, true) || !z->sees(*target)) { return false; }
 
-    auto msg_type = target == &g->u ? m_warning : m_neutral;
+    auto msg_type = target == &::get_avatar() ? m_warning : m_neutral;
 
     add_msg(msg_type, _("%1$s swipes at %2$s with a barbed tendril!"), z->disp_name(false, true),
             target->disp_name());
@@ -1897,7 +1923,9 @@ bool mattack::fungus_bristle(monster* z) {
 
 bool mattack::fungus_growth(monster* z) {
     // Young fungaloid growing into an adult
-    if (g->u.sees(*z)) { add_msg(m_warning, _("The %s grows into an adult!"), z->name()); }
+    if (::get_avatar().sees(*z)) {
+        add_msg(m_warning, _("The %s grows into an adult!"), z->name());
+    }
 
     z->poly(mon_fungaloid);
 
@@ -1908,7 +1936,7 @@ bool mattack::fungus_sprout(monster* z) {
     Character& player_character = get_player_character();
     // To avoid map shift weirdness
     bool push_player = false;
-    for (const tripoint_bub_ms& dest : g->m.points_in_radius(z->bub_pos(), 1)) {
+    for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z->bub_pos(), 1)) {
         if (player_character.bub_pos() == dest) { push_player = true; }
         if (monster* const wall = g->place_critter_at(mon_fungal_wall, dest)) {
             wall->make_ally(*z);
@@ -1929,42 +1957,44 @@ bool mattack::fungus_fortify(monster* z) {
         // TODO: handle friendly monsters
         return false;
     }
-    Creature* target = &g->u;
+    Creature* target = &::get_avatar();
     bool mycus = false;
     bool peaceful = true;
     // No nifty support effects.  Yet.  This lets it rebuild hedges.
-    if (g->u.has_trait(trait_THRESH_MARLOSS) || g->u.has_trait(trait_THRESH_MYCUS)) {
+    if (::get_avatar().has_trait(trait_THRESH_MARLOSS)
+        || ::get_avatar().has_trait(trait_THRESH_MYCUS)) {
         mycus = true;
     }
-    if ((g->u.has_trait(trait_MARLOSS)) && (g->u.has_trait(trait_MARLOSS_BLUE))
-        && !g->u.crossed_threshold() && !mycus) {
+    if ((::get_avatar().has_trait(trait_MARLOSS)) && (::get_avatar().has_trait(trait_MARLOSS_BLUE))
+        && !::get_avatar().crossed_threshold() && !mycus) {
         // You have the other two.  Is it really necessary for us to fight?
         add_msg(m_info, _("The %s spreads its tendrils.  It seems as though it's expecting you…"),
                 z->name());
-        if (rl_dist(z->bub_pos(), g->u.bub_pos()) < 3) {
+        if (rl_dist(z->bub_pos(), ::get_avatar().bub_pos()) < 3) {
             if (query_yn(_(
                     "The tower extends and aims several tendrils from its depths.  Hold still?"))) {
                 add_msg(
                     m_warning,
                     _("The %s works several tendrils into your arms, legs, torso, and even neck…"),
                     z->name());
-                g->u.hurtall(1, z);
+                ::get_avatar().hurtall(1, z);
                 add_msg(
                     m_warning,
                     _("You see a clear golden liquid pump through the tendrils--and then lose consciousness."));
-                g->u.unset_mutation(trait_MARLOSS);
-                g->u.unset_mutation(trait_MARLOSS_BLUE);
-                g->u.set_mutation(trait_THRESH_MARLOSS);
-                g->m.ter_set(g->u.bub_pos(),
-                             t_marloss); // We only show you the door.  You walk through it on your
-                                         // own.
-                g->memorial()
+                ::get_avatar().unset_mutation(trait_MARLOSS);
+                ::get_avatar().unset_mutation(trait_MARLOSS_BLUE);
+                ::get_avatar().set_mutation(trait_THRESH_MARLOSS);
+                ::get_player_map().ter_set(
+                    ::get_avatar().bub_pos(),
+                    t_marloss); // We only show you the door.  You walk through it on your
+                                // own.
+                ::get_memorial_logger()
                     .add(pgettext("memorial_male", "Was shown to the Marloss Gateway."),
                          pgettext("memorial_female", "Was shown to the Marloss Gateway."));
-                g->u.add_msg_if_player(
+                ::get_avatar().add_msg_if_player(
                     m_good,
                     _("You wake up in a marloss bush.  Almost *cradled* in it, actually, as though it grew there for you."));
-                g->u.add_msg_if_player(
+                ::get_avatar().add_msg_if_player(
                     m_good,
                     //~ Beginning to hear the Mycus while conscious: this is it speaking
                     _("assistance, on an arduous quest.  unity.  together we have reached the door.  now to pass through…"));
@@ -1979,8 +2009,8 @@ bool mattack::fungus_fortify(monster* z) {
 
     bool fortified = false;
     bool push_player = false; // To avoid map shift weirdness
-    for (const tripoint_bub_ms& dest : g->m.points_in_radius(z->bub_pos(), 1)) {
-        if (g->u.bub_pos() == dest) { push_player = true; }
+    for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z->bub_pos(), 1)) {
+        if (::get_avatar().bub_pos() == dest) { push_player = true; }
         if (monster* const wall = g->place_critter_at(mon_fungal_hedgerow, dest)) {
             wall->make_ally(*z);
             fortified = true;
@@ -1988,12 +2018,13 @@ bool mattack::fungus_fortify(monster* z) {
     }
     if (push_player) {
         add_msg(m_bad, _("You're shoved away as a fungal hedgerow grows!"));
-        g->fling_creature(&g->u, coord_to_angle(z->bub_pos(), g->u.bub_pos()), rng(10, 50));
+        g->fling_creature(
+            &::get_avatar(), coord_to_angle(z->bub_pos(), ::get_avatar().bub_pos()), rng(10, 50));
     }
     if (fortified || mycus || peaceful) { return true; }
 
     // TODO: De-playerize the whole block
-    const int dist = rl_dist(z->bub_pos(), g->u.bub_pos());
+    const int dist = rl_dist(z->bub_pos(), ::get_avatar().bub_pos());
     if (dist >= 12) { return false; }
 
     if (dist > 3) {
@@ -2006,8 +2037,8 @@ bool mattack::fungus_fortify(monster* z) {
             //~ %s is bodypart name in accusative.
             add_msg(m_bad, _("A fungal tendril bursts forth from the earth and pierces your %s!"),
                     body_part_name_accusative(hit));
-            g->u.deal_damage(z, hit.id(), damage_instance(DT_CUT, rng(5, 11)));
-            g->u.check_dead_state();
+            ::get_avatar().deal_damage(z, hit.id(), damage_instance(DT_CUT, rng(5, 11)));
+            ::get_avatar().check_dead_state();
             // Probably doesn't have spores available *just* yet.  Let's be nice.
         } else if (monster* const tendril = g->place_critter_at(mon_fungal_tendril, hit_pos)) {
             add_msg(m_bad, _("A fungal tendril bursts forth from the earth!"));
@@ -2019,7 +2050,7 @@ bool mattack::fungus_fortify(monster* z) {
     add_msg(m_warning, _("The %s takes aim, and spears at you with a massive tendril!"), z->name());
     z->moves -= 150;
 
-    if (g->u.uncanny_dodge()) { return true; }
+    if (::get_avatar().uncanny_dodge()) { return true; }
     // Can we dodge the attack? Uses player dodge function % chance (melee.cpp)
     if (dodge_check(z, target)) {
         target->add_msg_player_or_npc(_("You dodge it!"), _("<npcname> dodges it!"));
@@ -2030,13 +2061,13 @@ bool mattack::fungus_fortify(monster* z) {
     // TODO: 21 damage with no chance to critical isn't scary
     const bodypart_id hit = target->get_random_body_part();
     int dam = rng(15, 21);
-    dam = g->u.deal_damage(z, hit, damage_instance(DT_STAB, dam)).total_damage();
+    dam = ::get_avatar().deal_damage(z, hit, damage_instance(DT_STAB, dam)).total_damage();
 
     if (dam > 0) {
         //~ 1$s is monster name, 2$s bodypart in accusative
         add_msg(m_bad, _("The %1$s sinks its point into your %2$s!"), z->name(),
                 body_part_name_accusative(hit->token));
-        g->u.add_effect(effect_fungus, 40_minutes, bodypart_str_id::NULL_ID());
+        ::get_avatar().add_effect(effect_fungus, 40_minutes, bodypart_str_id::NULL_ID());
         add_msg(m_warning, _("You feel millions of live spores pumping into you…"));
     } else {
         //~ 1$s is monster name, 2$s bodypart in accusative
@@ -2045,7 +2076,7 @@ bool mattack::fungus_fortify(monster* z) {
     }
 
     target->on_hit(z, hit);
-    g->u.check_dead_state();
+    ::get_avatar().check_dead_state();
     return true;
 }
 
@@ -2057,7 +2088,7 @@ bool mattack::impale(monster* z) {
     z->moves -= 80;
     bool uncanny = target->uncanny_dodge();
     if (uncanny || dodge_check(z, target)) {
-        auto msg_type = target == &g->u ? m_warning : m_info;
+        auto msg_type = target == &::get_avatar() ? m_warning : m_info;
         target->add_msg_player_or_npc(
             msg_type, _("The %s lunges at you, but you dodge!"),
             _("The %s lunges at <npcname>, but they dodge!"), z->name());
@@ -2072,7 +2103,7 @@ bool mattack::impale(monster* z) {
                 z, bodypart_id("torso"), damage_instance(DT_STAB, rng(10, 20), rng(5, 15), .5))
             .total_damage();
     if (dam > 0) {
-        auto msg_type = target == &g->u ? m_bad : m_info;
+        auto msg_type = target == &::get_avatar() ? m_bad : m_info;
         target->add_msg_player_or_npc(
             msg_type,
             //~ 1$s is monster name, 2$s bodypart in accusative
@@ -2112,7 +2143,7 @@ bool mattack::dermatik(monster* z) {
     }
     // Can we dodge the attack? Uses player dodge function % chance (melee.cpp)
     if (dodge_check(z, target)) {
-        if (target == &g->u) {
+        if (target == &::get_avatar()) {
             add_msg(_("The %s tries to land on you, but you dodge."), z->name());
         }
         z->stumble();
@@ -2138,7 +2169,7 @@ bool mattack::dermatik(monster* z) {
     if (player_swat > dodge_roll) {
         target->add_msg_if_player(_("The %s lands on you, but you swat it off."), z->name());
         if (z->get_hp() >= z->get_hp_max() / 2) {
-            z->apply_damage(&g->u, bodypart_id("torso"), 1);
+            z->apply_damage(&::get_avatar(), bodypart_id("torso"), 1);
             z->check_dead_state();
         }
         if (player_swat > dodge_roll * 1.5) { z->stumble(); }
@@ -2147,7 +2178,7 @@ bool mattack::dermatik(monster* z) {
 
     // Can the bug penetrate our armor?
     const bodypart_id targeted = target->get_random_body_part();
-    if (4 < g->u.get_armor_cut(targeted) / 3) {
+    if (4 < ::get_avatar().get_armor_cut(targeted) / 3) {
         //~ 1$s monster name(dermatik), 2$s bodypart name in accusative.
         target->add_msg_if_player(
             _("The %1$s lands on your %2$s, but can't penetrate your armor."), z->name(),
@@ -2164,7 +2195,7 @@ bool mattack::dermatik(monster* z) {
         body_part_name_accusative(targeted->token));
     if (!foe->has_trait(trait_PARAIMMUNE) || !foe->has_trait(trait_ACIDBLOOD)) {
         foe->add_effect(effect_dermatik, 1_turns, targeted.id());
-        g->events().send<event_type::dermatik_eggs_injected>(foe->getID());
+        ::get_event_bus().send<event_type::dermatik_eggs_injected>(foe->getID());
     }
 
     return true;
@@ -2172,7 +2203,7 @@ bool mattack::dermatik(monster* z) {
 
 bool mattack::dermatik_growth(monster* z) {
     // Dermatik larva growing into an adult
-    if (g->u.sees(*z)) {
+    if (::get_avatar().sees(*z)) {
         add_msg(m_warning, _("The %s dermatik larva grows into an adult!"), z->name());
     }
     z->poly(mon_dermatik);
@@ -2181,16 +2212,16 @@ bool mattack::dermatik_growth(monster* z) {
 }
 
 bool mattack::fungal_trail(monster* z) {
-    fungal_effects fe(*g, g->m);
+    fungal_effects fe(*g, ::get_player_map());
     fe.spread_fungus(z->bub_pos());
     return false;
 }
 
 bool mattack::plant(monster* z) {
-    fungal_effects fe(*g, g->m);
+    fungal_effects fe(*g, ::get_player_map());
 
     // If terrain already infested there is chance for spore to become fungal stalk
-    const bool is_fungi = g->m.has_flag_ter(ter_bitflags::TFLAG_FUNGUS, z->bub_pos());
+    const bool is_fungi = ::get_player_map().has_flag_ter(ter_bitflags::TFLAG_FUNGUS, z->bub_pos());
     if (fungal_opt.young_allowed && is_fungi) {
         const int base_chance = fungal_opt.young_spawn_base_rate;
         const int divider = fungal_opt.young_spawn_bubble_creatures_divider;
@@ -2203,7 +2234,7 @@ bool mattack::plant(monster* z) {
     }
 
     // Spore blows up and infest some terrain
-    if (g->u.sees(*z)) { add_msg(_("The %s suddenly splits and bursts!"), z->name()); }
+    if (::get_avatar().sees(*z)) { add_msg(_("The %s suddenly splits and bursts!"), z->name()); }
     z->set_hp(0);
     fe.spread_fungus(z->bub_pos());
     for (const tripoint_bub_ms& p : closest_points_first(z->bub_pos(), 1)) {
@@ -2232,7 +2263,7 @@ static void poly_keep_speed(monster& mon, const mtype_id& id) {
 }
 
 static bool blobify(monster& blob, monster& target) {
-    if (g->u.sees(target)) {
+    if (::get_avatar().sees(target)) {
         add_msg(m_warning, _("%s is engulfed by %s!"), target.disp_name(false, true),
                 blob.disp_name());
     }
@@ -2277,7 +2308,7 @@ bool mattack::formblob(monster* z) {
     // Don't check own tile
     pts.erase(pts.begin());
     for (const tripoint_bub_ms& dest : pts) {
-        Creature* critter = g->critter_at(dest);
+        Creature* critter = ::critter_at(dest);
         if (critter == nullptr) {
             if (z->get_speed_base() > 85 && rng(0, 250) < z->get_speed_base()) {
                 // If we're big enough, spawn a baby blob.
@@ -2355,10 +2386,10 @@ bool mattack::callblobs(monster* z) {
     // if we want to deal with NPCS and friendly monsters as well.
     // The strategy is to send about 1/3 of the available blobs after the player,
     // and keep the rest near the brain blob for protection.
-    auto enemy = g->u.bub_pos();
+    auto enemy = ::get_avatar().bub_pos();
     std::list<monster*> allies;
     std::vector<tripoint_bub_ms> nearby_points = closest_points_first(z->bub_pos(), 3);
-    for (monster& candidate : g->all_monsters()) {
+    for (monster& candidate : ::creature_iteration::all_monsters()) {
         if (candidate.type->in_species(species_BLOB) && candidate.type->id != mon_blob_brain) {
             // Just give the allies consistent assignments.
             // Don't worry about trying to make the orders optimal.
@@ -2390,7 +2421,7 @@ bool mattack::jackson(monster* z) {
     // Jackson draws nearby zombies into the dance.
     std::list<monster*> allies;
     std::vector<tripoint_bub_ms> nearby_points = closest_points_first(z->bub_pos(), 3);
-    for (monster& candidate : g->all_monsters()) {
+    for (monster& candidate : ::creature_iteration::all_monsters()) {
         if (candidate.type->in_species(ZOMBIE) && candidate.type->id != mon_zombie_jackson) {
             // Just give the allies consistent assignments.
             // Don't worry about trying to make the orders optimal.
@@ -2418,7 +2449,7 @@ bool mattack::jackson(monster* z) {
     }
     // Did we convert anybody?
     if (converted) {
-        if (g->u.sees(*z)) {
+        if (::get_avatar().sees(*z)) {
             add_msg(m_warning, _("The %s lets out a high-pitched cry!"), z->name());
         }
     }
@@ -2427,7 +2458,7 @@ bool mattack::jackson(monster* z) {
 }
 
 bool mattack::dance(monster* z) {
-    if (g->u.sees(*z)) {
+    if (::get_avatar().sees(*z)) {
         switch (rng(1, 10)) {
             case 1:
                 add_msg(m_neutral, _("The %s swings its arms from side to side!"), z->name());
@@ -2471,11 +2502,11 @@ bool mattack::dogthing(monster* z) {
         return false;
     }
 
-    if (!one_in(3) || !g->u.sees(*z)) { return false; }
+    if (!one_in(3) || !::get_avatar().sees(*z)) { return false; }
 
     add_msg(_("The %s's head explodes in a mass of roiling tentacles!"), z->name());
 
-    g->m.add_splash(z->bloodType(), z->bub_pos(), 2, 3);
+    ::get_player_map().add_splash(z->bloodType(), z->bub_pos(), 2, 3);
 
     z->friendly = 0;
     z->poly(mon_headless_dog_thing);
@@ -2492,7 +2523,7 @@ bool mattack::tentacle(monster* z) {
     if (target == nullptr || rl_dist(z->bub_pos(), target->bub_pos()) > 3 || !z->sees(*target)) {
         return false;
     }
-    game_message_type msg_type = target == &g->u ? m_bad : m_info;
+    game_message_type msg_type = target == &::get_avatar() ? m_bad : m_info;
     target->add_msg_player_or_npc(
         msg_type, _("The %s lashes its tentacle at you!"),
         _("The %s lashes its tentacle at <npcname>!"), z->name());
@@ -2539,13 +2570,15 @@ bool mattack::ranged_pull(monster* z) {
         return false;
     }
 
-    if (map_funcs::physical_floor_between(g->m, z->bub_pos(), target->bub_pos())) { return false; }
+    if (map_funcs::physical_floor_between(::get_player_map(), z->bub_pos(), target->bub_pos())) {
+        return false;
+    }
 
     map& here = get_map();
 
     player* foe = dynamic_cast<player*>(target);
     std::vector<tripoint_bub_ms> line = here.find_clear_path(z->bub_pos(), target->bub_pos());
-    bool seen = g->u.sees(*z);
+    bool seen = ::get_avatar().sees(*z);
     auto prev_point = z->bub_pos();
     for (auto& i : line) {
         // Player can't be pulled though bars, furniture, cars or creatures
@@ -2562,7 +2595,7 @@ bool mattack::ranged_pull(monster* z) {
     const bool uncanny = target->uncanny_dodge();
     if (uncanny || dodge_check(z, target)) {
         z->moves -= 200;
-        auto msg_type = foe == &g->u ? m_warning : m_info;
+        auto msg_type = foe == &::get_avatar() ? m_warning : m_info;
         target->add_msg_player_or_npc(
             msg_type, _("The %s's arms fly out at you, but you dodge!"),
             _("The %s's arms fly out at <npcname>, but they dodge!"), z->name());
@@ -2597,7 +2630,7 @@ bool mattack::ranged_pull(monster* z) {
         target->setpos(pt);
         range--;
         if (target->is_player() && seen) {
-            g->invalidate_main_ui_adaptor();
+            ::game_ui::invalidate_main_ui_adaptor();
             inp_mngr.pump_events();
             ui_manager::redraw_invalidated();
             refresh_display();
@@ -2637,7 +2670,7 @@ bool mattack::grab(monster* z) {
     if (z->has_effect(effect_grabbing)) { return false; }
 
     const bool uncanny = target->uncanny_dodge();
-    const auto msg_type = target == &g->u ? m_warning : m_info;
+    const auto msg_type = target == &::get_avatar() ? m_warning : m_info;
     if (uncanny || dodge_check(z, target)) {
         z->moves -= 40;
         target->add_msg_player_or_npc(
@@ -2728,7 +2761,7 @@ bool mattack::grab_drag(monster* z) {
             return false;
         }
         if (foe != nullptr) {
-            if (foe->in_vehicle) { g->m.unboard_vehicle(foe->bub_pos()); }
+            if (foe->in_vehicle) { ::get_player_map().unboard_vehicle(foe->bub_pos()); }
             foe->setpos(zpt);
         } else {
             zz->setpos(zpt);
@@ -2787,7 +2820,7 @@ bool mattack::para_sting(monster* z) {
 
 bool mattack::triffid_growth(monster* z) {
     // Young triffid growing into an adult
-    if (g->u.sees(*z)) {
+    if (::get_avatar().sees(*z)) {
         add_msg(m_warning, _("The %s young triffid grows into an adult!"), z->name());
     }
     z->poly(mon_triffid);
@@ -2801,19 +2834,19 @@ bool mattack::stare(monster* z) {
         return false;
     }
     z->moves -= 200;
-    if (z->sees(g->u)) {
+    if (z->sees(::get_avatar())) {
         // dimensional effects don't take against dimensionally anchored foes.
-        if (g->u.worn_with_flag(flag_DIMENSIONAL_ANCHOR)
-            || g->u.has_effect_with_flag(flag_DIMENSIONAL_ANCHOR)) {
+        if (::get_avatar().worn_with_flag(flag_DIMENSIONAL_ANCHOR)
+            || ::get_avatar().has_effect_with_flag(flag_DIMENSIONAL_ANCHOR)) {
             add_msg(m_warning, _("You feel a strange reverberation across your body."));
             return true;
         }
-        if (g->u.sees(*z)) {
+        if (::get_avatar().sees(*z)) {
             add_msg(m_bad, _("The %s stares at you, and you shudder."), z->name());
         } else {
             add_msg(m_bad, _("You feel like you're being watched, it makes you sick."));
         }
-        g->u.add_effect(effect_attention, 80_minutes);
+        ::get_avatar().add_effect(effect_attention, 80_minutes);
     }
 
     return true;
@@ -2827,14 +2860,14 @@ bool mattack::fear_paralyze(monster* z) {
 
     if (!within_visual_range(z, 10)) { return false; }
 
-    if (g->u.sees(*z) && !g->u.has_effect(effect_fearparalyze)) {
+    if (::get_avatar().sees(*z) && !::get_avatar().has_effect(effect_fearparalyze)) {
         if (has_psy_protection(get_player_character(), 4)) {
             add_msg(_("The %s probes your mind, but is rebuffed!"), z->name());
             ///\EFFECT_INT decreases chance of being paralyzed by fear attack
-        } else if (rng(0, 20) > g->u.get_int()) {
+        } else if (rng(0, 20) > ::get_avatar().get_int()) {
             add_msg(m_bad, _("The terrifying visage of the %s paralyzes you."), z->name());
-            g->u.add_effect(effect_fearparalyze, 5_turns);
-            g->u.moves -= 4 * g->u.get_speed();
+            ::get_avatar().add_effect(effect_fearparalyze, 5_turns);
+            ::get_avatar().moves -= 4 * ::get_avatar().get_speed();
         } else {
             add_msg(_("You manage to avoid staring at the horrendous %s."), z->name());
         }
@@ -2846,11 +2879,12 @@ bool mattack::nurse_check_up(monster* z) {
     bool found_target = false;
     player* target = nullptr;
     tripoint_bub_ms tmp_pos(z->bub_pos() + point_rel_ms(12, 12));
-    for (auto critter : g->m.get_creatures_in_radius(z->bub_pos(), 6)) {
+    for (auto critter : ::get_player_map().get_creatures_in_radius(z->bub_pos(), 6)) {
         player* tmp_player = dynamic_cast<player*>(critter);
         if (tmp_player != nullptr && z->sees(*tmp_player)
-            && g->m.clear_path(z->bub_pos(), tmp_player->bub_pos(), 10, 0,
-                               100)) { // no need to scan players we can't reach
+            && ::get_player_map().clear_path(
+                z->bub_pos(), tmp_player->bub_pos(), 10, 0,
+                100)) { // no need to scan players we can't reach
             if (rl_dist(z->bub_pos(), tmp_player->bub_pos()) < rl_dist(z->bub_pos(), tmp_pos)) {
                 tmp_pos = tmp_player->bub_pos();
                 target = tmp_player;
@@ -2882,7 +2916,7 @@ bool mattack::nurse_check_up(monster* z) {
             se.description = string_format(
                 _("a soft robotic voice say, \"Here we go.  Just hold still.\""));
             sounds::sound(se);
-            if (target == &g->u) { add_msg(m_good, _("You get a medical check-up.")); }
+            if (target == &::get_avatar()) { add_msg(m_good, _("You get a medical check-up.")); }
             target->add_effect(effect_got_checked, 10_turns);
             z->remove_effect(effect_countdown);
         }
@@ -2892,7 +2926,7 @@ bool mattack::nurse_check_up(monster* z) {
 }
 bool mattack::nurse_assist(monster* z) {
 
-    const bool u_see = g->u.sees(*z);
+    const bool u_see = ::get_avatar().sees(*z);
 
     if (u_see && one_in(100)) {
         add_msg(m_info, _("The %s is scanning its surroundings."), z->name());
@@ -2901,11 +2935,11 @@ bool mattack::nurse_assist(monster* z) {
     bool found_target = false;
     player* target = nullptr;
     tripoint_bub_ms tmp_pos(z->bub_pos() + point_rel_ms(12, 12));
-    for (auto critter : g->m.get_creatures_in_radius(z->bub_pos(), 6)) {
+    for (auto critter : ::get_player_map().get_creatures_in_radius(z->bub_pos(), 6)) {
         player* tmp_player = dynamic_cast<player*>(critter);
         // No need to scan players we can't reach
         if (tmp_player != nullptr && z->sees(*tmp_player)
-            && g->m.clear_path(z->bub_pos(), tmp_player->bub_pos(), 10, 0, 100)) {
+            && ::get_player_map().clear_path(z->bub_pos(), tmp_player->bub_pos(), 10, 0, 100)) {
             if (rl_dist(z->bub_pos(), tmp_player->bub_pos()) < rl_dist(z->bub_pos(), tmp_pos)) {
                 tmp_pos = tmp_player->bub_pos();
                 target = tmp_player;
@@ -2938,13 +2972,14 @@ bool mattack::nurse_operate(monster* z) {
     const itype_id ammo_type("anesthetic");
 
     if (z->has_effect(effect_dragging) || z->has_effect(effect_operating)) { return false; }
-    const bool u_see = g->u.sees(*z);
+    const bool u_see = ::get_avatar().sees(*z);
 
     if (u_see && one_in(100)) {
         add_msg(m_info, _("The %s is scanning its surroundings."), z->name());
     }
 
-    if (((g->u.is_wearing(itype_badge_doctor) || z->attitude_to(g->u) == Attitude::A_FRIENDLY)
+    if (((::get_avatar().is_wearing(itype_badge_doctor)
+          || z->attitude_to(::get_avatar()) == Attitude::A_FRIENDLY)
          && u_see)
         && one_in(100)) {
 
@@ -2962,11 +2997,11 @@ bool mattack::nurse_operate(monster* z) {
     bool found_target = false;
     player* target = nullptr;
     tripoint_bub_ms tmp_pos(z->bub_pos() + point_rel_ms(12, 12));
-    for (auto critter : g->m.get_creatures_in_radius(z->bub_pos(), 6)) {
+    for (auto critter : ::get_player_map().get_creatures_in_radius(z->bub_pos(), 6)) {
         player* tmp_player = dynamic_cast<player*>(critter);
         // No need to scan players we can't reach
         if (tmp_player != nullptr && z->sees(*tmp_player)
-            && g->m.clear_path(z->bub_pos(), tmp_player->bub_pos(), 10, 0, 100)) {
+            && ::get_player_map().clear_path(z->bub_pos(), tmp_player->bub_pos(), 10, 0, 100)) {
             if (tmp_player->has_any_bionic()) {
                 if (rl_dist(z->bub_pos(), tmp_player->bub_pos()) < rl_dist(z->bub_pos(), tmp_pos)) {
                     tmp_pos = tmp_player->bub_pos();
@@ -2976,7 +3011,7 @@ bool mattack::nurse_operate(monster* z) {
             }
         }
     }
-    if (found_target && z->attitude_to(g->u) == Attitude::A_FRIENDLY) {
+    if (found_target && z->attitude_to(::get_avatar()) == Attitude::A_FRIENDLY) {
         // 50% chance to not turn hostile again
         if (one_in(2)) { return false; }
     }
@@ -2989,8 +3024,9 @@ bool mattack::nurse_operate(monster* z) {
 
         z->friendly = 0;
         z->anger = 100;
-        std::list<tripoint_bub_ms> couch_pos = g->m.find_furnitures_or_vparts_with_flag_in_radius(
-            z->bub_pos(), 10, flag_AUTODOC_COUCH);
+        std::list<tripoint_bub_ms> couch_pos =
+            ::get_player_map().find_furnitures_or_vparts_with_flag_in_radius(
+                z->bub_pos(), 10, flag_AUTODOC_COUCH);
 
         if (couch_pos.empty()) {
             add_msg(m_info, _("The %s looks for something but doesn't seem to find it."),
@@ -3003,7 +3039,7 @@ bool mattack::nurse_operate(monster* z) {
 
         // Check if target is already grabbed by something else
         if (target->has_effect(effect_grabbed)) {
-            for (auto critter : g->m.get_creatures_in_radius(target->bub_pos(), 1)) {
+            for (auto critter : ::get_player_map().get_creatures_in_radius(target->bub_pos(), 1)) {
                 monster* mon = dynamic_cast<monster*>(critter);
                 if (mon != nullptr && mon != z) {
                     sound_event se;
@@ -3109,9 +3145,9 @@ bool mattack::photograph(monster* z) {
     // Hence separate checking.
     // If you are in fact listed as a police officer
     if (!z->friendly && z->has_flag(MF_POLICE_EYEBOT)) {
-        if (g->u.has_trait(trait_PROF_POLICE)) {
+        if (::get_avatar().has_trait(trait_PROF_POLICE)) {
             // And you're wearing your badge
-            if (g->u.is_wearing(itype_badge_deputy)) {
+            if (::get_avatar().is_wearing(itype_badge_deputy)) {
                 if (one_in(3)) {
                     add_msg(m_info, _("The %s flashes a LED and departs.  Human officer on scene."),
                             z->name());
@@ -3130,9 +3166,9 @@ bool mattack::photograph(monster* z) {
             }
         }
 
-        if (g->u.has_trait(trait_PROF_PD_DET)) {
+        if (::get_avatar().has_trait(trait_PROF_PD_DET)) {
             // And you have your shield on
-            if (g->u.is_wearing(itype_badge_detective)) {
+            if (::get_avatar().is_wearing(itype_badge_detective)) {
                 if (one_in(4)) {
                     add_msg(m_info, _("The %s flashes a LED and departs.  Human officer on scene."),
                             z->name());
@@ -3149,9 +3185,9 @@ bool mattack::photograph(monster* z) {
                     return true;
                 }
             }
-        } else if (g->u.has_trait(trait_PROF_SWAT)) {
+        } else if (::get_avatar().has_trait(trait_PROF_SWAT)) {
             // And you're wearing your badge
-            if (g->u.is_wearing(itype_badge_swat)) {
+            if (::get_avatar().is_wearing(itype_badge_swat)) {
                 if (one_in(3)) {
                     add_msg(m_info,
                             _("The %s flashes a LED and departs.  SWAT's working the area."),
@@ -3168,9 +3204,9 @@ bool mattack::photograph(monster* z) {
                     return true;
                 }
             }
-        } else if (g->u.has_trait(trait_PROF_CYBERCO)) {
+        } else if (::get_avatar().has_trait(trait_PROF_CYBERCO)) {
             // And you're wearing your badge
-            if (g->u.is_wearing(itype_badge_cybercop)) {
+            if (::get_avatar().is_wearing(itype_badge_cybercop)) {
                 if (one_in(3)) {
                     add_msg(m_info, _("The %s winks a LED and departs.  One machine to another?"),
                             z->name());
@@ -3191,9 +3227,9 @@ bool mattack::photograph(monster* z) {
             }
         }
 
-        if (g->u.has_trait(trait_PROF_FED)) {
+        if (::get_avatar().has_trait(trait_PROF_FED)) {
             // And you're wearing your badge
-            if (g->u.is_wearing(itype_badge_marshal)) {
+            if (::get_avatar().is_wearing(itype_badge_marshal)) {
                 add_msg(m_info, _("The %s flashes a LED and departs.  The Feds got this."),
                         z->name());
                 z->no_corpse_quiet = true;
@@ -3202,7 +3238,7 @@ bool mattack::photograph(monster* z) {
                 return false;
             }
         }
-        if (g->u.primary_weapon().typeId() == itype_e_handcuffs) {
+        if (::get_avatar().primary_weapon().typeId() == itype_e_handcuffs) {
             // Ignore arrested suspects.
             return false;
         }
@@ -3210,11 +3246,13 @@ bool mattack::photograph(monster* z) {
 
 
     if (z->friendly) {
-        if (g->u.sees(*z)) { add_msg(m_good, _("The %s scans the surrounding area."), z->name()); }
+        if (::get_avatar().sees(*z)) {
+            add_msg(m_good, _("The %s scans the surrounding area."), z->name());
+        }
 
-        for (monster& target : g->all_monsters()) {
+        for (monster& target : ::creature_iteration::all_monsters()) {
             if (z->sees(target) && rl_dist_fast(target.bub_pos(), z->bub_pos()) <= 25
-                && target.attitude_to(g->u) == Attitude::A_HOSTILE) {
+                && target.attitude_to(::get_avatar()) == Attitude::A_HOSTILE) {
                 target.add_effect(effect_drone_marker, rng(15_turns, 30_turns));
             }
         }
@@ -3226,9 +3264,9 @@ bool mattack::photograph(monster* z) {
         // TODO: Make the player known to the faction
         std::string cname = _("…database connection lost!");
         if (one_in(6)) {
-            cname = Name::generate(g->u.male);
+            cname = Name::generate(::get_avatar().male);
         } else if (one_in(3)) {
-            cname = g->u.name;
+            cname = ::get_avatar().name;
         }
         {
             sound_event se;
@@ -3244,7 +3282,7 @@ bool mattack::photograph(monster* z) {
             sounds::sound(se);
         }
 
-        if (g->u.primary_weapon().is_gun()) {
+        if (::get_avatar().primary_weapon().is_gun()) {
             sound_event se;
             se.origin = z->bub_pos();
             se.volume = 80;
@@ -3256,7 +3294,7 @@ bool mattack::photograph(monster* z) {
             se.id = "shout";
             se.variant = z->type->id.str();
             sounds::sound(se);
-        } else if (g->u.is_armed()) {
+        } else if (::get_avatar().is_armed()) {
             sound_event se;
             se.origin = z->bub_pos();
             se.volume = 80;
@@ -3284,7 +3322,7 @@ bool mattack::photograph(monster* z) {
         }
         g->timed_events
             .add(TIMED_EVENT_ROBOT_ATTACK, calendar::turn + rng(15_turns, 30_turns), 0,
-                 g->u.abs_sm_pos());
+                 ::get_avatar().abs_sm_pos());
         z->add_effect(effect_eyebot_depleted, 1_turns);
         return true;
     }
@@ -3324,7 +3362,7 @@ void mattack::taze(monster* z, Creature* target) {
         return;
     }
 
-    auto m_type = target->attitude_to(g->u) == Attitude::A_FRIENDLY ? m_bad : m_neutral;
+    auto m_type = target->attitude_to(::get_avatar()) == Attitude::A_FRIENDLY ? m_bad : m_neutral;
     target->add_msg_player_or_npc(
         m_type, _("The %s shocks you!"), _("The %s shocks <npcname>!"), z->name());
     target->check_dead_state();
@@ -3350,7 +3388,7 @@ void mattack::rifle(monster* z, Creature* target) {
     se.origin = z->bub_pos();
     se.from_monster = true;
     se.monfaction = z->faction.id();
-    if (target == &g->u) {
+    if (target == &::get_avatar()) {
         if (!z->has_effect(effect_targeted)) {
             se.volume = 60;
             se.description = _("beep-beep.");
@@ -3384,7 +3422,9 @@ void mattack::rifle(monster* z, Creature* target) {
         }
         return;
     }
-    if (g->u.sees(*z)) { add_msg(m_warning, _("The %s opens up with its rifle!"), z->name()); }
+    if (::get_avatar().sees(*z)) {
+        add_msg(m_warning, _("The %s opens up with its rifle!"), z->name());
+    }
 
     detached_ptr<item> gun = item::spawn("m4a1");
     gun->ammo_set(ammo_type, z->ammo[ammo_type]);
@@ -3393,7 +3433,7 @@ void mattack::rifle(monster* z, Creature* target) {
     z->ammo[ammo_type] -=
         ranged::fire_gun(*tmp, target->bub_pos(), burst) * tmp->primary_weapon().ammo_required();
 
-    if (target == &g->u) { z->add_effect(effect_targeted, 3_turns); }
+    if (target == &::get_avatar()) { z->add_effect(effect_targeted, 3_turns); }
 }
 
 void mattack::frag(monster* z, Creature* target) // This is for the bots, not a standalone turret
@@ -3412,9 +3452,9 @@ void mattack::frag(monster* z, Creature* target) // This is for the bots, not a 
     se.monfaction = z->faction.id();
     se.faction = faction_id("no_faction");
 
-    if (target == &g->u) {
+    if (target == &::get_avatar()) {
         if (!z->has_effect(effect_targeted)) {
-            if (g->u.has_trait(trait_PROF_CHURL)) {
+            if (::get_avatar().has_trait(trait_PROF_CHURL)) {
                 //~ Potential grenading detected.
                 add_msg(m_warning, _("Thee eye o dat divil be upon me!"));
             } else {
@@ -3422,7 +3462,7 @@ void mattack::frag(monster* z, Creature* target) // This is for the bots, not a 
                 add_msg(m_warning, _("Those laser dots don't seem very friendly…"));
             }
             // Effect removed in game.cpp, duration doesn't much matter
-            g->u.add_effect(effect_laserlocked, 3_turns);
+            ::get_avatar().add_effect(effect_laserlocked, 3_turns);
             se.volume = 60;
             se.category = sounds::sound_t::electronic_speech;
             se.description = _("Targeting.");
@@ -3458,7 +3498,9 @@ void mattack::frag(monster* z, Creature* target) // This is for the bots, not a 
         }
         return;
     }
-    if (g->u.sees(*z)) { add_msg(m_warning, _("The %s's grenade launcher fires!"), z->name()); }
+    if (::get_avatar().sees(*z)) {
+        add_msg(m_warning, _("The %s's grenade launcher fires!"), z->name());
+    }
 
     detached_ptr<item> tweap = item::spawn("mgl");
     tweap->ammo_set(ammo_type, z->ammo[ammo_type]);
@@ -3468,7 +3510,7 @@ void mattack::frag(monster* z, Creature* target) // This is for the bots, not a 
     z->ammo[ammo_type] -=
         ranged::fire_gun(*tmp, target->bub_pos(), burst) * tmp->primary_weapon().ammo_required();
 
-    if (target == &g->u) { z->add_effect(effect_targeted, 3_turns); }
+    if (target == &::get_avatar()) { z->add_effect(effect_targeted, 3_turns); }
 }
 
 void mattack::tankgun(monster* z, Creature* target) {
@@ -3531,7 +3573,9 @@ void mattack::tankgun(monster* z, Creature* target) {
         }
         return;
     }
-    if (g->u.sees(*z)) { add_msg(m_warning, _("The %s's 120mm cannon fires!"), z->name()); }
+    if (::get_avatar().sees(*z)) {
+        add_msg(m_warning, _("The %s's 120mm cannon fires!"), z->name());
+    }
 
     detached_ptr<item> gun = item::spawn("TANK");
     gun->ammo_set(ammo_type, z->ammo[ammo_type]);
@@ -3599,7 +3643,7 @@ void mattack::atgm(monster* z, Creature* target) {
         }
         return;
     }
-    if (g->u.sees(*z)) { add_msg(m_warning, _("The %s's ATGM tube fires!"), z->name()); }
+    if (::get_avatar().sees(*z)) { add_msg(m_warning, _("The %s's ATGM tube fires!"), z->name()); }
 
     detached_ptr<item> gun = item::spawn("atgm_launcher");
     gun->ammo_set(ammo_type, z->ammo[ammo_type]);
@@ -3631,8 +3675,9 @@ bool mattack::searchlight(monster* z) {
             settings->set_var("SL_PREFER_RIGHT", "TRUE");
             settings->set_var("SL_PREFER_LEFT", "TRUE");
 
-            for (const tripoint_bub_ms& dest : g->m.points_in_radius(z->bub_pos(), 24)) {
-                const monster* const mon = g->critter_at<monster>(dest);
+            for (const tripoint_bub_ms& dest :
+                 ::get_player_map().points_in_radius(z->bub_pos(), 24)) {
+                const monster* const mon = ::critter_at<monster>(dest);
                 if (mon && mon->type->id == mon_turret_searchlight) {
                     if (dest.x() < zposx) { settings->set_var("SL_PREFER_LEFT", "FALSE"); }
                     if (dest.x() > zposx) { settings->set_var("SL_PREFER_RIGHT", "FALSE"); }
@@ -3656,7 +3701,9 @@ bool mattack::searchlight(monster* z) {
         for (int x = zposx - 24; x < zposx + 24; x++) {
             for (int y = zposy - 24; y < zposy + 24; y++) {
                 tripoint_bub_ms dest(x, y, z->bub_pos().z());
-                if (g->m.ter(dest) == ter_str_id("t_plut_generator")) { generator_ok = true; }
+                if (::get_player_map().ter(dest) == ter_str_id("t_plut_generator")) {
+                    generator_ok = true;
+                }
             }
         }
 
@@ -3699,7 +3746,7 @@ bool mattack::searchlight(monster* z) {
 
         for (int i = 0; i < rng(1, 2); i++) {
 
-            if (!z->sees(g->u)) {
+            if (!z->sees(::get_avatar())) {
                 shift = settings.get_var("SL_DIR", shift);
 
                 switch (shift) {
@@ -3737,10 +3784,10 @@ bool mattack::searchlight(monster* z) {
                 }
 
             } else {
-                if (x < g->u.bub_pos().x()) { x++; }
-                if (x > g->u.bub_pos().x()) { x--; }
-                if (y < g->u.bub_pos().y()) { y++; }
-                if (y > g->u.bub_pos().y()) { y--; }
+                if (x < ::get_avatar().bub_pos().x()) { x++; }
+                if (x > ::get_avatar().bub_pos().x()) { x--; }
+                if (y < ::get_avatar().bub_pos().y()) { y++; }
+                if (y > ::get_avatar().bub_pos().y()) { y--; }
             }
 
             if (rl_dist(point(x, y), point(zposx, zposy)) > 50) {
@@ -3754,7 +3801,7 @@ bool mattack::searchlight(monster* z) {
         settings.set_var("SL_SPOT_X", x - zposx);
         settings.set_var("SL_SPOT_Y", y - zposy);
 
-        g->m.add_field(tripoint_bub_ms(x, y, z->bub_pos().z()), fd_spotlight, 1);
+        ::get_player_map().add_field(tripoint_bub_ms(x, y, z->bub_pos().z()), fd_spotlight, 1);
     }
     return true;
 }
@@ -3775,7 +3822,7 @@ bool mattack::flamethrower(monster* z) {
         if (!res) {
             // Because that stupid oaf was in the way!
             const int boo_hoo = res.error();
-            if (boo_hoo > 0 && g->u.sees(*z)) {
+            if (boo_hoo > 0 && ::get_avatar().sees(*z)) {
                 add_msg(
                     m_warning,
                     vgettext("Pointed in your direction, the %s emits an IFF warning beep.",
@@ -3792,7 +3839,7 @@ bool mattack::flamethrower(monster* z) {
 
     if (!within_visual_range(z, 5)) { return false; }
 
-    flame(z, &g->u);
+    flame(z, &::get_avatar());
 
     return true;
 }
@@ -3801,7 +3848,7 @@ void mattack::flame(monster* z, Creature* target) {
     int dist = rl_dist(z->bub_pos(), target->bub_pos());
 
     map& here = get_map();
-    if (target != &g->u) {
+    if (target != &::get_avatar()) {
         // friendly
         // It takes a while
         z->moves -= 500;
@@ -3823,7 +3870,7 @@ void mattack::flame(monster* z, Creature* target) {
             // break out of attack if flame hits a wall
             // TODO: Z
             if (here.hit_with_fire(tripoint_bub_ms(i.xy(), z->bub_pos().z()))) {
-                if (g->u.sees(i)) {
+                if (::get_avatar().sees(i)) {
                     add_msg(_("The tongue of flame hits the %s!"), here.tername(i));
                 }
                 return;
@@ -3853,7 +3900,7 @@ void mattack::flame(monster* z, Creature* target) {
                 intervening.y() = prev_point.y();
             }
             if (here.hit_with_fire(intervening)) {
-                if (g->u.sees(i)) {
+                if (::get_avatar().sees(i)) {
                     add_msg(_("The tongue of flame hits the %s!"), here.tername(intervening));
                 }
                 return;
@@ -3861,7 +3908,9 @@ void mattack::flame(monster* z, Creature* target) {
         }
         // break out of attack if flame hits a wall
         if (here.hit_with_fire(i)) {
-            if (g->u.sees(i)) { add_msg(_("The tongue of flame hits the %s!"), here.tername(i)); }
+            if (::get_avatar().sees(i)) {
+                add_msg(_("The tongue of flame hits the %s!"), here.tername(i));
+            }
             return;
         }
         here.add_field(i, fd_fire, 1);
@@ -3941,7 +3990,7 @@ bool mattack::chickenbot(monster* z) {
             auto_find_hostile_target(*z, {.range = 38, .trail = false, .area = 0});
         if (!res) {
             const int boo_hoo = res.error();
-            if (boo_hoo > 0 && g->u.sees(*z)) { // because that stupid oaf was in the way!
+            if (boo_hoo > 0 && ::get_avatar().sees(*z)) { // because that stupid oaf was in the way!
                 add_msg(
                     m_warning,
                     vgettext("Pointed in your direction, the %s emits an IFF warning beep.",
@@ -3965,13 +4014,13 @@ bool mattack::chickenbot(monster* z) {
     }
 
     int dist = rl_dist(z->bub_pos(), target->bub_pos());
-    int player_dist = rl_dist(target->bub_pos(), g->u.bub_pos());
+    int player_dist = rl_dist(target->bub_pos(), ::get_avatar().bub_pos());
     if (dist == 1 && one_in(2)) {
         // Use tazer at point-blank range, and even then, not continuously.
         mode = 1;
     } else if ((z->friendly == 0 || player_dist >= 6) &&
                // Avoid shooting near player if we're friendly.
-               (dist >= 12 || (g->u.in_vehicle && dist >= 6))) {
+               (dist >= 12 || (::get_avatar().in_vehicle && dist >= 6))) {
         // Only use at long range, unless player is in a vehicle, then tolerate closer targeting.
         mode = 3;
     } else if (dist >= 4) {
@@ -4016,7 +4065,7 @@ bool mattack::multi_robot(monster* z) {
             auto_find_hostile_target(*z, {.range = 48, .trail = true, .area = 0});
         if (!res) {
             const int boo_hoo = res.error();
-            if (boo_hoo > 0 && g->u.sees(*z)) { // because that stupid oaf was in the way!
+            if (boo_hoo > 0 && ::get_avatar().sees(*z)) { // because that stupid oaf was in the way!
                 add_msg(
                     m_warning,
                     vgettext("Pointed in your direction, the %s emits an IFF warning beep.",
@@ -4044,7 +4093,8 @@ bool mattack::multi_robot(monster* z) {
         mode = 1;
     } else if (dist <= 30) {
         mode = 2;
-    } else if ((target == &g->u && g->u.in_vehicle) || z->friendly != 0 || cap > 4) {
+    } else if ((target == &::get_avatar() && ::get_avatar().in_vehicle) || z->friendly != 0
+               || cap > 4) {
         // Primary only kicks in if you're in a vehicle or are big enough to be mistaken for one.
         // Or if you've hacked it so the turret's on your side.  ;-)
         if (dist < 50) {
@@ -4082,7 +4132,8 @@ bool mattack::ratking(monster* z) {
         return false;
     }
     // Disable z-level ratting or it can get silly
-    if (rl_dist(z->bub_pos(), g->u.bub_pos()) > 50 || z->bub_pos().z() != g->u.bub_pos().z()) {
+    if (rl_dist(z->bub_pos(), ::get_avatar().bub_pos()) > 50
+        || z->bub_pos().z() != ::get_avatar().bub_pos().z()) {
         return false;
     }
 
@@ -4103,14 +4154,16 @@ bool mattack::ratking(monster* z) {
             add_msg(m_warning, _("\"FOUL INTERLOPER…\""));
             break;
     }
-    if (rl_dist(z->bub_pos(), g->u.bub_pos()) <= 10) { g->u.add_effect(effect_rat, 3_minutes); }
+    if (rl_dist(z->bub_pos(), ::get_avatar().bub_pos()) <= 10) {
+        ::get_avatar().add_effect(effect_rat, 3_minutes);
+    }
 
     return true;
 }
 
 bool mattack::upgrade(monster* z) {
     std::vector<monster*> targets;
-    for (monster& zed : g->all_monsters()) {
+    for (monster& zed : ::creature_iteration::all_monsters()) {
         // Check this first because it is a relatively cheap check
         if (zed.can_upgrade()) {
             // Then do the more expensive ones
@@ -4134,11 +4187,11 @@ bool mattack::upgrade(monster* z) {
     monster* target = random_entry(targets);
 
     std::string old_name = target->name();
-    const auto could_see = g->u.sees(*target);
+    const auto could_see = ::get_avatar().sees(*target);
     target->hasten_upgrade();
     target->try_upgrade(false);
-    const auto can_see = g->u.sees(*target);
-    if (g->u.sees(*z)) {
+    const auto can_see = ::get_avatar().sees(*target);
+    if (::get_avatar().sees(*z)) {
         if (could_see) {
             //~ %1$s is the name of the zombie upgrading the other, %2$s is the zombie being
             // upgraded.
@@ -4166,7 +4219,7 @@ bool mattack::command_buff(monster* z) {
     size_t aggroed = 0;
     const Creature* enemy = z->attack_target();
     if (enemy == nullptr) { return false; }
-    for (monster& ally : g->all_monsters()) {
+    for (monster& ally : ::creature_iteration::all_monsters()) {
         if (rl_dist_fast(ally.bub_pos(), z->bub_pos()) <= 30
             && ally.attitude_to(*z) == Attitude::A_FRIENDLY) {
             time_duration buff_dur = ally.get_effect_dur(effect_command_buff);
@@ -4204,8 +4257,8 @@ bool mattack::breathe(monster* z) {
 
     bool able = (z->type->id == mon_breather_hub);
     if (!able) {
-        for (const tripoint_bub_ms& dest : g->m.points_in_radius(z->bub_pos(), 3)) {
-            monster* const mon = g->critter_at<monster>(dest);
+        for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z->bub_pos(), 3)) {
+            monster* const mon = ::critter_at<monster>(dest);
             if (mon && mon->type->id == mon_breather_hub) {
                 able = true;
                 break;
@@ -4236,7 +4289,7 @@ bool mattack::stretch_bite(monster* z) {
 
     auto prev_point = z->bub_pos();
     bool obstructed = false;
-    for (auto& pnt : g->m.find_clear_path(z->bub_pos(), target->bub_pos())) {
+    for (auto& pnt : ::get_player_map().find_clear_path(z->bub_pos(), target->bub_pos())) {
 
         if (get_map().obstructed_by_vehicle_rotation(prev_point, pnt)) {
             if (one_in(2)) {
@@ -4247,12 +4300,12 @@ bool mattack::stretch_bite(monster* z) {
             obstructed = true;
         }
 
-        if (obstructed || g->m.impassable(pnt)) {
+        if (obstructed || ::get_player_map().impassable(pnt)) {
             z->add_effect(effect_stunned, 6_turns);
             target->add_msg_player_or_npc(
                 _("The %1$s stretches its head at you, but bounces off the %2$s"),
                 _("The %1$s stretches its head at <npcname>, but bounces off the %2$s"), z->name(),
-                g->m.obstacle_name(pnt));
+                ::get_player_map().obstacle_name(pnt));
             return true;
         }
         prev_point = pnt;
@@ -4262,7 +4315,7 @@ bool mattack::stretch_bite(monster* z) {
     if (uncanny || dodge_check(z, target)) {
         z->moves -= 150;
         z->add_effect(effect_stunned, 3_turns);
-        auto msg_type = target == &g->u ? m_warning : m_info;
+        auto msg_type = target == &::get_avatar() ? m_warning : m_info;
         target->add_msg_player_or_npc(
             msg_type,
             _("The %s's head extends to bite you, but you dodge and the head sails past!"),
@@ -4279,7 +4332,7 @@ bool mattack::stretch_bite(monster* z) {
     dam = target->deal_damage(z, hit, damage_instance(DT_STAB, dam)).total_damage();
 
     if (dam > 0) {
-        auto msg_type = target == &g->u ? m_bad : m_info;
+        auto msg_type = target == &::get_avatar() ? m_bad : m_info;
         target->add_msg_player_or_npc(
             msg_type,
             //~ 1$s is monster name, 2$s bodypart in accusative
@@ -4316,7 +4369,7 @@ bool mattack::brandish(monster* z) {
         return false;
     }
     // Only brandish if we can see you!
-    if (!z->sees(g->u)) { return false; }
+    if (!z->sees(::get_avatar())) { return false; }
     add_msg(m_warning, _("He's brandishing a knife!"));
     add_msg(_("Quiet, quiet"));
 
@@ -4354,7 +4407,7 @@ bool mattack::flesh_golem(monster* z) {
         // No attacking through floor, even if we can see the target somehow
         return false;
     }
-    if (g->u.sees(*z)) {
+    if (::get_avatar().sees(*z)) {
         add_msg(_("%1$s swings a massive claw at %2$s!"), z->disp_name(false, true),
                 target->disp_name());
     }
@@ -4391,8 +4444,8 @@ bool mattack::absorb_meat(monster* z) {
     // For every milliliter of meat absorbed, heal this many HP
     const float meat_absorption_factor = 0.01;
     // Search surrounding tiles for meat
-    for (const auto& p : g->m.points_in_radius(z->bub_pos(), 1)) {
-        auto items = g->m.i_at(p);
+    for (const auto& p : ::get_player_map().points_in_radius(z->bub_pos(), 1)) {
+        auto items = ::get_player_map().i_at(p);
         for (auto& current_item : items) {
             const material_id current_item_material = current_item->get_base_material().ident();
             if (current_item_material == material_id("flesh")
@@ -4412,15 +4465,17 @@ bool mattack::absorb_meat(monster* z) {
                     int meat_absorbed = std::min(max_meat_absorbed, rng(1, total_charges));
                     const int hp_to_heal = meat_absorbed * ml_per_charge * meat_absorption_factor;
                     z->heal(hp_to_heal, true);
-                    g->m.use_charges(p, 0, current_item->type->get_id(), meat_absorbed);
+                    ::get_player_map()
+                        .use_charges(p, 0, current_item->type->get_id(), meat_absorbed);
                 } else {
                     // Only absorb one meaty item
                     int meat_absorbed = 1;
                     const int hp_to_heal = meat_absorbed * ml_per_charge * meat_absorption_factor;
                     z->heal(hp_to_heal, true);
-                    g->m.use_amount(p, 0, current_item->type->get_id(), meat_absorbed);
+                    ::get_player_map()
+                        .use_amount(p, 0, current_item->type->get_id(), meat_absorbed);
                 }
-                if (g->u.sees(*z)) {
+                if (::get_avatar().sees(*z)) {
                     add_msg(m_warning, _("The %1$s absorbs the %2$s, growing larger."), z->name(),
                             current_item->tname());
                     add_msg(m_debug, "The %1$s now has %2$s out of %3$s hp", z->name(), z->get_hp(),
@@ -4442,7 +4497,7 @@ bool mattack::lunge(monster* z) {
     int dist = rl_dist(z->bub_pos(), target->bub_pos());
     if (dist > 20 || !z->sees(*target)) { return false; }
 
-    bool seen = g->u.sees(*z);
+    bool seen = ::get_avatar().sees(*z);
     if (dist > 1) {
         if (one_in(5)) {
             // Out of range
@@ -4478,7 +4533,7 @@ bool mattack::lunge(monster* z) {
     int dam = rng(3, 7);
     dam = target->deal_damage(z, hit, damage_instance(DT_BASH, dam)).total_damage();
     if (dam > 0) {
-        auto msg_type = target == &g->u ? m_bad : m_warning;
+        auto msg_type = target == &::get_avatar() ? m_bad : m_warning;
         target->add_msg_player_or_npc(
             msg_type, _("The %1$s lunges at your %2$s, battering it for %3$d damage!"),
             _("The %1$s lunges at <npcname>'s %2$s, battering it for %3$d damage!"), z->name(),
@@ -4508,7 +4563,8 @@ bool mattack::longswipe(monster* z) {
     // Is there something impassable blocking the claw?
     auto prev_point = z->bub_pos();
     bool obstructed = false;
-    for (tripoint_bub_ms& pnt : g->m.find_clear_path(z->bub_pos(), target->bub_pos())) {
+    for (tripoint_bub_ms& pnt :
+         ::get_player_map().find_clear_path(z->bub_pos(), target->bub_pos())) {
 
         if (here.obstructed_by_vehicle_rotation(prev_point, pnt)) {
             if (one_in(2)) {
@@ -4550,7 +4606,7 @@ bool mattack::longswipe(monster* z) {
             int dam = rng(3, 7);
             dam = target->deal_damage(z, hit, damage_instance(DT_CUT, dam)).total_damage();
             if (dam > 0) {
-                auto msg_type = target == &g->u ? m_bad : m_warning;
+                auto msg_type = target == &::get_avatar() ? m_bad : m_warning;
                 target->add_msg_player_or_npc(
                     msg_type,
                     //~ 1$s is bodypart name, 2$d is damage value.
@@ -4585,7 +4641,7 @@ bool mattack::longswipe(monster* z) {
     int dam = rng(6, 10);
     dam = target->deal_damage(z, bodypart_id("head"), damage_instance(DT_CUT, dam)).total_damage();
     if (dam > 0) {
-        auto msg_type = target == &g->u ? m_bad : m_warning;
+        auto msg_type = target == &::get_avatar() ? m_bad : m_warning;
         target->add_msg_player_or_npc(
             msg_type, _("The %1$s slashes at your neck, cutting your throat for %2$d damage!"),
             _("The %1$s slashes at <npcname>'s neck, cutting their throat for %2$d damage!"),
@@ -4656,12 +4712,14 @@ bool mattack::darkman(monster* z) {
         return false;
     }
     // Wont do stuff unless it can see you and is in range
-    if (rl_dist(z->bub_pos(), g->u.bub_pos()) > 40) { return false; }
-    if (!z->sees(g->u)) { return true; }
+    if (rl_dist(z->bub_pos(), ::get_avatar().bub_pos()) > 40) { return false; }
+    if (!z->sees(::get_avatar())) { return true; }
     if (monster* const shadow = g->place_critter_around(mon_shadow, z->bub_pos(), 1)) {
         z->moves -= 10;
         shadow->make_ally(*z);
-        if (g->u.sees(*z)) { add_msg(m_warning, _("A shadow splits from the %s!"), z->name()); }
+        if (::get_avatar().sees(*z)) {
+            add_msg(m_warning, _("A shadow splits from the %s!"), z->name());
+        }
     }
     // What do we say?
     switch (rng(1, 7)) {
@@ -4687,53 +4745,53 @@ bool mattack::darkman(monster* z) {
             add_msg(_("\"Please dont\""));
             break;
     }
-    g->u.add_effect(effect_darkness, 1_turns, bodypart_str_id::NULL_ID());
+    ::get_avatar().add_effect(effect_darkness, 1_turns, bodypart_str_id::NULL_ID());
 
     return true;
 }
 
 bool mattack::slimespring(monster* z) {
-    if (rl_dist(z->bub_pos(), g->u.bub_pos()) > 30) { return false; }
+    if (rl_dist(z->bub_pos(), ::get_avatar().bub_pos()) > 30) { return false; }
 
     // This morale buff effect could get spammy
-    if (g->u.get_morale_level() <= 1) {
+    if (::get_avatar().get_morale_level() <= 1) {
         switch (rng(1, 3)) {
             case 1:
                 //~ Your slimes try to cheer you up!
                 //~ Lowercase is intended: they're small voices.
                 add_msg(m_good, _("\"hey, it's gonna be all right!\""));
-                g->u.add_morale(MORALE_SUPPORT, 10, 50);
+                ::get_avatar().add_morale(MORALE_SUPPORT, 10, 50);
                 break;
             case 2:
                 //~ Your slimes try to cheer you up!
                 //~ Lowercase is intended: they're small voices.
                 add_msg(m_good, _("\"we'll get through this!\""));
-                g->u.add_morale(MORALE_SUPPORT, 10, 50);
+                ::get_avatar().add_morale(MORALE_SUPPORT, 10, 50);
                 break;
             case 3:
                 //~ Your slimes try to cheer you up!
                 //~ Lowercase is intended: they're small voices.
                 add_msg(m_good, _("\"i'm here for you!\""));
-                g->u.add_morale(MORALE_SUPPORT, 10, 50);
+                ::get_avatar().add_morale(MORALE_SUPPORT, 10, 50);
                 break;
         }
     }
-    if (rl_dist(z->bub_pos(), g->u.bub_pos()) <= 3 && z->sees(g->u)) {
-        if ((g->u.has_effect(effect_bleed)) || (g->u.has_effect(effect_bite))) {
+    if (rl_dist(z->bub_pos(), ::get_avatar().bub_pos()) <= 3 && z->sees(::get_avatar())) {
+        if ((::get_avatar().has_effect(effect_bleed)) || (::get_avatar().has_effect(effect_bite))) {
             //~ Lowercase is intended: they're small voices.
             add_msg(_("\"let me help!\""));
             // Yes, your slimespring(s) handle/don't all Bad Damage at the same time.
-            if (g->u.has_effect(effect_bite)) {
+            if (::get_avatar().has_effect(effect_bite)) {
                 if (one_in(3)) {
-                    g->u.remove_effect(effect_bite);
+                    ::get_avatar().remove_effect(effect_bite);
                     add_msg(m_good, _("The slime cleans you out!"));
                 } else {
                     add_msg(_("The slime flows over you, but your gouges still ache."));
                 }
             }
-            if (g->u.has_effect(effect_bleed)) {
+            if (::get_avatar().has_effect(effect_bleed)) {
                 if (one_in(2)) {
-                    g->u.remove_effect(effect_bleed);
+                    ::get_avatar().remove_effect(effect_bleed);
                     add_msg(m_good, _("The slime seals up your leaks!"));
                 } else {
                     add_msg(_("The slime flows over you, but your fluids are still leaking."));
@@ -4841,7 +4899,7 @@ bool mattack::riotbot(monster* z) {
     const int dist = rl_dist(z->bub_pos(), target->bub_pos());
 
     // we need empty hands to arrest
-    if (foe == &g->u && !foe->is_armed()) {
+    if (foe == &::get_avatar() && !foe->is_armed()) {
 
         se.volume = 70;
         se.category = sounds::sound_t::electronic_speech;
@@ -5018,7 +5076,7 @@ bool mattack::evolve_kill_strike(monster* z) {
     z->moves -= 100;
     const bool uncanny = target->uncanny_dodge();
     if (uncanny || dodge_check(z, target)) {
-        auto msg_type = target == &g->u ? m_warning : m_info;
+        auto msg_type = target == &::get_avatar() ? m_warning : m_info;
         target->add_msg_player_or_npc(
             msg_type, _("The %s lunges at you, but you dodge!"),
             _("The %s lunges at <npcname>, but they dodge!"), z->name());
@@ -5038,7 +5096,7 @@ bool mattack::evolve_kill_strike(monster* z) {
         DT_STAB, dice(z->type->melee_dice, z->type->melee_sides), rng(5, 15), 1.0, 0.5));
     int damage_dealt = target->deal_damage(z, bodypart_id("torso"), damage).total_damage();
     if (damage_dealt > 0) {
-        auto msg_type = target == &g->u ? m_bad : m_warning;
+        auto msg_type = target == &::get_avatar() ? m_bad : m_warning;
         target->add_msg_player_or_npc(
             msg_type, _("The %1$s impales yor chest for %2$d damage!"),
             _("The %1$s impales <npcname>'s chest for %2$d damage!"), z->name(), damage_dealt);
@@ -5051,12 +5109,12 @@ bool mattack::evolve_kill_strike(monster* z) {
     if (target->is_dead_state() && g->is_empty(target_pos)
         && target->made_of_any(Creature::cmat_flesh)) {
         const std::string old_name = z->name();
-        const bool could_see_z = g->u.sees(*z);
+        const bool could_see_z = ::get_avatar().sees(*z);
         z->allow_upgrade();
         z->try_upgrade(false);
         z->setpos(target_pos);
         const std::string upgrade_name = z->name();
-        const bool can_see_z_upgrade = g->u.sees(*z);
+        const bool can_see_z_upgrade = ::get_avatar().sees(*z);
         if (could_see_z && can_see_z_upgrade) {
             add_msg(m_warning,
                     _("The %1$s burrows within %2$s corpse and a %3$s emerges from the remains!"),
@@ -5072,9 +5130,9 @@ bool mattack::evolve_kill_strike(monster* z) {
 
 bool mattack::leech_spawner(monster* z) {
     Creature* target = z->attack_target();
-    const bool u_see = g->u.sees(*z);
+    const bool u_see = ::get_avatar().sees(*z);
     std::list<monster*> allies;
-    for (monster& candidate : g->all_monsters()) {
+    for (monster& candidate : ::creature_iteration::all_monsters()) {
         if (candidate.in_species(LEECH_PLANT) && !candidate.has_flag(MF_IMMOBILE)) {
             allies.push_back(&candidate);
         }
@@ -5105,10 +5163,10 @@ bool mattack::leech_spawner(monster* z) {
 }
 
 bool mattack::mon_leech_evolution(monster* z) {
-    const bool u_see = g->u.sees(*z);
+    const bool u_see = ::get_avatar().sees(*z);
     const bool is_queen = z->has_flag(MF_QUEEN);
     std::list<monster*> queens;
-    for (monster& candidate : g->all_monsters()) {
+    for (monster& candidate : ::creature_iteration::all_monsters()) {
         if (candidate.in_species(LEECH_PLANT) && candidate.has_flag(MF_QUEEN)
             && rl_dist(z->bub_pos(), candidate.bub_pos()) < 45) {
             queens.push_back(&candidate);
@@ -5132,7 +5190,7 @@ bool mattack::tindalos_teleport(monster* z) {
                 g->place_critter_around(mon_hound_tindalos_afterimage, z->bub_pos(), 1)) {
             z->moves -= 140;
             afterimage->make_ally(*z);
-            if (g->u.sees(*z)) {
+            if (::get_avatar().sees(*z)) {
                 add_msg(
                     m_warning,
                     _("The hound's movements chaotically rewind as a living afterimage splits from it!"));
@@ -5142,15 +5200,16 @@ bool mattack::tindalos_teleport(monster* z) {
     const int distance_to_target = rl_dist(z->bub_pos(), target->bub_pos());
     const tripoint_bub_ms oldpos = z->bub_pos();
     if (distance_to_target > 5) {
-        for (const tripoint_bub_ms& dest : g->m.points_in_radius(target->bub_pos(), 4)) {
-            if (g->m.is_cornerfloor(dest)) {
+        for (const tripoint_bub_ms& dest :
+             ::get_player_map().points_in_radius(target->bub_pos(), 4)) {
+            if (::get_player_map().is_cornerfloor(dest)) {
                 if (g->is_empty(dest)) {
                     z->setpos(dest);
                     // Not teleporting if it means losing sight of our current target
                     if (z->sees(*target)) {
-                        g->m.add_field(oldpos, fd_tindalos_rift, 2);
-                        g->m.add_field(dest, fd_tindalos_rift, 2);
-                        if (g->u.sees(*z)) {
+                        ::get_player_map().add_field(oldpos, fd_tindalos_rift, 2);
+                        ::get_player_map().add_field(dest, fd_tindalos_rift, 2);
+                        if (::get_avatar().sees(*z)) {
                             add_msg(m_bad, _("The %s dissipates and reforms close by."), z->name());
                         }
                         return true;
@@ -5195,8 +5254,8 @@ bool mattack::flesh_tendril(monster* z) {
         if (monster* const summoned = g->place_critter_around(spawned, z->bub_pos(), 1)) {
             z->moves -= 100;
             summoned->make_ally(*z);
-            g->m.propagate_field(z->bub_pos(), fd_gibs_flesh, 75, 1);
-            if (g->u.sees(*z)) {
+            ::get_player_map().propagate_field(z->bub_pos(), fd_gibs_flesh, 75, 1);
+            if (::get_avatar().sees(*z)) {
                 add_msg(m_warning, _("A %s struggles to pull itself free from the %s!"),
                         summoned->name(), z->name());
             }
@@ -5271,7 +5330,7 @@ bool mattack::bio_op_takedown(monster* z) {
     // TODO: Allow drop-takedown form above
     if (target == nullptr || !is_adjacent(z, target, false) || !z->sees(*target)) { return false; }
 
-    bool seen = g->u.sees(*z);
+    bool seen = ::get_avatar().sees(*z);
     player* foe = dynamic_cast<player*>(target);
     if (seen) {
         add_msg(_("%1$s mechanically grabs at %2$s!"), z->disp_name(false, true),
@@ -5357,7 +5416,7 @@ bool mattack::bio_op_impale(monster* z) {
     Creature* target = z->attack_target();
     if (target == nullptr || !is_adjacent(z, target, false) || !z->sees(*target)) { return false; }
 
-    const bool seen = g->u.sees(*z);
+    const bool seen = ::get_avatar().sees(*z);
     player* foe = dynamic_cast<player*>(target);
     if (seen) {
         add_msg(_("%1$s mechanically lunges at %2$s!"), z->disp_name(false, true),
@@ -5429,7 +5488,7 @@ bool mattack::bio_op_disarm(monster* z) {
     Creature* target = z->attack_target();
     if (target == nullptr || !is_adjacent(z, target, false) || !z->sees(*target)) { return false; }
 
-    const bool seen = g->u.sees(*z);
+    const bool seen = ::get_avatar().sees(*z);
     player* foe = dynamic_cast<player*>(target);
 
     // disarm doesn't work on creatures or unarmed targets
@@ -5469,7 +5528,7 @@ bool mattack::bio_op_disarm(monster* z) {
     if (my_roll >= their_roll && !it.has_flag(flag_NO_UNWIELD)) {
         target->add_msg_if_player(m_bad, _("and throws it to the ground!"));
         const tripoint_bub_ms tp = foe->bub_pos() + tripoint_rel_ms(rng(-1, 1), rng(-1, 1), 0);
-        g->m.add_item_or_charges(tp, it.detach());
+        ::get_player_map().add_item_or_charges(tp, it.detach());
     } else {
         target->add_msg_if_player(m_good, _("but you break its grip!"));
     }
@@ -5591,7 +5650,9 @@ bool mattack::kamikaze(monster* z) {
     */
     // END HORRIBLE HACK
 
-    if (g->u.sees(z->bub_pos())) { add_msg(m_bad, _("The %s lights up menacingly."), z->name()); }
+    if (::get_avatar().sees(z->bub_pos())) {
+        add_msg(m_bad, _("The %s lights up menacingly."), z->name());
+    }
 
     return true;
 }
@@ -5649,7 +5710,7 @@ static int grenade_helper(
     z->ammo[att]--;
 
     // if the player can see it
-    if (g->u.sees(*z)) {
+    if (::get_avatar().sees(*z)) {
         if (data[att].message.empty()) {
             add_msg(m_debug, "Invalid ammo message in grenadier special.");
         } else {
@@ -5692,7 +5753,7 @@ bool mattack::grenadier(monster* const z) {
 
     // Only can actively target the player right now. Once we have the ability to grab targets that
     // we aren't actively attacking change this to use that instead.
-    Creature* const target = static_cast<Creature*>(&g->u);
+    Creature* const target = static_cast<Creature*>(&::get_avatar());
     if (z->attitude_to(*target) == Attitude::A_FRIENDLY) { return false; }
     int ret = grenade_helper(z, target, 30, 60, grenades);
     if (ret == -1) {
@@ -5723,7 +5784,7 @@ bool mattack::grenadier_elite(monster* const z) {
 
     // Only can actively target the player right now. Once we have the ability to grab targets that
     // we aren't actively attacking change this to use that instead.
-    Creature* const target = static_cast<Creature*>(&g->u);
+    Creature* const target = static_cast<Creature*>(&::get_avatar());
     if (z->attitude_to(*target) == Attitude::A_FRIENDLY) { return false; }
     int ret = grenade_helper(z, target, 30, 60, grenades);
     if (ret == -1) {
@@ -5747,8 +5808,8 @@ bool mattack::stretch_attack(monster* z) {
     z->moves -= 100;
     auto prev_point = z->bub_pos();
     bool bounce = false;
-    for (auto& pnt : g->m.find_clear_path(z->bub_pos(), target->bub_pos())) {
-        if (g->m.obstructed_by_vehicle_rotation(prev_point, pnt)) {
+    for (auto& pnt : ::get_player_map().find_clear_path(z->bub_pos(), target->bub_pos())) {
+        if (::get_player_map().obstructed_by_vehicle_rotation(prev_point, pnt)) {
             bounce = true;
             // 50% chance of bouncing off each intervening tile
             if (one_in(2)) {
@@ -5757,22 +5818,22 @@ bool mattack::stretch_attack(monster* z) {
                 pnt.y() = prev_point.y();
             }
         }
-        if (bounce || g->m.impassable(pnt)) {
+        if (bounce || ::get_player_map().impassable(pnt)) {
             target->add_msg_player_or_npc(
                 _("The %1$s thrusts its arm at you, but bounces off the %2$s."),
                 _("The %1$s thrusts its arm at <npcname>, but bounces off the %2$s."), z->name(),
-                g->m.obstacle_name(pnt));
+                ::get_player_map().obstacle_name(pnt));
             return true;
         }
 
         prev_point = pnt;
     }
 
-    auto msg_type = target == &g->u ? m_warning : m_info;
+    auto msg_type = target == &::get_avatar() ? m_warning : m_info;
     target->add_msg_player_or_npc(
         msg_type, _("The %s thrusts its arm at you, stretching to reach you from afar."),
         _("The %s thrusts its arm at <npcname>."), z->name());
-    if (dodge_check(z, target) || g->u.uncanny_dodge()) {
+    if (dodge_check(z, target) || ::get_avatar().uncanny_dodge()) {
         target->add_msg_player_or_npc(
             msg_type, _("You evade the stretched arm and it sails past you!"),
             _("<npcname> evades the stretched arm!"));
@@ -5786,7 +5847,7 @@ bool mattack::stretch_attack(monster* z) {
     dam = target->deal_damage(z, hit, damage_instance(DT_STAB, dam)).total_damage();
 
     if (dam > 0) {
-        auto msg_type = target == &g->u ? m_bad : m_info;
+        auto msg_type = target == &::get_avatar() ? m_bad : m_info;
         target->add_msg_player_or_npc(
             msg_type,
             //~ 1$s is monster name, 2$s bodypart in accusative
@@ -5813,8 +5874,8 @@ bool mattack::zombie_fuse(monster* z) {
     Creature* target = z->attack_target();
     if (target == nullptr || !z->sees(*target)) { return false; }
     monster* critter = nullptr;
-    for (const tripoint_bub_ms& p : g->m.points_in_radius(z->bub_pos(), 1)) {
-        critter = g->critter_at<monster>(p);
+    for (const tripoint_bub_ms& p : ::get_player_map().points_in_radius(z->bub_pos(), 1)) {
+        critter = ::critter_at<monster>(p);
         if (critter != nullptr && critter->faction == z->faction && critter != z
             && critter->get_size() <= z->get_size()) {
             break;
@@ -5827,7 +5888,9 @@ bool mattack::zombie_fuse(monster* z) {
                 > z->get_hp_max() + z->get_effect(effect_grown_of_fuse).get_max_intensity()))) {
         return false;
     }
-    if (g->u.sees(*z)) { add_msg(_("The %1$s fuses with the %2$s."), critter->name(), z->name()); }
+    if (::get_avatar().sees(*z)) {
+        add_msg(_("The %1$s fuses with the %2$s."), critter->name(), z->name());
+    }
     z->moves -= 200;
     z->add_effect(effect_grown_of_fuse, 10_days, bodypart_str_id::NULL_ID(),
                   critter->get_hp_max() + z->get_effect(effect_grown_of_fuse).get_intensity());
@@ -5840,13 +5903,14 @@ bool mattack::zombie_fuse(monster* z) {
 bool mattack::doot(monster* z) {
     if (z->type->monster_weapon && z->has_effect(effect_monster_disarmed)) { return false; }
     z->moves -= 300;
-    if (g->u.sees(*z)) { add_msg(_("The %s doots its trumpet!"), z->name()); }
+    if (::get_avatar().sees(*z)) { add_msg(_("The %s doots its trumpet!"), z->name()); }
     int spooks = 0;
-    for (const tripoint_bub_ms& spookyscary : g->m.points_in_radius(z->bub_pos(), 2)) {
+    for (const tripoint_bub_ms& spookyscary :
+         ::get_player_map().points_in_radius(z->bub_pos(), 2)) {
         if (!g->is_empty(spookyscary)) { continue; }
         const int dist = rl_dist(z->bub_pos(), spookyscary);
         if ((one_in(dist + 3) || spooks == 0) && spooks < 5) {
-            if (g->u.sees(*z)) { add_msg(_("A spooky skeleton rises from the ground!")); }
+            if (::get_avatar().sees(*z)) { add_msg(_("A spooky skeleton rises from the ground!")); }
             g->place_critter_at(mon_zombie_skeltal_minion, spookyscary);
             spooks++;
             continue;

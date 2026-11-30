@@ -2,6 +2,7 @@
 #include "computer.h"
 #include "debug.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "int_id.h"
 #include "item.h"
@@ -50,12 +51,12 @@ void mission_start::standard(mission*) {}
 void mission_start::place_dog(mission* miss) {
     const tripoint_abs_omt house = mission_util::random_house_in_closest_city(
         get_overmapbuffer(miss->get_dimension()));
-    npc* dev = g->find_npc(miss->npc_id);
+    npc* dev = ::find_npc(miss->npc_id);
     if (dev == nullptr) {
         debugmsg("Couldn't find NPC!  %d", miss->npc_id.get_value());
         return;
     }
-    g->u.i_add(item::spawn("dog_whistle", calendar::start_of_cataclysm));
+    ::get_avatar().i_add(item::spawn("dog_whistle", calendar::start_of_cataclysm));
     add_msg(_("%s gave you a dog whistle."), dev->name);
 
     miss->target = house;
@@ -81,7 +82,7 @@ void mission_start::place_zombie_mom(mission* miss) {
 }
 
 void mission_start::kill_horde_master(mission* miss) {
-    npc* p = g->find_npc(miss->npc_id);
+    npc* p = ::find_npc(miss->npc_id);
     if (p == nullptr) {
         debugmsg("could not find mission NPC %d", miss->npc_id.get_value());
         return;
@@ -192,12 +193,12 @@ static tripoint_bub_ms find_potential_computer_point(const map& compmap, const i
 }
 
 void mission_start::place_npc_software(mission* miss) {
-    npc* dev = g->find_npc(miss->npc_id);
+    npc* dev = ::find_npc(miss->npc_id);
     if (dev == nullptr) {
         debugmsg("Couldn't find NPC!  %d", miss->npc_id.get_value());
         return;
     }
-    g->u.i_add(item::spawn("usb_drive", calendar::start_of_cataclysm));
+    ::get_avatar().i_add(item::spawn("usb_drive", calendar::start_of_cataclysm));
     add_msg(_("%s gave you a USB drive."), dev->name);
 
     std::string type = "house";
@@ -267,7 +268,7 @@ void mission_start::place_priest_diary(mission* miss) {
 }
 
 void mission_start::place_deposit_box(mission* miss) {
-    npc* p = g->find_npc(miss->npc_id);
+    npc* p = ::find_npc(miss->npc_id);
     if (p == nullptr) {
         debugmsg("could not find mission NPC %d", miss->npc_id.get_value());
         return;

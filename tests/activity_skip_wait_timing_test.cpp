@@ -148,7 +148,7 @@ TEST_CASE("activity skip wait timing", "[.][benchmark][activity]") {
         if (!only_scene.empty() && only_scene != name) { continue; }
         setup_wait_scene(scene);
         if (only_scene == "fire") {
-            const auto player_pos = g->u.bub_pos();
+            const auto player_pos = ::get_avatar().bub_pos();
             setup_fire({player_pos.x() - SEEX, player_pos.y() - fire_width - SEEY});
         }
         REQUIRE(get_map().getmapsize() == g_mapsize);

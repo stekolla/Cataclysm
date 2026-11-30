@@ -10,6 +10,7 @@
 #include "coordinates.h"
 #include "distribution_grid.h"
 #include "game.h"
+#include "game/creature_iteration.h"
 #include "game_constants.h"
 #include "map/field.h"
 #include "map/mapbuffer.h"
@@ -29,11 +30,11 @@
 // Remove all vehicles from the map
 void clear_vehicles() {
     std::vector<vehicle*> vehicles;
-    vehicles.reserve(g->m.get_vehicles().size());
+    vehicles.reserve(::get_player_map().get_vehicles().size());
 
-    for (wrapped_vehicle& veh : g->m.get_vehicles()) { vehicles.push_back(veh.v); }
+    for (wrapped_vehicle& veh : ::get_player_map().get_vehicles()) { vehicles.push_back(veh.v); }
 
-    for (vehicle* veh : vehicles) { g->m.destroy_vehicle(veh); }
+    for (vehicle* veh : vehicles) { ::get_player_map().destroy_vehicle(veh); }
 }
 
 void wipe_map_terrain() {
@@ -43,13 +44,13 @@ void wipe_map_terrain() {
         const ter_id terrain = z == 0 ? t_grass : z < 0 ? t_rock : t_open_air;
         for (int x = 0; x < mapsize; ++x) {
             for (int y = 0; y < mapsize; ++y) {
-                g->m.set(tripoint_bub_ms{x, y, z}, terrain, f_null);
+                ::get_player_map().set(tripoint_bub_ms{x, y, z}, terrain, f_null);
             }
         }
     }
     clear_vehicles();
-    g->m.invalidate_map_cache(0);
-    g->m.build_map_cache(0, true);
+    ::get_player_map().invalidate_map_cache(0);
+    ::get_player_map().build_map_cache(0, true);
 }
 
 void clear_creatures() {
@@ -60,7 +61,7 @@ void clear_creatures() {
 void clear_npcs() {
     // Reload to ensure that all active NPCs are in the overmapbuffer.
     g->reload_npcs();
-    for (npc& n : g->all_npcs()) { n.die(nullptr); }
+    for (npc& n : ::creature_iteration::all_npcs()) { n.die(nullptr); }
     g->cleanup_dead();
 }
 
@@ -119,9 +120,11 @@ static auto clear_simulated_fields() -> void {
 }
 
 void clear_items(const int zlevel) {
-    const int mapsize = g->m.getmapsize() * SEEX;
+    const int mapsize = ::get_player_map().getmapsize() * SEEX;
     for (int x = 0; x < mapsize; ++x) {
-        for (int y = 0; y < mapsize; ++y) { g->m.i_clear(tripoint_bub_ms{x, y, zlevel}); }
+        for (int y = 0; y < mapsize; ++y) {
+            ::get_player_map().i_clear(tripoint_bub_ms{x, y, zlevel});
+        }
     }
 }
 
@@ -137,17 +140,17 @@ void clear_map() {
     wipe_map_terrain();
     clear_npcs();
     clear_creatures();
-    g->m.clear_traps();
+    ::get_player_map().clear_traps();
     // Limit the slower item cleanup to the levels used by most tests.
     for (int z = -2; z <= 0; ++z) { clear_items(z); }
     // Tests that call map::load move the bubble but not its load region. Outside the region, items
     // are not processed and retained submaps of the bubble can be evicted. Cover the whole map,
     // which is larger than g_mapsize in tests. Move the region before the grid reset, so that
     // grids built by its load events do not stay cached.
-    if (g->m.has_active_load_region()) {
-        const auto begin = g->m.get_abs_sub();
-        const auto size = g->m.getmapsize();
-        g->m.update_active_load_region(begin, begin + point_rel_sm(size, size));
+    if (::get_player_map().has_active_load_region()) {
+        const auto begin = ::get_player_map().get_abs_sub();
+        const auto size = ::get_player_map().getmapsize();
+        ::get_player_map().update_active_load_region(begin, begin + point_rel_sm(size, size));
     }
     // Reset the distribution grid tracker so that stale grids from a previous
     // test's Catch2 WHEN section do not bleed into the next run.  The tracker
@@ -157,16 +160,16 @@ void clear_map() {
 
 void put_player_underground() {
     // Make sure the player doesn't block the path of the monster being tested.
-    g->u.setpos(map_local_to_abs(
+    ::get_avatar().setpos(map_local_to_abs(
         get_map(), tripoint_bub_ms(g_half_mapsize_x + SEEX - 1, g_half_mapsize_y + SEEY - 1, -2)));
 }
 
 auto move_player_out_of_the_way() -> void {
     auto& here = get_map();
-    g->u.setpos(map_local_to_abs(
+    ::get_avatar().setpos(map_local_to_abs(
         here,
-        tripoint_bub_ms(
-            g_half_mapsize_x + SEEX - 1, g_half_mapsize_y + SEEY - 1, g->u.abs_pos().z())));
+        tripoint_bub_ms(g_half_mapsize_x + SEEX - 1, g_half_mapsize_y + SEEY - 1,
+                        ::get_avatar().abs_pos().z())));
 }
 
 auto move_player_vertically(int z_change, bool force) -> void { g->vertical_move(z_change, force); }
@@ -182,16 +185,16 @@ auto spawn_test_monster(const std::string& monster_type, const tripoint_bub_ms& 
 // Build a map of size MAPSIZE_X x MAPSIZE_Y around tripoint_bub_ms::zero() with a given
 // terrain, and no furniture, traps, or items.
 void build_test_map(const ter_id& terrain) {
-    for (const tripoint_bub_ms& p : g->m.points_in_rectangle(
+    for (const tripoint_bub_ms& p : ::get_player_map().points_in_rectangle(
              tripoint_bub_ms::zero(), tripoint_bub_ms(MAPSIZE * SEEX, MAPSIZE * SEEY, 0))) {
-        g->m.furn_set(p, furn_id("f_null"));
-        g->m.ter_set(p, terrain);
-        g->m.trap_set(p, trap_id("tr_null"));
-        g->m.i_clear(p);
+        ::get_player_map().furn_set(p, furn_id("f_null"));
+        ::get_player_map().ter_set(p, terrain);
+        ::get_player_map().trap_set(p, trap_id("tr_null"));
+        ::get_player_map().i_clear(p);
     }
 
-    g->m.invalidate_map_cache(0);
-    g->m.build_map_cache(0, true);
+    ::get_player_map().invalidate_map_cache(0);
+    ::get_player_map().build_map_cache(0, true);
 }
 
 void build_water_test_map(const ter_id& surface, const ter_id& mid, const ter_id& bottom) {
@@ -220,8 +223,8 @@ void build_water_test_map(const ter_id& surface, const ter_id& mid, const ter_id
 void set_time(const time_point& time) {
     calendar::turn = time;
     g->reset_light_level();
-    const auto z = g->u.bub_pos().z();
-    g->m.invalidate_map_cache(z);
-    g->m.build_map_cache(z);
-    g->m.update_visibility_cache(z);
+    const auto z = ::get_avatar().bub_pos().z();
+    ::get_player_map().invalidate_map_cache(z);
+    ::get_player_map().build_map_cache(z);
+    ::get_player_map().update_visibility_cache(z);
 }

@@ -429,7 +429,9 @@ void Character::load(const JsonObject& data) {
             debugmsg("BAD PLAYER/NPC JSON: no 'abs_pos' or 'posx'?");
         }
         data.read("posy", legacy_bub.y());
-        if (!data.read("posz", legacy_bub.z()) && g != nullptr) { legacy_bub.z() = g->get_levz(); }
+        if (!data.read("posz", legacy_bub.z()) && g != nullptr) {
+            legacy_bub.z() = ::get_avatar().abs_pos().z();
+        }
         position = map_local_to_abs(get_map(), legacy_bub);
     }
     // stats
@@ -1845,7 +1847,7 @@ auto monster::load(
     const auto has_legacy_x = data.read("posx", legacy_bub_pos.x());
     const auto has_legacy_y = data.read("posy", legacy_bub_pos.y());
     if (!data.read("posz", legacy_bub_pos.z())) {
-        legacy_bub_pos.z() = g != nullptr ? g->get_levz() : 0;
+        legacy_bub_pos.z() = g != nullptr ? ::get_avatar().abs_pos().z() : 0;
     }
     auto stored_pos_abs = tripoint_abs_ms::zero();
     if (data.read("pos_abs", stored_pos_abs)) { pos_abs = stored_pos_abs; }

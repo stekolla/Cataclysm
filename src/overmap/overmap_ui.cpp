@@ -19,6 +19,7 @@
 #include "distribution_grid.h"
 #include "enums.h"
 #include "game.h"
+#include "game/player_visibility.h"
 #include "game_constants.h"
 #include "game_ui.h"
 #include "hash_utils.h"
@@ -649,7 +650,7 @@ static auto show_notes_manager(const tripoint_abs_omt& origin) -> tripoint_abs_o
     tripoint_abs_omt selected = origin;
     sort_mode_t sort_mode = sort_mode_t::name;
 
-    const tripoint_abs_omt p_player = g->u.abs_omt_pos();
+    const tripoint_abs_omt p_player = ::get_avatar().abs_omt_pos();
 
     bool quit = false;
     while (!quit) {
@@ -823,7 +824,8 @@ static void draw_ascii(
     // sight_points is hoisted for speed reasons.
     const int sight_points =
         !has_debug_vision
-            ? player_character.overmap_sight_range(g->light_level(player_character.bub_pos().z()))
+            ? player_character.overmap_sight_range(
+                  ::player_map_light_level(player_character.bub_pos().z()))
             : 100;
     // Whether showing hordes is currently enabled
     const bool showhordes = uistate.overmap_show_hordes;
@@ -1321,7 +1323,8 @@ static void draw_om_sidebar(
     // sight_points is hoisted for speed reasons.
     const int sight_points =
         !has_debug_vision
-            ? player_character.overmap_sight_range(g->light_level(player_character.bub_pos().z()))
+            ? player_character.overmap_sight_range(
+                  ::player_map_light_level(player_character.bub_pos().z()))
             : 100;
     const bool center_seen = has_debug_vision || ACTIVE_OVERMAP_BUFFER.seen(center);
     const tripoint_abs_omt target = player_character.get_active_mission_target();
@@ -2280,7 +2283,7 @@ void ui::omap::display_scents() {
 void ui::omap::display_distribution_grids() {
     overmap_ui::draw_data_t data;
     data.debug_grids = true;
-    overmap_ui::display(g->u.abs_omt_pos(), data);
+    overmap_ui::display(::get_avatar().abs_omt_pos(), data);
 }
 
 void ui::omap::display_editor() {

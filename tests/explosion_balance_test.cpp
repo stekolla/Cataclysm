@@ -9,6 +9,8 @@
 #include "explosion.h"
 #include "explosion_queue.h"
 #include "game.h"
+#include "game/creature_lookup.h"
+#include "game/creature_queries.h"
 #include "item.h"
 #include "itype.h"
 #include "iuse_actor.h"
@@ -37,7 +39,7 @@ namespace {
 void set_off_explosion(item& explosive, const tripoint_bub_ms& origin) {
     explosion_handler::get_explosion_queue().clear();
     explosive.charges = 0;
-    explosive.type->invoke(g->u, explosive, origin);
+    explosive.type->invoke(::get_avatar(), explosive, origin);
     explosion_handler::get_explosion_queue().execute();
 }
 
@@ -69,7 +71,7 @@ void check_lethality(
         item& explosive = *item::spawn_temporary(explosive_id);
         set_off_explosion(explosive, origin);
         // see how many monsters survive
-        std::vector<Creature*> survivors = g->get_creatures_if([](const Creature& critter) {
+        std::vector<Creature*> survivors = ::get_creatures_if([](const Creature& critter) {
             return critter.is_monster();
         });
         num_survivors += survivors.size();
@@ -166,7 +168,9 @@ TEST_CASE("shrapnel behind wall", "[grenade][explosion][balance]") {
     REQUIRE(actor->explosion.fragment->range > 2);
 
     for (const tripoint_bub_ms& pt : closest_points_first(origin, 2)) {
-        if (square_dist(origin, pt) > 1) { g->m.ter_set(pt, ter_id("test_t_shrapnel_wall")); }
+        if (square_dist(origin, pt) > 1) {
+            ::get_player_map().ter_set(pt, ter_id("test_t_shrapnel_wall"));
+        }
     }
 
     // Not on the bomb because shrapnel always hits that square
@@ -225,7 +229,7 @@ TEST_CASE("shrapnel at max grenade range", "[grenade][explosion]") {
     set_off_explosion(grenade, origin);
 
     for (const tripoint_bub_ms& pt : closest_points_first(origin, range + 1)) {
-        const monster* m = g->critter_at<monster>(pt);
+        const monster* m = ::critter_at<monster>(pt);
         REQUIRE(m != nullptr);
         CAPTURE(m->bub_pos());
         CAPTURE(rl_dist(origin, m->bub_pos()));
@@ -262,7 +266,7 @@ TEST_CASE("rotated_vehicle_walls_block_explosions") {
 
     set_off_explosion(grenade, explode_at);
 
-    const monster* m = g->critter_at<monster>(mon_origin);
+    const monster* m = ::critter_at<monster>(mon_origin);
     REQUIRE(m != nullptr);
     CHECK(m == &s);
     CHECK(m->get_hp() == m->get_hp_max());
@@ -320,7 +324,7 @@ TEST_CASE("EMP bomb processed next to a searchlight does not run away", "[explos
 
     const auto bomb_pos = tripoint_bub_ms{60, 60, 0};
     const auto sl_pos = tripoint_bub_ms{61, 60, 0};
-    g->m.i_clear(bomb_pos);
+    ::get_player_map().i_clear(bomb_pos);
 
     // A searchlight the EMP kills; its FOCUSEDBEAM death drains the queue.
     auto& searchlight = spawn_test_monster("mon_turret_searchlight", sl_pos);
@@ -331,7 +335,7 @@ TEST_CASE("EMP bomb processed next to a searchlight does not run away", "[explos
         item::spawn("EMPbomb_act", calendar::start_of_cataclysm, item::default_charges_tag());
     bomb->activate();
     bomb->charges = 0;
-    g->m.add_item(bomb_pos, std::move(bomb));
+    ::get_player_map().add_item(bomb_pos, std::move(bomb));
 
     auto& queue = explosion_handler::get_explosion_queue();
     queue.clear();
@@ -340,7 +344,7 @@ TEST_CASE("EMP bomb processed next to a searchlight does not run away", "[explos
     // re-entrant drain looped forever (cap fires + debugmsg -> test fails). Tick a
     // few times in case the countdown needs more than one pass.
     for (int i = 0; i < 12 && !searchlight.is_dead(); i++) {
-        g->m.process_items();
+        ::get_player_map().process_items();
         queue.execute();
     }
 

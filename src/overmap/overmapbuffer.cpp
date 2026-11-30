@@ -12,6 +12,7 @@
 #include "filesystem.h"
 #include "fluid_grid.h"
 #include "game.h"
+#include "game/active_world.h"
 #include "game_constants.h"
 #include "int_id.h"
 #include "line.h"
@@ -354,7 +355,7 @@ auto overmapbuffer::get_existing(const point_abs_om& p) -> overmap* {
             return nullptr;
         }
     }
-    if (g->get_active_world() && g->get_active_world()->overmap_exists(p)) {
+    if (get_active_world() && get_active_world()->overmap_exists(p)) {
         // File exists, load it normally (the get function
         // indirectly call overmap::open to do so).
         return &get(p);

@@ -9,6 +9,7 @@
 #include "enums.h"
 #include "explosion.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "int_id.h"
 #include "item.h"
@@ -66,7 +67,7 @@ static const mtype_id mon_shadow_snake("mon_shadow_snake");
 // A pit becomes less effective as it fills with corpses.
 static float pit_effectiveness(const tripoint_bub_ms& p) {
     units::volume corpse_volume = 0_ml;
-    for (auto& pit_content : g->m.i_at(p)) {
+    for (auto& pit_content : ::get_player_map().i_at(p)) {
         if (pit_content->is_corpse()) { corpse_volume += pit_content->volume(); }
     }
 
@@ -97,7 +98,7 @@ bool trapfunc::bubble(const tripoint_bub_ms& p, Creature* c, item*) {
     se.id = "trap";
     se.variant = "bubble_wrap";
     sounds::sound(se);
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -126,7 +127,7 @@ bool trapfunc::glass(const tripoint_bub_ms& p, Creature* c, item*) {
     se.id = "trap";
     se.variant = "glass";
     sounds::sound(se);
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -138,7 +139,7 @@ bool trapfunc::cot(const tripoint_bub_ms& p, Creature* c, item*) {
         c->moves -= 100;
         // If you want to allow the cot to tip over or something when some buffoon trips over it,
         // sure.
-        g->m.tr_at(p).trigger_aftermath(g->m, p);
+        ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
         return true;
     }
     return false;
@@ -176,10 +177,10 @@ bool trapfunc::beartrap(const tripoint_bub_ms& p, Creature* c, item*) {
         c->deal_damage(nullptr, hit, d);
         c->check_dead_state();
     } else {
-        g->m.spawn_item(p, "beartrap");
+        ::get_player_map().spawn_item(p, "beartrap");
     }
     // Limited utility given the item spawns when the victim breaks free, but allow it anyway.
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -193,7 +194,7 @@ bool trapfunc::board(const tripoint_bub_ms& p, Creature* c, item*) {
     if (z != nullptr) {
         if (z->has_effect(effect_ridden)) {
             add_msg(m_warning, _("Your %s stepped on a spiked board!"), c->get_name());
-            g->u.moves -= 80;
+            ::get_avatar().moves -= 80;
         } else {
             z->moves -= 80;
         }
@@ -204,7 +205,7 @@ bool trapfunc::board(const tripoint_bub_ms& p, Creature* c, item*) {
         c->deal_damage(nullptr, bodypart_id("foot_r"), damage_instance(DT_CUT, rng(6, 10)));
     }
     c->check_dead_state();
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -219,7 +220,7 @@ bool trapfunc::caltrops(const tripoint_bub_ms& p, Creature* c, item*) {
     if (z != nullptr) {
         if (z->has_effect(effect_ridden)) {
             add_msg(m_warning, _("Your %s steps on a sharp metal caltrop!"), c->get_name());
-            g->u.moves -= 80;
+            ::get_avatar().moves -= 80;
         } else {
             z->moves -= 80;
         }
@@ -230,7 +231,7 @@ bool trapfunc::caltrops(const tripoint_bub_ms& p, Creature* c, item*) {
         c->deal_damage(nullptr, bodypart_id("foot_r"), damage_instance(DT_CUT, rng(9, 30)));
     }
     c->check_dead_state();
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -251,7 +252,7 @@ bool trapfunc::caltrops_glass(const tripoint_bub_ms& p, Creature* c, item*) {
         c->deal_damage(nullptr, bodypart_id("foot_r"), damage_instance(DT_CUT, rng(9, 30)));
     }
     c->check_dead_state();
-    if (g->u.sees(p)) {
+    if (::get_avatar().sees(p)) {
         add_msg(_("The shards shatter!"));
         sound_event se;
         se.origin = p;
@@ -262,7 +263,7 @@ bool trapfunc::caltrops_glass(const tripoint_bub_ms& p, Creature* c, item*) {
         se.variant = "glass_caltrops";
         sounds::sound(se);
     }
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -278,14 +279,14 @@ bool trapfunc::tripwire(const tripoint_bub_ms& p, Creature* c, item*) {
         if (z->has_effect(effect_ridden)) {
             add_msg(m_bad, _("Your %s trips over a tripwire!"), z->get_name());
             std::vector<tripoint_bub_ms> valid;
-            for (const tripoint_bub_ms& jk : g->m.points_in_radius(p, 1)) {
+            for (const tripoint_bub_ms& jk : ::get_player_map().points_in_radius(p, 1)) {
                 if (g->is_empty(jk)) { valid.push_back(jk); }
             }
             if (!valid.empty()) {
-                g->u.setpos(random_entry(valid));
-                z->setpos(g->u.bub_pos());
+                ::get_avatar().setpos(random_entry(valid));
+                z->setpos(::get_avatar().bub_pos());
             }
-            g->u.moves -= 150;
+            ::get_avatar().moves -= 150;
         } else {
             z->stumble();
         }
@@ -294,7 +295,7 @@ bool trapfunc::tripwire(const tripoint_bub_ms& p, Creature* c, item*) {
         }
     } else if (n != nullptr) {
         std::vector<tripoint_bub_ms> valid;
-        for (const tripoint_bub_ms& jk : g->m.points_in_radius(p, 1)) {
+        for (const tripoint_bub_ms& jk : ::get_player_map().points_in_radius(p, 1)) {
             if (g->is_empty(jk)) { valid.push_back(jk); }
         }
         if (!valid.empty()) { n->setpos(random_entry(valid)); }
@@ -305,7 +306,7 @@ bool trapfunc::tripwire(const tripoint_bub_ms& p, Creature* c, item*) {
         }
     }
     c->check_dead_state();
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -360,7 +361,7 @@ bool trapfunc::crossbow(const tripoint_bub_ms& p, Creature* c, item*) {
                     m_neutral, _("You dodge the shot!"), _("<npcname> dodges the shot!"));
             }
         } else if (z != nullptr) {
-            bool seen = g->u.sees(*z);
+            bool seen = ::get_avatar().sees(*z);
             int chance = 0;
             // chance of getting hit depends on size
             switch (z->type->size) {
@@ -393,8 +394,8 @@ bool trapfunc::crossbow(const tripoint_bub_ms& p, Creature* c, item*) {
         c->check_dead_state();
     }
     // No support for randomization of trigger_items yet, so special-case the ammo drop.
-    if (add_bolt) { g->m.spawn_item(p, "bolt_steel", 1, 1); }
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    if (add_bolt) { ::get_player_map().spawn_item(p, "bolt_steel", 1, 1); }
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -405,9 +406,9 @@ bool trapfunc::shotgun(const tripoint_bub_ms& p, Creature* c, item*) {
     se.category = sounds::sound_t::combat;
     se.description = _("Kerblam!");
     se.id = "fire_gun";
-    se.variant = g->m.tr_at(p).loadid == tr_shotgun_1 ? "shotgun_s" : "shotgun_d";
+    se.variant = ::get_player_map().tr_at(p).loadid == tr_shotgun_1 ? "shotgun_s" : "shotgun_d";
     sounds::sound(se);
-    int shots = (g->m.tr_at(p).loadid == tr_shotgun_2 ? 2 : 1);
+    int shots = (::get_player_map().tr_at(p).loadid == tr_shotgun_2 ? 2 : 1);
     if (c != nullptr) {
         if (c->has_effect(effect_ridden)) {
             add_msg(m_neutral, _("Your %s triggers a shotgun trap!"), c->get_name());
@@ -461,7 +462,7 @@ bool trapfunc::shotgun(const tripoint_bub_ms& p, Creature* c, item*) {
                     m_neutral, _("You dodge the shot!"), _("<npcname> dodges the shot!"));
             }
         } else if (z != nullptr) {
-            bool seen = g->u.sees(*z);
+            bool seen = ::get_avatar().sees(*z);
             if (seen) { add_msg(m_bad, _("A shotgun fires and hits the %s!"), z->name()); }
             if (shots > 1) {
                 z->deal_damage(nullptr, body_part_torso.id(),
@@ -473,7 +474,7 @@ bool trapfunc::shotgun(const tripoint_bub_ms& p, Creature* c, item*) {
         c->check_dead_state();
     }
 
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -490,7 +491,7 @@ bool trapfunc::blade(const tripoint_bub_ms& p, Creature* c, item*) {
     d.add_damage(DT_CUT, 30);
     c->deal_damage(nullptr, bodypart_id("torso"), d);
     c->check_dead_state();
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -521,7 +522,7 @@ bool trapfunc::snare_light(const tripoint_bub_ms& p, Creature* c, item*) {
     }
     c->check_dead_state();
     // Limited utility given the item spawns when the victim breaks free, but allow it anyway.
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -570,7 +571,7 @@ bool trapfunc::snare_heavy(const tripoint_bub_ms& p, Creature* c, item*) {
     }
     c->check_dead_state();
     // Limited utility given the item spawns when the victim breaks free, but allow it anyway.
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -595,7 +596,7 @@ bool trapfunc::landmine(const tripoint_bub_ms& p, Creature* c, item*) {
             m_bad, _("You trigger a land mine!"), _("<npcname> triggers a land mine!"));
     }
     explosion_handler::explosion(p, get_basic_explosion_data(), nullptr);
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -605,7 +606,7 @@ bool trapfunc::boobytrap(const tripoint_bub_ms& p, Creature* c, item*) {
             m_bad, _("You trigger a booby trap!"), _("<npcname> triggers a booby trap!"));
     }
     explosion_handler::explosion(p, get_basic_explosion_data(), nullptr);
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -621,13 +622,13 @@ bool trapfunc::telepad(const tripoint_bub_ms& p, Creature* c, item*) {
     se.variant = "teleport";
     sounds::sound(se);
     if (c == nullptr) { return false; }
-    if (c == &g->u) {
+    if (c == &::get_avatar()) {
         c->add_msg_if_player(m_warning, _("The air shimmers around you…"));
     } else {
-        if (g->u.sees(p)) { add_msg(_("The air shimmers around %s…"), c->disp_name()); }
+        if (::get_avatar().sees(p)) { add_msg(_("The air shimmers around %s…"), c->disp_name()); }
     }
     // Do trap cleanup early because p is about to get changed by the victim teleporting.
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     teleport::teleport(*c);
     return true;
 }
@@ -649,10 +650,10 @@ bool trapfunc::goo(const tripoint_bub_ms& p, Creature* c, item*) {
             n->deal_damage(nullptr, bodypart_id("foot_r"), damage_instance(DT_CUT, 5));
             n->check_dead_state();
         }
-        g->m.tr_at(p).trigger_aftermath(g->m, p);
+        ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
         return true;
     } else if (z != nullptr) {
-        if (z->has_effect(effect_ridden)) { g->u.forced_dismount(); }
+        if (z->has_effect(effect_ridden)) { ::get_avatar().forced_dismount(); }
         // All monsters except for blobs get a speed decrease
         if (z->type->id != mon_blob) {
             z->set_speed_base(z->get_speed_base() - 15);
@@ -665,7 +666,7 @@ bool trapfunc::goo(const tripoint_bub_ms& p, Creature* c, item*) {
             z->set_speed_base(z->get_speed_base() + 15);
             z->set_hp(z->get_speed());
         }
-        g->m.tr_at(p).trigger_aftermath(g->m, p);
+        ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
         return true;
     }
     assert(false);
@@ -706,7 +707,7 @@ bool trapfunc::dissector(const tripoint_bub_ms& p, Creature* c, item*) {
             ch->deal_damage(nullptr, bodypart_id("leg_r"), damage_instance(DT_CUT, 12));
             ch->deal_damage(nullptr, bodypart_id("foot_l"), damage_instance(DT_CUT, 10));
             ch->deal_damage(nullptr, bodypart_id("foot_r"), damage_instance(DT_CUT, 10));
-            if (g->u.sees(p)) {
+            if (::get_avatar().sees(p)) {
                 ch->add_msg_player_or_npc(
                     m_bad, _("Electrical beams emit from the floor and slice your flesh!"),
                     _("Electrical beams emit from the floor and slice <npcname>s flesh!"));
@@ -724,7 +725,7 @@ bool trapfunc::dissector(const tripoint_bub_ms& p, Creature* c, item*) {
     se.id = "trap";
     se.variant = "dissector";
     sounds::sound(se);
-    if (g->u.sees(p)) {
+    if (::get_avatar().sees(p)) {
         add_msg(m_bad, _("Electrical beams emit from the floor and slice the %s!"), c->get_name());
     }
     c->deal_damage(nullptr, bodypart_id("head"), damage_instance(DT_CUT, 15));
@@ -739,7 +740,7 @@ bool trapfunc::dissector(const tripoint_bub_ms& p, Creature* c, item*) {
     c->deal_damage(nullptr, bodypart_id("foot_r"), damage_instance(DT_CUT, 10));
 
     c->check_dead_state();
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -779,7 +780,7 @@ bool trapfunc::pit(const tripoint_bub_ms& p, Creature* c, item*) {
     } else if (z != nullptr) {
         if (z->has_effect(effect_ridden)) {
             add_msg(m_bad, _("Your %s falls into a pit!"), z->get_name());
-            g->u.forced_dismount();
+            ::get_avatar().forced_dismount();
         }
         z->deal_damage(nullptr, bodypart_id("leg_l"), damage_instance(DT_BASH, eff * rng(10, 20)));
         z->deal_damage(nullptr, bodypart_id("leg_r"), damage_instance(DT_BASH, eff * rng(10, 20)));
@@ -787,7 +788,7 @@ bool trapfunc::pit(const tripoint_bub_ms& p, Creature* c, item*) {
     c->check_dead_state();
     // If you really want to be able to remove this or spawn items on trigger, note this won't
     // override pit terrain!
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -846,22 +847,22 @@ bool trapfunc::pit_spikes(const tripoint_bub_ms& p, Creature* c, item*) {
     } else if (z != nullptr) {
         if (z->has_effect(effect_ridden)) {
             add_msg(m_bad, _("Your %s falls into a pit!"), z->get_name());
-            g->u.forced_dismount();
+            ::get_avatar().forced_dismount();
         }
         z->deal_damage(nullptr, body_part_torso.id(), damage_instance(DT_CUT, rng(20, 50)));
     }
     c->check_dead_state();
     if (one_in(4)) {
-        if (g->u.sees(p)) { add_msg(_("The spears break!")); }
-        g->m.ter_set(p, t_pit);
+        if (::get_avatar().sees(p)) { add_msg(_("The spears break!")); }
+        ::get_player_map().ter_set(p, t_pit);
         // 4 spears to a pit
         for (int i = 0; i < 4; i++) {
-            if (one_in(3)) { g->m.spawn_item(p, "pointy_stick"); }
+            if (one_in(3)) { ::get_player_map().spawn_item(p, "pointy_stick"); }
         }
     }
     // If you really want to be able to remove this or spawn items on trigger, note this won't
     // override pit terrain!
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -925,29 +926,30 @@ bool trapfunc::pit_glass(const tripoint_bub_ms& p, Creature* c, item*) {
     } else if (z != nullptr) {
         if (z->has_effect(effect_ridden)) {
             add_msg(m_bad, _("Your %s falls into a pit!"), z->get_name());
-            g->u.forced_dismount();
+            ::get_avatar().forced_dismount();
         }
         z->deal_damage(nullptr, body_part_torso.id(), damage_instance(DT_CUT, rng(20, 50)));
     }
     c->check_dead_state();
     if (one_in(5)) {
-        if (g->u.sees(p)) { add_msg(_("The shards shatter!")); }
-        g->m.ter_set(p, t_pit);
+        if (::get_avatar().sees(p)) { add_msg(_("The shards shatter!")); }
+        ::get_player_map().ter_set(p, t_pit);
         // 20 shards in a pit.
         for (int i = 0; i < 20; i++) {
-            if (one_in(3)) { g->m.spawn_item(p, "glass_shard"); }
+            if (one_in(3)) { ::get_player_map().spawn_item(p, "glass_shard"); }
         }
     }
     // If you really want to be able to remove this or spawn items on trigger, note this won't
     // override pit terrain!
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
 bool trapfunc::lava(const tripoint_bub_ms& p, Creature* c, item*) {
     if (c == nullptr) { return false; }
     c->add_msg_player_or_npc(
-        m_bad, _("The %s burns you horribly!"), _("The %s burns <npcname>!"), g->m.tr_at(p).name());
+        m_bad, _("The %s burns you horribly!"), _("The %s burns <npcname>!"),
+        ::get_player_map().tr_at(p).name());
     monster* z = dynamic_cast<monster*>(c);
     player* n = dynamic_cast<player*>(c);
     if (n != nullptr) {
@@ -958,7 +960,7 @@ bool trapfunc::lava(const tripoint_bub_ms& p, Creature* c, item*) {
     } else if (z != nullptr) {
         if (z->has_effect(effect_ridden)) {
             add_msg(m_bad, _("Your %1$s is burned by the %2$s!"), z->get_name(),
-                    g->m.tr_at(p).name());
+                    ::get_player_map().tr_at(p).name());
         }
         // TODO: MATERIALS use fire resistance
         int dam = 30;
@@ -971,7 +973,7 @@ bool trapfunc::lava(const tripoint_bub_ms& p, Creature* c, item*) {
     }
     c->check_dead_state();
     // Again, you won't be able to remove t_lava with this, but could be used for incendiary traps.
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -1015,7 +1017,7 @@ static bool sinkhole_safety_roll(player* p, const itype_id& itemname, const int 
     }
 
     std::vector<tripoint_bub_ms> safe;
-    for (const tripoint_bub_ms& tmp : g->m.points_in_radius(p->bub_pos(), 1)) {
+    for (const tripoint_bub_ms& tmp : ::get_player_map().points_in_radius(p->bub_pos(), 1)) {
         if (here.passable(tmp) && !here.obstructed_by_vehicle_rotation(p->bub_pos(), tmp)
             && here.tr_at(tmp).loadid != tr_pit) {
             safe.push_back(tmp);
@@ -1044,7 +1046,7 @@ bool trapfunc::sinkhole(const tripoint_bub_ms& p, Creature* c, item* i) {
     if (z != nullptr) {
         if (z->has_effect(effect_ridden)) {
             add_msg(m_bad, _("Your %s falls into a sinkhole!"), z->get_name());
-            g->u.forced_dismount();
+            ::get_avatar().forced_dismount();
         }
     } else if (pl != nullptr) {
         bool success = false;
@@ -1081,8 +1083,8 @@ bool trapfunc::sinkhole(const tripoint_bub_ms& p, Creature* c, item* i) {
         return false;
     }
     // Questionable utility, potentially spawning cover from a concealed pit trap?
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
-    g->m.ter_set(p, t_pit);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
+    ::get_player_map().ter_set(p, t_pit);
     c->moves -= 100;
     pit(p, c, i);
     return true;
@@ -1097,9 +1099,9 @@ bool trapfunc::ledge(const tripoint_bub_ms& p, Creature* c, item*) {
     auto where = p;
     auto below = where;
     below.z()--;
-    while (g->m.valid_move(where, below, false, true)) {
+    while (::get_player_map().valid_move(where, below, false, true)) {
         where.z()--;
-        if (g->critter_at(where) != nullptr) {
+        if (::critter_at(where) != nullptr) {
             where.z()++;
             break;
         }
@@ -1110,11 +1112,11 @@ bool trapfunc::ledge(const tripoint_bub_ms& p, Creature* c, item*) {
 
     if (height == 0 && c->is_player()) {
         // For now just special case player, NPCs don't "zedwalk"
-        Creature* critter = g->critter_at(below, true);
+        Creature* critter = ::critter_at(below, true);
         if (critter == nullptr || !critter->is_monster()) { return false; }
 
         std::vector<tripoint_bub_ms> valid;
-        for (const tripoint_bub_ms& pt : g->m.points_in_radius(below, 1)) {
+        for (const tripoint_bub_ms& pt : ::get_player_map().points_in_radius(below, 1)) {
             if (g->is_empty(pt)) { valid.push_back(pt); }
         }
 
@@ -1137,10 +1139,12 @@ bool trapfunc::ledge(const tripoint_bub_ms& p, Creature* c, item*) {
 
         // Special case: monster falling is a mount
         // Move player down beforehand to avoid player being dismounted midair
-        if (g->u.is_mounted() && g->u.mounted_creature.get() == c) { g->u.setpos(where); }
+        if (::get_avatar().is_mounted() && ::get_avatar().mounted_creature.get() == c) {
+            ::get_avatar().setpos(where);
+        }
         c->setpos(where);
         c->impact(height * 10, where);
-        g->m.tr_at(p).trigger_aftermath(g->m, p);
+        ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
         return true;
     }
 
@@ -1170,24 +1174,26 @@ bool trapfunc::ledge(const tripoint_bub_ms& p, Creature* c, item*) {
     } else {
         pl->impact(height * 30, where);
     }
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
 bool trapfunc::temple_flood(const tripoint_bub_ms& p, Creature* c, item*) {
     // Monsters and npcs are completely ignored here, should they?
-    if (c == &g->u) {
+    if (c == &::get_avatar()) {
         add_msg(m_warning, _("You step on a loose tile, and water starts to flood the room!"));
         auto tmp = p;
         int& i = tmp.x();
         int& j = tmp.y();
         for (i = 0; i < g_mapsize_x; i++) {
             for (j = 0; j < g_mapsize_y; j++) {
-                if (g->m.tr_at(tmp).loadid == tr_temple_flood) { g->m.remove_trap(tmp); }
+                if (::get_player_map().tr_at(tmp).loadid == tr_temple_flood) {
+                    ::get_player_map().remove_trap(tmp);
+                }
             }
         }
         g->timed_events.add(TIMED_EVENT_TEMPLE_FLOOD, calendar::turn + 3_turns);
-        g->m.tr_at(p).trigger_aftermath(g->m, p);
+        ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
         return true;
     }
     return false;
@@ -1195,36 +1201,36 @@ bool trapfunc::temple_flood(const tripoint_bub_ms& p, Creature* c, item*) {
 
 bool trapfunc::temple_toggle(const tripoint_bub_ms& p, Creature* c, item*) {
     // Monsters and npcs are completely ignored here, should they?
-    if (c == &g->u) {
+    if (c == &::get_avatar()) {
         add_msg(_("You hear the grinding of shifting rock."));
-        const ter_id type = g->m.ter(p);
+        const ter_id type = ::get_player_map().ter(p);
         auto tmp = p;
         int& i = tmp.x();
         int& j = tmp.y();
         for (i = 0; i < g_mapsize_x; i++) {
             for (j = 0; j < g_mapsize_y; j++) {
                 if (type == t_floor_red) {
-                    if (g->m.ter(tmp) == t_rock_green) {
-                        g->m.ter_set(tmp, t_floor_green);
-                    } else if (g->m.ter(tmp) == t_floor_green) {
-                        g->m.ter_set(tmp, t_rock_green);
+                    if (::get_player_map().ter(tmp) == t_rock_green) {
+                        ::get_player_map().ter_set(tmp, t_floor_green);
+                    } else if (::get_player_map().ter(tmp) == t_floor_green) {
+                        ::get_player_map().ter_set(tmp, t_rock_green);
                     }
                 } else if (type == t_floor_green) {
-                    if (g->m.ter(tmp) == t_rock_blue) {
-                        g->m.ter_set(tmp, t_floor_blue);
-                    } else if (g->m.ter(tmp) == t_floor_blue) {
-                        g->m.ter_set(tmp, t_rock_blue);
+                    if (::get_player_map().ter(tmp) == t_rock_blue) {
+                        ::get_player_map().ter_set(tmp, t_floor_blue);
+                    } else if (::get_player_map().ter(tmp) == t_floor_blue) {
+                        ::get_player_map().ter_set(tmp, t_rock_blue);
                     }
                 } else if (type == t_floor_blue) {
-                    if (g->m.ter(tmp) == t_rock_red) {
-                        g->m.ter_set(tmp, t_floor_red);
-                    } else if (g->m.ter(tmp) == t_floor_red) {
-                        g->m.ter_set(tmp, t_rock_red);
+                    if (::get_player_map().ter(tmp) == t_rock_red) {
+                        ::get_player_map().ter_set(tmp, t_floor_red);
+                    } else if (::get_player_map().ter(tmp) == t_floor_red) {
+                        ::get_player_map().ter_set(tmp, t_rock_red);
                     }
                 }
             }
         }
-        g->m.tr_at(p).trigger_aftermath(g->m, p);
+        ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
         return true;
     }
     return false;
@@ -1242,7 +1248,7 @@ bool trapfunc::glow(const tripoint_bub_ms& p, Creature* c, item*) {
         if (z->has_effect(effect_ridden)) {
             if (one_in(3)) {
                 add_msg(m_bad, _("You're bathed in radiation!"));
-                g->u.irradiate(rng(10, 30));
+                ::get_avatar().irradiate(rng(10, 30));
             } else if (one_in(4)) {
                 add_msg(m_bad, _("A blinding flash strikes you!"));
                 explosion_handler::flashbang(p, false, "explosion");
@@ -1263,7 +1269,7 @@ bool trapfunc::glow(const tripoint_bub_ms& p, Creature* c, item*) {
         }
     }
     c->check_dead_state();
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -1291,12 +1297,12 @@ bool trapfunc::hum(const tripoint_bub_ms& p, Creature*, item*) {
     se.id = "humming";
     se.variant = "machinery";
     sounds::sound(se);
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
 bool trapfunc::shadow(const tripoint_bub_ms& p, Creature* c, item*) {
-    if (c != &g->u) { return false; }
+    if (c != &::get_avatar()) { return false; }
     // Monsters and npcs are completely ignored here, should they?
     for (int tries = 0; tries < 10; tries++) {
         tripoint_bub_ms monp = p;
@@ -1307,15 +1313,15 @@ bool trapfunc::shadow(const tripoint_bub_ms& p, Creature* c, item*) {
             monp.x() = p.x() + (one_in(2) ? -5 : +5);
             monp.y() = p.y() + rng(-5, +5);
         }
-        if (!g->m.sees(monp, p, 10)) { continue; }
+        if (!::get_player_map().sees(monp, p, 10)) { continue; }
         if (monster* const spawned = g->place_critter_at(mon_shadow, monp)) {
             spawned->add_msg_if_npc(m_warning, _("A shadow forms nearby."));
             spawned->reset_special_rng("DISAPPEAR");
-            g->m.remove_trap(p);
+            ::get_player_map().remove_trap(p);
             break;
         }
     }
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -1353,7 +1359,7 @@ bool trapfunc::drain(const tripoint_bub_ms& p, Creature* c, item*) {
             z->deal_damage(nullptr, bodypart_id("torso"), damage_instance(DT_TRUE, 1));
         }
         c->check_dead_state();
-        g->m.tr_at(p).trigger_aftermath(g->m, p);
+        ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
         return true;
     }
     return false;
@@ -1362,13 +1368,14 @@ bool trapfunc::drain(const tripoint_bub_ms& p, Creature* c, item*) {
 bool trapfunc::cast_spell(const tripoint_bub_ms& p, Creature* critter, item*) {
     if (critter == nullptr) { return false; }
     critter->add_msg_player_or_npc(
-        m_bad, _("You trigger a %s!"), _("<npcname> triggers a %s!"), g->m.tr_at(p).name());
-    const spell trap_spell = g->m.tr_at(p).spell_data.get_spell(0);
+        m_bad, _("You trigger a %s!"), _("<npcname> triggers a %s!"),
+        ::get_player_map().tr_at(p).name());
+    const spell trap_spell = ::get_player_map().tr_at(p).spell_data.get_spell(0);
     npc dummy;
     dummy.spawn_at_sm(project_to<coords::sm>(critter->abs_pos()));
     trap_spell.cast_all_effects(dummy, critter->bub_pos());
     trap_spell.make_sound(p, dummy);
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -1382,7 +1389,7 @@ bool trapfunc::snake(const tripoint_bub_ms& p, Creature*, item*) {
     se.id = "misc";
     se.variant = "snake_hiss";
     sounds::sound(se);
-    if (one_in(6)) { g->m.remove_trap(p); }
+    if (one_in(6)) { ::get_player_map().remove_trap(p); }
     if (one_in(3)) {
         for (int tries = 0; tries < 10; tries++) {
             tripoint_bub_ms monp = p;
@@ -1393,16 +1400,16 @@ bool trapfunc::snake(const tripoint_bub_ms& p, Creature*, item*) {
                 monp.x() = p.x() + (one_in(2) ? -5 : +5);
                 monp.y() = p.y() + rng(-5, +5);
             }
-            if (!g->m.sees(monp, p, 10)) { continue; }
+            if (!::get_player_map().sees(monp, p, 10)) { continue; }
             if (monster* const spawned = g->place_critter_at(mon_shadow_snake, monp)) {
                 spawned->add_msg_if_npc(m_warning, _("A shadowy snake forms nearby."));
                 spawned->reset_special_rng("DISAPPEAR");
-                g->m.remove_trap(p);
+                ::get_player_map().remove_trap(p);
                 break;
             }
         }
     }
-    g->m.tr_at(p).trigger_aftermath(g->m, p);
+    ::get_player_map().tr_at(p).trigger_aftermath(::get_player_map(), p);
     return true;
 }
 
@@ -1428,12 +1435,12 @@ static void lua_trap_on_trigger_aftermath(
 
 bool trapfunc::lua(const tripoint_bub_ms& p, Creature* target, item*) {
     // target may be a monster, which is not a Character; pass the Creature directly
-    auto trap = g->m.tr_at(p);
+    auto trap = ::get_player_map().tr_at(p);
     if (!lua_trap_can_trigger_check(*target, trap, p)) { return false; }
     lua_trap_on_trigger(*target, trap, p);
 
     // This is to respect other json fields, like remove_on_trigger
-    trap.trigger_aftermath(g->m, p);
+    trap.trigger_aftermath(::get_player_map(), p);
 
     lua_trap_on_trigger_aftermath(*target, trap, p);
     return true;

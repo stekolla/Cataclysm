@@ -1,6 +1,7 @@
 #include "input.h"
 
 #include "action.h"
+#include "avatar.h"
 #include "catacharset.h"
 #include "color.h"
 #include "cursesdef.h"
@@ -1365,7 +1366,7 @@ std::optional<tripoint_bub_ms> input_context::get_coordinates(
     if (capture_win == g->w_terrain) { view_offset = g->ter_view_p.xy(); }
 
     const point_bub_ms p = view_offset - (view_size / 2 - coordinate);
-    return tripoint_bub_ms(p, g->get_levz());
+    return tripoint_bub_ms(p, ::get_avatar().abs_pos().z());
 }
 #endif
 

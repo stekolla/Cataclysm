@@ -157,7 +157,7 @@ static pickup_answer handle_problematic_pickup(
     const item& it, bool& offered_swap, bool has_children, const std::string& explain) {
     if (offered_swap) { return CANCEL; }
 
-    player& u = g->u;
+    player& u = ::get_avatar();
 
     uilist amenu;
 
@@ -196,7 +196,7 @@ static pickup_answer handle_problematic_pickup(
 }
 
 bool pickup::query_thief() {
-    player& u = g->u;
+    player& u = ::get_avatar();
     const bool force_uc = get_option<bool>("FORCE_CAPITAL_YN");
     const auto& allow_key =
         force_uc ? input_context::disallow_lower_case : input_context::allow_all_keys;
@@ -260,7 +260,7 @@ static auto pick_one_up(const pick_one_up_options& opts) -> bool {
     const std::optional<int>& quantity = selection.quantity;
     // If the faction would murder you on sight, we no longer care about stealing from them since it
     // can't make things worse
-    if (!loc->is_owned_by(g->u, true) && loc->get_owner()->likes_u >= -10) {
+    if (!loc->is_owned_by(::get_avatar(), true) && loc->get_owner()->likes_u >= -10) {
         // Has the player given input on if stealing is ok?
         if (u.get_value("THIEF_MODE") == "THIEF_ASK") { pickup::query_thief(); }
         if (u.get_value("THIEF_MODE") == "THIEF_HONEST") {
@@ -601,7 +601,7 @@ auto pick_up_from_items(
 
     // Not many items, just grab them
     if (static_cast<int>(here.size()) <= min && min != -1) {
-        g->u.assign_activity(
+        ::get_avatar().assign_activity(
             std::make_unique<player_activity>(std::make_unique<pickup_activity_actor>(
                 std::vector<pickup::pick_drop_selection>{{*here.front(), std::nullopt, {}}},
                 starting_pos)));
@@ -830,7 +830,7 @@ auto pick_up_from_items(
                     }
 
                     // if the item does not belong to your fraction then add the stolen symbol
-                    if (!this_item.is_owned_by(g->u, true)) {
+                    if (!this_item.is_owned_by(::get_avatar(), true)) {
                         item_name = string_format("<color_light_red>!</color> %s", item_name);
                     }
 
@@ -858,13 +858,14 @@ auto pick_up_from_items(
 
             const std::string fmted_weight_predict =
                 colorize(string_format("%.1f", round_up(convert_weight(weight_predict), 1)),
-                         weight_predict > g->u.weight_capacity() ? c_red : c_white);
-            const std::string fmted_weight_capacity =
-                string_format("%.1f", round_up(convert_weight(g->u.weight_capacity()), 1));
+                         weight_predict > ::get_avatar().weight_capacity() ? c_red : c_white);
+            const std::string fmted_weight_capacity = string_format(
+                "%.1f", round_up(convert_weight(::get_avatar().weight_capacity()), 1));
             const std::string fmted_volume_predict =
                 colorize(format_volume(volume_predict),
-                         volume_predict > g->u.volume_capacity() ? c_red : c_white);
-            const std::string fmted_volume_capacity = format_volume(g->u.volume_capacity());
+                         volume_predict > ::get_avatar().volume_capacity() ? c_red : c_white);
+            const std::string fmted_volume_capacity = format_volume(
+                ::get_avatar().volume_capacity());
 
             trim_and_print(
                 w_pickup, point_zero, pickupW, c_white,
@@ -942,8 +943,8 @@ auto pick_up_from_items(
                 const auto preferred_option = action == "WEAR" ? WEAR : WIELD;
                 const auto can_handle =
                     preferred_option == WEAR
-                        ? g->u.can_wear(selected_item)
-                        : g->u.can_wield(selected_item);
+                        ? ::get_avatar().can_wear(selected_item)
+                        : ::get_avatar().can_wield(selected_item);
                 if (!can_handle.success()) {
                     add_msg(m_info, "%s", can_handle.c_str());
                 } else {
@@ -1105,8 +1106,8 @@ auto pick_up_from_items(
                     }
                 }
 
-                weight_predict = g->u.weight_carried() + weight_picked_up;
-                volume_predict = g->u.volume_carried() + volume_picked_up;
+                weight_predict = ::get_avatar().weight_carried() + weight_picked_up;
+                volume_predict = ::get_avatar().volume_carried() + volume_picked_up;
             }
 
             ui_manager::redraw();
@@ -1162,11 +1163,11 @@ auto pick_up_from_items(
 
     std::vector<pickup::pick_drop_selection> targets =
         pickup::optimize_pickup(locations, quantities);
-    g->u.assign_activity(std::make_unique<player_activity>(
+    ::get_avatar().assign_activity(std::make_unique<player_activity>(
         std::make_unique<pickup_activity_actor>(targets, starting_pos)));
     if (min == -1) {
         // Auto pickup will need to auto resume since there can be several of them on the stack.
-        g->u.activity->auto_resume = true;
+        ::get_avatar().activity->auto_resume = true;
     }
 
     g->reenter_fullscreen();
@@ -1178,7 +1179,7 @@ auto pick_up_from_items(
 auto pickup::pick_up(const tripoint_bub_ms& p, int min, from_where get_items_from) -> void {
     auto cargo_part = -1;
 
-    const auto vp = g->m.veh_at(p);
+    const auto vp = ::get_player_map().veh_at(p);
     auto* const veh = veh_pointer_or_null(vp);
     auto from_vehicle = false;
 
@@ -1186,7 +1187,7 @@ auto pickup::pick_up(const tripoint_bub_ms& p, int min, from_where get_items_fro
         if (veh != nullptr && get_items_from == prompt) {
             const auto carg = vp.part_with_feature("CARGO", false);
             const auto veh_has_items = carg && !veh->get_items(carg->part_index()).empty();
-            const auto map_has_items = g->m.has_items(p);
+            const auto map_has_items = ::get_player_map().has_items(p);
             if (veh_has_items && map_has_items) {
                 auto amenu =
                     uilist(_("Get items from where?"),
@@ -1203,18 +1204,18 @@ auto pickup::pick_up(const tripoint_bub_ms& p, int min, from_where get_items_fro
             from_vehicle = cargo_part >= 0;
         } else {
             // Nothing to change, default is to pick from ground anyway.
-            if (g->m.has_flag("SEALED", p)) { return; }
+            if (::get_player_map().has_flag("SEALED", p)) { return; }
         }
     }
 
     if (!from_vehicle) {
-        auto isEmpty = (g->m.i_at(p).empty());
+        auto isEmpty = (::get_player_map().i_at(p).empty());
 
         // Hide the pickup window if this is a toilet and there's nothing here
         // but non-frozen water.
-        if ((!isEmpty) && g->m.furn(p) == f_toilet) {
+        if ((!isEmpty) && ::get_player_map().furn(p) == f_toilet) {
             isEmpty = true;
-            for (const auto* const maybe_water : g->m.i_at(p)) {
+            for (const auto* const maybe_water : ::get_player_map().i_at(p)) {
                 if (maybe_water->typeId() != itype_id("water")) {
                     isEmpty = false;
                     break;
@@ -1231,13 +1232,13 @@ auto pickup::pick_up(const tripoint_bub_ms& p, int min, from_where get_items_fro
         auto vehitems = veh->get_items(cargo_part);
         append_item_iterators(vehitems, here);
     } else {
-        auto mapitems = g->m.i_at(p);
+        auto mapitems = ::get_player_map().i_at(p);
         append_item_iterators(mapitems, here);
     }
 
     if (min == -1) {
         // Recursively pick up adjacent items if that option is on.
-        if (get_option<bool>("AUTO_PICKUP_ADJACENT") && g->u.bub_pos() == p) {
+        if (get_option<bool>("AUTO_PICKUP_ADJACENT") && ::get_avatar().bub_pos() == p) {
             // Autopickup adjacent
             const auto adjacentDir = std::array{
                 direction::NORTH, direction::NORTHEAST, direction::EAST, direction::SOUTHEAST,
@@ -1248,12 +1249,13 @@ auto pickup::pick_up(const tripoint_bub_ms& p, int min, from_where get_items_fro
         // Bail out if this square cannot be auto-picked-up
         if (g->check_zone(zone_type_id("NO_AUTO_PICKUP"), p)) {
             return;
-        } else if (g->m.has_flag("SEALED", p)) {
+        } else if (::get_player_map().has_flag("SEALED", p)) {
             return;
         }
     }
 
-    const auto starting_pos = from_vehicle ? std::nullopt : std::make_optional(g->u.bub_pos());
+    const auto starting_pos =
+        from_vehicle ? std::nullopt : std::make_optional(::get_avatar().bub_pos());
     pick_up_from_items(here, min, starting_pos);
 }
 
@@ -1282,14 +1284,14 @@ auto pickup::nearby_items_for_pickup(const tripoint_bub_ms& center) -> nearby_pi
 }
 
 auto pickup::pick_up_all_nearby() -> void {
-    const auto nearby = nearby_items_for_pickup(g->u.bub_pos());
+    const auto nearby = nearby_items_for_pickup(::get_avatar().bub_pos());
     if (nearby.items.empty()) {
         add_msg(_("There is nothing to pick up nearby."));
         return;
     }
 
     const auto starting_pos =
-        nearby.has_ground_items ? std::make_optional(g->u.bub_pos()) : std::nullopt;
+        nearby.has_ground_items ? std::make_optional(::get_avatar().bub_pos()) : std::nullopt;
     pick_up_from_items(nearby.items, 0, starting_pos);
 }
 

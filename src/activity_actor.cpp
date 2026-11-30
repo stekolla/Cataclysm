@@ -22,6 +22,9 @@
 #include "event_bus.h"
 #include "flag.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
+#include "game_ui.h"
 #include "gates.h"
 #include "iexamine.h"
 #include "int_id.h"
@@ -317,7 +320,7 @@ void aim_activity_actor::restore_view() {
     player_character.view_offset = initial_view_offset;
     if (changed_z) {
         get_map().invalidate_map_cache(player_character.view_offset.z());
-        g->invalidate_main_ui_adaptor();
+        ::game_ui::invalidate_main_ui_adaptor();
     }
 }
 
@@ -367,20 +370,21 @@ void autodrive_activity_actor::start(player_activity& /* act */, Character& who)
     if (player_vehicle->is_flying_in_air()) {
         int min_speed = player_vehicle->get_takeoff_speed("t/t");
         if (player_vehicle->velocity * 0.8 < min_speed * vehicles::cmps_per_tile) {
-            if (!g->u.query_yn("Warning: Current Speed is below recommened values, proceed?")) {
+            if (!::get_avatar().query_yn(
+                    "Warning: Current Speed is below recommened values, proceed?")) {
                 who.cancel_activity();
                 return;
             }
         }
         if (player_vehicle->min_autodrive_speed * 0.8 < min_speed) {
-            if (!g->u.query_yn(
+            if (!::get_avatar().query_yn(
                     "Warning: Min Autodrive Speed is below recommened values, proceed?")) {
                 who.cancel_activity();
                 return;
             }
         }
         if (player_vehicle->max_autodrive_speed * 0.5 < min_speed) {
-            if (!g->u.query_yn(
+            if (!::get_avatar().query_yn(
                     "Warning: Max Autodrive Speed is below recommened values, proceed?")) {
                 who.cancel_activity();
                 return;
@@ -497,7 +501,7 @@ void dig_activity_actor::finish(player_activity& act, Character& who) {
         for (item* const& it : dropped) {
             if (it->is_armor()) { it->set_damage(rng(1, it->max_damage() - 1)); }
         }
-        g->events().send<event_type::exhumes_grave>(who.getID());
+        ::get_event_bus().send<event_type::exhumes_grave>(who.getID());
     }
 
     here.ter_set(location, ter_id(result_terrain));
@@ -864,7 +868,7 @@ void hacking_activity_actor::finish(player_activity& act, Character& who) {
         case HACK_FAIL:
             // currently all things that can be hacked have equivalent alarm failure states.
             // this may not always be the case with new hackable things.
-            g->events().send<event_type::triggers_alarm>(who.getID());
+            ::get_event_bus().send<event_type::triggers_alarm>(who.getID());
             se.origin = who.bub_pos();
             se.volume = 120;
             se.category = sounds::sound_t::music;
@@ -1047,7 +1051,7 @@ void pickup_activity_actor::do_turn(player_activity& act, Character& who) {
     // Check thievey witness
     npc* witness = nullptr;
     if (!act.str_values.empty() && act.str_values[0] == has_thievery_witness) {
-        for (npc& guy : g->all_npcs()) {
+        for (npc& guy : ::creature_iteration::all_npcs()) {
             if (guy.get_attitude() == NPCATT_RECOVER_GOODS) {
                 witness = &guy;
                 break;
@@ -1581,7 +1585,7 @@ std::optional<tripoint_bub_ms> lockpick_activity_actor::select_location(avatar& 
     const ter_id terr_type = get_map().ter(*target);
     if (*target == you.bub_pos()) {
         you.add_msg_if_player(m_info, _("You pick your nose and your sinuses swing open."));
-    } else if (g->critter_at<npc>(*target)) {
+    } else if (::critter_at<npc>(*target)) {
         you.add_msg_if_player(
             m_info,
             _("You can pick your friends, and you can pick your nose, but you can't pick your friend's nose."));

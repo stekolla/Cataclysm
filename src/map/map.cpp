@@ -42,7 +42,11 @@
 #include "fragment_cloud.h"
 #include "fungal_effects.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
+#include "game/player_visibility.h"
 #include "game_constants.h"
+#include "game_ui.h"
 #include "hanging_rope.h"
 #include "harvest.h"
 #include "iexamine.h"
@@ -1479,7 +1483,8 @@ auto map::move_vehicle(vehicle& veh, const tripoint_rel_ms& dp, const tileray& f
     veh.check_falling_or_floating();
     // If the PC is in the currently moved vehicle, adjust the
     //  view offset.
-    if (g->u.controlling_vehicle && veh_pointer_or_null(veh_at(g->u.bub_pos())) == &veh) {
+    if (::get_avatar().controlling_vehicle
+        && veh_pointer_or_null(veh_at(::get_avatar().bub_pos())) == &veh) {
         g->calc_driving_offset(&veh);
         if (veh.skidding && can_move) {
             // TODO: Make skid recovery in air hard
@@ -1538,11 +1543,11 @@ auto map::move_vehicle(vehicle& veh, const tripoint_rel_ms& dp, const tileray& f
             veh.tow_data.get_towed()->invalidate_towing(true);
         }
     }
-    for (vehicle* colveh : passthrough) { g->m.add_vehicle_to_cache(colveh); }
+    for (vehicle* colveh : passthrough) { ::get_player_map().add_vehicle_to_cache(colveh); }
     // Redraw scene, but only if the player is not engaged in an activity and
     // the vehicle was seen before or after the move.
     if (!player_character.activity && (seen || sees_veh(player_character, veh, true))) {
-        g->invalidate_main_ui_adaptor();
+        ::game_ui::invalidate_main_ui_adaptor();
         inp_mngr.pump_events();
         ui_manager::redraw_invalidated();
         refresh_display();
@@ -1894,7 +1899,7 @@ void map::unboard_vehicle(const tripoint_bub_ms& p, bool dead_passenger) {
     if (!vp) {
         debugmsg("map::unboard_vehicle: vehicle not found");
         // Try and force unboard the player anyway.
-        passenger = g->critter_at<player>(p);
+        passenger = ::critter_at<player>(p);
         if (passenger) {
             passenger->in_vehicle = false;
             passenger->controlling_vehicle = false;
@@ -1958,7 +1963,7 @@ auto map::displace_vehicle(vehicle& veh, const tripoint_rel_ms& dp) -> bool {
     }
 
     // Need old coordinates to check for remote control
-    const bool remote = veh.remote_controlled(g->u);
+    const bool remote = veh.remote_controlled(::get_avatar());
 
     // record every passenger and pet inside
     std::vector<rider_data> riders = veh.get_riders();
@@ -1978,8 +1983,8 @@ auto map::displace_vehicle(vehicle& veh, const tripoint_rel_ms& dp) -> bool {
             const tripoint_bub_ms part_pos = veh.bub_part_location(prt);
             if (psg == nullptr) {
                 debugmsg("Empty passenger for part #%d at %d,%d,%d player at %d,%d,%d?", prt,
-                         part_pos.x(), part_pos.y(), part_pos.z(), g->u.bub_pos().x(),
-                         g->u.bub_pos().y(), g->u.bub_pos().z());
+                         part_pos.x(), part_pos.y(), part_pos.z(), ::get_avatar().bub_pos().x(),
+                         ::get_avatar().bub_pos().y(), ::get_avatar().bub_pos().z());
                 veh.part(prt).remove_flag(vehicle_part::passenger_flag);
                 r.moved = true;
                 continue;
@@ -2003,7 +2008,7 @@ auto map::displace_vehicle(vehicle& veh, const tripoint_rel_ms& dp) -> bool {
                     + tripoint_rel_ms(veh_part.precalc[1].x(), veh_part.precalc[1].y(),
                                       veh_part.mount.z() + veh_part.z_terrain[1]));
             // someone is in the way so try again
-            if (g->critter_at(psgp)) {
+            if (::critter_at(psgp)) {
                 complete = false;
                 continue;
             }
@@ -2143,7 +2148,9 @@ auto map::displace_vehicle(vehicle& veh, const tripoint_rel_ms& dp) -> bool {
         // Has to be after update_map or coordinates won't be valid
         g->setremoteveh(&veh);
         const auto cam_parts = veh.get_avail_parts("REMOTE_CONTROLS");
-        if (!cam_parts.empty()) { g->u.view_offset = cam_parts.begin()->pos() - g->u.bub_pos(); }
+        if (!cam_parts.empty()) {
+            ::get_avatar().view_offset = cam_parts.begin()->pos() - ::get_avatar().bub_pos();
+        }
     }
     mark_vehicle_moved();
     return true;
@@ -2398,12 +2405,12 @@ auto map::get_known_connections(
 #ifdef TILES
     if (use_tiles) {
         is_memorized = [&](const tripoint_bub_ms& q) {
-            return !g->u.get_memorized_tile(map_local_to_abs(*this, q)).tile.empty();
+            return !::get_avatar().get_memorized_tile(map_local_to_abs(*this, q)).tile.empty();
         };
     } else {
 #endif
         is_memorized = [&](const tripoint_bub_ms& q) {
-            return g->u.get_memorized_symbol(map_local_to_abs(*this, q));
+            return ::get_avatar().get_memorized_symbol(map_local_to_abs(*this, q));
         };
 #ifdef TILES
     }
@@ -2815,7 +2822,7 @@ void map::drop_furniture(const tripoint_bub_ms& p) {
             if (!frn.has_flag("TINY") && !frn.has_flag("NOCOLLIDE")) { return SS_BAD_SUPPORT; }
         }
 
-        if (g->critter_at(below_dest) != nullptr) {
+        if (::critter_at(below_dest) != nullptr) {
             // Smash a critter
             return SS_CREATURE;
         }
@@ -2875,7 +2882,7 @@ void map::drop_furniture(const tripoint_bub_ms& p) {
         const std::string& furn_name = frn_obj.name();
         bash(current, dmg, false, false, false);
         tripoint_bub_ms below(current.xy(), current.z() - 1);
-        Creature* critter = g->critter_at(below);
+        Creature* critter = ::critter_at(below);
         if (critter == nullptr) {
             debugmsg("drop_furniture couldn't find creature at %d,%d,%d", below.x(), below.y(),
                      below.z());
@@ -3688,14 +3695,14 @@ void map::smash_items(
     });
 
     // Let the player know that the item was damaged if they can see it.
-    if (items_destroyed > 1 && g->u.sees(p)) {
+    if (items_destroyed > 1 && ::get_avatar().sees(p)) {
         add_msg(m_bad, _("The %s destroys several items!"), cause_message);
-    } else if (items_destroyed == 1 && items_damaged == 1 && g->u.sees(p)) {
+    } else if (items_destroyed == 1 && items_damaged == 1 && ::get_avatar().sees(p)) {
         //~ %1$s: the cause of destruction, %2$s: destroyed item name
         add_msg(m_bad, _("The %1$s destroys the %2$s!"), cause_message, damaged_item_name);
-    } else if (items_damaged > 1 && g->u.sees(p)) {
+    } else if (items_damaged > 1 && ::get_avatar().sees(p)) {
         add_msg(m_bad, _("The %s damages several items."), cause_message);
-    } else if (items_damaged == 1 && g->u.sees(p)) {
+    } else if (items_damaged == 1 && ::get_avatar().sees(p)) {
         //~ %1$s: the cause of damage, %2$s: damaged item name
         add_msg(m_bad, _("The %1$s damages the %2$s."), cause_message, damaged_item_name);
     }
@@ -4067,8 +4074,8 @@ auto map::bash_ter_furn(const tripoint_bub_ms& p, const bash_params& params) -> 
         se.variant = "alarm";
         sounds::sound(se);
         // Blame nearby player
-        if (rl_dist(g->u.bub_pos(), p) <= 3) {
-            g->events().send<event_type::triggers_alarm>(g->u.getID());
+        if (rl_dist(::get_avatar().bub_pos(), p) <= 3) {
+            ::get_event_bus().send<event_type::triggers_alarm>(::get_avatar().getID());
             const auto abs = project_to<coords::sm>(map_local_to_abs(*this, p.xy()));
             g->timed_events.add(
                 TIMED_EVENT_WANTED, calendar::turn + 30_minutes, 0, tripoint_abs_sm(abs, p.z()));
@@ -4150,7 +4157,7 @@ auto map::bash_ter_furn(const tripoint_bub_ms& p, const bash_params& params) -> 
         }
         // Hard impacts have a chance to dislodge targets perching above
         tripoint_bub_ms above(p.xy(), p.z() + 1);
-        Character* character = g->critter_at<Character>(above);
+        Character* character = ::critter_at<Character>(above);
         // Only warn player and roll for it if we actually have any chance at triggering it
         if (has_flag(TFLAG_UNSTABLE, above) && character != nullptr
             && character->stability_roll() < params.strength) {
@@ -4336,7 +4343,7 @@ void map::batter(const tripoint_bub_ms& p, int power, int tries, const bool sile
 }
 
 void map::crush(const tripoint_bub_ms& p) {
-    player* crushed_player = g->critter_at<player>(p);
+    player* crushed_player = ::critter_at<player>(p);
 
     if (crushed_player != nullptr) {
         bool player_inside = false;
@@ -4373,7 +4380,7 @@ void map::crush(const tripoint_bub_ms& p) {
         }
     }
 
-    if (monster* const monhit = g->critter_at<monster>(p)) {
+    if (monster* const monhit = ::critter_at<monster>(p)) {
         // 25 ~= 60 * .45 (torso)
         monhit->deal_damage(nullptr, bodypart_id("torso"), damage_instance(DT_BASH, rng(0, 25)));
 
@@ -6014,7 +6021,7 @@ void map::disarm_trap(const tripoint_bub_ms& p) {
         return;
     }
 
-    const int tSkillLevel = g->u.get_skill_level(skill_traps);
+    const int tSkillLevel = ::get_avatar().get_skill_level(skill_traps);
     const int diff = tr.get_difficulty();
     const int tReward = diff + tr.get_avoidance();
     int roll = rng(tSkillLevel, 4 * tSkillLevel);
@@ -6032,31 +6039,34 @@ void map::disarm_trap(const tripoint_bub_ms& p) {
     ///\EFFECT_DEX increases chance of disarming trap
 
     ///\EFFECT_TRAPS increases chance of disarming trap
-    while ((rng(5, 20) < g->u.per_cur || rng(1, 20) < g->u.dex_cur) && roll < 50) { roll++; }
+    while (
+        (rng(5, 20) < ::get_avatar().per_cur || rng(1, 20) < ::get_avatar().dex_cur) && roll < 50) {
+        roll++;
+    }
     if (roll >= diff) {
         add_msg(_("You disarm the trap!"));
         const int morale_buff = tr.get_avoidance() * 0.4 + tr.get_difficulty() + rng(0, 4);
-        g->u.rem_morale(MORALE_FAILURE);
-        g->u.add_morale(MORALE_ACCOMPLISHMENT, morale_buff, 40);
+        ::get_avatar().rem_morale(MORALE_FAILURE);
+        ::get_avatar().add_morale(MORALE_ACCOMPLISHMENT, morale_buff, 40);
         tr.on_disarmed(*this, p);
         if (diff > 1.25 * tSkillLevel) { // failure might have set off trap
-            g->u.practice(skill_traps, tReward);
+            ::get_avatar().practice(skill_traps, tReward);
         }
     } else if (roll >= diff * .8) {
         add_msg(_("You fail to disarm the trap."));
         const int morale_debuff = -rng(6, 18);
-        g->u.rem_morale(MORALE_ACCOMPLISHMENT);
-        g->u.add_morale(MORALE_FAILURE, morale_debuff, -40);
-        if (diff > 1.25 * tSkillLevel) { g->u.practice(skill_traps, tReward / 2); }
+        ::get_avatar().rem_morale(MORALE_ACCOMPLISHMENT);
+        ::get_avatar().add_morale(MORALE_FAILURE, morale_debuff, -40);
+        if (diff > 1.25 * tSkillLevel) { ::get_avatar().practice(skill_traps, tReward / 2); }
     } else {
         add_msg(m_bad, _("You fail to disarm the trap, and you set it off!"));
         const int morale_debuff = -rng(12, 24);
-        g->u.rem_morale(MORALE_ACCOMPLISHMENT);
-        g->u.add_morale(MORALE_FAILURE, morale_debuff, -40);
-        tr.trigger(p, &g->u);
-        g->u.practice(skill_traps, tReward / 4);
+        ::get_avatar().rem_morale(MORALE_ACCOMPLISHMENT);
+        ::get_avatar().add_morale(MORALE_FAILURE, morale_debuff, -40);
+        tr.trigger(p, &::get_avatar());
+        ::get_avatar().practice(skill_traps, tReward / 4);
     }
-    g->u.mod_moves(-100);
+    ::get_avatar().mod_moves(-100);
 }
 
 void map::remove_trap(const tripoint_bub_ms& p) {
@@ -6273,7 +6283,7 @@ void map::update_submap_active_item_status(const tripoint_bub_ms& p) {
 auto map::update_visibility_cache(const int zlev, const std::function<void()>& while_gpu_pending)
     -> void {
     ZoneScopedN("update_visibility_cache");
-    const auto player_pos = g->u.bub_pos();
+    const auto player_pos = ::get_avatar().bub_pos();
 #if defined(CATA_SDL)
     if (cata_compute::uses_sdl_gpu_compute()) {
         SDL_GPUDevice* const gpu_device = cata_gpu::get_device();
@@ -6497,15 +6507,17 @@ auto map::get_visibility(const lit_level ll, const visibility_variables& cache) 
 }
 
 static auto has_memory_at(const tripoint_bub_ms& p) -> bool {
-    if (g->u.should_show_map_memory()) {
-        int t = g->u.get_memorized_symbol(bub_to_abs(p));
+    if (::get_avatar().should_show_map_memory()) {
+        int t = ::get_avatar().get_memorized_symbol(bub_to_abs(p));
         return t != 0;
     }
     return false;
 }
 
 static auto get_memory_at(const tripoint_bub_ms& p) -> int {
-    if (g->u.should_show_map_memory()) { return g->u.get_memorized_symbol(bub_to_abs(p)); }
+    if (::get_avatar().should_show_map_memory()) {
+        return ::get_avatar().get_memorized_symbol(bub_to_abs(p));
+    }
     return ' ';
 }
 
@@ -6531,7 +6543,7 @@ void map::draw(const catacurses::window& w, const tripoint_bub_ms& center) {
     const auto min_mm_reg = point_bub_ms(std::min(0, offs.x()), std::min(0, offs.y()));
     const auto max_mm_reg = point_bub_ms(
         std::max(g_mapsize_x, offs.x() + wnd_w), std::max(g_mapsize_y, offs.y() + wnd_h));
-    g->u.prepare_map_memory_region(
+    ::get_avatar().prepare_map_memory_region(
         map_local_to_abs(*this, tripoint_bub_ms(min_mm_reg, center.z())),
         map_local_to_abs(*this, tripoint_bub_ms(max_mm_reg, center.z())));
 
@@ -6681,11 +6693,11 @@ auto map::draw_maptile(
         tercol = curr_ter.color();
     }
     if (curr_ter.has_flag(TFLAG_SWIMMABLE) && curr_ter.has_flag(TFLAG_DEEP_WATER)
-        && !g->u.is_underwater()) {
+        && !::get_avatar().is_underwater()) {
         param.show_items(false); // Can only see underwater items if WE are underwater
     }
     // If there's a trap here, and we have sufficient perception, draw that instead
-    if (curr_trap.can_see(p, g->u)) {
+    if (curr_trap.can_see(p, ::get_avatar())) {
         tercol = curr_trap.color;
         if (curr_trap.sym == '%') {
             switch (rng(1, 5)) {
@@ -6764,7 +6776,8 @@ auto map::draw_maptile(
     std::string item_sym;
 
     // If there are items here, draw those instead
-    if (param.show_items() && curr_maptile.get_item_count() > 0 && sees_some_items(p, g->u)) {
+    if (param.show_items() && curr_maptile.get_item_count() > 0
+        && sees_some_items(p, ::get_avatar())) {
         // if there's furniture/terrain/trap/fields (sym!='.')
         // and we should not override it, then only highlight the square
         if (sym != '.' && sym != '%' && !draw_item_sym) {
@@ -6786,7 +6799,9 @@ auto map::draw_maptile(
         tercol = veh->part_color(veh_part);
         item_sym.clear(); // clear the item symbol so `sym` is used instead.
 
-        if (!veh->forward_velocity() && !veh->player_in_control(g->u)) { memory_sym = sym; }
+        if (!veh->forward_velocity() && !veh->player_in_control(::get_avatar())) {
+            memory_sym = sym;
+        }
     } else if (is_hanging_rope_visible(*this, p)) {
         const auto [rope_veh, rope_part] = get_rope_at(p);
         sym = rope_veh->part_sym(rope_part, true);
@@ -6795,13 +6810,13 @@ auto map::draw_maptile(
     }
 
     if (param.memorize() && check_and_set_seen_cache(p)) {
-        g->u.memorize_symbol(map_local_to_abs(*this, p), memory_sym);
+        ::get_avatar().memorize_symbol(map_local_to_abs(*this, p), memory_sym);
     }
 
     // If there's graffiti here, change background color
     if (curr_maptile.has_graffiti()) { graf = true; }
 
-    const auto u_vision = g->u.get_vision_modes();
+    const auto u_vision = ::get_avatar().get_vision_modes();
     if (u_vision[BOOMERED]) {
         tercol = c_magenta;
     } else if (u_vision[NV_GOGGLES]) {
@@ -6895,7 +6910,7 @@ void map::draw_from_above(
 
     if (sym == AUTO_WALL_PLACEHOLDER) { sym = determine_wall_corner(p); }
 
-    const auto u_vision = g->u.get_vision_modes();
+    const auto u_vision = ::get_avatar().get_vision_modes();
     if (u_vision[BOOMERED]) {
         tercol = c_magenta;
     } else if (u_vision[NV_GOGGLES]) {
@@ -7933,8 +7948,9 @@ void map::loadn(const tripoint_bub_sm& grid, const bool update_vehicles, const b
 
 void map::spawn_monsters_submap_group(
     const tripoint_bub_sm& gp, mongroup& group, bool ignore_sight) {
-    const int s_range =
-        std::min(g_half_mapsize_x, g->u.sight_range(g->light_level(g->u.bub_pos().z())));
+    const int s_range = std::
+        min(g_half_mapsize_x,
+            ::get_avatar().sight_range(::player_map_light_level(::get_avatar().bub_pos().z())));
     int pop = group.population;
     std::vector<tripoint_bub_ms> locations;
     if (!ignore_sight) {
@@ -7945,7 +7961,7 @@ void map::spawn_monsters_submap_group(
         }
     }
 
-    if (gp.z() != g->u.bub_pos().z()) {
+    if (gp.z() != ::get_avatar().bub_pos().z()) {
         // Note: this is only OK because 3D vision isn't a thing yet
         ignore_sight = true;
     }
@@ -7978,11 +7994,11 @@ void map::spawn_monsters_submap_group(
     for (const auto sm_ms : submap_tiles()) {
         const auto fp = project_combine(gp, sm_ms);
         // If there is already a creature at this location, skip it
-        if ((g->critter_at(fp) == nullptr) &&
+        if ((::critter_at(fp) == nullptr) &&
             // Skip impassable terrain
             (ignore_terrain_checks || allow_on_terrain(fp)) &&
             // monster must spawn outside the viewing range of the player
-            (ignore_sight || !sees(g->u.bub_pos(), fp, s_range)) &&
+            (ignore_sight || !sees(::get_avatar().bub_pos(), fp, s_range)) &&
             // monster must spawn outside.
             (ignore_inside_checks || is_outside(fp)) &&
             // hordes must not appear inside player-owned vehicles.
@@ -8097,7 +8113,7 @@ void map::spawn_monsters_submap(const tripoint_bub_sm& gp, bool ignore_sight) {
             const auto valid_location = [&](const tripoint_bub_ms& p) {
                 // Checking for creatures via g is only meaningful if this is the main game map.
                 // If it's some local map instance, the coordinates will most likely not even match.
-                return (!g || &get_map() != this || !g->critter_at(p)) && tmp.can_move_to(p);
+                return (!g || &get_map() != this || !::critter_at(p)) && tmp.can_move_to(p);
             };
 
             const auto place_it = [&](const tripoint_bub_ms& p) {
@@ -8754,7 +8770,7 @@ void map::build_map_cache(const int zlev, bool skip_lightmap) {
     TracyPlot("Map GPU Transparency Invalidated Levels",
               static_cast<int64_t>(gpu_transparency_residency_invalid_levels.size()));
 
-    const tripoint_bub_ms& p = g->u.bub_pos();
+    const tripoint_bub_ms& p = ::get_avatar().bub_pos();
     auto force_seen_rebuild_for_gpu_residency = false;
 #if defined(CATA_SDL)
     SDL_GPUDevice* const gpu_device = use_sdl_gpu_compute ? cata_gpu::get_device() : nullptr;
@@ -8941,10 +8957,12 @@ void map::build_map_cache(const int zlev, bool skip_lightmap) {
                     build_sunlight_cache(zlev);
                     // Apply character/NPC lights serially to avoid racing on per-level caches.
                     apply_character_light(get_player_character());
-                    for (npc& guy : g->all_npcs()) { apply_character_light(guy); }
+                    for (npc& guy : ::creature_iteration::all_npcs()) {
+                        apply_character_light(guy);
+                    }
                     // Apply monster lights serially (all_monsters() uses non-atomic weak_ptr_fast
                     // refcounts, so iterating from worker threads would be a data race).
-                    for (monster& critter : g->all_monsters()) {
+                    for (monster& critter : ::creature_iteration::all_monsters()) {
                         if (critter.is_hallucination()) { continue; }
                         const auto& mp = critter.bub_pos();
                         if (inbounds(mp)) {
@@ -9404,7 +9422,7 @@ auto map::get_creatures_in_radius(const tripoint_bub_ms& center, size_t radius, 
     -> std::list<Creature*> {
     std::list<Creature*> creatures;
     for (const auto& loc : points_in_radius(center, radius, radiusz)) {
-        Creature* tmp_critter = g->critter_at(loc);
+        Creature* tmp_critter = ::critter_at(loc);
         if (tmp_critter != nullptr) { creatures.push_back(tmp_critter); }
     }
     return creatures;
@@ -9628,8 +9646,8 @@ auto map::current_lightmap_source_signature() -> std::size_t {
     });
 
     hash_character_light_state(seed, get_player_character());
-    for (npc& guy : g->all_npcs()) { hash_character_light_state(seed, guy); }
-    for (monster& critter : g->all_monsters()) {
+    for (npc& guy : ::creature_iteration::all_npcs()) { hash_character_light_state(seed, guy); }
+    for (monster& critter : ::creature_iteration::all_monsters()) {
         if (critter.is_hallucination()) { continue; }
         const auto has_fire_light = critter.has_effect(effect_onfire);
         const auto luminance = critter.type->luminance;
@@ -9884,7 +9902,7 @@ void map::invalidate_max_populated_zlev(int zlev) {
 
 auto drawsq_params::center() const -> tripoint_bub_ms {
     if (view_center == tripoint_bub_ms(tripoint_min)) {
-        return g->u.bub_pos() + g->u.view_offset;
+        return ::get_avatar().bub_pos() + ::get_avatar().view_offset;
     } else {
         return view_center;
     }

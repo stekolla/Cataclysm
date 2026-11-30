@@ -15,6 +15,7 @@
 #include "faction.h"
 #include "fault.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "handle_liquid.h"
 #include "item.h"
@@ -416,9 +417,9 @@ void veh_interact::do_main_loop() {
     const bool owned_by_player = veh->handle_potential_theft(you, true);
     faction* owner_fac;
     if (veh->has_owner()) {
-        owner_fac = g->faction_manager_ptr->get(veh->get_owner());
+        owner_fac = ::get_faction_manager().get(veh->get_owner());
     } else {
-        owner_fac = g->faction_manager_ptr->get(faction_id("no_faction"));
+        owner_fac = ::get_faction_manager().get(faction_id("no_faction"));
     }
 
     shared_ptr_fast<ui_adaptor> current_ui = create_or_get_ui_adaptor();
@@ -559,7 +560,7 @@ auto veh_interact::cant_do(char mode) -> task_reason {
         const vehicle_part* pt = &veh->part(cpart);
         if (pt) {
             const auto q = veh->mount_to_abs(pt->mount);
-            const vehicle* cacheveh = &g->m.veh_at(q)->vehicle();
+            const vehicle* cacheveh = &::get_player_map().veh_at(q)->vehicle();
             if (veh != cacheveh) { return DOUBLE_STACK; }
         }
     }
@@ -1837,7 +1838,7 @@ auto veh_interact::can_remove_part(int idx, const Character& who) -> bool {
 
     bool inside_vehicle = false;
     if (who.in_vehicle) {
-        if (const optional_vpart_position vp = g->m.veh_at(who.bub_pos())) {
+        if (const optional_vpart_position vp = ::get_player_map().veh_at(who.bub_pos())) {
             if (vp->is_inside()) { inside_vehicle = true; }
         }
     }
@@ -2076,7 +2077,7 @@ void veh_interact::do_assign_crew() {
         if (menu.ret == 0) {
             pt.unset_crew();
         } else if (menu.ret > 0) {
-            const auto& who = *g->critter_by_id<npc>(character_id(menu.ret));
+            const auto& who = *::critter_by_id<npc>(character_id(menu.ret));
             veh->assign_seat(pt, who);
         }
     };
@@ -2152,7 +2153,7 @@ void veh_interact::move_cursor(tripoint_rel_veh d, int dstart_at) {
     // Update the current active component index to the new position.
     cpart = veh->part_displayed_at(vehicle_cursor);
     const auto vehp = veh->mount_to_bubble(vehicle_cursor);
-    const bool has_critter = g->critter_at(vehp);
+    const bool has_critter = ::critter_at(vehp);
     bool obstruct = here.impassable_ter_furn(vehp);
     const optional_vpart_position ovp = here.veh_at(vehp);
     if (ovp && &ovp->vehicle() != veh) { obstruct = true; }
@@ -3117,7 +3118,7 @@ void veh_interact::complete_vehicle(Character& who) {
             }
 
             // TODO: allow boarding for non-players as well.
-            player* const pl = g->critter_at<player>(vehp);
+            player* const pl = ::critter_at<player>(vehp);
             if (vpinfo.has_flag(VPFLAG_BOARDABLE) && pl && !pl->in_vehicle) {
                 here.board_vehicle(vehp, pl);
             }

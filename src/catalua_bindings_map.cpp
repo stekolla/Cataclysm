@@ -12,7 +12,8 @@
 #include "distribution_grid.h"
 #include "enum_conversions.h"
 #include "enums.h"
-#include "game.h"
+#include "game/creature_lookup.h"
+#include "game/player_visibility.h"
 #include "map/field.h"
 #include "map/map.h"
 #include "map/mapbuffer.h"
@@ -394,7 +395,7 @@ void cata::detail::reg_map(sol::state& lua) {
         DOC("Forcibly places an npc using a template at a position on the map. Returns the npc.");
         luna::set_fx(ut, "place_npc", [](map& m, tripoint_bub_ms p, std::string id_str) -> npc* {
             character_id char_id = m.place_npc(p, string_id<npc_template>(id_str), true);
-            return g->find_npc(char_id);
+            return find_npc(char_id);
         });
 
         DOC("Creates a new item at a position on the map.");
@@ -713,13 +714,13 @@ void cata::detail::reg_map(sol::state& lua) {
 
         luna::set_fx(ut, "is_outside",
                      sol::resolve<bool(const tripoint_bub_ms&) const>(&map::is_outside));
-        // Actually sheltered or in sunlight doesn't need map, but it's convenient to have it here
+        // These predicates use the live player map, not the Lua receiver.
         luna::set_fx(ut, "is_sheltered", [](map&, const tripoint_bub_ms& pos) -> bool {
-            return g->is_sheltered(pos);
+            return weather::is_sheltered(get_player_map(), pos);
         });
 
         luna::set_fx(ut, "is_in_sunlight", [](map&, const tripoint_bub_ms& pos) -> bool {
-            return g->is_in_sunlight(pos);
+            return is_in_player_map_sunlight(pos);
         });
 
         // Mapgen stuffs
@@ -764,7 +765,7 @@ void cata::detail::reg_map(sol::state& lua) {
         luna::set_fx(
             ut, "place_npc", [](mapgen_constructor& m, point_omt_ms p, std::string id_str) -> npc* {
                 character_id char_id = m.place_npc(p, string_id<npc_template>(id_str), true);
-                return g->find_npc(char_id);
+                return find_npc(char_id);
             });
 
         DOC("Creates a new item at a position on the mapgen surface.");

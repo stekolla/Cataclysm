@@ -18,6 +18,8 @@
 #include "flag.h"
 #include "flat_set.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "iexamine.h"
 #include "int_id.h"
@@ -834,7 +836,7 @@ void activity_on_turn_wear(player_activity& act, player& p) {
 void stash_activity_actor::do_turn(player_activity&, Character& who) {
     const auto pos = who.bub_pos() + relpos;
 
-    monster* pet = g->critter_at<monster>(pos);
+    monster* pet = ::critter_at<monster>(pos);
     if (pet != nullptr && pet->has_effect(effect_pet)) {
         pet->add_effect(effect_ai_waiting, 2_turns);
         std::vector<detached_ptr<item>> stashed = obtain_activity_items(who, items);
@@ -881,7 +883,8 @@ static int move_cost_inv(const item& it, const tripoint_bub_ms& src, const tripo
     const int mc_per_tile = 100;
 
     // only free inventory capacity
-    const auto inventory_capacity = g->u.volume_capacity() - g->u.volume_carried();
+    const auto inventory_capacity =
+        ::get_avatar().volume_capacity() - ::get_avatar().volume_carried();
 
     const double fr = get_capacity_fraction(inventory_capacity, it.volume());
 
@@ -898,7 +901,7 @@ static int move_cost_cart(
     const int MAX_COST = 500;
 
     // cost to move item into the cart
-    const int pickup_cost = pickup::cost_to_move_item(g->u, it);
+    const int pickup_cost = pickup::cost_to_move_item(::get_avatar(), it);
 
     // cost to move item out of the cart
     const int drop_cost = pickup_cost;
@@ -915,8 +918,8 @@ static int move_cost_cart(
 }
 
 static int move_cost(const item& it, const tripoint_bub_ms& src, const tripoint_bub_ms& dest) {
-    if (g->u.get_grab_type() == OBJECT_VEHICLE) {
-        auto cart_position = g->u.bub_pos() + g->u.grab_point;
+    if (::get_avatar().get_grab_type() == OBJECT_VEHICLE) {
+        auto cart_position = ::get_avatar().bub_pos() + ::get_avatar().grab_point;
 
         if (const std::optional<vpart_reference> vp =
                 get_map().veh_at(cart_position).part_with_feature("CARGO", false)) {
@@ -1414,13 +1417,13 @@ static activity_reason_info can_do_activity_there(
         vehicle* veh = veh_pointer_or_null(here.veh_at(src_loc));
         if (!veh) { return activity_reason_info::fail(do_activity_reason::NO_ZONE); }
         // if the vehicle is moving or player is controlling it.
-        if (std::abs(veh->velocity) > 100 || veh->player_in_control(g->u)) {
+        if (std::abs(veh->velocity) > 100 || veh->player_in_control(::get_avatar())) {
             set_activity_failure_message(
                 p, _("Vehicle work blocked: the vehicle is moving or under control."),
                 failure_notice_sent);
             return activity_reason_info::fail(do_activity_reason::NO_ZONE);
         }
-        for (const npc& guy : g->all_npcs()) {
+        for (const npc& guy : ::creature_iteration::all_npcs()) {
             if (&guy == &p) { continue; }
             // If the NPC has an activity - make sure they're not duplicating work.
             tripoint_bub_ms guy_work_spot;
@@ -1429,8 +1432,9 @@ static activity_reason_info can_do_activity_there(
             }
             // If their position or intended position or player position/intended position
             // then discount, don't need to move each other out of the way.
-            if (abs_to_bub(g->u.activity->placement) == src_loc || guy_work_spot == src_loc
-                || guy.bub_pos() == src_loc || (p.is_npc() && g->u.bub_pos() == src_loc)) {
+            if (abs_to_bub(::get_avatar().activity->placement) == src_loc
+                || guy_work_spot == src_loc || guy.bub_pos() == src_loc
+                || (p.is_npc() && ::get_avatar().bub_pos() == src_loc)) {
                 set_activity_failure_message(
                     p, _("Vehicle work blocked: someone is already working here."),
                     failure_notice_sent);
@@ -1443,8 +1447,8 @@ static activity_reason_info can_do_activity_there(
                     already_working_indexes.push_back(guy.activity_vehicle_part_index);
                 }
             }
-            if (g->u.activity_vehicle_part_index != -1) {
-                already_working_indexes.push_back(g->u.activity_vehicle_part_index);
+            if (::get_avatar().activity_vehicle_part_index != -1) {
+                already_working_indexes.push_back(::get_avatar().activity_vehicle_part_index);
             }
         }
         if (act == ACT_VEHICLE_DECONSTRUCTION) {
@@ -2326,7 +2330,7 @@ void activity_on_turn_move_loot(player_activity& act, player& p) {
     map& here = get_map();
     const auto abspos = p.abs_pos();
     auto& mgr = zone_manager::get_manager();
-    if (here.check_vehicle_zones(g->get_levz())) { mgr.cache_vzones(); }
+    if (here.check_vehicle_zones(::get_avatar().abs_pos().z())) { mgr.cache_vzones(); }
 
     if (stage == INIT) {
         act.coord_set = mgr.get_near(zone_type_LOOT_UNSORTED, abspos, ACTIVITY_SEARCH_DISTANCE);
@@ -3507,7 +3511,7 @@ bool find_auto_consume(player& p, const consume_type type) {
     map& here = get_map();
     zone_manager& mgr = zone_manager::get_manager();
     const zone_type_id consume_type_zone(type == consume_type::FOOD ? "AUTO_EAT" : "AUTO_DRINK");
-    if (here.check_vehicle_zones(g->get_levz())) { mgr.cache_vzones(); }
+    if (here.check_vehicle_zones(::get_avatar().abs_pos().z())) { mgr.cache_vzones(); }
 
     const auto ok_to_consume = [&p, type](const item* it) -> bool {
         const item& comest = p.get_consumable_from(const_cast<item&>(*it));

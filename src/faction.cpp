@@ -147,7 +147,7 @@ void faction::remove_member(const character_id& guy_id) {
             // now. Only want to delete dynamically created factions.
             if (elem.id == id) { return; }
         }
-        g->faction_manager_ptr->remove_faction(id);
+        ::get_faction_manager().remove_faction(id);
     }
 }
 
@@ -254,7 +254,7 @@ std::string fac_combat_ability_text(int val) {
     return pgettext("Faction combat lvl", "Worthless");
 }
 
-void npc_factions::finalize() { g->faction_manager_ptr->create_if_needed(); }
+void npc_factions::finalize() { ::get_faction_manager().create_if_needed(); }
 
 void faction_manager::clear() { factions.clear(); }
 
@@ -328,7 +328,7 @@ faction* faction_manager::get(const faction_id& id, const bool complain) {
 }
 
 template <> const faction& string_id<faction>::obj() const {
-    const faction* ptr = g->faction_manager_ptr->get(*this, true);
+    const faction* ptr = ::get_faction_manager().get(*this, true);
     if (ptr) {
         return *ptr;
     } else {
@@ -338,7 +338,7 @@ template <> const faction& string_id<faction>::obj() const {
 }
 
 template <> bool string_id<faction>::is_valid() const {
-    return g->faction_manager_ptr->get(*this, false) != nullptr;
+    return ::get_faction_manager().get(*this, false) != nullptr;
 }
 
 void faction::faction_display(const catacurses::window& fac_w, const int width) const {
@@ -364,22 +364,23 @@ int npc::faction_display(const catacurses::window& fac_w, const int width) const
 
     static const flag_id json_flag_TWO_WAY_RADIO("TWO_WAY_RADIO");
     bool u_has_radio =
-        g->u.has_item_with_flag(json_flag_TWO_WAY_RADIO, true)
-        || g->u.has_enchantment_flag(enchantment_flag_id("RADIO"));
+        ::get_avatar().has_item_with_flag(json_flag_TWO_WAY_RADIO, true)
+        || ::get_avatar().has_enchantment_flag(enchantment_flag_id("RADIO"));
     bool guy_has_radio =
         has_item_with_flag(json_flag_TWO_WAY_RADIO, true)
         || has_enchantment_flag(enchantment_flag_id("RADIO"));
     // is the NPC even in the same area as the player?
     if (rl_dist(player_abspos, abs_omt_pos()) > 3
-        || (rl_dist(g->u.bub_pos(), bub_pos()) > SEEX * 2 || !g->u.sees(bub_pos()))) {
+        || (rl_dist(::get_avatar().bub_pos(), bub_pos()) > SEEX * 2
+            || !::get_avatar().sees(bub_pos()))) {
         if (u_has_radio && guy_has_radio) {
             // TODO: better range calculation than just elevation.
             int max_range = 200;
-            max_range *= (1 + (g->u.bub_pos().z() * 0.1));
+            max_range *= (1 + (::get_avatar().bub_pos().z() * 0.1));
             max_range *= (1 + (bub_pos().z() * 0.1));
-            if (((g->u.bub_pos().z() >= 0 && bub_pos().z() >= 0)
-                 || (g->u.bub_pos().z() == bub_pos().z()))
-                && square_dist(g->u.abs_sm_pos(), abs_sm_pos()) <= max_range) {
+            if (((::get_avatar().bub_pos().z() >= 0 && bub_pos().z() >= 0)
+                 || (::get_avatar().bub_pos().z() == bub_pos().z()))
+                && square_dist(::get_avatar().abs_sm_pos(), abs_sm_pos()) <= max_range) {
                 retval = 2;
                 can_see = _("Within radio range");
                 see_color = c_light_green;
@@ -687,7 +688,7 @@ void faction_manager::display() const {
             followers.push_back(npc_to_add);
         }
         valfac.clear();
-        for (const auto& elem : g->faction_manager_ptr->all()) {
+        for (const auto& elem : ::get_faction_manager().all()) {
             if (elem.second.known_by_u && elem.second.id != faction_id("your_followers")) {
                 valfac.push_back(&elem.second);
             }

@@ -166,7 +166,6 @@ public:
     /**
      * @return The current world database, or nullptr if no world is loaded.
      */
-    world* get_active_world() const;
 
     /**
      * @brief Should be invoked whenever options change.

@@ -29,7 +29,10 @@
 #include "event_bus.h"
 #include "flag.h"
 #include "game.h"
+#include "game/creature_lookup.h"
+#include "game/creature_queries.h"
 #include "game_constants.h"
+#include "game_ui.h"
 #include "gun_mode.h"
 #include "input.h"
 #include "item.h"
@@ -234,7 +237,7 @@ auto get_shot_half_angle(const item& gun) -> double {
 
 auto get_shot_target(const shot_target_options& options) -> tripoint_bub_ms {
     const auto range = rl_dist(options.source, options.target);
-    Creature* target_critter = g->critter_at(options.target);
+    Creature* target_critter = ::critter_at(options.target);
     const auto target_size =
         target_critter != nullptr ? target_critter->ranged_target_size(true) : 0.0;
     const auto aim = projectile_attack_roll(options.dispersion, range, target_size);
@@ -250,7 +253,7 @@ auto get_shot_target(const shot_target_options& options) -> tripoint_bub_ms {
 
     const auto no_overshoot =
         options.proj.has_effect(ammo_effect_NO_OVERSHOOT)
-        || (g->critter_at(options.target) == nullptr && get_map().passable(options.target));
+        || (::critter_at(options.target) == nullptr && get_map().passable(options.target));
     const auto offset = std::min<int>(range, std::sqrt(aim.missed_by_tiles));
     auto new_range =
         no_overshoot ? range + rng(-offset, offset) : rng(range - offset, options.proj.range);
@@ -309,7 +312,7 @@ auto add_grouped_shot_hit(
             .target = shot.hit_critter,
             .target_name = shot.hit_critter->disp_name(),
             .target_is_player = shot.hit_critter->is_player(),
-            .player_saw_hit = g->u.sees(*shot.hit_critter),
+            .player_saw_hit = ::get_avatar().sees(*shot.hit_critter),
             .pellet_hits = 1,
             .total_damage = shot.dealt_dam.total_damage(),
         });
@@ -317,7 +320,7 @@ auto add_grouped_shot_hit(
     }
 
     it->pellet_hits++;
-    it->player_saw_hit |= g->u.sees(*shot.hit_critter);
+    it->player_saw_hit |= ::get_avatar().sees(*shot.hit_critter);
     it->total_damage += shot.dealt_dam.total_damage();
 }
 
@@ -1366,7 +1369,7 @@ int ranged::fire_gun(
                 if (shot.missed_by > .1 || shell_headshot) { continue; }
 
                 // TODO: check head existence for headshot
-                g->events().send<event_type::character_gets_headshot>(who.getID());
+                ::get_event_bus().send<event_type::character_gets_headshot>(who.getID());
                 shell_headshot = true;
             }
 
@@ -1825,7 +1828,7 @@ dealt_projectile_attack throw_item(
 
     if (thrown.has_flag(flag_NO_DAMAGE)) { proj.add_effect(ammo_effect_NO_DAMAGE); }
 
-    Creature* critter = g->critter_at(target, true);
+    Creature* critter = ::critter_at(target, true);
     const dispersion_sources dispersion(
         ranged::throwing_dispersion(who, thrown, critter, blind_throw_from_pos.has_value()));
     const itype* thrown_type = thrown.type;
@@ -1856,7 +1859,7 @@ dealt_projectile_attack throw_item(
     if (missed_by <= 0.1 && dealt_attack.hit_critter != nullptr) {
         who.as_player()->practice(skill_used, final_xp_mult, MAX_SKILL);
         // TODO: Check target for existence of head
-        g->events().send<event_type::character_gets_headshot>(who.getID());
+        ::get_event_bus().send<event_type::character_gets_headshot>(who.getID());
     } else if (dealt_attack.hit_critter != nullptr && missed_by > 0.0f) {
         who.as_player()->practice(skill_used, final_xp_mult / (1.0f + missed_by), MAX_SKILL);
     } else {
@@ -2125,7 +2128,7 @@ static bool pl_sees(const Creature& cr) {
 // at.
 double ranged::calculate_aim_cap(const Character& p, const tripoint_bub_ms& target) {
     double min_recoil = 0.0;
-    const Creature* victim = g->critter_at(target, true);
+    const Creature* victim = ::critter_at(target, true);
     // No p.sees_with_specials() here because special senses are not precise enough
     // to give creature's exact size & position, only which tile it occupies
     if (victim == nullptr || (!p.sees(*victim) && !p.sees_with_infrared(*victim))) {
@@ -2188,7 +2191,7 @@ static int print_aim(
 static int draw_throw_aim(
     const player& p, const catacurses::window& w, int line_number, input_context& ctxt,
     const item& weapon, const tripoint_bub_ms& target_pos, bool is_blind_throw) {
-    Creature* target = g->critter_at(target_pos, true);
+    Creature* target = ::critter_at(target_pos, true);
     if (target != nullptr && !p.sees(*target)) { target = nullptr; }
 
     const dispersion_sources dispersion(
@@ -2411,7 +2414,7 @@ void ranged::make_gun_sound_effect(const Character& who, bool burst, const item&
             // monster of some kind with wierd shenanagins done to make it fire a gun without a fake
             // gun or something. Had to pass a character, which may or may not include a tripoint.
 
-            Creature* const critter = g->critter_at<Creature>(who.bub_pos(), true);
+            Creature* const critter = ::critter_at<Creature>(who.bub_pos(), true);
             if (critter) {
                 if (!critter->is_hallucination()) {
                     if (critter->is_avatar()) {
@@ -2733,7 +2736,7 @@ std::vector<Creature*> targetable_creatures(const Character& c, const int range)
 std::vector<Creature*> targetable_creatures(
     const Character& c, const int range, const turret_data& turret) {
     const vehicle* veh_from_turret = turret ? turret.get_veh() : nullptr;
-    return g->get_creatures_if([&c, range, veh_from_turret](const Creature& critter) -> bool {
+    return ::get_creatures_if([&c, range, veh_from_turret](const Creature& critter) -> bool {
         const auto shooter_pos = c.bub_pos();
         const auto critter_pos = critter.bub_pos();
         if (std::round(rl_dist_exact(shooter_pos, critter_pos)) > range) { return false; }
@@ -2937,7 +2940,7 @@ target_handler::trajectory target_ui::run() {
     bool skip_redraw = false;
     for (;; action.clear()) {
         if (!skip_redraw) {
-            g->invalidate_main_ui_adaptor();
+            ::game_ui::invalidate_main_ui_adaptor();
             ui_manager::redraw();
         }
         skip_redraw = false;
@@ -3178,7 +3181,7 @@ bool target_ui::handle_cursor_movement(const std::string& action, bool& skip_red
 bool target_ui::set_cursor_pos(const tripoint_bub_ms& new_pos) {
     const auto refresh_dst_critter = [this]() {
         if (src != dst) {
-            Creature* const cr = g->critter_at(dst, true);
+            Creature* const cr = ::critter_at(dst, true);
             dst_critter = cr && pl_sees(*cr) ? cr : nullptr;
         } else {
             dst_critter = nullptr;
@@ -3383,7 +3386,7 @@ bool target_ui::try_reacquire_target(bool critter, tripoint_bub_ms& new_dst) {
     if (dist_fn(local_lt) <= range) {
         new_dst = local_lt;
         // Abort aiming if a creature moved in
-        return !critter && !g->critter_at(local_lt, true);
+        return !critter && !::critter_at(local_lt, true);
     }
 
     // We moved out of range
@@ -3433,7 +3436,7 @@ int target_ui::dist_fn(const tripoint_bub_ms& p) {
 void target_ui::set_last_target() {
     you->last_target_pos = bub_to_abs(dst);
     if (dst_critter) {
-        you->last_target = g->shared_from(*dst_critter);
+        you->last_target = ::shared_critter_from(*dst_critter);
     } else {
         you->last_target.reset();
     }
@@ -3486,12 +3489,12 @@ std::vector<weak_ptr_fast<Creature>> target_ui::list_friendlies_in_lof() {
     }
     for (const tripoint_bub_ms& p : traj) {
         if (p != dst && p != src) {
-            Creature* cr = g->critter_at(p, true);
+            Creature* cr = ::critter_at(p, true);
             if (cr && you->sees(*cr)) {
                 Attitude a = cr->attitude_to(*this->you);
                 if ((cr->is_npc() && a != Attitude::A_HOSTILE)
                     || (!cr->is_npc() && a == Attitude::A_FRIENDLY)) {
-                    ret.emplace_back(g->shared_from(*cr));
+                    ret.emplace_back(::shared_critter_from(*cr));
                 }
             }
         }
@@ -3755,7 +3758,7 @@ bool target_ui::action_aim_and_shoot(const std::string& action) {
     // so it would lock into an infinite loop.
     bool done_aiming =
         you->recoil <= aim_threshold || you->recoil - sight_dispersion == min_recoil
-        || (!g->critter_at(dst) && you->recoil == min_recoil);
+        || (!::critter_at(dst) && you->recoil == min_recoil);
     return done_aiming;
 }
 
@@ -3831,7 +3834,7 @@ void target_ui::draw_terrain_overlay() {
             } else {
 #endif
                 get_map().drawsq(g->w_terrain, tile, params);
-                Creature* critter = g->critter_at(tile);
+                Creature* critter = ::critter_at(tile);
                 if (critter != nullptr) { g->draw_critter_highlighted(*critter, center); }
 #ifdef TILES
             }

@@ -58,70 +58,71 @@ void timed_event::actualize() {
             break;
 
         case TIMED_EVENT_ROBOT_ATTACK: {
-            const auto u_pos = g->u.abs_sm_pos();
+            const auto u_pos = ::get_avatar().abs_sm_pos();
             if (rl_dist(u_pos, map_point) <= 4) {
                 const mtype_id& robot_type = one_in(2) ? mon_copbot : mon_riotbot;
 
-                g->events().send<event_type::becomes_wanted>(g->u.getID());
+                ::get_event_bus().send<event_type::becomes_wanted>(::get_avatar().getID());
                 point_bub_ms
                     rob(u_pos.x() > map_point.x() ? 0 - SEEX * 2 : SEEX * 4,
                         u_pos.y() > map_point.y() ? 0 - SEEY * 2 : SEEY * 4);
-                g->place_critter_at(robot_type, tripoint_bub_ms(rob, g->u.bub_pos().z()));
+                g->place_critter_at(robot_type, tripoint_bub_ms(rob, ::get_avatar().bub_pos().z()));
             }
         } break;
 
         case TIMED_EVENT_SPAWN_WYRMS: {
-            if (g->get_levz() >= 0) { return; }
-            g->memorial()
+            if (::get_avatar().abs_pos().z() >= 0) { return; }
+            ::get_memorial_logger()
                 .add(pgettext("memorial_male", "Drew the attention of more dark wyrms!"),
                      pgettext("memorial_female", "Drew the attention of more dark wyrms!"));
             // 50% chance to spawn a dark wyrm near every orifice on the level.
-            for (const tripoint_bub_ms& p : g->m.points_on_zlevel()) {
-                if (g->m.ter(p) == ter_id("t_orifice")) {
+            for (const tripoint_bub_ms& p : ::get_player_map().points_on_zlevel()) {
+                if (::get_player_map().ter(p) == ter_id("t_orifice")) {
                     g->place_critter_around(mon_dark_wyrm, p, 1);
                 }
             }
             // You could drop the flag, you know.
-            if (g->u.has_amount(itype_petrified_eye, 1)) {
+            if (::get_avatar().has_amount(itype_petrified_eye, 1)) {
                 sound_event se;
-                se.origin = g->u.bub_pos();
+                se.origin = ::get_avatar().bub_pos();
                 se.volume = 100;
                 se.category = sounds::sound_t::alert;
                 se.description = _("a tortured scream!");
                 se.from_monster = true;
-                se.monfaction = g->u.get_faction()->mon_faction;
-                se.faction = g->u.get_faction()->id;
+                se.monfaction = ::get_avatar().get_faction()->mon_faction;
+                se.faction = ::get_avatar().get_faction()->id;
                 se.id = "shout";
                 se.variant = "scream_tortured";
                 sounds::sound(se);
-                if (!g->u.is_deaf()) {
+                if (!::get_avatar().is_deaf()) {
                     add_msg(_("The eye you're carrying lets out a tortured scream!"));
-                    g->u.add_morale(MORALE_SCREAM, -15, 0, 30_minutes, 30_seconds);
+                    ::get_avatar().add_morale(MORALE_SCREAM, -15, 0, 30_minutes, 30_seconds);
                 }
             }
         } break;
 
         case TIMED_EVENT_AMIGARA: {
-            g->events().send<event_type::angers_amigara_horrors>();
+            ::get_event_bus().send<event_type::angers_amigara_horrors>();
             int num_horrors = rng(3, 5);
             std::optional<tripoint_bub_ms> fault_point;
             bool horizontal = false;
-            for (const tripoint_bub_ms& p : g->m.points_on_zlevel()) {
-                if (g->m.ter(p) == t_fault) {
+            for (const tripoint_bub_ms& p : ::get_player_map().points_on_zlevel()) {
+                if (::get_player_map().ter(p) == t_fault) {
                     fault_point = p;
                     horizontal =
-                        g->m.ter(p + tripoint_east) == t_fault
-                        || g->m.ter(p + tripoint_west) == t_fault;
+                        ::get_player_map().ter(p + tripoint_east) == t_fault
+                        || ::get_player_map().ter(p + tripoint_west) == t_fault;
                     break;
                 }
             }
             for (int i = 0; fault_point && i < num_horrors; i++) {
                 for (int tries = 0; tries < 10; ++tries) {
-                    auto monp = g->u.bub_pos();
+                    auto monp = ::get_avatar().bub_pos();
                     if (horizontal) {
                         monp.x() = rng(fault_point->x(), fault_point->x() + 2 * SEEX - 8);
                         for (int n = -1; n <= 1; n++) {
-                            if (g->m.ter(tripoint_bub_ms(monp.x(), fault_point->y() + n, monp.z()))
+                            if (::get_player_map().ter(
+                                    tripoint_bub_ms(monp.x(), fault_point->y() + n, monp.z()))
                                 == t_rock_floor) {
                                 monp.y() = fault_point->y() + n;
                             }
@@ -130,7 +131,8 @@ void timed_event::actualize() {
                         // Vertical fault
                         monp.y() = rng(fault_point->y(), fault_point->y() + 2 * SEEY - 8);
                         for (int n = -1; n <= 1; n++) {
-                            if (g->m.ter(tripoint_bub_ms(fault_point->x() + n, monp.y(), monp.z()))
+                            if (::get_player_map().ter(
+                                    tripoint_bub_ms(fault_point->x() + n, monp.y(), monp.z()))
                                 == t_rock_floor) {
                                 monp.x() = fault_point->x() + n;
                             }
@@ -142,19 +144,21 @@ void timed_event::actualize() {
         } break;
 
         case TIMED_EVENT_ROOTS_DIE:
-            g->events().send<event_type::destroys_triffid_grove>();
-            for (const tripoint_bub_ms& p : g->m.points_on_zlevel()) {
-                if (g->m.ter(p) == t_root_wall && one_in(3)) { g->m.ter_set(p, t_underbrush); }
+            ::get_event_bus().send<event_type::destroys_triffid_grove>();
+            for (const tripoint_bub_ms& p : ::get_player_map().points_on_zlevel()) {
+                if (::get_player_map().ter(p) == t_root_wall && one_in(3)) {
+                    ::get_player_map().ter_set(p, t_underbrush);
+                }
             }
             break;
 
         case TIMED_EVENT_TEMPLE_OPEN: {
-            g->events().send<event_type::opens_temple>();
+            ::get_event_bus().send<event_type::opens_temple>();
             bool saw_grate = false;
-            for (const tripoint_bub_ms& p : g->m.points_on_zlevel()) {
-                if (g->m.ter(p) == t_grate) {
-                    g->m.ter_set(p, t_stairs_down);
-                    if (!saw_grate && g->u.sees(p)) { saw_grate = true; }
+            for (const tripoint_bub_ms& p : ::get_player_map().points_on_zlevel()) {
+                if (::get_player_map().ter(p) == t_grate) {
+                    ::get_player_map().ter_set(p, t_stairs_down);
+                    if (!saw_grate && ::get_avatar().sees(p)) { saw_grate = true; }
                 }
             }
             if (saw_grate) { add_msg(_("The nearby grates open to reveal a staircase!")); }
@@ -163,17 +167,17 @@ void timed_event::actualize() {
         case TIMED_EVENT_TEMPLE_FLOOD: {
             bool flooded = false;
 
-            auto& flood_lc = g->m.access_cache(g->get_levz());
+            auto& flood_lc = ::get_player_map().access_cache(::get_avatar().abs_pos().z());
             const int flood_sy = flood_lc.cache_y;
             auto flood_buf = std::vector<ter_id>(static_cast<size_t>(flood_lc.cache_x) * flood_sy);
-            for (const tripoint_bub_ms& p : g->m.points_on_zlevel()) {
-                flood_buf[p.x() * flood_sy + p.y()] = g->m.ter(p);
+            for (const tripoint_bub_ms& p : ::get_player_map().points_on_zlevel()) {
+                flood_buf[p.x() * flood_sy + p.y()] = ::get_player_map().ter(p);
             }
-            for (const tripoint_bub_ms& p : g->m.points_on_zlevel()) {
-                if (g->m.ter(p) == t_water_sh) {
+            for (const tripoint_bub_ms& p : ::get_player_map().points_on_zlevel()) {
+                if (::get_player_map().ter(p) == t_water_sh) {
                     bool deepen = false;
                     for (const tripoint_bub_ms& w : points_in_radius(p, 1)) {
-                        if (g->m.ter(w) == t_water_dp) {
+                        if (::get_player_map().ter(w) == t_water_dp) {
                             deepen = true;
                             break;
                         }
@@ -182,10 +186,11 @@ void timed_event::actualize() {
                         flood_buf[p.x() * flood_sy + p.y()] = t_water_dp;
                         flooded = true;
                     }
-                } else if (g->m.ter(p) == t_rock_floor) {
+                } else if (::get_player_map().ter(p) == t_rock_floor) {
                     bool flood = false;
                     for (const tripoint_bub_ms& w : points_in_radius(p, 1)) {
-                        if (g->m.ter(w) == t_water_dp || g->m.ter(w) == t_water_sh) {
+                        if (::get_player_map().ter(w) == t_water_dp
+                            || ::get_player_map().ter(w) == t_water_sh) {
                             flood = true;
                             break;
                         }
@@ -201,25 +206,27 @@ void timed_event::actualize() {
                 return;
             }
             // Check if we should print a message
-            if (flood_buf[g->u.bub_pos().x() * flood_sy + g->u.bub_pos().y()]
-                != g->m.ter(g->u.bub_pos())) {
-                if (flood_buf[g->u.bub_pos().x() * flood_sy + g->u.bub_pos().y()] == t_water_sh) {
+            if (flood_buf[::get_avatar().bub_pos().x() * flood_sy + ::get_avatar().bub_pos().y()]
+                != ::get_player_map().ter(::get_avatar().bub_pos())) {
+                if (flood_buf[::get_avatar().bub_pos().x() * flood_sy + ::get_avatar().bub_pos().y()]
+                    == t_water_sh) {
                     add_msg(m_warning, _("Water quickly floods up to your knees."));
-                    g->memorial()
+                    ::get_memorial_logger()
                         .add(pgettext("memorial_male", "Water level reached knees."),
                              pgettext("memorial_female", "Water level reached knees."));
                 } else {
                     // Must be deep water!
                     add_msg(m_warning, _("Water fills nearly to the ceiling!"));
-                    g->memorial()
+                    ::get_memorial_logger()
                         .add(pgettext("memorial_male", "Water level reached the ceiling."),
                              pgettext("memorial_female", "Water level reached the ceiling."));
-                    avatar_action::swim(g->m, g->u, g->u.bub_pos());
+                    avatar_action::
+                        swim(::get_player_map(), ::get_avatar(), ::get_avatar().bub_pos());
                 }
             }
             // flood_buf is filled with correct tiles; now copy them back to g->m
-            for (const tripoint_bub_ms& p : g->m.points_on_zlevel()) {
-                g->m.ter_set(p, flood_buf[p.x() * flood_sy + p.y()]);
+            for (const tripoint_bub_ms& p : ::get_player_map().points_on_zlevel()) {
+                ::get_player_map().ter_set(p, flood_buf[p.x() * flood_sy + p.y()]);
             }
             g->timed_events.add(TIMED_EVENT_TEMPLE_FLOOD, calendar::turn + rng(2_turns, 3_turns));
         } break;
@@ -228,7 +235,7 @@ void timed_event::actualize() {
             static const std::array<mtype_id, 4> temple_monsters = {
                 {mon_sewer_snake, mon_dermatik, mon_spider_widow_giant, mon_spider_cellar_giant}};
             const mtype_id& montype = random_entry(temple_monsters);
-            g->place_critter_around(montype, g->u.bub_pos(), 2);
+            g->place_critter_around(montype, ::get_avatar().bub_pos(), 2);
         } break;
 
         default:
@@ -241,26 +248,29 @@ void timed_event::per_turn() {
     switch (type) {
         case TIMED_EVENT_WANTED: {
             // About once every 5 minutes. Suppress in classic zombie mode.
-            if (g->get_levz() >= 0 && one_in(50) && !get_option<bool>("DISABLE_ROBOT_RESPONSE")) {
-                auto place = g->m.random_outdoor_tile();
+            if (::get_avatar().abs_pos().z() >= 0 && one_in(50)
+                && !get_option<bool>("DISABLE_ROBOT_RESPONSE")) {
+                auto place = ::get_player_map().random_outdoor_tile();
                 if (place.x() == -1 && place.y() == -1) {
                     // We're safely indoors!
                     return;
                 }
                 g->place_critter_at(mon_eyebot, place);
-                if (g->u.sees(place)) { add_msg(m_warning, _("An eyebot swoops down nearby!")); }
+                if (::get_avatar().sees(place)) {
+                    add_msg(m_warning, _("An eyebot swoops down nearby!"));
+                }
                 // One eyebot per trigger is enough, really
                 when = calendar::turn;
             }
         } break;
 
         case TIMED_EVENT_SPAWN_WYRMS:
-            if (g->get_levz() >= 0) {
+            if (::get_avatar().abs_pos().z() >= 0) {
                 when -= action_time_scale::calendar_duration_this_tick();
                 return;
             }
             if (action_time_scale::once_every_this_tick(time_duration::from_seconds(rng(2, 3)))
-                && !g->u.is_deaf()) {
+                && !::get_avatar().is_deaf()) {
                 add_msg(m_warning, _("You hear screeches from the rock above and around you!"));
             }
             break;
@@ -273,8 +283,8 @@ void timed_event::per_turn() {
 
         case timed_event_type::AMIGARA_WHISPERS: {
             bool faults = false;
-            for (const tripoint_bub_ms& p : g->m.points_on_zlevel()) {
-                if (g->m.ter(p) == t_fault) {
+            for (const tripoint_bub_ms& p : ::get_player_map().points_on_zlevel()) {
+                if (::get_player_map().ter(p) == t_fault) {
                     faults = true;
                     break;
                 }
@@ -313,7 +323,7 @@ void timed_event_manager::process() {
 
 void timed_event_manager::add(
     const timed_event_type type, const time_point& when, const int faction_id) {
-    add(type, when, faction_id, g->u.abs_sm_pos());
+    add(type, when, faction_id, ::get_avatar().abs_sm_pos());
 }
 
 void timed_event_manager::add(

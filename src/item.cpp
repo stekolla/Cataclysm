@@ -39,6 +39,7 @@
 #include "fire.h"
 #include "flag.h"
 #include "game.h"
+#include "game/creature_iteration.h"
 #include "game_constants.h"
 #include "gun_mode.h"
 #include "iexamine.h"
@@ -1352,11 +1353,11 @@ bool item::is_old_owner(const Character& c, bool available_to_take) const {
 }
 
 std::string item::get_owner_name() const {
-    if (!g->faction_manager_ptr->get(get_owner())) {
+    if (!::get_faction_manager().get(get_owner())) {
         debugmsg("item::get_owner_name() item %s has no valid nor null faction id ", tname());
         return "no owner";
     }
-    return g->faction_manager_ptr->get(get_owner())->name;
+    return ::get_faction_manager().get(get_owner())->name;
 }
 
 void item::set_owner(const Character& c) {
@@ -1378,10 +1379,10 @@ faction_id item::get_old_owner() const {
 }
 
 void item::validate_ownership() const {
-    if (!old_owner.is_null() && !g->faction_manager_ptr->get(old_owner, false)) {
+    if (!old_owner.is_null() && !::get_faction_manager().get(old_owner, false)) {
         remove_old_owner();
     }
-    if (!owner.is_null() && !g->faction_manager_ptr->get(owner, false)) { remove_owner(); }
+    if (!owner.is_null() && !::get_faction_manager().get(owner, false)) { remove_owner(); }
 }
 
 /*
@@ -4890,7 +4891,7 @@ void item::handle_pickup_ownership(Character& c) {
         Character& you = get_player_character();
         if (!is_owned_by(c) && &c == &you) {
             std::vector<npc*> witnesses;
-            for (npc& elem : g->all_npcs()) {
+            for (npc& elem : ::creature_iteration::all_npcs()) {
                 // If they already want to murder you, no point in confronting you about theft
                 if (rl_dist(elem.bub_pos(), you.bub_pos()) < g_max_view_distance
                     && elem.get_faction() && is_owned_by(elem) && elem.sees(you.bub_pos())
@@ -4903,7 +4904,7 @@ void item::handle_pickup_ownership(Character& c) {
             if (!witnesses.empty()) {
                 set_old_owner(get_owner());
                 // Make sure there is only one witness
-                for (npc& guy : g->all_npcs()) {
+                for (npc& guy : ::creature_iteration::all_npcs()) {
                     if (guy.get_attitude() == NPCATT_RECOVER_GOODS) {
                         guy.set_attitude(NPCATT_NULL);
                     }
@@ -9520,7 +9521,8 @@ detached_ptr<item> item::process_tool(
         const use_function* method = nullptr;
         if (g->remoteveh() != nullptr && self->get_use("REMOTEVEH")) {
             method = &self->type->use_methods.find("REMOTEVEH")->second;
-        } else if (!g->u.get_value("remote_controlling").empty() && self->get_use("RADIOCONTROL")) {
+        } else if (!::get_avatar().get_value("remote_controlling").empty()
+                   && self->get_use("RADIOCONTROL")) {
             method = &self->type->use_methods.find("RADIOCONTROL")->second;
         }
         if (method != nullptr) {

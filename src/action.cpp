@@ -11,6 +11,7 @@
 #include "enum_conversions.h"
 #include "flag.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "iexamine.h"
 #include "input.h"
 #include "item.h"
@@ -776,11 +777,12 @@ bool can_move_vertical_at(const tripoint_bub_ms& p, int movez) {
     // TODO: unify this with game::move_vertical
     if (here.has_flag(flag_SWIMMABLE, p) && here.has_flag(TFLAG_DEEP_WATER, p)) {
         if (movez == -1) {
-            return !g->u.is_underwater() && !g->u.worn_with_flag(flag_FLOTATION);
+            return !::get_avatar().is_underwater()
+                && !::get_avatar().worn_with_flag(flag_FLOTATION);
         } else {
-            return g->u.swim_speed() < 500
-                || (g->u.is_wearing(itype_id("swim_fins"))
-                    || g->u.has_trait_flag(trait_flag_MUTATION_SWIM));
+            return ::get_avatar().swim_speed() < 500
+                || (::get_avatar().is_wearing(itype_id("swim_fins"))
+                    || ::get_avatar().has_trait_flag(trait_flag_MUTATION_SWIM));
         }
     }
 
@@ -806,7 +808,7 @@ bool can_examine_at(const tripoint_bub_ms& p) {
         return true;
     }
 
-    Creature* c = g->critter_at(p);
+    Creature* c = ::critter_at(p);
     if (c != nullptr && (p != u.bub_pos() || u.is_mounted())) { return true; }
 
     return here.can_see_trap_at(p, u);
@@ -827,15 +829,16 @@ bool can_interact_at(action_id action, const tripoint_bub_ms& p) {
     map& here = get_map();
     switch (action) {
         case ACTION_OPEN:
-            return here.can_open_door(&get_avatar(), p, !here.is_outside(g->u.bub_pos()));
+            return here.can_open_door(&get_avatar(), p, !here.is_outside(::get_avatar().bub_pos()));
         case ACTION_CLOSE: {
             const optional_vpart_position vp = here.veh_at(p);
             return (vp
                     && vp->vehicle().next_part_to_close(
                            vp->part_index(),
-                           veh_pointer_or_null(here.veh_at(g->u.bub_pos())) != &vp->vehicle())
+                           veh_pointer_or_null(here.veh_at(::get_avatar().bub_pos()))
+                               != &vp->vehicle())
                            >= 0)
-                || here.close_door(p, !here.is_outside(g->u.bub_pos()), true);
+                || here.close_door(p, !here.is_outside(::get_avatar().bub_pos()), true);
         }
         case ACTION_BUTCHER:
             return can_butcher_at(p);
@@ -912,35 +915,40 @@ action_id handle_action_menu() {
     std::map<action_id, int> action_weightings;
 
     // Check if we're in a potential combat situation, if so, sort a few actions to the top.
-    if (!g->u.get_hostile_creatures(g_max_view_distance).empty()) {
+    if (!::get_avatar().get_hostile_creatures(g_max_view_distance).empty()) {
         // Only prioritize movement options if we're not driving.
-        if (!g->u.controlling_vehicle) { action_weightings[ACTION_CYCLE_MOVE] = 400; }
+        if (!::get_avatar().controlling_vehicle) { action_weightings[ACTION_CYCLE_MOVE] = 400; }
         // Only prioritize fire weapon options if we're wielding a ranged weapon.
-        if (g->u.primary_weapon().is_gun() || g->u.primary_weapon().reach_range(g->u) > 1) {
+        if (::get_avatar().primary_weapon().is_gun()
+            || ::get_avatar().primary_weapon().reach_range(::get_avatar()) > 1) {
             action_weightings[ACTION_FIRE] = 350;
         }
     }
 
     // If we're already running, make it simple to toggle running to off.
-    if (g->u.movement_mode_is(CMM_RUN)) { action_weightings[ACTION_TOGGLE_RUN] = 300; }
+    if (::get_avatar().movement_mode_is(CMM_RUN)) { action_weightings[ACTION_TOGGLE_RUN] = 300; }
     // If we're already crouching, make it simple to toggle crouching to off.
-    if (g->u.movement_mode_is(CMM_CROUCH)) { action_weightings[ACTION_TOGGLE_CROUCH] = 300; }
+    if (::get_avatar().movement_mode_is(CMM_CROUCH)) {
+        action_weightings[ACTION_TOGGLE_CROUCH] = 300;
+    }
     // If we're already prone, make it simple to toggle prone to off.
-    if (g->u.movement_mode_is(CMM_PRONE)) { action_weightings[ACTION_TOGGLE_PRONE] = 300; }
+    if (::get_avatar().movement_mode_is(CMM_PRONE)) {
+        action_weightings[ACTION_TOGGLE_PRONE] = 300;
+    }
 
     map& here = get_map();
     // Check if we're on a vehicle, if so, vehicle controls should be top.
-    if (here.veh_at(g->u.bub_pos())) {
+    if (here.veh_at(::get_avatar().bub_pos())) {
         // Make it 300 to prioritize it before examining the vehicle.
         action_weightings[ACTION_CONTROL_VEHICLE] = 300;
     }
 
     // Check if we can perform one of our actions on nearby terrain. If so,
     // display that action at the top of the list.
-    for (const tripoint_bub_ms& pos : here.points_in_radius(g->u.bub_pos(), 1)) {
-        if (pos != g->u.bub_pos()) {
+    for (const tripoint_bub_ms& pos : here.points_in_radius(::get_avatar().bub_pos(), 1)) {
+        if (pos != ::get_avatar().bub_pos()) {
             // Check for actions that work on nearby tiles, skipping tiles blocked by vehicles
-            if (here.obstructed_by_vehicle_rotation(g->u.bub_pos(), pos)) { continue; }
+            if (here.obstructed_by_vehicle_rotation(::get_avatar().bub_pos(), pos)) { continue; }
 
             if (can_interact_at(ACTION_OPEN, pos)) { action_weightings[ACTION_OPEN] = 200; }
             if (can_interact_at(ACTION_CLOSE, pos)) { action_weightings[ACTION_CLOSE] = 200; }
@@ -1226,9 +1234,9 @@ std::optional<tripoint_rel_ms> choose_direction(
             // Make player's sprite face left/right if interacting with something to the left or
             // right
             if (vec->x() > 0) {
-                g->u.facing = FD_RIGHT;
+                ::get_avatar().facing = FD_RIGHT;
             } else if (vec->x() < 0) {
-                g->u.facing = FD_LEFT;
+                ::get_avatar().facing = FD_LEFT;
             }
             return vec;
         } else if (action == "pause") {
@@ -1250,12 +1258,13 @@ std::optional<tripoint_bub_ms> choose_adjacent(
 
     if (!dir) { return std::nullopt; }
 
-    if (get_map().obstructed_by_vehicle_rotation(g->u.bub_pos(), *dir + g->u.bub_pos())) {
+    if (get_map().obstructed_by_vehicle_rotation(
+            ::get_avatar().bub_pos(), *dir + ::get_avatar().bub_pos())) {
         add_msg(_("You can't reach through that vehicle's wall."));
         return std::nullopt;
     }
 
-    return *dir + g->u.bub_pos();
+    return *dir + ::get_avatar().bub_pos();
 }
 
 std::optional<tripoint_bub_ms> choose_adjacent_highlight(
@@ -1273,8 +1282,9 @@ std::optional<tripoint_bub_ms> choose_adjacent_highlight(
     std::vector<tripoint_bub_ms> valid;
     map& here = get_map();
     if (allowed) {
-        for (const tripoint_bub_ms& pos : here.points_in_radius(g->u.bub_pos(), 1)) {
-            if (!here.obstructed_by_vehicle_rotation(g->u.bub_pos(), pos) && allowed(pos)) {
+        for (const tripoint_bub_ms& pos : here.points_in_radius(::get_avatar().bub_pos(), 1)) {
+            if (!here.obstructed_by_vehicle_rotation(::get_avatar().bub_pos(), pos)
+                && allowed(pos)) {
                 valid.emplace_back(pos);
             }
         }
@@ -1338,7 +1348,7 @@ std::optional<tripoint_bub_ms> choose_adjacent_uilist(
 
     std::vector<tripoint_bub_ms> valid;
     const map& here = get_map();
-    const auto center = g->u.bub_pos();
+    const auto center = ::get_avatar().bub_pos();
     if (allowed) {
         for (const auto& pos : here.points_in_radius(center, 1, 0)) {
             if (!here.obstructed_by_vehicle_rotation(center, pos) && allowed(pos)) {
@@ -1396,7 +1406,7 @@ std::optional<tripoint_bub_ms> choose_adjacent_uilist(
 std::optional<std::pair<tripoint_bub_ms, tripoint_bub_ms>> choose_area(
     const std::string& message, const tripoint_bub_ms& _start_pos, bool allow_vertical) {
 
-    auto& u = g->u;
+    auto& u = ::get_avatar();
     ui_adaptor ui;
 
     on_out_of_scope invalidate_current_ui([&]() { ui.mark_resize(); });

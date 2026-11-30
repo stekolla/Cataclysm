@@ -22,6 +22,7 @@
 #include "faction.h"
 #include "flag.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "item.h"
 #include "item_category.h"
 #include "item_contents.h"
@@ -201,11 +202,11 @@ class DefaultRemovePartHandler: public RemovePartHandler {
 public:
     ~DefaultRemovePartHandler() override = default;
 
-    void unboard(const tripoint_bub_ms& loc) override { g->m.unboard_vehicle(loc); }
+    void unboard(const tripoint_bub_ms& loc) override { ::get_player_map().unboard_vehicle(loc); }
     auto add_item_or_charges(
         const tripoint_bub_ms& loc, detached_ptr<item>&& it, bool /*permit_oob*/)
         -> detached_ptr<item> override {
-        return g->m.add_item_or_charges(loc, std::move(it));
+        return ::get_player_map().add_item_or_charges(loc, std::move(it));
     }
     void set_transparency_cache_dirty(const int z) override {
         map& here = get_map();
@@ -234,11 +235,11 @@ public:
         }
         // TODO: maybe do this for all the nearby NPCs as well?
 
-        if (g->u.get_grab_type() == OBJECT_VEHICLE
-            && g->u.bub_pos() + g->u.grab_point == veh.bub_part_location(part)) {
+        if (::get_avatar().get_grab_type() == OBJECT_VEHICLE
+            && ::get_avatar().bub_pos() + ::get_avatar().grab_point == veh.bub_part_location(part)) {
             if (veh.parts_at_relative(veh.part(part).mount, false).empty()) {
                 add_msg(m_info, _("The vehicle part you were holding has been destroyed!"));
-                g->u.grab(OBJECT_NONE);
+                ::get_avatar().grab(OBJECT_NONE);
             }
         }
 
@@ -532,7 +533,7 @@ auto vehicle::player_in_control(const Character& who) const -> bool {
     // without having to place the player in them.
     if (tags.contains("IN_CONTROL_OVERRIDE")) { return true; }
 
-    const optional_vpart_position vp = g->m.veh_at(who.bub_pos());
+    const optional_vpart_position vp = ::get_player_map().veh_at(who.bub_pos());
     if (vp && &vp->vehicle() == this
         && ((part_with_feature(vp->part_index(), "CONTROL_ANIMAL", true) >= 0
              && has_engine_type(fuel_type_animal, false) && has_harnessed_animal())
@@ -549,7 +550,7 @@ auto vehicle::remote_controlled(const Character& /*who*/) const -> bool {
     if (veh != this) { return false; }
 
     for (const vpart_reference& vp : get_avail_parts("REMOTE_CONTROLS")) {
-        if (g->m.inbounds(vp.pos())) { return true; }
+        if (::get_player_map().inbounds(vp.pos())) { return true; }
     }
 
     add_msg(m_bad, _("Lost connection with the vehicle due to distance!"));
@@ -1054,7 +1055,8 @@ void vehicle::autopilot_patrol() {
             autodrive_local_target = tripoint_abs_ms::zero();
             return;
         }
-        if (!g->m.inbounds(abs_to_map_local(g->m, autodrive_local_target))) {
+        if (!::get_player_map().inbounds(
+                abs_to_map_local(::get_player_map(), autodrive_local_target))) {
             autodrive_local_target = tripoint_abs_ms::zero();
             is_patrolling = false;
             return;
@@ -1148,7 +1150,7 @@ static auto get_turn_from_angle(
 }
 
 void vehicle::drive_to_local_target(const tripoint_abs_ms& target, bool follow_protocol) {
-    if (follow_protocol && g->u.in_vehicle) {
+    if (follow_protocol && ::get_avatar().in_vehicle) {
         stop_autodriving();
         return;
     }
@@ -1162,14 +1164,15 @@ void vehicle::drive_to_local_target(const tripoint_abs_ms& target, bool follow_p
     for (auto pt_elem : points_to_check) {
         auto elem = abs_to_bub(pt_elem);
         if (stop) { break; }
-        const optional_vpart_position ovp = g->m.veh_at(tripoint_bub_ms(elem, abs_sm_pos.z()));
-        if (g->m.impassable_ter_furn(tripoint_bub_ms(elem, abs_sm_pos.z()))
+        const optional_vpart_position ovp = ::get_player_map().veh_at(
+            tripoint_bub_ms(elem, abs_sm_pos.z()));
+        if (::get_player_map().impassable_ter_furn(tripoint_bub_ms(elem, abs_sm_pos.z()))
             || (ovp && &ovp->vehicle() != this)) {
             stop = true;
             break;
         }
-        if (elem == g->u.bub_pos().xy()) {
-            if (follow_protocol || g->u.in_vehicle) {
+        if (elem == ::get_avatar().bub_pos().xy()) {
+            if (follow_protocol || ::get_avatar().in_vehicle) {
                 continue;
             } else {
                 stop = true;
@@ -1177,8 +1180,8 @@ void vehicle::drive_to_local_target(const tripoint_abs_ms& target, bool follow_p
             }
         }
         bool its_a_pet = false;
-        if (g->critter_at(tripoint_bub_ms(elem, abs_sm_pos.z()))) {
-            npc* guy = g->critter_at<npc>(tripoint_bub_ms(elem, abs_sm_pos.z()));
+        if (::critter_at(tripoint_bub_ms(elem, abs_sm_pos.z()))) {
+            npc* guy = ::critter_at<npc>(tripoint_bub_ms(elem, abs_sm_pos.z()));
             if (guy && !guy->in_vehicle) {
                 stop = true;
                 break;
@@ -1218,20 +1221,20 @@ void vehicle::drive_to_local_target(const tripoint_abs_ms& target, bool follow_p
     // If its a helicopter, we dont need to worry about airborne obstacles so much
     // And fuel efficiency is terrible at low speeds.
     int safe_player_follow_speed = 179;
-    if (g->u.movement_mode_is(CMM_RUN)) {
+    if (::get_avatar().movement_mode_is(CMM_RUN)) {
         safe_player_follow_speed = 358;
-    } else if (g->u.movement_mode_is(CMM_CROUCH)) {
+    } else if (::get_avatar().movement_mode_is(CMM_CROUCH)) {
         safe_player_follow_speed = 89;
-    } else if (g->u.movement_mode_is(CMM_PRONE)) {
+    } else if (::get_avatar().movement_mode_is(CMM_PRONE)) {
         safe_player_follow_speed = 45;
     }
     if (follow_protocol) {
         if (((turn_x > 0 || turn_x < 0) && velocity > safe_player_follow_speed)
-            || rl_dist(vehpos, g->u.abs_pos()) < 7 + ((mount_max.y() * 3) + 4)) {
+            || rl_dist(vehpos, ::get_avatar().abs_pos()) < 7 + ((mount_max.y() * 3) + 4)) {
             accel_y = 1;
         }
         if ((velocity < std::min(safe_velocity(), safe_player_follow_speed) && turn_x == 0
-             && rl_dist(vehpos, g->u.abs_pos()) > 8 + ((mount_max.y() * 3) + 4))
+             && rl_dist(vehpos, ::get_avatar().abs_pos()) > 8 + ((mount_max.y() * 3) + 4))
             || velocity < 45) {
             accel_y = -1;
         }
@@ -1332,7 +1335,7 @@ void vehicle::smash(
                     // This is a heuristic: we just assume the default handler is good enough when
                     // called on the main game map. And assume that we run from some mapgen code if
                     // called on another instance.
-                    if (g && &g->m == &m) {
+                    if (g && &::get_player_map() == &m) {
                         handler_ptr = std::make_unique<DefaultRemovePartHandler>();
                     } else {
                         handler_ptr = std::make_unique<MapgenRemovePartHandler>(m);
@@ -2133,7 +2136,7 @@ auto vehicle::try_to_rack_nearby_vehicle(const std::vector<std::vector<int>>& li
             int i = 0;
             for (point offset : four_cardinal_directions) {
                 auto search_pos = rack_pos + offset;
-                test_veh = veh_pointer_or_null(g->m.veh_at(search_pos));
+                test_veh = veh_pointer_or_null(::get_player_map().veh_at(search_pos));
                 if (test_veh == nullptr || test_veh == this) {
                     continue;
                 } else if (test_veh != carry_vehs[i]) {
@@ -2514,7 +2517,7 @@ auto vehicle::remove_carried_vehicle(const std::vector<int>& carried_parts) -> b
             std::string id_string = carry_names.top().substr(0, 1);
             if (id_string == "X" || id_string == "Y") {
                 veh_record = carry_names.top();
-                nbp = abs_to_map_local(g->m, abs_part_location(carried_part));
+                nbp = abs_to_map_local(::get_player_map(), abs_part_location(carried_part));
                 x_aligned = id_string == "X";
                 break;
             }
@@ -2533,7 +2536,7 @@ auto vehicle::remove_carried_vehicle(const std::vector<int>& carried_parts) -> b
             new_dir = 180_degrees;
         }
     }
-    vehicle* new_vehicle = g->m.add_vehicle(vproto_id("none"), nbp, new_dir);
+    vehicle* new_vehicle = ::get_player_map().add_vehicle(vproto_id("none"), nbp, new_dir);
     if (new_vehicle == nullptr) {
         add_msg(m_debug, "Unable to unload bike rack, host face %d, new_dir %d!",
                 to_degrees(face.dir()), to_degrees(new_dir));
@@ -2601,7 +2604,7 @@ auto vehicle::remove_carried_vehicle(const std::vector<int>& carried_parts) -> b
             new_vehicle->remove_tracked_flag(); // remove our tracking flags now that the vehicle
                                                 // isn't carried
         }
-        g->m.dirty_vehicle_list.insert(this);
+        ::get_player_map().dirty_vehicle_list.insert(this);
         part_removal_cleanup();
     } else {
         //~ %s is the vehicle being loaded onto the bicycle rack
@@ -2673,8 +2676,8 @@ auto vehicle::find_and_split_vehicles(int exclude) -> bool {
         bool success = split_vehicles(all_vehicles);
         if (success) {
             // update the active cache
-            g->m.reset_vehicle_cache();
-            g->m.set_vehicle_cache_dirty(abs_sm_pos.z());
+            ::get_player_map().reset_vehicle_cache();
+            ::get_player_map().set_vehicle_cache_dirty(abs_sm_pos.z());
             return true;
         }
     }
@@ -2731,9 +2734,9 @@ auto vehicle::split_vehicles(
                     }
                 }
             }
-            nvp = abs_to_map_local(g->m, abs_part_location(parts[split_part0]));
+            nvp = abs_to_map_local(::get_player_map(), abs_part_location(parts[split_part0]));
             mnt_offset = parts[split_part0].mount;
-            new_vehicle = g->m.add_vehicle(vproto_id("none"), nvp, face.dir());
+            new_vehicle = ::get_player_map().add_vehicle(vproto_id("none"), nvp, face.dir());
             if (new_vehicle == nullptr) {
                 // the split part was out of the map bounds.
                 continue;
@@ -3399,13 +3402,13 @@ auto vehicle::part_displayed_at(const tripoint_mnt_veh& dp) const -> int {
 
     if (parts_in_square.empty()) { return -1; }
 
-    bool in_vehicle = g->u.in_vehicle;
+    bool in_vehicle = ::get_avatar().in_vehicle;
     if (in_vehicle) {
         // They're in a vehicle, but are they in /this/ vehicle?
         std::vector<int> psg_parts = boarded_parts();
         in_vehicle = false;
         for (auto& psg_part : psg_parts) {
-            if (get_passenger(psg_part) == &g->u) {
+            if (get_passenger(psg_part) == &::get_avatar()) {
                 in_vehicle = true;
                 break;
             }
@@ -3621,7 +3624,7 @@ auto vehicle::boarded_parts() const -> std::vector<int> {
 auto vehicle::get_riders() const -> std::vector<rider_data> {
     std::vector<rider_data> res;
     for (const vpart_reference& vp : get_avail_parts(VPFLAG_BOARDABLE)) {
-        Creature* rider = g->critter_at(vp.pos());
+        Creature* rider = ::critter_at(vp.pos());
         if (rider) {
             rider_data r;
             r.prt = vp.part_index();
@@ -3637,7 +3640,7 @@ auto vehicle::get_passenger(int p) const -> player* {
     for (auto& part : parts) {
         if (part.removed || part.mount != target_mount) { continue; }
         if (part.info().has_flag("BOARDABLE") && part.has_flag(vehicle_part::passenger_flag)) {
-            return g->critter_by_id<player>(part.passenger_id);
+            return ::critter_by_id<player>(part.passenger_id);
         }
     }
     return nullptr;
@@ -3645,7 +3648,7 @@ auto vehicle::get_passenger(int p) const -> player* {
 
 auto vehicle::get_pet(int p) const -> monster* {
     p = part_with_feature(p, VPFLAG_BOARDABLE, false);
-    if (p >= 0) { return g->critter_at<monster>(bub_part_location(p), true); }
+    if (p >= 0) { return ::critter_at<monster>(bub_part_location(p), true); }
     return nullptr;
 }
 
@@ -4155,7 +4158,7 @@ auto vehicle::do_environmental_effects(const int turns) -> bool {
         /* Only lower blood level if:
          * - The part is outside.
          * - The weather is any effect that would cause the player to be wet. */
-        if (vp.part().blood > 0 && g->m.is_outside(vp.pos())) {
+        if (vp.part().blood > 0 && ::get_player_map().is_outside(vp.pos())) {
             needed = true;
             if (get_weather().weather_id->rains
                 && get_weather().weather_id->precip != precip_class::very_light) {
@@ -4174,7 +4177,7 @@ void vehicle::spew_field(double joules, int part, field_type_id type, int intens
     while (relative_parts.contains(p)) { p.x() += (velocity < 0 ? 1 : -1); }
     auto q = coord_translate(p);
     const auto dest = bub_ms_location() + q;
-    g->m.mod_field_intensity(dest, type, intensity);
+    ::get_player_map().mod_field_intensity(dest, type, intensity);
 }
 
 /**
@@ -4841,12 +4844,12 @@ auto vehicle::is_old_owner(const Character& c, bool available_to_take) const -> 
 }
 
 auto vehicle::get_owner_name() const -> std::string {
-    if (!g->faction_manager_ptr->get(owner)) {
+    if (!::get_faction_manager().get(owner)) {
         debugmsg("vehicle::get_owner_name() vehicle %s has no valid nor null faction id ",
                  disp_name());
         return _("no owner");
     }
-    return _(g->faction_manager_ptr->get(owner)->name);
+    return _(::get_faction_manager().get(owner)->name);
 }
 
 auto vehicle::has_owner() const -> bool { return !owner.is_null(); }
@@ -4997,7 +5000,7 @@ auto vehicle::steering_effectiveness() const -> float {
 
 auto vehicle::handling_difficulty() const -> float {
     const float steer = std::max(0.0f, steering_effectiveness());
-    const float ktraction = k_traction(g->m.vehicle_wheel_traction(*this));
+    const float ktraction = k_traction(::get_player_map().vehicle_wheel_traction(*this));
     const float aligned = std::max(0.0f, 1.0f - (face_vec() - dir_vec()).magnitude());
 
     // TestVehicle: perfect steering, moving on road at 100 mph (25 tiles per turn) = 0.0
@@ -5271,13 +5274,13 @@ void vehicle::power_parts(int turns) {
     if (!reactors.empty()) {
         using tvr = distribution_graph::traverse_visitor_result;
         auto charge_veh = [&storage_deficit_bat](vehicle& veh) {
-            g->u.add_msg_if_player(m_debug, "CHv: %d", storage_deficit_bat);
+            ::get_avatar().add_msg_if_player(m_debug, "CHv: %d", storage_deficit_bat);
             storage_deficit_bat +=
                 veh.fuel_capacity(fuel_type_battery) - veh.fuel_left(fuel_type_battery);
             return tvr::continue_further;
         };
         auto charge_grid = [&storage_deficit_bat](distribution_grid& grid) {
-            g->u.add_msg_if_player(m_debug, "CHg: %d", storage_deficit_bat);
+            ::get_avatar().add_msg_if_player(m_debug, "CHg: %d", storage_deficit_bat);
             storage_deficit_bat += (grid.get_resource_capacity() - grid.get_resource(false));
             return tvr::continue_further;
         };
@@ -5323,7 +5326,7 @@ void vehicle::power_parts(int turns) {
         if (!reactor_working && reactor_online) {
             // All reactors out of fuel or destroyed
             for (auto& elem : reactors) { parts[elem].enabled = false; }
-            if (player_in_control(g->u) || g->u.sees(bub_ms_location())) {
+            if (player_in_control(::get_avatar()) || ::get_avatar().sees(bub_ms_location())) {
                 add_msg(_("The %s's reactor dies!"), name);
             }
         }
@@ -5353,13 +5356,13 @@ void vehicle::power_parts(int turns) {
 
         is_alarm_on = false;
         camera_on = false;
-        if (player_in_control(g->u) || g->u.sees(bub_ms_location())) {
+        if (player_in_control(::get_avatar()) || ::get_avatar().sees(bub_ms_location())) {
             add_msg(_("The %s's battery dies!"), name);
         }
         if (engine_epower < 0) {
             // Not enough epower to run gas engine ignition system
             engine_on = false;
-            if ((player_in_control(g->u) || g->u.sees(bub_ms_location()))
+            if ((player_in_control(::get_avatar()) || ::get_avatar().sees(bub_ms_location()))
                 && has_engine_type_not(fuel_type_muscle, true)) {
                 add_msg(_("The %s's engine dies!"), name);
             }
@@ -5374,7 +5377,9 @@ auto vehicle::find_vehicle(const tripoint_abs_ms& where) -> vehicle* {
 auto vehicle::find_vehicle(const tripoint_abs_ms& where, mapbuffer& mbuf) -> vehicle* {
     // Is it in the reality bubble?
     auto veh_local = abs_to_bub(where);
-    if (const optional_vpart_position vp = g->m.veh_at(veh_local)) { return &vp->vehicle(); }
+    if (const optional_vpart_position vp = ::get_player_map().veh_at(veh_local)) {
+        return &vp->vehicle();
+    }
 
     // Nope. Load up its submap...
     auto proj = project_remain<coords::sm>(where);
@@ -5470,7 +5475,7 @@ void traverse(StartPoint& start, VehFunc veh_action, GridFunc grid_action) {
         if (was_already_visited(veh)) { return tvr::continue_further; }
 
         const tvr result = veh_action(*veh);
-        g->u.add_msg_if_player(m_debug, "After remote veh %p", static_cast<void*>(veh));
+        ::get_avatar().add_msg_if_player(m_debug, "After remote veh %p", static_cast<void*>(veh));
 
         // We do not need to check neighbours if we stop.
         if (result == tvr::continue_further) { enqueue(veh); }
@@ -5488,7 +5493,8 @@ void traverse(StartPoint& start, VehFunc veh_action, GridFunc grid_action) {
         if (was_already_visited(&grid)) { return tvr::continue_further; }
 
         const tvr result = grid_action(grid);
-        g->u.add_msg_if_player(m_debug, "After remote grid %p", static_cast<void*>(&grid));
+        ::get_avatar()
+            .add_msg_if_player(m_debug, "After remote grid %p", static_cast<void*>(&grid));
 
         // We do not need to check neighbours if we stop.
         if (result == tvr::continue_further) { enqueue(&grid); }
@@ -5561,12 +5567,12 @@ auto vehicle::charge_battery(int amount, bool include_other_vehicles) -> int {
         // still a bit of charge we could send out...
         using tvr = distribution_graph::traverse_visitor_result;
         auto charge_veh = [&amount](vehicle& veh) {
-            g->u.add_msg_if_player(m_debug, "CHv: %d", amount);
+            ::get_avatar().add_msg_if_player(m_debug, "CHv: %d", amount);
             amount = veh.charge_battery(amount, false);
             return amount > 0 ? tvr::continue_further : tvr::stop;
         };
         auto charge_grid = [&amount](distribution_grid& grid) {
-            g->u.add_msg_if_player(m_debug, "CHg: %d", amount);
+            ::get_avatar().add_msg_if_player(m_debug, "CHg: %d", amount);
             amount = grid.mod_resource(amount, false);
             return amount > 0 ? tvr::continue_further : tvr::stop;
         };
@@ -5606,12 +5612,12 @@ auto vehicle::discharge_battery(int amount, bool recurse) -> int {
         // need more power!
         using tvr = distribution_graph::traverse_visitor_result;
         auto discharge_vehicle = [&amount](vehicle& veh) {
-            g->u.add_msg_if_player(m_debug, "CHv: %d", amount);
+            ::get_avatar().add_msg_if_player(m_debug, "CHv: %d", amount);
             amount = veh.discharge_battery(amount, false);
             return amount > 0 ? tvr::continue_further : tvr::stop;
         };
         auto discharge_grid = [&amount](distribution_grid& grid) {
-            g->u.add_msg_if_player(m_debug, "CHg: %d", amount);
+            ::get_avatar().add_msg_if_player(m_debug, "CHg: %d", amount);
             amount = -grid.mod_resource(-amount, false);
             return amount > 0 ? tvr::continue_further : tvr::stop;
         };
@@ -5662,7 +5668,7 @@ void vehicle::idle_turns(const int turns) {
             consume_fuel(idle_rate, turns, no_electric_power);
         }
     } else {
-        if (engine_on && g->u.sees(bub_ms_location())
+        if (engine_on && ::get_avatar().sees(bub_ms_location())
             && (has_engine_type_not(fuel_type_muscle, true)
                 && has_engine_type_not(fuel_type_animal, true)
                 && has_engine_type_not(fuel_type_wind, true)
@@ -5703,7 +5709,7 @@ void vehicle::idle(bool on_map) {
 
         if (on_map) { noise_and_smoke(idle_rate, 1_turns); }
     } else {
-        if (engine_on && g->u.sees(bub_ms_location())
+        if (engine_on && ::get_avatar().sees(bub_ms_location())
             && (has_engine_type_not(fuel_type_muscle, true)
                 && has_engine_type_not(fuel_type_animal, true)
                 && has_engine_type_not(fuel_type_wind, true)
@@ -5714,9 +5720,9 @@ void vehicle::idle(bool on_map) {
     }
 
     // Disallow running a planter underground for now
-    if (!warm_enough_to_plant(g->u.abs_pos()) || abs_ms_location().z() < 0) {
+    if (!warm_enough_to_plant(::get_avatar().abs_pos()) || abs_ms_location().z() < 0) {
         for (const vpart_reference& vp : get_enabled_parts("PLANTER")) {
-            if (g->u.sees(bub_ms_location())) {
+            if (::get_avatar().sees(bub_ms_location())) {
                 add_msg(_("The %s's planter turns off due to low temperature."), name);
             }
             vp.part().enabled = false;
@@ -5762,18 +5768,18 @@ void vehicle::slow_leak() {
         int qty = std::max((0.5 - health) * (0.5 - health) * p.ammo_remaining() / 10, 1.0);
         const auto dest = mount_to_bubble(p.mount);
 
-        if (fuel != fuel_type_battery && !g->m.inbounds(dest)) {
+        if (fuel != fuel_type_battery && !::get_player_map().inbounds(dest)) {
             // Don't try to leak off the edge of the world
             continue;
         }
 
         // damaged batteries self-discharge without leaking, plutonium leaks slurry
         if (fuel != fuel_type_battery && fuel != fuel_type_plutonium_cell) {
-            g->m.add_item_or_charges(dest, item::spawn(fuel, calendar::turn, qty));
+            ::get_player_map().add_item_or_charges(dest, item::spawn(fuel, calendar::turn, qty));
             p.ammo_consume(qty, bub_part_location(p));
         } else if (fuel == fuel_type_plutonium_cell) {
             if (p.ammo_remaining() >= PLUTONIUM_CHARGES / 10) {
-                g->m.add_item_or_charges(
+                ::get_player_map().add_item_or_charges(
                     dest, item::spawn("plut_slurry_dense", calendar::turn, qty));
                 p.ammo_consume(qty * PLUTONIUM_CHARGES / 10, bub_part_location(p));
             } else {
@@ -5999,7 +6005,7 @@ void vehicle::place_spawn_items() {
             if (e->is_null()) { return true; }
             if (broken && e->mod_damage(rng(1, e->max_damage()))) { return true; }
 
-            const auto category_rate = g->m.item_category_spawn_rate(*e);
+            const auto category_rate = ::get_player_map().item_category_spawn_rate(*e);
             const auto final_rate = std::min(global_spawn_rate * category_rate, 1.0f);
 
             return rng_float(0, 1) >= final_rate;
@@ -6023,7 +6029,7 @@ void vehicle::place_spawn_items() {
 void vehicle::gain_moves() {
     fuel_used_last_turn.clear();
     check_falling_or_floating();
-    const bool pl_control = player_in_control(g->u);
+    const bool pl_control = player_in_control(::get_avatar());
     if (is_moving() || is_falling) {
         if (!loose_parts.empty()) { shed_loose_parts(); }
         of_turn = 1 + of_turn_carry;
@@ -6068,7 +6074,7 @@ void vehicle::gain_moves() {
 void vehicle::dump_items_from_part(const size_t index) {
     vehicle_part& vp = parts[index];
     for (detached_ptr<item>& e : vp.items.clear()) {
-        g->m.add_item_or_charges(bub_part_location(vp), std::move(e));
+        ::get_player_map().add_item_or_charges(bub_part_location(vp), std::move(e));
     }
 }
 
@@ -6079,10 +6085,10 @@ auto vehicle::decrement_summon_timer() -> bool {
             const size_t p = vp.part_index();
             dump_items_from_part(p);
         }
-        if (g->u.sees(bub_ms_location())) {
+        if (::get_avatar().sees(bub_ms_location())) {
             add_msg(m_info, _("Your %s winks out of existence."), name);
         }
-        g->m.destroy_vehicle(this);
+        ::get_player_map().destroy_vehicle(this);
         return true;
     } else {
         *summon_time_limit -= action_time_scale::calendar_duration_this_tick();
@@ -6447,14 +6453,14 @@ void vehicle::do_towing_move() {
         const tripoint_rel_ms move_destination(
             clamp(destination_delta_x, -1, 1), clamp(destination_delta_y, -1, 1),
             clamp(destination_delta_z, -1, 1));
-        g->m.move_vehicle(*towed_veh, move_destination, towed_veh->face);
+        ::get_player_map().move_vehicle(*towed_veh, move_destination, towed_veh->face);
         towed_veh->move = tileray(point_rel_ms(destination_delta_x, destination_delta_y));
     }
 }
 
 auto vehicle::is_external_part(const tripoint_bub_ms& part_pt) const -> bool {
-    for (const auto& elem : g->m.points_in_radius(part_pt, 1)) {
-        const optional_vpart_position vp = g->m.veh_at(elem);
+    for (const auto& elem : ::get_player_map().points_in_radius(part_pt, 1)) {
+        const optional_vpart_position vp = ::get_player_map().veh_at(elem);
         if (!vp) { return true; }
         if (vp && &vp->vehicle() != this) { return true; }
     }
@@ -6562,7 +6568,8 @@ void vehicle::invalidate_towing(bool first_vehicle) {
         if (part_with_feature(p, "TOW_CABLE", true) >= 0) {
             if (first_vehicle) {
                 vehicle_part* part = &parts[part_with_feature(p, "TOW_CABLE", true)];
-                g->m.add_item_or_charges(bub_part_location(*part), part->properties_to_item());
+                ::get_player_map()
+                    .add_item_or_charges(bub_part_location(*part), part->properties_to_item());
             }
             // TODO!: check part removal in general, what happens to their base?
             remove_part(part_with_feature(p, "TOW_CABLE", true));
@@ -6679,7 +6686,8 @@ void vehicle::shed_loose_parts() {
         }
         auto part = &parts[elem];
         if (!magic) {
-            g->m.add_item_or_charges(bub_part_location(*part), part->properties_to_item());
+            ::get_player_map()
+                .add_item_or_charges(bub_part_location(*part), part->properties_to_item());
         }
 
         remove_part(elem);
@@ -6749,7 +6757,7 @@ auto vpart_position::is_inside() const -> bool {
 
 void vehicle::unboard_all() {
     std::vector<int> bp = boarded_parts();
-    for (auto& i : bp) { g->m.unboard_vehicle(bub_part_location(i)); }
+    for (auto& i : bp) { ::get_player_map().unboard_vehicle(bub_part_location(i)); }
 }
 
 auto vehicle::damage(int p, int dmg, damage_type type, bool aimed, bool random_part) -> int {
@@ -6903,7 +6911,7 @@ void vehicle::shift_parts(const tripoint_rel_veh& delta) {
     pivot_anchor[0] -= delta;
     refresh();
     // Need to also update the map after this
-    g->m.reset_vehicle_cache();
+    ::get_player_map().reset_vehicle_cache();
 }
 
 /**
@@ -6947,11 +6955,12 @@ auto vehicle::break_off(int p, int dmg) -> int {
         for (detached_ptr<item>& piece : pt.pieces_for_broken_part()) {
             // inside the loop, so each piece goes to a different place
             // TODO: this may spawn items behind a wall
-            const auto where = random_entry(g->m.points_in_radius(pos, SCATTER_DISTANCE));
+            const auto where = random_entry(
+                ::get_player_map().points_in_radius(pos, SCATTER_DISTANCE));
             // TODO: balance audit, ensure that less pieces are generated than one would need
             // to build the component (smash a vehicle box that took 10 lumps of steel,
             // find 12 steel lumps scattered after atom-smashing it with a tree trunk)
-            if (!magic) { g->m.add_item_or_charges(where, std::move(piece)); }
+            if (!magic) { ::get_player_map().add_item_or_charges(where, std::move(piece)); }
         }
     };
     if (part_info(p).location == part_location_structure) {
@@ -6963,26 +6972,26 @@ auto vehicle::break_off(int p, int dmg) -> int {
 
             if (parts[parts_in_square[index]].is_broken()) {
                 // Tearing off a broken part - break it up
-                if (g->u.sees(pos)) {
+                if (::get_avatar().sees(pos)) {
                     add_msg(m_bad, _("The %s's %s breaks into pieces!"), name,
                             parts[parts_in_square[index]].name());
                 }
                 scatter_parts(parts[parts_in_square[index]]);
             } else {
                 // Intact (but possibly damaged) part - remove it in one piece
-                if (g->u.sees(pos)) {
+                if (::get_avatar().sees(pos)) {
                     add_msg(m_bad, _("The %1$s's %2$s is torn off!"), name,
                             parts[parts_in_square[index]].name());
                 }
                 if (!magic) {
-                    g->m.add_item_or_charges(
+                    ::get_player_map().add_item_or_charges(
                         pos, parts[parts_in_square[index]].properties_to_item());
                 }
             }
             remove_part(parts_in_square[index]);
         }
         // After clearing the frame, remove it.
-        if (g->u.sees(pos)) {
+        if (::get_avatar().sees(pos)) {
             add_msg(m_bad, _("The %1$s's %2$s is destroyed!"), name, parts[p].name());
         }
         scatter_parts(parts[p]);
@@ -6990,7 +6999,7 @@ auto vehicle::break_off(int p, int dmg) -> int {
         find_and_split_vehicles(p);
     } else {
         // Just break it off
-        if (g->u.sees(pos)) {
+        if (::get_avatar().sees(pos)) {
             add_msg(m_bad, _("The %1$s's %2$s is destroyed!"), name, parts[p].name());
         }
 
@@ -7011,7 +7020,7 @@ auto vehicle::explode_fuel(int p, damage_type type) -> bool {
 
     int explosion_chance = type == DT_HEAT ? data.explosion_chance_hot : data.explosion_chance_cold;
     if (one_in(explosion_chance)) {
-        g->events().send<event_type::fuel_tank_explodes>(name);
+        ::get_event_bus().send<event_type::fuel_tank_explodes>(name);
         const int pow =
             120
             * (1
@@ -7113,7 +7122,7 @@ auto vehicle::damage_direct(int p, int dmg, damage_type type) -> int {
         leak_fuel(parts[p]);
 
         for (auto& e : parts[p].items.clear()) {
-            g->m.add_item_or_charges(bub_part_location(p), std::move(e));
+            ::get_player_map().add_item_or_charges(bub_part_location(p), std::move(e));
         }
 
         invalidate_mass();
@@ -7148,8 +7157,8 @@ void vehicle::leak_fuel(vehicle_part& pt) {
     // leak in random directions but prefer closest tiles and avoid walls or other obstacles
     std::vector<tripoint_bub_ms> tiles = closest_points_first(bub_part_location(pt), 1);
     tiles.erase(
-        std::remove_if(
-            tiles.begin(), tiles.end(), [](const tripoint_bub_ms& e) { return !g->m.passable(e); }),
+        std::remove_if(tiles.begin(), tiles.end(),
+                       [](const tripoint_bub_ms& e) { return !::get_player_map().passable(e); }),
         tiles.end());
 
     // leak up to 1/3 of remaining fuel per iteration and continue until the part is empty
@@ -7158,7 +7167,8 @@ void vehicle::leak_fuel(vehicle_part& pt) {
         int qty =
             pt.ammo_consume(rng(0, std::max(pt.ammo_remaining() / 3, 1)), bub_part_location(pt));
         if (qty > 0) {
-            g->m.add_item_or_charges(random_entry(tiles), item::spawn(fuel, calendar::turn, qty));
+            ::get_player_map()
+                .add_item_or_charges(random_entry(tiles), item::spawn(fuel, calendar::turn, qty));
         }
     }
 
@@ -7440,7 +7450,9 @@ void vehicle::process_emitters() {
     for (int idx : emitters) {
         const vehicle_part& pt = parts[idx];
         if (pt.is_unavailable() || !pt.enabled) { continue; }
-        for (const emit_id& e : pt.info().emissions) { g->m.emit_field(bub_part_location(pt), e); }
+        for (const emit_id& e : pt.info().emissions) {
+            ::get_player_map().emit_field(bub_part_location(pt), e);
+        }
     }
 }
 
@@ -7676,8 +7688,8 @@ void vehicle::item_dropper_drop(std::vector<vehicle_part*> droppers, bool single
         auto pos = bub_part_location(index_of_part(part));
         while (here.has_flag_ter_or_furn(TFLAG_NO_FLOOR, pos)) { pos.z() -= 1; }
         item* dropper = options[idx];
-        if (dropper->get_use("transform")) { g->u.invoke_item(dropper, "transform"); }
-        g->m.add_item_or_charges(pos, part->remove_item(*dropper));
+        if (dropper->get_use("transform")) { ::get_avatar().invoke_item(dropper, "transform"); }
+        ::get_player_map().add_item_or_charges(pos, part->remove_item(*dropper));
     } else {
         for (vehicle_part* d : droppers) {
             vehicle_part* part = get_cargo_part(d);
@@ -7688,8 +7700,8 @@ void vehicle::item_dropper_drop(std::vector<vehicle_part*> droppers, bool single
                 // DANGER: DO NOT PUT THIS IN THE FOR LOOP
                 const std::vector<item*> items = part->get_items();
                 for (item* it : items) {
-                    if (it->get_use("transform")) { g->u.invoke_item(it, "transform"); }
-                    g->m.add_item_or_charges(pos, part->remove_item(*it));
+                    if (it->get_use("transform")) { ::get_avatar().invoke_item(it, "transform"); }
+                    ::get_player_map().add_item_or_charges(pos, part->remove_item(*it));
                 }
             }
         }

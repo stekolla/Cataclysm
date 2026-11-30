@@ -16,6 +16,7 @@
 #include "dimension_info.h"
 #include "enums.h"
 #include "game.h"
+#include "game/player_visibility.h"
 #include "game_constants.h"
 #include "item.h"
 #include "item_contents.h"
@@ -79,7 +80,7 @@ static const enchantment_flag_id ench_flag_ANTIGLARE("ANTIGLARE");
 auto get_weather() -> weather_manager& { return *g->weather_manager_ptr; }
 
 static auto is_player_outside() -> bool {
-    if (g->get_levz() < 0) { return false; }
+    if (::get_avatar().abs_pos().z() < 0) { return false; }
     const tripoint_bub_ms& pos = get_player_character().bub_pos();
     if (!get_map().is_outside(pos)) { return false; }
     const optional_vpart_position vp = get_map().veh_at(pos);
@@ -88,9 +89,10 @@ static auto is_player_outside() -> bool {
 
 void glare(const weather_type_id& w) {
     // General prepequisites for glare
-    if (!is_player_outside() || !g->is_in_sunlight(g->u.bub_pos()) || g->u.in_sleep_state()
-        || g->u.worn_with_flag(json_flag_SUN_GLASSES) || g->u.has_bionic(bio_sunglasses)
-        || g->u.has_enchantment_flag(ench_flag_ANTIGLARE) || g->u.is_blind()) {
+    if (!is_player_outside() || !::is_in_player_map_sunlight(::get_avatar().bub_pos())
+        || ::get_avatar().in_sleep_state() || ::get_avatar().worn_with_flag(json_flag_SUN_GLASSES)
+        || ::get_avatar().has_bionic(bio_sunglasses)
+        || ::get_avatar().has_enchantment_flag(ench_flag_ANTIGLARE) || ::get_avatar().is_blind()) {
         return;
     }
 
@@ -100,17 +102,17 @@ void glare(const weather_type_id& w) {
     if (season == WINTER) {
         // Winter snow glare: for both clear & sunny weather
         effect = &effect_snow_glare;
-        dur = g->u.has_effect(*effect) ? 1_turns : 2_turns;
+        dur = ::get_avatar().has_effect(*effect) ? 1_turns : 2_turns;
     } else if (w->sun_intensity == sun_intensity_type::high) {
         // Sun glare: only for bright sunny weather
         effect = &effect_glare;
-        dur = g->u.has_effect(*effect) ? 1_turns : 2_turns;
+        dur = ::get_avatar().has_effect(*effect) ? 1_turns : 2_turns;
     }
     // apply final glare effect
     if (dur > 0_turns && effect != nullptr) {
         // enhance/reduce by some traits
-        if (g->u.has_trait(trait_CEPH_VISION)) { dur = dur * 2; }
-        g->u.add_effect(*effect, dur);
+        if (::get_avatar().has_trait(trait_CEPH_VISION)) { dur = dur * 2; }
+        ::get_avatar().add_effect(*effect, dur);
     }
 }
 
@@ -326,9 +328,10 @@ auto trap::funnel_turns_per_charge(double rain_depth_mm_per_hour) const -> doubl
  */
 static void fill_water_collectors(int mmPerHour, bool acid) {
     ZoneScopedN("fill_water_collectors");
-    auto& mbuf = MAPBUFFER_REGISTRY.get(g->m.get_bound_dimension());
+    auto& mbuf = MAPBUFFER_REGISTRY.get(::get_player_map().get_bound_dimension());
     std::ranges::for_each(
-        g->m.get_funnel_locations(), [&](const std::pair<tripoint_abs_sm, point_sm_ms>& entry) {
+        ::get_player_map().get_funnel_locations(),
+        [&](const std::pair<tripoint_abs_sm, point_sm_ms>& entry) {
             const auto sm_abs = tripoint_abs_sm(entry.first);
             const auto& lp = point_sm_ms(entry.second);
             auto* sm = mbuf.lookup_submap_in_memory(sm_abs);
@@ -342,7 +345,7 @@ static void fill_water_collectors(int mmPerHour, bool acid) {
             // Put the rain in the largest container here which is either empty or
             // contains some mixture of impure water and acid.
             units::volume maxcontains = 0_ml;
-            map_stack items = g->m.i_at(abs_to_bub(loc));
+            map_stack items = ::get_player_map().i_at(abs_to_bub(loc));
             auto container = items.end();
             for (auto candidate = items.begin(); candidate != items.end(); ++candidate) {
                 if ((*candidate)->is_funnel_container(maxcontains)) { container = candidate; }
@@ -402,7 +405,7 @@ void weather_effect::wet_player(int amount) {
         drenched_parts.unify_set({{bodypart_str_id("leg_l"), bodypart_str_id("leg_r")}});
     }
 
-    g->u.drench(amount, drenched_parts, false);
+    ::get_avatar().drench(amount, drenched_parts, false);
 }
 
 /**
@@ -410,18 +413,20 @@ void weather_effect::wet_player(int amount) {
  * Flavor messages. Very wet.
  */
 void weather_effect::thunder(int intensity) {
-    if (!g->u.has_effect(effect_sleep) && !g->u.is_deaf() && one_in(intensity)) {
-        if (g->get_levz() >= 0) {
+    if (!::get_avatar().has_effect(effect_sleep) && !::get_avatar().is_deaf()
+        && one_in(intensity)) {
+        if (::get_avatar().abs_pos().z() >= 0) {
             add_msg(_("You hear a distant rumble of thunder."));
             sfx::play_variant_sound("environment", "thunder_far", 80, random_direction());
         } else if (
             one_in(std::max(
-                roll_remainder(2.0f * g->get_levz() / g->u.mutation_value("hearing_modifier")),
+                roll_remainder(2.0f * ::get_avatar().abs_pos().z()
+                               / ::get_avatar().mutation_value("hearing_modifier")),
                 1))) {
             add_msg(_("You hear a rumble of thunder from above."));
             sfx::play_variant_sound(
-                "environment", "thunder_far", (80 * g->u.mutation_value("hearing_modifier")),
-                random_direction());
+                "environment", "thunder_far",
+                (80 * ::get_avatar().mutation_value("hearing_modifier")), random_direction());
         }
     }
 }
@@ -437,7 +442,7 @@ void weather_effect::thunder(int intensity) {
  */
 void weather_effect::lightning(int intensity) {
     if (one_in(intensity)) {
-        if (g->get_levz() >= 0) {
+        if (::get_avatar().abs_pos().z() >= 0) {
             add_msg(_("A flash of lightning illuminates your surroundings!"));
             sfx::play_variant_sound("environment", "thunder_near", 100, random_direction());
             get_weather().lightning_active = true;
@@ -567,7 +572,7 @@ void handle_bulk_weather_field_decay(const weather_type_id& w, int turns) {
         } else if (w->precip == precip_class::heavy) {
             decay_time = 45_turns;
         }
-        g->m.decay_fields_and_scent(decay_time * turns);
+        ::get_player_map().decay_fields_and_scent(decay_time * turns);
     }
 }
 void handle_weather_effects(const weather_type_id& w, bool do_decay) {
@@ -589,7 +594,7 @@ void handle_weather_effects(const weather_type_id& w, bool do_decay) {
             decay_time = 45_turns;
             wetness = 60;
         }
-        if (do_decay) { g->m.decay_fields_and_scent(decay_time); }
+        if (do_decay) { ::get_player_map().decay_fields_and_scent(decay_time); }
         weather_effect::wet_player(wetness);
     }
     glare(w);
@@ -970,7 +975,7 @@ auto get_local_windpower(
 }
 
 auto is_wind_blocker(const tripoint_bub_ms& location) -> bool {
-    return g->m.has_flag("BLOCK_WIND", location);
+    return ::get_player_map().has_flag("BLOCK_WIND", location);
 }
 
 // Description of Wind Speed - https://en.wikipedia.org/wiki/Beaufort_scale
@@ -1117,7 +1122,7 @@ auto weather_manager::needs_forced_position_refresh(const tripoint_abs_ms& curre
 void weather_manager::update_weather() {
     ZoneScoped;
 
-    const tripoint_abs_ms current_pos = g->u.abs_pos();
+    const tripoint_abs_ms current_pos = ::get_avatar().abs_pos();
     prune_expired_omt_weather_overrides();
     w_point& w = weather_precise;
     winddirection = wind_direction_override.value_or(w.winddirection);
@@ -1135,7 +1140,9 @@ void weather_manager::update_weather() {
     } else {
         weather_id = weather_override ? weather_override : weather_gen.get_weather_conditions(w);
     }
-    if (!g->u.has_artifact_with(AEP_BAD_WEATHER)) { weather_override = weather_type_id::NULL_ID(); }
+    if (!::get_avatar().has_artifact_with(AEP_BAD_WEATHER)) {
+        weather_override = weather_type_id::NULL_ID();
+    }
 
     sfx::do_ambient();
     temperature = w.temperature;
@@ -1152,15 +1159,16 @@ void weather_manager::update_weather() {
         earliest_expiration && *earliest_expiration < nextweather) {
         nextweather = *earliest_expiration;
     }
-    if (weather_id != old_weather && weather_id->dangerous && g->get_levz() >= 0
-        && get_map().is_outside(g->u.bub_pos()) && !g->u.has_activity(ACT_WAIT_WEATHER)) {
+    if (weather_id != old_weather && weather_id->dangerous && ::get_avatar().abs_pos().z() >= 0
+        && get_map().is_outside(::get_avatar().bub_pos())
+        && !::get_avatar().has_activity(ACT_WAIT_WEATHER)) {
         g->cancel_activity_or_ignore_query(
             distraction_type::weather_change,
             string_format(_("The weather changed to %s!"), weather_id->name));
     }
 
-    if (weather_id != old_weather && g->u.has_activity(ACT_WAIT_WEATHER)) {
-        g->u.assign_activity(ACT_WAIT_WEATHER, 0, 0);
+    if (weather_id != old_weather && ::get_avatar().has_activity(ACT_WAIT_WEATHER)) {
+        ::get_avatar().assign_activity(ACT_WAIT_WEATHER, 0, 0);
     }
 
     if (weather_id->sight_penalty != old_weather->sight_penalty) {
@@ -1223,7 +1231,9 @@ auto weather_manager::get_temperature(const tripoint_abs_ms& location) const -> 
     }
 
     const int added_f =
-        (g->new_game || g->swapping_dimensions) ? 0 : g->m.get_temperature(local_pos) + temp_mod;
+        (g->new_game || g->swapping_dimensions)
+            ? 0
+            : ::get_player_map().get_temperature(local_pos) + temp_mod;
 
     // Calculate base temperature with underground influence
     units::temperature base_temp;
@@ -1305,7 +1315,7 @@ auto is_sheltered(const map& m, const tripoint_bub_ms& p) -> bool {
 auto is_in_sunlight(const map& m, const tripoint_bub_ms& p, const weather_type_id& weather)
     -> bool {
     // TODO: Remove that game reference and include light in weather data
-    return m.is_outside(p) && g->light_level(p.z()) >= 40 && !is_night(calendar::turn)
+    return m.is_outside(p) && ::player_map_light_level(p.z()) >= 40 && !is_night(calendar::turn)
         && weather->sun_intensity >= sun_intensity_type::light;
 }
 

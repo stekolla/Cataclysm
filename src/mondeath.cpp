@@ -9,6 +9,9 @@
 #include "explosion_queue.h"
 #include "fungal_effects.h"
 #include "game.h"
+#include "game/creature_iteration.h"
+#include "game/creature_lookup.h"
+#include "game/creature_queries.h"
 #include "harvest.h"
 #include "item.h"
 #include "item_group.h"
@@ -103,7 +106,7 @@ void mdeath::normal(monster& z) {
             play_variant_sound("mon_death", "zombie_death", sfx::get_heard_volume(z.bub_pos(), 75));
     }
 
-    if (g->u.sees(z)) {
+    if (::get_avatar().sees(z)) {
         // Currently it is possible to get multiple messages that a monster died.
         add_msg(m_good, _("The %s dies!"), z.name());
     }
@@ -251,7 +254,7 @@ void mdeath::splatter(monster& z) {
 }
 
 void mdeath::acid(monster& z) {
-    if (g->u.sees(z)) {
+    if (::get_avatar().sees(z)) {
         if (z.type->dies.size() == 1) { // If this death function is the only function. The corpse
                                         // gets dissolved.
             add_msg(m_mixed, _("The %s's body dissolves into acid."), z.name());
@@ -259,7 +262,7 @@ void mdeath::acid(monster& z) {
             add_msg(m_warning, _("The %s's body leaks acid."), z.name());
         }
     }
-    g->m.add_field(z.bub_pos(), fd_acid, 3);
+    ::get_player_map().add_field(z.bub_pos(), fd_acid, 3);
 }
 
 void mdeath::boomer(monster& z) {
@@ -274,19 +277,19 @@ void mdeath::boomer(monster& z) {
     se.variant = "small";
     se.monfaction = z.faction.id();
     sounds::sound(se);
-    for (const tripoint_bub_ms& dest : g->m.points_in_radius(z.bub_pos(), 1)) {
-        g->m.bash(dest, 10);
-        if (monster* const target = g->critter_at<monster>(dest)) {
+    for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z.bub_pos(), 1)) {
+        ::get_player_map().bash(dest, 10);
+        if (monster* const target = ::critter_at<monster>(dest)) {
             target->stumble();
             target->moves -= 250;
         }
     }
 
-    if (rl_dist(z.bub_pos(), g->u.bub_pos()) == 1) {
-        g->u.add_env_effect(effect_boomered, body_part_eyes, 2, 24_turns);
+    if (rl_dist(z.bub_pos(), ::get_avatar().bub_pos()) == 1) {
+        ::get_avatar().add_env_effect(effect_boomered, body_part_eyes, 2, 24_turns);
     }
 
-    g->m.propagate_field(z.bub_pos(), fd_bile, 15, 1);
+    ::get_player_map().propagate_field(z.bub_pos(), fd_bile, 15, 1);
 }
 
 void mdeath::boomer_glow(monster& z) {
@@ -302,13 +305,13 @@ void mdeath::boomer_glow(monster& z) {
     se.monfaction = z.faction.id();
     sounds::sound(se);
 
-    for (const tripoint_bub_ms& dest : g->m.points_in_radius(z.bub_pos(), 1)) {
-        g->m.bash(dest, 10);
-        if (monster* const target = g->critter_at<monster>(dest)) {
+    for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z.bub_pos(), 1)) {
+        ::get_player_map().bash(dest, 10);
+        if (monster* const target = ::critter_at<monster>(dest)) {
             target->stumble();
             target->moves -= 250;
         }
-        if (Creature* const critter = g->critter_at(dest)) {
+        if (Creature* const critter = ::critter_at(dest)) {
             critter->add_env_effect(effect_boomered, body_part_eyes, 5, 25_turns);
             for (int i = 0; i < rng(2, 4); i++) {
                 const bodypart_str_id& bp = random_body_part();
@@ -318,15 +321,15 @@ void mdeath::boomer_glow(monster& z) {
         }
     }
 
-    g->m.propagate_field(z.bub_pos(), fd_bile, 30, 2);
+    ::get_player_map().propagate_field(z.bub_pos(), fd_bile, 30, 2);
 }
 
 void mdeath::kill_vines(monster& z) {
-    const std::vector<Creature*> vines = g->get_creatures_if([&](const Creature& critter) {
+    const std::vector<Creature*> vines = ::get_creatures_if([&](const Creature& critter) {
         const monster* const mon = dynamic_cast<const monster*>(&critter);
         return mon && mon->type->id == mon_creeper_vine;
     });
-    const std::vector<Creature*> hubs = g->get_creatures_if([&](const Creature& critter) {
+    const std::vector<Creature*> hubs = ::get_creatures_if([&](const Creature& critter) {
         const monster* const mon = dynamic_cast<const monster*>(&critter);
         return mon && mon != &z && mon->type->id == mon_creeper_hub;
     });
@@ -345,21 +348,22 @@ void mdeath::kill_vines(monster& z) {
 
 void mdeath::vine_cut(monster& z) {
     std::vector<monster*> vines;
-    for (const tripoint_bub_ms& tmp : g->m.points_in_radius(z.bub_pos(), 1)) {
+    for (const tripoint_bub_ms& tmp : ::get_player_map().points_in_radius(z.bub_pos(), 1)) {
         if (tmp == z.bub_pos()) {
             continue; // Skip ourselves
         }
-        if (monster* const neighbor = g->critter_at<monster>(tmp)) {
+        if (monster* const neighbor = ::critter_at<monster>(tmp)) {
             if (neighbor->type->id == mon_creeper_vine) { vines.push_back(neighbor); }
         }
     }
 
     for (auto& vine : vines) {
         bool found_neighbor = false;
-        for (const tripoint_bub_ms& dest : g->m.points_in_radius(vine->bub_pos(), 1)) {
+        for (const tripoint_bub_ms& dest :
+             ::get_player_map().points_in_radius(vine->bub_pos(), 1)) {
             if (dest != z.bub_pos()) {
                 // Not the dying vine
-                if (monster* const v = g->critter_at<monster>(dest)) {
+                if (monster* const v = ::critter_at<monster>(dest)) {
                     if (v->type->id == mon_creeper_hub || v->type->id == mon_creeper_vine) {
                         found_neighbor = true;
                         break;
@@ -372,7 +376,7 @@ void mdeath::vine_cut(monster& z) {
 }
 
 void mdeath::triffid_heart(monster& z) {
-    if (g->u.sees(z)) {
+    if (::get_avatar().sees(z)) {
         add_msg(m_warning, _("The surrounding roots begin to crack and crumble."));
     }
     g->timed_events.add(TIMED_EVENT_ROOTS_DIE, calendar::turn + 10_minutes);
@@ -391,9 +395,9 @@ void mdeath::fungus(monster& z) {
     se.monfaction = z.faction.id();
     sounds::sound(se);
 
-    fungal_effects fe(*g, g->m);
-    for (const tripoint_bub_ms& sporep : g->m.points_in_radius(z.bub_pos(), 1)) {
-        if (g->m.impassable(sporep)
+    fungal_effects fe(*g, ::get_player_map());
+    for (const tripoint_bub_ms& sporep : ::get_player_map().points_in_radius(z.bub_pos(), 1)) {
+        if (::get_player_map().impassable(sporep)
             && !get_map().obstructed_by_vehicle_rotation(z.bub_pos(), sporep)) {
             continue;
         }
@@ -404,11 +408,11 @@ void mdeath::fungus(monster& z) {
 }
 
 void mdeath::disintegrate(monster& z) {
-    if (g->u.sees(z)) { add_msg(m_good, _("The %s disintegrates!"), z.name()); }
+    if (::get_avatar().sees(z)) { add_msg(m_good, _("The %s disintegrates!"), z.name()); }
 }
 
 void mdeath::worm(monster& z) {
-    if (g->u.sees(z)) {
+    if (::get_avatar().sees(z)) {
         if (z.type->dies.size() == 1) {
             add_msg(m_good, _("The %s splits in two!"), z.name());
         } else {
@@ -421,12 +425,12 @@ void mdeath::worm(monster& z) {
 }
 
 void mdeath::disappear(monster& z) {
-    if (g->u.sees(z)) { add_msg(m_good, _("The %s disappears."), z.name()); }
+    if (::get_avatar().sees(z)) { add_msg(m_good, _("The %s disappears."), z.name()); }
 }
 
 void mdeath::guilt(monster& z) {
     const int MAX_GUILT_DISTANCE = 5;
-    int kill_count = g->get_kill_tracker().kill_count(z.type->id);
+    int kill_count = ::get_kill_tracker().kill_count(z.type->id);
     int maxKills = 100; // this is when the player stop caring altogether.
 
     // different message as we kill more of the same monster
@@ -437,11 +441,13 @@ void mdeath::guilt(monster& z) {
     guilt_tresholds[50] = _("You regret killing %s.");
     guilt_tresholds[25] = _("You feel remorse for killing %s.");
 
-    if (g->u.has_trait(trait_PSYCHOPATH) || g->u.has_trait_flag(trait_flag_PRED3)
-        || g->u.has_trait_flag(trait_flag_PRED4) || g->u.has_trait(trait_KILLER)) {
+    if (::get_avatar().has_trait(trait_PSYCHOPATH)
+        || ::get_avatar().has_trait_flag(trait_flag_PRED3)
+        || ::get_avatar().has_trait_flag(trait_flag_PRED4)
+        || ::get_avatar().has_trait(trait_KILLER)) {
         return;
     }
-    if (rl_dist(z.bub_pos(), g->u.bub_pos()) > MAX_GUILT_DISTANCE) {
+    if (rl_dist(z.bub_pos(), ::get_avatar().bub_pos()) > MAX_GUILT_DISTANCE) {
         // Too far away, we can deal with it.
         return;
     }
@@ -461,7 +467,8 @@ void mdeath::guilt(monster& z) {
         }
         return;
 
-    } else if ((g->u.has_trait_flag(trait_flag_PRED1)) || (g->u.has_trait_flag(trait_flag_PRED1))) {
+    } else if ((::get_avatar().has_trait_flag(trait_flag_PRED1))
+               || (::get_avatar().has_trait_flag(trait_flag_PRED1))) {
         msg = (_("Culling the weak is distasteful, but necessary."));
         msgtype = m_neutral;
     } else {
@@ -482,28 +489,28 @@ void mdeath::guilt(monster& z) {
     time_duration decayDelay = 3_minutes * (1.0 - (static_cast<float>(kill_count) / maxKills));
     if (z.type->in_species(ZOMBIE)) {
         moraleMalus /= 10;
-        if (g->u.has_trait(trait_PACIFIST)) {
+        if (::get_avatar().has_trait(trait_PACIFIST)) {
             moraleMalus *= 5;
-        } else if (g->u.has_trait_flag(trait_flag_PRED1)) {
+        } else if (::get_avatar().has_trait_flag(trait_flag_PRED1)) {
             moraleMalus /= 4;
-        } else if (g->u.has_trait_flag(trait_flag_PRED2)) {
+        } else if (::get_avatar().has_trait_flag(trait_flag_PRED2)) {
             moraleMalus /= 5;
         }
     }
-    g->u.add_morale(MORALE_KILLED_MONSTER, moraleMalus, maxMalus, duration, decayDelay);
+    ::get_avatar().add_morale(MORALE_KILLED_MONSTER, moraleMalus, maxMalus, duration, decayDelay);
 }
 
 void mdeath::blobsplit(monster& z) {
     int speed = z.get_speed() - rng(30, 50);
-    g->m.spawn_item(z.bub_pos(), "slime_scrap", 1, 0, calendar::turn);
+    ::get_player_map().spawn_item(z.bub_pos(), "slime_scrap", 1, 0, calendar::turn);
     if (z.get_speed() <= 0) {
-        if (g->u.sees(z)) {
+        if (::get_avatar().sees(z)) {
             // TODO: Add vermin-tagged tiny versions of the splattered blob  :)
             add_msg(m_good, _("The %s splatters apart."), z.name());
         }
         return;
     }
-    if (g->u.sees(z)) {
+    if (::get_avatar().sees(z)) {
         if (z.type->dies.size() == 1) {
             add_msg(m_good, _("The %s splits in two!"), z.name());
         } else {
@@ -522,7 +529,7 @@ void mdeath::blobsplit(monster& z) {
 }
 
 void mdeath::brainblob(monster& z) {
-    for (monster& critter : g->all_monsters()) {
+    for (monster& critter : ::creature_iteration::all_monsters()) {
         if (critter.type->in_species(species_BLOB) && critter.type->id != mon_blob_brain) {
             critter.remove_effect(effect_ai_controlled);
         }
@@ -531,17 +538,17 @@ void mdeath::brainblob(monster& z) {
 }
 
 void mdeath::jackson(monster& z) {
-    for (monster& critter : g->all_monsters()) {
+    for (monster& critter : ::creature_iteration::all_monsters()) {
         if (critter.type->id == mon_zombie_dancer) {
             critter.poly(mon_zombie_hulk);
             critter.remove_effect(effect_ai_controlled);
         }
-        if (g->u.sees(z)) { add_msg(m_warning, _("The music stops!")); }
+        if (::get_avatar().sees(z)) { add_msg(m_warning, _("The music stops!")); }
     }
 }
 
 void mdeath::melt(monster& z) {
-    if (g->u.sees(z)) { add_msg(m_good, _("The %s melts away."), z.name()); }
+    if (::get_avatar().sees(z)) { add_msg(m_good, _("The %s melts away."), z.name()); }
 }
 
 void mdeath::amigara(monster& z) {
@@ -554,12 +561,12 @@ void mdeath::amigara(monster& z) {
     if (has_others) { return; }
 
     // We were the last!
-    if (g->u.has_effect(effect_amigara)) {
-        g->u.remove_effect(effect_amigara);
+    if (::get_avatar().has_effect(effect_amigara)) {
+        ::get_avatar().remove_effect(effect_amigara);
         add_msg(_("Your obsession with the fault fades away…"));
     }
 
-    g->m.spawn_artifact(z.bub_pos());
+    ::get_player_map().spawn_artifact(z.bub_pos());
 }
 
 void mdeath::thing(monster& z) { g->place_critter_at(mon_thing, z.bub_pos()); }
@@ -592,7 +599,7 @@ void mdeath::explode(monster& z) {
 }
 
 void mdeath::focused_beam(monster& z) {
-    map_stack items = g->m.i_at(z.bub_pos());
+    map_stack items = ::get_player_map().i_at(z.bub_pos());
     for (map_stack::iterator it = items.begin(); it != items.end();) {
         if ((*it)->typeId() == itype_processor) {
             it = items.erase(it);
@@ -603,7 +610,7 @@ void mdeath::focused_beam(monster& z) {
 
     if (!z.get_items().empty()) {
 
-        if (g->u.sees(z)) {
+        if (::get_avatar().sees(z)) {
             add_msg(m_warning,
                     _("As the final light is destroyed, it erupts in a blinding flare!"));
         }
@@ -617,11 +624,11 @@ void mdeath::focused_beam(monster& z) {
         std::vector<tripoint_bub_ms> traj = line_to(z.bub_pos(), p, 0, 0);
         auto last_point = z.bub_pos();
         for (auto& elem : traj) {
-            if (!g->m.is_transparent(elem)
+            if (!::get_player_map().is_transparent(elem)
                 || get_map().obscured_by_vehicle_rotation(last_point, elem)) {
                 break;
             }
-            g->m.add_field(elem, fd_dazzling, 2);
+            ::get_player_map().add_field(elem, fd_dazzling, 2);
             last_point = elem;
         }
     }
@@ -646,7 +653,7 @@ void mdeath::broken(monster& z) {
     const float corpse_damage = 2.5 * overflow_damage / max_hp;
     broken_mon->set_damage(static_cast<int>(std::floor(corpse_damage * itype::damage_scale)));
     item& broken_mon_ref = *broken_mon;
-    g->m.add_item_or_charges(z.bub_pos(), std::move(broken_mon));
+    ::get_player_map().add_item_or_charges(z.bub_pos(), std::move(broken_mon));
     // TODO!: push up these temporaries
     if (z.type->has_flag(MF_DROPS_AMMO)) {
         auto processed_ammo_ids = std::set<itype_id>{};
@@ -683,14 +690,14 @@ void mdeath::broken(monster& z) {
                                 ammo_count -= mag->type->magazine->capacity;
                                 mags.push_back(std::move(mag));
                             }
-                            g->m.spawn_items(z.bub_pos(), std::move(mags));
+                            ::get_player_map().spawn_items(z.bub_pos(), std::move(mags));
                             spawned = true;
                             break;
                         }
                     }
                 }
                 if (!spawned) {
-                    g->m.spawn_item(
+                    ::get_player_map().spawn_item(
                         z.bub_pos(), slot_ammo_id, z.ammo[slot_ammo_id], 1, calendar::turn);
                 }
             }
@@ -698,23 +705,24 @@ void mdeath::broken(monster& z) {
     }
 
     // TODO: make mdeath::splatter work for robots
-    if ((broken_mon_ref.damage() >= broken_mon_ref.max_damage()) && g->u.sees(z.bub_pos())) {
+    if ((broken_mon_ref.damage() >= broken_mon_ref.max_damage())
+        && ::get_avatar().sees(z.bub_pos())) {
         add_msg(m_good, _("The %s is destroyed!"), z.name());
-    } else if (g->u.sees(z.bub_pos())) {
+    } else if (::get_avatar().sees(z.bub_pos())) {
         add_msg(m_good, _("The %s collapses!"), z.name());
     }
 }
 
 void mdeath::ratking(monster& z) {
-    g->u.remove_effect(effect_rat);
-    if (g->u.sees(z)) { add_msg(m_warning, _("Rats suddenly swarm into view.")); }
+    ::get_avatar().remove_effect(effect_rat);
+    if (::get_avatar().sees(z)) { add_msg(m_warning, _("Rats suddenly swarm into view.")); }
 
     for (int rats = 0; rats < 7; rats++) { g->place_critter_around(mon_sewer_rat, z.bub_pos(), 1); }
 }
 
 void mdeath::darkman(monster& z) {
-    g->u.remove_effect(effect_darkness);
-    if (g->u.sees(z)) { add_msg(m_good, _("The %s melts away."), z.name()); }
+    ::get_avatar().remove_effect(effect_darkness);
+    if (::get_avatar().sees(z)) { add_msg(m_good, _("The %s melts away."), z.name()); }
 }
 
 void mdeath::gas(monster& z) {
@@ -729,7 +737,7 @@ void mdeath::gas(monster& z) {
     se.variant = "small";
     se.monfaction = z.faction.id();
     sounds::sound(se);
-    g->m.emit_field(z.bub_pos(), emit_id("emit_toxic_blast"));
+    ::get_player_map().emit_field(z.bub_pos(), emit_id("emit_toxic_blast"));
 }
 
 void mdeath::smokeburst(monster& z) {
@@ -744,13 +752,15 @@ void mdeath::smokeburst(monster& z) {
     se.variant = "small";
     se.monfaction = z.faction.id();
     sounds::sound(se);
-    g->m.emit_field(z.bub_pos(), emit_id("emit_smoke_blast"));
+    ::get_player_map().emit_field(z.bub_pos(), emit_id("emit_smoke_blast"));
 }
 
 void mdeath::fungalburst(monster& z) {
     // If the fungus died from anti-fungal poison, don't pouf
-    if (g->m.get_field_intensity(z.bub_pos(), fd_fungicidal_gas)) {
-        if (g->u.sees(z)) { add_msg(m_good, _("The %s inflates and melts away."), z.name()); }
+    if (::get_player_map().get_field_intensity(z.bub_pos(), fd_fungicidal_gas)) {
+        if (::get_avatar().sees(z)) {
+            add_msg(m_good, _("The %s inflates and melts away."), z.name());
+        }
         return;
     }
 
@@ -765,7 +775,7 @@ void mdeath::fungalburst(monster& z) {
     se.variant = "small";
     se.monfaction = z.faction.id();
     sounds::sound(se);
-    g->m.emit_field(z.bub_pos(), emit_id("emit_fungal_blast"));
+    ::get_player_map().emit_field(z.bub_pos(), emit_id("emit_fungal_blast"));
 }
 
 void mdeath::jabberwock(monster& z) {
@@ -792,7 +802,7 @@ void mdeath::jabberwock(monster& z) {
 }
 
 void mdeath::kill_breathers(monster& /*z*/) {
-    for (monster& critter : g->all_monsters()) {
+    for (monster& critter : ::creature_iteration::all_monsters()) {
         const mtype_id& monID = critter.type->id;
         if (monID == mon_breather_hub || monID == mon_breather) { critter.die(nullptr); }
     }
@@ -839,7 +849,7 @@ void mdeath::detonate(monster& z) {
         }
     }
 
-    if (g->u.sees(z)) {
+    if (::get_avatar().sees(z)) {
         if (dets.empty()) {
             add_msg(m_info,
                     //~ %s is the possessive form of the monster's name
@@ -861,12 +871,12 @@ void mdeath::detonate(monster& z) {
         detached_ptr<item> bomb_item = item::spawn(bombs.first, calendar::start_of_cataclysm);
         bomb_item->charges = bombs.second;
         bomb_item->activate();
-        g->m.add_item_or_charges(z.bub_pos(), std::move(bomb_item));
+        ::get_player_map().add_item_or_charges(z.bub_pos(), std::move(bomb_item));
     }
 }
 
 void mdeath::broken_ammo(monster& z) {
-    if (g->u.sees(z.bub_pos())) {
+    if (::get_avatar().sees(z.bub_pos())) {
         //~ %s is the possessive form of the monster's name
         add_msg(m_info, _("The %s's interior compartment sizzles with destructive energy."),
                 z.name());
@@ -933,7 +943,7 @@ void mdeath::preg_roach(monster& z) {
     int num_roach = rng(1, 3);
     while (num_roach > 0 && g->place_critter_around(mon_giant_cockroach_nymph, z.bub_pos(), 1)) {
         num_roach--;
-        if (g->u.sees(z)) {
+        if (::get_avatar().sees(z)) {
             add_msg(m_warning,
                     _("A cockroach nymph crawls out of the pregnant giant cockroach corpse."));
         }
@@ -943,7 +953,7 @@ void mdeath::preg_roach(monster& z) {
 void mdeath::fireball(monster& z) {
     // If we died from being set on fire, 50% chance to explode.
     if (z.has_effect(effect_onfire) && one_in(2)) {
-        g->m.propagate_field(z.bub_pos(), fd_fire, 15, 3);
+        ::get_player_map().propagate_field(z.bub_pos(), fd_fire, 15, 3);
         std::string explode = string_format(_("a %s explode!"), z.name());
         sound_event se;
         se.origin = z.bub_pos();
@@ -955,7 +965,7 @@ void mdeath::fireball(monster& z) {
         se.variant = "default";
         se.monfaction = z.faction.id();
         sounds::sound(se);
-        if (g->u.sees(z) && g->u.has_trait(trait_PYROMANIA)) {
+        if (::get_avatar().sees(z) && ::get_avatar().has_trait(trait_PYROMANIA)) {
             add_msg(m_good, _("I love the smell of burning zed in the morning."));
         }
     } else {
@@ -965,8 +975,8 @@ void mdeath::fireball(monster& z) {
 
 void mdeath::conflagration(monster& z) {
     if (z.has_effect(effect_onfire)) {
-        for (const auto& dest : g->m.points_in_radius(z.bub_pos(), 1)) {
-            g->m.propagate_field(dest, fd_fire, 18, 3);
+        for (const auto& dest : ::get_player_map().points_in_radius(z.bub_pos(), 1)) {
+            ::get_player_map().propagate_field(dest, fd_fire, 18, 3);
         }
         const std::string explode = string_format(_("a %s explode!"), z.name());
         sound_event se;
@@ -979,9 +989,11 @@ void mdeath::conflagration(monster& z) {
         se.variant = "small";
         se.monfaction = z.faction.id();
         sounds::sound(se);
-        if (g->u.sees(z) && g->u.has_trait(trait_PYROMANIA)) { add_msg(m_good, _("Toasty!")); }
+        if (::get_avatar().sees(z) && ::get_avatar().has_trait(trait_PYROMANIA)) {
+            add_msg(m_good, _("Toasty!"));
+        }
     } else if (one_in(2)) {
-        g->m.propagate_field(z.bub_pos(), fd_fire, 1, 3);
+        ::get_player_map().propagate_field(z.bub_pos(), fd_fire, 1, 3);
         add_msg(m_bad, _("The %s bursts into flames as it dies!"), z.name());
     } else {
         add_msg(m_good, _("The flames sputter and die out."));

@@ -79,7 +79,7 @@ bool game::dump_stats(
         auto dump = [&rows, &bp](const item& obj) {
             std::vector<std::string> r;
             r.push_back(obj.tname(1, false));
-            r.push_back(std::to_string(obj.get_encumber(g->u, convert_bp(bp).id())));
+            r.push_back(std::to_string(obj.get_encumber(::get_avatar(), convert_bp(bp).id())));
             r.push_back(std::to_string(obj.get_warmth()));
             r.push_back(std::to_string(to_gram(obj.weight())));
             r.push_back(std::to_string(obj.get_storage() / units::legacy_volume_factor));
@@ -113,7 +113,7 @@ bool game::dump_stats(
             r.push_back(std::to_string(obj.volume() / units::legacy_volume_factor));
             r.push_back(std::to_string(to_gram(obj.weight())));
             r.push_back(std::to_string(obj.type->stack_size));
-            r.push_back(std::to_string(g->u.compute_effective_nutrients(obj).kcal));
+            r.push_back(std::to_string(::get_avatar().compute_effective_nutrients(obj).kcal));
             r.push_back(std::to_string(obj.get_comestible()->quench));
             r.push_back(std::to_string(obj.get_comestible()->healthy));
             auto vits = obj.get_comestible()->default_nutrition.vitamins;
@@ -124,7 +124,7 @@ bool game::dump_stats(
         for (const itype* e : item_controller->all()) {
             item& food = *item::spawn_temporary(e, calendar::turn, item::solitary_tag{});
 
-            if (food.is_food() && g->u.can_eat(food).success()) { dump(food); }
+            if (food.is_food() && ::get_avatar().can_eat(food).success()) { dump(food); }
         }
 
     } else if (what == "GUN") {

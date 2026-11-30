@@ -9,6 +9,7 @@
 #include "enums.h"
 #include "explosion.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "int_id.h"
 #include "item.h"
 #include "itype.h"
@@ -433,7 +434,7 @@ auto vehicle::collision(const vehicle_collision_options& options) -> bool {
         if (coll.type == veh_coll_nothing) { continue; }
         if (info.has_flag(VPFLAG_NOCOLLIDE)) {
             if (coll.type == veh_coll_veh_nocollide) {
-                g->m.add_vehicle_to_cache(static_cast<vehicle*>(coll.target));
+                ::get_player_map().add_vehicle_to_cache(static_cast<vehicle*>(coll.target));
             }
             continue;
         }
@@ -503,7 +504,7 @@ auto vehicle::part_collision(const vehicle_part_collision_options& options) -> v
     const auto vert_coll = options.vertical;
     Character& player_character = get_player_character();
     const bool pl_ctrl = player_in_control(player_character);
-    Creature* critter = g->critter_at(p, true);
+    Creature* critter = ::critter_at(p, true);
     if (critter != nullptr && critter->has_flag(MF_NO_VEHICLE_COLLISION)) { critter = nullptr; }
     if (critter == options.ignored_critter) { critter = nullptr; }
     player* ph = dynamic_cast<player*>(critter);
@@ -576,7 +577,7 @@ auto vehicle::part_collision(const vehicle_part_collision_options& options) -> v
             std::set<tripoint_abs_ms>& cur_points = get_points(true);
             // push the animal out of way until it's no longer in our vehicle and not in
             // anyone else's position
-            while (g->critter_at(end_pos, true) || cur_points.contains(bub_to_abs(end_pos))) {
+            while (::critter_at(end_pos, true) || cur_points.contains(bub_to_abs(end_pos))) {
                 start_pos = end_pos;
                 calc_ray_end(angle, 2, start_pos, end_pos);
             }
@@ -1136,7 +1137,7 @@ auto vehicle::check_heli_descend(Character& who) -> bool {
             if (info.has_flag(VPFLAG_NOCOLLIDEABOVE)) { continue; }
         }
         if (here.impassable_ter_furn(below) || here.has_flag_ter_or_furn(TFLAG_RAMP_DOWN, below)
-            || ovp || g->critter_at(below)) {
+            || ovp || ::critter_at(below)) {
             who.add_msg_if_player(
                 m_bad, _("It would be unsafe to try and land when there are obstacles below you."));
             return false;
@@ -1174,7 +1175,7 @@ auto vehicle::check_heli_ascend(Character& who) -> bool {
         if (has_veh) {
             has_veh = !veh->vehicle().part_info(veh->part_index()).has_flag(VPFLAG_NOCOLLIDEBELOW);
         }
-        bool has_critter = g->critter_at(above);
+        bool has_critter = ::critter_at(above);
         if (has_ceiling || has_blocking_ter_furn || has_veh || has_critter) {
             direction obstacle_direction = direction_from((pt - who.bub_pos()).xy().raw());
             const std::string direction_string = direction_name(obstacle_direction);
@@ -1187,7 +1188,7 @@ auto vehicle::check_heli_ascend(Character& who) -> bool {
             } else if (has_veh) {
                 blocker_string = here.veh_at(above)->vehicle().disp_name();
             } else if (has_critter) {
-                blocker_string = g->critter_at(above)->disp_name();
+                blocker_string = ::critter_at(above)->disp_name();
             } else {
                 blocker_string = "BUGS";
             }
@@ -1584,8 +1585,8 @@ auto vehicle::check_on_ramp(int idir, const tripoint_rel_ms& offset) const -> bo
         const tripoint_bub_ms part_point =
             origin + offset + p.precalc[idir]
             + tripoint_rel_ms(0, 0, p.mount.z() + p.z_terrain[idir]);
-        if (g->m.has_flag(TFLAG_RAMP_UP, part_point)
-            || g->m.has_flag(TFLAG_RAMP_DOWN, part_point)) {
+        if (::get_player_map().has_flag(TFLAG_RAMP_UP, part_point)
+            || ::get_player_map().has_flag(TFLAG_RAMP_DOWN, part_point)) {
             return true;
         }
     }

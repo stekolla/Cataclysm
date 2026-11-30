@@ -22,6 +22,7 @@
 #include "faction.h"
 #include "flag.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "help.h"
@@ -827,7 +828,7 @@ void npc::handle_sound(const short heard_vol, sound_event sound) {
 
     // What entity is the source of the sound? We effectively have two logic cases, source is a
     // monster or source is a "player" i.e., the player character or an npc.
-    Creature* const critter = g->critter_at<Creature>(spos);
+    Creature* const critter = ::critter_at<Creature>(spos);
     // If we get passed a sound and we have no critter, then its an actual enviornmental sound or
     // said critter is dead. Jump out either way. If a sound is set to ambient but was played from a
     // creatures tile, we blame it on the creature because we are evil.
@@ -845,7 +846,7 @@ void npc::handle_sound(const short heard_vol, sound_event sound) {
             s_abs_pos.y(), abs_pos().x(), abs_pos().y());
 
     // bool player_ally = get_player_character().bub_pos() == spos && is_player_ally();
-    player* const sound_source = g->critter_at<player>(spos);
+    player* const sound_source = ::critter_at<player>(spos);
     bool npc_ally = sound_source && sound_source->is_npc() && is_ally(*sound_source);
 
     // Is the player the source of the sound, and is the NPC an ally of the player?

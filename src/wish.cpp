@@ -848,7 +848,7 @@ void debug_menu::wishitem(Character* who, const tripoint_bub_ms& pos) {
                     }
                     who->invalidate_crafting_inventory();
                 } else if (pos.x() >= 0 && pos.y() >= 0) {
-                    g->m.add_item_or_charges(pos, item::spawn(*granted));
+                    ::get_player_map().add_item_or_charges(pos, item::spawn(*granted));
                     wmenu.ret = -1;
                 }
                 if (amount > 0) {

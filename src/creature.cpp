@@ -20,6 +20,9 @@
 #include "event_bus.h"
 #include "flag.h"
 #include "game.h"
+#include "game/creature_lookup.h"
+#include "game/creature_queries.h"
+#include "game/player_visibility.h"
 #include "game_constants.h"
 #include "int_id.h"
 #include "item.h"
@@ -275,7 +278,7 @@ void Creature::process_turn() {
     if (is_dead_state()) { return; }
 
     // Call this in case any effects have changed our stats
-    if (!g->u.in_skip_state
+    if (!::get_avatar().in_skip_state
         || action_time_scale::once_every_this_tick(activity_skip_stat_update_ticks)) {
         reset_bonuses();
         reset_stats();
@@ -459,7 +462,7 @@ static bool overlaps_vehicle(
 
 Creature* Creature::auto_find_hostile_target(int range, int& boo_hoo, int area) {
     Creature* target = nullptr;
-    player& u = g->u;              // Could easily protect something that isn't the player
+    player& u = ::get_avatar();    // Could easily protect something that isn't the player
     constexpr int hostile_adj = 2; // Priority bonus for hostile targets
     const int iff_dist = (range + area) * 3 / 2 + 6; // iff check triggers at this distance
     // iff safety margin (degrees). less accuracy, more paranoia
@@ -470,10 +473,10 @@ Creature* Creature::auto_find_hostile_target(int range, int& boo_hoo, int area) 
     bool self_area_iff = false; // Need to check if the target is near the vehicle we're a part of
     bool area_iff = false;      // Need to check distance from target to player
     bool angle_iff = true;      // Need to check if player is in a cone between us and target
-    int pldist = rl_dist(bub_pos(), g->u.bub_pos());
+    int pldist = rl_dist(bub_pos(), ::get_avatar().bub_pos());
     map& here = get_map();
     vehicle* in_veh = is_fake() ? veh_pointer_or_null(here.veh_at(bub_pos())) : nullptr;
-    if (pldist < iff_dist && sees(g->u)) {
+    if (pldist < iff_dist && sees(::get_avatar())) {
         area_iff = area > 0;
         angle_iff = true;
         // Player inside vehicle won't be hit by shots from the roof,
@@ -490,7 +493,7 @@ Creature* Creature::auto_find_hostile_target(int range, int& boo_hoo, int area) 
 
     if (area > 0 && in_veh != nullptr) { self_area_iff = true; }
 
-    std::vector<Creature*> targets = g->get_creatures_if([&](const Creature& critter) {
+    std::vector<Creature*> targets = ::get_creatures_if([&](const Creature& critter) {
         if (critter.is_monster()) {
             // friendly to the player, not a target for us
             return static_cast<const monster*>(&critter)->friendly == 0;
@@ -817,8 +820,8 @@ void Creature::deal_projectile_attack(
 
     // Targeting UI teardown can dirty the SDL visibility cache just before a shot resolves.
     // Ranged damage messages depend on the same visibility query, so refresh it here first.
-    g->refresh_player_visibility_cache_if_needed();
-    const bool u_see_this = g->u.sees(*this);
+    ::refresh_player_visibility_cache_if_needed();
+    const bool u_see_this = ::get_avatar().sees(*this);
 
     const int avoid_roll = dodge_roll();
     // Do dice(10, speed) instead of dice(speed, 10) because speed could potentially be > 10000
@@ -842,7 +845,7 @@ void Creature::deal_projectile_attack(
         attack.missed_by = 1.0; // Arbitrary value
         // "Avoid" rather than "dodge", because it includes removing self from the line of fire
         //  rather than just Matrix-style bullet dodging
-        if (source != nullptr && g->u.sees(*source)) {
+        if (source != nullptr && ::get_avatar().sees(*source)) {
             add_msg_player_or_npc(
                 m_warning, _("You avoid %s projectile!"), _("<npcname> avoids %s projectile."),
                 source->disp_name(true));
@@ -1460,7 +1463,7 @@ void Creature::add_effect(
         }
         (*effects)[eff_id][bp] = e;
         if (Character* ch = as_character()) {
-            g->events().send<event_type::character_gains_effect>(ch->getID(), eff_id);
+            ::get_event_bus().send<event_type::character_gains_effect>(ch->getID(), eff_id);
             if (is_player() && !type.get_apply_message().empty()) {
                 add_msg(type.gain_game_message_type(), _(type.get_apply_message()));
             }
@@ -1513,7 +1516,7 @@ bool Creature::remove_effect(const efftype_id& eff_id, const bodypart_str_id& bp
                 add_msg(type.lose_game_message_type(), _(type.get_remove_message()));
             }
         }
-        g->events().send<event_type::character_loses_effect>(ch->getID(), eff_id);
+        ::get_event_bus().send<event_type::character_loses_effect>(ch->getID(), eff_id);
         // Stand back up after knockdown, unless we're aiming since we're busy retaliating against
         // what knocked us over
         if (eff_id == effect_downed && !ch->has_activity(activity_id("ACT_AIM"))) {
@@ -1838,7 +1841,9 @@ Creature* Creature::get_killer() const { return killer.lock().get(); }
 void Creature::set_killer(Creature* nkiller) {
     // Only the first killer will be stored, calling set_killer again with a different
     // killer would mean it's called on a dead creature and therefore ignored.
-    if (!get_killer() && nkiller && !nkiller->is_fake()) { killer = g->shared_from(*nkiller); }
+    if (!get_killer() && nkiller && !nkiller->is_fake()) {
+        killer = ::shared_critter_from(*nkiller);
+    }
 }
 
 int Creature::get_num_blocks() const { return num_blocks + num_blocks_bonus; }

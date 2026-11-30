@@ -10,6 +10,7 @@
 #include "consumption.h"
 #include "coordinates.h"
 #include "game.h"
+#include "game/creature_lookup.h"
 #include "inventory.h"
 #include "item.h"
 #include "itype.h"
@@ -30,7 +31,7 @@
 #include <vector>
 
 auto get_remaining_charges(const std::string& tool_id) -> int {
-    const inventory crafting_inv = g->u.crafting_inventory();
+    const inventory crafting_inv = ::get_avatar().crafting_inventory();
     std::vector<item*> items = crafting_inv.items_with([tool_id](const item& i) {
         return i.typeId() == itype_id(tool_id);
     });
@@ -41,7 +42,7 @@ auto get_remaining_charges(const std::string& tool_id) -> int {
 
 auto player_has_item_of_type(const std::string& type) -> bool {
 
-    std::vector<item*> inv_items = g->u.inv_dump();
+    std::vector<item*> inv_items = ::get_avatar().inv_dump();
 
     return std::any_of(inv_items.begin(), inv_items.end(), [&](const item* const& i) {
         return i->type->get_id() == itype_id(type);
@@ -126,7 +127,7 @@ void clear_character(player& dummy, bool debug_storage) {
     dummy.invalidate_crafting_inventory();
 }
 
-void clear_avatar() { clear_character(g->u); }
+void clear_avatar() { clear_character(::get_avatar()); }
 
 auto place_player_for_test(const tripoint_bub_ms& destination) -> void {
     g->place_player(destination);
@@ -147,12 +148,12 @@ auto reload_npcs_for_test() -> void { g->reload_npcs(); }
 
 auto load_npc_for_test(character_id id) -> npc* {
     load_npcs_for_test();
-    return g->find_npc(id);
+    return ::find_npc(id);
 }
 
 auto spawn_npc(const tripoint_bub_ms& p, const std::string& npc_class) -> npc& {
     const string_id<npc_template> test_guy(npc_class);
-    const character_id model_id = g->m.place_npc(p, test_guy, true);
+    const character_id model_id = ::get_player_map().place_npc(p, test_guy, true);
     npc* guy = load_npc_for_test(model_id);
     REQUIRE(guy != nullptr);
     CHECK(!guy->in_vehicle);

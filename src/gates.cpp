@@ -9,6 +9,7 @@
 #include "enums.h"
 #include "flood_fill.h"
 #include "game.h" // TODO: This is a circular dependency
+#include "game/creature_lookup.h"
 #include "generic_factory.h"
 #include "iexamine.h"
 #include "int_id.h"
@@ -221,7 +222,7 @@ void gates::toggle_gate(const tripoint_bub_ms& pos) {
         }
     }
 
-    if (g->u.sees(pos)) {
+    if (::get_avatar().sees(pos)) {
         if (open) {
             add_msg(gate.open_message);
         } else if (close) {
@@ -255,7 +256,7 @@ void doors::close_door(map& m, Character& who, const tripoint_bub_ms& closep) {
     bool didit = false;
     const bool inside = !m.is_outside(who.bub_pos());
 
-    const Creature* const mon = g->critter_at(closep);
+    const Creature* const mon = ::critter_at(closep);
     if (mon) {
         if (mon->is_player()) {
             who.add_msg_if_player(m_info, _("There's some buffoon in the way!"));

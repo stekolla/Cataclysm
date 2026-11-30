@@ -138,7 +138,7 @@ public:
         if (entry.is_item()) {
             if (get_player_character().is_wielding(*entry.any_item())) {
                 return c_light_blue;
-            } else if (g->u.is_worn(*entry.any_item())) {
+            } else if (::get_avatar().is_worn(*entry.any_item())) {
                 return c_cyan;
             }
         }
@@ -194,7 +194,7 @@ int inventory_entry::get_invlet() const {
 nc_color inventory_entry::get_invlet_color() const {
     if (!is_selectable()) {
         return c_dark_gray;
-    } else if (g->u.inv_assigned_invlet().contains(get_invlet())) {
+    } else if (::get_avatar().inv_assigned_invlet().contains(get_invlet())) {
         return c_yellow;
     } else {
         return c_white;
@@ -235,8 +235,8 @@ bool inventory_selector_preset::sort_compare(
     const inventory_entry& lhs, const inventory_entry& rhs) const {
     // Place items with an assigned inventory letter first, since the player cared enough to assign
     // them
-    const bool left_fav = g->u.inv_assigned_invlet().contains(lhs.any_item()->invlet);
-    const bool right_fav = g->u.inv_assigned_invlet().contains(rhs.any_item()->invlet);
+    const bool left_fav = ::get_avatar().inv_assigned_invlet().contains(lhs.any_item()->invlet);
+    const bool right_fav = ::get_avatar().inv_assigned_invlet().contains(rhs.any_item()->invlet);
     if (left_fav == right_fav) {
         return lhs.cached_name.compare(rhs.cached_name) < 0; // Simple alphabetic order
     } else if (left_fav) {
@@ -610,15 +610,16 @@ void inventory_column::set_stack_favorite(const item* location, bool favorite) {
     std::list<item*> to_favorite;
 
     if (location->where() == item_location_type::character) {
-        int position = g->u.get_item_position(selected_item);
+        int position = ::get_avatar().get_item_position(selected_item);
 
         if (position < 0) {
-            g->u.i_at(position).set_favorite(!selected_item->is_favorite); // worn/wielded
+            ::get_avatar().i_at(position).set_favorite(!selected_item->is_favorite); // worn/wielded
         } else {
-            g->u.inv_set_stack_favorite(position, !selected_item->is_favorite); // in inventory
+            ::get_avatar()
+                .inv_set_stack_favorite(position, !selected_item->is_favorite); // in inventory
         }
     } else if (location->where() == item_location_type::map) {
-        auto items = g->m.i_at(location->bub_pos());
+        auto items = ::get_player_map().i_at(location->bub_pos());
 
         for (auto& item : items) {
             if (item->stacks_with(*selected_item)) { to_favorite.push_back(item); }
@@ -626,7 +627,7 @@ void inventory_column::set_stack_favorite(const item* location, bool favorite) {
         for (auto& item : to_favorite) { item->set_favorite(favorite); }
     } else if (location->where() == item_location_type::vehicle) {
         const std::optional<vpart_reference> vp =
-            g->m.veh_at(location->abs_pos()).part_with_feature("CARGO", true);
+            ::get_player_map().veh_at(location->abs_pos()).part_with_feature("CARGO", true);
         assert(vp);
 
         auto items = vp->vehicle().get_items(vp->part_index());
@@ -1185,9 +1186,9 @@ void inventory_selector::add_character_items(Character& character) {
 }
 
 void inventory_selector::add_map_items(const tripoint_bub_ms& target) {
-    if (g->m.accessible_items(target)) {
-        const auto items = g->m.i_at(target);
-        const std::string name = to_upper_case(g->m.name(target));
+    if (::get_player_map().accessible_items(target)) {
+        const auto items = ::get_player_map().i_at(target);
+        const std::string name = to_upper_case(::get_player_map().name(target));
         const item_category map_cat(name, no_translation(name), 100);
 
         add_items(
@@ -1197,7 +1198,8 @@ void inventory_selector::add_map_items(const tripoint_bub_ms& target) {
 }
 
 void inventory_selector::add_vehicle_items(const tripoint_bub_ms& target) {
-    const std::optional<vpart_reference> vp = g->m.veh_at(target).part_with_feature("CARGO", true);
+    const std::optional<vpart_reference> vp =
+        ::get_player_map().veh_at(target).part_with_feature("CARGO", true);
     if (!vp) { return; }
     vehicle* const veh = &vp->vehicle();
     const int part = vp->part_index();
@@ -1217,7 +1219,8 @@ void inventory_selector::add_nearby_items(int radius) {
         for (const tripoint_bub_ms& pos : closest_points_first(u.bub_pos(), radius)) {
             // can not reach this -> can not access its contents
             if (u.bub_pos() != pos
-                && !g->m.clear_path(u.bub_pos(), pos, rl_dist(u.bub_pos(), pos), 1, 100)) {
+                && !::get_player_map()
+                        .clear_path(u.bub_pos(), pos, rl_dist(u.bub_pos(), pos), 1, 100)) {
                 continue;
             }
             add_map_items(pos);
@@ -2223,7 +2226,7 @@ drop_locations inventory_drop_selector::execute() {
         } else if (input.action == "DROP_NON_FAVORITE") {
             const auto filter_to_nonfavorite_and_nonworn = [](const inventory_entry& entry) {
                 return entry.is_item() && !entry.any_item()->is_favorite
-                    && !g->u.is_worn(*entry.any_item());
+                    && !::get_avatar().is_worn(*entry.any_item());
             };
 
             const auto selected(get_active_column().get_entries(filter_to_nonfavorite_and_nonworn));

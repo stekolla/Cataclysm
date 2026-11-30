@@ -331,7 +331,7 @@ std::pair<nutrients, nutrients> Character::compute_nutrient_range(
     const recipe& rec = *recipe_i;
     int charges = comest.count();
     // if item has components, will derive calories from that instead.
-    if (comest.has_flag(flag_NUTRIENT_OVERRIDE) || !g->u.can_make(&rec, charges)) {
+    if (comest.has_flag(flag_NUTRIENT_OVERRIDE) || !::get_avatar().can_make(&rec, charges)) {
         nutrients result = compute_default_effective_nutrients(comest, *this);
         return {result, result};
     }
@@ -352,8 +352,8 @@ std::pair<nutrients, nutrients> Character::compute_nutrient_range(
         nutrients this_max;
         bool first = true;
         for (const item_comp& component_option : component_options) {
-            if (component_option
-                    .has(g->u.crafting_inventory(), rec.get_component_filter(), charges)) {
+            if (component_option.has(
+                    ::get_avatar().crafting_inventory(), rec.get_component_filter(), charges)) {
                 std::pair<nutrients, nutrients> component_option_range =
                     compute_nutrient_range(component_option.type, our_extra_flags);
                 component_option_range.first *= component_option.count;
