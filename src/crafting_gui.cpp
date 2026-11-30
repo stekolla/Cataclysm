@@ -13,7 +13,7 @@
 #include "crafting.h"
 #include "crafting_quality.h"
 #include "cursesdef.h"
-#include "game.h"
+#include "game/creature_queries.h"
 #include "game_inventory.h"
 #include "input.h"
 #include "inventory.h"
@@ -1474,7 +1474,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             } else {
                 const recipe* rec = current[line];
                 const int bs = (batch) ? line + 1 : 1;
-                std::vector<npc*> nearby = g->get_npcs_if([&](const npc& guy) {
+                std::vector<npc*> nearby = get_npcs_if([&](const npc& guy) {
                     return !guy.in_sleep_state() && guy.is_obeying(crafter)
                         && (!guy.activity || guy.activity->is_null())
                         && rl_dist(guy.bub_pos(), crafter.bub_pos()) <= PICKUP_RANGE

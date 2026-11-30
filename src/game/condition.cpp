@@ -7,7 +7,7 @@
 #include "debug.h"
 #include "dialogue.h"
 #include "enum_conversions.h"
-#include "game.h"
+#include "game/creature_queries.h"
 #include "item.h"
 #include "item_category.h"
 #include "json.h"
@@ -151,7 +151,7 @@ template <class T> void conditional_t<T>::set_u_has_mission(const JsonObject& jo
     const auto completed = jo.get_bool("completed", false);
     condition = [id, completed](const T&) {
         const auto missions =
-            completed ? g->u.get_completed_missions() : g->u.get_active_missions();
+            completed ? get_avatar().get_completed_missions() : get_avatar().get_active_missions();
         return std::ranges::any_of(missions, [&](auto* job) { return job->mission_id() == id; });
     };
 }
@@ -367,7 +367,7 @@ void conditional_t<T>::set_compare_var(
 template <class T> void conditional_t<T>::set_npc_role_nearby(const JsonObject& jo) {
     const std::string& role = jo.get_string("npc_role_nearby");
     condition = [role](const T& d) {
-        const std::vector<npc*> available = g->get_npcs_if([&](const npc& guy) {
+        const std::vector<npc*> available = get_npcs_if([&](const npc& guy) {
             return d.alpha->bub_pos().z() == guy.bub_pos().z()
                 && guy.companion_mission_role_id == role
                 && (rl_dist(d.alpha->bub_pos(), guy.bub_pos()) <= 48);
@@ -378,7 +378,7 @@ template <class T> void conditional_t<T>::set_npc_role_nearby(const JsonObject& 
 
 template <class T> void conditional_t<T>::set_npc_allies(const JsonObject& jo) {
     const unsigned int min_allies = jo.get_int("npc_allies");
-    condition = [min_allies](const T&) { return g->allies().size() >= min_allies; };
+    condition = [min_allies](const T&) { return get_npc_allies().size() >= min_allies; };
 }
 
 template <class T> void conditional_t<T>::set_u_has_ecash(const JsonObject& jo) {
@@ -534,7 +534,7 @@ template <class T> void conditional_t<T>::set_npc_following() {
 }
 
 template <class T> void conditional_t<T>::set_npc_friend() {
-    condition = [](const T& d) { return d.beta->is_friendly(g->u); };
+    condition = [](const T& d) { return d.beta->is_friendly(get_avatar()); };
 }
 
 template <class T> void conditional_t<T>::set_npc_hostile() {

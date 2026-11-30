@@ -6,7 +6,7 @@
 #include "consumption.h"
 #include "fault.h"
 #include "flag.h"
-#include "game.h"
+#include "game/creature_queries.h"
 #include "game_inventory.h"
 #include "handle_liquid.h"
 #include "itype.h"
@@ -823,16 +823,12 @@ bool unload_item(avatar& you, item& loc) {
 }
 
 std::vector<npc*> list_potential_theft_witnesses(avatar& you, const faction_id& owners) {
-    std::vector<npc*> witnesses;
-    for (npc& guy : g->all_npcs()) {
-        // Only owners care about theft of their property
-        if (guy.get_faction() && guy.get_faction()->id == owners
+    return get_npcs_if([&](const npc& guy) {
+        // Only owners care about theft of their property.
+        return guy.get_faction() && guy.get_faction()->id == owners
             && rl_dist(guy.bub_pos(), you.bub_pos()) < g_max_view_distance
-            && guy.sees(you.bub_pos())) {
-            witnesses.push_back(&guy);
-        }
-    }
-    return witnesses;
+            && guy.sees(you.bub_pos());
+    });
 }
 
 bool handle_theft_witnesses(avatar& you, const faction_id& owners) {

@@ -64,6 +64,7 @@
 #include "fstream_utils.h"
 #include "game/active_world.h"
 #include "game/creature_lookup.h"
+#include "game/creature_queries.h"
 #include "game/savegame_format.h"
 #include "game_constants.h"
 #include "game_inventory.h"
@@ -12540,6 +12541,21 @@ std::vector<weak_ptr_fast<npc>> game::get_npcs_pointers_if(
         }
     }
     return result;
+}
+
+auto get_creatures_if(const std::function<bool(const Creature&)>& pred) -> std::vector<Creature*> {
+    return g->get_creatures_if(pred);
+}
+
+auto get_npcs_if(const std::function<bool(const npc&)>& pred) -> std::vector<npc*> {
+    return g->get_npcs_if(pred);
+}
+
+auto get_npc_allies() -> std::vector<npc*> { return g->allies(); }
+
+auto get_npcs_pointers_if(const std::function<bool(const npc&)>& pred)
+    -> std::vector<weak_ptr_fast<npc>> {
+    return g->get_npcs_pointers_if(pred);
 }
 
 template <> bool game::non_dead_range<monster>::iterator::valid() {

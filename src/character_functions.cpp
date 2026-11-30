@@ -9,7 +9,8 @@
 #include "creature.h"
 #include "flag.h"
 #include "flag_trait.h"
-#include "game.h"
+#include "game/creature_lookup.h"
+#include "game/creature_queries.h"
 #include "handle_liquid.h"
 #include "itype.h"
 #include "iuse_actor.h"
@@ -707,7 +708,7 @@ std::optional<tripoint_bub_ms> pick_safe_adjacent_tile(const Character& who) {
             continue;
         }
         const trap& curtrap = here.tr_at(p);
-        if (g->critter_at(p) == nullptr && here.passable(p)
+        if (critter_at(p) == nullptr && here.passable(p)
             && (curtrap.is_null() || curtrap.is_benign())) {
             // Only consider tile if unoccupied, passable and has no traps
             dangerous_fields = 0;
@@ -747,7 +748,7 @@ std::vector<npc*> get_crafting_helpers(const Character& who, int max) {
         return {};
     }
     int n = 0;
-    return g->get_npcs_if([&](const npc& guy) {
+    return get_npcs_if([&](const npc& guy) {
         // NPCs can help craft if awake, taking orders, within pickup range and have clear path
         if (max > 0 && n >= max) { return false; }
         bool ok =

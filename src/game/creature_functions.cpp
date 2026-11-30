@@ -2,7 +2,7 @@
 
 #include "avatar.h"
 #include "coordinates.h"
-#include "game.h"
+#include "game/creature_queries.h"
 #include "line.h"
 #include "map/map.h"
 #include "map_iterator.h"
@@ -63,7 +63,7 @@ auto auto_find_hostile_target(
     };
 
     auto protected_creatures = std::vector<iff_guard_creature>{};
-    for (Creature* const critter : g->get_creatures_if([&](const Creature& other) {
+    for (Creature* const critter : get_creatures_if([&](const Creature& other) {
              return &other != &creature && creature.attitude_to(other) == Attitude::A_FRIENDLY;
          })) {
         const auto critter_dist = rl_dist(creature.bub_pos(), critter->bub_pos());
@@ -98,7 +98,7 @@ auto auto_find_hostile_target(
 
     if (option.area > 0 && in_veh != nullptr) { self_area_iff = true; }
 
-    std::vector<Creature*> targets = g->get_creatures_if([&](const Creature& critter) {
+    std::vector<Creature*> targets = get_creatures_if([&](const Creature& critter) {
         if (critter.is_monster()) {
             // friendly to the player, not a target for us
             return static_cast<const monster*>(&critter)->friendly == 0;

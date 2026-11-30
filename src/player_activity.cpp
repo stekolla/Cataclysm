@@ -17,7 +17,7 @@
 #include "crafting_quality.h"
 #include "distraction_manager.h"
 #include "flag.h"
-#include "game.h"
+#include "game/creature_queries.h"
 #include "item.h"
 #include "itype.h"
 #include "map/map.h"
@@ -166,13 +166,9 @@ void player_activity::init_all_moves(Character& who) {
 
 std::vector<weak_ptr_fast<npc>>& player_activity::assistants() {
     if (!assistants_ids_.empty() && assistants_.empty()) {
-        for (weak_ptr_fast<npc> guy : *(g->all_npcs().items)) {
-            if (auto true_guy = guy.lock()) {
-                if (assistants_ids_.contains(true_guy->getID().get_value())) {
-                    assistants_.push_back(guy);
-                }
-            }
-        }
+        assistants_ = get_npcs_pointers_if([&](const npc& guy) {
+            return assistants_ids_.contains(guy.getID().get_value());
+        });
     }
     return assistants_;
 }
@@ -181,7 +177,7 @@ std::vector<weak_ptr_fast<npc>> player_activity::get_assistants(
     const Character& who, unsigned short max) {
     if (max < 1) { return {}; }
     int n = 0;
-    return g->get_npcs_pointers_if([&](const npc& guy) {
+    return get_npcs_pointers_if([&](const npc& guy) {
         if (n >= max) { return false; }
         // NPCs can help craft if awake, taking orders, within pickup range and have clear path
         bool ok =
