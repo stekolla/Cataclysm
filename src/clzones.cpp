@@ -9,7 +9,7 @@
 #include "debug.h"
 #include "faction.h"
 #include "fstream_utils.h"
-#include "game.h"
+#include "game/active_world.h"
 #include "generic_factory.h"
 #include "iexamine.h"
 #include "int_id.h"
@@ -444,7 +444,7 @@ loot_options::query_loot_result loot_options::query_loot() {
 }
 
 plot_options::query_seed_result plot_options::query_seed() {
-    player& p = g->u;
+    player& p = get_avatar();
     map& here = get_map();
 
     std::vector<item*> seed_inv = p.items_with([](const item& itm) { return itm.is_seed(); });
@@ -759,7 +759,7 @@ void zone_manager::cache_data() {
 
 void zone_manager::cache_vzones() {
     vzone_cache.clear();
-    auto vzones = get_map().get_vehicle_zones(g->get_levz());
+    auto vzones = get_map().get_vehicle_zones(get_avatar().abs_pos().z());
     std::ranges::for_each(vzones, [&](zone_data* elem) {
         if (elem == nullptr || !elem->get_enabled()) { return; }
 
@@ -854,7 +854,7 @@ const zone_data* zone_manager::get_zone_at(
             return &zone;
         }
     }
-    auto vzones = get_map().get_vehicle_zones(g->get_levz());
+    auto vzones = get_map().get_vehicle_zones(get_avatar().abs_pos().z());
     for (const zone_data* zone : vzones) {
         if (zone->has_inside(where) && zone->get_type() == type) { return zone; }
     }
@@ -1010,7 +1010,7 @@ const zone_data* zone_manager::get_bottom_zone(
 
         if (zone.has_inside(where)) { return &zone; }
     }
-    auto vzones = get_map().get_vehicle_zones(g->get_levz());
+    auto vzones = get_map().get_vehicle_zones(get_avatar().abs_pos().z());
     for (auto it = vzones.rbegin(); it != vzones.rend(); ++it) {
         const auto zone = *it;
         if (zone->get_faction() != fac) { continue; }
@@ -1030,7 +1030,7 @@ void zone_manager::create_vehicle_loot_zone(
     // create a vehicle loot zone
     new_zone.set_is_vehicle(true);
     auto nz = vehicle.loot_zones.emplace(mount_point, new_zone);
-    get_map().register_vehicle_zone(&vehicle, g->get_levz());
+    get_map().register_vehicle_zone(&vehicle, get_avatar().abs_pos().z());
     vehicle.zones_dirty = false;
     added_vzones.push_back(&nz->second);
     cache_vzones();
@@ -1208,7 +1208,7 @@ std::vector<zone_manager::ref_zone_data> zone_manager::get_zones(const faction_i
         }
     }
 
-    auto vzones = get_map().get_vehicle_zones(g->get_levz());
+    auto vzones = get_map().get_vehicle_zones(get_avatar().abs_pos().z());
 
     for (auto zone : vzones) {
         if (zone->get_faction() == fac) { zones.emplace_back(*zone); }
@@ -1227,7 +1227,7 @@ std::vector<zone_manager::ref_const_zone_data> zone_manager::get_zones(
         }
     }
 
-    auto vzones = get_map().get_vehicle_zones(g->get_levz());
+    auto vzones = get_map().get_vehicle_zones(get_avatar().abs_pos().z());
 
     for (auto zone : vzones) {
         if (zone->get_faction() == fac) { zones.emplace_back(*zone); }
@@ -1312,7 +1312,7 @@ void zone_data::deserialize(JsonIn& jsin) {
 }
 
 bool zone_manager::save_zones() {
-    const auto saved = g->get_active_world()->write_to_player_file(
+    const auto saved = get_active_world()->write_to_player_file(
         ".zones.json",
         [&](std::ostream& fout) {
             auto jsout = JsonOut(fout);
@@ -1327,7 +1327,7 @@ bool zone_manager::save_zones() {
 }
 
 void zone_manager::load_zones() {
-    g->get_active_world()->read_from_player_file(
+    get_active_world()->read_from_player_file(
         ".zones.json",
         [&](std::istream& fin) {
             JsonIn jsin(fin);
@@ -1363,7 +1363,7 @@ void zone_manager::revert_vzones() {
             zone.set_is_vehicle(true);
             vp->vehicle().loot_zones.emplace(vp->mount(), zone);
             vp->vehicle().zones_dirty = false;
-            here.register_vehicle_zone(&vp->vehicle(), g->get_levz());
+            here.register_vehicle_zone(&vp->vehicle(), get_avatar().abs_pos().z());
             cache_vzones();
         }
     }

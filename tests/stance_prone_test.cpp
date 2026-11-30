@@ -5,7 +5,6 @@
 #include "character.h"
 #include "creature.h"
 #include "dispersion.h"
-#include "game.h"
 #include "item.h"
 #include "map_helpers.h"
 #include "player_helpers.h"
@@ -19,8 +18,8 @@ static constexpr tripoint_bub_ms shooter_pos(60, 60, 0);
 
 TEST_CASE("prone_stance_movement_costs", "[stance][prone][movement]") {
     clear_all_state();
-    avatar& shooter = g->u;
-    g->place_player(shooter_pos);
+    avatar& shooter = get_avatar();
+    place_player_for_test(shooter_pos);
 
     GIVEN("character standing") {
         shooter.set_movement_mode(character_movemode::CMM_WALK);
@@ -95,8 +94,8 @@ TEST_CASE("prone_stance_movement_costs", "[stance][prone][movement]") {
 
 TEST_CASE("prone_stance_ranged_effects", "[stance][prone][ranged]") {
     clear_all_state();
-    avatar& shooter = g->u;
-    g->place_player(shooter_pos);
+    avatar& shooter = get_avatar();
+    place_player_for_test(shooter_pos);
     build_test_map(ter_id("t_dirt"));
 
     GIVEN("a rifle with bipod") {
