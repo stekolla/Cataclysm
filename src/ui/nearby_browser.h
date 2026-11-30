@@ -1,0 +1,30 @@
+#pragma once
+
+#include "game.h"
+
+#include <string>
+#include <vector>
+
+class map_item_stack;
+
+class game::nearby_browser_state {
+public:
+    bool allow_monster_look_fire = false;
+    auto show(game& session) -> void;
+
+private:
+    enum class menu_result : int {
+        CHANGE_TAB,
+        QUIT,
+        FIRE,
+    };
+
+    auto list_items(game& session, const std::vector<map_item_stack>& item_list) -> menu_result;
+    auto list_monsters(game& session, const std::vector<Creature*>& monster_list) -> menu_result;
+    auto draw_item_list_border(const catacurses::window& window, int height, bool bRadiusSort) const
+        -> void;
+
+    std::string item_filter;
+    std::string list_item_upvote;
+    std::string list_item_downvote;
+};

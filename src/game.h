@@ -108,7 +108,6 @@ class event_bus;
 class faction_manager;
 class kill_tracker;
 class map;
-class map_item_stack;
 class memorial_logger;
 class npc;
 class player;
@@ -919,20 +918,7 @@ private:
     vehicle* place_vehicle_nearby(
         const vproto_id& id, const point_abs_omt& origin, int min_distance, int max_distance,
         const std::vector<std::string>& omt_search_types = {}, bool notwater = false);
-    // V Menu Functions and helpers:
-    void list_items_monsters(); // Called when you invoke the `V`-menu
-
-    enum class vmenu_ret : int {
-        CHANGE_TAB,
-        QUIT,
-        FIRE, // Who knew, apparently you can do that in list_monsters
-    };
-
-    game::vmenu_ret list_items(const std::vector<map_item_stack>& item_list);
-    std::vector<map_item_stack> find_nearby_items(int iRadius);
-    void reset_item_list_state(const catacurses::window& window, int height, bool bRadiusSort);
-
-    game::vmenu_ret list_monsters(const std::vector<Creature*>& monster_list);
+    void list_items_monsters(); // Called when you invoke the nearby browser.
 
     /** Check for dangerous stuff at dest_loc, return false if the player decides
     not to step there */
@@ -1248,12 +1234,10 @@ private:
     catacurses::window w_terrain_ptr;
     catacurses::window w_minimap_ptr;
 
-    std::string sFilter; // a member so that it's remembered over time
-    std::string list_item_upvote;
-    std::string list_item_downvote;
+    class nearby_browser_state;
+    pimpl<nearby_browser_state> nearby_browser;
 
     bool safe_mode_warning_logged = false;
-    bool bVMonsterLookFire = false;
     character_id next_npc_id;
     std::list<shared_ptr_fast<npc>> active_npc;
     int next_mission_id = 0;
