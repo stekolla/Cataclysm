@@ -3994,13 +3994,13 @@ void game::mark_main_ui_adaptor_resize() const {
     if (ui) { ui->mark_resize(); }
 }
 
-game::draw_callback_t::draw_callback_t(const std::function<void()>& cb): cb(cb) {}
+game_ui::terrain_draw_callback::terrain_draw_callback(const std::function<void()>& cb): cb(cb) {}
 
-game::draw_callback_t::~draw_callback_t() {
+game_ui::terrain_draw_callback::~terrain_draw_callback() {
     if (added) { g->invalidate_main_ui_adaptor(); }
 }
 
-void game::draw_callback_t::operator()() {
+auto game_ui::terrain_draw_callback::operator()() -> void {
     if (cb) { cb(); }
 }
 
@@ -4012,6 +4012,13 @@ void game::add_draw_callback(const shared_ptr_fast<draw_callback_t>& cb) {
     draw_callbacks.emplace_back(cb);
     cb->added = true;
     invalidate_main_ui_adaptor();
+}
+
+auto game_ui::add_terrain_draw_callback(const std::function<void()>& cb)
+    -> shared_ptr_fast<terrain_draw_callback> {
+    auto callback = make_shared_fast<terrain_draw_callback>(cb);
+    g->add_draw_callback(callback);
+    return callback;
 }
 
 void game::draw(ui_adaptor& ui) {

@@ -19,6 +19,7 @@
 #include "point.h"
 #include "type_id.h"
 #include "ui/look_around.h"
+#include "ui/terrain_overlay.h"
 #include "ui/zone_editor.h"
 #include "zone_draw_options.h"
 
@@ -204,17 +205,7 @@ public:
     auto refresh_player_visibility_cache_if_needed(
         bool player_map_cache_current = false, bool skip_lightmap = false) -> void;
 
-    class draw_callback_t {
-    public:
-        draw_callback_t(const std::function<void()>& cb);
-        ~draw_callback_t();
-        void operator()();
-        friend class game;
-
-    private:
-        std::function<void()> cb;
-        bool added = false;
-    };
+    using draw_callback_t = game_ui::terrain_draw_callback;
     /* Add callback that would be called in `game::draw`. This can be used to
      * implement map overlays in game menus. If parameters of the callback changes
      * during its lifetime, `invaliate_main_ui_adaptor` has to be called for
@@ -583,7 +574,6 @@ public:
     /** Long description of (visible) things at tile. */
     void extended_description(const tripoint_bub_ms& p);
 
-    void draw_trail_to_square(const tripoint_rel_ms& t, bool bDrawX);
 
     /** Custom-filtered menu for inventory and nearby items and those that within specified radius
      */

@@ -36,6 +36,7 @@
 #include "type_id.h"
 #include "ui/look_around.h"
 #include "ui/nearby_browser_state.h"
+#include "ui/terrain_overlay.h"
 #include "ui_manager.h"
 #include "uistate.h"
 #include "units.h"
@@ -484,8 +485,9 @@ auto list_vehicles(const vehicle_list_t& vehicle_list) -> vehicle_menu_ret {
 
 } // namespace
 
-auto game::draw_trail_to_square(const tripoint_rel_ms& t, bool bDrawX) -> void {
-    ::draw_trail(u.bub_pos(), u.bub_pos() + t, bDrawX);
+auto game_ui::draw_trail_to_square(const tripoint_rel_ms& offset, bool draw_marker) -> void {
+    const auto origin = get_avatar().bub_pos();
+    draw_trail(origin, origin + offset, draw_marker);
 }
 
 auto nearby_browser_state::draw_item_list_border(
