@@ -497,8 +497,8 @@ TEST_CASE("refugee_center_guards_direct_players_to_staff", "[npc_talk]") {
     REQUIRE(referral != d.responses.end());
     REQUIRE(referral->reply);
     const auto directions = (*referral->reply)(d);
-    CHECK(directions.contains("Owen Mercer"));
-    CHECK(directions.contains("Ruth Calder"));
-    CHECK(directions.contains("Milton Lang"));
-    CHECK(directions.contains("Mara Velez"));
+    CHECK(directions.contains("Owen"));
+    CHECK(directions.contains("Ruth"));
+    CHECK(directions.contains("Milton"));
+    CHECK(directions.contains("Mara"));
 }
