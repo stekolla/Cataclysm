@@ -633,6 +633,8 @@ Gun mods can be defined like this:
 "magazine_adaptor": [ [ "223", [ "stanag30" ] ] ], // Optional. Array of [ammotype, [...magazines]] pairs. Overrides the weapon's compatible magazines for that ammo type.
 "mode_modifier": [ [ "AUTO", "auto", 5 ] ],       // Optional. Array of [mode_id, mode_name, burst_size, [...flags]?] arrays. Adds firing modes to the weapon. Optional flags array can include "MELEE", "REACH_ATTACK", etc.
 "damage_modifier": -1,         // Optional field increasing or decreasing base gun damage
+"gun_damage_conversion": { "from": "heat", "to": "electric" }, // Optional. Convert this damage type after gunmod damage modifiers but before ammunition is applied.
+"remove_gun_ammo_effects": [ "LASER", "INCENDIARY" ], // Optional. Remove these built-in gun effects, without removing effects from ammunition or other gunmods.
 "dispersion_modifier": 15,     // Optional field increasing or decreasing base gun dispersion
 "loudness_modifier": 4,        // Optional field increasing or decreasing base ammo loudness, measured in dB spl.
 "speed": 100,                  // Optional field increasing or decreasing base ammo speed in meters per second. Speed of sound is taken at 343 meters per second.

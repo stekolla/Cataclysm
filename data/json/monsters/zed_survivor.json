@@ -25,7 +25,8 @@
     "//": "Armor values match that of light survivor body armor.",
     "armor_bash": 8,
     "armor_cut": 13,
-    "armor_bullet": 18,
+    "armor_bullet": 16,
+    "armor_fire": 4,
     "armor_acid": 4,
     "vision_day": 50,
     "vision_night": 3,
@@ -55,7 +56,8 @@
     "//": "Armor values match that of survivor suit.",
     "armor_bash": 12,
     "armor_cut": 18,
-    "armor_bullet": 30,
+    "armor_bullet": 24,
+    "armor_fire": 7,
     "death_drops": "mon_zombie_survivor_elite_death_drops"
   }
 ]

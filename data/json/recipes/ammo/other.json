@@ -1,6 +1,21 @@
 [
   {
     "type": "recipe",
+    "result": "plasma",
+    "category": "CC_AMMO",
+    "subcategory": "CSC_AMMO_OTHER",
+    "skill_used": "cooking",
+    "skills_required": [ [ "electronics", 5 ], [ "fabrication", 5 ] ],
+    "difficulty": 7,
+    "time": "90 m",
+    "charges": 12,
+    "book_learn": [ [ "recipe_labchem", 7 ], [ "adv_chemistry", 7 ] ],
+    "qualities": [ { "id": "CHEM", "level": 3 }, { "id": "PRESSURIZATION", "level": 1 } ],
+    "tools": [ [ [ "electrolysis_kit", 800 ] ] ],
+    "components": [ [ [ "c_hydrogen_gas", 48 ] ], [ [ "canister_empty", 12 ] ] ]
+  },
+  {
+    "type": "recipe",
     "result": "pebble",
     "category": "CC_AMMO",
     "subcategory": "CSC_AMMO_OTHER",

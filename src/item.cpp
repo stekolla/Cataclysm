@@ -2212,9 +2212,9 @@ void item::gun_info(
         debugmsg("curammo is nullptr in item::gun_info()");
         return;
     }
-    damage_unit gun_du = gun_damage(false).damage_units.front();
-
-    gun_du.damage_multiplier *= ranged::str_draw_damage_modifier(*mod, viewer);
+    auto gun_du = mod->gun_damage(false).damage_units.front();
+    const auto draw_damage_multiplier = ranged::str_draw_damage_modifier(*mod, viewer);
+    gun_du.damage_multiplier *= draw_damage_multiplier;
 
     damage_unit thrown_du = damage_unit(DT_STAB, 0);
 
@@ -2268,6 +2268,7 @@ void item::gun_info(
         }
     }
     info.back().bNewLine = true;
+
     avatar& you = get_avatar();
     int base_gun_range = loaded_mod->gun_range(true); // Without player bonuses
     int max_gun_range = loaded_mod->gun_range(&you);  // Includes enchantment bonuses
@@ -2327,6 +2328,12 @@ void item::gun_info(
             }
         }
         info.back().bNewLine = true;
+        if (parts->test(iteminfo_parts::GUN_DAMAGEMULT_TOTAL) && skill.ident() != skill_throw) {
+            const auto direct_damage = static_cast<int>(
+                loaded_mod->gun_damage().total_damage() * draw_damage_multiplier);
+            info.emplace_back("GUN", _("Direct damage after multipliers: "), "", iteminfo::no_flags,
+                              direct_damage);
+        }
     }
 
     if (gun_du.res_mult != 1.0 || ammo_du.res_mult != 1.0) {
@@ -7370,7 +7377,19 @@ damage_instance item::gun_damage(bool with_ammo) const {
     if (!is_gun()) { return damage_instance(); }
     damage_instance ret = type->gun->damage;
 
-    for (const item* mod : gunmods()) { ret.add(mod->type->gunmod->damage); }
+    const auto mods = gunmods();
+    for (const auto* mod : mods) { ret.add(mod->type->gunmod->damage); }
+    for (const auto* mod : mods) {
+        const auto& conversion = mod->type->gunmod->gun_damage_conversion;
+        if (!conversion) { continue; }
+        const auto unit = std::ranges::find(ret.damage_units, conversion->from, &damage_unit::type);
+        if (unit != ret.damage_units.end()) {
+            auto converted = *unit;
+            converted.type = conversion->to;
+            ret.damage_units.erase(unit);
+            ret.add(converted);
+        }
+    }
 
     if (with_ammo && ammo_data()) { ret.add(ammo_data()->ammo->damage); }
 
@@ -7702,11 +7721,15 @@ std::set<ammo_effect_str_id> item::ammo_effects(bool with_ammo) const {
     if (!is_gun()) { return std::set<ammo_effect_str_id>(); }
 
     std::set<ammo_effect_str_id> res = type->gun->ammo_effects;
+    const auto mods = gunmods();
+    for (const auto* mod : mods) {
+        for (const auto& effect : mod->type->gunmod->remove_gun_ammo_effects) { res.erase(effect); }
+    }
     if (with_ammo && ammo_data()) {
         res.insert(ammo_data()->ammo->ammo_effects.begin(), ammo_data()->ammo->ammo_effects.end());
     }
 
-    for (const item* mod : gunmods()) {
+    for (const auto* mod : mods) {
         res.insert(mod->type->gunmod->ammo_effects.begin(), mod->type->gunmod->ammo_effects.end());
     }
 

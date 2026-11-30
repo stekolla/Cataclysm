@@ -335,6 +335,11 @@
     "//": "Stuns weaker creatures."
   },
   {
+    "id": "ELECTRIC_STUN",
+    "type": "ammo_effect",
+    "//": "Stuns weaker creatures only if the projectile deals electrical damage."
+  },
+  {
     "id": "BLINDS_EYES",
     "type": "ammo_effect",
     "//": "Blinds if hits eyes."

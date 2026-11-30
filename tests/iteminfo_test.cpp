@@ -738,7 +738,8 @@ TEST_CASE("ranged weapon attributes", "[item][iteminfo][weapon][ranged][gun]") {
             "<color_c_white>Ranged damage</color>: <color_c_yellow>18</color>"
             "<color_c_yellow>+0</color> = <color_c_yellow>18</color>\n"
             "Damage multiplier: <color_c_yellow>1.00</color>*<color_c_yellow>0.75</color> "
-            "= <color_c_yellow>0.75</color>\n");
+            "= <color_c_yellow>0.75</color>\n"
+            "Direct damage after multipliers: <color_c_yellow>13</color>\n");
     }
 
     SECTION("time to reload weapon") {

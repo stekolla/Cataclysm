@@ -386,7 +386,7 @@
       { "item": "m249", "prob": 1 },
       { "item": "m240", "prob": 1 },
       { "item": "m27iar", "prob": 1 },
-      { "item": "plasma_gun", "prob": 1 },
+      { "item": "plasma_gun", "prob": 1, "ammo-item": "plasma", "charges": [ 12, 18 ] },
       { "item": "m320", "prob": 5 },
       { "item": "m320_mod", "prob": 10 },
       { "item": "ugl_buttstock", "prob": 10 },

@@ -118,6 +118,7 @@ auto Creature::invalidate_mapbuffer_cache() const -> void {
 
 static const ammo_effect_str_id ammo_effect_APPLY_SAP("APPLY_SAP");
 static const ammo_effect_str_id ammo_effect_BEANBAG("BEANBAG");
+static const ammo_effect_str_id ammo_effect_ELECTRIC_STUN("ELECTRIC_STUN");
 static const ammo_effect_str_id ammo_effect_BLINDS_EYES("BLINDS_EYES");
 static const ammo_effect_str_id ammo_effect_BOUNCE("BOUNCE");
 static const ammo_effect_str_id ammo_effect_IGNITE("IGNITE");
@@ -742,9 +743,12 @@ void print_dmg_msg(
 
 namespace {
 
-auto get_stun_srength(const projectile& proj, creature_size size) -> int {
-    const int stun_strength =
-        proj.has_effect(ammo_effect_BEANBAG) ? 4
+auto get_stun_strength(const projectile& proj, creature_size size, bool dealt_electric_damage)
+    -> int {
+    const auto stun_strength =
+        (proj.has_effect(ammo_effect_BEANBAG)
+         || (dealt_electric_damage && proj.has_effect(ammo_effect_ELECTRIC_STUN)))
+            ? 4
         : proj.has_effect(ammo_effect_LARGE_BEANBAG)
             ? 16
             : 0;
@@ -1173,7 +1177,8 @@ void Creature::deal_projectile_attack(
         }
     }
 
-    const int stun_strength = get_stun_srength(proj, get_size()) - get_env_resist(bp_hit);
+    const auto stun_strength =
+        get_stun_strength(proj, get_size(), dealt_dam.type_damage(DT_ELECTRIC) > 0) - env_resist;
     if (stun_strength > 0) {
         add_effect(effect_stunned, 1_turns * rng(stun_strength / 2, stun_strength));
     }

@@ -471,7 +471,7 @@
     "weight": "183 g",
     "ammo_type": "plasma",
     "damage": { "damage_type": "heat", "amount": 40, "armor_penetration": 10 },
-    "range": 20,
+    "range": 10,
     "count": 25,
     "loudness": 60,
     "speed": 300,

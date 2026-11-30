@@ -301,6 +301,12 @@
   },
   {
     "type": "weapon_category",
+    "id": "LASER_WEAPONS",
+    "name": "Laser Weapons",
+    "//": "Optical weapons that support laser-specific modifications, subject to their available slots."
+  },
+  {
+    "type": "weapon_category",
     "id": "MAGNETIC",
     "name": "Magnetic Weapons",
     "//": "Weapon that propels payload via electromagnetism.  Changes firing sound."

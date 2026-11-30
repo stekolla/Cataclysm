@@ -6,16 +6,23 @@
 #include "coordinates.h"
 #include "creature.h"
 #include "dispersion.h"
+#include "effect.h"
+#include "explosion_queue.h"
 #include "fstream_utils.h"
 #include "game_constants.h"
+#include "gun_mode.h"
 #include "inventory.h"
 #include "item.h"
 #include "json.h"
 #include "map_helpers.h"
+#include "monster.h"
 #include "npc.h"
 #include "player.h"
 #include "player_helpers.h"
+#include "projectile.h"
 #include "ranged.h"
+#include "recipe.h"
+#include "rng.h"
 #include "state_helpers.h"
 #include "test_statistics.h"
 #include "translations.h"
@@ -24,6 +31,7 @@
 
 #include <algorithm>
 #include <array>
+#include <iostream>
 #include <list>
 #include <memory>
 #include <ostream>
@@ -201,6 +209,209 @@ static void assert_encumbrance(npc& shooter, int encumbrance) {
 }
 
 static constexpr tripoint_bub_ms shooter_pos(60, 60, 0);
+
+/// Verify that the installed conversion changes the actual shot, even with a heat-boosting emitter.
+TEST_CASE("electrolaser_converts_weapon_damage_and_effects", "[data][ranged][energy]") {
+    auto laser = item::spawn("laser_rifle");
+    const auto conversion = item::spawn("electrolaser_conversion");
+    const auto capacitor = item::spawn("high_density_capacitor");
+    const auto normal_damage = laser->gun_damage().total_damage();
+    const auto normal_range = laser->gun_range();
+    const auto normal_drain = laser->get_gun_ups_drain();
+    REQUIRE(laser->is_gunmod_compatible(*conversion).success());
+    laser->put_in(item::spawn("electrolaser_conversion"));
+    CHECK(laser->gun_damage().type_damage(DT_HEAT) == 0);
+    CHECK(laser->gun_damage().type_damage(DT_ELECTRIC) == Approx(normal_damage * 0.7));
+    CHECK(laser->gun_damage().get_armor_pen(DT_ELECTRIC) > 0);
+    CHECK(laser->gun_range() < normal_range);
+    CHECK(laser->get_gun_ups_drain() > normal_drain);
+    const auto effects = laser->ammo_effects();
+    CHECK(effects.contains(ammo_effect_str_id("ELECTRIC_STUN")));
+    CHECK_FALSE(effects.contains(ammo_effect_str_id("INCENDIARY")));
+    CHECK_FALSE(effects.contains(ammo_effect_str_id("LASER")));
+
+    REQUIRE(laser->is_gunmod_compatible(*capacitor).success());
+    laser->put_in(item::spawn("high_density_capacitor"));
+    CHECK(laser->gun_damage().type_damage(DT_HEAT) == 0);
+    CHECK(laser->gun_damage().type_damage(DT_ELECTRIC) == Approx((normal_damage + 10) * 0.7));
+
+    for (const auto* id : {"plasma_gun", "plasma_rifle", "emp_gun", "rebar_railgun"}) {
+        CAPTURE(id);
+        const auto other = item::spawn(id);
+        CHECK_FALSE(other->is_gunmod_compatible(*conversion).success());
+        CHECK_FALSE(other->is_gunmod_compatible(*capacitor).success());
+    }
+}
+
+/// Confirm the new recipe yields multiple usable cannon shots instead of gaseous fuel.
+TEST_CASE("solid_hydrogen_recipe_loads_the_plasma_cannon", "[data][ranged][energy]") {
+    const auto plasma = recipe_id("plasma");
+    REQUIRE(plasma.is_valid());
+    auto components = std::vector<detached_ptr<item>>{};
+    components.push_back(item::spawn("chemistry_set"));
+    components.push_back(item::spawn("hand_pump"));
+    auto power = item::spawn("electrolysis_kit");
+    power->put_in(item::spawn("battery_car"));
+    power->ammo_set(itype_id("battery"), 800);
+    components.push_back(std::move(power));
+    for (auto tank = 0; tank < 3; ++tank) {
+        auto gas = item::spawn("metal_tank_little");
+        gas->put_in(item::spawn("c_hydrogen_gas", calendar::turn, 16));
+        components.push_back(std::move(gas));
+    }
+    for (auto shell = 0; shell < 12; ++shell) {
+        components.push_back(item::spawn("canister_empty"));
+    }
+    auto supplies = inventory{};
+    for (const auto& component : components) { supplies.add_item(*component, false, false); }
+    CHECK(plasma->deduped_requirements()
+              .can_make_with_inventory(supplies, plasma->get_component_filter()));
+
+    auto result = plasma->create_result();
+    REQUIRE(result->typeId() == itype_id("plasma"));
+    auto cannon = item::spawn("plasma_gun");
+    cannon->ammo_set(result->typeId(), result->charges);
+    REQUIRE(cannon->ammo_remaining() >= 3 * cannon->ammo_required());
+    CHECK(cannon->gun_range() < item::spawn("laser_rifle")->gun_range());
+    CHECK(cannon->gun_damage().total_damage() == Approx(165));
+}
+
+/// Deliver the same converted shot to susceptible and electrically immune zombies; only the
+/// susceptible target should be stunned.
+TEST_CASE("electrolaser_stuns_only_when_electrical_damage_gets_through", "[ranged][energy]") {
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    clear_all_state();
+    rng_set_engine_seed(1);
+    auto shooter = standard_npc("Shooter", shooter_pos, {}, 5, 8, 8, 8, 8);
+    auto laser = item::spawn("laser_rifle");
+    laser->put_in(item::spawn("electrolaser_conversion"));
+    const auto immune = GENERATE(false, true);
+    const auto target_pos = shooter_pos + tripoint_rel_ms(4, 0, 0);
+    auto target = monster(mtype_id(immune ? "mon_zombie_electric" : "mon_zombie"), target_pos);
+    auto attack = dealt_projectile_attack{
+        .proj = projectile{},
+        .hit_critter = nullptr,
+        .dealt_dam = dealt_damage_instance{},
+        .end_point = target_pos,
+        .missed_by = 0.4,
+        .trajectory = {},
+        .suppress_damage_message = true,
+    };
+    attack.proj.speed = 1000;
+    attack.proj.impact = laser->gun_damage();
+    for (const auto& effect : laser->ammo_effects()) { attack.proj.add_effect(effect); }
+    target.deal_projectile_attack(&shooter, &*laser, attack);
+    CHECK((attack.dealt_dam.type_damage(DT_ELECTRIC) > 0) == !immune);
+    CHECK(target.has_effect(efftype_id("stunned")) == !immune);
+}
+
+/// Resolve the loaded weapons' impact effects next to a bystander to verify plasma retains
+/// collateral blast damage while the precision laser does not.
+TEST_CASE("plasma_impact_damages_adjacent_targets", "[ranged][energy]") {
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    clear_all_state();
+    rng_set_engine_seed(1);
+    auto shooter = standard_npc("Shooter", shooter_pos, {}, 5, 8, 8, 8, 8);
+    const auto impact = shooter_pos + tripoint_rel_ms(6, 0, 0);
+    const auto* weapon = GENERATE("plasma_rifle", "plasma_gun", "laser_rifle");
+    CAPTURE(weapon);
+    auto gun = item::spawn(weapon);
+    if (gun->ammo_required() > 0) { gun->ammo_set(itype_id("plasma")); }
+    auto& neighbor =
+        spawn_test_monster("mon_test_explosion_target", impact + tripoint_rel_ms(0, 1, 0));
+    const auto hp = neighbor.get_hp();
+    apply_ammo_effects(impact, gun->ammo_effects(), &shooter);
+    explosion_handler::get_explosion_queue().execute();
+    CHECK((neighbor.get_hp() < hp) == (gun->typeId() != itype_id("laser_rifle")));
+    clear_map();
+}
+
+/// Report repeatable accuracy and direct-hit logistics using loaded weapons and real armor.
+/// Run explicitly on each data revision; this measures balance rather than enforcing fixed numbers.
+TEST_CASE("energy_weapon_balance_benchmark", "[.][ranged][energy]") {
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    clear_all_state();
+    struct loadout {
+        const char* weapon;
+        const char* ammo = nullptr;
+    };
+    constexpr auto loadouts = std::array{
+        loadout{.weapon = "m4a1", .ammo = "223"},
+        loadout{.weapon = "m4a1", .ammo = "556"},
+        loadout{.weapon = "m107a1", .ammo = "50bmg"},
+        loadout{.weapon = "v29"},
+        loadout{.weapon = "laser_rifle"},
+        loadout{.weapon = "laser_cannon"},
+        loadout{.weapon = "plasma_rifle", .ammo = "plasma"},
+        loadout{.weapon = "plasma_gun", .ammo = "plasma"},
+        loadout{.weapon = "emp_gun"},
+    };
+    constexpr auto targets = std::array{
+        "mon_zombie",
+        "mon_zombie_survivor",
+        "mon_zombie_survivor_elite",
+        "mon_zombie_soldier",
+        "mon_zombie_soldier_blackops_1",
+        "mon_zombie_kevlar_0",
+        "mon_zombie_kevlar_1",
+        "mon_zombie_kevlar_2",
+        "mon_zombie_armored",
+        "mon_zombie_electric",
+        "mon_turret_medium",
+        "mon_secubot",
+        "mon_zombie_scorched",
+    };
+    std::cout << "\nweapon ammo range UPS/shot ammo/shot burst hit% (6/15/28 tiles, skill 5 then 10)\n";
+    for (const auto& loadout : loadouts) {
+        auto shooter = standard_npc("Shooter", shooter_pos, {}, 5, 8, 8, 8, 8);
+        auto weapon = item::spawn(loadout.weapon);
+        if (loadout.ammo) {
+            weapon->ammo_set(itype_id(loadout.ammo));
+            REQUIRE(weapon->ammo_remaining() > 0);
+        }
+        shooter.wield(std::move(weapon));
+        const auto& gun = shooter.primary_weapon();
+        const auto burst = gun.gun_get_mode(gun_mode_id("AUTO"));
+        std::cout << loadout.weapon << ' ' << (loadout.ammo ? loadout.ammo : "-") << ' '
+                  << gun.gun_range() << ' ' << gun.get_gun_ups_drain() << ' ' << gun.ammo_required()
+                  << ' ' << (burst ? burst.qty : 1);
+        for (const auto skill : {5, 10}) {
+            shooter.set_skill_level(skill_id("gun"), skill);
+            shooter.set_skill_level(gun.gun_skill(), skill);
+            const auto dispersion = get_dispersion(shooter, 300);
+            for (const auto range : {6, 15, 28}) {
+                if (range > gun.gun_range()) {
+                    std::cout << " -";
+                    continue;
+                }
+                rng_set_engine_seed(1);
+                auto hits = 0;
+                for (auto shot = 0; shot < 2000; ++shot) {
+                    if (projectile_attack_roll(dispersion, range, 0.5).missed_by
+                        < accuracy_grazing) {
+                        ++hits;
+                    }
+                }
+                std::cout << ' ' << hits / 20;
+            }
+        }
+        std::cout << " | direct damage/hits to defeat:";
+        for (const auto* id : targets) {
+            auto target = monster(mtype_id(id));
+            auto impact = gun.gun_damage();
+            target.absorb_hit(bodypart_id("torso"), impact);
+            auto damage = 0;
+            for (const auto& unit : impact) {
+                if (!target.is_immune_damage(unit.type)) {
+                    damage += std::max(0, static_cast<int>(unit.amount * unit.damage_multiplier));
+                }
+            }
+            std::cout << ' ' << damage << '/'
+                      << (damage ? std::to_string((target.get_hp() + damage - 1) / damage) : "-");
+        }
+        std::cout << '\n';
+    }
+}
 
 TEST_CASE("unskilled_shooter_accuracy", "[ranged][balance][slow]") {
     clear_all_state();

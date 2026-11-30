@@ -365,7 +365,10 @@ void Item_factory::finalize_pre(itype& obj) {
         }
     };
     if (obj.gun) { check_ammo_effects(obj.id, obj.gun->ammo_effects); }
-    if (obj.gunmod) { check_ammo_effects(obj.id, obj.gunmod->ammo_effects); }
+    if (obj.gunmod) {
+        check_ammo_effects(obj.id, obj.gunmod->ammo_effects);
+        check_ammo_effects(obj.id, obj.gunmod->remove_gun_ammo_effects);
+    }
 
     // Helper for ammo migration in following sections
     auto migrate_ammo_set = [&](std::set<ammotype>& ammoset) {
@@ -2442,6 +2445,19 @@ void Item_factory::load(islot_gunmod& slot, const JsonObject& jo, const std::str
     assign(jo, "consume_chance", slot.consume_chance);
     assign(jo, "consume_divisor", slot.consume_divisor);
     assign(jo, "ammo_effects", slot.ammo_effects, strict);
+    assign(jo, "remove_gun_ammo_effects", slot.remove_gun_ammo_effects, strict);
+    if (jo.has_member("gun_damage_conversion")) {
+        const auto conversion = jo.get_object("gun_damage_conversion");
+        const auto from = dt_by_name(conversion.get_string("from"));
+        const auto to = dt_by_name(conversion.get_string("to"));
+        if (from == DT_NULL || to == DT_NULL || from == to) {
+            conversion.throw_error("Expected two different damage types");
+        }
+        slot.gun_damage_conversion = islot_gunmod::damage_conversion{
+            .from = from,
+            .to = to,
+        };
+    }
     assign(jo, "ups_charges_multiplier", slot.ups_charges_multiplier);
     assign(jo, "ups_charges_modifier", slot.ups_charges_modifier);
     assign(jo, "ammo_to_fire_multiplier", slot.ammo_to_fire_multiplier);

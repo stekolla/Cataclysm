@@ -27,6 +27,7 @@ before editing.
 ## Change game content
 
 - [Check a gameplay change against the design principles](guides/design_document.md)
+- [Compare energy weapons and enemy resistance](design/energy_weapon_balance.md)
 - [Design factions and characters](design/faction_and_character_design.md) or [plan settlement roles](design/factions_and_settlements.md)
 - [Start a JSON or Lua mod](../mod/index.md)
 - [Design quests and NPC stories](design/quests_and_npc_stories.md)

@@ -651,6 +651,13 @@ struct islot_gunmod: common_ranged_data {
     std::map<gun_mode_id, gun_modifier_data> mode_modifier;
 
     std::set<ammo_effect_str_id> ammo_effects;
+    std::set<ammo_effect_str_id> remove_gun_ammo_effects;
+
+    struct damage_conversion {
+        damage_type from;
+        damage_type to;
+    };
+    std::optional<damage_conversion> gun_damage_conversion;
 
     /** Relative adjustment to base gun handling */
     int handling = 0;
