@@ -218,7 +218,7 @@
         "topic": "TALK_EVAC_MERCHANT_BEGGARS2"
       },
       {
-        "text": "Do you have any trade work for me?",
+        "text": "Do you have any work for me?",
         "topic": "TALK_MISSION_LIST",
         "condition": { "and": [ { "not": "has_no_available_mission" }, { "u_has_var": "met_owen_mercer", "value": "yes" } ] }
       },
