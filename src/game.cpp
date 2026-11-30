@@ -3984,6 +3984,8 @@ void game::invalidate_main_ui_adaptor() const {
     if (ui) { ui->invalidate_ui(); }
 }
 
+auto game_ui::invalidate_main_ui_adaptor() -> void { g->invalidate_main_ui_adaptor(); }
+
 void game::mark_main_ui_adaptor_resize() const {
     shared_ptr_fast<ui_adaptor> ui = main_ui_adaptor.lock();
     if (ui) { ui->mark_resize(); }

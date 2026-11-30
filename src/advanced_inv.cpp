@@ -12,8 +12,8 @@
 #include "debug.h"
 #include "enums.h"
 #include "examine_item_menu.h"
-#include "game.h"
 #include "game_constants.h"
+#include "game_ui.h"
 #include "ime.h"
 #include "input.h"
 #include "inventory.h"
@@ -123,7 +123,7 @@ advanced_inventory::~advanced_inventory() {
     save_settings(false);
     if (save_state->exit_code != exit_re_entry) { save_state->exit_code = exit_okay; }
     // Only refresh if we exited manually, otherwise we're going to be right back
-    if (exit) { g->u.check_item_encumbrance_flag(); }
+    if (exit) { get_avatar().check_item_encumbrance_flag(); }
 }
 
 void advanced_inventory::save_settings(bool only_panes) {
@@ -212,10 +212,10 @@ void advanced_inventory::print_items(const advanced_inventory_pane& pane, bool a
 
     // print inventory's current and total weight + volume
     if (pane.get_area() == AIM_INVENTORY || pane.get_area() == AIM_WORN) {
-        const double weight_carried = convert_weight(g->u.weight_carried());
-        const double weight_capacity = convert_weight(g->u.weight_capacity());
-        std::string volume_carried = format_volume(g->u.volume_carried());
-        std::string volume_capacity = format_volume(g->u.volume_capacity());
+        const double weight_carried = convert_weight(get_avatar().weight_carried());
+        const double weight_capacity = convert_weight(get_avatar().weight_capacity());
+        std::string volume_carried = format_volume(get_avatar().volume_carried());
+        std::string volume_capacity = format_volume(get_avatar().volume_capacity());
         // align right, so calculate formatted head length
         const std::string formatted_head = string_format(
             "%.1f/%.1f %s  %s/%s %s", weight_carried, weight_capacity, weight_units(),
@@ -224,8 +224,9 @@ void advanced_inventory::print_items(const advanced_inventory_pane& pane, bool a
         nc_color color = weight_carried > weight_capacity ? c_red : c_light_green;
         mvwprintz(window, point(hrightcol, 4), color, "%.1f", weight_carried);
         wprintz(window, c_light_gray, "/%.1f %s  ", weight_capacity, weight_units());
-        color =
-            g->u.volume_carried().value() > g->u.volume_capacity().value() ? c_red : c_light_green;
+        color = get_avatar().volume_carried().value() > get_avatar().volume_capacity().value()
+                  ? c_red
+                  : c_light_green;
         wprintz(window, color, volume_carried);
         wprintz(window, c_light_gray, "/%s %s", volume_capacity, volume_units_abbr());
     } else {
@@ -313,7 +314,7 @@ void advanced_inventory::print_items(const advanced_inventory_pane& pane, bool a
         std::string item_name;
         std::string stolen_string;
         bool stolen = false;
-        if (!it.is_owned_by(g->u, true)) {
+        if (!it.is_owned_by(get_avatar(), true)) {
             stolen_string = "<color_light_red>!</color>";
             stolen = true;
         }
@@ -749,7 +750,9 @@ bool advanced_inventory::move_all_items(bool nested_call) {
         // restore the pane to its former glory
         panes[src] = shadow;
         // make it auto loop back, if not already doing so
-        if (!g->u.activity && (!done || !get_option<bool>("CLOSE_ADV_INV"))) { do_return_entry(); }
+        if (!get_avatar().activity && (!done || !get_option<bool>("CLOSE_ADV_INV"))) {
+            do_return_entry();
+        }
         return true;
     }
 
@@ -805,8 +808,8 @@ bool advanced_inventory::move_all_items(bool nested_call) {
         drop_locations dropped_favorite;
 
         if (spane.get_area() == AIM_INVENTORY) {
-            for (size_t index = 0; index < g->u.inv_size(); ++index) {
-                const std::vector<item*>& stack = g->u.inv_const_stack(index);
+            for (size_t index = 0; index < get_avatar().inv_size(); ++index) {
+                const std::vector<item*>& stack = get_avatar().inv_const_stack(index);
                 item* const& it = stack.front();
 
                 if (!spane.is_filtered(*it)) {
@@ -825,11 +828,11 @@ bool advanced_inventory::move_all_items(bool nested_call) {
             }
         } else if (spane.get_area() == AIM_WORN) {
             // do this in reverse, to account for vector item removal messing with future indices
-            auto iter = g->u.worn.rbegin();
-            for (size_t idx = 0; idx < g->u.worn.size(); ++idx, ++iter) {
+            auto iter = get_avatar().worn.rbegin();
+            for (size_t idx = 0; idx < get_avatar().worn.size(); ++idx, ++iter) {
                 item& it = **iter;
 
-                if (!g->u.can_takeoff(it).success()) { continue; }
+                if (!get_avatar().can_takeoff(it).success()) { continue; }
 
                 if (!spane.is_filtered(it)) {
                     if (it.is_favorite) {
@@ -845,7 +848,7 @@ bool advanced_inventory::move_all_items(bool nested_call) {
             dropped = dropped_favorite;
         }
 
-        g->u.drop(dropped, g->u.bub_pos() + darea.off);
+        get_avatar().drop(dropped, get_avatar().bub_pos() + darea.off);
     } else {
         if (dpane.get_area() == AIM_WORN) {
             // TODO: Start ACT_WEAR in this case
@@ -903,14 +906,14 @@ bool advanced_inventory::move_all_items(bool nested_call) {
             if (dpane.get_area() == AIM_INVENTORY) {
                 std::vector<pickup::pick_drop_selection> targets =
                     pickup::optimize_pickup(target_items, quantities);
-                g->u.assign_activity(
+                get_avatar().assign_activity(
                     std::make_unique<player_activity>(std::make_unique<pickup_activity_actor>(
                         targets,
                         panes[src].in_vehicle()
                             ? std::nullopt
-                            : std::optional<tripoint_bub_ms>(g->u.bub_pos()))));
+                            : std::optional<tripoint_bub_ms>(get_avatar().bub_pos()))));
             } else {
-                g->u.assign_activity(
+                get_avatar().assign_activity(
                     std::make_unique<player_activity>(std::make_unique<move_items_activity_actor>(
                         target_items, quantities, dpane.in_vehicle(), relative_destination)));
             }
@@ -1015,7 +1018,7 @@ void advanced_inventory::redraw_sidebar() {
                 head, head_height - 1, +3, c_white,
                 _("Reset Filter On Close [<color_dark_gray>ON</color>|<color_light_green>OFF</color>]"));
         }
-        if (g->u.has_watch()) {
+        if (get_avatar().has_watch()) {
             const std::string time = to_string_time_of_day(calendar::turn);
             mvwprintz(head, point(2, 0), c_white, time);
         }
@@ -1079,16 +1082,16 @@ void advanced_inventory::start_activity(
     const bool by_charges = sitem->items.front()->count_by_charges();
 
     if (destarea == AIM_WORN) {
-        g->u.assign_activity(ACT_WEAR);
+        get_avatar().assign_activity(ACT_WEAR);
 
         if (by_charges) {
-            g->u.activity->targets.emplace_back(sitem->items.front());
-            g->u.activity->values.push_back(amount_to_move);
+            get_avatar().activity->targets.emplace_back(sitem->items.front());
+            get_avatar().activity->values.push_back(amount_to_move);
         } else {
             for (std::list<item*>::iterator it = sitem->items.begin();
                  amount_to_move > 0 && it != sitem->items.end(); ++it) {
-                g->u.activity->targets.emplace_back(*it);
-                g->u.activity->values.push_back(0);
+                get_avatar().activity->targets.emplace_back(*it);
+                get_avatar().activity->values.push_back(0);
                 --amount_to_move;
             }
         }
@@ -1111,15 +1114,16 @@ void advanced_inventory::start_activity(
         if (destarea == AIM_INVENTORY) {
             std::vector<pickup::pick_drop_selection> targets =
                 pickup::optimize_pickup(target_items, quantities);
-            g->u.assign_activity(
+            get_avatar().assign_activity(
                 std::make_unique<player_activity>(std::make_unique<pickup_activity_actor>(
                     targets,
-                    from_vehicle ? std::nullopt : std::optional<tripoint_bub_ms>(g->u.bub_pos()))));
+                    from_vehicle ? std::nullopt
+                                 : std::optional<tripoint_bub_ms>(get_avatar().bub_pos()))));
         } else {
             // Stash the destination
             const tripoint_rel_ms relative_destination = squares[destarea].off;
 
-            g->u.assign_activity(
+            get_avatar().assign_activity(
                 std::make_unique<player_activity>(std::make_unique<move_items_activity_actor>(
                     target_items, quantities, to_vehicle, relative_destination)));
         }
@@ -1166,17 +1170,17 @@ bool advanced_inventory::action_move_item(
         do_return_entry();
 
         if (destarea == AIM_WORN) {
-            g->u.assign_activity(ACT_WEAR);
+            get_avatar().assign_activity(ACT_WEAR);
 
-            g->u.activity->targets.emplace_back(sitem->items.front());
-            g->u.activity->values.push_back(amount_to_move);
+            get_avatar().activity->targets.emplace_back(sitem->items.front());
+            get_avatar().activity->values.push_back(amount_to_move);
         } else {
-            item* itm = &g->u.i_at(sitem->idx);
+            item* itm = &get_avatar().i_at(sitem->idx);
 
             drop_locations to_move = {drop_location(*itm, amount_to_move)};
-            g->u.assign_activity(std::make_unique<player_activity>(
-                std::make_unique<
-                    drop_activity_actor>(g->u, to_move, !to_vehicle, squares[destarea].off)));
+            get_avatar().assign_activity(
+                std::make_unique<player_activity>(std::make_unique<drop_activity_actor>(
+                    get_avatar(), to_move, !to_vehicle, squares[destarea].off)));
         }
         // exit so that the activity can be carried out
         exit = true;
@@ -1189,16 +1193,16 @@ bool advanced_inventory::action_move_item(
         // worn items are never stacked, so this should check out
         assert(sitem->items.size() == 1);
         item* itm = sitem->items.front();
-        ret_val<bool> takeoff_rv = g->u.can_takeoff(*itm);
+        ret_val<bool> takeoff_rv = get_avatar().can_takeoff(*itm);
         if (!takeoff_rv.success()) {
             add_msg(m_info, "%s", takeoff_rv.c_str());
         } else if (destarea == AIM_INVENTORY) {
-            g->u.takeoff(*itm);
+            get_avatar().takeoff(*itm);
         } else {
             drop_locations to_move = {drop_location(*itm, amount_to_move)};
-            g->u.assign_activity(std::make_unique<player_activity>(
-                std::make_unique<
-                    drop_activity_actor>(g->u, to_move, !to_vehicle, squares[destarea].off)));
+            get_avatar().assign_activity(
+                std::make_unique<player_activity>(std::make_unique<drop_activity_actor>(
+                    get_avatar(), to_move, !to_vehicle, squares[destarea].off)));
         }
         // exit so that the activity can be carried out
         exit = true;
@@ -1230,7 +1234,7 @@ void advanced_inventory::action_examine(
             spane.get_area() == AIM_INVENTORY
                 ? sitem->idx
                 : player::worn_position_to_index(sitem->idx);
-        item* loc = &g->u.i_at(idx);
+        item* loc = &get_avatar().i_at(idx);
         // Setup a "return to AIM" activity. If examining the item creates a new activity
         // (e.g. reading, reloading, activating), the new activity will be put on top of
         // "return to AIM". Once the new activity is finished, "return to AIM" comes back
@@ -1238,20 +1242,20 @@ void advanced_inventory::action_examine(
         // If examining the item did not create a new activity, we have to remove
         // "return to AIM".
         do_return_entry();
-        assert(g->u.has_activity(ACT_ADV_INVENTORY));
+        assert(get_avatar().has_activity(ACT_ADV_INVENTORY));
 
         examine_item_menu::run(
             *loc, info_startx, info_width,
             src == advanced_inventory::side::left
                 ? examine_item_menu::menu_pos_t::left
                 : examine_item_menu::menu_pos_t::right);
-        if (!g->u.has_activity(ACT_ADV_INVENTORY)) {
+        if (!get_avatar().has_activity(ACT_ADV_INVENTORY)) {
             exit = true;
         } else {
-            g->u.cancel_activity();
+            get_avatar().cancel_activity();
         }
         // Might have changed a stack (activated an item, repaired an item, etc.)
-        if (spane.get_area() == AIM_INVENTORY) { g->u.inv_restack(); }
+        if (spane.get_area() == AIM_INVENTORY) { get_avatar().inv_restack(); }
         recalc = true;
     } else {
         item& it = *sitem->items.front();
@@ -1279,7 +1283,7 @@ void advanced_inventory::action_examine(
 void advanced_inventory::display() {
     init();
 
-    g->u.inv_restack();
+    get_avatar().inv_restack();
 
     input_context ctxt{register_ctxt()};
 
@@ -1348,7 +1352,7 @@ void advanced_inventory::display() {
     }
 
     while (!exit) {
-        if (g->u.moves < 0) {
+        if (get_avatar().moves < 0) {
             do_return_entry();
             return;
         }
@@ -1358,7 +1362,7 @@ void advanced_inventory::display() {
 
         if (ui) {
             ui->invalidate_ui();
-            if (recalc) { g->invalidate_main_ui_adaptor(); }
+            if (recalc) { game_ui::invalidate_main_ui_adaptor(); }
             ui_manager::redraw_invalidated();
         }
 
@@ -1673,9 +1677,9 @@ bool advanced_inventory::query_charges(
     if (destarea == AIM_INVENTORY || destarea == AIM_WORN) {
         const units::mass unitweight = it.weight() / (by_charges ? it.charges : 1);
         const units::mass max_weight =
-            g->u.has_trait(trait_DEBUG_STORAGE)
+            get_avatar().has_trait(trait_DEBUG_STORAGE)
                 ? units::mass_max
-                : g->u.weight_capacity() * 4 - g->u.weight_carried();
+                : get_avatar().weight_capacity() * 4 - get_avatar().weight_carried();
         if (unitweight > 0_gram && unitweight * amount > max_weight) {
             const int weightmax = max_weight / unitweight;
             if (weightmax <= 0) {
@@ -1689,7 +1693,7 @@ bool advanced_inventory::query_charges(
     if (destarea == AIM_WORN) {
         const auto& id = sitem.items.front()->typeId();
         // how many slots are available for the item?
-        const int slots_available = MAX_WORN_PER_TYPE - g->u.amount_worn(id);
+        const int slots_available = MAX_WORN_PER_TYPE - get_avatar().amount_worn(id);
         // base the amount to equip on amount of slots available
         amount = std::min(slots_available, input_amount);
     }
@@ -1741,7 +1745,7 @@ void advanced_inventory::draw_minimap() {
     // get the center of the window
     tripoint_rel_ms pc = {getmaxx(minimap) / 2, getmaxy(minimap) / 2, 0};
     // draw the 3x3 tiles centered around player
-    get_map().draw(minimap, g->u.bub_pos());
+    get_map().draw(minimap, get_avatar().bub_pos());
     for (auto s : sides) {
         char sym = get_minimap_sym(s);
         if (sym == '\0') { continue; }
@@ -1767,7 +1771,7 @@ void advanced_inventory::draw_minimap() {
     }
 
     if (!invert_left || !invert_right) {
-        g->u.draw(minimap, g->u.bub_pos(), invert_left || invert_right);
+        get_avatar().draw(minimap, get_avatar().bub_pos(), invert_left || invert_right);
     }
 }
 
@@ -1808,8 +1812,8 @@ void advanced_inventory::swap_panes() {
 void advanced_inventory::do_return_entry() {
     // only save pane settings
     save_settings(true);
-    g->u.assign_activity(ACT_ADV_INVENTORY);
-    g->u.activity->auto_resume = true;
+    get_avatar().assign_activity(ACT_ADV_INVENTORY);
+    get_avatar().activity->auto_resume = true;
     save_state->exit_code = exit_re_entry;
 }
 

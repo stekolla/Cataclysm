@@ -2,6 +2,7 @@
 
 namespace game_ui {
 void init_ui();
+auto invalidate_main_ui_adaptor() -> void;
 } // namespace game_ui
 
 // defined in sdltiles.cpp

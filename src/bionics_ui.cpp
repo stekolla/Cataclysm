@@ -7,10 +7,11 @@
 #include "color.h"
 #include "enum_conversions.h"
 #include "flat_set.h"
-#include "game.h"
+#include "game_ui.h"
 #include "input.h"
 #include "inventory.h"
 #include "make_static.h"
+#include "map/map.h"
 #include "options.h"
 #include "output.h"
 #include "string_formatter.h"
@@ -20,6 +21,7 @@
 #include "ui_manager.h"
 #include "uistate.h"
 #include "units.h"
+#include "weather/weather.h"
 
 #include <algorithm> //std::min
 #include <array>
@@ -175,7 +177,9 @@ static void draw_bionics_titlebar(
             // TODO!: figure out tname so we don't need this, it's an infinite one
             const item& temp_fuel = *item::spawn_temporary(fuel);
             if (temp_fuel.has_flag(json_flag_PERPETUAL)) {
-                if (fuel == itype_id("sunlight") && !g->is_in_sunlight(who->bub_pos())) {
+                if (fuel == itype_id("sunlight")
+                    && !weather::is_in_sunlight(
+                        get_player_map(), who->bub_pos(), get_weather().weather_id)) {
                     continue;
                 }
                 fuel_string += colorize(temp_fuel.tname(), c_green) + " ";
@@ -799,7 +803,7 @@ void show_bionics_ui(Character& who) {
                 tmp = bio_list[cursor];
                 if (!tmp->info().fuel_opts.empty() || tmp->info().is_remote_fueled) {
                     tmp->toggle_safe_fuel_mod();
-                    g->invalidate_main_ui_adaptor();
+                    game_ui::invalidate_main_ui_adaptor();
                 } else {
                     popup(_("You can't toggle fuel saving mode on a non-fueled CBM."));
                 }
@@ -810,7 +814,7 @@ void show_bionics_ui(Character& who) {
                 tmp = bio_list[cursor];
                 if (!tmp->info().fuel_opts.empty() || tmp->info().is_remote_fueled) {
                     tmp->toggle_auto_start_mod();
-                    g->invalidate_main_ui_adaptor();
+                    game_ui::invalidate_main_ui_adaptor();
                 } else {
                     popup(_("You can't toggle auto start mode on a non-fueled CBM."));
                 }
@@ -872,7 +876,7 @@ void show_bionics_ui(Character& who) {
                     }
                     hide = false;
                     ui.mark_resize();
-                    g->invalidate_main_ui_adaptor();
+                    game_ui::invalidate_main_ui_adaptor();
                     if (who.moves < 0) { return; }
                     continue;
                 } else {
