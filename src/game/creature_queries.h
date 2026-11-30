@@ -2,11 +2,16 @@
 
 #include "memory_fast.h"
 
+#include <cstddef>
 #include <functional>
 #include <vector>
 
 class Creature;
+class game;
 class npc;
+
+/// Count creatures in the specified game.
+auto num_creatures(const game& session) -> std::size_t;
 
 /// Query living creatures or NPCs in the active game.
 auto get_creatures_if(const std::function<bool(const Creature&)>& pred) -> std::vector<Creature*>;

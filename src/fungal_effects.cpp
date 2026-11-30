@@ -6,7 +6,10 @@
 #include "creature.h"
 #include "debug.h"
 #include "enums.h"
-#include "game.h"
+#include "game/creature_lookup.h"
+#include "game/creature_placement.h"
+#include "game/creature_queries.h"
+#include "game/session_avatar.h"
 #include "item.h"
 #include "item_stack.h"
 #include "map/field_type.h"
@@ -62,9 +65,10 @@ static const std::string flag_YOUNG("YOUNG");
 fungal_effects::fungal_effects(game& g, map& mp): gm(g), m(mp) {}
 
 void fungal_effects::fungalize(const tripoint_bub_ms& p, Creature* origin, double spore_chance) {
-    if (monster* const mon_ptr = g->critter_at<monster>(p)) {
+    auto& viewer = get_session_avatar(gm);
+    if (auto* const mon_ptr = critter_at<monster>(p)) {
         monster& critter = *mon_ptr;
-        if (gm.u.sees(p) && !critter.type->in_species(FUNGUS)) {
+        if (viewer.sees(p) && !critter.type->in_species(FUNGUS)) {
             add_msg(_("The %s is covered in tiny spores!"), critter.name());
         }
         if (!critter.make_fungus()) {
@@ -72,9 +76,9 @@ void fungal_effects::fungalize(const tripoint_bub_ms& p, Creature* origin, doubl
             critter.add_effect(effect_stunned, rng(1_turns, 3_turns));
             critter.apply_damage(origin, bodypart_id("torso"), rng(25, 50));
         }
-    } else if (gm.u.bub_pos() == p && gm.u.get_effect_int(effect_fungus) < 3) {
+    } else if (viewer.bub_pos() == p && viewer.get_effect_int(effect_fungus) < 3) {
         // TODO: Make this accept NPCs when they understand fungals
-        player& pl = gm.u;
+        auto& pl = viewer;
         ///\EFFECT_DEX increases chance of knocking fungal spores away with your TAIL_CATTLE
         ///\EFFECT_MELEE increases chance of knocking fungal sports away with your TAIL_CATTLE
         if (pl.has_trait(trait_TAIL_CATTLE)
@@ -98,14 +102,14 @@ void fungal_effects::fungalize(const tripoint_bub_ms& p, Creature* origin, doubl
         hit |= one_in(4)
             && pl.add_env_effect(effect_spores, body_part_leg_r, 3, 9_minutes, body_part_leg_r);
         if (hit) { add_msg(m_warning, _("You're covered in tiny spores!")); }
-    } else if (static_cast<int>(gm.num_creatures()) < fungal_opt.spore_creatures_threshold
+    } else if (static_cast<int>(num_creatures(gm)) < fungal_opt.spore_creatures_threshold
                && x_in_y(spore_chance, 1.0)) { // Spawn a spore
-        if (monster* const spore = gm.place_critter_at(mon_spore, p)) {
+        if (auto* const spore = place_critter_at(gm, mon_spore, p)) {
             monster* origin_mon = dynamic_cast<monster*>(origin);
             if (origin_mon != nullptr) {
                 spore->make_ally(*origin_mon);
             } else if (origin != nullptr && origin->is_player()
-                       && gm.u.has_trait(trait_THRESH_MYCUS)) {
+                       && viewer.has_trait(trait_THRESH_MYCUS)) {
                 spore->friendly = 1000;
             }
         }
@@ -182,7 +186,8 @@ void fungal_effects::spread_fungus_one_tile(const tripoint_bub_ms& p, const int 
             if (m.get_field_intensity(p, fd_fungal_haze) != 0) {
                 if (x_in_y(growth * 10, 800)) { // young trees are vulnerable
                     m.ter_set(p, t_fungus);
-                    if (gm.place_critter_at(mon_fungal_blossom, p) && gm.u.sees(p)) {
+                    if (place_critter_at(gm, mon_fungal_blossom, p)
+                        && get_session_avatar(gm).sees(p)) {
                         add_msg(m_warning, _("The young tree blooms forth into a fungal blossom!"));
                     }
                 } else if (x_in_y(growth * 10, 400)) {
@@ -198,7 +203,8 @@ void fungal_effects::spread_fungus_one_tile(const tripoint_bub_ms& p, const int 
             if (m.get_field_intensity(p, fd_fungal_haze) != 0) {
                 if (x_in_y(growth * 10, 100)) {
                     m.ter_set(p, t_fungus);
-                    if (gm.place_critter_at(mon_fungal_blossom, p) && gm.u.sees(p)) {
+                    if (place_critter_at(gm, mon_fungal_blossom, p)
+                        && get_session_avatar(gm).sees(p)) {
                         add_msg(m_warning, _("The tree blooms forth into a fungal blossom!"));
                     }
                 } else if (x_in_y(growth * 10, 600)) {

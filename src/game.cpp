@@ -64,10 +64,12 @@
 #include "fstream_utils.h"
 #include "game/active_world.h"
 #include "game/creature_lookup.h"
+#include "game/creature_placement.h"
 #include "game/creature_queries.h"
 #include "game/current_dimension.h"
 #include "game/player_visibility.h"
 #include "game/savegame_format.h"
+#include "game/session_avatar.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "game_ui.h"
@@ -6592,6 +6594,11 @@ monster* game::place_critter_at(const mtype_id& id, const tripoint_bub_ms& p) {
     return place_critter_around(id, p, 0);
 }
 
+auto place_critter_at(game& session, const mtype_id& id, const tripoint_bub_ms& pos)
+    -> monster* { // *NOPAD*
+    return session.place_critter_at(id, pos);
+}
+
 monster* game::place_critter_at(const shared_ptr_fast<monster>& mon, const tripoint_bub_ms& p) {
     return place_critter_around(mon, p, 0);
 }
@@ -6654,6 +6661,10 @@ monster* game::place_critter_within(
     mon->spawn(*where);
     return mon->get_mapbuffer().creature_tracker().add(mon) ? mon.get() : nullptr;
 }
+
+auto num_creatures(const game& session) -> std::size_t { return session.num_creatures(); }
+
+auto get_session_avatar(game& session) -> avatar& { return session.u; } // *NOPAD*
 
 size_t game::num_creatures() const {
     return critter_tracker->size() + active_npc.size() + 1; // 1 == g->u
