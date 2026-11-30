@@ -7,7 +7,7 @@
 #include "enums.h"
 #include "event.h"
 #include "event_bus.h"
-#include "game.h"
+#include "game/creature_lookup.h"
 #include "map/map.h"
 #include "messages.h"
 #include "player.h"
@@ -57,14 +57,14 @@ bool teleport::teleport(
         }
         critter.apply_damage(nullptr, bodypart_id("torso"), 9999);
         if (c_is_u) {
-            g->events()
+            get_event_bus()
                 .send<event_type::teleports_into_wall>(p->getID(), here.obstacle_name(new_pos));
             add_msg(m_bad, _("You die after teleporting into a solid."));
         }
         critter.check_dead_state();
     }
     // handles telefragging other creatures
-    if (Creature* const poor_soul = g->critter_at<Creature>(new_pos)) {
+    if (Creature* const poor_soul = critter_at(new_pos)) {
         player* const poor_player = dynamic_cast<player*>(poor_soul);
         if (safe) {
             if (c_is_u) { add_msg(m_bad, _("You cannot teleport safely.")); }
@@ -86,9 +86,10 @@ bool teleport::teleport(
                     _("You teleport into %s, and they explode into thousands of fragments."),
                     _("<npcname> teleports into %s, and they explode into thousands of fragments."),
                     poor_soul->disp_name());
-                g->events().send<event_type::telefrags_creature>(p->getID(), poor_soul->get_name());
+                get_event_bus()
+                    .send<event_type::telefrags_creature>(p->getID(), poor_soul->get_name());
             } else {
-                if (g->u.sees(*poor_soul)) {
+                if (get_avatar().sees(*poor_soul)) {
                     add_msg(m_good, _("%1$s teleports into %2$s, killing them!"),
                             critter.disp_name(), poor_soul->disp_name());
                 }
