@@ -671,6 +671,8 @@ public:
     bool check_zone(const zone_type_id& type, const tripoint_bub_ms& where) const;
     /** Checks whether or not there is a zone of particular type nearby */
     bool check_near_zone(const zone_type_id& type, const tripoint_bub_ms& where) const;
+    auto is_zone_overlay_enabled() const -> bool;
+    auto toggle_zone_overlay() -> void;
     bool is_zones_manager_open() const;
     bool is_zone_submap_grid_overlay_enabled() const;
     void zones_manager();
@@ -1180,7 +1182,6 @@ public:
 
     bool debug_pathfinding = false; // show NPC pathfinding on overmap ui
     bool debug_submap_grid_overlay = false;
-    bool show_zone_overlay = false;
 
     /* tile overlays */
     // Toggle all other overlays off and flip the given overlay on/off.
@@ -1258,10 +1259,8 @@ private:
     bool processing_npcs_ = false;
     /** Is this the first redraw since waiting (sleeping or activity) started */
     bool first_redraw_since_waiting_started = true;
-    /** Is Zone manager open or not - changes graphics of some zone tiles */
-    bool zones_manager_open = false;
-    /** Zone manager toggle for submap grid overlay (only active while the UI is open) */
-    bool zone_submap_grid_overlay = false;
+    class zone_editor_state;
+    pimpl<zone_editor_state> zone_editor_ui;
 
 
     int user_action_counter = 0; // Times the user has input an action

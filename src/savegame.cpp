@@ -35,6 +35,7 @@
 #include "stats_tracker.h"
 #include "string_id.h"
 #include "translations.h"
+#include "ui/zone_editor.h"
 #include "ui_manager.h"
 #include "weather/weather.h"
 #include "world_type.h"
@@ -96,7 +97,7 @@ void game::serialize(std::ostream& fout) {
     json.member("run_mode", static_cast<int>(safe_mode));
     json.member("manual_combat_mode", manual_combat_mode);
     json.member("mostseen", mostseen);
-    json.member("show_zone_overlay", show_zone_overlay);
+    json.member("show_zone_overlay", zone_editor_ui->overlay_enabled);
     // current map coordinates
     auto pos_sm = player_reality_bubble_origin();
     const auto pos_decomp = project_remain<coords::om>(pos_sm);
@@ -222,7 +223,7 @@ auto game::unserialize(std::istream& fin) -> bool {
         data.read("auto_travel_mode", auto_travel_mode);
         data.read("run_mode", tmprun);
         data.read("mostseen", mostseen);
-        data.read("show_zone_overlay", show_zone_overlay);
+        data.read("show_zone_overlay", zone_editor_ui->overlay_enabled);
         data.read("levx", lev.x);
         data.read("levy", lev.y);
         data.read("levz", lev.z);

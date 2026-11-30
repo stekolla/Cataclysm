@@ -3015,7 +3015,7 @@ bool game::handle_action() {
                 break;
 
             case ACTION_TOGGLE_ZONE_OVERLAY:
-                g->show_zone_overlay = !g->show_zone_overlay;
+                g->toggle_zone_overlay();
                 break;
 
             case ACTION_TOGGLE_HOUR_TIMER:

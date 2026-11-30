@@ -2930,7 +2930,7 @@ void cata_tiles::draw(
 
     const bool iso_mode = tile_iso;
 
-    const bool show_zones_overlay = g->show_zone_overlay && !iso_mode;
+    const bool show_zones_overlay = g->is_zone_overlay_enabled() && !iso_mode;
 
     struct zone_render_data {
         std::unordered_set<point_bub_ms> tiles;
