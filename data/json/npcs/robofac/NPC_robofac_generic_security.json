@@ -69,11 +69,19 @@
   {
     "id": "TALK_HUB_SECURITY",
     "type": "talk_topic",
-    "dynamic_line": [ "Keep it civil, merc.", "Just on watch, move along.", { "u_male": [ "Sir." ], "no": [ "Ma'am" ] } ],
+    "dynamic_line": [
+      "I'm on watch. Please keep the passage clear.",
+      "Everything all right?",
+      "If you're looking for someone, reception can point you in the right direction."
+    ],
     "responses": [
       {
-        "text": "Where can I ask about access?",
-        "reply": "Reception is beside the elevator on the administration level. Talk to Walsh in the security office if it's a clearance question."
+        "text": "Who handles access?",
+        "reply": "Rachel at reception can help with directions. If it's an actual security issue, speak to Lieutenant Walsh on administration."
+      },
+      {
+        "text": "What are you guarding?",
+        "reply": "The public passages and access to the work areas. Don't go through restricted doors, and speak to the researcher before handling anything in a lab."
       },
       { "text": "I'll leave you to it.", "topic": "TALK_DONE" }
     ]

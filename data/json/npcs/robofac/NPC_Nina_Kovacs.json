@@ -14,17 +14,34 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_NINA_KOVACS",
-    "dynamic_line": "You can set your bag on the floor. The clear part of the bench is clear on purpose.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello. Are you here about a sample?",
+      "no": "Nina Kovacs. If you've brought a sample, please don't open it. Who asked you to collect it?"
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
-        "text": "What are you working on?",
-        "reply": "Preparing the next set of samples. Leah asks what happened before she got the results. I like that about her. Some people seem to think samples arrive labeled and ready to read."
+        "text": "What do you do in the lab?",
+        "reply": "Prepare samples, record their condition, run the equipment for the researchers. When they compare measurements, somebody needs to be sure the preparation was the same. Usually that's me."
       },
       {
-        "text": "What do you do between runs?",
-        "reply": "Word puzzles. At least if a puzzle has two equally good answers I can blame the person who wrote it."
+        "text": "What makes alien specimens difficult to work with?",
+        "reply": "We're often not sure what will happen if we change the temperature or expose them to something. A procedure that works perfectly well for one sample may not be appropriate for another. Patrick and I discuss how to handle it before we do anything."
       },
-      { "text": "I'll leave your bench alone.", "topic": "TALK_DONE" }
+      {
+        "text": "Did the blob samples help?",
+        "reply": "Having separate samples means we can compare them. Elias has been very particular about recording how each responds. Leah and I are keeping the notes together so the comparison can actually be repeated.",
+        "condition": { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "Do you work with all the xenoscience teams?",
+        "reply": "Most of them, yes. Rao and Okafor need quite different preparations. It's interesting, but I would appreciate it if everyone could agree on a labeling scheme."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

@@ -14,127 +14,60 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD",
-    "dynamic_line": "Helena Ward. I run the cybernetics clinic. If you're here about an implant, we can talk about what it does before we talk about surgery.",
+    "dynamic_line": {
+      "npc_has_var": "hub_introduced",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello. What can I do for you today?",
+      "no": "Helena Ward. I run the cybernetics clinic. Before we start, are you here because you want an implant, or because you're having trouble with one? Either way, we can talk it through."
+    },
     "responses": [
-      { "text": "What did you do before the Cataclysm?", "topic": "TALK_HUB_WARD_BACKGROUND" },
-      { "text": "How do implants and surgery work?", "topic": "TALK_HUB_WARD_INFO" },
+      { "text": "I don't know much about cybernetics.", "topic": "TALK_HUB_WARD_INFO" },
+      { "text": "What are you learning from the other research teams?", "topic": "TALK_HUB_WARD_BACKGROUND" },
       {
-        "text": "Who handles implant supplies?",
-        "reply": "Rebecca Stein, in the supply room south of here. I make the decisions about surgery, not what goes on her shelves."
+        "text": "Can you explain the Hub's new implants?",
+        "topic": "TALK_HUB_WARD_MODULES",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_BLOB", "completed": true },
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_MIGO", "completed": true },
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH", "completed": true },
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_LEECH", "completed": true },
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY", "completed": true }
+          ]
+        }
       },
-      { "text": "What research work do you have?", "topic": "TALK_HUB_WARD_RESEARCH" },
+      { "text": "What research work do you need done?", "topic": "TALK_HUB_WARD_RESEARCH" },
+      {
+        "text": "I'd like to discuss a procedure.",
+        "topic": "TALK_HUB_WARD_SURGERY",
+        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true }
+      },
       {
         "text": "I have an assignment to report on.",
         "topic": "TALK_MISSION_LIST_ASSIGNED",
         "condition": { "not": "has_no_assigned_mission" }
       },
       {
-        "text": "Tell me about Hub cybernetics.",
-        "topic": "TALK_HUB_WARD_MODULES",
-        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true }
+        "text": "Who sells the implants?",
+        "reply": "Rebecca Stein, in the supply room south of here. She handles the stock. I'll discuss whether a module is compatible with you, and what the procedure involves."
       },
-      {
-        "text": "I'd like to discuss a procedure.",
-        "topic": "TALK_HUB_WARD_SURGERY",
-        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true }
-      },
-      { "text": "Goodbye.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_BACKGROUND",
-    "dynamic_line": "I started fitting sensory and mobility implants at a civilian clinic. Then I worked on neural interfaces for restricted programs. People knew what a CBM was, but most couldn't afford the unit, let alone the surgery. A device can work perfectly on the bench and still fail in a patient. That was my job to understand.",
-    "responses": [ { "text": "Back to the clinic.", "topic": "TALK_HUB_WARD" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_INFO",
-    "dynamic_line": "Commercial modules include medical aids and work tools. Advanced models came from military and industrial programs. Experimental models were usually classified; some did things that sound impossible now. Storage implants hold energy, and generators or external charging supply it. Check a device's requirements before relying on it. Installation needs a sterile, compatible module and space in the body. Removing one is another operation. Even with a specialist, failure can mean injury, a lost module or a faulty implant. I'll show you the risk and price before you agree.",
-    "responses": [ { "text": "Back to the clinic.", "topic": "TALK_HUB_WARD" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_SURGERY",
-    "dynamic_line": "I can install suitable modules you've brought from anywhere, or remove a working or faulty implant. Stein sells hardware; I charge for the procedure.",
-    "responses": [
-      { "text": "Show me what you can install.", "topic": "TALK_HUB_WARD_SURGERY", "effect": "bionic_install" },
-      { "text": "Show me what you can remove.", "topic": "TALK_HUB_WARD_SURGERY", "effect": "bionic_remove" },
-      { "text": "Back to the clinic.", "topic": "TALK_HUB_WARD" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_MODULES",
-    "dynamic_line": "I can explain how the finished Hub modules work. Rebecca Stein handles inventory in the clinic supply room to the south.",
-    "responses": [
-      {
-        "text": "Explain the Adaptive Subdermal Matrix.",
-        "topic": "TALK_HUB_WARD_ADAPTIVE",
-        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_BLOB", "completed": true }
-      },
-      {
-        "text": "Explain Neural Overdrive.",
-        "topic": "TALK_HUB_WARD_OVERDRIVE",
-        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_MIGO", "completed": true }
-      },
-      {
-        "text": "Explain the Regenerative Tissue Matrix.",
-        "topic": "TALK_HUB_WARD_REGENERATIVE",
-        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH", "completed": true }
-      },
-      {
-        "text": "Explain the Bioelectric Accumulator.",
-        "topic": "TALK_HUB_WARD_ACCUMULATOR",
-        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_LEECH", "completed": true }
-      },
-      {
-        "text": "Explain the Gravitic Repulsor.",
-        "topic": "TALK_HUB_WARD_REPULSOR",
-        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY", "completed": true }
-      },
-      { "text": "Back to the clinic.", "topic": "TALK_HUB_WARD" },
-      { "text": "Goodbye.", "topic": "TALK_DONE" }
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ],
-    "allow_back": true
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_ADAPTIVE",
-    "dynamic_line": "Switch it on before a fight. It hardens immediately under the skin, even where you aren't wearing armor. It draws twelve kilojoules per second. It won't keep out a gas or protect you from heat or shock.",
-    "responses": [ { "text": "Back to Hub cybernetics.", "topic": "TALK_HUB_WARD_MODULES" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_OVERDRIVE",
-    "dynamic_line": "Switch it on when you need time to move, reload or get a shot off. It makes you faster; it doesn't improve your aim. At eighteen kilojoules per second, you'll want to switch it off when you've made enough room.",
-    "responses": [ { "text": "Back to Hub cybernetics.", "topic": "TALK_HUB_WARD_MODULES" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_REGENERATIVE",
-    "dynamic_line": "Turn it on when you can't stop for treatment. It repairs injured tissue quickly, spending eight kilojoules and twelve kilocalories per injured part each second. It stops when the eligible wounds close or it runs out of resources. It won't set a broken limb, stop bleeding, or treat an infection.",
-    "responses": [ { "text": "Back to Hub cybernetics.", "topic": "TALK_HUB_WARD_MODULES" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_ACCUMULATOR",
-    "dynamic_line": "There's no switch. It adds six hundred kilojoules of storage and diverts incoming shocks, even if your reserves are full. Direct shocks from hostile creatures can charge it. Ambient electricity can't, and it's not an EMP shield.",
-    "responses": [ { "text": "Back to Hub cybernetics.", "topic": "TALK_HUB_WARD_MODULES" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_REPULSOR",
-    "dynamic_line": "Activate it and choose a visible creature within eight tiles. It pushes that creature away from you. Larger targets don't travel as far, and they can hit whatever is behind them. Each discharge costs sixty-five kilojoules. Canceling the selection costs nothing.",
-    "responses": [ { "text": "Back to Hub cybernetics.", "topic": "TALK_HUB_WARD_MODULES" } ]
+    "speaker_effect": {
+      "condition": { "not": { "npc_has_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+      "effect": { "npc_add_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" }
+    }
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_RESEARCH",
-    "dynamic_line": "First we need to restore the clinic and recover the specifications we lost. Once we have the equipment and Cohen's results, there are several ways we can put that work to use.",
+    "allow_back": true,
+    "dynamic_line": "There are things we need before I can safely operate, and separate projects that may become possible once we have the equipment and research. Which would you like to discuss?",
     "responses": [
       {
-        "text": "What will it take to reopen the clinic?",
+        "text": "What do you need to reopen the clinic?",
         "topic": "TALK_HUB_WARD_SURGERY_OFFER",
         "condition": {
           "and": [
@@ -144,7 +77,7 @@
         }
       },
       {
-        "text": "What do you need for advanced implants?",
+        "text": "What would let you work with advanced implants?",
         "topic": "TALK_HUB_WARD_ADVANCED_OFFER",
         "condition": {
           "and": [
@@ -155,7 +88,7 @@
         }
       },
       {
-        "text": "What about the classified implants?",
+        "text": "Can you work with experimental implants?",
         "topic": "TALK_HUB_WARD_EXPERIMENTAL_OFFER",
         "condition": {
           "and": [
@@ -166,7 +99,7 @@
         }
       },
       {
-        "text": "Can you use Mercer's findings on the blob?",
+        "text": "Can you use Mercer's findings?",
         "topic": "TALK_HUB_WARD_BLOB_OFFER",
         "condition": {
           "and": [
@@ -178,7 +111,7 @@
         }
       },
       {
-        "text": "What can you do with Voss's mi-go work?",
+        "text": "Can you use Voss's findings?",
         "topic": "TALK_HUB_WARD_MIGO_OFFER",
         "condition": {
           "and": [
@@ -190,7 +123,7 @@
         }
       },
       {
-        "text": "Can you reproduce the regeneration Okafor observed?",
+        "text": "What about Okafor's regeneration work?",
         "topic": "TALK_HUB_WARD_SHOGGOTH_OFFER",
         "condition": {
           "and": [
@@ -202,7 +135,7 @@
         }
       },
       {
-        "text": "Could Rao's leech research improve power storage?",
+        "text": "Can Rao's work help with power storage?",
         "topic": "TALK_HUB_WARD_LEECH_OFFER",
         "condition": {
           "and": [
@@ -214,7 +147,7 @@
         }
       },
       {
-        "text": "Can you build anything from the physics lab findings?",
+        "text": "What can you do with the physics research?",
         "topic": "TALK_HUB_WARD_GRAVITY_OFFER",
         "condition": {
           "and": [
@@ -225,159 +158,688 @@
           ]
         }
       },
-      { "text": "Back to the clinic.", "topic": "TALK_HUB_WARD" }
+      { "text": "I had another question.", "topic": "TALK_NONE" },
+      { "text": "I'll come back later.", "topic": "TALK_DONE" }
     ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_SURGERY_OFFER",
-    "dynamic_line": "I can close an incision with the tools I have. I can't certify the tolerances of an implant with them. A hospital kept the cybernetic calibration unit and its clinical protocols in one case. Bring it to me for two Hub coins and I'll reopen the clinic.",
+    "dynamic_line": "The equipment here needs calibration, and our copy of some of the clinical protocols is incomplete. I won't operate until I can check the tolerances. A hospital still has a calibration case beside its AutoDoc. I'll pay two Hub coins for it. Once we have it, I can offer specialist surgery and Rebecca can supply commercial modules.",
     "responses": [
       {
-        "text": "I'll get the calibration case.",
-        "topic": "TALK_HUB_WARD_SURGERY_ACCEPTED",
-        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_SURGERY" }
+        "text": "What is an AutoDoc?",
+        "reply": "An automated surgical system. It helps perform procedures, but it still needs appropriate equipment and settings. Its presence doesn't make every operation safe.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true } }
+          ]
+        }
       },
-      { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" }
+      {
+        "text": "I'll retrieve the case.",
+        "reply": "I've marked the hospital. Look in the central surgery rooms near the AutoDoc, not the pharmacy. I need the whole case and its protocols.",
+        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_SURGERY" },
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true } }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true } }
+            ]
+          }
+        }
+      }
     ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_SURGERY_ACCEPTED",
-    "dynamic_line": "I've marked the hospital. Check the surgery rooms near the middle of the building. Look by the AutoDoc, not in the pharmacy. I need the whole calibration case.",
-    "responses": [ { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_ADVANCED_OFFER",
-    "dynamic_line": "The military issued separate manufacturing specifications for restricted modules. Without the tolerances and integration notes, I can't have those modules made. A military bunker kept a copy for technical staff. I'll pay four Hub coins for it.",
+    "dynamic_line": "I can work with standard modules, but I don't have the complete integration specifications for the military and industrial ones. There is a packet in a bunker basement. Four coins for recovering it. With the proper tables we can start offering advanced hardware.",
     "responses": [
       {
-        "text": "I'll recover the military specifications.",
-        "topic": "TALK_HUB_WARD_ADVANCED_ACCEPTED",
-        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_ADVANCED" }
+        "text": "What makes them different?",
+        "reply": "Many were designed for unusually demanding applications. Their interfaces and requirements are not necessarily the same as the commercial modules I'm accustomed to. I need the technical information rather than improvising.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true } }
+          ]
+        }
       },
-      { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" }
+      {
+        "text": "I'll recover the specifications.",
+        "reply": "Search the technical passage in the marked bunker basement near the stairs. Expect security and access controls. The packet belongs to the technical staff, not the armory.",
+        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_ADVANCED" },
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true } }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true } }
+            ]
+          }
+        }
+      }
     ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_ADVANCED_ACCEPTED",
-    "dynamic_line": "I've marked the bunker basement. Expect access controls and don't count on its security systems being dead. The packet belongs to the technical staff, not the armory.",
-    "responses": [ { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_EXPERIMENTAL_OFFER",
-    "dynamic_line": "XEDRA kept its experimental implant records under a separate classification. Some of those prototypes were extraordinary even before the Cataclysm. I need the records and the surgical protocols that go with them. Six Hub coins for the archive.",
+    "dynamic_line": "Some of the implants developed under XEDRA's classified programs had capabilities beyond anything in the commercial catalog. We need their experimental archive if we're to supply and integrate those modules responsibly. There's a copy at the brick XEDRA complex. Six coins for bringing it back.",
     "responses": [
       {
-        "text": "I'll look for the classified archive.",
-        "topic": "TALK_HUB_WARD_EXPERIMENTAL_ACCEPTED",
-        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL" }
+        "text": "Can you use those designs safely?",
+        "reply": "The archive won't remove the surgical risk. It gives us the information needed to work with the modules and understand their limits. That's a prerequisite for the research I'm interested in.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true } }
+          ]
+        }
       },
-      { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" }
+      {
+        "text": "I'll look for the archive.",
+        "reply": "Take the stairs down to the secure basement of the marked complex and search the eastern observation offices. Leave the research equipment powered down.",
+        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL" },
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true } }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true } }
+            ]
+          }
+        }
+      }
     ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_EXPERIMENTAL_ACCEPTED",
-    "dynamic_line": "The brick XEDRA complex is on your map. Take the stairs to the secure basement and check the eastern observation offices. Don't power up any of the equipment for my sake.",
-    "responses": [ { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_BLOB_OFFER",
-    "dynamic_line": "Mercer showed me how the blob changes its shape under stress. I want a material that can do that without growing inside a patient. An advanced materials lab has the polymer unit we need. Bring it back and the first Adaptive Subdermal Matrix is yours.",
+    "dynamic_line": "Mercer has shown us that the blob material can change its properties under different conditions. Julian and I are designing a synthetic layer that hardens when activated. We need an adaptive polymer production unit from a XEDRA materials laboratory. Bring it back and I'll give you the first Adaptive Subdermal Matrix module.",
     "responses": [
       {
-        "text": "I'll recover the polymer unit.",
-        "topic": "TALK_HUB_WARD_BLOB_ACCEPTED",
-        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_BLOB" }
+        "text": "Would you put blob material under my skin?",
+        "reply": "No. We need a manufactured material whose response is predictable. I don't want tissue continuing to grow after the implant has done what we asked it to do.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+            { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_BLOB" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_BLOB", "completed": true } }
+          ]
+        }
       },
-      { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" }
+      {
+        "text": "I'll find the polymer unit.",
+        "reply": "Search the open work area beside the test chambers on minus five of the marked materials test section. Take the production unit, not the culture vessels.",
+        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_BLOB" },
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+            { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_BLOB" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_BLOB", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+            { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_BLOB" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_BLOB", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+              { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_BLOB" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_BLOB", "completed": true } }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+              { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_BLOB" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_BLOB", "completed": true } }
+            ]
+          }
+        }
+      }
     ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_BLOB_ACCEPTED",
-    "dynamic_line": "I've marked a materials test section on level minus five of the XEDRA complex. Check the open work area by the test chambers. Leave any culture vessels where you find them.",
-    "responses": [ { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_MIGO_OFFER",
-    "dynamic_line": "Voss has mapped how the mi-go route signals between tissue and machinery. I want to build a human interface that can keep up with that kind of throughput. Bring me the experimental neural interface from a XEDRA clinic and I'll give you the first Neural Overdrive.",
+    "dynamic_line": "Voss's work gives us ideas for faster coordination of signals. The challenge is interfacing with a human nervous system. XEDRA had an experimental high-bandwidth neural interface that would give us the architecture to attempt it. Recover that and I'll give you the first Neural Overdrive module.",
     "responses": [
       {
-        "text": "I'll recover the neural interface.",
-        "topic": "TALK_HUB_WARD_MIGO_ACCEPTED",
-        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_MIGO" }
+        "text": "Would it make me stronger?",
+        "reply": "Not directly. We're trying to reduce delays in how rapidly you can act, not increase muscle strength. It will need power the entire time it's on.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+            { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_MIGO" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_MIGO", "completed": true } }
+          ]
+        }
       },
-      { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" }
+      {
+        "text": "I'll retrieve the interface.",
+        "reply": "Search the diagnostics room off the main hall in the marked XEDRA clinical wing, on minus three. Leave the interface in its transport housing. We don't need another mi-go specimen.",
+        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_MIGO" },
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+            { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_MIGO" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_MIGO", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+            { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_MIGO" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_MIGO", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+              { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_MIGO" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_MIGO", "completed": true } }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+              { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_MIGO" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_MIGO", "completed": true } }
+            ]
+          }
+        }
+      }
     ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_MIGO_ACCEPTED",
-    "dynamic_line": "Look in the clinical wing on level minus three, in the diagnostics room off the main hall. The interface should still be in its transport housing. I don't need another mi-go sample.",
-    "responses": [ { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_SHOGGOTH_OFFER",
-    "dynamic_line": "Okafor has shown me what the shoggoth can repair. I want the repair response, not the organism. A XEDRA tissue lab has a stabilizer we could use to build a synthetic repair network. Bring it back for the first Regenerative Tissue Matrix.",
+    "dynamic_line": "Gabriel found a repair response in the shoggoth tissue that survives separation. We want a synthetic tissue network that reproduces the useful part of that behavior. A XEDRA tissue lab had a cultivation stabilizer we'll need. Bring it back and the first Regenerative Tissue Matrix module is yours.",
     "responses": [
       {
-        "text": "I'll recover the tissue stabilizer.",
-        "topic": "TALK_HUB_WARD_SHOGGOTH_ACCEPTED",
-        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH" }
+        "text": "Can it cure any injury?",
+        "reply": "No. The design is intended to repair damaged tissue rapidly. It consumes energy and metabolic resources. A broken bone or an infection still deserves the appropriate treatment.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+            { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH", "completed": true } }
+          ]
+        }
       },
-      { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" }
+      {
+        "text": "I'll recover the stabilizer.",
+        "reply": "Search the test section of the marked XEDRA tissue lab on minus six. The stabilizer is a sealed instrument. Don't bring back anything growing around it.",
+        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH" },
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+            { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+            { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+              { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH", "completed": true } }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+              { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH", "completed": true } }
+            ]
+          }
+        }
+      }
     ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_SHOGGOTH_ACCEPTED",
-    "dynamic_line": "I've marked the tissue laboratory on level minus six. The stabilizer is in the test section. Take the sealed instrument, not anything growing around it.",
-    "responses": [ { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_LEECH_OFFER",
-    "dynamic_line": "Rao can reproduce the leeches' storage behavior. The problem is getting a shock into the implant instead of the patient. An experimental energy lab has a conversion assembly we can build on. Bring it back for the first Bioelectric Accumulator.",
+    "dynamic_line": "Rao's experiments suggest a way to direct an incoming electrical shock into storage instead of through sensitive tissue. We need a conversion assembly from an old research lab. Bring it back and I'll give you the first Bioelectric Accumulator module.",
     "responses": [
       {
-        "text": "I'll recover the conversion assembly.",
-        "topic": "TALK_HUB_WARD_LEECH_ACCEPTED",
-        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_LEECH" }
+        "text": "Would it make electricity harmless?",
+        "reply": "The intended implant protects against electrical shock and stores some of that energy when there's room. The excess can be dissipated. It does not make every hazard associated with electrical equipment harmless.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+            { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_LEECH" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_LEECH", "completed": true } }
+          ]
+        }
       },
-      { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" }
+      {
+        "text": "I'll look for the assembly.",
+        "reply": "Enter the marked research lab from the surface outbuilding or subway. Search storage off the elevator hall on minus two. Be ready for automated security around the elevator.",
+        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_LEECH" },
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+            { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_LEECH" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_LEECH", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+            { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_LEECH" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_LEECH", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+              { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_LEECH" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_LEECH", "completed": true } }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "completed": true },
+              { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_LEECH" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_LEECH", "completed": true } }
+            ]
+          }
+        }
+      }
     ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WARD_LEECH_ACCEPTED",
-    "dynamic_line": "Use the surface entrance at the research outbuilding, or approach by subway. The assembly is in a storage room off the lab's elevator hall on level minus two. Watch for automated security.",
-    "responses": [ { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" } ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_GRAVITY_OFFER",
-    "dynamic_line": "Weiss thinks we can focus the effect described in the procedure. I'd rather push one thing in a known direction than find out what an uncontrolled field does to a patient. Recover the physics lab's containment assembly and I'll give you the first Gravitic Repulsor.",
+    "dynamic_line": "Anton and I have been discussing how to confine a small force-producing field. The aim is a device that can push something away from you when you need room to move. There's a containment assembly in the physics laboratory that would help us achieve that. I'll give you the first Gravitic Repulsor if you recover it.",
     "responses": [
       {
-        "text": "I'll recover the containment assembly.",
-        "topic": "TALK_HUB_WARD_GRAVITY_ACCEPTED",
-        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_GRAVITY" }
+        "text": "Will it kill something that gets too close?",
+        "reply": "That's not the design. It pushes a target away and costs energy to do it. The effect is weaker against a larger target. It's a way to create distance.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+            { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY", "completed": true } }
+          ]
+        }
       },
-      { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" }
+      {
+        "text": "I'll go back for the assembly.",
+        "reply": "Return to the physics lab and stop on minus six. The assembly is on the observation side of the glass elevator chamber. You don't need to descend to the room where the procedure was kept.",
+        "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_GRAVITY" },
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+            { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+            { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY" } },
+            { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY", "completed": true } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+              { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY", "completed": true } }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "completed": true },
+              { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY" } },
+              { "not": { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY", "completed": true } }
+            ]
+          }
+        }
+      }
     ]
   },
   {
     "type": "talk_topic",
-    "id": "TALK_HUB_WARD_GRAVITY_ACCEPTED",
-    "dynamic_line": "Go back to the physics lab, but stop at level minus six. The assembly is on the observation side of the glass elevator chamber. You don't need to descend to the room where you found the procedure.",
-    "responses": [ { "text": "Back to the research work.", "topic": "TALK_HUB_WARD_RESEARCH" } ]
+    "id": "TALK_HUB_WARD_INFO",
+    "allow_back": true,
+    "dynamic_line": "You don't need to be an engineer to use an implant, but you do need to know what you're agreeing to. Let's start with the basics.",
+    "responses": [
+      {
+        "text": "What is a CBM?",
+        "reply": "A Compact Bionic Module. It's a device designed to be integrated into your body. Some were intended to restore a sense or a movement, others to give people a capability they didn't have before. They're hardware, not a mutation."
+      },
+      {
+        "text": "Who used these before the collapse?",
+        "reply": "Some modules were available commercially, especially medical aids and work tools, though the surgery could be prohibitively expensive. Military and industrial programs had more advanced models. Experimental modules were often classified. The name on the package doesn't tell you whether it's appropriate for you."
+      },
+      {
+        "text": "How do they get power?",
+        "reply": "Many active implants need stored energy. A storage module holds the energy; a generator or compatible external charging system supplies it. Check what a module actually consumes, especially if you intend to leave it on."
+      },
+      {
+        "text": "Can I install any implant I find?",
+        "reply": "It needs to be suitable for the procedure, compatible with your existing implants, and sterile. You also need room for it. Some modules occupy space that another device already uses. I can examine what you've brought and tell you what I can do."
+      },
+      {
+        "text": "Can you remove an implant?",
+        "reply": "Yes, if the clinic is ready and the module is suitable. Removing a device is another operation, not a reset button. I'll show you the risk and fee before you decide."
+      },
+      {
+        "text": "Is surgery dangerous?",
+        "reply": "Even in a properly equipped clinic, an operation can fail. You may be injured or lose the module; a faulty implant can be worse than no implant at all. I can reduce the risk, not eliminate it. If you want general treatment rather than implant work, Aisha looks after our ordinary patients, although the Hub doesn't currently offer that as a visitor service."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_WARD_BACKGROUND",
+    "allow_back": true,
+    "dynamic_line": "Some of what we're doing comes from pre-Cataclysm engineering. Some comes from observations made by Cohen's research group. The useful part is reproducing an effect in a controlled device, not putting a piece of an alien organism into somebody.",
+    "responses": [
+      {
+        "text": "What could you learn from Mercer's work?",
+        "reply": "His samples change their properties under different conditions. We are interested in material that can change stiffness when we want it to, without continuing to grow in a patient.",
+        "condition": { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true }
+      },
+      {
+        "text": "What about Voss's work?",
+        "reply": "We're interested in how the mi-go tissue passes signals. A fast motor is no help if the instructions arrive too late. Applying that principle to a human nervous system without causing damage is the difficult part.",
+        "condition": { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true }
+      },
+      {
+        "text": "What about Okafor's work?",
+        "reply": "We want a synthetic repair network that knows when a wound has closed. I don't intend to put live shoggoth tissue in anyone.",
+        "condition": { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true }
+      },
+      {
+        "text": "What about the power leeches?",
+        "reply": "Rao's measurements suggest ways to route charge. We would like to protect a patient from an incoming shock and, where possible, store some of that energy rather than wasting it.",
+        "condition": { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true }
+      },
+      {
+        "text": "What about the anomalous field?",
+        "reply": "Weiss is interested in controlling the force of a small disturbance. We would need to confine that field and make it stop when we switch the device off.",
+        "condition": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true }
+      },
+      {
+        "text": "How did you get into this work?",
+        "reply": "I started with sensory and mobility implants at a civilian clinic. Then I worked on neural interfaces in a restricted program. I was interested in why a device that behaved perfectly on a bench could fail in a patient. It's still the question I spend most of my time on."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_WARD_MODULES",
+    "allow_back": true,
+    "dynamic_line": "I can explain the modules we've finished. You don't have to buy one or agree to surgery to ask about it.",
+    "responses": [
+      {
+        "text": "What does the Adaptive Subdermal Matrix do?",
+        "reply": "It hardens a layer beneath the skin on command. It draws twelve kilojoules per second while active and doesn't protect against gas, heat or shock. It isn't a substitute for good equipment if your power runs out.",
+        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_BLOB", "completed": true }
+      },
+      {
+        "text": "What does Neural Overdrive do?",
+        "reply": "It increases how quickly you can act. It doesn't improve your judgment or your aim. It uses eighteen kilojoules every second it's on, so switch it off once you no longer need it.",
+        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_MIGO", "completed": true }
+      },
+      {
+        "text": "How does the Regenerative Tissue Matrix work?",
+        "reply": "It closes injuries rapidly while active, consuming eight kilojoules and twelve kilocalories per injured body part every second. It stops when the injuries it can treat close or it runs out of resources. Use it for emergencies; it won't set a broken limb, stop bleeding or treat an infection.",
+        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH", "completed": true }
+      },
+      {
+        "text": "What does the Bioelectric Accumulator do?",
+        "reply": "It adds six hundred kilojoules of storage and protects against incoming electrical shock, even when full. It can recover some energy from a direct shock by a hostile creature, but not from ambient electricity. It won't protect you against an EMP.",
+        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_LEECH", "completed": true }
+      },
+      {
+        "text": "What does the Gravitic Repulsor do?",
+        "reply": "It gives you room to move by pushing a visible target within eight tiles. It costs sixty-five kilojoules per discharge. A large target won't move as far as a small one. Don't rely on it to kill anything. If you cancel without a discharge, it costs nothing.",
+        "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_GRAVITY", "completed": true }
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_WARD_SURGERY",
+    "allow_back": true,
+    "dynamic_line": "I can install suitable modules you bring me, or remove working or faulty implants. Rebecca sells hardware; I charge for the procedure. We'll look at the requirements and risk before you commit.",
+    "responses": [
+      { "text": "Show me which modules you can install.", "topic": "TALK_HUB_WARD_SURGERY", "effect": "bionic_install" },
+      {
+        "text": "Show me which implants you can remove.",
+        "topic": "TALK_HUB_WARD_SURGERY",
+        "effect": "bionic_remove"
+      },
+      { "text": "I'm not ready for a procedure.", "topic": "TALK_NONE" },
+      { "text": "Thanks, Doctor.", "topic": "TALK_DONE" }
+    ]
   }
 ]

@@ -14,17 +14,33 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_NATALIE_BROOKS",
-    "dynamic_line": "Brooks. Off duty. If you have a security question, Walsh is upstairs. If you want to know who's winning, I'm ahead by two.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hey. Good to see someone who hasn't been down here all day.",
+      "no": "Natalie Brooks. Off duty. If it's about security, Walsh is upstairs. If you just want to talk, that's fine."
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
-        "text": "Do you train down here a lot?",
-        "reply": "I used to run outside with no route in mind. Here I know which tile squeaks on my seventeenth lap. Still better than sitting around waiting for the next shift."
+        "text": "Do you train here often?",
+        "reply": "A few times a week. I used to run outdoors without much of a route in mind. I know every corner of the gym now. Samir comes along sometimes, though we don't always agree on what counts as a reasonable distance."
       },
       {
-        "text": "Do you ever get outside now?",
-        "reply": "On duty sometimes. Not the same thing. Next time you come in, tell me where you went when nobody was paying you to go there."
+        "text": "Do you get to go outside?",
+        "reply": "On duty occasionally. It's not quite the same thing. Jamie asks me about it when I come back. I try to tell them something interesting without making them worry about everybody who leaves."
       },
-      { "text": "Good luck with the next lap.", "topic": "TALK_DONE" }
+      {
+        "text": "What were you doing before the collapse?",
+        "reply": "Facility security. I used to finish a shift and go somewhere else. I'd see friends who had nothing to do with my work. That is probably what I miss most."
+      },
+      {
+        "text": "How do you get on with Walsh?",
+        "reply": "She's a good supervisor. She notices when people are tired, not just when they've missed something. Rourke expects us to do our jobs properly, but Erin is the one who makes sure we've got what we need to do them."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

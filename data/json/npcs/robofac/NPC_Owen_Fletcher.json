@@ -14,23 +14,43 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_OWEN_FLETCHER",
-    "dynamic_line": "Fletcher. I handle equipment issue. If it's about an experiment, that's Sokolov. If it's about a missing controller, I'm going to ask how you lost it.",
+    "dynamic_line": {
+      "npc_has_var": "hub_introduced",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hi. Need something replaced?",
+      "no": "Owen Fletcher. Equipment issue. Are you after something from the workshop?"
+    },
     "responses": [
       { "text": "What field equipment can I buy?", "topic": "TALK_HUB_FLETCHER_STOCK" },
       {
-        "text": "Do field units come back in good shape?",
-        "reply": "The ones that come back at all usually have a story. Leila wants a count. I want to know why the same panel is bent on every single one."
+        "text": "Do you repair the machines that come back?",
+        "reply": "The Hub's own equipment, yes. The field units we issue to contractors are a different matter. I can supply replacements when we've got an approved design. I don't have a public repair service set up."
       },
-      { "text": "See you, Owen.", "topic": "TALK_DONE" }
-    ]
+      {
+        "text": "What should I bring when I deploy a TALON?",
+        "reply": "Its cells. Keep them on you when you activate the unit. Pack it up to reload and collect any unused cells. Please don't bring me a chassis and ask where the missing battery went."
+      },
+      {
+        "text": "How do you keep track of all this?",
+        "reply": "Serials and a stock list. The scientists give me specifications and I talk to Leila about what we can actually make. I used to do this at a much bigger workshop. It's a relief not having to file a report every time someone loses a screwdriver."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ],
+    "speaker_effect": {
+      "condition": { "not": { "npc_has_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+      "effect": { "npc_add_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" }
+    }
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_FLETCHER_STOCK",
-    "dynamic_line": "This is what I can release. Anything still in trials is a replacement, not an invitation to start your own test.",
+    "allow_back": true,
+    "dynamic_line": "Here is what I can issue. Some designs are still being tested; if you have already been issued one for a trial, I can sell you a replacement where the current stock rules permit it.",
     "responses": [
       {
-        "text": "I'll buy a controller for $30.",
+        "text": "I'd like a controller for $30.",
         "topic": "TALK_HUB_FLETCHER_STOCK",
         "condition": {
           "or": [
@@ -41,7 +61,7 @@
         "effect": { "u_buy_item": "hub_robotics_controller", "cost": 3000 }
       },
       {
-        "text": "I'll buy a bodyguard android for $250.",
+        "text": "I'd like a bodyguard android for $250.",
         "topic": "TALK_HUB_FLETCHER_STOCK",
         "condition": {
           "or": [
@@ -52,7 +72,7 @@
         "effect": { "u_buy_item": "hub_bodyguard", "cost": 25000 }
       },
       {
-        "text": "I'll buy a recon drone for $100.",
+        "text": "I'd like a recon drone for $100.",
         "topic": "TALK_HUB_FLETCHER_STOCK",
         "condition": {
           "or": [
@@ -63,7 +83,7 @@
         "effect": { "u_buy_item": "hub_recon", "cost": 10000 }
       },
       {
-        "text": "I'll buy a laser TALON for $250.",
+        "text": "I'd like a laser TALON for $250.",
         "topic": "TALK_HUB_FLETCHER_STOCK",
         "condition": {
           "or": [
@@ -74,7 +94,7 @@
         "effect": { "u_buy_item": "hub_talon", "cost": 25000 }
       },
       {
-        "text": "I'll buy sixty TALON power cells for $10.",
+        "text": "I'd like sixty TALON power cells for $10.",
         "topic": "TALK_HUB_FLETCHER_STOCK",
         "condition": {
           "or": [
@@ -85,7 +105,7 @@
         "effect": { "u_buy_item": "hub_talon_cell", "count": 60, "cost": 1000 }
       },
       {
-        "text": "I'll buy an assault android for $300.",
+        "text": "I'd like an assault android for $300.",
         "topic": "TALK_HUB_FLETCHER_STOCK",
         "condition": {
           "or": [
@@ -96,7 +116,7 @@
         "effect": { "u_buy_item": "hub_assault", "cost": 30000 }
       },
       {
-        "text": "I'll buy a self-repair android for $300.",
+        "text": "I'd like a self-repair android for $300.",
         "topic": "TALK_HUB_FLETCHER_STOCK",
         "condition": {
           "or": [
@@ -107,7 +127,7 @@
         "effect": { "u_buy_item": "hub_regenerative", "cost": 30000 }
       },
       {
-        "text": "I'll buy a discharge android for $300.",
+        "text": "I'd like a discharge android for $300.",
         "topic": "TALK_HUB_FLETCHER_STOCK",
         "condition": {
           "or": [
@@ -117,7 +137,7 @@
         },
         "effect": { "u_buy_item": "hub_electric", "cost": 30000 }
       },
-      { "text": "Back to the workshop.", "topic": "TALK_HUB_OWEN_FLETCHER" },
+      { "text": "Not buying anything right now.", "topic": "TALK_NONE" },
       { "text": "Thanks, Owen.", "topic": "TALK_DONE" }
     ]
   }

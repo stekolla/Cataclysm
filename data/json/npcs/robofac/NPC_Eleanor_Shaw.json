@@ -14,17 +14,37 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_ELEANOR_SHAW",
-    "dynamic_line": "Technical references on the tall shelves. Mysteries on the low ones. Check the spine if you can't tell which is which.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello. Reading anything interesting?",
+      "no": "Eleanor Shaw. If you're looking for a particular book, tell me what it's about. I may know where it is."
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
-        "text": "What do researchers come here looking for?",
-        "reply": "Usually a paper they're certain they remember. Then we find it and it says the opposite. Dr. Weiss is one of the few who looks pleased when that happens."
+        "text": "What is in the library?",
+        "reply": "Technical references, old research material and quite a lot of ordinary books. We kept the latter even before the collapse. It was a residential facility, after all. People don't spend their entire lives reading journal articles."
       },
       {
-        "text": "What are you reading?",
-        "reply": "A story where the detective can gather every suspect in one room. I used to think that was contrived."
+        "text": "Do the scientists use it much?",
+        "reply": "Anton is here quite often. Leah comes to me looking for papers outside her specialty. Victor needs manuals, usually ones for equipment nobody has manufactured in years. It's interesting how useful an old book can become when the internet is gone."
       },
-      { "text": "I'll let you read.", "topic": "TALK_DONE" }
+      {
+        "text": "Can I buy books or borrow them?",
+        "reply": "We haven't arranged lending or sales to visitors. I can tell you what the library is for, but these copies need to stay here. You may have better luck asking traders about books they recover."
+      },
+      {
+        "text": "What do you read for pleasure?",
+        "reply": "Mysteries. I like the ones where you can work out the answer from the things the author has already told you. I'm not terribly fond of a detective who produces an entirely new piece of evidence on the last page."
+      },
+      {
+        "text": "What happens to all the old records?",
+        "reply": "Daniel and I keep the important ones together. Some are administrative, some scientific. We can't preserve everything, but I would rather make that decision deliberately than throw things away because we've run out of shelf space."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

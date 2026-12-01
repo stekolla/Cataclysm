@@ -14,17 +14,33 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_CURTIS_BELL",
-    "dynamic_line": "Bell. That's the issue rack, not a display. Leave it as you found it, please.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Morning. What is it?",
+      "no": "Curtis Bell. This is the armory. If you're after something for yourself, you'll need to talk to the people who handle trade."
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
-        "text": "Do you get to work with the workshop's prototypes?",
-        "reply": "Sometimes. I ask what breaks first and whether the person carrying it can fix it in the dark. Keller used to think I was being rude. Now he brings a spare."
+        "text": "What sort of equipment do you maintain?",
+        "reply": "Our firearms, armor, some of the newer equipment. A rifle that's been used for twenty years is normally easier to diagnose than an experimental device. Marcus helps me when the trouble's electrical."
       },
       {
-        "text": "What's on your bench?",
-        "reply": "An old hand drill. I'm making a new gear for it. No report to file, no one waiting for it, and if it doesn't work I get to call it a hobby."
+        "text": "Do you prefer conventional weapons?",
+        "reply": "I prefer things I can keep working. If Keller builds something reliable that does a job better than a conventional weapon, I'll use it. If it needs a laboratory every time a connection comes loose, it's not much use outside."
       },
-      { "text": "I'll leave the rack alone.", "topic": "TALK_DONE" }
+      {
+        "text": "Can I buy anything from the armory?",
+        "reply": "No. This is for the security team. Leila handles general procurement and Rachel has the stock we trade with visitors. The energy workshop has its own supplier."
+      },
+      {
+        "text": "What are you fixing there?",
+        "reply": "One of Rosa's kitchen appliances. The switch is worn out. I used to restore old mechanical things on weekends. I'm not sure when fixing the kitchen became my hobby, but it's nice doing something that doesn't end with a weapons inspection."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

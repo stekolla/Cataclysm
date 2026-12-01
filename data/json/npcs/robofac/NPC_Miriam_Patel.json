@@ -14,17 +14,33 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_MIRIAM_PATEL",
-    "dynamic_line": "Miriam Patel. Feel free to sit here. If you're looking for someone in the bedrooms, knock first.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello again. Everything all right?",
+      "no": "Hello. Miriam Patel. Feel free to sit here. If you're looking for someone in the bedrooms, please knock first."
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
         "text": "What do you look after down here?",
-        "reply": "Rooms, laundry, quiet hours. People think quiet hours are a rule about noise. They're a way of giving someone permission not to be useful for a little while."
+        "reply": "Accommodation and the shared areas, mainly. I deal with little things people need and try to find out when something more serious is happening. Martin helps with resources; Claire gives me advice when a concern is medical."
       },
       {
-        "text": "Do you get any quiet time yourself?",
-        "reply": "Sometimes Rosa and I have tea after the dishes. We try not to talk about who's upset with whom. We're getting better at it."
+        "text": "Is it difficult living with your coworkers?",
+        "reply": "Very. Some of us had families and homes we went back to. Now you have breakfast with the person you had a disagreement with the day before, and you'll probably have dinner with them too. People are learning to give each other space."
       },
-      { "text": "Thanks, Miriam.", "topic": "TALK_DONE" }
+      {
+        "text": "Can visitors stay in the bedrooms?",
+        "reply": "No, the rooms are for the staff. I'm afraid we don't have a guest accommodation service. You're welcome to talk to people in the common areas while you're here."
+      },
+      {
+        "text": "Do you ever get time to yourself?",
+        "reply": "I do, although I had to get better at saying no. Claire and I play cards when we get the chance. She says it's unfair that I'm better at remembering the rules. I think she just needs a few uninterrupted games."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

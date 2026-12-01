@@ -14,17 +14,33 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_ERIN_WALSH",
-    "dynamic_line": "Lieutenant Walsh. If you're not sure whether you can go through a door, asking is quicker for both of us.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello. Anything I should know about?",
+      "no": "Erin Walsh. I'm the security lieutenant. If there's an issue with your access, tell me what happened. Otherwise, you're fine to be here."
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
-        "text": "Where am I allowed to go?",
-        "reply": "The elevator takes visitors to administration, habitation and research. A locked door still means stop. Rourke handles exceptions. I can explain a rule; I can't make one disappear."
+        "text": "What do you do that Rourke doesn't?",
+        "reply": "He sets policy and deals with the larger security problems. I organize the watch, respond to incidents and make sure people know what to do if something goes wrong. Most days I'd rather not have to involve him."
       },
       {
-        "text": "What do you do between incidents?",
-        "reply": "Drills, mostly. I also keep the birthday list. Bell knows how to spot a missing magazine at twenty paces, but somehow his own birthday takes him by surprise every year."
+        "text": "Is it difficult keeping order down here?",
+        "reply": "People are living very close together. Somebody has a bad night and the next morning they're sharing a bench with the person they've been arguing with. Miriam Patel and I try to deal with things early. There isn't much sense treating an ordinary disagreement as a security incident."
       },
-      { "text": "Understood. See you.", "topic": "TALK_DONE" }
+      {
+        "text": "What should I do if I recover a dangerous sample?",
+        "reply": "Talk to the researcher who commissioned the work before you start unpacking it. Patrick Ellis handles containment procedures. If you're uncertain, ask Rachel to direct you to the right person."
+      },
+      {
+        "text": "Do your people get to spend much time outside?",
+        "reply": "Not much, unless they're assigned to something out there. Natalie used to enjoy running outdoors. We have a gym and some of us use it, but I know it's not quite the same."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

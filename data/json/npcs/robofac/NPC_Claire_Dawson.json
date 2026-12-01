@@ -14,17 +14,36 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_CLAIRE_DAWSON",
-    "dynamic_line": "Claire Dawson, clinic nurse. If you're looking for Ward, follow the glass offices. If someone said they'd be right back, have a seat.",
+    "dynamic_line": {
+      "npc_has_var": "hub_introduced",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello. Everything all right?",
+      "no": "Claire. Hi. Just don't set your pack down on that clean surface, please."
+    },
     "responses": [
       {
-        "text": "Do you help with the implant surgeries?",
-        "reply": "I get people ready and check on them afterward. A patient can pass every test and still be too dizzy to make it to the elevator. I like to find that out before they stand up."
+        "text": "What do you do in the clinic?",
+        "reply": "Patient preparation, keeping instruments ready, checking on people after procedures. It isn't terribly dramatic most days. That's usually a good sign."
       },
       {
-        "text": "Do people listen to your advice?",
-        "reply": "When I see them at dinner, sometimes they tell me they rested like I asked. The ones who did it never bring it up first."
+        "text": "What is Ward like to work with?",
+        "reply": "Thorough. She explains what she's doing, even to people who've worked with her for years. When I first started assisting her I thought I'd find that irritating. It turns out it's very useful when she notices something unusual."
       },
-      { "text": "Thanks, Claire.", "topic": "TALK_DONE" }
-    ]
+      {
+        "text": "Do people worry about getting implants?",
+        "reply": "Of course. Having something fitted to your body is a big decision. I tell people to ask questions before they agree. I don't try to talk them into it."
+      },
+      {
+        "text": "Do you ever get out of the clinic?",
+        "reply": "I eat downstairs with Miriam Patel when our breaks match. We talk about anything except work. She's been trying to teach me a card game, but I keep getting called away in the middle of it."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ],
+    "speaker_effect": {
+      "condition": { "not": { "npc_has_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+      "effect": { "npc_add_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" }
+    }
   }
 ]

@@ -29,8 +29,8 @@ She wants to understand how their biological and technological systems interact,
 
 ## Dialogue and quest role
 
-Voss explains observable differences between ordinary mi-go, scouts, surgeons and heavily armored variants. She provides context for scout towers, encampments, ships, environmental hazards and human captivity.
+Voss explains observable differences between ordinary mi-go, scouts, surgeons and heavily armored variants. She provides context for scout towers, encampments, environmental hazards and human captivity.
 
-The three investigations progress from anatomy to integrated biomechanical devices and ultimately advanced technology recovered from a mi-go ship. Discoveries support high-speed androids, neural augmentation and specialized energy weapon components.
+The three investigations progress from anatomy to integrated biomechanical devices and ultimately a control assembly recovered from a defended mi-go encampment. Discoveries support high-speed androids, neural augmentation and specialized energy weapon components.
 
 Her dialogue should be thoughtful and concrete, with competing hypotheses where evidence is incomplete. Do not have her definitively explain the origins, overall strategy or ultimate motivations of the mi-go. These remain open world-building questions.

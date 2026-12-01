@@ -127,7 +127,8 @@ TEST_CASE("adrian_keller_research_and_stock_gates", "[data][dialogue][hub_01]") 
 }
 
 /// Start Keller's real assignments, retrieve the placed equipment or clear the tagged spawns,
-/// then turn in the job twice. An absent prototype must not block completion or be reissued.
+/// then turn in the job twice. Prototype trials issue a UPS at acceptance if needed,
+/// and an absent prototype must not block completion or be reissued.
 TEST_CASE("adrian_keller_mission_objectives_and_rewards", "[integration][mission][hub_01]") {
     auto saved_player = avatar();
     auto& player = get_avatar();
@@ -252,14 +253,36 @@ TEST_CASE("adrian_keller_mission_objectives_and_rewards", "[integration][mission
     conversation.alpha = &player;
     conversation.beta = &keller;
     conversation.gen_responses(talk_topic("TALK_HUB_KELLER_RESEARCH"));
-    const auto accepted = "TALK_HUB_KELLER_" + job.branch;
-    const auto accept = std::ranges::find_if(conversation.responses, [&](const auto& reply) {
-        return reply.success.next_topic.id == accepted;
+    const auto offer = talk_topic("TALK_HUB_KELLER_" + job.branch);
+    const auto preview = std::ranges::find_if(conversation.responses, [&](const auto& response) {
+        return response.success.next_topic.id == offer.id;
     });
+    REQUIRE(preview != conversation.responses.end());
+    preview->success.apply(conversation);
+    REQUIRE(keller.chatbin.missions_assigned.empty());
+    const auto has_inline_action = [](const auto& response) {
+        return response.reply && !response.success.effects.empty();
+    };
+    const auto ups = itype_id("UPS_off");
+    if (job.targets != 0) {
+        CHECK_FALSE(player.has_amount(ups, 1));
+        player.i_add(item::spawn(ups), false);
+        conversation.gen_responses(offer);
+        REQUIRE(std::ranges::count_if(conversation.responses, has_inline_action) == 1);
+        const auto accept_with_ups =
+            std::ranges::find_if(conversation.responses, has_inline_action);
+        CHECK(accept_with_ups->success.effects.size() == 1);
+        player.use_amount(ups, 1);
+    }
+
+    conversation.gen_responses(offer);
+    REQUIRE(std::ranges::count_if(conversation.responses, has_inline_action) == 1);
+    const auto accept = std::ranges::find_if(conversation.responses, has_inline_action);
     REQUIRE(accept != conversation.responses.end());
     accept->success.apply(conversation);
-    conversation.apply_speaker_effects(talk_topic(accepted));
     REQUIRE(keller.chatbin.missions_assigned.size() == 1);
+    conversation.gen_responses(offer);
+    CHECK_FALSE(std::ranges::any_of(conversation.responses, has_inline_action));
     auto* active = keller.chatbin.missions_assigned.front();
     REQUIRE(active->get_target() == site_pos);
     REQUIRE_FALSE(active->is_complete(keller.getID()));
@@ -274,8 +297,8 @@ TEST_CASE("adrian_keller_mission_objectives_and_rewards", "[integration][mission
         player.i_add(stack.remove(*objective), false);
         player.invalidate_crafting_inventory();
     } else {
+        CHECK(player.amount_of(ups) == 1);
         CHECK(player.amount_of(job.gear) == 1);
-        CHECK(player.amount_of(itype_id("UPS_off")) == 1);
         CHECK(player.amount_of(itype_id("heavy_disposable_cell")) == 1);
         player.use_amount(job.gear, 1);
         REQUIRE_FALSE(player.has_amount(job.gear, 1));

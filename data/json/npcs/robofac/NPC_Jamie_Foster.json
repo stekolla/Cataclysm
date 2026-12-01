@@ -13,17 +13,33 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_JAMIE_FOSTER",
-    "dynamic_line": "Hey! Did you come in from outside today? Tell me something ordinary first. Was it raining?",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hey! Been anywhere interesting?",
+      "no": "Hi! Jamie. Sorry, Rosa asked me to take these out of the way. What did you need?"
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
-        "text": "What do you miss about outside?",
-        "reply": "Walking home the long way. I had a puzzle folded in my pocket for the bus, but sometimes it was nice enough to walk. Now I can do the walk from the kitchen to my room with my eyes shut. Rosa would prefer I didn't."
+        "text": "How did you end up working in the kitchen?",
+        "reply": "I helped out before, when they needed an extra pair of hands. Rosa's been teaching me properly since everything happened. I finally know how to make soup that isn't just water with things floating in it."
       },
       {
-        "text": "How's the kitchen doing?",
-        "reply": "Rosa can tell if I diced something wrong from across the room. I'm pretty sure that's what they mean by anomaly detection upstairs. No? Fine, don't tell the researchers I said it."
+        "text": "Do you ever get out of the Hub?",
+        "reply": "No, not often. Natalie tells me about things she's seen, though she tends to leave out the worst bits. I don't blame her. Sometimes I think I'd like to see what the roads look like, and then somebody comes back from a job and I change my mind."
       },
-      { "text": "See you later, Jamie.", "topic": "TALK_DONE" }
+      {
+        "text": "What do you do when you aren't working?",
+        "reply": "Puzzles with Daniel. He makes them much too difficult. I also started reading one of Eleanor's detective novels. Please don't tell me how it ends if you've read it."
+      },
+      {
+        "text": "How do you get on with Rosa?",
+        "reply": "She's great. She'll tell you when you're doing something wrong, and then show you how to do it. I thought I'd be pretty useless here when everything went bad. She gave me something I could actually do."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

@@ -92,15 +92,15 @@
     "has_generic_rewards": false,
     "followup": "MISSION_ROBOFAC_INTERCOM_2",
     "dialogue": {
-      "describe": "…",
-      "offer": "One of our scientists recently left the lab to perform a field test on a prototype robot, but failed to return, and has not been heard of since.  Investigate the test and return with her and the prototype.  Failing that, return with the data recorder that was attached to our prototype.",
-      "accepted": "We appreciate your help, good luck.",
-      "rejected": "Don't expect our help then.",
-      "advice": "If the robot remains operational don’t try to fight it head on, because it WILL kill you.  Dr. Prado left the Hub with a handful of EMP grenades, use those to disable the robot.",
-      "inquire": "Don't you have a job to do?",
-      "success": "Unfortunate only the data was salvageable, but you have our thanks for returning it nonetheless.",
-      "success_lie": "What good does this do us?",
-      "failure": "Simply useless…"
+      "describe": "Investigate Prado's missing field test and recover the prototype's I/O recorder.",
+      "offer": "Dr. Prado was testing an experimental robot in a nearby field and hasn't reported back. We don't know whether the communications equipment failed or whether something happened during the test. If you can find Prado and the machine, please do. If you can't bring them back, the recorder inside the prototype will tell our engineers what happened. Complete the assignment and we'll authorize limited trade.",
+      "accepted": "I'll mark the field. If the prototype is still active, don't try to fight it head-on. Prado took EMP grenades into the field; if you find them, use them to disable the robot. Recover its I/O recorder and bring it to this intercom. Don't risk yourself trying to drag the entire machine back.",
+      "rejected": "Understood. I can't authorize access on that basis, but you can come back if you change your mind.",
+      "advice": "If the prototype is still active, don't try to fight it head-on. Prado took EMP grenades into the field; if you find them, use them to disable the robot.",
+      "inquire": "Did you find Prado or the recorder?",
+      "success": "I see. Thank you for bringing the recorder back. I'll pass it on to Sokolov. We were hoping for a different outcome. Your trade authorization is ready; we can discuss further work when you're ready.",
+      "success_lie": "We need the recorder itself.",
+      "failure": "I'll let the research team know the recorder hasn't been recovered."
     }
   },
   {
@@ -134,15 +134,15 @@
     "has_generic_rewards": false,
     "followup": "MISSION_ROBOFAC_INTERCOM_3",
     "dialogue": {
-      "describe": "…",
-      "offer": "When the portal storms started, the Government issued an evacuation order for critical XEDRA personnel and sent convoys to retrieve them, with our head of AI research among the recalled.  We recently discovered that he died when the convoy transferring him was ambushed in the initial chaos, but his corpse and memory bionic might remain intact enough for us to extract valuable knowledge.  We want you to travel to the location, make a copy of his Bionic Memory Unit, and return it to us.",
-      "accepted": "Remember, perform the extraction /exactly/ as specified, otherwise the bionic will self-destruct.",
-      "rejected": "Yes, we recognize that our request is exceptional.  Return if you change your mind.",
-      "advice": "You do know what a memory unit looks like, right?  Matte gray, pill-sized, right in front of the corpus callosum.  We suggest a forceps through the eye socket, shaking slightly, then slowly and carefully…",
-      "inquire": "Do you have the scan?",
-      "success": "You have our thanks and payment.  We will need the mind splicer back though.",
-      "success_lie": "What good does this do us?",
-      "failure": "Simply useless…"
+      "describe": "Copy the deceased AI research head's implant memories at the marked convoy site.",
+      "offer": "We have another request. When the portal storms began, the government arranged to evacuate some of our senior XEDRA staff. The head of our AI research program was in a convoy that was ambushed. We believe he died there. He had a memory implant that may still contain information his colleagues need. We can provide a kit for copying the contents onto a data card. We'd pay two Hub coins for the recovered data.",
+      "accepted": "Here are the mind splicer and data card. I've marked the convoy site. Locate the researcher's body and use the splicer to copy the implant's memories onto the card, following its instructions exactly. Bring the result and the equipment back to the intercom.",
+      "rejected": "I understand. It's not something we'd ask lightly.",
+      "advice": "Locate the researcher's body and use the splicer to copy the implant's memories onto the card, following its instructions exactly. Bring the result and the equipment back to the intercom.",
+      "inquire": "Were you able to recover the stored memories?",
+      "success": "The computing team can take it from here. Thank you. We'll need the splicer and card back, and here's the agreed payment. There should be some more activity outside the facility now; we have arranged for a caravan and another contractor to work with us.",
+      "success_lie": "We need the recorded data.",
+      "failure": "I'll tell the computing team we weren't able to recover that information."
     }
   },
   {
@@ -184,55 +184,62 @@
     "origins": [ "ORIGIN_SECONDARY" ],
     "has_generic_rewards": false,
     "dialogue": {
-      "describe": "…",
-      "offer": "Our facility once sourced advanced photonic circuitry from a nearby robotics manufacturer.  Their building suffered major damage during the portal storms, and collapsed almost entirely.  However, preliminary scouting reveals that the basement prototyping lab likely remains intact.  We ask you to investigate the ruins, and if possible, retrieve a template for the fabrication of said photonic circuitry.",
-      "accepted": "We expect your success, mercenary.",
-      "rejected": "Return if you change your mind.",
-      "advice": "The scout drone also revealed extensive heat signatures and high concentrations of toxic compounds within the ruins, plan accordingly.  We are willing to sell you some protective gear at a discount, if you require it.",
-      "inquire": "Have you retrieved the blueprints?",
-      "success": "You have our thanks and your payment. The elevator doors are open now. Get off at minus two and I'll meet you at reception. For more fieldwork, Director Cohen is in the easternmost office on that floor.",
-      "success_lie": "What good does this do us?",
-      "failure": "Simply useless…"
+      "describe": "Recover the photonic circuitry template from the marked collapsed tower basement.",
+      "offer": "Keller's group needs something from one of our former suppliers. They made advanced optical circuitry for us, and their building collapsed during the storms. A scout drone suggests the basement prototyping lab may still be intact. We need a photonic circuitry fabrication template from the ruins. Four Hub coins for the recovery, and if you complete this job we'll authorize access to the public floors of the Hub.",
+      "accepted": "The collapsed tower is marked. Search its basement prototyping area for the photonic circuitry template. Expect dangerous creatures and a potentially toxic environment. Bring suitable protection; if you need our discounted protective kit, ask me before you leave. Return the template here.",
+      "rejected": "All right. Come back when you're ready.",
+      "advice": "Expect dangerous creatures and a potentially toxic environment. Bring suitable protection; if you need our discounted protective kit, ask me before you leave.",
+      "inquire": "Have you recovered the photonic circuitry template?",
+      "success": "That's the template. Thank you. Here's your payment. Your clearance has been authorized and the elevator is available now. Take it to Administration, minus two. I'll be at the reception desk. Director Cohen is in the easternmost office on that floor if you want to discuss further assignments.",
+      "success_lie": "We need the actual template.",
+      "failure": "We still need the template before we can complete this arrangement."
     }
   },
   {
     "id": "TALK_ROBOFAC_INTERCOM",
     "type": "talk_topic",
     "dynamic_line": {
-      "npc_has_var": "npc_intercom_trade",
+      "u_has_var": "completed_robofac_intercom_3",
       "type": "dialogue",
       "context": "intercom",
       "value": "yes",
-      "yes": [
-        "So, do you need something?",
-        "Yes, mercenary?",
-        "Mercenary.",
-        "Mercenary.",
-        "Don't you have a mission to do?",
-        "Well?",
-        "Say it.",
-        "Get with it.",
-        "Make it quick.",
-        "Don't loiter.",
-        "Don't do anything stupid.",
-        "Ugh I hate intercom duty…  Wait is the speaker still on?",
-        "Please don't bother us senselessly.",
-        "[Silence]",
-        "[Crackles On]",
-        "[A red LED blinks on]",
-        "[Unintelligible]",
-        "What's up with the interference in this thing?",
-        "Speak slowly and clearly.  Please.",
-        "Say again?",
-        "If/you speak to/understand… you/me. Yes?"
-      ],
+      "yes": "Oh, hello. Are you coming in, or do you need something from the trade stock?",
       "no": {
-        "u_has_var": "u_met_robofac_intercom",
+        "u_has_var": "completed_robofac_intercom_1",
         "type": "dialogue",
         "context": "intercom",
         "value": "yes",
-        "yes": "We haven't changed our mind.  Go away.",
-        "no": "Hold there.  I don't care how you got access to this location, but you are coming no further.  Go away."
+        "yes": "I recognize your voice. What can I do for you?",
+        "no": {
+          "u_has_mission": "MISSION_ROBOFAC_INTERCOM_1",
+          "yes": "Hello again. Have you found our field team?",
+          "no": {
+            "npc_has_var": "npc_intercom_trade",
+            "type": "dialogue",
+            "context": "intercom",
+            "value": "yes",
+            "yes": "Hello. Are you here to trade, or did you want to discuss something else?",
+            "no": {
+              "u_has_var": "completed_free_merchants_hub_delivery_1",
+              "type": "dialogue",
+              "context": "intercom",
+              "value": "yes",
+              "yes": "Hello again. We received the drive. Did the traders send you with another message?",
+              "no": {
+                "u_has_mission": "MISSION_FREE_MERCHANTS_HUB_DELIVERY_1",
+                "yes": "Stop there, please. If you're here with a delivery, tell me who sent you.",
+                "no": {
+                  "u_has_var": "u_met_robofac_intercom",
+                  "type": "dialogue",
+                  "context": "intercom",
+                  "value": "yes",
+                  "yes": "Yes? I still can't admit visitors without authorization. What did you need?",
+                  "no": "Stop there, please. This is a restricted facility. If someone sent you here, tell me who it was. Otherwise I can't let you in."
+                }
+              }
+            }
+          }
+        }
       }
     },
     "speaker_effect": [
@@ -243,7 +250,7 @@
     ],
     "responses": [
       {
-        "text": "I was sent here by the traders at the refugee center.  They told me to deliver this hard drive to you.",
+        "text": "The Refugee Center traders sent me with a hard drive.",
         "condition": {
           "and": [
             { "not": { "u_has_var": "completed_robofac_intercom_1", "type": "dialogue", "context": "intercom", "value": "yes" } },
@@ -256,7 +263,7 @@
         "topic": "TALK_ROBOFAC_INTERCOM_FREE_MERCHANT_DELIVERY_1"
       },
       {
-        "text": "The traders also mentioned you were looking for help.",
+        "text": "The traders mentioned you might need some help.",
         "condition": {
           "and": [
             { "not": { "u_has_var": "completed_robofac_intercom_1", "type": "dialogue", "context": "intercom", "value": "yes" } },
@@ -273,7 +280,22 @@
         "failure": { "topic": "MISSION_ROBOFAC_INTERCOM_1_INTRODUCTION" }
       },
       {
-        "text": "Wait!  What??",
+        "text": "The front door was open. Why can't I come in?",
+        "condition": {
+          "and": [
+            {
+              "not": { "u_has_var": "completed_free_merchants_hub_delivery_1", "type": "dialogue", "context": "intercom", "value": "yes" }
+            },
+            { "not": { "u_has_mission": "MISSION_FREE_MERCHANTS_HUB_DELIVERY_1" } },
+            {
+              "not": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
+            }
+          ]
+        },
+        "reply": "The entrance is accessible. The elevator isn't. We aren't admitting people to the facility without authorization."
+      },
+      {
+        "text": "Is there anything I can do to earn access?",
         "condition": {
           "and": [
             {
@@ -286,53 +308,10 @@
             { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_1" } }
           ]
         },
-        "topic": "TALK_ROBOFAC_INTERCOM_PLEAD"
+        "topic": "MISSION_ROBOFAC_INTERCOM_1_INTRODUCTION"
       },
       {
-        "text": "You do realize that the front door is just open?",
-        "condition": {
-          "and": [
-            {
-              "not": { "u_has_var": "completed_free_merchants_hub_delivery_1", "type": "dialogue", "context": "intercom", "value": "yes" }
-            },
-            { "not": { "u_has_mission": "MISSION_FREE_MERCHANTS_HUB_DELIVERY_1" } },
-            {
-              "not": { "u_has_var": "completed_robofac_intercom_1", "type": "dialogue", "context": "intercom", "value": "yes" }
-            },
-            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_1" } }
-          ]
-        },
-        "topic": "TALK_ROBOFAC_INTERCOM_PLEAD"
-      },
-      {
-        "text": "Lets trade.",
-        "condition": { "npc_has_var": "npc_intercom_trade", "type": "dialogue", "context": "intercom", "value": "yes" },
-        "topic": "TALK_ROBOFAC_INTERCOM",
-        "effect": "start_trade"
-      },
-      {
-        "text": "Know when you'll get another shipment?",
-        "condition": { "npc_has_var": "npc_intercom_trade", "type": "dialogue", "context": "intercom", "value": "yes" },
-        "topic": "TALK_ROBOFAC_INTERCOM_RESTOCK"
-      },
-      {
-        "text": "It's the apocalypse out here!  Please let me in!",
-        "condition": {
-          "and": [
-            {
-              "not": { "u_has_var": "completed_free_merchants_hub_delivery_1", "type": "dialogue", "context": "intercom", "value": "yes" }
-            },
-            { "not": { "u_has_mission": "MISSION_FREE_MERCHANTS_HUB_DELIVERY_1" } },
-            {
-              "not": { "u_has_var": "completed_robofac_intercom_1", "type": "dialogue", "context": "intercom", "value": "yes" }
-            },
-            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_1" } }
-          ]
-        },
-        "topic": "TALK_ROBOFAC_INTERCOM_PLEAD"
-      },
-      {
-        "text": "I was just looking for valuables, maybe I can trade with you instead?",
+        "text": "Would you be willing to trade instead?",
         "condition": {
           "and": [
             {
@@ -352,7 +331,18 @@
         "failure": { "topic": "TALK_ROBOFAC_INTERCOM_NO_TRADE" }
       },
       {
-        "text": "Any jobs you need done?",
+        "text": "Let's trade.",
+        "condition": { "npc_has_var": "npc_intercom_trade", "type": "dialogue", "context": "intercom", "value": "yes" },
+        "topic": "TALK_ROBOFAC_INTERCOM",
+        "effect": "start_trade"
+      },
+      {
+        "text": "When will you have another shipment?",
+        "condition": { "npc_has_var": "npc_intercom_trade", "type": "dialogue", "context": "intercom", "value": "yes" },
+        "reply": "Around <interval>, if the caravan doesn't run into trouble."
+      },
+      {
+        "text": "Is there more work available?",
         "condition": {
           "and": [
             { "u_has_var": "completed_robofac_intercom_1", "type": "dialogue", "context": "intercom", "value": "yes" },
@@ -364,12 +354,17 @@
         "topic": "TALK_MISSION_LIST"
       },
       {
-        "text": "What the hell were you testing out there?",
-        "condition": { "u_has_var": "completed_robofac_intercom_1", "type": "dialogue", "context": "intercom", "value": "yes" },
-        "topic": "TALK_ROBOFAC_INTERCOM_PROTOTYPE_ASK"
+        "text": "I have something to report.",
+        "condition": { "not": "has_no_assigned_mission" },
+        "topic": "TALK_MISSION_LIST_ASSIGNED"
       },
       {
-        "text": "So, about that protective gear?",
+        "text": "What kind of machine was Prado testing?",
+        "condition": { "u_has_var": "completed_robofac_intercom_1", "type": "dialogue", "context": "intercom", "value": "yes" },
+        "reply": "A modified Wraitheon chassis with an experimental control system. The idea was to have a machine that could work outside without exposing one of our people every time it went out. The field test went badly. Sokolov is looking at the recorder."
+      },
+      {
+        "text": "You mentioned protective gear.",
         "condition": {
           "and": [
             { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_3" },
@@ -381,22 +376,20 @@
         "topic": "TALK_ROBOFAC_INTERCOM_BUY_PROTECTIVE_GEAR"
       },
       {
-        "truefalsetext": {
-          "condition": { "npc_has_var": "npc_intercom_trade", "type": "dialogue", "context": "intercom", "value": "yes" },
-          "true": "I gotta go.",
-          "false": "Alright, I'm leaving."
-        },
-        "topic": "TALK_DONE"
-      }
+        "text": "Where do I go once I'm inside?",
+        "condition": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" },
+        "reply": "Take the elevator to Administration, minus two. I'm at reception. Cohen's office is at the eastern end of that level."
+      },
+      { "text": "I'll be going.", "topic": "TALK_DONE" }
     ]
   },
   {
     "id": "TALK_ROBOFAC_INTERCOM_FREE_MERCHANT_DELIVERY_1",
     "type": "talk_topic",
-    "dynamic_line": "Understood.  Please drop the drive on the box embedded beneath the intercom.  You are welcome to leave afterwards.",
+    "dynamic_line": "From the Refugee Center? All right. There's a box below the intercom. Put the drive in there and I'll make sure it goes to the right people.",
     "responses": [
       {
-        "text": "[Do as the Intercom Says]",
+        "text": "Here's the drive.",
         "condition": { "u_has_items": { "item": "fema_data", "count": 1 } },
         "effect": [
           { "u_sell_item": "fema_data", "count": 1 },
@@ -409,52 +402,49 @@
         ],
         "topic": "TALK_DONE"
       },
-      { "text": "Didn't bring the hard drive now, let me return with it.", "topic": "TALK_DONE" }
+      { "text": "I don't have it with me. I'll come back.", "topic": "TALK_DONE" }
     ]
   },
   {
     "id": "TALK_ROBOFAC_INTERCOM_NO_TRADE",
     "type": "talk_topic",
-    "dynamic_line": "No.  Now leave.",
+    "dynamic_line": "No, I'm afraid we can't make that arrangement. We need the supplies ourselves.",
     "speaker_effect": {
       "effect": { "npc_add_var": "npc_failed_intercom_trade", "type": "dialogue", "context": "intercom", "value": "yes" },
       "sentinel": "no_intercom_trade"
     },
-    "responses": [ { "text": "…", "topic": "TALK_DONE" } ]
+    "responses": [ { "text": "I'll be going.", "topic": "TALK_DONE" } ]
   },
   {
     "id": "TALK_ROBOFAC_INTERCOM_TRADE",
     "type": "talk_topic",
-    "dynamic_line": "I guess the lab can do without some of this stuff.",
+    "dynamic_line": "We have a small quantity of supplies we can spare. I'll authorize trade through this intercom. That doesn't include access to the rest of the building.",
     "speaker_effect": {
       "effect": { "npc_add_var": "npc_intercom_trade", "type": "dialogue", "context": "intercom", "value": "yes" },
       "sentinel": "intercom_trade"
     },
     "responses": [
-      { "text": "…", "effect": "start_trade", "topic": "TALK_DONE" },
-      { "text": "Know when you'll get another shipment?", "topic": "TALK_ROBOFAC_INTERCOM_RESTOCK" }
+      { "text": "Let's see what you have.", "effect": "start_trade", "topic": "TALK_DONE" },
+      { "text": "When do you restock?", "reply": "Around <interval>, if the caravan doesn't run into trouble." },
+      { "text": "Thanks.", "topic": "TALK_DONE" }
     ]
-  },
-  {
-    "id": "TALK_ROBOFAC_INTERCOM_RESTOCK",
-    "type": "talk_topic",
-    "dynamic_line": "Around <interval>, if the caravan doesn't run into trouble.",
-    "responses": [ { "text": "Thanks for the info, bye.", "topic": "TALK_DONE" } ]
-  },
-  {
-    "id": "TALK_ROBOFAC_INTERCOM_PROTOTYPE_ASK",
-    "type": "talk_topic",
-    "dynamic_line": "It was a modified Wraitheon chassis, with a custom AI.  We hoped it would interact with the outside world for us, but you know how well it went…  Shame about what happened, with the evisceration and all…",
-    "responses": [ { "text": "…", "topic": "TALK_ROBOFAC_INTERCOM" } ]
   },
   {
     "id": "TALK_ROBOFAC_INTERCOM_BUY_PROTECTIVE_GEAR",
     "type": "talk_topic",
-    "dynamic_line": "Given the current context, we are willing to sell you a set of our protective gear: gas mask, suit and gear, at a considerable discount.  We will sell it for two of our coins.\n\nthe intercom: Hmm wait, we might not have your size...",
+    "dynamic_line": "We can spare a protective suit, a gas mask and filters for two Hub coins. Check the fit and make sure the mask has a working filter before you enter the ruins. This is the discounted set we discussed for Keller's assignment.",
     "responses": [
       {
-        "text": "[ 2 HGC ] Deal!",
-        "condition": { "u_has_items": { "item": "RobofacCoin", "count": 2 } },
+        "text": "I'll buy the kit for two Hub coins.",
+        "condition": {
+          "and": [
+            { "u_has_items": { "item": "RobofacCoin", "count": 2 } },
+            { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_3" },
+            {
+              "not": { "npc_has_var": "npc_bought_protective_gear", "type": "dialogue", "context": "intercom", "value": "yes" }
+            }
+          ]
+        },
         "effect": [
           { "u_sell_item": "RobofacCoin", "count": 2 },
           { "u_buy_item": "mask_gas" },
@@ -462,59 +452,148 @@
           { "u_buy_item": "gasfilter_m", "count": 100 },
           { "npc_add_var": "npc_bought_protective_gear", "type": "dialogue", "context": "intercom", "value": "yes" }
         ],
-        "topic": "TALK_ROBOFAC_INTERCOM"
+        "reply": "All right. Here's the kit. Check your equipment before you leave."
       },
-      { "text": "I have to give it a thought.", "topic": "TALK_ROBOFAC_INTERCOM" }
-    ]
-  },
-  {
-    "id": "TALK_ROBOFAC_INTERCOM_PLEAD",
-    "type": "talk_topic",
-    "dynamic_line": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_1", "yes": "…", "no": "Just leave." },
-    "responses": [
       {
-        "text": "Wait!  Maybe I can help you!",
-        "condition": { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_1" } },
-        "topic": "MISSION_ROBOFAC_INTERCOM_1_INTRODUCTION"
+        "truefalsetext": {
+          "condition": { "npc_has_var": "npc_bought_protective_gear", "type": "dialogue", "context": "intercom", "value": "yes" },
+          "true": "I have another question.",
+          "false": "I'll manage with my own gear."
+        },
+        "topic": "TALK_NONE"
       },
-      { "text": "Alright, I'll leave", "topic": "TALK_DONE" }
+      { "text": "Thanks.", "topic": "TALK_DONE" }
     ]
   },
   {
     "id": "MISSION_ROBOFAC_INTERCOM_1_INTRODUCTION",
     "type": "talk_topic",
-    "dynamic_line": "There's nothing you could do for us, now leave before I'm forced to…\n[You hear a short, muffled conversation from across the intercom]\n\nthe intercom: Well, it seems we do have some use for you.  It's a dangerous task, but if you complete it we will allow you limited trading access.",
+    "allow_back": true,
+    "dynamic_line": "We aren't offering shelter. Hold on a moment.\n[The speaker goes quiet. You hear a short conversation on the other side.]\n\nAll right. There is something we might be able to arrange. One of our people hasn't come back from a field test. If you can help us find out what happened, we can authorize limited trade with you.",
     "responses": [
-      { "text": "Tell me about it.", "topic": "MISSION_ROBOFAC_INTERCOM_1_OFFER" },
-      { "text": "I'm not risking myself for a deal that bad.", "topic": "TALK_DONE" }
+      {
+        "text": "What happened to them?",
+        "condition": { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_1" } },
+        "topic": "MISSION_ROBOFAC_INTERCOM_1_OFFER"
+      },
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" },
+      {
+        "truefalsetext": {
+          "condition": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_1" },
+          "true": "I'll be going.",
+          "false": "I'm not interested."
+        },
+        "topic": "TALK_DONE"
+      }
     ]
   },
   {
     "id": "MISSION_ROBOFAC_INTERCOM_1_OFFER",
     "type": "talk_topic",
-    "dynamic_line": "One of our scientists recently left the lab to perform a field test on a prototype robot, but failed to return, and has not been heard of since.  Investigate the test and return with her and the prototype.  Failing that, return with the data recorder that was attached to our prototype.",
+    "allow_back": true,
+    "dynamic_line": "Dr. Prado was testing an experimental robot in a nearby field and hasn't reported back. We don't know whether the communications equipment failed or whether something happened during the test. If you can find Prado and the machine, please do. If you can't bring them back, the recorder inside the prototype will tell our engineers what happened. Complete the assignment and we'll authorize limited trade.",
     "responses": [
       {
-        "text": "I'll do it!",
-        "topic": "MISSION_ROBOFAC_INTERCOM_1_ACCEPTED",
-        "effect": { "add_mission": "MISSION_ROBOFAC_INTERCOM_1" }
+        "text": "What should I expect from the robot?",
+        "condition": { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_1" } },
+        "reply": "It's an autonomous prototype on a modified security chassis. We don't know what condition it's in or whether it will recognize you as friendly. Don't approach it as though it's a piece of harmless equipment."
       },
-      { "text": "Not interested.", "topic": "TALK_DONE" }
+      {
+        "text": "What does the recorder look like?",
+        "condition": { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_1" } },
+        "reply": "The I/O recorder is a component inside the machine. That's the part we need if you can't recover the prototype itself."
+      },
+      {
+        "text": "I'll investigate the field test.",
+        "condition": { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_1" } },
+        "effect": { "add_mission": "MISSION_ROBOFAC_INTERCOM_1" },
+        "reply": "I'll mark the field. If the prototype is still active, don't try to fight it head-on. Prado took EMP grenades into the field; if you find them, use them to disable the robot. Recover its I/O recorder and bring it to this intercom. Don't risk yourself trying to drag the entire machine back."
+      },
+      {
+        "truefalsetext": {
+          "condition": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_1" },
+          "true": "I'd like to ask about something else.",
+          "false": "Not right now."
+        },
+        "topic": "TALK_NONE"
+      },
+      { "text": "I'll be going.", "topic": "TALK_DONE" }
     ]
   },
   {
-    "id": "MISSION_ROBOFAC_INTERCOM_1_ACCEPTED",
+    "id": "TALK_MISSION_OFFER",
     "type": "talk_topic",
-    "dynamic_line": "You know the deal, good luck.",
+    "//": "Only the sequential intercom follow-ups use the native offer. Keep their shared mission actions.",
     "responses": [
-      { "text": "Got any advice?", "topic": "MISSION_ROBOFAC_INTERCOM_1_ADVICE" },
-      { "text": "I'll be back soon!", "topic": "TALK_DONE" }
+      {
+        "text": "You can recover someone's memories after they die?",
+        "condition": {
+          "and": [
+            { "npc_has_class": "NC_ROBOFAC_INTERCOM" },
+            { "mission_goal": "MGOAL_FIND_ITEM" },
+            { "u_has_var": "completed_robofac_intercom_1", "type": "dialogue", "context": "intercom", "value": "yes" },
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_2", "completed": true } }
+          ]
+        },
+        "reply": "In this case the memories are recorded in a device. We're not trying to revive him. The people who designed the extractor believe the stored information can be copied if the implant is still sufficiently intact."
+      },
+      {
+        "text": "Is there a risk of destroying it?",
+        "condition": {
+          "and": [
+            { "npc_has_class": "NC_ROBOFAC_INTERCOM" },
+            { "mission_goal": "MGOAL_FIND_ITEM" },
+            { "u_has_var": "completed_robofac_intercom_1", "type": "dialogue", "context": "intercom", "value": "yes" },
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_2", "completed": true } }
+          ]
+        },
+        "reply": "Yes. The implant has security protections. If the extraction is performed incorrectly, it can destroy itself. Use the kit and follow its actual instructions. We don't need you to improvise surgery."
+      },
+      {
+        "text": "Why is this so important?",
+        "condition": {
+          "and": [
+            { "npc_has_class": "NC_ROBOFAC_INTERCOM" },
+            { "mission_goal": "MGOAL_FIND_ITEM" },
+            { "u_has_var": "completed_robofac_intercom_1", "type": "dialogue", "context": "intercom", "value": "yes" },
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_2", "completed": true } }
+          ]
+        },
+        "reply": "He knew things that were never completely recorded elsewhere. The computing team is trying to preserve that knowledge. I realize this is a rather unpleasant request."
+      },
+      {
+        "text": "What is a photonic circuitry template?",
+        "condition": {
+          "and": [
+            { "npc_has_class": "NC_ROBOFAC_INTERCOM" },
+            { "mission_goal": "MGOAL_FIND_ITEM" },
+            { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_2", "completed": true }
+          ]
+        },
+        "reply": "A manufacturing design for parts that use light to process or transmit information. Keller needs the template to restore some of his equipment. It's not the same thing as a finished weapon."
+      },
+      {
+        "text": "What did the scout drone find?",
+        "condition": {
+          "and": [
+            { "npc_has_class": "NC_ROBOFAC_INTERCOM" },
+            { "mission_goal": "MGOAL_FIND_ITEM" },
+            { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_2", "completed": true }
+          ]
+        },
+        "reply": "A number of heat signatures, and indications of toxic compounds in the ruins. We can't tell you everything that's in there. We can offer a protective suit, gas mask and filters at a discount once you've accepted the work, if you need them."
+      },
+      {
+        "text": "Will I be allowed to work with the researchers directly?",
+        "condition": {
+          "and": [
+            { "npc_has_class": "NC_ROBOFAC_INTERCOM" },
+            { "mission_goal": "MGOAL_FIND_ITEM" },
+            { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_2", "completed": true }
+          ]
+        },
+        "reply": "Yes, once you have clearance. Come to reception on minus two and I'll direct you to the appropriate people."
+      }
     ]
-  },
-  {
-    "id": "MISSION_ROBOFAC_INTERCOM_1_ADVICE",
-    "type": "talk_topic",
-    "dynamic_line": "If the robot remains operational don’t try to fight it head on, because it WILL kill you.  Dr. Prado left the Hub with a handful of EMP grenades, use those to disable the robot.",
-    "responses": [ { "text": "Got it.", "topic": "TALK_DONE" } ]
   }
 ]

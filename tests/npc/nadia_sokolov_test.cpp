@@ -34,7 +34,7 @@ TEST_CASE("sokolov_robotics_trial_gates", "[data][dialogue][hub_01]") {
     const auto offer = [&](const std::string& trial) {
         conversation.gen_responses(talk_topic("TALK_HUB_SOKOLOV_RESEARCH"));
         return std::ranges::any_of(conversation.responses, [&](const auto& response) {
-            return response.success.next_topic.id == "TALK_HUB_SOKOLOV_" + trial + "_ACCEPTED";
+            return response.success.next_topic.id == "TALK_HUB_SOKOLOV_" + trial + "_OFFER";
         });
     };
 

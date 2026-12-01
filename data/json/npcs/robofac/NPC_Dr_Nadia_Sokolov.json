@@ -12,157 +12,6 @@
     "faction": "robofac"
   },
   {
-    "type": "talk_topic",
-    "id": "TALK_HUB_SOKOLOV",
-    "dynamic_line": "Nadia Sokolov.  I run the robotics workshop.  You brought back Prado's recorder.  That was enough to show me what his machine did when it stopped taking commands.",
-    "responses": [
-      { "text": "You worked with Prado?", "topic": "TALK_HUB_SOKOLOV_PRADO" },
-      { "text": "How does your controller work?", "topic": "TALK_HUB_SOKOLOV_CONTROLLER" },
-      { "text": "What field work do you need done?", "topic": "TALK_HUB_SOKOLOV_RESEARCH" },
-      {
-        "text": "What equipment can I buy?",
-        "reply": "Owen Fletcher handles issue and replacements, just inside the robotics workshop. I can tell you how to use the equipment; he can tell you what we can spare."
-      },
-      {
-        "text": "I have an assignment to report on.",
-        "topic": "TALK_MISSION_LIST_ASSIGNED",
-        "condition": { "not": "has_no_assigned_mission" }
-      },
-      { "text": "Goodbye.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_SOKOLOV_PRADO",
-    "dynamic_line": "We built the machine together.  Prado wanted it to protect people without someone watching over it.  I want the next one to listen when someone tells it to stop.",
-    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_SOKOLOV_CONTROLLER",
-    "dynamic_line": "Activate the controller and select Interrupt hostile robot.  Pick a visible hostile robot within ten tiles on your level.  It stops attacking for a few seconds.  The controller takes batteries.  If you want an ally instead, the IFF override takes longer and can fail.",
-    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_SOKOLOV_RESEARCH",
-    "dynamic_line": {
-      "u_has_var": "control",
-      "type": "dialogue",
-      "context": "hub_robotics",
-      "value": "complete",
-      "yes": "The module helped me fix how our robots take orders.  Now I need field tests at a few sites the Hub wants to use.",
-      "no": "First I need a working control module from a warehouse with a riot control bot inside.  Once we have that, we can test the prototypes at other sites."
-    },
-    "responses": [
-      {
-        "text": "I'll recover the control module.",
-        "condition": {
-          "and": [
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_CONTROL" } },
-            { "not": { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        },
-        "topic": "TALK_HUB_SOKOLOV_CONTROL_ACCEPTED",
-        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_CONTROL" }
-      },
-      {
-        "text": "I'll clear the salvage site for the bodyguard trial.",
-        "topic": "TALK_HUB_SOKOLOV_BODYGUARD_ACCEPTED",
-        "condition": {
-          "and": [
-            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
-            {
-              "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-            }
-          ]
-        },
-        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" }
-      },
-      {
-        "text": "I'll recover the field recorder for the recon trial.",
-        "topic": "TALK_HUB_SOKOLOV_RECON_ACCEPTED",
-        "condition": {
-          "and": [
-            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_RECON" } },
-            { "not": { "u_has_var": "recon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        },
-        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_RECON" }
-      },
-      {
-        "text": "I'll clear the warehouse for the laser TALON trial.",
-        "topic": "TALK_HUB_SOKOLOV_TALON_ACCEPTED",
-        "condition": {
-          "and": [
-            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
-            { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        },
-        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_TALON" }
-      },
-      {
-        "text": "I'll clear the site with the fast-moving dead.",
-        "topic": "TALK_HUB_SOKOLOV_ASSAULT_ACCEPTED",
-        "condition": {
-          "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
-            {
-              "u_has_var": "beyond_our_engineering",
-              "type": "dialogue",
-              "context": "hub_xenoscience",
-              "value": "complete"
-            },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
-            { "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        },
-        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_ASSAULT" }
-      },
-      {
-        "text": "I'll clear the larger warehouse for the self-repair trial.",
-        "topic": "TALK_HUB_SOKOLOV_REGEN_ACCEPTED",
-        "condition": {
-          "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
-            {
-              "u_has_var": "indefinite_regeneration",
-              "type": "dialogue",
-              "context": "hub_xenoscience",
-              "value": "complete"
-            },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_REGEN" } },
-            { "not": { "u_has_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        },
-        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_REGEN" }
-      },
-      {
-        "text": "I'll clear the close-quarters site for the discharge trial.",
-        "topic": "TALK_HUB_SOKOLOV_ELECTRIC_ACCEPTED",
-        "condition": {
-          "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
-            { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
-            { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        },
-        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" }
-      },
-      { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_SOKOLOV_CONTROL_ACCEPTED",
-    "dynamic_line": "Here's a charged controller.  Activate it, select Interrupt hostile robot, and pick the bot when you can see it within ten tiles.  You'll have a few seconds to move.  I need the module, not a dead robot.  Keep the controller when you get back.",
-    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
-  },
-  {
     "type": "mission_definition",
     "id": "MISSION_HUB_ROBOTICS_CONTROL",
     "name": { "str": "Command and Control" },
@@ -188,51 +37,15 @@
       ]
     },
     "dialogue": {
-      "describe": "Recover a robot control module.",
-      "offer": "Bring back the control module from the warehouse.",
-      "accepted": "Use the controller to interrupt the robot if it blocks your route.",
-      "rejected": "Let me know if you change your mind.",
-      "advice": "You don't need to destroy the bot.  Just bring back the module.",
-      "inquire": "Did you find the control module?",
-      "success": "Now we can compare a working control module with what Prado recorded.  Here's your pay.",
+      "describe": "Recover the control module from the marked warehouse.",
+      "offer": "I need a known working control module to compare with Prado's recorder. There's a warehouse with a riot-control robot inside. Recover the module and I'll give you three Hub coins. I've also got a controller you can keep.",
+      "accepted": "Here is a charged controller. Activate it, choose Interrupt hostile robot, and select the bot when it's visible within ten tiles. It will stop attacking for a few seconds. Recover the module from the marked warehouse and bring it here. Keep the controller.",
+      "rejected": "All right. I'll keep studying the recorder.",
+      "advice": "Interrupt the bot with the controller; destruction isn't required.",
+      "inquire": "Did you get the module?",
+      "success": "This is what I needed. Now I can compare a working system with Prado's data. We can start doing field trials with our own units. Here are three coins.",
       "failure": "I'll look for another module."
     }
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_SOKOLOV_BODYGUARD_ACCEPTED",
-    "dynamic_line": "Here's the heavy android.  Activate it and pick the square beside you where you want it to stand.  Examine it to change its orders or deactivate it and pick it up.  Let its armor take the first few hits if you want to test it.  Clear the marked dead however you like, and keep the android.",
-    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_SOKOLOV_RECON_ACCEPTED",
-    "dynamic_line": "Activate the drone beside you and carry this receiver.  When the drone sees a hostile creature, it can mark it for you even if you can't see it yourself.  It doesn't show the rooms or let you fly it by hand.  Examine it to give orders or pack it up.  Bring back the recorder; you can keep the drone.",
-    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_SOKOLOV_TALON_ACCEPTED",
-    "dynamic_line": "Here's the TALON and a set of power cells.  Keep the cells in your inventory when you activate it.  Give it a clear line of fire and don't step in front of it.  To reload, deactivate it, collect the unused cells, and deploy it with fresh ones.  You only need to clear the marked dead.  The TALON is yours.",
-    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_SOKOLOV_ASSAULT_ACCEPTED",
-    "dynamic_line": "Voss's control-system work helped us build faster joints.  Activate the android beside you.  It can close on runners, but it doesn't have the bodyguard's armor.  Examine it for orders or to pack it up.  Clear the marked dead by any means.  Keep the android.",
-    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_SOKOLOV_REGEN_ACCEPTED",
-    "dynamic_line": "Okafor's findings helped us make joints that seal up after a hit.  Activate the android beside you and give it time between fights if it takes damage.  It only repairs itself while active.  Examine it for orders or to pack it up.  Clear both groups; you can keep the android.",
-    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_SOKOLOV_ELECTRIC_ACCEPTED",
-    "dynamic_line": "Rao helped us route the discharge through pads on the arms.  The current goes into what it hits, not into the room.  Activate the android beside you and examine it to give orders or pack it up.  Clear the marked dead however you want.  Keep the android.",
-    "responses": [ { "text": "Back to the workshop.", "topic": "TALK_HUB_SOKOLOV" } ]
   },
   {
     "type": "TOOL",
@@ -263,5 +76,777 @@
     "weight": "400 g",
     "volume": "500 ml",
     "price": "10 USD"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV",
+    "dynamic_line": {
+      "npc_has_var": "hub_introduced",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello. If you're here for equipment, Owen's over there. Otherwise, what have you got for me?",
+      "no": "Nadia Sokolov. You recovered the recorder from Prado's machine, didn't you? Thank you. I've spent a fair amount of time with that data. Some of it is difficult to look at."
+    },
+    "responses": [
+      { "text": "Tell me about Prado and the prototype.", "topic": "TALK_HUB_SOKOLOV_PRADO" },
+      { "text": "What can your robots actually do?", "topic": "TALK_HUB_SOKOLOV_CONTROLLER" },
+      { "text": "Do you have fieldwork available?", "topic": "TALK_HUB_SOKOLOV_RESEARCH" },
+      {
+        "text": "Has the other research helped your work?",
+        "topic": "TALK_HUB_SOKOLOV_FINDINGS",
+        "condition": {
+          "or": [
+            { "u_has_var": "beyond_our_engineering", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            {
+              "u_has_var": "indefinite_regeneration",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete"
+            },
+            { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+          ]
+        }
+      },
+      {
+        "text": "I have an assignment to report on.",
+        "topic": "TALK_MISSION_LIST_ASSIGNED",
+        "condition": { "not": "has_no_assigned_mission" }
+      },
+      {
+        "text": "Where can I buy equipment?",
+        "reply": "Owen Fletcher, just inside the workshop. He issues robots, controllers and the power cells for the TALON. I don't keep the inventory."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ],
+    "speaker_effect": {
+      "condition": { "not": { "npc_has_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+      "effect": { "npc_add_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" }
+    }
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_RESEARCH",
+    "allow_back": true,
+    "dynamic_line": "I need to test equipment outside the workshop, and there are sites our people would like to use. I'll tell you what the work involves before you decide.",
+    "responses": [
+      {
+        "text": "What is wrong with the control system?",
+        "topic": "TALK_HUB_SOKOLOV_CONTROL_OFFER",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_CONTROL" } },
+            { "not": { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "Do you need to test the heavy android?",
+        "topic": "TALK_HUB_SOKOLOV_BODYGUARD_OFFER",
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
+            {
+              "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "What about reconnaissance?",
+        "topic": "TALK_HUB_SOKOLOV_RECON_OFFER",
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_RECON" } },
+            { "not": { "u_has_var": "recon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "Have you got a ranged unit ready?",
+        "topic": "TALK_HUB_SOKOLOV_TALON_OFFER",
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
+            { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "Can Voss's work improve the android?",
+        "topic": "TALK_HUB_SOKOLOV_ASSAULT_OFFER",
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            {
+              "u_has_var": "beyond_our_engineering",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete"
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
+            { "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "Is the self-repairing chassis ready?",
+        "topic": "TALK_HUB_SOKOLOV_REGEN_OFFER",
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            {
+              "u_has_var": "indefinite_regeneration",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete"
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_REGEN" } },
+            { "not": { "u_has_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "Can Rao's work be used in a robot?",
+        "topic": "TALK_HUB_SOKOLOV_ELECTRIC_OFFER",
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
+            { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      { "text": "I had another question.", "topic": "TALK_NONE" },
+      { "text": "I'll come back later.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_CONTROL_OFFER",
+    "dynamic_line": "I need a known working control module to compare with Prado's recorder. There's a warehouse with a riot-control robot inside. Recover the module and I'll give you three Hub coins. I've also got a controller you can keep.",
+    "responses": [
+      {
+        "text": "Do I have to destroy the robot?",
+        "reply": "No. I need the module, not the wreck. If you can get past the robot safely, do that.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_CONTROL" } },
+            { "not": { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "I'll retrieve the module.",
+        "reply": "Here is a charged controller. Activate it, choose Interrupt hostile robot, and select the bot when it's visible within ten tiles. It will stop attacking for a few seconds. Recover the module from the marked warehouse and bring it here. Keep the controller.",
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_CONTROL" },
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_CONTROL" } },
+            { "not": { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_CONTROL" } },
+            { "not": { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_CONTROL" } },
+              {
+                "not": { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_CONTROL" } },
+              {
+                "not": { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_BODYGUARD_OFFER",
+    "dynamic_line": "I've got a heavy android ready. Its job is to stay between you and things that want to kill you. There's a salvage warehouse we need cleared, which would give you a chance to use it. Keep the unit and I'll pay four coins when the marked dead are gone.",
+    "responses": [
+      {
+        "text": "How is it different from a security bot?",
+        "reply": "It follows your instructions and has armor intended for close combat. Don't expect it to handle ranged fire from every direction.",
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
+            {
+              "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "I'll take it to the warehouse.",
+        "reply": "Activate it beside you, then examine it for orders or to pack it up. There's room on the warehouse floor to fight behind it. You can kill the marked dead however you like; I'm not asking you to risk yourself to prove a point. Keep the android.",
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" },
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
+            {
+              "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
+            {
+              "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
+              {
+                "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
+              {
+                "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_RECON_OFFER",
+    "dynamic_line": "One of our field teams left a recorder inside a warehouse when they had to pull out. I've got a small reconnaissance drone that could help you see what's ahead. Bring back the recorder; the drone and receiver are yours, with four coins for the recovery.",
+    "responses": [
+      {
+        "text": "Will it show me the whole building?",
+        "reply": "Only hostile creatures it can see. It isn't a mapping device. The receiver displays those marks even if your own view is blocked.",
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_RECON" } },
+            { "not": { "u_has_var": "recon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "I'll find the recorder.",
+        "reply": "Activate the drone beside you and carry the receiver. Examine it for orders or to pack it up. Find the recorder inside the marked warehouse. Don't clear the building unless you need to.",
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_RECON" },
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_RECON" } },
+            { "not": { "u_has_var": "recon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_RECON" } },
+            { "not": { "u_has_var": "recon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_RECON" } },
+              { "not": { "u_has_var": "recon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_RECON" } },
+              { "not": { "u_has_var": "recon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_TALON_OFFER",
+    "dynamic_line": "We've adapted a TALON chassis to carry a laser. It's useful where a melee machine would have to cross open ground. Our supply team wants to get into a warehouse occupied by the dead. Take the unit and some cells, clear the marked group and I'll pay four coins. Keep the TALON.",
+    "responses": [
+      {
+        "text": "How do I keep it powered?",
+        "reply": "It uses its own cells. You'll need to recover the unit and redeploy it to reload. Owen can supply more cells.",
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
+            { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "I'll clear the supply warehouse.",
+        "reply": "Keep the cells in your inventory when you deploy it. Give it a clear line of fire and don't step in front of it. Deactivate it to recover unused cells and reload before deployment. Clear the marked dead by whatever means works.",
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_TALON" },
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
+            { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
+            { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
+              { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
+              { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_ASSAULT_OFFER",
+    "dynamic_line": "Voss's work on the control assembly gave us a way to coordinate joints with much less delay. We've built a lighter android that can close with fast-moving targets. A group of runners and a dog have been keeping our people away from a site. Take the unit if you want to try it. Five coins for clearing the group, and it's yours to keep.",
+    "responses": [
+      {
+        "text": "Is it an improvement over the bodyguard?",
+        "reply": "For catching something fast, yes. For standing in front of you and taking hits, no. The armor is lighter.",
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            {
+              "u_has_var": "beyond_our_engineering",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete"
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
+            { "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "I'll deal with the runners.",
+        "reply": "Deploy it beside you and examine it for orders. Don't use it as a shield. The site has room to spread out; avoid getting surrounded. Kill the marked runners and dog by any means. Keep the android.",
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_ASSAULT" },
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            {
+              "u_has_var": "beyond_our_engineering",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete"
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
+            { "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            {
+              "u_has_var": "beyond_our_engineering",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete"
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
+            { "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              {
+                "u_has_var": "beyond_our_engineering",
+                "type": "dialogue",
+                "context": "hub_xenoscience",
+                "value": "complete"
+              },
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
+              {
+                "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              {
+                "u_has_var": "beyond_our_engineering",
+                "type": "dialogue",
+                "context": "hub_xenoscience",
+                "value": "complete"
+              },
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
+              {
+                "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_REGEN_OFFER",
+    "dynamic_line": "Okafor and I have been working on a material that can seal damage in a joint while the machine is active. There's a warehouse with dead on both sides. It would be a useful job for a machine that can recover between fights. Keep the android, and five coins if both groups are cleared.",
+    "responses": [
+      {
+        "text": "Will it repair itself indefinitely?",
+        "reply": "It can mend damage while active. That doesn't mean it can't be destroyed. Give it time to recover rather than treating it as expendable.",
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            {
+              "u_has_var": "indefinite_regeneration",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete"
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_REGEN" } },
+            { "not": { "u_has_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "I'll take the self-repair unit.",
+        "reply": "Activate it beside you and examine it for orders. Handle one group at a time if possible; give the unit time between fights. It only repairs while active. Clear both marked groups and keep the unit.",
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_REGEN" },
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            {
+              "u_has_var": "indefinite_regeneration",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete"
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_REGEN" } },
+            { "not": { "u_has_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            {
+              "u_has_var": "indefinite_regeneration",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete"
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_REGEN" } },
+            { "not": { "u_has_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              {
+                "u_has_var": "indefinite_regeneration",
+                "type": "dialogue",
+                "context": "hub_xenoscience",
+                "value": "complete"
+              },
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_REGEN" } },
+              { "not": { "u_has_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              {
+                "u_has_var": "indefinite_regeneration",
+                "type": "dialogue",
+                "context": "hub_xenoscience",
+                "value": "complete"
+              },
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_REGEN" } },
+              { "not": { "u_has_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_ELECTRIC_OFFER",
+    "dynamic_line": "Rao helped us isolate the current in a machine's striking surfaces. The discharge goes into whatever the unit hits. There's a group of dead in a military surplus store, where narrow aisles make a ranged machine awkward. Take the android; five coins if you clear the marked group.",
+    "responses": [
+      {
+        "text": "Will it shock everything around it?",
+        "reply": "No. The discharge is on contact. Don't expect a room-wide pulse or an automatic shutdown of electronic enemies.",
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
+            { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "I'll clear the store.",
+        "reply": "Deploy it beside you and examine it to issue orders. Stay out of its way in the aisles. It discharges on contact; you can clear the marked group however you choose. Keep the android.",
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" },
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
+            { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
+            { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
+          ]
+        }
+      },
+      {
+        "text": "What other work do you have?",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
+              {
+                "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "text": "I'll get to it. See you later.",
+        "topic": "TALK_DONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
+              {
+                "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_PRADO",
+    "allow_back": true,
+    "dynamic_line": "Prado and I worked on the same project. The machine you found was supposed to operate outside without a human supervising every movement.",
+    "responses": [
+      {
+        "text": "What went wrong?",
+        "reply": "The recorder shows the machine stopped taking instructions. I can see the point at which the commands stopped having the expected effect. I can't yet tell you why. Prado was out there with it. I would rather not repeat that experiment."
+      },
+      {
+        "text": "What were robots used for before the collapse?",
+        "reply": "Industrial handling, inspection, security, military work. Some were fairly simple. Others had enough autonomy to decide how to perform a task without being told every step. If you've ever seen a security bot still patrolling a building, you know what happens when the people who authorized its orders aren't there anymore."
+      },
+      {
+        "text": "Why keep developing them?",
+        "reply": "We don't have enough people to send out for every job, and we can't afford to lose the ones we have. A machine that can go into a building ahead of someone, carry out a limited task and come back is worth a lot to us. I'm more interested in reliable control than another impressive demonstration."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_CONTROLLER",
+    "allow_back": true,
+    "dynamic_line": "Ask Maya if you want the details of the control software. I can tell you what the machines are meant to do in the field.",
+    "responses": [
+      {
+        "text": "Can I stop a hostile robot?",
+        "reply": "A charged controller can interrupt one briefly. Activate it, choose Interrupt hostile robot, then select a visible hostile robot within ten tiles on your level. A few seconds may be enough to move past it. An IFF override takes longer and can fail. Don't confuse interrupting it with making it friendly."
+      },
+      {
+        "text": "How do I deploy and retrieve one of your robots?",
+        "reply": "Activate the packed unit and choose an adjacent square. Examine the deployed machine to give orders, or to deactivate and pack it up. Don't leave it behind just because it's finished fighting."
+      },
+      {
+        "text": "What is the difference between a bodyguard and a drone?",
+        "reply": "The heavy android is there to take hits and fight at close range. The reconnaissance drone isn't built for that. Carry its receiver and it can mark hostile creatures it sees, including ones you can't see directly. It won't draw a floor plan or find your lost equipment."
+      },
+      {
+        "text": "What does the TALON need?",
+        "reply": "Power cells in your inventory when you deploy it. To reload it, deactivate it, recover the unused cells and deploy it again with fresh ones. Leave it room to fire and don't put yourself in front of it."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_FINDINGS",
+    "allow_back": true,
+    "dynamic_line": "We've been discussing a few things with the other research groups. Most of it still has to be translated into something we can actually build.",
+    "responses": [
+      {
+        "text": "Has Voss's work been useful?",
+        "reply": "Yes. She's been measuring how quickly those components respond to each other. A great deal happens between an instruction and the movement of a robot's feet. The coordination ideas could help with those delays without putting alien tissue in the machine.",
+        "condition": { "u_has_var": "beyond_our_engineering", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "Could Okafor's research help a damaged machine?",
+        "reply": "Not by growing a new metal arm. We're working on materials for joints that can close small breaks while the unit is running. His measurements gave us a way to approach it.",
+        "condition": { "u_has_var": "indefinite_regeneration", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "What about Rao's findings?",
+        "reply": "We want to direct a current through the target of a blow, without losing it in the robot's chassis. Her work on the colony is relevant to that.",
+        "condition": { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
   }
 ]

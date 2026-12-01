@@ -14,17 +14,33 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_FRANK_ORTEGA",
-    "dynamic_line": "If that machine made the noise again, just tell me what it sounded like. Please don't make it do it again.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hi. What have you got for me?",
+      "no": "Frank Ortega. Is something broken? No? That's a nice change. Come in."
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
-        "text": "What do people bring you to fix?",
-        "reply": "Shared equipment. It means four people can honestly tell me they haven't changed a thing, and I still have to ask Samir who last used it."
+        "text": "What do you maintain?",
+        "reply": "Research instruments and workshop equipment. The specialists understand what a measurement ought to tell them. I make sure the equipment is giving them a measurement they can trust in the first place."
       },
       {
-        "text": "What's the little radio for?",
-        "reply": "That's mine. When it doesn't work, I know exactly who had it apart last. It's a nice change."
+        "text": "What do you do if a part can't be replaced?",
+        "reply": "First I work out whether the part is really what's failed. If it is, I ask Isabel whether she can fabricate something to the right specification. Sometimes we can salvage a component from another machine. Sometimes we have to tell the researcher that an instrument is out of service."
       },
-      { "text": "I'll leave the machines alone.", "topic": "TALK_DONE" }
+      {
+        "text": "Can you repair my equipment?",
+        "reply": "I'm afraid not. My assignment is keeping the shared equipment running. If you're looking for replacements, speak to the supplier for the department that made the item."
+      },
+      {
+        "text": "Do you know all the other engineers?",
+        "reply": "Pretty much. Isaac asks me about calibration, Marcus about electrical equipment and Julian about his test rig. Samir helps when the problem is mechanical. We all have our specialties, and none of us gets very far without the others."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

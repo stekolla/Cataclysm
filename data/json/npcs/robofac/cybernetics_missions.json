@@ -15,14 +15,14 @@
     },
     "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 2 } },
     "dialogue": {
-      "describe": "Recover a cybernetic calibration case.",
-      "offer": "Bring back the calibration equipment and clinical protocols from the marked hospital.",
-      "accepted": "Check the central surgery rooms near the AutoDoc.",
-      "rejected": "I won't start operating without it.",
+      "describe": "Recover the calibration case from the marked hospital's central surgery rooms.",
+      "offer": "The equipment here needs calibration, and our copy of some of the clinical protocols is incomplete. I won't operate until I can check the tolerances. A hospital still has a calibration case beside its AutoDoc. I'll pay two Hub coins for it. Once we have it, I can offer specialist surgery and Rebecca can supply commercial modules.",
+      "accepted": "I've marked the hospital. Look in the central surgery rooms near the AutoDoc, not the pharmacy. I need the whole case and its protocols.",
+      "rejected": "I understand. I won't start operating without it.",
       "advice": "Look beside the AutoDoc, not in the pharmacy.",
       "inquire": "Did you find the calibration case?",
-      "success": "The tolerances are intact. I can fit and remove implants now, and we can stock commercial modules. Bring your own CBM if you prefer. Calibrated equipment lowers the risk; it doesn't remove it.",
-      "failure": "The clinic will have to wait."
+      "success": "The tolerances are intact. I can check the equipment properly now. We can offer installation and removal, and Rebecca can supply commercial units. Bring your own CBM if you prefer. Two coins for the case; surgery itself has a fee.",
+      "failure": "We'll keep the clinic's implant service closed."
     }
   },
   {
@@ -41,13 +41,13 @@
     },
     "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 4 } },
     "dialogue": {
-      "describe": "Recover restricted military cybernetics specifications.",
-      "offer": "Bring back the specifications from the marked military bunker.",
-      "accepted": "Look in the basement. Be prepared for security and access controls.",
-      "rejected": "Then we'll keep to commercial modules.",
-      "advice": "Look near the basement stairs, not deep inside the armory.",
+      "describe": "Recover military cybernetics specifications from the technical passage in the bunker basement.",
+      "offer": "I can work with standard modules, but I don't have the complete integration specifications for the military and industrial ones. There is a packet in a bunker basement. Four coins for recovering it. With the proper tables we can start offering advanced hardware.",
+      "accepted": "Search the technical passage in the marked bunker basement near the stairs. Expect security and access controls. The packet belongs to the technical staff, not the armory.",
+      "rejected": "We'll keep to the commercial line.",
+      "advice": "Look near the stairs, not deep inside the armory.",
       "inquire": "Did you find the specifications?",
-      "success": "The integration tables are all here. I'll put in orders for restricted military and industrial CBMs. We can start offering advanced units as shipments come in.",
+      "success": "These are the integration tables. We can source the restricted military and industrial modules now. Rebecca will handle the stock as supplies become available. Four coins.",
       "failure": "It will take longer to restore that supply."
     }
   },
@@ -67,14 +67,14 @@
     },
     "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 6 } },
     "dialogue": {
-      "describe": "Recover the experimental cybernetics archive.",
-      "offer": "I need the classified implant records at the marked XEDRA site.",
-      "accepted": "Take the stairs down and search the eastern observation offices.",
-      "rejected": "The classified line will stay closed.",
-      "advice": "Leave the research equipment powered down. I only need the records.",
-      "inquire": "Did you find the archive?",
-      "success": "Some of the old experimental implants still surprise me. Now we have the records to supply and integrate them. What's new is what we can build using these methods and the Hub's own findings.",
-      "failure": "We'll keep looking for another copy."
+      "describe": "Recover the experimental cybernetics archive from the eastern observation offices in the secure basement.",
+      "offer": "Some of the implants developed under XEDRA's classified programs had capabilities beyond anything in the commercial catalog. We need their experimental archive if we're to supply and integrate those modules responsibly. There's a copy at the brick XEDRA complex. Six coins for bringing it back.",
+      "accepted": "Take the stairs down to the secure basement of the marked complex and search the eastern observation offices. Leave the research equipment powered down.",
+      "rejected": "The classified line will stay closed for now.",
+      "advice": "Leave the equipment off; the archive is the objective.",
+      "inquire": "Did you recover the archive?",
+      "success": "This is the archive. Some of these designs are still quite remarkable. We'll make the experimental modules available through Rebecca as we can, and we can apply these methods to our own research. Six coins.",
+      "failure": "We'll look for another copy."
     }
   },
   {
@@ -93,14 +93,14 @@
     },
     "end": { "effect": { "u_buy_item": "bio_hub_adaptive_matrix" } },
     "dialogue": {
-      "describe": "Recover an adaptive polymer production unit.",
-      "offer": "The materials lab has a polymer unit I can adapt for use in an implant.",
-      "accepted": "Search the work area beside the test chambers on level minus five.",
-      "rejected": "We can wait. I'm not putting live material into a patient.",
-      "advice": "Take the unit, not the culture vessels.",
+      "describe": "Recover the adaptive polymer production unit from the XEDRA materials test section on minus five.",
+      "offer": "Mercer has shown us that the blob material can change its properties under different conditions. Julian and I are designing a synthetic layer that hardens when activated. We need an adaptive polymer production unit from a XEDRA materials laboratory. Bring it back and I'll give you the first Adaptive Subdermal Matrix module.",
+      "accepted": "Search the open work area beside the test chambers on minus five of the marked materials test section. Take the production unit, not the culture vessels.",
+      "rejected": "We can keep working on the design.",
+      "advice": "Leave the culture vessels where they are.",
       "inquire": "Did you recover the polymer unit?",
-      "success": "This lets us make material that hardens on command without continuing to grow. Here's the first Adaptive Subdermal Matrix; I'll keep replacements in stock. Installation is your decision.",
-      "failure": "Without that unit, I can't control how the material behaves."
+      "success": "With this we can make material that changes its stiffness on command without continuing to grow. Here's the first Adaptive Subdermal Matrix. Rebecca can stock more once they're made. Installation is a separate decision and procedure.",
+      "failure": "I can't control the material's behavior without that unit."
     }
   },
   {
@@ -119,14 +119,14 @@
     },
     "end": { "effect": { "u_buy_item": "bio_hub_neural_overdrive" } },
     "dialogue": {
-      "describe": "Recover an experimental neural interface.",
-      "offer": "Bring back the high-bandwidth interface from the marked XEDRA clinical wing.",
-      "accepted": "Check the diagnostics room on level minus three.",
-      "rejected": "I won't ask Voss to improvise a connection to a human brain.",
-      "advice": "Leave the interface in its transport housing.",
+      "describe": "Recover the high-bandwidth neural interface from the marked diagnostics room on minus three.",
+      "offer": "Voss's work gives us ideas for faster coordination of signals. The challenge is interfacing with a human nervous system. XEDRA had an experimental high-bandwidth neural interface that would give us the architecture to attempt it. Recover that and I'll give you the first Neural Overdrive module.",
+      "accepted": "Search the diagnostics room off the main hall in the marked XEDRA clinical wing, on minus three. Leave the interface in its transport housing. We don't need another mi-go specimen.",
+      "rejected": "I'm not going to improvise a neural interface in the meantime.",
+      "advice": "Keep it in its transport housing.",
       "inquire": "Did you find the interface?",
-      "success": "We can route the extra signals through this architecture without copying mi-go anatomy. The first Neural Overdrive is yours. It takes power every second it's on. I'll stock more as we make them.",
-      "failure": "We'll keep the design at the bench for now."
+      "success": "We can route the extra signals through this without copying alien anatomy. Here's the first Neural Overdrive module. It draws a lot of power while active; I'll discuss that before installation. Rebecca will handle replacements.",
+      "failure": "The design stays on the bench."
     }
   },
   {
@@ -145,14 +145,14 @@
     },
     "end": { "effect": { "u_buy_item": "bio_hub_regenerative_matrix" } },
     "dialogue": {
-      "describe": "Recover a tissue cultivation stabilizer.",
-      "offer": "I need the stabilizer from the XEDRA tissue laboratory.",
-      "accepted": "Search the test section on level minus six.",
-      "rejected": "Okafor can keep studying the repair response while we wait.",
-      "advice": "The stabilizer is a sealed instrument. Don't bring back any live material.",
+      "describe": "Recover the tissue cultivation stabilizer from the XEDRA tissue lab on minus six.",
+      "offer": "Gabriel found a repair response in the shoggoth tissue that survives separation. We want a synthetic tissue network that reproduces the useful part of that behavior. A XEDRA tissue lab had a cultivation stabilizer we'll need. Bring it back and the first Regenerative Tissue Matrix module is yours.",
+      "accepted": "Search the test section of the marked XEDRA tissue lab on minus six. The stabilizer is a sealed instrument. Don't bring back anything growing around it.",
+      "rejected": "Gabriel can keep studying the response.",
+      "advice": "Take the sealed instrument, not live material.",
       "inquire": "Did you recover the stabilizer?",
-      "success": "With this we can make a synthetic tissue network that stops growing when the wound closes. Here's your Regenerative Tissue Matrix. It's for emergencies, not a replacement for a splint or infection treatment. I'll stock more units.",
-      "failure": "Then we can't stabilize the tissue yet."
+      "success": "This gives us the means to stabilize the synthetic network and stop growth when the damage closes. Here's your Regenerative Tissue Matrix. It's an emergency tool, not a replacement for ordinary treatment. Rebecca will stock other units as they're made.",
+      "failure": "We can't stabilize the network yet."
     }
   },
   {
@@ -176,13 +176,13 @@
     },
     "end": { "effect": { "u_buy_item": "bio_hub_bioelectric_accumulator" } },
     "dialogue": {
-      "describe": "Recover a biological energy conversion assembly.",
-      "offer": "Bring Rao and me the conversion assembly from the marked lab.",
-      "accepted": "Enter from the surface or the subway and search storage off the elevator hall on level minus two.",
-      "rejected": "That leaves conventional storage and insulation.",
-      "advice": "Be ready for automated security around the elevator.",
+      "describe": "Recover the energy conversion assembly from storage off the elevator hall on minus two.",
+      "offer": "Rao's experiments suggest a way to direct an incoming electrical shock into storage instead of through sensitive tissue. We need a conversion assembly from an old research lab. Bring it back and I'll give you the first Bioelectric Accumulator module.",
+      "accepted": "Enter the marked research lab from the surface outbuilding or subway. Search storage off the elevator hall on minus two. Be ready for automated security around the elevator.",
+      "rejected": "Conventional storage and insulation will have to do.",
+      "advice": "Enter from the outbuilding or subway; expect automated security.",
       "inquire": "Did you find the conversion assembly?",
-      "success": "Rao can use this to route a shock into storage or harmlessly dissipate it if the battery is full. Here's your Bioelectric Accumulator. I'll stock additional units.",
+      "success": "Rao can use this to route a shock into storage or dissipate it when the battery is full. Here's your Bioelectric Accumulator. Rebecca will handle the extra modules. We can discuss implantation separately.",
       "failure": "We'll leave the accumulator on the bench."
     }
   },
@@ -207,14 +207,14 @@
     },
     "end": { "effect": { "u_buy_item": "bio_hub_gravitic_repulsor" } },
     "dialogue": {
-      "describe": "Recover a compact anomalous-field containment assembly.",
-      "offer": "Bring back the containment assembly from the observation side of the glass elevator chamber.",
-      "accepted": "Return to the physics lab and stop at level minus six.",
-      "rejected": "No one should go back in there unprepared.",
-      "advice": "You don't need to descend to the room where you found the procedure.",
-      "inquire": "Did you recover the assembly?",
-      "success": "Weiss can use this to constrain the field to a single target. Here's your Gravitic Repulsor; I'll keep replacements in stock. It gives you room to move. Don't count on it to kill anything.",
-      "failure": "Without that assembly the field can't be contained."
+      "describe": "Recover the containment assembly from the glass elevator observation chamber on minus six.",
+      "offer": "Anton and I have been discussing how to confine a small force-producing field. The aim is a device that can push something away from you when you need room to move. There's a containment assembly in the physics laboratory that would help us achieve that. I'll give you the first Gravitic Repulsor if you recover it.",
+      "accepted": "Return to the physics lab and stop on minus six. The assembly is on the observation side of the glass elevator chamber. You don't need to descend to the room where the procedure was kept.",
+      "rejected": "I wouldn't ask you to go in there unprepared.",
+      "advice": "No need to descend to the procedure room.",
+      "inquire": "Did you recover the containment assembly?",
+      "success": "We can use this to constrain the field to a single target. Here's your Gravitic Repulsor. It's intended to give you room to move; please don't assume it'll kill whatever is in front of you. Rebecca will stock replacements.",
+      "failure": "Without it we can't contain the field."
     }
   }
 ]

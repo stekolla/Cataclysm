@@ -15,6 +15,7 @@
 #include "state_helpers.h"
 #include "type_id.h"
 
+#include <algorithm>
 #include <array>
 #include <set>
 #include <string>
@@ -195,7 +196,9 @@ TEST_CASE("hub_01_reception_remembers_the_first_visit", "[data][dialogue][hub_01
     const auto topic = talk_topic(definition.guy->chatbin.first_topic);
     CHECK(conversation.dynamic_line(topic).find("intercom") != std::string::npos);
     conversation.apply_speaker_effects(topic);
-    CHECK(conversation.dynamic_line(topic).starts_with("Back again."));
+    CHECK(conversation.dynamic_line(topic).find("Looking for somebody?") != std::string::npos);
     conversation.gen_responses(topic);
-    CHECK(conversation.responses.size() == 5);
+    CHECK(std::ranges::any_of(conversation.responses, [](const auto& response) {
+        return response.success.next_topic.id == "TALK_HUB_RACHEL_BENNETT_DIRECTORY";
+    }));
 }

@@ -27,14 +27,14 @@
       ]
     },
     "dialogue": {
-      "describe": "Clear a warehouse for salvage.",
-      "offer": "Clear the marked dead so my team can bring back the parts.",
-      "accepted": "The bodyguard is yours to keep.",
+      "describe": "Clear the marked dead in the salvage warehouse.",
+      "offer": "I've got a heavy android ready. Its job is to stay between you and things that want to kill you. There's a salvage warehouse we need cleared, which would give you a chance to use it. Keep the unit and I'll pay four coins when the marked dead are gone.",
+      "accepted": "Activate it beside you, then examine it for orders or to pack it up. There's room on the warehouse floor to fight behind it. You can kill the marked dead however you like; I'm not asking you to risk yourself to prove a point. Keep the android.",
       "rejected": "The parts can wait.",
-      "advice": "There's room on the warehouse floor to fight behind the android.",
+      "advice": "Let the android take the first hits if you choose to use it.",
       "inquire": "Is the salvage site clear?",
-      "success": "We can start bringing the parts back.  Now I've got a chassis for some of the other labs' ideas.",
-      "failure": "I'll tell my team to stay away."
+      "success": "Good. The salvage team can use the building. We also have a chassis we can adapt for some of the other labs' ideas. Four coins, as agreed.",
+      "failure": "I'll tell the crew to stay away."
     }
   },
   {
@@ -62,14 +62,14 @@
       ]
     },
     "dialogue": {
-      "describe": "Recover a recorder left by a field team.",
-      "offer": "Find the recorder we left inside the warehouse.  You don't need to clear the building.",
-      "accepted": "Carry the receiver when you want to see the drone's marks.",
-      "rejected": "It will keep.",
-      "advice": "The drone marks creatures it can see, not rooms or items.",
+      "describe": "Recover the field recorder from the marked warehouse.",
+      "offer": "One of our field teams left a recorder inside a warehouse when they had to pull out. I've got a small reconnaissance drone that could help you see what's ahead. Bring back the recorder; the drone and receiver are yours, with four coins for the recovery.",
+      "accepted": "Activate the drone beside you and carry the receiver. Examine it for orders or to pack it up. Find the recorder inside the marked warehouse. Don't clear the building unless you need to.",
+      "rejected": "It can wait.",
+      "advice": "Carry the receiver; the drone marks hostile creatures, not rooms or items.",
       "inquire": "Did you find the recorder?",
-      "success": "The field logs are intact.  I can use them to improve the next batch of drones.",
-      "failure": "We'll work from what the team remembered."
+      "success": "The field logs survived. That's a much better record than what the team could remember afterward. I'll put it to use. Here's your payment.",
+      "failure": "I'll work from the team's account."
     }
   },
   {
@@ -100,14 +100,14 @@
       ]
     },
     "dialogue": {
-      "describe": "Secure a warehouse that holds supplies for the Hub.",
-      "offer": "Clear the marked dead out of the supply warehouse.",
-      "accepted": "Carry the power cells when you deploy the TALON.",
-      "rejected": "I'll tell the supply team to hold back.",
+      "describe": "Clear the marked dead in the supply warehouse.",
+      "offer": "We've adapted a TALON chassis to carry a laser. It's useful where a melee machine would have to cross open ground. Our supply team wants to get into a warehouse occupied by the dead. Take the unit and some cells, clear the marked group and I'll pay four coins. Keep the TALON.",
+      "accepted": "Keep the cells in your inventory when you deploy it. Give it a clear line of fire and don't step in front of it. Deactivate it to recover unused cells and reload before deployment. Clear the marked dead by whatever means works.",
+      "rejected": "I'll tell the team to hold back.",
       "advice": "Leave the TALON a clear field of fire.",
       "inquire": "Can the supply team go in?",
-      "success": "I'll send the supply team.  We can build more TALONs now.",
-      "failure": "We'll look elsewhere for supplies."
+      "success": "I'll let the supply team know they can go in. We have a working design for more of these now. Four coins for the job.",
+      "failure": "We'll have to find supplies elsewhere."
     }
   },
   {
@@ -138,14 +138,14 @@
       ]
     },
     "dialogue": {
-      "describe": "Clear out a group of fast-moving dead.",
-      "offer": "Clear the marked runners and the dog from the site.",
-      "accepted": "The new android is fast, but it's not a shield.",
-      "rejected": "I'll keep working on the joints.",
-      "advice": "The site has room to spread out.  Don't let the dead surround you.",
+      "describe": "Eliminate the marked runners and dog.",
+      "offer": "Voss's work on the control assembly gave us a way to coordinate joints with much less delay. We've built a lighter android that can close with fast-moving targets. A group of runners and a dog have been keeping our people away from a site. Take the unit if you want to try it. Five coins for clearing the group, and it's yours to keep.",
+      "accepted": "Deploy it beside you and examine it for orders. Don't use it as a shield. The site has room to spread out; avoid getting surrounded. Kill the marked runners and dog by any means. Keep the android.",
+      "rejected": "I'll keep working on it here.",
+      "advice": "The assault unit is fast, not a shield.",
       "inquire": "Did you clear the site?",
-      "success": "Good.  I'll tell Voss we've got a field-ready chassis.",
-      "failure": "I'll have to leave that site alone."
+      "success": "Good. I'll tell Voss we've got a field-ready chassis. That gives us a use for the coordination work beyond the bench. Five coins.",
+      "failure": "I'll keep our people away from that site."
     }
   },
   {
@@ -178,14 +178,14 @@
       ]
     },
     "dialogue": {
-      "describe": "Clear two groups of dead from a warehouse.",
-      "offer": "There are dead on both sides of the warehouse.  Clear both groups.",
-      "accepted": "Keep the android active if you want it to mend.",
-      "rejected": "I'll tell the salvage team to wait.",
-      "advice": "Handle one group at a time if you can.",
+      "describe": "Clear both groups of marked dead at the warehouse.",
+      "offer": "Okafor and I have been working on a material that can seal damage in a joint while the machine is active. There's a warehouse with dead on both sides. It would be a useful job for a machine that can recover between fights. Keep the android, and five coins if both groups are cleared.",
+      "accepted": "Activate it beside you and examine it for orders. Handle one group at a time if possible; give the unit time between fights. It only repairs while active. Clear both marked groups and keep the unit.",
+      "rejected": "The salvage team can wait.",
+      "advice": "Keep the android active if you want it to mend.",
       "inquire": "Are both groups down?",
-      "success": "I'll let the salvage team in.  Okafor and I can finish the next batch of joints.",
-      "failure": "We'll leave the warehouse alone for now."
+      "success": "The salvage team can go in now. Okafor and I have a good basis for the next batch of joints. Here are five coins.",
+      "failure": "We'll leave that warehouse alone."
     }
   },
   {
@@ -216,14 +216,14 @@
       ]
     },
     "dialogue": {
-      "describe": "Clear the dead from a surplus store.",
-      "offer": "The dead are among the shelves at the surplus store.  Clear the marked group.",
-      "accepted": "The android discharges only on contact.",
-      "rejected": "I won't send anyone in.",
-      "advice": "Stay out of the android's way in the narrow aisles.",
+      "describe": "Clear the marked dead at the military surplus store.",
+      "offer": "Rao helped us isolate the current in a machine's striking surfaces. The discharge goes into whatever the unit hits. There's a group of dead in a military surplus store, where narrow aisles make a ranged machine awkward. Take the android; five coins if you clear the marked group.",
+      "accepted": "Deploy it beside you and examine it to issue orders. Stay out of its way in the aisles. It discharges on contact; you can clear the marked group however you choose. Keep the android.",
+      "rejected": "All right. Nobody goes in yet.",
+      "advice": "The android discharges on contact; keep clear in narrow aisles.",
       "inquire": "Is the surplus store clear?",
-      "success": "I'll tell Rao we've finished the field trial.",
-      "failure": "I'll keep the other units in the workshop."
+      "success": "Good. I'll let Rao know we've completed the field assignment. Five coins for the store. Owen handles any replacement units.",
+      "failure": "I'll keep the other units here."
     }
   },
   {

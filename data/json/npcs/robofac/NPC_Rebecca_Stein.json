@@ -14,7 +14,14 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_REBECCA_STEIN",
-    "dynamic_line": "Rebecca Stein, supplies. I can tell you what's on the shelf. If you want to know whether it belongs in you, ask Ward.",
+    "dynamic_line": {
+      "npc_has_var": "hub_introduced",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hi. Checking the stock again?",
+      "no": "Rebecca Stein, medical supplies. If you're after an implant, I can tell you what we've got. For advice about having it fitted, you'll need Dr. Ward."
+    },
     "responses": [
       {
         "text": "What implants are in stock?",
@@ -22,33 +29,42 @@
         "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true }
       },
       {
-        "text": "What's it like keeping the clinic stocked?",
-        "reply": "Claire tells me what we're actually using, which isn't always what we expected to use. I keep two lists: what we need next, and what we'd miss most if the next delivery never came."
+        "text": "Why are some modules so hard to obtain?",
+        "reply": "Some manufacturers made relatively small quantities even before the collapse. Now we need the right components, documentation and a way to get them here. I can't order a module just because someone remembers a model number."
       },
       {
-        "text": "Are those more stock lists?",
-        "reply": "Recipes. Same principle, really. If someone writes 'some flour,' I want to know how much before I start."
+        "text": "Can I bring Ward an implant from somewhere else?",
+        "reply": "Yes, if she can work with it. You don't have to buy one from me. Let her assess it first; the procedure has its own fee."
       },
-      { "text": "Thanks, Rebecca.", "topic": "TALK_DONE" }
-    ]
+      {
+        "text": "How do you handle the clinic supplies?",
+        "reply": "I keep separate lists for ordinary medical supplies and implants. I don't like raiding one for the other. Aisha is quite reasonable about explaining what she needs, and Leila helps us decide what to look for outside."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ],
+    "speaker_effect": {
+      "condition": { "not": { "npc_has_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+      "effect": { "npc_add_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" }
+    }
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_STEIN_STOCK",
+    "allow_back": true,
     "dynamic_line": {
       "u_has_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL",
       "completed": true,
-      "yes": "We can source commercial, advanced and experimental CBMs. Finished Hub projects are stocked separately. Check again after our next delivery if a module is out of stock.",
+      "yes": "The commercial, advanced and experimental lines are available. Completed Hub projects have separate stock, so check again after normal restocking if a module is missing.",
       "no": {
         "u_has_mission": "MISSION_HUB_CYBERNETICS_ADVANCED",
         "completed": true,
-        "yes": "We can source commercial and advanced CBMs now. Finished Hub projects are stocked separately.",
-        "no": "Commercial modules for now. I can list more specialized units once Ward has the restricted specifications."
+        "yes": "We can source commercial and advanced modules.",
+        "no": "We can supply commercial modules when the clinic is ready. Check the current inventory."
       }
     },
     "responses": [
       { "text": "Let's trade.", "topic": "TALK_HUB_STEIN_STOCK", "effect": "start_trade" },
-      { "text": "Back to the clinic.", "topic": "TALK_HUB_REBECCA_STEIN" },
+      { "text": "Not buying anything now.", "topic": "TALK_NONE" },
       { "text": "Thanks, Rebecca.", "topic": "TALK_DONE" }
     ]
   }

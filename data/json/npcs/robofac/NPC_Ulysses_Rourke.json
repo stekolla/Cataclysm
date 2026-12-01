@@ -9,8 +9,8 @@
     "class": "NC_ROBOFAC_SECURITY_HEAD",
     "attitude": 0,
     "mission": 8,
-    "//2": "He needs unique dialogue.  But for now he's just the boss enemy of Hub 01, if the player attempts to invade the lab.",
-    "chat": "TALK_HUB_SECURITY",
+    "//2": "Defends Hub 01 if the player attempts to invade the lab.",
+    "chat": "TALK_HUB_ROURKE",
     "faction": "robofac"
   },
   {
@@ -78,6 +78,89 @@
       { "item": "plut_cell", "count": 5 },
       { "item": "5x50_100_mag", "count": 2, "charges": 100, "ammo-item": "5x50heavy" },
       { "item": "5x50heavy", "count": 8 }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ROURKE",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Something you need?",
+      "no": "Rourke. I run security here. Rachel tells me you've been given access. I expect you to observe the same restrictions as the rest of our visitors."
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+    "responses": [
+      { "text": "How do you keep this place secure?", "topic": "TALK_HUB_ROURKE_DEFENSE" },
+      { "text": "What do you make of things outside?", "topic": "TALK_HUB_ROURKE_OUTSIDE" },
+      {
+        "text": "Were you always in security?",
+        "reply": "More or less. I worked overseas before I came here. Most of the work involved getting people and their equipment out of places where somebody else wanted them to stay. I came to the Hub because I wanted something a little more predictable."
+      },
+      {
+        "text": "What do you think of Cohen's research?",
+        "reply": "It's her responsibility. Mine is keeping the people doing it alive. She usually listens when I have concerns about a particular field assignment. I don't need to understand a specimen's molecular structure to tell her that the people retrieving it are exposed."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ROURKE_DEFENSE",
+    "allow_back": true,
+    "dynamic_line": "You have clearance to visit the public floors. That is not permission to go wherever a door happens to be unlocked.",
+    "responses": [
+      {
+        "text": "Why rely on machines to protect the Hub?",
+        "reply": {
+          "u_has_mission": "MISSION_ROBOFAC_INTERCOM_1",
+          "completed": true,
+          "yes": "They can remain at a post for a long time, and replacing a machine is preferable to replacing one of my people. That doesn't mean I trust every autonomous system. The recorder you recovered from Prado's machine was a useful reminder of that.",
+          "no": "They can remain at a post for a long time, and replacing a machine is preferable to replacing one of my people. That doesn't mean I trust every autonomous system."
+        }
+      },
+      {
+        "text": "Why are the lower levels restricted?",
+        "reply": "Essential equipment. You would have no reason to go down there unless somebody responsible for it invited you. We have enough people who need those areas for their work."
+      },
+      {
+        "text": "What do you expect from contractors?",
+        "reply": "Do what you agreed to do. If you can't finish a job, tell us. Don't bring anything dangerous inside without speaking to the person who asked you to retrieve it. We're not going to send a rescue team after every person who takes an assignment."
+      },
+      {
+        "text": "What kind of equipment do you use?",
+        "reply": "I use what I know works. Curtis keeps it working. Some of the equipment was designed here; some of it wasn't. If you want a new weapon, talk to the research department or the person who issues it."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ROURKE_OUTSIDE",
+    "allow_back": true,
+    "dynamic_line": "We used to have other people responsible for the roads, the power supply and the people arriving at our door. They aren't there now.",
+    "responses": [
+      {
+        "text": "What do you know about the Ancillia?",
+        "reply": "Independent people who take work from us. Some do reconnaissance; some recover supplies. We don't command them when they're not doing a job for us. Reliability matters considerably more to me than what someone calls themselves."
+      },
+      {
+        "text": "Do you have contact with the government?",
+        "reply": "Not in the way we used to. I wouldn't rely on an old identification card to tell me what authority someone has now. I need to know who they're actually working for and what they expect from us."
+      },
+      {
+        "text": "What about the mi-go?",
+        "reply": "They have equipment, defensive positions and people they've taken prisoner. I don't consider them wildlife. If you go near one of their installations, think about how you're going to leave before you enter."
+      },
+      {
+        "text": "Do you ever leave the facility?",
+        "reply": "When I have to. It's better for everyone if there is somebody here who can make decisions when something happens outside. Walsh handles much of the ordinary work so I can do that."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
     ]
   }
 ]

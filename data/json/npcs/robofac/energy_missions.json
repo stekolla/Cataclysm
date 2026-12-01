@@ -18,14 +18,14 @@
     },
     "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 2 } },
     "dialogue": {
-      "describe": "Recover a photonics manufacturing assembly.",
-      "offer": "Bring back the optics contractor's tooling.",
-      "accepted": "Look on the main warehouse floor. This is the tooling, not another copy of the photonics template.",
-      "rejected": "The design will keep.",
-      "advice": "The assembly is on the warehouse floor.",
+      "describe": "Recover the photonics manufacturing assembly from the marked warehouse.",
+      "offer": "That template tells us how to make photonic circuitry, but the workshop can't manufacture the emitters accurately enough yet. Our optics contractor had a precision assembly in a warehouse. I'd like it back. Two coins, and Isabel will be able to offer the standard lasers and lenses.",
+      "accepted": "I've marked the warehouse. Search the main floor for the precision photonics manufacturing assembly, not another template. Bring it back intact.",
+      "rejected": "The drawings aren't going anywhere.",
+      "advice": "Search the main warehouse floor.",
       "inquire": "Did you find the photonics assembly?",
-      "success": "We can make the emitters to the same tolerances each time now. The V29 saves power, the A7 is more versatile, and the cannon is what you take against armor. I'll stock them and the basic lenses. Here are two Hub coins for the recovery.",
-      "failure": "I'll look for another set of tooling."
+      "success": "Excellent. We can make repeatable emitters now. Isabel can issue the V29, A7, handheld cannon and basic lenses as the stock becomes available. They each suit different kinds of work. Two coins for the recovery.",
+      "failure": "I'll look for another source of tooling."
     }
   },
   {
@@ -44,14 +44,14 @@
     },
     "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 4 } },
     "dialogue": {
-      "describe": "Recover a thermal regulation assembly.",
-      "offer": "The marked military bunker has the thermal regulation assembly.",
-      "accepted": "Search the basement landing near the stairs. Be prepared for military access controls.",
-      "rejected": "I'll keep working on the standard optics.",
-      "advice": "Search near the basement stairs.",
-      "inquire": "Did you recover the thermal regulation assembly?",
-      "success": "The marksman rifle lets its emitter cool between shots. The rapid-fire rifle spreads the load, but each shot won't do as much. They're both for sale now, along with cooling and power upgrades. Here are four Hub coins.",
-      "failure": "The standard line will have to do for now."
+      "describe": "Recover the thermal regulation assembly near the bunker basement stairs.",
+      "offer": "The standard optics line is running, but the emitter gets hot when you try to fire repeatedly. I've got two designs in mind: a long-range rifle and one that can sustain bursts. A military bunker has the thermal regulation assembly I need. Four coins if you recover it.",
+      "accepted": "Search the marked bunker basement near the stairs. Expect military access controls and potentially active security. I need the assembly intact.",
+      "rejected": "We'll keep making standard optics.",
+      "advice": "Look near the stairs; don't assume military security is inactive.",
+      "inquire": "Did you recover the regulator?",
+      "success": "That's the regulator. We can build the precision and rapid-fire rifles now, and the associated cooling and power upgrades. The former is good at long shots; the latter is useful at shorter range. Isabel handles the stock. Four coins.",
+      "failure": "The standard line will have to do."
     }
   },
   {
@@ -70,14 +70,14 @@
     },
     "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 4 } },
     "dialogue": {
-      "describe": "Recover experimental plasma containment equipment.",
-      "offer": "Bring back the containment equipment from the marked XEDRA complex.",
-      "accepted": "Take the stairs down and search the eastern basement offices.",
-      "rejected": "I'll leave the plasma bench idle.",
-      "advice": "Bring the equipment back without switching it on.",
+      "describe": "Recover the experimental plasma containment equipment from the eastern basement offices.",
+      "offer": "We have the drawings for two plasma weapons, but I won't start making them without the original containment equipment. XEDRA kept a set in a brick research complex. Four coins to bring it here.",
+      "accepted": "Take the stairs down at the marked brick XEDRA complex. Search the eastern basement offices. Leave the equipment powered down and bring it here.",
+      "rejected": "I'll leave that bench idle.",
+      "advice": "Do not switch on the equipment.",
       "inquire": "Did the containment gear survive?",
-      "success": "This gets the XM-P and the PPA-5 back into production. Both need solid hydrogen and both can hurt bystanders. I'll stock fuel and upgrades as well as the weapons. Here are four Hub coins.",
-      "failure": "I won't start up a containment line without it."
+      "success": "Good. We can put the XM-P and PPA-5 into production and supply their fuel and modifications. Both require solid hydrogen and power; don't fire carelessly near other people. Isabel will handle inventory. Four coins.",
+      "failure": "I won't start the line without proper containment."
     }
   },
   {
@@ -96,13 +96,13 @@
     },
     "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 4 } },
     "dialogue": {
-      "describe": "Recover an electrical pulse generator.",
-      "offer": "The marked lab substation has the pulse generator I need.",
-      "accepted": "Search the equipment room at the underground substation on level minus two.",
+      "describe": "Recover the electrical pulse generator from the substation equipment room on minus two.",
+      "offer": "We can make the optics for an electrical conversion, but the pulse generator is missing. There's a lab substation that should have one. Bring it back and I'll pay four coins. It would let us produce the XM34 and its associated upgrades as well as the conversion.",
+      "accepted": "Find the marked underground lab substation on minus two. Search the equipment room, not the tracks. Bring back the pulse generator.",
       "rejected": "The electrical bench can wait.",
-      "advice": "Look inside the equipment room, not on the tracks.",
+      "advice": "Search the equipment room, not the tracks.",
       "inquire": "Did you find the pulse generator?",
-      "success": "Good. We can stock the XM34, a conversion for ordinary lasers, and a modulator for the XM34. An EMP interrupts electronics; a discharge can stun something that actually takes electrical damage. The conversion doesn't produce an EMP. Here are four Hub coins.",
+      "success": "That's it. We can supply the XM34, the conversion and the modulator now. Remember the conversion is not an EMP projector. Isabel can show you the stock. Four coins.",
       "failure": "I'll look for another generator."
     }
   },
@@ -130,14 +130,14 @@
       "effect": [ { "u_buy_item": "hub_arc_rifle" }, { "u_buy_item": "heavy_disposable_cell" } ]
     },
     "dialogue": {
-      "describe": "Clear a warehouse with clustered threats.",
-      "offer": "Clear the marked dead from the warehouse.",
-      "accepted": "Use a carried UPS with a charged battery or a powered UPS implant. Aim at a hostile near other hostiles.",
-      "rejected": "We can leave the rifle on the bench.",
-      "advice": "A clear connection matters between each target, not just between you and the first one.",
+      "describe": "Clear the marked dead in the warehouse; any means; keep the Arc Rifle.",
+      "offer": "Rao's results gave us a way to direct a discharge beyond its first contact. I've got a rifle that can send an arc from a hostile target to other nearby hostiles. Our salvage crew needs a warehouse cleared. Take the rifle and keep it; clear the marked dead by any means.",
+      "accepted": "Load the spare battery into a UPS and carry it, or use a powered UPS implant. Aim at a hostile near other hostiles. Each link needs a clear connection. The arc won't jump to an ally, but the first shot can still hit one. Clear the marked group however you like. Keep the rifle.",
+      "rejected": "I'll leave the rifle on the bench.",
+      "advice": "Aim at a hostile near other hostiles, with clear paths between them.",
       "inquire": "Are the marked dead gone?",
-      "success": "We can use that warehouse again. Keep the rifle; I've put production units on the shelf.",
-      "failure": "I'll warn our salvage crew away."
+      "success": "The warehouse is available to the crew. Good. The arc design is ready for production; Isabel can supply replacements as we make them. Keep your prototype.",
+      "failure": "I'll warn the crew away."
     }
   },
   {
@@ -164,14 +164,14 @@
       "effect": [ { "u_buy_item": "hub_concussive_pulse_rifle" }, { "u_buy_item": "heavy_disposable_cell" } ]
     },
     "dialogue": {
-      "describe": "Clear the dead from a salvage yard.",
-      "offer": "Clear the marked dead at the rear of the junkyard.",
-      "accepted": "Power it with a charged UPS or UPS implant. Aim at the ground near a group and keep clear of the blast.",
+      "describe": "Clear the marked dead at the rear of the junkyard; any means; keep the Concussive Pulse Rifle.",
+      "offer": "Voss showed us how the parts of the mi-go assembly maintain their coordination. That gave me another approach to stabilizing an energy packet until impact. The result is a rifle whose shot bursts when it strikes. There's a group of dead in a salvage yard. Take the prototype and keep it. I need you to clear the marked group.",
+      "accepted": "Load the spare battery into a UPS and carry it, or use a powered UPS implant. Aim at a creature or the ground near a group. The packet bursts at the first thing that stops it, so keep well clear. Clear the marked dead in the rear of the junkyard by any means. Keep the rifle.",
       "rejected": "The yard can wait.",
-      "advice": "Don't fire through anything you want to keep. The burst can hurt allies.",
+      "advice": "Keep clear of the impact; the blast can hurt allies.",
       "inquire": "Can the salvage crew use the yard?",
-      "success": "I'll send the crew in. Keep the prototype. I have production units available for trade.",
-      "failure": "I'll keep our crews out of the yard."
+      "success": "I'll tell the salvage crew the yard is open. Isabel can supply production units when they're available. Keep the prototype, and please remember the blast radius.",
+      "failure": "I'll keep our crews out of it."
     }
   },
   {
@@ -196,14 +196,14 @@
       "effect": [ { "u_buy_item": "hub_gravitic_rifle" }, { "u_buy_item": "heavy_disposable_cell" } ]
     },
     "dialogue": {
-      "describe": "Clear powerful melee threats from a bunker compound.",
-      "offer": "Clear the marked dead from the surface compound. You don't need to enter the bunker.",
-      "accepted": "Power it with a charged UPS or UPS implant. Aim at a creature to push it away from you.",
-      "rejected": "I'll leave the projection stage off.",
-      "advice": "Keep your distance; a big target won't move as far as a small one.",
+      "describe": "Clear the marked dead in the surface compound; any means; keep the Gravitic Rifle.",
+      "offer": "Weiss and I have been looking at whether a small field can exert a force on a distant object. We've made a rifle that pushes a target away rather than relying on heat or a penetrating projectile. There are dangerous melee creatures in a bunker's surface compound. Take the rifle if you'd like to help clear them. It's yours to keep.",
+      "accepted": "Load the spare battery into a UPS and carry it, or use a powered UPS implant. Aim at a creature to push it away. Keep your distance and remember big targets move less. You only need to clear the marked surface compound; don't enter the bunker for this job.",
+      "rejected": "I'll leave the projection stage off for now.",
+      "advice": "Do not enter the bunker; larger targets move less. A wall or another creature can stop a target you push.",
       "inquire": "Are the marked dead out of the compound?",
-      "success": "The field can do more than protect someone at arm's length. Keep the rifle. I'll stock more as we build them.",
-      "failure": "I'll keep the compound off the salvage list."
+      "success": "Good. The field is useful at more than arm's length. Keep the rifle; Isabel will issue more as the workshop supplies them.",
+      "failure": "The compound stays off the salvage list."
     }
   }
 ]

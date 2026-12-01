@@ -48,18 +48,18 @@ TEST_CASE("miriam_cohen_research_offers", "[data][dialogue][hub_01]") {
     CHECK_FALSE(offers("TALK_ROBOFAC_INTERCOM", "TALK_MISSION_LIST"));
     CHECK(offers("TALK_HUB_COHEN", "TALK_HUB_COHEN_RESEARCH"));
 
-    CHECK(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BLOB_ACCEPTED"));
-    CHECK_FALSE(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BRAIN_BLOB_ACCEPTED"));
-    CHECK(offers("TALK_HUB_COHEN_LEECH", "TALK_HUB_COHEN_LEECH_ACCEPTED"));
-    CHECK(offers("TALK_HUB_COHEN_MIGO", "TALK_HUB_COHEN_MIGO_ACCEPTED"));
-    CHECK(offers("TALK_HUB_COHEN_SHOGGOTH", "TALK_HUB_COHEN_SHOGGOTH_ACCEPTED"));
-    CHECK(offers("TALK_HUB_COHEN_PHYSICS", "TALK_HUB_COHEN_PHYSICS_ACCEPTED"));
+    CHECK(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BLOB_OFFER"));
+    CHECK_FALSE(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BRAIN_BLOB_OFFER"));
+    CHECK(offers("TALK_HUB_COHEN_LEECH", "TALK_HUB_COHEN_LEECH_OFFER"));
+    CHECK(offers("TALK_HUB_COHEN_MIGO", "TALK_HUB_COHEN_MIGO_OFFER"));
+    CHECK(offers("TALK_HUB_COHEN_SHOGGOTH", "TALK_HUB_COHEN_SHOGGOTH_OFFER"));
+    CHECK(offers("TALK_HUB_COHEN_PHYSICS", "TALK_HUB_COHEN_PHYSICS_OFFER"));
 
     SECTION("An active mission is not reoffered or treated as complete") {
         player.on_mission_assignment(active_blob_job);
-        CHECK_FALSE(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BLOB_ACCEPTED"));
-        CHECK_FALSE(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BRAIN_BLOB_ACCEPTED"));
-        CHECK(offers("TALK_HUB_COHEN_LEECH", "TALK_HUB_COHEN_LEECH_ACCEPTED"));
+        CHECK_FALSE(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BLOB_OFFER"));
+        CHECK_FALSE(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BRAIN_BLOB_OFFER"));
+        CHECK(offers("TALK_HUB_COHEN_LEECH", "TALK_HUB_COHEN_LEECH_OFFER"));
     }
 
     SECTION("Reporting work remains available with more than one assignment") {
@@ -74,12 +74,12 @@ TEST_CASE("miriam_cohen_research_offers", "[data][dialogue][hub_01]") {
 
     SECTION("Only completion unlocks the next step, and completion closes its offer") {
         player.set_value("npctalk_var_dialogue_hub_xenoscience_living_contamination", "complete");
-        CHECK_FALSE(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BLOB_ACCEPTED"));
-        CHECK(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BRAIN_BLOB_ACCEPTED"));
+        CHECK_FALSE(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BLOB_OFFER"));
+        CHECK(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BRAIN_BLOB_OFFER"));
         player
             .set_value("npctalk_var_dialogue_hub_xenoscience_collective_intelligence", "complete");
-        CHECK_FALSE(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BRAIN_BLOB_ACCEPTED"));
-        CHECK(offers("TALK_HUB_COHEN_LEECH", "TALK_HUB_COHEN_LEECH_ACCEPTED"));
+        CHECK_FALSE(offers("TALK_HUB_COHEN_BLOB", "TALK_HUB_COHEN_BRAIN_BLOB_OFFER"));
+        CHECK(offers("TALK_HUB_COHEN_LEECH", "TALK_HUB_COHEN_LEECH_OFFER"));
     }
 
     SECTION("A legacy Bury the Light completion is not offered again") {
@@ -88,9 +88,9 @@ TEST_CASE("miriam_cohen_research_offers", "[data][dialogue][hub_01]") {
         REQUIRE(bury_the_light != nullptr);
         auto completed_intercom_job = bury_the_light->create(character_id());
         player.on_mission_assignment(completed_intercom_job);
-        CHECK_FALSE(offers("TALK_HUB_COHEN_PHYSICS", "TALK_HUB_COHEN_PHYSICS_ACCEPTED"));
+        CHECK_FALSE(offers("TALK_HUB_COHEN_PHYSICS", "TALK_HUB_COHEN_PHYSICS_OFFER"));
         player.on_mission_finished(completed_intercom_job);
-        CHECK_FALSE(offers("TALK_HUB_COHEN_PHYSICS", "TALK_HUB_COHEN_PHYSICS_ACCEPTED"));
+        CHECK_FALSE(offers("TALK_HUB_COHEN_PHYSICS", "TALK_HUB_COHEN_PHYSICS_OFFER"));
     }
 }
 
@@ -123,16 +123,45 @@ TEST_CASE("miriam_cohen_living_contamination_turn_in", "[integration][mission][h
     auto conversation = dialogue();
     conversation.alpha = &player;
     conversation.beta = cohen;
+    auto window = dialogue_window();
     const auto blob = talk_topic("TALK_HUB_COHEN_BLOB");
     const auto find_response = [&](const std::string& topic) {
         return std::ranges::find_if(conversation.responses, [&](const auto& reply) {
             return reply.success.next_topic.id == topic;
         });
     };
-    conversation.gen_responses(blob);
-    const auto accept = find_response("TALK_HUB_COHEN_BLOB_ACCEPTED");
+    const auto offer = talk_topic("TALK_HUB_COHEN_BLOB_OFFER");
+    conversation.add_topic(blob);
+    conversation.initialize_navigation(0);
+    conversation.prepare_responses(window, blob, true);
+    const auto ask_for_work = find_response(offer.id);
+    REQUIRE(ask_for_work != conversation.responses.end());
+    conversation
+        .transition_to(ask_for_work->success.apply(conversation), conversation.parent_context());
+    REQUIRE(conversation.topic_stack.back().id == offer.id);
+    CHECK(player.get_active_missions().empty());
+    conversation.prepare_responses(window, offer, true);
+    const auto decline = find_response("TALK_NONE");
+    REQUIRE(decline != conversation.responses.end());
+    conversation.transition_to(decline->success.apply(conversation), conversation.parent_context());
+    REQUIRE(conversation.topic_stack.back().id == blob.id);
+    CHECK(player.get_active_missions().empty());
+    conversation.transition_to(offer, conversation.parent_context());
+    conversation.prepare_responses(window, offer, true);
+    const auto find_acceptance = [&] {
+        return std::ranges::find_if(conversation.responses, [](const auto& response) {
+            return response.reply && response.truetext.translated() == "I can bring you ten globs.";
+        });
+    };
+    const auto accept = find_acceptance();
     REQUIRE(accept != conversation.responses.end());
-    accept->success.apply(conversation);
+    const auto accepted = conversation.select_response(
+        window, offer, std::distance(conversation.responses.begin(), accept),
+        accept->truetext.translated());
+    CHECK(accepted.action == dialogue_action::stay);
+    CHECK(window.messages().back().find("Keep them separate from food.") != std::string::npos);
+    conversation.prepare_responses(window, offer, false);
+    CHECK(find_acceptance() == conversation.responses.end());
     const auto active = player.get_active_missions();
     REQUIRE(active.size() == 1);
     auto* job = active.front();
@@ -156,6 +185,53 @@ TEST_CASE("miriam_cohen_living_contamination_turn_in", "[integration][mission][h
     acknowledge->success.apply(conversation);
     CHECK(cohen->chatbin.missions_assigned.empty());
     conversation.gen_responses(blob);
-    CHECK(find_response("TALK_HUB_COHEN_BLOB_ACCEPTED") == conversation.responses.end());
-    CHECK(find_response("TALK_HUB_COHEN_BRAIN_BLOB_ACCEPTED") != conversation.responses.end());
+    CHECK(find_response("TALK_HUB_COHEN_BLOB_OFFER") == conversation.responses.end());
+    CHECK(find_response("TALK_HUB_COHEN_BRAIN_BLOB_OFFER") != conversation.responses.end());
+}
+
+/// Revisit Voss's findings before and after the tissue recovery to check that optional answers
+/// stay in their menu, can be repeated, and never expose the later recoveries early.
+TEST_CASE("hub_voss_findings_follow_recoveries", "[data][dialogue][hub_01]") {
+    auto player = avatar();
+    auto voss = npc();
+    auto conversation = dialogue();
+    conversation.alpha = &player;
+    conversation.beta = &voss;
+    auto window = dialogue_window();
+    const auto root = talk_topic("TALK_HUB_VOSS");
+    const auto findings = talk_topic("TALK_HUB_VOSS_FINDINGS");
+    conversation.add_topic(root);
+    conversation.initialize_navigation(0);
+    conversation.prepare_responses(window, root, true);
+    conversation.transition_to(findings, conversation.parent_context());
+    conversation.prepare_responses(window, findings, true);
+    CHECK(std::ranges::none_of(conversation.responses, [](const auto& response) {
+        return response.reply != nullptr;
+    }));
+
+    player.set_value("npctalk_var_dialogue_hub_xenoscience_anatomy_of_the_other", "complete");
+    for (auto repeat = 0; repeat < 2; ++repeat) {
+        conversation.prepare_responses(window, findings, false);
+        const auto replies =
+            std::ranges::count_if(conversation.responses, [](const auto& response) {
+                return response.reply != nullptr;
+            });
+        REQUIRE(replies == 1);
+        const auto found = std::ranges::find_if(conversation.responses, [](const auto& response) {
+            return response.truetext.translated() == "What did you find in the tissue sample?";
+        });
+        REQUIRE(found != conversation.responses.end());
+        const auto answer = conversation.select_response(
+            window, findings, std::distance(conversation.responses.begin(), found),
+            found->truetext.translated());
+        CHECK(answer.action == dialogue_action::stay);
+        CHECK(window.messages().back().find("bundles of branching fibers") != std::string::npos);
+    }
+
+    const auto back = std::ranges::find_if(conversation.responses, [](const auto& response) {
+        return response.success.next_topic.id == "TALK_NONE";
+    });
+    REQUIRE(back != conversation.responses.end());
+    conversation.transition_to(back->success.next_topic, conversation.parent_context());
+    REQUIRE(conversation.topic_stack.back().id == root.id);
 }

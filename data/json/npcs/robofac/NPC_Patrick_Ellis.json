@@ -14,17 +14,34 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_PATRICK_ELLIS",
-    "dynamic_line": "Patrick Ellis. You can talk to me out here. There's no reason to open the cell to look at it.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello. Everything you're carrying still contained?",
+      "no": "Patrick Ellis. Stay on this side of the cell, please. What can I do for you?"
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
-        "text": "Do you have to stop experiments often?",
-        "reply": "Less often if they tell me what they're planning before they've booked the room. Walsh and I both like to know who's calling a halt if something unexpected happens. It shouldn't be an argument at the time."
+        "text": "What is your job?",
+        "reply": "Biological containment. I work out how we can handle specimens without exposing the people working with them or letting them get into parts of the facility they shouldn't reach."
       },
       {
-        "text": "What's the hardest rule to teach?",
-        "reply": "Say you don't know. It's especially hard when you're in front of someone you want to impress. That's when I most need to hear it."
+        "text": "Do you have to stop experiments often?",
+        "reply": "Occasionally. Most researchers are quite reasonable if you tell them why something isn't safe. Nina is particularly good about checking with me when a specimen arrives in an unexpected condition."
       },
-      { "text": "I'll keep the doors shut.", "topic": "TALK_DONE" }
+      {
+        "text": "What did the old shoggoth records tell you?",
+        "reply": "They describe containment problems that are relevant to what we do here. I have no intention of bringing a whole organism into the facility. Gabriel's work can be done with a limited specimen, under controlled conditions.",
+        "condition": { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "Why work with things this dangerous?",
+        "reply": "Because understanding them may help people. But somebody has to be responsible for deciding how an experiment can be done safely. I work with Walsh on the security side and Dr. Rahman on exposure concerns."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

@@ -14,17 +14,36 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_AISHA_RAHMAN",
-    "dynamic_line": "Aisha Rahman. If you're here about an implant, Ward is in the other room. If it's about the person attached to it, go on.",
+    "dynamic_line": {
+      "npc_has_var": "hub_introduced",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello. How are you holding up?",
+      "no": "Aisha Rahman. Are you looking for Helena? She's in the other room. I'm the physician for the staff here."
+    },
     "responses": [
       {
-        "text": "What keeps you busy in a research lab?",
-        "reply": "Mostly the same things that kept me busy before. People get tired, hurt themselves and decide to see whether it gets better on its own. Claire knows which ones will say that before they open their mouths."
+        "text": "What keeps a doctor busy in a laboratory?",
+        "reply": "The same things that keep a doctor busy anywhere. People with chronic illnesses, sprained ankles, infections, headaches, people who aren't sleeping. We have a lot of specialists here, and some of them are remarkably bad at taking care of themselves."
       },
       {
-        "text": "Does it get easier working with the same patients?",
-        "reply": "I know who's likely to turn up limping. Unfortunately they know where I have lunch, so now I get asked about rashes over soup."
+        "text": "Do you work with Ward?",
+        "reply": "When she needs to know about a patient's general condition, yes. She has very specialized training. I look after the person before and after the procedure, if they're one of our staff."
       },
-      { "text": "Take care, Doctor.", "topic": "TALK_DONE" }
-    ]
+      {
+        "text": "Can you treat me?",
+        "reply": "We haven't opened the ordinary clinic to visitors. Helena has arrangements for implant procedures through her program. If you're asking about a general injury, I'm afraid we don't have that service set up."
+      },
+      {
+        "text": "What do you miss about your old practice?",
+        "reply": "Seeing a patient go home. They'd tell me what they were planning to do when they felt better. Here I see them back in the dining room the next day whether they're better or not. I find myself checking on people when I'm supposed to be off duty."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ],
+    "speaker_effect": {
+      "condition": { "not": { "npc_has_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+      "effect": { "npc_add_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" }
+    }
   }
 ]

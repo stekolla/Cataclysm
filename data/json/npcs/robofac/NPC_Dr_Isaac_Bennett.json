@@ -14,17 +14,41 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_ISAAC_BENNETT",
-    "dynamic_line": "Hold that thought. I need both hands until this catches. There. What can I do for you?",
+    "dynamic_line": {
+      "npc_has_var": "hub_introduced",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello. Just mind the parts on the floor.",
+      "no": "Isaac Bennett. Sorry, I have grease all over my hands. You're one of Nadia's field people?"
+    },
     "responses": [
       {
-        "text": "Which parts of the robots do you build?",
-        "reply": "Frames and joints, mostly. Maya tells me what the controls asked for. I tell her whether a knee can physically do it without hitting its own housing."
+        "text": "What are you building?",
+        "reply": "The mechanical side of the robots. I spend a lot of time trying to make a joint carry more load without adding weight to everything attached to it. A very small change can mean moving half the machine around."
       },
       {
-        "text": "Do you ever get tired of making things?",
-        "reply": "Of making things with wires, sure. I have a bit of maple waiting to become a box. If the lid sticks, nobody needs me to file an incident report."
+        "text": "What did you do before the collapse?",
+        "reply": "Mostly industrial machines. I liked watching the first production unit come off a line. You could see ten different people's work in a single piece of equipment."
       },
-      { "text": "I'll leave you to it.", "topic": "TALK_DONE" }
-    ]
+      {
+        "text": "How do you work with Maya?",
+        "reply": "She tells me the machine isn't moving the way she commanded. I tell her there's a limit to what a motor can do. Usually we spend an hour looking at it together and discover we were both wrong."
+      },
+      {
+        "text": "What makes the assault android faster?",
+        "reply": "We reduced mass and changed how the joints coordinate. Voss's data helped with the timing. The lighter structure isn't there to absorb the same punishment as our heavy unit.",
+        "condition": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+      },
+      {
+        "text": "Do you get much time away from the workshop?",
+        "reply": "I try to play cards with Frank and Curtis once a week. I'm terrible at remembering which games we're playing. Apparently that isn't a good trait in a card player."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ],
+    "speaker_effect": {
+      "condition": { "not": { "npc_has_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+      "effect": { "npc_add_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" }
+    }
   }
 ]

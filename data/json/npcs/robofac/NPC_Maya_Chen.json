@@ -14,17 +14,41 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_MAYA_CHEN",
-    "dynamic_line": "Did you bring something back from a trial? Tell me what you saw before you tell me what you think it meant.",
+    "dynamic_line": {
+      "npc_has_var": "hub_introduced",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hey. Everything still taking commands?",
+      "no": "Maya. One second, I'm tracing a signal. Okay. Are you having trouble with a controller?"
+    },
     "responses": [
       {
-        "text": "What do you look for in a field report?",
-        "reply": "What the machine did when you expected it to do something else. 'It stopped at the doorway' gives me somewhere to start. 'It got scared' mostly tells me that you did."
+        "text": "What do you do here?",
+        "reply": "Controls. Isaac builds a mechanism; I have to make sure the software can move it without tearing it apart. The robot also needs to know where it is and what it can safely do next. That's the bit I like."
       },
       {
-        "text": "What can the controller do?",
-        "reply": "You can interrupt an attack briefly, or try a longer override to make the robot friendly. They're different commands. I wouldn't stand in the open counting on the second one."
+        "text": "Why do the old robots attack people?",
+        "reply": "A lot of security systems still have their original restrictions. A robot doesn't necessarily know the building's owner is dead. It may be doing exactly what it was told to do. Interrupting one isn't the same as changing who it recognizes as friendly."
       },
-      { "text": "Thanks, Maya.", "topic": "TALK_DONE" }
-    ]
+      {
+        "text": "Can I control a drone directly?",
+        "reply": "Not our reconnaissance unit. You can give it orders and carry its receiver. It'll report hostile creatures it can see, but it isn't a remotely piloted camera or a mapping service."
+      },
+      {
+        "text": "Did the control module help?",
+        "reply": "Yes. We were able to compare the behavior of a working control module with the recorder. I've got a much better way to test how a unit responds to an interruption now.",
+        "condition": { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+      },
+      {
+        "text": "What do you do when you're not working?",
+        "reply": "I used to go climbing. There isn't much opportunity here, so I go to the gym with Natalie. She has opinions about my form. I have opinions about her music."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ],
+    "speaker_effect": {
+      "condition": { "not": { "npc_has_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+      "effect": { "npc_add_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" }
+    }
   }
 ]

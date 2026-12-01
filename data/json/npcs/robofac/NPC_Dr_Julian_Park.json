@@ -14,17 +14,42 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_JULIAN_PARK",
-    "dynamic_line": "Julian Park. It's an implant on a test stand. Nothing alive is attached to that wire, in case you were wondering.",
+    "dynamic_line": {
+      "npc_has_var": "hub_introduced",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hi. What can I explain?",
+      "no": "Julian Park. Are you here to talk about the hardware? If it's an operation, you'll need Helena."
+    },
     "responses": [
       {
-        "text": "What does the test stand tell you?",
-        "reply": "Whether the device keeps working when the conditions change. It can't tell me how a person will adapt to the device. Ward makes me put that in the first paragraph. Fair enough."
+        "text": "What does a biomedical engineer do?",
+        "reply": "I work on how a device and a living body interact. A material can pass all our mechanical tests and still irritate tissue or transmit a signal badly. Helena sees the clinical problems; I try to solve the engineering ones."
       },
       {
-        "text": "Is that a plant label?",
-        "reply": "Basil, in theory. In practice it's a pot of damp soil I keep apologizing to. I'd never get away with this much optimism on the bench."
+        "text": "Are alien implants part of your work?",
+        "reply": "We study observations from the other groups. I'm interested in taking a useful principle and building a human-compatible device around it. Putting an unidentified alien component into a patient would be a very different proposition."
       },
-      { "text": "Good luck with the basil.", "topic": "TALK_DONE" }
-    ]
+      {
+        "text": "Has Mercer's work been useful?",
+        "reply": "We're looking at materials that can change stiffness on command. His samples give us ideas for how to control the response. The useful part is that control, not uncontrolled growth.",
+        "condition": { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true }
+      },
+      {
+        "text": "What did you learn from the shoggoth tissue?",
+        "reply": "The repair response continues after separation. We're trying to reproduce the relevant part in a synthetic network, with a stopping condition. I don't want the device deciding to keep repairing something that's already healed.",
+        "condition": { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true }
+      },
+      {
+        "text": "What did you do outside work?",
+        "reply": "I built little models. Bridges, mostly. Claire has one of them in the clinic office. I keep telling her it isn't designed to hold a stack of charts, and she keeps proving me wrong."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ],
+    "speaker_effect": {
+      "condition": { "not": { "npc_has_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+      "effect": { "npc_add_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" }
+    }
   }
 ]

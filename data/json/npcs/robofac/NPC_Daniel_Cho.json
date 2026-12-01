@@ -14,13 +14,34 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_DANIEL_CHO",
-    "dynamic_line": "One moment. If I leave this line blank, tomorrow I'll assume I meant to. All right. Can I help?",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello. Just a moment. All right.",
+      "no": "Sorry, give me a moment to finish this line. There. Daniel Cho. How can I help?"
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
         "text": "What are you keeping track of?",
-        "reply": "Deliveries, work assignments, who's been heard from. Someone suggested a tally for that last one. I use names. Eleanor saves me a drawer for the older records."
+        "reply": "Deliveries, work assignments, people we've heard from. There are still personnel files from before all this. Eleanor has been helping me preserve the older records."
       },
-      { "text": "Sorry to interrupt.", "topic": "TALK_DONE" }
+      {
+        "text": "Do you know what happened to all the people who worked here?",
+        "reply": "No. We have a list of people who were evacuated, some who were out on assignments and some whose whereabouts we can't establish. I don't mark somebody dead because nobody has heard from them. There's a difference, even now."
+      },
+      {
+        "text": "Did the records I recovered help?",
+        "reply": "The data from the AI researcher was important. I can't tell you what's in it, but I can at least close one of the questions on our list about what became of him. I'd have preferred a different answer.",
+        "condition": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_2", "completed": true }
+      },
+      {
+        "text": "Do you get much time away from your work?",
+        "reply": "Rachel tells me I ought to. Jamie and I have been exchanging puzzles. There was one last week that took me two days, and it turned out I'd copied a number wrong. I was quite relieved when we worked it out."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

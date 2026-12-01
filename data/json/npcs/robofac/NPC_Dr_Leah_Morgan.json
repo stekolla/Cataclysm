@@ -14,17 +14,34 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_LEAH_MORGAN",
-    "dynamic_line": "Leah Morgan. See those two columns? I was hoping to be rid of one of them by now. Turns out I've been wrong about both.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hi. Sorry, I was going over some notes.",
+      "no": "Leah Morgan. I'm a research associate. Nina and I are working on some comparisons at the moment. What would you like to know?"
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
-        "text": "How do you decide which results to trust?",
-        "reply": "First I ask Nina what we actually measured. Then I see whether my explanation rules anything out. If I'd use the same explanation for opposite results, I haven't explained much."
+        "text": "What do you research?",
+        "reply": "It varies. Miriam asks me to examine evidence that crosses the boundaries between the other groups. I read the old literature and help design experiments to test whether two observations are actually related."
       },
       {
-        "text": "What's it like presenting to Cohen?",
-        "reply": "I used to bring a slide full of caveats so she wouldn't think I'd missed anything. She took one look and asked me which caveat I'd actually test first. Now I put that on the first slide."
+        "text": "Are all the alien creatures related?",
+        "reply": "We don't know. Two organisms can look similar or produce similar effects without sharing an origin. I try to look for comparisons that might help us distinguish those possibilities rather than decide on a classification first."
       },
-      { "text": "I'll let you think.", "topic": "TALK_DONE" }
+      {
+        "text": "What did Voss learn from the recovered equipment?",
+        "reply": "The tissue and the device had some structures in common, but they were arranged differently. That's useful comparative evidence. It doesn't establish what every structure does, or how every piece of mi-go equipment works.",
+        "condition": { "u_has_var": "living_machines", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "What is it like doing research here now?",
+        "reply": "I was used to being able to contact people in other institutions who knew more about particular subjects than I did. Eleanor helps me find the work they published. Sometimes I get to the end of a paper and realize I'll never be able to ask its author what happened next."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

@@ -19,8 +19,8 @@
       "type": "dialogue",
       "context": "hub_01",
       "value": "yes",
-      "yes": "Back again. Need a room number, or just a name?",
-      "no": "Rachel Bennett. You've heard me through the intercom. It makes both of us sound cross. Welcome inside."
+      "yes": "Hello again. Looking for somebody?",
+      "no": "Oh. So that's you. Rachel Bennett. We've spoken through the intercom. Welcome inside. Cohen is at the east end of this floor, if you're here to see her."
     },
     "speaker_effect": {
       "sentinel": "hub_01_reception",
@@ -29,21 +29,44 @@
     "responses": [
       {
         "text": "Where can I find Director Cohen?",
-        "reply": "East end of this floor. Follow the main hall around the glass to her office. If you have samples for her, tell her what you brought before you set anything down."
+        "reply": "Eastern end of this floor. Follow the main hall around the glass. Her office is the one at the far end."
+      },
+      { "text": "Where is everybody else?", "topic": "TALK_HUB_RACHEL_BENNETT_DIRECTORY" },
+      {
+        "text": "Where do I buy things?",
+        "reply": "General trade is still at the surface intercom. Leila coordinates supplies here on minus two, but doesn't keep a public shop. The research floor has its own merchants: Rebecca Stein at the clinic, Isabel Torres in energy research and Owen Fletcher in robotics."
       },
       {
-        "text": "Where are the research departments?",
-        "reply": "Research is on minus four. Ward's clinic is on the west side. Keller's energy workshop is along the south side, and Sokolov is farther east in robotics. Minus three, in between, is where we eat, sleep and try not to talk shop."
-      },
-      {
-        "text": "Who handles trade?",
-        "reply": "General trade is still through the surface intercom. Leila Haddad handles procurement in the shared offices south of here. For specialist gear, ask for Rebecca Stein in the clinic supply room, Isabel Torres on the east side of the energy workshop, or Owen Fletcher just inside robotics."
-      },
-      {
-        "text": "Is it quieter at the desk than on the intercom?",
-        "reply": "Daniel says it's the quietest place in the building. Daniel has never sat here when the elevator and the intercom both go off."
+        "text": "Are you always the person on the intercom?",
+        "reply": "Most of the time. Other people cover it when I'm away. I was the one who passed on your assignments. It's nice to have a conversation where I can actually see the other person's face."
       },
       { "text": "Thanks, Rachel.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_RACHEL_BENNETT_DIRECTORY",
+    "allow_back": true,
+    "dynamic_line": "There are three main floors visitors use. You're on administration now.",
+    "responses": [
+      {
+        "text": "Who works on this level?",
+        "reply": "Cohen is in the eastern office, Voss is in a western office, and Martin Hale, Leila Haddad and Daniel Cho work in administration. Rourke and Walsh have their offices near the armory."
+      },
+      {
+        "text": "What's on minus three?",
+        "reply": "The dining hall and kitchen are west of the elevator. The gym and library are on the east side; the bedrooms are farther south. Mercer usually reads in the dining room and Weiss is in the library."
+      },
+      {
+        "text": "Where are the laboratories?",
+        "reply": "Minus four. Ward's clinic is west of the elevator. Energy research is along the south side and robotics is farther east. Okafor has a southwestern office and Rao works in the east. If you're carrying samples, please find the appropriate researcher before taking them out."
+      },
+      {
+        "text": "Can I visit the levels below research?",
+        "reply": "They're for the mainframe and infrastructure. There isn't a public area down there. If you have a question about the equipment, you may find someone from the technical team on minus three."
+      },
+      { "text": "That's all I needed to know.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
     ]
   }
 ]

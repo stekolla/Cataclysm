@@ -74,58 +74,36 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_COHEN",
-    "dynamic_line": "Miriam Cohen.  I direct research here.  What can I do for you?",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello again. What can I do for you?",
+      "no": "Come in. I'm Miriam Cohen. I don't think we've actually met, have we? I've been getting reports on you from the people upstairs. You've done us quite a bit of good."
+    },
+    "speaker_effect": { "effect": { "type": "dialogue", "context": "first_meeting", "value": "yes", "npc_add_var": "knows_u" } },
     "responses": [
-      { "text": "What does Hub 01 do?", "topic": "TALK_HUB_COHEN_PURPOSE" },
       {
-        "text": "Who handles robotics?",
-        "reply": "Dr. Nadia Sokolov.  You'll find her in the eastern workshop on the research level, at minus four.  She wants to talk to you about Prado's recorder.",
+        "text": "What are you in charge of here?",
+        "reply": "The research, principally. We have several groups working here, each with its own staff and equipment. I try to keep them from duplicating one another's work and make sure they've got what they need. That's become a good deal harder lately."
+      },
+      {
+        "text": "What kind of research are you doing?",
+        "topic": "TALK_HUB_COHEN_RESEARCH",
         "condition": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
       },
       {
-        "text": "Who runs energy weapons research?",
-        "reply": "Dr. Adrian Keller.  His lab is on level minus four, just west of the robotics workshop.  He has the photonics template you recovered.",
+        "text": "Where can I find the other research teams?",
+        "reply": "Robotics, energy research and the cybernetics clinic are downstairs on the research level, minus four. Sokolov's workshop is on the east side; she wants to speak to you about Prado's recorder. Keller is just west of her, working with the photonics template you recovered. Ward's clinic is on the opposite side of the building. Rachel can give you directions if you get turned around.",
         "condition": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
       },
       {
-        "text": "I have an assignment to report on.",
-        "topic": "TALK_MISSION_LIST_ASSIGNED",
-        "condition": { "not": "has_no_assigned_mission" }
+        "text": "How does the mainframe fit into all of this?",
+        "reply": "The mainframe keeps the facility running. It coordinates access, maintains the archives, and assists with analysis. It can tell us which records survived; it doesn't tell my researchers what conclusions to draw."
       },
       {
-        "text": "I'd like to discuss your xenoscience investigations.",
-        "condition": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" },
-        "topic": "TALK_HUB_COHEN_RESEARCH"
-      },
-      { "text": "I'll be going.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_COHEN_PURPOSE",
-    "allow_back": true,
-    "dynamic_line": "I managed research programs before the Cataclysm.  Now my first job is to keep the people and equipment that make research possible.  Robotics, cybernetics, and directed energy each have their own teams.  Xenoscience is my field assignment: understanding what crossed over and what happened to the world it crossed into.",
-    "responses": [
-      {
-        "text": "Where does the mainframe fit in?",
-        "reply": "The mainframe keeps the facility running.  It coordinates access, maintains the archives, and assists with analysis.  It can tell us which records survived; it doesn't tell my researchers what conclusions to draw."
-      },
-      { "text": "Let's go back.", "topic": "TALK_NONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_COHEN_RESEARCH",
-    "allow_back": true,
-    "dynamic_line": "The investigations are independent.  Report your findings to me.  If you want more context, ask me about a project and I'll tell you where to find the specialist.",
-    "responses": [
-      { "text": "Tell me about the blob investigation.", "topic": "TALK_HUB_COHEN_BLOB" },
-      { "text": "What is Rao investigating?", "topic": "TALK_HUB_COHEN_LEECH" },
-      { "text": "What is Voss learning about the mi-go?", "topic": "TALK_HUB_COHEN_MIGO" },
-      { "text": "What does Okafor need?", "topic": "TALK_HUB_COHEN_SHOGGOTH" },
-      { "text": "What is Weiss investigating?", "topic": "TALK_HUB_COHEN_PHYSICS" },
-      {
-        "text": "What follow-up work is ready?",
+        "text": "Is there any more work for me?",
         "topic": "TALK_MISSION_LIST",
         "condition": { "not": "has_no_available_mission" }
       },
@@ -134,34 +112,714 @@
         "topic": "TALK_MISSION_LIST_ASSIGNED",
         "condition": { "not": "has_no_assigned_mission" }
       },
-      { "text": "Back to the beginning.", "topic": "TALK_NONE" }
+      { "text": "I'll come back another time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_RESEARCH",
+    "allow_back": true,
+    "dynamic_line": "Sokolov and the other engineers are carrying on work we started before the collapse. That's a large part of what we do. But I've also asked some of our biologists and physicists to look at what's happening outside. There's a great deal we can't explain yet. Mercer is studying the material associated with reanimation and mutation. Voss is studying the mi-go, those pink, many-limbed creatures. Rao has been looking at some electrically active vegetation, and Okafor is interested in an organism that can regenerate remarkably quickly. Weiss is working on the physics of the anomalies. If you want to help with any of that, speak to me about the assignment.",
+    "responses": [
+      {
+        "text": "Did you know about these things before everything happened?",
+        "reply": "Some of them. There were government research programs investigating material recovered from elsewhere. Our access varied quite a bit. A few of my staff saw things that I only read about, and we didn't have anything like the number of specimens that are apparently out there now. Unfortunately, many of the people who could answer your question properly are gone."
+      },
+      { "text": "What are the mi-go?", "topic": "TALK_HUB_COHEN_MIGO" },
+      { "text": "What has Mercer learned about reanimation and the blob?", "topic": "TALK_HUB_COHEN_BLOB" },
+      { "text": "What is unusual about the electrical vegetation?", "topic": "TALK_HUB_COHEN_LEECH" },
+      { "text": "What is the creature Okafor is studying?", "topic": "TALK_HUB_COHEN_SHOGGOTH" },
+      { "text": "What sorts of anomalies is Weiss studying?", "topic": "TALK_HUB_COHEN_PHYSICS" },
+      {
+        "text": "Is there any follow-up work ready?",
+        "topic": "TALK_MISSION_LIST",
+        "condition": { "not": "has_no_available_mission" }
+      },
+      {
+        "text": "I have an assignment to report on.",
+        "topic": "TALK_MISSION_LIST_ASSIGNED",
+        "condition": { "not": "has_no_assigned_mission" }
+      },
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
     ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_COHEN_MIGO",
-    "dynamic_line": {
-      "u_has_var": "beyond_our_engineering",
-      "type": "dialogue",
-      "context": "hub_xenoscience",
-      "value": "complete",
-      "yes": "Voss has the control system.  She can now compare what the mi-go built with what grows inside their bodies.",
-      "no": {
-        "u_has_var": "anatomy_of_the_other",
-        "type": "dialogue",
-        "context": "hub_xenoscience",
-        "value": "complete",
-        "yes": "Voss has examined the specimen.  Check our follow-up assignments for the next recovery, or report on a job you've already taken.",
-        "no": {
-          "u_has_mission": "MISSION_HUB_ANATOMY_OF_THE_OTHER",
-          "yes": "Voss is waiting for one anatomical specimen.  An ordinary mi-go is enough.",
-          "no": "Bring me one anatomical specimen from an ordinary mi-go.  Voss wants a baseline before she examines what they build.  Her office is at the west end of this level.  I'll pay two Hub coins."
-        }
-      }
-    },
+    "allow_back": true,
+    "dynamic_line": "Dr. Voss is studying a creature we call the mi-go. If you've seen one, you'll probably remember it. Pinkish flesh, quite a few limbs, a pair of membranous wings and a head covered in little moving antennae. They're about the size of a person, though some of the ones we've heard about are considerably larger. We believe they're an intelligent species from somewhere other than Earth. They build structures and seem to use technology that incorporates living material. Voss is trying to find out how much of that we can understand.",
     "responses": [
       {
-        "text": "I'll bring back a mi-go specimen.",
+        "text": "I think I've seen one of those.",
+        "reply": "Then you have a better idea of what they look like than most of the people here. I'd be interested in what you saw, and I'm sure Voss would be as well."
+      },
+      {
+        "text": "What sorts of things do they build?",
+        "reply": "There are towers and larger compounds, often made from a strange resinous material. Some contain equipment that looks almost as peculiar as the creatures themselves. Voss suspects that some of that equipment incorporates living tissue. I'd rather let her explain the details; she's spent considerably more time on it than I have."
+      },
+      {
+        "text": "Do you know what they want?",
+        "reply": "No. We have reports of people being held captive, and they certainly don't seem to welcome visitors. What they intend to do here is another question. I wouldn't put much stock in anyone who claims to have figured that out already."
+      },
+      {
+        "text": "Where can I speak to Dr. Voss?",
+        "reply": "Her office is at the western end of this floor. If you want to know how to recognize them, or what to watch for around their buildings, she can tell you more than I can."
+      },
+      {
+        "text": "What have you learned from the material I've brought back?",
+        "reply": {
+          "u_has_var": "beyond_our_engineering",
+          "type": "dialogue",
+          "context": "hub_xenoscience",
+          "value": "complete",
+          "yes": "Voss and the engineering groups have been going over the control assembly. It has already given them some useful ideas. I'd suggest speaking to her if you want the scientific details, or to Sokolov, Ward and Keller if you're interested in what we might be able to do with it.",
+          "no": {
+            "u_has_var": "living_machines",
+            "type": "dialogue",
+            "context": "hub_xenoscience",
+            "value": "complete",
+            "yes": "The device you brought back contains structures rather like the ones in the specimen. Voss is fairly sure they use biological material as part of their machinery. She's asked for a more complicated assembly so she can see how several of those components work together.",
+            "no": {
+              "u_has_var": "anatomy_of_the_other",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete",
+              "yes": "Voss has examined the section you brought in. There are bundles of fibers running through it that she would like to compare with some of the equipment we've seen in their buildings. We have a much better idea of what to look for now.",
+              "no": ""
+            }
+          }
+        },
+        "condition": { "u_has_var": "anatomy_of_the_other", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "Is there something you need from me?",
+        "topic": "TALK_HUB_COHEN_MIGO_OFFER",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_ANATOMY_OF_THE_OTHER" } },
+            {
+              "not": { "u_has_var": "anatomy_of_the_other", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "What are you waiting on at the moment?",
+        "reply": {
+          "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING",
+          "yes": "Have you managed to recover the assembly? It's the one with several cords running through the frame.",
+          "no": {
+            "u_has_mission": "MISSION_HUB_LIVING_MACHINES",
+            "yes": "Any luck at the tower? We're looking for that small device, not a piece of the wall.",
+            "no": {
+              "u_has_mission": "MISSION_HUB_ANATOMY_OF_THE_OTHER",
+              "yes": "Were you able to find a specimen for Voss? An intact section of tissue from an ordinary one is sufficient.",
+              "no": ""
+            }
+          }
+        },
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING" },
+            { "u_has_mission": "MISSION_HUB_LIVING_MACHINES" },
+            { "u_has_mission": "MISSION_HUB_ANATOMY_OF_THE_OTHER" }
+          ]
+        }
+      },
+      {
+        "text": "What follow-up work is ready?",
+        "topic": "TALK_MISSION_LIST",
+        "condition": {
+          "and": [
+            { "not": "has_no_available_mission" },
+            {
+              "or": [
+                {
+                  "and": [
+                    { "u_has_var": "anatomy_of_the_other", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                    { "not": { "u_has_mission": "MISSION_HUB_LIVING_MACHINES" } },
+                    {
+                      "not": { "u_has_var": "living_machines", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                    }
+                  ]
+                },
+                {
+                  "and": [
+                    { "u_has_var": "living_machines", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                    { "not": { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING" } },
+                    {
+                      "not": { "u_has_var": "beyond_our_engineering", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "text": "I have something to report.",
+        "topic": "TALK_MISSION_LIST_ASSIGNED",
+        "condition": {
+          "and": [
+            { "not": "has_no_assigned_mission" },
+            {
+              "or": [
+                { "u_has_mission": "MISSION_HUB_ANATOMY_OF_THE_OTHER" },
+                { "u_has_mission": "MISSION_HUB_LIVING_MACHINES" },
+                { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING" }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "text": "What sort of device am I looking for?",
+        "reply": "A small resin casing with a flexible membrane. That's the best description we've got. Voss thinks the material inside may actually be alive. Don't worry about finding out what it's for in the field; just bring it back intact.",
+        "condition": {
+          "and": [
+            { "not": "has_no_available_mission" },
+            {
+              "and": [
+                { "u_has_var": "anatomy_of_the_other", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_MACHINES" } },
+                {
+                  "not": { "u_has_var": "living_machines", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "text": "What's the tower like?",
+        "reply": "We believe these are used by their scouts. There may be several mi-go inside or around the building, and the reports we've received mention oppressive heat. Voss can tell you more about the structures if you want to speak with her first.",
+        "condition": {
+          "and": [
+            { "not": "has_no_available_mission" },
+            {
+              "and": [
+                { "u_has_var": "anatomy_of_the_other", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_MACHINES" } },
+                {
+                  "not": { "u_has_var": "living_machines", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "text": "What could you learn from the larger assembly?",
+        "reply": "The engineers are interested in it too. If Voss can establish how these components pass signals between one another, it may give us a way to make some of our own systems respond more quickly or coordinate movements that are difficult to control. We don't know how much we'll be able to reproduce. I do think it's worth investigating, provided you can get back safely.",
+        "condition": {
+          "and": [
+            { "not": "has_no_available_mission" },
+            {
+              "and": [
+                { "u_has_var": "living_machines", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                { "not": { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING" } },
+                {
+                  "not": { "u_has_var": "beyond_our_engineering", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "text": "What makes the compound so dangerous?",
+        "reply": "It's defended by armored mi-go, some much larger than the ordinary ones. There have also been reports of people being held in those places. I can't promise what you'll find in this particular compound. Rourke was quite clear that he didn't want anyone going in without a way to get back out.",
+        "condition": {
+          "and": [
+            { "not": "has_no_available_mission" },
+            {
+              "and": [
+                { "u_has_var": "living_machines", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                { "not": { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING" } },
+                {
+                  "not": { "u_has_var": "beyond_our_engineering", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "text": "What does this assembly look like?",
+        "reply": "A resin frame with a number of living cords running through it. Voss thinks those cords may still be active even when the assembly is disconnected. Bring back the whole thing, if you can.",
+        "condition": {
+          "and": [
+            { "not": "has_no_available_mission" },
+            {
+              "and": [
+                { "u_has_var": "living_machines", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                { "not": { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING" } },
+                {
+                  "not": { "u_has_var": "beyond_our_engineering", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_BLOB",
+    "allow_back": true,
+    "dynamic_line": "Mercer has spent a good deal of time looking at the black material you sometimes find moving around on its own. If you haven't seen it, think of a pool of thick oil that can move across the ground. We call those masses blobs. But Elias is also interested in a much less obvious form of the material, the contamination we've found in living tissue. We have some older research to go on, although not nearly as much as we'd like.",
+    "responses": [
+      {
+        "text": "Are you saying the blob is responsible for the dead getting up?",
+        "reply": "There were reports of reanimation in XEDRA's work with material designated XE037. Mercer can tell you more about those records. We're fairly confident there's a connection, but I wouldn't use that to explain every kind of mutation or unusual behavior we've seen. The question is much larger than what happens to a corpse."
+      },
+      {
+        "text": "Why collect the visible blobs?",
+        "reply": "They're available in quantities that were almost unthinkable before. Elias wants to compare separate samples under the same conditions. If they're all doing the same thing, that's useful; if they aren't, that's useful too."
+      },
+      {
+        "text": "Where can I speak to Mercer?",
+        "reply": "The dining room on minus three, west of the elevator. I think he's discovered he can get more reading done there than in a shared office."
+      },
+      {
+        "text": "What samples would you need?",
+        "topic": "TALK_HUB_COHEN_BLOB_OFFER",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CONTAMINATION" } },
+            {
+              "not": { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "What did the comparison suggest? Is there more work?",
+        "topic": "TALK_HUB_COHEN_BRAIN_BLOB_OFFER",
+        "condition": {
+          "and": [
+            { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            {
+              "not": { "u_has_var": "collective_intelligence", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE" } }
+          ]
+        }
+      },
+      {
+        "text": "How is the investigation coming along?",
+        "reply": {
+          "u_has_var": "collective_intelligence",
+          "type": "dialogue",
+          "context": "hub_xenoscience",
+          "value": "complete",
+          "yes": "He's comparing the specimens. There's evidence of coordinated behavior, but we don't know what accounts for it.",
+          "no": {
+            "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE",
+            "yes": "We're waiting for a specimen from the larger mass at the marked pit.",
+            "no": {
+              "u_has_var": "living_contamination",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete",
+              "yes": "The samples reacted differently. He wants to compare them with a larger mass that attracts other blobs.",
+              "no": {
+                "u_has_mission": "MISSION_HUB_LIVING_CONTAMINATION",
+                "yes": "Elias is waiting for ten globs. Existing samples are fine.",
+                "no": ""
+              }
+            }
+          }
+        },
+        "condition": {
+          "or": [
+            { "u_has_var": "collective_intelligence", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE" },
+            {
+              "u_has_var": "living_contamination",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete"
+            },
+            { "u_has_mission": "MISSION_HUB_LIVING_CONTAMINATION" }
+          ]
+        }
+      },
+      {
+        "text": "I have something to report.",
+        "topic": "TALK_MISSION_LIST_ASSIGNED",
+        "condition": {
+          "and": [
+            { "not": "has_no_assigned_mission" },
+            {
+              "or": [ { "u_has_mission": "MISSION_HUB_LIVING_CONTAMINATION" }, { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE" } ]
+            }
+          ]
+        }
+      },
+      { "text": "What else are you investigating?", "topic": "TALK_NONE" },
+      { "text": "I'll be going.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_LEECH",
+    "allow_back": true,
+    "dynamic_line": "Rao has been studying something that looks rather like vegetation. Large ferns, indigo flowers, glowing stalks, even little creatures that appear to move about among the plants. The unusual part is the amount of electrical activity in the colonies. Some of the people who've reported them had trouble with their equipment. Priya wants to understand what the organisms themselves are doing with that energy.",
+    "responses": [
+      {
+        "text": "Why call them power leeches if they look like plants?",
+        "reply": "That's the name people in the field use. It covers several different forms, not necessarily one organism. Rao can explain the distinction better than I can."
+      },
+      {
+        "text": "Where have they been found?",
+        "reply": "Among other places, in underground railway facilities. We have a report from a microlab station. I wouldn't assume an abandoned or unpowered building is harmless if one of these colonies has taken root there."
+      },
+      { "text": "Where is Rao?", "reply": "Eastern workshop on the research floor, minus four." },
+      {
+        "text": "What would you need from a colony?",
+        "topic": "TALK_HUB_COHEN_LEECH_OFFER",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
+            {
+              "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "What follow-up work is ready?",
+        "topic": "TALK_MISSION_LIST",
+        "condition": {
+          "and": [
+            {
+              "and": [
+                { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT" } },
+                {
+                  "not": { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                }
+              ]
+            },
+            { "not": "has_no_available_mission" }
+          ]
+        }
+      },
+      {
+        "text": "How is the investigation coming along?",
+        "reply": {
+          "u_has_var": "living_circuit",
+          "type": "dialogue",
+          "context": "hub_xenoscience",
+          "value": "complete",
+          "yes": "Priya is comparing its pulses with the blossom's discharge; the function of the whole colony isn't settled.",
+          "no": {
+            "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT",
+            "yes": "We're waiting for the conductive organ.",
+            "no": {
+              "u_has_var": "living_capacitors",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete",
+              "yes": "The blossom holds charge on its own. She needs the organ from a signal tree to investigate coordination.",
+              "no": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS", "yes": "Priya is waiting for an indigo blossom sample.", "no": "" }
+            }
+          }
+        },
+        "condition": {
+          "or": [
+            { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT" },
+            {
+              "u_has_var": "living_capacitors",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete"
+            },
+            { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" }
+          ]
+        }
+      },
+      {
+        "text": "I have something to report.",
+        "topic": "TALK_MISSION_LIST_ASSIGNED",
+        "condition": {
+          "and": [
+            { "not": "has_no_assigned_mission" },
+            {
+              "or": [ { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" }, { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT" } ]
+            }
+          ]
+        }
+      },
+      {
+        "text": "What does the tree look like?",
+        "reply": "A trunk with yellow light at the ends of its branches. There are reports of a rhythmic sound near it. Don't mistake it for an ordinary tree.",
+        "condition": {
+          "and": [
+            { "not": "has_no_available_mission" },
+            {
+              "and": [
+                { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT" } },
+                {
+                  "not": { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "text": "Is this at the same kind of site?",
+        "reply": "Yes. Search the marked station, beyond the platform this time. The target is the organ, not the rest of the colony.",
+        "condition": {
+          "and": [
+            { "not": "has_no_available_mission" },
+            {
+              "and": [
+                { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT" } },
+                {
+                  "not": { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      { "text": "What else are you investigating?", "topic": "TALK_NONE" },
+      { "text": "I'll be going.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_SHOGGOTH",
+    "allow_back": true,
+    "dynamic_line": "Gabriel Okafor has been looking through reports about an organism that can replace damaged tissue at extraordinary speed. The older records call it a shoggoth. Think of a large, constantly changing mass of flesh rather than an animal with a fixed shape. Some of the old research was done in a containment facility at the Central Lab. I'd like to recover the records before we even consider approaching a specimen.",
+    "responses": [
+      {
+        "text": "How is it different from a blob?",
+        "reply": "The descriptions mention changing limbs and eyes that form and disappear. The ability to restore a particular shape after damage is what interests Gabriel. I wouldn't conclude from its appearance that it's related to the black blobs Mercer studies."
+      },
+      {
+        "text": "What would you do with that research?",
+        "reply": "Okafor is interested in regenerative medicine. Even if we could reproduce only a small part of what he's seen, it might teach us something about repairing tissue. Getting a wound to close is only one part of the problem; it also has to stop growing."
+      },
+      { "text": "Where is Okafor?", "reply": "His office is southwest of the elevator on minus four." },
+      {
+        "text": "What do you need from the old lab?",
+        "topic": "TALK_HUB_COHEN_SHOGGOTH_OFFER",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE" } },
+            {
+              "not": { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "What follow-up work is ready?",
+        "topic": "TALK_MISSION_LIST",
+        "condition": {
+          "and": [
+            {
+              "and": [
+                { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                { "not": { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION" } },
+                {
+                  "not": { "u_has_var": "indefinite_regeneration", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                }
+              ]
+            },
+            { "not": "has_no_available_mission" }
+          ]
+        }
+      },
+      {
+        "text": "How is the investigation coming along?",
+        "reply": {
+          "u_has_var": "indefinite_regeneration",
+          "type": "dialogue",
+          "context": "hub_xenoscience",
+          "value": "complete",
+          "yes": "The removed tissue still repairs damaged edges. Gabriel is investigating how that response is controlled.",
+          "no": {
+            "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION",
+            "yes": "The specimen is the outstanding objective.",
+            "no": {
+              "u_has_var": "limits_of_life",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "complete",
+              "yes": "The records describe a breach in the lower bay. Gabriel needs a viable tissue sample.",
+              "no": {
+                "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE",
+                "yes": "We're waiting for the records from the surface office.",
+                "no": ""
+              }
+            }
+          }
+        },
+        "condition": {
+          "or": [
+            { "u_has_var": "indefinite_regeneration", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION" },
+            { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            { "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE" }
+          ]
+        }
+      },
+      {
+        "text": "I have something to report.",
+        "topic": "TALK_MISSION_LIST_ASSIGNED",
+        "condition": {
+          "and": [
+            { "not": "has_no_assigned_mission" },
+            {
+              "or": [ { "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE" }, { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION" } ]
+            }
+          ]
+        }
+      },
+      {
+        "text": "Do we know what happened to the containment team?",
+        "reply": "The breach report doesn't give us a complete account. It establishes that they lost control of the bay, not what became of everyone involved.",
+        "condition": {
+          "and": [
+            { "not": "has_no_available_mission" },
+            {
+              "and": [
+                { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                { "not": { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION" } },
+                {
+                  "not": { "u_has_var": "indefinite_regeneration", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "text": "How could I get viable tissue?",
+        "reply": "Recover a specimen from the creature itself. Gabriel needs tissue that still exhibits the repair response, not ordinary debris from the chamber.",
+        "condition": {
+          "and": [
+            { "not": "has_no_available_mission" },
+            {
+              "and": [
+                { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                { "not": { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION" } },
+                {
+                  "not": { "u_has_var": "indefinite_regeneration", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "text": "Can it be killed?",
+        "reply": "The records indicate that heat slowed its recovery. Repeated small injuries were ineffective. Don't rely on wearing it down.",
+        "condition": {
+          "and": [
+            { "not": "has_no_available_mission" },
+            {
+              "and": [
+                { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+                { "not": { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION" } },
+                {
+                  "not": { "u_has_var": "indefinite_regeneration", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      { "text": "What else are you investigating?", "topic": "TALK_NONE" },
+      { "text": "I'll be going.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_PHYSICS",
+    "allow_back": true,
+    "dynamic_line": "Anton Weiss was studying some of the physics behind portal experiments before the collapse. Now we have reports of places where familiar rules seem to break down, and of storms associated with the appearance of things we can't explain. He's trying to compare those reports with the older experimental measurements. I don't think we can understand what happened by starting from the assumption that we already know why it happened.",
+    "responses": [
+      {
+        "text": "What do you mean by anomalies?",
+        "reply": "Changes in the surroundings which don't have an obvious explanation under ordinary conditions. The old physics lab recorded an effect that altered nearby terrain. We don't know that all the anomalies people report now are manifestations of the same thing."
+      },
+      {
+        "text": "Do you know what caused the Cataclysm?",
+        "reply": "No. There were experiments involving portals before it. That doesn't tell us, by itself, why the effects became so widespread. Anton is looking for observations that let him distinguish possible explanations."
+      },
+      { "text": "Where can I talk to Weiss?", "reply": "In the library southeast of the elevator on minus three." },
+      {
+        "text": "What would help him with the comparison?",
+        "topic": "TALK_HUB_COHEN_PHYSICS_OFFER",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true } },
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } }
+          ]
+        }
+      },
+      {
+        "text": "How is the investigation coming along?",
+        "reply": {
+          "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4",
+          "completed": true,
+          "yes": "The procedure includes observations from before the storms. Anton is comparing them with later reports; we haven't established a cause.",
+          "no": {
+            "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4",
+            "yes": "We're waiting for PROCEDURE 025-EPSILON from the physics lab.",
+            "no": ""
+          }
+        },
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
+            { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" }
+          ]
+        }
+      },
+      {
+        "text": "I have something to report.",
+        "topic": "TALK_MISSION_LIST_ASSIGNED",
+        "condition": { "and": [ { "not": "has_no_assigned_mission" }, { "or": [ { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } ] } ] }
+      },
+      { "text": "What else are you investigating?", "topic": "TALK_NONE" },
+      { "text": "I'll be going.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_MIGO_OFFER",
+    "dynamic_line": "Dr. Voss studies the mi-go, those pink, many-limbed creatures with wings and antennae. They appear to make some of their own machinery from living material. She has been working from old records and a handful of rather poor observations. Before she starts trying to make sense of their equipment, she'd like to examine some of the creatures' own tissue. A cross-section with the internal fibers still intact would be enough. If you can bring one back, I'll pay you two Hub coins.",
+    "responses": [
+      {
+        "text": "Is there a particular place I should look?",
+        "reply": "No particular site. An ordinary mi-go is all she needs. If you've already collected a suitable specimen somewhere, that's fine too. There's no benefit to finding one of the heavily armored ones for this.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_ANATOMY_OF_THE_OTHER" } },
+            {
+              "not": { "u_has_var": "anatomy_of_the_other", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "All right. I'll bring you a specimen.",
+        "reply": "Bring it to me when you're back. Voss can take it from there. One thing worth knowing: they can imitate human voices. If you hear someone calling for help, make sure you can see who's calling before you go toward them.",
         "condition": {
           "and": [
             { "not": { "u_has_mission": "MISSION_HUB_ANATOMY_OF_THE_OTHER" } },
@@ -170,171 +828,69 @@
             }
           ]
         },
-        "topic": "TALK_HUB_COHEN_MIGO_ACCEPTED",
         "effect": { "add_mission": "MISSION_HUB_ANATOMY_OF_THE_OTHER" }
       },
-      { "text": "Back to the investigations.", "topic": "TALK_NONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_COHEN_MIGO_ACCEPTED",
-    "dynamic_line": "A specimen you already have is fine.  Don't go looking for an armored one.  And if you hear a human voice near a mi-go, don't assume it came from a person.",
-    "responses": [ { "text": "Back to the mi-go investigation.", "topic": "TALK_NONE" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_COHEN_PHYSICS",
-    "dynamic_line": {
-      "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4",
-      "completed": true,
-      "yes": "Weiss has PROCEDURE 025-EPSILON.  He'll compare the pre-Cataclysm observations with our records of the portal storms.",
-      "no": {
-        "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4",
-        "yes": "We're still waiting for PROCEDURE 025-EPSILON from the physics laboratory.  Return it to whoever sent you.",
-        "no": "Recover PROCEDURE 025-EPSILON from the classified physics laboratory.  Weiss thinks the procedure will tell us what the researchers observed before the first portal storms, while they could still control their experiments.  You'll find him in the library southeast of the elevator on the habitation level, at minus three.  I'll pay four Hub coins for the document."
-      }
-    },
-    "responses": [
       {
-        "text": "I'll look for PROCEDURE 025-EPSILON.",
+        "text": "I'm not ready to go looking for one of those.",
+        "topic": "TALK_NONE",
         "condition": {
           "and": [
-            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true } },
-            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } }
-          ]
-        },
-        "topic": "TALK_HUB_COHEN_PHYSICS_ACCEPTED",
-        "effect": { "add_mission": "MISSION_ROBOFAC_INTERCOM_4" }
-      },
-      { "text": "Back to the investigations.", "topic": "TALK_NONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_COHEN_PHYSICS_ACCEPTED",
-    "dynamic_line": "Start in the subway tunnels.  The lab is underground, and we don't know the condition of its access routes.  Bring the procedure back; don't try to repeat the experiment.",
-    "responses": [ { "text": "Back to anomalous physics.", "topic": "TALK_NONE" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_COHEN_LEECH",
-    "dynamic_line": {
-      "u_has_var": "living_circuit",
-      "type": "dialogue",
-      "context": "hub_xenoscience",
-      "value": "complete",
-      "yes": "Rao has both specimens.  She's testing whether a signal tree can direct the rest of the colony to discharge together.",
-      "no": {
-        "u_has_var": "living_capacitors",
-        "type": "dialogue",
-        "context": "hub_xenoscience",
-        "value": "complete",
-        "yes": "Rao has a blossom.  The signal tree is next; check our follow-up assignments.",
-        "no": {
-          "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS",
-          "yes": "Rao is waiting for one leech flower.  The infestation is at the marked microlab subway station.",
-          "no": "Bring me one leech flower.  A microlab subway station has an infestation, and Dr. Priya Rao wants to study how the blossoms store charge.  You can find her in the eastern workshop on the research level, at minus four.  I'll pay two Hub coins."
-        }
-      }
-    },
-    "responses": [
-      {
-        "text": "I'll bring back a leech flower.",
-        "condition": {
-          "and": [
-            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
+            { "not": { "u_has_mission": "MISSION_HUB_ANATOMY_OF_THE_OTHER" } },
             {
-              "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+              "not": { "u_has_var": "anatomy_of_the_other", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
             }
           ]
-        },
-        "topic": "TALK_HUB_COHEN_LEECH_ACCEPTED",
-        "effect": { "add_mission": "MISSION_HUB_LIVING_CAPACITORS" }
+        }
       },
-      { "text": "Back to the investigations.", "topic": "TALK_NONE" }
+      {
+        "text": "Back to the investigation.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "not": { "u_has_mission": "MISSION_HUB_ANATOMY_OF_THE_OTHER" } },
+              {
+                "not": { "u_has_var": "anatomy_of_the_other", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+              }
+            ]
+          }
+        }
+      },
+      { "text": "I need to go.", "topic": "TALK_DONE" }
     ]
   },
   {
     "type": "talk_topic",
-    "id": "TALK_HUB_COHEN_LEECH_ACCEPTED",
-    "dynamic_line": "Take the subway to the marked station.  Look for an indigo blossom on the platform and butcher it to collect the flower.  Don't depend on powered gear near the colony.",
-    "responses": [ { "text": "Back to the power leech investigation.", "topic": "TALK_NONE" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_COHEN_SHOGGOTH",
-    "dynamic_line": {
-      "u_has_var": "indefinite_regeneration",
-      "type": "dialogue",
-      "context": "hub_xenoscience",
-      "value": "complete",
-      "yes": "Okafor has viable tissue and the containment records.  He's studying how the tissue repairs itself without losing its structure.",
-      "no": {
-        "u_has_var": "limits_of_life",
-        "type": "dialogue",
-        "context": "hub_xenoscience",
-        "value": "complete",
-        "yes": "Okafor has read the records.  Check our follow-up assignments if you're ready to investigate the containment breach.",
-        "no": {
-          "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE",
-          "yes": "Okafor is waiting for the containment records from the Central Lab's surface offices.",
-          "no": "Bring me the classified shoggoth records from the Central Lab's surface offices.  Dr. Gabriel Okafor wants to know what XEDRA learned before its experiments went wrong.  His office is southwest of the elevator on the research level, at minus four.  I'll pay three Hub coins."
-        }
-      }
-    },
+    "id": "TALK_HUB_COHEN_BLOB_OFFER",
+    "dynamic_line": "Ten samples should give Elias enough material to start a comparison. The ordinary black blobs will do. If you've collected some of the globs they leave behind, those are fine. I'll pay you one Hub coin for ten.",
     "responses": [
       {
-        "text": "I'll recover the containment records.",
+        "text": "Do they have to come from a particular place?",
+        "reply": "No. We'd actually prefer not to limit ourselves to one colony. Bring whatever samples you can recover safely.",
         "condition": {
           "and": [
-            { "not": { "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE" } },
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CONTAMINATION" } },
             {
-              "not": { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+              "not": { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
             }
           ]
-        },
-        "topic": "TALK_HUB_COHEN_SHOGGOTH_ACCEPTED",
-        "effect": { "add_mission": "MISSION_HUB_LIMITS_OF_LIFE" }
-      },
-      { "text": "Back to the investigations.", "topic": "TALK_NONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_COHEN_SHOGGOTH_ACCEPTED",
-    "dynamic_line": "Search the marked surface office.  We only need the records; there is no reason to go into containment yet.",
-    "responses": [ { "text": "Back to the shoggoth investigation.", "topic": "TALK_NONE" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_COHEN_BLOB",
-    "dynamic_line": {
-      "u_has_var": "living_contamination",
-      "type": "dialogue",
-      "context": "hub_xenoscience",
-      "value": "complete",
-      "yes": {
-        "u_has_var": "collective_intelligence",
-        "type": "dialogue",
-        "context": "hub_xenoscience",
-        "value": "complete",
-        "yes": "We have both samples.  Mercer can now compare what ordinary blobs do on their own with what a brain blob does in a colony.",
-        "no": {
-          "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE",
-          "yes": "Mercer is waiting for the brain blob specimen from the marked slime pit.",
-          "no": "Mercer found differences between your samples that don't make sense if each blob is acting alone.  Bring me one specimen from a brain blob, and I'll pay three Hub coins.  I can mark a slime pit where you should find one."
         }
       },
-      "no": {
-        "u_has_mission": "MISSION_HUB_LIVING_CONTAMINATION",
-        "yes": "Mercer is waiting for ten blob globs.  Ordinary blobs will do.",
-        "no": "Dr. Elias Mercer studies the blob.  You'll find him in the dining room west of the elevator on the habitation level, at minus three.  He needs ten blob globs for comparison.  Ordinary blobs will do; bring scraps from any encounter, including ones you've already collected.  I'll pay one Hub coin."
-      }
-    },
-    "responses": [
       {
-        "text": "I'll collect the blob globs.",
+        "text": "How do I recognize the samples?",
+        "reply": "Dark, gelatinous scraps left behind by the creatures. You need ten globs, not ten whole creatures.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CONTAMINATION" } },
+            {
+              "not": { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "I can bring you ten globs.",
+        "reply": "Keep them separate from food. You don't need to go looking for a large colony. If a mass splits while you're fighting it, remember the pieces can keep moving. Bring the material back here.",
         "condition": {
           "and": [
             { "not": { "u_has_mission": "MISSION_HUB_LIVING_CONTAMINATION" } },
@@ -343,11 +899,71 @@
             }
           ]
         },
-        "topic": "TALK_HUB_COHEN_BLOB_ACCEPTED",
         "effect": { "add_mission": "MISSION_HUB_LIVING_CONTAMINATION" }
       },
       {
-        "text": "Mark the pit.  I'll bring back a brain blob specimen.",
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CONTAMINATION" } },
+            {
+              "not": { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "Back to the investigation.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "not": { "u_has_mission": "MISSION_HUB_LIVING_CONTAMINATION" } },
+              {
+                "not": { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+              }
+            ]
+          }
+        }
+      },
+      { "text": "I need to go.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_BRAIN_BLOB_OFFER",
+    "dynamic_line": "Elias got some peculiar results from those samples. He's also heard accounts of smaller blobs gathering around a much larger one. If it's doing something to influence the others, we'd like to see how its material differs. There's a slime pit we can point you toward. One specimen from the large mass, which we've been calling a brain blob, is worth three Hub coins.",
+    "responses": [
+      {
+        "text": "Why call it a brain blob?",
+        "reply": "A convenient name, not a diagnosis. The smaller masses gather around it. We don't know whether it is directing them or whether they're responding to something it produces.",
+        "condition": {
+          "and": [
+            { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            {
+              "not": { "u_has_var": "collective_intelligence", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE" } }
+          ]
+        }
+      },
+      {
+        "text": "Do I have to clear the pit?",
+        "reply": "No. We only need a specimen from the large one. The rest can stay where they are.",
+        "condition": {
+          "and": [
+            { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            {
+              "not": { "u_has_var": "collective_intelligence", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE" } }
+          ]
+        }
+      },
+      {
+        "text": "Mark the pit. I'll try to get the specimen.",
+        "reply": "Look for the largest mass near the marked pit. Blunt impacts don't seem particularly effective, and the smaller creatures may divide instead of dying. Leave as soon as you've recovered the specimen.",
         "condition": {
           "and": [
             { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
@@ -357,114 +973,873 @@
             { "not": { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE" } }
           ]
         },
-        "topic": "TALK_HUB_COHEN_BRAIN_BLOB_ACCEPTED",
         "effect": { "add_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE" }
       },
-      { "text": "Back to the investigations.", "topic": "TALK_NONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_COHEN_BRAIN_BLOB_ACCEPTED",
-    "dynamic_line": "Look for the largest mass near the marked pit.  Blunt impacts do little, and smaller blobs can split and keep moving.  Leave as soon as you have the specimen.  You don't need to clear the colony.",
-    "responses": [ { "text": "Back to the blob investigation.", "topic": "TALK_NONE" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_COHEN_BLOB_ACCEPTED",
-    "dynamic_line": "Keep the scraps separate from any food.  We want samples we can compare, not a second exposure experiment.",
-    "responses": [ { "text": "Back to the blob investigation.", "topic": "TALK_NONE" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_ELIAS_MERCER",
-    "dynamic_line": "Elias Mercer.  I'm a molecular biologist.  I'm trying to separate what the blob does to a host from what it can do on its own.",
-    "responses": [
-      { "text": "What have you learned about the blob?", "topic": "TALK_HUB_ELIAS_MERCER_RESEARCH" },
-      { "text": "Goodbye.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_ELIAS_MERCER_RESEARCH",
-    "dynamic_line": {
-      "u_has_var": "living_contamination",
-      "type": "dialogue",
-      "context": "hub_xenoscience",
-      "value": "complete",
-      "yes": {
-        "u_has_var": "collective_intelligence",
-        "type": "dialogue",
-        "context": "hub_xenoscience",
-        "value": "complete",
-        "yes": "The brain blob specimen behaves differently from the others.  The smaller blobs seem to respond to it, but I still can't say whether it's directing them or just giving them something to gather around.",
-        "no": "Your samples don't all respond to the same conditions.  That adaptability is one reason the blob is useful in mutagen research.  What I can't tell yet is whether separate blobs share information."
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            {
+              "not": { "u_has_var": "collective_intelligence", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            },
+            { "not": { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE" } }
+          ]
+        }
       },
-      "no": "The blob adapts to living tissue, and that's why it matters to mutagen research.  In the field, don't assume that cutting a mass apart stops it.  The pieces can move independently, and blunt impacts aren't very effective."
-    },
-    "responses": [ { "text": "Back to the beginning.", "topic": "TALK_NONE" }, { "text": "Goodbye.", "topic": "TALK_DONE" } ]
+      {
+        "text": "Back to the investigation.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+              {
+                "not": { "u_has_var": "collective_intelligence", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+              },
+              { "not": { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE" } }
+            ]
+          }
+        }
+      },
+      { "text": "I need to go.", "topic": "TALK_DONE" }
+    ]
   },
   {
     "type": "talk_topic",
-    "id": "TALK_HUB_RAO",
-    "dynamic_line": "Priya Rao.  I'm a biophysicist.  The power leeches are doing something more interesting than stealing electricity.",
-    "responses": [ { "text": "What are you studying?", "topic": "TALK_HUB_RAO_RESEARCH" }, { "text": "Goodbye.", "topic": "TALK_DONE" } ]
+    "id": "TALK_HUB_COHEN_LEECH_OFFER",
+    "dynamic_line": "Priya would like one of the deep indigo flowers. We have a location where a colony has spread onto a subway platform at a microlab station. With a specimen, she can see whether the flower is simply passing current from the rest of the plant or storing energy in its own tissue. Two Hub coins if you can bring one back.",
+    "responses": [
+      {
+        "text": "What am I looking for?",
+        "reply": "A large fern crowned with indigo flowers. You'll need to recover a flower from the blossom itself, not one of the other creatures around it.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
+            {
+              "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "Does it need to be alive?",
+        "reply": "A recovered flower specimen is enough for the experiments we have in mind.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
+            {
+              "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "I'll bring back a flower.",
+        "reply": "Use the subway to reach the marked station. Look for the indigo blossom on the platform and butcher it for a flower. Don't rely on powered equipment close to the colony; keep a way back into the tunnel.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
+            {
+              "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        },
+        "effect": { "add_mission": "MISSION_HUB_LIVING_CAPACITORS" }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
+            {
+              "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "Back to the investigation.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
+              {
+                "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+              }
+            ]
+          }
+        }
+      },
+      { "text": "I need to go.", "topic": "TALK_DONE" }
+    ]
   },
   {
     "type": "talk_topic",
-    "id": "TALK_HUB_RAO_RESEARCH",
-    "dynamic_line": {
-      "u_has_var": "living_circuit",
-      "type": "dialogue",
-      "context": "hub_xenoscience",
-      "value": "complete",
-      "yes": "The signal tree organ can pass a pulse through several branches in sequence.  If that's what it does in the colony, it could cue several organisms to discharge at once.",
-      "no": {
-        "u_has_var": "living_capacitors",
-        "type": "dialogue",
-        "context": "hub_xenoscience",
-        "value": "complete",
-        "yes": "Your blossom stores charge even after it's separated from the stalk.  Now I want to know whether the stalk tells it when to release that charge, or whether the signal comes from farther away.",
-        "no": "They generate and store charge in living tissue.  I want to know whether they can also use it to communicate.  Around a colony, keep a clear retreat and don't assume an unpowered room is safe."
-      }
-    },
-    "responses": [ { "text": "Back to the beginning.", "topic": "TALK_NONE" }, { "text": "Goodbye.", "topic": "TALK_DONE" } ]
+    "id": "TALK_HUB_COHEN_SHOGGOTH_OFFER",
+    "dynamic_line": "The Central Lab had a team studying these organisms before the collapse. We know where the surface offices are, and Gabriel believes a copy of their containment records was kept there. I'd like you to retrieve the records, not an organism. Three Hub coins for the documents.",
+    "responses": [
+      {
+        "text": "Why not go straight for a sample?",
+        "reply": "Because the people who studied it knew more than we do, and containment still appears to have failed. I want to know what precautions they took before asking anyone to go near one.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE" } },
+            {
+              "not": { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "Do I need to enter the underground lab?",
+        "reply": "Not for this assignment. Look in the marked surface office.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE" } },
+            {
+              "not": { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "I'll look for the records.",
+        "reply": "Stay on the surface. Search the marked office for the classified shoggoth records. Don't enter the containment levels for our sake.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE" } },
+            {
+              "not": { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        },
+        "effect": { "add_mission": "MISSION_HUB_LIMITS_OF_LIFE" }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE" } },
+            {
+              "not": { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "Back to the investigation.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "not": { "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE" } },
+              {
+                "not": { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+              }
+            ]
+          }
+        }
+      },
+      { "text": "I need to go.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_COHEN_PHYSICS_OFFER",
+    "dynamic_line": "Weiss has a reference to a classified procedure, 025-EPSILON, from a physics laboratory. The team there was trying to contain an effect that altered its surroundings. Their notes may tell him what could be measured while the experiment was still under some degree of control. We'd pay four Hub coins for the document itself.",
+    "responses": [
+      {
+        "text": "Where is the lab?",
+        "reply": "Underground. The subway is our best lead on an access route. I can mark the location, but I don't know which entrances remain usable.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true } },
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } }
+          ]
+        }
+      },
+      {
+        "text": "Do you want me to perform the procedure?",
+        "reply": "Absolutely not. We're asking for a record of what they did, not for you to try it. We don't know whether the containment measures worked.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true } },
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } }
+          ]
+        }
+      },
+      {
+        "text": "I'll look for the procedure.",
+        "reply": "Start in the subway tunnels. Find a route into the marked physics laboratory, recover PROCEDURE 025-EPSILON and come back. Keep track of the route you used, and leave the experimental equipment alone.",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true } },
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } }
+          ]
+        },
+        "effect": { "add_mission": "MISSION_ROBOFAC_INTERCOM_4" }
+      },
+      {
+        "text": "Not right now.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "and": [
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true } },
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } }
+          ]
+        }
+      },
+      {
+        "text": "Back to the investigation.",
+        "topic": "TALK_NONE",
+        "condition": {
+          "not": {
+            "and": [
+              { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true } },
+              { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } }
+            ]
+          }
+        }
+      },
+      { "text": "I need to go.", "topic": "TALK_DONE" }
+    ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_VOSS",
-    "dynamic_line": "Lena Voss, xenobiology.  I study the mi-go, including the things they make.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello again. Was there something you wanted to ask me?",
+      "no": "Hello. Lena Voss. Are you one of the people doing field work for Miriam? Come in. Mind the papers on that chair. I study the mi-go, and lately I've been trying to make sense of what they build as well."
+    },
+    "speaker_effect": { "effect": { "type": "dialogue", "context": "first_meeting", "value": "yes", "npc_add_var": "knows_u" } },
     "responses": [
-      { "text": "What do you know about the mi-go?", "topic": "TALK_HUB_VOSS_RESEARCH" },
-      { "text": "Goodbye.", "topic": "TALK_DONE" }
+      { "text": "What are the mi-go, exactly?", "topic": "TALK_HUB_VOSS_BIOLOGY" },
+      { "text": "How did you end up studying them?", "topic": "TALK_HUB_VOSS_BACKGROUND" },
+      { "text": "What do you know about their buildings and equipment?", "topic": "TALK_HUB_VOSS_FIELD_HAZARDS" },
+      { "text": "What are you working on at the moment?", "topic": "TALK_HUB_VOSS_FINDINGS" },
+      {
+        "text": "Do you have any field work for me?",
+        "reply": {
+          "u_has_var": "beyond_our_engineering",
+          "type": "dialogue",
+          "context": "hub_xenoscience",
+          "value": "complete",
+          "yes": "Nothing else I'm prepared to send you after at the moment. There's enough here to keep me occupied. The engineers may have work of their own, though.",
+          "no": "Speak to Miriam about field assignments. She handles the arrangements and payment. I'd be glad of any suitable material, but I don't want to send you somewhere without her knowing about it."
+        }
+      },
+      { "text": "I'll leave you to your work.", "topic": "TALK_DONE" }
     ]
   },
   {
     "type": "talk_topic",
-    "id": "TALK_HUB_VOSS_RESEARCH",
+    "id": "TALK_HUB_VOSS_BIOLOGY",
+    "allow_back": true,
+    "dynamic_line": "They're an unfamiliar form of intelligent life. The ones people usually encounter have soft, pinkish bodies, several pairs of appendages and a head bristling with antennae. There are structures on the back that resemble wings, but I haven't seen evidence that they use them to fly here. It's tempting to call them giant insects, although that tells you very little about their actual biology.",
+    "responses": [
+      {
+        "text": "How do you know they're intelligent?",
+        "reply": "Their buildings, for a start. They aren't just occupying abandoned human structures. They make their own, and the layout of those structures suggests different activities take place in different rooms. There are also individuals that appear to have specialized equipment. The smaller scouts, for instance, have an apparatus supported by several of their limbs. I don't know precisely what it measures."
+      },
+      {
+        "text": "Are there different kinds of them?",
+        "reply": "There certainly seem to be. People have described slender ones with very small, delicate claws, heavily armored ones with equipment attached to their bodies, and a much larger form that appears to carry weapons. We use names like scout, surgeon and guard because they're convenient descriptions. That doesn't tell us whether those differences are inherited, deliberately produced or something else altogether."
+      },
+      {
+        "text": "Can they talk?",
+        "reply": "They can reproduce human speech. We've heard them make sounds that are very convincing, including phrases that seem inappropriate to the situation. A voice repeating a sentence isn't necessarily telling you something. I don't have a reliable way of communicating with them."
+      },
+      {
+        "text": "Where did they come from?",
+        "reply": "We don't know. Certainly not from an evolutionary history I'm familiar with. Before the Cataclysm we had some evidence of material arriving from environments that weren't our own. Whether all the mi-go we've seen came through the same sort of event, and what their home environment is like, are questions I'd be very interested in answering."
+      },
+      {
+        "text": "Do you think they're responsible for what happened?",
+        "reply": "I haven't seen evidence that would establish that. We have several very different phenomena occurring together, and it would be a mistake to assume that one of them caused all the others. You might ask Weiss about the earlier physics experiments if you're interested in that side of it."
+      },
+      {
+        "text": "Are some of them more dangerous than others?",
+        "reply": "Yes. The armored ones are quite distinct from the ordinary soft-bodied creatures. Some of the larger forms appear to carry equipment or weapons. If you only need a tissue sample, I can't think of a good scientific reason to go looking for one of those instead."
+      },
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_VOSS_BACKGROUND",
+    "allow_back": true,
+    "dynamic_line": "I was a biologist before I came to the Hub. Comparative anatomy, mostly. I took a government research appointment and eventually found myself looking at material that none of my training had prepared me for. We couldn't even agree on what to call half the structures we were examining.",
+    "responses": [
+      {
+        "text": "You were studying alien life before the Cataclysm?",
+        "reply": "Yes. In a very limited way. We got fragments, photographs and reports from other teams. Occasionally we'd request something specific and be told that it was outside the scope of our clearance. I found that infuriating at the time. Now I rather wish I could call some of those people and ask what they knew."
+      },
+      {
+        "text": "Did you expect the research to turn into anything like this?",
+        "reply": "No. I knew some of the things we were studying were dangerous, but I thought I understood the scale of the problem. The first time someone here described an entire building made out of mi-go resin, I asked them three times whether they were certain of what they'd seen."
+      },
+      {
+        "text": "Do you still enjoy the work, after everything that happened?",
+        "reply": "I do. Sometimes I feel a little guilty about that. It's a fascinating subject, and the reason I have so much to study now is that something dreadful has happened to practically everyone. I try to remember both of those things when I'm working."
+      },
+      {
+        "text": "Do you ever go out to study them yourself?",
+        "reply": "Not lately. I'd like to see one of the buildings, but I'm not trained to get in and out of a place like that, and we have so few people here. Miriam doesn't think it's a sensible use of me. I have to admit she's probably right."
+      },
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_VOSS_FIELD_HAZARDS",
+    "allow_back": true,
+    "dynamic_line": "The material they build with is peculiar. A lot of their structures appear to be made from a kind of resin. It isn't masonry, and it isn't simply an earthen nest. We've also had descriptions of things inside that look like equipment, sometimes with soft components that move. I'm particularly interested in those.",
+    "responses": [
+      {
+        "text": "Why do they build towers?",
+        "reply": "We think at least some of the towers are associated with the scouts. They seem to be smaller installations compared with the compounds where people have reported prisoners. If I could see the arrangement of equipment in one, I might be able to say more. At the moment we're mostly working from descriptions."
+      },
+      {
+        "text": "What are the larger compounds used for?",
+        "reply": "There are rooms that appear to be used for holding people, and others with equipment that suggests invasive procedures. We've heard enough accounts of those places that I take the risk to human beings very seriously. What the mi-go are trying to accomplish with all of it, I can't tell you."
+      },
+      {
+        "text": "Do you know why they take prisoners?",
+        "reply": "We know they have held people alive in their compounds. Why they do it, I don't know. There are a number of possibilities, none of which I find particularly comforting. If you ever speak to someone who has escaped one of those places, bear in mind that they may have very good reasons for not wanting to describe what happened to them."
+      },
+      {
+        "text": "How could a piece of equipment be alive?",
+        "reply": {
+          "u_has_var": "living_machines",
+          "type": "dialogue",
+          "context": "hub_xenoscience",
+          "value": "complete",
+          "yes": "Well, think about the difference between a piece of muscle and an electric motor. They both produce movement, but they're built quite differently. We generally use a motor when we make a machine. I'm wondering whether the mi-go can take something more like muscle, grow it into the shape they need and make it work as a component. The little device you brought back gave us a much better example of that. Ask me about my findings if you're interested.",
+          "no": "Well, think about the difference between a piece of muscle and an electric motor. They both produce movement, but they're built quite differently. We generally use a motor when we make a machine. I'm wondering whether the mi-go can take something more like muscle, grow it into the shape they need and make it work as a component. There are hints of that in the equipment we've heard about. I don't know how they do it."
+        }
+      },
+      {
+        "text": "Could we use their equipment ourselves?",
+        "reply": "Not simply by bringing a piece home and connecting a power supply. We don't know what many of these devices are for, much less what they need to keep working. What interests me is whether we can understand a particular principle well enough to build something that suits our own technology."
+      },
+      {
+        "text": "What should I watch for around their buildings?",
+        "reply": "The heat, particularly. The accounts we've had describe interiors that are difficult to tolerate for long. I wouldn't try to search the whole building in one go. And if you hear a voice you recognize, bear in mind that mi-go can imitate human speech. Don't assume a person is on the other side of a wall."
+      },
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_VOSS_FINDINGS",
+    "allow_back": true,
     "dynamic_line": {
       "u_has_var": "beyond_our_engineering",
       "type": "dialogue",
       "context": "hub_xenoscience",
       "value": "complete",
-      "yes": "The control system links several living components and keeps them synchronized.  Imagine a sensor that grows its own interface.  That's a possibility now, not a device I can build you.",
+      "yes": "I'm working with Sokolov's group quite a bit now. Ward's people have been asking about the tissue interfaces, too. It will be a while before I've exhausted what we can learn from the material you brought back.",
       "no": {
         "u_has_var": "living_machines",
         "type": "dialogue",
         "context": "hub_xenoscience",
         "value": "complete",
-        "yes": "The device and the specimen use similar internal structures, but the device is arranged for a different job.  They did not just cut out an organ and bolt it to something.",
+        "yes": "We have a small working part of something. Now I'd like to see how several parts fit together. The difficulty is that a larger assembly probably means going into one of their compounds. Miriam can tell you what she's arranged.",
         "no": {
           "u_has_var": "anatomy_of_the_other",
           "type": "dialogue",
           "context": "hub_xenoscience",
           "value": "complete",
-          "yes": "Your specimen has distinct structures where I expected fairly uniform tissue.  Now I have something to compare with the devices in their buildings.",
-          "no": "They're intelligent, and their structures suggest they can make living material perform mechanical work.  I want to find where anatomy ends and machinery begins.  If you hear a familiar voice in one of their buildings, don't assume it belongs to a person."
+          "yes": "The tissue you brought in is on my bench. I want to compare some of the fibers with the ones we suspect are present in their equipment. I've asked Miriam to arrange another recovery.",
+          "no": "I'm trying to establish which structures belong to their own anatomy. Without a useful section of tissue, I can spend a very long time arguing with myself about a photograph. Miriam is arranging the recovery work for me."
         }
       }
     },
-    "responses": [ { "text": "Back to the beginning.", "topic": "TALK_NONE" }, { "text": "Goodbye.", "topic": "TALK_DONE" } ]
+    "responses": [
+      {
+        "text": "What did you find in the tissue sample?",
+        "reply": "Come and look at this. See these ridges? When I examine a section across them, there are bundles of branching fibers quite distinct from the tissue around them. They aren't all arranged in the same direction. I had expected something much less organized. Some of those fibers may transmit signals, and some may be involved in movement. I can't tell from their appearance alone. That was why I wanted to compare the tissue with a piece of machinery. A device gives us a second example, something made for a particular purpose.",
+        "condition": { "u_has_var": "anatomy_of_the_other", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "What did the device from the tower tell you?",
+        "reply": "This is the little device from the tower. There's a flexible membrane inside the resin housing. It contracts when the contacts are disturbed. I've compared the fibers in it with the section of mi-go tissue, and there are some very recognizable similarities. I can make the membrane move, although I still don't know what the device was originally used for. That's not the same as knowing what the device was connected to. What excites me is that the fibers are laid out in a different arrangement from those in the body. It doesn't appear to be a piece of an animal that someone has simply put in a box.",
+        "condition": { "u_has_var": "living_machines", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "What did you learn from the larger control assembly?",
+        "reply": "Have a look at the assembly you brought back. I was worried those cords would stop responding once it was disconnected, but they're still pulsing. If you watch for a few moments, you can see the movement pass from one branch to the next. The smaller device didn't tell us much about how multiple components might be coordinated. This gives us something to work with. It may do some of the work we'd assign to a controller. I don't know if it's capable of anything we'd consider computation beyond that. For now I'm interested in the way a signal seems to pass from one component to another, and how quickly they can respond to it.",
+        "condition": { "u_has_var": "beyond_our_engineering", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "Could we make machinery like theirs?",
+        "reply": "I don't think we're close to growing machinery like theirs. The fibers in the device might have been grown for a particular purpose, or they might be tissue grown for several purposes and then shaped or assembled. We can measure how the parts behave. Reproducing them, keeping them alive and controlling them are rather different problems. We may be able to reproduce some of their useful behaviors with components we already know how to make.",
+        "condition": { "u_has_var": "living_machines", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "What are the engineers doing with the assembly?",
+        "reply": "Sokolov has been asking about the timing of the signals passing between the living cords. Ward's group is more interested in the interface between the living fibers and the material around them. And Keller wants to know what we can learn from the way the components remain coupled. All three are looking at somewhat different properties of the same specimen. You'd have to ask them what they're planning to build.",
+        "condition": { "u_has_var": "beyond_our_engineering", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "What is still left to understand?",
+        "reply": "I'd like to work out whether the timing is controlled by one part of the assembly or arises from interactions between the cords. If it's the latter, I'd be very interested in how it recovers when one of them stops responding. I have to be careful, though. We only have this one assembly and I'm reluctant to damage it until we've taken all the measurements we can. We've learned more about their machinery from these few specimens than I did from years of reports. I appreciate you bringing them in.",
+        "condition": { "u_has_var": "beyond_our_engineering", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ELIAS_MERCER",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello again. Have a seat if you like.",
+      "no": "Oh, hello. Elias Mercer. Are you looking for someone? If it's Director Cohen, you've gone one floor too far. If it's the blob research, that's me."
+    },
+    "speaker_effect": { "effect": { "type": "dialogue", "context": "first_meeting", "value": "yes", "npc_add_var": "knows_u" } },
+    "responses": [
+      { "text": "What exactly is the blob?", "topic": "TALK_HUB_ELIAS_MERCER_RESEARCH" },
+      { "text": "How does it relate to mutation and the dead?", "topic": "TALK_HUB_ELIAS_MERCER_REANIMATION" },
+      { "text": "How did you end up studying it?", "topic": "TALK_HUB_ELIAS_MERCER_BACKGROUND" },
+      {
+        "text": "Have you learned anything from the samples?",
+        "topic": "TALK_HUB_ELIAS_MERCER_FINDINGS",
+        "condition": { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ELIAS_MERCER_RESEARCH",
+    "allow_back": true,
+    "dynamic_line": "I wish we had a better name for it. 'Blob' is what stuck.",
+    "responses": [
+      {
+        "text": "What should I look for?",
+        "reply": "Black, oily masses that move without obvious limbs. There are little ones and great heaps of the stuff. They don't look like much when they're still, but once they start moving they're unmistakable."
+      },
+      {
+        "text": "Are they animals?",
+        "reply": "I couldn't put them in any familiar group with confidence. They have no obvious fixed anatomy. You can divide a mass and sometimes both parts keep moving. That's one of the first things I'd want to understand if I were trying to classify it."
+      },
+      {
+        "text": "What is a brain blob?",
+        "reply": "A particularly large mass that other blobs seem to gather around. People call it a brain because it looks as though it might be directing the others. I'd need evidence of that before I could say it actually is a brain."
+      },
+      {
+        "text": "What should I know if I encounter one?",
+        "reply": "A blunt strike may not do much. Cutting a mass apart doesn't necessarily stop it either. If you're collecting material, take what you need and get away from the rest. Don't handle it like ordinary food or water."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ELIAS_MERCER_REANIMATION",
+    "allow_back": true,
+    "dynamic_line": "The part of this I find most troubling isn't the stuff crawling across the ground. It's what happens when related material is present in tissue.",
+    "responses": [
+      {
+        "text": "What is XE037?",
+        "reply": "A designation in old research records. It was used for material studied in connection with reanimation and other biological effects. A label is handy when you don't understand a thing well enough to name it. It doesn't mean everyone working on XE037 agreed about what it was."
+      },
+      {
+        "text": "Why do dead bodies get up?",
+        "reply": "Some of the reports describe large dogs reanimating, but not laboratory rats under the same experiments. They also report that sufficiently damaged bodies didn't rise. That's interesting, but it isn't a universal rule we can apply to every creature. We don't have a complete account of how reanimation works."
+      },
+      {
+        "text": "Does the material cause mutations?",
+        "reply": "It's relevant to mutagen research because it changes in response to living tissue. If you can influence that response, there may be a way to alter tissue deliberately. That doesn't mean all mutations, or all the changes we're seeing in people outside, have one cause."
+      },
+      {
+        "text": "Do you think it knows what it is doing?",
+        "reply": "I have no idea. I've read people arguing both sides of that question. I'd rather start by asking whether one mass changes its behavior in response to another. That's something we might actually be able to measure."
+      },
+      {
+        "text": "Is it safe to use in a human body?",
+        "reply": "Not as raw material. A useful laboratory observation is a long way from a safe procedure. Ward and her staff are particularly concerned with controlling what the material does and making sure it stops when we need it to."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ELIAS_MERCER_BACKGROUND",
+    "allow_back": true,
+    "dynamic_line": "I was trained as a molecular biologist. Most of my work used to involve cultures you needed a microscope to see.",
+    "responses": [
+      {
+        "text": "Did you know what XEDRA was studying?",
+        "reply": "I had access to parts of the work, not the whole program. We could ask questions of other teams, but the answers were often rather carefully limited. I think a lot of us assumed somebody further up had the complete picture."
+      },
+      {
+        "text": "What do you miss about your old work?",
+        "reply": "A colleague who'd argue with me about the results. We used to take opposite sides of an interpretation and see which one survived the discussion. I have some good colleagues here, but I still catch myself putting his name on an email."
+      },
+      {
+        "text": "Why are you working in the dining room?",
+        "reply": "The lab has a lot of equipment running. I can read a paper here without someone asking me whether a number on a display is supposed to be flashing. Rosa's tea helps, too."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ELIAS_MERCER_FINDINGS",
+    "allow_back": true,
+    "dynamic_line": "I've been working through the material. It's slow going; every time I think I've got a good comparison, I find another variable.",
+    "responses": [
+      {
+        "text": "What was different about the ordinary samples?",
+        "reply": "Under the same conditions, some of the samples changed much faster than others. It might be a difference in the material itself, or something left over from the environment each sample came from. Either way we can't treat every glob as identical.",
+        "condition": { "u_has_var": "living_contamination", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "What did the larger specimen tell you?",
+        "reply": "It behaves differently from the ordinary material. In particular, it gives us something to compare with the way smaller masses gather around a large one. We still need to separate a response to a local chemical or physical signal from anything resembling communication.",
+        "condition": { "u_has_var": "collective_intelligence", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "Could this be useful for medical research?",
+        "reply": "Julian Park and I have been discussing materials that change their properties under a controlled stimulus. We don't want the uncontrolled biological growth. If we can reproduce the useful response in a manufactured material, Ward may have something she can work with.",
+        "condition": { "u_has_var": "collective_intelligence", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_RAO",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Good to see you. What are you interested in today?",
+      "no": "Hello! Priya Rao. Give me a second to finish this note. There. Are you one of the people doing the fieldwork for Miriam?"
+    },
+    "speaker_effect": { "effect": { "type": "dialogue", "context": "first_meeting", "value": "yes", "npc_add_var": "knows_u" } },
+    "responses": [
+      { "text": "What are the power leeches?", "topic": "TALK_HUB_RAO_RESEARCH" },
+      { "text": "Why are you studying their electricity?", "topic": "TALK_HUB_RAO_BACKGROUND" },
+      {
+        "text": "What did you study before all this?",
+        "reply": "Biophysics, mainly transport across membranes. I used to explain my work at parties and watch people's eyes glaze over. Now everybody has a question about electricity. Not always the questions I was expecting."
+      },
+      {
+        "text": "How are the experiments going?",
+        "topic": "TALK_HUB_RAO_FINDINGS",
+        "condition": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_RAO_RESEARCH",
+    "allow_back": true,
+    "dynamic_line": "There are a number of forms, and I don't yet know which are variations of the same organism.",
+    "responses": [
+      {
+        "text": "What do the plants look like?",
+        "reply": "The blossoms look like enormous ferns with deep indigo flowers. The stalks have a glow underneath them and you can sometimes hear a buzz. There is also a tree-like form with yellow lights at the ends of the branches. Very pretty at a distance."
+      },
+      {
+        "text": "What are the things moving among them?",
+        "reply": "People describe woody, four-legged things and little bulb-shaped creatures moving on roots. Some defend the plants. I suspect some kind of symbiosis, but we don't know whether they're separate species or parts of a life cycle."
+      },
+      {
+        "text": "Where are they from?",
+        "reply": "I don't know. They bear a resemblance to plants, but resemblance isn't ancestry. I certainly haven't seen a terrestrial fern with that kind of electrical activity."
+      },
+      {
+        "text": "How do I avoid getting hurt?",
+        "reply": "Don't count on an inactive power grid to protect you; the organisms themselves are electrically active. Leave yourself a clear retreat and don't assume your powered equipment will keep working. If a large tree starts flashing, I'd move away."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_RAO_BACKGROUND",
+    "allow_back": true,
+    "dynamic_line": "There is nothing exotic about living cells using electricity. Your own muscles do it. The scale of what these things do is the interesting part.",
+    "responses": [
+      {
+        "text": "How can an organism store electricity?",
+        "reply": "Cells maintain differences in electrical potential across their membranes. There are animals that make quite powerful discharges by arranging specialized cells together. What I don't know is how these flowers manage their charge, or how they replenish it."
+      },
+      {
+        "text": "Why would a plant use that much power?",
+        "reply": "Defense is an obvious possibility. But I don't want to assume that's the only one. A signal might pass between two organisms without necessarily being a weapon. The observations don't tell us enough to decide."
+      },
+      {
+        "text": "Could we reproduce it?",
+        "reply": "If we understand the structure and the way the cells control it, perhaps we could use an engineered equivalent to store a charge or route a discharge. The amount of work between a specimen and something you'd actually want wired to your arm is considerable."
+      },
+      {
+        "text": "Does that interest the other departments?",
+        "reply": "Very much. Marcus Reed and I have been discussing electrical protection, and Ward has questions about storing energy safely. Sokolov wants to keep current out of all the parts of a machine that don't need it. It's nice to have people asking different questions about the same specimen."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_RAO_FINDINGS",
+    "allow_back": true,
+    "dynamic_line": "The flowers are astonishing. I didn't expect them to hold up as well as they did after separation.",
+    "responses": [
+      {
+        "text": "What did the flower tell you?",
+        "reply": "It retained a charge after we removed it from the stalk. I can measure the decay and compare how it responds to different conditions. That gives me a better starting point than trying to measure a whole colony in the field.",
+        "condition": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "What is the signal tree organ doing?",
+        "reply": "The tissue passes a pulse through several branches in sequence. That suggests a way for a signal to spread, but it doesn't prove the tree is directing the other plants. I'd like to compare the timing of those pulses with the blossom's discharge.",
+        "condition": { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "What could the engineers make from that?",
+        "reply": "A way of directing current where you need it, rather than having it escape everywhere. It might help Sokolov make a contact-discharge machine, or Keller control a discharge between targets. Ward is looking at protecting a patient from an incoming shock. They're different applications of the same problem.",
+        "condition": { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_OKAFOR",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Come in. What can I help you with?",
+      "no": "Gabriel Okafor. I'm a physician by training, although it's been some time since I worked in an ordinary hospital. If you've come about the shoggoth research, I can explain what we're hoping to learn."
+    },
+    "speaker_effect": { "effect": { "type": "dialogue", "context": "first_meeting", "value": "yes", "npc_add_var": "knows_u" } },
+    "responses": [
+      { "text": "What is a shoggoth?", "topic": "TALK_HUB_OKAFOR_RESEARCH" },
+      { "text": "Why are you interested in regeneration?", "topic": "TALK_HUB_OKAFOR_BACKGROUND" },
+      {
+        "text": "Do you still practice medicine?",
+        "reply": "My work is mostly research now. Aisha takes care of the ordinary patients and Helena handles implants. They both make sure I remember that most people who come to a clinic aren't there because they find tissue biology interesting."
+      },
+      {
+        "text": "Have the recovered materials told you anything?",
+        "topic": "TALK_HUB_OKAFOR_FINDINGS",
+        "condition": { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_OKAFOR_RESEARCH",
+    "allow_back": true,
+    "dynamic_line": "The first reports I saw described a creature changing shape as it moved. I thought the description must be exaggerated.",
+    "responses": [
+      {
+        "text": "What does one look like?",
+        "reply": "A very large mass of protoplasmic tissue. Limbs can form and disappear, and eyes appear at different points on its surface. It doesn't have the recognizable arrangement of organs you'd expect from a large terrestrial animal."
+      },
+      {
+        "text": "Is it related to the blob?",
+        "reply": "It might be tempting to put them together because neither has a fixed shape. That's not evidence of a common origin. Mercer and I are studying different phenomena, and we haven't established a biological relationship between the two."
+      },
+      {
+        "text": "Why is it so dangerous?",
+        "reply": "A wound that would disable a normal animal can close while it is still moving. If you're trying to inflict enough damage to kill it, you may be working against the repair response the entire time. I would not go near one casually."
+      },
+      {
+        "text": "Where did it come from?",
+        "reply": "I don't know. XEDRA had specimens in containment. That tells us something about their research program, but not where the organism ultimately originated."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_OKAFOR_BACKGROUND",
+    "allow_back": true,
+    "dynamic_line": "When I was working with patients, I became interested in why certain tissues recover so much better than others.",
+    "responses": [
+      {
+        "text": "Why can't people heal like that?",
+        "reply": "Some of our tissues regenerate quite well. Others form scar tissue instead, or don't recover at all. A new cell isn't much use if it isn't in the right place or doing the right job. A repaired nerve, for instance, has to connect to something."
+      },
+      {
+        "text": "What would studying the creature tell you?",
+        "reply": "Whether there is a mechanism that tells replacement tissue what structure it belongs to. I want to see whether we can isolate that mechanism from everything else the organism does."
+      },
+      {
+        "text": "Would you use its tissue in a patient?",
+        "reply": "No. I wouldn't put living shoggoth material in anyone. If there is a useful principle here, we would want an engineered equivalent whose behavior we can control."
+      },
+      {
+        "text": "Is this the work you wanted to do before the collapse?",
+        "reply": "In a sense. I used to spend months trying to get a small improvement in a tissue culture. I still care about those small improvements. They might mean somebody can use a hand again. The creature we're discussing is very impressive, but that's the sort of thing I actually want to accomplish."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_OKAFOR_FINDINGS",
+    "allow_back": true,
+    "dynamic_line": "I appreciate what you've done for us. I don't think I would have been able to arrange this research on my own.",
+    "responses": [
+      {
+        "text": "What was in the containment records?",
+        "reply": "They describe repeated restoration of particular structures after injury. There are also observations that heat slowed the process. The breach report is quite incomplete, but I can at least design our experiments without repeating some of their mistakes.",
+        "condition": { "u_has_var": "limits_of_life", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "Is the removed tissue still alive?",
+        "reply": "It still shows a repair response. Watch the edge in a magnified recording and you can see damage closing. It isn't trying to grow an entire new creature, as far as we can tell. Understanding that distinction is important.",
+        "condition": { "u_has_var": "indefinite_regeneration", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      {
+        "text": "What could the other departments use this for?",
+        "reply": "Ward and Julian Park want a network that repairs damaged tissue but stops when the wound is closed. Sokolov is looking at a manufactured material that could seal damage to a joint. I don't want either group to copy the uncontrolled growth itself.",
+        "condition": { "u_has_var": "indefinite_regeneration", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_WEISS",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Ah, hello. What are we talking about today?",
+      "no": "Anton Weiss. Sorry, was I taking up both seats? Here. You can sit down. If you're looking for a physicist, you've found one."
+    },
+    "speaker_effect": { "effect": { "type": "dialogue", "context": "first_meeting", "value": "yes", "npc_add_var": "knows_u" } },
+    "responses": [
+      { "text": "What are portals and anomalies?", "topic": "TALK_HUB_WEISS_RESEARCH" },
+      { "text": "What were you working on before the collapse?", "topic": "TALK_HUB_WEISS_BACKGROUND" },
+      {
+        "text": "What is a nanomaterial forge?",
+        "reply": "It's a fabrication system. Give it suitable feedstock and a template and it can produce components difficult to make with ordinary machine tools. Precision circuitry, sensors, that kind of thing. It doesn't follow that we can produce anything we can imagine; a template and a functioning machine are rather important."
+      },
+      {
+        "text": "Did the procedure help?",
+        "topic": "TALK_HUB_WEISS_FINDINGS",
+        "condition": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true }
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_WEISS_RESEARCH",
+    "allow_back": true,
+    "dynamic_line": "There is a distinction I'd like to make before we start. People have been using the word 'portal' to describe quite a few different things.",
+    "responses": [
+      {
+        "text": "What is a portal?",
+        "reply": "In the older experiments, an opening or connection between regions that don't appear to be accessible through ordinary travel. We could measure some effects at the boundary. We had rather less success describing what was on the other side."
+      },
+      {
+        "text": "What are portal storms?",
+        "reply": "The name people use for widespread episodes of unusual disturbances. We've heard descriptions of changes in surroundings and strange encounters during them. Whether they're all produced by one process is a question, not something I can give you as a fact."
+      },
+      {
+        "text": "What is a localized anomaly?",
+        "reply": "The old lab dossier describes a disturbance that changed nearby terrain. There was an attempt to devise a containment procedure. A persistent effect like that is something we can try to measure, provided we don't put ourselves in it."
+      },
+      {
+        "text": "Did XEDRA cause all this?",
+        "reply": "We know there were experiments. We know some of the effects were observed before the collapse. The link between a laboratory observation and what happened to the whole world is exactly the part I cannot fill in with confidence."
+      },
+      {
+        "text": "What should I do if I encounter an anomaly?",
+        "reply": "I'd advise leaving it alone. If you're in a facility where things don't seem to match the map, keep track of how you got in. Don't attempt an experiment just because someone left instructions beside it."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_WEISS_BACKGROUND",
+    "allow_back": true,
+    "dynamic_line": "I studied theoretical physics. I was quite happy with a pencil and a board for most of my career.",
+    "responses": [
+      {
+        "text": "How did you end up working on portals?",
+        "reply": "There were measurements I couldn't make fit the models I was using. Someone asked whether I'd be willing to look at them under rather more restrictive conditions. I thought I'd spend a few months on it. It was a fascinating problem."
+      },
+      {
+        "text": "What has changed about your work?",
+        "reply": "I used to be able to ask another group to repeat a measurement. Now I may have a field report written by someone who had every reason to be running away at the time. I take those accounts seriously, but they're not the same kind of evidence."
+      },
+      {
+        "text": "What do you read when you aren't working?",
+        "reply": "History, lately. It's comforting to read about a problem whose outcome I can look up. Eleanor has been lending me some rather good books, provided I promise not to write in them."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_WEISS_FINDINGS",
+    "allow_back": true,
+    "dynamic_line": "I wish I could tell you this document explains everything. It does give us a much better place to start.",
+    "responses": [
+      {
+        "text": "What was the team measuring?",
+        "reply": "A change they could observe near an experimental disturbance before the first storms. I want to see whether the later reports describe an amplification of that effect or a genuinely different phenomenon.",
+        "condition": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true }
+      },
+      {
+        "text": "Did their containment procedure work?",
+        "reply": "The document describes a procedure, not a successful outcome. It would be a serious mistake to treat the presence of instructions as proof that the experiment was brought under control.",
+        "condition": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true }
+      },
+      {
+        "text": "Can the engineers use the effect?",
+        "reply": "They're interested in whether a small, constrained disturbance can exert a force on a target. Keller and Ward are considering very different applications. We need appropriate containment and a reliable way to shut it off before I'd call either practical.",
+        "condition": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true }
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
   },
   {
     "type": "mission_definition",
@@ -484,14 +1859,14 @@
       ]
     },
     "dialogue": {
-      "describe": "Voss needs a specimen from an ordinary mi-go.",
-      "offer": "Bring me one mi-go anatomical specimen.  I'll pay two Hub coins.",
-      "accepted": "An ordinary mi-go is enough.  You don't have to take on a guard.",
-      "rejected": "Voss can wait.",
-      "advice": "If you hear a human voice near a mi-go, it may be mimicry.",
-      "inquire": "Have you recovered the specimen?",
-      "success": "Thank you.  Now Voss has a baseline for comparing the mi-go to their devices.",
-      "failure": "I'll tell Voss we still need a sample."
+      "describe": "Voss needs an intact section of mi-go tissue to examine its internal structure.",
+      "offer": "Dr. Voss studies the mi-go, those pink, many-limbed creatures with wings and antennae. They appear to make some of their own machinery from living material. She has been working from old records and a handful of rather poor observations. Before she starts trying to make sense of their equipment, she'd like to examine some of the creatures' own tissue. A cross-section with the internal fibers still intact would be enough. If you can bring one back, I'll pay you two Hub coins.",
+      "accepted": "Bring it to me when you're back. Voss can take it from there. One thing worth knowing: they can imitate human voices. If you hear someone calling for help, make sure you can see who's calling before you go toward them.",
+      "rejected": "Fair enough. Come back if you change your mind.",
+      "advice": "An ordinary mi-go specimen will do. They can imitate human voices.",
+      "inquire": "Were you able to find a specimen for Voss? An intact section of tissue from an ordinary one is sufficient.",
+      "success": "Let's have a look. Yes, this should be enough. I'll have it sent over to Voss. Thank you; here's your payment. If you have a few minutes later, you might ask her what she makes of it.",
+      "failure": "All right. I'll let Voss know not to expect the sample. Are you all right?"
     }
   },
   {
@@ -516,14 +1891,14 @@
       ]
     },
     "dialogue": {
-      "describe": "Voss needs a device to compare with the anatomical specimen.",
-      "offer": "Recover one living device from the scout tower I've marked.  I'll pay four Hub coins.",
-      "accepted": "Search the ground floor.  The tower can get dangerously hot.  Get the device and leave; clearing the tower isn't part of the job.",
-      "rejected": "Tell me if you reconsider.",
-      "advice": "You don't need to go upstairs.",
-      "inquire": "Did you find the device?",
-      "success": "Voss recognizes features from the tissue sample.  Whoever made this used the same structures to do a different job.",
-      "failure": "We'll keep working with the specimen."
+      "describe": "Voss wants to compare mi-go tissue with the machinery they build.",
+      "offer": "Voss found some fairly distinct bundles of fibers in the tissue you brought back. They reminded her of something she'd seen in earlier photographs of mi-go equipment. She'd like to compare the tissue with a piece of machinery directly. We have the location of one of their resin towers. If you can recover a device from inside, I'll pay you four Hub coins.",
+      "accepted": "I've marked the tower on your map. Search the ground floor; you shouldn't need to go upstairs. If it's too hot in there, get out and let yourself cool down. We need the device, not the building cleared.",
+      "rejected": "Understood. The assignment will be here when you're ready.",
+      "advice": "Search the scout tower's ground floor. The heat can be dangerous.",
+      "inquire": "Any luck at the tower? We're looking for that small device, not a piece of the wall.",
+      "success": "There it is. Look at the membrane here. It still contracts when the contacts are disturbed. That's interesting. I'll get this to Voss so she can compare it with the section of tissue. Here's the four coins we agreed on.",
+      "failure": "I see. We'll carry on with what we have for the time being."
     }
   },
   {
@@ -555,71 +1930,15 @@
       ]
     },
     "dialogue": {
-      "describe": "Voss needs a control system that links multiple living devices.",
-      "offer": "Find the control system in the large chamber at the encampment I've marked.  I'll pay six Hub coins.",
-      "accepted": "This isn't another scout tower.  Expect armored defenders.  The work is on the ground level.  Plan your retreat before you enter.",
-      "rejected": "I won't send you into that camp unprepared.",
-      "advice": "Once you have the system, get out.",
-      "inquire": "Did you recover the control system?",
-      "success": "Voss thinks integration like this could be useful in sensors and prosthetics.  First we have to understand how the parts stay alive together.",
-      "failure": "We won't send anyone else until we know what went wrong."
+      "describe": "Voss needs an intact assembly to study how mi-go devices work together.",
+      "offer": "We've had a look at the little device. Voss can identify some of the same structures she found in the tissue, but they're arranged differently. It seems the mi-go use living material to build at least some of their equipment. What we don't understand is how they make several of these devices work together. Voss wants an assembly from one of their larger compounds. I can pay six Hub coins, but this would be considerably more dangerous than the tower.",
+      "accepted": "I've marked the site. The assembly should be in the large chamber on the east side, at ground level. You don't have to clear the compound. If you come across prisoners, use your judgment; I'm not asking you to undertake a rescue as part of this assignment. Please be careful.",
+      "rejected": "I understand. We can continue working with the smaller device.",
+      "advice": "Search the large eastern chamber at ground level. Expect armored defenders and plan a retreat.",
+      "inquire": "Have you managed to recover the assembly? It's the one with several cords running through the frame.",
+      "success": "You've got it. Look, those cords are still moving in sequence. I thought we might get nothing more than a dried-out lump by the time we had one here. I'll call Voss. This will keep her and the engineers occupied for a while. Thank you for doing this. Here are your six coins.",
+      "failure": "I'm sorry to hear that. We won't send anyone else in until we've had a chance to review what happened."
     }
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_OKAFOR",
-    "dynamic_line": "Gabriel Okafor.  My field is regenerative medicine.  Lately that means trying to understand how a shoggoth puts itself back together.",
-    "responses": [
-      { "text": "What are you trying to learn?", "topic": "TALK_HUB_OKAFOR_RESEARCH" },
-      { "text": "Goodbye.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_OKAFOR_RESEARCH",
-    "dynamic_line": {
-      "u_has_var": "indefinite_regeneration",
-      "type": "dialogue",
-      "context": "hub_xenoscience",
-      "value": "complete",
-      "yes": "The tissue still restores damaged edges after removal.  It isn't rebuilding a whole shoggoth.  The difference matters if we want repairs to stop when the job is done.",
-      "no": {
-        "u_has_var": "limits_of_life",
-        "type": "dialogue",
-        "context": "hub_xenoscience",
-        "value": "complete",
-        "yes": "They logged shapes returning after damage, not just tissue growing back.  The records also say that heat slowed recovery.  If you go into the lower lab, don't rely on wearing it down.",
-        "no": "Human wounds scar.  A shoggoth replaces what it loses while it's still moving.  I want to know what tells the new tissue where to grow.  If you encounter one, ordinary attrition won't get you far.  Plan your exit before you commit."
-      }
-    },
-    "responses": [ { "text": "Back to the beginning.", "topic": "TALK_NONE" }, { "text": "Goodbye.", "topic": "TALK_DONE" } ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WEISS",
-    "dynamic_line": "Anton Weiss.  I was a theoretical physicist when the difference between theory and experiment was more reassuring.",
-    "responses": [
-      { "text": "What are you studying now?", "topic": "TALK_HUB_WEISS_RESEARCH" },
-      { "text": "Goodbye.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "type": "talk_topic",
-    "id": "TALK_HUB_WEISS_RESEARCH",
-    "allow_back": true,
-    "dynamic_line": {
-      "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4",
-      "completed": true,
-      "yes": "The procedure describes changes the team could measure before the storms.  Now I can ask whether the storms amplified an existing effect instead of creating it.  Those are very different explanations.",
-      "no": "I'm comparing what the old portal experiments predicted with what actually happened.  If you enter one of those labs, keep track of the route you came in by, even when your instruments seem to disagree."
-    },
-    "responses": [
-      {
-        "text": "What is a nanomaterial forge?",
-        "reply": "A forge turns feedstock and a fabrication template into parts that are difficult to machine conventionally.  It has applications in sensors, circuitry, and precision manufacturing.  Knowing what it does isn't the same as having one ready for use."
-      },
-      { "text": "Back to the beginning.", "topic": "TALK_NONE" }
-    ]
   },
   {
     "type": "mission_definition",
@@ -640,15 +1959,15 @@
       ]
     },
     "dialogue": {
-      "describe": "Mercer needs slime samples.",
-      "offer": "Bring me ten blob globs.  Ordinary blobs will do, and specimens you already have are fine.",
-      "accepted": "Keep the scraps separate from any food.",
-      "rejected": "The work can wait.",
-      "advice": "You don't need to seek out a particular colony.",
-      "inquire": "Have you collected ten blob globs?",
-      "success": "Thank you.  Mercer can compare how each sample adapts.  It's the same flexibility that makes the blob useful in mutagen research.",
-      "success_lie": "I need actual material for this.",
-      "failure": "I'll tell Mercer to postpone the comparison."
+      "describe": "Collect ten ordinary blob globs for Mercer.",
+      "offer": "Ten samples should give Elias enough material to start a comparison. The ordinary black blobs will do. If you've collected some of the globs they leave behind, those are fine. I'll pay you one Hub coin for ten.",
+      "accepted": "Keep them separate from food. You don't need to go looking for a large colony. If a mass splits while you're fighting it, remember the pieces can keep moving. Bring the material back here.",
+      "rejected": "All right. Elias has enough to keep him busy for now.",
+      "advice": "Existing globs are fine; no particular colony required.",
+      "inquire": "Have you managed to collect ten globs?",
+      "success": "Thank you. I'll have Elias compare how these respond to the same conditions. We need that information before we can say much about why this material behaves the way it does in living tissue.",
+      "success_lie": "I need the actual samples, not just a description.",
+      "failure": "I'll tell Elias not to expect those samples."
     }
   },
   {
@@ -675,14 +1994,14 @@
       ]
     },
     "dialogue": {
-      "describe": "Rao needs a leech flower to study charge storage.",
-      "offer": "Bring me a leech flower.  I'll pay two Hub coins.",
-      "accepted": "Look for the indigo blossom on the platform and butcher it for the flower.  Don't rely on powered gear close to the colony.",
-      "rejected": "Let me know if you reconsider.",
-      "advice": "The station is on the subway.",
-      "inquire": "Have you collected the flower?",
-      "success": "Rao can measure how long the blossom holds a charge without the rest of the colony.",
-      "failure": "Tell me if you find another source."
+      "describe": "Recover one leech flower at the marked microlab subway station.",
+      "offer": "Priya would like one of the deep indigo flowers. We have a location where a colony has spread onto a subway platform at a microlab station. With a specimen, she can see whether the flower is simply passing current from the rest of the plant or storing energy in its own tissue. Two Hub coins if you can bring one back.",
+      "accepted": "Use the subway to reach the marked station. Look for the indigo blossom on the platform and butcher it for a flower. Don't rely on powered equipment close to the colony; keep a way back into the tunnel.",
+      "rejected": "We'll leave the station alone for now.",
+      "advice": "Look for the indigo blossom on the platform; butcher it for the flower.",
+      "inquire": "Did you find a leech flower?",
+      "success": "Good. Priya can test it independently of the stalk. If it retains a charge after separation, there is something rather interesting going on in the tissue itself.",
+      "failure": "Let us know if you find a safer source later."
     }
   },
   {
@@ -708,14 +2027,14 @@
       ]
     },
     "dialogue": {
-      "describe": "Rao needs a conductive organ from a signal tree.",
-      "offer": "Recover the conductive organ from a signal tree at the marked station.  I'll pay three Hub coins.",
-      "accepted": "Search the rooms beyond the platform.  The tree flashes before it discharges.  Keep a clear way back to the tunnel.",
-      "rejected": "Rao can keep working with the blossom for now.",
-      "advice": "You don't need to kill every member of the colony.",
-      "inquire": "Have you recovered the organ?",
-      "success": "Now Rao can compare the pulses from the tree with the discharges from the blossom.",
-      "failure": "We'll work with the data we have."
+      "describe": "Recover one conductive organ from the marked station's signal tree.",
+      "offer": "The flower retained charge after we separated it from the rest of the plant. Priya would now like to see how it receives a signal to discharge. There is a larger form in the colony, with branches that light up; we call it a signal tree. She needs its conductive organ. I'll pay three coins.",
+      "accepted": "Search the rooms beyond the platform. The tree flashes before it discharges. Keep your escape route clear; you don't need to eliminate everything growing there.",
+      "rejected": "All right. Priya can continue measuring the flower.",
+      "advice": "Watch for discharges and keep a route to the tunnel.",
+      "inquire": "Have you recovered the conductive organ?",
+      "success": "Thank you. Now Priya has material from two very different parts of the colony. If their electrical responses fit together, we may be able to work out how a discharge is coordinated.",
+      "failure": "We'll make do with the blossom data."
     }
   },
   {
@@ -746,14 +2065,14 @@
       ]
     },
     "dialogue": {
-      "describe": "Okafor needs XEDRA's shoggoth research records.",
-      "offer": "Recover the classified containment records from the Central Lab's surface offices.  I'll pay three Hub coins.",
-      "accepted": "Stay on the surface for this one.  The records are all we need.",
-      "rejected": "The records can wait.",
-      "advice": "Search the marked surface office.",
-      "inquire": "Have you found the records?",
-      "success": "The logs distinguish the recovery of shape from mere growth.  There's also a breach report from the lower containment bay.",
-      "failure": "I'll tell Okafor not to count on those records."
+      "describe": "Recover classified shoggoth records from Central Lab's surface offices.",
+      "offer": "The Central Lab had a team studying these organisms before the collapse. We know where the surface offices are, and Gabriel believes a copy of their containment records was kept there. I'd like you to retrieve the records, not an organism. Three Hub coins for the documents.",
+      "accepted": "Stay on the surface. Search the marked office for the classified shoggoth records. Don't enter the containment levels for our sake.",
+      "rejected": "That's fine. We can continue reviewing the material we have.",
+      "advice": "The records are on the surface; do not descend for this task.",
+      "inquire": "Have you found the containment records?",
+      "success": "Thank you. There are logs here about shapes returning after injury, not simply tissue growing back. There's also a breach report from the lower containment bay. Gabriel will want to read this very carefully.",
+      "failure": "I'll tell Gabriel not to expect the records."
     }
   },
   {
@@ -788,14 +2107,14 @@
       ]
     },
     "dialogue": {
-      "describe": "Okafor needs live tissue from a shoggoth.",
-      "offer": "Recover a viable tissue specimen from the shoggoth in the lower containment bay.  I'll pay six Hub coins.",
-      "accepted": "The bay is on level minus ten.  You won't win by inflicting slow damage; even deep wounds close while it moves.  The records say heat slowed that recovery.  Keep a way out.",
-      "rejected": "We won't send you into containment until you're ready.",
-      "advice": "Take the sample and leave once the creature is down.",
+      "describe": "Recover viable tissue from the shoggoth in the lower containment bay.",
+      "offer": "Gabriel has read the records. The lower containment bay held an organism which apparently restored structures that had been destroyed. He needs viable tissue to see whether that response continues after separation. The bay is ten levels below ground. I won't pretend it's a routine retrieval. Six Hub coins for a specimen, if you're willing.",
+      "accepted": "The bay is on minus ten. Plan your way out before you approach it. Heat may slow its recovery; don't count on slow attrition. Once the creature is down, recover the viable tissue and leave.",
+      "rejected": "I understand. We have no intention of sending someone in who isn't ready.",
+      "advice": "Minus ten; heat slowed regeneration in the old records. Keep an escape route.",
       "inquire": "Have you recovered viable tissue?",
-      "success": "It's still repairing damage at the edges.  Okafor can study that without having to bring the entire creature here.",
-      "failure": "We won't send another team down blind."
+      "success": "It's still repairing damage along the edges. Gabriel can examine that response without having to keep a whole creature alive down here. You've saved us from a much more dangerous experiment.",
+      "failure": "We won't ask another contractor to go down there until we've reviewed what happened."
     }
   },
   {
@@ -814,15 +2133,15 @@
     "origins": [ "ORIGIN_SECONDARY" ],
     "has_generic_rewards": false,
     "dialogue": {
-      "describe": "Weiss needs a procedure from an underground physics laboratory.",
-      "offer": "Recover PROCEDURE 025-EPSILON from the classified physics laboratory.  I'll pay four Hub coins for it.",
-      "accepted": "Search for a way in from the subway.  Bring the procedure back without trying to repeat the experiment.",
-      "rejected": "Let me know if you change your mind.",
-      "advice": "The subway is our only lead on the entrance.",
+      "describe": "Recover PROCEDURE 025-EPSILON from the underground physics laboratory.",
+      "offer": "Weiss has a reference to a classified procedure, 025-EPSILON, from a physics laboratory. The team there was trying to contain an effect that altered its surroundings. Their notes may tell him what could be measured while the experiment was still under some degree of control. We'd pay four Hub coins for the document itself.",
+      "accepted": "Start in the subway tunnels. Find a route into the marked physics laboratory, recover PROCEDURE 025-EPSILON and come back. Keep track of the route you used, and leave the experimental equipment alone.",
+      "rejected": "That's understandable. Anton will keep looking through our archives.",
+      "advice": "Start from the subway; do not repeat the experiment.",
       "inquire": "Have you found PROCEDURE 025-EPSILON?",
-      "success": "The team observed the effect well before the first storms.  We'll ask Weiss whether that could explain why it spread so quickly afterward.",
+      "success": "This is what Anton was hoping for. There are measurements from well before the first storms. He can compare them with the later reports instead of having to reconstruct the whole sequence from memory.",
       "success_lie": "We need the procedure itself.",
-      "failure": "Then Weiss will have to work from our own logs."
+      "failure": "We'll work from our own records until another opportunity arises."
     }
   },
   {
@@ -858,15 +2177,15 @@
       ]
     },
     "dialogue": {
-      "describe": "Mercer needs a specimen from a brain blob.",
-      "offer": "Bring me a brain blob specimen from the colony I've marked.  I'll pay three Hub coins.",
-      "accepted": "Leave as soon as you have the specimen.  You don't need to clear the colony.",
-      "rejected": "Then Mercer will work with the samples he has.",
-      "advice": "Smaller blobs can split and keep moving, and blunt impacts aren't very effective.",
-      "inquire": "Have you recovered the specimen?",
-      "success": "Thank you.  Now Mercer can test whether the large blob is coordinating the others or just attracting them.",
-      "success_lie": "I need the specimen, not an account of the fight.",
-      "failure": "I'll tell Mercer to postpone his work on the colony."
+      "describe": "Recover a brain blob specimen from the marked slime pit.",
+      "offer": "Elias got some peculiar results from those samples. He's also heard accounts of smaller blobs gathering around a much larger one. If it's doing something to influence the others, we'd like to see how its material differs. There's a slime pit we can point you toward. One specimen from the large mass, which we've been calling a brain blob, is worth three Hub coins.",
+      "accepted": "Look for the largest mass near the marked pit. Blunt impacts don't seem particularly effective, and the smaller creatures may divide instead of dying. Leave as soon as you've recovered the specimen.",
+      "rejected": "I understand. The comparison can wait.",
+      "advice": "Take the specimen and leave; clearing the pit isn't required.",
+      "inquire": "Did you recover the specimen from the larger blob?",
+      "success": "Elias will be glad to see this. Now he can compare the two kinds of material under controlled conditions. I don't know whether that will tell us what the larger creature does in a colony, but at least we'll have something to test.",
+      "success_lie": "We need the actual specimen.",
+      "failure": "We'll work with the ordinary samples for now."
     }
   }
 ]

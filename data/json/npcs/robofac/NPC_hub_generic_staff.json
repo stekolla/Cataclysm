@@ -33,40 +33,58 @@
     "type": "talk_topic",
     "id": "TALK_HUB_GENERIC_RESEARCHER",
     "dynamic_line": [
-      "Oh, hello. I was halfway through an argument with a footnote.",
-      "Are you looking for a department head? Reception keeps a directory."
+      "Hello. Are you looking for one of the department heads?",
+      "Sorry, I was reading. What can I do for you?",
+      "I have a minute before the next experiment."
     ],
     "responses": [
       {
-        "text": "Has your work changed since the Cataclysm?",
-        "reply": "We used to call another lab if we got a result we couldn't explain. Now we hand it to whoever has time and ask them to prove us wrong."
+        "text": "Has your work changed since the collapse?",
+        "reply": "Quite a bit. We have some interesting material to investigate now, but far fewer ways of checking our results with other laboratories. Most of our work takes longer."
       },
-      { "text": "I'll let you work.", "topic": "TALK_DONE" }
+      {
+        "text": "Who should I ask about the research?",
+        "reply": "Director Cohen coordinates it. Each department has a lead who can explain the work in more detail. Reception can tell you where to find them."
+      },
+      { "text": "Good luck with your work.", "topic": "TALK_DONE" }
     ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_GENERIC_LAB_TECHNICIAN",
     "dynamic_line": [
-      "If you've brought a sample, take it to whoever asked you for it.",
-      "I have a minute. The machine is still warming up."
+      "Hello. If you've brought a specimen, speak to the person who requested it first.",
+      "The instrument's warming up. I can talk for a minute.",
+      "Just give me some room to get past that bench, please."
     ],
     "responses": [
       {
         "text": "What do you do here?",
-        "reply": "Calibrate the instruments and do the prep. If two people get different results, I want to know it wasn't because one of them started with a dirty tray."
+        "reply": "Prepare material for experiments, check instruments and help keep the records straight. Different research groups use some of the same equipment."
       },
-      { "text": "See you around.", "topic": "TALK_DONE" }
+      {
+        "text": "Is it dangerous working with the samples?",
+        "reply": "It can be. We have procedures for handling them. If something arrives in an unexpected condition, we ask Patrick Ellis before opening it."
+      },
+      { "text": "Thanks.", "topic": "TALK_DONE" }
     ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_GENERIC_OFF_DUTY",
-    "dynamic_line": [ "Nothing's beeping and nobody's looking for me. A good lunch so far.", "You can sit if you like. I'm off shift." ],
+    "dynamic_line": [
+      "You can sit if you like. I'm on my break.",
+      "Hi. Are you visiting from outside?",
+      "Hello. Have you found everyone you were looking for?"
+    ],
     "responses": [
       {
         "text": "What's it like living where you work?",
-        "reply": "If you're lucky, the person you argued with all morning sits down at lunch and asks you to pass the salt. Then at least you know you're still speaking."
+        "reply": "It's taken some getting used to. I miss being able to go somewhere else when I've had a difficult day. It's good to have people around who understand what the work is like, though."
+      },
+      {
+        "text": "What do people do when they aren't working?",
+        "reply": "Read, exercise, play cards. Some of us eat together and talk. There's a library and a gym on this floor. Rosa and Jamie run the kitchen."
       },
       { "text": "Enjoy your break.", "topic": "TALK_DONE" }
     ]

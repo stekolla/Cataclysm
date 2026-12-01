@@ -14,18 +14,44 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_ISABEL_TORRES",
-    "dynamic_line": "Isabel Torres. Come around this side so I can see you. Behind the bench is for people wearing eye protection.",
+    "dynamic_line": {
+      "npc_has_var": "hub_introduced",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hi. What can I get you?",
+      "no": "Isabel Torres. I handle equipment issue. You can come up to the counter; behind the bench is where we do the fabrication."
+    },
     "responses": [
       { "text": "Let me see what you have for sale.", "effect": "start_trade", "topic": "TALK_HUB_ISABEL_TORRES" },
       {
         "text": "What do you make here?",
-        "reply": "What Keller can get working and I can get working a second time. Those aren't always the same thing. Sophie is usually the one who gets us to agree what 'working' means."
+        "reply": "Parts for the energy workshop, fixtures to hold them, anything the researchers need to test a design. When they've approved a weapon for production, I also help put the production units together."
       },
       {
-        "text": "What's that little piece beside the tools?",
-        "reply": "A latch for my locker. Made it from an offcut. No one asked me to, which is why it's the thing I enjoyed making most this week."
+        "text": "Can you get any weapon I ask for?",
+        "reply": "Only what's on the stock list. If a project isn't finished, we don't sell it as a finished product. If Keller has already issued you a prototype for a trial, check with me for a replacement. And I can't promise a date for something Leila hasn't found a component for yet."
       },
-      { "text": "I'll stay clear of the bench.", "topic": "TALK_DONE" }
-    ]
+      {
+        "text": "Do you work with the other workshops?",
+        "reply": "Owen and I share a few suppliers. Frank helps when a machine isn't cutting to specification. If you heard me complaining about him, it's probably because he borrowed a tool without asking. He always brings it back."
+      },
+      {
+        "text": "How do the prototypes become ordinary stock?",
+        "reply": "Once the project has been completed, we can issue production units through normal trade as they become available. If you've used one of Keller's prototypes, you don't have to return it just to buy a replacement.",
+        "condition": {
+          "or": [
+            { "u_has_mission": "MISSION_HUB_ENERGY_ARC", "completed": true },
+            { "u_has_mission": "MISSION_HUB_ENERGY_PULSE", "completed": true },
+            { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true }
+          ]
+        }
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ],
+    "speaker_effect": {
+      "condition": { "not": { "npc_has_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+      "effect": { "npc_add_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" }
+    }
   }
 ]

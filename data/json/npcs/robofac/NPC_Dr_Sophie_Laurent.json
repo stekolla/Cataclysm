@@ -14,17 +14,42 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_SOPHIE_LAURENT",
-    "dynamic_line": "Please leave the bench where it is. I've spent the afternoon ruling out everything except the bench moving.",
+    "dynamic_line": {
+      "npc_has_var": "hub_introduced",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello. Are you interested in optics?",
+      "no": "Sophie Laurent. Oh, you're the person who brought us the template. Thank you. Adrian has been talking about it for days."
+    },
     "responses": [
       {
-        "text": "How can you tell when the optics are right?",
-        "reply": "When Isabel takes the assembly apart, puts it back together and gets the same result I did. Once is interesting. Once with my hands on all the screws is not proof."
+        "text": "What is photonics?",
+        "reply": "The study and use of light. Here I'm concerned with generating a beam, keeping it focused and putting its energy where we intend. A small defect in an optical component can spoil a great deal of work."
       },
       {
-        "text": "Is that a circuit sketch?",
-        "reply": "A bird. No optical purpose whatsoever. I find it restful to draw a line without measuring what comes out at the other end."
+        "text": "Why do you need such precise equipment?",
+        "reply": "If an emitter is slightly out of alignment, it may be barely noticeable across a room and disastrous at long range. We need parts that behave consistently, so we can distinguish a bad design from a bad example of a good design."
       },
-      { "text": "I'll be careful of the bench.", "topic": "TALK_DONE" }
-    ]
+      {
+        "text": "Do you enjoy weapons work?",
+        "reply": "I enjoyed optical instrumentation before I came here. There is some satisfaction in applying the same ideas to a practical problem. I don't particularly enjoy the reason people need these devices now."
+      },
+      {
+        "text": "How did the new optics line turn out?",
+        "reply": "We can make comparable components again. It means I can test an actual optical design instead of spending all morning compensating for manufacturing variation.",
+        "condition": { "u_has_mission": "MISSION_HUB_ENERGY_BEAM", "completed": true }
+      },
+      {
+        "text": "What is the point of two different Hub lasers?",
+        "reply": "The precision model has optics intended for long shots; the rapid-fire model is designed around repeated firing. The latter trades per-shot effect for rate. There's no reason to carry the same one for every situation.",
+        "condition": { "u_has_mission": "MISSION_HUB_ENERGY_HEAT", "completed": true }
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ],
+    "speaker_effect": {
+      "condition": { "not": { "npc_has_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+      "effect": { "npc_add_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" }
+    }
   }
 ]

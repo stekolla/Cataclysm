@@ -77,8 +77,15 @@
       "type": "general",
       "context": "robofac_merc_1",
       "value": "yes",
-      "yes": [ "Better keep our eyes on the road.", "…", "Better be careful around here.", "…", "Yes?", "What's up?" ],
-      "no": [ "Something to say?", "I charge hourly, so be quick…", "Hey.", "…", "Yes?", "What's up?", "Good to see you." ]
+      "yes": "What's up? We should keep moving if we can.",
+      "no": {
+        "u_has_var": "robofac_merc_1_stay",
+        "type": "dialogue",
+        "context": "robofac_merc_1",
+        "value": "yes",
+        "yes": "Hello again. I've got a few minutes before I need to go anywhere.",
+        "no": "Hey. You're doing jobs for the people inside too, are you?"
+      }
     },
     "responses": [
       { "text": "About that job…", "topic": "TALK_MISSION_INQUIRE", "condition": "has_assigned_mission" },
@@ -89,23 +96,15 @@
       },
       {
         "text": "Who are you?",
-        "condition": { "not": { "u_has_var": "robofac_merc_1_stay", "type": "dialogue", "context": "robofac_merc_1", "value": "yes" } },
-        "topic": "TALK_ROBOFAC_MERC_1_WHO"
+        "reply": "Same sort of arrangement as you've got, I expect. I take work from the lab when they have something worth doing. They don't let me sit in on the experiments."
       },
       {
-        "text": "Good to see you around.",
-        "condition": {
-          "and": [
-            { "u_has_var": "robofac_merc_1_stay", "type": "dialogue", "context": "robofac_merc_1", "value": "yes" },
-            {
-              "not": { "npc_has_var": "temporal_follower", "type": "general", "context": "robofac_merc_1", "value": "yes" }
-            }
-          ]
-        },
-        "topic": "TALK_ROBOFAC_MERC_1_MAIN"
+        "text": "Mind if I sit and talk for a bit?",
+        "condition": { "not": { "npc_has_var": "temporal_follower", "type": "general", "context": "robofac_merc_1", "value": "yes" } },
+        "topic": "TALK_ROBOFAC_MERC_1_TWO_OF_US"
       },
       {
-        "text": "Want help with something else?",
+        "text": "Is there work I can help with?",
         "condition": {
           "and": [
             { "u_has_var": "helped_with_missions", "type": "general", "context": "robofac_merc_1", "value": "yes" },
@@ -117,111 +116,97 @@
         "topic": "TALK_MISSION_LIST"
       },
       {
-        "text": "Lets set a combat strategy",
+        "text": "Let's agree on a combat strategy.",
         "condition": { "npc_has_var": "temporal_follower", "type": "general", "context": "robofac_merc_1", "value": "yes" },
         "topic": "TALK_COMBAT_COMMANDS"
       },
-      { "text": "Never mind.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "id": "TALK_ROBOFAC_MERC_1_WHO",
-    "type": "talk_topic",
-    "dynamic_line": "Same as you.  Some nobody doing dirty work for scraps, I mean, no offense.",
-    "responses": [
-      { "text": "I guess that makes two of us.", "topic": "TALK_ROBOFAC_MERC_1_TWO_OF_US" },
-      { "text": "Well, never mind.", "topic": "TALK_DONE" }
+      { "text": "See you around.", "topic": "TALK_DONE" }
     ]
   },
   {
     "id": "TALK_ROBOFAC_MERC_1_TWO_OF_US",
     "type": "talk_topic",
-    "dynamic_line": "Good.  I could do with some company between jobs.  Feel free to stay around, if you want.",
+    "dynamic_line": "Sure. It's good to have someone to talk to who doesn't start by asking whether I've found something yet.",
     "speaker_effect": {
       "effect": { "u_add_var": "robofac_merc_1_stay", "type": "dialogue", "context": "robofac_merc_1", "value": "yes" },
       "sentinel": "robofac_merc_1_stay"
     },
     "responses": [
-      { "text": "Alright.", "topic": "TALK_ROBOFAC_MERC_1_MAIN" },
-      { "text": "Guess I could stay for a while", "topic": "TALK_ROBOFAC_MERC_1_MAIN" },
-      { "text": "Actually, I have some places to be right now.", "topic": "TALK_DONE" }
-    ]
-  },
-  {
-    "id": "TALK_ROBOFAC_MERC_1_MAIN",
-    "type": "talk_topic",
-    "dynamic_line": [
-      "Rough out there isn't it?",
-      "Well?",
-      "Good to have some company, I guess.",
-      "Have something to say?",
-      "…",
-      "Didn't you want something?",
-      "…"
-    ],
-    "responses": [
-      { "text": "Anything interesting going on?", "topic": "TALK_ROBOFAC_MERC_1_GOING_ON" },
       {
-        "text": "Anything on your mind?",
+        "text": "What do you know about our employers?",
+        "reply": "Not a great deal. They sent me to recover some government documents once, then destroy them. I had a look first. Something about experimental computer systems, but not enough to tell me what went on inside. They pay on time, which is more useful to me than knowing what every person in there does."
+      },
+      {
+        "text": "What have you been doing lately?",
+        "reply": "Mostly scavenging. I try to take a break here after a job. It's one of the few places I can get a little rest without having to watch every direction at once."
+      },
+      {
+        "text": "What do you think will happen to this place?",
+        "reply": "I don't know. There's work for me here as long as the lab needs things from outside. If they ever stop needing us, I suppose I'll have to find something else to do."
+      },
+      {
+        "text": "Why are they paying us in gold coins?",
         "condition": {
           "and": [
             { "not": { "u_has_var": "gold_mission_complete", "type": "general", "context": "robofac_merc_1", "value": "yes" } },
             { "not": { "u_has_mission": "MISSION_ROBOFAC_MERC_1_GOLD" } }
           ]
         },
-        "topic": "TALK_ROBOFAC_MERC_1_COINS"
+        "topic": "TALK_ROBOFAC_MERC_1_GOLD_MISSION"
       },
-      {
-        "text": "Anything on your mind?",
-        "condition": { "u_has_var": "gold_mission_complete", "type": "general", "context": "robofac_merc_1", "value": "yes" },
-        "topic": "TALK_ROBOFAC_MERC_1_RANDOM_THOUGHTS"
-      },
-      { "text": "Want help with something?", "topic": "TALK_MISSION_LIST" },
-      { "text": "What do you know about our employers?", "topic": "TALK_ROBOFAC_MERC_1_ASK_HUB" },
-      { "text": "Well, I should get going.", "topic": "TALK_DONE" }
+      { "text": "Do you need a hand with anything?", "topic": "TALK_MISSION_LIST" },
+      { "text": "I'd better get moving.", "topic": "TALK_NONE" },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
-  },
-  {
-    "id": "TALK_ROBOFAC_MERC_1_ASK_HUB",
-    "type": "talk_topic",
-    "dynamic_line": "Not much really.  They made me track and destroy some government documents a while back, of course I gave them a read first but there wasn't much.\n\n As far as I know, this place held some experimental computer network before everything went to shit.  What's going on now is anybody's guess.",
-    "responses": [ { "text": "Well, I was hoping for more.", "topic": "TALK_ROBOFAC_MERC_1_MAIN" } ]
-  },
-  {
-    "id": "TALK_ROBOFAC_MERC_1_GOING_ON",
-    "type": "talk_topic",
-    "dynamic_line": [ "Just came back from a job.  Trying to rest for a short while." ],
-    "responses": [ { "text": "…", "topic": "TALK_ROBOFAC_MERC_1_MAIN" } ]
-  },
-  {
-    "id": "TALK_ROBOFAC_MERC_1_COINS",
-    "type": "talk_topic",
-    "dynamic_line": "Have you noticed they pay us in tiny little gold coins, it's bizarre I say.  One would think they have a gold mine in there, but no, they don't, so they make me cross the damned world grabbing gold bars. ",
-    "responses": [
-      { "text": "I guess I could help with that…", "topic": "TALK_ROBOFAC_MERC_1_GOLD_MISSION" },
-      { "text": "Now that you mention it, it does seem rather strange.", "topic": "TALK_ROBOFAC_MERC_1_MAIN" }
-    ]
-  },
-  {
-    "id": "TALK_ROBOFAC_MERC_1_RANDOM_THOUGHTS",
-    "type": "talk_topic",
-    "dynamic_line": [
-      "Thinking I should go hunt something soon...",
-      "Wondering if things will get better someday...",
-      "Hmm? Nothing, I guess I just like resting in this place.",
-      "Have you ever noticed how… wait no, never mind.",
-      "I heard some strange dimensional resonance caused all this, do you think it has happened to other places?",
-      "You noticed this place has working WI-FI?  Well not the rest of the net works anyways."
-    ],
-    "responses": [ { "text": "…", "topic": "TALK_ROBOFAC_MERC_1_MAIN" } ]
   },
   {
     "id": "TALK_ROBOFAC_MERC_1_GOLD_MISSION",
     "type": "talk_topic",
-    "dynamic_line": "I can offer you the whole of my payment for every bar or equivalent you bring.  But keep silent about this, it's supposed to be my job.",
+    "allow_back": true,
+    "dynamic_line": "They pay us in little gold coins, and one of my jobs is finding gold for them. It's a tedious way to spend an afternoon. If you bring me two hundred units of gold, I'll give you the eight coins they'd pay me. I'd appreciate it if you kept that arrangement between us.",
     "responses": [
-      { "text": "We have a deal then.", "effect": { "add_mission": "MISSION_ROBOFAC_MERC_1_GOLD" }, "topic": "TALK_DONE" },
-      { "text": "Actually, I don't think I have time for that, sorry.", "topic": "TALK_ROBOFAC_MERC_1_MAIN" }
+      {
+        "text": "Where would you look?",
+        "condition": { "not": { "u_has_mission": "MISSION_ROBOFAC_MERC_1_GOLD" } },
+        "reply": "Banks, security vans, places that handled valuables. They want the gold, not necessarily a whole bar. Anything the job accepts will do."
+      },
+      {
+        "text": "I'll bring you the gold.",
+        "condition": { "not": { "u_has_mission": "MISSION_ROBOFAC_MERC_1_GOLD" } },
+        "effect": { "add_mission": "MISSION_ROBOFAC_MERC_1_GOLD" },
+        "reply": "Two hundred units. Bring them to me here. I don't mind where you got them, as long as the quantity is right."
+      },
+      {
+        "truefalsetext": {
+          "condition": { "u_has_mission": "MISSION_ROBOFAC_MERC_1_GOLD" },
+          "true": "Let's talk about something else.",
+          "false": "Not right now."
+        },
+        "topic": "TALK_NONE"
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "id": "TALK_MISSION_OFFER",
+    "type": "talk_topic",
+    "//": "Add optional questions to the contractor's native offers without changing shared mission actions.",
+    "responses": [
+      {
+        "text": "Where would you look?",
+        "condition": { "and": [ { "npc_has_class": "NC_ROBOFAC_MERC_1" }, { "mission_goal": "MGOAL_FIND_ITEM" } ] },
+        "reply": "Banks, security vans, places that handled valuables. They want the gold, not necessarily a whole bar. Anything the job accepts will do."
+      },
+      {
+        "text": "Do you know what went wrong?",
+        "condition": { "and": [ { "npc_has_class": "NC_ROBOFAC_MERC_1" }, { "mission_goal": "MGOAL_KILL_MONSTER" } ] },
+        "reply": "No. It could be equipment failure, or something that's moved into the tower. We won't know until we get there."
+      },
+      {
+        "text": "Are you coming with me?",
+        "condition": { "and": [ { "npc_has_class": "NC_ROBOFAC_MERC_1" }, { "mission_goal": "MGOAL_KILL_MONSTER" } ] },
+        "reply": "Yes. I know which tower it is. We can decide how to approach it when we're closer."
+      }
     ]
   },
   {
@@ -238,15 +223,15 @@
     "origins": [ "ORIGIN_SECONDARY" ],
     "has_generic_rewards": false,
     "dialogue": {
-      "describe": "I could do with some help…",
-      "offer": "I'm still supposed to scavenge for gold, I can offer you the same deal as last time.",
-      "accepted": "Wonderful.",
-      "rejected": "Well I'll look for the gold myself.",
-      "advice": "Try searching banks and security vans.",
-      "inquire": "You got that gold yet?",
-      "success": "I appreciate it, here's your pay.",
-      "success_lie": "Yeah, sure.",
-      "failure": "Well I'll have to scavenge the gold myself, thanks for nothing."
+      "describe": "Find 200 units of gold for the contractor.",
+      "offer": "They pay us in little gold coins, and one of my jobs is finding gold for them. It's a tedious way to spend an afternoon. If you bring me two hundred units of gold, I'll give you the eight coins they'd pay me. I'd appreciate it if you kept that arrangement between us.",
+      "accepted": "Two hundred units. Bring them to me here. I don't mind where you got them, as long as the quantity is right.",
+      "rejected": "No problem. I'll keep looking myself.",
+      "advice": "Try banks and security vans.",
+      "inquire": "Have you found the two hundred units of gold?",
+      "success": "That's the lot. Thanks for saving me the trip. Eight Hub coins, as promised.",
+      "success_lie": "I'd rather see the gold before I pay for it.",
+      "failure": "I'll have to look for the gold myself."
     },
     "end": {
       "opinion": { "trust": 1, "value": 1 },
@@ -280,15 +265,15 @@
     "origins": [ "ORIGIN_SECONDARY" ],
     "has_generic_rewards": false,
     "dialogue": {
-      "describe": "…",
-      "offer": "A few days ago, I installed a radio transmitter in the nearby tower, but it stopped working recently.  If you are willing to be my back up while I check it out, I'll owe you a favor.",
-      "accepted": "Alright, lets be off.  You don't mind taking point, right?",
-      "rejected": "Well thanks for offering, I guess.",
-      "advice": "I'm sure we'll figure it out once there.  In any case, make sure to shoot first.",
-      "inquire": "You think we killed the culprit?",
-      "success": "Sure seems like it.  Lets go back to the hub.",
-      "success_lie": "Sure, thanks for nothing.",
-      "failure": "Simply useless…"
+      "describe": "Investigate the radio tower and eliminate the source of interference.",
+      "offer": "I set up a transmitter in a nearby radio tower a few days ago. It was working when I left, and now the signal is gone. I need to go see what's happened. I'd rather have somebody watching my back. Come with me and help deal with whatever's interfering with it, and I'll owe you a favor.",
+      "accepted": "I'll mark the tower. You take point and I'll follow. If we see what's causing the interference, we'll deal with it. I'd like to get back here afterward.",
+      "rejected": "Fair enough. I'll make other arrangements.",
+      "advice": "You take point and I'll follow.",
+      "inquire": "Do you think we've dealt with the source of the interference?",
+      "success": "That seems to have been the problem. I wasn't expecting anything like that growing around the transmitter. Let's get back to the Hub.",
+      "success_lie": "We need to actually deal with the interference.",
+      "failure": "We'll have to leave the tower for now."
     }
   },
   {
@@ -314,15 +299,15 @@
     "origins": [ "ORIGIN_SECONDARY" ],
     "has_generic_rewards": false,
     "dialogue": {
-      "describe": "…",
-      "offer": "Lets go back to the Hub",
-      "accepted": "Alright, lets be off.  You don't mind taking point, right?",
-      "rejected": "Well…",
-      "advice": "You keep a map around don't you?  I do, and you probably should too.",
-      "inquire": "We there yet?",
-      "success": "Thanks for having my back.  As I said, I owe you one.",
-      "success_lie": "Are you lost or something?",
-      "failure": "Can't believe we got lost…"
+      "describe": "Return to Hub 01 with the contractor.",
+      "offer": "We should head back to the Hub now. I'd prefer not to split up before we get there.",
+      "accepted": "I'll follow you to the Hub. It's marked on your map.",
+      "rejected": "I'll wait if you need a moment.",
+      "advice": "It's marked on your map.",
+      "inquire": "Are we nearly back?",
+      "success": "Thanks for watching my back. I meant what I said about owing you a favor. I'll be staying here for a while.",
+      "success_lie": "We're not back at the Hub yet.",
+      "failure": "This isn't where we meant to end up."
     }
   }
 ]

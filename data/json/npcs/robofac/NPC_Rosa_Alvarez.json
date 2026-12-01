@@ -14,17 +14,37 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_ROSA_ALVAREZ",
-    "dynamic_line": "Mind the hot pans. If you're looking for a seat, the tables are out there, not in here.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Oh, hello again. How are you doing?",
+      "no": "Hello, love. Mind the hot pans. If you're looking for somewhere to sit, there are tables out there."
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
-        "text": "Do people still eat together?",
-        "reply": "I make sure there's a reason to. Miriam Patel notices when someone stops showing up. I notice when their bowl stops coming back to the sink. Between us we usually catch it."
+        "text": "Do you cook for everyone here?",
+        "reply": "Jamie helps me. We work out what we've got and try to make something people will eat. Some of the researchers would happily live on tea and a biscuit if nobody reminded them to have lunch."
       },
       {
-        "text": "Does anyone thank the cook?",
-        "reply": "Jamie does, usually right before asking if the burnt bit is up for grabs. That's how I know my assistant has good taste."
+        "text": "What do you get from the caravans?",
+        "reply": "Whatever the farms and hunters have managed to bring in. Leila tells me what to expect, though it doesn't always turn up exactly like that. I know how to stretch a pot of stew, and I'm learning to stretch it a little further."
       },
-      { "text": "I'll get out of your way.", "topic": "TALK_DONE" }
+      {
+        "text": "Can I buy a meal?",
+        "reply": "I'm sorry, this kitchen's for the staff. You'll have to ask the traders about food. If you've come to see somebody, you're welcome to speak to them in the dining hall."
+      },
+      {
+        "text": "Were you a cook before?",
+        "reply": "Yes. I used to like coming home and having somebody else make dinner. That's not really how things work now. Curtis fixed one of our appliances the other day, and I made him something nice for lunch. That seemed fair."
+      },
+      {
+        "text": "How are people getting on?",
+        "reply": "Better on some days than others. You can tell a lot by who's stopped eating with everybody else. If I'm worried about someone, I usually mention it to Miriam. She's good at finding a reason to have a chat."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

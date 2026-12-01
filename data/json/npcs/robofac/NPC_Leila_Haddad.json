@@ -14,17 +14,37 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_LEILA_HADDAD",
-    "dynamic_line": "Leila Haddad. If you've come to talk supplies, pull up a chair. If you've come to promise supplies, tell me where they are first.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello again. What are you looking for?",
+      "no": "Leila Haddad. Procurement. If you're bringing something in for a researcher, they handle their own assignments. If you want to know how we get supplies, that's my department."
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
-        "text": "Where can I trade?",
-        "reply": "Rachel handles general trade through the surface intercom. I work out what we can spare and what we're prepared to order, but she has the public stock."
+        "text": "Can I trade with you?",
+        "reply": "Rachel handles our public inventory at the surface intercom, including after you've been cleared to visit. I coordinate what gets ordered and what we can spare. We don't keep a second public stock down here."
       },
       {
-        "text": "How do you keep the Hub supplied?",
-        "reply": "I make agreements people can actually keep. A trader who comes back next month is worth more to me than one I talk into a bad deal today. You can put that in the ledger, Daniel."
+        "text": "Why use your own coins?",
+        "reply": "It's an arrangement we use with contractors and traders. It gives people who do work for us something they can spend on supplies. Not everyone outside wants them, of course. Make sure you know what someone accepts before you agree on a price."
       },
-      { "text": "Goodbye.", "topic": "TALK_DONE" }
+      {
+        "text": "How do you get supplies now?",
+        "reply": "The Free Merchant caravans bring food from surrounding communities. Contractors recover materials or equipment we can't get any other way. For something specialized, I usually start by asking the department what alternatives it could accept."
+      },
+      {
+        "text": "Do you trust the traders outside?",
+        "reply": "Some of them I've dealt with often enough to know their habits. A trader who comes back next month is useful to me. I'm not interested in making one clever deal and losing a supplier."
+      },
+      {
+        "text": "Did you do this before the collapse?",
+        "reply": "Yes, although I used to spend much more time getting permission to purchase things than finding them. I can't say I miss the paperwork. I do miss being able to call the manufacturer."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

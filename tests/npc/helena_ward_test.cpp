@@ -132,6 +132,7 @@ TEST_CASE("helena_ward_recovery_and_rewards", "[integration][mission][hub_01]") 
     const auto restore_turn = restore_on_out_of_scope(calendar::turn);
     const auto restore_mapgen = restore_on_out_of_scope(disable_mapgen);
     const auto restock_delay = override_option("RESTOCK_DELAY_MULT", "1.0");
+    auto prerequisites = std::list<mission>{};
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     player.setID(dialogue_test_helpers::allocate_character_id(), true);
@@ -160,6 +161,7 @@ TEST_CASE("helena_ward_recovery_and_rewards", "[integration][mission][hub_01]") 
         itype_id objective;
         itype_id reward;
         int coins = 0;
+        std::string xenoscience = {};
     };
     const auto jobs = std::vector<recovery_job>{
         {.branch = "SURGERY",
@@ -188,34 +190,46 @@ TEST_CASE("helena_ward_recovery_and_rewards", "[integration][mission][hub_01]") 
          .z = -5,
          .offset = {2, 12},
          .objective = itype_id("hub_cbm_polymer_unit"),
-         .reward = itype_id("bio_hub_adaptive_matrix")},
+         .reward = itype_id("bio_hub_adaptive_matrix"),
+         .xenoscience = "MISSION_HUB_COLLECTIVE_INTELLIGENCE"},
         {.branch = "MIGO",
          .terrain = "lab_health_z-3_B_north",
          .z = -3,
          .offset = {21, 11},
          .objective = itype_id("hub_cbm_neural_interface"),
-         .reward = itype_id("bio_hub_neural_overdrive")},
+         .reward = itype_id("bio_hub_neural_overdrive"),
+         .xenoscience = "MISSION_HUB_BEYOND_OUR_ENGINEERING"},
         {.branch = "SHOGGOTH",
          .terrain = "lab_2x2_MUT_tier_2_NE_north",
          .z = -6,
          .offset = {8, 7},
          .objective = itype_id("hub_cbm_tissue_stabilizer"),
-         .reward = itype_id("bio_hub_regenerative_matrix")},
+         .reward = itype_id("bio_hub_regenerative_matrix"),
+         .xenoscience = "MISSION_HUB_INDEFINITE_REGENERATION"},
         {.branch = "LEECH",
          .terrain = "microlab_generic_surface_connector",
          .z = -2,
          .offset = {7, 5},
          .objective = itype_id("hub_cbm_conversion_assembly"),
-         .reward = itype_id("bio_hub_bioelectric_accumulator")},
+         .reward = itype_id("bio_hub_bioelectric_accumulator"),
+         .xenoscience = "MISSION_HUB_LIVING_CIRCUIT"},
         {.branch = "GRAVITY",
          .terrain = "microlab_portal_elevator_physics_glass_north",
          .z = -6,
          .offset = {10, 1},
          .objective = itype_id("hub_cbm_containment_assembly"),
-         .reward = itype_id("bio_hub_gravitic_repulsor")},
+         .reward = itype_id("bio_hub_gravitic_repulsor"),
+         .xenoscience = "MISSION_ROBOFAC_INTERCOM_4"},
     };
     for (const auto& entry : jobs) {
         CAPTURE(entry.branch);
+        if (!entry.xenoscience.empty()) {
+            const auto* type = mission_type::get(mission_type_id(entry.xenoscience));
+            REQUIRE(type != nullptr);
+            auto& completed = prerequisites.emplace_back(type->create(character_id()));
+            player.on_mission_assignment(completed);
+            player.on_mission_finished(completed);
+        }
         auto target = player.abs_omt_pos() + point_rel_omt(1, 0);
         target.z() = entry.z;
         const auto terrain = oter_id(entry.terrain);
@@ -243,10 +257,10 @@ TEST_CASE("helena_ward_recovery_and_rewards", "[integration][mission][hub_01]") 
         });
         site.ter_set(entry.offset, ter_id("t_floor"));
         site.furn_set(entry.offset, furn_id("f_null"));
-        const auto topic = std::string("TALK_HUB_WARD_") + entry.branch;
-        conversation.gen_responses(talk_topic(topic + "_OFFER"));
-        const auto accept = std::ranges::find_if(conversation.responses, [&](const auto& reply) {
-            return reply.success.next_topic.id == topic + "_ACCEPTED";
+        const auto offer = talk_topic("TALK_HUB_WARD_" + entry.branch + "_OFFER");
+        conversation.gen_responses(offer);
+        const auto accept = std::ranges::find_if(conversation.responses, [](const auto& response) {
+            return response.reply && !response.success.effects.empty();
         });
         REQUIRE(accept != conversation.responses.end());
         accept->success.apply(conversation);

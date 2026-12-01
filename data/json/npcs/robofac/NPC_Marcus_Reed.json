@@ -14,17 +14,41 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_MARCUS_REED",
-    "dynamic_line": "Marcus Reed. I'm the person who asks where the power is coming from right after someone says their design is finished.",
+    "dynamic_line": {
+      "npc_has_var": "hub_introduced",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hey. Come around this side of the bench.",
+      "no": "Marcus Reed. If you heard that bang, it's all right. The test bench is off now."
+    },
     "responses": [
       {
-        "text": "What makes a design practical?",
-        "reply": "I'd like it to work off the bench and twice in a row. Keller and I usually agree about that. We just disagree about how long I should get to spend proving it."
+        "text": "What do you work on?",
+        "reply": "Power electronics. Keller can tell you what he wants delivered at the far end of the beam. I work out how to get the energy from the battery into the emitter without cooking the things in between."
       },
       {
-        "text": "Do you ever agree on anything else?",
-        "reply": "The rules of a board game, if they're printed on the box. Even then I recommend keeping the box nearby."
+        "text": "What's the difference between an EMP and a discharge?",
+        "reply": "An EMP can interfere with electronics. A discharge puts current into a target. Some of our devices do both, but a modified laser isn't suddenly an EMP weapon just because it can shock something."
       },
-      { "text": "Good luck with the tests.", "topic": "TALK_DONE" }
-    ]
+      {
+        "text": "How do you get along with Curtis?",
+        "reply": "He brings me equipment with the most interesting failures. Usually he knows exactly what happened; he just wants to hear me explain why it was a bad idea. We get along fine."
+      },
+      {
+        "text": "Did Rao's results help with the electrical work?",
+        "reply": "They gave us another way to think about the path a discharge takes. We've been comparing notes. Controlling the path matters as much as generating the pulse.",
+        "condition": { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true }
+      },
+      {
+        "text": "What do you miss from outside?",
+        "reply": "Radio. Real stations, with the presenter talking over the music. Victor has some recordings, but I've heard them all by now."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ],
+    "speaker_effect": {
+      "condition": { "not": { "npc_has_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+      "effect": { "npc_add_var": "hub_introduced", "type": "dialogue", "context": "first_meeting", "value": "yes" }
+    }
   }
 ]

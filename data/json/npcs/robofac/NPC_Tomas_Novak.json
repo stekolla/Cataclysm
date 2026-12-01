@@ -14,17 +14,33 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_TOMAS_NOVAK",
-    "dynamic_line": "Is it leaking? Is anyone in danger? No? Then it can wait until I've finished my lunch.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello. No emergencies, I hope.",
+      "no": "Tomas Novak. Unless something is leaking, I've got time to finish this lunch. What's on your mind?"
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
         "text": "What do you keep running?",
-        "reply": "Power, air, water. The drawings tell you how it all went together at the start. Samir and I mark them up whenever we find out how it actually goes together now."
+        "reply": "Power distribution, cooling, ventilation and water. The facility was designed to have maintenance people, not to run forever without them. Samir and I spend a lot of time updating drawings to match what is actually installed."
       },
       {
-        "text": "Do you ever get a quiet shift?",
-        "reply": "If everyone forgets my name, it was a good shift. If Victor comes looking for me and he's carrying his lunch, I know he thinks it's really serious."
+        "text": "How do you keep it supplied?",
+        "reply": "We identify components we can replace with something similar, and send the more difficult requests to Leila. Frank helps with specialized research equipment. Some things are much harder to obtain than others."
       },
-      { "text": "Enjoy your lunch.", "topic": "TALK_DONE" }
+      {
+        "text": "Is the mainframe difficult to keep running?",
+        "reply": "The machines need a dependable supply of electricity and a way to get rid of the heat they produce. Victor deals with the computing side. If there's a problem in the infrastructure, we have to sort it out together."
+      },
+      {
+        "text": "What do you do on your days off?",
+        "reply": "I used to go cycling. It was not particularly important where I ended up. Here I try to eat my lunch without talking about pumps. You're not the first person to spoil that plan today."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

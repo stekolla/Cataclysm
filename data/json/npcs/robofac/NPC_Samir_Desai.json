@@ -14,17 +14,33 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_SAMIR_DESAI",
-    "dynamic_line": "Sit down if you like. That chair doesn't wobble anymore. Three guesses why.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hey. What's up?",
+      "no": "Samir. Hi. If you need something fixed, tell me which department you're with. I'm off shift at the moment."
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
     "responses": [
       {
-        "text": "Do you fix whatever needs fixing?",
-        "reply": "Things that keep people fed or warm come first. Then I get to the chair. Frank says I ought to write down what I did to it; Tomas says I ought to take a day off."
+        "text": "What sort of things do you fix?",
+        "reply": "Doors, plumbing, mechanical equipment. Tomas tells me where the trouble is and I go see what can be done. Sometimes the smallest repair makes the biggest difference to somebody's day."
       },
       {
-        "text": "What do you do on a day off?",
-        "reply": "Play a little music. Nothing with a screw to tighten or a gauge to check. Unless you count tuning by ear."
+        "text": "Do you repair equipment for visitors?",
+        "reply": "No, I'm assigned to the facility. Owen handles equipment issue for robotics if that's what you're asking about. We don't have a repair counter for outside work."
       },
-      { "text": "See you, Samir.", "topic": "TALK_DONE" }
+      {
+        "text": "Do you work with the research staff?",
+        "reply": "Frank sometimes asks me to look at mechanical faults. He has more experience with the instruments themselves. I know the ordinary things underneath them, which is useful when the fault turns out to be something ordinary."
+      },
+      {
+        "text": "Do you get bored down here?",
+        "reply": "Sometimes. Natalie and I use the gym. I've also been trying to get people to play a game without arguing about the rules for half an hour. The arguments are getting better, at least."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
     ]
   }
 ]

@@ -14,17 +14,71 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_MARTIN_HALE",
-    "dynamic_line": "Martin Hale, operations. If someone sent you to ask for a bigger allocation, I hope they also sent you with better arithmetic.",
+    "dynamic_line": {
+      "npc_has_var": "knows_u",
+      "type": "dialogue",
+      "context": "first_meeting",
+      "value": "yes",
+      "yes": "Hello. Have you spoken to Leila already, or is it something else?",
+      "no": "Martin Hale. I look after operations. Take a seat if you like. Are you here about one of the research programs?"
+    },
+    "speaker_effect": { "effect": { "npc_add_var": "knows_u", "type": "dialogue", "context": "first_meeting", "value": "yes" } },
+    "responses": [
+      { "text": "How do you keep the Hub operating?", "topic": "TALK_HUB_MARTIN_HALE_OPERATIONS" },
+      { "text": "How has life here changed since the collapse?", "topic": "TALK_HUB_MARTIN_HALE_BEFORE_AND_AFTER" },
+      {
+        "text": "What do you need from contractors?",
+        "reply": "Mostly things our staff can't obtain safely on their own. Cohen commissions research assignments; Leila handles agreements with suppliers. We don't have a standing list of jobs for every visitor."
+      },
+      { "text": "See you later.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_MARTIN_HALE_OPERATIONS",
+    "allow_back": true,
+    "dynamic_line": "There are several separate jobs involved in making this place habitable. Before the collapse, most of them were a matter of getting the right organization on the telephone.",
     "responses": [
       {
-        "text": "What does operations cover?",
-        "reply": "Cohen decides what's worth researching. Rourke decides what's safe. I find out whether there's enough power, time and food for both of their answers to be yes."
+        "text": "How do you decide what to prioritize?",
+        "reply": "Cohen tells me what the researchers need. Rourke tells me what security needs. Tomas tells me which things actually have to be replaced soon. And then Rosa tells me what we're feeding everybody. Usually we can agree on what can't wait."
       },
       {
-        "text": "What keeps you up at night?",
-        "reply": "The requests that say 'only one more week.' Half of them are worth granting. It's the other half I have to look in the eye at dinner."
+        "text": "Where do your supplies come from?",
+        "reply": "Some from storage, some from people outside. We had quite a few specialized suppliers before. Now Leila has to work out whether their warehouses are still there and who can reach them. We can't simply order a replacement part by its catalog number."
       },
-      { "text": "I'll leave you to it.", "topic": "TALK_DONE" }
+      {
+        "text": "Do the scientists get everything they need?",
+        "reply": "No. They know that. Most of them are good about modifying an experiment if we tell them what the constraints are. Occasionally somebody discovers a remarkable technique that needs a remarkable quantity of a material we don't have."
+      },
+      {
+        "text": "Is there enough room for everyone?",
+        "reply": "We have accommodation and working areas, yes. Privacy is harder to arrange. Miriam spends quite a bit of time helping people adjust to living where they work."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_MARTIN_HALE_BEFORE_AND_AFTER",
+    "allow_back": true,
+    "dynamic_line": "I used to worry about quarterly budgets. I didn't particularly enjoy them, but I knew what a budget would be worth the following week.",
+    "responses": [
+      {
+        "text": "Were you working here before?",
+        "reply": "Yes. Staffing, purchasing, facilities coordination. It was an ordinary management job in an extraordinary research facility. The scope changed rather abruptly."
+      },
+      {
+        "text": "Do you ever disagree with Cohen?",
+        "reply": "Of course. Usually over timing or resources rather than what she wants to investigate. She has a responsibility to the research staff and I need to keep the whole facility functioning. If I explain what the actual problem is, we usually find something workable."
+      },
+      {
+        "text": "Do you think the Hub should be doing more outside?",
+        "reply": "Eventually we may have to. Right now I want us to have enough dependable resources that a decision like that is actually a choice. I would rather not send people out because we've run out of alternatives."
+      },
+      { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
+      { "text": "Thanks for your time.", "topic": "TALK_DONE" }
     ]
   }
 ]
