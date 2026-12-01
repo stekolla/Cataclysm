@@ -98,6 +98,7 @@
   {
     "type": "GENERIC",
     "id": "cabin_chemist_trial_records",
+    "looks_like": "black_box_transcript",
     "name": { "str_sp": "mutation trial records" },
     "description": "A folder of trial observations and cross-references to other research projects.",
     "symbol": ",",
@@ -109,6 +110,7 @@
   {
     "type": "GENERIC",
     "id": "cabin_chemist_alpha_case",
+    "looks_like": "briefcase",
     "name": { "str": "sealed Alpha sample case" },
     "description": "A rigid specimen case with intact seals and a faded Alpha Project inventory label.",
     "symbol": "]",

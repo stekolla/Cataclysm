@@ -2,6 +2,7 @@
   {
     "type": "GENERIC",
     "id": "tacoma_grain_manifest",
+    "looks_like": "record_accounting",
     "name": { "str": "grain store receiving ledger" },
     "description": "On the last page: 'Lot G-19: treated planting seed. Never mill for food.' On the same line, in different ink: 'Sacks torn. Combined in kitchen bin.'",
     "weight": "95 g",

@@ -237,6 +237,7 @@
     "type": "furniture",
     "id": "f_wool_mattress",
     "name": "wool mattress",
+    "looks_like": "f_floor_mattress",
     "description": "A comfortable wool mattress has been tossed on the floor for sleeping here.  It's not quite as comfy as a real bed, but it's pretty close.",
     "symbol": "0",
     "color": "magenta",

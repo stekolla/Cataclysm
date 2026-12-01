@@ -50,6 +50,7 @@
   {
     "type": "TOOL",
     "id": "hub_robotics_controller",
+    "looks_like": "remotevehcontrol",
     "name": { "str": "Hub 01 robot controller" },
     "description": "A portable controller that can briefly interrupt hostile robots or run the slower HackPRO override.",
     "symbol": ";",
@@ -68,6 +69,7 @@
   {
     "type": "GENERIC",
     "id": "hub_robotics_control_module",
+    "looks_like": "robot_controls",
     "name": { "str": "robot control module" },
     "description": "A working industrial robot controller requested by Dr. Sokolov.",
     "symbol": ";",

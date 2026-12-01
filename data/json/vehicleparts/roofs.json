@@ -89,6 +89,7 @@
     "type": "vehicle_part",
     "id": "roof_carbon",
     "name": { "str": "carbon fiber roof" },
+    "looks_like": "roof",
     "symbol": "#",
     "color": "dark_gray",
     "broken_symbol": "#",

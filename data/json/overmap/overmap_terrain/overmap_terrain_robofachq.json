@@ -3,6 +3,7 @@
     "type": "overmap_terrain",
     "id": [ "robofachq_roof_a0", "robofachq_roof_a3" ],
     "name": "open air",
+    "looks_like": "open_air",
     "sym": ".",
     "color": "blue"
   },

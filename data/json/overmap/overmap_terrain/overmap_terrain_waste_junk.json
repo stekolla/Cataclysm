@@ -316,6 +316,7 @@
     "type": "overmap_terrain",
     "id": [ "smallscrapyard_ocu" ],
     "name": "scrap yard",
+    "looks_like": "smallscrapyard",
     "sym": "s",
     "color": "red",
     "flags": [ "SOURCE_PEOPLE" ]

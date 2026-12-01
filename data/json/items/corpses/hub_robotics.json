@@ -56,6 +56,7 @@
     "type": "TOOL",
     "id": "hub_talon",
     "copy-from": "hub_bodyguard",
+    "looks_like": "bot_talon_m202a1",
     "name": { "str": "inactive Hub 01 laser TALON" },
     "description": "A tracked robot with a battery-fed laser.  It draws TALON cells from your inventory when you deploy it.  Recover it and pick up the unused cells before redeploying.",
     "weight": "41 kg",

@@ -1236,6 +1236,7 @@
   {
     "id": "mon_feral_bodyguard",
     "copy-from": "mon_feral_labsecurity_9mm",
+    "looks_like": "mon_feral_labsecurity_9mm",
     "type": "MONSTER",
     "name": { "str": "feral bodyguard" },
     "description": "This overly tense bodyguard doesn't look any different from a normal one - except for his bloodshot eyes, unnervingly grating teeth, and sheen of sweat. While much calmer than his VIP, he is no less deadly.",

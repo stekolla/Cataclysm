@@ -3,6 +3,7 @@
     "type": "overmap_terrain",
     "id": "keene_smallholding",
     "name": "overgrown smallholding",
+    "looks_like": "house_farm",
     "sym": "f",
     "color": "light_green",
     "see_cost": 2
@@ -20,6 +21,7 @@
   {
     "type": "GENERIC",
     "id": "tacoma_keene_seeds",
+    "looks_like": "can_food",
     "name": { "str": "Keene family seed tin" },
     "description": "A dented biscuit tin packed with folded envelopes. Their labels record the year, the bed, and which plants stood up to a late frost. A packet the size of your thumb says 'Ruth's good beans'.",
     "weight": "500 g",
@@ -32,6 +34,7 @@
   {
     "type": "GENERIC",
     "id": "tacoma_keene_records",
+    "looks_like": "record_accounting",
     "name": { "str": "Keene planting book" },
     "description": "A ledger of planting dates and weather. Between two pages is a pressed bean flower and a drawing signed 'Ruth, age 8'. The last page lists a neighbor's address and how long the food in the car was meant to last.",
     "weight": "125 g",

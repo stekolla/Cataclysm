@@ -3,6 +3,7 @@
     "type": "overmap_terrain",
     "id": "tacoma_hoist_works",
     "name": "Barton hoist works",
+    "looks_like": "warehouse",
     "sym": "H",
     "color": "light_gray",
     "see_cost": 2
@@ -19,6 +20,7 @@
   {
     "type": "GENERIC",
     "id": "tacoma_hoist_docket",
+    "looks_like": "paper",
     "name": { "str": "marked lifting docket" },
     "description": "On the back of a load sheet, Mo has written 'one drive unit, no load until all three sign.' Under it, in another hand: 'Move it out while they're checking the west doors. My truck, my price. - Lyle.'",
     "weight": "70 g",

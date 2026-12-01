@@ -161,6 +161,7 @@
     "type": "overmap_terrain",
     "id": "ranch_camp_67_roof",
     "name": "garage roof",
+    "looks_like": "s_garage_roof",
     "sym": "O",
     "color": "white",
     "see_cost": 2
@@ -177,6 +178,7 @@
     "type": "overmap_terrain",
     "id": "ranch_camp_68_roof",
     "name": "ranch roof",
+    "looks_like": "house_farm_roof",
     "sym": "v",
     "color": "light_green",
     "see_cost": 2
@@ -230,11 +232,17 @@
       "ranch_camp_52_z1",
       "ranch_camp_58_z1",
       "ranch_camp_59_z1",
-      "ranch_camp_60_z1",
-      "ranch_camp_65_roof",
-      "ranch_camp_74_roof",
-      "ranch_camp_75_roof"
+      "ranch_camp_60_z1"
     ],
+    "name": "open air",
+    "looks_like": "open_air",
+    "sym": ".",
+    "color": "blue",
+    "see_cost": 2
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "ranch_camp_65_roof", "ranch_camp_74_roof", "ranch_camp_75_roof" ],
     "name": "open air",
     "sym": ".",
     "color": "blue",

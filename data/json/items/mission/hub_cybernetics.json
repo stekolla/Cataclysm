@@ -13,6 +13,7 @@
   {
     "type": "GENERIC",
     "id": "hub_cbm_military_specs",
+    "looks_like": "black_box_transcript",
     "name": { "str": "military cybernetics specifications", "str_pl": "sets of military cybernetics specifications" },
     "description": "A sealed packet of manufacturing tolerances, material requirements and integration notes for restricted cybernetic modules.",
     "flags": [ "MISSION_ITEM" ],
@@ -24,6 +25,7 @@
   {
     "type": "GENERIC",
     "id": "hub_cbm_experimental_archive",
+    "looks_like": "data_card",
     "name": { "str": "experimental cybernetics archive" },
     "description": "A rugged XEDRA data cartridge. Its manifest lists experimental augmentation research and classified surgical integration protocols.",
     "flags": [ "MISSION_ITEM" ],
@@ -46,6 +48,7 @@
   {
     "type": "GENERIC",
     "id": "hub_cbm_neural_interface",
+    "looks_like": "briefcase",
     "name": { "str": "high-bandwidth neural interface" },
     "description": "An experimental neural interface in a padded transport housing. Its connectors are too fine to handle without proper tools.",
     "flags": [ "MISSION_ITEM" ],

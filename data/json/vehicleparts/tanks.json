@@ -54,6 +54,7 @@
     "id": "tank_small_carbon",
     "type": "vehicle_part",
     "name": { "str": "carbon fiber vehicle tank (10L)" },
+    "looks_like": "tank_small",
     "item": "jerrycan_carbon",
     "location": "fuel_source",
     "symbol": "O",

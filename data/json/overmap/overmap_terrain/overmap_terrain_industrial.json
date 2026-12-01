@@ -269,7 +269,35 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "lumbermill_0_0_ocu", "lumbermill_0_1_ocu", "lumbermill_1_0_ocu", "lumbermill_1_1_ocu" ],
+    "id": "lumbermill_0_0_ocu",
+    "looks_like": "lumbermill_0_0",
+    "name": "lumbermill",
+    "sym": "L",
+    "color": "i_green",
+    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "lumbermill_0_1_ocu",
+    "looks_like": "lumbermill_0_1",
+    "name": "lumbermill",
+    "sym": "L",
+    "color": "i_green",
+    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "lumbermill_1_0_ocu",
+    "looks_like": "lumbermill_1_0",
+    "name": "lumbermill",
+    "sym": "L",
+    "color": "i_green",
+    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "lumbermill_1_1_ocu",
+    "looks_like": "lumbermill_1_1",
     "name": "lumbermill",
     "sym": "L",
     "color": "i_green",

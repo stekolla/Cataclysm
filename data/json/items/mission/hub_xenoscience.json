@@ -60,6 +60,7 @@
   {
     "type": "GENERIC",
     "id": "hub_shoggoth_records",
+    "looks_like": "black_box_transcript",
     "flags": [ "MISSION_ITEM" ],
     "name": { "str_sp": "classified shoggoth containment records" },
     "description": "A sealed XEDRA dossier.  The experiment logs distinguish replacement of lost tissue from recovery of its original shape.  The containment checklist ends with a handwritten amendment directing staff away from the lower bay after a breach.",

@@ -155,9 +155,18 @@ Sprites can be organized into subdirectories within the image directory however 
 developer prefers. Sprite filenames are completely arbitrary and should be chosen using a scheme
 that makes sense to the tileset developer.
 
-After loading a tileset, config/debug.log will contain a space separated list of every entity
-missing a sprite in the tileset. Entities that have sprites because of a `"looks_like"` definition
-will not show up in the list.
+The debug menu action **Reload tileset and show missing tiles** reports missing direct sprites for
+items, monsters, terrain, furniture, vehicle parts, traps, and fields. It lists IDs that resolve
+through `looks_like` separately. It does not check overmap terrain.
+
+Use `looks_like` in the entity definition when sharing art makes sense across tilesets. To reuse a
+specific tileset's art, add the new ID to that tile entry instead. Ground sprites and character
+overlays have separate IDs, so a ground sprite can be shared without also sharing the worn sprite.
+
+For large overmap sites, group IDs that serve the same purpose under a shared sprite. Keep
+interiors, roofs, decks, water, and open air visually distinct without changing their mapgen IDs.
+Match fixed-direction road tiles to the correct sprite frame. For open air, use an entry with
+`has_om_transparency` so the level below remains visible.
 
 ### `tile_info.json`
 

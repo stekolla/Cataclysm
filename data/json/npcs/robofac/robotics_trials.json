@@ -229,6 +229,7 @@
   {
     "type": "GENERIC",
     "id": "hub_recon_recorder",
+    "looks_like": "mp3",
     "name": { "str": "Hub 01 field recorder" },
     "description": "A recorder a Hub 01 team left behind in a warehouse.",
     "symbol": ";",
@@ -240,6 +241,7 @@
   {
     "type": "GENERIC",
     "id": "hub_recon_receiver",
+    "looks_like": "receiver",
     "name": { "str": "Hub 01 drone receiver" },
     "description": "A passive receiver that displays targets marked by a friendly drone.  Carry it to see the marks.",
     "symbol": ";",
