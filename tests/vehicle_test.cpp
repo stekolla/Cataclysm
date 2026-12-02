@@ -36,17 +36,14 @@
 
 namespace {
 
-const auto horde_spawn_test_group = mongroup_id("GROUP_ZOMBIE");
-const auto horde_spawn_test_monster = mtype_id("mon_zombie");
-
-struct horde_vehicle_spawn_options {
+struct nemesis_vehicle_spawn_options {
     bool owned = false;
     bool tracked = false;
 };
 
-struct horde_vehicle_spawn_fixture {
+struct nemesis_vehicle_spawn_fixture {
     std::set<tripoint_abs_ms> vehicle_points;
-    mongroup* horde = nullptr;
+    mongroup* group = nullptr;
 };
 
 auto point_has_monster(const tripoint_abs_ms& p) -> bool {
@@ -57,8 +54,8 @@ auto vehicle_points_contain_monster(const std::set<tripoint_abs_ms>& vehicle_poi
     return std::ranges::any_of(vehicle_points, point_has_monster);
 }
 
-auto make_horde_vehicle_spawn_fixture(const horde_vehicle_spawn_options& options)
-    -> horde_vehicle_spawn_fixture {
+auto make_nemesis_vehicle_spawn_fixture(const nemesis_vehicle_spawn_options& options)
+    -> nemesis_vehicle_spawn_fixture {
     clear_all_state();
     ACTIVE_OVERMAP_BUFFER.clear();
 
@@ -74,10 +71,10 @@ auto make_horde_vehicle_spawn_fixture(const horde_vehicle_spawn_options& options
     const auto veh = here.add_vehicle(vproto_id("car"), vehicle_origin, 0_degrees, 0, 0);
     REQUIRE(veh != nullptr);
 
-    auto group = mongroup(horde_spawn_test_group, target_submap_abs, 1, 0);
-    group.horde = true;
+    auto group = mongroup(mongroup_id("GROUP_NEMESIS"), target_submap_abs, 1, 0);
+    group.horde_behaviour = "nemesis";
     group.interest = 10;
-    group.monsters.emplace_back(horde_spawn_test_monster);
+    group.monsters.emplace_back(mtype_id("mon_zombie"));
 
     ACTIVE_OVERMAP_BUFFER.get(project_remain<coords::om>(target_submap_abs).quotient);
     auto target_groups = ACTIVE_OVERMAP_BUFFER.groups_at(target_submap_abs);
@@ -86,24 +83,24 @@ auto make_horde_vehicle_spawn_fixture(const horde_vehicle_spawn_options& options
     });
     ACTIVE_OVERMAP_BUFFER.discard_monster_map(target_submap_abs);
 
-    const auto horde = ACTIVE_OVERMAP_BUFFER.create_horde(group);
-    REQUIRE(horde != nullptr);
+    const auto stored = ACTIVE_OVERMAP_BUFFER.add_monster_group(group);
+    REQUIRE(stored != nullptr);
 
     if (options.owned) { veh->set_owner(you); }
     if (options.tracked) { veh->toggle_tracking(); }
 
     const auto vehicle_points = veh->get_points(true);
-    const auto horde_spawn_blocking_terrain = ter_id("t_wall");
+    const auto blocking_terrain = ter_id("t_wall");
     std::ranges::for_each(
         here.points_in_rectangle(target_submap_origin, target_submap_end), [&](const auto& p) {
             if (!vehicle_points.contains(map_local_to_abs(here, p))) {
-                here.ter_set(p, horde_spawn_blocking_terrain);
+                here.ter_set(p, blocking_terrain);
             }
         });
     here.invalidate_map_cache(target_submap.z());
     here.build_map_cache(target_submap.z(), true);
 
-    return horde_vehicle_spawn_fixture{.vehicle_points = vehicle_points, .horde = horde};
+    return nemesis_vehicle_spawn_fixture{.vehicle_points = vehicle_points, .group = stored};
 }
 
 auto vehicle_with_legacy_pivot_json() -> std::string {
@@ -460,49 +457,49 @@ TEST_CASE("can autodrive", "[vehicle][autodrive]") {
     CHECK(veh_ptr->do_autodrive(you) == autodrive_result::ok);
 }
 
-TEST_CASE("horde_spawns_skip_owned_vehicle_tiles", "[horde][vehicle][monster][!mayfail]") {
+TEST_CASE("nemesis_spawns_skip_owned_vehicle_tiles", "[vehicle][monster][!mayfail]") {
     const auto cleanup = on_out_of_scope([] {
         clear_all_state();
         ACTIVE_OVERMAP_BUFFER.clear();
     });
 
-    SECTION("unowned and untracked vehicle tiles remain valid horde spawn locations") {
-        const auto fixture = make_horde_vehicle_spawn_fixture(horde_vehicle_spawn_options{});
+    SECTION("unowned and untracked vehicle tiles remain valid spawn locations") {
+        const auto fixture = make_nemesis_vehicle_spawn_fixture(nemesis_vehicle_spawn_options{});
 
         get_map().spawn_monsters(true);
 
         CHECK(vehicle_points_contain_monster(fixture.vehicle_points));
-        CHECK(fixture.horde->empty());
+        CHECK(fixture.group->empty());
     }
 
-    SECTION("tracked but unowned vehicle tiles remain valid horde spawn locations") {
-        const auto fixture = make_horde_vehicle_spawn_fixture(
-            horde_vehicle_spawn_options{.tracked = true});
+    SECTION("tracked but unowned vehicle tiles remain valid spawn locations") {
+        const auto fixture = make_nemesis_vehicle_spawn_fixture(
+            nemesis_vehicle_spawn_options{.tracked = true});
 
         get_map().spawn_monsters(true);
 
         CHECK(vehicle_points_contain_monster(fixture.vehicle_points));
-        CHECK(fixture.horde->empty());
+        CHECK(fixture.group->empty());
     }
 
-    SECTION("owned but untracked vehicle tiles are excluded from horde spawn locations") {
-        const auto fixture = make_horde_vehicle_spawn_fixture(
-            horde_vehicle_spawn_options{.owned = true});
+    SECTION("owned but untracked vehicle tiles are excluded from spawn locations") {
+        const auto fixture = make_nemesis_vehicle_spawn_fixture(
+            nemesis_vehicle_spawn_options{.owned = true});
 
         get_map().spawn_monsters(true);
 
         CHECK_FALSE(vehicle_points_contain_monster(fixture.vehicle_points));
-        CHECK_FALSE(fixture.horde->empty());
+        CHECK_FALSE(fixture.group->empty());
     }
 
-    SECTION("owned and tracked vehicle tiles are excluded from horde spawn locations") {
-        const auto fixture = make_horde_vehicle_spawn_fixture(
-            horde_vehicle_spawn_options{.owned = true, .tracked = true});
+    SECTION("owned and tracked vehicle tiles are excluded from spawn locations") {
+        const auto fixture = make_nemesis_vehicle_spawn_fixture(
+            nemesis_vehicle_spawn_options{.owned = true, .tracked = true});
 
         get_map().spawn_monsters(true);
 
         CHECK_FALSE(vehicle_points_contain_monster(fixture.vehicle_points));
-        CHECK_FALSE(fixture.horde->empty());
+        CHECK_FALSE(fixture.group->empty());
     }
 }
 

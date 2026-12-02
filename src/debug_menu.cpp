@@ -159,7 +159,7 @@ enum debug_menu_index {
     DEBUG_WIND_SPEED,
     DEBUG_GEN_SOUND,
     DEBUG_KILL_MONS,
-    DEBUG_DISPLAY_HORDES,
+    DEBUG_DISPLAY_MONSTER_GROUPS,
     DEBUG_TEST_IT_GROUP,
     DEBUG_DAMAGE_SELF,
     DEBUG_SHOW_SOUND,
@@ -241,7 +241,7 @@ static int info_uilist(bool display_all_entries = true) {
     if (display_all_entries) {
         const std::vector<uilist_entry> debug_only_options = {
             {uilist_entry(DEBUG_GAME_STATE, true, 'g', _("Check game state"))},
-            {uilist_entry(DEBUG_DISPLAY_HORDES, true, 'h', _("Display hordes"))},
+            {uilist_entry(DEBUG_DISPLAY_MONSTER_GROUPS, true, 'h', _("Display monster groups"))},
             {uilist_entry(DEBUG_TEST_IT_GROUP, true, 'i', _("Test item group"))},
             {uilist_entry(DEBUG_SHOW_SOUND, true, 'c', _("Show sound clustering"))},
             {uilist_entry(DEBUG_DISPLAY_WEATHER, true, 'w', _("Display weather"))},
@@ -1532,7 +1532,7 @@ void debug() {
             popup_top("Monster flag usage statistics were dumped to debug.log and cleared.");
 
             std::string s = _("Location %d:%d in %d:%d, %s\n");
-            s += _("Current turn: %d.\n%s\n");
+            s += _("Current turn: %d.\n");
             s += vgettext("%d creature exists.\n", "%d creatures exist.\n", g->num_creatures());
             popup_top(
                 s.c_str(), u.bub_pos().x(), ::get_avatar().bub_pos().y(), g->get_levx(),
@@ -1540,11 +1540,7 @@ void debug() {
                 get_overmapbuffer(get_avatar().get_dimension())
                     .ter(::get_avatar().abs_omt_pos())
                     ->get_name(),
-                to_turns<int>(calendar::turn - calendar::turn_zero),
-                get_option<bool>("RANDOM_NPC")
-                    ? _("NPCs are going to spawn.")
-                    : _("NPCs are NOT going to spawn."),
-                g->num_creatures());
+                to_turns<int>(calendar::turn - calendar::turn_zero), g->num_creatures());
             for (const npc& guy : ::creature_iteration::all_npcs()) {
                 auto t = guy.abs_sm_pos();
                 add_msg(m_info, _("%s: map ( %d:%d ) pos ( %d:%d )"), guy.name, t.x(), t.y(),
@@ -1780,8 +1776,8 @@ void debug() {
             }
             g->cleanup_dead();
         } break;
-        case DEBUG_DISPLAY_HORDES:
-            ui::omap::display_hordes();
+        case DEBUG_DISPLAY_MONSTER_GROUPS:
+            ui::omap::display_monster_groups();
             break;
         case DEBUG_TEST_IT_GROUP: {
             item_group::debug_spawn();

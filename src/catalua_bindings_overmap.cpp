@@ -273,91 +273,9 @@ void cata::detail::reg_overmap(sol::state& lua) {
     DOC("Check whether adding a liquid would contaminate the fluid grid at the given TripointAbsOmt position.");
     luna::set_fx(lib, "fluid_grid_would_contaminate", &fluid_grid::would_contaminate);
 
-    // Horde and monster group methods
     DOC("List monster groups influencing the given overmap tile (absolute OMT coordinates).");
     luna::set_fx(lib, "monster_groups_at", [](const tripoint_abs_omt& p) -> std::vector<mongroup*> {
         return get_active_overmapbuffer().monsters_at(p);
-    });
-
-    DOC("List hordes influencing the given overmap tile (absolute OMT coordinates).");
-    luna::set_fx(lib, "hordes_at", [](const tripoint_abs_omt& p) -> std::vector<mongroup*> {
-        auto hordes = std::vector<mongroup*>{};
-        const auto groups = get_active_overmapbuffer().monsters_at(p);
-        std::ranges::copy_if(groups, std::back_inserter(hordes), [](const mongroup* group) {
-            return group != nullptr && group->horde;
-        });
-        return hordes;
-    });
-
-    DOC("Count hordes influencing the given overmap tile (absolute OMT coordinates).");
-    luna::set_fx(lib, "horde_count", [](const tripoint_abs_omt& p) -> int {
-        auto groups = get_active_overmapbuffer().monsters_at(p);
-        return static_cast<int>(std::ranges::count_if(groups, [](const mongroup* group) {
-            return group != nullptr && group->horde;
-        }));
-    });
-
-    DOC("Check if a horde is present at the given overmap tile.");
-    luna::set_fx(lib, "has_horde", [](const tripoint_abs_omt& p) -> bool {
-        return get_active_overmapbuffer().has_horde(p);
-    });
-
-    DOC("Get the estimated size of the horde at the given overmap tile.");
-    luna::set_fx(lib, "horde_size", [](const tripoint_abs_omt& p) -> int {
-        return get_active_overmapbuffer().get_horde_size(p);
-    });
-
-    DOC("Signal nearby hordes toward an absolute submap position with the given strength.");
-    luna::set_fx(lib, "signal_hordes", [](const tripoint_abs_sm& center_sm, int sig_power) -> void {
-        get_active_overmapbuffer().signal_hordes(center_sm, sig_power);
-    });
-
-    DOC("Advance horde movement across all loaded overmaps.");
-    luna::set_fx(lib, "move_hordes", []() -> void { get_active_overmapbuffer().move_hordes(); });
-
-    DOC("Create a monster horde at the given absolute OMT position. Returns nil if `type` or `pos` is missing.  ");
-    DOC("Takes a table with keys:  ");
-    DOC("* `type` (MonsterGroupId or string): Monster group to spawn.  ");
-    DOC("* `pos` (TripointAbsOmt): Where to create the horde.  ");
-    DOC("* `radius` (integer, optional): Spread radius in submaps. Defaults to 1.  ");
-    DOC("* `population` (integer, optional): Number of monsters. Defaults to 100.  ");
-    DOC("* `horde` (boolean, optional): Whether the group moves as a horde. Defaults to true.  ");
-    DOC("* `behaviour` (string, optional): Horde behaviour: `roam`, `city` or `nemesis`. Defaults to `roam`.  ");
-    DOC("* `diffuse` (boolean, optional): If true, monster density doesn't depend on distance from `pos`. Defaults to false.  ");
-    DOC("* `target` (TripointAbsOmt, optional): Initial movement target.");
-    luna::set_fx(lib, "create_horde", [](const sol::table& opts) -> mongroup* {
-        const sol::object type_obj = opts.get<sol::object>("type");
-        mongroup_id type_id = mongroup_id::NULL_ID();
-        if (type_obj.is<std::string>()) {
-            type_id = mongroup_id(type_obj.as<std::string>());
-        } else if (type_obj.is<mongroup_id>()) {
-            type_id = type_obj.as<mongroup_id>();
-        }
-        const sol::optional<tripoint_abs_omt> pos_val = opts.get<sol::optional<tripoint_abs_omt>>(
-            "pos");
-        if (type_id.is_null() || !pos_val.has_value()) { return nullptr; }
-        const int radius = opts.get_or("radius", 1);
-        const int population = opts.get_or("population", 100);
-        const bool is_horde = opts.get_or("horde", true);
-        const std::string behaviour = opts.get_or("behaviour", std::string("roam"));
-        const bool diffuse = opts.get_or("diffuse", false);
-        const sol::optional<tripoint_abs_omt> target_omt =
-            opts.get<sol::optional<tripoint_abs_omt>>("target");
-
-        const tripoint_abs_sm pos_abs_sm = project_to<coords::sm>(*pos_val);
-        mongroup mg(type_id, pos_abs_sm, radius, population);
-        mg.abs_pos = pos_abs_sm;
-        mg.horde = is_horde;
-        mg.horde_behaviour = behaviour;
-        mg.diffuse = diffuse;
-
-        if (target_omt.has_value()) {
-            const tripoint_abs_sm target_abs_sm = project_to<coords::sm>(*target_omt);
-            mg.target = target_abs_sm;
-            mg.nemesis_target = target_abs_sm;
-        }
-
-        return get_active_overmapbuffer().create_horde(mg);
     });
 
     luna::finalize_lib(lib);

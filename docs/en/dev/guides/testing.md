@@ -103,6 +103,15 @@ dimension transition. Give each new test a short
   manually.
 - For canvas changes, verify the running game's CSS size, backing pixel size, and terminal size
   on resize and high-DPI displays. SDL may overwrite canvas styles during startup.
+- For world setup and save changes, test through the browser with the keyboard. Cancel once in
+  setup and once in character creation; neither should add an entry to **Continue**. Start two
+  games with the same seed and name, reload the page, and verify that deleting one leaves the
+  other playable. Check death reload on both Survivor and Extinction.
+
+Survivor is the baseline for new worlds. Keep difficulty balance in the preset table
+in [`world.cpp`](../../../../src/world.cpp). Test the stored option values as well as the displayed
+preset: loading a save must not reapply the current preset table. The original seed text is
+for sharing, not for identifying the save directory.
 
 ### Mission and dialogue changes
 

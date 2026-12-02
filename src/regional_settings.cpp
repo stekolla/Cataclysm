@@ -1167,7 +1167,6 @@ void regional_settings::finalize() {
         forest_trail.finalize();
         overmap_lake.finalize();
         region_terrain_and_furniture.finalize();
-        get_options().add_value("DEFAULT_REGION", id, no_translation(id));
     }
 }
 

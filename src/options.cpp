@@ -40,6 +40,7 @@
 #include <array>
 #include <cfloat>
 #include <climits>
+#include <cmath>
 #include <iterator>
 #include <locale>
 #include <ranges>
@@ -135,9 +136,9 @@ options_manager::options_manager() {
     pages_.emplace_back(interface, to_translation("Interface"));
     pages_.emplace_back(graphics, to_translation("Graphics"));
     pages_.emplace_back(performance, to_translation("Performance"));
-    // when sharing maps only admin is allowed to change these.
+    pages_.emplace_back(world_default, to_translation("Advanced World Settings"));
+    // When sharing maps only admin is allowed to change debug settings.
     if (!MAP_SHARING::isCompetitive() || MAP_SHARING::isAdmin()) {
-        pages_.emplace_back(world_default, to_translation("World Defaults"));
         pages_.emplace_back("debug", to_translation("Debug"));
     }
 #if defined(__ANDROID__)
@@ -146,13 +147,11 @@ options_manager::options_manager() {
 
     mMigrateOption = {
         {"CITY_SIZE", {"CITY_SIZE", {{"0", "4"}, {"1", "4"}, {"2", "4"}, {"3", "4"}}}},
-        {"DELETE_WORLD", {"WORLD_END", {{"no", "keep"}, {"yes", "delete"}}}},
         {"COMPUTE_ACCELERATION",
          {"COMPUTE_ACCELERATION",
           {{"off", "cpu"}, {"software", "gpu_software"}, {"force", "gpu"}}}},
     };
 
-    enable_json("DEFAULT_REGION");
     // to allow class based init_data functions to add values to a 'string' type option, add:
     //   enable_json("OPTION_KEY_THAT_GETS_STRING_ENTRIES_ADDED_VIA_JSON");
     // then, in the my_class::load_json (or post-json setup) method:
@@ -1090,6 +1089,7 @@ void options_manager::cOpt::setNext() {
 
     } else if (sType == "float") {
         fSet += fStep;
+        if (sPage == world_default) { fSet = std::round(fSet * 100.f) / 100.f; }
         if (fSet > fMax) { fSet = fMin; }
     }
 }
@@ -1119,11 +1119,19 @@ void options_manager::cOpt::setPrev() {
 
     } else if (sType == "float") {
         fSet -= fStep;
+        if (sPage == world_default) { fSet = std::round(fSet * 100.f) / 100.f; }
         if (fSet < fMin) { fSet = fMax; }
     }
 }
 
 // set value
+void options_manager::cOpt::reset() {
+    sSet = sDefault;
+    bSet = bDefault;
+    iSet = iDefault;
+    fSet = fDefault;
+}
+
 void options_manager::cOpt::setValue(float fSetIn) {
     if (sType != "float") {
         debugmsg("tried to set a float value to a %s option", sType);
@@ -2480,130 +2488,86 @@ void options_manager::add_options_debug() {
 }
 
 void options_manager::add_options_world_default() {
-    const auto add_empty_line = [&]() { this->add_empty_line(world_default); };
+    const auto group =
+        [&](const char* id, const translation& name, const translation& tooltip,
+            const auto& entries) {
+            add_option_group(world_default, Group(id, name, tooltip), entries);
+        };
 
-    add_empty_line();
+    group("world_geography", to_translation("World generation"),
+          to_translation("Adjust the distribution of cities and special locations."),
+          [&](const std::string& page) {
+              add("CITY_SIZE", page, translate_marker("City size"),
+                  translate_marker("Determines how large generated cities are."), 4, 12, 8);
+              add("CITY_SPACING", page, translate_marker("City spacing"),
+                  translate_marker("Higher values put more distance between cities."), 2, 5, 4);
+              add("SPECIALS_DENSITY", page, translate_marker("Special location density"),
+                  translate_marker("Higher values generate more special locations."), 0.5, 2.0, 1.0,
+                  0.1);
+          });
 
-    add("WORLD_END", world_default, translate_marker("World end handling"),
-        translate_marker("Handling of game world when last character dies."),
-        {{"reset", translate_marker("Reset")},
-         {"delete", translate_marker("Delete")},
-         {"query", translate_marker("Query")},
-         {"keep", translate_marker("Keep")}},
-        "reset");
+    group(
+        "world_enemies", to_translation("Enemies"),
+        to_translation("Adjust monster population, health, evolution, and revival."),
+        [&](const std::string& page) {
+            add("SPAWN_DENSITY", page, translate_marker("Monster population"),
+                translate_marker("Multiplies the density of monster spawns."), 0.5, 3.0, 1.0, 0.05);
+            add("MONSTER_RESILIENCE", page, translate_marker("Monster health"),
+                translate_marker("Percentage of base monster hit points."), 1, 1000, 100,
+                COPT_NO_HIDE, "%i%%");
+            add("MONSTER_UPGRADE_FACTOR", page, translate_marker("Monster evolution interval"),
+                translate_marker("Higher values slow monster evolution.  0 turns off evolution."),
+                0.0, 100.0, 2.0, 0.01);
+            add("REVIVIFICATION_FREQUENCY", page, translate_marker("Zombie revival interval"),
+                translate_marker(
+                    "Hours until an undamaged zombie corpse first attempts to revive.  Has no effect if revival is disabled."),
+                1, 1000, 6);
+        });
 
-    add_empty_line();
+    group("world_resources", to_translation("Loot and resources"),
+          to_translation("Adjust scavenging, wildlife, spoilage, and merchant restocks."),
+          [&](const std::string& page) {
+              add("ITEM_SPAWNRATE", page, translate_marker("Loot availability"),
+                  translate_marker(
+                      "Multiplies item spawn rates for map generation and monster drops."),
+                  0.5, 2.0, 1.0, 0.01);
+              add("SPAWN_ANIMAL_DENSITY", page, translate_marker("Wildlife population"),
+                  translate_marker("Multiplies the density of animal spawns."), 0.5, 3.0, 1.0, 0.1);
+              add("ROT_RATE", page, translate_marker("Spoilage rate"),
+                  translate_marker(
+                      "Higher values make food and corpses spoil faster.  0 stops spoilage."),
+                  0.0, 100.0, 1.0, 0.05);
+              add("RESTOCK_DELAY_MULT", page, translate_marker("Merchant restock interval"),
+                  translate_marker("Higher values increase the time between merchant restocks."),
+                  0.01, 10.0, 1.0, 0.01);
+          });
 
-    add("CITY_SIZE", world_default, translate_marker("Size of cities"),
-        translate_marker("Determines how large generated cities are."), 4, 12, 8);
+    group(
+        "world_vehicles", to_translation("Vehicles"),
+        to_translation("Adjust how often vehicles appear and what condition they are in."),
+        [&](const std::string& page) {
+            add("VEHICLE_SPAWNRATE", page, translate_marker("Vehicle availability"),
+                translate_marker("Multiplies the density of vehicle spawns."), 0.5, 2.0, 1.0, 0.01);
+            add("VEHICLE_DAMAGE", page, translate_marker("Vehicle damage"),
+                translate_marker(
+                    "Multiplies damage to spawned vehicles.  0 disables damage and 4 wrecks every damaged vehicle."),
+                0.0, 4.0, 1.0, 0.05);
+            add("VEHICLE_LOCKS", page, translate_marker("Vehicle door locks"),
+                translate_marker("Allows vehicles to spawn with locked doors."), true);
+        });
 
-    add("CITY_SPACING", world_default, translate_marker("City spacing"),
-        translate_marker("Higher values put more distance between cities."), 2, 5, 4);
-
-    add("SPECIALS_DENSITY", world_default, translate_marker("Overmap specials density factor"),
-        translate_marker("A scaling factor that determines density of overmap specials."), 0.5, 2.0,
-        1, 0.1);
-
-    add("VEHICLE_DAMAGE", world_default, translate_marker("Vehicle damage scaling factor"),
-        translate_marker(
-            "A scaling factor that determines how damaged vehicles are.  0 disables damage, 1 is the default, and 4 wrecks every damaged vehicle."),
-        0.0, 4.0, 1, 0.1);
-
-    add("VEHICLE_LOCKS", world_default, translate_marker("Vehicle door locks"),
-        translate_marker("Determines if new vehicles can spawn with locked doors."), true);
-
-    add("VEHICLE_SPAWNRATE", world_default, translate_marker("Vehicle spawn rate scaling factor"),
-        translate_marker("A scaling factor that determines density of vehicle spawns."), 0.5, 2.0,
-        1.0, 0.01);
-
-    add("VEHICLE_GUN_RECOIL_FACTOR", world_default,
-        translate_marker("Vehicle gun recoil scaling factor"),
+    add("VEHICLE_GUN_RECOIL_FACTOR", debug, translate_marker("Vehicle gun recoil scaling factor"),
         translate_marker(
             "A scaling factor that determines how strongly firing guns pushes the vehicle you are on.  0.0 disables this behavior, 1.0 uses the default mass-based recoil propulsion, and higher values exaggerate it."),
         0.0, 100.0, 1.0, 0.1);
 
-    add("SPAWN_DENSITY", world_default, translate_marker("Spawn rate scaling factor"),
-        translate_marker("A scaling factor that determines density of monster spawns."), 0.5, 3.0,
-        1.0, 0.1);
-    add("SPAWN_ANIMAL_DENSITY", world_default, translate_marker("Animal spawn rate scaling factor"),
-        translate_marker("A scaling factor that determines density of animal spawns."), 0.5, 3.0,
-        1.0, 0.1);
-
-    add("CARRION_SPAWNRATE", world_default, translate_marker("Carrion spawn rate scaling factor"),
+    add("CARRION_SPAWNRATE", debug, translate_marker("Carrion spawn rate scaling factor"),
         translate_marker(
             "A scaling factor that determines how often creatures spawn from rotting material."),
         0.0, 10.0, 1.0, 0.01, COPT_NO_HIDE);
 
-    add("ROT_RATE", world_default, translate_marker("Food spoilage rate scaling factor"),
-        translate_marker(
-            "A scaling factor that determines how fast food and corpses spoil.  A higher number means faster spoilage.  Set to 0.00 to stop spoilage."),
-        0.0, 100.0, 1.0, 0.05, COPT_NO_HIDE);
-
-    add("NPC_DENSITY", world_default, translate_marker("NPC spawn rate scaling factor"),
-        translate_marker("A scaling factor that determines density of dynamic NPC spawns."), 0.0,
-        100.0, 0.1, 0.01);
-
-    add("MONSTER_UPGRADE_FACTOR", world_default,
-        translate_marker("Monster evolution scaling factor"),
-        translate_marker(
-            "A scaling factor that determines the time between monster upgrades.  A higher number means slower evolution.  Set to 0.00 to turn off monster upgrades."),
-        0.0, 100, 2.0, 0.01);
-
-    add("EVOLVE_MAX_ITERS", world_default, translate_marker("Maximum Evolution Half Lives"),
-        translate_marker(
-            "The maximum number of attempts for a zombie to evolve at the next half life for one evolution stage"),
-        0, 200, 5);
-
-    add("ALWAYS_EVOLVE", world_default, translate_marker("Zombies Always Evolve"),
-        translate_marker(
-            "When reaching the maximum half lives, instead of never evolving they will evolve at that time."),
-        false);
-    add("REVIVIFICATION_FREQUENCY", world_default, translate_marker("Revivification Frequency"),
-        translate_marker(
-            "Determines how soon in hours a freshly-killed zombie will attempt to revive, before damaged or burnt status is taken into account.  No effect if Prevent Zombie Revivification mod is used."),
-        1, 1000, 6);
-    add("CROWD_CRUSH", world_default, translate_marker("Crowd crush"),
-        translate_marker(
-            "When enabled, being grabbed by enough adjacent creatures can drain breath and eventually cause crushing damage."),
-        false);
-
-    add_empty_line();
-
-    add("RESTOCK_DELAY_MULT", world_default, translate_marker("Merchant restock scaling factor"),
-        translate_marker("A scaling factor that determines restock rate of merchants."), 0.01, 10.0,
-        1.0, 0.01);
-
-    add("CROSS_Z_LEVEL_MELEE_DIFFICULTY_MODIFIER", world_default,
-        translate_marker("Cross z-level melee difficulty modifier"),
-        translate_marker(
-            "A scaling factor that determines additional move and stamina cost for melee attacks against a target above or below you.  1.00 disables the modifier."),
-        1.00, 3.00, 1.20, 0.01);
-
-    add_empty_line();
-    add_option_group(
-        world_default,
-        Group("skill_buff_category", to_translation("Enabled Skill Buffs"),
-              to_translation("Enable or disable major skill buffs")),
-        [&](const std::string& page_id) {
-            add("cooking_kcal_buff", page_id, translate_marker("Cooking Calories Buff"),
-                translate_marker("Include the scaling calories from cooking buff?"), true);
-            add("althletics_encumbrance_buff", page_id,
-                translate_marker("Athletics Encumbrance Buff"),
-                translate_marker("Include the reduce all encumbrance per level of athletics buff?"),
-                true);
-        });
-    add_empty_line();
-
-    add("canmutprofmut", world_default, translate_marker("Starting Trait Cancelling"),
-        translate_marker("Allow starting traits to be cancelled and effected by purifiers?"),
-        false);
-
-    add_empty_line();
-
-    add("ITEM_SPAWNRATE", world_default, translate_marker("Item spawn scaling factor"),
-        translate_marker(
-            "A scaling factor that determines density of item spawns. A higher number means more items. Affects both map generation and monster death drops."),
-        0.5, 2.0, 1.0, 0.01);
+    add("EVOLVE_MAX_ITERS", debug, "", "", 0, 200, 5, COPT_ALWAYS_HIDE);
+    add("ALWAYS_EVOLVE", debug, "", "", false, COPT_ALWAYS_HIDE);
 
     struct item_category_option {
         const char* id_suffix;
@@ -2719,8 +2683,6 @@ void options_manager::add_options_world_default() {
             }
         });
 
-    add_empty_line();
-
     struct time_scale_option {
         const char* id;
         const char* name;
@@ -2728,7 +2690,7 @@ void options_manager::add_options_world_default() {
     };
 
     static constexpr auto time_scale_max_percent = 10000;
-    static constexpr auto time_scale_options = std::array<time_scale_option, 7>{{
+    static constexpr auto time_scale_options = std::array<time_scale_option, 6>{{
         {"TIME_ACTION_SCALE", translate_marker("Global action speed percentage"),
          translate_marker(
              "Determines the baseline action rate for creatures and activities.  A higher value allows more actions per in-game second, while a lower value makes calendar time pass faster relative to actions.")},
@@ -2744,9 +2706,6 @@ void options_manager::add_options_world_default() {
         {"VEHICLE_CONTROL_SCALE", translate_marker("Vehicle control speed percentage"),
          translate_marker(
              "Determines driver control action rate as a percentage of the global action speed without changing physical vehicle movement.  A higher value allows more steering, braking, and throttle inputs per in-game second and a lower value allows fewer.")},
-        {"OVERMAP_HORDE_SCALE", translate_marker("Overmap horde speed percentage"),
-         translate_marker(
-             "Determines overmap horde movement speed as a percentage of global action speed and monster speed.  A higher value makes hordes travel faster over the overmap and a lower value makes them slower.")},
         {"MONSTER_SPEED", translate_marker("Monster speed percentage"),
          translate_marker(
              "Determines monster action rate as a percentage of the global action speed.  A higher value allows more monster actions per in-game second and a lower value allows fewer.")},
@@ -2763,120 +2722,101 @@ void options_manager::add_options_world_default() {
             }
         });
 
-    add("MONSTER_RESILIENCE", world_default, translate_marker("Monster resilience percentage"),
-        translate_marker(
-            "Determines how much damage monsters can take.  A higher value makes monsters more resilient and a lower makes them more flimsy.  Requires world reset."),
-        1, 1000, 100, COPT_NO_HIDE, "%i%%");
+    group(
+        "world_calendar", to_translation("Time and seasons"),
+        to_translation("Adjust the starting calendar and the length of seasons."),
+        [&](const std::string& page) {
+            add("INITIAL_DAY", page, translate_marker("Starting date"),
+                translate_marker(
+                    "Day of the year when the Cataclysm occurred.  Day 0 is Spring 1 and -1 picks a random day.  Scenarios can override this.  This does not advance spoilage or monster evolution."),
+                -1, 999, 15);
+            add("SPAWN_DELAY", page, translate_marker("Time since the Cataclysm"),
+                translate_marker(
+                    "Days between the Cataclysm and the start of play.  Advances spoilage and monster evolution.  Scenarios can override this."),
+                0, 90, 0);
+            add("INITIAL_TIME", page, translate_marker("Starting time"),
+                translate_marker("Hour of the day at which play starts."), 0, 23, 8);
+            add("SEASON_LENGTH", page, translate_marker("Season length"),
+                translate_marker("Season length, in days."), 14, 127, 30);
+            add("ETERNAL_SEASON", page, translate_marker("Eternal season"),
+                translate_marker("Keep the initial season forever."), false);
+        });
 
-    add_empty_line();
-
-    add("DEFAULT_REGION", world_default, translate_marker("Default region type"),
-        translate_marker("( WIP feature ) Determines terrain, shops, plants, and more."),
-        {{"default", "default"}}, "default");
-
-    add_empty_line();
-
-    add("INITIAL_DAY", world_default, translate_marker("Initial day"),
-        translate_marker(
-            "How many days into the year the cataclysm occurred.  Day 0 is Spring 1.  Day -1 randomizes the start date.  Can be overridden by scenarios.  This does not advance food rot or monster evolution."),
-        -1, 999, 15);
-
-    add("SPAWN_DELAY", world_default, translate_marker("Spawn delay"),
-        translate_marker(
-            "How many days after the cataclysm the player spawns.  Day 0 is the day of the cataclysm.  Can be overridden by scenarios.  Increasing this will cause food rot and monster evolution to advance."),
-        0, 90, 0);
-
-    add("INITIAL_TIME", world_default, translate_marker("Initial time"),
-        translate_marker("Hour of the day at which the player starts the game."), 0, 23, 8);
-
-    add("SEASON_LENGTH", world_default, translate_marker("Season length"),
-        translate_marker("Season length, in days."), 14, 127, 30);
-
-    add("SUNRISE_SUMMER", world_default, translate_marker("Sunrise hour (summer)"),
+    add("SUNRISE_SUMMER", debug, translate_marker("Sunrise hour (summer)"),
         translate_marker(
             "Hour of sunrise at the summer solstice for the base dimension.  Per-dimension overrides can be set in world_types JSON."),
         0, 12, 5);
-    add("SUNRISE_WINTER", world_default, translate_marker("Sunrise hour (winter)"),
+    add("SUNRISE_WINTER", debug, translate_marker("Sunrise hour (winter)"),
         translate_marker("Hour of sunrise at the winter solstice for the base dimension."), 0, 12,
         7);
-    add("SUNRISE_EQUINOX", world_default, translate_marker("Sunrise hour (equinox)"),
+    add("SUNRISE_EQUINOX", debug, translate_marker("Sunrise hour (equinox)"),
         translate_marker(
             "Hour of sunrise at the spring and autumn equinox for the base dimension."),
         0, 12, 6);
-    add("SUNSET_SUMMER", world_default, translate_marker("Sunset hour (summer)"),
+    add("SUNSET_SUMMER", debug, translate_marker("Sunset hour (summer)"),
         translate_marker("Hour of sunset at the summer solstice for the base dimension."), 12, 23,
         21);
-    add("SUNSET_WINTER", world_default, translate_marker("Sunset hour (winter)"),
+    add("SUNSET_WINTER", debug, translate_marker("Sunset hour (winter)"),
         translate_marker("Hour of sunset at the winter solstice for the base dimension."), 12, 23,
         17);
-    add("SUNSET_EQUINOX", world_default, translate_marker("Sunset hour (equinox)"),
+    add("SUNSET_EQUINOX", debug, translate_marker("Sunset hour (equinox)"),
         translate_marker("Hour of sunset at the spring and autumn equinox for the base dimension."),
         12, 23, 19);
 
-    add("CONSTRUCTION_SCALING", world_default, translate_marker("Construction speed percentage"),
-        translate_marker(
-            "Sets the time of construction in percents.  '50' is two times faster than default, '200' is two times longer.  '0' makes construction instant."),
-        0, 1000, 100, COPT_NO_HIDE, "%i%%");
+    group(
+        "world_activities", to_translation("Crafting and activities"),
+        to_translation("Adjust how long work, growth, and reproduction take."),
+        [&](const std::string& page) {
+            add("CRAFTING_SPEED_MULT", page, translate_marker("Crafting time"),
+                translate_marker("50% takes half as long.  0% makes crafting instant."), 0, 1000,
+                100, COPT_NO_HIDE, "%i%%");
+            add("CONSTRUCTION_SCALING", page, translate_marker("Construction time"),
+                translate_marker("50% takes half as long.  0% makes construction instant."), 0,
+                1000, 100, COPT_NO_HIDE, "%i%%");
+            add("VEHICLE_WORK_SCALING", page, translate_marker("Vehicle work time"),
+                translate_marker(
+                    "Time to install, repair, and remove parts.  50% takes half as long.  0% makes the work instant."),
+                0, 1000, 100, COPT_NO_HIDE, "%i%%");
+            add("GROWTH_SCALING", page, translate_marker("Crop growth time"),
+                translate_marker("50% takes half as long.  0% scales growth to season length."), 0,
+                1000, 0, COPT_NO_HIDE, "%i%%");
+            add("ANIMAL_LIFE_CYCLE_SCALING", page,
+                translate_marker("Animal growth and reproduction time"),
+                translate_marker(
+                    "50% takes half as long.  0% scales the life cycle to season length."),
+                0, 1000, 0, COPT_NO_HIDE, "%i%%");
+        });
 
-    add("VEHICLE_WORK_SCALING", world_default, translate_marker("Vehicle work speed percentage"),
-        translate_marker(
-            "Sets the time of vehicle part installation, repair, and removal in percents.  '50' is two times faster than default, '200' is two times longer.  '0' makes vehicle work instant."),
-        0, 1000, 100, COPT_NO_HIDE, "%i%%");
+    group("world_character", to_translation("Character creation"),
+          to_translation("Adjust the restrictions for creating your character."),
+          [&](const std::string& page) {
+              add("CHARACTER_POINT_POOLS", page, translate_marker("Character point pools"),
+                  translate_marker("Allowed point pools for character generation."),
+                  {{"any", translate_marker("Any")},
+                   {"multi_pool", translate_marker("Multi-pool only")},
+                   {"no_freeform", translate_marker("No freeform")}},
+                  "any");
+              add("ENFORCE_PROFESSION_AGE_RANGE", page,
+                  translate_marker("Enforce profession age ranges"),
+                  translate_marker("Limit character ages to the chosen profession's age range."),
+                  true);
+          });
 
+    group(
+        "world_survival", to_translation("Survival mechanics"),
+        to_translation("Adjust crowd crush, radiation, and starting conditions."),
+        [&](const std::string& page) {
+            add("CROWD_CRUSH", page, translate_marker("Crowd crush"),
+                translate_marker(
+                    "Being grabbed by enough adjacent creatures can drain breath and eventually cause crushing damage."),
+                false);
+            add("RAD_MUTATION", page, translate_marker("Mutations by radiation"),
+                translate_marker("Radiation can cause the player to mutate."), true);
+            add("BLACK_ROAD", page, translate_marker("Surrounded start"),
+                translate_marker("Spawn zombies at starting shelters."), false);
+        });
 
-    add("CRAFTING_SPEED_MULT", world_default, translate_marker("Crafting speed percentage"),
-        translate_marker(
-            "Sets default crafting speed in percents.  '50' is two times faster than default, '200' is two times longer.  '0' makes crafting instant."),
-        0, 1000, 100, COPT_NO_HIDE, "%i%%");
-
-    add("GROWTH_SCALING", world_default, translate_marker("Crop growth scaling percentage"),
-        translate_marker(
-            "Sets the time of crop growth in percents.  '50' is two times faster than default, '200' is two times longer.  '0' automatically scales growth time to match the world's season length."),
-        0, 1000, 0, COPT_NO_HIDE, "%i%%");
-
-    add("ANIMAL_LIFE_CYCLE_SCALING", world_default, translate_marker("Animal life cycle scaling"),
-        translate_marker(
-            "Sets the time of animal reproduction and growth in percents.  "
-            "'50' is two times faster than default, '200' is two times longer.  "
-            "'0' automatically scales animal life cycle time to match the world's season length."),
-        0, 1000, 0, COPT_NO_HIDE, "%i%%");
-
-    add("ETERNAL_SEASON", world_default, translate_marker("Eternal season"),
-        translate_marker("Keep the initial season for ever."), false);
-
-    add_empty_line();
-
-    add("WANDER_SPAWNS", world_default, translate_marker("Wander spawns"),
-        translate_marker(
-            "Emulation of zombie hordes.  Zombie spawn points wander around cities and may go to noise.  Must reset world directory after changing for it to take effect."),
-        false);
-
-    add("BLACK_ROAD", world_default, translate_marker("Surrounded start"),
-        translate_marker(
-            "If true, spawn zombies at shelters.  Makes the starting game a lot harder."),
-        false);
-
-    add_empty_line();
-
-    add("STARTING_NPC", world_default, translate_marker("Starting NPCs spawn"),
-        translate_marker(
-            "Determines whether starting NPCs should spawn, and if they do, how exactly."),
-        {{"never", translate_marker("Never")},
-         {"always", translate_marker("Always")},
-         {"scenario", translate_marker("Scenario-based")}},
-        "scenario");
-
-    add("RANDOM_NPC", world_default, translate_marker("Random NPCs"),
-        translate_marker("If true, the game will randomly spawn NPCs during gameplay."), false);
-
-    add_empty_line();
-
-    add("RAD_MUTATION", world_default, translate_marker("Mutations by radiation"),
-        translate_marker("If true, radiation causes the player to mutate."), true);
-
-    add_empty_line();
-
-    add("POCKET_SIMULATION_LEVEL", world_default, translate_marker("Pocket Dimension Simulation"),
+    add("POCKET_SIMULATION_LEVEL", debug, translate_marker("Pocket Dimension Simulation"),
         translate_marker(
             "How to handle the last visited pocket dimension. "
             "'Off' unloads normally. 'None' keeps loaded but frozen for fast travel. "
@@ -2889,21 +2829,6 @@ void options_manager::add_options_world_default() {
          {"moderate", translate_marker("Moderate (Fields + Vehicles)")},
          {"full", translate_marker("Full (Everything)")}},
         "off");
-
-    add_empty_line();
-
-    add("CHARACTER_POINT_POOLS", world_default, translate_marker("Character point pools"),
-        translate_marker("Allowed point pools for character generation."),
-        {{"any", translate_marker("Any")},
-         {"multi_pool", translate_marker("Multi-pool only")},
-         {"no_freeform", translate_marker("No freeform")}},
-        "any");
-
-    add("ENFORCE_PROFESSION_AGE_RANGE", world_default,
-        translate_marker("Enforce profession age ranges"),
-        translate_marker(
-            "When enabled, character ages are constrained by profession-defined age ranges when available."),
-        true);
 
     add("DISABLE_LIFTING", world_default,
         translate_marker("Disables lifting requirements for vehicle parts."),
@@ -3212,7 +3137,8 @@ static void refresh_tiles(bool, bool, bool, bool) {}
 static void draw_borders_external(
     const catacurses::window& w, int horizontal_level, const std::set<int>& vert_lines,
     const bool world_options_only) {
-    if (!world_options_only) { draw_border(w, BORDER_COLOR, _(" OPTIONS ")); }
+    draw_border(w, BORDER_COLOR,
+                world_options_only ? _(" ADVANCED WORLD SETTINGS ") : _(" OPTIONS "));
     // intersections
     mvwputch(w, point(0, horizontal_level), BORDER_COLOR, LINE_XXXO);              // |-
     mvwputch(w, point(getmaxx(w) - 1, horizontal_level), BORDER_COLOR, LINE_XOXX); // -|
@@ -3286,21 +3212,19 @@ struct string_col {
     string_col(const std::string& s, nc_color col): s(s), col(col) {}
 };
 
-std::string options_manager::show(
-    bool ingame, const bool world_options_only, const std::function<bool()>& on_quit) {
+void options_manager::show(bool ingame, WORLDINFO* draft) {
+    const auto world_options_only = draft != nullptr;
     const int iWorldOptPage =
         std::ranges::find_if(pages_, [&](const Page& p) { return p.id_ == world_default; })
         - pages_.begin();
 
     // temporary alias so the code below does not need to be changed
     options_container& OPTIONS = options;
-    options_container& ACTIVE_WORLD_OPTIONS =
-        world_options.has_value() ? *world_options.value() : OPTIONS;
+    options_container& ACTIVE_WORLD_OPTIONS = draft ? draft->WORLD_OPTIONS : OPTIONS;
 
     if (!world_options_only) { refresh_title_screen_option(); }
 
     auto OPTIONS_OLD = OPTIONS;
-    auto WOPTIONS_OLD = ACTIVE_WORLD_OPTIONS;
     if (world_generator->active_world == nullptr) { ingame = false; }
 
     std::set<int> vert_lines;
@@ -3315,11 +3239,15 @@ std::string options_manager::show(
     groups_state.emplace("", true); // Non-existent group
     for (const Group& g : groups_) { groups_state.emplace(g.id_, false); }
 
-    input_context ctxt("OPTIONS");
+    input_context ctxt(world_options_only ? "ADVANCED_WORLD_SETTINGS" : "OPTIONS");
     ctxt.register_cardinal();
     ctxt.register_action("QUIT");
-    ctxt.register_action("NEXT_TAB");
-    ctxt.register_action("PREV_TAB");
+    if (world_options_only) {
+        ctxt.register_action("RESET_WORLD_SETTINGS");
+    } else {
+        ctxt.register_action("NEXT_TAB");
+        ctxt.register_action("PREV_TAB");
+    }
     ctxt.register_action("CONFIRM");
     ctxt.register_action("HELP_KEYBINDINGS");
 
@@ -3338,16 +3266,10 @@ std::string options_manager::show(
             if (OPTIONS_OLD.contains("TERMINAL_X")) {
                 OPTIONS_OLD["TERMINAL_X"] = OPTIONS["TERMINAL_X"];
             }
-            if (WOPTIONS_OLD.contains("TERMINAL_X")) {
-                WOPTIONS_OLD["TERMINAL_X"] = OPTIONS["TERMINAL_X"];
-            }
         }
         if (OPTIONS.contains("TERMINAL_Y")) {
             if (OPTIONS_OLD.contains("TERMINAL_Y")) {
                 OPTIONS_OLD["TERMINAL_Y"] = OPTIONS["TERMINAL_Y"];
-            }
-            if (WOPTIONS_OLD.contains("TERMINAL_Y")) {
-                WOPTIONS_OLD["TERMINAL_Y"] = OPTIONS["TERMINAL_Y"];
             }
         }
 
@@ -3376,16 +3298,21 @@ std::string options_manager::show(
         werase(w_options_tooltip);
         werase(w_options);
 
-        if (world_options_only) { worldfactory::draw_worldgen_tabs(w_options_border, 0); }
-
         draw_borders_external(
             w_options_border, iTooltipHeight + 1 + iWorldOffset, vert_lines, world_options_only);
+        if (draft) {
+            const auto header = string_format(_("Difficulty: %s"), draft->difficulty_name());
+            const auto hints = string_format(
+                _("[%s] Select  [%s] Reset settings  [%s] Back"), ctxt.get_desc("CONFIRM", 1),
+                ctxt.get_desc("RESET_WORLD_SETTINGS", 1), ctxt.get_desc("QUIT", 1));
+            mvwprintz(w_options_border, point(2, 1), c_white,
+                      utf8_truncate(header, iMinScreenWidth - 4));
+            mvwprintz(w_options_border, point(2, 2), c_white,
+                      utf8_truncate(hints, iMinScreenWidth - 4));
+        }
         draw_borders_internal(w_options_header, vert_lines);
 
-        auto& cOPTIONS =
-            (ingame || world_options_only) && iCurrentPage == iWorldOptPage
-                ? ACTIVE_WORLD_OPTIONS
-                : OPTIONS;
+        auto& cOPTIONS = ACTIVE_WORLD_OPTIONS;
 
         const Page& page = pages_[iCurrentPage];
         const std::vector<PageItem>& page_items = page.items_;
@@ -3513,16 +3440,10 @@ std::string options_manager::show(
         if (!world_options_only) {
             mvwprintz(w_options_header, point(7, 0), c_white, "");
             for (int i = 0; i < static_cast<int>(pages_.size()); i++) {
+                if (i == iWorldOptPage) { continue; }
                 wprintz(w_options_header, c_white, "[");
-                if (ingame && i == iWorldOptPage) {
-                    wprintz(w_options_header,
-                            iCurrentPage == i ? hilite(c_light_green) : c_light_green,
-                            _("Current world"));
-                } else {
-                    wprintz(w_options_header,
-                            iCurrentPage == i ? hilite(c_light_green) : c_light_green, "%s",
-                            pages_[i].name_);
-                }
+                wprintz(w_options_header, iCurrentPage == i ? hilite(c_light_green) : c_light_green,
+                        "%s", pages_[i].name_);
                 wprintz(w_options_header, c_white, "]");
                 wputch(w_options_header, BORDER_COLOR, LINE_OXOX);
             }
@@ -3534,11 +3455,6 @@ std::string options_manager::show(
         std::string tooltip = curr_item.fmt_tooltip(find_group(curr_item.group), cOPTIONS);
         fold_and_print(w_options_tooltip, point_zero, iMinScreenWidth - 2, c_white, tooltip);
 
-        if (ingame && iCurrentPage == iWorldOptPage) {
-            mvwprintz(w_options_tooltip, point(3, 3), c_light_red, "%s", _("Note: "));
-            wprintz(w_options_tooltip, c_white, "%s",
-                    _("Some of these options may produce unexpected results if changed."));
-        }
         wnoutrefresh(w_options_tooltip);
 
         wnoutrefresh(w_options);
@@ -3550,17 +3466,16 @@ std::string options_manager::show(
         Page& page = pages_[iCurrentPage];
         auto& page_items = page.items_;
 
-        auto& cOPTIONS =
-            (ingame || world_options_only) && iCurrentPage == iWorldOptPage
-                ? ACTIVE_WORLD_OPTIONS
-                : OPTIONS;
+        auto& cOPTIONS = ACTIVE_WORLD_OPTIONS;
 
         const std::string action = ctxt.handle_input();
 
-        if (world_options_only
-            && (action == "NEXT_TAB" || action == "PREV_TAB"
-                || (action == "QUIT" && (!on_quit || on_quit())))) {
-            return action;
+        if (draft && action == "QUIT") { return; }
+        if (draft && action == "RESET_WORLD_SETTINGS") {
+            if (query_yn(_("Reset all advanced settings to their defaults for this game?"))) {
+                draft->reset_advanced_settings();
+            }
+            continue;
         }
 
         const PageItem& curr_item = page_items[iCurrentLine];
@@ -3605,9 +3520,9 @@ std::string options_manager::show(
                             // to use their own decimal format.
                             float tmpFloat;
                             ssTemp >> tmpFloat;
-                            if (ssTemp) {
-                                current_opt.setValue(tmpFloat);
-
+                            if (ssTemp && std::isfinite(tmpFloat) && (ssTemp >> std::ws).eof()) {
+                                current_opt.setValue(
+                                    draft ? std::round(tmpFloat * 100.f) / 100.f : tmpFloat);
                             } else {
                                 popup(_("Invalid input: not a number"));
                             }
@@ -3651,12 +3566,16 @@ std::string options_manager::show(
             iStartPos = 0;
             iCurrentPage++;
             if (iCurrentPage >= static_cast<int>(pages_.size())) { iCurrentPage = 0; }
+            if (iCurrentPage == iWorldOptPage) {
+                iCurrentPage = (iCurrentPage + 1) % static_cast<int>(pages_.size());
+            }
             sfx::play_variant_sound("menu_move", "default", 100);
         } else if (action == "PREV_TAB") {
             iCurrentLine = 0;
             iStartPos = 0;
             iCurrentPage--;
             if (iCurrentPage < 0) { iCurrentPage = pages_.size() - 1; }
+            if (iCurrentPage == iWorldOptPage) { --iCurrentPage; }
             sfx::play_variant_sound("menu_move", "default", 100);
         } else if (action == "RIGHT" || action == "LEFT" || action == "CONFIRM") {
             switch (curr_item.type) {
@@ -3665,8 +3584,10 @@ std::string options_manager::show(
                     break;
                 }
                 case ItemType::GroupHeader: {
-                    bool& state = groups_state[curr_item.data];
-                    state = !state;
+                    if (!draft || action == "CONFIRM") {
+                        bool& state = groups_state[curr_item.data];
+                        state = !state;
+                    }
                     break;
                 }
                 case ItemType::BlankLine: {
@@ -3683,7 +3604,6 @@ std::string options_manager::show(
 
     // Look for changes
     bool options_changed = false;
-    bool world_options_changed = false;
     bool used_tiles_changed = false;
     bool pixel_minimap_changed = false;
     bool terminal_size_changed = false;
@@ -3693,8 +3613,6 @@ std::string options_manager::show(
     for (auto& iter : OPTIONS_OLD) {
         if (iter.second != OPTIONS[iter.first]) {
             options_changed = true;
-
-            if (iter.second.getPage() == world_default) { world_options_changed = true; }
 
             if (iter.first == "PIXEL_MINIMAP_HEIGHT" || iter.first == "PIXEL_MINIMAP_RATIO"
                 || iter.first == "PIXEL_MINIMAP_MODE"
@@ -3724,13 +3642,6 @@ std::string options_manager::show(
             }
         }
     }
-    for (auto& iter : WOPTIONS_OLD) {
-        if (iter.second != ACTIVE_WORLD_OPTIONS[iter.first]) {
-            options_changed = true;
-            world_options_changed = true;
-        }
-    }
-
     if (options_changed) {
         if (query_yn(_("Save changes?"))) {
             static_popup popup;
@@ -3739,10 +3650,6 @@ std::string options_manager::show(
             refresh_display();
 
             save();
-            if (ingame && world_options_changed) {
-                world_generator->active_world->info->WORLD_OPTIONS = ACTIVE_WORLD_OPTIONS;
-                world_generator->active_world->info->save();
-            }
             if (ingame && colored_lighting_changed) {
                 ::get_player_map().invalidate_lightmap_caches();
             }
@@ -3753,7 +3660,6 @@ std::string options_manager::show(
             pixel_minimap_changed = false;
             colored_lighting_changed = false;
             OPTIONS = OPTIONS_OLD;
-            if (ingame && world_options_changed) { ACTIVE_WORLD_OPTIONS = WOPTIONS_OLD; }
         }
     }
 
@@ -3778,8 +3684,6 @@ std::string options_manager::show(
 #endif
 
     refresh_tiles(used_tiles_changed, pixel_minimap_changed, ingame, force_tile_change);
-
-    return "";
 }
 
 void options_manager::serialize(JsonOut& json) const {

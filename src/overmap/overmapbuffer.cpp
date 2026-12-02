@@ -215,7 +215,7 @@ void overmapbuffer::fix_nemesis(overmap& new_overmap) {
     for (auto it = new_overmap.zg.begin(); it != new_overmap.zg.end();) {
         mongroup& mg = it->second;
 
-        if (mg.horde_behaviour != "nemesis") {
+        if (!mg.is_nemesis()) {
             ++it;
             continue;
         }
@@ -481,33 +481,6 @@ void overmapbuffer::toggle_path(const tripoint_abs_omt& p) {
     om_loc.om->path(om_loc.local) = !om_loc.om->path(om_loc.local);
 }
 
-auto overmapbuffer::has_horde(const tripoint_abs_omt& p) -> bool {
-    for (const auto& m : monsters_at(p)) {
-        if (m->horde) { return true; }
-    }
-
-    return false;
-}
-
-auto overmapbuffer::get_horde_size(const tripoint_abs_omt& p) -> int {
-    int horde_size = 0;
-    for (const auto& m : monsters_at(p)) {
-        if (m->horde) {
-            if (!m->monsters.empty()) {
-                horde_size += m->monsters.size();
-            } else {
-                // We don't know how large this will actually be, because
-                // population "1" can still result in a zombie pack.
-                // So we double the population as an estimate to make
-                // hordes more likely to be visible on the overmap.
-                horde_size += m->population * 2;
-            }
-        }
-    }
-
-    return horde_size;
-}
-
 auto overmapbuffer::has_vehicle(const tripoint_abs_omt& p) -> bool {
     if (p.z()) { return false; }
 
@@ -532,11 +505,6 @@ auto overmapbuffer::get_vehicle(const tripoint_abs_omt& p) -> std::vector<om_veh
     return result;
 }
 
-void overmapbuffer::signal_hordes(const tripoint_abs_sm& center, const int sig_power) {
-    const auto radius = sig_power;
-    for (auto& om : get_overmaps_near(center, radius)) { om->signal_hordes(center, sig_power); }
-}
-
 void overmapbuffer::signal_nemesis(const tripoint_abs_sm p) {
     for (std::pair<const point_abs_om, std::unique_ptr<overmap>>& omp : overmaps) {
         omp.second->signal_nemesis(p);
@@ -550,18 +518,6 @@ void overmapbuffer::process_mongroups() {
     // TODO: fix point types
     const tripoint_abs_sm center(get_player_character().abs_sm_pos());
     for (auto& om : get_overmaps_near(center, radius)) { om->process_mongroups(); }
-}
-
-void overmapbuffer::move_hordes() {
-    ZoneScoped;
-
-    // arbitrary radius to include nearby overmaps (aside from the current one)
-    const auto radius = g_mapsize * 2;
-    // TODO: fix point types
-    const tripoint_abs_sm center(get_player_character().abs_sm_pos());
-    auto overmaps = get_overmaps_near(center, radius);
-    std::ranges::for_each(overmaps, [](overmap* om) { om->move_hordes(); });
-    std::ranges::for_each(overmaps, [this](overmap* om) { fix_mongroups(*om); });
 }
 
 void overmapbuffer::add_nemesis(const tripoint_abs_omt& p) {
@@ -587,7 +543,7 @@ void overmapbuffer::remove_nemesis() {
     }
 }
 
-auto overmapbuffer::create_horde(const mongroup& group) -> mongroup* {
+auto overmapbuffer::add_monster_group(const mongroup& group) -> mongroup* {
     const auto proj = project_remain<coords::om>(group.abs_pos);
 
     overmap& om = get(proj.quotient);
@@ -606,7 +562,7 @@ auto overmapbuffer::create_horde(const mongroup& group) -> mongroup* {
         std::ranges::subrange(groups_range.first, groups_range.second), [&](const auto& entry) {
             const mongroup& stored = entry.second;
             return !stored.empty() && stored.abs_pos == copy.abs_pos && stored.type == copy.type
-                && stored.horde == copy.horde;
+                && stored.is_nemesis() == copy.is_nemesis();
         });
     return match == groups_range.second ? nullptr : &match->second;
 }

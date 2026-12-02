@@ -589,7 +589,7 @@ auto main(int argc, const char* argv[]) -> int {
 
         auto world_name = world_generator->active_world->info->world_name;
         if (result == 0 || dont_save) {
-            world_generator->delete_world(world_name, true);
+            if (!world_generator->delete_world(world_name)) { result = 1; }
         } else {
             cata_printf("Test world \"%s\" left for inspection.\n", world_name.c_str());
         }

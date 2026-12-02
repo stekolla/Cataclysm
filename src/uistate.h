@@ -106,7 +106,6 @@ public:
     bool overmap_show_map_notes = true;
     bool overmap_show_land_use_codes = false; // toggle land use code sym/color for terrain
     bool overmap_show_city_labels = true;
-    bool overmap_show_hordes = true;
     bool overmap_show_forest_trails = true;
     bool overmap_default_0 = false;
     bool overmap_visible_weather = false;

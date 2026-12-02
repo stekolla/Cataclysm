@@ -80,45 +80,6 @@ auto discard_monster_map_for_loaded_bubble(map& here, const dimension_id& dimens
 
 } // namespace
 
-auto game::move_save_to_graveyard(const std::string& dirname) -> void {
-    const std::string save_dir = get_active_world()->info->folder_path();
-    const std::string graveyard_dir = PATH_INFO::graveyarddir();
-    const std::string graveyard_save_dir = graveyard_dir + dirname + "/";
-    const std::string& prefix = base64_encode(u.get_save_id()) + ".";
-
-    if (!assure_dir_exist(graveyard_dir)) {
-        debugmsg("could not create graveyard path '%s'", graveyard_dir);
-    }
-
-    if (!assure_dir_exist(graveyard_save_dir)) {
-        debugmsg("could not create graveyard path '%s'", graveyard_save_dir);
-    }
-
-    // Close the player SQLite handle before moving files — on Windows, MoveFileExW
-    // fails (ERROR_SHARING_VIOLATION) if the file is open without FILE_SHARE_DELETE.
-    get_active_world()->release_player_db();
-
-    const auto save_files = get_files_from_path(prefix, save_dir);
-    if (save_files.empty()) { debugmsg("could not find save files in '%s'", save_dir); }
-
-    for (const auto& src_path : save_files) {
-        const std::string dst_path =
-            graveyard_save_dir + src_path.substr(src_path.rfind('/') + 1, std::string::npos);
-
-        if (rename_file(src_path, dst_path)) { continue; }
-
-        // rename() fails across filesystems (EXDEV); fall back to copy then delete
-        if (copy_file(src_path, dst_path)) {
-            if (!remove_file(src_path)) {
-                debugmsg("could not remove file '%s' after copying to graveyard", src_path);
-            }
-            continue;
-        }
-
-        debugmsg("could not move file '%s' to graveyard '%s'", src_path, dst_path);
-    }
-}
-
 auto game::load_master() -> void {
     using namespace std::placeholders;
     get_active_world()
@@ -482,14 +443,6 @@ auto game::save(bool quitting) -> bool {
         world->rollback_save_tx();
         throw;
     }
-}
-
-auto game::list_active_saves() -> std::vector<std::string> {
-    std::vector<std::string> saves;
-    for (auto& worldsave : world_generator->active_world->info->world_saves) {
-        saves.push_back(worldsave.decoded_name());
-    }
-    return saves;
 }
 
 /**

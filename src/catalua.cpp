@@ -285,7 +285,6 @@ void init_global_state_tables(lua_state& state, const std::vector<mod_id>& modli
     // bionic/mutation functions
     gt["bionic_functions"] = lua.create_table();
     gt["mutation_functions"] = lua.create_table();
-    gt["horde_behaviours"] = lua.create_table();
 
     // mapgen functions
     gt["mapgen_functions"] = lua.create_table();

@@ -1336,29 +1336,6 @@ TEST_CASE("plumbing_lua_data_hooks", "[lua]") {
     REQUIRE(vehicle_shower.has_flag("FAUCET"));
 }
 
-TEST_CASE("lua_dimension_rejects_legacy_save_travel", "[lua]") {
-    clear_all_state();
-    auto* const active_world = get_active_world();
-    REQUIRE(active_world != nullptr);
-    const auto restore_format = restore_on_out_of_scope<save_format>(
-        active_world->info->world_save_format);
-    active_world->info->world_save_format = save_format::V1;
-    const auto original_dimension = g->get_current_dimension_id();
-    const auto original_pos = get_avatar().abs_pos();
-    const auto target_dimension = dimension_id("lua_test_legacy_travel");
-    REQUIRE_FALSE(MAPBUFFER_REGISTRY.is_registered(target_dimension));
-    auto lua = make_lua_state();
-    lua["opts"] = lua.create_table_with(
-        "dimension_id", target_dimension.str(), "world_type", "pocket_dimension", "target_ms",
-        original_pos);
-    const auto result = lua.safe_script("return gapi.place_player_dimension_at(opts)");
-    REQUIRE(result.valid());
-    CHECK_FALSE(result.get<bool>());
-    CHECK(g->get_current_dimension_id() == original_dimension);
-    CHECK(get_avatar().abs_pos() == original_pos);
-    CHECK_FALSE(MAPBUFFER_REGISTRY.is_registered(target_dimension));
-}
-
 TEST_CASE("lua_dimension_rejects_travel_during_save", "[lua][sqlite]") {
     auto* const active_world = get_active_world();
     REQUIRE(active_world != nullptr);

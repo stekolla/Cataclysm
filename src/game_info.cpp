@@ -385,15 +385,7 @@ auto game_info::graphics_version() -> std::string {
 auto game_info::save_file_version() -> std::string {
     const auto& world = world_generator->active_world;
     if (world == nullptr) { return "No active world"; }
-    const auto* info = world->info;
-    if (info == nullptr) { return "No world info"; }
-    switch (info->world_save_format) {
-        case save_format::V1:
-            return "V1";
-        case save_format::V2_COMPRESSED_SQLITE3:
-            return "V2 (compressed with sqlite 3)";
-    }
-    return "No save format";
+    return "V2 (compressed with SQLite 3)";
 }
 
 auto game_info::mods_loaded() -> std::string {

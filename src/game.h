@@ -187,9 +187,9 @@ public:
     bool save(bool quitting);
 
     /** Returns a list of currently active character saves. */
-    std::vector<std::string> list_active_saves();
     void write_memorial_file(const std::string& filename, std::string sLastWords);
     bool cleanup_at_end();
+    void discard_game_session();
     void start_calendar();
     /** MAIN GAME LOOP. Returns true if game is over (death, saved, quit, etc.). */
     bool do_turn();
@@ -758,7 +758,6 @@ private:
     bool save_factions_missions_npcs();
     bool save_dimension_data();
     bool load_dimension_data();
-    void reset_npc_dispositions();
     void serialize_dimension_data(std::ostream& fout);
     void serialize_master(std::ostream& fout);
     // returns false if saving failed for whatever reason
@@ -856,8 +855,6 @@ public:
     auto reset_activity_fixed_window() -> void;
 
 private:
-    void perhaps_add_random_npc();
-
     // Routine loop functions, approximately in order of execution
     auto monmove(
         monster_activity_ai_mode mode = monster_activity_ai_mode::normal,
@@ -908,7 +905,6 @@ public:
     void disp_NPCs(); // Currently for debug use.  Lists global NPCs.
 
     void list_missions(); // Listed current, completed and failed missions (mission_ui.cpp)
-    void move_save_to_graveyard(const std::string& dirname);
 
 private:
     void quickload(); // Loads the previously saved game if it exists

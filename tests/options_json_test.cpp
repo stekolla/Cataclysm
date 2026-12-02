@@ -66,10 +66,6 @@ TEST_CASE("json_option_definitions_are_loaded", "[options][json][data]") {
 #else
     CHECK_THAT(fov_3d_z_range.getDefaultText(false), Catch::StartsWith("Default: 262144 "));
 #endif
-
-    auto& world_end = get_options().get_option("WORLD_END");
-    CHECK(world_end.getType() == "string_select");
-    CHECK(world_end.getPage() == "world_default");
 }
 
 TEST_CASE("jsonized_options_keep_existing_saved_values", "[options][json][data]") {

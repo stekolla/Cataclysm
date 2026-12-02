@@ -252,8 +252,8 @@ auto sounds::direction_index_to_sound_source(
 // Returns the volume adjustment due to altitude in mdB spl. While better than assessing a direct
 // penalty per zlevel, this still has has many assumptions worked into it.
 static short vol_z_adjust(
-    const tripoint_bub_ms& source, const tripoint_bub_ms& listener, const bool& lineofsight = false,
-    const bool& for_horde_signal = false) {
+    const tripoint_bub_ms& source, const tripoint_bub_ms& listener,
+    const bool& lineofsight = false) {
     // Take our easy out if we have it for whatever reason.
     const auto& map = get_map();
     if (source.z() == listener.z()) {
@@ -262,9 +262,7 @@ static short vol_z_adjust(
         // If we have direct line of sight, the horizontal volume loss over distance most likely
         // wont be that far off from the amount that would have been lost straight line. Just assign
         // a 1dB penalty per zlevel difference.
-        return (for_horde_signal)
-                 ? std::abs(source.z() - listener.z())
-                 : (dBspl_to_mdBspl(std::abs(source.z() - listener.z())));
+        return dBspl_to_mdBspl(std::abs(source.z() - listener.z()));
     } else if (map.inbounds(listener)) {
         int vol_adjust = 0;
         // We want to work our way down from the top.
@@ -282,12 +280,10 @@ static short vol_z_adjust(
             }
         }
         vol_adjust = std::min(vol_adjust, static_cast<int>(MAXIMUM_VOLUME_ATMOSPHERE));
-        return (for_horde_signal) ? mdBspl_to_dBspl(vol_adjust) : vol_adjust;
+        return vol_adjust;
     } else {
         // Well, the listener is out of bounds. Just assign a 1dB penalty per zlevel difference.
-        return (for_horde_signal)
-                 ? std::abs(source.z() - listener.z())
-                 : (dBspl_to_mdBspl(std::abs(source.z() - listener.z())));
+        return dBspl_to_mdBspl(std::abs(source.z() - listener.z()));
     }
 };
 
@@ -403,10 +399,8 @@ struct propagation_tile {
 static std::vector<sound_event> sound_batch_floodfill_que;
 
 // Returns the reduction in dB due to terrain in mdB (100ths of a decibel) for a given terrain
-// If horde signal is true, returns reducion due to terrain at a distance of ~312m
 // Grab this once and store the results.
-static short terrain_sound_attenuation(
-    tripoint_abs_omt omtpos, season_type season, bool horde_signal = false) {
+static short terrain_sound_attenuation(tripoint_abs_omt omtpos, season_type season) {
     // This is a bit heinous, but we have to step through several structs to actually get to the int
     // code number for the land use codes. 40 land use cases in total. We either use the integer
     // identifier, or the string id. Int id is significantly easier to expand upon later or mod. We
@@ -424,10 +418,7 @@ static short terrain_sound_attenuation(
     // ambient snow. These are approximates from US Army ERDC research on the effects of snow cover
     // on sound propagation of .45 ACP and other high frequency sounds.
     const short snowbonus =
-        (season != WINTER) ? SOUND_ABSORPTION_OPEN_FIELD
-        : (horde_signal)
-            ? 42
-            : SOUND_ABSORPTION_SNOW_BONUS;
+        season != WINTER ? SOUND_ABSORPTION_OPEN_FIELD : SOUND_ABSORPTION_SNOW_BONUS;
 
     // We want 4 total cases, open field, light vegitation/agriculture, urban, and forest/heavy
     // vegitation. Return urban if none of the specified use codes, i.e., 0 Technically how much a
@@ -441,9 +432,7 @@ static short terrain_sound_attenuation(
     if (landusecodenum == 3 || landusecodenum == 37 || landusecodenum == 35) {
         // Heavy vegitation or forest. Heaviest attenuation, except in the fall.
         return snowbonus
-             + ((season == AUTUMN)
-                    ? ((horde_signal) ? 20 : SOUND_ABSORPTION_FOREST_FALL)
-                    : ((horde_signal) ? 26 : SOUND_ABSORPTION_FOREST));
+             + (season == AUTUMN ? SOUND_ABSORPTION_FOREST_FALL : SOUND_ABSORPTION_FOREST);
 
     } else if (landusecodenum == 6 || landusecodenum == 9 || landusecodenum == 20
                || landusecodenum == 25 || landusecodenum == 26) {
@@ -457,13 +446,13 @@ static short terrain_sound_attenuation(
         // Farms are no longer tended, so probably overgrown.
         // Farmland is actually spectacular at attenuating low frequency sound, but we dont care
         // about that too much here.
-        return snowbonus + ((horde_signal) ? 12 : SOUND_ABSORPTION_LIGHT_VEGITATION);
+        return snowbonus + SOUND_ABSORPTION_LIGHT_VEGITATION;
 
     } else {
         // Default is an urban enviornment. There are alot of codes that go into here.
         // Not great at short range attenuation, better at long range attenuation.
         // More attenuation in the winter.
-        return snowbonus + ((horde_signal) ? 12 : SOUND_ABSORPTION_OPEN_FIELD);
+        return snowbonus + SOUND_ABSORPTION_OPEN_FIELD;
     }
 }
 
@@ -2177,7 +2166,7 @@ void sounds::sound(const sound_event& soundevent) {
     if (temp_se.movement_noise) { map.m_sound_cache.attempted_movement_sounds++; }
 
     // We flood fill sounds from monsters and NPCs for performance and efficiency reasons.
-    // Along with any environmental sound with sufficient volume to be a horde signal.
+    // Batch loud environmental sounds as well.
     if (temp_se.from_monster || temp_se.from_npc
         || (!temp_se.from_player && temp_se.volume >= 120)) {
         if (temp_se.from_monster) {
@@ -2191,89 +2180,6 @@ void sounds::sound(const sound_event& soundevent) {
     } else {
         map.flood_fill_sound(temp_se, temp_se.origin.z());
         map.m_sound_cache.attempted_non_batch_floodfills++;
-    }
-}
-
-static int get_signal_for_hordes(
-    const sound_event centr, const short ambient_vol, const short terrain_absorption,
-    const short alt_adjust) {
-    // Volume in dB. Signal for hordes in submaps
-    // Reduce volume by the ambient weather volume. Sounds quieter than this are effectively drowned
-    // out/ignored. However hordes themselves are noisy, taken at ~60 dB ( 60 dB for normal
-    // conversation ) Its not that the zombies cant technically hear noises quieter than this, its
-    // that the sound is not more interesting than any of the other noise assorted zombies are
-    // making. Most of cata is not nice flat plains. Urban enviornments and especially forests
-    // attenuate sound more effectively than a flat plain. volume in dB must be atleast 40 dB
-    // greater than the ambient noise (~40 dB is lost over 96 tiles (taken as 96m)) and we only want
-    // sounds that are louder so round up from 39.6 dB A min signal of 8 corresponds roughly to 96
-    // tiles (96m) The max signal of 26 corresponds roughly to 312 tiles (312m) (~50 dB are lost
-    // over 312 meters) Just take the 50 dB loss from 312 meters, 10 dB difference is perceived as
-    // twice as loud Subtract by terrain absorption as well.
-
-    const int vol = centr.volume - 50 - terrain_absorption - alt_adjust;
-
-    // Hordes can't hear lower than this due to loss of volume from distance.
-    // The ambient noise is either the volume of the hordes ambient zombie noises, or louder
-    // weather. Intended result is that hordes will have significantly reduced signal with loud
-    // ambient weather like a thunderstorm.
-
-    // Coefficient for volume reduction underground. Sound attenuation of soil/rock can be upwards
-    // of 100x and each vertical tile is roughly 3 to 5x the distance for a maximum of 500x if there
-    // is solid rock. This is a reduction to the energy of a pressure wave. We are dealing with
-    // decibels however, which is a relative logrithmic measure of a pressure wave and it is likely
-    // that there is not just solid rock in the way. Every time a pressure waves energy is doubled
-    // or halved, the dB value changes by 6. Reducing the energy by 256x per level results in a dB
-    // reduction of 42 per z level underground. This is handled by alt_adjust provided to the signal
-    // function.
-
-    // dB outgoing to the horde with reduction for ground adjustment
-    if (vol < ambient_vol) {
-        return 0;
-    }
-    // A rough ballpart for small arms fire is 150-160 dB at the shooters ear, usually ~2 feet from
-    // the muzzle of the firearm. The ambient noise for a horde would be however loud the horde
-    // itself is, or weather if louder. that puts us 90-100 dB above ambient at the shooter, 30-40
-    // dB above ambient 96 tiles away, 20-30 dB above 312 tiles away
-
-    // Loudness 96 was a signal of 8, and a loudness of 312 was a signal of 26
-    // An old loudness of 160 for 12 gauge 00 buck from a shotgun would have a signal would have a
-    // signal of 13.333 (160dB is about right for a 20" barrel 12 gauge, but most shotguns are
-    // 150-156 dB) Old 9mm pistol loudness was exactly 96 for JHP, for a signal of 8. IRL they
-    // produce just shy of 160 dB at the shooters ear, which would be ~13 signal? .50 BMG had a
-    // loudness of 402 at the lowest, and IRL out of a barret is ~170 dB 1m from the barrel (180 dB
-    // 1 ft from the barrel!) Explosions sorta cap out at 194 dB because of physics. They dont
-    // really get to have a sound wave until they are done being a supersonic shockwave.
-
-    // How humans perceive sound is wonky, dB differences below 3 are not really perceptible.
-    // Noticable differences in sound start at a difference of 5 dB, a sound is perceived as roughly
-    // 2x or 0.5x as loud around 10 dB difference, and about 4x or 1/4 as loud at around 20 dB
-    // difference. A 10 dB difference is important, so we do need to work in the 10 dB lost from 96m
-    // to 312m somehow. a 10 dB difference is effectively a 2x perceived loudness difference for the
-    // signal.
-    //
-    // Signal goes from 8 - 26, a range of 18. Effectively 12 tiles per signal point for the old
-    // noise logic
-    //
-    // Our minimum required dB is somewhere around 110 dB : 60 dB minimum ambient + 40 dB from
-    // distance + 10 dB to be twice as loud as ambient. If we take the general dB volume for max
-    // signal as 170 dB, gives us a range of 60 dB, or 3 signal per 10 dB ( 1 signal per ~3.3333 dB
-    // )
-    else {
-        // Grid size is 12 by default. Retained as a reference comment, sound does not decrease
-        // linearly const int hordes_sig_div = SEEX;
-        // Signal for hordes can't be lower that this if it pass min_vol_cap, 8 * 12 = 96
-        const int min_sig_cap = 8;
-        // Signal for hordes can't be higher that this, 26 * 12 = 312
-        const int max_sig_cap = 26;
-        // Lower the level - lower the sound
-        // Calculating horde hearing signal
-        int sig_power = 8 + std::ceil((static_cast<float>(vol) / 3.333));
-        // Capping minimum horde hearing signal
-        sig_power = std::max(sig_power, min_sig_cap);
-        // Capping extremely high signal to hordes
-        sig_power = std::min(sig_power, max_sig_cap);
-        add_msg(m_debug, "vol %i  vol_hordes %i sig_power %i ", centr.volume, vol, sig_power);
-        return sig_power;
     }
 }
 
@@ -2304,9 +2210,6 @@ void sounds::process_sounds() {
     // improvement to gameplay to be worth the processing power.
     const short wind_volume = (std::min(150, weather.windspeed));
 
-    // For use with horde signal terrain attenuation.
-    const season_type season = season_of_year(calendar::turn);
-
     auto& sound_instance_caches = sound_cache.sound_instances;
     auto& filtered_sounds = sound_cache.sound_list_filtered;
 
@@ -2314,7 +2217,6 @@ void sounds::process_sounds() {
     // quiet. Walls and rooves can effectively amplify the noise of rain and other similar weather.
     // Weather sound attenuation goes from 0-8, so just take sound attenuation *2 for added volume.
     const short INDOOR_AMBIENT = AMBIENT_VOLUME_ABOVEGROUND + dBspl_to_mdBspl(2 * weather_vol);
-    // We also use this as the base ambient to measure horde signals against.
     const short OUTDOOR_AMBIENT =
         AMBIENT_VOLUME_ABOVEGROUND + dBspl_to_mdBspl(wind_volume + weather_vol);
 
@@ -2333,33 +2235,7 @@ void sounds::process_sounds() {
         }
     };
 
-    // Store our ground level ambient in dB for the horde signal check incase there are alot of
-    // sounds.
-    const short ground_ambient_vol = mdBspl_to_dBspl(OUTDOOR_AMBIENT);
-    for (auto& sound : sound_instance_caches) {
-
-        // Mark all our sound_instance_caches as heard by monsters, easier to do here than reiterate
-        // later.
-        sound.heard_by_monsters = true;
-        // Sounds louder than 110dB are potentially valid for horde signal.
-        const auto& s_origin = sound.sound.origin;
-        // We assume that we dont have a direct line of sight so we actually check for floors and
-        // walls.
-        const auto surface_origin = tripoint_bub_ms(s_origin.x(), s_origin.y(), 0);
-        const auto alt_adjust = vol_z_adjust(s_origin, surface_origin, false, true);
-        if (((sound.sound.volume) - alt_adjust) >= 110) {
-            const auto abs_omt = project_to<coords::omt>(bub_to_abs(s_origin));
-            const short default_terrain_absorption =
-                terrain_sound_attenuation(abs_omt, season, true);
-
-            const int sig_power = get_signal_for_hordes(
-                sound.sound, ground_ambient_vol, default_terrain_absorption, alt_adjust);
-            if (sig_power > 0) {
-                get_overmapbuffer(get_avatar().get_dimension())
-                    .signal_hordes(project_to<coords::sm>(bub_to_abs(s_origin)), sig_power);
-            }
-        }
-    }
+    for (auto& sound : sound_instance_caches) { sound.heard_by_monsters = true; }
     // Make sure this is empty before we get going. If its not, it is pretty much garunteed that all
     // the entries will have jumbled iterators.
     if (!sound_cache.sound_list_filtered.empty()) {
@@ -2681,7 +2557,6 @@ void sounds::process_sounds_npc() {
     // quiet. Walls and rooves can effectively amplify the noise of rain and other similar weather.
     // Weather sound attenuation goes from 0-8, so just take sound attenuation *2 for added volume.
     const short INDOOR_AMBIENT = AMBIENT_VOLUME_ABOVEGROUND + dBspl_to_mdBspl(2 * weather_vol);
-    // We also use this as the base ambient to measure horde signals against.
     const short OUTDOOR_AMBIENT =
         AMBIENT_VOLUME_ABOVEGROUND + dBspl_to_mdBspl(wind_volume + weather_vol);
 

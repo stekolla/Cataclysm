@@ -159,7 +159,7 @@ auto with_cross_z_melee_cost(
     const int base_cost, const tripoint_bub_ms& source, const tripoint_bub_ms& target) -> int {
     if (std::abs(source.z() - target.z()) < 1) { return base_cost; }
 
-    const auto modifier = get_option<float>("CROSS_Z_LEVEL_MELEE_DIFFICULTY_MODIFIER");
+    constexpr auto modifier = 1.20f;
     return static_cast<int>(std::floor(base_cost * modifier));
 }
 

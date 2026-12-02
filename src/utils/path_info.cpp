@@ -81,7 +81,6 @@ auto PATH_INFO::fontconfig() -> std::string { return datadir_value + "raw/" + "f
 auto PATH_INFO::user_fontconfig() -> std::string { return config_dir_value + "fonts.json"; }
 auto PATH_INFO::fontdir() -> std::string { return datadir_value + "font/"; }
 auto PATH_INFO::user_fontdir() -> std::string { return user_dir_value + "font/"; }
-auto PATH_INFO::graveyarddir() -> std::string { return user_dir_value + "graveyard/"; }
 auto PATH_INFO::help() -> std::string { return datadir_value + "help/" + "texts.json"; }
 auto PATH_INFO::keybindingsdir() -> std::string { return datadir_value + "raw/keybindings/"; }
 auto PATH_INFO::main_menu_tips() -> std::string { return datadir_value + "raw/" + "tips.json"; }

@@ -13,6 +13,7 @@
 
 class JsonIn;
 class JsonOut;
+struct WORLDINFO;
 class JsonObject;
 
 class options_manager {
@@ -109,6 +110,7 @@ public:
         void setValue(const std::string& sSetIn);
         void setValue(float fSetIn);
         void setValue(int iSetIn);
+        void reset();
 
         template <typename T> T value_as() const;
 
@@ -197,9 +199,7 @@ public:
     void load();
     static void cache_balance_options();
     bool save();
-    std::string show(
-        bool ingame = false, bool world_options_only = false,
-        const std::function<bool()>& on_quit = nullptr);
+    void show(bool ingame = false, WORLDINFO* draft = nullptr);
 
     void add_value(const std::string& lvar, const std::string& lval, const translation& lvalname);
 

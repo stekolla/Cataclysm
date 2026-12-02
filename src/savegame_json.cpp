@@ -1985,7 +1985,6 @@ auto monster::load(
 
     data.read("udder_timer", udder_timer);
 
-    horde_attraction = static_cast<monster_horde_attraction>(data.get_int("horde_attraction", 0));
 
     data.read("inv", inv);
     data.read("corpse_components", corpse_components);
@@ -2093,9 +2092,6 @@ auto monster::store(JsonOut& json, bool include_local_state) const -> void {
 
     json.member("summon_time_limit", summon_time_limit);
 
-    if (horde_attraction > MHA_NULL && horde_attraction < NUM_MONSTER_HORDE_ATTRACTION) {
-        json.member("horde_attraction", horde_attraction);
-    }
     json.member("inv", inv);
     json.member("corpse_components", corpse_components);
 
@@ -4579,7 +4575,6 @@ void uistatedata::serialize(JsonOut& json) const {
     json.member("overmap_show_map_notes", overmap_show_map_notes);
     json.member("overmap_show_land_use_codes", overmap_show_land_use_codes);
     json.member("overmap_show_city_labels", overmap_show_city_labels);
-    json.member("overmap_show_hordes", overmap_show_hordes);
     json.member("overmap_show_forest_trails", overmap_show_forest_trails);
     json.member("overmap_highlighted_omts", overmap_highlighted_omts);
     json.member("vmenu_show_items", vmenu_show_items);
@@ -4637,7 +4632,6 @@ void uistatedata::deserialize(const JsonObject& jo) {
     jo.read("overmap_show_map_notes", overmap_show_map_notes);
     jo.read("overmap_show_land_use_codes", overmap_show_land_use_codes);
     jo.read("overmap_show_city_labels", overmap_show_city_labels);
-    jo.read("overmap_show_hordes", overmap_show_hordes);
     jo.read("overmap_show_forest_trails", overmap_show_forest_trails);
     jo.read("overmap_highlighted_omts", overmap_highlighted_omts);
     jo.read("hidden_recipes", hidden_recipes);

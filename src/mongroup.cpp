@@ -63,7 +63,8 @@ float mongroup::avg_speed() const {
         for (auto& it : monsters) { avg_speed += it.type->speed; }
         avg_speed /= monsters.size();
     }
-    return static_cast<float>(action_time_scale::scaled_overmap_horde_speed(avg_speed));
+    return avg_speed * static_cast<float>(action_time_scale::monster_action_factor())
+         / action_time_scale::factor_denominator;
 }
 
 const MonsterGroup& MonsterGroupManager::GetUpgradedMonsterGroup(const mongroup_id& group) {

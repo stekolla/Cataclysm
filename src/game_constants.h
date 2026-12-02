@@ -168,8 +168,6 @@ static constexpr int MELEE_STAT = 5;
 // Effective lower bound to combat skill levels when CQB bionic is active.
 static constexpr int BIO_CQB_LEVEL = 5;
 
-// Minimum size of a horde to show up on the minimap.
-static constexpr int HORDE_VISIBILITY_SIZE = 3;
 
 /**
  * Used to limit the random seed during noise calculation. A large value flattens the noise

@@ -23,8 +23,6 @@ private:
     // ASCII art that says "Cataclysm Dark Days Ahead"
     std::vector<std::string> mmenu_title;
     std::vector<std::string> vMenuItems;
-    std::vector<std::string> vWorldSubItems;
-    std::vector<char> vWorldHotkeys;
     std::vector<std::string> vSettingsSubItems;
     std::vector<std::vector<std::string>> vSettingsHotkeys;
     std::vector<std::vector<std::string>> vMenuHotkeys; // hotkeys for the vMenuItems
@@ -48,8 +46,6 @@ private:
     // start a game have a void return type.
     bool new_character_tab();
     auto load_character_tab() -> bool;
-    auto world_tab() -> void;
-    auto manage_world(const std::string& worldname) -> void;
 
     // These variables are shared between @opening_screen and the tab functions.
     // TODO: But this is an ugly short-term solution.

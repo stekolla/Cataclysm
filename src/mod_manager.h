@@ -173,7 +173,7 @@ public:
      * Save list of mods that are active in that world to
      * the world folder.
      */
-    void save_mods_list(WORLDINFO* world) const;
+    auto save_mods_list(const WORLDINFO& world) const -> bool;
     /**
      * Load list of mods that should be active in that
      * world.
@@ -192,7 +192,7 @@ private:
      * @returns path of a file in the world folder that contains
      * the list of mods that should be loaded for this world.
      */
-    static std::string get_mods_list_file(WORLDINFO* world);
+    static std::string get_mods_list_file(const WORLDINFO& world);
 
     /**
      * Add mods from given list to the pool.

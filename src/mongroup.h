@@ -100,7 +100,7 @@ struct mongroup {
     tripoint_abs_sm abs_pos; // position of the mongroup in absolute submap coordinates
     unsigned int radius = 1;
     unsigned int population = 1;
-    tripoint_abs_sm target; // location the horde is interested in.
+    tripoint_abs_sm target; // target for monsters spawning from the Nemesis group
     // TODO(cross-dim-alias): tripoint_abs_sm has no dimension field.  A nemesis
     // horde chasing a player who dimension-travels loses the dimension context of
     // the target.  Full fix requires attaching a dimension_id to the target or
@@ -108,19 +108,15 @@ struct mongroup {
     tripoint_abs_sm nemesis_target; // abs target for nemesis hordes
     int interest = 0;               // interest to target in percents
     bool dying = false;
-    bool horde = false;
+    bool horde = false; // Retained in the SQLite save schema.
     /** This property will be ignored if the vector is empty.
      *  Otherwise it will keep track of the individual monsters that
-     *  are contained in this horde, and the population property will
+     *  are contained in this group, and the population property will
      *  be ignored instead.
      */
     std::vector<monster> monsters;
 
-    /** There are two types of hordes: "city", who try to stick around cities
-     *  and return to them whenever possible.
-     *  And "roam", who roam around the map randomly, not taking care to return
-     *  anywhere.
-     */
+    /// Only "nemesis" affects gameplay. Older SQLite saves may contain other values.
     std::string horde_behaviour;
     bool diffuse = false; // group size ind. of dist. from center and radius invariant
     mongroup(
@@ -148,20 +144,7 @@ struct mongroup {
     void clear();
     auto set_target(const tripoint_abs_sm& p) -> void { target = p; }
     auto set_nemesis_target(const tripoint_abs_sm& p) -> void { nemesis_target = p; }
-    void wander(const overmap&);
-    void inc_interest(int inc) {
-        interest += inc;
-        if (interest > 100) { interest = 100; }
-    }
-    void dec_interest(int dec) {
-        interest -= dec;
-        if (interest < 15) { interest = 15; }
-    }
-    void set_interest(int set) {
-        if (set < 15) { set = 15; }
-        if (set > 100) { set = 100; }
-        interest = set;
-    }
+    auto is_nemesis() const -> bool { return horde_behaviour == "nemesis"; }
     float avg_speed() const;
 
     template <typename Archive> void io(Archive&);

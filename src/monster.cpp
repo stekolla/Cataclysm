@@ -370,7 +370,6 @@ monster::monster()
     upgrade_time = -1;
     last_updated = calendar::start_of_cataclysm;
     udder_timer = calendar::turn;
-    horde_attraction = MHA_NULL;
     aggro_character = true;
     set_anatomy(anatomy_id("default_anatomy"));
     set_body();
@@ -446,7 +445,6 @@ monster::monster(const monster& source)
     reproduces = source.reproduces;
     baby_timer = source.baby_timer;
     udder_timer = source.udder_timer;
-    horde_attraction = source.horde_attraction;
     path = source.path;
     effect_cache = source.effect_cache;
     summon_time_limit = source.summon_time_limit;
@@ -4025,31 +4023,6 @@ void monster::hear_sound(
         wander_to(tripoint_bub_ms(2 * bub_pos().x() - target_x, 2 * bub_pos().y() - target_y,
                                   2 * bub_pos().z() - source.origin.z()),
                   wander_turns);
-    }
-}
-
-monster_horde_attraction monster::get_horde_attraction() {
-    if (horde_attraction == MHA_NULL) {
-        horde_attraction = static_cast<monster_horde_attraction>(rng(1, 5));
-    }
-    return horde_attraction;
-}
-
-void monster::set_horde_attraction(monster_horde_attraction mha) { horde_attraction = mha; }
-
-bool monster::will_join_horde(int size) {
-    const monster_horde_attraction mha = get_horde_attraction();
-    if (mha == MHA_NEVER) {
-        return false;
-    } else if (mha == MHA_ALWAYS) {
-        return true;
-    } else if (!::get_player_map().is_outside(bub_pos())
-               && (mha == MHA_OUTDOORS || mha == MHA_OUTDOORS_AND_LARGE)) {
-        return false;
-    } else if (size < 3 && (mha == MHA_LARGE || mha == MHA_OUTDOORS_AND_LARGE)) {
-        return false;
-    } else {
-        return true;
     }
 }
 

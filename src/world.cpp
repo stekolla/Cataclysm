@@ -20,6 +20,7 @@
 #include "zlib.h"
 
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <chrono>
 #include <cstdint>
@@ -28,6 +29,7 @@
 #include <memory>
 #include <mutex>
 #include <sstream>
+#include <string_view>
 #include <thread>
 #include <unordered_map>
 #include <vector>
@@ -121,22 +123,61 @@ save_t save_t::from_base_path(const std::string& base_path) {
 
 std::string WORLDINFO::folder_path() const { return PATH_INFO::savedir() + world_name; }
 
-WORLDINFO::WORLDINFO() {
-    world_name = world_generator->get_next_valid_worldname();
-    WORLD_OPTIONS = get_options().get_world_defaults();
-    world_save_format = save_format::V2_COMPRESSED_SQLITE3;
+namespace {
 
-    world_saves.clear();
-    active_mod_order = world_generator->get_mod_manager().get_default_mods();
+struct difficulty_preset {
+    std::string_view id;
+    translation name;
+    translation description;
+    float population;
+    int health;
+    float loot;
+    float vehicle_damage;
+    float evolution_interval;
+};
+
+const auto difficulty_presets = std::array{
+    difficulty_preset{
+        "explorer", to_translation("Explorer"),
+        to_translation(
+            "Explore the world and its stories with fewer enemies, more accessible resources, and forgiving survival conditions."),
+        .50f, 75, 1.25f, .50f, 4.f},
+    difficulty_preset{
+        "survivor", to_translation("Survivor"),
+        to_translation(
+            "A balanced survival experience. Explore, scavenge, develop your character, and find your place in the world."),
+        1.f, 100, 1.f, 1.f, 2.f},
+    difficulty_preset{
+        "cataclysm", to_translation("Cataclysm"),
+        to_translation(
+            "A more hostile world with tougher enemies, scarcer resources, and increasing pressure to adapt."),
+        1.25f, 125, .75f, 1.50f, 1.50f},
+    difficulty_preset{
+        "extinction", to_translation("Extinction"),
+        to_translation(
+            "Survive overwhelming threats, severe resource scarcity, and a rapidly evolving hostile world."),
+        1.50f, 150, .50f, 2.50f, 1.f},
+};
+constexpr auto custom_difficulty = difficulty_presets.size();
+constexpr std::string_view custom_difficulty_id = "custom";
+
+template <typename WorldOptions, typename Visit>
+void visit_difficulty_options(WorldOptions& options, const difficulty_preset& preset, Visit visit) {
+    visit(options.at("SPAWN_DENSITY"), preset.population);
+    visit(options.at("MONSTER_RESILIENCE"), preset.health);
+    visit(options.at("ITEM_SPAWNRATE"), preset.loot);
+    visit(options.at("VEHICLE_DAMAGE"), preset.vehicle_damage);
+    visit(options.at("MONSTER_UPGRADE_FACTOR"), preset.evolution_interval);
 }
 
-void WORLDINFO::COPY_WORLD(const WORLDINFO* world_to_copy) {
-    world_name = world_to_copy->world_name + "_copy";
-    WORLD_OPTIONS = world_to_copy->WORLD_OPTIONS;
-    world_save_format = world_to_copy->world_save_format;
-    world_seed = world_to_copy->world_seed;
-    active_mod_order = world_to_copy->active_mod_order;
+auto find_difficulty(std::string_view id) -> std::size_t {
+    return std::ranges::find(difficulty_presets, id, &difficulty_preset::id)
+         - difficulty_presets.begin();
 }
+
+} // namespace
+
+WORLDINFO::WORLDINFO(): WORLD_OPTIONS(get_options().get_world_defaults()) {}
 
 void WORLDINFO::initialize_seed(const std::string& input) {
     if (input.empty()) {
@@ -144,6 +185,7 @@ void WORLDINFO::initialize_seed(const std::string& input) {
         return;
     }
 
+    seed_text = input;
     auto number = std::uint32_t{};
     const auto end = input.data() + input.size();
     const auto parsed = std::from_chars(input.data(), end, number);
@@ -158,6 +200,68 @@ void WORLDINFO::initialize_seed(const std::string& input) {
     world_seed = hash;
 }
 
+auto WORLDINFO::seed_label() const -> std::string {
+    if (!seed_text.empty()) { return seed_text; }
+    return world_seed ? std::to_string(*world_seed) : _("Unavailable");
+}
+
+auto WORLDINFO::effective_difficulty() const -> std::size_t {
+    if (saved_difficulty) { return *saved_difficulty; }
+    for (auto index = std::size_t{0}; index < difficulty_presets.size(); ++index) {
+        auto matches = true;
+        visit_difficulty_options(
+            WORLD_OPTIONS, difficulty_presets[index],
+            [&]<typename T>(const options_manager::cOpt& option, T expected) {
+                matches = matches && option.value_as<T>() == expected;
+            });
+        if (matches) { return index; }
+    }
+    return custom_difficulty;
+}
+
+auto WORLDINFO::difficulty_id() const -> std::string {
+    const auto index = effective_difficulty();
+    return std::string(
+        index == custom_difficulty ? custom_difficulty_id : difficulty_presets[index].id);
+}
+
+auto WORLDINFO::difficulty_name() const -> std::string {
+    const auto index = effective_difficulty();
+    return index == custom_difficulty ? _("Custom") : difficulty_presets[index].name.translated();
+}
+
+auto WORLDINFO::difficulty_description() const -> std::string {
+    const auto index = effective_difficulty();
+    if (index != custom_difficulty) { return difficulty_presets[index].description.translated(); }
+    return string_format(
+        _("Based on %s, with customized difficulty settings."),
+        difficulty_presets[difficulty_basis].name.translated());
+}
+
+auto WORLDINFO::matches_difficulty() const -> bool {
+    return effective_difficulty() != custom_difficulty;
+}
+
+void WORLDINFO::apply_difficulty() {
+    saved_difficulty.reset();
+    visit_difficulty_options(
+        WORLD_OPTIONS, difficulty_presets[difficulty_basis],
+        [](auto& option, auto value) { option.setValue(value); });
+}
+
+void WORLDINFO::cycle_difficulty(int direction) {
+    const auto count = static_cast<int>(difficulty_presets.size());
+    const auto effective = effective_difficulty();
+    const auto current = effective == custom_difficulty ? difficulty_basis : effective;
+    difficulty_basis = (static_cast<int>(current) + direction + count) % count;
+    apply_difficulty();
+}
+
+void WORLDINFO::reset_advanced_settings() {
+    for (auto& [id, option] : WORLD_OPTIONS) { option.reset(); }
+    apply_difficulty();
+}
+
 bool WORLDINFO::save_exists(const save_t& name) const {
     return std::ranges::contains(world_saves, name);
 }
@@ -168,6 +272,9 @@ void WORLDINFO::add_save(const save_t& name) {
 
 void WORLDINFO::load_options(JsonIn& jsin) {
     world_seed.reset();
+    seed_text.clear();
+    saved_difficulty.reset();
+    difficulty_basis = find_difficulty("survivor");
     auto& opts = get_options();
 
     jsin.start_array();
@@ -186,35 +293,29 @@ void WORLDINFO::load_options(JsonIn& jsin) {
             world_seed = number;
             continue;
         }
+        if (stored_name == "WORLD_SEED_TEXT") {
+            seed_text = jo.get_string("value");
+            continue;
+        }
+        if (stored_name == "DIFFICULTY" || stored_name == "DIFFICULTY_BASIS") {
+            const auto id = jo.get_string("value");
+            const auto index = find_difficulty(id);
+            if (stored_name == "DIFFICULTY_BASIS" && index != custom_difficulty) {
+                difficulty_basis = index;
+            } else if (stored_name == "DIFFICULTY"
+                       && (index != custom_difficulty || id == custom_difficulty_id)) {
+                saved_difficulty = index;
+            } else {
+                jo.throw_error("unknown difficulty", "value");
+            }
+            continue;
+        }
         const std::string name = opts.migrateOptionName(stored_name);
         const std::string value =
             opts.migrateOptionValue(jo.get_string("name"), jo.get_string("value"));
 
         if (opts.has_option(name) && opts.get_option(name).getPage() == "world_default") {
             WORLD_OPTIONS[name].setValue(value);
-        }
-    }
-}
-
-void WORLDINFO::load_legacy_options(std::istream& fin) {
-    auto& opts = get_options();
-
-    // load legacy txt
-    std::string sLine;
-    while (!fin.eof()) {
-        getline(fin, sLine);
-        if (!sLine.empty() && sLine[0] != '#' && std::count(sLine.begin(), sLine.end(), ' ') == 1) {
-            size_t ipos = sLine.find(' ');
-            // make sure that the option being loaded is part of the world_default page in OPTIONS
-            // In 0.C some lines consisted of a space and nothing else
-            const std::string name = opts.migrateOptionName(sLine.substr(0, ipos));
-            const std::string value = opts.migrateOptionValue(
-                sLine.substr(0, ipos), sLine.substr(ipos + 1, sLine.length()));
-
-            if (ipos != 0 && opts.has_option(name)
-                && opts.get_option(name).getPage() == "world_default") {
-                WORLD_OPTIONS[name].setValue(value);
-            }
         }
     }
 }
@@ -227,14 +328,14 @@ bool WORLDINFO::load_options() {
     return read_from_file_json(path, [&](JsonIn& jsin) { load_options(jsin); }, true);
 }
 
-bool WORLDINFO::save(const bool is_conversion) const {
+bool WORLDINFO::save() const {
     if (!assure_dir_exist(folder_path())) {
         DebugLog(DL::Error, DC::Main)
             << "Unable to create or open world[" << world_name << "] directory for saving";
         return false;
     }
 
-    if (!is_conversion) {
+    {
         const auto savefile = folder_path() + "/" + PATH_INFO::worldoptions();
         const bool saved = write_to_file(
             savefile,
@@ -242,12 +343,16 @@ bool WORLDINFO::save(const bool is_conversion) const {
                 JsonOut jout(fout);
 
                 jout.start_array();
-                if (world_seed) {
+                const auto metadata = [&](const std::string& name, const std::string& value) {
                     jout.start_object();
-                    jout.member("name", "WORLD_SEED");
-                    jout.member("value", std::to_string(*world_seed));
+                    jout.member("name", name);
+                    jout.member("value", value);
                     jout.end_object();
-                }
+                };
+                if (world_seed) { metadata("WORLD_SEED", std::to_string(*world_seed)); }
+                if (!seed_text.empty()) { metadata("WORLD_SEED_TEXT", seed_text); }
+                metadata("DIFFICULTY", difficulty_id());
+                metadata("DIFFICULTY_BASIS", std::string(difficulty_presets[difficulty_basis].id));
 
                 for (auto& elem : WORLD_OPTIONS) {
                     // Skip hidden option because it is set by mod and should not be saved
@@ -269,14 +374,9 @@ bool WORLDINFO::save(const bool is_conversion) const {
         if (!saved) { return false; }
     }
 
-    world_generator->get_mod_manager().save_mods_list(const_cast<WORLDINFO*>(this));
+    if (!world_generator->get_mod_manager().save_mods_list(*this)) { return false; }
 
-    // If the world is a V2 world and there's no SQLite3 file yet, create a blank one.
-    // We infer that the world is V2 if there's a map.sqlite3 file in the world directory.
-    // When a world is freshly created, we need to create a file here to remember the users'
-    // choice of world save format.
-    if (world_save_format == save_format::V2_COMPRESSED_SQLITE3
-        && !file_exist(folder_path() + "/map.sqlite3")) {
+    if (!file_exist(folder_path() + "/map.sqlite3")) {
         auto* db = open_db(folder_path() + "/map.sqlite3");
         sqlite3_close(db);
     }
@@ -656,14 +756,7 @@ world::world(WORLDINFO* info): info(info), save_tx_start_ts(0) {
                        << info->folder_path();
     }
 
-    if (info->world_save_format == save_format::V2_COMPRESSED_SQLITE3) {
-        map_db = std::make_unique<sqlite_map_db>(info->folder_path() + "/map.sqlite3");
-    } else {
-        if (!assure_dir_exist("/maps")) {
-            dbg(DL::Error) << "Unable to create or open world directory structure: "
-                           << info->folder_path();
-        }
-    }
+    map_db = std::make_unique<sqlite_map_db>(info->folder_path() + "/map.sqlite3");
 }
 
 world::~world() {
@@ -693,7 +786,7 @@ void world::start_save_tx() {
             .count();
 
     try {
-        if (map_db) { map_db->begin_transaction(); }
+        map_db->begin_transaction();
         if (save_db) { exec_sql(save_db, "BEGIN TRANSACTION"); }
     } catch (...) {
         rollback_save_tx();
@@ -708,7 +801,7 @@ int64_t world::commit_save_tx() {
     }
 
     try {
-        if (map_db) { map_db->commit_transaction(); }
+        map_db->commit_transaction();
         if (save_db) { exec_sql(save_db, "COMMIT"); }
     } catch (...) {
         // A database already committed is durable; roll back the remaining transaction and
@@ -731,7 +824,7 @@ int64_t world::commit_save_tx() {
 
 auto world::rollback_save_tx() -> void {
     if (!is_save_tx_active()) { return; }
-    if (map_db) { map_db->rollback_transaction(); }
+    map_db->rollback_transaction();
     if (save_db && !sqlite3_get_autocommit(save_db)) { exec_sql(save_db, "ROLLBACK"); }
     MAPBUFFER_REGISTRY.for_each([](const dimension_id& /*dim*/, mapbuffer& buffer) {
         buffer.finish_save_tx(false);
@@ -784,100 +877,46 @@ static std::string get_mm_filename(const std::string& dim_id, const tripoint_abs
 
 bool world::read_map_omt(
     const std::string& dim_id, const tripoint_abs_omt& omt_addr, file_read_json_fn reader) const {
-    const std::string dirname = get_omt_dirname(dim_id, omt_addr);
-    std::string omt_path = dirname + "/" + get_omt_filename(omt_addr);
-
-    if (info->world_save_format == save_format::V2_COMPRESSED_SQLITE3) {
-        return map_db->read_json(omt_path, reader, true);
-    } else {
-        if (!file_exist(omt_path)) {
-            // Fix for old saves where the path was generated using std::stringstream,
-            // which may insert locale-specific thousands separators.
-            std::ostringstream buf;
-            buf << dirname << "/" << omt_addr.x() << "." << omt_addr.y() << "." << omt_addr.z()
-                << ".map";
-            if (file_exist(buf.str())) { omt_path = buf.str(); }
-        }
-        return read_from_file_json(omt_path, reader, true);
-    }
+    const auto path = get_omt_dirname(dim_id, omt_addr) + "/" + get_omt_filename(omt_addr);
+    return map_db->read_json(path, reader, true);
 }
 
 bool world::write_map_omt(
     const std::string& dim_id, const tripoint_abs_omt& omt_addr, file_write_fn writer) const {
-    const std::string dirname = get_omt_dirname(dim_id, omt_addr);
-    const std::string omt_path = dirname + "/" + get_omt_filename(omt_addr);
-
-    if (info->world_save_format == save_format::V2_COMPRESSED_SQLITE3) {
-        map_db->write(omt_path, writer);
-        return true;
-    } else {
-        assure_dir_exist(dirname);
-        return write_to_file(omt_path, writer);
-    }
+    const auto path = get_omt_dirname(dim_id, omt_addr) + "/" + get_omt_filename(omt_addr);
+    map_db->write(path, writer);
+    return true;
 }
 
 bool world::overmap_exists(const std::string& dim_id, const point_abs_om& p) const {
-    const auto fname = get_overmap_terrain_filename(dim_id, p);
-    if (info->world_save_format == save_format::V2_COMPRESSED_SQLITE3) {
-        return map_db->exists(fname);
-    } else {
-        return file_exist(fname);
-    }
+    return map_db->exists(get_overmap_terrain_filename(dim_id, p));
 }
 
 bool world::read_overmap(
     const std::string& dim_id, const point_abs_om& p, file_read_fn reader) const {
-    const auto fname = get_overmap_terrain_filename(dim_id, p);
-    if (info->world_save_format == save_format::V2_COMPRESSED_SQLITE3) {
-        return map_db->read(fname, reader, true);
-    } else {
-        return read_from_file(fname, reader, true);
-    }
+    return map_db->read(get_overmap_terrain_filename(dim_id, p), reader, true);
 }
 
 bool world::read_overmap_player_visibility(
     const std::string& dim_id, const point_abs_om& p, file_read_fn reader) {
-    const auto fname = get_overmap_player_filename(dim_id, p);
-    if (info->world_save_format == save_format::V2_COMPRESSED_SQLITE3) {
-        sqlite3* playerdb = get_player_db();
-        return read_from_db(playerdb, fname, reader, true);
-    } else {
-        return read_from_player_file(fname, reader, true);
-    }
+    return read_from_db(get_player_db(), get_overmap_player_filename(dim_id, p), reader, true);
 }
 
 bool world::write_overmap(
     const std::string& dim_id, const point_abs_om& p, file_write_fn writer) const {
-    const auto fname = get_overmap_terrain_filename(dim_id, p);
-    if (info->world_save_format == save_format::V2_COMPRESSED_SQLITE3) {
-        map_db->write(fname, writer);
-        return true;
-    } else {
-        return write_to_file(fname, writer);
-    }
+    map_db->write(get_overmap_terrain_filename(dim_id, p), writer);
+    return true;
 }
 
 bool world::write_overmap_player_visibility(
     const std::string& dim_id, const point_abs_om& p, file_write_fn writer) {
-    const auto fname = get_overmap_player_filename(dim_id, p);
-    if (info->world_save_format == save_format::V2_COMPRESSED_SQLITE3) {
-        sqlite3* playerdb = get_player_db();
-        write_to_db(playerdb, fname, writer);
-        return true;
-    } else {
-        return write_to_player_file(fname, writer);
-    }
+    write_to_db(get_player_db(), get_overmap_player_filename(dim_id, p), writer);
+    return true;
 }
 
 bool world::read_player_mm_omt(
     const std::string& dim_id, const tripoint_abs_mmr& p, file_read_json_fn reader) {
-    const auto fname = get_mm_filename(dim_id, p);
-    if (info->world_save_format == save_format::V2_COMPRESSED_SQLITE3) {
-        sqlite3* playerdb = get_player_db();
-        return read_from_db_json(playerdb, fname, reader, true);
-    } else {
-        return read_from_player_file_json(".mm1/" + fname, reader, true);
-    }
+    return read_from_db_json(get_player_db(), get_mm_filename(dim_id, p), reader, true);
 }
 
 // Legacy overloads — do not call from background threads.
@@ -940,18 +979,8 @@ bool world::read_player_mm_omt(const tripoint_abs_mmr& p, file_read_json_fn read
 
 bool world::write_player_mm_omt(
     const std::string& dim_id, const tripoint_abs_mmr& p, file_write_fn writer) {
-    const auto fname = get_mm_filename(dim_id, p);
-    if (info->world_save_format == save_format::V2_COMPRESSED_SQLITE3) {
-        sqlite3* playerdb = get_player_db();
-        write_to_db(playerdb, fname, writer);
-        return true;
-    } else {
-        const std::string mm_dir = get_player_path() + ".mm1/" + dim_prefix_path(dim_id);
-        assure_dir_exist(mm_dir);
-        const std::string descr =
-            string_format(_("memory map region for (%d,%d,%d)"), p.x(), p.y(), p.z());
-        return write_to_player_file(".mm1/" + fname, writer, descr.c_str());
-    }
+    write_to_db(get_player_db(), get_mm_filename(dim_id, p), writer);
+    return true;
 }
 
 bool world::write_player_mm_omt(const tripoint_abs_mmr& p, file_write_fn writer) {
@@ -1067,25 +1096,16 @@ auto world::has_dimension_data(const std::string& dim_id) -> bool {
 
     const auto player_paths = get_player_paths();
     const auto current_player_path = get_player_path();
-    if (info->world_save_format == save_format::V2_COMPRESSED_SQLITE3) {
-        const auto has_player_data =
-            std::ranges::any_of(player_paths, [&](const std::string& path) {
-                const auto db_path = info->folder_path() + "/" + path + ".sqlite3";
-                if (!::file_exist(db_path)) { return false; }
-                if (path == current_player_path) {
-                    return file_prefix_exists_in_db(get_player_db(), dim_prefix);
-                }
-                auto db = std::unique_ptr<
-                    sqlite3, decltype(&sqlite3_close)>(open_read_db(db_path), &sqlite3_close);
-                return file_prefix_exists_in_db(db.get(), dim_prefix);
-            });
-        return map_db->exists_prefix(dim_prefix) || has_player_data;
-    }
-
-    return ::dir_exist(info->folder_path() + "/" + dim_prefix)
+    return map_db->exists_prefix(dim_prefix)
         || std::ranges::any_of(player_paths, [&](const std::string& path) {
-               return ::dir_exist(info->folder_path() + "/" + path + dim_prefix)
-                   || ::dir_exist(info->folder_path() + "/" + path + ".mm1/" + dim_prefix);
+               const auto db_path = info->folder_path() + "/" + path + ".sqlite3";
+               if (!::file_exist(db_path)) { return false; }
+               if (path == current_player_path) {
+                   return file_prefix_exists_in_db(get_player_db(), dim_prefix);
+               }
+               auto db = std::unique_ptr<
+                   sqlite3, decltype(&sqlite3_close)>(open_read_db(db_path), &sqlite3_close);
+               return file_prefix_exists_in_db(db.get(), dim_prefix);
            });
 }
 
@@ -1095,137 +1115,19 @@ auto world::delete_dimension_data(const std::string& dim_id) -> bool {
     const auto dim_prefix = dim_prefix_path(dim_id);
     const auto player_paths = get_player_paths();
     const auto current_player_path = get_player_path();
-    auto success = true;
-    if (info->world_save_format == save_format::V2_COMPRESSED_SQLITE3) {
-        map_db->delete_prefix(dim_prefix);
-        std::ranges::for_each(player_paths, [&](const std::string& path) {
-            const auto db_path = info->folder_path() + "/" + path + ".sqlite3";
-            if (!::file_exist(db_path)) { return; }
-            if (path == current_player_path) {
-                delete_from_db_by_prefix(get_player_db(), dim_prefix);
-                return;
-            }
-            auto db = std::unique_ptr<
-                sqlite3, decltype(&sqlite3_close)>(open_db(db_path), &sqlite3_close);
-            delete_from_db_by_prefix(db.get(), dim_prefix);
-        });
-    } else {
-        success = remove_tree(info->folder_path() + "/" + dim_prefix) && success;
-        std::ranges::for_each(player_paths, [&](const std::string& path) {
-            success = remove_tree(info->folder_path() + "/" + path + dim_prefix) && success;
-            success =
-                remove_tree(info->folder_path() + "/" + path + ".mm1/" + dim_prefix) && success;
-        });
-    }
+    map_db->delete_prefix(dim_prefix);
+    std::ranges::for_each(player_paths, [&](const std::string& path) {
+        const auto db_path = info->folder_path() + "/" + path + ".sqlite3";
+        if (!::file_exist(db_path)) { return; }
+        if (path == current_player_path) {
+            delete_from_db_by_prefix(get_player_db(), dim_prefix);
+            return;
+        }
+        auto db =
+            std::unique_ptr<sqlite3, decltype(&sqlite3_close)>(open_db(db_path), &sqlite3_close);
+        delete_from_db_by_prefix(db.get(), dim_prefix);
+    });
 
     const auto dimension_data_path = info->folder_path() + "/dimension_data_" + dim_id + ".gsav";
-    if (::file_exist(dimension_data_path)) {
-        success = remove_file(dimension_data_path) && success;
-    }
-    return success;
-}
-
-static void replaceBackslashes(std::string& input) {
-    std::size_t pos = 0;
-    while ((pos = input.find('\\', pos)) != std::string::npos) {
-        input.replace(pos, 1, "/");
-        pos++; // Move past the replaced character
-    }
-}
-
-/**
- * Save Conversion
- */
-void world::convert_from_v1(const std::unique_ptr<WORLDINFO>& old_world) {
-    dbg(DL::Info) << "Converting world '" << info->world_name << "' from v1 to v2 format";
-
-    // The map database should already be loaded via the constructor.
-    // The save database(s) will need to be created separately here.
-    // Transactions are mostly being used for performance reasons rather than consistency.
-    map_db->begin_transaction();
-
-    // Keep track of the last used save DB
-    sqlite3* last_save_db = nullptr;
-    std::string last_save_id;
-
-    // Begin copying files to the new world folder.
-    // This method is BFS, so we'll need to run two passes to keep player-specific
-    // files together.
-    auto old_world_path = old_world->folder_path() + "/";
-    auto root_paths = get_files_from_path("", old_world->folder_path(), false, true);
-    for (auto& file_path : root_paths) {
-        // Remove the old world path prefix from the file path
-        std::string part = file_path.substr(old_world_path.size());
-        replaceBackslashes(part);
-
-        // Migrate contents of the maps/ directory into the map database
-        if (part == "maps") {
-            // Recurse down the directory tree and migrate files into sqlite.
-            auto subpaths = get_files_from_path("", file_path, true, true);
-            for (auto& subpath : subpaths) {
-                std::string map_path = "maps/" + subpath.substr(file_path.size() + 1);
-                replaceBackslashes(map_path);
-                if (!map_path.ends_with(".map")) { continue; }
-                ::read_from_file(subpath, [&](std::istream& fin) {
-                    map_db->write(map_path, [&](std::ostream& fout) { fout << fin.rdbuf(); });
-                });
-            }
-            continue;
-        }
-
-        // Migrate o.* files into the map database
-        if (part.starts_with("o.")) {
-            ::read_from_file(file_path, [&](std::istream& fin) {
-                map_db->write(part, [&](std::ostream& fout) { fout << fin.rdbuf(); });
-            });
-            continue;
-        }
-
-        // Handle player-specific prefixed files
-        if (part.find(".seen.") != std::string::npos || part.find(".mm1") != std::string::npos) {
-            auto save_id = part.substr(0, part.find('.'));
-            if (save_id != last_save_id) {
-                if (last_save_db) {
-                    sqlite3_exec(last_save_db, "COMMIT", NULL, NULL, NULL);
-                    sqlite3_close(last_save_db);
-                }
-                last_save_db = open_db(info->folder_path() + "/" + save_id + ".sqlite3");
-                last_save_id = save_id;
-                sqlite3_exec(last_save_db, "BEGIN TRANSACTION", NULL, NULL, NULL);
-            }
-
-            if (part.find(".seen.") != std::string::npos) {
-                ::read_from_file(file_path, [&](std::istream& fin) {
-                    write_to_db(last_save_db, part.substr(save_id.size()), [&](std::ostream& fout) {
-                        fout << fin.rdbuf();
-                    });
-                });
-            } else {
-                // Recurse down the directory tree and migrate files into sqlite.
-                auto subpaths = get_files_from_path("", file_path, true, true);
-                for (auto& subpath : subpaths) {
-                    std::string map_path = subpath.substr(file_path.size() + 1);
-                    replaceBackslashes(map_path);
-                    if (map_path.ends_with('/')) { continue; }
-                    ::read_from_file(subpath, [&](std::istream& fin) {
-                        write_to_db(last_save_db, map_path, [&](std::ostream& fout) {
-                            fout << fin.rdbuf();
-                        });
-                    });
-                }
-            }
-
-            continue;
-        }
-
-        // Copy all other files as-is
-        if (!part.ends_with("/")) { copy_file(file_path, info->folder_path() + "/" + part); }
-    }
-
-    if (last_save_db) {
-        sqlite3_exec(last_save_db, "COMMIT", NULL, NULL, NULL);
-        sqlite3_close(last_save_db);
-    }
-
-    map_db->commit_transaction();
+    return !::file_exist(dimension_data_path) || remove_file(dimension_data_path);
 }

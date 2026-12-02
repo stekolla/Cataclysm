@@ -13,6 +13,7 @@
 #include "filesystem.h"
 #include "fstream_utils.h"
 #include "game.h"
+#include "game/active_world.h"
 #include "game_info.h"
 #include "get_version.h"
 #include "help.h"
@@ -49,6 +50,7 @@
 #include <exception>
 #include <functional>
 #include <istream>
+#include <map>
 #include <memory>
 #include <optional>
 enum class main_menu_opts : int { NEWCHAR = 0, LOADCHAR, SETTINGS, HELP, QUIT };
@@ -370,16 +372,6 @@ void main_menu::init_strings() {
     vMenuHotkeys.clear();
     for (const std::string& item : vMenuItems) { vMenuHotkeys.push_back(get_hotkeys(item)); }
 
-    vWorldSubItems.clear();
-    vWorldSubItems.emplace_back(pgettext("Main Menu|World", "Show World Mods"));
-    vWorldSubItems.emplace_back(pgettext("Main Menu|World", "Copy World Settings"));
-    vWorldSubItems.emplace_back(pgettext("Main Menu|World", "Reset World"));
-    vWorldSubItems.emplace_back(pgettext("Main Menu|World", "Delete World"));
-    vWorldSubItems.emplace_back(pgettext("Main Menu|World", "Convert to V2 Save Format"));
-    vWorldSubItems.emplace_back(pgettext("Main Menu|World", "<= Return"));
-
-    vWorldHotkeys = {'m', 's', 'r', 'd', 'f', 'q'};
-
     vSettingsSubItems.clear();
     vSettingsSubItems.emplace_back(pgettext("Main Menu|Settings", "<O|o>ptions"));
     vSettingsSubItems.emplace_back(pgettext("Main Menu|Settings", "Ke<y|Y>bindings"));
@@ -387,7 +379,6 @@ void main_menu::init_strings() {
     vSettingsSubItems.emplace_back(pgettext("Main Menu|Settings", "Sa<f|F>emode"));
     vSettingsSubItems.emplace_back(pgettext("Main Menu|Settings", "<D|d>istractions"));
     vSettingsSubItems.emplace_back(pgettext("Main Menu|Settings", "Colo<r|R>s"));
-    vSettingsSubItems.emplace_back(pgettext("Main Menu|Settings", "<W|w>orld"));
 
     vSettingsHotkeys.clear();
     for (const std::string& item : vSettingsSubItems) {
@@ -405,7 +396,6 @@ bool main_menu::opening_screen() {
     // Play title music, whoo!
     play_music("title");
 
-    world_generator->set_active_world(nullptr);
     world_generator->init();
 
     get_help().load();
@@ -582,8 +572,6 @@ bool main_menu::opening_screen() {
                         get_distraction_manager().show();
                     } else if (sel2 == 5) {
                         all_colors.show_gui();
-                    } else if (sel2 == 6) {
-                        world_tab();
                     }
                     break;
                 case main_menu_opts::LOADCHAR:
@@ -605,31 +593,35 @@ bool main_menu::opening_screen() {
 }
 
 bool main_menu::new_character_tab() {
-    auto& pc = get_avatar();
-    on_out_of_scope cleanup([&pc]() {
-        pc = avatar();
-        world_generator->set_active_world(nullptr);
+    auto* world = world_generator->make_new_world();
+    if (world == nullptr) { return false; }
+    const auto world_name = world->world_name;
+    const auto last_world = world_generator->last_world_name;
+    const auto last_character = world_generator->last_character_name;
+    on_out_of_scope cleanup([&]() {
+        if (get_active_world()) { g->discard_game_session(); }
+        if (!world_generator->delete_world(world_name)) {
+            popup(_("Could not remove the incomplete saved game."));
+        }
+        if (world_generator->last_world_name == world_name) {
+            world_generator->last_world_name = last_world;
+            world_generator->last_character_name = last_character;
+            world_generator->save_last_world_info();
+        }
+        browser_storage::flush_with_feedback();
     });
 
-    auto* world = world_generator->pick_world();
-    if (world == nullptr) { return false; }
-    world_generator->set_active_world(world);
     try {
+        world_generator->set_active_world(world);
         g->setup();
+        if (!get_avatar().create() || !g->start_game()) { return false; }
+        if (!world->save() || !g->save(false)) {
+            popup(_("Could not create the starting save. No new game was started."));
+            return false;
+        }
     } catch (const std::exception& err) {
-        debugmsg("Error: %s", err.what());
+        popup(_("Could not start the new game: %s"), err.what());
         return false;
-    }
-
-    if (!pc.create()) {
-        MAPBUFFER.clear();
-        get_primary_overmapbuffer().clear();
-        return false;
-    }
-
-    if (!g->start_game()) { return false; }
-    if (!g->save(false)) {
-        popup(_("Could not create a starting save. Save manually to create a reload point."));
     }
     cleanup.cancel();
     return true;
@@ -642,6 +634,8 @@ auto main_menu::load_character_tab() -> bool {
         WORLDINFO* world;
         save_t save;
         std::string character_name;
+        std::string label;
+        int copy_number = 0;
     };
 
     auto saves = std::vector<continue_entry>{};
@@ -650,7 +644,14 @@ auto main_menu::load_character_tab() -> bool {
         for (const auto& save : world->world_saves) {
             const auto name = save.decoded_name();
             if (!MAP_SHARING::isSharing() || name == MAP_SHARING::getUsername()) {
-                saves.push_back({.world = world, .save = save, .character_name = name});
+                //~ Character name, original world seed, and difficulty.
+                auto label = string_format(
+                    _("%1$s (%2$s | %3$s)"), name, world->seed_label(), world->difficulty_name());
+                saves.push_back(
+                    {.world = world,
+                     .save = save,
+                     .character_name = name,
+                     .label = std::move(label)});
             }
         }
     }
@@ -667,136 +668,118 @@ auto main_menu::load_character_tab() -> bool {
                  : lhs.character_name < rhs.character_name;
     });
 
-    auto mmenu = uilist(_("Continue as which character?"), {});
-    mmenu.border_color = c_light_gray;
-    mmenu.hotkey_color = c_yellow;
-    auto cb = sound_on_move_uilist_callback(this);
-    mmenu.callback = &cb;
-    auto index = 0;
-    for (const auto& entry : saves) {
+    auto label_counts = std::map<std::string, int>{};
+    auto label_ordinals = std::map<std::string, int>{};
+    for (const auto& entry : saves) { ++label_counts[entry.label]; }
+    for (auto& entry : saves) {
+        if (label_counts[entry.label] > 1) {
+            entry.copy_number = ++label_ordinals[entry.label];
+            entry.label = string_format(_("%1$s [Save %2$d]"), entry.label, entry.copy_number);
+        }
+    }
+
+    auto selected = 0;
+    for (auto index = 0; index < static_cast<int>(saves.size()); ++index) {
+        const auto& entry = saves[index];
         if (entry.world->world_name == world_generator->last_world_name
             && entry.character_name == world_generator->last_character_name) {
-            mmenu.selected = index;
+            selected = index;
+            break;
         }
-        //~ %1$s is the character name, %2$s is the world name.
-        mmenu.entries.emplace_back(
-            index++, true, MENU_AUTOASSIGN,
-            string_format(_("%1$s (%2$s)"), entry.character_name, entry.world->world_name));
     }
-    mmenu.entries.emplace_back(index, true, 'q', _("<= Return"));
-    mmenu.query();
-    const auto selected = mmenu.ret;
-    if (selected < 0 || static_cast<size_t>(selected) >= saves.size()) { return false; }
+    while (!saves.empty()) {
+        auto mmenu = uilist(_("Continue Game"), {});
+        mmenu.input_category = "CONTINUE_SAVES";
+        mmenu.additional_actions = {{"SAVE_INFO", translation()}, {"DELETE_SAVE", translation()}};
+        mmenu.allow_additional = true;
+        const auto save_keys = input_context("CONTINUE_SAVES");
+        mmenu.text = string_format(
+            _("[%s] Continue  [%s] Game information  [%s] Delete saved game  [%s] Back"),
+            save_keys.get_desc("CONFIRM", 1), save_keys.get_desc("SAVE_INFO", 1),
+            save_keys.get_desc("DELETE_SAVE", 1), save_keys.get_desc("QUIT", 1));
+        mmenu.border_color = c_light_gray;
+        mmenu.hotkey_color = c_yellow;
+        auto cb = sound_on_move_uilist_callback(this);
+        mmenu.callback = &cb;
+        mmenu.selected = selected;
+        auto index = 0;
+        for (const auto& entry : saves) {
+            mmenu.entries.emplace_back(index++, true, 0, entry.label);
+        }
+        mmenu.entries.emplace_back(index, true, 0, _("<= Return"));
+        const auto saves_ui = mmenu.create_or_get_ui_adaptor();
+        do {
+            mmenu.query(false);
+        } while (mmenu.ret == UILIST_WAIT_INPUT && mmenu.ret_act != "HELP_KEYBINDINGS");
+        if (mmenu.ret_act == "HELP_KEYBINDINGS") {
+            selected = mmenu.selected;
+            continue;
+        }
+        if (mmenu.ret >= 0 && mmenu.ret < index) {
+            selected = mmenu.ret;
+            break;
+        }
+        if (mmenu.ret != UILIST_ADDITIONAL) { return false; }
+        selected = mmenu.selected;
+        if (selected < 0 || selected >= index) {
+            selected = index;
+            continue;
+        }
+        const auto& entry = saves[selected];
+        auto details = string_format(
+            _("Character: %s\nWorld seed: %s\nDifficulty: %s"), entry.character_name,
+            entry.world->seed_label(), entry.world->difficulty_name());
+        if (entry.copy_number > 0) { details += string_format(_("\nSave %d"), entry.copy_number); }
+        if (mmenu.ret_act == "SAVE_INFO") {
+            popup("%s", details);
+        } else if (query_yn(_("Delete this saved game permanently?\n\n%s"), details)) {
+            const auto was_last =
+                entry.world->world_name == world_generator->last_world_name
+                && entry.character_name == world_generator->last_character_name;
+            if (!world_generator->delete_save(*entry.world, entry.save)) {
+                popup(_("Could not delete the saved game."));
+                continue;
+            }
+            saves.erase(saves.begin() + selected);
+            if (was_last) {
+                world_generator->last_world_name.clear();
+                world_generator->last_character_name.clear();
+                world_generator->save_last_world_info();
+            }
+            browser_storage::flush_with_feedback();
+        }
+    }
+    if (saves.empty()) { return false; }
     const auto& entry = saves[selected];
 
     auto& pc = get_avatar();
     on_out_of_scope cleanup([&pc]() {
-        pc = avatar();
+        if (get_active_world()) {
+            g->discard_game_session();
+        } else {
+            pc = avatar();
+        }
         world_generator->set_active_world(nullptr);
     });
 
-    world_generator->last_world_name = entry.world->world_name;
-    world_generator->last_character_name = entry.character_name;
-    world_generator->save_last_world_info();
-    world_generator->set_active_world(entry.world);
-
     try {
+        world_generator->set_active_world(entry.world);
         g->setup();
+        if (g->load(entry.save)) {
+            world_generator->last_world_name = entry.world->world_name;
+            world_generator->last_character_name = entry.character_name;
+            world_generator->save_last_world_info();
+            cleanup.cancel();
+            return true;
+        }
     } catch (const std::exception& err) {
         debugmsg("Error: %s", err.what());
         return false;
     }
 
-    if (g->load(entry.save)) {
-        cleanup.cancel();
-        return true;
-    }
-
     return false;
 }
 
-auto main_menu::world_tab() -> void {
-    const auto worlds = world_generator->all_worldnames();
-    auto menu = uilist(pgettext("Main Menu|Settings", "World"), {});
-    menu.border_color = c_light_gray;
-    menu.hotkey_color = c_yellow;
-    auto cb = sound_on_move_uilist_callback(this);
-    menu.callback = &cb;
-    menu.entries.emplace_back(0, true, MENU_AUTOASSIGN, _("Create World"));
-    auto index = 1;
-    for (const auto& name : worlds) {
-        const auto count = world_generator->get_world(name)->world_saves.size();
-        menu.entries
-            .emplace_back(index++, true, MENU_AUTOASSIGN, string_format("%s (%zu)", name, count));
-    }
-    menu.entries.emplace_back(index, true, 'q', _("<= Return"));
-    menu.query();
-    if (menu.ret == 0) {
-        if (world_generator->make_new_world()) { browser_storage::flush_with_feedback(); }
-    } else if (menu.ret > 0 && menu.ret < index) {
-        manage_world(worlds[menu.ret - 1]);
-    }
-}
-
-auto main_menu::manage_world(const std::string& worldname) -> void {
-    auto* world = world_generator->get_world(worldname);
-    const auto is_v2_world = world->world_save_format == save_format::V2_COMPRESSED_SQLITE3;
-
-    uilist mmenu(string_format(_("Manage world \"%s\""), worldname), {});
-    mmenu.border_color = c_light_gray;
-    mmenu.hotkey_color = c_yellow;
-    sound_on_move_uilist_callback cb(this);
-    mmenu.callback = &cb;
-    for (size_t i = 0; i < vWorldSubItems.size(); i++) {
-        const auto enabled = !(i == 4 && is_v2_world);
-        mmenu.entries
-            .emplace_back(static_cast<int>(i), enabled, vWorldHotkeys[i], vWorldSubItems[i]);
-    }
-    mmenu.query();
-    int opt_val = mmenu.ret;
-    if (opt_val < 0 || static_cast<size_t>(opt_val) >= vWorldSubItems.size()) { return; }
-
-    auto clear_world = [&worldname](bool do_delete) {
-        world_generator->delete_world(worldname, do_delete);
-        browser_storage::flush_with_feedback();
-        MAPBUFFER.clear();
-        get_primary_overmapbuffer().clear();
-    };
-
-    auto convert_v2 = [&worldname]() {
-        world_generator->set_active_world(nullptr);
-        MAPBUFFER.clear();
-        get_primary_overmapbuffer().clear();
-        world_generator->convert_to_v2(worldname);
-        browser_storage::flush_with_feedback();
-    };
-
-    switch (opt_val) {
-        case 4: // Convert to V2 Save Format
-            if (query_yn(_(
-                    "Convert to V2 Save Format? A backup will be created. Conversion may take several minutes."))) {
-                convert_v2();
-            }
-            break;
-        case 3: // Delete World
-            if (query_yn(_("Delete the world and all saves within?"))) { clear_world(true); }
-            break;
-        case 2: // Reset World
-            if (query_yn(_("Remove all saves and regenerate world?"))) { clear_world(false); }
-            break;
-        case 0: // Active World Mods
-            world_generator->show_active_world_mods(
-                world_generator->get_world(worldname)->active_mod_order);
-            break;
-        case 1: // Copy World settings
-            if (world_generator->make_new_world(true, worldname)) {
-                browser_storage::flush_with_feedback();
-            }
-            break;
-        default:
-            break;
-    }
-}
 
 std::string main_menu::halloween_spider() {
     static const std::string spider =

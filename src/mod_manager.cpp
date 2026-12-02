@@ -403,24 +403,24 @@ bool mod_manager::set_default_mods(const t_mod_list& mods) {
     return mod_management::save_mod_list(mods, PATH_INFO::mods_user_default());
 }
 
-std::string mod_manager::get_mods_list_file(WORLDINFO* world) {
-    return world->folder_path() + "/mods.json";
+std::string mod_manager::get_mods_list_file(const WORLDINFO& world) {
+    return world.folder_path() + "/mods.json";
 }
 
-void mod_manager::save_mods_list(WORLDINFO* world) const {
-    if (world == nullptr) { return; }
+auto mod_manager::save_mods_list(const WORLDINFO& world) const -> bool {
     const std::string path = get_mods_list_file(world);
-    if (world->active_mod_order.empty()) {
+    if (world.active_mod_order.empty()) {
         // If we were called from load_mods_list to prune the list,
         // and it's empty now, delete the file.
-        remove_file(path);
-        return;
+        if (!file_exist(path) || remove_file(path)) { return true; }
+        DebugLog(DL::Error, DC::Main) << "Could not remove empty mod list: " << path;
+        return false;
     }
-    write_to_file(
+    return write_to_file(
         path,
         [&](std::ostream& fout) {
             JsonOut json(fout, true); // pretty-print
-            json.write(world->active_mod_order);
+            json.write(world.active_mod_order);
         },
         _("list of mods"));
 }
@@ -431,7 +431,7 @@ void mod_manager::load_mods_list(WORLDINFO* world) const {
     amo.clear();
     bool obsolete_mod_found = false;
     read_from_file_json(
-        get_mods_list_file(world),
+        get_mods_list_file(*world),
         [&](JsonIn& jsin) {
             for (const std::string line : jsin.get_array()) {
                 const mod_id mod(line);
@@ -448,7 +448,7 @@ void mod_manager::load_mods_list(WORLDINFO* world) const {
         true);
     if (obsolete_mod_found) {
         // If we found an obsolete mod, overwrite the mod list without the obsolete one.
-        save_mods_list(world);
+        save_mods_list(*world);
     }
 }
 

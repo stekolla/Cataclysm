@@ -1088,11 +1088,7 @@ bool game::start_game() {
     u.last_climate_control_ret = false;
 
     // Put some NPCs in there!
-    if (get_option<std::string>("STARTING_NPC") == "always"
-        || (get_option<std::string>("STARTING_NPC") == "scenario"
-            && !g->scen->has_flag("LONE_START"))) {
-        create_starting_npcs();
-    }
+    if (!scen->has_flag("LONE_START")) { create_starting_npcs(); }
     if (!!u.prof) {
         for (npc_class_id npcid : u.prof->npcs()) {
             shared_ptr_fast<npc> tmp = make_shared_fast<npc>();
@@ -1448,10 +1444,6 @@ void game::reload_npcs() {
 }
 
 void game::create_starting_npcs() {
-    if (get_option<std::string>("STARTING_NPC") == "never") {
-        return; // Do not generate a starting npc.
-    }
-
     // We don't want more than one starting npc per starting location
     const int radius = 1;
     if (!get_overmapbuffer(current_dimension_id_).get_npcs_near_player(radius).empty()) {
@@ -1506,25 +1498,6 @@ static std::string generate_memorial_filename(const std::string& char_name) {
 }
 
 bool game::cleanup_at_end() {
-    if (uquit == QUIT_DIED || uquit == QUIT_SUICIDE) {
-        // Put (non-hallucinations) into the overmap so they are not lost.
-        for (monster& critter : all_monsters()) { despawn_monster(critter); }
-        if (u.has_trait(trait_HAS_NEMESIS)) {
-            get_overmapbuffer(current_dimension_id_).remove_nemesis();
-        }
-        // Reset NPC factions and disposition
-        reset_npc_dispositions();
-        // Save the factions', missions and set the NPC's overmap coordinates
-        // Npcs are saved in the overmap.
-        save_factions_missions_npcs(); // missions need to be saved as they are global for all
-                                       // saves.
-        // save artifacts.
-        save_artifacts();
-
-        // and the overmap, and the local map.
-        save_maps(); // Omap also contains the npcs who need to be saved.
-    }
-
     if (uquit == QUIT_DIED || uquit == QUIT_SUICIDE) {
         std::vector<std::string> vRip;
 
@@ -1703,73 +1676,16 @@ bool game::cleanup_at_end() {
         death_screen();
         const bool is_suicide = uquit == QUIT_SUICIDE;
         events().send<event_type::game_over>(is_suicide, sLastWords);
-        // Struck the save_player_data here to forestall Weirdness
-        std::string char_filename = generate_memorial_filename(u.name);
-        move_save_to_graveyard(char_filename);
-        write_memorial_file(char_filename, sLastWords);
+        write_memorial_file(generate_memorial_filename(u.name), sLastWords);
         memorial().clear();
-        std::vector<std::string> characters = list_active_saves();
-        // remove current player from the active characters list, as they are dead
-        std::vector<std::string>::iterator curchar =
-            std::find(characters.begin(), characters.end(), u.get_save_id());
-        if (curchar != characters.end()) { characters.erase(curchar); }
-
-        if (characters.empty()) {
-            bool queryDelete = false;
-            bool queryReset = false;
-
-            if (get_option<std::string>("WORLD_END") == "query") {
-                bool decided = false;
-                std::string buffer = _(
-                    "Warning: NPC interactions and some other global flags "
-                    "will not all reset when starting a new character in an "
-                    "already-played world.  This can lead to some strange "
-                    "behavior.\n\n"
-                    "Are you sure you wish to keep this world?");
-
-                while (!decided) {
-                    uilist smenu;
-                    smenu.allow_cancel = false;
-                    smenu.addentry(0, true, 'r', "%s", _("Reset world"));
-                    smenu.addentry(1, true, 'd', "%s", _("Delete world"));
-                    smenu.addentry(2, true, 'k', "%s", _("Keep world"));
-                    smenu.query();
-
-                    switch (smenu.ret) {
-                        case 0:
-                            queryReset = true;
-                            decided = true;
-                            break;
-                        case 1:
-                            queryDelete = true;
-                            decided = true;
-                            break;
-                        case 2:
-                            decided = query_yn(buffer);
-                            break;
-                    }
-                }
-            }
-
-            if (queryDelete || get_option<std::string>("WORLD_END") == "delete") {
-                world_generator
-                    ->delete_world(world_generator->active_world->info->world_name, true);
-
-            } else if (queryReset || get_option<std::string>("WORLD_END") == "reset") {
-                world_generator
-                    ->delete_world(world_generator->active_world->info->world_name, false);
-            }
-        } else if (get_option<std::string>("WORLD_END") != "keep") {
-            std::string tmpmessage;
-            for (auto& character : characters) {
-                tmpmessage += "\n  ";
-                tmpmessage += character;
-            }
-            popup(_("World retained.  Characters remaining:%s"), tmpmessage);
-        }
         browser_storage::flush_with_feedback();
     }
 
+    discard_game_session();
+    return true;
+}
+
+void game::discard_game_session() {
     // Reset any offset due to driving
     set_driving_view_offset(point_zero);
 
@@ -1815,7 +1731,6 @@ bool game::cleanup_at_end() {
 #if defined(__ANDROID__)
     quick_shortcuts_map.clear();
 #endif
-    return true;
 }
 
 static int veh_lumi(vehicle& veh) {
@@ -2053,15 +1968,12 @@ bool game::do_turn() {
         get_overmapbuffer(current_dimension_id_).process_mongroups();
     }
 
-    // Move hordes every 2.5 min
+    // Let the Nemesis close in and process monster groups in unseen submaps.
     if (action_time_scale::once_every_this_tick(time_duration::from_minutes(2.5))) {
-        ZoneScopedN("do_turn_overmap_hordes");
-        get_overmapbuffer(current_dimension_id_).move_hordes();
+        ZoneScopedN("do_turn_overmap_spawns");
         if (u.has_trait(trait_HAS_NEMESIS)) {
             get_overmapbuffer(current_dimension_id_).move_nemesis();
         }
-        // Hordes that reached the reality bubble need to spawn,
-        // make them spawn in invisible areas only.
         m.spawn_monsters(false);
     }
 
@@ -2088,7 +2000,6 @@ bool game::do_turn() {
 
     {
         ZoneScopedN("do_turn_pre_action_updates");
-        perhaps_add_random_npc();
         if (((!u.activity || !*u.activity || u.activity->complete()) && !u.in_sleep_state())
             || !get_option<bool>("ACTIVITY_SKIP_VISIBILITY")) {
             // If map cache needs to be updated visibility cache will handle it.
@@ -2681,7 +2592,6 @@ auto game::execute_activity_fixed_window_skip(const time_duration& duration) -> 
             get_overmapbuffer(current_dimension_id_).process_mongroups();
         }
         if (action_time_scale::once_every_this_tick(time_duration::from_minutes(2.5))) {
-            get_overmapbuffer(current_dimension_id_).move_hordes();
             if (u.has_trait(trait_HAS_NEMESIS)) {
                 get_overmapbuffer(current_dimension_id_).move_nemesis();
             }
@@ -2692,7 +2602,6 @@ auto game::execute_activity_fixed_window_skip(const time_duration& duration) -> 
             && !u.is_dead_state()) {
             autosave();
         }
-        perhaps_add_random_npc();
         if (npcs_dirty || critter_tracker->size() != monster_count) {
             end_window("NPC added, cannot skip time");
         }
@@ -3783,27 +3692,6 @@ void game::win_screen() {
     popup(msg);
 }
 
-void game::reset_npc_dispositions() {
-    for (auto elem : follower_ids) {
-        shared_ptr_fast<npc> npc_to_get = get_overmapbuffer(current_dimension_id_).find_npc(elem);
-        if (!npc_to_get) { continue; }
-        npc* npc_to_add = npc_to_get.get();
-        npc_to_add->chatbin.missions.clear();
-        npc_to_add->chatbin.missions_assigned.clear();
-        npc_to_add->mission = NPC_MISSION_NULL;
-        npc_to_add->chatbin.mission_selected = nullptr;
-        npc_to_add->set_attitude(NPCATT_NULL);
-        npc_to_add->op_of_u.anger = 0;
-        npc_to_add->op_of_u.fear = 0;
-        npc_to_add->op_of_u.trust = 0;
-        npc_to_add->op_of_u.value = 0;
-        npc_to_add->op_of_u.owed = 0;
-        npc_to_add->set_fac(faction_id("no_faction"));
-        npc_to_add->add_new_mission(
-            mission::reserve_random(ORIGIN_ANY_NPC, npc_to_add->abs_omt_pos(), npc_to_add->getID()));
-    }
-}
-
 event_bus& game::events() { return *event_bus_ptr; }
 
 stats_tracker& game::stats() { return *stats_tracker_ptr; }
@@ -4384,29 +4272,6 @@ void game::draw_minimap() {
             }
 
             mvwputch(w_minimap, point(arrowx, arrowy), c_red, glyph);
-        }
-    }
-
-    const int sight_points = ::get_avatar().overmap_sight_range(
-        ::player_map_light_level(::get_avatar().abs_pos().z()));
-    for (int i = -3; i <= 3; i++) {
-        for (int j = -3; j <= 3; j++) {
-            if (i > -3 && i < 3 && j > -3 && j < 3) {
-                continue; // only do hordes on the border, skip inner map
-            }
-            const tripoint_abs_omt omp(curs2 + point(i, j), ::get_avatar().abs_pos().z());
-            if (get_overmapbuffer(current_dimension_id_).get_horde_size(omp)
-                >= HORDE_VISIBILITY_SIZE) {
-                if (get_overmapbuffer(current_dimension_id_).seen(omp)
-                    && ::get_avatar().overmap_los(omp, sight_points)) {
-                    mvwputch(
-                        w_minimap, point(i + 3, j + 3), c_green,
-                        get_overmapbuffer(current_dimension_id_).get_horde_size(omp)
-                                > HORDE_VISIBILITY_SIZE * 2
-                            ? 'Z'
-                            : 'z');
-                }
-            }
         }
     }
 
@@ -10910,11 +10775,6 @@ auto game::travel_to_dimension(
     -> bool {
     auto* const active_world = get_active_world();
     if (!active_world) { return false; }
-    if (active_world->info->world_save_format == save_format::V1) {
-        popup(
-            "Dimensions are currently disfunctional in v1 saves. Please migrate this save to v2 or dont use the feature.");
-        return false;
-    }
     // Flush any items pending deferred deletion before switching dimensions.
     // Without this, zombie item pointers in cata_arena can persist across the
     // dimension transition and cause use-after-free crashes when the new
@@ -11795,79 +11655,6 @@ void game::shift_monsters(const tripoint_rel_sm& shift) {
     // Tracker keys are absolute, but rebuilding after a bulk shift/despawn pass
     // keeps any stale edge-case entries normalized.
     critter_tracker->rebuild_cache();
-}
-
-double npc_overmap::spawn_chance_in_hour(int current_npc_count, double density) {
-    static constexpr int days_in_year = 14 * 4;
-    const double expected_npc_count = days_in_year * density;
-    const double overcrowding_ratio = current_npc_count / expected_npc_count;
-    if (overcrowding_ratio < 1.0) { return std::min(1.0, density / 24.0); }
-    return (1.0 / 24.0) / overcrowding_ratio;
-}
-
-void game::perhaps_add_random_npc() {
-    ZoneScoped;
-    static constexpr time_duration spawn_interval = 1_hours;
-    if (!action_time_scale::once_every_this_tick(spawn_interval)) { return; }
-    // Create a new NPC?
-    if (!get_option<bool>("RANDOM_NPC")) { return; }
-
-    // We want the "NPC_DENSITY" to denote number of NPCs per week, per overmap, or so
-    // But soft-cap it at about a standard year (4*14 days) worth
-    const int npc_num =
-        get_overmapbuffer(current_dimension_id_)
-            .get_npcs_near_player(npc_overmap::density_search_radius)
-            .size();
-    const double chance =
-        npc_overmap::spawn_chance_in_hour(npc_num, get_option<float>("NPC_DENSITY"));
-    add_msg(m_debug, "Random NPC spawn chance %0.3f%%", chance * 100);
-    if (!x_in_y(chance, 1.0f)) { return; }
-
-    bool spawn_allowed = false;
-    tripoint_abs_omt spawn_point;
-    int counter = 0;
-    while (!spawn_allowed) {
-        if (counter >= 100) { return; }
-        // Shouldn't be larger than search radius or it might get swarmy at the edges
-        static constexpr int radius_spawn_range = npc_overmap::density_search_radius;
-        const tripoint_abs_omt u_omt = u.abs_omt_pos();
-        spawn_point =
-            u_omt
-            + point(rng(-radius_spawn_range, radius_spawn_range),
-                    rng(-radius_spawn_range, radius_spawn_range));
-        spawn_point.z() = 0;
-        const oter_id oter = get_overmapbuffer(current_dimension_id_).ter(spawn_point);
-        // Shouldn't spawn on lakes or rivers.
-        // TODO: Prefer greater distance
-        if (!is_river_or_lake(oter) || rl_dist(u_omt.xy(), spawn_point.xy()) < 30) {
-            spawn_allowed = true;
-        }
-        counter += 1;
-    }
-    shared_ptr_fast<npc> tmp = make_shared_fast<npc>();
-    tmp->randomize();
-    std::string new_fac_id = "solo_";
-    new_fac_id += tmp->name;
-    // create a new "lone wolf" faction for this one NPC
-    faction* new_solo_fac = faction_manager_ptr->add_new_faction(
-        tmp->name, faction_id(new_fac_id), faction_id("no_faction"));
-    tmp->set_fac(new_solo_fac ? new_solo_fac->id : faction_id("no_faction"));
-    // adds the npc to the correct overmap.
-    // Only spawn random NPCs on z-level 0
-    auto submap_spawn = project_to<coords::sm>(spawn_point);
-    tmp->spawn_at_sm(tripoint_abs_sm(submap_spawn.xy(), 0));
-    get_overmapbuffer(current_dimension_id_).insert_npc(tmp);
-    tmp->form_opinion(u);
-    tmp->mission = NPC_MISSION_NULL;
-    tmp->long_term_goal_action();
-    tmp->add_new_mission(mission::reserve_random(ORIGIN_ANY_NPC, tmp->abs_omt_pos(), tmp->getID()));
-    dbg(DL::Debug) << "Spawning a random NPC at " << spawn_point;
-    cata::run_hooks("on_creature_spawn", [&](sol::table& params) {
-        params["creature"] = tmp.get();
-    });
-    cata::run_hooks("on_npc_spawn", [&](sol::table& params) { params["npc"] = tmp.get(); });
-    // This will make the new NPC active- if its nearby to the player
-    load_npcs();
 }
 
 bool game::display_overlay_state(const action_id action) {

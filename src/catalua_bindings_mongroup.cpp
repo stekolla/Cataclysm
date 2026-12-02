@@ -57,12 +57,9 @@ auto cata::detail::reg_monster_groups(sol::state& lua) -> void {
         SET_MEMB(type);
         SET_MEMB(radius);
         SET_MEMB(population);
-        SET_MEMB(interest);
-        SET_MEMB(horde);
-        SET_MEMB(horde_behaviour);
         SET_MEMB(diffuse);
 
-        DOC("Get individual monster instances tracked inside the horde (if any).");
+        DOC("Get individual monster instances tracked by the group, if any.");
         luna::set_fx(ut, "monsters", [](UT_CLASS& group) -> std::vector<monster*> {
             namespace views = std::views;
             return group.monsters | views::transform([](monster& m) { return &m; })
@@ -100,18 +97,6 @@ auto cata::detail::reg_monster_groups(sol::state& lua) -> void {
         luna::set_fx(ut, "is_empty", [](const UT_CLASS& group) -> bool { return group.empty(); });
         DOC("Remove all monsters and clear population.");
         luna::set_fx(ut, "clear", [](UT_CLASS& group) -> void { group.clear(); });
-        DOC("Increase horde interest by the given amount (clamped 15..100).");
-        luna::set_fx(ut, "inc_interest", [](UT_CLASS& group, int change) -> void {
-            group.inc_interest(change);
-        });
-        DOC("Decrease horde interest by the given amount (clamped 15..100).");
-        luna::set_fx(ut, "dec_interest", [](UT_CLASS& group, int change) -> void {
-            group.dec_interest(change);
-        });
-        DOC("Set horde interest directly (clamped 15..100).");
-        luna::set_fx(ut, "set_interest", [](UT_CLASS& group, int value) -> void {
-            group.set_interest(value);
-        });
         DOC("Average movement speed of monsters in the group.");
         luna::set_fx(ut, "avg_speed", [](const UT_CLASS& group) -> float {
             return group.avg_speed();

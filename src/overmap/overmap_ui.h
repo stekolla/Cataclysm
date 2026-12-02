@@ -21,9 +21,9 @@ namespace omap {
  */
 void display();
 /**
- * Display overmap like with @ref display() and display hordes.
+ * Display the overmap with monster groups shown.
  */
-void display_hordes();
+void display_monster_groups();
 /**
  * Display overmap like with @ref display() and display the weather.
  */

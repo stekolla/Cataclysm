@@ -235,9 +235,7 @@ static int compute_default_effective_kcal(
     bool cooked = comest.has_flag(flag_COOKED) || extra_flags.count(flag_COOKED);
     if (comest.has_flag(flag_RAW) && !cooked) { kcal *= 0.75f; }
 
-    if (get_option<bool>("cooking_kcal_buff") && comest.get_kcal_mult() > 1) {
-        kcal *= comest.get_kcal_mult();
-    }
+    if (comest.get_kcal_mult() > 1) { kcal *= comest.get_kcal_mult(); }
     if (you.has_trait(trait_GIZZARD)) { kcal *= 0.6f; }
 
     if (you.has_trait(trait_CARNIVORE) && comest.has_flag(flag_CARNIVORE_OK)

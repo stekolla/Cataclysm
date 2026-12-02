@@ -2,7 +2,10 @@
 #include "catch/catch.hpp"
 #include "coordinates.h"
 #include "filesystem.h"
+#include "game/savegame_format.h"
+#include "options.h"
 #include "path_info.h"
+#include "rng.h"
 #include "world.h"
 #include "worldfactory.h"
 
@@ -11,114 +14,142 @@
 #include <string>
 #include <vector>
 
-/// Retired game modes used reserved save directories. Rediscovery must leave them on disk
-/// without making them available alongside normal worlds.
-TEST_CASE("world discovery skips retired special-mode worlds", "[world][save]") {
-    const auto original_savedir = PATH_INFO::savedir();
-    const auto test_savedir = original_savedir + "retired_modes/";
-    REQUIRE_FALSE(dir_exist(test_savedir));
-    REQUIRE(assure_dir_exist(test_savedir));
-    const auto cleanup = on_out_of_scope([&]() {
-        PATH_INFO::set_savedir(original_savedir);
-        CHECK(remove_tree(test_savedir));
-    });
-    PATH_INFO::set_savedir(test_savedir);
+/// Check the exact options gameplay receives and which advanced edits survive a preset change.
+TEST_CASE("new_game_difficulty_applies_presets_and_keeps_unrelated_edits", "[data][world]") {
+    auto info = WORLDINFO{};
+    info.reset_advanced_settings();
+    const auto& opts = info.WORLD_OPTIONS;
+    const auto check =
+        [&](const char* id, float population, int health, float loot, float damage,
+            float evolution) {
+            CAPTURE(id);
+            CHECK(info.difficulty_id() == id);
+            CHECK(opts.at("SPAWN_DENSITY").value_as<float>() == population);
+            CHECK(opts.at("MONSTER_RESILIENCE").value_as<int>() == health);
+            CHECK(opts.at("ITEM_SPAWNRATE").value_as<float>() == loot);
+            CHECK(opts.at("VEHICLE_DAMAGE").value_as<float>() == damage);
+            CHECK(opts.at("MONSTER_UPGRADE_FACTOR").value_as<float>() == evolution);
+        };
 
-    for (const auto* name : {"TUTORIAL", "DEFENSE", "normal_world"}) {
-        auto info = WORLDINFO{};
-        info.world_name = name;
-        info.active_mod_order = {mod_id("test_data")};
-        REQUIRE(info.save());
-    }
+    check("survivor", 1.f, 100, 1.f, 1.f, 2.f);
+    CHECK(opts.at("VEHICLE_SPAWNRATE").value_as<float>() == 1.f);
+    info.WORLD_OPTIONS.at("CITY_SIZE").setValue(12);
+    info.WORLD_OPTIONS.at("VEHICLE_SPAWNRATE").setValue(1.5f);
+    CHECK(info.difficulty_id() == "survivor");
+    info.cycle_difficulty(-1);
+    check("explorer", .50f, 75, 1.25f, .50f, 4.f);
+    info.cycle_difficulty(-1);
+    check("extinction", 1.50f, 150, .50f, 2.50f, 1.f);
+    info.cycle_difficulty(-1);
+    check("cataclysm", 1.25f, 125, .75f, 1.50f, 1.50f);
+    CHECK(opts.at("CITY_SIZE").value_as<int>() == 12);
+    CHECK(opts.at("VEHICLE_SPAWNRATE").value_as<float>() == 1.5f);
 
-    auto factory = worldfactory{};
-    factory.init();
-    CHECK(factory.all_worldnames() == std::vector<std::string>{"normal_world"});
-    CHECK(file_exist(test_savedir + "TUTORIAL/" + PATH_INFO::worldoptions()));
-    CHECK(file_exist(test_savedir + "DEFENSE/" + PATH_INFO::worldoptions()));
+    auto& population = info.WORLD_OPTIONS.at("SPAWN_DENSITY");
+    population.setNext();
+    CHECK(info.difficulty_id() == "custom");
+    population.setPrev();
+    CHECK(info.difficulty_id() == "cataclysm");
+    info.WORLD_OPTIONS.at("ITEM_SPAWNRATE").setValue(1.f);
+    info.reset_advanced_settings();
+    check("cataclysm", 1.25f, 125, .75f, 1.50f, 1.50f);
+    CHECK(opts.at("CITY_SIZE").value_as<int>() == 8);
+    CHECK(opts.at("VEHICLE_SPAWNRATE").value_as<float>() == 1.f);
 }
 
-TEST_CASE(
-    "world reset preserves the save format without retaining saved data",
-    "[world][save][world_reset]") {
-    const auto format = GENERATE(save_format::V1, save_format::V2_COMPRESSED_SQLITE3);
-    CAPTURE(format);
-
+/// Identical names and seeds don't share map data. Rediscovery preserves the original
+/// seed and exact difficulty values, and deleting one save leaves the other intact.
+TEST_CASE("identical_new_games_have_independent_saved_worlds", "[data][world][save]") {
     const auto original_savedir = PATH_INFO::savedir();
-    const auto test_savedir = original_savedir + "world_reset/";
-    REQUIRE_FALSE(dir_exist(test_savedir));
-    REQUIRE(assure_dir_exist(test_savedir));
-    const auto cleanup = on_out_of_scope([&]() {
+    const auto root = original_savedir + "independent_games/";
+    REQUIRE_FALSE(dir_exist(root));
+    REQUIRE(assure_dir_exist(root));
+    const auto cleanup = on_out_of_scope([&] {
         PATH_INFO::set_savedir(original_savedir);
-        CHECK(remove_tree(test_savedir));
+        CHECK(remove_tree(root));
     });
-    PATH_INFO::set_savedir(test_savedir);
+    PATH_INFO::set_savedir(root);
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
 
-    auto info = WORLDINFO{};
-    info.world_name = "reset_world";
-    info.world_save_format = format;
-    info.WORLD_OPTIONS["WORLD_END"].setValue("reset");
-    info.active_mod_order = {mod_id("test_data")};
-    REQUIRE(info.save());
-
-    const auto save = save_t::from_save_id("Reset survivor");
+    auto factory = worldfactory{};
+    const auto mods = std::vector<mod_id>{mod_id("test_data")};
+    const auto save = save_t::from_save_id("Alex Morgan");
+    const auto seed = std::string("Silent Orchard");
     const auto omt = tripoint_abs_omt{1, 2, 0};
-    const auto read_map = [](JsonIn& json) { CHECK(json.get_string() == "old map"); };
-    {
-        auto saved_world = world{&info};
-        REQUIRE(saved_world.write_to_file(save.base_path() + ".sav", [](std::ostream& out) {
+    const auto create = [&](const char* value) {
+        auto* info = factory.make_new_world(mods);
+        REQUIRE(info != nullptr);
+        info->initialize_seed(seed);
+        info->cycle_difficulty(1);
+        info->WORLD_OPTIONS.at("VEHICLE_DAMAGE").setValue(1.55f);
+        REQUIRE(info->save());
+        auto storage = world{info};
+        REQUIRE(storage.write_to_file(save.base_path() + SAVE_EXTENSION, [](std::ostream& out) {
             out << "{}";
         }));
-        REQUIRE(saved_world.write_map_omt("", omt, [](std::ostream& out) {
-            out << R"("old map")";
+        REQUIRE(storage.write_to_file(SAVE_MASTER, [](std::ostream& out) { out << "{}"; }));
+        REQUIRE(storage.write_map_omt("", omt, [&](std::ostream& out) {
+            JsonOut(out).write(value);
         }));
-        REQUIRE(saved_world.read_map_omt("", omt, read_map));
-    }
+        return info->world_name;
+    };
+    const auto first = create("first world");
+    const auto second = create("second world");
+    CHECK(first != second);
 
-    auto factory = worldfactory{};
+    // An incomplete SQLite world and an old loose-file save must not appear in Continue.
+    auto* incomplete = factory.make_new_world(mods);
+    REQUIRE(incomplete != nullptr);
+    REQUIRE(write_to_file(
+        incomplete->folder_path() + "/" + save.base_path() + SAVE_EXTENSION,
+        [](std::ostream& out) { out << "{}"; }));
+    REQUIRE(assure_dir_exist(root + "legacy"));
+    REQUIRE(write_to_file(root + "legacy/" + PATH_INFO::worldoptions(), [](std::ostream& out) {
+        out << "[]";
+    }));
+    REQUIRE(
+        write_to_file(root + "legacy/" + save.base_path() + SAVE_EXTENSION, [](std::ostream& out) {
+            out << "{}";
+        }));
+    REQUIRE(write_to_file(root + "legacy/" + SAVE_MASTER, [](std::ostream& out) { out << "{}"; }));
+
     factory.init();
-    auto* loaded = factory.get_world(info.world_name);
-    REQUIRE(loaded != nullptr);
-    REQUIRE(loaded->world_save_format == format);
-    REQUIRE(loaded->save_exists(save));
-
-    SECTION("reset retains metadata and removes saved data after rediscovery") {
-        factory.delete_world(info.world_name, false);
-        CHECK(loaded->world_saves.empty());
-        CHECK(dir_exist(info.folder_path()));
-        CHECK(file_exist(info.folder_path() + "/map.sqlite3")
-              == (format == save_format::V2_COMPRESSED_SQLITE3));
-
-        factory.init();
-        loaded = factory.get_world(info.world_name);
-        REQUIRE(loaded != nullptr);
-        CHECK(loaded->world_save_format == format);
-        CHECK(loaded->world_saves.empty());
-        CHECK(loaded->WORLD_OPTIONS.at("WORLD_END").getValue() == "reset");
-        CHECK(loaded->active_mod_order == info.active_mod_order);
-
-        auto reset_world = world{loaded};
-        CHECK_FALSE(reset_world.read_map_omt("", omt, read_map));
-        REQUIRE(reset_world.write_map_omt("", omt, [](std::ostream& out) {
-            out << R"("new map")";
+    REQUIRE(factory.all_worldnames().size() == 2);
+    const auto verify = [&](const std::string& id, const char* value) {
+        auto* info = factory.get_world(id);
+        REQUIRE(info != nullptr);
+        CHECK(info->save_exists(save));
+        CHECK(info->seed_label() == seed);
+        CHECK(info->difficulty_id() == "custom");
+        CHECK(info->WORLD_OPTIONS.at("SPAWN_DENSITY").value_as<float>() == 1.25f);
+        CHECK(info->WORLD_OPTIONS.at("VEHICLE_DAMAGE").value_as<float>() == 1.55f);
+        const auto storage = world{info};
+        REQUIRE(storage.read_map_omt("", omt, [&](JsonIn& input) {
+            CHECK(input.get_string() == value);
         }));
-        CHECK(reset_world.read_map_omt("", omt, [](JsonIn& json) {
-            CHECK(json.get_string() == "new map");
-        }));
-    }
-
-    SECTION("deleting a world does not recreate its metadata") {
-        factory.delete_world(info.world_name, true);
-        CHECK_FALSE(dir_exist(info.folder_path()));
-        CHECK_FALSE(factory.has_world(info.world_name));
-        factory.init();
-        CHECK_FALSE(factory.has_world(info.world_name));
-    }
+    };
+    verify(first, "first world");
+    verify(second, "second world");
+    REQUIRE(factory.delete_save(*factory.get_world(first), save));
+    CHECK_FALSE(dir_exist(root + first));
+    factory.init();
+    CHECK(factory.all_worldnames() == std::vector<std::string>{second});
+    verify(second, "second world");
 }
 
+/// Preset labels are stored metadata, not instructions to reapply today's balance values.
+TEST_CASE("saved_difficulty_label_does_not_replace_saved_balance", "[data][world][save]") {
+    auto info = WORLDINFO{};
+    auto input = std::istringstream(
+        R"([{"name":"DIFFICULTY","value":"cataclysm"},{"name":"SPAWN_DENSITY","value":"1.30"}])");
+    auto json = JsonIn(input);
+    info.load_options(json);
+    CHECK(info.difficulty_id() == "cataclysm");
+    CHECK(info.WORLD_OPTIONS.at("SPAWN_DENSITY").value_as<float>() == 1.30f);
+}
 
 /// Load a saved zero and verify the world option cycles among supported sizes.
-TEST_CASE("world_city_size_zero_migrates_to_minimum", "[world][save]") {
+TEST_CASE("world_city_size_zero_migrates_to_minimum", "[data][world][save]") {
     auto info = WORLDINFO{};
     auto saved_options = std::istringstream(R"([{"name":"CITY_SIZE","value":"0"}])");
     auto json = JsonIn(saved_options);
@@ -130,20 +161,4 @@ TEST_CASE("world_city_size_zero_migrates_to_minimum", "[world][save]") {
     CHECK(size.getValue() == "12");
     size.setNext();
     CHECK(size.getValue() == "4");
-}
-
-
-TEST_CASE("retired_static_npc_option_is_ignored", "[data][world][save]") {
-    auto info = WORLDINFO{};
-    auto saved_options = std::istringstream(
-        R"([{"name":"STATIC_NPC","value":"false"},{"name":"STARTING_NPC","value":"never"}])");
-    auto json = JsonIn(saved_options);
-    info.load_options(json);
-    CHECK_FALSE(info.WORLD_OPTIONS.contains("STATIC_NPC"));
-    CHECK(info.WORLD_OPTIONS.at("STARTING_NPC").getValue() == "never");
-
-    auto legacy_options = std::istringstream("STATIC_NPC false\nSTARTING_NPC always\n");
-    info.load_legacy_options(legacy_options);
-    CHECK_FALSE(info.WORLD_OPTIONS.contains("STATIC_NPC"));
-    CHECK(info.WORLD_OPTIONS.at("STARTING_NPC").getValue() == "always");
 }

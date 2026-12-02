@@ -4066,13 +4066,12 @@ char_encumbrance_data Character::calc_encumbrance(const item& new_item) const {
 
     // Get swimming skill level
     int swim_skill = get_skill_level(skill_swimming);
-    bool althletics_buff = get_option<bool>("althletics_encumbrance_buff");
     for (auto& iter : enc.elems) {
         encumbrance_data& edata = iter.second;
 
         // Reduce encumbrance by swim_skill, clamped at 0
         // Enchantments can bring encumbrance below 0, so account for that here too
-        edata.encumbrance = std::max(0, edata.encumbrance - (althletics_buff ? swim_skill : 0));
+        edata.encumbrance = std::max(0, edata.encumbrance - swim_skill);
     }
 
     return enc;

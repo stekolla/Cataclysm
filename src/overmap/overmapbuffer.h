@@ -247,13 +247,11 @@ public:
     auto seen(const tripoint_abs_omt& p) -> bool;
     void set_seen(const tripoint_abs_omt& p, bool seen = true);
     auto has_vehicle(const tripoint_abs_omt& p) -> bool;
-    auto has_horde(const tripoint_abs_omt& p) -> bool;
-    auto get_horde_size(const tripoint_abs_omt& p) -> int;
     auto get_vehicle(const tripoint_abs_omt& p) -> std::vector<om_vehicle>;
     auto get_settings(const tripoint_abs_omt& p) -> const regional_settings&;
     std::string current_region_type;
     /**
-     * Accessors for horde introspection into overmaps.
+     * Accessors for inspecting the overmap.
      * Probably also useful for NPC overmap-scale navigation.
      */
     /**
@@ -455,20 +453,12 @@ public:
         return get_extras(z, &pattern); // filter with pattern
     }
     /**
-     * Signal nearby hordes to move to given location.
-     * @param center The origin of the signal, hordes (that recognize the signal) want to go
-     * to there. In global submap coordinates.
-     * @param sig_power The signal strength, higher values means it visible farther away.
-     */
-    void signal_hordes(const tripoint_abs_sm& center, int sig_power);
-    /**
      * Signal the nemesis horde to the player's location.
      * @param p The player's location in absolute submap coordinates.
      */
     void signal_nemesis(tripoint_abs_sm p);
-    /// Create a new monster group (useful for hordes) and return a pointer to it, or nullptr on
-    /// failure.
-    auto create_horde(const mongroup& group) -> mongroup*;
+    /// Insert a monster group and return the group at its center, if present.
+    auto add_monster_group(const mongroup& group) -> mongroup*;
     /**
      * Process nearby monstergroups (dying mostly).
      */
@@ -478,11 +468,6 @@ public:
      */
     void add_nemesis(const tripoint_abs_omt& p);
     /**
-     * Let hordes move a step. Note that this may move monster groups inside the reality bubble,
-     * therefore you should probably call @ref map::spawn_monsters to spawn them.
-     */
-    void move_hordes();
-    /**
      * Moves the nemesis horde spawned by the hunted trait across every overmap.
      */
     void move_nemesis();
@@ -490,7 +475,7 @@ public:
      * Removes the nemesis horde on player death.
      */
     void remove_nemesis();
-    // hordes -- this uses overmap terrain coordinates!
+    // Monster groups overlapping the overmap tile.
     auto monsters_at(const tripoint_abs_omt& p) -> std::vector<mongroup*>;
     /**
      * Monster groups at p - absolute submap coordinates.

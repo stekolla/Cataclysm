@@ -1099,7 +1099,7 @@ auto init::check_mods_for_errors(
         }
 
         std::string world_name = world_generator->active_world->info->world_name;
-        world_generator->delete_world(world_name, true);
+        if (!world_generator->delete_world(world_name)) { return false; }
 
         // TODO: Why would we need these calls?
         MAPBUFFER.clear();

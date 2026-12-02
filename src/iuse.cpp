@@ -928,8 +928,7 @@ static void do_purify(player& p) {
             ? p.thresh_category
             : p.get_highest_category();
     for (auto& traits_iter : mutation_branch::get_all()) {
-        if (p.has_trait(traits_iter.id)
-            && (!p.has_base_trait(traits_iter.id) || get_option<bool>("canmutprofmut"))) {
+        if (p.has_trait(traits_iter.id) && !p.has_base_trait(traits_iter.id)) {
             // Looks for active mutation
             bool threshlocked = false;
             for (auto cat : traits_iter.category) {
@@ -980,8 +979,7 @@ int iuse::purify_iv(player* p, item* it, bool, const tripoint_bub_ms&) {
             : p->get_highest_category();
     std::vector<trait_id> valid; // Which flags the player has
     for (auto& traits_iter : mutation_branch::get_all()) {
-        if (p->has_trait(traits_iter.id)
-            && (!p->has_base_trait(traits_iter.id) || get_option<bool>("canmutprofmut"))) {
+        if (p->has_trait(traits_iter.id) && !p->has_base_trait(traits_iter.id)) {
             // Looks for active mutation
             bool threshlocked = false;
             for (auto cat : traits_iter.category) {
@@ -1036,8 +1034,7 @@ int iuse::purify_smart(player* p, item* it, bool, const tripoint_bub_ms&) {
     std::vector<trait_id> valid;          // Which flags the player has
     std::vector<std::string> valid_names; // Which flags the player has
     for (auto& traits_iter : mutation_branch::get_all()) {
-        if (p->has_trait(traits_iter.id)
-            && (!p->has_base_trait(traits_iter.id) || get_option<bool>("canmutprofmut"))
+        if (p->has_trait(traits_iter.id) && !p->has_base_trait(traits_iter.id)
             && traits_iter.id->purifiable) {
             // Looks for active mutation
             bool threshlocked = false;

@@ -98,13 +98,9 @@ template <typename Iterator> void shuffle_overmap(Iterator first, Iterator last)
 
 } // namespace
 
-static const efftype_id effect_pet("pet");
-
-static const species_id ZOMBIE("ZOMBIE");
 
 static const mongroup_id GROUP_DIMENSIONAL_SURFACE("GROUP_DIMENSIONAL_SURFACE");
 static const mongroup_id GROUP_WORM("GROUP_WORM");
-static const mongroup_id GROUP_ZOMBIE("GROUP_ZOMBIE");
 static const mongroup_id GROUP_NEMESIS("GROUP_NEMESIS");
 
 static const oter_type_str_id oter_type_bridge("bridge");
@@ -2768,13 +2764,8 @@ void overmap_special::check() const {
 
 // *** BEGIN overmap FUNCTIONS ***
 overmap::overmap(const point_abs_om& p, const dimension_id& dim_id): loc(p), dimension_id_(dim_id) {
-    // Try to use current_region_type if set, otherwise fall back to DEFAULT_REGION option
     std::string rsettings_id = get_overmapbuffer(dimension_id_).current_region_type;
-
-    // If current_region_type is empty or "default", use the DEFAULT_REGION option
-    if (rsettings_id.empty() || rsettings_id == "default") {
-        rsettings_id = get_option<std::string>("DEFAULT_REGION");
-    }
+    if (rsettings_id.empty()) { rsettings_id = "default"; }
 
     // Look up the regional settings by ID
     t_regional_settings_map_citr rsit = region_settings_map.find(rsettings_id);
@@ -3487,217 +3478,12 @@ void overmap::place_special_forced(
     place_special(*special_id, p, dir, invalid_city, false, true);
 }
 
-void mongroup::wander(const overmap& om) {
-    const city* target_city = nullptr;
-    int target_distance = 0;
-    const auto local_pos = project_remain<coords::om>(abs_pos).remainder_tripoint;
-
-    if (horde_behaviour == "city") {
-        // Find a nearby city to return to..
-        for (const city& check_city : om.cities) {
-            // Check if this is the nearest city so far.
-            int distance = rl_dist(project_to<coords::sm>(check_city.pos), local_pos.xy());
-            if (!target_city || distance < target_distance) {
-                target_distance = distance;
-                target_city = &check_city;
-            }
-        }
-    }
-
-    if (target_city) {
-        // TODO: somehow use the same algorithm that distributes zombie
-        // density at world gen to spread the hordes over the actual
-        // city, rather than the center city tile
-        const auto city_sm = project_to<coords::sm>(target_city->pos);
-        const auto local_target = tripoint_om_sm(
-            city_sm.x() + rng(-target_city->size * 2, target_city->size * 2),
-            city_sm.y() + rng(-target_city->size * 2, target_city->size * 2), local_pos.z());
-        target = project_combine(om.pos(), local_target);
-        interest = 100;
-    } else {
-        const auto local_target = tripoint_om_sm(
-            local_pos.x() + rng(-10, 10), local_pos.y() + rng(-10, 10), local_pos.z());
-        target = project_combine(om.pos(), local_target);
-        interest = 30;
-    }
-}
-
-void overmap::move_hordes() {
-    // Prevent hordes to be moved twice by putting them in here after moving.
-    decltype(zg) tmpzg;
-    // MOVE ZOMBIE GROUPS
-    for (auto it = zg.begin(); it != zg.end();) {
-        mongroup& mg = it->second;
-        if (!mg.horde || mg.horde_behaviour == "nemesis") {
-            // Nemesis hordes have their own move logic.
-            ++it;
-            continue;
-        }
-
-        if (mg.horde_behaviour.empty()) { mg.horde_behaviour = one_in(2) ? "city" : "roam"; }
-
-        // Gradually decrease interest.
-        mg.dec_interest(1);
-
-        if ((mg.abs_pos.xy() == mg.target.xy()) || mg.interest <= 15) {
-            auto used_hook_target = false;
-
-            if (auto* state = DynamicDataLoader::get_instance().lua.get()) {
-                auto& lua = state->lua;
-                auto game = lua.globals()["game"];
-                auto behaviours_obj = game["horde_behaviours"].get<sol::object>();
-                if (behaviours_obj.is<sol::table>()) {
-                    auto behaviours = behaviours_obj.as<sol::table>();
-                    const auto fn_obj =
-                        behaviours.get_or<sol::object>(mg.horde_behaviour, sol::lua_nil);
-                    if (fn_obj.is<sol::protected_function>() || fn_obj.is<sol::function>()) {
-                        auto func = fn_obj.as<sol::protected_function>();
-                        auto params = lua.create_table();
-                        auto results = lua.create_table();
-                        params["results"] = results;
-                        params["group"] = &mg;
-                        params["pos_abs_sm"] = mg.abs_pos;
-                        params["target_abs_sm"] = mg.target;
-                        params["behaviour"] = mg.horde_behaviour;
-
-                        auto res = func(params);
-                        check_func_result(res);
-
-                        const auto hook_target = results.get<sol::optional<tripoint_abs_sm>>(
-                            "target");
-                        const auto hook_interest = results.get<sol::optional<int>>("interest");
-                        if (hook_target.has_value()) {
-                            mg.set_target(*hook_target);
-                            used_hook_target = true;
-                        }
-                        if (hook_interest.has_value()) { mg.set_interest(*hook_interest); }
-                    }
-                }
-            }
-
-            if (!used_hook_target) { mg.wander(*this); }
-        }
-
-        // Decrease movement chance according to the terrain we're currently on.
-        auto local_pos = project_remain<coords::om>(mg.abs_pos).remainder_tripoint;
-        const oter_id& walked_into = ter(project_to<coords::omt>(local_pos));
-        int movement_chance = 1;
-        if (walked_into == ot_forest || walked_into == ot_forest_water) {
-            movement_chance = 3;
-        } else if (walked_into == ot_forest_thick) {
-            movement_chance = 6;
-        } else if (walked_into == ot_river_center) {
-            movement_chance = 10;
-        }
-
-        // If the average horde speed is 50% that of normal, then the chance to
-        // move should be 1/2 what it would be if the speed was 100%.
-        // Since the max speed for a horde is one map space per 2.5 minutes,
-        // choose that to be the speed of the fastest horde monster, which is
-        // roughly 200 at the time of writing. So a horde with average speed
-        // 200 or over will move at max speed, and slower hordes will move less
-        // frequently. The average horde speed for regular Z's is around 100,
-        // or one space per 5 minutes.
-        if (one_in(movement_chance) && rng(0, 100) < mg.interest && rng(0, 200) < mg.avg_speed()) {
-            if (mg.abs_pos.x() > mg.target.x()) { mg.abs_pos.x()--; }
-            if (mg.abs_pos.x() < mg.target.x()) { mg.abs_pos.x()++; }
-            if (mg.abs_pos.y() > mg.target.y()) { mg.abs_pos.y()--; }
-            if (mg.abs_pos.y() < mg.target.y()) { mg.abs_pos.y()++; }
-
-            // Erase the group at it's old location, add the group with the new location
-            const auto new_local_pos = project_remain<coords::om>(mg.abs_pos).remainder_tripoint;
-            tmpzg.insert(std::pair<tripoint_om_sm, mongroup>(new_local_pos, mg));
-            zg.erase(it++);
-        } else {
-            ++it;
-        }
-    }
-    // and now back into the monster group map.
-    zg.insert(tmpzg.begin(), tmpzg.end());
-
-    if (get_option<bool>("WANDER_SPAWNS")) {
-
-        // Re-absorb zombies into hordes.
-        // Scan over monsters outside the player's view and place them back into hordes.
-        auto monster_map_it = monster_map->begin();
-        while (monster_map_it != monster_map->end()) {
-            const auto& p = monster_map_it->first;
-            auto& this_monster = monster_map_it->second;
-
-            // Only zombies on z-level 0 may join hordes.
-            if (p.z() != 0) {
-                monster_map_it++;
-                continue;
-            }
-
-            // Check if the monster is a zombie.
-            auto& type = *(this_monster.type);
-            if (!type.species.contains(ZOMBIE) ||         // Only add zombies to hordes.
-                type.id == mtype_id("mon_jabberwock") ||  // Jabberwockies are an exception.
-                this_monster.get_speed() <= 30 ||         // So are very slow zombies, like crawling
-                                                          // zombies.
-                this_monster.has_flag(MF_IMMOBILE) ||     // Also exempt anything stationary.
-                this_monster.has_flag(MF_STATIONARY) ||   // Also exempt anything stationary.
-                this_monster.has_effect(effect_pet) ||    // "Zombie pet" zlaves are, too.
-                !this_monster.will_join_horde(INT_MAX) || // So are zombies who won't join a horde
-                                                          // of any size.
-                this_monster.mission_id != -1 // We mustn't delete monsters that are related to
-                                              // missions.
-            ) {
-                // Don't delete the monster, just increment the iterator.
-                monster_map_it++;
-                continue;
-            }
-
-            // Scan for compatible hordes in this area, selecting the largest.
-            mongroup* add_to_group = nullptr;
-            auto group_bucket = zg.equal_range(p);
-            std::vector<monster>::size_type add_to_horde_size = 0;
-            std::for_each(
-                group_bucket.first, group_bucket.second,
-                [&](std::pair<const tripoint_om_sm, mongroup>& horde_entry) {
-                    mongroup& horde = horde_entry.second;
-
-                    // We only absorb zombies into GROUP_ZOMBIE hordes
-                    if (horde.horde && !horde.monsters.empty() && horde.type == GROUP_ZOMBIE
-                        && horde.monsters.size() > add_to_horde_size) {
-                        add_to_group = &horde;
-                        add_to_horde_size = horde.monsters.size();
-                    }
-                });
-
-            // Check again if the zombie will join the largest horde, now that we know the accurate
-            // size.
-            if (this_monster.will_join_horde(add_to_horde_size)) {
-                // If there is no horde to add the monster to, create one.
-                if (add_to_group == nullptr) {
-                    mongroup m(GROUP_ZOMBIE, project_combine(pos(), p), 1, 0);
-                    m.horde = true;
-                    m.monsters.push_back(this_monster);
-                    m.interest = 0; // Ensures that we will select a new target.
-                    add_mon_group(m);
-                } else {
-                    add_to_group->monsters.push_back(this_monster);
-                }
-            } else { // Bad luck--the zombie would have joined a larger horde, but not this one.
-                     // Skip.
-                // Don't delete the monster, just increment the iterator.
-                monster_map_it++;
-                continue;
-            }
-
-            // Delete the monster, continue iterating.
-            monster_map_it = monster_map->erase(monster_map_it);
-        }
-    }
-}
-
 void overmap::move_nemesis() {
-    // Prevent hordes to be moved twice by putting them in here after moving.
+    // Keep moved groups out of the iteration.
     decltype(zg) tmpzg;
     for (std::multimap<tripoint_om_sm, mongroup>::iterator it = zg.begin(); it != zg.end();) {
         mongroup& mg = it->second;
-        if (!mg.horde || mg.horde_behaviour != "nemesis") {
+        if (!mg.is_nemesis()) {
             ++it;
             continue;
         }
@@ -3745,7 +3531,7 @@ void overmap::move_nemesis() {
 auto overmap::remove_nemesis() -> bool {
     for (std::multimap<tripoint_om_sm, mongroup>::iterator it = zg.begin(); it != zg.end();) {
         mongroup& mg = it->second;
-        if (mg.horde_behaviour == "nemesis") {
+        if (mg.is_nemesis()) {
             zg.erase(it++);
             return true;
         }
@@ -3754,55 +3540,11 @@ auto overmap::remove_nemesis() -> bool {
     return false;
 }
 
-/**
- * @param p location of signal relative to this overmap origin
- * @param sig_power - power of signal or max distance for reaction of zombies
- */
-void overmap::signal_hordes(const tripoint_abs_sm& p, const int sig_power) {
-    for (auto& elem : zg) {
-        mongroup& mg = elem.second;
-        if (!mg.horde) { continue; }
-        if (mg.horde_behaviour == "nemesis") {
-            // Nemesis hordes are signaled to the player by their own function.
-            continue;
-        }
-        const int dist = rl_dist(p, mg.abs_pos);
-        if (sig_power < dist) { continue; }
-        // TODO: base this in monster attributes, foremost GOODHEARING.
-        const int inter_per_sig_power = 15; // Interest per signal value
-        const int min_initial_inter = 30;   // Min initial interest for horde
-        const int calculated_inter = (sig_power + 1 - dist) * inter_per_sig_power; // Calculated
-                                                                                   // interest
-        const int roll = rng(0, mg.interest);
-        // Minimum capped calculated interest. Used to give horde enough interest to really
-        // investigate the target at start.
-        const int min_capped_inter = std::max(min_initial_inter, calculated_inter);
-        if (roll < min_capped_inter) { // Rolling if horde interested in new signal
-            // TODO: Z-coordinate for mongroup targets
-            const int targ_dist = rl_dist(p, mg.target);
-            // TODO: Base this on targ_dist:dist ratio.
-            if (targ_dist < 5) { // If signal source already pursued by horde
-                auto new_target = midpoint(mg.target, p);
-                mg.set_target(new_target);
-                const int min_inc_inter = 3; // Min interest increase to already targeted source
-                const int inc_roll = rng(min_inc_inter, calculated_inter);
-                mg.inc_interest(inc_roll);
-                add_msg(m_debug, "horde inc interest %d dist %d", inc_roll, dist);
-            } else { // New signal source
-                mg.set_target(p);
-                mg.set_interest(min_capped_inter);
-                add_msg(m_debug, "horde set interest %d dist %d", min_capped_inter, dist);
-            }
-        }
-    }
-}
-
 void overmap::signal_nemesis(const tripoint_abs_sm& p_abs_sm) {
     for (std::pair<const tripoint_om_sm, mongroup>& elem : zg) {
         mongroup& mg = elem.second;
 
-        if (mg.horde_behaviour == "nemesis") {
-            // If the horde is a nemesis, we set its target directly on the player.
+        if (mg.is_nemesis()) {
             mg.set_target(p_abs_sm);
             mg.set_nemesis_target(p_abs_sm);
         }
@@ -6763,22 +6505,6 @@ void overmap::place_specials(overmap_special_batch& enabled_specials) {
 }
 
 void overmap::place_mongroups() {
-    // Cities are full of zombies
-    for (const city& elem : cities) {
-        if (get_option<bool>("WANDER_SPAWNS")) {
-            if (!one_in(16) || elem.size > 5) {
-                mongroup
-                    m(GROUP_ZOMBIE,
-                      project_combine(pos(), project_to<coords::sm>(tripoint_om_omt(elem.pos, 0))),
-                      static_cast<int>(elem.size * 2.5), elem.size * 80);
-                //                m.set_target( zg.back().posx, zg.back().posy );
-                m.horde = true;
-                m.wander(*this);
-                add_mon_group(m);
-            }
-        }
-    }
-
     if (pos() == point_abs_om()) {
         // Figure out where the dimensional lab is, and flood area with nether critters
         for (int x = 0; x < OMAPX; x++) {

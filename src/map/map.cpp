@@ -180,9 +180,9 @@ static const std::string str_OPENCLOSE_INSIDE("OPENCLOSE_INSIDE");
 
 namespace {
 
-auto horde_should_avoid_vehicle_tile(
+auto nemesis_should_avoid_vehicle_tile(
     const map& here, const tripoint_bub_ms& p, const mongroup& group) -> bool {
-    if (!group.horde) { return false; }
+    if (!group.is_nemesis()) { return false; }
 
     const auto vp = here.veh_at(p);
     if (!vp) { return false; }
@@ -8001,8 +8001,8 @@ void map::spawn_monsters_submap_group(
             (ignore_sight || !sees(::get_avatar().bub_pos(), fp, s_range)) &&
             // monster must spawn outside.
             (ignore_inside_checks || is_outside(fp)) &&
-            // hordes must not appear inside player-owned vehicles.
-            (!horde_should_avoid_vehicle_tile(*this, fp, group))) {
+            // The Nemesis must not appear inside player-owned vehicles.
+            (!nemesis_should_avoid_vehicle_tile(*this, fp, group))) {
             locations.push_back(fp);
         }
     }
@@ -8013,9 +8013,8 @@ void map::spawn_monsters_submap_group(
         const auto glp = map_local_to_abs(*this, gp);
         dbg(DL::Warn) << "Empty locations for group " << group.type.str() << " at " << gp
                       << " global " << glp;
-        // Just kill the group. It's not like we're removing existing monsters
-        // Unless it's a horde - then don't kill it and let it spawn behind a tree or smoke cloud
-        if (!group.horde) { group.clear(); }
+        // Keep the Nemesis available to spawn when a location opens up.
+        if (!group.is_nemesis()) { group.clear(); }
 
         return;
     }
@@ -8035,17 +8034,12 @@ void map::spawn_monsters_submap_group(
                 if (!spawn_details.name) { continue; }
                 monster tmp(spawn_details.name);
 
-                // If a monster came from a horde population, configure them to always be willing to
-                // rejoin a horde.
-                if (group.horde) { tmp.set_horde_attraction(MHA_ALWAYS); }
                 for (int i = 0; i < spawn_details.pack_size; i++) { group.monsters.push_back(tmp); }
             }
         }
     }
 
-    // Find horde's target submap
-    // TODO: fix point types
-    auto horde_target = project_to<coords::ms>(group.target);
+    auto nemesis_target = project_to<coords::ms>(group.target);
     for (size_t i = 0; i < group.monsters.size(); ++i) {
         auto& tmp = group.monsters[i];
         for (int tries = 0; tries < 10 && !locations.empty(); tries++) {
@@ -8053,10 +8047,10 @@ void map::spawn_monsters_submap_group(
             if (!tmp.can_move_to(p)) {
                 continue; // target can not contain the monster
             }
-            if (group.horde) {
-                // Give monster a random point near horde's expected destination
+            if (group.is_nemesis()) {
+                // Give the Nemesis a point near its expected destination.
                 const auto rand_dest =
-                    abs_to_map_local(*this, horde_target)
+                    abs_to_map_local(*this, nemesis_target)
                     + point_rel_ms(rng(0, SEEX), rng(0, SEEY));
                 const int turns = rl_dist(p, rand_dest) + group.interest;
                 tmp.wander_to(rand_dest, turns);

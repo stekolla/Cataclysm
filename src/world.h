@@ -34,14 +34,6 @@ public:
     save_t& operator=(const save_t&) = default;
 };
 
-enum save_format : int {
-    /** Legacy save layout; uncompressed JSON as loose files */
-    V1 = 0,
-
-    /** Current save format - compressed tuples in SQLite3 */
-    V2_COMPRESSED_SQLITE3 = 1,
-};
-
 /**
  * Structure containing metadata about a world. No actual world data is processed here.
  *
@@ -60,8 +52,8 @@ public:
     std::string world_name;
     options_manager::options_container WORLD_OPTIONS;
     std::vector<save_t> world_saves;
-    save_format world_save_format;
     std::optional<unsigned int> world_seed;
+    std::string seed_text;
 
     /**
      * A (possibly empty) list of (idents of) mods that
@@ -70,17 +62,29 @@ public:
     std::vector<mod_id> active_mod_order;
 
     WORLDINFO();
-    void COPY_WORLD(const WORLDINFO* world_to_copy);
     void initialize_seed(const std::string& input = {});
+    auto seed_label() const -> std::string;
+    auto difficulty_id() const -> std::string;
+    auto difficulty_name() const -> std::string;
+    auto difficulty_description() const -> std::string;
+    auto matches_difficulty() const -> bool;
+    void cycle_difficulty(int direction);
+    void reset_advanced_settings();
 
     bool save_exists(const save_t& name) const;
     void add_save(const save_t& name);
 
-    bool save(bool is_conversion = false) const;
+    bool save() const;
 
     void load_options(JsonIn& jsin);
     bool load_options();
-    void load_legacy_options(std::istream& fin);
+
+private:
+    auto effective_difficulty() const -> std::size_t;
+    void apply_difficulty();
+
+    std::size_t difficulty_basis = 1;
+    std::optional<std::size_t> saved_difficulty;
 };
 
 class world {
@@ -90,14 +94,7 @@ public:
 
     WORLDINFO* info;
 
-    /**
-     * Right now, each file write is independent of the others. Once we start
-     * migrating to SQLite, each save would happen in a single transaction. This
-     * gives two benefits: (1) atomicity, and (2) performance.
-     *
-     * When using the V1 non-sqlite save system, this merely records some metadata
-     * so we can print how long the save took.
-     */
+    /// Group map and player database writes into transactions for each save.
     /**@{*/
     void start_save_tx();
     int64_t commit_save_tx();
@@ -107,9 +104,7 @@ public:
     /**@}*/
 
     /*
-     * Targeted/domain-specific file operations. Different save formats may choose to
-     * lay out files differently, so centralize file placement logic here rather than
-     * scattering it throughout the codebase.
+     * Targeted/domain-specific file operations. Keep database key placement here.
      */
     // Dimension-aware overloads.
     // dim_id == "" → primary path; dim_id != "" → "dimensions/<dim_id>/..." subdir.
@@ -194,12 +189,6 @@ public:
         const std::string& path, file_read_json_fn reader, bool optional = true) const;
     auto has_dimension_data(const std::string& dim_id) -> bool;
     auto delete_dimension_data(const std::string& dim_id) -> bool;
-
-    /**
-     * Convert (copy) the save data from the old format to the new format.
-     * This should only be called from `worldfactory`.
-     */
-    void convert_from_v1(const std::unique_ptr<WORLDINFO>& old_world);
 
 private:
     /** If non-zero, indicates we're in the middle of a save event */

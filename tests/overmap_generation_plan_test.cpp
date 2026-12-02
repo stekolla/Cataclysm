@@ -359,6 +359,9 @@ auto check_world_seed_character_reload() -> void {
         });
         created.active_mod_order = original_world->active_mod_order;
         created.initialize_seed("fault-lines-seed");
+        created.reset_advanced_settings();
+        created.cycle_difficulty(1);
+        created.cycle_difficulty(1);
         const auto expected = created.world_seed;
         REQUIRE(expected.has_value());
         REQUIRE(created.save());
@@ -368,6 +371,8 @@ auto check_world_seed_character_reload() -> void {
         stored.active_mod_order = created.active_mod_order;
         REQUIRE(stored.load_options());
         CHECK(stored.world_seed == expected);
+        CHECK(stored.seed_label() == "fault-lines-seed");
+        CHECK(stored.difficulty_id() == "extinction");
         world_generator->set_active_world(&stored);
         g->setup(false);
         CHECK(g->get_seed() == *expected);
@@ -405,6 +410,7 @@ auto check_world_seed_character_reload() -> void {
             g->setup(false);
             REQUIRE(g->load(character));
             CHECK(g->get_seed() == *expected);
+            CHECK(get_option<int>("MONSTER_RESILIENCE") == 150);
             auto& loaded = get_primary_overmapbuffer();
             CHECK(loaded.contains_unique_special(script_only));
             REQUIRE(loaded.place_special(script_only, request, 0, search_radius));

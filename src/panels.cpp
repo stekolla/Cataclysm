@@ -428,24 +428,6 @@ void overmap_ui::draw_overmap_chunk(
             mvwputch(w_minimap, point(arrowx + start_x, arrowy + start_y), c_red, glyph);
         }
     }
-    const int sight_points = player_character.overmap_sight_range(
-        ::player_map_light_level(player_character.bub_pos().z()));
-    for (int i = -3; i <= 3; i++) {
-        for (int j = -3; j <= 3; j++) {
-            if (i > -3 && i < 3 && j > -3 && j < 3) {
-                continue; // only do hordes on the border, skip inner map
-            }
-            const tripoint_abs_omt omp(curs + point(i, j), ::get_avatar().abs_pos().z());
-            int horde_size = ACTIVE_OVERMAP_BUFFER.get_horde_size(omp);
-            if (horde_size >= HORDE_VISIBILITY_SIZE) {
-                if (ACTIVE_OVERMAP_BUFFER.seen(omp)
-                    && player_character.overmap_los(omp, sight_points)) {
-                    mvwputch(w_minimap, point(i + 3, j + 3), c_green,
-                             horde_size > HORDE_VISIBILITY_SIZE * 2 ? 'Z' : 'z');
-                }
-            }
-        }
-    }
 }
 
 
@@ -1049,7 +1031,6 @@ static std::string get_sound(const avatar& u) {
         const short wind_volume = (std::min(150, weather.windspeed));
         const short INDOOR_AMBIENT =
             (AMBIENT_VOLUME_ABOVEGROUND + dBspl_to_mdBspl(2 * weather_vol)) / 100;
-        // We also use this as the base ambient to measure horde signals against.
         const short OUTDOOR_AMBIENT =
             (AMBIENT_VOLUME_ABOVEGROUND + dBspl_to_mdBspl(wind_volume + weather_vol)) / 100;
         snd = std::to_string(
@@ -1062,7 +1043,6 @@ static std::string get_sound(const avatar& u) {
         const int wind_volume = (std::min(150, weather.windspeed));
         const int INDOOR_AMBIENT =
             (AMBIENT_VOLUME_ABOVEGROUND + dBspl_to_mdBspl(2 * weather_vol)) / 100;
-        // We also use this as the base ambient to measure horde signals against.
         const int OUTDOOR_AMBIENT =
             (AMBIENT_VOLUME_ABOVEGROUND + dBspl_to_mdBspl(wind_volume + weather_vol)) / 100;
         const int AMBIENT = get_map().is_outside(u.bub_pos()) ? OUTDOOR_AMBIENT : INDOOR_AMBIENT;

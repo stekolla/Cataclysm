@@ -827,8 +827,6 @@ static void draw_ascii(
             ? player_character.overmap_sight_range(
                   ::player_map_light_level(player_character.bub_pos().z()))
             : 100;
-    // Whether showing hordes is currently enabled
-    const bool showhordes = uistate.overmap_show_hordes;
 
     const oter_id forest = oter_str_id("forest").id();
 
@@ -859,7 +857,7 @@ static void draw_ascii(
         mgroups = ACTIVE_OVERMAP_BUFFER.monsters_at(center);
         for (const auto& mgp : mgroups) {
             mgroup = mgp;
-            if (mgp->horde) { break; }
+            if (mgp->is_nemesis()) { break; }
         }
     }
 
@@ -1064,14 +1062,6 @@ static void draw_ascii(
             } else if (blink && uistate.overmap_highlighted_omts.contains(omp)) {
                 ter_color = c_pink;
                 ter_sym = "&";
-            } else if (blink && showhordes && los
-                       && ACTIVE_OVERMAP_BUFFER.get_horde_size(omp) >= HORDE_VISIBILITY_SIZE) {
-                // Display Hordes only when within player line-of-sight
-                ter_color = c_green;
-                ter_sym =
-                    ACTIVE_OVERMAP_BUFFER.get_horde_size(omp) > HORDE_VISIBILITY_SIZE * 2
-                        ? "Z"
-                        : "z";
             } else if (blink && ACTIVE_OVERMAP_BUFFER.has_vehicle(omp)) {
                 // Display Vehicles only when player can see the location
                 ter_color = c_cyan;
@@ -1100,7 +1090,8 @@ static void draw_ascii(
 
                 // Convert to position within overmap
                 const auto proj = project_remain<coords::om>(omp);
-                if (mgroup && project_to<coords::om>(mgroup->target.xy()) == proj.quotient) {
+                if (mgroup && mgroup->is_nemesis()
+                    && project_to<coords::om>(mgroup->target.xy()) == proj.quotient) {
                     ter_color = c_red;
                     ter_sym = "x";
                 } else {
@@ -1111,22 +1102,14 @@ static void draw_ascii(
                             continue;
                         }
                         if (mgp->type == GROUP_NEMESIS) {
-                            // Nemesis horde shows as &
                             ter_sym = "&";
                             ter_color = c_red;
                             break;
                         }
-                        if (mgp->horde) {
-                            // Hordes show as +
-                            ter_sym = "+";
-                            break;
-                        } else {
-                            // Regular groups show as -
-                            ter_sym = "-";
-                        }
+                        ter_sym = "-";
                     }
                     // Set the color only if we encountered an eligible group.
-                    if (ter_sym == "+" || ter_sym == "-") {
+                    if (ter_sym == "-") {
                         if (los) {
                             ter_color = c_light_blue;
                         } else {
@@ -1333,12 +1316,7 @@ static void draw_om_sidebar(
 
     // If we're debugging monster groups, find the monster group we've selected
     std::vector<mongroup*> mgroups;
-    if (uistate.overmap_debug_mongroup) {
-        mgroups = ACTIVE_OVERMAP_BUFFER.monsters_at(center);
-        for (const auto& mgp : mgroups) {
-            if (mgp->horde) { break; }
-        }
-    }
+    if (uistate.overmap_debug_mongroup) { mgroups = ACTIVE_OVERMAP_BUFFER.monsters_at(center); }
 
     // Draw the vertical line
     for (int j = 0; j < TERMY; j++) { mvwputch(wbar, point(0, j), c_white, LINE_XOXO); }
@@ -1358,10 +1336,7 @@ static void draw_om_sidebar(
                           mgroup->type.c_str());
                 mvwprintz(wbar, point(3, line_number++), c_blue, "# monsters: %d",
                           mgroup->population + mgroup->monsters.size());
-                if (!mgroup->horde) { continue; }
-                mvwprintz(wbar, point(3, line_number++), c_blue, "  Interest: %d", mgroup->interest);
-                mvwprintz(wbar, point(3, line_number++), c_blue, "  Behaviour: %s",
-                          mgroup->horde_behaviour);
+                if (!mgroup->is_nemesis()) { continue; }
                 mvwprintz(wbar, point(3, line_number), c_blue, "  Target: %s",
                           mgroup->target.to_string());
                 mvwprintz(wbar, point(3, line_number++), c_red, "x");
@@ -1494,7 +1469,6 @@ static void draw_om_sidebar(
         print_hint("TOGGLE_LAND_USE_CODES",
                    uistate.overmap_show_land_use_codes ? c_pink : c_magenta);
         print_hint("TOGGLE_CITY_LABELS", uistate.overmap_show_city_labels ? c_pink : c_magenta);
-        print_hint("TOGGLE_HORDES", uistate.overmap_show_hordes ? c_pink : c_magenta);
         print_hint("TOGGLE_EXPLORED", is_explored ? c_pink : c_magenta);
         print_hint("TOGGLE_MARK_PATH", is_path ? c_pink : c_magenta);
         print_hint("TOGGLE_FAST_SCROLL", fast_scroll ? c_pink : c_magenta);
@@ -2054,7 +2028,6 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
     ictxt.register_action("TOGGLE_MAP_NOTES");
     ictxt.register_action("TOGGLE_BLINKING");
     ictxt.register_action("TOGGLE_OVERLAYS");
-    ictxt.register_action("TOGGLE_HORDES");
     ictxt.register_action("TOGGLE_LAND_USE_CODES");
     ictxt.register_action("TOGGLE_CITY_LABELS");
     ictxt.register_action("TOGGLE_EXPLORED");
@@ -2193,8 +2166,6 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
             uistate.overmap_show_land_use_codes = !uistate.overmap_show_land_use_codes;
         } else if (action == "TOGGLE_MAP_NOTES") {
             uistate.overmap_show_map_notes = !uistate.overmap_show_map_notes;
-        } else if (action == "TOGGLE_HORDES") {
-            uistate.overmap_show_hordes = !uistate.overmap_show_hordes;
         } else if (action == "TOGGLE_CITY_LABELS") {
             uistate.overmap_show_city_labels = !uistate.overmap_show_city_labels;
         } else if (action == "TOGGLE_EXPLORED") {
@@ -2249,7 +2220,7 @@ void ui::omap::display() {
     overmap_ui::display(get_player_character().abs_omt_pos(), overmap_ui::draw_data_t());
 }
 
-void ui::omap::display_hordes() {
+void ui::omap::display_monster_groups() {
     overmap_ui::draw_data_t data;
     uistate.overmap_debug_mongroup = true;
     overmap_ui::display(get_player_character().abs_omt_pos(), data);

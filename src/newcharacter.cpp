@@ -3198,8 +3198,7 @@ tab_direction set_scenario(avatar& u, points_left& points, const tab_direction d
                 wprintz(w_flags, c_light_gray, _("Various limb wounds"));
                 wprintz(w_flags, c_light_gray, ("\n"));
             }
-            if (get_option<std::string>("STARTING_NPC") == "scenario"
-                && sorted_scens[cur_id]->has_flag("LONE_START")) {
+            if (sorted_scens[cur_id]->has_flag("LONE_START")) {
                 wprintz(w_flags, c_light_gray, _("No starting NPC"));
                 wprintz(w_flags, c_light_gray, ("\n"));
             }
