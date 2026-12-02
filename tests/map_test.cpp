@@ -16,6 +16,7 @@
 #include "data_vars.h"
 #include "debug.h"
 #include "enums.h"
+#include "faction.h"
 #include "game.h"
 #include "game/creature_lookup.h"
 #include "game_constants.h"
@@ -36,6 +37,7 @@
 #include "npc.h"
 #include "options.h"
 #include "options_helpers.h"
+#include "overmap/overmapbuffer.h"
 #include "player_activity.h"
 #include "player_helpers.h"
 #include "point.h"
@@ -51,6 +53,20 @@
 #include <vector>
 
 namespace {
+
+auto clean_up_tacoma_mapgen_npcs() -> on_out_of_scope {
+    auto& overmap = ACTIVE_OVERMAP_BUFFER;
+    const auto center = tripoint_abs_omt(12, 13, 0);
+    constexpr auto radius = 2;
+    const auto existing = overmap.get_npcs_near_omt(center, radius);
+    return on_out_of_scope([&overmap, center, existing] {
+        for (const auto& actor : overmap.get_npcs_near_omt(center, radius)) {
+            if (std::ranges::find(existing, actor) != existing.end()) { continue; }
+            actor->get_faction()->remove_member(actor->getID());
+            overmap.remove_npc(actor->getID());
+        }
+    });
+}
 
 const auto effect_blind = efftype_id("blind");
 
@@ -178,7 +194,7 @@ TEST_CASE("mapgen_water_fixtures_are_already_plumbed", "[mapgen][fluid_grid][reg
 /// Run the well and sawmill updates in both orders and check that the pump, machinery,
 /// crops, and items on the sawmill work site survive.
 TEST_CASE("tacoma_phase_two_map_updates", "[mapgen][tacoma]") {
-    const auto static_npcs = override_option("STATIC_NPC", "false");
+    const auto cleanup_npcs = clean_up_tacoma_mapgen_npcs();
     auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
     auto worksite = mapgen_constructor(buffer);
     auto fields = mapgen_constructor(buffer);
@@ -211,7 +227,7 @@ TEST_CASE("tacoma_phase_two_map_updates", "[mapgen][tacoma]") {
 /// The personal-story sites exist before accepting work. Repairs and quarantine remove
 /// the relevant hazard without erasing the surrounding fence or food store.
 TEST_CASE("tacoma_story_sites", "[mapgen][tacoma]") {
-    const auto static_npcs = override_option("STATIC_NPC", "false");
+    const auto cleanup_npcs = clean_up_tacoma_mapgen_npcs();
     const auto restore_mapgen = restore_on_out_of_scope(disable_mapgen);
     disable_mapgen = false;
     auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
@@ -286,7 +302,7 @@ TEST_CASE("tacoma_story_sites", "[mapgen][tacoma]") {
 
 /// The finished ward and physician furnishings must not replace the original dispensary.
 TEST_CASE("tacoma_clinic_map_updates", "[mapgen][tacoma]") {
-    const auto static_npcs = override_option("STATIC_NPC", "false");
+    const auto cleanup_npcs = clean_up_tacoma_mapgen_npcs();
     auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
     auto clinic = mapgen_constructor(buffer);
     clinic.reset_scratch_omt(
@@ -313,7 +329,7 @@ TEST_CASE("tacoma_clinic_map_updates", "[mapgen][tacoma]") {
 
 /// Build both completed sites on bare terrain to catch reliance on retired construction stages.
 TEST_CASE("tacoma_commerce_map_updates", "[mapgen][tacoma]") {
-    const auto static_npcs = override_option("STATIC_NPC", "false");
+    const auto cleanup_npcs = clean_up_tacoma_mapgen_npcs();
     auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
     auto site = mapgen_constructor(buffer);
     site.reset_scratch_omt(
@@ -336,7 +352,7 @@ TEST_CASE("tacoma_commerce_map_updates", "[mapgen][tacoma]") {
 /// Build the bar and greenhouse on bare terrain, then extend the bar without disturbing its
 /// counter.
 TEST_CASE("tacoma_community_map_updates", "[mapgen][tacoma]") {
-    const auto static_npcs = override_option("STATIC_NPC", "false");
+    const auto cleanup_npcs = clean_up_tacoma_mapgen_npcs();
     auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
     auto site = mapgen_constructor(buffer);
     site.reset_scratch_omt(

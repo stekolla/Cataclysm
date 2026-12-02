@@ -68,6 +68,7 @@ WORLDINFO* worldfactory::add_world(std::unique_ptr<WORLDINFO> retworld) {
 WORLDINFO* worldfactory::make_new_world(const std::vector<mod_id>& mods) {
     std::unique_ptr<WORLDINFO> retworld = std::make_unique<WORLDINFO>();
     retworld->active_mod_order = mods;
+    retworld->initialize_seed();
     return add_world(std::move(retworld));
 }
 
@@ -108,6 +109,7 @@ WORLDINFO* worldfactory::make_new_world(bool show_prompt, const std::string& wor
         if (curtab < 0) { return nullptr; }
     }
 
+    retworld->initialize_seed();
     return add_world(std::move(retworld));
 }
 
@@ -1169,6 +1171,19 @@ int worldfactory::show_worldgen_tab_confirm(
     ui.on_screen_resize(init_windows);
 
     bool noname = false;
+    const auto choose_seed = [&]() {
+        auto input = string_input_popup();
+        input.title(_("World seed"))
+            .description(_("Enter a seed or leave it blank to generate one."))
+            .width(40)
+            .max_length(64);
+        if (world->world_seed) { input.text(std::to_string(*world->world_seed)); }
+        const auto value = input.query_string();
+        if (input.canceled()) { return false; }
+        if (value.empty()) { world->world_seed.reset(); }
+        world->initialize_seed(value);
+        return true;
+    };
 
     std::string worldname = world->world_name;
 
@@ -1233,12 +1248,12 @@ int worldfactory::show_worldgen_tab_confirm(
                 } else {
                     noname = false;
                     world->world_name = pick_random_name();
-                    if (!valid_worldname(world->world_name)) { continue; }
+                    if (!valid_worldname(world->world_name) || !choose_seed()) { continue; }
                     return 1;
                 }
             } else if (valid_worldname(worldname) && query_yn(_("Are you SURE you're finished?"))) {
                 world->world_name = worldname;
-                return 1;
+                if (choose_seed()) { return 1; }
             } else {
                 continue;
             }

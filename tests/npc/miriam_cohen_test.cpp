@@ -106,7 +106,7 @@ TEST_CASE("miriam_cohen_living_contamination_turn_in", "[integration][mission][h
     player.setID(dialogue_test_helpers::allocate_character_id(), true);
     get_faction_manager().create_if_needed();
     const auto cohen_id = get_map().place_npc(
-        player.bub_pos() + point_rel_ms(5, 0), string_id<npc_template>("hub_director_cohen"), true);
+        player.bub_pos() + point_rel_ms(5, 0), string_id<npc_template>("hub_director_cohen"));
     auto* cohen = load_npc_for_test(cohen_id);
     REQUIRE(cohen != nullptr);
     auto* hub_faction = cohen->get_faction();

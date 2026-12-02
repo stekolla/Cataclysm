@@ -8,7 +8,6 @@
 #include "mapgen/mapgen_functions.h"
 #include "mapgen/mapgendata.h"
 #include "npc.h"
-#include "options_helpers.h"
 #include "overmap/omdata.h"
 #include "overmap/overmapbuffer.h"
 #include "player_helpers.h"
@@ -25,7 +24,6 @@
 /// displayed names identify each person's role, including staff with generated names.
 TEST_CASE("hub_01_fresh_interior_population", "[integration][mapgen][hub_01]") {
     const auto quarter_turns = GENERATE(0, 1);
-    const auto static_npcs = override_option("STATIC_NPC", "true");
     const auto restore_mapgen = restore_on_out_of_scope(disable_mapgen);
     disable_mapgen = false;
     get_faction_manager().create_if_needed();

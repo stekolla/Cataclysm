@@ -223,7 +223,8 @@ auto game::load(const save_t& name) -> bool {
         return false;
     }
 
-    // Now load up the master game data; factions (and more?)
+    // Older worlds restore the seed from the master file.
+    seed = 0;
     load_master();
     u = avatar();
     u.recalc_hp();

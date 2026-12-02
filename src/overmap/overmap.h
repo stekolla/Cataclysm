@@ -33,6 +33,7 @@
 #include <vector>
 #include <weighted_list.h>
 
+struct planned_special_geometry;
 class JsonIn;
 class JsonObject;
 class JsonOut;
@@ -496,9 +497,13 @@ public:
     void serialize_view(std::ostream& fout) const;
 
 private:
+    enum class generation_stage { complete, before_roads, after_roads };
     void generate(
-        const overmap* north, const overmap* east, const overmap* south, const overmap* west,
-        overmap_special_batch& enabled_specials);
+        overmap_special_batch& enabled_specials,
+        generation_stage stage = generation_stage::complete);
+    void place_planned_uniques(
+        overmap_special_batch& enabled_specials, unsigned int dimension_seed, bool required);
+    std::set<tripoint_om_omt> required_unique_tiles;
     auto generate_over(int z) -> bool;
 
     auto get_nearest_city(const tripoint_om_omt& p) const -> const city&;
@@ -516,17 +521,12 @@ private:
     void place_forests();
     void place_lakes();
     auto place_lake_columns() -> void;
-    void place_rivers(
-        const overmap* north, const overmap* east, const overmap* south, const overmap* west);
+    void place_rivers(const std::array<std::optional<point_om_omt>, 4>& crossings);
     void place_swamps();
     void place_forest_trails();
     void place_forest_trailheads();
 
-    void place_roads(
-        const overmap* north, const overmap* east, const overmap* south, const overmap* west);
-
-    void populate_connections_out_from_neighbors(
-        const overmap* north, const overmap* east, const overmap* south, const overmap* west);
+    void place_roads();
 
     // City Building
     auto pick_random_building_to_place(
@@ -580,7 +580,8 @@ public:
 
     auto place_special(
         const overmap_special& special, const tripoint_om_omt& p, om_direction::type dir,
-        const city& cit, bool must_be_unexplored, bool force) -> std::vector<tripoint_om_omt>;
+        const city& cit, bool must_be_unexplored, bool force,
+        const planned_special_geometry* plan = nullptr) -> std::vector<tripoint_om_omt>;
     void spawn_ores(const tripoint_abs_omt& p);
 
 private:

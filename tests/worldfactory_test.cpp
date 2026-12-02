@@ -7,6 +7,7 @@
 #include "worldfactory.h"
 
 #include <ostream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -113,4 +114,36 @@ TEST_CASE(
         factory.init();
         CHECK_FALSE(factory.has_world(info.world_name));
     }
+}
+
+
+/// Load a saved zero and verify the world option cycles among supported sizes.
+TEST_CASE("world_city_size_zero_migrates_to_minimum", "[world][save]") {
+    auto info = WORLDINFO{};
+    auto saved_options = std::istringstream(R"([{"name":"CITY_SIZE","value":"0"}])");
+    auto json = JsonIn(saved_options);
+    info.load_options(json);
+
+    auto& size = info.WORLD_OPTIONS.at("CITY_SIZE");
+    CHECK(size.getValue() == "4");
+    size.setPrev();
+    CHECK(size.getValue() == "12");
+    size.setNext();
+    CHECK(size.getValue() == "4");
+}
+
+
+TEST_CASE("retired_static_npc_option_is_ignored", "[data][world][save]") {
+    auto info = WORLDINFO{};
+    auto saved_options = std::istringstream(
+        R"([{"name":"STATIC_NPC","value":"false"},{"name":"STARTING_NPC","value":"never"}])");
+    auto json = JsonIn(saved_options);
+    info.load_options(json);
+    CHECK_FALSE(info.WORLD_OPTIONS.contains("STATIC_NPC"));
+    CHECK(info.WORLD_OPTIONS.at("STARTING_NPC").getValue() == "never");
+
+    auto legacy_options = std::istringstream("STATIC_NPC false\nSTARTING_NPC always\n");
+    info.load_legacy_options(legacy_options);
+    CHECK_FALSE(info.WORLD_OPTIONS.contains("STATIC_NPC"));
+    CHECK(info.WORLD_OPTIONS.at("STARTING_NPC").getValue() == "always");
 }

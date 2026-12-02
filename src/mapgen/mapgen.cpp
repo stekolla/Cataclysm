@@ -5623,11 +5623,7 @@ void map::place_vending(const tripoint_bub_ms& p, const item_group_id& type, boo
     }
 }
 
-auto map::place_npc(const tripoint_bub_ms& p, const string_id<npc_template>& type, bool force)
-    -> character_id {
-    if (!force && !get_option<bool>("STATIC_NPC")) {
-        return character_id(); // Do not generate an npc.
-    }
+auto map::place_npc(const tripoint_bub_ms& p, const string_id<npc_template>& type) -> character_id {
     shared_ptr_fast<npc> temp = make_shared_fast<npc>();
     const auto proj = project_remain<coords::sm>(map_local_to_abs(*this, p));
     temp->load_npc_template(type);

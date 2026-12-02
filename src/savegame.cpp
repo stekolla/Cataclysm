@@ -1421,7 +1421,7 @@ void game::serialize_master(std::ostream& fout) {
         get_overmapbuffer(current_dimension_id_).serialize_placed_unique_specials(json);
 
         json.member("factions", *faction_manager_ptr);
-        json.member("seed", seed);
+        json.member("seed", get_seed());
 
         json.member("weather");
         json.start_object();

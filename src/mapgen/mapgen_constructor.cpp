@@ -940,9 +940,8 @@ auto mapgen_constructor::place_vending(
     place_items(type, 100, p, p, false, calendar::start_of_cataclysm);
 }
 
-auto mapgen_constructor::place_npc(
-    const point_omt_ms& p, const string_id<npc_template>& type, const bool force) -> character_id {
-    if (!force && !get_option<bool>("STATIC_NPC")) { return character_id(); }
+auto mapgen_constructor::place_npc(const point_omt_ms& p, const string_id<npc_template>& type)
+    -> character_id {
     shared_ptr_fast<npc> temp = make_shared_fast<npc>();
     const auto split = project_remain<coords::sm>(project_combine(abs_offset_, p));
     temp->load_npc_template(type);

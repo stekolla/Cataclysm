@@ -123,6 +123,8 @@ public:
     auto get_flags() const -> const cata::flat_set<std::string>& { return flags_; }
     auto has_flag(const std::string& flag) const -> bool { return flags_.count(flag); }
     void set_flag(const std::string& flag) { flags_.insert(flag); }
+    auto unique_search_radius() const -> int { return unique_search_radius_; }
+    auto unique_fallback_terrain() const -> const oter_str_id& { return unique_fallback_terrain_; }
     auto use_absolute_spawn_loc() const -> bool { return use_absolute_spawn_loc_; }
     auto absolute_spawn_loc() const -> point_abs_om { return absolute_spawn_loc_; }
     auto at_absolute_spawn_loc(point_abs_om point) const -> bool {
@@ -175,6 +177,8 @@ private:
     cata::flat_set<overmap_location_id> default_locations_;
     mapgen_parameters mapgen_params_;
     std::unordered_map<tripoint_rel_omt, overmap_special_id> nested_;
+    int unique_search_radius_ = 2;
+    oter_str_id unique_fallback_terrain_;
     bool use_absolute_spawn_loc_ = false;
     point_abs_om absolute_spawn_loc_ = point_abs_om(0, 0);
 };

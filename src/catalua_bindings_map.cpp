@@ -394,7 +394,7 @@ void cata::detail::reg_map(sol::state& lua) {
 
         DOC("Forcibly places an npc using a template at a position on the map. Returns the npc.");
         luna::set_fx(ut, "place_npc", [](map& m, tripoint_bub_ms p, std::string id_str) -> npc* {
-            character_id char_id = m.place_npc(p, string_id<npc_template>(id_str), true);
+            character_id char_id = m.place_npc(p, string_id<npc_template>(id_str));
             return find_npc(char_id);
         });
 
@@ -764,7 +764,7 @@ void cata::detail::reg_map(sol::state& lua) {
         DOC("Forcibly places an npc using a template at a position on the mapgen surface. Returns the npc.");
         luna::set_fx(
             ut, "place_npc", [](mapgen_constructor& m, point_omt_ms p, std::string id_str) -> npc* {
-                character_id char_id = m.place_npc(p, string_id<npc_template>(id_str), true);
+                character_id char_id = m.place_npc(p, string_id<npc_template>(id_str));
                 return find_npc(char_id);
             });
 

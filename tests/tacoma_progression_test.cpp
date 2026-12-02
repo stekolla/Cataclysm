@@ -21,7 +21,6 @@
 #include "npc.h"
 #include "npctalk.h"
 #include "options.h"
-#include "options_helpers.h"
 #include "player_helpers.h"
 #include "state_helpers.h"
 #include "type_id.h"
@@ -36,7 +35,6 @@
 /// Generate the inhabited Tacoma tiles without quests and check that each resident can
 /// be reached at a usable spawn and has a path into conversation without accepting work.
 TEST_CASE("tacoma_first_visit_residents", "[npc][dialogue][mapgen][tacoma]") {
-    const auto static_npcs = override_option("STATIC_NPC", "true");
     const auto restore_turn = restore_on_out_of_scope(calendar::turn);
     const auto restore_mapgen = restore_on_out_of_scope(disable_mapgen);
     auto& player = get_avatar();

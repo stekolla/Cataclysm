@@ -1,0 +1,582 @@
+#include "avatar.h"
+#include "catch/catch.hpp"
+#include "character_id.h"
+#include "filesystem.h"
+#include "game.h"
+#include "game/active_world.h"
+#include "game_constants.h"
+#include "json.h"
+#include "mission.h"
+#include "overmap/overmap.h"
+#include "overmap/overmap_connection.h"
+#include "overmap/overmap_generation_plan.h"
+#include "overmap/overmap_special.h"
+#include "overmap/overmapbuffer.h"
+#include "overmap/overmapbuffer_registry.h"
+#include "regional_settings.h"
+#include "rng.h"
+#include "scenario.h"
+#include "start_location.h"
+#include "state_helpers.h"
+#include "world.h"
+#include "worldfactory.h"
+
+#include <array>
+#include <chrono>
+#include <cstdint>
+#include <iostream>
+#include <sstream>
+#include <utility>
+#include <vector>
+
+namespace {
+
+using overmap_generation::position;
+
+constexpr auto world_seed = 71432U;
+
+using terrain_row = std::vector<int>;
+using terrain_grid = std::vector<terrain_row>;
+
+auto generate_overmap_fixture(std::array<int, 2> order, bool reload) -> terrain_grid {
+    constexpr auto width = 8;
+    const auto required_fallback = position{0, 5};
+    const auto required = overmap_generation::choose_site<
+        position>({}, std::span{&required_fallback, 1}, [](position) { return true; });
+    REQUIRE(required == required_fallback);
+
+    terrain_grid terrain(2);
+    for (const auto x : order) {
+        const auto current = position{x, 0};
+        const auto neighbor = position{1 - x, 0};
+        const auto river = static_cast<int>(
+            overmap_generation::
+                border_sample(overmap_generation::mix(world_seed, 1), current, neighbor)
+            % width);
+        const auto road = static_cast<int>(
+            overmap_generation::
+                border_sample(overmap_generation::mix(world_seed, 2), current, neighbor)
+            % width);
+        // The required reservation is already available to road routing. A crossing at its
+        // row can route around the reserved interior site without moving the border crossing.
+        const auto road_interior =
+            current.x == required->x && road == required->y ? (road + 1) % width : road;
+        const auto optional_candidates = std::array{*required, position{x, road_interior}};
+        const auto optional = overmap_generation::choose_site<
+            position>(optional_candidates, {}, [&](position site) {
+            return site != required && site.x == x && site.y == road_interior && x == 1;
+        });
+
+        // Record the border terrain, interior road, and reservation coordinates together.
+        auto& row = terrain[x];
+        row.resize(width);
+        row[river] |= 1;
+        row[road] |= 2;
+        row.push_back(road_interior);
+        row.push_back(x == required->x ? required->y : -1);
+        row.push_back(optional ? optional->y : -1);
+
+        if (reload && x == order.front()) {
+            std::stringstream save;
+            JsonOut(save).write(terrain);
+            terrain.clear();
+            REQUIRE(JsonIn(save).read(terrain, true));
+        }
+    }
+    return terrain;
+}
+
+auto check_overmap_fixture() -> void {
+    const auto forward = generate_overmap_fixture({0, 1}, false);
+    CHECK(generate_overmap_fixture({1, 0}, false) == forward);
+    CHECK(generate_overmap_fixture({0, 1}, true) == forward);
+    CHECK(generate_overmap_fixture({1, 0}, true) == forward);
+    const auto expected = terrain_grid{
+        {1, 0, 0, 0, 0, 2, 0, 0, 6, 5, -1},
+        {1, 0, 0, 0, 0, 2, 0, 0, 5, -1, 5},
+    };
+    CHECK(forward == expected);
+}
+
+} // namespace
+
+/// Verify shared crossings, reservation priority, and a JSON round trip in both generation orders.
+TEST_CASE("overmap_generation_plan_prototype", "[unit]") { check_overmap_fixture(); }
+
+/// Run the identical fixture through the browser test executable.
+TEST_CASE("overmap_generation_plan_prototype_browser", "[wasm]") { check_overmap_fixture(); }
+
+namespace {
+
+struct overmap_snapshot {
+    std::vector<oter_id> terrain;
+    std::vector<tripoint_om_omt> special_tiles;
+    std::vector<tripoint_om_omt> nonfixed_tiles;
+    bool found_conflict = false;
+    std::vector<tripoint_om_omt> spanning_tiles;
+    std::vector<tripoint_om_omt> script_only_tiles;
+};
+
+auto snapshot(const overmap& om, const overmap_special_id& special) -> overmap_snapshot {
+    const auto nonfixed = overmap_special_id("test_seeded_nonfixed_site");
+    const auto conflicting = overmap_special_id("test_seeded_conflicting_site");
+    const auto spanning = overmap_special_id("test_seeded_spanning_site");
+    const auto script_only = overmap_special_id("test_seeded_script_only");
+    auto result = overmap_snapshot{};
+    result.terrain.reserve(OMAPX * OMAPY * OVERMAP_LAYERS);
+    for (auto z = -OVERMAP_DEPTH; z <= OVERMAP_HEIGHT; ++z) {
+        for (auto y = 0; y < OMAPY; ++y) {
+            for (auto x = 0; x < OMAPX; ++x) {
+                const auto tile = tripoint_om_omt{x, y, z};
+                result.terrain.push_back(om.ter(tile));
+                const auto placement = om.overmap_special_at(tile);
+                if (placement == special) { result.special_tiles.push_back(tile); }
+                if (placement == nonfixed) { result.nonfixed_tiles.push_back(tile); }
+                if (placement == conflicting) { result.found_conflict = true; }
+                if (placement == spanning) { result.spanning_tiles.push_back(tile); }
+                if (placement == script_only) { result.script_only_tiles.push_back(tile); }
+            }
+        }
+    }
+    return result;
+}
+
+auto generate_live_overmaps(std::array<int, 2> order, bool reload)
+    -> std::array<overmap_snapshot, 2> {
+    const auto dim = dimension_id("test_seeded_overmap");
+    auto seed = 0U;
+    for (const auto byte : dim.str()) {
+        seed = overmap_generation::mix(seed, static_cast<unsigned char>(byte));
+    }
+    const auto west = overmap_generation::plan_border(seed, {-1, 0}, {0, 0}, OMAPX);
+    const auto upstream = west.river_offset ? point_abs_om{-1, 0} : point_abs_om{0, -1};
+    const auto positions = std::array{point_abs_om{0, 0}, upstream};
+    auto* const original_world = get_active_world()->info;
+    auto& gameplay_rng = rng_get_engine();
+    const auto restore_rng = restore_on_out_of_scope(gameplay_rng);
+    auto info = WORLDINFO();
+    info.world_name = "test_seeded_overmap_" + get_pid_string();
+    info.initialize_seed("0");
+    REQUIRE_FALSE(dir_exist(info.folder_path()));
+    const auto cleanup = on_out_of_scope([&] {
+        unload_overmapbuffer_dimension(dim);
+        world_generator->set_active_world(original_world);
+        CHECK(remove_tree(info.folder_path()));
+    });
+    REQUIRE(info.save());
+    world_generator->set_active_world(&info);
+
+    const auto special = overmap_special_id("test_seeded_overmap_site");
+    REQUIRE(special.is_valid());
+    const auto nonfixed = overmap_special_id("test_seeded_nonfixed_site");
+    REQUIRE(nonfixed.is_valid());
+    const auto conflicting = overmap_special_id("test_seeded_conflicting_site");
+    REQUIRE(conflicting.is_valid());
+    const auto spanning = overmap_special_id("test_seeded_spanning_site");
+    REQUIRE(spanning.is_valid());
+    const auto script_only = overmap_special_id("test_seeded_script_only");
+    REQUIRE(script_only.is_valid());
+    REQUIRE(west.river_offset);
+    auto results = std::array<overmap_snapshot, 2>();
+    for (const auto index : order) {
+        const auto pos = positions[index];
+        auto batch = overmap_special_batch(
+            pos,
+            {&nonfixed.obj(), &conflicting.obj(), &special.obj(), &spanning.obj(),
+             &script_only.obj()});
+        const auto before = gameplay_rng;
+        auto& buffer = get_overmapbuffer(dim);
+        buffer.create_custom_overmap(pos, batch);
+        auto* const om = buffer.get_existing(pos);
+        REQUIRE(om != nullptr);
+        CHECK(gameplay_rng == before);
+        results[index] = snapshot(*om, special);
+        CHECK_FALSE(results[index].found_conflict);
+        CHECK(results[index].script_only_tiles.empty());
+        REQUIRE(results[index].spanning_tiles.size() == 1);
+        const auto fragment = project_combine(pos, results[index].spanning_tiles.front());
+        CHECK(buffer.place_special(spanning, fragment, 0, 1));
+
+        if (reload && index == order.front()) {
+            om->save(dim);
+            REQUIRE(get_active_world()->overmap_exists(dim.str(), pos));
+            unload_overmapbuffer_dimension(dim);
+            world_generator->set_active_world(&info);
+            const auto& reloaded = get_overmapbuffer(dim).get(pos);
+            const auto loaded = snapshot(reloaded, special);
+            CHECK(loaded.special_tiles == results[index].special_tiles);
+            CHECK(loaded.nonfixed_tiles == results[index].nonfixed_tiles);
+            CHECK_FALSE(loaded.found_conflict);
+            CHECK(loaded.spanning_tiles == results[index].spanning_tiles);
+            const auto terrain_matches = loaded.terrain == results[index].terrain;
+            CHECK(terrain_matches);
+        }
+
+        // Simulate unrelated draws between requests for new terrain.
+        rng_bits();
+    }
+    const auto planned =
+        west.river_offset ? west : overmap_generation::plan_border(seed, {0, -1}, {0, 0}, OMAPX);
+    REQUIRE(planned.river_offset);
+    const auto& downstream = get_overmapbuffer(dim).get(positions[0]);
+    const auto& upstream_om = get_overmapbuffer(dim).get(positions[1]);
+    const auto edge_pair = [&](int offset) {
+        return west.river_offset
+                 ? std::array{tripoint_om_omt{0, offset, 0}, tripoint_om_omt{OMAPX - 1, offset, 0}}
+                 : std::array{tripoint_om_omt{offset, 0, 0}, tripoint_om_omt{offset, OMAPY - 1, 0}};
+    };
+    const auto water = edge_pair(*planned.river_offset);
+    const auto local_road = overmap_connection_id("local_road");
+    const auto check_crossing = [&](const overmap& om, std::size_t side) {
+        const auto& water_tile = om.ter(water[side]);
+        CAPTURE(side, water_tile.id().str());
+        CHECK((water_tile->is_river() || water_tile->is_lake() || water_tile->is_lake_shore()));
+        auto exits = std::vector<int>();
+        const auto found = om.connections_out.find(local_road);
+        if (found == om.connections_out.end()) { return exits; }
+        for (const auto& tile : found->second) {
+            const auto offset = west.river_offset ? tile.y() : tile.x();
+            if (tile != edge_pair(offset)[side]) { continue; }
+            CAPTURE(tile, om.ter(tile).id().str());
+            CHECK(local_road->has(om.ter(tile)));
+            exits.push_back(offset);
+        }
+        return exits;
+    };
+    const auto downstream_exits = check_crossing(downstream, 0);
+    const auto upstream_exits = check_crossing(upstream_om, 1);
+    CHECK(downstream_exits == upstream_exits);
+    REQUIRE(results[0].special_tiles.size() == 1);
+    CHECK(downstream.ter(results[0].special_tiles.front()).id()
+          == oter_str_id("test_seeded_reservation_marker"));
+    CHECK(results[1].special_tiles.empty());
+    REQUIRE(results[0].nonfixed_tiles.size() == 2);
+    CHECK(results[1].nonfixed_tiles.empty());
+    REQUIRE(results[0].spanning_tiles.size() == 1);
+    CHECK(results[1].spanning_tiles == results[0].spanning_tiles);
+    CHECK_FALSE(std::ranges::contains(results[0].nonfixed_tiles, results[0].special_tiles.front()));
+    auto& buffer = get_overmapbuffer(dim);
+    const auto site = project_combine(positions[0], results[0].nonfixed_tiles.front());
+    CHECK(buffer.place_special(nonfixed, site, 0, 1));
+    const auto after_script = snapshot(buffer.get(positions[0]), special);
+    CHECK(after_script.nonfixed_tiles == results[0].nonfixed_tiles);
+    const auto terrain_matches = after_script.terrain == results[0].terrain;
+    CHECK(terrain_matches);
+    constexpr auto script_radius = 20;
+    const auto rng_before_request = gameplay_rng;
+    REQUIRE(buffer.place_special(script_only, site, 0, script_radius));
+    CHECK(gameplay_rng == rng_before_request);
+    for (auto index = 0; index < 2; ++index) {
+        const auto& om = buffer.get(positions[index]);
+        results[index] = snapshot(om, special);
+        if (reload && !results[index].script_only_tiles.empty()) { om.save(dim); }
+    }
+    REQUIRE(results[0].script_only_tiles.size() + results[1].script_only_tiles.size() == 2);
+    if (reload) {
+        unload_overmapbuffer_dimension(dim);
+        world_generator->set_active_world(&info);
+    }
+    auto& reopened = get_overmapbuffer(dim);
+    CHECK(reopened.place_special(script_only, site, 0, script_radius));
+    for (auto index = 0; index < 2; ++index) {
+        if (results[index].script_only_tiles.empty()) { continue; }
+        const auto repeated = snapshot(reopened.get(positions[index]), special);
+        CHECK(repeated.script_only_tiles == results[index].script_only_tiles);
+        const auto repeated_terrain_matches = repeated.terrain == results[index].terrain;
+        CHECK(repeated_terrain_matches);
+    }
+    return results;
+}
+
+auto check_live_overmap_fixture() -> void {
+    const auto forward = generate_live_overmaps({0, 1}, false);
+    const auto compare = [&](std::array<int, 2> order, bool reload) {
+        CAPTURE(order[0], reload);
+        const auto actual = generate_live_overmaps(order, reload);
+        for (auto index = 0; index < 2; ++index) {
+            CAPTURE(index);
+            CHECK(actual[index].special_tiles == forward[index].special_tiles);
+            CHECK(actual[index].nonfixed_tiles == forward[index].nonfixed_tiles);
+            CHECK(actual[index].spanning_tiles == forward[index].spanning_tiles);
+            CHECK(actual[index].script_only_tiles == forward[index].script_only_tiles);
+            const auto terrain_matches = actual[index].terrain == forward[index].terrain;
+            CHECK(terrain_matches);
+        }
+    };
+    compare({1, 0}, false);
+    compare({0, 1}, true);
+    compare({1, 0}, true);
+    auto digest = std::uint64_t{14695981039346656037ULL};
+    const auto append = [&](std::uint32_t value) { digest = (digest ^ value) * 1099511628211ULL; };
+    for (const auto& om : forward) {
+        for (const auto& tile : om.terrain) {
+            for (const auto ch : tile.id().str()) { append(static_cast<unsigned char>(ch)); }
+            append(0);
+        }
+        for (const auto* tiles :
+             {&om.special_tiles, &om.nonfixed_tiles, &om.spanning_tiles, &om.script_only_tiles}) {
+            append(static_cast<std::uint32_t>(tiles->size()));
+            for (const auto& site : *tiles) {
+                append(site.x());
+                append(site.y());
+                append(site.z());
+            }
+        }
+    }
+    std::cout << "Live overmap terrain and placement digest: " << digest << '\n';
+}
+
+auto check_world_seed_character_reload() -> void {
+    const auto start = project_to<coords::omt>(get_avatar().abs_pos());
+    auto* const original_world = get_active_world()->info;
+    REQUIRE(original_world->world_seed.has_value());
+    const auto last_world_name = world_generator->last_world_name;
+    const auto last_character_name = world_generator->last_character_name;
+    const auto restore_world = on_out_of_scope([&] {
+        world_generator->set_active_world(original_world);
+        g->setup(false);
+        g->place_player_overmap(start);
+        clear_all_state();
+        world_generator->last_world_name = last_world_name;
+        world_generator->last_character_name = last_character_name;
+        world_generator->save_last_world_info();
+    });
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    clear_all_state();
+
+    const auto first = point_abs_om{8, 8};
+    const auto next = first + point_east;
+    const auto script_only = overmap_special_id("test_seeded_script_only");
+    REQUIRE(script_only.is_valid());
+
+    const auto run = [&](bool reload) {
+        auto created = WORLDINFO();
+        created.world_name = "test_seed_lifecycle_" + get_pid_string();
+        REQUIRE_FALSE(dir_exist(created.folder_path()));
+        const auto clean_folder = on_out_of_scope([&] {
+            world_generator->set_active_world(original_world);
+            CHECK(remove_tree(created.folder_path()));
+        });
+        created.active_mod_order = original_world->active_mod_order;
+        created.initialize_seed("fault-lines-seed");
+        const auto expected = created.world_seed;
+        REQUIRE(expected.has_value());
+        REQUIRE(created.save());
+
+        auto stored = WORLDINFO();
+        stored.world_name = created.world_name;
+        stored.active_mod_order = created.active_mod_order;
+        REQUIRE(stored.load_options());
+        CHECK(stored.world_seed == expected);
+        world_generator->set_active_world(&stored);
+        g->setup(false);
+        CHECK(g->get_seed() == *expected);
+
+        auto& omb = get_primary_overmapbuffer();
+        auto batch = overmap_special_batch(first, {});
+        omb.create_custom_overmap(first, batch);
+        const auto& initial = omb.get(first);
+        const auto center = tripoint_om_omt{OMAPX / 2, OMAPY / 2, 0};
+        const auto player_site = project_combine(first, center);
+        g->place_player_overmap(player_site);
+
+        const auto candidates = closest_points_first(center, 0, 40);
+        const auto land = std::ranges::find_if(candidates, [&](const auto& tile) {
+            return initial.ter(tile).id() == oter_str_id("field");
+        });
+        REQUIRE(land != candidates.end());
+        const auto request = project_combine(first, *land);
+        constexpr int search_radius = 22;
+        REQUIRE(omb.place_special(script_only, request, 0, search_radius));
+        const auto before_reload = snapshot(initial, script_only);
+        REQUIRE(before_reload.script_only_tiles.size() == 2);
+        CHECK_FALSE(omb.has(next));
+
+        if (reload) {
+            const auto character = save_t::from_save_id(get_avatar().get_save_id());
+            REQUIRE(g->save(false));
+            REQUIRE(stored.save_exists(character));
+
+            auto reopened = WORLDINFO();
+            reopened.world_name = created.world_name;
+            reopened.active_mod_order = created.active_mod_order;
+            REQUIRE(reopened.load_options());
+            world_generator->set_active_world(&reopened);
+            g->setup(false);
+            REQUIRE(g->load(character));
+            CHECK(g->get_seed() == *expected);
+            auto& loaded = get_primary_overmapbuffer();
+            CHECK(loaded.contains_unique_special(script_only));
+            REQUIRE(loaded.place_special(script_only, request, 0, search_radius));
+            const auto after_reload = snapshot(loaded.get(first), script_only);
+            CHECK(after_reload.script_only_tiles == before_reload.script_only_tiles);
+            const auto same_terrain = after_reload.terrain == before_reload.terrain;
+            CHECK(same_terrain);
+            CHECK_FALSE(loaded.has(next));
+
+            world_generator->set_active_world(&stored);
+        }
+
+        // A draw from gameplay RNG before requesting the new overmap must leave it unchanged.
+        rng_bits();
+        auto adjacent = overmap_special_batch(next, {});
+        auto& loaded = get_primary_overmapbuffer();
+        loaded.create_custom_overmap(next, adjacent);
+        return snapshot(loaded.get(next), script_only).terrain;
+    };
+
+    const auto uninterrupted = run(false);
+    const auto after_reload = run(true);
+    const auto same_terrain = after_reload == uninterrupted;
+    CHECK(same_terrain);
+    auto digest = std::uint64_t{14695981039346656037ULL};
+    for (const auto& tile : after_reload) {
+        for (const auto byte : tile.id().str()) {
+            digest = (digest ^ static_cast<unsigned char>(byte)) * 1099511628211ULL;
+        }
+        digest *= 1099511628211ULL;
+    }
+    std::cout << "World seed character reload terrain digest: " << digest << '\n';
+}
+
+} // namespace
+
+/// Generate live terrain and a fixed unique, then reload from the world map database.
+TEST_CASE("live_overmap_seed_stream_and_storage", "[overmap]") { check_live_overmap_fixture(); }
+
+/// Exercise the same live overmap storage path in the browser.
+TEST_CASE("live_overmap_seed_stream_and_storage_browser", "[wasm]") {
+    check_live_overmap_fixture();
+}
+
+/// Reopen world metadata and load a character before generating an adjacent overmap.
+TEST_CASE("world_seed_character_reload", "[overmap][save]") { check_world_seed_character_reload(); }
+
+/// Run the same seeded character save and load through Chromium.
+TEST_CASE("world_seed_character_reload_browser", "[wasm]") { check_world_seed_character_reload(); }
+
+/// Sample the real placement planner across seeds and regions without timing assertions.
+TEST_CASE("world_seed_placement_sample", "[overmap]") {
+    auto* const original_world = get_active_world()->info;
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    const auto dim = dimension_id("test_seed_placement_sample");
+    auto info = WORLDINFO();
+    info.world_name = "test_seed_samples_" + get_pid_string();
+    REQUIRE_FALSE(dir_exist(info.folder_path()));
+    const auto cleanup = on_out_of_scope([&] {
+        unload_overmapbuffer_dimension(dim);
+        world_generator->set_active_world(original_world);
+        CHECK(remove_tree(info.folder_path()));
+    });
+    REQUIRE(info.save());
+    world_generator->set_active_world(&info);
+    const auto definitions = std::array{
+        overmap_special_id("test_seeded_nonfixed_site"), overmap_special_id("aircraft_carrier")};
+    for (const auto& id : definitions) { REQUIRE(id.is_valid()); }
+
+    for (const auto& region : {"default", "desert_test"}) {
+        REQUIRE(region_settings_map.contains(region));
+        for (const auto& input : {"0", "fault-lines-seed"}) {
+            info.initialize_seed(input);
+            unload_overmapbuffer_dimension(dim);
+            get_overmapbuffer(dim).current_region_type = region;
+            auto sites = std::array<std::optional<point_abs_om>, 2>();
+            auto first_ms = std::int64_t{};
+            constexpr auto radius = 2;
+            for (const auto& where : closest_points_first(point_abs_om{}, radius)) {
+                const auto started = std::chrono::steady_clock::now();
+                auto om = std::make_unique<overmap>(where, dim);
+                auto batch =
+                    overmap_special_batch(where, {&definitions[0].obj(), &definitions[1].obj()});
+                om->populate(dim, batch);
+                if (where == point_abs_om{}) {
+                    first_ms =
+                        std::chrono::duration_cast<std::chrono::milliseconds>(
+                            std::chrono::steady_clock::now() - started)
+                            .count();
+                }
+                for (const auto& entry : batch) {
+                    if (entry.instances_placed == 0) { continue; }
+                    const auto index = entry.special_details->id == definitions[0] ? 0 : 1;
+                    CHECK_FALSE(sites[index]);
+                    sites[index] = where;
+                }
+            }
+            for (auto index = 0; index < 2; ++index) {
+                const auto ring = sites[index] ? square_dist(sites[index]->raw(), point{}) : -1;
+                const auto cardinal_routes =
+                    ring == 0       ? 4
+                    : !sites[index] ? 0
+                    : sites[index]->x() == 0 || sites[index]->y() == 0
+                        ? 1
+                        : 0;
+                std::cout << "World seed sample region=" << region << " seed=" << *info.world_seed
+                          << " special=" << definitions[index].str() << " ring=" << ring
+                          << " cardinal_routes=" << cardinal_routes << " first_ms=" << first_ms
+                          << '\n';
+            }
+        }
+    }
+}
+
+TEST_CASE("progression_mission_targets_at_world_setting_extremes", "[integration][overmap]") {
+    const auto city_size = GENERATE(4, 12);
+    const auto city_spacing = GENERATE(2, 5);
+    CAPTURE(city_size, city_spacing);
+    const auto sparse = city_spacing == 5;
+    auto* const original_world = get_active_world()->info;
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    auto info = WORLDINFO();
+    info.world_name = "progression_world_settings_" + get_pid_string();
+    info.initialize_seed("71432");
+    info.WORLD_OPTIONS.at("CITY_SIZE").setValue(city_size);
+    info.WORLD_OPTIONS.at("CITY_SPACING").setValue(city_spacing);
+    for (const auto* option : {"SPECIALS_DENSITY", "ITEM_SPAWNRATE", "VEHICLE_SPAWNRATE"}) {
+        info.WORLD_OPTIONS.at(option).setValue(sparse ? 0.5f : 2.0f);
+    }
+    for (const auto* option : {"SPAWN_DENSITY", "SPAWN_ANIMAL_DENSITY"}) {
+        info.WORLD_OPTIONS.at(option).setValue(sparse ? 3.0f : 0.5f);
+    }
+    info.WORLD_OPTIONS.at("SPAWN_DELAY").setValue(sparse ? 90 : 0);
+
+    auto& player = get_avatar();
+    auto previous_avatar = avatar();
+    std::swap(player, previous_avatar);
+    const auto restore_avatar = on_out_of_scope([&] { std::swap(player, previous_avatar); });
+    player.setID(character_id(1), true);
+
+    REQUIRE_FALSE(dir_exist(info.folder_path()));
+    const auto cleanup = on_out_of_scope([&] {
+        unload_overmapbuffer_dimension(dimension_id());
+        world_generator->set_active_world(original_world);
+        CHECK(remove_tree(info.folder_path()));
+    });
+    REQUIRE(info.save());
+    unload_overmapbuffer_dimension(dimension_id());
+    world_generator->set_active_world(&info);
+
+    const auto& last_flight = string_id<scenario>("last_flight").obj();
+    const auto start = last_flight.start_location().obj().find_player_initial_location();
+    REQUIRE(start != overmap::invalid_tripoint);
+    player.Character::setpos(project_to<coords::ms>(start));
+    REQUIRE(last_flight.missions().size() == 1);
+    auto refuel = last_flight.missions().front().obj().create(character_id());
+    refuel.assign(player);
+    REQUIRE(refuel.has_target());
+    auto& overmaps = get_primary_overmapbuffer();
+    CHECK(is_ot_match("s_air_hangars", overmaps.ter(refuel.get_target()), ot_match_type::type));
+    player.Character::setpos(project_to<coords::ms>(refuel.get_target()));
+    CHECK(refuel.is_complete(character_id()));
+
+    player.Character::setpos(project_to<coords::ms>(start));
+    const auto& transcript = mission_type_id("MISSION_GET_BLACK_BOX_TRANSCRIPT").obj();
+    REQUIRE(transcript.follow_up == mission_type_id("MISSION_EXPLORE_SARCOPHAGUS"));
+    auto sarcophagus = transcript.follow_up.obj().create(character_id());
+    sarcophagus.assign(player);
+    REQUIRE(sarcophagus.has_target());
+    CHECK(is_ot_match("haz_sar_1_1", overmaps.ter(sarcophagus.get_target()), ot_match_type::type));
+    auto underground = sarcophagus.get_target();
+    underground.z() = -2;
+    player.Character::setpos(project_to<coords::ms>(underground));
+    CHECK(sarcophagus.is_complete(character_id()));
+}

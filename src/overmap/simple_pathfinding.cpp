@@ -10,6 +10,7 @@
 #include <functional>
 #include <limits>
 #include <queue>
+#include <tuple>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -34,7 +35,9 @@ struct point_node {
           dir(dir),
           priority(priority) {}
     // Operator overload required by priority queue interface.
-    auto operator<(const point_node& n) const -> bool { return priority > n.priority; }
+    auto operator<(const point_node& n) const -> bool {
+        return std::tie(priority, pos.x, pos.y) > std::tie(n.priority, n.pos.x, n.pos.y);
+    }
 };
 
 } // namespace

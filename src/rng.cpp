@@ -3,13 +3,39 @@
 #include "calendar.h"
 #include "cata_utility.h"
 #include "units.h"
+#include "utils/scoped_rng.h"
 #include "weighted_list.h"
 
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <utility>
 
+namespace {
+thread_local cata_default_random_engine* scoped_engine = nullptr;
+
+// Two engine draws give a uniform base-N value over a range larger than 32 bits.
+auto scoped_bounded(std::uint64_t count) -> std::uint64_t {
+    constexpr auto base = static_cast<std::uint64_t>(
+        cata_default_random_engine::max() - cata_default_random_engine::min() + 1);
+    const auto limit = base * base - (base * base % count);
+    std::uint64_t sample;
+    do {
+        const auto high = (*scoped_engine)() - cata_default_random_engine::min();
+        const auto low = (*scoped_engine)() - cata_default_random_engine::min();
+        sample = high * base + low;
+    } while (sample >= limit);
+    return sample % count;
+}
+
+auto scoped_fraction() -> double {
+    constexpr auto count = std::uint64_t{1} << 53;
+    return static_cast<double>(scoped_bounded(count)) / static_cast<double>(count);
+}
+} // namespace
+
 unsigned int rng_bits() {
+    if (scoped_engine) { return static_cast<unsigned int>(scoped_bounded(std::uint64_t{1} << 32)); }
     // Whole uint range.
     static std::uniform_int_distribution<unsigned int> rng_uint_dist;
     return rng_uint_dist(rng_get_engine());
@@ -18,18 +44,35 @@ unsigned int rng_bits() {
 int rng(int lo, int hi) {
     static std::uniform_int_distribution<int> rng_int_dist;
     if (lo > hi) { std::swap(lo, hi); }
+    if (scoped_engine) {
+        const auto width = static_cast<std::int64_t>(hi) - lo + 1;
+        return static_cast<int>(lo + static_cast<std::int64_t>(scoped_bounded(width)));
+    }
     return rng_int_dist(rng_get_engine(), std::uniform_int_distribution<>::param_type(lo, hi));
 }
 
 double rng_float(double lo, double hi) {
     static std::uniform_real_distribution<double> rng_real_dist;
     if (lo > hi) { std::swap(lo, hi); }
+    if (scoped_engine) { return lo + (hi - lo) * scoped_fraction(); }
     return rng_real_dist(rng_get_engine(), std::uniform_real_distribution<>::param_type(lo, hi));
 }
 
 units::angle random_direction() { return rng_float(0_pi_radians, 2_pi_radians); }
 
 double normal_roll(double mean, double stddev) {
+    // A cached variate from another engine would couple independent streams.
+    if (scoped_engine) {
+        double x;
+        double y;
+        double radius;
+        do {
+            x = rng_float(-1.0, 1.0);
+            y = rng_float(-1.0, 1.0);
+            radius = x * x + y * y;
+        } while (radius <= 0 || radius >= 1);
+        return mean + stddev * x * std::sqrt(-2.0 * std::log(radius) / radius);
+    }
     static std::normal_distribution<double> rng_normal_dist;
     return rng_normal_dist(rng_get_engine(), std::normal_distribution<>::param_type(mean, stddev));
 }
@@ -110,7 +153,14 @@ static thread_local bool tl_is_worker = false;
 // NOLINTNEXTLINE(cata-determinism)
 static thread_local cata_default_random_engine tl_worker_engine;
 
+scoped_rng::scoped_rng(unsigned int seed): engine(seed), previous(scoped_engine) {
+    scoped_engine = &engine;
+}
+
+scoped_rng::~scoped_rng() { scoped_engine = previous; }
+
 cata_default_random_engine& rng_get_engine() {
+    if (scoped_engine) { return *scoped_engine; }
     if (tl_is_worker) { return tl_worker_engine; }
     return main_rng_engine();
 }

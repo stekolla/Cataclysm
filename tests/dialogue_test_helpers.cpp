@@ -18,7 +18,7 @@ namespace dialogue_test_helpers {
 
 auto create_test_talker(const tripoint_bub_ms& talker_pos) -> npc& {
     const string_id<npc_template> test_talker("test_talker");
-    const auto model_id = get_map().place_npc(talker_pos, test_talker, true);
+    const auto model_id = get_map().place_npc(talker_pos, test_talker);
     g->load_npcs();
 
     auto* model_npc = ::find_npc(model_id);

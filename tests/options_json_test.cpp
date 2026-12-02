@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <sstream>
+#include <tuple>
 
 TEST_CASE("json_option_definitions_are_loaded", "[options][json][data]") {
     REQUIRE(get_options().has_option("LOADING_SCREEN_IMAGES"));
@@ -91,4 +92,36 @@ TEST_CASE("jsonized_options_keep_existing_saved_values", "[options][json][data]"
 
     default_character_name.setValue(original_default_character_name);
     sound_enabled.setValue(original_sound_enabled);
+}
+
+TEST_CASE("normal_world_options_use_supported_ranges", "[options][data]") {
+    auto& options = get_options();
+    const auto defaults = options.get_world_defaults();
+    CHECK_FALSE(options.has_option("SPECIALS_SPACING"));
+    CHECK_FALSE(defaults.contains("SPECIALS_SPACING"));
+    CHECK(options.get_option("SPAWN_RATE_weapons").getPage() == "debug");
+    CHECK(options.get_option("MONSTER_SPEED").getPage() == "debug");
+
+    const auto [name, min, max, too_low, too_high] = GENERATE(
+        table<std::string, std::string, std::string, std::string, std::string>({
+            {"CITY_SIZE", "4", "12", "3", "13"},
+            {"CITY_SPACING", "2", "5", "1", "6"},
+            {"SPAWN_DELAY", "0", "90", "-1", "91"},
+            {"SPECIALS_DENSITY", "0.5", "2.0", "0.4", "2.1"},
+            {"ITEM_SPAWNRATE", "0.5", "2.0", "0.4", "2.1"},
+            {"VEHICLE_SPAWNRATE", "0.5", "2.0", "0.4", "2.1"},
+            {"SPAWN_DENSITY", "0.5", "3.0", "0.4", "3.1"},
+            {"SPAWN_ANIMAL_DENSITY", "0.5", "3.0", "0.4", "3.1"},
+        }));
+    CAPTURE(name);
+    auto option = defaults.at(name);
+    option.setValue(min);
+    CHECK(std::stod(option.getValue(true)) == std::stod(min));
+    option.setValue(max);
+    CHECK(std::stod(option.getValue(true)) == std::stod(max));
+
+    option.setValue(too_low);
+    CHECK(std::stod(option.getValue(true)) >= std::stod(min));
+    option.setValue(too_high);
+    CHECK(std::stod(option.getValue(true)) <= std::stod(max));
 }

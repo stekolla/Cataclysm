@@ -40,8 +40,7 @@ TEST_CASE("tacoma_crop_overseer_offers_independent_work", "[integration][npc][mi
     player.setID(dialogue_test_helpers::allocate_character_id(), true);
     get_faction_manager().create_if_needed();
     const auto npc_id = get_map().place_npc(
-        player.bub_pos() + point_rel_ms(1, 0), string_id<npc_template>("ranch_crop_overseer"),
-        true);
+        player.bub_pos() + point_rel_ms(1, 0), string_id<npc_template>("ranch_crop_overseer"));
     auto* overseer = load_npc_for_test(npc_id);
     REQUIRE(overseer != nullptr);
 

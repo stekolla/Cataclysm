@@ -12,6 +12,7 @@
 #include "output.h"
 #include "overmap/overmapbuffer_registry.h"
 #include "path_info.h"
+#include "rng.h"
 #include "sqlite3.h"
 #include "sqlite_file_prefix.h"
 #include "utils/memory_stream.h"
@@ -19,7 +20,9 @@
 #include "zlib.h"
 
 #include <algorithm>
+#include <charconv>
 #include <chrono>
+#include <cstdint>
 #include <cstring>
 #include <limits>
 #include <memory>
@@ -131,7 +134,28 @@ void WORLDINFO::COPY_WORLD(const WORLDINFO* world_to_copy) {
     world_name = world_to_copy->world_name + "_copy";
     WORLD_OPTIONS = world_to_copy->WORLD_OPTIONS;
     world_save_format = world_to_copy->world_save_format;
+    world_seed = world_to_copy->world_seed;
     active_mod_order = world_to_copy->active_mod_order;
+}
+
+void WORLDINFO::initialize_seed(const std::string& input) {
+    if (input.empty()) {
+        if (!world_seed) { world_seed = rng_bits(); }
+        return;
+    }
+
+    auto number = std::uint32_t{};
+    const auto end = input.data() + input.size();
+    const auto parsed = std::from_chars(input.data(), end, number);
+    if (parsed.ec == std::errc{} && parsed.ptr == end) {
+        world_seed = number;
+        return;
+    }
+
+    // FNV-1a over UTF-8 bytes gives text seeds a stable value on each build.
+    auto hash = std::uint32_t{2166136261U};
+    for (const auto byte : input) { hash = (hash ^ static_cast<unsigned char>(byte)) * 16777619U; }
+    world_seed = hash;
 }
 
 bool WORLDINFO::save_exists(const save_t& name) const {
@@ -143,13 +167,26 @@ void WORLDINFO::add_save(const save_t& name) {
 }
 
 void WORLDINFO::load_options(JsonIn& jsin) {
+    world_seed.reset();
     auto& opts = get_options();
 
     jsin.start_array();
     while (!jsin.end_array()) {
         JsonObject jo = jsin.get_object();
         jo.allow_omitted_members();
-        const std::string name = opts.migrateOptionName(jo.get_string("name"));
+        const auto stored_name = jo.get_string("name");
+        if (stored_name == "WORLD_SEED") {
+            auto number = std::uint32_t{};
+            const auto value = jo.get_string("value");
+            const auto end = value.data() + value.size();
+            const auto parsed = std::from_chars(value.data(), end, number);
+            if (parsed.ec != std::errc{} || parsed.ptr != end) {
+                jo.throw_error("invalid stored world seed", "value");
+            }
+            world_seed = number;
+            continue;
+        }
+        const std::string name = opts.migrateOptionName(stored_name);
         const std::string value =
             opts.migrateOptionValue(jo.get_string("name"), jo.get_string("value"));
 
@@ -174,7 +211,8 @@ void WORLDINFO::load_legacy_options(std::istream& fin) {
             const std::string value = opts.migrateOptionValue(
                 sLine.substr(0, ipos), sLine.substr(ipos + 1, sLine.length()));
 
-            if (ipos != 0 && opts.get_option(name).getPage() == "world_default") {
+            if (ipos != 0 && opts.has_option(name)
+                && opts.get_option(name).getPage() == "world_default") {
                 WORLD_OPTIONS[name].setValue(value);
             }
         }
@@ -204,6 +242,12 @@ bool WORLDINFO::save(const bool is_conversion) const {
                 JsonOut jout(fout);
 
                 jout.start_array();
+                if (world_seed) {
+                    jout.start_object();
+                    jout.member("name", "WORLD_SEED");
+                    jout.member("value", std::to_string(*world_seed));
+                    jout.end_object();
+                }
 
                 for (auto& elem : WORLD_OPTIONS) {
                     // Skip hidden option because it is set by mod and should not be saved

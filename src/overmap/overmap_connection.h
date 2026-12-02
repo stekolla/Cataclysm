@@ -7,6 +7,7 @@
 #include <mutex>
 #include <set>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 class JsonObject;
@@ -54,6 +55,22 @@ public:
 
     overmap_connection(overmap_connection&& other) noexcept;
     auto operator=(overmap_connection&& other) noexcept -> overmap_connection&;
+
+    /// Isolate weighted subtype choices for one overmap generation on this thread.
+    class scoped_subtype_cache {
+    public:
+        scoped_subtype_cache();
+        ~scoped_subtype_cache();
+        scoped_subtype_cache(const scoped_subtype_cache&) = delete;
+        auto operator=(const scoped_subtype_cache&) -> scoped_subtype_cache& = delete;
+
+    private:
+        friend class overmap_connection;
+        std::unordered_map<const overmap_connection*, std::unordered_map<oter_id, const subtype*>>
+            choices;
+        scoped_subtype_cache* previous;
+        static thread_local scoped_subtype_cache* active;
+    };
 
     auto pick_subtype_for(const oter_id& ground) const -> const subtype*;
     void clear_subtype_cache() const;

@@ -320,6 +320,26 @@ level value and then only specify it for individual entries that differ.
 | `flags`         | See `Overmap specials` in [json_flags.md](../json_flags.md).                                          |
 | `rotate`        | Whether the special can rotate. True if not specified.                                                |
 
+For a `GLOBALLY_UNIQUE` special, `unique_search_radius` sets the maximum number of overmap
+rings to search from the dimension origin. It defaults to 2 and accepts values from 0 to 16.
+A fixed `absolute_spawn_loc` confines the placement anchor to that overmap.
+
+Set `unique_fallback_terrain` to make a globally unique special required. After its normal
+search fails, the planner can prepare the footprint with the specified overmap terrain where
+that terrain satisfies the location rules. Required footprints reserve terrain before regional
+road routing. The fallback respects city constraints, existing reservations, and water and road
+terrain.
+
+A nonfixed globally unique special with zero minimum occurrences and no fallback is placed on
+script request. The planner searches the requested range in a stable order and reserves the
+full footprint on unexplored terrain. Repeat requests in range resolve the saved site.
+
+Add `SPANS_OVERMAPS` to a fixed, globally unique special to let its footprint cross into
+adjacent overmaps. Each horizontal offset must fit within one overmap width of the anchor.
+Spanning specials must use explicit, fixed terrain tiles. Connection definitions, nested
+specials, monster spawns, utility grids, `BLOB`, and parameters shared across the special
+require additional support across overmaps.
+
 Depending on the subtype, there are further relevant fields:
 
 #### Further fields for fixed overmap specials

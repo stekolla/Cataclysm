@@ -1946,10 +1946,7 @@ public:
     void place_toilet(const tripoint_bub_ms& p, int charges = 6 * 4);
     void place_vending(
         const tripoint_bub_ms& p, const item_group_id& type, bool reinforced = false);
-    // places an NPC, if static NPCs are enabled or if force is true
-    auto place_npc(
-        const tripoint_bub_ms& p, const string_id<npc_template>& type, bool force = false)
-        -> character_id;
+    auto place_npc(const tripoint_bub_ms& p, const string_id<npc_template>& type) -> character_id;
     void apply_faction_ownership(
         const tripoint_bub_ms& p1, const tripoint_bub_ms& p2, const faction_id& id);
     void add_spawn(

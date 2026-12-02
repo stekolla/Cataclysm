@@ -8,6 +8,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 
 class avatar;
@@ -60,6 +61,7 @@ public:
     options_manager::options_container WORLD_OPTIONS;
     std::vector<save_t> world_saves;
     save_format world_save_format;
+    std::optional<unsigned int> world_seed;
 
     /**
      * A (possibly empty) list of (idents of) mods that
@@ -69,6 +71,7 @@ public:
 
     WORLDINFO();
     void COPY_WORLD(const WORLDINFO* world_to_copy);
+    void initialize_seed(const std::string& input = {});
 
     bool save_exists(const save_t& name) const;
     void add_save(const save_t& name);

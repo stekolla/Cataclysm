@@ -953,7 +953,8 @@ auto game::suggest_auto_walk_to_stairs(Character& u, map& m, const std::string& 
 // Set up all default values for a new game
 bool game::start_game() {
 
-    seed = rng_bits();
+    const auto world_seed = get_active_world()->info->world_seed;
+    seed = world_seed ? *world_seed : rng_bits();
     new_game = true;
     saving_blocked_by_failed_load = false;
     next_activity_fixed_window_check_ = calendar::turn_zero;
@@ -1447,7 +1448,7 @@ void game::reload_npcs() {
 }
 
 void game::create_starting_npcs() {
-    if (!get_option<bool>("STATIC_NPC") || get_option<std::string>("STARTING_NPC") == "never") {
+    if (get_option<std::string>("STARTING_NPC") == "never") {
         return; // Do not generate a starting npc.
     }
 
@@ -3086,7 +3087,10 @@ bool game::cancel_activity_query(const std::string& text) {
     return false;
 }
 
-unsigned int game::get_seed() const { return seed; }
+unsigned int game::get_seed() const {
+    const auto* active_world = get_active_world();
+    return active_world ? active_world->info->world_seed.value_or(seed) : seed;
+}
 
 void game::set_npcs_dirty() { npcs_dirty = true; }
 

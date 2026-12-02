@@ -153,7 +153,7 @@ auto load_npc_for_test(character_id id) -> npc* {
 
 auto spawn_npc(const tripoint_bub_ms& p, const std::string& npc_class) -> npc& {
     const string_id<npc_template> test_guy(npc_class);
-    const character_id model_id = ::get_player_map().place_npc(p, test_guy, true);
+    const character_id model_id = ::get_player_map().place_npc(p, test_guy);
     npc* guy = load_npc_for_test(model_id);
     REQUIRE(guy != nullptr);
     CHECK(!guy->in_vehicle);

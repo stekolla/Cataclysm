@@ -161,8 +161,7 @@ public:
     auto place_toilet(const point_omt_ms& p, int charges = 6 * 4) -> void;
     auto place_vending(const point_omt_ms& p, const item_group_id& type, bool reinforced = false)
         -> void;
-    auto place_npc(const point_omt_ms& p, const string_id<npc_template>& type, bool force = false)
-        -> character_id;
+    auto place_npc(const point_omt_ms& p, const string_id<npc_template>& type) -> character_id;
     auto apply_faction_ownership(
         const point_omt_ms& p1, const point_omt_ms& p2, const faction_id& id) -> void;
     auto add_spawn(

@@ -32,8 +32,8 @@ TEST_CASE("ruth_calder_completes_supply_missions", "[npc_talk][mission][quarterm
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     u.setID(dialogue_test_helpers::allocate_character_id(), true);
     get_faction_manager().create_if_needed();
-    const auto ruth_id = get_map().place_npc(
-        u.bub_pos() + point(5, 0), string_id<npc_template>("evac_broker"), true);
+    const auto ruth_id =
+        get_map().place_npc(u.bub_pos() + point(5, 0), string_id<npc_template>("evac_broker"));
     auto* ruth = load_npc_for_test(ruth_id);
     REQUIRE(ruth != nullptr);
     auto d = dialogue();

@@ -112,7 +112,20 @@ auto overmap_connection::operator=(overmap_connection&& other) noexcept -> overm
     return *this;
 }
 
+thread_local overmap_connection::scoped_subtype_cache*
+    overmap_connection::scoped_subtype_cache::active = nullptr;
+
+overmap_connection::scoped_subtype_cache::scoped_subtype_cache(): previous(active) {
+    active = this;
+}
+
+overmap_connection::scoped_subtype_cache::~scoped_subtype_cache() { active = previous; }
+
 void overmap_connection::clear_subtype_cache() const {
+    if (auto* scope = scoped_subtype_cache::active) {
+        scope->choices.erase(this);
+        return;
+    }
     auto _ = std::lock_guard{mutex};
     cached_subtypes.clear();
 }
@@ -121,7 +134,12 @@ auto overmap_connection::pick_subtype_for(const oter_id& ground) const
     -> const overmap_connection::subtype* {
     if (!ground) { return nullptr; }
 
-    {
+    auto* scope = scoped_subtype_cache::active;
+    if (scope) {
+        const auto& choices = scope->choices[this];
+        const auto it = choices.find(ground);
+        if (it != choices.end()) { return it->second; }
+    } else {
         auto _ = std::lock_guard{mutex};
         const auto it = cached_subtypes.find(ground);
         if (it != cached_subtypes.end()) { return it->second.value; }
@@ -164,7 +182,9 @@ auto overmap_connection::pick_subtype_for(const oter_id& ground) const
     // Null subtypes are fine, and expected from this function
     // This is the cache so long roads are easy
 
-    {
+    if (scope) {
+        scope->choices[this].emplace(ground, result);
+    } else {
         auto _ = std::lock_guard{mutex};
         const auto it = cached_subtypes.find(ground);
         if (it != cached_subtypes.end()) {

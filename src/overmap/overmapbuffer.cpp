@@ -355,7 +355,7 @@ auto overmapbuffer::get_existing(const point_abs_om& p) -> overmap* {
             return nullptr;
         }
     }
-    if (get_active_world() && get_active_world()->overmap_exists(p)) {
+    if (get_active_world() && get_active_world()->overmap_exists(dimension_id_.str(), p)) {
         // File exists, load it normally (the get function
         // indirectly call overmap::open to do so).
         return &get(p);
@@ -1088,7 +1088,7 @@ auto overmapbuffer::is_findable_location(
     }
     if (is_excluded) { return false; }
 
-    bool is_included = false;
+    bool is_included = params.types.empty() && params.om_special.has_value();
     for (const std::pair<std::string, ot_match_type>& elem : params.types) {
         is_included = om_loc.om->check_ot(elem.first, elem.second, om_loc.local);
         if (is_included) { break; }
@@ -1787,6 +1787,41 @@ auto overmapbuffer::place_special(
     // First find the requested special. If it doesn't exist, we're done here.
     if (!special_id.is_valid()) { return false; }
     const overmap_special& special = *special_id;
+    // Procedural uniques belong to the seed's plan. A script can find the reserved site
+    // in its requested range, including by generating an overmap that has not been visited.
+    const auto has_procedural_site =
+        special.use_absolute_spawn_loc() || special.get_constraints().occurrences.min > 0
+        || !special.unique_fallback_terrain().is_null();
+    if (special.has_flag("GLOBALLY_UNIQUE")) {
+        auto find = omt_find_params{};
+        find.search_range = {min_radius, max_radius};
+        find.search_layers = omt_find_all_layers;
+        find.om_special = special_id;
+        find.max_results = 1;
+        find.force_sync = true;
+        if (special.can_spawn() && has_procedural_site) { return !find_all(center, find).empty(); }
+
+        // A repeated request can resolve a reservation from a saved overmap before looking
+        // for new terrain. The master save's ledger also prevents relocating a unique.
+        find.existing_only = true;
+        if (!find_all(center, find).empty()) { return true; }
+        if (contains_unique_special(special_id)) { return false; }
+
+        const auto longest_side = special.longest_side();
+        const auto max = std::max(1, max_radius - longest_side);
+        const auto min = std::min(max, min_radius + longest_side);
+        auto candidates = std::map<point_abs_om, std::vector<tripoint_om_omt>>();
+        auto order = std::vector<point_abs_om>();
+        for (const auto& site : closest_points_first(center, min, max)) {
+            const auto cell = project_remain<coords::om>(site);
+            auto [it, inserted] = candidates.try_emplace(cell.quotient);
+            if (inserted) { order.push_back(cell.quotient); }
+            it->second.push_back(cell.remainder_tripoint);
+        }
+        return std::ranges::any_of(order, [&](const auto& area) {
+            return get(area).place_special_custom(special, candidates.at(area)) > 0;
+        });
+    }
     const int longest_side = special.longest_side();
 
     // Get all of the overmaps within the defined radius of the center.

@@ -1,5 +1,86 @@
 [
   {
+    "type": "overmap_terrain",
+    "id": "test_seeded_fallback_ground",
+    "copy-from": "generic_open_land",
+    "name": "reservation test ground",
+    "sym": ".",
+    "color": "brown",
+    "see_cost": 2,
+    "flags": [ "NO_ROTATE" ],
+    "mapgen": [ { "weight": 1000, "method": "json", "object": { "fill_ter": "t_grass" } } ]
+  },
+  {
+    "type": "overmap_location",
+    "id": "test_seeded_fallback_only",
+    "terrains": [ "test_seeded_fallback_ground" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "test_seeded_reservation_marker",
+    "copy-from": "generic_open_land",
+    "name": "reservation test marker",
+    "sym": ".",
+    "color": "brown",
+    "see_cost": 2,
+    "flags": [ "NO_ROTATE" ],
+    "mapgen": [ { "weight": 1000, "method": "json", "object": { "fill_ter": "t_grass" } } ]
+  },
+  {
+    "type": "overmap_location",
+    "id": "test_seeded_conflict_only",
+    "terrains": [ "test_seeded_reservation_marker" ]
+  },
+  {
+    "type": "overmap_special",
+    "id": "test_seeded_overmap_site",
+    "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "test_seeded_reservation_marker" } ],
+    "locations": [ "test_seeded_fallback_only" ],
+    "occurrences": [ 1, 1 ],
+    "unique_fallback_terrain": "test_seeded_fallback_ground",
+    "absolute_spawn_loc": { "x": 0, "y": 0 },
+    "flags": [ "GLOBALLY_UNIQUE" ]
+  },
+  {
+    "type": "overmap_special",
+    "id": "test_seeded_nonfixed_site",
+    "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "field" }, { "point": [ 1, 0, 0 ], "overmap": "field" } ],
+    "locations": [ "land" ],
+    "occurrences": [ 1, 1 ],
+    "unique_search_radius": 1,
+    "flags": [ "GLOBALLY_UNIQUE" ]
+  },
+  {
+    "type": "overmap_special",
+    "id": "test_seeded_conflicting_site",
+    "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "field" } ],
+    "locations": [ "test_seeded_conflict_only" ],
+    "occurrences": [ 1, 1 ],
+    "unique_search_radius": 0,
+    "flags": [ "GLOBALLY_UNIQUE" ]
+  },
+  {
+    "type": "overmap_special",
+    "id": "test_seeded_spanning_site",
+    "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "field" }, { "point": [ -180, 0, 0 ], "overmap": "field" } ],
+    "locations": [ "land" ],
+    "occurrences": [ 1, 1 ],
+    "rotate": false,
+    "absolute_spawn_loc": { "x": 0, "y": 0 },
+    "flags": [ "GLOBALLY_UNIQUE", "SPANS_OVERMAPS" ]
+  },
+  {
+    "type": "overmap_special",
+    "id": "test_seeded_script_only",
+    "overmaps": [
+      { "point": [ 0, 0, 0 ], "overmap": "test_seeded_reservation_marker" },
+      { "point": [ 1, 0, 0 ], "overmap": "test_seeded_reservation_marker" }
+    ],
+    "locations": [ "land" ],
+    "occurrences": [ 0, 1 ],
+    "flags": [ "GLOBALLY_UNIQUE" ]
+  },
+  {
     "type": "overmap_special",
     "id": "test_dimension_special_bounds",
     "overmaps": [

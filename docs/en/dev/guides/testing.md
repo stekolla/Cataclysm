@@ -125,6 +125,14 @@ apparent what about the object changed to cause the test to break.
 `clear_all_state()` disables normal map generation. When a test needs production mapgen, save the
 previous `disable_mapgen` value and turn mapgen back on after clearing state.
 
+Scratch mapgen can register NPCs in the overmap buffer, including on adjacent overmap tiles.
+When a fixture can place NPCs, scope cleanup to the affected area and remove newly registered
+NPCs and their faction memberships when the test exits.
+
+For an overmap-only assertion, use `Character::setpos` on the fixture avatar to set the
+absolute coordinates. The player override also updates the reality bubble and can load or
+generate local maps during a long move or z-level change.
+
 ## Writing test cases
 
 You can choose several ways to organize and express your tests, but the basic unit is a `TEST_CASE`.

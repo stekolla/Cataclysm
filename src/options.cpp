@@ -145,6 +145,7 @@ options_manager::options_manager() {
 #endif
 
     mMigrateOption = {
+        {"CITY_SIZE", {"CITY_SIZE", {{"0", "4"}, {"1", "4"}, {"2", "4"}, {"3", "4"}}}},
         {"DELETE_WORLD", {"WORLD_END", {{"no", "keep"}, {"yes", "delete"}}}},
         {"COMPUTE_ACCELERATION",
          {"COMPUTE_ACCELERATION",
@@ -2494,23 +2495,14 @@ void options_manager::add_options_world_default() {
     add_empty_line();
 
     add("CITY_SIZE", world_default, translate_marker("Size of cities"),
-        translate_marker(
-            "A number determining how large cities are.  0 disables cities, roads and any scenario requiring a city start."),
-        0, 16, 8);
+        translate_marker("Determines how large generated cities are."), 4, 12, 8);
 
     add("CITY_SPACING", world_default, translate_marker("City spacing"),
-        translate_marker(
-            "A number determining how far apart cities are.  Warning, small numbers lead to very slow mapgen."),
-        0, 8, 4);
+        translate_marker("Higher values put more distance between cities."), 2, 5, 4);
 
     add("SPECIALS_DENSITY", world_default, translate_marker("Overmap specials density factor"),
-        translate_marker("A scaling factor that determines density of overmap specials."), 0.01,
-        10.0, 1, 0.1);
-
-    add("SPECIALS_SPACING", world_default, translate_marker("Overmap specials spacing"),
-        translate_marker(
-            "A number determing minimum distance between overmap specials.  -1 allows intersections of specials."),
-        -1, 72, 6);
+        translate_marker("A scaling factor that determines density of overmap specials."), 0.5, 2.0,
+        1, 0.1);
 
     add("VEHICLE_DAMAGE", world_default, translate_marker("Vehicle damage scaling factor"),
         translate_marker(
@@ -2521,7 +2513,7 @@ void options_manager::add_options_world_default() {
         translate_marker("Determines if new vehicles can spawn with locked doors."), true);
 
     add("VEHICLE_SPAWNRATE", world_default, translate_marker("Vehicle spawn rate scaling factor"),
-        translate_marker("A scaling factor that determines density of vehicle spawns."), 0.0, 5.0,
+        translate_marker("A scaling factor that determines density of vehicle spawns."), 0.5, 2.0,
         1.0, 0.01);
 
     add("VEHICLE_GUN_RECOIL_FACTOR", world_default,
@@ -2531,10 +2523,10 @@ void options_manager::add_options_world_default() {
         0.0, 100.0, 1.0, 0.1);
 
     add("SPAWN_DENSITY", world_default, translate_marker("Spawn rate scaling factor"),
-        translate_marker("A scaling factor that determines density of monster spawns."), 0.0, 50.0,
+        translate_marker("A scaling factor that determines density of monster spawns."), 0.5, 3.0,
         1.0, 0.1);
     add("SPAWN_ANIMAL_DENSITY", world_default, translate_marker("Animal spawn rate scaling factor"),
-        translate_marker("A scaling factor that determines density of animal spawns."), 0.0, 50.0,
+        translate_marker("A scaling factor that determines density of animal spawns."), 0.5, 3.0,
         1.0, 0.1);
 
     add("CARRION_SPAWNRATE", world_default, translate_marker("Carrion spawn rate scaling factor"),
@@ -2611,7 +2603,7 @@ void options_manager::add_options_world_default() {
     add("ITEM_SPAWNRATE", world_default, translate_marker("Item spawn scaling factor"),
         translate_marker(
             "A scaling factor that determines density of item spawns. A higher number means more items. Affects both map generation and monster death drops."),
-        0.01, 10.0, 1.0, 0.01);
+        0.5, 2.0, 1.0, 0.01);
 
     struct item_category_option {
         const char* id_suffix;
@@ -2715,7 +2707,7 @@ void options_manager::add_options_world_default() {
          translate_marker("Spawn rate for items from WORKSHOP TOOLS category.")}};
 
     add_option_group(
-        world_default,
+        "debug",
         Group(
             "item_category_spawn_rate", to_translation("Item category scaling factors"),
             to_translation(
@@ -2761,7 +2753,7 @@ void options_manager::add_options_world_default() {
     }};
 
     add_option_group(
-        world_default,
+        "debug",
         Group("time_scaling", to_translation("Time Scaling"),
               to_translation("Configure experimental calendar and action-rate scaling.")),
         [&](const std::string& page_id) {
@@ -2792,7 +2784,7 @@ void options_manager::add_options_world_default() {
     add("SPAWN_DELAY", world_default, translate_marker("Spawn delay"),
         translate_marker(
             "How many days after the cataclysm the player spawns.  Day 0 is the day of the cataclysm.  Can be overridden by scenarios.  Increasing this will cause food rot and monster evolution to advance."),
-        0, 9999, 0);
+        0, 90, 0);
 
     add("INITIAL_TIME", world_default, translate_marker("Initial time"),
         translate_marker("Hour of the day at which the player starts the game."), 0, 23, 8);
@@ -2866,11 +2858,6 @@ void options_manager::add_options_world_default() {
 
     add_empty_line();
 
-    add("STATIC_NPC", world_default, translate_marker("Static NPCs"),
-        translate_marker(
-            "If true, static NPCs will spawn at pre-defined locations.  Requires world reset."),
-        true);
-
     add("STARTING_NPC", world_default, translate_marker("Starting NPCs spawn"),
         translate_marker(
             "Determines whether starting NPCs should spawn, and if they do, how exactly."),
@@ -2878,8 +2865,6 @@ void options_manager::add_options_world_default() {
          {"always", translate_marker("Always")},
          {"scenario", translate_marker("Scenario-based")}},
         "scenario");
-
-    get_option("STARTING_NPC").setPrerequisite("STATIC_NPC");
 
     add("RANDOM_NPC", world_default, translate_marker("Random NPCs"),
         translate_marker("If true, the game will randomly spawn NPCs during gameplay."), false);
