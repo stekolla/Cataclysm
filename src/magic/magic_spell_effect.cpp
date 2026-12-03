@@ -850,7 +850,7 @@ void spell_effect::recover_energy(
     if (energy_source == "MANA") {
         p->magic->mod_mana(*p, healing);
     } else if (energy_source == "STAMINA") {
-        p->mod_stamina(healing, sp.has_flag(PHYSICAL));
+        p->mod_stamina(healing);
     } else if (energy_source == "FATIGUE") {
         // fatigue is backwards
         p->mod_fatigue(-healing);
@@ -858,7 +858,7 @@ void spell_effect::recover_energy(
         if (healing > 0) {
             p->mod_power_level(units::from_kilojoule(healing));
         } else {
-            p->mod_stamina(healing, sp.has_flag(PHYSICAL));
+            p->mod_stamina(healing);
         }
     } else if (energy_source == "PAIN") {
         // pain is backwards

@@ -700,7 +700,7 @@ public:
      */
     void melee_attack(
         Creature& t, bool allow_special, const matec_id* force_technique = nullptr,
-        bool allow_unarmed = true);
+        bool allow_unarmed = true, bool refund_stamina = false);
 
     /** Handles combat effects, returns a string of any valid combat effect messages */
     std::string melee_special_effects(Creature& t, damage_instance& d, item& weap);
@@ -1965,7 +1965,8 @@ public:
     int get_stamina_max() const;
     void set_stamina(int new_stamina);
     void mod_stamina(int mod);
-    void mod_stamina(int mod, bool skill);
+    /// Spend stamina on physical exertion, applying Athletics efficiency and practice.
+    void spend_stamina(int cost);
     void burn_move_stamina(int moves);
     float stamina_burn_cost_modifier() const;
     float running_move_cost_modifier() const;
@@ -2506,6 +2507,8 @@ private:
 
     int thirst = 0;
     int stamina = 0;
+    int athletics_stamina_level() const;
+    void spend_stamina_impl(int cost, bool train_athletics);
 
     int fatigue = 0;
     int sleep_fatigue_recovered = 0;

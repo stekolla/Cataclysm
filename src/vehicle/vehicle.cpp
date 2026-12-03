@@ -5124,7 +5124,7 @@ void vehicle::consume_fuel(int load, const int t_seconds, bool skip_electric) {
                             p->mod_thirst(1);
                             p->mod_fatigue(1);
                         }
-                        p->mod_stamina(-(base_burn + mod));
+                        p->spend_stamina(base_burn + mod);
                         add_msg(m_debug, "Load: %d", load);
                         add_msg(m_debug, "Mod: %d", mod);
                         add_msg(m_debug, "Burn: %d", -(base_burn + mod));

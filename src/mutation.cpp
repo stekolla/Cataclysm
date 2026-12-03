@@ -1665,9 +1665,7 @@ void Character::mutation_spend_resources(const trait_id& mut) {
         }
         if (mdata.thirst) { mod_thirst(cost); }
         if (mdata.fatigue) { mod_fatigue(cost); }
-        if (mdata.stamina) {
-            mod_stamina(-cost); // flipped, because it should be consuming stamina not adding to it
-        }
+        if (mdata.stamina) { mod_stamina(-cost); }
         if (mdata.mana) {
             magic->mod_mana(*this, -cost); // flipped, because it should be consuming mana not
                                            // adding to it

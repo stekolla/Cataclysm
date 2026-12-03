@@ -1328,7 +1328,8 @@ int Character::get_melee_stamina_cost(const item& weapon) {
 // Melee calculation is in parts. This sets up the attack, then in deal_melee_attack,
 // we calculate if we would hit. In Creature::deal_melee_hit, we calculate if the target dodges.
 void Character::melee_attack(
-    Creature& t, bool allow_special, const matec_id* force_technique, bool allow_unarmed) {
+    Creature& t, bool allow_special, const matec_id* force_technique, bool allow_unarmed,
+    bool refund_stamina) {
     if (is_mounted()) {
         auto mons = mounted_creature.get();
         if (mons->has_flag(MF_RIDEABLE_MECH)) {
@@ -1586,10 +1587,9 @@ void Character::melee_attack(
         }
     }
 
-    const int mod_sta =
-        -with_cross_z_melee_cost(get_melee_stamina_cost(cur_weapon), bub_pos(), t.bub_pos());
-    mod_stamina(std::min(-50, mod_sta));
-    add_msg(m_debug, "Stamina burn: %d", std::min(-50, mod_sta));
+    const int stamina_cost =
+        with_cross_z_melee_cost(get_melee_stamina_cost(cur_weapon), bub_pos(), t.bub_pos());
+    spend_stamina_impl(std::max(50, stamina_cost), !refund_stamina);
     mod_moves(-move_cost);
     // trigger martial arts on-attack effects
     martial_arts_data->ma_onattack_effects(*this);
@@ -2513,7 +2513,7 @@ void Character::perform_technique(
         // hit the targets in the lists (all candidates if wide or burst, or just the unlucky sod if
         // deep)
         int count_hit = 0;
-        for (Creature* const c : targets) { melee_attack(*c, false); }
+        for (Creature* const c : targets) { melee_attack(*c, false, nullptr, true, true); }
 
         t.add_msg_if_player(
             m_good, vgettext("%d enemy hit!", "%d enemies hit!", count_hit), count_hit);

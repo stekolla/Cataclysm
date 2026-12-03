@@ -315,7 +315,7 @@ A multivitamin or gummy vitamin grants 10 health at most once per 24 game hours.
 
 ## 6. Fatigue, sleep, and rest
 
-**Status:** Initial fatigue and sleep balance. Stamina recovery integration is separate (Section 7).
+**Status:** Initial fatigue and sleep balance, with stamina recovery in Section 7.
 
 ### 6.1 Current context
 
@@ -382,11 +382,11 @@ These examples describe intended gameplay roles, not a requirement to retain eve
 
 ### 6.7 Remaining balance work
 
-Apply the fatigue bands and Well Rested to stamina recovery as specified in Section 7. Check the initial values against ordinary play before changing them, including the trade-offs among stimulants, safe shelter, and longer expeditions.
+Check the initial values against ordinary play before changing them, including the trade-offs among stimulants, safe shelter, and longer expeditions.
 
 ## 7. Stamina and physical exertion
 
-**Status:** Adopted direction for targeted improvements. Preserve the existing stamina system; recovery modifiers, Athletics benefits, and skill progression rates require balancing and focused testing.
+**Status:** Initial stamina recovery and Athletics balance. Long-term progression still needs playtesting.
 
 ### 7.1 Current context and scope
 
@@ -398,25 +398,22 @@ The current system is generally in a good state. Do not undertake a broad stamin
 
 Fatigue and restorative sleep should modify stamina recovery, not maximum stamina. Ordinary tiredness should not impair recovery. Severe fatigue should reduce recovery, and the Well Rested effect from high-quality sleep should improve it for a meaningful portion of the waking day.
 
-The following are initial balancing candidates, not final requirements:
+Apply these factors after ordinary recovery modifiers, including the powered Respirator:
 
 | Condition   | Stamina recovery multiplier |
 | ----------- | --------------------------: |
-| Well Rested |                        125% |
+| Well Rested |                 ×1.25 bonus |
 | Normal      |                        100% |
 | Tired       |                        100% |
 | Dead Tired  |                         75% |
 | Exhausted   |                         50% |
+| Extreme     |                         50% |
 
-Apply the fatigue and Well Rested relationship coherently with existing recovery modifiers, including stimulants, encumbrance, mutations, and powered CBMs. Determine the interaction of Well Rested with increasing fatigue during balancing. Do not introduce an additional stamina pool or exertion-based calorie accounting.
+Use effective fatigue for ordinary thresholds and actual fatigue for Extreme. Well Rested stops contributing at 384 actual fatigue even under temporary alertness. Direct stamina grants and drains are not ordinary recovery.
 
 ### 7.3 Athletics: meaningful endurance progression
 
-Athletics currently reduces stamina expenditure by approximately 3.33% per skill level, capped at about a one-third reduction. In practice, reaching levels above 6 is prohibitively slow, and the approximately 20% expenditure reduction at level 6 is not sufficiently noticeable to the player. Address both the reward and the progression rate.
-
-Athletics should improve maximum stamina and expenditure efficiency. Its benefits should be substantial enough to reward sustained physical activity and distinguish conditioned characters from inexperienced survivors. Recovery remains primarily the domain of fatigue, restorative sleep, temporary effects, mutations, and CBMs. Preserve the distinct role of melee skill in weapon-specific efficiency. Preserve the existing one-point-per-level reduction in encumbrance on each body part, and account for its indirect endurance and combat benefits when balancing Athletics (Section 12).
-
-The following table illustrates a possible starting balance: +5% base stamina capacity per Athletics level and a 2.5% reduction in stamina expenditure per level, through level 10. These are provisional values, not a finalized specification.
+Each Athletics level through 10 adds 5% stamina capacity after existing capacity modifiers and reduces eligible expenditure by 2.5%. Raising capacity does not refill stamina. Weapon-specific melee efficiency remains separate, as does the existing one-point-per-level reduction in encumbrance on each body part (Section 12).
 
 | Athletics | Maximum stamina | Stamina expenditure | Effective endurance |
 | --------: | --------------: | ------------------: | ------------------: |
@@ -427,11 +424,11 @@ The following table illustrates a possible starting balance: +5% base stamina ca
 |         8 |            140% |                 80% |               1.75x |
 |        10 |            150% |                 75% |               2.00x |
 
-Effective endurance here is maximum capacity divided by relative expenditure, excluding continuous recovery and other modifiers. This proposal trades some of the existing expenditure reduction for increased capacity. Evaluate actual endurance under representative movement and combat conditions before adopting the numbers, especially because recovery occurs during exertion.
+Effective endurance here is maximum capacity divided by relative expenditure, excluding continuous recovery and other modifiers.
 
 ### 7.4 Athletics training
 
-The current training path awards Athletics practice through eligible stamina expenditure (approximately one practice point per 500 stamina before probabilistic rounding); Athletics uses the inherited internal skill identifier `skill_swimming`. Review this training mechanism alongside the skill experience curve, practice caps, and the existing reduction in expenditure at higher skill levels. Athletics is tagged `unaffected_by_focus`, as is Driving; declining focus is not the cause of slow Athletics progression.
+Athletics awards one practice point per 100 stamina of eligible expenditure, before the Athletics discount and capped by available stamina. Fractional points use stochastic rounding. The general skill curve, training speed, and level cap still apply. Athletics uses the skill ID `swimming` and remains independent of focus.
 
 An active character should develop Athletics organically through normal gameplay. Progression above level 6 should be realistically achievable without repeatedly running in circles or performing other artificial training routines. Higher levels should still represent substantial investment.
 
@@ -443,14 +440,12 @@ An active character should develop Athletics organically through normal gameplay
 |         7-8 | Highly athletic character developed through sustained activity.            |
 |        9-10 | Exceptional physical conditioning achieved through substantial investment. |
 
-Do not award Athletics experience for involuntary stamina loss from illness or other adverse effects. Verify that ordinary activities provide meaningful opportunities for progression without rewarding repetitive exploitative behavior. Determine the exact training-rate adjustment only after inspecting the actual experience and practice mechanics.
+Involuntary drains, recovery, and actions at zero stamina grant no practice. In Lua, use `spend_stamina(cost)` for eligible exertion and `mod_stamina(delta)` for a raw resource change. Fixed-cost vaulting and furniture movement retain their existing resource costs.
 
 ### 7.5 Open decisions and verification
 
-- Final fatigue and Well Rested recovery multipliers and their interaction with other existing recovery modifiers.
-- Final Athletics capacity and expenditure curves, including interactions with mutation and CBM modifiers.
-- Training rates and skill progression above level 6; verify the relevant skill experience and practice mechanics before changing them. Preserve the existing exemption from focus.
-- Targeted tests and Survivor playtests comparing novice and experienced characters, sustainable exertion, recovery when exhausted or well rested, and Athletics progression through ordinary play.
+- Measure progression above level 6 in ordinary exploration and combat. The fivefold practice rate is an initial balance value, not evidence that the desired playtime is achievable.
+- Compare sustainable exertion and recovery for novice and experienced characters using the same equipment.
 
 The intended outcome is a noticeable benefit from good rest and physical conditioning without disrupting the existing tactical stamina system. Other possible stamina changes identified during review are not priorities for this phase.
 

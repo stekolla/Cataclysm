@@ -62,7 +62,7 @@
     "type": "skill",
     "id": "swimming",
     "name": { "str": "Athletics" },
-    "description": "Your capability to perform physically demanding tasks such as running, jumping, climbing, and swimming efficiently. This skill influences your overall performance when swimming, reduces stamina consumption of physical activity, and reduces the impact of encumbrance.",
+    "description": "Athletics improves swimming and endurance.  Each level through 10 adds 5% maximum stamina and reduces stamina spent on eligible exertion by 2.5%.  Each level also reduces encumbrance by one point per body part.",
     "display_category": "display_interaction",
     "tags": [ "unaffected_by_focus" ],
     "companion_skill_practice": [ { "skill": "", "weight": 5 }, { "skill": "gathering", "weight": 5 }, { "skill": "trapping", "weight": 5 } ]

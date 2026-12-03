@@ -9671,7 +9671,7 @@ auto game::grabbed_furn_move(const tripoint_rel_ms& dp) -> bool {
     }
 
     u.moves -= effort.move_cost;
-    u.mod_stamina(-effort.stamina_cost, false);
+    u.mod_stamina(-effort.stamina_cost);
     // Additional penalty if we can't comfortably move it.
     if (effort.str_req > effort.adjusted_str) {
         auto move_penalty = static_cast<int>(std::pow(effort.str_req, 2.0) + 100.0);
@@ -10541,10 +10541,10 @@ void game::vertical_move(int movez, bool force, bool peeking) {
             if (g->slip_down()) {
                 move_cost = std::max(100, rng(1, move_cost));
                 u.moves -= move_cost;
-                u.mod_stamina(-move_cost * 3);
+                u.spend_stamina(move_cost * 3);
                 return;
             }
-            u.mod_stamina(-move_cost * 3);
+            u.spend_stamina(move_cost * 3);
         }
         u.moves -= move_cost;
     }
@@ -11858,7 +11858,7 @@ void game::process_artifact(item& it, Character& who) {
                         if (action_time_scale::once_every_this_tick(1_minutes)) {
                             add_msg(m_bad, _("You feel fatigue seeping into your body."));
                             u.mod_fatigue(3 * rng(1, 3));
-                            u.mod_stamina(-90 * rng(1, 3) * rng(1, 3) * rng(2, 3), false);
+                            u.mod_stamina(-90 * rng(1, 3) * rng(1, 3) * rng(2, 3));
                             it.charges++;
                         }
                         break;

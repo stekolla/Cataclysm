@@ -5767,7 +5767,7 @@ auto iexamine::jump_over_tile(player& p, const tripoint_bub_ms& examp) -> bool {
         (bashed_window || jump_over_tile_has_stumble_risk(here, jumped_tile))
         && jump_over_tile_stumble_roll(p);
     p.mod_moves(-move_cost);
-    p.mod_stamina(-stamina_cost, false);
+    p.mod_stamina(-stamina_cost);
     if (bashed_window) {
         if (!bash_window_for_jump(here, p, jumped_tile)) {
             add_msg(m_warning, _("You fail to crash through the %s."), jumped_obstacle_name);

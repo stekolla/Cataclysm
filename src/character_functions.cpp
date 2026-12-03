@@ -673,7 +673,7 @@ bool try_uncanny_dodge(Character& who) {
         float ench_chance = who.bonus_from_enchantments(0.0, ench_val_UNCANNY_DODGE);
         if (ench_chance < rng(0, 100)) { return false; }
         // NOTE: Potential improvement, allow lua hook to burn resources
-        who.mod_stamina(-100);
+        who.spend_stamina(100);
     } else {
         return false;
     }

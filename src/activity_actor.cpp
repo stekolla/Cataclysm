@@ -232,7 +232,7 @@ void aim_activity_actor::finish(player_activity& act, Character& who) {
     if (shots_fired > 0) {
         // TODO: bionic power cost of firing should be derived from a value of the relevant weapon.
         if (bp_cost_per_shot > 0_J) { who.mod_power_level(-bp_cost_per_shot * shots_fired); }
-        if (stamina_cost_per_shot > 0) { who.mod_stamina(-stamina_cost_per_shot * shots_fired); }
+        if (stamina_cost_per_shot > 0) { who.spend_stamina(stamina_cost_per_shot * shots_fired); }
     }
 
     if (!get_option<bool>("AIM_AFTER_FIRING")) {
@@ -514,7 +514,7 @@ void dig_activity_actor::finish(player_activity& act, Character& who) {
     who.mod_stored_kcal(std::min(-1, -act_exertion / to_moves<int>(80_seconds)));
     who.mod_thirst(std::max(1, act_exertion / to_moves<int>(12_minutes)));
     who.mod_fatigue(std::max(1, act_exertion / to_moves<int>(6_minutes)));
-    who.mod_stamina(std::min(-1, -act_exertion / to_moves<int>(10_seconds)));
+    who.spend_stamina(std::max(1, act_exertion / to_moves<int>(10_seconds)));
     if (grave) {
         who.add_msg_if_player(m_good, _("You finish exhuming a grave."));
     } else {
@@ -593,7 +593,7 @@ void dig_channel_activity_actor::finish(player_activity& act, Character& who) {
     who.mod_stored_kcal(std::min(-1, -act_exertion / to_moves<int>(80_seconds)));
     who.mod_thirst(std::max(1, act_exertion / to_moves<int>(12_minutes)));
     who.mod_fatigue(std::max(1, act_exertion / to_moves<int>(6_minutes)));
-    who.mod_stamina(std::min(-1, -act_exertion / to_moves<int>(10_seconds)));
+    who.spend_stamina(std::max(1, act_exertion / to_moves<int>(10_seconds)));
     who.add_msg_if_player(m_good, _("You finish digging up %s."), here.ter(location)->name());
 
     act.set_to_null();

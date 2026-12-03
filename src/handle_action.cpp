@@ -214,7 +214,7 @@ auto grab_creature(avatar& you, Creature& target) -> void {
     target.add_effect(effect_grabbed, 1_days, body_part_torso, grab_strength);
     you.add_effect(effect_grabbing, 1_days, body_part_torso, grab_strength);
     you.mod_moves(-100);
-    you.mod_stamina(-std::max(50, grab_strength * 20));
+    you.spend_stamina(std::max(50, grab_strength * 20));
     add_msg(_("You grab %s."), target.disp_name());
 }
 
@@ -916,11 +916,10 @@ static void smash() {
     if (didit) {
         if (!mech_smash) {
             u.handle_melee_wear(weapon);
-            const int mod_sta =
-                ((weapon.weight() / 10_gram) + 200
-                 + static_cast<int>(get_option<float>("PLAYER_BASE_STAMINA_REGEN_RATE")))
-                * -1;
-            u.mod_stamina(mod_sta);
+            const int stamina_cost =
+                (weapon.weight() / 10_gram) + 200
+                + static_cast<int>(get_option<float>("PLAYER_BASE_STAMINA_REGEN_RATE"));
+            u.spend_stamina(stamina_cost);
             if (u.get_skill_level(skill_melee) == 0) {
                 u.practice(skill_melee, rng(0, 1) * rng(0, 1));
             }

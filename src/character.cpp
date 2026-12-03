@@ -500,8 +500,7 @@ Character::Character()
     reactor_plut = 0;
     slow_rad = 0;
     set_stim(0);
-    set_stamina(10000); // Temporary value for stamina. It will be reset later from external json
-                        // option.
+    stamina = 10000; // The configured maximum is applied after external options load.
     set_anatomy(anatomy_id("human_anatomy"));
     set_body();
     update_type_of_scent(true);
@@ -798,7 +797,7 @@ void Character::mod_stat(const std::string& stat, float modifier) {
     } else if (stat == "oxygen") {
         oxygen += modifier;
     } else if (stat == "stamina") {
-        mod_stamina(modifier, false);
+        mod_stamina(modifier);
     } else {
         Creature::mod_stat(stat, modifier);
     }
@@ -3747,10 +3746,18 @@ int Character::get_skill_level(
 
 void Character::set_skill_level(const skill_id& ident, const int level) {
     get_skill_level_object(ident).level(level);
+    if (ident == skill_swimming) {
+        set_stamina(stamina);
+        reset_encumbrance();
+    }
 }
 
 void Character::mod_skill_level(const skill_id& ident, const int delta) {
     _skills->mod_skill_level(ident, delta);
+    if (ident == skill_swimming) {
+        set_stamina(stamina);
+        reset_encumbrance();
+    }
 }
 
 std::string Character::enumerate_unmet_requirements(const item& it, const item* context) const {
@@ -7331,9 +7338,18 @@ void Character::mod_rad(int mod) {
 }
 
 int Character::get_stamina() const {
-    if (has_trait(trait_DEBUG_STAMINA)) { return get_stamina_max(); }
+    const auto maximum = get_stamina_max();
+    if (has_trait(trait_DEBUG_STAMINA)) { return maximum; }
+    return std::clamp(stamina, 0, maximum);
+}
 
-    return stamina;
+int Character::athletics_stamina_level() const {
+    static const auto athletics_enchantment = enchantment_value_id("SKILL_LEVEL_SWIMMING");
+    auto athletics = get_skill_level(skill_swimming, true);
+    if (athletics_enchantment.is_valid()) {
+        athletics += bonus_from_enchantments(athletics, athletics_enchantment);
+    }
+    return std::clamp(athletics, 0, 10);
 }
 
 int Character::get_stamina_max() const {
@@ -7343,33 +7359,36 @@ int Character::get_stamina_max() const {
     int maxStamina = baseMaxStamina;
     maxStamina *= Character::mutation_value(max_stamina_modifier);
     maxStamina += bonus_from_enchantments(maxStamina, enchantment_value_id("STAMINA_CAP"));
-    return std::max(baseMaxStamina / 10, maxStamina);
+    return std::max(baseMaxStamina / 10, maxStamina) * (100LL + 5 * athletics_stamina_level())
+         / 100;
 }
 
-void Character::set_stamina(int new_stamina) { stamina = new_stamina; }
+void Character::set_stamina(int new_stamina) {
+    stamina = std::clamp(new_stamina, 0, get_stamina_max());
+}
 
-void Character::mod_stamina(int mod, bool skill) {
-    int lost_stamina = (stamina + mod >= 0) ? mod : -stamina;
-    // If we're burning stamina then train athletics, unless we're losing stamina due to status
-    // effects or other non-standard causes.
-    if (skill && lost_stamina < 0) {
-        as_player()
-            ->practice(skill_swimming, roll_remainder(std::abs(lost_stamina) / 500.0), 10, true);
-        // Athletics skill also reduces stamina drain for relevant activities.
-        const int skill = get_skill_level(skill_swimming);
-        const float skill_cost = std::max(0.667f, ((30.0f - skill) / 30.0f));
-        mod *= skill_cost;
-    }
-    stamina += mod;
+void Character::mod_stamina(int mod) {
+    const auto maximum = get_stamina_max();
+    stamina = std::clamp(stamina, 0, maximum);
+    stamina += std::clamp(mod, -stamina, maximum - stamina);
     if (mod < 0) {
         add_msg(m_debug, "Stamina burn: %d", mod);
     } else {
         add_msg(m_debug, "Stamina recovery: %d", mod);
     }
-    stamina = clamp(stamina, 0, get_stamina_max());
 }
 
-void Character::mod_stamina(int mod) { return mod_stamina(mod, true); }
+void Character::spend_stamina(int cost) { spend_stamina_impl(cost, true); }
+
+void Character::spend_stamina_impl(int cost, bool train_athletics) {
+    if (cost <= 0) { return; }
+    const auto practice_cost =
+        train_athletics ? std::min(cost, std::clamp(stamina, 0, get_stamina_max())) : 0;
+    mod_stamina(-(static_cast<long long>(cost) * (40 - athletics_stamina_level()) / 40));
+    if (practice_cost > 0) {
+        practice(skill_swimming, roll_remainder(practice_cost / 100.0), 10, true);
+    }
+}
 
 void Character::burn_move_stamina(int moves) {
     int overburden_percentage = 0;
@@ -7386,7 +7405,7 @@ void Character::burn_move_stamina(int moves) {
     }
     burn_ratio += overburden_percentage;
     if (move_mode == CMM_RUN) { burn_ratio = burn_ratio * 7; }
-    mod_stamina(-((moves * burn_ratio) / 100.0) * stamina_burn_cost_modifier());
+    spend_stamina(((moves * burn_ratio) / 100.0) * stamina_burn_cost_modifier());
     // Chance to suffer pain if overburden and stamina runs out or has trait BADBACK
     // Starts at 1 in 25, goes down by 5 for every 50% more carried
     if ((current_weight > max_weight) && (has_trait(trait_BADBACK) || get_stamina() == 0)
@@ -7418,6 +7437,13 @@ float Character::running_move_cost_modifier() const {
 }
 
 void Character::update_stamina(int turns) {
+    const auto max_stam = get_stamina_max();
+    if (has_trait(trait_DEBUG_STAMINA)) {
+        stamina = max_stam;
+        return;
+    }
+    stamina = std::clamp(stamina, 0, max_stam);
+    if (turns <= 0 || stamina == max_stam) { return; }
     static const std::string player_base_stamina_regen_rate("PLAYER_BASE_STAMINA_REGEN_RATE");
     static const std::string stamina_regen_modifier("stamina_regen_modifier");
     const float base_regen_rate = get_option<float>(player_base_stamina_regen_rate);
@@ -7433,7 +7459,6 @@ void Character::update_stamina(int turns) {
     stamina_recovery +=
         stamina_multiplier * std::max(1.0f, base_regen_rate - (encumb(body_part_mouth) / 5.0f));
     // TODO: recovering stamina causes hunger/thirst/fatigue.
-    // TODO: Tiredness slowing recovery
 
     // stim recovers stamina (or impairs recovery)
     if (current_stim > 0) {
@@ -7446,15 +7471,14 @@ void Character::update_stamina(int turns) {
         // effectivly countering stamina gain of default 20,
         // at 50% stamina its -10 (50%), cuts by 25% at 25% stamina
         // FIXME: this formula is only suitable for advancing by 1 turn
-        stamina_recovery += current_stim / 5.0f * get_stamina() / get_stamina_max();
+        stamina_recovery += current_stim / 5.0f * stamina / max_stam;
     }
     stamina_recovery = std::max(0.0f, stamina_recovery);
 
-    const int max_stam = get_stamina_max();
     if (get_power_level() >= 3_kJ && has_active_bionic(bio_gills)) {
         int bonus = std::min<
             int>(units::to_kilojoule(get_power_level()) / 3,
-                 max_stam - get_stamina() - stamina_recovery * turns);
+                 max_stam - stamina - stamina_recovery * turns);
         // so the effective recovery is up to 5x default
         bonus = std::min(bonus, 4 * static_cast<int>(base_regen_rate));
         if (bonus > 0) {
@@ -7465,9 +7489,16 @@ void Character::update_stamina(int turns) {
         }
     }
 
-    mod_stamina(roll_remainder(stamina_recovery * turns), false);
-    // Cap at max
-    set_stamina(std::min(std::max(get_stamina(), 0), max_stam));
+    const auto effective = get_effective_fatigue();
+    if (get_fatigue() >= fatigue_levels::massive || effective >= fatigue_levels::exhausted) {
+        stamina_recovery *= 0.5f;
+    } else if (effective >= fatigue_levels::dead_tired) {
+        stamina_recovery *= 0.75f;
+    }
+    if (get_fatigue() < fatigue_levels::dead_tired && has_effect(effect_well_rested)) {
+        stamina_recovery *= 1.25f;
+    }
+    mod_stamina(roll_remainder(stamina_recovery * turns));
 }
 
 bool Character::invoke_item(item* used) { return invoke_item(used, bub_pos()); }
@@ -7782,7 +7813,7 @@ void Character::cough(bool harmful, int loudness) {
     if (harmful) {
         const int stam = get_stamina();
         const int malus = get_stamina_max() * 0.05; // 5% max stamina
-        mod_stamina(-malus, false);
+        mod_stamina(-malus);
         if (stam < malus && x_in_y(malus - stam, malus) && one_in(6)) {
             apply_damage(nullptr, bodypart_id("torso"), 1);
         }
@@ -8207,6 +8238,7 @@ void Character::recalculate_enchantment_cache() {
     }
 
     rebuild_mutation_cache();
+    set_stamina(stamina);
 
     // Enchantments can give HP now, so recalc it
     recalc_hp();
@@ -10239,9 +10271,6 @@ void Character::on_item_wear(item& it) {
         mutation_effect(mut);
         recalc_sight_limits();
         calc_encumbrance();
-
-        // If the stamina is higher than the max (Languorous), set it back to max
-        if (get_stamina() > get_stamina_max()) { set_stamina(get_stamina_max()); }
     }
     morale->on_item_wear(it);
     if (!is_pool_worker_thread()) {
@@ -10260,7 +10289,6 @@ void Character::on_item_takeoff(item& it) {
         mutation_loss_effect(mut);
         recalc_sight_limits();
         calc_encumbrance();
-        if (get_stamina() > get_stamina_max()) { set_stamina(get_stamina_max()); }
     }
     morale->on_item_takeoff(it);
     if (!is_pool_worker_thread()) {

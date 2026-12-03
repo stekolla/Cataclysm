@@ -810,7 +810,7 @@ void Character::store(JsonOut& json) const {
     }
     json.member("stored_calories", stored_calories);
     json.member("radiation", radiation);
-    json.member("stamina", stamina);
+    json.member("stamina", std::clamp(stamina, 0, get_stamina_max()));
     json.member("vitamin_levels", vitamin_levels);
     json.member("pkill", pkill);
     json.member("omt_path", omt_path);

@@ -93,6 +93,7 @@ auto reg_character_items_and_activity(sol::usertype<Character>& ut) -> void {
     SET_FX_T(get_stamina_max, int() const);
     SET_FX_T(set_stamina, void(int));
     SET_FX_T(mod_stamina, void(int));
+    SET_FX(spend_stamina);
 
     SET_FX_T(vitamin_get, int(const vitamin_id&) const);
     SET_FX_T(vitamin_set, bool(const vitamin_id&, int));

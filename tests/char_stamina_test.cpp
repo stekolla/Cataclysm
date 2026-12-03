@@ -1,12 +1,15 @@
 #include "avatar.h"
+#include "bionics.h"
 #include "bodypart.h"
 #include "calendar.h"
 #include "catch/catch.hpp"
 #include "character.h"
 #include "item.h"
 #include "options.h"
+#include "options_helpers.h"
 #include "player.h"
 #include "player_helpers.h"
+#include "skill.h"
 #include "state_helpers.h"
 #include "type_id.h"
 #include "units.h"
@@ -121,6 +124,160 @@ TEST_CASE("modify character stamina", "[stamina][modify]") {
             THEN("stamina is at zero") { CHECK(dummy.get_stamina() == 0); }
         }
     }
+}
+
+/// Changing training or removing a stamina penalty must not refill the pool.
+TEST_CASE("athletics_capacity_and_cost_scale_without_refilling", "[integration][stamina]") {
+    auto survivor = avatar{};
+    const auto athletics = skill_id("swimming");
+    const auto base = survivor.get_stamina_max();
+    survivor.set_stamina(base);
+    survivor.i_add(item::spawn("test_relic_mods_stamina"));
+    survivor.recalculate_enchantment_cache();
+    const auto reduced = survivor.get_stamina_max();
+    REQUIRE(reduced < base);
+    REQUIRE(survivor.get_stamina() == reduced);
+
+    const auto [level, capacity, cost] = GENERATE(
+        table<int, int, int>({{0, 100, 400}, {6, 130, 340}, {10, 150, 300}}));
+    survivor.set_skill_level(athletics, level);
+    CHECK(survivor.get_stamina_max() == reduced * capacity / 100);
+    CHECK(survivor.get_stamina() == reduced);
+    survivor.spend_stamina(400);
+    CHECK(survivor.get_stamina() == reduced - cost);
+
+    survivor.set_stamina(survivor.get_stamina_max());
+    survivor.set_skill_level(athletics, 0);
+    survivor.set_skill_level(athletics, level);
+    CHECK(survivor.get_stamina() == reduced);
+    survivor.inv_clear();
+    survivor.recalculate_enchantment_cache();
+    CHECK(survivor.get_stamina_max() == base * capacity / 100);
+    CHECK(survivor.get_stamina() == reduced);
+}
+
+/// Compare voluntary expenditure and raw changes at low focus and near depletion.
+TEST_CASE(
+    "athletics_practice_uses_only_available_exertion_before_discount", "[integration][stamina]") {
+    const auto training_speed = override_option("SKILL_TRAINING_SPEED", "1.0");
+    auto survivor = avatar{};
+    const auto athletics = skill_id("swimming");
+    survivor.set_skill_level(athletics, 6);
+    survivor.focus_pool = 15;
+    const auto experience = [&] {
+        return survivor.get_skill_level_object(athletics).exercise(true);
+    };
+    const auto start = experience();
+    survivor.set_stamina(1500);
+    survivor.spend_stamina(500);
+    CHECK(survivor.get_stamina() == 1075);
+    CHECK(experience() == start + 5);
+    CHECK(survivor.focus_pool == 15);
+    survivor.mod_stamina(-500);
+    CHECK(survivor.get_stamina() == 575);
+    survivor.mod_stamina(500);
+    CHECK(experience() == start + 5);
+    survivor.set_stamina(100);
+    survivor.spend_stamina(500);
+    REQUIRE(survivor.get_stamina() == 0);
+    survivor.spend_stamina(500);
+    CHECK(experience() == start + 6);
+}
+
+/// Walking can provide the final practice point for a normal skill level-up.
+TEST_CASE("walking_exertion_can_advance_athletics", "[integration][stamina]") {
+    const auto training_speed = override_option("SKILL_TRAINING_SPEED", "1.0");
+    const auto burn_rate = get_option<int>("PLAYER_BASE_STAMINA_BURN_RATE");
+    REQUIRE(burn_rate > 0);
+    auto survivor = avatar{};
+    const auto athletics = skill_id("swimming");
+    survivor.get_skill_level_object(athletics).train(100 - burn_rate, true);
+    survivor.set_stamina(survivor.get_stamina_max());
+    const auto stamina_before = survivor.get_stamina();
+
+    survivor.burn_move_stamina(10'000);
+
+    CHECK(survivor.get_skill_level(athletics) == 1);
+    CHECK(survivor.get_stamina() == stamina_before - 100 * burn_rate);
+}
+
+/// Check recovery at fatigue thresholds, including alertness and Well Rested.
+TEST_CASE("fatigue_and_well_rested_scale_ordinary_stamina_recovery", "[integration][stamina]") {
+    auto survivor = avatar{};
+    const auto rested = efftype_id("well_rested");
+    auto fatigue = 0;
+    auto bonus = false;
+    auto expected_percent = 100;
+    SECTION("normal") {}
+    SECTION("tired") { fatigue = 192; }
+    SECTION("dead tired") {
+        fatigue = 384;
+        expected_percent = 75;
+    }
+    SECTION("exhausted") {
+        fatigue = 576;
+        expected_percent = 50;
+    }
+    SECTION("restorative sleep") {
+        bonus = true;
+        expected_percent = 125;
+    }
+    SECTION("actual dead tired invalidates the bonus even with alertness") {
+        bonus = true;
+        fatigue = 384;
+        survivor.add_effect(
+            efftype_id("temporary_alertness"), 1_hours, bodypart_str_id::NULL_ID(), 100);
+    }
+    SECTION("extreme actual exhaustion cannot be masked") {
+        fatigue = 1000;
+        expected_percent = 50;
+        survivor.add_effect(
+            efftype_id("temporary_alertness"), 1_hours, bodypart_str_id::NULL_ID(), 672);
+    }
+    const auto baseline = actual_regen_rate(survivor, 4);
+    REQUIRE(baseline > 0);
+    if (bonus) { survivor.add_effect(rested, 12_hours); }
+    survivor.set_fatigue(fatigue);
+    CHECK(actual_regen_rate(survivor, 4) == baseline * expected_percent / 100);
+}
+
+/// Athletics still reduces clothing encumbrance separately on each covered body part.
+TEST_CASE("athletics_retains_per_body_part_encumbrance_reduction", "[integration][stamina]") {
+    auto survivor = avatar{};
+    survivor.wear_item(item::spawn("scarf_fur"), false);
+    const auto mouth = survivor.encumb(body_part_mouth);
+    REQUIRE(mouth > 6);
+    survivor.set_skill_level(skill_id("swimming"), 6);
+    CHECK(survivor.encumb(body_part_mouth) == mouth - 6);
+    CHECK(survivor.encumb(body_part_leg_l) == 0);
+    survivor.set_skill_level(skill_id("swimming"), 10);
+    CHECK(survivor.encumb(body_part_mouth) == 0);
+}
+
+/// Exhaustion also limits powered recovery without waiving its power cost.
+TEST_CASE(
+    "respirator_recovery_respects_exhaustion_and_still_uses_power", "[integration][stamina]") {
+    auto survivor = avatar{};
+    const auto respirator = bionic_id("bio_gills");
+    survivor.add_bionic(respirator);
+    survivor.set_max_power_level(300_kJ);
+    survivor.set_power_level(300_kJ);
+    const auto unpowered = actual_regen_rate(survivor, 4);
+    REQUIRE(survivor.activate_bionic(survivor.get_bionic_state(respirator)));
+    const auto initial_power = survivor.get_power_level();
+    const auto powered = actual_regen_rate(survivor, 4);
+    REQUIRE(powered > unpowered);
+    const auto power_cost = initial_power - survivor.get_power_level();
+    REQUIRE(power_cost > 0_J);
+
+    survivor.set_power_level(initial_power);
+    survivor.set_fatigue(576);
+    CHECK(actual_regen_rate(survivor, 4) == powered / 2);
+    CHECK(initial_power - survivor.get_power_level() == power_cost);
+    survivor.set_stamina(survivor.get_stamina_max());
+    const auto power_at_full_stamina = survivor.get_power_level();
+    survivor.update_stamina(4);
+    CHECK(survivor.get_power_level() == power_at_full_stamina);
 }
 
 TEST_CASE("stamina burn for movement", "[stamina][burn][move]") {

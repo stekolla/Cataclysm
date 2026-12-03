@@ -1751,10 +1751,7 @@ dealt_projectile_attack throw_item(
             mons->use_mech_power(-3);
         }
     }
-    if (!throw_assist) {
-        const int stamina_cost = throw_stamina_cost(who, thrown) * -1;
-        who.mod_stamina(stamina_cost);
-    }
+    if (!throw_assist) { who.spend_stamina(throw_stamina_cost(who, thrown)); }
 
     const skill_id& skill_used = skill_throw;
     int skill_level = std::min(MAX_SKILL, who.get_skill_level(skill_throw));

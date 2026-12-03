@@ -165,7 +165,7 @@ auto try_shove_grabbed_vehicle(avatar& you) -> bool {
 
     add_msg(_("You shove the %s away from you."), veh.name);
     you.mod_moves(-100 - 25 * std::max(0, shove_range - 1));
-    you.mod_stamina(-100 - 25 * std::max(0, shove_range - 1));
+    you.spend_stamina(100 + 25 * std::max(0, shove_range - 1));
     you.grab(OBJECT_NONE);
     return true;
 }
@@ -314,7 +314,7 @@ auto throw_grabbed_creature(avatar& you) -> bool {
     target->remove_effect(effect_grabbed);
     you.remove_effect(effect_grabbing);
     you.mod_moves(-100);
-    you.mod_stamina(-creature_throw::grabbed_stamina_cost(fling_velocity));
+    you.spend_stamina(creature_throw::grabbed_stamina_cost(fling_velocity));
 
     if (npc* const guy = target->as_npc(); guy != nullptr && fling_velocity > 24.0f) {
         guy->make_angry();

@@ -1872,7 +1872,7 @@
     "type": "effect_type",
     "id": "well_rested",
     "name": [ "Well Rested" ],
-    "desc": [ "A comfortable sleep has improved your mood." ],
+    "desc": [ "A comfortable sleep has improved your mood and increased stamina recovery by 25% until you become Dead Tired." ],
     "rating": "good",
     "max_duration": "12 h",
     "morale": "morale_well_rested",
