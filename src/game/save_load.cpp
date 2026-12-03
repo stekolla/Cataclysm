@@ -7,6 +7,7 @@
 #include "cached_options.h"
 #include "calendar.h"
 #include "cata_cartesian_product.h"
+#include "cata_utility.h"
 #include "catacharset.h"
 #include "catalua.h"
 #include "clzones.h"
@@ -79,6 +80,24 @@ auto discard_monster_map_for_loaded_bubble(map& here, const dimension_id& dimens
 }
 
 } // namespace
+
+auto save_load::load_from_title(WORLDINFO& world, const save_t& save) -> bool {
+    on_out_of_scope discard_failed_session([] {
+        if (get_active_world()) {
+            g->discard_game_session();
+        } else {
+            get_avatar() = avatar();
+        }
+        world_generator->set_active_world(nullptr);
+    });
+
+    world_generator->set_active_world(&world);
+    g->setup();
+    if (!g->load(save)) { return false; }
+
+    discard_failed_session.cancel();
+    return true;
+}
 
 auto game::load_master() -> void {
     using namespace std::placeholders;

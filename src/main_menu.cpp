@@ -14,6 +14,7 @@
 #include "fstream_utils.h"
 #include "game.h"
 #include "game/active_world.h"
+#include "game/save_load.h"
 #include "game_info.h"
 #include "get_version.h"
 #include "help.h"
@@ -752,24 +753,11 @@ auto main_menu::load_character_tab() -> bool {
     if (saves.empty()) { return false; }
     const auto& entry = saves[selected];
 
-    auto& pc = get_avatar();
-    on_out_of_scope cleanup([&pc]() {
-        if (get_active_world()) {
-            g->discard_game_session();
-        } else {
-            pc = avatar();
-        }
-        world_generator->set_active_world(nullptr);
-    });
-
     try {
-        world_generator->set_active_world(entry.world);
-        g->setup();
-        if (g->load(entry.save)) {
+        if (save_load::load_from_title(*entry.world, entry.save)) {
             world_generator->last_world_name = entry.world->world_name;
             world_generator->last_character_name = entry.character_name;
             world_generator->save_last_world_info();
-            cleanup.cancel();
             return true;
         }
     } catch (const std::exception& err) {
