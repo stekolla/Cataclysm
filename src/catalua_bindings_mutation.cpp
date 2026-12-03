@@ -121,7 +121,6 @@ void cata::detail::mod_mutation_branch(sol::state& lua) {
         SET_MEMB_RO(overmap_sight);
         SET_MEMB_RO(overmap_multiplier);
         SET_MEMB_RO(reading_speed_multiplier);
-        SET_MEMB_RO(skill_rust_multiplier);
 
         SET_FX_T(name, std::string() const);
         SET_FX_T(desc, std::string() const);

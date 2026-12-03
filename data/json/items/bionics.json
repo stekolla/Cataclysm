@@ -680,7 +680,7 @@
     "price_postapoc": "560 USD",
     "name": { "str": "Memory Coprocessor CBM" },
     "looks_like": "bio_int_enhancer",
-    "description": "A set of highly-advanced microcomputers and quantum storage drives used to enhance memory and learning.  While active, they increase the rate that the user learns skills, and give them near-perfect memory of skills.",
+    "description": "Microcomputers and quantum storage drives that help you read faster and learn as if you had 15 more focus while powered.  They don't increase your actual focus or improve training that doesn't use focus.",
     "price": "15000 USD",
     "weight": "100 g",
     "difficulty": 9

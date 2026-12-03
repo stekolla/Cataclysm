@@ -1,6 +1,5 @@
 #pragma once
 
-#include "calendar.h"
 #include "translations.h"
 #include "type_id.h"
 
@@ -90,9 +89,7 @@ public:
 class SkillLevel {
     int _level = 0;
     int _exercise = 0;
-    time_point _lastPracticed = calendar::turn;
     bool _isTraining = true;
-    int _highestLevel = 0;
 
 public:
     SkillLevel() = default;
@@ -106,11 +103,8 @@ public:
     int level() const { return _level; }
     int level(int plevel) {
         _level = plevel;
-        if (_level > _highestLevel) { _highestLevel = _level; }
         return plevel;
     }
-
-    int highestLevel() const { return _highestLevel; }
 
     int exercise(bool raw = false) const {
         return raw ? _exercise : _exercise / ((_level + 1) * (_level + 1));
@@ -119,15 +113,6 @@ public:
     int exercised_level() const { return level() * level() * 100 + exercise(); }
 
     void train(int amount, bool skip_scaling = false);
-    bool isRusting() const;
-    bool rust(bool charged_bio_mem, int character_rate);
-    // Returns the effective time between rust ticks at the current level.
-    time_duration rust_interval(int char_rate) const;
-    // Simulates catch-up rust over a duration.
-    // max_bio_saves: how many times bio_memory may intervene (0 = disabled, INT_MAX = unlimited).
-    // Returns the number of saves actually used (for power cost at call site).
-    int rust_by(const time_duration& duration, int max_bio_saves, int char_rate);
-    void practice();
     bool can_train() const;
 
     void readBook(int minimumGain, int maximumGain, int maximumLevel = -1);

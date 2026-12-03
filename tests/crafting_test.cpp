@@ -159,7 +159,7 @@ TEST_CASE("available_recipes", "[recipes]") {
             THEN("he can craft it now!") {
                 CHECK(dummy.knows_recipe(r));
 
-                AND_WHEN("his skill rusts") {
+                AND_WHEN("his skill levels are lowered after learning the recipe") {
                     dummy.set_skill_level(r->skill_used, 0);
                     for (const std::pair<const skill_id, int>& skl : r->required_skills) {
                         dummy.set_skill_level(skl.first, 0);

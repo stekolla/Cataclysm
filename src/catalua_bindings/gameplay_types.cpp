@@ -13,7 +13,6 @@ auto cata::detail::reg_skill_level_map(sol::state& lua) -> void {
 
         luna::set_fx(ut, "is_training", &SkillLevel::isTraining);
         luna::set_fx(ut, "level", sol::resolve<int() const>(&SkillLevel::level));
-        luna::set_fx(ut, "highest_level", &SkillLevel::highestLevel);
         luna::set_fx(ut, "train", &SkillLevel::train);
         luna::set_fx(ut, "can_train", &SkillLevel::can_train);
     }

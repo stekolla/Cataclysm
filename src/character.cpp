@@ -3753,23 +3753,6 @@ std::string Character::enumerate_unmet_requirements(const item& it, const item* 
     return enumerate_as_string(unmet_reqs);
 }
 
-int Character::rust_rate() const {
-    const std::string& rate_option = get_option<std::string>("SKILL_RUST");
-    if (rate_option == "off") { return 0; }
-
-    // Stat window shows stat effects on based on current stat
-    int intel = get_int();
-    /** @EFFECT_INT reduces skill rust by 10% per level above 8 */
-    int ret =
-        ((rate_option == "vanilla" || rate_option == "capped") ? 100 : 100 + 10 * (intel - 8));
-
-    ret *= mutation_value("skill_rust_multiplier");
-
-    if (ret < 0) { ret = 0; }
-
-    return ret;
-}
-
 void Character::practice(const skill_id& id, int amount, int cap, bool suppress_warning) {
     auto ench_id = enchantment_value_id("SKILL_EXP_" + to_upper_case(id.str()));
     if (ench_id.is_valid()) { amount += bonus_from_enchantments(amount, ench_id); }
@@ -3846,8 +3829,6 @@ void Character::practice(const skill_id& id, int amount, int cap, bool suppress_
             }
         }
     }
-
-    get_skill_level_object(id).practice();
 }
 
 int Character::read_speed(bool return_stat_effect) const {
@@ -3939,106 +3920,22 @@ void Character::apply_skill_boost() {
     }
 }
 
-void Character::do_skill_rust(const time_duration& duration) {
-    const int rust_rate_tmp = rust_rate();
+void Character::update_predator_stimulation(const time_duration& duration) {
+    const auto ticks =
+        has_trait_flag(trait_flag_PRED2)   ? calendar::ticks_between(duration, 8_hours)
+        : has_trait_flag(trait_flag_PRED3) ? calendar::ticks_between(duration, 4_hours)
+        : has_trait_flag(trait_flag_PRED4)
+            ? calendar::ticks_between(duration, 3_hours)
+            : 0;
+    if (ticks <= 0) { return; }
 
-    // For NPC catch-up: check once whether any same-faction ally is in an
-    // adjacent overmap tile (any z-level). Only evaluated if is_npc().
-    const bool has_ally = [&]() -> bool {
-        const tripoint_abs_omt self_omt = abs_omt_pos();
-        return !::get_npcs_if([this, &self_omt](const npc& other) {
-                    return other.is_ally(*this)
-                        && rl_dist(other.abs_omt_pos().xy(), self_omt.xy()) <= 1;
-                }).empty();
-    }();
-
-    for (std::pair<const skill_id, SkillLevel>& pair : *_skills) {
-        const Skill& aSkill = *pair.first;
-        SkillLevel& skill_level_obj = pair.second;
-
-        const int pred_tick =
-            has_trait_flag(trait_flag_PRED2)   ? calendar::ticks_between(duration, 8_hours)
-            : has_trait_flag(trait_flag_PRED3) ? calendar::ticks_between(duration, 4_hours)
-            : has_trait_flag(trait_flag_PRED4)
-                ? calendar::ticks_between(duration, 3_hours)
-                : 0;
-
-        if (aSkill.is_combat_skill() && pred_tick > 0) {
-            // Their brain is optimized to remember this
-            int tries = 0;
-            for (int i = 0; i < pred_tick; i++) { tries += one_in(13) ? 1 : 0; }
-            if (tries > 0 && !has_effect(effect_sleep)) {
-                // They've already passed the roll to avoid rust at
-                // this point, but print a message about it now and
-                // then.
-                //
-                // 13 combat skills.
-                // This means PRED2/PRED3/PRED4 think of hunting on
-                // average every 8/4/3 hours, enough for immersion
-                // without becoming an annoyance.
-                //
-                // Additionally, catching up NPCs will prevent rust
-                // for combat skills, presumably they'd hunt while
-                // the player is gone.
-                add_msg_if_player(_("Your heart races as you recall your most recent hunt."));
-                mod_stim(tries);
-            }
-            continue;
-        }
-
-        if (rust_rate_tmp <= 0) { continue; }
-
-        const bool charged_bio_mem =
-            get_power_level() > bio_memory->power_trigger && has_active_bionic(bio_memory);
-
-        const int n_ticks =
-            calendar::ticks_between(duration, skill_level_obj.rust_interval(rust_rate_tmp));
-
-        if (is_npc() && n_ticks > 0) {
-            // Catch-up path: simulate all rust ticks that would have fired during duration.
-
-            // NPCs practice skills while the player is away, preventing rust.
-            // Combat skills are always practiced; others require a nearby ally.
-            if (skill_level_obj.can_train()) {
-                if (aSkill.is_combat_skill() || has_ally) {
-                    skill_level_obj.practice();
-                    continue;
-                }
-            }
-
-            // bio_memory saves up to what power can afford; indefinite sources are unlimited.
-            // Technically this handwaves nutrition costs for metabolic power sources, but
-            // that's fine.
-            const int trigger_kj = units::to_kilojoule(bio_memory->power_trigger);
-            const int max_bio_saves =
-                !charged_bio_mem                ? 0
-                : has_indefinite_power_source() ? std::numeric_limits<int>::max()
-                : trigger_kj > 0
-                    ? units::to_kilojoule(get_power_level()) / trigger_kj
-                    : 0;
-
-            const int oldSkillLevel = skill_level_obj.level();
-            const int bio_saves = skill_level_obj.rust_by(duration, max_bio_saves, rust_rate_tmp);
-
-            if (bio_saves > 0) { mod_power_level(-units::from_kilojoule(trigger_kj * bio_saves)); }
-            const int newSkill = skill_level_obj.level();
-            if (newSkill < oldSkillLevel) { reset_encumbrance(); }
-        } else {
-            // Per-tick path
-            const int oldSkillLevel = skill_level_obj.level();
-            if (skill_level_obj.rust(charged_bio_mem, rust_rate_tmp)) {
-                add_msg_if_player(
-                    m_warning,
-                    _("Your knowledge of %s begins to fade, but your memory banks retain it!"),
-                    aSkill.name());
-                mod_power_level(-bio_memory->power_trigger);
-            }
-            const int newSkill = skill_level_obj.level();
-            if (newSkill < oldSkillLevel) {
-                add_msg_if_player(
-                    m_bad, _("Your skill in %s has reduced to %d!"), aSkill.name(), newSkill);
-                reset_encumbrance();
-            }
+    for (const auto& entry : *_skills) {
+        if (!entry.first->is_combat_skill()) { continue; }
+        auto recalls = 0;
+        for (auto i = 0; i < ticks; ++i) { recalls += one_in(13) ? 1 : 0; }
+        if (recalls > 0 && !has_effect(effect_sleep)) {
+            add_msg_if_player(_("Your heart races as you recall your most recent hunt."));
+            mod_stim(recalls);
         }
     }
 }
@@ -5023,7 +4920,7 @@ void Character::update_body(const time_duration& duration) {
         }
     }
 
-    do_skill_rust(duration);
+    update_predator_stimulation(duration);
 }
 
 item* Character::best_quality_item(const quality_id& qual) {
@@ -7219,9 +7116,7 @@ static const std::map<std::string, std::function<float(std::vector<const mutatio
         {"night_vision_range", calc_mutation_value<&mutation_branch::night_vision_range>},
         {"local_detail_sight", calc_mutation_value_additive<&mutation_branch::local_detail_sight>},
         {"reading_speed_multiplier",
-         calc_mutation_value_multiplicative<&mutation_branch::reading_speed_multiplier>},
-        {"skill_rust_multiplier",
-         calc_mutation_value_multiplicative<&mutation_branch::skill_rust_multiplier>}};
+         calc_mutation_value_multiplicative<&mutation_branch::reading_speed_multiplier>}};
 
 float Character::mutation_value(const std::string& val) const {
     // Syntax similar to tuple get<n>()
@@ -8822,7 +8717,6 @@ void Character::on_dodge(Creature* source, int difficulty) {
         recoil = std::min(MAX_RECOIL, recoil);
     }
 
-    // Even if we are not to train still call practice to prevent skill rust
     difficulty = std::max(difficulty, 0);
     // Practice dodge skill except when using CQB bionic
     if (!has_active_bionic(bio_cqb)) {
@@ -10559,10 +10453,14 @@ bool Character::has_opposite_trait(const trait_id& flag) const {
 }
 
 int Character::adjust_for_focus(int amount) const {
+    constexpr auto memory_coprocessor_focus_bonus = 15;
     int effective_focus = focus_pool;
     effective_focus +=
         bonus_from_enchantments(effective_focus, enchantment_value_id("EFFECTIVE_FOCUS"));
 
+    if (has_active_bionic(bio_memory) && get_power_level() >= bio_memory->power_over_time) {
+        effective_focus += memory_coprocessor_focus_bonus;
+    }
     if (has_trait(trait_FASTLEARNER)) { effective_focus += 15; }
     if (has_trait(trait_SLOWLEARNER)) { effective_focus -= 15; }
     effective_focus +=

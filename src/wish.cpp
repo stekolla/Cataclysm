@@ -962,7 +962,6 @@ void debug_menu::wishskill(Character* who) {
                     who->set_skill_level(skill.ident(), std::max(0, changeto));
                     skmenu.entries[skill_id + skoffset].txt = string_format(
                         _("@ %d: %s  "), who->get_skill_level(skill.ident()), skill.name());
-                    who->get_skill_level_object(skill.ident()).practice();
                     skmenu.entries[skill_id + skoffset].text_color =
                         who->get_skill_level(skill.ident()) == origskills[skill_id]
                             ? skmenu.text_color

@@ -1,6 +1,5 @@
 #include "skill.h"
 
-#include "cata_utility.h"
 #include "debug.h"
 #include "game_constants.h"
 #include "item.h"
@@ -199,9 +198,6 @@ bool Skill::unaffected_by_focus() const {
 }
 
 void SkillLevel::train(int amount, bool skip_scaling) {
-    // Working off rust to regain levels goes twice as fast as reaching levels in the first place
-    if (_level < _highestLevel) { amount *= 2; }
-
     if (skip_scaling) {
         _exercise += amount;
     } else {
@@ -212,103 +208,13 @@ void SkillLevel::train(int amount, bool skip_scaling) {
     if (_exercise >= 100 * (_level + 1) * (_level + 1)) {
         _exercise = 0;
         ++_level;
-        if (_level > _highestLevel) { _highestLevel = _level; }
     }
 }
-
-namespace {
-time_duration rustRate(int level) {
-    // for n = [0, 7]
-    //
-    // 2^18
-    // -------
-    // 2^(18-n)
-
-    unsigned const n = clamp(level, 0, 7);
-    return time_duration::from_turns(1 << (18 - n));
-}
-} // namespace
-
-bool SkillLevel::isRusting() const {
-    return get_option<std::string>("SKILL_RUST") != "off" && (_level > 0)
-        && calendar::turn - _lastPracticed > rustRate(_level);
-}
-
-bool SkillLevel::rust(bool charged_bio_mem, int character_rate) {
-    const time_duration delta = calendar::turn - _lastPracticed;
-    const float char_rate = character_rate / 100.0;
-    const time_duration skill_rate = rustRate(_level);
-    if (to_turns<int>(skill_rate) * char_rate <= 0 || delta <= 0_turns
-        || delta % (skill_rate * char_rate) != 0_turns) {
-        return false;
-    }
-
-    if (charged_bio_mem) { return one_in(5); }
-
-    _exercise -= _level;
-    const std::string& rust_type = get_option<std::string>("SKILL_RUST");
-    if (_exercise < 0) {
-        if (rust_type == "vanilla" || rust_type == "int") {
-            _exercise = (100 * _level * _level) - 1;
-            --_level;
-        } else {
-            _exercise = 0;
-        }
-    }
-
-    return false;
-}
-
-time_duration SkillLevel::rust_interval(int char_rate) const {
-    return rustRate(_level) * (char_rate / 100.0f);
-}
-
-int SkillLevel::rust_by(const time_duration& duration, int max_bio_saves, int char_rate) {
-    const std::string& rust_type = get_option<std::string>("SKILL_RUST");
-    int bio_saves = 0;
-    time_duration remaining = duration;
-
-    while (_level > 0) {
-        const time_duration effective_rate = rust_interval(char_rate);
-        if (to_turns<int>(effective_rate) <= 0) { break; }
-        const int n_ticks = calendar::ticks_between(remaining, effective_rate);
-        if (n_ticks <= 0) { break; }
-
-        bool level_dropped = false;
-        for (int i = 0; i < n_ticks; ++i) {
-            if (max_bio_saves > 0 && one_in(5)) {
-                ++bio_saves;
-                --max_bio_saves;
-                continue;
-            }
-            _exercise -= _level;
-            if (_exercise < 0) {
-                if (rust_type == "vanilla" || rust_type == "int") {
-                    _exercise = 100 * _level * _level - 1;
-                    --_level;
-                    remaining -= (i + 1) * effective_rate;
-                    level_dropped = true;
-                    break;
-                } else {
-                    _exercise = 0;
-                }
-            }
-        }
-
-        if (!level_dropped) { break; }
-    }
-
-    return bio_saves;
-}
-
-void SkillLevel::practice() { _lastPracticed = calendar::turn; }
 
 void SkillLevel::readBook(int minimumGain, int maximumGain, int maximumLevel) {
     if (_level < maximumLevel || maximumLevel < 0) {
         train((_level + 1) * rng(minimumGain, maximumGain));
     }
-
-    practice();
 }
 
 bool SkillLevel::can_train() const {

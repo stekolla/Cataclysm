@@ -45,10 +45,6 @@ TEST_CASE("json_option_definitions_are_loaded", "[options][json][data]") {
     CHECK(autosave_turns.hasPrerequisite());
     CHECK(autosave_turns.getPrerequisite() == "AUTOSAVE");
 
-    auto& skill_rust = get_options().get_option("SKILL_RUST");
-    CHECK(skill_rust.getType() == "string_select");
-    CHECK(skill_rust.getItems().size() == 5);
-
     auto& multithreading_enabled = get_options().get_option("MULTITHREADING_ENABLED");
     CHECK(multithreading_enabled.getType() == "bool");
 
@@ -78,13 +74,15 @@ TEST_CASE("jsonized_options_keep_existing_saved_values", "[options][json][data]"
     auto saved_options = std::stringstream();
     saved_options << R"([
       {"name":"DEF_CHAR_NAME","value":"Maribel Hearn"},
-      {"name":"SOUND_ENABLED","value":"false"}
+      {"name":"SOUND_ENABLED","value":"false"},
+      {"name":"SKILL_RUST","value":"vanilla"}
     ])";
     JsonIn saved_options_input(saved_options);
     get_options().deserialize(saved_options_input);
 
     CHECK(default_character_name.getValue(true) == "Maribel Hearn");
     CHECK(sound_enabled.getValue(true) == "false");
+    CHECK_FALSE(get_options().has_option("SKILL_RUST"));
 
     default_character_name.setValue(original_default_character_name);
     sound_enabled.setValue(original_sound_enabled);

@@ -928,9 +928,9 @@ private:
     int get_mod(const trait_id& mut, const std::string& arg) const;
     /** Applies skill-based boosts to stats **/
     void apply_skill_boost();
+    void update_predator_stimulation(const time_duration& duration);
 
 protected:
-    void do_skill_rust(const time_duration& duration);
     /** Applies stat mods to character. */
     void apply_mods(const trait_id& mut, bool add_remove);
 
@@ -1647,9 +1647,6 @@ public:
     bool meets_requirements(const item& it, const item* context = nullptr) const;
     /** Returns a string of missed requirements (both stats and skills) */
     std::string enumerate_unmet_requirements(const item& it, const item* context = nullptr) const;
-
-    /** Returns the player's skill rust rate */
-    int rust_rate() const;
 
     /** This handles giving xp for a skill */
     void practice(const skill_id& id, int amount, int cap = 99, bool suppress_warning = false);

@@ -343,8 +343,6 @@ void SkillLevel::serialize(JsonOut& json) const {
     json.member("level", level());
     json.member("exercise", exercise(true));
     json.member("istraining", isTraining());
-    json.member("lastpracticed", _lastPracticed);
-    json.member("highestlevel", highestLevel());
     json.end_object();
 }
 
@@ -354,13 +352,6 @@ void SkillLevel::deserialize(JsonIn& jsin) {
     data.read("level", _level);
     data.read("exercise", _exercise);
     data.read("istraining", _isTraining);
-    if (!data.read("lastpracticed", _lastPracticed)) {
-        _lastPracticed =
-            calendar::start_of_cataclysm
-            + time_duration::from_hours(get_option<int>("INITIAL_TIME"));
-    }
-    data.read("highestlevel", _highestLevel);
-    if (_highestLevel < _level) { _highestLevel = _level; }
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -549,7 +540,9 @@ void Character::load(const JsonObject& data) {
     std::vector<trait_id> valid_hair_colors = get_mutations_in_type("hair_color");
     std::vector<trait_id> valid_hair_styles = get_mutations_in_type("hair_style");
 
+    const auto retired_good_memory = trait_id("GOODMEMORY");
     data.read("traits", my_traits);
+    if (!retired_good_memory.is_valid()) { my_traits.erase(retired_good_memory); }
     for (auto it = my_traits.begin(); it != my_traits.end();) {
         const auto& tid = *it;
         if (tid.is_valid()) {
@@ -572,6 +565,7 @@ void Character::load(const JsonObject& data) {
     }
 
     data.read("mutations", my_mutations);
+    if (!retired_good_memory.is_valid()) { my_mutations.erase(retired_good_memory); }
     std::vector<trait_id> migrations_to_add;
     bool has_hair_bald = false;
     bool has_hair_color = false;

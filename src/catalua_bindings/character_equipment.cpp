@@ -100,7 +100,6 @@ auto reg_character_bionics_and_equipment(sol::usertype<Character>& ut) -> void {
     SET_FX_T(set_skill_level, void(const skill_id&, int));
     SET_FX_T(mod_skill_level, void(const skill_id&, int));
 
-    SET_FX_T(rust_rate, int() const);
 
     SET_FX_T(practice, void(const skill_id&, int, int, bool));
 

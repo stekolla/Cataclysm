@@ -2407,20 +2407,6 @@ void options_manager::add_options_debug() {
             "Scales experience gained from practicing skills and reading books.  0.5 is half as fast as default, 2.0 is twice as fast, 0.0 disables skill training except for NPC training."),
         0.0, 100.0, 1.0, 0.1);
 
-    add("SKILL_RUST", debug, translate_marker("Skill rust"),
-        translate_marker(
-            "Set the level of skill rust.  Vanilla: Vanilla Cataclysm - Capped: Capped at skill levels 2 - Int: Intelligence dependent - IntCap: Intelligence dependent, capped - Off: None at all."),
-        //~ plain, default, normal
-        {{"vanilla", translate_marker("Vanilla")},
-         //~ capped at a value
-         {"capped", translate_marker("Capped")},
-         //~ based on intelligence
-         {"int", translate_marker("Int")},
-         //~ based on intelligence and capped
-         {"intcap", translate_marker("IntCap")},
-         {"off", translate_marker("Off")}},
-        "off");
-
     add_empty_line();
 
     add("PICKUP_RANGE", debug, translate_marker("Crafting range"),
@@ -3717,9 +3703,10 @@ void options_manager::deserialize(JsonIn& jsin) {
         JsonObject joOptions = jsin.get_object();
         joOptions.allow_omitted_members();
 
-        const std::string name = migrateOptionName(joOptions.get_string("name"));
-        const std::string value =
-            migrateOptionValue(joOptions.get_string("name"), joOptions.get_string("value"));
+        const auto stored_name = joOptions.get_string("name");
+        if (stored_name == "SKILL_RUST") { continue; }
+        const auto name = migrateOptionName(stored_name);
+        const auto value = migrateOptionValue(stored_name, joOptions.get_string("value"));
 
         add_retry(name, value);
         options[name].setValue(value);

@@ -21,6 +21,7 @@
 #include "pimpl.h"
 #include "player.h"
 #include "player_helpers.h"
+#include "skill.h"
 #include "state_helpers.h"
 #include "type_id.h"
 #include "units.h"
@@ -106,6 +107,54 @@ static void clear_bionics(player& p) {
     p.my_bionics->clear();
     p.set_power_level(0_kJ);
     p.set_max_power_level(0_kJ);
+}
+
+/// Check the Memory Coprocessor's learning bonus across activation and power loss, and
+/// exercise ordinary and focus-exempt practice without changing focus expenditure.
+TEST_CASE("memory_coprocessor_boosts_only_effective_focus", "[integration][skill_retention]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    const auto training_speed = override_option("SKILL_TRAINING_SPEED", "1.0");
+    const auto intelligence_bonus = override_option("INT_BASED_LEARNING_FOCUS_ADJUSTMENT", "0");
+    auto& survivor = get_avatar();
+    const auto memory = bionic_id("bio_memory");
+    survivor.add_bionic(memory);
+    auto& state = survivor.get_bionic_state(memory);
+    survivor.set_max_power_level(1_kJ);
+    survivor.set_power_level(1_kJ);
+    survivor.focus_pool = 100;
+
+    REQUIRE(survivor.adjust_for_focus(100) == 100);
+    const auto normal_read_speed = survivor.read_speed();
+    REQUIRE(survivor.activate_bionic(state));
+    CHECK(survivor.get_power_level() == 1_kJ - 2_J);
+    CHECK(survivor.adjust_for_focus(100) == 115);
+    CHECK(survivor.focus_pool == 100);
+    CHECK(survivor.read_speed() < normal_read_speed);
+
+    const auto electronics = skill_id("electronics");
+    survivor.set_skill_level(electronics, 1);
+    survivor.practice(electronics, 100, 1);
+    CHECK(survivor.get_skill_level_object(electronics).exercise(true) == 115);
+    CHECK(survivor.focus_pool == 99);
+    survivor.focus_pool = 100;
+    for (const auto* id : {"swimming", "driving"}) {
+        const auto skill = skill_id(id);
+        survivor.set_skill_level(skill, 1);
+        survivor.practice(skill, 100, 1);
+        CHECK(survivor.get_skill_level_object(skill).exercise(true) == 100);
+        CHECK(survivor.focus_pool == 100);
+    }
+
+    survivor.process_bionic(state);
+    survivor.process_bionic(state);
+    CHECK(survivor.get_power_level() == 1_kJ - 4_J);
+    survivor.set_power_level(0_J);
+    CHECK(survivor.adjust_for_focus(100) == 100);
+    survivor.process_bionic(state);
+    CHECK_FALSE(survivor.has_active_bionic(memory));
+    CHECK(survivor.adjust_for_focus(100) == 100);
+    CHECK(survivor.read_speed() == normal_read_speed);
 }
 
 /// Run the powered implants against real damage and turn processing, so first-hit protection

@@ -489,16 +489,11 @@ static void draw_stats_info(
             w_info, point(1, 0), FULL_SCREEN_WIDTH - 2, c_magenta,
             _("Intelligence is less important in most situations, but it is vital for more complex tasks like "
               "electronics crafting.  It also affects how much skill you can pick up from reading a book."));
-        if (you.rust_rate()) {
-            print_colored_text(
-                w_info, point(1, 3), col_temp, c_light_gray,
-                string_format(_("Skill rust: <color_white>%d%%</color>"), you.rust_rate()));
-        }
         print_colored_text(
-            w_info, point(1, 4), col_temp, c_light_gray,
+            w_info, point(1, 3), col_temp, c_light_gray,
             string_format(_("Read times: <color_white>%d%%</color>"), you.read_speed(false)));
         print_colored_text(
-            w_info, point(1, 5), col_temp, c_light_gray,
+            w_info, point(1, 4), col_temp, c_light_gray,
             string_format(_("Crafting bonus: <color_white>+%d%%</color>"), you.get_int()));
     } else if (line == 3) {
         // NOLINTNEXTLINE(cata-use-named-point-constants)
@@ -825,7 +820,6 @@ static void draw_skills_tab(
         } else {
             const bool can_train = level.can_train();
             const bool training = level.isTraining();
-            const bool rusting = level.isRusting();
             int exercise = level.exercise();
             int level_num = you.get_skill_level(aSkill->ident());
             bool locked = false;
@@ -839,11 +833,9 @@ static void draw_skills_tab(
                 if (locked) {
                     cstatus = h_yellow;
                 } else if (!can_train) {
-                    cstatus = rusting ? h_light_red : h_white;
+                    cstatus = h_white;
                 } else if (exercise >= 100) {
                     cstatus = training ? h_pink : h_magenta;
-                } else if (rusting) {
-                    cstatus = training ? h_light_red : h_red;
                 } else {
                     cstatus = training ? h_light_blue : h_blue;
                 }
@@ -851,8 +843,6 @@ static void draw_skills_tab(
             } else {
                 if (locked) {
                     cstatus = c_yellow;
-                } else if (rusting) {
-                    cstatus = training ? c_light_red : c_red;
                 } else if (!can_train) {
                     cstatus = c_white;
                 } else {

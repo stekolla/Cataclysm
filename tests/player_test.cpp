@@ -10,9 +10,11 @@
 #include "catch/catch.hpp"
 #include "hash_utils.h"
 #include "item.h"
+#include "json.h"
 #include "map/field_type.h"
 #include "map_helpers.h"
 #include "morale_types.h"
+#include "options_helpers.h"
 #include "player.h"
 #include "player_activity.h"
 #include "player_helpers.h"
@@ -26,6 +28,7 @@
 #include <array>
 #include <list>
 #include <memory>
+#include <sstream>
 #include <string>
 
 static weather_type_id WEATHER_CLOUDY = weather_type_id("cloudy");
@@ -749,9 +752,7 @@ TEST_CASE("player_move_through_vehicle_holes") {
     CHECK(get_avatar().bub_pos() == pos);
 }
 
-TEST_CASE("clear_skills_resets_exercise_and_highest_level", "[skill]") {
-    // Checks that clear_skills leaves no training progress from an earlier test.
-    // Level 3 electronics with 232 exercise must become level 0, exercise 0 and highest level 0.
+TEST_CASE("clear_skills_resets_exercise", "[skill]") {
     clear_all_state();
     auto& dummy = get_avatar();
     auto& electronics = dummy.get_skill_level_object(skill_id("electronics"));
@@ -763,7 +764,90 @@ TEST_CASE("clear_skills_resets_exercise_and_highest_level", "[skill]") {
 
     CHECK(electronics.level() == 0);
     CHECK(electronics.exercise(true) == 0);
-    CHECK(electronics.highestLevel() == 0);
+}
+
+/// Load a previously higher skill and verify that only current progress survives and the
+/// ordinary quadratic threshold still governs the next level.
+TEST_CASE("skill_progress_loads_without_rust_catchup", "[unit][skill_retention]") {
+    auto old_save = std::istringstream(
+        R"({"level":2,"exercise":800,"istraining":false,"highestlevel":7,"lastpracticed":0})");
+    auto input = JsonIn(old_save);
+    auto skill = SkillLevel{};
+    skill.deserialize(input);
+
+    REQUIRE(skill.level() == 2);
+    REQUIRE(skill.exercise(true) == 800);
+    CHECK_FALSE(skill.isTraining());
+
+    auto saved = std::ostringstream{};
+    auto output = JsonOut(saved);
+    skill.serialize(output);
+    auto saved_input = std::istringstream(saved.str());
+    auto reloaded = JsonIn(saved_input);
+    auto fields = reloaded.get_object();
+    CHECK(fields.get_int("level") == 2);
+    CHECK(fields.get_int("exercise") == 800);
+    CHECK_FALSE(fields.get_bool("istraining"));
+    CHECK(fields.size() == 3);
+
+    skill.train(99, true);
+    REQUIRE(skill.level() == 2);
+    CHECK(skill.exercise(true) == 899);
+    skill.train(1, true);
+    CHECK(skill.level() == 3);
+    CHECK(skill.exercise(true) == 0);
+}
+
+/// Run the body update during a month without practice, using both a normal tick and
+/// elapsed-time batches, and verify that low and high skill progress is retained.
+TEST_CASE("skill_progress_survives_inactivity", "[integration][skill_retention]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& survivor = get_avatar();
+    survivor.set_mutation(trait_id("DEBUG_LS"));
+    auto& low = survivor.get_skill_level_object(skill_id("electronics"));
+    auto& high = survivor.get_skill_level_object(skill_id("fabrication"));
+    low.level(1);
+    low.train(2, true);
+    high.level(8);
+    high.train(23, true);
+
+    for (auto day = 0; day < 30; ++day) {
+        calendar::turn += 1_turns;
+        survivor.update_body();
+        calendar::turn += 1_days - 1_turns;
+        survivor.update_body(1_days - 1_turns);
+    }
+
+    CHECK(low.level() == 1);
+    CHECK(low.exercise(true) == 2);
+    CHECK(high.level() == 8);
+    CHECK(high.exercise(true) == 23);
+}
+
+/// Verify that normal practice spends focus and honors caps, unlike focus-exempt practice.
+TEST_CASE("skill_practice_preserves_focus_and_caps", "[data][skill_retention]") {
+    const auto training_speed = override_option("SKILL_TRAINING_SPEED", "1.0");
+    const auto intelligence_bonus = override_option("INT_BASED_LEARNING_FOCUS_ADJUSTMENT", "0");
+    auto survivor = avatar{};
+    const auto electronics = skill_id("electronics");
+    survivor.set_skill_level(electronics, 1);
+    survivor.focus_pool = 100;
+    survivor.practice(electronics, 100, 1);
+    CHECK(survivor.get_skill_level_object(electronics).exercise(true) == 100);
+    CHECK(survivor.focus_pool == 99);
+    survivor.practice(electronics, 100, 0, true);
+    CHECK(survivor.get_skill_level_object(electronics).exercise(true) == 100);
+    CHECK(survivor.focus_pool == 99);
+
+    survivor.focus_pool = 20;
+    for (const auto* id : {"swimming", "driving"}) {
+        const auto skill = skill_id(id);
+        survivor.set_skill_level(skill, 1);
+        survivor.practice(skill, 100, 1);
+        CHECK(survivor.get_skill_level_object(skill).exercise(true) == 100);
+        CHECK(survivor.focus_pool == 20);
+    }
 }
 
 TEST_CASE("clear_character_leaves_no_activity_state", "[activity]") {

@@ -1283,16 +1283,13 @@ be defined in JSON if they are to be used in NPC dialogue conditions.
   ability to breach a mutation threshold) of any categories it counts as belonging to.
 - `PRED1` Reduces morale impact of enzlaving zombie corpses, reduces morale impact of killing
   monsters with the `GUILT` flag.
-- `PRED2` Increases EXP gain from combat, negates skill rust of combat skills (if skill rust is
-  enabled), reduces morale impact of enzlaving zombie corpses, reduces morale impact of killing
-  monsters with the `GUILT` flag.
-- `PRED3` Increases EXP gain from combat, negates skill rust of combat skills (if skill rust is
-  enabled), increases tolerance for enzlaving zombies while already depressed, negates morale impact
-  of killing monsters with the `GUILT` flag.
+- `PRED2` Increases EXP gain from combat, reduces morale impact of enzlaving zombie corpses,
+  and reduces morale impact of killing monsters with the `GUILT` flag.
+- `PRED3` Increases EXP gain from combat, increases tolerance for enzlaving zombies while already
+  depressed, negates morale impact of killing monsters with the `GUILT` flag.
 - `PRED4` Increases EXP gain from combat, prevents EXP gain from combat from affecting focus,
-  negates skill rust of combat skills (if skill rust is enabled), negates morale impact of enzlaving
-  zombie corpses, increases tolerance for enzlaving zombies while already depressed, negates morale
-  impact of killing monsters with the `GUILT` flag.
+  negates morale impact of enzlaving zombie corpses, increases tolerance for enzlaving zombies while
+  already depressed, and negates morale impact of killing monsters with the `GUILT` flag.
 - `PSYCHOPATH` No morale penalty from butchering human corpses, converts negative morale of books
   with the BOOK_CANNIBAL and MORBID flags into positive.
 - `SAPIVORE` No morale penalty from butcheing human corpses, converts negative morale of books with

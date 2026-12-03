@@ -59,11 +59,9 @@
     "id": "FORGETFUL",
     "name": { "str": "Forgetful" },
     "points": -3,
-    "description": "You have a hard time remembering things.  Your skills will erode slightly faster than usual, and you can remember less terrain.",
+    "description": "You have a hard time remembering the details of a story, making it harder to lie convincingly.",
     "social_modifiers": { "lie": -5 },
-    "skill_rust_multiplier": 0.66,
-    "valid": false,
-    "cancels": [ "GOODMEMORY" ]
+    "valid": false
   },
   {
     "type": "mutation",
@@ -126,17 +124,6 @@
     "description": "Your body is simply immune to diseases.  You will never catch an ambient disease.",
     "prereqs": [ "DISRESISTANT" ],
     "valid": false
-  },
-  {
-    "type": "mutation",
-    "id": "GOODMEMORY",
-    "name": { "str": "Good Memory" },
-    "points": 3,
-    "description": "You have an exceptional memory, and find it easy to remember things.  Your skills will erode slightly slower than usual.",
-    "skill_rust_multiplier": 1.33,
-    "starting_trait": false,
-    "valid": false,
-    "cancels": [ "FORGETFUL" ]
   },
   {
     "type": "mutation",
