@@ -50,17 +50,7 @@
     "price_postapoc": "3 USD",
     "primary_material": "wheat",
     "material": [ "flesh", "veggy", "wheat", "milk" ],
-    "vitamins": [
-      [ "vitA", 8 ],
-      [ "vitC", 26 ],
-      [ "calcium", 8 ],
-      [ "iron", 49 ],
-      [ "vitB", 389 ],
-      [ "meat_allergen", 1 ],
-      [ "veggy_allergen", 1 ],
-      [ "wheat_allergen", 1 ],
-      [ "milk_allergen", 1 ]
-    ]
+    "vitamins": [ [ "meat_allergen", 1 ], [ "veggy_allergen", 1 ], [ "wheat_allergen", 1 ], [ "milk_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -74,7 +64,7 @@
     "material": [ "milk", "wheat" ],
     "flags": [ "EATEN_HOT" ],
     "fun": 10,
-    "vitamins": [ [ "vitA", 18 ], [ "calcium", 50 ], [ "iron", 12 ], [ "wheat_allergen", 1 ], [ "milk_allergen", 1 ] ]
+    "vitamins": [ [ "wheat_allergen", 1 ], [ "milk_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -87,7 +77,7 @@
     "price_postapoc": "2 USD",
     "material": [ "milk", "wheat" ],
     "fun": 8,
-    "vitamins": [ [ "vitA", 18 ], [ "calcium", 50 ], [ "iron", 12 ], [ "wheat_allergen", 1 ], [ "milk_allergen", 1 ] ]
+    "vitamins": [ [ "wheat_allergen", 1 ], [ "milk_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -128,7 +118,7 @@
     "price_postapoc": "2 USD",
     "material": [ "fruit", "wheat" ],
     "fun": 15,
-    "vitamins": [ [ "vitC", 6 ], [ "calcium", 7 ], [ "iron", 12 ], [ "wheat_allergen", 1 ], [ "fruit_allergen", 1 ] ]
+    "vitamins": [ [ "wheat_allergen", 1 ], [ "fruit_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -154,7 +144,7 @@
     "price_postapoc": "3 USD",
     "material": [ "honey", "wheat" ],
     "fun": 10,
-    "vitamins": [ [ "calcium", 10 ], [ "iron", 24 ], [ "wheat_allergen", 1 ] ]
+    "vitamins": [ [ "wheat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -228,7 +218,7 @@
     "material": [ "veggy", "wheat" ],
     "flags": [ "EATEN_COLD" ],
     "fun": 1,
-    "vitamins": [ [ "vitA", 16 ], [ "vitC", 36 ], [ "calcium", 14 ], [ "iron", 28 ], [ "veggy_allergen", 1 ], [ "wheat_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ], [ "wheat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -249,7 +239,7 @@
     "price_postapoc": "250 cent",
     "material": [ "flesh", "wheat" ],
     "fun": 3,
-    "vitamins": [ [ "vitC", 8 ], [ "calcium", 6 ], [ "iron", 47 ], [ "vitB", 389 ], [ "meat_allergen", 1 ], [ "wheat_allergen", 1 ] ]
+    "vitamins": [ [ "meat_allergen", 1 ], [ "wheat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -268,7 +258,7 @@
     "material": [ "wheat", "nut" ],
     "volume": "500 ml",
     "fun": 3,
-    "vitamins": [ [ "calcium", 10 ], [ "iron", 28 ], [ "wheat_allergen", 1 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "wheat_allergen", 1 ], [ "nut_allergen", 1 ] ],
     "charges": 4
   },
   {
@@ -279,14 +269,7 @@
     "description": "A delicious peanut butter and jelly sandwich.  It reminds you of the times your mother would make you lunch.",
     "material": [ "fruit", "wheat", "nut" ],
     "fun": 6,
-    "vitamins": [
-      [ "vitC", 3 ],
-      [ "calcium", 7 ],
-      [ "iron", 14 ],
-      [ "wheat_allergen", 1 ],
-      [ "fruit_allergen", 1 ],
-      [ "nut_allergen", 1 ]
-    ]
+    "vitamins": [ [ "wheat_allergen", 1 ], [ "fruit_allergen", 1 ], [ "nut_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -297,7 +280,7 @@
     "description": "Some damned fool put honey on this peanut butter sandwich, who in their right mind- oh wait this is pretty good.",
     "material": [ "wheat", "honey", "nut" ],
     "fun": 6,
-    "vitamins": [ [ "calcium", 8 ], [ "iron", 16 ], [ "wheat_allergen", 1 ], [ "nut_allergen", 1 ] ]
+    "vitamins": [ [ "wheat_allergen", 1 ], [ "nut_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -308,7 +291,7 @@
     "description": "Who knew you could mix maple syrup and peanut butter to create yet another different sandwich?",
     "material": [ "wheat", "nut" ],
     "fun": 6,
-    "vitamins": [ [ "calcium", 12 ], [ "iron", 28 ], [ "wheat_allergen", 1 ], [ "nut_allergen", 1 ] ]
+    "vitamins": [ [ "wheat_allergen", 1 ], [ "nut_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -321,7 +304,7 @@
     "price_postapoc": "250 cent",
     "material": [ "flesh", "wheat" ],
     "fun": 14,
-    "vitamins": [ [ "vitA", 4 ], [ "vitC", 5 ], [ "calcium", 19 ], [ "iron", 17 ], [ "meat_allergen", 1 ], [ "wheat_allergen", 1 ] ]
+    "vitamins": [ [ "meat_allergen", 1 ], [ "wheat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",

@@ -1788,8 +1788,7 @@ void item::food_info(
             viewer.compute_nutrient_range(*food_item, recipe_id(recipe_exemplar));
     }
 
-    bool show_nutr =
-        parts->test(iteminfo_parts::FOOD_NUTRITION) || parts->test(iteminfo_parts::FOOD_VITAMINS);
+    bool show_nutr = parts->test(iteminfo_parts::FOOD_NUTRITION);
     if (show_nutr && !food_item->has_flag(flag_NUTRIENT_OVERRIDE)) {
         info.emplace_back(
             "FOOD", _("Nutrition will <color_cyan>vary with available ingredients</color>."));
@@ -1841,37 +1840,18 @@ void item::food_info(
         info.emplace_back("FOOD", _("Smells like: ") + food_item->corpse->nname());
     }
 
-    auto format_vitamin = [&](const std::pair<vitamin_id, int>& v, bool display_vitamins) {
-        const bool is_vitamin = v.first->type() == vitamin_type::VITAMIN;
-        // only display vitamins that we actually require
-        if (viewer.vitamin_rate(v.first) == 0_turns || v.second == 0
-            || display_vitamins != is_vitamin || v.first->has_flag("NO_DISPLAY")) {
-            return std::string();
-        }
-        const double multiplier = viewer.vitamin_rate(v.first) / 1_days * 100;
-        const int min_value = min_nutr.get_vitamin(v.first);
-        const int max_value = v.second;
-        const int min_rda = std::lround(min_value * multiplier);
-        const int max_rda = std::lround(max_value * multiplier);
-        const std::string format = min_rda == max_rda ? "%s (%i%%)" : "%s (%i-%i%%)";
-        return string_format(format, v.first->name(), min_value, max_value);
-    };
-
-    const auto max_nutr_vitamins = sorted_lex(max_nutr.vitamins);
-    const std::string required_vits = enumerate_as_string(
-        max_nutr_vitamins.begin(), max_nutr_vitamins.end(),
-        [&](const std::pair<vitamin_id, int>& v) { return format_vitamin(v, true); });
-
-    const std::string effect_vits = enumerate_as_string(
-        max_nutr_vitamins.begin(), max_nutr_vitamins.end(),
-        [&](const std::pair<vitamin_id, int>& v) { return format_vitamin(v, false); });
-
-    if (!required_vits.empty() && parts->test(iteminfo_parts::FOOD_VITAMINS)) {
-        info.emplace_back("FOOD", _("Vitamins (RDA): "), required_vits);
-    }
-
-    if (!effect_vits.empty() && parts->test(iteminfo_parts::FOOD_VIT_EFFECTS)) {
-        info.emplace_back("FOOD", _("Other contents: "), effect_vits);
+    if (parts->test(iteminfo_parts::FOOD_VIT_EFFECTS)) {
+        const auto contents = sorted_lex(max_nutr.vitamins);
+        const auto effects =
+            enumerate_as_string(contents.begin(), contents.end(), [&](const auto& entry) {
+                const auto& [id, max_amount] = entry;
+                if (max_amount == 0 || id->has_flag("NO_DISPLAY")) { return std::string(); }
+                const auto min_amount = min_nutr.get_vitamin(id);
+                return min_amount == max_amount
+                         ? string_format("%s (%i)", id->name(), max_amount)
+                         : string_format("%s (%i-%i)", id->name(), min_amount, max_amount);
+            });
+        if (!effects.empty()) { info.emplace_back("FOOD", _("Other contents: "), effects); }
     }
 
     insert_separation_line(info);

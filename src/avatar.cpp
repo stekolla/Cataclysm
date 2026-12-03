@@ -165,15 +165,12 @@ void avatar::control_npc(npc& np) {
     swap_character(*shadow_npc, tmp);
     set_save_id(save_id);
     // Swappy the thirst and kcal so swapping is not infinite food with no food
-    if (get_option<bool>("NO_NPC_FOOD")) {
-        // You're stomachs become one thing :)
-        stomach = np.stomach;
-        set_thirst(np.get_thirst());
-        set_stored_kcal(np.get_stored_kcal());
-        // NPCs can't whine about a lack of food or water after you leave their body
-        np.set_stored_kcal(np.max_stored_kcal() - 100);
-        np.set_thirst(0);
-    }
+    stomach = np.stomach;
+    set_thirst(np.get_thirst());
+    set_stored_kcal(np.get_stored_kcal());
+    np.stomach.empty();
+    np.set_stored_kcal(np.max_stored_kcal() - 100);
+    np.set_thirst(0);
     for (auto& pr : np.get_body()) { pr.second.set_location(new wield_item_location(&np)); }
     for (auto& pr : get_body()) { pr.second.set_location(new wield_item_location(this)); }
 
@@ -1054,7 +1051,7 @@ bool avatar::has_seen_snippet(const snippet_id& snippet) const {
 const std::set<snippet_id>& avatar::get_snippets() { return snippets_read; }
 
 void avatar::vomit() {
-    if (stomach.get_calories() > 0) {
+    if (stomach.has_recent_caloric_meal()) {
         // Remove all joy from previously eaten food and apply the penalty
         rem_morale(MORALE_FOOD_GOOD);
         rem_morale(MORALE_FOOD_HOT);

@@ -3,7 +3,6 @@
 #include "cata_utility.h"
 #include "character.h"
 #include "json.h"
-#include "player.h"
 #include "vitamin.h"
 
 #include <algorithm>
@@ -83,78 +82,52 @@ auto nutrients::operator/=(int r) -> nutrients& {
     return *this;
 }
 
-stomach_contents::stomach_contents() {
-    empty();
-    last_ate = calendar::before_time_starts;
-}
-
 void stomach_contents::serialize(JsonOut& json) const {
     json.start_object();
-    json.member("vitamins", nutr.vitamins);
-    json.member("calories", nutr.kcal);
-    json.member("last_ate", last_ate);
+    json.member("vitamins", pending_nutrients);
+    json.member("last_caloric_meal", last_caloric_meal);
     json.end_object();
 }
 
 void stomach_contents::deserialize(JsonIn& json) {
     JsonObject jo = json.get_object();
-    jo.read("vitamins", nutr.vitamins);
-    jo.read("calories", nutr.kcal);
-    jo.read("last_ate", last_ate);
-}
-
-void stomach_contents::ingest(const food_summary& ingested) {
-    nutr += ingested.nutr;
-    ate();
-}
-
-auto stomach_contents::digest(const needs_rates& metabolic_rates, int five_mins) -> food_summary {
-    food_summary digested{};
-    stomach_digest_rates rates = get_digest_rates(metabolic_rates);
-
-    // Digest kCal -- use min_kcal by default, but no more than what's in stomach,
-    // and no less than percentage_kcal of what's in stomach.
-    int kcal_fraction = std::lround(nutr.kcal * rates.percent_kcal);
-    digested.nutr.kcal = clamp(five_mins * rates.min_kcal, five_mins * kcal_fraction, nutr.kcal);
-
-    // Digest vitamins just like we did kCal, but we need to do one at a time.
-    for (const std::pair<const vitamin_id, int>& vit : nutr.vitamins) {
-        int vit_fraction = std::lround(vit.second * rates.percent_vitamin);
-        digested.nutr.vitamins[vit.first] =
-            five_mins * clamp(rates.min_vitamin, vit_fraction, vit.second);
+    jo.allow_omitted_members();
+    empty();
+    jo.read("vitamins", pending_nutrients);
+    std::erase_if(pending_nutrients, [](const auto& entry) { return !entry.first.is_valid(); });
+    if (!jo.read("last_caloric_meal", last_caloric_meal) && jo.get_int("calories", 0) > 0) {
+        jo.read("last_ate", last_caloric_meal);
     }
+}
 
-    nutr -= digested.nutr;
+void stomach_contents::ingest(const nutrients& ingested) {
+    for (const auto& [id, amount] : ingested.vitamins) {
+        if (amount != 0) { pending_nutrients[id] += amount; }
+    }
+    if (ingested.kcal > 0) { last_caloric_meal = calendar::turn; }
+}
+
+auto stomach_contents::digest(const needs_rates& metabolic_rates, int five_mins)
+    -> std::map<vitamin_id, int> {
+    auto digested = std::map<vitamin_id, int>{};
+    const auto minimum = std::lround(100.0 / 24.0 * metabolic_rates.hunger);
+    const auto fraction = 0.05f * metabolic_rates.hunger;
+    for (auto& [id, pending] : pending_nutrients) {
+        const auto amount =
+            std::min<long>(pending, five_mins * std::max(minimum, std::lround(pending * fraction)));
+        if (amount != 0) { digested.emplace(id, amount); }
+        pending -= amount;
+    }
+    std::erase_if(pending_nutrients, [](const auto& entry) { return entry.second == 0; });
     return digested;
 }
 
-void stomach_contents::empty() { nutr = nutrients{}; }
-
-auto stomach_contents::get_digest_rates(const needs_rates& metabolic_rates)
-    -> stomach_digest_rates {
-    stomach_digest_rates rates;
-    rates.min_vitamin = 1;
-    rates.percent_vitamin = 1.0f / 6.0f;
-    rates.min_kcal = 100;
-    rates.percent_kcal = 0.5f;
-    rates.min_vitamin = std::round(100.0 / 24.0 * metabolic_rates.hunger);
-    rates.percent_vitamin = 0.05f * metabolic_rates.hunger;
-    return rates;
+void stomach_contents::empty() {
+    pending_nutrients.clear();
+    last_caloric_meal = calendar::before_time_starts;
 }
 
-void stomach_contents::mod_calories(int cal) {
-    if (-cal >= nutr.kcal) {
-        nutr.kcal = 0;
-        return;
-    }
-    nutr.kcal += cal;
+auto stomach_contents::has_recent_caloric_meal() const -> bool {
+    return last_caloric_meal != calendar::before_time_starts && last_caloric_meal <= calendar::turn
+        && calendar::turn - last_caloric_meal <= 1_hours;
 }
-
-auto stomach_contents::get_calories() const -> int { return nutr.kcal; }
-
-void stomach_contents::ate() { last_ate = calendar::turn; }
-
-auto stomach_contents::time_since_ate() const -> time_duration { return calendar::turn - last_ate; }
-
-// sets default stomach contents when starting the game
-void Character::initialize_stomach_contents() { stomach = stomach_contents(); }

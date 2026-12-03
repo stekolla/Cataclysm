@@ -3704,7 +3704,10 @@ void options_manager::deserialize(JsonIn& jsin) {
         joOptions.allow_omitted_members();
 
         const auto stored_name = joOptions.get_string("name");
-        if (stored_name == "SKILL_RUST") { continue; }
+        if (stored_name == "SKILL_RUST" || stored_name == "NO_NPC_FOOD"
+            || stored_name == "NO_VITAMINS") {
+            continue;
+        }
         const auto name = migrateOptionName(stored_name);
         const auto value = migrateOptionValue(stored_name, joOptions.get_string("value"));
 

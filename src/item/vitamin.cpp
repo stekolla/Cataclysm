@@ -96,8 +96,6 @@ auto vitamin::severity(int qty) const -> int {
 namespace io {
 template <> auto enum_to_string<vitamin_type>(vitamin_type data) -> std::string {
     switch (data) {
-        case vitamin_type::VITAMIN:
-            return "vitamin";
         case vitamin_type::TOXIN:
             return "toxin";
         case vitamin_type::DRUG:

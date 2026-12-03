@@ -396,7 +396,7 @@ void Character::suffer_while_awake(const int current_stim) {
 
     if (has_trait(trait_JITTERY) && !has_effect(effect_shakes)) {
 
-        int total_kcal = get_stored_kcal() + stomach.get_calories();
+        int total_kcal = get_stored_kcal();
         int max_kcal = max_stored_kcal();
         float days_left = static_cast<float>(total_kcal) / bmr();
         float days_max = static_cast<float>(max_kcal) / bmr();
@@ -925,15 +925,7 @@ void Character::suffer_in_sunlight() {
             const int rate = ((100 * sleeve_factor) + flux) * 2;
             sunlight_nutrition += (rate * (leafiest ? 2 : 1)) * weather_factor;
         }
-        if (x_in_y(sunlight_nutrition, 18000)) {
-            vitamin_mod(vitamin_id("vitA"), 1, true);
-            vitamin_mod(vitamin_id("vitC"), 1, true);
-        }
-
-        if (x_in_y(sunlight_nutrition, 12000)) {
-            mod_stored_kcal(10);
-            stomach.ate();
-        }
+        if (x_in_y(sunlight_nutrition, 12000)) { mod_stored_kcal(10); }
     }
 
     if (has_trait(trait_ALBINO) || has_effect(effect_datura) || has_trait(trait_SUNBURN)) {
@@ -1129,16 +1121,10 @@ void Character::suffer_from_other_mutations() {
 
     if (has_trait(trait_ROOTS3)) {
         bool wearing_shoes = is_wearing_shoes(side::LEFT) || is_wearing_shoes(side::RIGHT);
-        int root_vitamins = 0;
         int root_water = 0;
         if (here.has_flag(flag_PLOWABLE, bub_pos()) && !wearing_shoes) {
-            root_vitamins += 1;
             if (get_thirst() <= thirst_levels::turgid) { root_water += 51; }
-            if (x_in_y(root_vitamins, 576)) {
-                vitamin_mod(vitamin_id("iron"), 1, true);
-                vitamin_mod(vitamin_id("calcium"), 1, true);
-                mod_healthy_mod(5, 50);
-            }
+            if (one_in(576)) { mod_healthy_mod(5, 50); }
             if (x_in_y(root_water, 2550)) {
                 // Plants draw some crazy amounts of water from the ground in real life,
                 // so these numbers try to reflect that uncertain but large amount
@@ -1279,8 +1265,9 @@ void Character::suffer_from_radiation() {
         if (get_option<bool>("RAD_MUTATION") && rng(100, 10000) < get_rad()) {
             mutate();
             mod_rad(-50);
-        } else if (get_rad() > 50 && rng(1, 3000) < get_rad()
-                   && (stomach.get_calories() > 0 || radiation_increasing || !in_sleep_state())) {
+        } else if (
+            get_rad() > 50 && rng(1, 3000) < get_rad()
+            && (stomach.has_recent_caloric_meal() || radiation_increasing || !in_sleep_state())) {
             vomit();
             mod_rad(-1);
         }

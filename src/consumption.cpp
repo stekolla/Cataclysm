@@ -525,8 +525,6 @@ void Character::vitamins_mod(const std::map<vitamin_id, int>& vitamins, bool cap
 }
 
 int Character::vitamin_get(const vitamin_id& vit) const {
-    if (get_option<bool>("NO_VITAMINS") && vit->type() == vitamin_type::VITAMIN) { return 0; }
-
     const auto& v = vitamin_levels.find(vit);
     return v != vitamin_levels.end() ? v->second : 0;
 }
@@ -691,7 +689,8 @@ ret_val<edible_rating> Character::will_eat(
 
     const bool edible = comest->comesttype == comesttype_FOOD || food.has_flag(flag_USE_EAT_VERB);
 
-    int food_kcal = overrides.kcal ? *overrides.kcal : compute_effective_nutrients(food).kcal;
+    auto food_kcal = overrides.kcal ? *overrides.kcal : compute_effective_nutrients(food).kcal;
+    if (has_effect(effect_tapeworm)) { food_kcal = divide_round_up(food_kcal, 2); }
     const int quench = overrides.thirst ? *overrides.thirst : comest->quench;
     if (food_kcal > 0 && has_effect(effect_nausea)) {
         add_consequence(_("You still feel nauseous and will probably puke it all up again."),
@@ -719,7 +718,7 @@ ret_val<edible_rating> Character::will_eat(
 
     if (!food.has_infinite_charges()
         && ((food_kcal > 0 && !has_active_mutation(trait_EATHEALTH)
-             && get_stored_kcal() + stomach.get_calories() + food_kcal > max_stored_kcal())
+             && food_kcal > max_stored_kcal() - get_stored_kcal())
             || (quench > 0 && get_thirst() < quench && !has_trait(trait_NO_THIRST)))) {
         add_consequence(
             _("You're full already and the excess food will be wasted."), edible_rating::too_full);
@@ -1194,18 +1193,17 @@ bool Character::consume_effects(item& food, const consume_overrides& overrides) 
 
     // Set up food for ingestion
     const item& contained_food = food.is_container() ? food.get_contained() : food;
-    food_summary ingested{compute_effective_nutrients(contained_food)};
-    if (overrides.kcal) { ingested.nutr.kcal = *overrides.kcal; }
-    // Maybe move tapeworm to digestion
-    if (has_effect(effect_tapeworm)) { ingested.nutr /= 2; }
-    int excess_kcal =
-        get_stored_kcal() + stomach.get_calories() + ingested.nutr.kcal - max_stored_kcal();
+    auto ingested = compute_effective_nutrients(contained_food);
+    if (overrides.kcal) { ingested.kcal = *overrides.kcal; }
+    if (has_effect(effect_tapeworm)) { ingested /= 2; }
+    auto excess_kcal =
+        std::max(0, ingested.kcal) - std::max(0, max_stored_kcal() - get_stored_kcal());
+    mod_stored_kcal(ingested.kcal);
 
     // Moved hypermetabolism check here to prevent it being gimped by various bloating/vomit
     // problems.
     if (excess_kcal > 0 && has_trait(trait_EATHEALTH)) {
         healall(roll_remainder(excess_kcal / 50.0f));
-        mod_stored_kcal(-excess_kcal);
         excess_kcal = 0;
     }
 

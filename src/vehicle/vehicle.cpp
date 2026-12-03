@@ -5090,7 +5090,6 @@ void vehicle::consume_fuel(int load, const int t_seconds, bool skip_electric) {
         base_burn = std::max(eff_load / 3, base_burn);
 
         // Check if player is contributing muscle power
-        const bool npc_needs_enabled = !get_option<bool>("NO_NPC_FOOD");
         for (vpart_reference vp : get_enabled_parts(VPFLAG_ENGINE)) {
             if (vp.info().fuel_type == fuel_type_muscle) {
                 player* p = get_passenger(vp.part_index());
@@ -5119,7 +5118,7 @@ void vehicle::consume_fuel(int load, const int t_seconds, bool skip_electric) {
                             -bio_jointservo->power_trigger * std::max(eff_load / 20, 1));
                         mod -= std::max(eff_load / 5, 5);
                     }
-                    if (p->is_player() || npc_needs_enabled) {
+                    if (p->is_player()) {
                         if (one_in(1000 / load) && one_in(10)) {
                             p->mod_stored_kcal(-10);
                             p->mod_thirst(1);

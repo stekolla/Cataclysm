@@ -42,6 +42,7 @@ TEST_CASE("on_character_try_consume hook", "[consume_hook][lua]") {
     };
 
     avatar dummy;
+    dummy.set_stored_kcal(1000);
     item& blood = *item::spawn_temporary("blood", calendar::turn, 10);
     REQUIRE(blood.is_comestible());
 
@@ -87,6 +88,7 @@ TEST_CASE("on_character_try_consume hook", "[consume_hook][lua]") {
         REQUIRE_FALSE(dummy.eat(blood, true));
         // The item is untouched and no morale was applied.
         CHECK(blood.charges == 10);
+        CHECK(dummy.get_stored_kcal() == 1000);
         CHECK(dummy.get_morale(MORALE_FOOD_BAD) == 0);
         CHECK(lua.globals()["consume_hook_seen"].get<bool>());
     }
@@ -102,6 +104,7 @@ TEST_CASE("on_character_try_consume hook", "[consume_hook][lua]") {
         REQUIRE_FALSE(dummy.eat(blood, true));
         // Only the hook's charge change happened, no normal effects.
         CHECK(blood.charges == 9);
+        CHECK(dummy.get_stored_kcal() == 1000);
         CHECK(dummy.get_morale(MORALE_FOOD_BAD) == 0);
     }
 
@@ -115,7 +118,7 @@ TEST_CASE("on_character_try_consume hook", "[consume_hook][lua]") {
         dummy.set_thirst(200);
         REQUIRE(dummy.eat(blood, true));
         CHECK(blood.charges == 9);
-        CHECK(dummy.stomach.get_calories() == 500);
+        CHECK(dummy.get_stored_kcal() == 1500);
         CHECK(dummy.get_thirst() == 100);
         // Blood normally has fun -50; the override turns it into a bonus.
         CHECK(dummy.get_morale(MORALE_FOOD_GOOD) == 40);
@@ -178,6 +181,7 @@ TEST_CASE("iconsume per-item callback", "[consume_hook][lua]") {
     item_controller->resolve_lua_callbacks();
 
     avatar dummy;
+    dummy.set_stored_kcal(1000);
     item& blood = *item::spawn_temporary("blood", calendar::turn, 10);
     REQUIRE(blood.is_comestible());
 
@@ -200,7 +204,7 @@ TEST_CASE("iconsume per-item callback", "[consume_hook][lua]") {
         dummy.set_thirst(200);
         REQUIRE(dummy.eat(blood, true));
         CHECK(blood.charges == 9);
-        CHECK(dummy.stomach.get_calories() == 500);
+        CHECK(dummy.get_stored_kcal() == 1500);
         CHECK(dummy.get_thirst() == 100);
         // Blood normally has fun -50; the override turns it into a bonus.
         CHECK(dummy.get_morale(MORALE_FOOD_GOOD) == 40);

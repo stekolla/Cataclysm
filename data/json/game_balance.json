@@ -85,20 +85,6 @@
   },
   {
     "type": "EXTERNAL_OPTION",
-    "name": "NO_NPC_FOOD",
-    "info": "Disables tracking food, thirst and ( partially ) fatigue for NPCs. If true, NPCs won't need to eat or drink and will only get tired enough to sleep, not to get penalties.",
-    "stype": "bool",
-    "value": false
-  },
-  {
-    "type": "EXTERNAL_OPTION",
-    "name": "NO_VITAMINS",
-    "info": "Disables tracking vitamins in food items.  If true, disables vitamin tracking and vitamin disorders.",
-    "stype": "bool",
-    "value": false
-  },
-  {
-    "type": "EXTERNAL_OPTION",
     "name": "CBM_SLOTS_ENABLED",
     "info": "Enables CBM slots mechanics. If true CBM slots are enabled.",
     "stype": "bool",

@@ -14,7 +14,7 @@
 class JsonObject;
 template <typename T> struct enum_traits;
 
-enum vitamin_type : int { VITAMIN, TOXIN, DRUG, COUNTER, num_vitamin_types };
+enum vitamin_type : int { TOXIN, DRUG, COUNTER, num_vitamin_types };
 
 template <> struct enum_traits<vitamin_type> {
     static constexpr auto last = vitamin_type::num_vitamin_types;

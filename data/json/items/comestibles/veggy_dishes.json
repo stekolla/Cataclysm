@@ -53,7 +53,7 @@
     "volume": "150 ml",
     "flags": [ "EATEN_HOT" ],
     "fun": 1,
-    "vitamins": [ [ "calcium", 2 ], [ "iron", 2 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -73,7 +73,7 @@
     "material": [ "veggy" ],
     "volume": "83 ml",
     "flags": [ "EATEN_HOT" ],
-    "vitamins": [ [ "vitC", 16 ], [ "calcium", 1 ], [ "iron", 2 ], [ "veggy_allergen", 1 ] ],
+    "vitamins": [ [ "veggy_allergen", 1 ] ],
     "fun": 1
   },
   {
@@ -216,7 +216,7 @@
     "color": "yellow",
     "symbol": "%",
     "material": [ "veggy" ],
-    "vitamins": [ [ "vitA", 6 ], [ "vitC", 3 ], [ "iron", 3 ], [ "veggy_allergen", 1 ] ],
+    "vitamins": [ [ "veggy_allergen", 1 ] ],
     "spoils_in": "2 days",
     "container": "can_medium",
     "quench": 5,
@@ -237,7 +237,7 @@
     "color": "yellow",
     "symbol": "%",
     "material": [ "veggy" ],
-    "vitamins": [ [ "vitA", 6 ], [ "vitC", 3 ], [ "iron", 3 ], [ "veggy_allergen", 1 ] ],
+    "vitamins": [ [ "veggy_allergen", 1 ] ],
     "spoils_in": "2 days",
     "container": "bowl_plastic",
     "calories": 120,
@@ -258,7 +258,7 @@
     "symbol": "%",
     "quench": -1,
     "calories": 47,
-    "vitamins": [ [ "iron", 3 ], [ "veggy_allergen", 1 ] ],
+    "vitamins": [ [ "veggy_allergen", 1 ] ],
     "description": "This yellow cornmeal is useful for baking.",
     "price": "450 cent",
     "price_postapoc": "25 cent",
@@ -278,7 +278,7 @@
     "symbol": "%",
     "healthy": 1,
     "calories": 295,
-    "vitamins": [ [ "vitC", 3 ], [ "calcium", 8 ], [ "iron", 32 ], [ "veggy_allergen", 1 ] ],
+    "vitamins": [ [ "veggy_allergen", 1 ] ],
     "description": "Slow-cooked beans with vegetables.  Tasty and very filling.",
     "price": "7 USD",
     "price_postapoc": "1 USD",
@@ -309,7 +309,7 @@
     "cooks_like": "rice_cooked",
     "milling": { "into": "flour", "conversion_rate": 3 },
     "charges": 12,
-    "vitamins": [ [ "iron", 3 ], [ "veggy_allergen", 1 ] ],
+    "vitamins": [ [ "veggy_allergen", 1 ] ],
     "fun": -15,
     "flags": [ "NUTRIENT_OVERRIDE" ]
   },
@@ -330,8 +330,7 @@
     "flags": [ "EATEN_HOT" ],
     "fun": 2,
     "//": "rice triples in size when cooked",
-    "charges": 1,
-    "vitamins": [ [ "vitA", 1 ], [ "iron", 11 ] ]
+    "charges": 1
   },
   {
     "type": "COMESTIBLE",
@@ -351,7 +350,7 @@
     "volume": "250 ml",
     "flags": [ "EATEN_HOT" ],
     "fun": 5,
-    "vitamins": [ [ "vitA", 2 ], [ "vitC", 4 ], [ "calcium", 3 ], [ "iron", 3 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -371,7 +370,7 @@
     "volume": "250 ml",
     "flags": [ "EATEN_HOT" ],
     "fun": 2,
-    "vitamins": [ [ "vitC", 14 ], [ "calcium", 4 ], [ "iron", 16 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -391,7 +390,7 @@
     "volume": "250 ml",
     "flags": [ "EATEN_HOT", "NUTRIENT_OVERRIDE" ],
     "fun": 5,
-    "vitamins": [ [ "calcium", 17 ], [ "iron", 16 ], [ "vitC", 84 ], [ "vitA", 61 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -412,7 +411,7 @@
     "volume": "1 L",
     "flags": [ "EATEN_HOT", "NUTRIENT_OVERRIDE" ],
     "fun": 19,
-    "vitamins": [ [ "vitA", 2 ], [ "calcium", 7 ], [ "iron", 5 ], [ "vitC", 24 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -433,7 +432,7 @@
     "//": "one bean + one rice + one veggy",
     "flags": [ "EATEN_HOT" ],
     "fun": 4,
-    "vitamins": [ [ "vitC", 28 ], [ "calcium", 8 ], [ "iron", 32 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -453,7 +452,7 @@
     "volume": "250 ml",
     "flags": [ "EATEN_HOT", "NUTRIENT_OVERRIDE" ],
     "fun": 3,
-    "vitamins": [ [ "vitA", 1 ], [ "vitC", 9 ], [ "calcium", 13 ], [ "iron", 8 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -494,7 +493,7 @@
     "charges": 8,
     "flags": [ "EATEN_HOT" ],
     "fun": 3,
-    "vitamins": [ [ "vitA", 5 ], [ "vitC", 4 ], [ "calcium", 3 ], [ "iron", 14 ], [ "veggy_allergen", 1 ], [ "wheat_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ], [ "wheat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -515,7 +514,7 @@
     "charges": 4,
     "flags": [ "EATEN_HOT" ],
     "fun": 10,
-    "vitamins": [ [ "vitA", 7 ], [ "vitC", 20 ], [ "calcium", 30 ], [ "iron", 20 ], [ "veggy_allergen", 1 ], [ "wheat_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ], [ "wheat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -536,7 +535,7 @@
     "volume": "250 ml",
     "charges": 4,
     "phase": "liquid",
-    "vitamins": [ [ "vitA", 7 ], [ "calcium", 11 ], [ "iron", 3 ], [ "veggy_allergen", 1 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "veggy_allergen", 1 ], [ "nut_allergen", 1 ] ],
     "fun": 4
   },
   {
@@ -556,7 +555,7 @@
     "price_postapoc": "150 cent",
     "material": [ "veggy" ],
     "volume": "250 ml",
-    "vitamins": [ [ "vitA", 73 ], [ "vitC", 11 ], [ "calcium", 5 ], [ "iron", 9 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -576,7 +575,7 @@
     "price_postapoc": "1 USD",
     "material": [ "veggy" ],
     "volume": "250 ml",
-    "vitamins": [ [ "vitA", 46 ], [ "vitC", 7 ], [ "calcium", 5 ], [ "iron", 9 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -597,7 +596,7 @@
     "charges": 2,
     "flags": [ "EATEN_HOT" ],
     "fun": 15,
-    "vitamins": [ [ "calcium", 10 ], [ "iron", 10 ], [ "veggy_allergen", 1 ], [ "wheat_allergen", 1 ], [ "nut_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ], [ "wheat_allergen", 1 ], [ "nut_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -631,11 +630,11 @@
     "price": "5 USD",
     "price_postapoc": "1 USD",
     "material": [ "veggy" ],
-    "//": "assumes the sauerkraut and onions cook down to half their raw values.  vitamins and calories are the two added together",
+    "//": "Calories assume the sauerkraut and onions cook down to half their raw quantities.",
     "volume": "250 ml",
     "flags": [ "EATEN_HOT" ],
     "fun": 5,
-    "vitamins": [ [ "vitC", 99 ], [ "calcium", 21 ], [ "iron", 2 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -700,7 +699,7 @@
     "material": [ "veggy" ],
     "volume": "250 ml",
     "fun": 1,
-    "vitamins": [ [ "vitC", 30 ], [ "calcium", 6 ], [ "iron", 10 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -816,7 +815,7 @@
     "material": [ "veggy" ],
     "volume": "250 ml",
     "fun": 12,
-    "vitamins": [ [ "vitA", 28 ], [ "vitC", 80 ], [ "calcium", 2 ], [ "iron", 4 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -847,7 +846,7 @@
     "price_postapoc": "50 cent",
     "material": [ "veggy" ],
     "volume": "250 ml",
-    "vitamins": [ [ "vitC", 85 ], [ "calcium", 17 ], [ "veggy_allergen", 1 ] ],
+    "vitamins": [ [ "veggy_allergen", 1 ] ],
     "fun": -2
   },
   {
@@ -867,7 +866,7 @@
     "price_postapoc": "50 cent",
     "material": [ "veggy" ],
     "volume": "500 ml",
-    "vitamins": [ [ "vitA", 27 ], [ "vitC", 27 ], [ "calcium", 48 ], [ "iron", 9 ], [ "veggy_allergen", 1 ] ],
+    "vitamins": [ [ "veggy_allergen", 1 ] ],
     "fun": 3
   },
   {
@@ -889,7 +888,7 @@
     "volume": "120 ml",
     "fun": 1,
     "healthy": 1,
-    "vitamins": [ [ "vitC", 6 ], [ "vitA", 10 ], [ "calcium", 4 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -909,7 +908,7 @@
     "volume": "240 ml",
     "fun": 5,
     "healthy": 1,
-    "vitamins": [ [ "vitC", 32 ], [ "vitA", 40 ], [ "calcium", 4 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -960,7 +959,7 @@
     "volume": "250 ml",
     "flags": [ "NUTRIENT_OVERRIDE", "EATEN_HOT" ],
     "charges": 4,
-    "vitamins": [ [ "calcium", 8 ], [ "iron", 4 ], [ "veggy_allergen", 1 ] ],
+    "vitamins": [ [ "veggy_allergen", 1 ] ],
     "fun": 4
   },
   {
@@ -981,7 +980,7 @@
     "volume": "250 ml",
     "flags": [ "NUTRIENT_OVERRIDE", "EATEN_HOT" ],
     "charges": 4,
-    "vitamins": [ [ "calcium", 8 ], [ "iron", 4 ], [ "veggy_allergen", 1 ] ],
+    "vitamins": [ [ "veggy_allergen", 1 ] ],
     "fun": 4
   },
   {
@@ -1003,7 +1002,7 @@
     "price": "2 USD",
     "material": [ "veggy" ],
     "charges": 4,
-    "vitamins": [ [ "vitC", 48 ], [ "calcium", 7 ], [ "iron", 2 ], [ "veggy_allergen", 1 ] ],
+    "vitamins": [ [ "veggy_allergen", 1 ] ],
     "fun": 2
   },
   {

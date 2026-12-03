@@ -70,10 +70,6 @@ void material_type::load(const JsonObject& jsobj, const std::string&) {
     optional(jsobj, was_loaded, "soft", _soft, false);
     optional(jsobj, was_loaded, "reinforces", _reinforces, false);
 
-    for (JsonArray pair : jsobj.get_array("vitamins")) {
-        _vitamins.emplace(vitamin_id(pair.get_string(0)), pair.get_float(1));
-    }
-
     mandatory(jsobj, was_loaded, "bash_dmg_verb", _bash_dmg_verb);
     mandatory(jsobj, was_loaded, "cut_dmg_verb", _cut_dmg_verb);
 

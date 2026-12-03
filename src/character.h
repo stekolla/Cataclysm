@@ -387,7 +387,7 @@ public:
 
     /** Getter for need values exclusive to characters */
     int get_stored_kcal() const;
-    // Maximum stored calories, excluding stomach.
+    // Maximum calorie reserve.
     // If more would be digested, it is instead wasted.
     int max_stored_kcal() const;
     float get_kcal_percent() const;
@@ -507,8 +507,7 @@ public:
     void update_body();
     /** Updates all "biology" as if time between `from` and `to` passed. */
     void update_body(const time_duration& duration);
-    /** Updates the stomach to give accurate hunger messages */
-    void update_stomach(const time_duration& duration);
+    void update_metabolism(const time_duration& duration);
     /** Increases hunger, thirst, fatigue and stimulants wearing off. `rate_multiplier` is for
      * retroactive updates. */
     void update_needs(int rate_multiplier);
@@ -1907,7 +1906,6 @@ public:
     void set_stashed_activity(
         std::unique_ptr<player_activity>&& act, std::unique_ptr<player_activity>&& act_back);
     bool has_stashed_activity() const;
-    void initialize_stomach_contents();
 
     /** Stable base metabolic rate due to traits */
     float metabolic_rate_base() const;

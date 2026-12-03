@@ -49,7 +49,7 @@
     "material": [ "milk" ],
     "phase": "liquid",
     "charges": 2,
-    "vitamins": [ [ "vitA", 1 ], [ "calcium", 12 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "milk_allergen", 1 ] ],
     "flags": [ "MELTS" ]
   },
   {
@@ -133,7 +133,7 @@
     "phase": "liquid",
     "//": "not technically a drink, but is quasi-liquid enough that it'd get all over everything if you carried it",
     "charges": 2,
-    "vitamins": [ [ "vitA", 9 ], [ "calcium", 9 ], [ "vitB", 11 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "milk_allergen", 1 ] ],
     "flags": [ "MELTS", "EATEN_COLD" ]
   },
   {
@@ -161,7 +161,7 @@
     "price_postapoc": "3 USD",
     "calories": 330,
     "primary_material": "ice_cream",
-    "vitamins": [ [ "vitA", 9 ], [ "calcium", 8 ], [ "iron", 4 ], [ "vitB", 8 ], [ "junk_allergen", 1 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "junk_allergen", 1 ], [ "milk_allergen", 1 ] ],
     "material": [ "milk", "junk" ]
   },
   {
@@ -176,15 +176,7 @@
     "price": "3 USD",
     "price_postapoc": "3 USD",
     "primary_material": "ice_cream",
-    "vitamins": [
-      [ "vitA", 8 ],
-      [ "vitC", 6 ],
-      [ "calcium", 8 ],
-      [ "iron", 1 ],
-      [ "vitB", 9 ],
-      [ "fruit_allergen", 1 ],
-      [ "milk_allergen", 1 ]
-    ],
+    "vitamins": [ [ "fruit_allergen", 1 ], [ "milk_allergen", 1 ] ],
     "material": [ "milk", "fruit" ]
   },
   {
@@ -198,7 +190,7 @@
     "price": "3 USD",
     "price_postapoc": "3 USD",
     "primary_material": "ice_cream",
-    "vitamins": [ [ "vitA", 1 ], [ "calcium", 8 ], [ "vitB", 10 ], [ "egg_allergen", 1 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "egg_allergen", 1 ], [ "milk_allergen", 1 ] ],
     "material": [ "milk", "egg" ]
   },
   {
@@ -212,7 +204,7 @@
     "price_postapoc": "1 USD",
     "weight": "80 g",
     "primary_material": "ice_cream",
-    "vitamins": [ [ "vitC", 4 ], [ "calcium", 10 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "milk_allergen", 1 ] ],
     "material": [ "milk" ]
   },
   {
@@ -242,7 +234,7 @@
     "price_postapoc": "2 USD",
     "weight": "90 g",
     "primary_material": "ice_cream",
-    "vitamins": [ [ "calcium", 2 ], [ "iron", 2 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "milk_allergen", 1 ] ],
     "material": [ "milk" ]
   }
 ]

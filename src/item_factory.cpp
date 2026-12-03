@@ -525,36 +525,6 @@ void Item_factory::finalize_pre(itype& obj) {
     hflesh_to_flesh(obj);
     npc_implied_flags(obj);
 
-    if (obj.comestible) {
-        std::map<vitamin_id, int>& vitamins = obj.comestible->default_nutrition.vitamins;
-        if (get_option<bool>("NO_VITAMINS")) {
-            for (auto& vit : vitamins) {
-                if (vit.first->type() == vitamin_type::VITAMIN) { vit.second = 0; }
-            }
-        } else if (vitamins.empty() && obj.comestible->healthy >= 0) {
-            // Default vitamins of healthy comestibles to their edible base materials if none
-            // explicitly specified.
-            auto healthy = std::max(obj.comestible->healthy, 1) * 10;
-            auto& mat = obj.materials;
-
-            // TODO: migrate inedible comestibles to appropriate alternative types.
-            mat.erase(
-                std::remove_if(mat.begin(), mat.end(),
-                               [](const string_id<material_type>& m) { return !m.obj().edible(); }),
-                mat.end());
-
-            // For comestibles composed of multiple edible materials we calculate the average.
-            for (const auto& v : vitamin::all()) {
-                if (!vitamins.contains(v.id)) {
-                    for (const auto& m : mat) {
-                        double amount = m->vitamin(v.id) * healthy / mat.size();
-                        vitamins[v.id] += std::ceil(amount);
-                    }
-                }
-            }
-        }
-    }
-
     if (obj.tool) {
         if (!obj.tool->subtype.is_empty() && has_template(obj.tool->subtype)) {
             tool_subtypes[obj.tool->subtype].insert(obj.id);
@@ -2363,7 +2333,6 @@ void Item_factory::load(islot_comestible& slot, const JsonObject& jo, const std:
         jo.throw_error("cannot specify both nutrition and calories", "nutrition");
     }
 
-    // any specification of vitamins suppresses use of material defaults @see Item_factory::finalize
     if (jo.has_array("vitamins")) {
         for (JsonArray pair : jo.get_array("vitamins")) {
             vitamin_id vit(pair.get_string(0));

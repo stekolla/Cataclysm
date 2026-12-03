@@ -44,64 +44,18 @@ struct nutrients {
     }
 };
 
-// Contains all information that can pass out of (or into) a stomach
-struct food_summary {
-    nutrients nutr;
-};
-
-// how much a stomach_contents can digest
-// based on 30 minute increments
-struct stomach_digest_rates {
-    float percent_kcal;
-    int min_kcal;
-    float percent_vitamin;
-    int min_vitamin;
-};
-
-// an abstract of food that has been eaten.
+// Pending non-caloric nutrients and the most recent caloric meal.
 class stomach_contents {
 public:
-    stomach_contents();
-
-    /**
-     * @brief Directly adds food to stomach contents.
-     * Will still add contents if past maximum volume. Also updates last_ate to current turn.
-     * @param ingested The food to be ingested
-     */
-    void ingest(const food_summary& ingested);
-
-    /**
-     * @brief Processes food and outputs nutrients that are finished processing
-     * Metabolic rates are required because they determine the rate of absorption of
-     * nutrients into the body.
-     * @param metabolic_rates The metabolic rates of the owner of this stomach
-     * @param five_mins Five-minute intervals passed since this method was last called
-     */
-    food_summary digest(const needs_rates& metabolic_rates, int five_mins);
-
-    // Empties the stomach of all contents.
+    void ingest(const nutrients& ingested);
+    auto digest(const needs_rates& metabolic_rates, int five_mins) -> std::map<vitamin_id, int>;
     void empty();
-
-    int get_calories() const;
-
-    // changes calorie amount
-    void mod_calories(int calories);
-
-    // how long has it been since i ate?
-    // only really relevant for player::stomach
-    time_duration time_since_ate() const;
-    // update last_ate to calendar::turn
-    void ate();
+    auto has_recent_caloric_meal() const -> bool;
 
     void serialize(JsonOut& json) const;
     void deserialize(JsonIn& json);
 
 private:
-    // nutrients (calories and vitamins)
-    nutrients nutr;
-    // when did this stomach_contents call stomach_contents::ingest()
-    time_point last_ate;
-
-    // Gets the rates at which this stomach will digest things.
-    stomach_digest_rates get_digest_rates(const needs_rates& metabolic_rates);
+    std::map<vitamin_id, int> pending_nutrients;
+    time_point last_caloric_meal = calendar::before_time_starts;
 };

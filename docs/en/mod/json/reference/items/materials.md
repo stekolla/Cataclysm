@@ -22,7 +22,7 @@
 | `dmg_adj`              | Description added to damaged item in ascending severity.                                                                                                                                                   |
 | `dmg_adj`              | Adjectives used to describe damage states of a material.                                                                                                                                                   |
 | `density`              | Density of a material.                                                                                                                                                                                     |
-| `vitamins`             | Vitamins in a material. Usually overridden by item specific values.                                                                                                                                        |
+| `vitamins`             | Default non-caloric counters in a material, such as allergens. An item can override these values.                                                                                                          |
 | `wind_resist`          | Percentage 0-100. How effective this material is at stopping wind from getting through. Higher values are better. If none of the materials an item is made of specify a value, a default of 99 is assumed. |
 | `warmth_when_wet`      | Percentage of warmth retained when fully drenched. Default is 0.2.                                                                                                                                         |
 | `specific_heat_liquid` | Specific heat of a material when not frozen (J/(g K)). Default 4.186.                                                                                                                                      |
@@ -58,7 +58,7 @@ the default is 0 and they can be negative to take more damage.
   "dmg_adj": ["bruised", "mutilated", "badly mutilated", "thoroughly mutilated"],
   "bash_dmg_verb": "bruised",
   "cut_dmg_verb": "sliced",
-  "vitamins": [["calcium", 0.1], ["vitB", 1], ["iron", 1.3]],
+  "vitamins": [["meat_allergen", 1], ["human_flesh_vitamin", 1]],
   "burn_data": [
     { "fuel": 1, "smoke": 1, "burn": 1, "volume_per_turn": "2500_ml" },
     { "fuel": 2, "smoke": 3, "burn": 2, "volume_per_turn": "10000_ml" },

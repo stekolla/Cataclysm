@@ -46,7 +46,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "vitC", 167 ], [ "calcium", 1 ], [ "iron", 1 ], [ "fruit_allergen", 1 ] ],
+    "vitamins": [ [ "fruit_allergen", 1 ] ],
     "fun": 2
   },
   {
@@ -70,7 +70,7 @@
     "primary_material": "water",
     "volume": "250 ml",
     "phase": "liquid",
-    "vitamins": [ [ "vitA", 2 ], [ "calcium", 11 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
     "fun": 1
   },
@@ -95,7 +95,7 @@
     "primary_material": "water",
     "volume": "250 ml",
     "phase": "liquid",
-    "vitamins": [ [ "vitA", 2 ], [ "iron", 1 ], [ "calcium", 7 ], [ "veggy_allergen", 1 ] ],
+    "vitamins": [ [ "veggy_allergen", 1 ] ],
     "flags": [ "EATEN_COLD" ],
     "fun": 1
   },
@@ -175,7 +175,7 @@
     "volume": "500 ml",
     "phase": "liquid",
     "charges": 2,
-    "vitamins": [ [ "vitC", 4 ], [ "calcium", 3 ], [ "iron", 43 ], [ "fruit_allergen", 1 ] ],
+    "vitamins": [ [ "fruit_allergen", 1 ] ],
     "fun": 1
   },
   {
@@ -237,7 +237,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "vitA", 9 ], [ "vitC", 8 ], [ "calcium", 18 ], [ "iron", 4 ], [ "junk_allergen", 1 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "junk_allergen", 1 ], [ "milk_allergen", 1 ] ],
     "fun": 7
   },
   {
@@ -505,7 +505,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "vitA", 1 ], [ "vitC", 131 ], [ "calcium", 3 ], [ "iron", 1 ], [ "fruit_allergen", 1 ] ],
+    "vitamins": [ [ "fruit_allergen", 1 ] ],
     "fun": 3
   },
   {
@@ -528,7 +528,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "vitC", 60 ], [ "fruit_allergen", 1 ], [ "junk_allergen", 1 ] ],
+    "vitamins": [ [ "fruit_allergen", 1 ], [ "junk_allergen", 1 ] ],
     "fun": 6
   },
   {
@@ -550,7 +550,6 @@
     "material": [ "water" ],
     "phase": "liquid",
     "flags": [ "EATEN_HOT", "NUTRIENT_OVERRIDE", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "calcium", 11 ], [ "vitC", 10 ], [ "vitA", 33 ], [ "iron", 10 ] ],
     "fun": 2
   },
   {
@@ -572,7 +571,6 @@
     "material": [ "water" ],
     "phase": "liquid",
     "flags": [ "EATEN_HOT", "NUTRIENT_OVERRIDE", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "calcium", 34 ], [ "vitC", 10 ], [ "vitA", 34 ], [ "iron", 20 ] ],
     "fun": 3
   },
   {
@@ -596,7 +594,7 @@
     "phase": "liquid",
     "charges": 2,
     "flags": [ "EATEN_COLD", "EATEN_HOT" ],
-    "vitamins": [ [ "vitA", 5 ], [ "vitC", 3 ], [ "calcium", 13 ], [ "iron", 2 ], [ "egg_allergen", 1 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "egg_allergen", 1 ], [ "milk_allergen", 1 ] ],
     "fun": 15
   },
   {
@@ -624,7 +622,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "vitC", 105 ], [ "junk_allergen", 1 ] ],
+    "vitamins": [ [ "junk_allergen", 1 ] ],
     "fun": 5
   },
   {
@@ -652,7 +650,7 @@
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
     "fun": -15,
-    "vitamins": [ [ "vitC", 630 ], [ "junk_allergen", 10 ] ]
+    "vitamins": [ [ "junk_allergen", 10 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -718,8 +716,7 @@
     "material": [ "water" ],
     "phase": "liquid",
     "flags": [ "EATEN_HOT", "NUTRIENT_OVERRIDE", "NO_COOKING_BUFF" ],
-    "fun": 4,
-    "vitamins": [ [ "iron", 1 ] ]
+    "fun": 4
   },
   {
     "id": "hot_chocolate",
@@ -742,7 +739,7 @@
     "quench": 35,
     "fun": 8,
     "spoils_in": "1 day",
-    "vitamins": [ [ "calcium", 4 ], [ "iron", 2 ], [ "junk_allergen", 1 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "junk_allergen", 1 ], [ "milk_allergen", 1 ] ],
     "flags": [ "EATEN_HOT", "NO_COOKING_BUFF" ]
   },
   {
@@ -796,7 +793,7 @@
     "phase": "liquid",
     "charges": 2,
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "vitC", 53 ], [ "iron", 2 ], [ "fruit_allergen", 1 ] ],
+    "vitamins": [ [ "fruit_allergen", 1 ] ],
     "fun": 3
   },
   {
@@ -848,7 +845,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "vitC", 25 ], [ "fruit_allergen", 1 ] ],
+    "vitamins": [ [ "fruit_allergen", 1 ] ],
     "fun": 8
   },
   {
@@ -872,7 +869,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "vitC", 16 ], [ "iron", 2 ], [ "fruit_allergen", 1 ] ],
+    "vitamins": [ [ "fruit_allergen", 1 ] ],
     "fun": 3
   },
   {
@@ -982,7 +979,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "vitA", 10 ], [ "vitB", 6 ], [ "vitC", 4 ], [ "calcium", 25 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "milk_allergen", 1 ] ],
     "fun": 1
   },
   {
@@ -1018,7 +1015,7 @@
     "volume": "500 ml",
     "phase": "liquid",
     "charges": 2,
-    "vitamins": [ [ "vitA", 5 ], [ "vitB", 3 ], [ "vitC", 2 ], [ "calcium", 12 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "milk_allergen", 1 ] ],
     "fun": 10
   },
   {
@@ -1061,7 +1058,7 @@
     "volume": "500 ml",
     "phase": "liquid",
     "charges": 2,
-    "vitamins": [ [ "vitA", 5 ], [ "vitB", 3 ], [ "vitC", 2 ], [ "calcium", 12 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "milk_allergen", 1 ] ],
     "fun": 10
   },
   {
@@ -1088,7 +1085,7 @@
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
     "//2": "most store-bought oj is fortified with calcium.",
-    "vitamins": [ [ "vitA", 2 ], [ "vitC", 146 ], [ "calcium", 28 ], [ "iron", 2 ], [ "fruit_allergen", 1 ] ],
+    "vitamins": [ [ "fruit_allergen", 1 ] ],
     "fun": 3
   },
   {
@@ -1157,8 +1154,7 @@
     "material": [ "water" ],
     "phase": "liquid",
     "flags": [ "EATEN_HOT", "NUTRIENT_OVERRIDE", "NO_COOKING_BUFF" ],
-    "fun": 1,
-    "vitamins": [ [ "vitC", 10 ] ]
+    "fun": 1
   },
   {
     "type": "COMESTIBLE",
@@ -1180,8 +1176,7 @@
     "material": [ "water" ],
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "fun": 4,
-    "vitamins": [ [ "vitC", 10 ] ]
+    "fun": 4
   },
   {
     "type": "COMESTIBLE",
@@ -1205,7 +1200,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "vitC", 50 ], [ "calcium", 3 ], [ "junk_allergen", 1 ] ],
+    "vitamins": [ [ "junk_allergen", 1 ] ],
     "fun": 3
   },
   {
@@ -1230,7 +1225,7 @@
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
     "fun": -15,
-    "vitamins": [ [ "vitC", 300 ], [ "calcium", 18 ], [ "junk_allergen", 10 ] ]
+    "vitamins": [ [ "junk_allergen", 10 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -1326,8 +1321,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "fun": -1,
-    "vitamins": [ [ "vitC", 1 ] ]
+    "fun": -1
   },
   {
     "type": "COMESTIBLE",
@@ -1479,7 +1473,7 @@
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
     "fun": 1,
-    "vitamins": [ [ "vitA", 60 ], [ "vitC", 180 ], [ "calcium", 4 ], [ "iron", 4 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "id": "water",
@@ -1556,7 +1550,6 @@
     "price": "460 cent",
     "price_postapoc": "60 cent",
     "calories": 100,
-    "vitamins": [ [ "vitA", 5 ], [ "vitB", 3 ], [ "vitC", 2 ], [ "calcium", 12 ] ],
     "fun": 14
   },
   {

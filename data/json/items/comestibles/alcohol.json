@@ -223,8 +223,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
-    "fun": 14,
-    "vitamins": [ [ "calcium", 1 ] ]
+    "fun": 14
   },
   {
     "type": "COMESTIBLE",
@@ -607,8 +606,7 @@
     "phase": "liquid",
     "//": "Includes cola, so presumed to be a 250mL cocktail like the others.",
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
-    "fun": 20,
-    "vitamins": [ [ "vitC", 1 ] ]
+    "fun": 20
   },
   {
     "type": "COMESTIBLE",
@@ -637,7 +635,7 @@
     "phase": "liquid",
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
     "fun": 20,
-    "vitamins": [ [ "vitA", 2 ], [ "vitC", 118 ], [ "calcium", 2 ], [ "iron", 1 ], [ "fruit_allergen", 1 ] ]
+    "vitamins": [ [ "fruit_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -666,7 +664,7 @@
     "phase": "liquid",
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
     "fun": 20,
-    "vitamins": [ [ "vitC", 135 ], [ "calcium", 1 ], [ "iron", 1 ], [ "fruit_allergen", 1 ] ]
+    "vitamins": [ [ "fruit_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -722,8 +720,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
-    "fun": 10,
-    "vitamins": [ [ "calcium", 1 ] ]
+    "fun": 10
   },
   {
     "type": "COMESTIBLE",
@@ -864,8 +861,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
-    "fun": 8,
-    "vitamins": [ [ "calcium", 1 ] ]
+    "fun": 8
   },
   {
     "type": "COMESTIBLE",
@@ -921,8 +917,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
-    "fun": 10,
-    "vitamins": [ [ "calcium", 1 ] ]
+    "fun": 10
   },
   {
     "type": "COMESTIBLE",
@@ -950,8 +945,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
-    "fun": 14,
-    "vitamins": [ [ "calcium", 1 ] ]
+    "fun": 14
   },
   {
     "type": "COMESTIBLE",
@@ -979,8 +973,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
-    "fun": 14,
-    "vitamins": [ [ "calcium", 1 ] ]
+    "fun": 14
   },
   {
     "type": "COMESTIBLE",
@@ -1008,7 +1001,6 @@
     "volume": "250 ml",
     "phase": "liquid",
     "fun": 14,
-    "vitamins": [ [ "calcium", 1 ], [ "iron", 1 ] ],
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ]
   },
   {
@@ -1037,8 +1029,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
-    "fun": 14,
-    "vitamins": [ [ "calcium", 1 ] ]
+    "fun": 14
   },
   {
     "type": "COMESTIBLE",
@@ -1066,7 +1057,6 @@
     "volume": "250 ml",
     "phase": "liquid",
     "fun": 18,
-    "vitamins": [ [ "calcium", 1 ], [ "iron", 1 ] ],
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ]
   },
   {
@@ -1097,7 +1087,7 @@
     "charges": 6,
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
     "fun": 8,
-    "vitamins": [ [ "vitC", 20 ], [ "fruit_allergen", 1 ] ]
+    "vitamins": [ [ "fruit_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -1127,7 +1117,7 @@
     "charges": 6,
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
     "fun": -12,
-    "vitamins": [ [ "vitC", 20 ], [ "fruit_allergen", 1 ] ]
+    "vitamins": [ [ "fruit_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -1403,7 +1393,7 @@
     "charges": 2,
     "stack_size": 20,
     "fun": -1,
-    "vitamins": [ [ "vitC", 2 ], [ "iron", 4 ], [ "junk_allergen", 1 ] ]
+    "vitamins": [ [ "junk_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -1434,7 +1424,7 @@
     "charges": 2,
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
     "fun": 20,
-    "vitamins": [ [ "vitA", 5 ], [ "vitC", 3 ], [ "calcium", 12 ], [ "iron", 2 ], [ "egg_allergen", 1 ], [ "milk_allergen", 1 ] ]
+    "vitamins": [ [ "egg_allergen", 1 ], [ "milk_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -1521,6 +1511,6 @@
     "price": "3 USD",
     "price_postapoc": "1 USD",
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "vitC", 105 ], [ "junk_allergen", 1 ] ]
+    "vitamins": [ [ "junk_allergen", 1 ] ]
   }
 ]

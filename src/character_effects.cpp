@@ -110,7 +110,7 @@ double vomit_mod(const Character& ch) {
     mod += ch.bonus_from_enchantments(mod, ench_val_VOMIT_MOD);
     // If you're already nauseous, any food in your stomach greatly
     // increases chance of vomiting. Water doesn't provoke vomiting, though.
-    if (ch.stomach.get_calories() > 0 && ch.has_effect(effect_nausea)) {
+    if (ch.stomach.has_recent_caloric_meal() && ch.has_effect(effect_nausea)) {
         mod *= 5 * ch.get_effect_int(effect_nausea);
     }
     return std::max(0.0, mod);

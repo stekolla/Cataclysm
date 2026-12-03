@@ -10,7 +10,6 @@
     "price_postapoc": "50 cent",
     "fun": 1,
     "charges": 1,
-    "vitamins": [ [ "vitC", 4 ], [ "iron", 7 ] ],
     "delete": { "flags": [ "RAW" ] }
   },
   {
@@ -34,7 +33,7 @@
     "charges": 6,
     "flags": [ "SMOKABLE", "UNSAFE_CONSUME", "NO_COOKING_BUFF" ],
     "smoking_result": "dry_mushroom",
-    "vitamins": [ [ "calcium", 2 ], [ "iron", 52 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -48,7 +47,6 @@
     "price_postapoc": "50 cent",
     "fun": 4,
     "charges": 1,
-    "vitamins": [ [ "calcium", 2 ], [ "iron", 52 ] ],
     "delete": { "flags": [ "UNSAFE_CONSUME" ] }
   },
   {
@@ -105,6 +103,6 @@
     "charges": 10,
     "flags": [ "SMOKABLE", "FORAGE_POISON", "FORAGE_HALLU", "RAW", "NO_COOKING_BUFF" ],
     "smoking_result": "dry_mushroom",
-    "vitamins": [ [ "vitC", 2 ], [ "iron", 2 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   }
 ]

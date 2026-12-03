@@ -502,7 +502,6 @@ Character::Character()
     update_type_of_scent(true);
     pkill = 0;
     stored_calories = max_stored_kcal() - 100;
-    initialize_stomach_contents();
 
     name.clear();
     custom_profession.clear();
@@ -4549,7 +4548,9 @@ void Character::mod_healthy_mod(float nhealthy_mod, float cap) {
 
 int Character::get_stored_kcal() const { return stored_calories; }
 
-void Character::mod_stored_kcal(int nkcal) { set_stored_kcal(stored_calories + nkcal); }
+void Character::mod_stored_kcal(int nkcal) {
+    stored_calories = std::clamp<int64_t>(int64_t{stored_calories} + nkcal, 0, max_stored_kcal());
+}
 
 void Character::mod_stored_nutr(int nnutr) {
     // nutr is legacy type code, this function simply converts old nutrition to new kcal
@@ -4557,7 +4558,7 @@ void Character::mod_stored_nutr(int nnutr) {
 }
 
 void Character::set_stored_kcal(int kcal) {
-    if (stored_calories != kcal) { stored_calories = std::min(kcal, max_stored_kcal()); }
+    stored_calories = std::clamp(kcal, 0, max_stored_kcal());
 }
 
 int Character::max_stored_kcal() const { return 2500 * 7 * (1.0f + mutation_value("kcal_scale")); }
@@ -4597,7 +4598,7 @@ std::pair<std::string, nc_color> Character::get_thirst_description() const {
 }
 
 std::pair<std::string, nc_color> Character::get_hunger_description() const {
-    int total_kcal = stored_calories + stomach.get_calories();
+    int total_kcal = get_stored_kcal();
     int max_kcal = max_stored_kcal();
     float days_left = static_cast<float>(total_kcal) / bmr();
     float days_max = static_cast<float>(max_kcal) / bmr();
@@ -4880,7 +4881,7 @@ void Character::update_body() { update_body(1_turns); }
 void Character::update_body(const time_duration& duration) {
     ZoneScoped;
     update_stamina(to_turns<int>(duration));
-    update_stomach(duration);
+    update_metabolism(duration);
     recalculate_enchantment_cache();
 
     int three_mins = calendar::ticks_between(duration, 3_minutes);
@@ -4938,26 +4939,19 @@ namespace {
 constexpr int metabolic_base_kcals = 2500;
 } // namespace
 
-void Character::update_stomach(const time_duration& duration) {
+void Character::update_metabolism(const time_duration& duration) {
     const needs_rates rates = calc_needs_rates();
     // No food/thirst/fatigue clock at all
     const bool debug_ls = has_trait(trait_DEBUG_LS);
-    // No food/thirst, capped fatigue clock (only up to tired)
-    const bool npc_no_food = is_npc() && get_option<bool>("NO_NPC_FOOD");
-    const bool foodless = debug_ls || npc_no_food;
+    const bool foodless = debug_ls || is_npc();
     const bool mouse = has_trait(trait_NO_THIRST);
     const bool mycus = has_trait(trait_M_DEPENDENT);
     const float kcal_per_time = rates.hunger * metabolic_base_kcals / (12.0f * 24.0f);
     const int five_mins = calendar::ticks_between(duration, 5_minutes);
 
     if (five_mins > 0) {
-        // Digest nutrients in stomach
-        food_summary digested_to_body = stomach.digest(rates, five_mins);
-        // Apply nutrients, unless this is an NPC and NO_NPC_FOOD is enabled.
-        if (!npc_no_food) {
-            mod_stored_kcal(digested_to_body.nutr.kcal);
-            vitamins_mod(digested_to_body.nutr.vitamins, false);
-        }
+        auto digested = stomach.digest(rates, five_mins);
+        if (!is_npc()) { vitamins_mod(digested, false); }
         if (!foodless && rates.hunger > 0.0f) {
             // instead of hunger keeping track of how you're living, burn calories instead
             mod_stored_kcal(-roll_remainder(five_mins * kcal_per_time));
@@ -4966,7 +4960,7 @@ void Character::update_stomach(const time_duration& duration) {
 
     if (!foodless && rates.thirst > 0.0f) { mod_thirst(roll_remainder(five_mins * rates.thirst)); }
 
-    if (npc_no_food) {
+    if (is_npc()) {
         set_thirst(static_cast<int>(thirst_levels::hydrated));
         set_stored_kcal(max_stored_kcal());
     }
@@ -4983,7 +4977,6 @@ void Character::update_needs(int rate_multiplier) {
     // No food/thirst/fatigue clock at all
     const bool debug_ls = has_trait(trait_DEBUG_LS);
     // No food/thirst, capped fatigue clock (only up to tired)
-    const bool npc_no_food = is_npc() && get_option<bool>("NO_NPC_FOOD");
     const bool asleep = !sleep.is_null();
     const bool lying = asleep || has_effect(effect_lying_down) || activity->id() == ACT_TRY_SLEEP;
 
@@ -5008,10 +5001,10 @@ void Character::update_needs(int rate_multiplier) {
                 mod_sleep_deprivation(fatigue_roll * 5);
             }
 
-            if (npc_no_food && get_fatigue() > fatigue_levels::tired) {
+            if (is_npc() && get_fatigue() > fatigue_levels::tired) {
                 set_fatigue(static_cast<int>(fatigue_levels::tired));
             }
-            if (npc_no_food) { set_sleep_deprivation(0); }
+            if (is_npc()) { set_sleep_deprivation(0); }
         }
     } else if (asleep && rates.recovery > 0.0f) {
         int recovered = roll_remainder(rates.recovery * rate_multiplier);
@@ -8107,13 +8100,15 @@ void Character::signal_nemesis() {
 void Character::vomit() {
     ::get_event_bus().send<event_type::throws_up>(getID());
 
+    constexpr auto vomit_calorie_loss = 500;
+    const auto recent_meal = stomach.has_recent_caloric_meal();
     map& here = get_map();
     if (get_effect_int(effect_fungus) >= 3) {
         add_msg_player_or_npc(
             m_bad, _("You vomit thousands of live spores!"),
             _("<npcname> vomits thousands of live spores!"));
         fungal_effects(*g, here).fungalize(bub_pos(), this);
-    } else if (stomach.get_calories() > 0 || get_thirst() < 0) {
+    } else if (recent_meal || get_thirst() < 0) {
         add_msg_player_or_npc(m_bad, _("You throw up heavily!"), _("<npcname> throws up heavily!"));
         here.add_field(
             tripoint_bub_ms(character_funcs::pick_safe_adjacent_tile(*this).value_or(bub_pos())),
@@ -8125,11 +8120,12 @@ void Character::vomit() {
     if (!has_effect(effect_nausea)) { // Prevents never-ending nausea
         const effect dummy_nausea(
             &effect_nausea.obj(), 0_turns, bodypart_str_id::NULL_ID(), 1, calendar::turn);
-        add_effect(effect_nausea,
-                   std::max(dummy_nausea.get_max_duration() * stomach.get_calories() / 100,
-                            dummy_nausea.get_int_dur_factor()));
+        add_effect(
+            effect_nausea,
+            recent_meal ? dummy_nausea.get_max_duration() : dummy_nausea.get_int_dur_factor());
     }
 
+    if (recent_meal) { mod_stored_kcal(-vomit_calorie_loss); }
     stomach.empty();
     set_thirst(std::max(0, get_thirst()));
     remove_effect(effect_bloated);
@@ -9305,10 +9301,6 @@ void Character::rooted()
     double shoe_factor = footwear_factor();
     if ((has_trait(trait_ROOTS2) || has_trait(trait_ROOTS3))
         && get_map().has_flag(flag_PLOWABLE, bub_pos()) && shoe_factor != 1.0) {
-        if (one_in(96)) {
-            vitamin_mod(vitamin_id("iron"), 1, true);
-            vitamin_mod(vitamin_id("calcium"), 1, true);
-        }
         if (get_thirst() <= thirst_levels::turgid && x_in_y(75, 425)) { mod_thirst(-1); }
         mod_healthy_mod(5, 50);
     }

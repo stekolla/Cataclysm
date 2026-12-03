@@ -334,14 +334,7 @@
       { "item": "inhaler", "prob": 25 },
       { "item": "pills_sleep", "prob": 10 },
       { "distribution": [ { "item": "nyquil", "prob": 60 }, { "item": "dayquil", "prob": 20 } ], "prob": 50 },
-      {
-        "distribution": [
-          { "item": "vitamins", "prob": 60 },
-          { "item": "gummy_vitamins", "prob": 20 },
-          { "item": "calcium_tablet", "prob": 10 }
-        ],
-        "prob": 80
-      },
+      { "distribution": [ { "item": "vitamins", "prob": 60 }, { "item": "gummy_vitamins", "prob": 20 } ], "prob": 80 },
       {
         "distribution": [ { "item": "weak_antibiotic", "prob": 40 }, { "item": "antibiotics", "prob": 10 } ],
         "prob": 10

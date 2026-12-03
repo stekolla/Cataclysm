@@ -142,7 +142,7 @@
     "material": [ "wheat" ],
     "volume": "250 ml",
     "flags": [ "EATEN_HOT" ],
-    "vitamins": [ [ "calcium", 5 ], [ "iron", 12 ], [ "wheat_allergen", 1 ] ]
+    "vitamins": [ [ "wheat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -164,7 +164,7 @@
     "charges": 2,
     "flags": [ "EATEN_HOT" ],
     "fun": 1,
-    "vitamins": [ [ "vitC", 1 ], [ "calcium", 10 ], [ "iron", 4 ], [ "wheat_allergen", 1 ] ]
+    "vitamins": [ [ "wheat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -188,7 +188,7 @@
     "charges": 14,
     "flags": [ "EATEN_HOT" ],
     "fun": 3,
-    "vitamins": [ [ "vitA", 1 ], [ "vitB", 3 ], [ "calcium", 2 ], [ "iron", 14 ], [ "wheat_allergen", 1 ] ]
+    "vitamins": [ [ "wheat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -211,7 +211,7 @@
     "charges": 2,
     "flags": [ "EATEN_HOT" ],
     "fun": 2,
-    "vitamins": [ [ "vitA", 2 ], [ "calcium", 8 ], [ "iron", 6 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -232,7 +232,7 @@
     "charges": 6,
     "flags": [ "EATEN_HOT" ],
     "fun": 2,
-    "vitamins": [ [ "vitA", 1 ], [ "calcium", 4 ], [ "iron", 7 ], [ "wheat_allergen", 1 ], [ "junk_allergen", 1 ] ]
+    "vitamins": [ [ "wheat_allergen", 1 ], [ "junk_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -254,7 +254,7 @@
     "price_postapoc": "12 USD",
     "material": [ "junk", "wheat" ],
     "volume": "1000 ml",
-    "vitamins": [ [ "calcium", 4 ], [ "iron", 1 ], [ "wheat_allergen", 1 ], [ "milk_allergen", 1 ], [ "junk_allergen", 5 ] ],
+    "vitamins": [ [ "wheat_allergen", 1 ], [ "milk_allergen", 1 ], [ "junk_allergen", 5 ] ],
     "fun": 20
   },
   {
@@ -274,7 +274,7 @@
     "price_postapoc": "3 USD",
     "material": [ "junk", "wheat" ],
     "volume": "125 ml",
-    "vitamins": [ [ "calcium", 4 ], [ "iron", 1 ], [ "wheat_allergen", 2 ], [ "milk_allergen", 3 ], [ "junk_allergen", 10 ] ],
+    "vitamins": [ [ "wheat_allergen", 2 ], [ "milk_allergen", 3 ], [ "junk_allergen", 10 ] ],
     "fun": 16
   },
   {
@@ -298,7 +298,7 @@
     "charges": 2,
     "flags": [ "EATEN_HOT" ],
     "fun": 1,
-    "vitamins": [ [ "calcium", 1 ], [ "iron", 1 ], [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -317,7 +317,7 @@
     "volume": "250 ml",
     "charges": 2,
     "flags": [ "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "calcium", 2 ], [ "iron", 15 ], [ "wheat_allergen", 1 ] ],
+    "vitamins": [ [ "wheat_allergen", 1 ] ],
     "stack_size": 20,
     "fun": -1
   },
@@ -340,7 +340,7 @@
     "charges": 10,
     "flags": [ "EATEN_HOT", "NO_COOKING_BUFF" ],
     "fun": 3,
-    "vitamins": [ [ "vitA", 1 ], [ "calcium", 11 ], [ "iron", 9 ], [ "wheat_allergen", 1 ] ]
+    "vitamins": [ [ "wheat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -364,7 +364,7 @@
     "stack_size": 20,
     "flags": [ "EATEN_HOT" ],
     "fun": -1,
-    "vitamins": [ [ "calcium", 12 ], [ "wheat_allergen", 1 ], [ "junk_allergen", 1 ] ],
+    "vitamins": [ [ "wheat_allergen", 1 ], [ "junk_allergen", 1 ] ],
     "//": "this item will generally inherit its values, so it is essentially a copy of bread"
   }
 ]

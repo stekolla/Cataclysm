@@ -94,7 +94,6 @@ static const efftype_id effect_toxin_buildup("toxin_buildup");
 static const efftype_id effect_visuals("visuals");
 static const efftype_id effect_weak_antibiotic("weak_antibiotic");
 
-const vitamin_id vitamin_iron("iron");
 const vitamin_id vitamin_mutant_toxin("mutant_toxin");
 
 static const mongroup_id GROUP_NETHER("GROUP_NETHER");
@@ -202,8 +201,6 @@ static void eff_fun_bleed(player& u, effect& it) {
     const int intense = it.get_intensity();
     if (one_in(36 / intense) && u.activity->id() != ACT_FIRSTAID) {
         u.add_msg_player_or_npc(m_bad, _("You lose some blood."), _("<npcname> loses some blood."));
-        // Prolonged hemorrhage is a significant risk for developing anemia
-        u.vitamin_mod(vitamin_iron, rng(-1, -4));
         u.mod_pain(1);
         u.apply_damage(nullptr, it.get_bp(), 1);
         u.bleed();
@@ -237,7 +234,7 @@ static void eff_fun_hallu(player& u, effect& it) {
             u.add_msg_if_player(m_warning, _("Something feels very, very wrong."));
         }
     } else if (dur > peakTime && dur < comeupTime) {
-        if (u.stomach.get_calories() > 0
+        if (u.stomach.has_recent_caloric_meal()
             && (one_in(1200) || x_in_y(character_effects::vomit_mod(u), 300))) {
             u.add_msg_if_player(m_bad, _("You feel sick to your stomach."));
             u.mod_stored_kcal(20);

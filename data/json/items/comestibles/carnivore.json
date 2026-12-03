@@ -25,7 +25,6 @@
     "spoils_in": "1 day",
     "extend": { "flags": [ "SMOKABLE" ] },
     "smoking_result": "fish_smoked",
-    "vitamins": [ [ "vitA", 2 ], [ "vitC", 2 ], [ "calcium", 6 ], [ "iron", 14 ], [ "vitB", 154 ] ],
     "calories": 260
   },
   {
@@ -99,7 +98,7 @@
     "cooks_like": "human_cooked",
     "name": { "str": "human flesh", "str_pl": "human fleshes" },
     "description": "Freshly butchered from a human body.",
-    "vitamins": [ [ "calcium", 2 ], [ "iron", 12 ], [ "human_flesh_vitamin", 100 ], [ "meat_allergen", 1 ] ],
+    "vitamins": [ [ "human_flesh_vitamin", 100 ], [ "meat_allergen", 1 ] ],
     "material": [ "hflesh" ]
   },
   {
@@ -138,7 +137,6 @@
     "healthy": -1,
     "fun": -10,
     "cooks_like": "meat_cooked",
-    "vitamins": [ [ "vitC", 13 ], [ "calcium", 2 ], [ "iron", 53 ], [ "vitB", 778 ] ],
     "flags": [ "SMOKABLE", "RAW" ],
     "smoking_result": "meat_smoked"
   },
@@ -150,8 +148,7 @@
     "description": "This is a tiny scrap of edible meat.  It's not much, but it'll do in a pinch.",
     "cooks_like": "meat_scrap_cooked",
     "proportional": { "weight": 0.1, "volume": 0.1, "price": 0.1, "calories": 0.1 },
-    "delete": { "flags": [ "SMOKABLE" ] },
-    "vitamins": [ [ "vitA", 0 ], [ "vitC", 0 ], [ "calcium", 0 ], [ "iron", 0 ], [ "vitB", 0 ] ]
+    "delete": { "flags": [ "SMOKABLE" ] }
   },
   {
     "id": "mutant_meat",
@@ -163,7 +160,7 @@
     "looks_like": "meat",
     "cooks_like": "mutant_meat_cooked",
     "proportional": { "price": 0.2, "calories": 0.5 },
-    "vitamins": [ [ "vitC", 6 ], [ "calcium", 1 ], [ "iron", 26 ], [ "vitB", 389 ], [ "mutant_toxin", 25 ] ],
+    "vitamins": [ [ "mutant_toxin", 25 ] ],
     "extend": { "flags": [ "SMOKABLE", "BAD_TASTE" ] }
   },
   {
@@ -223,7 +220,6 @@
     "price_postapoc": "1 USD",
     "parasites": 0,
     "calories": 402,
-    "vitamins": [ [ "vitC", 16 ], [ "calcium", 2 ], [ "iron", 69 ], [ "vitB", 778 ] ],
     "flags": [ "EATEN_HOT", "NUTRIENT_OVERRIDE" ]
   },
   {
@@ -309,7 +305,7 @@
     "price_postapoc": "25 cent",
     "calories": 100,
     "delete": { "flags": [ "SMOKABLE" ] },
-    "relative": { "vitamins": [ [ "vitA", 5 ], [ "iron", 4 ] ], "fun": -5 }
+    "relative": { "fun": -5 }
   },
   {
     "id": "offal_pickled",
@@ -353,15 +349,7 @@
     "description": "Unidentified organs of a mutated animal.  Wildly different between individual specimens, even those otherwise identical.  Many resemble unmutated organs on the outside, but their placement often clearly implies different function.  Weirdly colored fluids and the chemical smell make them unappetizing.",
     "price_postapoc": "5 cent",
     "delete": { "flags": [ "SMOKABLE" ] },
-    "vitamins": [
-      [ "vitC", 6 ],
-      [ "calcium", 1 ],
-      [ "iron", 26 ],
-      [ "vitB", 389 ],
-      [ "vitA", 5 ],
-      [ "iron", 4 ],
-      [ "mutant_toxin", 50 ]
-    ]
+    "vitamins": [ [ "mutant_toxin", 50 ] ]
   },
   {
     "id": "mutant_bug_organs",
@@ -419,7 +407,6 @@
     "quench": -5,
     "fun": 4,
     "calories": 348,
-    "vitamins": [ [ "vitA", 0 ], [ "vitC", 0 ], [ "calcium", 2 ], [ "iron", 26 ], [ "vitB", 35 ] ],
     "delete": { "flags": [ "RAW", "UNSAFE_CONSUME" ] }
   },
   {
@@ -486,8 +473,7 @@
     "price_postapoc": "25 cent",
     "quench": 2,
     "fun": -10,
-    "calories": 50,
-    "vitamins": [ [ "vitA", 0 ], [ "vitC", 9 ], [ "calcium", 0 ], [ "iron", 14 ], [ "vitB", 22 ] ]
+    "calories": 50
   },
   {
     "id": "mutant_bug_lungs",
@@ -510,8 +496,7 @@
     "description": "The liver from an animal.  Although many dislike the texture, it's one of the more vitamin rich parts of the animal.  It is very good in sausages, but maybe a little less appetizing when cooked on its own.",
     "price_postapoc": "25 cent",
     "quench": -4,
-    "calories": 92,
-    "vitamins": [ [ "vitA", 75 ], [ "vitC", 0 ], [ "calcium", 0 ], [ "iron", 8 ], [ "vitB", 336 ] ]
+    "calories": 92
   },
   {
     "id": "brain",
@@ -526,8 +511,7 @@
     "quench": 10,
     "fun": -20,
     "parasites": 15,
-    "calories": 78,
-    "vitamins": [ [ "vitA", 0 ], [ "vitC", 2 ], [ "calcium", 1 ], [ "iron", 8 ], [ "vitB", 54 ] ]
+    "calories": 78
   },
   {
     "id": "kidney",
@@ -540,8 +524,7 @@
     "healthy": -8,
     "price_postapoc": "25 cent",
     "quench": -5,
-    "calories": 54,
-    "vitamins": [ [ "vitA", 6 ], [ "vitC", 2 ], [ "calcium", 0 ], [ "iron", 8 ], [ "vitB", 155 ] ]
+    "calories": 54
   },
   {
     "id": "sweetbread",
@@ -554,8 +537,7 @@
     "healthy": 0,
     "price_postapoc": "25 cent",
     "quench": 0,
-    "calories": 164,
-    "vitamins": [ [ "vitA", 0 ], [ "vitC", 0 ], [ "calcium", 0 ], [ "iron", 2 ], [ "vitB", 12 ] ]
+    "calories": 164
   },
   {
     "type": "COMESTIBLE",
@@ -579,15 +561,7 @@
     "fun": -50,
     "flags": [ "IS_BLOOD" ],
     "spill_field": "fd_blood",
-    "vitamins": [
-      [ "meat_allergen", 1 ],
-      [ "human_flesh_vitamin", 100 ],
-      [ "vitA", 26 ],
-      [ "vitC", 12 ],
-      [ "calcium", 1 ],
-      [ "iron", 4 ],
-      [ "vitB", 6 ]
-    ]
+    "vitamins": [ [ "meat_allergen", 1 ], [ "human_flesh_vitamin", 100 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -611,7 +585,7 @@
     "fun": -50,
     "flags": [ "IS_BLOOD", "NO_COOKING_BUFF" ],
     "spill_field": "fd_blood",
-    "vitamins": [ [ "meat_allergen", 1 ], [ "vitA", 26 ], [ "vitC", 12 ], [ "calcium", 1 ], [ "iron", 4 ], [ "vitB", 6 ] ]
+    "vitamins": [ [ "meat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -690,7 +664,7 @@
     "material": [ "bone" ],
     "milling": { "into": "meal_bone", "conversion_rate": 4 },
     "volume": "250 ml",
-    "vitamins": [ [ "calcium", 96 ], [ "meat_allergen", 1 ] ],
+    "vitamins": [ [ "meat_allergen", 1 ] ],
     "flags": [ "NO_SALVAGE" ]
   },
   {
@@ -891,7 +865,7 @@
     "copy-from": "bone",
     "name": { "str": "human bone" },
     "description": "A bone from a human being.  Could be used to make some stuff, if you're feeling sufficiently ghoulish.",
-    "vitamins": [ [ "calcium", 96 ], [ "human_flesh_vitamin", 100 ] ]
+    "vitamins": [ [ "human_flesh_vitamin", 100 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -1146,7 +1120,7 @@
     "description": "The fleshy fronds harvested from an alien plant.  Eating these membranous leaves and gut-like stems is likely a terrible idea, and yet they have a paradoxically pleasant and inviting sweet smell.  Might be non-vegan.",
     "fun": 15,
     "stim": 3,
-    "vitamins": [ [ "vitA", 6 ], [ "vitC", 2 ], [ "calcium", 0 ], [ "iron", 8 ], [ "vitB", 6 ], [ "mutant_toxin", 8 ] ]
+    "vitamins": [ [ "mutant_toxin", 8 ] ]
   },
   {
     "id": "leech_flower",
@@ -1184,7 +1158,7 @@
     "name": { "str": "leech bark", "str_pl": "scraps of leech bark" },
     "description": "Dry and tough bark matter harvested from an alien plant.  It is slightly translucent, and if placed against the light you can distinguish glistening blue veins running through it.",
     "price_postapoc": "10 cent",
-    "vitamins": [ [ "vitA", 6 ], [ "vitC", 0 ], [ "calcium", 2 ], [ "iron", 8 ], [ "vitB", 6 ], [ "mutant_toxin", 12 ] ]
+    "vitamins": [ [ "mutant_toxin", 12 ] ]
   },
   {
     "id": "assorted_bugs",

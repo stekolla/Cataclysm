@@ -460,8 +460,28 @@
     "volume": "250 ml",
     "flags": [ "NUTRIENT_OVERRIDE" ],
     "charges": 4,
-    "vitamins": [ [ "iron", 9 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "fun": 2
+  },
+  {
+    "type": "COMESTIBLE",
+    "id": "test_nutrition_meal",
+    "name": { "str": "TEST nutrition meal" },
+    "description": "A fixed portion for calorie-reserve tests.",
+    "comestible_type": "FOOD",
+    "weight": "100 g",
+    "volume": "250 ml",
+    "color": "white",
+    "symbol": "%",
+    "calories": 600,
+    "quench": 10
+  },
+  {
+    "type": "COMESTIBLE",
+    "id": "test_nutrition_toxin",
+    "copy-from": "test_nutrition_meal",
+    "name": { "str": "TEST toxic meat" },
+    "vitamins": [ [ "mutant_toxin", 500 ], [ "meat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",

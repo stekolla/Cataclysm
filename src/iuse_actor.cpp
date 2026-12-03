@@ -858,16 +858,13 @@ void consume_drug_iuse::load(const JsonObject& obj) {
 void consume_drug_iuse::info(const item&, std::vector<iteminfo>& dump) const {
     const std::string vits = enumerate_as_string(
         vitamins.begin(), vitamins.end(), [](const decltype(vitamins)::value_type& v) {
-            const time_duration rate = get_player_character().vitamin_rate(v.first);
-            if (rate <= 0_turns) { return std::string(); }
-            const int lo = static_cast<int>(v.second.first * rate / 1_days * 100);
-            const int hi = static_cast<int>(v.second.second * rate / 1_days * 100);
-
-            return string_format(
-                lo == hi ? "%s (%i%%)" : "%s (%i-%i%%)", v.first.obj().name(), lo, hi);
+            if (v.first->has_flag("NO_DISPLAY")) { return std::string(); }
+            const auto [lo, hi] = v.second;
+            return lo == hi ? string_format("%s (%i)", v.first->name(), lo)
+                            : string_format("%s (%i-%i)", v.first->name(), lo, hi);
         });
 
-    if (!vits.empty()) { dump.emplace_back("TOOL", _("Vitamins (RDA): "), vits); }
+    if (!vits.empty()) { dump.emplace_back("TOOL", _("Other contents: "), vits); }
 
     if (tools_needed.contains(itype_syringe)) {
         dump.emplace_back("TOOL", _("You need a <info>syringe</info> to inject this drug."));
@@ -992,10 +989,7 @@ int consume_drug_iuse::use(player& p, item& it, bool, const tripoint_bub_ms&) co
         }
     }
 
-    // for vitamins that accumulate (max > 0) multivitamins risk causing hypervitaminosis
     for (const auto& v : vitamins) {
-        // players with mutations that remove the requirement for a vitamin cannot suffer
-        // accumulation of it
         p.vitamin_mod(
             v.first, rng(v.second.first, v.second.second), p.vitamin_rate(v.first) <= 0_turns);
     }

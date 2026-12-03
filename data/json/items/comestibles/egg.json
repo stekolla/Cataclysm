@@ -20,7 +20,7 @@
     "fun": -3,
     "flags": [ "RAW" ],
     "rot_spawn": "GROUP_EGG_BIRD_WILD",
-    "vitamins": [ [ "vitA", 9 ], [ "calcium", 3 ], [ "iron", 4 ], [ "vitB", 21 ], [ "egg_allergen", 1 ] ],
+    "vitamins": [ [ "egg_allergen", 1 ] ],
     "rot_spawn_chance": 50
   },
   {
@@ -62,7 +62,6 @@
     "calories": 130,
     "volume": "83 ml",
     "weight": "70 g",
-    "vitamins": [ [ "vitA", 15 ], [ "calcium", 5 ], [ "iron", 15 ], [ "vitB", 158 ] ],
     "rot_spawn": "GROUP_EGG_DUCK"
   },
   {
@@ -73,7 +72,6 @@
     "calories": 266,
     "volume": "125 ml",
     "weight": "144 g",
-    "vitamins": [ [ "vitA", 30 ], [ "calcium", 9 ], [ "iron", 29 ], [ "vitB", 306 ] ],
     "rot_spawn": "GROUP_EGG_GOOSE_CANADIAN"
   },
   {
@@ -84,7 +82,6 @@
     "volume": "83 ml",
     "weight": "79 g",
     "calories": 135,
-    "vitamins": [ [ "vitA", 15 ], [ "calcium", 8 ], [ "iron", 18 ], [ "vitB", 56 ] ],
     "rot_spawn": "GROUP_EGG_TURKEY"
   },
   {
@@ -145,7 +142,7 @@
     "price": "25 cent",
     "price_postapoc": "5 cent",
     "flags": [ "RAW" ],
-    "vitamins": [ [ "vitA", 19 ], [ "calcium", 7 ], [ "iron", 18 ], [ "vitB", 66 ], [ "mutant_toxin", 25 ], [ "egg_allergen", 1 ] ]
+    "vitamins": [ [ "mutant_toxin", 25 ], [ "egg_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -156,7 +153,7 @@
     "symbol": "%",
     "description": "A large white ant egg, the size of a softball.  Extremely nutritious, but incredibly gross.",
     "proportional": { "weight": 3, "calories": 3 },
-    "vitamins": [ [ "vitA", 108 ], [ "calcium", 36 ], [ "iron", 48 ], [ "vitB", 252 ], [ "mutant_toxin", 25 ] ],
+    "vitamins": [ [ "mutant_toxin", 25 ] ],
     "rot_spawn": "GROUP_EGG_ANT",
     "rot_spawn_chance": 60
   },
@@ -270,7 +267,7 @@
     "price_postapoc": "750 cent",
     "material": [ "flesh" ],
     "volume": "250 ml",
-    "vitamins": [ [ "vitA", 24 ], [ "vitC", 42 ], [ "calcium", 5 ], [ "iron", 8 ], [ "vitB", 985 ], [ "meat_allergen", 1 ] ],
+    "vitamins": [ [ "meat_allergen", 1 ] ],
     "fun": 5,
     "flags": [ "RAW" ]
   },
@@ -293,7 +290,7 @@
     "volume": "25 ml",
     "stack_size": 4,
     "fun": 1,
-    "vitamins": [ [ "vitC", 1 ], [ "vitB", 24 ], [ "egg_allergen", 1 ] ],
+    "vitamins": [ [ "egg_allergen", 1 ] ],
     "flags": [ "RAW" ]
   },
   {
@@ -368,7 +365,7 @@
     "volume": "250 ml",
     "charges": 16,
     "fun": -3,
-    "vitamins": [ [ "vitB", 2 ], [ "egg_allergen", 1 ] ]
+    "vitamins": [ [ "egg_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -455,15 +452,7 @@
     "quench": 4,
     "healthy": 1,
     "calories": 349,
-    "vitamins": [
-      [ "vitA", 9 ],
-      [ "vitC", 18 ],
-      [ "calcium", 11 ],
-      [ "iron", 9 ],
-      [ "vitB", 21 ],
-      [ "veggy_allergen", 1 ],
-      [ "egg_allergen", 1 ]
-    ],
+    "vitamins": [ [ "veggy_allergen", 1 ], [ "egg_allergen", 1 ] ],
     "price": "490 cent",
     "price_postapoc": "150 cent",
     "material": [ "egg", "veggy" ],
@@ -485,15 +474,7 @@
     "comestible_type": "FOOD",
     "healthy": 1,
     "calories": 209,
-    "vitamins": [
-      [ "vitA", 9 ],
-      [ "vitC", 36 ],
-      [ "calcium", 7 ],
-      [ "iron", 8 ],
-      [ "vitB", 21 ],
-      [ "veggy_allergen", 1 ],
-      [ "egg_allergen", 1 ]
-    ],
+    "vitamins": [ [ "veggy_allergen", 1 ], [ "egg_allergen", 1 ] ],
     "price": "1190 cent",
     "price_postapoc": "2 USD",
     "material": [ "egg", "veggy" ],
@@ -515,15 +496,7 @@
     "healthy": 1,
     "comestible_type": "FOOD",
     "calories": 215,
-    "vitamins": [
-      [ "vitA", 9 ],
-      [ "vitC", 4 ],
-      [ "calcium", 3 ],
-      [ "iron", 11 ],
-      [ "vitB", 21 ],
-      [ "veggy_allergen", 1 ],
-      [ "egg_allergen", 1 ]
-    ],
+    "vitamins": [ [ "veggy_allergen", 1 ], [ "egg_allergen", 1 ] ],
     "price": "4 USD",
     "price_postapoc": "1 USD",
     "material": [ "egg", "veggy" ],
@@ -545,7 +518,7 @@
     "comestible_type": "FOOD",
     "healthy": 1,
     "calories": 322,
-    "vitamins": [ [ "vitA", 10 ], [ "vitC", 9 ], [ "calcium", 13 ], [ "iron", 12 ], [ "vitB", 21 ], [ "egg_allergen", 1 ] ],
+    "vitamins": [ [ "egg_allergen", 1 ] ],
     "price": "4 USD",
     "price_postapoc": "1 USD",
     "material": [ "egg" ],

@@ -18,7 +18,7 @@
     "volume": "250 ml",
     "flags": [ "NUTRIENT_OVERRIDE", "NO_COOKING_BUFF" ],
     "charges": 4,
-    "vitamins": [ [ "iron", 9 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "fun": 2
   },
   {
@@ -39,7 +39,7 @@
     "material": [ "fruit" ],
     "volume": "250 ml",
     "fun": -2,
-    "vitamins": [ [ "vitA", 12 ], [ "vitC", 12 ], [ "calcium", 1 ], [ "iron", 1 ], [ "fruit_allergen", 1 ] ]
+    "vitamins": [ [ "fruit_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -61,7 +61,7 @@
     "flags": [ "NUTRIENT_OVERRIDE", "RAW", "SMOKABLE" ],
     "smoking_result": "pistachio_roasted",
     "charges": 4,
-    "vitamins": [ [ "vitA", 1 ], [ "vitC", 1 ], [ "calcium", 3 ], [ "iron", 7 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "fun": 1
   },
   {
@@ -94,7 +94,7 @@
     "volume": "250 ml",
     "flags": [ "NUTRIENT_OVERRIDE", "RAW", "SMOKABLE" ],
     "smoking_result": "almond_roasted",
-    "vitamins": [ [ "calcium", 6 ], [ "iron", 6 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "charges": 4,
     "fun": 1
   },
@@ -148,7 +148,7 @@
     "volume": "250 ml",
     "flags": [ "NUTRIENT_OVERRIDE" ],
     "charges": 4,
-    "vitamins": [ [ "calcium", 1 ], [ "iron", 12 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "fun": 3
   },
   {
@@ -171,7 +171,7 @@
     "flags": [ "NUTRIENT_OVERRIDE", "RAW", "SMOKABLE" ],
     "smoking_result": "pecan_roasted",
     "charges": 4,
-    "vitamins": [ [ "calcium", 2 ], [ "iron", 4 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "fun": 1
   },
   {
@@ -203,7 +203,7 @@
     "volume": "250 ml",
     "flags": [ "NUTRIENT_OVERRIDE", "RAW" ],
     "charges": 4,
-    "vitamins": [ [ "calcium", 1 ], [ "iron", 3 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "fun": 3
   },
   {
@@ -223,7 +223,7 @@
     "material": [ "nut" ],
     "volume": "250 ml",
     "flags": [ "NUTRIENT_OVERRIDE", "RAW" ],
-    "vitamins": [ [ "vitC", 5 ], [ "iron", 9 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "charges": 4
   },
   {
@@ -245,7 +245,7 @@
     "material": [ "nut" ],
     "volume": "250 ml",
     "charges": 4,
-    "vitamins": [ [ "calcium", 2 ], [ "iron", 4 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "fun": -1
   },
   {
@@ -278,7 +278,7 @@
     "material": [ "nut" ],
     "charges": 4,
     "volume": "250 ml",
-    "vitamins": [ [ "vitC", 13 ], [ "iron", 1 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "fun": -10
   },
   {
@@ -311,7 +311,7 @@
     "material": [ "nut" ],
     "volume": "250 ml",
     "charges": 4,
-    "vitamins": [ [ "vitC", 2 ], [ "calcium", 3 ], [ "iron", 7 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "fun": -1
   },
   {
@@ -344,7 +344,7 @@
     "material": [ "nut" ],
     "volume": "250 ml",
     "charges": 4,
-    "vitamins": [ [ "calcium", 2 ], [ "iron", 8 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "fun": -10
   },
   {
@@ -403,7 +403,7 @@
     "flags": [ "NUTRIENT_OVERRIDE", "RAW", "SMOKABLE" ],
     "smoking_result": "acorn_roasted",
     "charges": 4,
-    "vitamins": [ [ "calcium", 1 ], [ "iron", 2 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "fun": -20
   },
   {
@@ -435,7 +435,7 @@
     "price": "90 cent",
     "price_postapoc": "3 USD",
     "material": [ "nut" ],
-    "vitamins": [ [ "calcium", 1 ], [ "iron", 2 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "volume": "250 ml",
     "milling": { "into": "flour", "conversion_rate": 8 }
   }

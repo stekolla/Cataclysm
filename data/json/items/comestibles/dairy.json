@@ -53,7 +53,7 @@
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
     "charges": 2,
-    "vitamins": [ [ "vitA", 10 ], [ "vitB", 6 ], [ "vitC", 4 ], [ "calcium", 25 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "milk_allergen", 1 ] ],
     "fun": 1
   },
   {
@@ -75,7 +75,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "fun": 15,
-    "vitamins": [ [ "vitA", 2 ], [ "vitB", 3 ], [ "vitC", 3 ], [ "calcium", 33 ], [ "iron", 1 ], [ "milk_allergen", 1 ] ]
+    "vitamins": [ [ "milk_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -96,7 +96,7 @@
     "material": [ "milk" ],
     "volume": "500 ml",
     "charges": 32,
-    "vitamins": [ [ "vitA", 7 ], [ "vitB", 3 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "milk_allergen", 1 ] ],
     "fun": -1
   },
   {
@@ -132,7 +132,7 @@
     "volume": "250 ml",
     "phase": "liquid",
     "fun": 20,
-    "vitamins": [ [ "calcium", 8 ], [ "iron", 1 ], [ "junk_allergen", 1 ], [ "milk_allergen", 1 ] ]
+    "vitamins": [ [ "junk_allergen", 1 ], [ "milk_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -148,7 +148,6 @@
     "price": "4 USD",
     "price_postapoc": "3 USD",
     "charges": 5,
-    "vitamins": [ [ "vitA", 5 ], [ "calcium", 32 ], [ "iron", 2 ] ],
     "fun": 6,
     "flags": [ "NUTRIENT_OVERRIDE", "SMOKABLE", "NO_COOKING_BUFF" ],
     "smoking_result": "cheese_hard"
@@ -171,7 +170,7 @@
     "primary_material": "cheese",
     "volume": "250 ml",
     "charges": 5,
-    "vitamins": [ [ "vitA", 5 ], [ "calcium", 32 ], [ "iron", 2 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "milk_allergen", 1 ] ],
     "fun": 5,
     "flags": [ "NUTRIENT_OVERRIDE", "NO_COOKING_BUFF" ]
   },
@@ -195,7 +194,7 @@
     "volume": "250 ml",
     "charges": 8,
     "fun": 7,
-    "vitamins": [ [ "vitA", 8 ], [ "calcium", 16 ], [ "milk_allergen", 1 ] ]
+    "vitamins": [ [ "milk_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -217,7 +216,7 @@
     "volume": "250 ml",
     "flags": [ "EATEN_HOT" ],
     "fun": 6,
-    "vitamins": [ [ "vitA", 12 ], [ "calcium", 38 ], [ "iron", 10 ], [ "milk_allergen", 1 ] ]
+    "vitamins": [ [ "milk_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -240,7 +239,7 @@
     "volume": "250 ml",
     "cooks_like": "milk",
     "charges": 4,
-    "vitamins": [ [ "vitA", 3 ], [ "vitB", 2 ], [ "vitC", 1 ], [ "calcium", 7 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "milk_allergen", 1 ] ],
     "fun": -5
   },
   {
@@ -264,7 +263,7 @@
     "volume": "500 ml",
     "phase": "liquid",
     "charges": 20,
-    "vitamins": [ [ "vitA", 2 ], [ "vitB", 1 ], [ "vitC", 1 ], [ "calcium", 7 ], [ "junk_allergen", 1 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "junk_allergen", 1 ], [ "milk_allergen", 1 ] ],
     "fun": 3
   },
   {
@@ -287,6 +286,6 @@
     "volume": "250 ml",
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "vitA", 1 ], [ "vitB", 1 ], [ "vitC", 1 ], [ "calcium", 1 ], [ "milk_allergen", 1 ] ]
+    "vitamins": [ [ "milk_allergen", 1 ] ]
   }
 ]

@@ -103,8 +103,7 @@ TEST_CASE("auto_consume_priority", "[auto_consume][food][zone]") {
         CHECK(auto_eat(5));
         check_item_count({{expiring_soon_pos, 0}, {expiring_later_pos, 0}, {expiring_last_pos, 0}});
 
-        // check that the player has consumed the food
-        CHECK(you.stomach.get_calories() > 1000);
+        CHECK(you.get_stored_kcal() == 2500);
     }
 
     SECTION("auto_drink") {

@@ -130,8 +130,7 @@
     "flags": [ "NO_COOKING_BUFF" ],
     "spoils_in": "15 days",
     "charges": 48,
-    "phase": "liquid",
-    "vitamins": [ [ "iron", 2 ] ]
+    "phase": "liquid"
   },
   {
     "id": "honey_bottled",
@@ -177,7 +176,7 @@
     "charges": 8,
     "phase": "liquid",
     "flags": [ "USE_EAT_VERB", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "iron", 6 ], [ "nut_allergen", 1 ] ],
+    "vitamins": [ [ "nut_allergen", 1 ] ],
     "fun": 2
   },
   {
@@ -282,7 +281,7 @@
     "charges": 4,
     "fun": 2,
     "flags": [ "USE_EAT_VERB", "NO_COOKING_BUFF" ],
-    "vitamins": [ [ "calcium", 18 ], [ "iron", 23 ], [ "junk_allergen", 1 ] ]
+    "vitamins": [ [ "junk_allergen", 1 ] ]
   },
   {
     "id": "horseradish",

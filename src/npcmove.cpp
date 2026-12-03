@@ -2136,8 +2136,7 @@ npc_action npc::address_needs(float danger) {
     }
 
     // Extreme thirst or hunger, bypass safety check.
-    if (get_thirst() > thirst_levels::dehydrated
-        || get_stored_kcal() + stomach.get_calories() < max_stored_kcal() * 0.75) {
+    if (get_thirst() > thirst_levels::dehydrated || get_stored_kcal() < max_stored_kcal() * 0.75) {
         ZoneScopedN("npc_address_needs_food");
         if (consume_food()) { return npc_noop; }
     }
@@ -2151,7 +2150,7 @@ npc_action npc::address_needs(float danger) {
 
     if (one_in(3)
         && (get_thirst() > thirst_levels::thirsty
-            || get_stored_kcal() + stomach.get_calories() < max_stored_kcal() * 0.95)) {
+            || get_stored_kcal() < max_stored_kcal() * 0.95)) {
         ZoneScopedN("npc_address_needs_food");
         if (consume_food()) { return npc_noop; }
     }

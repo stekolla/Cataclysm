@@ -84,8 +84,6 @@
     "subtype": "distribution",
     "entries": [
       { "item": "royal_jelly", "prob": 50 },
-      { "item": "flavored_bonemeal_tablet", "prob": 55 },
-      { "item": "bonemeal_tablet", "prob": 95 },
       { "item": "cattail_jelly", "prob": 95 },
       { "item": "thyme_oil", "prob": 80, "charges": 2, "container-item": "jar_glass_sealed" },
       { "item": "mugwort_oil", "prob": 80, "charges": 2, "container-item": "jar_glass_sealed" },

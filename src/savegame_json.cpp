@@ -722,6 +722,11 @@ void Character::load(const JsonObject& data) {
     data.read("learned_recipes", *learned_recipes);
     autolearn_skills_stamp->clear(); // Invalidates the cache
 
+    data.read("stomach", stomach);
+    auto legacy_stomach = data.get_object("stomach");
+    legacy_stomach.allow_omitted_members();
+    mod_stored_kcal(std::max(0, legacy_stomach.get_int("calories", 0)));
+
     on_stat_change("thirst", thirst);
     on_stat_change("stored_calories", stored_calories);
     on_stat_change("fatigue", fatigue);
@@ -747,7 +752,6 @@ void Character::load(const JsonObject& data) {
         overmap_time_array.read_next(tdr);
         overmap_time[pt] = tdr;
     }
-    data.read("stomach", stomach);
     data.read("automoveroute", auto_move_route);
 
     known_traps.clear();
@@ -3446,6 +3450,10 @@ void Creature::load(const JsonObject& jsin) {
             }
             const auto id = efftype_id(key);
             if (!id.is_valid()) {
+                if (key == "hypocalcemia" || key == "anemia" || key == "hypovitA"
+                    || key == "hypovitB" || key == "scurvy" || key == "hypervitaminosis") {
+                    continue;
+                }
                 debugmsg("Invalid effect: %s", id.c_str());
                 continue;
             }

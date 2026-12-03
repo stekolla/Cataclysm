@@ -56,7 +56,6 @@ private:
     translation _cut_dmg_verb;
     std::vector<translation> _dmg_adj;
 
-    std::map<vitamin_id, double> _vitamins;
 
     std::vector<mat_burn_data> _burn_data;
 
@@ -105,11 +104,6 @@ public:
     bool rotting() const;
     bool soft() const;
     bool reinforces() const;
-
-    double vitamin(const vitamin_id& id) const {
-        const auto iter = _vitamins.find(id);
-        return iter != _vitamins.end() ? iter->second : 0;
-    }
 
     const mat_burn_data& burn_data(size_t intensity) const;
     const mat_burn_products& burn_products() const;

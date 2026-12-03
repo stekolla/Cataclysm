@@ -1,5 +1,10 @@
 [
   {
+    "id": [ "calcium_tablet", "bonemeal_tablet", "flavored_bonemeal_tablet", "inj_vitb", "inj_iron" ],
+    "type": "MIGRATION",
+    "replace": "vitamins"
+  },
+  {
     "id": [ "mobile_memory_card_used", "mobile_memory_card_data" ],
     "type": "MIGRATION",
     "replace": "sd_memory_card",

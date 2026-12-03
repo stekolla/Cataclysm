@@ -2,13 +2,9 @@
 
 ## Basic Info
 
-Allergies are based on the vitamins system for the purpose of inheritability and avoiding a need to
-create several variants of items / make tough calls as to the material of foods.
-
-As an initial measure, these vitamins were applied based on materials to prevent regression and
-having to add the vitamins all by hand. However, unless an item has `NUTRIENT_OVERRIDE`, cooking
-_should_ correctly reflect what actually went into it. Naturally spawned items will have whatever
-their materials would indicate.
+Allergens use [non-caloric counters](vitamin.md) so recipes can inherit them from ingredients.
+Unless an item has `NUTRIENT_OVERRIDE`, a crafted food uses the allergens in its actual ingredients.
+Naturally spawned foods use the counters defined for the item and its materials.
 
 If a food item has veggy allergens in it, a carnivore will be unable to eat it. Vice versa for an
 herbivore and something with meat allergens.

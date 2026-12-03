@@ -11,7 +11,6 @@
 #include "npc.h"
 #include "npc_class.h"
 #include "options.h"
-#include "options_helpers.h"
 #include "player_helpers.h"
 #include "state_helpers.h"
 #include "type_id.h"
@@ -241,9 +240,6 @@ TEST_CASE("npc_muscle_engine_energy_consumption", "[vehicle][muscle][npc][energy
     build_test_map(ter_id("t_pavement"));
     map& here = get_map();
 
-    // Ensure NPC needs are enabled for this test
-    override_option opt("NO_NPC_FOOD", "false");
-
     GIVEN("an NPC powering a muscle engine under load") {
         const tripoint_bub_ms bike_origin(10, 10, 0);
         vehicle* veh_ptr = here.add_vehicle(vproto_id("bicycle"), bike_origin, 0_degrees, 0, 0);
@@ -290,10 +286,7 @@ TEST_CASE("npc_muscle_engine_with_disabled_needs", "[vehicle][muscle][npc][energ
     build_test_map(ter_id("t_pavement"));
     map& here = get_map();
 
-    // Disable NPC needs for this test
-    override_option opt("NO_NPC_FOOD", "true");
-
-    GIVEN("an NPC powering a muscle engine with needs disabled") {
+    GIVEN("an NPC powering a muscle engine with default needs") {
         const tripoint_bub_ms bike_origin(10, 10, 0);
         vehicle* veh_ptr = here.add_vehicle(vproto_id("bicycle"), bike_origin, 0_degrees, 0, 0);
         REQUIRE(veh_ptr != nullptr);
@@ -325,7 +318,7 @@ TEST_CASE("npc_muscle_engine_with_disabled_needs", "[vehicle][muscle][npc][energ
         WHEN("the vehicle operates with muscle engine load") {
             int fuel_available = veh_ptr->fuel_left(fuel_type_muscle);
 
-            THEN("NPC should still provide muscle power even with needs disabled") {
+            THEN("NPC should still provide muscle power") {
                 CHECK(fuel_available >= 10); // NPC should contribute fuel
             }
         }

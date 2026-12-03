@@ -824,9 +824,7 @@ TEST_CASE("magazine inspection capacity and reload order", "[data][item][iteminf
 
 TEST_CASE("nutrients in food", "[item][iteminfo][food]") {
     clear_all_state();
-    iteminfo_query q = q_vec(
-        {iteminfo_parts::FOOD_NUTRITION, iteminfo_parts::FOOD_VITAMINS,
-         iteminfo_parts::FOOD_QUENCH});
+    iteminfo_query q = q_vec({iteminfo_parts::FOOD_NUTRITION, iteminfo_parts::FOOD_QUENCH});
 
     SECTION("nutrient values of regular item") {
         test_info_equals(
@@ -834,8 +832,7 @@ TEST_CASE("nutrients in food", "[item][iteminfo][food]") {
             "--\n"
             "Nutrition will <color_cyan>vary with available ingredients</color>.\n"
             "<color_c_white>Calories (kcal)</color>: <color_c_yellow>325</color>  "
-            "Quench: <color_c_yellow>0</color>\n"
-            "Vitamins (RDA): Calcium (9%), Vitamin A (9%), and Vitamin B12 (11%)\n");
+            "Quench: <color_c_yellow>0</color>\n");
     }
 }
 

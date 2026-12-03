@@ -2252,7 +2252,7 @@
     "material": [ "milk" ],
     "volume": "250 ml",
     "phase": "liquid",
-    "vitamins": [ [ "vitA", 2 ], [ "calcium", 7 ], [ "milk_allergen", 1 ] ],
+    "vitamins": [ [ "milk_allergen", 1 ] ],
     "flags": [ "NUTRIENT_OVERRIDE" ],
     "fun": 1
   },
@@ -3472,7 +3472,6 @@
     "spoils_in": "1 day",
     "extend": { "flags": [ "SMOKABLE" ] },
     "smoking_result": "lobster_smoked",
-    "vitamins": [ [ "vitC", 2 ], [ "calcium", 6 ], [ "iron", 14 ] ],
     "calories": 250
   },
   {
@@ -3585,7 +3584,7 @@
     "material": [ "flesh", "wheat" ],
     "volume": "750 ml",
     "fun": 18,
-    "vitamins": [ [ "vitA", 8 ], [ "vitC", 10 ], [ "calcium", 6 ], [ "iron", 15 ], [ "meat_allergen", 1 ], [ "wheat_allergen", 1 ] ],
+    "vitamins": [ [ "meat_allergen", 1 ], [ "wheat_allergen", 1 ] ],
     "description": "A delicious authentic lobster roll."
   },
   {
@@ -3609,7 +3608,7 @@
     "charges": 2,
     "phase": "liquid",
     "flags": [ "EATEN_HOT", "USE_EAT_VERB" ],
-    "vitamins": [ [ "vitA", 8 ], [ "vitC", 10 ], [ "calcium", 6 ], [ "iron", 15 ], [ "vitB", 20 ], [ "meat_allergen", 1 ] ],
+    "vitamins": [ [ "meat_allergen", 1 ] ],
     "fun": 4
   },
   {
@@ -3629,7 +3628,7 @@
     "material": [ "flesh", "wheat" ],
     "volume": "750 ml",
     "fun": 14,
-    "vitamins": [ [ "vitA", 4 ], [ "vitC", 5 ], [ "calcium", 12 ], [ "iron", 24 ], [ "meat_allergen", 1 ], [ "wheat_allergen", 1 ] ]
+    "vitamins": [ [ "meat_allergen", 1 ], [ "wheat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -3652,16 +3651,7 @@
     "charges": 2,
     "flags": [ "EATEN_HOT" ],
     "fun": 5,
-    "vitamins": [
-      [ "vitA", 8 ],
-      [ "vitC", 10 ],
-      [ "calcium", 7 ],
-      [ "iron", 18 ],
-      [ "vitB", 20 ],
-      [ "meat_allergen", 1 ],
-      [ "veggy_allergen", 1 ],
-      [ "wheat_allergen", 1 ]
-    ]
+    "vitamins": [ [ "meat_allergen", 1 ], [ "veggy_allergen", 1 ], [ "wheat_allergen", 1 ] ]
   },
   {
     "type": "COMESTIBLE",
@@ -3675,7 +3665,7 @@
     "material": [ "wheat", "veggy" ],
     "flags": [ "EATEN_COLD" ],
     "fun": 8,
-    "vitamins": [ [ "vitC", 9 ], [ "calcium", 16 ], [ "iron", 30 ], [ "veggy_allergen", 1 ], [ "wheat_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ], [ "wheat_allergen", 1 ] ]
   },
   {
     "abstract": "seed_mushroom_base",

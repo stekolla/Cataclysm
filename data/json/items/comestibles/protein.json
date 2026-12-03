@@ -23,7 +23,7 @@
     "quench": 40,
     "healthy": 2,
     "fun": -1,
-    "vitamins": [ [ "calcium", 7 ], [ "meat_allergen", 1 ] ],
+    "vitamins": [ [ "meat_allergen", 1 ] ],
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ]
   },
   {
@@ -70,16 +70,7 @@
     "color": "green",
     "container": "bag_zipper_small",
     "calories": 400,
-    "vitamins": [
-      [ "calcium", 30 ],
-      [ "iron", 30 ],
-      [ "vitA", 30 ],
-      [ "vitB", 30 ],
-      [ "vitC", 30 ],
-      [ "bad_food", 5 ],
-      [ "veggy_allergen", 1 ],
-      [ "fruit_allergen", 1 ]
-    ]
+    "vitamins": [ [ "bad_food", 5 ], [ "veggy_allergen", 1 ], [ "fruit_allergen", 1 ] ]
   },
   {
     "id": "protein_shake",
@@ -98,7 +89,6 @@
     "volume": "500 ml",
     "charges": 2,
     "quench": 20,
-    "relative": { "vitamins": [ [ "vitC", 20 ] ] },
     "vitamins": [ [ "meat_allergen", 1 ], [ "fruit_allergen", 1 ] ]
   },
   {
@@ -110,7 +100,6 @@
       { "type": "VITAMIN", "condition": "human_flesh_vitamin", "name": "fortified soylent green shake" },
       { "type": "COMPONENT_ID", "condition": "mutant", "name": { "str_sp": "perturbing %s" } }
     ],
-    "description": "A thick and tasty beverage made from pure refined protein and nutritious fruit.  It has been supplemented with extra vitamins and minerals",
-    "relative": { "vitamins": [ [ "calcium", 5 ], [ "iron", 5 ], [ "vitA", 5 ], [ "vitB", 5 ], [ "vitC", 5 ] ] }
+    "description": "A thick and tasty beverage made from pure refined protein and nutritious fruit.  It has been supplemented with extra vitamins and minerals"
   }
 ]
