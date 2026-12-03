@@ -7,12 +7,18 @@
 #include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
+#include "damage.h"
 #include "game.h"
+#include "game/creature_iteration.h"
 #include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "item.h"
+#include "json.h"
 #include "line.h"
 #include "map/field_type.h"
+#include "map/mapbuffer.h"
+#include "map/mapbuffer_registry.h"
+#include "map/submap_fields.h"
 #include "map/utils/map_functions.h"
 #include "map_helpers.h"
 #include "monattack.h"
@@ -21,6 +27,7 @@
 #include "monster_hallucination.h"
 #include "options.h"
 #include "options_helpers.h"
+#include "overmap/overmapbuffer.h"
 #include "player.h"
 #include "state_helpers.h"
 #include "test_statistics.h"
@@ -36,6 +43,7 @@
 #include <ranges>
 #include <sstream>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -784,4 +792,458 @@ TEST_CASE("zombie_evolution_head_start_on_first_load", "[monster][evolution]") {
     calendar::turn = first_day + 1_days;
     advanced.on_load();
     CHECK(advanced.type->id == mtype_id("debug_mon"));
+}
+
+/// Exercise the production placement, unload catch-up and corpse-raising paths for skeletal liches.
+TEST_CASE("skeletal_lich_survives_reload_and_raises_zombies", "[monster][zombie_encounter]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    restore_on_out_of_scope restore_turn(calendar::turn);
+    build_test_map(ter_id("t_floor"));
+    move_player_out_of_the_way();
+
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    const auto corpse_pos = origin + tripoint_east * 12;
+    auto& lich = spawn_test_monster("mon_skeleton_necro", origin);
+    lich.process_turn();
+    CHECK_FALSE(lich.is_dead());
+    calendar::turn += 3_hours;
+    lich.set_special("RESURRECT", 120);
+    const auto submap = project_to<coords::sm>(lich.abs_pos());
+    auto& world = get_overmapbuffer(lich.get_dimension());
+    g->despawn_monster(lich);
+    CHECK_FALSE(critter_at<monster>(origin));
+    calendar::turn += 1_minutes;
+    world.spawn_monster(submap);
+    auto* reloaded = critter_at<monster>(origin);
+    REQUIRE(reloaded);
+    REQUIRE_FALSE(reloaded->is_dead());
+    REQUIRE(reloaded->type->id == mtype_id("mon_skeleton_necro"));
+    CHECK(reloaded->get_special_attack_cooldown("RESURRECT") == 60);
+
+    auto& here = get_map();
+    auto corpse = item::make_corpse(mtype_id("mon_zombie"), calendar::turn);
+    REQUIRE(corpse->can_revive());
+    corpse->activate();
+    restore_on_out_of_scope restore_new_game(g->new_game);
+    g->new_game = false;
+    here.add_item_or_charges(corpse_pos, std::move(corpse));
+    reloaded->add_effect(efftype_id("raising"), 1_minutes, bodypart_str_id::NULL_ID(), 10);
+    REQUIRE(mattack::resurrect(reloaded));
+    REQUIRE(critter_at<monster>(corpse_pos));
+    CHECK(critter_at<monster>(corpse_pos)->type->id == mtype_id("mon_zombie"));
+}
+
+/// Verify that mixed damage gets the ward only after ordinary absorption of physical hits.
+TEST_CASE("skeletal_ward_reduces_post_armor_physical_damage", "[data][zombie_encounter]") {
+    monster zombie(mtype_id("mon_zombie"));
+    auto baseline = damage_instance(DT_BASH, 40);
+    baseline.add_damage(DT_HEAT, 40);
+    auto warded = baseline;
+    zombie.absorb_hit(bodypart_id("torso"), baseline);
+    const auto ward = efftype_id("zombie_skeletal_ward");
+    zombie.add_effect(ward, 8_seconds);
+    zombie.add_effect(ward, 8_seconds);
+    zombie.absorb_hit(bodypart_id("torso"), warded);
+    CHECK(warded.type_damage(DT_BASH) == Approx(baseline.type_damage(DT_BASH) * 0.75));
+    CHECK(warded.type_damage(DT_HEAT) == baseline.type_damage(DT_HEAT));
+}
+
+/// Compare offensive and support cooldowns under a tick that spans several calendar turns.
+TEST_CASE("zombie_frenzy_accelerates_only_offensive_cooldowns", "[data][zombie_encounter]") {
+    monster brute(mtype_id("mon_zombie_brute_frenzy"));
+    brute.set_special("smash", 30);
+    brute.set_special("ZOMBIE_FRENZY", 30);
+    brute.add_effect(efftype_id("zombie_frenzy"), 12_seconds);
+    brute.batch_turns(3);
+    CHECK(brute.get_special_attack_cooldown("smash") == 26);
+    brute.batch_turns(3);
+    CHECK(brute.get_special_attack_cooldown("smash") == 21);
+    CHECK(brute.get_special_attack_cooldown("ZOMBIE_FRENZY") == 24);
+}
+
+/// Join only eligible zombies to a detected attack and override an unrelated sound destination.
+TEST_CASE("zombie_shriek_recruits_idle_hostile_allies", "[monster][zombie_encounter]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    build_test_map(ter_id("t_floor"));
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    auto& player = get_avatar();
+    player.setpos(origin + tripoint_east);
+    auto& shrieker = spawn_test_monster("mon_zombie_shrieker", origin);
+    auto& nearby = spawn_test_monster("mon_zombie", origin + tripoint_west * 10);
+    auto& distant = spawn_test_monster("mon_zombie", origin + tripoint_west * 21);
+    auto& pet = spawn_test_monster("mon_zombie", origin + tripoint_north);
+    auto& outsider = spawn_test_monster("mon_cow", origin + tripoint_south);
+    pet.make_pet();
+    nearby.wander_to(origin + tripoint_west * 15, 10);
+    REQUIRE_FALSE(mattack::shriek(&shrieker));
+    shrieker.set_dest(player.bub_pos());
+    REQUIRE(mattack::shriek(&shrieker));
+    CHECK(nearby.move_target() == player.bub_pos());
+    CHECK(distant.is_wandering());
+    CHECK(pet.is_wandering());
+    CHECK(outsider.is_wandering());
+    CHECK_FALSE(nearby.has_effect(efftype_id("command_buff")));
+}
+
+/// Exhaust an offspring budget without relying on the random choice of a specific spawn tile.
+TEST_CASE(
+    "brood_zombie_reinforcement_budget_counts_real_placements", "[monster][zombie_encounter]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    build_test_map(ter_id("t_floor"));
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    auto& player = get_avatar();
+    player.setpos(origin + tripoint_east);
+    auto& brood = spawn_test_monster("mon_zombie_brood", origin);
+    brood.set_dest(player.bub_pos());
+    auto& here = get_map();
+    for (const auto& pos : here.points_in_radius(origin, 3, 0)) {
+        if (pos != origin && pos != player.bub_pos()) { here.ter_set(pos, ter_id("t_wall")); }
+    }
+    REQUIRE_FALSE(mattack::zombie_release_brood(&brood));
+    CHECK(brood.reinforcements_spawned == 0);
+
+    build_test_map(ter_id("t_floor"));
+    for (int count = 2; count <= 8; count += 2) {
+        REQUIRE(mattack::zombie_release_brood(&brood));
+        CHECK(brood.reinforcements_spawned == count);
+    }
+    CHECK_FALSE(mattack::zombie_release_brood(&brood));
+    int offspring = 0;
+    for (const monster& other : creature_iteration::all_monsters()) {
+        if (other.type->id != mtype_id("mon_spawn_raptor")) { continue; }
+        ++offspring;
+        CHECK(rl_dist(other.bub_pos(), origin) <= 3);
+        CHECK(other.attitude_to(brood) == Attitude::A_FRIENDLY);
+        CHECK(other.attitude_to(player) == Attitude::A_HOSTILE);
+    }
+    CHECK(offspring == 8);
+
+    restore_on_out_of_scope restore_turn(calendar::turn);
+    const auto submap = project_to<coords::sm>(brood.abs_pos());
+    auto& world = get_overmapbuffer(brood.get_dimension());
+    g->despawn_monster(brood);
+    calendar::turn += 30_seconds;
+    world.spawn_monster(submap);
+    auto* reloaded = critter_at<monster>(origin);
+    REQUIRE(reloaded);
+    REQUIRE(reloaded->type->id == mtype_id("mon_zombie_brood"));
+    CHECK(reloaded->reinforcements_spawned == 8);
+    reloaded->set_dest(player.bub_pos());
+    CHECK_FALSE(mattack::zombie_release_brood(reloaded));
+}
+
+/// Preserve spent reinforcements and support effects through save and polymorph.
+TEST_CASE(
+    "zombie_reinforcement_budget_survives_serialization_and_evolution",
+    "[monster][zombie_encounter]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    build_test_map(ter_id("t_floor"));
+    move_player_out_of_the_way();
+    auto& screecher = spawn_test_monster("mon_zombie_screecher", tripoint_bub_ms(60, 60, 0));
+    const auto frenzy = efftype_id("zombie_frenzy");
+    screecher.reinforcements_spawned = 12;
+    screecher.add_effect(frenzy, 12_seconds);
+    screecher.on_unload();
+
+    std::ostringstream serialized;
+    JsonOut out(serialized);
+    screecher.serialize(out);
+    std::istringstream stream(serialized.str());
+    JsonIn in(stream);
+    monster loaded;
+    loaded.deserialize(in);
+    CHECK(loaded.reinforcements_spawned == 12);
+    CHECK(loaded.get_effect_dur(frenzy) == 12_seconds);
+    loaded.poly(mtype_id("mon_banshee"));
+    CHECK(loaded.reinforcements_spawned == 12);
+}
+
+/// Healing targets the eight most injured allies and leaves the assembler's health alone.
+TEST_CASE("cadaver_assembler_heals_the_most_injured_zombies", "[monster][zombie_encounter]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    build_test_map(ter_id("t_floor"));
+    move_player_out_of_the_way();
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    auto& assembler = spawn_test_monster("mon_zombie_conjoiner", origin);
+    assembler.set_hp(1);
+    REQUIRE_FALSE(mattack::zombie_heal_allies(&assembler));
+    auto& lightly_hurt = spawn_test_monster("mon_zombie", origin + tripoint_south);
+    lightly_hurt.set_hp(lightly_hurt.get_hp_max() - 1);
+
+    auto wounded = std::vector<monster*>{};
+    for (int i = -4; i < 4; ++i) {
+        auto& zombie = spawn_test_monster("mon_zombie", origin + tripoint_rel_ms(i, -2, 0));
+        zombie.set_hp(1);
+        wounded.push_back(&zombie);
+    }
+    REQUIRE(mattack::zombie_heal_allies(&assembler));
+    for (const auto* zombie : wounded) { CHECK(zombie->get_hp() == 6); }
+    CHECK(lightly_hurt.get_hp() == lightly_hurt.get_hp_max() - 1);
+    CHECK(assembler.get_hp() == 1);
+    for (auto* zombie : wounded) { zombie->set_hp(zombie->get_hp_max()); }
+
+    REQUIRE(mattack::zombie_heal_allies(&assembler));
+    CHECK(lightly_hurt.get_hp() == lightly_hurt.get_hp_max());
+    CHECK_FALSE(mattack::zombie_heal_allies(&assembler));
+}
+
+/// A fragmenting brute releases its offspring once and creates an ineligible corpse.
+TEST_CASE("fragmenting_brute_death_releases_three_offspring_once", "[monster][zombie_encounter]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    build_test_map(ter_id("t_floor"));
+    move_player_out_of_the_way();
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    auto& brute = spawn_test_monster("mon_zombie_brute_fragmenting", origin);
+    brute.set_hp(0);
+    brute.die(nullptr);
+    brute.die(nullptr);
+    int crawlers = 0;
+    int impalers = 0;
+    for (const monster& other : creature_iteration::all_monsters()) {
+        if (other.type->id == mtype_id("mon_zombie_gasbag_crawler")) { ++crawlers; }
+        if (other.type->id == mtype_id("mon_zombie_gasbag_impaler")) { ++impalers; }
+    }
+    CHECK(crawlers == 2);
+    CHECK(impalers == 1);
+    bool found_corpse = false;
+    for (const auto* item : get_map().i_at(origin)) {
+        if (item->is_corpse()) {
+            CHECK_FALSE(item->can_revive());
+            found_corpse = true;
+        }
+    }
+    CHECK(found_corpse);
+}
+
+/// Compare movement on affected ground, beyond a wall, and after deterministic field expiry.
+TEST_CASE("hulk_ground_slam_is_temporary_and_respects_walls", "[monster][zombie_encounter]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    build_test_map(ter_id("t_floor"));
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    const auto affected = origin + tripoint_east;
+    const auto behind_wall = origin + tripoint_west * 2;
+    const auto field = field_type_id("fd_unstable_ground");
+    auto& player = get_avatar();
+    player.setpos(origin + tripoint_east * 2);
+    auto& hulk = spawn_test_monster("mon_zombie_hulk", origin);
+    hulk.set_dest(player.bub_pos());
+    auto& here = get_map();
+    here.ter_set(origin + tripoint_west, ter_id("t_wall"));
+    const auto terrain_before = here.ter(affected);
+    const auto cost_before = here.combined_movecost(origin, affected);
+    const auto hulk_cost = hulk.calc_movecost(origin, affected);
+    REQUIRE(mattack::zombie_ground_slam(&hulk));
+    CHECK(here.get_field_intensity(affected, field) == 1);
+    CHECK(here.get_field_intensity(behind_wall, field) == 0);
+    CHECK(here.ter(affected) == terrain_before);
+    CHECK(here.combined_movecost(origin, affected) == cost_before * 3 / 2);
+    CHECK(hulk.calc_movecost(origin, affected) == hulk_cost);
+    REQUIRE(mattack::zombie_ground_slam(&hulk));
+    CHECK(here.get_field_intensity(affected, field) == 1);
+
+    auto* submap = here.get_submap_at(affected);
+    REQUIRE(submap);
+    const auto abs = project_to<coords::sm>(map_local_to_abs(here, affected));
+    {
+        const auto tick = action_time_scale::scoped_calendar_turns_this_tick(14);
+        process_fields_in_submap(player.get_dimension(), *submap, abs, MAPBUFFER);
+    }
+    CHECK(here.get_field_intensity(affected, field) == 1);
+    {
+        const auto tick = action_time_scale::scoped_calendar_turns_this_tick(1);
+        process_fields_in_submap(player.get_dimension(), *submap, abs, MAPBUFFER);
+    }
+    CHECK(here.get_field_intensity(affected, field) == 0);
+    CHECK(here.combined_movecost(origin, affected) == cost_before);
+}
+
+/// Check the sonic wave needs a detected target and arrives at a traversable distance.
+TEST_CASE(
+    "screecher_reinforcements_require_detection_and_arrive_at_range",
+    "[monster][zombie_encounter]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    build_test_map(ter_id("t_floor"));
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    auto& player = get_avatar();
+    player.setpos(origin + tripoint_east * 2);
+    auto& screecher = spawn_test_monster("mon_zombie_screecher", origin);
+    auto& here = get_map();
+    here.ter_set(origin + tripoint_east, ter_id("t_wall"));
+    here.build_map_cache(0, true);
+    screecher.set_dest(player.bub_pos());
+    REQUIRE_FALSE(mattack::zombie_call_reinforcements(&screecher));
+    CHECK(screecher.reinforcements_spawned == 0);
+    here.ter_set(origin + tripoint_east, ter_id("t_floor"));
+    here.build_map_cache(0, true);
+
+    REQUIRE(mattack::zombie_call_reinforcements(&screecher));
+    CHECK(screecher.reinforcements_spawned >= 2);
+    CHECK(screecher.reinforcements_spawned <= 4);
+    int found = 0;
+    for (const monster& ally : creature_iteration::all_monsters()) {
+        if (&ally == &screecher) { continue; }
+        ++found;
+        const auto distance = rl_dist(origin, ally.bub_pos());
+        CHECK(distance >= 12);
+        CHECK(distance <= 24);
+        CHECK(here.passable(ally.bub_pos()));
+        if (player.sees(ally.bub_pos())) { CHECK(rl_dist(player.bub_pos(), ally.bub_pos()) >= 18); }
+    }
+    CHECK(found == screecher.reinforcements_spawned);
+}
+
+/// Exercise the real ordinary melee and damage paths with a controlled hit or miss.
+TEST_CASE(
+    "zombie_conduit_damage_obeys_melee_hit_and_electrical_immunity",
+    "[monster][zombie_encounter]") {
+    class melee_target: public monster {
+    public:
+        melee_target(bool hit, bool immune)
+            : monster(mtype_id("mon_zombie_hulk")),
+              hit(hit),
+              immune(immune) {}
+
+        auto deal_melee_attack(Creature*, int) -> int override { return hit ? 10 : -1; }
+        auto is_immune_damage(damage_type type) const -> bool override {
+            if (type == DT_ELECTRIC) { return immune; }
+            return monster::is_immune_damage(type);
+        }
+        auto deal_melee_hit(
+            Creature* source, int, bool, const damage_instance& dam, dealt_damage_instance& dealt)
+            -> void override {
+            dealt = deal_damage(source, bodypart_id("torso"), dam);
+            dealt.bp_hit = bodypart_str_id("torso");
+            electric_damage = dealt.type_damage(DT_ELECTRIC);
+        }
+
+        int electric_damage = 0;
+
+    private:
+        bool hit;
+        bool immune;
+    };
+
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    build_test_map(ter_id("t_floor"));
+    move_player_out_of_the_way();
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    auto& zombie = spawn_test_monster("mon_zombie", origin);
+    const auto effect = efftype_id("zombie_conductive_empowerment");
+    zombie.add_effect(effect, 12_seconds);
+    zombie.add_effect(effect, 12_seconds);
+    const bool hit = GENERATE(true, false);
+    const bool immune = GENERATE(true, false);
+    melee_target defender(hit, immune);
+    defender.spawn(origin + tripoint_east);
+    zombie.melee_attack(defender, 10.0f);
+    CHECK(defender.electric_damage == (hit && !immune ? 6 : 0));
+}
+
+/// Confirm a persisted schedule advances with time away and remains stable for repeated visits.
+TEST_CASE("discovered_zombie_evolution_survives_serialization", "[monster][evolution]") {
+    const auto evolution_factor = override_option("MONSTER_UPGRADE_FACTOR", "0.5");
+    const auto always_evolve = override_option("ALWAYS_EVOLVE", "true");
+    const auto evolution_attempts = override_option("EVOLVE_MAX_ITERS", "1");
+    restore_on_out_of_scope restore_turn(calendar::turn);
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    calendar::turn = calendar::start_of_cataclysm + 1_seconds;
+    build_test_map(ter_id("t_floor"));
+    move_player_out_of_the_way();
+    auto& zombie = spawn_test_monster("mon_test_evolution_start", tripoint_bub_ms(60, 60, 0));
+    zombie.on_load();
+    const int scheduled_day = zombie.get_upgrade_time();
+    REQUIRE(scheduled_day >= 0);
+    for (int i = 0; i < 3; ++i) {
+        zombie.on_unload();
+        zombie.on_load();
+        CHECK(zombie.get_upgrade_time() == scheduled_day);
+        CHECK(zombie.type->id == mtype_id("mon_test_evolution_start"));
+    }
+    zombie.on_unload();
+    std::ostringstream serialized;
+    JsonOut out(serialized);
+    zombie.serialize(out);
+    std::istringstream stream(serialized.str());
+    JsonIn in(stream);
+    monster loaded;
+    loaded.deserialize(in);
+    REQUIRE(loaded.get_upgrade_time() == scheduled_day);
+    calendar::turn += 1_days;
+    loaded.on_load();
+    CHECK(loaded.type->id == mtype_id("mon_test_evolution_middle"));
+
+    const auto pos = zombie.bub_pos();
+    const auto submap = project_to<coords::sm>(zombie.abs_pos());
+    const auto dimension = zombie.get_dimension();
+    zombie.set_hp(0);
+    zombie.die(nullptr);
+    g->on_submap_unloaded(submap, dimension);
+    get_overmapbuffer(dimension).spawn_monster(submap);
+    CHECK_FALSE(critter_at<monster>(pos));
+}
+
+/// A scaled gameplay tick applies the same partial Frenzy recovery as calendar catch-up.
+TEST_CASE(
+    "zombie_frenzy_recovers_cooldowns_on_scaled_gameplay_ticks", "[monster][zombie_encounter]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    build_test_map(ter_id("t_floor"));
+    move_player_out_of_the_way();
+    auto& brute = spawn_test_monster("mon_zombie_brute_frenzy", tripoint_bub_ms(60, 60, 0));
+    brute.set_special("smash", 30);
+    brute.set_special("ZOMBIE_FRENZY", 30);
+    brute.add_effect(efftype_id("zombie_frenzy"), 12_seconds);
+    const auto tick = action_time_scale::scoped_calendar_turns_this_tick(3);
+    brute.process_turn();
+    CHECK(brute.get_special_attack_cooldown("smash") == 26);
+    brute.process_turn();
+    CHECK(brute.get_special_attack_cooldown("smash") == 21);
+    CHECK(brute.get_special_attack_cooldown("ZOMBIE_FRENZY") == 24);
+}
+
+/// An engaged zombie can trigger allied support even while the caster cannot see its target.
+TEST_CASE(
+    "zombie_support_pulses_reach_allies_without_caster_target_visibility",
+    "[monster][zombie_encounter]") {
+    using pulse = std::tuple<const char*, bool (*)(monster*), const char*, time_duration>;
+    const auto [id, cast, buff, duration] = GENERATE(
+        pulse("mon_skeleton_guardian", mattack::zombie_skeletal_ward, "zombie_skeletal_ward",
+              8_seconds),
+        pulse("mon_zombie_brute_frenzy", mattack::zombie_frenzy, "zombie_frenzy", 12_seconds),
+        pulse("mon_zombie_conduit", mattack::zombie_conductive_empowerment,
+              "zombie_conductive_empowerment", 12_seconds));
+
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    build_test_map(ter_id("t_floor"));
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    auto& player = get_avatar();
+    player.setpos(origin + tripoint_east * 2);
+    auto& caster = spawn_test_monster(id, origin);
+    auto& engaged = spawn_test_monster("mon_zombie", origin + tripoint_rel_ms(1, 1, 0));
+    auto& blocked = spawn_test_monster("mon_zombie", origin + tripoint_west * 2);
+    auto& here = get_map();
+    here.ter_set(origin + tripoint_east, ter_id("t_wall"));
+    here.ter_set(origin + tripoint_west, ter_id("t_wall"));
+    here.build_map_cache(0, true);
+    CHECK_FALSE(caster.sees(player));
+    CHECK_FALSE(cast(&caster));
+
+    engaged.set_dest(player.bub_pos());
+    REQUIRE(engaged.attack_target() == &player);
+    REQUIRE(cast(&caster));
+    const auto effect = efftype_id(buff);
+    CHECK(engaged.get_effect_dur(effect) == duration);
+    CHECK_FALSE(blocked.has_effect(effect));
+    CHECK_FALSE(caster.has_effect(effect));
 }

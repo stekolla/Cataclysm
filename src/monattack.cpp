@@ -12,6 +12,7 @@
 #include "character_martial_arts.h"
 #include "creature.h"
 #include "creature_functions.h"
+#include "creature_tracker.h"
 #include "damage.h"
 #include "debug.h"
 #include "dispersion.h"
@@ -39,6 +40,7 @@
 #include "map/field_type.h"
 #include "map/legacy_pathfinding.h"
 #include "map/map.h"
+#include "map/mapbuffer.h"
 #include "map/mapdata.h"
 #include "map/utils/map_functions.h"
 #include "map_iterator.h"
@@ -48,6 +50,7 @@
 #include "messages.h"
 #include "mondefense.h"
 #include "monfaction.h"
+#include "mongroup.h"
 #include "monster.h"
 #include "morale_types.h"
 #include "mtype.h"
@@ -430,17 +433,337 @@ bool mattack::antqueen(monster* z) {
     return true;
 }
 
-bool mattack::shriek(monster* z) {
-    Creature* target = z->attack_target();
-    if (target == nullptr || rl_dist(z->bub_pos(), target->bub_pos()) > 4 || !z->sees(*target)) {
+namespace {
+
+struct attraction_profile {
+    int shriek_range;
+    int recruit_radius;
+    int volume;
+    int min_spawn = 0;
+    int max_spawn = 0;
+    int lifetime_limit = 0;
+    mongroup_id group = mongroup_id::NULL_ID();
+};
+
+auto attraction_for(const monster& source) -> const attraction_profile* {
+    static const mtype_id shrieker("mon_zombie_shrieker");
+    static const mtype_id screecher("mon_zombie_screecher");
+    static const mtype_id banshee("mon_banshee");
+    static const attraction_profile shrieker_profile{12, 20, 120, 0, 0, 0, mongroup_id::NULL_ID()};
+    static const attraction_profile screecher_profile{
+        20, 30, 130, 2, 4, 12, mongroup_id("GROUP_ZOMBIE_SCREECHER_REINFORCEMENTS")};
+    static const attraction_profile
+        banshee_profile{30, 40, 140, 4, 6, 24, mongroup_id("GROUP_ZOMBIE_BANSHEE_REINFORCEMENTS")};
+    if (source.type->id == shrieker) { return &shrieker_profile; }
+    if (source.type->id == screecher) { return &screecher_profile; }
+    if (source.type->id == banshee) { return &banshee_profile; }
+    return nullptr;
+}
+
+auto detected_enemy(monster& source) -> Creature* {
+    Creature* target = source.attack_target();
+    if (target && !target->is_dead_state() && !target->is_hallucination()
+        && source.attitude_to(*target) == Attitude::A_HOSTILE) {
+        return target;
+    }
+    return nullptr;
+}
+
+auto zombie_allies(const monster& source, int radius, bool require_clear_path)
+    -> std::vector<monster*> {
+    const auto origin = source.bub_pos();
+    const auto& here = get_player_map();
+    auto allies = std::vector<monster*>{};
+    for (monster& ally : creature_iteration::all_monsters()) {
+        const auto pos = ally.bub_pos();
+        if (&ally == &source || pos.z() != origin.z() || rl_dist(origin, pos) > radius
+            || ally.is_dead() || ally.is_hallucination() || ally.friendly != 0 || ally.is_pet()
+            || ally.mounted_player != nullptr || !ally.type->in_species(ZOMBIE)
+            || ally.attitude_to(source) != Attitude::A_FRIENDLY
+            || (require_clear_path && !here.clear_path(origin, pos, radius, 1, INT_MAX))) {
+            continue;
+        }
+        allies.push_back(&ally);
+    }
+    return allies;
+}
+
+auto direct_to_encounter(monster& ally, const Creature& target) -> void {
+    if (ally.attitude_to(target) == Attitude::A_HOSTILE && !detected_enemy(ally)) {
+        ally.set_dest(target.bub_pos());
+    }
+}
+
+auto recruit_zombies(const monster& source, const Creature& target, int radius) -> void {
+    for (monster* ally : zombie_allies(source, radius, false)) {
+        direct_to_encounter(*ally, target);
+    }
+}
+
+auto refresh_support(monster& ally, const efftype_id& effect, time_duration duration) -> void {
+    if (ally.has_effect(effect)) {
+        ally.get_effect(effect).set_duration(duration);
+    } else {
+        ally.add_effect(effect, duration);
+    }
+}
+
+struct support_pulse {
+    efftype_id effect;
+    int radius;
+    time_duration duration;
+};
+
+auto support_zombies(monster& source, const support_pulse& pulse) -> bool {
+    const auto allies = zombie_allies(source, pulse.radius, true);
+    if (allies.empty()
+        || (!detected_enemy(source) && !std::ranges::any_of(allies, [](monster* ally) {
+               return detected_enemy(*ally);
+           }))) {
         return false;
+    }
+    for (monster* ally : allies) { refresh_support(*ally, pulse.effect, pulse.duration); }
+    return true;
+}
+
+struct reinforcement_wave {
+    int count;
+    int limit;
+    int min_distance;
+    int max_distance;
+    mongroup_id group = mongroup_id::NULL_ID();
+    mtype_id creature;
+    bool prefer_hidden = false;
+    bool spectral = false;
+};
+
+auto spawn_reinforcements(monster& source, const Creature& target, const reinforcement_wave& wave)
+    -> int {
+    const int count = std::min(wave.count, wave.limit - source.reinforcements_spawned);
+    if (count <= 0) { return 0; }
+
+    auto& here = get_player_map();
+    const auto& player = get_avatar();
+    const auto origin = source.bub_pos();
+    auto concealed = std::vector<tripoint_bub_ms>{};
+    auto visible = std::vector<tripoint_bub_ms>{};
+    for (const auto& pos : here.points_in_radius(origin, wave.max_distance, 0)) {
+        const int distance = rl_dist(origin, pos);
+        if (distance >= wave.min_distance && distance <= wave.max_distance && here.inbounds(pos)) {
+            concealed.push_back(pos);
+        }
+    }
+    std::shuffle(concealed.begin(), concealed.end(), rng_get_engine());
+
+    auto route_settings = pathfinding_settings{};
+    route_settings.max_dist = wave.max_distance + 1;
+    route_settings.max_length = wave.max_distance * 4;
+    route_settings.allow_climb_stairs = false;
+
+    int spawned = 0;
+    int route_attempts = 0;
+    int candidates_checked = 0;
+    const auto try_spawn = [&](const tripoint_bub_ms& pos) {
+        if (!here.active_submap_view(map_local_to_abs(here, project_to<coords::sm>(pos)))
+            || here.veh_at(pos) || !here.has_floor(pos) || !here.passable(pos)
+            || ::critter_at<Creature>(pos, true)) {
+            return;
+        }
+        if (wave.prefer_hidden
+            && (++route_attempts > 32 || here.route(pos, origin, route_settings).empty())) {
+            return;
+        }
+        const auto id =
+            wave.group.is_null()
+                ? wave.creature
+                : MonsterGroupManager::GetRandomMonsterFromGroup(wave.group);
+        if (id.is_null() || id->has_special_attack("ZOMBIE_CALL_REINFORCEMENTS")
+            || id->has_special_attack("ZOMBIE_RELEASE_BROOD")
+            || id->has_special_attack("ZOMBIE_SUMMON_SOLDIERS")) {
+            return;
+        }
+
+        if (monster* reinforcement = g->place_critter_at(id, pos)) {
+            if (reinforcement->faction != source.faction
+                || reinforcement->friendly != source.friendly) {
+                reinforcement->make_ally(source);
+                reinforcement->get_mapbuffer().creature_tracker().update_faction(*reinforcement);
+            }
+            reinforcement->try_upgrade(true);
+            if (wave.spectral) {
+                reinforcement->set_summon_time(1_turns * rng(2500, 5000) / 100);
+                reinforcement->no_extra_death_drops = true;
+            }
+            direct_to_encounter(*reinforcement, target);
+            ++source.reinforcements_spawned;
+            ++spawned;
+        }
+    };
+
+    for (const auto& pos : concealed) {
+        if (spawned == count || (wave.prefer_hidden && ++candidates_checked > 160)) { break; }
+        if (wave.prefer_hidden) {
+            const int player_distance = rl_dist(player.bub_pos(), pos);
+            if (player_distance <= 1) { continue; }
+            if (player.sees(pos)) {
+                if (player_distance >= 18) { visible.push_back(pos); }
+                continue;
+            }
+        }
+        if (route_attempts < 24) { try_spawn(pos); }
+    }
+    for (const auto& pos : visible) {
+        if (spawned == count || route_attempts >= 32) { break; }
+        try_spawn(pos);
+    }
+    return spawned;
+}
+
+} // namespace
+
+bool mattack::zombie_call_reinforcements(monster* z) {
+    const auto* profile = attraction_for(*z);
+    const auto* target = detected_enemy(*z);
+    if (!profile || profile->group.is_null() || !target || target->bub_pos().z() != z->bub_pos().z()
+        || rl_dist(z->bub_pos(), target->bub_pos()) > profile->shriek_range) {
+        return false;
+    }
+    if (spawn_reinforcements(
+            *z, *target,
+            {.count = rng(profile->min_spawn, profile->max_spawn),
+             .limit = profile->lifetime_limit,
+             .min_distance = 12,
+             .max_distance = 24,
+             .group = profile->group,
+             .creature = mtype_id::NULL_ID(),
+             .prefer_hidden = true})
+        == 0) {
+        return false;
+    }
+    recruit_zombies(*z, *target, profile->recruit_radius);
+    sound_event response;
+    response.origin = z->bub_pos();
+    response.volume = profile->volume;
+    response.category = sounds::sound_t::alert;
+    response.description =
+        z->type->id == mtype_id("mon_banshee")
+            ? _("a scream answered by cries from the surrounding area!")
+            : _("a wail answered by distant groans!");
+    response.from_monster = true;
+    response.monfaction = z->faction.id();
+    response.id = "shout";
+    response.variant = "wail";
+    sounds::sound(response);
+    return true;
+}
+
+bool mattack::zombie_summon_soldiers(monster* z) {
+    const auto* target = detected_enemy(*z);
+    const bool summoned =
+        target && rl_dist(z->bub_pos(), target->bub_pos()) <= 10
+        && spawn_reinforcements(
+               *z, *target,
+               {.count = rng(2, 3),
+                .limit = 12,
+                .min_distance = 2,
+                .max_distance = 5,
+                .creature = mtype_id("mon_zombie_soldier_minion"),
+                .spectral = true})
+               > 0;
+    if (summoned && get_avatar().sees(*z)) {
+        add_msg(_("The %s gargles with rage as spectral troops gather around!"), z->name());
+    }
+    return summoned;
+}
+
+bool mattack::zombie_release_brood(monster* z) {
+    const auto* target = detected_enemy(*z);
+    return target
+        && spawn_reinforcements(
+               *z, *target,
+               {.count = 2,
+                .limit = 8,
+                .min_distance = 1,
+                .max_distance = 3,
+                .creature = mtype_id("mon_spawn_raptor")})
+               > 0;
+}
+
+bool mattack::zombie_heal_allies(monster* z) {
+    auto allies = zombie_allies(*z, 8, true);
+    std::erase_if(allies, [](const monster* ally) { return ally->get_hp() >= ally->get_hp_max(); });
+    std::ranges::stable_sort(allies, [](const monster* lhs, const monster* rhs) {
+        return lhs->get_hp() * rhs->get_hp_max() < rhs->get_hp() * lhs->get_hp_max();
+    });
+    for (std::size_t i = 0; i < std::min<std::size_t>(8, allies.size()); ++i) {
+        allies[i]->heal(5);
+    }
+    return !allies.empty();
+}
+
+bool mattack::zombie_skeletal_ward(monster* z) {
+    static const efftype_id ward("zombie_skeletal_ward");
+    return support_zombies(*z, {ward, 6, 8_seconds});
+}
+
+bool mattack::zombie_frenzy(monster* z) {
+    static const efftype_id frenzy("zombie_frenzy");
+    return support_zombies(*z, {frenzy, 10, 12_seconds});
+}
+
+bool mattack::zombie_conductive_empowerment(monster* z) {
+    static const efftype_id empowerment("zombie_conductive_empowerment");
+    return support_zombies(*z, {empowerment, 8, 12_seconds});
+}
+
+bool mattack::zombie_ground_slam(monster* z) {
+    static const field_type_id unstable_ground("fd_unstable_ground");
+    const auto* target = detected_enemy(*z);
+    const auto origin = z->bub_pos();
+    if (!target || target->bub_pos().z() != origin.z() || rl_dist(origin, target->bub_pos()) > 4) {
+        return false;
+    }
+    auto& here = get_player_map();
+    bool affected = false;
+    for (const auto& pos : here.points_in_radius(origin, 3, 0)) {
+        if (here.passable(pos) && here.has_floor(pos) && !here.veh_at(pos)
+            && (pos == origin || here.clear_path(origin, pos, 3, 1, INT_MAX))) {
+            if (here.get_field_intensity(pos, unstable_ground) > 0) {
+                here.set_field_age(pos, unstable_ground, 0_turns);
+            } else {
+                here.add_field(pos, unstable_ground);
+            }
+            affected = true;
+        }
+    }
+    if (!affected) { return false; }
+    z->moves -= 200;
+    if (get_avatar().sees(*z)) {
+        add_msg(
+            _("The %s slams its fists into the ground, causing the surrounding terrain to tremble!"),
+            z->name());
+    }
+    return true;
+}
+
+bool mattack::shriek(monster* z) {
+    const auto* profile = attraction_for(*z);
+    Creature* target = profile ? detected_enemy(*z) : z->attack_target();
+    if (target == nullptr
+        || rl_dist(z->bub_pos(), target->bub_pos()) > (profile ? profile->shriek_range : 4)
+        || (!profile && !z->sees(*target))) {
+        return false;
+    }
+
+    if (profile && get_avatar().sees(*z)) {
+        add_msg(_("The %s lets out a piercing cry!"), z->name());
     }
 
     // It takes a while
     z->moves -= 240;
     sound_event se;
     se.origin = z->bub_pos();
-    se.volume = 120;
+    se.volume = profile ? profile->volume : 120;
     se.category = sounds::sound_t::alert;
     se.description = _("a terrible shriek!");
     se.from_monster = true;
@@ -448,15 +771,18 @@ bool mattack::shriek(monster* z) {
     se.id = "shout";
     se.variant = "shriek";
     sounds::sound(se);
+    if (profile) { recruit_zombies(*z, *target, profile->recruit_radius); }
     return true;
 }
 
 bool mattack::shriek_alert(monster* z) {
-    if (!z->can_act() || z->has_effect(effect_shrieking)) { return false; }
+    const auto* profile = attraction_for(*z);
+    if (!z->can_act() || (!profile && z->has_effect(effect_shrieking))) { return false; }
+    Creature* target = profile ? detected_enemy(*z) : z->attack_target();
 
-    Creature* target = z->attack_target();
-
-    if (target == nullptr || rl_dist(z->bub_pos(), target->bub_pos()) > 15 || !z->sees(*target)) {
+    if (target == nullptr
+        || rl_dist(z->bub_pos(), target->bub_pos()) > (profile ? profile->shriek_range : 15)
+        || (!profile && !z->sees(*target))) {
         return false;
     }
 
@@ -465,7 +791,7 @@ bool mattack::shriek_alert(monster* z) {
     z->moves -= 150;
     sound_event se;
     se.origin = z->bub_pos();
-    se.volume = 120;
+    se.volume = profile ? profile->volume : 120;
     se.category = sounds::sound_t::alert;
     se.description = _("a piercing wail!");
     se.from_monster = true;
@@ -473,8 +799,9 @@ bool mattack::shriek_alert(monster* z) {
     se.id = "shout";
     se.variant = "wail";
     sounds::sound(se);
-    z->add_effect(effect_shrieking, 1_minutes);
+    refresh_support(*z, effect_shrieking, 1_minutes);
 
+    if (profile) { recruit_zombies(*z, *target, profile->recruit_radius); }
     return true;
 }
 
@@ -957,16 +1284,17 @@ bool mattack::resurrect(monster* z) {
     }
 
     int raising_level = 0;
-    if (z->has_effect(effect_raising)) { raising_level = z->get_effect_int(effect_raising) * 40; }
+    if (z->has_effect(effect_raising)) { raising_level = z->get_effect_int(effect_raising) * 60; }
 
     bool sees_necromancer = ::get_avatar().sees(*z);
     std::vector<std::pair<tripoint_bub_ms, item*>> corpses;
-    // Find all corpses that we can see within 10 tiles.
-    int range = 10;
+    // Find all corpses that we can see within 15 tiles.
+    const int range = 15;
     bool found_eligible_corpse = false;
     int lowest_raise_score = INT_MAX;
     for (const tripoint_bub_ms& p : ::get_player_map().points_in_radius(z->bub_pos(), range)) {
-        if (!g->is_empty(p) || ::get_player_map().get_field_intensity(p, fd_fire) > 1
+        if (rl_dist(z->bub_pos(), p) > range || !g->is_empty(p)
+            || ::get_player_map().get_field_intensity(p, fd_fire) > 1
             || !::get_player_map().sees(z->bub_pos(), p, -1)) {
             continue;
         }

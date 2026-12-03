@@ -2129,5 +2129,11 @@
     "phase": "plasma",
     "display_items": true,
     "display_field": true
+  },
+  {
+    "id": "fd_unstable_ground",
+    "type": "field_type",
+    "half_life": "15 seconds",
+    "intensity_levels": [ { "name": "unstable ground", "sym": "~", "color": "brown" } ]
   }
 ]

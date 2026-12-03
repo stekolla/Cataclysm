@@ -37,3 +37,13 @@ With `"mode": "EXCLUSIVE"` and a nonempty whitelist, only matching monsters rema
 Run the [data-load check](../../tests/README.md#choose-validation-by-change). Verify
 the intended map or spawn path, and check a time when the entry is eligible and one
 when it is not. A single spawn cannot establish a weight or fallback rate.
+
+## Evolution on return visits
+
+A surviving hostile monster keeps its scheduled evolution date when unloaded.
+The game records its unload timestamp before storing it so that cooldowns and
+temporary effects advance by the time spent away. Reloading advances eligible
+evolution using the current calendar date. A location's evolution head start
+applies to newly generated zombies, while returning zombies use their existing
+schedule. When checking evolution persistence, exercise the overmap unload and
+reload path as well as save serialization.

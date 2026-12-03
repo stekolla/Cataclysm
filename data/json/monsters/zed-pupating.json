@@ -78,5 +78,22 @@
     },
     "extend": { "special_attacks": [ [ "SUICIDE", 5 ] ] },
     "delete": { "flags": [ "REVIVES" ] }
+  },
+  {
+    "type": "MONSTER",
+    "id": "mon_zombie_brood",
+    "copy-from": "mon_zombie_pupa_decoy",
+    "looks_like": "mon_zombie_pupa_decoy",
+    "name": { "str": "brood zombie" },
+    "description": "Layers of fibrous tissue encase this bloated corpse. Something moves beneath the surface, periodically tearing through its flesh and emerging as a smaller, rapidly moving creature.",
+    "upgrades": false,
+    "hp": 180,
+    "speed": 55,
+    "armor_bash": 8,
+    "armor_cut": 6,
+    "armor_bullet": 6,
+    "regenerates": 0,
+    "color": "pink",
+    "special_attacks": [ { "type": "bite", "cooldown": 3 }, [ "ZOMBIE_RELEASE_BROOD", 20 ] ]
   }
 ]

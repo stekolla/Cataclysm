@@ -1929,6 +1929,7 @@ auto monster::load(
             saobject.allow_omitted_members();
             auto& entry = special_attacks[member.name()];
             entry.cooldown = saobject.get_int("cooldown");
+            entry.frenzy_half_turn = saobject.get_bool("frenzy_half_turn", false);
             entry.enabled = saobject.get_bool("enabled");
         }
     }
@@ -1971,6 +1972,7 @@ auto monster::load(
     if (!plans.empty()) { goal = tripoint_bub_ms(plans.back()); }
 
     data.read("summon_time_limit", summon_time_limit);
+    reinforcements_spawned = data.get_int("reinforcements_spawned", 0);
 
     // This is relative to the monster so it isn't invalidated by map shifting.
     tripoint destination;
@@ -2095,6 +2097,9 @@ auto monster::store(JsonOut& json, bool include_local_state) const -> void {
     json.member("udder_timer", udder_timer);
 
     json.member("summon_time_limit", summon_time_limit);
+    if (reinforcements_spawned > 0) {
+        json.member("reinforcements_spawned", reinforcements_spawned);
+    }
 
     json.member("inv", inv);
     json.member("corpse_components", corpse_components);
@@ -2109,6 +2114,7 @@ auto monster::store(JsonOut& json, bool include_local_state) const -> void {
 void mon_special_attack::serialize(JsonOut& json) const {
     json.start_object();
     json.member("cooldown", cooldown);
+    if (frenzy_half_turn) { json.member("frenzy_half_turn", true); }
     json.member("enabled", enabled);
     json.end_object();
 }

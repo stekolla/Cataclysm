@@ -1941,6 +1941,10 @@ auto process_fields_in_submap(
                 cur.get_field_age() + action_time_scale::calendar_duration_this_tick());
             const auto& fdata = cur.get_field_type().obj();
             const auto decay_attempt = [&](const auto) {
+                static const field_type_id unstable_ground("fd_unstable_ground");
+                if (cur.get_field_type() == unstable_ground) {
+                    return cur.get_field_age() >= fdata.half_life;
+                }
                 return dice(2, to_turns<int>(cur.get_field_age())) > to_turns<int>(fdata.half_life);
             };
             if (fdata.half_life > 0_turns && cur.get_field_age() > 0_turns

@@ -2601,5 +2601,29 @@
     "max_duration": "10 m",
     "base_mods": { "pain_amount": [ 0 ], "pain_max": [ 1 ], "pain_max_val": [ 10 ] },
     "scaling_mods": { "pain_min": [ 1 ], "pain_max": [ 1 ], "pain_chance": [ 10 ], "pain_max_val": [ 10 ] }
+  },
+  {
+    "type": "effect_type",
+    "id": "zombie_skeletal_ward",
+    "name": [ "Skeletal ward" ],
+    "desc": [ "A nearby guardian makes it harder to harm this creature with physical attacks." ],
+    "max_duration": "8 s",
+    "show_in_info": true
+  },
+  {
+    "type": "effect_type",
+    "id": "zombie_frenzy",
+    "name": [ "Frenzy" ],
+    "desc": [ "This creature recovers more quickly between offensive special attacks." ],
+    "max_duration": "12 s",
+    "show_in_info": true
+  },
+  {
+    "type": "effect_type",
+    "id": "zombie_conductive_empowerment",
+    "name": [ "Conductive empowerment" ],
+    "desc": [ "An electrical charge makes this creature\u2019s melee strikes more dangerous." ],
+    "max_duration": "12 s",
+    "show_in_info": true
   }
 ]

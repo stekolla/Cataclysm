@@ -21,7 +21,9 @@
       { "monster": "mon_zombie_brute_ninja", "freq": 112, "cost_multiplier": 10 },
       { "monster": "mon_zombie_ichor_brute", "freq": 100, "cost_multiplier": 10 },
       { "monster": "mon_zombie_hulk", "freq": 100, "cost_multiplier": 50 },
-      { "monster": "mon_gas_zombie", "freq": 70, "cost_multiplier": 10 }
+      { "monster": "mon_gas_zombie", "freq": 70, "cost_multiplier": 10 },
+      { "monster": "mon_zombie_brute_frenzy", "freq": 100, "cost_multiplier": 10 },
+      { "monster": "mon_zombie_brute_fragmenting", "freq": 100, "cost_multiplier": 10 }
     ]
   },
   {
@@ -59,10 +61,11 @@
     "name": "GROUP_SKELETON_BRUTE_UPGRADE",
     "type": "monstergroup",
     "default": "mon_skeleton_hulk",
-    "//": "I'd put skeletal liches in here, but for some reason they disappear as soon as they are placed/spawned",
     "monsters": [
-      { "monster": "mon_skeleton_master", "freq": 350, "cost_multiplier": 2 },
-      { "monster": "mon_skeleton_hulk", "freq": 650, "cost_multiplier": 2 }
+      { "monster": "mon_skeleton_master", "freq": 250, "cost_multiplier": 2 },
+      { "monster": "mon_skeleton_hulk", "freq": 450, "cost_multiplier": 2 },
+      { "monster": "mon_skeleton_guardian", "freq": 200, "cost_multiplier": 2 },
+      { "monster": "mon_skeleton_necro", "freq": 100, "cost_multiplier": 2 }
     ]
   },
   {
@@ -82,11 +85,12 @@
   {
     "type": "monstergroup",
     "name": "GROUP_ZOMBIE_ELECTRIC_UPGRADE",
-    "default": "mon_null",
+    "default": "mon_zombie_nullfield",
     "monsters": [
-      { "monster": "mon_zombie_nullfield", "freq": 650, "cost_multiplier": 0 },
-      { "monster": "mon_zombie_brute_shocker", "freq": 400, "cost_multiplier": 2 },
-      { "monster": "mon_zombie_stormbringer", "freq": 350, "cost_multiplier": 2, "starts": 500 }
+      { "monster": "mon_zombie_nullfield", "freq": 400, "cost_multiplier": 0 },
+      { "monster": "mon_zombie_brute_shocker", "freq": 250, "cost_multiplier": 2 },
+      { "monster": "mon_zombie_stormbringer", "freq": 200, "cost_multiplier": 2, "starts": 500 },
+      { "monster": "mon_zombie_conduit", "freq": 150, "cost_multiplier": 2 }
     ]
   },
   {
@@ -104,7 +108,7 @@
     "default": "mon_zombie_kevlar_0",
     "//": "Masters pick from here when upgrading.",
     "monsters": [
-      { "monster": "mon_zombie_supply_sergeant", "freq": 100, "cost_multiplier": 2 },
+      { "monster": "mon_zombie_supply_sergeant", "freq": 175, "cost_multiplier": 2 },
       { "monster": "mon_zombie_soldier_blackops_1", "freq": 100, "cost_multiplier": 2 },
       { "monster": "mon_zombie_soldier_camo_1", "freq": 100, "cost_multiplier": 2 },
       { "monster": "mon_zombie_soldier_acid_1", "freq": 125, "cost_multiplier": 2 },
@@ -180,7 +184,7 @@
     "type": "monstergroup",
     "name": "GROUP_ZOMBIE_UPGRADES_MEDICAL",
     "default": "mon_zombie_vivisector",
-    "monsters": [ { "monster": "mon_zombie_conjoiner", "freq": 300, "cost_multiplier": 2 } ]
+    "monsters": [ { "monster": "mon_zombie_conjoiner", "freq": 500, "cost_multiplier": 2 } ]
   },
   {
     "type": "monstergroup",
@@ -241,6 +245,30 @@
       { "monster": "mon_feral_soldier_lmg", "freq": 200, "cost_multiplier": 1 },
       { "monster": "mon_feral_soldier_shotgun", "freq": 200, "cost_multiplier": 1 },
       { "monster": "mon_feral_soldier_sniper", "freq": 100, "cost_multiplier": 1 }
+    ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_ZOMBIE_SCREECHER_REINFORCEMENTS",
+    "default": "mon_zombie_tough",
+    "freq_total": 100,
+    "monsters": [
+      { "monster": "mon_zombie", "freq": 40, "cost_multiplier": 1 },
+      { "monster": "mon_zombie_tough", "freq": 35, "cost_multiplier": 1 },
+      { "monster": "mon_zombie_runner", "freq": 25, "cost_multiplier": 1 }
+    ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_ZOMBIE_BANSHEE_REINFORCEMENTS",
+    "default": "mon_zombie_tough",
+    "freq_total": 100,
+    "monsters": [
+      { "monster": "mon_zombie_tough", "freq": 30, "cost_multiplier": 1 },
+      { "monster": "mon_zombie_hunter", "freq": 25, "cost_multiplier": 1 },
+      { "monster": "mon_zombie_grappler", "freq": 20, "cost_multiplier": 1 },
+      { "monster": "mon_zombie_brute", "freq": 15, "cost_multiplier": 1 },
+      { "monster": "mon_zombie_smoker", "freq": 10, "cost_multiplier": 1 }
     ]
   }
 ]

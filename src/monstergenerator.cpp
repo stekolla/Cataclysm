@@ -684,6 +684,14 @@ void MonsterGenerator::init_attack() {
     add_hardcoded_attack("OPERATE", mattack::nurse_operate);
     add_hardcoded_attack("PAID_BOT", mattack::check_money_left);
     add_hardcoded_attack("SHRIEK", mattack::shriek);
+    add_hardcoded_attack("ZOMBIE_GROUND_SLAM", mattack::zombie_ground_slam);
+    add_hardcoded_attack("ZOMBIE_CONDUCTIVE_EMPOWERMENT", mattack::zombie_conductive_empowerment);
+    add_hardcoded_attack("ZOMBIE_FRENZY", mattack::zombie_frenzy);
+    add_hardcoded_attack("ZOMBIE_SKELETAL_WARD", mattack::zombie_skeletal_ward);
+    add_hardcoded_attack("ZOMBIE_HEAL_ALLIES", mattack::zombie_heal_allies);
+    add_hardcoded_attack("ZOMBIE_RELEASE_BROOD", mattack::zombie_release_brood);
+    add_hardcoded_attack("ZOMBIE_SUMMON_SOLDIERS", mattack::zombie_summon_soldiers);
+    add_hardcoded_attack("ZOMBIE_CALL_REINFORCEMENTS", mattack::zombie_call_reinforcements);
     add_hardcoded_attack("SHRIEK_ALERT", mattack::shriek_alert);
     add_hardcoded_attack("SHRIEK_STUN", mattack::shriek_stun);
     add_hardcoded_attack("RATTLE", mattack::rattle);

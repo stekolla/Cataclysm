@@ -910,6 +910,9 @@ void make_mon_corpse(monster& z, int damageLvl) {
     detached_ptr<item> corpse =
         item::make_corpse(z.type->id, calendar::turn, z.unique_name, z.get_upgrade_time());
     corpse->set_damage(damageLvl);
+    if (z.reinforcements_spawned > 0) {
+        corpse->set_var("reinforcements_spawned", z.reinforcements_spawned);
+    }
     if (z.has_effect(effect_onfire)) { corpse->burnt += (z.get_hp_max() / 2) * (damageLvl + 1); }
     if (z.has_effect(effect_pacified) && z.type->in_species(ZOMBIE)) {
         // Pacified corpses have a chance of becoming unpacified when regenerating.

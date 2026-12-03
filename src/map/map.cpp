@@ -2695,13 +2695,16 @@ auto map::combined_movecost(
     // 0 if all axes are equal, 100% if only 1 differs, 141% for 2, 200% for 3
     size_t match =
         trigdist ? (from.x() != to.x()) + (from.y() != to.y()) + (from.z() != to.z()) : 1;
-    if (flying || from.z() == to.z()) { return (cost1 + cost2 + modifier) * mults[match] / 2; }
+    int cost = (cost1 + cost2 + modifier) * mults[match] / 2;
+    static const field_type_id unstable_ground("fd_unstable_ground");
+    if (!flying && get_field_intensity(to, unstable_ground) > 0) { cost += cost / 2; }
+    if (flying || from.z() == to.z()) { return cost; }
 
     // Inter-z-level movement by foot (not flying)
     if (!valid_move(from, to, false, via_ramp)) { return 0; }
 
     // TODO: Penalize for using stairs
-    return (cost1 + cost2 + modifier) * mults[match] / 2;
+    return cost;
 }
 
 auto map::valid_move(

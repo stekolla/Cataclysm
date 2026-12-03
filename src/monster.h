@@ -58,6 +58,7 @@ enum class mon_trigger;
 class mon_special_attack {
 public:
     int cooldown = 0;
+    bool frenzy_half_turn = false;
     bool enabled = true;
 
     void serialize(JsonOut& json) const;
@@ -410,6 +411,7 @@ public:
 
     resistances resists() const;
     void absorb_hit(const bodypart_id& bp, damage_instance& dam) override;
+    void absorb_hit(const bodypart_id& bp, damage_instance& dam, bool environmental);
     bool block_hit(Creature* source, bodypart_id& bp_hit, damage_instance& d) override;
     bool block_ranged_hit(Creature* source, bodypart_id& bp_hit, damage_instance& d) override;
     void melee_attack(Creature& target);
@@ -677,6 +679,7 @@ public:
     const mtype* type;
     // If true, don't spawn loot items as part of death.
     bool no_extra_death_drops;
+    int reinforcements_spawned = 0;
     // If true, monster dies quietly and leaves no corpse.
     bool no_corpse_quiet = false;
     // Turned to false for simulating monsters during distant missions so they don't drop in sight.

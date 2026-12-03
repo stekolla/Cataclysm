@@ -1968,6 +1968,11 @@ int monster::calc_movecost(const tripoint_bub_ms& f, const tripoint_bub_ms& t) c
         }
     }
 
+    static const field_type_id unstable_ground("fd_unstable_ground");
+    if (!flies() && !digging() && !type->has_special_attack("ZOMBIE_GROUND_SLAM")
+        && get_player_map().get_field_intensity(t, unstable_ground) > 0) {
+        movecost += movecost / 2;
+    }
     return movecost;
 }
 

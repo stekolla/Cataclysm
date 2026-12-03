@@ -11634,12 +11634,12 @@ void game::update_stair_monsters() {
 }
 
 void game::despawn_monster(monster& critter) {
+    critter.on_unload();
     if (!critter.is_hallucination()) {
         // hallucinations aren't stored, they come and go as they like,
         get_overmapbuffer(critter.get_dimension()).despawn_monster(critter);
     }
 
-    critter.on_unload();
     remove_zombie(critter);
     // simulate it being dead so further processing of it (e.g. in monmove) will yield
     critter.set_hp(0);

@@ -157,7 +157,8 @@
       { "id": "stretch_attack" },
       { "id": "longswipe" },
       { "id": "cut_throat" },
-      { "id": "scratch", "damage_max_instance": [ { "damage_type": "cut", "amount": 23, "armor_multiplier": 0.8 } ] }
+      { "id": "scratch", "damage_max_instance": [ { "damage_type": "cut", "amount": 23, "armor_multiplier": 0.8 } ] },
+      [ "ZOMBIE_GROUND_SLAM", 30 ]
     ],
     "death_drops": "mon_zombie_hulk_death_drops",
     "death_function": [ "NORMAL" ],
@@ -177,6 +178,26 @@
       "PUSH_MON",
       "PUSH_VEH",
       "HARDTOSHOOT"
+    ]
+  },
+  {
+    "type": "MONSTER",
+    "id": "mon_skeleton_guardian",
+    "copy-from": "mon_skeleton_brute",
+    "looks_like": "mon_skeleton_brute",
+    "name": { "str": "skeletal guardian" },
+    "description": "Thick plates of bone overlap across this zombie's body like a suit of armor. Its unnaturally rigid movements are accompanied by a faint crackling sound, and nearby zombies seem to withstand blows that should tear them apart.",
+    "upgrades": false,
+    "hp": 200,
+    "speed": 65,
+    "armor_bash": 24,
+    "armor_cut": 30,
+    "armor_bullet": 18,
+    "color": "light_gray",
+    "special_attacks": [
+      { "type": "bite", "cooldown": 5 },
+      { "id": "scratch", "damage_max_instance": [ { "damage_type": "cut", "amount": 15, "armor_multiplier": 0.6 } ] },
+      [ "ZOMBIE_SKELETAL_WARD", 5 ]
     ]
   }
 ]

@@ -103,7 +103,7 @@
     "type": "MONSTER",
     "copy-from": "mon_zombie_surgeon",
     "name": { "str": "cadaver assembler" },
-    "description": "With a grotesquely twisted body and four arms fused with surgical tools, this zombie obsessively regenerates nearby undead at an abnormal speed.  A dark aura flows over its pale skin, eerily healing damaged allies and spreading a distorted will to live.",
+    "description": "This grotesque figure moves with an almost surgical deliberation. Its presence causes the damaged flesh of nearby zombies to knit together at an unnatural rate.",
     "default_faction": "zombie",
     "color": "red_white",
     "hp": 205,
@@ -128,12 +128,7 @@
         "damage_max_instance": [ { "damage_type": "stab", "amount": 15, "armor_multiplier": 0.2 }, { "damage_type": "acid", "amount": 5 } ],
         "effects": [ { "id": "paralyzepoison", "duration": 90, "bp": "torso" }, { "id": "badpoison", "duration": 60, "bp": "torso" } ]
       },
-      {
-        "type": "spell",
-        "spell_data": { "id": "conjoiner_heal" },
-        "cooldown": 1,
-        "monster_message": "<color_yellow>Nearby zombies regenerate abnormally quickly.</color>"
-      }
+      [ "ZOMBIE_HEAL_ALLIES", 5 ]
     ]
   }
 ]

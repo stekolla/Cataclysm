@@ -78,6 +78,7 @@
 #include "weather/weather.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cmath>
 #include <iterator>
@@ -85,6 +86,7 @@
 #include <memory>
 #include <optional>
 #include <ranges>
+#include <string_view>
 #include <tuple>
 #include <unordered_map>
 #include <unordered_set>
@@ -448,7 +450,9 @@ monster::monster(const monster& source)
     udder_timer = source.udder_timer;
     path = source.path;
     effect_cache = source.effect_cache;
+    last_updated = source.last_updated;
     summon_time_limit = source.summon_time_limit;
+    reinforcements_spawned = source.reinforcements_spawned;
     training_level = source.training_level;
     bonded_character_id = source.bonded_character_id;
     pet_bond_level = source.pet_bond_level;
@@ -2122,12 +2126,23 @@ bool monster::block_hit(Creature*, bodypart_id&, damage_instance&) { return fals
 
 bool monster::block_ranged_hit(Creature*, bodypart_id&, damage_instance&) { return false; }
 
-void monster::absorb_hit(const bodypart_id&, damage_instance& dam) {
+void monster::absorb_hit(const bodypart_id& bp, damage_instance& dam) {
+    absorb_hit(bp, dam, false);
+}
+
+void monster::absorb_hit(const bodypart_id&, damage_instance& dam, bool environmental) {
+    static const efftype_id ward("zombie_skeletal_ward");
+    const bool warded = !environmental && has_effect(ward);
     resistances res = resists();
     for (auto& elem : dam.damage_units) {
         add_msg(m_debug, "Dam Type: %s :: Ar Pen: %.1f :: Armor Mult: %.1f", name_by_dt(elem.type),
                 elem.res_pen, elem.res_mult);
         elem.amount -= std::min(res.get_effective_resist(elem), elem.amount);
+        if (warded
+            && (elem.type == DT_BASH || elem.type == DT_CUT || elem.type == DT_STAB
+                || elem.type == DT_BULLET)) {
+            elem.amount *= 0.75f;
+        }
     }
 }
 
@@ -2200,7 +2215,11 @@ void monster::melee_attack(Creature& target, float accuracy) {
 
     dealt_damage_instance dealt_dam;
 
-    if (attack_success) { target.deal_melee_hit(this, hitspread, false, damage, dealt_dam); }
+    if (attack_success) {
+        static const efftype_id empowerment("zombie_conductive_empowerment");
+        if (!is_hallucination() && has_effect(empowerment)) { damage.add_damage(DT_ELECTRIC, 6); }
+        target.deal_melee_hit(this, hitspread, false, damage, dealt_dam);
+    }
     const bodypart_str_id bp_hit = dealt_dam.bp_hit;
 
     const int total_dealt = dealt_dam.total_damage();
@@ -2895,6 +2914,7 @@ void monster::set_special(const std::string& special_name, int time) {
     const auto iter = special_attacks.find(special_name);
     if (iter != special_attacks.end()) {
         iter->second.cooldown = time;
+        iter->second.frenzy_half_turn = false;
     } else {
         debugmsg("%s has no special attack %s", disp_name(), special_name);
     }
@@ -2960,6 +2980,46 @@ void monster::decrement_summon_timer() {
     }
 }
 
+namespace {
+
+const efftype_id zombie_frenzy_effect("zombie_frenzy");
+
+auto recover_special_attack(
+    mon_special_attack& attack, std::string_view name, int turns, int frenzied_turns) -> void {
+    static constexpr auto excluded = std::to_array<std::string_view>(
+        {"SHRIEK",
+         "SHRIEK_ALERT",
+         "COMMAND_BUFF",
+         "RESURRECT",
+         "BREATHE",
+         "FORM_BLOB",
+         "CALL_BLOBS",
+         "SUICIDE",
+         "UPGRADE",
+         "DISAPPEAR",
+         "DANCE",
+         "JACKSON",
+         "ZOMBIE_FUSE",
+         "spell_mothman_ninja_vanish",
+         "stormbringer_electric_ball",
+         "zombie_foreman_summoning",
+         "ZOMBIE_CALL_REINFORCEMENTS",
+         "ZOMBIE_SUMMON_SOLDIERS",
+         "ZOMBIE_RELEASE_BROOD",
+         "ZOMBIE_HEAL_ALLIES",
+         "ZOMBIE_SKELETAL_WARD",
+         "ZOMBIE_FRENZY",
+         "ZOMBIE_CONDUCTIVE_EMPOWERMENT"});
+    if (frenzied_turns > 0 && attack.cooldown > 0 && !std::ranges::contains(excluded, name)) {
+        const int extra_half_turns = frenzied_turns + attack.frenzy_half_turn;
+        turns += extra_half_turns / 2;
+        attack.frenzy_half_turn = extra_half_turns % 2 != 0;
+    }
+    attack.cooldown = std::max(0, attack.cooldown - turns);
+}
+
+} // namespace
+
 void monster::process_turn() {
     ZoneScoped;
 
@@ -2980,6 +3040,9 @@ void monster::process_turn() {
         }
     }
 
+    const int cooldown_turns = action_time_scale::calendar_turns_this_tick();
+    const int frenzied_turns =
+        std::clamp(to_turns<int>(get_effect_dur(zombie_frenzy_effect)), 0, cooldown_turns);
     // Special attack cooldowns are updated here.
     // Loop through the monster's special attacks, same as monster::move.
     for (const auto& sp_type : type->special_attacks) {
@@ -2989,8 +3052,7 @@ void monster::process_turn() {
         mon_special_attack& local_attack_data = local_iter->second;
         if (!local_attack_data.enabled) { continue; }
 
-        local_attack_data.cooldown =
-            std::max(0, local_attack_data.cooldown - action_time_scale::calendar_turns_this_tick());
+        recover_special_attack(local_attack_data, special_name, cooldown_turns, frenzied_turns);
     }
     // A player-held monster must be released after any separation, including teleportation.
     const auto& you = get_avatar();
@@ -3128,11 +3190,25 @@ void monster::batch_turns(int n, int evolution_head_start_days) {
     if (n <= 0) { return; }
     if (has_flag(MF_MILKABLE)) { refill_udders(); }
 
+    const int frenzied_turns =
+        std::clamp(to_turns<int>(get_effect_dur(zombie_frenzy_effect)), 0, n);
+    for (const auto& effect :
+         {zombie_frenzy_effect, efftype_id("zombie_skeletal_ward"),
+          efftype_id("zombie_conductive_empowerment")}) {
+        const auto duration = get_effect_dur(effect);
+        if (duration <= 0_turns) { continue; }
+        if (duration <= time_duration::from_turns(n)) {
+            remove_effect(effect);
+        } else {
+            get_effect(effect).mod_duration(-time_duration::from_turns(n));
+        }
+    }
+
     // Analytically advance all special attack cooldowns — O(attacks), not O(n).
     for (const auto& sp_type : type->special_attacks) {
         const auto local_iter = special_attacks.find(sp_type.first);
         if (local_iter == special_attacks.end() || !local_iter->second.enabled) { continue; }
-        local_iter->second.cooldown = std::max(0, local_iter->second.cooldown - n);
+        recover_special_attack(local_iter->second, sp_type.first, n, frenzied_turns);
     }
 
     // Advance the summon timer; desummon the monster if it expires.
@@ -3817,6 +3893,7 @@ void monster::init_from_item(const item& itm) {
             hp = get_hp_max();
             set_speed_base(type->speed);
         }
+        reinforcements_spawned = itm.get_var("reinforcements_spawned", 0);
         const std::string up_time = itm.get_var("upgrade_time");
         if (!up_time.empty()) { upgrade_time = std::stoi(up_time); }
     } else {

@@ -646,12 +646,7 @@
       { "type": "bite", "cooldown": 5, "min_mul": 0.8 },
       [ "GRAB", 7 ],
       [ "scratch", 20 ],
-      {
-        "type": "spell",
-        "spell_data": { "id": "zombie_supply_sergeant_summoning", "hit_self": true },
-        "cooldown": 30,
-        "monster_message": "The zombie sergeant gargles with rage, and spectral troops begin to gather around!"
-      }
+      [ "ZOMBIE_SUMMON_SOLDIERS", 30 ]
     ],
     "death_drops": "mon_zombie_soldier_death_drops",
     "harvest": "CBM_OP",

@@ -465,7 +465,13 @@ bool MonsterGroupManager::is_animal(const mongroup_id& group_name) {
 const mtype_id& MonsterGroupManager::GetRandomMonsterFromGroup(const mongroup_id& group_name) {
     const auto& group = group_name.obj();
     int spawn_chance = rng(1, group.freq_total); // Default 1000 unless specified
+    // This evolution family has a time-gated outcome. Its unused weight goes to the default.
+    static const mongroup_id electric_upgrades("GROUP_ZOMBIE_ELECTRIC_UPGRADE");
     for (const auto& monster_type : group.monsters) {
+        if (group_name == electric_upgrades && monster_type.starts > 0_turns
+            && calendar::turn <= calendar::start_of_cataclysm + monster_type.starts) {
+            continue;
+        }
         if (monster_type.frequency >= spawn_chance) {
             if (!monster_type.monster_group.is_null()) {
                 return GetRandomMonsterFromGroup(monster_type.monster_group);

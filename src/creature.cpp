@@ -1257,7 +1257,11 @@ dealt_damage_instance Creature::deal_damage(
     damage_instance d = dam; // copy, since we will mutate in absorb_hit
 
     dealt_damage_instance dealt_dams;
-    absorb_hit(bp, d);
+    if (monster* mon = source == nullptr ? as_monster() : nullptr) {
+        mon->absorb_hit(bp, d, true);
+    } else {
+        absorb_hit(bp, d);
+    }
 
     // Add up all the damage units dealt
     for (const auto& it : d.damage_units) {

@@ -262,5 +262,18 @@
     "special_attacks": [ [ "DISAPPEAR", 60 ] ],
     "death_function": [ "MELT" ],
     "flags": [ "SEES", "HEARS", "GOODHEARING", "NOHEAD", "NO_BREATHE", "ELECTRIC", "ELECTRIC_FIELD" ]
+  },
+  {
+    "type": "MONSTER",
+    "id": "mon_zombie_conduit",
+    "copy-from": "mon_zombie_electric",
+    "looks_like": "mon_zombie_electric",
+    "name": { "str": "conduit zombie" },
+    "description": "Pulses of electrical energy surge beneath this corpse's skin, occasionally leaping to nearby zombies. The creatures around it twitch and crackle with residual charge.",
+    "upgrades": false,
+    "hp": 120,
+    "speed": 90,
+    "color": "cyan",
+    "extend": { "special_attacks": [ [ "ZOMBIE_CONDUCTIVE_EMPOWERMENT", 10 ] ] }
   }
 ]
