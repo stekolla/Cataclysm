@@ -102,7 +102,6 @@ void addict_effect(Character& u, addiction& add) {
 
             u.mod_per_bonus(-1, true);
             u.mod_int_bonus(-1, true);
-            if (x_in_y(in, to_turns<int>(2_hours))) { u.mod_healthy_mod(-1, -in * 10); }
 
             const bool is_alcohol = add.type == add_type::ALCOHOL;
             const bool on_ghb = is_alcohol && u.has_effect(effect_took_antinarcoleptic);
@@ -162,7 +161,6 @@ void addict_effect(Character& u, addiction& add) {
             u.mod_per_bonus(-1, true);
             u.mod_dex_bonus(-1, true);
             if (u.get_pain() < in * 2) { u.mod_pain(1); }
-            if (one_in(1200 - 30 * in)) { u.mod_healthy_mod(-1, -in * 30); }
             if (one_in(20) && dice(2, 20) < in) {
                 u.add_msg_if_player(
                     m_bad, _("Your hands start shaking… you need some painkillers."));
@@ -183,7 +181,6 @@ void addict_effect(Character& u, addiction& add) {
             if (current_stim > -75 && action_time_scale::once_every_this_tick(3_minutes)) {
                 u.mod_stim(-1);
             }
-            if (rng(0, 150) <= in) { u.mod_healthy_mod(-1, -in); }
             if (dice(2, 100) < in) {
                 u.add_msg_if_player(m_warning, _("You feel depressed.  Speed would help."));
                 u.add_morale(MORALE_CRAVING_SPEED, -25, -50 - 10 * in);

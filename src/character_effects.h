@@ -1,6 +1,7 @@
 #pragma once
 
 class Character;
+class Creature;
 
 struct stat_mod {
     int strength = 0;
@@ -27,6 +28,9 @@ int calc_morale_fatigue_cap(int fatigue);
 
 /** Returns the modifier value used for vomiting effects */
 double vomit_mod(const Character& ch);
+
+/// Roll an existing one-in-N chance to inflict or worsen a bite wound.
+auto roll_wound_infection(const Creature& target, int one_in_chance) -> bool;
 
 /** Returns a value used when attempting to convince NPC's of something */
 int talk_skill(const Character& ch);

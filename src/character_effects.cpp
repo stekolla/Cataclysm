@@ -23,6 +23,14 @@
 #include "weather/weather.h"
 #include "weather/weather_gen.h"
 
+auto character_effects::roll_wound_infection(const Creature& target, int one_in_chance) -> bool {
+    const auto* character = target.as_character();
+    if (one_in_chance <= 1 || character == nullptr || character->get_healthy() == 0.0f) {
+        return one_in(one_in_chance);
+    }
+    return x_in_y(character->disease_susceptibility_multiplier(), one_in_chance);
+}
+
 static const trait_id trait_CENOBITE("CENOBITE");
 static const trait_id trait_INT_SLIME("INT_SLIME");
 static const trait_id trait_NAUSEA("NAUSEA");

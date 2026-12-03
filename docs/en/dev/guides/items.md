@@ -5,6 +5,15 @@ Here are some common tasks that you might want to do with items.
 
 ## Item data conventions
 
+For comestibles, `healthy` grants general health immediately when positive. Ordinary food has no
+health penalty. A comestible with `health_supplement` shares the once-per-day supplement cooldown.
+
+Use `meal_calorie_multiplier` only for selected prepared foods. It defaults to `1.0` and applies
+after calculating the calories contributed by ingredients. The bonus appears in inspection and
+applies when eating the finished dish, but does not transfer when the dish is used as an ingredient.
+The initial examples are `soup_veggy` (+10% calories, +1 health) and `soup_meat` (+25% calories,
++4 health).
+
 - Use `str_sp` for translatable names with identical singular and plural forms.
 - Give digital files, including scanned books, at least 1 ml volume. Zero-volume items are rejected.
 - For standalone item groups, use `[ "item_id", weight ]` entries in `items`.

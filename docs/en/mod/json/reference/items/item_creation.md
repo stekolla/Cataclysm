@@ -794,7 +794,7 @@ Possible values (see src/enums.h for an up-to-date list):
 - `AEP_FORCE_TELEPORT` Occasionally force a teleport
 - `AEP_MOVEMENT_NOISE` Makes noise when you move
 - `AEP_BAD_WEATHER` More likely to experience bad weather
-- `AEP_SICK` Decreases health over time
+- `AEP_SICK` Legacy artifact effect. It no longer reduces general health.
 
 #### `effects_worn`
 

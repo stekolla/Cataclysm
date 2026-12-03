@@ -262,13 +262,11 @@ Do not select new reserve capacities, meal intervals, buff magnitudes, stacking 
 
 ## 5. General health
 
-**Status:** Adopted design direction. Numerical balancing, disease-specific behavior, and implementation details remain open.
+**Status:** Initial values and eligible routes are defined below. Further balance changes are open.
 
 ### 5.1 Current context
 
-The inherited system tracks current general health (`healthy`) and a separate, decaying target (`healthy_mod`). Actual health gradually approaches that target. Food, supplements, radiation, sleep deprivation, drugs, and other conditions influence the target, but the player receives limited feedback about their eventual effects.
-
-General health currently influences natural resting healing and the healing contribution of bandaging and disinfection. The generic disease system supports health-based resistance, but its use in base-game disease definitions is limited. Disease resistance and recovery need further review rather than assuming that all illnesses currently respond to general health.
+General health ranges from 0 to 100. Zero is normal recovery. Positive gains apply immediately and health decays by 10 points per day. There is no separate target.
 
 ### 5.2 Intended player experience
 
@@ -305,14 +303,15 @@ Rotten food, radiation exposure, drug misuse, and severe sleep deprivation may s
 
 Review existing health-related mutations, enchantments, artifacts, and CBMs before removing the old model. For example, preserve meaningful benefits and dependency trade-offs of the Leukocyte Breeder where appropriate, without retaining a negative health target solely for that purpose.
 
-### 5.6 Open decisions and dependencies
+### 5.6 Initial balance and eligible disease routes
 
-- Maximum health, accumulation and decay rates, magnitude of healing benefits, and the relative effectiveness of food, supplements, and other sources.
-- Which diseases respond to general health, how resistance is applied, and how recovery is accelerated without bypassing necessary treatments.
-- How health-related benefits combine with rest quality, injuries, pain, and medical treatment. General health and rest quality should remain distinct, complementary recovery inputs (see [Fatigue, sleep, and rest](#6-fatigue-sleep-and-rest)); integrate these benefits into existing injury and medical mechanics as established in Section 9. Exact recovery modifiers remain open.
-- How to adapt existing harmful effects, mutation and CBM modifiers, item data, and player-facing descriptions to the single-value model.
+At 100 health, positive resting and medical healing are 50% faster. Eligible disease susceptibility is 25% lower and eligible recovery has a 25% higher rate or chance. These benefits scale linearly from zero.
 
-These decisions should be resolved before implementing or balancing the affected mechanics. Do not treat the existing healing multipliers or disease thresholds as the final design targets.
+- Contaminated food: general health lowers non-guaranteed exposure probability and shortens the symptom countdown for opted-in disease definitions. Direct poisoning and rotten-food hazards do not use that susceptibility roll.
+- Fungal spores: health reduces the existing infection chance. Fungal immunity is unchanged; established fungal disease has no health-based recovery hook.
+- Bite wounds and wound infections: health reduces non-guaranteed onset or worsening from bite attacks and improves existing recovery rolls. The wound's own progression timers, resistance, and guaranteed treatment are unchanged.
+
+A multivitamin or gummy vitamin grants 10 health at most once per 24 game hours. A powered Leukocyte Breeder maintains at least 50 health at the health update cadence. The vaccine grants 200 before the 100-point cap; Panaceus grants 25, and royal beef grants 10. Review these outliers in a later balance pass.
 
 ## 6. Fatigue, sleep, and rest
 

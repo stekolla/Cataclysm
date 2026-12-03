@@ -4,6 +4,7 @@
 #include "assign.h"
 #include "avatar.h"
 #include "calendar.h"
+#include "character_effects.h"
 #include "creature.h"
 #include "creature_functions.h"
 #include "enums.h"
@@ -474,7 +475,9 @@ void bite_actor::load_internal(const JsonObject& obj, const std::string& src) {
 
 void bite_actor::on_damage(monster& z, Creature& target, dealt_damage_instance& dealt) const {
     melee_actor::on_damage(z, target, dealt);
-    if (target.has_effect(effect_grabbed) && one_in(no_infection_chance - dealt.total_damage())) {
+    if (target.has_effect(effect_grabbed)
+        && character_effects::
+            roll_wound_infection(target, no_infection_chance - dealt.total_damage())) {
         const bodypart_str_id& hit = dealt.bp_hit;
         if (target.has_effect(effect_bite, hit)) {
             target.add_effect(effect_bite, 40_minutes, hit);

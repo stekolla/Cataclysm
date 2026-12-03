@@ -1635,9 +1635,8 @@ bool can_use_mutation(const trait_id& mut, const Character& character) {
         // 1kJ or more = too much bionic power
         (mdata.mana && character.magic->available_mana() <= 10) ||
         // 10 or more = too much mana
-        (mdata.health && character.get_healthy() <= -100) ||
-        // 10 or more = too much mana
-        (mdata.fatigue && character.get_fatigue() >= fatigue_levels::exhausted));
+        (mdata.health && character.get_healthy() < std::max(0, mdata.cost))
+        || (mdata.fatigue && character.get_fatigue() >= fatigue_levels::exhausted));
 }
 
 bool can_use_mutation_warn(const trait_id& mut, const Character& character) {
@@ -1673,9 +1672,7 @@ void Character::mutation_spend_resources(const trait_id& mut) {
             magic->mod_mana(*this, -cost); // flipped, because it should be consuming mana not
                                            // adding to it
         }
-        if (mdata.health) {
-            mod_healthy(-cost); // flipped, because it should be consuming health not adding to it
-        }
+        if (mdata.health) { set_healthy(get_healthy() - cost); }
         if (mdata.pain) { mod_pain(cost); }
         if (mdata.bionic) {
             // flipped, because it should be consuming bionic power not adding to it

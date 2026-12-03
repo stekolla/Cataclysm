@@ -437,22 +437,9 @@ void Character::process_one_effect(effect& it, bool is_new) {
         }
     }
 
-    // Handle health mod
-    val = get_effect("H_MOD", reduced);
-    if (val != 0) {
-        mod = 1;
-        if (is_new || it.activated(calendar::turn, "H_MOD", val, reduced, mod)) {
-            int bounded = bound_mod_to_vals(
-                get_healthy_mod(), val, it.get_max_val("H_MOD", reduced),
-                it.get_min_val("H_MOD", reduced));
-            // This already applies bounds, so we pass them through.
-            mod_healthy_mod(bounded, get_healthy_mod() + bounded);
-        }
-    }
-
     // Handle health
     val = get_effect("HEALTH", reduced);
-    if (val != 0) {
+    if (val > 0) {
         mod = 1;
         if (is_new || it.activated(calendar::turn, "HEALTH", val, reduced, mod)) {
             mod_healthy(bound_mod_to_vals(
@@ -901,7 +888,6 @@ void Character::environmental_revert_effect() {
     set_thirst(0);
     set_fatigue(0);
     set_healthy(0);
-    set_healthy_mod(0);
     set_stim(0);
     set_pain(0);
     set_painkiller(0);

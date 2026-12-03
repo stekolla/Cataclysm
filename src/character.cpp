@@ -486,7 +486,6 @@ Character::Character()
     per_bonus = 0;
     int_bonus = 0;
     healthy = 0;
-    healthy_mod = 0;
     thirst = 0;
     fatigue = 0;
     sleep_deprivation = 0;
@@ -605,7 +604,6 @@ void Character::move_operator_common(Character&& source) noexcept {
     int_bonus = source.int_bonus;
 
     healthy = source.healthy;
-    healthy_mod = source.healthy_mod;
 
     init_age = source.init_age;
     init_height = source.init_height;
@@ -1774,19 +1772,35 @@ void Character::force_movement_mode(character_movemode new_mode) {
     move_mode = new_mode;
 }
 
-void Character::expose_to_disease(const diseasetype_id dis_type) {
-    const std::optional<int>& healt_thresh = dis_type->health_threshold;
-    if (healt_thresh && healt_thresh.value() < get_healthy()) { return; }
+auto Character::disease_susceptibility_multiplier() const -> double {
+    return 1.0 - get_healthy() / 400.0;
+}
+
+auto Character::disease_recovery_multiplier() const -> double {
+    return 1.0 + get_healthy() / 400.0;
+}
+
+void Character::expose_to_disease(const diseasetype_id dis_type, int exposure_probability) {
+    const auto affected_by_health = dis_type->affected_by_health;
+    if (exposure_probability <= 0) { return; }
+    if (exposure_probability < 100) {
+        const auto susceptibility = affected_by_health ? disease_susceptibility_multiplier() : 1.0;
+        if (!x_in_y(exposure_probability * susceptibility, 100)) { return; }
+    }
+    const auto duration = [&] {
+        const auto base = rng(dis_type->min_duration, dis_type->max_duration);
+        if (!affected_by_health || base <= 0_turns) { return base; }
+        return std::max(1_turns, base / disease_recovery_multiplier());
+    };
     const std::set<body_part>& bps = dis_type->affected_bodyparts;
     if (!bps.empty()) {
         for (const body_part& bp : bps) {
-            add_effect(dis_type->symptoms, rng(dis_type->min_duration, dis_type->max_duration),
-                       convert_bp(bp), rng(dis_type->min_intensity, dis_type->max_intensity));
+            add_effect(dis_type->symptoms, duration(), convert_bp(bp),
+                       rng(dis_type->min_intensity, dis_type->max_intensity));
         }
     } else {
-        add_effect(
-            dis_type->symptoms, rng(dis_type->min_duration, dis_type->max_duration),
-            bodypart_str_id::NULL_ID(), rng(dis_type->min_intensity, dis_type->max_intensity));
+        add_effect(dis_type->symptoms, duration(), bodypart_str_id::NULL_ID(),
+                   rng(dis_type->min_intensity, dis_type->max_intensity));
     }
 }
 
@@ -4394,7 +4408,6 @@ int Character::ranged_per_mod() const {
 }
 
 float Character::get_healthy() const { return healthy; }
-float Character::get_healthy_mod() const { return healthy_mod; }
 int Character::get_char_hearing_protection(bool advanced) const {
     int ret = 0;
     for (auto& item : worn) { ret += item->get_hearing_protection(advanced); }
@@ -4471,17 +4484,17 @@ void Character::print_health() const {
     if (!is_player()) { return; }
     int current_health = get_healthy();
     if (get_option<std::string>("HEALTH_STYLE") == "number") {
-        add_msg_if_player(_("Your current health value is %d."), current_health);
+        add_msg_if_player(_("General health: %d/100.  Resting and medical healing bonus: %d%%."),
+                          current_health, current_health / 2);
     }
 
     static const std::map<int, std::string> msg_categories =
-        {{-100, "health_horrible"}, {-50, "health_very_bad"},  {-10, "health_bad"},      {10, ""},
-         {50, "health_good"},       {100, "health_very_good"}, {INT_MAX, "health_great"}};
+        {{0, ""}, {50, "health_good"}, {99, "health_very_good"}, {100, "health_great"}};
 
     auto iter = msg_categories.lower_bound(current_health);
     if (iter != msg_categories.end() && !iter->second.empty()) {
         const translation msg = SNIPPET.random_from_category(iter->second).value_or(translation());
-        add_msg_if_player(current_health > 0 ? m_good : m_bad, "%s", msg);
+        add_msg_if_player(m_good, "%s", msg);
     }
 }
 
@@ -4506,44 +4519,17 @@ template <> std::string enum_to_string<character_stat>(character_stat data) {
 }
 } // namespace io
 
-void Character::set_healthy(float nhealthy) { healthy = nhealthy; }
+void Character::set_healthy(float nhealthy) {
+    healthy = std::clamp(nhealthy, 0.0f, static_cast<float>(get_max_healthy()));
+}
 void Character::mod_healthy(float nhealthy) {
+    if (nhealthy <= 0.0f) { return; }
     float mut_rate = 1.0f;
     for (const trait_id& mut : get_mutations()) { mut_rate *= mut.obj().healthy_rate; }
-    healthy += nhealthy * mut_rate;
-}
-void Character::set_healthy_mod(float nhealthy_mod) { healthy_mod = nhealthy_mod; }
-void Character::mod_healthy_mod(float nhealthy_mod, float cap) {
-    // TODO: This really should be a full morale-like system, with per-effect caps
-    //       and durations.  This version prevents any single effect from exceeding its
-    //       intended ceiling, but multiple effects will overlap instead of adding.
-
-    // Cap indicates how far the mod is allowed to shift in this direction.
-    // It can have a different sign to the mod, e.g. for items that treat
-    // extremely low health, but can't make you healthy.
-    if (nhealthy_mod == 0 || cap == 0) { return; }
-    float low_cap;
-    float high_cap;
-    if (nhealthy_mod < 0) {
-        low_cap = cap;
-        high_cap = 200;
-    } else {
-        low_cap = -200;
-        high_cap = cap;
-    }
-
-    // If we're already out-of-bounds, we don't need to do anything.
-    if ((healthy_mod <= low_cap && nhealthy_mod < 0)
-        || (healthy_mod >= high_cap && nhealthy_mod > 0)) {
-        return;
-    }
-
-    healthy_mod += nhealthy_mod;
-
-    // Since we already bailed out if we were out-of-bounds, we can
-    // just clamp to the boundaries here.
-    healthy_mod = std::min(healthy_mod, high_cap);
-    healthy_mod = std::max(healthy_mod, low_cap);
+    const auto gain = nhealthy * mut_rate;
+    const auto adjusted_gain =
+        gain + bonus_from_enchantments(gain, enchantment_value_id("HEALTHY_MULT"));
+    set_healthy(healthy + std::max(0.0, adjusted_gain));
 }
 
 int Character::get_stored_kcal() const { return stored_calories; }
@@ -4757,7 +4743,7 @@ std::string Character::get_weight_string() const {
     return std::to_string(display_weight) + " " + weight_units();
 }
 
-int Character::get_max_healthy() const { return 200; }
+int Character::get_max_healthy() const { return 100; }
 
 void Character::regen(int rate_multiplier) {
     int pain_ticks = rate_multiplier;
@@ -4836,44 +4822,15 @@ void Character::enforce_minimum_healing() {
     }
 }
 
-void Character::update_health(int external_modifiers) {
-    if (has_artifact_with(AEP_SICK)) {
-        // Carrying a sickness artifact makes your health 50 points worse on average
-        external_modifiers -= 50;
-    }
-    // Limit healthy_mod to [-200, 200].
-    // This also sets approximate bounds for the character's health.
-    if (get_healthy_mod() > get_max_healthy()) {
-        set_healthy_mod(get_max_healthy());
-    } else if (get_healthy_mod() < -200) {
-        set_healthy_mod(-200);
-    }
-
-    float effective_healthy_mod = get_healthy_mod();
-
-    if (has_active_bionic(bio_leukocyte)) {
-        // Side effect: dependency
-        mod_healthy_mod(-50, -200);
-        effective_healthy_mod = 100;
-    }
-
-    // Apply enchantment healthy_rate as a multiplier to the target health level
-    // healthy_rate > 1.0 boosts health toward max, < 1.0 reduces it toward negative
-    effective_healthy_mod +=
-        bonus_from_enchantments(effective_healthy_mod, enchantment_value_id("HEALTHY_MULT"));
-
-    // Health tends toward healthy_mod.
-    // For small differences, it changes 4 points per day
-    // For large ones, up to ~40% of the difference per day
-    float health_change = effective_healthy_mod - get_healthy() + external_modifiers;
-    mod_healthy(health_change * (1 - 0.9971));
-
-    // And healthy_mod decays over time.
-    // Slowly near 0, but it's hard to overpower it near +/-100
-    set_healthy_mod(get_healthy_mod() * 0.9955f);
-
-    add_msg(m_debug, "Health: %d, Health mod: %d", static_cast<int>(get_healthy()),
-            static_cast<int>(get_healthy_mod()));
+void Character::update_health(const time_duration& duration) {
+    const auto ticks = calendar::ticks_between(duration, 30_minutes);
+    if (ticks <= 0) { return; }
+    const auto floor =
+        has_active_bionic(bio_leukocyte) && get_power_level() >= bio_leukocyte->power_over_time
+            ? 50.0f
+            : 0.0f;
+    constexpr auto daily_decay = 10.0f;
+    set_healthy(std::max(floor, healthy - ticks * daily_decay / 48.0f));
 }
 
 void Character::update_body() { update_body(1_turns); }
@@ -4902,11 +4859,7 @@ void Character::update_body(const time_duration& duration) {
     int days_passed = calendar::ticks_between(duration, 24_hours);
     for (; days_passed > 0; days_passed--) { enforce_minimum_healing(); }
 
-    int thirty_mins = calendar::ticks_between(duration, 30_minutes);
-    for (; thirty_mins > 0; thirty_mins--) {
-        // Radiation kills health even at low doses
-        update_health(has_trait(trait_RADIOGENIC) ? 0 : -get_rad());
-    }
+    update_health(duration);
 
     for (const auto& v : vitamin::all()) {
         const time_duration rate = vitamin_rate(v.id);
@@ -5282,21 +5235,17 @@ void Character::check_needs_extremes() {
                 _("Your mind feels foggy from lack of good sleep, and your eyes keep trying to close against your will."));
             mod_fatigue(5);
 
-            if (one_in(10)) { mod_healthy_mod(-1, 0); }
         } else if (sleep_deprivation < sleep_deprivation_levels::major) {
             add_msg_if_player(
                 m_bad,
                 _("Your mind feels weary, and you dread every wakeful minute that passes.  You crave sleep, and feel like you're about to collapse."));
             mod_fatigue(10);
 
-            if (one_in(5)) { mod_healthy_mod(-2, -20); }
         } else if (sleep_deprivation < sleep_deprivation_levels::massive) {
             add_msg_if_player(
                 m_bad,
                 _("You haven't slept decently for so long that your whole body is screaming for mercy.  It's a miracle that you're still awake, but it just feels like a curse now."));
             mod_fatigue(40);
-
-            mod_healthy_mod(-5, -50);
         }
         // else you pass out for 20 hours, guaranteed
 
@@ -7197,11 +7146,7 @@ float Character::healing_rate_medicine(float at_rest_quality, const bodypart_id&
     // increase healing if character has both effects
     if (!e_bandaged.is_null() && !e_disinfected.is_null()) { rate_medicine *= 2; }
 
-    if (get_healthy() > 0.0f) {
-        rate_medicine *= 1.0f + get_healthy() / 200.0f;
-    } else {
-        rate_medicine *= 1.0f + get_healthy() / 400.0f;
-    }
+    if (rate_medicine > 0.0f) { rate_medicine *= 1.0f + get_healthy() / 200.0f; }
     float primary_hp_mod = mutation_value("hp_modifier");
     if (primary_hp_mod < 0.0f) {
         // HP mod can't get below -1.0
@@ -8129,7 +8074,6 @@ void Character::vomit() {
     stomach.empty();
     set_thirst(std::max(0, get_thirst()));
     remove_effect(effect_bloated);
-    if (get_healthy_mod() > 0) { set_healthy_mod(0); }
 
     moves -= 100;
     // get_effect is more correct than has_effect because of body parts
@@ -9302,7 +9246,7 @@ void Character::rooted()
     if ((has_trait(trait_ROOTS2) || has_trait(trait_ROOTS3))
         && get_map().has_flag(flag_PLOWABLE, bub_pos()) && shoe_factor != 1.0) {
         if (get_thirst() <= thirst_levels::turgid && x_in_y(75, 425)) { mod_thirst(-1); }
-        mod_healthy_mod(5, 50);
+        if (get_healthy() < 50.0f) { mod_healthy(std::min(5.0f, 50.0f - get_healthy())); }
     }
 }
 

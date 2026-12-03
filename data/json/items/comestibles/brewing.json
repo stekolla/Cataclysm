@@ -55,7 +55,7 @@
     "container": "jug_plastic",
     "calories": 26,
     "quench": 2,
-    "healthy": -2,
+    "healthy": 0,
     "fun": 2,
     "material": [ "water", "alcohol" ]
   },
@@ -198,7 +198,7 @@
     "description": "Fermented, but not distilled moonshine.  Contains all the contaminants you don't want in your moonshine.",
     "copy-from": "wash_whiskey",
     "quench": -2,
-    "healthy": -10,
+    "healthy": 0,
     "fun": -20
   },
   {

@@ -375,15 +375,12 @@ public:
 
     /** Getters for health values exclusive to characters */
     virtual float get_healthy() const;
-    virtual float get_healthy_mod() const;
 
     /** Modifiers for health values exclusive to characters */
     virtual void mod_healthy(float nhealthy);
-    virtual void mod_healthy_mod(float nhealthy_mod, float cap);
 
     /** Setters for health values exclusive to characters */
     virtual void set_healthy(float nhealthy);
-    virtual void set_healthy_mod(float nhealthy_mod);
 
     /** Getter for need values exclusive to characters */
     int get_stored_kcal() const;
@@ -502,7 +499,7 @@ public:
     /** get best quality item that this character has */
     item* best_quality_item(const quality_id& qual);
     /** Handles health fluctuations over time */
-    virtual void update_health(int external_modifiers = 0);
+    void update_health(const time_duration& duration);
     /** Updates all "biology" by one turn. Should be called once every turn. */
     void update_body();
     /** Updates all "biology" as if time between `from` and `to` passed. */
@@ -594,7 +591,9 @@ public:
     void force_movement_mode(character_movemode mode);
 
     /**Determine if character is susceptible to dis_type and if so apply the symptoms*/
-    void expose_to_disease(diseasetype_id dis_type);
+    void expose_to_disease(diseasetype_id dis_type, int exposure_probability = 100);
+    auto disease_susceptibility_multiplier() const -> double;
+    auto disease_recovery_multiplier() const -> double;
     /**
      * Handles end-of-turn processing.
      */
@@ -2244,9 +2243,16 @@ public:
      * depending on choice of ingredients */
     std::pair<nutrients, nutrients> compute_nutrient_range(
         const item&, const recipe_id&, const cata::flat_set<flag_id>& extra_flags = {});
+
+private:
+    std::pair<nutrients, nutrients> compute_base_nutrient_range(
+        const item&, const recipe_id&, const cata::flat_set<flag_id>& extra_flags);
     /** Same, but across arbitrary recipes */
-    std::pair<nutrients, nutrients> compute_nutrient_range(
+    std::pair<nutrients, nutrients> compute_base_nutrient_range(
         const itype_id&, const cata::flat_set<flag_id>& extra_flags = {});
+    nutrients compute_base_nutrients(const item&) const;
+
+public:
     /** Returns allergy type or MORALE_NULL if not allergic for this character */
     morale_type allergy_type(const item& food) const;
     nutrients compute_effective_nutrients(const item&) const;
@@ -2390,7 +2396,6 @@ protected:
 
     /** How healthy the character is. */
     float healthy = 0;
-    float healthy_mod = 0;
 
     /** age in years at character creation */
     int init_age = 25;

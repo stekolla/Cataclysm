@@ -510,7 +510,7 @@ void Character::load(const JsonObject& data) {
     data.read("activity_vehicle_part_index", activity_vehicle_part_index);
     // health
     data.read("healthy", healthy);
-    data.read("healthy_mod", healthy_mod);
+    set_healthy(healthy);
 
     // @todo Remove after stable
     {
@@ -798,7 +798,6 @@ void Character::store(JsonOut& json) const {
 
     // health
     json.member("healthy", healthy);
-    json.member("healthy_mod", healthy_mod);
 
     // needs
     json.member("thirst", thirst);

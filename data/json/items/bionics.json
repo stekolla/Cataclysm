@@ -619,7 +619,7 @@
     "price_postapoc": "370 USD",
     "name": { "str": "Leukocyte Breeder System CBM" },
     "looks_like": "bio_int_enhancer",
-    "description": "A medical regulator that uses bionic power to stimulate white blood cell production.  It is designed to run continuously; interrupting it can cause unpleasant side effects.",
+    "description": "A medical regulator that uses bionic power to stimulate white blood cell production.  While powered, it maintains at least 50 general health.",
     "price": "11500 USD",
     "weight": "600 g",
     "difficulty": 6

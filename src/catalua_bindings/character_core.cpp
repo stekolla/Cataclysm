@@ -63,13 +63,10 @@ auto reg_character_core(sol::usertype<Character>& ut) -> void {
     SET_FX_T(set_speed_bonus, void(int));
 
     SET_FX_T(get_healthy, float() const);
-    SET_FX_T(get_healthy_mod, float() const);
 
     SET_FX_T(mod_healthy, void(float));
-    SET_FX_T(mod_healthy_mod, void(float, float));
 
     SET_FX_T(set_healthy, void(float));
-    SET_FX_T(set_healthy_mod, void(float));
 
     SET_FX_T(get_stored_kcal, int() const);
 
@@ -169,7 +166,9 @@ auto reg_character_core(sol::usertype<Character>& ut) -> void {
 
     SET_FX_T(set_movement_mode, void(character_movemode));
 
-    SET_FX_T(expose_to_disease, void(diseasetype_id));
+    luna::set_fx(ut, "expose_to_disease", [](Character& who, diseasetype_id disease) {
+        who.expose_to_disease(disease);
+    });
 
     SET_FX_T(is_quiet, bool() const);
 

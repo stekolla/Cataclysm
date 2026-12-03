@@ -326,17 +326,6 @@ bool effect_type::load_mod_data(const JsonObject& jo, const std::string& member)
             j, mod_data, mod_data_types, "health_chance_bot", member, "HEALTH", "chance_bot");
         extract_effect(j, mod_data, mod_data_types, "health_tick", member, "HEALTH", "tick");
 
-        // Then health mod
-        extract_effect(j, mod_data, mod_data_types, "h_mod_amount", member, "H_MOD", "amount");
-        extract_effect(j, mod_data, mod_data_types, "h_mod_min", member, "H_MOD", "min");
-        extract_effect(j, mod_data, mod_data_types, "h_mod_max", member, "H_MOD", "max");
-        extract_effect(j, mod_data, mod_data_types, "h_mod_min_val", member, "H_MOD", "min_val");
-        extract_effect(j, mod_data, mod_data_types, "h_mod_max_val", member, "H_MOD", "max_val");
-        extract_effect(j, mod_data, mod_data_types, "h_mod_chance", member, "H_MOD", "chance_top");
-        extract_effect(
-            j, mod_data, mod_data_types, "h_mod_chance_bot", member, "H_MOD", "chance_bot");
-        extract_effect(j, mod_data, mod_data_types, "h_mod_tick", member, "H_MOD", "tick");
-
         // Then radiation
         extract_effect(j, mod_data, mod_data_types, "rad_amount", member, "RAD", "amount");
         extract_effect(j, mod_data, mod_data_types, "rad_min", member, "RAD", "min");

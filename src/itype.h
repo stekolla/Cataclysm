@@ -132,6 +132,8 @@ public:
     /** Nutrition values to use for this type when they aren't calculated from
      * components */
     nutrients default_nutrition;
+    float meal_calorie_multiplier = 1.0f;
+    bool health_supplement = false;
 
     /** Time until becomes rotten at standard temperature, or zero if never spoils */
     time_duration spoils = 0_turns;

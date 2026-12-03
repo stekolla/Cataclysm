@@ -251,7 +251,7 @@
     "comestible_type": "FOOD",
     "symbol": "%",
     "quench": 2,
-    "healthy": -1,
+    "healthy": 0,
     "calories": 112,
     "description": "Elderberries, toxic when eaten raw but great when cooked.",
     "price": "4 USD",

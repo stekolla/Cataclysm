@@ -485,6 +485,23 @@
   },
   {
     "type": "COMESTIBLE",
+    "id": "test_health_contaminated_meal",
+    "copy-from": "test_nutrition_meal",
+    "name": { "str": "TEST contaminated meal" },
+    "contamination": [ { "disease": "test_health_foodborne", "probability": 100 } ]
+  },
+  {
+    "type": "disease_type",
+    "id": "test_health_foodborne",
+    "min_duration": "1 h",
+    "max_duration": "1 h",
+    "min_intensity": 1,
+    "max_intensity": 1,
+    "affected_by_health": true,
+    "symptoms": "foodpoison"
+  },
+  {
+    "type": "COMESTIBLE",
     "id": "test_auto_consume_food_soon",
     "name": { "str": "TEST auto-consume food expiring soon" },
     "description": "An auto-consume priority test fixture with a short shelf life.",

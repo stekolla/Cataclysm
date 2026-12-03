@@ -185,7 +185,6 @@ static const trait_flag_str_id trait_flag_CANNIBAL("CANNIBAL");
 static const trait_id trait_CARNIVORE("CARNIVORE");
 static const trait_id trait_ILLITERATE("ILLITERATE");
 static const trait_id trait_LIGHTWEIGHT("LIGHTWEIGHT");
-static const trait_id trait_PROJUNK2("PROJUNK2");
 static const trait_id trait_TOLERANCE("TOLERANCE");
 static const trait_id trait_WOOLALLERGY("WOOLALLERGY");
 
@@ -1804,10 +1803,9 @@ void item::food_info(
     if (max_nutr.kcal != 0 || food_item->get_comestible()->quench != 0) {
         if (parts->test(iteminfo_parts::FOOD_NUTRITION)) {
             info.emplace_back("FOOD", _("<bold>Calories (kcal)</bold>: "), "", iteminfo::no_newline,
-                              viewer.compute_effective_nutrients(*food_item).kcal);
+                              min_nutr.kcal);
             if (max_nutr.kcal != min_nutr.kcal) {
-                info.emplace_back("FOOD", _("-"), "", iteminfo::no_newline,
-                                  viewer.compute_effective_nutrients(*food_item).kcal);
+                info.emplace_back("FOOD", _("-"), "", iteminfo::no_newline, max_nutr.kcal);
             }
         }
         if (parts->test(iteminfo_parts::FOOD_QUENCH)) {
@@ -1821,11 +1819,8 @@ void item::food_info(
     }
 
     const auto healthy = food_item->get_comestible()->healthy;
-    // PROJUNK2 characters get no negative healthy effect, see Character::consume_effects
-    const auto ignores_healthy =
-        healthy < 0 && viewer.has_trait(trait_PROJUNK2) && !food_item->has_flag(flag_NO_INGEST);
-    if (healthy != 0 && !ignores_healthy && parts->test(iteminfo_parts::FOOD_HEALTHY)) {
-        info.emplace_back("FOOD", _("Healthy: "), healthy);
+    if (healthy > 0 && parts->test(iteminfo_parts::FOOD_HEALTHY)) {
+        info.emplace_back("FOOD", _("General health: "), healthy);
     }
 
     if (parts->test(iteminfo_parts::FOOD_PORTIONS)) {

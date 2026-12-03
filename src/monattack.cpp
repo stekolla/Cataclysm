@@ -7,6 +7,7 @@
 #include "bodypart.h"
 #include "calendar.h"
 #include "character.h"
+#include "character_effects.h"
 #include "character_id.h"
 #include "character_martial_arts.h"
 #include "creature.h"
@@ -4345,7 +4346,7 @@ bool mattack::stretch_bite(monster* z) {
             _("The %1$s's teeth sink into <npcname>'s %2$s!"), z->name(),
             body_part_name_accusative(hit_token));
 
-        if (one_in(16 - dam)) {
+        if (character_effects::roll_wound_infection(*target, 16 - dam)) {
             if (target->has_effect(effect_bite, hit.id())) {
                 target->add_effect(effect_bite, 40_minutes, hit.id());
             } else if (target->has_effect(effect_infected, hit.id())) {

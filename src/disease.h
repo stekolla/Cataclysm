@@ -28,7 +28,7 @@ public:
     /**Affected body parts*/
     std::set<body_part> affected_bodyparts;
     /**If not empty this sets the health threshold above which you're immune to the disease*/
-    std::optional<int> health_threshold;
+    bool affected_by_health = false;
     /**effect applied by this disease*/
     efftype_id symptoms;
 

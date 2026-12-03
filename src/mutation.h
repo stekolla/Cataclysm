@@ -179,7 +179,7 @@ struct mutation_branch {
     /**Map of glowing body parts and their glow intensity*/
     std::map<body_part, float> lumination;
 
-    /**How fast does healthy tends toward healthy_mod*/
+    /// Multiplier for positive general health gains.
     float healthy_rate = 1.0f;
 
     /**maximum damage dealt by water every minute when wet. Can be negative and regen hit points.*/

@@ -205,16 +205,16 @@ When you sort your inventory by category, these are the categories that are disp
 
 ### Disease
 
-| Identifier         | Description                                                                                              |
-| ------------------ | -------------------------------------------------------------------------------------------------------- |
-| id                 | Unique ID. Must be one continuous word, use underscores if necessary.                                    |
-| min_duration       | The minimum duration the disease can last. Uses strings "x m", "x s","x d".                              |
-| max_duration       | The maximum duration the disease can last.                                                               |
-| min_intensity      | The minimum intensity of the effect applied by the disease                                               |
-| max_intensity      | The maximum intensity of the effect.                                                                     |
-| health_threshold   | The amount of health above which one is immune to the disease. Must be between -200 and 200. (optional ) |
-| symptoms           | The effect applied by the disease.                                                                       |
-| affected_bodyparts | The list of bodyparts on which the effect is applied. (optional, default to num_bp)                      |
+| Identifier         | Description                                                                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| id                 | Unique ID. Must be one continuous word, use underscores if necessary.                                                                        |
+| min_duration       | The minimum duration the disease can last. Uses strings "x m", "x s","x d".                                                                  |
+| max_duration       | The maximum duration the disease can last.                                                                                                   |
+| min_intensity      | The minimum intensity of the effect applied by the disease                                                                                   |
+| max_intensity      | The maximum intensity of the effect.                                                                                                         |
+| affected_by_health | Optional; defaults to `false`. If `true`, general health reduces the chance of a non-guaranteed exposure and shortens the symptom countdown. |
+| symptoms           | The effect applied by the disease.                                                                                                           |
+| affected_bodyparts | The list of bodyparts on which the effect is applied. (optional, default to num_bp)                                                          |
 
 ```json
 {
@@ -225,7 +225,7 @@ When you sort your inventory by category, these are the categories that are disp
   "min_intensity": 1,
   "max_intensity": 1,
   "affected_bodyparts": ["TORSO"],
-  "health_threshold": 100,
+  "affected_by_health": true,
   "symptoms": "foodpoison"
 }
 ```

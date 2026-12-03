@@ -26,7 +26,7 @@ void disease_type::load(const JsonObject& jo, const std::string&) {
     assign(jo, "max_duration", max_duration);
     assign(jo, "min_intensity", min_intensity);
     assign(jo, "max_intensity", max_intensity);
-    assign(jo, "health_threshold", health_threshold);
+    assign(jo, "affected_by_health", affected_by_health);
     assign(jo, "symptoms", symptoms);
 
     JsonArray jsr = jo.get_array("affected_bodyparts");

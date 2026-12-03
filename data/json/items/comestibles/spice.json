@@ -133,7 +133,7 @@
     "flags": [ "NUTRIENT_OVERRIDE", "NO_COOKING_BUFF" ],
     "quench": -20,
     "charges": 10,
-    "healthy": -1,
+    "healthy": 0,
     "fun": -15,
     "phase": "liquid"
   },

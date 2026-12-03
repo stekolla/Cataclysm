@@ -11,7 +11,6 @@
 
 static const auto effect_accumulated_mutagen = efftype_id("accumulated_mutagen");
 static const auto effect_pblue = efftype_id("pblue");
-static const auto bio_leaky = bionic_id("bio_leaky");
 
 namespace {
 
@@ -57,14 +56,6 @@ TEST_CASE(
         run_ticks(tick_length, 10000, [&] {
             procs += 40 - guy.get_rad();
             guy.set_rad(40);
-        });
-    }
-    SECTION("bio_leaky lowers the healthy mod by 1 in 1 of 360 turns") {
-        guy.add_bionic(bio_leaky);
-        guy.set_healthy_mod(0);
-        run_ticks(tick_length, 36000, [&] {
-            procs += static_cast<int>(std::lround(-guy.get_healthy_mod()));
-            guy.set_healthy_mod(0);
         });
     }
 

@@ -522,23 +522,14 @@ Valid arguments:
 "stim_chance_bot"
 "stim_tick"         - Defaults to every tick
 
-"health_amount"     - Negatives decrease health and positives increase it. It's semi-hidden stat, which affects healing.
-"health_min"        - Minimal amount of health, certain effect will give/take.
+"health_amount"     - Positive general health gained when the effect starts. Nonpositive values have no effect.
+"health_min"        - Minimum general health gain per activated tick.
 "health_max"        - if 0 or missing value will be exactly "health_min"
 "health_min_val"    - Defaults to 0, which means uncapped
 "health_max_val"    - Defaults to 0, which means uncapped
 "health_chance"     - Chance to change health
 "health_chance_bot"
 "health_tick"       - Defaults to every tick
-
-"h_mod_amount"      - Affects health stat growth, positives increase it and negatives decrease it
-"h_mod_min"         - Minimal amount of health_modifier, certain effect will give/take
-"h_mod_max"         - if 0 or missing value will be exactly "h_mod_min"
-"h_mod_min_val"     - Defaults to 0, which means uncapped
-"h_mod_max_val"     - Defaults to 0, which means uncapped
-"h_mod_chance"      - Chance to change health_modifier
-"h_mod_chance_bot"
-"h_mod_tick"        - Defaults to every tick
 
 "rad_amount"        - Amount of radiation it can give/take. Just be aware that anything above [50] is fatal.
 "rad_min"           - Minimal amount of radiation, certain effect will give/take

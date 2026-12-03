@@ -214,8 +214,7 @@ TEST_CASE("traits and mutations affecting healing rate", "[heal][trait][mutation
     }
 }
 
-// The "hidden health" stat returned by Character::get_healthy ranges from [-200, 200] and
-// influences healing rate significantly.
+// General health improves resting healing without changing the baseline.
 TEST_CASE("health effects on healing rate", "[heal][health]") {
     clear_all_state();
     avatar dummy;
@@ -228,22 +227,15 @@ TEST_CASE("health effects on healing rate", "[heal][health]") {
         CHECK_THAT(healing_rate_at_health(dummy, 0, sleep_rest), WithinAbs(normal, tol));
     }
 
-    SECTION("bad health degrades healing when asleep") {
-        // Poor health reduces healing linearly
-        CHECK_THAT(healing_rate_at_health(dummy, -50, sleep_rest), WithinAbs(0.75f * normal, tol));
-        CHECK_THAT(healing_rate_at_health(dummy, -100, sleep_rest), WithinAbs(0.5f * normal, tol));
-        CHECK_THAT(healing_rate_at_health(dummy, -150, sleep_rest), WithinAbs(0.25f * normal, tol));
-        // Worst possible health: no healing even while asleep!
-        CHECK_THAT(healing_rate_at_health(dummy, -200, sleep_rest), WithinAbs(0.0f * normal, tol));
+    SECTION("below-baseline input does not degrade healing") {
+        CHECK_THAT(healing_rate_at_health(dummy, -50, sleep_rest), WithinAbs(normal, tol));
     }
 
     SECTION("good health improves healing when asleep") {
         // Good health increases healing linearly
         CHECK_THAT(healing_rate_at_health(dummy, 50, sleep_rest), WithinAbs(1.25f * normal, tol));
         CHECK_THAT(healing_rate_at_health(dummy, 100, sleep_rest), WithinAbs(1.5f * normal, tol));
-        CHECK_THAT(healing_rate_at_health(dummy, 150, sleep_rest), WithinAbs(1.75f * normal, tol));
-        // Best possible health: double healing!
-        CHECK_THAT(healing_rate_at_health(dummy, 200, sleep_rest), WithinAbs(2.0f * normal, tol));
+        CHECK_THAT(healing_rate_at_health(dummy, 200, sleep_rest), WithinAbs(1.5f * normal, tol));
     }
 
     SECTION("health has no effect on healing while awake") {

@@ -1,83 +1,164 @@
+#include "avatar.h"
+#include "bionics.h"
 #include "calendar.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
-#include "enums.h"
-#include "npc.h"
+#include "effect.h"
+#include "item.h"
+#include "map/map.h"
+#include "morale_types.h"
+#include "options_helpers.h"
+#include "state_helpers.h"
+#include "type_id.h"
 
-#include <algorithm>
-#include <array>
-#include <cstddef>
-#include <sstream>
-#include <vector>
-
-static void test_diet(
-    const time_duration& dur, npc& dude, const std::array<int, 4>& hmod_changes_per_day, int min,
-    int max) {
-    std::vector<int> health_samples;
-    for (time_duration i = 0_turns; i < dur; i += 1_days) {
-        // 'Eat' every 6 hours
-        for (size_t index = 0u; index < 4u; ++index) {
-            // They lightly correspond to breakfast, dinner, supper, night snack
-            dude.mod_healthy_mod(
-                hmod_changes_per_day[index], sgn(hmod_changes_per_day[index]) * 200);
-            // And update health every 30m over the 6h period
-            for (time_duration n = 0_turns; n < 6_hours; n += 30_minutes) { dude.update_health(); }
-            health_samples.emplace_back(dude.get_healthy());
+/// Advance one day in a batch and in ordinary turns to verify bounded, elapsed-time decay.
+TEST_CASE("general_health_is_bounded_and_decays_with_elapsed_time", "[integration][health]") {
+    const auto restore_turn = restore_on_out_of_scope(calendar::turn);
+    auto survivor = avatar{};
+    survivor.set_healthy(-30.0f);
+    CHECK(survivor.get_healthy() == 0.0f);
+    survivor.mod_healthy(130.0f);
+    CHECK(survivor.get_healthy() == 100.0f);
+    survivor.mod_healthy(-30.0f);
+    CHECK(survivor.get_healthy() == 100.0f);
+    SECTION("batched") {
+        calendar::turn += 1_days;
+        survivor.update_health(1_days);
+    }
+    SECTION("ordinary advancement") {
+        for (auto elapsed = 0_turns; elapsed < 1_days; elapsed += 1_turns) {
+            calendar::turn += 1_turns;
+            survivor.update_health(1_turns);
         }
     }
-
-    std::stringstream ss;
-    for (int i : health_samples) { ss << i << ", "; }
-    INFO("Health samples: " << ss.str());
-    CHECK(dude.get_healthy() >= min);
-    CHECK(dude.get_healthy() <= max);
+    CHECK(survivor.get_healthy() == Approx(90.0f).margin(0.001f));
+    calendar::turn += 10_days;
+    survivor.update_health(10_days);
+    CHECK(survivor.get_healthy() == 0.0f);
 }
 
-// Maximum possible health in feasible environment
-TEST_CASE("max_healthy_mod_feasible", "[health]") {
-    standard_npc dude("healthy eater");
-    // One pear is 3 healthy, 13 nutrition
-    // 288 nutrition per day / 13 per pear = ~22, let's round up to 24
-    // 6 pears per meal, +18 health
-    // This must result in health very close to maximum possible
-    // If it doesn't, maximum health isn't achievable outside debug
-    test_diet(calendar::year_length(), dude, {{18, 18, 18, 18}}, 175, 200);
+/// Use actual healing calculations for an untreated resting and a bandaged body part.
+TEST_CASE("general_health_scales_positive_resting_and_medical_recovery", "[integration][health]") {
+    const auto rate = override_option("PLAYER_HEALING_RATE", "0.001");
+    auto survivor = avatar{};
+    const auto arm = bodypart_id("arm_l");
+    survivor.add_effect(efftype_id("bandaged"), 1_hours, arm.id());
+    const auto natural = survivor.healing_rate(1.0f);
+    const auto medical = survivor.healing_rate_medicine(1.0f, arm);
+    REQUIRE(natural > 0.0f);
+    REQUIRE(medical > 0.0f);
+
+    const auto health = GENERATE(0.0f, 50.0f, 100.0f);
+    survivor.set_healthy(health);
+    CHECK(survivor.healing_rate(1.0f) == Approx(natural * (1.0f + health / 200.0f)));
+    CHECK(survivor.healing_rate_medicine(1.0f, arm) == Approx(medical * (1.0f + health / 200.0f)));
+    CHECK(survivor.disease_susceptibility_multiplier() == Approx(1.0 - health / 400.0));
+    CHECK(survivor.disease_recovery_multiplier() == Approx(1.0 + health / 400.0));
 }
 
-// Terrible diet, worst feasible without hardcore drugs
-TEST_CASE("junk_food_diet", "[health]") {
-    standard_npc dude("junk eater");
-    // French fries are -1 healthy, 8 nutrition
-    // 300 / 8 = ~38 per day, round up to 40, for -10 health per meal
-    // Of course we're not skipping the night snack
-    // This should be in the bottom 25% of possible health
-    test_diet(calendar::year_length(), dude, {{-10, -10, -10, -10}}, -200, -100);
+/// Process an actual wound with panacea so the guaranteed cure cannot regress.
+TEST_CASE("general_health_preserves_guaranteed_wound_cures", "[integration][health]") {
+    auto survivor = avatar{};
+    const auto arm = bodypart_str_id("arm_l");
+    const auto injury = GENERATE(efftype_id("bite"), efftype_id("infected"));
+    survivor.set_healthy(100.0f);
+    survivor.add_effect(injury, 6_hours, arm);
+    survivor.add_effect(efftype_id("panacea"), 1_hours);
+    survivor.hardcoded_effects(survivor.get_effect(injury, arm));
+    CHECK(survivor.get_effect_dur(injury, arm) == 0_turns);
 }
 
-// Typical diet of an established character
-TEST_CASE("oat_diet", "[health]") {
-    standard_npc dude("oat eater");
-    // Oatmeal is 1 healthy, 48 nutriton
-    // 6 oats per day, we're skipping night snack
-    // Low, but above 0 (because oats are above 0)
-    test_diet(calendar::year_length(), dude, {{2, 2, 2, 0}}, 0, 30);
+/// The two oral supplements share a cooldown and do not reset or stack it.
+TEST_CASE("generic_supplements_share_one_daily_health_gain", "[integration][health]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& survivor = get_avatar();
+    auto vitamins = item::spawn("vitamins");
+    auto gummies = item::spawn("gummy_vitamins");
+    const auto doses = vitamins->charges;
+    survivor.consume_med(*vitamins);
+    REQUIRE(vitamins->charges == doses - 1);
+    CHECK(survivor.get_healthy() == 10.0f);
+    const auto cooldown = efftype_id("health_supplement_cooldown");
+    CHECK(survivor.get_effect_dur(cooldown) == 1_days);
+    const auto gummy_doses = gummies->charges;
+    survivor.consume_med(*gummies);
+    REQUIRE(gummies->charges == gummy_doses - 1);
+    CHECK(survivor.get_healthy() == 10.0f);
+    CHECK(survivor.get_effect_dur(cooldown) == 1_days);
 }
 
-// A character that eats one meal per day, like that fad diet
-// But make the meal healthy
-TEST_CASE("fasting_breakfast", "[health]") {
-    standard_npc dude("fasting eater");
-    // Cooked buckwheats are 2 healthy / 50 nutrition
-    // 6 per day
-    // Noticeably healthy, but not overwhelming
-    test_diet(calendar::year_length(), dude, {{12, 0, 0, 0}}, 50, 100);
+/// Eat contaminated food at both health endpoints to check the real recovery countdown.
+TEST_CASE(
+    "foodborne_disease_keeps_guaranteed_exposure_but_recovers_faster", "[integration][health]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& survivor = get_avatar();
+    const auto health = GENERATE(0.0f, 100.0f);
+    survivor.set_healthy(health);
+    survivor.set_stored_kcal(1000);
+    auto food = item::spawn("test_health_contaminated_meal");
+    REQUIRE(survivor.eat(*food, true));
+    CHECK(survivor.get_effect_dur(efftype_id("foodpoison"))
+          == (health == 0.0f ? 60_minutes : 48_minutes));
 }
 
-// A junk food junkie who switched to a healthy diet for a week
-TEST_CASE("recovering_health", "[health]") {
-    standard_npc dude("recovering junk eater");
-    dude.set_healthy(-100);
-    // Beans and rice * 3 + broccoli = 3 * 1 + 2 healthy
-    // 3 meals per day
-    // Just a week should be enough to stop dying, but not enough to get healthy
-    test_diet(7_days, dude, {{5, 5, 5, 0}}, -50, 0);
+/// Reuse one bonused soup as an ingredient in another and eat the final result.
+TEST_CASE("meal_bonus_applies_to_the_final_item_only", "[integration][health]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& survivor = get_avatar();
+    survivor.set_stored_kcal(1000);
+    survivor.set_thirst(200);
+    auto meat_soup = item::spawn("soup_meat", calendar::turn, 1);
+    auto vegetable_soup = item::spawn("soup_veggy", calendar::turn, 1);
+    CHECK(survivor.compute_effective_nutrients(*vegetable_soup).kcal == 92);
+    CHECK(survivor.compute_effective_nutrients(*meat_soup).kcal == 321);
+
+    meat_soup->recipe_charges = 1;
+    meat_soup->add_component(std::move(vegetable_soup));
+    REQUIRE(survivor.compute_effective_nutrients(*meat_soup).kcal == 105);
+    REQUIRE(survivor.eat(*meat_soup, true));
+    CHECK(survivor.get_stored_kcal() == 1105);
+    CHECK(survivor.get_healthy() == 4.0f);
+}
+
+/// Eating beside dining furniture gives a bonus; eating elsewhere is neutral.
+TEST_CASE("eating_away_from_a_table_does_not_penalize_morale", "[integration][health]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& survivor = get_avatar();
+    survivor.set_stored_kcal(1000);
+    survivor.set_thirst(200);
+    auto bonus = 0;
+    SECTION("without a dining area") {}
+    SECTION("beside a table and chair") {
+        auto& here = get_map();
+        here.furn_set(survivor.bub_pos() + tripoint_east, furn_str_id("f_table"));
+        here.furn_set(survivor.bub_pos(), furn_str_id("f_chair"));
+        bonus = 1;
+    }
+    auto food = item::spawn("test_nutrition_meal");
+    REQUIRE(survivor.eat(*food, true));
+    CHECK(survivor.get_morale(MORALE_ATE_WITH_TABLE) == bonus);
+    CHECK(survivor.get_morale(MORALE_ATE_WITHOUT_TABLE) == 0);
+}
+
+/// Supply real bionic power to check the Leukocyte Breeder's floor and return to passive decay.
+TEST_CASE("leukocyte_breeder_maintains_health_only_while_powered", "[integration][health]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& survivor = get_avatar();
+    const auto breeder = bionic_id("bio_leukocyte");
+    survivor.add_bionic(breeder);
+    survivor.set_max_power_level(1_kJ);
+    survivor.set_power_level(1_kJ);
+    REQUIRE(survivor.activate_bionic(survivor.get_bionic_state(breeder)));
+    calendar::turn += 30_minutes;
+    survivor.update_health(30_minutes);
+    CHECK(survivor.get_healthy() == 50.0f);
+    survivor.set_power_level(0_J);
+    calendar::turn += 30_minutes;
+    survivor.update_health(30_minutes);
+    CHECK(survivor.get_healthy() == Approx(50.0f - 10.0f / 48.0f));
 }

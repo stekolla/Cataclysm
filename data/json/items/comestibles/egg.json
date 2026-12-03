@@ -137,7 +137,7 @@
     "weight": "300 g",
     "calories": 240,
     "quench": 10,
-    "healthy": -1,
+    "healthy": 0,
     "fun": -20,
     "price": "25 cent",
     "price_postapoc": "5 cent",
@@ -174,7 +174,7 @@
     "color": "white",
     "symbol": "%",
     "spoils_in": "5 days",
-    "healthy": -2,
+    "healthy": 0,
     "quench": 3,
     "description": "An egg from a giant roach, a bit bigger than a chicken one.  Incredibly gross.",
     "price": "80 cent",
@@ -187,7 +187,7 @@
     "id": "egg_roach_plague",
     "name": "roach egg",
     "copy-from": "egg_roach",
-    "healthy": -10,
+    "healthy": 0,
     "rot_spawn": "GROUP_EGG_ROACH_PLAGUE"
   },
   {

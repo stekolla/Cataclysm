@@ -120,17 +120,16 @@ static void eff_fun_onfire(player& u, effect& it) {
     u.deal_damage(nullptr, it.get_bp(), damage_instance(DT_HEAT, rng(intense, intense * 2)));
 }
 static void eff_fun_spores(player& u, effect& it) {
-    // Equivalent to X in 150000 + health * 100
     const int intense = it.get_intensity();
     if ((!u.has_trait(trait_M_IMMUNE))
-        && (one_in(100) && x_in_y(intense, 900 + u.get_healthy() * 0.6))) {
+        && (one_in(100) && x_in_y(intense * u.disease_susceptibility_multiplier(), 900))) {
         u.add_effect(effect_fungus, 1_turns, bodypart_str_id::NULL_ID());
     }
 }
 static void eff_fun_fungus(player& u, effect& it) {
     const time_duration dur = it.get_duration();
     const int intense = it.get_intensity();
-    const int bonus = u.get_healthy() / 10 + (u.resists_effect(it) ? 100 : 0);
+    const int bonus = u.resists_effect(it) ? 100 : 0;
     switch (intense) {
         case 1:
             // First hour symptoms
@@ -839,7 +838,6 @@ void Character::hardcoded_effects(effect& it) {
     } else if (id == effect_brainworms) {
         if (one_in(1536)) { add_msg_if_player(m_bad, _("Your head aches faintly.")); }
         if (one_in(6144)) {
-            mod_healthy_mod(-10, -100);
             apply_damage(nullptr, bodypart_id("head"), rng(0, 1));
             if (!has_effect(effect_visuals)) {
                 add_msg_if_player(m_bad, _("Your vision is getting fuzzy."));
@@ -847,7 +845,6 @@ void Character::hardcoded_effects(effect& it) {
             }
         }
         if (one_in(24576)) {
-            mod_healthy_mod(-10, -100);
             apply_damage(nullptr, bodypart_id("head"), rng(1, 2));
             if (!is_blind() && !sleeping) {
                 add_msg_if_player(m_bad, _("Your vision goes black!"));
@@ -938,29 +935,7 @@ void Character::hardcoded_effects(effect& it) {
         }
     } else if (id == effect_bite) {
         bool recovered = false;
-        /* Recovery chances, use binomial distributions if balancing here. Healing in the bite
-         * stage provides additional benefits, so both the bite stage chance of healing and
-         * the cumulative chances for spontaneous healing are both given.
-         * Cumulative heal chances for the bite + infection stages:
-         * -200 health - 38.6%
-         *    0 health - 46.8%
-         *  200 health - 53.7%
-         *
-         * Heal chances in the bite stage:
-         * -200 health - 23.4%
-         *    0 health - 28.3%
-         *  200 health - 32.9%
-         *
-         * Cumulative heal chances the bite + infection stages with the resistant mutation:
-         * -200 health - 82.6%
-         *    0 health - 84.5%
-         *  200 health - 86.1%
-         *
-         * Heal chances in the bite stage with the resistant mutation:
-         * -200 health - 60.7%
-         *    0 health - 63.2%
-         *  200 health - 65.6%
-         */
+        // Health scales recovery rolls, not the elapsed time tracking wound progression.
         if (dur % 10_turns == 0_turns) {
             int recover_factor = 100;
             if (has_effect(effect_recover)) {
@@ -976,9 +951,8 @@ void Character::hardcoded_effects(effect& it) {
             } else if (has_effect(effect_weak_antibiotic)) {
                 recover_factor += 100;
             }
-            recover_factor += get_healthy() / 10;
-
-            if (x_in_y(recover_factor, 648000)) {
+            if (x_in_y(std::clamp(recover_factor * disease_recovery_multiplier(), 0.0, 648000.0),
+                       648000)) {
                 //~ %s is bodypart name.
                 add_msg_if_player(
                     m_good, _("Your %s wound begins to feel better!"), body_part_name(bp));
@@ -1010,8 +984,6 @@ void Character::hardcoded_effects(effect& it) {
         }
     } else if (id == effect_infected) {
         bool recovered = false;
-        // Recovery chance, use binomial distributions if balancing here.
-        // See "bite" for balancing notes on this.
         if (dur % 10_turns == 0_turns) {
             int recover_factor = 100;
             if (has_effect(effect_recover)) {
@@ -1027,9 +999,8 @@ void Character::hardcoded_effects(effect& it) {
             } else if (has_effect(effect_weak_antibiotic)) {
                 recover_factor += 100;
             }
-            recover_factor += get_healthy() / 10;
-
-            if (x_in_y(recover_factor, 5184000)) {
+            if (x_in_y(std::clamp(recover_factor * disease_recovery_multiplier(), 0.0, 5184000.0),
+                       5184000)) {
                 //~ %s is bodypart name.
                 add_msg_if_player(
                     m_good, _("Your %s wound begins to feel better!"), body_part_name(bp));

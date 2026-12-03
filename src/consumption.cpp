@@ -69,6 +69,7 @@ static const efftype_id effect_bloodworms("bloodworms");
 static const efftype_id effect_bloated("bloated");
 static const efftype_id effect_brainworms("brainworms");
 static const efftype_id effect_foodpoison("foodpoison");
+static const efftype_id effect_health_supplement("health_supplement_cooldown");
 static const efftype_id effect_fungus("fungus");
 static const efftype_id effect_hallu("hallu");
 static const efftype_id effect_nausea("nausea");
@@ -297,6 +298,14 @@ static nutrients compute_default_effective_nutrients(
 // traits.
 // This is used by item display, making actual nutrition available to character.
 nutrients Character::compute_effective_nutrients(const item& comest) const {
+    auto result = compute_base_nutrients(comest);
+    if (const auto& data = comest.get_comestible()) {
+        result.kcal = std::lround(result.kcal * static_cast<double>(data->meal_calorie_multiplier));
+    }
+    return result;
+}
+
+nutrients Character::compute_base_nutrients(const item& comest) const {
     if (!comest.is_comestible()) { return {}; }
 
     // if item has components, will derive calories from that instead.
@@ -304,8 +313,7 @@ nutrients Character::compute_effective_nutrients(const item& comest) const {
     if (!components.empty() && !comest.has_flag(flag_NUTRIENT_OVERRIDE)) {
         nutrients tally{};
         for (const item* const& component : components) {
-            nutrients component_value =
-                compute_effective_nutrients(*component) * component->charges;
+            nutrients component_value = compute_base_nutrients(*component) * component->charges;
             if (component->has_flag(flag_BYPRODUCT)) {
                 tally -= component_value;
             } else {
@@ -322,6 +330,17 @@ nutrients Character::compute_effective_nutrients(const item& comest) const {
 // Calculate range of nutrients obtainable for a given item when crafted via
 // the given recipe
 std::pair<nutrients, nutrients> Character::compute_nutrient_range(
+    const item& comest, const recipe_id& recipe_i, const cata::flat_set<flag_id>& extra_flags) {
+    auto result = compute_base_nutrient_range(comest, recipe_i, extra_flags);
+    if (const auto& data = comest.get_comestible()) {
+        const auto multiplier = static_cast<double>(data->meal_calorie_multiplier);
+        result.first.kcal = std::lround(result.first.kcal * multiplier);
+        result.second.kcal = std::lround(result.second.kcal * multiplier);
+    }
+    return result;
+}
+
+std::pair<nutrients, nutrients> Character::compute_base_nutrient_range(
     const item& comest, const recipe_id& recipe_i, const cata::flat_set<flag_id>& extra_flags) {
     if (!comest.is_comestible()) { return {}; }
 
@@ -352,7 +371,7 @@ std::pair<nutrients, nutrients> Character::compute_nutrient_range(
         for (const item_comp& component_option : component_options) {
             if (component_option.has(available, rec.get_component_filter(), charges)) {
                 std::pair<nutrients, nutrients> component_option_range =
-                    compute_nutrient_range(component_option.type, our_extra_flags);
+                    compute_base_nutrient_range(component_option.type, our_extra_flags);
                 component_option_range.first *= component_option.count;
                 component_option_range.second *= component_option.count;
 
@@ -386,7 +405,7 @@ std::pair<nutrients, nutrients> Character::compute_nutrient_range(
 
 // Calculate the range of nturients possible for a given item across all
 // possible recipes
-std::pair<nutrients, nutrients> Character::compute_nutrient_range(
+std::pair<nutrients, nutrients> Character::compute_base_nutrient_range(
     const itype_id& comest_id, const cata::flat_set<flag_id>& extra_flags) {
     const itype* comest = &*comest_id;
     if (!comest->comestible) { return {}; }
@@ -416,7 +435,7 @@ std::pair<nutrients, nutrients> Character::compute_nutrient_range(
                      result_it->typeId().str());
         }
 
-        std::tie(this_min, this_max) = compute_nutrient_range(*result_it, rec, extra_flags);
+        std::tie(this_min, this_max) = compute_base_nutrient_range(*result_it, rec, extra_flags);
         min_nutr.min_in_place(this_min);
         max_nutr.max_in_place(this_max);
     }
@@ -926,7 +945,7 @@ bool Character::eat(item& food, bool force) {
     }
 
     for (const std::pair<const diseasetype_id, int>& elem : food.get_comestible()->contamination) {
-        if (rng(1, 100) <= elem.second) { expose_to_disease(elem.first); }
+        expose_to_disease(elem.first, elem.second);
     }
 
     consumption_history->elems.emplace_back(food);
@@ -939,10 +958,14 @@ bool Character::eat(item& food, bool force) {
 }
 
 void Character::modify_health(const islot_comestible& comest) {
-    const int effective_health = comest.healthy;
-    // Effectively no cap on health modifiers from food and meds
-    const int health_cap = 200;
-    mod_healthy_mod(effective_health, effective_health >= 0 ? health_cap : -health_cap);
+    if (comest.health_supplement) {
+        if (has_effect(effect_health_supplement)) {
+            add_msg_if_player(_("You will not benefit from another supplement yet."));
+            return;
+        }
+        add_effect(effect_health_supplement, 1_days);
+    }
+    mod_healthy(comest.healthy);
 }
 
 void Character::modify_stimulation(const islot_comestible& comest) {
@@ -1105,6 +1128,10 @@ void Character::modify_morale(item& food, int nutr, const consume_overrides& ove
     }
     const bool chew =
         food.get_comestible()->comesttype == comesttype_FOOD || food.has_flag(flag_USE_EAT_VERB);
+    if (chew && nutr > 0 && !food.has_flag(flag_NO_INGEST) && get_map().has_nearby_table(bub_pos())
+        && get_map().has_nearby_chair(bub_pos())) {
+        add_morale(MORALE_ATE_WITH_TABLE, 1, 3);
+    }
     if (!food.rotten() && chew && has_enchantment_flag(ench_flag_ONLY_EAT_ROTTEN)) {
         // It's OK to *drink* things that haven't rotted.  Alternative is to ban water.  D:
         add_msg_if_player(m_bad, _("Your stomach begins gurgling and you feel bloated and ill."));
@@ -1146,25 +1173,12 @@ bool Character::consume_effects(item& food, const consume_overrides& overrides) 
 
     const auto& comest = *food.get_comestible();
 
-    // Rotten food causes health loss
-    const float relative_rot = food.get_relative_rot();
-    if (relative_rot > 1.0f && !has_enchantment_flag(ench_flag_EAT_ROTTEN)) {
-        const float rottedness = clamp(2 * relative_rot - 2.0f, 0.1f, 1.0f);
-        // ~-1 health per 1 nutrition at halfway-rotten-away, ~0 at "just got rotten"
-        // But always round down
-        int h_loss = -rottedness * comest.get_default_nutr();
-        mod_healthy_mod(h_loss, -200);
-        add_msg(m_debug, "%d health from %0.2f%% rotten food", h_loss, rottedness);
-    }
-
     // Used in hibernation messages.
     const auto nutr =
         overrides.kcal
             ? static_cast<int>(*overrides.kcal / islot_comestible::kcal_per_nutr)
             : nutrition_for(food);
-    const bool skip_health = has_trait(trait_PROJUNK2) && comest.healthy < 0;
-    // We can handle junk just fine
-    if (!skip_health) { modify_health(comest); }
+    if (!food.rotten() || has_enchantment_flag(ench_flag_EAT_ROTTEN)) { modify_health(comest); }
     modify_stimulation(comest);
     modify_fatigue(comest);
     modify_radiation(comest);

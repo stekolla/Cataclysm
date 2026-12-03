@@ -106,7 +106,7 @@ void cata::detail::mod_mutation_branch(sol::state& lua) {
         SET_MEMB_RO(scent_modifier);
         SET_MEMB_RO(bleed_resist);
 
-        DOC("How quickly health (not HP) trends toward healthy_mod.");
+        DOC("Multiplier for positive general health gains (not HP).");
         SET_MEMB_RO(healthy_rate);
         SET_MEMB_RO(stealth_modifier);
         SET_MEMB_RO(night_vision_range);

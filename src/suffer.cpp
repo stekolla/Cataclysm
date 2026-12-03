@@ -73,7 +73,6 @@ static const bionic_id bio_geiger("bio_geiger");
 static const bionic_id bio_gills("bio_gills");
 static const bionic_id bio_glowy("bio_glowy");
 static const bionic_id bio_itchy("bio_itchy");
-static const bionic_id bio_leaky("bio_leaky");
 static const bionic_id bio_noise("bio_noise");
 static const bionic_id bio_power_weakness("bio_power_weakness");
 static const bionic_id bio_reactor("bio_reactor");
@@ -827,7 +826,6 @@ void Character::suffer_feral_kill_withdrawl() {
             case 1:
                 // Feel ill, overcome with nausea if awake.  Additional chance of unexplained
                 // bleeding.
-                mod_healthy_mod(-50, -500);
                 if (!in_sleep_state()) {
                     add_msg_if_player(m_bad, _("You feel as if your insides are rotting away."));
                     vomit();
@@ -1124,7 +1122,9 @@ void Character::suffer_from_other_mutations() {
         int root_water = 0;
         if (here.has_flag(flag_PLOWABLE, bub_pos()) && !wearing_shoes) {
             if (get_thirst() <= thirst_levels::turgid) { root_water += 51; }
-            if (one_in(576)) { mod_healthy_mod(5, 50); }
+            if (get_healthy() < 50.0f && one_in(576)) {
+                mod_healthy(std::min(5.0f, 50.0f - get_healthy()));
+            }
             if (x_in_y(root_water, 2550)) {
                 // Plants draw some crazy amounts of water from the ground in real life,
                 // so these numbers try to reflect that uncertain but large amount
@@ -1286,12 +1286,6 @@ void Character::suffer_from_radiation() {
         }
     }
 
-    if (!radiogenic && get_rad() > 0) {
-        // Even if you heal the radiation itself, the damage is done.
-        const int hmod = get_healthy_mod();
-        if (hmod > 200 - get_rad()) { set_healthy_mod(std::max(-200, 200 - get_rad())); }
-    }
-
     if (get_rad() > 200 && action_time_scale::once_every_this_tick(10_minutes)
         && x_in_y(get_rad(), 1000)) {
         hurtall(1, nullptr);
@@ -1398,7 +1392,6 @@ void Character::suffer_from_bad_bionics() {
         add_effect(effect_shakes, 5_minutes);
         sfx::play_variant_sound("bionics", "elec_crackle_med", 100);
     }
-    if (has_bionic(bio_leaky) && one_turn_in(6_minutes)) { mod_healthy_mod(-1, -200); }
     if (has_bionic(bio_sleepy) && one_turn_in(50_minutes) && !in_sleep_state()) { mod_fatigue(1); }
     if (has_bionic(bio_itchy) && one_turn_in(50_minutes) && !has_effect(effect_formication)
         && !has_effect(effect_narcosis)) {

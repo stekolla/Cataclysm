@@ -1,6 +1,11 @@
 [
   {
     "type": "effect_type",
+    "id": "health_supplement_cooldown",
+    "max_duration": "1 d"
+  },
+  {
+    "type": "effect_type",
     "id": "null"
   },
   {
@@ -1592,17 +1597,7 @@
     "name": [ "High on Meth" ],
     "max_duration": "1 d",
     "morale": "morale_high",
-    "base_mods": {
-      "speed_mod": [ 5 ],
-      "per_mod": [ 1 ],
-      "fatigue_min": [ -10 ],
-      "health_min": [ -1 ],
-      "health_tick": [ 7200 ],
-      "h_mod_min": [ -1 ],
-      "h_mod_min_val": [ -50 ],
-      "h_mod_tick": [ 720 ],
-      "morale": [ 10 ]
-    },
+    "base_mods": { "speed_mod": [ 5 ], "per_mod": [ 1 ], "fatigue_min": [ -10 ], "morale": [ 10 ] },
     "blood_analysis_description": "Methamphetamines"
   },
   {
@@ -1800,13 +1795,7 @@
     "id": "bloodworms",
     "rating": "bad",
     "permanent": true,
-    "base_mods": {
-      "thirst_tick": [ 600 ],
-      "thirst_min": [ 1 ],
-      "h_mod_chance": [ 512 ],
-      "h_mod_min": [ -10 ],
-      "cough_chance": [ 300, 0 ]
-    },
+    "base_mods": { "thirst_tick": [ 600 ], "thirst_min": [ 1 ], "cough_chance": [ 300, 0 ] },
     "blood_analysis_description": "Hemolytic Parasites"
   },
   {
@@ -1814,14 +1803,7 @@
     "id": "brainworms",
     "rating": "bad",
     "permanent": true,
-    "base_mods": {
-      "pain_chance": [ 512 ],
-      "pain_min": [ 2 ],
-      "pain_max": [ 8 ],
-      "pain_max_val": [ 30 ],
-      "h_mod_chance": [ 512 ],
-      "h_mod_min": [ -10 ]
-    },
+    "base_mods": { "pain_chance": [ 512 ], "pain_min": [ 2 ], "pain_max": [ 8 ], "pain_max_val": [ 30 ] },
     "blood_analysis_description": "Intracranial Parasites"
   },
   {
