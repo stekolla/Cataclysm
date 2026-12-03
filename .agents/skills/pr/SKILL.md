@@ -10,7 +10,6 @@ Use before `gh pr create`, `gh pr edit`, PR body edits, or PR title edits.
 
 ## Sources
 
-- `docs/en/dev/guides/pr_title_guidelines.md`
 - `.github/pull_request_template.md`
 - <https://github.com/scarf005/conventional-prs>
 
@@ -18,7 +17,7 @@ Use before `gh pr create`, `gh pr edit`, PR body edits, or PR title edits.
 
 - Must pass `conventional-prs --input '<title>'`.
 - Use the smallest valid scope; do not invent scopes.
-- Required scopes: ports → `port`; Lua → `lua`; mods → `mods` or `mods/<MOD_ID>`; balance → `balance`; interface → `UI`.
+- Required scopes: ports → `port`; Lua API → `lua`; balance → `balance`; interface → `UI`.
 - For `feat`/`fix`, describe the visible player/reviewer impact, not implementation details.
 
 ## Body gate
@@ -34,12 +33,27 @@ Use before `gh pr create`, `gh pr edit`, PR body edits, or PR title edits.
 
 ## Workflow
 
+For an issue link, fetch the issue with `gh` and use `git gtr new <type>/<issue-id>/<slug>`
+before starting work (`feat`, `fix`, `refactor`, `chore`, `build`, or `ci`).
+Use atomic Conventional Commits; omit the body and footer unless critical.
+
 1. Inspect the diff and current branch status.
 2. Read the PR template and current PR body if editing.
 3. Run targeted `gh search issues` / `gh search prs`; inspect known source PRs from context or `git log`.
 4. Draft the title and run `conventional-prs --input '<title>'`.
 5. Draft or patch the body using the body gate.
 6. Use explicit title/body arguments or `--body-file`; do not rely on unchecked `--fill`.
+7. Prefer ASD-STE100 Simplified Technical English. Track `gh pr checks` until done. Fix
+   branch-owned failures; rerun or report transient failures with the failing job.
+
+## Port an upstream change
+
+Identify the upstream PR or commits and check whether this repository already implements the
+behavior. Inspect dependencies before bringing anything over. Reuse the `upstream` remote for
+Bright Nights and `dda` for Dark Days Ahead where configured. For a self-contained commit, use
+`git cherry-pick -x <commit>` to preserve attribution; check parent order before choosing a
+merge commit's mainline. Adapt incompatible changes, credit the source in the PR, and verify
+the behavior with the [local test runner](../../../tests/README.md).
 
 ## Repairs
 

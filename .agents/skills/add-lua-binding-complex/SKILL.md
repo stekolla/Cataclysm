@@ -300,8 +300,8 @@ derived:base_method()  -- Should work if inheritance correct
 
 ## Build and Verify
 
-Follow the [formatting guide](../../../docs/en/dev/guides/formatting.md) and
-[testing guide](../../../docs/en/dev/guides/testing.md). Test the binding with real bound objects;
+Follow the [formatting guide](../../../build-scripts/README.md#format-and-lint) and
+[testing guide](../../../tests/README.md). Test the binding with real bound objects;
 the console examples supplement automated coverage.
 
 ## Common Patterns Reference
@@ -361,4 +361,4 @@ luna::set_fx( ut, "to_gram", &units::to_gram<std::int64_t> );
 - Items: `src/catalua_bindings/item.cpp` and its domain-specific modules
 - Luna system: `src/catalua_luna.h`
 - Utility macros: `src/catalua_bindings_utils.h`
-- Integration docs: `docs/en/mod/lua/explanation/lua_integration.md`
+- Lua runtime guide: `docs/en/write-bundled-lua.md`

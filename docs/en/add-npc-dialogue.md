@@ -1,0 +1,33 @@
+# Add NPC dialogue
+
+Start from the NPC's `chat` ID and follow the shipped topic, not a copied field list.
+[NPC setup](define-an-npc.md) owns how `chat` is selected; this page owns what happens when
+the topic opens. For mission state, use [the quest implementation guide](implement-a-quest.md).
+
+## Choose the line and responses
+
+`dynamic_line` selects the NPC's line, not player response visibility. It does not accept a
+top-level `or` like a response condition; follow a shipped conditional line of the same form.
+Responses can use conditions, and their effects run after selection. A `speaker_effect` runs
+when the topic is entered; a supplemental `talk_topic` needs at least one existing response
+even if the supplement adds only `speaker_effect`. Check whether entering again would
+repeat a side effect.
+
+## Validating dialogues
+
+Keeping track of talk topics and making sure that all the topics referenced in responses are
+defined, and all defined topics are referenced in a response or an NPC's chat, is very tricky. There
+is a python script in `scripts/dialogue_validator.py` that will map all topics to responses and vice
+versa. Run it from the repository root with a directory path; the script scans it recursively:
+
+```sh
+python3 scripts/dialogue_validator.py data/json/npcs
+```
+
+Inspect the printed diagnostics even if the script exits successfully. If the base data already
+reports diagnostics, compare with the unchanged baseline to check for regressions.
+
+Run a [game data-load check](../../tests/README.md#choose-validation-by-change) after formatting.
+JSON syntax alone will not catch a topic definition placed inside a response array. Check
+the branch before and after the triggering condition in the actual conversation. Verify
+the side effect and subsequent state, not just that the choice appears.

@@ -1,0 +1,39 @@
+# Control monster spawns
+
+Use a [monster group](../../data/json/monstergroups) when several locations should
+draw from the same encounter pool. Use [local mapgen](add-a-building-layout.md#place-items-monsters-and-vehicles)
+to place that group. Editing a monster definition does not make the monster appear.
+
+## Choose entries and a fallback
+
+In a `monstergroup`, an entry can select a `monster` or a nested `monster_group`, not
+both. Follow a group with the same probability model:
+
+- In groups that use `freq`, each eligible entry takes its share of a roll from `1`
+  through `freq_total` (default `1000`). Unused rolls go to the `default` monster if
+  defined. See [the triffid groups](../../data/json/monstergroups/triffid.json).
+- In a group using only `weight` entries, the default total is replaced with their
+  sum. Do not mix `freq` and `weight` without checking how the
+  [loader](../../src/mongroup.cpp) computes the total. Filtered entries do
+  not shrink the roll at spawn time; the fallback can become more common.
+- `pack_size` controls the number spawned together. For a direct monster entry,
+  the amount deducted from a limited group is `cost_multiplier * pack_size`, at
+  least one. A nested group is sampled once per member of the pack.
+
+Use `starts` and `ends` for time since the Cataclysm. Prefer duration strings;
+bare integers are hours. Several season conditions match any listed season;
+several time-of-day conditions match any listed time. When both kinds are present,
+both must match. These conditions restrict entries, not the fallback.
+
+## Filter monsters across groups
+
+`MONSTER_BLACKLIST` excludes monsters by ID in `monsters` or by monster category in
+`categories`. Categories belong to the monster, not the group. Follow the
+[built-in blacklist](../../data/json/default_blacklist.json).
+
+`MONSTER_WHITELIST` uses the same fields. A whitelist match overrides the blacklist.
+With `"mode": "EXCLUSIVE"` and a nonempty whitelist, only matching monsters remain.
+
+Run the [data-load check](../../tests/README.md#choose-validation-by-change). Verify
+the intended map or spawn path, and check a time when the entry is eligible and one
+when it is not. A single spawn cannot establish a weight or fallback rate.

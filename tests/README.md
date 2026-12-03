@@ -1,0 +1,121 @@
+# Test Cataclysm
+
+The test cases in `tests/` use the [Catch2 framework](https://github.com/catchorg/Catch2).
+Start with a named regression or a narrow tag that covers the behavior you changed.
+
+## Run focused checks
+
+Pass a quoted Catch2 test name, tag, or wildcard to a suite. Use `--list` to find eligible
+case names. Listing uses the existing binary and skips game initialization. Use `--no-build`
+when the binary already contains the C++ you need to verify. The Linux runner reads the current
+JSON from the checkout and uses a fresh test directory for each focused run.
+
+```sh
+./test unit 'dialogue_escape_does_not_select_an_option'
+./test integration --list
+./test integration 'refugee_center_staff_offer_their_own_work' --no-build
+./test data 'owen_mercer_dialogue' --no-build
+./test wasm 'dialogue_window_handles_keyboard_input'
+./test wasm 'dialogue_window_handles_keyboard_input' --no-build
+```
+
+Unit cases skip game initialization. Data cases use the production definition loader and test
+fixtures without creating a playable world or loading a map. Integration cases use the game
+harness. Focused Wasm builds update only the test executable and its assets. The runner rejects
+filters that match no eligible cases.
+
+`./test focus` and `./test focus --wasm` remain available for existing-build reruns. Prefer a
+named suite so the runner can select the appropriate initialization. When invoking the Linux
+binary directly, use a fresh `--user-dir` for each concurrent run.
+
+## Choose validation by change
+
+| Change                                  | Start with                                                                                         |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Markdown                                | Formatting and affected links                                                                      |
+| Dialogue wording or item prices         | Changed-file syntax and format checks, then `./test data game_data_loads_and_finalizes --no-build` |
+| Dialogue conditions or knowledge gates  | A named data test with `--no-build` for JSON-only edits                                            |
+| Mission objectives, rewards, or effects | A named data or integration test based on whether the effect needs a world                         |
+| C++ logic                               | An incremental build and a named test                                                              |
+| Browser input or rendering              | A named Wasm test using the affected window or renderer                                            |
+| Browser assets                          | Refresh the asset packages and inspect the affected result                                         |
+
+Run the affected full suite when a change touches shared behavior outside the focused checks
+or the scope of a regression is unclear. Use a manual playthrough when behavior spans screens
+or systems and automated checks leave a gap. [Serve the existing Wasm build](../build-scripts/README.md#testing-and-reusing-a-browser-build).
+
+```sh
+./test unit          # Isolated Linux unit suite (also: ./test)
+./test data          # Linux data suite
+./test integration   # Linux gameplay integration suite
+./test linux         # All three Linux suites
+./test browser-smoke # Standalone player game startup, sizing, and browser saves
+./test wasm          # Wasm suite and standalone player smoke checks
+./test all           # Linux and Wasm routes, sequentially
+```
+
+CI runs the Linux unit suite. Use `[unit]` for isolated cases, `[data]` for cases that need
+loaded definitions, and `[wasm]` for cases that need the browser, video, or GPU. Legacy cases
+without one of those tags remain in integration. The launcher reports elapsed time separately
+from test initialization and execution. Catch2 case durations measure individual assertions and
+test setup within the case.
+
+## Guidelines
+
+Put tests for a named NPC's authored dialogue, trade, missions, or rewards in
+`tests/npc/<npc_name>_test.cpp`. Keep multi-NPC progression tests with the settlement or
+questline they cover, and keep dialogue engine and browser tests separate from NPC content.
+
+Write isolated `[unit]` tests by default. Test the smallest behavior that proves the contract
+without booting game systems. Use a data test for definition-dependent logic. Add an integration
+test when the behavior needs interacting game systems, such as a save failure rolling back a
+dimension transition. Give each new test a short
+`///` comment explaining what it checks, why it matters, and how it exercises the behavior.
+
+### Browser and UI changes
+
+- Exercise the production refresh path in UI regression tests. Do not prepare layout or paging
+  manually.
+- For canvas changes, verify the running game's CSS size, backing pixel size, and terminal size
+  on resize and high-DPI displays. SDL may overwrite canvas styles during startup.
+- For world setup and save changes, test through the browser with the keyboard. Cancel once in
+  setup and once in character creation; neither should add an entry to **Continue**. Start two
+  games with the same seed and name, reload the page, and verify that deleting one leaves the
+  other playable. Check death reload on both Survivor and Extinction.
+
+Survivor is the baseline for new worlds. Keep difficulty balance in the preset table
+in [`world.cpp`](../src/world.cpp). Test the stored option values as well as the displayed
+preset: loading a save must not reapply the current preset table. The original seed text is
+for sharing, not for identifying the save directory.
+
+### Mission and dialogue changes
+
+- Give the avatar a valid ID in tests that assign missions, and restore the original ID afterward.
+- Count stackable currency by charges when checking payments.
+- Exercise conditional dialogue through response generation. A string condition missing from the
+  condition dispatcher can silently evaluate to false.
+
+### Test isolation
+
+When creating tests, ensure that all objects used (directly or indirectly) are fully reset before
+testing. Several tests have been rendered flaky by properties of randomly generated objects or
+interactions between tests via global objects (often the player object). As a general guideline,
+test cases should be standalone (one test should not rely on the output of another).
+
+When generating objects with json definitions, use REQUIRE statements to assert the properties of
+the objects that the test needs. This protects the test from shifting json definitions by making it
+apparent what about the object changed to cause the test to break.
+
+`clear_all_state()` disables normal map generation. When a test needs production mapgen, save the
+previous `disable_mapgen` value and turn mapgen back on after clearing state.
+
+Scratch mapgen can register NPCs in the overmap buffer, including on adjacent overmap tiles.
+When a fixture can place NPCs, scope cleanup to the affected area and remove newly registered
+NPCs and their faction memberships when the test exits.
+
+For an overmap-only assertion, use `Character::setpos` on the fixture avatar to set the
+absolute coordinates. The player override also updates the reality bubble and can load or
+generate local maps during a long move or z-level change.
+
+For authoring deterministic tests, use the [test-quality skill](../.agents/skills/test-quality/SKILL.md).
+Keep scenarios and assertions about a specific feature with its task guidance.

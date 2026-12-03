@@ -398,8 +398,8 @@ src/
 
 ## Build and Test
 
-Follow the [formatting guide](../../../docs/en/dev/guides/formatting.md) and
-[testing guide](../../../docs/en/dev/guides/testing.md). Use the debug menu's Lua console for
+Follow the [formatting guide](../../../build-scripts/README.md#format-and-lint) and
+[testing guide](../../../tests/README.md). Use the debug menu's Lua console for
 supplementary manual checks.
 
 ## Lua Testing Patterns
@@ -450,8 +450,8 @@ player:add_msg("Hello from Lua!")
 
 ## Key References
 
-- **Integration Docs**: `docs/en/mod/lua/explanation/lua_integration.md`
-- **Style Guide**: `docs/en/mod/lua/explanation/lua_style.md`
+- **Runtime Guide**: `docs/en/write-bundled-lua.md`
+- **Formatting Guide**: `build-scripts/README.md#format-and-lint`
 - **Luna System**: `src/catalua_luna.h`
 - **Examples**: `src/catalua_bindings/creature.cpp`, `src/catalua_bindings/item.cpp`
 - **Sol2 Docs**: https://sol2.readthedocs.io/

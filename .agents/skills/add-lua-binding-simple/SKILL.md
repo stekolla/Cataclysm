@@ -97,7 +97,7 @@ DOC( "Additional details about usage" );
 
 ## Testing
 
-Follow the [testing guide](../../../docs/en/dev/guides/testing.md). Use real bound objects to test
+Follow the [testing guide](../../../tests/README.md). Use real bound objects to test
 the binding. For a supplementary manual check, open the Lua console from the debug menu:
 
 ```lua
@@ -120,6 +120,6 @@ print(my_id:is_valid())
 
 ## References
 
-- Lua Integration Docs: `docs/en/mod/lua/explanation/lua_integration.md`
+- Lua runtime guide: `docs/en/write-bundled-lua.md`
 - Existing Examples: `src/catalua_bindings_ids.cpp`
 - Luna System: `src/catalua_luna.h`

@@ -1,0 +1,162 @@
+# Build, run, and format Cataclysm
+
+Cataclysm is built for desktop browsers with Emscripten and WebAssembly. Native game
+builds are not supported. The repository's Docker environment provides the pinned Emscripten SDK,
+Linux test toolchain, Python, and headless Chromium.
+
+## Requirements
+
+- Docker Desktop or Docker Engine, running
+- A desktop browser with WebAssembly JavaScript Promise Integration (JSPI)
+
+Run commands from the repository root. Docker uses the host architecture automatically: Apple
+Silicon uses `linux/arm64`, and x86-64 systems use `linux/amd64`. Do not force a platform or use
+emulation.
+
+The launcher builds the Docker image automatically if it is missing.
+
+## Build and Run
+
+From the repository root, build and serve the game:
+
+```sh
+./play
+```
+
+Open <http://127.0.0.1:8000/cataclysm-tiles.html> when the build finishes. Leave the command
+running while you play; press Ctrl+C to stop it. The first build can take a while, but later runs
+reuse it.
+
+On the host, the build output is in `out/docker-build/wasm-tiles/web`. Inside the container, it is
+available at `out/build/wasm-tiles/web`.
+
+Docker builds use `out/docker-build` on the host, separate from host builds in `out/build`. Existing
+builds in `out/build` are not modified; the first build in Docker's new directory starts from scratch.
+The Docker wrapper defaults to an 8 GB compiler cache. Set `CCACHE_MAXSIZE` before running
+`./play` or `./test` to use a different limit.
+
+The browser build uses the Undead People tileset, matching the upstream desktop default, and CPU
+compute. It fills the browser viewport and resizes with it. If the viewport is smaller than the
+game's minimum UI size, scroll to reach the rest of the game. Existing settings that name an
+unavailable tileset fall back to Undead People. It runs in English with sound disabled.
+Use **Save and Quit** (`S`) before reloading. Saves stay in that browser profile for the same site
+address and port. Use one Cataclysm tab per site to keep saves consistent.
+
+## Testing and Reusing a Browser Build
+
+See the [testing guide](../tests/README.md) to choose a suite. If you already built the game with
+`./test wasm` or `./test all`, serve that output without rebuilding. From the repository root,
+with port 8000 free:
+
+```sh
+CATA_DOCKER_PUBLISH=1 bash build-scripts/run-docker.sh \
+    python3 -m http.server 8000 --bind 0.0.0.0 --directory out/build/wasm-tests/web
+```
+
+Open the same URL as for `./play`. Rebuild only when inputs change or a failure requires it. If the user objects to waiting, ask before starting another long build and report what is still unverified.
+
+## Refresh Browser Assets
+
+`./play` refreshes changed assets before serving. Data and tiles use external packages, so a
+content-only change leaves a current Wasm executable in place. To refresh just the common
+package in an already configured browser build, run:
+
+```sh
+bash build-scripts/run-docker.sh cmake --build --preset wasm-tiles --target cataclysm-assets
+```
+
+Serve or distribute the player HTML, JavaScript, Wasm, `cataclysm-assets.js`, and
+`cataclysm-assets.data` together from the `wasm-tiles/web` output. The Wasm test build also has
+a separate `cataclysm-test-assets` package for test fixtures and tilesets.
+
+## Troubleshooting
+
+If a host CMake command reports a missing Emscripten toolchain or Ninja, use `./play` or the test
+wrapper instead. The presets run inside the Docker environment, which supplies those tools. If
+the wrapper cannot connect to Docker, start Docker and check that `docker info` succeeds.
+
+When modifying the Wasm toolchain, match the `setjmp`/`longjmp` implementation of C dependencies
+to the game's C++ exception mode. With native Wasm exceptions, use FreeType's
+`freetype-legacysjlj` port archive and JSPI for browser waits. Asyncify's Wasm rewriting cannot
+reliably combine those waits with native Wasm exceptions.
+
+## Format and lint
+
+Run the relevant target from the repository root before building or testing. Use tools pinned
+in [CI](../.github/workflows/ci.yml), not newer substitutes. Keep the formatter's scope to
+the changed files. After bulk source/data formatting, run formatting checks and compile the
+game and tests sequentially before pushing.
+
+## C++ Formatting
+
+Project C++ files use [clang-format](https://clang.llvm.org/docs/ClangFormat.html). Vendored code and formatter fixtures are left unchanged.
+
+```sh
+# From the repository root, use the same pins as CI.
+source build-scripts/formatter-versions.sh
+pipx install "clang-format==$CLANG_FORMAT_VERSION"
+npm install --global "dprint@$DPRINT_VERSION"
+```
+
+Use `build-scripts/fmt.sh` rather than invoking the tools directly. It shares the version
+pins with CI and the pre-commit hook, and rejects mismatched tools before invoking them.
+
+### Using the helper
+
+```sh
+build-scripts/fmt.sh cpp
+# or, for all staged file types
+build-scripts/fmt.sh
+```
+
+If you already have a CMake build tree with `bash` available, `cmake --build <build-dir> --target format` calls the same C++ helper. C++ style is configured in `.clang-format` at the repository root.
+
+## JSON Formatting
+
+JSON files are formatted with `json_formatter`, a custom tool built from the project source.
+It uses two-space indentation and wraps long arrays and objects.
+
+### Using the script
+
+```sh
+build-scripts/fmt.sh json
+```
+
+The script builds `json_formatter` in `out/build/json-format` and formats JSON files. It does not
+require a configured game build or a CMake preset. Override the helper build directory with
+`CATA_JSON_FORMAT_BUILD_DIR` if needed.
+
+> [!NOTE]
+> The `data/names/` directory is excluded from formatting because name files have special formatting
+> requirements.
+
+### JSON Syntax Validation
+
+Before formatting, you can validate JSON syntax:
+
+```sh
+build-scripts/lint-json.sh
+```
+
+This checks JSON syntax in tracked, non-hidden files. Use `build-scripts/lint-all.sh` to also validate
+NPC dialogue.
+
+## Markdown and Lua Formatting
+
+Install the standalone [dprint CLI](https://dprint.dev/) at the version used by CI.
+
+```sh
+npm install --global dprint@0.47.5
+build-scripts/fmt.sh docs
+build-scripts/fmt.sh lua
+```
+
+Check affected Markdown links and anchors after formatting. Run the [dialogue validator](../docs/en/add-npc-dialogue.md#validating-dialogues) for dialogue edits; a syntax check is not a game data-load check.
+
+### Troubleshoot the formatter
+
+If the helper reports a version mismatch, install the version from `formatter-versions.sh` and re-run the wrapper. If the JSON helper cannot start, run `build-scripts/format-json.sh` and inspect its helper build errors.
+
+## Generated files
+
+When generated or downloaded files stop being tracked, check the ignore rules with `git status --ignored` or rerun the generator, then verify each CI and release consumer still receives the files it needs.

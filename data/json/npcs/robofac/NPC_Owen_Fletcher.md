@@ -30,4 +30,4 @@ Example voice (adapt to the actual conversation; not a mandatory greeting):
 
 ## Continuity and scope
 
-For Hub 01 continuity, follow the [population roster](../../../../docs/en/dev/design/factions/hub_01_population.md), [generic templates](../../../../docs/en/dev/design/factions/hub_01_npc_templates.md) and [placement guidance](../../../../docs/en/dev/design/factions/hub_01_placement.md). Do not create new questlines, alter existing research requirements, or add unapproved services. Preserve an explicit way to leave dialogue.
+For Hub 01 continuity, follow the [population and placement guidance](../../../../docs/en/hub-01.md#change-the-staff-or-layout). Do not create new questlines, alter existing research requirements, or add unapproved services. Preserve an explicit way to leave dialogue.

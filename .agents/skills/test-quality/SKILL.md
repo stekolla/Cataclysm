@@ -5,7 +5,7 @@ description: Write or review Cataclysm tests that avoid flakes, use deterministi
 
 # Test Quality
 
-Use when adding or changing automated tests. See the [testing guide](../../../docs/en/dev/guides/testing.md)
+Use when adding or changing automated tests. See the [testing guide](../../../tests/README.md)
 to select a runner.
 
 ## Gates

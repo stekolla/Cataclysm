@@ -1,0 +1,20 @@
+# Tacoma Commune
+
+Tacoma is an emerging agricultural community, not a finished production center. Its relationship to the Free Merchants and the Old Guard constrains new stories without deciding its future allegiance.
+
+## Established foundation
+
+| Established content                                                                                      | Source and qualification                                                                                                                                                                                                                                        |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Free Merchants helped establish Tacoma as a source of food and materials.                            | [`tacoma_commune` in `factions.json`](../../data/json/npcs/factions.json); [Owen Mercer's dialogue](../../data/json/npcs/refugee_center/surface_staff/NPC_Owen_Mercer.json).                                                                                    |
+| A survivor connected to an existing ranch returned there with labor arranged through the Refugee Center. | Owen's account; it describes the original arrangement from the Free Merchants' perspective, not a complete account of legal ownership.                                                                                                                          |
+| The Old Guard helped establish a defensible site.                                                        | [Calvin's account](../../data/json/npcs/tacoma_ranch/NPC_ranch_foreman.json) does not establish a permanent military command or garrison.                                                                                                                       |
+| Tacoma has a distinct faction identity and residents with varied pre-Cataclysm backgrounds.              | [`factions.json`](../../data/json/npcs/factions.json) and the [residents' dialogue](../../data/json/npcs/tacoma_ranch).                                                                                                                                         |
+| Calvin Rusk coordinates infrastructure; Joan Calder oversees agriculture.                                | The dialogue for [Calvin](../../data/json/npcs/tacoma_ranch/NPC_ranch_foreman.json) and [Joan](../../data/json/npcs/tacoma_ranch/NPC_ranch_crop_overseer.json) establishes their operational roles, not formal political authority.                             |
+| The settlement starts with incomplete facilities that the player can improve.                            | [Progression tests](../../tests/tacoma_progression_test.cpp) document which projects can proceed independently.                                                                                                                                                 |
+| Residents disagree about work, competence, resource allocation, and obligations to outsiders.            | _The Carpenter's Secret_, _A Fair Share_, _The First Surplus_, and relevant dialogue.                                                                                                                                                                           |
+| Dana and Pablo Nunez can discuss moving to Tacoma.                                                       | The dialogue for [Dana](../../data/json/npcs/refugee_center/surface_refugees/NPC_Dana_Nunez.json) and [Pablo](../../data/json/npcs/refugee_center/surface_refugees/NPC_Pablo_Nunez.json) advances conversation state; do not treat that as physical relocation. |
+
+## Authoring boundaries
+
+Start from a resident's own background and assigned responsibilities. Check the actual improvements before assuming a service or facility is available.

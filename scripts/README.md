@@ -21,5 +21,26 @@ Run any script with `--help` for its command-line options.
 
 The Wasm test image installs Chromium and the Python WebSocket client for `./test wasm`.
 
-The JSON formatter and custom clang-tidy plugin are built through CMake. See the
-[formatting guide](../docs/en/dev/guides/formatting.md) for the developer commands.
+The JSON formatter and custom clang-tidy plugin are built through CMake. See
+[format and lint](../build-scripts/README.md#format-and-lint) for the wrapper commands.
+
+## Find definitions by ID
+
+From the repository root, run `ctags -R .` then `python3 scripts/json_tools/cddatags.py`.
+The second command adds JSON definitions to `tags` without removing the source tags.
+
+## C++ analysis
+
+Use the compilation database for the relevant build. Review diagnostics before applying fixes.
+
+```sh
+clang-tidy -p "$build_dir" src/item.cpp
+iwyu_tool.py -p "$build_dir" src/item.cpp -- -Xiwyu --mapping_file="$PWD/scripts/iwyu/cata.imp"
+```
+
+`build_dir` is the directory containing `compile_commands.json`. The IWYU mapping accounts for
+project wrappers such as SDL. Check template and source/header uses before removing an include.
+
+When moving older C++ files into a formatted subdirectory, run
+`scripts/format-trailing-return.sh <paths>` and
+`TIDY_CHECK=modernize-use-auto scripts/format-trailing-return.sh <paths>` on those paths.

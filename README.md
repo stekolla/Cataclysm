@@ -1,7 +1,5 @@
 # Cataclysm: Fault Lines
 
-![Cataclysm screenshots](docs/img/readme-title.png)
-
 Cataclysm: Fault Lines is a roguelike with sci-fi elements set in a post-apocalyptic world.
 
 While some have described it as a "zombie game", there is far more to Cataclysm than that. Struggle
@@ -26,8 +24,7 @@ you played.
 
 ## Contributing
 
-Start with the [development workflow](docs/en/dev/guides/workflow.md#quickstart) or find
-task-specific build, test, and modding guides in the [developer index](docs/en/dev/index.md).
+Use the [task index](docs/en/index.md) to find build, test, or game documentation.
 
 > Cataclysm and its inherited content are developed under the Creative Commons Attribution-ShareAlike 3.0 license. The
 > code and content of the game is free to use, modify, and redistribute for any purpose whatsoever.
@@ -67,19 +64,13 @@ be submitted via debug menu.
 
 Run `Submit a bug report on github` inside the game to submit an issue.
 
-| 1. open Options (ESC) -> Debug Menu (a) |         2. open Info (i)         |
-| :-------------------------------------: | :------------------------------: |
-|      ![](docs/img/readme-bug1.png)      |  ![](docs/img/readme-bug2.png)   |
-|  3. Submit a bug report on github (U)   | 4. An link to issue is generated |
-|      ![](docs/img/readme-bug3.png)      |  ![](docs/img/readme-bug4.png)   |
-
 It will open a bug report on browser with `Version and configuration` filled in.
 
 #### I would like to make a suggestion. What should I do?
 
 - For simple ideas: please visit
   [the project Discussions page](https://github.com/stekolla/Cataclysm/discussions/categories/ideas).
-  It could be a new feature, a port request, a mod idea, or anything else.
+  It could be a new feature, a port request, or an improvement to existing gameplay.
 - Please submit an issue on
   [the project GitHub page](https://github.com/stekolla/Cataclysm/issues/) using
   [the feature request form](https://github.com/stekolla/Cataclysm/issues/new).

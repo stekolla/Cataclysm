@@ -1,1 +1,1 @@
-../../../../docs/en/mod/json/guides/map/lab.md
+../../../../docs/en/extend-a-lab-layout.md

@@ -383,7 +383,7 @@ luna::set_fx( lib, "risky_operation",
 
 ## Testing Your API
 
-Follow the [testing guide](../../../docs/en/dev/guides/testing.md). Test the binding with real
+Follow the [testing guide](../../../tests/README.md). Test the binding with real
 bound objects; use the Lua console for supplementary checks.
 
 ```lua
