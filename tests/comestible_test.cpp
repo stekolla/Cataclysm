@@ -179,7 +179,7 @@ TEST_CASE("cooked_veggies_get_correct_calorie_prediction", "[recipe]") {
     const item& veggy_wild_cooked = *item::spawn_temporary("veggy_wild_cooked");
     const recipe_id veggy_wild_cooked_recipe("veggy_wild_cooked");
 
-    const Character& u = get_player_character();
+    auto& u = get_player_character();
 
     nutrients default_nutrition = u.compute_effective_nutrients(veggy_wild_cooked);
     std::pair<nutrients, nutrients> predicted_nutrition =

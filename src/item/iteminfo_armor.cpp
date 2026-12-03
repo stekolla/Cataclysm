@@ -213,10 +213,10 @@ auto item_encumbrances(const std::vector<BodyPartInfoPair>& xs, const std::strin
 
 
 void item::armor_info(
-    std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const {
+    avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
+    bool debug) const {
     if (!is_armor()) { return; }
 
-    avatar& you = get_avatar();
     body_part_set covered_parts = get_covered_body_parts();
     const bool covers_anything = covered_parts.any();
 
@@ -286,7 +286,7 @@ void item::armor_info(
 
     if (parts->test(iteminfo_parts::ARMOR_LAYER) && covers_anything) {
         info.emplace_back(iteminfo("ARMOR", _("Layer: ") + which_layer(*this)));
-        if (has_flag(flag_COMPACT) || (has_flag(flag_FIT) && get_avg_encumber(you) <= 10)) {
+        if (has_flag(flag_COMPACT) || (has_flag(flag_FIT) && get_avg_encumber(viewer) <= 10)) {
             info.emplace_back(iteminfo(
                 "ARMOR",
                 _("This item <good>won't conflict with</good> other items on the same <info>layer</info>.")));
@@ -301,14 +301,14 @@ void item::armor_info(
 
     if (parts->test(iteminfo_parts::ARMOR_ENCUMBRANCE) && covers_anything) {
         std::string format;
-        const bool sizing_matters = get_sizing(you) != sizing::ignore;
+        const bool sizing_matters = get_sizing(viewer) != sizing::ignore;
         if (has_flag(flag_FIT)) {
             format = _(" <info>(fits)</info>");
         } else if (has_flag(flag_VARSIZE) && sizing_matters) {
             format = _(" <bad>(poor fit)</bad>");
         }
         if (sizing_matters) {
-            const auto sizing_level = get_sizing(you);
+            const auto sizing_level = get_sizing(viewer);
             const auto sizing_info_str = sizing_info(sizing_level);
             if (sizing_info_str) { format = sizing_info_str.value(); }
         }
@@ -321,11 +321,12 @@ void item::armor_info(
                 for (const bodypart_str_id& covering_id : piece.covers) {
                     if (covering_id) {
                         const int encumbrance_when_full = get_encumber_when_containing(
-                            you, get_total_capacity(), covering_id.id());
-                        to_display_data[covering_id] = {
-                            covering_id.obj().name_as_heading,
-                            {get_encumber(you, covering_id), encumbrance_when_full, piece.coverage},
-                            true};
+                            viewer, get_total_capacity(), covering_id.id());
+                        to_display_data[covering_id] =
+                            {covering_id.obj().name_as_heading,
+                             {get_encumber(viewer, covering_id), encumbrance_when_full,
+                              piece.coverage},
+                             true};
                     }
                 }
             }

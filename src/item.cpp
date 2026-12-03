@@ -135,10 +135,6 @@
 static const std::string GUN_MODE_VAR_NAME("item::mode");
 static const std::string CLOTHING_MOD_VAR_PREFIX("clothing_mod_");
 
-static const ammo_effect_str_id ammo_effect_BLACKPOWDER("BLACKPOWDER");
-static const ammo_effect_str_id ammo_effect_INCENDIARY("INCENDIARY");
-static const ammo_effect_str_id ammo_effect_NEVER_MISFIRES("NEVER_MISFIRES");
-static const ammo_effect_str_id ammo_effect_RECYCLED("RECYCLED");
 
 static const ammotype ammo_battery("battery");
 static const ammotype ammo_plutonium("plutonium");
@@ -1166,19 +1162,6 @@ bool item::has_item_with_id(const itype_id& itype) const {
     return false;
 }
 
-// TODO: Get rid of, handle multiple types gracefully
-static int get_ranged_pierce(const common_ranged_data& ranged) {
-    if (ranged.damage.empty()) { return 0; }
-
-    return ranged.damage.damage_units.front().res_pen;
-}
-
-static float get_ranged_armor_mult(const common_ranged_data& ranged) {
-    if (ranged.damage.empty()) { return 0.0f; }
-
-    return ranged.damage.damage_units.front().res_mult;
-}
-
 /// Converts a time until spoilage at normal rot speed into the time under the global ROT_RATE
 /// option.
 static auto scale_by_rot_rate(const time_duration& d) -> time_duration {
@@ -1539,7 +1522,7 @@ double item::average_dps(const player& guy, const attack_statblock& attack) cons
 }
 
 void item::basic_info(
-    std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
+    avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
     bool debug /* debug */) const {
     if (display_mod_source && parts->test(iteminfo_parts::BASE_MOD_SRC)) {
         info.emplace_back(
@@ -1626,13 +1609,12 @@ void item::basic_info(
         const auto idescription = item_vars_.find("description");
         const std::optional<translation> snippet = SNIPPET.get_snippet_by_id(snip_id);
         if (snippet.has_value()
-            && (!get_avatar().has_trait(trait_ILLITERATE)
-                || !has_flag(flag_SNIPPET_NEEDS_LITERACY))) {
+            && (!viewer.has_trait(trait_ILLITERATE) || !has_flag(flag_SNIPPET_NEEDS_LITERACY))) {
             // Just use the dynamic description
             info.emplace_back("DESCRIPTION", snippet.value().translated());
-            // only ever do the effect for a snippet the first time you see it
+            // only ever do the effect for a snippet the first time viewer see it
             if (!get_avatar().has_seen_snippet(snip_id)) {
-                // note that you have seen the snippet
+                // note that viewer have seen the snippet
                 get_avatar().add_snippet(snip_id);
             }
         } else if (idescription != item_vars_.end()) {
@@ -1665,7 +1647,7 @@ void item::basic_info(
                 //~ %1$s: gerund (e.g. carved), %2$s: item name, %3$s: inscription text
                 ntext = string_format(
                     pgettext("carving", "<info>%1$s on the %2$s is:</info> %3$s"),
-                    use_actor->gerund, tname(), item_note->second);
+                    use_actor->gerund, tname_for(viewer), item_note->second);
             } else {
                 //~ %1$s: inscription text
                 ntext = string_format(pgettext("carving", "Note: %1$s"), item_note->second);
@@ -1681,7 +1663,6 @@ void item::basic_info(
         // Display any minimal stat or skill requirements for the item
         std::vector<std::string> req;
         if (get_min_str() > 0) {
-            avatar& viewer = get_avatar();
             if (has_flag(flag_STR_DRAW) && ranged::get_str_draw_penalty(*this, viewer) < 1.0f) {
                 if (ranged::get_str_draw_penalty(*this, viewer) < 0.5f) {
                     req.push_back(string_format(
@@ -1766,15 +1747,15 @@ void item::basic_info(
 }
 
 void item::med_info(
-    const item* med_item, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
-    bool) const {
+    avatar& viewer, const item* med_item, std::vector<iteminfo>& info, const iteminfo_query* parts,
+    int batch, bool) const {
     const cata::value_ptr<islot_comestible>& med_com = med_item->get_comestible();
     if (med_com->quench != 0 && parts->test(iteminfo_parts::MED_QUENCH)) {
         info.emplace_back("MED", _("Quench: "), med_com->quench);
     }
 
     if (med_item->get_comestible_fun() != 0 && parts->test(iteminfo_parts::MED_JOY)) {
-        info.emplace_back("MED", _("Enjoyability: "), get_avatar().fun_for(*med_item).first);
+        info.emplace_back("MED", _("Enjoyability: "), viewer.fun_for(*med_item).first);
     }
 
     if (med_com->stim != 0 && parts->test(iteminfo_parts::MED_STIMULATION)) {
@@ -1794,18 +1775,17 @@ void item::med_info(
 }
 
 void item::food_info(
-    const item* food_item, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
-    bool debug, temperature_flag temperature) const {
+    avatar& viewer, const item* food_item, std::vector<iteminfo>& info, const iteminfo_query* parts,
+    int batch, bool debug, temperature_flag temperature) const {
     nutrients min_nutr;
     nutrients max_nutr;
-    avatar& you = get_avatar();
 
     std::string recipe_exemplar = get_var("recipe_exemplar", "");
     if (recipe_exemplar.empty()) {
-        min_nutr = max_nutr = you.compute_effective_nutrients(*food_item);
+        min_nutr = max_nutr = viewer.compute_effective_nutrients(*food_item);
     } else {
         std::tie(min_nutr, max_nutr) =
-            you.compute_nutrient_range(*food_item, recipe_id(recipe_exemplar));
+            viewer.compute_nutrient_range(*food_item, recipe_id(recipe_exemplar));
     }
 
     bool show_nutr =
@@ -1825,10 +1805,10 @@ void item::food_info(
     if (max_nutr.kcal != 0 || food_item->get_comestible()->quench != 0) {
         if (parts->test(iteminfo_parts::FOOD_NUTRITION)) {
             info.emplace_back("FOOD", _("<bold>Calories (kcal)</bold>: "), "", iteminfo::no_newline,
-                              you.compute_effective_nutrients(*food_item).kcal);
+                              viewer.compute_effective_nutrients(*food_item).kcal);
             if (max_nutr.kcal != min_nutr.kcal) {
                 info.emplace_back("FOOD", _("-"), "", iteminfo::no_newline,
-                                  you.compute_effective_nutrients(*food_item).kcal);
+                                  viewer.compute_effective_nutrients(*food_item).kcal);
             }
         }
         if (parts->test(iteminfo_parts::FOOD_QUENCH)) {
@@ -1836,7 +1816,7 @@ void item::food_info(
         }
     }
 
-    const std::pair<int, int> fun_for_food_item = you.fun_for(*food_item);
+    const std::pair<int, int> fun_for_food_item = viewer.fun_for(*food_item);
     if (fun_for_food_item.first != 0 && parts->test(iteminfo_parts::FOOD_JOY)) {
         info.emplace_back("FOOD", _("Enjoyability: "), fun_for_food_item.first);
     }
@@ -1844,7 +1824,7 @@ void item::food_info(
     const auto healthy = food_item->get_comestible()->healthy;
     // PROJUNK2 characters get no negative healthy effect, see Character::consume_effects
     const auto ignores_healthy =
-        healthy < 0 && you.has_trait(trait_PROJUNK2) && !food_item->has_flag(flag_NO_INGEST);
+        healthy < 0 && viewer.has_trait(trait_PROJUNK2) && !food_item->has_flag(flag_NO_INGEST);
     if (healthy != 0 && !ignores_healthy && parts->test(iteminfo_parts::FOOD_HEALTHY)) {
         info.emplace_back("FOOD", _("Healthy: "), healthy);
     }
@@ -1856,19 +1836,19 @@ void item::food_info(
     if (food_item->corpse != nullptr && parts->test(iteminfo_parts::FOOD_SMELL)
         && (debug
             || (g != nullptr
-                && (you.has_trait(trait_CARNIVORE)
-                    || you.has_artifact_with(AEP_SUPER_CLAIRVOYANCE))))) {
+                && (viewer.has_trait(trait_CARNIVORE)
+                    || viewer.has_artifact_with(AEP_SUPER_CLAIRVOYANCE))))) {
         info.emplace_back("FOOD", _("Smells like: ") + food_item->corpse->nname());
     }
 
     auto format_vitamin = [&](const std::pair<vitamin_id, int>& v, bool display_vitamins) {
         const bool is_vitamin = v.first->type() == vitamin_type::VITAMIN;
         // only display vitamins that we actually require
-        if (you.vitamin_rate(v.first) == 0_turns || v.second == 0 || display_vitamins != is_vitamin
-            || v.first->has_flag("NO_DISPLAY")) {
+        if (viewer.vitamin_rate(v.first) == 0_turns || v.second == 0
+            || display_vitamins != is_vitamin || v.first->has_flag("NO_DISPLAY")) {
             return std::string();
         }
-        const double multiplier = you.vitamin_rate(v.first) / 1_days * 100;
+        const double multiplier = viewer.vitamin_rate(v.first) / 1_days * 100;
         const int min_value = min_nutr.get_vitamin(v.first);
         const int max_value = v.second;
         const int min_rda = std::lround(min_value * multiplier);
@@ -1896,14 +1876,14 @@ void item::food_info(
 
     insert_separation_line(info);
 
-    if (you.allergy_type(*food_item) != morale_type("morale_null")) {
+    if (viewer.allergy_type(*food_item) != morale_type("morale_null")) {
         info.emplace_back(
             "DESCRIPTION", _("* This food will cause an <bad>allergic reaction</bad>."));
     }
 
     if (food_item->has_vitamin(vitamin_human_flesh_vitamin)
         && parts->test(iteminfo_parts::FOOD_CANNIBALISM)) {
-        if (!you.has_trait_flag(trait_flag_CANNIBAL)) {
+        if (!viewer.has_trait_flag(trait_flag_CANNIBAL)) {
             info.emplace_back("DESCRIPTION", _("* This food contains <bad>human flesh</bad>."));
         } else {
             info.emplace_back("DESCRIPTION", _("* This food contains <good>human flesh</good>."));
@@ -1916,7 +1896,7 @@ void item::food_info(
     }
 
     ///\EFFECT_SURVIVAL >=3 allows detection of poisonous food
-    if (food_item->has_flag(flag_HIDDEN_POISON) && you.get_skill_level(skill_survival) >= 3
+    if (food_item->has_flag(flag_HIDDEN_POISON) && viewer.get_skill_level(skill_survival) >= 3
         && parts->test(iteminfo_parts::FOOD_POISON)) {
         info.emplace_back(
             "DESCRIPTION",
@@ -1925,7 +1905,7 @@ void item::food_info(
     }
 
     ///\EFFECT_SURVIVAL >=5 allows detection of hallucinogenic food
-    if (food_item->has_flag(flag_HIDDEN_HALLU) && you.get_skill_level(skill_survival) >= 5
+    if (food_item->has_flag(flag_HIDDEN_HALLU) && viewer.get_skill_level(skill_survival) >= 5
         && parts->test(iteminfo_parts::FOOD_HALLUCINOGENIC)) {
         info.emplace_back(
             "DESCRIPTION",
@@ -2006,7 +1986,7 @@ void item::food_info(
                   "parasites</good>."));
         }
         if (food_item->rotten()) {
-            if (you.has_enchantment_flag(enchantment_flag_id("EAT_ROTTEN"))) {
+            if (viewer.has_enchantment_flag(enchantment_flag_id("EAT_ROTTEN"))) {
                 info.emplace_back(
                     "DESCRIPTION",
                     _("This food has started to <neutral>rot</neutral>, "
@@ -2022,803 +2002,9 @@ void item::food_info(
     }
 }
 
-void item::magazine_info(
-    std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/, bool /*debug*/) const {
-    if (!is_magazine() || has_flag(flag_NO_RELOAD)) { return; }
-
-    if (parts->test(iteminfo_parts::MAGAZINE_CAPACITY)) {
-        for (const ammotype& at : ammo_types()) {
-            const std::string fmt = string_format(
-                vgettext("<num> round of %s", "<num> rounds of %s", ammo_capacity()), at->name());
-            info.emplace_back("MAGAZINE", _("Capacity: "), fmt, iteminfo::no_flags, ammo_capacity());
-        }
-    }
-    if (parts->test(iteminfo_parts::MAGAZINE_RELOAD)) {
-        info.emplace_back("MAGAZINE", _("Reload time: "), _("<num> moves per round"),
-                          iteminfo::lower_is_better, type->magazine->reload_time);
-    }
-    insert_separation_line(info);
-}
-
-void item::ammo_info(
-    std::vector<iteminfo>& info, const iteminfo_query* parts, int /* batch */,
-    bool /* debug */) const {
-    if (is_gun() || !ammo_data() || !parts->test(iteminfo_parts::AMMO_REMAINING_OR_TYPES)) {
-        return;
-    }
-
-    const std::string space = "  ";
-    if (ammo_remaining() > 0) {
-        info.emplace_back(
-            "AMMO", _("<bold>Ammunition</bold>: "), ammo_data()->nname(ammo_remaining()));
-    } else if (is_ammo()) {
-        info.emplace_back("AMMO", _("<bold>Ammunition type</bold>: "), ammo_type()->name());
-    }
-
-    const islot_ammo& ammo = *ammo_data()->ammo;
-    if (!ammo.damage.empty() || ammo.force_stat_display) {
-        bool has_flat_dmg = !ammo.damage.empty() && ammo.damage.damage_units.front().amount > 0;
-        bool display_flat_dmg = parts->test(iteminfo_parts::AMMO_DAMAGE_VALUE);
-        // TODO: Multiple units
-        bool has_dmg_multiplier = ammo.damage.damage_units.front().damage_multiplier != 1.0;
-        bool display_dmg_multiplier = parts->test(iteminfo_parts::AMMO_DAMAGE_PROPORTIONAL);
-        bool didnt_print_dmg = false;
-
-        // TODO: Deduplicate with damage display
-        bool has_flat_arpen = get_ranged_pierce(ammo) != 0;
-        bool display_flat_arpen = parts->test(iteminfo_parts::AMMO_DAMAGE_AP);
-        bool has_armor_mult = get_ranged_armor_mult(ammo) != 1.0;
-        bool display_armor_mult = parts->test(iteminfo_parts::AMMO_DAMAGE_AP_PROPORTIONAL);
-
-        iteminfo::flags f =
-            (has_flat_arpen || has_armor_mult) ? iteminfo::no_newline : iteminfo::no_flags;
-        iteminfo::flags fd =
-            (has_flat_arpen || has_armor_mult)
-                ? iteminfo::no_newline | iteminfo::is_decimal
-                : iteminfo::is_decimal;
-
-        if (has_flat_dmg && has_dmg_multiplier && has_dmg_multiplier && display_dmg_multiplier) {
-            if (ammo.shot) {
-                info.emplace_back(
-                    "AMMO", _("Damage: "), "", iteminfo::no_newline, ammo.damage.total_damage());
-                info.emplace_back("AMMO", "x", "", fd, ammo.shot->count);
-                info.emplace_back(
-                    "AMMO", "/", "", fd, ammo.damage.damage_units.front().damage_multiplier);
-            } else {
-                info.emplace_back(
-                    "AMMO", _("Damage: "), "", iteminfo::no_newline, ammo.damage.total_damage());
-                info.emplace_back(
-                    "AMMO", "/", "", fd, ammo.damage.damage_units.front().damage_multiplier);
-            }
-            // Messy ifs...
-        } else if (display_dmg_multiplier && has_dmg_multiplier) {
-            info.emplace_back("AMMO", _("Damage multiplier: "), "", fd,
-                              ammo.damage.damage_units.front().damage_multiplier);
-        } else if (display_flat_dmg && has_flat_dmg) {
-            if (ammo.shot) {
-                info.emplace_back(
-                    "AMMO", _("Damage: "), "", iteminfo::no_newline, ammo.damage.total_damage());
-                info.emplace_back("AMMO", "x", "", f, ammo.shot->count);
-            } else {
-                info.emplace_back("AMMO", _("Damage: "), "", f, ammo.damage.total_damage());
-            }
-        } else {
-            didnt_print_dmg = true;
-        }
-
-        // Ugly, but handles edge cases better than mandatory space
-        static const std::string no_space;
-        const std::string& maybe_space = didnt_print_dmg ? no_space : space;
-
-        if (has_flat_arpen && display_flat_arpen && has_armor_mult && display_armor_mult) {
-            info.emplace_back("AMMO", maybe_space + _("Armor-pierce: "), "", iteminfo::no_newline,
-                              get_ranged_pierce(ammo));
-            info.emplace_back("AMMO", "/", "", iteminfo::is_decimal | iteminfo::lower_is_better,
-                              get_ranged_armor_mult(ammo));
-        } else if (has_armor_mult && display_armor_mult) {
-            info.emplace_back(
-                "AMMO", maybe_space + _("Armor multiplier: "), "",
-                iteminfo::is_decimal | iteminfo::lower_is_better, get_ranged_armor_mult(ammo));
-        } else if (display_flat_arpen && has_flat_arpen) {
-            info.emplace_back("AMMO", maybe_space + _("Armor-pierce: "), get_ranged_pierce(ammo));
-        }
-        if (parts->test(iteminfo_parts::AMMO_DAMAGE_RANGE) && ammo.range != 0) {
-            info.emplace_back("AMMO", _("Range: "), "", iteminfo::no_newline,
-                              ammo.shape ? static_cast<int>(ammo.shape->get_range()) : ammo.range);
-        }
-        if (parts->test(iteminfo_parts::AMMO_DAMAGE_DISPERSION) && ammo.dispersion != 0) {
-            info.emplace_back(
-                "AMMO", space + _("Dispersion: "), "", iteminfo::lower_is_better, ammo.dispersion);
-        }
-        if (ammo.shot) {
-            info.emplace_back(
-                "AMMO", space + _("Pellet count: "), "<num>", iteminfo::no_flags, ammo.shot->count);
-            info.emplace_back("AMMO", space + _("Pattern half-angle: "), _("<num> degrees"),
-                              iteminfo::is_decimal, ammo.shot->half_angle);
-        }
-        if (parts->test(iteminfo_parts::AMMO_DAMAGE_RECOIL) && ammo.recoil != 0) {
-            info.emplace_back("AMMO", _("Recoil: "), "",
-                              iteminfo::lower_is_better | iteminfo::no_newline, ammo.recoil);
-        }
-    }
-
-    // TODO: De-hardcode. Have it imply a flag? Just include description_on_item in ammo_effect
-    // struct?
-    std::vector<std::string> fx;
-    if (ammo.shape && parts->test(iteminfo_parts::AMMO_SHAPE)) {
-        fx.emplace_back(string_format(
-            _("This ammo will produce effects with the following shape:\n<bold>%s</bold>"),
-            ammo.shape->get_description()));
-    }
-    if (ammo.ammo_effects.contains(ammo_effect_RECYCLED)
-        && parts->test(iteminfo_parts::AMMO_FX_RECYCLED)) {
-        fx.emplace_back(_(
-            "This ammo has been <info>hand-loaded</info> and has a <bad>small chance to misfire</bad>."));
-    }
-    if (ammo.ammo_effects.contains(ammo_effect_BLACKPOWDER)
-        && parts->test(iteminfo_parts::AMMO_FX_BLACKPOWDER)) {
-        fx.emplace_back(_(
-            "This ammo has been loaded with <bad>blackpowder</bad>, and will quickly "
-            "clog up most guns, and cause rust if the gun is not cleaned."));
-    }
-    if (ammo.ammo_effects.contains(ammo_effect_NEVER_MISFIRES)
-        && parts->test(iteminfo_parts::AMMO_FX_CANTMISSFIRE)) {
-        fx.emplace_back(_("This ammo <good>never misfires</good>."));
-    }
-    if (ammo.ammo_effects.contains(ammo_effect_INCENDIARY)
-        && parts->test(iteminfo_parts::AMMO_FX_INCENDIARY)) {
-        fx.emplace_back(_("This ammo <neutral>starts fires</neutral>."));
-    }
-    if (!fx.empty()) {
-        insert_separation_line(info);
-        for (const std::string& e : fx) { info.emplace_back("AMMO", e); }
-    }
-}
-
 namespace {
 auto nname(const itype_id& id) -> std::string { return item::nname(id); }
 } // namespace
-
-void item::gun_info(
-    const item* mod, std::vector<iteminfo>& info, const iteminfo_query* parts, int /* batch */,
-    bool /* debug */) const {
-    const islot_gun& gun = *mod->type->gun;
-    const Skill& skill = *mod->gun_skill();
-    avatar& viewer = get_avatar();
-
-    // many statistics are dependent upon loaded ammo
-    // if item is unloaded (or is RELOAD_AND_SHOOT) shows approximate stats using default ammo
-    const item* loaded_mod = mod;
-    if (mod->ammo_required() && !mod->ammo_remaining()) {
-        item& tmp = *item::spawn_temporary(*mod);
-        tmp.ammo_set(mod->magazine_current() ? tmp.common_ammo_default() : tmp.ammo_default());
-        if (tmp.ammo_data() == nullptr) {
-            insert_separation_line(info);
-            info.emplace_back("GUN", _("Weapon <bad>can't be loaded in its current state</bad>."));
-            return;
-        }
-        loaded_mod = &tmp;
-        if (parts->test(iteminfo_parts::GUN_DEFAULT_AMMO)) {
-            insert_separation_line(info);
-            info.emplace_back(
-                "GUN",
-                _("Weapon is <bad>not loaded</bad>, so stats below assume the default ammo: "),
-                string_format("<stat>%s</stat>", loaded_mod->ammo_data()->nname(1)));
-        }
-    }
-
-    const itype* curammo = loaded_mod->ammo_data();
-    if (mod->ammo_required() && !curammo) {
-        debugmsg("curammo is nullptr in item::gun_info()");
-        return;
-    }
-    auto gun_du = mod->gun_damage(false).damage_units.front();
-    const auto draw_damage_multiplier = ranged::str_draw_damage_modifier(*mod, viewer);
-    gun_du.damage_multiplier *= draw_damage_multiplier;
-
-    damage_unit thrown_du = damage_unit(DT_STAB, 0);
-
-    damage_unit ammo_du =
-        curammo != nullptr ? curammo->ammo->damage.damage_units.front() : damage_unit(DT_STAB, 0);
-
-    if (skill.ident() == skill_throw && curammo != nullptr) {
-        item& tmp = *item::spawn_temporary(item(curammo));
-
-        thrown_du.amount += ranged::
-            throw_damage(tmp, get_avatar().get_skill_level(skill_throw), get_avatar().get_str());
-    }
-
-    if (parts->test(iteminfo_parts::GUN_DAMAGE)) {
-        insert_separation_line(info);
-        info.emplace_back(
-            "GUN", _("<bold>Ranged damage</bold>: "), "", iteminfo::no_newline, gun_du.amount);
-    }
-
-    if (mod->ammo_required()) {
-        // ammo_damage, sum_of_damage, and ammo_mult not shown so don't need to translate.
-        if (parts->test(iteminfo_parts::GUN_DAMAGE_LOADEDAMMO)) {
-            assert(curammo); // Appease clang-tidy
-            damage_instance ammo_dam = curammo->ammo->damage;
-            info.emplace_back(
-                "GUN", "ammo_damage", "",
-                iteminfo::no_newline | iteminfo::no_name | iteminfo::show_plus,
-                std::max(ammo_du.amount, thrown_du.amount));
-        }
-
-        if (parts->test(iteminfo_parts::GUN_DAMAGE_TOTAL)) {
-            // Intentionally not using total_damage() as it applies multipliers
-            int total_damage = gun_du.amount + std::max(ammo_du.amount, thrown_du.amount);
-            // Apply enchantment bonuses to damage display
-            int base_bullet_damage = static_cast<int>(total_damage);
-            int ench_damage_bonus = viewer.bonus_from_enchantments(
-                base_bullet_damage,
-                enchantment_value_id("RANGED_DAMAGE_" + gun_du.get_internal_name()), true);
-            int displayed_damage = total_damage + ench_damage_bonus;
-
-            info.emplace_back("GUN", "sum_of_damage", _(" = <num>"),
-                              iteminfo::no_newline | iteminfo::no_name, displayed_damage);
-            if (curammo != nullptr && curammo->ammo->shot) {
-                info.emplace_back("GUN", "x", "", iteminfo::no_flags, curammo->ammo->shot->count);
-            }
-
-            if (ench_damage_bonus != 0) {
-                info.emplace_back("GUN", "ench_damage", _(" (enchanted: <num>)"),
-                                  iteminfo::no_name | iteminfo::show_plus, ench_damage_bonus);
-            }
-        }
-    }
-    info.back().bNewLine = true;
-
-    avatar& you = get_avatar();
-    int base_gun_range = loaded_mod->gun_range(true); // Without player bonuses
-    int max_gun_range = loaded_mod->gun_range(&you);  // Includes enchantment bonuses
-    if (max_gun_range > 0 && parts->test(iteminfo_parts::GUN_MAX_RANGE)) {
-        info.emplace_back("GUN", _("Maximum range: "), "<num>", iteminfo::no_flags, max_gun_range);
-
-        // Show enchantment bonus if present
-        int ench_range_bonus =
-            you.bonus_from_enchantments(base_gun_range, enchantment_value_id("RANGED_RANGE"), true);
-        if (ench_range_bonus != 0) {
-            info.emplace_back("GUN", "ench_range", _(" (enchanted: <num>)"),
-                              iteminfo::no_name | iteminfo::show_plus, ench_range_bonus);
-        }
-    }
-
-    // TODO: This doesn't cover multiple damage types
-    if (parts->test(iteminfo_parts::GUN_ARMORPIERCE)) {
-        info.emplace_back(
-            "GUN", _("Armor-pierce: "), "", iteminfo::no_newline, get_ranged_pierce(gun));
-    }
-    if (mod->ammo_required()) {
-        assert(curammo); // Appease clang-tidy
-        int ammo_pierce = get_ranged_pierce(*curammo->ammo);
-        // ammo_armor_pierce and sum_of_armor_pierce don't need to translate.
-        if (parts->test(iteminfo_parts::GUN_ARMORPIERCE_LOADEDAMMO)) {
-            info.emplace_back(
-                "GUN", "ammo_armor_pierce", "",
-                iteminfo::no_newline | iteminfo::no_name | iteminfo::show_plus, ammo_pierce);
-        }
-        if (parts->test(iteminfo_parts::GUN_ARMORPIERCE_TOTAL)) {
-            info.emplace_back("GUN", "sum_of_armor_pierce", _(" = <num>"), iteminfo::no_name,
-                              get_ranged_pierce(gun) + ammo_pierce);
-        }
-    }
-    info.back().bNewLine = true;
-
-    if (gun_du.damage_multiplier != 1.0 || ammo_du.damage_multiplier != 1.0) {
-        if (parts->test(iteminfo_parts::GUN_DAMAGEMULT)) {
-            info.emplace_back(
-                "GUN", _("Damage multiplier: "), "", iteminfo::no_newline | iteminfo::is_decimal,
-                gun_du.damage_multiplier);
-        }
-
-        if (mod->ammo_required()) {
-            if (parts->test(iteminfo_parts::GUN_DAMAGEMULT_AMMO)) {
-                info.emplace_back(
-                    "GUN", "ammo_mult", "*",
-                    iteminfo::no_newline | iteminfo::no_name | iteminfo::is_decimal,
-                    ammo_du.damage_multiplier);
-            }
-
-            if (parts->test(iteminfo_parts::GUN_DAMAGEMULT_TOTAL)) {
-                info.emplace_back(
-                    "GUN", "sum_of_damage", _(" = <num>"),
-                    iteminfo::no_newline | iteminfo::no_name | iteminfo::is_decimal,
-                    gun_du.damage_multiplier * ammo_du.damage_multiplier);
-            }
-        }
-        info.back().bNewLine = true;
-        if (parts->test(iteminfo_parts::GUN_DAMAGEMULT_TOTAL) && skill.ident() != skill_throw) {
-            const auto direct_damage = static_cast<int>(
-                loaded_mod->gun_damage().total_damage() * draw_damage_multiplier);
-            info.emplace_back("GUN", _("Direct damage after multipliers: "), "", iteminfo::no_flags,
-                              direct_damage);
-        }
-    }
-
-    if (gun_du.res_mult != 1.0 || ammo_du.res_mult != 1.0) {
-        if (parts->test(iteminfo_parts::GUN_ARMORMULT)) {
-            info.emplace_back(
-                "GUN", _("Armor multiplier: "), "",
-                iteminfo::no_newline | iteminfo::lower_is_better | iteminfo::is_decimal,
-                gun_du.res_mult);
-        }
-        if (mod->ammo_required()) {
-            if (parts->test(iteminfo_parts::GUN_ARMORMULT_LOADEDAMMO)) {
-                info.emplace_back(
-                    "GUN", "ammo_armor_mult", _("*<num>"),
-                    iteminfo::no_newline | iteminfo::no_name | iteminfo::lower_is_better
-                        | iteminfo::is_decimal,
-                    ammo_du.res_mult);
-            }
-            if (parts->test(iteminfo_parts::GUN_ARMORMULT_TOTAL)) {
-                info.emplace_back(
-                    "GUN", "final_armor_mult", _(" = <num>"),
-                    iteminfo::no_name | iteminfo::lower_is_better | iteminfo::is_decimal,
-                    gun_du.res_mult * ammo_du.res_mult);
-            }
-        }
-        info.back().bNewLine = true;
-    }
-
-    if (parts->test(iteminfo_parts::GUN_DISPERSION)) {
-        info.emplace_back(
-            "GUN", _("Dispersion: "), "", iteminfo::no_newline | iteminfo::lower_is_better,
-            mod->gun_dispersion(false, false));
-    }
-    if (mod->ammo_required()) {
-        int ammo_dispersion = curammo->ammo->dispersion;
-        // ammo_dispersion and sum_of_dispersion don't need to translate.
-        if (parts->test(iteminfo_parts::GUN_DISPERSION_LOADEDAMMO)) {
-            info.emplace_back(
-                "GUN", "ammo_dispersion", "",
-                iteminfo::no_newline | iteminfo::lower_is_better | iteminfo::no_name
-                    | iteminfo::show_plus,
-                ammo_dispersion);
-        }
-        if (parts->test(iteminfo_parts::GUN_DISPERSION_TOTAL)) {
-            int base_dispersion = loaded_mod->gun_dispersion(true, false);
-            info.emplace_back(
-                "GUN", "sum_of_dispersion", _(" = <num>"),
-                iteminfo::lower_is_better | iteminfo::no_name | iteminfo::no_newline,
-                base_dispersion);
-
-            // effective_dispersion includes ALL bonuses from character, skills, etc.
-            // but enchantment is applied last in get_weapon_dispersion
-            int effective_dispersion = static_cast<int>(
-                ranged::get_weapon_dispersion(you, *this).max());
-            info.emplace_back("GUN", "eff_dispersion", _(" (effective: <num>)"),
-                              iteminfo::lower_is_better | iteminfo::no_name, effective_dispersion);
-
-            // Calculate enchantment bonus the same way as ranged.cpp:
-            // Use the effective dispersion (before final enchantment) as base
-            // Note: This isn't perfect because effective already includes some effects,
-            // but it's consistent with how ranged.cpp applies enchantments
-            int ench_dispersion_bonus = you.bonus_from_enchantments(
-                effective_dispersion, enchantment_value_id("RANGED_DISPERSION"), true);
-
-            if (ench_dispersion_bonus != 0) {
-                info.emplace_back(
-                    "GUN", "ench_dispersion", _(" (enchanted: <num>)"),
-                    iteminfo::lower_is_better | iteminfo::no_name | iteminfo::show_plus,
-                    ench_dispersion_bonus);
-            }
-        }
-    }
-    info.back().bNewLine = true;
-
-    // if effective sight dispersion differs from actual sight dispersion display both
-    int act_disp = mod->sight_dispersion();
-    int eff_disp = ranged::effective_dispersion(you, act_disp);
-    int adj_disp = eff_disp - act_disp;
-
-    if (parts->test(iteminfo_parts::GUN_DISPERSION_SIGHT)) {
-        info.emplace_back("GUN", _("Sight dispersion: "), "",
-                          iteminfo::no_newline | iteminfo::lower_is_better, act_disp);
-
-        if (adj_disp) {
-            info.emplace_back(
-                "GUN", "sight_adj_disp", "",
-                iteminfo::no_newline | iteminfo::lower_is_better | iteminfo::no_name
-                    | iteminfo::show_plus,
-                adj_disp);
-            info.emplace_back("GUN", "sight_eff_disp", _(" = <num>"),
-                              iteminfo::lower_is_better | iteminfo::no_name, eff_disp);
-        }
-    }
-
-    bool bipod = mod->has_flag(flag_BIPOD);
-
-    if (loaded_mod->gun_recoil()) {
-        if (parts->test(iteminfo_parts::GUN_RECOIL_PERCENTAGE)) {
-            info.emplace_back(
-                "GUN", _("Recoil percentage: "), "",
-                iteminfo::no_newline | iteminfo::lower_is_better,
-                std::ceil(100 * loaded_mod->gun_recoil_multiplier()));
-        }
-        if (bipod && parts->test(iteminfo_parts::GUN_RECOIL_PERCENTAGE_BIPOD)) {
-            info.emplace_back(
-                "GUN", "bipod_recoil_percentage", _(" (with bipod <num>)"),
-                iteminfo::lower_is_better | iteminfo::no_name,
-                std::ceil(100 * loaded_mod->gun_recoil_multiplier(true)));
-        }
-        info.back().bNewLine = true;
-
-        if (parts->test(iteminfo_parts::GUN_RECOIL)) {
-            int base_recoil = loaded_mod->gun_recoil();
-            int ench_recoil_bonus = you.bonus_from_enchantments(
-                base_recoil, enchantment_value_id("RANGED_RECOIL"), true);
-            int effective_recoil = std::max(0, base_recoil + ench_recoil_bonus);
-
-            info.emplace_back("GUN", _("Effective recoil: "), "",
-                              iteminfo::no_newline | iteminfo::lower_is_better, effective_recoil);
-
-            if (ench_recoil_bonus != 0) {
-                info.emplace_back(
-                    "GUN", "ench_recoil", _(" (enchanted: <num>)"),
-                    iteminfo::lower_is_better | iteminfo::no_name | iteminfo::show_plus,
-                    ench_recoil_bonus);
-            }
-        }
-        if (bipod && parts->test(iteminfo_parts::GUN_RECOIL_BIPOD)) {
-            info.emplace_back(
-                "GUN", "bipod_recoil", _(" (with bipod <num>)"),
-                iteminfo::lower_is_better | iteminfo::no_name, loaded_mod->gun_recoil(true));
-        }
-    }
-    info.back().bNewLine = true;
-
-    std::map<gun_mode_id, gun_mode> fire_modes = mod->gun_all_modes();
-    if (parts->test(iteminfo_parts::GUN_BURST_PENALTY)) {
-        if (std::ranges::any_of(fire_modes, [](const std::pair<gun_mode_id, gun_mode>& e) {
-                return e.second.qty > 1 && !e.second.melee();
-            })) {
-            info.emplace_back(
-                "GUN", _("Burst fire penalty: "), "",
-                iteminfo::no_newline | iteminfo::lower_is_better,
-                ranged::burst_penalty(you, *this, loaded_mod->gun_recoil()));
-            if (bipod) {
-                info.emplace_back(
-                    "GUN", "bipod_burst", _(" (with bipod <num>)"),
-                    iteminfo::lower_is_better | iteminfo::no_name,
-                    ranged::burst_penalty(you, *this, loaded_mod->gun_recoil(true)));
-            }
-        }
-        info.back().bNewLine = true;
-    }
-
-    if (parts->test(iteminfo_parts::GUN_RELOAD_TIME)) {
-        int base_reload_time = mod->get_reload_time();
-        int ench_reload_bonus = you.bonus_from_enchantments(
-            base_reload_time, enchantment_value_id("RANGED_RELOAD_TIME"), true);
-        int effective_reload = std::max(25, base_reload_time + ench_reload_bonus);
-
-        info.emplace_back(
-            "GUN", _("Reload time: "),
-            has_flag(flag_RELOAD_ONE) ? _("<num> moves per round") : _("<num> moves "),
-            iteminfo::lower_is_better
-                | (ench_reload_bonus != 0 ? iteminfo::no_newline : iteminfo::no_flags),
-            effective_reload);
-
-        if (ench_reload_bonus != 0) {
-            info.emplace_back(
-                "GUN", "ench_reload", _(" (enchanted: <num>)"),
-                iteminfo::lower_is_better | iteminfo::no_name | iteminfo::show_plus,
-                ench_reload_bonus);
-        }
-    }
-
-    if (parts->test(iteminfo_parts::GUN_USEDSKILL)) {
-        info.emplace_back("GUN", _("Skill used: "), "<info>" + skill.name() + "</info>");
-    }
-
-    if (mod->magazine_integral() || mod->magazine_current()) {
-        if (mod->magazine_current() && parts->test(iteminfo_parts::GUN_MAGAZINE)) {
-            info.emplace_back("GUN", _("Magazine: "),
-                              string_format("<stat>%s</stat>", mod->magazine_current()->tname()));
-        }
-        if (mod->ammo_capacity() && parts->test(iteminfo_parts::GUN_CAPACITY)) {
-            for (const ammotype& at : mod->ammo_types()) {
-                const std::string fmt = string_format(
-                    vgettext("<num> round of %s", "<num> rounds of %s", mod->ammo_capacity()),
-                    at->name());
-                info.emplace_back(
-                    "GUN", _("Capacity: "), fmt, iteminfo::no_flags, mod->ammo_capacity());
-            }
-        }
-    } else if (parts->test(iteminfo_parts::GUN_TYPE)) {
-        info.emplace_back(
-            "GUN", _("Type: "),
-            enumerate_as_string(
-                mod->ammo_types().begin(), mod->ammo_types().end(),
-                [](const ammotype& at) { return at->name(); }, enumeration_conjunction::none));
-    }
-
-    if (mod->ammo_data() && parts->test(iteminfo_parts::AMMO_REMAINING)) {
-        info.emplace_back(
-            "AMMO", _("Ammunition: "),
-            string_format("<stat>%s</stat>", mod->ammo_data()->nname(mod->ammo_remaining())));
-    }
-
-    if (mod->ammo_required() > 1) {
-        info.emplace_back(
-            "AMMO", string_format(_("Uses <stat>%i</stat> ammo per shot"), mod->ammo_required()));
-    }
-
-    if (mod->get_gun_ups_drain() && parts->test(iteminfo_parts::AMMO_UPSCOST)) {
-        info.emplace_back(
-            "AMMO",
-            string_format(
-                vgettext("Uses <stat>%i</stat> charge of UPS per shot",
-                         "Uses <stat>%i</stat> charges of UPS per shot", mod->get_gun_ups_drain()),
-                mod->get_gun_ups_drain()));
-    }
-
-    if (skill.ident() == skill_throw) {
-        info.emplace_back(
-            "GUN", _("Damage/range will vary with <info>throwing skill and ammo.</info>"));
-    }
-
-    if (parts->test(iteminfo_parts::GUN_AIMING_STATS)) {
-        insert_separation_line(info);
-        int final_aim = ranged::aim_per_move(you, *mod, MAX_RECOIL);
-        double add =
-            you.bonus_from_enchantments(0, enchantment_value_id("RANGED_AIM_SPEED"), false);
-        double mul =
-            (you.bonus_from_enchantments(1000, enchantment_value_id("RANGED_AIM_SPEED"), false)
-             - add)
-            / 1000.0;
-        int base_aim = final_aim;
-        if (1.0 + mul != 0.0) { base_aim = std::round((final_aim - add) / (1.0 + mul)); }
-        int ench_aim_bonus = final_aim - base_aim;
-        info.emplace_back(
-            "GUN", _("<bold>Base aim speed</bold>: "), "<num>",
-            (ench_aim_bonus != 0) ? iteminfo::no_newline : iteminfo::no_flags, final_aim);
-        if (ench_aim_bonus != 0) {
-            info.emplace_back("GUN", "ench_aim_speed", _(" (enchanted: <num>)"),
-                              iteminfo::no_name | iteminfo::show_plus, ench_aim_bonus);
-            info.back().bNewLine = true;
-        }
-
-        for (const ranged::aim_type& type : ranged::get_aim_types(you, *mod)) {
-            // Nameless aim levels don't get an entry.
-            if (type.name.empty()) { continue; }
-            // For item comparison to work correctly each info object needs a
-            // distinct tag per aim type.
-            const std::string tag = "GUN_" + type.name;
-            info.emplace_back(tag, string_format("<info>%s</info>", type.name));
-            int max_dispersion = ranged::get_weapon_dispersion(you, *loaded_mod).max();
-            int range = range_with_even_chance_of_good_hit(max_dispersion + type.threshold);
-            info.emplace_back(tag, _("Even chance of good hit at range: "), _("<num>"),
-                              iteminfo::no_flags, range);
-            int aim_mv = ranged::gun_engagement_moves(you, *mod, type.threshold);
-            info.emplace_back(tag, _("Time to reach aim level: "), _("<num> moves "),
-                              iteminfo::lower_is_better, aim_mv);
-        }
-    }
-
-    if (parts->test(iteminfo_parts::GUN_FIRE_MODES)) {
-        std::vector<std::string> fm;
-        for (const std::pair<const gun_mode_id, gun_mode>& e : fire_modes) {
-            if (e.second.target == this && !e.second.melee()) {
-                fm.emplace_back(string_format("%s (%i)", e.second.tname(), e.second.qty));
-            }
-        }
-        if (!fm.empty()) {
-            insert_separation_line(info);
-            info.emplace_back("GUN", _("<bold>Fire modes</bold>: ") + enumerate_as_string(fm));
-        }
-    }
-
-    if (!magazine_integral() && parts->test(iteminfo_parts::GUN_ALLOWED_MAGAZINES)) {
-        const auto& compat = magazine_compatible();
-        if (!compat.empty()) {
-            insert_separation_line(info);
-            info.emplace_back(
-                "DESCRIPTION",
-                _("<bold>Compatible magazines</bold>: ") + enumerate_as_string(compat, ::nname));
-        }
-    }
-
-    if (!gun.valid_mod_locations.empty() && parts->test(iteminfo_parts::DESCRIPTION_GUN_MODS)) {
-        insert_separation_line(info);
-
-        std::string mod_str = _("<bold>Mods</bold>: ");
-
-        std::map<gunmod_location, int> mod_locations = get_mod_locations();
-
-        int iternum = 0;
-        for (std::pair<const gunmod_location, int>& elem : mod_locations) {
-            if (iternum != 0) { mod_str += "; "; }
-            const int free_slots = (elem).second - get_free_mod_locations(elem.first);
-            mod_str +=
-                string_format("<bold>%d/%d</bold> %s", free_slots, elem.second, elem.first.name());
-            bool first_mods = true;
-            for (const item* gmod : gunmods()) {
-                if (gmod->type->gunmod->location == (elem).first) { // if mod for this location
-                    if (first_mods) {
-                        mod_str += ": ";
-                        first_mods = false;
-                    } else {
-                        mod_str += ", ";
-                    }
-                    mod_str += string_format("<stat>%s</stat>", gmod->tname());
-                }
-            }
-            iternum++;
-        }
-        mod_str += ".";
-        info.emplace_back("DESCRIPTION", mod_str);
-    }
-
-    if (mod->casings_count() && parts->test(iteminfo_parts::DESCRIPTION_GUN_CASINGS)) {
-        insert_separation_line(info);
-        std::string tmp =
-            vgettext("Contains <stat>%i</stat> casing", "Contains <stat>%i</stat> casings",
-                     mod->casings_count());
-        info.emplace_back("DESCRIPTION", string_format(tmp, mod->casings_count()));
-    }
-}
-
-void item::gunmod_info(
-    std::vector<iteminfo>& info, const iteminfo_query* parts, int /* batch */,
-    bool /* debug */) const {
-    if (!is_gunmod()) { return; }
-    const islot_gunmod& mod = *type->gunmod;
-
-    if (is_gun() && parts->test(iteminfo_parts::DESCRIPTION_GUNMOD)) {
-        info.emplace_back(
-            "DESCRIPTION",
-            _("This mod <info>must be attached to a gun</info>, "
-              "it can not be fired separately."));
-    }
-    if (has_flag(flag_REACH_ATTACK) && parts->test(iteminfo_parts::DESCRIPTION_GUNMOD_REACH)) {
-        info.emplace_back(
-            "DESCRIPTION",
-            _("When attached to a gun, <good>allows</good> making "
-              "<info>reach melee attacks</info> with it."));
-    }
-    if (mod.dispersion != 0 && parts->test(iteminfo_parts::GUNMOD_DISPERSION)) {
-        info.emplace_back("GUNMOD", _("Dispersion modifier: "), "",
-                          iteminfo::lower_is_better | iteminfo::show_plus, mod.dispersion);
-    }
-    if (mod.sight_dispersion != -1 && parts->test(iteminfo_parts::GUNMOD_DISPERSION_SIGHT)) {
-        info.emplace_back(
-            "GUNMOD", _("Sight dispersion: "), "", iteminfo::lower_is_better, mod.sight_dispersion);
-    }
-    if (mod.aim_speed >= 0 && parts->test(iteminfo_parts::GUNMOD_AIMSPEED)) {
-        info.emplace_back("GUNMOD", _("Aim speed: "), "", iteminfo::lower_is_better, mod.aim_speed);
-    }
-    int total_damage = static_cast<int>(mod.damage.total_damage());
-    if (total_damage != 0 && parts->test(iteminfo_parts::GUNMOD_DAMAGE)) {
-        info.emplace_back("GUNMOD", _("Damage: "), "", iteminfo::show_plus, total_damage);
-    }
-    int pierce = get_ranged_pierce(mod);
-    if (get_ranged_pierce(mod) != 0 && parts->test(iteminfo_parts::GUNMOD_ARMORPIERCE)) {
-        info.emplace_back("GUNMOD", _("Armor-pierce: "), "", iteminfo::show_plus, pierce);
-    }
-    if (mod.handling != 0 && parts->test(iteminfo_parts::GUNMOD_HANDLING)) {
-        info.emplace_back("GUNMOD", _("Handling modifier: "), "", iteminfo::show_plus, mod.handling);
-    }
-    if (mod.range != 0 && parts->test(iteminfo_parts::GUNMOD_RANGE)) {
-        info.emplace_back("GUNMOD", _("Range modifier: "), "", iteminfo::show_plus, mod.range);
-    }
-    if (!type->mod->ammo_modifier.empty() && parts->test(iteminfo_parts::GUNMOD_AMMO)) {
-        for (const ammotype& at : type->mod->ammo_modifier) {
-            info.emplace_back("GUNMOD", string_format(_("Ammo: <stat>%s</stat>"), at->name()));
-        }
-    }
-    if (mod.reload_modifier != 0 && parts->test(iteminfo_parts::GUNMOD_RELOAD)) {
-        info.emplace_back("GUNMOD", _("Reload modifier: "), _("<num>%"), iteminfo::lower_is_better,
-                          mod.reload_modifier);
-    }
-    if (mod.min_str_required_mod > 0 && parts->test(iteminfo_parts::GUNMOD_STRENGTH)) {
-        info.emplace_back(
-            "GUNMOD", _("Minimum strength required modifier: "), mod.min_str_required_mod);
-    }
-    if (!mod.add_mod.empty() && parts->test(iteminfo_parts::GUNMOD_ADD_MOD)) {
-        insert_separation_line(info);
-
-        std::string mod_loc_str = _("<bold>Adds mod locations: </bold> ");
-
-        std::map<gunmod_location, int> mod_locations = mod.add_mod;
-
-        int iternum = 0;
-        for (std::pair<const gunmod_location, int>& elem : mod_locations) {
-            if (iternum != 0) { mod_loc_str += "; "; }
-            mod_loc_str += string_format("<bold>%s</bold> %s", elem.second, elem.first.name());
-            iternum++;
-        }
-        mod_loc_str += ".";
-        info.emplace_back("GUNMOD", mod_loc_str);
-    }
-
-    insert_separation_line(info);
-
-    if (parts->test(iteminfo_parts::GUNMOD_USEDON)) {
-        std::string used_on_str = _("<bold>Used on:</bold>");
-
-        if (!mod.usable.empty()) {
-            used_on_str +=
-                _("\n  Specific: ")
-                + enumerate_as_string(
-                    mod.usable.begin(), mod.usable.end(), [](const itype_id& used_on) {
-                        return string_format("<info>%s</info>", used_on->nname(1));
-                    });
-        }
-
-        if (!mod.usable_category.empty()) {
-            used_on_str += _("\n  Category: ");
-            std::vector<std::string> combination;
-            combination.reserve(mod.usable_category.size());
-            for (const std::unordered_set<weapon_category_id>& catgroup : mod.usable_category) {
-                combination.emplace_back(
-                    ("[")
-                    + enumerate_as_string(
-                        catgroup.begin(), catgroup.end(),
-                        [](const weapon_category_id& wcid) {
-                            return string_format("<info>%s</info>", wcid->name().translated());
-                        },
-                        enumeration_conjunction::none)
-                    + ("]"));
-            }
-            used_on_str += enumerate_as_string(combination, enumeration_conjunction::or_);
-        }
-
-        info.emplace_back("GUNMOD", used_on_str);
-    }
-
-    if (!(mod.exclusion.empty() && mod.exclusion_category.empty())
-        && parts->test(iteminfo_parts::GUNMOD_EXCLUSION)) {
-        std::string exclusion_str = _("<bold>Cannot be used on:</bold>");
-
-        if (!mod.exclusion.empty()) {
-            exclusion_str +=
-                _("\n  Specific: ")
-                + enumerate_as_string(
-                    mod.exclusion.begin(), mod.exclusion.end(), [](const itype_id& excluded) {
-                        return string_format("<info>%s</info>", excluded->nname(1));
-                    });
-        }
-
-        if (!mod.exclusion_category.empty()) {
-            exclusion_str += _("\n  Category: ");
-            std::vector<std::string> combination;
-            combination.reserve(mod.exclusion_category.size());
-            for (const std::unordered_set<weapon_category_id>& catgroup : mod.exclusion_category) {
-                combination.emplace_back(
-                    ("[")
-                    + enumerate_as_string(
-                        catgroup.begin(), catgroup.end(),
-                        [](const weapon_category_id& wcid) {
-                            return string_format("<info>%s</info>", wcid->name().translated());
-                        },
-                        enumeration_conjunction::none)
-                    + ("]"));
-            }
-            exclusion_str += enumerate_as_string(combination, enumeration_conjunction::or_);
-        }
-
-        info.emplace_back("GUNMOD", exclusion_str);
-    }
-
-    if (parts->test(iteminfo_parts::GUNMOD_LOCATION)) {
-        info.emplace_back("GUNMOD", string_format(_("Location: %s"), mod.location.name()));
-    }
-
-    if (!mod.blacklist_mod.empty() && parts->test(iteminfo_parts::GUNMOD_BLACKLIST_MOD)) {
-        std::string mod_black_str = _("<bold>Incompatible with mod location: </bold> ");
-
-        int iternum = 0;
-        for (const gunmod_location& black : mod.blacklist_mod) {
-            if (iternum != 0) { mod_black_str += ", "; }
-            mod_black_str += string_format("%s", black.name());
-            iternum++;
-        }
-        mod_black_str += ".";
-        info.emplace_back("GUNMOD", mod_black_str);
-    }
-}
 
 void item::armor_protection_info(
     std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/, bool /*debug*/) const {
@@ -2877,11 +2063,11 @@ void item::animal_armor_info(
 }
 
 void item::armor_fit_info(
-    std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/, bool /*debug*/) const {
+    avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/,
+    bool /*debug*/) const {
     if (!is_armor()) { return; }
 
-    avatar& you = get_avatar();
-    const sizing sizing_level = get_sizing(you);
+    const sizing sizing_level = get_sizing(viewer);
 
     if (has_flag(flag_HELMET_COMPAT)
         && parts->test(iteminfo_parts::DESCRIPTION_FLAGS_HELMETCOMPAT)) {
@@ -3051,15 +2237,14 @@ void item::armor_fit_info(
 }
 
 void item::book_info(
-    std::vector<iteminfo>& info, const iteminfo_query* parts, int /* batch */,
+    avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int /* batch */,
     bool /* debug */) const {
     if (!is_book()) { return; }
 
-    Character& character = get_player_character();
 
     insert_separation_line(info);
     const islot_book& book = *type->book;
-    // Some things about a book you CAN tell by it's cover.
+    // Some things about a book viewer CAN tell by it's cover.
     if (!book.skill && !type->can_use("MA_MANUAL") && parts->test(iteminfo_parts::BOOK_SUMMARY)) {
         info.emplace_back("BOOK", _("Just for fun."));
     }
@@ -3094,12 +2279,11 @@ void item::book_info(
             _("It can be <info>understood by "
               "beginners</info>."));
     }
-    avatar& you = get_avatar();
-    if (!you.has_identified(typeId()) && parts->test(iteminfo_parts::BOOK_UNREAD)) {
+    if (!viewer.has_identified(typeId()) && parts->test(iteminfo_parts::BOOK_UNREAD)) {
         info.emplace_back("BOOK", _("You have <info>never read</info> this book."));
     }
     if (book.skill) {
-        const SkillLevel& skill = you.get_skill_level_object(book.skill);
+        const SkillLevel& skill = viewer.get_skill_level_object(book.skill);
         if (parts->test(iteminfo_parts::BOOK_SKILLRANGE_MAX)) {
             const std::string skill_name = book.skill->name();
             const std::string fmt = string_format(
@@ -3130,10 +2314,10 @@ void item::book_info(
               "read."),
             iteminfo::lower_is_better, book.intel);
     }
-    if (character_funcs::get_book_fun_for(character, *this) != 0
+    if (character_funcs::get_book_fun_for(viewer, *this) != 0
         && parts->test(iteminfo_parts::BOOK_MORALECHANGE)) {
         info.emplace_back("BOOK", "", _("Reading this book affects your morale by <num>"),
-                          iteminfo::show_plus, character_funcs::get_book_fun_for(character, *this));
+                          iteminfo::show_plus, character_funcs::get_book_fun_for(viewer, *this));
     }
     if (parts->test(iteminfo_parts::BOOK_TIMEPERCHAPTER)) {
         std::string fmt = vgettext(
@@ -3154,7 +2338,7 @@ void item::book_info(
     }
 
     if (book.chapters > 0 && parts->test(iteminfo_parts::BOOK_NUMUNREADCHAPTERS)) {
-        const int unread = get_remaining_chapters(you);
+        const int unread = get_remaining_chapters(viewer);
         std::string fmt =
             vgettext("This book has <num> <info>unread chapter</info>.",
                      "This book has <num> <info>unread chapters</info>.", unread);
@@ -3163,8 +2347,8 @@ void item::book_info(
 
     std::vector<std::string> recipe_list;
     for (const book_recipe& elem : book.recipes) {
-        const bool knows_it = you.knows_recipe(elem.recipe);
-        const bool can_learn = you.get_skill_level(elem.recipe->skill_used) >= elem.skill_level;
+        const bool knows_it = viewer.knows_recipe(elem.recipe);
+        const bool can_learn = viewer.get_skill_level(elem.recipe->skill_used) >= elem.skill_level;
         // If the player knows it, they recognize it even if it's not clearly stated.
         if (elem.is_hidden() && !knows_it) { continue; }
         if (knows_it) {
@@ -3238,7 +2422,8 @@ void item::battery_info(
 }
 
 void item::tool_info(
-    std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/, bool /*debug*/) const {
+    avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/,
+    bool /*debug*/) const {
     if (!is_tool()) { return; }
 
     insert_separation_line(info);
@@ -3248,8 +2433,9 @@ void item::tool_info(
 
     if (!magazine_integral()) {
         if (magazine_current() && parts->test(iteminfo_parts::TOOL_MAGAZINE_CURRENT)) {
-            info.emplace_back("TOOL", _("Magazine: "),
-                              string_format("<stat>%s</stat>", magazine_current()->tname()));
+            info.emplace_back(
+                "TOOL", _("Magazine: "),
+                string_format("<stat>%s</stat>", magazine_current()->tname_for(viewer)));
         }
 
         if (parts->test(iteminfo_parts::TOOL_MAGAZINE_COMPATIBLE)) {
@@ -3287,17 +2473,19 @@ void item::tool_info(
 }
 
 void item::component_info(
-    std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/, bool /*debug*/) const {
+    avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/,
+    bool /*debug*/) const {
     if (components.empty() || !parts->test(iteminfo_parts::DESCRIPTION_COMPONENTS_MADEFROM)) {
         return;
     }
     if (is_craft()) {
-        info.emplace_back("DESCRIPTION", string_format(_("Using: %s"), _(components_to_string())));
+        info.emplace_back(
+            "DESCRIPTION", string_format(_("Using: %s"), _(components_to_string_for(viewer))));
         // Ugly hack warning! Corpses have CBMs as their components
     } else if (!is_corpse()) {
         info.emplace_back(
-            "DESCRIPTION", string_format(_("Made from: %s"), _(components_to_string())));
-    } else if (get_var("bionics_scanned_by", -1) == get_avatar().getID().get_value()) {
+            "DESCRIPTION", string_format(_("Made from: %s"), _(components_to_string_for(viewer))));
+    } else if (get_var("bionics_scanned_by", -1) == viewer.getID().get_value()) {
         // TODO: Extract into a more proper place (function in namespace)
         std::string bionics_string = enumerate_as_string(
             components.begin(), components.end(),
@@ -3570,7 +2758,8 @@ void item::bionic_info(
 }
 
 void item::combat_info(
-    std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/, bool /*debug*/) const {
+    avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/,
+    bool /*debug*/) const {
     const std::string space = "  ";
     const std::string newline = "\n";
 
@@ -3614,10 +2803,10 @@ void item::combat_info(
                 info.emplace_back(
                     "BASE", _("Moves per attack: "), "", iteminfo::lower_is_better, attack_cost());
                 // This would be a bar if iteminfo was not very insistent on numbers
-                info.emplace_back(
-                    "BASE", _("Stamina Cost: "), "", iteminfo::lower_is_better, stamina_cost());
+                info.emplace_back("BASE", _("Stamina Cost: "), "", iteminfo::lower_is_better,
+                                  viewer.get_melee_stamina_cost(*this));
                 info.emplace_back("BASE", _("Typical damage per second:"), "");
-                const std::map<std::string, double>& dps_data = dps(true, false, attack);
+                const std::map<std::string, double>& dps_data = dps(true, false, viewer, attack);
                 std::string sep;
                 for (const std::pair<const std::string, double>& dps_entry : dps_data) {
                     info.emplace_back(
@@ -3656,10 +2845,10 @@ void item::combat_info(
                 info.emplace_back(
                     "BASE", _("Moves per attack: "), "", iteminfo::lower_is_better, attack_cost());
                 // This would be a bar if iteminfo was not very insistent on numbers
-                info.emplace_back(
-                    "BASE", _("Stamina Cost: "), "", iteminfo::lower_is_better, stamina_cost());
+                info.emplace_back("BASE", _("Stamina Cost: "), "", iteminfo::lower_is_better,
+                                  viewer.get_melee_stamina_cost(*this));
                 info.emplace_back("BASE", _("Typical damage per second:"), "");
-                const std::map<std::string, double>& dps_data = dps(true, false, attack);
+                const std::map<std::string, double>& dps_data = dps(true, false, viewer, attack);
                 std::string sep;
                 for (const std::pair<const std::string, double>& dps_entry : dps_data) {
                     info.emplace_back(
@@ -3708,10 +2897,9 @@ void item::combat_info(
         }
     }
 
-    avatar& you = get_avatar();
     // display which martial arts styles character can use with this weapon
     if (parts->test(iteminfo_parts::DESCRIPTION_APPLICABLEMARTIALARTS)) {
-        const std::string valid_styles = you.martial_arts_data->enumerate_known_styles(typeId());
+        const std::string valid_styles = viewer.martial_arts_data->enumerate_known_styles(typeId());
         if (!valid_styles.empty()) {
             insert_separation_line(info);
             info.emplace_back(
@@ -3742,10 +2930,10 @@ void item::combat_info(
         // @todo Handle multiple attacks
         const attack_statblock& default_attack = melee::default_attack(*this);
         damage_instance non_crit;
-        melee::roll_all_damage(you, false, non_crit, true, *this, default_attack);
+        melee::roll_all_damage(viewer, false, non_crit, true, *this, default_attack);
         damage_instance crit;
-        melee::roll_all_damage(you, true, crit, true, *this, default_attack);
-        int attack_cost = you.attack_cost(*this);
+        melee::roll_all_damage(viewer, true, crit, true, *this, default_attack);
+        int attack_cost = viewer.attack_cost(*this);
         insert_separation_line(info);
         if (parts->test(iteminfo_parts::DESCRIPTION_MELEEDMG)) {
             info.emplace_back("DESCRIPTION", _("<bold>Average melee damage</bold>:"));
@@ -3757,8 +2945,8 @@ void item::combat_info(
                 "DESCRIPTION",
                 string_format(
                     _("Critical hit chance <neutral>%d%% - %d%%</neutral>"),
-                    static_cast<int>(you.crit_chance(0, 100, *this, attack) * 100),
-                    static_cast<int>(you.crit_chance(100, 0, *this, attack) * 100)));
+                    static_cast<int>(viewer.crit_chance(0, 100, *this, attack) * 100),
+                    static_cast<int>(viewer.crit_chance(100, 0, *this, attack) * 100)));
         }
         // Bash damage
         if (parts->test(iteminfo_parts::DESCRIPTION_MELEEDMG_BASH)) {
@@ -3840,11 +3028,11 @@ void item::damage_statblock_info(
 }
 
 void item::throw_info(
-    std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/, bool /*debug*/) const {
+    avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/,
+    bool /*debug*/) const {
     if (!parts->test(iteminfo_parts::BASE_THROW)) { return; }
 
-    const avatar& you = get_avatar();
-    const int throw_range = you.throw_range(*this);
+    const int throw_range = viewer.throw_range(*this);
 
     if (throw_range == 0) { return; }
 
@@ -3854,8 +3042,8 @@ void item::throw_info(
     const int dmg_cut = base_damage_thrown().type_damage(DT_CUT);
     const int dmg_stab = base_damage_thrown().type_damage(DT_STAB);
 
-    const projectile proj =
-        ranged::throw_damage_projectile(*this, you.get_skill_level(skill_throw), you.get_str());
+    const projectile proj = ranged::
+        throw_damage_projectile(*this, viewer.get_skill_level(skill_throw), viewer.get_str());
 
     const int proj_dmg_bash = proj.impact.type_damage(DT_BASH);
     const int proj_dmg_cut = proj.impact.type_damage(DT_CUT);
@@ -3898,11 +3086,11 @@ void item::throw_info(
 
     info.emplace_back("THROW", _("Throw range: "), "<num>", iteminfo::no_flags, throw_range);
 
-    const int throw_cost = ranged::throw_cost(you, *this);
+    const int throw_cost = ranged::throw_cost(viewer, *this);
     info.emplace_back(
         "THROW", _("Moves per throw: "), "<num>", iteminfo::lower_is_better, throw_cost);
 
-    const int stamina_cost = ranged::throw_stamina_cost(you, *this);
+    const int stamina_cost = ranged::throw_stamina_cost(viewer, *this);
     info.emplace_back(
         "THROW", _("Stamina cost: "), "<num>", iteminfo::lower_is_better, stamina_cost);
 
@@ -3910,7 +3098,8 @@ void item::throw_info(
 }
 
 void item::contents_info(
-    std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const {
+    avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
+    bool debug) const {
     if (contents.empty() || has_flag(flag_MC_ENCRYPTED)
         || !parts->test(iteminfo_parts::DESCRIPTION_CONTENTS)) {
         return;
@@ -3926,7 +3115,8 @@ void item::contents_info(
                 mod_str = _("Mod: ");
             }
             mod_str += string_format(
-                "<bold>%s</bold> (%s) ", mod->tname(), mod->type->gunmod->location.name());
+                "<bold>%s</bold> (%s) ", mod->tname_for(viewer),
+                mod->type->gunmod->location.name());
         }
         insert_separation_line(info);
         info.emplace_back("DESCRIPTION", mod_str);
@@ -3951,7 +3141,7 @@ void item::contents_info(
                 int converted_volume_scale = 0;
                 const double converted_volume =
                     round_up(convert_volume(contents_volume.value(), &converted_volume_scale), 2);
-                info.emplace_back("DESCRIPTION", contents_item->display_name());
+                info.emplace_back("DESCRIPTION", contents_item->display_name_for(viewer));
                 iteminfo::flags f = iteminfo::no_newline;
                 if (display_mod_source) {
                     info.emplace_back(
@@ -3976,7 +3166,7 @@ void item::contents_info(
                     "CONTAINER", description + space,
                     string_format("<num> %s", volume_units_abbr()), f, converted_volume);
             } else {
-                info.emplace_back("DESCRIPTION", contents_item->display_name());
+                info.emplace_back("DESCRIPTION", contents_item->display_name_for(viewer));
                 if (display_mod_source) {
                     info.emplace_back(
                         "DESCRIPTION",
@@ -4015,7 +3205,8 @@ void item::contents_info(
 }
 
 void item::final_info(
-    std::vector<iteminfo>& info, const iteminfo_query& parts_ref, int batch, bool debug) const {
+    avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query& parts_ref, int batch,
+    bool debug) const {
     if (is_null()) { return; }
 
     // TODO: Remove
@@ -4057,8 +3248,7 @@ void item::final_info(
         }
     }
 
-    avatar& you = get_avatar();
-    if (is_armor() && you.has_trait(trait_WOOLALLERGY)
+    if (is_armor() && viewer.has_trait(trait_WOOLALLERGY)
         && (made_of(material_id("wool")) || has_own_flag(flag_wooled))) {
         info.emplace_back(
             "DESCRIPTION",
@@ -4081,7 +3271,7 @@ void item::final_info(
         }
     }
 
-    armor_fit_info(info, parts, batch, debug);
+    armor_fit_info(viewer, info, parts, batch, debug);
 
     if (is_tool()) {
         if (is_power_armor() && parts->test(iteminfo_parts::DESCRIPTION_BIONIC_ARMOR_INTERFACE)) {
@@ -4306,10 +3496,10 @@ void item::final_info(
     // Recipes using this item as an ingredient
     if (parts->test(iteminfo_parts::DESCRIPTION_APPLICABLE_RECIPES)) {
         itype_id tid = contents.empty() ? typeId() : contents.front().typeId();
-        const inventory& crafting_inv = you.crafting_inventory();
+        const inventory& crafting_inv = viewer.crafting_inventory();
 
         const recipe_subset available_recipe_subset =
-            you.get_available_recipes(crafting_inv, nullptr, recipe_filter_by_component(tid));
+            viewer.get_available_recipes(crafting_inv, nullptr, recipe_filter_by_component(tid));
         const std::set<const recipe*>& item_recipes = available_recipe_subset.of_component(tid);
 
         if (item_recipes.empty()) {
@@ -4400,14 +3590,20 @@ std::vector<iteminfo> item::info(temperature_flag temperature) const {
 }
 
 std::vector<iteminfo> item::info(
-    const iteminfo_query& parts_ref, int batch, temperature_flag temperature) const {
+    const iteminfo_query& parts, int batch, temperature_flag temperature) const {
+    return info(get_avatar(), parts, batch, temperature);
+}
+
+std::vector<iteminfo> item::info(
+    avatar& viewer, const iteminfo_query& parts_ref, int batch,
+    temperature_flag temperature) const {
     const bool debug = g != nullptr && debug_mode;
 
     // TODO: Use reference properly
     const iteminfo_query* parts = &parts_ref;
     std::vector<iteminfo> info;
 
-    if (!is_null()) { basic_info(info, parts, batch, debug); }
+    if (!is_null()) { basic_info(viewer, info, parts, batch, debug); }
 
     const item* med_item = nullptr;
     if (is_medication()) {
@@ -4415,16 +3611,16 @@ std::vector<iteminfo> item::info(
     } else if (is_med_container()) {
         med_item = &contents.front();
     }
-    if (med_item != nullptr) { med_info(med_item, info, parts, batch, debug); }
+    if (med_item != nullptr) { med_info(viewer, med_item, info, parts, batch, debug); }
 
     if (const item* food_item = get_food()) {
-        food_info(food_item, info, parts, batch, debug, temperature);
+        food_info(viewer, food_item, info, parts, batch, debug, temperature);
     }
 
     container_info(info, parts, batch, debug);
-    contents_info(info, parts, batch, debug);
-    combat_info(info, parts, batch, debug);
-    throw_info(info, parts, batch, debug);
+    contents_info(viewer, info, parts, batch, debug);
+    combat_info(viewer, info, parts, batch, debug);
+    throw_info(viewer, info, parts, batch, debug);
 
     magazine_info(info, parts, batch, debug);
     ammo_info(info, parts, batch, debug);
@@ -4442,18 +3638,18 @@ std::vector<iteminfo> item::info(
                 string_format(
                     _("Stats of the active <info>gunmod (%s)</info> "
                       "are shown."),
-                    gun->tname()));
+                    gun->tname_for(viewer)));
         }
     }
-    if (gun != nullptr) { gun_info(gun, info, parts, batch, debug); }
+    if (gun != nullptr) { gun_info(viewer, gun, info, parts, batch, debug); }
 
     gunmod_info(info, parts, batch, debug);
-    armor_info(info, parts, batch, debug);
+    armor_info(viewer, info, parts, batch, debug);
     animal_armor_info(info, parts, batch, debug);
-    book_info(info, parts, batch, debug);
+    book_info(viewer, info, parts, batch, debug);
     battery_info(info, parts, batch, debug);
-    tool_info(info, parts, batch, debug);
-    component_info(info, parts, batch, debug);
+    tool_info(viewer, info, parts, batch, debug);
+    component_info(viewer, info, parts, batch, debug);
     qualities_info(info, parts, batch, debug);
 
     // Uses for item (bandaging quality, holster capacity, grenade activation)
@@ -4469,7 +3665,7 @@ std::vector<iteminfo> item::info(
 
     enchantment_info(info, parts_ref, batch, debug);
 
-    final_info(info, parts_ref, batch, debug);
+    final_info(viewer, info, parts_ref, batch, debug);
 
     if (!info.empty() && info.back().sName == "--") { info.pop_back(); }
 
@@ -4483,7 +3679,12 @@ std::string item::info_string() const {
 
 std::string item::info_string(
     const iteminfo_query& parts, int batch, temperature_flag temperature) const {
-    std::vector<iteminfo> item_info = info(parts, batch, temperature);
+    return info_string(get_avatar(), parts, batch, temperature);
+}
+
+std::string item::info_string(
+    avatar& viewer, const iteminfo_query& parts, int batch, temperature_flag temperature) const {
+    std::vector<iteminfo> item_info = info(viewer, parts, batch, temperature);
     return format_item_info(item_info, {});
 }
 
@@ -4981,6 +4182,11 @@ void item::on_map_placement(const tripoint_abs_ms& abs_pos) {
 }
 
 std::string item::tname(unsigned int quantity, bool with_prefix, unsigned int truncate) const {
+    return tname_for(get_avatar(), quantity, with_prefix, truncate);
+}
+
+std::string item::tname_for(
+    const avatar& viewer, unsigned int quantity, bool with_prefix, unsigned int truncate) const {
     int dirt_level = get_var("dirt", 0) / 2000;
     std::string dirt_symbol;
     // TODO: MATERIALS put this in json
@@ -5088,7 +4294,7 @@ std::string item::tname(unsigned int quantity, bool with_prefix, unsigned int tr
                     : quantity;
             maintext = string_format(
                 pgettext("item name", "%2$s (%1$s)"), labeltext,
-                contents_item.tname(contents_count, with_prefix));
+                contents_item.tname_for(viewer, contents_count, with_prefix));
         } else if (!contents.empty()) {
             maintext = string_format(
                 vpgettext(
@@ -5101,17 +4307,16 @@ std::string item::tname(unsigned int quantity, bool with_prefix, unsigned int tr
         }
     }
 
-    avatar& you = get_avatar();
     std::string tagtext;
     if (is_food()) {
-        if (has_flag(flag_HIDDEN_POISON) && you.get_skill_level(skill_survival) >= 3) {
+        if (has_flag(flag_HIDDEN_POISON) && viewer.get_skill_level(skill_survival) >= 3) {
             tagtext += _(" (poisonous)");
-        } else if (has_flag(flag_HIDDEN_HALLU) && you.get_skill_level(skill_survival) >= 5) {
+        } else if (has_flag(flag_HIDDEN_HALLU) && viewer.get_skill_level(skill_survival) >= 5) {
             tagtext += _(" (hallucinogenic)");
         }
     }
     if (is_book()) {
-        if (!you.has_identified(typeId())) { tagtext += _(" (unread)"); }
+        if (!viewer.has_identified(typeId())) { tagtext += _(" (unread)"); }
     }
     if (has_var("bionics_scanned_by")) {
         if (has_flag(flag_CBM_SCANNED)) {
@@ -5147,7 +4352,7 @@ std::string item::tname(unsigned int quantity, bool with_prefix, unsigned int tr
         }
     }
 
-    const sizing sizing_level = get_sizing(you);
+    const sizing sizing_level = get_sizing(viewer);
 
     if (sizing_level == sizing::human_sized_small_char) {
         tagtext += _(" (too big)");
@@ -5208,7 +4413,7 @@ std::string item::tname(unsigned int quantity, bool with_prefix, unsigned int tr
         tagtext += string_format(" (%s [%d])", nname(item), static_cast<int>(charge_units * 5));
     }
 
-    if (already_used_by_player(you)) { tagtext += _(" (used)"); }
+    if (already_used_by_player(viewer)) { tagtext += _(" (used)"); }
     if (has_flag(flag_IS_UPS) && get_var("cable") == "plugged_in") {
         tagtext += _(" (plugged in)");
     }
@@ -5286,7 +4491,11 @@ std::string item::display_money(
 }
 
 std::string item::display_name(unsigned int quantity) const {
-    std::string name = tname(quantity);
+    return display_name_for(get_avatar(), quantity);
+}
+
+std::string item::display_name_for(const avatar& viewer, unsigned int quantity) const {
+    std::string name = tname_for(viewer, quantity);
     std::string sidetxt;
     std::string amt;
 
@@ -5301,7 +4510,6 @@ std::string item::display_name(unsigned int quantity) const {
             sidetxt = string_format(" (%s)", _("right"));
             break;
     }
-    avatar& you = get_avatar();
     static const itype_id itype_battery("battery");
     int amount = 0;
     int max_amount = 0;
@@ -5315,7 +4523,7 @@ std::string item::display_name(unsigned int quantity) const {
         max_amount = contents.front().charges_per_volume(get_container_capacity());
     } else if (is_book() && get_chapters() > 0) {
         // a book which has remaining unread chapters
-        amount = get_remaining_chapters(you);
+        amount = get_remaining_chapters(viewer);
     } else if (ammo_capacity() > 0) {
         // anything that can be reloaded including tools, magazines, guns and auxiliary gunmods
         // but excluding bows etc., which have ammo, but can't be reloaded
@@ -5381,9 +4589,9 @@ std::string item::display_name(unsigned int quantity) const {
     // HACK: This is a hack to prevent possible crashing when displaying maps as items during
     // character creation
     if (is_map() && calendar::turn != calendar::turn_zero) {
-        const auto map_pos_omt = get_var("reveal_map_center_omt", you.abs_omt_pos());
+        const auto map_pos_omt = get_var("reveal_map_center_omt", viewer.abs_omt_pos());
         const auto map_pos = project_to<coords::sm>(map_pos_omt);
-        const city* c = get_overmapbuffer(you.get_dimension()).closest_city(map_pos).city;
+        const city* c = get_overmapbuffer(viewer.get_dimension()).closest_city(map_pos).city;
         if (c != nullptr) { name = string_format("%s %s", c->name, name); }
     }
 
@@ -8882,12 +8090,14 @@ bool item::can_put_in_bandolier(const item& obj, bool) const {
     return true;
 }
 
-std::string item::components_to_string() const {
+std::string item::components_to_string() const { return components_to_string_for(get_avatar()); }
+
+std::string item::components_to_string_for(const avatar& viewer) const {
     using t_count_map = std::map<std::string, int>;
     t_count_map counts;
     for (const item* const& elem : components) {
         if (!elem->has_flag(flag_BYPRODUCT)) {
-            const std::string name = elem->display_name();
+            const std::string name = elem->display_name_for(viewer);
             counts[name]++;
         }
     }

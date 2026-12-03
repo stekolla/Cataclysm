@@ -322,14 +322,13 @@ nutrients Character::compute_effective_nutrients(const item& comest) const {
 // Calculate range of nutrients obtainable for a given item when crafted via
 // the given recipe
 std::pair<nutrients, nutrients> Character::compute_nutrient_range(
-    const item& comest, const recipe_id& recipe_i,
-    const cata::flat_set<flag_id>& extra_flags) const {
+    const item& comest, const recipe_id& recipe_i, const cata::flat_set<flag_id>& extra_flags) {
     if (!comest.is_comestible()) { return {}; }
 
     const recipe& rec = *recipe_i;
     int charges = comest.count();
     // if item has components, will derive calories from that instead.
-    if (comest.has_flag(flag_NUTRIENT_OVERRIDE) || !::get_avatar().can_make(&rec, charges)) {
+    if (comest.has_flag(flag_NUTRIENT_OVERRIDE) || !can_make(&rec, charges)) {
         nutrients result = compute_default_effective_nutrients(comest, *this);
         return {result, result};
     }
@@ -344,14 +343,14 @@ std::pair<nutrients, nutrients> Character::compute_nutrient_range(
     const requirement_data requirements = rec.simple_requirements();
     const requirement_data::alter_item_comp_vector& component_requirements =
         requirements.get_components();
+    const auto& available = crafting_inventory();
 
     for (const std::vector<item_comp>& component_options : component_requirements) {
         nutrients this_min;
         nutrients this_max;
         bool first = true;
         for (const item_comp& component_option : component_options) {
-            if (component_option.has(
-                    ::get_avatar().crafting_inventory(), rec.get_component_filter(), charges)) {
+            if (component_option.has(available, rec.get_component_filter(), charges)) {
                 std::pair<nutrients, nutrients> component_option_range =
                     compute_nutrient_range(component_option.type, our_extra_flags);
                 component_option_range.first *= component_option.count;
@@ -388,7 +387,7 @@ std::pair<nutrients, nutrients> Character::compute_nutrient_range(
 // Calculate the range of nturients possible for a given item across all
 // possible recipes
 std::pair<nutrients, nutrients> Character::compute_nutrient_range(
-    const itype_id& comest_id, const cata::flat_set<flag_id>& extra_flags) const {
+    const itype_id& comest_id, const cata::flat_set<flag_id>& extra_flags) {
     const itype* comest = &*comest_id;
     if (!comest->comestible) { return {}; }
     // TODO!: wtf is all this shit

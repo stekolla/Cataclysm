@@ -2248,10 +2248,10 @@ public:
     /** Get range of possible nutrient content, for a particular recipe,
      * depending on choice of ingredients */
     std::pair<nutrients, nutrients> compute_nutrient_range(
-        const item&, const recipe_id&, const cata::flat_set<flag_id>& extra_flags = {}) const;
+        const item&, const recipe_id&, const cata::flat_set<flag_id>& extra_flags = {});
     /** Same, but across arbitrary recipes */
     std::pair<nutrients, nutrients> compute_nutrient_range(
-        const itype_id&, const cata::flat_set<flag_id>& extra_flags = {}) const;
+        const itype_id&, const cata::flat_set<flag_id>& extra_flags = {});
     /** Returns allergy type or MORALE_NULL if not allergic for this character */
     morale_type allergy_type(const item& food) const;
     nutrients compute_effective_nutrients(const item&) const;

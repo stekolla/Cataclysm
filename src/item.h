@@ -34,6 +34,7 @@
 #include <utility>
 #include <vector>
 
+class avatar;
 class Character;
 class JsonIn;
 class JsonObject;
@@ -473,6 +474,7 @@ public:
      *
      * This includes the different
      * properties of the @ref itype (if they are visible to the player).
+     * @param viewer The avatar whose abilities and knowledge determine the output.
      * @param parts controls which parts of the iteminfo to return.
      * @param batch The batch crafting number to multiply data by
      * @returns The properties (encapsulated into @ref iteminfo) are added to this vector,
@@ -484,6 +486,8 @@ public:
     std::vector<iteminfo> info(
         const iteminfo_query& parts, int batch, temperature_flag temperature) const;
     std::vector<iteminfo> info(temperature_flag temperature) const;
+    std::vector<iteminfo> info(
+        avatar& viewer, const iteminfo_query& parts, int batch, temperature_flag temperature) const;
     /*@}*/
     /**
      * As @ref info, but as a string rather than a vector of properties.
@@ -493,44 +497,61 @@ public:
     std::string info_string(
         const iteminfo_query& parts, int batch = 1,
         temperature_flag temperature = temperature_flag::TEMP_NORMAL) const;
+    std::string info_string(
+        avatar& viewer, const iteminfo_query& parts, int batch = 1,
+        temperature_flag temperature = temperature_flag::TEMP_NORMAL) const;
     /*@}*/
 
+private:
+    std::string tname_for(
+        const avatar& viewer, unsigned int quantity = 1, bool with_prefix = true,
+        unsigned int truncate = 0) const;
+    std::string display_name_for(const avatar& viewer, unsigned int quantity = 1) const;
+    std::string components_to_string_for(const avatar& viewer) const;
+
+public:
     /* type specific helper functions for info() that should probably be in itype() */
     void basic_info(
-        std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
-    void med_info(
-        const item* med_item, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
+        avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
         bool debug) const;
+    void med_info(
+        avatar& viewer, const item* med_item, std::vector<iteminfo>& info,
+        const iteminfo_query* parts, int batch, bool debug) const;
     void food_info(
-        const item* food_item, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
-        bool debug, temperature_flag temperature) const;
+        avatar& viewer, const item* food_item, std::vector<iteminfo>& info,
+        const iteminfo_query* parts, int batch, bool debug, temperature_flag temperature) const;
     void magazine_info(
         std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
     void ammo_info(
         std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
     void gun_info(
-        const item* mod, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
-        bool debug) const;
+        avatar& viewer, const item* mod, std::vector<iteminfo>& info, const iteminfo_query* parts,
+        int batch, bool debug) const;
     void gunmod_info(
         std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
     void armor_protection_info(
         std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
     void armor_info(
-        std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
+        avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
+        bool debug) const;
     void animal_armor_info(
         std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
     void armor_fit_info(
-        std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
+        avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
+        bool debug) const;
     void book_info(
-        std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
+        avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
+        bool debug) const;
     void battery_info(
         std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
     void container_info(
         std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
     void tool_info(
-        std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
+        avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
+        bool debug) const;
     void component_info(
-        std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
+        avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
+        bool debug) const;
     void repair_info(
         std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
     void disassembly_info(
@@ -540,15 +561,19 @@ public:
     void bionic_info(
         std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
     void combat_info(
-        std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
+        avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
+        bool debug) const;
     void throw_info(
-        std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
+        avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
+        bool debug) const;
     void damage_statblock_info(
         std::vector<iteminfo>& info, damage_instance attack, bool line_by_line) const;
     void contents_info(
-        std::vector<iteminfo>& info, const iteminfo_query* parts, int batch, bool debug) const;
+        avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query* parts, int batch,
+        bool debug) const;
     void final_info(
-        std::vector<iteminfo>& info, const iteminfo_query& parts, int batch, bool debug) const;
+        avatar& viewer, std::vector<iteminfo>& info, const iteminfo_query& parts, int batch,
+        bool debug) const;
     void enchantment_info(
         std::vector<iteminfo>& info, const iteminfo_query& parts, int batch, bool debug) const;
 

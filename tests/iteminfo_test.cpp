@@ -1,6 +1,7 @@
 #include "../src/map/map.h"
 #include "avatar.h"
 #include "catch/catch.hpp"
+#include "flag.h"
 #include "item.h"
 #include "iteminfo_query.h"
 #include "itype.h"
@@ -264,6 +265,21 @@ TEST_CASE("techniques when wielded", "[item][iteminfo][weapon]") {
         "crit only</color>,"
         " <color_c_light_blue>Sweep Attack</color>: <color_c_cyan>Down 2 turns</color>, and"
         " <color_c_light_blue>Block</color>: <color_c_cyan>Medium blocking ability</color>\n");
+}
+
+/// Inspect the same shirt with two viewers and check that fit follows the supplied avatar.
+TEST_CASE("item inspection uses the supplied viewer for clothing fit", "[data][item][iteminfo]") {
+    auto normal = avatar();
+    auto huge = avatar();
+    huge.toggle_trait(trait_id("HUGE_OK"));
+    REQUIRE(normal.get_size() != huge.get_size());
+    auto shirt = item::spawn("test_longshirt");
+    shirt->set_flag(flag_FIT);
+    const auto query = q_vec({iteminfo_parts::DESCRIPTION_FLAGS_FITS});
+
+    CHECK(
+        shirt->info_string(normal, query).find("fits</color> you perfectly") != std::string::npos);
+    CHECK(shirt->info_string(huge, query).find("abnormally large") != std::string::npos);
 }
 
 TEST_CASE("armor coverage and protection values", "[item][iteminfo][armor]") {
@@ -793,6 +809,17 @@ TEST_CASE("ammunition", "[item][iteminfo][ammo]") {
             "Damage: <color_c_yellow>7</color>\n"
             "Range: <color_c_yellow>10</color>  Dispersion: <color_c_yellow>14</color>\n");
     }
+}
+
+/// Check the complete magazine section through the public item inspection entry point.
+TEST_CASE("magazine inspection capacity and reload order", "[data][item][iteminfo][magazine]") {
+    const auto query = q_vec({iteminfo_parts::MAGAZINE_CAPACITY, iteminfo_parts::MAGAZINE_RELOAD});
+    const auto magazine = item::spawn("glockmag_test");
+    CHECK(
+        magazine->info_string(query, 1)
+        == "--\n"
+           "Capacity: <color_c_yellow>15</color> rounds of 9x19mm\n"
+           "Reload time: <color_c_yellow>100</color> moves per round\n");
 }
 
 TEST_CASE("nutrients in food", "[item][iteminfo][food]") {
