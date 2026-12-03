@@ -270,7 +270,9 @@ std::vector<mission*> avatar::get_failed_missions() const { return failed_missio
 mission* avatar::get_active_mission() const { return active_mission; }
 
 tripoint_abs_omt avatar::get_active_mission_target() const {
-    if (active_mission == nullptr) { return overmap::invalid_tripoint; }
+    if (active_mission == nullptr || active_mission->get_target_dimension() != get_dimension()) {
+        return overmap::invalid_tripoint;
+    }
     return active_mission->get_target();
 }
 

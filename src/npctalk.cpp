@@ -1073,6 +1073,12 @@ void npc::talk_to_u(bool radio_contact, bool enforce_first_topic) {
     d.beta = this;
 
     chatbin.check_missions();
+    for (auto* job : std::vector(chatbin.missions_assigned)) {
+        if (!job->get_type().report_to_giver && !job->in_progress() && !job->has_failed()
+            && job->is_complete(getID())) {
+            talk_function::release_mission(*this, *job);
+        }
+    }
 
     // For each active mission we have, let the mission know we talked to this NPC.
     for (auto& mission : you.get_active_missions()) { mission->on_talk_with_npc(this->getID()); }
@@ -2497,6 +2503,52 @@ void talk_effect_fun_t::set_add_var(const JsonObject& jo, const std::string& mem
     };
 }
 
+void talk_effect_fun_t::set_mission_var(const JsonObject& jo) {
+    const auto key = jo.get_string("set_mission_var");
+    const auto value = jo.get_string("value");
+    if (key.empty()) { jo.throw_error("Mission variable key cannot be empty", "set_mission_var"); }
+    function = [key, value](const dialogue& d) {
+        auto* job = mission::for_dialogue(d.alpha, d.beta, d.mission_context);
+        if (!job || (!d.mission_context && !job->in_progress())) {
+            debugmsg("set_mission_var requires an assigned mission in the dialogue context");
+            return;
+        }
+        job->set_variable(key, value);
+    };
+}
+
+void talk_effect_fun_t::set_mission_interaction(const JsonObject& jo) {
+    const auto interaction = jo.get_object("mission_interaction");
+    const auto target = interaction.get_string("target");
+    const auto action = interaction.get_string("action");
+    if (target.empty() || action.empty()) {
+        interaction.throw_error("Mission interaction requires a nonempty target and action");
+    }
+    function = [target, action](const dialogue& d) {
+        auto& player = get_avatar();
+        if (d.alpha != &player || !d.beta || d.mission_context) { return; }
+        for (auto* job : player.get_active_missions()) {
+            job->notify_interaction(*d.beta, target, action);
+        }
+    };
+}
+
+void talk_effect_fun_t::set_mission_delivery(const JsonObject& jo) {
+    const auto objective = jo.get_string("mission_deliver");
+    if (objective.empty()) {
+        jo.throw_error("Delivery objective ID cannot be empty", "mission_deliver");
+    }
+    function = [objective](const dialogue& d) {
+        auto& player = get_avatar();
+        if (d.alpha == &player && d.beta && !d.mission_context) {
+            for (auto* job : player.get_active_missions()) {
+                if (job->deliver_to(*d.beta, objective)) { return; }
+            }
+        }
+        add_msg(m_info, _("You have no matching delivery to hand over."));
+    };
+}
+
 void talk_effect_fun_t::set_remove_var(
     const JsonObject& jo, const std::string& member, bool is_npc) {
     const std::string var_name = get_talk_varname(jo, member, false);
@@ -3063,6 +3115,22 @@ void talk_effect_t::parse_sub_effect(const JsonObject& jo) {
         subeffect_fun.set_assign_mission(jo, "assign_mission");
     } else if (jo.has_string("finish_mission")) {
         subeffect_fun.set_finish_mission(jo, "finish_mission");
+    } else if (jo.has_string("set_mission_var")) {
+        subeffect_fun.set_mission_var(jo);
+    } else if (jo.has_member("mission_interaction")) {
+        subeffect_fun.set_mission_interaction(jo);
+    } else if (jo.has_member("mission_deliver")) {
+        subeffect_fun.set_mission_delivery(jo);
+    } else if (jo.has_member("mission_fail")) {
+        if (!jo.get_bool("mission_fail")) { jo.throw_error("Expected true", "mission_fail"); }
+        subeffect_fun = talk_effect_fun_t([](const dialogue& d) {
+            auto* job = mission::for_dialogue(d.alpha, d.beta, d.mission_context);
+            if (!job || !job->in_progress()) {
+                debugmsg("mission_fail requires an active mission in the dialogue context");
+                return;
+            }
+            job->request_stage_failure();
+        });
     } else {
         jo.throw_error("invalid sub effect syntax: " + jo.str());
     }

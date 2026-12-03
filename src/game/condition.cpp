@@ -157,6 +157,28 @@ template <class T> void conditional_t<T>::set_u_has_mission(const JsonObject& jo
 }
 
 template <class T>
+void conditional_t<T>::set_mission_progress(const JsonObject& jo, const std::string& member) {
+    const auto key = jo.get_string(member);
+    const auto value = member == "mission_var" ? jo.get_string("value") : std::string{};
+    condition = [key, member, value](const T& d) {
+        if (member == "mission_delivery_available") {
+            const auto& player = get_avatar();
+            return d.alpha == &player && d.beta
+                && std::ranges::any_of(player.get_active_missions(), [&](const auto* job) {
+                       return job->can_deliver_to(*d.beta, key);
+                   });
+        }
+        const auto* job =
+            d.mission_context ? d.mission_context : mission::for_dialogue(d.alpha, d.beta, nullptr);
+        if (!job) { return false; }
+        if (member == "mission_stage_active") { return job->stage_is_active(key); }
+        if (member == "mission_objective_active") { return job->objective_is_active(key); }
+        if (member == "mission_objective_complete") { return job->objective_is_complete(key); }
+        return job->variable_equals(key, value);
+    };
+}
+
+template <class T>
 void conditional_t<T>::set_has_strength(
     const JsonObject& jo, const std::string& member, bool is_npc) {
     const int min_strength = jo.get_int(member);
@@ -658,14 +680,25 @@ template <class T> void conditional_t<T>::set_mission_has_generic_rewards() {
     };
 }
 
-template <class T> conditional_t<T>::conditional_t(const JsonObject& jo) {
+template <class T> conditional_t<T>::conditional_t(const JsonValue& value) {
+    if (value.test_string()) {
+        *this = conditional_t(value.get_string());
+        if (!condition) { value.throw_error("Unrecognized condition: " + value.get_string()); }
+    } else {
+        *this = conditional_t(value.get_object(), true);
+    }
+}
+
+template <class T> conditional_t<T>::conditional_t(const JsonObject& jo, bool strict) {
     // improve the clarity of NPC setter functions
     const bool is_npc = true;
     bool found_sub_member = false;
-    const auto parse_array = [](const JsonObject& jo, const std::string& type) {
+    const auto parse_array = [strict](const JsonObject& jo, const std::string& type) {
         std::vector<conditional_t> conditionals;
         for (const JsonValue entry : jo.get_array(type)) {
-            if (entry.test_string()) {
+            if (strict) {
+                conditionals.emplace_back(entry);
+            } else if (entry.test_string()) {
                 conditional_t<T> type_condition(entry.get_string());
                 conditionals.emplace_back(type_condition);
             } else {
@@ -673,6 +706,7 @@ template <class T> conditional_t<T>::conditional_t(const JsonObject& jo) {
                 conditional_t<T> type_condition(cond);
                 conditionals.emplace_back(type_condition);
             }
+            if (strict && conditionals.empty()) { jo.throw_error("Empty condition group", type); }
         }
         return conditionals;
     };
@@ -696,11 +730,12 @@ template <class T> conditional_t<T>::conditional_t(const JsonObject& jo) {
         };
     } else if (jo.has_object("not")) {
         JsonObject cond = jo.get_object("not");
-        const conditional_t<T> sub_condition = conditional_t<T>(cond);
+        const conditional_t<T> sub_condition = conditional_t<T>(cond, strict);
         found_sub_member = true;
         condition = [sub_condition](const T& d) { return !sub_condition(d); };
     } else if (jo.has_string("not")) {
-        const conditional_t<T> sub_condition = conditional_t<T>(jo.get_string("not"));
+        const auto sub_condition =
+            strict ? conditional_t<T>(jo.get_member("not")) : conditional_t<T>(jo.get_string("not"));
         found_sub_member = true;
         condition = [sub_condition](const T& d) { return !sub_condition(d); };
     }
@@ -732,6 +767,16 @@ template <class T> conditional_t<T>::conditional_t(const JsonObject& jo) {
         set_is_riding(is_npc);
     } else if (jo.has_string("u_has_mission")) {
         set_u_has_mission(jo);
+    } else if (jo.has_member("mission_stage_active")) {
+        set_mission_progress(jo, "mission_stage_active");
+    } else if (jo.has_member("mission_objective_active")) {
+        set_mission_progress(jo, "mission_objective_active");
+    } else if (jo.has_member("mission_objective_complete")) {
+        set_mission_progress(jo, "mission_objective_complete");
+    } else if (jo.has_member("mission_delivery_available")) {
+        set_mission_progress(jo, "mission_delivery_available");
+    } else if (jo.has_member("mission_var")) {
+        set_mission_progress(jo, "mission_var");
     } else if (jo.has_int("u_has_strength")) {
         set_has_strength(jo, "u_has_strength");
     } else if (jo.has_int("npc_has_strength")) {
@@ -825,14 +870,18 @@ template <class T> conditional_t<T>::conditional_t(const JsonObject& jo) {
     } else {
         for (const std::string& sub_member : dialogue_data::simple_string_conds) {
             if (jo.has_string(sub_member)) {
-                const conditional_t<T> sub_condition(jo.get_string(sub_member));
+                const auto sub_condition =
+                    strict ? conditional_t<T>(jo.get_member(sub_member))
+                           : conditional_t<T>(jo.get_string(sub_member));
                 condition = [sub_condition](const T& d) { return sub_condition(d); };
                 found_sub_member = true;
                 break;
             }
         }
     }
-    if (!found_sub_member) { jo.throw_error("unrecognized condition in " + jo.str()); }
+    if (!found_sub_member || (strict && !condition)) {
+        jo.throw_error("unrecognized condition in " + jo.str());
+    }
 }
 
 template <class T> conditional_t<T>::conditional_t(const std::string& type) {
@@ -865,6 +914,14 @@ template <class T> conditional_t<T>::conditional_t(const std::string& type) {
         condition = [](const T& d) {
             const auto* job = d.beta->chatbin.mission_selected;
             return job && job->has_failed();
+        };
+    } else if (type == "mission_active") {
+        condition = [](const T& d) {
+            const auto* job =
+                d.mission_context
+                    ? d.mission_context
+                    : mission::for_dialogue(d.alpha, d.beta, nullptr);
+            return job && job->in_progress();
         };
     } else if (type == "npc_available") {
         set_npc_available();
@@ -912,8 +969,6 @@ template <class T> conditional_t<T>::conditional_t(const std::string& type) {
         set_has_reason();
     } else if (type == "mission_has_generic_rewards") {
         set_mission_has_generic_rewards();
-    } else {
-        condition = [](const T&) { return false; };
     }
 }
 

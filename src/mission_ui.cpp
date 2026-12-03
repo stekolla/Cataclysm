@@ -48,6 +48,10 @@ auto mission_details(const mission& job, const npc* giver) -> std::string {
     }
 
     auto objective = job.get_description();
+    if (job.in_progress() && !job.get_type().stages.front().objective.mission_parameters
+        && !job.get_type().description.empty()) {
+        details += "\n" + job.get_type().description.translated() + "\n";
+    }
     for (const auto& [count, id] : job.get_likely_rewards()) {
         objective =
             replace_all(objective, "<reward_count:" + id.str() + ">", std::to_string(count));
@@ -69,9 +73,9 @@ auto mission_details(const mission& job, const npc* giver) -> std::string {
     }
     if (const auto destination = job.get_objective_destination()) {
         // Legacy saves may only have the return marker after an objective was completed.
-        if (!giver || giver->get_dimension() != job.get_dimension()
+        if (!giver || giver->get_dimension() != job.get_target_dimension()
             || giver->abs_omt_pos() != *destination) {
-            const auto location = known_mission_location(*destination, job.get_dimension());
+            const auto location = known_mission_location(*destination, job.get_target_dimension());
             details += "\n" + std::string(_("Destination")) + "\n";
             details += location.empty() ? _("Location undiscovered") : location;
             details += "\n";

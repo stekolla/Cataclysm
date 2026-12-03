@@ -19,6 +19,7 @@ public:
 
 private:
     computer& comp;
+    std::string completed_mission_action;
     // Output window. This class assumes win's size does not change.
     catacurses::window win;
     const int left;
@@ -79,6 +80,7 @@ private:
     void action_deactivate_shock_vent();
     void action_disconnect();
     void action_download_software();
+    void action_mission_signal();
     void action_elevator_on();
     void action_emerg_mess();
     void action_emerg_ref_center();

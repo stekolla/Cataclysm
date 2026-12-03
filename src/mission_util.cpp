@@ -323,8 +323,12 @@ std::optional<tripoint_abs_omt> mission_util::assign_mission_target(
             get_omb_for_params(params).reveal(*target_pos, *params.reveal_radius);
         }
 
-        // Set the mission target to our found position.
-        params.mission_pointer->set_target(*target_pos);
+        if (params.register_as.empty()) {
+            params.mission_pointer->set_target(*target_pos);
+        } else {
+            params.mission_pointer->register_location(
+                params.register_as, {*target_pos, get_omb_for_params(params).get_dimension_id()});
+        }
     }
 
     return target_pos;
@@ -441,6 +445,12 @@ void mission_util::set_reveal_any(
 void mission_util::set_assign_om_target(
     const JsonObject& jo, std::vector<std::function<void(mission* miss)>>& funcs) {
     mission_target_params p = parse_mission_om_target(jo);
+    if (jo.has_member("register_as")) {
+        p.register_as = jo.get_string("register_as");
+        if (p.register_as.empty()) {
+            jo.throw_error("Named target ID cannot be empty", "register_as");
+        }
+    }
     const auto mission_func = [p](mission* miss) {
         mission_target_params mtp = p;
         mtp.mission_pointer = miss;
@@ -488,6 +498,14 @@ bool mission_util::load_funcs(
         set_assign_om_target(mission_target, funcs);
     }
 
+    if (jo.has_member("register_mission_giver")) {
+        const auto id = jo.get_string("register_mission_giver");
+        if (id.empty()) {
+            jo.throw_error("Named target ID cannot be empty", "register_mission_giver");
+        }
+        funcs.emplace_back([id](mission* miss) { miss->register_npc(id, miss->get_npc_id()); });
+    }
+
     if (jo.has_object("update_mapgen")) {
         JsonObject update_mapgen = jo.get_object("update_mapgen");
         if (!set_update_mapgen(update_mapgen, funcs)) { return false; }
@@ -516,6 +534,7 @@ auto mission_type::parse_funcs(
         standard_npc default_npc("Default");
         if (d.beta == nullptr) { d.beta = &default_npc; }
         d.alpha = &::get_avatar();
+        d.mission_context = miss;
         for (const talk_effect_fun_t& effect : talk_effects.effects) { effect(d); }
         for (auto& mission_function : funcs) { mission_function(miss); }
     };

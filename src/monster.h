@@ -673,6 +673,7 @@ public:
     mfaction_id faction;
     // If we're related to a mission
     int mission_id;
+    std::string mission_target;
     const mtype* type;
     // If true, don't spawn loot items as part of death.
     bool no_extra_death_drops;

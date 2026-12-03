@@ -117,12 +117,16 @@ void talk_function::mission_success(npc& p) {
         return;
     }
 
-    if (!miss->in_progress() || miss->get_assigned_player_id() != ::get_avatar().getID()
-        || !miss->is_complete(p.getID())) {
+    report_mission_success(p, *miss);
+}
+
+void talk_function::report_mission_success(npc& p, mission& job) {
+    if (!job.in_progress() || job.get_assigned_player_id() != ::get_avatar().getID()
+        || !job.is_complete(p.getID())) {
         return;
     }
 
-    const auto miss_val = npc_trading::cash_to_favor(p, miss->get_value());
+    const auto miss_val = npc_trading::cash_to_favor(p, job.get_value());
     npc_opinion tmp(0, 0, 1 + miss_val / 5, -1, 0);
     p.op_of_u += tmp;
     faction* p_fac = p.get_faction();
@@ -132,7 +136,7 @@ void talk_function::mission_success(npc& p) {
         p_fac->respects_u += fac_val;
         p_fac->power += fac_val;
     }
-    miss->wrap_up();
+    job.wrap_up();
 }
 
 void talk_function::mission_failure(npc& p) {
@@ -152,19 +156,24 @@ void talk_function::clear_mission(npc& p) {
         debugmsg("clear_mission: mission_selected == nullptr");
         return;
     }
-    const auto it = std::ranges::find(p.chatbin.missions_assigned, miss);
+    release_mission(p, *miss);
+}
+
+void talk_function::release_mission(npc& p, mission& job) {
+    const auto it = std::ranges::find(p.chatbin.missions_assigned, &job);
     if (it == p.chatbin.missions_assigned.end()) {
         debugmsg("clear_mission: mission_selected not in assigned");
         return;
     }
     p.chatbin.missions_assigned.erase(it);
-    if (p.chatbin.missions_assigned.empty()) {
-        p.chatbin.mission_selected = nullptr;
-    } else {
-        p.chatbin.mission_selected = p.chatbin.missions_assigned.front();
+    if (p.chatbin.mission_selected == &job) {
+        p.chatbin.mission_selected =
+            p.chatbin.missions_assigned.empty() ? nullptr : p.chatbin.missions_assigned.front();
     }
-    if (miss->has_follow_up()) {
-        p.add_new_mission(mission::reserve_new(miss->get_follow_up(), p.getID()));
+    if (job.has_follow_up()
+        && (job.get_type().stages.front().objective.mission_parameters
+            || (!job.in_progress() && !job.has_failed() && job.is_complete(p.getID())))) {
+        p.add_new_mission(mission::reserve_new(job.get_follow_up(), p.getID()));
         if (!p.chatbin.mission_selected) {
             p.chatbin.mission_selected = p.chatbin.missions.front();
         }

@@ -3,14 +3,17 @@
 #include "type_id.h"
 
 class npc;
+class mission;
 class time_duration;
 
 namespace talk_function {
 void nothing(npc&);
 void assign_mission(npc&);
 void mission_success(npc&);
+void report_mission_success(npc&, mission&);
 void mission_failure(npc&);
 void clear_mission(npc&);
+void release_mission(npc&, mission&);
 void mission_favor(npc&);
 void give_equipment(npc&);
 void give_aid(npc&);

@@ -1947,6 +1947,7 @@ auto monster::load(
     data.read("pet_bond_level", pet_bond_level);
     data.read("bonded_character_id", bonded_character_id);
     data.read("mission_id", mission_id);
+    data.read("mission_target", mission_target);
     data.read("no_extra_death_drops", no_extra_death_drops);
     data.read("dead", dead);
     data.read("anger", anger);
@@ -2061,6 +2062,7 @@ auto monster::store(JsonOut& json, bool include_local_state) const -> void {
     json.member("fish_population", fish_population);
     json.member("faction", faction.id().str());
     json.member("mission_id", mission_id);
+    if (!mission_target.empty()) { json.member("mission_target", mission_target); }
     json.member("no_extra_death_drops", no_extra_death_drops);
     json.member("dead", dead);
     json.member("anger", anger);
@@ -3213,6 +3215,34 @@ void vehicle::serialize(JsonOut& json) const {
 
 ////////////////// mission.h
 ////
+void mission_fixture::serialize(JsonOut& json) const {
+    json.start_object();
+    json.member("position", position);
+    json.member("dimension", dimension.str());
+    json.member("furniture", furniture);
+    json.end_object();
+}
+
+void mission_fixture::deserialize(JsonIn& json) {
+    const auto object = json.get_object();
+    object.read("position", position, true);
+    dimension = dimension_id(object.get_string("dimension"));
+    object.read("furniture", furniture, true);
+}
+
+void mission_location::serialize(JsonOut& json) const {
+    json.start_object();
+    json.member("position", position);
+    json.member("dimension", dimension.str());
+    json.end_object();
+}
+
+void mission_location::deserialize(JsonIn& json) {
+    const auto object = json.get_object();
+    object.read("position", position, true);
+    dimension = dimension_id(object.get_string("dimension"));
+}
+
 void mission::deserialize(JsonIn& jsin) {
     JsonObject jo = jsin.get_object();
     jo.allow_omitted_members();
@@ -3281,6 +3311,30 @@ void mission::deserialize(JsonIn& jsin) {
     jo.read("monster_kill_goal", monster_kill_goal);
     jo.read("deadline", deadline);
     jo.read("step", step);
+    const auto stage_id = jo.get_string("active_stage_id", type->stages.front().id);
+    if (stage_id == "@complete") {
+        active_stage = type->stages.size();
+    } else {
+        const auto stage = std::ranges::find(type->stages, stage_id, &mission_stage::id);
+        if (stage == type->stages.end()) {
+            jo.throw_error("Mission stage is outside the definition", "active_stage_id");
+        }
+        active_stage = stage - type->stages.begin();
+    }
+    jo.read("completed_stages", completed_stages);
+    jo.read("failed_stages", failed_stages);
+    jo.read("stage_failure_requested", stage_failure_requested);
+    jo.read("kill_baselines", kill_baselines);
+    jo.read("completed_objectives", completed_objectives);
+    jo.read("applied_objective_effects", applied_objective_effects);
+    jo.read("mission_variables", variables);
+    jo.read("named_locations", named_locations);
+    jo.read("named_fixtures", named_fixtures);
+    jo.read("named_npcs", named_npcs);
+    jo.read("named_terminals", named_terminals);
+    jo.read("named_creatures", named_creatures);
+    jo.read("named_items", named_items);
+    jo.read("dead_targets", dead_targets);
     jo.read("item_count", item_count);
     jo.read("npc_id", npc_id);
     jo.read("good_fac_id", good_fac_id);
@@ -3331,6 +3385,22 @@ void mission::serialize(JsonOut& json) const {
     json.member("good_fac_id", good_fac_id);
     json.member("bad_fac_id", bad_fac_id);
     json.member("step", step);
+    json.member("active_stage_id",
+                active_stage < type->stages.size() ? type->stages[active_stage].id : "@complete");
+    json.member("completed_stages", completed_stages);
+    json.member("failed_stages", failed_stages);
+    json.member("stage_failure_requested", stage_failure_requested);
+    json.member("kill_baselines", kill_baselines);
+    json.member("completed_objectives", completed_objectives);
+    json.member("applied_objective_effects", applied_objective_effects);
+    json.member("mission_variables", variables);
+    json.member("named_locations", named_locations);
+    json.member("named_fixtures", named_fixtures);
+    json.member("named_npcs", named_npcs);
+    json.member("named_terminals", named_terminals);
+    json.member("named_creatures", named_creatures);
+    json.member("named_items", named_items);
+    json.member("dead_targets", dead_targets);
     json.member("follow_up", follow_up);
     json.member("player_id", player_id);
     json.member("legacy_no_player_id", legacy_no_player_id);
@@ -4143,6 +4213,7 @@ void submap::store(JsonOut& jsout) const {
         jsout.write(elem.mission_id);
         jsout.write(elem.is_friendly());
         jsout.write(elem.name);
+        if (!elem.mission_target.empty()) { jsout.write(elem.mission_target); }
         jsout.end_array();
     }
     jsout.end_array();
@@ -4414,10 +4485,13 @@ void submap::load(
             int mission_id = jsin.get_int();
             bool friendly = jsin.get_bool();
             std::string name = jsin.get_string();
-            jsin.end_array();
             spawn_point
                 tmp(type, count, p, faction_id, mission_id,
                     spawn_point::friendly_to_spawn_disposition(friendly), name);
+            if (!jsin.end_array()) {
+                tmp.mission_target = jsin.get_string();
+                jsin.end_array();
+            }
             spawns.push_back(tmp);
         }
     } else if (member_name == "vehicles") {

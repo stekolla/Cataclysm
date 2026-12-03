@@ -92,6 +92,9 @@ public:
     void set_remove_trait(const JsonObject& jo, const std::string& member, bool is_npc = false);
     void set_assign_mission(const JsonObject& jo, const std::string& member);
     void set_finish_mission(const JsonObject& jo, const std::string& member);
+    void set_mission_var(const JsonObject& jo);
+    void set_mission_interaction(const JsonObject& jo);
+    void set_mission_delivery(const JsonObject& jo);
     void set_add_var(const JsonObject& jo, const std::string& member, bool is_npc = false);
     void set_remove_var(const JsonObject& jo, const std::string& member, bool is_npc = false);
     void set_adjust_var(const JsonObject& jo, const std::string& member, bool is_npc = false);
@@ -249,6 +252,7 @@ struct dialogue {
 
     /** Missions that have been assigned by this npc to the player they currently speak to. */
     std::vector<mission*> missions_assigned;
+    mission* mission_context = nullptr;
 
     dialogue_result opt(dialogue_window& d_win, const std::string& npc_name);
     void prepare_responses(dialogue_window& window, const talk_topic& topic, bool entering);

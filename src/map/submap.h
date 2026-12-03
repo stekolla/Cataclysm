@@ -51,6 +51,7 @@ struct spawn_point {
     int mission_id;
     spawn_disposition disposition;
     std::string name;
+    std::string mission_target;
     spawn_point(
         const mtype_id& T = mtype_id::NULL_ID(), int C = 0, const point_sm_ms& P = point_sm_ms{},
         int FAC = -1, int MIS = -1, spawn_disposition DISP = spawn_disposition::SpawnDisp_Default,

@@ -639,17 +639,11 @@ void clear_window_area(const catacurses::window& win_) {
 
 static std::optional<std::pair<tripoint_abs_omt, std::string>> get_mission_arrow(
     const inclusive_cuboid<tripoint_abs_omt>& overmap_area, const tripoint_abs_omt& center) {
-    const auto* mission = get_avatar().get_active_mission();
-    const bool custom_waypoint_valid =
-        get_avatar().get_custom_mission_target() != overmap::invalid_tripoint;
-    if (mission == nullptr && !custom_waypoint_valid) { return std::nullopt; }
-    if ((mission == nullptr || !mission->has_target()) && !custom_waypoint_valid) {
-        return std::nullopt;
-    }
-    tripoint_abs_omt mission_target =
-        custom_waypoint_valid
-            ? get_avatar().get_custom_mission_target()
-            : get_avatar().get_active_mission_target(); // Safe here because mission is non-null
+    const auto& player = get_avatar();
+    const auto waypoint = player.get_custom_mission_target();
+    const auto mission_target =
+        waypoint != overmap::invalid_tripoint ? waypoint : player.get_active_mission_target();
+    if (mission_target == overmap::invalid_tripoint) { return std::nullopt; }
 
     std::string mission_arrow_variant;
     if (overmap_area.contains(mission_target)) {

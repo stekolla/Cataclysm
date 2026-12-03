@@ -7630,6 +7630,7 @@ void game::examine(const tripoint_bub_ms& examp) {
     } else if (m.has_flag("CONSOLE", examp) && u.is_mounted()) {
         add_msg(m_warning, _("You cannot use a console while mounted."));
     }
+    if (mission::examine_fixture(examp)) { return; }
     const furn_t& xfurn_t = m.furn(examp).obj();
     const ter_t& xter_t = m.ter(examp).obj();
 

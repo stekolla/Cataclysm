@@ -187,10 +187,14 @@ void computer_session::use() {
             activate_function(current.action);
         }
         reset_terminal();
+        if (!completed_mission_action.empty()) { break; }
         // Done processing a selected option.
     }
 
     reset_terminal(); // This should have been done by now, but just in case.
+    if (!completed_mission_action.empty()) {
+        comp.notify_mission_interaction(completed_mission_action);
+    }
 }
 
 bool computer_session::hack_attempt(Character& who, int Security) {
@@ -240,58 +244,58 @@ static void remove_submap_turrets() {
     }
 }
 
-const std::map<computer_action, void (computer_session::*)()>
-    computer_session::computer_action_functions = {
-        {COMPACT_AMIGARA_LOG, &computer_session::action_amigara_log},
-        {COMPACT_AMIGARA_START, &computer_session::action_amigara_start},
-        {COMPACT_BLOOD_ANAL, &computer_session::action_blood_anal},
-        {COMPACT_CASCADE, &computer_session::action_cascade},
-        {COMPACT_COMPLETE_DISABLE_EXTERNAL_POWER,
-         &computer_session::action_complete_disable_external_power},
-        {COMPACT_CONVEYOR, &computer_session::action_conveyor},
-        {COMPACT_DATA_ANAL, &computer_session::action_data_anal},
-        {COMPACT_DEACTIVATE_SHOCK_VENT, &computer_session::action_deactivate_shock_vent},
-        {COMPACT_DISCONNECT, &computer_session::action_disconnect},
-        {COMPACT_DOWNLOAD_SOFTWARE, &computer_session::action_download_software},
-        {COMPACT_ELEVATOR_ON, &computer_session::action_elevator_on},
-        {COMPACT_EMERG_MESS, &computer_session::action_emerg_mess},
-        {COMPACT_EMERG_REF_CENTER, &computer_session::action_emerg_ref_center},
-        {COMPACT_EXTRACT_RAD_SOURCE, &computer_session::action_extract_rad_source},
-        {COMPACT_GEIGER, &computer_session::action_geiger},
-        {COMPACT_IRRADIATOR, &computer_session::action_irradiator},
-        {COMPACT_LIST_BIONICS, &computer_session::action_list_bionics},
-        {COMPACT_LOCK, &computer_session::action_lock},
-        {COMPACT_MAP_SEWER, &computer_session::action_map_sewer},
-        {COMPACT_MAP_SUBWAY, &computer_session::action_map_subway},
-        {COMPACT_MAPS, &computer_session::action_maps},
-        {COMPACT_MISS_DISARM, &computer_session::action_miss_disarm},
-        {COMPACT_OPEN, &computer_session::action_open},
-        {COMPACT_OPEN_DISARM, &computer_session::action_open_disarm},
-        {COMPACT_PORTAL, &computer_session::action_portal},
-        {COMPACT_RADIO_ARCHIVE, &computer_session::action_radio_archive},
-        {COMPACT_RELEASE, &computer_session::action_release},
-        {COMPACT_RELEASE_BIONICS, &computer_session::action_release_bionics},
-        {COMPACT_RELEASE_DISARM, &computer_session::action_release_disarm},
-        {COMPACT_REPEATER_MOD, &computer_session::action_repeater_mod},
-        {COMPACT_RESEARCH, &computer_session::action_research},
-        {COMPACT_SAMPLE, &computer_session::action_sample},
-        {COMPACT_SHUTTERS, &computer_session::action_shutters},
-        {COMPACT_SR1_MESS, &computer_session::action_sr1_mess},
-        {COMPACT_SR2_MESS, &computer_session::action_sr2_mess},
-        {COMPACT_SR3_MESS, &computer_session::action_sr3_mess},
-        {COMPACT_SR4_MESS, &computer_session::action_sr4_mess},
-        {COMPACT_SRCF_1_MESS, &computer_session::action_srcf_1_mess},
-        {COMPACT_SRCF_2_MESS, &computer_session::action_srcf_2_mess},
-        {COMPACT_SRCF_3_MESS, &computer_session::action_srcf_3_mess},
-        {COMPACT_SRCF_ELEVATOR, &computer_session::action_srcf_elevator},
-        {COMPACT_SRCF_SEAL, &computer_session::action_srcf_seal},
-        {COMPACT_SRCF_SEAL_ORDER, &computer_session::action_srcf_seal_order},
-        {COMPACT_TERMINATE, &computer_session::action_terminate},
-        {COMPACT_TOLL, &computer_session::action_toll},
-        {COMPACT_TOWER_UNRESPONSIVE, &computer_session::action_tower_unresponsive},
-        {COMPACT_UNLOCK, &computer_session::action_unlock},
-        {COMPACT_UNLOCK_DISARM, &computer_session::action_unlock_disarm},
-        {COMPACT_UNLOCK_LABPASS, &computer_session::action_unlock_labpass},
+const std::map<computer_action, void (computer_session::*)()> computer_session::computer_action_functions = {
+    {COMPACT_AMIGARA_LOG, &computer_session::action_amigara_log},
+    {COMPACT_AMIGARA_START, &computer_session::action_amigara_start},
+    {COMPACT_BLOOD_ANAL, &computer_session::action_blood_anal},
+    {COMPACT_CASCADE, &computer_session::action_cascade},
+    {COMPACT_COMPLETE_DISABLE_EXTERNAL_POWER,
+     &computer_session::action_complete_disable_external_power},
+    {COMPACT_CONVEYOR, &computer_session::action_conveyor},
+    {COMPACT_DATA_ANAL, &computer_session::action_data_anal},
+    {COMPACT_DEACTIVATE_SHOCK_VENT, &computer_session::action_deactivate_shock_vent},
+    {COMPACT_DISCONNECT, &computer_session::action_disconnect},
+    {COMPACT_DOWNLOAD_SOFTWARE, &computer_session::action_download_software},
+    {COMPACT_MISSION_SIGNAL, &computer_session::action_mission_signal},
+    {COMPACT_ELEVATOR_ON, &computer_session::action_elevator_on},
+    {COMPACT_EMERG_MESS, &computer_session::action_emerg_mess},
+    {COMPACT_EMERG_REF_CENTER, &computer_session::action_emerg_ref_center},
+    {COMPACT_EXTRACT_RAD_SOURCE, &computer_session::action_extract_rad_source},
+    {COMPACT_GEIGER, &computer_session::action_geiger},
+    {COMPACT_IRRADIATOR, &computer_session::action_irradiator},
+    {COMPACT_LIST_BIONICS, &computer_session::action_list_bionics},
+    {COMPACT_LOCK, &computer_session::action_lock},
+    {COMPACT_MAP_SEWER, &computer_session::action_map_sewer},
+    {COMPACT_MAP_SUBWAY, &computer_session::action_map_subway},
+    {COMPACT_MAPS, &computer_session::action_maps},
+    {COMPACT_MISS_DISARM, &computer_session::action_miss_disarm},
+    {COMPACT_OPEN, &computer_session::action_open},
+    {COMPACT_OPEN_DISARM, &computer_session::action_open_disarm},
+    {COMPACT_PORTAL, &computer_session::action_portal},
+    {COMPACT_RADIO_ARCHIVE, &computer_session::action_radio_archive},
+    {COMPACT_RELEASE, &computer_session::action_release},
+    {COMPACT_RELEASE_BIONICS, &computer_session::action_release_bionics},
+    {COMPACT_RELEASE_DISARM, &computer_session::action_release_disarm},
+    {COMPACT_REPEATER_MOD, &computer_session::action_repeater_mod},
+    {COMPACT_RESEARCH, &computer_session::action_research},
+    {COMPACT_SAMPLE, &computer_session::action_sample},
+    {COMPACT_SHUTTERS, &computer_session::action_shutters},
+    {COMPACT_SR1_MESS, &computer_session::action_sr1_mess},
+    {COMPACT_SR2_MESS, &computer_session::action_sr2_mess},
+    {COMPACT_SR3_MESS, &computer_session::action_sr3_mess},
+    {COMPACT_SR4_MESS, &computer_session::action_sr4_mess},
+    {COMPACT_SRCF_1_MESS, &computer_session::action_srcf_1_mess},
+    {COMPACT_SRCF_2_MESS, &computer_session::action_srcf_2_mess},
+    {COMPACT_SRCF_3_MESS, &computer_session::action_srcf_3_mess},
+    {COMPACT_SRCF_ELEVATOR, &computer_session::action_srcf_elevator},
+    {COMPACT_SRCF_SEAL, &computer_session::action_srcf_seal},
+    {COMPACT_SRCF_SEAL_ORDER, &computer_session::action_srcf_seal_order},
+    {COMPACT_TERMINATE, &computer_session::action_terminate},
+    {COMPACT_TOLL, &computer_session::action_toll},
+    {COMPACT_TOWER_UNRESPONSIVE, &computer_session::action_tower_unresponsive},
+    {COMPACT_UNLOCK, &computer_session::action_unlock},
+    {COMPACT_UNLOCK_DISARM, &computer_session::action_unlock_disarm},
+    {COMPACT_UNLOCK_LABPASS, &computer_session::action_unlock_labpass},
 };
 
 void computer_session::activate_function(computer_action action) {
@@ -649,37 +653,38 @@ void computer_session::action_amigara_start() {
     comp.remove_option(COMPACT_AMIGARA_START);
 }
 
-void computer_session::action_complete_disable_external_power() {
+static auto shared_terminal_mission(const std::string& action) -> mission* {
     for (auto miss : ::get_avatar().get_active_missions()) {
-        static const mission_type_id commo_2 = mission_type_id("MISSION_OLD_GUARD_NEC_COMMO_2");
-        if (miss->mission_id() == commo_2) {
-            print_error(_("--ACCESS GRANTED--"));
-            print_error(_("Mission Complete!"));
-            miss->step_complete(1);
-            query_any();
-            return;
+        const auto& objective = miss->get_type().stages.front().objective;
+        if (objective.mission_parameters && objective.goal == MGOAL_COMPUTER_TOGGLE
+            && objective.action == action) {
+            return miss;
         }
     }
-    print_error(_("ACCESS DENIED"));
+    return nullptr;
+}
+
+void computer_session::action_complete_disable_external_power() {
+    if (auto* miss = shared_terminal_mission("complete_disable_external_power")) {
+        print_error(_("--ACCESS GRANTED--"));
+        print_error(_("Mission Complete!"));
+        miss->step_complete(1);
+    } else {
+        print_error(_("ACCESS DENIED"));
+    }
     query_any();
 }
 
 void computer_session::action_repeater_mod() {
     if (::get_avatar().has_amount(itype_radio_repeater_mod, 1)) {
-        for (auto miss : ::get_avatar().get_active_missions()) {
-            static const mission_type_id
-                commo_3 = mission_type_id("MISSION_OLD_GUARD_NEC_COMMO_3"),
-                commo_4 = mission_type_id("MISSION_OLD_GUARD_NEC_COMMO_4");
-            if (miss->mission_id() == commo_3 || miss->mission_id() == commo_4) {
-                miss->step_complete(1);
-                print_error(_("Repeater mod installed…"));
-                print_error(_("Mission Complete!"));
-                ::get_avatar().use_amount(itype_radio_repeater_mod, 1);
-                query_any();
-                comp.options.clear();
-                activate_failure(COMPFAIL_SHUTDOWN);
-                break;
-            }
+        if (auto* miss = shared_terminal_mission("repeater_mod")) {
+            miss->step_complete(1);
+            print_error(_("Repeater mod installed…"));
+            print_error(_("Mission Complete!"));
+            ::get_avatar().use_amount(itype_radio_repeater_mod, 1);
+            query_any();
+            comp.options.clear();
+            activate_failure(COMPFAIL_SHUTDOWN);
         }
     } else {
         print_error(_("You do not have a repeater mod to install…"));
@@ -700,11 +705,23 @@ void computer_session::action_download_software() {
         software->mission_id = comp.mission_id;
         usb->contents.clear_items();
         usb->put_in(std::move(software));
+        if (comp.mission_action_available("download_software")) {
+            completed_mission_action = "download_software";
+        }
         print_line(_("Software downloaded."));
     } else {
         print_error(_("USB drive required!"));
     }
+
     query_any();
+}
+
+void computer_session::action_mission_signal() {
+    if (!comp.mission_action_available("mission_signal")) {
+        query_any(_("There is no active mission for this operation."));
+    } else if (query_bool(_("Confirm the operation?"))) {
+        completed_mission_action = "mission_signal";
+    }
 }
 
 void computer_session::action_blood_anal() {

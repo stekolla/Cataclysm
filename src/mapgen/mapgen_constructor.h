@@ -169,7 +169,8 @@ public:
         int faction_id = -1, int mission_id = -1, const std::string& name = "NONE") const -> void;
     auto add_spawn(
         const mtype_id& type, int count, const point_omt_ms& p, spawn_disposition disposition,
-        int faction_id = -1, int mission_id = -1, const std::string& name = "NONE") const -> void;
+        int faction_id = -1, int mission_id = -1, const std::string& name = "NONE",
+        const std::string& mission_target = "") const -> void;
     auto add_vehicle(
         const std::variant<vgroup_id, vproto_id>& type_, const point_omt_ms& p, units::angle dir,
         int init_veh_fuel = -1, int init_veh_status = -1, bool merge_wrecks = true,

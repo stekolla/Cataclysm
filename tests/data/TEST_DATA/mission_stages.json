@@ -1,0 +1,237 @@
+[
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TEST_STAGED_ACQUISITION",
+    "name": "Staged acquisition",
+    "difficulty": 0,
+    "value": 0,
+    "stages": [
+      {
+        "id": "gather",
+        "description": "Gather supplies.",
+        "start": { "effect": { "set_mission_var": "route", "value": "undecided" } },
+        "objectives": {
+          "all_of": [
+            {
+              "id": "nails",
+              "goal": "MGOAL_FIND_ITEM",
+              "item": "nail",
+              "count": 10,
+              "end": { "effect": { "set_mission_var": "supplies_seen", "value": "yes" } }
+            },
+            {
+              "any_of": [
+                {
+                  "id": "rock",
+                  "goal": "MGOAL_FIND_ITEM",
+                  "item": "rock",
+                  "end": { "effect": { "set_mission_var": "route", "value": "shortcut" } }
+                },
+                {
+                  "id": "rag",
+                  "goal": "MGOAL_FIND_ITEM",
+                  "item": "rag",
+                  "end": { "effect": { "set_mission_var": "route", "value": "extra" } }
+                }
+              ]
+            }
+          ]
+        },
+        "end": { "effect": { "set_mission_var": "gathered", "value": "yes" } },
+        "transitions": [
+          { "condition": { "not": { "mission_var": "gathered", "value": "yes" } }, "next_stage": "extra" },
+          {
+            "completed_objective": "rock",
+            "mission_var": { "key": "route", "value": "shortcut" },
+            "condition": { "mission_stage_active": "gather" },
+            "next_stage": "finish"
+          }
+        ]
+      },
+      {
+        "id": "extra",
+        "description": "Gather extra supplies.",
+        "objectives": { "id": "extra_rag", "goal": "MGOAL_FIND_ITEM", "item": "rag", "count": 2 }
+      },
+      {
+        "id": "finish",
+        "description": "Find a stick.",
+        "start": { "effect": { "set_mission_var": "finishing", "value": "yes" } },
+        "objectives": { "id": "stick", "goal": "MGOAL_FIND_ITEM", "item": "stick" }
+      }
+    ]
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TEST_AUTOMATIC_REPORT",
+    "name": "Automatic report",
+    "difficulty": 0,
+    "value": 0,
+    "followup": "MISSION_TEST_STAGED_ACQUISITION",
+    "report_to_giver": false,
+    "stages": [
+      {
+        "id": "prepare",
+        "description": "Find a rock.",
+        "objectives": { "id": "rock", "goal": "MGOAL_FIND_ITEM", "item": "rock" }
+      },
+      {
+        "id": "hunt",
+        "description": "Defeat two zombies.",
+        "objectives": { "id": "zombies", "goal": "MGOAL_KILL_MONSTER_TYPE", "monster_type": "mon_zombie", "count": 2 }
+      }
+    ]
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TEST_TERMINAL_SIGNAL",
+    "name": "Confirm terminal operation",
+    "difficulty": 0,
+    "value": 0,
+    "targets": { "terminal": "terminal" },
+    "stages": [
+      {
+        "id": "activate",
+        "description": "Confirm the terminal operation.",
+        "objectives": { "id": "signal", "goal": "MGOAL_COMPUTER_TOGGLE", "target": "terminal" }
+      }
+    ]
+  },
+  {
+    "type": "GENERIC",
+    "id": "test_mission_signal",
+    "copy-from": "rock",
+    "name": { "str": "test signal device" },
+    "description": "A test device that can only be used while dry.",
+    "use_action": { "type": "transform", "target": "stick", "moves": 0, "need_dry": true }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TEST_ACTIVATION",
+    "name": "Use the signal device",
+    "difficulty": 0,
+    "value": 0,
+    "targets": { "device": "item" },
+    "stages": [
+      {
+        "id": "signal",
+        "description": "Activate the designated device.",
+        "objectives": { "id": "activate", "goal": "MGOAL_INTERACT", "target": "device", "action": "transform" }
+      }
+    ]
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "test_mission_deposit",
+    "object": { "place_furniture": [ { "x": 12, "y": 11, "furn": "f_crate_o", "mission_target": "crate" } ] }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TEST_DEPOSIT",
+    "name": "Supply receptacle",
+    "difficulty": 0,
+    "value": 0,
+    "targets": { "crate": "fixture" },
+    "stages": [
+      {
+        "id": "inspect",
+        "description": "Locate and inspect the supply receptacle.",
+        "objectives": { "id": "identify", "goal": "MGOAL_INTERACT", "target": "crate", "action": "inspect" }
+      },
+      {
+        "id": "deposit",
+        "description": "Leave ten nails and a marker in the receptacle.",
+        "objectives": {
+          "all_of": [
+            { "id": "leave_supplies", "goal": "MGOAL_DELIVER", "deposit": "crate", "item": "nail", "count": 10 },
+            { "id": "leave_marker", "goal": "MGOAL_DELIVER", "deposit": "crate", "item": "rock" }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TEST_NAMED_INTERACTION",
+    "name": "Named interaction",
+    "difficulty": 0,
+    "value": 0,
+    "targets": { "engineer": "npc", "workshop": "location", "entrance": "location" },
+    "stages": [
+      {
+        "id": "prepare",
+        "description": "Bring a rock.",
+        "destination": "workshop",
+        "objectives": { "id": "rock", "goal": "MGOAL_FIND_ITEM", "item": "rock" }
+      },
+      {
+        "id": "talk",
+        "description": "Ask the engineer about the workshop.",
+        "destination": "entrance",
+        "objectives": { "id": "ask", "goal": "MGOAL_INTERACT", "target": "engineer", "action": "inspect" }
+      },
+      {
+        "id": "leave",
+        "description": "Reach the entrance.",
+        "destination": "entrance",
+        "objectives": { "id": "arrive", "goal": "MGOAL_GO_TO", "target": "entrance" }
+      }
+    ]
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TEST_TERMINAL_DELIVERY",
+    "name": "Workshop supplies",
+    "difficulty": 0,
+    "value": 0,
+    "item": "software_useless",
+    "targets": { "terminal": "terminal", "engineer": "npc" },
+    "stages": [
+      {
+        "id": "read",
+        "description": "Download the workshop records.",
+        "objectives": { "id": "download", "goal": "MGOAL_INTERACT", "target": "terminal", "action": "download_software" }
+      },
+      {
+        "id": "supply",
+        "description": "Deliver two batches of nails.",
+        "objectives": {
+          "all_of": [
+            { "id": "first", "goal": "MGOAL_DELIVER", "recipient": "engineer", "item": "nail", "count": 10 },
+            { "id": "second", "goal": "MGOAL_DELIVER", "recipient": "engineer", "item": "nail", "count": 10 }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TEST_ESCORT",
+    "name": "Escort survivors",
+    "difficulty": 0,
+    "value": 0,
+    "targets": { "guide": "npc", "dog": "creature", "shelter": "location" },
+    "stages": [
+      {
+        "id": "escort",
+        "description": "Escort the guide or the dog to the shelter.",
+        "destination": "shelter",
+        "failure_next": "recover",
+        "transitions": [ { "next_stage": "@complete" } ],
+        "objectives": {
+          "any_of": [
+            { "id": "escort_guide", "goal": "MGOAL_ESCORT", "target": "guide", "destination": "shelter" },
+            { "id": "escort_dog", "goal": "MGOAL_ESCORT", "target": "dog", "destination": "shelter" }
+          ]
+        }
+      },
+      {
+        "id": "recover",
+        "description": "Find a marker for the site.",
+        "start": { "effect": { "set_mission_var": "outcome", "value": "lost_subjects" } },
+        "objectives": { "id": "marker", "goal": "MGOAL_FIND_ITEM", "item": "rock" }
+      }
+    ]
+  }
+]

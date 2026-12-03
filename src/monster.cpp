@@ -415,6 +415,7 @@ monster::monster(const monster& source)
     morale = source.morale;
     faction = source.faction;
     mission_id = source.mission_id;
+    mission_target = source.mission_target;
     type = source.type;
     no_extra_death_drops = source.no_extra_death_drops;
     no_corpse_quiet = source.no_corpse_quiet;

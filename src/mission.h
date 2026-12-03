@@ -14,6 +14,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -30,6 +31,7 @@ class npc;
 class overmapbuffer;
 class player;
 template <typename T> struct enum_traits;
+template <typename T> class detached_ptr;
 
 enum npc_mission : int;
 
@@ -71,6 +73,9 @@ enum mission_goal : int {
     MGOAL_TALK_TO_NPC,       // Talk to a given NPC
     MGOAL_CONDITION,     // Satisfy the dynamically created condition and talk to the mission giver
     MGOAL_KILL_MONSTERS, // Kill a number of specific mission-tagged monsters
+    MGOAL_INTERACT,
+    MGOAL_DELIVER,
+    MGOAL_ESCORT,
     NUM_MGOAL
 };
 
@@ -120,6 +125,7 @@ struct mission_fail {
 };
 
 struct mission_target_params {
+    std::string register_as;
     std::string overmap_terrain;
     ot_match_type overmap_terrain_match_type = ot_match_type::type;
     mission* mission_pointer = nullptr;
@@ -169,12 +175,74 @@ struct mission_goal_condition_context {
     player* alpha = nullptr;
     npc* beta = nullptr;
     std::vector<mission*> missions_assigned;
+    const mission* mission_context = nullptr;
     mutable std::string reason;
     bool by_radio = false;
 };
 
+struct mission_objective {
+    std::string id;
+    translation description;
+    mission_goal goal = MGOAL_NULL;
+    itype_id item;
+    item_group_id item_group;
+    itype_id container;
+    oter_type_str_id terrain;
+    npc_class_id recruit_class;
+    mtype_id monster_type;
+    species_id monster_species;
+    std::string target;
+    std::string action;
+    std::string destination;
+    std::vector<std::string> targets;
+    int count = 1;
+    bool any = false;
+    bool mission_parameters = false;
+    bool mission_item = false;
+    bool accompany = true;
+    std::function<bool(const mission_goal_condition_context&)> condition;
+    std::function<void(mission*)> end;
+    std::vector<mission_objective> children;
+};
+
+struct mission_transition {
+    std::string completed_objective;
+    std::optional<std::pair<std::string, std::string>> variable;
+    std::function<bool(const mission_goal_condition_context&)> condition;
+    std::size_t next_stage = 0;
+};
+
+struct mission_stage {
+    std::string id;
+    translation description;
+    std::string destination;
+    mission_objective objective;
+    std::vector<mission_transition> transitions;
+    std::optional<std::size_t> failure_next;
+    std::function<void(mission*)> start;
+    std::function<void(mission*)> end;
+};
+
+enum class mission_target_kind { location, npc, terminal, creature, fixture, item };
+
+struct mission_fixture {
+    tripoint_abs_ms position;
+    dimension_id dimension;
+    furn_str_id furniture;
+    void serialize(JsonOut& json) const;
+    void deserialize(JsonIn& json);
+};
+
+struct mission_location {
+    tripoint_abs_omt position;
+    dimension_id dimension;
+    void serialize(JsonOut& json) const;
+    void deserialize(JsonIn& json);
+};
+
 struct mission_type {
 public:
+    bool report_to_giver = true;
     // Matches it to a mission_type_id above
     mission_type_id id = mission_type_id("MISSION_NULL");
     bool was_loaded = false;
@@ -190,6 +258,8 @@ public:
     translation reward_description;
     // The basic goal type
     mission_goal goal = mission_goal::MGOAL_NULL;
+    std::vector<mission_stage> stages;
+    std::map<std::string, mission_target_kind> named_targets;
     // Difficulty; TODO: come up with a scale
     int difficulty = 0;
     // Value; determines rewards and such
@@ -329,6 +399,42 @@ private:
     // Dimension in which mission targets exist; empty = primary dimension (legacy saves)
     dimension_id dimension_id_;
 
+    std::size_t active_stage = 0;
+    std::set<std::string> completed_stages;
+    std::set<std::string> failed_stages;
+    bool stage_failure_requested = false;
+    std::map<std::string, int> kill_baselines;
+    std::set<std::string> completed_objectives;
+    std::set<std::string> applied_objective_effects;
+    std::map<std::string, std::string> variables;
+    std::map<std::string, mission_location> named_locations;
+    std::map<std::string, mission_fixture> named_fixtures;
+    std::map<std::string, character_id> named_npcs;
+    std::set<std::string> named_terminals;
+    std::set<std::string> named_creatures;
+    std::set<std::string> named_items;
+    std::set<std::string> dead_targets;
+    auto objective_is_viable(const mission_objective& objective) const -> bool;
+    auto escort_has_arrived(const mission_objective& objective) const -> bool;
+    auto condition_context() const -> mission_goal_condition_context;
+    void enter_stage(std::size_t index);
+    auto objective_kills(const mission_objective& objective) const -> int;
+    auto find_active_objective(const std::function<bool(const mission_objective&)>& predicate) const
+        -> const mission_objective*;
+    auto delivery_objective(const npc& recipient, const std::string& objective_id) const
+        -> const mission_objective*;
+    auto delivery_items(const mission_objective& objective) const -> std::vector<item*>;
+    auto transfer_delivery(
+        const mission_objective& objective,
+        const std::function<bool(std::vector<detached_ptr<item>>&)>& receive) -> bool;
+    auto record_interaction(const std::string& target_id, const std::string& action) -> bool;
+    auto active_destination() const -> const std::string*;
+    void apply_objective_effects(const mission_objective& objective);
+    bool advance_objective(const mission_objective& objective, const character_id& reporting_npc);
+    bool objective_ready(
+        const mission_objective& objective, const character_id& reporting_npc) const;
+    void consume_goal_items(mission_goal goal, avatar& u);
+
 public:
     std::string name();
     mission_type_id mission_id();
@@ -343,7 +449,8 @@ public:
     std::string get_description() const;
     bool has_target() const;
     auto get_objective_destination() const -> std::optional<tripoint_abs_omt>;
-    const tripoint_abs_omt& get_target() const;
+    auto get_target() const -> tripoint_abs_omt;
+    auto get_target_dimension() const -> const dimension_id&;
     const mission_type& get_type() const;
     bool has_follow_up() const;
     mission_type_id get_follow_up() const;
@@ -373,6 +480,26 @@ public:
     /*@{*/
     void set_target(const tripoint_abs_omt& p);
     void set_target_npc_id(const character_id& npc_id);
+    void register_location(const std::string& id, const mission_location& location);
+    void register_fixture(const std::string& id, const mission_fixture& fixture);
+    static auto examine_fixture(const tripoint_bub_ms& pos) -> bool;
+    auto fixture_objective_at(const tripoint_bub_ms& pos) const -> const mission_objective*;
+    auto use_fixture(const tripoint_bub_ms& pos, const std::string& objective_id) -> bool;
+    void register_npc(const std::string& id, const character_id& npc_id);
+    auto register_terminal(const std::string& id) -> bool;
+    auto register_creature(const std::string& id) -> bool;
+    auto bind_item(const std::string& target, item& subject) -> bool;
+    auto item_activation_objective(const std::string& target, const std::string& action) const
+        -> const mission_objective*;
+    auto notify_item_activation(const mission_objective& objective) -> bool;
+    auto notify_terminal_interaction(const std::string& target_id, const std::string& action)
+        -> bool;
+    auto terminal_action_available(const std::string& target_id, const std::string& action) const
+        -> bool;
+    auto can_deliver_to(const npc& recipient, const std::string& objective_id) const -> bool;
+    auto deliver_to(npc& recipient, const std::string& objective_id) -> bool;
+    auto notify_interaction(
+        const npc& actor, const std::string& target_id, const std::string& action) -> bool;
     /*@}*/
 
     /** Assigns the mission to the player. */
@@ -380,6 +507,7 @@ public:
 
     /** Called when the mission has failed, calls the mission fail callback. */
     void fail();
+    void request_stage_failure();
     /** Handles mission completion tasks (remove given item, etc.). */
     void wrap_up();
     /** Handles partial mission completion (kill complete, now report back!). */
@@ -390,6 +518,12 @@ public:
     bool has_failed() const;
     /** Checks if the mission is started, but not failed and not succeeded. */
     bool in_progress() const;
+    bool stage_is_active(const std::string& id) const;
+    bool objective_is_active(const std::string& id) const;
+    bool objective_is_complete(const std::string& id) const;
+    bool variable_equals(const std::string& key, const std::string& value) const;
+    void set_variable(const std::string& key, const std::string& value);
+    static mission* for_dialogue(const player* speaker, const npc* listener, mission* context);
     /** Processes this mission. */
     void process();
     /** Called when the player talks with an NPC. May resolve mission goals, e.g. MGOAL_TALK_TO_NPC.

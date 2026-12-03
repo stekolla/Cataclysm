@@ -1662,10 +1662,12 @@ class jmapgen_npc: public jmapgen_piece {
 public:
     mapgen_value<string_id<npc_template>> npc_class;
     bool target;
+    std::string mission_target;
     std::vector<trait_id> traits;
     jmapgen_npc(const JsonObject& jsi)
         : npc_class(jsi.get_member("class")),
-          target(jsi.get_bool("target", false)) {
+          target(jsi.get_bool("target", false)),
+          mission_target(jsi.get_string("mission_target", "")) {
         if (jsi.has_string("add_trait")) {
             std::string new_trait = jsi.get_string("add_trait");
             traits.emplace_back();
@@ -1679,6 +1681,9 @@ public:
         if (chosen_id.is_null()) { return; }
         character_id npc_id = dat.m.place_npc(point_omt_ms(x.get(), y.get()), chosen_id);
         if (dat.mission() && target) { dat.mission()->set_target_npc_id(npc_id); }
+        if (dat.mission() && !mission_target.empty()) {
+            dat.mission()->register_npc(mission_target, npc_id);
+        }
         npc* p = ::find_npc(npc_id);
         if (p != nullptr) {
             for (const trait_id& new_trait : traits) { p->set_mutation(new_trait); }
@@ -2095,6 +2100,7 @@ public:
     bool one_or_none;
     bool friendly;
     std::string name;
+    std::string mission_target;
     bool target;
     bool use_pack_size;
     jmapgen_monster(const JsonObject& jsi)
@@ -2104,8 +2110,16 @@ public:
               "one_or_none", !(jsi.has_member("repeat") || jsi.has_member("pack_size")))),
           friendly(jsi.get_bool("friendly", false)),
           name(jsi.get_string("name", "NONE")),
+          mission_target(jsi.get_string("mission_target", "")),
           target(jsi.get_bool("target", false)),
           use_pack_size(jsi.get_bool("use_pack_size", false)) {
+        if (!mission_target.empty()
+            && (chance.val != 100 || chance.valmax != 100 || jsi.has_member("repeat")
+                || jsi.has_member("pack_size") || jsi.has_member("group")
+                || !jsi.has_string("monster"))) {
+            jsi.throw_error(
+                "A named mission creature must be a single guaranteed spawn", "mission_target");
+        }
         if (jsi.has_member("group")) {
             jsi.read("group", m_id);
         } else if (jsi.has_array("monster")) {
@@ -2124,6 +2138,16 @@ public:
     }
 
     void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
+        if (!mission_target.empty() && dat.mission()) {
+            const auto chosen_type = ids.pick()->get(dat);
+            if (!chosen_type.is_null() && dat.mission()->register_creature(mission_target)) {
+                dat.m.add_spawn(
+                    chosen_type, 1, {x.get(), y.get()},
+                    spawn_point::friendly_to_spawn_disposition(friendly), -1,
+                    dat.mission()->get_id(), name, mission_target);
+            }
+            return;
+        }
 
         int raw_odds = chance.get();
 
@@ -2245,12 +2269,19 @@ public:
     jmapgen_int amount;          //< amount of items to spawn.
     jmapgen_int chance;          //< chance of spawning it (1 = always, otherwise one_in(chance)).
     bool activate_on_spawn;      //< whether to activate the item on spawn.
+    std::string mission_target;
     jmapgen_spawn_item(const JsonObject& jsi)
         : type(jsi.get_member("item")),
           amount(jsi, "amount", 1, 1),
-          chance(jsi, "chance", 100, 100) {
+          chance(jsi, "chance", 100, 100),
+          mission_target(jsi.get_string("mission_target", "")) {
         repeat = jmapgen_int(jsi, "repeat", 1, 1);
         activate_on_spawn = jsi.get_bool("active", false);
+        if (!mission_target.empty()
+            && (amount.val != 1 || amount.valmax != 1 || chance.val != 100 || chance.valmax != 100
+                || repeat.val != 1 || repeat.valmax != 1 || activate_on_spawn)) {
+            jsi.throw_error("A mission item must spawn exactly once, inactive", "mission_target");
+        }
     }
     void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
         itype_id chosen_id = type.get(dat);
@@ -2260,6 +2291,15 @@ public:
         chosen_id = item_controller->migrate_id(chosen_id);
 
         if (item_is_blacklisted(chosen_id)) { return; }
+
+        if (dat.mission() && !mission_target.empty()) {
+            auto subject = item::spawn(chosen_id, calendar::start_of_cataclysm);
+            if (dat.mission()->bind_item(mission_target, *subject)) {
+                dat.m.add_item_or_charges(
+                    point_omt_ms(x.get(), y.get()), item::in_its_container(std::move(subject)));
+            }
+            return;
+        }
 
         const int c = chance.get();
 
@@ -2368,8 +2408,14 @@ class jmapgen_furniture: public jmapgen_piece {
 public:
     mapgen_value<furn_id> id;
     mpalette_id palette = mpalette_id::NULL_ID();
+    std::string mission_target;
 
-    jmapgen_furniture(const JsonObject& jsi): id(jsi.get_member("furn")) {
+    jmapgen_furniture(const JsonObject& jsi)
+        : id(jsi.get_member("furn")),
+          mission_target(jsi.get_string("mission_target", "")) {
+        if (!mission_target.empty() && jsi.has_member("repeat")) {
+            jsi.throw_error("A mission fixture must be placed once", "mission_target");
+        }
         // Used in simple cases
         assign(jsi, "palette", palette);
 
@@ -2398,7 +2444,16 @@ public:
     void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
         furn_id chosen_id = id.get(dat);
         if (chosen_id.id().is_null()) { return; }
-        dat.m.furn_set(point_omt_ms(x.get(), y.get()), chosen_id);
+        const auto pos = point_omt_ms(x.get(), y.get());
+        dat.m.furn_set(pos, chosen_id);
+        if (dat.mission() && !mission_target.empty()) {
+            const auto origin = project_to<coords::ms>(dat.m.get_abs_omt());
+            const auto final_pos =
+                pos.raw().rotate(oter_get_rotations(dat.terrain_type()), {SEEX * 2, SEEY * 2});
+            dat.mission()->register_fixture(
+                mission_target,
+                {origin + point_rel_ms(final_pos), dat.m.get_bound_dimension(), chosen_id.id()});
+        }
 
         if (palette.is_valid()) {
             unsigned int rand_seed =
@@ -2587,11 +2642,13 @@ public:
     std::vector<computer_option> options;
     std::vector<computer_failure> failures;
     bool target;
+    std::string mission_target;
     jmapgen_computer(const JsonObject& jsi) {
         jsi.read("name", name);
         jsi.read("access_denied", access_denied);
         security = jsi.get_int("security", 0);
         target = jsi.get_bool("target", false);
+        mission_target = jsi.get_string("mission_target", "");
         if (jsi.has_array("options")) {
             for (JsonObject jo : jsi.get_array("options")) {
                 options.emplace_back(computer_option::from_json(jo));
@@ -2611,6 +2668,9 @@ public:
         for (const auto& opt : options) { cpu->add_option(opt); }
         for (const auto& opt : failures) { cpu->add_failure(opt); }
         if (target && dat.mission()) { cpu->set_mission(dat.mission()->get_id()); }
+        if (!mission_target.empty() && dat.mission()) {
+            cpu->bind_mission_target(*dat.mission(), mission_target);
+        }
 
         // The default access denied message is defined in computer's constructor
         if (!access_denied.empty()) { cpu->set_access_denied_msg(access_denied.translated()); }
@@ -5791,7 +5851,8 @@ void map::add_spawn(
 
 void map::add_spawn(
     const mtype_id& type, int count, const tripoint_bub_ms& p, spawn_disposition disposition,
-    int faction_id, int mission_id, const std::string& name) const {
+    int faction_id, int mission_id, const std::string& name,
+    const std::string& mission_target) const {
     point_sm_ms offset;
     submap* place_on_submap = get_submap_at(tripoint_bub_ms(p), offset);
 
@@ -5802,6 +5863,7 @@ void map::add_spawn(
     }
     if (MonsterGroupManager::monster_is_blacklisted(type)) { return; }
     spawn_point tmp(type, count, offset, faction_id, mission_id, disposition, name);
+    tmp.mission_target = mission_target;
     place_on_submap->spawns.push_back(tmp);
 }
 

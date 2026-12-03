@@ -61,6 +61,7 @@ enum computer_action {
     COMPACT_UNLOCK,
     COMPACT_UNLOCK_DISARM,
     COMPACT_UNLOCK_LABPASS,
+    COMPACT_MISSION_SIGNAL,
     NUM_COMPUTER_ACTIONS
 };
 
@@ -78,6 +79,8 @@ enum computer_failure_type {
     COMPFAIL_SHUTDOWN,
     NUM_COMPUTER_FAILURES
 };
+
+class mission;
 
 struct computer_option {
     std::string name;
@@ -117,6 +120,9 @@ public:
     void add_failure(computer_failure_type failure);
     void set_access_denied_msg(const std::string& new_msg);
     void set_mission(int id);
+    void bind_mission_target(mission& job, const std::string& target);
+    auto notify_mission_interaction(const std::string& action) const -> bool;
+    auto mission_action_available(const std::string& action) const -> bool;
     // Save/load
     void load_legacy_data(const std::string& data);
     void serialize(JsonOut& jout) const;
@@ -129,6 +135,7 @@ private:
     std::string name;
     // Linked to a mission?
     int mission_id;
+    std::string mission_target;
     // Difficulty of simply logging in
     int security;
     // Number of times security is tripped

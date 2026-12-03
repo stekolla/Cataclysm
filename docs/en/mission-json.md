@@ -1,0 +1,114 @@
+# Mission JSON reference
+
+Use `type: "mission_definition"` and a unique `id`. Every definition has a translated
+`name`, integer `difficulty`, and `value`. `description` describes the whole
+mission; `reward_description` can describe a reward that isn't inferred from the
+mission's `end` effects. See [quest state and rewards](implement-a-quest.md) for dialogue and
+testing guidance.
+
+## Single-goal retrieval
+
+This is a complete definition for a mission assigned by an authored effect:
+
+```json
+{
+  "type": "mission_definition",
+  "id": "MISSION_EXAMPLE_NAILS",
+  "name": "Bring ten nails",
+  "description": "Recover ten nails for the repair.",
+  "difficulty": 0,
+  "value": 0,
+  "goal": "MGOAL_FIND_ITEM",
+  "item": "nail",
+  "count": 10
+}
+```
+
+For an NPC offer, use the existing `origins` and mission `dialogue` fields; see the
+[bundled mission definitions](../../data/json/npcs). Single-goal missions retain their
+existing item consumption, hooks, and reporting semantics.
+
+For a single-goal `MGOAL_COMPUTER_TOGGLE` using an existing shared terminal, set
+`computer_action` to `complete_disable_external_power` or `repeater_mod`. Use a
+named terminal and a staged objective when only one particular terminal should count.
+
+## Stages and branching
+
+Use `stages` instead of `goal`. The first stage is the entry point. Every stage
+requires an `id`, translated `description`, and `objectives` tree. Use a unique `id`
+for every leaf. A group has exactly one of `all_of` and `any_of`, may contain other
+groups, and may give itself an `id`. A leaf may supply a translated `description`
+when the default journal text is not specific enough.
+
+Stages may include `destination` (a named `location`), `start`, `end`, `transitions`,
+and `failure_next`. A named destination controls the active map marker, not the
+condition for arrival. A stage without a destination clears the active marker.
+Objectives and groups can have `end` effects. Effects inside an alternative run
+only once it wins.
+
+Each entry in `transitions` requires `next_stage`. Entries can combine
+`completed_objective`, `mission_var` (`key` and `value`), and a dialogue `condition`.
+Conditions see the assigned avatar, mission context, and giver when available.
+Stage `end` effects run before the first matching transition is selected. Put an
+unconditional entry last. Without a match, progression is sequential. Destinations
+must be later stages or `@complete`. `failure_next` accepts a later stage only;
+without it an impossible stage fails the mission. `report_to_giver` defaults to
+`true`; set it to `false` when no separate report is needed. If the mission has
+a giver, automatic reporting waits until the game can resolve that NPC so it can
+apply reputation and offer any follow-up.
+
+The [staged acquisition fixture](../../tests/data/TEST_DATA/mission_stages.json)
+is a loadable example of nested `all_of`/`any_of` groups, competing branches,
+conditional transitions, variable writes, and objective and stage effects.
+
+## Objective fields
+
+| Goal                                                  | Stage-specific fields                                                                                           |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `MGOAL_FIND_ITEM`                                     | `item`, optional positive `count` (default 1). Records possession without consuming items.                      |
+| `MGOAL_FIND_ANY_ITEM`                                 | Any item tagged for the current mission instance.                                                               |
+| `MGOAL_FIND_ITEM_GROUP`                               | `item_group`, optional `count` and `required_container`. Does not consume items.                                |
+| `MGOAL_GO_TO` / `MGOAL_GO_TO_TYPE`                    | Named `location` as `target`, or overmap terrain type as `destination`, respectively.                           |
+| `MGOAL_FIND_NPC` / `MGOAL_TALK_TO_NPC`                | An NPC `target`; opens a conversation with that NPC.                                                            |
+| `MGOAL_RECRUIT_NPC` / `MGOAL_RECRUIT_NPC_CLASS`       | An NPC `target` or `recruit_class`, respectively.                                                               |
+| `MGOAL_FIND_MONSTER` / `MGOAL_KILL_MONSTER`           | A named creature `target`.                                                                                      |
+| `MGOAL_KILL_MONSTERS`                                 | A nonempty array of distinct named creatures as `targets`.                                                      |
+| `MGOAL_ASSASSINATE`                                   | A named NPC `target`.                                                                                           |
+| `MGOAL_KILL_MONSTER_TYPE` / `MGOAL_KILL_MONSTER_SPEC` | `monster_type` or `monster_species` and positive `count`; counts from stage activation.                         |
+| `MGOAL_KILL_NEMESIS`                                  | A nemesis death while this objective is active.                                                                 |
+| `MGOAL_INTERACT`                                      | `target` and `action` matching an authored interaction.                                                         |
+| `MGOAL_COMPUTER_TOGGLE`                               | A terminal `target` with a `mission_signal` option.                                                             |
+| `MGOAL_DELIVER`                                       | `item`, `count` (default 1), `recipient` (NPC) or `deposit` (fixture), optional `mission_item` (default false). |
+| `MGOAL_ESCORT`                                        | NPC or creature `target`, a named location `destination`, and `accompany` (default true).                       |
+| `MGOAL_CONDITION` / `MGOAL_NULL`                      | A dialogue `condition` or no additional fields, respectively.                                                   |
+
+A delivery can be a direct `any_of` child, but not inside a grouped alternative:
+an irreversible transfer cannot be undone if that branch loses.
+
+## Register targets and credit interactions
+
+Declare names in the mission's `targets` object, then register an actual entity or
+position on the mission instance. These bindings are independent of another instance
+of the same definition.
+
+| Kind       | Registration                                                                                                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `location` | `register_as` on `assign_mission_target`.                                                                                                 |
+| `npc`      | `mission_target` on `place_npcs`, or `register_mission_giver` in a mission effect.                                                        |
+| `creature` | `mission_target` on a single guaranteed `place_monster` entry. Escort creatures must be friendly and arrive as live creatures.            |
+| `terminal` | `mission_target` on a mapgen computer. Use `download_software` with a top-level mission `item`, or a confirmed `mission_signal` option.   |
+| `fixture`  | `mission_target` on an exact `place_furniture` entry in a mission mapgen update. Use action `inspect`, or use the fixture as a `deposit`. |
+| `item`     | `mission_target` on a single inactive `place_item` entry. Use its activation method ID as the action.                                     |
+
+Item activation credits a successful transformation or an action that reports a
+positive use result. Methods that do neither are not suitable. For an NPC, credit a
+completed action using
+`{ "mission_interaction": { "target": "engineer", "action": "inspect" } }`
+on the successful dialogue response. For NPC delivery, use `mission_delivery_available`
+as a response condition and `mission_deliver` as the effect; both take the objective ID.
+
+Use `set_mission_var` and `mission_var` to write and test mission-instance values.
+See the [mission fixtures](../../tests/data/TEST_DATA/mission_stages.json) for separate
+named interaction, deposit, terminal delivery, and escort definitions. Register
+targets during initialization or at the stage where they enter the story. Do not
+reveal a future destination or subject in an earlier stage's description.

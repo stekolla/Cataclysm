@@ -3,6 +3,7 @@
 #include "debug.h"
 #include "enum_conversions.h"
 #include "json.h"
+#include "mission.h"
 #include "output.h"
 #include "string_utils.h"
 #include "translations.h"
@@ -77,6 +78,25 @@ void computer::set_access_denied_msg(const std::string& new_msg) { access_denied
 
 void computer::set_mission(const int id) { mission_id = id; }
 
+void computer::bind_mission_target(mission& job, const std::string& target) {
+    if (job.register_terminal(target)) {
+        set_mission(job.get_id());
+        mission_target = target;
+    }
+}
+
+auto computer::notify_mission_interaction(const std::string& action) const -> bool {
+    if (mission_target.empty()) { return false; }
+    auto* job = mission::find(mission_id);
+    return job && job->notify_terminal_interaction(mission_target, action);
+}
+
+auto computer::mission_action_available(const std::string& action) const -> bool {
+    if (mission_target.empty()) { return false; }
+    const auto* job = mission::find(mission_id);
+    return job && job->terminal_action_available(mission_target, action);
+}
+
 static computer_action computer_action_from_legacy_enum(int val);
 static computer_failure_type computer_failure_type_from_legacy_enum(int val);
 
@@ -131,6 +151,7 @@ void computer::serialize(JsonOut& jout) const {
     jout.start_object();
     jout.member("name", name);
     jout.member("mission", mission_id);
+    if (!mission_target.empty()) { jout.member("mission_target", mission_target); }
     jout.member("security", security);
     jout.member("alerts", alerts);
     jout.member("next_attempt", next_attempt);
@@ -147,6 +168,7 @@ void computer::deserialize(JsonIn& jin) {
         const JsonObject jo = jin.get_object();
         jo.read("name", name);
         jo.read("mission", mission_id);
+        mission_target = jo.get_string("mission_target", "");
         jo.read("security", security);
         jo.read("alerts", alerts);
         jo.read("next_attempt", next_attempt);
@@ -410,6 +432,8 @@ template <> std::string enum_to_string<computer_action>(const computer_action ac
             return "unlock_disarm";
         case COMPACT_UNLOCK_LABPASS:
             return "unlock_labpass";
+        case COMPACT_MISSION_SIGNAL:
+            return "mission_signal";
         // *INDENT-OFF*
         case NUM_COMPUTER_ACTIONS:
             break;

@@ -7,6 +7,7 @@
 struct dialogue;
 struct mission_goal_condition_context;
 class JsonObject;
+class JsonValue;
 
 namespace dialogue_data {
 // when updating this, please also update `dynamic_line_string_keys` in
@@ -26,6 +27,7 @@ const std::unordered_set<std::string> simple_string_conds = {
      "mission_incomplete",
      "mission_failed",
      "mission_has_generic_rewards",
+     "mission_active",
      "npc_available",
      "npc_following",
      "npc_friend",
@@ -55,6 +57,11 @@ const std::unordered_set<std::string> complex_conds = {
      "npc_has_trait_flag",
      "npc_has_class",
      "u_has_mission",
+     "mission_stage_active",
+     "mission_objective_active",
+     "mission_objective_complete",
+     "mission_delivery_available",
+     "mission_var",
      "u_has_strength",
      "npc_has_strength",
      "u_has_dexterity",
@@ -125,7 +132,8 @@ private:
 public:
     conditional_t() = default;
     conditional_t(const std::string& type);
-    conditional_t(const JsonObject& jo);
+    conditional_t(const JsonObject& jo, bool strict = false);
+    explicit conditional_t(const JsonValue& value);
 
     void set_has_any_trait(const JsonObject& jo, const std::string& member, bool is_npc = false);
     void set_has_trait(const JsonObject& jo, const std::string& member, bool is_npc = false);
@@ -136,6 +144,7 @@ public:
     void set_is_riding(bool is_npc = false);
     void set_npc_has_class(const JsonObject& jo);
     void set_u_has_mission(const JsonObject& jo);
+    void set_mission_progress(const JsonObject& jo, const std::string& member);
     void set_has_strength(const JsonObject& jo, const std::string& member, bool is_npc = false);
     void set_has_dexterity(const JsonObject& jo, const std::string& member, bool is_npc = false);
     void set_has_intelligence(const JsonObject& jo, const std::string& member, bool is_npc = false);

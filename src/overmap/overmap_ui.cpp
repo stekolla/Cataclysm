@@ -1426,7 +1426,8 @@ static void draw_om_sidebar(
 
     // Show mission targets on this location
     for (auto& mission : player_character.get_active_missions()) {
-        if (mission->get_target() == center) {
+        if (mission->get_target_dimension() == player_character.get_dimension()
+            && mission->get_target() == center) {
             mvwprintz(wbar, point(1, ++lines), c_white, mission->name());
         }
     }

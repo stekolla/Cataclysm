@@ -1954,7 +1954,8 @@ public:
         int faction_id = -1, int mission_id = -1, const std::string& name = "NONE") const;
     void add_spawn(
         const mtype_id& type, int count, const tripoint_bub_ms& p, spawn_disposition disposition,
-        int faction_id = -1, int mission_id = -1, const std::string& name = "NONE") const;
+        int faction_id = -1, int mission_id = -1, const std::string& name = "NONE",
+        const std::string& mission_target = "") const;
     void do_vehicle_caching(int z);
     // Note: in 3D mode, will actually build caches on ALL z-levels
     void build_map_cache(int zlev, bool skip_lightmap = false);

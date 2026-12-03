@@ -8098,6 +8098,7 @@ void map::spawn_monsters_submap(const tripoint_bub_sm& gp, bool ignore_sight) {
         for (int j = 0; j < i.count; j++) {
             monster tmp(i.type);
             tmp.mission_id = i.mission_id;
+            tmp.mission_target = i.mission_target;
             if (i.mission_id != -1) {
                 mission* found_mission = mission::find(i.mission_id);
                 if (found_mission != nullptr

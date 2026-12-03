@@ -7527,10 +7527,28 @@ bool Character::invoke_item(item* used, const std::string& method, const tripoin
         return false;
     }
 
-    int charges_used = actually_used->type->invoke(*this->as_player(), *actually_used, pt, method);
-    if (charges_used == 0) { return false; }
+    auto* job = static_cast<mission*>(nullptr);
+    const auto* objective = static_cast<const mission_objective*>(nullptr);
+    const auto target = this == &get_avatar() ? actually_used->get_var("mission_target") : "";
+    if (!target.empty() && actually_used->mission_id >= 0) {
+        job = mission::find(actually_used->mission_id);
+        if (job) { objective = job->item_activation_objective(target, method); }
+    }
+    const auto original_type = objective ? actually_used->typeId() : itype_id();
+    const auto used_ref = objective ? safe_reference<item>(*actually_used) : safe_reference<item>();
+    const auto charges_used =
+        actually_used->type->invoke(*this->as_player(), *actually_used, pt, method);
+    if (charges_used == 0) {
+        if (used_ref && used_ref->typeId() != original_type) {
+            job->notify_item_activation(*objective);
+        }
+        return false;
+    }
     // Prevent accessing the item as it may have been deleted by the invoked iuse function.
 
+    const auto record_activation = on_out_of_scope([&] {
+        if (objective && charges_used > 0) { job->notify_item_activation(*objective); }
+    });
     if (used->is_tool() || used->is_medication() || used->get_contained().is_medication()) {
         return consume_charges(*actually_used, charges_used);
     } else if (used->is_bionic() || used->is_deployable() || method == "place_trap") {

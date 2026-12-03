@@ -977,7 +977,7 @@ auto mapgen_constructor::add_spawn(
 auto mapgen_constructor::add_spawn(
     const mtype_id& type, const int count, const point_omt_ms& p,
     const spawn_disposition disposition, const int faction_id, const int mission_id,
-    const std::string& name) const -> void {
+    const std::string& name, const std::string& mission_target) const -> void {
     auto* const sm = submap_at(p);
     if (sm == nullptr) {
         debugmsg("add_spawn target submap missing for %s at %s", type.c_str(), p.to_string());
@@ -985,7 +985,9 @@ auto mapgen_constructor::add_spawn(
     }
     if (MonsterGroupManager::monster_is_blacklisted(type)) { return; }
     const auto offset = project_remain<coords::sm>(p).remainder;
-    sm->spawns.emplace_back(type, count, offset, faction_id, mission_id, disposition, name);
+    auto& spawn =
+        sm->spawns.emplace_back(type, count, offset, faction_id, mission_id, disposition, name);
+    spawn.mission_target = mission_target;
 }
 
 auto mapgen_constructor::add_vehicle(
