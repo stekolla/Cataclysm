@@ -471,9 +471,13 @@ auto map::resize(int new_mapsize) -> void {
 
 auto map::bind_dimension(const dimension_id& dim) -> void {
     const auto changed = bound_dimension_ != dim;
+    auto* const old_buffer = changed ? MAPBUFFER_REGISTRY.find(bound_dimension_) : nullptr;
+    const auto was_live = old_buffer && old_buffer->live_map_ == this;
+    if (was_live) { old_buffer->set_live_map(nullptr); }
     bound_dimension_ = dim;
     // Cached buffer needs to be cleared as it is bound on a per-dimension basis
     bound_buffer_ = nullptr;
+    if (was_live) { get_mapbuffer().set_live_map(this); }
     refresh_active_submap_view();
     if (changed) {
         // Cached vehicle pointers belong to the old buffer, which may now be unloaded.

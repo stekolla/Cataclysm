@@ -40,6 +40,7 @@ class field;
 class field_entry;
 class item;
 class JsonIn;
+class map;
 class npc;
 class vehicle;
 enum ter_bitflags : int;
@@ -745,6 +746,12 @@ public:
     void transfer_all_to(mapbuffer& dest);
 
 private:
+    friend class game;
+    friend class map;
+
+    /// Attach or detach the game-owned map that receives this buffer's live updates.
+    void set_live_map(map* live_map) { live_map_ = live_map; }
+
     using submap_map_t = std::unordered_map<tripoint_abs_sm, std::unique_ptr<submap>>;
     struct vehicle_footprint_entry {
         vehicle* veh = nullptr;
@@ -892,6 +899,7 @@ private:
     /// The dimension this buffer belongs to (set by mapbuffer_registry::get()).
     /// Used to construct the correct save/load path without querying global state.
     dimension_id dimension_id_;
+    map* live_map_ = nullptr;
     std::optional<pocket_dimension_data> pocket_info_;
 };
 

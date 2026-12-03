@@ -892,6 +892,98 @@ TEST_CASE("repeated_liquid_spills_intensify_before_expanding", "[map][item][liqu
     CHECK(count_field_tiles_in_radius(here, center, 2, water_field) > 1);
 }
 
+/// Warm the visibility caches, then change tile opacity through each public map setter.
+TEST_CASE("tile_opacity_mutations_refresh_map_visibility", "[integration][map][vision]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
+    auto& here = get_map();
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    const auto obstacle = origin + tripoint_rel_ms::east();
+    const auto target = obstacle + tripoint_rel_ms::east();
+    const auto floor = ter_id("t_floor");
+    for (const auto& p : {origin, obstacle, target}) {
+        here.ter_set(p, floor);
+        here.furn_set(p, f_null);
+    }
+    place_player_for_test(origin);
+    here.build_map_cache(origin.z(), true);
+    REQUIRE(here.is_transparent(obstacle));
+    REQUIRE(here.pl_line_of_sight(target, -1));
+
+    const auto check_visibility = [&](bool visible) {
+        here.build_map_cache(origin.z(), true);
+        CHECK(here.is_transparent(obstacle) == visible);
+        CHECK(here.pl_line_of_sight(target, -1) == visible);
+    };
+
+    SECTION("terrain") {
+        REQUIRE(here.ter_set(obstacle, ter_id("t_wall")));
+        check_visibility(false);
+        REQUIRE(here.ter_set(obstacle, floor));
+        check_visibility(true);
+    }
+    SECTION("furniture") {
+        here.furn_set(obstacle, furn_id("f_bookcase"));
+        check_visibility(false);
+        here.furn_set(obstacle, f_null);
+        check_visibility(true);
+    }
+}
+
+/// Only the live map's own buffer may invalidate caches at its loaded coordinates.
+TEST_CASE(
+    "mapbuffer_mutations_only_invalidate_the_attached_live_map", "[integration][map][vision]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& here = get_player_map();
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    const auto obstacle = origin + tripoint_rel_ms::east();
+    const auto floor = ter_id("t_floor");
+    const auto wall = ter_id("t_wall");
+    const auto bookcase = furn_id("f_bookcase");
+    here.ter_set(origin, floor);
+    here.ter_set(obstacle, floor);
+    here.furn_set(obstacle, f_null);
+    place_player_for_test(origin);
+    here.build_map_cache(origin.z());
+
+    const auto& cache = here.get_cache_ref(origin.z());
+    REQUIRE(here.is_transparent(obstacle));
+    REQUIRE_FALSE(cache.transparency_cache_dirty.any());
+    const auto seen_dirty = cache.seen_cache_dirty;
+    const auto lightmap_generation = cache.lm_cpu_cache_generation;
+    const auto abs = map_local_to_abs(here, obstacle);
+    const auto lookup = mapbuffer_lookup_options{.mode = mapbuffer_lookup_mode::resident_only};
+
+    const auto check_isolated_mutations = [&](mapbuffer& buffer) {
+        REQUIRE(add_absolute_test_submap(buffer, project_to<coords::sm>(abs), floor));
+        REQUIRE(buffer.set_ter(abs, wall, lookup));
+        REQUIRE(buffer.set_furn(abs, bookcase, lookup));
+        CHECK(buffer.get_ter(abs, lookup) == wall);
+        CHECK(buffer.get_furn(abs, lookup) == bookcase);
+        CHECK(here.ter(obstacle) == floor);
+        CHECK(here.furn(obstacle) == f_null);
+        CHECK_FALSE(cache.transparency_cache_dirty.any());
+        CHECK(cache.seen_cache_dirty == seen_dirty);
+        CHECK(cache.lm_cpu_cache_generation == lightmap_generation);
+
+        REQUIRE(here.get_mapbuffer().set_ter(abs, wall, lookup));
+        CHECK(cache.transparency_cache_dirty.any());
+        CHECK(cache.lm_cpu_cache_generation != lightmap_generation);
+    };
+
+    SECTION("another dimension at the same coordinates") {
+        const auto dim = dimension_id("mapbuffer_cache_isolation");
+        const auto unload = on_out_of_scope([&] { MAPBUFFER_REGISTRY.unload_dimension(dim); });
+        check_isolated_mutations(MAPBUFFER_REGISTRY.get(dim));
+    }
+    SECTION("an unattached buffer with the same dimension ID") {
+        auto buffer = mapbuffer();
+        buffer.set_dimension_id(here.get_bound_dimension());
+        check_isolated_mutations(buffer);
+    }
+}
+
 TEST_CASE("field_intensity_can_make_a_tile_impassable", "[map][field][movement]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });

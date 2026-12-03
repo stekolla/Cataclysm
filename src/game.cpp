@@ -490,12 +490,18 @@ game::game()
     events().subscribe(&*achievements_tracker_ptr);
     events().subscribe(&*spell_events_ptr);
     world_generator = std::make_unique<worldfactory>();
+    m.get_mapbuffer().set_live_map(&m);
     // do nothing, everything that was in here is moved to init_data() which is called immediately
     // after g = new game; in main.cpp The reason for this move is so that g is not uninitialized
     // when it gets to installing the parts into vehicles.
 }
 
-game::~game() = default;
+game::~game() {
+    if (auto* const buffer = MAPBUFFER_REGISTRY.find(m.get_bound_dimension());
+        buffer && buffer->live_map_ == &m) {
+        buffer->set_live_map(nullptr);
+    }
+}
 
 // Load everything that will not depend on any mods
 void game::load_static_data() {
