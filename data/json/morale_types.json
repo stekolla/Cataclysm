@@ -1,5 +1,11 @@
 [
   {
+    "id": "morale_well_rested",
+    "type": "morale_type",
+    "text": "Well Rested",
+    "permanent": true
+  },
+  {
     "id": "morale_food_good",
     "type": "morale_type",
     "text": "Enjoyed %s"

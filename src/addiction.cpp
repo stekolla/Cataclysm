@@ -3,6 +3,7 @@
 #include "action_time_scale.h"
 #include "calendar.h"
 #include "character.h"
+#include "character_functions.h"
 #include "debug.h"
 #include "enum_conversions.h"
 #include "enums.h"
@@ -79,7 +80,9 @@ void addict_effect(Character& u, addiction& add) {
             u.add_msg_if_player(
                 rng(0, 6) < in ? _("You need some nicotine.") : _("You could use some nicotine."));
             u.add_morale(MORALE_CRAVING_NICOTINE, -15, -3 * in);
-            if (one_in(800 - 50 * in)) { u.mod_fatigue(1); }
+            if (one_in(800 - 50 * in)) {
+                character_funcs::apply_temporary_fatigue(u, -1, 10_minutes);
+            }
             if (current_stim > -5 * in && one_in(400 - 20 * in)) { u.mod_stim(-1); }
             break;
 

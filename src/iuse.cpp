@@ -194,7 +194,6 @@ static const efftype_id effect_haslight("haslight");
 static const efftype_id effect_in_pit("in_pit");
 static const efftype_id effect_infected("infected");
 static const efftype_id effect_jetinjector("jetinjector");
-static const efftype_id effect_lack_sleep("lack_sleep");
 static const efftype_id effect_laserlocked("laserlocked");
 static const efftype_id effect_lying_down("lying_down");
 static const efftype_id effect_melatonin_supplements("melatonin");
@@ -687,7 +686,6 @@ int iuse::meth(player* p, item* it, bool, const tripoint_bub_ms&) {
     if (p->has_amount(itype_apparatus, 1) && p->use_charges_if_avail(itype_fire, 1)) {
         p->add_msg_if_player(m_neutral, _("You smoke your meth."));
         p->add_msg_if_player(m_good, _("The world seems to sharpen."));
-        p->mod_fatigue(-375);
         if (p->has_trait(trait_TOLERANCE)) {
             duration *= 1.2;
         } else {
@@ -701,7 +699,6 @@ int iuse::meth(player* p, item* it, bool, const tripoint_bub_ms&) {
         }
     } else {
         p->add_msg_if_player(_("You snort some crystal meth."));
-        p->mod_fatigue(-300);
     }
     if (!p->has_effect(effect_meth)) { duration += 1_hours; }
     if (duration > 0_turns) {
@@ -762,21 +759,19 @@ int iuse::meditate(player* p, item* it, bool t, const tripoint_bub_ms&) {
 }
 
 int iuse::thorazine(player* p, item* it, bool, const tripoint_bub_ms&) {
-    if (p->has_effect(effect_took_thorazine)) {
-        p->remove_effect(effect_took_thorazine);
-        p->mod_fatigue(15);
-    }
-    p->add_effect(effect_took_thorazine, 12_hours);
-    p->mod_fatigue(5);
+    auto sedation = p->has_effect(effect_took_thorazine) ? 20 : 5;
+    sedation = std::max(sedation, p->get_effect_int(effect_took_thorazine));
+    p->remove_effect(effect_took_thorazine);
     p->remove_effect(effect_hallu);
     p->remove_effect(effect_visuals);
     if (!p->has_effect(effect_dermatik)) { p->remove_effect(effect_formication); }
     if (one_in(50)) { // adverse reaction
         p->add_msg_if_player(m_bad, _("You feel completely exhausted."));
-        p->mod_fatigue(50);
+        sedation = 55;
     } else {
         p->add_msg_if_player(m_warning, _("You feel a bit wobbly."));
     }
+    p->add_effect(effect_took_thorazine, 12_hours, bodypart_str_id::NULL_ID(), sedation);
     return it->type->charges_to_use();
 }
 
@@ -827,8 +822,8 @@ int iuse::inhaler(player* p, item* it, bool, const tripoint_bub_ms&) {
         m_neutral, _("You take a puff from your inhaler."),
         _("<npcname> takes a puff from their inhaler."));
     if (!p->remove_effect(effect_asthma)) {
-        p->mod_fatigue(-3); // if we don't have asthma can be used as stimulant
-        if (one_in(20)) {   // with a small but significant risk of adverse reaction
+        character_funcs::apply_temporary_fatigue(*p, 3, 30_minutes);
+        if (one_in(20)) { // with a small but significant risk of adverse reaction
             p->add_effect(effect_shakes, rng(2_minutes, 5_minutes));
         }
     }
@@ -5045,7 +5040,6 @@ int iuse::stimpack(player* p, item* it, bool, const tripoint_bub_ms&) {
         p->add_effect(effect_stimpack, 25_minutes, bodypart_str_id::NULL_ID(), 2);
         p->mod_painkiller(2);
         p->mod_stim(20);
-        p->mod_fatigue(-100);
         p->set_stamina(p->get_stamina_max());
     }
     return it->type->charges_to_use();
@@ -6360,7 +6354,6 @@ static std::string effects_description_for_creature(
         {effect_crushed,
          ef_con(to_translation(" lies under <color_dark_gray>collapsed debris</color>. "),
                 to_translation("lies"))},
-        {effect_lack_sleep, ef_con(to_translation(" looks <color_dark_gray>very tired</color>. "))},
         {effect_lying_down,
          ef_con(to_translation(" is <color_dark_blue>sleeping</color>. "), to_translation("lies"))},
         {effect_sleep,

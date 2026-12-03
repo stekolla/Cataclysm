@@ -461,7 +461,10 @@ void Character::load(const JsonObject& data) {
     // needs
     data.read("thirst", thirst);
     data.read("fatigue", fatigue);
-    data.read("sleep_deprivation", sleep_deprivation);
+    fatigue = std::clamp(fatigue, 0, max_character_fatigue);
+    sleep_fatigue_recovered = std::max(0, data.get_int("sleep_fatigue_recovered", 0));
+    sleep_comfortable_recovery =
+        std::clamp(data.get_int("sleep_comfortable_recovery", 0), 0, sleep_fatigue_recovered);
     data.read("stored_calories", stored_calories);
     data.read("radiation", radiation);
     data.read("oxygen", oxygen);
@@ -730,7 +733,6 @@ void Character::load(const JsonObject& data) {
     on_stat_change("thirst", thirst);
     on_stat_change("stored_calories", stored_calories);
     on_stat_change("fatigue", fatigue);
-    on_stat_change("sleep_deprivation", sleep_deprivation);
     on_stat_change("pkill", pkill);
     on_stat_change("perceived_pain", get_perceived_pain());
     recalc_sight_limits();
@@ -802,7 +804,10 @@ void Character::store(JsonOut& json) const {
     // needs
     json.member("thirst", thirst);
     json.member("fatigue", fatigue);
-    json.member("sleep_deprivation", sleep_deprivation);
+    if (sleep_fatigue_recovered > 0) {
+        json.member("sleep_fatigue_recovered", sleep_fatigue_recovered);
+        json.member("sleep_comfortable_recovery", sleep_comfortable_recovery);
+    }
     json.member("stored_calories", stored_calories);
     json.member("radiation", radiation);
     json.member("stamina", stamina);
@@ -3450,7 +3455,8 @@ void Creature::load(const JsonObject& jsin) {
             const auto id = efftype_id(key);
             if (!id.is_valid()) {
                 if (key == "hypocalcemia" || key == "anemia" || key == "hypovitA"
-                    || key == "hypovitB" || key == "scurvy" || key == "hypervitaminosis") {
+                    || key == "hypovitB" || key == "scurvy" || key == "hypervitaminosis"
+                    || key == "lack_sleep" || key == "sleep_deprived") {
                     continue;
                 }
                 debugmsg("Invalid effect: %s", id.c_str());

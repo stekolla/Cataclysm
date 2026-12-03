@@ -1033,16 +1033,18 @@ void Character::hardcoded_effects(effect& it) {
             // Set ourselves up for removal
             it.set_duration(0_turns);
         }
-        if (dur == 1_turns && !sleeping) { add_msg_if_player(_("You try to sleep, but can't…")); }
+        if (dur == 1_turns && !sleeping) {
+            add_msg_if_player(_(
+                "You can't fall asleep.  Try a more comfortable spot or wait until you feel tired."));
+        }
     } else if (id == effect_sleep) {
         set_moves(0);
         if (is_avatar()) { inp_mngr.pump_events(); }
 
-        if (has_effect(effect_narcosis) && get_fatigue() <= 25) {
-            set_fatigue(25); // Prevent us from waking up naturally while under anesthesia
-        }
-
-        if (get_fatigue() <= 25 && !has_effect(effect_narcosis) && !is_hibernating()) {
+        const auto naturally_restored =
+            get_fatigue() == 0 && !has_effect(effect_narcosis)
+            && it.get_intensity() < forced_sleep_intensity && !is_hibernating();
+        if (naturally_restored) {
             // Mycus folks upgrade once per night of sleep.
             if (has_trait(trait_THRESH_MYCUS)) { mutate_category(mutation_category_id("MYCUS")); }
 
@@ -1068,15 +1070,7 @@ void Character::hardcoded_effects(effect& it) {
                 std::string dream = dreams::get_random_for_category(highcat, strength);
                 if (!dream.empty() && x_in_y(strength + 5, 10)) { add_msg(dream); }
             }
-            set_fatigue(0);
-            if (get_sleep_deprivation() < sleep_deprivation_levels::harmless) {
-                add_msg_if_player(m_good, _("You feel well rested."));
-            } else {
-                add_msg_if_player(
-                    m_warning,
-                    _("You feel physically rested, but you haven't been able to catch up on your missed sleep yet."));
-            }
-            it.set_duration(0_seconds);
+            add_msg_if_player(m_good, _("You no longer feel tired."));
         }
 
         // TODO: Move this to update_needs when NPCs can mutate
@@ -1209,7 +1203,7 @@ void Character::hardcoded_effects(effect& it) {
 
         // A bit of a hack: check if we are about to wake up for any reason, including regular
         // timing out of sleep
-        if (dur == 1_turns || woke_up) { wake_up(); }
+        if (dur == 1_turns || woke_up || naturally_restored) { wake_up(); }
     } else if (id == effect_alarm_clock) {
         if (in_sleep_state()) {
             const bool asleep = has_effect(effect_sleep);

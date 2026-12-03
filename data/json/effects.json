@@ -744,29 +744,9 @@
   },
   {
     "type": "effect_type",
-    "id": "sleep_deprived",
-    "name": [ "Sleep Deprived" ],
-    "desc": [ "Your sleep debt has been steadily increasing for a while.  You should get some rest." ],
-    "rating": "bad",
-    "permanent": true,
-    "max_intensity": 100,
-    "int_dur_factor": 480,
-    "resist_effects": [ "meth" ],
-    "scaling_mods": {
-      "speed_mod": [ -2, -1 ],
-      "int_mod": [ -0.3, -0.1 ],
-      "per_mod": [ -0.3, -0.1 ],
-      "str_mod": [ -0.2, -0.1 ],
-      "dex_mod": [ -0.2, -0.1 ]
-    },
-    "apply_message": "You feel weary, your body tired from lack of quality sleep.",
-    "remove_message": "You have finally caught up with your lost sleep, and you feel refreshed and awake for a change."
-  },
-  {
-    "type": "effect_type",
     "id": "melatonin",
     "name": [ "Melatonin Supplements" ],
-    "desc": [ "You took some melatonin supplements.  These will help with sleep deprivation." ],
+    "desc": [ "You took melatonin, which helps you recover fatigue while asleep." ],
     "rating": "good",
     "blood_analysis_description": "Melatonin"
   },
@@ -982,6 +962,7 @@
   {
     "type": "effect_type",
     "id": "took_thorazine",
+    "max_intensity": 55,
     "blood_analysis_description": "Antipsychotics"
   },
   {
@@ -1597,7 +1578,7 @@
     "name": [ "High on Meth" ],
     "max_duration": "1 d",
     "morale": "morale_high",
-    "base_mods": { "speed_mod": [ 5 ], "per_mod": [ 1 ], "fatigue_min": [ -10 ], "morale": [ 10 ] },
+    "base_mods": { "speed_mod": [ 5 ], "per_mod": [ 1 ], "morale": [ 10 ] },
     "blood_analysis_description": "Methamphetamines"
   },
   {
@@ -1622,6 +1603,11 @@
     "max_intensity": 8,
     "int_add_val": 1,
     "max_duration": "12 h"
+  },
+  {
+    "type": "effect_type",
+    "id": "cocaine_alertness",
+    "max_intensity": 20
   },
   {
     "type": "effect_type",
@@ -1855,13 +1841,17 @@
   },
   {
     "type": "effect_type",
-    "id": "lack_sleep",
-    "name": [ "Lacking Sleep" ],
-    "desc": [ "You haven't slept in a while, and it shows." ],
-    "apply_message": "You are too physically tired to function well.",
-    "rating": "bad",
-    "miss_messages": [ [ "You don't have energy to fight.", 1 ] ],
-    "base_mods": { "speed_mod": [ -5 ], "str_mod": [ -1 ], "dex_mod": [ -1 ], "int_mod": [ -2 ], "per_mod": [ -2 ] }
+    "id": "temporary_alertness",
+    "name": [ "Temporary alertness" ],
+    "desc": [ "You feel less tired, but still need sleep." ],
+    "max_intensity": 1050
+  },
+  {
+    "type": "effect_type",
+    "id": "temporary_sedation",
+    "name": [ "Temporary drowsiness" ],
+    "desc": [ "You feel drowsier than usual." ],
+    "max_intensity": 1050
   },
   {
     "type": "effect_type",
@@ -1875,7 +1865,18 @@
     "id": "sleep",
     "apply_message": "You fall asleep.",
     "remove_message": "You wake up.",
+    "max_intensity": 2,
     "rating": "neutral"
+  },
+  {
+    "type": "effect_type",
+    "id": "well_rested",
+    "name": [ "Well Rested" ],
+    "desc": [ "A comfortable sleep has improved your mood." ],
+    "rating": "good",
+    "max_duration": "12 h",
+    "morale": "morale_well_rested",
+    "base_mods": { "morale": [ 10 ] }
   },
   {
     "type": "effect_type",

@@ -11,6 +11,7 @@
 #include "catalua_icallback_actor.h"
 #include "catalua_sol.h"
 #include "character.h"
+#include "character_functions.h"
 #include "craft_command.h"
 #include "debug.h"
 #include "enchantments/enchantment.h"
@@ -1003,7 +1004,11 @@ void Character::modify_stimulation(const islot_comestible& comest) {
     }
 }
 
-void Character::modify_fatigue(const islot_comestible& comest) { mod_fatigue(-comest.fatigue_mod); }
+void Character::modify_fatigue(const islot_comestible& comest) {
+    if (comest.fatigue_mod == 0) { return; }
+    const auto duration = std::max(30_minutes, std::abs(comest.stim) * 5_minutes);
+    character_funcs::apply_temporary_fatigue(*this, comest.fatigue_mod, duration);
+}
 
 void Character::modify_radiation(const islot_comestible& comest) { irradiate(comest.radiation); }
 
@@ -1498,7 +1503,18 @@ bool Character::consume_med(item& target) {
         // Assume that parenteral meds don't spoil, so don't apply rot
         modify_health(comest);
         modify_stimulation(comest);
-        modify_fatigue(comest);
+        if (target.typeId() == itype_id("coke") || target.typeId() == itype_id("crack")) {
+            const auto high = efftype_id("cocaine_high");
+            const auto alertness = efftype_id("cocaine_alertness");
+            const auto intensity = std::max(comest.fatigue_mod, get_effect_int(alertness));
+            const auto duration = get_effect_dur(high);
+            remove_effect(alertness);
+            if (duration > 0_turns && intensity > 0) {
+                add_effect(alertness, duration, bodypart_str_id::NULL_ID(), intensity);
+            }
+        } else {
+            modify_fatigue(comest);
+        }
         modify_radiation(comest);
         modify_addiction(comest);
         modify_morale(target);

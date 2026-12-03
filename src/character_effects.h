@@ -24,7 +24,7 @@ int get_kcal_speed_penalty(float kcal_percent);
 int get_thirst_speed_penalty(int thirst);
 
 /** Calculates character's morale cap due to fatigue */
-int calc_morale_fatigue_cap(int fatigue);
+int calc_morale_fatigue_cap(const Character& who);
 
 /** Returns the modifier value used for vomiting effects */
 double vomit_mod(const Character& ch);

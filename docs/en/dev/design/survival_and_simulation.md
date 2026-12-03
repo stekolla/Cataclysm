@@ -315,13 +315,13 @@ A multivitamin or gummy vitamin grants 10 health at most once per 24 game hours.
 
 ## 6. Fatigue, sleep, and rest
 
-**Status:** Adopted design direction. Stamina recovery and morale interactions are established in Sections 7 and 8; numerical modifiers, recovery rates, thresholds, and durations remain open.
+**Status:** Initial fatigue and sleep balance. Stamina recovery integration is separate (Section 7).
 
 ### 6.1 Current context
 
-The inherited system tracks fatigue and sleep deprivation separately. Both accumulate during wakefulness, but stimulants can directly reduce fatigue without resolving accumulated sleep deprivation. Each statistic has its own thresholds and consequences, including overlapping penalties and involuntary sleep.
+Fatigue is the only ongoing sleep requirement. The default rate adds one point per five awake minutes and removes two points per five sleeping minutes before modifiers. At 192 fatigue the survivor is Tired, with no performance penalty. Dead Tired (384) caps focus equilibrium at 80. Exhausted (576) caps it at 40 and reduces action speed by 10%. Actual fatigue of 1,000 forces sleep and caps focus equilibrium at 20.
 
-Comfort currently influences the chance of falling asleep, sleep deprivation recovery, and the quality of rest used by healing calculations. It does not directly accelerate ordinary fatigue recovery. Pain, stimulants, environmental conditions, mutations, and CBMs also influence sleep or recovery. Some restful activities already support healing without requiring sleep.
+Temporary alertness and drowsiness change perceived fatigue, not actual fatigue. After 576 actual fatigue, alertness loses effectiveness until it has no effect at 1,000. Neutral or worse comfort keeps normal sleep recovery. Slightly Comfortable, Comfortable, and Very Comfortable add 10%, 20%, and 30% of baseline recovery, respectively. Active melatonin adds 20% and active Synaptic Regeneration adds 100% of baseline recovery.
 
 ### 6.2 Intended player experience
 
@@ -335,7 +335,7 @@ Distinguish three concepts without introducing three persistent survival meters:
 | ------------ | ---------------------------------------------------------------------------------------------------------------- |
 | Fatigue      | The accumulated need for sleep over extended periods of activity.                                                |
 | Rest quality | How effectively the character recovers during sleep or restful activities, based on conditions and capabilities. |
-| Well Rested  | A proposed temporary benefit following sufficient high-quality sleep.                                            |
+| Well Rested  | A temporary benefit following sufficient comfortable sleep.                                                      |
 
 ### 6.3 Agreed mechanical direction
 
@@ -370,9 +370,7 @@ Preserve healing during appropriate sedentary activities, such as reading, so th
 
 High-quality sleep should remain useful even when the character is uninjured. The preferred direction is a single temporary Well Rested effect following sufficient restorative sleep, with improved stamina recovery and positive morale as its intended benefits. Use existing effect and morale mechanisms rather than introducing an additional resource pool.
 
-A short nap should reduce fatigue without necessarily granting the full benefit. The quality and duration of sleep may influence the strength or duration of the benefit. It should last long enough to reward ordinary sleeping routines rather than encourage repeated naps or buff maintenance. Do not add direct bonuses to strength, damage, accuracy, or other combat attributes merely for sleeping well.
-
-The benefit concept and its stamina recovery and morale roles are adopted. Its numerical balance and duration remain provisional. Preserve the existing morale-to-focus relationship.
+Well Rested grants +10 morale for 12 hours and does not stack. To qualify, wake at 48 actual fatigue or less, recover at least half the fatigue normally accrued in 16 awake hours (96 points by default), and recover at least three quarters of that sleep session's fatigue in Slightly Comfortable or better conditions. Reaching Dead Tired in actual fatigue removes the effect and its morale. A short nap does not automatically qualify.
 
 ### 6.6 Accommodation and character progression
 
@@ -382,18 +380,9 @@ Preserve character differentiation where it supports meaningful playstyles. Exam
 
 These examples describe intended gameplay roles, not a requirement to retain every inherited implementation or introduce new accommodation systems.
 
-### 6.7 Open decisions and dependencies
+### 6.7 Remaining balance work
 
-- Baseline waking and sleeping cadence, fatigue accumulation and recovery rates, and thresholds for severe and extreme exhaustion.
-- Comfort categories and the magnitude of their effects on fatigue recovery and healing.
-- Stimulant duration, fatigue suppression, sedative effects, and melatonin recovery benefits; adapt existing drug effects, addiction, and withdrawal as established in Section 10.
-- Final stamina recovery modifiers (see Section 7), and the magnitude and duration of restorative sleep benefits.
-- Magnitude and duration of restorative sleep morale benefits, using the existing morale and focus systems (see Section 8).
-- Healing and disease recovery balance across general health, treatment, rest, mutations, and CBMs.
-- Sleep initiation, interruptions, and player-facing information; preserve existing pain and environmental exposure interactions as established in Sections 9 and 11.
-- Adaptation of inherited traits, CBMs, NPC handling, effects, item data, and tests that depend on sleep deprivation or direct stimulant-driven fatigue reduction.
-
-Do not treat current fatigue thresholds, comfort modifiers, or illustrative benefit values as final balance targets. The design should be verified against the cadence of ordinary Survivor gameplay.
+Apply the fatigue bands and Well Rested to stamina recovery as specified in Section 7. Check the initial values against ordinary play before changing them, including the trade-offs among stimulants, safe shelter, and longer expeditions.
 
 ## 7. Stamina and physical exertion
 

@@ -114,6 +114,8 @@ int rate_sleep_spot(const Character& who, const tripoint_bub_ms& p);
 /** Checked each turn during "lying_down", returns true if the avatar falls asleep */
 bool roll_can_sleep(Character& who);
 
+void apply_temporary_fatigue(Character& who, int alertness, time_duration duration);
+
 /** Check whether character has an active bionic capable of interfacing with power armor. */
 bool can_interface_armor(const Character& who);
 

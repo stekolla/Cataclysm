@@ -436,10 +436,11 @@ int rate_sleep_spot(const Character& who, const tripoint_bub_ms& p) {
         sleepy += 10; // comfy water!
     }
 
-    if (who.get_fatigue() < fatigue_levels::tired + 1) {
-        sleepy -= ((fatigue_levels::tired + 1 - who.get_fatigue()) / 4);
+    const auto fatigue = who.get_effective_fatigue();
+    if (fatigue < fatigue_levels::tired) {
+        sleepy -= (fatigue_levels::tired - fatigue) / 4;
     } else {
-        sleepy += ((who.get_fatigue() - fatigue_levels::tired + 1) / 16);
+        sleepy += (fatigue - fatigue_levels::tired) / 16;
     }
 
     if (current_stim > 0 || !who.has_trait(trait_INSOMNIA)) {
@@ -451,6 +452,17 @@ int rate_sleep_spot(const Character& who, const tripoint_bub_ms& p) {
 
     sleepy += who.bonus_from_enchantments(sleepy, ench_val_SLEEPY);
     return sleepy;
+}
+
+void apply_temporary_fatigue(Character& who, int alertness, time_duration duration) {
+    if (alertness == 0) { return; }
+    const auto id = efftype_id(alertness > 0 ? "temporary_alertness" : "temporary_sedation");
+    const auto intensity = std::abs(
+        std::clamp(alertness, -max_character_fatigue, max_character_fatigue));
+    if (who.get_effect_int(id) <= intensity) {
+        who.remove_effect(id);
+        who.add_effect(id, duration, bodypart_str_id::NULL_ID(), intensity);
+    }
 }
 
 bool roll_can_sleep(Character& who) {

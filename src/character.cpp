@@ -131,6 +131,7 @@
 #include <ostream>
 #include <ranges>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 using character_funcs::base_comfort_value;
@@ -195,7 +196,13 @@ static const efftype_id effect_hot_speed("hot_speed");
 static const efftype_id effect_in_pit("in_pit");
 static const efftype_id effect_infected("infected");
 static const efftype_id effect_jetinjector("jetinjector");
-static const efftype_id effect_lack_sleep("lack_sleep");
+static const efftype_id effect_temporary_alertness("temporary_alertness");
+static const efftype_id effect_temporary_sedation("temporary_sedation");
+static const efftype_id effect_stimpack("stimpack");
+static const efftype_id effect_took_thorazine("took_thorazine");
+static const efftype_id effect_cocaine_high("cocaine_high");
+static const efftype_id effect_cocaine_alertness("cocaine_alertness");
+static const efftype_id effect_well_rested("well_rested");
 static const efftype_id effect_lightsnare("lightsnare");
 static const efftype_id effect_lying_down("lying_down");
 static const efftype_id effect_melatonin_supplements("melatonin");
@@ -488,7 +495,6 @@ Character::Character()
     healthy = 0;
     thirst = 0;
     fatigue = 0;
-    sleep_deprivation = 0;
     set_rad(0);
     tank_plut = 0;
     reactor_plut = 0;
@@ -647,7 +653,8 @@ void Character::move_operator_common(Character&& source) noexcept {
     stamina = source.stamina;
 
     fatigue = source.fatigue;
-    sleep_deprivation = source.sleep_deprivation;
+    sleep_fatigue_recovered = source.sleep_fatigue_recovered;
+    sleep_comfortable_recovery = source.sleep_comfortable_recovery;
     check_encumbrance = source.check_encumbrance;
 
     stim = source.stim;
@@ -4618,18 +4625,27 @@ std::pair<std::string, nc_color> Character::get_hunger_description() const {
 }
 
 std::pair<std::string, nc_color> Character::get_fatigue_description() const {
-    int fatigue = get_fatigue();
+    const auto perceived = get_effective_fatigue();
     std::string fatigue_string;
     nc_color fatigue_color = c_white;
-    if (fatigue > fatigue_levels::exhausted) {
+    if (get_fatigue() >= fatigue_levels::massive) { return {_("Extreme Exhaustion"), c_red}; }
+    if (perceived >= fatigue_levels::exhausted) {
         fatigue_color = c_red;
         fatigue_string = _("Exhausted");
-    } else if (fatigue > fatigue_levels::dead_tired) {
+    } else if (perceived >= fatigue_levels::dead_tired) {
         fatigue_color = c_light_red;
         fatigue_string = _("Dead Tired");
-    } else if (fatigue > fatigue_levels::tired) {
+    } else if (perceived >= fatigue_levels::tired) {
         fatigue_color = c_yellow;
         fatigue_string = _("Tired");
+    }
+    if (perceived != get_fatigue()) {
+        const auto temporary =
+            perceived < get_fatigue() ? _("Temporarily alert") : _("Temporarily drowsy");
+        fatigue_string =
+            fatigue_string.empty()
+                ? temporary
+                : string_format(_("%s (%s)"), fatigue_string, temporary);
     }
     return std::make_pair(fatigue_string, fatigue_color);
 }
@@ -4646,28 +4662,33 @@ void Character::set_thirst(int nthirst) {
     }
 }
 
-void Character::mod_fatigue(int nfatigue) { set_fatigue(fatigue + nfatigue); }
-
-void Character::mod_sleep_deprivation(int nsleep_deprivation) {
-    set_sleep_deprivation(sleep_deprivation + nsleep_deprivation);
+void Character::mod_fatigue(int nfatigue) {
+    set_fatigue(fatigue + std::clamp(nfatigue, -fatigue, max_character_fatigue - fatigue));
 }
 
 void Character::set_fatigue(int nfatigue) {
-    nfatigue = std::max(nfatigue, 0);
+    nfatigue = std::clamp(nfatigue, 0, max_character_fatigue);
     if (fatigue != nfatigue) {
         fatigue = nfatigue;
+        if (fatigue >= fatigue_levels::dead_tired) { remove_effect(effect_well_rested); }
         on_stat_change("fatigue", fatigue);
     }
 }
 
-void Character::set_sleep_deprivation(int nsleep_deprivation) {
-    sleep_deprivation = std::
-        min(static_cast<int>(sleep_deprivation_levels::massive), std::max(0, nsleep_deprivation));
-}
-
 int Character::get_fatigue() const { return fatigue; }
 
-int Character::get_sleep_deprivation() const { return sleep_deprivation; }
+int Character::get_effective_fatigue() const {
+    const auto exhausted = static_cast<int>(fatigue_levels::exhausted);
+    const auto extreme = static_cast<int>(fatigue_levels::massive);
+    const auto alertness = std::max(
+        {get_effect_int(effect_temporary_alertness), has_effect(effect_meth) ? 90 : 0,
+         get_effect_int(effect_stimpack) == 2 ? 100 : 0,
+         has_effect(effect_cocaine_high) ? get_effect_int(effect_cocaine_alertness) : 0});
+    const auto sedation =
+        std::max(get_effect_int(effect_temporary_sedation), get_effect_int(effect_took_thorazine));
+    const auto attenuation = std::clamp(extreme - fatigue, 0, extreme - exhausted);
+    return std::max(0, fatigue - alertness * attenuation / (extreme - exhausted) + sedation);
+}
 
 std::pair<std::string, nc_color> Character::get_pain_description() const {
     const std::pair<std::string, nc_color> pain = Creature::get_pain_description();
@@ -4923,7 +4944,17 @@ void Character::update_metabolism(const time_duration& duration) {
     if (mycus || mouse) { set_thirst(0); }
 }
 
+static void check_fatigue_collapse(Character& who) {
+    if (!who.is_npc() && !who.has_effect(effect_sleep)
+        && who.get_fatigue() >= fatigue_levels::massive) {
+        who.add_msg_if_player(m_bad, _("You collapse from exhaustion."));
+        ::get_event_bus().send<event_type::falls_asleep_from_exhaustion>(who.getID());
+        who.fall_asleep();
+    }
+}
+
 void Character::update_needs(int rate_multiplier) {
+    check_fatigue_collapse(*this);
     const int current_stim = get_stim();
     // Hunger, thirst, & fatigue up every 5 minutes
     effect& sleep = get_effect(effect_sleep);
@@ -4935,66 +4966,42 @@ void Character::update_needs(int rate_multiplier) {
 
     needs_rates rates = calc_needs_rates();
 
-    const bool wasnt_fatigued = get_fatigue() <= fatigue_levels::dead_tired;
-    // Don't increase fatigue if sleeping or trying to sleep or if we're at the cap.
-    if (get_fatigue() < 1050 && !asleep && !debug_ls) {
-        if (rates.fatigue > 0.0f) {
-            int fatigue_roll = roll_remainder(rates.fatigue * rate_multiplier);
-            mod_fatigue(fatigue_roll);
-
-            // Synaptic regen bionic stops SD while awake and boosts it while sleeping
-            if (!has_active_bionic(bio_synaptic_regen)) {
-                // fatigue_roll should be around 1 - so the counter increases by 1 every minute on
-                // average, but characters who need less sleep will also get less sleep deprived,
-                // and vice-versa.
-
-                // Note: Since needs are updated in 5-minute increments, we have to multiply the
-                // roll again by
-                // 5. If rate_multiplier is > 1, fatigue_roll will be higher and this will work out.
-                mod_sleep_deprivation(fatigue_roll * 5);
-            }
-
-            if (is_npc() && get_fatigue() > fatigue_levels::tired) {
-                set_fatigue(static_cast<int>(fatigue_levels::tired));
-            }
-            if (is_npc()) { set_sleep_deprivation(0); }
+    const bool wasnt_fatigued = get_effective_fatigue() < fatigue_levels::dead_tired;
+    if (!asleep && !debug_ls) {
+        if (get_fatigue() < max_character_fatigue && rates.fatigue > 0.0f) {
+            mod_fatigue(roll_remainder(rates.fatigue * rate_multiplier));
         }
+        if (is_npc() && get_fatigue() > fatigue_levels::tired) {
+            set_fatigue(static_cast<int>(fatigue_levels::tired));
+        }
+        check_fatigue_collapse(*this);
     } else if (asleep && rates.recovery > 0.0f) {
-        int recovered = roll_remainder(rates.recovery * rate_multiplier);
-        // Hibernation prevents waking up until you're hungry or thirsty
-        if (get_fatigue() - recovered < -20 && !is_hibernating()) {
-            // Should be wake up, but that could prevent some retroactive regeneration
-            sleep.set_duration(1_turns);
-            mod_fatigue(-25);
-        } else {
-            if (has_effect(effect_recently_coughed)) { recovered *= .5; }
-            mod_fatigue(-recovered);
-
-            float rest_modifier = 1.0f;
-            // Bionic doubles the base regen
-            if (has_active_bionic(bio_synaptic_regen)) { rest_modifier += 1.0f; }
-            if (has_effect(effect_melatonin_supplements)) { rest_modifier += 0.2f; }
-
-            const character_funcs::comfort_level comfort =
-                character_funcs::base_comfort_value(*this, bub_pos()).level;
-
-            // Best possible bed increases recovery by 30% of base
-            if (comfort >= character_funcs::comfort_level::very_comfortable) {
-                rest_modifier += 0.3f;
-            } else if (comfort >= character_funcs::comfort_level::comfortable) {
-                rest_modifier += 0.2f;
-            } else if (comfort >= character_funcs::comfort_level::slightly_comfortable) {
-                rest_modifier += 0.1f;
+        using character_funcs::comfort_level;
+        const auto comfort = character_funcs::base_comfort_value(*this, bub_pos()).level;
+        auto multiplier = 1.0f;
+        if (comfort >= comfort_level::very_comfortable) {
+            multiplier += 0.3f;
+        } else if (comfort >= comfort_level::comfortable) {
+            multiplier += 0.2f;
+        } else if (comfort >= comfort_level::slightly_comfortable) {
+            multiplier += 0.1f;
+        }
+        if (has_effect(effect_melatonin_supplements)) { multiplier += 0.2f; }
+        if (has_active_bionic(bio_synaptic_regen)) { multiplier += 1.0f; }
+        if (has_effect(effect_recently_coughed)) { multiplier *= 0.5f; }
+        const auto recovered =
+            std::min(get_fatigue(), roll_remainder(rates.recovery * rate_multiplier * multiplier));
+        mod_fatigue(-recovered);
+        if (sleep.get_intensity() < forced_sleep_intensity && !has_effect(effect_narcosis)
+            && !is_hibernating()) {
+            sleep_fatigue_recovered += recovered;
+            if (comfort >= comfort_level::slightly_comfortable) {
+                sleep_comfortable_recovery += recovered;
             }
-
-            // 6 hours of sleep per day will let you avoid deprivation
-            // 4 hours if on great bed plus melatonin
-            // Math: 5 (fatigue to minutes), 3 (1:3 sleep to waking),
-            // 2 (legacy sleep non-linearity thing)
-            mod_sleep_deprivation(-rest_modifier * (recovered * 3.0f * 5.0f / 2.0f));
         }
     }
-    if (is_player() && wasnt_fatigued && get_fatigue() > fatigue_levels::dead_tired && !lying) {
+    if (is_player() && wasnt_fatigued && get_effective_fatigue() >= fatigue_levels::dead_tired
+        && !lying) {
         if (!activity) {
             add_msg_if_player(m_warning, _("You're feeling tired.  %s to lie down for sleep."),
                               press_x(ACTION_SLEEP));
@@ -5178,108 +5185,10 @@ void Character::check_needs_extremes() {
         }
     }
 
-    // Check if we're falling asleep, unless we're sleeping
-    if (get_fatigue() >= fatigue_levels::exhausted + 25 && !in_sleep_state()) {
-        if (get_fatigue() >= fatigue_levels::massive) {
-            add_msg_if_player(m_bad, _("Survivor sleep now."));
-            ::get_event_bus().send<event_type::falls_asleep_from_exhaustion>(getID());
-            mod_fatigue(-10);
-            fall_asleep();
-        } else if (get_fatigue() >= 800 && action_time_scale::once_every_this_tick(30_minutes)) {
-            add_msg_if_player(m_warning, _("Anywhere would be a good place to sleep…"));
-        } else if (action_time_scale::once_every_this_tick(30_minutes)) {
-            add_msg_if_player(m_warning, _("You feel like you haven't slept in days."));
-        }
-    }
-
-    // Even if we're not Exhausted, we really should be feeling lack/sleep earlier
-    // Penalties start at Dead Tired and go from there
-    if (get_fatigue() >= fatigue_levels::dead_tired && !in_sleep_state()) {
-        if (get_fatigue() >= 700) {
-            if (action_time_scale::once_every_this_tick(30_minutes)) {
-                add_msg_if_player(m_warning, _("You're too physically tired to stop yawning."));
-                add_effect(effect_lack_sleep, 30_minutes + 1_turns);
-            }
-            /** @EFFECT_INT slightly decreases occurrence of short naps when dead tired */
-            if (one_in(50 + int_cur)) { fall_asleep(30_seconds); }
-        } else if (get_fatigue() >= fatigue_levels::exhausted) {
-            if (action_time_scale::once_every_this_tick(30_minutes)) {
-                add_msg_if_player(m_warning, _("How much longer until bedtime?"));
-                add_effect(effect_lack_sleep, 30_minutes + 1_turns);
-            }
-            /** @EFFECT_INT slightly decreases occurrence of short naps when exhausted */
-            if (one_in(100 + int_cur)) { fall_asleep(30_seconds); }
-        } else if (get_fatigue() >= fatigue_levels::dead_tired
-                   && action_time_scale::once_every_this_tick(30_minutes)) {
-            add_msg_if_player(m_warning, _("*yawn* You should really get some sleep."));
-            add_effect(effect_lack_sleep, 30_minutes + 1_turns);
-        }
-    }
-
-    // Sleep deprivation kicks in if lack of sleep is avoided with stimulants or otherwise for long
-    // periods of time
-    int sleep_deprivation = get_sleep_deprivation();
-    float sleep_deprivation_pct =
-        sleep_deprivation / static_cast<float>(sleep_deprivation_levels::massive);
-
-    if (sleep_deprivation >= sleep_deprivation_levels::harmless && !in_sleep_state()
-        && action_time_scale::once_every_this_tick(60_minutes)
-        && (!has_effect(effect_meth) || sleep_deprivation >= sleep_deprivation_levels::massive)) {
-        if (sleep_deprivation < sleep_deprivation_levels::minor) {
-            add_msg_if_player(
-                m_warning, _("Your mind feels tired.  It's been a while since you've slept well."));
-            mod_fatigue(1);
-        } else if (sleep_deprivation < sleep_deprivation_levels::serious) {
-            add_msg_if_player(
-                m_bad,
-                _("Your mind feels foggy from lack of good sleep, and your eyes keep trying to close against your will."));
-            mod_fatigue(5);
-
-        } else if (sleep_deprivation < sleep_deprivation_levels::major) {
-            add_msg_if_player(
-                m_bad,
-                _("Your mind feels weary, and you dread every wakeful minute that passes.  You crave sleep, and feel like you're about to collapse."));
-            mod_fatigue(10);
-
-        } else if (sleep_deprivation < sleep_deprivation_levels::massive) {
-            add_msg_if_player(
-                m_bad,
-                _("You haven't slept decently for so long that your whole body is screaming for mercy.  It's a miracle that you're still awake, but it just feels like a curse now."));
-            mod_fatigue(40);
-        }
-        // else you pass out for 20 hours, guaranteed
-
-        // Microsleeps are slightly worse if you're sleep deprived, but not by much. (chance: 1 in
-        // (75 + per_cur) at minor sleep deprivation) Note: these can coexist with fatigue-related
-        // microsleeps
-        /** @EFFECT_PER slightly decreases occurrence of short naps when sleep deprived */
-        if (one_in(static_cast<int>((1.0f - sleep_deprivation_pct) * 75 + get_per()))) {
-            fall_asleep(30_seconds);
-        }
-
-
-        if (sleep_deprivation >= sleep_deprivation_levels::massive
-            || ((action_time_scale::once_every_this_tick(10_minutes)
-                 && sleep_deprivation >= sleep_deprivation_levels::major &&
-                 /** @EFFECT_PER slightly increases resilience against passing out from sleep
-                    deprivation */
-                 one_in(static_cast<int>((1.0f - sleep_deprivation_pct) * 100) + get_per())))) {
-            add_msg_player_or_npc(
-                m_bad,
-                _("Your body collapses due to sleep deprivation, your neglected fatigue rushing back all at once, and you pass out on the spot."),
-                _("<npcname> collapses to the ground from exhaustion."));
-            if (get_fatigue() < fatigue_levels::exhausted) {
-                set_fatigue(static_cast<int>(fatigue_levels::exhausted));
-            }
-
-            if (sleep_deprivation >= sleep_deprivation_levels::major) {
-                fall_asleep(20_hours);
-            } else if (sleep_deprivation >= sleep_deprivation_levels::serious) {
-                fall_asleep(16_hours);
-            } else {
-                fall_asleep(12_hours);
-            }
-        }
+    if (!in_sleep_state() && get_fatigue() < fatigue_levels::massive
+        && get_effective_fatigue() >= fatigue_levels::exhausted
+        && action_time_scale::once_every_this_tick(30_minutes)) {
+        add_msg_if_player(m_warning, _("You are exhausted.  Find somewhere to sleep."));
     }
 }
 
@@ -7902,6 +7811,16 @@ void Character::cough(bool harmful, int loudness) {
 }
 
 void Character::wake_up() {
+    const auto recovered = std::exchange(sleep_fatigue_recovered, 0);
+    const auto comfortable = std::exchange(sleep_comfortable_recovery, 0);
+    if (has_effect(effect_sleep) && recovered > 0 && get_fatigue() <= 48
+        && comfortable * 4 >= recovered * 3 && recovered >= calc_needs_rates().fatigue * 96.0f) {
+        if (sleep_reward == sleep_reward_state::idle) {
+            grant_well_rested();
+        } else {
+            sleep_reward = sleep_reward_state::pending;
+        }
+    }
     remove_effect(effect_slept_through_alarm);
     remove_effect(effect_lying_down);
     remove_effect(effect_alarm_clock);
@@ -7913,6 +7832,12 @@ void Character::wake_up() {
         recalc_sight_limits();
         cata::run_hooks("on_character_wake_up", [&, this](auto& params) { params["char"] = this; });
     }
+}
+
+void Character::grant_well_rested() {
+    if (get_fatigue() >= fatigue_levels::dead_tired) { return; }
+    remove_effect(effect_well_rested);
+    add_effect(effect_well_rested, 12_hours);
 }
 
 int Character::get_shout_volume() const {
@@ -9624,17 +9549,22 @@ void Character::fall_asleep() {
             }
 
             add_msg_if_player(_("You enter hibernation."));
-            fall_asleep(7_days);
+            begin_sleep(7_days, 1);
+            return;
         } else {
             add_msg_if_player(
                 m_bad, _("You need to be nearly full of food and water to enter hibernation."));
         }
     }
 
-    fall_asleep(10_hours); // default max sleep time.
+    begin_sleep(10_hours, 1);
 }
 
 void Character::fall_asleep(const time_duration& duration) {
+    begin_sleep(duration, forced_sleep_intensity);
+}
+
+void Character::begin_sleep(const time_duration& duration, int intensity) {
     if (activity) {
         if (activity->id() == ACT_TRY_SLEEP) {
             activity->set_to_null();
@@ -9642,7 +9572,7 @@ void Character::fall_asleep(const time_duration& duration) {
             cancel_activity();
         }
     }
-    add_effect(effect_sleep, duration);
+    add_effect(effect_sleep, duration, bodypart_str_id::NULL_ID(), intensity);
 }
 
 bool Character::in_sleep_state() const {
@@ -10351,6 +10281,9 @@ void Character::on_effect_int_change(
     if (effect_type == effect_adrenaline) {
         // Note that calling this does no harm if it wasn't changed.
         on_stat_change("perceived_pain", get_perceived_pain());
+    }
+    if (effect_type == effect_cocaine_high && intensity == 0) {
+        remove_effect(effect_cocaine_alertness);
     }
 
     morale->on_effect_int_change(effect_type, intensity, bp);

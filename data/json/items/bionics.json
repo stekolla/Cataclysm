@@ -1397,7 +1397,7 @@
     "type": "BIONIC_ITEM",
     "price_postapoc": "680 USD",
     "name": { "str": "Synaptic Regeneration System CBM" },
-    "description": "An electromagnetic stimulator has been surgically implanted on the back of your head and along your spine, continually draining power.  As long as it's active, you won't become sleep deprived; and if you're sleep deprived already, it will boost the rate of recovery.",
+    "description": "An electromagnetic stimulator implanted along your spine and the back of your head doubles fatigue recovery during sleep while active.  It draws power even while you are awake.",
     "price": "19500 USD",
     "difficulty": 8
   },

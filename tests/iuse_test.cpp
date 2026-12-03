@@ -901,24 +901,33 @@ TEST_CASE("caffeine and atomic caffeine", "[iuse][caff][atomic_caff]") {
     // Thirsty
     dummy.set_thirst(100);
 
-    SECTION("coffee reduces fatigue") {
+    SECTION("coffee gives temporary alertness without changing fatigue") {
 
         detached_ptr<item> det =
             item::spawn("coffee", calendar::start_of_cataclysm, item::default_charges_tag{});
         item& coffee = *det;
         dummy.i_add(std::move(det));
         dummy.consume_item(item::spawn(coffee));
-        CHECK(dummy.get_fatigue() == fatigue_before - coffee.get_comestible()->fatigue_mod);
+        CHECK(dummy.get_fatigue() == fatigue_before);
+        CHECK(dummy.get_effective_fatigue() == fatigue_before - 36);
+        const auto alertness = efftype_id("temporary_alertness");
+        CHECK(dummy.get_effect_dur(alertness) == 1_hours);
+        dummy.consume_item(item::spawn(coffee));
+        CHECK(dummy.get_effective_fatigue() == fatigue_before - 36);
+        CHECK(dummy.get_effect_dur(alertness) == 1_hours);
+        dummy.remove_effect(alertness);
+        CHECK(dummy.get_effective_fatigue() == fatigue_before);
     }
 
-    SECTION("atomic caffeine greatly reduces fatigue") {
+    SECTION("atomic caffeine grants stronger temporary alertness") {
 
         detached_ptr<item> det =
             item::spawn("atomic_coffee", calendar::start_of_cataclysm, item::default_charges_tag{});
         item& atomic_coffee = *det;
         dummy.i_add(std::move(det));
         dummy.consume_item(item::spawn(atomic_coffee));
-        CHECK(dummy.get_fatigue() == fatigue_before - atomic_coffee.get_comestible()->fatigue_mod);
+        CHECK(dummy.get_fatigue() == fatigue_before);
+        CHECK(dummy.get_effective_fatigue() == fatigue_before - 90);
         CHECK(dummy.get_stim() == atomic_coffee.get_comestible()->stim);
     }
 }

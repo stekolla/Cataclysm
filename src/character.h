@@ -144,7 +144,9 @@ template <> struct enum_traits<character_movemode> {
     static constexpr auto last = character_movemode::CMM_COUNT;
 };
 
-enum class fatigue_levels : int { tired = 191, dead_tired = 383, exhausted = 575, massive = 1000 };
+enum class fatigue_levels : int { tired = 192, dead_tired = 384, exhausted = 576, massive = 1000 };
+
+constexpr int max_character_fatigue = 1050;
 
 DEFINE_INTEGER_OPERATORS(fatigue_levels)
 
@@ -153,18 +155,6 @@ const std::unordered_map<std::string, fatigue_levels> fatigue_level_strs = {
      {"DEAD_TIRED", fatigue_levels::dead_tired},
      {"EXHAUSTED", fatigue_levels::exhausted},
      {"MASSIVE_FATIGUE", fatigue_levels::massive}}};
-
-// Sleep deprivation is defined in minutes, and although most calculations scale linearly,
-// maluses are bestowed only upon reaching the tiers defined below.
-enum class sleep_deprivation_levels : int {
-    harmless = 2 * 24 * 60,
-    minor = 3 * 24 * 60,
-    serious = 4 * 24 * 60,
-    major = 5 * 24 * 60,
-    massive = 6 * 24 * 60
-};
-
-DEFINE_INTEGER_OPERATORS(sleep_deprivation_levels)
 
 enum class thirst_levels : int {
     turgid = INT_MIN,
@@ -393,7 +383,7 @@ public:
     std::pair<std::string, nc_color> get_hunger_description() const;
     std::pair<std::string, nc_color> get_fatigue_description() const;
     int get_fatigue() const;
-    int get_sleep_deprivation() const;
+    int get_effective_fatigue() const;
 
     std::pair<std::string, nc_color> get_pain_description() const override;
 
@@ -402,13 +392,11 @@ public:
     virtual void mod_stored_nutr(int nnutr);
     virtual void mod_thirst(int nthirst);
     virtual void mod_fatigue(int nfatigue);
-    virtual void mod_sleep_deprivation(int nsleep_deprivation);
 
     /** Setters for need values exclusive to characters */
     virtual void set_stored_kcal(int kcal);
     virtual void set_thirst(int nthirst);
     virtual void set_fatigue(int nfatigue);
-    virtual void set_sleep_deprivation(int nsleep_deprivation);
 
     void mod_stat(const std::string& stat, float modifier) override;
 
@@ -2057,6 +2045,7 @@ public:
     /** Adds "sleep" to the player */
     void fall_asleep();
     void fall_asleep(const time_duration& duration);
+    static constexpr int forced_sleep_intensity = 2;
     /** Checks to see if the player is using floor items to keep warm, and return the name of one
      * such item if so */
     std::string is_snuggling() const;
@@ -2497,7 +2486,6 @@ private:
     void suffer_from_bad_bionics();
     void suffer_from_artifacts();
     void suffer_from_stimulants(int current_stim);
-    void suffer_without_sleep(int sleep_deprivation);
     /**
      * Check whether the other creature is in range and can be seen by this creature.
      * @param critter Creature to check for visibility
@@ -2520,7 +2508,12 @@ private:
     int stamina = 0;
 
     int fatigue = 0;
-    int sleep_deprivation = 0;
+    int sleep_fatigue_recovered = 0;
+    int sleep_comfortable_recovery = 0;
+    enum class sleep_reward_state { idle, processing_effects, pending };
+    sleep_reward_state sleep_reward = sleep_reward_state::idle;
+    void begin_sleep(const time_duration& duration, int intensity);
+    void grant_well_rested();
     bool check_encumbrance = true;
 
     int stim = 0;

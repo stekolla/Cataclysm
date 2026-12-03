@@ -962,9 +962,7 @@ void character_edit_menu(Character& c) {
             smenu.addentry(0, true, 's', "%s: %d", _("Stored kCal"), p.get_stored_kcal());
             smenu.addentry(1, true, 't', "%s: %d", _("Thirst"), p.get_thirst());
             smenu.addentry(2, true, 'f', "%s: %d", _("Fatigue"), p.get_fatigue());
-            smenu.addentry(
-                3, true, 'd', "%s: %d", _("Sleep Deprivation"), p.get_sleep_deprivation());
-            smenu.addentry(4, true, 'a', _("Reset all basic needs"));
+            smenu.addentry(3, true, 'a', _("Reset all basic needs"));
 
             const auto& vits = vitamin::all();
             for (const auto& v : vits) {
@@ -994,15 +992,8 @@ void character_edit_menu(Character& c) {
                     break;
 
                 case 3:
-                    if (query_int(value, _("Set sleep deprivation to?  Currently: %d"),
-                                  p.get_sleep_deprivation())) {
-                        p.set_sleep_deprivation(value);
-                    }
-                    break;
-                case 4:
                     p.set_thirst(0);
                     p.set_fatigue(0);
-                    p.set_sleep_deprivation(0);
                     p.set_stored_kcal(p.max_stored_kcal());
                     break;
                 default:

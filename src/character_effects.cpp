@@ -100,14 +100,13 @@ int get_thirst_speed_penalty(int thirst) {
     return static_cast<int>(multi_lerp(thirst_thresholds, thirst));
 }
 
-int calc_morale_fatigue_cap(int fatigue) {
-    if (fatigue >= fatigue_levels::massive) {
+int calc_morale_fatigue_cap(const Character& who) {
+    const auto fatigue = who.get_effective_fatigue();
+    if (who.get_fatigue() >= fatigue_levels::massive) {
         return 20;
     } else if (fatigue >= fatigue_levels::exhausted) {
         return 40;
     } else if (fatigue >= fatigue_levels::dead_tired) {
-        return 60;
-    } else if (fatigue >= fatigue_levels::tired) {
         return 80;
     }
     return 0;
@@ -159,9 +158,8 @@ int calc_focus_equilibrium(const Character& who) {
     if (!who.has_trait(trait_CENOBITE)) { eff_morale = eff_morale - who.get_perceived_pain(); }
 
     // as baseline morale is 100, calc_fatigue_cap() has to -100 to apply accurate penalties.
-    if (calc_morale_fatigue_cap(who.get_fatigue()) != 0
-        && eff_morale > calc_morale_fatigue_cap(who.get_fatigue()) - 100) {
-        eff_morale = calc_morale_fatigue_cap(who.get_fatigue()) - 100;
+    if (const auto cap = calc_morale_fatigue_cap(who); cap != 0) {
+        eff_morale = std::min(eff_morale, cap - 100);
     }
 
     if (eff_morale < -99) {

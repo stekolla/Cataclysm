@@ -2953,7 +2953,7 @@ static void CheckMessages() {
                 }
 
                 // Check if we're dead tired - if so, add sleep
-                if (::get_avatar().get_fatigue() > fatigue_levels::dead_tired) {
+                if (::get_avatar().get_effective_fatigue() >= fatigue_levels::dead_tired) {
                     actions.insert(ACTION_SLEEP);
                 }
 

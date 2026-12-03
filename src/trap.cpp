@@ -28,7 +28,6 @@
 
 static const skill_id skill_traps("traps");
 
-static const efftype_id effect_lack_sleep("lack_sleep");
 static const efftype_id dashing_effect("dashing");
 
 static const trait_id trait_PROF_PD_DET("PROF_PD_DET");
@@ -198,8 +197,6 @@ bool trap::detect_trap(const tripoint_bub_ms& pos, const Character& p) const {
                p.get_skill_level(skill_traps) * 2 +
                // ...luck, might be good, might be bad...
                rng(-4, 4) -
-               // ...malus if we are tired...
-               (p.has_effect(effect_lack_sleep) ? rng(1, 5) : 0) -
                // ...malus farther we are from trap...
                rl_dist(p.bub_pos(), pos) +
                // Police are trained to notice Something Wrong.

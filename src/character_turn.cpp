@@ -101,7 +101,6 @@ static const efftype_id effect_onfire("onfire");
 static const efftype_id effect_paincysts("paincysts");
 static const efftype_id effect_pkill("pkill");
 static const efftype_id effect_sad("sad");
-static const efftype_id effect_sleep_deprived("sleep_deprived");
 static const efftype_id effect_sleep("sleep");
 static const efftype_id effect_stim_overdose("stim_overdose");
 static const efftype_id effect_stim("stim");
@@ -214,6 +213,10 @@ void Character::recalc_speed_bonus() {
         double ench_bonus =
             enchantment_cache->calc_bonus(enchantment_value_id("SPEED"), get_speed());
         mod_speed_bonus(ench_bonus);
+    }
+    if (get_effective_fatigue() >= fatigue_levels::exhausted
+        && get_fatigue() < fatigue_levels::massive) {
+        mod_speed_mult(-0.1f * (1.0f + get_speed_mult()));
     }
 }
 
@@ -495,17 +498,6 @@ void Character::process_one_effect(effect& it, bool is_new) {
         }
     }
 
-    // Handle sleep debt
-    val = get_effect("SLEEPDEBT", reduced);
-    if (val != 0) {
-        mod = 1;
-        if (is_new || it.activated(calendar::turn, "SLEEPDEBT", val, reduced, mod)) {
-            mod_sleep_deprivation(bound_mod_to_vals(
-                get_sleep_deprivation(), val, it.get_max_val("SLEEPDEBT", reduced),
-                it.get_min_val("SLEEPDEBT", reduced)));
-        }
-    }
-
     // Handle Radiation
     val = get_effect("RAD", reduced);
     if (val != 0) {
@@ -661,12 +653,16 @@ void Character::process_effects_internal() {
     }
 
     // Human only effects
+    sleep_reward = sleep_reward_state::processing_effects;
     for (auto& elem : *effects) {
         ZoneScopedN("process_human_effects");
         for (auto& _effect_it : elem.second) {
             if (!_effect_it.second.is_removed()) { process_one_effect(_effect_it.second, false); }
         }
     }
+    const auto grant_rest_bonus = sleep_reward == sleep_reward_state::pending;
+    sleep_reward = sleep_reward_state::idle;
+    if (grant_rest_bonus) { grant_well_rested(); }
 }
 
 void Character::reset_stats() {
@@ -769,11 +765,6 @@ void Character::reset_stats() {
     }
     // Thirst
     set_fake_effect_dur(effect_thirsty, 1_turns * (get_thirst() - thirst_levels::very_thirsty));
-    if (get_sleep_deprivation() >= sleep_deprivation_levels::harmless) {
-        set_fake_effect_dur(effect_sleep_deprived, 1_turns * get_sleep_deprivation());
-    } else if (has_effect(effect_sleep_deprived)) {
-        remove_effect(effect_sleep_deprived);
-    }
 
     // Dodge-related effects
     {
@@ -892,7 +883,6 @@ void Character::environmental_revert_effect() {
     set_pain(0);
     set_painkiller(0);
     set_rad(0);
-    set_sleep_deprivation(0);
 
     recalc_sight_limits();
     reset_encumbrance();

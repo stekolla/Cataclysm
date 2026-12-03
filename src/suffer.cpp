@@ -6,6 +6,7 @@
 #include "calendar.h"
 #include "cata_utility.h"
 #include "character.h"
+#include "character_functions.h"
 #include "effect.h"
 #include "enchantments/enchantment.h"
 #include "enums.h"
@@ -101,7 +102,6 @@ static const efftype_id effect_grabbing("grabbing");
 static const efftype_id effect_hallu("hallu");
 static const efftype_id effect_iodine("iodine");
 static const efftype_id effect_masked_scent("masked_scent");
-static const efftype_id effect_meth("meth");
 static const efftype_id effect_narcosis("narcosis");
 static const efftype_id effect_nausea("nausea");
 static const efftype_id effect_onfire("onfire");
@@ -1461,100 +1461,7 @@ void Character::suffer_from_stimulants(const int current_stim) {
     if (current_stim < -60 || get_painkiller() > 130) {
         if (action_time_scale::once_every_this_tick(10_minutes)) {
             add_msg_if_player(m_warning, _("You feel tired…"));
-            mod_fatigue(rng(1, 2));
-        }
-    }
-}
-
-void Character::suffer_without_sleep(const int sleep_deprivation) {
-    ZoneScoped;
-    if (has_effect(effect_meth)) { return; }
-    // redo as a snippet?
-    if (sleep_deprivation >= sleep_deprivation_levels::harmless) {
-        if (one_turn_in(50_minutes)) {
-            switch (dice(1, 4)) {
-                default:
-                case 1:
-                    add_msg_player_or_npc(
-                        m_warning, _("You tiredly rub your eyes."),
-                        _("<npcname> tiredly rubs their eyes."));
-                    break;
-                case 2:
-                    add_msg_player_or_npc(
-                        m_warning, _("You let out a small yawn."),
-                        _("<npcname> lets out a small yawn."));
-                    break;
-                case 3:
-                    add_msg_player_or_npc(
-                        m_warning, _("You stretch your back."),
-                        _("<npcname> stretches their back."));
-                    break;
-                case 4:
-                    add_msg_player_or_npc(
-                        m_warning, _("You feel mentally tired."),
-                        _("<npcname> lets out a huge yawn."));
-                    break;
-            }
-        }
-    }
-    // Minor discomfort
-    if (sleep_deprivation >= sleep_deprivation_levels::minor) {
-        if (one_turn_in(75_minutes)) {
-            add_msg_if_player(m_warning, _("You feel lightheaded for a moment."));
-            moves -= 10;
-        }
-        if (one_turn_in(100_minutes)) {
-            add_msg_if_player(m_warning, _("Your muscles spasm uncomfortably."));
-            mod_pain(2);
-        }
-        if (!has_effect(effect_visuals) && one_turn_in(150_minutes)) {
-            add_msg_if_player(m_warning, _("Your vision blurs a little."));
-            add_effect(effect_visuals, rng(1_minutes, 5_minutes));
-        }
-    }
-    // Slight disability
-    if (sleep_deprivation >= sleep_deprivation_levels::serious) {
-        if (one_turn_in(75_minutes)) {
-            add_msg_if_player(m_bad, _("Your mind lapses into unawareness briefly."));
-            moves -= rng(20, 80);
-        }
-        if (one_turn_in(125_minutes)) {
-            add_msg_if_player(m_bad, _("Your muscles ache in stressfully unpredictable ways."));
-            mod_pain(rng(2, 10));
-        }
-        if (one_turn_in(5_hours)) {
-            add_msg_if_player(m_bad, _("You have a distractingly painful headache."));
-            mod_pain(rng(10, 25));
-        }
-    }
-    // Major disability, high chance of passing out also relevant
-    if (sleep_deprivation >= sleep_deprivation_levels::major) {
-        if (!has_effect(effect_nausea) && one_turn_in(500_minutes)) {
-            add_msg_if_player(m_bad, _("You feel heartburn and an acid taste in your mouth."));
-            mod_pain(5);
-            add_effect(effect_nausea, rng(5_minutes, 30_minutes));
-        }
-        if (one_turn_in(5_hours)) {
-            add_msg_if_player(
-                m_bad,
-                _("Your mind is so tired that you feel you can't trust "
-                  "your eyes anymore."));
-            add_effect(effect_hallu, rng(5_minutes, 60_minutes));
-        }
-        if (!has_effect(effect_shakes) && one_turn_in(425_minutes)) {
-            add_msg_if_player(
-                m_bad,
-                _("Your muscles spasm uncontrollably, and you have "
-                  "trouble keeping your balance."));
-            add_effect(effect_shakes, 15_minutes);
-        } else if (has_effect(effect_shakes) && one_turn_in(75_seconds)) {
-            moves -= 10;
-            add_msg_player_or_npc(
-                m_warning, _("Your shaking legs make you stumble."), _("<npcname> stumbles."));
-            if (!has_effect(effect_downed) && one_in(10)) {
-                add_msg_player_or_npc(m_bad, _("You fall over!"), _("<npcname> falls over!"));
-                add_effect(effect_downed, rng(3_turns, 10_turns));
-            }
+            character_funcs::apply_temporary_fatigue(*this, -rng(1, 2), 10_minutes);
         }
     }
 }
@@ -1635,17 +1542,6 @@ void Character::suffer() {
     suffer_from_radiation();
     suffer_from_bad_bionics();
     suffer_from_stimulants(current_stim);
-    int sleep_deprivation = in_sleep_state() ? 0 : get_sleep_deprivation();
-    // Stimulants can lessen the PERCEIVED effects of sleep deprivation, but
-    // they do nothing to cure it. As such, abuse is even more dangerous now.
-    if (current_stim > 0) {
-        // 100% of blacking out = 20160sd ; Max. stim modifier = 12500sd @ 250stim
-        // Note: Very high stim already has its own slew of bad effects,
-        // so the "useful" part of this bonus is actually lower.
-        sleep_deprivation -= current_stim * 50;
-    }
-
-    suffer_without_sleep(sleep_deprivation);
     // Suffer from enchantments
     enchantment_cache->activate_passive(*this);
 

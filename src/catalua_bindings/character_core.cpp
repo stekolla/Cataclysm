@@ -74,17 +74,15 @@ auto reg_character_core(sol::usertype<Character>& ut) -> void {
     SET_FX_T(get_kcal_percent, float() const);
     SET_FX_T(get_thirst, int() const);
     SET_FX_T(get_fatigue, int() const);
-    SET_FX_T(get_sleep_deprivation, int() const);
+    SET_FX_T(get_effective_fatigue, int() const);
 
     SET_FX_T(mod_stored_kcal, void(int));
     SET_FX_T(mod_thirst, void(int));
     SET_FX_T(mod_fatigue, void(int));
-    SET_FX_T(mod_sleep_deprivation, void(int));
 
     SET_FX_T(set_stored_kcal, void(int));
     SET_FX_T(set_thirst, void(int));
     SET_FX_T(set_fatigue, void(int));
-    SET_FX_T(set_sleep_deprivation, void(int));
 
     luna::set_fx(ut, "get_faction_id", [](const UT_CLASS& charac) -> faction_id {
         faction* fac = charac.get_faction();

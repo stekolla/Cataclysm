@@ -1084,7 +1084,7 @@ bool avatar::is_dead_state() const {
 void avatar::disp_morale() {
     int equilibrium = character_effects::calc_focus_equilibrium(*this);
 
-    int fatigue_cap = character_effects::calc_morale_fatigue_cap(this->get_fatigue());
+    int fatigue_cap = character_effects::calc_morale_fatigue_cap(*this);
 
     int pain_penalty = has_trait(trait_CENOBITE) ? 0 : get_perceived_pain();
 
