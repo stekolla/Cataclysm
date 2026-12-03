@@ -6,7 +6,10 @@
 #include "game/active_world.h"
 #include "game_constants.h"
 #include "json.h"
+#include "map/map.h"
+#include "map/mapbuffer_registry.h"
 #include "mission.h"
+#include "options.h"
 #include "overmap/overmap.h"
 #include "overmap/overmap_connection.h"
 #include "overmap/overmap_generation_plan.h"
@@ -19,6 +22,7 @@
 #include "start_location.h"
 #include "state_helpers.h"
 #include "world.h"
+#include "world_type.h"
 #include "worldfactory.h"
 
 #include <array>
@@ -105,6 +109,31 @@ TEST_CASE("overmap_generation_plan_prototype", "[unit]") { check_overmap_fixture
 
 /// Run the identical fixture through the browser test executable.
 TEST_CASE("overmap_generation_plan_prototype_browser", "[wasm]") { check_overmap_fixture(); }
+
+/// Pin seeded crossings in either neighbor order with dry, partially flooded, and flooded edges.
+TEST_CASE("seeded_overmap_crossing_offsets", "[unit]") {
+    const auto check =
+        [](std::uint32_t seed, position first, position second, std::optional<int> river,
+           std::optional<int> road, double river_scale, auto is_flooded) {
+            CAPTURE(seed, first.x, first.y, second.x, second.y, river_scale);
+            for (const auto reversed : {false, true}) {
+                CAPTURE(reversed);
+                const auto plan = overmap_generation::
+                    plan_border(seed, reversed ? second : first, reversed ? first : second, OMAPX);
+                CHECK(plan.river_offset == river);
+                CHECK(overmap_generation::road_exit_offset(plan, OMAPX, river_scale, is_flooded)
+                      == road);
+            }
+        };
+    const auto dry = [](int) { return false; };
+    const auto flooded_until_river = [](int offset) { return offset < 95; };
+    check(world_seed, {-1, 0}, {0, 0}, 97, 45, 2.0, dry);
+    check(world_seed, {-1, 0}, {0, 0}, 97, 101, 2.0, flooded_until_river);
+    check(world_seed, {-1, 0}, {0, 0}, 97, 95, 0.0, flooded_until_river);
+    check(world_seed, {0, -1}, {0, 0}, std::nullopt, 55, 2.0, dry);
+    check(0, {-4, -4}, {-4, -3}, 41, 20, 2.0, [](int offset) { return offset >= 134; });
+    check(1, {5, -7}, {6, -7}, 122, std::nullopt, 2.0, [](int) { return true; });
+}
 
 namespace {
 
@@ -450,6 +479,147 @@ auto check_world_seed_character_reload() -> void {
 /// Generate live terrain and a fixed unique, then reload from the world map database.
 TEST_CASE("live_overmap_seed_stream_and_storage", "[overmap]") { check_live_overmap_fixture(); }
 
+/// Full generation and unique-placement previews use the supplied inputs even if world settings
+/// differ.
+TEST_CASE("overmap_generation_uses_explicit_world_inputs", "[overmap]") {
+    auto* const original_world = get_active_world()->info;
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    const auto dim = dimension_id("test_seeded_overmap");
+    auto info = WORLDINFO();
+    info.world_name = "test_explicit_overmap_inputs_" + get_pid_string();
+    REQUIRE_FALSE(dir_exist(info.folder_path()));
+    const auto cleanup = on_out_of_scope([&] {
+        unload_overmapbuffer_dimension(dim);
+        world_generator->set_active_world(original_world);
+        CHECK(remove_tree(info.folder_path()));
+    });
+    REQUIRE(info.save());
+    world_generator->set_active_world(&info);
+
+    const auto required = overmap_special_id("test_seeded_overmap_site");
+    const auto nonfixed = overmap_special_id("test_seeded_nonfixed_site");
+    REQUIRE(required.is_valid());
+    REQUIRE(nonfixed.is_valid());
+    const auto pos = point_abs_om{0, 0};
+    const auto inputs = overmap_generation::inputs{0, 4, 2};
+    const auto generate = [&](unsigned int seed, int city_size, int city_spacing) {
+        unload_overmapbuffer_dimension(dim);
+        info.world_seed = seed;
+        info.WORLD_OPTIONS.at("CITY_SIZE").setValue(city_size);
+        info.WORLD_OPTIONS.at("CITY_SPACING").setValue(city_spacing);
+        auto om = std::make_unique<overmap>(pos, dim);
+        auto batch = overmap_special_batch(pos, {&required.obj(), &nonfixed.obj()});
+        om->populate(dim, inputs, batch);
+        return snapshot(*om, required);
+    };
+    const auto baseline = generate(inputs.world_seed, inputs.city_size, inputs.city_spacing);
+    const auto actual = generate(71432, 12, 5);
+    REQUIRE_FALSE(baseline.special_tiles.empty());
+    REQUIRE_FALSE(baseline.nonfixed_tiles.empty());
+    CHECK(actual.special_tiles == baseline.special_tiles);
+    CHECK(actual.nonfixed_tiles == baseline.nonfixed_tiles);
+    const auto terrain_matches = actual.terrain == baseline.terrain;
+    CHECK(terrain_matches);
+}
+
+/// A background request and a unique preview both follow their target dimension's policy.
+TEST_CASE("overmap_generation_follows_target_dimension", "[integration][overmap]") {
+    clear_all_state();
+    auto* const original_world = get_active_world()->info;
+    const auto start = project_to<coords::omt>(get_avatar().abs_pos());
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    const auto generating = dimension_id("test_seeded_overmap");
+    const auto disabled = dimension_id("test_no_overmap_generation_1");
+    const auto disabled_type = world_type_id("test_no_overmap_generation");
+    REQUIRE(disabled_type.is_valid());
+    REQUIRE_FALSE(disabled_type->generate_overmap);
+
+    auto info = WORLDINFO();
+    info.world_name = "test_target_dimension_" + get_pid_string();
+    info.active_mod_order = original_world->active_mod_order;
+    info.initialize_seed("0");
+    REQUIRE_FALSE(dir_exist(info.folder_path()));
+    const auto remove_world = on_out_of_scope([&] {
+        if (dir_exist(info.folder_path())) { CHECK(remove_tree(info.folder_path())); }
+    });
+    REQUIRE(info.save());
+    const auto cleanup = on_out_of_scope([&] {
+        g->discard_game_session();
+        world_generator->set_active_world(original_world);
+        g->setup();
+        g->place_player_overmap(start);
+        MAPBUFFER_REGISTRY.unload_dimension(disabled);
+        unload_overmapbuffer_dimension(disabled);
+        unload_overmapbuffer_dimension(generating);
+        clear_all_state();
+    });
+    g->discard_game_session();
+    world_generator->set_active_world(&info);
+    g->setup();
+    g->place_player_overmap(start);
+    const auto origin_submap = tripoint_abs_sm(get_map().get_abs_sub(), start.z());
+
+    const auto required = overmap_special_id("test_seeded_overmap_site");
+    const auto nonfixed = overmap_special_id("test_seeded_nonfixed_site");
+    REQUIRE(required.is_valid());
+    REQUIRE(nonfixed.is_valid());
+    const auto generate = [&] {
+        unload_overmapbuffer_dimension(generating);
+        auto& buffer = get_overmapbuffer(generating);
+        const auto pos = point_abs_om{0, 0};
+        auto batch = overmap_special_batch(pos, {&required.obj(), &nonfixed.obj()});
+        buffer.create_custom_overmap(pos, batch);
+        const auto* result = buffer.get_existing(pos);
+        REQUIRE(result != nullptr);
+        return snapshot(*result, required);
+    };
+    const auto baseline = generate();
+    REQUIRE_FALSE(baseline.special_tiles.empty());
+    REQUIRE_FALSE(baseline.nonfixed_tiles.empty());
+
+    REQUIRE(g->travel_to_dimension(disabled, disabled_type, std::nullopt, origin_submap));
+    const auto while_disabled_is_active = generate();
+    const auto terrain_matches = while_disabled_is_active.terrain == baseline.terrain;
+    CHECK(terrain_matches);
+    CHECK(while_disabled_is_active.special_tiles == baseline.special_tiles);
+    CHECK(while_disabled_is_active.nonfixed_tiles == baseline.nonfixed_tiles);
+
+    REQUIRE(g->travel_to_dimension(dimension_id(), world_type_id(), std::nullopt, origin_submap));
+    auto& buffer = get_overmapbuffer(disabled);
+    const auto pos = point_abs_om{4, -4};
+    REQUIRE_FALSE(buffer.has(pos));
+    const auto blank = overmap(pos, disabled);
+    buffer.generate({pos});
+    const auto* result = buffer.get_existing(pos);
+    REQUIRE(result != nullptr);
+    const auto remains_blank =
+        snapshot(*result, required).terrain == snapshot(blank, required).terrain;
+    CHECK(remains_blank);
+}
+
+/// Bounds on the target buffer are enough to suppress procedural generation.
+TEST_CASE("overmap_generation_skips_bounded_target_buffer", "[integration][overmap]") {
+    const auto dim = dimension_id("test_bounded_overmap_generation");
+    const auto cleanup = on_out_of_scope([&] { unload_overmapbuffer_dimension(dim); });
+    const auto required = overmap_special_id("test_seeded_overmap_site");
+    REQUIRE(required.is_valid());
+    auto& buffer = get_overmapbuffer(dim);
+    auto pocket = pocket_dimension_data();
+    pocket.bounds.boundary_overmap_terrain = oter_str_id("pd_border");
+    buffer.set_pocket_info(pocket);
+
+    const auto pos = point_abs_om{0, 0};
+    const auto blank = overmap(pos, dim);
+    auto batch = overmap_special_batch(pos, {&required.obj()});
+    buffer.create_custom_overmap(pos, batch);
+    const auto* result = buffer.get_existing(pos);
+    REQUIRE(result != nullptr);
+    const auto actual = snapshot(*result, required);
+    CHECK(actual.special_tiles.empty());
+    const auto remains_blank = actual.terrain == snapshot(blank, required).terrain;
+    CHECK(remains_blank);
+}
+
 /// Exercise the same live overmap storage path in the browser.
 TEST_CASE("live_overmap_seed_stream_and_storage_browser", "[wasm]") {
     check_live_overmap_fixture();
@@ -486,6 +656,8 @@ TEST_CASE("world_seed_placement_sample", "[overmap]") {
             info.initialize_seed(input);
             unload_overmapbuffer_dimension(dim);
             get_overmapbuffer(dim).current_region_type = region;
+            const auto inputs = overmap_generation::inputs{
+                *info.world_seed, get_option<int>("CITY_SIZE"), get_option<int>("CITY_SPACING")};
             auto sites = std::array<std::optional<point_abs_om>, 2>();
             auto first_ms = std::int64_t{};
             constexpr auto radius = 2;
@@ -494,7 +666,7 @@ TEST_CASE("world_seed_placement_sample", "[overmap]") {
                 auto om = std::make_unique<overmap>(where, dim);
                 auto batch =
                     overmap_special_batch(where, {&definitions[0].obj(), &definitions[1].obj()});
-                om->populate(dim, batch);
+                om->populate(dim, inputs, batch);
                 if (where == point_abs_om{}) {
                     first_ms =
                         std::chrono::duration_cast<std::chrono::milliseconds>(

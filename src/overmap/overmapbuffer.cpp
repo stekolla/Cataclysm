@@ -25,8 +25,10 @@
 #include "monster.h"
 #include "npc.h"
 #include "numeric_interval.h"
+#include "options.h"
 #include "overmap.h"
 #include "overmap_connection.h"
+#include "overmap_generation_plan.h"
 #include "overmap_special.h"
 #include "overmap_types.h"
 #include "overmapbuffer_registry.h"
@@ -42,6 +44,7 @@
 #include "vehicle/vehicle.h"
 #include "vehicle/vehicle_part.h"
 #include "world.h"
+#include "world_type.h"
 
 #include <algorithm>
 #include <atomic>
@@ -58,6 +61,21 @@
 #include <vector>
 
 class map_extra;
+
+namespace {
+
+auto generation_inputs_for(const dimension_id& id, bool bounded) -> overmap_generation::inputs {
+    const auto* dimension = g->get_dimension_info(id);
+    const auto allows_generation =
+        !bounded
+        && (!dimension
+            || (!dimension->pocket_info
+                && (!dimension->world_type.is_valid() || dimension->world_type->generate_overmap)));
+    return {g->get_seed(), get_option<int>("CITY_SIZE"), get_option<int>("CITY_SPACING"),
+            allows_generation};
+}
+
+} // namespace
 
 template <typename _Mutex> using write_lock = std::unique_lock<_Mutex>;
 template <typename _Mutex> using read_lock = std::shared_lock<_Mutex>;
@@ -98,7 +116,7 @@ auto overmapbuffer::get(const point_abs_om& p) -> overmap& {
     }
     // Note: fix_mongroups might load other overmaps, so overmaps.back() is not
     // necessarily the overmap at (x,y)
-    new_om->populate(dimension_id_);
+    new_om->populate(dimension_id_, generation_inputs_for(dimension_id_, pocket_info_.has_value()));
     fix_mongroups(*new_om);
     fix_nemesis(*new_om);
     fix_npcs(*new_om);
@@ -113,7 +131,8 @@ void overmapbuffer::create_custom_overmap(const point_abs_om& p, overmap_special
         overmaps[p] = std::make_unique<overmap>(p, dimension_id_);
         new_om = overmaps[p].get();
     }
-    new_om->populate(dimension_id_, specials);
+    new_om->populate(
+        dimension_id_, generation_inputs_for(dimension_id_, pocket_info_.has_value()), specials);
 }
 
 void overmapbuffer::generate(const std::vector<point_abs_om>& locs) {
@@ -123,6 +142,7 @@ void overmapbuffer::generate(const std::vector<point_abs_om>& locs) {
     };
     std::vector<pending> futures;
     futures.reserve(locs.size());
+    const auto inputs = generation_inputs_for(dimension_id_, pocket_info_.has_value());
 
     for (const point_abs_om& loc : locs) {
         {
@@ -133,9 +153,9 @@ void overmapbuffer::generate(const std::vector<point_abs_om>& locs) {
         // advances each iteration, creating a latent race if threads outlive the loop.
         auto dim_id = dimension_id_;
         futures.push_back(
-            {loc, get_thread_pool().submit_returning([loc, dim_id] {
+            {loc, get_thread_pool().submit_returning([loc, dim_id, inputs] {
                  auto om = std::make_unique<overmap>(loc, dim_id);
-                 om->populate(dim_id);
+                 om->populate(dim_id, inputs);
                  return om;
              })});
     }
@@ -1743,6 +1763,8 @@ auto overmapbuffer::place_special(
     // First find the requested special. If it doesn't exist, we're done here.
     if (!special_id.is_valid()) { return false; }
     const overmap_special& special = *special_id;
+    const auto city_size = get_option<int>("CITY_SIZE");
+    const auto world_seed = g->get_seed();
     // Procedural uniques belong to the seed's plan. A script can find the reserved site
     // in its requested range, including by generating an overmap that has not been visited.
     const auto has_procedural_site =
@@ -1755,7 +1777,9 @@ auto overmapbuffer::place_special(
         find.om_special = special_id;
         find.max_results = 1;
         find.force_sync = true;
-        if (special.can_spawn() && has_procedural_site) { return !find_all(center, find).empty(); }
+        if (special.can_spawn(city_size) && has_procedural_site) {
+            return !find_all(center, find).empty();
+        }
 
         // A repeated request can resolve a reservation from a saved overmap before looking
         // for new terrain. The master save's ledger also prevents relocating a unique.
@@ -1775,7 +1799,7 @@ auto overmapbuffer::place_special(
             it->second.push_back(cell.remainder_tripoint);
         }
         return std::ranges::any_of(order, [&](const auto& area) {
-            return get(area).place_special_custom(special, candidates.at(area)) > 0;
+            return get(area).place_special_custom(special, candidates.at(area), world_seed) > 0;
         });
     }
     const int longest_side = special.longest_side();
@@ -1804,7 +1828,7 @@ auto overmapbuffer::place_special(
 
         // Attempt to place the specials using filtered points. We
         // require they be placed in unexplored terrain right now.
-        if (om->place_special_custom(special, points_in_range) > 0) { return true; }
+        if (om->place_special_custom(special, points_in_range, world_seed) > 0) { return true; }
     }
 
     // If we got this far, we've failed to make the placement.

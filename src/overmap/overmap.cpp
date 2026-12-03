@@ -62,7 +62,6 @@
 #include "utils/scoped_rng.h"
 #include "weighted_list.h"
 #include "world.h"
-#include "world_type.h"
 
 #include <algorithm>
 #include <cassert>
@@ -634,12 +633,13 @@ auto overmap_specials::get_all() -> const std::vector<overmap_special>& {
     return specials.get_all();
 }
 
-auto overmap_specials::get_default_batch(const point_abs_om& origin) -> overmap_special_batch {
+auto overmap_specials::get_default_batch(const point_abs_om& origin, int city_size)
+    -> overmap_special_batch {
     std::vector<const overmap_special*> res;
 
     res.reserve(specials.size());
     for (const overmap_special& elem : specials.get_all()) {
-        if (elem.can_spawn()) { res.push_back(&elem); }
+        if (elem.can_spawn(city_size)) { res.push_back(&elem); }
     }
 
     return overmap_special_batch(origin, res);
@@ -2449,11 +2449,10 @@ overmap_special::overmap_special(const overmap_special_id& i, const overmap_spec
       subtype_(overmap_special_subtype::fixed),
       data_{make_shared_fast<fixed_overmap_special_data>(ter)} {}
 
-auto overmap_special::can_spawn() const -> bool {
+auto overmap_special::can_spawn(int city_size) const -> bool {
     if (has_flag("GLOBALLY_UNIQUE") && !unique_fallback_terrain_.is_null()) { return true; }
     if (get_constraints().occurrences.empty()) { return false; }
 
-    const int city_size = get_option<int>("CITY_SIZE");
     return city_size != 0 || get_constraints().city_size.min <= city_size;
 }
 
@@ -2789,18 +2788,21 @@ overmap::overmap(const point_abs_om& p, const dimension_id& dim_id): loc(p), dim
 overmap::overmap(overmap&&) noexcept = default;
 overmap::~overmap() = default;
 
-auto overmap::populate(const dimension_id& dim_id, overmap_special_batch& enabled_specials)
-    -> void {
+auto overmap::populate(
+    const dimension_id& dim_id, const overmap_generation::inputs& inputs,
+    overmap_special_batch& enabled_specials) -> void {
     try {
-        open(dim_id, enabled_specials);
+        open(dim_id, inputs, enabled_specials);
     } catch (const std::exception& err) {
         load_failed = true;
         debugmsg("overmap %s failed to load: %s", loc.to_string(), err.what());
     }
 }
 
-auto overmap::populate(const dimension_id& dim_id) -> void {
-    overmap_special_batch enabled_specials = overmap_specials::get_default_batch(loc);
+auto overmap::populate(const dimension_id& dim_id, const overmap_generation::inputs& inputs)
+    -> void {
+    overmap_special_batch enabled_specials =
+        overmap_specials::get_default_batch(loc, inputs.city_size);
     const overmap_feature_flag_settings& overmap_feature_flag = settings->overmap_feature_flag;
 
     const bool should_blacklist = !overmap_feature_flag.blacklist.empty();
@@ -2834,7 +2836,7 @@ auto overmap::populate(const dimension_id& dim_id) -> void {
         }
     }
 
-    populate(dim_id, enabled_specials);
+    populate(dim_id, inputs, enabled_specials);
 }
 
 auto overmap::get_default_terrain(int z) const -> oter_id {
@@ -3194,26 +3196,18 @@ void overmap::set_scent(const tripoint_abs_omt& loc, const scent_trace& new_scen
     scents[loc] = new_scent;
 }
 
-void overmap::generate(overmap_special_batch& enabled_specials, generation_stage stage) {
-    const auto restore_preview = restore_on_out_of_scope(unique_preview);
-    if (stage != generation_stage::complete) { unique_preview = this; }
-    if (const dimension_info* dim = g->get_current_dimension_info()) {
-        // Bounded pocket dimensions never use full overmap generation — they
-        // have pre-placed terrain via overmap specials.  Also skip if the
-        // world_type explicitly disables generation.
-        if (dim->pocket_info.has_value()) {
-            dbg(DL::Info) << "overmap::generate skipped for bounded dimension '" << dim->id.str()
-                          << "'";
-            return;
-        }
-        if (dim->world_type.is_valid() && !dim->world_type.obj().generate_overmap) {
-            dbg(DL::Info) << "overmap::generate skipped for world_type '" << dim->world_type.str()
-                          << "' (generate_overmap=false)";
-            return;
-        }
+void overmap::generate(
+    overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
+    generation_stage stage) {
+    if (!inputs.allows_generation) {
+        dbg(DL::Info) << "overmap::generate skipped for dimension '" << dimension_id_.str() << "'";
+        return;
     }
 
-    auto dimension_seed = g->get_seed();
+    const auto restore_preview = restore_on_out_of_scope(unique_preview);
+    if (stage != generation_stage::complete) { unique_preview = this; }
+
+    auto dimension_seed = inputs.world_seed;
     for (const auto byte : dimension_id_.str()) {
         dimension_seed = overmap_generation::mix(dimension_seed, static_cast<unsigned char>(byte));
     }
@@ -3243,47 +3237,39 @@ void overmap::generate(overmap_special_batch& enabled_specials, generation_stage
         // Check both sides using the same continuous lake noise. A fully flooded edge
         // has no road exit. Avoid the planned riverbank on either side.
         const auto opposite = (side + 2) % neighbors.size();
-        const auto lake_here = om_noise::om_noise_layer_lake(global_base_point(), g->get_seed());
+        const auto lake_here =
+            om_noise::om_noise_layer_lake(global_base_point(), inputs.world_seed);
         const auto lake_there =
-            om_noise::om_noise_layer_lake(project_to<coords::omt>(neighbor), g->get_seed());
+            om_noise::om_noise_layer_lake(project_to<coords::omt>(neighbor), inputs.world_seed);
         const auto threshold = settings->overmap_lake.noise_threshold_lake;
-        const auto river_width = static_cast<int>(std::max(1.0, settings->river_scale));
-        for (auto step = 0; step < OMAPX - 40; ++step) {
-            const auto offset = 20 + (border.road_offset - 20 + step) % (OMAPX - 40);
-            if (border.river_offset && settings->river_scale > 0.0
-                && std::abs(offset - *border.river_offset) <= river_width + 1) {
-                continue;
-            }
-            const auto tile = edge_tile(side, offset);
-            if (threshold > 0.0
-                && (lake_here.noise_at(tile) > threshold
-                    || lake_there.noise_at(edge_tile(opposite, offset)) > threshold)) {
-                continue;
-            }
-            roads.emplace_back(tile, 0);
-            break;
-        }
+        const auto road = overmap_generation::
+            road_exit_offset(border, OMAPX, settings->river_scale, [&](int offset) {
+                return threshold > 0.0
+                    && (lake_here.noise_at(edge_tile(side, offset)) > threshold
+                        || lake_there.noise_at(edge_tile(opposite, offset)) > threshold);
+            });
+        if (road) { roads.emplace_back(edge_tile(side, *road), 0); }
     }
     place_rivers(crossings);
-    if (settings->overmap_lake.noise_threshold_lake > 0.0) { place_lakes(); }
+    if (settings->overmap_lake.noise_threshold_lake > 0.0) { place_lakes(inputs.world_seed); }
     if (settings->overmap_forest.noise_threshold_forest > 0.0) {
-        place_forests();
-        place_swamps();
+        place_forests(inputs.world_seed);
+        place_swamps(inputs.world_seed);
     }
-    place_cities();
+    place_cities(inputs);
     if (settings->forest_trail.chance > 0) { place_forest_trails(); }
     if (stage == generation_stage::before_roads) { return; }
-    place_planned_uniques(enabled_specials, dimension_seed, true);
+    place_planned_uniques(enabled_specials, inputs, dimension_seed, true);
     place_roads();
     // Isolated cities reuse normal city generation but stay disconnected from external roads.
-    place_isolated_cities();
+    place_isolated_cities(inputs);
     if (stage == generation_stage::after_roads) { return; }
-    place_planned_uniques(enabled_specials, dimension_seed, false);
+    place_planned_uniques(enabled_specials, inputs, dimension_seed, false);
     required_unique_tiles.clear();
     place_specials(enabled_specials);
     // Optional regional lake columns fill untouched underground default terrain below lakes.
     place_lake_columns();
-    if (settings->forest_trail.chance > 0) { place_forest_trailheads(); }
+    if (settings->forest_trail.chance > 0) { place_forest_trailheads(inputs.city_size); }
 
     polish_rivers(nullptr, nullptr, nullptr, nullptr);
 
@@ -3655,9 +3641,8 @@ void overmap::place_forest_trails() {
     }
 }
 
-void overmap::place_forest_trailheads() {
+void overmap::place_forest_trailheads(int city_size) {
     // No trailheads if there are no cities.
-    const int city_size = get_option<int>("CITY_SIZE");
     if (city_size <= 0) { return; }
 
     // Trailheads may be placed if all of the following are true:
@@ -3698,12 +3683,12 @@ void overmap::place_forest_trailheads() {
     }
 }
 
-void overmap::place_forests() {
+void overmap::place_forests(unsigned int world_seed) {
     const oter_id default_oter_id(settings->default_oter);
     const oter_id forest("forest");
     const oter_id forest_thick("forest_thick");
 
-    const om_noise::om_noise_layer_forest f(global_base_point(), g->get_seed());
+    const om_noise::om_noise_layer_forest f(global_base_point(), world_seed);
 
     for (int x = 0; x < OMAPX; x++) {
         for (int y = 0; y < OMAPY; y++) {
@@ -3726,8 +3711,8 @@ void overmap::place_forests() {
     }
 }
 
-void overmap::place_lakes() {
-    const om_noise::om_noise_layer_lake f(global_base_point(), g->get_seed());
+void overmap::place_lakes(unsigned int world_seed) {
+    const om_noise::om_noise_layer_lake f(global_base_point(), world_seed);
 
     const auto is_lake = [&](const point_om_omt& p) {
         return f.noise_at(p) > settings->overmap_lake.noise_threshold_lake;
@@ -3911,7 +3896,7 @@ auto overmap::place_lake_columns() -> void {
     }
 }
 
-void overmap::place_swamps() {
+void overmap::place_swamps(unsigned int world_seed) {
     // Buffer our river terrains by a variable radius and increment a counter for the location each
     // time it's included in a buffer. It's a floodplain that we'll then intersect later with some
     // noise to adjust how frequently it occurs.
@@ -3935,7 +3920,7 @@ void overmap::place_swamps() {
     const oter_id forest_water("forest_water");
 
     // Get a layer of noise to use in conjunction with our river buffered floodplain.
-    const om_noise::om_noise_layer_floodplain f(global_base_point(), g->get_seed());
+    const om_noise::om_noise_layer_floodplain f(global_base_point(), world_seed);
 
     for (int x = 0; x < OMAPX; x++) {
         for (int y = 0; y < OMAPY; y++) {
@@ -4037,13 +4022,12 @@ void overmap::place_river(point_om_omt pa, point_om_omt pb) {
     } while (pb != p2);
 }
 
-void overmap::place_cities() {
+void overmap::place_cities(const overmap_generation::inputs& inputs) {
     const city_settings& city_spec = settings->city_spec;
-    int op_city_size =
-        city_spec.city_size >= 0 ? city_spec.city_size : get_option<int>("CITY_SIZE");
+    int op_city_size = city_spec.city_size >= 0 ? city_spec.city_size : inputs.city_size;
     if (op_city_size <= 0) { return; }
     int op_city_spacing =
-        city_spec.city_spacing >= 0 ? city_spec.city_spacing : get_option<int>("CITY_SPACING");
+        city_spec.city_spacing >= 0 ? city_spec.city_spacing : inputs.city_spacing;
     // spacing dictates how much of the map is covered in cities
     //   city  |  cities  |   size N cities per overmap
     // spacing | % of map |  2  |  4  |  8  |  12 |  16
@@ -4151,21 +4135,20 @@ void overmap::place_cities() {
     }
 }
 
-auto overmap::place_isolated_cities() -> void {
+auto overmap::place_isolated_cities(const overmap_generation::inputs& inputs) -> void {
     namespace ranges = std::ranges;
 
     const auto& config = settings->isolated_city;
     if (!config.enabled) { return; }
 
-    const auto configured_city_size =
-        config.city_size >= 0 ? config.city_size : get_option<int>("CITY_SIZE");
+    const auto configured_city_size = config.city_size >= 0 ? config.city_size : inputs.city_size;
     const auto maximum_city_size =
         config.max_city_size >= 0 ? config.max_city_size : std::numeric_limits<int>::max();
     const auto city_size = std::min(configured_city_size, maximum_city_size);
     if (city_size <= 0 || maximum_city_size < config.min_city_size) { return; }
 
-    const auto city_spacing = std::
-        max(config.city_spacing >= 0 ? config.city_spacing : get_option<int>("CITY_SPACING"), 0);
+    const auto city_spacing =
+        std::max(config.city_spacing >= 0 ? config.city_spacing : inputs.city_spacing, 0);
 
     const auto base_oter_str =
         config.base_oter.str().empty() ? settings->default_oter : config.base_oter;
@@ -5890,14 +5873,15 @@ auto preview_reservation(
 } // namespace
 
 auto overmap::place_special_custom(
-    const overmap_special& special, std::vector<tripoint_om_omt>& points) -> int {
+    const overmap_special& special, std::vector<tripoint_om_omt>& points, unsigned int world_seed)
+    -> int {
     if (load_failed) { return 0; }
     if (!special.has_flag("GLOBALLY_UNIQUE")) {
         auto target = std::make_unique<specials_overlay>(points);
         return place_special_attempt(special, 1, *target, true);
     }
 
-    auto seed = g->get_seed();
+    auto seed = world_seed;
     for (const auto byte : dimension_id_.str()) {
         seed = overmap_generation::mix(seed, static_cast<unsigned char>(byte));
     }
@@ -6037,7 +6021,8 @@ auto overmap::place_special_attempt(
 
 // Iterate over overmap searching for valid locations, and placing specials
 void overmap::place_planned_uniques(
-    overmap_special_batch& enabled_specials, unsigned int dimension_seed, bool required) {
+    overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
+    unsigned int dimension_seed, bool required) {
     const auto spacing = overmap_special_spacing;
     auto specials = std::vector<overmap_special_placement*>();
     auto required_definitions = std::vector<const overmap_special*>();
@@ -6097,7 +6082,7 @@ void overmap::place_planned_uniques(
             area.terrain = std::make_shared<overmap>(position, dimension_id_);
             auto preview_batch = overmap_special_batch(position, required_definitions);
             area.terrain->generate(
-                preview_batch,
+                preview_batch, inputs,
                 required ? generation_stage::before_roads : generation_stage::after_roads);
             for (const auto& [tile, terrain] : area.edits) { area.terrain->ter_set(tile, terrain); }
         }
@@ -6581,7 +6566,9 @@ void overmap::place_radios() {
     }
 }
 
-auto overmap::open(const dimension_id& dim_id, overmap_special_batch& enabled_specials) -> void {
+auto overmap::open(
+    const dimension_id& dim_id, const overmap_generation::inputs& inputs,
+    overmap_special_batch& enabled_specials) -> void {
     const auto ter_reader = [&](std::istream& fin) {
         overmap::unserialize(fin, string_format("overmap terrain %d.%d", loc.x(), loc.y()));
     };
@@ -6593,7 +6580,7 @@ auto overmap::open(const dimension_id& dim_id, overmap_special_batch& enabled_sp
         };
         get_active_world()->read_overmap_player_visibility(dim_id.str(), loc, plr_reader);
     } else {
-        generate(enabled_specials);
+        generate(enabled_specials, inputs);
     }
 }
 

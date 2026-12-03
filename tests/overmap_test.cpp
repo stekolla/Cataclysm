@@ -14,7 +14,9 @@
 #include "map/map.h"
 #include "map_helpers.h"
 #include "numeric_interval.h"
+#include "options.h"
 #include "overmap/omdata.h"
+#include "overmap/overmap_generation_plan.h"
 #include "overmap/overmap_special.h"
 #include "overmap/overmap_types.h"
 #include "regional_settings.h"
@@ -313,7 +315,8 @@ TEST_CASE("default_overmap_generation_always_succeeds", "[overmap][slow]") {
     for (const point_abs_om& candidate_addr : closest_points_first(point_abs_om(), 10)) {
         // Skip populated overmaps.
         if (ACTIVE_OVERMAP_BUFFER.has(candidate_addr)) { continue; }
-        overmap_special_batch test_specials = overmap_specials::get_default_batch(candidate_addr);
+        auto test_specials =
+            overmap_specials::get_default_batch(candidate_addr, get_option<int>("CITY_SIZE"));
         ACTIVE_OVERMAP_BUFFER.create_custom_overmap(candidate_addr, test_specials);
         for (const auto& special_placement : test_specials) {
             auto special = special_placement.special_details;
@@ -694,7 +697,9 @@ TEST_CASE("overmap_that_failed_to_load_is_not_saved", "[overmap]") {
     REQUIRE(w.write_overmap(dim.str(), pos, [](std::ostream& out) { out << "not an overmap"; }));
 
     const auto om = std::make_unique<overmap>(pos, dim);
-    const auto message = capture_debugmsg_during([&]() { om->populate(dim); });
+    const auto inputs = overmap_generation::
+        inputs{g->get_seed(), get_option<int>("CITY_SIZE"), get_option<int>("CITY_SPACING")};
+    const auto message = capture_debugmsg_during([&]() { om->populate(dim, inputs); });
     REQUIRE(message.contains("failed to load"));
     om->save(dim);
 

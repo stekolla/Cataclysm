@@ -3,11 +3,20 @@
 #include <algorithm>
 #include <compare>
 #include <cstdint>
+#include <cstdlib>
 #include <initializer_list>
 #include <optional>
 #include <span>
 
 namespace overmap_generation {
+
+/// Inputs captured for the target dimension before generation starts.
+struct inputs {
+    unsigned int world_seed;
+    int city_size;
+    int city_spacing;
+    bool allows_generation = true;
+};
 
 struct position {
     int x;
@@ -53,6 +62,23 @@ inline auto plan_border(std::uint32_t seed, position first, position second, int
         + static_cast<int>(border_sample(mix(seed, 2), first, second) % (half - 10));
     const auto flows_east = (sample(mix(seed, 3), second) & 1U) != 0;
     return {road, flows_east == horizontal ? std::optional{river} : std::nullopt};
+}
+
+/// Find the first road exit clear of the riverbank and dry on both sides of the border.
+template <typename IsFlooded>
+auto road_exit_offset(const border& plan, int length, double river_scale, IsFlooded is_flooded)
+    -> std::optional<int> {
+    const auto span = length - 40;
+    const auto river_width = static_cast<int>(std::max(1.0, river_scale));
+    for (auto step = 0; step < span; ++step) {
+        const auto offset = 20 + (plan.road_offset - 20 + step) % span;
+        if (plan.river_offset && river_scale > 0.0
+            && std::abs(offset - *plan.river_offset) <= river_width + 1) {
+            continue;
+        }
+        if (!is_flooded(offset)) { return offset; }
+    }
+    return std::nullopt;
 }
 
 // Resolve a special against the reservations of specials already processed in priority order.

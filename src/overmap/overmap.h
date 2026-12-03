@@ -48,6 +48,10 @@ struct regional_settings;
 struct specials_overlay;
 template <typename E> struct enum_traits;
 
+namespace overmap_generation {
+struct inputs;
+}
+
 namespace pf {
 template <typename Point> struct directed_path;
 } // namespace pf
@@ -258,8 +262,10 @@ public:
     /**
      * Create content in the overmap.
      **/
-    auto populate(const dimension_id& dim_id, overmap_special_batch& enabled_specials) -> void;
-    auto populate(const dimension_id& dim_id) -> void;
+    auto populate(
+        const dimension_id& dim_id, const overmap_generation::inputs& inputs,
+        overmap_special_batch& enabled_specials) -> void;
+    auto populate(const dimension_id& dim_id, const overmap_generation::inputs& inputs) -> void;
 
     auto pos() const -> const point_abs_om& { return loc; }
 
@@ -476,7 +482,9 @@ private:
     // Initialize
     void init_layers();
     // open existing overmap, or generate a new one
-    auto open(const dimension_id& dim_id, overmap_special_batch& enabled_specials) -> void;
+    auto open(
+        const dimension_id& dim_id, const overmap_generation::inputs& inputs,
+        overmap_special_batch& enabled_specials) -> void;
 
 public:
     /**
@@ -499,10 +507,11 @@ public:
 private:
     enum class generation_stage { complete, before_roads, after_roads };
     void generate(
-        overmap_special_batch& enabled_specials,
+        overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
         generation_stage stage = generation_stage::complete);
     void place_planned_uniques(
-        overmap_special_batch& enabled_specials, unsigned int dimension_seed, bool required);
+        overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
+        unsigned int dimension_seed, bool required);
     std::set<tripoint_om_omt> required_unique_tiles;
     auto generate_over(int z) -> bool;
 
@@ -516,13 +525,13 @@ private:
 
     // Overall terrain
     void place_river(point_om_omt pa, point_om_omt pb);
-    void place_forests();
-    void place_lakes();
+    void place_forests(unsigned int world_seed);
+    void place_lakes(unsigned int world_seed);
     auto place_lake_columns() -> void;
     void place_rivers(const std::array<std::optional<point_om_omt>, 4>& crossings);
-    void place_swamps();
+    void place_swamps(unsigned int world_seed);
     void place_forest_trails();
-    void place_forest_trailheads();
+    void place_forest_trailheads(int city_size);
 
     void place_roads();
 
@@ -530,8 +539,8 @@ private:
     auto pick_random_building_to_place(
         int town_dist, int town_size, bool attempt_finale_place) const -> overmap_special_id;
 
-    void place_cities();
-    auto place_isolated_cities() -> void;
+    void place_cities(const overmap_generation::inputs& inputs);
+    auto place_isolated_cities(const overmap_generation::inputs& inputs) -> void;
     auto place_building(
         const tripoint_om_omt& p, om_direction::type dir, city& town, bool attempt_finale_place)
         -> bool;
@@ -605,8 +614,9 @@ private:
         const overmap_special& special, const int max, specials_overlay& points,
         const bool must_be_unexplored) -> int;
 
-    auto place_special_custom(const overmap_special& special, std::vector<tripoint_om_omt>& points)
-        -> int;
+    auto place_special_custom(
+        const overmap_special& special, std::vector<tripoint_om_omt>& points,
+        unsigned int world_seed) -> int;
 
     void place_mongroups();
     void place_radios();

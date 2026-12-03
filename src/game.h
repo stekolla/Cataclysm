@@ -284,6 +284,7 @@ public:
      * (e.g. overworld on a fresh game before any travel).
      */
     const dimension_info* get_current_dimension_info() const;
+    auto get_dimension_info(const dimension_id& id) const -> const dimension_info*;
 
     /**
      * Retrieve the save prefix for the current dimension.

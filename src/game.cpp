@@ -10665,7 +10665,11 @@ void game::vertical_move(int movez, bool force, bool peeking) {
 }
 
 const dimension_info* game::get_current_dimension_info() const {
-    auto it = loaded_dimensions_.find(current_dimension_id_);
+    return get_dimension_info(current_dimension_id_);
+}
+
+auto game::get_dimension_info(const dimension_id& id) const -> const dimension_info* {
+    const auto it = loaded_dimensions_.find(id);
     return it != loaded_dimensions_.end() ? &it->second : nullptr;
 }
 

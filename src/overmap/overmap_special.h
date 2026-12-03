@@ -109,7 +109,7 @@ public:
         return constraints_;
     }
     auto is_rotatable() const -> bool { return rotatable_; }
-    auto can_spawn() const -> bool;
+    auto can_spawn(int city_size) const -> bool;
     /** Returns terrain at the given point. */
     auto get_terrain_at(const tripoint_rel_omt& p) const -> const oter_str_id&;
     /** @returns true if this special requires a city */
@@ -193,7 +193,7 @@ void reset();
 
 auto get_all() -> const std::vector<overmap_special>&;
 
-auto get_default_batch(const point_abs_om& origin) -> overmap_special_batch;
+auto get_default_batch(const point_abs_om& origin, int city_size) -> overmap_special_batch;
 /**
  * Generates a simple special from a building id.
  */

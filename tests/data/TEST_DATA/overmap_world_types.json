@@ -1,0 +1,9 @@
+[
+  {
+    "type": "world_type",
+    "id": "test_no_overmap_generation",
+    "name": { "str": "Dimension without overmap generation" },
+    "generate_overmap": false,
+    "save_prefix": "test_no_overmap_generation_"
+  }
+]
