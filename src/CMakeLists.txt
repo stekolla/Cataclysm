@@ -121,6 +121,11 @@ if (TILES)
             ${CATACLYSM_HEADERS})
     target_include_directories(cataclysm-tiles-common INTERFACE ${CMAKE_SOURCE_DIR}/src)
 
+    if (EMSCRIPTEN AND CATA_DEVELOPMENT_BUILD AND CATA_USE_PCH)
+        target_precompile_headers(cataclysm-tiles-common PRIVATE
+            "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/pch.h>")
+    endif ()
+
     if (WIN32)
         add_definitions(-DUSE_WINMAIN)
         add_executable(

@@ -97,6 +97,20 @@ bash build-scripts/run-docker.sh python3 scripts/run-wasm-tests.py \
 For a native integration measurement, invoke `tests/cata_test` from the candidate build with
 `--rng-seed 1 --user-dir="$(mktemp -d)" 'activity skip wait timing'` in Docker.
 
+### Experimental Wasm precompiled header
+
+Leave `CATA_USE_PCH` off for normal development; see the
+[Wasm PCH experiment](build-performance.md#wasm-precompiled-header-experiment) for the trade-off.
+To reproduce the experiment, inherit from `wasm-tiles` in a separate configure preset and set
+`CATA_USE_PCH` to `ON`. Set it back to `OFF` to disable PCH without source changes. Toggling it
+changes compiler commands, so use a separate build directory or wait for an already necessary
+rebuild.
+
+The standard-library PCH applies only to C++ engine objects shared by the Wasm development
+game and tests. Lua binding translation units, third-party libraries, distribution builds,
+and native Linux tests are excluded from this option. It does not change optimization or job
+limits.
+
 ## Build concurrency and compiler cache
 
 `./play` and `./test` share the same controls. Set `CATA_BUILD_JOBS` to limit C/C++ compilation
