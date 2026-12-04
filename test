@@ -60,28 +60,33 @@ suite=$1 filter=$2 reuse=$3 list=$4
 printf 'Docker startup: %ss\n' "$(( $(date +%s) - $5 ))" >&2
 
 run_suite() {
-    bash build-scripts/build-preset.sh "$1"
-    ctest --test-dir "out/build/$1" --verbose --no-tests=error -R "$2"
+    local preset=$1 pattern=$2
+    shift 2
+    bash build-scripts/build-preset.sh "$preset" "$@"
+    ctest --test-dir "out/build/$preset" --verbose --no-tests=error -R "$pattern"
 }
 
 browser_runner() {
-    python3 scripts/run-wasm-tests.py out/build/wasm-tests/web/cata_test-tiles.html "$@"
+    python3 scripts/run-wasm-tests.py out/build/wasm-tiles/web/cata_test-tiles.html "$@"
 }
 
 case "$suite" in
     linux|fast|all)
         run_suite linux-tests '^(unit|data|integration)$'
-        if [[ "$suite" == all ]]; then run_suite wasm-tests '^test-tiles$'; fi
+        if [[ "$suite" == all ]]; then
+            run_suite wasm-tiles '^test-tiles$' --target cata_test-tiles cataclysm-tiles
+            browser_runner --smoke-only
+        fi
         exit ;;
     browser-smoke)
-        bash build-scripts/build-preset.sh wasm-tests --target cataclysm-tiles
+        bash build-scripts/build-preset.sh wasm-tiles --target cataclysm-tiles
         browser_runner --smoke-only
         exit ;;
 esac
 
 if [[ -z "$filter" && "$list" == false ]]; then
     case "$suite" in
-        wasm) run_suite wasm-tests '^test-tiles$' ;;
+        wasm) run_suite wasm-tiles '^test-tiles$' --target cata_test-tiles ;;
         *) run_suite linux-tests "^$suite$" ;;
     esac
     exit
@@ -89,7 +94,7 @@ fi
 
 if [[ "$suite" == wasm ]]; then
     if [[ "$reuse" == false ]]; then
-        bash build-scripts/build-preset.sh wasm-tests --target cata_test-tiles
+        bash build-scripts/build-preset.sh wasm-tiles --target cata_test-tiles
     else
         printf '%s\n' 'Reusing the Wasm test build.'
     fi

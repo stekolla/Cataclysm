@@ -2,6 +2,8 @@
 """Run a CMake preset and report metrics for this invocation."""
 
 import collections
+import fcntl
+import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -96,7 +98,22 @@ def configure_options(directory):
 
 def main(preset, *arguments):
     directory = Path("out/build") / preset
+    directory.mkdir(parents=True, exist_ok=True)
+    with (directory / ".cataclysm-build.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(f"Waiting for an active build in {directory}", flush=True)
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        return build(directory, preset, arguments)
+
+
+def build(directory, preset, arguments):
     options, parallel = configure_options(directory)
+    preset_inputs = hashlib.sha256(
+        read_log(Path("CMakePresets.json")) + b"\0" + read_log(Path("CMakeUserPresets.json"))
+    ).hexdigest().encode()
+    configured_inputs = directory / ".cataclysm-preset-inputs"
     log = directory / ".ninja_log"
     before = read_log(log)
     environment = os.environ.copy()
@@ -106,12 +123,14 @@ def main(preset, *arguments):
         total_start = time.monotonic()
         status = 1
         try:
-            if options or not (directory / "build.ninja").is_file():
+            if (options or read_log(configured_inputs) != preset_inputs
+                    or not (directory / "build.ninja").is_file()):
                 started = time.monotonic()
                 status = subprocess.call(["cmake", "--preset", preset, *options], env=environment)
                 print(f"CMake configuration: {time.monotonic() - started:.3f}s", flush=True)
                 if status:
                     return status
+                configured_inputs.write_bytes(preset_inputs)
                 before = read_log(log)
             status = subprocess.call(
                 ["cmake", "--build", "--preset", preset, "--parallel", str(parallel), *arguments], env=environment,
@@ -127,4 +146,7 @@ def main(preset, *arguments):
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:]))
+    try:
+        sys.exit(main(*sys.argv[1:]))
+    except KeyboardInterrupt:
+        sys.exit(130)

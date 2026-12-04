@@ -193,7 +193,7 @@ def check_game(devtools, base_url):
     print("Browser game sizing, tileset, and saved-profile checks passed.")
 
 
-def run(test_page, chrome, test_filter, list_tests, smoke_only):
+def run(test_page, chrome, test_filter, list_tests, smoke_only, test_only):
     handler = partial(QuietHandler, directory=test_page.parent)
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         server_thread = Thread(target=server.serve_forever, daemon=True)
@@ -229,7 +229,7 @@ def run(test_page, chrome, test_filter, list_tests, smoke_only):
                             run_catch_tests(
                                 devtools, test_url, 90 if test_filter or list_tests else 15 * 60
                             )
-                        if smoke_only or (not test_filter and not list_tests):
+                        if smoke_only or (not test_only and not test_filter and not list_tests):
                             check_game(devtools, base_url)
                         # Closing Chromium can disconnect DevTools before it replies.
                         devtools.request("Browser.close")
@@ -254,6 +254,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--list", action="store_true")
     mode.add_argument("--smoke-only", action="store_true")
+    mode.add_argument("--test-only", action="store_true", help="Run Catch2 without the standalone game checks.")
     mode.add_argument("--filter", help="Catch2 name or tag. Skip the standalone game checks.")
     args = parser.parse_args()
     if args.filter is not None and (not args.filter.strip() or args.filter.startswith("-")):
@@ -265,7 +266,7 @@ def main():
     chrome = os.environ.get("CHROME_BIN")
     if not chrome:
         parser.error("Set CHROME_BIN to a Chromium or Chrome executable.")
-    run(args.test_page.resolve(), chrome, args.filter, args.list, args.smoke_only)
+    run(args.test_page.resolve(), chrome, args.filter, args.list, args.smoke_only, args.test_only)
 
 
 if __name__ == "__main__":

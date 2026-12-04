@@ -21,26 +21,7 @@
         "BACKTRACE": "OFF",
         "DYNAMIC_LINKING": "OFF",
         "BUILD_SDL3": "ON",
-        "TESTS": "OFF"
-      }
-    },
-    {
-      "name": "wasm-tests",
-      "binaryDir": "${sourceDir}/out/build/${presetName}",
-      "displayName": "WebAssembly Tests",
-      "description": "Build the browser game and Catch2 runner for headless-browser tests.",
-      "generator": "Ninja",
-      "cacheVariables": {
-        "CMAKE_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
-        "CMAKE_BUILD_TYPE": "Release",
-        "TILES": "ON",
-        "CURSES": "OFF",
-        "SOUND": "OFF",
-        "BACKTRACE": "OFF",
-        "DYNAMIC_LINKING": "OFF",
-        "BUILD_SDL3": "ON",
         "TESTS": "ON",
-        "CATA_FORMAT_TARGETS": "OFF",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },
@@ -66,7 +47,7 @@
   ],
   "buildPresets": [
     { "name": "wasm-tiles", "configurePreset": "wasm-tiles", "targets": [ "cataclysm-tiles" ] },
-    { "name": "wasm-tests", "configurePreset": "wasm-tests", "targets": [ "cataclysm-tiles", "cata_test-tiles" ] },
+    { "name": "wasm-tests", "configurePreset": "wasm-tiles", "targets": [ "cata_test-tiles" ] },
     { "name": "linux-tests", "configurePreset": "linux-tests", "targets": [ "cata_test" ] }
   ]
 }

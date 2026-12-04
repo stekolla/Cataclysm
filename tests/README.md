@@ -21,8 +21,9 @@ JSON from the checkout and uses a fresh test directory for each focused run.
 
 Unit cases skip game initialization. Data cases use the production definition loader and test
 fixtures without creating a playable world or loading a map. Integration cases use the game
-harness. Focused Wasm builds update only the test executable and its assets. The runner rejects
-filters that match no eligible cases.
+harness. Wasm test builds reuse the player’s engine objects in `out/docker-build/wasm-tiles` and
+select the test executable and its fixtures independently. The runner rejects filters that match
+no eligible cases.
 
 `./test focus` and `./test focus --wasm` remain available for existing-build reruns. Prefer a
 named suite so the runner can select the appropriate initialization. When invoking the Linux
@@ -50,8 +51,8 @@ or systems and automated checks leave a gap. [Serve the existing Wasm build](../
 ./test integration   # Linux gameplay integration suite
 ./test linux         # All three Linux suites
 ./test browser-smoke # Standalone player game startup, sizing, and browser saves
-./test wasm          # Wasm suite and standalone player smoke checks
-./test all           # Linux and Wasm routes, sequentially
+./test wasm          # Wasm Catch2 suite
+./test all           # Linux and Wasm suites, then the player smoke checks
 ```
 
 CI runs the Linux unit suite. Use `[unit]` for isolated cases, `[data]` for cases that need

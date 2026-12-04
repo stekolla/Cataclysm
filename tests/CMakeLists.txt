@@ -39,7 +39,7 @@ elseif (EMSCRIPTEN AND TILES AND NOT CURSES)
         NAME test-tiles
         COMMAND ${Python3_EXECUTABLE}
             ${CMAKE_SOURCE_DIR}/scripts/run-wasm-tests.py
-            $<TARGET_FILE:cata_test-tiles>
+            $<TARGET_FILE:cata_test-tiles> --test-only
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 else()
     message(FATAL_ERROR "Tests are supported only in the Linux native test-only and Emscripten tiles configurations.")

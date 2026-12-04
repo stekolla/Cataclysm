@@ -63,13 +63,17 @@ hits and misses.
 
 ## Testing and Reusing a Browser Build
 
-See the [testing guide](../tests/README.md) to choose a suite. If you already built the game with
-`./test wasm` or `./test all`, serve that output without rebuilding. From the repository root,
-with port 8000 free:
+See the [testing guide](../tests/README.md) to choose a suite. The player and the Wasm test runner
+share engine objects and the common asset package in `wasm-tiles`. `./play` builds
+`cataclysm-tiles`, `./test wasm` builds `cata_test-tiles`, and `./test browser-smoke` builds and
+checks the player. The preset wrapper serializes requests for the same build directory.
+
+If you already built the player, serve that output without rebuilding. From the repository
+root, with port 8000 free:
 
 ```sh
 CATA_DOCKER_PUBLISH=1 bash build-scripts/run-docker.sh \
-    python3 -m http.server 8000 --bind 0.0.0.0 --directory out/build/wasm-tests/web
+    python3 -m http.server 8000 --bind 0.0.0.0 --directory out/build/wasm-tiles/web
 ```
 
 Open the same URL as for `./play`. Rebuild only when inputs change or a failure requires it. If the user objects to waiting, ask before starting another long build and report what is still unverified.
@@ -81,7 +85,8 @@ content-only change leaves a current Wasm executable in place. To refresh just t
 package in an already configured browser build, run:
 
 ```sh
-bash build-scripts/run-docker.sh cmake --build --preset wasm-tiles --target cataclysm-assets
+bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh \
+    wasm-tiles --target cataclysm-assets
 ```
 
 Serve or distribute the player HTML, JavaScript, Wasm, `cataclysm-assets.js`, and

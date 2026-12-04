@@ -104,7 +104,7 @@ if (CATA_TESTS_ONLY)
         message(FATAL_ERROR "The test-only native configuration is supported on Linux with curses tests only.")
     endif()
 elseif (NOT EMSCRIPTEN OR NOT TILES OR CURSES OR SOUND)
-    message(FATAL_ERROR "The supported game target is browser tiles with curses and sound disabled. Use the wasm-tiles or wasm-tests preset.")
+    message(FATAL_ERROR "The supported game target is browser tiles with curses and sound disabled. Use the wasm-tiles configure preset.")
 endif()
 
 if (TESTS)
