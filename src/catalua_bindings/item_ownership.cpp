@@ -2,6 +2,7 @@
 #include "catalua_bindings_utils.h"
 #include "catalua_luna_doc.h"
 #include "character.h"
+#include "enchantments/enchantment.h"
 #include "faction.h"
 #include "item.h"
 #include "itype.h"

@@ -1,12 +1,10 @@
 #pragma once
 
 #include "action.h"
-#include "bionics.h"
 #include "bodypart.h"
 #include "calendar.h"
 #include "character_id.h"
 #include "color.h"
-#include "combat_constants.h"
 #include "coordinates.h"
 #include "creature.h"
 #include "cursesdef.h"
@@ -14,14 +12,11 @@
 #include "enum_int_operators.h"
 #include "enums.h"
 #include "flat_set.h"
-#include "game_constants.h"
 #include "inventory.h"
 #include "item.h"
 #include "item_handling_constants.h"
 #include "item_handling_util.h"
 #include "memory_fast.h"
-#include "mtype.h"
-#include "mutation.h"
 #include "pimpl.h"
 #include "player_activity_ptr.h"
 #include "pldata.h"
@@ -51,6 +46,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
+#include <variant>
 #include <vector>
 
 class JsonIn;
@@ -639,7 +635,7 @@ public:
     int blocks_left = 0;
     int dodges_left = 0;
 
-    double recoil = MAX_RECOIL;
+    double recoil;
 
     profession_id prof;
     std::string custom_profession;
@@ -805,7 +801,7 @@ public:
     bool has_trait(const trait_id& b) const override;
 
     /** Returns true if the player has one of the traits from set */
-    bool has_one_of_traits(const TraitSet& trait_set) const;
+    bool has_one_of_traits(const std::set<trait_id>& trait_set) const;
 
     /** Returns true if the player has the entered starting trait */
     bool has_base_trait(const trait_id& b) const;

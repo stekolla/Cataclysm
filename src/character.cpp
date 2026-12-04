@@ -476,6 +476,7 @@ Character& get_player_character() { return ::get_avatar(); }
 // *INDENT-OFF*
 Character::Character()
     : location_visitable<Character>(),
+      recoil(MAX_RECOIL),
       worn(new worn_item_location(this)),
       cached_time(calendar::before_time_starts),
       inv(new character_item_location(this)),
@@ -688,6 +689,7 @@ void Character::move_operator_common(Character&& source) noexcept {
 
 Character::Character(Character&& source) noexcept
     : Creature(std::move(source)),
+      recoil(MAX_RECOIL),
       worn(new worn_item_location(this)),
       inv(new character_item_location(this)) {
     move_operator_common(std::move(source));

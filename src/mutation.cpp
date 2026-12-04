@@ -43,9 +43,9 @@
 #include <iterator>
 #include <memory>
 #include <numeric>
+#include <set>
 #include <unordered_set>
 
-using TraitSet = std::set<trait_id>;
 
 static const activity_id ACT_TREE_COMMUNION("ACT_TREE_COMMUNION");
 
@@ -121,7 +121,7 @@ bool Character::has_trait(const trait_id& b) const {
     return my_mutations.contains(b) || enchantment_cache->get_mutations().contains(b);
 }
 
-bool Character::has_one_of_traits(const TraitSet& trait_set) const {
+bool Character::has_one_of_traits(const std::set<trait_id>& trait_set) const {
     for (const trait_id& trait : trait_set) {
         if (my_mutations.contains(trait) || enchantment_cache->get_mutations().contains(trait)) {
             return true;

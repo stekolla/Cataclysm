@@ -1,10 +1,12 @@
 #if defined(TILES)
+#    include "bionics.h"
 #    include "cata_tiles.h"
 #    include "character.h"
 #    include "color.h"
 #    include "map/field.h"
 #    include "map/map.h"
 #    include "monster.h"
+#    include "mutation.h"
 #    include "overmap/omdata.h"
 #    include "profile.h"
 #    include "vehicle/veh_type.h"

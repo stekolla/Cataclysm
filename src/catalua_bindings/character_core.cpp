@@ -5,6 +5,8 @@
 #include "character.h"
 #include "creature.h"
 #include "faction.h"
+#include "magic/magic.h"
+#include "mutation.h"
 #include "type_id.h"
 #include "units_mass.h"
 #include "units_temperature.h"

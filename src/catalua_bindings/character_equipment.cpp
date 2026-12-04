@@ -8,6 +8,7 @@
 #include "flag.h"
 #include "inventory.h"
 #include "item.h"
+#include "mutation.h"
 #include "skill.h"
 #include "type_id.h"
 #include "units_mass.h"

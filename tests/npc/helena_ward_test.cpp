@@ -7,6 +7,7 @@
 #include "../player_helpers.h"
 #include "../state_helpers.h"
 #include "avatar.h"
+#include "bionics.h"
 #include "calendar.h"
 #include "cata_utility.h"
 #include "character/bionic_surgery.h"
