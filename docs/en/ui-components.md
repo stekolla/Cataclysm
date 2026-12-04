@@ -1,0 +1,68 @@
+# UI components
+
+Use the smallest existing component that fits the interaction. Compose with the game's
+character-cell UI and follow the [keyboard and menu standards](change-a-menu.md). The browser
+build uses these same components; do not add a separate browser-native UI.
+
+## Foundational infrastructure
+
+| Infrastructure                                                                        | Use                                                                 | Limits                                                                                       |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [`catacurses`](../../src/cursesdef.h) and the [tile renderer](../../src/sdltiles.cpp) | Create windows and draw in character cells.                         | Size and position in cells, not browser pixels.                                              |
+| [`ui_adaptor`](../../src/ui_manager.h)                                                | Register resize and redraw callbacks, including for nested screens. | Own the adaptor for the screen's lifetime. Redraw should reflect state, not change gameplay. |
+| [`input_context`](../../src/input.h)                                                  | Register actions, handle input, and look up live keybindings.       | Register only relevant actions; avoid physical key checks for ordinary navigation.           |
+| [Colors](../../src/color.h)                                                           | Use the existing palette and highlight helpers.                     | Color alone should not convey important state.                                               |
+
+## Presentation primitives
+
+| Primitive                                        | Use                                                                                                                                           | Limits                                                                                                            |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [Borders and titles](../../src/output.h)         | Frame a window with `draw_border`; place its title in the top border.                                                                         | Prefer neutral borders and minimal dividers.                                                                      |
+| [Tabs and aligned text](../../src/output.h)      | Mark actual peer panels with tab helpers; use text alignment and trimming helpers for columns.                                                | Tabs are not a replacement for ordinary vertical navigation.                                                      |
+| [Scrollbar and wrapped text](../../src/output.h) | Show overflow and current position with `scrollbar`; use `foldstring` and text-width helpers for translated copy.                             | A scrollbar does not own scroll position. Bound the text by its region.                                           |
+| [Status and progress popups](../../src/popup.h)  | Use `static_popup` for short status messages and `throbber_popup` for indeterminate work.                                                     | Neither measures progress or replaces a confirmation dialog.                                                      |
+| [Action hints](../../src/ui/action_hints.h)      | Format an ordered list of relevant actions with active keyboard bindings. Use the wrapped line count for layout and draw in a dedicated area. | Presentation only; the screen registers and handles actions. Budget space for longer translations and rebindings. |
+
+### Shared visual conventions
+
+Use a neutral frame, a visible title, and one prominent highlight on the selected row. Align
+settings and their values in separate columns and mark values that respond to Left and Right.
+Use action-oriented labels without a value for commands. Mute disabled controls and prevent
+their activation. Headings, separators, and informational values are visually distinct and not
+selectable. Where a component supports categories, indent their contents consistently and show
+whether the category is expanded.
+
+Separate the selected row's description from keyboard hints; wrap both without crowding out the
+list. Use the existing semantic warning and error colors for meaningful state. Keep window
+dimensions stable while changing selections or values, and recalculate layout on viewport
+resize. Do not introduce a theme engine, decorative controls, or mouse-dependent interactions.
+
+## Interactive components
+
+| Component                                                  | Prefer it for                                                                    | Limits                                                                                                                            |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [`uilist`](../../src/ui.h)                                 | Selecting an item or action, with optional search, categories, and descriptions. | Use the settings list rather than encoding editable values into ordinary list strings and custom key handlers.                    |
+| [`query_popup`](../../src/popup.h)                         | Confirmations, warnings, and modal decisions.                                    | For transactional changes, the caller owns the decision and applies it explicitly.                                                |
+| [`string_input_popup`](../../src/string_input_popup.h)     | Short text and numeric entry.                                                    | Single line; check whether input was confirmed and validate it before updating the value.                                         |
+| [`string_editor_window`](../../src/string_editor_window.h) | Longer, multiline text editing.                                                  | The caller provides the window and owns the edited text.                                                                          |
+| [`scrolling_text_view`](../../src/output.h)                | Read-only text that needs independent scrolling.                                 | The caller provides the window and input handling.                                                                                |
+| [`settings_list`](../../src/ui/settings_list.h)            | Editing several settings alongside related actions and read-only information.    | A single vertical list; no tabs or collapsible categories yet. The caller owns values, validation, dependencies, and persistence. |
+
+For a settings list, add typed rows with accessors to the caller's draft, then select the
+appropriate initial row. Use a description callback if the description depends on the value.
+Left and Right adjust booleans, enumerations, and numbers; Enter activates a command, toggles
+or cycles a value, or opens a nested editor. Bind `HOME` and `END` in the screen's input context;
+those actions do not have global defaults. Bind direct row shortcuts only when useful, and
+use a contextual command for actions that should preserve the current selection. Confirm
+consequential changes with a popup in the caller. See [world setup](../../src/worldfactory.cpp)
+for an example that keeps registration and persistence out of the list.
+
+## Domain-specific components
+
+| Component                                                                                         | Use                                                               | Limits                                                                                            |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [Inventory selectors](../../src/inventory_ui.h) and [inventory menus](../../src/game_inventory.h) | Select gameplay items and quantities, using the existing presets. | Item-specific; do not substitute a generic list that loses item eligibility or quantity behavior. |
+| [Dialogue window](../../src/dialogue_win.h)                                                       | NPC conversation history and responses.                           | Use [dialogue definitions](add-npc-dialogue.md) for authored conversations.                       |
+| [Trading interface](../../src/npctrade.h)                                                         | Transactions between characters.                                  | Trade rules and values belong to the trading subsystem, not generic menus.                        |
+| [Overmap UI](../../src/overmap/overmap_ui.h) and [look-around UI](../../src/ui/look_around.h)     | Spatial navigation and selection.                                 | Depend on their respective map coordinates and views.                                             |
+| [HUD panels](../../src/panels.h)                                                                  | Gameplay status alongside the map.                                | Not a replacement for a modal menu or a settings screen.                                          |

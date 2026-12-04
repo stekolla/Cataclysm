@@ -1,0 +1,101 @@
+#pragma once
+
+#include "ui/action_hints.h"
+
+#include <functional>
+#include <optional>
+#include <string>
+#include <variant>
+#include <vector>
+
+class settings_list {
+public:
+    using text_source = std::function<std::string()>;
+    using command = std::function<void()>;
+
+    struct action {
+        command invoke;
+    };
+    struct boolean {
+        std::function<bool()> get;
+        std::function<void(bool)> set;
+    };
+    struct enumeration {
+        text_source get;
+        std::function<void(int)> adjust;
+    };
+    struct numeric {
+        std::function<int()> get;
+        std::function<void(int)> set;
+        int minimum;
+        int maximum;
+        int step = 1;
+    };
+    struct text {
+        text_source get;
+        std::function<void(const std::string&)> set;
+        int max_length;
+    };
+    struct read_only {
+        text_source get;
+    };
+    struct heading {};
+    struct separator {};
+    using control =
+        std::variant<action, boolean, enumeration, numeric, text, read_only, heading, separator>;
+
+    struct row {
+        std::string label;
+        control value;
+        text_source description = {};
+        std::function<bool()> enabled = {};
+        std::function<bool()> visible = {};
+    };
+
+    struct edit_request {
+        const std::string& title;
+        std::string value;
+        int max_length;
+        bool numeric;
+    };
+    using editor = std::function<std::optional<std::string>(const edit_request&)>;
+
+    settings_list(std::string title, std::string category);
+
+    auto add_row(row entry) -> int;
+    void add_shortcut(action_hint hint, command invoke);
+    void bind_row(action_hint hint, int row_id);
+    void select(int row_id);
+    void accept();
+    auto run() -> bool;
+
+    // Interaction state and dispatch are independent of the window and editor.
+    void set_page_size(int size);
+    auto selection() const -> int;
+    auto scroll_offset() const -> int;
+    auto handle_action(const std::string& id, const editor& edit) -> std::optional<std::string>;
+
+private:
+    struct shortcut {
+        action_hint hint;
+        std::variant<command, int> target;
+    };
+    enum class outcome { waiting, accepted, canceled };
+
+    std::string title_;
+    std::string category_;
+    std::vector<row> rows_;
+    std::vector<int> visible_;
+    std::vector<shortcut> shortcuts_;
+    int selected_ = -1;
+    int offset_ = 0;
+    int page_size_ = 1;
+    outcome outcome_ = outcome::waiting;
+
+    auto selectable(int row_id) const -> bool;
+    auto shortcut_available(const shortcut& binding) const -> bool;
+    void refresh();
+    void navigate(const std::string& id);
+    auto activate(const row& entry, int direction, const editor& edit)
+        -> std::optional<std::string>;
+};

@@ -1,21 +1,19 @@
 #include "worldfactory.h"
 
-#include "catacharset.h"
 #include "debug.h"
 #include "filesystem.h"
 #include "fstream_utils.h"
 #include "game/active_world.h"
 #include "game/savegame_format.h"
-#include "input.h"
 #include "json.h"
 #include "mod_manager.h"
 #include "output.h"
 #include "path_info.h"
 #include "rng.h"
 #include "string_formatter.h"
-#include "string_input_popup.h"
 #include "translations.h"
 #include "ui.h"
+#include "ui/settings_list.h"
 
 #include <array>
 #include <exception>
@@ -50,69 +48,49 @@ auto configure_world(WORLDINFO& draft) -> bool {
     draft.initialize_seed(random_seed_phrase());
     draft.reset_advanced_settings();
 
-    enum setup_row : int { seed, difficulty, advanced, proceed };
-    auto selected = static_cast<int>(proceed);
-    const auto keys = input_context("WORLD_SETUP");
-
-    while (true) {
-        auto menu = uilist(_("New Game - World Setup"), {});
-        menu.input_category = "WORLD_SETUP";
-        menu.filtering = false;
-        menu.allow_additional = true;
-        menu.additional_actions =
-            {{"LEFT", translation()},
-             {"RIGHT", translation()},
-             {"EDIT_SEED", translation()},
-             {"RANDOMIZE_SEED", translation()},
-             {"ADVANCED_WORLD_SETTINGS", translation()}};
-        menu.text = draft.difficulty_description();
-        menu.desc_enabled = true;
-        menu.footer_text = string_format(
-            _("[%s] Select  [%s] Back\n"
-              "[%s] Edit seed  [%s] Randomize seed  [%s] Advanced settings"),
-            keys.get_desc("CONFIRM", 1), keys.get_desc("QUIT", 1), keys.get_desc("EDIT_SEED", 1),
-            keys.get_desc("RANDOMIZE_SEED", 1), keys.get_desc("ADVANCED_WORLD_SETTINGS", 1));
-        menu.addentry(seed, true, 0, _("World seed: %s"), draft.seed_text);
-        menu.addentry(difficulty, true, 0, _("Difficulty: %1$s  [%2$s / %3$s]"),
-                      draft.difficulty_name(), keys.get_desc("LEFT", 2), keys.get_desc("RIGHT", 2));
-        menu.addentry(advanced, true, 0, _("Advanced settings"));
-        menu.addentry(proceed, true, 0, _("Continue"));
-        menu.selected = selected;
-
-        const auto setup_ui = menu.create_or_get_ui_adaptor();
-        do {
-            menu.query(false);
-        } while (menu.ret == UILIST_WAIT_INPUT && menu.ret_act != "HELP_KEYBINDINGS");
-        selected = menu.selected;
-        if (menu.ret == proceed) { return true; }
-        if (menu.ret == UILIST_CANCEL || menu.ret == UILIST_ERROR) { return false; }
-
-        const auto& action = menu.ret_act;
-        if (menu.ret == difficulty) {
-            selected = proceed;
-        } else if (selected == difficulty && (action == "LEFT" || action == "RIGHT")) {
-            if (!draft.matches_difficulty()
-                && !query_yn(_("Replace your custom difficulty settings?"))) {
-                continue;
-            }
-            draft.cycle_difficulty(action == "RIGHT" ? 1 : -1);
-        } else if (menu.ret == seed || action == "EDIT_SEED") {
-            const auto edited_seed =
-                string_input_popup()
-                    .title(_("World seed"))
-                    .text(draft.seed_text)
-                    .width(48)
-                    .max_length(64)
-                    .query_string();
-            if (!edited_seed.empty()) { draft.initialize_seed(edited_seed); }
-        } else if (action == "RANDOMIZE_SEED") {
-            auto new_seed = random_seed_phrase();
-            while (new_seed == draft.seed_text) { new_seed = random_seed_phrase(); }
-            draft.initialize_seed(new_seed);
-        } else if (menu.ret == advanced || action == "ADVANCED_WORLD_SETTINGS") {
-            get_options().show(false, &draft);
-        }
-    }
+    auto menu = settings_list(_("New Game - World Setup"), "WORLD_SETUP");
+    const auto seed = menu.add_row({
+        _("World seed"),
+        settings_list::text{
+            [&] { return draft.seed_text; },
+            [&](const std::string& value) {
+                if (!value.empty()) { draft.initialize_seed(value); }
+            },
+            64},
+        [] { return _("Use the same seed and world settings to reproduce world geography."); },
+    });
+    menu.add_row({
+        _("Difficulty"),
+        settings_list::enumeration{
+            [&] { return draft.difficulty_name(); },
+            [&](int direction) {
+                if (draft.matches_difficulty()
+                    || query_yn(_("Replace your custom difficulty settings?"))) {
+                    draft.cycle_difficulty(direction);
+                }
+            }},
+        [&] { return draft.difficulty_description(); },
+    });
+    menu.add_row({{}, settings_list::separator{}});
+    const auto advanced = menu.add_row({
+        _("Advanced settings"),
+        settings_list::action{[&] { get_options().show(false, &draft); }},
+        [] { return _("Customize world generation and difficulty settings for this game."); },
+    });
+    const auto proceed = menu.add_row({
+        _("Continue"),
+        settings_list::action{[&] { menu.accept(); }},
+        [] { return _("Start a new game using these world settings."); },
+    });
+    menu.bind_row({"EDIT_SEED", to_translation("Edit seed")}, seed);
+    menu.add_shortcut({"RANDOMIZE_SEED", to_translation("Randomize seed")}, [&] {
+        auto new_seed = random_seed_phrase();
+        while (new_seed == draft.seed_text) { new_seed = random_seed_phrase(); }
+        draft.initialize_seed(new_seed);
+    });
+    menu.bind_row({"ADVANCED_WORLD_SETTINGS", to_translation("Advanced settings")}, advanced);
+    menu.select(proceed);
+    return menu.run();
 }
 
 } // namespace

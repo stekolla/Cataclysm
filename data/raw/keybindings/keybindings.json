@@ -875,6 +875,20 @@
   },
   {
     "type": "keybinding",
+    "id": "HOME",
+    "category": "WORLD_SETUP",
+    "name": "Go to first entry",
+    "bindings": [ { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "WORLD_SETUP",
+    "name": "Go to last entry",
+    "bindings": [ { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "EDIT_SEED",
     "category": "WORLD_SETUP",
     "name": "Edit seed",

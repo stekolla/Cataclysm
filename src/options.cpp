@@ -33,6 +33,7 @@
 #include "string_utils.h"
 #include "title_screen.h"
 #include "translations.h"
+#include "ui/action_hints.h"
 #include "ui_manager.h"
 #include "worldfactory.h"
 
@@ -3123,8 +3124,11 @@ static void refresh_tiles(bool, bool, bool, bool) {}
 static void draw_borders_external(
     const catacurses::window& w, int horizontal_level, const std::set<int>& vert_lines,
     const bool world_options_only) {
-    draw_border(w, BORDER_COLOR,
-                world_options_only ? _(" ADVANCED WORLD SETTINGS ") : _(" OPTIONS "));
+    if (world_options_only) {
+        draw_border(w, BORDER_COLOR, _(" Advanced World Settings "), c_white);
+    } else {
+        draw_border(w, BORDER_COLOR, _(" OPTIONS "));
+    }
     // intersections
     mvwputch(w, point(0, horizontal_level), BORDER_COLOR, LINE_XXXO);              // |-
     mvwputch(w, point(getmaxx(w) - 1, horizontal_level), BORDER_COLOR, LINE_XOXX); // -|
@@ -3237,7 +3241,12 @@ void options_manager::show(bool ingame, WORLDINFO* draft) {
     ctxt.register_action("CONFIRM");
     ctxt.register_action("HELP_KEYBINDINGS");
 
-    const int iWorldOffset = world_options_only ? 2 : 0;
+    const auto world_hints = std::vector<action_hint>{
+        {"CONFIRM", to_translation("Select")},
+        {"RESET_WORLD_SETTINGS", to_translation("Reset settings")},
+        {"QUIT", to_translation("Back")},
+    };
+    auto iWorldOffset = 0;
     int iMinScreenWidth = 0;
     const int iTooltipHeight = 4;
     int iContentHeight = 0;
@@ -3260,6 +3269,10 @@ void options_manager::show(bool ingame, WORLDINFO* draft) {
         }
 
         iMinScreenWidth = std::max(FULL_SCREEN_WIDTH, TERMX / 2);
+        if (world_options_only) {
+            const auto hints = format_action_hints(ctxt, world_hints, iMinScreenWidth - 4);
+            iWorldOffset = 1 + std::min(2, static_cast<int>(hints.size()));
+        }
         const int iOffsetX = TERMX > FULL_SCREEN_WIDTH ? (TERMX - iMinScreenWidth) / 2 : 0;
         iContentHeight = TERMY - 3 - iTooltipHeight - iWorldOffset;
 
@@ -3288,13 +3301,11 @@ void options_manager::show(bool ingame, WORLDINFO* draft) {
             w_options_border, iTooltipHeight + 1 + iWorldOffset, vert_lines, world_options_only);
         if (draft) {
             const auto header = string_format(_("Difficulty: %s"), draft->difficulty_name());
-            const auto hints = string_format(
-                _("[%s] Select  [%s] Reset settings  [%s] Back"), ctxt.get_desc("CONFIRM", 1),
-                ctxt.get_desc("RESET_WORLD_SETTINGS", 1), ctxt.get_desc("QUIT", 1));
             mvwprintz(w_options_border, point(2, 1), c_white,
                       utf8_truncate(header, iMinScreenWidth - 4));
-            mvwprintz(w_options_border, point(2, 2), c_white,
-                      utf8_truncate(hints, iMinScreenWidth - 4));
+            draw_action_hints(
+                w_options_border, point(2, 2),
+                format_action_hints(ctxt, world_hints, iMinScreenWidth - 4), iWorldOffset - 1);
         }
         draw_borders_internal(w_options_header, vert_lines);
 
@@ -3457,6 +3468,7 @@ void options_manager::show(bool ingame, WORLDINFO* draft) {
         const std::string action = ctxt.handle_input();
 
         if (draft && action == "QUIT") { return; }
+        if (draft && action == "HELP_KEYBINDINGS") { ui.mark_resize(); }
         if (draft && action == "RESET_WORLD_SETTINGS") {
             if (query_yn(_("Reset all advanced settings to their defaults for this game?"))) {
                 draft->reset_advanced_settings();

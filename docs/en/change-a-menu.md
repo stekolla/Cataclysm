@@ -7,6 +7,7 @@ application interaction patterns.
 This guide defines the interaction and implementation standards for new interfaces and substantive
 changes to existing interfaces. Reuse established components and conventions. Do not redesign
 unrelated interfaces merely to bring them into alignment with this guide.
+Start with the [UI component inventory](ui-components.md) when choosing an implementation.
 
 ## Interaction requirements
 
@@ -106,7 +107,8 @@ Prefer `input_context`, existing action IDs, `handle_input()`, and the bindings 
 `data/raw/keybindings/keybindings.json` for new or substantially revised input handling. Define
 new contextual actions only when existing actions do not describe the operation adequately.
 
-Use `get_desc()` and existing keybinding formatting helpers to display active bindings rather than
+Use the [shared action hints](ui-components.md#presentation-primitives) for a dedicated shortcut
+area. In other layouts, use `get_desc()` and existing keybinding formatting helpers rather than
 hardcoding labels that become inaccurate after rebinding. Use the existing menu hotkey facilities
 for direct selection. Preserve existing specialized input loops when migration would be unrelated
 to the task.
@@ -144,8 +146,10 @@ current selection must be visually apparent.
 
 ### Settings and value selection
 
-Use the existing options interface as the model for settings. Display the setting name and its
-current value together.
+Use the [settings list](ui-components.md#interactive-components) for screens that edit a collection
+of settings. Do not build these screens out of `uilist` entry strings and custom handlers when the
+settings list supports the required controls. Keep the configuration and its save or cancel logic
+in the caller. Display setting names and current values in distinct, aligned columns.
 
 - Boolean settings should clearly communicate their state using text such as `On` / `Off` or
   `Yes` / `No`. Do not rely solely on color.
