@@ -131,6 +131,72 @@ directory in each checkout to share a cache. Use `ccache --show-stats` via the D
 storage usage and lifetime cleanup counts. Use the preset build summary for the current build's
 hits and misses.
 
+## Targeted development validation
+
+Use the [build-validation skill](../.agents/skills/build-validation/SKILL.md) to choose checks
+and apply the [rebuild approval policy](../AGENTS.md). Run these commands from the repository root.
+
+### Compile individual C++ objects
+
+Use the actual object target from the configured build. This applies the configured compiler,
+flags, and compiler cache and produces reusable Ninja outputs without linking the game.
+
+```sh
+bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-tiles \
+    --target src/CMakeFiles/cataclysm-tiles-common.dir/character.cpp.o
+
+bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-tiles \
+    --target src/CMakeFiles/cataclysm-tiles-common.dir/character.cpp.o \
+             src/CMakeFiles/cataclysm-tiles-common.dir/monster.cpp.o
+```
+
+Find valid targets with `ninja -t targets all`. Match the full path: different sources may share
+a basename. The configured `out/build/wasm-tiles/compile_commands.json` inside Docker
+(`out/docker-build/wasm-tiles/compile_commands.json` on the host) maps source paths to compiler
+commands; find the object path in the `-o` argument and confirm it in Ninja's listing.
+
+```sh
+bash build-scripts/run-docker.sh ninja -C out/build/wasm-tiles -t targets all \
+    | grep -F '/character.cpp.o:'
+```
+
+### Estimate a rebuild
+
+Dry-run the relevant target in an existing configured Docker build. Use `ninja -n` directly for
+inspection: the preset build wrapper can configure before forwarding Ninja arguments.
+
+```sh
+# Wasm game
+bash build-scripts/run-docker.sh ninja -C out/build/wasm-tiles -n cataclysm-tiles
+# Wasm tests (shared development build directory)
+bash build-scripts/run-docker.sh ninja -C out/build/wasm-tiles -n cata_test-tiles
+# Linux tests
+bash build-scripts/run-docker.sh ninja -C out/build/linux-tests -n cata_test
+```
+
+Count `Building CXX object` lines, including any test and dependency C++ objects. Exclude C
+compilation, CMake configuration, linking, and asset packaging; Ninja's progress total includes
+those actions too. If the graph is missing or Ninja stops at `Re-running CMake`, the count is
+unknown, not zero. The glob check can cause this even without a real change because a dry run
+cannot observe the result of the check. Use `-d explain` to diagnose the stop and inspect the
+configured graph and [dependency records](#inspect-header-dependencies) without compiling.
+Those records describe possible fan-out, not the exact pending action count.
+
+### Inspect header dependencies
+
+```sh
+bash build-scripts/run-docker.sh python3 scripts/analyze-build-dependencies.py \
+    out/build/wasm-tiles --header src/item.h --json
+```
+
+Use the `dependents` object paths to choose a few consumers that exercise the changed interface
+across relevant subsystems. Include the header's implementation where applicable. Incomplete
+Ninja records can undercount fan-out; an absent path does not prove that the file is unaffected.
+
+For content-only changes, see [browser executable reuse](#testing-and-reusing-a-browser-build)
+and [asset refresh](#refresh-browser-assets) below. See the [testing guide](../tests/README.md#run-focused-checks)
+for test executable reuse.
+
 ## Testing and Reusing a Browser Build
 
 See the [testing guide](../tests/README.md) to choose a suite. The player and the Wasm test runner
@@ -146,7 +212,8 @@ CATA_DOCKER_PUBLISH=1 bash build-scripts/run-docker.sh \
     python3 -m http.server 8000 --bind 0.0.0.0 --directory out/build/wasm-tiles/web
 ```
 
-Open the same URL as for `./play`. Rebuild only when inputs change or a failure requires it. If the user objects to waiting, ask before starting another long build and report what is still unverified.
+Open the same URL as for `./play`. Reuse the player only when it already contains the relevant
+compiled changes. If only packaged assets changed, refresh those packages without relinking.
 
 ## Refresh Browser Assets
 
@@ -161,7 +228,8 @@ bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh \
 
 Serve or distribute the player HTML, JavaScript, Wasm, `cataclysm-assets.js`, and
 `cataclysm-assets.data` together from the `wasm-tiles/web` output. The Wasm test build also has
-a separate `cataclysm-test-assets` package for test fixtures and tilesets.
+a separate `cataclysm-test-assets` package for test fixtures and tilesets. Refresh it with the same
+wrapper and `--target cataclysm-test-assets` when those inputs change.
 
 ## Troubleshooting
 
@@ -178,8 +246,9 @@ reliably combine those waits with native Wasm exceptions.
 
 Run the relevant target from the repository root before building or testing. Use tools pinned
 in [CI](../.github/workflows/ci.yml), not newer substitutes. Keep the formatter's scope to
-the changed files. After bulk source/data formatting, run formatting checks and compile the
-game and tests sequentially before pushing.
+the changed files. After bulk source/data formatting, run formatting checks and use the
+[build-validation workflow](../.agents/skills/build-validation/SKILL.md) to select any
+additional checks.
 
 ## C++ Formatting
 
@@ -265,17 +334,16 @@ and misses. Cumulative action time can exceed wall time because jobs overlap. A 
 reports partial results. The cache counts include C and C++ compiler calls, while the Ninja
 compilation count includes completed C++ objects only.
 
-Query compiler-recorded dependencies from an existing build without recompiling.
+See [header dependency inspection](#inspect-header-dependencies) for an individual header.
+Query the history ranking from an existing build without recompiling:
 
 ```sh
 bash build-scripts/run-docker.sh python3 scripts/analyze-build-dependencies.py \
     out/build/wasm-tiles --history
-bash build-scripts/run-docker.sh python3 scripts/analyze-build-dependencies.py \
-    out/build/wasm-tiles --header src/item.h --json
 ```
 
-Incomplete Ninja records can undercount fan-out. The history ranking multiplies dependent
-objects by commits touching each header over the last 30 days by default. Weighted exposure
+The history ranking multiplies dependent objects by commits touching each header over the
+last 30 days by default. Weighted exposure
 uses the last recorded Ninja duration for each object, which can include cache hits. Headers in
 the same commit may invalidate overlapping objects. Use the dependent paths to investigate
 dependencies spanning subsystems.

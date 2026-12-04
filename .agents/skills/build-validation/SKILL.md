@@ -1,0 +1,78 @@
+---
+name: build-validation
+description: Select and perform efficient validation for Cataclysm changes.
+  Use when modifying C++, headers, game data, Lua, tests, or build
+  configuration, resolving compilation failures, or determining whether
+  a complete game or test build is necessary.
+---
+
+# Build Validation
+
+Follow the [repository policies](../../../AGENTS.md). Use the
+[targeted validation commands](../../../build-scripts/README.md#targeted-development-validation)
+from the repository root.
+
+## Select checks
+
+Start with the minimum meaningful validation. Broaden it when the risk or impact warrants it.
+
+| Change                | Default validation                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Documentation         | Formatting and affected links                                                                                      |
+| JSON definitions      | JSON validation and applicable data-load checks                                                                    |
+| Dialogue and missions | Applicable validators and a game data-load check                                                                   |
+| Lua scripts           | Applicable Lua formatting and [runtime checks](../../../docs/en/write-bundled-lua.md#check-changes-in-the-browser) |
+| C++ implementation    | Targeted object compilation                                                                                        |
+| C++ header            | Targeted compilation of affected and representative downstream consumers                                           |
+| Gameplay behavior     | Targeted compilation and focused behavioral tests                                                                  |
+| Test implementation   | Compile and run the affected tests                                                                                 |
+| Build configuration   | Configuration and targeted build checks                                                                            |
+
+## Compile targeted objects
+
+- Compile changed translation units and affected callers when interfaces change.
+- For a header, identify its implementation files and use the existing dependency records to
+  choose a small set of relevant downstream consumers. Compile those objects together, not
+  every dependent translation unit. Representative compilation does not prove complete
+  integration correctness.
+- Use actual object targets from the configured Ninja build. On failure, identify the failing
+  translation unit and root error, fix related errors together, and retry the affected objects
+  before resuming broader validation. Do not retry the full build to find the next error.
+  Preserve successful objects and compiler cache entries.
+
+## Estimate complete builds
+
+Dry-run the intended game or test target before starting a complete build. Count pending C++
+compilation actions, not all Ninja actions.
+
+| Pending C++ actions | Handling                                                               |
+| ------------------- | ---------------------------------------------------------------------- |
+| 0–10                | Proceed if the build is relevant.                                      |
+| 11–50               | Proceed when integration validation is justified.                      |
+| More than 50        | Get user approval or defer the complete build.                         |
+| Unknown             | Investigate without compiling; get approval or defer if still unknown. |
+
+If CMake regeneration obscures the action list, do not assume the build is inexpensive.
+Explicit authorization to perform a large build satisfies the approval requirement.
+
+## Verify behavior
+
+Use the [testing guide](../../../tests/README.md#run-focused-checks) to choose the environment
+and a focused test. A filter limits execution, not compilation. Use `--no-build` only when the
+executable includes the relevant implementation and test code and can read the required current
+data. Never count passes against stale code as verification of the change. Do not build both
+Linux and Wasm by default.
+
+## Report validation
+
+Separate implementation, compilation, linking, and behavioral verification. A linked executable
+is not required when the checks performed are appropriate and remaining integration checks are
+explicitly deferred. Omit irrelevant categories.
+
+```text
+Validation:
+- Formatting: passed
+- Compilation: character.cpp, monster.cpp passed (representative objects only)
+- Behavioral tests: not run
+- Integration build: deferred (528 pending C++ objects)
+```

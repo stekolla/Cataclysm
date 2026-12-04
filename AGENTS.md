@@ -18,9 +18,14 @@
 - Keep foundational headers stable. Prefer direct includes, implementation-local constants,
   and existing subsystem interfaces where they fit. Avoid indirect calls or extra allocations
   solely to reduce header dependencies. See [PIMPL for private subsystem state](docs/en/cpp-conventions.md#pimpl-for-private-subsystem-state).
-- Use focused builds and tests for iteration. Check the
-  [build summary and dependency report](build-scripts/README.md#measure-build-performance)
-  before rebuilding everything or removing build outputs or compiler caches.
+- Follow the [build-validation skill](.agents/skills/build-validation/SKILL.md) when compiling or
+  validating changes. Choose checks by change and risk; default to targeted C++ object
+  compilation for intermediate checks and to resolve compile errors.
+- Estimate rebuild scope before a complete game or test build. Get user approval for more than
+  50 pending C++ compilation actions unless already authorized. If the count is inconclusive,
+  investigate without compiling; get approval or defer if it remains unknown.
+- Never clean build directories or compiler caches as a troubleshooting shortcut. Report the
+  validation performed and explicitly identify deferred checks.
 
 ## Before editing
 

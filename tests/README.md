@@ -6,9 +6,24 @@ Start with a named regression or a narrow tag that covers the behavior you chang
 ## Run focused checks
 
 Pass a quoted Catch2 test name, tag, or wildcard to a suite. Use `--list` to find eligible
-case names. Listing uses the existing binary and skips game initialization. Use `--no-build`
-when the binary already contains the C++ you need to verify. The Linux runner reads the current
-JSON from the checkout and uses a fresh test directory for each focused run.
+case names. Listing uses the existing binary and skips game initialization.
+
+**Compilation scope:** `./test unit "[relevant_tag]"` still builds the Linux test executable,
+which can trigger substantial C++ compilation. For browser behavior, `./test wasm` can reuse
+the engine objects already compiled by the player in `out/docker-build/wasm-tiles`, but may
+still need to compile test sources, link the test runner, or update its assets. Use the
+[build-validation skill](../.agents/skills/build-validation/SKILL.md) to estimate the build
+before invoking it and follow the [rebuild approval policy](../AGENTS.md).
+
+**Executable reuse:** Use `./test unit "[relevant_tag]" --no-build` only when the existing
+test executable already includes the relevant implementation and test code and can access
+the required current data. The Linux runner reads the current checkout's JSON and uses a fresh
+test directory for each focused run. Wasm reuse also requires current
+[asset packages](../build-scripts/README.md#refresh-browser-assets); `--no-build` skips updating
+them. A pass against stale compiled code does not validate the current change.
+
+**Execution and coverage:** A filter limits which tests run, not what compiles. Pick cases
+that exercise the changed behavior; a successful compile or test listing does not verify it.
 
 ```sh
 ./test unit 'dialogue_escape_does_not_select_an_option'
@@ -21,9 +36,7 @@ JSON from the checkout and uses a fresh test directory for each focused run.
 
 Unit cases skip game initialization. Data cases use the production definition loader and test
 fixtures without creating a playable world or loading a map. Integration cases use the game
-harness. Wasm test builds reuse the player’s engine objects in `out/docker-build/wasm-tiles` and
-select the test executable and its fixtures independently. The runner rejects filters that match
-no eligible cases.
+harness. The runner rejects filters that match no eligible cases.
 
 `./test focus` and `./test focus --wasm` remain available for existing-build reruns. Prefer a
 named suite so the runner can select the appropriate initialization. When invoking the Linux
@@ -37,7 +50,7 @@ binary directly, use a fresh `--user-dir` for each concurrent run.
 | Dialogue wording or item prices         | Changed-file syntax and format checks, then `./test data game_data_loads_and_finalizes --no-build` |
 | Dialogue conditions or knowledge gates  | A named data test with `--no-build` for JSON-only edits                                            |
 | Mission objectives, rewards, or effects | A named data or integration test based on whether the effect needs a world                         |
-| C++ logic                               | An incremental build and a named test                                                              |
+| C++ logic                               | Targeted object compilation and a named test when behavior changes                                 |
 | Browser input or rendering              | A named Wasm test using the affected window or renderer                                            |
 | Browser assets                          | Refresh the asset packages and inspect the affected result                                         |
 

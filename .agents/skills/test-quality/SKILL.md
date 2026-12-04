@@ -5,8 +5,8 @@ description: Write or review Cataclysm tests that avoid flakes, use deterministi
 
 # Test Quality
 
-Use when adding or changing automated tests. See the [testing guide](../../../tests/README.md)
-to select a runner.
+Use when adding or changing automated tests. Follow [build-validation](../build-validation/SKILL.md)
+to decide when and how to compile and run them.
 
 ## Gates
 
@@ -18,9 +18,6 @@ to select a runner.
 - Avoid assertions that rely on probability, wall-clock time, locale, file order, or current global options unless the test pins them.
 - Reproduce reported flakes with the failing `--rng-seed` before accepting the fix.
 - When a CI test job fails, inspect its exact invocation. Reproduce it on the final revision with the same filters, ordering, seed, user directory, backend, and shard if applicable. A narrower tag filter or a different suite does not replace that check.
-- Start with a named test and reuse the build with `--no-build` when its compiled inputs are current.
-  Use the data suite for content-only logic and the Wasm suite for browser behavior. Broaden
-  validation when a change affects shared paths or test isolation beyond the focused case.
 - Keep Lua/C++ integration tests on real bound objects when the binding behavior is under test.
 - Expected `DebugLog(DL::Error, ...)` still makes the test process fail even when assertions pass. Use
   `capture_debug_errors_during` for the injected failure only and assert its exact messages; never clear
