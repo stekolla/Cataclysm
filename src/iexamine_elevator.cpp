@@ -1,5 +1,6 @@
 #include "catalua_coord.h"
 #include "catalua_hooks.h"
+#include "catalua_sol.h"
 #include "coordinates.h"
 #include "flood_fill.h"
 #include "game.h"

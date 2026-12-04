@@ -1,5 +1,6 @@
 #include "catalua/catalua_creature_filters.h"
 
+#include "catalua_sol.h"
 #include "game/creature_iteration.h"
 #include "line.h"
 #include "monster.h"

@@ -9,6 +9,7 @@
 #include "cata_utility.h"
 #include "catacharset.h"
 #include "catalua_impl.h"
+#include "catalua_sol.h"
 #include "character.h"
 #include "character_effects.h"
 #include "character_functions.h"

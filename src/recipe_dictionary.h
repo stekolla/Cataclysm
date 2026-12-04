@@ -1,6 +1,5 @@
 #pragma once
 
-#include "catalua_icallback_actor.h"
 #include "recipe.h"
 #include "type_id.h"
 
@@ -8,6 +7,7 @@
 #include <cstddef>
 #include <functional>
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include <unordered_set>
@@ -16,6 +16,7 @@
 class JsonIn;
 class JsonOut;
 class JsonObject;
+class lua_recipe_actor;
 
 class recipe_dictionary {
     friend class Item_factory; // allow removal of blacklisted recipes

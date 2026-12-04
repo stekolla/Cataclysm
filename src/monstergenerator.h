@@ -1,7 +1,5 @@
 #pragma once
 
-#include "catalua.h"
-#include "catalua_icallback_actor.h"
 #include "catalua_type_operators.h"
 #include "enum_bitset.h"
 #include "enums.h"
@@ -11,6 +9,7 @@
 #include "translations.h"
 #include "type_id.h"
 
+#include <array>
 #include <map>
 #include <memory>
 #include <string>
@@ -18,6 +17,7 @@
 
 class Creature;
 class JsonObject;
+class lua_monster_callback_actor;
 class monster;
 struct dealt_projectile_attack;
 template <typename T> class string_id;

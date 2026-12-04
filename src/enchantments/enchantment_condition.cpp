@@ -2,8 +2,10 @@
 
 #include "assign.h"
 #include "catalua_impl.h"
+#include "catalua_sol.h"
 #include "character.h"
 #include "debug.h"
+#include "enchantment_condition_lua.h"
 #include "generic_factory.h"
 #include "generic_readers.h"
 #include "item.h"
