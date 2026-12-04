@@ -44,9 +44,15 @@ address and port. Use one Cataclysm tab per site to keep saves consistent.
 
 ## Development and distribution profiles
 
-`./play` uses the shared Wasm development build. Use `./play --release` for the distribution
-build in `out/docker-build/wasm-release/web`. Both use the same browser features and save
-location when served from the same address and port. Each profile has its own build directory.
+`./play` and `./test wasm` share the `wasm-tiles` development directory and engine objects.
+`./play --release` uses the separate `wasm-release` directory and serves the distribution
+build from `out/docker-build/wasm-release/web`. Both profiles use the same browser features and
+save location when served from the same address and port.
+
+Fast development builds rely on incremental compilation and engine object reuse. Keep the
+Wasm optimization defaults below. If normal development exposes a compile bottleneck,
+evaluate lower optimization for the shared development profile and check browser performance
+before adopting it.
 
 ### Optimization defaults
 
