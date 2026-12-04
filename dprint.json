@@ -7,9 +7,6 @@
     "data/mods/**/*.lua",
     "tests/**/*.lua"
   ],
-  "excludes": [
-    
-  ],
   "stylua": {
     "collapseSimpleStatement": "Always"
   },
