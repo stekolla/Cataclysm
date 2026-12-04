@@ -57,7 +57,6 @@ trap 'printf "Total elapsed: %ss\n" "$(( $(date +%s) - started ))" >&2' EXIT
 read -r -d '' run_in_docker <<'INNER' || true
 set -euo pipefail
 suite=$1 filter=$2 reuse=$3 list=$4
-printf 'Docker startup: %ss\n' "$(( $(date +%s) - $5 ))" >&2
 
 run_suite() {
     local preset=$1 pattern=$2
@@ -124,4 +123,4 @@ test_dir=$(mktemp -d /tmp/cataclysm-test.XXXXXXXX)
 exec "$binary" "${args[@]}" --user-dir="$test_dir" "$filter"
 INNER
 
-bash "$docker_runner" bash -c "$run_in_docker" _ "$suite" "$filter" "$reuse" "$list" "$started"
+bash "$docker_runner" bash -c "$run_in_docker" _ "$suite" "$filter" "$reuse" "$list"

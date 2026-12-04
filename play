@@ -17,7 +17,6 @@ export CATA_DOCKER_PUBLISH=1
 started=$(date +%s)
 exec bash "$repo_root/build-scripts/run-docker.sh" bash -lc '
     set -euo pipefail
-    printf "Docker startup: %ss\n" "$(( $(date +%s) - $1 ))"
     bash build-scripts/build-preset.sh "$2"
     printf "Ready to serve after %ss\n" "$(( $(date +%s) - $1 ))"
     echo "Open http://127.0.0.1:8000/cataclysm-tiles.html"

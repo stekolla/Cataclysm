@@ -3,6 +3,7 @@
 
 import argparse
 from collections import Counter, defaultdict
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -36,6 +37,27 @@ def dependencies(build):
         for line in command("ninja", "-C", str(build), "-t", "targets", "all").splitlines()
         if OBJECT.search(line.partition(": ")[0])
     }
+    recorded_root = ROOT
+    cache = build / "CMakeCache.txt"
+    if cache.is_file():
+        key = "CMAKE_HOME_DIRECTORY:INTERNAL="
+        for line in cache.read_text().splitlines():
+            if line.startswith(key):
+                recorded_root = Path(line.removeprefix(key))
+                break
+
+    @lru_cache(maxsize=None)
+    def project_header(dependency):
+        path = Path(os.path.normpath(build / dependency))
+        for source_root in (recorded_root, ROOT):
+            if path.is_relative_to(source_root) and HEADER.search(path.name):
+                relative = path.relative_to(source_root)
+                if relative.parts[0] in {"src", "tests"} and relative.parts[:2] not in {
+                    ("src", "third-party"), ("src", "lua"), ("src", "sol"), ("tests", "catch"),
+                }:
+                    return relative.as_posix()
+        return None
+
     recorded = set()
     headers = defaultdict(set)
     output = None
@@ -46,13 +68,9 @@ def dependencies(build):
             if output:
                 recorded.add(output)
         elif output:
-            path = Path(os.path.normpath(build / line.strip()))
-            if path.is_relative_to(ROOT) and HEADER.search(path.name):
-                relative = path.relative_to(ROOT)
-                if relative.parts[0] in {"src", "tests"} and relative.parts[:2] not in {
-                    ("src", "third-party"), ("src", "lua"), ("src", "sol"),
-                }:
-                    headers[relative.as_posix()].add(output)
+            header = project_header(line.strip())
+            if header:
+                headers[header].add(output)
     missing = expected - recorded
     if missing or not expected:
         print(

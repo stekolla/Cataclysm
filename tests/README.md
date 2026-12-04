@@ -59,7 +59,8 @@ CI runs the Linux unit suite. Use `[unit]` for isolated cases, `[data]` for case
 loaded definitions, and `[wasm]` for cases that need the browser, video, or GPU. Legacy cases
 without one of those tags remain in integration. The launcher reports elapsed time separately
 from test initialization and execution. Catch2 case durations measure individual assertions and
-test setup within the case.
+test setup within the case. Use the [build health check](../build-scripts/README.md#measure-build-performance)
+to verify incremental compilation and shared Wasm objects after changing build rules.
 
 ## Guidelines
 

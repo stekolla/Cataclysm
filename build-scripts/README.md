@@ -225,6 +225,8 @@ When generated or downloaded files stop being tracked, check the ignore rules wi
 
 ## Measure build performance
 
+See the [recorded control and profiling measurements](build-performance.md) for examples.
+
 The preset wrapper reports configuration and build wall time, completed C++ actions, cumulative
 C++ action time, slow objects, executable links, asset packages, and invocation-local ccache hits
 and misses. Cumulative action time can exceed wall time because jobs overlap. A failed build
@@ -255,7 +257,11 @@ bash build-scripts/run-docker.sh python3 build-scripts/check-build-health.py \
     --disposable-checkout --benchmark
 ```
 
-Omit `--benchmark` for the no-op and asset-only checks. The full benchmark cleans generated
+The check expects a current Wasm build. Pass `--prepare` to build it first.
+Omit `--benchmark` for the no-op and asset-only checks. Add `--shared-wasm` to verify that
+test-only source changes leave the engine current and that a game source change compiles once
+across both targets. Pass `--source src/character.cpp` to measure an individual C++ edit, or
+`--warm-clean` for only the warm-cache rebuild alongside the asset checks. The full benchmark cleans generated
 outputs for its final warm-cache build. Use `--timestamp-only` to measure timestamp invalidation
 separately. The default C++ benchmark changes compiler input with a unique diagnostic.
 

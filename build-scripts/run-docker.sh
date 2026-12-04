@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+started=$(date +%s)
+
 cata_repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${cata_repo_root}"
 
@@ -53,4 +55,9 @@ if [[ "${CATA_DOCKER_INTERACTIVE:-}" == "1" ]]; then
 fi
 
 # The SDK entrypoint clears EM_CACHE when it activates Emscripten.
-exec docker "${cata_docker_args[@]}" "${cata_image}" env EM_CACHE=/tmp/cata-cache/emscripten "$@"
+exec docker "${cata_docker_args[@]}" "${cata_image}" env EM_CACHE=/tmp/cata-cache/emscripten \
+    bash -c '
+        printf "Docker startup: %ss\n" "$(( $(date +%s) - $1 ))" >&2
+        shift
+        exec "$@"
+    ' _ "$started" "$@"

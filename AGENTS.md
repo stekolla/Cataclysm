@@ -15,6 +15,12 @@
 - Default to isolated `[unit]` tests. Use `[data]` for loaded definitions without a world and
   integration only for behavior that requires interacting systems. Run a game data-load check
   for dialogue and mission JSON; syntax is not enough.
+- Keep foundational headers stable. Prefer direct includes, implementation-local constants,
+  and existing subsystem interfaces where they fit. Avoid indirect calls or extra allocations
+  solely to reduce header dependencies.
+- Use focused builds and tests for iteration. Check the
+  [build summary and dependency report](build-scripts/README.md#measure-build-performance)
+  before rebuilding everything or removing build outputs or compiler caches.
 
 ## Before editing
 

@@ -52,7 +52,12 @@ def summarize(before, after):
             print(f"Package {output}: {elapsed:.3f}s")
         elif output == "build.ninja":
             print(f"CMake regeneration: {elapsed:.3f}s")
+    engine = sum(
+        output.startswith("src/CMakeFiles/cataclysm-tiles-common.dir/")
+        for _, output in compilation
+    )
     print(f"Completed C++ compilation actions: {len(compilation)}")
+    print(f"Completed Wasm engine C++ actions: {engine}")
     print(f"Cumulative C++ compilation time: {sum(seconds for seconds, _ in compilation):.3f}s")
     for elapsed, output in sorted(compilation, reverse=True)[:5]:
         print(f"  {elapsed:8.3f}s  {output}")
