@@ -1,6 +1,10 @@
 {
   "version": 2,
-  "cmakeMinimumRequired": { "major": 3, "minor": 24, "patch": 0 },
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 24,
+    "patch": 0
+  },
   "configurePresets": [
     {
       "name": "wasm-tiles",
@@ -11,9 +15,6 @@
       "cacheVariables": {
         "CMAKE_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
         "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_JOB_POOLS": "compile=6;link=1",
-        "CMAKE_JOB_POOL_COMPILE": "compile",
-        "CMAKE_JOB_POOL_LINK": "link",
         "TILES": "ON",
         "CURSES": "OFF",
         "SOUND": "OFF",
@@ -64,20 +65,8 @@
     }
   ],
   "buildPresets": [
-    {
-      "name": "wasm-tiles",
-      "configurePreset": "wasm-tiles",
-      "targets": ["cataclysm-tiles"]
-    },
-    {
-      "name": "wasm-tests",
-      "configurePreset": "wasm-tests",
-      "targets": ["cataclysm-tiles", "cata_test-tiles"]
-    },
-    {
-      "name": "linux-tests",
-      "configurePreset": "linux-tests",
-      "targets": ["cata_test"]
-    }
+    { "name": "wasm-tiles", "configurePreset": "wasm-tiles", "targets": [ "cataclysm-tiles" ] },
+    { "name": "wasm-tests", "configurePreset": "wasm-tests", "targets": [ "cataclysm-tiles", "cata_test-tiles" ] },
+    { "name": "linux-tests", "configurePreset": "linux-tests", "targets": [ "cata_test" ] }
   ]
 }

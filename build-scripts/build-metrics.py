@@ -15,16 +15,21 @@ def read_log(path):
 
 
 def new_entries(before, after):
-    if after.startswith(before):
-        return after[len(before):].splitlines()
-    # Ninja may compact or recreate the log, reordering historical rows.
-    historical = collections.Counter(before.splitlines())
+    # Ninja can replay a historical manifest row with the current manifest mtime.
+    def identity(row):
+        fields = row.split(b"\t")
+        if len(fields) == 5 and fields[3] == b"build.ninja":
+            fields[2] = b""
+        return tuple(fields)
+
+    historical = {identity(row) for row in before.splitlines()}
+    candidates = after[len(before):] if after.startswith(before) else after
     entries = []
-    for row in after.splitlines():
-        if historical[row]:
-            historical[row] -= 1
-        else:
+    for row in candidates.splitlines():
+        key = identity(row)
+        if key not in historical:
             entries.append(row)
+            historical.add(key)
     return entries
 
 
@@ -57,8 +62,41 @@ def cache_summary(path):
     print(f"Compiler cache calls: {hits} hits, {counts['cache_miss']} misses")
 
 
+def build_jobs():
+    cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
+    cpu_limit = Path("/sys/fs/cgroup/cpu.max")
+    if cpu_limit.is_file():
+        quota, period = cpu_limit.read_text().split()
+        if quota != "max":
+            cpus = min(cpus, (int(quota) + int(period) - 1) // int(period))
+    memory = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
+    memory_limit = Path("/sys/fs/cgroup/memory.max")
+    if memory_limit.is_file():
+        limit = memory_limit.read_text().strip()
+        if limit != "max":
+            memory = min(memory, int(limit))
+    # Budget 1.5 GiB per compiler job as a starting point for template-heavy units.
+    return max(1, min(cpus, memory // (1536 * 1024 ** 2)))
+
+
+def configure_options(directory):
+    cache = set(read_log(directory / "CMakeCache.txt").decode(errors="replace").splitlines())
+    options = []
+    total_jobs = 0
+    for name, default in (("CATA_BUILD_JOBS", build_jobs()), ("CATA_LINK_JOBS", 1)):
+        value = os.environ.get(name) or str(default)
+        if not value.isascii() or not value.isdecimal() or int(value) < 1:
+            raise SystemExit(f"{name} must be a positive integer.")
+        total_jobs += int(value)
+        value = str(int(value))
+        if f"{name}:STRING={value}" not in cache:
+            options.append(f"-D{name}:STRING={value}")
+    return options, total_jobs
+
+
 def main(preset, *arguments):
     directory = Path("out/build") / preset
+    options, parallel = configure_options(directory)
     log = directory / ".ninja_log"
     before = read_log(log)
     environment = os.environ.copy()
@@ -68,14 +106,15 @@ def main(preset, *arguments):
         total_start = time.monotonic()
         status = 1
         try:
-            if not (directory / "build.ninja").is_file():
+            if options or not (directory / "build.ninja").is_file():
                 started = time.monotonic()
-                status = subprocess.call(["cmake", "--preset", preset], env=environment)
+                status = subprocess.call(["cmake", "--preset", preset, *options], env=environment)
                 print(f"CMake configuration: {time.monotonic() - started:.3f}s", flush=True)
                 if status:
                     return status
+                before = read_log(log)
             status = subprocess.call(
-                ["cmake", "--build", "--preset", preset, *arguments], env=environment,
+                ["cmake", "--build", "--preset", preset, "--parallel", str(parallel), *arguments], env=environment,
             )
         except KeyboardInterrupt:
             status = 130

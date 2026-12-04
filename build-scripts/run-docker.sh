@@ -4,7 +4,11 @@ set -euo pipefail
 cata_repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${cata_repo_root}"
 
-emscripten_cache="${cata_repo_root}/out/docker-cache/emscripten"
+cache_root="${CATA_DOCKER_CACHE_DIR:-${cata_repo_root}/out/docker-cache}"
+if [[ "$cache_root" != /* ]]; then
+    cache_root="${cata_repo_root}/${cache_root}"
+fi
+emscripten_cache="${cache_root}/emscripten"
 mkdir -p out/docker-build "${emscripten_cache}"
 
 if [[ ! -w "${emscripten_cache}" ]]; then
@@ -28,10 +32,12 @@ cata_docker_args=(
     --user "${CATA_UID}:${CATA_GID}"
     --volume "${cata_repo_root}:/workspace"
     --volume "${cata_repo_root}/out/docker-build:/workspace/out/build"
-    --volume "${cata_repo_root}/out/docker-cache:/tmp/cata-cache"
+    --volume "${cache_root}:/tmp/cata-cache"
     --volume "${emscripten_cache}:/emsdk/upstream/emscripten/cache"
     --workdir /workspace
     --env HOME=/tmp
+    --env CATA_BUILD_JOBS
+    --env CATA_LINK_JOBS
     --env "CCACHE_MAXSIZE=${CCACHE_MAXSIZE:-8G}"
     --env CHROME_BIN=/usr/local/bin/cata-chromium
     # Forward interrupts to build subprocesses as well as their parent shell.

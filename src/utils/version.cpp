@@ -12,7 +12,7 @@
 
 #else
 
-#    include "version.h"
+#    include "cata_build_version.h"
 
 #endif
 

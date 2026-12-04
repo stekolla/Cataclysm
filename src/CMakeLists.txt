@@ -37,26 +37,12 @@ endif()
 
 add_subdirectory(sol)
 
-# Get GIT version strings
-add_custom_target(
-    get_version
-    DEPENDS ${CMAKE_SOURCE_DIR}/src/version.h
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-
-add_custom_command(
-    OUTPUT ${CMAKE_SOURCE_DIR}/src/version.h
-    COMMAND ${CMAKE_COMMAND}
-            -D SRC=${CMAKE_SOURCE_DIR}/src/version.h.in
-            -D DST=${CMAKE_SOURCE_DIR}/src/version.h
-            -D GIT_EXECUTABLE=${GIT_EXECUTABLE}
-            -P ${CMAKE_SOURCE_DIR}/src/version.cmake
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+# Only the version implementation needs the preset-local generated header.
+set_source_files_properties(utils/version.cpp PROPERTIES
+    INCLUDE_DIRECTORIES "${CMAKE_BINARY_DIR}/generated")
 
 # Function to setup common properties for both tiles and curses targets
 function(setup_common_target_properties target_name)
-    # Add version dependency
-    add_dependencies(${target_name} get_version)
-
     # Add common libraries
     target_link_libraries(${target_name} PUBLIC ZLIB::ZLIB)
     target_link_libraries(${target_name} PUBLIC SQLite3::SQLite3)

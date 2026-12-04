@@ -42,6 +42,25 @@ unavailable tileset fall back to Undead People. It runs in English with sound di
 Use **Save and Quit** (`S`) before reloading. Saves stay in that browser profile for the same site
 address and port. Use one Cataclysm tab per site to keep saves consistent.
 
+## Build concurrency and compiler cache
+
+`./play` and `./test` share the same controls. Set `CATA_BUILD_JOBS` to limit C/C++ compilation
+and `CATA_LINK_JOBS` to set the independent linker limit. For example:
+
+```sh
+CATA_BUILD_JOBS=4 CATA_LINK_JOBS=1 ./test unit
+```
+
+By default the wrapper uses the container's CPU affinity and cgroup quota and budgets 1.5 GiB of
+memory per compiler job. Linking defaults to one job. Changing the limits regenerates Ninja's
+pools without changing compiler arguments. Unity builds are disabled.
+
+The build image uses ccache for compilation with compiler-content hashing. The host-backed
+cache persists at `out/docker-cache/ccache`. Set `CATA_DOCKER_CACHE_DIR` to the same host
+directory in each checkout to share a cache. Use `ccache --show-stats` via the Docker wrapper for
+storage usage and lifetime cleanup counts. Use the preset build summary for the current build's
+hits and misses.
+
 ## Testing and Reusing a Browser Build
 
 See the [testing guide](../tests/README.md) to choose a suite. If you already built the game with
