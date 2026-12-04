@@ -8,18 +8,10 @@ internal names; they do not represent a third-party authoring workflow.
 
 ## Choose the implementation layer
 
-| Responsibility                                                                                   | Preferred layer                     |
-| ------------------------------------------------------------------------------------------------ | ----------------------------------- |
-| Static definitions and balance parameters                                                        | JSON                                |
-| Specialized gameplay orchestration and content-specific effects                                  | Lua                                 |
-| Canonical queries, resource ownership and consumption guarantees, frequent simulation algorithms | C++                                 |
-| Reusable engine operations                                                                       | C++, with Lua bindings where useful |
-
-Use an existing JSON primitive before adding a script. If JSON is insufficient, look for an
-existing Lua capability before hardcoding specialized gameplay in C++. Don't recreate an engine
-rule in Lua. Base classification on semantic properties, not identifier substrings. Put cheap
-guards and probability checks before per-turn spatial searches; query wielded items directly
-instead of walking inventory. Don't migrate working code between layers without a concrete reason.
+See the [implementation layer guidance](architecture.md#choose-the-implementation-layer)
+and [Lua architecture principles](architecture.md#use-lua-to-orchestrate-engine-operations).
+When authoring scripts, put cheap guards and probability checks before per-turn spatial
+searches, and query wielded items directly instead of walking inventory.
 
 ## Authoring conventions
 

@@ -1,5 +1,8 @@
 # C++ conventions
 
+Use the [architecture guidance](architecture.md#keep-c-dependencies-local) to choose
+subsystem boundaries before applying these conventions.
+
 Use C++23, `snake_case`, and trailing return types. Prefer `const auto` for immutable locals,
 `auto` for locals whose type is clear, and `///` for documentation comments. Use anonymous
 namespaces for file-local declarations, and avoid standard namespace imports at global scope.

@@ -1,12 +1,10 @@
 # Expose C++ to Lua
 
-Decide what bundled Lua must do before exposing a C++ type. Prefer an existing binding, or a
-small function that expresses the intended operation, over exposing mutable internals.
+Use the [architecture skill](../../.agents/skills/architecture/SKILL.md) to decide what
+bundled Lua must do before exposing a C++ type. See the
+[Lua architecture principles](architecture.md#use-lua-to-orchestrate-engine-operations)
+for choosing the operation to expose.
 
-- Keep canonical queries, resource guarantees, and frequent simulation algorithms in C++.
-  Bind a meaningful operation (such as a filtered field query or a checked grid connection)
-  instead of exposing the individual state mutations a script would otherwise have to coordinate.
-  See [choosing the implementation layer](write-bundled-lua.md#choose-the-implementation-layer).
 - Follow the [binding reference skill](../../.agents/skills/lua-binding-reference/SKILL.md) and
   the applicable [simple](../../.agents/skills/add-lua-binding-simple/SKILL.md),
   [complex](../../.agents/skills/add-lua-binding-complex/SKILL.md), or

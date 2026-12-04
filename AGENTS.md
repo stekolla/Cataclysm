@@ -5,6 +5,9 @@
   mod support; JSON and Lua are for the game and its bundled content.
 - Search for an existing solution first. Fix the cause without removing requested behavior or
   visible content unless asked.
+- Follow the [architecture skill](.agents/skills/architecture/SKILL.md) for new gameplay
+  mechanics or specialized interactions, engine capabilities, persistent state, subsystem
+  interfaces, Lua bindings, or substantial structural changes. See [architecture guidance](docs/en/architecture.md).
 - Use the repository CMake presets through the documented Docker wrappers from the root, not
   `just`. Build the game for browsers and use Linux builds only for tests. Preserve browser
   storage and test fixture paths; do not introduce native player save paths.
@@ -35,7 +38,6 @@ Follow the applicable guidance, not just this index. For anything not listed, us
 - [C++ conventions](docs/en/cpp-conventions.md) · [build, browser saves, and formatting](build-scripts/README.md) · [focused tests](tests/README.md)
 - [NPC setup](docs/en/define-an-npc.md) · [dialogue checks](docs/en/add-npc-dialogue.md) · [mission state and rewards](docs/en/implement-a-quest.md)
 - [Bundled Lua](docs/en/write-bundled-lua.md) · [documentation changes](docs/en/index.md#maintain-a-page) · [issue, commit, and PR workflow](.agents/skills/pr/SKILL.md#workflow)
-- [Choose between JSON, Lua, and C++](docs/en/write-bundled-lua.md#choose-the-implementation-layer)
 
 If work reveals missing or incorrect guidance, update its owning page or skill and fix the
 current change before reporting it.
