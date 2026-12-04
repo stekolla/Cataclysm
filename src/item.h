@@ -15,7 +15,6 @@
 #include "item_contents.h"
 #include "kill_tracker.h"
 #include "location_vector.h"
-#include "overmap/overmapbuffer.h"
 #include "pimpl.h"
 #include "string_id.h"
 #include "type_id.h"
