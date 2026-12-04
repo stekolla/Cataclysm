@@ -19,6 +19,23 @@ rather than aligning code by hand.
 - Put new C++ files in subdirectories covered by the formatter. Follow the
   [analysis script notes](../../scripts/README.md#c-analysis) when moving older code.
 
+## PIMPL for private subsystem state
+
+When adding functionality to a heavily included class, check for an existing subsystem that
+can own the behavior and state. Extend its existing implementation when it fits. Consider
+`pimpl<T>` for private state whose implementation types would otherwise introduce frequently
+changing dependencies into the class header.
+
+Forward-declare `T` in the owning header. Define the owner's destructor and any constructors,
+copy and move operations, or member functions that need the complete type out of line, where
+`T` is defined. `Character` uses this pattern for encumbrance data and defines its destructor
+in the implementation file. [Character declaration](../../src/character.h) · [Character implementation](../../src/character.cpp)
+
+Check construction and copy costs before adding a member. The repository's `pimpl<T>`
+always allocates a `T`, including during copy and move construction. Consider how often the
+owner is constructed or accessed and preserve its copy, move, and save behavior. Use direct
+storage when the allocation or indirection costs outweigh the dependency benefit. [PIMPL wrapper](../../src/pimpl.h)
+
 ## Implementing ranges
 
 Choose the concept that the implementation actually supports. A forward iterator needs a valid

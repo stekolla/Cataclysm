@@ -17,7 +17,7 @@
   for dialogue and mission JSON; syntax is not enough.
 - Keep foundational headers stable. Prefer direct includes, implementation-local constants,
   and existing subsystem interfaces where they fit. Avoid indirect calls or extra allocations
-  solely to reduce header dependencies.
+  solely to reduce header dependencies. See [PIMPL for private subsystem state](docs/en/cpp-conventions.md#pimpl-for-private-subsystem-state).
 - Use focused builds and tests for iteration. Check the
   [build summary and dependency report](build-scripts/README.md#measure-build-performance)
   before rebuilding everything or removing build outputs or compiler caches.
