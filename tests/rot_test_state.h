@@ -3,6 +3,7 @@
 #include "calendar.h"
 #include "cata_utility.h"
 #include "state_helpers.h"
+#include "units_temperature.h"
 #include "weather/weather.h"
 
 /// Clean world @p since the start of the cataclysm at 18 C; restores time and weather on exit.

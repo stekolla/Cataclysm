@@ -8,10 +8,12 @@
 #include "generic_factory.h"
 #include "generic_readers.h"
 #include "json.h"
+#include "math/noise_constants.h"
 #include "math/simplexnoise.h"
 #include "math_defines.h"
 #include "point.h"
 #include "rng.h"
+#include "units_temperature.h"
 #include "weather.h"
 
 #include <algorithm>

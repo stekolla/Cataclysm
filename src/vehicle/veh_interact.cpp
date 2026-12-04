@@ -19,6 +19,8 @@
 #include "game_constants.h"
 #include "handle_liquid.h"
 #include "item.h"
+#include "item/fuel_constants.h"
+#include "item/tool_quality_constants.h"
 #include "item_contents.h"
 #include "itype.h"
 #include "map/map.h"
@@ -112,6 +114,7 @@ static inline auto health_color(bool status) -> std::string {
 
 // cap JACK requirements to support arbitrarily large vehicles
 static auto jack_quality(const vehicle& veh) -> double {
+    constexpr units::mass JACK_LIMIT = 8500_kilogram;
     const units::quantity<double, units::mass::unit_type> mass =
         std::min(veh.total_mass(), JACK_LIMIT);
     return std::ceil(mass / TOOL_LIFT_FACTOR);

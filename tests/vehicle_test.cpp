@@ -21,6 +21,8 @@
 #include "options_helpers.h"
 #include "state_helpers.h"
 #include "type_id.h"
+#include "units_angle.h"
+#include "units_volume.h"
 #include "vehicle/veh_type.h"
 #include "vehicle/vehicle.h"
 #include "vehicle/vehicle_wait.h"

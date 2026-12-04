@@ -4,6 +4,7 @@
 #include "cached_options.h"
 #include "calendar.h"
 #include "character.h"
+#include "character/progression_limits.h"
 #include "debug.h"
 #include "flag.h"
 #include "flat_set.h"

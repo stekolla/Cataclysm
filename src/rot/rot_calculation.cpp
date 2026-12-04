@@ -1,5 +1,6 @@
 #include "rot/rot_calculation.h"
 
+#include "temperature_constants.h"
 #include "weather/weather.h"
 
 #include <array>

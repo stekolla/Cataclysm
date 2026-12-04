@@ -10,6 +10,7 @@
 #include "game_constants.h"
 #include "hash_utils.h"
 #include "item.h"
+#include "item/inventory_limits.h"
 #include "item_stack.h"
 #include "legacy_pathfinding.h"
 #include "lightmap.h"

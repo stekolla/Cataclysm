@@ -9,6 +9,7 @@
 #    include "sdl_wrappers.h"
 #    include "sdltiles.h"
 #    include "type_id.h"
+#    include "ui/game_ui_constants.h"
 
 #    include <SDL3/SDL.h>
 #    include <exception>

@@ -9,6 +9,7 @@
 #include "game/creature_queries.h"
 #include "game_inventory.h"
 #include "handle_liquid.h"
+#include "item/fuel_constants.h"
 #include "itype.h"
 #include "locations.h"
 #include "map/field_type.h"

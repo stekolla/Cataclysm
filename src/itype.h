@@ -16,6 +16,7 @@
 #include "pldata.h" // add_type
 #include "shape.h"
 #include "stomach.h"
+#include "temperature_constants.h"
 #include "translations.h"
 #include "type_id.h"
 #include "units.h"

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "combat_constants.h"
 #include "coordinates.h"
 #include "game_constants.h"
 #include "type_id.h"

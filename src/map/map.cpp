@@ -53,6 +53,7 @@
 #include "input.h"
 #include "int_id.h"
 #include "item.h"
+#include "item/inventory_limits.h"
 #include "item_category.h"
 #include "item_contents.h"
 #include "item_factory.h"

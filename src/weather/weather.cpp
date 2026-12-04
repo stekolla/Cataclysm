@@ -33,6 +33,7 @@
 #include "rng.h"
 #include "sounds.h"
 #include "string_formatter.h"
+#include "temperature_constants.h"
 #include "translations.h"
 #include "trap.h"
 #include "type_id.h"

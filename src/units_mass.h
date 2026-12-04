@@ -5,10 +5,7 @@
 #include <algorithm>
 #include <cstdint>
 
-// yeah this is very cursed position for constant
-// but if it's on game_constants.h it causes circular dependency
-// TODO: move this to constants_mass or something
-// 9.81m/(s^2) or newtons per kilogram
+// Standard gravity in meters per second squared, used to convert mass and force.
 constexpr double GRAVITY_OF_EARTH = 9.81;
 
 namespace units {

@@ -11,6 +11,7 @@
 #include "options.h"
 #include "rng.h"
 #include "rot.h"
+#include "temperature_constants.h"
 #include "units_temperature.h"
 #include "weather/weather.h"
 #include "weather/weather_gen.h"

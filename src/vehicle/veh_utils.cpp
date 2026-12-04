@@ -15,6 +15,7 @@
 #include "point.h"
 #include "requirements.h"
 #include "translations.h"
+#include "units_angle.h"
 #include "veh_type.h"
 #include "vehicle.h"
 #include "vehicle_part.h"

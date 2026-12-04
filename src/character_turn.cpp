@@ -12,6 +12,7 @@
 #include "character_functions.h"
 #include "character_martial_arts.h"
 #include "character_stat.h"
+#include "combat_constants.h"
 #include "creature.h"
 #include "distribution_grid.h"
 #include "enchantments/enchantment.h"

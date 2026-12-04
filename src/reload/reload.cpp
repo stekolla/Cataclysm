@@ -7,6 +7,7 @@
 #include "flag.h"
 #include "game_constants.h"
 #include "item.h"
+#include "item/fuel_constants.h"
 #include "itype.h"
 #include "player.h"
 

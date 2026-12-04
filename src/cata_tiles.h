@@ -15,6 +15,7 @@
 #include "sdl_utils.h"
 #include "sdl_wrappers.h"
 #include "type_id.h"
+#include "units_angle.h"
 #include "weather/weather.h"
 #include "weighted_list.h"
 #include "zone_draw_options.h"

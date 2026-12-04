@@ -8,6 +8,7 @@
 #    include "map/map.h"
 #    include "output.h"
 #    include "sdltiles.h"
+#    include "ui/game_ui_constants.h"
 #    include "units_utility.h"
 #    include "veh_type.h"
 #    include "vehicle.h"

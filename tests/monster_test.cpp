@@ -32,6 +32,7 @@
 #include "state_helpers.h"
 #include "test_statistics.h"
 #include "type_id.h"
+#include "units_angle.h"
 #include "vehicle/vehicle.h"
 
 #include <algorithm>

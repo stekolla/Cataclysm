@@ -7,6 +7,7 @@
 #include "string_formatter.h"
 #include "string_utils.h"
 #include "translations.h"
+#include "units_angle.h"
 
 #include <algorithm>
 #include <array>

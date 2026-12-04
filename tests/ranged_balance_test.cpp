@@ -4,6 +4,7 @@
 #include "calendar.h"
 #include "cata_utility.h"
 #include "catch/catch.hpp"
+#include "combat_constants.h"
 #include "coordinates.h"
 #include "creature.h"
 #include "dispersion.h"

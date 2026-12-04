@@ -5,6 +5,7 @@
 #include "detached_ptr.h"
 #include "game.h"
 #include "item.h"
+#include "item_handling_constants.h"
 #include "itype.h"
 #include "iuse_actor.h"
 #include "location_ptr.h"
@@ -23,6 +24,11 @@
 #include "weather/weather.h"
 
 namespace {
+
+// Move cost of accessing an item lying on the map. TODO: Less if player is crouching.
+constexpr int MAP_HANDLING_PENALTY = 80;
+// Move cost of accessing an item lying on a vehicle.
+constexpr int VEHICLE_HANDLING_PENALTY = 80;
 
 auto resident_tile_lookup() -> mapbuffer_lookup_options {
     return {

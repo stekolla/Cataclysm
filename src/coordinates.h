@@ -8,6 +8,7 @@
 #include "map_iterator.h"
 #include "point.h"
 #include "point_float.h"
+#include "units_angle.h"
 
 #include <algorithm>
 #include <cstdlib>

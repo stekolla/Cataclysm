@@ -6,6 +6,7 @@
 #include "calendar.h"
 #include "cata_utility.h"
 #include "character.h"
+#include "character/physiology_constants.h"
 #include "character_functions.h"
 #include "effect.h"
 #include "enchantments/enchantment.h"

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "units_temperature.h"
 #include "weather.h"
 
 #include <algorithm>

@@ -4,6 +4,7 @@
 #include "cata_utility.h"
 #include "catacharset.h"
 #include "color.h"
+#include "combat_constants.h"
 #include "coordinates.h"
 #include "creature.h"
 #include "cursesport.h"

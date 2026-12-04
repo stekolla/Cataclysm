@@ -52,6 +52,7 @@
 #include "item_contents.h"
 #include "item_factory.h"
 #include "item_group.h"
+#include "item_handling_constants.h"
 #include "itype.h"
 #include "json.h"
 #include "line.h"

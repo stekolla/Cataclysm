@@ -1,5 +1,6 @@
 #include "ammo.h"
 #include "avatar.h"
+#include "combat_constants.h"
 #include "damage.h"
 #include "debug.h"
 #include "dispersion.h"

@@ -4,6 +4,7 @@
 #include "character.h"
 #include "character_martial_arts.h"
 #include "color.h"
+#include "combat_constants.h"
 #include "cursesdef.h"
 #include "damage.h"
 #include "debug.h"

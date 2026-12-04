@@ -16,6 +16,7 @@
 #include "calendar.h"
 #include "cata_utility.h"
 #include "character.h"
+#include "character/progression_limits.h"
 #include "character_functions.h"
 #include "character_martial_arts.h"
 #include "color.h"

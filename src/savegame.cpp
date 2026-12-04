@@ -38,6 +38,7 @@
 #include "translations.h"
 #include "ui/zone_editor_state.h"
 #include "ui_manager.h"
+#include "units_volume.h"
 #include "weather/weather.h"
 #include "world_type.h"
 

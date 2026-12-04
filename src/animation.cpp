@@ -8,7 +8,6 @@
 #include "enums.h"
 #include "game.h"
 #include "game/player_visibility.h"
-#include "game_constants.h"
 #include "game_ui.h"
 #include "line.h"
 #include "map/map.h"
@@ -44,6 +43,8 @@
 #include <vector>
 
 namespace {
+
+constexpr int EXPLOSION_MULTIPLIER = 7;
 
 auto has_memorized_terrain_at(avatar& you, map& /*here*/, const tripoint_bub_ms& target) -> bool {
     if (!you.should_show_map_memory()) { return false; }

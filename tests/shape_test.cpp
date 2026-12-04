@@ -1,5 +1,6 @@
 #include "catch/catch.hpp"
 #include "shape_impl.h"
+#include "units_angle.h"
 
 class square_distance_from_zero_shape: public shape_impl {
     auto signed_distance(const rl_vec3d& p) const -> double override { return p.dot_product(p); }

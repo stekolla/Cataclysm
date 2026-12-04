@@ -52,6 +52,8 @@
 #include "translations.h"
 #include "trap.h"
 #include "type_id.h"
+#include "units_mass.h"
+#include "units_volume.h"
 #include "vehicle/vehicle.h"
 #include "vehicle/vehicle_part.h"
 #include "vehicle/vpart_position.h"

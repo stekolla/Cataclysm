@@ -6,6 +6,7 @@
 #include "cached_options.h"
 #include "cata_utility.h"
 #include "catacharset.h"
+#include "character/progression_limits.h"
 #include "debug.h"
 
 #include <algorithm>

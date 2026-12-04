@@ -52,6 +52,8 @@
 #include "string_formatter.h"
 #include "translations.h"
 #include "type_id.h"
+#include "units_angle.h"
+#include "units_energy.h"
 #include "utils/pit_trap_helpers.h"
 #include "value_ptr.h"
 #include "vehicle/veh_type.h"

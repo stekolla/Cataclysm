@@ -7,10 +7,14 @@
 #include "damage.h"
 #include "game_constants.h"
 #include "item.h"
+#include "item/inventory_limits.h"
 #include "item_stack.h"
 #include "point.h"
 #include "tileray.h"
 #include "type_id.h"
+#include "units_angle.h"
+#include "units_mass.h"
+#include "units_volume.h"
 
 #include <array>
 #include <functional>

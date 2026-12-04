@@ -30,6 +30,7 @@
 #include "timed_event.h"
 #include "translations.h"
 #include "trap.h" // IWYU pragma: associated
+#include "units_volume.h"
 
 #include <algorithm>
 #include <cassert>

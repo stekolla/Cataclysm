@@ -18,6 +18,7 @@
 #    include "profession.h"
 #    include "sdltiles.h"
 #    include "type_id.h"
+#    include "ui/game_ui_constants.h"
 
 auto termx_to_pixel_value() -> int {
     return projected_window_width() / TERMX / get_scaling_factor();

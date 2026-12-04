@@ -21,6 +21,7 @@
 #include "profile.h"
 #include "rng.h"
 #include "translations.h"
+#include "units_volume.h"
 #include "weather/weather.h"
 
 #include <algorithm>

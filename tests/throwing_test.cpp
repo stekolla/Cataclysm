@@ -3,6 +3,7 @@
 #include "ballistics.h"
 #include "calendar.h"
 #include "catch/catch.hpp"
+#include "character/progression_limits.h"
 #include "coordinates.h"
 #include "creature_throw.h"
 #include "damage.h"
@@ -25,6 +26,7 @@
 #include "test_statistics.h"
 #include "trap.h"
 #include "type_id.h"
+#include "units_mass.h"
 #include "vehicle/vehicle_throw.h"
 
 #include <algorithm>

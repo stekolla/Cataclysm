@@ -37,6 +37,7 @@
 #include "thread_pool.h"
 #include "tileray.h"
 #include "type_id.h"
+#include "units_angle.h"
 #include "vehicle/veh_type.h"
 #include "vehicle/vehicle.h"
 #include "vehicle/vehicle_lighting.h"

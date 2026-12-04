@@ -11,6 +11,7 @@
 #include "flag.h"
 #include "game_constants.h"
 #include "item.h"
+#include "item/inventory_limits.h"
 #include "item_category.h"
 #include "item_factory.h"
 #include "item_group.h"

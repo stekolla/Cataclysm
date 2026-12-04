@@ -23,6 +23,8 @@
 #include "rng.h"
 #include "state_helpers.h"
 #include "type_id.h"
+#include "ui/game_ui_constants.h"
+#include "units_volume.h"
 #include "world.h"
 
 #include <algorithm>

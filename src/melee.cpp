@@ -14,6 +14,7 @@
 #include "character.h"
 #include "character_functions.h"
 #include "character_martial_arts.h"
+#include "combat_constants.h"
 #include "creature.h"
 #include "creature_throw.h"
 #include "damage.h"

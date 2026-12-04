@@ -21,6 +21,7 @@
 #include "sounds.h"
 #include "state_helpers.h"
 #include "type_id.h"
+#include "units_angle.h"
 #include "vehicle/vehicle.h"
 #include "vehicle/vpart_range.h"
 #include "weather/weather.h"

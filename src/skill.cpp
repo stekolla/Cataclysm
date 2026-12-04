@@ -1,5 +1,6 @@
 #include "skill.h"
 
+#include "character/progression_limits.h"
 #include "debug.h"
 #include "game_constants.h"
 #include "item.h"

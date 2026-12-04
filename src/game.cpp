@@ -35,6 +35,7 @@
 #include "character_turn.h"
 #include "clzones.h"
 #include "color.h"
+#include "combat_constants.h"
 #include "computer_session.h"
 #include "construction.h"
 #include "coordinates.h"
@@ -83,6 +84,7 @@
 #include "int_id.h"
 #include "inventory.h"
 #include "item.h"
+#include "item/inventory_limits.h"
 #include "item_category.h"
 #include "item_contents.h"
 #include "item_functions.h"
@@ -174,6 +176,7 @@
 #include "trap.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/game_ui_constants.h"
 #include "ui/look_around_state.h"
 #include "ui/nearby_browser_state.h"
 #include "ui/zone_editor_state.h"
@@ -468,6 +471,7 @@ game::game()
       remoteveh_cache_time(calendar::before_time_starts),
       user_action_counter(0),
       tileset_zoom(DEFAULT_TILESET_ZOOM),
+      overmap_tileset_zoom(DEFAULT_TILESET_ZOOM),
       seed(0),
       last_mouse_edge_scroll(std::chrono::steady_clock::now()),
       fake_items(new temp_item_location()) {
@@ -3873,7 +3877,8 @@ shared_ptr_fast<ui_adaptor> game::create_or_get_main_ui_adaptor() {
             w_terrain = w_terrain_ptr = catacurses::
                 newwin(TERRAIN_WINDOW_HEIGHT, TERRAIN_WINDOW_WIDTH, point(sidebar_left, 0));
 
-            // minimap is always MINIMAP_WIDTH x MINIMAP_HEIGHT in size
+            constexpr int MINIMAP_HEIGHT = 7;
+            constexpr int MINIMAP_WIDTH = MINIMAP_HEIGHT;
             w_minimap = w_minimap_ptr =
                 catacurses::newwin(MINIMAP_HEIGHT, MINIMAP_WIDTH, point_zero);
 

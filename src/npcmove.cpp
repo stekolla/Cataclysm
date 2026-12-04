@@ -15,6 +15,7 @@
 #include "character_id.h"
 #include "character_turn.h"
 #include "clzones.h"
+#include "combat_constants.h"
 #include "creature_tracker.h"
 #include "damage.h"
 #include "debug.h"

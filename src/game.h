@@ -21,6 +21,7 @@
 #include "ui/look_around.h"
 #include "ui/terrain_overlay.h"
 #include "ui/zone_editor.h"
+#include "units_angle.h"
 #include "zone_draw_options.h"
 
 #include <array>
@@ -1102,7 +1103,7 @@ private:
     /** How far the tileset should be zoomed out, 16 is default. 32 is zoomed in by x2, 8 is zoomed
      * out by x0.5 */
     float tileset_zoom = 0;
-    int overmap_tileset_zoom = DEFAULT_TILESET_ZOOM;
+    int overmap_tileset_zoom;
 
     /** Seed for all the random numbers that should have consistent randomness (weather). */
     unsigned int seed = 0;

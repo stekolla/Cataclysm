@@ -24,6 +24,7 @@
 #include "game.h"
 #include "game/creature_lookup.h"
 #include "item.h"
+#include "item/fuel_constants.h"
 #include "item_category.h"
 #include "item_contents.h"
 #include "item_group.h"
