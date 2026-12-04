@@ -2751,6 +2751,11 @@ void npc::move_to(const tripoint_bub_ms& pt, bool no_bashing, std::set<tripoint_
     if (moved) {
         const auto old_pos = bub_pos();
         setpos_preserving_movement_state(p);
+        if (old_pos != bub_pos() && movement_mode_is(CMM_WALK)) {
+            cata::run_hooks("on_character_moved", [this](sol::table& params) {
+                params["char"] = static_cast<Character*>(this);
+            });
+        }
         set_underwater(::get_player_map().is_divable(p));
         if (old_pos.x() - p.x() < 0) {
             facing = FD_RIGHT;

@@ -242,6 +242,11 @@ auto cata::detail::reg_hooks_examples(sol::state& lua) -> void {
     DOC_PARAMS("params");
     luna::set_fx(lib, "on_character_try_move", [](const sol::table&) {});
 
+    DOC("Called after a player or NPC successfully enters a different tile in walk mode.");
+    DOC("The hook receives a table with `char` (Character), whose position is the new tile.");
+    DOC_PARAMS("params");
+    luna::set_fx(lib, "on_character_moved", [](const sol::table&) {});
+
     DOC("Called when character stat gets reset.  ");
     DOC("The hook receives a table with keys:  ");
     DOC("* `character` (Character)  ");

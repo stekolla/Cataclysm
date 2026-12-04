@@ -83,7 +83,8 @@ end
 voltmeter.modify_grid_connections = function(who, item, pos)
   local pos_abs_ms = gapi.bub_to_abs(pos)
   local pos_abs_omt = pos_abs_ms:to_omt()
-  local connections = gapi.get_overmap_buffer():electric_grid_connectivity_at(pos_abs_omt)
+  local buffer = gapi.get_overmap_buffer()
+  local connections = buffer:electric_grid_connectivity_at(pos_abs_omt)
 
   local six_dirs = gapi.six_cardinal_directions()
   local connection_present = {}
@@ -123,113 +124,32 @@ voltmeter.modify_grid_connections = function(who, item, pos)
   local destination_pos_abs_omt = pos_abs_omt + delta
 
   if connection_present[idx] then
-    -- Remove connection
-    gapi.get_overmap_buffer():remove_grid_connection(pos_abs_omt, destination_pos_abs_omt)
-    gapi.add_msg(MsgType.good, locale.gettext("Grid connection removed."))
-  else
-    -- Add connection
-    local lhs_locations = gapi.get_overmap_buffer():electric_grid_at(pos_abs_omt)
-    local rhs_locations = gapi.get_overmap_buffer():electric_grid_at(destination_pos_abs_omt)
-
-    -- Check if same grid
-    local cost_mult = 0
-    local same_grid = true
-    if #lhs_locations ~= #rhs_locations then
-      same_grid = false
+    if buffer:remove_grid_connection(pos_abs_omt, destination_pos_abs_omt) then
+      gapi.add_msg(MsgType.good, locale.gettext("Grid connection removed."))
     else
-      -- Simple comparison (this may need refinement)
-      same_grid = false
-      for _, loc1 in ipairs(lhs_locations) do
-        local found_match = false
-        for _, loc2 in ipairs(rhs_locations) do
-          if loc1.x == loc2.x and loc1.y == loc2.y and loc1.z == loc2.z then
-            found_match = true
-            break
-          end
-        end
-        if not found_match then break end
-      end
+      gapi.add_msg(MsgType.warning, locale.gettext("Failed to remove grid connection."))
     end
-
-    if same_grid then
-      cost_mult = 0
-    else
-      cost_mult = #lhs_locations + #rhs_locations
-    end
-
-    local grid_connection_string
-    if cost_mult == 0 then
-      grid_connection_string = string.format(
-        locale.gettext("You are connecting two locations in the same grid, with %d elements."),
-        math.max(#lhs_locations, #rhs_locations)
-      )
-    elseif #lhs_locations == 1 or #rhs_locations == 1 then
-      grid_connection_string = string.format(
-        locale.gettext("You are extending a grid with %d elements."),
-        math.max(#lhs_locations, #rhs_locations)
-      )
-    else
-      grid_connection_string = string.format(
-        locale.gettext("You are connecting a grid with %d elements to a grid with %d elements."),
-        #lhs_locations,
-        #rhs_locations
-      )
-    end
-
-    -- Get the requirement and multiply by cost
-    local requirement_base = requirements.get("add_grid_connection")
-    if not requirement_base then
-      gapi.add_msg(MsgType.warning, locale.gettext("Error: requirement not found."))
-      return 0
-    end
-
-    ---@type any
-    local reqs = requirement_base * cost_mult
-    local crafting_inv = who:crafting_inventory()
-
-    -- Check if player has required items/tools
-    if not reqs:can_make_with_inventory(crafting_inv) then
-      local missing_info = string.format("%s\n%s\n%s", grid_connection_string, reqs:list_missing(), reqs:list_all())
-      ui.popup(missing_info)
-      return 0
-    end
-
-    -- Confirm with player
-    local confirm
-    if cost_mult == 0 then
-      confirm = ui.query_yn(
-        string.format(
-          "%s\n%s",
-          grid_connection_string,
-          locale.gettext("This action will not consume any resources.\nAre you sure?")
-        )
-      )
-    else
-      confirm = ui.query_yn(
-        string.format("%s\n%s\n%s", grid_connection_string, reqs:list_all(), locale.gettext("Are you sure?"))
-      )
-    end
-
-    if confirm then
-      -- Consume items and tools
-      for _, component_list in ipairs(reqs:get_components()) do
-        who:consume_items(component_list)
-      end
-      for _, tool_list in ipairs(reqs:get_tools()) do
-        who:consume_tools(tool_list)
-      end
-      who:invalidate_crafting_inventory()
-
-      local success = gapi.get_overmap_buffer():add_grid_connection(pos_abs_omt, destination_pos_abs_omt)
-      if success then
-        gapi.add_msg(MsgType.good, locale.gettext("Grid connection established."))
-        return item:get_type():obj():charges_to_use()
-      else
-        gapi.add_msg(MsgType.warning, locale.gettext("Failed to establish grid connection."))
-      end
-    end
+    return 0
   end
 
+  local preview = buffer:evaluate_grid_connection(who, pos_abs_omt, destination_pos_abs_omt)
+  if preview.error ~= "" then
+    ui.popup(
+      preview.valid and table.concat({ preview.summary, preview.error, preview.requirements }, "\n") or preview.error
+    )
+    return 0
+  end
+
+  local cost = preview.same_grid and locale.gettext("This action will not consume any resources.")
+    or preview.requirements
+  if not ui.query_yn(table.concat({ preview.summary, cost, locale.gettext("Are you sure?") }, "\n")) then return 0 end
+
+  local success, failure = buffer:establish_grid_connection(who, pos_abs_omt, destination_pos_abs_omt)
+  if success then
+    gapi.add_msg(MsgType.good, locale.gettext("Grid connection established."))
+    return item:get_type():obj():charges_to_use()
+  end
+  gapi.add_msg(MsgType.warning, failure)
   return 0
 end
 

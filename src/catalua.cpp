@@ -24,14 +24,17 @@ constexpr int LUA_API_VERSION = 2;
 #include "action_time_scale.h"
 #include "avatar.h"
 #include "bionics.h"
+#include "cata_utility.h"
 #include "catalua_console.h"
 #include "catalua_coord.h"
+#include "catalua_effects.h"
 #include "catalua_hooks.h"
 #include "catalua_icallback_actor.h"
 #include "catalua_impl.h"
 #include "catalua_readonly.h"
 #include "catalua_serde.h"
 #include "catalua_sol.h"
+#include "dialogue.h"
 #include "filesystem.h"
 #include "fstream_utils.h"
 #include "init.h"
@@ -43,8 +46,10 @@ constexpr int LUA_API_VERSION = 2;
 #include "mapgen/mapgen_async.h"
 #include "mapgen/mapgen_constructor.h"
 #include "messages.h"
+#include "mission.h"
 #include "mod_manager.h"
 #include "mutation.h"
+#include "npc.h"
 #include "path_info.h"
 #include "player_activity.h"
 #include "point.h"
@@ -57,6 +62,13 @@ namespace {
 constexpr std::string_view lua_activity_data_prefix = "lua_activity_data:";
 constexpr std::string_view lua_activity_on_finish_prefix = "lua_activity_on_finish:";
 constexpr std::string_view lua_activity_on_turn_prefix = "lua_activity_on_turn:";
+thread_local bool running_named_effect = false;
+
+auto lua_effect_table(lua_effect_kind kind) -> const char* {
+    return kind == lua_effect_kind::mission
+             ? "mission_effect_functions"
+             : "dialogue_effect_functions";
+}
 
 auto get_lua_activity_prefixed_value(const player_activity& act, const std::string_view prefix)
     -> std::string {
@@ -279,6 +291,8 @@ void init_global_state_tables(lua_state& state, const std::vector<mod_id>& modli
     gt["itrap_functions"] = lua.create_table();
     gt["examine_functions"] = lua.create_table();
     gt["activity_functions"] = lua.create_table();
+    gt[lua_effect_table(lua_effect_kind::mission)] = lua.create_table();
+    gt[lua_effect_table(lua_effect_kind::dialogue)] = lua.create_table();
 
     gt["recipe_functions"] = lua.create_table();
 
@@ -1147,6 +1161,51 @@ auto run_lua_activity_callback(const std::string& callback_id, player& who, play
         }
         if (!act.coords.empty()) { params["pos"] = act.coords.front(); }
     });
+}
+
+auto load_lua_effect_id(const JsonObject& effect, lua_effect_kind kind) -> std::string {
+    const auto id = effect.get_string("lua");
+    auto* state = get_active_lua_state();
+    const auto* table = lua_effect_table(kind);
+    if (id.empty() || !state || !get_lua_callback(*state, table, id).valid()) {
+        effect.throw_error("Unregistered Lua effect '" + id + "' in game." + table, "lua");
+    }
+    return id;
+}
+
+static void run_named_effect(
+    lua_effect_kind kind, const std::string& id,
+    const std::function<void(sol::table&)>& fill_params) {
+    if (running_named_effect) {
+        debugmsg("Cannot recursively run named Lua effect '%s'", id);
+        return;
+    }
+    const auto restore = restore_on_out_of_scope(running_named_effect);
+    running_named_effect = true;
+    run_lua_callback(lua_effect_table(kind), id, fill_params);
+}
+
+void run_lua_mission_effect(const std::string& id, mission& job, player& user, npc* giver) {
+    run_named_effect(lua_effect_kind::mission, id, [&](sol::table& params) {
+        params["mission"] = &job;
+        params["user"] = user.as_character();
+        params["npc"] = giver;
+    });
+}
+
+void run_lua_dialogue_effect(const std::string& id, const dialogue& context) {
+    run_named_effect(lua_effect_kind::dialogue, id, [&](sol::table& params) {
+        params["user"] = context.alpha->as_character();
+        params["npc"] = context.beta;
+        params["mission"] =
+            mission::for_dialogue(context.alpha, context.beta, context.mission_context);
+    });
+}
+
+void check_lua_effect_can_progress_mission() {
+    if (running_named_effect) {
+        throw std::runtime_error("Named Lua effects cannot advance, assign, or finish missions");
+    }
 }
 
 } // namespace cata

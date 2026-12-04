@@ -420,6 +420,7 @@
     "name": "freshwater research station",
     "sym": "~",
     "color": "yellow",
-    "see_cost": 1
+    "see_cost": 1,
+    "flags": [ "SONAR_DETECTABLE" ]
   }
 ]

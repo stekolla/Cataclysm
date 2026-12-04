@@ -9021,6 +9021,8 @@ bool game::walk_move(const tripoint_bub_ms& dest_loc, const bool via_ramp) {
     }
 
     auto oldpos = u.bub_pos();
+    const auto walked_to = bub_to_abs(dest_loc);
+    const bool changed_tile = dest_loc != oldpos;
     auto submap_shift = point_rel_sm::zero();
     {
         ZoneScopedN("walk_move_place_player");
@@ -9028,6 +9030,12 @@ bool game::walk_move(const tripoint_bub_ms& dest_loc, const bool via_ramp) {
     }
     auto ms_shift = project_to<coords::ms>(submap_shift);
     oldpos = oldpos - ms_shift;
+
+    if (changed_tile && u.abs_pos() == walked_to && u.movement_mode_is(CMM_WALK)) {
+        cata::run_hooks("on_character_moved", [this](sol::table& params) {
+            params["char"] = static_cast<Character*>(&u);
+        });
+    }
 
     if (dragged_creature != nullptr && dragged_creature->has_effect(effect_grabbed)
         && dragged_creature->bub_pos() != oldpos && critter_at(oldpos) == nullptr) {

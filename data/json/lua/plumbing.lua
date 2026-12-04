@@ -220,12 +220,14 @@ local collect_body_cleanser_candidates = function(opts)
   local candidates = {}
 
   for _, item in ipairs(opts.user:all_items_with_flag(flag_body_cleanser, true)) do
-    table.insert(candidates, { item = item, source = "inventory" })
+    if not item:is_stackable() or item.charges > 0 then
+      table.insert(candidates, { item = item, source = "inventory" })
+    end
   end
 
   for _, tile in pairs(opts.map:points_in_radius(opts.center, 1, 0)) do
     for _, item in pairs(opts.map:get_items_at(tile):items()) do
-      if item:has_flag(flag_body_cleanser) then
+      if item:has_flag(flag_body_cleanser) and (not item:is_stackable() or item.charges > 0) then
         table.insert(candidates, { item = item, source = "map", pos = tile })
       end
     end
@@ -235,21 +237,25 @@ local collect_body_cleanser_candidates = function(opts)
 end
 
 ---@param opts { user: Character, map: Map, candidate: PlumbingConsumableCandidate }
----@return string
+---@return string?
 local consume_body_cleanser_candidate = function(opts)
-  local label = opts.candidate.item:display_name(1)
+  local item = opts.candidate.item
+  local label = item:display_name(1)
   if opts.candidate.source == "inventory" then
-    if opts.candidate.item.charges > 1 then
-      opts.user:use_charges(opts.candidate.item:get_type(), 1)
-    else
-      opts.user:remove_item(opts.candidate.item)
+    if item:is_stackable() then
+      local consumed = opts.user:use_charges(item:get_type(), 1)
+      if #consumed ~= 1 or consumed[1].charges ~= 1 then return nil end
+    elseif opts.user:remove_item(item) == nil then
+      return nil
     end
   elseif opts.candidate.pos ~= nil then
-    if opts.candidate.item.charges > 1 then
-      opts.candidate.item.charges = opts.candidate.item.charges - 1
-    else
-      opts.map:remove_item_at(opts.candidate.pos, opts.candidate.item)
+    if item:is_stackable() and item.charges > 1 then
+      item.charges = item.charges - 1
+    elseif opts.map:detach_item_at(opts.candidate.pos, item) == nil then
+      return nil
     end
+  else
+    return nil
   end
   return label
 end
@@ -375,104 +381,107 @@ end
 ---@param opts PlumbingStartOptions
 ---@return boolean
 local start_wash_activity = function(opts)
-  if
-    opts.context.resources.liquid == nil
-    or opts.context.resources.liquid_charges < opts.context.mode_data.water_charges
-  then
-    gapi.add_msg(MsgType.info, build_water_failure_message({ context = opts.context }))
+  local context = opts.context
+  local resources = context.resources
+  local liquid = resources.liquid
+  local water_cost = context.mode_data.water_charges
+  local power_cost = opts.is_warm and context.mode_data.power_cost or 0
+  local vehicle = resources.source == resource_source.vehicle
+  if liquid == nil or resources.liquid_charges < water_cost then
+    gapi.add_msg(MsgType.info, build_water_failure_message({ context = context }))
     return false
   end
 
-  if opts.is_warm then
-    if opts.context.resources.source == resource_source.vehicle then
-      local available_power = opts.context.map:get_vehicle_fuel_left_at(
-        opts.context.pos,
-        vehicle_shower_feature,
-        item_battery,
-        true
-      )
-      if available_power < opts.context.mode_data.power_cost then
-        gapi.add_msg(
-          MsgType.info,
-          string.format(
-            locale.gettext("Need %d power for a warm %s, currently: %d."),
-            opts.context.mode_data.power_cost,
-            get_mode_label(opts.context.mode),
-            available_power
-          )
-        )
-        return false
-      end
-
-      opts.context.map:drain_vehicle_fuel_at(
-        opts.context.pos,
-        vehicle_shower_feature,
-        item_battery,
-        opts.context.mode_data.power_cost
-      )
+  local grid
+  if power_cost > 0 then
+    local available_power
+    if vehicle then
+      available_power = context.map:get_vehicle_fuel_left_at(context.pos, vehicle_shower_feature, item_battery, true)
     else
-      local grid = gapi.get_distribution_grid_tracker():grid_at(opts.context.resources.pos_abs_ms)
+      grid = gapi.get_distribution_grid_tracker():grid_at(resources.pos_abs_ms)
       if not grid:is_valid() then
         gapi.add_msg(
           MsgType.info,
           string.format(
             locale.gettext("Need an electric grid with %d power for a warm %s, currently: no grid."),
-            opts.context.mode_data.power_cost,
-            get_mode_label(opts.context.mode)
+            power_cost,
+            get_mode_label(context.mode)
           )
         )
         return false
       end
 
-      if grid:get_resource() < opts.context.mode_data.power_cost then
-        gapi.add_msg(
-          MsgType.info,
-          string.format(
-            locale.gettext("Need %d power for a warm %s, currently: %d."),
-            opts.context.mode_data.power_cost,
-            get_mode_label(opts.context.mode),
-            grid:get_resource()
-          )
+      available_power = grid:get_resource()
+    end
+    if available_power < power_cost then
+      gapi.add_msg(
+        MsgType.info,
+        string.format(
+          locale.gettext("Need %d power for a warm %s, currently: %d."),
+          power_cost,
+          get_mode_label(context.mode),
+          available_power
         )
-        return false
-      end
-
-      grid:mod_resource(-opts.context.mode_data.power_cost)
+      )
+      return false
     end
   end
 
-  local cleaner_label = ""
+  local candidate
   if opts.use_hygiene then
-    local candidate = collect_body_cleanser_candidates({
-      user = opts.context.user,
-      map = opts.context.map,
-      center = opts.context.pos,
+    candidate = collect_body_cleanser_candidates({
+      user = context.user,
+      map = context.map,
+      center = context.pos,
     })[1]
     if candidate == nil then
       gapi.add_msg(MsgType.info, build_body_cleanser_failure_message())
       return false
     end
-
-    cleaner_label = consume_body_cleanser_candidate({
-      user = opts.context.user,
-      map = opts.context.map,
-      candidate = candidate,
-    })
   end
 
-  if opts.context.resources.source == resource_source.vehicle then
-    opts.context.map:drain_vehicle_fuel_at(
-      opts.context.pos,
-      vehicle_shower_feature,
-      opts.context.resources.liquid,
-      opts.context.mode_data.water_charges
-    )
+  if power_cost > 0 then
+    local consumed
+    if grid then
+      consumed = power_cost + grid:mod_resource(-power_cost)
+    else
+      consumed = context.map:drain_vehicle_fuel_at(context.pos, vehicle_shower_feature, item_battery, power_cost)
+    end
+    if consumed ~= power_cost then
+      gapi.add_msg(
+        MsgType.bad,
+        string.format(locale.gettext("The wash did not start: only %d of %d power was drawn."), consumed, power_cost)
+      )
+      return false
+    end
+  end
+
+  local water_consumed
+  if vehicle then
+    water_consumed = context.map:drain_vehicle_fuel_at(context.pos, vehicle_shower_feature, liquid, water_cost)
   else
-    overmapbuffer.drain_fluid_grid_liquid_charges(
-      opts.context.resources.pos_abs_omt,
-      opts.context.resources.liquid,
-      opts.context.mode_data.water_charges
+    water_consumed = overmapbuffer.drain_fluid_grid_liquid_charges(resources.pos_abs_omt, liquid, water_cost)
+  end
+  if water_consumed ~= water_cost then
+    gapi.add_msg(
+      MsgType.bad,
+      string.format(
+        locale.gettext("The wash did not start: only %d of %d water charges were drawn."),
+        water_consumed,
+        water_cost
+      )
     )
+    return false
+  end
+
+  local cleaner_label = ""
+  if candidate ~= nil then
+    local label = consume_body_cleanser_candidate({ user = context.user, map = context.map, candidate = candidate })
+    if label == nil then
+      gapi.add_msg(MsgType.bad, locale.gettext("The wash did not start: the body cleanser could not be consumed."))
+      return false
+    end
+    cleaner_label = label
   end
 
   opts.context.user:assign_lua_activity({

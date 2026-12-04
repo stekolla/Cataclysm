@@ -6,6 +6,7 @@
 #include "bodypart.h"
 #include "calendar.h"
 #include "cata_utility.h"
+#include "catalua_effects.h"
 #include "catalua_hooks.h"
 #include "catalua_sol.h"
 #include "character.h"
@@ -2990,7 +2991,12 @@ talk_effect_t::talk_effect_t(const JsonObject& jo) {
 void talk_effect_t::parse_sub_effect(const JsonObject& jo) {
     talk_effect_fun_t subeffect_fun;
     const bool is_npc = true;
-    if (jo.has_string("u_add_effect")) {
+    if (jo.has_member("lua")) {
+        const auto id = cata::load_lua_effect_id(jo, cata::lua_effect_kind::dialogue);
+        subeffect_fun = talk_effect_fun_t([id](const dialogue& d) {
+            cata::run_lua_dialogue_effect(id, d);
+        });
+    } else if (jo.has_string("u_add_effect")) {
         subeffect_fun.set_add_effect(jo, "u_add_effect");
     } else if (jo.has_string("npc_add_effect")) {
         subeffect_fun.set_add_effect(jo, "npc_add_effect", is_npc);

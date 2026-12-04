@@ -20,6 +20,8 @@
 #include "data_vars.h"
 #include "debug.h"
 #include "debug_log_capture.h"
+#include "dialogue.h"
+#include "dialogue_test_helpers.h"
 #include "dimension_info.h"
 #include "effect.h"
 #include "faction.h"
@@ -39,6 +41,7 @@
 #include "map/submap_load_manager.h"
 #include "map_helpers.h"
 #include "mapgen/mapgen_constructor.h"
+#include "mission.h"
 #include "monster.h"
 #include "npc.h"
 #include "options.h"
@@ -830,6 +833,14 @@ TEST_CASE("robofac_authorization_updates_real_active_turrets", "[lua][robofac]")
     });
     avatar.remove_value(clearance);
     auto& turret = spawn_test_monster("mon_robofac_turret_light", tripoint_bub_ms{51, 50, 0});
+    const auto location = project_to<coords::omt>(turret.abs_pos());
+    const auto previous_terrain = get_active_overmapbuffer().ter(location);
+    get_active_overmapbuffer()
+        .ter_set(location, oter_str_id("robofachq_surface_entrance_north").id());
+    const auto restore_terrain = on_out_of_scope([&] {
+        get_active_overmapbuffer().ter_set(location, previous_terrain);
+        avatar.remove_value("npctalk_var_hub01_security_clearance");
+    });
     test_data["turret"] = &turret;
 
     run_lua_test_script(lua, "robofac_actual_authorization_test.lua");
@@ -1075,6 +1086,200 @@ TEST_CASE("lua_typed_coords_projection", "[unit][lua]") {
     CHECK(test_data.get<std::string>("raw_delta_arithmetic") == "TripointAbsSm(364,2,-1)");
 }
 
+/// Checks that Lua gets only matching field positions in the requested, boundary-clipped range.
+TEST_CASE("lua_find_field_positions", "[lua][map]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& here = get_map();
+    const auto tear = field_type_str_id("fd_fatigue").id();
+    const auto blood = field_type_str_id("fd_blood").id();
+    REQUIRE(here.add_field(tripoint_bub_ms(0, 0, 0), tear, 1));
+    REQUIRE(here.add_field(tripoint_bub_ms(1, 1, -1), tear, 1));
+    REQUIRE(here.add_field(tripoint_bub_ms(2, 0, 0), tear, 1));
+    REQUIRE(here.add_field(tripoint_bub_ms(0, 1, 0), blood, 1));
+
+    auto lua = make_lua_state();
+    lua["here"] = &here;
+    const auto result = lua.safe_script(
+        R"(
+        local query = { center = TripointBubMs.new(0, 0, 0), radius = 1, field = FieldTypeId.new("fd_fatigue"):int_id() }
+        local same_level = here:find_field_positions(query)
+        assert(#same_level == 1 and same_level[1] == query.center)
+        query.radius_z = 1
+        local both_levels = here:find_field_positions(query)
+        assert(#both_levels == 2)
+        assert(both_levels[1] == TripointBubMs.new(1, 1, -1) or both_levels[2] == TripointBubMs.new(1, 1, -1))
+        query.center = TripointBubMs.new(5, 5, 0)
+        assert(#here:find_field_positions(query) == 0)
+    )",
+        sol::script_pass_on_error);
+    if (!result.valid()) {
+        const sol::error error = result;
+        FAIL(error.what());
+    }
+}
+
+TEST_CASE("lua_nyctophobia_searches_only_when_a_hallucination_is_due", "[lua][movement]") {
+    auto lua = make_lua_state();
+    lua["traits"] = lua.safe_script_file("data/json/lua/traits/lua_traits.lua").get<sol::table>();
+    auto result = lua.safe_script(
+        R"(
+        local mod = {}
+        traits.register(mod)
+        local origin, blocked, eligible = 1, 2, 3
+        local has_trait, due = false, false
+        local searches, spawned = 0, nil
+        local here = {
+            ambient_light_at = function(_, pos) return pos == origin and 20 or 0 end,
+            points_in_radius = function(_, pos, radius)
+                assert(pos == origin and radius == 5)
+                searches = searches + 1
+                return { origin, blocked, eligible }
+            end,
+            passable = function(_, pos) return pos ~= blocked end,
+        }
+        local user = {
+            has_trait = function() return has_trait end,
+            get_effect_int = function() return 0 end,
+            get_pos_ms = function() return origin end,
+            sees = function() return true end,
+            is_avatar = function() return false end,
+        }
+        gapi = {
+            get_avatar = function() return user end,
+            get_map = function() return here end,
+            light_ambient_lit = function() return 10 end,
+            rng = function(_, max) return due and 1 or max end,
+            spawn_hallucination = function(pos) spawned = pos end,
+        }
+        mod.on_nyctophobia_tick()
+        has_trait = true
+        mod.on_nyctophobia_tick()
+        assert(searches == 0)
+        due = true
+        mod.on_nyctophobia_tick()
+        assert(searches == 1 and spawned == eligible)
+        assert(not mod.on_character_try_move({
+            char = user, to = eligible, movement_mode = CharacterMoveMode.walk,
+        }))
+    )",
+        sol::script_pass_on_error);
+    if (!result.valid()) {
+        const sol::error error = result;
+        FAIL(error.what());
+    }
+    CHECK(result.valid());
+}
+
+TEST_CASE(
+    "lua_automatic_mopping_requires_successful_walking_with_a_wielded_mop", "[lua][movement]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& user = get_avatar();
+    auto& here = get_map();
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    const auto destination = origin + tripoint_rel_ms::east();
+    const auto blood = field_type_str_id("fd_blood").id();
+    user.setpos(origin);
+    user.force_movement_mode(CMM_WALK);
+    here.ter_set(origin, ter_id("t_floor"));
+    here.ter_set(destination, ter_id("t_floor"));
+
+    SECTION("carrying a mop does not clean") {
+        user.add_item_with_id(itype_id("mop"), 1);
+        here.add_field(destination, blood, 1);
+        REQUIRE(g->walk_move(destination));
+        CHECK(here.get_field(destination, blood) != nullptr);
+    }
+
+    SECTION("a wielded mop only cleans after entering the tile") {
+        user.wield(item::spawn("mop"));
+        user.set_moves(1000);
+        REQUIRE(g->walk_move(destination));
+        const auto clean_walk_moves = user.get_moves();
+
+        user.setpos(origin);
+        user.set_moves(1000);
+        here.add_field(destination, blood, 1);
+        here.ter_set(destination, ter_id("t_wall"));
+        CHECK_FALSE(g->walk_move(destination));
+        CHECK(here.get_field(destination, blood) != nullptr);
+        CHECK(user.get_moves() == 1000);
+
+        here.ter_set(destination, ter_id("t_floor"));
+        REQUIRE(g->walk_move(destination));
+        CHECK(here.get_field(destination, blood) == nullptr);
+        CHECK(user.get_moves() == clean_walk_moves - 150);
+    }
+}
+
+/// Confirms the sonar binding reads authored flags, including inherited terrain variants.
+TEST_CASE("lua_sonar_uses_authored_terrain_flags", "[data][lua][sonar]") {
+    auto lua = make_lua_state();
+    auto is_detectable = lua["overmapbuffer"]["is_sonar_detectable"].get<sol::function>();
+    CHECK(is_detectable(oter_str_id("river_center").id()).get<bool>());
+    CHECK(is_detectable(oter_str_id("cove_shoal_north").id()).get<bool>());
+    CHECK(is_detectable(oter_str_id("wooden_shipwreck_a_north").id()).get<bool>());
+    CHECK_FALSE(is_detectable(oter_str_id("water_tower_0zl_north").id()).get<bool>());
+}
+
+/// Exercises named effects at the mission lifecycle boundaries and in a mixed dialogue effect list.
+TEST_CASE("lua_named_mission_and_dialogue_effects", "[lua][mission]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto saved_user = avatar();
+    auto& user = get_avatar();
+    std::swap(user, saved_user);
+    const auto restore_user = on_out_of_scope([&] { std::swap(user, saved_user); });
+    user.setID(dialogue_test_helpers::allocate_character_id(), true);
+    auto* job = mission::reserve_new(mission_type_id("MISSION_TEST_LUA_EFFECTS"), {});
+    REQUIRE(job != nullptr);
+    job->assign(user);
+    CHECK(user.get_value("test_lua_mission_start") == "yes");
+    CHECK(user.get_value("test_lua_stage_start") == "yes");
+    CHECK(user.get_value("test_lua_stage_end").empty());
+    CHECK(user.get_value("test_lua_objective_end").empty());
+    CHECK(user.get_value("test_lua_mission_end").empty());
+    user.add_item_with_id(itype_id("rock"), 1);
+    job->process();
+    CHECK(user.get_value("test_lua_objective_end") == "yes");
+    CHECK(user.get_value("test_lua_stage_end") == "yes");
+    CHECK(user.get_value("test_lua_mission_end") == "yes");
+
+    auto giver = standard_npc("Lua effect test");
+    auto context = dialogue{};
+    context.alpha = &user;
+    context.beta = &giver;
+    auto json = std::istringstream(R"({"effect": [
+        {"u_add_var": "test_before_lua", "value": "yes"},
+        {"lua": "test_dialogue_effect"},
+        {"u_add_var": "test_after_lua", "value": "yes"}
+    ]})");
+    auto reader = JsonIn(json);
+    const auto effects = talk_effect_t(reader.get_object());
+    CHECK(user.get_value("test_lua_dialogue").empty());
+    effects.apply(context);
+    CHECK(user.get_value("test_lua_dialogue") == "yes");
+    CHECK(user.get_value("npctalk_var_test_after_lua") == "yes");
+
+    auto invalid = std::istringstream(R"({"effect": {"lua": "nonexistent_effect"}})");
+    auto invalid_reader = JsonIn(invalid);
+    CHECK_THROWS_WITH(talk_effect_t(invalid_reader.get_object()),
+                      Catch::Matchers::Contains("nonexistent_effect"));
+
+    auto& lua = DynamicDataLoader::get_instance().lua->lua;
+    auto callbacks = lua["game"]["dialogue_effect_functions"].get<sol::table>();
+    const auto saved = callbacks.get<sol::function>("test_dialogue_effect");
+    const auto restore_callback = on_out_of_scope([&] {
+        callbacks["test_dialogue_effect"] = saved;
+    });
+    callbacks["test_dialogue_effect"] =
+        lua.safe_script("return function() error('injected dialogue effect failure') end")
+            .get<sol::function>();
+    const auto errors = capture_debugmsg_during([&] { effects.apply(context); });
+    CHECK(errors.find("injected dialogue effect failure") != std::string::npos);
+}
+
 TEST_CASE("voltmeter_lua_uses_typed_coordinates", "[lua][voltmeter]") {
     auto lua = make_lua_state();
     auto test_data = lua.create_table();
@@ -1135,10 +1340,11 @@ TEST_CASE("plumbing_lua_tripoint_migration", "[lua][plumbing]") {
     fake_map["bub_to_abs"] = [](const sol::object&, const tripoint_bub_ms&) -> tripoint_abs_ms {
         return tripoint_abs_ms(48, 48, 0);
     };
+    auto is_vehicle_fixture = false;
     fake_map["has_vehicle_part_with_feature_at"] =
-        [](const sol::object&, const tripoint_bub_ms&, const std::string&, bool) -> bool {
-        return false;
-    };
+        [&is_vehicle_fixture](const sol::object&, const tripoint_bub_ms&, const std::string&, bool) {
+            return is_vehicle_fixture;
+        };
     fake_map["points_in_radius"] =
         [](const sol::object&, const tripoint_bub_ms&, int, int) -> std::vector<tripoint_bub_ms> {
         return {tripoint_bub_ms(10, 10, 0)};
@@ -1160,8 +1366,9 @@ TEST_CASE("plumbing_lua_tripoint_migration", "[lua][plumbing]") {
         [&empty_item_stack](const sol::object&, const tripoint_bub_ms&) -> sol::table {
         return empty_item_stack;
     };
-    fake_map["get_temperature_c"] = [](const sol::object&, const tripoint_bub_ms&) -> double {
-        return 20.0;
+    auto temperature = 20.0;
+    fake_map["get_temperature_c"] = [&temperature](const sol::object&, const tripoint_bub_ms&) {
+        return temperature;
     };
 
     auto fake_user = lua.create_table();
@@ -1174,9 +1381,13 @@ TEST_CASE("plumbing_lua_tripoint_migration", "[lua][plumbing]") {
     };
 
     auto grid = lua.create_table();
+    auto power = 1000;
     grid["is_valid"] = [](const sol::object&) -> bool { return true; };
-    grid["get_resource"] = [](const sol::object&) -> int { return 1000; };
-    grid["mod_resource"] = [](const sol::object&, int) -> void {};
+    grid["get_resource"] = [&power](const sol::object&) { return power; };
+    grid["mod_resource"] = [&power](const sol::object&, int amount) {
+        power += amount;
+        return 0;
+    };
 
     auto tracker = lua.create_table();
     tracker["grid_at"] = [&grid](const sol::object&, const tripoint_abs_ms&) -> sol::table {
@@ -1189,23 +1400,37 @@ TEST_CASE("plumbing_lua_tripoint_migration", "[lua][plumbing]") {
     gapi_table["add_msg"] = [](const sol::variadic_args&) -> void {};
 
     auto used_grid_pos = std::optional<tripoint_abs_omt>();
+    auto water = 100;
+    auto water_drain_limit = 24;
+    auto vehicle_power = 800;
+    auto vehicle_water = 90;
+    fake_map["get_vehicle_fuel_left_at"] =
+        [&](const sol::object&, const tripoint_bub_ms&, const std::string&, const itype_id& id,
+            bool) { return id == itype_id("battery") ? vehicle_power : vehicle_water; };
+    fake_map["drain_vehicle_fuel_at"] =
+        [&](const sol::object&, const tripoint_bub_ms&, const std::string&, const itype_id& id,
+            int amount) {
+            (id == itype_id("battery") ? vehicle_power : vehicle_water) -= amount;
+            return amount;
+        };
     auto overmapbuffer_table = lua.create_table();
     overmapbuffer_table["fluid_grid_liquid_charges_at"] =
-        [&used_grid_pos](const tripoint_abs_omt& pos, const itype_id&) -> int {
-        used_grid_pos = pos;
-        return 100;
-    };
+        [&used_grid_pos, &water](const tripoint_abs_omt& pos, const itype_id&) {
+            used_grid_pos = pos;
+            return water;
+        };
     overmapbuffer_table["drain_fluid_grid_liquid_charges"] =
-        [](const tripoint_abs_omt&, const itype_id&, int) -> int { return 24; };
+        [&water, &water_drain_limit](const tripoint_abs_omt&, const itype_id&, int amount) {
+            const auto drained = std::min(amount, water_drain_limit);
+            water -= drained;
+            return drained;
+        };
 
-    auto menu_choices = std::vector<int>{1, 2};
-    auto menu_query_count = size_t{0};
+    auto menu_choice = 1;
     auto menu = lua.create_table();
     menu["title"] = [](const sol::object&, const std::string&) -> void {};
     menu["add"] = [](const sol::object&, int, const std::string&) -> void {};
-    menu["query"] = [&menu_choices, &menu_query_count](const sol::object&) -> int {
-        return menu_choices.at(menu_query_count++);
-    };
+    menu["query"] = [&menu_choice](const sol::object&) { return menu_choice; };
 
     auto ui_list = lua.create_table();
     ui_list["new"] = [&menu]() -> sol::table { return menu; };
@@ -1240,13 +1465,74 @@ TEST_CASE("plumbing_lua_tripoint_migration", "[lua][plumbing]") {
     CHECK(removed_blood_fields > 0);
     CHECK(blood_intensity == 0);
 
-    auto& soap = get_avatar().add_item_with_id(itype_id("soap"), 10);
-    REQUIRE(soap.charges > 1);
     params["user"] = get_avatar().as_character();
     params["pos"] = cata::detail::lua_coords::to_lua(get_avatar().bub_pos());
-    auto consume_res = examine(params);
-    REQUIRE(consume_res.valid());
-    CHECK(get_avatar().activity->id() == activity_id("ACT_WASH_SELF"));
+    temperature = 0.0;
+
+    SECTION("too little water") {
+        water = 23;
+        menu_choice = 3;
+        REQUIRE(examine(params).valid());
+        CHECK(get_avatar().activity->is_null());
+        CHECK(water == 23);
+        CHECK(power == 1000);
+    }
+
+    SECTION("too little power") {
+        power = 499;
+        menu_choice = 3;
+        REQUIRE(examine(params).valid());
+        CHECK(get_avatar().activity->is_null());
+        CHECK(water == 100);
+        CHECK(power == 499);
+    }
+
+    SECTION("missing cleanser for a warm wash") {
+        menu_choice = 4;
+        REQUIRE(examine(params).valid());
+        CHECK(get_avatar().activity->is_null());
+        CHECK(water == 100);
+        CHECK(power == 1000);
+    }
+
+    SECTION("cold wash does not use electricity") {
+        REQUIRE(examine(params).valid());
+        CHECK(get_avatar().activity->id() == activity_id("ACT_WASH_SELF"));
+        CHECK(water == 76);
+        CHECK(power == 1000);
+    }
+
+    SECTION("warm wash consumes exactly one cleanser") {
+        menu_choice = 4;
+        auto& soap = get_avatar().add_item_with_id(itype_id("soap"), 10);
+        const auto charges = soap.charges;
+        REQUIRE(charges > 1);
+        REQUIRE(examine(params).valid());
+        CHECK(get_avatar().activity->id() == activity_id("ACT_WASH_SELF"));
+        CHECK(water == 76);
+        CHECK(power == 500);
+        CHECK(soap.charges == charges - 1);
+    }
+
+    SECTION("short drain does not start the activity") {
+        water_drain_limit = 23;
+        REQUIRE(examine(params).valid());
+        CHECK(get_avatar().activity->is_null());
+        CHECK(water == 77);
+        CHECK(power == 1000);
+    }
+
+    SECTION("warm vehicle wash draws from vehicle supplies, not stationary grids") {
+        is_vehicle_fixture = true;
+        menu_choice = 3;
+        REQUIRE(examine(params).valid());
+        CHECK(get_avatar().activity->id() == activity_id("ACT_WASH_SELF"));
+        CHECK(vehicle_water == 66);
+        CHECK(vehicle_power == 300);
+        CHECK(water == 100);
+        CHECK(power == 1000);
+    }
+
     get_avatar().cancel_activity();
 }
 
@@ -2367,6 +2653,73 @@ TEST_CASE("lua_mapgen_vehicle_replacement", "[lua][mapgen]") {
     CHECK(vehicles.front()->static_drag() == vehicles.front()->static_drag(false));
 }
 
+/// Exercises the bundled slimepit's slopes with the real mapgen surface at both depths.
+TEST_CASE("lua_slimepit_slopes_stay_in_bounds", "[lua][mapgen]") {
+    auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
+    auto surface = mapgen_constructor(buffer);
+    auto lua = make_lua_state();
+    lua["surface"] = &surface;
+    lua["slimepit"] = oter_str_id("slimepit").id();
+    lua["slimepit_down"] = oter_str_id("slimepit_down").id();
+    lua["rock"] = oter_str_id("empty_rock").id();
+    lua["slimepit_script"] =
+        lua.safe_script_file("data/json/lua/mapgen/slimepit.lua").get<sol::table>();
+    const auto draw = lua.safe_script(
+        R"(
+        gapi = setmetatable({ rng = function(_, max) return max end }, { __index = gapi })
+        return function(terrain, above)
+            slimepit_script.draw({
+                id = function() return terrain end,
+                above = function() return above end,
+                zlevel = function() return -1 end,
+                get_nesw = function() return slimepit end,
+            }, surface)
+        end
+    )",
+        sol::script_pass_on_error);
+    REQUIRE(draw.valid());
+    auto draw_slimepit = draw.get<sol::protected_function>();
+    surface.reset_scratch_omt(
+        tripoint_abs_omt(11, 13, -1), ter_id("t_floor"), furn_id("f_null"), trap_id("tr_null"));
+    REQUIRE(draw_slimepit(lua["slimepit_down"], lua["rock"]).valid());
+    CHECK(surface.ter(point_omt_ms(20, 20)) == ter_id("t_slope_down"));
+    CHECK(surface.ter(point_omt_ms(23, 23)) == ter_id("t_rock_floor"));
+
+    surface.reset_scratch_omt(
+        tripoint_abs_omt(11, 13, -2), ter_id("t_floor"), furn_id("f_null"), trap_id("tr_null"));
+    REQUIRE(draw_slimepit(lua["slimepit"], lua["slimepit_down"]).valid());
+    CHECK(surface.ter(point_omt_ms(23, 23)) == ter_id("t_slope_up"));
+    CHECK(surface.ter(point_omt_ms(20, 20)) == ter_id("t_rock_floor"));
+}
+
+TEST_CASE("lua_lab_stairs_require_an_unobstructed_floor", "[lua][mapgen]") {
+    auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
+    auto surface = mapgen_constructor(buffer);
+    auto lua = make_lua_state();
+    lua["surface"] = &surface;
+    surface.reset_scratch_omt(
+        tripoint_abs_omt(11, 13, -1), ter_id("t_strconc_floor"), furn_id("f_null"),
+        trap_id("tr_null"));
+    const auto floor = ter_id("t_floor");
+    const auto obstructed = point_omt_ms(12, 12);
+    const auto free = point_omt_ms(23, 23);
+    surface.ter_set(obstructed, floor);
+    surface.furn_set(obstructed, furn_id("f_chair"));
+    surface.ter_set(free, floor);
+    lua.safe_script_file("data/json/lua/mapgen/lab.lua");
+    const auto result = lua.safe_script(
+        R"(
+        local up = TerId.new("t_stairs_up"):int_id()
+        local down = TerId.new("t_stairs_down"):int_id()
+        insert_stairs(surface, up, down, true)
+        insert_stairs(surface, up, down, false)
+    )",
+        sol::script_pass_on_error);
+    REQUIRE(result.valid());
+    CHECK(surface.ter(free) == ter_id("t_stairs_up"));
+    CHECK(surface.ter(obstructed) == floor);
+}
+
 namespace {
 
 auto check_tile_vars_test_results(const sol::table& test_data) -> void {
@@ -3094,7 +3447,7 @@ TEST_CASE("robofac_authorization_scans_nearby_hub01_tiles", "[lua][robofac]") {
     CHECK(test_data.get<bool>("elevator_allowed_after_clearance"));
     CHECK(test_data.get<bool>("monster_authorized"));
     CHECK(test_data.get<std::string>("hub01_prefix") == "robofachq");
-    CHECK(test_data.get<int>("monster_omt_queries") == 2);
+    CHECK(test_data.get<int>("monster_omt_queries") == 1);
     CHECK(test_data.get<int>("monster_query_radius") == 4);
     CHECK(test_data.get<bool>("monster_query_ignores_z"));
 }

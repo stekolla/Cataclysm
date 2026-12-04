@@ -76,6 +76,7 @@
 #include "npc.h"
 #include "options.h"
 #include "output.h"
+#include "overmap/electric_grid_connection.h"
 #include "overmap/omdata.h"
 #include "overmap/overmap.h"
 #include "overmap/overmapbuffer.h"
@@ -338,7 +339,6 @@ static const quality_id qual_AXE("AXE");
 static const quality_id qual_DIG("DIG");
 static const quality_id qual_LOCKPICK("LOCKPICK");
 
-static const requirement_id requirement_add_grid_connection = requirement_id("add_grid_connection");
 static const auto requirement_add_fluid_grid_connection = requirement_id(
     "add_fluid_grid_connection");
 
@@ -8817,8 +8817,8 @@ auto iuse::report_fluid_grid_connections(player* p, item*, bool, const tripoint_
 
 int iuse::modify_grid_connections(player* p, item* it, bool, const tripoint_bub_ms& pos) {
     tripoint_abs_omt pos_abs = project_to<coords::omt>(tripoint_abs_ms(bub_to_abs(pos)));
-    std::vector<tripoint_rel_omt> connections =
-        get_overmapbuffer(p->get_dimension()).electric_grid_connectivity_at(pos_abs);
+    auto& buffer = get_overmapbuffer(p->get_dimension());
+    const auto connections = buffer.electric_grid_connectivity_at(pos_abs);
 
     uilist ui;
 
@@ -8844,62 +8844,27 @@ int iuse::modify_grid_connections(player* p, item* it, bool, const tripoint_bub_
     size_t ret = static_cast<size_t>(ui.ret);
     tripoint_abs_omt destination_pos_abs = pos_abs + tripoint_rel_omt(six_cardinal_directions[ret]);
     if (connection_present[ret]) {
-        get_overmapbuffer(p->get_dimension()).remove_grid_connection(pos_abs, destination_pos_abs);
+        buffer.remove_grid_connection(pos_abs, destination_pos_abs);
     } else {
-        std::set<tripoint_abs_omt> lhs_locations =
-            get_overmapbuffer(p->get_dimension()).electric_grid_at(pos_abs);
-        std::set<tripoint_abs_omt> rhs_locations =
-            get_overmapbuffer(p->get_dimension()).electric_grid_at(destination_pos_abs);
-        int cost_mult;
-        if (lhs_locations == rhs_locations) {
-            cost_mult = 0;
-        } else {
-            cost_mult = lhs_locations.size() + rhs_locations.size();
-        }
-        const requirement_data& reqs = *requirement_add_grid_connection * cost_mult;
-        const inventory& crafting_inv = p->crafting_inventory();
-        std::string grid_connection_string;
-        if (cost_mult == 0) {
-            grid_connection_string = string_format(
-                _("You are connecting two locations in the same grid, with %lu elements."),
-                std::max(lhs_locations.size(), rhs_locations.size()));
-        } else if (lhs_locations.size() == 1 || rhs_locations.size() == 1) {
-            grid_connection_string = string_format(
-                _("You are extending a grid with %lu elements."),
-                std::max(lhs_locations.size(), rhs_locations.size()));
-        } else {
-            grid_connection_string = string_format(
-                _("You are connecting a grid with %lu elements to a grid with %lu elements."),
-                lhs_locations.size(), rhs_locations.size());
-        }
-
-        if (!requirement_add_grid_connection
-                 ->can_make_with_inventory(crafting_inv, is_crafting_component)) {
-            popup(string_format(
-                _("%s\n%s\n%s"), grid_connection_string, reqs.list_missing(), reqs.list_all()));
+        const auto preview =
+            electric_grid::evaluate_connection(buffer, *p, pos_abs, destination_pos_abs);
+        if (!preview.error.empty()) {
+            popup(
+                preview.valid
+                    ? string_format(
+                          "%s\n%s\n%s", preview.summary, preview.error, preview.requirements)
+                    : preview.error);
             return 0;
         }
-
-        // TODO: Long action
-        if ((cost_mult == 0
-             && query_yn(string_format(
-                 _("%s\nThis action will not consume any resources.\nAre you sure?"),
-                 grid_connection_string)))
-            || query_yn(string_format(
-                std::string("%s\n%s\n") + _("Are you sure?"), grid_connection_string,
-                reqs.list_all()))) {
-        } else {
-            return 0;
-        }
-
-
-        for (const auto& e : reqs.get_components()) { p->consume_items(e); }
-        for (const auto& e : reqs.get_tools()) { p->consume_tools(e); }
-        p->invalidate_crafting_inventory();
-
-        bool success =
-            get_overmapbuffer(p->get_dimension()).add_grid_connection(pos_abs, destination_pos_abs);
-        if (success) { return it->type->charges_to_use(); }
+        const auto cost =
+            preview.same_grid
+                ? _("This action will not consume any resources.")
+                : preview.requirements;
+        if (!query_yn("%s\n%s\n%s", preview.summary, cost, _("Are you sure?"))) { return 0; }
+        const auto result =
+            electric_grid::establish_connection(buffer, *p, pos_abs, destination_pos_abs);
+        if (result.success()) { return it->type->charges_to_use(); }
+        popup(result.str());
     }
 
     return 0;

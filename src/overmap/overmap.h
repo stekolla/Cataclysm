@@ -127,6 +127,7 @@ static const std::map<std::string, oter_flags> oter_flags_map = {
     {"SUBWAY", oter_flags::subway_connection},
     {"LAKE", oter_flags::lake},
     {"LAKE_SHORE", oter_flags::lake_shore},
+    {"SONAR_DETECTABLE", oter_flags::sonar_detectable},
     {"GENERIC_LOOT", oter_flags::generic_loot},
     {"RISK_HIGH", oter_flags::risk_high},
     {"RISK_LOW", oter_flags::risk_low},

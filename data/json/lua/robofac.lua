@@ -7,60 +7,41 @@ local get_robofac_authorized_monster_faction = function() return MonsterFactionI
 local legacy_light_turret = "mon_turret_light"
 local hub01_turret = "mon_robofac_turret_light"
 local hub01_turret_id = MonsterTypeId.new(hub01_turret)
-local hub01_light_retrieval_complete = "npctalk_var_dialogue_intercom_completed_robofac_intercom_3"
+local hub01_clearance = "npctalk_var_hub01_security_clearance"
+local legacy_clearance = "npctalk_var_dialogue_intercom_completed_robofac_intercom_3"
+local hub01_special = "hub_01"
 local nearby_hub01_scan_radius_omt = 4
 
 ---@class RobofacElevatorTryUseParams
 ---@field player Avatar?
----@field om_terrain string?
+---@field pos TripointBubMs
 
 ---@class RobofacMonsterParams
 ---@field monster Monster?
-
----@class RobofacMissionParams
----@field mission Mission?
----@field mission_type MissionType?
 
 ---@class NearbyOmtCreatureQuery
 ---@field center TripointAbsOmt
 ---@field radius integer
 ---@field ignore_z boolean?
 
----@param text string
----@param prefix string
----@return boolean
-local starts_with = function(text, prefix) return text:sub(1, #prefix) == prefix end
-
 ---@param ch Character?
 ---@return boolean
-local has_hub01_clearance = function(ch) return ch ~= nil and ch:get_value(hub01_light_retrieval_complete) == "yes" end
+local has_hub01_clearance = function(ch)
+  return ch ~= nil and (ch:get_value(hub01_clearance) == "yes" or ch:get_value(legacy_clearance) == "yes")
+end
 
 ---@param ch Character?
+M.migrate_hub01_clearance = function(ch)
+  if ch ~= nil and ch:get_value(legacy_clearance) == "yes" then ch:set_value(hub01_clearance, "yes") end
+end
+
+---@param omt_pos TripointAbsOmt
 ---@return boolean
-local is_in_hub01 = function(ch)
-  if ch == nil then return false end
-  local omt_pos = ch:global_square_location():to_omt()
-  if omt_pos == nil then return false end
+local is_in_hub01 = function(omt_pos)
+  local special = overmapbuffer.special_at(omt_pos)
+  if special ~= nil then return special == hub01_special end
+  -- Older worlds may not record the special that placed these tiles.
   return overmapbuffer.check_ot("robofachq", OtMatchType.PREFIX, omt_pos)
-end
-
----@return TripointAbsOmt?
-local hub01_scan_center = function()
-  ---@type Avatar?
-  local player = gapi.get_avatar()
-  ---@cast player Character?
-  if player == nil then return nil end
-  if not has_hub01_clearance(player) then return nil end
-  if not is_in_hub01(player) then return nil end
-  local center = player:global_square_location():to_omt()
-  return center
-end
-
----@return Monster[]
-local nearby_hub01_monsters = function()
-  local center = hub01_scan_center()
-  if center == nil then return {} end
-  return gapi.get_monsters_near_omt({ center = center, radius = nearby_hub01_scan_radius_omt, ignore_z = true })
 end
 
 ---@param params RobofacElevatorTryUseParams
@@ -69,12 +50,8 @@ M.on_elevator_try_use = function(params)
   local player = params.player
   if not player then return true end
 
-  local om_terrain = params.om_terrain or ""
-  if not starts_with(om_terrain, "robofachq_") then return true end
-  if has_hub01_clearance(player) then
-    M.authorize_active_hub01_turrets()
-    return true
-  end
+  if not is_in_hub01(gapi.bub_to_abs(params.pos):to_omt()) then return true end
+  if has_hub01_clearance(player) then return true end
 
   ui.popup(locale.gettext('The control panels\' screen flashes before displaying "UNAUTHORIZED" in bold red letters.'))
   return false
@@ -91,9 +68,9 @@ M.authorize_hub01_turret = function(params)
   local player = gapi.get_avatar()
   ---@cast player Character?
   if not has_hub01_clearance(player) then return true end
+  if not is_in_hub01(monster:abs_pos():to_omt()) then return true end
 
   if monster_type == legacy_light_turret then
-    if not is_in_hub01(player) then return true end
     local pos = monster:get_pos_ms()
     monster:erase()
     monster = gapi.place_monster_at(hub01_turret_id, pos)
@@ -103,25 +80,15 @@ M.authorize_hub01_turret = function(params)
   return true
 end
 
----@param monsters Monster[]?
----@return boolean?
-M.authorize_active_hub01_turrets = function(monsters)
-  for _, monster in ipairs(monsters or nearby_hub01_monsters()) do
+---@param player Character
+M.authorize_active_hub01_turrets = function(player)
+  if not has_hub01_clearance(player) then return end
+  local center = player:abs_pos():to_omt()
+  local monsters =
+    gapi.get_monsters_near_omt({ center = center, radius = nearby_hub01_scan_radius_omt, ignore_z = true })
+  for _, monster in ipairs(monsters) do
     M.authorize_hub01_turret({ monster = monster })
   end
-  return true
-end
-
----@return boolean?
-M.authorize_hub01_after_dialogue = function()
-  M.authorize_active_hub01_turrets()
-end
-
----@param _params RobofacMissionParams
----@return boolean?
-M.authorize_hub01_after_mission = function(_params)
-  M.authorize_active_hub01_turrets()
-  return true
 end
 
 return M

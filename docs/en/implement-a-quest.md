@@ -86,6 +86,20 @@ to skip recovery stages and proceed to normal mission reporting.
 
 ## Rewards and completion
 
+When standard effects are insufficient, add `"lua": "effect_id"` to a mission phase object
+alongside its ordinary fields, for example:
+
+```json
+"end": {
+  "effect": { "u_buy_item": "RobofacCoin", "count": 4 },
+  "lua": "hub01_authorize_security"
+}
+```
+
+The callback runs after the phase's standard effects. The same form works in mission start,
+end, and failure, and in stage or objective phases that support an effect object. Follow
+the [named effect lifecycle](write-bundled-lua.md#named-mission-and-dialogue-effects).
+
 For staged acquisition, use `stages` instead of a top-level `goal`. Give each stage an ID,
 a translated description, and an `objectives` tree. Use `all_of` when every child is
 required, or `any_of` when one child is enough. Groups can nest. Each leaf has a unique ID

@@ -82,7 +82,7 @@
     "extras": "forest_water",
     "spawns": { "group": "GROUP_SWAMP", "population": [ 1, 4 ], "chance": 30 },
     "mapgen": [ { "method": "builtin", "name": "forest" } ],
-    "flags": [ "NO_ROTATE", "SOURCE_FORAGE", "RISK_HIGH" ]
+    "flags": [ "NO_ROTATE", "SOURCE_FORAGE", "RISK_HIGH", "SONAR_DETECTABLE" ]
   },
   {
     "type": "overmap_terrain",

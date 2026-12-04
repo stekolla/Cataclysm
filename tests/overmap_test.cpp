@@ -1,5 +1,6 @@
 #include "../src/overmap/overmap.h"
 #include "../src/overmap/overmapbuffer.h"
+#include "avatar.h"
 #include "calendar.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
@@ -15,6 +16,7 @@
 #include "map_helpers.h"
 #include "numeric_interval.h"
 #include "options.h"
+#include "overmap/electric_grid_connection.h"
 #include "overmap/omdata.h"
 #include "overmap/overmap_generation_plan.h"
 #include "overmap/overmap_special.h"
@@ -61,6 +63,68 @@ TEST_CASE("city building selection preserves empty bins", "[overmap][city]") {
         CHECK(settings.pick_finale() == expected);
     });
     CHECK(messages.empty());
+}
+
+/// Exercises the grid operation from validation through consumption and removal.
+TEST_CASE("electric_grid_connection_cost_and_rejection", "[overmap][electric_grid]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& who = get_avatar();
+    auto& buffer = get_overmapbuffer(who.get_dimension());
+    const auto a = tripoint_abs_omt(80, 80, 0);
+    const auto b = a + tripoint_rel_omt(1, 0, 0);
+    const auto c = a + tripoint_rel_omt(0, 1, 0);
+    const auto d = c + tripoint_rel_omt(1, 0, 0);
+
+    const auto isolated = electric_grid::evaluate_connection(buffer, who, a, b);
+    CHECK(isolated.valid);
+    CHECK(isolated.cost_multiplier == 2);
+    CHECK_FALSE(electric_grid::establish_connection(buffer, who, a, b).success());
+
+    const auto cable = itype_id("cable");
+    const auto battery = itype_id("battery");
+    who.add_item_with_id(cable, 10);
+    CHECK_FALSE(electric_grid::establish_connection(buffer, who, a, b).success());
+    CHECK(who.charges_of(cable) == 10);
+
+    auto& soldering_iron = who.add_item_with_id(itype_id("soldering_iron"), 0);
+    soldering_iron.ammo_set(battery, 12);
+    REQUIRE(soldering_iron.ammo_remaining() == 12);
+
+    CHECK_FALSE(electric_grid::establish_connection(buffer, who, a, d).success());
+    CHECK(who.charges_of(cable) == 10);
+    CHECK(soldering_iron.ammo_remaining() == 12);
+    REQUIRE(electric_grid::establish_connection(buffer, who, a, b).success());
+    CHECK(who.charges_of(cable) == 6);
+    CHECK(soldering_iron.ammo_remaining() == 6);
+    CHECK_FALSE(electric_grid::establish_connection(buffer, who, a, b).success());
+    REQUIRE(buffer.add_grid_connection(a, c));
+    REQUIRE(buffer.add_grid_connection(c, d));
+
+    const auto loop = electric_grid::evaluate_connection(buffer, who, b, d);
+    CHECK(loop.same_grid);
+    CHECK(loop.cost_multiplier == 0);
+    REQUIRE(electric_grid::establish_connection(buffer, who, b, d).success());
+    CHECK(who.charges_of(cable) == 6);
+    CHECK(soldering_iron.ammo_remaining() == 6);
+    CHECK(buffer.remove_grid_connection(b, d));
+    CHECK(buffer.remove_grid_connection(c, d));
+    CHECK(buffer.remove_grid_connection(a, c));
+    CHECK(buffer.remove_grid_connection(a, b));
+
+    REQUIRE(buffer.add_grid_connection(a, c));
+    REQUIRE(buffer.add_grid_connection(b, d));
+    soldering_iron.ammo_set(battery, 12);
+    who.add_item_with_id(cable, 2);
+    const auto merge = electric_grid::evaluate_connection(buffer, who, a, b);
+    CHECK_FALSE(merge.same_grid);
+    CHECK(merge.cost_multiplier == 4);
+    REQUIRE(electric_grid::establish_connection(buffer, who, a, b).success());
+    CHECK(who.charges_of(cable) == 0);
+    CHECK(soldering_iron.ammo_remaining() == 0);
+    CHECK(buffer.remove_grid_connection(a, b));
+    CHECK(buffer.remove_grid_connection(b, d));
+    CHECK(buffer.remove_grid_connection(a, c));
 }
 
 TEST_CASE("set_and_get_overmap_scents", "[overmap]") {

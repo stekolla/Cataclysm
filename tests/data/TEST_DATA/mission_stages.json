@@ -1,6 +1,25 @@
 [
   {
     "type": "mission_definition",
+    "id": "MISSION_TEST_LUA_EFFECTS",
+    "name": "Run named Lua effects",
+    "difficulty": 0,
+    "value": 0,
+    "report_to_giver": false,
+    "start": { "lua": "test_mission_start" },
+    "end": { "lua": "test_mission_end" },
+    "stages": [
+      {
+        "id": "gather",
+        "description": "Find a rock.",
+        "start": { "lua": "test_stage_start" },
+        "end": { "lua": "test_stage_end" },
+        "objectives": { "id": "rock", "goal": "MGOAL_FIND_ITEM", "item": "rock", "end": { "lua": "test_objective_end" } }
+      }
+    ]
+  },
+  {
+    "type": "mission_definition",
     "id": "MISSION_TEST_STAGED_ACQUISITION",
     "name": "Staged acquisition",
     "difficulty": 0,

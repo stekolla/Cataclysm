@@ -14,6 +14,7 @@ constexpr auto hook_names = std::array{
     "on_character_reset_stats",
     "on_character_try_consume",
     "on_character_try_move",
+    "on_character_moved",
     "on_character_try_wear",
     "on_character_try_takeoff",
     "on_character_item_takeoff",

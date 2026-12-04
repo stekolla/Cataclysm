@@ -6,6 +6,21 @@ Use [Change Hairstyle](../../data/mods/change_hairstyle/preload.lua) as a small 
 how an existing script registers an item action. The directory and API still use `mod` in some
 internal names; they do not represent a third-party authoring workflow.
 
+## Choose the implementation layer
+
+| Responsibility                                                                                   | Preferred layer                     |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| Static definitions and balance parameters                                                        | JSON                                |
+| Specialized gameplay orchestration and content-specific effects                                  | Lua                                 |
+| Canonical queries, resource ownership and consumption guarantees, frequent simulation algorithms | C++                                 |
+| Reusable engine operations                                                                       | C++, with Lua bindings where useful |
+
+Use an existing JSON primitive before adding a script. If JSON is insufficient, look for an
+existing Lua capability before hardcoding specialized gameplay in C++. Don't recreate an engine
+rule in Lua. Base classification on semantic properties, not identifier substrings. Put cheap
+guards and probability checks before per-turn spatial searches; query wielded items directly
+instead of walking inventory. Don't migrate working code between layers without a concrete reason.
+
 ## Authoring conventions
 
 Type every parameter of a Lua function you add or change with `---@param`, including local
@@ -37,6 +52,22 @@ when passing positions between C++ and Lua.
 For item callbacks other than use actions, check the exported tables in
 [the runtime setup](../../src/catalua.cpp) and the corresponding callback implementation.
 For changes to C++ bindings, use the [binding workflow](expose-cpp-to-lua.md).
+
+## Named mission and dialogue effects
+
+Prefer a named effect over a global observer when behavior belongs to a specific quest or
+response. Register the name in `game.mission_effect_functions` or
+`game.dialogue_effect_functions` in `preload.lua`, and forward to runtime code loaded by
+`main.lua` so **Reload Lua Code** updates the implementation. JSON loading rejects unregistered
+names. Runtime Lua errors are reported without changing JSON effect order.
+
+Both callback types receive a `params` table with `user` (the participating character) and
+`npc` (the giver or listener, if available). A mission effect also receives its `mission`; a
+dialogue effect receives a `mission` only when the conversation has one. Treat all these as
+borrowed references for the duration of the callback. Keep only IDs or plain values for later use.
+Do not invoke mission progression or start another dialogue. Leave transitions, conditions, and
+standard effects in the JSON/engine lifecycle. See [mission effects](implement-a-quest.md#rewards-and-completion)
+and [dialogue effects](add-npc-dialogue.md#named-lua-effects) for authoring examples.
 
 ## Shared modules
 

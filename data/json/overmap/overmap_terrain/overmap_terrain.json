@@ -143,7 +143,8 @@
     "sym": "F",
     "color": "cyan",
     "looks_like": "forest_water",
-    "see_cost": 1
+    "see_cost": 1,
+    "flags": [ "SONAR_DETECTABLE" ]
   },
   {
     "type": "overmap_terrain",
@@ -328,7 +329,8 @@
     "name": "shipwreck",
     "sym": "w",
     "color": "red",
-    "see_cost": 4
+    "see_cost": 4,
+    "flags": [ "SONAR_DETECTABLE" ]
   },
   {
     "type": "overmap_terrain",

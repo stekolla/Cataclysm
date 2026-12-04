@@ -7,14 +7,18 @@
 #include "character_id.h"
 #include "color.h"
 #include "coordinates.h"
+#include "craft_command.h"
+#include "crafting.h"
 #include "debug.h"
 #include "distribution_grid.h"
+#include "electric_grid_connection.h"
 #include "filesystem.h"
 #include "fluid_grid.h"
 #include "game.h"
 #include "game/active_world.h"
 #include "game_constants.h"
 #include "int_id.h"
+#include "inventory.h"
 #include "line.h"
 #include "map/map.h"
 #include "map_iterator.h"
@@ -34,6 +38,7 @@
 #include "overmapbuffer_registry.h"
 #include "popup.h"
 #include "profile.h"
+#include "requirements.h"
 #include "rng.h"
 #include "simple_pathfinding.h"
 #include "string_formatter.h"
@@ -1885,18 +1890,123 @@ auto overmapbuffer::electric_grid_connectivity_at(const tripoint_abs_omt& p)
     return ret;
 }
 
-auto overmapbuffer::add_grid_connection(const tripoint_abs_omt& lhs, const tripoint_abs_omt& rhs)
-    -> bool {
+namespace {
+
+auto grid_endpoint_error(const tripoint_abs_omt& lhs, const tripoint_abs_omt& rhs) -> std::string {
+    if (lhs.z() < -OVERMAP_DEPTH || lhs.z() > OVERMAP_HEIGHT || rhs.z() < -OVERMAP_DEPTH
+        || rhs.z() > OVERMAP_HEIGHT) {
+        return _("The grid connection is outside the available levels.");
+    }
     if (project_to<coords::om>(lhs).xy() != project_to<coords::om>(rhs).xy()) {
-        debugmsg("Connecting grids on different overmaps is not supported yet");
-        return false;
+        return _("Connecting grids on different overmaps is not supported yet.");
+    }
+    if (!std::ranges::contains(six_cardinal_directions, (rhs - lhs).raw())) {
+        return _("Grid connections must join orthogonally adjacent locations.");
+    }
+    return {};
+}
+
+auto prepare_grid_connection(
+    overmapbuffer& buffer, Character& who, const tripoint_abs_omt& lhs, const tripoint_abs_omt& rhs,
+    requirement_data& requirements) -> electric_grid::connection_preview {
+    auto result = electric_grid::connection_preview{};
+    result.error = grid_endpoint_error(lhs, rhs);
+    if (!result.error.empty()) { return result; }
+    if (std::ranges::contains(buffer.electric_grid_connectivity_at(lhs), rhs - lhs)) {
+        result.error = _("These locations already have a direct grid connection.");
+        return result;
     }
 
-    const tripoint_rel_omt coord_diff = rhs - lhs;
-    if (std::abs(coord_diff.x()) + std::abs(coord_diff.y()) + std::abs(coord_diff.z()) != 1) {
-        debugmsg("Tried to connect non-orthogonally adjacent points");
+    const auto lhs_grid = buffer.electric_grid_at(lhs);
+    const auto lhs_size = lhs_grid.size();
+    result.valid = true;
+    result.same_grid = lhs_grid.contains(rhs);
+    if (result.same_grid) {
+        result.summary = string_format(
+            _("You are connecting two locations in the same grid, with %lu elements."), lhs_size);
+        return result;
+    }
+
+    const auto rhs_size = buffer.electric_grid_at(rhs).size();
+    result.cost_multiplier = lhs_size + rhs_size;
+    result.summary =
+        lhs_size == 1 || rhs_size == 1
+            ? string_format(
+                  _("You are extending a grid with %lu elements."), std::max(lhs_size, rhs_size))
+            : string_format(
+                  _("You are connecting a grid with %lu elements to a grid with %lu elements."),
+                  lhs_size, rhs_size);
+    static const auto connection_requirement = requirement_id("add_grid_connection");
+    if (!connection_requirement.is_valid()) {
+        result.error = _("The grid connection requirement is missing.");
+        return result;
+    }
+    requirements = *connection_requirement * result.cost_multiplier;
+    if (!requirements.can_make_with_inventory(who.crafting_inventory(), is_crafting_component)) {
+        result.error = requirements.list_missing();
+    }
+    result.requirements = requirements.list_all();
+    return result;
+}
+
+} // namespace
+
+auto electric_grid::evaluate_connection(
+    overmapbuffer& buffer, Character& who, const tripoint_abs_omt& lhs, const tripoint_abs_omt& rhs)
+    -> connection_preview {
+    auto requirements = requirement_data{};
+    return prepare_grid_connection(buffer, who, lhs, rhs, requirements);
+}
+
+auto electric_grid::establish_connection(
+    overmapbuffer& buffer, Character& who, const tripoint_abs_omt& lhs, const tripoint_abs_omt& rhs)
+    -> ret_val<bool> {
+    who.invalidate_crafting_inventory();
+    auto requirements = requirement_data{};
+    const auto preview = prepare_grid_connection(buffer, who, lhs, rhs, requirements);
+    if (!preview.error.empty()) { return ret_val<bool>::make_failure(preview.error); }
+
+    auto components = std::vector<comp_selection<item_comp>>{};
+    auto tools = std::vector<comp_selection<tool_comp>>{};
+    static const auto debug_crafting = trait_id("DEBUG_HS");
+    if (!preview.same_grid && !who.has_trait(debug_crafting)) {
+        auto nearby = inventory{};
+        nearby.form_from_map(who.bub_pos(), PICKUP_RANGE, &who);
+        for (const auto& alternatives : requirements.get_components()) {
+            auto selected =
+                who.select_item_component(alternatives, 1, nearby, false, is_crafting_component);
+            if (selected.use_from == usage_from::cancel || selected.comp.type.is_null()) {
+                return ret_val<bool>::make_failure(_("No grid connection component was selected."));
+            }
+            components.push_back(std::move(selected));
+        }
+        for (const auto& alternatives : requirements.get_tools()) {
+            auto selected = crafting::select_tool_component(alternatives, 1, nearby, &who, false);
+            if (selected.use_from == usage_from::cancel || selected.comp.type.is_null()) {
+                return ret_val<bool>::make_failure(_("No grid connection tool was selected."));
+            }
+            tools.push_back(std::move(selected));
+        }
+    }
+
+    if (!buffer.add_grid_connection(lhs, rhs)) {
+        return ret_val<bool>::make_failure(_("Failed to establish grid connection."));
+    }
+    for (const auto& component : components) {
+        who.consume_items(component, 1, is_crafting_component);
+    }
+    for (const auto& tool : tools) { who.consume_tools(tool, 1); }
+    who.invalidate_crafting_inventory();
+    return ret_val<bool>::make_success();
+}
+
+auto overmapbuffer::add_grid_connection(const tripoint_abs_omt& lhs, const tripoint_abs_omt& rhs)
+    -> bool {
+    if (const auto error = grid_endpoint_error(lhs, rhs); !error.empty()) {
+        debugmsg("%s", error);
         return false;
     }
+    const tripoint_rel_omt coord_diff = rhs - lhs;
 
     overmap_with_local_coords lhs_omc = get_om_global(lhs);
     overmap_with_local_coords rhs_omc = get_om_global(rhs);

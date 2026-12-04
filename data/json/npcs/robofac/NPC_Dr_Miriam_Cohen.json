@@ -91,12 +91,12 @@
       {
         "text": "What kind of research are you doing?",
         "topic": "TALK_HUB_COHEN_RESEARCH",
-        "condition": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
+        "condition": { "u_has_var": "hub01_security_clearance", "value": "yes" }
       },
       {
         "text": "Where can I find the other research teams?",
         "reply": "Robotics, energy research and the cybernetics clinic are downstairs on the research level, minus four. Sokolov's workshop is on the east side; she wants to speak to you about Prado's recorder. Keller is just west of her, working with the photonics template you recovered. Ward's clinic is on the opposite side of the building. Rachel can give you directions if you get turned around.",
-        "condition": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
+        "condition": { "u_has_var": "hub01_security_clearance", "value": "yes" }
       },
       {
         "text": "How does the mainframe fit into all of this?",

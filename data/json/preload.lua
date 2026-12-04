@@ -18,6 +18,8 @@ game.iuse_functions["OBJ_VAR_VIEWER"] = function(...) return mod.item_var_viewer
 game.examine_functions["PLUMBING_SHOWER_EXAMINE"] = function(...) return mod.plumbing.examine_shower(...) end
 game.examine_functions["PLUMBING_BATHTUB_EXAMINE"] = function(...) return mod.plumbing.examine_bathtub(...) end
 game.activity_functions["PLUMBING_FINISH_WASH"] = function(...) return mod.plumbing.finish_wash(...) end
+game.mission_effect_functions["hub01_authorize_security"] =
+  function(params) mod.robofac.authorize_active_hub01_turrets(params.user) end
 game.bionic_functions["bio_minirose"] = { on_activate = function(...) return mod.minirose.on_activate(...) end }
 
 gapi.add_on_every_x_hook(TimeDuration.from_turns(1), function(...)
@@ -34,9 +36,13 @@ for _, hook in ipairs({ "on_control_npc", "on_game_load", "on_game_started" }) d
   game.add_hook(hook, function() mod.forget_trait_tick() end)
 end
 game.add_hook("on_character_try_move", function(...) return mod.on_character_try_move(...) end)
+game.add_hook("on_character_moved", function(...) mod.on_character_moved(...) end)
 game.add_hook("on_elevator_try_use", function(...) return mod.robofac.on_elevator_try_use(...) end)
-game.add_hook("on_dialogue_end", function(...) return mod.robofac.authorize_hub01_after_dialogue(...) end)
-game.add_hook("on_mission_end", function(...) return mod.robofac.authorize_hub01_after_mission(...) end)
+game.add_hook("on_game_load", function()
+  local player = gapi.get_avatar()
+  mod.robofac.migrate_hub01_clearance(player)
+  mod.robofac.authorize_active_hub01_turrets(player)
+end)
 game.add_hook("on_monster_spawn", function(...) return mod.robofac.authorize_hub01_turret(...) end)
 game.add_hook("on_monster_loaded", function(...) return mod.robofac.authorize_hub01_turret(...) end)
 game.add_hook("on_craft_result", function(...)

@@ -9,6 +9,10 @@ metadata:
 
 This skill helps you expose global game functions and utilities to Lua through the game API.
 
+Follow the [JSON/Lua/C++ responsibilities](../../../docs/en/write-bundled-lua.md#choose-the-implementation-layer).
+Reuse existing bindings and expose complete engine operations rather than separate setters for
+each step. Prefer typed coordinates and semantic properties; keep resource guarantees in C++.
+
 ## API Organization
 
 Lua API functions are organized into libraries (namespaces):

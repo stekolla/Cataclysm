@@ -41,24 +41,11 @@ local function random_entry(list)
   return list[idx]
 end
 
----@param map Map
----@param pt TripointBubMs
----@return boolean
-local function is_passable(map, pt)
-  local ter = map:get_ter_at(pt):obj()
-  if ter:has_flag("IMPASSABLE") or ter:get_movecost() <= 0 then return false end
-  local furn = map:get_furn_at(pt):obj()
-  if furn:has_flag("IMPASSABLE") then return false end
-  return true
-end
-
 ---@param who Character
 local function is_wielding_mop(who)
-  for _, it in pairs(who:all_items(false)) do
-    if who:is_wielding(it) then
-      local itype = it:get_type():obj()
-      if itype and itype:can_use("MOP") then return true end
-    end
+  for _, it in ipairs(who:wielded_items()) do
+    local itype = it:get_type():obj()
+    if itype and itype:can_use("MOP") then return true end
   end
   return false
 end
@@ -183,18 +170,16 @@ local function tick_nyctophobia()
   local here = gapi.get_map()
   local pos = you:get_pos_ms()
   local threshold = nyctophobia_threshold()
-  local dark_places = {}
-
-  for _, pt in ipairs(here:points_in_radius(pos, 5)) do
-    if you:sees(pt) and here:ambient_light_at(pt) < threshold and is_passable(here, pt) then
-      table.insert(dark_places, pt)
-    end
-  end
-
   local in_darkness = here:ambient_light_at(pos) < threshold
   local chance = in_darkness and 50 or 200
 
-  if #dark_places > 0 and gapi.rng(1, chance) == 1 and one_turn_in(TimeDuration.from_hours(1)) then
+  if gapi.rng(1, chance) == 1 and one_turn_in(TimeDuration.from_hours(1)) then
+    local dark_places = {}
+    for _, pt in ipairs(here:points_in_radius(pos, 5)) do
+      if you:sees(pt) and here:ambient_light_at(pt) < threshold and here:passable(pt) then
+        table.insert(dark_places, pt)
+      end
+    end
     local target = random_entry(dark_places)
     if target then gapi.spawn_hallucination(target) end
   end
@@ -340,29 +325,17 @@ local function on_character_try_move(params)
   return false
 end
 
----@param params OnCharacterTryMoveParams
-local function on_character_try_move_with_auto_mop(params)
-  local allowed = on_character_try_move(params)
-  if not allowed then return false end
-
+---@param params { char: Character }
+local function on_character_moved(params)
   ---@type Character
   local ch = params.char
-  if not ch then return true end
-  if params.movement_mode ~= CharacterMoveMode.walk then return true end
-
-  local dest = params.to
-  if not dest then return true end
-
-  local here = gapi.get_map()
-  if not is_wielding_mop(ch) then return true end
-
-  ch:mod_moves(-150 * auto_mop_surrounding(here, dest))
-  return true
+  if is_wielding_mop(ch) then ch:mod_moves(-150 * auto_mop_surrounding(gapi.get_map(), ch:get_pos_ms())) end
 end
 
 ---@param mod table
 function lua_traits.register(mod)
-  mod.on_character_try_move = on_character_try_move_with_auto_mop
+  mod.on_character_try_move = on_character_try_move
+  mod.on_character_moved = on_character_moved
   mod.on_nyctophobia_tick = tick_nyctophobia
   mod.on_morale_traits_tick = tick_morale_traits
   mod.on_clutter_intolerant_tick = tick_clutter_intolerant

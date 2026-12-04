@@ -154,6 +154,7 @@ enum class oter_flags : int {
     source_weapon,
     is_bridge,
     cant_be_uniform,
+    sonar_detectable,
     num_oter_flags
 };
 

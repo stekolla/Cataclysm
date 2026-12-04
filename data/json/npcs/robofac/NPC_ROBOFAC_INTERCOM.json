@@ -165,10 +165,8 @@
       "update_mapgen": [ { "place_nested": [ { "chunks": [ "robofac_mi3_photonics_chunk" ], "x": 10, "y": 22 } ] } ]
     },
     "end": {
-      "effect": [
-        { "u_buy_item": "RobofacCoin", "count": 4 },
-        { "u_add_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
-      ],
+      "effect": [ { "u_buy_item": "RobofacCoin", "count": 4 }, { "u_add_var": "hub01_security_clearance", "value": "yes" } ],
+      "lua": "hub01_authorize_security",
       "update_mapgen": [
         {
           "om_terrain": "robofachq_surface_entrance",
@@ -199,9 +197,7 @@
     "id": "TALK_ROBOFAC_INTERCOM",
     "type": "talk_topic",
     "dynamic_line": {
-      "u_has_var": "completed_robofac_intercom_3",
-      "type": "dialogue",
-      "context": "intercom",
+      "u_has_var": "hub01_security_clearance",
       "value": "yes",
       "yes": "Oh, hello. Are you coming in, or do you need something from the trade stock?",
       "no": {
@@ -287,9 +283,7 @@
               "not": { "u_has_var": "completed_free_merchants_hub_delivery_1", "type": "dialogue", "context": "intercom", "value": "yes" }
             },
             { "not": { "u_has_mission": "MISSION_FREE_MERCHANTS_HUB_DELIVERY_1" } },
-            {
-              "not": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
-            }
+            { "not": { "u_has_var": "hub01_security_clearance", "value": "yes" } }
           ]
         },
         "reply": "The entrance is accessible. The elevator isn't. We aren't admitting people to the facility without authorization."
@@ -346,9 +340,7 @@
         "condition": {
           "and": [
             { "u_has_var": "completed_robofac_intercom_1", "type": "dialogue", "context": "intercom", "value": "yes" },
-            {
-              "not": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" }
-            }
+            { "not": { "u_has_var": "hub01_security_clearance", "value": "yes" } }
           ]
         },
         "topic": "TALK_MISSION_LIST"
@@ -377,7 +369,7 @@
       },
       {
         "text": "Where do I go once I'm inside?",
-        "condition": { "u_has_var": "completed_robofac_intercom_3", "type": "dialogue", "context": "intercom", "value": "yes" },
+        "condition": { "u_has_var": "hub01_security_clearance", "value": "yes" },
         "reply": "Take the elevator to Administration, minus two. I'm at reception. Cohen's office is at the eastern end of that level."
       },
       { "text": "I'll be going.", "topic": "TALK_DONE" }

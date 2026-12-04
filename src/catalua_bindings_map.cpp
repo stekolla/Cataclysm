@@ -34,6 +34,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+#include <stdexcept>
 
 LUNA_VAL(wrapped_vehicle, "WrappedVehicle")
 
@@ -674,6 +675,27 @@ void cata::detail::reg_map(sol::state& lua) {
             [](const map& m, const tripoint_bub_ms& p, const field_type_id& fid) -> bool {
                 return !!m.field_at(p).find_field(fid);
             });
+        DOC("Returns positions containing the given FieldTypeIntId, in the same order and radius shape as points_in_radius.");
+        luna::set_fx(
+            ut, "find_field_positions",
+            [](const map& m, const sol::table& query) -> std::vector<tripoint_bub_ms> {
+                const auto center = query.get<tripoint_bub_ms>("center");
+                const auto radius = query.get<int>("radius");
+                const auto radius_z = query.get_or("radius_z", 0);
+                const auto field = query.get<field_type_id>("field");
+                if (!m.inbounds(center) || radius < 0 || radius_z < 0 || !field.is_valid()) {
+                    throw std::invalid_argument(
+                        "Invalid center, radius, or field in find_field_positions");
+                }
+                const auto max_radius = m.getmapsize() * std::max(SEEX, SEEY) - 1;
+                auto result = std::vector<tripoint_bub_ms>{};
+                for (const auto& pos : m.points_in_radius(
+                         center, std::min(radius, max_radius),
+                         std::min(radius_z, OVERMAP_DEPTH + OVERMAP_HEIGHT))) {
+                    if (m.field_at(pos).find_field(field)) { result.push_back(pos); }
+                }
+                return result;
+            });
         luna::set_fx(ut, "get_field_int_at", &map::get_field_intensity);
         luna::set_fx(ut, "get_field_age_at", &map::get_field_age);
         luna::set_fx(ut, "mod_field_int_at", &map::mod_field_intensity);
@@ -712,6 +734,8 @@ void cata::detail::reg_map(sol::state& lua) {
         DOC("Simpler version of `set_trap_at` with `trap_null`.");
         luna::set_fx(ut, "remove_trap_at", &map::remove_trap);
 
+        DOC("Returns whether the tile is passable under the engine's movement rules.");
+        luna::set_fx(ut, "passable", &map::passable);
         luna::set_fx(ut, "is_outside",
                      sol::resolve<bool(const tripoint_bub_ms&) const>(&map::is_outside));
         // These predicates use the live player map, not the Lua receiver.
@@ -995,10 +1019,12 @@ void cata::detail::reg_map(sol::state& lua) {
                               calendar::start_of_cataclysm);
             });
         luna::set_fx(ut, "rotate", [](mapgen_constructor& m, int turns) { m.rotate(turns); });
+        DOC("Places rubble. If overwrite is true, sets terrain and furniture without bashing.");
         luna::set_fx(
             ut, "make_rubble",
-            [](mapgen_constructor& m, point_omt_ms point, furn_id& fid, ter_id& tid) {
-                m.make_rubble(point, fid, tid);
+            [](mapgen_constructor& m, const point_omt_ms& p, const furn_id& fid, const ter_id& tid,
+               sol::optional<bool> overwrite) {
+                m.make_rubble(p, fid, tid, overwrite.value_or(false));
             });
         luna::set_fx(ut, "destroy", [](mapgen_constructor& m, point_omt_ms point) {
             m.destroy(point);

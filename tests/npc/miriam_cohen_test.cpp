@@ -44,7 +44,7 @@ TEST_CASE("miriam_cohen_research_offers", "[data][dialogue][hub_01]") {
     CHECK_FALSE(offers("TALK_HUB_COHEN", "TALK_HUB_COHEN_RESEARCH"));
     player.set_value("npctalk_var_dialogue_intercom_completed_robofac_intercom_1", "yes");
     CHECK(offers("TALK_ROBOFAC_INTERCOM", "TALK_MISSION_LIST"));
-    player.set_value("npctalk_var_dialogue_intercom_completed_robofac_intercom_3", "yes");
+    player.set_value("npctalk_var_hub01_security_clearance", "yes");
     CHECK_FALSE(offers("TALK_ROBOFAC_INTERCOM", "TALK_MISSION_LIST"));
     CHECK(offers("TALK_HUB_COHEN", "TALK_HUB_COHEN_RESEARCH"));
 
@@ -119,7 +119,7 @@ TEST_CASE("miriam_cohen_living_contamination_turn_in", "[integration][mission][h
     const auto coins = itype_id("RobofacCoin");
     for (auto i = 0; i < 9; ++i) { player.i_add(item::spawn(slime)); }
     player.invalidate_crafting_inventory();
-    player.set_value("npctalk_var_dialogue_intercom_completed_robofac_intercom_3", "yes");
+    player.set_value("npctalk_var_hub01_security_clearance", "yes");
     auto conversation = dialogue();
     conversation.alpha = &player;
     conversation.beta = cohen;

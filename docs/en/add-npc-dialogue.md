@@ -13,6 +13,14 @@ when the topic is entered; a supplemental `talk_topic` needs at least one existi
 even if the supplement adds only `speaker_effect`. Check whether entering again would
 repeat a side effect.
 
+## Named Lua effects
+
+Use a named callback only for an action the standard dialogue effects cannot express. For
+example, use `"effect": { "lua": "activate_prototype" }`, or place `{ "lua": "activate_prototype" }`
+among the entries of an effect array. The engine executes it at that point in the array; the
+topic and conditions remain in JSON. Register the name in `game.dialogue_effect_functions`
+during preload as described in [named mission and dialogue effects](write-bundled-lua.md#named-mission-and-dialogue-effects).
+
 ## Validating dialogues
 
 Keeping track of talk topics and making sure that all the topics referenced in responses are

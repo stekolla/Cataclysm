@@ -3,6 +3,7 @@
 #include "catalua_bindings.h"
 #include "catalua_bindings_utils.h"
 #include "catalua_coord.h"
+#include "catalua_effects.h"
 #include "catalua_luna.h"
 #include "catalua_luna_doc.h"
 #include "coordinates.h"
@@ -63,22 +64,34 @@ SET_FX(has_generic_rewards);
 DOC("Returns true if the mission is currently assigned.");
 SET_FX(is_assigned);
 DOC("Fails the mission.");
-SET_FX(fail);
+luna::set_fx(ut, "fail", [](mission& m) {
+    check_lua_effect_can_progress_mission();
+    m.fail();
+});
 DOC("Wraps up the mission successfully.");
-SET_FX(wrap_up);
+luna::set_fx(ut, "wrap_up", [](mission& m) {
+    check_lua_effect_can_progress_mission();
+    m.wrap_up();
+});
 DOC("Returns true if the mission has failed.");
 SET_FX(has_failed);
 DOC("Returns true if the mission is currently in progress.");
 SET_FX(in_progress);
 DOC("Marks a mission step as complete, taking an integer step index.");
-SET_FX(step_complete);
+luna::set_fx(ut, "step_complete", [](mission& m, int step) {
+    check_lua_effect_can_progress_mission();
+    m.step_complete(step);
+});
 DOC("Returns true if the mission goal has been completed (optionally checked against given NPC ID).");
 luna::set_fx(ut, "is_complete", [](const mission& m, sol::optional<character_id> npc_id) -> bool {
     return m.is_complete(npc_id.value_or(character_id()));
 });
 
 DOC("Assigns this mission to the given avatar.");
-luna::set_fx(ut, "assign", [](mission& m, avatar& u) -> void { m.assign(u); });
+luna::set_fx(ut, "assign", [](mission& m, avatar& u) {
+    check_lua_effect_can_progress_mission();
+    m.assign(u);
+});
 
 DOC("Reserves a new mission of the given type for the specified NPC. Returns the new mission.");
 luna::set_fx(

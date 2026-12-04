@@ -1,8 +1,8 @@
 local lab = {}
 
-local ot_match_type = 1
-local ot_match_prefix = 2
-local ot_match_contains = 3
+local ot_match_type = OtMatchType.TYPE
+local ot_match_prefix = OtMatchType.PREFIX
+local ot_match_contains = OtMatchType.CONTAINS
 
 local south_edge = 23
 local east_edge = 23
@@ -13,7 +13,6 @@ local t_floor_olight = TerId.new("t_floor_olight"):int_id()
 local t_thconc_floor = TerId.new("t_thconc_floor"):int_id()
 local t_thconc_floor_olight = TerId.new("t_thconc_floor_olight"):int_id()
 local t_strconc_floor = TerId.new("t_strconc_floor"):int_id()
-local t_thconc_olight_floor = TerId.new("t_strconc_floor"):int_id()
 local t_floor_blue = TerId.new("t_floor_blue"):int_id()
 local t_sewage = TerId.new("t_sewage"):int_id()
 local t_bars = TerId.new("t_bars"):int_id()
@@ -26,7 +25,6 @@ local t_stairs_down = TerId.new("t_stairs_down"):int_id()
 local t_rock_floor = TerId.new("t_rock_floor"):int_id()
 local t_slime = TerId.new("t_slime"):int_id()
 local t_water_sh = TerId.new("t_water_sh"):int_id()
-local t_sewage = TerId.new("t_sewage"):int_id()
 local t_fungus_wall = TerId.new("t_fungus_wall"):int_id()
 local t_fungus_floor_in = TerId.new("t_fungus_floor_in"):int_id()
 local t_card_science = TerId.new("t_card_science"):int_id()
@@ -80,8 +78,9 @@ draw_entry_room = function(data, map)
 end
 
 draw_sewer_room = function(data, map, walls)
-  for i = 0, 24 do
-    for j = 0, 24 do
+  local edge = map:get_map_size() - 1
+  for i = 0, edge do
+    for j = 0, edge do
       local pt = PointOmtMs.new(i, j)
       map:set_ter_at(pt, t_thconc_floor)
       -- If there is a sewer nearby, down the center make a 5 tile wide sewage line
@@ -90,7 +89,7 @@ draw_sewer_room = function(data, map, walls)
         map:set_ter_at(pt, t_sewage)
       end
       -- Build the edge walls
-      if i == 0 or i == 23 then
+      if i == 0 or i == edge then
         if map:get_ter_at(pt) == t_sewage then
           map:set_ter_at(pt, t_bars)
         elseif j == see - 1 or j == see then
@@ -99,7 +98,7 @@ draw_sewer_room = function(data, map, walls)
           map:set_ter_at(pt, t_concrete_wall)
         end
       end
-      if j == 0 or j == 24 then
+      if j == 0 then
         if map:get_ter_at(pt) == t_sewage then
           map:set_ter_at(pt, t_bars)
         elseif i == see - 1 or i == see then
@@ -121,48 +120,38 @@ shuffle = function(set)
 end
 
 ---@param map MapgenConstructor
----@param stair_id TerIntId
-local function insert_stairs_single(map, stair_id)
+---@return PointOmtMs[]
+local function stair_candidates(map)
   ---@type PointOmtMs[]
   local valid_points = {}
-  for i = 0, 23 do
-    for j = 0, 23 do
+  local edge = map:get_map_size() - 1
+  for i = 0, edge do
+    for j = 0, edge do
       local pt = PointOmtMs.new(i, j)
-      if map:get_ter_at(pt) ~= t_strconc_floor and tostring(map:get_ter_at(pt)):find("floor", 1, true) and map:get_ter_at(pt) ~= t_floor_blue and map:get_furn_at(pt) == f_null and map:get_trap_at(pt) == tr_null then
-        table.insert(valid_points, PointOmtMs.new(i, j))
+      local terrain = map:get_ter_at(pt)
+      if
+        terrain ~= t_strconc_floor
+        and terrain ~= t_floor_blue
+        and tostring(terrain):find("floor", 1, true)
+        and map:get_furn_at(pt) == f_null
+        and map:get_trap_at(pt) == tr_null
+      then
+        table.insert(valid_points, pt)
       end
     end
   end
-  if #valid_points == 0 then return end
-  local final_point = valid_points[gapi.rng(1, #valid_points)]
-  if final_point == nil then return end
-  map:set_ter_at(final_point, stair_id)
+  return valid_points
 end
 
+---@param map MapgenConstructor
+---@param up_id TerIntId
+---@param down_id TerIntId
+---@param from_above boolean
 insert_stairs = function(map, up_id, down_id, from_above)
-  ---@type PointOmtMs[]
-  local valid_points = {}
-  for i = 0, 23 do
-    for j = 0, 23 do
-      local pt = PointOmtMs.new(i, j)
-      if map:get_ter_at(pt) ~= t_strconc_floor and tostring(map:get_ter_at(pt)):find("floor", 1, true) and map:get_ter_at(pt) ~= t_floor_blue and map:get_furn_at(pt) == f_null and map:get_trap_at(pt) == tr_null then
-        table.insert(valid_points, PointOmtMs.new(i, j))
-      end
-    end
-  end
+  local valid_points = stair_candidates(map)
   if #valid_points > 0 then
     local final_point = valid_points[gapi.rng(1, #valid_points)]
-    if( from_above ) then
-      map:set_ter_at(final_point, up_id)
-    else
-      map:set_ter_at(final_point, down_id)
-    end
-  else
-    if( from_above ) then
-      insert_stairs_single(map, up_id)
-    else
-      insert_stairs_single(map, down_id)
-    end
+    map:set_ter_at(final_point, from_above and up_id or down_id)
   end
 end
 
@@ -176,12 +165,13 @@ draw_lights = function(data, map)
   if light_chance > 0 then
     for i = 0, 23 do
       for j = 0, 23 do
-        if not( i * j % 2 == 0 or i + j % 4 == 0 ) and gapi.rng( 0, light_chance ) == 1 then
-          if map:get_ter_at( PointOmtMs.new(i, j)) == t_thconc_floor or
-             map:get_ter_at( PointOmtMs.new(i, j)) == t_strconc_floor then
-            map:set_ter_at( PointOmtMs.new(i, j), t_thconc_floor_olight)
-          elseif map:get_ter_at( PointOmtMs.new(i, j)) == t_floor then
-            map:set_ter_at( PointOmtMs.new(i, j), t_floor_olight)
+        if not (i * j % 2 == 0 or i + j % 4 == 0) and gapi.rng(0, light_chance) == 1 then
+          local pt = PointOmtMs.new(i, j)
+          local terrain = map:get_ter_at(pt)
+          if terrain == t_thconc_floor or terrain == t_strconc_floor then
+            map:set_ter_at(pt, t_thconc_floor_olight)
+          elseif terrain == t_floor then
+            map:set_ter_at(pt, t_floor_olight)
           end
         end
       end
@@ -330,9 +320,7 @@ draw_slimepit_room = function(data, map)
       if ( j < top_wall or j > bottom_wall  or i > right_wall or i < left_wall ) then
         local pt = PointOmtMs.new(i, j)
         if gapi.rng(1, 5) == 1 then
-          -- This pretty closely mimics make_rubble for the purposes
-          map:set_ter_at( pt, t_slime )
-          map:set_furn_at( pt, f_rubble_rock )
+          map:make_rubble(pt, f_rubble_rock, t_slime, true)
         elseif gapi.rng(1, 5) ~= 1 then
           map:set_ter_at( pt, t_slime )
         end
@@ -384,7 +372,8 @@ draw_fullflood_room = function(data, map)
     for j = 0, 23 do
       local pt = PointOmtMs.new(i, j)
       if gapi.rng(1, 10) ~= 1 then
-        if map:get_ter_at(pt) == t_thconc_floor or map:get_ter_at(pt) == t_strconc_floor or map:get_ter_at(pt) == t_thconc_floor_olight then
+        local terrain = map:get_ter_at(pt)
+        if terrain == t_thconc_floor or terrain == t_strconc_floor or terrain == t_thconc_floor_olight then
           map:set_ter_at(pt, fluid)
         end
       elseif map:has_ter_flag_at( "DOOR", pt ) and gapi.rng(1, 3) ~= 1 then
@@ -407,7 +396,8 @@ draw_partflood_room = function(data, map)
     for j = 0, 23 do
       local pt = PointOmtMs.new(i, j)
       if gapi.rng(1, 5) == 1 then
-        if map:get_ter_at(pt) == t_thconc_floor or map:get_ter_at(pt) == t_strconc_floor or map:get_ter_at(pt) == t_thconc_floor_olight then
+        local terrain = map:get_ter_at(pt)
+        if terrain == t_thconc_floor or terrain == t_strconc_floor or terrain == t_thconc_floor_olight then
           map:set_ter_at(pt, fluid)
         end
       elseif map:has_ter_flag_at( "DOOR", pt ) and gapi.rng(1, 3) == 1 then
@@ -426,8 +416,9 @@ draw_gasleak_room = function(data, map)
     for j = 0, 23 do
       local pt = PointOmtMs.new(i, j)
       if gapi.rng(1, 200) == 1 then
-        if map:get_ter_at(pt) == t_thconc_floor or map:get_ter_at(pt) == t_strconc_floor then
-          map:add_field_at( pt, field, 1, TimeDuration.from_turns(0) )
+        local terrain = map:get_ter_at(pt)
+        if terrain == t_thconc_floor or terrain == t_strconc_floor then
+          map:add_field_at(pt, field, 1, TimeDuration.from_turns(0))
         end
       end
     end

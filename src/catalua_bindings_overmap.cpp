@@ -5,10 +5,13 @@
 #include "catalua_impl.h"
 #include "catalua_luna.h"
 #include "catalua_luna_doc.h"
+#include "character.h"
 #include "coordinates.h"
 #include "enums.h"
 #include "fluid_grid.h"
 #include "mongroup.h"
+#include "overmap/electric_grid_connection.h"
+#include "overmap/omdata.h"
 #include "overmap/overmap_types.h"
 #include "overmap/overmapbuffer.h"
 #include "type_id.h"
@@ -17,6 +20,7 @@
 #include <iterator>
 #include <ranges>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -76,6 +80,27 @@ void cata::detail::reg_overmap(sol::state& lua) {
             ut, "remove_grid_connection",
             [](overmapbuffer& buf, const tripoint_abs_omt& lhs, const tripoint_abs_omt& rhs)
                 -> bool { return buf.remove_grid_connection(lhs, rhs); });
+
+        DOC("Evaluate a proposed electric grid connection and report its cost and any failure.");
+        luna::set_fx(
+            ut, "evaluate_grid_connection",
+            [](overmapbuffer& buf, Character& who, const tripoint_abs_omt& lhs,
+               const tripoint_abs_omt& rhs, sol::this_state state) {
+                const auto preview = electric_grid::evaluate_connection(buf, who, lhs, rhs);
+                return sol::state_view(state).create_table_with(
+                    "valid", preview.valid, "same_grid", preview.same_grid, "cost_multiplier",
+                    preview.cost_multiplier, "summary", preview.summary, "requirements",
+                    preview.requirements, "error", preview.error);
+            });
+
+        DOC("Revalidate and establish an electric grid connection. Returns success and a failure message.");
+        luna::set_fx(
+            ut, "establish_grid_connection",
+            [](overmapbuffer& buf, Character& who, const tripoint_abs_omt& lhs,
+               const tripoint_abs_omt& rhs) {
+                const auto result = electric_grid::establish_connection(buf, who, lhs, rhs);
+                return std::make_tuple(result.success(), result.str());
+            });
     }
 
     // Register omt_find_params struct
@@ -168,6 +193,18 @@ void cata::detail::reg_overmap(sol::state& lua) {
     DOC("Get the overmap terrain type at the given position. Returns an oter_id.");
     luna::set_fx(lib, "ter", [](const tripoint_abs_omt& p) -> oter_id {
         return get_active_overmapbuffer().ter(p);
+    });
+
+    DOC("Returns whether the overmap terrain is marked SONAR_DETECTABLE.");
+    luna::set_fx(lib, "is_sonar_detectable", [](const oter_id& id) {
+        return id.is_valid() && id.obj().has_flag(oter_flags::sonar_detectable);
+    });
+
+    DOC("Returns the string ID of the overmap special occupying this tile, or nil.");
+    luna::set_fx(lib, "special_at", [](const tripoint_abs_omt& p) -> sol::optional<std::string> {
+        const auto special = get_active_overmapbuffer().overmap_special_at(p);
+        if (!special) { return sol::nullopt; }
+        return special->str();
     });
 
     DOC("Check if the terrain at the given position matches the type and match mode. Returns boolean.");

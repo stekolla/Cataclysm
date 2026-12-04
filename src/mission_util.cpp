@@ -1,4 +1,5 @@
 #include "avatar.h"
+#include "catalua_effects.h"
 #include "debug.h"
 #include "dialogue.h"
 #include "enum_conversions.h"
@@ -528,15 +529,21 @@ auto mission_type::parse_funcs(
      */
     talk_effect_t talk_effects;
     talk_effects.load_effect(jo);
-    phase_func = [funcs, talk_effects](mission* miss) {
+    const auto lua_effect =
+        jo.has_member("lua")
+            ? std::optional(cata::load_lua_effect_id(jo, cata::lua_effect_kind::mission))
+            : std::nullopt;
+    phase_func = [funcs, talk_effects, lua_effect](mission* miss) {
         ::dialogue d;
-        d.beta = ::find_npc(miss->get_npc_id());
+        auto* giver = ::find_npc(miss->get_npc_id());
+        d.beta = giver;
         standard_npc default_npc("Default");
         if (d.beta == nullptr) { d.beta = &default_npc; }
         d.alpha = &::get_avatar();
         d.mission_context = miss;
         for (const talk_effect_fun_t& effect : talk_effects.effects) { effect(d); }
         for (auto& mission_function : funcs) { mission_function(miss); }
+        if (lua_effect) { cata::run_lua_mission_effect(*lua_effect, *miss, *d.alpha, giver); }
     };
 
     if (collect_rewards) {
