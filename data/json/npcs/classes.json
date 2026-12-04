@@ -214,17 +214,7 @@
     "carry_override": "EMPTY_GROUP",
     "weapon_override": "EMPTY_GROUP",
     "worn_override": "hub_staff_clinic",
-    "trade_pricing": { "curated_stock": true, "retail_percent": 100 },
-    "shopkeeper_mission_stock": [
-      { "completed_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "group": "bionics_commercial" },
-      { "completed_mission": "MISSION_HUB_CYBERNETICS_ADVANCED", "group": "bionics_advanced" },
-      { "completed_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL", "group": "bionics_experimental" },
-      { "completed_mission": "MISSION_HUB_CYBERNETICS_BLOB", "group": "hub_cbm_adaptive_stock" },
-      { "completed_mission": "MISSION_HUB_CYBERNETICS_MIGO", "group": "hub_cbm_overdrive_stock" },
-      { "completed_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH", "group": "hub_cbm_regenerative_stock" },
-      { "completed_mission": "MISSION_HUB_CYBERNETICS_LEECH", "group": "hub_cbm_accumulator_stock" },
-      { "completed_mission": "MISSION_HUB_CYBERNETICS_GRAVITY", "group": "hub_cbm_repulsor_stock" }
-    ]
+    "merchant": "merchant_hub_clinic_merchant"
   },
   {
     "type": "npc_class",
@@ -244,36 +234,7 @@
     "carry_override": "EMPTY_GROUP",
     "weapon_override": "EMPTY_GROUP",
     "worn_override": "hub_staff_workshop",
-    "trade_pricing": {
-      "curated_stock": true,
-      "retail_percent": 100,
-      "items": {
-        "v29": { "retail_percent": 400 },
-        "laser_rifle": { "retail_percent": 500 },
-        "laser_cannon": { "retail_percent": 650 },
-        "plasma_rifle": { "retail_percent": 550 },
-        "plasma_gun": { "retail_percent": 650 },
-        "emp_gun": { "retail_percent": 550 },
-        "beam_scatterer": { "retail_percent": 450 },
-        "focusing_lens": { "retail_percent": 450 },
-        "effective_emitter": { "retail_percent": 650 },
-        "high_density_capacitor": { "retail_percent": 650 },
-        "electrolaser_conversion": { "retail_percent": 750 }
-      }
-    },
-    "shopkeeper_mission_stock": [
-      { "completed_mission": "MISSION_HUB_ENERGY_BEAM", "group": "hub_energy_beam_stock" },
-      { "completed_mission": "MISSION_HUB_ENERGY_HEAT", "group": "hub_energy_heat_stock" },
-      { "completed_mission": "MISSION_HUB_ENERGY_PLASMA", "group": "hub_energy_plasma_stock" },
-      { "completed_mission": "MISSION_HUB_ENERGY_DISCHARGE", "group": "hub_energy_discharge_stock" },
-      { "completed_mission": "MISSION_HUB_ENERGY_ARC", "group": "hub_energy_arc_stock", "include_active": true },
-      { "completed_mission": "MISSION_HUB_ENERGY_PULSE", "group": "hub_energy_pulse_stock", "include_active": true },
-      {
-        "completed_mission": "MISSION_HUB_ENERGY_GRAVITY",
-        "group": "hub_energy_gravity_stock",
-        "include_active": true
-      }
-    ]
+    "merchant": "merchant_hub_energy_merchant"
   },
   {
     "type": "npc_class",
@@ -285,14 +246,14 @@
     "bonus_dex": { "rng": [ -1, 0 ] },
     "bonus_int": { "rng": [ 2, 5 ] },
     "weapon_override": "NC_TCLHEADSCIENTIST_rifle",
-    "shopkeeper_item_group": "NC_ROBOFAC_INTERCOM_trade",
     "skills": [
       { "skill": "ALL", "level": { "mul": [ { "one_in": 3 }, { "sum": [ { "dice": [ 2, 2 ] }, { "constant": -4 } ] } ] } },
       { "skill": "computer", "bonus": { "rng": [ 1, 5 ] } },
       { "skill": "electronics", "bonus": { "rng": [ 1, 5 ] } },
       { "skill": "firstaid", "bonus": { "rng": [ 1, 4 ] } },
       { "skill": "rifle", "bonus": { "rng": [ 3, 4 ] } }
-    ]
+    ],
+    "merchant": "merchant_tclheadscientist"
   },
   {
     "type": "npc_class",
@@ -414,14 +375,14 @@
     "bonus_str": { "rng": [ -2, 0 ] },
     "bonus_dex": { "rng": [ -3, -1 ] },
     "bonus_per": { "rng": [ 2, 4 ] },
-    "shopkeeper_item_group": "NC_HUNTER_misc",
     "skills": [
       { "skill": "ALL", "level": { "sum": [ { "dice": [ 3, 2 ] }, { "rng": [ 0, -4 ] } ] } },
       { "skill": "gun", "bonus": { "rng": [ 2, 4 ] } },
       { "skill": "rifle", "bonus": { "rng": [ 2, 4 ] } },
       { "skill": "archery", "bonus": { "rng": [ 2, 4 ] } },
       { "skill": "barter", "bonus": { "rng": [ 2, 5 ] } }
-    ]
+    ],
+    "merchant": "merchant_hunter"
   },
   {
     "type": "npc_class",
@@ -431,14 +392,14 @@
     "traits": [ { "group": "NPC_starting_traits" }, { "group": "Appearance_demographics" } ],
     "common": false,
     "bonus_per": { "rng": [ 2, 4 ] },
-    "shopkeeper_item_group": "NC_EXTERMINATOR_misc",
     "weapon_override": "NC_EXTERMINATOR_launcher",
     "skills": [
       { "skill": "ALL", "level": { "sum": [ { "dice": [ 3, 2 ] }, { "rng": [ 0, -4 ] } ] } },
       { "skill": "gun", "bonus": { "rng": [ 2, 4 ] } },
       { "skill": "launcher", "bonus": { "rng": [ 2, 4 ] } },
       { "skill": "barter", "bonus": { "rng": [ 2, 5 ] } }
-    ]
+    ],
+    "merchant": "merchant_exterminator"
   },
   {
     "type": "npc_class",
@@ -487,7 +448,6 @@
     "traits": [ { "group": "NPC_starting_traits" }, { "group": "Appearance_demographics" } ],
     "common": false,
     "bonus_per": { "one_in": 4 },
-    "shopkeeper_item_group": "NC_BARTENDER_misc",
     "skills": [
       {
         "skill": "ALL",
@@ -495,7 +455,8 @@
       },
       { "skill": "speech", "bonus": { "rng": [ 1, 5 ] } },
       { "skill": "barter", "bonus": { "rng": [ 2, 4 ] } }
-    ]
+    ],
+    "merchant": "merchant_bartender"
   },
   {
     "type": "npc_class",
@@ -506,7 +467,6 @@
     "//": "This is a unique NPC who doesn't get randomly selected background traits",
     "common": false,
     "bonus_per": { "one_in": 4 },
-    "shopkeeper_item_group": "NC_JUNK_SHOPKEEP_misc",
     "skills": [
       {
         "skill": "ALL",
@@ -514,7 +474,8 @@
       },
       { "skill": "speech", "bonus": { "rng": [ 1, 5 ] } },
       { "skill": "barter", "bonus": { "rng": [ 2, 4 ] } }
-    ]
+    ],
+    "merchant": "merchant_junk_shopkeep"
   },
   {
     "type": "npc_class",
@@ -642,7 +603,6 @@
     "traits": [ { "group": "NPC_starting_traits" }, { "group": "Appearance_demographics" } ],
     "common": false,
     "bonus_per": { "one_in": 4 },
-    "shopkeeper_item_group": "NC_CITY_COP_misc",
     "skills": [
       {
         "skill": "ALL",
@@ -653,7 +613,8 @@
       { "skill": "melee", "bonus": { "rng": [ 3, 6 ] } },
       { "skill": "pistol", "bonus": { "rng": [ 3, 6 ] } },
       { "skill": "rifle", "bonus": { "rng": [ 3, 6 ] } }
-    ]
+    ],
+    "merchant": "merchant_city_cop"
   },
   {
     "type": "npc_class",
@@ -697,5 +658,280 @@
       { "skill": "launcher", "bonus": { "rng": [ 1, 5 ] } },
       { "skill": "rifle", "bonus": { "rng": [ 3, 6 ] } }
     ]
+  },
+  {
+    "type": "item_group",
+    "id": "merchant_bionics_commercial",
+    "subtype": "collection",
+    "items": [
+      "bio_adrenaline",
+      "bio_alarm",
+      "bio_armor_eyes",
+      "bio_batteries",
+      "bio_blood_anal",
+      "bio_blood_filter",
+      "bio_cable",
+      "bio_climate",
+      "bio_digestion",
+      "bio_ears",
+      "bio_ethanol",
+      "bio_evap",
+      "bio_eye_enhancer",
+      "bio_eye_optic",
+      "bio_face_mask",
+      "bio_flashlight",
+      "bio_geiger",
+      "bio_gills",
+      "bio_heatsink",
+      "bio_infolink",
+      "bio_jointservo",
+      "bio_leukocyte",
+      "bio_lighter",
+      "bio_magnet",
+      "bio_membrane",
+      "bio_metabolics",
+      "bio_painkiller",
+      "bio_power_storage",
+      "bio_purifier",
+      "bio_recycler",
+      "bio_shock_absorber",
+      "bio_soporific",
+      "bio_storage",
+      "bio_str_enhancer",
+      "bio_sunglasses",
+      "bio_syringe",
+      "bio_taste_blocker",
+      "bio_tattoo_led",
+      "bio_tools",
+      "bio_torsionratchet",
+      "bio_underwater_propellers",
+      "bio_ups",
+      "bio_water_extractor",
+      "bio_weight",
+      "bn_bio_solar"
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "merchant_bionics_advanced",
+    "subtype": "collection",
+    "items": [
+      "afs_bio_dopamine_stimulators",
+      "afs_bio_missiles",
+      "bio_armor_arms",
+      "bio_armor_head",
+      "bio_armor_legs",
+      "bio_armor_torso",
+      "bio_atomic_battery",
+      "bio_blade",
+      "bio_cable_mkII",
+      "bio_cable_upgrade",
+      "bio_carbon",
+      "bio_claws",
+      "bio_cloak",
+      "bio_cqb",
+      "bio_dex_enhancer",
+      "bio_electrosense",
+      "bio_emp_armgun",
+      "bio_faraday",
+      "bio_fingerhack",
+      "bio_flashbang",
+      "bio_fuel_cell_gasoline",
+      "bio_fuel_cell_hydrogen",
+      "bio_gas_remover",
+      "bio_ground_sonar",
+      "bio_hydraulics",
+      "bio_int_enhancer",
+      "bio_laser",
+      "bio_lockpick",
+      "bio_memory",
+      "bio_monowire",
+      "bio_nanobots",
+      "bio_night",
+      "bio_night_vision",
+      "bio_power_armor_interface",
+      "bio_power_armor_interface_mkII",
+      "bio_power_storage_mkII",
+      "bio_radscrubber",
+      "bio_railgun",
+      "bio_razors",
+      "bio_remote",
+      "bio_scent_mask",
+      "bio_shock",
+      "bio_shotgun",
+      "bio_speed",
+      "bio_surgical_razor",
+      "bio_synaptic_regen",
+      "bio_targeting"
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "merchant_bionics_experimental",
+    "subtype": "collection",
+    "items": [
+      "bio_ads",
+      "bio_advreactor",
+      "bio_atomic_battery_upgrade",
+      "bio_blaster",
+      "bio_chain_lightning",
+      "bio_heat_absorb",
+      "bio_minirose",
+      "bio_portal_tap",
+      "bio_probability_travel",
+      "bio_reactor",
+      "bio_reactor_upgrade",
+      "bio_resonator",
+      "bio_shockwave",
+      "bio_teleport",
+      "bio_time_freeze",
+      "bio_uncanny_dodge",
+      "bio_wings"
+    ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_hub_clinic_merchant",
+    "currency": { "refuse": [ "FMCNote" ] },
+    "pricing": { "retail_percent": 100 },
+    "unlockable_stock": [
+      {
+        "id": "bionics_commercial",
+        "completed_mission": "MISSION_HUB_CYBERNETICS_SURGERY",
+        "regular_stock": [ { "group": "merchant_bionics_commercial" } ]
+      },
+      {
+        "id": "bionics_advanced",
+        "completed_mission": "MISSION_HUB_CYBERNETICS_ADVANCED",
+        "regular_stock": [ { "group": "merchant_bionics_advanced" } ]
+      },
+      {
+        "id": "bionics_experimental",
+        "completed_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL",
+        "regular_stock": [ { "group": "merchant_bionics_experimental" } ]
+      },
+      {
+        "id": "hub_cbm_adaptive_stock",
+        "completed_mission": "MISSION_HUB_CYBERNETICS_BLOB",
+        "regular_stock": [ { "group": "hub_cbm_adaptive_stock" } ]
+      },
+      {
+        "id": "hub_cbm_overdrive_stock",
+        "completed_mission": "MISSION_HUB_CYBERNETICS_MIGO",
+        "regular_stock": [ { "group": "hub_cbm_overdrive_stock" } ]
+      },
+      {
+        "id": "hub_cbm_regenerative_stock",
+        "completed_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH",
+        "regular_stock": [ { "group": "hub_cbm_regenerative_stock" } ]
+      },
+      {
+        "id": "hub_cbm_accumulator_stock",
+        "completed_mission": "MISSION_HUB_CYBERNETICS_LEECH",
+        "regular_stock": [ { "group": "hub_cbm_accumulator_stock" } ]
+      },
+      {
+        "id": "hub_cbm_repulsor_stock",
+        "completed_mission": "MISSION_HUB_CYBERNETICS_GRAVITY",
+        "regular_stock": [ { "group": "hub_cbm_repulsor_stock" } ]
+      }
+    ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_hub_energy_merchant",
+    "currency": { "refuse": [ "FMCNote" ] },
+    "pricing": {
+      "retail_percent": 100,
+      "items": {
+        "v29": { "retail_percent": 400 },
+        "laser_rifle": { "retail_percent": 500 },
+        "laser_cannon": { "retail_percent": 650 },
+        "plasma_rifle": { "retail_percent": 550 },
+        "plasma_gun": { "retail_percent": 650 },
+        "emp_gun": { "retail_percent": 550 },
+        "beam_scatterer": { "retail_percent": 450 },
+        "focusing_lens": { "retail_percent": 450 },
+        "effective_emitter": { "retail_percent": 650 },
+        "high_density_capacitor": { "retail_percent": 650 },
+        "electrolaser_conversion": { "retail_percent": 750 }
+      }
+    },
+    "unlockable_stock": [
+      {
+        "id": "hub_energy_beam_stock",
+        "completed_mission": "MISSION_HUB_ENERGY_BEAM",
+        "regular_stock": [ { "group": "hub_energy_beam_stock" } ]
+      },
+      {
+        "id": "hub_energy_heat_stock",
+        "completed_mission": "MISSION_HUB_ENERGY_HEAT",
+        "regular_stock": [ { "group": "hub_energy_heat_stock" } ]
+      },
+      {
+        "id": "hub_energy_plasma_stock",
+        "completed_mission": "MISSION_HUB_ENERGY_PLASMA",
+        "regular_stock": [ { "group": "hub_energy_plasma_stock" } ]
+      },
+      {
+        "id": "hub_energy_discharge_stock",
+        "completed_mission": "MISSION_HUB_ENERGY_DISCHARGE",
+        "regular_stock": [ { "group": "hub_energy_discharge_stock" } ]
+      },
+      {
+        "id": "hub_energy_arc_stock",
+        "completed_mission": "MISSION_HUB_ENERGY_ARC",
+        "include_active": true,
+        "regular_stock": [ { "group": "hub_energy_arc_stock" } ]
+      },
+      {
+        "id": "hub_energy_pulse_stock",
+        "completed_mission": "MISSION_HUB_ENERGY_PULSE",
+        "include_active": true,
+        "regular_stock": [ { "group": "hub_energy_pulse_stock" } ]
+      },
+      {
+        "id": "hub_energy_gravity_stock",
+        "completed_mission": "MISSION_HUB_ENERGY_GRAVITY",
+        "include_active": true,
+        "regular_stock": [ { "group": "hub_energy_gravity_stock" } ]
+      }
+    ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_tclheadscientist",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "NC_ROBOFAC_INTERCOM_trade" } ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_hunter",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "NC_HUNTER_misc", "count": 12 } ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_exterminator",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "NC_EXTERMINATOR_misc" } ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_bartender",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "NC_BARTENDER_misc", "count": 12 } ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_junk_shopkeep",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "NC_JUNK_SHOPKEEP_misc", "count": 12 } ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_city_cop",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "NC_CITY_COP_misc", "count": 12 } ]
   }
 ]

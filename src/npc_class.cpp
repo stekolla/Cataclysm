@@ -1,13 +1,10 @@
 #include "npc_class.h"
 
 #include "assign.h"
-#include "avatar.h"
 #include "debug.h"
 #include "generic_factory.h"
-#include "item_category.h"
 #include "item_group.h"
 #include "json.h"
-#include "mission.h"
 #include "mutation.h"
 #include "rng.h"
 #include "skill.h"
@@ -116,8 +113,8 @@ void npc_class::check_consistency() {
     }
 
     for (auto& cl : npc_class_factory.get_all()) {
-        if (!item_group::group_is_defined(cl.shopkeeper_item_group)) {
-            debugmsg("Missing shopkeeper item group %s", cl.shopkeeper_item_group.c_str());
+        if (!cl.merchant.is_empty() && !cl.merchant.is_valid()) {
+            debugmsg("Invalid merchant %s for NPC class %s", cl.merchant.c_str(), cl.id.c_str());
         }
 
         if (cl.worn_override && !item_group::group_is_defined(cl.worn_override)) {
@@ -130,30 +127,6 @@ void npc_class::check_consistency() {
 
         if (cl.weapon_override && !item_group::group_is_defined(cl.weapon_override)) {
             debugmsg("Missing weapon override item group %s", cl.weapon_override.c_str());
-        }
-
-        if (cl.trade_pricing) {
-            for (const auto& [category, rule] : cl.trade_pricing->categories) {
-                if (!category.is_valid()) {
-                    debugmsg("Invalid merchant pricing category %s for %s", category.c_str(),
-                             cl.id.c_str());
-                }
-            }
-            for (const auto& [item_id, rule] : cl.trade_pricing->items) {
-                if (!item_id.is_valid()) {
-                    debugmsg("Invalid merchant pricing item %s for %s", item_id.c_str(),
-                             cl.id.c_str());
-                }
-            }
-            if (cl.has_curated_stock() && !cl.has_shopkeeper_stock()) {
-                debugmsg("Curated merchant %s requires a shopkeeper item group", cl.id.c_str());
-            }
-        }
-        for (const auto& entry : cl.shopkeeper_mission_stock) {
-            if (!entry.completed_mission.is_valid() || !item_group::group_is_defined(entry.group)) {
-                debugmsg("Invalid shopkeeper mission stock %s / %s for %s",
-                         entry.completed_mission.c_str(), entry.group.c_str(), cl.id.c_str());
-            }
         }
 
         for (const auto& pr : cl.skills) {
@@ -221,47 +194,6 @@ static distribution load_distribution(const JsonObject& jo, const std::string& n
     return distribution();
 }
 
-namespace {
-
-auto load_price_percent(const JsonObject& jo, const std::string& field, int min, int max)
-    -> std::optional<int> {
-    if (!jo.has_member(field)) { return std::nullopt; }
-    const auto value = jo.get_int(field);
-    if (value < min || value > max) {
-        jo.throw_error(string_format("%s must be between %d and %d", field, min, max), field);
-    }
-    return value;
-}
-
-auto load_price_rule(const JsonObject& jo) -> merchant_price_rule {
-    return {
-        .retail_percent = load_price_percent(jo, "retail_percent", 100, 1000),
-        .purchase_percent = load_price_percent(jo, "purchase_percent", 0, 80),
-    };
-}
-
-auto load_merchant_pricing(const JsonObject& jo) -> merchant_pricing {
-    auto profile = merchant_pricing{};
-    const auto defaults = load_price_rule(jo);
-    if (defaults.retail_percent) { profile.retail_percent = *defaults.retail_percent; }
-    if (defaults.purchase_percent) { profile.purchase_percent = *defaults.purchase_percent; }
-    profile.curated_stock = jo.get_bool("curated_stock", false);
-    if (jo.has_member("categories")) {
-        for (const auto member : jo.get_object("categories")) {
-            profile.categories
-                .emplace(item_category_id(member.name()), load_price_rule(member.get_object()));
-        }
-    }
-    if (jo.has_member("items")) {
-        for (const auto member : jo.get_object("items")) {
-            profile.items.emplace(itype_id(member.name()), load_price_rule(member.get_object()));
-        }
-    }
-    return profile;
-}
-
-} // namespace
-
 void npc_class::load(const JsonObject& jo, const std::string&) {
     mandatory(jo, was_loaded, "name", name);
     mandatory(jo, was_loaded, "job_description", job_description);
@@ -272,26 +204,7 @@ void npc_class::load(const JsonObject& jo, const std::string&) {
     bonus_int = load_distribution(jo, "bonus_int");
     bonus_per = load_distribution(jo, "bonus_per");
 
-    optional(jo, was_loaded, "shopkeeper_item_group", shopkeeper_item_group,
-             item_group_id("EMPTY_GROUP"));
-    if (jo.has_member("trade_pricing")) {
-        trade_pricing = load_merchant_pricing(jo.get_object("trade_pricing"));
-    }
-    if (jo.has_array("shopkeeper_mission_stock")) {
-        if (!has_curated_stock()) {
-            jo.throw_error(
-                "Mission stock requires curated merchant stock", "shopkeeper_mission_stock");
-        }
-        shopkeeper_mission_stock.clear();
-        for (const auto entry : jo.get_array("shopkeeper_mission_stock")) {
-            const auto stock = entry.get_object();
-            shopkeeper_mission_stock.push_back({
-                .completed_mission = mission_type_id(stock.get_string("completed_mission")),
-                .group = item_group_id(stock.get_string("group")),
-                .include_active = stock.get_bool("include_active", false),
-            });
-        }
-    }
+    optional(jo, was_loaded, "merchant", merchant);
     optional(jo, was_loaded, "worn_override", worn_override);
     optional(jo, was_loaded, "carry_override", carry_override);
     optional(jo, was_loaded, "weapon_override", weapon_override);
@@ -381,34 +294,6 @@ const npc_class_id& npc_class::random_common() {
 std::string npc_class::get_name() const { return name.translated(); }
 
 std::string npc_class::get_job_description() const { return job_description.translated(); }
-
-const item_group_id& npc_class::get_shopkeeper_items() const { return shopkeeper_item_group; }
-
-auto npc_class::has_shopkeeper_stock() const -> bool {
-    return shopkeeper_item_group != item_group_id("EMPTY_GROUP")
-        || !shopkeeper_mission_stock.empty();
-}
-
-auto npc_class::shopkeeper_stock_for(const avatar& customer) const -> std::vector<item_group_id> {
-    auto groups = std::vector<item_group_id>{};
-    if (shopkeeper_item_group != item_group_id("EMPTY_GROUP")) {
-        groups.push_back(shopkeeper_item_group);
-    }
-    if (!shopkeeper_mission_stock.empty()) {
-        const auto completed = customer.get_completed_missions();
-        for (const auto& entry : shopkeeper_mission_stock) {
-            const auto matches = [&](const auto* job) {
-                return job->get_type().id == entry.completed_mission;
-            };
-            if (std::ranges::any_of(completed, matches)
-                || (entry.include_active
-                    && std::ranges::any_of(customer.get_active_missions(), matches))) {
-                groups.push_back(entry.group);
-            }
-        }
-    }
-    return groups;
-}
 
 int npc_class::roll_strength() const { return dice(4, 3) + bonus_str.roll(); }
 

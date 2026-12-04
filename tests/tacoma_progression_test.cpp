@@ -17,6 +17,7 @@
 #include "mapgen/mapgen_constructor.h"
 #include "mapgen/mapgen_functions.h"
 #include "mapgen/mapgendata.h"
+#include "merchant_helpers.h"
 #include "mission.h"
 #include "npc.h"
 #include "npctalk.h"
@@ -172,8 +173,8 @@ TEST_CASE("tacoma_bar_opening", "[npc][mission][tacoma]") {
     const auto beer = itype_id("hb_beer");
     const auto brandy = itype_id("brandy");
     CHECK(bartender.chatbin.missions.empty());
-    CHECK(bartender.charges_of(beer) >= 7);
-    CHECK(bartender.charges_of(brandy) >= 1);
+    CHECK(commercial_count(bartender, beer) >= 7);
+    CHECK(commercial_count(bartender, brandy) >= 1);
 }
 
 /// Meet Rhea before trade is offered, then deliver radios to open her depot without
@@ -273,8 +274,8 @@ TEST_CASE("tacoma_scavenger_depot_introduction", "[npc][mission][tacoma]") {
     CHECK_FALSE(player.has_amount(itype_id("two_way_radio"), 1));
     CHECK(can_trade());
     boss.shop_restock();
-    CHECK(boss.has_amount(sewing_kit, 1));
-    CHECK(boss.has_amount(itype_id("backpack"), 2));
+    CHECK(commercial_count(boss, sewing_kit) >= 1);
+    CHECK(commercial_count(boss, itype_id("backpack")) >= 2);
     d.beta = &foreman;
     CHECK(find_project("radios") == d.responses.end());
     CHECK(find_project("brewing still") == d.responses.end());
@@ -511,7 +512,7 @@ TEST_CASE("tacoma_story_dialogue", "[npc][mission][tacoma]") {
         player.set_value("npctalk_var_tacoma_fields_prepared", "yes");
         owen.shop_restock();
         const auto wheat = itype_id("seed_wheat");
-        CHECK(owen.charges_of(wheat) == 0);
+        CHECK(commercial_count(owen, wheat) == 0);
         d.beta = &joan;
         const auto lead = speak("TALK_RANCH_CROP_OVERSEER", "Are the new rows");
         speak(lead.c_str(), "I'll ask Calvin");
@@ -531,11 +532,11 @@ TEST_CASE("tacoma_story_dialogue", "[npc][mission][tacoma]") {
         CHECK(player.get_active_missions().empty());
         CHECK(find_reply("TALK_EVAC_MERCHANT", "Inez can open") == d.responses.end());
         owen.shop_restock();
-        CHECK(owen.charges_of(wheat) == 0);
+        CHECK(commercial_count(owen, wheat) == 0);
         calendar::turn += 3_days * get_option<float>("RESTOCK_DELAY_MULT");
         owen.shop_restock();
-        CHECK(owen.charges_of(wheat) == 8);
-        CHECK(owen.has_amount(itype_id("crowbar"), 1));
+        CHECK(commercial_count(owen, wheat) == 8);
+        CHECK(commercial_count(owen, itype_id("crowbar")) >= 1);
         CHECK(joan.myclass == npc_class_id("NC_TACOMA_CROP_MERCHANT"));
     }
 }

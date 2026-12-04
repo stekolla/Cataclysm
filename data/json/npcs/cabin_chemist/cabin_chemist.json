@@ -17,25 +17,13 @@
     "job_description": "I trade in chemicals and laboratory supplies.",
     "traits": [ { "group": "BG_survival_story_RURAL" }, { "group": "NPC_starting_traits" }, { "group": "Appearance_demographics" } ],
     "bonus_int": { "rng": [ 1, 2 ] },
-    "shopkeeper_item_group": "cabin_chemist_sell",
-    "trade_pricing": {
-      "curated_stock": true,
-      "categories": {
-        "drugs": { "purchase_percent": 60 },
-        "tools_chemistry": { "purchase_percent": 60 },
-        "guns": { "purchase_percent": 0 },
-        "ammo": { "purchase_percent": 0 },
-        "bionics": { "purchase_percent": 0 },
-        "mutagen": { "purchase_percent": 0 }
-      },
-      "items": { "ammonia": { "purchase_percent": 60 }, "bleach": { "purchase_percent": 60 } }
-    },
     "skills": [
       { "skill": "ALL", "level": { "mul": [ { "one_in": 3 }, { "sum": [ { "dice": [ 2, 2 ] }, { "rng": [ 0, -4 ] } ] } ] } },
       { "skill": "speech", "bonus": { "rng": [ 0, 2 ] } },
       { "skill": "firstaid", "bonus": { "rng": [ 1, 2 ] } },
       { "skill": "cooking", "bonus": { "rng": [ 3, 5 ] } }
-    ]
+    ],
+    "merchant": "merchant_chem_merchant"
   },
   {
     "type": "talk_topic",
@@ -107,5 +95,22 @@
     "id": "TALK_NPC_CABIN_CHEMIST_EQUIPMENT",
     "dynamic_line": "You'd need the right recipe, chemistry skills, specialized equipment, and ingredients.  Old labs are your best bet for the research.  Don't assume a cabin lab like mine can make what's in those records.",
     "responses": [ { "text": "What else did you learn?", "topic": "TALK_NONE" } ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_chem_merchant",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "cabin_chemist_sell" } ],
+    "pricing": {
+      "categories": {
+        "drugs": { "purchase_percent": 60 },
+        "tools_chemistry": { "purchase_percent": 60 },
+        "guns": { "purchase_percent": 0 },
+        "ammo": { "purchase_percent": 0 },
+        "bionics": { "purchase_percent": 0 },
+        "mutagen": { "purchase_percent": 0 }
+      },
+      "items": { "ammonia": { "purchase_percent": 60 }, "bleach": { "purchase_percent": 60 } }
+    }
   }
 ]

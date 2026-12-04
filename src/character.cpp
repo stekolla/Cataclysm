@@ -3501,12 +3501,6 @@ void Character::drop_invalid_inventory() {
         add_msg_if_player(m_bad, _("Liquid from your inventory has leaked onto the ground."));
     }
 
-    // Curated stock represents shelves, not the shopkeeper's personal carrying capacity.
-    if (const auto* trader = as_npc();
-        trader && !trader->is_player_ally() && trader->myclass->has_curated_stock()) {
-        return;
-    }
-
     if (volume_carried() > volume_capacity()) {
         auto items_to_drop = inv.remove_randomly_by_volume(volume_carried() - volume_capacity());
         put_into_vehicle_or_drop(*this, item_drop_reason::tumbling, items_to_drop);

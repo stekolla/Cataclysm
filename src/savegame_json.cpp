@@ -1664,6 +1664,10 @@ void npc::load(const JsonObject& data) {
         companion_mission_inv.json_load_items(*invin_mission);
     }
 
+    merchant_override = merchant_id{};
+    commercial_stock.clear();
+    data.read("merchant", merchant_override);
+    data.read("commercial_stock", commercial_stock);
     if (!data.read("restock", restock)) { restock = calendar::before_time_starts; }
 
     data.read("op_of_u", op_of_u);
@@ -1760,6 +1764,18 @@ void npc::store(JsonOut& json) const {
     json.member("companion_mission_inv");
     companion_mission_inv.json_save_items(json);
     json.member("restock", restock);
+    if (!merchant_override.is_empty()) { json.member("merchant", merchant_override); }
+    if (!commercial_stock.empty()) {
+        json.member("commercial_stock");
+        json.start_object();
+        for (const auto& [source, stock] : commercial_stock) {
+            json.member(source);
+            json.start_array();
+            for (const auto& it : stock) { json.write(*it); }
+            json.end_array();
+        }
+        json.end_object();
+    }
 
     json.member("last_updated", last_updated);
     if (!dimension_id_.is_empty()) { json.member("dimension_id", dimension_id_.str()); }

@@ -18,26 +18,7 @@
     "name": "Scrap trader",
     "job_description": "I sell whatever I can salvage.",
     "common": false,
-    "shopkeeper_item_group": "scrap_trader_stock",
-    "trade_pricing": {
-      "curated_stock": true,
-      "purchase_percent": 0,
-      "categories": {
-        "scrap_metal": { "purchase_percent": 70 },
-        "spare_parts": { "purchase_percent": 65 },
-        "scrap_electronics": { "purchase_percent": 60 },
-        "electronics": { "purchase_percent": 40 },
-        "tools_workshop": { "purchase_percent": 55 },
-        "battery": { "purchase_percent": 50 }
-      },
-      "items": {
-        "scrap": { "retail_percent": 300 },
-        "screwdriver": { "retail_percent": 700 },
-        "wrench": { "retail_percent": 500 },
-        "small_repairkit": { "retail_percent": 450 },
-        "FMCNote": { "purchase_percent": 80 }
-      }
-    }
+    "merchant": "merchant_scrap_trader"
   },
   {
     "type": "item_group",
@@ -236,5 +217,29 @@
     "id": "TALK_NPC_SCRAP_TRADER_RAILS",
     "dynamic_line": "Don't waste good ammunition if the cheaper rails will do the job.\n\nBeyond that, I'd say try not to break it.  Took me long enough to get the thing working.",
     "responses": [ { "text": "Thanks for the advice.", "topic": "TALK_NPC_SCRAP_TRADER" } ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_scrap_trader",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "scrap_trader_stock" } ],
+    "pricing": {
+      "purchase_percent": 0,
+      "categories": {
+        "scrap_metal": { "purchase_percent": 70 },
+        "spare_parts": { "purchase_percent": 65 },
+        "scrap_electronics": { "purchase_percent": 60 },
+        "electronics": { "purchase_percent": 40 },
+        "tools_workshop": { "purchase_percent": 55 },
+        "battery": { "purchase_percent": 50 }
+      },
+      "items": {
+        "scrap": { "retail_percent": 300 },
+        "screwdriver": { "retail_percent": 700 },
+        "wrench": { "retail_percent": 500 },
+        "small_repairkit": { "retail_percent": 450 },
+        "FMCNote": { "purchase_percent": 80 }
+      }
+    }
   }
 ]

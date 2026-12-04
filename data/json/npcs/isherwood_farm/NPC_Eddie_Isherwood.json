@@ -23,7 +23,6 @@
     "worn_override": "NC_Isherwood_male_worn",
     "carry_override": "NC_ISHERWOOD_carry",
     "weapon_override": "EMPTY_GROUP",
-    "shopkeeper_item_group": "NC_ISHERWOOD_EDDIE_misc",
     "skills": [
       {
         "skill": "ALL",
@@ -35,7 +34,8 @@
       { "skill": "gun", "bonus": { "rng": [ 3, 6 ] } },
       { "skill": "rifle", "bonus": { "rng": [ 4, 8 ] } },
       { "skill": "archery", "bonus": { "rng": [ 4, 8 ] } }
-    ]
+    ],
+    "merchant": "merchant_isherwood_eddie"
   },
   {
     "type": "item_group",
@@ -299,5 +299,11 @@
       "success_lie": "What good does this do us?",
       "failure": "I wonder where all the sand went…"
     }
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_isherwood_eddie",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "NC_ISHERWOOD_EDDIE_misc", "count": 12 } ]
   }
 ]

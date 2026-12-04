@@ -18,32 +18,13 @@
     "name": "Tacoma Scavenger Boss",
     "job_description": "I trade the supplies our teams bring back.",
     "common": false,
-    "shopkeeper_item_group": "tacoma_scavenger_sell",
-    "trade_pricing": {
-      "curated_stock": true,
-      "retail_percent": 140,
-      "purchase_percent": 40,
-      "categories": {
-        "guns": { "purchase_percent": 0 },
-        "ammo": { "purchase_percent": 0 },
-        "bionics": { "purchase_percent": 0 },
-        "clothing": { "purchase_percent": 60 }
-      },
-      "items": {
-        "backpack": { "purchase_percent": 60 },
-        "canteen": { "purchase_percent": 60 },
-        "crowbar": { "purchase_percent": 60 },
-        "flashlight": { "purchase_percent": 60 },
-        "wearable_light": { "purchase_percent": 60 },
-        "sewing_kit": { "purchase_percent": 60 }
-      }
-    }
+    "merchant": "merchant_tacoma_scavenger_merchant"
   },
   {
     "type": "npc_class",
     "id": "NC_TACOMA_SCAVENGER_MERCHANT_EXPANDED",
     "copy-from": "NC_TACOMA_SCAVENGER_MERCHANT",
-    "shopkeeper_item_group": "tacoma_scavenger_sell_expanded"
+    "merchant": "merchant_tacoma_scavenger_merchant_expanded"
   },
   {
     "type": "item_group",
@@ -143,5 +124,53 @@
         "effect": { "u_add_var": "tacoma_met_rhea", "value": "yes" }
       }
     ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_tacoma_scavenger_merchant",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "tacoma_scavenger_sell" } ],
+    "pricing": {
+      "retail_percent": 140,
+      "purchase_percent": 40,
+      "categories": {
+        "guns": { "purchase_percent": 0 },
+        "ammo": { "purchase_percent": 0 },
+        "bionics": { "purchase_percent": 0 },
+        "clothing": { "purchase_percent": 60 }
+      },
+      "items": {
+        "backpack": { "purchase_percent": 60 },
+        "canteen": { "purchase_percent": 60 },
+        "crowbar": { "purchase_percent": 60 },
+        "flashlight": { "purchase_percent": 60 },
+        "wearable_light": { "purchase_percent": 60 },
+        "sewing_kit": { "purchase_percent": 60 }
+      }
+    }
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_tacoma_scavenger_merchant_expanded",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "tacoma_scavenger_sell_expanded" } ],
+    "pricing": {
+      "retail_percent": 140,
+      "purchase_percent": 40,
+      "categories": {
+        "guns": { "purchase_percent": 0 },
+        "ammo": { "purchase_percent": 0 },
+        "bionics": { "purchase_percent": 0 },
+        "clothing": { "purchase_percent": 60 }
+      },
+      "items": {
+        "backpack": { "purchase_percent": 60 },
+        "canteen": { "purchase_percent": 60 },
+        "crowbar": { "purchase_percent": 60 },
+        "flashlight": { "purchase_percent": 60 },
+        "wearable_light": { "purchase_percent": 60 },
+        "sewing_kit": { "purchase_percent": 60 }
+      }
+    }
   }
 ]

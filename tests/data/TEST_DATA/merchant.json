@@ -1,0 +1,20 @@
+[
+  {
+    "type": "item_group",
+    "id": "test_merchant_variable",
+    "subtype": "distribution",
+    "entries": [ { "item": "wrench", "charges": 0 } ]
+  },
+  {
+    "type": "merchant",
+    "id": "test_merchant",
+    "restock_interval": "1 day",
+    "regular_stock": [ { "item": "2x4", "count": 4 }, { "item": "nail", "charges": 50 } ],
+    "variable_stock": [ { "group": "test_merchant_variable" } ],
+    "unlockable_stock": [
+      { "id": "active", "active_mission": "MISSION_HUB_ENERGY_BEAM", "regular_stock": [ { "item": "screwdriver" } ] },
+      { "id": "completed", "completed_mission": "MISSION_HUB_ENERGY_BEAM", "regular_stock": [ { "item": "hammer" } ] }
+    ],
+    "currency": { "item": "FMCNote", "count": 6, "refuse": [ "RobofacCoin" ] }
+  }
+]

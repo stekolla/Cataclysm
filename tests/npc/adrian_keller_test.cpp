@@ -2,6 +2,7 @@
 #include "../../src/overmap/overmapbuffer.h"
 #include "../catch/catch.hpp"
 #include "../dialogue_test_helpers.h"
+#include "../merchant_helpers.h"
 #include "../options_helpers.h"
 #include "../player_helpers.h"
 #include "../state_helpers.h"
@@ -17,6 +18,7 @@
 #include "mission.h"
 #include "monster.h"
 #include "npc.h"
+#include "npc/merchant.h"
 #include "npc_class.h"
 #include "npctalk.h"
 
@@ -36,8 +38,8 @@ TEST_CASE("adrian_keller_research_and_stock_gates", "[data][dialogue][hub_01]") 
     auto keller = npc();
     const auto& keller_template = string_id<npc_template>("hub_researcher_keller").obj();
     const auto& torres_template = string_id<npc_template>("hub_isabel_torres").obj();
-    const auto& job_class = torres_template.guy->myclass.obj();
-    CHECK_FALSE(keller_template.guy->myclass->has_shopkeeper_stock());
+    const auto& shop = torres_template.guy->merchant_type().obj();
+    CHECK_FALSE(keller_template.guy->is_shopkeeper());
     auto conversation = dialogue();
     conversation.alpha = &player;
     conversation.beta = &keller;
@@ -58,9 +60,20 @@ TEST_CASE("adrian_keller_research_and_stock_gates", "[data][dialogue][hub_01]") 
         return job;
     };
     const auto complete = [&](const std::string& id) { player.on_mission_finished(assign(id)); };
+    const auto eligible_count = [&] {
+        return std::ranges::count_if(shop.unlocks, [&](const auto& unlock) {
+            return unlock.eligible(player);
+        });
+    };
     const auto stocks = [&](const itype_id& id) {
-        return std::ranges::any_of(job_class.shopkeeper_stock_for(player), [&](const auto& group) {
-            return item_group::every_possible_item_from(group).contains(&id.obj());
+        return std::ranges::any_of(shop.unlocks, [&](const auto& unlock) {
+            return unlock.eligible(player)
+                && std::ranges::any_of(unlock.stock.regular, [&](const auto& entry) {
+                       return entry.item == id
+                           || (!entry.group.is_empty()
+                               && item_group::every_possible_item_from(entry.group)
+                                      .contains(&id.obj()));
+                   });
         });
     };
 
@@ -68,7 +81,7 @@ TEST_CASE("adrian_keller_research_and_stock_gates", "[data][dialogue][hub_01]") 
     CHECK_FALSE(offers("HEAT"));
     CHECK_FALSE(offers("PLASMA"));
     CHECK_FALSE(offers("DISCHARGE"));
-    CHECK(job_class.shopkeeper_stock_for(player).empty());
+    CHECK(eligible_count() == 0);
     complete(prefix + "BEAM");
     CHECK_FALSE(offers("BEAM"));
     CHECK(offers("HEAT"));
@@ -119,11 +132,11 @@ TEST_CASE("adrian_keller_research_and_stock_gates", "[data][dialogue][hub_01]") 
     auto& active = assign(prefix + route.hybrid);
     CHECK_FALSE(offers(route.hybrid));
     CHECK(stocks(route.prototype));
-    CHECK(job_class.shopkeeper_stock_for(player).size() == 3);
+    CHECK(eligible_count() == 3);
     player.on_mission_finished(active);
     CHECK_FALSE(offers(route.hybrid));
     CHECK(stocks(route.prototype));
-    CHECK(job_class.shopkeeper_stock_for(player).size() == 3);
+    CHECK(eligible_count() == 3);
 }
 
 /// Start Keller's real assignments, retrieve the placed equipment or clear the tagged spawns,
@@ -304,7 +317,7 @@ TEST_CASE("adrian_keller_mission_objectives_and_rewards", "[integration][mission
         REQUIRE_FALSE(player.has_amount(job.gear, 1));
         calendar::turn += 4_days;
         torres.shop_restock();
-        CHECK(torres.amount_of(job.gear) == 1);
+        CHECK(commercial_count(torres, job.gear) == 1);
 
         get_map().spawn_monsters(true);
         auto targets = std::vector<monster*>{};
@@ -332,6 +345,6 @@ TEST_CASE("adrian_keller_mission_objectives_and_rewards", "[integration][mission
     if (job.branch == "PLASMA") {
         calendar::turn += 4_days;
         torres.shop_restock();
-        CHECK(torres.charges_of(itype_id("plasma")) >= 24);
+        CHECK(commercial_count(torres, itype_id("plasma")) >= 24);
     }
 }

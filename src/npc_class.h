@@ -11,7 +11,6 @@
 #include <vector>
 
 class JsonObject;
-class avatar;
 
 class Trait_group;
 
@@ -43,19 +42,6 @@ public:
     static distribution one_in(float in);
 };
 
-struct merchant_price_rule {
-    std::optional<int> retail_percent;
-    std::optional<int> purchase_percent;
-};
-
-struct merchant_pricing {
-    int retail_percent = 140;
-    int purchase_percent = 40;
-    bool curated_stock = false;
-    std::map<item_category_id, merchant_price_rule> categories;
-    std::map<itype_id, merchant_price_rule> items;
-};
-
 class npc_class {
 private:
     translation name;
@@ -72,14 +58,6 @@ private:
     // Just for finalization
     std::map<skill_id, distribution> bonus_skills;
 
-    item_group_id shopkeeper_item_group = item_group_id("EMPTY_GROUP");
-    struct mission_stock {
-        mission_type_id completed_mission;
-        item_group_id group;
-        bool include_active = false;
-    };
-    std::vector<mission_stock> shopkeeper_mission_stock;
-
 public:
     npc_class_id id;
     bool was_loaded = false;
@@ -87,9 +65,7 @@ public:
     item_group_id worn_override;
     item_group_id carry_override;
     item_group_id weapon_override;
-    std::optional<merchant_pricing> trade_pricing;
-
-    auto has_curated_stock() const -> bool { return trade_pricing && trade_pricing->curated_stock; }
+    merchant_id merchant;
 
     std::map<mutation_category_id, distribution> mutation_rounds;
     trait_group::Trait_group_tag traits = trait_group::Trait_group_tag("EMPTY_GROUP");
@@ -108,10 +84,6 @@ public:
     int roll_perception() const;
 
     int roll_skill(const skill_id&) const;
-
-    const item_group_id& get_shopkeeper_items() const;
-    auto has_shopkeeper_stock() const -> bool;
-    auto shopkeeper_stock_for(const avatar& customer) const -> std::vector<item_group_id>;
 
     void load(const JsonObject& jo, const std::string& src);
 

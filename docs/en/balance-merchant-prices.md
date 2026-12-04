@@ -1,52 +1,82 @@
-# Balance merchant prices
+# Set merchant stock and prices
 
-Trade should save time and make rewards worth spending without displacing scavenging or crafting.
-Favor predictable prices and stock that reflects what a merchant can supply.
+Give an NPC template a `merchant` ID to assign a shop. An NPC class can also supply a merchant ID
+as a default for that class. Use a template override for a fixed shop and a class default when
+generated NPCs or dialogue-driven class changes should select the shop. Each NPC keeps its own stock,
+even when multiple NPCs use the same definition.
 
-## Set the reference value first
+## Define the merchandise
 
-`price_postapoc` is a shared reference value, not what a merchant charges or pays. The
-[item loader](../../src/item_factory.cpp) falls back to `price` when no `price_postapoc` is set
-or inherited. Compare the item to practical substitutes in use, availability, and condition.
-Change the shared reference only if it is out of scale across merchants and other systems.
+This example uses the existing lumbermill group and shows how to add explicit item and charge
+quantities. The [shipped lumbermill](../../data/json/npcs/lumberyard/lumbermill_employees.json)
+defines its current quantities in the stock group.
 
-For charge-counted items the JSON price is for `stack_size`, not necessarily the quantity
-offered. Use actual quantities and compare like packaging with like. The trade window
-truncates fractional cents after multiplying by the selected quantity.
+```json
+{
+  "type": "merchant",
+  "id": "merchant_example",
+  "restock_interval": "3 days",
+  "regular_stock": [
+    { "group": "lumbermill_shop_stock" },
+    { "item": "nail", "charges": 500 }
+  ],
+  "variable_stock": [ { "group": "scrap_trader_stock" } ],
+  "pricing": {
+    "retail_percent": 140,
+    "purchase_percent": 0,
+    "categories": { "tools": { "purchase_percent": 40 } },
+    "items": { "hammer": { "purchase_percent": 60 } }
+  },
+  "currency": { "item": "FMCNote", "count": 20, "refuse": [ "RobofacCoin" ] }
+}
+```
 
-## Price buying and selling separately
+Only `id` is required beyond the object type. For regular stock, give each entry an `item` or a
+deterministic collection `group`. The optional positive `count` defaults to one and repeats the
+item or group. A positive `charges` sets the quantity per item for a charge-counted item.
+A regular collection must guarantee selection and fixed quantities throughout its nested groups.
+Use [variable groups](make-a-loot-group.md) for rolls with probabilities or quantity ranges.
+Variable stock accepts a group and an optional repeat count.
 
-Use `trade_pricing` on the NPC class; see the
-[Owen Mercer definition](../../data/json/npcs/refugee_center/surface_staff/NPC_Owen_Mercer.json).
-Keep item and category exceptions local to the merchant. The ask is what a player pays;
-the bid is what the player receives. The spread should make buying convenient and scavenging
-worthwhile without making a buy-and-resell loop profitable at any Barter level. A specialty
-can justify a higher bid; unwanted goods can receive a lower bid or be refused. An
-unprofiled NPC's personal valuation is not a curated merchant price.
+The first trade interaction initializes stock. The restock interval defaults to three in-game days
+and scales with the merchant restock interval option. At restock the shop replaces remaining merchandise
+and replenishes currency. Between restocks purchases reduce stock. Player sales are absorbed by the
+business, and currency received goes into the till.
 
-## Curate stock and currency
+## Add mission stock
 
-Separate reliable staples from rotating tools and uncommon equipment. Configure the
-[stock group](make-a-loot-group.md) with the NPC class. Curated stock rolls once per restock;
-budget-sampled stock can change in quantity or variety when reference prices change. Check
-timing and currency stock separately. Test the offered list after cleanup and check that
-old stock and earlier player sales do not bypass restrictions.
+Add `unlockable_stock` entries with a unique `id` and their own `regular_stock` or `variable_stock`. Use
+`completed_mission` to unlock after completion. Add `"include_active": true` to offer the same stock
+during the mission as well. Use `active_mission` when the stock should disappear after the mission.
+Eligibility is checked on each trade interaction. Newly eligible stock appears even if the rest of
+the shop is still waiting for restock. See the Hub clinic and workshop definitions in
+[NPC classes and merchant data](../../data/json/npcs/classes.json).
 
-Merch is the default currency for commercial transactions and monetary quest rewards;
-accepting it does not imply affiliation with the Free Merchants. Use a separate currency
-only when both earning and spending it serve a distinct progression path. [Hub 01](hub-01.md)
-is an established exception. Keep denominations stable and trade a merchant's own currency
-at face value.
+## Set prices and currency
 
-## Verify the trade and reward
+`price_postapoc` is the shared reference value. The [item loader](../../src/item_factory.cpp) falls
+back to `price` when no `price_postapoc` is set or inherited. For charge-counted items the JSON price
+is for `stack_size`. Compare actual offered quantities, packaging, and condition.
 
-Use the actual trade-window path (`npc_trading::setup_trade_state`), not a price hand
-calculation. Check both sides at matched skill and another Barter level, bulk quantities,
-and items the merchant refuses. Where stock changes, compare several restocks and revisit
-before the timer expires. If the change affects a shared reference, exercise an unprofiled
-merchant too.
+Set retail and purchase percentages independently. Each direction checks item overrides before
+category overrides, then uses the merchant default. Defaults are 140% retail and 40% purchase.
+Retail percentages can be 100–1000. Purchase percentages can be 0–80, and zero refuses the item.
+Commercial barter adjustments use the existing 1.0–1.2 multiplier. After multiplying by the
+selected quantity, asks round up and bids round down to whole cents.
 
-For a quest reward, price a useful basket at actual quotes and compare it with ordinary
-scavenged sales. A delivery reward should normally exceed the resale value of the goods;
-routine sales should not trivialize a dangerous quest. Verify the amount actually delivered
-through [quest completion](implement-a-quest.md#rewards-and-completion).
+The merchant uses its faction currency when `currency.item` is omitted. It trades its own currency
+at face value. Set `currency.count` to a fixed restock quantity, including zero. Merchant definitions
+without a quantity still use faction wealth to determine only the cash in the till.
+`currency.refuse` lists specific items the merchant excludes from trade. Other currency items can
+trade as commodities under ordinary purchase and retail rules.
+
+## Verify trade and rewards
+
+Use `npc_trading::setup_trade_state` to check the offered stock and quotes. Compare both sides
+at matched skill and another Barter level. Check bulk amounts, refused items, reopening before
+a restock and replenishment after the interval.
+
+For a quest reward, price a useful basket at actual quotes and compare it with ordinary scavenged
+sales. Verify the amount delivered through [quest completion](implement-a-quest.md#rewards-and-completion).
+
+See the [merchant migration inventory](merchant-migration.md) for the converted shops and balance changes.

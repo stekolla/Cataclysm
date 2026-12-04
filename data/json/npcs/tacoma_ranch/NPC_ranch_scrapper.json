@@ -17,25 +17,7 @@
     "name": "Workshop Scrapper",
     "job_description": "I salvage parts and keep Tacoma's machines running.",
     "common": false,
-    "shopkeeper_item_group": "tacoma_workshop_sell",
-    "trade_pricing": {
-      "curated_stock": true,
-      "retail_percent": 140,
-      "purchase_percent": 40,
-      "categories": {
-        "guns": { "purchase_percent": 0 },
-        "ammo": { "purchase_percent": 0 },
-        "bionics": { "purchase_percent": 0 },
-        "clothing": { "purchase_percent": 10 },
-        "food": { "purchase_percent": 10 },
-        "tools_workshop": { "purchase_percent": 60 }
-      },
-      "items": {
-        "light_battery_cell": { "purchase_percent": 60 },
-        "jumper_cable": { "purchase_percent": 60 },
-        "scrap": { "purchase_percent": 20 }
-      }
-    }
+    "merchant": "merchant_tacoma_workshop_merchant"
   },
   {
     "type": "item_group",
@@ -85,5 +67,28 @@
     "id": "TALK_RANCH_SCRAPPER_HIRE",
     "dynamic_line": "Working tools, batteries, and anything that keeps a truck on the road.  We only need a little scrap for patching things up.",
     "responses": [ { "text": "OK.", "topic": "TALK_RANCH_SCRAPPER" } ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_tacoma_workshop_merchant",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "tacoma_workshop_sell" } ],
+    "pricing": {
+      "retail_percent": 140,
+      "purchase_percent": 40,
+      "categories": {
+        "guns": { "purchase_percent": 0 },
+        "ammo": { "purchase_percent": 0 },
+        "bionics": { "purchase_percent": 0 },
+        "clothing": { "purchase_percent": 10 },
+        "food": { "purchase_percent": 10 },
+        "tools_workshop": { "purchase_percent": 60 }
+      },
+      "items": {
+        "light_battery_cell": { "purchase_percent": 60 },
+        "jumper_cable": { "purchase_percent": 60 },
+        "scrap": { "purchase_percent": 20 }
+      }
+    }
   }
 ]

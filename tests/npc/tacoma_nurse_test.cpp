@@ -1,6 +1,7 @@
 #include "../../src/overmap/overmapbuffer.h"
 #include "../catch/catch.hpp"
 #include "../dialogue_test_helpers.h"
+#include "../merchant_helpers.h"
 #include "../player_helpers.h"
 #include "../state_helpers.h"
 #include "avatar.h"
@@ -74,8 +75,8 @@ TEST_CASE("tacoma_nurse_projects", "[npc][mission][tacoma]") {
     const auto bandages = itype_id("bandages");
     const auto merch = itype_id("FMCNote");
     nurse.shop_restock();
-    CHECK(nurse.charges_of(bandages) >= 14);
-    CHECK(nurse.has_amount(itype_id("1st_aid"), 1));
+    CHECK(commercial_count(nurse, bandages) >= 14);
+    CHECK(commercial_count(nurse, itype_id("1st_aid")) >= 1);
 
     complete("MISSION_TACOMA_RECRUIT_PHYSICIAN", "anesthetic_kit", 1);
     CHECK(player.charges_of(merch) == 24);

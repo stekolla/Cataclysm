@@ -9,7 +9,8 @@
     "attitude": 0,
     "mission": 7,
     "chat": "TALK_HUB_REBECCA_STEIN",
-    "faction": "robofac"
+    "faction": "robofac",
+    "merchant": "merchant_hub_clinic_merchant"
   },
   {
     "type": "talk_topic",

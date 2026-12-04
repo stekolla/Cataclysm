@@ -21,7 +21,6 @@
     "bonus_int": { "rng": [ 0, 2 ] },
     "worn_override": "BONE_SEER_Brigitte_worn",
     "weapon_override": "BONE_SEER_Brigitte_wield",
-    "shopkeeper_item_group": "NC_BONE_SEER_misc",
     "skills": [
       {
         "skill": "ALL",
@@ -32,7 +31,8 @@
       { "skill": "melee", "bonus": { "rng": [ 4, 6 ] } },
       { "skill": "bashing", "bonus": { "rng": [ 3, 6 ] } },
       { "skill": "cutting", "bonus": { "rng": [ 3, 6 ] } }
-    ]
+    ],
+    "merchant": "merchant_bone_seer"
   },
   {
     "type": "item_group",
@@ -355,5 +355,11 @@
       },
       { "text": "And here I thought you were nuts before.  I'm out of here.", "topic": "TALK_DONE" }
     ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_bone_seer",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "NC_BONE_SEER_misc", "count": 12 } ]
   }
 ]

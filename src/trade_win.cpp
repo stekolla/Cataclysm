@@ -387,7 +387,7 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
         const auto header_y = 4;
         const auto header_color = c_light_gray;
         mvwprintz(w_whose, point(1, stats_y), header_color, std::string(win_w, ' '));
-        if (!they || !np.is_shopkeeper()) {
+        if (!they || !np.is_shopkeeper() || np.will_exchange_items_freely()) {
             const auto pane_free_volume = they ? state.volume_left : player_free_volume;
             const auto pane_free_weight = they ? state.weight_left : player_free_weight;
             const auto pane_max_volume =
@@ -730,11 +730,18 @@ auto trading_window::perform_trade(npc& np, const std::string& deal) -> bool {
     state.volume_left = np.volume_capacity() - np.volume_carried();
     state.weight_left = np.weight_capacity() - np.weight_carried();
 
-    // Shopkeeps are happy to have large inventories.
-    if (np.is_shopkeeper()) {
-        state.volume_left = 5000_liter;
-        state.weight_left = 5000_kilogram;
-    }
+    const auto commercial = np.is_shopkeeper() && !np.will_exchange_items_freely();
+    const auto offer_total = [&](const item_pricing& offer, int amount) -> int {
+        const auto total = static_cast<double>(offer.price) * amount;
+        if (!commercial) { return static_cast<int>(total); }
+        if (offer.face_value) { return static_cast<int>(std::lround(total)); }
+        return static_cast<int>(focus_them ? std::ceil(total) : std::floor(total));
+    };
+
+    const auto balance_change = [&](const item_pricing& offer, int amount, int previous) -> int {
+        const auto delta = offer_total(offer, amount) - offer_total(offer, previous);
+        return focus_them ? -delta : delta;
+    };
 
     auto ctxt = input_context("NPC_TRADE");
     register_trade_actions(ctxt, true);
@@ -778,7 +785,8 @@ auto trading_window::perform_trade(npc& np, const std::string& deal) -> bool {
     };
 
     const auto affects_npc_capacity = [&](const item& it) -> bool {
-        return it.where() == item_location_type::character && &it != &np.primary_weapon();
+        return !commercial && it.where() == item_location_type::character
+            && &it != &np.primary_weapon();
     };
     const auto apply_trade_change = [&](item_pricing& ip, int new_amount) -> void {
         auto& owner_sells = focus_them ? ip.u_has : ip.npc_has;
@@ -789,12 +797,12 @@ auto trading_window::perform_trade(npc& np, const std::string& deal) -> bool {
         const auto clamped_amount = std::clamp(new_amount, 0, max_amount);
         if (clamped_amount == *current_amount) { return; }
         const auto delta_amount = clamped_amount - *current_amount;
+        const auto delta_price = balance_change(ip, clamped_amount, *current_amount);
         *current_amount = clamped_amount;
         ip.selected = clamped_amount > 0;
 
         const auto signed_amount = focus_them ? delta_amount : -delta_amount;
-        const auto delta_price = static_cast<int>(ip.price * signed_amount);
-        if (!np.will_exchange_items_freely()) { state.your_balance -= delta_price; }
+        if (!np.will_exchange_items_freely()) { state.your_balance += delta_price; }
         if (affects_npc_capacity(*ip.locs.front())) {
             state.volume_left += ip.vol * signed_amount;
             state.weight_left += ip.weight * signed_amount;
@@ -825,7 +833,7 @@ auto trading_window::perform_trade(npc& np, const std::string& deal) -> bool {
         size_t list_index = 0;
         int current_amount = 0;
         int max_amount = 0;
-        int unit_balance_delta = 0;
+        double unit_balance_delta = 0;
     };
     struct balance_choice {
         int prev_balance = 0;
@@ -842,9 +850,9 @@ auto trading_window::perform_trade(npc& np, const std::string& deal) -> bool {
             const auto& ip = list[list_index];
             const auto current_amount = get_current_amount(ip);
             plan.emplace(list_index, current_amount);
-            const auto unit_balance_delta = (focus_them ? -1 : 1) * static_cast<int>(ip.price);
+            const auto unit_balance_delta = (focus_them ? -1 : 1) * ip.price;
             const auto max_amount = get_max_amount(ip);
-            if (unit_balance_delta == 0 || max_amount == 0) { return; }
+            if (offer_total(ip, max_amount) == 0 || max_amount == 0) { return; }
             entries.push_back(balance_item_entry{
                 .list_index = list_index,
                 .current_amount = current_amount,
@@ -856,9 +864,9 @@ auto trading_window::perform_trade(npc& np, const std::string& deal) -> bool {
         auto min_balance = state.your_balance;
         auto max_balance = state.your_balance;
         std::ranges::for_each(entries, [&](const balance_item_entry& entry) {
-            const auto delta_at_min = entry.unit_balance_delta * (0 - entry.current_amount);
-            const auto delta_at_max =
-                entry.unit_balance_delta * (entry.max_amount - entry.current_amount);
+            const auto& offer = list[entry.list_index];
+            const auto delta_at_min = balance_change(offer, 0, entry.current_amount);
+            const auto delta_at_max = balance_change(offer, entry.max_amount, entry.current_amount);
             min_balance += std::min(delta_at_min, delta_at_max);
             max_balance += std::max(delta_at_min, delta_at_max);
         });
@@ -876,12 +884,10 @@ auto trading_window::perform_trade(npc& np, const std::string& deal) -> bool {
                 const auto unit = entry.unit_balance_delta;
                 const auto current_amount = entry.current_amount;
                 const auto max_amount = entry.max_amount;
-                const auto lower =
-                    (static_cast<double>(min_balance - prev_balance) / static_cast<double>(unit))
-                    + current_amount;
-                const auto upper =
-                    (static_cast<double>(max_balance - prev_balance) / static_cast<double>(unit))
-                    + current_amount;
+                // The difference of two rounded quotes can depart from the linear estimate by one
+                // cent.
+                const auto lower = (min_balance - prev_balance - 1.0) / unit + current_amount;
+                const auto upper = (max_balance - prev_balance + 1.0) / unit + current_amount;
                 const auto min_amount =
                     std::clamp(static_cast<int>(std::ceil(std::min(lower, upper))), 0, max_amount);
                 const auto max_amount_bound =
@@ -889,7 +895,10 @@ auto trading_window::perform_trade(npc& np, const std::string& deal) -> bool {
                 if (min_amount > max_amount_bound) { return; }
                 std::ranges::
                     for_each(std::views::iota(min_amount, max_amount_bound + 1), [&](int amount) {
-                        const auto new_balance = prev_balance + unit * (amount - current_amount);
+                        const auto new_balance =
+                            prev_balance
+                            + balance_change(list[entry.list_index], amount, current_amount);
+                        if (new_balance < min_balance || new_balance > max_balance) { return; }
                         const auto inserted =
                             next.emplace(
                                     new_balance,
@@ -936,7 +945,7 @@ auto trading_window::perform_trade(npc& np, const std::string& deal) -> bool {
         return plan;
     };
     const auto calc_autobalance_amount = [&](const item_pricing& ip) -> int {
-        const auto unit_balance_delta = (focus_them ? -1 : 1) * static_cast<int>(ip.price);
+        const auto unit_balance_delta = (focus_them ? -1 : 1) * ip.price;
         if (unit_balance_delta == 0) { return get_current_amount(ip); }
         const auto current_amount = get_current_amount(ip);
         const auto max_amount = get_max_amount(ip);
@@ -951,7 +960,7 @@ auto trading_window::perform_trade(npc& np, const std::string& deal) -> bool {
             clamp_amount(static_cast<int>(std::floor(ideal))),
             clamp_amount(static_cast<int>(std::ceil(ideal)))};
         const auto result_balance = [&](int amount) -> int {
-            return state.your_balance + unit_balance_delta * (amount - current_amount);
+            return state.your_balance + balance_change(ip, amount, current_amount);
         };
         const auto non_debt_candidates =
             candidates | std::views::filter([&](int amount) { return result_balance(amount) >= 0; })
@@ -1192,7 +1201,7 @@ auto trading_window::perform_trade(npc& np, const std::string& deal) -> bool {
                     popup(_("Sorry, I'm only willing to extend you %s in credit."),
                           format_money(np.max_credit_extended()));
                 }
-            } else if (state.volume_left < 0_ml || state.weight_left < 0_gram) {
+            } else if (!commercial && (state.volume_left < 0_ml || state.weight_left < 0_gram)) {
                 // Make sure NPC doesn't go over allowed volume
                 popup(_("%s can't carry all that."), np.name);
             } else if (npc_trading::calc_npc_owes_you(state, np) < state.your_balance) {
@@ -1286,8 +1295,10 @@ auto trading_window::perform_trade(npc& np, const std::string& deal) -> bool {
                 }
                 ip.selected = !ip.selected;
                 if (ip.selected != focus_them) { change_amount *= -1; }
-                const auto delta_price = static_cast<int>(ip.price * change_amount);
-                if (!np.will_exchange_items_freely()) { state.your_balance -= delta_price; }
+                const auto total = offer_total(ip, std::abs(change_amount));
+                if (!np.will_exchange_items_freely()) {
+                    state.your_balance += change_amount < 0 ? total : -total;
+                }
                 if (affects_npc_capacity(*ip.locs.front())) {
                     state.volume_left += ip.vol * change_amount;
                     state.weight_left += ip.weight * change_amount;

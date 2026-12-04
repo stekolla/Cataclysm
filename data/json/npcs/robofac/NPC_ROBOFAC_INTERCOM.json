@@ -21,9 +21,9 @@
     "bonus_int": { "rng": [ 1, 2 ] },
     "bonus_per": { "rng": [ 1, 2 ] },
     "skills": [ { "skill": "barter", "level": { "dice": [ 2, 2 ] } } ],
-    "shopkeeper_item_group": "NC_ROBOFAC_INTERCOM_trade",
     "carry_override": "NC_ROBOFAC_INTERCOM_trade",
-    "worn_override": "NC_ROBOFAC_INTERCOM_worn"
+    "worn_override": "NC_ROBOFAC_INTERCOM_worn",
+    "merchant": "merchant_robofac_intercom"
   },
   {
     "type": "item_group",
@@ -595,5 +595,11 @@
         "reply": "Yes, once you have clearance. Come to reception on minus two and I'll direct you to the appropriate people."
       }
     ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_robofac_intercom",
+    "currency": { "refuse": [ "FMCNote" ] },
+    "variable_stock": [ { "group": "NC_ROBOFAC_INTERCOM_trade" } ]
   }
 ]

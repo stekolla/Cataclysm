@@ -272,6 +272,7 @@ public:
     ~Item_group() override = default;
 
     const Type type;
+    auto entries() const -> const auto& { return items; }
     /**
      * Item data to create item from and probability
      * that items should be created.

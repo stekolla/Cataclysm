@@ -88,7 +88,6 @@
     "name": { "str": "Scavenger" },
     "job_description": "I'm just trying to survive.",
     "common": false,
-    "shopkeeper_item_group": "homeless_broker_sell",
     "worn_override": "NPC_homeless_worn",
     "traits": [ { "group": "BG_survival_story_EVACUEE" }, { "group": "NPC_starting_traits" }, { "group": "Appearance_demographics" } ],
     "skills": [
@@ -97,6 +96,13 @@
       { "skill": "pistol", "bonus": { "rng": [ 2, 5 ] } },
       { "skill": "rifle", "bonus": { "rng": [ 0, 3 ] } },
       { "skill": "archery", "bonus": { "rng": [ 0, 3 ] } }
-    ]
+    ],
+    "merchant": "merchant_homeless_broker"
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_homeless_broker",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "homeless_broker_sell", "count": 12 } ]
   }
 ]

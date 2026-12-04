@@ -801,6 +801,11 @@ public:
     void talk_to_u(bool radio_contact = false, bool enforce_first_topic = false);
     // Re-roll the inventory of a shopkeeper
     void shop_restock();
+    auto merchant_type() const -> merchant_id;
+    auto merchant_currency() const -> itype_id;
+    auto commercial_items() const -> std::vector<item*>;
+    auto remove_commercial_item(item& it, int charges) -> detached_ptr<item>;
+    void receive_commercial_currency(detached_ptr<item>&& it);
     std::string get_restock_interval() const;
     bool is_shopkeeper() const;
     // Use and assessment of items
@@ -1239,6 +1244,8 @@ public:
      */
     std::optional<tripoint_bub_ms> pulp_location;
     time_point restock;
+    merchant_id merchant_override;
+    std::map<std::string, std::vector<detached_ptr<item>>> commercial_stock;
     bool fetching_item = false;
     bool has_new_items = false; // If true, we have something new and should re-equip
     int worst_item_value = 0;   // The value of our least-wanted item

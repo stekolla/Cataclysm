@@ -2,6 +2,7 @@
 #include "../../src/overmap/overmapbuffer.h"
 #include "../catch/catch.hpp"
 #include "../dialogue_test_helpers.h"
+#include "../merchant_helpers.h"
 #include "../player_helpers.h"
 #include "../state_helpers.h"
 #include "avatar.h"
@@ -116,7 +117,7 @@ TEST_CASE("tacoma_crop_overseer_offers_independent_work", "[integration][npc][mi
 
     const auto wheat = itype_id("seed_wheat");
     overseer->shop_restock();
-    const auto original_stock = overseer->charges_of(wheat);
+    const auto original_stock = commercial_count(*overseer, wheat);
     REQUIRE(original_stock >= 24);
     job->wrap_up();
     CHECK_FALSE(job->in_progress());
@@ -124,12 +125,12 @@ TEST_CASE("tacoma_crop_overseer_offers_independent_work", "[integration][npc][mi
     CHECK(player.charges_of(itype_id("FMCNote")) == 5);
     CHECK(overseer->myclass == npc_class_id("NC_TACOMA_CROP_MERCHANT_EXPANDED"));
     overseer->shop_restock();
-    CHECK(overseer->charges_of(wheat) == original_stock);
+    CHECK(commercial_count(*overseer, wheat) == original_stock);
     calendar::turn += 3_days * get_option<float>("RESTOCK_DELAY_MULT");
     overseer->shop_restock();
-    CHECK(overseer->charges_of(wheat) >= 56);
+    CHECK(commercial_count(*overseer, wheat) >= 56);
     const auto tomato = itype_id("tomato");
-    CHECK(overseer->charges_of(tomato) == 0);
+    CHECK(commercial_count(*overseer, tomato) == 0);
     talk_function::clear_mission(*overseer);
     REQUIRE(overseer->chatbin.missions.size() == 1);
     auto* greenhouse_job = overseer->chatbin.missions.front();
@@ -147,11 +148,11 @@ TEST_CASE("tacoma_crop_overseer_offers_independent_work", "[integration][npc][mi
     CHECK(player.charges_of(itype_id("FMCNote")) == 21);
     CHECK_FALSE(player.has_amount(itype_id("glass_sheet"), 1));
     overseer->shop_restock();
-    CHECK(overseer->charges_of(tomato) == 0);
+    CHECK(commercial_count(*overseer, tomato) == 0);
     calendar::turn += 3_days * get_option<float>("RESTOCK_DELAY_MULT");
     overseer->shop_restock();
-    CHECK(overseer->charges_of(tomato) >= 2);
-    CHECK(overseer->charges_of(wheat) >= 56);
+    CHECK(commercial_count(*overseer, tomato) >= 2);
+    CHECK(commercial_count(*overseer, wheat) >= 56);
     talk_function::clear_mission(*overseer);
     d.gen_responses(greeting);
     CHECK(find_response(offer) == d.responses.end());

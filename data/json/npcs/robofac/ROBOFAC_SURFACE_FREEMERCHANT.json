@@ -20,7 +20,6 @@
     "common": false,
     "bonus_int": { "one_in": 4 },
     "bonus_per": { "one_in": 4 },
-    "shopkeeper_item_group": "NC_ROBOFAC_FREE_MERCHANT_misc",
     "skills": [
       {
         "skill": "ALL",
@@ -31,7 +30,8 @@
       { "skill": "electronics", "bonus": { "rng": [ 0, 2 ] } },
       { "skill": "speech", "bonus": { "rng": [ 1, 3 ] } },
       { "skill": "barter", "bonus": { "rng": [ 3, 5 ] } }
-    ]
+    ],
+    "merchant": "merchant_robofac_free_merchant"
   },
   {
     "type": "item_group",
@@ -112,5 +112,11 @@
       },
       { "text": "Safe travels.", "topic": "TALK_DONE" }
     ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_robofac_free_merchant",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "NC_ROBOFAC_FREE_MERCHANT_misc" } ]
   }
 ]

@@ -22,57 +22,7 @@
     "common": false,
     "bonus_int": { "one_in": 4 },
     "bonus_per": { "one_in": 4 },
-    "shopkeeper_item_group": "NC_EVAC_SHOPKEEP_misc",
     "carry_override": "NC_EVAC_SHOPKEEP_misc",
-    "trade_pricing": {
-      "curated_stock": true,
-      "categories": {
-        "scrap_wood": { "purchase_percent": 60 },
-        "scrap_metal": { "purchase_percent": 60 },
-        "spare_parts": { "purchase_percent": 60 },
-        "tools_workshop": { "purchase_percent": 60 },
-        "tools_entry": { "purchase_percent": 60 },
-        "tools_farming": { "purchase_percent": 60 },
-        "electronics": { "purchase_percent": 15 },
-        "scrap_electronics": { "purchase_percent": 15 },
-        "bionics": { "purchase_percent": 0 },
-        "artifacts": { "purchase_percent": 0 },
-        "mutagen": { "purchase_percent": 0 },
-        "guns": { "purchase_percent": 0 },
-        "ammo": { "purchase_percent": 0 },
-        "magazines": { "purchase_percent": 0 },
-        "mods": { "purchase_percent": 0 },
-        "food": { "purchase_percent": 0 },
-        "cooking_ingredients": { "purchase_percent": 0 },
-        "drugs": { "purchase_percent": 0 }
-      },
-      "items": {
-        "scrap": { "retail_percent": 600 },
-        "solder_wire": { "retail_percent": 500, "purchase_percent": 60 },
-        "duct_tape": { "purchase_percent": 60 },
-        "superglue": { "retail_percent": 100, "purchase_percent": 60 },
-        "rope_6": { "retail_percent": 800, "purchase_percent": 60 },
-        "screwdriver": { "retail_percent": 1000 },
-        "wrench": { "retail_percent": 650 },
-        "shovel": { "retail_percent": 500 },
-        "crowbar": { "retail_percent": 250 },
-        "ax": { "retail_percent": 340 },
-        "machete": { "retail_percent": 175 },
-        "small_repairkit": { "retail_percent": 500 },
-        "misc_repairkit": { "retail_percent": 750 },
-        "hand_pump": { "retail_percent": 500 },
-        "welder": { "retail_percent": 280 },
-        "jack": { "retail_percent": 240 },
-        "generator_7500w": { "retail_percent": 175 },
-        "helmet_larmor": { "purchase_percent": 15 },
-        "boots_larmor": { "purchase_percent": 15 },
-        "gauntlets_larmor": { "purchase_percent": 15 },
-        "seed_wheat": { "retail_percent": 210 },
-        "seed_beans": { "retail_percent": 210 },
-        "dry_beans": { "retail_percent": 210 },
-        "flour": { "retail_percent": 210 }
-      }
-    },
     "skills": [
       {
         "skill": "ALL",
@@ -82,13 +32,14 @@
       { "skill": "electronics", "bonus": { "rng": [ 0, 2 ] } },
       { "skill": "speech", "bonus": { "rng": [ 3, 5 ] } },
       { "skill": "barter", "bonus": { "rng": [ 3, 5 ] } }
-    ]
+    ],
+    "merchant": "merchant_evac_shopkeep"
   },
   {
     "type": "npc_class",
     "id": "NC_EVAC_SHOPKEEP_TACOMA",
     "copy-from": "NC_EVAC_SHOPKEEP",
-    "shopkeeper_item_group": "owen_hardware_with_tacoma_stock"
+    "merchant": "merchant_evac_shopkeep_tacoma"
   },
   {
     "type": "item_group",
@@ -745,5 +696,113 @@
       },
       { "text": "I'd like to ask about something else.", "topic": "TALK_NONE" }
     ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_evac_shopkeep",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "NC_EVAC_SHOPKEEP_misc" } ],
+    "pricing": {
+      "categories": {
+        "scrap_wood": { "purchase_percent": 60 },
+        "scrap_metal": { "purchase_percent": 60 },
+        "spare_parts": { "purchase_percent": 60 },
+        "tools_workshop": { "purchase_percent": 60 },
+        "tools_entry": { "purchase_percent": 60 },
+        "tools_farming": { "purchase_percent": 60 },
+        "electronics": { "purchase_percent": 15 },
+        "scrap_electronics": { "purchase_percent": 15 },
+        "bionics": { "purchase_percent": 0 },
+        "artifacts": { "purchase_percent": 0 },
+        "mutagen": { "purchase_percent": 0 },
+        "guns": { "purchase_percent": 0 },
+        "ammo": { "purchase_percent": 0 },
+        "magazines": { "purchase_percent": 0 },
+        "mods": { "purchase_percent": 0 },
+        "food": { "purchase_percent": 0 },
+        "cooking_ingredients": { "purchase_percent": 0 },
+        "drugs": { "purchase_percent": 0 }
+      },
+      "items": {
+        "scrap": { "retail_percent": 600 },
+        "solder_wire": { "retail_percent": 500, "purchase_percent": 60 },
+        "duct_tape": { "purchase_percent": 60 },
+        "superglue": { "retail_percent": 100, "purchase_percent": 60 },
+        "rope_6": { "retail_percent": 800, "purchase_percent": 60 },
+        "screwdriver": { "retail_percent": 1000 },
+        "wrench": { "retail_percent": 650 },
+        "shovel": { "retail_percent": 500 },
+        "crowbar": { "retail_percent": 250 },
+        "ax": { "retail_percent": 340 },
+        "machete": { "retail_percent": 175 },
+        "small_repairkit": { "retail_percent": 500 },
+        "misc_repairkit": { "retail_percent": 750 },
+        "hand_pump": { "retail_percent": 500 },
+        "welder": { "retail_percent": 280 },
+        "jack": { "retail_percent": 240 },
+        "generator_7500w": { "retail_percent": 175 },
+        "helmet_larmor": { "purchase_percent": 15 },
+        "boots_larmor": { "purchase_percent": 15 },
+        "gauntlets_larmor": { "purchase_percent": 15 },
+        "seed_wheat": { "retail_percent": 210 },
+        "seed_beans": { "retail_percent": 210 },
+        "dry_beans": { "retail_percent": 210 },
+        "flour": { "retail_percent": 210 }
+      }
+    }
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_evac_shopkeep_tacoma",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "owen_hardware_with_tacoma_stock" } ],
+    "pricing": {
+      "categories": {
+        "scrap_wood": { "purchase_percent": 60 },
+        "scrap_metal": { "purchase_percent": 60 },
+        "spare_parts": { "purchase_percent": 60 },
+        "tools_workshop": { "purchase_percent": 60 },
+        "tools_entry": { "purchase_percent": 60 },
+        "tools_farming": { "purchase_percent": 60 },
+        "electronics": { "purchase_percent": 15 },
+        "scrap_electronics": { "purchase_percent": 15 },
+        "bionics": { "purchase_percent": 0 },
+        "artifacts": { "purchase_percent": 0 },
+        "mutagen": { "purchase_percent": 0 },
+        "guns": { "purchase_percent": 0 },
+        "ammo": { "purchase_percent": 0 },
+        "magazines": { "purchase_percent": 0 },
+        "mods": { "purchase_percent": 0 },
+        "food": { "purchase_percent": 0 },
+        "cooking_ingredients": { "purchase_percent": 0 },
+        "drugs": { "purchase_percent": 0 }
+      },
+      "items": {
+        "scrap": { "retail_percent": 600 },
+        "solder_wire": { "retail_percent": 500, "purchase_percent": 60 },
+        "duct_tape": { "purchase_percent": 60 },
+        "superglue": { "retail_percent": 100, "purchase_percent": 60 },
+        "rope_6": { "retail_percent": 800, "purchase_percent": 60 },
+        "screwdriver": { "retail_percent": 1000 },
+        "wrench": { "retail_percent": 650 },
+        "shovel": { "retail_percent": 500 },
+        "crowbar": { "retail_percent": 250 },
+        "ax": { "retail_percent": 340 },
+        "machete": { "retail_percent": 175 },
+        "small_repairkit": { "retail_percent": 500 },
+        "misc_repairkit": { "retail_percent": 750 },
+        "hand_pump": { "retail_percent": 500 },
+        "welder": { "retail_percent": 280 },
+        "jack": { "retail_percent": 240 },
+        "generator_7500w": { "retail_percent": 175 },
+        "helmet_larmor": { "purchase_percent": 15 },
+        "boots_larmor": { "purchase_percent": 15 },
+        "gauntlets_larmor": { "purchase_percent": 15 },
+        "seed_wheat": { "retail_percent": 210 },
+        "seed_beans": { "retail_percent": 210 },
+        "dry_beans": { "retail_percent": 210 },
+        "flour": { "retail_percent": 210 }
+      }
+    }
   }
 ]

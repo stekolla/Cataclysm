@@ -2019,15 +2019,9 @@ void parse_tags(
             tmp->charges = u.charges_of(item_type);
             phrase.replace(fa, l, format_money(tmp->price(true)));
         } else if (tag == "<interval>") {
-            npc* guy = const_cast<npc*>(me.as_npc()); // remove const-ness from pointer
-            time_duration const restock_remaining = guy->restock - calendar::turn;
-            // reset if the restock rate is higher than the possible max, or null (setting has
-            // changed or not oponed shop yet)
-            if (restock_remaining < -1_seconds
-                || restock_remaining > 3_days * get_option<float>("RESTOCK_DELAY_MULT")) {
-                guy->restock = calendar::turn + 3_days * get_option<float>("RESTOCK_DELAY_MULT");
+            if (const auto* guy = me.as_npc()) {
+                phrase.replace(fa, l, guy->get_restock_interval());
             }
-            phrase.replace(fa, l, guy->get_restock_interval());
         } else if (!tag.empty()) {
             debugmsg("Bad tag.  '%s' (%d - %d)", tag.c_str(), fa, fb);
             phrase.replace(fa, fb - fa + 1, "????");

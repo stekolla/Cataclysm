@@ -9,7 +9,8 @@
     "attitude": 0,
     "mission": 7,
     "chat": "TALK_HUB_ISABEL_TORRES",
-    "faction": "robofac"
+    "faction": "robofac",
+    "merchant": "merchant_hub_energy_merchant"
   },
   {
     "type": "talk_topic",

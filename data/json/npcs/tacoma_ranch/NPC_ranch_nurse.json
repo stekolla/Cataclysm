@@ -19,38 +19,13 @@
     "name": "Clinic Nurse",
     "job_description": "I look after Tacoma's patients.",
     "common": false,
-    "shopkeeper_item_group": "tacoma_clinic_nurse_sell",
-    "trade_pricing": {
-      "curated_stock": true,
-      "retail_percent": 140,
-      "purchase_percent": 40,
-      "categories": {
-        "guns": { "purchase_percent": 0 },
-        "ammo": { "purchase_percent": 0 },
-        "bionics": { "purchase_percent": 0 },
-        "mutagen": { "purchase_percent": 0 }
-      },
-      "items": {
-        "bandages": { "purchase_percent": 60 },
-        "aspirin": { "purchase_percent": 60 },
-        "disinfectant": { "purchase_percent": 60 },
-        "medical_gauze": { "purchase_percent": 60 },
-        "medical_tape": { "purchase_percent": 60 },
-        "vitamins": { "purchase_percent": 60 },
-        "1st_aid": { "purchase_percent": 60 },
-        "1st_aid_ifak": { "purchase_percent": 60 },
-        "1st_aid_deluxe": { "purchase_percent": 60 },
-        "saline": { "purchase_percent": 60 },
-        "quikclot": { "purchase_percent": 60 },
-        "syringe": { "purchase_percent": 60 }
-      }
-    }
+    "merchant": "merchant_tacoma_clinic_nurse"
   },
   {
     "type": "npc_class",
     "id": "NC_TACOMA_CLINIC_NURSE_EXPANDED",
     "copy-from": "NC_TACOMA_CLINIC_NURSE",
-    "shopkeeper_item_group": "tacoma_clinic_nurse_sell_expanded"
+    "merchant": "merchant_tacoma_clinic_nurse_expanded"
   },
   {
     "type": "item_group",
@@ -171,6 +146,66 @@
     "end": {
       "effect": [ { "u_sell_item": "anesthetic_kit" }, { "u_buy_item": "FMCNote", "count": 24 } ],
       "update_mapgen": [ { "om_terrain": "ranch_camp_50", "mapgen_update_id": "tacoma_recruit_physician" } ]
+    }
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_tacoma_clinic_nurse",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "tacoma_clinic_nurse_sell" } ],
+    "pricing": {
+      "retail_percent": 140,
+      "purchase_percent": 40,
+      "categories": {
+        "guns": { "purchase_percent": 0 },
+        "ammo": { "purchase_percent": 0 },
+        "bionics": { "purchase_percent": 0 },
+        "mutagen": { "purchase_percent": 0 }
+      },
+      "items": {
+        "bandages": { "purchase_percent": 60 },
+        "aspirin": { "purchase_percent": 60 },
+        "disinfectant": { "purchase_percent": 60 },
+        "medical_gauze": { "purchase_percent": 60 },
+        "medical_tape": { "purchase_percent": 60 },
+        "vitamins": { "purchase_percent": 60 },
+        "1st_aid": { "purchase_percent": 60 },
+        "1st_aid_ifak": { "purchase_percent": 60 },
+        "1st_aid_deluxe": { "purchase_percent": 60 },
+        "saline": { "purchase_percent": 60 },
+        "quikclot": { "purchase_percent": 60 },
+        "syringe": { "purchase_percent": 60 }
+      }
+    }
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_tacoma_clinic_nurse_expanded",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "tacoma_clinic_nurse_sell_expanded" } ],
+    "pricing": {
+      "retail_percent": 140,
+      "purchase_percent": 40,
+      "categories": {
+        "guns": { "purchase_percent": 0 },
+        "ammo": { "purchase_percent": 0 },
+        "bionics": { "purchase_percent": 0 },
+        "mutagen": { "purchase_percent": 0 }
+      },
+      "items": {
+        "bandages": { "purchase_percent": 60 },
+        "aspirin": { "purchase_percent": 60 },
+        "disinfectant": { "purchase_percent": 60 },
+        "medical_gauze": { "purchase_percent": 60 },
+        "medical_tape": { "purchase_percent": 60 },
+        "vitamins": { "purchase_percent": 60 },
+        "1st_aid": { "purchase_percent": 60 },
+        "1st_aid_ifak": { "purchase_percent": 60 },
+        "1st_aid_deluxe": { "purchase_percent": 60 },
+        "saline": { "purchase_percent": 60 },
+        "quikclot": { "purchase_percent": 60 },
+        "syringe": { "purchase_percent": 60 }
+      }
     }
   }
 ]

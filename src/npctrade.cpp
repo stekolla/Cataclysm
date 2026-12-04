@@ -4,11 +4,10 @@
 #include "faction.h"
 #include "item.h"
 #include "item_category.h"
-#include "item_group.h"
 #include "itype.h"
 #include "map/map_selector.h"
 #include "npc.h"
-#include "npc_class.h"
+#include "npc/merchant.h"
 #include "player.h"
 #include "skill.h"
 #include "string_utils.h"
@@ -31,8 +30,6 @@ static const flag_id json_flag_NO_UNWIELD("NO_UNWIELD");
 namespace {
 
 const auto bomb_flag = flag_id("BOMB");
-const auto hub_coin = itype_id("RobofacCoin");
-const auto merch = itype_id("FMCNote");
 
 auto merchandise_type(const item& it) -> const item& {
     const auto& contents = it.contents.all_items_top();
@@ -41,23 +38,6 @@ auto merchandise_type(const item& it) -> const item& {
         return *contents.front();
     }
     return it;
-}
-
-auto stock_allows(const std::set<const itype*>& stock, const item& it) -> bool {
-    const auto& merchandise = merchandise_type(it);
-    if (!stock.contains(merchandise.type)) { return false; }
-    return !merchandise.is_container()
-        || std::ranges::all_of(merchandise.contents.all_items_top(), [&](const auto* inside) {
-               return stock_allows(stock, *inside);
-           });
-}
-
-auto curated_stock(const npc& trader) -> std::set<const itype*> {
-    auto stock = std::set<const itype*>{};
-    for (const auto& group : trader.myclass->shopkeeper_stock_for(get_avatar())) {
-        stock.merge(item_group::every_possible_item_from(group));
-    }
-    return stock;
 }
 
 auto merchant_percent(const merchant_pricing& profile, const item& it, bool npc_sells) -> int {
@@ -76,67 +56,124 @@ auto merchant_percent(const merchant_pricing& profile, const item& it, bool npc_
 }
 
 auto commercial_quote(
-    const merchant_pricing& profile, const std::set<const itype*>& stock, const item& it,
-    bool npc_sells) -> std::optional<float> {
-    if (it.made_of(LIQUID) || it.is_dangerous()
-        || it.has_item_with([](const auto& candidate) { return candidate.has_flag(bomb_flag); })) {
+    const merchant_definition& def, const itype_id& currency, const item& it, bool npc_sells,
+    double adjust) -> std::optional<float> {
+    if (it.made_of(LIQUID) || it.is_dangerous() || it.has_item_with([&](const auto& part) {
+            return (!npc_sells && part.has_flag(bomb_flag))
+                || (part.typeId() != currency
+                    && std::ranges::find(def.refused_currencies, part.typeId())
+                           != def.refused_currencies.end());
+        })) {
         return std::nullopt;
     }
-    if (npc_sells
-            ? profile.curated_stock && !stock_allows(stock, it)
-            : it.has_item_with([&](const auto& candidate) {
-                  return merchant_percent(profile, candidate, false) == 0;
-              })) {
-        return std::nullopt;
+    if (it.typeId() == currency) {
+        const auto stack_size = it.count_by_charges() ? std::max(it.type->stack_size, 1) : 1;
+        const auto face =
+            static_cast<float>(units::to_cent(it.type->price_post)) * it.count() / stack_size;
+        return face > 0 ? std::optional{face} : std::nullopt;
     }
     const auto reference = it.price(true);
     if (reference <= 0) { return std::nullopt; }
-    return reference * (merchant_percent(profile, it, npc_sells) / 100.0f);
+    if (it.has_item_with([&](const auto& part) {
+            return (!npc_sells && merchant_percent(def.pricing, part, false) == 0)
+                || part.typeId() == currency;
+        })) {
+        return std::nullopt;
+    }
+    return reference * (merchant_percent(def.pricing, it, npc_sells) / 100.0f)
+         * std::min(adjust, 1.2);
+}
+
+auto valid_selection(
+    const std::vector<item_pricing>& offers, const Character& owner, bool npc_gives,
+    const npc* merchant, std::set<const item*>& seen) -> bool {
+    const auto stock = merchant && npc_gives ? merchant->commercial_items() : std::vector<item*>{};
+    const auto available = [&](const auto* it) {
+        return it && seen.insert(it).second
+            && (merchant && npc_gives
+                    ? std::ranges::find(stock, it) != stock.end()
+                    : it->has_position() && it->is_owned_by(owner));
+    };
+    for (const auto& offer : offers) {
+        if (!offer.selected) { continue; }
+        if (offer.charges > 0) {
+            const auto charges = npc_gives ? offer.u_charges : offer.npc_charges;
+            if (offer.locs.size() != 1 || !available(offer.locs.front()) || charges <= 0
+                || charges > offer.locs.front()->charges) {
+                return false;
+            }
+        } else {
+            const auto count = npc_gives ? offer.u_has : offer.npc_has;
+            if (count <= 0 || static_cast<size_t>(count) > offer.locs.size()
+                || !std::ranges::all_of(offer.locs | std::views::take(count), available)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+auto take_trade_items(
+    const std::vector<item_pricing>& offers, bool npc_gives, npc* commercial_seller)
+    -> std::vector<detached_ptr<item>> {
+    auto items = std::vector<detached_ptr<item>>{};
+    const auto take = [&](item& it, int charges) {
+        if (commercial_seller) {
+            items.push_back(commercial_seller->remove_commercial_item(it, charges));
+        } else {
+            items.push_back(charges > 0 ? it.split(charges) : it.detach());
+        }
+    };
+    for (const auto& offer : offers) {
+        if (!offer.selected) { continue; }
+        if (offer.charges > 0) {
+            take(*offer.locs.front(), npc_gives ? offer.u_charges : offer.npc_charges);
+        } else {
+            const auto count = npc_gives ? offer.u_has : offer.npc_has;
+            for (auto* it : offer.locs | std::views::take(count)) { take(*it, 0); }
+        }
+    }
+    return items;
+}
+
+void receive_trade_items(
+    std::vector<detached_ptr<item>> items, Character& receiver, npc* merchant) {
+    if (merchant == &receiver) {
+        const auto currency = merchant->merchant_currency();
+        for (auto& it : items) {
+            if (it->typeId() == currency) {
+                it->set_owner(receiver);
+                merchant->receive_commercial_currency(std::move(it));
+            }
+        }
+        return;
+    }
+    for (auto& it : items) {
+        if (merchant) {
+            it->visit_items([&](item* part) {
+                part->set_owner(receiver);
+                return VisitResponse::NEXT;
+            });
+        } else {
+            it->set_owner(receiver);
+        }
+        receiver.i_add(std::move(it));
+    }
 }
 
 } // namespace
 
-auto npc_trading::shelf_stock_weight(const Character& who) -> units::mass {
-    const auto* trader = who.as_npc();
-    if (!trader || trader->is_player_ally() || !trader->myclass->has_curated_stock()) {
-        return 0_gram;
-    }
-
-    const auto stock = curated_stock(*trader);
-    const auto* fac = trader->get_faction();
-    auto weight = 0_gram;
-    for (const auto* stack : trader->inv_const_slice()) {
-        for (const auto* it : *stack) {
-            if (it->is_owned_by(*trader)
-                && ((fac && it->typeId() == fac->currency) || stock_allows(stock, *it))) {
-                weight += it->weight();
-            }
-        }
-    }
-    return weight;
-}
-
 void npc_trading::transfer_items(
-    std::vector<item_pricing>& stuff, Character&, Character& receiver, bool npc_gives) {
-    std::ranges::for_each(stuff, [&](auto& ip) {
-        if (!ip.selected) { return; }
-
-        auto& gift = *ip.locs.front();
-        const auto charges = npc_gives ? ip.u_charges : ip.npc_charges;
-
-        if (ip.charges) {
-            auto to_give = gift.split(charges);
-            to_give->set_owner(receiver);
-
-            receiver.i_add(std::move(to_give));
-        } else {
-            const auto count = npc_gives ? ip.u_has : ip.npc_has;
-            gift.set_owner(receiver);
-            std::ranges::for_each(std::views::take(ip.locs, count), [&](auto* it) {
-                receiver.i_add(it->detach());
-            });
-        }
-    });
+    std::vector<item_pricing>& stuff, Character& giver, Character& receiver, bool npc_gives) {
+    auto* trader = npc_gives ? giver.as_npc() : receiver.as_npc();
+    auto* merchant =
+        trader && trader->is_shopkeeper() && !trader->will_exchange_items_freely()
+            ? trader
+            : nullptr;
+    auto seen = std::set<const item*>{};
+    if (!valid_selection(stuff, giver, npc_gives, merchant, seen)) { return; }
+    receive_trade_items(
+        take_trade_items(stuff, npc_gives, npc_gives ? merchant : nullptr), receiver, merchant);
 }
 
 std::vector<item_pricing> npc_trading::init_selling(npc& np) {
@@ -198,72 +235,61 @@ std::vector<item_pricing> npc_trading::init_buying(
 
     double adjust = net_price_adjustment(buyer, seller);
 
-    const auto& profile = np.myclass->trade_pricing;
-    const auto commercial = profile && np.is_shopkeeper() && !np.will_exchange_items_freely();
-    const auto stock =
-        commercial && is_npc && np.myclass->has_curated_stock()
-            ? curated_stock(np)
-            : std::set<const itype*>{};
-    const auto excluded_currency = fac && fac->currency == hub_coin ? merch : hub_coin;
-    const auto check_item =
-        [fac, adjust, is_npc, commercial, excluded_currency, &profile, &stock, &np, &result,
-         &seller](const std::vector<item*>& locs, int count = 1) {
-            item* it_ptr = locs.front();
-            if (it_ptr == nullptr || it_ptr->is_null()) { return; }
-            item& it = *it_ptr;
+    const auto merchant = np.merchant_type();
+    const auto commercial = merchant.is_valid() && !np.will_exchange_items_freely();
+    const auto currency = commercial ? np.merchant_currency() : itype_id{};
+    const auto check_item = [&](const std::vector<item*>& locs, int count = 1) {
+        auto* it_ptr = locs.front();
+        if (!it_ptr || it_ptr->is_null()) { return; }
+        auto& it = *it_ptr;
+        if (!(commercial && is_npc) && !it.is_owned_by(seller)) { return; }
 
-            // Don't sell items we don't own.
-            if (!it.is_owned_by(seller)) { return; }
-
-            if (it.has_item_with([&](const item& part) {
-                    return part.typeId() == excluded_currency;
-                })) {
-                return;
-            }
-
-            if (commercial) {
-                if (fac && it.typeId() == fac->currency) {
-                    result.emplace_back(locs, it.price(true), count);
-                } else if (const auto quote = commercial_quote(*profile, stock, it, is_npc)) {
-                    result.emplace_back(locs, *quote, count);
-                    result.back().adjust_values(std::min(adjust, 1.2), fac);
+        if (commercial) {
+            if (const auto quote = commercial_quote(merchant.obj(), currency, it, is_npc, adjust)) {
+                if (is_npc && !it.count_by_charges()) {
+                    const auto stack = std::ranges::find_if(result, [&](const auto& offer) {
+                        return offer.price == *quote && it.stacks_with(*offer.locs.front());
+                    });
+                    if (stack != result.end()) {
+                        stack->locs.push_back(&it);
+                        ++stack->count;
+                        return;
+                    }
                 }
-                return;
+                result.emplace_back(locs, *quote, count);
+                result.back().face_value = it.typeId() == currency;
             }
+            return;
+        }
 
-            const int market_price = it.price(true);
-            int val = np.value(it, market_price);
-            if ((is_npc && np.wants_to_sell(it, val, market_price))
-                || np.wants_to_buy(it, val, market_price)) {
-                result.emplace_back(locs, val, count);
-                result.back().adjust_values(adjust, fac);
+        const auto market_price = it.price(true);
+        const auto val = np.value(it, market_price);
+        if ((is_npc && np.wants_to_sell(it, val, market_price))
+            || np.wants_to_buy(it, val, market_price)) {
+            result.emplace_back(locs, val, count);
+            result.back().adjust_values(adjust, fac);
+        }
+    };
+
+    if (commercial && is_npc) {
+        for (auto* it : np.commercial_items()) { check_item({it}); }
+    } else {
+        const auto slice = seller.inv_const_slice();
+        for (const auto* stack : slice) { check_item(*stack, stack->size()); }
+
+        if (!seller.primary_weapon().has_flag(json_flag_NO_UNWIELD)) {
+            check_item({&seller.primary_weapon()});
+        }
+
+        if (commercial) {
+            for (auto& cursor : map_selector(seller.bub_pos(), PICKUP_RANGE)) {
+                buy_helper(cursor, [&](item* node, int count) { check_item({node}, count); });
             }
-        };
-
-    const_invslice slice = seller.inv_const_slice();
-    std::ranges::for_each(slice, [&](const auto& i) { check_item(*i, i->size()); });
-
-    if (!seller.primary_weapon().has_flag(json_flag_NO_UNWIELD)) {
-        check_item({&seller.primary_weapon()}, 1);
+        }
+        for (auto& cursor : vehicle_selector(seller.bub_pos(), 1)) {
+            buy_helper(cursor, [&](item* node, int count) { check_item({node}, count); });
+        }
     }
-
-    // nearby items owned by the NPC will only show up in
-    // the trade window if the NPC is also a shopkeeper
-    if (np.is_shopkeeper()) {
-        std::ranges::for_each(map_selector(seller.bub_pos(), PICKUP_RANGE), [&](auto& cursor) {
-            cursor.visit_items([&check_item](item* node) {
-                check_item({node}, 1);
-                return VisitResponse::SKIP;
-            });
-        });
-    }
-
-    std::ranges::for_each(vehicle_selector(seller.bub_pos(), 1), [&](auto& cursor) {
-        cursor.visit_items([&check_item](item* node) {
-            check_item({node}, 1);
-            return VisitResponse::SKIP;
-        });
-    });
 
     const auto cmp = [](const item_pricing& a, const item_pricing& b) {
         // Sort items by category first, then name.
@@ -282,7 +308,7 @@ void item_pricing::set_values(int ip_count) {
     is_container = i_p->is_container() || i_p->is_ammo_container();
     vol = i_p->volume();
     weight = i_p->weight();
-    if (is_container || i_p->count() == 1) {
+    if (is_container || i_p->count() <= 1) {
         count = ip_count;
     } else {
         charges = i_p->count();
@@ -299,6 +325,7 @@ void item_pricing::adjust_values(const double adjust, const faction* fac) {
 }
 
 auto npc_trading::setup_trade_state(trade_state& state, int cost, npc& np) -> void {
+    np.shop_restock();
     // Populate the list of what the NPC is willing to buy, and the prices they pay
     // Note that the NPC's barter skill is factored into these prices.
     // TODO: Recalc item values every time a new item is selected
@@ -314,7 +341,7 @@ auto npc_trading::setup_trade_state(trade_state& state, int cost, npc& np) -> vo
 }
 
 auto npc_trading::npc_will_accept_trade(const trade_state& state, const npc& np) -> bool {
-    return np.will_exchange_items_freely() || state.your_balance + np.max_credit_extended() > 0;
+    return np.will_exchange_items_freely() || state.your_balance + np.max_credit_extended() >= 0;
 }
 
 auto npc_trading::calc_npc_owes_you(const trade_state& state, const npc& np) -> int {
@@ -348,13 +375,6 @@ auto npc_trading::trade(npc& np, int cost, const std::string& deal) -> bool {
 }
 
 auto npc_trading::trade(npc& np, const trade_request& request) -> bool {
-    // Only allow actual shopkeepers to refresh their inventory like this
-    if (np.is_shopkeeper()) { np.shop_restock(); }
-    // np.drop_items( np.weight_carried() - np.weight_capacity(),
-    //                np.volume_carried() - np.volume_capacity() );
-    //  skip drop invalid inventory for merchants to avoid item dump on floor
-    np.drop_invalid_inventory();
-
     auto state = trade_state{};
     npc_trading::setup_trade_state(state, request.cost, np);
     if (request.reserved) {
@@ -369,18 +389,24 @@ auto npc_trading::trade(npc& np, const trade_request& request) -> bool {
     }
     auto trade_win = trading_window(state);
 
-    const auto traded = trade_win.perform_trade(np, request.title);
-    if (traded) {
-        auto practice = 0;
+    return trade_win.perform_trade(np, request.title) && commit_trade(state, np);
+}
 
-        npc_trading::transfer_items(state.yours, get_avatar(), np, false);
-        npc_trading::transfer_items(state.theirs, np, get_avatar(), true);
-
-        // NPCs will remember debts, to the limit that they'll extend credit or previous debts
-        if (!np.will_exchange_items_freely()) {
-            npc_trading::update_npc_owed(state, np);
-            get_avatar().practice(skill_barter, practice / 10000);
-        }
+auto npc_trading::commit_trade(trade_state& state, npc& np) -> bool {
+    auto& customer = get_avatar();
+    auto* merchant = np.is_shopkeeper() && !np.will_exchange_items_freely() ? &np : nullptr;
+    auto seen = std::set<const item*>{};
+    if (!npc_will_accept_trade(state, np)
+        || !valid_selection(state.yours, customer, false, merchant, seen)
+        || !valid_selection(state.theirs, np, true, merchant, seen)) {
+        return false;
     }
-    return traded;
+
+    // Detach both sides before inventory stacking and pickup effects run.
+    auto from_customer = take_trade_items(state.yours, false, nullptr);
+    auto from_trader = take_trade_items(state.theirs, true, merchant);
+    receive_trade_items(std::move(from_customer), np, merchant);
+    receive_trade_items(std::move(from_trader), customer, merchant);
+    if (!np.will_exchange_items_freely()) { update_npc_owed(state, np); }
+    return true;
 }

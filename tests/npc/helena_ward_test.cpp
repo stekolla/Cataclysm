@@ -2,6 +2,7 @@
 #include "../../src/overmap/overmapbuffer.h"
 #include "../catch/catch.hpp"
 #include "../dialogue_test_helpers.h"
+#include "../merchant_helpers.h"
 #include "../options_helpers.h"
 #include "../player_helpers.h"
 #include "../state_helpers.h"
@@ -17,6 +18,7 @@
 #include "mapgen/mapgen_constructor.h"
 #include "mission.h"
 #include "npc.h"
+#include "npc/merchant.h"
 #include "npc_class.h"
 #include "npctalk.h"
 
@@ -37,8 +39,8 @@ TEST_CASE("helena_ward_cybernetics_gates", "[data][dialogue][hub_01]") {
     auto ward = npc();
     const auto& ward_template = string_id<npc_template>("hub_researcher_ward").obj();
     const auto& stein_template = string_id<npc_template>("hub_rebecca_stein").obj();
-    const auto& job_class = stein_template.guy->myclass.obj();
-    CHECK_FALSE(ward_template.guy->myclass->has_shopkeeper_stock());
+    const auto& shop = stein_template.guy->merchant_type().obj();
+    CHECK_FALSE(ward_template.guy->is_shopkeeper());
     auto conversation = dialogue();
     conversation.alpha = &player;
     conversation.beta = &ward;
@@ -56,9 +58,20 @@ TEST_CASE("helena_ward_cybernetics_gates", "[data][dialogue][hub_01]") {
         player.on_mission_assignment(job);
         player.on_mission_finished(job);
     };
+    const auto eligible_count = [&] {
+        return std::ranges::count_if(shop.unlocks, [&](const auto& unlock) {
+            return unlock.eligible(player);
+        });
+    };
     const auto stocks = [&](const itype_id& id) {
-        return std::ranges::any_of(job_class.shopkeeper_stock_for(player), [&](const auto& group) {
-            return item_group::every_possible_item_from(group).contains(&id.obj());
+        return std::ranges::any_of(shop.unlocks, [&](const auto& unlock) {
+            return unlock.eligible(player)
+                && std::ranges::any_of(unlock.stock.regular, [&](const auto& entry) {
+                       return entry.item == id
+                           || (!entry.group.is_empty()
+                               && item_group::every_possible_item_from(entry.group)
+                                      .contains(&id.obj()));
+                   });
         });
     };
     const auto root = std::string("TALK_HUB_WARD");
@@ -70,7 +83,7 @@ TEST_CASE("helena_ward_cybernetics_gates", "[data][dialogue][hub_01]") {
     CHECK_FALSE(offers(merchant_root, "TALK_HUB_STEIN_STOCK"));
     CHECK(offers(research, root + "_SURGERY_OFFER"));
     CHECK_FALSE(offers(research, root + "_ADVANCED_OFFER"));
-    CHECK(job_class.shopkeeper_stock_for(player).empty());
+    CHECK(eligible_count() == 0);
     complete(prefix + "SURGERY");
     CHECK(offers(root, root + "_SURGERY"));
     CHECK(offers(merchant_root, "TALK_HUB_STEIN_STOCK"));
@@ -119,7 +132,7 @@ TEST_CASE("helena_ward_cybernetics_gates", "[data][dialogue][hub_01]") {
     complete(prefix + hybrid.name);
     CHECK_FALSE(offers(research, offer));
     CHECK(stocks(hybrid.module));
-    CHECK(job_class.shopkeeper_stock_for(player).size() == (hybrid.experimental ? 4 : 3));
+    CHECK(eligible_count() == (hybrid.experimental ? 4 : 3));
 }
 
 /// Accept recovery jobs through Ward's dialogue, retrieve each placed object, and turn it in
@@ -290,7 +303,7 @@ TEST_CASE("helena_ward_recovery_and_rewards", "[integration][mission][hub_01]") 
             CHECK_FALSE(player.has_bionic(entry.reward->bionic->id));
             calendar::turn += 4_days;
             stein.shop_restock();
-            CHECK(stein.amount_of(entry.reward) == 1);
+            CHECK(commercial_count(stein, entry.reward) == 1);
         }
     }
 }

@@ -71,6 +71,7 @@
 #include "mutation.h"
 #include "mutation_data.h"
 #include "npc.h"
+#include "npc/merchant.h"
 #include "npc_class.h"
 #include "overlay_ordering.h"
 #include "overmap/omdata.h"
@@ -460,6 +461,7 @@ void DynamicDataLoader::initialize() {
 
     add("faction", &faction_template::load);
     add("npc", &npc_template::load);
+    add("merchant", &merchant_definition::load);
     add("npc_class", &npc_class::load_npc_class);
     add("talk_topic", &load_talk_topic);
     add("behavior", &behavior::load_behavior);
@@ -642,6 +644,7 @@ void DynamicDataLoader::unload_data() {
     mutation_branch::reset_all();
     mutation_category_trait::reset();
     mutations_category.clear();
+    merchant_definition::reset();
     npc_class::reset_npc_classes();
     npc_template::reset();
     overmap_connections::reset();
@@ -838,6 +841,7 @@ void DynamicDataLoader::check_consistency(loading_ui& ui) {
         {_("Mission types"), &mission_type::check_consistency},
         {_("Item actions"), []() { item_action_generator::generator().check_consistency(); }},
         {_("Harvest lists"), &harvest_list::check_consistency},
+        {_("Merchants"), &merchant_definition::check_consistency},
         {_("NPC templates"), &npc_template::check_consistency},
         {_("Body parts"), &body_part_type::check_consistency},
         {_("Anatomies"), &anatomy::check_consistency},

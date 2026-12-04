@@ -133,6 +133,9 @@ using morale_type = string_id<morale_type_data>;
 struct mtype;
 using mtype_id = string_id<mtype>;
 
+class merchant_definition;
+using merchant_id = string_id<merchant_definition>;
+
 class npc_class;
 using npc_class_id = string_id<npc_class>;
 

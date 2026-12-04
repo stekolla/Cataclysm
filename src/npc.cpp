@@ -51,6 +51,7 @@
 #include "morale_types.h"
 #include "mtype.h"
 #include "mutation.h"
+#include "npc/merchant.h"
 #include "npc_attitude_message.h"
 #include "npc_class.h"
 #include "options.h"
@@ -251,6 +252,7 @@ void npc_template::load(const JsonObject& jsobj) {
         guy.myclass = npc_class_id(jsobj.get_string("class"));
     }
 
+    jsobj.read("merchant", guy.merchant_override);
     guy.set_attitude(static_cast<npc_attitude>(jsobj.get_int("attitude")));
     guy.mission = static_cast<npc_mission>(jsobj.get_int("mission"));
     guy.chatbin.first_topic = jsobj.get_string("chat");
@@ -270,6 +272,10 @@ void npc_template::check_consistency() {
     for (const auto& e : npc_templates) {
         const auto& guy = e.second.guy;
         if (!guy->myclass.is_valid()) { debugmsg("Invalid NPC class %s", guy->myclass.c_str()); }
+        if (!guy->merchant_override.is_empty() && !guy->merchant_override.is_valid()) {
+            debugmsg("Invalid merchant %s for NPC %s", guy->merchant_override.c_str(),
+                     e.first.c_str());
+        }
     }
 }
 
@@ -309,17 +315,7 @@ void npc::load_npc_template(const string_id<npc_template>& ident) {
     set_fac(fac_id);
     attitude = tguy.attitude;
     mission = tguy.mission;
-    // If we're a shopkeeper force spawn of shopkeeper items here
-    if (is_shopkeeper()) {
-        const item_group_id& from = myclass->get_shopkeeper_items();
-        if (from != item_group_id("EMPTY_GROUP")) {
-            inv_clear();
-            for (detached_ptr<item>& it : item_group::items_from(from)) {
-                if (myclass->has_curated_stock()) { it->set_owner(*this); }
-                i_add(std::move(it));
-            }
-        }
-    }
+    merchant_override = tguy.merchant_override;
     chatbin.first_topic = tguy.chatbin.first_topic;
     for (const mission_type_id& miss_id : tguy.miss_ids) {
         add_new_mission(mission::reserve_new(miss_id, getID()));
@@ -329,6 +325,8 @@ void npc::load_npc_template(const string_id<npc_template>& ident) {
 npc::~npc() = default;
 
 void npc::randomize(const npc_class_id& type) {
+    merchant_override = merchant_id{};
+    commercial_stock.clear();
     if (!getID().is_valid()) { setID(g->assign_npc_id()); }
 
     remove_primary_weapon();
@@ -1573,9 +1571,7 @@ bool npc::wants_to_sell(const item& it) const {
 }
 
 bool npc::wants_to_sell(const item& /*it*/, int at_price, int market_price) const {
-    if (mission == NPC_MISSION_SHOPKEEP) { return true; }
-
-    if (is_player_ally()) { return true; }
+    if (is_player_ally() || mission == NPC_MISSION_SHOPKEEP) { return true; }
 
     // TODO: Base on inventory
     return at_price - market_price <= 50;
@@ -1629,100 +1625,107 @@ int npc::max_willing_to_owe() const {
                + personality.altruism * credit_altruism + op_of_u.anger * credit_anger);
 }
 
+auto npc::merchant_type() const -> merchant_id {
+    if (!merchant_override.is_empty()) { return merchant_override; }
+    return myclass.is_valid() ? myclass->merchant : merchant_id{};
+}
+
+auto npc::merchant_currency() const -> itype_id {
+    const auto id = merchant_type();
+    if (id.is_valid() && !id->currency.is_empty()) { return id->currency; }
+    const auto* fac = get_faction();
+    return fac ? fac->currency : itype_id{};
+}
+
 void npc::shop_restock() {
-    if ((restock != calendar::turn_zero) && (calendar::turn < restock)) { return; }
+    const auto id = merchant_type();
+    if (!id.is_valid() || will_exchange_items_freely()) { return; }
+    const auto& def = id.obj();
+    const auto due = !commercial_stock.contains("") || calendar::turn >= restock;
+    if (due) {
+        commercial_stock.clear();
+        commercial_stock[""] = def.stock.generate();
 
-    restock = calendar::turn + 3_days * get_option<float>("RESTOCK_DELAY_MULT");
-    if (is_player_ally()) { return; }
-
-    const auto groups = myclass->shopkeeper_stock_for(get_avatar());
-    if (groups.empty()) { return; }
-
-    units::volume total_space = volume_capacity();
-    if (is_shopkeeper()) { total_space = units::from_liter(5000); }
-
-    std::vector<detached_ptr<item>> ret;
-    int shop_value = 75000;
-    if (my_fac) {
-        shop_value = my_fac->wealth * 0.0075;
-        if (is_shopkeeper() && !my_fac->currency.is_empty()) {
-            item* my_currency = item::spawn_temporary(my_fac->currency);
-            if (!my_currency->is_null()) {
-                my_currency->set_owner(*this);
-                int my_amount = rng(5, 15) * shop_value / 100 / my_currency->price(true);
-                for (int lcv = 0; lcv < my_amount; lcv++) {
-                    ret.push_back(item::spawn(*my_currency));
+        const auto currency = merchant_currency();
+        if (!currency.is_empty() && currency.is_valid()) {
+            auto unit = item::spawn(currency, calendar::turn);
+            if (unit->count_by_charges()) { unit->charges = 1; }
+            const auto face_value = unit->price(true);
+            auto count = def.currency_count.value_or(0);
+            if (!def.currency_count && face_value > 0) {
+                if (const auto* fac = get_faction()) {
+                    const auto budget = static_cast<int>(fac->wealth * 0.0075);
+                    count = rng(5, 15) * budget / 100 / face_value;
                 }
             }
-        }
-    }
-
-    if (myclass->has_curated_stock()) {
-        for (const auto& group : groups) {
-            if (group == myclass->get_shopkeeper_items()) {
-                for (auto& it : item_group::items_from(group, calendar::turn)) {
-                    it->set_owner(*this);
-                    ret.push_back(std::move(it));
-                }
+            if (count > 0 && unit->count_by_charges()) {
+                unit->charges = count;
+                receive_commercial_currency(std::move(unit));
             } else {
-                for (const auto* type : item_group::every_possible_item_from(group)) {
-                    auto it = item::in_its_container(item::spawn(type->get_id(), calendar::turn));
-                    it->set_owner(*this);
-                    ret.push_back(std::move(it));
+                for (auto i = 0; i < count; ++i) {
+                    receive_commercial_currency(item::spawn(*unit));
                 }
             }
         }
-    } else {
-        const auto& from = groups.front();
-        auto count = 0;
-        auto last_item = false;
-        while (shop_value > 0 && total_space > 0_ml && !last_item) {
-            auto tmpit = item_group::item_from(from, calendar::turn);
-            if (!tmpit->is_null() && total_space >= tmpit->volume()) {
-                tmpit->set_owner(*this);
-                shop_value -= tmpit->price(true);
-                total_space -= tmpit->volume();
-                count += 1;
-                last_item = count > 10 && one_in(100);
-                ret.push_back(std::move(tmpit));
-            }
-        }
+        restock =
+            calendar::turn
+            + std::max(1_seconds, def.restock_interval * get_option<float>("RESTOCK_DELAY_MULT"));
     }
 
-    // we have items to restock with, so go ahead and pick up everything so we can clear out
-    // properly If we don't restock for some reason don't clear out inventory since we'd end up not
-    // having anything to trade
-    if (!ret.empty()) {
-        // Pick up nearby items as a free action since we'll be immediately deleting these items
-        auto old_moves = moves;
-        for (map_cursor& cursor : map_selector(bub_pos(), 0)) {
-            cursor.remove_top_items_with([this](detached_ptr<item>&& it) {
-                if (it->is_owned_by(*this)) {
-                    inv.add_item(std::move(it), false);
-                    return detached_ptr<item>();
-                } else {
-                    return std::move(it);
-                }
-            });
+    auto eligible = std::set<std::string>{};
+    for (const auto& unlock : def.unlocks) {
+        if (!unlock.eligible(get_avatar())) { continue; }
+        const auto key = "unlock:" + unlock.id;
+        eligible.insert(key);
+        if (!commercial_stock.contains(key)) {
+            commercial_stock.emplace(key, unlock.stock.generate());
         }
-        set_moves(old_moves);
-
-        // clear out inventory and add in restocked items
-        has_new_items = true;
-        inv.clear();
-        inv.add_items(ret, false);
     }
+    std::erase_if(commercial_stock, [&](const auto& entry) {
+        return entry.first.starts_with("unlock:") && !eligible.contains(entry.first);
+    });
+}
+
+auto npc::commercial_items() const -> std::vector<item*> {
+    auto result = std::vector<item*>{};
+    for (const auto& [source, stock] : commercial_stock) {
+        for (const auto& it : stock) { result.push_back(it.get()); }
+    }
+    return result;
+}
+
+auto npc::remove_commercial_item(item& it, int charges) -> detached_ptr<item> {
+    for (auto& [source, stock] : commercial_stock) {
+        const auto found = std::ranges::find_if(stock, [&](const auto& entry) {
+            return entry.get() == &it;
+        });
+        if (found == stock.end()) { continue; }
+        if (charges > 0 && charges < it.count()) { return it.split(charges); }
+        auto removed = std::move(*found);
+        stock.erase(found);
+        return removed;
+    }
+    return {};
+}
+
+void npc::receive_commercial_currency(detached_ptr<item>&& it) {
+    auto& stock = commercial_stock["currency"];
+    for (const auto& existing : stock) {
+        if (existing->merge_charges(std::move(it))) { return; }
+    }
+    stock.push_back(std::move(it));
 }
 
 std::string npc::get_restock_interval() const {
-    time_duration const restock_remaining = restock - calendar::turn;
-    std::string restock_rem = to_string(restock_remaining);
-    return restock_rem;
+    const auto id = merchant_type();
+    if (!id.is_valid()) { return to_string(0_seconds); }
+    return to_string(
+        commercial_stock.contains("")
+            ? std::max(0_seconds, restock - calendar::turn)
+            : id->restock_interval * get_option<float>("RESTOCK_DELAY_MULT"));
 }
 
-bool npc::is_shopkeeper() const {
-    return mission == NPC_MISSION_SHOPKEEP || myclass->has_shopkeeper_stock();
-}
+bool npc::is_shopkeeper() const { return merchant_type().is_valid(); }
 
 int npc::minimum_item_value() const {
     // TODO: Base on inventory

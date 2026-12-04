@@ -19,6 +19,7 @@ public:
 
     std::vector<item*> locs;
     float price;
+    bool face_value = false;
     // Whether this is selected for trading
     bool selected = false;
     bool is_container;
@@ -43,7 +44,7 @@ struct trade_state {
 };
 
 auto setup_trade_state(trade_state& state, int cost, npc& np) -> void;
-auto shelf_stock_weight(const Character& who) -> units::mass;
+auto commit_trade(trade_state& state, npc& np) -> bool;
 auto npc_will_accept_trade(const trade_state& state, const npc& np) -> bool;
 auto calc_npc_owes_you(const trade_state& state, const npc& np) -> int;
 auto update_npc_owed(const trade_state& state, npc& np) -> void;

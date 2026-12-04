@@ -18,35 +18,13 @@
     "name": "Tacoma Bartender",
     "job_description": "I run Tacoma's bar.",
     "common": false,
-    "shopkeeper_item_group": "tacoma_bartender_sell",
-    "trade_pricing": {
-      "curated_stock": true,
-      "retail_percent": 140,
-      "purchase_percent": 40,
-      "categories": {
-        "guns": { "purchase_percent": 0 },
-        "ammo": { "purchase_percent": 0 },
-        "bionics": { "purchase_percent": 0 },
-        "drugs": { "purchase_percent": 10 },
-        "clothing": { "purchase_percent": 10 }
-      },
-      "items": {
-        "hb_beer": { "purchase_percent": 60 },
-        "beer": { "purchase_percent": 60 },
-        "bum_wine": { "purchase_percent": 60 },
-        "fruit_wine": { "purchase_percent": 60 },
-        "rum": { "purchase_percent": 60 },
-        "whiskey": { "purchase_percent": 60 },
-        "brandy": { "purchase_percent": 60 },
-        "yeast": { "purchase_percent": 60 }
-      }
-    }
+    "merchant": "merchant_tacoma_bartender"
   },
   {
     "type": "npc_class",
     "id": "NC_TACOMA_BARTENDER_EXPANDED",
     "copy-from": "NC_TACOMA_BARTENDER",
-    "shopkeeper_item_group": "tacoma_bartender_sell_expanded"
+    "merchant": "merchant_tacoma_bartender_expanded"
   },
   {
     "type": "item_group",
@@ -177,5 +155,59 @@
       "no": "I'm still borrowing rinse water from the kitchen. Joan makes me carry the bucket back full of empties, says it's the only way she gets her jars back."
     },
     "responses": [ { "text": "What else have people been saying?", "topic": "TALK_TACOMA_ONE_MORE_NIGHT" } ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_tacoma_bartender",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "tacoma_bartender_sell" } ],
+    "pricing": {
+      "retail_percent": 140,
+      "purchase_percent": 40,
+      "categories": {
+        "guns": { "purchase_percent": 0 },
+        "ammo": { "purchase_percent": 0 },
+        "bionics": { "purchase_percent": 0 },
+        "drugs": { "purchase_percent": 10 },
+        "clothing": { "purchase_percent": 10 }
+      },
+      "items": {
+        "hb_beer": { "purchase_percent": 60 },
+        "beer": { "purchase_percent": 60 },
+        "bum_wine": { "purchase_percent": 60 },
+        "fruit_wine": { "purchase_percent": 60 },
+        "rum": { "purchase_percent": 60 },
+        "whiskey": { "purchase_percent": 60 },
+        "brandy": { "purchase_percent": 60 },
+        "yeast": { "purchase_percent": 60 }
+      }
+    }
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_tacoma_bartender_expanded",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "variable_stock": [ { "group": "tacoma_bartender_sell_expanded" } ],
+    "pricing": {
+      "retail_percent": 140,
+      "purchase_percent": 40,
+      "categories": {
+        "guns": { "purchase_percent": 0 },
+        "ammo": { "purchase_percent": 0 },
+        "bionics": { "purchase_percent": 0 },
+        "drugs": { "purchase_percent": 10 },
+        "clothing": { "purchase_percent": 10 }
+      },
+      "items": {
+        "hb_beer": { "purchase_percent": 60 },
+        "beer": { "purchase_percent": 60 },
+        "bum_wine": { "purchase_percent": 60 },
+        "fruit_wine": { "purchase_percent": 60 },
+        "rum": { "purchase_percent": 60 },
+        "whiskey": { "purchase_percent": 60 },
+        "brandy": { "purchase_percent": 60 },
+        "yeast": { "purchase_percent": 60 }
+      }
+    }
   }
 ]

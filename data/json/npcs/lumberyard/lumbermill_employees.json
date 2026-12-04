@@ -38,23 +38,7 @@
     "common": false,
     "traits": [ { "group": "NPC_starting_traits" }, { "group": "Appearance_demographics" } ],
     "weapon_override": "NC_LUMBERJACK_tools",
-    "shopkeeper_item_group": "lumbermill_shop_stock",
-    "trade_pricing": {
-      "curated_stock": true,
-      "purchase_percent": 0,
-      "items": {
-        "log": { "retail_percent": 1000, "purchase_percent": 50 },
-        "2x4": { "retail_percent": 100, "purchase_percent": 50 },
-        "wood_beam": { "retail_percent": 500, "purchase_percent": 50 },
-        "wood_panel": { "retail_percent": 1000, "purchase_percent": 50 },
-        "wood_sheet": { "retail_percent": 1000, "purchase_percent": 50 },
-        "nail": { "purchase_percent": 60 },
-        "mattress": { "purchase_percent": 60 },
-        "drivebelt": { "purchase_percent": 60 },
-        "drivebelt_makeshift": { "purchase_percent": 60 },
-        "FMCNote": { "purchase_percent": 80 }
-      }
-    }
+    "merchant": "merchant_lumbermill_shopkeep"
   },
   {
     "type": "item_group",
@@ -94,5 +78,26 @@
       { "item": "can_beans", "prob": 10 },
       { "item": "chainsaw_off", "prob": 10 }
     ]
+  },
+  {
+    "type": "merchant",
+    "id": "merchant_lumbermill_shopkeep",
+    "currency": { "refuse": [ "RobofacCoin" ] },
+    "regular_stock": [ { "group": "lumbermill_shop_stock" } ],
+    "pricing": {
+      "purchase_percent": 0,
+      "items": {
+        "log": { "retail_percent": 1000, "purchase_percent": 50 },
+        "2x4": { "retail_percent": 100, "purchase_percent": 50 },
+        "wood_beam": { "retail_percent": 500, "purchase_percent": 50 },
+        "wood_panel": { "retail_percent": 1000, "purchase_percent": 50 },
+        "wood_sheet": { "retail_percent": 1000, "purchase_percent": 50 },
+        "nail": { "purchase_percent": 60 },
+        "mattress": { "purchase_percent": 60 },
+        "drivebelt": { "purchase_percent": 60 },
+        "drivebelt_makeshift": { "purchase_percent": 60 },
+        "FMCNote": { "purchase_percent": 80 }
+      }
+    }
   }
 ]
