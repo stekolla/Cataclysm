@@ -123,13 +123,7 @@ jobs:
             wasm-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/Dockerfile') }}-
       - name: Build
         run: |
-          bash build-scripts/run-docker.sh bash -lc '
-            set -e
-            ccache --zero-stats
-            cmake --preset wasm-tiles
-            cmake --build --preset wasm-tiles
-            ccache --show-stats
-          '
+          bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-tiles
 
   fast-tests:
     needs: changes
@@ -148,8 +142,4 @@ jobs:
           restore-keys: |
             linux-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/Dockerfile') }}-
       - name: Run Linux unit tests
-        run: |
-          bash build-scripts/run-docker.sh ccache --zero-stats
-          ./test unit
-      - name: Report compiler cache statistics
-        run: bash build-scripts/run-docker.sh ccache --show-stats
+        run: ./test unit

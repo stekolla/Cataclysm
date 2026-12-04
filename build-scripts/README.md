@@ -160,3 +160,39 @@ If the helper reports a version mismatch, install the version from `formatter-ve
 ## Generated files
 
 When generated or downloaded files stop being tracked, check the ignore rules with `git status --ignored` or rerun the generator, then verify each CI and release consumer still receives the files it needs.
+
+## Measure build performance
+
+The preset wrapper reports configuration and build wall time, completed C++ actions, cumulative
+C++ action time, slow objects, executable links, asset packages, and invocation-local ccache hits
+and misses. Cumulative action time can exceed wall time because jobs overlap. A failed build
+reports partial results. The cache counts include C and C++ compiler calls, while the Ninja
+compilation count includes completed C++ objects only.
+
+Query compiler-recorded dependencies from an existing build without recompiling:
+
+```sh
+bash build-scripts/run-docker.sh python3 scripts/analyze-build-dependencies.py \
+    out/build/wasm-tiles --history
+bash build-scripts/run-docker.sh python3 scripts/analyze-build-dependencies.py \
+    out/build/wasm-tiles --header src/item.h --json
+```
+
+Incomplete Ninja records can undercount fan-out. The history ranking multiplies dependent
+objects by commits touching each header over the last 30 days by default. Weighted exposure
+uses the last recorded Ninja duration for each object, which can include cache hits. Headers in
+the same commit may invalidate overlapping objects. Use the dependent paths to investigate
+dependencies spanning subsystems.
+
+Use a clean, disposable checkout for the incremental build health check. The check edits and
+restores source and asset files. Run it with the same Docker resources, cache conditions, and
+preset when comparing revisions:
+
+```sh
+bash build-scripts/run-docker.sh python3 build-scripts/check-build-health.py \
+    --disposable-checkout --benchmark
+```
+
+Omit `--benchmark` for the no-op and asset-only checks. The full benchmark cleans generated
+outputs for its final warm-cache build. Use `--timestamp-only` to measure timestamp invalidation
+separately. The default C++ benchmark changes compiler input with a unique diagnostic.
