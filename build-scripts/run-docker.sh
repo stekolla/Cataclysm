@@ -40,7 +40,6 @@ cata_docker_args=(
     --env HOME=/tmp
     --env CATA_BUILD_JOBS
     --env CATA_LINK_JOBS
-    --env "CCACHE_MAXSIZE=${CCACHE_MAXSIZE:-8G}"
     --env CHROME_BIN=/usr/local/bin/cata-chromium
     # Forward interrupts to build subprocesses as well as their parent shell.
     --env TINI_KILL_PROCESS_GROUP=1
