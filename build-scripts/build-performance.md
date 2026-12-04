@@ -48,8 +48,9 @@ Each sample measures one compiler action with ccache bypassed.
 | Linux `string_test.cpp` |  1.410s |    1.313s |    1.195s |    1.092s |
 
 For Wasm `character.cpp`, the `-O0` object grew from 1.9 MB to 7.5 MB. Linux `-O2 -g0`
-reduced that object's size from 21 MB to 2.7 MB. The active presets retain the existing
-optimization levels pending whole-build and simulation comparisons.
+reduced that object's size from 21 MB to 2.7 MB. The Wasm presets retain their existing
+optimization levels. The Linux preset uses `-O2 -g0`. A representative test is pending
+the next rebuild needed for development.
 
 The Wasm control completed the wait benchmark through 3,600 simulated turns per scene.
 It measured 0.0731 ms per turn in the field, 0.0836 ms in town, 0.0438 ms at a fireplace, and

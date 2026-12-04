@@ -48,8 +48,21 @@ address and port. Use one Cataclysm tab per site to keep saves consistent.
 build in `out/docker-build/wasm-release/web`. Both use the same browser features and save
 location when served from the same address and port. Each profile has its own build directory.
 
-The development presets start with the existing optimization settings. To compare optimization
-levels, define separate configure and build presets in `CMakeUserPresets.json`. Give each
+### Optimization defaults
+
+| Build                               | C++ compilation | Wasm linking |
+| ----------------------------------- | --------------- | ------------ |
+| Wasm development and distribution   | `-O3`           | `-O1`        |
+| Linux test runner                   | `-O2 -g0`       |              |
+| Lua binding files on Wasm and Linux | `-O0 -g0`       |              |
+
+The existing `linux-tests` preset applies `-O2 -g0` to the Linux test runner. Run one
+representative test on the next Linux rebuild needed for development. See the
+[optimization samples](build-performance.md#optimization-samples) for the measurements.
+
+### Additional optimization comparisons
+
+To compare other optimization levels, define separate configure and build presets in `CMakeUserPresets.json`. Give each
 configure preset a unique name, inherit from `wasm-tiles` or `linux-tests`, and set the cache
 variables in the table.
 
@@ -91,7 +104,7 @@ CATA_BUILD_JOBS=4 CATA_LINK_JOBS=1 ./test unit
 
 By default the wrapper uses the container's CPU affinity and cgroup quota and budgets 1.5 GiB of
 memory per compiler job. Linking defaults to one job. Changing the limits regenerates Ninja's
-pools without changing compiler arguments. Unity builds are disabled.
+pools without changing compiler arguments.
 
 The build image uses ccache for compilation with compiler-content hashing. The host-backed
 cache persists at `out/docker-cache/ccache`. Set `CATA_DOCKER_CACHE_DIR` to the same host

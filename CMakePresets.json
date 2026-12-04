@@ -50,7 +50,8 @@
         "CATA_TESTS_ONLY": "ON",
         "TESTS": "ON",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "CATA_DEVELOPMENT_BUILD": "ON"
+        "CATA_DEVELOPMENT_BUILD": "ON",
+        "CATA_DEV_CXX_OPT": "2"
       }
     }
   ],
