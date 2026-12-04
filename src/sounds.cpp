@@ -17,9 +17,11 @@
 #include "item.h"
 #include "itype.h"
 #include "line.h"
+#include "map/level_cache.h"
 #include "map/map.h"
 #include "map/mapbuffer.h"
 #include "map/mapdata.h"
+#include "map/sound_cache.h"
 #include "map/submap.h"
 #include "map_iterator.h"
 #include "messages.h"
@@ -458,16 +460,16 @@ static short terrain_sound_attenuation(tripoint_abs_omt omtpos, season_type seas
 
 void map::cull_heard_sounds() {
     // If we dont clear our filtered sounds list map, there *will* be errors.
-    const int soundnumbefore = m_sound_cache.sound_instances.size();
-    const int soundlistnum = m_sound_cache.sound_list_filtered.size();
-    m_sound_cache.sound_list_filtered.clear();
+    const int soundnumbefore = m_sound_cache->sound_instances.size();
+    const int soundlistnum = m_sound_cache->sound_list_filtered.size();
+    m_sound_cache->sound_list_filtered.clear();
     // Now we can safely cull sounds.
-    std::erase_if(m_sound_cache.sound_instances, [](const auto& sound) {
+    std::erase_if(m_sound_cache->sound_instances, [](const auto& sound) {
         return sound.heard_by_monsters && sound.heard_by_player && sound.heard_by_npcs;
     });
-    const int soundnumafter = m_sound_cache.sound_instances.size();
-    m_sound_cache.sounds_culled_this_turn += (std::max(0, soundnumbefore - soundnumafter));
-    m_sound_cache.filtered_sound_lists_cleared += soundlistnum;
+    const int soundnumafter = m_sound_cache->sound_instances.size();
+    m_sound_cache->sounds_culled_this_turn += (std::max(0, soundnumbefore - soundnumafter));
+    m_sound_cache->filtered_sound_lists_cleared += soundlistnum;
 }
 // TODO: method for getting the escaped sounds per fascing side
 // Creates a sound_instance_cache by "flood filling" a given sound event through the absorption map
@@ -935,7 +937,7 @@ void map::flood_fill_sound(const sound_event soundevent, const int zlev) {
         // volume %i to sound_caches vector .", temp_sound_cache.sound.origin.x,
         // temp_sound_cache.sound.origin.y, temp_sound_cache.sound.origin.z,
         // temp_sound_cache.sound.volume );
-        m_sound_cache.sound_instances.push_back(temp_sound_cache);
+        m_sound_cache->sound_instances.push_back(temp_sound_cache);
     }
 }
 
@@ -950,9 +952,9 @@ void map::batch_flood_fill_sounds() {
     const auto& snowbonus = (is_winter) ? SOUND_ABSORPTION_SNOW_BONUS : SOUND_ABSORPTION_OPEN_FIELD;
 
     // How many sounds did we actually process?
-    auto& num_processed_mon_sounds = m_sound_cache.batch_flooded_monster_sounds;
-    auto& num_processed_NPC_sounds = m_sound_cache.batch_flooded_NPC_sounds;
-    auto& num_invalidated_sounds = m_sound_cache.invalidated_batch_sounds;
+    auto& num_processed_mon_sounds = m_sound_cache->batch_flooded_monster_sounds;
+    auto& num_processed_NPC_sounds = m_sound_cache->batch_flooded_NPC_sounds;
+    auto& num_invalidated_sounds = m_sound_cache->invalidated_batch_sounds;
 
     //// [-1 , 1 ] [ 0 , 1 ] [ 1 , 1 ]   [ 0 ] [ 1 ] [ 2 ]
     //// [-1 , 0 ] [ 0 , 0 ] [ 1 , 0 ] = [ 7 ] [ 8 ] [ 3 ]
@@ -1382,7 +1384,7 @@ void map::batch_flood_fill_sounds() {
                 // source volume %i to sound_caches vector .", temp_sound_cache.sound.origin.x,
                 // temp_sound_cache.sound.origin.y, temp_sound_cache.sound.origin.z,
                 // temp_sound_cache.sound.volume );
-                m_sound_cache.sound_instances.push_back(temp_sound_cache);
+                m_sound_cache->sound_instances.push_back(temp_sound_cache);
                 // add_msg(m_debug, "Sound cache added to vector");
                 if (temp_sound_cache.from_monster) {
                     num_processed_mon_sounds++;
@@ -2097,14 +2099,14 @@ void sounds::sound(const sound_event& soundevent) {
     auto& map = get_map();
     // Make sure that we dont absolutely blast somebodies RAM/Processor during batch floodfill.
     // 19100 attempted sound events in one turn is plenty.
-    if (map.m_sound_cache.sounds_this_turn < 1000) {
-        map.m_sound_cache.sounds_this_turn++;
+    if (map.m_sound_cache->sounds_this_turn < 1000) {
+        map.m_sound_cache->sounds_this_turn++;
     } else {
         add_msg(m_debug, "Maximum number of attempted floodfills in a turn reached!");
-        map.m_sound_cache.sounds_this_turn = 0;
+        map.m_sound_cache->sounds_this_turn = 0;
         add_msg(m_debug, "Sound instances vector contained %i sounds before emergency flush.",
-                map.m_sound_cache.sound_instances.size());
-        map.m_sound_cache.sound_instances.clear();
+                map.m_sound_cache->sound_instances.size());
+        map.m_sound_cache->sound_instances.clear();
     }
     if (!map.inbounds(temp_se.origin)) {
         debugmsg(
@@ -2162,24 +2164,24 @@ void sounds::sound(const sound_event& soundevent) {
     // and should be modeled as damaging explosions. Check above should catch any volumes that are
     // too low or negative.
     temp_se.volume = std::min(temp_se.volume, mdBspl_to_dBspl(MAXIMUM_VOLUME_ATMOSPHERE));
-    if (temp_se.volume >= 120) { map.m_sound_cache.attempted_potential_deafening_sounds++; }
-    if (temp_se.movement_noise) { map.m_sound_cache.attempted_movement_sounds++; }
+    if (temp_se.volume >= 120) { map.m_sound_cache->attempted_potential_deafening_sounds++; }
+    if (temp_se.movement_noise) { map.m_sound_cache->attempted_movement_sounds++; }
 
     // We flood fill sounds from monsters and NPCs for performance and efficiency reasons.
     // Batch loud environmental sounds as well.
     if (temp_se.from_monster || temp_se.from_npc
         || (!temp_se.from_player && temp_se.volume >= 120)) {
         if (temp_se.from_monster) {
-            map.m_sound_cache.attempted_monster_sounds++;
+            map.m_sound_cache->attempted_monster_sounds++;
         } else if (temp_se.from_npc) {
-            map.m_sound_cache.attempted_NPC_sounds++;
+            map.m_sound_cache->attempted_NPC_sounds++;
         }
 
         sound_batch_floodfill_que.push_back(temp_se);
 
     } else {
         map.flood_fill_sound(temp_se, temp_se.origin.z());
-        map.m_sound_cache.attempted_non_batch_floodfills++;
+        map.m_sound_cache->attempted_non_batch_floodfills++;
     }
 }
 
@@ -2188,7 +2190,7 @@ void sounds::process_sounds() {
     ZoneScoped;
 
     map& map = get_map();
-    auto& sound_cache = map.m_sound_cache;
+    auto& sound_cache = *map.m_sound_cache;
 
     // If the player is underground there is effectively no wind or significant weather noises.
     // However we still assume a minimum above ground ambient of 40dB, and a minimum underground of
@@ -2531,7 +2533,7 @@ static bool describe_sound(sounds::sound_t category, bool from_player_position) 
 void sounds::process_sounds_npc() {
     ZoneScoped;
     auto& map = get_map();
-    auto& sound_vector = map.m_sound_cache.sound_instances;
+    auto& sound_vector = map.m_sound_cache->sound_instances;
     const weather_manager& weather = get_weather();
     // Set all of our sounds to be heard by NPCs for culling purposes.
     // If the player is underground there is effectively no wind or significant weather noises.
@@ -2707,7 +2709,7 @@ void sounds::process_sound_markers(Character* who) {
     const auto& loc = who->bub_pos();
     auto& map = get_map();
     const auto& level_cache = map.get_cache_ref(loc.z());
-    auto& sound_vector = map.m_sound_cache.sound_instances;
+    auto& sound_vector = map.m_sound_cache->sound_instances;
     // We want constant ints for our x/y, makes the compiler happier when getting cache[x][y].
     // How far below ambient can this character hear? Default of 20dB, uncapped unlike NPCs.
     const short below_ambient =
@@ -3032,9 +3034,9 @@ void sounds::process_sound_markers(Character* who) {
 // Use map::cull_sound_instance_caches for managing the sound_instance_caches vector during play.
 void sounds::reset_sounds() {
     auto& map = get_map();
-    map.m_sound_cache.sound_instances.clear();
+    map.m_sound_cache->sound_instances.clear();
     sound_markers.clear();
-    map.m_sound_cache.sound_list_filtered.clear();
+    map.m_sound_cache->sound_list_filtered.clear();
     sound_batch_floodfill_que.clear();
 }
 
@@ -3043,7 +3045,7 @@ auto sounds::shift_sound_positions(const point_rel_ms& offset) -> void {
 
     const auto sound_bounds = half_open_rectangle<
         point_bub_ms>(point_bub_ms::zero(), point_bub_ms(g_mapsize_x, g_mapsize_y));
-    auto& sound_cache = get_map().m_sound_cache;
+    auto& sound_cache = *get_map().m_sound_cache;
 
     for (auto& sound : sound_cache.sound_instances) {
         sound.origin = sound.origin + offset;
@@ -3080,47 +3082,48 @@ void sounds::clear_floodfill_que(const bool& soundperf) {
         add_msg(
             m_debug,
             "Attempted to floodfill %i total sounds. Flooding attempted on %i deafening, %i movement, %i from NPCs, %i from monsters, %i non-batch floods.",
-            map.m_sound_cache.sounds_this_turn,
-            map.m_sound_cache.attempted_potential_deafening_sounds,
-            map.m_sound_cache.attempted_movement_sounds, map.m_sound_cache.attempted_NPC_sounds,
-            map.m_sound_cache.attempted_monster_sounds,
-            map.m_sound_cache.attempted_non_batch_floodfills);
+            map.m_sound_cache->sounds_this_turn,
+            map.m_sound_cache->attempted_potential_deafening_sounds,
+            map.m_sound_cache->attempted_movement_sounds, map.m_sound_cache->attempted_NPC_sounds,
+            map.m_sound_cache->attempted_monster_sounds,
+            map.m_sound_cache->attempted_non_batch_floodfills);
         add_msg(
             m_debug,
             "Batch flooded %i sounds from monsters and %i sounds from NPCs. %i sounds invalidated during batch flooding.",
-            map.m_sound_cache.batch_flooded_monster_sounds,
-            map.m_sound_cache.batch_flooded_NPC_sounds, map.m_sound_cache.invalidated_batch_sounds);
+            map.m_sound_cache->batch_flooded_monster_sounds,
+            map.m_sound_cache->batch_flooded_NPC_sounds,
+            map.m_sound_cache->invalidated_batch_sounds);
         add_msg(
             m_debug,
             "Caught %i sounds still in floodfill que. Cleared %i sound filter lists out of %i sound filter lists made.",
-            sound_batch_floodfill_que.size(), map.m_sound_cache.filtered_sound_lists_cleared,
-            map.m_sound_cache.filtered_sound_lists_made);
+            sound_batch_floodfill_que.size(), map.m_sound_cache->filtered_sound_lists_cleared,
+            map.m_sound_cache->filtered_sound_lists_made);
         add_msg(
             m_debug,
             "Culled %i sounds this turn. Sounds vector size %i end of turn. Prior turn sound vector size %i",
-            map.m_sound_cache.sounds_culled_this_turn, sound_batch_floodfill_que.size(),
-            map.m_sound_cache.filtered_sound_lists_cleared,
-            map.m_sound_cache.filtered_sound_lists_made);
+            map.m_sound_cache->sounds_culled_this_turn, sound_batch_floodfill_que.size(),
+            map.m_sound_cache->filtered_sound_lists_cleared,
+            map.m_sound_cache->filtered_sound_lists_made);
     }
-    map.m_sound_cache.prior_turn_sound_vector_size =
-        (soundperf) ? 0 : map.m_sound_cache.sound_instances.size();
-    map.m_sound_cache.sounds_this_turn = 0;
-    map.m_sound_cache.attempted_monster_sounds = 0;
-    map.m_sound_cache.attempted_NPC_sounds = 0;
-    map.m_sound_cache.attempted_movement_sounds = 0;
-    map.m_sound_cache.attempted_potential_deafening_sounds = 0;
-    map.m_sound_cache.attempted_non_batch_floodfills = 0;
-    map.m_sound_cache.batch_flooded_monster_sounds = 0;
-    map.m_sound_cache.batch_flooded_NPC_sounds = 0;
-    map.m_sound_cache.invalidated_batch_sounds = 0;
-    map.m_sound_cache.filtered_sound_lists_made = 0;
-    map.m_sound_cache.filtered_sound_lists_cleared = 0;
+    map.m_sound_cache->prior_turn_sound_vector_size =
+        (soundperf) ? 0 : map.m_sound_cache->sound_instances.size();
+    map.m_sound_cache->sounds_this_turn = 0;
+    map.m_sound_cache->attempted_monster_sounds = 0;
+    map.m_sound_cache->attempted_NPC_sounds = 0;
+    map.m_sound_cache->attempted_movement_sounds = 0;
+    map.m_sound_cache->attempted_potential_deafening_sounds = 0;
+    map.m_sound_cache->attempted_non_batch_floodfills = 0;
+    map.m_sound_cache->batch_flooded_monster_sounds = 0;
+    map.m_sound_cache->batch_flooded_NPC_sounds = 0;
+    map.m_sound_cache->invalidated_batch_sounds = 0;
+    map.m_sound_cache->filtered_sound_lists_made = 0;
+    map.m_sound_cache->filtered_sound_lists_cleared = 0;
     // Also kill our filtered sound lists, just in case.
-    map.m_sound_cache.sound_list_filtered.clear();
+    map.m_sound_cache->sound_list_filtered.clear();
     sound_batch_floodfill_que.clear();
     if (soundperf) {
         // If we are on sound performance mode, wipe any sounds that slipped through.
-        map.m_sound_cache.sound_instances.clear();
+        map.m_sound_cache->sound_instances.clear();
     }
 }
 
@@ -3140,7 +3143,7 @@ std::pair<std::vector<tripoint_bub_ms>, std::vector<tripoint_bub_ms>> sounds::ge
     std::vector<tripoint_bub_ms> allsounds;
     std::vector<tripoint_bub_ms> monster_sounds;
     map& map = get_map();
-    for (auto& soundcache : map.m_sound_cache.sound_instances) {
+    for (auto& soundcache : map.m_sound_cache->sound_instances) {
         allsounds.emplace_back(soundcache.sound.origin);
         if (soundcache.from_monster) { monster_sounds.emplace_back(soundcache.sound.origin); }
     }

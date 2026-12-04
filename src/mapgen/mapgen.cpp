@@ -37,6 +37,7 @@
 #include "line.h"
 #include "magic/magic_ter_furn_transform.h"
 #include "map/field_type.h"
+#include "map/level_cache.h"
 #include "map/map.h"
 #include "map/mapbuffer.h"
 #include "map/mapbuffer_registry.h"

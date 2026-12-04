@@ -35,6 +35,7 @@
 #include "scenario.h"
 #include "sol/forward.hpp"
 #include "sol/sol.hpp"
+#include "sounds.h"
 #include "ui/look_around.h"
 #include "units_temperature.h"
 #include "weather/weather.h"

@@ -11,6 +11,7 @@
 #    include "game/creature_lookup.h"
 #    include "game_constants.h"
 #    include "int_id.h"
+#    include "map/level_cache.h"
 #    include "map/lightmap.h"
 #    include "map/map.h"
 #    include "map/mapdata.h"

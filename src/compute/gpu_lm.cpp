@@ -13,6 +13,7 @@
 #    include "item.h"
 #    include "itype.h"
 #    include "map/field.h"
+#    include "map/level_cache.h"
 #    include "map/lightmap.h"
 #    include "map/map.h"
 #    include "map/submap.h"

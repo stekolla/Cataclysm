@@ -11,6 +11,7 @@
 #include "game_constants.h"
 #include "item.h"
 #include "map/field.h"
+#include "map/level_cache.h"
 #include "map/lightmap.h"
 #include "map_helpers.h"
 #include "monster.h"

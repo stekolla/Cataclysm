@@ -11,6 +11,7 @@
 #include "int_id.h"
 #include "json.h"
 #include "map/field_type.h"
+#include "map/level_cache.h"
 #include "map/map.h"
 #include "map/mapbuffer_registry.h"
 #include "map/mapdata.h"

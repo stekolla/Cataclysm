@@ -2,6 +2,7 @@
 
 #include "debug.h"
 #include "int_id.h"
+#include "level_cache.h"
 #include "lightmap.h"
 #include "map.h"
 #include "mapbuffer.h"

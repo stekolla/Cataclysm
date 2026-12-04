@@ -2,6 +2,7 @@
 #include "avatar.h"
 #include "cata_utility.h"
 #include "catch/catch.hpp"
+#include "map/sound_cache.h"
 #include "map_helpers.h"
 #include "options_helpers.h"
 #include "sounds.h"
@@ -89,7 +90,7 @@ TEST_CASE("queued_sounds_outside_resized_map_are_discarded", "[sound][resize]") 
     here.resize(9);
     here.batch_flood_fill_sounds();
 
-    const auto& instances = here.m_sound_cache.sound_instances;
+    const auto& instances = here.m_sound_cache->sound_instances;
     REQUIRE(instances.size() == 2);
     CHECK(instances[0].origin == sources[3]);
     CHECK(instances[1].origin == sources[4]);
@@ -139,11 +140,11 @@ TEST_CASE("sounds_keep_absolute_positions_when_reality_bubble_resizes", "[sound]
          .category = sounds::sound_t::movement,
          .description = "footsteps",
          .from_player = true});
-    auto& instances = here.m_sound_cache.sound_instances;
+    auto& instances = here.m_sound_cache->sound_instances;
     REQUIRE(instances.size() == 1);
     const auto cached_volume = instances.front().vol_at_tri(cached_source);
     REQUIRE(cached_volume > 0);
-    here.m_sound_cache.sound_list_filtered[sound_filter_key()] = {0};
+    here.m_sound_cache->sound_list_filtered[sound_filter_key()] = {0};
 
     const auto retained_sources = std::array{
         tripoint_bub_ms(24, 24, 0), tripoint_bub_ms(131, 24, 0), tripoint_bub_ms(24, 131, 0),
@@ -172,7 +173,7 @@ TEST_CASE("sounds_keep_absolute_positions_when_reality_bubble_resizes", "[sound]
         REQUIRE(here.getmapsize() == 9);
         REQUIRE(instances.size() == 1);
         REQUIRE(map_local_to_abs(here, instances.front().origin) == cached_absolute);
-        CHECK(here.m_sound_cache.sound_list_filtered.empty());
+        CHECK(here.m_sound_cache->sound_list_filtered.empty());
         CHECK(instances.front().vol_at_tri(instances.front().origin) == cached_volume);
 
         here.batch_flood_fill_sounds();

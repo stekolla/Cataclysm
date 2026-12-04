@@ -9,6 +9,7 @@
 #include "cursesdef.h"
 #include "debug.h"
 #include "generic_factory.h"
+#include "map/level_cache.h"
 #include "map/map.h"
 #include "map/mapbuffer.h"
 #include "map/submap.h"

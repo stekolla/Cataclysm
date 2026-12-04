@@ -54,6 +54,7 @@
 #include "make_static.h"
 #include "map/field.h"
 #include "map/field_type.h"
+#include "map/level_cache.h"
 #include "map/lightmap.h"
 #include "map/map.h"
 #include "map/map_selector.h"

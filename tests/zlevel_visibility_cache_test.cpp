@@ -5,6 +5,7 @@
 #include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
+#include "map/level_cache.h"
 #include "map/lightmap.h"
 #include "map_helpers.h"
 #include "options_helpers.h"

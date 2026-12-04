@@ -102,12 +102,14 @@
 #include "magic/magic.h"
 #include "map/field.h"
 #include "map/field_type.h"
+#include "map/level_cache.h"
 #include "map/lightmap.h"
 #include "map/map.h"
 #include "map/map_selector.h"
 #include "map/mapbuffer.h"
 #include "map/mapbuffer_registry.h"
 #include "map/mapdata.h"
+#include "map/sound_cache.h"
 #include "map/submap.h"
 #include "map/submap_fields.h"
 #include "map/utils/map_functions.h"
@@ -2076,7 +2078,7 @@ bool game::do_turn() {
                         return !sound.heard_by_player;
                     };
                     const auto has_unheard_player_sounds =
-                        std::ranges::any_of(m.m_sound_cache.sound_instances, is_unheard_by_player);
+                        std::ranges::any_of(m.m_sound_cache->sound_instances, is_unheard_by_player);
                     if (has_unheard_player_sounds) { sounds::process_sound_markers(&u); }
                 }
 

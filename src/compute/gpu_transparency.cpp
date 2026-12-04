@@ -5,6 +5,7 @@
 #    include "debug.h"
 #    include "gpu_platform.h"
 #    include "map/field.h"
+#    include "map/level_cache.h"
 #    include "map/map.h"
 #    include "map/mapbuffer.h"
 #    include "map/mapdata.h"

@@ -25,6 +25,7 @@
 #include "iuse_actor.h"
 #include "map/field.h"
 #include "map/field_type.h"
+#include "map/level_cache.h"
 #include "map/mapbuffer.h"
 #include "map/mapbuffer_registry.h"
 #include "map/submap_fields.h"

@@ -27,6 +27,7 @@
 #include "item/inventory_limits.h"
 #include "itype.h"
 #include "json.h"
+#include "level_cache.h"
 #include "map.h"
 #include "map_iterator.h"
 #include "map_mutation_hooks.h"

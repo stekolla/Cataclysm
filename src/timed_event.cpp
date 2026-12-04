@@ -12,6 +12,7 @@
 #include "game_constants.h"
 #include "int_id.h"
 #include "line.h"
+#include "map/level_cache.h"
 #include "map/map.h"
 #include "map/mapdata.h"
 #include "map_iterator.h"
