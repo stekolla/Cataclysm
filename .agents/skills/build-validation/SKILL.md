@@ -16,17 +16,17 @@ from the repository root.
 
 Start with the minimum meaningful validation. Broaden it when the risk or impact warrants it.
 
-| Change                | Default validation                                                                                                 |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Documentation         | Formatting and affected links                                                                                      |
-| JSON definitions      | JSON validation and applicable data-load checks                                                                    |
-| Dialogue and missions | Applicable validators and a game data-load check                                                                   |
-| Lua scripts           | Applicable Lua formatting and [runtime checks](../../../docs/en/write-bundled-lua.md#check-changes-in-the-browser) |
-| C++ implementation    | Targeted object compilation                                                                                        |
-| C++ header            | Targeted compilation of affected and representative downstream consumers                                           |
-| Gameplay behavior     | Targeted compilation and focused behavioral tests                                                                  |
-| Test implementation   | Compile and run the affected tests                                                                                 |
-| Build configuration   | Configuration and targeted build checks                                                                            |
+| Change                | Default validation                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Documentation         | Formatting and affected links                                                                                                   |
+| JSON definitions      | JSON validation and applicable data-load checks                                                                                 |
+| Dialogue and missions | Applicable validators and a game data-load check                                                                                |
+| Lua scripts           | Lua formatting, static checks, and [focused headless tests](../../../docs/en/write-bundled-lua.md#validate-without-the-browser) |
+| C++ implementation    | Targeted object compilation                                                                                                     |
+| C++ header            | Targeted compilation of affected and representative downstream consumers                                                        |
+| Gameplay behavior     | Targeted compilation and focused behavioral tests                                                                               |
+| Test implementation   | Compile and run the affected tests                                                                                              |
+| Build configuration   | Configuration and targeted build checks                                                                                         |
 
 ## Compile targeted objects
 
@@ -56,6 +56,10 @@ If CMake regeneration obscures the action list, do not assume the build is inexp
 Explicit authorization to perform a large build satisfies the approval requirement.
 
 ## Verify behavior
+
+For Lua-only changes, prefer the existing Linux test executable with `--no-build` when it
+includes the relevant tests and bindings. It reads current scripts from the checkout; a
+browser build and asset refresh are not required for headless cases.
 
 Use the [testing guide](../../../tests/README.md#run-focused-checks) to choose the environment
 and a focused test. A filter limits execution, not compilation. Use `--no-build` only when the

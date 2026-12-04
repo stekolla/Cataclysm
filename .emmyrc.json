@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/EmmyLuaLs/emmylua-analyzer-rust/9e681265e467fd434a0e19653d0823e1116a5240/crates/emmylua_code_analysis/resources/schema.json",
+  "$schema": "https://raw.githubusercontent.com/EmmyLuaLs/emmylua-analyzer-rust/0.25.1/crates/emmylua_code_analysis/resources/schema.json",
   "completion": {
     "autoRequire": false,
     "callSnippet": false,
@@ -7,20 +7,59 @@
     "postfix": "@"
   },
   "runtime": {
+    "version": "Lua5.3",
     "requirePattern": [ "?.lua", "?/init.lua", "./?.lua", "./?/init.lua", "../?.lua", "../?/init.lua" ]
   },
   "workspace": {
     "ignoreDir": [ "src", "build", "out", "android/app/build" ],
-    "ignoreGlobs": [ "tests/lua/**" ],
-    "workspaceRoots": [ "data/json", "data/mods/test_lua_require" ],
+    "ignoreGlobs": [ "mods/**", "tests/lua/**" ],
+    "workspaceRoots": [ "data/json", "data/lua", "data/mods/change_hairstyle" ],
     "moduleMap": [ { "pattern": "^\\./(.*)$", "replace": "$1" }, { "pattern": "^\\.\\./(.*)$", "replace": "$1" } ]
   },
   "diagnostics": {
     "enable": true,
-    "globals": [ "test_data", "catadoc" ],
-    "severity": {
-      "param-type-mismatch": "error",
-      "undefined-field": "error"
-    }
+    "globals": [
+      "ActivityTypeId",
+      "BionicDataId",
+      "BodyPartTypeId",
+      "BodyPartTypeIntId",
+      "CharacterMoveMode",
+      "Color",
+      "DamageInstance",
+      "DamageType",
+      "EffectTypeId",
+      "FieldTypeId",
+      "FieldTypeIntId",
+      "FurnId",
+      "ItypeId",
+      "JsonFlagId",
+      "MaterialTypeId",
+      "MonsterFactionId",
+      "MonsterTypeId",
+      "MoraleTypeDataId",
+      "MsgType",
+      "MutationBranchId",
+      "MutationBranchRaw",
+      "OtMatchType",
+      "PointOmtMs",
+      "PointRelMs",
+      "PopupInputStr",
+      "QueryPopup",
+      "SkillId",
+      "TerId",
+      "TimeDuration",
+      "TrapId",
+      "TripointAbsOmt",
+      "UiList",
+      "Volume",
+      "catadoc",
+      "gdebug",
+      "locale",
+      "overmapbuffer",
+      "requirements",
+      "rgb_colors",
+      "test_data"
+    ],
+    "severity": { "param-type-mismatch": "error", "undefined-field": "warning", "unresolved-require": "error" }
   }
 }

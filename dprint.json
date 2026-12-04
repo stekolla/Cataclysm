@@ -1,5 +1,6 @@
 {
   "includes": [
+    "build-scripts/lua-api.lua",
     "data/json/*.lua",
     "data/lua/**/*.lua",
     "data/raw/**/*.lua",
@@ -7,7 +8,7 @@
     "tests/**/*.lua"
   ],
   "excludes": [
-
+    
   ],
   "stylua": {
     "collapseSimpleStatement": "Always"

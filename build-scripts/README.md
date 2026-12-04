@@ -389,6 +389,20 @@ build-scripts/fmt.sh lua
 
 Check affected Markdown links and anchors after formatting. Run the [dialogue validator](../docs/en/add-npc-dialogue.md#validating-dialogues) for dialogue edits; a syntax check is not a game data-load check.
 
+### Lua static checks
+
+Install `emmylua_check` from the [pinned EmmyLua release](https://github.com/EmmyLuaLs/emmylua-analyzer-rust/releases/tag/0.25.1)
+for your platform and put it on `PATH`. From the repository root, run:
+
+```sh
+bash build-scripts/lint-lua.sh
+```
+
+CI runs the same check for Lua and analyzer changes. It uses the editor's
+[EmmyLua configuration](../.emmyrc.json) and needs neither Docker nor a game build.
+See [headless Lua validation](../docs/en/write-bundled-lua.md#validate-without-the-browser)
+for checking behavior.
+
 ### Troubleshoot the formatter
 
 If the helper reports a version mismatch, install the version from `formatter-versions.sh` and re-run the wrapper. If the JSON helper cannot start, run `build-scripts/format-json.sh` and inspect its helper build errors.

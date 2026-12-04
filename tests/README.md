@@ -45,15 +45,16 @@ binary directly, use a fresh `--user-dir` for each concurrent run.
 
 ## Choose validation by change
 
-| Change                                  | Start with                                                                                         |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Markdown                                | Formatting and affected links                                                                      |
-| Dialogue wording or item prices         | Changed-file syntax and format checks, then `./test data game_data_loads_and_finalizes --no-build` |
-| Dialogue conditions or knowledge gates  | A named data test with `--no-build` for JSON-only edits                                            |
-| Mission objectives, rewards, or effects | A named data or integration test based on whether the effect needs a world                         |
-| C++ logic                               | Targeted object compilation and a named test when behavior changes                                 |
-| Browser input or rendering              | A named Wasm test using the affected window or renderer                                            |
-| Browser assets                          | Refresh the asset packages and inspect the affected result                                         |
+| Change                                  | Start with                                                                                              |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Markdown                                | Formatting and affected links                                                                           |
+| Dialogue wording or item prices         | Changed-file syntax and format checks, then `./test data game_data_loads_and_finalizes --no-build`      |
+| Dialogue conditions or knowledge gates  | A named data test with `--no-build` for JSON-only edits                                                 |
+| Mission objectives, rewards, or effects | A named data or integration test based on whether the effect needs a world                              |
+| C++ logic                               | Targeted object compilation and a named test when behavior changes                                      |
+| Bundled Lua                             | [Static checks](../docs/en/write-bundled-lua.md#validate-without-the-browser) and a named headless test |
+| Browser input or rendering              | A named Wasm test using the affected window or renderer                                                 |
+| Browser assets                          | Refresh the asset packages and inspect the affected result                                              |
 
 Run the affected full suite when a change touches shared behavior outside the focused checks
 or the scope of a regression is unclear. Use a manual playthrough when behavior spans screens
@@ -110,6 +111,23 @@ for sharing, not for identifying the save directory.
 - Count stackable currency by charges when checking payments.
 - Exercise conditional dialogue through response generation. A string condition missing from the
   condition dispatcher can silently evaluate to false.
+
+### Lua behavior
+
+Use the [existing Lua tests](catalua_test.cpp) as examples. Create a state with
+`make_lua_state()` to run an isolated script against the real Lua runtime and registered
+bindings. Use the data or integration suite when a script needs definitions or live game
+state. Prefer loading the production module to reproducing its logic in a test.
+
+```sh
+./test unit 'lua_require_relative' --no-build
+./test data 'game_data_loads_and_finalizes' --no-build
+./test integration 'lua_cooking_enjoy_bonus_applies_to_unheated_comestibles' --no-build
+```
+
+Replace the example with the case that exercises your change. For Lua-only edits, the
+Linux runner reads the current scripts. For new or changed C++ tests or bindings, rebuild
+the Linux test executable after [estimating compilation](../build-scripts/README.md#estimate-a-rebuild).
 
 ### Test isolation
 

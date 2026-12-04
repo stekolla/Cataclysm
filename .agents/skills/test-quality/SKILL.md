@@ -19,6 +19,9 @@ to decide when and how to compile and run them.
 - Reproduce reported flakes with the failing `--rng-seed` before accepting the fix.
 - When a CI test job fails, inspect its exact invocation. Reproduce it on the final revision with the same filters, ordering, seed, user directory, backend, and shard if applicable. A narrower tag filter or a different suite does not replace that check.
 - Keep Lua/C++ integration tests on real bound objects when the binding behavior is under test.
+- Load the production Lua module in a [headless test](../../../tests/README.md#lua-behavior)
+  instead of copying its logic or requiring manual game setup. Reserve browser tests for
+  behavior that depends on the browser.
 - Expected `DebugLog(DL::Error, ...)` still makes the test process fail even when assertions pass. Use
   `capture_debug_errors_during` for the injected failure only and assert its exact messages; never clear
   the global observed-error flag or disable the test runner's error check.

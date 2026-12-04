@@ -7,6 +7,7 @@ trap 'rm -f -- "$paths"' EXIT
 base=${BASE:-}
 wasm=false
 linux=false
+lua=false
 mode=changed
 
 # A shallow push checkout only needs the other endpoint of the tree diff.
@@ -27,6 +28,11 @@ elif { [[ "$GITHUB_EVENT_NAME" == pull_request ]] && ! base=$(git rev-parse --ve
 else
     while IFS= read -r -d '' path; do
         case "$path" in
+            data/*.lua|tests/*.lua|.emmyrc.json|build-scripts/lua-api.lua|build-scripts/lint-lua.sh)
+                lua=true
+                ;;
+        esac
+        case "$path" in
             src/*|data/*)
                 wasm=true
                 linux=true
@@ -37,7 +43,7 @@ else
             tests/*|test)
                 linux=true
                 ;;
-            .github/*.md|build-scripts/*.md|build-scripts/fmt.sh|build-scripts/format-*.sh)
+            .github/*.md|build-scripts/*.md|build-scripts/fmt.sh|build-scripts/format-*.sh|build-scripts/lua-api.lua|build-scripts/lint-lua.sh)
                 ;;
             .github/actions/*|.github/workflows/*|build-scripts/*|docker/*|CMakeLists.txt|CMakePresets.json|CMakeModules/*)
                 mode=all
@@ -50,10 +56,11 @@ fi
 if [[ "$mode" == all ]]; then
     wasm=true
     linux=true
+    lua=true
     base=--all
 fi
 
 {
-    printf 'base=%s\nwasm=%s\nlinux=%s\n' "$base" "$wasm" "$linux"
+    printf 'base=%s\nwasm=%s\nlinux=%s\nlua=%s\n' "$base" "$wasm" "$linux" "$lua"
     bash build-scripts/fmt.sh --ci-plan "$base"
 } | tee -a "$GITHUB_OUTPUT"

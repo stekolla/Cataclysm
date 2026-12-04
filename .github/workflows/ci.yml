@@ -30,6 +30,7 @@ jobs:
       dprint: ${{ steps.classify.outputs.dprint }}
       wasm: ${{ steps.classify.outputs.wasm }}
       linux: ${{ steps.classify.outputs.linux }}
+      lua: ${{ steps.classify.outputs.lua }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -99,6 +100,26 @@ jobs:
           BASE: ${{ needs.changes.outputs.base }}
           CXX: g++-14
         run: bash build-scripts/fmt.sh --ci-check "$BASE"
+
+  lua-check:
+    needs: changes
+    if: needs.changes.outputs.lua == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install EmmyLua checker
+        run: |
+          cd "$RUNNER_TEMP"
+          asset=emmylua_check-linux-x64.tar.gz
+          curl --fail --silent --show-error --location --output "$asset" \
+            "https://github.com/EmmyLuaLs/emmylua-analyzer-rust/releases/download/0.25.1/$asset"
+          echo "6ce2e19d0a82ed901c2c67a18567b340447682f843c7a0a82098e50e8d2f107e  $asset" | sha256sum --check
+          tar -xzf "$asset" ./emmylua_check
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Check Lua
+        run: bash build-scripts/lint-lua.sh
 
   build:
     needs: changes

@@ -19,8 +19,10 @@ Type every parameter of a Lua function you add or change with `---@param`, inclu
 helpers. Use `---@class` and `---@field` for table shapes. Follow the file's annotation style
 and omit a `---@return` annotation if it would only repeat an inferred return type.
 
-Fix missing binding types at the binding or documentation-generation source. Test changes to
-bindings with real bound objects; a Lua-only mock does not verify the C++ contract.
+Keep the [analyzer declarations](../../build-scripts/lua-api.lua) in sync with the C++
+bindings they describe. Add a declaration when a changed script needs a missing signature.
+These declarations are not game assets. Test binding changes with real bound objects; a
+Lua-only mock does not verify the C++ contract.
 
 ## Script lifecycle
 
@@ -116,10 +118,27 @@ results.allowed = false
 
 Hooks may return boolean `true` or `false` to indicate success or failure of an operation. Call sites may also request early exit using `{ .exit_early = true }` on the first `false` for performance.
 
-## Check changes in the browser
+## Validate without the browser
+
+1. Format with `build-scripts/fmt.sh lua` and run `bash build-scripts/lint-lua.sh` using the
+   [pinned EmmyLua checker](../../build-scripts/README.md#lua-static-checks). It checks Lua 5.3
+   source for errors such as unknown globals and wrong argument types for annotated calls.
+   Binding declarations are partial, so unknown members are editor warnings rather than CI
+   failures. The `tests/lua` scripts use injected globals and intentional failures; run them
+   through their C++ tests instead of the static gate. Test data preload scripts are checked.
+2. Run the smallest [headless test](../../tests/README.md#lua-behavior) that proves the change.
+   For Lua-only edits, use `--no-build` with an up-to-date Linux test executable; it reads
+   scripts directly from the checkout. Use a unit test for logic that needs neither game data
+   nor a world, a data test for definition loading, and a focused integration test for hooks
+   or callbacks that need live game state.
+3. Use a [browser check](#check-browser-specific-behavior) only when the change depends on
+   browser behavior or the headless test cannot cover what changed.
+
+## Check browser-specific behavior
 
 Rebuild the [browser asset package](../../build-scripts/README.md#refresh-browser-assets) after
-editing Lua source, then reload the browser page. The in-game **Lua Console** is available
-from the debug menu and can run snippets and show script logs. **Reload Lua Code** reruns
+editing Lua source if you need to test it in the browser, then reload the page. The in-game
+**Lua Console** is available from the debug menu and can run snippets and show script logs.
+**Reload Lua Code** reruns
 `main.lua` from the files already available to the game. It does not import host edits or
 repeat preload, JSON loading, or finalization.

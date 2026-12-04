@@ -15,6 +15,8 @@ for choosing the operation to expose.
 - A value copied into Lua is not a live game object. For borrowed objects, establish how long
   the object stays valid and expose only operations safe for that lifetime.
 
-Format and build the browser game. Exercise the binding with the real value or borrowed object,
-not just module loading. Check generated API output using the same workflow as the selected
-skill. For lifecycle or hook behavior, see [bundled Lua](write-bundled-lua.md).
+Format the change and exercise the binding with the real value or borrowed object in a
+[focused Linux test](../../tests/README.md#lua-behavior), not just module loading. Keep the
+[analyzer declarations](../../build-scripts/lua-api.lua) consistent with any bindings they
+cover. Use a browser check only for behavior that requires it. For lifecycle or hook
+behavior, see [bundled Lua](write-bundled-lua.md).
