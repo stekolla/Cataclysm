@@ -178,8 +178,11 @@ def check_game_size(devtools, width, height, scale):
 
 def check_game(devtools, base_url):
     devtools.resize(1280, 720, 2)
+    started = time.monotonic()
     devtools.send("Page.navigate", url=f"{base_url}/cataclysm-tiles.html")
-    for width, height in [(1280, 720), (1024, 640), (500, 300)]:
+    check_game_size(devtools, 1280, 720, 2)
+    print(f"Game page to ready: {time.monotonic() - started:.3f}s")
+    for width, height in [(1024, 640), (500, 300)]:
         check_game_size(devtools, width, height, 2)
 
     devtools.evaluate(SAVE_LEGACY_PROFILE, await_promise=True)
@@ -193,7 +196,7 @@ def check_game(devtools, base_url):
     print("Browser game sizing, tileset, and saved-profile checks passed.")
 
 
-def run(test_page, chrome, test_filter, list_tests, smoke_only, test_only):
+def run(test_page, chrome, args):
     handler = partial(QuietHandler, directory=test_page.parent)
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         server_thread = Thread(target=server.serve_forever, daemon=True)
@@ -202,6 +205,7 @@ def run(test_page, chrome, test_filter, list_tests, smoke_only, test_only):
             base_url = f"http://127.0.0.1:{server.server_port}"
             with tempfile.TemporaryDirectory(prefix="cata-wasm-tests-") as temp:
                 profile = Path(temp)
+                browser_started = time.monotonic()
                 browser = subprocess.Popen(
                     [
                         chrome,
@@ -217,19 +221,26 @@ def run(test_page, chrome, test_filter, list_tests, smoke_only, test_only):
                 )
                 try:
                     with closing(connect_browser(browser, profile)) as socket:
+                        print(f"Chromium process to DevTools: {time.monotonic() - browser_started:.3f}s")
                         devtools = DevTools(socket)
                         devtools.send("Page.enable")
                         devtools.send("Runtime.enable")
-                        if not smoke_only:
+                        if not args.smoke_only:
                             test_url = f"{base_url}/{quote(test_page.name)}"
-                            if test_filter:
-                                test_url += "?" + urlencode({"filter": test_filter})
-                            elif list_tests:
+                            timeout = 15 * 60
+                            if args.profile_wait:
+                                test_url += "?profile-wait"
+                            elif args.filter:
+                                test_url += "?" + urlencode({"filter": args.filter})
+                                timeout = 90
+                            elif args.list:
                                 test_url += "?list"
-                            run_catch_tests(
-                                devtools, test_url, 90 if test_filter or list_tests else 15 * 60
-                            )
-                        if smoke_only or (not test_only and not test_filter and not list_tests):
+                                timeout = 90
+                            run_catch_tests(devtools, test_url, timeout)
+                        if args.smoke_only or not any((args.test_only, args.filter,
+                                                       args.list, args.profile_wait)):
+                            wasm = test_page.parent / "cataclysm-tiles.wasm"
+                            print(f"Game Wasm size: {wasm.stat().st_size} bytes")
                             check_game(devtools, base_url)
                         # Closing Chromium can disconnect DevTools before it replies.
                         devtools.request("Browser.close")
@@ -253,6 +264,7 @@ def main():
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--list", action="store_true")
+    mode.add_argument("--profile-wait", action="store_true", help="Time the existing wait simulation benchmark.")
     mode.add_argument("--smoke-only", action="store_true")
     mode.add_argument("--test-only", action="store_true", help="Run Catch2 without the standalone game checks.")
     mode.add_argument("--filter", help="Catch2 name or tag. Skip the standalone game checks.")
@@ -261,12 +273,15 @@ def main():
         parser.error("--filter requires a Catch2 name or tag")
     if not args.smoke_only and not args.test_page.is_file():
         parser.error(f"Test page does not exist: {args.test_page}")
-    if (args.filter or args.list) and '"--wasm-tests"' not in args.test_page.read_text(encoding="utf-8"):
-        parser.error("Wasm test build lacks suite selection. Rebuild the cata_test-tiles target first.")
+    if args.filter or args.list or args.profile_wait:
+        page = args.test_page.read_text(encoding="utf-8")
+        required = 'params.has("profile-wait")' if args.profile_wait else '"--wasm-tests"'
+        if required not in page:
+            parser.error("Wasm test build lacks the requested mode. Rebuild the cata_test-tiles target first.")
     chrome = os.environ.get("CHROME_BIN")
     if not chrome:
         parser.error("Set CHROME_BIN to a Chromium or Chrome executable.")
-    run(args.test_page.resolve(), chrome, args.filter, args.list, args.smoke_only, args.test_only)
+    run(args.test_page.resolve(), chrome, args)
 
 
 if __name__ == "__main__":

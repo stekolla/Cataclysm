@@ -42,10 +42,48 @@ unavailable tileset fall back to Undead People. It runs in English with sound di
 Use **Save and Quit** (`S`) before reloading. Saves stay in that browser profile for the same site
 address and port. Use one Cataclysm tab per site to keep saves consistent.
 
+## Development and distribution profiles
+
+`./play` uses the shared Wasm development build. Use `./play --release` for the distribution
+build in `out/docker-build/wasm-release/web`. Both use the same browser features and save
+location when served from the same address and port. Each profile has its own build directory.
+
+The development presets start with the existing optimization settings. To compare optimization
+levels, define separate configure and build presets in `CMakeUserPresets.json`. Give each
+configure preset a unique name, inherit from `wasm-tiles` or `linux-tests`, and set the cache
+variables in the table.
+
+| Setting                  | Candidate values            |
+| ------------------------ | --------------------------- |
+| `CATA_DEV_CXX_OPT`       | `2`, `1`, or `0` with `-g0` |
+| `CATA_DEV_WASM_LINK_OPT` | `1` or `0` for Wasm linking |
+
+Use the unchanged presets for the control. Keep a separate directory for each candidate and
+use identical Docker resources and cache conditions throughout a comparison. Configure and
+build each candidate through the Docker wrapper with
+`bash build-scripts/build-preset.sh <preset>`. Set the build preset's targets to
+`["cataclysm-tiles", "cata_test-tiles"]` for a Wasm runtime comparison or `["cata_test"]` for
+native tests.
+
+Use the player smoke test for binary size and startup timing. Use the existing wait benchmark
+for simulation timing through multiple turns in field and town scenes. Substitute the candidate
+preset's web directory in both commands to compare variants.
+
+```sh
+bash build-scripts/run-docker.sh python3 scripts/run-wasm-tests.py \
+    out/build/wasm-tiles/web/cata_test-tiles.html --smoke-only
+bash build-scripts/run-docker.sh python3 scripts/run-wasm-tests.py \
+    out/build/wasm-tiles/web/cata_test-tiles.html --profile-wait
+```
+
+For a native integration measurement, invoke `tests/cata_test` from the candidate build with
+`--rng-seed 1 --user-dir="$(mktemp -d)" 'activity skip wait timing'` in Docker.
+
 ## Build concurrency and compiler cache
 
 `./play` and `./test` share the same controls. Set `CATA_BUILD_JOBS` to limit C/C++ compilation
-and `CATA_LINK_JOBS` to set the independent linker limit. For example:
+and `CATA_LINK_JOBS` to set the independent linker limit. The example below uses four compiler
+jobs and one linker job.
 
 ```sh
 CATA_BUILD_JOBS=4 CATA_LINK_JOBS=1 ./test unit
@@ -193,7 +231,7 @@ and misses. Cumulative action time can exceed wall time because jobs overlap. A 
 reports partial results. The cache counts include C and C++ compiler calls, while the Ninja
 compilation count includes completed C++ objects only.
 
-Query compiler-recorded dependencies from an existing build without recompiling:
+Query compiler-recorded dependencies from an existing build without recompiling.
 
 ```sh
 bash build-scripts/run-docker.sh python3 scripts/analyze-build-dependencies.py \
@@ -210,7 +248,7 @@ dependencies spanning subsystems.
 
 Use a clean, disposable checkout for the incremental build health check. The check edits and
 restores source and asset files. Run it with the same Docker resources, cache conditions, and
-preset when comparing revisions:
+preset when comparing revisions.
 
 ```sh
 bash build-scripts/run-docker.sh python3 build-scripts/check-build-health.py \
@@ -220,3 +258,15 @@ bash build-scripts/run-docker.sh python3 build-scripts/check-build-health.py \
 Omit `--benchmark` for the no-op and asset-only checks. The full benchmark cleans generated
 outputs for its final warm-cache build. Use `--timestamp-only` to measure timestamp invalidation
 separately. The default C++ benchmark changes compiler input with a unique diagnostic.
+
+For an isolated compiler action, reuse the arguments from a configured development preset's
+`compile_commands.json`. The following command records the current optimization and produces a
+Clang trace that can be opened in a trace viewer.
+
+```sh
+bash build-scripts/run-docker.sh python3 scripts/profile-build-action.py \
+    out/build/wasm-tiles src/catalua_bindings_map.cpp --trace-dir out/build/wasm-tiles/traces
+```
+
+Use `--compare-optimization` without tracing to compare elapsed compiler time and object size.
+These samples bypass ccache and write scratch objects outside the Ninja build.

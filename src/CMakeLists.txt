@@ -43,6 +43,11 @@ set_source_files_properties(utils/version.cpp PROPERTIES
 
 # Function to setup common properties for both tiles and curses targets
 function(setup_common_target_properties target_name)
+    if (CATA_DEVELOPMENT_BUILD AND NOT CATA_DEV_CXX_OPT STREQUAL "")
+        target_compile_options(${target_name} PUBLIC
+            "$<$<COMPILE_LANGUAGE:CXX>:-O${CATA_DEV_CXX_OPT};-g0>")
+    endif ()
+
     # Add common libraries
     target_link_libraries(${target_name} PUBLIC ZLIB::ZLIB)
     target_link_libraries(${target_name} PUBLIC SQLite3::SQLite3)

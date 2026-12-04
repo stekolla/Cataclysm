@@ -123,7 +123,7 @@ jobs:
             wasm-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/Dockerfile') }}-
       - name: Build
         run: |
-          bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-tiles
+          bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-release
 
   fast-tests:
     needs: changes

@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+preset=wasm-tiles
+if [[ ${1:-} == --release ]]; then
+    preset=wasm-release
+    shift
+fi
 if (( $# > 0 )); then
-    echo "usage: ./play" >&2
+    echo "usage: ./play [--release]" >&2
     exit 2
 fi
 
@@ -13,8 +18,8 @@ started=$(date +%s)
 exec bash "$repo_root/build-scripts/run-docker.sh" bash -lc '
     set -euo pipefail
     printf "Docker startup: %ss\n" "$(( $(date +%s) - $1 ))"
-    bash build-scripts/build-preset.sh wasm-tiles
+    bash build-scripts/build-preset.sh "$2"
     printf "Ready to serve after %ss\n" "$(( $(date +%s) - $1 ))"
     echo "Open http://127.0.0.1:8000/cataclysm-tiles.html"
-    exec python3 -m http.server 8000 --bind 0.0.0.0 --directory out/build/wasm-tiles/web
-' _ "$started"
+    exec python3 -m http.server 8000 --bind 0.0.0.0 --directory "out/build/$2/web"
+' _ "$started" "$preset"

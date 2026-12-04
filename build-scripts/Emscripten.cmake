@@ -69,9 +69,12 @@ function(cata_configure_web_target target)
         RUNTIME_OUTPUT_DIRECTORY "${web_dir}"
     )
     set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${shell}" "${storage}")
+    set(link_optimization "-O1")
+    if (CATA_DEVELOPMENT_BUILD)
+        set(link_optimization "-O${CATA_DEV_WASM_LINK_OPT}")
+    endif ()
     target_link_options(${target} PRIVATE
-        # Keep the compiler's Release optimization and skip whole-program optimization.
-        -O1
+        "${link_optimization}"
         -fwasm-exceptions
         # SDL_Delay yields to the browser during the game's blocking input waits.
         -sJSPI

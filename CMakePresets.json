@@ -9,7 +9,7 @@
     {
       "name": "wasm-tiles",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
-      "displayName": "WebAssembly Game",
+      "displayName": "WebAssembly Development",
       "description": "Build Cataclysm for desktop browsers with Emscripten.",
       "generator": "Ninja",
       "cacheVariables": {
@@ -22,8 +22,16 @@
         "DYNAMIC_LINKING": "OFF",
         "BUILD_SDL3": "ON",
         "TESTS": "ON",
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CATA_DEVELOPMENT_BUILD": "ON"
       }
+    },
+    {
+      "name": "wasm-release",
+      "inherits": "wasm-tiles",
+      "displayName": "WebAssembly Distribution",
+      "description": "Build the browser distribution with the established Release optimization.",
+      "cacheVariables": { "TESTS": "OFF", "CMAKE_EXPORT_COMPILE_COMMANDS": "OFF", "CATA_DEVELOPMENT_BUILD": "OFF" }
     },
     {
       "name": "linux-tests",
@@ -41,13 +49,15 @@
         "CATA_SDL": "OFF",
         "CATA_TESTS_ONLY": "ON",
         "TESTS": "ON",
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CATA_DEVELOPMENT_BUILD": "ON"
       }
     }
   ],
   "buildPresets": [
     { "name": "wasm-tiles", "configurePreset": "wasm-tiles", "targets": [ "cataclysm-tiles" ] },
     { "name": "wasm-tests", "configurePreset": "wasm-tiles", "targets": [ "cata_test-tiles" ] },
+    { "name": "wasm-release", "configurePreset": "wasm-release", "targets": [ "cataclysm-tiles" ] },
     { "name": "linux-tests", "configurePreset": "linux-tests", "targets": [ "cata_test" ] }
   ]
 }

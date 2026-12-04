@@ -11,9 +11,14 @@
     <script>
         const output = document.querySelector("#output");
         const params = new URLSearchParams(location.search);
-        const args = ["--rng-seed", "1", "--warn", "NoTests", "--wasm-tests"];
-        if (params.has("list")) args.push("--list-test-names-only");
-        if (params.has("filter")) args.push(params.get("filter"));
+        const args = ["--rng-seed", "1", "--warn", "NoTests"];
+        if (params.has("profile-wait")) {
+            args.push("activity skip wait timing");
+        } else {
+            args.push("--wasm-tests");
+            if (params.has("list")) args.push("--list-test-names-only");
+            if (params.has("filter")) args.push(params.get("filter"));
+        }
         var Module = {
             canvas: document.querySelector("#canvas"),
             arguments: args,
