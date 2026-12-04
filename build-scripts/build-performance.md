@@ -1,12 +1,17 @@
 # Build performance measurements
 
-The control checkout uses `bfe0bd4`, which adds reporting to the original build configuration.
-Measurements use an Apple M4 Pro with six CPUs and 9.7 GiB of RAM visible in Docker. The
-toolchain is Emscripten 6.0.8, Ninja 1.11.1, ccache 4.9.1, and Clang 22.1.8 for native tests.
-The shared ccache had an 8 GB limit and was nearly full. Times are wall clock unless otherwise
-labeled.
+These measurements explain the build defaults: named volumes for local Docker builds, `-O3`
+for Wasm C++, `-O2 -g0` for Linux tests, and PCH off. See the [build guide](README.md) for
+current settings and commands.
+
+Samples ran on an Apple M4 Pro with six CPUs and 9.7 GiB of RAM visible in Docker. Times are
+wall clock unless noted.
 
 ## Incremental Wasm control
+
+The control checkout `bfe0bd4` added build reporting without otherwise changing the build
+configuration. It used Emscripten 6.0.8, Ninja 1.11.1, and ccache 4.9.1. The shared cache
+was nearly full under its then-current 8 GB limit.
 
 | Isolated change                | Build time | C++ actions | Links | Asset packages |
 | ------------------------------ | ---------: | ----------: | ----: | -------------: |
@@ -23,24 +28,21 @@ recorded one ccache hit each and took 4.064s and 4.382s, including linking.
 ## Build configuration and shared objects
 
 Changing the Wasm compile limit from six to four and back reconfigured both Ninja pools
-without compiling or linking. The version header kept its mtime. The six-job automatic limit
-on this host follows the resource budget in the wrapper.
+without compiling, linking, or changing the version header's modification time.
 
 The first Wasm test build after the player compiled 229 test objects, built the fixture package,
 and linked the test page. It reused every engine object. The next player build performed zero
 compiles and links. A separate Docker container observed the active build's lock.
 
-The new distribution directory built in 99.766s, including dependency fetch and configuration.
-The build recorded 392 cache hits and 371 misses across the C and C++ compiler calls. Linking
-took 4.918s. Both development and distribution built a 92,191,139-byte Wasm file and passed
-the browser resize, tileset, and saved-profile checks. Browser startup and game initialization
-were sampled once per profile.
+A fresh distribution directory built in 99.766s, including dependency fetch and configuration,
+with 392 cache hits, 371 misses, and 4.918s of linking. Both profiles produced a 92,191,139-byte
+Wasm file and passed the browser resize, tileset, and saved-profile checks.
 
 ## Optimization samples
 
-Each sample measures one compiler action with ccache bypassed.
+Each sample measures one compiler action with ccache bypassed. Native samples used Clang 22.1.8.
 
-| Toolchain and source    | Current | `-O2 -g0` | `-O1 -g0` | `-O0 -g0` |
+| Toolchain and source    | Control | `-O2 -g0` | `-O1 -g0` | `-O0 -g0` |
 | ----------------------- | ------: | --------: | --------: | --------: |
 | Wasm `main.cpp`         |  3.049s |    2.936s |    2.936s |    2.717s |
 | Wasm `character.cpp`    |  9.430s |    9.714s |    8.924s |    6.154s |
@@ -48,9 +50,8 @@ Each sample measures one compiler action with ccache bypassed.
 | Linux `string_test.cpp` |  1.410s |    1.313s |    1.195s |    1.092s |
 
 For Wasm `character.cpp`, the `-O0` object grew from 1.9 MB to 7.5 MB. Linux `-O2 -g0`
-reduced that object's size from 21 MB to 2.7 MB. The Wasm presets retain their existing
-optimization levels. The Linux preset uses `-O2 -g0`. A representative test is pending
-the next rebuild needed for development.
+reduced that object's size from 21 MB to 2.7 MB. The Wasm presets kept their optimization
+levels; the Linux test preset adopted `-O2 -g0`.
 
 The Wasm control completed the wait benchmark through 3,600 simulated turns per scene.
 It measured 0.0731 ms per turn in the field, 0.0836 ms in town, 0.0438 ms at a fireplace, and
@@ -83,21 +84,53 @@ the six-object sample improved by 3.6%. All PCH-enabled sample commands used Cla
 `-include-pch`. Temporarily moving the compiled header caused Clang to reject the
 `activity_speed.cpp` action rather than fall back to textual inclusion.
 
-With the existing ccache 4.9.1 settings, Ninja rebuilt `activity_speed.cpp` and
-`map/lightmap.cpp` twice in one container and again after a container restart. All six
-compiler calls were uncacheable (`Could not use precompiled header`), with zero hits and
-zero cache writes. The PCH itself was not rebuilt on restart. The
+With ccache 4.9.1, all six targeted recompiles of `activity_speed.cpp` and `map/lightmap.cpp`,
+including two after a container restart, were uncacheable (`Could not use precompiled header`).
+The PCH itself survived the restart. The
 [ccache manual](https://ccache.dev/manual/4.9.1.html#_precompiled_headers) requires relaxing
-`pch_defines` and `time_macros` checks to cache PCH builds. SDL's
-`-fno-pch-timestamp` addresses changing PCH contents, not those checks, so it was not added.
-Cache settings and compiler validity checks were left unchanged.
+`pch_defines` and `time_macros` checks to cache PCH builds. Those checks were left unchanged.
 
 The generated Ninja graph still shares the engine objects between the Wasm game and test
 targets. The compile database confirmed all 61 Lua binding translation units kept `-O0 -g0`
 and no PCH. Distribution and native Linux configurations produced no game PCH actions
 even with the option explicitly enabled.
 
-**Recommendation: keep PCH off.** The uncached sample fell below the 10% cutoff, peak
-memory savings were small, and cache reuse did not work under the current settings.
-No broader rebuild, source-edit or forced PCH regeneration test, or project-header
-experiment was run.
+**Decision: keep PCH off.** The uncached gain fell below the 10% cutoff, peak memory savings
+were small, and ccache could not reuse the PCH-enabled compile results.
+
+## Docker storage comparison
+
+**Decision: named volumes are the local default.** Uncached compilation improved by 24%,
+above the 15% threshold, without losing incremental state. CI stays on bind mounts for
+host-backed caches. See the [migration guide](README.md#migrate-an-existing-build) before
+switching an existing build.
+
+Both backends used checkout `93263b5`, build image `e0d4e9de98ed`, Emscripten 6.0.8,
+Ninja 1.11.1, and ccache 4.9.1. Colima 0.9.1 ran with macOS Virtualization.Framework and
+VirtioFS. Wasm used `-O3`, PCH off, six compiler jobs, and one linker job.
+
+| Measurement                           | Bind mounts | Named volumes | Improvement |
+| ------------------------------------- | ----------: | ------------: | ----------: |
+| `character.cpp` uncached              |     12.338s |        9.367s |       24.1% |
+| `item.cpp` uncached                   |     13.183s |        9.936s |       24.6% |
+| `map/map.cpp` uncached                |      9.463s |        7.284s |       23.0% |
+| **Total uncached time**               | **34.984s** |   **26.587s** |   **24.0%** |
+| Warm ccache retrieval (three objects) |      1.004s |        0.131s |       87.0% |
+| No-op Ninja scan (485 engine targets) |      0.028s |        0.021s |       25.0% |
+
+[`profile-build-action.py`](../scripts/profile-build-action.py) timed uncached compiles with
+scratch outputs on each backend. Warm runs replayed the Ninja compiler actions with scratch
+object and dependency-file paths; each action produced one cache hit and zero misses on both
+backends. Samples ran once, serially, bind first, excluding container startup.
+
+An unmodified scratch copy of the Ninja manifest bypassed CMake's forced glob check. On
+both backends, the full player dry run showed the same pending `utils/version.cpp` compile
+and relink because the generated version header was already newer than its object. The
+no-op sample scanned the other 485 engine objects, so the 7 ms difference does not measure a
+full no-op player build.
+
+The migration estimated 18,076 MiB and left the host originals intact. The CMake cache,
+Ninja state, compilation database, and player HTML matched byte-for-byte; sampled object
+permissions and modification times matched too. Validation also confirmed the 32 GB cache
+limit, shared SDK cache paths, volume persistence and non-root write access, cross-container
+build locking, and HTTP serving. No full build or game test suite ran.

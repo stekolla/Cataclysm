@@ -17,6 +17,8 @@ permissions:
 
 env:
   CATA_DOCKER_IMAGE: cataclysm-build-env:ci
+  # GitHub Actions caches the host-backed compiler and SDK directories.
+  CATA_DOCKER_STORAGE: bind
 
 jobs:
   changes:

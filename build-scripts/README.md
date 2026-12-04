@@ -17,6 +17,8 @@ The launcher builds the Docker image automatically if it is missing.
 
 ## Build and Run
 
+If you have an existing bind-mounted build, [migrate it](#migrate-an-existing-build) before
+using the default named-volume storage, or set `CATA_DOCKER_STORAGE=bind` to keep using it.
 From the repository root, build and serve the game:
 
 ```sh
@@ -27,12 +29,9 @@ Open <http://127.0.0.1:8000/cataclysm-tiles.html> when the build finishes. Leave
 running while you play; press Ctrl+C to stop it. The first build can take a while, but later runs
 reuse it.
 
-On the host, the build output is in `out/docker-build/wasm-tiles/web`. Inside the container, it is
-available at `out/build/wasm-tiles/web`.
-
-Docker builds use `out/docker-build` on the host, separate from host builds in `out/build`. Existing
-builds in `out/build` are not modified; the first build in Docker's new directory starts from scratch.
-`./play` or `./test` to use a different limit.
+The build output is at `out/build/wasm-tiles/web` inside Docker. With
+[bind-mounted storage](#docker-build-storage), it is also at `out/docker-build/wasm-tiles/web`
+on the host, separate from host builds in `out/build`.
 
 The browser build uses the Undead People tileset, matching the upstream desktop default, and CPU
 compute. It fills the browser viewport and resizes with it. If the viewport is smaller than the
@@ -45,7 +44,7 @@ address and port. Use one Cataclysm tab per site to keep saves consistent.
 
 `./play` and `./test wasm` share the `wasm-tiles` development directory and engine objects.
 `./play --release` uses the separate `wasm-release` directory and serves the distribution
-build from `out/docker-build/wasm-release/web`. Both profiles use the same browser features and
+build from `out/build/wasm-release/web` inside Docker. Both profiles use the same browser features and
 save location when served from the same address and port.
 
 Fast development builds rely on incremental compilation and engine object reuse. Keep the
@@ -125,11 +124,85 @@ By default the wrapper uses the container's CPU affinity and cgroup quota and bu
 memory per compiler job. Linking defaults to one job. Changing the limits regenerates Ninja's
 pools without changing compiler arguments.
 
-The build image uses ccache for compilation with compiler-content hashing. The host-backed
-cache persists at `out/docker-cache/ccache`. Set `CATA_DOCKER_CACHE_DIR` to the same host
-directory in each checkout to share a cache. Use `ccache --show-stats` via the Docker wrapper for
-storage usage and lifetime cleanup counts. Use the preset build summary for the current build's
-hits and misses.
+The Docker wrapper uses ccache with compiler-content hashing and a 32 GB limit. Use
+`ccache --show-stats` via the wrapper for storage usage and lifetime cleanup counts, or the
+preset build summary for the current build's hits and misses.
+
+## Docker build storage
+
+Source files stay bind mounted at `/workspace` in both modes. All container-side build and
+cache paths are unchanged. Select a backend for `./play`, `./test`, or any command run through
+`bash build-scripts/run-docker.sh`:
+
+| `CATA_DOCKER_STORAGE` | Build artifacts (`/workspace/out/build`) | Compiler cache root (`/tmp/cata-cache`) | Emscripten cache                       |
+| --------------------- | ---------------------------------------- | --------------------------------------- | -------------------------------------- |
+| `volume` (default)    | `cataclysm-build-<checkout-id>`          | `cataclysm-ccache`                      | `cataclysm-emscripten-6.0.8`           |
+| `bind`                | Host `out/docker-build`                  | Host `out/docker-cache`                 | `emscripten` under the host cache root |
+
+The checkout ID is the Git hash of the physical checkout path (no trailing newline), so
+separate checkouts and worktrees do not share build outputs. Moving a checkout changes its ID.
+Named volumes persist after containers exit. The compiler cache is shared across checkouts on
+the same Docker engine that use the same build UID/GID; the SDK cache is shared only for the
+pinned version. Both `/tmp/cata-cache/emscripten` and `/emsdk/upstream/emscripten/cache` refer to
+that same SDK cache. A custom build image must use Emscripten 6.0.8 in volume mode.
+
+CI selects `bind` explicitly so GitHub Actions can cache the host directories. To keep using a
+custom host cache root locally, set both `CATA_DOCKER_STORAGE=bind` and `CATA_DOCKER_CACHE_DIR`.
+An absolute cache path is used as-is; a relative path is resolved from the checkout root.
+Volume mode rejects `CATA_DOCKER_CACHE_DIR` except when explicitly migrating from that host cache root.
+
+See the [storage comparison](build-performance.md#docker-storage-comparison) for measured
+performance and compatibility.
+
+### Migrate an existing build
+
+1. Stop build wrappers and running Docker containers. Do not start another container against the
+   source or destination storage until migration finishes, including builds in other checkouts that
+   share either cache.
+2. Check the original size with `du -sh out/docker-build out/docker-cache` (substitute your custom
+   cache root if set). Migration temporarily duplicates this data and needs space on the **Docker
+   VM's disk**, not just on the host. Run `docker system df -v` to inspect Docker usage.
+3. From the repository root, run:
+
+   ```sh
+   bash build-scripts/run-docker.sh --migrate-storage
+   ```
+
+   The helper estimates the copy and checks free space before writing. It copies in Docker,
+   preserves modification times, permissions, symlinks, and directory structure, and leaves
+   original directories untouched. A populated build volume is never overwritten. Populated
+   shared cache volumes are reused as-is; host cache entries are not merged into them. If a
+   copy fails midway, the wrapper refuses volumes marked incomplete. Inspect them before
+   explicitly removing any partial volume you no longer need and retrying.
+4. Unset `CATA_DOCKER_STORAGE` (or set it to `volume`) and use the
+   [Ninja dry-run checks](#estimate-a-rebuild) before starting a build. To switch back, set
+   `CATA_DOCKER_STORAGE=bind`. Each backend keeps its own build state; subsequent builds are not
+   copied back. Do not run builds on both backends in parallel.
+
+### Access and inspect volume contents
+
+Volume-mode files are not visible through host `out/docker-build`. Use the Docker wrapper to
+inspect files, export a compilation database, or
+[serve an existing browser build](#testing-and-reusing-a-browser-build). For example:
+
+```sh
+bash build-scripts/run-docker.sh \
+    cat out/build/wasm-tiles/compile_commands.json > out/wasm-compile-commands.json
+```
+
+The exported database still uses container paths such as `/workspace`; use it inside Docker
+or translate those paths for host-only tooling. To inspect or retire volumes:
+
+```sh
+docker volume ls --filter name=cataclysm-
+docker system df -v
+bash build-scripts/run-docker.sh df -h /workspace/out/build
+docker volume inspect <volume-name>
+docker volume rm <obsolete-volume-name>
+```
+
+Only remove a volume after confirming no containers or checkouts need its outputs or cache.
+Removing a shared cache affects all checkouts that use it.
 
 ## Targeted development validation
 
@@ -152,7 +225,7 @@ bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-tiles \
 
 Find valid targets with `ninja -t targets all`. Match the full path: different sources may share
 a basename. The configured `out/build/wasm-tiles/compile_commands.json` inside Docker
-(`out/docker-build/wasm-tiles/compile_commands.json` on the host) maps source paths to compiler
+(`out/docker-build/wasm-tiles/compile_commands.json` on the host in bind mode) maps source paths to compiler
 commands; find the object path in the `-o` argument and confirm it in Ninja's listing.
 
 ```sh

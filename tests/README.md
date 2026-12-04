@@ -10,7 +10,8 @@ case names. Listing uses the existing binary and skips game initialization.
 
 **Compilation scope:** `./test unit "[relevant_tag]"` still builds the Linux test executable,
 which can trigger substantial C++ compilation. For browser behavior, `./test wasm` can reuse
-the engine objects already compiled by the player in `out/docker-build/wasm-tiles`, but may
+the engine objects already compiled by the player when both use the same
+[Docker storage backend](../build-scripts/README.md#docker-build-storage), but may
 still need to compile test sources, link the test runner, or update its assets. Use the
 [build-validation skill](../.agents/skills/build-validation/SKILL.md) to estimate the build
 before invoking it and follow the [rebuild approval policy](../AGENTS.md).
