@@ -32,6 +32,7 @@ const int UILIST_ADDITIONAL = -1029;
 const int MENU_AUTOASSIGN = -1;
 
 class input_context;
+struct action_hint;
 class string_input_popup;
 class ui_adaptor;
 struct input_event;
@@ -303,6 +304,8 @@ public:
         int r, bool e, int k, const std::string& str, const std::string& column,
         const std::string& desc = "");
     void settext(const std::string& str);
+    void set_action_hints(
+        std::vector<action_hint> hints, std::function<bool(const std::string&)> available = {});
 
     auto set_categories(
         std::vector<std::string> category_names,
@@ -330,6 +333,7 @@ public:
 private:
     int scroll_amount_from_action(const std::string& action);
     void apply_scrollbar();
+    auto action_hint_lines(bool reserve_space) const -> std::vector<std::string>;
     auto cycle_category(bool forward) -> void;
     // This function assumes it's being called from `query` and should
     // not be made public.
@@ -431,6 +435,9 @@ private:
     int vmax = 0;
 
     int desc_lines;
+    int action_hint_height = 0;
+    std::vector<action_hint> action_hints;
+    std::function<bool(const std::string&)> action_hint_available;
 
     bool started = false;
 

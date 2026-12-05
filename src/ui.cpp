@@ -11,6 +11,8 @@
 #include "string_input_popup.h"
 #include "string_utils.h"
 #include "translations.h"
+#include "ui/action_hints.h"
+#include "ui/menu_style.h"
 #include "ui_manager.h"
 
 #include <algorithm>
@@ -150,23 +152,26 @@ void uilist::init() {
     desc_enabled = false; // don't show option description by default
     desc_lines_hint = 6;  // default number of lines for description
     desc_lines = 6;
-    footer_text.clear();          // takes precedence over per-entry descriptions.
-    border_color = c_magenta;     // border color
-    text_color = c_light_gray;    // text color
-    title_color = c_green;        // title color
-    hilight_color = h_white;      // highlight for up/down selection bar
-    hotkey_color = c_light_green; // hotkey text to the right of menu entry's text
-    disabled_color = c_dark_gray; // disabled menu entry
-    allow_disabled = false;       // disallow selecting disabled options
-    allow_anykey = false;         // do not return on unbound keys
-    allow_cancel = true;          // allow canceling with "QUIT" action
-    allow_additional = false;     // do not return on unhandled additional actions
-    hilight_disabled = false;     // if false, hitting 'down' onto a disabled entry will advance
-                                  // downward to the first enabled entry
-    vshift = 0;                   // scrolling menu offset
-    vmax = 0;                     // max entries area rows
-    callback = nullptr;           // * uilist_callback
-    filter.clear();               // filter string. If "", show everything
+    footer_text.clear(); // takes precedence over per-entry descriptions.
+    action_hints.clear();
+    action_hint_available = {};
+    action_hint_height = 0;
+    border_color = BORDER_COLOR;
+    text_color = menu_style::text();
+    title_color = menu_style::text();
+    hilight_color = menu_style::selected();
+    hotkey_color = menu_style::hotkey();
+    disabled_color = menu_style::disabled();
+    allow_disabled = false;   // disallow selecting disabled options
+    allow_anykey = false;     // do not return on unbound keys
+    allow_cancel = true;      // allow canceling with "QUIT" action
+    allow_additional = false; // do not return on unhandled additional actions
+    hilight_disabled = false; // if false, hitting 'down' onto a disabled entry will advance
+                              // downward to the first enabled entry
+    vshift = 0;               // scrolling menu offset
+    vmax = 0;                 // max entries area rows
+    callback = nullptr;       // * uilist_callback
+    filter.clear();           // filter string. If "", show everything
     fentries.clear(); // fentries is the actual display after filtering, and maps displayed entry
                       // number to actual entry number
     fselected = 0;    // selected = fentries[fselected]
@@ -237,6 +242,42 @@ input_context uilist::create_filter_input_context() const {
     ctxt.register_action("SCROLL_UP");
     ctxt.register_action("SCROLL_DOWN");
     return ctxt;
+}
+
+void uilist::set_action_hints(
+    std::vector<action_hint> hints, std::function<bool(const std::string&)> available) {
+    action_hints = std::move(hints);
+    action_hint_available = std::move(available);
+    if (const auto current_ui = ui.lock()) { current_ui->mark_resize(); }
+}
+
+auto uilist::action_hint_lines(bool reserve_space) const -> std::vector<std::string> {
+    if (action_hints.empty() || (!reserve_space && filter_popup)) { return {}; }
+    const auto context = create_main_input_context();
+    const auto registered = context.get_registered_actions_copy();
+    auto hints = std::vector<action_hint>{};
+    for (const auto& hint : action_hints) {
+        if (!std::ranges::contains(registered, hint.action)
+            || (hint.action == "FILTER" && !filtering)
+            || ((hint.action == "LEFT" || hint.action == "RIGHT") && categories.size() < 2)) {
+            continue;
+        }
+        if (!std::ranges::any_of(
+                inp_mngr.get_input_for_action(hint.action, input_category),
+                [](const auto& event) { return event.type == input_event_t::keyboard; })) {
+            continue;
+        }
+        if (!reserve_space) {
+            if (hint.action == "CONFIRM"
+                && (selected < 0 || static_cast<std::size_t>(selected) >= entries.size()
+                    || !(entries[selected].enabled || allow_disabled))) {
+                continue;
+            }
+            if (action_hint_available && !action_hint_available(hint.action)) { continue; }
+        }
+        hints.push_back(hint);
+    }
+    return format_action_hints(context, hints, w_width - 4);
 }
 
 void uilist::filterlist() {
@@ -470,11 +511,12 @@ static int find_minimum_fold_width(
 void uilist::setup() {
     bool w_auto = !w_width_setup.fun;
 
-    // Space for a line between text and entries. Only needed if there is actually text.
-    const int text_separator_line = text.empty() ? 0 : 1;
+    textformatted.clear();
     if (w_auto) {
-        w_width = 4;
-        if (!title.empty()) { w_width = utf8_width(remove_color_tags(title)) + 5; }
+        w_width = action_hints.empty() ? 4 : 44;
+        if (!title.empty()) {
+            w_width = std::max(w_width, utf8_width(remove_color_tags(title)) + 5);
+        }
     } else {
         w_width = w_width_setup.fun();
     }
@@ -578,33 +620,43 @@ void uilist::setup() {
         if (formattxt) { textformatted = foldstring(text, realtextwidth); }
     }
 
-    // shrink-to-fit
+    if (w_auto && w_width > TERMX) { w_width = TERMX; }
+
+    desc_lines = 0;
     if (desc_enabled) {
-        desc_lines = 0;
         for (const uilist_entry& ent : entries) {
             // -2 for borders, -2 for padding
             desc_lines = std::max<
                 int>(desc_lines,
                      foldstring(footer_text.empty() ? ent.desc : footer_text, w_width - 4).size());
         }
-        if (desc_lines <= 0) { desc_enabled = false; }
     }
 
-    if (w_auto && w_width > TERMX) { w_width = TERMX; }
-
-    vmax = entries.size();
     const auto category_lines = categories.empty() ? 0 : 1;
-    int additional_lines =
-        2 + text_separator_line + category_lines + static_cast<int>(textformatted.size());
-    if (desc_enabled) {
-        additional_lines += desc_lines + 1; // add one for description separator line
+    const auto region_height = [](int lines) { return lines > 0 ? lines + 1 : 0; };
+    const auto header_lines = static_cast<int>(textformatted.size());
+    action_hint_height = static_cast<int>(action_hint_lines(true).size());
+    const auto frame_lines = 2 + category_lines;
+    const auto entry_count = static_cast<int>(entries.size());
+    if (h_auto) {
+        w_height = entry_count + frame_lines + region_height(header_lines)
+                 + region_height(desc_lines) + region_height(action_hint_height);
     }
-
-    if (h_auto) { w_height = vmax + additional_lines; }
-
-    if (w_height > TERMY) { w_height = TERMY; }
-
-    if (vmax + additional_lines > w_height) { vmax = w_height - additional_lines; }
+    w_height = std::clamp(w_height, frame_lines + 1, TERMY);
+    auto spare = std::max(0, w_height - frame_lines - 1);
+    // Keep room for a description when both bottom sections can fit.
+    const auto description_reserve = desc_lines > 0 && spare >= 4 ? 2 : 0;
+    action_hint_height = std::min(action_hint_height, std::max(0, spare - description_reserve - 1));
+    spare -= region_height(action_hint_height);
+    const auto visible_header = std::min(
+        header_lines, std::max(0, spare - (action_hint_height > 0 ? description_reserve : 0) - 1));
+    textformatted.resize(visible_header);
+    spare -= region_height(visible_header);
+    desc_lines = std::min(desc_lines, std::max(0, spare - 1));
+    vmax = std::min(
+        entry_count,
+        std::max(1, w_height - frame_lines - region_height(action_hint_height)
+                        - region_height(visible_header) - region_height(desc_lines)));
 
     if (!w_x_setup.fun) {
         w_x = ((TERMX - w_width) / 2);
@@ -632,6 +684,7 @@ void uilist::reposition(ui_adaptor& ui) {
 }
 
 void uilist::apply_scrollbar() {
+    if (vmax < 3 || static_cast<int>(fentries.size()) <= vmax) { return; }
     int sbside = (pad_left <= 0 ? 0 : w_width - 1);
     int estart = textformatted.size();
     if (estart > 0) {
@@ -648,9 +701,6 @@ void uilist::apply_scrollbar() {
         .viewport_pos(vshift)
         .viewport_size(vmax)
         .border_color(border_color)
-        .arrow_color(border_color)
-        .slot_color(c_light_gray)
-        .bar_color(c_cyan_cyan)
         .scroll_to_last(false)
         .apply(window);
 }
@@ -662,14 +712,8 @@ void uilist::show(ui_adaptor& ui) {
     if (!started) { setup(); }
 
     werase(window);
-    draw_border(window, border_color);
-    if (!title.empty()) {
-        // NOLINTNEXTLINE(cata-use-named-point-constants)
-        mvwprintz(window, point(1, 0), border_color, "< ");
-        auto title_print_color = title_color;
-        print_colored_text(window, point(3, 0), title_print_color, title_color, title, _color_error);
-        wprintz(window, border_color, " >");
-    }
+    menu_style::
+        draw_frame(window, title, border_color, title_color, _color_error, pad_left, pad_right);
 
     const int text_lines = textformatted.size();
     int estart = 1;
@@ -679,11 +723,7 @@ void uilist::show(ui_adaptor& ui) {
                            "%s", textformatted[i]);
         }
 
-        mvwputch(window, point(0, text_lines + 1), border_color, LINE_XXXO);
-        for (int i = 1; i < w_width - 1; ++i) {
-            mvwputch(window, point(i, text_lines + 1), border_color, LINE_OXOX);
-        }
-        mvwputch(window, point(w_width - 1, text_lines + 1), border_color, LINE_XOXX);
+        menu_style::draw_divider(window, text_lines + 1, border_color);
         estart += text_lines + 1; // +1 for the horizontal line.
     }
 
@@ -734,8 +774,9 @@ void uilist::show(ui_adaptor& ui) {
                 // cells less to be used.
                 const auto entry = utf8_wrapper(
                     ei == selected ? remove_color_tags(entries[ei].txt) : entries[ei].txt);
-                trim_and_print(window, point(pad_left + 4, estart + si), max_entry_len, co,
-                               _color_error, "%s", entry.c_str());
+                trim_and_print(
+                    window, point(pad_left + 4, estart + si), std::min(max_entry_len, pad_size - 3),
+                    co, _color_error, "%s", entry.c_str());
 
                 if (max_column_len && !entries[ei].ctxt.empty()) {
                     const auto centry = utf8_wrapper(
@@ -758,25 +799,28 @@ void uilist::show(ui_adaptor& ui) {
         }
     }
 
-    if (desc_enabled) {
-        // draw border
-        mvwputch(window, point(0, w_height - desc_lines - 2), border_color, LINE_XXXO);
-        for (int i = 1; i < w_width - 1; ++i) {
-            mvwputch(window, point(i, w_height - desc_lines - 2), border_color, LINE_OXOX);
-        }
-        mvwputch(window, point(w_width - 1, w_height - desc_lines - 2), border_color, LINE_XOXX);
-
-        // clear previous desc the ugly way
-        for (int y = desc_lines + 1; y > 1; --y) {
-            for (int x = 2; x < w_width - 2; ++x) {
-                mvwputch(window, point(x, w_height - y), text_color, " ");
+    const auto y = w_height - 1 - (action_hint_height > 0 ? action_hint_height + 1 : 0);
+    if (desc_lines > 0) {
+        const auto first_line = y - desc_lines;
+        menu_style::draw_divider(window, first_line - 1, border_color);
+        if (!footer_text.empty() || static_cast<size_t>(selected) < entries.size()) {
+            const auto lines =
+                foldstring(footer_text.empty() ? entries[selected].desc : footer_text, w_width - 4);
+            const auto description_color =
+                text_color == menu_style::text() ? menu_style::description() : text_color;
+            for (auto i = 0; i < desc_lines && i < static_cast<int>(lines.size()); ++i) {
+                const auto truncated =
+                    i == desc_lines - 1 && i + 1 < static_cast<int>(lines.size());
+                trim_and_print(
+                    window, point(2, first_line + i), w_width - 4, description_color,
+                    truncated ? trim_by_length(lines[i], w_width - 7) + "..." : lines[i],
+                    _color_error);
             }
         }
-
-        if (static_cast<size_t>(selected) < entries.size()) {
-            fold_and_print(window, point(2, w_height - desc_lines - 1), w_width - 4, text_color,
-                           footer_text.empty() ? entries[selected].desc : footer_text);
-        }
+    }
+    if (action_hint_height > 0) {
+        menu_style::draw_divider(window, y, border_color);
+        draw_action_hints(window, point(2, y + 1), action_hint_lines(false), action_hint_height);
     }
 
     std::optional<point> cursor_pos;
@@ -963,6 +1007,7 @@ void uilist::query(bool loop, int timeout) {
             }
         }
 
+        if (ret_act == "HELP_KEYBINDINGS" && !action_hints.empty()) { ui->mark_resize(); }
         ui_manager::redraw();
     } while (loop && ret == UILIST_WAIT_INPUT);
 }

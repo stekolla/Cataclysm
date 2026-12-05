@@ -38,6 +38,7 @@
 #include "text_snippets.h"
 #include "translations.h"
 #include "ui.h"
+#include "ui/action_hints.h"
 #include "ui_manager.h"
 #include "wcwidth.h"
 #include "worldfactory.h"
@@ -689,17 +690,11 @@ auto main_menu::load_character_tab() -> bool {
         }
     }
     while (!saves.empty()) {
-        auto mmenu = uilist(_("Continue Game"), {});
+        auto mmenu = uilist{};
+        mmenu.title = _("Continue Game");
         mmenu.input_category = "CONTINUE_SAVES";
         mmenu.additional_actions = {{"SAVE_INFO", translation()}, {"DELETE_SAVE", translation()}};
         mmenu.allow_additional = true;
-        const auto save_keys = input_context("CONTINUE_SAVES");
-        mmenu.text = string_format(
-            _("[%s] Continue  [%s] Game information  [%s] Delete saved game  [%s] Back"),
-            save_keys.get_desc("CONFIRM", 1), save_keys.get_desc("SAVE_INFO", 1),
-            save_keys.get_desc("DELETE_SAVE", 1), save_keys.get_desc("QUIT", 1));
-        mmenu.border_color = c_light_gray;
-        mmenu.hotkey_color = c_yellow;
         auto cb = sound_on_move_uilist_callback(this);
         mmenu.callback = &cb;
         mmenu.selected = selected;
@@ -708,6 +703,15 @@ auto main_menu::load_character_tab() -> bool {
             mmenu.entries.emplace_back(index++, true, 0, entry.label);
         }
         mmenu.entries.emplace_back(index, true, 0, _("<= Return"));
+        mmenu.set_action_hints(
+            {{"QUIT", to_translation("Back")},
+             {"CONFIRM", to_translation("Select")},
+             {"SAVE_INFO", to_translation("Game information")},
+             {"DELETE_SAVE", to_translation("Delete saved game")}},
+            [&mmenu, index](const std::string& action) {
+                return (action != "SAVE_INFO" && action != "DELETE_SAVE")
+                    || (mmenu.selected >= 0 && mmenu.selected < index);
+            });
         const auto saves_ui = mmenu.create_or_get_ui_adaptor();
         do {
             mmenu.query(false);

@@ -71,6 +71,18 @@ See [primary world setup](../../src/worldfactory.cpp) and
 persistence. Advanced settings uses the option model for value formatting, validation, and
 prerequisites, and adjusts layout preferences for its longer labels.
 
+For `uilist`, use `text` for screen-level instructions, `desc_enabled` and entry descriptions
+for information about the current choice, and `set_action_hints` for persistent keyboard
+commands. Hints wrap independently and use the menu's existing input context. They do not
+register actions or change how actions dispatch. Pass an availability predicate if a shortcut
+only applies to some choices. `footer_text` remains available for legacy fixed descriptions;
+it replaces entry descriptions, not the action-hint region.
+
+[Continue Game](../../src/main_menu.cpp) shows contextual commands only on save entries.
+[Map notes](../../src/overmap/overmap_ui.cpp) combines searchable entries, a secondary column,
+entry descriptions, and action hints. Keep the shared menu colors by default; override them
+for meaningful warnings, statuses, or specialized panels, not decoration.
+
 ## Domain-specific components
 
 | Component                                                                                         | Use                                                               | Limits                                                                                            |

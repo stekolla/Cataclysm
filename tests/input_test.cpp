@@ -2,6 +2,7 @@
 #include "filesystem.h"
 #include "input.h"
 #include "path_info.h"
+#include "ui/action_hints.h"
 
 #include <algorithm>
 #include <fstream>
@@ -91,4 +92,26 @@ TEST_CASE("manual combat default bindings reserve backtab for the toggle", "[inp
     CHECK(autoattack_key == inp_mngr.get_keycode("TAB"));
     CHECK(toggle_key == inp_mngr.get_keycode("BACKTAB"));
     CHECK(removed_manual_attack_key == 0);
+}
+
+TEST_CASE("menu_action_hints_wrap_and_follow_local_bindings", "[data][input][keybindings]") {
+    auto restore_keybindings = user_keybindings_file_guard();
+    write_user_keybindings(R"({
+  "type": "keybinding",
+  "id": "SAVE_INFO",
+  "category": "CONTINUE_SAVES",
+  "bindings": [ { "input_method": "keyboard", "key": "z" } ]
+})");
+    inp_mngr.init();
+
+    const auto context = input_context("CONTINUE_SAVES");
+    CHECK(format_action_hints(context, {}, 40).empty());
+    const auto hints = std::vector<action_hint>{
+        {"SAVE_INFO", no_translation("Details")},
+        {"DELETE_SAVE", no_translation("Delete")},
+    };
+    CHECK(format_action_hints(context, hints, 40)
+          == std::vector<std::string>{"[z] Details   [d] Delete"});
+    CHECK(format_action_hints(context, hints, 15)
+          == std::vector<std::string>{"[z] Details", "[d] Delete"});
 }

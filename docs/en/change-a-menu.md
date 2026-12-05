@@ -144,6 +144,9 @@ current selection must be visually apparent.
   action just to reduce keystrokes.
 - Use the existing filter, paging, and category facilities for long lists where useful. Retain a
   visible selection and handle empty lists gracefully.
+- Keep keyboard hints in the action-hint region instead of the header or description. Advertise
+  only available actions, and put essential actions first. Preserve semantic color overrides,
+  such as warnings or item usability, without restyling the entire window.
 
 ### Settings and value selection
 

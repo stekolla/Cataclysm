@@ -55,6 +55,7 @@
 #include "translations.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/action_hints.h"
 #include "ui_manager.h"
 #include "uistate.h"
 #include "units.h"
@@ -664,11 +665,16 @@ static auto show_notes_manager(const tripoint_abs_omt& origin) -> tripoint_abs_o
         nmenu.additional_actions.emplace_back("CLEAR_FILTER", translation());
         nmenu.additional_actions.emplace_back("MARK_DANGER", translation());
         const input_context ctxt(nmenu.input_category);
-        nmenu.text = string_format(
-            _("<%s> - center on note, <%s> - edit note, <%s> - mark as dangerous, <%s> - delete note, <%s> - close window"),
-            colorize("RETURN", c_yellow), colorize(ctxt.key_bound_to("EDIT_NOTE"), c_yellow),
-            colorize(ctxt.key_bound_to("MARK_DANGER"), c_red),
-            colorize(ctxt.key_bound_to("DELETE_NOTE"), c_yellow), colorize("ESCAPE", c_yellow));
+        nmenu.set_action_hints(
+            {{"QUIT", to_translation("Close")},
+             {"CONFIRM", to_translation("Center on note")},
+             {"FILTER", to_translation("Filter")},
+             {"EDIT_NOTE", to_translation("Edit note")},
+             {"MARK_DANGER", to_translation("Mark as dangerous")},
+             {"DELETE_NOTE", to_translation("Delete note")}},
+            [&nmenu](const std::string& action) {
+                return action == "QUIT" || action == "FILTER" || nmenu.selected >= 0;
+            });
 
         std::vector<note_cached> notes;
         for (int zlev = -OVERMAP_DEPTH; zlev <= OVERMAP_HEIGHT; zlev++) {
