@@ -70,6 +70,88 @@ Use `require("./helper")` for a module next to the current script, or a dotted n
 `require("helpers.actions")` to resolve a module from the current content directory.
 The loader checks for a `.lua` file or an `init.lua` in the named directory.
 
+### Standard settings and detail menus
+
+Use these synchronous menus from an interactive flow, not a draw callback or a headless script.
+C++ owns input and rendering. The declarations are read before the menu opens; invalid definitions
+raise Lua errors. No Lua callbacks run while a menu is open. Handle returned action IDs after the
+menu closes, including when another menu needs to open.
+
+Paste either example into the debug Lua console to try it. The settings menu accepts `rows` instead
+of `pages` for a single untabbed list.
+
+```lua
+local ui = require("lib.ui")
+local result = ui.settings({
+  title = "Power controller",
+  pages = {
+    { id = "power", label = "Power", rows = {
+      { id = "enabled", type = "boolean", label = "Enabled", value = false },
+      { id = "mode", type = "enum", label = "Mode", value = "Normal",
+        values = { "Standby", "Normal" }, enabled_if = "enabled" },
+      { id = "limits", type = "category", label = "Limits", expanded = true },
+      { id = "limit", parent = "limits", type = "number", label = "Limit",
+        value = 50, min = 0, max = 100, step = 5 },
+      { id = "ratio", parent = "limits", type = "decimal", label = "Ratio",
+        value = 1.25, min = 0.5, max = 2, step = 0.25 },
+    } },
+    { id = "info", label = "Info", rows = {
+      { id = "notes", type = "text", label = "Notes", value = "", max_length = 80 },
+      { id = "status", type = "read_only", label = "Status", value = "Ready" },
+      { id = "help", type = "action", label = "More information", shortcut = 1 },
+    } },
+  },
+})
+if result.outcome == "accepted" and result.values then
+  print(result.values.enabled, result.values.limit, result.values.ratio)
+elseif result.outcome == "action" then
+  print("Requested action:", result.action)
+else
+  print("Canceled")
+end
+```
+
+Apply (`!` by default) returns `outcome = "accepted"` and the editable `values` by row ID.
+Escape returns only `outcome = "canceled"`. Action rows close the menu and return
+`outcome = "action"` and the row ID as `action`, without applying the draft. Use unique row
+IDs across pages. `parent` names an earlier category on the same page. `enabled = false`
+disables a control; `enabled_if` ties availability to the current draft of a boolean row.
+Descriptions remain inspectable for disabled controls. Whole-number steps default to 1;
+decimal controls require a positive step and use a period for direct input.
+
+```lua
+local ui = require("lib.ui")
+local result = ui.detail_list({
+  title = "Research projects",
+  summary = "One project ready",
+  tabs = {
+    { id = "projects", label = "Projects", entries = {
+      { id = "notes", label = "Lab notes", details = "Read-only background information." },
+      { id = "robotics", label = "Robotics", details = "Research advanced robotics.",
+        actions = { "select", "bookmark" } },
+      { id = "power", label = "Energy storage", enabled = false,
+        details = "Requires additional lab equipment." },
+    } },
+    { id = "archive", label = "Archive", entries = {}, empty_text = "No archived projects." },
+  },
+  actions = {
+    { id = "select", label = "Select project" },
+    { id = "bookmark", label = "Bookmark project", shortcut = 2 },
+  },
+})
+if result.outcome == "action" then print(result.action, result.entry, result.tab) end
+```
+
+Use `entries` and optional `empty_text` at the top level for a single list. Entry IDs are
+unique across tabs. Entries without actions are browse-only; disabled entries remain
+readable and cannot invoke actions. An entry can override `detail_title`; descriptions
+support the usual color markup. One action can use Enter by omitting `shortcut`. On
+Escape, no action, entry, or tab is returned.
+
+Both menus accept shortcut slots `1`, `2`, and `3` (default keys `a`, `s`, and `d`).
+Each slot can be assigned once per menu. The player can rebind them in the menu's binding
+screen; declarations cannot remap input or replace Escape.
+
 ## Lua hooks
 
 Hooks live in `game.hooks` and are lists of callbacks.

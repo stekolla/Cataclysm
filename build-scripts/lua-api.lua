@@ -39,3 +39,78 @@ game = {}
 ---@field rng fun(lo: integer, hi: integer): integer
 ---@field get_avatar fun(): Avatar
 gapi = {}
+
+---@class UiSettingsRow
+---@field id string
+---@field type "boolean"|"enum"|"number"|"decimal"|"text"|"read_only"|"category"|"action"
+---@field label string
+---@field description? string
+---@field value? boolean|number|string
+---@field values? string[]
+---@field min? number
+---@field max? number
+---@field step? number
+---@field max_length? integer
+---@field expanded? boolean
+---@field parent? string
+---@field enabled? boolean
+---@field enabled_if? string
+---@field shortcut? integer
+
+---@class UiSettingsPage
+---@field id string
+---@field label string
+---@field rows UiSettingsRow[]
+
+---@class UiSettingsConfig
+---@field title string
+---@field rows? UiSettingsRow[]
+---@field pages? UiSettingsPage[]
+
+---@class UiSettingsResult
+---@field outcome "accepted"|"canceled"|"action"
+---@field values? table<string, boolean|number|string>
+---@field action? string
+
+---@class UiDetailEntry
+---@field id string
+---@field label string
+---@field detail_title? string
+---@field details? string
+---@field enabled? boolean
+---@field actions? string[]
+
+---@class UiDetailTab
+---@field id string
+---@field label string
+---@field entries UiDetailEntry[]
+---@field empty_text? string
+
+---@class UiDetailAction
+---@field id string
+---@field label string
+---@field shortcut? integer
+
+---@class UiDetailConfig
+---@field title string
+---@field summary? string
+---@field entries? UiDetailEntry[]
+---@field empty_text? string
+---@field tabs? UiDetailTab[]
+---@field actions? UiDetailAction[]
+
+---@class UiDetailResult
+---@field outcome "action"|"canceled"
+---@field action? string
+---@field entry? string
+---@field tab? string
+
+standard_ui = {}
+
+---@param config UiSettingsConfig
+---@return UiSettingsResult
+function standard_ui.settings(config) end
+
+---@param config UiDetailConfig
+---@return UiDetailResult
+function standard_ui.detail_list(config) end

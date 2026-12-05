@@ -1,5 +1,8 @@
 local ui = {}
 
+ui.settings = standard_ui.settings
+ui.detail_list = standard_ui.detail_list
+
 ---@param str string
 ---@param color Color?
 ui.query_any_key = function(str, color)

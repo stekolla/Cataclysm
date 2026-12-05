@@ -2219,6 +2219,46 @@
   },
   {
     "type": "keybinding",
+    "id": "LUA_MENU_APPLY",
+    "category": "LUA_STANDARD_MENU",
+    "name": "Apply settings",
+    "bindings": [ { "input_method": "keyboard", "key": "!" }, { "input_method": "keyboard", "key": "CTRL+S" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "LUA_MENU_ACTION_1",
+    "category": "LUA_STANDARD_MENU",
+    "name": "Contextual shortcut 1",
+    "bindings": [ { "input_method": "keyboard", "key": "a" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "LUA_MENU_ACTION_2",
+    "category": "LUA_STANDARD_MENU",
+    "name": "Contextual shortcut 2",
+    "bindings": [ { "input_method": "keyboard", "key": "s" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "LUA_MENU_ACTION_3",
+    "category": "LUA_STANDARD_MENU",
+    "name": "Contextual shortcut 3",
+    "bindings": [ { "input_method": "keyboard", "key": "d" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "LUA_STANDARD_MENU",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "LUA_STANDARD_MENU",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "TOGGLE_SAFE_FUEL",
     "category": "BIONICS",
     "name": "Toggle fuel saving",

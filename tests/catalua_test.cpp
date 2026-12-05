@@ -82,6 +82,45 @@
 #define CHECK_TUPLE(...) CHECK((__VA_ARGS__))
 
 TEST_CASE(
+    "Lua standard menus reject invalid declarations before opening", "[unit][lua][standard_ui]") {
+    auto lua = make_lua_state();
+    const auto result = lua.safe_script(
+        R"(
+        local function rejects(fragment, run, config)
+          local ok, err = pcall(run, config)
+          assert(not ok and tostring(err):find(fragment, 1, true), tostring(err))
+        end
+
+        local row = {id="limit", type="number", label="Limit", min=0, max=2, value=1.5}
+        rejects("field 'value'", standard_ui.settings, {title="Settings", rows={row}})
+        row.value = 1
+        row.enabled_if = "missing"
+        rejects("enabled_if", standard_ui.settings, {title="Settings", rows={row}})
+        row.enabled_if = nil
+        row.min = 3
+        rejects("invalid numeric bounds", standard_ui.settings, {title="Settings", rows={row}})
+        row.min = 0
+        rejects("duplicate ID", standard_ui.settings, {title="Settings", rows={row, row}})
+        rejects("unavailable in test mode", standard_ui.settings, {title="Settings", rows={row}})
+
+        local entry = {id="one", label="One", actions={"missing"}}
+        rejects("unknown or duplicate detail action", standard_ui.detail_list,
+                {title="Details", entries={entry}})
+        entry.actions = nil
+        rejects("invalid array", standard_ui.detail_list,
+                {title="Details", entries={[1]=entry, [3]=entry}})
+        rejects("unique slot", standard_ui.detail_list, {
+          title="Details", entries={entry},
+          actions={{id="one", label="One", shortcut=1}, {id="two", label="Two", shortcut=1}},
+        })
+        rejects("unavailable in test mode", standard_ui.detail_list,
+                {title="Details", entries={entry}})
+    )",
+        sol::script_pass_on_error);
+    if (!result.valid()) { FAIL(result.get<sol::error>().what()); }
+}
+
+TEST_CASE(
     "Lua monster special attacks use the real melee actor", "[lua][monster][special_attack]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
