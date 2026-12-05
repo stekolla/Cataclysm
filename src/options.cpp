@@ -14,7 +14,6 @@
 #include "fstream_utils.h"
 #include "game.h"
 #include "game_constants.h"
-#include "input.h"
 #include "json.h"
 #include "line.h"
 #include "map/map.h"
@@ -22,6 +21,7 @@
 #include "mod_manager.h"
 #include "output.h"
 #include "path_info.h"
+#include "platform/browser_storage.h"
 #include "point.h"
 #include "popup.h"
 #include "preload_config.h"
@@ -812,13 +812,6 @@ void options_manager::cOpt::setPrerequisites(
 std::string options_manager::cOpt::getPrerequisite() const { return sPrerequisite; }
 
 bool options_manager::cOpt::hasPrerequisite() const { return !sPrerequisite.empty(); }
-
-bool options_manager::cOpt::checkPrerequisite() const {
-    if (!hasPrerequisite()) { return true; }
-    auto& manager = get_options();
-    return manager.has_option(sPrerequisite)
-        && prerequisite_matches(manager.get_option(sPrerequisite));
-}
 
 auto options_manager::cOpt::check_prerequisite(const options_container& context) const -> bool {
     if (!hasPrerequisite()) { return true; }
@@ -3148,116 +3141,57 @@ static void refresh_tiles(
 static void refresh_tiles(bool, bool, bool, bool) {}
 #endif // TILES
 
-static void draw_borders_external(
-    const catacurses::window& w, int horizontal_level, const std::set<int>& vert_lines) {
-    draw_border(w, BORDER_COLOR, _(" OPTIONS "));
-    // intersections
-    mvwputch(w, point(0, horizontal_level), BORDER_COLOR, LINE_XXXO);              // |-
-    mvwputch(w, point(getmaxx(w) - 1, horizontal_level), BORDER_COLOR, LINE_XOXX); // -|
-    for (auto& x : vert_lines) {
-        mvwputch(w, point(x + 1, getmaxy(w) - 1), BORDER_COLOR, LINE_XXOX); // _|_
-    }
-    wnoutrefresh(w);
-}
+namespace {
 
-static void draw_borders_internal(const catacurses::window& w, std::set<int>& vert_lines) {
-    for (int i = 0; i < getmaxx(w); ++i) {
-        if (vert_lines.contains(i)) {
-            // intersection
-            mvwputch(w, point(i, 0), BORDER_COLOR, LINE_OXXX);
-        } else {
-            // regular line
-            mvwputch(w, point(i, 0), BORDER_COLOR, LINE_OXOX);
-        }
-    }
-    wnoutrefresh(w);
-}
-
-std::string options_manager::PageItem::fmt_tooltip(
-    const Group& group, const options_manager::options_container& cont) const {
-    switch (type) {
-        case ItemType::BlankLine:
-            return "";
-        case ItemType::GroupHeader: {
-            return group.tooltip_.translated();
-        }
-        case ItemType::Option: {
-            const std::string& opt_name = data;
-            const cOpt& opt = cont.find(opt_name)->second;
-            std::string ret = string_format("%s #%s", opt.getTooltip(), opt.getDefaultText());
+auto option_description(const options_manager::cOpt& option) -> std::string {
+    auto description = string_format("%s\n%s", option.getTooltip(), option.getDefaultText());
 #if defined(TILES) || defined(_WIN32)
-            if (opt_name == "TERMINAL_X") {
-                int new_window_width = 0;
-                new_window_width = projected_window_width();
-
-                ret += " -- ";
-                ret += string_format(
-                    vgettext("The window will be %d pixel wide with the selected value.",
-                             "The window will be %d pixels wide with the selected value.",
-                             new_window_width),
-                    new_window_width);
-            } else if (opt_name == "TERMINAL_Y") {
-                int new_window_height = 0;
-                new_window_height = projected_window_height();
-
-                ret += " -- ";
-                ret += string_format(
-                    vgettext("The window will be %d pixel tall with the selected value.",
-                             "The window will be %d pixels tall with the selected value.",
-                             new_window_height),
-                    new_window_height);
-            }
-#endif
-            return ret;
-        }
-        default:
-            abort();
+    if (option.getName() == "TERMINAL_X") {
+        const auto width = projected_window_width();
+        description +=
+            "\n"
+            + string_format(
+                vgettext("The window will be %d pixel wide with the selected value.",
+                         "The window will be %d pixels wide with the selected value.", width),
+                width);
+    } else if (option.getName() == "TERMINAL_Y") {
+        const auto height = projected_window_height();
+        description +=
+            "\n"
+            + string_format(
+                vgettext("The window will be %d pixel tall with the selected value.",
+                         "The window will be %d pixels tall with the selected value.", height),
+                height);
     }
+#endif
+    return description;
 }
 
-/** String with color */
-struct string_col {
-    std::string s;
-    nc_color col;
+} // namespace
 
-    string_col(): col(c_black) {}
-    string_col(const std::string& s, nc_color col): s(s), col(col) {}
-};
-
-void options_manager::show_world_settings(WORLDINFO& draft) const {
-    const auto page = std::ranges::find(pages_, world_default, &Page::id_);
-    if (page == pages_.end()) {
-        debugmsg("World options page is missing");
-        return;
-    }
-
-    auto menu = settings_list(
-        _("Advanced World Settings"), "ADVANCED_WORLD_SETTINGS",
-        {.max_width = 100, .max_rows = 22, .label_percent = 72, .description_rows = 4});
-    menu.add_row(
-        {_("Difficulty"), settings_list::read_only{[&] { return draft.difficulty_name(); }}});
-    menu.add_row({{}, settings_list::separator{}});
-    auto& context = draft.WORLD_OPTIONS;
+void options_manager::populate_settings_page(
+    settings_list& menu, int page_id, const Page& page, options_container& context) const {
     auto categories = std::unordered_map<std::string, int>{};
-    for (const auto& item : page->items_) {
+    for (const auto& item : page.items_) {
         if (item.type == ItemType::GroupHeader) {
             const auto& group = find_group(item.group);
             categories.emplace(
                 item.group,
-                menu.add_row(
-                    {group.name_.translated(), settings_list::category{},
-                     [tooltip = group.tooltip_] { return tooltip.translated(); }}));
+                menu.add_row(page_id,
+                             {group.name_.translated(), settings_list::category{},
+                              [tooltip = group.tooltip_] { return tooltip.translated(); }}));
             continue;
         }
         const auto group = categories.find(item.group);
         const auto parent = group == categories.end() ? std::nullopt : std::optional(group->second);
         if (item.type == ItemType::BlankLine) {
-            menu.add_row({.label = {}, .value = settings_list::separator{}, .parent = parent});
+            menu.add_row(page_id,
+                         {.label = {}, .value = settings_list::separator{}, .parent = parent});
             continue;
         }
         const auto found = context.find(item.data);
         if (found == context.end()) {
-            debugmsg("Missing world draft option %s", item.data);
+            debugmsg("Missing option %s on settings page %s", item.data, page.id_);
             continue;
         }
         auto& option = found->second;
@@ -3290,55 +3224,72 @@ void options_manager::show_world_settings(WORLDINFO& draft) const {
         } else if (type == "string_select" || type == "int_map") {
             control = settings_list::enumeration{display, adjust};
         } else {
-            debugmsg("Unsupported world option type %s for %s", type, item.data);
+            debugmsg("Unsupported option type %s for %s", type, item.data);
             continue;
         }
 
-        menu.add_row({
-            .label = option.getMenuText(),
-            .value = std::move(control),
-            .description =
-                [&option, &context] {
-                    auto description =
-                        string_format("%s\n%s", option.getTooltip(), option.getDefaultText());
-                    if (!option.check_prerequisite(context)) {
-                        const auto prerequisite = context.find(option.getPrerequisite());
-                        if (prerequisite == context.end()) {
-                            description =
-                                string_format(_("Unavailable: prerequisite %s is missing."),
-                                              option.getPrerequisite())
-                                + "\n" + description;
-                        } else {
-                            const auto& required = prerequisite->second;
-                            const auto values = enumerate_as_string(
-                                option.sPrerequisiteAllowedValues.begin(),
-                                option.sPrerequisiteAllowedValues.end(),
-                                [&required](const std::string& value) -> std::string {
-                                    if (required.getType() == "bool") {
-                                        if (value == "true") { return _("True"); }
-                                        if (value == "false") { return _("False"); }
-                                    }
-                                    for (const auto& item : required.vItems) {
-                                        if (item.first == value) {
-                                            return item.second.translated();
+        menu.add_row(
+            page_id,
+            {
+                .label = option.getMenuText(),
+                .value = std::move(control),
+                .description =
+                    [&option, &context] {
+                        auto description = option_description(option);
+                        if (!option.check_prerequisite(context)) {
+                            const auto prerequisite = context.find(option.getPrerequisite());
+                            if (prerequisite == context.end()) {
+                                description =
+                                    string_format(_("Unavailable: prerequisite %s is missing."),
+                                                  option.getPrerequisite())
+                                    + "\n" + description;
+                            } else {
+                                const auto& required = prerequisite->second;
+                                const auto values = enumerate_as_string(
+                                    option.sPrerequisiteAllowedValues.begin(),
+                                    option.sPrerequisiteAllowedValues.end(),
+                                    [&required](const std::string& value) -> std::string {
+                                        if (required.getType() == "bool") {
+                                            if (value == "true") { return _("True"); }
+                                            if (value == "false") { return _("False"); }
                                         }
-                                    }
-                                    return value;
-                                },
-                                enumeration_conjunction::or_);
-                            description =
-                                string_format(_("Unavailable: %1$s must be set to %2$s."),
-                                              required.getMenuText(), values)
-                                + "\n" + description;
+                                        for (const auto& item : required.vItems) {
+                                            if (item.first == value) {
+                                                return item.second.translated();
+                                            }
+                                        }
+                                        return value;
+                                    },
+                                    enumeration_conjunction::or_);
+                                description =
+                                    string_format(_("Unavailable: %1$s must be set to %2$s."),
+                                                  required.getMenuText(), values)
+                                    + "\n" + description;
+                            }
                         }
-                    }
-                    return description;
-                },
-            .enabled = [&option, &context] { return option.check_prerequisite(context); },
-            .inspect_when_disabled = true,
-            .parent = parent,
-        });
+                        return description;
+                    },
+                .enabled = [&option, &context] { return option.check_prerequisite(context); },
+                .inspect_when_disabled = true,
+                .parent = parent,
+            });
     }
+}
+
+void options_manager::show_world_settings(WORLDINFO& draft) const {
+    const auto page = std::ranges::find(pages_, world_default, &Page::id_);
+    if (page == pages_.end()) {
+        debugmsg("World options page is missing");
+        return;
+    }
+
+    auto menu = settings_list(
+        _("Advanced World Settings"), "ADVANCED_WORLD_SETTINGS",
+        {.max_width = 100, .max_rows = 22, .label_percent = 72, .description_rows = 4});
+    menu.add_row(
+        {_("Difficulty"), settings_list::read_only{[&] { return draft.difficulty_name(); }}});
+    menu.add_row({{}, settings_list::separator{}});
+    populate_settings_page(menu, 0, *page, draft.WORLD_OPTIONS);
     menu.add_shortcut({"RESET_WORLD_SETTINGS", to_translation("Reset settings")}, [&draft] {
         if (query_yn(_("Reset all advanced settings to their defaults for this game?"))) {
             draft.reset_advanced_settings();
@@ -3347,11 +3298,21 @@ void options_manager::show_world_settings(WORLDINFO& draft) const {
     menu.run();
 }
 
-void options_manager::show(bool ingame) {
-    const int iWorldOptPage =
-        std::ranges::find_if(pages_, [&](const Page& p) { return p.id_ == world_default; })
-        - pages_.begin();
+void options_manager::sync_terminal_dimensions(int width, int height) {
+    auto& x = get_option("TERMINAL_X");
+    auto& y = get_option("TERMINAL_Y");
+    x.setValue(width);
+    y.setValue(height);
 
+    if (options_before_edit_) {
+        // Resizing updates the baseline without committing other pending edits.
+        options_before_edit_->at("TERMINAL_X") = x;
+        options_before_edit_->at("TERMINAL_Y") = y;
+    }
+    save();
+}
+
+void options_manager::show(bool ingame) {
     // temporary alias so the code below does not need to be changed
     options_container& OPTIONS = options;
     refresh_title_screen_option();
@@ -3359,356 +3320,25 @@ void options_manager::show(bool ingame) {
     auto OPTIONS_OLD = OPTIONS;
     if (world_generator->active_world == nullptr) { ingame = false; }
 
-    std::set<int> vert_lines;
-    vert_lines.insert(4);
-    vert_lines.insert(60);
-
-    int iCurrentPage = 0;
-    int iCurrentLine = 0;
-    int iStartPos = 0;
-
-    std::unordered_map<std::string, bool> groups_state;
-    groups_state.emplace("", true); // Non-existent group
-    for (const Group& g : groups_) { groups_state.emplace(g.id_, false); }
-
-    input_context ctxt("OPTIONS");
-    ctxt.register_cardinal();
-    ctxt.register_action("QUIT");
-    ctxt.register_action("NEXT_TAB");
-    ctxt.register_action("PREV_TAB");
-    ctxt.register_action("CONFIRM");
-    ctxt.register_action("HELP_KEYBINDINGS");
-
-    int iMinScreenWidth = 0;
-    const int iTooltipHeight = 4;
-    int iContentHeight = 0;
-
-    catacurses::window w_options_border;
-    catacurses::window w_options_tooltip;
-    catacurses::window w_options_header;
-    catacurses::window w_options;
-
-    const auto init_windows = [&](ui_adaptor& ui) {
-        if (OPTIONS.contains("TERMINAL_X")) {
-            if (OPTIONS_OLD.contains("TERMINAL_X")) {
-                OPTIONS_OLD["TERMINAL_X"] = OPTIONS["TERMINAL_X"];
+    auto restore_snapshot = restore_on_out_of_scope(options_before_edit_);
+    options_before_edit_ = &OPTIONS_OLD;
+    {
+        auto menu = settings_list(
+            _("Options"), "OPTIONS",
+            {.max_width = 100, .label_percent = 64, .description_rows = 4});
+        for (const auto& page : pages_) {
+            if (page.id_ != world_default) {
+                const auto id = menu.add_page(page.name_.translated());
+                populate_settings_page(menu, id, page, OPTIONS);
             }
         }
-        if (OPTIONS.contains("TERMINAL_Y")) {
-            if (OPTIONS_OLD.contains("TERMINAL_Y")) {
-                OPTIONS_OLD["TERMINAL_Y"] = OPTIONS["TERMINAL_Y"];
-            }
-        }
-
-        iMinScreenWidth = std::max(FULL_SCREEN_WIDTH, TERMX / 2);
-        const int iOffsetX = TERMX > FULL_SCREEN_WIDTH ? (TERMX - iMinScreenWidth) / 2 : 0;
-        iContentHeight = TERMY - 3 - iTooltipHeight;
-
-        w_options_border = catacurses::newwin(TERMY, iMinScreenWidth, point(iOffsetX, 0));
-        w_options_tooltip =
-            catacurses::newwin(iTooltipHeight, iMinScreenWidth - 2, point(1 + iOffsetX, 1));
-        w_options_header =
-            catacurses::newwin(1, iMinScreenWidth - 2, point(1 + iOffsetX, 1 + iTooltipHeight));
-        w_options = catacurses::
-            newwin(iContentHeight, iMinScreenWidth - 2, point(1 + iOffsetX, iTooltipHeight + 2));
-
-        ui.position_from_window(w_options_border);
-    };
-
-    ui_adaptor ui;
-    ui.on_screen_resize(init_windows);
-    init_windows(ui);
-    ui.on_redraw([&](const ui_adaptor&) {
-        werase(w_options_header);
-        werase(w_options_border);
-        werase(w_options_tooltip);
-        werase(w_options);
-
-        draw_borders_external(w_options_border, iTooltipHeight + 1, vert_lines);
-        draw_borders_internal(w_options_header, vert_lines);
-
-        auto& cOPTIONS = OPTIONS;
-
-        const Page& page = pages_[iCurrentPage];
-        const std::vector<PageItem>& page_items = page.items_;
-
-        // Cache visible entries
-        std::vector<int> visible_items;
-        visible_items.reserve(page_items.size());
-        int curr_line_visible = 0;
-        const auto is_visible = [&](int i) -> bool {
-            const PageItem& it = page_items[i];
-            switch (it.type) {
-                case ItemType::GroupHeader:
-                    return true;
-                case ItemType::BlankLine:
-                case ItemType::Option:
-                    return groups_state[it.group];
-                default:
-                    abort();
-            }
-        };
-        for (int i = 0; i < static_cast<int>(page_items.size()); i++) {
-            if (is_visible(i)) {
-                visible_items.push_back(i);
-                if (i == iCurrentLine) {
-                    curr_line_visible = static_cast<int>(visible_items.size()) - 1;
-                }
-            }
-        }
-
-        // Format name & value strings for given entry
-        const auto fmt_name_value =
-            [&](const PageItem& it, bool is_selected) -> std::pair<string_col, string_col> {
-            const auto in_group_prefix = "  ";
-            switch (it.type) {
-                case ItemType::BlankLine: {
-                    std::string name = it.group.empty() ? "" : in_group_prefix;
-                    return {string_col(name, c_white), string_col()};
-                }
-                case ItemType::GroupHeader: {
-                    bool expanded = groups_state[it.group];
-                    std::string name = expanded ? "- " : "+ ";
-                    name += find_group(it.group).name_.translated();
-                    return std::make_pair(string_col(name, c_white), string_col());
-                }
-                case options_manager::ItemType::Option: {
-                    const cOpt& opt = cOPTIONS.find(it.data)->second;
-                    const bool hasPrerequisite = opt.hasPrerequisite();
-                    const bool hasPrerequisiteFulfilled = opt.checkPrerequisite();
-
-                    std::string name_prefix = it.group.empty() ? "" : in_group_prefix;
-                    string_col
-                        name(name_prefix + opt.getMenuText(),
-                             !hasPrerequisite || hasPrerequisiteFulfilled ? c_white : c_light_gray);
-
-                    nc_color cLineColor;
-                    if (hasPrerequisite && !hasPrerequisiteFulfilled) {
-                        cLineColor = c_light_gray;
-                    } else if (opt.getValue() == "false" || opt.getValue() == "disabled"
-                               || opt.getValue() == "off") {
-                        cLineColor = c_light_red;
-                    } else {
-                        cLineColor = c_light_green;
-                    }
-
-                    string_col
-                        value(opt.getValueName(), is_selected ? hilite(cLineColor) : cLineColor);
-
-                    return std::make_pair(name, value);
-                }
-                default:
-                    abort();
-            }
-        };
-
-        // Draw separation lines
-        for (int x : vert_lines) {
-            for (int y = 0; y < iContentHeight; y++) {
-                mvwputch(w_options, point(x, y), BORDER_COLOR, LINE_XOXO);
-            }
-        }
-
-        // Update scroll position
-        calcStartPos(iStartPos, curr_line_visible, iContentHeight,
-                     static_cast<int>(visible_items.size()));
-
-        // where the column with the names starts
-        const size_t name_col = 5;
-        // where the column with the values starts
-        const size_t value_col = 62;
-        // 2 for the space between name and value column, 3 for the ">> "
-        const size_t name_width = value_col - name_col - 2 - 3;
-        const size_t value_width = getmaxx(w_options) - value_col;
-        // Draw options
-        for (int i = iStartPos;
-             i
-             < iStartPos
-                   + (iContentHeight > static_cast<int>(visible_items.size())
-                          ? static_cast<int>(visible_items.size())
-                          : iContentHeight);
-             i++) {
-
-            int line_pos = i - iStartPos; // Current line position in window.
-
-            mvwprintz(w_options, point(1, line_pos), c_white, "%d", visible_items[i] + 1);
-
-            bool is_selected = visible_items[i] == iCurrentLine;
-            if (is_selected) { mvwprintz(w_options, point(name_col, line_pos), c_yellow, ">>"); }
-
-            const PageItem& curr_item = page_items[visible_items[i]];
-            auto name_value = fmt_name_value(curr_item, is_selected);
-
-            const std::string name = utf8_truncate(name_value.first.s, name_width);
-            mvwprintz(w_options, point(name_col + 3, line_pos), name_value.first.col, name);
-
-            const std::string value = utf8_truncate(name_value.second.s, value_width);
-            mvwprintz(w_options, point(value_col, line_pos), name_value.second.col, value);
-        }
-
-        draw_scrollbar(
-            w_options_border, iCurrentLine, iContentHeight, static_cast<int>(visible_items.size()),
-            point(0, iTooltipHeight + 2), BORDER_COLOR);
-        wnoutrefresh(w_options_border);
-
-        // Draw Tabs
-        mvwprintz(w_options_header, point(7, 0), c_white, "");
-        for (int i = 0; i < static_cast<int>(pages_.size()); i++) {
-            if (i == iWorldOptPage) { continue; }
-            wprintz(w_options_header, c_white, "[");
-            wprintz(w_options_header, iCurrentPage == i ? hilite(c_light_green) : c_light_green,
-                    "%s", pages_[i].name_);
-            wprintz(w_options_header, c_white, "]");
-            wputch(w_options_header, BORDER_COLOR, LINE_OXOX);
-        }
-
-        wnoutrefresh(w_options_header);
-
-        const PageItem& curr_item = page_items[iCurrentLine];
-        std::string tooltip = curr_item.fmt_tooltip(find_group(curr_item.group), cOPTIONS);
-        fold_and_print(w_options_tooltip, point_zero, iMinScreenWidth - 2, c_white, tooltip);
-
-        wnoutrefresh(w_options_tooltip);
-
-        wnoutrefresh(w_options);
-    });
-
-    while (true) {
-        ui_manager::redraw();
-
-        Page& page = pages_[iCurrentPage];
-        auto& page_items = page.items_;
-
-        auto& cOPTIONS = OPTIONS;
-
-        const std::string action = ctxt.handle_input();
-
-        const PageItem& curr_item = page_items[iCurrentLine];
-
-        const auto on_select_option = [&]() {
-            cOpt& current_opt = cOPTIONS[curr_item.data];
-
-            bool hasPrerequisite = current_opt.hasPrerequisite();
-            bool hasPrerequisiteFulfilled = current_opt.checkPrerequisite();
-
-            if (hasPrerequisite && !hasPrerequisiteFulfilled) {
-                popup(_("Prerequisite for this option not met!\n(%s)"),
-                      get_options().get_option(current_opt.getPrerequisite()).getMenuText());
-                return;
-            }
-
-            if (action == "LEFT") {
-                current_opt.setPrev();
-            } else if (action == "RIGHT") {
-                current_opt.setNext();
-            } else {
-                assert(action == "CONFIRM");
-                if (current_opt.getType() == "bool" || current_opt.getType() == "string_select"
-                    || current_opt.getType() == "string_input"
-                    || current_opt.getType() == "int_map") {
-                    current_opt.setNext();
-                } else {
-                    const bool is_int = current_opt.getType() == "int";
-                    const bool is_float = current_opt.getType() == "float";
-                    const std::string old_opt_val = current_opt.getValueName();
-                    const std::string opt_val =
-                        string_input_popup()
-                            .title(current_opt.getMenuText())
-                            .width(10)
-                            .text(old_opt_val)
-                            .only_digits(is_int)
-                            .query_string();
-                    if (!opt_val.empty() && opt_val != old_opt_val) {
-                        if (is_float) {
-                            std::istringstream ssTemp(opt_val);
-                            // This uses the current locale, to allow the users
-                            // to use their own decimal format.
-                            float tmpFloat;
-                            ssTemp >> tmpFloat;
-                            if (ssTemp && std::isfinite(tmpFloat) && (ssTemp >> std::ws).eof()) {
-                                current_opt.setValue(tmpFloat);
-                            } else {
-                                popup(_("Invalid input: not a number"));
-                            }
-                        } else {
-                            // option is of type "int": string_input_popup
-                            // has taken care that the string contains
-                            // only digits, parsing is done in setValue
-                            current_opt.setValue(opt_val);
-                        }
-                    }
-                }
-            }
-        };
-
-        const auto is_selectable = [&](int i) -> bool {
-            const PageItem& curr_item = page_items[i];
-            switch (curr_item.type) {
-                case ItemType::BlankLine:
-                    return false;
-                case ItemType::GroupHeader:
-                    return true;
-                case ItemType::Option:
-                    return groups_state[curr_item.group];
-                default:
-                    abort();
-            }
-        };
-
-        if (action == "DOWN") {
-            do {
-                iCurrentLine++;
-                if (iCurrentLine >= static_cast<int>(page_items.size())) { iCurrentLine = 0; }
-            } while (!is_selectable(iCurrentLine));
-        } else if (action == "UP") {
-            do {
-                iCurrentLine--;
-                if (iCurrentLine < 0) { iCurrentLine = page_items.size() - 1; }
-            } while (!is_selectable(iCurrentLine));
-        } else if (action == "NEXT_TAB") {
-            iCurrentLine = 0;
-            iStartPos = 0;
-            iCurrentPage++;
-            if (iCurrentPage >= static_cast<int>(pages_.size())) { iCurrentPage = 0; }
-            if (iCurrentPage == iWorldOptPage) {
-                iCurrentPage = (iCurrentPage + 1) % static_cast<int>(pages_.size());
-            }
-            sfx::play_variant_sound("menu_move", "default", 100);
-        } else if (action == "PREV_TAB") {
-            iCurrentLine = 0;
-            iStartPos = 0;
-            iCurrentPage--;
-            if (iCurrentPage < 0) { iCurrentPage = pages_.size() - 1; }
-            if (iCurrentPage == iWorldOptPage) { --iCurrentPage; }
-            sfx::play_variant_sound("menu_move", "default", 100);
-        } else if (action == "RIGHT" || action == "LEFT" || action == "CONFIRM") {
-            switch (curr_item.type) {
-                case ItemType::Option: {
-                    on_select_option();
-                    break;
-                }
-                case ItemType::GroupHeader: {
-                    bool& state = groups_state[curr_item.data];
-                    state = !state;
-                    break;
-                }
-                case ItemType::BlankLine: {
-                    // Should never happen
-                    break;
-                }
-                default:
-                    abort();
-            }
-        } else if (action == "QUIT") {
-            break;
-        }
+        menu.run([] { sfx::play_variant_sound("menu_move", "default", 100); });
     }
 
     // Look for changes
     bool options_changed = false;
     bool used_tiles_changed = false;
     bool pixel_minimap_changed = false;
-    bool terminal_size_changed = false;
     bool force_tile_change = false;
     bool colored_lighting_changed = false;
 
@@ -3735,29 +3365,32 @@ void options_manager::show(bool ingame) {
                     || iter.first == "ENHANCED_NIGHT_VISION_DEFAULT_COLOR") {
                     force_tile_change = true;
                 }
-
-            } else if (iter.first == "TERMINAL_X" || iter.first == "TERMINAL_Y") {
-                terminal_size_changed = true;
             }
             if (iter.first == "COLORED_LIGHTING" || iter.first == "USE_TILES") {
                 colored_lighting_changed = true;
             }
         }
     }
+    const auto save_changes = options_changed && query_yn(_("Save changes?"));
+    options_before_edit_ = nullptr;
+    const auto terminal_size_changed =
+        save_changes
+        && (OPTIONS_OLD.at("TERMINAL_X") != OPTIONS.at("TERMINAL_X")
+            || OPTIONS_OLD.at("TERMINAL_Y") != OPTIONS.at("TERMINAL_Y"));
+    auto options_saved = false;
     if (options_changed) {
-        if (query_yn(_("Save changes?"))) {
+        if (save_changes) {
             static_popup popup;
             popup.message("%s", _("Please wait…\nApplying option changes…"));
             ui_manager::redraw();
             refresh_display();
 
-            save();
+            options_saved = save();
             if (ingame && colored_lighting_changed) {
                 ::get_player_map().invalidate_lightmap_caches();
             }
             g->on_options_changed();
         } else {
-            terminal_size_changed = false;
             used_tiles_changed = false;
             pixel_minimap_changed = false;
             colored_lighting_changed = false;
@@ -3777,7 +3410,7 @@ void options_manager::show(bool ingame) {
         TERMY -= TERMY % scaling_factor;
         get_option("TERMINAL_X").setValue(std::max(FULL_SCREEN_WIDTH * scaling_factor, TERMX));
         get_option("TERMINAL_Y").setValue(std::max(FULL_SCREEN_HEIGHT * scaling_factor, TERMY));
-        save();
+        options_saved = save();
 
         resize_term(::get_option<int>("TERMINAL_X"), ::get_option<int>("TERMINAL_Y"));
     }
@@ -3786,16 +3419,18 @@ void options_manager::show(bool ingame) {
 #endif
 
     refresh_tiles(used_tiles_changed, pixel_minimap_changed, ingame, force_tile_change);
+    if (options_saved) { browser_storage::flush_with_feedback(); }
 }
 
 void options_manager::serialize(JsonOut& json) const {
+    const auto& context = options_before_edit_ ? *options_before_edit_ : options;
     json.start_array();
 
     for (const Page& p : pages_) {
         for (const PageItem& it : p.items_) {
             if (it.type != ItemType::Option) { continue; }
-            const auto iter = options.find(it.data);
-            if (iter != options.end()) {
+            const auto iter = context.find(it.data);
+            if (iter != context.end()) {
                 const auto& opt = iter->second;
 
                 json.start_object();
@@ -3977,8 +3612,10 @@ void options_manager::cache_to_globals() {
 
 bool options_manager::save() {
     const auto savefile = PATH_INFO::options();
-    cache_to_globals();
-    update_volumes();
+    if (!options_before_edit_) {
+        cache_to_globals();
+        update_volumes();
+    }
 
     auto const ok = write_to_file(
         savefile,
@@ -3989,7 +3626,7 @@ bool options_manager::save() {
         _("options"));
 
 #if defined(CATA_SDL)
-    preload_config::save();
+    if (!options_before_edit_) { preload_config::save(); }
 #endif
 
     return ok;

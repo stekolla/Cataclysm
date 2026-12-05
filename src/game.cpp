@@ -560,9 +560,8 @@ void game_ui::init_ui() {
     TERMX = get_terminal_width();
     TERMY = get_terminal_height();
 
-    get_options().get_option("TERMINAL_X").setValue(TERMX * get_scaling_factor());
-    get_options().get_option("TERMINAL_Y").setValue(TERMY * get_scaling_factor());
-    get_options().save();
+    get_options()
+        .sync_terminal_dimensions(TERMX * get_scaling_factor(), TERMY * get_scaling_factor());
 #else
     ensure_term_size();
 

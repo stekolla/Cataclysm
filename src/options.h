@@ -15,6 +15,7 @@ class JsonIn;
 class JsonOut;
 struct WORLDINFO;
 class JsonObject;
+class settings_list;
 
 class options_manager {
 public:
@@ -132,7 +133,6 @@ public:
         }
         std::string getPrerequisite() const;
         bool hasPrerequisite() const;
-        bool checkPrerequisite() const;
         auto check_prerequisite(const options_container& context) const -> bool;
 
         auto numeric_edit_value() const -> std::string;
@@ -208,6 +208,7 @@ public:
     bool save();
     void show(bool ingame = false);
     void show_world_settings(WORLDINFO& draft) const;
+    void sync_terminal_dimensions(int width, int height);
 
     void add_value(const std::string& lvar, const std::string& lval, const translation& lvalname);
 
@@ -278,6 +279,7 @@ public:
 
 private:
     options_container options;
+    options_container* options_before_edit_ = nullptr;
     std::optional<options_container*> world_options;
 
     /** Option group. */
@@ -317,8 +319,6 @@ private:
             : type(type),
               data(data),
               group(group) {}
-
-        std::string fmt_tooltip(const Group& group, const options_container& cont) const;
     };
 
     /**
@@ -339,6 +339,8 @@ private:
     };
 
     auto insert_page_item(Page& page, const PageItem& item) -> void;
+    void populate_settings_page(
+        settings_list& menu, int page_id, const Page& page, options_container& context) const;
 
     std::vector<Page> pages_;
     std::string adding_to_group_;

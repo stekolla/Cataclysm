@@ -31,17 +31,18 @@ Use the existing demonstrations with a fresh harness profile on a conventional U
 use a mouse, Page Up/Down, Home/End, function keys, Insert, forward Delete, or the number pad for
 the compact pass.
 
-| Demonstration                              | Verify                                                                                       |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Long selection menu                        | Arrow through rows, page in both directions, and jump to both ends.                          |
-| Searchable selection menu                  | Open, edit, and clear the filter; confirm selection and verify entry hotkeys still work.     |
-| Categorized selection menu                 | Switch categories and select without using an entry hotkey.                                  |
-| All settings controls / Long settings list | Navigate, edit each control type, and scroll a long description without moving selection.    |
-| Grouped settings                           | Expand and collapse a group; enter and leave a nested editor.                                |
-| Modal dialogs                              | Confirm and cancel; verify focus returns to the caller.                                      |
-| List with details                          | Scroll the details, page the list, and switch tabs; check that returning restores selection. |
-| Single-line and multiline editors          | Type punctuation, move the caret, delete, confirm, and cancel.                               |
-| Scrollable text                            | Scroll with arrows and exercise the compact page shortcuts.                                  |
+| Demonstration                              | Verify                                                                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Long selection menu                        | Arrow through rows, page in both directions, and jump to both ends.                                                             |
+| Searchable selection menu                  | Open, edit, and clear the filter; confirm selection and verify entry hotkeys still work.                                        |
+| Categorized selection menu                 | Switch categories and select without using an entry hotkey.                                                                     |
+| All settings controls / Long settings list | Navigate, edit each control type, and scroll a long description without moving selection.                                       |
+| Grouped settings                           | Expand and collapse a group; enter and leave a nested editor.                                                                   |
+| Tabbed settings                            | Switch among General, Advanced, Additional, and Empty. Check restored selection, expansion, and scroll; edit values and resize. |
+| Modal dialogs                              | Confirm and cancel; verify focus returns to the caller.                                                                         |
+| List with details                          | Scroll the details, page the list, and switch tabs; check that returning restores selection.                                    |
+| Single-line and multiline editors          | Type punctuation, move the caret, delete, confirm, and cancel.                                                                  |
+| Scrollable text                            | Scroll with arrows and exercise the compact page shortcuts.                                                                     |
 
 Verify that hints show the configured bindings, including after rebinding. Test extended
 alternatives separately. The [browser testing workflow](../../.agents/skills/browser-testing/SKILL.md)
@@ -97,16 +98,16 @@ resize. Do not introduce a theme engine, decorative controls, or mouse-dependent
 
 ## Interactive components
 
-| Component                                                  | Prefer it for                                                                    | Limits                                                                                                                        |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| [`uilist`](../../src/ui.h)                                 | Selecting an item or action, with optional search, categories, and descriptions. | Use the settings list rather than encoding editable values into ordinary list strings and custom key handlers.                |
-| [`query_popup`](../../src/popup.h)                         | Confirmations, warnings, and modal decisions.                                    | For transactional changes, the caller owns the decision and applies it explicitly.                                            |
-| [`string_input_popup`](../../src/string_input_popup.h)     | Short text and numeric entry.                                                    | Single line; check whether input was confirmed and validate it before updating the value.                                     |
-| [`string_editor_window`](../../src/string_editor_window.h) | Longer, multiline text editing.                                                  | The caller provides the window and owns the edited text.                                                                      |
-| [`scrolling_text_view`](../../src/output.h)                | Read-only text that needs independent scrolling.                                 | The caller provides the window and input handling.                                                                            |
-| [`settings_list`](../../src/ui/settings_list.h)            | Editing several settings alongside related actions and read-only information.    | A single vertical list with optional one-level categories. The caller owns values, validation, dependencies, and persistence. |
-| [`detail_list`](../../src/ui/detail_list.h)                | Browsing entries with substantial read-only details.                             | The caller provides stable entry IDs, formatted details, and any contextual actions.                                          |
-| [`tab_navigation`](../../src/ui/tab_navigation.h)          | Switching between peer content categories.                                       | Owns tab order and active tab, not tab contents or list selection.                                                            |
+| Component                                                  | Prefer it for                                                                    | Limits                                                                                                                                  |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| [`uilist`](../../src/ui.h)                                 | Selecting an item or action, with optional search, categories, and descriptions. | Use the settings list rather than encoding editable values into ordinary list strings and custom key handlers.                          |
+| [`query_popup`](../../src/popup.h)                         | Confirmations, warnings, and modal decisions.                                    | For transactional changes, the caller owns the decision and applies it explicitly.                                                      |
+| [`string_input_popup`](../../src/string_input_popup.h)     | Short text and numeric entry.                                                    | Single line; check whether input was confirmed and validate it before updating the value.                                               |
+| [`string_editor_window`](../../src/string_editor_window.h) | Longer, multiline text editing.                                                  | The caller provides the window and owns the edited text.                                                                                |
+| [`scrolling_text_view`](../../src/output.h)                | Read-only text that needs independent scrolling.                                 | The caller provides the window and input handling.                                                                                      |
+| [`settings_list`](../../src/ui/settings_list.h)            | Editing several settings alongside related actions and read-only information.    | One list or several tabbed lists with optional one-level categories. The caller owns values, validation, dependencies, and persistence. |
+| [`detail_list`](../../src/ui/detail_list.h)                | Browsing entries with substantial read-only details.                             | The caller provides stable entry IDs, formatted details, and any contextual actions.                                                    |
+| [`tab_navigation`](../../src/ui/tab_navigation.h)          | Switching between peer content categories.                                       | Owns tab order and active tab, not tab contents or list selection.                                                                      |
 
 Use a detail list for a two-panel browser. Up and Down move the selected row; `[` and `]` scroll
 the details without moving selection. Entries can be inspectable without supporting activation.
@@ -126,6 +127,13 @@ cannot be activated while collapsed. Use `enabled` to gate edits, and
 `inspect_when_disabled` for rows whose explanations should still be selectable. Use a
 read-only row for information that never needs selection.
 
+For a single page, add rows with `add_row(row)`. For peer pages, create named tabs with
+`add_page(label)` and pass the returned page ID to `add_row(page_id, row)`. Category parents
+must be on the same page as their children. Tab and Shift+Tab switch pages through
+`tab_navigation`; the settings list restores each page's selected row, category expansion,
+and list scroll position. Row shortcuts only apply on the current page; screen-wide commands
+remain available.
+
 Left and Right adjust booleans, enumerations, and numbers; Enter activates a command, toggles
 or cycles a value, or opens a nested editor. Use the bounded integer control for simple values.
 When the caller owns numeric rules, supply a formatted display value, an adjustment callback,
@@ -144,6 +152,9 @@ See [primary world setup](../../src/worldfactory.cpp) and
 [advanced world settings](../../src/options.cpp) for draft editing without registration or
 persistence. Advanced settings uses the option model for value formatting, validation, and
 prerequisites, and adjusts layout preferences for its longer labels.
+The [global Options interface](../../src/options.cpp) is the multi-page reference: it
+uses the same option adapter, but the options subsystem owns save/discard and applies
+confirmed changes.
 
 For `uilist`, use `text` for screen-level instructions, `desc_enabled` and entry descriptions
 for information about the current choice, and `set_action_hints` for persistent keyboard

@@ -202,9 +202,9 @@ in the caller. Display setting names and current values in distinct, aligned col
 - Keep description scrolling independent from list navigation (for example `[` and `]` in world
   setup), and show the active bindings when a description overflows.
 
-When an existing component already supports a control adequately, preserve its behavior. For
-example, the options interface currently toggles a category header with Left, Right, or Enter;
-there is no need to change that implementation just to impose a different expand/collapse binding.
+In tabbed settings, use Tab and Shift+Tab to switch pages. Left and Right still adjust the
+selected setting or collapse and expand its category; they do not switch pages. Keep the
+player's selection and expansion state when they return to a page.
 
 ### Text entry
 
