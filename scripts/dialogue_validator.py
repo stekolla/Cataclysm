@@ -15,8 +15,7 @@ BUILT_IN_TOPICS = {
 }
 ENGINE_REFERENCES = {
     "TALK_WAKE_UP", "TALK_RADIO", "TALK_MISSION_DESCRIBE_URGENT",
-    "TALK_MISSION_DESCRIBE", "TALK_SHELTER", "TALK_SIZE_UP", "TALK_LOOK_AT",
-    "TALK_OPINION", "TALK_SHOUT", "TALK_STRANGER_AGGRESSIVE", "TALK_LEADER",
+    "TALK_MISSION_DESCRIBE", "TALK_SHELTER", "TALK_STRANGER_AGGRESSIVE", "TALK_LEADER",
     "TALK_TRAIN_START", "TALK_STOLE_ITEM", "TALK_SEDATED"
 }
 START_TOPICS = {
@@ -26,7 +25,6 @@ START_TOPICS = {
     "TALK_STRANGER_WARY", "TALK_STRANGER_FRIENDLY", "TALK_STRANGER_NEUTRAL",
     "TALK_SHELTER", "TALK_CAMP_OVERSEER"
 }
-OVERLAYS = {"TALK_SIZE_UP", "TALK_LOOK_AT", "TALK_OPINION", "TALK_SHOUT"}
 # Still loadable as npc_chatbin.first_topic by savegame_legacy.cpp.
 LEGACY_START_TOPICS = {"TALK_EVAC_MERCHANT_NEW"}
 
@@ -165,7 +163,7 @@ class DialogueGraph:
             if topic not in reachable and topic in self.defined:
                 reachable.add(topic)
                 pending.extend(self.edges.get(topic, ()))
-        for topic in sorted(self.edges.keys() - reachable - OVERLAYS - {"TALK_DONE"}):
+        for topic in sorted(self.edges.keys() - reachable - {"TALK_DONE"}):
             print(f"no path from a start topic to {topic}")
 
 

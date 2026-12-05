@@ -254,7 +254,7 @@ struct dialogue {
     std::vector<mission*> missions_assigned;
     mission* mission_context = nullptr;
 
-    dialogue_result opt(dialogue_window& d_win, const std::string& npc_name);
+    dialogue_result opt(dialogue_window& d_win);
     void prepare_responses(dialogue_window& window, const talk_topic& topic, bool entering);
     dialogue_result select_response(
         dialogue_window& window, const talk_topic& topic, size_t index,

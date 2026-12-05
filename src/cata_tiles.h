@@ -684,7 +684,8 @@ public:
     bool terrain_requires_animation() const;
 
     /** Simply displays character on a screen with given X,Y position **/
-    void display_character(const Character& ch, const point_bub_ms& p);
+    void display_character(const Character& ch, point origin, point size);
+    static void invalidate_preview_cells(point origin, point size);
 
     /** Minimap functionality */
     void draw_minimap(point dest, const tripoint_bub_ms& center, int width, int height);

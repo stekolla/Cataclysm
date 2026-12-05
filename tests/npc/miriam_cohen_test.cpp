@@ -159,7 +159,7 @@ TEST_CASE("miriam_cohen_living_contamination_turn_in", "[integration][mission][h
         window, offer, std::distance(conversation.responses.begin(), accept),
         accept->truetext.translated());
     CHECK(accepted.action == dialogue_action::stay);
-    CHECK(window.messages().back().find("Keep them separate from food.") != std::string::npos);
+    CHECK(window.messages().back().text.find("Keep them separate from food.") != std::string::npos);
     conversation.prepare_responses(window, offer, false);
     CHECK(find_acceptance() == conversation.responses.end());
     const auto active = player.get_active_missions();
@@ -225,7 +225,8 @@ TEST_CASE("hub_voss_findings_follow_recoveries", "[data][dialogue][hub_01]") {
             window, findings, std::distance(conversation.responses.begin(), found),
             found->truetext.translated());
         CHECK(answer.action == dialogue_action::stay);
-        CHECK(window.messages().back().find("bundles of branching fibers") != std::string::npos);
+        CHECK(
+            window.messages().back().text.find("bundles of branching fibers") != std::string::npos);
     }
 
     const auto back = std::ranges::find_if(conversation.responses, [](const auto& response) {

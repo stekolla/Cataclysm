@@ -36,7 +36,7 @@ TEST_CASE("owen_inline_replies_preserve_discovery", "[npc_talk][refugee_center][
         const auto result = select(text);
         CHECK(result.action == dialogue_action::stay);
         REQUIRE(window.messages().size() == count + 2);
-        return window.messages().back();
+        return window.messages().back().text;
     };
 
     d.add_topic(root);
@@ -44,7 +44,7 @@ TEST_CASE("owen_inline_replies_preserve_discovery", "[npc_talk][refugee_center][
 
     SECTION("Only the introductory response is available until the player selects it") {
         d.prepare_responses(window, root, true);
-        CHECK(window.messages().back().find("I'm Owen Mercer.") != std::string::npos);
+        CHECK(window.messages().back().text.find("I'm Owen Mercer.") != std::string::npos);
         REQUIRE(d.responses.size() == 1);
         d.prepare_responses(window, root, false);
         REQUIRE(d.responses.size() == 1);
@@ -53,7 +53,7 @@ TEST_CASE("owen_inline_replies_preserve_discovery", "[npc_talk][refugee_center][
         CHECK(select("Can I ask you about the Refugee Center?").topic.id
               == "TALK_EVAC_MERCHANT_CENTER");
         d.prepare_responses(window, root, true);
-        CHECK(window.messages().back().find("What can I do for you?") != std::string::npos);
+        CHECK(window.messages().back().text.find("What can I do for you?") != std::string::npos);
     }
 
     speaker.set_value("npctalk_var_met_owen_mercer", "yes");

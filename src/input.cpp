@@ -434,6 +434,20 @@ std::string input_manager::get_keyname(int ch, input_event_t inp_type, bool port
     if (inp_type == input_event_t::keyboard) {
         const t_key_to_name_map::const_iterator a = keycode_to_keyname.find(ch);
         if (a != keycode_to_keyname.end()) {
+            if (!portable) {
+                switch (ch) {
+                    case '\n':
+                        return pgettext("key name", "Enter");
+                    case '\t':
+                        return pgettext("key name", "Tab");
+                    case KEY_BTAB:
+                        return pgettext("key name", "Shift+Tab");
+                    case KEY_ESCAPE:
+                        return pgettext("key name", "Esc");
+                    case KEY_BACKSPACE:
+                        return pgettext("key name", "Backspace");
+                }
+            }
             if (IS_F_KEY(ch)) {
                 // special case it since F<num> key names are generated using loop
                 // and not marked individually for translation

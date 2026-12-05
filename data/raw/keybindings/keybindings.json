@@ -109,6 +109,55 @@
   },
   {
     "type": "keybinding",
+    "id": "UP",
+    "category": "DIALOGUE_CHOOSE_RESPONSE",
+    "bindings": [ { "input_method": "keyboard", "key": "UP" }, { "input_method": "gamepad", "key": "JOY_UP" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "DOWN",
+    "category": "DIALOGUE_CHOOSE_RESPONSE",
+    "bindings": [ { "input_method": "keyboard", "key": "DOWN" }, { "input_method": "gamepad", "key": "JOY_DOWN" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "QUIT",
+    "category": "DIALOGUE_CHOOSE_RESPONSE",
+    "//": "The inherited q, Q and Space bindings would interfere with direct response selection.",
+    "bindings": [ { "input_method": "keyboard", "key": "ESC" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "DIALOGUE_BACK",
+    "category": "DIALOGUE_CHOOSE_RESPONSE",
+    "bindings": [ { "input_method": "keyboard", "key": "BACKSPACE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "INSPECT_NPC",
+    "category": "DIALOGUE_CHOOSE_RESPONSE",
+    "bindings": [ { "input_method": "keyboard", "key": "I" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "QUIT",
+    "category": "NPC_INSPECTION",
+    "bindings": [ { "input_method": "keyboard", "key": "ESC" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "NPC_INSPECTION",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "NPC_INSPECTION",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "PAGE_UP",
     "category": "DIALOGUE_CHOOSE_RESPONSE",
     "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]

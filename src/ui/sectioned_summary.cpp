@@ -37,11 +37,15 @@ auto sectioned_summary::run(const page& content) -> std::string {
     int total = 0;
     int rows = 0;
     int header_width = 0;
+    int preview_rows = 0;
     std::optional<menu_style::menu_layout> layout;
     ui.on_screen_resize([&](ui_adaptor& adaptor) {
-        window = catacurses::newwin(TERMY, TERMX, point_zero);
-        const bool split = TERMX >= 92;
-        const int text_width = menu_style::menu_text_width(TERMX);
+        const bool hosted = static_cast<bool>(content.draw_frame);
+        const bool compact = content.compact && !hosted;
+        const int width = compact ? std::min(84, TERMX > 68 ? TERMX - 4 : TERMX) : TERMX;
+        const int height = compact && TERMY > 16 ? TERMY - 2 : TERMY;
+        const bool split = width >= (compact ? 64 : 92);
+        const int text_width = menu_style::menu_text_width(width);
         header_width = std::max(1, text_width - content.header_panel_width);
         if (content.max_header_text_width > 0) {
             header_width = std::min(header_width, content.max_header_text_width);
@@ -51,33 +55,53 @@ auto sectioned_summary::run(const page& content) -> std::string {
                 ? std::vector<std::string>{}
                 : foldstring(content.subtitle, header_width);
         const int header_rows = content.prepare_header ? content.prepare_header() : 0;
-        const bool hosted = static_cast<bool>(content.draw_frame);
         const int hint_rows = format_action_hints(input, all_hints, text_width).size();
-        layout = menu_style::calculate_menu_layout(
-            {.width = TERMX,
-             .height = TERMY,
-             .top = hosted ? content.frame_rows : 1,
-             .summary_rows = std::max(header_rows, static_cast<int>(subtitle.size()) + hosted),
-             .footer_rows = hint_rows,
-             .pane_width = std::min(TERMX, split ? 132 : TERMX),
-             .pane_dividers = false,
-             .panes = split ? std::vector<menu_style::menu_pane_spec>{{1, 1, false}, {1}}
-                            : std::vector<menu_style::menu_pane_spec>{{}}});
-        adaptor.position_from_window(window);
-        if (!layout) { return; }
+        preview_rows =
+            !content.draw_preview ? 0
+            : compact             ? std::clamp(height - hint_rows - 10, 0, 10)
+                                  : std::clamp(height - hint_rows - 18, 0, 7);
+        if (preview_rows < 4) { preview_rows = 0; }
+        menu_style::menu_layout_spec spec{
+            .width = width,
+            .height = height,
+            .top = hosted ? content.frame_rows : 1,
+            .summary_rows =
+                std::max(header_rows, static_cast<int>(subtitle.size()) + hosted)
+                + (split ? 0 : preview_rows),
+            .footer_rows = hint_rows,
+            .pane_width = std::min(width, split ? 132 : width),
+            .pane_dividers = false,
+            .panes = split ? std::vector<menu_style::menu_pane_spec>{{1, 1, false}, {1}}
+                           : std::vector<menu_style::menu_pane_spec>{{}}};
+        layout = menu_style::calculate_menu_layout(spec);
+        if (!layout) {
+            window = catacurses::newwin(TERMY, TERMX, point_zero);
+            adaptor.position_from_window(window);
+            return;
+        }
         columns = {};
         for (const auto& section : content.sections) {
             if (section.body.empty()) { continue; }
             const int column = split && section.right;
             auto& lines = columns[column];
             if (!lines.empty()) { lines.emplace_back(); }
-            lines.push_back(colorize(section.heading, c_white));
+            for (const auto& line :
+                 foldstring(section.heading, layout->panes[column].content.width)) {
+                lines.push_back(colorize(line, menu_style::text()));
+            }
             auto body = section.body;
             while (body.ends_with('\n')) { body.pop_back(); }
             auto folded = foldstring(body, layout->panes[column].content.width);
             for (auto& line : folded) { lines.push_back(std::move(line)); }
         }
-        total = std::max(columns[0].size(), columns[1].size());
+        total = std::max(columns[0].size(), columns[1].size() + (split ? preview_rows : 0));
+        if (compact) {
+            spec.max_content_rows = std::max(1, total);
+            layout = menu_style::calculate_menu_layout(spec);
+        }
+        window = catacurses::
+            newwin(layout->height, width, point((TERMX - width) / 2, (TERMY - layout->height) / 2));
+        adaptor.position_from_window(window);
         rows = layout->body_scrollbar.height;
         offset = std::min(offset, text_viewport::max_offset(total, rows));
     });
@@ -97,12 +121,25 @@ auto sectioned_summary::run(const page& content) -> std::string {
             trim_and_print(
                 window, point(header.x, header.y++), header_width, menu_style::description(), line);
         }
+        auto preview = layout->summary;
+        preview.y += preview.height - preview_rows;
+        preview.height = preview_rows;
         for (std::size_t column = 0; column < layout->panes.size(); ++column) {
             const auto& lines = columns[column];
-            const auto& bounds = layout->panes[column].content;
+            auto bounds = layout->panes[column].content;
+            if (column == 1 && preview_rows > 0) {
+                preview = bounds;
+                preview.height = preview_rows;
+                bounds.y += preview_rows;
+                bounds.height -= preview_rows;
+            }
+            const int column_offset =
+                content.compact && !content.draw_frame && column == 1 && preview_rows > 0
+                    ? std::min(offset, text_viewport::max_offset(lines.size(), bounds.height))
+                    : offset;
             text_viewport::
-                draw(window, menu_style::origin(bounds), bounds.width, bounds.height, lines, offset,
-                     menu_style::description(), report_color_error::yes, 0, false);
+                draw(window, menu_style::origin(bounds), bounds.width, bounds.height, lines,
+                     column_offset, menu_style::description(), report_color_error::yes, 0, false);
         }
         text_viewport::draw_overflow(window, layout->body_scrollbar, total, offset);
         const auto& footer = layout->footer;
@@ -112,6 +149,11 @@ auto sectioned_summary::run(const page& content) -> std::string {
             footer.height);
         wnoutrefresh(window);
         if (content.draw_overlay) { content.draw_overlay(); }
+        if (preview_rows > 0) {
+            preview.x += getbegx(window);
+            preview.y += getbegy(window);
+            content.draw_preview(preview);
+        }
     });
     ui.mark_resize();
     while (true) {

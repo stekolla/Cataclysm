@@ -41,7 +41,8 @@ struct menu_layout_spec {
     bool primary_tabs = false;
     int summary_rows = 0;
     bool pane_headings = false;
-    int lower_rows = 0; // Optional full-width content below the panes.
+    bool pane_headings_on_frame = false; // Replaces the global title on a standalone frame.
+    int lower_rows = 0;                  // Optional full-width content below the panes.
     int footer_rows = 0;
     int min_content_rows = 1;
     int max_content_rows = 0; // Nonzero shrinks a standalone frame to fit.
@@ -84,6 +85,8 @@ inline auto calculate_menu_layout(const menu_layout_spec& spec) -> std::optional
         || spec.top < (spec.primary_tabs ? 0 : 1) || spec.summary_rows < 0 || spec.lower_rows < 0
         || spec.footer_rows < 0 || spec.min_content_rows < 1
         || (spec.max_content_rows != 0 && spec.max_content_rows < spec.min_content_rows)
+        || (spec.pane_headings_on_frame
+            && (spec.top != 1 || spec.primary_tabs || spec.summary_rows > 0 || spec.pane_headings))
         || spec.panes.empty()) {
         return std::nullopt;
     }
@@ -105,7 +108,7 @@ inline auto calculate_menu_layout(const menu_layout_spec& spec) -> std::optional
     menu_layout layout{
         spec.width,
         static_cast<int>(fixed_rows) + rows,
-        {2, 0, text_width, 1},
+        {2, 0, spec.pane_headings_on_frame ? 0 : text_width, 1},
         {2, spec.top, text_width, tab_rows},
         {2, spec.top + tab_rows, text_width, spec.summary_rows},
         {2, pane_end + (spec.lower_rows > 0), menu_text_width(pane_width), spec.lower_rows},
@@ -164,7 +167,9 @@ inline auto calculate_menu_layout(const menu_layout_spec& spec) -> std::optional
         const pane_layout columns{left, left + widths[i] + 1, spec.panes[i].scrollbar};
         layout.panes.push_back(
             {columns,
-             {left + 2, header_divider, menu_text_width(widths[i] + 2), spec.pane_headings ? 1 : 0},
+             {left + 2, spec.pane_headings_on_frame ? 0 : header_divider,
+              menu_text_width(widths[i] + 2),
+              spec.pane_headings || spec.pane_headings_on_frame ? 1 : 0},
              {columns.content_x(), pane_top, columns.content_width(), rows},
              {left + 1, pane_top, widths[i], rows},
              {columns.scrollbar_x(), pane_top, columns.scrollbar ? 1 : 0, rows}});

@@ -4157,9 +4157,42 @@ bool cata_tiles::terrain_requires_animation() const {
     return idle_animations.enabled() && idle_animations.present();
 }
 
-void cata_tiles::display_character(const Character& ch, const point_bub_ms& p) {
+void cata_tiles::display_character(const Character& ch, point origin, point size) {
+    const SDL_Rect bounds{
+        origin.x * fontwidth, origin.y * fontheight, size.x * fontwidth, size.y * fontheight};
+    const auto restore_width = restore_on_out_of_scope(tile_width);
+    const auto restore_height = restore_on_out_of_scope(tile_height);
+    const auto restore_ratio_x = restore_on_out_of_scope(tile_ratiox);
+    const auto restore_ratio_y = restore_on_out_of_scope(tile_ratioy);
+    const auto restore_warp = restore_on_out_of_scope(active_warp_hash);
+    for (int scale : {128, 64, 32, 16}) {
+        set_draw_scale(scale);
+        if (tile_width <= bounds.w && tile_height <= bounds.h) { break; }
+    }
+    if (tile_width > bounds.w || tile_height > bounds.h) { return; }
+
+    const bool was_clipped = SDL_RenderClipEnabled(renderer.get());
+    SDL_Rect previous_clip{};
+    if (was_clipped && !SDL_GetRenderClipRect(renderer.get(), &previous_clip)) {
+        printErrorIf(true, "SDL_GetRenderClipRect failed");
+        return;
+    }
+    SDL_Rect clip = bounds;
+    if (was_clipped && !SDL_GetRectIntersection(&bounds, &previous_clip, &clip)) { return; }
+    if (!SDL_SetRenderClipRect(renderer.get(), &clip)) {
+        printErrorIf(true, "SDL_SetRenderClipRect failed");
+        return;
+    }
+    const auto restore_clip = on_out_of_scope([&] {
+        printErrorIf(!SDL_SetRenderClipRect(renderer.get(), was_clipped ? &previous_clip : nullptr),
+                     "SDL_SetRenderClipRect failed");
+    });
+    const point_bub_ms
+        p(bounds.x + (bounds.w - tile_width) / 2, bounds.y + (bounds.h - tile_height) / 2);
     int height_3d = 0;
     draw_entity_with_overlays(ch, tripoint_bub_ms(p, 0), lit_level::BRIGHT, height_3d, true);
+    // The text cache does not know these pixels were replaced by sprites.
+    invalidate_preview_cells(origin, size);
 }
 
 void cata_tiles::draw_minimap(point dest, const tripoint_bub_ms& center, int width, int height) {
@@ -6067,12 +6100,14 @@ void cata_tiles::draw_entity_with_overlays(
     // takes this seriously needs a naked sprite)
     int prev_height_3d = height_3d;
 
+    const auto appearance_pos = as_independent_entity ? ch.bub_pos() : p;
 
     if (ch.facing == FD_RIGHT || ch.facing == FD_LEFT) {
         // depending on the toggle flip sprite left or right
         const int rota = ch.facing == FD_RIGHT ? 0 : 4;
 
-        const auto [entity_bgCol, entity_fgCol] = get_character_color(ch, get_map(), p);
+        const auto [entity_bgCol, entity_fgCol] =
+            get_character_color(ch, get_map(), appearance_pos);
         const tile_search_params tile{ent_name, C_NONE, "", corner, rota};
         draw_from_id_string(
             tile, p, entity_bgCol, entity_fgCol, ll, false, 0, as_independent_entity, height_3d);
@@ -6083,13 +6118,13 @@ void cata_tiles::draw_entity_with_overlays(
         using Decayed = std::remove_reference_t<T>;
         using PtrBase = std::remove_const_t<std::remove_pointer_t<Decayed>>;
         if constexpr (std::is_same_v<PtrBase, item>) {
-            return get_item_color(*arg, m, p);
+            return get_item_color(*arg, m, appearance_pos);
         } else if constexpr (std::is_same_v<PtrBase, effect>) {
-            return get_effect_color(*arg, ch, m, p);
+            return get_effect_color(*arg, ch, m, appearance_pos);
         } else if constexpr (std::is_same_v<PtrBase, bionic>) {
-            return get_bionic_color(*arg, ch, m, p);
+            return get_bionic_color(*arg, ch, m, appearance_pos);
         } else if constexpr (std::is_same_v<PtrBase, mutation>) {
-            return get_mutation_color(*arg, ch, m, p);
+            return get_mutation_color(*arg, ch, m, appearance_pos);
         } else {
             return color_tint_pair{std::nullopt, std::nullopt};
         }

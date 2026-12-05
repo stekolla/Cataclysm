@@ -67,6 +67,7 @@
 #include "type_id.h"
 #include "ui.h"
 #include "ui/look_around.h"
+#include "ui/sectioned_summary.h"
 #include "ui_manager.h"
 #include "units.h"
 #include "units_utility.h"
@@ -76,6 +77,10 @@
 #include "vehicle/vehicle_part.h"
 #include "vehicle/vpart_position.h"
 #include "vehicle/vpart_range.h"
+
+#if defined(TILES)
+#    include "character_preview.h"
+#endif
 
 #include <algorithm>
 #include <array>
@@ -87,6 +92,7 @@
 #include <memory>
 #include <ostream>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -124,8 +130,6 @@ static std::map<std::string, json_talk_topic> json_talk_topics;
 enum { OWED_VAL = 1000 };
 
 int topic_category(const talk_topic& the_topic);
-
-const talk_topic& special_talk(char ch);
 
 std::string give_item_to(npc& p, bool allow_use);
 
@@ -1215,7 +1219,7 @@ void npc::talk_to_u(bool radio_contact, bool enforce_first_topic) {
         d.prepare_responses(d_win, d.topic_stack.back(), entering);
         entering = true;
         const auto parent = d.parent_context();
-        const auto selection = d.opt(d_win, name);
+        const auto selection = d.opt(d_win);
         if (selection.action == dialogue_action::leave) { break; }
         if (selection.action == dialogue_action::back) {
             entering = !d.resume_parent();
@@ -1413,84 +1417,6 @@ std::string dialogue::dynamic_line(const talk_topic& the_topic) const {
                     "mission: %d.",
                     static_cast<int>(p->mission));
         } // switch (p->mission)
-    } else if (topic == "TALK_SHOUT") {
-        alpha->shout();
-        if (alpha->is_deaf()) {
-            return _("&You yell, but can't hear yourself.");
-        } else {
-            return _("&You yell.");
-        }
-    } else if (topic == "TALK_SIZE_UP") {
-        ///\EFFECT_PER affects whether player can size up NPCs
-
-        ///\EFFECT_INT slightly affects whether player can size up NPCs
-        int ability = you.per_cur * 3 + you.int_cur;
-        if (ability <= 10) { return _("&You can't make anything out."); }
-
-        if (p->is_player_ally() || ability > 100) { ability = 100; }
-
-        std::string info = "&";
-        int str_range = (100 / ability);
-        int str_min = (p->str_max / str_range) * str_range;
-        info += string_format(_("Str %d - %d"), str_min, str_min + str_range);
-
-        if (ability >= 40) {
-            int dex_range = (160 / ability);
-            int dex_min = (p->dex_max / dex_range) * dex_range;
-            info += string_format(_("  Dex %d - %d"), dex_min, dex_min + dex_range);
-        }
-
-        if (ability >= 50) {
-            int int_range = (200 / ability);
-            int int_min = (p->int_max / int_range) * int_range;
-            info += string_format(_("  Int %d - %d"), int_min, int_min + int_range);
-        }
-
-        if (ability >= 60) {
-            int per_range = (240 / ability);
-            int per_min = (p->per_max / per_range) * per_range;
-            info += string_format(_("  Per %d - %d"), per_min, per_min + per_range);
-        }
-
-        needs_rates rates = p->calc_needs_rates();
-        if (ability >= 100 - (p->get_fatigue() / 10)) {
-            std::string how_tired;
-            how_tired = p->get_fatigue_description().first;
-            if (how_tired.empty()) {
-                how_tired = _("Not tired");
-                if (ability >= 100 && rates.fatigue > 0) {
-                    time_duration sleep_at =
-                        5_minutes * (fatigue_levels::tired - p->get_fatigue()) / rates.fatigue;
-                    how_tired += _(".  Will need sleep in ") + to_string_approx(sleep_at);
-                }
-            }
-            info += "\n" + how_tired;
-        }
-        if (ability >= 100) {
-            if (p->get_thirst() < thirst_levels::thirsty) {
-                time_duration thirst_at =
-                    5_minutes * (thirst_levels::thirsty - p->get_thirst()) / rates.thirst;
-                if (thirst_at > 1_hours) {
-                    info += _("\nWill need water in ") + to_string_approx(thirst_at);
-                }
-            } else {
-                info += _("\nThirsty");
-            }
-            if (p->max_stored_kcal() - p->get_stored_kcal() < 500) {
-                time_duration hunger_at =
-                    5_minutes * (500 - p->max_stored_kcal() + p->get_stored_kcal()) / p->bmr();
-                if (hunger_at > 1_hours) {
-                    info += _("\nWill need food in ") + to_string_approx(hunger_at);
-                }
-            } else {
-                info += _("\nHungry");
-            }
-        }
-        return info;
-    } else if (topic == "TALK_LOOK_AT") {
-        return "&" + p->short_description();
-    } else if (topic == "TALK_OPINION") {
-        return "&" + p->opinion_text();
     } else if (topic == "TALK_MIND_CONTROL") {
         const auto player_id = get_avatar().getID();
         for (auto* miss : p->chatbin.missions_assigned) {
@@ -1863,9 +1789,6 @@ int topic_category(const talk_topic& the_topic) {
         "TALK_USE_ITEM",
     }};
     if (topic_9.contains(topic)) { return 9; }
-    static const std::unordered_set<std::string> topic_99 = {
-        {"TALK_SIZE_UP", "TALK_LOOK_AT", "TALK_OPINION", "TALK_SHOUT"}};
-    if (topic_99.contains(topic)) { return 99; }
     return -1; // Not grouped with other topics
 }
 
@@ -2118,7 +2041,6 @@ bool dialogue::has_discussed(const talk_response& response) const {
 }
 
 std::optional<dialogue_result> dialogue::navigation_for_key(int key) const {
-    // The inherited QUIT action also binds keys used for authored responses, including q.
     if (key == KEY_ESCAPE) { return dialogue_result{dialogue_action::leave}; }
     if (key == KEY_BACKSPACE && can_go_back()) { return dialogue_result{dialogue_action::back}; }
     return std::nullopt;
@@ -2163,47 +2085,141 @@ dialogue_consequence talk_effect_t::get_consequence(const dialogue& d) const {
     return guaranteed_consequence;
 }
 
-const talk_topic& special_talk(char ch) {
-    static const std::map<char, talk_topic> key_map = {{
-        {'L', talk_topic("TALK_LOOK_AT")},
-        {'S', talk_topic("TALK_SIZE_UP")},
-        {'O', talk_topic("TALK_OPINION")},
-        {'Y', talk_topic("TALK_SHOUT")},
-    }};
+static void append_inspection_line(std::string& section, const std::string& line) {
+    if (!section.empty()) { section += '\n'; }
+    section += line;
+}
 
-    const auto iter = key_map.find(ch);
-    if (iter != key_map.end()) { return iter->second; }
+npc_inspection::assessment npc_inspection::assess(const Character& observer, const npc& subject) {
+    ///\EFFECT_PER affects whether player can size up NPCs
+    ///\EFFECT_INT slightly affects whether player can size up NPCs
+    int ability = observer.per_cur * 3 + observer.int_cur;
+    if (ability > 10) { ability = subject.is_ally(observer) ? 100 : std::min(ability, 100); }
 
-    static const talk_topic no_topic = talk_topic("TALK_NONE");
-    return no_topic;
+    assessment result;
+    const auto range = [&](int stat, int minimum, int uncertainty, const char* label) {
+        std::string value = _("Unknown");
+        if (ability >= minimum) {
+            const int step = uncertainty / ability;
+            const int lower = stat / step * step;
+            value = string_format(_("%d - %d"), lower, lower + step);
+        }
+        //~ %1$s: attribute name, %2$s: estimated range or Unknown
+        append_inspection_line(result.attributes, string_format(_("%1$s: %2$s"), label, value));
+    };
+    range(subject.str_max, 11, 100, _("Strength"));
+    range(subject.dex_max, 40, 160, _("Dexterity"));
+    range(subject.int_max, 50, 200, _("Intelligence"));
+    range(subject.per_max, 60, 240, _("Perception"));
+
+    if (ability <= 10) { return result; }
+    const bool fatigue_visible = ability >= 100 - subject.get_fatigue() / 10;
+    if (!fatigue_visible && ability < 100) { return result; }
+    const auto rates = subject.calc_needs_rates();
+    if (fatigue_visible) {
+        auto fatigue = subject.get_fatigue_description().first;
+        if (fatigue.empty()) {
+            fatigue = _("Not tired");
+            if (ability >= 100 && rates.fatigue > 0) {
+                const auto sleep_at =
+                    5_minutes * (fatigue_levels::tired - subject.get_fatigue()) / rates.fatigue;
+                fatigue = string_format(
+                    _("Not tired. Will need sleep in %s"), to_string_approx(sleep_at));
+            }
+        }
+        append_inspection_line(result.condition, fatigue);
+    }
+    if (ability < 100) { return result; }
+    if (subject.get_thirst() >= thirst_levels::thirsty) {
+        append_inspection_line(result.condition, _("Thirsty"));
+    } else if (rates.thirst > 0) {
+        const auto thirst_at =
+            5_minutes * (thirst_levels::thirsty - subject.get_thirst()) / rates.thirst;
+        if (thirst_at > 1_hours) {
+            append_inspection_line(
+                result.condition,
+                string_format(_("Will need water in %s"), to_string_approx(thirst_at)));
+        }
+    }
+    const int deficit = subject.max_stored_kcal() - subject.get_stored_kcal();
+    if (deficit >= 500) {
+        append_inspection_line(result.condition, _("Hungry"));
+    } else if (subject.bmr() > 0) {
+        const auto hunger_at = 5_minutes * (500 - deficit) / subject.bmr();
+        if (hunger_at > 1_hours) {
+            append_inspection_line(
+                result.condition,
+                string_format(_("Will need food in %s"), to_string_approx(hunger_at)));
+        }
+    }
+    return result;
+}
+
+static void inspect_npc(const Character& observer, const npc& subject, const std::string& title) {
+    sectioned_summary::page page{.context = "NPC_INSPECTION", .title = title};
+    std::string appearance = subject.male ? _("Male") : _("Female");
+    const auto traits = subject.visible_mutations(0);
+    if (!traits.empty()) { append_inspection_line(appearance, traits); }
+    page.sections.push_back({_("Relationship"), subject.opinion_text(), true});
+    page.sections.push_back({_("Appearance"), appearance});
+    const auto assessment = npc_inspection::assess(observer, subject);
+    page.sections.push_back({_("Estimated attributes"), assessment.attributes});
+    std::string equipment;
+    if (subject.is_armed()) {
+        equipment = string_format(_("Wielding: %s"), subject.primary_weapon().tname());
+    }
+    if (!subject.worn.empty()) {
+        append_inspection_line(equipment, _("Wearing:"));
+        for (const item* worn : subject.worn) {
+            append_inspection_line(equipment, "  " + worn->tname());
+        }
+    }
+    page.sections.push_back({_("Equipment"), equipment});
+    page.sections.push_back({_("Condition"), assessment.condition});
+#if defined(TILES)
+    if (character_preview_window::existing_available()) {
+        page.draw_preview = [&](const menu_style::menu_region& bounds) {
+            character_preview_window::display_existing(subject, bounds);
+        };
+    }
+#endif
+    page.compact = true;
+    sectioned_summary::run(page);
+}
+
+static auto dialogue_speaker(const npc& subject) -> std::string {
+    // The generated display name includes the authored suffix, even on NPCs loaded from a save.
+    const auto separator = string_format(pgettext("npc name", "%1$s, %2$s"), "", "");
+    return separator.empty() ? subject.name : subject.name.substr(0, subject.name.find(separator));
+}
+
+static auto dialogue_title(const npc& subject) -> std::string {
+    if (dialogue_speaker(subject) != subject.name || subject.myclass.is_null()
+        || !subject.myclass.is_valid()) {
+        return subject.name;
+    }
+    return string_format(
+        pgettext("npc name", "%1$s, %2$s"), subject.name, subject.myclass->get_name());
 }
 
 static void append_npc_line(
     dialogue_window& window, const dialogue& d, std::string challenge, const itype_id& item_type) {
     if (challenge.empty()) { return; }
 
-    // Put quotes around challenge (unless it's an action)
-    if (challenge[0] != '*' && challenge[0] != '&') { challenge = "\"" + challenge + "\""; }
-
-    // Parse any tags in challenge
+    const char marker = challenge.front();
     parse_tags(challenge, *d.alpha, *d.beta, item_type);
-    capitalize_letter(challenge);
-
-    // Prepend "My Name: "
-    if (challenge[0] == '&') {
-        // No name prepended!
-        challenge = challenge.substr(1);
-    } else if (challenge[0] == '*') {
-        challenge = string_format(
-            pgettext("npc does something", "%s %s"), colorize(d.beta->name, c_light_green),
-            challenge.substr(1));
+    if (challenge.empty()) { return; }
+    if (marker == '*' || marker == '&') { challenge.erase(0, 1); }
+    const auto speaker = dialogue_speaker(*d.beta);
+    if (marker == '*') {
+        challenge = string_format(pgettext("npc does something", "%s %s"), speaker, challenge);
     } else {
-        challenge = string_format(
-            pgettext("npc says something", "%s: %s"), colorize(d.beta->name, c_light_green),
-            challenge);
+        capitalize_letter(challenge);
     }
-
-    window.add_to_history(challenge);
+    const bool narrative = marker == '*' || marker == '&';
+    window.add_to_history(
+        {narrative ? dialogue_message_type::narrative : dialogue_message_type::npc,
+         narrative ? std::string{} : speaker, std::move(challenge)});
 }
 
 void dialogue::prepare_responses(dialogue_window& window, const talk_topic& topic, bool entering) {
@@ -2219,14 +2235,25 @@ void dialogue::prepare_responses(dialogue_window& window, const talk_topic& topi
     }
 }
 
-dialogue_result dialogue::opt(dialogue_window& d_win, const std::string& npc_name) {
+dialogue_result dialogue::opt(dialogue_window& d_win) {
     std::vector<talk_data> response_lines;
+    constexpr std::string_view shortcuts = "abcdefghijklmnopqrstuvwxyz";
     for (size_t i = 0; i < responses.size(); i++) {
-        response_lines.push_back(responses[i].create_option_line(*this, 'a' + i));
+        response_lines.push_back(
+            responses[i].create_option_line(*this, i < shortcuts.size() ? shortcuts[i] : '\0'));
     }
     auto selected_response = size_t{0};
+    const auto title = dialogue_title(*beta);
+    const bool back_available = can_go_back();
 
     input_context ctxt("DIALOGUE_CHOOSE_RESPONSE");
+    ctxt.register_updown();
+    ctxt.register_action("CONFIRM");
+    ctxt.register_action("QUIT");
+    if (back_available) {
+        ctxt.register_action("DIALOGUE_BACK", to_translation("Previous branch"));
+    }
+    ctxt.register_action("INSPECT_NPC", to_translation("Inspect NPC"));
     ctxt.register_action("PAGE_UP", to_translation("Previous response page"));
     ctxt.register_action("PAGE_DOWN", to_translation("Next response page"));
     ctxt.register_action("SCROLL_UP", to_translation("Older dialogue"));
@@ -2234,90 +2261,68 @@ dialogue_result dialogue::opt(dialogue_window& d_win, const std::string& npc_nam
     ctxt.register_action("ANY_INPUT");
     ctxt.register_action("HELP_KEYBINDINGS");
 #if defined(__ANDROID__)
-    for (size_t i = 0; i < responses.size(); i++) { ctxt.register_manual_key('a' + i); }
-    ctxt.register_manual_key('L', "Look at");
-    ctxt.register_manual_key('S', "Size up stats");
-    ctxt.register_manual_key('Y', "Yell");
-    ctxt.register_manual_key('O', "Check opinion");
+    for (const auto& response : response_lines) {
+        if (response.letter) { ctxt.register_manual_key(response.letter); }
+    }
 #endif
 
+    d_win.reset_response_scroll();
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) { d_win.resize_dialogue(ui); });
     ui.mark_resize();
 
-    const bool back_available = can_go_back();
     ui.on_redraw([&](const ui_adaptor&) {
-        d_win.print_header(npc_name);
-        d_win.display_responses(response_lines, selected_response, back_available, ctxt);
+        d_win.display_responses(
+            response_lines, selected_response, back_available, ctxt, title, beta);
     });
 
-    int ch;
-    bool okay;
     const auto response_count = responses.size();
-    do {
-        d_win.refresh_response_display();
-        do {
-            ui_manager::redraw();
-            const auto action = ctxt.handle_input();
-            const auto& event = ctxt.get_raw_input();
-            if (action == "SCROLL_UP" || action == "SCROLL_DOWN") {
-                d_win.scroll_history(action == "SCROLL_UP" ? 1 : -1);
-                continue;
-            }
-            if (action == "PAGE_UP" || action == "PAGE_DOWN") {
-                const auto page_start = d_win.page_responses(action == "PAGE_DOWN");
-                if (page_start) { selected_response = *page_start; }
-                continue;
-            }
-            if (action != "ANY_INPUT") { continue; }
-            ch = event.get_first_input();
-            if (event.type != input_event_t::keyboard && event.type != input_event_t::gamepad) {
-                ch = -1;
-            }
-            if (const auto nav = navigation_for_key(ch)) { return *nav; }
-            if (ch == KEY_UP) {
-                if (selected_response > 0) {
-                    selected_response -= 1;
-                } else {
-                    selected_response = response_count == 0 ? 0 : response_count - 1;
-                }
-                continue;
-            }
-            if (ch == KEY_DOWN) {
-                if (selected_response + 1 < response_count) {
-                    selected_response += 1;
-                } else {
-                    selected_response = 0;
-                }
-                continue;
-            }
-            auto st = special_talk(ch);
-            if (st.id != "TALK_NONE") { return {dialogue_action::transition, st}; }
-            if (ch == KEY_ENTER || ch == '\n' || ch == '\r') {
-                ch = static_cast<int>(selected_response);
-            } else {
-                ch -= 'a';
-            }
-        } while ((ch < 0 || ch >= static_cast<int>(response_count)));
-        okay = true;
-        std::set<dialogue_consequence> consequences = responses[ch].get_consequences(*this);
-        if (consequences.contains(dialogue_consequence::hostile)) {
-            okay = query_yn(_("You may be attacked!  Proceed?"));
-        } else if (consequences.contains(dialogue_consequence::helpless)) {
-            okay = query_yn(_("You'll be helpless!  Proceed?"));
+    while (true) {
+        ui_manager::redraw();
+        const auto action = ctxt.handle_input();
+        const auto& event = ctxt.get_raw_input();
+        auto chosen = response_count;
+        if (event.type == input_event_t::keyboard) {
+            const auto key = event.get_first_input();
+            if (const auto nav = navigation_for_key(key)) { return *nav; }
+            // Authored shortcuts take precedence over movement or cancellation rebindings.
+            if (key >= 'a' && key <= 'z') { chosen = shortcuts.find(static_cast<char>(key)); }
         }
-    } while (!okay);
-
-    return select_response(d_win, topic_stack.back(), ch, response_lines[ch].text);
+        if (chosen >= response_count) {
+            if (action == "QUIT") { return {dialogue_action::leave}; }
+            if (action == "DIALOGUE_BACK") { return {dialogue_action::back}; }
+            if (action == "INSPECT_NPC") {
+                inspect_npc(*alpha, *beta, title);
+            } else if (action == "SCROLL_UP" || action == "SCROLL_DOWN") {
+                d_win.scroll_history(action == "SCROLL_UP" ? 1 : -1);
+            } else if (action == "PAGE_UP" || action == "PAGE_DOWN") {
+                selected_response =
+                    d_win.scroll_responses(action == "PAGE_DOWN" ? 1 : -1, selected_response);
+            } else if (response_count > 0 && action == "UP") {
+                selected_response =
+                    selected_response > 0 ? selected_response - 1 : response_count - 1;
+            } else if (response_count > 0 && action == "DOWN") {
+                selected_response = (selected_response + 1) % response_count;
+            } else if (action == "CONFIRM") {
+                chosen = selected_response;
+            }
+        }
+        if (chosen >= response_count) { continue; }
+        const auto consequences = responses[chosen].get_consequences(*this);
+        if (consequences.contains(dialogue_consequence::hostile)) {
+            if (!query_yn(_("You may be attacked!  Proceed?"))) { continue; }
+        } else if (consequences.contains(dialogue_consequence::helpless)) {
+            if (!query_yn(_("You'll be helpless!  Proceed?"))) { continue; }
+        }
+        return select_response(d_win, topic_stack.back(), chosen, response_lines[chosen].text);
+    }
 }
 
 dialogue_result dialogue::select_response(
     dialogue_window& window, const talk_topic& topic, size_t index,
     const std::string& display_text) {
     const talk_response chosen = responses.at(index);
-    std::string response_printed = string_format(
-        pgettext("you say something", "%s: %s"), colorize(_("You"), c_green), display_text);
-    window.add_to_history(response_printed);
+    window.add_to_history({dialogue_message_type::player, _("You"), display_text});
 
     if (!chosen.reply && chosen.mission_selected != nullptr) {
         beta->chatbin.mission_selected = chosen.mission_selected;

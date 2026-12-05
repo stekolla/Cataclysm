@@ -8,6 +8,9 @@
 class item;
 class Character;
 class profession;
+namespace menu_style {
+struct menu_region;
+} // namespace menu_style
 
 /** Gets size of single width terminal unit size value in pixels **/
 auto termx_to_pixel_value() -> int;
@@ -41,6 +44,10 @@ struct character_preview_window {
     void display(const profession* preview_profession = nullptr) const;
     /** Use it as you done with preview **/
     void clear() const;
+
+    // Draw in the owning UI's redraw callback, after refreshing its text window.
+    static bool existing_available();
+    static void display_existing(const Character& character, const menu_style::menu_region& bounds);
 
 private:
     point pos;

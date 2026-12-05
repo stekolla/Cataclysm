@@ -555,6 +555,17 @@ static void invalidate_framebuffer(std::vector<curseline>& framebuffer) {
     }
 }
 
+void cata_tiles::invalidate_preview_cells(point origin, point size) {
+    if (terminal_framebuffer.empty()) { return; }
+    const int width = terminal_framebuffer.front().chars.size();
+    const int height = terminal_framebuffer.size();
+    const auto end = origin + size;
+    size = point(std::min(end.x, width), std::min(end.y, height)) - origin;
+    if (size.x > 0 && size.y > 0) {
+        invalidate_framebuffer(terminal_framebuffer, origin, size.x, size.y);
+    }
+}
+
 void reinitialize_framebuffer(const bool force_invalidate) {
     static int prev_height = -1;
     static int prev_width = -1;

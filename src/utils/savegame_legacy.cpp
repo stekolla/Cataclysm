@@ -154,9 +154,9 @@ auto convert_talk_topic(talk_topic_enum const old_value) -> std::string {
         WRAP(TALK_DESCRIBE_MISSION),
         WRAP(TALK_WEAPON_DROPPED),
         WRAP(TALK_DEMAND_LEAVE),
-        WRAP(TALK_SIZE_UP),
-        WRAP(TALK_LOOK_AT),
-        WRAP(TALK_OPINION)}};
+        {TALK_SIZE_UP, "TALK_NONE"},
+        {TALK_LOOK_AT, "TALK_NONE"},
+        {TALK_OPINION, "TALK_NONE"}}};
 #undef WRAP
     const auto iter = talk_topic_enum_mapping.find(old_value);
     if (iter == talk_topic_enum_mapping.end()) {

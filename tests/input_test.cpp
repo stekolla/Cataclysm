@@ -114,4 +114,12 @@ TEST_CASE("menu_action_hints_wrap_and_follow_local_bindings", "[data][input][key
           == std::vector<std::string>{"[z] Details   [d] Delete"});
     CHECK(format_action_hints(context, hints, 15)
           == std::vector<std::string>{"[z] Details", "[d] Delete"});
+    CHECK(context.get_desc("CONFIRM", 1) == "Enter");
+    CHECK(format_action_hints(context, {{"CONFIRM", no_translation("Select")}}, 40)
+          == std::vector<std::string>{"[Enter] Select"});
+    CHECK(inp_mngr.get_keyname('\n', input_event_t::keyboard, true) == "RETURN");
+    const auto dialogue = input_context("DIALOGUE_CHOOSE_RESPONSE");
+    CHECK(format_action_hints(dialogue, {{"DIALOGUE_BACK", no_translation("Back")}}, 40)
+          == std::vector<std::string>{"[Backspace] Back"});
+    CHECK(inp_mngr.get_keyname(KEY_BACKSPACE, input_event_t::keyboard, true) == "BACKSPACE");
 }

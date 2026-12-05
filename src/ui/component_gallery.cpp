@@ -23,6 +23,11 @@
 #include "ui/text_viewport.h"
 #include "ui_manager.h"
 
+#if defined(TILES)
+#    include "character_preview.h"
+#    include "npc.h"
+#endif
+
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -920,6 +925,34 @@ void review_details() {
         .actions = {{{"CONFIRM", to_translation("Accept")}, [] { return true; }}},
     });
 }
+
+void inspection_summary() {
+    sectioned_summary::page page{
+        .context = gallery_context,
+        .title = _("Alex, Mechanic"),
+        .sections =
+            {
+                {_("Relationship"), _("Trust: Trusting\nFear: Wary\nRegard: Values your presence"),
+                 true},
+                {_("Estimated attributes"),
+                 _("Strength: 8 - 10\nDexterity: Unknown\nIntelligence: Unknown\nPerception: Unknown")},
+                {_("Equipment"), _("Wielding: Wrench\nWearing:\n  Work jacket\n  Boots")},
+                {_("Condition"), _("Not tired")},
+            },
+        .compact = true,
+    };
+#if defined(TILES)
+    npc sample;
+    sample.male = false;
+    if (character_preview_window::existing_available()) {
+        page.draw_preview = [&](const menu_style::menu_region& bounds) {
+            character_preview_window::display_existing(sample, bounds);
+        };
+    }
+#endif
+    sectioned_summary::run(page);
+}
+
 void hierarchical_catalogue() {
     struct sample {
         const char* id;
@@ -1132,12 +1165,14 @@ void shared_menu_layout() {
     ui.on_screen_resize([&](ui_adaptor& ui) {
         const int width = std::min(narrow ? 44 : 100, TERMX);
         formatted = format_action_hints(context, hints, menu_style::menu_text_width(width));
+        const bool headings_on_frame = headings && !summary && !show_tabs;
         menu_style::menu_layout_spec spec{
             .width = width,
             .height = TERMY,
             .primary_tabs = show_tabs,
             .summary_rows = summary ? 1 : 0,
-            .pane_headings = headings,
+            .pane_headings = headings && !headings_on_frame,
+            .pane_headings_on_frame = headings_on_frame,
             .footer_rows = footer ? static_cast<int>(formatted.size()) : 0,
             .max_content_rows = full_height ? 0 : 9};
         spec.panes.resize(pane_count, {1, 8});
@@ -1235,5 +1270,6 @@ void show_ui_component_gallery() {
             {to_translation("Grouped settings with details"), grouped_settings_details},
             {to_translation("Compact customization with picker"), compact_customization},
             {to_translation("Read-only review"), review_details},
+            {to_translation("Read-only character inspection"), inspection_summary},
         });
 }

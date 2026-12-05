@@ -58,6 +58,20 @@ TEST_CASE("primary tabs share the top pane boundary without a summary", "[unit][
     CHECK(layout->panes.front().content.y == layout->header_divider + 1);
 }
 
+TEST_CASE("standalone pane headings share the outer top border", "[unit][menu_layout]") {
+    const auto layout = menu_style::calculate_menu_layout(
+        {.width = 43, .height = 16, .pane_headings_on_frame = true, .panes = {{}, {}}});
+    REQUIRE(layout);
+    CHECK(layout->header_divider == -1);
+    CHECK(layout->title.width == 0);
+    REQUIRE(layout->panes.size() == 2);
+    for (const auto& pane : layout->panes) {
+        CHECK(pane.heading.height == 1);
+        CHECK(pane.heading.y == 0);
+        CHECK(pane.content.y == 1);
+    }
+}
+
 TEST_CASE("menu panes share width without overlapping frame cells", "[unit][menu_layout]") {
     using menu_style::calculate_menu_layout;
     menu_style::menu_layout_spec

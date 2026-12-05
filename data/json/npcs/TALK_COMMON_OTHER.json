@@ -440,11 +440,6 @@
     ]
   },
   {
-    "id": [ "TALK_SIZE_UP", "TALK_LOOK_AT", "TALK_OPINION", "TALK_SHOUT" ],
-    "type": "talk_topic",
-    "responses": [ { "text": "Okay", "topic": "TALK_NONE" } ]
-  },
-  {
     "id": "TALK_DELIVER_ASK",
     "type": "talk_topic",
     "dynamic_line": "I'm willing to pay <topic_item_price> per batch for a total of <topic_item_your_total_price>.",

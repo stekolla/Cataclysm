@@ -55,6 +55,7 @@ the compact pass.
 | Grouped settings with details                      | Change a value, scroll the full-height controls, and scroll a long description independently.                                    |
 | Compact customization with picker                  | Cycle with Left/Right, open the full picker with Enter, and verify the preview and value stay unchanged on cancellation.         |
 | Read-only review                                   | View multiple sections, resize to stack them, and scroll without hiding the commit action.                                       |
+| Read-only character inspection                     | Resize to stack the sections below the borderless sprite. Shrink the height until the preview is omitted.                        |
 | Single-line and multiline editors                  | Type punctuation, move the caret, delete, confirm, and cancel.                                                                   |
 | Scrollable text                                    | Scroll with arrows and exercise the compact page shortcuts.                                                                      |
 
@@ -104,12 +105,17 @@ geometry, titles, borders, dividers, padding, and footer placement. Do not recon
 or draw the same frame cells again in individual screens.
 
 1. Measure wrapped hints with `format_action_hints` and `menu_text_width`. Reserve the maximum
-   across normal focus states so changing the selected entry does not move the footer.
+   across normal focus states so changing the selected entry does not move the footer. The
+   formatter uses the input context's localized display names; don't substitute key names in
+   individual screens.
 2. Pass the available dimensions and pane weights to `calculate_menu_layout`. One pane is the
    default; specify a minimum drawable width and whether to reserve a scrollbar per pane. Set
    unused summary, lower content, and footer to zero rows. Set `primary_tabs` to reserve the
    canonical strip; use `top = 0` when the tabs themselves top the frame, as in character creation.
    Enable `pane_headings` to put labels in a dedicated pane border below any tabs or summary.
+   For a standalone frame without tabs or a summary, use `pane_headings_on_frame` instead to
+   replace the global title with pane headings in the outer top border. In the gallery's framed
+   layout demo, hide the summary and tabs while leaving headings enabled to see this mode.
    Set `max_content_rows`
    for a compact standalone window. If the layout does not fit, try a smaller arrangement (for
    example, Crafting omits Result) or show the shared insufficient-space message.
@@ -132,6 +138,28 @@ See [Construction](../../src/construction.cpp) for a two-pane screen and
 rendering limited to content or interfaces where ordinary menu structure does not fit, such as
 map overlays and independently focused trade panes. Record deviations in the
 [presentation audit](ui-navigation-inventory.md#framed-menu-presentation-audit).
+
+[NPC dialogue](../../src/dialogue_win.cpp) is a specialized two-pane screen, not a detail list.
+Its centered modal gives the larger pane to a top-aligned transcript that follows the latest
+exchange on overflow. Store the speaker and speech separately from narrative actions; append to
+the transcript only when something happens in the conversation. The response pane and transcript
+scroll independently.
+
+### Existing-character previews
+
+Use [the existing-character preview](../../src/character_preview.h) for actual equipment and
+appearance, not the prospective profession outfit used in character creation. Pass the
+character by reference during the owning UI's redraw, after refreshing the text window.
+Reserve an empty region from the shared layout. At short heights, prefer readable content
+over the sprite. This preview does not own a window or a character and does not use character
+creation's message or zoom cleanup.
+
+For a read-only inspection, [`sectioned_summary`](../../src/ui/sectioned_summary.h) can pin a
+preview above the right-hand column, or above stacked sections at narrow widths. Set `compact`
+on a standalone page to center it and fit its wrapped sections without exceeding the viewport.
+Put the relationship section first and mark it `right` to keep it directly below the sprite in
+both layouts. Show all four attributes before equipment; use “Unknown” for estimates the player
+cannot make. Returning to dialogue should leave the topic, selection and transcript unchanged.
 
 ### Shared visual conventions
 

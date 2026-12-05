@@ -2,9 +2,21 @@
 
 #include "type_id.h"
 
+#include <string>
+
+class Character;
 class npc;
 class mission;
 class time_duration;
+
+namespace npc_inspection {
+struct assessment {
+    std::string attributes;
+    std::string condition;
+};
+
+assessment assess(const Character& observer, const npc& subject);
+} // namespace npc_inspection
 
 namespace talk_function {
 void nothing(npc&);

@@ -1,11 +1,13 @@
 #include "avatar.h"
 #include "catch/catch.hpp"
+#include "character_id.h"
 #include "dialogue.h"
 #include "input.h"
 #include "item.h"
 #include "json.h"
 #include "mission.h"
 #include "npc.h"
+#include "npctalk.h"
 #include "string_formatter.h"
 #include "type_id.h"
 
@@ -93,8 +95,12 @@ TEST_CASE("dialogue_inline_reply_refresh_and_back", "[npc_talk][dialogue]") {
     CHECK(result.topic.item_type == menu.item_type);
     CHECK(result.authored);
     REQUIRE(window.messages().size() == before + 2);
-    CHECK(window.messages()[before].find("Ask about the item") != std::string::npos);
-    CHECK(window.messages().back().find(item::nname(menu.item_type, 2)) != std::string::npos);
+    CHECK(window.messages()[before].type == dialogue_message_type::player);
+    CHECK(window.messages()[before].speaker == "You");
+    CHECK(window.messages()[before].text.find("Ask about the item") != std::string::npos);
+    CHECK(window.messages().back().type == dialogue_message_type::npc);
+    CHECK(window.messages().back().speaker == "Listener");
+    CHECK(window.messages().back().text.find(item::nname(menu.item_type, 2)) != std::string::npos);
     CHECK(speaker.get_value("npctalk_var_reply_asked") == "yes");
     CHECK(speaker.get_value("npctalk_var_reply_count") == "1");
 
@@ -140,6 +146,40 @@ TEST_CASE("dialogue_inline_reply_refresh_and_back", "[npc_talk][dialogue]") {
     d.prepare_responses(window, root, true);
     CHECK(window.messages().size() == before_back + 1);
     CHECK(speaker.get_value("npctalk_var_reply_entries") == "2");
+}
+
+TEST_CASE("npc_inspection_limits_attribute_estimates", "[data][npc_talk]") {
+    auto observer = avatar();
+    auto subject = npc();
+    observer.setID(character_id(1));
+    subject.setID(character_id(2));
+    subject.str_max = 9;
+    subject.dex_max = 11;
+    subject.int_max = 13;
+    subject.per_max = 15;
+    subject.set_fatigue(0);
+    observer.per_cur = 3;
+    observer.int_cur = 1;
+    CHECK(npc_inspection::assess(observer, subject).attributes
+          == "Strength: Unknown\nDexterity: Unknown\nIntelligence: Unknown\nPerception: Unknown");
+
+    observer.per_cur = 10;
+    observer.int_cur = 9;
+    auto assessment = npc_inspection::assess(observer, subject);
+    CHECK(assessment.attributes
+          == "Strength: 8 - 10\nDexterity: Unknown\nIntelligence: Unknown\nPerception: Unknown");
+    CHECK(assessment.condition.empty());
+
+    observer.int_cur = 10;
+    assessment = npc_inspection::assess(observer, subject);
+    CHECK(assessment.attributes
+          == "Strength: 8 - 10\nDexterity: 8 - 12\nIntelligence: Unknown\nPerception: Unknown");
+    CHECK(assessment.condition.empty());
+
+    observer.per_cur = 16;
+    observer.int_cur = 12;
+    CHECK(npc_inspection::assess(observer, subject).attributes
+          == "Strength: 9 - 10\nDexterity: 10 - 12\nIntelligence: 12 - 15\nPerception: 12 - 16");
 }
 
 /// Checks Back eligibility across startup, unmarked, and mission frames.

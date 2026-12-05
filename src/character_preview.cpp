@@ -21,6 +21,7 @@
 #    include "sdltiles.h"
 #    include "type_id.h"
 #    include "ui/game_ui_constants.h"
+#    include "ui/pane_layout.h"
 
 auto termx_to_pixel_value() -> int {
     return projected_window_width() / TERMX / get_scaling_factor();
@@ -321,6 +322,18 @@ void character_preview_window::display(const profession* preview_profession) con
 void character_preview_window::clear() const {
     Messages::clear_messages();
     tilecontext->set_draw_scale(DEFAULT_TILESET_ZOOM);
+}
+
+bool character_preview_window::existing_available() {
+    return use_tiles && tilecontext && get_player_map_if_available();
+}
+
+void character_preview_window::display_existing(
+    const Character& character, const menu_style::menu_region& bounds) {
+    if (existing_available() && bounds.width > 0 && bounds.height > 0) {
+        tilecontext->display_character(
+            character, point(bounds.x, bounds.y), point(bounds.width, bounds.height));
+    }
 }
 
 #endif // TILES

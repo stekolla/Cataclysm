@@ -2240,7 +2240,7 @@ auto npc::print_info(const catacurses::window& w, int line, int vLines, int colu
 }
 
 std::string npc::opinion_text() const {
-    std::string ret;
+    std::string ret = _("Trust: ");
     if (op_of_u.trust <= -10) {
         ret += _("Completely untrusting");
     } else if (op_of_u.trust <= -6) {
@@ -2257,7 +2257,8 @@ std::string npc::opinion_text() const {
         ret += _("Completely trusting");
     }
 
-    ret += string_format(_(" (Trust: %d); "), op_of_u.trust);
+    ret += '\n';
+    ret += _("Fear: ");
 
     if (op_of_u.fear <= -10) {
         ret += _("Thinks you're laughably harmless");
@@ -2275,7 +2276,8 @@ std::string npc::opinion_text() const {
         ret += _("Terrified");
     }
 
-    ret += string_format(_(" (Fear: %d); "), op_of_u.fear);
+    ret += '\n';
+    ret += _("Regard: ");
 
     if (op_of_u.value <= -10) {
         ret += _("Considers you a major liability");
@@ -2293,7 +2295,8 @@ std::string npc::opinion_text() const {
         ret += _("Best Friends Forever!");
     }
 
-    ret += string_format(_(" (Value: %d); "), op_of_u.value);
+    ret += '\n';
+    ret += _("Anger: ");
 
     if (op_of_u.anger <= -10) {
         ret += _("You can do no wrong!");
@@ -2310,8 +2313,6 @@ std::string npc::opinion_text() const {
     } else {
         ret += _("About to kill you");
     }
-
-    ret += string_format(_(" (Anger: %d)"), op_of_u.anger);
 
     return ret;
 }
