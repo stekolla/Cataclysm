@@ -1,0 +1,44 @@
+# Character creation migration
+
+This inventory records the existing behavior to preserve as each page moves to shared UI
+components. Page navigation is sequential: Tab moves forward and Shift+Tab goes back.
+Advancing from Overview is a finish request, not a wrap to Points.
+
+| Page       | Current responsibilities and rules to preserve                                                                                                                                                                                                                          |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Points     | Select multiple pools, one pool, or Freeform. `points_left` owns initial budgets, cross-pool spending, and validity. Going back from this first page asks whether to leave creation.                                                                                    |
+| Scenario   | Browse descriptions, costs, start locations, and restrictions; sort and filter. City availability restricts selection. Changing scenario resets stats, skills, bionics, and traits, picks a permitted default profession, and preserves or defaults hair where allowed. |
+| Profession | Browse scenario-permitted professions and preview starting equipment, skills, and other benefits. Committing a profession changes the point cost, replaces profession-locked traits, adds applicable perks, and resets age within the profession's bounds.              |
+| Stats      | Adjust the four base attributes and preview derived effects. The creation rules own minimums, maximums, and the increased cost above the high-stat threshold.                                                                                                           |
+| Traits     | Browse and toggle multiple traits and choose cosmetics. Keep cursor position separate from trait membership. Preserve conflicts, point caps and refunds, scenario/profession restrictions, locked traits, mandatory appearance choices, and the character preview.      |
+| Bionics    | Browse starting CBMs, costs, and compatibility. Preserve point adjustments, conflicts, and locked or forbidden CBMs. The page is omitted if either the scenario or profession forbids bionics.                                                                          |
+| Magic      | Browse and choose starting spells and levels. The page requires an available starting spell and is omitted if the scenario or profession forbids spells.                                                                                                                |
+| Skills     | Adjust purchased levels, showing the next cost and profession-provided levels. Preserve the existing increment, refund, and level rules; profession bonuses are applied at finalization.                                                                                |
+| Overview   | Edit name, gender, age, and height; select a scenario start location or a random one; preview the starting character. Retain field limits, profession age limits, and name-edit restrictions. Supports rerolling the character with the current or a random scenario.   |
+
+## State and completion
+
+- [Character creation](../../src/newcharacter.cpp) edits the existing avatar and `points_left`.
+  [Scenarios](../../src/scenario.h) and [professions](../../src/profession.h) define restrictions
+  and starting content. Shared UI components display these values but do not own them.
+- Page-local randomization is separate from the full-character reroll. The current New Game
+  path does not offer a character template or preset picker; world difficulty presets belong
+  to world setup. Continue loads an existing save rather than creating a character from it.
+- Overview checks the point pools, asks before discarding spare points, and confirms finishing.
+  An empty name can be generated at that point. The creation controller checks for an existing
+  save name before finalizing; declining returns to Overview.
+- Finalization applies profession skill bonuses, recipes, equipment, money, pets, vehicles,
+  addictions, CBMs, martial arts, spells, and starting effects. The
+  [New Game flow](../../src/main_menu.cpp) starts and saves the character after creation succeeds.
+  Leaving creation cancels the pending game and cleans up its provisional world.
+
+## Migration boundaries
+
+Use one ordered page list for both dispatch and the shared tab header, including the conditional
+Bionics and Magic pages. Keep the points and cost line shared. Preserve the existing page input
+contexts and directional entry behavior while legacy pages and shared components coexist.
+
+Migrate Stats and Skills first, then character details and appearance, Scenario, Profession,
+and Traits. Reuse the [shared UI components](ui-components.md) where they fit. Keep point
+calculations and draft mutations in character creation, and preserve the existing confirmation
+and finalization path until the migrated pages have been verified end to end.

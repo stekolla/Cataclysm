@@ -75,6 +75,8 @@
 #include "type_id.h"
 #include "ui.h"
 #include "ui/action_hints.h"
+#include "ui/menu_style.h"
+#include "ui/tab_navigation.h"
 #include "ui_manager.h"
 #include "units_utility.h"
 #include "vehicle/veh_type.h"
@@ -169,6 +171,18 @@ enum {
 
 namespace {
 
+enum class creation_page {
+    points,
+    scenario,
+    profession,
+    stats,
+    traits,
+    bionics,
+    magic,
+    skills,
+    overview
+};
+
 static bool has_any_magic(const profession_id& prof) {
     for (spell_type spell : spell_type::get_all()) {
         if (spell.starting_spell || g->scen->spellquery(spell.id)
@@ -179,11 +193,25 @@ static bool has_any_magic(const profession_id& prof) {
     return false;
 }
 
-static int get_max_tabs(const profession_id& prof) {
-    int max = 8;
-    if (prof->forbids_bionics() || g->scen->forbids_bionics()) { max--; }
-    if (!has_any_magic(prof) || prof->forbids_spells() || g->scen->forbids_spells()) { max--; }
-    return max;
+auto creation_tabs(const profession_id& prof) -> tab_navigation {
+    tab_navigation tabs({});
+    const auto add = [&](creation_page page, std::string label) {
+        tabs.add({static_cast<int>(page), std::move(label)});
+    };
+    add(creation_page::points, _("POINTS"));
+    add(creation_page::scenario, _("SCENARIO"));
+    add(creation_page::profession, _("PROFESSION"));
+    add(creation_page::stats, _("STATS"));
+    add(creation_page::traits, _("TRAITS"));
+    if (!prof->forbids_bionics() && !g->scen->forbids_bionics()) {
+        add(creation_page::bionics, _("BIONICS"));
+    }
+    if (!prof->forbids_spells() && !g->scen->forbids_spells() && has_any_magic(prof)) {
+        add(creation_page::magic, _("MAGIC"));
+    }
+    add(creation_page::skills, _("SKILLS"));
+    add(creation_page::overview, _("OVERVIEW"));
+    return tabs;
 }
 } // namespace
 
@@ -524,7 +552,6 @@ auto avatar::create() -> bool {
     g->scen = scenario::generic();
     male = get_option<std::string>("DEF_CHAR_GENDER") == "male";
 
-    auto tab = 0;
     auto points = points_left();
     randomize_cosmetics();
     set_default_hair_style(*this);
@@ -537,91 +564,59 @@ auto avatar::create() -> bool {
                          name);
     };
     set_body();
+    auto tabs = creation_tabs(prof);
     tab_direction result = tab_direction::QUIT;
     do {
-        switch (tab) {
-            case 0:
+        const int page = *tabs.active();
+        switch (static_cast<creation_page>(page)) {
+            case creation_page::points:
                 result = set_points(*this, points);
                 break;
-            case 1:
+            case creation_page::scenario:
                 result = set_scenario(*this, points, result);
                 break;
-            case 2:
+            case creation_page::profession:
                 result = set_profession(*this, points, result);
                 break;
-            case 3:
+            case creation_page::stats:
                 result = set_stats(*this, points);
                 break;
-            case 4:
+            case creation_page::traits:
                 result = set_traits(*this, points);
                 break;
-            case 5:
-                if (prof->forbids_bionics() || g->scen->forbids_bionics()) {
-                    if (!has_any_magic(prof) || prof->forbids_spells()
-                        || g->scen->forbids_spells()) {
-                        result = set_skills(*this, points);
-                    } else {
-                        result = set_magic(*this, points);
-                    }
-                } else {
-                    result = set_bionics(*this, points);
-                }
+            case creation_page::bionics:
+                result = set_bionics(*this, points);
                 break;
-            case 6:
-                if (prof->forbids_bionics() || g->scen->forbids_bionics()) {
-                    if (!has_any_magic(prof) || prof->forbids_spells()
-                        || g->scen->forbids_spells()) {
-                        result = set_description(*this, points);
-                    } else {
-                        result = set_skills(*this, points);
-                    }
-                } else if (!has_any_magic(prof) || prof->forbids_spells()
-                           || g->scen->forbids_spells()) {
-                    result = set_skills(*this, points);
-                } else {
-                    result = set_magic(*this, points);
-                }
+            case creation_page::magic:
+                result = set_magic(*this, points);
                 break;
-            case 7:
-                if (prof->forbids_bionics() || g->scen->forbids_bionics()) {
-                    result = set_description(*this, points);
-                } else if (!has_any_magic(prof) || prof->forbids_spells()
-                           || g->scen->forbids_spells()) {
-                    result = set_description(*this, points);
-                } else {
-                    result = set_skills(*this, points);
-                }
+            case creation_page::skills:
+                result = set_skills(*this, points);
                 break;
-            case 8:
+            case creation_page::overview:
                 result = set_description(*this, points);
                 break;
         }
 
-        switch (result) {
-            case tab_direction::NONE:
-                break;
-            case tab_direction::FORWARD:
-                tab++;
-                break;
-            case tab_direction::BACKWARD:
-                tab--;
-                break;
-            case tab_direction::QUIT:
-                tab = -1;
-                break;
+        if (result == tab_direction::QUIT) { return false; }
+        // A changed scenario, profession, or reroll can change which optional pages exist.
+        const auto previous_index = tabs.index();
+        tabs = creation_tabs(prof);
+        if (!tabs.select(page)) {
+            // If a reroll removes the current page, use the page now at that position.
+            tabs.select(tabs.tabs()[std::min(previous_index, tabs.tabs().size() - 1)].id);
         }
-
-        if (!(tab >= 0 && tab <= get_max_tabs(prof))) {
-            if (tab != -1 && nameExists(name)) {
-                tab = get_max_tabs(prof);
-            } else {
+        if (result == tab_direction::FORWARD) {
+            if (tabs.index() + 1 < tabs.tabs().size()) {
+                tabs.cycle(true);
+            } else if (!nameExists(name)) {
                 break;
             }
+        } else if (result == tab_direction::BACKWARD) {
+            if (tabs.index() == 0) { return false; }
+            tabs.cycle(false);
         }
-
     } while (true);
-
-    if (tab < 0) { return false; }
 
     recalc_hp();
 
@@ -724,24 +719,21 @@ auto avatar::create() -> bool {
 }
 
 static void draw_character_tabs(
-    const catacurses::window& w, const std::string& sTab, const profession_id& prof) {
-    std::vector<std::string> tab_captions = {
-        _("POINTS"), _("SCENARIO"), _("PROFESSION"), _("STATS"),
-        _("TRAITS"), _("SKILLS"),   _("OVERVIEW"),
-    };
-    if (has_any_magic(prof) && !(prof->forbids_spells() || g->scen->forbids_spells())) {
-        tab_captions.insert(tab_captions.begin() + 5, _("MAGIC"));
+    const catacurses::window& w, creation_page page, const profession_id& prof) {
+    auto tabs = creation_tabs(prof);
+    tabs.select(static_cast<int>(page));
+    std::vector<std::string> labels;
+    int width = 2;
+    for (const auto& tab : tabs.tabs()) { width += utf8_width(tab.label) + 3; }
+    const int available = getmaxx(w);
+    const int compact_width =
+        std::max(1, (available - 2) / static_cast<int>(tabs.tabs().size()) - 3);
+    for (const auto& tab : tabs.tabs()) {
+        labels.push_back(width <= available ? tab.label : utf8_truncate(tab.label, compact_width));
     }
-    if (!prof->forbids_bionics() && !g->scen->forbids_bionics()) {
-        tab_captions.insert(tab_captions.begin() + 5, _("BIONICS"));
-    }
-
-    draw_tabs(w, tab_captions, sTab);
+    draw_tabs(w, labels, tabs.index());
     draw_border_below_tabs(w);
-
-    for (int i = 1; i < TERMX - 1; i++) { mvwputch(w, point(i, 4), BORDER_COLOR, LINE_OXOX); }
-    mvwputch(w, point(0, 4), BORDER_COLOR, LINE_XXXO);         // |-
-    mvwputch(w, point(TERMX - 1, 4), BORDER_COLOR, LINE_XOXX); // -|
+    menu_style::draw_divider(w, 4, BORDER_COLOR);
 }
 static void draw_points(const catacurses::window& w, points_left& points, int netPointCost = 0) {
     // Clear line (except borders)
@@ -819,7 +811,7 @@ tab_direction set_points(avatar& u, points_left& points) {
     int highlighted = 0;
 
     ui.on_redraw([&](const ui_adaptor&) {
-        draw_character_tabs(w, _("POINTS"), u.prof);
+        draw_character_tabs(w, creation_page::points, u.prof);
 
         const auto& cur_opt = opts[highlighted];
 
@@ -911,7 +903,7 @@ tab_direction set_stats(avatar& u, points_left& points) {
 
     ui.on_redraw([&](const ui_adaptor&) {
         werase(w);
-        draw_character_tabs(w, _("STATS"), u.prof);
+        draw_character_tabs(w, creation_page::stats, u.prof);
         fold_and_print(
             w, point(2, 16), getmaxx(w) - 4, COL_NOTE_MINOR,
             _("    <color_light_green>%s</color> / <color_light_green>%s</color> to select a statistic.\n"
@@ -1246,7 +1238,7 @@ tab_direction set_traits(avatar& u, points_left& points) {
         werase(w);
         werase(w_description);
 
-        draw_character_tabs(w, _("TRAITS"), u.prof);
+        draw_character_tabs(w, creation_page::traits, u.prof);
 
         draw_points(w, points);
         int full_string_length = 0;
@@ -1676,7 +1668,7 @@ tab_direction set_bionics(avatar& u, points_left& points) {
         werase(w);
         werase(w_description);
 
-        draw_character_tabs(w, _("BIONICS"), u.prof);
+        draw_character_tabs(w, creation_page::bionics, u.prof);
 
         draw_points(w, points);
         int full_string_length = 0;
@@ -2086,7 +2078,7 @@ tab_direction set_profession(avatar& u, points_left& points, const tab_direction
 
     ui.on_redraw([&](const ui_adaptor&) {
         werase(w);
-        draw_character_tabs(w, _("PROFESSION"), u.prof);
+        draw_character_tabs(w, creation_page::profession, u.prof);
 
         // Draw filter indicator
         for (int i = 1; i < getmaxx(w) - 1; i++) {
@@ -2540,7 +2532,7 @@ tab_direction set_skills(avatar& u, points_left& points) {
     const int remaining_points_length = utf8_width(points.to_string(), true);
 
     ui.on_redraw([&](const ui_adaptor&) {
-        draw_character_tabs(w, _("SKILLS"), u.prof);
+        draw_character_tabs(w, creation_page::skills, u.prof);
 
         draw_points(w, points);
         // Clear the bottom of the screen.
@@ -2799,7 +2791,7 @@ tab_direction set_magic(avatar& u, points_left& points) {
     const int remaining_points_length = utf8_width(points.to_string(), true);
 
     ui.on_redraw([&](const ui_adaptor&) {
-        draw_character_tabs(w, _("MAGIC"), u.prof);
+        draw_character_tabs(w, creation_page::magic, u.prof);
 
         draw_points(w, points);
         // Clear the bottom of the screen.
@@ -3026,7 +3018,7 @@ tab_direction set_scenario(avatar& u, points_left& points, const tab_direction d
 
     ui.on_redraw([&](const ui_adaptor&) {
         werase(w);
-        draw_character_tabs(w, _("SCENARIO"), u.prof);
+        draw_character_tabs(w, creation_page::scenario, u.prof);
 
         // Draw filter indicator
         for (int i = 1; i < getmaxx(w) - 1; i++) {
@@ -3460,7 +3452,7 @@ tab_direction set_description(avatar& you, points_left& points) {
 
     bool no_name_entered = false;
     ui.on_redraw([&](const ui_adaptor&) {
-        draw_character_tabs(w, _("OVERVIEW"), you.prof);
+        draw_character_tabs(w, creation_page::overview, you.prof);
 
         draw_points(w, points);
 
