@@ -11,7 +11,6 @@
 
 #include <algorithm>
 #include <array>
-#include <climits>
 #include <cstdlib>
 #include <functional>
 #include <iosfwd>
@@ -75,6 +74,7 @@
 #include "type_id.h"
 #include "ui.h"
 #include "ui/action_hints.h"
+#include "ui/detail_list.h"
 #include "ui/menu_style.h"
 #include "ui/settings_list.h"
 #include "ui/tab_navigation.h"
@@ -748,6 +748,131 @@ static void draw_points(const catacurses::window& w, points_left& points, int ne
     }
 }
 
+static auto creation_settings_host(creation_page page, avatar& u, points_left& points)
+    -> settings_list::page_host {
+    return {
+        .header_rows = 5,
+        .draw_frame =
+            [page, &u, &points](const catacurses::window& w) {
+                draw_character_tabs(w, page, u.prof);
+                draw_points(w, points);
+            },
+        .confirm_exit = [] { return query_yn(_("Return to main menu?")); },
+    };
+}
+
+static auto creation_trait_visible(const avatar& u, const mutation_branch& trait) -> bool {
+    return !mutation_branch::trait_is_blacklisted(trait.id)
+        && !trait.flags.contains(u.male ? flag_FEMALE_EXCLUSIVE : flag_MALE_EXCLUSIVE)
+        && (trait.startingtrait || g->scen->traitquery(trait.id)
+            || u.prof->is_allowed_trait(trait.id) || u.prof->is_locked_trait(trait.id));
+}
+
+struct creation_trait_points {
+    int good = 0;
+    int bad = 0;
+
+    void add(int cost) { (cost > 0 ? good : bad) += cost; }
+};
+
+static auto count_creation_trait_points(const avatar& u) -> creation_trait_points {
+    auto total = creation_trait_points{};
+    for (const auto& bio : bionic_data::get_all()) {
+        if (u.has_bionic(bio.id)) { total.add(bio.points); }
+    }
+    for (const auto& trait : mutation_branch::get_all()) {
+        if (creation_trait_visible(u, trait) && u.has_trait(trait.id)) { total.add(trait.points); }
+    }
+    return total;
+}
+
+static auto locked_trait_removal_reason(const avatar& u, const trait_id& trait) -> std::string {
+    if (g->scen->is_locked_trait(trait)) {
+        return string_format(
+            _("Your scenario of %s prevents you from removing this trait."),
+            g->scen->gender_appropriate_name(u.male));
+    }
+    if (u.prof->is_locked_trait(trait)) {
+        return string_format(
+            _("Your profession of %s prevents you from removing this trait."),
+            u.prof->gender_appropriate_name(u.male));
+    }
+    return {};
+}
+
+static auto change_creation_trait(avatar& u, points_left& points, const trait_id& trait) -> bool {
+    if (u.has_trait(trait)) {
+        if (const auto reason = locked_trait_removal_reason(u, trait); !reason.empty()) {
+            popup("%s", reason);
+            return false;
+        }
+        for (const auto& type : trait->types) {
+            if (mutation_type_is_mandatory(type)) {
+                popup(_("You need to select 1 %s."), mutation_type_display_name(type));
+                return false;
+            }
+        }
+        u.toggle_trait(trait);
+        points.trait_points += trait->points;
+        return true;
+    }
+    if (g->scen->is_forbidden_trait(trait)) {
+        popup(_("The scenario you picked prevents you from taking this trait!"));
+        return false;
+    }
+    if (u.prof->is_forbidden_trait(trait)) {
+        popup(_("Your profession of %s prevents you from taking this trait."),
+              u.prof->gender_appropriate_name(u.male));
+        return false;
+    }
+
+    auto blockers = bionics_cancelling_trait(u.prof->CBMs(), trait);
+    const auto installed_blockers = bionics_cancelling_trait(u.get_bionics(), trait);
+    blockers.insert(blockers.end(), installed_blockers.begin(), installed_blockers.end());
+    if (!blockers.empty()) {
+        popup(_("The following bionics prevent you from taking this trait: %s."),
+              enumerate_as_string(blockers.begin(), blockers.end(), [](const bionic_id& id) {
+                  return id->name.translated();
+              }));
+        return false;
+    }
+
+    auto replaced = std::optional<trait_id>{};
+    if (newcharacter::has_conflicting_trait(u, trait)) {
+        replaced = newcharacter::find_swapped_trait(u, trait);
+        if (!replaced) {
+            popup(_("You already picked a conflicting trait!"));
+            return false;
+        }
+        if (const auto reason = locked_trait_removal_reason(u, *replaced); !reason.empty()) {
+            popup("%s", reason);
+            return false;
+        }
+    }
+
+    auto [good, bad] = count_creation_trait_points(u);
+    const auto replaced_cost = replaced ? (*replaced)->points : 0;
+    const auto cap = get_option<int>("MAX_TRAIT_POINTS");
+    if (!points.is_freeform()) {
+        if (trait->points > 0 && good - std::max(0, replaced_cost) + trait->points > cap) {
+            popup(vgettext("Sorry, but you can only take %d point of advantages.",
+                           "Sorry, but you can only take %d points of advantages.", cap),
+                  cap);
+            return false;
+        }
+        if (trait->points <= 0 && bad - std::min(0, replaced_cost) + trait->points < -cap) {
+            popup(vgettext("Sorry, but you can only take %d point of disadvantages.",
+                           "Sorry, but you can only take %d points of disadvantages.", cap),
+                  cap);
+            return false;
+        }
+    }
+    if (replaced) { newcharacter::remove_trait_and_refund(u, *replaced, points, good, bad); }
+    u.toggle_trait(trait);
+    points.trait_points -= trait->points;
+    return true;
+}
+
 static auto run_creation_settings(
     settings_list& menu, creation_page page, avatar& u, points_left& points) -> tab_direction {
     auto direction = tab_direction::QUIT;
@@ -759,15 +884,7 @@ static auto run_creation_settings(
         direction = tab_direction::BACKWARD;
         menu.accept();
     });
-    menu.run_in_page({
-        .header_rows = 5,
-        .draw_frame =
-            [&](const catacurses::window& w) {
-                draw_character_tabs(w, page, u.prof);
-                draw_points(w, points);
-            },
-        .confirm_exit = [] { return query_yn(_("Return to main menu?")); },
-    });
+    menu.run_in_page(creation_settings_host(page, u, points));
     return direction;
 }
 
@@ -997,9 +1114,7 @@ tab_direction set_stats(avatar& u, points_left& points) {
 tab_direction set_traits(avatar& u, points_left& points) {
     const int max_trait_points = get_option<int>("MAX_TRAIT_POINTS");
 
-    // Track how many good / bad POINTS we have; cap both at MAX_TRAIT_POINTS
-    int num_good = 0;
-    int num_bad = 0;
+    auto [num_good, num_bad] = count_creation_trait_points(u);
 
     struct trait_entry {
         trait_id id;
@@ -1009,46 +1124,11 @@ tab_direction set_traits(avatar& u, points_left& points) {
     };
     std::vector<trait_entry> vStartingTraits[3];
 
-    for (auto& bio_iter : bionic_data::get_all()) {
-        if (bio_iter.points > 0) {
-            if (u.has_bionic(bio_iter.id)) { num_good += bio_iter.points; }
-        } else if (bio_iter.points < 0) {
-            if (u.has_bionic(bio_iter.id)) { num_bad += bio_iter.points; }
-        }
-    }
-
-    for (auto& traits_iter : mutation_branch::get_all()) {
-        // Don't list blacklisted traits
-        if (mutation_branch::trait_is_blacklisted(traits_iter.id)) { continue; }
-
-        // Hide exclusive traits for the wrong gender
-        if (u.male) {
-            if (traits_iter.flags.contains(flag_FEMALE_EXCLUSIVE)) { continue; }
-        } else {
-            if (traits_iter.flags.contains(flag_MALE_EXCLUSIVE)) { continue; }
-        }
-
-        // Always show profession locked traits, regardless of if they are forbidden
-        const std::vector<trait_id> proftraits = u.prof->get_locked_traits();
-        const bool is_proftrait =
-            std::find(proftraits.begin(), proftraits.end(), traits_iter.id) != proftraits.end();
-        // We show all starting traits, even if we can't pick them, to keep the interface
-        // consistent.
-        if (traits_iter.startingtrait || g->scen->traitquery(traits_iter.id)
-            || u.prof->is_allowed_trait(traits_iter.id) || is_proftrait) {
-            size_t page;
-            if (traits_iter.points > 0) {
-                page = 0;
-                if (u.has_trait(traits_iter.id)) { num_good += traits_iter.points; }
-            } else if (traits_iter.points < 0) {
-                page = 1;
-                if (u.has_trait(traits_iter.id)) { num_bad += traits_iter.points; }
-            } else {
-                page = 2;
-            }
-            vStartingTraits[page].push_back(
-                {traits_iter.id, false, false, g->scen->is_forbidden_trait(traits_iter.id)});
-        }
+    for (const auto& trait : mutation_branch::get_all()) {
+        if (!creation_trait_visible(u, trait)) { continue; }
+        const auto page = trait.points > 0 ? 0 : trait.points < 0 ? 1 : 2;
+        vStartingTraits[page].push_back(
+            {trait.id, false, false, g->scen->is_forbidden_trait(trait.id)});
     }
     // If the third page is empty, only use the first two.
     const int used_pages = vStartingTraits[2].empty() ? 2 : 3;
@@ -1293,123 +1373,21 @@ tab_direction set_traits(avatar& u, points_left& points) {
         } else if (action == "RANDOMIZE") {
             iCurrentLine[iCurWorkingPage] = rng(0, traits_size[iCurWorkingPage] - 1);
         } else if (action == "CONFIRM") {
-            int inc_type = 0;
-            const trait_id cur_trait =
-                vStartingTraits[iCurWorkingPage][iCurrentLine[iCurWorkingPage]].id;
-            const mutation_branch& mdata = cur_trait.obj();
-
-            // Look through the profession bionics, and see if any of them conflict with this trait
-            std::vector<bionic_id> cbms_blocking_trait =
-                bionics_cancelling_trait(u.prof->CBMs(), cur_trait);
-            std::vector<bionic_id> cbms_blocking_trait2 =
-                bionics_cancelling_trait(u.get_bionics(), cur_trait);
-            for (auto cbm : cbms_blocking_trait2) { cbms_blocking_trait.push_back(cbm); }
-            const bool has_trait = u.has_trait(cur_trait);
-
-            if (has_trait) {
-
-                inc_type = -1;
-
-                if (g->scen->is_locked_trait(cur_trait)) {
-                    inc_type = 0;
-                    popup(_("Your scenario of %s prevents you from removing this trait."),
-                          g->scen->gender_appropriate_name(u.male));
-                } else if (u.prof->is_locked_trait(cur_trait)) {
-                    inc_type = 0;
-                    popup(_("Your profession of %s prevents you from removing this trait."),
-                          u.prof->gender_appropriate_name(u.male));
-                } else {
-                    const auto mandatory_type =
-                        std::ranges::find_if(cur_trait.obj().types, [](const auto& t) {
-                            return mutation_type_is_mandatory(t);
-                        });
-                    if (mandatory_type != cur_trait.obj().types.end()) {
-                        inc_type = 0;
-                        popup(_("You need to select 1 %s."),
-                              mutation_type_display_name(*mandatory_type));
-                    }
-                }
-            } else if (newcharacter::has_conflicting_trait(u, cur_trait)) {
-                const auto old_trait = newcharacter::find_swapped_trait(u, cur_trait);
-                if (!old_trait) {
-                    popup(_("You already picked a conflicting trait!"));
-                } else {
-                    // The old trait's points are refunded on removal, so check the limits as
-                    // they will be after the swap.
-                    const int old_points = (*old_trait)->points;
-                    const int good_after_swap = num_good - std::max(old_points, 0);
-                    const int bad_after_swap = num_bad - std::min(old_points, 0);
-                    if (iCurWorkingPage == 0 && good_after_swap + mdata.points > max_trait_points
-                        && !points.is_freeform()) {
-                        popup(vgettext("Sorry, but you can only take %d point of advantages.",
-                                       "Sorry, but you can only take %d points of advantages.",
-                                       max_trait_points),
-                              max_trait_points);
-                    } else if (
-                        iCurWorkingPage != 0 && bad_after_swap + mdata.points < -max_trait_points
-                        && !points.is_freeform()) {
-                        popup(vgettext("Sorry, but you can only take %d point of disadvantages.",
-                                       "Sorry, but you can only take %d points of disadvantages.",
-                                       max_trait_points),
-                              max_trait_points);
-                    } else {
-                        newcharacter::
-                            remove_trait_and_refund(u, *old_trait, points, num_good, num_bad);
-                        inc_type = 1;
-                    }
-                }
-            } else if (g->scen->is_forbidden_trait(cur_trait)) {
-                popup(_("The scenario you picked prevents you from taking this trait!"));
-            } else if (u.prof->is_forbidden_trait(cur_trait)) {
-                popup(_("Your profession of %s prevents you from taking this trait."),
-                      u.prof->gender_appropriate_name(u.male));
-            } else if (!cbms_blocking_trait.empty()) {
-                // Grab a list of the names of the bionics that block this trait
-                // So that the player know what is preventing them from taking it
-                std::vector<std::string> conflict_names;
-                conflict_names.reserve(cbms_blocking_trait.size());
-                for (const bionic_id& conflict : cbms_blocking_trait) {
-                    conflict_names.emplace_back(conflict->name.translated());
-                }
-                popup(_("The following bionics prevent you from taking this trait: %s."),
-                      enumerate_as_string(conflict_names));
-            } else if (iCurWorkingPage == 0 && num_good + mdata.points > max_trait_points
-                       && !points.is_freeform()) {
-                popup(vgettext("Sorry, but you can only take %d point of advantages.",
-                               "Sorry, but you can only take %d points of advantages.",
-                               max_trait_points),
-                      max_trait_points);
-
-            } else if (iCurWorkingPage != 0 && num_bad + mdata.points < -max_trait_points
-                       && !points.is_freeform()) {
-                popup(vgettext("Sorry, but you can only take %d point of disadvantages.",
-                               "Sorry, but you can only take %d points of disadvantages.",
-                               max_trait_points),
-                      max_trait_points);
-
-            } else {
-                inc_type = 1;
-            }
-
-            // inc_type is either -1 or 1, so we can just multiply by it to invert
-            if (inc_type != 0) {
-                u.toggle_trait(cur_trait);
+            const auto trait = vStartingTraits[iCurWorkingPage][iCurrentLine[iCurWorkingPage]].id;
 #if defined(TILES)
-                // If character had trait - it's now removed. Trait could blocked some clothes, need
-                // to retoggle
-                if (has_trait && character_preview.clothes_showing()) {
+            const bool had_trait = u.has_trait(trait);
+#endif
+            if (change_creation_trait(u, points, trait)) {
+                const auto total = count_creation_trait_points(u);
+                num_good = total.good;
+                num_bad = total.bad;
+#if defined(TILES)
+                if (had_trait && character_preview.clothes_showing()) {
                     character_preview.toggle_clothes();
                     character_preview.toggle_clothes();
                 }
 #endif
-                points.trait_points -= mdata.points * inc_type;
-                if (iCurWorkingPage == 0) {
-                    num_good += mdata.points * inc_type;
-                } else {
-                    num_bad += mdata.points * inc_type;
-                }
             }
-
             recalc_display_cache();
         } else if (action == "PREV_TAB") {
 #if defined(TILES)
@@ -3084,756 +3062,334 @@ tab_direction set_scenario(avatar& u, points_left& points, const tab_direction d
     return retval;
 }
 
-namespace char_creation {
-enum description_selector { NAME, HEIGHT, AGE };
-
-static void draw_height(
-    const catacurses::window& w_height, const avatar& you, const bool highlight) {
-    werase(w_height);
-    mvwprintz(w_height, point_zero, highlight ? h_light_gray : c_light_gray, _("Height:"));
-    unsigned height_pos = 1 + utf8_width(_("Height:"));
-    mvwprintz(w_height, point(height_pos, 0), c_white, string_format(_("%d cm"), you.base_height()));
-    wnoutrefresh(w_height);
+static void choose_creation_appearance(
+    avatar& u, points_left& points, const std::string& type, const std::string& title) {
+    auto menu = uilist{};
+    menu.text = title;
+    menu.desc_enabled = true;
+    auto traits = get_mutations_in_type(type);
+    std::erase_if(traits, [&](const trait_id& id) { return !creation_trait_visible(u, *id); });
+    std::ranges::sort(traits, trait_display_nocolor_sort);
+    const auto selected = selected_cosmetic_trait(u, type);
+    for (const auto& trait : traits) {
+        const auto index = static_cast<int>(menu.entries.size());
+        auto label = trait->name();
+        if (trait->points != 0) { label += string_format(" (%+d)", trait->points); }
+        menu.entries.emplace_back(index, true, -1, std::move(label), trait->desc());
+        if (selected == trait) { menu.selected = index; }
+    }
+    const auto none = static_cast<int>(traits.size());
+    if (!mutation_type_is_mandatory(type)) {
+        menu.entries.emplace_back(none, true, -1, _("None"));
+        if (!selected) { menu.selected = none; }
+    }
+    if (menu.entries.empty()) {
+        popup(_("No choices are available."));
+        return;
+    }
+    menu.query();
+    if (menu.ret < 0) { return; }
+    if (menu.ret == none) {
+        if (selected) { change_creation_trait(u, points, *selected); }
+    } else if (!u.has_trait(traits[menu.ret])) {
+        change_creation_trait(u, points, traits[menu.ret]);
+    }
 }
 
-static void draw_age(const catacurses::window& w_age, const avatar& you, const bool highlight) {
-    werase(w_age);
-    mvwprintz(w_age, point_zero, highlight ? h_light_gray : c_light_gray, _("Age:"));
-    unsigned age_pos = 1 + utf8_width(_("Age:"));
-    mvwprintz(w_age, point(age_pos, 0), c_white, string_format("%d", you.base_age()));
-    wnoutrefresh(w_age);
+static void review_creation_start(const avatar& u) {
+    auto entries = std::vector<detail_list::entry>{};
+    const auto add = [&](std::string label, std::string text) {
+        const int id = static_cast<int>(entries.size());
+        entries.push_back({id, label, label, text.empty() ? _("None!") : std::move(text)});
+    };
+    add(_("Stats"),
+        string_format(_("Strength: %d\nDexterity: %d\nIntelligence: %d\nPerception: %d"), u.str_max,
+                      u.dex_max, u.int_max, u.per_max));
+
+    auto skills = std::string{};
+    const auto starting_skills = u.prof->skills();
+    auto last_category = skill_displayType_id::NULL_ID();
+    for (const auto* skill : Skill::get_skills_sorted_by([](const Skill& a, const Skill& b) {
+             return localized_compare(
+                 std::make_pair(a.display_category(), a.name()),
+                 std::make_pair(b.display_category(), b.name()));
+         })) {
+        auto level = u.get_skill_level(skill->ident());
+        for (const auto& [id, bonus] : starting_skills) {
+            if (id == skill->ident()) {
+                level += bonus;
+                break;
+            }
+        }
+        if (level <= 0) { continue; }
+        if (last_category != skill->display_category()) {
+            last_category = skill->display_category();
+            skills += colorize(last_category->display_string(), c_yellow) + "\n";
+        }
+        skills += string_format(_("%s: %d"), skill->name(), level) + "\n";
+    }
+    add(_("Skills"), std::move(skills));
+
+    auto traits = u.get_base_traits();
+    std::ranges::sort(traits, trait_display_sort);
+    auto trait_text = std::string{};
+    for (const auto& trait : traits) {
+        trait_text += colorize(trait->name(), trait->get_display_color()) + "\n";
+    }
+    add(_("Traits"), std::move(trait_text));
+    auto perks = std::string{};
+    for (const auto& perk : u.prof->get_perks()) { perks += perk->get_name() + "\n"; }
+    for (const auto& perk : g->scen->get_perks()) { perks += perk->get_name() + "\n"; }
+    add(_("Perks"), std::move(perks));
+
+    auto bionics = u.prof->CBMs();
+    for (const auto& bio : u.get_bionic_collection()) { bionics.push_back(bio.id); }
+    std::ranges::sort(bionics, [](const bionic_id& a, const bionic_id& b) {
+        return localized_compare(a->name.translated(), b->name.translated());
+    });
+    auto bionic_text = std::string{};
+    for (const auto& bio : bionics) { bionic_text += bio->name.translated() + "\n"; }
+    add(_("Bionics"), std::move(bionic_text));
+    auto spells = std::string{};
+    for (const auto& [id, level] : u.prof->spells()) {
+        spells += string_format(_("%s level %d"), id->name, level) + "\n";
+    }
+    for (const auto* spell : u.magic->get_spells()) {
+        spells += string_format(_("%s level %d"), spell->id()->name, spell->get_level()) + "\n";
+    }
+    add(_("Spells"), std::move(spells));
+
+    auto vehicles = std::string{};
+    for (const auto& vehicle : {g->scen->vehicle(), u.prof->vehicle()}) {
+        if (vehicle) { vehicles += _(vehicle->name) + "\n"; }
+    }
+    add(_("Vehicle"), std::move(vehicles));
+    auto companions = std::string{};
+    for (const auto& id : u.prof->npcs()) {
+        if (id.is_valid()) { companions += id->get_name() + "\n"; }
+    }
+    add(_("Companions"), std::move(companions));
+    const auto cash = u.prof->starting_cash();
+    add(_("Cash"), cash ? format_money(*cash) : _("Random!"));
+    auto pets = std::string{};
+    for (const auto& id : u.prof->pets()) {
+        if (id.is_valid()) { pets += monster(id).get_name() + "\n"; }
+    }
+    add(_("Pets"), std::move(pets));
+    auto addictions = std::string{};
+    for (const auto& addiction : u.prof->addictions()) {
+        addictions += addiction_name(addiction) + "\n";
+    }
+    add(_("Addictions"), std::move(addictions));
+
+    auto wielded = std::string{};
+    auto worn = std::string{};
+    auto inventory = std::string{};
+    for (const auto& it : u.prof->items(u.male, u.get_mutations())) {
+        auto& bucket =
+            it->has_flag(json_flag_no_auto_equip) ? inventory
+            : it->has_flag(json_flag_auto_wield)  ? wielded
+            : it->is_armor()
+                ? worn
+                : inventory;
+        bucket += it->display_name() + "\n";
+    }
+    add(_("Wielded"), std::move(wielded));
+    add(_("Worn"), std::move(worn));
+    add(_("Inventory"), std::move(inventory));
+
+    detail_list menu(
+        _("Starting character"), "NEW_CHAR_DESCRIPTION", {{{0, {}}, {}, std::move(entries)}}, {});
+    menu.run();
 }
-} // namespace char_creation
+
+static auto confirm_creation_finish(avatar& u, points_left& points) -> bool {
+    if (!points.is_valid()) {
+        if (points.skill_points_left() >= 0 && points.trait_points_left() < 0) {
+            popup(_(
+                "Too many trait points allocated, change some traits or lower some stats and try again."));
+        } else if (points.skill_points_left() >= 0 && points.stat_points_left() < 0) {
+            popup(_("Too many stat points allocated, lower some stats and try again."));
+        } else {
+            popup(_("Too many points allocated, change some features and try again."));
+        }
+        return false;
+    }
+    if (points.has_spare()
+        && !query_yn(_("Remaining points will be discarded, are you sure you want to proceed?"))) {
+        return false;
+    }
+    if (!u.name.empty()) { return query_yn(_("Are you SURE you're finished?")); }
+    if (!query_yn(_("Are you SURE you're finished?  Your name will be randomly generated."))) {
+        return false;
+    }
+    u.pick_name();
+    return true;
+}
 
 tab_direction set_description(avatar& you, points_left& points) {
-    static constexpr int RANDOM_START_LOC_ENTRY = INT_MIN;
-    const std::string RANDOM_START_LOC_TEXT_TEMPLATE = _(
-        "<color_red>* Random location *</color> (<color_white>%d</color> variants)");
-    const std::string START_LOC_TEXT_TEMPLATE = _("%s (<color_white>%d</color> variants)");
-
-    ui_adaptor ui;
-    catacurses::window w;
-    catacurses::window w_name;
-    catacurses::window w_gender;
-    catacurses::window w_location;
-    catacurses::window w_stats;
-    catacurses::window w_traits;
-    catacurses::window w_bionics;
-    catacurses::window w_misc;
-    catacurses::window w_gear;
-    catacurses::window w_scenario;
-    catacurses::window w_profession;
-    catacurses::window w_skills;
-    catacurses::window w_guide;
-    catacurses::window w_height;
-    catacurses::window w_age;
-
-#if defined(TILES)
-    character_preview_window character_preview;
-    character_preview.init(&you);
-    const bool use_character_preview =
-        get_option<bool>("USE_CHARACTER_PREVIEW") && get_option<bool>("USE_TILES");
-#endif
-
-    const auto init_windows = [&](ui_adaptor& ui) {
-        // Row 1
-        w = catacurses::newwin(TERMY, TERMX, point_zero);
-        w_name = catacurses::newwin(3, 42, point(2, 5));
-        w_gender = catacurses::newwin(2, 33, point(46, 5));
-        w_height = catacurses::newwin(1, 20, point(80, 5));
-        w_location = catacurses::newwin(2, 60, point(100, 5));
-        w_scenario = catacurses::newwin(1, std::max(1, TERMX - 161), point(160, 5));
-        w_profession = catacurses::newwin(1, std::max(1, TERMX - 161), point(160, 6));
-
-        // Row 2
-        w_age = catacurses::newwin(1, 12, point(80, 6));
-
-        // Big Row
-        w_stats = catacurses::newwin(6, 20, point(2, 9));
-        w_skills = catacurses::newwin(std::max(1, TERMY - 17), 25, point(2, 16));
-        w_traits = catacurses::newwin(std::max(1, TERMY - 10), 30, point(28, 9));
-        w_bionics = catacurses::newwin(std::max(1, TERMY - 10), 30, point(59, 9));
-        w_misc = catacurses::newwin(std::max(1, TERMY - 10), 30, point(90, 9));
-        w_gear =
-            catacurses::newwin(std::max(1, TERMY - 10), std::max(1, TERMX - 122), point(121, 9));
-
-        // Very bottom Row
-        w_guide = catacurses::newwin(6, std::max(1, TERMX - 3), point(2, TERMY - 7));
-
-#if defined(TILES)
-        const int int_page_width = 38;
-
-        if (use_character_preview) {
-            constexpr int preview_nlines_min = 7;
-            constexpr int preview_ncols_min = 10;
-            const int preview_nlines = std::max((TERMY - 9) / 3, preview_nlines_min);
-            const int preview_ncols =
-                std::max((TERMX - int_page_width * 3 - 4) / 3 - 5, preview_ncols_min);
-            constexpr auto orientation = character_preview_window::Orientation{
-                character_preview_window::TOP_RIGHT, character_preview_window::Margin{0, 2, 10, 0}};
-            character_preview
-                .prepare(preview_nlines, preview_ncols, &orientation, int_page_width * 3 + 5);
-        }
-#endif
-
-        ui.position_from_window(w);
-    };
-    init_windows(ui);
-    ui.on_screen_resize(init_windows);
-
-    const unsigned namebar_pos = 1 + utf8_width(_("Name:"));
-    unsigned male_pos = 1 + utf8_width(_("Gender:"));
-    unsigned female_pos = 2 + male_pos + utf8_width(_("Male"));
-
-    input_context ctxt("NEW_CHAR_DESCRIPTION");
-    ctxt.register_cardinal();
-    ctxt.register_action("RANDOMIZE_CHAR_DESCRIPTION");
-    ctxt.register_action("CHANGE_GENDER");
-    ctxt.register_action("PREV_TAB");
-    ctxt.register_action("NEXT_TAB");
-    ctxt.register_action("HELP_KEYBINDINGS");
-    ctxt.register_action("CHOOSE_LOCATION");
-    ctxt.register_action("REROLL_CHARACTER");
-    ctxt.register_action("REROLL_CHARACTER_WITH_SCENARIO");
-    ctxt.register_action("CONFIRM");
-    ctxt.register_action("QUIT");
-#if defined(TILES)
-    ctxt.register_action("zoom_in");
-    ctxt.register_action("zoom_out");
-    ctxt.register_action("TOGGLE_CHARACTER_PREVIEW_CLOTHES");
-#endif
-
-    uilist select_location;
-    select_location.text = _("Select a starting location.");
-    int offset = 1;
-    const std::string random_start_location_text =
-        string_format(RANDOM_START_LOC_TEXT_TEMPLATE, g->scen->start_location_targets_count());
-    uilist_entry
-        entry_random_start_location(RANDOM_START_LOC_ENTRY, true, -1, random_start_location_text);
-    select_location.entries.emplace_back(entry_random_start_location);
-    for (const auto& loc : start_locations::get_all()) {
-        if (g->scen->allowed_start(loc.id)) {
-            uilist_entry
-                entry(loc.id.id().to_i(), true, -1,
-                      string_format(START_LOC_TEXT_TEMPLATE, loc.name(), loc.targets_count()));
-
-            select_location.entries.emplace_back(entry);
-
-            if (!you.random_start_location && loc.id.id() == you.start_location.id()) {
-                select_location.selected = offset;
-            }
-            offset++;
-        }
-    }
-    if (you.random_start_location) { select_location.selected = 0; }
-    select_location.setup();
-    if (MAP_SHARING::isSharing()) {
-        you.name = MAP_SHARING::getUsername(); // set the current username as default character name
-    } else if (!get_option<std::string>("DEF_CHAR_NAME").empty()) {
+    const bool sharing = MAP_SHARING::isSharing();
+    if (sharing) {
+        you.name = MAP_SHARING::getUsername();
+    } else if (you.name.empty()) {
         you.name = get_option<std::string>("DEF_CHAR_NAME");
     }
 
-    char_creation::description_selector current_selector = char_creation::NAME;
+    constexpr auto min_height = 145;
+    constexpr auto max_height = 200;
+    const auto [min_age, max_age] = profession_age_bounds(*you.prof);
+    you.set_base_age(std::clamp(you.base_age(), min_age, max_age));
+    auto menu = settings_list({}, "NEW_CHAR_DESCRIPTION", {.description_rows = 2});
+    const auto name_help = [&] {
+        return sharing ? _("Map sharing uses your account name.")
+                       : _("Leave the name empty to generate one when you finish.");
+    };
+    if (sharing) {
+        menu.add_row({_("Name"), settings_list::read_only{[&] { return you.name; }}, name_help});
+    } else {
+        menu.add_row(
+            {_("Name"),
+             settings_list::text{
+                 [&] { return you.name; }, [&](const std::string& name) { you.name = name; }, 1024},
+             name_help});
+    }
+    const auto gender = menu.add_row(
+        {_("Gender"),
+         settings_list::enumeration{
+             [&] { return you.male ? _("Male") : _("Female"); },
+             [&](int) { you.male = !you.male; },
+         }});
+    menu.bind_row({"CHANGE_GENDER", to_translation("Gender")}, gender);
+    menu.add_row(
+        {_("Age"),
+         settings_list::numeric{[&] { return you.base_age(); },
+                                [&](int age) { you.set_base_age(age); }, min_age, max_age}});
+    menu.add_row(
+        {_("Height (cm)"),
+         settings_list::numeric{
+             [&] { return you.base_height(); }, [&](int height) { you.set_base_height(height); },
+             min_height, max_height}});
 
-    bool no_name_entered = false;
-    ui.on_redraw([&](const ui_adaptor&) {
-        draw_character_tabs(w, creation_page::overview, you.prof);
-
-        draw_points(w, points);
-
-        // Draw the line between editable and non-editable stuff.
-        for (int i = 0; i < getmaxx(w); ++i) {
-            if (i == 0) {
-                mvwputch(w, point(i, 8), BORDER_COLOR, LINE_XXXO);
-            } else if (i == getmaxx(w) - 1) {
-                wputch(w, BORDER_COLOR, LINE_XOXX);
-            } else {
-                wputch(w, BORDER_COLOR, LINE_OXOX);
+    const auto location_name = [&] {
+        return you.random_start_location ? _("Random location") : you.start_location->name();
+    };
+    const auto location = menu.add_row({
+        _("Starting location"),
+        settings_list::action{[&] {
+            auto picker = uilist{};
+            picker.text = _("Select a starting location.");
+            picker.selected = 0;
+            picker.entries.emplace_back(
+                0, true, -1,
+                string_format(_("* Random location * (%d variants)"),
+                              g->scen->start_location_targets_count()));
+            auto locations = std::vector<start_location_id>{};
+            for (const auto& loc : start_locations::get_all()) {
+                if (!g->scen->allowed_start(loc.id)) { continue; }
+                locations.push_back(loc.id);
+                const auto index = static_cast<int>(locations.size());
+                picker.entries.emplace_back(
+                    index, true, -1,
+                    string_format(_("%s (%d variants)"), loc.name(), loc.targets_count()));
+                if (!you.random_start_location && loc.id == you.start_location) {
+                    picker.selected = index;
+                }
             }
-        }
-        wnoutrefresh(w);
-
-        wclear(w_stats);
-        wclear(w_traits);
-        wclear(w_bionics);
-        wclear(w_skills);
-        wclear(w_guide);
-
-        std::vector<std::string> vStatNames;
-        mvwprintz(w_stats, point_zero, COL_HEADER, _("Stats:"));
-        vStatNames.emplace_back(_("Strength:"));
-        vStatNames.emplace_back(_("Dexterity:"));
-        vStatNames.emplace_back(_("Intelligence:"));
-        vStatNames.emplace_back(_("Perception:"));
-        int pos = 0;
-        for (size_t i = 0; i < vStatNames.size(); i++) {
-            std::string theName = "\t" + vStatNames[i];
-            pos = (utf8_width(theName) > pos ? utf8_width(theName) : pos);
-            mvwprintz(w_stats, point(0, i + 1), c_light_gray, theName);
-        }
-        mvwprintz(w_stats, point(pos + 1, 1), c_light_gray, "%2d", you.str_max);
-        mvwprintz(w_stats, point(pos + 1, 2), c_light_gray, "%2d", you.dex_max);
-        mvwprintz(w_stats, point(pos + 1, 3), c_light_gray, "%2d", you.int_max);
-        mvwprintz(w_stats, point(pos + 1, 4), c_light_gray, "%2d", you.per_max);
-        wnoutrefresh(w_stats);
-
-        mvwprintz(w_traits, point_zero, COL_HEADER, _("Traits: "));
-        auto current_traits = you.get_base_traits();
-        std::sort(current_traits.begin(), current_traits.end(), trait_display_sort);
-        if (current_traits.empty()) {
-            wprintz(w_traits, c_light_red, _("None!"));
-        } else {
-            for (size_t i = 0; i < current_traits.size(); i++) {
-                pos = i + 1;
-                const auto current_trait = current_traits[i];
-                trim_and_print(w_traits, point(0, pos), getmaxx(w_traits) - 1,
-                               current_trait->get_display_color(), "\t" + current_trait->name());
+            picker.query();
+            if (picker.ret >= 0) {
+                you.random_start_location = picker.ret == 0;
+                if (!you.random_start_location) { you.start_location = locations[picker.ret - 1]; }
             }
-        }
+        }},
+        [&] { return string_format(_("Current location: %s"), location_name()); },
+    });
+    menu.bind_row({"CHOOSE_LOCATION", to_translation("Location")}, location);
 
-        if (!you.prof->get_perks().empty() || !g->scen->get_perks().empty()) {
-            pos++;
-            mvwprintz(w_traits, point(0, pos), COL_HEADER, _("Perks: "));
-            pos++;
-            for (const perk_id& perk : you.prof->get_perks()) {
-                trim_and_print(w_traits, point(0, pos), getmaxx(w_traits) - 1, c_white,
-                               "\t" + perk->get_name());
-                pos++;
-            }
-            for (const perk_id& perk : g->scen->get_perks()) {
-                trim_and_print(w_traits, point(0, pos), getmaxx(w_traits) - 1, c_white,
-                               "\t" + perk->get_name());
-                pos++;
-            }
-        }
-
-        wnoutrefresh(w_traits);
-
-        mvwprintz(w_bionics, point_zero, COL_HEADER, _("Bionics: "));
-
-        std::vector<bionic_id> current_bionics;
-        for (auto id : you.prof->CBMs()) { current_bionics.push_back(id); }
-        for (auto bio : you.get_bionic_collection()) { current_bionics.push_back(bio.id); }
-
-        std::sort(current_bionics.begin(), current_bionics.end(),
-                  [](const bionic_id& a, const bionic_id& b) {
-                      return localized_compare(a->name.translated(), b->name.translated());
-                  });
-
-        pos = 1;
-        if (current_bionics.empty()) {
-            wprintz(w_bionics, c_light_red, _("None!"));
-        } else {
-            for (size_t i = 0; i < current_bionics.size(); i++) {
-                const auto current_bionic = current_bionics[i];
-                trim_and_print(w_bionics, point(0, pos), getmaxx(w_bionics) - 1, c_white,
-                               "\t" + current_bionic->name.translated());
-                pos++;
-            }
-        }
-
-        mvwprintz(w_bionics, point(0, pos), COL_HEADER, _("Spells: "));
-        pos++;
-        if (!you.prof->spells().empty()) {
-            for (const std::pair<spell_id, int> spell_pair : you.prof->spells()) {
-                trim_and_print(
-                    w_bionics, point(0, pos), getmaxx(w_bionics) - 1, c_white,
-                    "\t"
-                        + string_format(
-                            _("%s level %d"), spell_pair.first->name, spell_pair.second));
-                pos++;
-            }
-        }
-        if (you.magic->knows_spell()) {
-            for (const spell* spell : you.magic->get_spells()) {
-                trim_and_print(
-                    w_bionics, point(0, pos), getmaxx(w_bionics) - 1, c_white,
-                    "\t" + string_format(_("%s level %d"), spell->id()->name, spell->get_level()));
-                pos++;
-            }
-        }
-        if (you.prof->spells().empty() && !you.magic->knows_spell()) {
-            wprintz(w_bionics, c_light_red, _("None!"));
-        }
-
-
-        wnoutrefresh(w_bionics);
-
-        mvwprintz(w_skills, point_zero, COL_HEADER, _("Skills:"));
-
-        auto skillslist = Skill::get_skills_sorted_by([&](const Skill& a, const Skill& b) {
-            return localized_compare(
-                std::make_pair(a.display_category(), a.name()),
-                std::make_pair(b.display_category(), b.name()));
+    menu.add_row({_("Appearance"), settings_list::heading{}});
+    const auto add_appearance = [&](std::string type, std::string label) {
+        menu.add_row({
+            label,
+            settings_list::action{[&, type, label] {
+                choose_creation_appearance(you, points, type, label);
+            }},
+            [&, type] {
+                const auto current = selected_cosmetic_trait(you, type);
+                return string_format(_("Current: %s"), current ? (*current)->name() : _("None"));
+            },
         });
+    };
+    add_appearance("skin_tone", _("Skin color"));
+    add_appearance("eye_color", _("Eye color"));
+    add_appearance(type_hair_style, _("Hair style"));
+    add_appearance(type_hair_color, _("Hair color"));
+    add_appearance("facial_hair", _("Facial hair"));
+    menu.add_row(
+        {_("Review starting character"),
+         settings_list::action{[&] { review_creation_start(you); }}});
 
-        int line = 1;
-        bool has_skills = false;
-        profession::StartingSkillList list_skills = you.prof->skills();
-        skill_displayType_id last_category = skill_displayType_id::NULL_ID();
-        for (auto& elem : skillslist) {
-            // Here we can display the actual level because it is not editing it
-            int level = you.get_skill_level(elem->ident(), false);
-
-            for (auto& prof_skill : you.prof->skills()) {
-                if (prof_skill.first == elem->ident()) {
-                    level += static_cast<int>(prof_skill.second);
-                    break;
-                }
-            }
-
-            if (level > 0) {
-                if (last_category != elem->display_category()) {
-                    last_category = elem->display_category();
-                    mvwprintz(w_skills, point(0, line), c_yellow,
-                              "\t" + elem->display_category()->display_string());
-                    line++;
-                }
-                mvwprintz(w_skills, point(2, line), c_light_gray, elem->name() + ":");
-                mvwprintz(w_skills, point(22, line), c_light_gray, "%-2d", level);
-                line++;
-                has_skills = true;
-            }
-        }
-        if (!has_skills) {
-            mvwprintz(w_skills, point(utf8_width(_("Skills:")) + 1, 0), c_light_red, _("None!"));
-        }
-        wnoutrefresh(w_skills);
-
-
-        fold_and_print(
-            w_guide, point(0, getmaxy(w_guide) - 4), (TERMX / 2), c_light_gray,
-            _("Press <color_light_green>%s</color> or <color_light_green>%s</color> "
-              "to cycle through name, height, and age."),
-            ctxt.get_desc("LEFT"), ctxt.get_desc("RIGHT"));
-
-        fold_and_print(
-            w_guide, point(0, getmaxy(w_guide) - 3), (TERMX / 2), c_light_gray,
-            _("Press <color_light_green>%s</color> and <color_light_green>%s</color> to change height and age."),
-            ctxt.get_desc("UP"), ctxt.get_desc("DOWN"));
-
-        fold_and_print(
-            w_guide, point(0, getmaxy(w_guide) - 2), (TERMX / 2), c_light_gray,
-            _("Press <color_light_green>%s</color> to enter popup input."),
-            ctxt.get_desc("CONFIRM"));
-
-        fold_and_print(
-            w_guide, point(0, getmaxy(w_guide) - 1), (TERMX / 2), c_light_gray,
-            _("Press <color_light_green>%s</color> to finish character creation "
-              "or <color_light_green>%s</color> to go back."),
-            ctxt.get_desc("NEXT_TAB"), ctxt.get_desc("PREV_TAB"));
-        fold_and_print(
-            w_guide, point(0, getmaxy(w_guide) - 5), (TERMX / 2), c_light_gray,
-            _("Press <color_light_green>%s</color> to re-roll or "
-              "<color_light_green>%s</color> for random scenario."),
-            ctxt.get_desc("REROLL_CHARACTER"), ctxt.get_desc("REROLL_CHARACTER_WITH_SCENARIO"));
-        wnoutrefresh(w_guide);
-
-        wclear(w_name);
-        mvwprintz(
-            w_name, point_zero,
-            current_selector == char_creation::NAME ? h_light_gray : c_light_gray, _("Name:"));
-        if (no_name_entered) {
-            mvwprintz(w_name, point(namebar_pos, 0), h_light_gray, _("--- NO NAME ENTERED ---"));
-        } else if (you.name.empty()) {
-            mvwprintz(w_name, point(namebar_pos, 0), c_light_gray, _("--- RANDOM NAME ---"));
-        } else {
-            mvwprintz(w_name, point(namebar_pos, 0), c_white, you.name);
-        }
-
-        if (!MAP_SHARING::isSharing()) { // no random names when sharing maps
-            // NOLINTNEXTLINE(cata-use-named-point-constants)
-            fold_and_print(
-                w_name, point(0, 1), (TERMX / 2), c_light_gray,
-                _("Press <color_light_green>%s</color> to edit.\nPress <color_light_green>%s</color> to randomize description."),
-                ctxt.get_desc("CONFIRM"), ctxt.get_desc("RANDOMIZE_CHAR_DESCRIPTION"));
-        }
-        wnoutrefresh(w_name);
-
-        mvwprintz(w_gender, point_zero, c_light_gray, _("Gender:"));
-        mvwprintz(w_gender, point(male_pos, 0), (you.male ? c_light_cyan : c_light_gray), _("Male"));
-        mvwprintz(w_gender, point(female_pos, 0), (you.male ? c_light_gray : c_pink), _("Female"));
-        // NOLINTNEXTLINE(cata-use-named-point-constants)
-        fold_and_print(
-            w_gender, point(0, 1), (TERMX / 2), c_light_gray,
-            _("Press <color_light_green>%s</color> to switch gender"),
-            ctxt.get_desc("CHANGE_GENDER"));
-        wnoutrefresh(w_gender);
-
-        char_creation::draw_age(w_age, you, current_selector == char_creation::AGE);
-        char_creation::draw_height(w_height, you, current_selector == char_creation::HEIGHT);
-
-        const std::string location_prompt = string_format(
-            _("Press <color_light_green>%s</color> to select location."),
-            ctxt.get_desc("CHOOSE_LOCATION"));
-
-        werase(w_location);
-        // NOLINTNEXTLINE(cata-use-named-point-constants)
-        fold_and_print(w_location, point(0, 1), (TERMX / 2), c_light_gray, location_prompt);
-        mvwprintz(w_location, point_zero, c_light_gray, _("Starting location:"));
-        // ::find will return empty location if id was not found. Debug msg will be printed too.
-        mvwprintz(
-            w_location, point(utf8_width(_("Starting location:")) + 1, 0),
-            you.random_start_location ? c_red : c_white,
-            you.random_start_location
-                ? remove_color_tags(random_start_location_text)
-                : string_format(
-                      remove_color_tags(START_LOC_TEXT_TEMPLATE), you.start_location.obj().name(),
-                      you.start_location.obj().targets_count()));
-        wnoutrefresh(w_location);
-
-        mvwprintz(w_bionics, point_zero, COL_HEADER, _("Bionics: "));
-        if (current_bionics.empty()) {
-            wprintz(w_traits, c_light_red, _("None!"));
-        } else {
-            for (size_t i = 0; i < current_bionics.size(); i++) {
-                const auto current_bionic = current_bionics[i];
-                trim_and_print(w_bionics, point(0, i + 1), getmaxx(w_traits) - 1, c_white,
-                               "\t" + current_bionic->name.translated());
-            }
-        }
-
-        werase(w_misc);
-        int misc_point = 1;
-        mvwprintz(w_misc, point_zero, c_white, _("Vehicle: "));
-        const vproto_id scen_veh = g->scen->vehicle();
-        const vproto_id prof_veh = you.prof->vehicle();
-        if (!scen_veh && !prof_veh) { wprintz(w_misc, c_light_red, _("None!")); }
-        if (scen_veh) {
-            trim_and_print(w_misc, point(0, misc_point), getmaxx(w_misc) - 1, c_white,
-                           "\t" + _(scen_veh->name));
-            misc_point++;
-        }
-        if (prof_veh) {
-            trim_and_print(w_misc, point(0, misc_point), getmaxx(w_misc) - 1, c_white,
-                           "\t" + _(prof_veh->name));
-            misc_point++;
-        }
-        std::vector<npc_class_id> npcs = you.prof->npcs();
-        mvwprintz(w_misc, point(0, misc_point), c_white, _("Companions: "));
-        misc_point++;
-        if (!npcs.empty()) {
-            for (const npc_class_id& id : npcs) {
-                if (id.is_valid()) {
-                    const npc_class& npc_cls = id.obj();
-                    trim_and_print(w_misc, point(0, misc_point), getmaxx(w_misc) - 1, c_white,
-                                   "\t" + npc_cls.get_name());
-                    misc_point++;
-                }
-            }
-        } else {
-            wprintz(w_misc, c_light_red, _("None!"));
-        }
-
-        mvwprintz(w_misc, point(0, misc_point), c_white, _("Cash: "));
-
-        if (!you.prof->starting_cash()) {
-            wprintz(w_misc, c_white, _("Random!"));
-        } else {
-            wprintz(w_misc, c_white, format_money(you.prof->starting_cash().value()));
-        }
-        misc_point++;
-
-        mvwprintz(w_misc, point(0, misc_point), c_white, _("Pets: "));
-        misc_point++;
-        if (you.prof->pets().empty()) {
-            wprintz(w_misc, c_light_red, _("None!"));
-        } else {
-            for (mtype_id& id : you.prof->pets()) {
-                if (id.is_valid()) {
-                    monster pet(id);
-                    trim_and_print(w_misc, point(0, misc_point), getmaxx(w_misc) - 1, c_white,
-                                   "\t" + pet.get_name());
-                    misc_point++;
-                }
-            }
-        }
-
-        mvwprintz(w_misc, point(0, misc_point), c_white, _("Addictions: "));
-        misc_point++;
-        if (you.prof->addictions().empty()) {
-            wprintz(w_misc, c_light_red, _("None!"));
-        } else {
-            for (addiction& addict : you.prof->addictions()) {
-                trim_and_print(w_misc, point(0, misc_point), getmaxx(w_misc) - 1, c_white,
-                               "\t" + addiction_name(addict));
-                misc_point++;
-            }
-        }
-
-        wnoutrefresh(w_misc);
-
-        werase(w_gear);
-
-        const auto prof_items = you.prof->items(you.male, you.get_mutations());
-
-        int item_point = 1;
-
-        mvwprintz(w_gear, point(0, 0), c_white, _("Items: "));
-
-        if (prof_items.empty()) {
-            wprintz(w_gear, c_light_red, _("None!"));
-        } else {
-            std::vector<std::string> wielded;
-            std::vector<std::string> worn;
-            std::vector<std::string> inventory;
-            for (const auto& it : prof_items) {
-                if (it->has_flag(json_flag_no_auto_equip)) {
-                    inventory.push_back(it->display_name());
-                } else if (it->has_flag(json_flag_auto_wield)) {
-                    wielded.push_back(it->display_name());
-                } else if (it->is_armor()) {
-                    worn.push_back(it->display_name());
-                } else {
-                    inventory.push_back(it->display_name());
-                }
-            }
-
-            mvwprintz(w_gear, point(1, item_point), c_yellow, _("Wielded: "));
-            item_point++;
-            if (wielded.empty()) {
-                wprintz(w_gear, c_light_red, _("None!"));
-            } else {
-                for (std::string name : wielded) {
-                    trim_and_print(
-                        w_gear, point(0, item_point), getmaxx(w_gear) - 1, c_white, "\t\t" + name);
-                    item_point++;
-                }
-            }
-            mvwprintz(w_gear, point(1, item_point), c_yellow, _("Worn: "));
-            item_point++;
-            if (worn.empty()) {
-                wprintz(w_gear, c_light_red, _("None!"));
-            } else {
-                for (std::string name : worn) {
-                    trim_and_print(
-                        w_gear, point(0, item_point), getmaxx(w_gear) - 1, c_white, "\t\t" + name);
-                    item_point++;
-                }
-            }
-            mvwprintz(w_gear, point(1, item_point), c_yellow, _("Inventory: "));
-            item_point++;
-            if (inventory.empty()) {
-                wprintz(w_gear, c_light_red, _("None!"));
-            } else {
-                for (std::string name : inventory) {
-                    trim_and_print(
-                        w_gear, point(0, item_point), getmaxx(w_gear) - 1, c_white, "\t\t" + name);
-                    item_point++;
-                }
-            }
-        }
-
-        wnoutrefresh(w_gear);
-
-        werase(w_scenario);
-        mvwprintz(w_scenario, point_zero, COL_HEADER, _("Scenario: "));
-        wprintz(w_scenario, c_light_gray, g->scen->gender_appropriate_name(you.male));
-        wnoutrefresh(w_scenario);
-
-        werase(w_profession);
-        mvwprintz(w_profession, point_zero, COL_HEADER, _("Profession: "));
-        wprintz(w_profession, c_light_gray, you.prof->gender_appropriate_name(you.male));
-        wnoutrefresh(w_profession);
-
-#if defined(TILES)
-        // Draws character preview
-        if (use_character_preview) { character_preview.display(); }
-#endif
+    auto result = tab_direction::QUIT;
+    const auto leave = [&](tab_direction direction) {
+        result = direction;
+        menu.accept();
+    };
+    menu.add_shortcut({"NEXT_TAB", to_translation("Finish")}, [&] {
+        if (confirm_creation_finish(you, points)) { leave(tab_direction::FORWARD); }
+    });
+    menu.add_shortcut({"PREV_TAB", to_translation("Previous tab")}, [&] {
+        leave(tab_direction::BACKWARD);
+    });
+    menu.add_shortcut({"RANDOMIZE_CHAR_DESCRIPTION", to_translation("Random details")}, [&] {
+        you.male = one_in(2);
+        if (!sharing) { you.pick_name(); }
+        you.set_base_age(std::clamp(rng(16, 55), min_age, max_age));
+        you.set_base_height(rng(min_height, max_height));
+    });
+    const auto reroll = [&](bool scenario) {
+        points.init_from_options();
+        you.randomize(scenario, points);
+        leave(tab_direction::NONE);
+    };
+    menu.add_shortcut({"REROLL_CHARACTER", to_translation("Reroll")}, [&] { reroll(false); });
+    menu.add_shortcut({"REROLL_CHARACTER_WITH_SCENARIO", to_translation("Reroll scenario")}, [&] {
+        reroll(true);
     });
 
-    // do not switch IME mode now, but restore previous mode on return
+    auto host = creation_settings_host(creation_page::overview, you, points);
+#if defined(TILES)
+    auto preview = character_preview_window{};
+    const bool use_preview =
+        get_option<bool>("USE_CHARACTER_PREVIEW") && get_option<bool>("USE_TILES");
+    const on_out_of_scope cleanup([&] {
+        if (use_preview) { preview.clear(); }
+    });
+    if (use_preview) {
+        preview.init(&you);
+        host.right_panel_width = 24;
+        host.on_resize = [&] {
+            constexpr auto orientation = character_preview_window::Orientation{
+                character_preview_window::TOP_RIGHT, character_preview_window::Margin{0, 2, 5, 0}};
+            preview.prepare(8, 22, &orientation, 0, true);
+        };
+        host.draw_overlay = [&] { preview.display(); };
+        menu.add_shortcut({"TOGGLE_CHARACTER_PREVIEW_CLOTHES", to_translation("Outfit")}, [&] {
+            preview.toggle_clothes();
+        });
+        menu.add_shortcut({"zoom_in", to_translation("Zoom in")}, [&] { preview.zoom_in(); });
+        menu.add_shortcut({"zoom_out", to_translation("Zoom out")}, [&] { preview.zoom_out(); });
+    }
+#endif
+    const auto frame = host.draw_frame;
+    host.draw_frame = [&, frame](const catacurses::window& w) {
+        frame(w);
+        const auto scenario = g->scen->gender_appropriate_name(you.male);
+        const auto profession = you.prof->gender_appropriate_name(you.male);
+        const auto offset = utf8_width(points.to_string(), true) + 5;
+        trim_and_print(w, point(offset, 3), getmaxx(w) - offset - 1, c_light_gray,
+                       string_format(_("%s / %s"), scenario, profession));
+    };
     ime_sentry sentry(ime_sentry::keep);
-
-    int min_allowed_age = profession::min_age;
-    int max_allowed_age = profession::max_age;
-    // in centimeters. 2 std. deviations below average female height
-    int min_allowed_height = 145;
-    int max_allowed_height = 200;
-
-    do {
-        const auto [new_min_age, new_max_age] = profession_age_bounds(*you.prof);
-        min_allowed_age = new_min_age;
-        max_allowed_age = new_max_age;
-        you.set_base_age(clamp(you.base_age(), min_allowed_age, max_allowed_age));
-        ui_manager::redraw();
-        const std::string action = ctxt.handle_input();
-#if defined(TILES)
-        if (action == "zoom_in" && use_character_preview) { character_preview.zoom_in(); }
-        if (action == "zoom_out" && use_character_preview) { character_preview.zoom_out(); }
-        if (action == "TOGGLE_CHARACTER_PREVIEW_CLOTHES" && use_character_preview) {
-            character_preview.toggle_clothes();
-        }
-#endif
-        if (action == "NEXT_TAB") {
-            if (!points.is_valid()) {
-                if (points.skill_points_left() < 0) {
-                    popup(_("Too many points allocated, change some features and try again."));
-                } else if (points.trait_points_left() < 0) {
-                    popup(_(
-                        "Too many trait points allocated, change some traits or lower some stats and try again."));
-                } else if (points.stat_points_left() < 0) {
-                    popup(_("Too many stat points allocated, lower some stats and try again."));
-                } else {
-                    popup(_("Too many points allocated, change some features and try again."));
-                }
-                continue;
-            } else if (
-                points.has_spare()
-                && !query_yn(
-                    _("Remaining points will be discarded, are you sure you want to proceed?"))) {
-                continue;
-            } else if (you.name.empty()) {
-                no_name_entered = true;
-                ui_manager::redraw();
-                if (!query_yn(_(
-                        "Are you SURE you're finished?  Your name will be randomly generated."))) {
-                    continue;
-                } else {
-                    you.pick_name();
-#if defined(TILES)
-                    character_preview.clear();
-#endif
-                    return tab_direction::FORWARD;
-                }
-            } else if (query_yn(_("Are you SURE you're finished?"))) {
-#if defined(TILES)
-                character_preview.clear();
-#endif
-                return tab_direction::FORWARD;
-            } else {
-                continue;
-            }
-        } else if (action == "PREV_TAB") {
-#if defined(TILES)
-            character_preview.clear();
-#endif
-            return tab_direction::BACKWARD;
-        } else if (action == "RIGHT") {
-            switch (current_selector) {
-                case char_creation::NAME:
-                    current_selector = char_creation::HEIGHT;
-                    break;
-                case char_creation::HEIGHT:
-                    current_selector = char_creation::AGE;
-                    break;
-                case char_creation::AGE:
-                    current_selector = char_creation::NAME;
-                    break;
-            }
-        } else if (action == "LEFT") {
-            switch (current_selector) {
-                case char_creation::NAME:
-                    current_selector = char_creation::AGE;
-                    break;
-                case char_creation::HEIGHT:
-                    current_selector = char_creation::NAME;
-                    break;
-                case char_creation::AGE:
-                    current_selector = char_creation::HEIGHT;
-                    break;
-            }
-        } else if (action == "UP") {
-            switch (current_selector) {
-                case char_creation::HEIGHT:
-                    if (you.base_height() < max_allowed_height) { you.mod_base_height(1); }
-                    break;
-                case char_creation::AGE:
-                    if (you.base_age() < max_allowed_age) { you.mod_base_age(1); }
-                    break;
-                default:
-                    break;
-            }
-        } else if (action == "DOWN") {
-            switch (current_selector) {
-                case char_creation::HEIGHT:
-                    if (you.base_height() > min_allowed_height) { you.mod_base_height(-1); }
-                    break;
-                case char_creation::AGE:
-                    if (you.base_age() > min_allowed_age) { you.mod_base_age(-1); }
-                    break;
-                default:
-                    break;
-            }
-        } else if (action == "REROLL_CHARACTER") {
-            points.init_from_options();
-            you.randomize(false, points);
-            // Return tab_direction::NONE so we re-enter this tab again, but it forces a complete
-            // redrawing of it.
-            return tab_direction::NONE;
-        } else if (action == "REROLL_CHARACTER_WITH_SCENARIO") {
-            points.init_from_options();
-            you.randomize(true, points);
-            // Return tab_direction::NONE so we re-enter this tab again, but it forces a complete
-            // redrawing of it.
-            return tab_direction::NONE;
-        } else if (action == "RANDOMIZE_CHAR_DESCRIPTION") {
-            you.male = one_in(2);
-            if (!MAP_SHARING::isSharing()) { // Don't allow random names when sharing maps. We don't
-                                             // need to check at the top as you won't be able to
-                                             // edit the name
-                you.pick_name();
-                no_name_entered = you.name.empty();
-            }
-            you.set_base_age(rng(16, 55));
-            you.set_base_height(rng(145, 200));
-        } else if (action == "CHANGE_GENDER") {
-            you.male = !you.male;
-        } else if (action == "CHOOSE_LOCATION") {
-            select_location.query();
-            if (select_location.ret == RANDOM_START_LOC_ENTRY) {
-                you.random_start_location = true;
-            } else if (select_location.ret >= 0) {
-                for (const auto& loc : start_locations::get_all()) {
-                    if (loc.id.id().to_i() == select_location.ret) {
-                        you.random_start_location = false;
-                        you.start_location = loc.id;
-                        break;
-                    }
-                }
-            }
-        } else if (action == "CONFIRM" &&
-                   // Don't edit names when sharing maps
-                   !MAP_SHARING::isSharing()) {
-
-            string_input_popup popup;
-            switch (current_selector) {
-                case char_creation::NAME: {
-                    popup.title(_("Enter name.  Cancel to delete all."))
-                        .text(you.name)
-                        .only_digits(false);
-                    you.name = popup.query_string();
-                    no_name_entered = you.name.empty();
-                    break;
-                }
-                case char_creation::AGE: {
-                    const std::string title = string_format(
-                        _("Enter age in years.  Minimum %d, maximum %d"), min_allowed_age,
-                        max_allowed_age);
-                    popup.title(title).text(string_format("%d", you.base_age())).only_digits(true);
-                    const int result = popup.query_int();
-                    if (result != 0) {
-                        you.set_base_age(clamp(result, min_allowed_age, max_allowed_age));
-                    }
-                    break;
-                }
-                case char_creation::HEIGHT: {
-                    popup.title(_("Enter height in centimeters.  Minimum 145, maximum 200"))
-                        .text(string_format("%d", you.base_height()))
-                        .only_digits(true);
-                    const int result = popup.query_int();
-                    if (result != 0) { you.set_base_height(clamp(result, 145, 200)); }
-                    break;
-                }
-            }
-
-        } else if (action == "QUIT" && query_yn(_("Return to main menu?"))) {
-#if defined(TILES)
-            character_preview.clear();
-#endif
-            return tab_direction::QUIT;
-        }
-    } while (true);
+    menu.run_in_page(host);
+    return result;
 }
 
 std::vector<trait_id> Character::get_base_traits() const {

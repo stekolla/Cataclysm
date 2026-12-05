@@ -386,6 +386,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
     auto tab_window = catacurses::window{};
     const auto list_top = host ? host->header_rows : tabbed ? 4 : 1;
     auto width = 0;
+    auto content_width = 0;
     auto label_width = 0;
     auto desc_height = 0;
     auto desc_offset = 0;
@@ -395,7 +396,9 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
     ui.on_screen_resize([&](ui_adaptor& adaptor) {
         width = host ? TERMX : std::min(std::max(40, layout_.max_width), TERMX - 2);
         const auto inner_width = width - 4;
-        const auto label_limit = inner_width * std::clamp(layout_.label_percent, 25, 75) / 100;
+        content_width = width - (host ? host->right_panel_width : 0);
+        const auto label_limit =
+            (content_width - 4) * std::clamp(layout_.label_percent, 25, 75) / 100;
         label_width = std::min(16, label_limit);
         auto hint_count = static_cast<int>(
             format_action_hints(
@@ -439,12 +442,13 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
         const auto origin = point((TERMX - width) / 2, (TERMY - height) / 2);
         window = catacurses::newwin(height, width, origin);
         if (tabbed) { tab_window = catacurses::newwin(list_top - 1, width, origin + point(0, 1)); }
+        if (host && host->on_resize) { host->on_resize(); }
         adaptor.position_from_window(window);
     });
     ui.on_redraw([&](const ui_adaptor&) {
-        const auto inner_width = width - 4;
+        const auto inner_width = content_width - 4;
         const auto value_x = label_width + 4;
-        const auto value_width = width - value_x - 2;
+        const auto value_width = content_width - value_x - 2;
         werase(window);
         if (host) {
             host->draw_frame(window);
@@ -494,7 +498,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
         }
         if (page_size_ >= 3 && list_overflow) {
             scrollbar()
-                .offset_x(width - 1)
+                .offset_x(content_width - 1)
                 .offset_y(list_top)
                 .content_size(visible_.size())
                 .viewport_pos(offset)
@@ -520,7 +524,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
             if (desc_max_offset > 0) {
                 if (desc_height >= 3) {
                     scrollbar()
-                        .offset_x(width - 1)
+                        .offset_x(content_width - 1)
                         .offset_y(y)
                         .content_size(lines.size())
                         .viewport_pos(desc_offset)
@@ -528,7 +532,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
                         .scroll_to_last(false)
                         .apply(window);
                 } else {
-                    mvwputch(window, point(width - 1, y), c_light_gray,
+                    mvwputch(window, point(content_width - 1, y), c_light_gray,
                              desc_offset < desc_max_offset ? 'v' : '^');
                 }
             }
@@ -544,10 +548,11 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
                     context,
                     hints(entry, desc_max_offset > 0, false, group && group->expanded,
                           list_overflow),
-                    inner_width),
+                    width - 4),
                 hint_height);
         }
         wnoutrefresh(window);
+        if (host && host->draw_overlay) { host->draw_overlay(); }
         if (tabbed) {
             werase(tab_window);
             const auto count = static_cast<int>(tabs_.tabs().size());

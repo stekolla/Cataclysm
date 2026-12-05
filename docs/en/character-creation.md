@@ -14,7 +14,7 @@ Advancing from Overview is a finish request, not a wrap to Points.
 | Bionics    | Browse starting CBMs, costs, and compatibility. Preserve point adjustments, conflicts, and locked or forbidden CBMs. The page is omitted if either the scenario or profession forbids bionics.                                                                          |
 | Magic      | Browse and choose starting spells and levels. The page requires an available starting spell and is omitted if the scenario or profession forbids spells.                                                                                                                |
 | Skills     | Adjust purchased levels, showing the next cost and profession-provided levels. Preserve the existing increment, refund, and level rules; profession bonuses are applied at finalization.                                                                                |
-| Overview   | Edit name, gender, age, and height; select a scenario start location or a random one; preview the starting character. Retain field limits, profession age limits, and name-edit restrictions. Supports rerolling the character with the current or a random scenario.   |
+| Overview   | Edit name, gender, age, height, location, and appearance. Review starting benefits and equipment without changing the draft. Retain field limits, profession age limits, name-edit restrictions, and rerolls with either the current or a random scenario.              |
 
 ## State and completion
 
@@ -44,6 +44,11 @@ remaining points, and the selected row describes the next cost and its effects. 
 purchased levels separately from profession bonuses; brackets scroll recipe details independently
 of the selection.
 
-Next migrate character details and appearance, Scenario, Profession, and Traits. Keep point
-calculations and draft mutations in character creation, and preserve the existing confirmation
-and finalization path until the migrated pages have been verified end to end.
+Overview uses the same settings layout. Appearance pickers use the same trait rules as the
+Traits page, including point refunds when replacing a choice. **Review starting character**
+opens a scrollable summary without changing the draft. Escape cancels nested editors and
+pickers; Tab still requests finish and runs the creation checks.
+
+Next migrate Scenario, Profession, and Traits. Keep point calculations and draft mutations in
+character creation, and preserve the existing confirmation and finalization path until the
+migrated pages have been verified end to end.

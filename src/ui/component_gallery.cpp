@@ -628,11 +628,29 @@ void presentation_primitives() {
 void stress_settings() {
     std::string value = _(
         "An intentionally long setting value with wide characters: 全角文字、漢字、かな、カナ");
-    settings_list menu(_("Layout stress: settings"), gallery_context, {.max_width = 54});
+    settings_list menu({}, gallery_context);
     menu.select(menu.add_row(
         {_("A deliberately long setting label that exceeds the label column"), editable_text(value),
          long_description}));
-    menu.run();
+    auto panel = catacurses::window{};
+    menu.run_in_page({
+        .header_rows = 1,
+        .draw_frame =
+            [](const catacurses::window& w) {
+                menu_style::
+                    draw_frame(w, _("Layout stress: settings"), BORDER_COLOR, menu_style::text());
+            },
+        .confirm_exit = [] { return true; },
+        .on_resize = [&] { panel = catacurses::newwin(5, 22, point(TERMX - 23, 1)); },
+        .draw_overlay =
+            [&] {
+                werase(panel);
+                menu_style::draw_frame(panel, _("Preview"), BORDER_COLOR, menu_style::text());
+                trim_and_print(panel, point(1, 2), getmaxx(panel) - 2, menu_style::text(), value);
+                wnoutrefresh(panel);
+            },
+        .right_panel_width = 24,
+    });
 }
 
 void stress_selection() {

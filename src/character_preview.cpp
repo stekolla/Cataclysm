@@ -220,8 +220,10 @@ void character_preview_window::init(Character* character) { this->character = ch
 
 
 void character_preview_window::prepare(
-    const int nlines, const int ncols, const Orientation* orientation, const int hide_below_ncols) {
+    const int nlines, const int ncols, const Orientation* orientation, const int hide_below_ncols,
+    const bool bound_zoom) {
     zoom = DEFAULT_ZOOM;
+    zoom_limit = MAX_ZOOM;
     tilecontext->set_draw_scale(zoom);
     termx_pixels = termx_to_pixel_value();
     termy_pixels = termy_to_pixel_value();
@@ -237,6 +239,7 @@ void character_preview_window::prepare(
         t_width = tilecontext->get_tile_width();
         t_height = tilecontext->get_tile_height();
     }
+    if (bound_zoom) { zoom_limit = zoom; }
 
     // Final size of character preview window
     const int box_ncols = t_width / termx_pixels + 4;
@@ -265,6 +268,7 @@ void character_preview_window::prepare(
     ncols_width = box_ncols;
     nlines_width = box_nlines;
     pos = start;
+    if (bound_zoom) { zoom_out(); }
 }
 
 auto character_preview_window::calc_character_pos() const -> point_bub_ms {
@@ -276,14 +280,13 @@ auto character_preview_window::calc_character_pos() const -> point_bub_ms {
 }
 
 void character_preview_window::zoom_in() {
-    zoom = zoom * 2 % (MAX_ZOOM * 2);
-    if (zoom == 0) { zoom = MIN_ZOOM; }
+    zoom = zoom < zoom_limit ? zoom * 2 : MIN_ZOOM;
     tilecontext->set_draw_scale(zoom);
 }
 
 void character_preview_window::zoom_out() {
     zoom = zoom / 2;
-    if (zoom < MIN_ZOOM) { zoom = MAX_ZOOM; }
+    if (zoom < MIN_ZOOM) { zoom = zoom_limit; }
     tilecontext->set_draw_scale(zoom);
 }
 

@@ -31,7 +31,9 @@ struct character_preview_window {
     void init(Character* character);
     /** Window preparations before displaying. Sets desirable position. Could also be usefull for
      * ui-rescale **/
-    void prepare(int nlines, int ncols, const Orientation* orientation, int hide_below_ncols);
+    void prepare(
+        int nlines, int ncols, const Orientation* orientation, int hide_below_ncols,
+        bool bound_zoom = false);
     void zoom_in();
     void zoom_out();
     void toggle_clothes();
@@ -48,6 +50,7 @@ private:
     const int MAX_ZOOM = 128;
     const int DEFAULT_ZOOM = 128;
     int zoom = DEFAULT_ZOOM;
+    int zoom_limit = MAX_ZOOM;
     int hide_below_ncols = 0;
     int ncols_width = 0;
     int nlines_width = 0;

@@ -89,6 +89,9 @@ public:
         int header_rows;
         std::function<void(const catacurses::window&)> draw_frame;
         std::function<bool()> confirm_exit;
+        command on_resize = {};
+        command draw_overlay = {};
+        int right_panel_width = 0;
     };
 
     settings_list(std::string title, std::string category);
