@@ -36,7 +36,13 @@
     "type": "item_group",
     "id": "NC_ROBOFAC_INTERCOM_worn",
     "subtype": "collection",
-    "entries": [ { "item": "duffelbag" } ]
+    "entries": [
+      { "item": "under_armor" },
+      { "item": "under_armor_shorts" },
+      { "item": "robofac_jumpsuit" },
+      { "item": "boots" },
+      { "item": "duffelbag" }
+    ]
   },
   {
     "id": "MISSION_ROBOFAC_INTERCOM_1",
