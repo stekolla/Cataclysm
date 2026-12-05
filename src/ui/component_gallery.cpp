@@ -214,6 +214,14 @@ void all_settings() {
              [&] { return difficulty[values.difficulty]; },
              [&](int direction) { values.difficulty = (values.difficulty + direction + 3) % 3; }}});
     menu.add_row({_("Quantity"), integer(values.quantity, 0, 100)});
+    menu.add_row(
+        {_("Quantity (arrows only)"),
+         settings_list::stepper{
+             [&] { return std::to_string(values.quantity); },
+             [&](int direction) {
+                 values.quantity = std::clamp(values.quantity + direction, 0, 100);
+             }},
+         [] { return _("This control changes one step at a time without opening an editor."); }});
     menu.add_row({_("Name"), editable_text(values.name)});
     menu.add_row({_("Status"), settings_list::read_only{[] { return _("Ready"); }}});
     menu.add_row({{}, settings_list::separator{}});

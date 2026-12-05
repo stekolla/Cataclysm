@@ -128,6 +128,24 @@ TEST_CASE("settings_list_validates_and_bounds_numeric_edits", "[unit][settings_l
     CHECK(menu.selection() == number);
 }
 
+TEST_CASE("settings_list_stepper_changes_only_with_directional_input", "[unit][settings_list]") {
+    auto menu = settings_list("Settings", "TEST_SETTINGS");
+    auto steps = 0;
+    menu.add_row(
+        {"Stepper",
+         settings_list::stepper{
+             [&] { return std::to_string(steps); },
+             [&](int direction) { steps += direction; },
+         }});
+
+    menu.handle_action("CONFIRM", no_editor);
+    CHECK(steps == 0);
+    menu.handle_action("RIGHT", no_editor);
+    CHECK(steps == 1);
+    menu.handle_action("LEFT", no_editor);
+    CHECK(steps == 0);
+}
+
 TEST_CASE(
     "settings_list_preserves_text_and_selection_when_editor_is_canceled", "[unit][settings_list]") {
     auto menu = settings_list("Settings", "TEST_SETTINGS");

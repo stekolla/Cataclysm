@@ -76,6 +76,7 @@
 #include "ui.h"
 #include "ui/action_hints.h"
 #include "ui/menu_style.h"
+#include "ui/settings_list.h"
 #include "ui/tab_navigation.h"
 #include "ui_manager.h"
 #include "units_utility.h"
@@ -142,7 +143,6 @@ static auto first_selectable_scenario(
 }
 
 // Colors used in this file: (Most else defaults to c_light_gray)
-#define COL_STAT_ACT c_white             // Selected stat
 #define COL_STAT_BONUS c_light_green     // Bonus
 #define COL_STAT_NEUTRAL c_white         // Neutral Property
 #define COL_STAT_PENALTY c_light_red     // Penalty
@@ -163,7 +163,6 @@ static auto first_selectable_scenario(
 #define COL_TR_NEUT_ON_PAS c_brown       // A toggled-on neutral trait
 #define COL_SKILL_USED c_green           // A skill with at least one point
 #define COL_HEADER c_white               // Captions, like "Profession items"
-#define COL_NOTE_MINOR c_light_gray      // Just regular note
 
 enum {
     HIGH_STAT = 14 // The point after which stats cost double
@@ -749,6 +748,29 @@ static void draw_points(const catacurses::window& w, points_left& points, int ne
     }
 }
 
+static auto run_creation_settings(
+    settings_list& menu, creation_page page, avatar& u, points_left& points) -> tab_direction {
+    auto direction = tab_direction::QUIT;
+    menu.add_shortcut({"NEXT_TAB", to_translation("Next tab")}, [&] {
+        direction = tab_direction::FORWARD;
+        menu.accept();
+    });
+    menu.add_shortcut({"PREV_TAB", to_translation("Previous tab")}, [&] {
+        direction = tab_direction::BACKWARD;
+        menu.accept();
+    });
+    menu.run_in_page({
+        .header_rows = 5,
+        .draw_frame =
+            [&](const catacurses::window& w) {
+                draw_character_tabs(w, page, u.prof);
+                draw_points(w, points);
+            },
+        .confirm_exit = [] { return query_yn(_("Return to main menu?")); },
+    });
+    return direction;
+}
+
 template <class Compare>
 void draw_sorting_indicator(
     const catacurses::window& w_sorting, const input_context& ctxt, Compare sorter) {
@@ -863,27 +885,6 @@ tab_direction set_points(avatar& u, points_left& points) {
 tab_direction set_stats(avatar& u, points_left& points) {
     const int max_stat_points = points.is_freeform() ? 20 : MAX_STAT;
 
-    unsigned char sel = 1;
-    const int iSecondColumn = std::max(27, utf8_width(points.to_string(), true) + 9);
-    input_context ctxt("NEW_CHAR_STATS");
-    ctxt.register_cardinal();
-    ctxt.register_action("PREV_TAB");
-    ctxt.register_action("HELP_KEYBINDINGS");
-    ctxt.register_action("RANDOMIZE");
-    ctxt.register_action("NEXT_TAB");
-    ctxt.register_action("QUIT");
-
-    ui_adaptor ui;
-    catacurses::window w;
-    catacurses::window w_description;
-    const auto init_windows = [&](ui_adaptor& ui) {
-        w = catacurses::newwin(TERMY, TERMX, point_zero);
-        w_description = catacurses::newwin(8, TERMX - iSecondColumn - 1, point(iSecondColumn, 6));
-        ui.position_from_window(w);
-    };
-    init_windows(ui);
-    ui.on_screen_resize(init_windows);
-
     // There is no map loaded currently, so any access to the map will
     // fail (player::suffer, called from player::reset_stats), might access
     // the map:
@@ -901,188 +902,96 @@ tab_direction set_stats(avatar& u, points_left& points) {
     old_pos.x() = 0;
     u.Character::setpos(old_pos);
 
-    ui.on_redraw([&](const ui_adaptor&) {
-        werase(w);
-        draw_character_tabs(w, creation_page::stats, u.prof);
-        fold_and_print(
-            w, point(2, 16), getmaxx(w) - 4, COL_NOTE_MINOR,
-            _("    <color_light_green>%s</color> / <color_light_green>%s</color> to select a statistic.\n"
-              "    <color_light_green>%s</color> to increase the statistic.\n"
-              "    <color_light_green>%s</color> to decrease the statistic.\n"
-              "\n"
-              "    <color_light_green>%s</color> lets you view and alter keybindings.\n"
-              "    <color_light_green>%s</color> takes you to the next tab.\n"
-              "    <color_light_green>%s</color> returns you to the main menu."),
-            ctxt.get_desc("UP"), ctxt.get_desc("DOWN"), ctxt.get_desc("RIGHT"),
-            ctxt.get_desc("LEFT"), ctxt.get_desc("HELP_KEYBINDINGS"), ctxt.get_desc("NEXT_TAB"),
-            ctxt.get_desc("PREV_TAB"));
-
-        // This is description line, meaning its length excludes first column and border
-        const std::string clear_line(getmaxx(w) - iSecondColumn - 1, ' ');
-        mvwprintz(w, point(iSecondColumn, 3), c_black, clear_line);
-        for (int i = 6; i < 13; i++) { mvwprintz(w, point(iSecondColumn, i), c_black, clear_line); }
-
-        draw_points(w, points);
-
-        mvwprintz(w, point(2, 6), c_light_gray, _("Strength:"));
-        mvwprintz(w, point(16, 6), c_light_gray, "%2d", u.str_max);
-        mvwprintz(w, point(2, 7), c_light_gray, _("Dexterity:"));
-        mvwprintz(w, point(16, 7), c_light_gray, "%2d", u.dex_max);
-        mvwprintz(w, point(2, 8), c_light_gray, _("Intelligence:"));
-        mvwprintz(w, point(16, 8), c_light_gray, "%2d", u.int_max);
-        mvwprintz(w, point(2, 9), c_light_gray, _("Perception:"));
-        mvwprintz(w, point(16, 9), c_light_gray, "%2d", u.per_max);
-
-        werase(w_description);
-        switch (sel) {
-            case 1:
-                mvwprintz(w, point(2, 6), COL_STAT_ACT, _("Strength:"));
-                mvwprintz(w, point(16, 6), COL_STAT_ACT, "%2d", u.str_max);
-                if (u.str_max >= HIGH_STAT) {
-                    mvwprintz(w, point(iSecondColumn, 3), c_light_red,
-                              _("Increasing Str further costs 2 points."));
-                }
-                u.recalc_hp();
-                mvwprintz(w_description, point_zero, COL_STAT_NEUTRAL, _("Base HP: %d"),
-                          u.get_part_hp_max(bodypart_id("head")));
-                // NOLINTNEXTLINE(cata-use-named-point-constants)
-                mvwprintz(w_description, point(0, 1), COL_STAT_NEUTRAL, _("Carry weight: %.1f %s"),
-                          convert_weight(u.weight_capacity()), weight_units());
-                mvwprintz(w_description, point(0, 2), COL_STAT_BONUS,
-                          _("Melee damage bonus: +%.1f"), u.bonus_damage(false));
-                fold_and_print(
-                    w_description, point(0, 4), getmaxx(w_description) - 1, COL_STAT_NEUTRAL,
-                    _("Strength also makes you more resistant to many diseases and poisons, and makes actions which require brute force more effective."));
-                break;
-
-            case 2:
-                mvwprintz(w, point(2, 7), COL_STAT_ACT, _("Dexterity:"));
-                mvwprintz(w, point(16, 7), COL_STAT_ACT, "%2d", u.dex_max);
-                if (u.dex_max >= HIGH_STAT) {
-                    mvwprintz(w, point(iSecondColumn, 3), c_light_red,
-                              _("Increasing Dex further costs 2 points."));
-                }
-                mvwprintz(w_description, point_zero, COL_STAT_BONUS, _("Melee to-hit bonus: +%.2f"),
-                          u.get_hit_base());
-                // NOLINTNEXTLINE(cata-use-named-point-constants)
-                mvwprintz(w_description, point(0, 1), COL_STAT_BONUS,
-                          _("Throwing penalty per target's dodge: +%d"),
-                          ranged::throw_dispersion_per_dodge(u, false));
-                if (u.ranged_dex_mod() != 0) {
-                    mvwprintz(w_description, point(0, 2), COL_STAT_PENALTY,
-                              _("Ranged penalty: -%d"), std::abs(u.ranged_dex_mod()));
-                }
-                fold_and_print(
-                    w_description, point(0, 4), getmaxx(w_description) - 1, COL_STAT_NEUTRAL,
-                    _("Dexterity also enhances many actions which require finesse."));
-                break;
-
-            case 3: {
-                mvwprintz(w, point(2, 8), COL_STAT_ACT, _("Intelligence:"));
-                mvwprintz(w, point(16, 8), COL_STAT_ACT, "%2d", u.int_max);
-                if (u.int_max >= HIGH_STAT) {
-                    mvwprintz(w, point(iSecondColumn, 3), c_light_red,
-                              _("Increasing Int further costs 2 points."));
-                }
-                const int read_spd = u.read_speed(false);
-                mvwprintz(
-                    w_description, point_zero,
-                    (read_spd == 100
-                         ? COL_STAT_NEUTRAL
-                         : (read_spd < 100 ? COL_STAT_BONUS : COL_STAT_PENALTY)),
-                    _("Read times: %d%%"), read_spd);
-                // NOLINTNEXTLINE(cata-use-named-point-constants)
-                mvwprintz(w_description, point(0, 1), COL_STAT_BONUS, _("Crafting bonus: +%d%%"),
-                          u.get_int());
-                fold_and_print(
-                    w_description, point(0, 3), getmaxx(w_description) - 1, COL_STAT_NEUTRAL,
-                    _("Intelligence is also used when crafting, installing bionics, and interacting with NPCs."));
-            } break;
-
-            case 4:
-                mvwprintz(w, point(2, 9), COL_STAT_ACT, _("Perception:"));
-                mvwprintz(w, point(16, 9), COL_STAT_ACT, "%2d", u.per_max);
-                if (u.per_max >= HIGH_STAT) {
-                    mvwprintz(w, point(iSecondColumn, 3), c_light_red,
-                              _("Increasing Per further costs 2 points."));
-                }
-                if (u.ranged_per_mod() > 0) {
-                    mvwprintz(w_description, point_zero, COL_STAT_PENALTY, _("Aiming penalty: -%d"),
-                              u.ranged_per_mod());
-                }
-                mvwprintz(w_description, point(0, 2), COL_STAT_BONUS,
-                          _("Night vision bonus: +%.1f"), vision::nv_range_from_per(u.per_max));
-                fold_and_print(
-                    w_description, point(0, 4), getmaxx(w_description) - 1, COL_STAT_NEUTRAL,
-                    _("Perception is also used for detecting traps, camouflaged creatures, and other things of interest."));
-                break;
-        }
-
-        wnoutrefresh(w);
-        wnoutrefresh(w_description);
+    settings_list menu({}, "NEW_CHAR_STATS", {.description_rows = 8});
+    const auto increment_cost = [](int value) { return value >= HIGH_STAT ? 2 : 1; };
+    const auto add_stat = [&](std::string label, int& value, settings_list::text_source details) {
+        return menu.add_row({
+            .label = std::move(label),
+            .value = settings_list::stepper{
+                [&value] { return std::to_string(value); },
+                [&, adjust_hp = &value == &u.str_max](int direction) {
+                    if (direction > 0 && value < max_stat_points) {
+                        points.stat_points -= increment_cost(value++);
+                    } else if (direction < 0 && value > 4) {
+                        points.stat_points += increment_cost(--value);
+                    } else {
+                        return;
+                    }
+                    if (adjust_hp) { u.recalc_hp(); }
+                },
+            },
+            .description =
+                [&, details = std::move(details)] {
+                    const auto cost = increment_cost(value);
+                    const auto price =
+                        value >= max_stat_points
+                            ? _("Maximum level reached.")
+                            : string_format(vgettext("Next increase costs %d point.",
+                                                     "Next increase costs %d points.", cost),
+                                            cost);
+                    const auto color =
+                        value < max_stat_points && !points.is_freeform()
+                                && points.stat_points_left() < cost
+                            ? COL_STAT_PENALTY
+                            : COL_STAT_NEUTRAL;
+                    return colorize(price, color) + "\n" + details();
+                },
+        });
+    };
+    u.recalc_hp();
+    const auto strength = add_stat(_("Strength"), u.str_max, [&] {
+        return string_format(_("Base HP: %d"), u.get_part_hp_max(bodypart_id("head"))) + "\n"
+             + string_format(
+                   _("Carry weight: %.1f %s"), convert_weight(u.weight_capacity()), weight_units())
+             + "\n"
+             + colorize(string_format(_("Melee damage bonus: +%.1f"), u.bonus_damage(false)),
+                        COL_STAT_BONUS)
+             + "\n\n"
+             + _("Strength also makes you more resistant to many diseases and poisons, and makes actions which require brute force more effective.");
     });
-
-    do {
-        ui_manager::redraw();
-        const std::string action = ctxt.handle_input();
-        if (action == "DOWN") {
-            if (sel < 4) {
-                sel++;
-            } else {
-                sel = 1;
-            }
-        } else if (action == "UP") {
-            if (sel > 1) {
-                sel--;
-            } else {
-                sel = 4;
-            }
-        } else if (action == "RANDOMIZE") {
-            sel = rng(1, 4);
-        } else if (action == "LEFT") {
-            if (sel == 1 && u.str_max > 4) {
-                if (u.str_max > HIGH_STAT) { points.stat_points++; }
-                u.str_max--;
-                points.stat_points++;
-            } else if (sel == 2 && u.dex_max > 4) {
-                if (u.dex_max > HIGH_STAT) { points.stat_points++; }
-                u.dex_max--;
-                points.stat_points++;
-            } else if (sel == 3 && u.int_max > 4) {
-                if (u.int_max > HIGH_STAT) { points.stat_points++; }
-                u.int_max--;
-                points.stat_points++;
-            } else if (sel == 4 && u.per_max > 4) {
-                if (u.per_max > HIGH_STAT) { points.stat_points++; }
-                u.per_max--;
-                points.stat_points++;
-            }
-        } else if (action == "RIGHT") {
-            if (sel == 1 && u.str_max < max_stat_points) {
-                points.stat_points--;
-                if (u.str_max >= HIGH_STAT) { points.stat_points--; }
-                u.str_max++;
-            } else if (sel == 2 && u.dex_max < max_stat_points) {
-                points.stat_points--;
-                if (u.dex_max >= HIGH_STAT) { points.stat_points--; }
-                u.dex_max++;
-            } else if (sel == 3 && u.int_max < max_stat_points) {
-                points.stat_points--;
-                if (u.int_max >= HIGH_STAT) { points.stat_points--; }
-                u.int_max++;
-            } else if (sel == 4 && u.per_max < max_stat_points) {
-                points.stat_points--;
-                if (u.per_max >= HIGH_STAT) { points.stat_points--; }
-                u.per_max++;
-            }
-        } else if (action == "PREV_TAB") {
-            return tab_direction::BACKWARD;
-        } else if (action == "NEXT_TAB") {
-            return tab_direction::FORWARD;
-        } else if (action == "QUIT" && query_yn(_("Return to main menu?"))) {
-            return tab_direction::QUIT;
+    const auto dexterity = add_stat(_("Dexterity"), u.dex_max, [&] {
+        auto text =
+            colorize(string_format(_("Melee to-hit bonus: +%.2f"), u.get_hit_base()), COL_STAT_BONUS)
+            + "\n"
+            + colorize(string_format(_("Throwing penalty per target's dodge: +%d"),
+                                     ranged::throw_dispersion_per_dodge(u, false)),
+                       COL_STAT_BONUS);
+        if (const auto penalty = u.ranged_dex_mod(); penalty != 0) {
+            text += "\n"
+                  + colorize(string_format(_("Ranged penalty: -%d"), std::abs(penalty)),
+                             COL_STAT_PENALTY);
         }
-    } while (true);
+        return text + "\n\n" + _("Dexterity also enhances many actions which require finesse.");
+    });
+    const auto intelligence = add_stat(_("Intelligence"), u.int_max, [&] {
+        const auto speed = u.read_speed(false);
+        return colorize(string_format(_("Read times: %d%%"), speed),
+                        speed == 100  ? COL_STAT_NEUTRAL
+                        : speed < 100 ? COL_STAT_BONUS
+                                      : COL_STAT_PENALTY)
+             + "\n"
+             + colorize(string_format(_("Crafting bonus: +%d%%"), u.get_int()), COL_STAT_BONUS)
+             + "\n\n"
+             + _("Intelligence is also used when crafting, installing bionics, and interacting with NPCs.");
+    });
+    const auto perception = add_stat(_("Perception"), u.per_max, [&] {
+        auto text = std::string{};
+        if (const auto penalty = u.ranged_per_mod(); penalty > 0) {
+            text =
+                colorize(string_format(_("Aiming penalty: -%d"), penalty), COL_STAT_PENALTY) + "\n";
+        }
+        return text
+             + colorize(string_format(
+                            _("Night vision bonus: +%.1f"), vision::nv_range_from_per(u.per_max)),
+                        COL_STAT_BONUS)
+             + "\n\n"
+             + _("Perception is also used for detecting traps, camouflaged creatures, and other things of interest.");
+    });
+    const std::array rows = {strength, dexterity, intelligence, perception};
+    menu.add_shortcut({"RANDOMIZE", to_translation("Select random stat")}, [&] {
+        menu.select(random_entry(rows));
+    });
+    return run_creation_settings(menu, creation_page::stats, u, points);
 }
 
 tab_direction set_traits(avatar& u, points_left& points) {
@@ -2476,87 +2385,34 @@ static int skill_increment_cost(const Character& u, const skill_id& skill) {
 }
 
 tab_direction set_skills(avatar& u, points_left& points) {
-    ui_adaptor ui;
-    catacurses::window w;
-    catacurses::window w_description;
-    int iContentHeight = 0;
-    const auto init_windows = [&](ui_adaptor& ui) {
-        iContentHeight = TERMY - 6;
-        w = catacurses::newwin(TERMY, TERMX, point_zero);
-        w_description = catacurses::newwin(iContentHeight, TERMX - 35, point(31, 5));
-        ui.position_from_window(w);
-    };
-    init_windows(ui);
-    ui.on_screen_resize(init_windows);
-
-    auto sorted_skills = Skill::get_skills_sorted_by([](const Skill& a, const Skill& b) {
+    const auto sorted_skills = Skill::get_skills_sorted_by([](const Skill& a, const Skill& b) {
         return localized_compare(
             std::make_pair(a.display_category(), a.name()),
             std::make_pair(b.display_category(), b.name()));
     });
 
-    skill_displayType_id current_category = skill_displayType_id::NULL_ID();
-    // Actual line that the skill takes up.
-    int display_line = 0;
-    std::vector<std::pair<const Skill*, int>> skill_list;
-    for (const Skill* skl : sorted_skills) {
-        if (current_category != skl->display_category()) {
-            current_category = skl->display_category();
-            display_line++;
-        }
-        skill_list.emplace_back(skl, display_line);
-        display_line++;
-    }
-
-    const int num_skills = skill_list.size();
-    int cur_offset = 0;
-    int cur_pos = 0;
-    const Skill* currentSkill = skill_list[cur_pos].first;
-    int selected = 0;
-
-    input_context ctxt("NEW_CHAR_SKILLS");
-    ctxt.register_cardinal();
-    ctxt.register_action("SCROLL_DOWN");
-    ctxt.register_action("SCROLL_UP");
-    ctxt.register_action("PREV_TAB");
-    ctxt.register_action("NEXT_TAB");
-    ctxt.register_action("RANDOMIZE");
-    ctxt.register_action("HELP_KEYBINDINGS");
-    ctxt.register_action("QUIT");
-
-    std::map<skill_id, int> prof_skills;
-    const auto& pskills = u.prof->skills();
-
-    std::copy(pskills.begin(), pskills.end(), std::inserter(prof_skills, prof_skills.begin()));
-
-    const int remaining_points_length = utf8_width(points.to_string(), true);
-
-    ui.on_redraw([&](const ui_adaptor&) {
-        draw_character_tabs(w, creation_page::skills, u.prof);
-
-        draw_points(w, points);
-        // Clear the bottom of the screen.
-        werase(w_description);
-        mvwprintz(w, point(remaining_points_length + 9, 3), c_light_gray,
-                  std::string(getmaxx(w) - remaining_points_length - 10, ' '));
-
-        // Write the hint as to upgrade costs
-        const int cost = skill_increment_cost(u, currentSkill->ident());
-        const int level = u.get_skill_level(currentSkill->ident(), true);
-        const int upgrade_levels = level == 0 ? 2 : 1;
-        // We have two different strings to pluralize, so we have to use two
-        // translation calls.
-        const std::string upgrade_levels_s = string_format(
-            //~ levels here are skill levels at character creation time
-            vgettext("%d level", "%d levels", upgrade_levels), upgrade_levels);
-        const nc_color color = points.skill_points_left() >= cost ? COL_SKILL_USED : c_light_red;
-        mvwprintz(
-            w, point(remaining_points_length + 9, 3), color,
-            //~ Second string is e.g. "1 level" or "2 levels"
-            vgettext("Upgrading %s by %s costs %d point", "Upgrading %s by %s costs %d points",
-                     cost),
-            currentSkill->name(), upgrade_levels_s, cost);
-
+    const auto starting_skills = u.prof->skills();
+    const std::map<skill_id, int> prof_skills(starting_skills.begin(), starting_skills.end());
+    const auto describe_skill = [&](const Skill& current_skill) {
+        const auto& id = current_skill.ident();
+        const auto cost = skill_increment_cost(u, id);
+        const auto level = u.get_skill_level(id, true);
+        const auto upgrade_levels = level == 0 ? 2 : 1;
+        const auto upgrade_levels_text =
+            string_format(vgettext("%d level", "%d levels", upgrade_levels), upgrade_levels);
+        const auto price =
+            level >= MAX_SKILL
+                ? _("Maximum level reached.")
+                : string_format(
+                      //~ Second string is e.g. "1 level" or "2 levels"
+                      vgettext("Upgrading %s by %s costs %d point",
+                               "Upgrading %s by %s costs %d points", cost),
+                      current_skill.name(), upgrade_levels_text, cost);
+        const auto color =
+            level < MAX_SKILL && !points.is_freeform() && points.skill_points_left() < cost
+                ? c_light_red
+                : COL_SKILL_USED;
+        auto description = colorize(price, color) + "\n" + current_skill.description();
         // We want recipes from profession skills displayed, but without boosting the skills
         // Copy the skills, and boost the copy
         SkillLevelMap with_prof_skills = u.get_all_skills();
@@ -2569,14 +2425,13 @@ tab_direction set_skills(avatar& u, points_left& points) {
             const auto& r = e.second;
             if (r.has_flag("SECRET")) { continue; }
             // Find out if the current skill and its level is in the requirement list
-            auto req_skill = r.required_skills.find(currentSkill->ident());
+            auto req_skill = r.required_skills.find(id);
             int skill = req_skill != r.required_skills.end() ? req_skill->second : 0;
             bool would_autolearn_recipe =
                 recipe_dict.all_autolearn().contains(&r)
                 && with_prof_skills.meets_skill_requirements(r.autolearn_requirements);
 
-            if (!would_autolearn_recipe && !r.never_learn
-                && (r.skill_used == currentSkill->ident() || skill > 0)
+            if (!would_autolearn_recipe && !r.never_learn && (r.skill_used == id || skill > 0)
                 && with_prof_skills.has_recipe_requirements(r)) {
 
                 recipes[r.skill_used->name()].emplace_back(
@@ -2600,126 +2455,56 @@ tab_direction set_skills(avatar& u, points_left& points) {
                     return string_format("%s (%d)", rec.first, rec.second);
                 });
 
-            if (elem.first == currentSkill->name()) {
+            if (elem.first == current_skill.name()) {
                 rec_disp = "\n\n" + colorize(rec_temp, c_brown) + rec_disp;
             } else {
                 rec_disp += "\n\n" + colorize("[" + elem.first + "]\n" + rec_temp, c_light_gray);
             }
         }
 
-        rec_disp = currentSkill->description() + rec_disp;
+        return description + rec_disp;
+    };
 
-        const auto vFolded = foldstring(rec_disp, getmaxx(w_description));
-        int iLines = vFolded.size();
-
-        if (selected < 0) {
-            selected = 0;
-        } else if (iLines < iContentHeight) {
-            selected = 0;
-        } else if (selected >= iLines - iContentHeight) {
-            selected = iLines - iContentHeight;
+    settings_list menu({}, "NEW_CHAR_SKILLS", {.description_rows = 8});
+    auto current_category = skill_displayType_id::NULL_ID();
+    auto skill_rows = std::vector<int>{};
+    for (const auto* skill : sorted_skills) {
+        if (current_category != skill->display_category()) {
+            current_category = skill->display_category();
+            menu.add_row({current_category->display_string(), settings_list::heading{}});
         }
-
-        fold_and_print_from(
-            w_description, point_zero, getmaxx(w_description), selected, COL_SKILL_USED, rec_disp);
-
-        draw_scrollbar(
-            w, selected, iContentHeight, iLines, point(getmaxx(w) - 1, 5), BORDER_COLOR, true);
-
-        // skill_list[cur_pos].second - 1 so the first skill is considered the first item on
-        // scrollbar. display_line - 1 and iContentHeight - 1 compensates for the offset by the
-        // prior. same application in the draw_scrolbar function later.
-        calcStartPos(cur_offset, skill_list[cur_pos].second - 1, iContentHeight - 1,
-                     display_line - 1);
-        current_category = skill_displayType_id::NULL_ID();
-        for (int i = 0; i < num_skills && skill_list[i].second - cur_offset - 1 < iContentHeight;
-             ++i) {
-            const int y = 5 + skill_list[i].second - cur_offset;
-            // Necessary because cur_offset doesn't indicate the first object to read. A bit hacky.
-            if (y < 5) { continue; }
-            const skill_displayType_id& display_type = skill_list[i].first->display_category();
-            const Skill* thisSkill = skill_list[i].first;
-            if (current_category != display_type && y - 1 >= 5) {
-                // Clear the line
-                mvwprintz(w, point(2, y - 1), c_light_gray, std::string(getmaxx(w) - 3, ' '));
-                mvwprintz(w, point(2, y - 1), c_yellow, display_type->display_string());
-                current_category = display_type;
-            }
-            if (y < iContentHeight + 5) {
-                // Clear the line. 2 for x-coord because category names will be scrolled over.
-                mvwprintz(w, point(2, y), c_light_gray, std::string(getmaxx(w) - 3, ' '));
-                if (u.get_skill_level(thisSkill->ident(), true) == 0) {
-                    mvwprintz(w, point(4, y), (i == cur_pos ? h_light_gray : c_light_gray),
-                              thisSkill->name());
-                } else {
-                    mvwprintz(
-                        w, point(4, y), (i == cur_pos ? hilite(COL_SKILL_USED) : COL_SKILL_USED),
-                        thisSkill->name());
-                    mvwprintz(
-                        w, point(20, y), (i == cur_pos ? hilite(COL_SKILL_USED) : COL_SKILL_USED),
-                        " (%d)", u.get_skill_level(thisSkill->ident(), true));
-                }
-            }
-            for (auto& prof_skill : u.prof->skills()) {
-                if (prof_skill.first == thisSkill->ident()) {
-                    wprintz(w, (i == cur_pos ? h_white : c_white), " (+%d)",
-                            static_cast<int>(prof_skill.second));
-                    break;
-                }
-            }
-        }
-
-        draw_scrollbar(
-            w, skill_list[cur_pos].second - 1, iContentHeight - 1, display_line - 1, point(0, 5));
-
-        trim_and_print(
-            w, point(31, TERMY - 1), getmaxx(w_description), c_light_gray,
-            _("%1$s / %2$s to scroll"), ctxt.get_desc("SCROLL_UP", 1),
-            ctxt.get_desc("SCROLL_DOWN", 1));
-        wnoutrefresh(w);
-        wnoutrefresh(w_description);
-    });
-
-    do {
-        ui_manager::redraw();
-        const std::string action = ctxt.handle_input();
-        if (action == "DOWN") {
-            cur_pos = modulo(cur_pos + 1, num_skills);
-            currentSkill = skill_list[cur_pos].first;
-        } else if (action == "UP") {
-            cur_pos = modulo(cur_pos - 1, num_skills);
-            currentSkill = skill_list[cur_pos].first;
-        } else if (action == "RANDOMIZE") {
-            cur_pos = modulo(rng(0, num_skills - 1), num_skills);
-        } else if (action == "LEFT") {
-            const int level = u.get_skill_level(currentSkill->ident(), true);
-            if (level > 0) {
-                // For balance reasons, increasing a skill from level 0 gives 1 extra level for
-                // free, but decreasing it from level 2 forfeits the free extra level (thus changes
-                // it to 0)
-                u.mod_skill_level(currentSkill->ident(), level == 2 ? -2 : -1);
-                // Done *after* the decrementing to get the original cost for incrementing back.
-                points.skill_points += skill_increment_cost(u, currentSkill->ident());
-            }
-        } else if (action == "RIGHT") {
-            const int level = u.get_skill_level(currentSkill->ident(), true);
-            if (level < MAX_SKILL) {
-                points.skill_points -= skill_increment_cost(u, currentSkill->ident());
-                // For balance reasons, increasing a skill from level 0 gives 1 extra level for free
-                u.mod_skill_level(currentSkill->ident(), level == 0 ? +2 : +1);
-            }
-        } else if (action == "SCROLL_DOWN") {
-            selected++;
-        } else if (action == "SCROLL_UP") {
-            selected--;
-        } else if (action == "PREV_TAB") {
-            return tab_direction::BACKWARD;
-        } else if (action == "NEXT_TAB") {
-            return tab_direction::FORWARD;
-        } else if (action == "QUIT" && query_yn(_("Return to main menu?"))) {
-            return tab_direction::QUIT;
-        }
-    } while (true);
+        const auto id = skill->ident();
+        const auto bonus = prof_skills.find(id);
+        skill_rows.push_back(menu.add_row({
+            .label = skill->name(),
+            .value = settings_list::stepper{
+                [&, id, bonus] {
+                    const auto level = u.get_skill_level(id, true);
+                    return bonus == prof_skills.end()
+                             ? std::to_string(level)
+                             : string_format(_("%d (+%d)"), level, bonus->second);
+                },
+                [&, id](int direction) {
+                    const auto level = u.get_skill_level(id, true);
+                    if (direction < 0 && level > 0) {
+                        // Undo the two-level first purchase together, refunding its original cost.
+                        u.mod_skill_level(id, level == 2 ? -2 : -1);
+                        points.skill_points += skill_increment_cost(u, id);
+                    } else if (direction > 0 && level < MAX_SKILL) {
+                        points.skill_points -= skill_increment_cost(u, id);
+                        u.mod_skill_level(id, level == 0 ? 2 : 1);
+                    }
+                },
+            },
+            .description = [&, skill] { return describe_skill(*skill); },
+        }));
+    }
+    if (!skill_rows.empty()) {
+        menu.add_shortcut({"RANDOMIZE", to_translation("Select random skill")}, [&] {
+            menu.select(random_entry(skill_rows));
+        });
+    }
+    return run_creation_settings(menu, creation_page::skills, u, points);
 }
 
 tab_direction set_magic(avatar& u, points_left& points) {

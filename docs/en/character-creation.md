@@ -35,10 +35,15 @@ Advancing from Overview is a finish request, not a wrap to Points.
 ## Migration boundaries
 
 Use one ordered page list for both dispatch and the shared tab header, including the conditional
-Bionics and Magic pages. Keep the points and cost line shared. Preserve the existing page input
-contexts and directional entry behavior while legacy pages and shared components coexist.
+Bionics and Magic pages. Preserve the existing page input contexts and directional entry
+behavior while legacy pages and shared components coexist.
 
-Migrate Stats and Skills first, then character details and appearance, Scenario, Profession,
-and Traits. Reuse the [shared UI components](ui-components.md) where they fit. Keep point
+Stats and Skills use the [shared settings list](ui-components.md) within the creation frame.
+Left and Right change values a step at a time; Enter does not spend points. The header shows
+remaining points, and the selected row describes the next cost and its effects. Skills shows
+purchased levels separately from profession bonuses; brackets scroll recipe details independently
+of the selection.
+
+Next migrate character details and appearance, Scenario, Profession, and Traits. Keep point
 calculations and draft mutations in character creation, and preserve the existing confirmation
 and finalization path until the migrated pages have been verified end to end.

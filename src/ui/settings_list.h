@@ -26,6 +26,10 @@ public:
         text_source get;
         std::function<void(int)> adjust;
     };
+    struct stepper {
+        text_source get;
+        std::function<void(int)> adjust;
+    };
     struct numeric {
         std::function<int()> get;
         std::function<void(int)> set;
@@ -53,8 +57,8 @@ public:
     };
     struct separator {};
     using control = std::variant<
-        action, boolean, enumeration, numeric, numeric_editor, text, read_only, heading, category,
-        separator>;
+        action, boolean, enumeration, stepper, numeric, numeric_editor, text, read_only, heading,
+        category, separator>;
 
     struct row {
         std::string label;
@@ -81,6 +85,12 @@ public:
     };
     using editor = std::function<std::optional<std::string>(const edit_request&)>;
 
+    struct page_host {
+        int header_rows;
+        std::function<void(const catacurses::window&)> draw_frame;
+        std::function<bool()> confirm_exit;
+    };
+
     settings_list(std::string title, std::string category);
     settings_list(std::string title, std::string category, layout preferences);
 
@@ -93,6 +103,7 @@ public:
     void select(int row_id);
     void accept();
     auto run(const command& on_page_change = {}) -> bool;
+    auto run_in_page(const page_host& host) -> bool;
 
     // Interaction state and dispatch are independent of the window and editor.
     void set_page_size(int size);
@@ -130,4 +141,5 @@ private:
     void refresh();
     void navigate(const std::string& id);
     auto activate(row& entry, int direction, const editor& edit) -> std::optional<std::string>;
+    auto run_menu(const command& on_page_change, const page_host* host) -> bool;
 };
