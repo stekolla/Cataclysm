@@ -163,8 +163,9 @@ auto detail_list::dispatch(const std::string& input, std::optional<int> key)
         }
     }
     if (input == "QUIT") { return result{input, std::nullopt}; }
-    if (input == "NEXT_TAB" || input == "PREV_TAB"
-        || (layout_.directional_tabs && (input == "LEFT" || input == "RIGHT"))) {
+    if (pages_.size() > 1
+        && (input == "NEXT_TAB" || input == "PREV_TAB"
+            || (layout_.directional_tabs && (input == "LEFT" || input == "RIGHT")))) {
         const auto before = tabs_.index();
         tabs_.cycle(input == "NEXT_TAB" || input == "RIGHT");
         if (before != tabs_.index()) {
@@ -204,7 +205,11 @@ auto detail_list::dispatch(const std::string& input, std::optional<int> key)
     return std::nullopt;
 }
 
-auto detail_list::run() -> result {
+auto detail_list::run() -> result { return run_menu(nullptr); }
+
+auto detail_list::run_in_page(const page_host& host) -> result { return run_menu(&host); }
+
+auto detail_list::run_menu(const page_host* host) -> result {
     if (test_mode) {
         debugmsg("Tried to open detail list in test mode");
         return {"ERROR", std::nullopt};
@@ -242,7 +247,8 @@ auto detail_list::run() -> result {
     };
 
     const auto hints = [&](bool reserve) {
-        std::vector<action_hint> hints = {{"QUIT", to_translation("Back")}};
+        std::vector<action_hint> hints = {
+            {"QUIT", host ? to_translation("Leave") : to_translation("Back")}};
         for (const auto& command : actions_) {
             if (reserve || !command.available || command.available(selected_id())) {
                 hints.push_back({command.id, command.label});
@@ -262,17 +268,20 @@ auto detail_list::run() -> result {
             hints.push_back({"PAGE_UP", to_translation("List page up")});
             hints.push_back({"PAGE_DOWN", to_translation("List page down")});
         }
+        if (host) { hints.push_back({"HELP_KEYBINDINGS", to_translation("Help")}); }
         return hints;
     };
     catacurses::window window;
     ui_adaptor ui;
     int divider = 0;
     int hint_rows = 0;
-    const auto content_top = [&] { return (tabbed ? 4 : 1) + !summary_.empty(); };
+    const auto content_top = [&] {
+        return (host ? host->header_rows : tabbed ? 4 : 1) + !summary_.empty();
+    };
     ui.on_screen_resize([&](ui_adaptor& adaptor) {
         const int top = content_top();
-        const int width = std::min(TERMX, std::max(40, layout_.max_width));
-        const int height = std::min(TERMY, std::max(12, layout_.max_height));
+        const int width = host ? TERMX : std::min(TERMX, std::max(40, layout_.max_width));
+        const int height = host ? TERMY : std::min(TERMY, std::max(12, layout_.max_height));
         divider =
             std::clamp(width * std::clamp(layout_.list_percent, 25, 60) / 100, 12, width - 22);
         hint_rows = std::min<int>(
@@ -291,8 +300,12 @@ auto detail_list::run() -> result {
     ui.on_redraw([&](const ui_adaptor&) {
         werase(window);
         const int width = getmaxx(window);
-        menu_style::draw_frame(window, tabbed ? "" : title_, BORDER_COLOR, menu_style::text());
-        if (tabbed) {
+        if (host) {
+            host->draw_frame(window);
+        } else {
+            menu_style::draw_frame(window, tabbed ? "" : title_, BORDER_COLOR, menu_style::text());
+        }
+        if (tabbed && !host) {
             std::vector<std::string> labels;
             const int label_width = std::max(1, (width - 3) / static_cast<int>(pages_.size()) - 3);
             for (const auto& tab : tabs_.tabs()) {
@@ -352,6 +365,10 @@ auto detail_list::run() -> result {
 #endif
         ui_manager::redraw();
         const auto input = context.handle_input();
+        if (input == "QUIT" && host && !host->confirm_exit()) {
+            ui.invalidate_ui();
+            continue;
+        }
         if (input == "HELP_KEYBINDINGS") { ui.mark_resize(); }
         const auto event = context.get_raw_input();
         const auto key =

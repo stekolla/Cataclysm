@@ -9,6 +9,10 @@
 #include <string>
 #include <vector>
 
+namespace catacurses {
+class window;
+}
+
 class detail_list {
 public:
     struct entry {
@@ -48,6 +52,12 @@ public:
         std::optional<int> entry_id;
     };
 
+    struct page_host {
+        int header_rows;
+        std::function<void(const catacurses::window&)> draw_frame;
+        std::function<bool()> confirm_exit;
+    };
+
     detail_list(
         std::string title, std::string context, std::vector<page> pages, layout preferences);
 
@@ -63,6 +73,7 @@ public:
     auto dispatch(const std::string& input, std::optional<int> key = std::nullopt)
         -> std::optional<result>;
     auto run() -> result;
+    auto run_in_page(const page_host& host) -> result;
 
 private:
     auto selected_index() const -> int;
@@ -71,6 +82,7 @@ private:
     auto invoke_action(const std::string& input, std::optional<int> id) -> std::optional<result>;
     void show_selection();
     void refresh_details(bool reset_scroll);
+    auto run_menu(const page_host* host) -> result;
 
     std::string title_;
     std::string summary_;

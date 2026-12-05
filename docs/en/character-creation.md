@@ -49,6 +49,11 @@ Traits page, including point refunds when replacing a choice. **Review starting 
 opens a scrollable summary without changing the draft. Escape cancels nested editors and
 pickers; Tab still requests finish and runs the creation checks.
 
-Next migrate Scenario, Profession, and Traits. Keep point calculations and draft mutations in
-character creation, and preserve the existing confirmation and finalization path until the
-migrated pages have been verified end to end.
+Scenario uses a shared detail list. Browsing, sorting, or filtering does not change the draft.
+City-dependent scenarios remain visible when cities are disabled, with an explanation in their
+details. Choosing a different scenario prompts before resetting dependent choices; confirming
+the current scenario is a no-op.
+
+Next migrate Profession and Traits. Keep point calculations and draft mutations in character
+creation, and preserve the existing confirmation and finalization path until the migrated pages
+have been verified end to end.

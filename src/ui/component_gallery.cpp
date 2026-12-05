@@ -681,6 +681,22 @@ void empty_selection() {
     }
 }
 
+void embedded_detail_sample() {
+    auto menu = detail_list(
+        {}, gallery_context, {{{0, {}}, {}, {{1, _("Sample"), _("Sample"), long_description()}}}},
+        {});
+    menu.run_in_page({
+        .header_rows = 2,
+        .draw_frame =
+            [](const catacurses::window& w) {
+                menu_style::
+                    draw_frame(w, _("Embedded detail list"), BORDER_COLOR, menu_style::text());
+                menu_style::draw_divider(w, 1, BORDER_COLOR);
+            },
+        .confirm_exit = [] { return query_yn(_("Leave this sample?")); },
+    });
+}
+
 void unavailable_selection() {
     uilist menu;
     menu.title = _("All entries unavailable");
@@ -699,6 +715,7 @@ void layout_stress() {
             {to_translation("Long title, wide text and wrapped hints"), stress_selection},
             {to_translation("Empty list"), empty_selection},
             {to_translation("All entries unavailable"), unavailable_selection},
+            {to_translation("Embedded detail list"), embedded_detail_sample},
         });
 }
 

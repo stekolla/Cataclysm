@@ -90,6 +90,16 @@ TEST_CASE("detail list opens on a caller-selected entry", "[unit][detail_list]")
     CHECK(result->entry_id == 2);
 }
 
+TEST_CASE("single-page detail list delegates tab navigation to its caller", "[unit][detail_list]") {
+    detail_list list("Scenarios", "TEST", {{{0, {}}, {}, {}}}, {});
+    for (const auto* action : {"NEXT_TAB", "PREV_TAB"}) {
+        list.add_action({action, {}, [](std::optional<int>) { return true; }});
+        const auto result = list.dispatch(action);
+        REQUIRE(result);
+        CHECK(result->action == action);
+    }
+}
+
 TEST_CASE("detail list gates each action independently of row styling", "[unit][detail_list]") {
     detail_list list(
         "Samples", "TEST",
