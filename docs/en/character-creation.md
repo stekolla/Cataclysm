@@ -60,6 +60,11 @@ is advisory on this page and enforced at finish. Sort, filter, and random browsi
 change the active profession. Changing professions requires confirmation; confirming the
 current profession does not reroll age or alter points.
 
-Next migrate Traits. Keep point calculations and draft mutations in character
-creation, and preserve the existing confirmation and finalization path until the migrated pages
-have been verified end to end.
+Traits uses the shared detail list and the same trait rules as the appearance pickers. Left and
+Right switch between advantages, disadvantages, and neutral traits; Tab and Shift+Tab still move
+between creation pages. Enter toggles the highlighted trait when allowed. Browsing does not
+change the `[x]` selections. The details explain why a trait cannot be changed or which
+appearance trait it replaces.
+
+Next verify the complete flow and remove obsolete presentation code. Point calculations, draft
+mutations, and finalization remain in character creation.

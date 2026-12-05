@@ -113,6 +113,8 @@ Use a detail list for a two-panel browser. Up and Down move the selected row; `[
 the details without moving selection. Entries can be inspectable without supporting activation.
 Use a page `describe` callback to generate expensive details only for the selected entry.
 A full-screen host can reserve a right panel for a caller-drawn preview.
+For categories inside a host that already owns Tab and Shift+Tab, register explicit tab actions
+and enable directional category navigation.
 Leave browse-only entries unmuted. Mark an entry `muted` only to indicate unavailability;
 this changes its row styling without affecting selection or action eligibility.
 Each action, including `CONFIRM`, has its own `available` predicate. Use the selected ID

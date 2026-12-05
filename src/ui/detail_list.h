@@ -83,6 +83,7 @@ private:
     auto selected_index() const -> int;
     auto selected_entry() const -> const entry*;
     auto shortcut_entry(int key) const -> const entry*;
+    auto has_action(const std::string& id) const -> bool;
     auto invoke_action(const std::string& input, std::optional<int> id) -> std::optional<result>;
     void show_selection();
     void refresh_details(bool reset_scroll);

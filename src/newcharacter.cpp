@@ -781,76 +781,87 @@ static auto locked_trait_removal_reason(const avatar& u, const trait_id& trait) 
     return {};
 }
 
-static auto change_creation_trait(avatar& u, points_left& points, const trait_id& trait) -> bool {
+struct creation_trait_change {
+    std::string blocked;
+    std::optional<trait_id> replaced = std::nullopt;
+};
+
+static auto check_creation_trait_change(
+    const avatar& u, const points_left& points, const trait_id& trait,
+    const creation_trait_points& total, int cap) -> creation_trait_change {
     if (u.has_trait(trait)) {
-        if (const auto reason = locked_trait_removal_reason(u, trait); !reason.empty()) {
-            popup("%s", reason);
-            return false;
+        if (auto reason = locked_trait_removal_reason(u, trait); !reason.empty()) {
+            return {std::move(reason)};
         }
         for (const auto& type : trait->types) {
             if (mutation_type_is_mandatory(type)) {
-                popup(_("You need to select 1 %s."), mutation_type_display_name(type));
-                return false;
+                return {
+                    string_format(_("You need to select 1 %s."), mutation_type_display_name(type))};
             }
         }
-        u.toggle_trait(trait);
-        points.trait_points += trait->points;
-        return true;
+        return {};
     }
     if (g->scen->is_forbidden_trait(trait)) {
-        popup(_("The scenario you picked prevents you from taking this trait!"));
-        return false;
+        return {_("The scenario you picked prevents you from taking this trait!")};
     }
     if (u.prof->is_forbidden_trait(trait)) {
-        popup(_("Your profession of %s prevents you from taking this trait."),
-              u.prof->gender_appropriate_name(u.male));
-        return false;
+        return {string_format(
+            _("Your profession of %s prevents you from taking this trait."),
+            u.prof->gender_appropriate_name(u.male))};
     }
 
     auto blockers = bionics_cancelling_trait(u.prof->CBMs(), trait);
     const auto installed_blockers = bionics_cancelling_trait(u.get_bionics(), trait);
     blockers.insert(blockers.end(), installed_blockers.begin(), installed_blockers.end());
     if (!blockers.empty()) {
-        popup(_("The following bionics prevent you from taking this trait: %s."),
-              enumerate_as_string(blockers.begin(), blockers.end(), [](const bionic_id& id) {
-                  return id->name.translated();
-              }));
-        return false;
+        return {string_format(
+            _("The following bionics prevent you from taking this trait: %s."),
+            enumerate_as_string(blockers.begin(), blockers.end(), [](const bionic_id& id) {
+                return id->name.translated();
+            }))};
     }
 
     auto replaced = std::optional<trait_id>{};
     if (newcharacter::has_conflicting_trait(u, trait)) {
         replaced = newcharacter::find_swapped_trait(u, trait);
-        if (!replaced) {
-            popup(_("You already picked a conflicting trait!"));
-            return false;
-        }
-        if (const auto reason = locked_trait_removal_reason(u, *replaced); !reason.empty()) {
-            popup("%s", reason);
-            return false;
+        if (!replaced) { return {_("You already picked a conflicting trait!")}; }
+        if (auto reason = locked_trait_removal_reason(u, *replaced); !reason.empty()) {
+            return {std::move(reason)};
         }
     }
 
-    auto [good, bad] = count_creation_trait_points(u);
     const auto replaced_cost = replaced ? (*replaced)->points : 0;
-    const auto cap = get_option<int>("MAX_TRAIT_POINTS");
-    if (!points.is_freeform()) {
-        if (trait->points > 0 && good - std::max(0, replaced_cost) + trait->points > cap) {
-            popup(vgettext("Sorry, but you can only take %d point of advantages.",
-                           "Sorry, but you can only take %d points of advantages.", cap),
-                  cap);
-            return false;
+    if (points.limit != points_left::FREEFORM) {
+        if (trait->points > 0 && total.good - std::max(0, replaced_cost) + trait->points > cap) {
+            return {string_format(
+                vgettext("Sorry, but you can only take %d point of advantages.",
+                         "Sorry, but you can only take %d points of advantages.", cap),
+                cap)};
         }
-        if (trait->points <= 0 && bad - std::min(0, replaced_cost) + trait->points < -cap) {
-            popup(vgettext("Sorry, but you can only take %d point of disadvantages.",
-                           "Sorry, but you can only take %d points of disadvantages.", cap),
-                  cap);
-            return false;
+        if (trait->points <= 0 && total.bad - std::min(0, replaced_cost) + trait->points < -cap) {
+            return {string_format(
+                vgettext("Sorry, but you can only take %d point of disadvantages.",
+                         "Sorry, but you can only take %d points of disadvantages.", cap),
+                cap)};
         }
     }
-    if (replaced) { newcharacter::remove_trait_and_refund(u, *replaced, points, good, bad); }
+    return {{}, replaced};
+}
+
+static auto change_creation_trait(avatar& u, points_left& points, const trait_id& trait) -> bool {
+    auto total = count_creation_trait_points(u);
+    const auto change =
+        check_creation_trait_change(u, points, trait, total, get_option<int>("MAX_TRAIT_POINTS"));
+    if (!change.blocked.empty()) {
+        popup("%s", change.blocked);
+        return false;
+    }
+    if (change.replaced) {
+        newcharacter::remove_trait_and_refund(u, *change.replaced, points, total.good, total.bad);
+    }
+    const auto cost = u.has_trait(trait) ? -trait->points : trait->points;
     u.toggle_trait(trait);
-    points.trait_points -= trait->points;
+    points.trait_points -= cost;
     return true;
 }
 
@@ -1083,299 +1094,162 @@ tab_direction set_stats(avatar& u, points_left& points) {
 
 tab_direction set_traits(avatar& u, points_left& points) {
     const int max_trait_points = get_option<int>("MAX_TRAIT_POINTS");
-
-    auto [num_good, num_bad] = count_creation_trait_points(u);
-
-    struct trait_entry {
-        trait_id id;
-        bool avatar_has;
-        bool conflicts;
-        bool forbidden;
-    };
-    std::vector<trait_entry> vStartingTraits[3];
-
-    for (const auto& trait : mutation_branch::get_all()) {
+    const auto& all = mutation_branch::get_all();
+    auto categories = std::array<std::vector<int>, 3>{};
+    for (int id = 0; id < static_cast<int>(all.size()); ++id) {
+        const auto& trait = all[id];
         if (!creation_trait_visible(u, trait)) { continue; }
-        const auto page = trait.points > 0 ? 0 : trait.points < 0 ? 1 : 2;
-        vStartingTraits[page].push_back(
-            {trait.id, false, false, g->scen->is_forbidden_trait(trait.id)});
+        const int page = trait.points > 0 ? 0 : trait.points < 0 ? 1 : 2;
+        categories[page].push_back(id);
     }
-    // If the third page is empty, only use the first two.
-    const int used_pages = vStartingTraits[2].empty() ? 2 : 3;
-
-    for (auto& vStartingTrait : vStartingTraits) {
-        std::sort(vStartingTrait.begin(), vStartingTrait.end(),
-                  [](const trait_entry& a, const trait_entry& b) {
-                      return trait_display_nocolor_sort(a.id, b.id);
-                  });
+    const auto labels = std::array{_("Advantages"), _("Disadvantages"), _("Neutral")};
+    const int used_pages = categories[2].empty() ? 2 : 3;
+    auto pages = std::vector<detail_list::page>{};
+    for (int page = 0; page < used_pages; ++page) {
+        std::ranges::sort(categories[page], [&](int a, int b) {
+            return trait_display_nocolor_sort(all[a].id, all[b].id);
+        });
+        pages.push_back({{page, labels[page]}, _("No traits in this category."), {}});
     }
+    auto menu = detail_list({}, "NEW_CHAR_TRAITS", std::move(pages), {.directional_tabs = true});
 
-    const auto recalc_display_cache = [&]() {
-        for (int page = 0; page < used_pages; page++) {
-            for (trait_entry& entry : vStartingTraits[page]) {
-                entry.conflicts = newcharacter::has_conflicting_trait(u, entry.id);
-                entry.avatar_has = u.has_trait(entry.id);
+    auto total = creation_trait_points{};
+    auto blocked = std::set<int>{};
+    const auto refresh = [&] {
+        total = count_creation_trait_points(u);
+        blocked.clear();
+        for (int page = 0; page < used_pages; ++page) {
+            auto entries = std::vector<detail_list::entry>{};
+            for (int id : categories[page]) {
+                const auto& trait = all[id];
+                const auto name = trait.name();
+                const bool chosen = u.has_trait(trait.id);
+                const auto check =
+                    check_creation_trait_change(u, points, trait.id, total, max_trait_points);
+                const int cost = trait.points;
+                const int magnitude = std::abs(cost);
+                std::string details = chosen ? _("Selected") : _("Not selected");
+                details +=
+                    "\n"
+                    + string_format(
+                        cost < 0 ? vgettext("Earns %d point", "Earns %d points", magnitude)
+                                 : vgettext("Costs %d point", "Costs %d points", magnitude),
+                        magnitude);
+                if (!check.blocked.empty()) {
+                    blocked.insert(id);
+                    details += "\n" + colorize(check.blocked, c_light_red);
+                } else if (check.replaced) {
+                    details += "\n" + string_format(_("Replaces %s."), (*check.replaced)->name());
+                }
+                details += "\n\n" + trait.desc();
+                entries.push_back({
+                    .id = id,
+                    .label = (chosen ? "[x] " : "[ ] ") + name,
+                    .detail_title = name,
+                    .details = std::move(details),
+                    .muted = !check.blocked.empty(),
+                    .color = chosen ? c_light_green : c_white,
+                });
             }
+            menu.set_entries(page, std::move(entries));
         }
     };
-    recalc_display_cache();
+    refresh();
 
-    int iCurWorkingPage = 0;
-    int iStartPos[3] = {0, 0, 0};
-    int iCurrentLine[3] = {0, 0, 0};
-    size_t traits_size[3];
-    for (int i = 0; i < 3; i++) { traits_size[i] = vStartingTraits[i].size(); }
-
-    size_t iContentHeight;
-    size_t page_width;
-
-    ui_adaptor ui;
-    catacurses::window w;
-    catacurses::window w_description;
-
-#if defined(TILES)
-    character_preview_window character_preview;
-    character_preview.init(&u);
-    const bool use_character_preview =
-        get_option<bool>("USE_CHARACTER_PREVIEW") && get_option<bool>("USE_TILES");
-#endif
-
-    const auto init_windows = [&](ui_adaptor& ui) {
-        w = catacurses::newwin(TERMY, TERMX, point_zero);
-        w_description = catacurses::newwin(3, TERMX - 2, point(1, TERMY - 4));
-        page_width = std::min((TERMX - 4) / used_pages, 38);
-
-#if defined(TILES)
-        const int int_page_width = static_cast<int>(page_width);
-
-        if (use_character_preview) {
-            constexpr int preview_nlines_min = 7;
-            constexpr int preview_ncols_min = 10;
-            const int preview_nlines = std::max((TERMY - 9) / 3, preview_nlines_min);
-            const int preview_ncols =
-                std::max((TERMX - int_page_width * 3 - 4) / 3 - 5, preview_ncols_min);
-            constexpr auto orientation = character_preview_window::Orientation{
-                character_preview_window::TOP_RIGHT, character_preview_window::Margin{0, 2, 5, 0}};
-            character_preview
-                .prepare(preview_nlines, preview_ncols, &orientation, int_page_width * 3 + 5);
-        }
-#endif
-
-        ui.position_from_window(w);
-
-        iContentHeight = TERMY - 9;
-
-        for (int i = 0; i < 3; i++) {
-            // Shift start position to avoid iterating beyond end
-            int total = static_cast<int>(traits_size[i]);
-            int heigth = static_cast<int>(iContentHeight);
-            iStartPos[i] = std::min(iStartPos[i], std::max(0, total - heigth));
-        }
-    };
-    init_windows(ui);
-    ui.on_screen_resize(init_windows);
-
-    input_context ctxt("NEW_CHAR_TRAITS");
-    ctxt.register_cardinal();
-    ctxt.register_action("CONFIRM");
-    ctxt.register_action("PREV_TAB");
-    ctxt.register_action("NEXT_TAB");
-    ctxt.register_action("HELP_KEYBINDINGS");
-    ctxt.register_action("RANDOMIZE");
-    ctxt.register_action("REROLL_CHARACTER");
-    ctxt.register_action("REROLL_CHARACTER_WITH_SCENARIO");
-    ctxt.register_action("REROLL_APPEARANCE");
-    ctxt.register_action("QUIT");
-#if defined(TILES)
-    ctxt.register_action("zoom_in");
-    ctxt.register_action("zoom_out");
-    ctxt.register_action("TOGGLE_CHARACTER_PREVIEW_CLOTHES");
-#endif
-
-
-    ui.on_redraw([&](const ui_adaptor&) {
-        werase(w);
-        werase(w_description);
-
-        draw_character_tabs(w, creation_page::traits, u.prof);
-
-        draw_points(w, points);
-        int full_string_length = 0;
-        const int remaining_points_length = utf8_width(points.to_string(), true);
-        if (!points.is_freeform()) {
-            std::string full_string = string_format(
-                "<color_light_green>%2d/%-2d</color> <color_light_red>%3d/-%-2d</color>", num_good,
-                max_trait_points, num_bad, max_trait_points);
-            fold_and_print(
-                w, point(remaining_points_length + 3, 3), getmaxx(w) - 2, c_white, full_string);
-            full_string_length = utf8_width(full_string, true) + remaining_points_length + 3;
-        } else {
-            full_string_length = remaining_points_length + 3;
-        }
-
-        for (int iCurrentPage = 0; iCurrentPage < 3; iCurrentPage++) {
-            nc_color col_on_act, col_off_act, col_on_pas, col_off_pas, hi_on, hi_off, col_tr;
-            switch (iCurrentPage) {
-                case 0:
-                    col_on_act = COL_TR_GOOD_ON_ACT;
-                    col_off_act = COL_TR_GOOD_OFF_ACT;
-                    col_on_pas = COL_TR_GOOD_ON_PAS;
-                    col_off_pas = COL_TR_GOOD_OFF_PAS;
-                    col_tr = COL_TR_GOOD;
-                    break;
-                case 1:
-                    col_on_act = COL_TR_BAD_ON_ACT;
-                    col_off_act = COL_TR_BAD_OFF_ACT;
-                    col_on_pas = COL_TR_BAD_ON_PAS;
-                    col_off_pas = COL_TR_BAD_OFF_PAS;
-                    col_tr = COL_TR_BAD;
-                    break;
-                default:
-                    col_on_act = COL_TR_NEUT_ON_ACT;
-                    col_off_act = COL_TR_NEUT_OFF_ACT;
-                    col_on_pas = COL_TR_NEUT_ON_PAS;
-                    col_off_pas = COL_TR_NEUT_OFF_PAS;
-                    col_tr = COL_TR_NEUT;
-                    break;
-            }
-
-            int& start = iStartPos[iCurrentPage];
-            int current = iCurrentLine[iCurrentPage];
-            calcStartPos(start, current, iContentHeight, traits_size[iCurrentPage]);
-            int end = start + static_cast<int>(std::min(traits_size[iCurrentPage], iContentHeight));
-
-            for (int i = start; i < end; i++) {
-                const trait_entry& entry = vStartingTraits[iCurrentPage][i];
-                const mutation_branch& mdata = entry.id.obj();
-                if (current == i && iCurrentPage == iCurWorkingPage) {
-                    int points = mdata.points;
-                    bool negativeTrait = points < 0;
-                    if (negativeTrait) { points *= -1; }
-                    mvwprintz(w, point(full_string_length + 3, 3), col_tr,
-                              vgettext("%s %s %d point", "%s %s %d points", points), mdata.name(),
-                              negativeTrait ? _("earns") : _("costs"), points);
-                    fold_and_print(w_description, point_zero, TERMX - 2, col_tr, mdata.desc());
-                }
-
-                nc_color col;
-                if (iCurWorkingPage == iCurrentPage) {
-                    if (entry.avatar_has) {
-                        col = col_on_act;
-                    } else if (entry.conflicts || entry.forbidden) {
-                        col = c_dark_gray;
-                    } else {
-                        col = col_off_act;
-                    }
-                    if (current == i) { col = hilite(col); }
-                } else {
-                    if (entry.avatar_has) {
-                        col = col_on_pas;
-                    } else if (entry.conflicts || entry.forbidden) {
-                        col = c_light_gray;
-                    } else {
-                        col = col_off_pas;
-                    }
-                }
-
-                int cur_y = 5 + i - start;
-                int cur_x = 2 + iCurrentPage * page_width;
-                mvwprintz(w, point(cur_x, cur_y), col, utf8_truncate(mdata.name(), page_width - 2));
-            }
-
-            draw_scrollbar(w, iCurrentLine[iCurrentPage], iContentHeight, traits_size[iCurrentPage],
-                           point(page_width * iCurrentPage, 5));
-        }
-        // Draws main window, traits description window and character preview window
-        wnoutrefresh(w);
-        wnoutrefresh(w_description);
-#if defined(TILES)
-        // Draws character preview
-        if (use_character_preview) { character_preview.display(); }
-#endif
+    menu.add_action({
+        "CONFIRM",
+        to_translation("Toggle trait"),
+        [&](std::optional<int> id) {
+            if (change_creation_trait(u, points, all[*id].id)) { refresh(); }
+            return false;
+        },
+        [&](std::optional<int> id) { return id && !blocked.contains(*id); },
     });
+    menu.add_action({
+        "RANDOMIZE",
+        to_translation("Random row"),
+        [&](std::optional<int>) {
+            menu.select_entry(random_entry(categories[*menu.active_tab()]));
+            return false;
+        },
+        [](std::optional<int> id) { return id.has_value(); },
+    });
+    menu.add_action(
+        {"REROLL_CHARACTER", to_translation("Reroll"), [](std::optional<int>) { return true; }});
+    menu.add_action(
+        {"REROLL_CHARACTER_WITH_SCENARIO", to_translation("Reroll scenario"),
+         [](std::optional<int>) { return true; }});
+    menu.add_action(
+        {"REROLL_APPEARANCE", to_translation("Reroll appearance"),
+         [](std::optional<int>) { return true; }});
+    menu.add_action(
+        {"NEXT_TAB", to_translation("Next tab"), [](std::optional<int>) { return true; }});
+    menu.add_action(
+        {"PREV_TAB", to_translation("Previous tab"), [](std::optional<int>) { return true; }});
 
-    do {
-        ui_manager::redraw();
-        const std::string action = ctxt.handle_input();
-#if defined(TILES)
-        if (action == "zoom_in" && use_character_preview) { character_preview.zoom_in(); }
-        if (action == "zoom_out" && use_character_preview) { character_preview.zoom_out(); }
-        if (action == "TOGGLE_CHARACTER_PREVIEW_CLOTHES" && use_character_preview) {
-            character_preview.toggle_clothes();
-        }
-#endif
-        if (action == "LEFT") {
-            iCurWorkingPage--;
-            if (iCurWorkingPage < 0) { iCurWorkingPage = used_pages - 1; }
-        } else if (action == "RIGHT") {
-            iCurWorkingPage++;
-            if (iCurWorkingPage > used_pages - 1) { iCurWorkingPage = 0; }
-        } else if (action == "UP") {
-            if (iCurrentLine[iCurWorkingPage] == 0) {
-                iCurrentLine[iCurWorkingPage] = traits_size[iCurWorkingPage] - 1;
-            } else {
-                iCurrentLine[iCurWorkingPage]--;
-            }
-        } else if (action == "REROLL_CHARACTER") {
-            points.init_from_options();
-            u.randomize(false, points);
-            // Return tab_direction::NONE so we re-enter this tab again, but it forces a complete
-            // redrawing of it.
-            return tab_direction::NONE;
-        } else if (action == "REROLL_CHARACTER_WITH_SCENARIO") {
-            points.init_from_options();
-            u.randomize(true, points);
-            // Return tab_direction::NONE so we re-enter this tab again, but it forces a complete
-            // redrawing of it.
-            return tab_direction::NONE;
-        } else if (action == "REROLL_APPEARANCE") {
-            u.randomize_cosmetics();
-            // u.set_body();
-            //  Return tab_direction::NONE so we re-enter this tab again, but it forces a complete
-            //  redrawing of it.
-            return tab_direction::NONE;
-        } else if (action == "DOWN") {
-            iCurrentLine[iCurWorkingPage]++;
-            if (static_cast<size_t>(iCurrentLine[iCurWorkingPage])
-                >= traits_size[iCurWorkingPage]) {
-                iCurrentLine[iCurWorkingPage] = 0;
-            }
-        } else if (action == "RANDOMIZE") {
-            iCurrentLine[iCurWorkingPage] = rng(0, traits_size[iCurWorkingPage] - 1);
-        } else if (action == "CONFIRM") {
-            const auto trait = vStartingTraits[iCurWorkingPage][iCurrentLine[iCurWorkingPage]].id;
-#if defined(TILES)
-            const bool had_trait = u.has_trait(trait);
-#endif
-            if (change_creation_trait(u, points, trait)) {
-                const auto total = count_creation_trait_points(u);
-                num_good = total.good;
-                num_bad = total.bad;
-#if defined(TILES)
-                if (had_trait && character_preview.clothes_showing()) {
-                    character_preview.toggle_clothes();
-                    character_preview.toggle_clothes();
+    auto host = detail_list::page_host{
+        .header_rows = 5,
+        .draw_frame =
+            [&](const catacurses::window& w) {
+                draw_character_tabs(w, creation_page::traits, u.prof);
+                draw_points(w, points);
+                if (!points.is_freeform()) {
+                    const int x = utf8_width(points.to_string(), true) + 4;
+                    trim_and_print(
+                        w, point(x, 3), getmaxx(w) - x - 1, c_white,
+                        string_format(
+                            _("<color_light_green>%1$d/%3$d</color> <color_light_red>%2$d/-%3$d</color>"),
+                            total.good, total.bad, max_trait_points));
                 }
-#endif
-            }
-            recalc_display_cache();
-        } else if (action == "PREV_TAB") {
+            },
+        .confirm_exit = [] { return query_yn(_("Return to main menu?")); },
+    };
 #if defined(TILES)
-            character_preview.clear();
+    auto preview = character_preview_window{};
+    const bool use_preview =
+        get_option<bool>("USE_CHARACTER_PREVIEW") && get_option<bool>("USE_TILES");
+    const on_out_of_scope cleanup([&] {
+        if (use_preview) { preview.clear(); }
+    });
+    if (use_preview) {
+        preview.init(&u);
+        host.right_panel_width = 24;
+        host.on_resize = [&] {
+            constexpr auto orientation = character_preview_window::Orientation{
+                character_preview_window::TOP_RIGHT, character_preview_window::Margin{0, 2, 6, 0}};
+            preview.prepare(8, 20, &orientation, 0, true);
+        };
+        host.draw_overlay = [&] { preview.display(); };
+        menu.add_action(
+            {"TOGGLE_CHARACTER_PREVIEW_CLOTHES", to_translation("Outfit"), [&](std::optional<int>) {
+                 preview.toggle_clothes();
+                 return false;
+             }});
+        menu.add_action(
+            {"zoom_in", to_translation("Zoom in"), [&](std::optional<int>) {
+                 preview.zoom_in();
+                 return false;
+             }});
+        menu.add_action(
+            {"zoom_out", to_translation("Zoom out"), [&](std::optional<int>) {
+                 preview.zoom_out();
+                 return false;
+             }});
+    }
 #endif
-            return tab_direction::BACKWARD;
-        } else if (action == "NEXT_TAB") {
-#if defined(TILES)
-            character_preview.clear();
-#endif
-            return tab_direction::FORWARD;
-        } else if (action == "QUIT" && query_yn(_("Return to main menu?"))) {
-#if defined(TILES)
-            character_preview.clear();
-#endif
-            return tab_direction::QUIT;
-        }
-    } while (true);
+    const auto result = menu.run_in_page(host);
+    if (result.action == "NEXT_TAB") { return tab_direction::FORWARD; }
+    if (result.action == "PREV_TAB") { return tab_direction::BACKWARD; }
+    if (result.action == "REROLL_APPEARANCE") {
+        u.randomize_cosmetics();
+        return tab_direction::NONE;
+    }
+    if (result.action == "REROLL_CHARACTER" || result.action == "REROLL_CHARACTER_WITH_SCENARIO") {
+        points.init_from_options();
+        u.randomize(result.action == "REROLL_CHARACTER_WITH_SCENARIO", points);
+        return tab_direction::NONE;
+    }
+    return tab_direction::QUIT;
 }
 
 tab_direction set_bionics(avatar& u, points_left& points) {

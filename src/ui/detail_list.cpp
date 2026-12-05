@@ -152,6 +152,10 @@ auto detail_list::shortcut_entry(int key) const -> const entry* {
     return nullptr;
 }
 
+auto detail_list::has_action(const std::string& id) const -> bool {
+    return std::ranges::any_of(actions_, [&](const action& command) { return command.id == id; });
+}
+
 auto detail_list::invoke_action(const std::string& input, std::optional<int> id)
     -> std::optional<result> {
     const auto command = std::ranges::find(actions_, input, &action::id);
@@ -173,7 +177,7 @@ auto detail_list::dispatch(const std::string& input, std::optional<int> key)
     }
     if (input == "QUIT") { return result{input, std::nullopt}; }
     if (pages_.size() > 1
-        && (input == "NEXT_TAB" || input == "PREV_TAB"
+        && (((input == "NEXT_TAB" || input == "PREV_TAB") && !has_action(input))
             || (layout_.directional_tabs && (input == "LEFT" || input == "RIGHT")))) {
         const auto before = tabs_.index();
         tabs_.cycle(input == "NEXT_TAB" || input == "RIGHT");
@@ -231,8 +235,8 @@ auto detail_list::run_menu(const page_host* host) -> result {
         context.register_action(id);
     }
     if (tabbed) {
-        context.register_action("PREV_TAB");
-        context.register_action("NEXT_TAB");
+        if (!has_action("PREV_TAB")) { context.register_action("PREV_TAB"); }
+        if (!has_action("NEXT_TAB")) { context.register_action("NEXT_TAB"); }
         if (layout_.directional_tabs) { context.register_leftright(); }
     }
     for (const auto& command : actions_) { context.register_action(command.id, command.label); }
@@ -264,8 +268,16 @@ auto detail_list::run_menu(const page_host* host) -> result {
             }
         }
         if (tabbed) {
-            hints.push_back({"PREV_TAB", to_translation("Previous tab")});
-            hints.push_back({"NEXT_TAB", to_translation("Next tab")});
+            if (!has_action("PREV_TAB")) {
+                hints.push_back({"PREV_TAB", to_translation("Previous tab")});
+            }
+            if (!has_action("NEXT_TAB")) {
+                hints.push_back({"NEXT_TAB", to_translation("Next tab")});
+            }
+            if (host && layout_.directional_tabs) {
+                hints.push_back({"LEFT", to_translation("Previous category")});
+                hints.push_back({"RIGHT", to_translation("Next category")});
+            }
         }
         if (reserve || static_cast<int>(detail_lines_.size()) > detail_rows_) {
             hints.push_back({text_up, to_translation("Details up")});
@@ -285,7 +297,7 @@ auto detail_list::run_menu(const page_host* host) -> result {
     int divider = 0;
     int hint_rows = 0;
     const auto content_top = [&] {
-        return (host ? host->header_rows : tabbed ? 4 : 1) + !summary_.empty();
+        return (host ? host->header_rows + tabbed : tabbed ? 4 : 1) + !summary_.empty();
     };
     ui.on_screen_resize([&](ui_adaptor& adaptor) {
         const int top = content_top();
@@ -324,6 +336,15 @@ auto detail_list::run_menu(const page_host* host) -> result {
             }
             draw_tabs(window, labels, tabs_.index(), width - 1);
             trim_and_print(window, point(2, 3), width - 4, menu_style::text(), title_);
+        } else if (tabbed) {
+            const int label_width = (width - 4) / static_cast<int>(pages_.size());
+            for (std::size_t i = 0; i < pages_.size(); ++i) {
+                const bool active = tabs_.index() == i;
+                trim_and_print(
+                    window, point(2 + i * label_width, host->header_rows), label_width - 1,
+                    active ? hilite(menu_style::text()) : menu_style::text(),
+                    (active ? "> " : "  ") + tabs_.tabs()[i].label);
+            }
         }
         const int top = content_top();
         if (!summary_.empty()) {

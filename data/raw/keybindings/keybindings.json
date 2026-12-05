@@ -1808,6 +1808,20 @@
   },
   {
     "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "NEW_CHAR_TRAITS",
+    "name": "Page up",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "NEW_CHAR_TRAITS",
+    "name": "Page down",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "RANDOMIZE_CHAR_DESCRIPTION",
     "category": "NEW_CHAR_DESCRIPTION",
     "name": "Pick random character description",

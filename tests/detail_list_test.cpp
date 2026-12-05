@@ -100,6 +100,30 @@ TEST_CASE("single-page detail list delegates tab navigation to its caller", "[un
     }
 }
 
+TEST_CASE("detail list separates category navigation from caller tabs", "[unit][detail_list]") {
+    detail_list list(
+        "Traits", "TEST",
+        {{{0, "Advantages"}, {}, {{1, "First", {}, {}}, {2, "Second", {}, {}}}},
+         {{1, "Disadvantages"}, {}, {{3, "Third", {}, {}}}}},
+        {.directional_tabs = true});
+    for (const auto* action : {"NEXT_TAB", "PREV_TAB"}) {
+        list.add_action({action, {}, [](std::optional<int>) { return true; }});
+    }
+
+    list.dispatch("DOWN");
+    CHECK_FALSE(list.dispatch("RIGHT"));
+    CHECK(list.selected_id() == 3);
+    CHECK_FALSE(list.dispatch("LEFT"));
+    CHECK(list.selected_id() == 2);
+
+    for (const auto* action : {"NEXT_TAB", "PREV_TAB"}) {
+        const auto result = list.dispatch(action);
+        REQUIRE(result);
+        CHECK(result->action == action);
+        CHECK(result->entry_id == 2);
+    }
+}
+
 TEST_CASE(
     "detail list generates dynamic details only for the selected row", "[unit][detail_list]") {
     std::vector<int> described;
