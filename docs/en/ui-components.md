@@ -98,16 +98,16 @@ resize. Do not introduce a theme engine, decorative controls, or mouse-dependent
 
 ## Interactive components
 
-| Component                                                  | Prefer it for                                                                    | Limits                                                                                                                                  |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| [`uilist`](../../src/ui.h)                                 | Selecting an item or action, with optional search, categories, and descriptions. | Use the settings list rather than encoding editable values into ordinary list strings and custom key handlers.                          |
-| [`query_popup`](../../src/popup.h)                         | Confirmations, warnings, and modal decisions.                                    | For transactional changes, the caller owns the decision and applies it explicitly.                                                      |
-| [`string_input_popup`](../../src/string_input_popup.h)     | Short text and numeric entry.                                                    | Single line; check whether input was confirmed and validate it before updating the value.                                               |
-| [`string_editor_window`](../../src/string_editor_window.h) | Longer, multiline text editing.                                                  | The caller provides the window and owns the edited text.                                                                                |
-| [`scrolling_text_view`](../../src/output.h)                | Read-only text that needs independent scrolling.                                 | The caller provides the window and input handling.                                                                                      |
-| [`settings_list`](../../src/ui/settings_list.h)            | Editing several settings alongside related actions and read-only information.    | One list or several tabbed lists with optional one-level categories. The caller owns values, validation, dependencies, and persistence. |
-| [`detail_list`](../../src/ui/detail_list.h)                | Browsing entries with substantial read-only details.                             | The caller provides stable entry IDs, formatted details, and any contextual actions.                                                    |
-| [`tab_navigation`](../../src/ui/tab_navigation.h)          | Switching between peer content categories.                                       | Owns tab order and active tab, not tab contents or list selection.                                                                      |
+| Component                                                  | Prefer it for                                                                    | Limits                                                                                                                                    |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| [`uilist`](../../src/ui.h)                                 | Selecting an item or action, with optional search, categories, and descriptions. | Use the settings list rather than encoding editable values into ordinary list strings and custom key handlers.                            |
+| [`query_popup`](../../src/popup.h)                         | Confirmations, warnings, and modal decisions.                                    | For transactional changes, the caller owns the decision and applies it explicitly.                                                        |
+| [`string_input_popup`](../../src/string_input_popup.h)     | Short text and numeric entry.                                                    | Single line; check whether input was confirmed and validate it before updating the value.                                                 |
+| [`string_editor_window`](../../src/string_editor_window.h) | Longer, multiline text editing.                                                  | The caller provides the window and owns the edited text. Supply a title for a standalone frame; leave it empty when embedding the editor. |
+| [`scrolling_text_view`](../../src/output.h)                | Read-only text that needs independent scrolling.                                 | The caller provides the window and input handling.                                                                                        |
+| [`settings_list`](../../src/ui/settings_list.h)            | Editing several settings alongside related actions and read-only information.    | One list or several tabbed lists with optional one-level categories. The caller owns values, validation, dependencies, and persistence.   |
+| [`detail_list`](../../src/ui/detail_list.h)                | Browsing entries with substantial read-only details.                             | The caller provides stable entry IDs, formatted details, and any contextual actions.                                                      |
+| [`tab_navigation`](../../src/ui/tab_navigation.h)          | Switching between peer content categories.                                       | Owns tab order and active tab, not tab contents or list selection.                                                                        |
 
 Use a detail list for a two-panel browser. Up and Down move the selected row; `[` and `]` scroll
 the details without moving selection. Entries can be inspectable without supporting activation.
@@ -185,6 +185,22 @@ prerequisites, and adjusts layout preferences for its longer labels.
 The [global Options interface](../../src/options.cpp) is the multi-page reference: it
 uses the same option adapter, but the options subsystem owns save/discard and applies
 confirmed changes.
+
+### Modal prompts and editors
+
+Use `query_popup` for a decision and process its returned action in the caller. Choose a
+non-destructive default and provide a cancel path for consequential decisions. Long messages
+scroll separately from the responses. Static and progress popups use the same frame without
+response controls.
+
+Standalone `string_input_popup` puts the title in the frame and keeps the field and its hints
+visible as the prompt scrolls. Use `Ctrl+B` and `Ctrl+N` to page through a long prompt without
+leaving the field. The caller supplies numeric validation and decides what to do on cancel.
+Use `string_editor_window` for multiline input: Enter inserts a newline, `Ctrl+S` accepts,
+and Escape leaves the decision about the draft with the caller. Embedded editors keep the
+host screen's frame and layout.
+
+### Legacy selection lists
 
 For `uilist`, use `text` for screen-level instructions, `desc_enabled` and entry descriptions
 for information about the current choice, and `set_action_hints` for persistent keyboard

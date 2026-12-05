@@ -52,10 +52,10 @@ private:
     std::string _description;
     std::string _identifier;
     std::string _session_str_entered;
-    nc_color _title_color = c_light_red;
-    nc_color _desc_color = c_green;
-    nc_color _string_color = c_magenta;
-    nc_color _cursor_color = h_light_gray;
+    nc_color _title_color;
+    nc_color _desc_color;
+    nc_color _string_color;
+    nc_color _cursor_color;
     nc_color _underscore_color = c_light_gray;
     int _width = 0;
     int _max_length = -1;
@@ -72,18 +72,15 @@ private:
     const size_t _hist_max_size = 100;
 
     // Cache when using the default window
-    int w_width = 0;
-    int w_height = 0;
-    int title_height = 0;
-    int description_height = 0;
-    std::vector<std::string> title_split;
-    int titlesize = 0;
+    std::string frame_title;
+    std::vector<std::string> description_lines;
+    std::vector<std::string> hints;
+    int description_rows = 0;
+    int description_offset = 0;
 
     bool custom_window = false;
     catacurses::window w_full;
-    catacurses::window w_description;
     catacurses::window w_title_and_entry;
-    std::unique_ptr<scrolling_text_view> desc_view_ptr;
 
     std::unique_ptr<input_context> ctxt_ptr;
     input_context* ctxt = nullptr;
@@ -98,13 +95,13 @@ private:
     void show_history(utf8_wrapper& ret);
     void add_to_history(const std::string& value) const;
     void update_input_history(utf8_wrapper& ret, bool up);
-    void draw(ui_adaptor* ui, const utf8_wrapper& ret, const utf8_wrapper& edit) const;
+    void draw(ui_adaptor* ui, const utf8_wrapper& ret, const utf8_wrapper& edit);
 
 public:
     string_input_popup();
     ~string_input_popup();
     /**
-     * The title: short string before the actual input field.
+     * The title: short string framing the input field.
      * It's optional, default is an empty string.
      */
     string_input_popup& title(const std::string& value) {
@@ -121,7 +118,7 @@ public:
     const std::string& text() const { return _text; }
     /**@}*/
     /**
-     * Additional help text, shown below the input box.
+     * Additional help text, shown above the input field.
      * It's optional, default is an empty text.
      */
     string_input_popup& description(const std::string& value) {
@@ -191,7 +188,7 @@ public:
     input_context& context() const { return *ctxt; }
     /**
      * Set / get the foreground color of the title.
-     * Optional, default value is c_light_red.
+     * Optional, defaults to the standard title color.
      */
     string_input_popup& title_color(const nc_color& color) {
         _title_color = color;
@@ -199,7 +196,7 @@ public:
     }
     /**
      * Set / get the foreground color of the description.
-     * Optional, default value is c_green.
+     * Optional, defaults to the standard description color.
      */
     string_input_popup& desc_color(const nc_color& color) {
         _desc_color = color;
@@ -207,7 +204,7 @@ public:
     }
     /**
      * Set / get the foreground color of the input string.
-     * Optional, default value is c_magenta.
+     * Optional, defaults to the standard text color.
      */
     string_input_popup& string_color(const nc_color& color) {
         _string_color = color;
@@ -215,7 +212,7 @@ public:
     }
     /**
      * Set / get the foreground color of the caret.
-     * Optional, default value is h_light_gray.
+     * Optional, defaults to the standard selection color.
      */
     string_input_popup& cursor_color(const nc_color& color) {
         _cursor_color = color;

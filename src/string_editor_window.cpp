@@ -16,6 +16,8 @@
 #    include <SDL3/SDL.h>
 #endif
 
+#include "ui/action_hints.h"
+#include "ui/menu_style.h"
 #include "ui_manager.h"
 #include "wcwidth.h"
 
@@ -310,6 +312,7 @@ string_editor_window::string_editor_window(
     : string_editor_window(create_window, text) {
     _show_line_numbers = options.show_line_numbers;
     _line_number_min_width = options.line_number_min_width;
+    _title = options.title;
 }
 
 string_editor_window::~string_editor_window() = default;
@@ -324,7 +327,8 @@ void string_editor_window::print_editor(ui_adaptor& ui) {
     const int middleofpage = _max.y / 2;
     const auto line_number_width = _show_line_numbers ? _line_number_width : 0;
     const auto line_number_padding = _show_line_numbers ? 1 : 0;
-    const auto content_x = 1 + line_number_width + line_number_padding;
+    const auto inset = _title.empty() ? 0 : 1;
+    const auto content_x = inset + 1 + line_number_width + line_number_padding;
     const auto line_number_map =
         _show_line_numbers ? build_line_number_map(_folded->get_lines()) : std::vector<int>();
 
@@ -342,15 +346,16 @@ void string_editor_window::print_editor(ui_adaptor& ui) {
         }
     }
 
-    std::optional<point> cursor_pos;
     for (int i = topoflist; i < bottomoflist; i++) {
-        const int y = i - topoflist;
+        const int y = i - topoflist + inset;
         const folded_line& line = _folded->get_lines()[i];
         if (_show_line_numbers) {
             const auto line_number = line_number_map[i];
             const auto line_number_color =
-                (!_ime_preview_range && i == _cursor_display.y) ? c_white : c_light_gray;
-            mvwprintz(_win, point(1, y), line_number_color, "%s",
+                (!_ime_preview_range && i == _cursor_display.y)
+                    ? menu_style::text()
+                    : menu_style::description();
+            mvwprintz(_win, point(inset + 1, y), line_number_color, "%s",
                       format_line_number(line_number, line_number_width));
         }
         print_syntax_line(_win, point(content_x, y), line.str);
@@ -371,7 +376,7 @@ void string_editor_window::print_editor(ui_adaptor& ui) {
                 c_cursor = ' ';
             }
             const point cursor_pos(_cursor_display.x + content_x, y);
-            mvwprintz(_win, cursor_pos, h_white, "%s", utf32_to_utf8(c_cursor));
+            mvwprintz(_win, cursor_pos, menu_style::selected(), "%s", utf32_to_utf8(c_cursor));
             ui.set_cursor(_win, cursor_pos);
         }
         if (_ime_preview_range && i >= _ime_preview_range->display_first.y
@@ -387,21 +392,19 @@ void string_editor_window::print_editor(ui_adaptor& ui) {
         }
     }
     if (_ime_preview_range) {
-        cursor_pos = _ime_preview_range->display_last + point(content_x, -topoflist);
-    }
-
-    if (_ime_preview_range) {
-        const point cursor_pos = _ime_preview_range->display_last + point(content_x, -topoflist);
+        const point cursor_pos =
+            _ime_preview_range->display_last + point(content_x, inset - topoflist);
         ui.set_cursor(_win, cursor_pos);
     }
 
     if (ftsize > _max.y) {
-        scrollbar().content_size(ftsize).viewport_pos(topoflist).viewport_size(_max.y).apply(_win);
-    }
-
-    if (cursor_pos) {
-        wmove(_win, cursor_pos.value());
-        wnoutrefresh(_win);
+        scrollbar()
+            .offset_x(inset)
+            .offset_y(inset)
+            .content_size(ftsize)
+            .viewport_pos(topoflist)
+            .viewport_size(_max.y)
+            .apply(_win);
     }
 }
 
@@ -480,12 +483,28 @@ std::pair<bool, std::string> string_editor_window::query_string() {
     bool reposition = true;
 
     ui_adaptor ui;
+    auto hints = std::vector<std::string>{};
+    const auto layout = [&] {
+        const int inset = _title.empty() ? 0 : 1;
+        _max.x = getmaxx(_win) - 2 * inset;
+        if (inset > 0) {
+            hints = format_action_hints(
+                *ctxt,
+                {{"TEXT.CONFIRM", to_translation("Accept")},
+                 {"TEXT.QUIT", to_translation("Cancel")},
+                 {"TEXT.PAGE_UP", to_translation("Page up")},
+                 {"TEXT.PAGE_DOWN", to_translation("Page down")}},
+                _max.x);
+            const auto max_hints = std::max(0, getmaxy(_win) - 3);
+            if (static_cast<int>(hints.size()) > max_hints) { hints.resize(max_hints); }
+        }
+        _max.y = getmaxy(_win) - 2 * inset - static_cast<int>(hints.size());
+        refold = true;
+    };
     ui.on_screen_resize([&](ui_adaptor& ui) {
         _win = _create_window();
-        _max.x = getmaxx(_win);
-        _max.y = getmaxy(_win);
+        layout();
         _cursor_desired_x = -1;
-        refold = true;
         ui.position_from_window(_win);
     });
     ui.mark_resize();
@@ -517,6 +536,10 @@ std::pair<bool, std::string> string_editor_window::query_string() {
             reposition = false;
         }
         werase(_win);
+        if (!_title.empty()) {
+            menu_style::draw_frame(_win, _title, BORDER_COLOR, menu_style::text());
+            draw_action_hints(_win, point(1, _max.y + 1), hints, hints.size());
+        }
         print_editor(ui);
         wnoutrefresh(_win);
     });
@@ -538,7 +561,9 @@ std::pair<bool, std::string> string_editor_window::query_string() {
         const input_event ev = ctxt->get_raw_input();
         ch = ev.type == input_event_t::keyboard ? ev.get_first_input() : 0;
 
-        if (action == "TEXT.QUIT") {
+        if (action == "HELP_KEYBINDINGS") {
+            layout();
+        } else if (action == "TEXT.QUIT") {
             return {false, _utext.str()};
         } else if (action == "TEXT.CONFIRM") {
             // ctrl-s: confirm

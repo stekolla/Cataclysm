@@ -49,11 +49,14 @@ private:
     bool _show_line_numbers = false;
     int _line_number_min_width = 2;
     int _line_number_width = 0;
+    std::string _title;
 
 public:
     struct string_editor_window_options {
         bool show_line_numbers = false;
         int line_number_min_width = 2;
+        // A title opts into standalone framing; embedded callers supply their own chrome.
+        std::string title = {};
     };
 
     string_editor_window(

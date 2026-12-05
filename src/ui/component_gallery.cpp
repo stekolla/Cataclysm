@@ -484,12 +484,23 @@ void single_line_editor() {
     editor.title(_("Single-line editor"))
         .width(36)
         .max_length(256)
-        .text(_("This existing value is longer than the field. Edit it or clear it entirely."));
+        .text(
+            _("Café・日本語 — this value is longer than the field. Edit it or clear it entirely."));
     const auto& value = editor.query_string();
     if (editor.confirmed()) {
         popup(value.empty() ? _("Confirmed an empty value.")
                             : string_format(_("Confirmed: %s"), value));
     }
+}
+
+void long_text_prompt() {
+    string_input_popup()
+        .title(_("Edit the sample value"))
+        .description(sample_paragraphs(12))
+        .width(28)
+        .max_length(256)
+        .text(_("Sample"))
+        .query_string();
 }
 
 void numeric_editor() {
@@ -511,7 +522,7 @@ void numeric_editor() {
 void multiline_editor() {
     string_editor_window
         editor([] { return new_centered_win(std::min(16, TERMY - 2), std::min(72, TERMX - 2)); },
-               sample_paragraphs(16), {.show_line_numbers = true});
+               sample_paragraphs(16), {.show_line_numbers = true, .title = _("Multiline editor")});
     const auto [confirmed, text] = editor.query_string();
     if (confirmed) { popup(_("Confirmed %d lines."), 1 + std::ranges::count(text, '\n')); }
 }
@@ -723,6 +734,7 @@ void show_ui_component_gallery() {
             {to_translation("Single-line editor"), single_line_editor},
             {to_translation("Numeric editor"), numeric_editor},
             {to_translation("Multiline editor"), multiline_editor},
+            {to_translation("Editor with a long prompt"), long_text_prompt},
             {to_translation("Scrollable text"), scrolling_text},
             {to_translation("Presentation primitives"), presentation_primitives},
             {to_translation("Layout stress"), layout_stress},

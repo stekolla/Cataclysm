@@ -224,7 +224,7 @@ private:
     mutable catacurses::window win;
     mutable std::vector<std::string> folded_msg;
     mutable std::vector<button> buttons;
-    mutable std::vector<std::string> overflow_hints;
+    mutable std::vector<std::string> hints;
     mutable int message_rows = 0;
     mutable int message_offset = 0;
     mutable int button_rows = 0;

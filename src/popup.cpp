@@ -7,6 +7,7 @@
 #include "output.h"
 #include "sdl_wrappers.h"
 #include "ui/action_hints.h"
+#include "ui/menu_style.h"
 #include "ui/text_viewport.h"
 #include "ui_manager.h"
 
@@ -16,7 +17,7 @@
 
 query_popup::query_popup()
     : cur(0),
-      default_text_color(c_white),
+      default_text_color(menu_style::text()),
       anykey(false),
       cancel(false),
       ontop(false),
@@ -42,13 +43,13 @@ query_popup& query_popup::option(
 }
 
 query_popup& query_popup::allow_anykey(bool allow) {
-    // Change does not affect cache, do not invalidate the window
+    if (anykey != allow) { invalidate_ui(); }
     anykey = allow;
     return *this;
 }
 
 query_popup& query_popup::allow_cancel(bool allow) {
-    // Change does not affect cache, do not invalidate the window
+    if (cancel != allow) { invalidate_ui(); }
     cancel = allow;
     return *this;
 }
@@ -88,7 +89,7 @@ std::vector<std::vector<std::string>> query_popup::fold_query(
     int query_width = 0;
     for (const auto& opt : options) {
         const auto& name = ctxt.get_action_name(opt.action);
-        const auto& desc = ctxt.get_desc(opt.action, name, opt.filter);
+        const auto desc = " " + ctxt.get_desc(opt.action, name, opt.filter) + " ";
         const int this_query_width = utf8_width(desc, true) + horz_padding;
         ++query_cnt;
         query_width += this_query_width;
@@ -161,26 +162,40 @@ void query_popup::init() const {
     const int inner_height = height_limit - 2;
     const int message_height = folded_msg.size();
     const int query_height = folded_query.size();
-    const int preferred_height = message_height + query_height * 2;
-    const bool overflow = preferred_height > inner_height;
-    overflow_hints.clear();
-    if (overflow && (anykey || cancel || !options.empty())) {
+    hints.clear();
+    const auto make_hints = [&](bool overflow, int width) {
         const input_context ctxt(category);
-        auto hints = std::vector<action_hint>{};
-        if (!options.empty()) { hints.push_back({"CONFIRM", to_translation("Select")}); }
-        if (cancel) { hints.push_back({"QUIT", to_translation("Back")}); }
-        hints.push_back({options.empty() ? "UP" : text_up, to_translation("Scroll up")});
-        hints.push_back({options.empty() ? "DOWN" : text_down, to_translation("Scroll down")});
-        overflow_hints = format_action_hints(ctxt, hints, max_line_width);
-        if (anykey && options.empty() && !cancel) {
-            auto close = foldstring(_("Any other key closes"), max_line_width);
-            overflow_hints.insert(overflow_hints.end(), close.begin(), close.end());
+        auto actions = std::vector<action_hint>{};
+        if (!options.empty()) { actions.push_back({"CONFIRM", to_translation("Select")}); }
+        if (cancel) {
+            actions.push_back(
+                {"QUIT", options.empty() ? to_translation("Close") : to_translation("Back")});
         }
+        if (overflow && (anykey || cancel || !options.empty())) {
+            actions.push_back({options.empty() ? "UP" : text_up, to_translation("Scroll up")});
+            actions.push_back(
+                {options.empty() ? "DOWN" : text_down, to_translation("Scroll down")});
+        }
+        hints = format_action_hints(ctxt, actions, width);
+        if (anykey && options.empty() && !cancel) {
+            auto close =
+                foldstring(overflow ? _("Any other key closes") : _("Any key closes"), width);
+            hints.insert(hints.end(), close.begin(), close.end());
+        }
+    };
+    const int hint_width =
+        fullscr ? max_line_width : std::min(max_line_width, std::max(msg_width, 36));
+    make_hints(false, hint_width);
+    for (const auto& line : hints) { msg_width = std::max(msg_width, utf8_width(line, true)); }
+    const bool overflow =
+        message_height + query_height * 2 + static_cast<int>(hints.size()) > inner_height;
+    if (overflow && (anykey || cancel || !options.empty())) {
+        make_hints(true, max_line_width);
         msg_width = max_line_width;
         folded_msg = foldstring(text, msg_width - 1);
     }
     msg_width = std::min(msg_width, max_line_width);
-    const int hint_rows = overflow_hints.size();
+    const int hint_rows = hints.size();
     const int button_spacing = overflow ? 1 : 2;
     button_rows = std::min(
         query_height * button_spacing,
@@ -217,7 +232,7 @@ void query_popup::show() const {
     if (!win) { init(); }
 
     werase(win);
-    draw_border(win);
+    menu_style::draw_frame(win, {}, BORDER_COLOR, menu_style::text());
 
     const int width = getmaxx(win) - 2;
     const bool message_overflows = static_cast<int>(folded_msg.size()) > message_rows;
@@ -228,7 +243,7 @@ void query_popup::show() const {
     const int first_button_row =
         cur < buttons.size() ? std::max(0, buttons[cur].pos.y + 1 - button_rows) : 0;
     for (size_t ind = 0; ind < buttons.size(); ++ind) {
-        nc_color col = ind == cur ? hilite(c_white) : c_white;
+        const auto col = ind == cur ? menu_style::selected() : menu_style::text();
         const auto& btn = buttons[ind];
         const int row = btn.pos.y - first_button_row;
         if (row >= 0 && row < button_rows) {
@@ -236,8 +251,7 @@ void query_popup::show() const {
                            col, btn.text);
         }
     }
-    draw_action_hints(
-        win, point(1, 1 + message_rows + button_rows), overflow_hints, overflow_hints.size());
+    draw_action_hints(win, point(1, 1 + message_rows + button_rows), hints, hints.size());
 
     wnoutrefresh(win);
 }

@@ -8,11 +8,13 @@
 #include "point.h"
 #include "translations.h"
 #include "ui.h"
+#include "ui/action_hints.h"
+#include "ui/menu_style.h"
+#include "ui/text_viewport.h"
 #include "ui_manager.h"
 #include "uistate.h"
 #include "wcwidth.h"
 
-#include <cctype>
 #include <optional>
 
 #if defined(TILES)
@@ -31,68 +33,52 @@
 #include <memory>
 #include <vector>
 
-string_input_popup::string_input_popup() = default;
+string_input_popup::string_input_popup()
+    : _title_color(menu_style::text()),
+      _desc_color(menu_style::description()),
+      _string_color(menu_style::text()),
+      _cursor_color(menu_style::selected()) {}
 
 string_input_popup::~string_input_popup() = default;
 
 void string_input_popup::create_window() {
-    titlesize = utf8_width(remove_color_tags(_title)); // Occupied horizontal space
     if (_max_length <= 0) { _max_length = _width; }
-    // 2 for border (top and bottom) and 1 for the input text line.
-    w_height = 2 + 1;
-
-    // |"w_width = width + titlesize (this text) + 5": _____  |
-    w_width = FULL_SCREEN_WIDTH;
-    if (_width <= 0) {
-        _width = std::max(5, FULL_SCREEN_WIDTH - titlesize - 5); // Default if unspecified
-    } else {
-        _width = std::min(FULL_SCREEN_WIDTH - 20, _width);
-        w_width = _width + titlesize + 5;
-    }
-
-    title_split = {_title};
-    if (w_width > FULL_SCREEN_WIDTH) {
-        // Out of horizontal space- wrap the title
-        titlesize = FULL_SCREEN_WIDTH - _width - 5;
-        w_width = FULL_SCREEN_WIDTH;
-
-        for (int wraplen = w_width - 2; wraplen >= titlesize; wraplen--) {
-            title_split = foldstring(_title, wraplen);
-            if (utf8_width(title_split.back()) <= titlesize) { break; }
-        }
-        title_height = static_cast<int>(title_split.size()) - 1;
-        w_height += title_height;
-    }
-
-    if (!_description.empty()) {
-        const int twidth = std::min(utf8_width(remove_color_tags(_description)), w_width - 4);
-        description_height = foldstring(_description, twidth).size();
-        w_height += description_height;
-        if (w_height > TERMY) {
-            description_height = TERMY - 2 - title_height - 1;
-            w_height = TERMY;
-        }
-    }
-    // length of title + border (left) + space
-    _startx = titlesize + 1;
-
     if (_max_length <= 0) { _max_length = 1024; }
-    _endx = w_width - 3;
-
-    const int w_y = (TERMY - w_height) / 2;
-    const int w_x = std::max((TERMX - w_width) / 2, 0);
-    _starty = title_height;
-    w_full = catacurses::newwin(w_height, w_width, point(w_x, w_y));
-    if (!_description.empty()) {
-        w_description = catacurses::newwin(description_height, w_width - 1, point(w_x, w_y + 1));
-        desc_view_ptr = std::make_unique<scrolling_text_view>(w_description);
-        desc_view_ptr->set_text(_description);
+    const int max_width = std::min(TERMX, FULL_SCREEN_WIDTH);
+    const int title_width = utf8_width(_title, true);
+    const int field_width = _width > 0 ? std::clamp(_width, 2, max_width - 5) : max_width - 5;
+    const int width = std::min(max_width, std::max({42, field_width + 5, title_width + 4}));
+    const int text_width = width - 3;
+    frame_title = _title;
+    description_lines.clear();
+    if (title_width > width - 4 || _title.find('\n') != std::string::npos) {
+        frame_title.clear();
+        description_lines = foldstring(colorize(_title, _title_color), text_width);
     }
-    w_title_and_entry = catacurses::newwin(
-        w_height - description_height - 2, w_width - 2,
-        point(w_x + 1, w_y + 1 + description_height));
-
-    custom_window = false;
+    if (!_description.empty()) {
+        auto lines = foldstring(_description, text_width);
+        description_lines.insert(description_lines.end(), lines.begin(), lines.end());
+    }
+    auto actions = std::vector<action_hint>{
+        {"TEXT.CONFIRM", to_translation("Accept")}, {"TEXT.QUIT", to_translation("Cancel")}};
+    if (!_identifier.empty()) { actions.push_back({"HISTORY_UP", to_translation("History")}); }
+    hints = format_action_hints(*ctxt, actions, width - 2);
+    if (static_cast<int>(description_lines.size() + hints.size()) > TERMY - 3) {
+        actions.push_back({"TEXT.PAGE_UP", to_translation("Prompt up")});
+        actions.push_back({"TEXT.PAGE_DOWN", to_translation("Prompt down")});
+        hints = format_action_hints(*ctxt, actions, width - 2);
+    }
+    description_rows = std::min<
+        int>(description_lines.size(), std::max(0, TERMY - 3 - static_cast<int>(hints.size())));
+    text_viewport::scroll(description_offset, 0, description_lines.size(), description_rows);
+    const int height = description_rows + hints.size() + 3;
+    const point origin((TERMX - width) / 2, (TERMY - height) / 2);
+    w_full = catacurses::newwin(height, width, origin);
+    w_title_and_entry =
+        catacurses::newwin(1, field_width + 1, origin + point(2, description_rows + 1));
+    _startx = 0;
+    _starty = 0;
+    _endx = field_width;
 }
 
 void string_input_popup::create_context() {
@@ -116,12 +102,8 @@ void string_input_popup::create_context() {
 #endif
     ctxt->register_action("TEXT.INPUT_FROM_FILE");
     ctxt->register_action("HELP_KEYBINDINGS");
-    ctxt->register_action("PAGE_UP");
-    ctxt->register_action("PAGE_DOWN");
-    if (!_description.empty()) {
-        ctxt->register_action("TEXT.PAGE_UP", to_translation("Page prompt description up"));
-        ctxt->register_action("TEXT.PAGE_DOWN", to_translation("Page prompt description down"));
-    }
+    ctxt->register_action("TEXT.PAGE_UP", to_translation("Page prompt description up"));
+    ctxt->register_action("TEXT.PAGE_DOWN", to_translation("Page prompt description down"));
     ctxt->register_action("SCROLL_UP");
     ctxt->register_action("SCROLL_DOWN");
     ctxt->register_action("NUMPAD_6");
@@ -220,21 +202,45 @@ void string_input_popup::update_input_history(utf8_wrapper& ret, bool up) {
 }
 
 void string_input_popup::draw(
-    ui_adaptor* const ui, const utf8_wrapper& ret, const utf8_wrapper& edit) const {
+    ui_adaptor* const ui, const utf8_wrapper& ret, const utf8_wrapper& edit) {
     if (!custom_window) {
         werase(w_full);
-        draw_border(w_full);
+        werase(w_title_and_entry);
+        menu_style::draw_frame(w_full, frame_title, BORDER_COLOR, _title_color);
+        text_viewport::
+            draw(w_full, point(1, 1), getmaxx(w_full) - 3, description_rows, description_lines,
+                 description_offset, _desc_color);
+        mvwputch(w_full, point(1, description_rows + 1), menu_style::description(), '[');
+        mvwputch(w_full, point(_endx + 3, description_rows + 1), menu_style::description(), ']');
+        draw_action_hints(w_full, point(1, description_rows + 2), hints, hints.size());
         wnoutrefresh(w_full);
-
-        int pos_y = 0;
-        for (int i = 0; i < static_cast<int>(title_split.size()) - 1; i++) {
-            mvwprintz(w_title_and_entry, point(i, pos_y++), _title_color, title_split[i]);
-        }
-        trim_and_print(
-            w_title_and_entry, point(0, pos_y), titlesize, _title_color, title_split.back());
     }
 
-    const int scrmax = _endx - _startx;
+    const int scrmax = std::max(0, _endx - _startx);
+    const int text_width = ret.display_width();
+    auto caret = utf8_wrapper();
+    int caret_start = _position;
+    if (static_cast<size_t>(_position) < ret.length()) {
+        caret = ret.substr(_position, 1);
+        while (caret_start > 0 && caret.display_width() == 0) {
+            --caret_start;
+            caret = ret.substr(caret_start, _position - caret_start + 1);
+        }
+    }
+    const int caret_x = ret.substr(0, caret_start).display_width();
+    const int caret_end = caret_x + caret.display_width();
+    const int margin = std::min(10, scrmax / 5);
+    shift = std::clamp(shift, 0, std::max(0, text_width - scrmax));
+    if (caret_x < shift + margin) {
+        shift = std::max(0, caret_x - margin);
+    } else if (caret_end > shift + scrmax - margin) {
+        shift = std::max(0, std::min(caret_end + margin, text_width) - scrmax);
+    }
+    const auto prefix = ret.substr_display(0, shift);
+    if (static_cast<int>(prefix.display_width()) != shift) {
+        // A wide character cannot be split at the left edge of the field.
+        shift = prefix.display_width() + ret.substr(prefix.length(), 1).display_width();
+    }
     // remove the scrolled out of view part from the input string
     const utf8_wrapper ds(ret.substr_display(shift, scrmax));
     int start_x_edit = _startx;
@@ -245,19 +251,10 @@ void string_input_popup::draw(
     size_t sx = ds.display_width();
     // Print the cursor in its own color
     point cursor_pos;
-    if (_position >= 0 && static_cast<size_t>(_position) < ret.length()) {
-        utf8_wrapper cursor = ret.substr(_position, 1);
-        size_t a = _position;
-        while (a > 0 && cursor.display_width() == 0) {
-            // A combination code point, move back to the earliest
-            // non-combination code point
-            a--;
-            cursor = ret.substr(a, _position - a + 1);
-        }
-        const size_t left_over = ret.substr(0, a).display_width() - shift;
-        cursor_pos = point(_startx + left_over, _starty);
-        mvwprintz(w_title_and_entry, cursor_pos, _cursor_color, "%s", cursor.c_str());
-        start_x_edit += left_over;
+    if (!caret.empty()) {
+        cursor_pos = point(_startx + caret_x - shift, _starty);
+        mvwprintz(w_title_and_entry, cursor_pos, _cursor_color, "%s", caret.c_str());
+        start_x_edit = cursor_pos.x;
     } else if (_max_length > 0 && ret.display_width() >= static_cast<size_t>(_max_length)) {
         cursor_pos = point(_startx + sx, _starty);
         mvwprintz(w_title_and_entry, cursor_pos, _cursor_color, " ");
@@ -288,27 +285,17 @@ void string_input_popup::draw(
         }
     }
     if (!edit.empty()) {
+        const auto preview = edit.substr_display(0, std::max(0, _endx - start_x_edit + 1));
         mvwprintz(w_title_and_entry, point(start_x_edit, _starty), _cursor_color, "%s",
-                  edit.c_str());
+                  preview.c_str());
     }
     wnoutrefresh(w_title_and_entry);
 
-    std::unique_ptr<on_out_of_scope> move_cursor_and_refresh;
     if (ui) {
         ui->set_cursor(w_title_and_entry, cursor_pos);
     } else {
-        // This ensures the cursor is set last for calling UIs to record and set
-        // for screen readers and IME preview
-        move_cursor_and_refresh = std::make_unique<on_out_of_scope>([&]() {
-            wmove(w_title_and_entry, cursor_pos);
-            wnoutrefresh(w_title_and_entry);
-        });
-    }
-
-    // Draw scrolling description
-    if (!custom_window && desc_view_ptr) {
-        desc_view_ptr->draw(_desc_color);
-        wnoutrefresh(w_description);
+        wmove(w_title_and_entry, cursor_pos);
+        wnoutrefresh(w_title_and_entry);
     }
 }
 
@@ -326,18 +313,17 @@ int64_t string_input_popup::query_int64_t(const bool loop, const bool draw_only)
 
 const std::string& string_input_popup::query_string(
     const bool loop, const bool draw_only, const bool printable) {
+    if (!ctxt) { create_context(); }
     if (!custom_window && !w_full) {
         create_window();
         _position = -1;
     }
-    if (!ctxt) { create_context(); }
 
     std::optional<ime_sentry> sentry;
     if (!draw_only && loop) { sentry.emplace(); }
     utf8_wrapper ret(_text);
     utf8_wrapper edit(ctxt->get_edittext());
     if (_position == -1) { _position = ret.length(); }
-    const int scrmax = std::max(0, _endx - _startx);
 
     std::unique_ptr<ui_adaptor> ui;
     if (!draw_only && !custom_window) {
@@ -356,32 +342,6 @@ const std::string& string_input_popup::query_string(
     _confirmed = false;
     do {
         if (_position < 0) { _position = 0; }
-        if (shift < 0) { shift = 0; }
-
-        const size_t width_to_cursor_start = ret.substr(0, _position).display_width();
-        size_t width_to_cursor_end = width_to_cursor_start;
-        if (static_cast<size_t>(_position) < ret.length()) {
-            width_to_cursor_end += ret.substr(_position, 1).display_width();
-        } else {
-            width_to_cursor_end += 1;
-        }
-        // starts scrolling when the cursor is this far from the start or end
-        const size_t scroll_width = std::min(10, scrmax / 5);
-        if (ret.display_width() < static_cast<size_t>(scrmax)) {
-            shift = 0;
-        } else if (width_to_cursor_start < static_cast<size_t>(shift) + scroll_width) {
-            shift = std::max(width_to_cursor_start, scroll_width) - scroll_width;
-        } else if (width_to_cursor_end > static_cast<size_t>(shift + scrmax) - scroll_width) {
-            shift = std::min(width_to_cursor_end + scroll_width, ret.display_width()) - scrmax;
-        }
-        const utf8_wrapper text_before_start = ret.substr_display(0, shift);
-        const size_t width_before_start = text_before_start.display_width();
-        if (width_before_start != static_cast<size_t>(shift)) {
-            // This prevents a multi-cell character from been split, which is not possible
-            // instead scroll a cell further to make that character disappear completely
-            const size_t width_at_start = ret.substr(text_before_start.length(), 1).display_width();
-            shift = width_before_start + width_at_start;
-        }
 
         if (ui) {
             ui_manager::redraw();
@@ -458,16 +418,20 @@ const std::string& string_input_popup::query_string(
             if (edit.empty()) { _position = ret.size(); }
         } else if (action == "TEXT.DELETE") {
             if (_position < static_cast<int>(ret.size())) { ret.erase(_position, 1); }
-            /*Note: SCROLL_UP/SCROLL_DOWN should by default only trigger on mousewheel,
-             * since up/down arrow were handled above */
+        } else if (action == "HELP_KEYBINDINGS" && ui) {
+            ui->mark_resize();
         } else if (action == "SCROLL_UP") {
-            if (desc_view_ptr) { desc_view_ptr->scroll_up(); }
+            text_viewport::
+                scroll(description_offset, -1, description_lines.size(), description_rows);
         } else if (action == "SCROLL_DOWN") {
-            if (desc_view_ptr) { desc_view_ptr->scroll_down(); }
+            text_viewport::
+                scroll(description_offset, 1, description_lines.size(), description_rows);
         } else if (action == "PAGE_UP" || action == "TEXT.PAGE_UP") {
-            if (desc_view_ptr) { desc_view_ptr->page_up(); }
+            text_viewport::scroll(
+                description_offset, -description_rows, description_lines.size(), description_rows);
         } else if (action == "PAGE_DOWN" || action == "TEXT.PAGE_DOWN") {
-            if (desc_view_ptr) { desc_view_ptr->page_down(); }
+            text_viewport::scroll(
+                description_offset, description_rows, description_lines.size(), description_rows);
         } else if (action == "TEXT.PASTE" || action == "TEXT.INPUT_FROM_FILE"
                    || (action == "ANY_INPUT" && !ev.text.empty())) {
             // paste, input from file, or text input
@@ -497,7 +461,9 @@ const std::string& string_input_popup::query_string(
                     while (len > 0) {
                         const uint32_t ch = UTF8_getch(&str, &len);
                         // Use mk_wcwidth to filter out control characters
-                        if (_only_digits ? ch == '-' || isdigit(ch) : mk_wcwidth(ch) >= 0) {
+                        if (_only_digits
+                                ? ch == '-' || (ch >= '0' && ch <= '9')
+                                : mk_wcwidth(ch) >= 0) {
                             const int newwidth = mk_wcwidth(ch);
                             // Filter out non-printable characters if necessary
                             if (printable && !is_char_allowed(ch)) { break; }
