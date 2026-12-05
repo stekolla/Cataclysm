@@ -2,10 +2,12 @@
 
 #include "translations.h"
 
+#include <functional>
 #include <string>
 #include <vector>
 
 class input_context;
+struct input_event;
 struct point;
 namespace catacurses {
 class window;
@@ -18,8 +20,8 @@ struct action_hint {
 
 // The same wrapped lines determine the required height and are drawn by the caller's layout.
 auto format_action_hints(
-    const input_context& context, const std::vector<action_hint>& hints, int width)
-    -> std::vector<std::string>;
+    const input_context& context, const std::vector<action_hint>& hints, int width,
+    const std::function<bool(const input_event&)>& usable_binding = {}) -> std::vector<std::string>;
 void draw_action_hints(
     const catacurses::window& window, point position, const std::vector<std::string>& lines,
     int height);

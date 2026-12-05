@@ -10,14 +10,15 @@
 #include <utility>
 
 auto format_action_hints(
-    const input_context& context, const std::vector<action_hint>& hints, int width)
-    -> std::vector<std::string> {
+    const input_context& context, const std::vector<action_hint>& hints, int width,
+    const std::function<bool(const input_event&)>& usable_binding) -> std::vector<std::string> {
     auto lines = std::vector<std::string>{};
     if (width <= 0) { return lines; }
 
     for (const auto& hint : hints) {
-        const auto key = context.get_desc(hint.action, 1, [](const input_event& event) {
-            return event.type == input_event_t::keyboard;
+        const auto key = context.get_desc(hint.action, 1, [&](const input_event& event) {
+            return event.type == input_event_t::keyboard
+                && (!usable_binding || usable_binding(event));
         });
         auto text = string_format(_("[%1$s] %2$s"), key, hint.label.translated());
         if (!lines.empty() && utf8_width(lines.back()) + 3 + utf8_width(text) <= width) {

@@ -134,6 +134,13 @@ known factions, discovered lore, and recorded creatures. Its follower commands c
 contact and mission state before acting, then refresh the entries without closing the list.
 The other tabs are browse-only.
 
+The [mutation interface](../../src/mutation_ui.cpp) shows details on both Passive and
+Activatable tabs. Enter uses the selected mutation where applicable; a saved shortcut
+uses its mutation even on another tab. Saved shortcuts take precedence over conflicting
+navigation bindings. If `[` or `]` is assigned to a mutation, `7` or `9` scrolls that
+direction instead. Use `=` to reassign the selected shortcut and `,` to toggle its sprite.
+Mutation execution happens only after the detail list closes so targeting can use the map.
+
 For a settings list, add typed rows with accessors to the caller's draft, then select the
 appropriate initial row. Associate child rows with a category row ID; they are hidden and
 cannot be activated while collapsed. Use `enabled` to gate edits, and

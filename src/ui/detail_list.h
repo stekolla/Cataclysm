@@ -18,6 +18,7 @@ public:
         std::string details;
         bool muted = false; // Presentation only; actions each determine their own availability.
         nc_color color = c_white;
+        std::optional<int> shortcut = std::nullopt; // Direct CONFIRM, including on other tabs.
     };
 
     struct page {
@@ -56,13 +57,15 @@ public:
     auto list_offset() const -> int { return list_offset_; }
     auto detail_offset() const -> int { return detail_offset_; }
     void set_viewport(int list_rows, int detail_rows, int detail_width);
-    auto dispatch(const std::string& input) -> std::optional<result>;
+    auto dispatch(const std::string& input, std::optional<int> key = std::nullopt)
+        -> std::optional<result>;
     auto run() -> result;
 
 private:
     auto selected_index() const -> int;
     auto selected_entry() const -> const entry*;
-    auto command_available(const action& command) const -> bool;
+    auto shortcut_entry(int key) const -> const entry*;
+    auto invoke_action(const std::string& input, std::optional<int> id) -> std::optional<result>;
     void show_selection();
     void refresh_details(bool reset_scroll);
 

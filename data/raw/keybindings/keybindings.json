@@ -2247,10 +2247,39 @@
   },
   {
     "type": "keybinding",
-    "id": "TOGGLE_EXAMINE",
+    "id": "TEXT_SCROLL_UP",
     "category": "MUTATIONS",
-    "name": "Toggle activate/examine",
-    "bindings": [ { "input_method": "keyboard", "key": "!" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "7" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "TEXT_SCROLL_DOWN",
+    "category": "MUTATIONS",
+    "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "9" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "MUTATIONS",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "MUTATIONS",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "MUTATIONS",
+    "bindings": [ { "input_method": "keyboard", "key": "-" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "MUTATIONS",
+    "bindings": [ { "input_method": "keyboard", "key": "~" }, { "input_method": "keyboard", "key": "END" } ]
   },
   {
     "type": "keybinding",

@@ -117,11 +117,31 @@ void detail_list::set_viewport(int list_rows, int detail_rows, int detail_width)
     refresh_details(false);
 }
 
-auto detail_list::command_available(const action& command) const -> bool {
-    return !command.available || command.available(selected_id());
+auto detail_list::shortcut_entry(int key) const -> const entry* {
+    for (const auto& page : pages_) {
+        const auto found = std::ranges::find(page.entries, key, &entry::shortcut);
+        if (found != page.entries.end()) { return &*found; }
+    }
+    return nullptr;
 }
 
-auto detail_list::dispatch(const std::string& input) -> std::optional<result> {
+auto detail_list::invoke_action(const std::string& input, std::optional<int> id)
+    -> std::optional<result> {
+    const auto command = std::ranges::find(actions_, input, &action::id);
+    if (command != actions_.end() && (!command->available || command->available(id))
+        && command->invoke(id)) {
+        return result{input, id};
+    }
+    return std::nullopt;
+}
+
+auto detail_list::dispatch(const std::string& input, std::optional<int> key)
+    -> std::optional<result> {
+    if (key && input != "HELP_KEYBINDINGS") {
+        if (const auto* entry = shortcut_entry(*key)) {
+            return invoke_action("CONFIRM", entry->id);
+        }
+    }
     if (input == "QUIT") { return result{input, std::nullopt}; }
     if (input == "NEXT_TAB" || input == "PREV_TAB"
         || (layout_.directional_tabs && (input == "LEFT" || input == "RIGHT"))) {
@@ -159,11 +179,7 @@ auto detail_list::dispatch(const std::string& input) -> std::optional<result> {
             refresh_details(true);
         }
     } else {
-        const auto command = std::ranges::find(actions_, input, &action::id);
-        if (command != actions_.end() && command_available(*command)) {
-            const auto id = selected_id();
-            if (command->invoke(id)) { return result{input, id}; }
-        }
+        return invoke_action(input, selected_id());
     }
     return std::nullopt;
 }
@@ -186,11 +202,28 @@ auto detail_list::run() -> result {
         if (layout_.directional_tabs) { context.register_leftright(); }
     }
     for (const auto& command : actions_) { context.register_action(command.id, command.label); }
+    context.register_action("ANY_INPUT");
+#if defined(__ANDROID__)
+    const auto update_manual_keys = [&] {
+        context.get_registered_manual_keys().clear();
+        for (const auto& page : pages_) {
+            for (const auto& entry : page.entries) {
+                if (entry.shortcut) {
+                    context.register_manual_key(*entry.shortcut, entry.detail_title);
+                }
+            }
+        }
+    };
+#endif
+    const auto usable_binding = [&](const input_event& event) {
+        return event.sequence.size() != 1 || !event.modifiers.empty()
+            || !shortcut_entry(event.get_first_input());
+    };
 
     const auto hints = [&](bool reserve) {
         std::vector<action_hint> hints = {{"QUIT", to_translation("Back")}};
         for (const auto& command : actions_) {
-            if (reserve || command_available(command)) {
+            if (reserve || !command.available || command.available(selected_id())) {
                 hints.push_back({command.id, command.label});
             }
         }
@@ -221,7 +254,8 @@ auto detail_list::run() -> result {
         divider =
             std::clamp(width * std::clamp(layout_.list_percent, 25, 60) / 100, 12, width - 22);
         hint_rows = std::min<
-            int>(format_action_hints(context, hints(true), width - 4).size(), (height - top) / 3);
+            int>(format_action_hints(context, hints(true), width - 4, usable_binding).size(),
+                 (height - top) / 3);
         window =
             catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
         set_viewport(height - top - hint_rows - 2, height - top - hint_rows - 3,
@@ -278,14 +312,24 @@ auto detail_list::run() -> result {
         const int hint_top = top + list_rows_;
         menu_style::draw_divider(window, hint_top, BORDER_COLOR);
         mvwputch(window, point(divider, hint_top), BORDER_COLOR, LINE_XXOX);
-        draw_action_hints(window, point(2, hint_top + 1),
-                          format_action_hints(context, hints(false), width - 4), hint_rows);
+        draw_action_hints(
+            window, point(2, hint_top + 1),
+            format_action_hints(context, hints(false), width - 4, usable_binding), hint_rows);
         wnoutrefresh(window);
     });
     while (true) {
+#if defined(__ANDROID__)
+        update_manual_keys();
+#endif
         ui_manager::redraw();
         const auto input = context.handle_input();
         if (input == "HELP_KEYBINDINGS") { ui.mark_resize(); }
-        if (auto result = dispatch(input)) { return *result; }
+        const auto event = context.get_raw_input();
+        const auto key =
+            event.type == input_event_t::keyboard && event.sequence.size() == 1
+                    && event.modifiers.empty()
+                ? std::optional{event.get_first_input()}
+                : std::nullopt;
+        if (auto result = dispatch(input, key)) { return *result; }
     }
 }

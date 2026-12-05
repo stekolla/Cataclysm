@@ -126,3 +126,29 @@ TEST_CASE("detail list gates each action independently of row styling", "[unit][
     CHECK_FALSE(cancelled->entry_id);
     CHECK(activated == std::vector<int>{2, 3});
 }
+
+TEST_CASE("detail list gives saved shortcuts precedence across tabs", "[unit][detail_list]") {
+    detail_list list(
+        "Samples", "TEST",
+        {{{0, "Passive"}, {}, {{1, "Browse", {}, "One\nTwo\nThree", false, c_white, ']'}}},
+         {{1, "Active"}, {}, {{2, "Activate", {}, {}, false, c_white, 'a'}}}},
+        {});
+    list.set_viewport(1, 1, 20);
+    list.add_action(
+        {"CONFIRM",
+         {},
+         [](std::optional<int>) { return true; },
+         [](std::optional<int> id) { return id == 2; }});
+    CHECK_FALSE(list.dispatch("TEXT_SCROLL_DOWN", ']'));
+    CHECK(list.detail_offset() == 0);
+    CHECK_FALSE(list.dispatch("TEXT_SCROLL_DOWN", '9'));
+    CHECK(list.detail_offset() == 1);
+    const auto activated = list.dispatch("ANY_INPUT", 'a');
+    REQUIRE(activated);
+    CHECK(activated->action == "CONFIRM");
+    CHECK(activated->entry_id == 2);
+    CHECK(list.selected_id() == 1);
+    REQUIRE(list.set_entries(1, {{2, "Updated", {}, {}, false, c_white, 'b'}}));
+    CHECK_FALSE(list.dispatch("ANY_INPUT", 'a'));
+    REQUIRE(list.dispatch("ANY_INPUT", 'b'));
+}
