@@ -167,6 +167,15 @@ current selection must be visually apparent.
   only available actions, and put essential actions first. Preserve semantic color overrides,
   such as warnings or item usability, without restyling the entire window.
 
+### Browsing entries with details
+
+Use the [detail list](ui-components.md#interactive-components) when a short selection-menu
+description is not enough. Keep the detail title visible while the body scrolls independently.
+Distinguish a selected entry from an applied state such as the currently tracked mission.
+Use Enter only for an available action and Escape to leave without applying another action.
+For peer categories, use shared tab navigation and restore selection by stable entry ID. Keep
+Left and Right available for value adjustment when a screen edits settings.
+
 ### Settings and value selection
 
 Use the [settings list](ui-components.md#interactive-components) for screens that edit a collection

@@ -13,7 +13,8 @@ or load a world, and edits are discarded when you leave a demonstration.
 
 The gallery exercises selection menus (paging, filtering, categories, and secondary columns),
 every settings-list control, modal dialogs, single-line and multiline editors, scrolling
-text, and presentation primitives. **Layout stress** collects narrow layouts, wide characters,
+text, and presentation primitives. **List with details** includes long labels and details,
+unavailable entries, a long list, and an empty tab. **Layout stress** collects narrow layouts, wide characters,
 long labels and descriptions, wrapped hints, and empty or unavailable entries. For a truly
 empty list, `uilist::query()` returns `UILIST_ERROR` before opening a window; the demonstration
 reports that result. To inspect an open menu with no matches, enter an unmatched filter in
@@ -30,16 +31,17 @@ Use the existing demonstrations with a fresh harness profile on a conventional U
 use a mouse, Page Up/Down, Home/End, function keys, Insert, forward Delete, or the number pad for
 the compact pass.
 
-| Demonstration                              | Verify                                                                                    |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| Long selection menu                        | Arrow through rows, page in both directions, and jump to both ends.                       |
-| Searchable selection menu                  | Open, edit, and clear the filter; confirm selection and verify entry hotkeys still work.  |
-| Categorized selection menu                 | Switch categories and select without using an entry hotkey.                               |
-| All settings controls / Long settings list | Navigate, edit each control type, and scroll a long description without moving selection. |
-| Grouped settings                           | Expand and collapse a group; enter and leave a nested editor.                             |
-| Modal dialogs                              | Confirm and cancel; verify focus returns to the caller.                                   |
-| Single-line and multiline editors          | Type punctuation, move the caret, delete, confirm, and cancel.                            |
-| Scrollable text                            | Scroll with arrows and exercise the compact page shortcuts.                               |
+| Demonstration                              | Verify                                                                                       |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Long selection menu                        | Arrow through rows, page in both directions, and jump to both ends.                          |
+| Searchable selection menu                  | Open, edit, and clear the filter; confirm selection and verify entry hotkeys still work.     |
+| Categorized selection menu                 | Switch categories and select without using an entry hotkey.                                  |
+| All settings controls / Long settings list | Navigate, edit each control type, and scroll a long description without moving selection.    |
+| Grouped settings                           | Expand and collapse a group; enter and leave a nested editor.                                |
+| Modal dialogs                              | Confirm and cancel; verify focus returns to the caller.                                      |
+| List with details                          | Scroll the details, page the list, and switch tabs; check that returning restores selection. |
+| Single-line and multiline editors          | Type punctuation, move the caret, delete, confirm, and cancel.                               |
+| Scrollable text                            | Scroll with arrows and exercise the compact page shortcuts.                                  |
 
 Verify that hints show the configured bindings, including after rebinding. Test extended
 alternatives separately. The [browser testing workflow](../../.agents/skills/browser-testing/SKILL.md)
@@ -54,21 +56,11 @@ document how to reproduce them rather than working around them in the gallery.
 
 ### Known component limitations
 
-- In **Selection menu with secondary columns**, page to a long replacement-components label.
-  Its ellipsis can extend past the quantity. The primary label should truncate before the
-  secondary column starts.
-- At the default minimum canvas of 640 × 384, open **Layout stress > Long title, wide text and
-  wrapped hints**. The description and hints leave room for only one list row, and the
-  description ends in an ellipsis with no way to scroll it independently. Compare
-  **Long labels, values and descriptions**, which exposes the settings list's separate
-  description scrolling with `[` and `]`.
-- In **Layout stress > All entries unavailable**, arrow keys can highlight disabled rows.
-  Enter and direct hotkeys do not activate them, but the highlight makes them look selectable.
-- At the minimum canvas size, open **Modal dialogs > Long message**. The last line is legible
-  but draws over the bottom border instead of staying inside the frame.
-
 Outside the gallery, some legacy debug pickers with custom input contexts still have extended-only fast paging,
 although their rows remain reachable with ordinary navigation.
+
+In custom selection menus, a conflicting action or entry hotkey takes precedence over the
+default text-scroll binding. Provide a local alternative if the menu has substantial descriptions.
 
 ## Foundational infrastructure
 
@@ -113,6 +105,20 @@ resize. Do not introduce a theme engine, decorative controls, or mouse-dependent
 | [`string_editor_window`](../../src/string_editor_window.h) | Longer, multiline text editing.                                                  | The caller provides the window and owns the edited text.                                                                      |
 | [`scrolling_text_view`](../../src/output.h)                | Read-only text that needs independent scrolling.                                 | The caller provides the window and input handling.                                                                            |
 | [`settings_list`](../../src/ui/settings_list.h)            | Editing several settings alongside related actions and read-only information.    | A single vertical list with optional one-level categories. The caller owns values, validation, dependencies, and persistence. |
+| [`detail_list`](../../src/ui/detail_list.h)                | Browsing entries with substantial read-only details.                             | The caller provides stable entry IDs, formatted details, and any contextual actions.                                          |
+| [`tab_navigation`](../../src/ui/tab_navigation.h)          | Switching between peer content categories.                                       | Owns tab order and active tab, not tab contents or list selection.                                                            |
+
+Use a detail list for a two-panel browser. Up and Down move the selected row; `[` and `]` scroll
+the details without moving selection. Entries can be inspectable without supporting activation.
+With tabs, Tab and Shift+Tab switch categories, and the component restores each category's last
+selection by entry ID. Left and Right are optional tab shortcuts, not a requirement for other
+tabbed screens. Supply neutral empty-state text per category and show contextual actions only
+where they apply.
+
+The [mission interface](../../src/mission_ui.cpp) is the first production example. An asterisk
+marks the tracked mission independently of the highlight. Enter tracks the selected active
+mission and closes the list. Browsing, changing tabs, and leaving with Escape do not change
+tracking.
 
 For a settings list, add typed rows with accessors to the caller's draft, then select the
 appropriate initial row. Associate child rows with a category row ID; they are hidden and
@@ -145,6 +151,8 @@ commands. Hints wrap independently and use the menu's existing input context. Th
 register actions or change how actions dispatch. Pass an availability predicate if a shortcut
 only applies to some choices. `footer_text` remains available for legacy fixed descriptions;
 it replaces entry descriptions, not the action-hint region.
+Descriptions that exceed the visible region scroll separately with `[` and `]` where those
+bindings don't conflict with a contextual action or entry hotkey.
 
 The standard `UILIST` context uses Up and Down for rows, `/` for the filter, `<` and `>` for
 paging, and `{` and `}` for first and last. Categorized lists can use Left and Right to switch
