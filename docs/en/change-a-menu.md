@@ -7,7 +7,8 @@ application interaction patterns.
 This guide defines the interaction and implementation standards for new interfaces and substantive
 changes to existing interfaces. Reuse established components and conventions. Do not redesign
 unrelated interfaces merely to bring them into alignment with this guide.
-Start with the [UI component inventory](ui-components.md) when choosing an implementation.
+Follow the [UI development workflow](../../.agents/skills/ui-development/SKILL.md) and consult
+the [UI component inventory](ui-components.md) when choosing an implementation.
 
 ## Interaction requirements
 
