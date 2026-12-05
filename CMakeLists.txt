@@ -71,7 +71,7 @@ if (CCACHE_FOUND AND CATA_CCACHE)
     set(CMAKE_CXX_COMPILER_LAUNCHER ${CATA_CCACHE_CMD})
 endif ()
 
-option(CATA_DEVELOPMENT_BUILD "Allow build-performance experiments on game and test targets" OFF)
+option(CATA_DEVELOPMENT_BUILD "Enable development tools and build-performance experiments" OFF)
 option(CATA_USE_PCH "Enable precompiled headers for game compilation" OFF)
 set(CATA_DEV_CXX_OPT "" CACHE STRING "Development C++ optimization override (0, 1 or 2)")
 set(CATA_DEV_WASM_LINK_OPT "1" CACHE STRING "Development Wasm link optimization (0 or 1)")

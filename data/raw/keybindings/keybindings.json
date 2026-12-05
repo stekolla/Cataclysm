@@ -55,6 +55,48 @@
   },
   {
     "type": "keybinding",
+    "id": "DEBUG_UI_COMPONENT_GALLERY",
+    "category": "MAIN_MENU",
+    "name": "Open UI Component Gallery",
+    "bindings": [ { "input_method": "keyboard", "key": "CTRL+G" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "QUIT",
+    "category": "UI_COMPONENT_GALLERY",
+    "name": "Back",
+    "bindings": [ { "input_method": "keyboard", "key": "ESC" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "UI_COMPONENT_GALLERY",
+    "name": "Go to first entry",
+    "bindings": [ { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "UI_COMPONENT_GALLERY",
+    "name": "Go to last entry",
+    "bindings": [ { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SCROLL_UP",
+    "category": "UI_COMPONENT_GALLERY",
+    "name": "Scroll description up",
+    "bindings": [ { "input_method": "keyboard", "key": "[" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SCROLL_DOWN",
+    "category": "UI_COMPONENT_GALLERY",
+    "name": "Scroll description down",
+    "bindings": [ { "input_method": "keyboard", "key": "]" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "UP",
     "category": "SPELL_SELECT",
     "name": "Select previous spell",

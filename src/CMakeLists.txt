@@ -7,6 +7,12 @@ list(FILTER CATACLYSM_SOURCES EXCLUDE REGEX "/src/(lua|sol|third-party)/")
 
 list(REMOVE_ITEM CATACLYSM_SOURCES ${MAIN_CPP} ${MESSAGES_CPP})
 
+if (CATA_DEVELOPMENT_BUILD)
+    set_property(SOURCE main_menu.cpp APPEND PROPERTY COMPILE_DEFINITIONS CATA_DEVELOPMENT_BUILD)
+else ()
+    list(REMOVE_ITEM CATACLYSM_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/ui/component_gallery.cpp)
+endif ()
+
 # Lua binding translation units are template-heavy and primarily run at startup;
 # compile them with no optimization to reduce build times.
 file(GLOB CATALUA_BINDINGS_SOURCES CONFIGURE_DEPENDS

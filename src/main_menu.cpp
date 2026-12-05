@@ -39,6 +39,9 @@
 #include "translations.h"
 #include "ui.h"
 #include "ui/action_hints.h"
+#if defined(CATA_DEVELOPMENT_BUILD)
+#    include "ui/component_gallery.h"
+#endif
 #include "ui_manager.h"
 #include "wcwidth.h"
 #include "worldfactory.h"
@@ -455,6 +458,9 @@ bool main_menu::opening_screen() {
     ctxt.register_action("PAGE_DOWN");
     ctxt.register_action("CONFIRM");
     ctxt.register_action("QUIT");
+#if defined(CATA_DEVELOPMENT_BUILD)
+    ctxt.register_action("DEBUG_UI_COMPONENT_GALLERY");
+#endif
 
     // for the menu shortcuts
     ctxt.register_action("ANY_INPUT");
@@ -480,6 +486,12 @@ bool main_menu::opening_screen() {
     while (!start) {
         ui_manager::redraw();
         std::string action = ctxt.handle_input();
+#if defined(CATA_DEVELOPMENT_BUILD)
+        if (action == "DEBUG_UI_COMPONENT_GALLERY") {
+            show_ui_component_gallery();
+            continue;
+        }
+#endif
         input_event sInput = ctxt.get_raw_input();
 
         // check automatic menu shortcuts

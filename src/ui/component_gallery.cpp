@@ -1,0 +1,636 @@
+#include "ui/component_gallery.h"
+
+#include "color.h"
+#include "cursesdef.h"
+#include "debug.h"
+#include "input.h"
+#include "output.h"
+#include "point.h"
+#include "popup.h"
+#include "string_editor_window.h"
+#include "string_formatter.h"
+#include "string_input_popup.h"
+#include "translations.h"
+#include "ui.h"
+#include "ui/action_hints.h"
+#include "ui/menu_style.h"
+#include "ui/settings_list.h"
+#include "ui_manager.h"
+
+#include <algorithm>
+#include <array>
+#include <charconv>
+#include <cmath>
+#include <initializer_list>
+#include <locale>
+#include <optional>
+#include <sstream>
+#include <string>
+#include <system_error>
+#include <utility>
+#include <vector>
+
+namespace {
+constexpr auto gallery_context = "UI_COMPONENT_GALLERY";
+
+using demonstration = std::pair<translation, void (*)()>;
+
+void browse_demonstrations(const std::string& title, std::initializer_list<demonstration> demos) {
+    uilist menu;
+    menu.title = title;
+    menu.filtering = false;
+    menu.set_action_hints({{"CONFIRM", to_translation("Open")}, {"QUIT", to_translation("Back")}});
+    for (const auto& [label, run] : demos) { menu.addentry(label.translated()); }
+    while (true) {
+        menu.query();
+        if (menu.ret == UILIST_CANCEL) { return; }
+        if (menu.ret < 0 || static_cast<std::size_t>(menu.ret) >= demos.size()) {
+            debugmsg("UI component gallery returned an invalid selection: %d", menu.ret);
+            return;
+        }
+        (demos.begin() + menu.ret)->second();
+    }
+}
+
+void show_selection(uilist& menu) {
+    const auto ui = menu.create_or_get_ui_adaptor();
+    menu.query();
+    if (menu.ret >= 0) {
+        popup(_("Selected: %s"), menu.entries[menu.ret].txt);
+    } else if (menu.ret != UILIST_CANCEL) {
+        debugmsg("Gallery selection demo returned %d", menu.ret);
+    }
+}
+
+void basic_selection() {
+    uilist menu;
+    menu.title = _("Basic selection menu");
+    menu.filtering = false;
+    menu.desc_enabled = true;
+    menu.addentry_desc(0, true, 'a', _("First action"), _("Choose the first sample."));
+    menu.addentry_desc(1, true, 'b', _("Second action"), _("Choose the second sample."));
+    menu.addentry_desc(2, true, 0, _("Third action"), _("Select this without a direct key."));
+    menu.addentry_desc(3, false, 0, _("Unavailable action"), _("This action cannot run."));
+    menu.set_action_hints(
+        {{"CONFIRM", to_translation("Select")}, {"QUIT", to_translation("Back")}});
+    show_selection(menu);
+}
+
+void long_selection() {
+    uilist menu;
+    menu.title = _("Long selection menu");
+    menu.input_category = gallery_context;
+    menu.filtering = false;
+    for (int i = 0; i < 100; ++i) { menu.addentry(i, true, 0, _("Sample entry %03d"), i + 1); }
+    menu.set_action_hints(
+        {{"QUIT", to_translation("Back")},
+         {"PAGE_UP", to_translation("Page up")},
+         {"PAGE_DOWN", to_translation("Page down")},
+         {"HOME", to_translation("First")},
+         {"END", to_translation("Last")}});
+    show_selection(menu);
+}
+
+void searchable_selection() {
+    uilist menu;
+    menu.title = _("Searchable selection menu");
+    for (const auto& label :
+         {to_translation("Apples"), to_translation("Batteries"), to_translation("Blankets"),
+          to_translation("Books"), to_translation("Canteens"), to_translation("Flashlights"),
+          to_translation("Medical supplies"), to_translation("Tools")}) {
+        menu.addentry(label.translated());
+    }
+    menu.set_action_hints({{"FILTER", to_translation("Filter")}, {"QUIT", to_translation("Back")}});
+    show_selection(menu);
+}
+
+void categorized_selection() {
+    uilist menu;
+    menu.title = _("Categorized selection menu");
+    menu.addentry(_("Canteens"));
+    menu.addentry(_("Flashlights"));
+    menu.addentry(_("Batteries"));
+    menu.addentry(_("Blankets"));
+    menu.addentry(_("Medical supplies"));
+    menu.set_categories(
+        {_("All"), _("Travel"), _("Emergency and household supplies")},
+        [](const uilist_entry& entry, std::size_t category) {
+            return category == 0 || (category == 1 ? entry.retval < 3 : entry.retval >= 1);
+        });
+    menu.set_action_hints(
+        {{"LEFT", to_translation("Previous category")},
+         {"RIGHT", to_translation("Next category")},
+         {"FILTER", to_translation("Filter")},
+         {"QUIT", to_translation("Back")}});
+    show_selection(menu);
+}
+
+void secondary_columns() {
+    uilist menu;
+    menu.title = _("Sample stock");
+    menu.text = _("The secondary column shows the quantity.");
+    menu.filtering = false;
+    menu.w_width_setup = 48;
+    menu.w_height_setup = 14;
+    const std::array labels =
+        {_("Batteries"), _("Medical supplies"), _("Tools"),
+         _("Replacement components for equipment and household supplies")};
+    for (int i = 0; i < 40; ++i) {
+        menu.addentry_col(
+            i, true, 0, string_format(_("%s (bin %02d)"), labels[i % labels.size()], i + 1),
+            string_format("%4d", (i + 1) * 12));
+    }
+    show_selection(menu);
+}
+
+auto long_description() -> std::string {
+    return _(
+        "This sample description is deliberately longer than the visible description area. "
+        "It explains the setting in several sentences so you can verify that scrolling the "
+        "description does not move the selection or shift the list. Look for the last "
+        "sentence before moving to the next row.\n\n"
+        "Use the separate description controls to scroll in both directions. "
+        "A viewport resize should rewrap the text at the new width.\n\n"
+        "End of the sample description.");
+}
+
+auto toggle(bool& value) -> settings_list::boolean {
+    return {[&value] { return value; }, [&value](bool next) { value = next; }};
+}
+
+auto integer(int& value, int minimum, int maximum) -> settings_list::numeric {
+    return {[&value] { return value; }, [&value](int next) { value = next; }, minimum, maximum};
+}
+
+auto editable_text(std::string& value, int limit = 256) -> settings_list::text {
+    return {[&value] { return value; }, [&value](const std::string& next) { value = next; }, limit};
+}
+
+auto decimal(int& hundredths, int minimum, int maximum, int step, bool percent = false)
+    -> settings_list::numeric_editor {
+    const auto edit_value = [&hundredths] { return string_format("%.2f", hundredths / 100.0); };
+    return {
+        [edit_value, percent] {
+            return percent ? string_format(_("%s%%"), edit_value()) : edit_value();
+        },
+        [&hundredths, minimum, maximum, step](int direction) {
+            hundredths = std::clamp(hundredths + direction * step, minimum, maximum);
+        },
+        edit_value,
+        [&hundredths, minimum, maximum](const std::string& text) -> std::optional<std::string> {
+            std::istringstream input(text);
+            input.imbue(std::locale::classic());
+            double value = 0.0;
+            if (!(input >> std::noskipws >> value) || !input.eof() || !std::isfinite(value)) {
+                return _("Enter a decimal number using a period.");
+            }
+            if (value < minimum / 100.0 || value > maximum / 100.0) {
+                return string_format(
+                    _("Enter a value from %.2f to %.2f."), minimum / 100.0, maximum / 100.0);
+            }
+            hundredths = static_cast<int>(std::lround(value * 100));
+            return std::nullopt;
+        }};
+}
+
+void all_settings() {
+    struct sample_settings {
+        bool enabled = true;
+        int difficulty = 1;
+        int quantity = 10;
+        int multiplier = 125;
+        std::string name = _("Sample text");
+    };
+    sample_settings values;
+    const std::array difficulty = {_("Easy"), _("Normal"), _("Hard")};
+    settings_list menu(_("All settings controls"), gallery_context);
+    menu.add_row({_("General settings"), settings_list::heading{}});
+    menu.select(menu.add_row({_("Enabled"), toggle(values.enabled)}));
+    menu.add_row(
+        {_("Difficulty"),
+         settings_list::enumeration{
+             [&] { return difficulty[values.difficulty]; },
+             [&](int direction) { values.difficulty = (values.difficulty + direction + 3) % 3; }}});
+    menu.add_row({_("Quantity"), integer(values.quantity, 0, 100)});
+    menu.add_row({_("Name"), editable_text(values.name)});
+    menu.add_row({_("Status"), settings_list::read_only{[] { return _("Ready"); }}});
+    menu.add_row({{}, settings_list::separator{}});
+    const int group = menu.add_row({_("Advanced controls"), settings_list::category{true}});
+    menu.add_row(
+        {.label = _("Multiplier"),
+         .value = decimal(values.multiplier, 50, 300, 5),
+         .parent = group});
+    menu.add_row({_("Reset sample values"), settings_list::action{[&] { values = {}; }}});
+    menu.run();
+}
+
+void grouped_settings() {
+    bool enabled = true;
+    int quantity = 10;
+    std::string name = _("Sample");
+    std::array<int, 15> extra{};
+    settings_list menu(_("Grouped settings"), gallery_context, {.max_rows = 9});
+    const int general = menu.add_row(
+        {_("General"), settings_list::category{true},
+         [] { return _("Common settings, initially expanded."); }});
+    menu.add_row({.label = _("Enabled"), .value = toggle(enabled), .parent = general});
+    menu.add_row(
+        {.label = _("Quantity"),
+         .value = integer(quantity, 0, 100),
+         .description = [] { return _("Number of samples in the general group."); },
+         .parent = general});
+    menu.add_row({.label = _("Name"), .value = editable_text(name), .parent = general});
+    const int advanced = menu.add_row({_("Advanced"), settings_list::category{}});
+    menu.add_row(
+        {.label = _("Status"),
+         .value = settings_list::read_only{[] { return _("Ready"); }},
+         .parent = advanced});
+    const int additional = menu.add_row(
+        {_("Additional settings"), settings_list::category{},
+         [] { return _("Expand this group to reveal enough rows to scroll."); }});
+    for (std::size_t i = 0; i < extra.size(); ++i) {
+        menu.add_row(
+            {.label = string_format(_("Extra quantity %02d"), i + 1),
+             .value = integer(extra[i], 0, 100),
+             .parent = additional});
+    }
+    menu.select(general);
+    menu.run();
+}
+
+void disabled_settings() {
+    bool advanced = false;
+    int multiplier = 125;
+    settings_list menu(_("Disabled and dependent settings"), gallery_context);
+    menu.select(menu.add_row(
+        {_("Enable advanced mode"), toggle(advanced),
+         [] { return _("Toggle this to make the multiplier editable immediately."); }}));
+    menu.add_row(
+        {.label = _("Advanced multiplier"),
+         .value = decimal(multiplier, 50, 300, 5),
+         .description =
+             [&] {
+                 return advanced ? _("Adjust this value in steps of 0.05.")
+                                 : _("Enable advanced mode to edit this value.");
+             },
+         .enabled = [&] { return advanced; },
+         .inspect_when_disabled = true});
+    menu.add_row(
+        {.label = _("Unavailable action"),
+         .value = settings_list::action{[] { debugmsg("Disabled gallery action ran"); }},
+         .enabled = [] { return false; }});
+    menu.add_row({_("Current status"), settings_list::read_only{[] { return _("Ready"); }}});
+    menu.run();
+}
+
+void numeric_settings() {
+    int quantity = 10;
+    int adjustment = -2;
+    int multiplier = 125;
+    int percentage = 7250;
+    int increment = 5;
+    settings_list menu(_("Numeric settings"), gallery_context);
+    menu.select(menu.add_row(
+        {_("Quantity"), integer(quantity, 0, 100),
+         [] { return _("Whole number from 0 to 100."); }}));
+    menu.add_row(
+        {_("Signed adjustment"), integer(adjustment, -10, 10),
+         [] { return _("Whole number from -10 to 10."); }});
+    menu.add_row(
+        {_("Multiplier"), decimal(multiplier, 50, 300, 5),
+         [] { return _("Decimal from 0.50 to 3.00."); }});
+    menu.add_row(
+        {_("Percentage"), decimal(percentage, 0, 10000, 100, true),
+         [] { return _("Enter the number without the percent sign."); }});
+    menu.add_row(
+        {_("Increment"), decimal(increment, 0, 100, 5),
+         [] { return _("Left and Right adjust by 0.05."); }});
+    menu.run();
+}
+
+void long_settings() {
+    std::array<int, 48> quantities{};
+    settings_list menu(_("Long settings list"), gallery_context);
+    int group = -1;
+    for (std::size_t i = 0; i < quantities.size(); ++i) {
+        if (i > 0 && i % 12 == 0) {
+            group = menu.add_row(
+                {string_format(_("Group %d"), i / 12), settings_list::category{true}});
+        }
+        const auto label = string_format(_("Sample setting %02d"), i + 1);
+        const auto parent = group < 0 ? std::nullopt : std::optional<int>(group);
+        if (i % 3 == 2) {
+            menu.add_row(
+                {.label = label,
+                 .value = settings_list::read_only{[] { return _("Ready"); }},
+                 .parent = parent});
+        } else {
+            menu.add_row(
+                {.label = label,
+                 .value = integer(quantities[i], 0, 100),
+                 .description = long_description,
+                 .parent = parent});
+        }
+    }
+    menu.run();
+}
+
+void information_popup() {
+    popup(_("This is an informational message. No settings have changed."));
+}
+
+auto confirm_sample(const std::string& message) -> std::string {
+    return query_popup()
+        .context("YESNOQUIT")
+        .message("%s", message)
+        .option("YES")
+        .option("NO")
+        .allow_cancel(true)
+        .cursor(1)
+        .query()
+        .action;
+}
+
+void confirmation_popup() {
+    const auto action = confirm_sample(_("Apply a sample change?"));
+    if (action == "YES" || action == "NO") {
+        popup(action == "YES" ? _("Sample change accepted.") : _("Sample change declined."));
+    }
+}
+
+void multiple_choices() {
+    const auto action =
+        query_popup()
+            .context("YESNOQUIT")
+            .message("%s", _("Use the sample value, keep the current value, or cancel?"))
+            .option("YES")
+            .option("NO")
+            .option("QUIT")
+            .allow_cancel(true)
+            .cursor(2)
+            .query()
+            .action;
+    if (action == "YES" || action == "NO") {
+        popup(action == "YES" ? _("Using the sample value.") : _("Keeping the current value."));
+    }
+}
+
+void warning_popup() {
+    query_popup()
+        .message("%s", _("Warning: this is a sample message. Nothing will be deleted."))
+        .default_color(c_light_red)
+        .allow_anykey(true)
+        .query();
+}
+
+auto sample_paragraphs(int count) -> std::string {
+    std::string text;
+    for (int i = 1; i <= count; ++i) {
+        if (i > 1) { text += "\n\n"; }
+        text += string_format(
+            _("Paragraph %02d. This sample contains enough words to wrap at "
+              "different widths. Use the numbered paragraphs to check which "
+              "part of the text is visible."),
+            i);
+    }
+    return text;
+}
+
+void long_popup() { popup("%s", sample_paragraphs(8)); }
+
+void nested_confirmation() {
+    while (confirm_sample(_("Open a second confirmation?")) == "YES") {
+        const auto action = confirm_sample(
+            _("Confirm the sample change? Escape returns to the first prompt."));
+        if (action == "YES") {
+            popup(_("Sample change accepted. No game data changed."));
+            return;
+        }
+        if (action != "NO" && action != "QUIT") {
+            debugmsg("Unexpected result from nested gallery confirmation: %s", action);
+            return;
+        }
+    }
+}
+
+void modal_dialogs() {
+    browse_demonstrations(
+        _("Modal dialogs"),
+        {
+            {to_translation("Information message"), information_popup},
+            {to_translation("Confirmation"), confirmation_popup},
+            {to_translation("Multiple choices"), multiple_choices},
+            {to_translation("Warning"), warning_popup},
+            {to_translation("Long message"), long_popup},
+            {to_translation("Nested confirmation"), nested_confirmation},
+        });
+}
+
+void single_line_editor() {
+    string_input_popup editor;
+    editor.title(_("Single-line editor"))
+        .width(36)
+        .max_length(256)
+        .text(_("This existing value is longer than the field. Edit it or clear it entirely."));
+    const auto& value = editor.query_string();
+    if (editor.confirmed()) {
+        popup(value.empty() ? _("Confirmed an empty value.")
+                            : string_format(_("Confirmed: %s"), value));
+    }
+}
+
+void numeric_editor() {
+    string_input_popup editor;
+    editor.title(_("Signed whole number")).width(16).max_length(11).only_digits(true).text("-12");
+    const auto& text = editor.query_string();
+    if (editor.confirmed()) {
+        int value = 0;
+        const auto end = text.data() + text.size();
+        const auto result = std::from_chars(text.data(), end, value);
+        if (result.ec != std::errc{} || result.ptr != end) {
+            popup(_("Enter a valid whole number."));
+        } else {
+            popup(_("Confirmed: %d"), value);
+        }
+    }
+}
+
+void multiline_editor() {
+    string_editor_window
+        editor([] { return new_centered_win(std::min(16, TERMY - 2), std::min(72, TERMX - 2)); },
+               sample_paragraphs(16), {.show_line_numbers = true});
+    const auto [confirmed, text] = editor.query_string();
+    if (confirmed) { popup(_("Confirmed %d lines."), 1 + std::ranges::count(text, '\n')); }
+}
+
+void scrolling_text() {
+    catacurses::window frame;
+    catacurses::window body;
+    scrolling_text_view view(body);
+    const auto sample = sample_paragraphs(36);
+    input_context context(gallery_context);
+    for (const auto* action : {"UP", "DOWN", "PAGE_UP", "PAGE_DOWN", "QUIT"}) {
+        context.register_action(action);
+    }
+    ui_adaptor ui;
+    ui.on_screen_resize([&](ui_adaptor& adaptor) {
+        frame = new_centered_win(TERMY - 2, std::min(76, TERMX - 2));
+        body = catacurses::newwin(
+            getmaxy(frame) - 4, getmaxx(frame) - 2, point(getbegx(frame), getbegy(frame) + 1));
+        view.set_text(sample);
+        adaptor.position_from_window(frame);
+    });
+    ui.on_redraw([&](const ui_adaptor&) {
+        werase(frame);
+        menu_style::draw_frame(frame, _("Scrollable text"), BORDER_COLOR, menu_style::text());
+        const auto lines = format_action_hints(
+            context,
+            {{"QUIT", to_translation("Back")},
+             {"PAGE_UP", to_translation("Page up")},
+             {"PAGE_DOWN", to_translation("Page down")}},
+            getmaxx(frame) - 4);
+        draw_action_hints(frame, point(2, getmaxy(frame) - 3), lines, 2);
+        wnoutrefresh(frame);
+        view.draw(menu_style::text());
+    });
+    ui.mark_resize();
+    while (true) {
+        ui_manager::redraw();
+        const auto action = context.handle_input();
+        if (action == "QUIT") {
+            return;
+        } else if (action == "UP") {
+            view.scroll_up();
+        } else if (action == "DOWN") {
+            view.scroll_down();
+        } else if (action == "PAGE_UP") {
+            view.page_up();
+        } else if (action == "PAGE_DOWN") {
+            view.page_down();
+        }
+    }
+}
+
+void presentation_primitives() {
+    catacurses::window frame;
+    catacurses::window tabs;
+    input_context context(gallery_context);
+    context.register_action("QUIT");
+    ui_adaptor ui;
+    ui.on_screen_resize([&](ui_adaptor& adaptor) {
+        frame = new_centered_win(std::min(20, TERMY - 2), std::min(76, TERMX - 2));
+        tabs = catacurses::
+            newwin(3, getmaxx(frame) - 2, point(getbegx(frame) + 1, getbegy(frame) + 7));
+        adaptor.position_from_window(frame);
+    });
+    ui.on_redraw([&](const ui_adaptor&) {
+        werase(frame);
+        menu_style::
+            draw_frame(frame, _("Presentation primitives"), BORDER_COLOR, menu_style::text());
+        mvwprintz(frame, point(2, 2), menu_style::text(), "%s", _("Left: normal"));
+        center_print(frame, 2, menu_style::selected(), _("Center: selected"));
+        right_print(frame, 2, 2, menu_style::disabled(), _("Right: disabled"));
+        mvwprintz(frame, point(2, 4), c_yellow, "%s", _("Warning"));
+        mvwprintz(frame, point(2, 5), c_light_red, "%s", _("Error"));
+        const auto [bar, color] = get_bar(60, 100, 10);
+        mvwprintz(frame, point(2, 11), color, _("Status: %s"), bar);
+        fold_and_print(
+            frame, point(2, 13), getmaxx(frame) - 4, menu_style::description(),
+            _("This paragraph uses the standard wrapping helper. It illustrates how "
+              "longer explanatory text breaks across character cells inside the "
+              "available width."));
+        const auto hints =
+            format_action_hints(context, {{"QUIT", to_translation("Back")}}, getmaxx(frame) - 4);
+        draw_action_hints(frame, point(2, getmaxy(frame) - 2), hints, 1);
+        wnoutrefresh(frame);
+        werase(tabs);
+        draw_tabs(tabs, std::vector<std::string>{_("Summary"), _("Details"), _("History")}, 0);
+        wnoutrefresh(tabs);
+    });
+    ui.mark_resize();
+    do { ui_manager::redraw(); } while (context.handle_input() != "QUIT");
+}
+
+void stress_settings() {
+    std::string value = _(
+        "An intentionally long setting value with wide characters: 全角文字、漢字、かな、カナ");
+    settings_list menu(_("Layout stress: settings"), gallery_context, {.max_width = 54});
+    menu.select(menu.add_row(
+        {_("A deliberately long setting label that exceeds the label column"), editable_text(value),
+         long_description}));
+    menu.run();
+}
+
+void stress_selection() {
+    uilist menu;
+    menu.title = _("A deliberately long selection menu title that cannot fit in the sample window");
+    menu.w_width_setup = 44;
+    menu.desc_enabled = true;
+    menu.addentry_desc(_("Wide labels: 全角文字、漢字、かな、カナ、全角文字"), long_description());
+    menu.addentry_desc(_("Ordinary sample"), _("A short description for comparison."));
+    menu.set_action_hints(
+        {{"QUIT", to_translation("Back")},
+         {"CONFIRM", to_translation("Select the highlighted sample entry")},
+         {"FILTER", to_translation("Filter the sample entries")},
+         {"PAGE_UP", to_translation("Move up by one page")},
+         {"PAGE_DOWN", to_translation("Move down by one page")},
+         {"HELP_KEYBINDINGS", to_translation("Inspect the current keyboard bindings")}});
+    show_selection(menu);
+}
+
+void empty_selection() {
+    uilist menu;
+    menu.title = _("Empty selection menu");
+    menu.query();
+    if (menu.ret == UILIST_ERROR) {
+        popup(_("The selection menu returned UILIST_ERROR without opening: it has no entries."));
+    } else {
+        popup(_("The empty selection menu returned %d."), menu.ret);
+    }
+}
+
+void unavailable_selection() {
+    uilist menu;
+    menu.title = _("All entries unavailable");
+    menu.filtering = false;
+    menu.addentry(0, false, 'a', _("Unavailable action A"));
+    menu.addentry(1, false, 'b', _("Unavailable action B"));
+    menu.set_action_hints({{"QUIT", to_translation("Back")}});
+    show_selection(menu);
+}
+
+void layout_stress() {
+    browse_demonstrations(
+        _("Layout stress"),
+        {
+            {to_translation("Long labels, values and descriptions"), stress_settings},
+            {to_translation("Long title, wide text and wrapped hints"), stress_selection},
+            {to_translation("Empty list"), empty_selection},
+            {to_translation("All entries unavailable"), unavailable_selection},
+        });
+}
+} // namespace
+
+void show_ui_component_gallery() {
+    browse_demonstrations(
+        _("UI Component Gallery"),
+        {
+            {to_translation("Basic selection menu"), basic_selection},
+            {to_translation("Long selection menu"), long_selection},
+            {to_translation("Searchable selection menu"), searchable_selection},
+            {to_translation("Categorized selection menu"), categorized_selection},
+            {to_translation("Selection menu with secondary columns"), secondary_columns},
+            {to_translation("All settings controls"), all_settings},
+            {to_translation("Grouped settings"), grouped_settings},
+            {to_translation("Disabled and dependent settings"), disabled_settings},
+            {to_translation("Numeric settings"), numeric_settings},
+            {to_translation("Long settings list"), long_settings},
+            {to_translation("Modal dialogs"), modal_dialogs},
+            {to_translation("Single-line editor"), single_line_editor},
+            {to_translation("Numeric editor"), numeric_editor},
+            {to_translation("Multiline editor"), multiline_editor},
+            {to_translation("Scrollable text"), scrolling_text},
+            {to_translation("Presentation primitives"), presentation_primitives},
+            {to_translation("Layout stress"), layout_stress},
+        });
+}

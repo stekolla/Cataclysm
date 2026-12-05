@@ -4,6 +4,51 @@ Use the smallest existing component that fits the interaction. Compose with the 
 character-cell UI and follow the [keyboard and menu standards](change-a-menu.md). The browser
 build uses these same components; do not add a separate browser-native UI.
 
+## Development component gallery
+
+In the development browser build, press `Ctrl+G` at the title screen to open the
+**UI Component Gallery**. This debug shortcut is not shown in Settings or anywhere else on
+the title screen. The gallery is not available in distribution builds. It does not create
+or load a world, and edits are discarded when you leave a demonstration.
+
+The gallery exercises selection menus (paging, filtering, categories, and secondary columns),
+every settings-list control, modal dialogs, single-line and multiline editors, scrolling
+text, and presentation primitives. **Layout stress** collects narrow layouts, wide characters,
+long labels and descriptions, wrapped hints, and empty or unavailable entries. For a truly
+empty list, `uilist::query()` returns `UILIST_ERROR` before opening a window; the demonstration
+reports that result. To inspect an open menu with no matches, enter an unmatched filter in
+**Searchable selection menu**.
+
+Use the [browser harness](../../build-scripts/README.md#interactive-browser-testing) to
+exercise the real controls and inspect screenshots at different canvas sizes. Escape backs
+out of the current screen; the gallery remembers which demonstration you opened. Reopening
+it starts the demonstration with fresh sample values.
+
+When introducing or materially changing a reusable UI component, add or update an appropriate
+gallery demonstration so its appearance and interaction behavior can be evaluated independently
+of gameplay. Individual gameplay screens do not need their own demonstration. Add a function
+and a menu entry in [the gallery implementation](../../src/ui/component_gallery.cpp). use the
+production component, fixed sample data, and local state. Leave limitations visible and
+document how to reproduce them rather than working around them in the gallery.
+
+### Known component limitations
+
+- In **Long selection menu**, press Page Down and then Home or End. Home and End are bound and
+  shown in the hints, but neither moves the selection to the first or last row. Page Up and
+  Page Down do move the selection and keep it visible.
+- In **Selection menu with secondary columns**, page to a long replacement-components label.
+  Its ellipsis can extend past the quantity. The primary label should truncate before the
+  secondary column starts.
+- At the default minimum canvas of 640 × 384, open **Layout stress > Long title, wide text and
+  wrapped hints**. The description and hints leave room for only one list row, and the
+  description ends in an ellipsis with no way to scroll it independently. Compare
+  **Long labels, values and descriptions**, which exposes the settings list's separate
+  description scrolling with `[` and `]`.
+- In **Layout stress > All entries unavailable**, arrow keys can highlight disabled rows.
+  Enter and direct hotkeys do not activate them, but the highlight makes them look selectable.
+- At the minimum canvas size, open **Modal dialogs > Long message**. The last line is legible
+  but draws over the bottom border instead of staying inside the frame.
+
 ## Foundational infrastructure
 
 | Infrastructure                                                                        | Use                                                                 | Limits                                                                                       |

@@ -5,6 +5,12 @@ description: Validate Cataclysm user interfaces, keyboard navigation, dialogue, 
 
 # Interactive Browser Testing
 
+For general-purpose UI components, open the **UI Component Gallery** from the development
+browser build's title screen with `./browser press Control+g`. The
+[gallery](../../../docs/en/ui-components.md#development-component-gallery) uses production
+widgets without needing a world. Use `status` to check actual canvas dimensions after resizing;
+the browser viewport can be smaller than the effective game canvas.
+
 1. Determine whether the existing `wasm-tiles` player and assets contain the changes under test.
    If compilation or asset refresh is needed, follow [build validation](../build-validation/SKILL.md).
    The [browser harness](../../../build-scripts/README.md#interactive-browser-testing) never builds.
