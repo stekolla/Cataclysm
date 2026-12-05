@@ -2,46 +2,44 @@
 
 #include "type_id.h"
 
+#include <map>
 #include <optional>
+#include <set>
+#include <span>
 #include <string>
+#include <vector>
 
+class addiction;
 class Character;
-
-struct points_left {
-    int stat_points = 0;
-    int trait_points = 0;
-    int skill_points = 0;
-
-    enum point_limit : int {
-        FREEFORM = 0,
-        ONE_POOL,
-        MULTI_POOL,
-    };
-    point_limit limit = point_limit::FREEFORM;
-
-    points_left();
-    void init_from_options();
-    // Highest amount of points to spend on stats without points going invalid
-    int stat_points_left() const;
-    int trait_points_left() const;
-    int skill_points_left() const;
-    bool is_freeform();
-    bool is_valid();
-    bool has_spare();
-    std::string to_string();
-};
+class JsonObject;
+class profession;
+class scenario;
 
 namespace newcharacter {
-/** Returns the id of a random starting trait that costs >= 0 points */
-trait_id random_good_trait();
-/** Returns the id of a random starting trait that costs < 0 points */
-trait_id random_bad_trait();
-/**
- * Adds mandatory scenario and profession traits unless character already has them.
- * And if they do, refunds the points.
- */
+struct background;
+using background_id = string_id<background>;
+
+struct creation_selection {
+    std::vector<background_id> experiences;
+    std::set<trait_id> traits;
+};
+
+void load_background(const JsonObject& jo, const std::string& src);
+void reset_backgrounds();
+void check_backgrounds();
+auto starting_skills(const profession& prof, std::span<const background_id> selections)
+    -> std::map<skill_id, int>;
+auto starting_traits(
+    const scenario& scen, const profession& prof, const creation_selection& selection)
+    -> std::set<trait_id>;
+auto starting_addictions(const profession& prof, const creation_selection& selection)
+    -> std::vector<addiction>;
+auto background_compatible(
+    const background_id& id, const scenario& scen, const profession& prof, bool male,
+    const creation_selection& selection) -> bool;
+
+/** Adds mandatory scenario and profession traits unless character already has them. */
 void add_traits(Character& ch);
-void add_traits(Character& ch, points_left& points);
 /**
  * Adds scenario and profession perks
  * Currently the only way to get perks in the basegame
@@ -65,11 +63,4 @@ bool has_same_type_trait(const Character& ch, const trait_id& t);
  * conflict (e.g. a new skin tone replaces the old one), or nothing if there is no such trait.
  */
 auto find_swapped_trait(const Character& ch, const trait_id& t) -> std::optional<trait_id>;
-/**
- * Removes trait @p t (which the character must have) during character creation and gives back
- * the trait points it cost.
- * Also updates the good / bad point totals that are capped by MAX_TRAIT_POINTS.
- */
-auto remove_trait_and_refund(
-    Character& ch, const trait_id& t, points_left& points, int& num_good, int& num_bad) -> void;
 } // namespace newcharacter

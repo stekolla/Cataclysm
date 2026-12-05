@@ -4,7 +4,6 @@
 #include "item.h"
 #include "item_contents.h"
 #include "itype.h"
-#include "json.h"
 #include "mutation.h"
 #include "newcharacter.h"
 #include "pldata.h"
@@ -15,19 +14,28 @@
 #include "string_id.h"
 #include "type_id.h"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <list>
 #include <memory>
 #include <optional>
 #include <set>
-#include <sstream>
 #include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
-auto reset_scenario(avatar& u, const scenario* scen) -> void;
+#if defined(__EMSCRIPTEN__)
+#    include "cached_options.h"
+#    include "cata_utility.h"
+#    include "catacharset.h"
+#    include "input.h"
+#    include "options.h"
+#    include "output.h"
+
+#    include <SDL3/SDL.h>
+#endif
 
 static auto operator<<(std::ostream& s, const std::vector<trait_id>& v) -> std::ostream& {
     for (const auto& e : v) { s << e.c_str() << " "; }
@@ -81,23 +89,6 @@ static auto get_sanitized_player() -> avatar {
     return ret;
 }
 
-static auto load_scenario_whitelist(const std::string& scenario_id) -> void {
-    const auto json =
-        std::string(R"({ "subtype": "whitelist", "scenarios": [ ")") + scenario_id + R"(" ] })";
-    auto stream = std::istringstream(json);
-    auto jsin = JsonIn(stream);
-    auto jo = jsin.get_object();
-    scen_blacklist::load_scen_blacklist(jo, "test");
-    scenario::check_definitions();
-}
-
-struct scoped_scenario_blacklist_reset {
-    ~scoped_scenario_blacklist_reset() {
-        reset_scenarios_blacklist();
-        scenario::check_definitions();
-    }
-};
-
 struct failure {
     string_id<profession> prof;
     std::vector<trait_id> mut;
@@ -139,101 +130,138 @@ TEST_CASE("skin_tone_is_mandatory_with_default", "[new_character][traits]") {
     CHECK(ch.has_trait(skin_lighter));
 }
 
-// Regression test for #9368: picking a new skin tone removed Albino without refunding its trait
-// points, so switching back and forth between Albino and another skin tone gave free points.
-TEST_CASE("swapping_skin_tone_refunds_albino_trait_points", "[new_character][traits]") {
-    clear_all_state();
+/// The same skill resolver feeds the review and the playable avatar; overlap must not stack.
+TEST_CASE("starting_skills_use_the_highest_grant", "[data][new_character]") {
+    const auto mechanic = profession_id("mechanic");
+    const auto mechanics = skill_id("mechanics");
+    const auto driving = skill_id("driving");
+    const std::array experience{
+        newcharacter::background_id("amateur_mechanic"),
+        newcharacter::background_id("electronics_hobbyist")};
+    REQUIRE(mechanic.is_valid());
+    CHECK(newcharacter::starting_skills(*mechanic, {}).at(mechanics) == 3);
+    const auto civilian = newcharacter::starting_skills(*profession::generic(), experience);
+    CHECK(civilian.at(mechanics) == 3);
+    CHECK(civilian.at(driving) == 2);
+    CHECK(newcharacter::starting_skills(*mechanic, experience).at(mechanics) == 3);
+    CHECK(
+        newcharacter::starting_skills(*mechanic, std::span(experience).last(1)).at(mechanics) == 3);
+}
 
-    const auto albino = trait_id("ALBINO");
-    const auto skin_lighter = trait_id("SKIN_LIGHTER");
-    REQUIRE(albino->points < 0);
-    REQUIRE(skin_lighter->points == 0);
+/// Removing one source preserves a trait until its final grant is removed.
+TEST_CASE("starting_trait_grants_preserve_shared_ownership", "[data][new_character]") {
+    const auto& scen = *scenario::generic();
+    const auto& prof = *profession::generic();
+    const auto outdoorsman = trait_id("OUTDOORSMAN");
+    auto chosen = newcharacter::creation_selection{
+        {newcharacter::background_id("outdoor_enthusiast"),
+         newcharacter::background_id("bushcrafter")},
+        {}};
+    REQUIRE(newcharacter::starting_traits(scen, prof, chosen).contains(outdoorsman));
+    chosen.experiences.erase(chosen.experiences.begin());
+    CHECK(newcharacter::starting_traits(scen, prof, chosen).contains(outdoorsman));
+    chosen.experiences.clear();
+    CHECK_FALSE(newcharacter::starting_traits(scen, prof, chosen).contains(outdoorsman));
+}
 
-    auto ch = get_sanitized_player();
-    ch.clear_mutations();
-    ch.toggle_trait(skin_lighter);
+/// A background cannot circumvent a scenario trait ban or another background's exclusions.
+TEST_CASE("starting_backgrounds_respect_trait_and_background_conflicts", "[data][new_character]") {
+    const auto& evacuee = *scenario::generic();
+    const auto& lab_patient = *string_id<scenario>("lab_chal");
+    const auto& prof = *profession::generic();
+    const auto permit = newcharacter::background_id("concealed_carry");
+    CHECK(newcharacter::background_compatible(permit, evacuee, prof, true, {}));
+    CHECK_FALSE(newcharacter::background_compatible(permit, lab_patient, prof, true, {}));
 
-    auto points = points_left();
-    const auto start_points = points.trait_points;
-    auto num_good = 0;
-    auto num_bad = 0;
+    const auto self_defense = newcharacter::background_id("self_defense_training");
+    const auto shaolin = newcharacter::background_id("shaolin_training");
+    CHECK(newcharacter::background_compatible(self_defense, evacuee, prof, true, {}));
+    CHECK_FALSE(newcharacter::background_compatible(
+        self_defense, evacuee, prof, true, newcharacter::creation_selection{{shaolin}, {}}));
+}
 
-    // Same steps as picking a trait on the traits tab: swap out the conflicting skin tone, then
-    // add the new trait and pay its cost.
-    const auto pick = [&](const trait_id& new_trait, const trait_id& expected_old) {
-        const auto old_trait = newcharacter::find_swapped_trait(ch, new_trait);
-        REQUIRE(old_trait);
-        CHECK(*old_trait == expected_old);
-        newcharacter::remove_trait_and_refund(ch, *old_trait, points, num_good, num_bad);
-        ch.toggle_trait(new_trait);
-        points.trait_points -= new_trait->points;
-        if (new_trait->points > 0) {
-            num_good += new_trait->points;
-        } else {
-            num_bad += new_trait->points;
+/// A dependency supplied by both an occupation and a background is applied once.
+TEST_CASE("starting_addictions_are_not_duplicated", "[data][new_character]") {
+    const auto& detective = *profession_id("detective");
+    const auto chosen =
+        newcharacter::creation_selection{{newcharacter::background_id("nicotine_dependence")}, {}};
+    const auto addictions = newcharacter::starting_addictions(detective, chosen);
+    REQUIRE(addictions.size() == 1);
+    CHECK(addictions.front().type == add_type::CIG);
+    CHECK(addictions.front().intensity == 10);
+}
+
+/// General scenario filtering leaves explicitly authored challenge roles intact.
+TEST_CASE(
+    "scenario_professions_keep_specialized_roles_out_of_general_starts", "[data][new_character]") {
+    const auto general = string_id<scenario>("evacuee")->permitted_professions();
+    const auto feral = string_id<scenario>("player_feral")->permitted_professions();
+    const auto character = profession_id("prof_feral_unemployed");
+    CHECK(std::ranges::contains(general, profession_id("elite_specops")));
+    CHECK_FALSE(std::ranges::contains(general, character));
+    CHECK(std::ranges::contains(feral, character));
+    CHECK_FALSE(std::ranges::contains(feral, profession::generic()));
+    for (const auto& scen : scenario::get_all()) {
+        CAPTURE(scen.ident());
+        const auto professions = scen.permitted_professions();
+        CHECK_FALSE(professions.empty());
+        CHECK_FALSE(scen.creation_category().empty());
+        for (const auto& id : professions) {
+            REQUIRE(id.is_valid());
+            CHECK_FALSE(id->creation_category().empty());
+        }
+    }
+}
+
+#if defined(__EMSCRIPTEN__)
+/// Walks through the production pages using SDL input and verifies the finalized character.
+TEST_CASE("character_creation_can_navigate_back_and_begin", "[wasm][new_character]") {
+    const auto restore_test_mode = restore_on_out_of_scope(test_mode);
+    const auto restore_scenario = restore_on_out_of_scope(g->scen);
+    const auto restore_width = restore_on_out_of_scope(TERMX);
+    const auto restore_height = restore_on_out_of_scope(TERMY);
+    const auto restore_screen = restore_on_out_of_scope(catacurses::stdscr);
+    const auto close_screen = on_out_of_scope([] { catacurses::endwin(); });
+    {
+        const auto restore_options = restore_on_out_of_scope(get_options());
+        catacurses::init_interface();
+    }
+    TERMX = get_terminal_width();
+    TERMY = get_terminal_height();
+    test_mode = false;
+
+    const auto create = [](std::u32string input, profession_id expected) {
+        CAPTURE(expected);
+        input += {U'\t', U'\t', KEY_BTAB, U'\t', U'\t', U'\t', U'\n', KEY_ESCAPE, U'Y'};
+        std::vector<std::string> keys;
+        keys.reserve(input.size());
+        const auto cleanup_events = on_out_of_scope([] { SDL_FlushEvent(SDL_EVENT_TEXT_INPUT); });
+        for (const char32_t code : input) {
+            keys.push_back(utf32_to_utf8(code));
+            SDL_Event event{};
+            // Text events end the current poll, so each input reaches its own menu.
+            event.type = SDL_EVENT_TEXT_INPUT;
+            event.text.text = keys.back().c_str();
+            REQUIRE(SDL_PushEvent(&event));
+        }
+
+        avatar draft;
+        REQUIRE(draft.create());
+        REQUIRE(draft.prof == expected);
+        CHECK_FALSE(draft.name.empty());
+        const auto installed = draft.get_bionics();
+        for (const auto& id : expected->CBMs()) { CHECK(std::ranges::count(installed, id) == 1); }
+        if (expected == profession::generic()) {
+            CHECK(draft.get_str_base() == 8);
+            CHECK(draft.get_dex_base() == 8);
+            CHECK(draft.get_int_base() == 8);
+            CHECK(draft.get_per_base() == 8);
         }
     };
-
-    for (auto i = 0; i < 5; i++) {
-        pick(albino, skin_lighter);
-        CHECK(ch.has_trait(albino));
-        CHECK_FALSE(ch.has_trait(skin_lighter));
-        CHECK(points.trait_points == start_points - albino->points);
-        CHECK(num_bad == albino->points);
-
-        pick(skin_lighter, albino);
-        CHECK_FALSE(ch.has_trait(albino));
-        CHECK(ch.has_trait(skin_lighter));
-        CHECK(points.trait_points == start_points);
-        CHECK(num_good == 0);
-        CHECK(num_bad == 0);
-    }
+    create(U"\t", profession::generic());
+    create(U"\tllllljj\n", profession_id("bionic_prepper"));
 }
-
-TEST_CASE("default_character_respects_scenario_whitelist", "[new_character][scenario]") {
-    const auto whitelisted_scenario = string_id<scenario>("wilderness");
-    [[maybe_unused]] const auto reset_blacklist = scoped_scenario_blacklist_reset{};
-    load_scenario_whitelist(whitelisted_scenario.c_str());
-
-    auto ch = get_sanitized_player();
-    auto points = points_left();
-    g->scen = scenario::generic();
-
-    ch.randomize(false, points);
-
-    CHECK(g->scen->ident() == whitelisted_scenario);
-}
-
-TEST_CASE("scenario_reset_preserves_or_defaults_hair_style", "[new_character][scenario][traits]") {
-    clear_all_state();
-
-    const auto* target_scenario = &string_id<scenario>("wilderness").obj();
-    const auto default_hair_style = trait_id("hair_medium");
-    const auto bald_hair_style = trait_id("HAIR_BALD");
-
-    auto ch = get_sanitized_player();
-    ch.male = true;
-    ch.prof = profession::generic();
-    g->scen = scenario::generic();
-
-    SECTION("uses the default hair style when no hair style is selected") {
-        reset_scenario(ch, target_scenario);
-
-        CHECK(ch.has_trait(default_hair_style));
-        CHECK(!ch.has_trait(bald_hair_style));
-    }
-
-    SECTION("preserves explicitly selected bald hair style") {
-        ch.set_mutation(bald_hair_style);
-
-        reset_scenario(ch, target_scenario);
-
-        CHECK(ch.has_trait(bald_hair_style));
-        CHECK(!ch.has_trait(default_hair_style));
-    }
-
-    g->scen = scenario::generic();
-}
+#endif
 
 TEST_CASE("starting_items", "[slow]") {
     clear_all_state();

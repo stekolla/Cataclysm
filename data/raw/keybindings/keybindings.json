@@ -1787,27 +1787,6 @@
   },
   {
     "type": "keybinding",
-    "id": "REROLL_CHARACTER",
-    "category": "NEW_CHAR_TRAITS",
-    "name": "Reroll random character",
-    "bindings": [ { "input_method": "keyboard", "key": "%" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "REROLL_CHARACTER_WITH_SCENARIO",
-    "category": "NEW_CHAR_TRAITS",
-    "name": "Reroll random character with scenario",
-    "bindings": [ { "input_method": "keyboard", "key": "^" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "REROLL_APPEARANCE",
-    "category": "NEW_CHAR_TRAITS",
-    "name": "Reroll appearance",
-    "bindings": [ { "input_method": "keyboard", "key": "&" } ]
-  },
-  {
-    "type": "keybinding",
     "id": "PAGE_UP",
     "category": "NEW_CHAR_TRAITS",
     "name": "Page up",
@@ -1829,13 +1808,6 @@
   },
   {
     "type": "keybinding",
-    "id": "CHOOSE_LOCATION",
-    "category": "NEW_CHAR_DESCRIPTION",
-    "name": "Choose character start location",
-    "bindings": [ { "input_method": "keyboard", "key": "/" } ]
-  },
-  {
-    "type": "keybinding",
     "id": "QUIT",
     "category": "NEW_CHAR_DESCRIPTION",
     "name": "Exit new character screen",
@@ -1844,13 +1816,6 @@
   },
   {
     "type": "keybinding",
-    "id": "SORT",
-    "category": "NEW_CHAR_PROFESSIONS",
-    "name": "Toggle sorting order",
-    "bindings": [ { "input_method": "keyboard", "key": "s" } ]
-  },
-  {
-    "type": "keybinding",
     "id": "PAGE_UP",
     "category": "NEW_CHAR_PROFESSIONS",
     "name": "Page up",
@@ -1865,38 +1830,38 @@
   },
   {
     "type": "keybinding",
-    "id": "TEXT_SCROLL_UP",
-    "category": "NEW_CHAR_PROFESSIONS",
-    "name": "Scroll text up",
-    "bindings": [
-      { "input_method": "keyboard", "key": "[" },
-      { "input_method": "keyboard", "key": "h" },
-      { "input_method": "keyboard", "key": "LEFT" },
-      { "input_method": "keyboard", "key": "4" },
-      { "input_method": "keyboard", "key": "NUMPAD_4" },
-      { "input_method": "gamepad", "key": "JOY_LEFT" }
-    ]
-  },
-  {
-    "type": "keybinding",
-    "id": "TEXT_SCROLL_DOWN",
-    "category": "NEW_CHAR_PROFESSIONS",
-    "name": "Scroll text down",
-    "bindings": [
-      { "input_method": "keyboard", "key": "]" },
-      { "input_method": "keyboard", "key": "l" },
-      { "input_method": "keyboard", "key": "RIGHT" },
-      { "input_method": "keyboard", "key": "6" },
-      { "input_method": "keyboard", "key": "NUMPAD_6" },
-      { "input_method": "gamepad", "key": "JOY_RIGHT" }
-    ]
-  },
-  {
-    "type": "keybinding",
-    "id": "SORT",
+    "id": "FILTER",
     "category": "NEW_CHAR_SCENARIOS",
-    "name": "Toggle sorting order",
-    "bindings": [ { "input_method": "keyboard", "key": "s" } ]
+    "name": "Search scenarios",
+    "bindings": [ { "input_method": "keyboard", "key": "/" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "FILTER",
+    "category": "NEW_CHAR_PROFESSIONS",
+    "name": "Search professions",
+    "bindings": [ { "input_method": "keyboard", "key": "/" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "CHOOSE_LOCATION",
+    "category": "NEW_CHAR_SCENARIOS",
+    "name": "Choose starting location",
+    "bindings": [ { "input_method": "keyboard", "key": "L" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "REROLL_CHARACTER",
+    "category": "NEW_CHAR_SCENARIOS",
+    "name": "Reroll random character",
+    "bindings": [ { "input_method": "keyboard", "key": "%" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "REROLL_CHARACTER_WITH_SCENARIO",
+    "category": "NEW_CHAR_SCENARIOS",
+    "name": "Reroll random character with scenario",
+    "bindings": [ { "input_method": "keyboard", "key": "^" } ]
   },
   {
     "type": "keybinding",
@@ -1911,34 +1876,6 @@
     "category": "NEW_CHAR_SCENARIOS",
     "name": "Page down",
     "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "SCROLL_UP",
-    "category": "NEW_CHAR_SKILLS",
-    "name": "Scroll description up",
-    "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "SCROLL_DOWN",
-    "category": "NEW_CHAR_SKILLS",
-    "name": "Scroll description down",
-    "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "NPAGE" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "PAGE_UP",
-    "category": "NEW_CHAR_SKILLS",
-    "name": "List page up",
-    "bindings": [ { "input_method": "keyboard", "key": "<" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "PAGE_DOWN",
-    "category": "NEW_CHAR_SKILLS",
-    "name": "List page down",
-    "bindings": [ { "input_method": "keyboard", "key": ">" } ]
   },
   {
     "type": "keybinding",
@@ -4653,41 +4590,6 @@
     "category": "YN_IGNORE_QUERY",
     "name": "Ignore further prompts and finish",
     "bindings": [ { "input_method": "keyboard", "key": "I" }, { "input_method": "keyboard", "key": "i" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "RANDOMIZE",
-    "category": "NEW_CHAR_TRAITS",
-    "name": "Select random trait",
-    "bindings": [ { "input_method": "keyboard", "key": "*" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "RANDOMIZE",
-    "category": "NEW_CHAR_PROFESSIONS",
-    "name": "Select random profession",
-    "bindings": [ { "input_method": "keyboard", "key": "*" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "RANDOMIZE",
-    "category": "NEW_CHAR_SCENARIOS",
-    "name": "Select random scenario",
-    "bindings": [ { "input_method": "keyboard", "key": "*" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "RANDOMIZE",
-    "category": "NEW_CHAR_SKILLS",
-    "name": "Select random skill",
-    "bindings": [ { "input_method": "keyboard", "key": "*" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "RANDOMIZE",
-    "category": "NEW_CHAR_STATS",
-    "name": "Select random stat",
-    "bindings": [ { "input_method": "keyboard", "key": "*" } ]
   },
   {
     "type": "keybinding",

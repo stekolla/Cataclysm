@@ -16,6 +16,17 @@ For cosmetic traits, compare [character creation](../../src/newcharacter.cpp) an
 restrict eligibility. The corresponding `PREFERRED` flags influence automatic selection;
 do not use them to prohibit a manual selection.
 
+`creation_category` places a starting trait on the Traits page. Use `aptitude`, `physical`,
+`health`, `sensory`, `mental`, `social`, `dietary`, `challenges`, or `special`. Optional
+`creation_group` and `creation_order` arrange mutually exclusive creation choices without
+adding a gameplay mutation type. `starting_trait` permits general selection; an explicitly
+allowed or mandatory trait can still appear for a particular scenario or profession.
+
+Aptitudes use permanent stat enchantments. The existing `STR_UP`, `DEX_UP`, `INT_UP`, and
+`PER_UP` chains share an attribute-specific mutation type with their negative starting
+counterparts. Keep prerequisites and replacements intact. For an innate aptitude suppressed
+by another mutation, test that mutation reversion restores the innate trait.
+
 ## Groups of alternatives
 
 Use the mutation's `types` field to refer to a [mutation type](../../data/json/mutations/mutation_type.json).

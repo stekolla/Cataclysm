@@ -68,7 +68,7 @@ public:
     void add_action(action command);
     void set_summary(std::string summary);
     auto set_entries(int tab, std::vector<entry> entries) -> bool;
-    auto select_entry(int id) -> bool;
+    auto select_entry(int id, std::optional<int> tab = std::nullopt) -> bool;
     auto active_tab() const -> std::optional<int> { return tabs_.active(); }
     auto selected_id() const -> std::optional<int>;
     auto list_offset() const -> int { return list_offset_; }

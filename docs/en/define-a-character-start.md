@@ -3,7 +3,22 @@
 A [scenario](../../data/json/scenarios.json) makes options available, a
 [profession](../../data/json/professions.json) grants the starting package, and a
 [start location](../../data/json/start_locations.json) describes where placement may occur.
+[Backgrounds](../../data/json/backgrounds.json) are optional experiences that can add skills,
+traits, or addictions without replacing the profession.
 Change the definition that owns the constraint rather than compensating in another one.
+
+Use `creation_category` on scenarios and professions to group player-facing choices.
+`creation_difficulty` on a scenario is `Easy`, `Moderate`, `Hard`, or `Extreme`.
+`creation_advantage` on a profession is `disadvantaged`, `ordinary`, `prepared`, `powerful`,
+or `exceptional`. `SCEN_ONLY` keeps a profession out of the general roster without removing
+it from scenarios that explicitly list it. `forced_bionics` and `forced_spells` grant starting
+capabilities; the scenario's `bionics` and `spells` lists do not.
+
+For backgrounds, use existing skill and trait IDs. Only the highest starting level per
+skill is applied. Optional compatibility fields are `conflicts`, `allowed_scenarios`,
+`forbidden_scenarios`, and `forbidden_professions`. Backgrounds cannot bypass scenario
+or profession trait restrictions. Use the existing trait-based item substitutions and style
+grants rather than introducing new starting equipment or style fields.
 
 ## Profession perks
 

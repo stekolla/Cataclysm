@@ -240,6 +240,9 @@ void mutation_branch::load(const JsonObject& jo, const std::string&) {
     optional(jo, was_loaded, "visibility", visibility, 0);
     optional(jo, was_loaded, "ugliness", ugliness, 0);
     optional(jo, was_loaded, "starting_trait", startingtrait, false);
+    optional(jo, was_loaded, "creation_category", creation_category);
+    optional(jo, was_loaded, "creation_group", creation_group);
+    optional(jo, was_loaded, "creation_order", creation_order);
     optional(jo, was_loaded, "random_starting_trait", randomstartingtrait, startingtrait);
     optional(jo, was_loaded, "mixed_effect", mixed_effect, false);
     optional(jo, was_loaded, "active", activated, false);

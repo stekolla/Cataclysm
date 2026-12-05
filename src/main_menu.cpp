@@ -253,7 +253,7 @@ void main_menu::print_menu(const catacurses::window& w_open, int iSel, const poi
 
     if (iSel == getopt(main_menu_opts::NEWCHAR)) {
         const auto lines = foldstring(
-            _("Allows you to fully customize points pool, scenario, and character's profession, stats, traits, skills and other parameters."),
+            _("Choose your starting scenario, profession, backgrounds, traits, and identity."),
             window_width - 2);
         center_print(w_open, window_height - 3, c_yellow, lines[0]);
         if (lines.size() > 1) { center_print(w_open, window_height - 2, c_yellow, lines[1]); }

@@ -22,8 +22,7 @@ If you already know the symbol, data ID, or entity name, search for it in the so
 | Decide what a change should achieve                               | [Gameplay tradeoffs](design-gameplay-tradeoffs.md), [survival pressure](design-survival-pressure.md), [quest design](design-a-quest.md), [factions and settlements](design-a-faction-or-settlement.md)                                                                                     |
 | Check what is established in the world                            | [Timeline](cataclysm-timeline.md), [Free Merchants](free-merchants.md), [Hub 01](hub-01.md), [Old Guard](old-guard.md), [Tacoma Commune](tacoma-commune.md), [Mi-go](mi-go.md), [Mycus](mycus.md), [triffids](triffids.md), [XEDRA](xedra.md), [the Nether and XE037](nether-and-xe037.md) |
 
-For the current character creation flow and migration boundaries, see the
-[character creation inventory](character-creation.md).
+For the current flow and its validation checklist, see [character creation](character-creation.md).
 
 ## Maintain a page
 

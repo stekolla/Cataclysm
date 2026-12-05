@@ -62,6 +62,14 @@ void scenario::load(const JsonObject& jo, const std::string&) {
     }
 
     mandatory(jo, was_loaded, "points", _point_cost);
+    optional(jo, was_loaded, "creation_category", _creation_category);
+    optional(jo, was_loaded, "creation_difficulty", _creation_difficulty);
+    if (!_creation_difficulty.empty() && _creation_difficulty != "Easy"
+        && _creation_difficulty != "Moderate" && _creation_difficulty != "Hard"
+        && _creation_difficulty != "Extreme") {
+        jo.throw_error("Invalid creation_difficulty");
+    }
+    optional(jo, was_loaded, "creation_order", _creation_order);
 
     optional(jo, was_loaded, "blacklist_professions", blacklist);
     optional(jo, was_loaded, "add_professions", extra_professions);
@@ -77,6 +85,7 @@ void scenario::load(const JsonObject& jo, const std::string&) {
              auto_flags_reader<bionic_id>{});
     optional(jo, was_loaded, "forbids_bionics", _forbids_bionics);
     optional(jo, was_loaded, "spells", _allowed_spells, auto_flags_reader<spell_id>{});
+    optional(jo, was_loaded, "forced_spells", _forced_spells, auto_flags_reader<spell_id>{});
     optional(jo, was_loaded, "forbidden_spells", _forbidden_spells, auto_flags_reader<spell_id>{});
     optional(jo, was_loaded, "forbids_spells", _forbids_spells);
     optional(jo, was_loaded, "forced_perks", _forced_perks, auto_flags_reader<perk_id>{});
@@ -96,21 +105,6 @@ void scenario::load(const JsonObject& jo, const std::string&) {
 }
 
 const scenario* scenario::generic() { return &generic_scenario_id.obj(); }
-
-// Strategy: a third of the time, return the generic scenario.  Otherwise, return a scenario,
-// weighting 0 cost scenario more likely--the weight of a scenario with cost n is 2/(|n|+2),
-// e.g., cost 1 is 2/3rds as likely, cost -2 is 1/2 as likely.
-const scenario* scenario::weighted_random() {
-    if (one_in(3)) { return generic(); }
-
-    const auto& list = all_scenarios.get_all();
-    while (true) {
-        const scenario& scen = random_entry_ref(list);
-
-        if (x_in_y(2, std::abs(scen.point_cost()) + 2)) { return &scen; }
-        // else reroll in the while loop.
-    }
-}
 
 const std::vector<scenario>& scenario::get_all() { return all_scenarios.get_all(); }
 
@@ -178,6 +172,7 @@ void scenario::check_definition() const {
     check_bionics(_forced_bionics, id);
     check_bionics(_forbidden_bionics, id);
     check_spells(_allowed_spells, id);
+    check_spells(_forced_spells, id);
     check_spells(_forbidden_spells, id);
     if (has_map_extra() && !_map_extra.is_valid()) {
         debugmsg("map extra %s for scenario %s does not exist", _map_extra.c_str(), id.c_str());
@@ -221,6 +216,13 @@ std::string scenario::description(bool male) const {
 }
 
 signed int scenario::point_cost() const { return _point_cost; }
+
+auto scenario::creation_difficulty() const -> std::string {
+    if (_creation_difficulty == "Easy") { return _("Easy"); }
+    if (_creation_difficulty == "Hard") { return _("Hard"); }
+    if (_creation_difficulty == "Extreme") { return _("Extreme"); }
+    return _("Moderate");
+}
 
 start_location_id scenario::start_location() const { return _allowed_locs.front(); }
 start_location_id scenario::random_start_location() const { return random_entry(_allowed_locs); }
@@ -275,7 +277,7 @@ void reset_scenarios_blacklist() { sc_blacklist = scen_blacklist(); }
 std::vector<profession_id> scenario::permitted_professions() const {
     if (!cached_permitted_professions.empty()) { return cached_permitted_professions; }
 
-    const auto all = profession::get_all();
+    const auto& all = profession::get_all();
     std::vector<profession_id>& res = cached_permitted_professions;
     for (const profession& p : all) {
         const bool present = std::ranges::find(professions, p.ident()) != professions.end();
@@ -301,6 +303,15 @@ std::vector<profession_id> scenario::permitted_professions() const {
     if (res.empty()) {
         debugmsg("Scenario %s blacklists all professions.", id);
         res.push_back(profession::generic());
+    } else if (!blacklist) {
+        std::vector<profession_id> ordered;
+        for (const auto& prof : professions) {
+            if (std::ranges::contains(res, prof)) { ordered.push_back(prof); }
+        }
+        for (const auto& prof : res) {
+            if (!std::ranges::contains(ordered, prof)) { ordered.push_back(prof); }
+        }
+        res = std::move(ordered);
     }
     return res;
 }
@@ -319,25 +330,12 @@ bool scenario::scenario_traits_conflict_with_profession_traits(const profession&
     //  locked traits for professions prevent taking locked traits for scenario
     for (auto& st : get_locked_traits()) {
         for (auto& pt : p.get_locked_traits()) {
-            if (are_conflicting_traits(st, pt) || are_conflicting_traits(pt, st)) { return true; }
+            if (st != pt && (are_conflicting_traits(st, pt) || are_conflicting_traits(pt, st))) {
+                return true;
+            }
         }
     }
     return false;
-}
-
-const profession_id& scenario::weighted_random_profession() const {
-    // Strategy: 1/3 of the time, return the generic profession (if it's permitted).
-    // Otherwise, the weight of each permitted profession is 2 / ( |point cost| + 2 )
-    const auto choices = permitted_professions();
-    if (one_in(3) && choices.front() == profession::generic()->ident()) {
-        return profession::generic();
-    }
-
-    while (true) {
-        const profession_id& candidate = random_entry_ref(choices);
-        if (x_in_y(2, 2 + std::abs(candidate->point_cost()))) { return candidate->ident(); }
-    }
-    return profession::generic(); // Suppress warnings
 }
 
 std::string scenario::prof_count_str() const {
@@ -431,9 +429,6 @@ bool scenario::allowed_start(const start_location_id& loc) const {
     return std::ranges::contains(vec, loc);
 }
 
-bool scenario::can_pick(const scenario& current_scenario, const int points) const {
-    return point_cost() - current_scenario.point_cost() <= points;
-}
 bool scenario::has_map_extra() const { return _map_extra != string_id<map_extra>::NULL_ID(); }
 const string_id<map_extra>& scenario::get_map_extra() const { return _map_extra; }
 const std::vector<mission_type_id>& scenario::missions() const { return _missions; }

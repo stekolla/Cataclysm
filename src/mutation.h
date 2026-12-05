@@ -94,6 +94,9 @@ struct mutation_branch {
     // Whether it has positive as well as negative effects.
     bool mixed_effect = false;
     bool startingtrait = false;
+    std::string creation_category;
+    translation creation_group;
+    int creation_order = 0;
     bool randomstartingtrait = true;
     bool activated = false;
     // Should it activate as soon as it is gained?

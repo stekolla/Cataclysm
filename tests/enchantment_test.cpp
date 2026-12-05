@@ -243,6 +243,34 @@ static void tests_speed(Character& guy, int sp_base, int sp_exp) {
     }
 }
 
+/// Starting aptitude enchantments affect permanent attributes and leave raw values untouched.
+TEST_CASE("starting_aptitude_enchantments_modify_base_attributes", "[enchantment][new_character]") {
+    clear_all_state();
+    Character& guy = get_player_character();
+    clear_character(*guy.as_player());
+    guy.str_max = guy.dex_max = guy.int_max = guy.per_max = 8;
+    CHECK(guy.get_str_base() == 8);
+    CHECK(guy.get_dex_base() == 8);
+    CHECK(guy.get_int_base() == 8);
+    CHECK(guy.get_per_base() == 8);
+
+    const auto strength = trait_id("STR_UP_3");
+    const auto weak = trait_id("STR_DOWN_2");
+    guy.toggle_trait(strength);
+    guy.toggle_trait(trait_id("DEX_DOWN"));
+    guy.toggle_trait(trait_id("INT_UP"));
+    guy.toggle_trait(trait_id("PER_DOWN_2"));
+    CHECK(guy.get_str_base() == 12);
+    CHECK(guy.get_dex_base() == 6);
+    CHECK(guy.get_int_base() == 9);
+    CHECK(guy.get_per_base() == 4);
+    guy.toggle_trait(strength);
+    guy.toggle_trait(weak);
+    CHECK(guy.get_str_base() == 4);
+    CHECK(guy.str_max == 8);
+    clear_character(*guy.as_player());
+}
+
 TEST_CASE("Enchantments modify speed", "[magic][enchantment][speed]") {
     clear_all_state();
     Character& guy = get_player_character();

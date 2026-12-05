@@ -70,6 +70,7 @@
 #include "morale_types.h"
 #include "mutation.h"
 #include "mutation_data.h"
+#include "newcharacter.h"
 #include "npc.h"
 #include "npc/merchant.h"
 #include "npc_class.h"
@@ -304,6 +305,7 @@ void DynamicDataLoader::initialize() {
     add("material", &materials::load);
     add("bionic", &bionic_data::load_bionic);
     add("profession", &profession::load_profession);
+    add("background", &newcharacter::load_background);
     add("profession_item_substitutions", &profession::load_item_substitutions);
     add("skill", &Skill::load_skill);
     add("skill_display_type", &SkillDisplayType::load);
@@ -654,6 +656,7 @@ void DynamicDataLoader::unload_data() {
     overmap_terrains::reset();
     overmap::reset_oter_id_migrations();
     profession::reset();
+    newcharacter::reset_backgrounds();
     quality::reset();
     recipe_dictionary::reset();
     recipe_group::reset();
@@ -820,6 +823,7 @@ void DynamicDataLoader::check_consistency(loading_ui& ui) {
         {_("Constructions"), &constructions::check_consistency},
         {_("Construction sequences"), &constructions::check_consistency},
         {_("Professions"), &profession::check_definitions},
+        {_("Backgrounds"), &newcharacter::check_backgrounds},
         {_("Scenarios"), &scenario::check_definitions},
         {_("Martial arts"), &check_martialarts},
         {_("Mutations"), &mutation_branch::check_consistency},

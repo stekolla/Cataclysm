@@ -77,7 +77,6 @@ struct islot_comestible;
 struct itype;
 struct mutation_branch;
 struct pathfinding_settings;
-struct points_left;
 struct trap;
 template <typename E> struct enum_traits;
 

@@ -93,5 +93,21 @@
     "id": "facial_hair",
     "swap_on_conflict": true,
     "random_chance": 50
+  },
+  {
+    "type": "mutation_type",
+    "id": "APTITUDE_STR"
+  },
+  {
+    "type": "mutation_type",
+    "id": "APTITUDE_DEX"
+  },
+  {
+    "type": "mutation_type",
+    "id": "APTITUDE_INT"
+  },
+  {
+    "type": "mutation_type",
+    "id": "APTITUDE_PER"
   }
 ]

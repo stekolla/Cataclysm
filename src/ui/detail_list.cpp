@@ -58,13 +58,23 @@ auto detail_list::selected_id() const -> std::optional<int> {
     return pages_.empty() ? std::nullopt : selections_[tabs_.index()];
 }
 
-auto detail_list::select_entry(int id) -> bool {
+auto detail_list::select_entry(int id, std::optional<int> tab) -> bool {
     if (pages_.empty()) { return false; }
-    const auto index = tabs_.index();
+    const auto previous = tabs_.index();
+    auto index = previous;
+    if (tab) {
+        const auto target = std::ranges::find(tabs_.tabs(), *tab, &tab_navigation::tab::id);
+        if (target == tabs_.tabs().end()) { return false; }
+        index = target - tabs_.tabs().begin();
+    }
     if (std::ranges::find(pages_[index].entries, id, &entry::id) == pages_[index].entries.end()) {
         return false;
     }
-    if (selected_id() != id) {
+    if (index != previous) {
+        tabs_.select(*tab);
+        list_offset_ = 0;
+    }
+    if (index != previous || selected_id() != id) {
         selections_[index] = id;
         show_selection();
         refresh_details(true);

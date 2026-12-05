@@ -25,6 +25,9 @@ private:
     translation _description_male;
     translation _description_female;
     translation _start_name;
+    translation _creation_category;
+    std::string _creation_difficulty;
+    int _creation_order = 0;
 
     bool blacklist = false;                 // If true, professions is a blacklist.
     bool extra_professions = false;         // If true, professions add to default professions.
@@ -68,8 +71,6 @@ public:
 
     // these should be the only ways used to get at scenario
     static const scenario* generic(); // points to the generic, default profession
-    // return a random scenario, weighted for use w/ random character creation
-    static const scenario* weighted_random();
     static const std::vector<scenario>& get_all();
 
     // clear scenario map, every scenario pointer becomes invalid!
@@ -82,6 +83,9 @@ public:
     const string_id<scenario>& ident() const;
     std::string gender_appropriate_name(bool male) const;
     std::string description(bool male) const;
+    auto creation_category() const -> std::string { return _creation_category.translated(); }
+    auto creation_difficulty() const -> std::string;
+    auto creation_order() const -> int { return _creation_order; }
     start_location_id start_location() const;
     start_location_id random_start_location() const;
     std::string start_name() const;
@@ -90,7 +94,6 @@ public:
 
     vproto_id vehicle() const;
 
-    const profession_id& weighted_random_profession() const;
     std::vector<profession_id> permitted_professions() const;
 
     bool traitquery(const trait_id& trait) const;
@@ -138,11 +141,6 @@ public:
 
     /** Such as a seasonal start, fiery start, surrounded start, etc. */
     bool has_flag(const std::string& flag) const;
-
-    /**
-     *
-     */
-    bool can_pick(const scenario& current_scenario, int points) const;
 
     const std::vector<mission_type_id>& missions() const;
 

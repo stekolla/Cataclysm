@@ -1126,7 +1126,7 @@
   {
     "type": "profession",
     "id": "vagabond",
-    "name": "Vagabond",
+    "name": "Drifter",
     "description": "Circumstances left you wandering, with no home, no family, no friends.  But the world you knew is gone, and maybe your experiences relying on yourself to survive could be useful in this new one.",
     "points": 1,
     "skills": [
@@ -1161,7 +1161,9 @@
       },
       "male": [ "boxer_briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Ordinary People",
+    "creation_advantage": "disadvantaged"
   },
   {
     "type": "profession",
@@ -1214,7 +1216,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "creation_category": "Unusual",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -1229,7 +1233,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Ordinary People",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
@@ -1260,7 +1266,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1285,7 +1294,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1322,7 +1333,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boy_shorts" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1352,7 +1365,9 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Trades & Industry",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1368,7 +1383,9 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Entertainment & Sports",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1396,7 +1413,10 @@
     ],
     "forbids_bionics": true,
     "traits": [ "PROF_CHURL", "ILLITERATE", "ANTIJUNK", "STRONGSTOMACH", "UNSTYLISH", "SPIRITUAL" ],
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1429,7 +1449,10 @@
           { "item": "quiver_atlatl", "contents-group": "quiver_javelin_prehistoric" }
         ]
       }
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1466,7 +1489,10 @@
     },
     "skills": [ { "level": 3, "name": "survival" }, { "level": 2, "name": "swimming" }, { "level": 1, "name": "cooking" } ],
     "traits": [ "ANTIJUNK", "STRONGSTOMACH", "UNSTYLISH" ],
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1504,7 +1530,10 @@
     "pets": [ { "name": "mon_cow", "amount": 2 } ],
     "skills": [ { "level": 2, "name": "survival" }, { "level": 1, "name": "swimming" }, { "level": 2, "name": "cooking" } ],
     "traits": [ "NOMAD", "ANTIJUNK", "STRONGSTOMACH", "UNSTYLISH" ],
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1552,7 +1581,9 @@
     "traits": [ "OUTDOORSMAN", "ANTIJUNK", "STRONGSTOMACH", "UNSTYLISH" ],
     "//2": "Technically they might be recent enough to have a recognizable modern carry permit but it wouldn't be most of the guns in the default selection.",
     "forbidden_traits": [ "CARRY_PERMIT" ],
-    "flags": [ "VEH_GROUNDED" ]
+    "flags": [ "VEH_GROUNDED", "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1592,12 +1623,15 @@
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
     },
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "labtech",
-    "name": "Lab Technician",
+    "name": "Laboratory Technician",
     "description": "Thanks to your time in the lab, you're familiar with the basics of conducting science.  Now that the world has ended, only one question remains: Can you undo the very Cataclysm you helped create?",
     "points": 3,
     "skills": [
@@ -1624,7 +1658,9 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Science & Technology",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1650,12 +1686,15 @@
       "bio_batteries",
       "bio_power_storage_mkII"
     ],
-    "traits": [ "PROF_AUTODOC" ]
+    "traits": [ "PROF_AUTODOC" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Science & Technology",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
     "id": "mechanic",
-    "name": "Home Mechanic",
+    "name": "Mechanic",
     "description": "You've always loved working on cars, and have been eager to tune up something special one of these days.  At least now you'll never be wanting for materials.",
     "points": 2,
     "skills": [ { "level": 3, "name": "mechanics" } ],
@@ -1670,7 +1709,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "creation_category": "Trades & Industry",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1704,7 +1745,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1740,7 +1784,9 @@
       },
       "male": [ "boxer_briefs" ],
       "female": [ "boxer_shorts" ]
-    }
+    },
+    "creation_category": "Criminal",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1767,7 +1813,9 @@
       },
       "male": [ "boxer_briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Outdoors & Agriculture",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1780,7 +1828,10 @@
       "both": { "items": [ "tank_top", "jersey", "b_shorts", "smart_phone", "socks_ankle", "sneakers", "sports_drink" ] },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1811,7 +1862,9 @@
           { "item": "bat", "custom-flags": [ "auto_wield" ] }
         ]
       }
-    }
+    },
+    "creation_category": "Unusual",
+    "creation_advantage": "exceptional"
   },
   {
     "type": "profession",
@@ -1839,7 +1892,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "panties", "sports_bra" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1865,7 +1921,9 @@
         ],
         "entries": [ { "group": "charged_flashlight" }, { "item": "diveknife", "container-item": "wristsheath" } ]
       }
-    }
+    },
+    "creation_category": "Outdoors & Agriculture",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1897,7 +1955,10 @@
           { "item": "tinyweldtank", "ammo-item": "oxyacetylene", "charges": 60, "container-item": "oxy_torch" }
         ]
       }
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -1940,7 +2001,10 @@
           { "item": "c_fishspear", "count": 4 }
         ]
       }
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -1967,7 +2031,9 @@
         "entries": [ { "group": "charged_flashlight" }, { "item": "diveknife", "container-item": "wristsheath" } ]
       }
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2001,7 +2067,9 @@
         ]
       }
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2013,12 +2081,14 @@
     "traits": [ "UNSTABLE", "SLIME_HANDS", "PER_SLIME", "VISCOUS", "AMORPHOUS", "FRESHWATEROSMOSIS", "THRESH_SLIME" ],
     "forbidden_traits": [ "CARRY_PERMIT" ],
     "skills": [ { "level": 2, "name": "swimming" }, { "level": 2, "name": "dodge" } ],
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "soldier",
-    "name": "Military Rifleman",
+    "name": "Soldier",
     "description": "You were hoping to see some action, only to get more than you bargained for deployed stateside responding to a national emergency.  As far as you can tell, military command abandoned you to this hellhole.",
     "age": { "min": 17, "max": 35 },
     "points": 5,
@@ -2064,7 +2134,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2100,7 +2172,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2158,7 +2232,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2211,12 +2288,15 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "mil_marksman",
-    "name": "Military Designated Marksman",
+    "name": "Military Marksman",
     "description": "You aren't a dedicated sniper, but every squad needs someone who can handle targets beyond their effective range.  Without the rest of your squad, things are getting too close quarters for your liking.",
     "age": { "min": 17, "max": 35 },
     "points": 6,
@@ -2269,7 +2349,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "creation_category": "Military",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -2335,12 +2417,14 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "creation_category": "Military",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
     "id": "prof_combat_medic",
-    "name": "Military Corpsman",
+    "name": "Combat Medic",
     "description": "You were trained to keep your platoon in top shape, while still having to lug all the same kit as any other soldier alongside your medical supplies.  Now you're on your own against the undead, and that rifle they saddled you with is your only line of defense.",
     "age": { "min": 20, "max": 40 },
     "points": 7,
@@ -2394,12 +2478,14 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "creation_category": "Military",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
     "id": "specops",
-    "name": "Special Operator",
+    "name": "Special Forces Operator",
     "description": "You were the best of the best, the military's finest.  That's why you're still alive, even after all your comrades fell to the undead.  As far as you can tell, military command abandoned you in this hellhole when you missed the emergency evac.",
     "age": { "min": 20, "max": 40 },
     "points": 8,
@@ -2456,7 +2542,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "creation_category": "Military",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -2510,7 +2598,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2564,7 +2655,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2609,7 +2702,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boy_shorts" ]
-    }
+    },
+    "creation_category": "Military",
+    "creation_advantage": "exceptional"
   },
   {
     "type": "profession",
@@ -2640,7 +2735,9 @@
       "male": [ "boxer_briefs" ],
       "female": [ "bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2695,7 +2792,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2750,12 +2849,14 @@
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "maid",
-    "name": { "male": "Butler", "female": "Maid" },
+    "name": "Household Staff",
     "description": "You worked in a wealthy household, but after the Cataclysm they took a family vacation to an unknown place, leaving you to fend for yourself.",
     "points": 1,
     "skills": [ { "level": 3, "name": "cooking" }, { "level": 3, "name": "driving" }, { "level": 3, "name": "tailor" } ],
@@ -2763,7 +2864,9 @@
       "both": { "items": [ "pocketwatch", "smart_phone", "knife_steak" ] },
       "male": [ "briefs", "socks", "dress_shoes", "tux" ],
       "female": [ "panties", "bra", "stockings", "dress_shoes", "maid_dress", "maid_hat" ]
-    }
+    },
+    "creation_category": "Ordinary People",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
@@ -2771,7 +2874,9 @@
     "name": { "male": "Captive", "female": "Captive" },
     "description": "You were following a road at night trying to get away from the horrors of the city, when you heard a voice calling out in the dark.  As you stepped away to investigate, you suddenly felt a searing pain in your head and blacked out.  You just woke up in this place… Are you even on earth anymore?",
     "points": -2,
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2801,7 +2906,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2819,7 +2926,9 @@
       "both": { "items": [ "loincloth", "footrags" ], "entries": [ { "item": "resin_knife", "custom-flags": [ "auto_wield" ] } ] },
       "female": [ "chestwrap" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2828,12 +2937,14 @@
     "description": "You've lost track of how long they've kept you here.  They did something to you, you only remember blacking out from pain when they started to cut you open.  You woke up unable to feel pain or much else, and the air feels lighter than it used to, but you don't intend to gamble on surviving a second round of surgery.",
     "points": 2,
     "traits": [ "NOPAIN", "ROT1", "POISRESIST" ],
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "medic",
-    "name": "Medical Resident",
+    "name": "Physician",
     "description": "Fresh out of med school, you've got little in the way of practical experience.  You just hope it will be enough if the old adage of 'Doctor, heal thyself' ends up being required.",
     "points": 2,
     "age": { "min": 25, "max": 33 },
@@ -2859,7 +2970,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Medicine",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2903,7 +3016,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Criminal",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2946,7 +3061,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -2983,7 +3100,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "creation_category": "Emergency Services",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3015,7 +3134,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3044,7 +3166,9 @@
       ],
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Medicine",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3084,7 +3208,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boxer_shorts" ]
-    }
+    },
+    "creation_category": "Outdoors & Agriculture",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3100,7 +3226,10 @@
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
     },
-    "addictions": [ { "intensity": 10, "type": "nicotine" } ]
+    "addictions": [ { "intensity": 10, "type": "nicotine" } ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "disadvantaged"
   },
   {
     "type": "profession",
@@ -3113,12 +3242,15 @@
       "male": [ "pants", "flip_flops" ],
       "female": [ "skirt", "heels" ]
     },
-    "addictions": [ { "intensity": 20, "type": "crack" } ]
+    "addictions": [ { "intensity": 20, "type": "crack" } ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Survival Roles",
+    "creation_advantage": "disadvantaged"
   },
   {
     "type": "profession",
     "id": "homeless",
-    "name": "Hobo",
+    "name": "Homeless Survivor",
     "description": "Society drove you to the fringes and set you wandering, with no home, no family, no friends, until you could only find solace in the bottom of a bottle.  But society doesn't mean a thing anymore, and for all the crap thrown your way, you're still standing.  God damn, you need a drink.",
     "points": -1,
     "starting_cash": 0,
@@ -3139,7 +3271,9 @@
       "male": [ "undershirt" ],
       "female": [ "camisole" ]
     },
-    "addictions": [ { "intensity": 20, "type": "alcohol" } ]
+    "addictions": [ { "intensity": 20, "type": "alcohol" } ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "disadvantaged"
   },
   {
     "type": "profession",
@@ -3168,7 +3302,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3176,7 +3313,7 @@
     "name": "Crypto Millionaire",
     "description": "Before the Cataclysm, you were a shut-in NEET who struck gold on an obscure cryptocoin. Money couldn’t buy you friends or fitness, but it filled your apartment with gadgets, snacks, and time to waste. When the world ended, your fortune meant nothing—except the gear you had the sense (or luck) to keep close.",
     "points": 1,
-    "traits": [ "UGLY" ],
+    "traits": [  ],
     "skills": [ { "level": 1, "name": "computer" } ],
     "starting_cash": 2147483647,
     "items": {
@@ -3196,14 +3333,16 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "creation_category": "Ordinary People",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
     "id": "fashion_model",
     "name": "Fashion Model",
     "description": "Once worshiped for looks, not survival skills. Now that the world has leveled the playing field, glamour won’t save you.",
-    "traits": [ "PRETTY" ],
+    "traits": [  ],
     "//": "based on stylish morale bonuses",
     "points": 1,
     "skills": [ { "level": 5, "name": "speech" }, { "level": 3, "name": "barter" } ],
@@ -3212,7 +3351,9 @@
       "both": { "items": [ "smart_phone", "platinum_watch" ] },
       "male": [ "boxer_shorts", "tux", "dress_shoes", "diamond_platinum_earring", "fancy_sunglasses" ],
       "female": [ "bra", "panties", "shorts_denim", "blazer", "diamond_platinum_earring", "heels", "fancy_sunglasses" ]
-    }
+    },
+    "creation_category": "Entertainment & Sports",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
@@ -3221,7 +3362,10 @@
     "description": "You're not entirely sure what happened, but everything has gone to shit, and the only thing running through your head is where you're gonna find your next hit.",
     "points": -2,
     "items": { "both": [ "pants", "boxer_shorts" ], "male": [ "undershirt" ], "female": [ "camisole" ] },
-    "addictions": [ { "intensity": 30, "type": "amphetamine" } ]
+    "addictions": [ { "intensity": 30, "type": "amphetamine" } ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Survival Roles",
+    "creation_advantage": "disadvantaged"
   },
   {
     "type": "profession",
@@ -3234,7 +3378,10 @@
       "male": [ "boxer_shorts" ],
       "female": [ "panties", "bra" ]
     },
-    "addictions": [ { "intensity": 20, "type": "opiate" } ]
+    "addictions": [ { "intensity": 20, "type": "opiate" } ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "disadvantaged"
   },
   {
     "type": "profession",
@@ -3250,7 +3397,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Science & Technology",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3266,7 +3415,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Science & Technology",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3282,7 +3433,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "creation_category": "Transportation",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3292,7 +3445,9 @@
     "vehicle": "2seater2",
     "points": 4,
     "copy-from": "heli_pilot",
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Transportation",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3302,7 +3457,9 @@
     "vehicle": "plane_small",
     "points": 4,
     "copy-from": "heli_pilot",
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Transportation",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3310,7 +3467,10 @@
     "name": "Floatplane Pilot",
     "description": "You always loved the view of the open water from high above.  Now you have to worry about what might be lurking below the surface when you land.",
     "vehicle": "floatplane_small",
-    "copy-from": "plane_pilot_scenario"
+    "copy-from": "plane_pilot_scenario",
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3320,7 +3480,9 @@
     "vehicle": "blimp",
     "points": 4,
     "copy-from": "heli_pilot",
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Transportation",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3331,7 +3493,9 @@
     "points": 5,
     "skills": [ { "level": 4, "name": "firstaid" }, { "level": 7, "name": "driving" } ],
     "vehicle": "Medevac2",
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Medicine",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3360,7 +3524,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3384,7 +3550,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3428,7 +3596,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "creation_category": "Emergency Services",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3447,7 +3617,10 @@
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
     },
-    "missions": [ "MISSION_DOG_LOVER" ]
+    "missions": [ "MISSION_DOG_LOVER" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3474,7 +3647,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3516,7 +3692,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "creation_category": "Emergency Services",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3564,7 +3742,9 @@
       { "level": 2, "name": "bashing" },
       { "level": 5, "name": "speech" }
     ],
-    "addictions": [ { "intensity": 10, "type": "nicotine" } ]
+    "addictions": [ { "intensity": 10, "type": "nicotine" } ],
+    "creation_category": "Emergency Services",
+    "creation_advantage": "disadvantaged"
   },
   {
     "type": "profession",
@@ -3600,7 +3780,9 @@
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Emergency Services",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3650,7 +3832,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boy_shorts" ]
-    }
+    },
+    "creation_category": "Emergency Services",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -3704,7 +3888,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3754,7 +3941,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3807,7 +3997,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3820,7 +4013,9 @@
       "both": { "items": [ "suit", "knit_scarf", "socks", "dress_shoes", "smart_phone", "gold_watch", "pen", "cufflinks_intricate" ] },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Business & Society",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
@@ -3852,7 +4047,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3887,7 +4085,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -3918,12 +4119,15 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "rifle_hunter",
-    "name": "Rifle Hunter",
+    "name": "Hunter",
     "description": "Ever since you were a child you loved hunting, and you soon took a liking to the challenge of hunting with a rifle.  Why, if the world ended there's nothing you'd want at your side more than your trusty rifle.  So when it did, you made sure to bring it along.",
     "points": 2,
     "skills": [ { "level": 3, "name": "gun" }, { "level": 3, "name": "rifle" }, { "level": 2, "name": "survival" } ],
@@ -3949,12 +4153,14 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "creation_category": "Outdoors & Agriculture",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "construction_worker",
-    "name": { "male": "Handy Man", "female": "Handy Woman" },
+    "name": "Construction Worker",
     "description": "You used to work at a local hardware store, and you did a lot of home renovations yourself.  Now you look out at the horizon of a ruined world, and wonder - are your meager skills, and the few supplies you grabbed on the way out, sufficient to help it rebuild?",
     "points": 1,
     "skills": [ { "level": 2, "name": "swimming" }, { "level": 3, "name": "fabrication" } ],
@@ -3969,12 +4175,14 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Trades & Industry",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "trucker",
-    "name": "Trucker",
+    "name": "Truck Driver",
     "description": "You ruled the road in your big rig and managed to drive it somewhere you hoped was safe when the riots hit.  Now it's just you and your trusty truck cab.",
     "points": 4,
     "skills": [ { "level": 2, "name": "mechanics" }, { "level": 6, "name": "driving" } ],
@@ -3985,7 +4193,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Trades & Industry",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4012,7 +4222,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boxer_shorts" ]
-    }
+    },
+    "creation_category": "Trades & Industry",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4037,7 +4249,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4050,7 +4265,10 @@
       "both": { "items": [ "pants", "sneakers", "smart_phone", "tshirt", "socks", "knife_steak" ] },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Themed Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4067,7 +4285,9 @@
       },
       "male": [ "boxer_briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Trades & Industry",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4082,12 +4302,15 @@
       },
       "male": [ "briefs" ],
       "female": [ "panties", "bra" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "robot_tech",
-    "name": "Robot Technician",
+    "name": "Robotics Technician",
     "description": "You worked as a robotics technician, keeping drones and machines running and once even slipped a control laptop out of the lab for yourself. After the world fell, your skill to repair and command broken robots makes you as valuable and dangerous as any weapon.",
     "points": 4,
     "skills": [
@@ -4101,21 +4324,25 @@
       "both": { "items": [ "pants", "tshirt_text", "socks", "sneakers", "fanny", "smart_phone", "control_laptop" ] },
       "male": [ "briefs" ],
       "female": [ "panties", "bra" ]
-    }
+    },
+    "creation_category": "Science & Technology",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "pentester",
-    "name": "Penetration Tester",
+    "name": "Computer Specialist",
     "description": "Years of sneaking past digital defenses and exploiting software vulnerabilities taught you to manipulate systems others couldn’t touch. Now, in a world of silent servers and dormant machinery, those same skills let you turn abandoned tech into tools, weapons, or even allies.",
     "points": 4,
-    "traits": [ "LIAR" ],
+    "traits": [  ],
     "skills": [ { "level": 9, "name": "computer" }, { "level": 3, "name": "speech" } ],
     "items": {
       "both": { "items": [ "pants", "tshirt_text", "socks", "sneakers", "mbag", "smart_phone", "control_laptop" ] },
       "male": [ "briefs" ],
       "female": [ "panties", "bra" ]
-    }
+    },
+    "creation_category": "Science & Technology",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4146,7 +4373,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "creation_category": "Ordinary People",
+    "creation_advantage": "ordinary"
   },
   {
     "//": "You got a random book box!",
@@ -4166,7 +4395,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4176,7 +4408,10 @@
     "points": -1,
     "//": "Explicitly says you didn't take anything other than a towel.",
     "forbidden_traits": [ "CARRY_PERMIT" ],
-    "items": { "both": { "items": [ "towel_wet" ], "entries": [ { "item": "soap", "custom-flags": [ "auto_wield" ] } ] } }
+    "items": { "both": { "items": [ "towel_wet" ], "entries": [ { "item": "soap", "custom-flags": [ "auto_wield" ] } ] } },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Survival Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4204,7 +4439,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "creation_category": "Transportation",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
@@ -4217,7 +4454,10 @@
       "both": { "items": [ "socks", "knit_scarf", "dance_shoes", "smart_phone" ] },
       "male": [ "briefs", "tux" ],
       "female": [ "bra", "panties", "dress", "purse" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Themed Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4242,7 +4482,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4255,7 +4498,10 @@
       "both": { "items": [ "jeans", "tshirt", "socks", "sneakers", "smart_phone", "wristwatch" ] },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4268,7 +4514,9 @@
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
@@ -4278,7 +4526,9 @@
     "starting_cash": 0,
     "points": -1,
     "items": { "both": [ "subsuit_xl" ], "male": [ "briefs" ], "female": [ "bra", "panties" ] },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4292,7 +4542,9 @@
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4305,7 +4557,9 @@
     "traits": [ "LUPINE_FUR", "TAIL_FLUFFY", "LUPINE_EARS", "THRESH_LUPINE" ],
     "pets": [ { "name": "mon_wolf", "amount": 2 } ],
     "items": { "both": [ "subsuit_xl" ], "male": [ "briefs" ], "female": [ "bra", "panties" ] },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4345,7 +4599,9 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Unusual",
+    "creation_advantage": "disadvantaged"
   },
   {
     "type": "profession",
@@ -4379,7 +4635,9 @@
       ],
       "male": [ "briefs" ],
       "female": [ "sports_bra", "panties" ]
-    }
+    },
+    "creation_category": "Unusual",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4404,7 +4662,10 @@
       ],
       "male": [ "briefs" ],
       "female": [ "sports_bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4429,7 +4690,10 @@
       ],
       "male": [ "briefs" ],
       "female": [ "sports_bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4478,7 +4742,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4521,7 +4788,10 @@
       ],
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4536,7 +4806,10 @@
       "both": [ "socks", "suit", "dress_shoes", "knit_scarf", "briefcase", "file", "teleumbrella", "pen", "smart_phone" ],
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4604,7 +4877,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "creation_category": "Unusual",
+    "creation_advantage": "exceptional"
   },
   {
     "type": "profession",
@@ -4678,7 +4953,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4740,7 +5018,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4765,7 +5046,10 @@
       { "level": 4, "name": "computer" },
       { "level": 4, "name": "traps" }
     ],
-    "items": { "both": [ "dress_shoes", "socks", "knit_scarf", "suit" ], "male": [ "briefs" ], "female": [ "bra", "panties" ] }
+    "items": { "both": [ "dress_shoes", "socks", "knit_scarf", "suit" ], "male": [ "briefs" ], "female": [ "bra", "panties" ] },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4796,7 +5080,10 @@
       "both": [ "dress_shoes", "dress_shirt", "knit_scarf", "blazer", "wristwatch", "smart_phone" ],
       "male": [ "briefs", "socks", "pants" ],
       "female": [ "bra", "panties", "stockings", "skirt" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Themed Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4846,7 +5133,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Themed Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4878,7 +5168,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4902,7 +5195,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4916,7 +5212,9 @@
       "both": [ "tshirt", "sneakers", "jacket_light" ],
       "male": [ "briefs", "socks", "pants" ],
       "female": [ "bra", "panties", "stockings", "skirt" ]
-    }
+    },
+    "creation_category": "Unusual",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -4928,7 +5226,10 @@
       "both": [ "house_coat", "slippers", "towel", "guidebook" ],
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4958,7 +5259,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boxer_shorts" ]
-    }
+    },
+    "creation_category": "Outdoors & Agriculture",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4973,7 +5276,9 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Trades & Industry",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -4997,7 +5302,9 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Entertainment & Sports",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
@@ -5005,7 +5312,10 @@
     "name": "Lost Submissive",
     "description": "Early in the rush to safety, you were separated from your master by cruel fate.  Now you are on your own with nothing to your name but a suit of really kinky black leather.  Unfortunately, there's no safewords in the apocalypse.",
     "points": -1,
-    "items": { "both": [ "bondage_suit", "bondage_mask", "boots", "leather_belt", "candle", "matches" ] }
+    "items": { "both": [ "bondage_suit", "bondage_mask", "boots", "leather_belt", "candle", "matches" ] },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Themed Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5021,7 +5331,10 @@
       },
       "male": [ "briefs", "dress_shirt", "pants_checkered", "pocketwatch" ],
       "female": [ "panties", "bra", "dress", "fanny", "gold_watch" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5051,7 +5364,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5069,7 +5385,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "sports_bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Survival Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5081,7 +5400,10 @@
       "both": { "items": [ "smart_phone" ] },
       "male": [ "tux", "socks", "dress_shoes", "briefs" ],
       "female": [ "veil_wedding", "dress_wedding", "stockings", "dress_shoes", "bra", "panties", "purse" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5107,7 +5429,10 @@
       },
       "male": [ "pants_cargo", "tank_top", "boxer_shorts" ],
       "female": [ "skirt", "corset", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Themed Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5143,7 +5468,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boxer_shorts" ]
-    }
+    },
+    "creation_category": "Emergency Services",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5171,7 +5498,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Themed Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5197,12 +5527,15 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "postman",
-    "name": "Mail Carrier",
+    "name": "Delivery Worker",
     "description": "Your skill at avoiding dogs and discarded children's toys while delivering the mail gives you an edge in your new role as a survivor.",
     "points": 1,
     "skills": [ { "level": 3, "name": "driving" }, { "level": 2, "name": "dodge" } ],
@@ -5224,7 +5557,9 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Ordinary People",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
@@ -5239,7 +5574,10 @@
       "female": [ "bra", "panties" ]
     },
     "//": "You were literally in prison.",
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5255,7 +5593,10 @@
       "both": [ "striped_shirt", "striped_pants", "sneakers", "socks", "glass_shiv" ],
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5271,7 +5612,9 @@
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5290,7 +5633,9 @@
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5306,7 +5651,9 @@
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5324,7 +5671,9 @@
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Survival Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5352,7 +5701,9 @@
       ],
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Criminal",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5382,7 +5733,10 @@
       ],
       "male": [ "briefs" ],
       "female": [ "sports_bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Themed Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -5420,7 +5774,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "camisole", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -5460,7 +5817,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -5486,12 +5846,14 @@
       ],
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Business & Society",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
     "id": "priest",
-    "name": "Priest",
+    "name": "Religious Leader",
     "description": "When the apocalypse struck, you did everything you could to protect your parish faithful, but it appears that prayers were not enough.  Now that they are all dead, you should probably find something more tangible to protect you.",
     "points": 0,
     "skills": [ { "level": 5, "name": "speech" } ],
@@ -5501,7 +5863,9 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Business & Society",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
@@ -5514,7 +5878,10 @@
       "both": { "items": [ "kariginu", "eboshi", "pants", "smart_phone", "tabi_dress", "geta", "holy_symbol", "holybook_kojiki" ] },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5528,7 +5895,10 @@
       "both": { "items": [ "pants", "tshirt", "socks", "kufi", "smart_phone", "thawb", "lowtops", "holybook_quran" ] },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5555,7 +5925,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5583,7 +5956,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5612,7 +5988,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5624,7 +6003,10 @@
       "both": [ "karate_gi", "judo_belt_white", "mouthpiece", "socks_ankle", "sneakers" ],
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5643,12 +6025,15 @@
       "both": [ "karate_gi", "judo_belt_orange", "mouthpiece", "socks_ankle", "sneakers" ],
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "blackbelt",
-    "name": "Blackbelt",
+    "name": "Martial Arts Instructor",
     "description": "As the world ends, you alone stand against the coming darkness with your fists of steel.",
     "points": 8,
     "traits": [ "PROF_MA_BLACK" ],
@@ -5662,27 +6047,25 @@
       "both": [ "karate_gi", "judo_belt_black", "mouthpiece", "geta" ],
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boy_shorts" ]
-    }
+    },
+    "creation_category": "Entertainment & Sports",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "worlds_greatest",
-    "name": "World's Greatest Athlete",
-    "description": "Your name reverberated across the world as you set record after record in the Olympics, becoming the greatest of all time. Alas, even with your face plastered across billboards and cereals, the zombies are still more interested in turning you into gold medalist goulash.",
+    "name": "Professional Athlete",
+    "description": "You trained and competed as a professional athlete. Your conditioning and experience are still useful now that competition has given way to survival.",
     "points": 8,
     "traits": [ "GOODCARDIO" ],
-    "skills": [
-      { "level": 10, "name": "swimming" },
-      { "level": 8, "name": "dodge" },
-      { "level": 4, "name": "melee" },
-      { "level": 8, "name": "throw" },
-      { "level": 4, "name": "speech" }
-    ],
+    "skills": [ { "level": 5, "name": "swimming" }, { "level": 4, "name": "dodge" }, { "level": 3, "name": "throw" } ],
     "items": {
       "both": [ "tshirt", "sneakers", "jacket_light" ],
       "male": [ "briefs", "socks", "pants" ],
       "female": [ "bra", "panties", "stockings", "skirt" ]
-    }
+    },
+    "creation_category": "Entertainment & Sports",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -5713,7 +6096,9 @@
         "entries": [ { "item": "towel", "custom-flags": [ "no_auto_equip" ] } ]
       },
       "female": [ "sports_bra" ]
-    }
+    },
+    "creation_category": "Entertainment & Sports",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5741,7 +6126,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Themed Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5771,7 +6159,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Themed Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5812,7 +6203,9 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Science & Technology",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5846,7 +6239,9 @@
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Science & Technology",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5885,7 +6280,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5918,7 +6316,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "sports_bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5957,7 +6358,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Outdoors & Agriculture",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -5982,7 +6385,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6024,7 +6430,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6063,7 +6471,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6113,12 +6523,16 @@
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boy_shorts" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "ident": "waste_ranger",
     "name": "Wasteland Ranger",
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "powerful",
     "description": "If the human race is to survive, the threats facing its existence must be eliminated, no matter the cost.  If it's hostile, you kill it.",
     "points": 6,
     "skills": [
@@ -6221,7 +6635,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boy_shorts" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6285,7 +6701,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6329,7 +6747,9 @@
       "male": [ "chestwrap_fur", "loincloth_fur" ],
       "female": [ "bikini_top_fur", "hot_pants_fur" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6368,7 +6788,9 @@
       "male": [ "chestwrap_fur", "loincloth_fur" ],
       "female": [ "bikini_top_fur", "hot_pants_fur" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6384,7 +6806,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6429,7 +6854,9 @@
       },
       "male": [ "chestwrap_fur", "loincloth_fur" ],
       "female": [ "bikini_top_fur", "hot_pants_fur" ]
-    }
+    },
+    "creation_category": "Outdoors & Agriculture",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6467,7 +6894,10 @@
           { "item": "tinderbox", "charges": [ 10, 20 ] }
         ]
       }
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6500,7 +6930,9 @@
       },
       "female": [ "chestwrap" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6517,7 +6949,9 @@
       "male": [ "trunks" ],
       "female": [ "bikini_top", "bikini_bottom" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6550,7 +6984,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Outdoors & Agriculture",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6600,7 +7036,9 @@
         "cornmeal",
         "salt"
       ]
-    }
+    },
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6650,7 +7088,10 @@
           { "item": "lamp_oil", "container-item": "bottle_plastic_small" }
         ]
       }
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6689,7 +7130,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6727,7 +7170,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6768,12 +7213,14 @@
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "drone_op",
-    "name": "Bionic Robot Technician",
+    "name": "Bionic Robotics Technician",
     "description": "You had a job programming machines such as automatic street cleaners, newsbots and pizza delivery drones, and you were bionically augmented to do so hands-free.  Now all the drones carry guns instead of pizza.",
     "points": 4,
     "CBMs": [ "bio_batteries", "bio_power_storage", "bio_remote", "bio_infolink" ],
@@ -6787,7 +7234,9 @@
       "both": { "items": [ "jumpsuit", "socks", "boots", "backpack", "smart_phone", "wristwatch", "delivery_drone_item" ] },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Unusual",
+    "creation_advantage": "exceptional"
   },
   {
     "type": "profession",
@@ -6819,7 +7268,10 @@
       "female": [ "boy_shorts" ]
     },
     "//": "Implied to be a minor per the description.",
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6852,7 +7304,10 @@
       "female": [ "boy_shorts" ]
     },
     "//": "Implied to be a minor per the description.",
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6897,7 +7352,10 @@
       "female": [ "boy_shorts" ]
     },
     "//": "Minor.",
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6937,7 +7395,10 @@
       "female": [ "boy_shorts" ]
     },
     "//": "Minor.",
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -6969,7 +7430,10 @@
       "female": [ "panties" ]
     },
     "//": "Minor.",
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -6985,7 +7449,10 @@
       "female": [ "boy_shorts" ]
     },
     "//": "Implied to be a minor given its position here among the other student professions.",
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7015,7 +7482,10 @@
       "female": [ "panties" ]
     },
     "//": "Minor.",
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7046,7 +7516,10 @@
       "female": [ "panties" ]
     },
     "//": "Minor.",
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7073,12 +7546,14 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Business & Society",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
     "id": "photojournalist",
-    "name": "Photojournalist",
+    "name": "Journalist",
     "description": "You were a freelance photojournalist before the end.  You have a chance to be the first journalist to cover the apocalypse, though finding a publisher seems more difficult a prospect than usual.  You managed to hold onto your camera, hopefully you can get some fantastic shots.",
     "points": 0,
     "skills": [ { "level": 4, "name": "speech" }, { "level": 2, "name": "barter" } ],
@@ -7089,7 +7564,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "bra" ]
-    }
+    },
+    "creation_category": "Business & Society",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
@@ -7109,7 +7586,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "sports_bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7151,12 +7631,15 @@
       },
       "male": [ "briefs" ],
       "female": [ "sports_bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "rv_camper",
-    "name": "RV Camper",
+    "name": "Road Traveler",
     "description": "You always enjoyed life on the road, driving across the country to see the wonders of nature.  Now nature seems a lot more hostile, and it's a lot harder to get your RV hooked up to shore power.",
     "points": 4,
     "vehicle": "rv",
@@ -7195,7 +7678,9 @@
       },
       "male": [ "briefs" ],
       "female": [ "sports_bra", "boy_shorts" ]
-    }
+    },
+    "creation_category": "Transportation",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
@@ -7203,7 +7688,10 @@
     "copy-from": "rv_camper",
     "name": "Van Camper",
     "description": "You decided to hit the road and never look back, living in the back of a van.  Now instead of worrying about someone knocking on your window at night, you have to worry about zombies mistaking your ride for canned food.",
-    "vehicle": "camper_van"
+    "vehicle": "camper_van",
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Transportation",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7238,7 +7726,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "creation_category": "Trades & Industry",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7272,7 +7762,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "creation_category": "Trades & Industry",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7286,7 +7778,10 @@
       "both": { "items": [ "tshirt", "hoodie", "pants_cargo", "smart_phone", "socks_ankle", "sneakers", "runner_bag", "wristwatch" ] },
       "male": [ "briefs" ],
       "female": [ "sports_bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7315,7 +7810,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7324,12 +7822,15 @@
     "description": "You were out filming a reality TV show in the woods and the cast and crew all seemed to have turned into zombies.  Looks like it's for real now…",
     "points": -1,
     "//": "Naked means naked, suffer. :3",
-    "forbidden_traits": [ "CARRY_PERMIT" ]
+    "forbidden_traits": [ "CARRY_PERMIT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Survival Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "bionic_installer",
-    "name": "Augmentation Associate",
+    "name": "Augmentation Technician",
     "description": "When bionics first emerged, you were quick to make them into your career, and spent your days overseeing their installation.  As one of the few non-zombies in the world that can calibrate an Autodoc, your skills might come in handy now that the world is over.",
     "points": 4,
     "skills": [ { "level": 6, "name": "firstaid" }, { "level": 6, "name": "electronics" }, { "level": 4, "name": "computer" } ],
@@ -7354,7 +7855,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Science & Technology",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7383,7 +7886,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7407,7 +7913,10 @@
       "both": [ "jeans", "polo_shirt", "socks", "dress_shoes", "mbag", "caffeine", "smart_phone", "wristwatch", "pen" ],
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -7434,7 +7943,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7450,7 +7962,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7483,7 +7998,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Medicine",
+    "creation_advantage": "exceptional"
   },
   {
     "type": "profession",
@@ -7498,7 +8015,10 @@
         "entries": [ { "item": "bokken_inferior", "container-item": "scabbard" } ]
       },
       "female": [ "chestwrap" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7530,12 +8050,15 @@
         "entries": [ { "item": "fencing_mask", "custom-flags": [ "no_auto_equip" ] } ]
       },
       "female": [ "plastron_plastic" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "politician",
-    "name": "Career Politician",
+    "name": "Politician",
     "description": "You've spent your life appealing to the people, persuading many and promising much throughout your time in office.  Now that your voting base wants to eat you alive, winning hearts and minds just got that much harder.",
     "points": 2,
     "skills": [ { "level": 8, "name": "barter" }, { "level": 8, "name": "speech" } ],
@@ -7558,7 +8081,9 @@
       ],
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Business & Society",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
@@ -7589,7 +8114,9 @@
       ],
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Outdoors & Agriculture",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7625,7 +8152,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Themed Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7643,7 +8173,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "creation_category": "Entertainment & Sports",
+    "creation_advantage": "ordinary"
   },
   {
     "type": "profession",
@@ -7655,7 +8187,10 @@
       "both": [ "sneakers", "socks", "jeans", "tshirt", "wristwatch", "jacket_light", "survival_kit" ],
       "male": [ "boxer_shorts" ],
       "female": [ "panties", "bra" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7693,7 +8228,9 @@
           { "item": "colt_saa", "ammo-item": "45colt_jhp", "charges": 6, "container-item": "sholster" }
         ]
       }
-    }
+    },
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7708,7 +8245,10 @@
       "male": [ "boxer_shorts", "pants", "slippers", "tank_top", "socks", "gold_chain", "hat_ball", "gold_watch" ],
       "female": [ "tshirt_cropped", "bra", "panties", "hot_pants", "sneakers", "socks", "silver_bracelet", "purse", "silver_necklace" ]
     },
-    "npcs": [ "NC_PROF_FRAT", "NC_PROF_FRAT" ]
+    "npcs": [ "NC_PROF_FRAT", "NC_PROF_FRAT" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Themed Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7753,7 +8293,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boy_shorts" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7762,7 +8304,10 @@
     "description": "You managed to get to your UH-60.  Your co-pilot didn't.  You got to see things fall apart from the sky, transporting soldiers and survivors from one holdout to the next, but now it's just you and your bird.",
     "vehicle": "helicopter_blackhawk_3a",
     "points": 7,
-    "copy-from": "mili_pilot"
+    "copy-from": "mili_pilot",
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7808,7 +8353,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boy_shorts" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7817,7 +8364,10 @@
     "description": "You thought the end of the world would see you dueling the PLAAF while ICBMs streak overhead.  Instead the end was a long day of desperate sorties as monstrosities swarmed every city within your craft's operational range.  Your airbase was overrun too, and every landing strip just seems more hostile than the last.",
     "vehicle": "plane_f35_lightning",
     "points": 8,
-    "copy-from": "fighter_pilot"
+    "copy-from": "fighter_pilot",
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7826,7 +8376,10 @@
     "description": "You thought the end of the world would see you dueling the PLAAF while ICBMs streak overhead.  Instead the end was a long day of desperate sorties as monstrosities swarmed every city within your craft's operational range.  Your airbase was overrun too, and every landing strip just seems more hostile than the last.",
     "vehicle": "plane_f15e_eagle",
     "points": 8,
-    "copy-from": "fighter_pilot"
+    "copy-from": "fighter_pilot",
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7835,12 +8388,15 @@
     "description": "You thought the end of the world would see you dueling the PLAAF while ICBMs streak overhead.  Instead the end was a long day of desperate sorties as monstrosities swarmed every city within your craft's operational range.  Your airbase was overrun too, and every landing strip just seems more hostile than the last.",
     "vehicle": "plane_av8_harrier",
     "points": 8,
-    "copy-from": "fighter_pilot"
+    "copy-from": "fighter_pilot",
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "hitman",
-    "name": { "male": "Hitman", "female": "Hitwoman" },
+    "name": "Hitman",
     "description": "You were a killer for hire, trained and equipped to efficiently eliminate your target while keeping a low profile.  No one's hiring now that the world's ended, but your skills may prove useful for staying alive.",
     "points": 5,
     "starting_cash": 2000000,
@@ -7884,7 +8440,9 @@
         "platinum_necklace",
         "platinum_hairpin"
       ]
-    }
+    },
+    "creation_category": "Criminal",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -7936,7 +8494,9 @@
         "platinum_necklace",
         "platinum_hairpin"
       ]
-    }
+    },
+    "creation_category": "Criminal",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -7953,7 +8513,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -7989,7 +8551,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8038,7 +8603,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8077,7 +8645,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8110,7 +8681,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8152,7 +8726,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boy_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8204,7 +8781,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8258,7 +8838,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8299,7 +8882,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -8320,7 +8906,10 @@
       "both": [ "dress_shirt", "pants", "socks", "boots", "coat_lab", "glasses_safety", "wristwatch" ],
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8337,7 +8926,10 @@
       },
       "male": [ "briefs", "socks", "dress_shoes", "tux" ],
       "female": [ "panties", "bra", "stockings", "dress_shoes", "maid_dress", "maid_hat" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8369,7 +8961,10 @@
       },
       "male": [ "boxer_shorts", "tux", "bowhat" ],
       "female": [ "bra", "panties", "gown", "long_glove_white", "purse" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8393,7 +8988,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8424,7 +9022,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8462,7 +9063,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8477,7 +9081,9 @@
       "female": [ "bra", "panties" ]
     },
     "flags": [ "SCEN_ONLY" ],
-    "npcs": [ "NC_PROF_ESCAPIST", "NC_PROF_ESCAPIST", "NC_PROF_ESCAPIST" ]
+    "npcs": [ "NC_PROF_ESCAPIST", "NC_PROF_ESCAPIST", "NC_PROF_ESCAPIST" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8488,7 +9094,9 @@
     "skills": [ { "level": 1, "name": "speech" } ],
     "items": { "both": { "items": [ "subsuit_xl" ] }, "male": [ "briefs" ], "female": [ "bra", "panties" ] },
     "flags": [ "SCEN_ONLY" ],
-    "npcs": [ "NC_PROF_ESCAPIST_LAB", "NC_PROF_ESCAPIST_LAB", "NC_PROF_ESCAPIST_LAB" ]
+    "npcs": [ "NC_PROF_ESCAPIST_LAB", "NC_PROF_ESCAPIST_LAB", "NC_PROF_ESCAPIST_LAB" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8502,7 +9110,9 @@
       "female": [ "chestwrap" ]
     },
     "flags": [ "SCEN_ONLY" ],
-    "npcs": [ "NC_PROF_ESCAPIST_MIGO", "NC_PROF_ESCAPIST_MIGO", "NC_PROF_ESCAPIST_MIGO" ]
+    "npcs": [ "NC_PROF_ESCAPIST_MIGO", "NC_PROF_ESCAPIST_MIGO", "NC_PROF_ESCAPIST_MIGO" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8528,7 +9138,10 @@
         "entries": [ { "item": "switchblade", "custom-flags": [ "auto_wield" ] } ]
       }
     },
-    "npcs": [ "NC_PROF_GRAFFITI", "NC_PROF_GRAFFITI" ]
+    "npcs": [ "NC_PROF_GRAFFITI", "NC_PROF_GRAFFITI" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8561,7 +9174,10 @@
       "female": { "entries": [ { "item": "panties" }, { "item": "bra" } ] }
     },
     "npcs": [ "NC_PROF_HEIST_SHOOTER", "NC_PROF_HEIST_THIEF" ],
-    "missions": [ "MISSION_HEIST_DRIVER" ]
+    "missions": [ "MISSION_HEIST_DRIVER" ],
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8610,7 +9226,9 @@
       "NC_PROF_NEIGHBORHOOD_DELINQUENT"
     ],
     "flags": [ "SCEN_ONLY" ],
-    "missions": [ "MISSION_HEIST_NEIGHBORHOOD_WATCH" ]
+    "missions": [ "MISSION_HEIST_NEIGHBORHOOD_WATCH" ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8648,7 +9266,9 @@
       "female": { "entries": [ { "item": "panties" }, { "item": "bra" } ] }
     },
     "npcs": [ "NC_PROF_GANG_SCRAPPER_1", "NC_PROF_GANG_SCRAPPER_2", "NC_PROF_GANG_SCRAPPER_3", "NC_PROF_GANG_SCRAPPER_4" ],
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Ordinary People",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8691,12 +9311,14 @@
       "male": { "entries": [ { "item": "boxer_shorts" } ] },
       "female": { "entries": [ { "item": "panties" }, { "item": "bra" } ] }
     },
-    "missions": [ "MISSION_ONE_BIG_NEST" ]
+    "missions": [ "MISSION_ONE_BIG_NEST" ],
+    "creation_category": "Trades & Industry",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
     "id": "hazmat_unit",
-    "name": "Hazmat Unit",
+    "name": "Hazmat Specialist",
     "description": "You were deployed to autopsy one of the rioters showing feral behavior before being put down.  When they got back up, you knew this was out of your pay grade.",
     "points": 2,
     "skills": [ { "level": 6, "name": "firstaid" } ],
@@ -8717,7 +9339,9 @@
       },
       "male": { "entries": [ { "item": "boxer_shorts" } ] },
       "female": { "entries": [ { "item": "bra" }, { "item": "panties" } ] }
-    }
+    },
+    "creation_category": "Emergency Services",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8770,7 +9394,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8817,7 +9444,10 @@
       },
       "male": { "entries": [ { "item": "boxer_shorts" } ] },
       "female": { "entries": [ { "item": "sports_bra" }, { "item": "boxer_shorts" } ] }
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8872,7 +9502,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "creation_category": "Military",
+    "creation_advantage": "powerful"
   },
   {
     "type": "profession",
@@ -8891,7 +9523,10 @@
         "entries": [ { "item": "longsword", "container-item": "scabbard" } ]
       },
       "female": [ "chestwrap" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8937,7 +9572,9 @@
     "points": 7,
     "//": "Skyfarer, guns likely should be restricted to early 1900s for the vibe.",
     "forbidden_traits": [ "CARRY_PERMIT" ],
-    "flags": [ "SCEN_ONLY", "VEH_GROUNDED" ]
+    "flags": [ "VEH_GROUNDED", "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -8972,7 +9609,9 @@
     },
     "//": "Skyfarer, guns likely should be restricted to early 1900s for the vibe.",
     "forbidden_traits": [ "CARRY_PERMIT" ],
-    "flags": [ "SCEN_ONLY", "VEH_GROUNDED" ]
+    "flags": [ "VEH_GROUNDED", "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -9005,7 +9644,9 @@
     },
     "//": "Skyfarer, guns likely should be restricted to early 1900s for the vibe.",
     "forbidden_traits": [ "CARRY_PERMIT" ],
-    "flags": [ "SCEN_ONLY", "VEH_GROUNDED" ]
+    "flags": [ "VEH_GROUNDED", "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -9046,7 +9687,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -9087,7 +9730,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -9128,7 +9773,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -9173,7 +9820,9 @@
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
     },
-    "flags": [ "SCEN_ONLY" ]
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Military",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -9229,7 +9878,10 @@
       },
       "male": [ "boxer_shorts", "platinum_necklace" ],
       "female": [ "boy_shorts", "sports_bra", "blue_topaz_platinum_earring" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Themed Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -9256,7 +9908,9 @@
       "both": { "items": [ "pants_army", "undershirt", "jacket_army", "socks", "boots_combat", "wristwatch", "smart_phone" ] },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "creation_category": "Military",
+    "creation_advantage": "exceptional"
   },
   {
     "type": "profession",
@@ -9314,7 +9968,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "creation_category": "Unusual",
+    "creation_advantage": "prepared"
   },
   {
     "type": "item_group",
@@ -9390,7 +10046,10 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -9406,7 +10065,9 @@
       },
       "male": [ "briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "creation_category": "Medicine",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -9462,7 +10123,10 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "boy_shorts", "sports_bra" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Escape Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -9488,7 +10152,10 @@
       },
       "male": [ "boxer_briefs" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -9503,7 +10170,10 @@
       },
       "male": [ "boxer_shorts", "undershirt" ],
       "female": [ "bra", "panties" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Long-Term Survivors",
+    "creation_advantage": "prepared"
   },
   {
     "type": "profession",
@@ -9544,6 +10214,9 @@
       },
       "male": [ "boxer_shorts" ],
       "female": [ "sports_bra", "boxer_shorts" ]
-    }
+    },
+    "flags": [ "SCEN_ONLY" ],
+    "creation_category": "Scenario Roles",
+    "creation_advantage": "prepared"
   }
 ]

@@ -1,0 +1,358 @@
+[
+  {
+    "type": "background",
+    "id": "outdoor_enthusiast",
+    "name": "Outdoor Enthusiast",
+    "description": "You spent weekends hiking and camping, learning to look after yourself away from roads and town.",
+    "category": "Outdoors",
+    "skills": [ { "name": "survival", "level": 2 }, { "name": "firstaid", "level": 2 }, { "name": "swimming", "level": 2 } ],
+    "traits": [ "OUTDOORSMAN" ]
+  },
+  {
+    "type": "background",
+    "id": "bushcrafter",
+    "name": "Bushcrafter",
+    "description": "You practiced building shelters, making tools, and living outdoors with what you could find.",
+    "category": "Outdoors",
+    "skills": [ { "name": "survival", "level": 4 }, { "name": "fabrication", "level": 3 }, { "name": "traps", "level": 2 } ],
+    "traits": [ "OUTDOORSMAN" ]
+  },
+  {
+    "type": "background",
+    "id": "recreational_hunter",
+    "name": "Recreational Hunter",
+    "description": "You hunted game for recreation and learned to track it and handle a rifle.",
+    "category": "Outdoors",
+    "skills": [ { "name": "gun", "level": 3 }, { "name": "rifle", "level": 3 }, { "name": "survival", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "archery_enthusiast",
+    "name": "Archery Enthusiast",
+    "description": "You regularly practiced archery, whether at a range or out in the field.",
+    "category": "Outdoors",
+    "skills": [ { "name": "archery", "level": 4 }, { "name": "survival", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "angler",
+    "name": "Angler",
+    "description": "You spent much of your spare time fishing along rivers and lakes.",
+    "category": "Outdoors",
+    "skills": [ { "name": "survival", "level": 3 }, { "name": "swimming", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "doomsday_prepper",
+    "name": "Doomsday Prepper",
+    "description": "You stored supplies and practiced basic fieldcraft in case of disaster.",
+    "category": "Outdoors",
+    "skills": [
+      { "name": "survival", "level": 3 },
+      { "name": "fabrication", "level": 3 },
+      { "name": "firstaid", "level": 3 },
+      { "name": "traps", "level": 2 }
+    ]
+  },
+  {
+    "type": "background",
+    "id": "military_veteran",
+    "name": "Military Veteran",
+    "description": "You served in the military and retained your field and weapons training.",
+    "category": "Combat",
+    "skills": [
+      { "name": "gun", "level": 3 },
+      { "name": "rifle", "level": 3 },
+      { "name": "melee", "level": 2 },
+      { "name": "firstaid", "level": 2 },
+      { "name": "survival", "level": 2 }
+    ]
+  },
+  {
+    "type": "background",
+    "id": "martial_arts_training",
+    "name": "Martial Arts Training",
+    "description": "You trained regularly in a martial arts school.",
+    "category": "Combat",
+    "skills": [ { "name": "unarmed", "level": 3 }, { "name": "melee", "level": 2 }, { "name": "dodge", "level": 3 } ],
+    "traits": [ "MARTIAL_ARTS" ],
+    "conflicts": [ "melee_weapon_training", "self_defense_training", "shaolin_training" ]
+  },
+  {
+    "type": "background",
+    "id": "self_defense_training",
+    "name": "Self-Defense Training",
+    "description": "You practiced practical techniques for defending yourself at close quarters.",
+    "category": "Combat",
+    "skills": [ { "name": "unarmed", "level": 3 }, { "name": "dodge", "level": 3 } ],
+    "traits": [ "MARTIAL_ARTS2" ],
+    "conflicts": [ "martial_arts_training", "melee_weapon_training", "shaolin_training" ]
+  },
+  {
+    "type": "background",
+    "id": "shaolin_training",
+    "name": "Shaolin Training",
+    "description": "You trained in a Shaolin martial arts tradition.",
+    "category": "Combat",
+    "skills": [ { "name": "unarmed", "level": 4 }, { "name": "melee", "level": 3 }, { "name": "dodge", "level": 3 } ],
+    "traits": [ "MARTIAL_ARTS3" ],
+    "conflicts": [ "martial_arts_training", "melee_weapon_training", "self_defense_training" ]
+  },
+  {
+    "type": "background",
+    "id": "melee_weapon_training",
+    "name": "Melee Weapon Training",
+    "description": "You practiced fighting with hand weapons and sparred with other practitioners.",
+    "category": "Combat",
+    "skills": [
+      { "name": "melee", "level": 3 },
+      { "name": "cutting", "level": 3 },
+      { "name": "stabbing", "level": 2 },
+      { "name": "dodge", "level": 2 }
+    ],
+    "traits": [ "MARTIAL_ARTS5" ],
+    "conflicts": [ "martial_arts_training", "self_defense_training", "shaolin_training" ]
+  },
+  {
+    "type": "background",
+    "id": "competitive_shooter",
+    "name": "Competitive Shooter",
+    "description": "You trained and competed in shooting matches.",
+    "category": "Combat",
+    "skills": [ { "name": "gun", "level": 4 }, { "name": "pistol", "level": 3 }, { "name": "rifle", "level": 3 } ]
+  },
+  {
+    "type": "background",
+    "id": "concealed_carry",
+    "name": "Concealed Carry",
+    "description": "You trained to handle a handgun and obtained a concealed carry permit.",
+    "category": "Combat",
+    "skills": [ { "name": "gun", "level": 2 }, { "name": "pistol", "level": 2 } ],
+    "traits": [ "CARRY_PERMIT" ]
+  },
+  {
+    "type": "background",
+    "id": "parkour_practitioner",
+    "name": "Parkour Practitioner",
+    "description": "You practiced crossing urban obstacles quickly and safely.",
+    "category": "Athletics",
+    "skills": [ { "name": "dodge", "level": 4 }, { "name": "swimming", "level": 2 } ],
+    "traits": [ "PARKOUR" ]
+  },
+  {
+    "type": "background",
+    "id": "competitive_swimmer",
+    "name": "Competitive Swimmer",
+    "description": "You trained and raced as a competitive swimmer.",
+    "category": "Athletics",
+    "skills": [ { "name": "swimming", "level": 5 } ]
+  },
+  {
+    "type": "background",
+    "id": "team_sports_athlete",
+    "name": "Team Sports Athlete",
+    "description": "You played team sports and developed coordination through regular drills and matches.",
+    "category": "Athletics",
+    "skills": [ { "name": "throw", "level": 3 }, { "name": "dodge", "level": 3 }, { "name": "swimming", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "skater",
+    "name": "Skater",
+    "description": "You regularly skated for recreation or transportation.",
+    "category": "Athletics",
+    "skills": [ { "name": "driving", "level": 3 }, { "name": "dodge", "level": 2 } ],
+    "traits": [ "PROF_SKATER" ]
+  },
+  {
+    "type": "background",
+    "id": "competitive_fencer",
+    "name": "Competitive Fencer",
+    "description": "You trained for bouts and competed in fencing tournaments.",
+    "category": "Athletics",
+    "skills": [ { "name": "stabbing", "level": 4 }, { "name": "melee", "level": 3 }, { "name": "dodge", "level": 3 } ],
+    "traits": [ "MARTIAL_FENCING" ]
+  },
+  {
+    "type": "background",
+    "id": "amateur_mechanic",
+    "name": "Amateur Mechanic",
+    "description": "You spent your spare time repairing and maintaining vehicles.",
+    "category": "Technical",
+    "skills": [ { "name": "mechanics", "level": 3 }, { "name": "driving", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "electronics_hobbyist",
+    "name": "Electronics Hobbyist",
+    "description": "You built and repaired electronic devices as a hobby.",
+    "category": "Technical",
+    "skills": [ { "name": "electronics", "level": 3 }, { "name": "computer", "level": 2 }, { "name": "mechanics", "level": 1 } ]
+  },
+  {
+    "type": "background",
+    "id": "radio_enthusiast",
+    "name": "Radio Enthusiast",
+    "description": "You built antennas and operated amateur radio equipment.",
+    "category": "Technical",
+    "skills": [ { "name": "electronics", "level": 4 }, { "name": "computer", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "computer_enthusiast",
+    "name": "Computer Enthusiast",
+    "description": "You spent your free time building, maintaining, and experimenting with computers.",
+    "category": "Technical",
+    "skills": [ { "name": "computer", "level": 4 }, { "name": "electronics", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "amateur_scientist",
+    "name": "Amateur Scientist",
+    "description": "You pursued science outside of work, conducting small experiments and building instruments.",
+    "category": "Technical",
+    "skills": [ { "name": "cooking", "level": 3 }, { "name": "electronics", "level": 2 }, { "name": "computer", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "home_woodworker",
+    "name": "Home Woodworker",
+    "description": "You made furniture and other projects in a home workshop.",
+    "category": "Craftsmanship",
+    "skills": [ { "name": "fabrication", "level": 4 } ]
+  },
+  {
+    "type": "background",
+    "id": "hobby_blacksmith",
+    "name": "Hobby Blacksmith",
+    "description": "You spent your spare time learning to shape and repair metal in a forge.",
+    "category": "Craftsmanship",
+    "skills": [ { "name": "fabrication", "level": 4 }, { "name": "mechanics", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "textile_artist",
+    "name": "Textile Artist",
+    "description": "You designed and made clothing and other fabric projects.",
+    "category": "Craftsmanship",
+    "skills": [ { "name": "tailor", "level": 4 }, { "name": "fabrication", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "homebrewer",
+    "name": "Homebrewer",
+    "description": "You learned to manage fermentation while brewing drinks at home.",
+    "category": "Craftsmanship",
+    "skills": [ { "name": "cooking", "level": 4 } ]
+  },
+  {
+    "type": "background",
+    "id": "hobby_cook",
+    "name": "Hobby Cook",
+    "description": "You regularly cooked for yourself and others and enjoyed experimenting with recipes.",
+    "category": "Craftsmanship",
+    "skills": [ { "name": "cooking", "level": 4 } ],
+    "traits": [ "GOURMAND" ]
+  },
+  {
+    "type": "background",
+    "id": "urban_explorer",
+    "name": "Urban Explorer",
+    "description": "You explored abandoned buildings and learned to spot hazards along the way.",
+    "category": "Lifestyle & Community",
+    "skills": [ { "name": "traps", "level": 3 }, { "name": "dodge", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "tabletop_gamer",
+    "name": "Tabletop Gamer",
+    "description": "You ran tabletop games and spent weekends telling stories and solving problems with friends.",
+    "category": "Lifestyle & Community",
+    "skills": [ { "name": "speech", "level": 3 }, { "name": "survival", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "cosplayer",
+    "name": "Cosplayer",
+    "description": "You made costumes and props to wear at conventions and events.",
+    "category": "Lifestyle & Community",
+    "skills": [ { "name": "tailor", "level": 3 }, { "name": "fabrication", "level": 3 } ]
+  },
+  {
+    "type": "background",
+    "id": "historical_reenactor",
+    "name": "Historical Reenactor",
+    "description": "You recreated historical clothing and equipment and practiced period drills.",
+    "category": "Lifestyle & Community",
+    "skills": [ { "name": "tailor", "level": 3 }, { "name": "fabrication", "level": 2 }, { "name": "melee", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "volunteer_emt",
+    "name": "Volunteer EMT",
+    "description": "You volunteered as an emergency medical technician in your community.",
+    "category": "Lifestyle & Community",
+    "skills": [ { "name": "firstaid", "level": 4 } ]
+  },
+  {
+    "type": "background",
+    "id": "volunteer_firefighter",
+    "name": "Volunteer Firefighter",
+    "description": "You trained and responded to emergencies with a volunteer fire department.",
+    "category": "Lifestyle & Community",
+    "skills": [ { "name": "firstaid", "level": 3 }, { "name": "bashing", "level": 2 }, { "name": "cutting", "level": 2 } ]
+  },
+  {
+    "type": "background",
+    "id": "community_organizer",
+    "name": "Community Organizer",
+    "description": "You brought neighbors together and organized local events and projects.",
+    "category": "Lifestyle & Community",
+    "skills": [ { "name": "speech", "level": 4 }, { "name": "barter", "level": 3 } ]
+  },
+  {
+    "type": "background",
+    "id": "con_artist",
+    "name": "Con Artist",
+    "description": "You learned to read people and talk them into deals that favored you.",
+    "category": "Lifestyle & Community",
+    "skills": [ { "name": "speech", "level": 4 }, { "name": "barter", "level": 3 } ],
+    "traits": [ "LIAR" ]
+  },
+  {
+    "type": "background",
+    "id": "nicotine_dependence",
+    "name": "Nicotine Dependence",
+    "description": "You developed a dependence on nicotine before the Cataclysm.",
+    "category": "Dependencies",
+    "skills": [  ],
+    "addictions": [ { "type": "nicotine", "intensity": 10 } ]
+  },
+  {
+    "type": "background",
+    "id": "cocaine_dependence",
+    "name": "Cocaine Dependence",
+    "description": "You developed a dependence on cocaine before the Cataclysm.",
+    "category": "Dependencies",
+    "skills": [  ],
+    "addictions": [ { "type": "crack", "intensity": 20 } ]
+  },
+  {
+    "type": "background",
+    "id": "amphetamine_dependence",
+    "name": "Amphetamine Dependence",
+    "description": "You developed a dependence on amphetamine before the Cataclysm.",
+    "category": "Dependencies",
+    "skills": [  ],
+    "addictions": [ { "type": "amphetamine", "intensity": 30 } ]
+  },
+  {
+    "type": "background",
+    "id": "opioid_dependence",
+    "name": "Opioid Dependence",
+    "description": "You developed a dependence on opioid before the Cataclysm.",
+    "category": "Dependencies",
+    "skills": [  ],
+    "addictions": [ { "type": "opiate", "intensity": 20 } ]
+  }
+]

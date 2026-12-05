@@ -29,7 +29,6 @@ namespace debug_menu {
 class mission_debug;
 } // namespace debug_menu
 struct mtype;
-struct points_left;
 class teleporter_list;
 
 // Monster visible in different directions (safe mode & compass)
@@ -80,7 +79,6 @@ public:
 
     // newcharacter.cpp
     auto create() -> bool;
-    void randomize(bool random_scenario, points_left& points);
     void randomize_cosmetics();
 
     bool is_avatar() const override { return true; }

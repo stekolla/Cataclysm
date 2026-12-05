@@ -9,7 +9,10 @@
     "changes_to": [ "FLEET2" ],
     "category": [ "SPIDER", "MOUSE", "RABBIT" ],
     "types": [ "RUNNING" ],
-    "movecost_flatground_modifier": 0.85
+    "movecost_flatground_modifier": 0.85,
+    "creation_category": "physical",
+    "creation_group": "Movement speed",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -48,7 +51,10 @@
     "starting_trait": true,
     "category": [ "ALPHA", "MOUSE", "ELFA", "RABBIT" ],
     "cancels": [ "BADHEARING" ],
-    "hearing_modifier": 1.5
+    "hearing_modifier": 1.5,
+    "creation_category": "sensory",
+    "creation_group": "Hearing",
+    "creation_order": 2
   },
   {
     "type": "mutation",
@@ -71,7 +77,8 @@
     "starting_trait": true,
     "description": "You never paid attention to your surroundings and specifically to people around you.  You can't judge intent of critters you see.",
     "purifiable": false,
-    "valid": false
+    "valid": false,
+    "creation_category": "sensory"
   },
   {
     "type": "mutation",
@@ -79,7 +86,7 @@
     "name": { "str": "Outdoorsman" },
     "points": 1,
     "description": "You are accustomed to being exposed to the elements.  This decreases morale penalties for being wet.",
-    "starting_trait": true,
+    "starting_trait": false,
     "purifiable": false,
     "valid": false,
     "wet_protection": [
@@ -101,7 +108,7 @@
     "name": { "str": "Parkour Expert" },
     "points": 2,
     "description": "You're skilled at clearing obstacles; terrain like railings or counters are as easy for you to move on as solid ground.  Your experience also allows you to take reduced damage from falls.",
-    "starting_trait": true,
+    "starting_trait": false,
     "valid": false,
     "purifiable": false,
     "cancels": [ "BADKNEES", "FELINE_FLEXIBILITY" ],
@@ -119,7 +126,10 @@
     "cancels": [ "BADCARDIO" ],
     "changes_to": [ "GOODCARDIO2" ],
     "category": [ "FISH", "LUPINE", "MOUSE", "INSECT", "ALPHA" ],
-    "max_stamina_modifier": 1.25
+    "max_stamina_modifier": 1.25,
+    "creation_category": "physical",
+    "creation_group": "Endurance",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -142,7 +152,8 @@
     "description": "You're just generally quick!  You get a 10% bonus to action points.",
     "starting_trait": true,
     "category": [ "FISH", "BIRD", "INSECT", "TROGLOBITE", "CHIMERA", "RAPTOR", "MOUSE", "RABBIT", "ALPHA" ],
-    "speed_modifier": 1.1
+    "speed_modifier": 1.1,
+    "creation_category": "physical"
   },
   {
     "type": "mutation",
@@ -153,7 +164,10 @@
     "starting_trait": true,
     "valid": false,
     "category": [ "RAT", "MOUSE" ],
-    "cancels": [ "BADTEMPER" ]
+    "cancels": [ "BADTEMPER" ],
+    "creation_category": "social",
+    "creation_group": "Temperament",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -167,7 +181,10 @@
     "category": [ "MEDICAL" ],
     "healing_awake": 0.2,
     "healing_resting": 0.5,
-    "mending_modifier": 0.5
+    "mending_modifier": 0.5,
+    "creation_category": "health",
+    "creation_group": "Healing",
+    "creation_order": 3
   },
   {
     "type": "mutation",
@@ -180,7 +197,10 @@
     "types": [ "METABOLISM" ],
     "changes_to": [ "GIZZARD", "COLDBLOOD" ],
     "category": [ "FISH", "BIRD", "INSECT", "TROGLOBITE" ],
-    "metabolism_modifier": -0.333
+    "metabolism_modifier": -0.333,
+    "creation_category": "health",
+    "creation_group": "Metabolism",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -193,7 +213,10 @@
     "valid": false,
     "cancels": [ "INSOMNIA" ],
     "category": [ "MOUSE", "INSECT", "RABBIT" ],
-    "mut_enchantments": [ { "values": [ { "value": "SLEEPY", "add": 40 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "SLEEPY", "add": 40 } ] } ],
+    "creation_category": "health",
+    "creation_group": "Ease of sleeping",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -217,7 +240,10 @@
     "valid": false,
     "cancels": [ "MORE_PAIN", "MORE_PAIN2", "MORE_PAIN3" ],
     "category": [ "MEDICAL", "CHIMERA" ],
-    "mut_enchantments": [ { "values": [ { "value": "PAIN_GAIN", "multiply": -0.33 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "PAIN_GAIN", "multiply": -0.33 } ] } ],
+    "creation_category": "health",
+    "creation_group": "Pain sensitivity",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -229,7 +255,8 @@
     "changes_to": [ "NIGHTVISION2" ],
     "cancels": [ "ELFA_NV", "ELFA_FNV", "FEL_NV", "URSINE_EYE" ],
     "category": [ "BIRD", "CATTLE", "INSECT", "URSINE" ],
-    "night_vision_range": 2
+    "night_vision_range": 2,
+    "creation_category": "sensory"
   },
   {
     "type": "mutation",
@@ -239,7 +266,8 @@
     "description": "Your system is rather tolerant of poisons and toxins, and most will affect you less.",
     "starting_trait": true,
     "category": [ "INSECT", "SERPENT", "SLIME", "SPIDER", "MEDICAL" ],
-    "mut_enchantments": [ { "flags": [ "FOOD_POISON_IMMUNE" ] } ]
+    "mut_enchantments": [ { "flags": [ "FOOD_POISON_IMMUNE" ] } ],
+    "creation_category": "health"
   },
   {
     "type": "mutation",
@@ -250,7 +278,10 @@
     "reading_speed_multiplier": 0.8,
     "starting_trait": true,
     "valid": false,
-    "cancels": [ "ILLITERATE", "SLOWREADER" ]
+    "cancels": [ "ILLITERATE", "SLOWREADER" ],
+    "creation_category": "mental",
+    "creation_group": "Reading",
+    "creation_order": 2
   },
   {
     "type": "mutation",
@@ -287,7 +318,10 @@
     "cancels": [ "FLIMSY", "FLIMSY2", "FLIMSY3", "GLASSJAW" ],
     "changes_to": [ "TOUGH2" ],
     "social_modifiers": { "intimidate": 2 },
-    "hp_modifier": 0.2
+    "hp_modifier": 0.2,
+    "creation_category": "physical",
+    "creation_group": "Durability",
+    "creation_order": 3
   },
   {
     "type": "mutation",
@@ -323,7 +357,10 @@
     "starting_trait": true,
     "category": [ "LIZARD", "CATTLE", "CHIMERA", "RAPTOR" ],
     "cancels": [ "THINSKIN" ],
-    "armor": [ { "parts": "ALL", "physical": 2 } ]
+    "armor": [ { "parts": "ALL", "physical": 2 } ],
+    "creation_category": "physical",
+    "creation_group": "Skin durability",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -335,7 +372,10 @@
     "valid": false,
     "purifiable": false,
     "cancels": [ "DISORGANIZED" ],
-    "packmule_modifier": 1.4
+    "packmule_modifier": 1.4,
+    "creation_category": "physical",
+    "creation_group": "Organization",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -347,7 +387,10 @@
     "valid": false,
     "category": [ "CATTLE", "URSINE" ],
     "cancels": [ "BADBACK" ],
-    "weight_capacity_modifier": 1.35
+    "weight_capacity_modifier": 1.35,
+    "creation_category": "physical",
+    "creation_group": "Carrying capacity",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -358,7 +401,10 @@
     "starting_trait": true,
     "valid": false,
     "purifiable": false,
-    "cancels": [ "SLOWLEARNER" ]
+    "cancels": [ "SLOWLEARNER" ],
+    "creation_category": "mental",
+    "creation_group": "Learning",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -369,7 +415,8 @@
     "starting_trait": true,
     "changes_to": [ "NAUSEA" ],
     "cancels": [ "WEAKSTOMACH" ],
-    "mut_enchantments": [ { "values": [ { "value": "VOMIT_MOD", "multiply": -0.5 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "VOMIT_MOD", "multiply": -0.5 } ] } ],
+    "creation_category": "health"
   },
   {
     "type": "mutation",
@@ -379,7 +426,8 @@
     "description": "Your attacks are 10% faster overall.  You are also better at recovering from a miss, and will be able to attempt another strike faster.",
     "starting_trait": true,
     "attackcost_modifier": 0.9,
-    "category": [ "BIRD", "BEAST", "RAPTOR", "MOUSE", "FELINE", "RABBIT" ]
+    "category": [ "BIRD", "BEAST", "RAPTOR", "MOUSE", "FELINE", "RABBIT" ],
+    "creation_category": "physical"
   },
   {
     "type": "mutation",
@@ -391,7 +439,8 @@
     "social_modifiers": { "persuade": 5 },
     "valid": false,
     "purifiable": false,
-    "flags": [ "SPIRITUAL" ]
+    "flags": [ "SPIRITUAL" ],
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -401,7 +450,10 @@
     "description": "You can handle intoxicants well.  Their effects clear up more quickly for you.",
     "starting_trait": true,
     "leads_to": [ "ALCMET" ],
-    "cancels": [ "LIGHTWEIGHT" ]
+    "cancels": [ "LIGHTWEIGHT" ],
+    "creation_category": "health",
+    "creation_group": "Substance tolerance",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -411,7 +463,8 @@
     "description": "You eat faster, and can eat and drink more, than anyone else!  You also enjoy food more; delicious food is better for your morale, and you don't mind unsavory meals as much.",
     "starting_trait": true,
     "category": [ "MOUSE", "LUPINE", "SERPENT" ],
-    "valid": false
+    "valid": false,
+    "creation_category": "dietary"
   },
   {
     "type": "mutation",
@@ -422,7 +475,8 @@
     "starting_trait": true,
     "valid": false,
     "purifiable": false,
-    "cancels": [ "ILLITERATE" ]
+    "cancels": [ "ILLITERATE" ],
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -442,7 +496,10 @@
           { "value": "ADDICTION_TIME_PER_INTENSITY", "add": 10800 }
         ]
       }
-    ]
+    ],
+    "creation_category": "health",
+    "creation_group": "Addiction susceptibility",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -453,7 +510,8 @@
     "starting_trait": true,
     "category": [ "BEAST", "ELFA" ],
     "changes_to": [ "ANIMALEMPATH2" ],
-    "cancels": [ "ANIMALDISCORD" ]
+    "cancels": [ "ANIMALDISCORD" ],
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -473,7 +531,8 @@
     "description": "There's something about you that creatures find frightening, and they are more likely to try to flee.",
     "starting_trait": true,
     "category": [ "BEAST", "INSECT", "CHIMERA" ],
-    "social_modifiers": { "intimidate": 15 }
+    "social_modifiers": { "intimidate": 15 },
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -482,7 +541,8 @@
     "points": 1,
     "description": "If you are in a very dangerous situation, you may experience a temporary rush which increases your speed and strength significantly.",
     "starting_trait": true,
-    "category": [ "BEAST", "CHIMERA" ]
+    "category": [ "BEAST", "CHIMERA" ],
+    "creation_category": "physical"
   },
   {
     "type": "mutation",
@@ -494,7 +554,10 @@
     "types": [ "SLEEP" ],
     "starting_trait": true,
     "category": [ "ALPHA", "ELFA" ],
-    "fatigue_modifier": -0.15
+    "fatigue_modifier": -0.15,
+    "creation_category": "health",
+    "creation_group": "Sleep requirements",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -504,7 +567,8 @@
     "description": "Although you still suffer the negative effects of pain, it also brings a unique pleasure to you.",
     "starting_trait": true,
     "valid": false,
-    "changes_to": [ "MASOCHIST_MED", "CENOBITE" ]
+    "changes_to": [ "MASOCHIST_MED", "CENOBITE" ],
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -514,7 +578,7 @@
     "points": 2,
     "mixed_effect": true,
     "description": "You have a unique history with stimulants (like coffee or amphetamines).  You can tolerate a lot more of them without overdosing, but if you indulge too much, you start seeing things…",
-    "starting_trait": true,
+    "starting_trait": false,
     "valid": false
   },
   {
@@ -525,7 +589,8 @@
     "description": "You have no sense of style, and don't care about wearing anything 'fancy';  you'd be perfectly happy to wear non-matching socks, or wear socks and sandals.  You get no morale bonus from fancy equipment.",
     "starting_trait": true,
     "valid": false,
-    "purifiable": false
+    "purifiable": false,
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -536,7 +601,10 @@
     "starting_trait": true,
     "category": [ "BIRD", "ELFA", "FELINE" ],
     "cancels": [ "CLUMSY" ],
-    "noise_modifier": 0
+    "noise_modifier": 0,
+    "creation_category": "physical",
+    "creation_group": "Footstep noise",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -550,7 +618,10 @@
     "category": [ "BIRD", "MOUSE" ],
     "cancels": [ "MYOPIC", "UNOBSERVANT" ],
     "overmap_sight": 5,
-    "local_detail_sight": 10
+    "local_detail_sight": 10,
+    "creation_category": "sensory",
+    "creation_group": "Navigation",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -561,7 +632,10 @@
     "valid": false,
     "starting_trait": true,
     "cancels": [ "EAGLEEYED" ],
-    "overmap_sight": -10
+    "overmap_sight": -10,
+    "creation_category": "sensory",
+    "creation_group": "Navigation",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -572,7 +646,8 @@
     "starting_trait": true,
     "valid": false,
     "cancels": [ "VEGETARIAN" ],
-    "flags": [ "CANNIBAL" ]
+    "flags": [ "CANNIBAL" ],
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -584,7 +659,8 @@
     "valid": false,
     "social_modifiers": { "intimidate": 5 },
     "cancels": [ "KILLER", "PACIFIST" ],
-    "flags": [ "PSYCHOPATH", "CANNIBAL" ]
+    "flags": [ "PSYCHOPATH", "CANNIBAL" ],
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -598,7 +674,8 @@
     "prereqs": [ "PSYCHOPATH" ],
     "category": [ "LUPINE" ],
     "cancels": [ "PACIFIST" ],
-    "flags": [ "PSYCHOPATH" ]
+    "flags": [ "PSYCHOPATH" ],
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -606,7 +683,7 @@
     "name": { "str": "Martial Arts Training" },
     "points": 2,
     "description": "You have received some martial arts training at a local dojo.  You start with your choice of Karate, Judo, Aikido, Tai Chi, Taekwondo, Kickboxing, or Pankration.",
-    "starting_trait": true,
+    "starting_trait": false,
     "initial_ma_styles": [
       "style_karate",
       "style_judo",
@@ -625,7 +702,7 @@
     "name": { "str": "Self-Defense Classes" },
     "points": 2,
     "description": "You have taken some self-defense classes at a nearby gym.  You start with your choice of Boxing, Capoeira, Krav Maga, Muay Thai, Ninjutsu, Wing Chun, or Zui Quan.",
-    "starting_trait": true,
+    "starting_trait": false,
     "initial_ma_styles": [
       "style_boxing",
       "style_krav_maga",
@@ -644,7 +721,7 @@
     "name": { "str": "Shaolin Adept" },
     "points": 2,
     "description": "You have studied the arts of the Shaolin monks.  You start with one of the five animal fighting styles: Tiger, Crane, Leopard, Snake, or Dragon.",
-    "starting_trait": true,
+    "starting_trait": false,
     "initial_ma_styles": [ "style_tiger", "style_crane", "style_leopard", "style_snake", "style_dragon" ],
     "valid": false,
     "purifiable": false
@@ -655,7 +732,7 @@
     "name": { "str": "Melee Weapon Training" },
     "points": 3,
     "description": "You have practiced fighting with weapons.  You start with your choice of Barbaran Montante, Eskrima, Fencing, Fior Di Battaglia, Medieval Swordsmanship, Niten Ichi-Ryu, Pentjak Silat, or Sōjutsu.",
-    "starting_trait": true,
+    "starting_trait": false,
     "initial_ma_styles": [
       "style_barbaran",
       "style_eskrima",
@@ -689,7 +766,10 @@
     "starting_trait": true,
     "category": [ "ALPHA" ],
     "scent_intensity": 300,
-    "types": [ "SCENT" ]
+    "types": [ "SCENT" ],
+    "creation_category": "sensory",
+    "creation_group": "Body scent",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -697,7 +777,7 @@
     "name": { "str": "Skilled Liar" },
     "points": 1,
     "description": "You have no qualms about bending the truth, and have practically no tells.  Telling lies and otherwise bluffing will be much easier for you.",
-    "starting_trait": true,
+    "starting_trait": false,
     "social_modifiers": { "lie": 40 }
   },
   {
@@ -711,7 +791,10 @@
     "starting_trait": true,
     "category": [ "FELINE", "LUPINE", "RABBIT" ],
     "cancels": [ "UGLY", "DEFORMED", "DEFORMED2", "DEFORMED3" ],
-    "changes_to": [ "BEAUTIFUL" ]
+    "changes_to": [ "BEAUTIFUL" ],
+    "creation_category": "social",
+    "creation_group": "Attractiveness",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -722,7 +805,8 @@
     "starting_trait": true,
     "valid": false,
     "cancels": [ "PARKOUR", "FELINE_FLEXIBILITY" ],
-    "movecost_obstacle_modifier": 1.25
+    "movecost_obstacle_modifier": 1.25,
+    "creation_category": "physical"
   },
   {
     "type": "mutation",
@@ -733,7 +817,10 @@
     "starting_trait": true,
     "valid": false,
     "cancels": [ "GOODCARDIO" ],
-    "max_stamina_modifier": 0.75
+    "max_stamina_modifier": 0.75,
+    "creation_category": "physical",
+    "creation_group": "Endurance",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -744,7 +831,10 @@
     "starting_trait": true,
     "cancels": [ "URSINE_EYE", "EAGLEEYED", "HYPEROPIC" ],
     "category": [ "BEAST", "TROGLOBITE", "URSINE" ],
-    "mut_enchantments": [ { "flags": [ "NEARSIGHTED" ] } ]
+    "mut_enchantments": [ { "flags": [ "NEARSIGHTED" ] } ],
+    "creation_category": "sensory",
+    "creation_group": "Eyesight",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -754,7 +844,10 @@
     "description": "Your wounds heal a little slower than most.  Your HP heals at 75% of the regular rate.",
     "starting_trait": true,
     "types": [ "HEALING" ],
-    "healing_resting": -0.25
+    "healing_resting": -0.25,
+    "creation_category": "health",
+    "creation_group": "Healing",
+    "creation_order": 2
   },
   {
     "type": "mutation",
@@ -766,7 +859,10 @@
     "valid": false,
     "purifiable": false,
     "types": [ "HEALING" ],
-    "healing_resting": -0.66
+    "healing_resting": -0.66,
+    "creation_category": "health",
+    "creation_group": "Healing",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -778,7 +874,10 @@
     "valid": false,
     "purifiable": false,
     "types": [ "HEALING" ],
-    "healing_resting": -0.9
+    "healing_resting": -0.9,
+    "creation_category": "health",
+    "creation_group": "Healing",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -788,7 +887,10 @@
     "description": "Without reading glasses, you are unable to read anything, and take penalties on melee accuracy and electronics/tailoring crafting.  However, you are guaranteed to start with a pair of reading glasses.",
     "cancels": [ "MYOPIC" ],
     "starting_trait": true,
-    "valid": false
+    "valid": false,
+    "creation_category": "sensory",
+    "creation_group": "Eyesight",
+    "creation_order": 2
   },
   {
     "type": "mutation",
@@ -811,7 +913,10 @@
     "types": [ "SLEEP" ],
     "category": [ "BEAST", "CHIMERA", "MOUSE", "MEDICAL" ],
     "fatigue_modifier": 0.333,
-    "fatigue_regen_modifier": 0.333
+    "fatigue_regen_modifier": 0.333,
+    "creation_category": "health",
+    "creation_group": "Sleep requirements",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -821,7 +926,8 @@
     "description": "You will occasionally need to use an inhaler, or else suffer severe physical limitations.  However, you are guaranteed to start with an inhaler.",
     "social_modifiers": { "intimidate": -2 },
     "starting_trait": true,
-    "valid": false
+    "valid": false,
+    "creation_category": "health"
   },
   {
     "type": "mutation",
@@ -832,7 +938,10 @@
     "starting_trait": true,
     "category": [ "BIRD", "ELFA" ],
     "cancels": [ "STRONGBACK" ],
-    "weight_capacity_modifier": 0.65
+    "weight_capacity_modifier": 0.65,
+    "creation_category": "physical",
+    "creation_group": "Carrying capacity",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -842,7 +951,10 @@
     "description": "Things just keep getting you down.  You tend to be unhappy, and it takes some doing to cheer you up.",
     "starting_trait": true,
     "cancels": [ "OPTIMISTIC" ],
-    "category": [ "URSINE", "LIZARD", "CHIMERA" ]
+    "category": [ "URSINE", "LIZARD", "CHIMERA" ],
+    "creation_category": "social",
+    "creation_group": "Temperament",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -854,7 +966,10 @@
     "valid": false,
     "purifiable": false,
     "cancels": [ "PACKMULE" ],
-    "packmule_modifier": 0.6
+    "packmule_modifier": 0.6,
+    "creation_category": "physical",
+    "creation_group": "Organization",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -866,7 +981,10 @@
     "random_starting_trait": false,
     "valid": false,
     "purifiable": false,
-    "cancels": [ "FASTREADER", "SLOWREADER", "PROF_DICEMASTER", "LOVES_BOOKS" ]
+    "cancels": [ "FASTREADER", "SLOWREADER", "PROF_DICEMASTER", "LOVES_BOOKS" ],
+    "creation_category": "mental",
+    "creation_group": "Reading",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -877,7 +995,10 @@
     "starting_trait": true,
     "category": [ "PLANT", "SERPENT" ],
     "cancels": [ "GOODHEARING" ],
-    "hearing_modifier": 0.5
+    "hearing_modifier": 0.5,
+    "creation_category": "sensory",
+    "creation_group": "Hearing",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -889,7 +1010,10 @@
     "valid": false,
     "prereqs": [ "BADHEARING" ],
     "cancels": [ "GOODHEARING" ],
-    "hearing_modifier": 0
+    "hearing_modifier": 0,
+    "creation_category": "sensory",
+    "creation_group": "Hearing",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -900,7 +1024,10 @@
     "starting_trait": true,
     "valid": false,
     "purifiable": false,
-    "cancels": [ "FASTLEARNER" ]
+    "cancels": [ "FASTLEARNER" ],
+    "creation_category": "mental",
+    "creation_group": "Learning",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -911,7 +1038,10 @@
     "starting_trait": true,
     "valid": false,
     "category": [ "MEDICAL" ],
-    "cancels": [ "EASYSLEEPER" ]
+    "cancels": [ "EASYSLEEPER" ],
+    "creation_category": "health",
+    "creation_group": "Ease of sleeping",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -921,7 +1051,8 @@
     "description": "You have problems with eating meat.  It's possible for you to eat it, but you will suffer morale penalties and obtain less nutrition from it.",
     "starting_trait": true,
     "valid": false,
-    "cancels": [ "CANNIBAL", "MEATARIAN", "ANTIFRUIT" ]
+    "cancels": [ "CANNIBAL", "MEATARIAN", "ANTIFRUIT" ],
+    "creation_category": "dietary"
   },
   {
     "type": "mutation",
@@ -931,7 +1062,10 @@
     "description": "Your skin is fragile.  Physical armor is reduced by 2 across your whole body.",
     "starting_trait": true,
     "cancels": [ "THICKSKIN" ],
-    "armor": [ { "parts": "ALL", "physical": -2 } ]
+    "armor": [ { "parts": "ALL", "physical": -2 } ],
+    "creation_category": "physical",
+    "creation_group": "Skin durability",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -941,7 +1075,8 @@
     "description": "You have problems with eating vegetables.  It's possible for you to eat them, but you will suffer morale penalties and obtain less nutrition from them.",
     "starting_trait": true,
     "valid": false,
-    "cancels": [ "VEGETARIAN" ]
+    "cancels": [ "VEGETARIAN" ],
+    "creation_category": "dietary"
   },
   {
     "type": "mutation",
@@ -951,7 +1086,8 @@
     "description": "You despise eating fruits.  It's possible for you to eat them, but you will suffer morale penalties and obtain less nutrition from them.",
     "starting_trait": true,
     "valid": false,
-    "cancels": [ "VEGETARIAN" ]
+    "cancels": [ "VEGETARIAN" ],
+    "creation_category": "dietary"
   },
   {
     "type": "mutation",
@@ -959,7 +1095,8 @@
     "name": { "str": "Lactose Intolerance" },
     "points": -1,
     "description": "You, like 75 percent of the world, cannot tolerate milk or milk based products.  It's possible for you to eat them, but you will suffer morale penalties and obtain less nutrition from them.",
-    "starting_trait": true
+    "starting_trait": true,
+    "creation_category": "dietary"
   },
   {
     "type": "mutation",
@@ -970,7 +1107,8 @@
     "starting_trait": true,
     "cancels": [ "PROJUNK" ],
     "changes_to": [ "ANTIJUNK2" ],
-    "category": [ "BEAST", "RAPTOR", "ALPHA", "ELFA", "RABBIT" ]
+    "category": [ "BEAST", "RAPTOR", "ALPHA", "ELFA", "RABBIT" ],
+    "creation_category": "dietary"
   },
   {
     "type": "mutation",
@@ -988,7 +1126,8 @@
     "name": { "str": "Grain Intolerance" },
     "points": -2,
     "description": "You have a rare allergy that prevents you from eating most types of grains such as wheat or oats.  It's possible for you to eat them, but you will suffer morale penalties and obtain less nutrition from them.",
-    "starting_trait": true
+    "starting_trait": true,
+    "creation_category": "dietary"
   },
   {
     "type": "mutation",
@@ -999,7 +1138,8 @@
     "starting_trait": true,
     "cancels": [ "ANTIJUNK" ],
     "changes_to": [ "PROJUNK2" ],
-    "category": [ "MOUSE", "INSECT" ]
+    "category": [ "MOUSE", "INSECT" ],
+    "creation_category": "dietary"
   },
   {
     "type": "mutation",
@@ -1023,7 +1163,8 @@
     "social_modifiers": { "intimidate": -2 },
     "category": [ "BIRD", "RAPTOR" ],
     "cancels": [ "TOUGH" ],
-    "mut_enchantments": [ { "values": [ { "value": "HEALTH_POINTS_HEAD", "multiply": -0.2 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "HEALTH_POINTS_HEAD", "multiply": -0.2 } ] } ],
+    "creation_category": "health"
   },
   {
     "type": "mutation",
@@ -1032,7 +1173,11 @@
     "points": 0,
     "description": "Alcohol and drugs go straight to your head.  You suffer (and enjoy) the effects of these for longer.",
     "category": [ "MEDICAL" ],
-    "cancels": [ "TOLERANCE" ]
+    "cancels": [ "TOLERANCE" ],
+    "starting_trait": true,
+    "creation_category": "health",
+    "creation_group": "Substance tolerance",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -1053,7 +1198,10 @@
           { "value": "ADDICTION_TIME_PER_INTENSITY", "add": -14400 }
         ]
       }
-    ]
+    ],
+    "creation_category": "health",
+    "creation_group": "Addiction susceptibility",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -1065,7 +1213,10 @@
     "changes_to": [ "SMELLY2" ],
     "types": [ "SCENT" ],
     "scent_intensity": 800,
-    "category": [ "FELINE", "LUPINE", "MOUSE", "SERPENT" ]
+    "category": [ "FELINE", "LUPINE", "MOUSE", "SERPENT" ],
+    "creation_category": "sensory",
+    "creation_group": "Body scent",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -1075,7 +1226,8 @@
     "description": "You suffer from a minor chemical imbalance, whether mental or physical.  Minor changes to your internal chemistry will manifest themselves on occasion, such as hunger, sleepiness, narcotic effects, etc.",
     "starting_trait": true,
     "valid": false,
-    "category": [ "SLIME", "MEDICAL", "CHIMERA", "ELFA" ]
+    "category": [ "SLIME", "MEDICAL", "CHIMERA", "ELFA" ],
+    "creation_category": "mental"
   },
   {
     "type": "mutation",
@@ -1107,7 +1259,10 @@
     "starting_trait": true,
     "valid": false,
     "purifiable": false,
-    "cancels": [ "ILLITERATE", "FASTREADER" ]
+    "cancels": [ "ILLITERATE", "FASTREADER" ],
+    "creation_category": "mental",
+    "creation_group": "Reading",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -1117,7 +1272,8 @@
     "description": "You will periodically suffer from delusions, ranging from minor effects to full visual hallucinations.  Some of these effects may be controlled through the use of Thorazine.",
     "starting_trait": true,
     "valid": false,
-    "category": [ "MEDICAL" ]
+    "category": [ "MEDICAL" ],
+    "creation_category": "mental"
   },
   {
     "type": "mutation",
@@ -1127,7 +1283,8 @@
     "description": "You are terribly afraid of the dark.  You refuse to enter very dark areas.  If you somehow still happen to stay in dark areas, you suffer from various detrimental mental and physical effects.",
     "starting_trait": true,
     "valid": false,
-    "purifiable": false
+    "purifiable": false,
+    "creation_category": "mental"
   },
   {
     "type": "mutation",
@@ -1138,7 +1295,8 @@
     "starting_trait": true,
     "cancels": [ "AGORAPHOBIA" ],
     "valid": false,
-    "purifiable": false
+    "purifiable": false,
+    "creation_category": "mental"
   },
   {
     "type": "mutation",
@@ -1149,7 +1307,8 @@
     "starting_trait": true,
     "cancels": [ "CLAUSTROPHOBIA" ],
     "valid": false,
-    "purifiable": false
+    "purifiable": false,
+    "creation_category": "mental"
   },
   {
     "type": "mutation",
@@ -1160,7 +1319,8 @@
     "starting_trait": true,
     "cancels": [ "HOARDER" ],
     "valid": false,
-    "purifiable": false
+    "purifiable": false,
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -1169,17 +1329,21 @@
     "points": -3,
     "description": "You randomly fall asleep without any reason.",
     "starting_trait": true,
-    "valid": false
+    "valid": false,
+    "creation_category": "mental"
   },
   {
     "type": "mutation",
     "id": "CLUMSY",
-    "name": { "str": "Clumsy" },
+    "name": { "str": "Heavy Footed" },
     "points": -1,
     "description": "You make more noise while walking.",
     "starting_trait": true,
     "cancels": [ "LIGHTSTEP" ],
-    "mut_enchantments": [ { "values": [ { "value": "NOISE", "add": 12 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "NOISE", "add": 12 } ] } ],
+    "creation_category": "physical",
+    "creation_group": "Footstep noise",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -1189,7 +1353,8 @@
     "description": "When hungry or under the effects of stimulants, you may find your hands shaking uncontrollably, severely reducing your Dexterity.",
     "starting_trait": true,
     "valid": false,
-    "category": [ "MEDICAL", "MOUSE", "RABBIT" ]
+    "category": [ "MEDICAL", "MOUSE", "RABBIT" ],
+    "creation_category": "mental"
   },
   {
     "type": "mutation",
@@ -1200,7 +1365,8 @@
     "starting_trait": true,
     "cancels": [ "CLUTTER_INTOLERANT" ],
     "valid": false,
-    "purifiable": false
+    "purifiable": false,
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -1210,7 +1376,8 @@
     "description": "You tend to specialize in one skill and be poor at all others.  You advance at half speed in all skills except your best one.  Note that combining this with Fast Learner will come out to a slower rate of learning for all skills.",
     "starting_trait": true,
     "valid": false,
-    "purifiable": false
+    "purifiable": false,
+    "creation_category": "mental"
   },
   {
     "type": "mutation",
@@ -1221,7 +1388,8 @@
     "starting_trait": true,
     "social_modifiers": { "intimidate": -10 },
     "valid": false,
-    "cancels": [ "PSYCHOPATH", "KILLER", "PRED1", "PRED2", "PRED3", "PRED4" ]
+    "cancels": [ "PSYCHOPATH", "KILLER", "PRED1", "PRED2", "PRED3", "PRED4" ],
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -1231,7 +1399,8 @@
     "description": "Your morale will shift up and down at random, often dramatically.",
     "starting_trait": true,
     "valid": false,
-    "category": [ "MEDICAL", "ELFA" ]
+    "category": [ "MEDICAL", "ELFA" ],
+    "creation_category": "mental"
   },
   {
     "type": "mutation",
@@ -1241,7 +1410,10 @@
     "description": "You can't move as fast as most, resulting in a 15% speed penalty on flat ground.",
     "starting_trait": true,
     "types": [ "RUNNING" ],
-    "movecost_flatground_modifier": 1.15
+    "movecost_flatground_modifier": 1.15,
+    "creation_category": "physical",
+    "creation_group": "Movement speed",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -1260,7 +1432,8 @@
     "points": -1,
     "description": "You are badly allergic to wool, and cannot wear any clothing made of the substance.",
     "starting_trait": true,
-    "valid": true
+    "valid": true,
+    "creation_category": "health"
   },
   {
     "type": "mutation",
@@ -1273,7 +1446,10 @@
     "starting_trait": true,
     "cancels": [ "PRETTY", "BEAUTIFUL", "BEAUTIFUL2", "BEAUTIFUL3" ],
     "changes_to": [ "DEFORMED" ],
-    "category": [ "RAPTOR" ]
+    "category": [ "RAPTOR" ],
+    "creation_category": "social",
+    "creation_group": "Attractiveness",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -1285,7 +1461,8 @@
     "prereqs": [ "eye_red" ],
     "changes_to": [ "SUNBURN" ],
     "category": [ "TROGLOBITE", "MOUSE", "RABBIT" ],
-    "types": [ "skin_tone" ]
+    "types": [ "skin_tone" ],
+    "creation_category": "health"
   },
   {
     "type": "mutation",
@@ -1298,7 +1475,10 @@
     "cancels": [ "TOUGH", "TOUGH2", "TOUGH3" ],
     "category": [ "MOUSE", "ELFA", "RABBIT" ],
     "changes_to": [ "FLIMSY2" ],
-    "hp_modifier": -0.25
+    "hp_modifier": -0.25,
+    "creation_category": "physical",
+    "creation_group": "Durability",
+    "creation_order": 2
   },
   {
     "type": "mutation",
@@ -1311,7 +1491,10 @@
     "cancels": [ "TOUGH", "TOUGH2", "TOUGH3" ],
     "prereqs": [ "FLIMSY" ],
     "changes_to": [ "FLIMSY3" ],
-    "hp_modifier": -0.5
+    "hp_modifier": -0.5,
+    "creation_category": "physical",
+    "creation_group": "Durability",
+    "creation_order": 1
   },
   {
     "type": "mutation",
@@ -1323,7 +1506,10 @@
     "valid": false,
     "cancels": [ "TOUGH", "TOUGH2", "TOUGH3" ],
     "prereqs": [ "FLIMSY2" ],
-    "hp_modifier": -0.75
+    "hp_modifier": -0.75,
+    "creation_category": "physical",
+    "creation_group": "Durability",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -1334,7 +1520,8 @@
     "starting_trait": true,
     "cancels": [ "CHAOTIC_BAD" ],
     "category": [ "FISH", "SLIME", "ALPHA", "MEDICAL" ],
-    "mutagen_target_modifier": 8
+    "mutagen_target_modifier": 8,
+    "creation_category": "health"
   },
   {
     "type": "mutation",
@@ -1343,7 +1530,7 @@
     "points": -12,
     "purifiable": false,
     "description": "The events of the Cataclysm have damaged your DNA beyond repair.  You mutate frequently, and all mutations you receive (from any source) are negative.",
-    "starting_trait": true,
+    "starting_trait": false,
     "cancels": [ "ROBUST" ],
     "valid": false,
     "mutagen_target_modifier": -50
@@ -2736,7 +2923,8 @@
     "points": 1,
     "description": "Your immune system is particularly good at resisting infections.  Your wounds will no longer become infected, although existing infections are still dangerous.  You will also be able to install non-sterile CBMs.",
     "starting_trait": true,
-    "category": [ "TROGLOBITE", "RAT", "MEDICAL" ]
+    "category": [ "TROGLOBITE", "RAT", "MEDICAL" ],
+    "creation_category": "health"
   },
   {
     "type": "mutation",
@@ -2757,7 +2945,8 @@
     "description": "Your body is unusually inhospitable to parasitic lifeforms.  You will never become infested with internal parasites.",
     "starting_trait": true,
     "category": [ "ELFA", "CHIMERA", "MEDICAL", "SLIME" ],
-    "mut_enchantments": [ { "flags": [ "FOOD_PARASITE_IMMUNE" ] } ]
+    "mut_enchantments": [ { "flags": [ "FOOD_PARASITE_IMMUNE" ] } ],
+    "creation_category": "health"
   },
   {
     "type": "mutation",
@@ -3218,7 +3407,7 @@
     "id": "TAIL_STUB",
     "name": { "str": "Stubby Tail" },
     "points": 0,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 1,
     "description": "You have a short, stubby tail, like a rabbit's.  It serves no purpose.",
@@ -3231,7 +3420,7 @@
     "id": "TAIL_FIN",
     "name": { "str": "Tail Fin" },
     "points": -2,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 4,
     "description": "You have a fin-like tail.  It allows you to swim more quickly, but prevents wearing non-fabric pants.  Slightly increases wet benefits.",
@@ -3250,7 +3439,7 @@
     "id": "TAIL_LONG",
     "name": { "str": "Long Tail" },
     "points": 1,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 6,
     "description": "You have a long, graceful tail, like that of a big cat.  It improves your balance, making your ability to dodge higher, but prevents wearing non-fabric pants.",
@@ -3269,7 +3458,7 @@
     "id": "TAIL_CATTLE",
     "name": { "str": "Cattle Tail" },
     "points": -1,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 6,
     "description": "You have a long tail with a tuft on the end.  You find yourself instinctively swatting away flies with it, though it's not as effective at balancing you as you'd like.  Prevents wearing non-fabric pants.",
@@ -3287,7 +3476,7 @@
     "id": "TAIL_RAT",
     "name": { "str": "Rodent Tail" },
     "points": 1,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 6,
     "description": "You have a long but hairless tail.  It's a pretty effective balancing aid, but does look, uh, ratty.  Prevents wearing non-fabric pants.",
@@ -3304,7 +3493,7 @@
     "id": "TAIL_THICK",
     "name": { "str": "Thick Tail" },
     "points": 1,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 8,
     "description": "You have a long, thick, lizardlike tail.  It helps you balance a bit but also makes a serviceable whip.  Prevents wearing non-fabric pants.",
@@ -3343,7 +3532,7 @@
     "id": "TAIL_FLUFFY",
     "name": { "str": "Fluffy Tail" },
     "points": 2,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 7,
     "description": "You have a long, fluffy-furred tail.  It greatly improves your balance, making your ability to dodge much higher.  Prevents wearing non-fabric pants.",
@@ -3435,7 +3624,8 @@
     "description": "You recover from pain slightly faster than normal.",
     "starting_trait": true,
     "changes_to": [ "NOPAIN" ],
-    "pain_recovery": 1
+    "pain_recovery": 1,
+    "creation_category": "health"
   },
   {
     "type": "mutation",
@@ -3531,7 +3721,10 @@
     "//": "The MORE_PAIN mutations will always increase the pain you receive by at least 1.",
     "cancels": [ "PAINRESIST", "NOPAIN" ],
     "changes_to": [ "MORE_PAIN2" ],
-    "mut_enchantments": [ { "values": [ { "value": "PAIN_GAIN", "multiply": 0.25 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "PAIN_GAIN", "multiply": 0.25 } ] } ],
+    "creation_category": "health",
+    "creation_group": "Pain sensitivity",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -3795,7 +3988,7 @@
     "id": "CANINE_EARS",
     "name": { "str": "Canine Ears" },
     "points": 1,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 4,
     "ugliness": -2,
@@ -3811,7 +4004,7 @@
     "id": "LUPINE_EARS",
     "name": { "str": "Lupine Ears" },
     "points": 1,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 4,
     "ugliness": -2,
@@ -3826,7 +4019,7 @@
     "id": "FELINE_EARS",
     "name": { "str": "Feline Ears" },
     "points": 1,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 4,
     "ugliness": -2,
@@ -3841,7 +4034,7 @@
     "id": "URSINE_EARS",
     "name": { "str": "Ursine Ears" },
     "points": 1,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 4,
     "ugliness": -2,
@@ -3868,7 +4061,7 @@
     "id": "MOUSE_EARS",
     "name": { "str": "Rodent Ears" },
     "points": 1,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 6,
     "ugliness": -2,
@@ -4087,7 +4280,12 @@
     "description": "Your muscles are a little stronger.  +1 Strength.",
     "changes_to": [ "STR_UP_2" ],
     "category": [ "INSECT", "ELFA", "RAPTOR" ],
-    "mut_enchantments": [ { "values": [ { "value": "STRENGTH_PERMANENT", "add": 1 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "STRENGTH_PERMANENT", "add": 1 } ] } ],
+    "types": [ "APTITUDE_STR" ],
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Strength",
+    "creation_order": 2
   },
   {
     "type": "mutation",
@@ -4098,7 +4296,12 @@
     "prereqs": [ "STR_UP" ],
     "changes_to": [ "STR_UP_3", "STR_ALPHA" ],
     "category": [ "LIZARD", "CATTLE", "PLANT", "ALPHA" ],
-    "mut_enchantments": [ { "values": [ { "value": "STRENGTH_PERMANENT", "add": 2 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "STRENGTH_PERMANENT", "add": 2 } ] } ],
+    "types": [ "APTITUDE_STR" ],
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Strength",
+    "creation_order": 3
   },
   {
     "type": "mutation",
@@ -4111,7 +4314,12 @@
     "changes_to": [ "STR_UP_4" ],
     "leads_to": [ "MUT_TOUGH" ],
     "category": [ "CHIMERA", "LUPINE", "TROGLOBITE" ],
-    "mut_enchantments": [ { "values": [ { "value": "STRENGTH_PERMANENT", "add": 4 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "STRENGTH_PERMANENT", "add": 4 } ] } ],
+    "types": [ "APTITUDE_STR" ],
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Strength",
+    "creation_order": 4
   },
   {
     "type": "mutation",
@@ -4125,7 +4333,8 @@
     "leads_to": [ "MUT_TOUGH" ],
     "threshreq": [ "THRESH_BEAST", "THRESH_URSINE" ],
     "category": [ "BEAST", "URSINE" ],
-    "mut_enchantments": [ { "values": [ { "value": "STRENGTH_PERMANENT", "add": 7 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "STRENGTH_PERMANENT", "add": 7 } ] } ],
+    "types": [ "APTITUDE_STR" ]
   },
   {
     "type": "mutation",
@@ -4137,7 +4346,8 @@
     "prereqs": [ "STR_UP_2" ],
     "threshreq": [ "THRESH_ALPHA" ],
     "category": [ "ALPHA" ],
-    "mut_enchantments": [ { "values": [ { "value": "STRENGTH_PERMANENT", "multiply": 0.5 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "STRENGTH_PERMANENT", "multiply": 0.5 } ] } ],
+    "types": [ "APTITUDE_STR" ]
   },
   {
     "type": "mutation",
@@ -4147,7 +4357,12 @@
     "description": "You are a little nimbler.  +1 Dexterity.",
     "changes_to": [ "DEX_UP_2" ],
     "category": [ "INSECT", "SLIME" ],
-    "mut_enchantments": [ { "values": [ { "value": "DEXTERITY_PERMANENT", "add": 1 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "DEXTERITY_PERMANENT", "add": 1 } ] } ],
+    "types": [ "APTITUDE_DEX" ],
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Dexterity",
+    "creation_order": 2
   },
   {
     "type": "mutation",
@@ -4158,7 +4373,12 @@
     "prereqs": [ "DEX_UP" ],
     "changes_to": [ "DEX_UP_3", "DEX_ALPHA" ],
     "category": [ "LIZARD", "SPIDER", "CHIMERA", "RAPTOR", "MOUSE", "ALPHA", "RABBIT" ],
-    "mut_enchantments": [ { "values": [ { "value": "DEXTERITY_PERMANENT", "add": 2 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "DEXTERITY_PERMANENT", "add": 2 } ] } ],
+    "types": [ "APTITUDE_DEX" ],
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Dexterity",
+    "creation_order": 3
   },
   {
     "type": "mutation",
@@ -4169,7 +4389,12 @@
     "prereqs": [ "DEX_UP_2" ],
     "changes_to": [ "DEX_UP_4" ],
     "category": [ "BIRD", "ELFA", "FELINE" ],
-    "mut_enchantments": [ { "values": [ { "value": "DEXTERITY_PERMANENT", "add": 4 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "DEXTERITY_PERMANENT", "add": 4 } ] } ],
+    "types": [ "APTITUDE_DEX" ],
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Dexterity",
+    "creation_order": 4
   },
   {
     "type": "mutation",
@@ -4180,7 +4405,8 @@
     "prereqs": [ "DEX_UP_3" ],
     "threshreq": [ "THRESH_CEPHALOPOD", "THRESH_FISH" ],
     "category": [ "CEPHALOPOD", "FISH" ],
-    "mut_enchantments": [ { "values": [ { "value": "DEXTERITY_PERMANENT", "add": 7 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "DEXTERITY_PERMANENT", "add": 7 } ] } ],
+    "types": [ "APTITUDE_DEX" ]
   },
   {
     "type": "mutation",
@@ -4192,7 +4418,8 @@
     "prereqs": [ "DEX_UP_2" ],
     "threshreq": [ "THRESH_ALPHA" ],
     "category": [ "ALPHA" ],
-    "mut_enchantments": [ { "values": [ { "value": "DEXTERITY_PERMANENT", "multiply": 0.5 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "DEXTERITY_PERMANENT", "multiply": 0.5 } ] } ],
+    "types": [ "APTITUDE_DEX" ]
   },
   {
     "type": "mutation",
@@ -4202,7 +4429,12 @@
     "description": "You are a little smarter.  +1 Intelligence.",
     "changes_to": [ "INT_UP_2", "INT_SLIME" ],
     "category": [ "SLIME" ],
-    "mut_enchantments": [ { "values": [ { "value": "INTELLIGENCE_PERMANENT", "add": 1 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "INTELLIGENCE_PERMANENT", "add": 1 } ] } ],
+    "types": [ "APTITUDE_INT" ],
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Intelligence",
+    "creation_order": 2
   },
   {
     "type": "mutation",
@@ -4213,7 +4445,12 @@
     "prereqs": [ "INT_UP" ],
     "changes_to": [ "INT_UP_3", "INT_ALPHA" ],
     "category": [ "ALPHA" ],
-    "mut_enchantments": [ { "values": [ { "value": "INTELLIGENCE_PERMANENT", "add": 2 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "INTELLIGENCE_PERMANENT", "add": 2 } ] } ],
+    "types": [ "APTITUDE_INT" ],
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Intelligence",
+    "creation_order": 3
   },
   {
     "type": "mutation",
@@ -4226,7 +4463,12 @@
     "prereqs": [ "INT_UP_2" ],
     "changes_to": [ "INT_UP_4" ],
     "category": [ "ELFA" ],
-    "mut_enchantments": [ { "values": [ { "value": "INTELLIGENCE_PERMANENT", "add": 4 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "INTELLIGENCE_PERMANENT", "add": 4 } ] } ],
+    "types": [ "APTITUDE_INT" ],
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Intelligence",
+    "creation_order": 4
   },
   {
     "type": "mutation",
@@ -4239,7 +4481,8 @@
     "prereqs": [ "INT_UP_3" ],
     "threshreq": [ "THRESH_CEPHALOPOD" ],
     "category": [ "CEPHALOPOD" ],
-    "mut_enchantments": [ { "values": [ { "value": "INTELLIGENCE_PERMANENT", "add": 7 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "INTELLIGENCE_PERMANENT", "add": 7 } ] } ],
+    "types": [ "APTITUDE_INT" ]
   },
   {
     "type": "mutation",
@@ -4251,7 +4494,8 @@
     "prereqs": [ "INT_UP_2" ],
     "threshreq": [ "THRESH_ALPHA" ],
     "category": [ "ALPHA" ],
-    "mut_enchantments": [ { "values": [ { "value": "INTELLIGENCE_PERMANENT", "multiply": 0.5 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "INTELLIGENCE_PERMANENT", "multiply": 0.5 } ] } ],
+    "types": [ "APTITUDE_INT" ]
   },
   {
     "type": "mutation",
@@ -4283,7 +4527,12 @@
     "description": "Your senses are a little keener.  +1 Perception.",
     "changes_to": [ "PER_UP_2" ],
     "leads_to": [ "BIRD_EYE" ],
-    "mut_enchantments": [ { "values": [ { "value": "PERCEPTION_PERMANENT", "add": 1 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "PERCEPTION_PERMANENT", "add": 1 } ] } ],
+    "types": [ "APTITUDE_PER" ],
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Perception",
+    "creation_order": 2
   },
   {
     "type": "mutation",
@@ -4294,7 +4543,12 @@
     "prereqs": [ "PER_UP" ],
     "changes_to": [ "PER_UP_3", "PER_ALPHA" ],
     "category": [ "ALPHA", "CHIMERA" ],
-    "mut_enchantments": [ { "values": [ { "value": "PERCEPTION_PERMANENT", "add": 2 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "PERCEPTION_PERMANENT", "add": 2 } ] } ],
+    "types": [ "APTITUDE_PER" ],
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Perception",
+    "creation_order": 3
   },
   {
     "type": "mutation",
@@ -4305,7 +4559,12 @@
     "prereqs": [ "PER_UP_2" ],
     "changes_to": [ "PER_UP_4" ],
     "category": [ "ELFA", "RAPTOR" ],
-    "mut_enchantments": [ { "values": [ { "value": "PERCEPTION_PERMANENT", "add": 4 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "PERCEPTION_PERMANENT", "add": 4 } ] } ],
+    "types": [ "APTITUDE_PER" ],
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Perception",
+    "creation_order": 4
   },
   {
     "type": "mutation",
@@ -4316,7 +4575,8 @@
     "prereqs": [ "PER_UP_3" ],
     "threshreq": [ "THRESH_BIRD" ],
     "category": [ "BIRD" ],
-    "mut_enchantments": [ { "values": [ { "value": "PERCEPTION_PERMANENT", "add": 7 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "PERCEPTION_PERMANENT", "add": 7 } ] } ],
+    "types": [ "APTITUDE_PER" ]
   },
   {
     "type": "mutation",
@@ -4328,7 +4588,8 @@
     "prereqs": [ "PER_UP_2" ],
     "threshreq": [ "THRESH_ALPHA" ],
     "category": [ "ALPHA" ],
-    "mut_enchantments": [ { "values": [ { "value": "PERCEPTION_PERMANENT", "multiply": 0.5 } ] } ]
+    "mut_enchantments": [ { "values": [ { "value": "PERCEPTION_PERMANENT", "multiply": 0.5 } ] } ],
+    "types": [ "APTITUDE_PER" ]
   },
   {
     "type": "mutation",
@@ -4903,7 +5164,10 @@
     "types": [ "METABOLISM" ],
     "changes_to": [ "HUNGER2", "MET_RAT" ],
     "category": [ "RAT", "ALPHA", "MEDICAL", "ELFA", "BEAST", "SLIME", "RAPTOR", "CHIMERA", "MOUSE", "RABBIT" ],
-    "metabolism_modifier": 0.5
+    "metabolism_modifier": 0.5,
+    "creation_category": "health",
+    "creation_group": "Metabolism",
+    "creation_order": 0
   },
   {
     "type": "mutation",
@@ -4917,7 +5181,8 @@
     "category": [ "CHIMERA", "SPIDER", "MOUSE" ],
     "types": [ "SKIN" ],
     "changes_to": [ "LIGHTFUR" ],
-    "flags": [ "FURRY" ]
+    "flags": [ "FURRY" ],
+    "creation_category": "physical"
   },
   {
     "type": "mutation",
@@ -4973,7 +5238,8 @@
     "changes_to": [ "THIRST2" ],
     "cancels": [ "NO_THIRST" ],
     "category": [ "SLIME", "CEPHALOPOD", "CHIMERA", "ELFA" ],
-    "thirst_modifier": 0.5
+    "thirst_modifier": 0.5,
+    "creation_category": "health"
   },
   {
     "type": "mutation",
@@ -6274,7 +6540,7 @@
     "id": "RABBIT_EARS",
     "name": { "str": "Rabbit Ears" },
     "points": 1,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 9,
     "ugliness": -1,
@@ -6290,7 +6556,7 @@
     "id": "TAIL_RABBIT",
     "name": { "str": "Rabbit Tail" },
     "points": 0,
-    "starting_trait": true,
+    "starting_trait": false,
     "random_starting_trait": false,
     "visibility": 1,
     "ugliness": -1,
@@ -6421,7 +6687,8 @@
     "name": { "str": "Pyromaniac" },
     "starting_trait": true,
     "points": -2,
-    "description": "You have an unhealthy obsession with fire, and you get anxious if you don't light them every now and then or stand near them often.  However, you gain a mood bonus from doing so."
+    "description": "You have an unhealthy obsession with fire, and you get anxious if you don't light them every now and then or stand near them often.  However, you gain a mood bonus from doing so.",
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -6679,7 +6946,8 @@
     "description": "You spent a lot of time actively maneuvering on skates before the Cataclysm, and are better at staying on your feet when checked or blocked.",
     "valid": false,
     "purifiable": false,
-    "profession": true
+    "profession": true,
+    "starting_trait": false
   },
   {
     "type": "mutation",
@@ -7070,7 +7338,8 @@
     "starting_trait": true,
     "random_starting_trait": false,
     "cancels": [ "GUNSHY", "GUNNUT", "CARRY_PERMIT" ],
-    "valid": false
+    "valid": false,
+    "creation_category": "challenges"
   },
   {
     "type": "mutation",
@@ -7081,7 +7350,8 @@
     "starting_trait": true,
     "random_starting_trait": false,
     "cancels": [ "BRAWLER", "GUNNUT", "CARRY_PERMIT" ],
-    "valid": false
+    "valid": false,
+    "creation_category": "challenges"
   },
   {
     "type": "mutation",
@@ -7092,7 +7362,8 @@
     "starting_trait": true,
     "random_starting_trait": false,
     "cancels": [ "BRAWLER", "GUNSHY" ],
-    "valid": false
+    "valid": false,
+    "creation_category": "challenges"
   },
   {
     "type": "mutation",
@@ -7102,7 +7373,8 @@
     "starting_trait": true,
     "description": "You're too adventurous for your own good.  The more time you spend somewhere, the unhappier it makes you to be there.",
     "valid": false,
-    "purifiable": false
+    "purifiable": false,
+    "creation_category": "social"
   },
   {
     "type": "mutation",
@@ -7113,18 +7385,20 @@
     "starting_trait": true,
     "random_starting_trait": false,
     "valid": false,
-    "purifiable": false
+    "purifiable": false,
+    "creation_category": "challenges"
   },
   {
     "type": "mutation",
     "id": "WAYFARER_SELF",
-    "name": { "str": "DIWhy" },
+    "name": { "str": "Self-Built Vehicles Only" },
     "points": -3,
     "description": "There's nothing better than a vehicle you built with your own hands, sanity and practicality be damned.  You won't even touch the controls of a vehicle you haven't constructed from scratch, even if your life depended on it.",
     "starting_trait": true,
     "random_starting_trait": false,
     "valid": false,
-    "purifiable": false
+    "purifiable": false,
+    "creation_category": "challenges"
   },
   {
     "type": "mutation",
@@ -7134,7 +7408,8 @@
     "description": "You have fast reflexes, allowing you to dodge attacks more easily.",
     "starting_trait": true,
     "dodge_modifier": 3,
-    "category": [ "FELINE" ]
+    "category": [ "FELINE" ],
+    "creation_category": "physical"
   },
   {
     "type": "mutation",
@@ -7218,7 +7493,7 @@
     "id": "CARRY_PERMIT",
     "name": { "str": "Carry Permit" },
     "points": 1,
-    "starting_trait": true,
+    "starting_trait": false,
     "description": "You prepared for trouble as best as you could, though it might not be enough for the end of the world.  In addition to any weapons your profession might start with, you start with a randomly-selected common pistol and some spare mags.  (Note: What you see in character creation does not reflect what it will select at game start.)",
     "cancels": [ "BRAWLER", "GUNSHY" ],
     "valid": false,
@@ -7258,6 +7533,129 @@
       "MYOPIC",
       "HYPEROPIC"
     ],
-    "mut_enchantments": [ { "flags": [ "BLIND" ] } ]
+    "mut_enchantments": [ { "flags": [ "BLIND" ] } ],
+    "creation_category": "sensory",
+    "creation_group": "Eyesight",
+    "creation_order": 0
+  },
+  {
+    "type": "mutation",
+    "id": "STR_DOWN_2",
+    "cancels": [ "STR_UP" ],
+    "name": { "str": "Extremely Weak" },
+    "points": -4,
+    "description": "Your strength is below average.  -4 Strength.",
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Strength",
+    "creation_order": 0,
+    "types": [ "APTITUDE_STR" ],
+    "valid": false,
+    "mut_enchantments": [ { "values": [ { "value": "STRENGTH_PERMANENT", "add": -4 } ] } ]
+  },
+  {
+    "type": "mutation",
+    "id": "STR_DOWN",
+    "cancels": [ "STR_UP" ],
+    "name": { "str": "Weak" },
+    "points": -2,
+    "description": "Your strength is below average.  -2 Strength.",
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Strength",
+    "creation_order": 1,
+    "types": [ "APTITUDE_STR" ],
+    "valid": false,
+    "mut_enchantments": [ { "values": [ { "value": "STRENGTH_PERMANENT", "add": -2 } ] } ]
+  },
+  {
+    "type": "mutation",
+    "id": "DEX_DOWN_2",
+    "cancels": [ "DEX_UP" ],
+    "name": { "str": "Extremely Uncoordinated" },
+    "points": -4,
+    "description": "Your dexterity is below average.  -4 Dexterity.",
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Dexterity",
+    "creation_order": 0,
+    "types": [ "APTITUDE_DEX" ],
+    "valid": false,
+    "mut_enchantments": [ { "values": [ { "value": "DEXTERITY_PERMANENT", "add": -4 } ] } ]
+  },
+  {
+    "type": "mutation",
+    "id": "DEX_DOWN",
+    "cancels": [ "DEX_UP" ],
+    "name": { "str": "Uncoordinated" },
+    "points": -2,
+    "description": "Your dexterity is below average.  -2 Dexterity.",
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Dexterity",
+    "creation_order": 1,
+    "types": [ "APTITUDE_DEX" ],
+    "valid": false,
+    "mut_enchantments": [ { "values": [ { "value": "DEXTERITY_PERMANENT", "add": -2 } ] } ]
+  },
+  {
+    "type": "mutation",
+    "id": "INT_DOWN_2",
+    "cancels": [ "INT_UP" ],
+    "name": { "str": "Extremely Slow-Witted" },
+    "points": -4,
+    "description": "Your intelligence is below average.  -4 Intelligence.",
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Intelligence",
+    "creation_order": 0,
+    "types": [ "APTITUDE_INT" ],
+    "valid": false,
+    "mut_enchantments": [ { "values": [ { "value": "INTELLIGENCE_PERMANENT", "add": -4 } ] } ]
+  },
+  {
+    "type": "mutation",
+    "id": "INT_DOWN",
+    "cancels": [ "INT_UP" ],
+    "name": { "str": "Slow-Witted" },
+    "points": -2,
+    "description": "Your intelligence is below average.  -2 Intelligence.",
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Intelligence",
+    "creation_order": 1,
+    "types": [ "APTITUDE_INT" ],
+    "valid": false,
+    "mut_enchantments": [ { "values": [ { "value": "INTELLIGENCE_PERMANENT", "add": -2 } ] } ]
+  },
+  {
+    "type": "mutation",
+    "id": "PER_DOWN_2",
+    "cancels": [ "PER_UP" ],
+    "name": { "str": "Extremely Oblivious" },
+    "points": -4,
+    "description": "Your perception is below average.  -4 Perception.",
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Perception",
+    "creation_order": 0,
+    "types": [ "APTITUDE_PER" ],
+    "valid": false,
+    "mut_enchantments": [ { "values": [ { "value": "PERCEPTION_PERMANENT", "add": -4 } ] } ]
+  },
+  {
+    "type": "mutation",
+    "id": "PER_DOWN",
+    "cancels": [ "PER_UP" ],
+    "name": { "str": "Oblivious" },
+    "points": -2,
+    "description": "Your perception is below average.  -2 Perception.",
+    "starting_trait": true,
+    "creation_category": "aptitude",
+    "creation_group": "Perception",
+    "creation_order": 1,
+    "types": [ "APTITUDE_PER" ],
+    "valid": false,
+    "mut_enchantments": [ { "values": [ { "value": "PERCEPTION_PERMANENT", "add": -2 } ] } ]
   }
 ]

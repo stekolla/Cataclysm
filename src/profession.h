@@ -50,6 +50,8 @@ private:
     translation _name_female;
     translation _description_male;
     translation _description_female;
+    translation _creation_category;
+    std::string _creation_advantage = "ordinary";
     signed int _point_cost = 0;
 
     // TODO: In professions.json, replace lists of itypes (legacy) with item groups
@@ -110,6 +112,9 @@ public:
     const profession_id& ident() const;
     std::string gender_appropriate_name(bool male) const;
     std::string description(bool male) const;
+    auto creation_category() const -> std::string { return _creation_category.translated(); }
+    auto creation_advantage() const -> std::string;
+    auto creation_weight() const -> int;
     signed int point_cost() const;
     std::optional<signed int> starting_cash() const;
     std::vector<detached_ptr<item>> items(bool male, const std::vector<trait_id>& traits) const;

@@ -88,6 +88,12 @@ TEST_CASE("detail list opens on a caller-selected entry", "[unit][detail_list]")
     const auto result = list.dispatch("CONFIRM");
     REQUIRE(result);
     CHECK(result->entry_id == 2);
+
+    CHECK_FALSE(list.select_entry(2, 1));
+    CHECK(list.active_tab() == 0);
+    REQUIRE(list.select_entry(9, 1));
+    CHECK(list.active_tab() == 1);
+    CHECK(list.selected_id() == 9);
 }
 
 TEST_CASE("single-page detail list delegates tab navigation to its caller", "[unit][detail_list]") {

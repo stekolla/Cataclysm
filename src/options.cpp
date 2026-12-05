@@ -2406,21 +2406,6 @@ void options_manager::add_options_debug() {
         translate_marker("Determines the scope, which is known in the beginning of the game."), 3,
         20, 15);
 
-    add("INITIAL_STAT_POINTS", debug, translate_marker("Initial stat points"),
-        translate_marker("Initial points available to spend on stats on character generation."), 0,
-        1000, 6);
-
-    add("INITIAL_TRAIT_POINTS", debug, translate_marker("Initial trait points"),
-        translate_marker("Initial points available to spend on traits on character generation."), 0,
-        1000, 0);
-
-    add("INITIAL_SKILL_POINTS", debug, translate_marker("Initial skill points"),
-        translate_marker("Initial points available to spend on skills on character generation."), 0,
-        1000, 2);
-
-    add("MAX_TRAIT_POINTS", debug, translate_marker("Maximum trait points"),
-        translate_marker("Maximum trait points available for character generation."), 0, 1000, 12);
-
     add_empty_line();
 
     add("SKILL_TRAINING_SPEED", debug, translate_marker("Skill training speed"),
@@ -2797,12 +2782,6 @@ void options_manager::add_options_world_default() {
     group("world_character", to_translation("Character creation"),
           to_translation("Adjust the restrictions for creating your character."),
           [&](const std::string& page) {
-              add("CHARACTER_POINT_POOLS", page, translate_marker("Character point pools"),
-                  translate_marker("Allowed point pools for character generation."),
-                  {{"any", translate_marker("Any")},
-                   {"multi_pool", translate_marker("Multi-pool only")},
-                   {"no_freeform", translate_marker("No freeform")}},
-                  "any");
               add("ENFORCE_PROFESSION_AGE_RANGE", page,
                   translate_marker("Enforce profession age ranges"),
                   translate_marker("Limit character ages to the chosen profession's age range."),

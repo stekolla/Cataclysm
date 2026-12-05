@@ -189,6 +189,13 @@ void profession::load(const JsonObject& jo, const std::string&) {
     }
 
     mandatory(jo, was_loaded, "points", _point_cost);
+    optional(jo, was_loaded, "creation_category", _creation_category);
+    optional(jo, was_loaded, "creation_advantage", _creation_advantage, std::string("ordinary"));
+    if (_creation_advantage != "disadvantaged" && _creation_advantage != "ordinary"
+        && _creation_advantage != "prepared" && _creation_advantage != "powerful"
+        && _creation_advantage != "exceptional") {
+        jo.throw_error("Invalid creation_advantage");
+    }
 
     if (!was_loaded || jo.has_member("items")) {
         JsonObject items_obj = jo.get_object("items");
@@ -406,6 +413,21 @@ static time_point advanced_spawn_time() {
 }
 
 signed int profession::point_cost() const { return _point_cost; }
+
+auto profession::creation_advantage() const -> std::string {
+    if (_creation_advantage == "disadvantaged") { return _("Disadvantaged"); }
+    if (_creation_advantage == "prepared") { return _("Prepared"); }
+    if (_creation_advantage == "powerful") { return _("Powerful"); }
+    if (_creation_advantage == "exceptional") { return _("Exceptional"); }
+    return _("Ordinary");
+}
+
+auto profession::creation_weight() const -> int {
+    if (_creation_advantage == "disadvantaged" || _creation_advantage == "powerful") { return 2; }
+    if (_creation_advantage == "prepared") { return 5; }
+    if (_creation_advantage == "exceptional") { return 1; }
+    return 8;
+}
 
 std::optional<int> profession::starting_cash() const { return _starting_cash; }
 

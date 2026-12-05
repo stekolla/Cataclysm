@@ -212,3 +212,48 @@ TEST_CASE("Mutating marloss does not crash on missing category data", "[mutation
     CHECK(dummy.mutate_towards(trait_marloss));
     CHECK(dummy.has_trait(trait_marloss));
 }
+
+/// A new aptitude is innate: acquisition suppresses it and mutation reversion restores it.
+TEST_CASE("negative_aptitude_returns_after_conflicting_mutation", "[mutations][new_character]") {
+    npc dummy;
+    dummy.set_fake(true);
+    clear_character(dummy);
+    dummy.str_max = 8;
+    const auto weak = trait_id("STR_DOWN");
+    const auto strong = trait_id("STR_UP");
+    const auto very_strong = trait_id("STR_UP_2");
+    dummy.toggle_trait(weak);
+    REQUIRE(dummy.get_str_base() == 6);
+
+    REQUIRE(dummy.mutate_towards(strong));
+    CHECK(dummy.has_base_trait(weak));
+    CHECK_FALSE(dummy.has_trait(weak));
+    CHECK(dummy.get_str_base() == 9);
+
+    REQUIRE(dummy.mutate_towards(very_strong));
+    CHECK_FALSE(dummy.has_trait(strong));
+    CHECK(dummy.get_str_base() == 10);
+    dummy.remove_mutation(very_strong, true);
+    CHECK(dummy.get_str_base() == 9);
+    dummy.remove_mutation(strong, true);
+    CHECK(dummy.has_trait(weak));
+    CHECK(dummy.get_str_base() == 6);
+}
+
+/// Selecting a high aptitude doesn't prevent its threshold upgrade or stack their modifiers.
+TEST_CASE("starting_aptitude_can_advance_through_mutation", "[mutations][new_character]") {
+    npc dummy;
+    dummy.set_fake(true);
+    clear_character(dummy);
+    dummy.str_max = 8;
+    const auto starting = trait_id("STR_UP_3");
+    const auto advanced = trait_id("STR_UP_4");
+    dummy.toggle_trait(starting);
+    dummy.set_mutation(trait_id("THRESH_BEAST"));
+    REQUIRE(dummy.mutate_towards(advanced));
+    CHECK_FALSE(dummy.has_trait(starting));
+    CHECK(dummy.get_str_base() == 15);
+    dummy.remove_mutation(advanced, true);
+    CHECK(dummy.has_trait(starting));
+    CHECK(dummy.get_str_base() == 12);
+}
