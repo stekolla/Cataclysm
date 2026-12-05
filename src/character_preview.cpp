@@ -314,6 +314,4 @@ void character_preview_window::clear() const {
     tilecontext->set_draw_scale(DEFAULT_TILESET_ZOOM);
 }
 
-auto character_preview_window::clothes_showing() const -> bool { return !show_clothes; }
-
 #endif // TILES

@@ -1679,14 +1679,6 @@ tab_direction set_bionics(avatar& u, points_left& points) {
             // inc_type is either -1 or 1, so we can just multiply by it to invert
             if (inc_type != 0) {
                 u.toggle_bionic(cur_bionic);
-#if defined(TILES)
-                // If character had trait - it's now removed. Trait could blocked some clothes, need
-                // to retoggle
-                if (has_bionic && character_preview.clothes_showing()) {
-                    character_preview.toggle_clothes();
-                    character_preview.toggle_clothes();
-                }
-#endif
                 points.trait_points -= bio.points * inc_type;
 
                 if (iCurWorkingPage == 0) {
@@ -2778,11 +2770,11 @@ static void review_creation_start(const avatar& u) {
 
 static auto confirm_creation_finish(avatar& u, points_left& points) -> bool {
     if (!points.is_valid()) {
-        if (points.skill_points_left() >= 0 && points.trait_points_left() < 0) {
+        if (points.limit == points_left::MULTI_POOL && points.stat_points < 0) {
+            popup(_("Too many stat points allocated, lower some stats and try again."));
+        } else if (points.skill_points_left() >= 0 && points.trait_points_left() < 0) {
             popup(_(
                 "Too many trait points allocated, change some traits or lower some stats and try again."));
-        } else if (points.skill_points_left() >= 0 && points.stat_points_left() < 0) {
-            popup(_("Too many stat points allocated, lower some stats and try again."));
         } else {
             popup(_("Too many points allocated, change some features and try again."));
         }

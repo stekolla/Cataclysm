@@ -32,11 +32,12 @@ Advancing from Overview is a finish request, not a wrap to Points.
   [New Game flow](../../src/main_menu.cpp) starts and saves the character after creation succeeds.
   Leaving creation cancels the pending game and cleans up its provisional world.
 
-## Migration boundaries
+## Page layout and controls
 
-Use one ordered page list for both dispatch and the shared tab header, including the conditional
-Bionics and Magic pages. Preserve the existing page input contexts and directional entry
-behavior while legacy pages and shared components coexist.
+The controller uses one ordered page list for both dispatch and the shared tab header.
+Points, Bionics, and Magic retain their specialized editors and use that same header and
+navigation. Bionics and Magic are included only when their starting-content rules allow them.
+Each page keeps its input context and directional entry behavior.
 
 Stats and Skills use the [shared settings list](ui-components.md) within the creation frame.
 Left and Right change values a step at a time; Enter does not spend points. The header shows
@@ -66,5 +67,7 @@ between creation pages. Enter toggles the highlighted trait when allowed. Browsi
 change the `[x]` selections. The details explain why a trait cannot be changed or which
 appearance trait it replaces.
 
-Next verify the complete flow and remove obsolete presentation code. Point calculations, draft
-mutations, and finalization remain in character creation.
+To validate the flow, use the [browser harness](../../build-scripts/README.md#interactive-browser-testing)
+at normal and minimum sizes. Cover a default start, custom point spending and refunds, a
+scenario and profession change, blocked trait changes, an over-budget finish, a reroll, and
+cancellation before saving. Use ordinary laptop keys for at least one complete run.

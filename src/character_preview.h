@@ -41,7 +41,6 @@ struct character_preview_window {
     void display(const profession* preview_profession = nullptr) const;
     /** Use it as you done with preview **/
     void clear() const;
-    auto clothes_showing() const -> bool;
 
 private:
     point pos;
