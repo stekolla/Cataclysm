@@ -100,6 +100,33 @@ TEST_CASE("single-page detail list delegates tab navigation to its caller", "[un
     }
 }
 
+TEST_CASE(
+    "detail list generates dynamic details only for the selected row", "[unit][detail_list]") {
+    std::vector<int> described;
+    detail_list list(
+        "Professions", "TEST",
+        {{{0, {}},
+          "No matches",
+          {{41, "First", {}, {}}, {57, "Second", {}, {}}},
+          [&](int id) {
+              described.push_back(id);
+              return id == 41 ? "One\nTwo\nThree" : "One";
+          }}},
+        {});
+
+    list.set_viewport(2, 1, 20);
+    list.dispatch("TEXT_SCROLL_DOWN");
+    CHECK(list.detail_offset() == 1);
+    list.set_viewport(2, 2, 30);
+    CHECK(described == std::vector<int>{41});
+
+    list.dispatch("DOWN");
+    list.dispatch("TEXT_SCROLL_DOWN");
+    CHECK(list.detail_offset() == 0);
+    REQUIRE(list.set_entries(0, {}));
+    CHECK(described == std::vector<int>{41, 57});
+}
+
 TEST_CASE("detail list gates each action independently of row styling", "[unit][detail_list]") {
     detail_list list(
         "Samples", "TEST",

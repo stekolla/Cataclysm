@@ -1837,6 +1837,48 @@
   },
   {
     "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "NEW_CHAR_PROFESSIONS",
+    "name": "Page up",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "NEW_CHAR_PROFESSIONS",
+    "name": "Page down",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "TEXT_SCROLL_UP",
+    "category": "NEW_CHAR_PROFESSIONS",
+    "name": "Scroll text up",
+    "bindings": [
+      { "input_method": "keyboard", "key": "[" },
+      { "input_method": "keyboard", "key": "h" },
+      { "input_method": "keyboard", "key": "LEFT" },
+      { "input_method": "keyboard", "key": "4" },
+      { "input_method": "keyboard", "key": "NUMPAD_4" },
+      { "input_method": "gamepad", "key": "JOY_LEFT" }
+    ]
+  },
+  {
+    "type": "keybinding",
+    "id": "TEXT_SCROLL_DOWN",
+    "category": "NEW_CHAR_PROFESSIONS",
+    "name": "Scroll text down",
+    "bindings": [
+      { "input_method": "keyboard", "key": "]" },
+      { "input_method": "keyboard", "key": "l" },
+      { "input_method": "keyboard", "key": "RIGHT" },
+      { "input_method": "keyboard", "key": "6" },
+      { "input_method": "keyboard", "key": "NUMPAD_6" },
+      { "input_method": "gamepad", "key": "JOY_RIGHT" }
+    ]
+  },
+  {
+    "type": "keybinding",
     "id": "SORT",
     "category": "NEW_CHAR_SCENARIOS",
     "name": "Toggle sorting order",

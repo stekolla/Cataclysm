@@ -114,13 +114,22 @@ void detail_list::show_selection() {
 
 void detail_list::refresh_details(bool reset_scroll) {
     const auto* entry = selected_entry();
-    const std::string empty;
-    const auto& text =
-        entry ? entry->details
-        : pages_.empty()
-            ? empty
-            : pages_[tabs_.index()].empty_text;
-    detail_lines_ = !text.empty() ? foldstring(text, detail_width_) : std::vector<std::string>{};
+    if (pages_.empty()) {
+        detail_text_.clear();
+    } else {
+        const auto& page = pages_[tabs_.index()];
+        detail_text_ =
+            !entry ? page.empty_text
+            : page.describe
+                ? page.describe(entry->id)
+                : entry->details;
+    }
+    reflow_details(reset_scroll);
+}
+
+void detail_list::reflow_details(bool reset_scroll) {
+    detail_lines_ =
+        detail_text_.empty() ? std::vector<std::string>{} : foldstring(detail_text_, detail_width_);
     if (reset_scroll) { detail_offset_ = 0; }
     text_viewport::scroll(detail_offset_, 0, detail_lines_.size(), detail_rows_);
 }
@@ -130,7 +139,7 @@ void detail_list::set_viewport(int list_rows, int detail_rows, int detail_width)
     detail_rows_ = std::max(1, detail_rows);
     detail_width_ = std::max(1, detail_width);
     show_selection();
-    refresh_details(false);
+    reflow_details(false);
 }
 
 auto detail_list::shortcut_entry(int key) const -> const entry* {
@@ -292,8 +301,10 @@ auto detail_list::run_menu(const page_host* host) -> result {
             (height - top) / 3);
         window =
             catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
+        const int right_panel_width = host ? host->right_panel_width : 0;
         set_viewport(height - top - hint_rows - 2, height - top - hint_rows - 3,
-                     width - divider - 4);
+                     width - divider - right_panel_width - 4);
+        if (host && host->on_resize) { host->on_resize(); }
         adaptor.position_from_window(window);
     });
     ui.mark_resize();
@@ -358,6 +369,7 @@ auto detail_list::run_menu(const page_host* host) -> result {
             window, point(2, hint_top + 1),
             format_action_hints(context, hints(false), width - 4, usable_binding), hint_rows);
         wnoutrefresh(window);
+        if (host && host->draw_overlay) { host->draw_overlay(); }
     });
     while (true) {
 #if defined(__ANDROID__)

@@ -29,6 +29,7 @@ public:
         tab_navigation::tab tab;
         std::string empty_text;
         std::vector<entry> entries;
+        std::function<std::string(int)> describe = {};
     };
 
     struct layout {
@@ -56,6 +57,9 @@ public:
         int header_rows;
         std::function<void(const catacurses::window&)> draw_frame;
         std::function<bool()> confirm_exit;
+        int right_panel_width = 0;
+        std::function<void()> on_resize = {};
+        std::function<void()> draw_overlay = {};
     };
 
     detail_list(
@@ -82,6 +86,7 @@ private:
     auto invoke_action(const std::string& input, std::optional<int> id) -> std::optional<result>;
     void show_selection();
     void refresh_details(bool reset_scroll);
+    void reflow_details(bool reset_scroll);
     auto run_menu(const page_host* host) -> result;
 
     std::string title_;
@@ -97,5 +102,6 @@ private:
     int detail_width_ = 1;
     int detail_rows_ = 1;
     int detail_offset_ = 0;
+    std::string detail_text_;
     std::vector<std::string> detail_lines_;
 };

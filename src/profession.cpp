@@ -512,9 +512,13 @@ std::vector<bionic_id> profession::get_locked_bionics() const { return _starting
 
 std::set<bionic_id> profession::get_allowed_bionics() const { return _allowed_bionics; }
 
+std::set<bionic_id> profession::get_forbidden_bionics() const { return _forbidden_bionics; }
+
 bool profession::forbids_bionics() const { return _forbids_bionics; }
 
 std::set<spell_id> profession::get_allowed_spells() const { return _allowed_spells; }
+
+std::set<spell_id> profession::get_forbidden_spells() const { return _forbidden_spells; }
 
 bool profession::forbids_spells() const { return _forbids_spells; }
 profession::StartingSkillList profession::skills() const { return _starting_skills; }

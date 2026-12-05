@@ -8,7 +8,7 @@ Advancing from Overview is a finish request, not a wrap to Points.
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Points     | Select multiple pools, one pool, or Freeform. `points_left` owns initial budgets, cross-pool spending, and validity. Going back from this first page asks whether to leave creation.                                                                                    |
 | Scenario   | Browse descriptions, costs, start locations, and restrictions; sort and filter. City availability restricts selection. Changing scenario resets stats, skills, bionics, and traits, picks a permitted default profession, and preserves or defaults hair where allowed. |
-| Profession | Browse scenario-permitted professions and preview starting equipment, skills, and other benefits. Committing a profession changes the point cost, replaces profession-locked traits, adds applicable perks, and resets age within the profession's bounds.              |
+| Profession | Browse professions and preview starting equipment, skills, and other benefits. Choosing a permitted profession adjusts points, replaces profession-locked traits, adds perks, and rerolls age within its bounds.                                                        |
 | Stats      | Adjust the four base attributes and preview derived effects. The creation rules own minimums, maximums, and the increased cost above the high-stat threshold.                                                                                                           |
 | Traits     | Browse and toggle multiple traits and choose cosmetics. Keep cursor position separate from trait membership. Preserve conflicts, point caps and refunds, scenario/profession restrictions, locked traits, mandatory appearance choices, and the character preview.      |
 | Bionics    | Browse starting CBMs, costs, and compatibility. Preserve point adjustments, conflicts, and locked or forbidden CBMs. The page is omitted if either the scenario or profession forbids bionics.                                                                          |
@@ -54,6 +54,12 @@ City-dependent scenarios remain visible when cities are disabled, with an explan
 details. Choosing a different scenario prompts before resetting dependent choices; confirming
 the current scenario is a no-op.
 
-Next migrate Profession and Traits. Keep point calculations and draft mutations in character
+Profession uses a shared detail list with a tile preview of the highlighted profession.
+Scenario-restricted professions remain inspectable but cannot be chosen. Point affordability
+is advisory on this page and enforced at finish. Sort, filter, and random browsing do not
+change the active profession. Changing professions requires confirmation; confirming the
+current profession does not reroll age or alter points.
+
+Next migrate Traits. Keep point calculations and draft mutations in character
 creation, and preserve the existing confirmation and finalization path until the migrated pages
 have been verified end to end.

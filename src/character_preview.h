@@ -7,6 +7,7 @@
 
 class item;
 class Character;
+class profession;
 
 /** Gets size of single width terminal unit size value in pixels **/
 auto termx_to_pixel_value() -> int;
@@ -37,7 +38,7 @@ struct character_preview_window {
     void zoom_in();
     void zoom_out();
     void toggle_clothes();
-    void display() const;
+    void display(const profession* preview_profession = nullptr) const;
     /** Use it as you done with preview **/
     void clear() const;
     auto clothes_showing() const -> bool;

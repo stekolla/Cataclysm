@@ -683,7 +683,8 @@ void empty_selection() {
 
 void embedded_detail_sample() {
     auto menu = detail_list(
-        {}, gallery_context, {{{0, {}}, {}, {{1, _("Sample"), _("Sample"), long_description()}}}},
+        {}, gallery_context,
+        {{{0, {}}, {}, {{1, _("Sample"), _("Sample"), {}}}, [](int) { return long_description(); }}},
         {});
     menu.run_in_page({
         .header_rows = 2,
@@ -692,8 +693,11 @@ void embedded_detail_sample() {
                 menu_style::
                     draw_frame(w, _("Embedded detail list"), BORDER_COLOR, menu_style::text());
                 menu_style::draw_divider(w, 1, BORDER_COLOR);
+                trim_and_print(
+                    w, point(getmaxx(w) - 24, 2), 22, menu_style::text(), _("Preview area"));
             },
         .confirm_exit = [] { return query_yn(_("Leave this sample?")); },
+        .right_panel_width = 24,
     });
 }
 

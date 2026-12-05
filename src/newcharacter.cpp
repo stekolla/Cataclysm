@@ -258,16 +258,6 @@ static matype_id choose_ma_style(const std::vector<matype_id>& styles, const ava
     }
 }
 
-/**
- * Check if the given player can pick this job with the given amount
- * of points.
- *
- * @return true, if player can pick profession. Otherwise - false.
- */
-static bool can_pick_prof(const profession& prof, const Character& u, int points) {
-    return prof.point_cost() - u.prof->point_cost() <= points;
-}
-
 static void learn_spells(const profession& prof, avatar& you) {
     for (const std::pair<spell_id, int> spell_pair : prof.spells()) {
         you.magic->learn_spell(spell_pair.first, you, true);
@@ -877,17 +867,6 @@ static auto run_creation_settings(
     });
     menu.run_in_page(creation_settings_host(page, u, points));
     return direction;
-}
-
-template <class Compare>
-void draw_sorting_indicator(
-    const catacurses::window& w_sorting, const input_context& ctxt, Compare sorter) {
-    const auto sort_order = sorter.sort_by_points ? _("points") : _("name");
-    const auto sort_text = string_format(
-        _("<color_white>Sort by:</color> %1$s "
-          "(Press <color_light_green>%2$s</color> to change sorting.)"),
-        sort_order, ctxt.get_desc("SORT"));
-    fold_and_print(w_sorting, point_zero, (TERMX / 2), c_light_gray, sort_text);
 }
 
 tab_direction set_points(avatar& u, points_left& points) {
@@ -1892,460 +1871,340 @@ static auto default_scenario_profession(const scenario& scen) -> profession_id {
     return *std::min_element(permitted.begin(), permitted.end(), sorter);
 }
 
-/** Handle the profession tab of the character generation menu */
-tab_direction set_profession(avatar& u, points_left& points, const tab_direction direction) {
-    int cur_id = 0;
-    tab_direction retval = tab_direction::NONE;
-    int desc_offset = 0;
-    int iContentHeight = 0;
-    int iStartPos = 0;
+struct starting_equipment_preview {
+    std::string wielded;
+    std::string worn;
+    std::string inventory;
+};
 
-    ui_adaptor ui;
-    catacurses::window w;
-    catacurses::window w_description;
-    catacurses::window w_sorting;
-    catacurses::window w_genderswap;
-    catacurses::window w_items;
-#if defined(TILES)
-    character_preview_window character_preview;
-    character_preview.init(&u);
-    const bool use_character_preview =
-        get_option<bool>("USE_CHARACTER_PREVIEW") && get_option<bool>("USE_TILES");
-#endif
-    const auto init_windows = [&](ui_adaptor& ui) {
-        iContentHeight = TERMY - 10;
-        w = catacurses::newwin(TERMY, TERMX, point_zero);
-        w_description = catacurses::newwin(4, TERMX - 2, point(1, TERMY - 5));
-        w_sorting = catacurses::newwin(1, 55, point(TERMX / 2, 5));
-        w_genderswap = catacurses::newwin(1, 55, point(TERMX / 2, 6));
-        w_items = catacurses::newwin(iContentHeight - 2, 55, point(TERMX / 2, 7));
-#if defined(TILES)
-        const int int_page_width = 55;
+static auto preview_starting_equipment(const profession& prof, const avatar& u)
+    -> starting_equipment_preview {
+    auto preview = starting_equipment_preview{};
+    for (const auto& it : prof.items(u.male, u.get_mutations())) {
+        auto& bucket =
+            it->has_flag(json_flag_no_auto_equip) ? preview.inventory
+            : it->has_flag(json_flag_auto_wield)  ? preview.wielded
+            : it->is_armor()
+                ? preview.worn
+                : preview.inventory;
+        bucket += it->display_name() + "\n";
+    }
+    return preview;
+}
 
-        if (use_character_preview) {
-            constexpr int preview_nlines_min = 7;
-            constexpr int preview_ncols_min = 10;
-            const int preview_nlines = std::max((TERMY - 9) / 3, preview_nlines_min);
-            const int preview_ncols =
-                std::max((TERMX - int_page_width - 4) / 3 - 5, preview_ncols_min);
-            constexpr auto orientation = character_preview_window::Orientation{
-                character_preview_window::TOP_RIGHT, character_preview_window::Margin{0, 2, 5, 0}};
-            character_preview
-                .prepare(preview_nlines, preview_ncols, &orientation, int_page_width + 5);
+static auto profession_details(
+    const profession& prof, const avatar& u, const points_left& points, bool permitted)
+    -> std::string {
+    const int cost = prof.point_cost();
+    const int magnitude = std::abs(cost);
+    auto buffer = string_format(
+        cost < 0 ? vgettext("Earns %d point", "Earns %d points", magnitude)
+                 : vgettext("Costs %d point", "Costs %d points", magnitude),
+        magnitude);
+    if (!permitted) {
+        buffer += "\n" + colorize(_("Not available in this scenario."), c_light_red);
+    } else if (points.limit != points_left::FREEFORM
+               && cost - u.prof->point_cost() > points.skill_points_left()) {
+        buffer +=
+            "\n" + colorize(_("You must make up the point deficit before finishing."), c_light_red);
+    }
+    buffer += "\n\n" + prof.description(u.male) + "\n\n";
+    const auto [min_age, max_age] = profession_age_bounds(prof);
+    buffer += string_format(_("Starting age: %1$d to %2$d"), min_age, max_age) + "\n";
+    if (prof.forbids_bionics()) {
+        buffer += _("Cannot choose starting bionics.") + std::string("\n");
+    }
+    if (prof.forbids_spells()) {
+        buffer += _("Cannot choose starting spells.") + std::string("\n");
+    }
+    // Profession addictions
+    const auto prof_addictions = prof.addictions();
+    if (!prof_addictions.empty()) {
+        buffer += colorize(_("Addictions:"), c_light_blue) + "\n";
+        for (const auto& a : prof_addictions) {
+            const auto format = pgettext("set_profession_addictions", "%1$s (%2$d)");
+            buffer += string_format(format, addiction_name(a), a.intensity) + "\n";
         }
-#endif
-        ui.position_from_window(w);
+    }
+
+    // Profession traits
+    const auto prof_traits = prof.get_locked_traits();
+    buffer += colorize(_("Traits:"), c_light_blue) + "\n";
+    if (prof_traits.empty()) {
+        buffer += pgettext("set_profession_trait", "None") + std::string("\n");
+    } else {
+        for (const auto& t : prof_traits) { buffer += mutation_branch::get_name(t) + "\n"; }
+    }
+
+    // Profession skills
+    std::vector<std::pair<skill_id, int>> prof_skills = prof.skills();
+    std::stable_sort(
+        prof_skills.begin(), prof_skills.end(),
+        [](const std::pair<skill_id, int>& a, const std::pair<skill_id, int>& b) {
+            return localized_compare(
+                std::make_pair(a.first->display_category(), a.first->name()),
+                std::make_pair(b.first->display_category(), b.first->name()));
+        });
+    buffer += colorize(_("Skills:"), c_light_blue) + "\n";
+    if (prof_skills.empty()) {
+        buffer += pgettext("set_profession_skill", "None") + std::string("\n");
+    } else {
+        skill_displayType_id cur_category = skill_displayType_id::NULL_ID();
+        for (const auto& sl : prof_skills) {
+            if (cur_category != sl.first->display_category()) {
+                cur_category = sl.first->display_category();
+                buffer +=
+                    colorize(string_format(sl.first->display_category()->display_string()), c_yellow)
+                    + "\n";
+            }
+            const auto format = pgettext("set_profession_skill", "%1$s (%2$d)");
+            buffer += "  " + string_format(format, sl.first.obj().name(), sl.second) + "\n";
+        }
+    }
+
+    // Profession items
+    const auto [wielded, worn, inventory] = preview_starting_equipment(prof, u);
+    buffer += colorize(_("Items:"), c_light_blue) + "\n";
+    if (wielded.empty() && worn.empty() && inventory.empty()) {
+        buffer += pgettext("set_profession_item", "None") + std::string("\n");
+    } else {
+        buffer += _("Randomized equipment may differ at game start.") + std::string("\n");
+        buffer += colorize(_("Wielded:"), c_cyan) + "\n";
+        buffer += wielded.empty() ? pgettext("set_profession_item_wielded", "None\n") : wielded;
+        buffer += colorize(_("Worn:"), c_cyan) + "\n";
+        buffer += worn.empty() ? pgettext("set_profession_item_worn", "None\n") : worn;
+        buffer += colorize(_("Inventory:"), c_cyan) + "\n";
+        buffer +=
+            inventory.empty() ? pgettext("set_profession_item_inventory", "None\n") : inventory;
+    }
+
+    // Profession bionics, active bionics shown first
+    auto prof_CBMs = prof.CBMs();
+    std::sort(begin(prof_CBMs), end(prof_CBMs), [](const bionic_id& a, const bionic_id& b) {
+        return a->activated && !b->activated;
+    });
+    buffer += colorize(_("Bionics:"), c_light_blue) + "\n";
+    if (prof_CBMs.empty()) {
+        buffer += pgettext("set_profession_bionic", "None") + std::string("\n");
+    } else {
+        for (const auto& b : prof_CBMs) {
+            const auto& cbm = b.obj();
+
+            if (cbm.activated && cbm.has_flag(STATIC(flag_id("BIONIC_TOGGLED")))) {
+                buffer += string_format(_("%s (toggled)"), cbm.name) + "\n";
+            } else if (cbm.activated) {
+                buffer += string_format(_("%s (activated)"), cbm.name) + "\n";
+            } else {
+                buffer += cbm.name + "\n";
+            }
+        }
+    }
+    // Profession pet
+    if (!prof.pets().empty()) {
+        buffer += colorize(_("Pets:"), c_light_blue) + "\n";
+        for (auto elem : prof.pets()) {
+            monster mon(elem);
+            buffer += mon.get_name() + "\n";
+        }
+    }
+    // Profession vehicle
+    if (prof.vehicle()) {
+        buffer += colorize(_("Vehicle:"), c_light_blue) + "\n";
+        vproto_id veh_id = prof.vehicle();
+        buffer += _(veh_id->name) + "\n";
+    }
+    // Profession spells
+    if (!prof.spells().empty()) {
+        buffer += colorize(_("Spells:"), c_light_blue) + "\n";
+        for (const std::pair<spell_id, int> spell_pair : prof.spells()) {
+            buffer +=
+                string_format(_("%s level %d"), spell_pair.first->name, spell_pair.second) + "\n";
+        }
+    }
+    if (!prof.get_perks().empty()) {
+        buffer += colorize(_("Perks:"), c_light_blue) + "\n";
+        for (const perk_id& perk : prof.get_perks()) {
+            buffer += string_format(_("%s"), perk->get_name()) + "\n";
+        }
+    }
+
+    // Profession money
+    std::optional<int> cash = prof.starting_cash();
+
+    if (cash.has_value()) {
+        buffer += colorize(_("Money:"), c_light_blue) + "\n";
+        buffer += format_money(cash.value()) + "\n";
+    }
+    // Profession companions
+    std::vector<npc_class_id> npcs = prof.npcs();
+
+    if (!npcs.empty()) {
+        buffer += "\n" + colorize(_("Companions:"), c_light_blue) + "\n";
+        for (const npc_class_id& id : npcs) {
+            if (id.is_valid()) {
+                const npc_class& npc_cls = id.obj();
+                buffer += npc_cls.get_name() + "\n";
+            }
+        }
+    }
+    const auto add_restrictions = [&](const std::string& heading, const auto& ids, auto name) {
+        if (ids.empty()) { return; }
+        buffer += colorize(heading, c_light_blue) + "\n";
+        for (const auto& id : ids) { buffer += name(id) + "\n"; }
     };
-    init_windows(ui);
-    ui.on_screen_resize(init_windows);
+    add_restrictions(_("Forbidden traits:"), prof.get_forbidden_traits(), [](const trait_id& id) {
+        return id->name();
+    });
+    add_restrictions(_("Forbidden bionics:"), prof.get_forbidden_bionics(), [](const bionic_id& id) {
+        return id->name.translated();
+    });
+    add_restrictions(_("Forbidden spells:"), prof.get_forbidden_spells(), [](const spell_id& id) {
+        return id->name.translated();
+    });
+    return buffer;
+}
 
-    input_context ctxt("NEW_CHAR_PROFESSIONS");
-    ctxt.register_cardinal();
-    ctxt.register_action("CONFIRM");
-    ctxt.register_action("CHANGE_GENDER");
-    ctxt.register_action("PREV_TAB");
-    ctxt.register_action("NEXT_TAB");
-    ctxt.register_action("SORT");
-    ctxt.register_action("HELP_KEYBINDINGS");
-    ctxt.register_action("RANDOMIZE");
-    ctxt.register_action("FILTER");
-    ctxt.register_action("QUIT");
-
-    bool recalc_profs = true;
-    int profs_length = 0;
-    std::string filterstring;
-    std::vector<string_id<profession>> sorted_profs;
-
+tab_direction set_profession(avatar& u, points_left& points, const tab_direction direction) {
     if (direction == tab_direction::FORWARD) { points.skill_points -= u.prof->point_cost(); }
 
-    int iheight = 0;
-
-    ui.on_redraw([&](const ui_adaptor&) {
-        werase(w);
-        draw_character_tabs(w, creation_page::profession, u.prof);
-
-        // Draw filter indicator
-        for (int i = 1; i < getmaxx(w) - 1; i++) {
-            mvwputch(w, point(i, getmaxy(w) - 1), BORDER_COLOR, LINE_OXOX);
-        }
-        const auto filter_indicator = filterstring.empty() ? _("no filter") : filterstring;
-        mvwprintz(w, point(2, getmaxy(w) - 1), c_light_gray, "<%s>", filter_indicator);
-
-        const bool cur_id_is_valid =
-            cur_id >= 0 && static_cast<size_t>(cur_id) < sorted_profs.size();
-
-        werase(w_description);
-        if (cur_id_is_valid) {
-            int netPointCost = sorted_profs[cur_id]->point_cost() - u.prof->point_cost();
-            bool can_pick = can_pick_prof(*sorted_profs[cur_id], u, points.skill_points_left());
-            const std::string clear_line(getmaxx(w) - 2, ' ');
-
-            // Clear the bottom of the screen and header.
-            mvwprintz(w, point(1, 3), c_light_gray, clear_line);
-
-            int pointsForProf = sorted_profs[cur_id]->point_cost();
-            bool negativeProf = pointsForProf < 0;
-            if (negativeProf) { pointsForProf *= -1; }
-            // Draw header.
-            draw_points(w, points, netPointCost);
-            std::string prof_msg_temp;
-            if (negativeProf) {
-                //~ 1s - profession name, 2d - current character points.
-                prof_msg_temp =
-                    vgettext("Profession %1$s earns %2$d point",
-                             "Profession %1$s earns %2$d points", pointsForProf);
-            } else {
-                //~ 1s - profession name, 2d - current character points.
-                prof_msg_temp =
-                    vgettext("Profession %1$s costs %2$d point",
-                             "Profession %1$s costs %2$d points", pointsForProf);
-            }
-
-            int pMsg_length = utf8_width(remove_color_tags(points.to_string()));
-            mvwprintz(w, point(pMsg_length + 9, 3), can_pick ? c_green : c_light_red,
-                      prof_msg_temp.c_str(), sorted_profs[cur_id]->gender_appropriate_name(u.male),
-                      pointsForProf);
-
-            fold_and_print(w_description, point_zero, TERMX - 2, c_green,
-                           sorted_profs[cur_id]->description(u.male));
-        }
-
-        // Draw options
-        calcStartPos(iStartPos, cur_id, iContentHeight, profs_length);
-        const int end_pos =
-            iStartPos + ((iContentHeight > profs_length) ? profs_length : iContentHeight);
-        int i;
-        for (i = iStartPos; i < end_pos; i++) {
-            mvwprintz(w, point(2, 5 + i - iStartPos), c_light_gray,
-                      "                                             "); // Clear the line
-            nc_color col;
-            if (u.prof != sorted_profs[i]) {
-                col = (cur_id_is_valid && sorted_profs[i] == sorted_profs[cur_id]
-                           ? h_light_gray
-                           : c_light_gray);
-            } else {
-                col = (cur_id_is_valid && sorted_profs[i] == sorted_profs[cur_id]
-                           ? hilite(COL_SKILL_USED)
-                           : COL_SKILL_USED);
-            }
-            mvwprintz(w, point(2, 5 + i - iStartPos), col,
-                      sorted_profs[i]->gender_appropriate_name(u.male));
-        }
-        // Clear rest of space in case stuff got filtered out
-        for (; i < iStartPos + iContentHeight; ++i) {
-            mvwprintz(w, point(2, 5 + i - iStartPos), c_light_gray,
-                      "                                             "); // Clear the line
-        }
-
-        werase(w_items);
-        werase(w_sorting);
-        werase(w_genderswap);
-        if (cur_id_is_valid) {
-            std::string buffer;
-            // Profession addictions
-            const auto prof_addictions = sorted_profs[cur_id]->addictions();
-            if (!prof_addictions.empty()) {
-                buffer += colorize(_("Addictions:"), c_light_blue) + "\n";
-                for (const auto& a : prof_addictions) {
-                    const auto format = pgettext("set_profession_addictions", "%1$s (%2$d)");
-                    buffer += string_format(format, addiction_name(a), a.intensity) + "\n";
-                }
-            }
-
-            // Profession traits
-            const auto prof_traits = sorted_profs[cur_id]->get_locked_traits();
-            buffer += colorize(_("Traits:"), c_light_blue) + "\n";
-            if (prof_traits.empty()) {
-                buffer += pgettext("set_profession_trait", "None") + std::string("\n");
-            } else {
-                for (const auto& t : prof_traits) { buffer += mutation_branch::get_name(t) + "\n"; }
-            }
-
-            // Profession skills
-            std::vector<std::pair<skill_id, int>> prof_skills = sorted_profs[cur_id]->skills();
-            std::stable_sort(
-                prof_skills.begin(), prof_skills.end(),
-                [](const std::pair<skill_id, int>& a, const std::pair<skill_id, int>& b) {
-                    return localized_compare(
-                        std::make_pair(a.first->display_category(), a.first->name()),
-                        std::make_pair(b.first->display_category(), b.first->name()));
-                });
-            buffer += colorize(_("Skills:"), c_light_blue) + "\n";
-            if (prof_skills.empty()) {
-                buffer += pgettext("set_profession_skill", "None") + std::string("\n");
-            } else {
-                skill_displayType_id cur_category = skill_displayType_id::NULL_ID();
-                for (const auto& sl : prof_skills) {
-                    if (cur_category != sl.first->display_category()) {
-                        cur_category = sl.first->display_category();
-                        buffer +=
-                            colorize(string_format(sl.first->display_category()->display_string()),
-                                     c_yellow)
-                            + "\n";
-                    }
-                    const auto format = pgettext("set_profession_skill", "%1$s (%2$d)");
-                    buffer += "  " + string_format(format, sl.first.obj().name(), sl.second) + "\n";
-                }
-            }
-
-            // Profession items
-            const auto prof_items = sorted_profs[cur_id]->items(u.male, u.get_mutations());
-            buffer += colorize(_("Items:"), c_light_blue) + "\n";
-            if (prof_items.empty()) {
-                buffer += pgettext("set_profession_item", "None") + std::string("\n");
-            } else {
-                // TODO: If the item group is randomized *at all*, these will be different each time
-                // and it won't match what you actually start with
-                // TODO: Put like items together like the inventory does, so we don't have to scroll
-                // through a list of a dozen forks.
-                std::string buffer_wielded;
-                std::string buffer_worn;
-                std::string buffer_inventory;
-                for (const auto& it : prof_items) {
-                    if (it->has_flag(json_flag_no_auto_equip)) {
-                        buffer_inventory += it->display_name() + "\n";
-                    } else if (it->has_flag(json_flag_auto_wield)) {
-                        buffer_wielded += it->display_name() + "\n";
-                    } else if (it->is_armor()) {
-                        buffer_worn += it->display_name() + "\n";
-                    } else {
-                        buffer_inventory += it->display_name() + "\n";
-                    }
-                }
-                buffer += colorize(_("Wielded:"), c_cyan) + "\n";
-                buffer +=
-                    !buffer_wielded.empty()
-                        ? buffer_wielded
-                        : pgettext("set_profession_item_wielded", "None\n");
-                buffer += colorize(_("Worn:"), c_cyan) + "\n";
-                buffer +=
-                    !buffer_worn.empty()
-                        ? buffer_worn
-                        : pgettext("set_profession_item_worn", "None\n");
-                buffer += colorize(_("Inventory:"), c_cyan) + "\n";
-                buffer +=
-                    !buffer_inventory.empty()
-                        ? buffer_inventory
-                        : pgettext("set_profession_item_inventory", "None\n");
-            }
-
-            // Profession bionics, active bionics shown first
-            auto prof_CBMs = sorted_profs[cur_id]->CBMs();
-            std::sort(begin(prof_CBMs), end(prof_CBMs), [](const bionic_id& a, const bionic_id& b) {
-                return a->activated && !b->activated;
+    const auto& all = profession::get_all();
+    const auto allowed = g->scen->permitted_professions();
+    const auto permitted = [&](int id) { return std::ranges::contains(allowed, all[id].ident()); };
+    auto filter = std::string{};
+    auto random_choices = std::vector<int>{};
+    auto menu = detail_list(
+        {}, "NEW_CHAR_PROFESSIONS",
+        {{{0, {}},
+          _("No professions match."),
+          {},
+          [&](int id) { return profession_details(all[id], u, points, permitted(id)); }}},
+        {.list_percent = 30});
+    const auto refresh = [&] {
+        auto entries = std::vector<detail_list::entry>{};
+        random_choices.clear();
+        for (int id = 0; id < static_cast<int>(all.size()); ++id) {
+            const auto& prof = all[id];
+            const auto name = prof.gender_appropriate_name(u.male);
+            if (!lcmatch(name, filter)) { continue; }
+            const bool available = permitted(id);
+            if (available) { random_choices.push_back(id); }
+            const int cost = prof.point_cost();
+            entries.push_back({
+                .id = id,
+                .label = cost == 0 ? name : string_format("%s (%+d)", name, -cost),
+                .detail_title = name,
+                .details = {},
+                .muted = !available,
+                .color = prof.ident() == u.prof ? c_green : c_white,
             });
-            buffer += colorize(_("Bionics:"), c_light_blue) + "\n";
-            if (prof_CBMs.empty()) {
-                buffer += pgettext("set_profession_bionic", "None") + std::string("\n");
-            } else {
-                for (const auto& b : prof_CBMs) {
-                    const auto& cbm = b.obj();
-
-                    if (cbm.activated && cbm.has_flag(STATIC(flag_id("BIONIC_TOGGLED")))) {
-                        buffer += string_format(_("%s (toggled)"), cbm.name) + "\n";
-                    } else if (cbm.activated) {
-                        buffer += string_format(_("%s (activated)"), cbm.name) + "\n";
-                    } else {
-                        buffer += cbm.name + "\n";
-                    }
-                }
-            }
-            // Profession pet
-            if (!sorted_profs[cur_id]->pets().empty()) {
-                buffer += colorize(_("Pets:"), c_light_blue) + "\n";
-                for (auto elem : sorted_profs[cur_id]->pets()) {
-                    monster mon(elem);
-                    buffer += mon.get_name() + "\n";
-                }
-            }
-            // Profession vehicle
-            if (sorted_profs[cur_id]->vehicle()) {
-                buffer += colorize(_("Vehicle:"), c_light_blue) + "\n";
-                vproto_id veh_id = sorted_profs[cur_id]->vehicle();
-                buffer += _(veh_id->name) + "\n";
-            }
-            // Profession spells
-            if (!sorted_profs[cur_id]->spells().empty()) {
-                buffer += colorize(_("Spells:"), c_light_blue) + "\n";
-                for (const std::pair<spell_id, int> spell_pair : sorted_profs[cur_id]->spells()) {
-                    buffer +=
-                        string_format(_("%s level %d"), spell_pair.first->name, spell_pair.second)
-                        + "\n";
-                }
-            }
-            if (!sorted_profs[cur_id]->get_perks().empty()) {
-                buffer += colorize(_("Perks:"), c_light_blue) + "\n";
-                for (const perk_id& perk : sorted_profs[cur_id]->get_perks()) {
-                    buffer += string_format(_("%s"), perk->get_name()) + "\n";
-                }
-            }
-
-            // Profession money
-            std::optional<int> cash = sorted_profs[cur_id]->starting_cash();
-
-            if (cash.has_value()) {
-                buffer += colorize(_("Money:"), c_light_blue) + "\n";
-                buffer += format_money(cash.value()) + "\n";
-            }
-            // Profession companions
-            std::vector<npc_class_id> npcs = sorted_profs[cur_id]->npcs();
-
-            if (!npcs.empty()) {
-                buffer += "\n" + colorize(_("Companions:"), c_light_blue) + "\n";
-                for (const npc_class_id& id : npcs) {
-                    if (id.is_valid()) {
-                        const npc_class& npc_cls = id.obj();
-                        buffer += npc_cls.get_name() + "\n";
-                    }
-                }
-            }
-            const auto scroll_msg = string_format(
-                _("Press <color_light_green>%1$s</color> or <color_light_green>%2$s</color> to scroll."),
-                ctxt.get_desc("LEFT"), ctxt.get_desc("RIGHT"));
-            iheight = print_scrollable(w_items, desc_offset, buffer, c_light_gray, scroll_msg);
-
-            draw_sorting_indicator(w_sorting, ctxt, profession_sorter);
-
-            std::string g_switch_msg =
-                u.male
-                    ?
-                    //~ Gender switch message. 1s - change key name, 2s - profession name.
-                    _("Press <color_light_green>%1$s</color> to switch "
-                      "to <color_magenta>%2$s</color> (<color_pink>female</color>).")
-                    :
-                    //~ Gender switch message. 1s - change key name, 2s - profession name.
-                    _("Press <color_light_green>%1$s</color> to switch "
-                      "to <color_magenta>%2$s</color> (<color_light_cyan>male</color>).");
-            fold_and_print(
-                w_genderswap, point_zero, (TERMX / 2), c_light_gray, g_switch_msg.c_str(),
-                ctxt.get_desc("CHANGE_GENDER"),
-                sorted_profs[cur_id]->gender_appropriate_name(!u.male));
         }
+        profession_sorter.male = u.male;
+        std::stable_sort(entries.begin(), entries.end(), [&](const auto& a, const auto& b) {
+            if (a.muted != b.muted) { return !a.muted; }
+            return profession_sorter(all[a.id].ident(), all[b.id].ident());
+        });
+        menu.set_entries(0, std::move(entries));
+        menu.set_summary(string_format(
+            _("Current: %1$s | %2$s | Sort: %3$s | Filter: %4$s"),
+            u.prof->gender_appropriate_name(u.male), u.male ? _("Male") : _("Female"),
+            profession_sorter.sort_by_points ? _("points") : _("name"),
+            filter.empty() ? _("none") : filter));
+    };
+    refresh();
+    const auto current = std::ranges::find(all, u.prof, &profession::ident);
+    if (current != all.end()) { menu.select_entry(static_cast<int>(current - all.begin())); }
 
-        draw_scrollbar(w, cur_id, iContentHeight, profs_length, point(0, 5));
-
-        wnoutrefresh(w);
-        wnoutrefresh(w_description);
-        wnoutrefresh(w_items);
-        wnoutrefresh(w_genderswap);
-        wnoutrefresh(w_sorting);
-#if defined(TILES)
-        // Draws character preview. Use a temporary avatar with the highlighted
-        // profession so the preview reflects the selection rather than the
-        // currently assigned profession.
-        if (use_character_preview) {
-            if (cur_id_is_valid) {
-                // Temporarily assign the highlighted profession to `u` so the
-                // preview code that inspects `av.prof` shows the correct bionics
-                // and profession-related overlays. Restore after display.
-                auto old_prof = u.prof;
-                u.prof = sorted_profs[cur_id];
-                character_preview.init(&u);
-                character_preview.display();
-                u.prof = old_prof;
-                character_preview.init(&u);
-            } else {
-                character_preview.display();
+    menu.add_action({
+        "CONFIRM",
+        to_translation("Choose"),
+        [&](std::optional<int> id) {
+            const auto& next = all[*id];
+            if (query_yn(
+                    _("Change to %s? This replaces profession traits, adds starting perks, and rerolls your age."),
+                    next.gender_appropriate_name(u.male))) {
+                for (const auto& old_trait : u.prof->get_locked_traits()) {
+                    u.toggle_trait(old_trait);
+                }
+                points.skill_points -= next.point_cost() - u.prof->point_cost();
+                u.prof = next.ident();
+                u.set_base_age(random_age_for_profession(next));
+                newcharacter::add_traits(u, points);
+                newcharacter::add_perks(u);
+                refresh();
             }
-        }
-#endif
+            return false;
+        },
+        [&](std::optional<int> id) { return id && permitted(*id) && all[*id].ident() != u.prof; },
     });
+    menu.add_action(
+        {"CHANGE_GENDER", to_translation("Gender"), [&](std::optional<int>) {
+             u.male = !u.male;
+             refresh();
+             return false;
+         }});
+    menu.add_action(
+        {"SORT", to_translation("Sort"), [&](std::optional<int>) {
+             profession_sorter.sort_by_points = !profession_sorter.sort_by_points;
+             refresh();
+             return false;
+         }});
+    menu.add_action(
+        {"FILTER", to_translation("Filter"), [&](std::optional<int>) {
+             string_input_popup()
+                 .title(_("Search:"))
+                 .width(60)
+                 .description(_("Search by profession name."))
+                 .edit(filter);
+             refresh();
+             return false;
+         }});
+    menu.add_action(
+        {"RANDOMIZE", to_translation("Random row"),
+         [&](std::optional<int>) {
+             menu.select_entry(random_entry(random_choices));
+             return false;
+         },
+         [&](std::optional<int>) { return !random_choices.empty(); }});
+    menu.add_action(
+        {"NEXT_TAB", to_translation("Next tab"), [](std::optional<int>) { return true; }});
+    menu.add_action(
+        {"PREV_TAB", to_translation("Previous tab"), [](std::optional<int>) { return true; }});
 
-    do {
-        if (recalc_profs) {
-            sorted_profs = g->scen->permitted_professions();
-            const auto new_end = std::remove_if(
-                sorted_profs.begin(), sorted_profs.end(), [&](const string_id<profession>& arg) {
-                    return !lcmatch(arg->gender_appropriate_name(u.male), filterstring);
-                });
-            sorted_profs.erase(new_end, sorted_profs.end());
-            profs_length = sorted_profs.size();
-            if (profs_length == 0) {
-                popup(_("Nothing found.")); // another case of black box in tiles
-                filterstring.clear();
-                continue;
-            }
-
-            // Sort professions by points.
-            // profession_display_sort() keeps "unemployed" at the top.
-            profession_sorter.male = u.male;
-            std::stable_sort(sorted_profs.begin(), sorted_profs.end(), profession_sorter);
-
-            // Select the current profession, if possible.
-            for (int i = 0; i < profs_length; ++i) {
-                if (sorted_profs[i] == u.prof) {
-                    cur_id = i;
-                    break;
-                }
-            }
-            if (cur_id > profs_length - 1) { cur_id = 0; }
-
-            recalc_profs = false;
-        }
-
-        ui_manager::redraw();
-        const std::string action = ctxt.handle_input();
-        if (action == "DOWN") {
-            cur_id++;
-            if (cur_id > profs_length - 1) { cur_id = 0; }
-            desc_offset = 0;
-            // Update preview immediately when moving selection
+    auto host = detail_list::page_host{
+        .header_rows = 5,
+        .draw_frame =
+            [&](const catacurses::window& w) {
+                draw_character_tabs(w, creation_page::profession, u.prof);
+                const auto id = menu.selected_id();
+                draw_points(w, points, id ? all[*id].point_cost() - u.prof->point_cost() : 0);
+            },
+        .confirm_exit = [] { return query_yn(_("Return to main menu?")); },
+    };
 #if defined(TILES)
-            if (use_character_preview) { ui_manager::redraw(); }
+    auto preview = character_preview_window{};
+    const bool use_preview =
+        get_option<bool>("USE_CHARACTER_PREVIEW") && get_option<bool>("USE_TILES");
+    const on_out_of_scope cleanup([&] {
+        if (use_preview) { preview.clear(); }
+    });
+    if (use_preview) {
+        preview.init(&u);
+        host.right_panel_width = 24;
+        host.on_resize = [&] {
+            constexpr auto orientation = character_preview_window::Orientation{
+                character_preview_window::TOP_RIGHT, character_preview_window::Margin{0, 2, 6, 0}};
+            preview.prepare(8, 20, &orientation, 0, true);
+        };
+        host.draw_overlay = [&] {
+            const auto id = menu.selected_id();
+            preview.display(id ? &all[*id] : nullptr);
+        };
+    }
 #endif
-        } else if (action == "UP") {
-            cur_id--;
-            if (cur_id < 0) { cur_id = profs_length - 1; }
-            desc_offset = 0;
-#if defined(TILES)
-            if (use_character_preview) { ui_manager::redraw(); }
-#endif
-        } else if (action == "LEFT") {
-            if (desc_offset > 0) { desc_offset--; }
-        } else if (action == "RANDOMIZE") {
-            cur_id = rng(0, profs_length - 1);
-        } else if (action == "RIGHT") {
-            if (desc_offset < iheight) { desc_offset++; }
-        } else if (action == "CONFIRM") {
-            // Remove traits from the previous profession
-            for (const trait_id& old_trait : u.prof->get_locked_traits()) {
-                u.toggle_trait(old_trait);
-            }
-            const int netPointCost = sorted_profs[cur_id]->point_cost() - u.prof->point_cost();
-            u.prof = sorted_profs[cur_id];
-            u.set_base_age(random_age_for_profession(*u.prof));
-            // Add traits for the new profession (and perhaps scenario, if, for example,
-            // both the scenario and old profession require the same trait)
-            newcharacter::add_traits(u, points);
-            newcharacter::add_perks(u);
-            points.skill_points -= netPointCost;
-        } else if (action == "CHANGE_GENDER") {
-            u.male = !u.male;
-            profession_sorter.male = u.male;
-            if (!profession_sorter.sort_by_points) {
-                std::sort(sorted_profs.begin(), sorted_profs.end(), profession_sorter);
-            }
-        } else if (action == "PREV_TAB") {
-            retval = tab_direction::BACKWARD;
-        } else if (action == "NEXT_TAB") {
-            retval = tab_direction::FORWARD;
-        } else if (action == "SORT") {
-            profession_sorter.sort_by_points = !profession_sorter.sort_by_points;
-            recalc_profs = true;
-        } else if (action == "FILTER") {
-            string_input_popup()
-                .title(_("Search:"))
-                .width(60)
-                .description(_("Search by profession name."))
-                .edit(filterstring);
-            recalc_profs = true;
-        } else if (action == "QUIT" && query_yn(_("Return to main menu?"))) {
-            retval = tab_direction::QUIT;
-        }
-
-    } while (retval == tab_direction::NONE);
-
-    return retval;
+    const auto result = menu.run_in_page(host);
+    if (result.action == "NEXT_TAB") { return tab_direction::FORWARD; }
+    if (result.action == "PREV_TAB") { return tab_direction::BACKWARD; }
+    return tab_direction::QUIT;
 }
 
 /**
@@ -3033,18 +2892,7 @@ static void review_creation_start(const avatar& u) {
     }
     add(_("Addictions"), std::move(addictions));
 
-    auto wielded = std::string{};
-    auto worn = std::string{};
-    auto inventory = std::string{};
-    for (const auto& it : u.prof->items(u.male, u.get_mutations())) {
-        auto& bucket =
-            it->has_flag(json_flag_no_auto_equip) ? inventory
-            : it->has_flag(json_flag_auto_wield)  ? wielded
-            : it->is_armor()
-                ? worn
-                : inventory;
-        bucket += it->display_name() + "\n";
-    }
+    auto [wielded, worn, inventory] = preview_starting_equipment(*u.prof, u);
     add(_("Wielded"), std::move(wielded));
     add(_("Worn"), std::move(worn));
     add(_("Inventory"), std::move(inventory));

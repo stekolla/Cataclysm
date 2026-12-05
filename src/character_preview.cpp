@@ -39,7 +39,7 @@ public:
     }
 
     void display_avatar_preview_with_overlays(
-        const avatar& ch, const point_bub_ms& p, bool with_clothing) {
+        const avatar& ch, const point_bub_ms& p, bool with_clothing, const profession& prof) {
         std::string ent_name = ch.male ? "player_male" : "player_female";
 
         int height_3d = 0;
@@ -102,7 +102,7 @@ public:
             return false;
         };
 
-        auto result = get_overlay_ids(ch, with_clothing);
+        auto result = get_overlay_ids(ch, with_clothing, prof);
         for (const auto& [overlay_id, entry] : result.overlays) {
             tint_config overlay_bg_color = std::nullopt;
             tint_config overlay_fg_color = std::nullopt;
@@ -161,7 +161,7 @@ private:
         avatar temp_avatar;
     };
 
-    overlay_result get_overlay_ids(const avatar& av, bool with_clothing) {
+    overlay_result get_overlay_ids(const avatar& av, bool with_clothing, const profession& prof) {
         overlay_result result;
         std::multimap<int, overlay_entry> mutation_sorting;
 
@@ -178,7 +178,7 @@ private:
             mutation_sorting.insert({order, overlay_entry{overlay_id, &mut}});
         }
 
-        for (const bionic_id& bio : av.prof->CBMs()) { result.temp_avatar.add_bionic(bio); }
+        for (const bionic_id& bio : prof.CBMs()) { result.temp_avatar.add_bionic(bio); }
         for (const bionic& bio : *av.my_bionics) {
             if (!bio.id->included) { result.temp_avatar.add_bionic(bio.id); }
         }
@@ -196,7 +196,7 @@ private:
         if (with_clothing) {
             static const flag_id json_flag_auto_wield("auto_wield");
             std::vector<itype_id> wielded_items;
-            for (const auto& it : av.prof->items(av.male, av.get_mutations())) {
+            for (const auto& it : prof.items(av.male, av.get_mutations())) {
                 if (it->has_flag(json_flag_auto_wield)) {
                     wielded_items.push_back(it->typeId());
                 } else if (it->is_armor() && av.can_wear(*it).success()) {
@@ -292,7 +292,7 @@ void character_preview_window::zoom_out() {
 
 void character_preview_window::toggle_clothes() { show_clothes = !show_clothes; }
 
-void character_preview_window::display() const {
+void character_preview_window::display(const profession* preview_profession) const {
     // If device width is too small - ignore display
     if (TERMX - ncols_width < hide_below_ncols) { return; }
 
@@ -303,9 +303,10 @@ void character_preview_window::display() const {
 
     // Drawing character itself
     const auto pos = calc_character_pos();
-    // tilecontext->display_character( *character, pos );
     char_preview_adapter::convert(&*tilecontext)
-        ->display_avatar_preview_with_overlays(*(character->as_avatar()), pos, show_clothes);
+        ->display_avatar_preview_with_overlays(
+            *character->as_avatar(), pos, show_clothes,
+            preview_profession ? *preview_profession : *character->prof);
 }
 
 void character_preview_window::clear() const {
