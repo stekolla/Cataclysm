@@ -58,6 +58,20 @@ auto detail_list::selected_id() const -> std::optional<int> {
     return pages_.empty() ? std::nullopt : selections_[tabs_.index()];
 }
 
+auto detail_list::select_entry(int id) -> bool {
+    if (pages_.empty()) { return false; }
+    const auto index = tabs_.index();
+    if (std::ranges::find(pages_[index].entries, id, &entry::id) == pages_[index].entries.end()) {
+        return false;
+    }
+    if (selected_id() != id) {
+        selections_[index] = id;
+        show_selection();
+        refresh_details(true);
+    }
+    return true;
+}
+
 auto detail_list::set_entries(int tab, std::vector<entry> entries) -> bool {
     const auto found = std::ranges::find_if(pages_, [&](const page& p) { return p.tab.id == tab; });
     if (found == pages_.end()) {
@@ -144,11 +158,7 @@ auto detail_list::dispatch(const std::string& input, std::optional<int> key)
     if (key && input != "HELP_KEYBINDINGS") {
         if (const auto* entry = shortcut_entry(*key)) {
             const int id = entry->id;
-            if (layout_.local_shortcuts && selected_id() != id) {
-                selections_[tabs_.index()] = id;
-                show_selection();
-                refresh_details(true);
-            }
+            if (layout_.local_shortcuts) { select_entry(id); }
             return invoke_action("CONFIRM", id);
         }
     }

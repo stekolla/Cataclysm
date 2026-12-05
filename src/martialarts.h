@@ -276,6 +276,7 @@ public:
     std::string get_initiate_avatar_message() const;
     // Getter for NPC style change message
     std::string get_initiate_npc_message() const;
+    auto describe_style(const Character& viewer) const -> std::string;
 
     matype_id id;
     bool was_loaded = false;

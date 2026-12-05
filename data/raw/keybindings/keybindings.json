@@ -542,6 +542,13 @@
   },
   {
     "type": "keybinding",
+    "id": "KEEP_HANDS_FREE",
+    "category": "MELEE_STYLE_PICKER",
+    "name": "Toggle keeping hands free",
+    "bindings": [ { "input_method": "keyboard", "key": "h" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "SHOW_DESCRIPTION",
     "category": "MELEE_STYLE_PICKER",
     "name": "Show description of melee style",

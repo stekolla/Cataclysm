@@ -72,6 +72,24 @@ TEST_CASE("detail list restores each tab by stable entry ID", "[unit][detail_lis
     CHECK(list.selected_id() == 1);
 }
 
+TEST_CASE("detail list opens on a caller-selected entry", "[unit][detail_list]") {
+    detail_list list(
+        "Styles", "TEST",
+        {{{0, {}}, {}, {{4, "First", {}, {}}, {8, "Second", {}, {}}, {2, "Current", {}, {}}}},
+         {{1, {}}, {}, {{9, "Other tab", {}, {}}}}},
+        {});
+
+    REQUIRE(list.select_entry(2));
+    list.set_viewport(2, 2, 30);
+    CHECK(list.list_offset() == 1);
+    CHECK_FALSE(list.select_entry(9));
+    list.add_action(
+        {"CONFIRM", to_translation("Use style"), [](std::optional<int>) { return true; }});
+    const auto result = list.dispatch("CONFIRM");
+    REQUIRE(result);
+    CHECK(result->entry_id == 2);
+}
+
 TEST_CASE("detail list gates each action independently of row styling", "[unit][detail_list]") {
     detail_list list(
         "Samples", "TEST",

@@ -12,7 +12,7 @@
 #include "output.h"
 #include "string_id.h"
 #include "translations.h"
-#include "ui/action_hints.h"
+#include "ui/detail_list.h"
 
 
 static const bionic_id bio_cqb("bio_cqb");
@@ -57,60 +57,52 @@ bool character_martial_arts::selected_force_unarmed() const {
     return style_selected->force_unarmed;
 }
 
-/** Creates the UI and handles player input for picking martial arts styles */
-bool character_martial_arts::pick_style(const avatar& you) // Style selection menu
-{
-    enum style_selection { KEEP_HANDS_FREE = 0, STYLE_OFFSET };
-
-    // If there are style already, cursor starts there
-    // if no selected styles, cursor starts from no-style
-
-    // Any other keys quit the menu
+bool character_martial_arts::pick_style(const avatar& you) {
     const std::vector<matype_id>& selectable_styles =
         you.has_active_bionic(bio_cqb) ? bio_cqb_styles : ma_styles;
 
-    uilist kmenu;
-    kmenu.text = string_format(
-        _("Select a style.\n"
-          "\n"
-          "STR: <color_white>%d</color>, DEX: <color_white>%d</color>, "
-          "PER: <color_white>%d</color>, INT: <color_white>%d</color>\n"
-          "Base empty-handed damage: %3d\n"
-          "Effective dodge rating: %4.1f\n"),
-        you.get_str(), you.get_dex(), you.get_per(), you.get_int(),
-        character_display::display_empty_handed_base_damage(you), you.get_dodge());
-    ma_style_callback callback(static_cast<size_t>(STYLE_OFFSET), selectable_styles);
-    kmenu.callback = &callback;
-    kmenu.input_category = "MELEE_STYLE_PICKER";
-    kmenu.additional_actions.emplace_back("SHOW_DESCRIPTION", translation());
-    kmenu.set_action_hints({{"SHOW_DESCRIPTION", to_translation("Style information")}});
-    kmenu.desc_enabled = true;
-    kmenu.addentry_desc(
-        KEEP_HANDS_FREE, true, 'h',
-        keep_hands_free ? _("Keep hands free (on)") : _("Keep hands free (off)"),
-        _("When this is enabled, player won't wield things unless explicitly told to."));
-
-    kmenu.selected = STYLE_OFFSET;
-
-    for (size_t i = 0; i < selectable_styles.size(); i++) {
-        auto& style = selectable_styles[i].obj();
-        // Check if this style is currently selected
-        const bool selected = selectable_styles[i] == style_selected;
-        std::string entry_text = style.name.translated();
-        if (selected) {
-            kmenu.selected = i + STYLE_OFFSET;
-            entry_text = colorize(entry_text, c_pink);
+    detail_list::page page{{0, {}}, _("No styles available."), {}};
+    std::optional<int> current;
+    for (const auto& id : selectable_styles) {
+        const auto& style = id.obj();
+        const int entry_id = page.entries.size();
+        auto label = style.name.translated();
+        if (id == style_selected) {
+            current = entry_id;
+            label = string_format(_("Current: %s"), label);
         }
-        kmenu.addentry_desc(i + STYLE_OFFSET, true, -1, entry_text, style.description.translated());
+        auto details = style.description.translated();
+        if (const auto reference = style.describe_style(you); !reference.empty()) {
+            if (!details.empty()) { details += "\n\n"; }
+            details += reference;
+        }
+        page.entries.push_back(
+            {.id = entry_id, .label = label, .detail_title = label, .details = std::move(details)});
     }
 
-    kmenu.query();
-    int selection = kmenu.ret;
+    std::vector<detail_list::page> pages;
+    pages.push_back(std::move(page));
+    detail_list menu(_("Martial arts"), "MELEE_STYLE_PICKER", std::move(pages), {});
+    if (current) { menu.select_entry(*current); }
+    menu.set_summary(string_format(
+        _("STR %d  DEX %d  PER %d  INT %d  |  Unarmed damage %d  |  Dodge %.1f"), you.get_str(),
+        you.get_dex(), you.get_per(), you.get_int(),
+        character_display::display_empty_handed_base_damage(you), you.get_dodge()));
+    menu.add_action(
+        {"CONFIRM", to_translation("Use style"), [](std::optional<int>) { return true; },
+         [](std::optional<int> id) { return id.has_value(); }});
+    menu.add_action(
+        {"KEEP_HANDS_FREE",
+         keep_hands_free
+             ? to_translation("Allow automatic wielding")
+             : to_translation("Keep hands free"),
+         [](std::optional<int>) { return true; }});
 
-    if (selection >= STYLE_OFFSET) {
-        style_selected = selectable_styles[selection - STYLE_OFFSET];
+    const auto result = menu.run();
+    if (result.action == "CONFIRM" && result.entry_id) {
+        style_selected = selectable_styles[*result.entry_id];
         martialart_use_message(you);
-    } else if (selection == KEEP_HANDS_FREE) {
+    } else if (result.action == "KEEP_HANDS_FREE") {
         keep_hands_free = !keep_hands_free;
     } else {
         return false;
