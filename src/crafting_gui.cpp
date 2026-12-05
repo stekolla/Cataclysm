@@ -41,17 +41,20 @@
 #include "translations.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/text_viewport.h"
 #include "ui_manager.h"
 #include "uistate.h"
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstring>
 #include <iterator>
 #include <map>
 #include <regex>
 #include <set>
 #include <string>
+#include <tuple>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -63,23 +66,14 @@ static const std::string flag_BLIND_NEARLY_IMPOSSIBLE("BLIND_NEARLY_IMPOSSIBLE")
 static const std::string flag_BLIND_IMPOSSIBLE("BLIND_IMPOSSIBLE");
 
 
-enum TAB_MODE { NORMAL, FILTERED, BATCH };
-
 std::vector<std::string> craft_cat_list;
 std::map<std::string, std::vector<std::string>> craft_subcat_list;
 std::map<std::string, std::string> normalized_names;
 
 static bool query_is_yes(const std::string& query);
-static int draw_hidden_amount(const catacurses::window& w, int amount, int num_recipe);
+static void draw_hidden_amount(const catacurses::window& w, int amount, int num_recipe);
 static void draw_can_craft_indicator(
     const catacurses::window& w, const recipe& rec, const Character& crafter);
-static void draw_recipe_tabs(
-    const catacurses::window& w, const std::string& tab, TAB_MODE mode, const bool filtered_unread,
-    std::map<std::string, bool>& unread, int width_for_tabs);
-static void draw_recipe_subtabs(
-    const catacurses::window& w, const std::string& tab, const std::string& subtab,
-    const recipe_subset& available_recipes, TAB_MODE mode, std::map<std::string, bool>& unread);
-
 std::string peek_related_recipe(
     const recipe* current, const recipe_subset& available, const Character& crafter);
 int related_menu_fill(
@@ -142,10 +136,6 @@ static void translate_all() {
 void reset_recipe_categories() {
     craft_cat_list.clear();
     craft_subcat_list.clear();
-}
-
-template <typename T> list_circularizer<T> make_circular(std::vector<T>& vec) {
-    return list_circularizer<T>(vec);
 }
 
 namespace {
@@ -588,15 +578,16 @@ static std::vector<std::string> recipe_info(
 
 static input_context make_crafting_context(bool highlight_unread_recipes) {
     input_context ctxt("CRAFTING");
-    ctxt.register_cardinal();
+    ctxt.register_updown();
     ctxt.register_action("QUIT");
     ctxt.register_action("CONFIRM");
     ctxt.register_action("SCROLL_RECIPE_INFO_UP");
     ctxt.register_action("SCROLL_RECIPE_INFO_DOWN");
-    ctxt.register_action("PAGE_UP", to_translation("Page recipe information up"));
-    ctxt.register_action("PAGE_DOWN", to_translation("Page recipe information down"));
-    ctxt.register_action("PREV_TAB");
-    ctxt.register_action("NEXT_TAB");
+    ctxt.register_action("PAGE_UP");
+    ctxt.register_action("PAGE_DOWN");
+    ctxt.register_action("HOME");
+    ctxt.register_action("END");
+    ctxt.register_action("CHOOSE_RECIPE_VIEW", to_translation("Recipe views"));
     ctxt.register_action("FILTER");
     ctxt.register_action("RESET_FILTER");
     ctxt.register_action("TOGGLE_FAVORITE");
@@ -698,7 +689,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     translate_all();
 
     const int headHeight = 3;
-    const int subHeadHeight = 2;
 
     bool isWide = false;
     int width = 0;
@@ -712,7 +702,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     input_context ctxt = make_crafting_context(highlight_unread_recipes);
 
     catacurses::window w_head;
-    catacurses::window w_subhead;
     catacurses::window w_data;
     catacurses::window w_iteminfo;
     std::vector<std::string> keybinding_tips;
@@ -741,8 +730,11 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             act_descs.emplace_back(
                 ctxt.get_desc(act, txt, input_context::allow_all_keys, inline_fmt, separate_fmt));
         };
-        add_action_desc("CONFIRM", pgettext("crafting gui", "Craft"));
+        add_action_desc("CONFIRM", pgettext("crafting gui", "Craft or expand"));
         add_action_desc("HELP_RECIPE", pgettext("crafting gui", "Describe"));
+        add_action_desc("CHOOSE_RECIPE_VIEW", pgettext("crafting gui", "Views"));
+        add_action_desc("PAGE_UP", pgettext("crafting gui", "List page up"));
+        add_action_desc("PAGE_DOWN", pgettext("crafting gui", "List page down"));
         add_action_desc("FILTER", pgettext("crafting gui", "Filter"));
         add_action_desc("RESET_FILTER", pgettext("crafting gui", "Reset filter"));
         if (highlight_unread_recipes) {
@@ -766,18 +758,17 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             width - keybinding_x * 2);
 
         const int tailHeight = keybinding_tips.size() + 2;
-        dataLines = TERMY - (headHeight + subHeadHeight) - tailHeight;
+        dataLines = TERMY - (headHeight)-tailHeight;
         dataHalfLines = dataLines / 2;
-        dataHeight = TERMY - (headHeight + subHeadHeight);
+        dataHeight = TERMY - (headHeight);
 
         w_head = catacurses::newwin(headHeight, width, point(wStart, 0));
-        w_subhead = catacurses::newwin(subHeadHeight, width, point(wStart, 3));
-        w_data = catacurses::newwin(dataHeight, width, point(wStart, headHeight + subHeadHeight));
+        w_data = catacurses::newwin(dataHeight, width, point(wStart, headHeight));
 
         if (isWide) {
             item_info_width = width - FULL_SCREEN_WIDTH - 1;
             const int item_info_height = dataHeight - tailHeight;
-            const point item_info(wStart + width - item_info_width, headHeight + subHeadHeight);
+            const point item_info(wStart + width - item_info_width, headHeight);
 
             w_iteminfo = catacurses::newwin(item_info_height, item_info_width, item_info);
         } else {
@@ -789,8 +780,11 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     });
     ui.mark_resize();
 
-    list_circularizer<std::string> tab(craft_cat_list);
-    list_circularizer<std::string> subtab(craft_subcat_list[tab.cur()]);
+    enum recipe_view { all, favorites, recent, hidden, nested };
+    const std::array<std::string, 5> views =
+        {_("All recipes"), _("Favorites"), _("Recent"), _("Hidden"), _("Recipe groups")};
+    auto view = all;
+    std::vector<std::pair<int, std::string>> list_rows;
     std::vector<const recipe*> current;
     std::vector<int> indent;
     std::vector<availability> available;
@@ -798,7 +792,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     bool unread_recipes_first = false;
     bool user_moved_line = false;
     bool recalc = true;
-    bool recalc_unread = highlight_unread_recipes;
     bool keepline = false;
     bool done = false;
     bool batch = false;
@@ -813,35 +806,36 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     const std::vector<npc*> helpers = character_funcs::get_crafting_helpers(crafter);
     std::string filterstring;
 
-    const auto& available_recipes = crafter.get_available_recipes(crafting_inv, &helpers);
+    const auto is_displayable = [](const recipe& entry) {
+        return !entry.obsolete && (entry || entry.is_nested());
+    };
+    const auto available_recipes =
+        crafter.get_available_recipes(crafting_inv, &helpers, is_displayable);
     std::unordered_map<const recipe*, availability> availability_cache(available_recipes.size());
 
     const std::string new_recipe_str = pgettext("crafting gui", "NEW!");
     const nc_color new_recipe_str_col = c_light_green;
     const int new_recipe_str_width = utf8_width(new_recipe_str);
 
-    bool is_filtered_unread = false;
-    std::map<std::string, bool> is_cat_unread;
-    std::map<std::string, std::map<std::string, bool>> is_subcat_unread;
-
-    const auto recipes_from_cat =
-        [enable_nested_categories](
-            const recipe_subset& recipes, const std::string& cat, const std::string& subcat) {
-            if (subcat == "CSC_*_FAVORITE") {
-                return std::make_pair(recipes.favorite(), false);
-            } else if (subcat == "CSC_*_RECENT") {
-                return std::make_pair(recipes.recent(), false);
-            } else if (subcat == "CSC_*_HIDDEN") {
-                return std::make_pair(recipes.hidden(), true);
-            } else if (subcat == "CSC_*_NESTED") {
-                return std::make_pair(
-                    enable_nested_categories ? recipes.nested() : std::vector<const recipe*>(),
-                    false);
-            } else {
-                return std::
-                    make_pair(recipes.in_category(cat, subcat != "CSC_ALL" ? subcat : ""), false);
-            }
-        };
+    const auto recipe_group = [](const recipe& entry) {
+        return std::tie(entry.category, entry.subcategory);
+    };
+    std::map<std::string, std::size_t> group_order;
+    for (std::size_t i = 0; i < craft_cat_list.size(); ++i) {
+        group_order.emplace(craft_cat_list[i], i);
+    }
+    const auto category_order = [&](const recipe& entry) {
+        const auto category = group_order.find(entry.category);
+        const auto subcategories = craft_subcat_list.find(entry.category);
+        const auto suborder =
+            subcategories == craft_subcat_list.end()
+                ? 0
+                : std::ranges::find(subcategories->second, entry.subcategory)
+                      - subcategories->second.begin();
+        return std::tuple<std::size_t, const std::string&, std::ptrdiff_t, const std::string&>(
+            category == group_order.end() ? group_order.size() : category->second, entry.category,
+            suborder, entry.subcategory);
+    };
 
     const auto remove_nested_categories =
         [enable_nested_categories](std::vector<const recipe*>& recipes) {
@@ -851,24 +845,23 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
         };
 
     std::vector<const recipe*> all_recipes_flat;
-    for (const auto& pr : recipe_dict) { all_recipes_flat.emplace_back(&pr.second); }
+    for (const auto& [id, entry] : recipe_dict) {
+        if (is_displayable(entry)) { all_recipes_flat.push_back(&entry); }
+    }
     const auto& all_recipes = recipe_subset({}, all_recipes_flat);
 
     int recipe_scroll_window_min = 0;
     ui.on_redraw([&](ui_adaptor& ui) {
-        int lost_width = 0;
-        // Need to do this to get the width
-        // But draw tabs removes the text
-        if (!show_hidden) { lost_width = 5 + draw_hidden_amount(w_head, num_hidden, num_recipe); }
-
-        const TAB_MODE m = (batch) ? BATCH : (filterstring.empty()) ? NORMAL : FILTERED;
-        draw_recipe_tabs(
-            w_head, tab.cur(), m, is_filtered_unread, is_cat_unread, getmaxx(w_head) - lost_width);
-        const auto& shown_recipes = show_unavailable ? all_recipes : available_recipes;
-        draw_recipe_subtabs(
-            w_subhead, tab.cur(), subtab.cur(), shown_recipes, m, is_subcat_unread[tab.cur()]);
-
+        werase(w_head);
+        draw_border(w_head);
+        const auto header = batch ? _("Batch") : views[view];
+        trim_and_print(w_head, point(2, 0), getmaxx(w_head) - 4, c_white, header);
+        if (!filterstring.empty()) {
+            trim_and_print(w_head, point(2, 1), getmaxx(w_head) / 3, c_light_gray,
+                           string_format(_("Filter: %s"), filterstring));
+        }
         if (!show_hidden) { draw_hidden_amount(w_head, num_hidden, num_recipe); }
+        wnoutrefresh(w_head);
 
         // Clear the screen of recipe data, and draw it anew
         werase(w_data);
@@ -891,26 +884,30 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
         mvwputch(w_data, point(width - 1, dataHeight - 1), BORDER_COLOR, LINE_XOOX); // _|
 
         const int max_recipe_name_width = 27;
-        int recmax = current.size();
-
-        // Draw recipes with scroll list
-        // get subset to draw
-        calcStartPos(recipe_scroll_window_min, line, dataLines, recmax);
-        int recipe_scroll_window_max = std::min(recmax, recipe_scroll_window_min + dataLines);
-
-        for (int i = recipe_scroll_window_min; i < recipe_scroll_window_max; ++i) {
+        const int recmax = list_rows.size();
+        const int row =
+            std::ranges::find(list_rows, line, &std::pair<int, std::string>::first)
+            - list_rows.begin();
+        calcStartPos(recipe_scroll_window_min, row, dataLines, recmax);
+        const int end = std::min(recmax, recipe_scroll_window_min + dataLines);
+        for (int y = recipe_scroll_window_min; y < end; ++y) {
+            const auto& [i, heading] = list_rows[y];
+            const point print_from(2, y - recipe_scroll_window_min);
+            if (i < 0) {
+                trim_and_print(w_data, print_from, max_recipe_name_width, c_light_gray, heading);
+                continue;
+            }
             std::string tmp_name;
             if (batch) {
                 tmp_name = string_format(_("%2dx %s"), i + 1, current[i]->result_name(true));
             } else {
-                tmp_name =
-                    std::string(indent[i], ' ') + current[i]->result_name(/*decorated=*/true);
+                tmp_name = std::string(indent[i] + (view == recent ? 0 : 2), ' ')
+                         + current[i]->result_name(/*decorated=*/true);
             }
             const bool rcp_known = available_recipes.contains(*current[i]);
             const bool rcp_read =
                 !highlight_unread_recipes || !rcp_known
                 || uistate.read_recipes.count(current[i]->ident());
-            const point print_from(2, i - recipe_scroll_window_min);
             const bool highlight = i == line;
             nc_color col = highlight ? available[i].selected_color() : available[i].color();
             if (highlight) { ui.set_cursor(w_data, print_from); }
@@ -965,10 +962,29 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                         .viewport_size(dataLines)
                         .apply(w_data);
                 }
+            } else if (!isWide) {
+                const int xpos = max_recipe_name_width + 5;
+                const int fold_width = FULL_SCREEN_WIDTH - xpos - 2;
+                const auto known =
+                    std::ranges::count_if(recp.nested_category_data, [&](const recipe_id& child) {
+                        return available_recipes.contains(child.obj());
+                    });
+                const auto description =
+                    recp.result_name(false) + "\n\n" + recp.description.translated() + "\n\n"
+                    + string_format(_("Known recipes: %d"), static_cast<int>(known));
+                const auto lines = foldstring(description, fold_width);
+                text_viewport::scroll(recipe_info_scroll, 0, lines.size(), dataLines);
+                text_viewport::
+                    draw(w_data, point(xpos, 0), fold_width, dataLines, lines, recipe_info_scroll,
+                         c_light_gray);
             }
         }
 
-        draw_scrollbar(w_data, line, dataLines, recmax, point_zero);
+        if (current.empty()) {
+            trim_and_print(
+                w_data, point(2, 0), max_recipe_name_width, c_light_gray, _("No recipes match."));
+        }
+        draw_scrollbar(w_data, row, dataLines, recmax, point_zero);
         wnoutrefresh(w_data);
 
         if (isWide && !current.empty()) {
@@ -1038,7 +1054,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     do {
         const auto& shown_recipes = show_unavailable ? all_recipes : available_recipes;
         if (recalc) {
-            // When we switch tabs, redraw the header
             recalc = false;
             const recipe* prev_rcp = nullptr;
             if (keepline && line >= 0 && static_cast<size_t>(line) < current.size()) {
@@ -1070,7 +1085,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                         // If true, we search recipes that match the condition, otherwise we search
                         // recipes that do not match
                         bool mode = true;
-                        if (qry_filter_str[0] == '-') {
+                        if (!qry_filter_str.empty() && qry_filter_str[0] == '-') {
                             mode = false;
                             qry_filter_str.erase(0, 1);
                         }
@@ -1218,23 +1233,17 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
 
                     } while (qry_end != std::string::npos);
                     picking.insert(picking.end(), filtered_recipes.begin(), filtered_recipes.end());
-                } else if (subtab.cur() == "CSC_*_FAVORITE") {
+                } else if (view == favorites) {
                     picking = shown_recipes.favorite();
-                } else if (subtab.cur() == "CSC_*_RECENT") {
+                } else if (view == recent) {
                     picking = shown_recipes.recent();
-                } else if (subtab.cur() == "CSC_*_HIDDEN") {
+                } else if (view == hidden) {
                     current = shown_recipes.hidden();
                     show_hidden = true;
-                } else if (subtab.cur() == "CSC_*_NESTED") {
-                    if (enable_nested_categories) { picking = shown_recipes.nested(); }
+                } else if (view == nested) {
+                    picking = shown_recipes.nested();
                 } else {
-                    const auto result = recipes_from_cat(shown_recipes, tab.cur(), subtab.cur());
-                    show_hidden = result.second;
-                    if (show_hidden) {
-                        current = result.first;
-                    } else {
-                        picking = result.first;
-                    }
+                    picking.assign(shown_recipes.begin(), shown_recipes.end());
                 }
 
                 if (show_hidden) {
@@ -1289,11 +1298,15 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                     }
                 });
 
-                if (subtab.cur() != "CSC_*_RECENT") {
+                if (view != recent || !filterstring.empty()) {
                     std::ranges::stable_sort(
                         current,
                         [&crafter, &availability_cache, &available_recipes, unread_recipes_first,
-                         highlight_unread_recipes](const recipe* const a, const recipe* const b) {
+                         highlight_unread_recipes, &recipe_group,
+                         &category_order](const recipe* const a, const recipe* const b) {
+                            if (recipe_group(*a) != recipe_group(*b)) {
+                                return category_order(*a) < category_order(*b);
+                            }
                             if (highlight_unread_recipes && unread_recipes_first) {
                                 const bool a_known = available_recipes.contains(*a);
                                 const bool b_known = available_recipes.contains(*b);
@@ -1340,6 +1353,33 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                 });
             }
 
+            list_rows.clear();
+            std::optional<std::pair<std::string, std::string>> previous_group;
+            for (int i = 0; i < static_cast<int>(current.size()); ++i) {
+                if (!batch && (view != recent || !filterstring.empty()) && indent[i] == 0) {
+                    const auto group = std::pair(current[i]->category, current[i]->subcategory);
+                    if (group != previous_group) {
+                        const auto label =
+                            normalized_names.contains(group.first)
+                                ? normalized_names.at(group.first)
+                            : group.first.empty()
+                                ? _("Other recipes")
+                                : group.first;
+                        const auto sublabel =
+                            normalized_names.contains(group.second)
+                                ? normalized_names.at(group.second)
+                                : group.second;
+                        list_rows.emplace_back(
+                            -1,
+                            sublabel.empty() || group.second == "CSC_ALL"
+                                ? label
+                                : label + " / " + sublabel);
+                        previous_group = group;
+                    }
+                }
+                list_rows.emplace_back(i, std::string{});
+            }
+
             line = 0;
             if (keepline && prev_rcp) {
                 // point to previously selected recipe
@@ -1360,48 +1400,10 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             user_moved_line = false;
             if (available_recipes.contains(*current[line])) {
                 uistate.read_recipes.insert(current[line]->ident());
-                recalc_unread = true;
             }
-        }
-
-        if (highlight_unread_recipes && recalc_unread) {
-            if (filterstring.empty()) {
-                for (const std::string& cat : craft_cat_list) {
-                    is_cat_unread[cat] = false;
-                    for (const std::string& subcat : craft_subcat_list[cat]) {
-                        is_subcat_unread[cat][subcat] = false;
-                        auto result = recipes_from_cat(available_recipes, cat, subcat);
-                        auto recipes = std::move(result.first);
-                        remove_nested_categories(recipes);
-                        const bool include_hidden = result.second;
-                        for (const recipe* const rcp : recipes) {
-                            const recipe_id& rcp_id = rcp->ident();
-                            if (!include_hidden && uistate.hidden_recipes.contains(rcp_id)) {
-                                continue;
-                            }
-                            if (uistate.read_recipes.count(rcp_id)) { continue; }
-                            is_cat_unread[cat] = true;
-                            is_subcat_unread[cat][subcat] = true;
-                            break;
-                        }
-                    }
-                }
-            } else {
-                is_filtered_unread = false;
-                for (const recipe* const rcp : current) {
-                    const recipe_id& rcp_id = rcp->ident();
-                    if (!available_recipes.contains(*rcp)) { continue; }
-                    if (uistate.hidden_recipes.contains(rcp_id)) { continue; }
-                    if (uistate.read_recipes.count(rcp_id)) { continue; }
-                    is_filtered_unread = true;
-                    break;
-                }
-            }
-            recalc_unread = false;
         }
 
         ui_manager::redraw();
-        const int item_info_page = std::max(1, dataLines - 4);
         const std::string action = ctxt.handle_input();
         if (action == "SCROLL_RECIPE_INFO_UP") {
             recipe_info_scroll -= dataLines;
@@ -1409,42 +1411,36 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
         } else if (action == "SCROLL_RECIPE_INFO_DOWN") {
             recipe_info_scroll += dataLines;
             item_info_scroll += dataLines;
-        } else if (action == "PAGE_UP") {
-            recipe_info_scroll -= std::max(1, dataLines - 1);
-            item_info_scroll -= item_info_page;
-        } else if (action == "PAGE_DOWN") {
-            recipe_info_scroll += std::max(1, dataLines - 1);
-            item_info_scroll += item_info_page;
-        } else if (action == "LEFT") {
-            if (batch || !filterstring.empty()) { continue; }
-            std::string start = subtab.cur();
-            do {
-                subtab.prev();
-            } while (
-                subtab.cur() != start
-                && shown_recipes
-                       .empty_category(tab.cur(), subtab.cur() != "CSC_ALL" ? subtab.cur() : ""));
-            recalc = true;
-        } else if (action == "PREV_TAB") {
-            tab.prev();
-            // Default ALL
-            subtab = list_circularizer<std::string>(craft_subcat_list[tab.cur()]);
-            recalc = true;
-        } else if (action == "RIGHT") {
-            if (batch || !filterstring.empty()) { continue; }
-            std::string start = subtab.cur();
-            do {
-                subtab.next();
-            } while (
-                subtab.cur() != start
-                && shown_recipes
-                       .empty_category(tab.cur(), subtab.cur() != "CSC_ALL" ? subtab.cur() : ""));
-            recalc = true;
-        } else if (action == "NEXT_TAB") {
-            tab.next();
-            // Default ALL
-            subtab = list_circularizer<std::string>(craft_subcat_list[tab.cur()]);
-            recalc = true;
+        } else if (action == "CHOOSE_RECIPE_VIEW") {
+            uilist choices;
+            choices.title = _("Recipe views");
+            for (int i = 0; i < static_cast<int>(views.size()); ++i) {
+                if (i != nested || enable_nested_categories) {
+                    choices.addentry(i, true, 0, views[i]);
+                }
+            }
+            choices.selected = view;
+            choices.query();
+            if (choices.ret >= 0) {
+                view = static_cast<recipe_view>(choices.ret);
+                filterstring.clear();
+                batch = false;
+                keepline = recalc = true;
+            }
+        } else if (!current.empty()
+                   && (action == "PAGE_UP" || action == "PAGE_DOWN" || action == "HOME"
+                       || action == "END")) {
+            const int row =
+                std::ranges::find(list_rows, line, &std::pair<int, std::string>::first)
+                - list_rows.begin();
+            const int direction = action == "PAGE_UP" ? -1 : 1;
+            const int last = static_cast<int>(list_rows.size()) - 1;
+            int target = std::clamp(row + direction * std::max(1, dataLines - 1), 0, last);
+            if (action == "HOME") { target = 0; }
+            if (action == "END") { target = last; }
+            while (target > 0 && list_rows[target].first < 0 && direction < 0) { --target; }
+            while (list_rows[target].first < 0) { ++target; }
+            line = list_rows[target].first;
         } else if (action == "DOWN") {
             line++;
             user_moved_line = highlight_unread_recipes;
@@ -1466,7 +1462,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                 done = true;
                 if (highlight_unread_recipes && available_recipes.contains(*chosen)) {
                     uistate.read_recipes.insert(chosen->ident());
-                    recalc_unread = true;
                 }
             }
         } else if (action == "ASSIGN_NPC_CRAFT") {
@@ -1649,15 +1644,13 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                 .identifier("craft_recipe_filter")
                 .hist_use_uilist(true)
                 .edit(filterstring);
-            recalc = true;
-            recalc_unread = highlight_unread_recipes;
+            keepline = recalc = true;
         } else if (action == "QUIT") {
             chosen = nullptr;
             done = true;
         } else if (action == "RESET_FILTER") {
             filterstring.clear();
-            recalc = true;
-            recalc_unread = highlight_unread_recipes;
+            keepline = recalc = true;
         } else if (action == "CYCLE_BATCH") {
             if (current.empty()) {
                 popup(_("Nothing selected!  Press [<color_yellow>ESC</color>]!"));
@@ -1670,7 +1663,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                 chosen = current[batch_line];
                 if (highlight_unread_recipes && available_recipes.contains(*chosen)) {
                     uistate.read_recipes.insert(chosen->ident());
-                    recalc_unread = true;
                 }
             } else {
                 keepline = true;
@@ -1678,7 +1670,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             recalc = true;
         } else if (action == "TOGGLE_FAVORITE") {
             keepline = true;
-            recalc = filterstring.empty() && subtab.cur() == "CSC_*_FAVORITE";
+            recalc = filterstring.empty() && view == favorites;
             if (current.empty()) {
                 popup(_("Nothing selected!  Press [<color_yellow>ESC</color>]!"));
                 continue;
@@ -1695,7 +1687,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             } else {
                 uistate.favorite_recipes.insert(current[line]->ident());
             }
-            recalc_unread = highlight_unread_recipes;
         } else if (action == "HIDE_SHOW_RECIPE") {
             if (current.empty()) {
                 popup(_("Nothing selected!  Press [<color_yellow>ESC</color>]!"));
@@ -1709,7 +1700,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             }
 
             recalc = true;
-            recalc_unread = highlight_unread_recipes;
             keepline = true;
             if (static_cast<size_t>(line + 1) < current.size()) {
                 line++;
@@ -1725,7 +1715,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             } else {
                 uistate.read_recipes.insert(rcp);
             }
-            recalc_unread = highlight_unread_recipes;
         } else if (action == "MARK_ALL_RECIPES_READ") {
             bool current_list_has_unread = false;
             for (const recipe* const rcp : current) {
@@ -1743,7 +1732,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                     "This cannot be undone. <color_yellow>/!\\</color>");
             } else if (filterstring.empty()) {
                 query_str = string_format(
-                    _("Mark recipes in this tab as read?  This cannot be undone.  "
+                    _("Mark recipes in this list as read?  This cannot be undone.  "
                       "You can mark all recipes by choosing yes and pressing %s again."),
                     ctxt.get_desc("MARK_ALL_RECIPES_READ"));
             } else {
@@ -1764,7 +1753,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                     }
                 }
             }
-            recalc_unread = highlight_unread_recipes;
         } else if (action == "TOGGLE_UNREAD_RECIPES_FIRST") {
             unread_recipes_first = !unread_recipes_first;
             recalc = true;
@@ -1780,7 +1768,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                 keepline = true;
             } else {
                 filterstring = recipe_name;
-                recalc_unread = highlight_unread_recipes;
             }
 
             recalc = true;
@@ -1792,7 +1779,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             show_unavailable = !show_unavailable;
 
             recalc = true;
-            recalc_unread = highlight_unread_recipes;
         }
         if (line < 0) {
             line = current.size() - 1;
@@ -1913,19 +1899,11 @@ static bool query_is_yes(const std::string& query) {
         || query == "on" || query == pgettext("memorized recipe search term", "yes");
 }
 
-static int draw_hidden_amount(const catacurses::window& w, int amount, int num_recipe) {
-    std::string str = "";
-    if (amount == 1) {
-        str = string_format(_("* %s hidden recipe - %s in category *"), amount, num_recipe);
-        right_print(w, 1, 1, c_red, str);
-    } else if (amount >= 2) {
-        str = string_format(_("* %s hidden recipes - %s in category *"), amount, num_recipe);
-        right_print(w, 1, 1, c_red, str);
-    } else if (amount == 0) {
-        str = string_format(_("* No hidden recipe - %s in category *"), num_recipe);
-        right_print(w, 1, 1, c_green, str);
-    }
-    return utf8_width(str);
+static void draw_hidden_amount(const catacurses::window& w, int amount, int num_recipe) {
+    const auto text =
+        amount > 0 ? string_format(_("%d recipes, %d hidden"), num_recipe, amount)
+                   : string_format(_("%d recipes"), num_recipe);
+    right_print(w, 1, 1, amount > 0 ? c_light_gray : c_white, text);
 }
 
 // Anchors top-right
@@ -1945,99 +1923,6 @@ static void draw_can_craft_indicator(
     } else {
         right_print(w, 0, 1, i_green, _("craftable"));
     }
-}
-
-static void draw_recipe_tabs(
-    const catacurses::window& w, const std::string& tab, TAB_MODE mode, const bool filtered_unread,
-    std::map<std::string, bool>& unread, int width_for_tabs) {
-    werase(w);
-
-    switch (mode) {
-        case NORMAL: {
-            std::string real_tab;
-            std::vector<std::string> tabs;
-
-            for (const auto& tab_val : craft_cat_list) {
-                if (unread[tab_val]) {
-                    tabs.push_back(normalized_names[tab_val] + " ⁺");
-                    if (tab_val == tab) { real_tab = normalized_names[tab_val] + " ⁺"; }
-                } else {
-                    tabs.push_back(normalized_names[tab_val]);
-                    if (tab_val == tab) { real_tab = normalized_names[tab_val]; }
-                }
-            }
-
-            draw_tabs(w, tabs, real_tab, width_for_tabs);
-            break;
-        }
-        case FILTERED: {
-            mvwhline(w, point(0, getmaxy(w) - 1), LINE_OXOX, getmaxx(w) - 1);
-            mvwputch(w, point(0, getmaxy(w) - 1), BORDER_COLOR, LINE_OXXO);              // |^
-            mvwputch(w, point(getmaxx(w) - 1, getmaxy(w) - 1), BORDER_COLOR, LINE_OOXX); // ^|
-            const std::string tab_name = _("Searched");
-            draw_tab(w, 2, tab_name, true);
-            if (filtered_unread) {
-                mvwprintz(w, point(3 + utf8_width(tab_name), 1), c_light_green, "⁺");
-            }
-            break;
-        }
-        case BATCH:
-            mvwhline(w, point(0, getmaxy(w) - 1), LINE_OXOX, getmaxx(w) - 1);
-            mvwputch(w, point(0, getmaxy(w) - 1), BORDER_COLOR, LINE_OXXO);              // |^
-            mvwputch(w, point(getmaxx(w) - 1, getmaxy(w) - 1), BORDER_COLOR, LINE_OOXX); // ^|
-            draw_tab(w, 2, _("Batch"), true);
-            break;
-    }
-
-    wnoutrefresh(w);
-}
-
-static void draw_recipe_subtabs(
-    const catacurses::window& w, const std::string& tab, const std::string& subtab,
-    const recipe_subset& available_recipes, TAB_MODE mode, std::map<std::string, bool>& unread) {
-    werase(w);
-    int width = getmaxx(w);
-    for (int i = 0; i < width; i++) {
-        if (i == 0) {
-            mvwputch(w, point(i, 2), BORDER_COLOR, LINE_XXXO); // |-
-        } else if (i == width) {                               // TODO: that is always false!
-            mvwputch(w, point(i, 2), BORDER_COLOR, LINE_XOXX); // -|
-        } else {
-            mvwputch(w, point(i, 2), BORDER_COLOR, LINE_OXOX); // -
-        }
-    }
-
-    for (int i = 0; i < 3; i++) {
-        mvwputch(w, point(0, i), BORDER_COLOR, LINE_XOXO);         // |
-        mvwputch(w, point(width - 1, i), BORDER_COLOR, LINE_XOXO); // |
-    }
-
-    switch (mode) {
-        case NORMAL: {
-            // Draw the tabs on each other
-            int pos_x = 2;
-            // Step between tabs, two for tabs border
-            int tab_step = 3;
-            for (const auto& stt : craft_subcat_list[tab]) {
-                bool empty = available_recipes.empty_category(tab, stt != "CSC_ALL" ? stt : "");
-                const std::string subtab_name = normalized_names[stt];
-                draw_subtab(w, pos_x, subtab_name, subtab == stt, true, empty);
-                pos_x += utf8_width(subtab_name) + tab_step;
-                if (unread[stt]) { mvwprintz(w, point(pos_x - 2, 0), c_light_green, "⁺"); }
-            }
-            break;
-        }
-        case FILTERED:
-        case BATCH:
-            werase(w);
-            for (int i = 0; i < 3; i++) {
-                mvwputch(w, point(0, i), BORDER_COLOR, LINE_XOXO);         // |
-                mvwputch(w, point(width - 1, i), BORDER_COLOR, LINE_XOXO); // |
-            }
-            break;
-    }
-
-    wnoutrefresh(w);
 }
 
 template <typename T>

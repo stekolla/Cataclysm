@@ -5,7 +5,8 @@
   mod support; JSON and Lua are for the game and its bundled content.
 - Search for an existing solution first. Fix the cause without removing requested behavior or
   visible content unless asked.
-- Reuse [supported UI components](docs/en/ui-components.md) for new interfaces.
+- Follow the [UI development skill](.agents/skills/ui-development/SKILL.md) when implementing
+  or changing interfaces. Reuse [supported UI components](docs/en/ui-components.md).
 - Follow the [architecture skill](.agents/skills/architecture/SKILL.md) for new gameplay
   mechanics or specialized interactions, engine capabilities, persistent state, subsystem
   interfaces, Lua bindings, or substantial structural changes. See [architecture guidance](docs/en/architecture.md).

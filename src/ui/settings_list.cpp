@@ -10,6 +10,7 @@
 #include "string_formatter.h"
 #include "string_input_popup.h"
 #include "ui/menu_style.h"
+#include "ui/text_viewport.h"
 #include "ui_manager.h"
 
 #include <algorithm>
@@ -131,6 +132,11 @@ auto settings_list::active_page() const -> const page_state& { return pages_[tab
 auto settings_list::active_page() -> page_state& { return pages_[tabs_.index()]; }
 
 auto settings_list::selection() const -> int { return active_page().selected; }
+
+auto settings_list::focused_description() const -> std::string {
+    const int focused = selection();
+    return focused >= 0 && rows_[focused].description ? rows_[focused].description() : std::string{};
+}
 
 auto settings_list::scroll_offset() const -> int { return active_page().offset; }
 
@@ -371,7 +377,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
                 result.push_back({description_up, to_translation("Description up")});
                 result.push_back({description_down, to_translation("Description down")});
             }
-            if ((tabbed || host) && list_overflow) {
+            if ((tabbed || host || layout_.detail_pane) && list_overflow) {
                 result.push_back({"PAGE_UP", to_translation("List page up")});
                 result.push_back({"PAGE_DOWN", to_translation("List page down")});
             }
@@ -388,6 +394,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
     auto width = 0;
     auto content_width = 0;
     auto label_width = 0;
+    auto detail_width = 0;
     auto desc_height = 0;
     auto desc_offset = 0;
     auto desc_max_offset = 0;
@@ -397,6 +404,8 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
         width = host ? TERMX : std::min(std::max(40, layout_.max_width), TERMX - 2);
         const auto inner_width = width - 4;
         content_width = width - (host ? host->right_panel_width : 0);
+        detail_width = layout_.detail_pane ? content_width * 45 / 100 - 3 : 0;
+        if (layout_.detail_pane) { content_width -= detail_width + 3; }
         const auto label_limit =
             (content_width - 4) * std::clamp(layout_.label_percent, 25, 75) / 100;
         label_width = std::min(16, label_limit);
@@ -408,7 +417,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
             const auto group = std::holds_alternative<category>(entry.value);
             if (!group && !std::holds_alternative<action>(entry.value)
                 && !std::holds_alternative<heading>(entry.value)) {
-                const auto indent = entry.parent ? 2 : 0;
+                const auto indent = entry.parent || layout_.detail_pane ? 2 : 0;
                 label_width =
                     std::max(label_width, std::min(utf8_width(entry.label) + indent, label_limit));
             }
@@ -428,16 +437,20 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
         hint_height = std::min({hint_count, 4, std::max(0, TERMY - list_top - 3)});
         const auto hint_region = hint_height > 0 ? hint_height + 1 : 0;
         desc_height =
-            has_descriptions
+            has_descriptions && !layout_.detail_pane
                 ? std::min(std::clamp(layout_.description_rows, 1, 8),
                            std::max(0, (TERMY - hint_region - list_top - 2) / 2))
                 : 0;
         const auto desc_region = desc_height > 0 ? desc_height + 1 : 0;
-        const auto row_limit =
-            layout_.max_rows > 0 ? layout_.max_rows : static_cast<int>(max_page_rows);
+        const int available_rows = TERMY - hint_region - desc_region - list_top - 1;
+        const int default_rows =
+            layout_.detail_pane ? std::min(20, available_rows) : static_cast<int>(max_page_rows);
+        const int row_limit = layout_.max_rows > 0 ? layout_.max_rows : default_rows;
         set_page_size(std::min(
-            {row_limit, static_cast<int>(max_page_rows),
-             TERMY - hint_region - desc_region - list_top - 1}));
+            row_limit,
+            layout_.detail_pane
+                ? available_rows
+                : std::min(static_cast<int>(max_page_rows), available_rows)));
         const auto height = host ? TERMY : page_size_ + hint_region + desc_region + list_top + 1;
         const auto origin = point((TERMX - width) / 2, (TERMY - height) / 2);
         window = catacurses::newwin(height, width, origin);
@@ -473,7 +486,10 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
             const auto* group = std::get_if<category>(&entry.value);
             const auto has_value =
                 !is_heading && !group && !std::holds_alternative<action>(entry.value);
-            const auto foreground = enabled ? menu_style::text() : menu_style::disabled();
+            const auto foreground =
+                is_heading ? c_light_gray
+                : enabled  ? menu_style::text()
+                           : menu_style::disabled();
             const auto color =
                 selected && enabled ? menu_style::selected()
                 : selected          ? hilite(c_light_gray)
@@ -482,15 +498,17 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
                 mvwprintz(window, point(1, y), menu_style::selected(),
                           ">" + std::string(inner_width + 1, ' '));
             }
-            const auto indent = entry.parent ? 2 : 0;
+            const auto indent = entry.parent || (layout_.detail_pane && !is_heading) ? 2 : 0;
             const auto label = group ? (group->expanded ? "- " : "+ ") + entry.label : entry.label;
             mvwprintz(window, point(3 + indent, y), color,
                       bounded_text(label, (has_value ? label_width : inner_width - 1) - indent));
             if (has_value) {
                 const auto value = display_value(entry.value);
                 const auto value_color = selected ? color : enabled ? c_light_gray : c_dark_gray;
+                const auto* toggle = std::get_if<boolean>(&entry.value);
                 const auto formatted =
                     enabled && is_adjustable(entry.value) && value_width > 4
+                            && !(layout_.detail_pane && toggle && toggle->display)
                         ? "< " + bounded_text(value, value_width - 4) + " >"
                         : bounded_text(value, value_width);
                 mvwprintz(window, point(value_x, y), value_color, formatted);
@@ -508,11 +526,30 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
 
         auto y = page_size_ + list_top;
         const auto* entry = selection() >= 0 ? &rows_[selection()] : nullptr;
+        if (layout_.detail_pane) {
+            for (int row = 0; row < page_size_; ++row) {
+                mvwputch(window, point(content_width, list_top + row), BORDER_COLOR, LINE_XOXO);
+            }
+            const point title(content_width + 2, list_top);
+            if (entry) {
+                trim_and_print(window, title, detail_width, menu_style::text(), entry->label);
+            }
+            const auto lines =
+                entry && entry->description
+                    ? foldstring(focused_description(), detail_width)
+                    : std::vector<std::string>{};
+            const int body_rows = std::max(0, page_size_ - 1);
+            desc_max_offset = text_viewport::max_offset(lines.size(), body_rows);
+            desc_offset = std::clamp(desc_offset, 0, desc_max_offset);
+            text_viewport::
+                draw(window, title + point(0, 1), detail_width, body_rows, lines, desc_offset,
+                     menu_style::description());
+        }
         if (desc_height > 0) {
             menu_style::draw_divider(window, y++, BORDER_COLOR);
             const auto lines =
                 entry && entry->description
-                    ? foldstring(entry->description(), inner_width)
+                    ? foldstring(focused_description(), inner_width)
                     : std::vector<std::string>{};
             desc_max_offset = std::max(0, static_cast<int>(lines.size()) - desc_height);
             desc_offset = std::clamp(desc_offset, 0, desc_max_offset);
@@ -524,7 +561,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
             if (desc_max_offset > 0) {
                 if (desc_height >= 3) {
                     scrollbar()
-                        .offset_x(content_width - 1)
+                        .offset_x(layout_.detail_pane ? 0 : content_width - 1)
                         .offset_y(y)
                         .content_size(lines.size())
                         .viewport_pos(desc_offset)
@@ -567,6 +604,8 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
                 labels.push_back(label);
             }
             if (full_width > width - 3) {
+                detail_width = layout_.detail_pane ? content_width * 45 / 100 - 3 : 0;
+                if (layout_.detail_pane) { content_width -= detail_width + 3; }
                 const auto label_limit = (width - 3) / shown - 3;
                 for (auto& label : labels) { label = bounded_text(label, label_limit); }
             }

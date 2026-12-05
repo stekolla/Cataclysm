@@ -34,8 +34,6 @@ const std::string flag_SAFE_FUEL_OFF("SAFE_FUEL_OFF");
 const invlet_wrapper bionic_chars(
     "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\"#&()*+./:;@[\\]^_{|}");
 
-enum bionic_tab : int { activatable, passive };
-
 auto uses_fuel(const bionic_data& data) -> bool {
     return !data.fuel_opts.empty() || data.is_remote_fueled;
 }
@@ -252,11 +250,9 @@ nc_color get_bionic_text_color(const bionic& bio, bool highlighted) {
 void show_bionics_ui(Character& who) {
     auto& bionics = who.get_bionic_collection();
     const bool slots_enabled = get_option<bool>("CBM_SLOTS_ENABLED");
-    detail_list menu(
-        _("Bionics"), "BIONICS",
-        {{{activatable, _("Activatable")}, _("No activatable bionics installed."), {}},
-         {{passive, _("Passive")}, _("No passive bionics installed."), {}}},
-        {.list_percent = 40, .local_shortcuts = true});
+    detail_list
+        menu(_("Bionics"), "BIONICS", {{{0, {}}, _("No bionics installed."), {}}},
+             {.list_percent = 40, .local_shortcuts = true});
 
     const auto refresh = [&] {
         menu.set_summary(string_format(
@@ -294,8 +290,8 @@ void show_bionics_ui(Character& who) {
                  .color = get_bionic_text_color(bio, false),
                  .shortcut = shortcut});
         }
-        menu.set_entries(activatable, std::move(active_entries));
-        menu.set_entries(passive, std::move(passive_entries));
+        menu.set_sections(0, {{_("Activatable"), std::move(active_entries)},
+                              {_("Passive"), std::move(passive_entries)}});
     };
 
     const auto selected = [](std::optional<int> index) { return index.has_value(); };

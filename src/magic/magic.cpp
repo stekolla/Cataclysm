@@ -44,6 +44,7 @@
 #include "type_id.h"
 #include "type_id_implement.h"
 #include "ui.h"
+#include "ui/action_hints.h"
 #include "units.h"
 
 #include <algorithm>
@@ -1774,7 +1775,6 @@ constexpr auto assign_spell_hotkey_action = "ASSIGN_SPELL_HOTKEY";
 auto make_spell_selector_input_context() -> input_context {
     auto ctxt = input_context(spell_selector_input_category);
     ctxt.register_updown();
-    ctxt.register_leftright();
     ctxt.register_action("PAGE_UP");
     ctxt.register_action("PAGE_DOWN");
     ctxt.register_action("HOME");
@@ -1788,6 +1788,7 @@ auto make_spell_selector_input_context() -> input_context {
     ctxt.register_action("ANY_INPUT");
     ctxt.register_action("HELP_KEYBINDINGS");
     ctxt.register_action(toggle_favorite_action);
+    ctxt.register_action("SHOW_SELECTED");
     ctxt.register_action(toggle_distractions_action);
     ctxt.register_action(assign_spell_hotkey_action);
     ctxt.register_action("DESC_UP");
@@ -1821,11 +1822,10 @@ private:
     const int assign_hotkey_hint_width;
     int info_scroll;
     auto draw_spell_info(const spell& sp, const uilist* menu) -> void;
-    auto update_categories(
-        uilist* menu, const spell_selector_category_id& requested_category, bool rebuild_topology)
-        -> void;
+    bool favorites_only = false;
 
 public:
+    void update_groups(uilist* menu);
     bool casting_ignore;
 
     struct options {
@@ -1869,14 +1869,19 @@ public:
                 return true;
             }
 
-            const auto current_category =
-                spell_selector_category_at(categories, menu->get_current_category());
             const auto selected_spell_id = known_spells[entry_index]->id();
             const auto now_favorite = magic.toggle_favorite_spell(selected_spell_id);
             menu->entries[entry_index].extratxt.txt = now_favorite ? "*" : "";
-            const auto rebuild_topology =
-                set_spell_selector_favorite(categories, entry_index, now_favorite);
-            update_categories(menu, current_category, rebuild_topology);
+            set_spell_selector_favorite(categories, entry_index, now_favorite);
+            if (categories.favorite_spell_count == 0) { favorites_only = false; }
+            update_groups(menu);
+            return true;
+        }
+        if (action == "SHOW_SELECTED") {
+            if (categories.favorite_spell_count > 0) {
+                favorites_only = !favorites_only;
+                update_groups(menu);
+            }
             return true;
         }
         if (action == toggle_distractions_action) {
@@ -1937,7 +1942,7 @@ public:
         const auto divider_x = menu->w_width - menu->pad_right;
         mvwputch(menu->window, point(divider_x, 0), c_magenta, LINE_OXXX);
         mvwputch(menu->window, point(divider_x, menu->w_height - 1), c_magenta, LINE_XXOX);
-        for (int i = 1; i < menu->w_height - 1; i++) {
+        for (int i = 1; i < menu->w_height - 3; i++) {
             mvwputch(menu->window, point(divider_x, i), c_magenta, LINE_XOXO);
         }
         mvwprintz(menu->window, point(divider_x + 2, 0), casting_ignore ? c_red : c_light_green,
@@ -1951,23 +1956,32 @@ public:
     }
 };
 
-auto spellcasting_callback::update_categories(
-    uilist* menu, const spell_selector_category_id& requested_category, const bool rebuild_topology)
-    -> void {
-    if (!rebuild_topology) {
-        menu->refresh_category_filter();
-        return;
+void spellcasting_callback::update_groups(uilist* menu) {
+    std::vector<uilist::group> groups;
+    for (const auto& category : categories.categories) {
+        if (category.id.kind == spell_selector_category_kind::all
+            || category.id.kind == spell_selector_category_kind::favorites) {
+            continue;
+        }
+        uilist::group group{category.name, {}};
+        for (int i = 0; i < static_cast<int>(categories.spells.size()); ++i) {
+            const auto& spell = categories.spells[i];
+            if (spell.primary_category == category.id && (!favorites_only || spell.favorite)) {
+                group.entries.push_back(i);
+            }
+        }
+        groups.push_back(std::move(group));
     }
-
-    categories = make_spell_selector_categories(std::move(categories.spells), category_names);
-    const auto requested_index = spell_selector_category_index(categories, requested_category);
-    menu->set_categories(
-        spell_selector_category_labels(categories),
-        [category_model = &categories](const auto& entry, const auto category_index) {
-            return spell_matches_spell_selector_category(
-                *category_model, entry.retval, category_index);
-        },
-        requested_index);
+    uilist::group
+        other{groups.empty() && !favorites_only ? std::string{} : category_names.other, {}};
+    for (int i = 0; i < static_cast<int>(categories.spells.size()); ++i) {
+        const auto& spell = categories.spells[i];
+        if (!spell.primary_category && (!favorites_only || spell.favorite)) {
+            other.entries.push_back(i);
+        }
+    }
+    groups.push_back(std::move(other));
+    menu->set_groups(std::move(groups));
 }
 
 static auto casting_time_encumbered(const spell& sp, const Character& guy) -> bool {
@@ -2334,26 +2348,28 @@ auto known_magic::select_spell(Character& guy) -> int {
     };
     spell_menu.w_width_setup = calc_width;
     spell_menu.pad_right_setup = [calc_width, max_spell_name_length]() -> int {
-        return std::max(0, calc_width() - max_spell_name_length - 5);
+        return std::max(0, calc_width() - max_spell_name_length - 7);
     };
     spell_menu.title = _("Choose a Spell");
     spell_menu.hilight_disabled = true;
     spell_menu.input_category = spell_selector_input_category;
     spell_menu.additional_actions = {
         {toggle_favorite_action, to_translation("Toggle favorite")},
+        {"SHOW_SELECTED", to_translation("Show favorite spells")},
         {toggle_distractions_action, to_translation("Toggle casting distractions")},
         {assign_spell_hotkey_action, to_translation("Assign spell hotkey")},
         {"DESC_UP", to_translation("Scroll description up")},
         {"DESC_DOWN", to_translation("Scroll description down")},
     };
-    spell_menu.enable_dynamic_categories();
+    spell_menu.set_action_hints(
+        {{"CONFIRM", to_translation("Cast")},
+         {"FILTER", to_translation("Search")},
+         {"SHOW_SELECTED", to_translation("Toggle favorites")},
+         {"QUIT", to_translation("Back")}},
+        [&](const std::string& action) {
+            return action != "SHOW_SELECTED" || categories.favorite_spell_count > 0;
+        });
     spell_menu.callback = &cb;
-    spell_menu.set_categories(
-        spell_selector_category_labels(categories),
-        [&categories](const auto& entry, const auto category_index) {
-            return spell_matches_spell_selector_category(categories, entry.retval, category_index);
-        },
-        spell_selector_category_index(categories, last_spell_selector_category));
 
     for (const auto i : iota(std::size_t{}, known_spells.size())) {
         spell_menu.addentry(
@@ -2366,6 +2382,7 @@ auto known_magic::select_spell(Character& guy) -> int {
         };
     }
 
+    cb.update_groups(&spell_menu);
     spell_menu.query();
 
     casting_ignore = cb.casting_ignore;
@@ -2373,10 +2390,6 @@ auto known_magic::select_spell(Character& guy) -> int {
     const auto selected_spell = spell_menu.ret;
     const auto valid_selection =
         selected_spell >= 0 && static_cast<std::size_t>(selected_spell) < known_spells.size();
-    if (selected_spell == UILIST_CANCEL || valid_selection) {
-        set_spell_selector_category(
-            spell_selector_category_at(categories, spell_menu.get_current_category()));
-    }
     return selected_spell == UILIST_CANCEL || valid_selection ? selected_spell : UILIST_ERROR;
 }
 
@@ -2523,7 +2536,7 @@ static void draw_spellbook_info(const spell_type& sp, uilist* menu) {
 void spellbook_callback::refresh(uilist* menu) {
     mvwputch(menu->window, point(menu->pad_left, 0), c_magenta, LINE_OXXX);
     mvwputch(menu->window, point(menu->pad_left, menu->w_height - 1), c_magenta, LINE_XXOX);
-    for (int i = 1; i < menu->w_height - 1; i++) {
+    for (int i = 1; i < menu->w_height - 3; i++) {
         mvwputch(menu->window, point(menu->pad_left, i), c_magenta, LINE_XOXO);
     }
     if (menu->selected >= 0 && static_cast<size_t>(menu->selected) < spells.size()) {

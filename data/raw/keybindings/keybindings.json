@@ -133,25 +133,25 @@
   },
   {
     "type": "keybinding",
-    "id": "PAGE_UP",
+    "id": "TEXT_SCROLL_UP",
     "category": "PERKS",
     "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]
   },
   {
     "type": "keybinding",
-    "id": "PAGE_DOWN",
+    "id": "TEXT_SCROLL_DOWN",
     "category": "PERKS",
     "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "NPAGE" } ]
   },
   {
     "type": "keybinding",
-    "id": "PAGE_UP",
+    "id": "TEXT_SCROLL_UP",
     "category": "CONSTRUCTION",
     "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]
   },
   {
     "type": "keybinding",
-    "id": "PAGE_DOWN",
+    "id": "TEXT_SCROLL_DOWN",
     "category": "CONSTRUCTION",
     "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "NPAGE" } ]
   },
@@ -493,17 +493,17 @@
   },
   {
     "type": "keybinding",
-    "id": "LEFT",
+    "id": "SHOW_SELECTED",
     "category": "SPELL_SELECT",
-    "name": "Previous spell category",
-    "bindings": [ { "input_method": "keyboard", "key": "LEFT" }, { "input_method": "keyboard", "key": "NUMPAD_4" } ]
+    "name": "Toggle favorite spell filter",
+    "bindings": [ { "input_method": "keyboard", "key": "F" } ]
   },
   {
     "type": "keybinding",
-    "id": "RIGHT",
-    "category": "SPELL_SELECT",
-    "name": "Next spell category",
-    "bindings": [ { "input_method": "keyboard", "key": "RIGHT" }, { "input_method": "keyboard", "key": "NUMPAD_6" } ]
+    "id": "FILTER",
+    "category": "UI_COMPONENT_GALLERY",
+    "name": "Search entries",
+    "bindings": [ { "input_method": "keyboard", "key": "/" } ]
   },
   {
     "type": "keybinding",
@@ -1164,7 +1164,7 @@
     "type": "keybinding",
     "id": "TOGGLE_FAVORITE",
     "category": "CRAFTING",
-    "name": "Toggle recipes to be shown in favorite tab",
+    "name": "Toggle recipe favorite",
     "bindings": [ { "input_method": "keyboard", "key": "*" } ]
   },
   {
@@ -1844,6 +1844,20 @@
   },
   {
     "type": "keybinding",
+    "id": "FILTER",
+    "category": "NEW_CHAR_BACKGROUND",
+    "name": "Search backgrounds",
+    "bindings": [ { "input_method": "keyboard", "key": "/" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SHOW_SELECTED",
+    "category": "NEW_CHAR_BACKGROUND",
+    "name": "Toggle selected-only filter",
+    "bindings": [ { "input_method": "keyboard", "key": "S" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "CHOOSE_LOCATION",
     "category": "NEW_CHAR_SCENARIOS",
     "name": "Choose starting location",
@@ -2044,6 +2058,20 @@
     "category": "VEH_INTERACT",
     "name": "Scroll down through parts list",
     "bindings": [ { "input_method": "keyboard", "key": "=" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SHOW_SELECTED",
+    "category": "CONSTRUCTION",
+    "name": "Toggle favorite constructions",
+    "bindings": [ { "input_method": "keyboard", "key": "S" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "CHOOSE_RECIPE_VIEW",
+    "category": "CRAFTING",
+    "name": "Recipe views",
+    "bindings": [ { "input_method": "keyboard", "key": "TAB" } ]
   },
   {
     "type": "keybinding",
@@ -2329,25 +2357,41 @@
     "type": "keybinding",
     "id": "PAGE_UP",
     "category": "BIONICS",
-    "bindings": [ { "input_method": "keyboard", "key": "1" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+    "bindings": [
+      { "input_method": "keyboard", "key": "<" },
+      { "input_method": "keyboard", "key": "1" },
+      { "input_method": "keyboard", "key": "PPAGE" }
+    ]
   },
   {
     "type": "keybinding",
     "id": "PAGE_DOWN",
     "category": "BIONICS",
-    "bindings": [ { "input_method": "keyboard", "key": "3" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+    "bindings": [
+      { "input_method": "keyboard", "key": ">" },
+      { "input_method": "keyboard", "key": "3" },
+      { "input_method": "keyboard", "key": "NPAGE" }
+    ]
   },
   {
     "type": "keybinding",
     "id": "HOME",
     "category": "BIONICS",
-    "bindings": [ { "input_method": "keyboard", "key": "-" }, { "input_method": "keyboard", "key": "HOME" } ]
+    "bindings": [
+      { "input_method": "keyboard", "key": "{" },
+      { "input_method": "keyboard", "key": "-" },
+      { "input_method": "keyboard", "key": "HOME" }
+    ]
   },
   {
     "type": "keybinding",
     "id": "END",
     "category": "BIONICS",
-    "bindings": [ { "input_method": "keyboard", "key": "~" }, { "input_method": "keyboard", "key": "END" } ]
+    "bindings": [
+      { "input_method": "keyboard", "key": "}" },
+      { "input_method": "keyboard", "key": "~" },
+      { "input_method": "keyboard", "key": "END" }
+    ]
   },
   {
     "type": "keybinding",
@@ -2377,13 +2421,21 @@
     "type": "keybinding",
     "id": "HOME",
     "category": "MUTATIONS",
-    "bindings": [ { "input_method": "keyboard", "key": "-" }, { "input_method": "keyboard", "key": "HOME" } ]
+    "bindings": [
+      { "input_method": "keyboard", "key": "{" },
+      { "input_method": "keyboard", "key": "-" },
+      { "input_method": "keyboard", "key": "HOME" }
+    ]
   },
   {
     "type": "keybinding",
     "id": "END",
     "category": "MUTATIONS",
-    "bindings": [ { "input_method": "keyboard", "key": "~" }, { "input_method": "keyboard", "key": "END" } ]
+    "bindings": [
+      { "input_method": "keyboard", "key": "}" },
+      { "input_method": "keyboard", "key": "~" },
+      { "input_method": "keyboard", "key": "END" }
+    ]
   },
   {
     "type": "keybinding",
@@ -4596,5 +4648,161 @@
     "id": "SWAPTONPC",
     "name": "Swap To NPC",
     "bindings": [ { "input_method": "keyboard", "key": "s" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "CONSTRUCTION",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "CONSTRUCTION",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "CONSTRUCTION",
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "CONSTRUCTION",
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "PERKS",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "PERKS",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "PERKS",
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "PERKS",
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "NEW_CHAR_BACKGROUND",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "NEW_CHAR_BACKGROUND",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "NEW_CHAR_BACKGROUND",
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "NEW_CHAR_BACKGROUND",
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "VEH_INTERACT",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "VEH_INTERACT",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "VEH_INTERACT",
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "VEH_INTERACT",
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "CRAFTING",
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "CRAFTING",
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "SPELL_SELECT",
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "SPELL_SELECT",
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "NEW_CHAR_TRAITS",
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "NEW_CHAR_TRAITS",
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "NEW_CHAR_SCENARIOS",
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "NEW_CHAR_SCENARIOS",
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "NEW_CHAR_PROFESSIONS",
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "NEW_CHAR_PROFESSIONS",
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
   }
 ]

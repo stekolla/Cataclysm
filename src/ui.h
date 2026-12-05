@@ -307,13 +307,12 @@ public:
     void set_action_hints(
         std::vector<action_hint> hints, std::function<bool(const std::string&)> available = {});
 
-    auto set_categories(
-        std::vector<std::string> category_names,
-        std::function<auto(const uilist_entry&, std::size_t)->bool> filter,
-        std::size_t requested_category = 0) -> void;
-    auto enable_dynamic_categories() -> void;
-    auto refresh_category_filter() -> void;
-    auto get_current_category() const -> std::size_t;
+    // Groups are rendered in order. An empty label displays entries without a heading.
+    struct group {
+        std::string label;
+        std::vector<int> entries; // Indexes in entries.
+    };
+    void set_groups(std::vector<group> groups);
 
     void reset();
 
@@ -332,9 +331,8 @@ public:
 
 private:
     int scroll_amount_from_action(const std::string& action);
-    void apply_scrollbar();
+    void apply_scrollbar(int rendered_count);
     auto action_hint_lines(bool reserve_space, bool scrolling) const -> std::vector<std::string>;
-    auto cycle_category(bool forward) -> void;
     // This function assumes it's being called from `query` and should
     // not be made public.
     void inputfilter();
@@ -424,10 +422,9 @@ private:
     std::unique_ptr<string_input_popup> filter_popup;
     std::string filter;
 
-    std::vector<std::string> categories;
-    std::function<auto(const uilist_entry&, std::size_t)->bool> category_filter;
-    std::size_t current_category = 0;
-    bool dynamic_categories = false;
+    std::vector<group> groups;
+    std::vector<std::pair<int, const std::string*>> rendered_rows;
+    void rebuild_rendered_rows();
 
     int max_column_len;
 

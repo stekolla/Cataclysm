@@ -801,24 +801,6 @@ auto details_host(creation_page page) -> detail_list::page_host {
             [] { return query_yn(_("Return to main menu?")); }};
 }
 
-auto categorized_host(
-    creation_page page, const detail_list& menu, const std::vector<detail_list::page>& pages)
-    -> detail_list::page_host {
-    auto host = details_host(page);
-    host.draw_frame = [page, &menu, &pages](const catacurses::window& w) {
-        draw_character_tabs(w, page);
-        const auto selected = menu.active_tab();
-        const auto category = std::ranges::find_if(pages, [&](const auto& tab) {
-            return tab.tab.id == selected;
-        });
-        if (category != pages.end() && !category->tab.label.empty()) {
-            trim_and_print(w, point(2, 3), getmaxx(w) - 4, c_light_gray,
-                           string_format(_("Category: %s"), category->tab.label));
-        }
-    };
-    return host;
-}
-
 void add_navigation(detail_list& menu, creation_page page) {
     menu.add_action(
         {"NEXT_TAB", to_translation("Next tab"), [](auto) { return true; },
@@ -840,51 +822,45 @@ void add_rerolls(detail_list& menu) {
 }
 
 struct categorized_entries {
-    std::vector<detail_list::page> pages;
+    std::vector<detail_list::section> sections;
 
     void add(std::string category, detail_list::entry entry) {
-        auto page = std::ranges::find_if(pages, [&](const auto& p) {
-            return p.tab.label == category;
-        });
-        if (page == pages.end()) {
-            pages.push_back(
-                {{static_cast<int>(pages.size()), std::move(category)}, _("No entries match."), {}});
-            page = std::prev(pages.end());
+        auto section = std::ranges::find(sections, category, &detail_list::section::label);
+        if (section == sections.end()) {
+            sections.push_back({std::move(category), {}});
+            section = std::prev(sections.end());
         }
-        page->entries.push_back(std::move(entry));
-    }
-
-    void ensure_page() {
-        if (pages.empty()) { pages.push_back({{0, {}}, _("No entries available."), {}}); }
-    }
-
-    void select(detail_list& menu, int id) const {
-        for (const auto& page : pages) {
-            if (menu.select_entry(id, page.tab.id)) { return; }
-        }
+        section->entries.push_back(std::move(entry));
     }
 };
 
-void add_search(detail_list& menu, const categorized_entries& categories) {
+bool edit_search(std::string& filter) {
+    string_input_popup input;
+    input.title(_("Search:")).width(60);
+    input.edit(filter);
+    return !input.canceled();
+}
+
+void add_search(
+    detail_list& menu, const categorized_entries& categories,
+    std::function<std::string()> summary = {}) {
     menu.add_action(
-        {"FILTER", to_translation("Search"), [&, filter = std::string{}](auto) mutable {
-             string_input_popup input;
-             input.title(_("Search:")).width(60);
-             input.edit(filter);
-             std::optional<std::pair<int, int>> first_match;
-             for (const auto& page : categories.pages) {
-                 auto entries = page.entries;
-                 std::erase_if(entries, [&](const auto& entry) {
+        {"FILTER", to_translation("Search"),
+         [&, summary = std::move(summary), filter = std::string{}](auto) mutable {
+             if (!edit_search(filter)) { return false; }
+             auto sections = categories.sections;
+             for (auto& section : sections) {
+                 std::erase_if(section.entries, [&](const auto& entry) {
                      return !lcmatch(entry.detail_title, filter);
                  });
-                 if (!first_match && !entries.empty()) {
-                     first_match.emplace(entries.front().id, page.tab.id);
-                 }
-                 menu.set_entries(page.tab.id, std::move(entries));
              }
-             if (!menu.selected_id() && first_match) {
-                 menu.select_entry(first_match->first, first_match->second);
+             menu.set_sections(0, std::move(sections));
+             std::string text = summary ? summary() : std::string{};
+             if (!filter.empty()) {
+                 if (!text.empty()) { text += "   "; }
+                 text += string_format(_("Filter: %s"), filter);
              }
+             menu.set_summary(std::move(text));
              return false;
          }});
 }
@@ -950,16 +926,23 @@ auto browse_scenarios(avatar& u, creation_selection& selection, bool cities) -> 
         const auto name = scen.gender_appropriate_name(u.male);
         const bool current = &scen == g->scen;
         if (current) { selected = i; }
-        entries.add(scen.creation_category(),
-                    {i, (current ? "[x] " : "[ ] ") + name, name, scenario_details(scen, u)});
+        entries.add(
+            scen.creation_category(),
+            {.id = i,
+             .label = name,
+             .detail_title = name,
+             .details = scenario_details(scen, u),
+             .committed = current});
     }
-    entries.ensure_page();
-    detail_list menu({}, "NEW_CHAR_SCENARIOS", entries.pages, {.directional_tabs = true});
-    entries.select(menu, selected);
+    detail_list menu(
+        {}, "NEW_CHAR_SCENARIOS",
+        {{{0, {}}, _("No scenarios available."), {}, {}, entries.sections}},
+        {.indicators = detail_list::selection_mode::single});
+    menu.select_entry(selected);
     menu.set_summary(string_format(_("Location: %s"), location_name(u)));
     add_navigation(menu, creation_page::scenario);
     add_rerolls(menu);
-    add_search(menu, entries);
+    add_search(menu, entries, [&] { return string_format(_("Location: %s"), location_name(u)); });
     menu.add_action(
         {"CONFIRM", to_translation("Choose scenario"),
          [&](auto id) { return reconcile(u, selection, *scenarios[*id], u.prof, u.male); },
@@ -972,7 +955,7 @@ auto browse_scenarios(avatar& u, creation_selection& selection, bool cities) -> 
              return false;
          },
          [&](auto) { return g->scen->start_location_count() > 1; }});
-    return menu.run_in_page(categorized_host(creation_page::scenario, menu, entries.pages)).action;
+    return menu.run_in_page(details_host(creation_page::scenario)).action;
 }
 
 auto browse_professions(avatar& u, creation_selection& selection) -> std::string {
@@ -992,35 +975,40 @@ auto browse_professions(avatar& u, creation_selection& selection) -> std::string
         const auto name = prof.gender_appropriate_name(u.male);
         const bool current = prof.ident() == u.prof;
         if (current) { selected = i; }
-        entries.add(prof.creation_category(), {i, (current ? "[x] " : "[ ] ") + name, name, {}});
+        entries.add(
+            prof.creation_category(),
+            {.id = i, .label = name, .detail_title = name, .details = {}, .committed = current});
     }
-    entries.ensure_page();
-    for (auto& page : entries.pages) {
-        page.describe = [&](int i) {
-            const auto& prof = *professions[i];
-            auto text =
-                prof.description(u.male) + "\n\n"
-                + string_format(_("Starting advantage: %s\n\n"), prof.creation_advantage())
-                + skill_details(prof.skills());
-            for (const auto& id : prof.get_locked_traits()) {
-                text += string_format(_("Required trait: %s\n"), id->name());
-            }
-            for (const auto& dependency : prof.addictions()) {
-                text += addiction_name(dependency) + "\n";
-            }
-            return text + "\n" + other_benefits(prof) + "\n" + equipment_details(prof, u);
-        };
-    }
-    detail_list menu({}, "NEW_CHAR_PROFESSIONS", entries.pages, {.directional_tabs = true});
-    entries.select(menu, selected);
+    const auto describe = [&](int i) {
+        const auto& prof = *professions[i];
+        auto text =
+            prof.description(u.male) + "\n\n"
+            + string_format(_("Starting advantage: %s\n\n"), prof.creation_advantage())
+            + skill_details(prof.skills());
+        for (const auto& id : prof.get_locked_traits()) {
+            text += string_format(_("Required trait: %s\n"), id->name());
+        }
+        for (const auto& dependency : prof.addictions()) {
+            text += addiction_name(dependency) + "\n";
+        }
+        return text + "\n" + other_benefits(prof) + "\n" + equipment_details(prof, u);
+    };
+    detail_list menu(
+        {}, "NEW_CHAR_PROFESSIONS",
+        {{{0, {}}, _("No professions match."), {}, describe, entries.sections}},
+        {.indicators = detail_list::selection_mode::single});
+    menu.select_entry(selected);
     add_navigation(menu, creation_page::profession);
-    add_search(menu, entries);
+    const auto count = [&] {
+        return string_format(_("%d available"), static_cast<int>(professions.size()));
+    };
+    menu.set_summary(count());
+    add_search(menu, entries, count);
     menu.add_action(
         {"CONFIRM", to_translation("Choose profession"),
          [&](auto id) { return reconcile(u, selection, *g->scen, professions[*id], u.male); },
          [&](auto id) { return id && *id != selected; }});
-    return menu.run_in_page(categorized_host(creation_page::profession, menu, entries.pages))
-        .action;
+    return menu.run_in_page(details_host(creation_page::profession)).action;
 }
 
 auto browse_backgrounds(avatar& u, creation_selection& selection) -> std::string {
@@ -1038,12 +1026,14 @@ auto browse_backgrounds(avatar& u, creation_selection& selection) -> std::string
         return selected(i)
             || background_compatible(ordered[i]->id, *g->scen, *u.prof, u.male, selection);
     };
+    bool selected_only = false;
+    std::string filter;
     const auto make_entries = [&] {
         categorized_entries entries;
-        entries.pages.push_back({{0, _("Selected")}, _("No backgrounds selected."), {}});
         for (int i = 0; i < static_cast<int>(ordered.size()); ++i) {
             const auto& bg = *ordered[i];
             const auto name = bg.name.translated();
+            if ((selected_only && !selected(i)) || !lcmatch(name, filter)) { continue; }
             auto details = bg.description.translated() + "\n\n" + skill_details(bg.skills);
             for (const auto& trait : bg.traits) { details += trait->name() + "\n"; }
             for (const auto& dep : bg.addictions) {
@@ -1053,15 +1043,43 @@ auto browse_backgrounds(avatar& u, creation_selection& selection) -> std::string
                 details += "\n" + std::string(_("Incompatible with current selections."));
             }
             detail_list::entry entry{
-                i, (selected(i) ? "[x] " : "[ ] ") + name, name, std::move(details), !available(i)};
-            if (selected(i)) { entries.pages.front().entries.push_back(entry); }
+                .id = i,
+                .label = name,
+                .detail_title = name,
+                .details = std::move(details),
+                .muted = !available(i),
+                .committed = selected(i)};
             entries.add(bg.category.translated(), std::move(entry));
         }
-        return entries.pages;
+        return entries.sections;
     };
-    const auto pages = make_entries();
-    detail_list menu({}, "NEW_CHAR_BACKGROUND", pages, {.directional_tabs = true});
+    detail_list
+        menu({}, "NEW_CHAR_BACKGROUND", {{{0, {}}, _("No backgrounds match."), {}}},
+             {.list_percent = 40, .indicators = detail_list::selection_mode::multiple});
+    const auto rebuild = [&] {
+        if (selection.experiences.empty()) { selected_only = false; }
+        menu.set_sections(0, make_entries());
+        std::string summary =
+            string_format(_("%d selected"), static_cast<int>(selection.experiences.size()));
+        if (selected_only) { summary += "   " + std::string(_("Showing selected")); }
+        if (!filter.empty()) { summary += "   " + string_format(_("Filter: %s"), filter); }
+        menu.set_summary(summary);
+    };
+    rebuild();
     add_navigation(menu, creation_page::backgrounds);
+    menu.add_action(
+        {"FILTER", to_translation("Search"), [&](auto) {
+             if (edit_search(filter)) { rebuild(); }
+             return false;
+         }});
+    menu.add_action(
+        {"SHOW_SELECTED", to_translation("Toggle selected-only filter"),
+         [&](auto) {
+             selected_only = !selected_only;
+             rebuild();
+             return false;
+         },
+         [&](auto) { return !selection.experiences.empty(); }});
     menu.add_action(
         {"CONFIRM", to_translation("Toggle background"),
          [&](auto id) {
@@ -1072,13 +1090,11 @@ auto browse_backgrounds(avatar& u, creation_selection& selection) -> std::string
                  selection.experiences.push_back(bg.id);
              }
              apply_selection(u, selection);
-             for (auto& page : make_entries()) {
-                 menu.set_entries(page.tab.id, std::move(page.entries));
-             }
+             rebuild();
              return false;
          },
          [&](auto id) { return id && available(*id); }});
-    return menu.run_in_page(categorized_host(creation_page::backgrounds, menu, pages)).action;
+    return menu.run_in_page(details_host(creation_page::backgrounds)).action;
 }
 
 auto attribute_values(const avatar& u) -> std::string {
@@ -1130,13 +1146,25 @@ auto browse_traits(avatar& u, creation_selection& selection) -> std::string {
             }
             return localized_compare(a->name(), b->name());
         });
-        translation group;
-        for (const auto& id : traits) {
-            if (id->creation_group != group && !id->creation_group.empty()) {
-                choices.push_back({std::nullopt, id->creation_group, label.translated()});
+        for (auto first = traits.begin(); first != traits.end();) {
+            const auto group = (*first)->creation_group;
+            const auto end = std::find_if(first, traits.end(), [&](const trait_id& id) {
+                return id->creation_group != group;
+            });
+            const auto normal =
+                group.empty() ? end : std::find_if(first, end, [](const trait_id& id) {
+                    return id->points >= 0;
+                });
+            for (auto variant = first; variant != end; ++variant) {
+                if (variant == normal) {
+                    choices.push_back({std::nullopt, group, label.translated()});
+                }
+                choices.push_back({*variant, group, label.translated()});
             }
-            group = id->creation_group;
-            choices.push_back({id, group, label.translated()});
+            if (!group.empty() && normal == end) {
+                choices.push_back({std::nullopt, group, label.translated()});
+            }
+            first = end;
         }
     }
     const auto change = [&](int index) -> std::optional<creation_selection> {
@@ -1167,59 +1195,110 @@ auto browse_traits(avatar& u, creation_selection& selection) -> std::string {
         }
         return next;
     };
-    const auto make_entries = [&] {
-        categorized_entries entries;
-        const auto active = starting_traits(*g->scen, *u.prof, selection);
-        for (int i = 0; i < static_cast<int>(choices.size()); ++i) {
-            const auto& item = choices[i];
-            const bool normal = !item.trait;
-            const bool selected =
-                item.trait
-                    ? active.contains(*item.trait)
-                    : std::ranges::none_of(active, [&](const auto& id) {
-                          return id->creation_group == item.group;
-                      });
-            std::string name =
-                item.trait ? (*item.trait)->name()
-                : item.category == _("Aptitude")
-                    ? _("Average")
-                    : _("Normal");
-            if (!item.group.empty()) {
-                name = string_format(_("%s: %s"), item.group.translated(), name);
+    const auto active = [&](int index) {
+        const auto traits = starting_traits(*g->scen, *u.prof, selection);
+        const auto& item = choices[index];
+        return item.trait
+                 ? traits.contains(*item.trait)
+                 : std::ranges::none_of(traits, [&](const auto& id) {
+                       return id->creation_group == item.group;
+                   });
+    };
+    const auto name = [&](int index) -> std::string {
+        const auto& item = choices[index];
+        return item.trait ? (*item.trait)->name()
+             : item.category == _("Aptitude")
+                 ? _("Average")
+                 : _("Normal");
+    };
+    const auto apply = [&](int index) {
+        if (auto proposed = change(index)) {
+            selection = std::move(*proposed);
+            apply_selection(u, selection);
+        }
+    };
+    settings_list menu({}, "NEW_CHAR_TRAITS", {.label_percent = 48, .detail_pane = true});
+    std::string category;
+    for (int first = 0; first < static_cast<int>(choices.size());) {
+        const auto& item = choices[first];
+        if (item.category != category) {
+            category = item.category;
+            menu.add_row({category, settings_list::heading{}});
+        }
+        int end = first + 1;
+        if (!item.group.empty()) {
+            while (end < static_cast<int>(choices.size()) && choices[end].group == item.group
+                   && choices[end].category == category) {
+                ++end;
             }
-            auto details =
-                item.trait ? (*item.trait)->desc() : _("No modifier for this characteristic.");
-            const auto source =
-                item.trait ? trait_source(u, selection, *item.trait) : std::string{};
-            if (!source.empty()) { details += "\n\n" + source; }
-            const auto proposed = change(i);
-            if (!proposed && source.empty()) {
+        }
+        const auto current = [&, first, end] {
+            for (int index = first; index < end; ++index) {
+                if (active(index)) { return index; }
+            }
+            return first;
+        };
+        const auto source = [&](int index) {
+            const auto& trait = choices[index].trait;
+            return trait ? trait_source(u, selection, *trait) : std::string{};
+        };
+        const auto describe = [&, current, source] {
+            const int index = current();
+            const auto& choice = choices[index];
+            const auto reason = source(index);
+            std::string details =
+                choice.trait ? (*choice.trait)->desc() : _("No modifier for this characteristic.");
+            if (!reason.empty()) {
+                details += "\n\n" + reason;
+            } else if (!change(index)) {
                 details += "\n\n" + std::string(_("Incompatible with current selections."));
             }
-            if (item.category == _("Aptitude")) { details += "\n\n" + attribute_values(u); }
-            entries.add(
-                item.category,
-                {i, std::string(selected ? "[x] " : "[ ] ") + name, name, std::move(details),
-                 !proposed && !selected && !normal});
+            if (choice.category == _("Aptitude")) { details += "\n\n" + attribute_values(u); }
+            return details;
+        };
+        if (item.group.empty()) {
+            menu.add_row(
+                {name(first),
+                 settings_list::boolean{
+                     [&, first] { return active(first); }, [&, first](bool) { apply(first); },
+                     [&, first] { return active(first) ? "[x]" : "[ ]"; }},
+                 describe,
+                 [&, first] { return change(first).has_value(); },
+                 {},
+                 true});
+        } else {
+            menu.add_row(
+                {item.group.translated(),
+                 settings_list::enumeration{
+                     [&, current] { return name(current()); },
+                     [&, first, end, current](int direction) {
+                         const int count = end - first;
+                         int index = current();
+                         for (int step = 1; step < count; ++step) {
+                             index = first + (index - first + direction + count) % count;
+                             if (change(index)) {
+                                 apply(index);
+                                 break;
+                             }
+                         }
+                     }},
+                 describe,
+                 [current, source] { return source(current()).empty(); },
+                 {},
+                 true});
         }
-        entries.ensure_page();
-        return entries.pages;
+        first = end;
+    }
+    std::string action = "QUIT";
+    const auto leave = [&](const std::string& id) {
+        action = id;
+        menu.accept();
     };
-    const auto pages = make_entries();
-    detail_list menu({}, "NEW_CHAR_TRAITS", pages, {.directional_tabs = true});
-    add_navigation(menu, creation_page::traits);
-    menu.add_action(
-        {"CONFIRM", to_translation("Select characteristic"),
-         [&](auto id) {
-             selection = std::move(*change(*id));
-             apply_selection(u, selection);
-             for (auto& page : make_entries()) {
-                 menu.set_entries(page.tab.id, std::move(page.entries));
-             }
-             return false;
-         },
-         [&](auto id) { return id && change(*id).has_value(); }});
-    return menu.run_in_page(categorized_host(creation_page::traits, menu, pages)).action;
+    menu.add_shortcut({"NEXT_TAB", to_translation("Next tab")}, [&] { leave("NEXT_TAB"); });
+    menu.add_shortcut({"PREV_TAB", to_translation("Previous tab")}, [&] { leave("PREV_TAB"); });
+    const auto frame = details_host(creation_page::traits);
+    menu.run_in_page({frame.header_rows, frame.draw_frame, frame.confirm_exit});
+    return action;
 }
 
 auto appearance_choices(const avatar& u, const std::string& type) -> std::vector<trait_id> {

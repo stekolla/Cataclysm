@@ -75,6 +75,7 @@ public:
         int max_rows = 0;
         int label_percent = 34;
         int description_rows = 3;
+        bool detail_pane = false;
     };
 
     struct edit_request {
@@ -111,6 +112,7 @@ public:
     // Interaction state and dispatch are independent of the window and editor.
     void set_page_size(int size);
     auto selection() const -> int;
+    auto focused_description() const -> std::string;
     auto scroll_offset() const -> int;
     auto handle_action(const std::string& id, const editor& edit) -> std::optional<std::string>;
 

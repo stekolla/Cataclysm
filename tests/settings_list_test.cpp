@@ -350,3 +350,36 @@ TEST_CASE("settings_list_dispatches_only_active_tab_row_shortcuts", "[unit][sett
     CHECK(second_calls == 1);
     CHECK(global_calls == 2);
 }
+
+TEST_CASE(
+    "grouped settings describe the current value without moving focus", "[unit][settings_list]") {
+    settings_list menu("Traits", "TEST", {.detail_pane = true});
+    bool fast = false;
+    menu.add_row({"Movement", settings_list::heading{}});
+    const auto pace = menu.add_row(
+        {"Pace",
+         settings_list::
+             enumeration{[&] { return fast ? "Fast" : "Normal"; }, [&](int) { fast = !fast; }},
+         [&] { return fast ? "Higher movement speed." : "Ordinary movement speed."; }});
+    menu.add_row({"Health", settings_list::heading{}});
+    const auto warning = menu.add_row(
+        {"Warning",
+         settings_list::boolean{[] { return false; }, [](bool) {}},
+         [] { return "Unavailable."; },
+         [] { return false; },
+         {},
+         true});
+    menu.set_page_size(2);
+    menu.select(pace);
+    REQUIRE(menu.selection() == pace);
+    CHECK(menu.focused_description() == "Ordinary movement speed.");
+    menu.handle_action("RIGHT", {});
+    CHECK(menu.selection() == pace);
+    CHECK(menu.focused_description() == "Higher movement speed.");
+    menu.handle_action("DOWN", {});
+    REQUIRE(menu.selection() == warning);
+    menu.set_page_size(1);
+    CHECK(menu.selection() == warning);
+    CHECK(menu.scroll_offset() == 3);
+    CHECK(menu.focused_description() == "Unavailable.");
+}

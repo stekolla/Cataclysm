@@ -174,8 +174,9 @@ Use the [detail list](ui-components.md#interactive-components) when a short sele
 description is not enough. Keep the detail title visible while the body scrolls independently.
 Distinguish a selected entry from an applied state such as the currently tracked mission.
 Use Enter only for an available action and Escape to leave without applying another action.
-For peer categories, use shared tab navigation and restore selection by stable entry ID. Keep
-Left and Right available for value adjustment when a screen edits settings.
+Use vertical headings for categories and restore focus by stable entry ID. Up and Down cross
+headings continuously. Use explicit markers for committed selections. Keep Left and Right
+available for value adjustment, and scroll details independently.
 
 ### Settings and value selection
 
@@ -225,14 +226,13 @@ correction without losing the player's existing accepted value.
 
 ### Categories, tabs, and panels
 
-Use collapsible categories to organize related options within one list. Use tabs for genuinely
-distinct views and panels when simultaneous information is useful. Do not introduce a separate tab
-for each field or a new screen for each simple value.
+Use nonselectable headings to group equivalent entries in one vertical list. Use collapsible
+groups only when expansion and collapse help navigation. Use horizontal tabs for genuinely
+distinct functional screens. See the [pattern guide](ui-patterns.md).
 
 - Enter expands or collapses a selected category header. Preserve Left and Right support where the
   existing component provides it.
-- Tab and Shift+Tab move between actual tabs or panels where these actions are registered. Preserve
-  Left and Right category navigation in established list and tabbed interfaces.
+- Tab and Shift+Tab move between actual tabs or panels where these actions are registered. Up and Down cross vertical category headings. Left and Right adjust settings.
 - Make the current tab, active panel, and selection clear. Changing tabs must not accidentally
   activate the selected row or discard edits.
 

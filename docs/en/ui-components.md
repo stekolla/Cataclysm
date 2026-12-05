@@ -31,18 +31,21 @@ Use the existing demonstrations with a fresh harness profile on a conventional U
 use a mouse, Page Up/Down, Home/End, function keys, Insert, forward Delete, or the number pad for
 the compact pass.
 
-| Demonstration                              | Verify                                                                                                                          |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Long selection menu                        | Arrow through rows, page in both directions, and jump to both ends.                                                             |
-| Searchable selection menu                  | Open, edit, and clear the filter; confirm selection and verify entry hotkeys still work.                                        |
-| Categorized selection menu                 | Switch categories and select without using an entry hotkey.                                                                     |
-| All settings controls / Long settings list | Navigate, edit each control type, and scroll a long description without moving selection.                                       |
-| Grouped settings                           | Expand and collapse a group; enter and leave a nested editor.                                                                   |
-| Tabbed settings                            | Switch among General, Advanced, Additional, and Empty. Check restored selection, expansion, and scroll; edit values and resize. |
-| Modal dialogs                              | Confirm and cancel; verify focus returns to the caller.                                                                         |
-| List with details                          | Scroll the details, page the list, and switch tabs; check that returning restores selection.                                    |
-| Single-line and multiline editors          | Type punctuation, move the caret, delete, confirm, and cancel.                                                                  |
-| Scrollable text                            | Scroll with arrows and exercise the compact page shortcuts.                                                                     |
+| Demonstration                                      | Verify                                                                                                                          |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Long selection menu                                | Arrow through rows, page in both directions, and jump to both ends.                                                             |
+| Searchable selection menu                          | Open, edit, and clear the filter; confirm selection and verify entry hotkeys still work.                                        |
+| Categorized selection menu                         | Switch categories and select without using an entry hotkey.                                                                     |
+| All settings controls / Long settings list         | Navigate, edit each control type, and scroll a long description without moving selection.                                       |
+| Grouped settings                                   | Expand and collapse a group; enter and leave a nested editor.                                                                   |
+| Tabbed settings                                    | Switch among General, Advanced, Additional, and Empty. Check restored selection, expansion, and scroll; edit values and resize. |
+| Modal dialogs                                      | Confirm and cancel; verify focus returns to the caller.                                                                         |
+| Long searchable grouped browser                    | Scroll details independently, page across headings, filter to an empty list, and resize.                                        |
+| Grouped single selection / Grouped multi-selection | Move focus independently of committed choices and retain choices through filtering.                                             |
+| Grouped settings with details                      | Change a selector or toggle and read its contextual description.                                                                |
+| Read-only review                                   | Review sections and explicitly confirm the configuration.                                                                       |
+| Single-line and multiline editors                  | Type punctuation, move the caret, delete, confirm, and cancel.                                                                  |
+| Scrollable text                                    | Scroll with arrows and exercise the compact page shortcuts.                                                                     |
 
 Verify that hints show the configured bindings, including after rebinding. Test extended
 alternatives separately. The [browser testing workflow](../../.agents/skills/browser-testing/SKILL.md)
@@ -107,28 +110,26 @@ resize. Do not introduce a theme engine, decorative controls, or mouse-dependent
 | [`scrolling_text_view`](../../src/output.h)                | Read-only text that needs independent scrolling.                                 | The caller provides the window and input handling.                                                                                        |
 | [`settings_list`](../../src/ui/settings_list.h)            | Editing several settings alongside related actions and read-only information.    | Standalone, tabbed, or embedded in a full-screen page with an optional caller-drawn side panel. The caller owns values and validation.    |
 | [`detail_list`](../../src/ui/detail_list.h)                | Browsing entries with substantial read-only details.                             | The caller provides stable entry IDs, formatted details, and any contextual actions. Use `select_entry` to start on the current value.    |
-| [`tab_navigation`](../../src/ui/tab_navigation.h)          | Switching between peer content categories.                                       | Owns tab order and active tab, not tab contents or list selection.                                                                        |
+| [`tab_navigation`](../../src/ui/tab_navigation.h)          | Switching between distinct functional screens.                                   | Owns tab order and active tab, not tab contents or list selection.                                                                        |
 
-Use a detail list for a two-panel browser. Up and Down move the selected row; `[` and `]` scroll
-the details without moving selection. Entries can be inspectable without supporting activation.
-Use a page `describe` callback to generate expensive details only for the selected entry.
-A full-screen host can reserve a right panel for a caller-drawn preview.
-For categories inside a host that already owns Tab and Shift+Tab, register explicit tab actions
-and enable directional category navigation.
-Leave browse-only entries unmuted. Mark an entry `muted` only to indicate unavailability;
-this changes its row styling without affecting selection or action eligibility.
-Each action, including `CONFIRM`, has its own `available` predicate. Use the selected ID
-and, if needed, the active tab to decide whether it applies. A predicate can accept an
-empty selection for tab- or screen-wide actions; omitting the predicate makes the action
-available regardless of selection. An action can refresh entries with `set_entries` and
-return `false` to stay open, or return `true` to close with the action and selection
-that invoked it.
-With tabs, Tab and Shift+Tab switch categories, and the component restores each category's last
-selection by entry ID. Left and Right are optional tab shortcuts, not a requirement for other
-tabbed screens. Supply neutral empty-state text per category and show contextual actions only
-where they apply.
-Use `set_summary` for optional screen-wide information that fits on one line, independent of
-selection. The gallery's List with details demo updates its summary when a sample is opened.
+Use a detail list for a two-pane browser. Supply `page.sections` for vertical grouping
+or `page.entries` for a flat list. Group headings and spacing contribute to scrolling
+without taking focus. Grouped lists default to a 40 percent list pane. The layout can
+override the split, and a full-screen host can reserve space for a caller-drawn preview.
+
+`selected_id()` reports keyboard focus. For a committed choice, set `entry.committed`
+from caller state and choose single or multiple selection markers in the layout.
+Moving focus only updates the details. Mark unavailable entries `muted` and use each
+action's availability predicate to enforce whether an entry can be used.
+
+Use a page `describe` callback to generate details on demand. Up and Down move focus
+and the description scroll actions move only the detail pane. When filtering, rebuild
+with `set_sections`, retaining stable entry IDs and committed choices in the caller.
+Empty groups are omitted. Provide an empty-state description and use `set_summary`
+for compact information such as the active filter or number selected.
+
+Use multiple pages for distinct functional screens. Tab and Shift+Tab restore the
+last focused entry on each page. See the [pattern guide](ui-patterns.md).
 
 The [mission interface](../../src/mission_ui.cpp) is the first production example. An asterisk
 marks the tracked mission independently of the highlight. Enter tracks the selected active
@@ -140,9 +141,8 @@ known factions, discovered lore, and recorded creatures. Its follower commands c
 contact and mission state before acting, then refresh the entries without closing the list.
 The other tabs are browse-only.
 
-The [mutation interface](../../src/mutation_ui.cpp) shows details on both Passive and
-Activatable tabs. Enter uses the selected mutation where applicable; a saved shortcut
-uses its mutation even on another tab. Saved shortcuts take precedence over conflicting
+The [mutation interface](../../src/mutation_ui.cpp) groups Passive and Activatable entries in one list. Enter uses the selected mutation where applicable; a saved shortcut
+uses its mutation from either group. Saved shortcuts take precedence over conflicting
 navigation bindings. If `[` or `]` is assigned to a mutation, `7` or `9` scrolls that
 direction instead. Use `=` to reassign the selected shortcut and `,` to toggle its sprite.
 Mutation execution happens only after the detail list closes so targeting can use the map.
@@ -150,16 +150,20 @@ Mutation execution happens only after the detail list closes so targeting can us
 The [bionics interface](../../src/bionics_ui.cpp) keeps current and maximum power in the
 summary. Each installed instance has its own row with costs, fuel settings, and
 installation details. When slots are enabled, `!` shows overall slot occupancy. Saved
-shortcuts select and use bionics on the current tab; if one conflicts with a displayed
+shortcuts select and use bionics in either group. If one conflicts with a displayed
 command, use its alternate binding. `7` and `9` scroll details when `[` and `]` are assigned.
 Activation and deactivation happen outside the list; the menu restores selection when
 the action does not return the player to the map.
+
+For substantial contextual descriptions, enable `layout.detail_pane` to display a persistent
+side pane. Simple settings use the bounded description area.
 
 For a settings list, add typed rows with accessors to the caller's draft, then select the
 appropriate initial row. Associate child rows with a category row ID; they are hidden and
 cannot be activated while collapsed. Use `enabled` to gate edits, and
 `inspect_when_disabled` for rows whose explanations should still be selectable. Use a
-read-only row for information that never needs selection.
+read-only row for information that never needs selection. Use nonselectable headings
+for grouping when expansion and collapse have no purpose.
 
 For a single page, add rows with `add_row(row)`. For peer pages, create named tabs with
 `add_page(label)` and pass the returned page ID to `add_row(page_id, row)`. Category parents

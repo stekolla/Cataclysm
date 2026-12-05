@@ -148,20 +148,14 @@ auto choose_mutation(Character& who) -> std::optional<trait_id> {
         return result;
     };
 
-    auto passive_entries = entries(passive);
-    const bool start_on_activatable = passive_entries.empty();
-    detail_list menu(
-        _("Mutations"), "MUTATIONS",
-        {{{passive, _("Passive")}, _("You have no passive mutations."), std::move(passive_entries)},
-         {{activatable, _("Activatable")},
-          _("You have no activatable mutations."),
-          entries(activatable)}},
-        {});
-    if (start_on_activatable && !ids.empty()) { menu.dispatch("NEXT_TAB"); }
-    const auto refresh = [&] {
-        menu.set_entries(passive, entries(passive));
-        menu.set_entries(activatable, entries(activatable));
+    const auto sections = [&] {
+        return std::vector<detail_list::section>{
+            {_("Passive"), entries(passive)}, {_("Activatable"), entries(activatable)}};
     };
+    detail_list
+        menu(_("Mutations"), "MUTATIONS",
+             {{{0, {}}, _("You have no mutations."), {}, {}, sections()}}, {});
+    const auto refresh = [&] { menu.set_sections(0, sections()); };
     const auto has_selection = [](std::optional<int> index) { return index.has_value(); };
     menu.add_action(
         {"CONFIRM", to_translation("Activate or deactivate"),

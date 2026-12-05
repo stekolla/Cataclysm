@@ -15,6 +15,8 @@ class window;
 
 class detail_list {
 public:
+    enum class selection_mode { browse, single, multiple };
+
     struct entry {
         int id;
         std::string label;
@@ -23,6 +25,12 @@ public:
         bool muted = false; // Presentation only; actions each determine their own availability.
         nc_color color = c_white;
         std::optional<int> shortcut = std::nullopt; // Direct CONFIRM, including on other tabs.
+        bool committed = false;
+    };
+
+    struct section {
+        std::string label;
+        std::vector<entry> entries;
     };
 
     struct page {
@@ -30,14 +38,16 @@ public:
         std::string empty_text;
         std::vector<entry> entries;
         std::function<std::string(int)> describe = {};
+        std::vector<section> sections = {};
     };
 
     struct layout {
         int max_width = 110;
         int max_height = 36;
-        int list_percent = 34;
+        int list_percent = 0; // Automatic width based on whether the list is grouped.
         bool directional_tabs = false;
         bool local_shortcuts = false;
+        selection_mode indicators = selection_mode::browse;
     };
 
     struct action {
@@ -68,6 +78,7 @@ public:
     void add_action(action command);
     void set_summary(std::string summary);
     auto set_entries(int tab, std::vector<entry> entries) -> bool;
+    auto set_sections(int tab, std::vector<section> sections) -> bool;
     auto select_entry(int id, std::optional<int> tab = std::nullopt) -> bool;
     auto active_tab() const -> std::optional<int> { return tabs_.active(); }
     auto selected_id() const -> std::optional<int>;
@@ -80,6 +91,13 @@ public:
     auto run_in_page(const page_host& host) -> result;
 
 private:
+    struct list_row {
+        int entry_index;
+        std::string heading;
+    };
+    auto replace_entries(int tab, std::vector<entry> entries, std::vector<list_row> rows) -> bool;
+    static auto flatten(std::vector<section> sections, std::vector<entry>& entries)
+        -> std::vector<list_row>;
     auto selected_index() const -> int;
     auto selected_entry() const -> const entry*;
     auto shortcut_entry(int key) const -> const entry*;
@@ -96,6 +114,7 @@ private:
     tab_navigation tabs_;
     std::vector<page> pages_;
     std::vector<std::optional<int>> selections_;
+    std::vector<std::vector<list_row>> rows_;
     layout layout_;
     std::vector<action> actions_;
     int list_rows_ = 1;

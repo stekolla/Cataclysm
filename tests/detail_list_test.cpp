@@ -261,3 +261,71 @@ TEST_CASE(
     CHECK_FALSE(list.dispatch("ANY_INPUT", 'b'));
     CHECK(list.selected_id() == 3);
 }
+
+TEST_CASE("grouped detail navigation uses rendered rows", "[unit][detail_list]") {
+    detail_list list(
+        "Entries", "TEST",
+        {{{0, {}},
+          "No matches",
+          {},
+          {},
+          {{"First", {{1, "One", {}, "A\nB\nC"}, {2, "Two", {}, {}}}},
+           {"Empty", {}},
+           {"Second", {{3, "Three", {}, {}}, {4, "Four", {}, {}}}}}}},
+        {});
+    list.set_viewport(3, 1, 20);
+    REQUIRE(list.selected_id() == 1);
+    CHECK(list.list_offset() == 0);
+    list.dispatch("TEXT_SCROLL_DOWN");
+    CHECK(list.detail_offset() == 1);
+    CHECK(list.selected_id() == 1);
+    list.dispatch("DOWN");
+    CHECK(list.selected_id() == 2);
+    list.dispatch("DOWN");
+    CHECK(list.selected_id() == 3);
+    CHECK(list.list_offset() == 3);
+    list.dispatch("UP");
+    CHECK(list.selected_id() == 2);
+    list.dispatch("PAGE_DOWN");
+    CHECK(list.selected_id() == 3);
+    list.dispatch("END");
+    CHECK(list.selected_id() == 4);
+    list.set_viewport(7, 2, 40);
+    CHECK(list.list_offset() == 0);
+    list.dispatch("HOME");
+    CHECK(list.selected_id() == 1);
+}
+
+TEST_CASE("grouped detail filtering retains focus and caller selections", "[unit][detail_list]") {
+    std::vector<detail_list::section> groups{
+        {"Travel", {{1, "One", {}, {}}, {2, "Two", {}, {}}}}, {"Tools", {{3, "Three", {}, {}}}}};
+    detail_list
+        list("Entries", "TEST", {{{0, {}}, "No matches", {}, {}, groups}},
+             {.indicators = detail_list::selection_mode::multiple});
+    std::vector<int> committed{1};
+    list.add_action(
+        {"CONFIRM",
+         {},
+         [&](auto id) {
+             committed.push_back(*id);
+             return false;
+         },
+         [](auto id) { return id && *id != 2; }});
+    list.dispatch("DOWN");
+    list.dispatch("CONFIRM");
+    CHECK(committed == std::vector<int>{1});
+    REQUIRE(list.set_sections(0, {{"Travel", {{2, "Two", {}, {}}}}, {"Tools", {}}}));
+    CHECK(list.selected_id() == 2);
+    REQUIRE(list.set_sections(0, {groups.back()}));
+    CHECK(list.selected_id() == 3);
+    list.dispatch("CONFIRM");
+    CHECK(committed == std::vector<int>{1, 3});
+    REQUIRE(list.set_sections(0, {{"Empty", {}}}));
+    CHECK_FALSE(list.selected_id());
+    list.dispatch("CONFIRM");
+    CHECK(committed == std::vector<int>{1, 3});
+    REQUIRE(list.set_sections(0, groups));
+    CHECK(list.selected_id() == 1);
+    list.dispatch("END");
+    CHECK(list.selected_id() == 3);
+}

@@ -213,10 +213,9 @@ auto veh_interact::select_part(
 
 struct veh_interact::install_info_t {
     int pos;
-    size_t tab;
-    std::vector<const vpart_info*> tab_vparts;
-    std::array<std::string, 8> tab_list;
-    std::array<std::string, 8> tab_list_short;
+    std::vector<const vpart_info*> parts;
+    std::vector<std::pair<int, std::string>> rows;
+    std::string filter;
 };
 
 /**
@@ -396,7 +395,7 @@ auto veh_interact::create_or_get_ui_adaptor() -> shared_ptr_fast<ui_adaptor> {
             wnoutrefresh(w_msg);
 
             if (install_info) {
-                display_list(install_info->pos, install_info->tab_vparts, 2);
+                display_list(install_info->pos, install_info->parts, 0);
                 display_details(sel_vpart_info);
             } else {
                 display_overview();
@@ -925,21 +924,15 @@ void veh_interact::do_install() {
         std::move(install_info));
     install_info = std::make_unique<install_info_t>();
 
-    std::array<std::string, 8>& tab_list = install_info->tab_list = {
-        {pgettext("Vehicle Parts|", "All"), pgettext("Vehicle Parts|", "Cargo"),
-         pgettext("Vehicle Parts|", "Light"), pgettext("Vehicle Parts|", "Util"),
-         pgettext("Vehicle Parts|", "Hull"), pgettext("Vehicle Parts|", "Internal"),
-         pgettext("Vehicle Parts|", "Other"), pgettext("Vehicle Parts|", "Filter")}};
-
-    install_info->tab_list_short = {
-        {pgettext("Vehicle Parts|", "A"), pgettext("Vehicle Parts|", "C"),
-         pgettext("Vehicle Parts|", "L"), pgettext("Vehicle Parts|", "U"),
-         pgettext("Vehicle Parts|", "H"), pgettext("Vehicle Parts|", "I"),
-         pgettext("Vehicle Parts|", "O"), pgettext("Vehicle Parts|", "F")}};
-
-    std::array<std::function<bool(const vpart_info*)>, 8> tab_filters; // filter for each tab, last
-                                                                       // one
-    tab_filters[0] = [&](const vpart_info*) { return true; };          // All
+    const std::array<std::string, 7> categories =
+        {std::string{},
+         pgettext("Vehicle Parts|", "Cargo"),
+         pgettext("Vehicle Parts|", "Light"),
+         pgettext("Vehicle Parts|", "Utility"),
+         pgettext("Vehicle Parts|", "Hull"),
+         pgettext("Vehicle Parts|", "Internal"),
+         pgettext("Vehicle Parts|", "Other")};
+    std::array<std::function<bool(const vpart_info*)>, 7> tab_filters;
     tab_filters[1] = [&](const vpart_info* p) {
         auto& part = *p;
         return part.has_flag(VPFLAG_CARGO) && // Cargo
@@ -983,33 +976,58 @@ void veh_interact::do_install() {
     };
 
     // Other: everything that's not in the other filters
-    tab_filters[tab_filters.size() - 2] = [&](const vpart_info* part) {
-        for (size_t i = 1; i < tab_filters.size() - 2; i++) {
+    tab_filters.back() = [&](const vpart_info* part) {
+        for (size_t i = 1; i < tab_filters.size() - 1; i++) {
             if (tab_filters[i](part)) { return false; }
         }
         return true;
     };
 
-    std::string filter; // The user specified filter
-    tab_filters[7] = [&](const vpart_info* p) { return lcmatch(p->name(), filter); };
-
-    // full list of mountable parts, to be filtered according to tab
-    std::vector<const vpart_info*>& tab_vparts = install_info->tab_vparts = can_mount;
+    auto& filter = install_info->filter;
+    auto& parts = install_info->parts;
+    auto& rows = install_info->rows;
+    int& pos = install_info->pos;
+    pos = 0;
+    const auto rebuild = [&] {
+        const auto* previous = parts.empty() ? nullptr : parts[pos];
+        parts.clear();
+        rows.clear();
+        for (std::size_t group = 1; group < categories.size(); ++group) {
+            const auto start = parts.size();
+            for (const auto* part : can_mount) {
+                if (tab_filters[group](part) && lcmatch(part->name(), filter)) {
+                    parts.push_back(part);
+                }
+            }
+            if (parts.size() == start) { continue; }
+            rows.emplace_back(-1, categories[group]);
+            for (auto index = start; index < parts.size(); ++index) {
+                rows.emplace_back(static_cast<int>(index), std::string{});
+            }
+        }
+        const auto retained = std::ranges::find(parts, previous);
+        pos = retained == parts.end() ? 0 : retained - parts.begin();
+    };
+    rebuild();
 
     shared_ptr_fast<ui_adaptor> current_ui = create_or_get_ui_adaptor();
 
-    int& pos = install_info->pos = 0;
-    size_t& tab = install_info->tab = 0;
+    input_context install_context("VEH_INTERACT");
+    for (const auto* id :
+         {"UP", "DOWN", "PAGE_UP", "PAGE_DOWN", "HOME", "END", "INSTALL", "CONFIRM", "QUIT",
+          "FILTER", "REPAIR", "HELP_KEYBINDINGS"}) {
+        install_context.register_action(id);
+    }
 
     while (true) {
-        sel_vpart_info = tab_vparts.empty() ? nullptr : tab_vparts[pos]; // filtered list can be
-                                                                         // empty
+        sel_vpart_info = parts.empty() ? nullptr : parts[pos]; // filtered list can be
+                                                               // empty
 
         bool can_install = update_part_requirements();
 
         ui_manager::redraw();
 
-        const std::string action = main_context.handle_input();
+        const std::string action = install_context.handle_input();
         msg.reset();
         if (action == "FILTER") {
             string_input_popup()
@@ -1018,12 +1036,8 @@ void veh_interact::do_install() {
                 .description(_("Filter"))
                 .max_length(100)
                 .edit(filter);
-            tab = 7; // Move to the user filter tab.
         }
-        if (action == "REPAIR") {
-            filter.clear();
-            tab = 0;
-        }
+        if (action == "REPAIR") { filter.clear(); }
         if (action == "INSTALL" || action == "CONFIRM") {
             if (can_install) {
                 switch (reason) {
@@ -1081,21 +1095,23 @@ void veh_interact::do_install() {
         } else if (action == "QUIT") {
             sel_vpart_info = nullptr;
             break;
-        } else if (action == "PREV_TAB" || action == "NEXT_TAB" || action == "FILTER"
-                   || action == "REPAIR") {
-            tab_vparts.clear();
-            pos = 0;
-
-            if (action == "PREV_TAB") {
-                tab = (tab < 1) ? tab_list.size() - 1 : tab - 1;
-            } else if (action == "NEXT_TAB") {
-                tab = (tab < tab_list.size() - 1) ? tab + 1 : 0;
-            }
-
-            copy_if(can_mount.begin(), can_mount.end(), back_inserter(tab_vparts),
-                    tab_filters[tab]);
-        } else {
-            move_in_list(pos, action, tab_vparts.size(), 2);
+        } else if (action == "FILTER" || action == "REPAIR") {
+            rebuild();
+        } else if (!parts.empty() && (action == "UP" || action == "DOWN")) {
+            move_in_list(pos, action, parts.size(), 0);
+        } else if (!parts.empty()
+                   && (action == "PAGE_UP" || action == "PAGE_DOWN" || action == "HOME"
+                       || action == "END")) {
+            const int current =
+                std::ranges::find(rows, pos, &std::pair<int, std::string>::first) - rows.begin();
+            const int direction = action == "PAGE_UP" ? -1 : 1;
+            const int last = static_cast<int>(rows.size()) - 1;
+            int target = std::clamp(current + direction * std::max(1, page_size - 1), 0, last);
+            if (action == "HOME") { target = 0; }
+            if (action == "END") { target = last; }
+            while (target > 0 && rows[target].first < 0 && direction < 0) { --target; }
+            while (rows[target].first < 0) { ++target; }
+            pos = rows[target].first;
         }
     }
 }
@@ -2678,7 +2694,18 @@ void veh_interact::display_mode() {
     if (title.has_value()) {
         nc_color title_col = c_light_gray;
         // NOLINTNEXTLINE(cata-use-named-point-constants)
-        print_colored_text(w_mode, point(1, 0), title_col, title_col, title.value());
+        if (install_info) {
+            std::string heading = title.value();
+            if (!install_info->filter.empty()) {
+                heading += " " + string_format(_("Filter: %s"), install_info->filter);
+            }
+            const std::string hint = main_context.get_desc("FILTER", 1) + " " + _("Search");
+            trim_and_print(w_mode, point(1, 0), std::max(1, getmaxx(w_mode) - utf8_width(hint) - 3),
+                           title_col, heading);
+            right_print(w_mode, 0, 1, c_light_gray, hint);
+        } else {
+            print_colored_text(w_mode, point(1, 0), title_col, title_col, title.value());
+        }
     } else {
         constexpr size_t action_cnt = 12;
         const std::array<std::string, action_cnt> actions = {{
@@ -2726,32 +2753,33 @@ void veh_interact::display_mode() {
 void veh_interact::display_list(
     size_t pos, const std::vector<const vpart_info*>& list, const int header) {
     werase(w_list);
-    int lines_per_page = page_size - header;
-    size_t page = pos / lines_per_page;
-    for (size_t i = page * lines_per_page; i < (page + 1) * lines_per_page && i < list.size();
-         i++) {
-        const vpart_info& info = *list[i];
-        int y = i - page * lines_per_page + header;
-        mvwputch(w_list, point(1, y), info.color, special_symbol(info.sym));
-        nc_color col = can_potentially_install(info) ? c_white : c_dark_gray;
-        trim_and_print(
-            w_list, point(3, y), getmaxx(w_list) - 3, pos == i ? hilite(col) : col, info.name());
-    }
-
-    if (install_info) {
-        auto& tab_list = install_info->tab_list;
-        auto& tab_list_short = install_info->tab_list_short;
-        auto& tab = install_info->tab;
-        // draw tab menu
-        int tab_x = 0;
-        for (size_t i = 0; i < tab_list.size(); i++) {
-            std::string tab_name = (tab == i) ? tab_list[i] : tab_list_short[i]; // full name for
-                                                                                 // selected tab
-            tab_x += (tab == i); // add a space before selected tab
-            draw_subtab(w_list, tab_x, tab_name, tab == i, false);
-            tab_x += (1 + utf8_width(tab_name) + (tab == i)); // one space padding and add a space
-                                                              // after selected tab
+    const int lines_per_page = std::max(1, page_size - header);
+    const auto* rows = install_info ? &install_info->rows : nullptr;
+    const int count = rows ? rows->size() : list.size();
+    const int focus =
+        rows ? std::ranges::find(*rows, static_cast<int>(pos), &std::pair<int, std::string>::first)
+                   - rows->begin()
+             : pos;
+    const int start =
+        rows ? std::clamp(focus - lines_per_page + 1, 0, std::max(0, count - lines_per_page))
+             : static_cast<int>(pos) / lines_per_page * lines_per_page;
+    for (int row = start; row < count && row < start + lines_per_page; ++row) {
+        const int y = row - start + header;
+        const int i = rows ? (*rows)[row].first : row;
+        if (i < 0) {
+            trim_and_print(
+                w_list, point(1, y), getmaxx(w_list) - 2, c_light_gray, (*rows)[row].second);
+            continue;
         }
+        const vpart_info& info = *list[i];
+        const int indent = rows ? 2 : 0;
+        mvwputch(w_list, point(1 + indent, y), info.color, special_symbol(info.sym));
+        nc_color col = can_potentially_install(info) ? c_white : c_dark_gray;
+        trim_and_print(w_list, point(3 + indent, y), getmaxx(w_list) - 3 - indent,
+                       pos == static_cast<std::size_t>(i) ? hilite(col) : col, info.name());
+    }
+    if (rows && list.empty()) {
+        trim_and_print(w_list, point(1, 0), getmaxx(w_list) - 2, c_light_gray, _("No parts match."));
     }
     wnoutrefresh(w_list);
 }

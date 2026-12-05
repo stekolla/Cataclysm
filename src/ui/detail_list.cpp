@@ -30,8 +30,10 @@ detail_list::detail_list(
       }()),
       pages_(std::move(pages)),
       selections_(pages_.size()),
+      rows_(pages_.size()),
       layout_(preferences) {
     for (std::size_t i = 0; i < pages_.size(); ++i) {
+        rows_[i] = flatten(std::move(pages_[i].sections), pages_[i].entries);
         if (!pages_[i].entries.empty()) { selections_[i] = pages_[i].entries.front().id; }
     }
     refresh_details(true);
@@ -83,6 +85,36 @@ auto detail_list::select_entry(int id, std::optional<int> tab) -> bool {
 }
 
 auto detail_list::set_entries(int tab, std::vector<entry> entries) -> bool {
+    auto rows = flatten({}, entries);
+    return replace_entries(tab, std::move(entries), std::move(rows));
+}
+
+auto detail_list::set_sections(int tab, std::vector<section> sections) -> bool {
+    std::vector<entry> entries;
+    auto rows = flatten(std::move(sections), entries);
+    return replace_entries(tab, std::move(entries), std::move(rows));
+}
+
+auto detail_list::flatten(std::vector<section> sections, std::vector<entry>& entries)
+    -> std::vector<list_row> {
+    std::vector<list_row> rows;
+    for (int i = 0; i < static_cast<int>(entries.size()); ++i) { rows.push_back({i, {}}); }
+    for (auto& section : sections) {
+        if (section.entries.empty()) { continue; }
+        if (!section.label.empty()) {
+            if (!rows.empty()) { rows.push_back({-1, {}}); }
+            rows.push_back({-1, std::move(section.label)});
+        }
+        for (auto& entry : section.entries) {
+            rows.push_back({static_cast<int>(entries.size()), {}});
+            entries.push_back(std::move(entry));
+        }
+    }
+    return rows;
+}
+
+auto detail_list::replace_entries(int tab, std::vector<entry> entries, std::vector<list_row> rows)
+    -> bool {
     const auto found = std::ranges::find_if(pages_, [&](const page& p) { return p.tab.id == tab; });
     if (found == pages_.end()) {
         debugmsg("Unknown detail list tab ID: %d", tab);
@@ -105,6 +137,7 @@ auto detail_list::set_entries(int tab, std::vector<entry> entries) -> bool {
         }
     }
     previous = std::move(entries);
+    rows_[index] = std::move(rows);
     if (tabs_.active() == tab) {
         show_selection();
         refresh_details(!retained);
@@ -114,11 +147,18 @@ auto detail_list::set_entries(int tab, std::vector<entry> entries) -> bool {
 
 void detail_list::show_selection() {
     if (pages_.empty()) { return; }
-    const int count = pages_[tabs_.index()].entries.size();
-    const int selected = selected_index();
+    const auto& rows = rows_[tabs_.index()];
+    const int count = rows.size();
+    const int index = selected_index();
+    const int selected =
+        index < 0 ? -1 : std::ranges::find(rows, index, &list_row::entry_index) - rows.begin();
     list_offset_ = std::clamp(list_offset_, 0, text_viewport::max_offset(count, list_rows_));
     if (selected < 0) { return; }
     if (selected < list_offset_) { list_offset_ = selected; }
+    while (list_offset_ > 0 && selected - list_offset_ + 1 < list_rows_
+           && rows[list_offset_ - 1].entry_index < 0) {
+        --list_offset_;
+    }
     if (selected >= list_offset_ + list_rows_) { list_offset_ = selected - list_rows_ + 1; }
 }
 
@@ -215,7 +255,21 @@ auto detail_list::dispatch(const std::string& input, std::optional<int> key)
             selected = (selected + count + (input == "UP" ? -1 : 1)) % count;
         } else {
             const int step = std::max(1, list_rows_ - 1);
-            selected = std::clamp(selected + (input == "PAGE_UP" ? -step : step), 0, count - 1);
+            const auto& rows = rows_[tabs_.index()];
+            const int current =
+                std::ranges::find(rows, before, &list_row::entry_index) - rows.begin();
+            const int direction = input == "PAGE_UP" ? -1 : 1;
+            int target =
+                std::clamp(current + direction * step, 0, static_cast<int>(rows.size()) - 1);
+            while (target >= 0 && target < static_cast<int>(rows.size())
+                   && rows[target].entry_index < 0) {
+                target += direction;
+            }
+            selected =
+                target < 0 ? 0
+                : target == static_cast<int>(rows.size())
+                    ? count - 1
+                    : rows[target].entry_index;
         }
         if (before != selected) {
             selections_[tabs_.index()] = entries[selected].id;
@@ -285,8 +339,8 @@ auto detail_list::run_menu(const page_host* host) -> result {
                 hints.push_back({"NEXT_TAB", to_translation("Next tab")});
             }
             if (host && layout_.directional_tabs) {
-                hints.push_back({"LEFT", to_translation("Previous category")});
-                hints.push_back({"RIGHT", to_translation("Next category")});
+                hints.push_back({"LEFT", to_translation("Previous screen")});
+                hints.push_back({"RIGHT", to_translation("Next screen")});
             }
         }
         if (reserve || static_cast<int>(detail_lines_.size()) > detail_rows_) {
@@ -294,8 +348,7 @@ auto detail_list::run_menu(const page_host* host) -> result {
             hints.push_back({text_down, to_translation("Details down")});
         }
         if (reserve
-            || (!pages_.empty()
-                && static_cast<int>(pages_[tabs_.index()].entries.size()) > list_rows_)) {
+            || (!pages_.empty() && static_cast<int>(rows_[tabs_.index()].size()) > list_rows_)) {
             hints.push_back({"PAGE_UP", to_translation("List page up")});
             hints.push_back({"PAGE_DOWN", to_translation("List page down")});
         }
@@ -313,8 +366,13 @@ auto detail_list::run_menu(const page_host* host) -> result {
         const int top = content_top();
         const int width = host ? TERMX : std::min(TERMX, std::max(40, layout_.max_width));
         const int height = host ? TERMY : std::min(TERMY, std::max(12, layout_.max_height));
-        divider =
-            std::clamp(width * std::clamp(layout_.list_percent, 25, 60) / 100, 12, width - 22);
+        const bool grouped = std::ranges::any_of(rows_, [](const auto& rows) {
+            return std::ranges::any_of(rows, [](const list_row& row) {
+                return row.entry_index < 0;
+            });
+        });
+        const int percent = layout_.list_percent ? layout_.list_percent : grouped ? 40 : 34;
+        divider = std::clamp(width * std::clamp(percent, 25, 60) / 100, 12, width - 22);
         hint_rows = std::min<int>(
             format_action_hints(
                 context, hints(true), width - 4,
@@ -365,14 +423,29 @@ auto detail_list::run_menu(const page_host* host) -> result {
         }
         if (!pages_.empty()) {
             const auto& entries = pages_[tabs_.index()].entries;
-            const int count = entries.size();
+            const auto& rows = rows_[tabs_.index()];
+            const int count = rows.size();
+            const bool grouped = std::ranges::any_of(rows, [](const list_row& row) {
+                return row.entry_index < 0;
+            });
             for (int row = 0; row < list_rows_ && row + list_offset_ < count; ++row) {
-                const int index = row + list_offset_;
-                const auto& entry = entries[index];
+                const auto& rendered = rows[row + list_offset_];
+                if (rendered.entry_index < 0) {
+                    trim_and_print(
+                        window, point(2, top + row), divider - 3, c_light_gray, rendered.heading);
+                    continue;
+                }
+                const auto& entry = entries[rendered.entry_index];
                 const bool selected = entry.id == selected_id();
                 nc_color color = entry.muted ? menu_style::disabled() : entry.color;
                 if (selected) { color = hilite(entry.muted ? c_light_gray : color); }
-                const std::string prefix = selected ? "> " : "  ";
+                std::string prefix = selected ? "> " : "  ";
+                if (grouped) { prefix += " "; }
+                if (layout_.indicators == selection_mode::single) {
+                    prefix += entry.committed ? "(*) " : "( ) ";
+                } else if (layout_.indicators == selection_mode::multiple) {
+                    prefix += entry.committed ? "[x] " : "[ ] ";
+                }
                 trim_and_print(window, point(2, top + row), divider - 3, color,
                                prefix + (entry.muted ? "- " : "") + entry.label);
             }

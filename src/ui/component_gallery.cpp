@@ -10,6 +10,7 @@
 #include "string_editor_window.h"
 #include "string_formatter.h"
 #include "string_input_popup.h"
+#include "string_utils.h"
 #include "translations.h"
 #include "ui.h"
 #include "ui/action_hints.h"
@@ -112,16 +113,11 @@ void categorized_selection() {
     menu.addentry(_("Batteries"));
     menu.addentry(_("Blankets"));
     menu.addentry(_("Medical supplies"));
-    menu.set_categories(
-        {_("All"), _("Travel"), _("Emergency and household supplies")},
-        [](const uilist_entry& entry, std::size_t category) {
-            return category == 0 || (category == 1 ? entry.retval < 3 : entry.retval >= 1);
-        });
-    menu.set_action_hints(
-        {{"LEFT", to_translation("Previous category")},
-         {"RIGHT", to_translation("Next category")},
-         {"FILTER", to_translation("Filter")},
-         {"QUIT", to_translation("Back")}});
+    menu.set_groups(
+        {{_("Travel"), {0, 1}},
+         {_("Emergency and household supplies"), {2, 3, 4}},
+         {_("Empty group"), {}}});
+    menu.set_action_hints({{"FILTER", to_translation("Filter")}, {"QUIT", to_translation("Back")}});
     show_selection(menu);
 }
 
@@ -684,12 +680,13 @@ void empty_selection() {
 void embedded_detail_sample() {
     auto menu = detail_list(
         {}, gallery_context,
-        {{{0, _("Details")},
+        {{{0, {}},
+          _("No entries."),
           {},
-          {{1, _("Sample"), _("Sample"), {}}},
-          [](int) { return long_description(); }},
-         {{1, _("Empty")}, _("No entries in this category."), {}}},
-        {.directional_tabs = true});
+          {},
+          {{_("Samples"), {{1, _("Sample"), _("Sample"), long_description()}}},
+           {_("Empty group"), {}}}}},
+        {});
     menu.run_in_page({
         .header_rows = 2,
         .draw_frame =
@@ -727,41 +724,107 @@ void layout_stress() {
         });
 }
 
-void browse_detail_samples() {
-    const auto label = _("A deliberately long label with wide characters: 全角文字、漢字");
-    constexpr int samples_tab = 0;
-    constexpr int long_list_tab = 1;
-    constexpr int actionable_sample = 1;
-    std::vector<detail_list::entry> samples = {
-        {0, _("Browse-only sample"), _("Browse-only sample"), _("This entry is for reading only.")},
-        {actionable_sample, label, _("Long details"), sample_paragraphs(18)},
-        {2, _("Unavailable sample"), _("Unavailable sample"), _("This sample cannot be opened."),
-         true}};
-    std::vector<detail_list::entry> many;
-    for (int i = 0; i < 50; ++i) {
+void grouped_details(detail_list::selection_mode mode) {
+    const auto label = _("A long entry with wide characters: 全角文字、漢字");
+    std::vector<detail_list::section> sections{
+        {_("Travel"),
+         {{0, label, label, sample_paragraphs(18)},
+          {1, _("Canteen"), _("Canteen"), long_description()},
+          {2, _("Unavailable"), _("Unavailable"), _("This entry cannot be selected."), true}}},
+        {_("Empty group"), {}},
+        {_("Tools and equipment for emergency repairs"), {}}};
+    for (int i = 3; i < 53; ++i) {
         const auto name = string_format(_("Sample entry %02d"), i + 1);
-        many.push_back({i, name, name, long_description()});
+        sections.back().entries.push_back({i, name, name, long_description()});
     }
-    detail_list menu(
-        _("List with details"), gallery_context,
-        {{{samples_tab, _("Samples")}, {}, std::move(samples)},
-         {{long_list_tab, _("Long list")}, {}, std::move(many)},
-         {{2, _("Empty")}, _("There are no sample entries in this category."), {}}},
-        {.directional_tabs = true});
-    int opened = 0;
-    menu.set_summary(string_format(_("Samples opened: %d"), opened));
+    std::vector<int> committed;
+    if (mode != detail_list::selection_mode::browse) { committed.push_back(1); }
+    if (mode == detail_list::selection_mode::multiple) { committed.push_back(8); }
+    std::string filter;
+    detail_list
+        menu(_("Grouped detail browser"), gallery_context, {{{0, {}}, _("No entries match."), {}}},
+             {.list_percent = 40, .indicators = mode});
+    const auto rebuild = [&] {
+        auto visible = sections;
+        for (auto& group : visible) {
+            std::erase_if(group.entries, [&](const auto& entry) {
+                return !lcmatch(entry.label, filter);
+            });
+            for (auto& entry : group.entries) {
+                entry.committed = std::ranges::contains(committed, entry.id);
+            }
+        }
+        menu.set_sections(0, std::move(visible));
+        std::string summary =
+            mode == detail_list::selection_mode::browse
+                ? std::string{}
+                : string_format(_("%d selected"), static_cast<int>(committed.size()));
+        if (!filter.empty()) { summary += "  " + string_format(_("Filter: %s"), filter); }
+        menu.set_summary(summary);
+    };
+    rebuild();
     menu.add_action(
-        {"CONFIRM", to_translation("Open"),
-         [&](std::optional<int>) {
-             popup(_("Opened the selected sample."));
-             menu.set_summary(string_format(_("Samples opened: %d"), ++opened));
+        {"FILTER", to_translation("Search"), [&](auto) {
+             string_input_popup input;
+             input.title(_("Search")).width(50);
+             input.edit(filter);
+             if (!input.canceled()) { rebuild(); }
              return false;
-         },
-         [&](std::optional<int> id) {
-             return id
-                 && (menu.active_tab() == long_list_tab
-                     || (menu.active_tab() == samples_tab && id == actionable_sample));
          }});
+    if (mode != detail_list::selection_mode::browse) {
+        menu.add_action(
+            {"CONFIRM", to_translation("Select"),
+             [&](auto id) {
+                 if (mode == detail_list::selection_mode::single) {
+                     committed = {*id};
+                 } else if (std::erase(committed, *id) == 0) {
+                     committed.push_back(*id);
+                 }
+                 rebuild();
+                 return false;
+             },
+             [](auto id) { return id && *id != 2; }});
+    }
+    menu.run();
+}
+
+void browse_detail_samples() { grouped_details(detail_list::selection_mode::browse); }
+
+void single_selection_details() { grouped_details(detail_list::selection_mode::single); }
+
+void multi_selection_details() { grouped_details(detail_list::selection_mode::multiple); }
+
+void grouped_settings_details() {
+    settings_list menu(
+        _("Grouped settings with details"), gallery_context, {.max_rows = 16, .detail_pane = true});
+    bool enabled = true;
+    int pace = 0;
+    const std::array values{_("Normal"), _("Fast"), _("Slow")};
+    menu.add_row({_("Movement"), settings_list::heading{}});
+    menu.add_row(
+        {_("Pace"),
+         settings_list::enumeration{
+             [&] { return values[pace]; }, [&](int step) { pace = (pace + step + 3) % 3; }},
+         [&] { return std::string(values[pace]) + "\n\n" + sample_paragraphs(18); }});
+    menu.add_row({_("Safety"), settings_list::heading{}});
+    menu.add_row(
+        {_("Warn before entering danger"),
+         settings_list::boolean{[&] { return enabled; }, [&](bool value) { enabled = value; }},
+         [] { return _("Warns before entering hazardous terrain."); }});
+    menu.run();
+}
+
+void review_details() {
+    detail_list menu(
+        _("Review"), gallery_context,
+        {{{0, {}},
+          {},
+          {{0, _("Identity"), _("Identity"), _("Name: Alex")},
+           {1, _("Equipment"), _("Equipment"), sample_paragraphs(12)}}}},
+        {});
+    menu.add_action(
+        {"CONFIRM", to_translation("Accept"),
+         [](auto) { return query_yn(_("Accept this sample configuration?")); }});
     menu.run();
 }
 } // namespace
@@ -789,6 +852,10 @@ void show_ui_component_gallery() {
             {to_translation("Scrollable text"), scrolling_text},
             {to_translation("Presentation primitives"), presentation_primitives},
             {to_translation("Layout stress"), layout_stress},
-            {to_translation("List with details"), browse_detail_samples},
+            {to_translation("Long searchable grouped browser"), browse_detail_samples},
+            {to_translation("Grouped single selection"), single_selection_details},
+            {to_translation("Grouped multi-selection"), multi_selection_details},
+            {to_translation("Grouped settings with details"), grouped_settings_details},
+            {to_translation("Read-only review"), review_details},
         });
 }

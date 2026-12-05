@@ -24,6 +24,7 @@
 #include <iterator>
 #include <memory>
 #include <ranges>
+#include <set>
 
 #if defined(__ANDROID__)
 #    include "options.h"
@@ -190,10 +191,8 @@ void uilist::init() {
     hotkeys = DEFAULT_HOTKEYS;
     input_category = "UILIST";
     additional_actions.clear();
-    categories.clear();
-    category_filter = {};
-    current_category = 0;
-    dynamic_categories = false;
+    groups.clear();
+    rendered_rows.clear();
 }
 
 namespace {
@@ -204,10 +203,6 @@ constexpr auto description_down = "SETTINGS_DESCRIPTION_DOWN";
 input_context uilist::create_main_input_context() const {
     input_context ctxt(input_category);
     ctxt.register_updown();
-    if (categories.size() > 1 || dynamic_categories) {
-        ctxt.register_action("LEFT", to_translation("Previous category"));
-        ctxt.register_action("RIGHT", to_translation("Next category"));
-    }
     ctxt.register_action("PAGE_UP", to_translation("Fast scroll up"));
     ctxt.register_action("PAGE_DOWN", to_translation("Fast scroll down"));
     ctxt.register_action("HOME", to_translation("Go to first entry"));
@@ -293,8 +288,7 @@ auto uilist::action_hint_lines(bool reserve_space, bool scrolling) const
     }
     for (const auto& hint : ordered) {
         if (!std::ranges::contains(registered, hint.action)
-            || (hint.action == "FILTER" && !filtering)
-            || ((hint.action == "LEFT" || hint.action == "RIGHT") && categories.size() < 2)) {
+            || (hint.action == "FILTER" && !filtering)) {
             continue;
         }
         if (!std::ranges::any_of(
@@ -318,7 +312,6 @@ auto uilist::action_hint_lines(bool reserve_space, bool scrolling) const
 void uilist::filterlist() {
     bool filtering = (this->filtering && !filter.empty());
 
-    if (categories.empty() || current_category >= categories.size()) { current_category = 0; }
 
     // TODO: && is_all_lc( filter )
     bool ignore_case = filtering_igncase;
@@ -335,7 +328,6 @@ void uilist::filterlist() {
     }
 
     for (int i = 0; i < num_entries; i++) {
-        if (!categories.empty() && !category_filter(entries[i], current_category)) { continue; }
         if (filtering) {
             if (exact_match_only) {
                 if (!(entries[i].txt == filter)) { continue; }
@@ -355,6 +347,20 @@ void uilist::filterlist() {
             fselected = f;
         }
         f++;
+    }
+    if (!groups.empty()) {
+        const std::vector<int> matches = std::move(fentries);
+        fentries.clear();
+        for (const auto& group : groups) {
+            for (const int index : group.entries) {
+                if (std::ranges::binary_search(matches, index)) { fentries.push_back(index); }
+            }
+        }
+        const auto retained = std::ranges::find_if(fentries, [&](int index) {
+            return index == selected
+                && (hilight_disabled || allow_disabled || entries[index].enabled);
+        });
+        fselected = retained == fentries.end() ? -1 : retained - fentries.begin();
     }
     if (fselected == -1) {
         const auto first = std::ranges::find_if(fentries, [&](int entry) {
@@ -398,57 +404,32 @@ void uilist::set_filter(const std::string& fstr) {
     filterlist();
 }
 
-auto uilist::set_categories(
-    std::vector<std::string> category_names,
-    std::function<auto(const uilist_entry&, std::size_t)->bool> filter,
-    const std::size_t requested_category) -> void {
-    namespace ranges = std::ranges;
-    const auto previously_had_categories = !categories.empty();
-    const auto has_empty_name = ranges::any_of(category_names, &std::string::empty);
-    if (category_names.size() < 2 || has_empty_name || !filter) {
-        categories.clear();
-        category_filter = {};
-        current_category = 0;
-    } else {
-        categories = std::move(category_names);
-        category_filter = std::move(filter);
-        current_category = requested_category < categories.size() ? requested_category : 0;
-    }
-
+void uilist::set_groups(std::vector<group> value) {
+    groups = std::move(value);
     if (started) {
-        refresh_category_filter();
-        if (previously_had_categories != !categories.empty()) {
-            const auto current_ui = ui.lock();
-            if (current_ui) { current_ui->mark_resize(); }
+        filterlist();
+        if (const auto adaptor = ui.lock()) { adaptor->mark_resize(); }
+    }
+}
+
+void uilist::rebuild_rendered_rows() {
+    rendered_rows.clear();
+    if (groups.empty()) {
+        for (int index : fentries) { rendered_rows.emplace_back(index, nullptr); }
+        return;
+    }
+    const std::set<int> matches(fentries.begin(), fentries.end());
+    for (const auto& group : groups) {
+        bool heading = !group.label.empty();
+        for (const int index : group.entries) {
+            if (!matches.contains(index)) { continue; }
+            if (heading) {
+                rendered_rows.emplace_back(-1, &group.label);
+                heading = false;
+            }
+            rendered_rows.emplace_back(index, nullptr);
         }
     }
-}
-
-auto uilist::enable_dynamic_categories() -> void { dynamic_categories = true; }
-
-auto uilist::refresh_category_filter() -> void {
-    if (!started) { return; }
-
-    const auto previously_selected = selected;
-    filterlist();
-    if (dynamic_categories && previously_selected >= 0 && !fentries.empty()
-        && std::ranges::lower_bound(fentries, previously_selected) == fentries.end()) {
-        selected = fentries.back();
-        fselected = static_cast<int>(fentries.size()) - 1;
-    }
-}
-
-auto uilist::get_current_category() const -> std::size_t { return current_category; }
-
-auto uilist::cycle_category(const bool forward) -> void {
-    if (categories.size() < 2) { return; }
-    if (current_category >= categories.size()) { current_category = 0; }
-    if (forward) {
-        current_category = current_category == categories.size() - 1 ? 0 : current_category + 1;
-    } else {
-        current_category = current_category == 0 ? categories.size() - 1 : current_category - 1;
-    }
-    filterlist();
 }
 
 void uilist::inputfilter() {
@@ -670,11 +651,10 @@ void uilist::setup() {
         }
     }
 
-    const auto category_lines = categories.empty() ? 0 : 1;
     const auto region_height = [](int lines) { return lines > 0 ? lines + 1 : 0; };
     const auto header_lines = static_cast<int>(textformatted.size());
-    const auto frame_lines = 2 + category_lines;
-    const auto entry_count = static_cast<int>(entries.size());
+    const auto frame_lines = 2;
+    const auto entry_count = static_cast<int>(entries.size() + groups.size());
     const auto desc_limit = std::max(1, std::min(desc_lines_hint, TERMY / 4));
     header_lines_visible = std::min(header_lines, std::max(1, TERMY / 6));
     const auto hint_limit = std::max(2, TERMY / 5);
@@ -738,8 +718,8 @@ void uilist::reposition(ui_adaptor& ui) {
     ui.position_from_window(window);
 }
 
-void uilist::apply_scrollbar() {
-    if (vmax < 3 || static_cast<int>(fentries.size()) <= vmax) { return; }
+void uilist::apply_scrollbar(int rendered_count) {
+    if (vmax < 3 || rendered_count <= vmax) { return; }
     int sbside = (pad_left <= 0 ? 0 : w_width - 1);
     int estart = header_lines_visible;
     if (estart > 0) {
@@ -747,12 +727,11 @@ void uilist::apply_scrollbar() {
     } else {
         estart = 1;
     }
-    if (!categories.empty()) { ++estart; }
 
     scrollbar()
         .offset_x(sbside)
         .offset_y(estart)
-        .content_size(fentries.size())
+        .content_size(rendered_count)
         .viewport_pos(vshift)
         .viewport_size(vmax)
         .border_color(border_color)
@@ -782,15 +761,13 @@ void uilist::show(ui_adaptor& ui) {
         estart += text_lines + 1; // +1 for the horizontal line.
     }
 
-    if (!categories.empty()) {
-        if (current_category >= categories.size()) { current_category = 0; }
-        const auto category_label = "<< " + categories[current_category] + " >>";
-        const auto category_width = std::max(1, w_width - pad_left - pad_right - 4);
-        trim_and_print(window, point(pad_left + 2, estart++), category_width, c_yellow,
-                       _color_error, "%s", category_label);
-    }
-
-    calcStartPos(vshift, fselected, vmax, fentries.size());
+    rebuild_rendered_rows();
+    const int rendered_count = rendered_rows.size();
+    const auto focused = std::ranges::find_if(rendered_rows, [&](const auto& row) {
+        return !row.second && row.first == selected;
+    });
+    calcStartPos(vshift, focused == rendered_rows.end() ? 0 : focused - rendered_rows.begin(), vmax,
+                 rendered_count);
 
     const int pad_size = std::max(0, w_width - 2 - pad_left - pad_right);
     const std::string padspaces = std::string(pad_size, ' ');
@@ -798,8 +775,13 @@ void uilist::show(ui_adaptor& ui) {
     for (uilist_entry& entry : entries) { entry.drawn_rect = std::nullopt; }
 
     for (int fei = vshift, si = 0; si < vmax; fei++, si++) {
-        if (fei < static_cast<int>(fentries.size())) {
-            int ei = fentries[fei];
+        if (fei < rendered_count) {
+            const auto& [ei, heading] = rendered_rows[fei];
+            if (heading) {
+                trim_and_print(window, point(pad_left + 2, estart + si), pad_size - 2, c_light_gray,
+                               _color_error, "%s", *heading);
+                continue;
+            }
             nc_color co;
             nc_color hk_co;
             if (ei == selected) {
@@ -831,10 +813,11 @@ void uilist::show(ui_adaptor& ui) {
                 // cells less to be used.
                 const auto entry = utf8_wrapper(
                     ei == selected ? remove_color_tags(entries[ei].txt) : entries[ei].txt);
-                const auto available = pad_size - 4;
+                const int indent = groups.empty() ? 0 : 2;
+                const auto available = std::max(0, pad_size - 4 - indent);
                 const auto column_width = std::min(max_column_len, std::max(0, available / 2 - 1));
                 const auto primary_width = available - (column_width > 0 ? column_width + 1 : 0);
-                trim_and_print(window, point(pad_left + 4, estart + si), primary_width, co,
+                trim_and_print(window, point(pad_left + 4 + indent, estart + si), primary_width, co,
                                _color_error, "%s", entry.c_str());
 
                 if (column_width > 0 && !entries[ei].ctxt.empty()) {
@@ -913,7 +896,11 @@ void uilist::show(ui_adaptor& ui) {
             mvwprintz(window, point(4, w_height - 1), text_color, filter);
         }
     }
-    apply_scrollbar();
+    if (!groups.empty() && rendered_count == 0) {
+        trim_and_print(window, point(pad_left + 2, estart), pad_size - 2, c_light_gray,
+                       _color_error, "%s", _("No entries match."));
+    }
+    apply_scrollbar(rendered_count);
 
     wnoutrefresh(window);
     if (callback != nullptr) { callback->refresh(this); }
@@ -925,6 +912,20 @@ void uilist::show(ui_adaptor& ui) {
 }
 
 int uilist::scroll_amount_from_action(const std::string& action) {
+    if (!groups.empty() && (action == "PAGE_UP" || action == "PAGE_DOWN") && !fentries.empty()) {
+        rebuild_rendered_rows();
+        const auto current =
+            std::ranges::find(rendered_rows, selected, &std::pair<int, const std::string*>::first);
+        const int direction = action == "PAGE_UP" ? -1 : 1;
+        const int last = static_cast<int>(rendered_rows.size()) - 1;
+        int row = std::clamp(
+            static_cast<int>(current - rendered_rows.begin()) + direction * std::max(1, vmax - 1),
+            0, last);
+        while (row > 0 && rendered_rows[row].second && direction < 0) { --row; }
+        while (rendered_rows[row].second) { ++row; }
+        const auto entry = std::ranges::find(fentries, rendered_rows[row].first);
+        return static_cast<int>(entry - fentries.begin()) - fselected;
+    }
     if (action == "UP") {
         return -1;
     } else if (action == "PAGE_UP") {
@@ -1060,8 +1061,6 @@ void uilist::query(bool loop, int timeout) {
             }
         } else if (filtering && ret_act == "FILTER") {
             inputfilter();
-        } else if (categories.size() > 1 && (ret_act == "LEFT" || ret_act == "RIGHT")) {
-            cycle_category(ret_act == "RIGHT");
         } else if (ret_act == "ANY_INPUT" && iter != keymap.end()) {
             // only handle "ANY_INPUT" since "HELP_KEYBINDINGS" is already
             // handled by the input context and the caller might want to handle
