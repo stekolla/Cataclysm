@@ -743,6 +743,10 @@ auto pick_up_from_items(
             trim_and_print(w_item_info, point(4, 0), pickupW - 8,
                            selected_item.color_in_inventory(), selected_item.display_name());
             wprintw(w_item_info, " >");
+            trim_and_print(
+                w_item_info, point(2, getmaxy(w_item_info) - 1), pickupW - 4, c_light_gray,
+                _("%1$s / %2$s to scroll"), ctxt.get_desc("SCROLL_UP", 1),
+                ctxt.get_desc("SCROLL_DOWN", 1));
             wnoutrefresh(w_item_info);
 
             const std::string pickup_chars = ctxt.get_available_single_char_hotkeys(

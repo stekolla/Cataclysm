@@ -593,8 +593,8 @@ static input_context make_crafting_context(bool highlight_unread_recipes) {
     ctxt.register_action("CONFIRM");
     ctxt.register_action("SCROLL_RECIPE_INFO_UP");
     ctxt.register_action("SCROLL_RECIPE_INFO_DOWN");
-    ctxt.register_action("PAGE_UP", to_translation("Fast scroll up"));
-    ctxt.register_action("PAGE_DOWN", to_translation("Fast scroll down"));
+    ctxt.register_action("PAGE_UP", to_translation("Page recipe information up"));
+    ctxt.register_action("PAGE_DOWN", to_translation("Page recipe information down"));
     ctxt.register_action("PREV_TAB");
     ctxt.register_action("NEXT_TAB");
     ctxt.register_action("FILTER");
@@ -757,6 +757,8 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
         add_action_desc("CYCLE_BATCH", pgettext("crafting gui", "Batch"));
         add_action_desc("COMPARE", pgettext("crafting gui", "Compare"));
         add_action_desc("TOGGLE_UNAVAILABLE", pgettext("crafting gui", "Show unavailable"));
+        add_action_desc("SCROLL_RECIPE_INFO_UP", pgettext("crafting gui", "Info up"));
+        add_action_desc("SCROLL_RECIPE_INFO_DOWN", pgettext("crafting gui", "Info down"));
         add_action_desc("HELP_KEYBINDINGS", pgettext("crafting gui", "Keybindings"));
         keybinding_x = isWide ? 5 : 2;
         keybinding_tips = foldstring(
@@ -1399,7 +1401,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
         }
 
         ui_manager::redraw();
-        const int scroll_recipe_info_lines = catacurses::getmaxy(w_iteminfo) - 4;
+        const int item_info_page = std::max(1, dataLines - 4);
         const std::string action = ctxt.handle_input();
         if (action == "SCROLL_RECIPE_INFO_UP") {
             recipe_info_scroll -= dataLines;
@@ -1408,11 +1410,11 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             recipe_info_scroll += dataLines;
             item_info_scroll += dataLines;
         } else if (action == "PAGE_UP") {
-            recipe_info_scroll -= scroll_recipe_info_lines;
-            item_info_scroll -= scroll_recipe_info_lines;
+            recipe_info_scroll -= std::max(1, dataLines - 1);
+            item_info_scroll -= item_info_page;
         } else if (action == "PAGE_DOWN") {
-            recipe_info_scroll += scroll_recipe_info_lines;
-            item_info_scroll += scroll_recipe_info_lines;
+            recipe_info_scroll += std::max(1, dataLines - 1);
+            item_info_scroll += item_info_page;
         } else if (action == "LEFT") {
             if (batch || !filterstring.empty()) { continue; }
             std::string start = subtab.cur();

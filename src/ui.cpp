@@ -21,6 +21,7 @@
 #include <cstdlib>
 #include <iterator>
 #include <memory>
+#include <ranges>
 
 #if defined(__ANDROID__)
 #    include "options.h"
@@ -235,10 +236,6 @@ input_context uilist::create_filter_input_context() const {
     ctxt.register_action("ANY_INPUT");
     // uilist actions
     ctxt.register_updown();
-    ctxt.register_action("PAGE_UP", to_translation("Fast scroll up"));
-    ctxt.register_action("PAGE_DOWN", to_translation("Fast scroll down"));
-    ctxt.register_action("HOME", to_translation("Go to first entry"));
-    ctxt.register_action("END", to_translation("Go to last entry"));
     ctxt.register_action("SCROLL_UP");
     ctxt.register_action("SCROLL_DOWN");
     return ctxt;
@@ -961,6 +958,20 @@ void uilist::query(bool loop, int timeout) {
 
         if (scrollby(scroll_amount_from_action(ret_act))) {
             /* nothing */
+        } else if (ret_act == "HOME" || ret_act == "END") {
+            const auto select_edge = [&](auto&& list) {
+                const auto edge = std::ranges::find_if(list, [&](int entry) {
+                    return hilight_disabled || entries[entry].enabled;
+                });
+                if (edge != list.end() && set_selected(*edge) && callback != nullptr) {
+                    callback->select(this);
+                }
+            };
+            if (ret_act == "HOME") {
+                select_edge(fentries);
+            } else {
+                select_edge(fentries | std::views::reverse);
+            }
         } else if (filtering && ret_act == "FILTER") {
             inputfilter();
         } else if (categories.size() > 1 && (ret_act == "LEFT" || ret_act == "RIGHT")) {

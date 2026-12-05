@@ -283,9 +283,16 @@ auto settings_list::run() -> bool {
     const auto has_descriptions = std::ranges::any_of(rows_, [](const row& entry) {
         return static_cast<bool>(entry.description);
     });
+    const auto description_action = [&](const char* legacy, const char* standard) {
+        bool local = false;
+        inp_mngr.get_input_for_action(legacy, category_, &local);
+        return local ? legacy : standard;
+    };
+    const auto* description_up = description_action("SCROLL_UP", "SETTINGS_DESCRIPTION_UP");
+    const auto* description_down = description_action("SCROLL_DOWN", "SETTINGS_DESCRIPTION_DOWN");
     if (has_descriptions) {
-        context.register_action("SCROLL_UP", to_translation("Scroll description up"));
-        context.register_action("SCROLL_DOWN", to_translation("Scroll description down"));
+        context.register_action(description_up, to_translation("Scroll description up"));
+        context.register_action(description_down, to_translation("Scroll description down"));
     }
     const auto hints = [&](const row* entry, bool overflow, bool measure, bool expanded) {
         auto result = std::vector<action_hint>{{"QUIT", to_translation("Back")}};
@@ -306,8 +313,8 @@ auto settings_list::run() -> bool {
             }
         }
         if (overflow) {
-            result.push_back({"SCROLL_UP", to_translation("Description up")});
-            result.push_back({"SCROLL_DOWN", to_translation("Description down")});
+            result.push_back({description_up, to_translation("Description up")});
+            result.push_back({description_down, to_translation("Description down")});
         }
         for (const auto& binding : shortcuts_) {
             if (measure || shortcut_available(binding)) { result.push_back(binding.hint); }
@@ -485,9 +492,9 @@ auto settings_list::run() -> bool {
         if (const auto error = handle_action(id, edit)) { popup("%s", *error); }
         if (selected_ != previous) {
             desc_offset = 0;
-        } else if (id == "SCROLL_UP" || id == "SCROLL_DOWN") {
+        } else if (id == description_up || id == description_down) {
             desc_offset =
-                std::clamp(desc_offset + (id == "SCROLL_UP" ? -1 : 1), 0, desc_max_offset);
+                std::clamp(desc_offset + (id == description_up ? -1 : 1), 0, desc_max_offset);
         }
         if (id == "HELP_KEYBINDINGS") { ui.mark_resize(); }
         ui.invalidate_ui();

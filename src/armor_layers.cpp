@@ -546,7 +546,7 @@ void show_armor_layers_ui(Character& who) {
                   "Press [<color_yellow>%s</color>] for help.  "
                   "Press [<color_yellow>%s</color>] to change keybindings."),
                 ctxt.get_desc("TOGGLE_CLOTH"), ctxt.get_desc("CHANGE_SIDE"),
-                ctxt.get_desc("USAGE_HELP"), ctxt.get_desc("HELP_KEYBINDINGS")));
+                ctxt.get_desc("USAGE_HELP", 1), ctxt.get_desc("HELP_KEYBINDINGS", 1)));
 
         if (leftListLines > leftListSize) {
             leftListOffset = 0;

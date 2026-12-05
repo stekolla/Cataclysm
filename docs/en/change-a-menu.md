@@ -11,9 +11,9 @@ Start with the [UI component inventory](ui-components.md) when choosing an imple
 
 ## Interaction requirements
 
-- Every gameplay action, menu, prompt, and navigation operation must be fully usable with the
-  keyboard alone. No mouse interaction may be required to discover, access, execute, confirm,
-  cancel, or leave an operation.
+- Every supported UI operation must have an accessible default binding on a compact laptop
+  keyboard. Extended navigation keys, function keys, numeric keypad keys, and mouse input may
+  provide optional shortcuts but must not be required.
 - Make ordinary navigation sufficient to operate a screen. Preserve contextual hotkeys and direct
   selection; do not force players to navigate through a menu when a shortcut is available.
 - Use the existing interface most similar to the feature as the implementation model. Do not invent
@@ -29,18 +29,26 @@ Use the appropriate existing input context and action bindings. The keys in this
 bindings or conventions, not hardcoded requirements. Register only actions that make sense for the
 screen.
 
-| Operation                                    | Default key         | Action ID                                 |
-| -------------------------------------------- | ------------------- | ----------------------------------------- |
-| Move to previous or next row                 | Up / Down           | `UP` / `DOWN`                             |
-| Move horizontally or change a selected value | Left / Right        | `LEFT` / `RIGHT`                          |
-| Confirm or activate                          | Enter               | `CONFIRM`                                 |
-| Cancel, close, or return                     | Escape              | `QUIT`                                    |
-| Next / previous tab or panel                 | Tab / Shift+Tab     | `NEXT_TAB` / `PREV_TAB`                   |
-| Page through a list                          | Page Up / Page Down | `PAGE_UP` / `PAGE_DOWN`                   |
-| First / last list entry, where supported     | Home / End          | `HOME` / `END`                            |
-| Filter a list, where supported               | `/`                 | `FILTER`                                  |
-| Display keybinding help                      | `?`                 | `HELP_KEYBINDINGS`                        |
-| Direct selection or contextual command       | Contextual hotkey   | Existing menu hotkey or contextual action |
+Use a conventional US compact laptop keyboard as the baseline: letters, numbers, punctuation,
+arrows, Enter, Escape, Tab, Shift+Tab, Backspace, Space, and ordinary Shift-modified characters.
+Prefer an unmodified key when it won't conflict. Page Up, Page Down, Home, End, Insert, forward
+Delete, F1–F12, and the number pad are optional. Don't assume an OS-specific or Fn shortcut
+will deliver the intended key to the browser or SDL.
+
+| Operation                                    | Default key               | Action ID                                 |
+| -------------------------------------------- | ------------------------- | ----------------------------------------- |
+| Move to previous or next row                 | Up / Down                 | `UP` / `DOWN`                             |
+| Move horizontally or change a selected value | Left / Right              | `LEFT` / `RIGHT`                          |
+| Confirm or activate                          | Enter                     | `CONFIRM`                                 |
+| Cancel, close, or return                     | Escape                    | `QUIT`                                    |
+| Next / previous tab or panel                 | Tab / Shift+Tab           | `NEXT_TAB` / `PREV_TAB`                   |
+| Scroll standalone text                       | Up / Down                 | `UP` / `DOWN`                             |
+| Scroll a separate detail panel               | `[` / `]`                 | Context-specific scroll actions           |
+| Page through a list                          | `<` / `>` where available | `PAGE_UP` / `PAGE_DOWN`                   |
+| First / last list entry, where supported     | `{` / `}` where available | `HOME` / `END`                            |
+| Filter a list, where supported               | `/`                       | `FILTER`                                  |
+| Display keybinding help                      | `?`                       | `HELP_KEYBINDINGS`                        |
+| Direct selection or contextual command       | Contextual hotkey         | Existing menu hotkey or contextual action |
 
 ### Directional navigation
 
@@ -53,6 +61,11 @@ screen.
   mandatory way to navigate ordinary rows. Preserve established screen-specific panel bindings.
 - Use existing scrolling and paging behavior. Keep the selected entry visible as the list moves.
   Blank lines, static labels, and separators must not receive selection.
+- Page Up and Page Down can remain accelerated alternatives. For long lists that support
+  paging or jumping to either endpoint, provide compact equivalents as well as ordinary Up and
+  Down. Resolve conflicts in the affected context, not by reserving punctuation globally.
+- Brackets scroll secondary information without moving the selection. If brackets already
+  perform an important contextual action, keep that action and choose a local alternative.
 
 ### Confirmation and cancellation
 
@@ -101,6 +114,10 @@ are not appropriate for every context. For example, `UILIST` overrides `QUIT` to
 letters remain available for direct selection. A text editor must allow ordinary characters to be
 entered without triggering unrelated screen actions.
 
+Saved binding entries replace the corresponding defaults rather than merging with them. Don't
+reset a profile to pick up a new binding: use keybinding help to add the shortcut if a saved
+entry masks it. A context-specific binding takes precedence over a global one.
+
 ### Input handling
 
 Prefer `input_context`, existing action IDs, `handle_input()`, and the bindings in
@@ -111,7 +128,9 @@ Use the [shared action hints](ui-components.md#presentation-primitives) for a de
 area. In other layouts, use `get_desc()` and existing keybinding formatting helpers rather than
 hardcoding labels that become inaccurate after rebinding. Use the existing menu hotkey facilities
 for direct selection. Preserve existing specialized input loops when migration would be unrelated
-to the task.
+to the task. Put the compact default first for hints that show one binding, keep optional
+alternatives in keybinding help, and verify that long labels can wrap without hiding essential
+commands.
 
 ## UI element interaction standards
 
@@ -184,9 +203,10 @@ Use `string_input_popup` or the existing text editor appropriate to the amount a
 Open the editor explicitly rather than interpreting ordinary navigation keys as text on the
 surrounding screen.
 
-Inside a text editor, Left and Right move the caret, Backspace removes the previous character,
-Delete removes the next character, and Home and End move to the appropriate text boundaries where
-supported. Preserve standard paste and existing editing shortcuts where supported.
+Inside a text editor, Left and Right move the caret and Backspace removes the previous character.
+Use text-editing actions for forward delete and line boundaries: `Ctrl+D`, `Ctrl+A`, and `Ctrl+E`
+supplement Delete, Home, and End. Don't reserve letters or punctuation for navigation in an
+active editor or filter. Preserve standard paste and existing editing shortcuts where supported.
 
 For ordinary single-line input, Enter accepts the value and Escape cancels the edit. A multiline
 editor may use Enter for a newline and its existing separate confirmation binding. Do not override

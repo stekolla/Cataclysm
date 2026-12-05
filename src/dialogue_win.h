@@ -17,6 +17,7 @@ struct talk_data {
 };
 
 class ui_adaptor;
+class input_context;
 
 class dialogue_window {
 public:
@@ -25,9 +26,11 @@ public:
     void print_header(const std::string& name);
 
     void clear_window_texts();
-    std::optional<size_t> handle_scrolling(int ch);
+    std::optional<size_t> page_responses(bool forward);
+    void scroll_history(int direction);
     void display_responses(
-        const std::vector<talk_data>& responses, size_t selected_response, bool back_available);
+        const std::vector<talk_data>& responses, size_t selected_response, bool back_available,
+        const input_context& context);
     void refresh_response_display();
     const std::vector<std::string>& messages() const { return history; }
     /** Adds message to history. It must be already translated. */
@@ -56,7 +59,9 @@ private:
     size_t prev_page_start = 0;
 
     // Prints history. Automatically highlighting last message.
-    void print_history();
+    void print_history(const input_context& context);
+    int history_offset = 0;
+    int history_limit() const;
 
     /**
      * Folds given message to current window width and adds it to drawing cache.

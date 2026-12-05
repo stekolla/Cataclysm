@@ -24,6 +24,27 @@ exercise the real controls and inspect screenshots at different canvas sizes. Es
 out of the current screen; the gallery remembers which demonstration you opened. Reopening
 it starts the demonstration with fresh sample values.
 
+### Compact-keyboard acceptance
+
+Use the existing demonstrations with a fresh harness profile on a conventional US layout. Don't
+use a mouse, Page Up/Down, Home/End, function keys, Insert, forward Delete, or the number pad for
+the compact pass.
+
+| Demonstration                              | Verify                                                                                    |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Long selection menu                        | Arrow through rows, page in both directions, and jump to both ends.                       |
+| Searchable selection menu                  | Open, edit, and clear the filter; confirm selection and verify entry hotkeys still work.  |
+| Categorized selection menu                 | Switch categories and select without using an entry hotkey.                               |
+| All settings controls / Long settings list | Navigate, edit each control type, and scroll a long description without moving selection. |
+| Grouped settings                           | Expand and collapse a group; enter and leave a nested editor.                             |
+| Modal dialogs                              | Confirm and cancel; verify focus returns to the caller.                                   |
+| Single-line and multiline editors          | Type punctuation, move the caret, delete, confirm, and cancel.                            |
+| Scrollable text                            | Scroll with arrows and exercise the compact page shortcuts.                               |
+
+Verify that hints show the configured bindings, including after rebinding. Test extended
+alternatives separately. The [browser testing workflow](../../.agents/skills/browser-testing/SKILL.md)
+also covers gameplay interfaces and reporting unverified cases.
+
 When introducing or materially changing a reusable UI component, add or update an appropriate
 gallery demonstration so its appearance and interaction behavior can be evaluated independently
 of gameplay. Individual gameplay screens do not need their own demonstration. Add a function
@@ -33,9 +54,6 @@ document how to reproduce them rather than working around them in the gallery.
 
 ### Known component limitations
 
-- In **Long selection menu**, press Page Down and then Home or End. Home and End are bound and
-  shown in the hints, but neither moves the selection to the first or last row. Page Up and
-  Page Down do move the selection and keep it visible.
 - In **Selection menu with secondary columns**, page to a long replacement-components label.
   Its ellipsis can extend past the quantity. The primary label should truncate before the
   secondary column starts.
@@ -48,6 +66,9 @@ document how to reproduce them rather than working around them in the gallery.
   Enter and direct hotkeys do not activate them, but the highlight makes them look selectable.
 - At the minimum canvas size, open **Modal dialogs > Long message**. The last line is legible
   but draws over the bottom border instead of staying inside the frame.
+
+Outside the gallery, some legacy debug pickers with custom input contexts still have extended-only fast paging,
+although their rows remain reachable with ordinary navigation.
 
 ## Foundational infrastructure
 
@@ -106,10 +127,12 @@ an editable value, and a submission callback that returns validation errors. The
 does not interpret the caller's numeric format or bounds.
 
 Use a description callback for text that changes with the selection or value. Long descriptions
-scroll separately from the rows. Bind `SCROLL_UP` and `SCROLL_DOWN` in the screen's input context
-for keyboard access (use `[` and `]` unless they conflict). Bind `HOME` and `END` locally as well;
-they have no global defaults. Use a contextual command for shortcuts that should preserve the
-selection, and confirm consequential changes in the caller.
+scroll separately from the rows. The component registers `SETTINGS_DESCRIPTION_UP` and
+`SETTINGS_DESCRIPTION_DOWN` (`[` and `]`) when descriptions exist. Existing local `SCROLL_UP`
+and `SCROLL_DOWN` bindings take precedence for compatibility. Override the description actions
+locally only where they conflict. Give long settings lists local compact paging and endpoint
+bindings after checking their contextual commands. Use a contextual command for shortcuts that
+should preserve the selection, and confirm consequential changes in the caller.
 
 See [primary world setup](../../src/worldfactory.cpp) and
 [advanced world settings](../../src/options.cpp) for draft editing without registration or
@@ -122,6 +145,13 @@ commands. Hints wrap independently and use the menu's existing input context. Th
 register actions or change how actions dispatch. Pass an availability predicate if a shortcut
 only applies to some choices. `footer_text` remains available for legacy fixed descriptions;
 it replaces entry descriptions, not the action-hint region.
+
+The standard `UILIST` context uses Up and Down for rows, `/` for the filter, `<` and `>` for
+paging, and `{` and `}` for first and last. Categorized lists can use Left and Right to switch
+categories independently of paging. Custom contexts should audit their own actions and direct
+entry hotkeys before adopting these shortcuts. Don't use printable paging shortcuts while
+typing in the filter. Inventory selectors use `-` and `~` for endpoints because braces can be
+inventory letters; advanced inventory uses brackets for paging because `<` and `>` select levels.
 
 [Continue Game](../../src/main_menu.cpp) shows contextual commands only on save entries.
 [Map notes](../../src/overmap/overmap_ui.cpp) combines searchable entries, a secondary column,

@@ -79,7 +79,6 @@ void basic_selection() {
 void long_selection() {
     uilist menu;
     menu.title = _("Long selection menu");
-    menu.input_category = gallery_context;
     menu.filtering = false;
     for (int i = 0; i < 100; ++i) { menu.addentry(i, true, 0, _("Sample entry %03d"), i + 1); }
     menu.set_action_hints(
@@ -486,6 +485,8 @@ void scrolling_text() {
         const auto lines = format_action_hints(
             context,
             {{"QUIT", to_translation("Back")},
+             {"UP", to_translation("Scroll up")},
+             {"DOWN", to_translation("Scroll down")},
              {"PAGE_UP", to_translation("Page up")},
              {"PAGE_DOWN", to_translation("Page down")}},
             getmaxx(frame) - 4);

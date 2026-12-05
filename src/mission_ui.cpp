@@ -197,8 +197,8 @@ auto game::list_missions() -> void {
             if (max_details_offset > 0) {
                 trim_and_print(
                     w_missions, point(divider + 1, height - 2), details_width, c_light_gray,
-                    _("%1$s / %2$s to scroll"), ctxt.get_desc("PAGE_UP"),
-                    ctxt.get_desc("PAGE_DOWN"));
+                    _("%1$s / %2$s to scroll"), ctxt.get_desc("PAGE_UP", 1),
+                    ctxt.get_desc("PAGE_DOWN", 1));
             }
         } else {
             static const std::map<tab_mode, std::string> nope =

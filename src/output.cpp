@@ -976,10 +976,10 @@ input_event draw_item_info(
     ui.mark_resize();
     ui.on_redraw([&](const ui_adaptor&) { redraw(); });
 
-    input_context ctxt;
+    input_context ctxt("ITEM_INFO");
     if (data.handle_scrolling) {
-        ctxt.register_action("PAGE_UP");
-        ctxt.register_action("PAGE_DOWN");
+        ctxt.register_action("PAGE_UP", to_translation("Scroll item information up"));
+        ctxt.register_action("PAGE_DOWN", to_translation("Scroll item information down"));
     }
     ctxt.register_action("CONFIRM");
     ctxt.register_action("QUIT");

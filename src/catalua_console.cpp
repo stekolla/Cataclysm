@@ -8,6 +8,7 @@
 #include "output.h"
 #include "string_editor_window.h"
 #include "string_utils.h"
+#include "ui/action_hints.h"
 #include "ui_manager.h"
 #include "uistate.h"
 
@@ -210,15 +211,19 @@ void show_lua_console_impl() {
             mvwprintz(w_console, point(1, separator_y - 1), c_light_gray,
                       _("Press Enter to add new line"));
         } else {
-            mvwprintz(w_console, point(1, separator_y - 3), c_light_gray,
-                      _("Press Enter to enter/edit command, Esc to quit"));
-            mvwprintz(w_console, point(1, separator_y - 2), c_light_gray,
-                      _("Press Up/Down arrows to select from history"));
-            mvwprintz(
-                w_console, point(1, separator_y - 1), c_light_gray,
-                string_format(
-                    _("Press PgUp/PgDn/Home/End to scroll output window, %s to toggle expanded input view"),
-                    ctxt.get_desc("TOGGLE_EXPANDED")));
+            const auto hints = format_action_hints(
+                ctxt,
+                {{"EDIT", to_translation("Edit command")},
+                 {"QUIT", to_translation("Back")},
+                 {"TOGGLE_EXPANDED", to_translation("Expand/shrink input")},
+                 {"SCROLL_UP", to_translation("Older output")},
+                 {"SCROLL_DOWN", to_translation("Newer output")},
+                 {"SCROLL_TOP", to_translation("Oldest")},
+                 {"SCROLL_BOTTOM", to_translation("Newest")},
+                 {"HISTORY_UP", to_translation("Previous command")},
+                 {"HISTORY_DOWN", to_translation("Next command")}},
+                win_size.x - 2);
+            draw_action_hints(w_console, point(1, separator_y - 3), hints, 3);
         }
 
         scrollbar()

@@ -118,6 +118,10 @@ void string_input_popup::create_context() {
     ctxt->register_action("HELP_KEYBINDINGS");
     ctxt->register_action("PAGE_UP");
     ctxt->register_action("PAGE_DOWN");
+    if (!_description.empty()) {
+        ctxt->register_action("TEXT.PAGE_UP", to_translation("Page prompt description up"));
+        ctxt->register_action("TEXT.PAGE_DOWN", to_translation("Page prompt description down"));
+    }
     ctxt->register_action("SCROLL_UP");
     ctxt->register_action("SCROLL_DOWN");
     ctxt->register_action("NUMPAD_6");
@@ -460,9 +464,9 @@ const std::string& string_input_popup::query_string(
             if (desc_view_ptr) { desc_view_ptr->scroll_up(); }
         } else if (action == "SCROLL_DOWN") {
             if (desc_view_ptr) { desc_view_ptr->scroll_down(); }
-        } else if (action == "PAGE_UP") {
+        } else if (action == "PAGE_UP" || action == "TEXT.PAGE_UP") {
             if (desc_view_ptr) { desc_view_ptr->page_up(); }
-        } else if (action == "PAGE_DOWN") {
+        } else if (action == "PAGE_DOWN" || action == "TEXT.PAGE_DOWN") {
             if (desc_view_ptr) { desc_view_ptr->page_down(); }
         } else if (action == "TEXT.PASTE" || action == "TEXT.INPUT_FROM_FILE"
                    || (action == "ANY_INPUT" && !ev.text.empty())) {

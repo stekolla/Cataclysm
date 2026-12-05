@@ -1,6 +1,318 @@
 [
   {
     "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "MISSIONS",
+    "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "MISSIONS",
+    "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "CRAFTING",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "CRAFTING",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "INVENTORY",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "INVENTORY",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "INVENTORY",
+    "bindings": [ { "input_method": "keyboard", "key": "-" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "INVENTORY",
+    "bindings": [ { "input_method": "keyboard", "key": "~" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "DIALOGUE_CHOOSE_RESPONSE",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "DIALOGUE_CHOOSE_RESPONSE",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SCROLL_UP",
+    "category": "DIALOGUE_CHOOSE_RESPONSE",
+    "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "mouse", "key": "SCROLL_UP" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SCROLL_DOWN",
+    "category": "DIALOGUE_CHOOSE_RESPONSE",
+    "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "mouse", "key": "SCROLL_DOWN" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "PERKS",
+    "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "PERKS",
+    "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "CONSTRUCTION",
+    "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "CONSTRUCTION",
+    "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "LIST_ITEMS",
+    "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "LIST_ITEMS",
+    "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "MARTIAL_ARTS",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "MARTIAL_ARTS",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "INVENTORY_ITEM",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "INVENTORY_ITEM",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "ITEM_INFO",
+    "bindings": [ { "input_method": "keyboard", "key": "UP" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "ITEM_INFO",
+    "bindings": [ { "input_method": "keyboard", "key": "DOWN" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "HELP_KEYBINDINGS",
+    "bindings": [ { "input_method": "keyboard", "key": "CTRL+B" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "HELP_KEYBINDINGS",
+    "bindings": [ { "input_method": "keyboard", "key": "CTRL+G" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "SCROLLABLE_TEXT",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "SCROLLABLE_TEXT",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "SCORES",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "SCORES",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SETTINGS_DESCRIPTION_UP",
+    "name": "Scroll description up",
+    "bindings": [ { "input_method": "keyboard", "key": "[" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SETTINGS_DESCRIPTION_DOWN",
+    "name": "Scroll description down",
+    "bindings": [ { "input_method": "keyboard", "key": "]" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "UILIST",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "UILIST",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "CONTINUE_SAVES",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "CONTINUE_SAVES",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "OVERMAP_NOTES",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "OVERMAP_NOTES",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "SPELL_SELECT",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "SPELL_SELECT",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "ITEM_ACTIONS",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "ITEM_ACTIONS",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "MELEE_STYLE_PICKER",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "MELEE_STYLE_PICKER",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "UILIST",
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "UILIST",
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "UI_COMPONENT_GALLERY",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "UI_COMPONENT_GALLERY",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "WORLD_SETUP",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "WORLD_SETUP",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "ADVANCED_WORLD_SETTINGS",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "ADVANCED_WORLD_SETTINGS",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "SCROLL_UP",
     "category": "UILIST",
     "name": "Scroll up",
@@ -72,28 +384,14 @@
     "id": "HOME",
     "category": "UI_COMPONENT_GALLERY",
     "name": "Go to first entry",
-    "bindings": [ { "input_method": "keyboard", "key": "HOME" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
   },
   {
     "type": "keybinding",
     "id": "END",
     "category": "UI_COMPONENT_GALLERY",
     "name": "Go to last entry",
-    "bindings": [ { "input_method": "keyboard", "key": "END" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "SCROLL_UP",
-    "category": "UI_COMPONENT_GALLERY",
-    "name": "Scroll description up",
-    "bindings": [ { "input_method": "keyboard", "key": "[" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "SCROLL_DOWN",
-    "category": "UI_COMPONENT_GALLERY",
-    "name": "Scroll description down",
-    "bindings": [ { "input_method": "keyboard", "key": "]" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
   },
   {
     "type": "keybinding",
@@ -163,7 +461,7 @@
     "id": "SHOW_DESCRIPTION",
     "category": "MELEE_STYLE_PICKER",
     "name": "Show description of melee style",
-    "bindings": [ { "input_method": "keyboard", "key": "F1" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "=" }, { "input_method": "keyboard", "key": "F1" } ]
   },
   {
     "type": "keybinding",
@@ -335,14 +633,14 @@
     "id": "SCROLL_UP",
     "category": "PICKUP",
     "name": "Scroll item info up",
-    "bindings": [ { "input_method": "keyboard", "key": "PPAGE" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]
   },
   {
     "type": "keybinding",
     "id": "SCROLL_DOWN",
     "category": "PICKUP",
     "name": "Scroll item info down",
-    "bindings": [ { "input_method": "keyboard", "key": "NPAGE" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "NPAGE" } ]
   },
   {
     "type": "keybinding",
@@ -586,7 +884,7 @@
     "id": "USAGE_HELP",
     "category": "SORT_ARMOR",
     "name": "Display Usage Help",
-    "bindings": [ { "input_method": "keyboard", "key": "F1" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "=" }, { "input_method": "keyboard", "key": "F1" } ]
   },
   {
     "type": "keybinding",
@@ -920,14 +1218,14 @@
     "id": "HOME",
     "category": "WORLD_SETUP",
     "name": "Go to first entry",
-    "bindings": [ { "input_method": "keyboard", "key": "HOME" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
   },
   {
     "type": "keybinding",
     "id": "END",
     "category": "WORLD_SETUP",
     "name": "Go to last entry",
-    "bindings": [ { "input_method": "keyboard", "key": "END" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
   },
   {
     "type": "keybinding",
@@ -976,14 +1274,14 @@
     "id": "HOME",
     "category": "ADVANCED_WORLD_SETTINGS",
     "name": "Go to first entry",
-    "bindings": [ { "input_method": "keyboard", "key": "HOME" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
   },
   {
     "type": "keybinding",
     "id": "END",
     "category": "ADVANCED_WORLD_SETTINGS",
     "name": "Go to last entry",
-    "bindings": [ { "input_method": "keyboard", "key": "END" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
   },
   {
     "type": "keybinding",
@@ -1458,14 +1756,14 @@
     "id": "SCROLL_UP",
     "category": "NEW_CHAR_SKILLS",
     "name": "Scroll description up",
-    "bindings": [ { "input_method": "keyboard", "key": "PPAGE" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]
   },
   {
     "type": "keybinding",
     "id": "SCROLL_DOWN",
     "category": "NEW_CHAR_SKILLS",
     "name": "Scroll description down",
-    "bindings": [ { "input_method": "keyboard", "key": "NPAGE" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "NPAGE" } ]
   },
   {
     "type": "keybinding",
@@ -2448,7 +2746,7 @@
     "name": "Debug Menu",
     "category": "DEFAULTMODE",
     "id": "debug",
-    "bindings": [ { "input_method": "keyboard", "key": "F12" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "CTRL+G" }, { "input_method": "keyboard", "key": "F12" } ]
   },
   {
     "type": "keybinding",
@@ -3022,14 +3320,14 @@
     "id": "PAGE_DOWN",
     "category": "ADVANCED_INVENTORY",
     "name": "Page down",
-    "bindings": [ { "input_method": "keyboard", "key": "NPAGE" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "NPAGE" } ]
   },
   {
     "type": "keybinding",
     "id": "PAGE_UP",
     "category": "ADVANCED_INVENTORY",
     "name": "Page up",
-    "bindings": [ { "input_method": "keyboard", "key": "PPAGE" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]
   },
   {
     "type": "keybinding",
@@ -3841,8 +4139,8 @@
     "type": "keybinding",
     "name": "Reload Lua Code",
     "category": "LUA_CONSOLE",
-    "id": "RELOAD",
-    "bindings": [ { "input_method": "keyboard", "key": "F4" } ]
+    "id": "LUA_RELOAD",
+    "bindings": [ { "input_method": "keyboard", "key": "r" }, { "input_method": "keyboard", "key": "F4" } ]
   },
   {
     "type": "keybinding",
@@ -3863,28 +4161,28 @@
     "id": "SCROLL_UP",
     "name": "Scroll up",
     "category": "LUA_CONSOLE",
-    "bindings": [ { "input_method": "keyboard", "key": "PPAGE" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]
   },
   {
     "type": "keybinding",
     "id": "SCROLL_DOWN",
     "name": "Scroll down",
     "category": "LUA_CONSOLE",
-    "bindings": [ { "input_method": "keyboard", "key": "NPAGE" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "NPAGE" } ]
   },
   {
     "type": "keybinding",
     "id": "SCROLL_TOP",
     "name": "Scroll to the top",
     "category": "LUA_CONSOLE",
-    "bindings": [ { "input_method": "keyboard", "key": "HOME" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
   },
   {
     "type": "keybinding",
     "id": "SCROLL_BOTTOM",
     "name": "Scroll to the bottom",
     "category": "LUA_CONSOLE",
-    "bindings": [ { "input_method": "keyboard", "key": "END" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
   },
   {
     "type": "keybinding",
@@ -3926,13 +4224,13 @@
     "type": "keybinding",
     "id": "TEXT.PAGE_UP",
     "name": "Move cursor to previous page",
-    "bindings": [ { "input_method": "keyboard", "key": "PPAGE" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "CTRL+B" }, { "input_method": "keyboard", "key": "PPAGE" } ]
   },
   {
     "type": "keybinding",
     "id": "TEXT.PAGE_DOWN",
     "name": "Move cursor to next page",
-    "bindings": [ { "input_method": "keyboard", "key": "NPAGE" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "CTRL+N" }, { "input_method": "keyboard", "key": "NPAGE" } ]
   },
   {
     "type": "keybinding",
@@ -3950,19 +4248,19 @@
     "type": "keybinding",
     "id": "TEXT.HOME",
     "name": "Move cursor to start",
-    "bindings": [ { "input_method": "keyboard", "key": "HOME" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "CTRL+A" }, { "input_method": "keyboard", "key": "HOME" } ]
   },
   {
     "type": "keybinding",
     "id": "TEXT.END",
     "name": "Move cursor to end",
-    "bindings": [ { "input_method": "keyboard", "key": "END" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "CTRL+E" }, { "input_method": "keyboard", "key": "END" } ]
   },
   {
     "type": "keybinding",
     "id": "TEXT.DELETE",
     "name": "Remove current character",
-    "bindings": [ { "input_method": "keyboard", "key": "DELETE" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "CTRL+D" }, { "input_method": "keyboard", "key": "DELETE" } ]
   },
   {
     "type": "keybinding",
@@ -3974,7 +4272,7 @@
     "type": "keybinding",
     "id": "TEXT.INPUT_FROM_FILE",
     "name": "Input text from file",
-    "bindings": [ { "input_method": "keyboard", "key": "F2" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "CTRL+O" }, { "input_method": "keyboard", "key": "F2" } ]
   },
   {
     "type": "keybinding",
@@ -3996,7 +4294,7 @@
     "name": "Display keybindings menu",
     "category": "STRING_INPUT",
     "//": "'?' is treated as text input, so a different key is used.",
-    "bindings": [ { "input_method": "keyboard", "key": "F1" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "CTRL+G" }, { "input_method": "keyboard", "key": "F1" } ]
   },
   {
     "type": "keybinding",
@@ -4013,7 +4311,7 @@
     "name": "Display keybindings menu",
     "category": "STRING_EDITOR",
     "//": "'?' is treated as text input, so a different key is used.",
-    "bindings": [ { "input_method": "keyboard", "key": "F1" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "CTRL+G" }, { "input_method": "keyboard", "key": "F1" } ]
   },
   {
     "type": "keybinding",

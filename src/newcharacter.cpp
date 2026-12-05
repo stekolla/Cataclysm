@@ -74,6 +74,7 @@
 #include "translations.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/action_hints.h"
 #include "ui_manager.h"
 #include "units_utility.h"
 #include "vehicle/veh_type.h"
@@ -213,22 +214,19 @@ void Character::pick_name(bool bUseDefault) {
 static matype_id choose_ma_style(const std::vector<matype_id>& styles, const avatar& u) {
     if (styles.size() == 1) { return styles.front(); }
 
-    input_context ctxt("MELEE_STYLE_PICKER");
-    ctxt.register_action("SHOW_DESCRIPTION");
-
     uilist menu;
     menu.allow_cancel = false;
     menu.text = string_format(
         _("Select a style.\n"
           "\n"
           "STR: <color_white>%d</color>, DEX: <color_white>%d</color>, "
-          "PER: <color_white>%d</color>, INT: <color_white>%d</color>\n"
-          "Press [<color_yellow>%s</color>] for more info.\n"),
-        u.get_str(), u.get_dex(), u.get_per(), u.get_int(), ctxt.get_desc("SHOW_DESCRIPTION"));
+          "PER: <color_white>%d</color>, INT: <color_white>%d</color>\n"),
+        u.get_str(), u.get_dex(), u.get_per(), u.get_int());
     ma_style_callback callback(0, styles);
     menu.callback = &callback;
     menu.input_category = "MELEE_STYLE_PICKER";
     menu.additional_actions.emplace_back("SHOW_DESCRIPTION", translation());
+    menu.set_action_hints({{"SHOW_DESCRIPTION", to_translation("Style information")}});
     menu.desc_enabled = true;
 
     for (auto& s : styles) {
@@ -2682,6 +2680,10 @@ tab_direction set_skills(avatar& u, points_left& points) {
         draw_scrollbar(
             w, skill_list[cur_pos].second - 1, iContentHeight - 1, display_line - 1, point(0, 5));
 
+        trim_and_print(
+            w, point(31, TERMY - 1), getmaxx(w_description), c_light_gray,
+            _("%1$s / %2$s to scroll"), ctxt.get_desc("SCROLL_UP", 1),
+            ctxt.get_desc("SCROLL_DOWN", 1));
         wnoutrefresh(w);
         wnoutrefresh(w_description);
     });
@@ -2880,6 +2882,10 @@ tab_direction set_magic(avatar& u, points_left& points) {
         draw_scrollbar(
             w, spell_list[cur_pos].second - 1, iContentHeight - 1, display_line - 1, point(0, 5));
 
+        trim_and_print(
+            w, point(TERMX / 2, TERMY - 1), getmaxx(w_description), c_light_gray,
+            _("%1$s / %2$s to scroll"), ctxt.get_desc("SCROLL_UP", 1),
+            ctxt.get_desc("SCROLL_DOWN", 1));
         wnoutrefresh(w);
         wnoutrefresh(w_description);
     });

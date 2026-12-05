@@ -5,13 +5,17 @@
 #    include "cata_utility.h"
 #    include "catch/catch.hpp"
 #    include "dialogue.h"
+#    include "dialogue_win.h"
 #    include "input.h"
 #    include "npc.h"
 #    include "options.h"
 #    include "output.h"
 #    include "state_helpers.h"
+#    include "ui_manager.h"
 
 #    include <SDL3/SDL.h>
+#    include <string>
+#    include <vector>
 
 /// Runs the real response window with SDL keyboard events and a local dialogue fixture.
 TEST_CASE("dialogue_window_handles_keyboard_input", "[npc_talk][wasm]") {
@@ -84,5 +88,36 @@ TEST_CASE("dialogue_window_handles_keyboard_input", "[npc_talk][wasm]") {
     CHECK(selected.topic.id == "TALK_DONE");
     REQUIRE(window.messages().size() == history_size + 1);
     CHECK_THAT(window.messages().back(), Catch::Contains("Selected by letter."));
+
+    const auto restore_full_width = restore_on_out_of_scope(FULL_SCREEN_WIDTH);
+    const auto restore_full_height = restore_on_out_of_scope(FULL_SCREEN_HEIGHT);
+    FULL_SCREEN_WIDTH = TERMX = 80;
+    FULL_SCREEN_HEIGHT = TERMY = 24;
+    auto long_text = std::string("Start of the response.");
+    for (auto line = 0; line < TERMY; ++line) { long_text += "\nA line of response text."; }
+    const auto responses = std::vector<talk_data>{
+        {'a', c_white, long_text},
+        {'b', c_white, long_text},
+    };
+    auto ui = ui_adaptor();
+    window.resize_dialogue(ui);
+    const auto context = input_context("DIALOGUE_CHOOSE_RESPONSE");
+    const auto draw = [&](size_t selected) {
+        window.print_header("Listener");
+        window.display_responses(responses, selected, false, context);
+    };
+
+    draw(0);
+    const auto continuation = window.page_responses(true);
+    REQUIRE(continuation.has_value());
+    CHECK(*continuation == 0);
+    draw(*continuation);
+    const auto next_response = window.page_responses(true);
+    REQUIRE(next_response.has_value());
+    REQUIRE(*next_response == 1);
+    draw(*next_response);
+    const auto previous_response = window.page_responses(false);
+    REQUIRE(previous_response.has_value());
+    CHECK(*previous_response == 0);
 }
 #endif

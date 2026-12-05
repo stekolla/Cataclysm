@@ -12,6 +12,7 @@
 #include "output.h"
 #include "string_id.h"
 #include "translations.h"
+#include "ui/action_hints.h"
 
 
 static const bionic_id bio_cqb("bio_cqb");
@@ -68,9 +69,6 @@ bool character_martial_arts::pick_style(const avatar& you) // Style selection me
     const std::vector<matype_id>& selectable_styles =
         you.has_active_bionic(bio_cqb) ? bio_cqb_styles : ma_styles;
 
-    input_context ctxt("MELEE_STYLE_PICKER");
-    ctxt.register_action("SHOW_DESCRIPTION");
-
     uilist kmenu;
     kmenu.text = string_format(
         _("Select a style.\n"
@@ -78,15 +76,14 @@ bool character_martial_arts::pick_style(const avatar& you) // Style selection me
           "STR: <color_white>%d</color>, DEX: <color_white>%d</color>, "
           "PER: <color_white>%d</color>, INT: <color_white>%d</color>\n"
           "Base empty-handed damage: %3d\n"
-          "Effective dodge rating: %4.1f\n"
-          "Press [<color_yellow>%s</color>] for more info.\n"),
+          "Effective dodge rating: %4.1f\n"),
         you.get_str(), you.get_dex(), you.get_per(), you.get_int(),
-        character_display::display_empty_handed_base_damage(you), you.get_dodge(),
-        ctxt.get_desc("SHOW_DESCRIPTION"));
+        character_display::display_empty_handed_base_damage(you), you.get_dodge());
     ma_style_callback callback(static_cast<size_t>(STYLE_OFFSET), selectable_styles);
     kmenu.callback = &callback;
     kmenu.input_category = "MELEE_STYLE_PICKER";
     kmenu.additional_actions.emplace_back("SHOW_DESCRIPTION", translation());
+    kmenu.set_action_hints({{"SHOW_DESCRIPTION", to_translation("Style information")}});
     kmenu.desc_enabled = true;
     kmenu.addentry_desc(
         KEEP_HANDS_FREE, true, 'h',

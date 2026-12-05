@@ -5,6 +5,7 @@
 #include "output.h"
 #include "point.h"
 #include "translations.h"
+#include "ui/action_hints.h"
 #include "ui_manager.h"
 
 #include <algorithm>
@@ -67,15 +68,38 @@ void dialogue_window::clear_window_texts() {
 void dialogue_window::add_to_history(const std::string& msg) {
     size_t idx = history.size();
     history.push_back(msg);
+    history_offset = 0;
     if (d_win) { cache_msg(msg, idx); }
 }
 
-void dialogue_window::print_history() {
+int dialogue_window::history_limit() const {
+    const auto visible = std::max(1, getmaxy(d_win) - header_height - 4);
+    const auto overflow = static_cast<int>(draw_cache.size()) - visible;
+    return overflow > 2 ? overflow : 0;
+}
+
+void dialogue_window::scroll_history(int direction) {
+    history_offset = std::clamp(history_offset + direction, 0, history_limit());
+}
+
+void dialogue_window::print_history(const input_context& context) {
     if (history.empty()) { return; }
-    int curline = getmaxy(d_win) - 2;
-    int curindex = draw_cache.size() - 1;
+    const auto bottom = getmaxy(d_win) - 2;
+    const auto width = dialogue_divider_x(d_win) - 1;
+    const auto limit = history_limit();
+    auto curline = bottom;
+    if (limit > 0) {
+        const auto hints = format_action_hints(
+            context,
+            {{"SCROLL_UP", to_translation("Older")}, {"SCROLL_DOWN", to_translation("Newer")}},
+            width);
+        draw_action_hints(d_win, point(1, bottom - 1), hints, 2);
+        curline -= 2;
+    }
+    history_offset = std::min(history_offset, limit);
+    int curindex = static_cast<int>(draw_cache.size()) - 1 - history_offset;
     // Highligh last two messages: indicates the most recent exchange betwen player and NPC
-    size_t first_msg_to_highlight = history.size() - 2;
+    const auto first_msg_to_highlight = history.size() > 2 ? history.size() - 2 : 0;
     // Print at line 2 and below, line 1 contains the header, line 0 the border
     while (curindex >= 0 && curline >= header_height + 1) {
         const std::pair<std::string, size_t>& msg = draw_cache[curindex];
@@ -102,34 +126,38 @@ static std::vector<page> split_to_pages(
     const std::vector<talk_data>& responses, int page_w, int page_h) {
     page this_page;
     std::vector<page> ret;
-    int fold_width = page_w - 3;
+    const int fold_width = std::max(1, page_w - 3);
     int this_h = 0;
+    const auto finish_page = [&]() {
+        ret.push_back(std::move(this_page));
+        this_page = page{};
+        this_h = 0;
+    };
     size_t response_index = 0;
     for (const talk_data& resp : responses) {
-        // Assemble single entry for printing
         const std::vector<std::string> folded = foldstring(resp.text, fold_width);
-        page_entry this_entry;
-        this_entry.col = resp.col;
-        this_entry.response_index = response_index;
-        response_index++;
-        if (!folded.empty()) {
-            this_entry.lines.push_back(string_format("%s", folded[0]));
-            this_entry.letter = resp.letter;
-            for (size_t i = 1; i < folded.size(); i++) {
-                this_entry.lines.push_back(string_format("   %s", folded[i]));
+        const auto line_count = static_cast<int>(folded.size());
+        if (!this_page.entries.empty() && line_count > page_h - this_h) { finish_page(); }
+        auto start = 0;
+        do {
+            const auto end = std::min(start + page_h - this_h, line_count);
+            auto entry = page_entry{
+                .col = resp.col,
+                .lines = {},
+                .response_index = response_index,
+                .letter = start == 0 ? resp.letter : '\0',
+            };
+            for (auto line = start; line < end; ++line) {
+                entry.lines.push_back(line == 0 ? folded[line] : "   " + folded[line]);
             }
-        }
-
-        // Add entry to current / new page
-        if (this_h + static_cast<int>(folded.size()) > page_h) {
-            ret.push_back(this_page);
-            this_page = page();
-            this_h = 0;
-        }
-        this_h += this_entry.lines.size();
-        this_page.entries.push_back(this_entry);
+            this_page.entries.push_back(std::move(entry));
+            this_h += end - start;
+            start = end;
+            if (start < line_count) { finish_page(); }
+        } while (start < line_count);
+        ++response_index;
     }
-    if (!this_page.entries.empty()) { ret.push_back(this_page); }
+    if (!this_page.entries.empty()) { finish_page(); }
     return ret;
 }
 
@@ -205,41 +233,43 @@ void dialogue_window::refresh_response_display() {
     can_scroll_up = false;
 }
 
-std::optional<size_t> dialogue_window::handle_scrolling(const int ch) {
-    if (ch == KEY_NPAGE && can_scroll_down) { return next_page_start; }
-    if (ch == KEY_PPAGE && can_scroll_up) { return prev_page_start; }
+std::optional<size_t> dialogue_window::page_responses(bool forward) {
+    if (forward && can_scroll_down) {
+        ++curr_page;
+        return next_page_start;
+    }
+    if (!forward && can_scroll_up) {
+        --curr_page;
+        return prev_page_start;
+    }
     return std::nullopt;
 }
 
 void dialogue_window::display_responses(
-    const std::vector<talk_data>& responses, size_t selected_response, bool back_available) {
+    const std::vector<talk_data>& responses, size_t selected_response, bool back_available,
+    const input_context& context) {
     const int win_maxy = getmaxy(d_win);
     clear_window_texts();
-    print_history();
+    print_history(context);
 
     // TODO: cache paged entries
     // -2 for borders, -2 for your name + newline, -4 for keybindings
-    const auto page_h = getmaxy(d_win) - 2 - 2 - 4;
+    const auto page_h = std::max(1, win_maxy - 2 - 2 - 4);
     const auto divider_x = dialogue_divider_x(d_win);
     const auto page_w = getmaxx(d_win) - divider_x - 2; // -2 for borders
     const std::vector<page> pages = split_to_pages(responses, page_w, page_h);
-    if (!pages.empty()) {
-        auto selected_page = pages.size();
-        size_t page_index = 0;
-        for (const page& page : pages) {
-            for (const page_entry& entry : page.entries) {
-                if (entry.response_index == selected_response) {
-                    selected_page = page_index;
-                    break;
-                }
-            }
-            if (selected_page != pages.size()) { break; }
-            page_index++;
-        }
-        if (selected_page != pages.size()) { curr_page = selected_page; }
-    }
+    const auto has_selection = [&](const page& candidate) {
+        return std::ranges::any_of(candidate.entries, [&](const page_entry& entry) {
+            return entry.response_index == selected_response;
+        });
+    };
     if (!pages.empty()) {
         if (curr_page >= pages.size()) { curr_page = pages.size() - 1; }
+        // Keep the current page if it shows a continuation of the selected response.
+        if (!has_selection(pages[curr_page])) {
+            const auto selected_page = std::ranges::find_if(pages, has_selection);
+            if (selected_page != pages.end()) { curr_page = selected_page - pages.begin(); }
+        }
         print_responses(d_win, pages[curr_page], selected_response);
     }
     print_keybindings(d_win, back_available);
@@ -249,10 +279,15 @@ void dialogue_window::display_responses(
     if (can_scroll_up) { prev_page_start = pages[curr_page - 1].entries.front().response_index; }
     if (can_scroll_down) { next_page_start = pages[curr_page + 1].entries.front().response_index; }
     if (!pages.empty()) {
-        const auto indicator = string_format("< Page %zu/%zu >", curr_page + 1, pages.size());
-        const auto indicator_x =
-            std::max(1, getmaxx(d_win) - 1 - static_cast<int>(indicator.size()));
-        mvwprintz(d_win, point(indicator_x, win_maxy - 1), c_light_gray, indicator);
+        const auto indicator =
+            pages.size() > 1
+                ? string_format(_("%1$s / %2$s  Page %3$zu/%4$zu"), context.get_desc("PAGE_UP", 1),
+                                context.get_desc("PAGE_DOWN", 1), curr_page + 1, pages.size())
+                : string_format(_("Page %zu/%zu"), curr_page + 1, pages.size());
+        const auto right = getmaxx(d_win) - 1;
+        const auto indicator_x = std::max(divider_x + 1, right - utf8_width(indicator));
+        trim_and_print(
+            d_win, point(indicator_x, win_maxy - 1), right - indicator_x, c_light_gray, indicator);
     }
     wnoutrefresh(d_win);
 }

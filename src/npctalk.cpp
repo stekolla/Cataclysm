@@ -2226,8 +2226,14 @@ dialogue_result dialogue::opt(dialogue_window& d_win, const std::string& npc_nam
     }
     auto selected_response = size_t{0};
 
-#if defined(__ANDROID__)
     input_context ctxt("DIALOGUE_CHOOSE_RESPONSE");
+    ctxt.register_action("PAGE_UP", to_translation("Previous response page"));
+    ctxt.register_action("PAGE_DOWN", to_translation("Next response page"));
+    ctxt.register_action("SCROLL_UP", to_translation("Older dialogue"));
+    ctxt.register_action("SCROLL_DOWN", to_translation("Newer dialogue"));
+    ctxt.register_action("ANY_INPUT");
+    ctxt.register_action("HELP_KEYBINDINGS");
+#if defined(__ANDROID__)
     for (size_t i = 0; i < responses.size(); i++) { ctxt.register_manual_key('a' + i); }
     ctxt.register_manual_key('L', "Look at");
     ctxt.register_manual_key('S', "Size up stats");
@@ -2242,7 +2248,7 @@ dialogue_result dialogue::opt(dialogue_window& d_win, const std::string& npc_nam
     const bool back_available = can_go_back();
     ui.on_redraw([&](const ui_adaptor&) {
         d_win.print_header(npc_name);
-        d_win.display_responses(response_lines, selected_response, back_available);
+        d_win.display_responses(response_lines, selected_response, back_available, ctxt);
     });
 
     int ch;
@@ -2252,7 +2258,18 @@ dialogue_result dialogue::opt(dialogue_window& d_win, const std::string& npc_nam
         d_win.refresh_response_display();
         do {
             ui_manager::redraw();
-            const auto event = inp_mngr.get_input_event();
+            const auto action = ctxt.handle_input();
+            const auto& event = ctxt.get_raw_input();
+            if (action == "SCROLL_UP" || action == "SCROLL_DOWN") {
+                d_win.scroll_history(action == "SCROLL_UP" ? 1 : -1);
+                continue;
+            }
+            if (action == "PAGE_UP" || action == "PAGE_DOWN") {
+                const auto page_start = d_win.page_responses(action == "PAGE_DOWN");
+                if (page_start) { selected_response = *page_start; }
+                continue;
+            }
+            if (action != "ANY_INPUT") { continue; }
             ch = event.get_first_input();
             if (event.type != input_event_t::keyboard && event.type != input_event_t::gamepad) {
                 ch = -1;
@@ -2272,11 +2289,6 @@ dialogue_result dialogue::opt(dialogue_window& d_win, const std::string& npc_nam
                 } else {
                     selected_response = 0;
                 }
-                continue;
-            }
-            if (ch == KEY_PPAGE || ch == KEY_NPAGE) {
-                const auto scroll_entry_index = d_win.handle_scrolling(ch);
-                if (scroll_entry_index) { selected_response = *scroll_entry_index; }
                 continue;
             }
             auto st = special_talk(ch);

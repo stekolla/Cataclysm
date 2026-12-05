@@ -26,3 +26,17 @@ the browser viewport can be smaller than the effective game canvas.
    Stop the harness when it is no longer needed, unless the session should be preserved for follow-up.
 7. Report what was actually observed and what remains unverified. Source inspection, successful
    compilation, and automated test passes do not substitute for browser interaction when evaluating UI changes.
+
+## Compact-keyboard validation
+
+Every supported UI operation needs a default route on a compact laptop keyboard. For input
+changes, start with a fresh harness profile and check the affected screens using ordinary US
+keyboard keys only. Don't use the harness's synthetic Page Up/Down, Home/End, Insert, forward
+Delete, function or keypad keys, or the mouse in this pass.
+
+Check ordinary and accelerated navigation, independent description scrolling without moving
+the selection, tab changes, contextual shortcuts, filter and editor text entry, and Escape
+through nested screens. Compare the hints with the configured bindings and check modal focus
+after returning. Then run a separate regression pass for retained extended shortcuts. Record
+any screen you couldn't reach or state you couldn't reproduce. Synthetic input tests do not
+establish compatibility with every physical keyboard layout.
