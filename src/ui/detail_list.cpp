@@ -366,6 +366,7 @@ auto detail_list::run_menu(const page_host* host) -> result {
     catacurses::window window;
     ui_adaptor ui;
     int divider = 0;
+    menu_style::pane_layout details_pane;
     int hint_rows = 0;
     const int header_top = host ? host->header_rows + tabbed : tabbed ? 4 : 1;
     std::vector<std::string> header;
@@ -391,8 +392,9 @@ auto detail_list::run_menu(const page_host* host) -> result {
         window =
             catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
         const int right_panel_width = host ? host->right_panel_width : 0;
+        details_pane = {divider, width - right_panel_width - 1};
         set_viewport(height - top - hint_rows - 2, height - top - hint_rows - 3,
-                     width - divider - right_panel_width - 4);
+                     details_pane.content_width());
         if (host && host->on_resize) { host->on_resize(); }
         adaptor.position_from_window(window);
     });
@@ -424,6 +426,7 @@ auto detail_list::run_menu(const page_host* host) -> result {
             }
         }
         int top = header_top;
+        const menu_style::pane_layout list_pane{0, divider};
         for (const auto& line : header) {
             trim_and_print(window, point(2, top++), width - 4, menu_style::text(), line);
         }
@@ -440,8 +443,8 @@ auto detail_list::run_menu(const page_host* host) -> result {
             for (int row = 0; row < list_rows_ && row + list_offset_ < count; ++row) {
                 const auto& rendered = rows[row + list_offset_];
                 if (rendered.entry_index < 0) {
-                    trim_and_print(
-                        window, point(2, top + row), divider - 3, c_light_gray, rendered.heading);
+                    trim_and_print(window, point(list_pane.content_x(), top + row),
+                                   list_pane.content_width(), c_light_gray, rendered.heading);
                     continue;
                 }
                 const auto& entry = entries[rendered.entry_index];
@@ -455,11 +458,13 @@ auto detail_list::run_menu(const page_host* host) -> result {
                 } else if (layout_.indicators == selection_mode::multiple) {
                     prefix += entry.committed ? "[x] " : "[ ] ";
                 }
-                trim_and_print(window, point(2, top + row), divider - 3, color,
-                               prefix + (entry.muted ? "- " : "") + entry.label);
+                trim_and_print(
+                    window, point(list_pane.content_x(), top + row), list_pane.content_width(),
+                    color, prefix + (entry.muted ? "- " : "") + entry.label);
             }
             if (count > list_rows_ && list_rows_ >= 3) {
                 scrollbar()
+                    .offset_x(list_pane.scrollbar_x())
                     .offset_y(top)
                     .content_size(count)
                     .viewport_pos(list_offset_)
@@ -469,12 +474,12 @@ auto detail_list::run_menu(const page_host* host) -> result {
             }
         }
         if (const auto* entry = selected_entry()) {
-            trim_and_print(
-                window, point(divider + 2, top), detail_width_, entry->color, entry->detail_title);
+            trim_and_print(window, point(details_pane.content_x(), top), detail_width_,
+                           entry->color, entry->detail_title);
         }
         text_viewport::
-            draw(window, point(divider + 2, top + 1), detail_width_, detail_rows_, detail_lines_,
-                 detail_offset_, menu_style::description());
+            draw(window, details_pane, top + 1, detail_rows_, detail_lines_, detail_offset_,
+                 menu_style::description());
         const int hint_top = top + list_rows_;
         menu_style::draw_divider(window, hint_top, BORDER_COLOR);
         mvwputch(window, point(divider, hint_top), BORDER_COLOR, LINE_XXOX);

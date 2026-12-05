@@ -145,6 +145,10 @@ temporary state. Handle a leaf's Enter only when the tree does not consume it. C
 tree with [`text_viewport`](../../src/ui/text_viewport.h) for independently scrollable details
 and [`action_hint`](../../src/ui/action_hints.h) for current bindings.
 
+Use [`pane_layout`](../../src/ui/pane_layout.h) with the columns occupied by the frame or
+dividers as its bounds. Use the resulting content origin and width for both headings and
+body text, and reserve its scrollbar column separately.
+
 The [mission interface](../../src/mission_ui.cpp) is the first production example. An asterisk
 marks the tracked mission independently of the highlight. Enter tracks the selected active
 mission and closes the list. Browsing, changing tabs, and leaving with Escape do not change

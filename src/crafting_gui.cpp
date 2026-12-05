@@ -11,7 +11,6 @@
 #include "character_functions.h"
 #include "color.h"
 #include "crafting.h"
-#include "crafting_quality.h"
 #include "cursesdef.h"
 #include "enums.h"
 #include "game/creature_queries.h"
@@ -46,12 +45,14 @@
 #include "ui/action_hints.h"
 #include "ui/catalogue_requirements.h"
 #include "ui/catalogue_tree.h"
+#include "ui/pane_layout.h"
 #include "ui/text_viewport.h"
 #include "ui_manager.h"
 #include "uistate.h"
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstring>
 #include <iterator>
@@ -165,8 +166,7 @@ void reset_recipe_categories() {
 
 namespace {
 struct availability {
-    explicit availability(Character& crafter, const recipe* r, int batch_size, bool known)
-        : known(known) {
+    explicit availability(Character& crafter, const recipe* r, int batch_size, bool known) {
         if (!known || r->is_nested()) { return; }
         const inventory& inv = crafter.crafting_inventory();
         auto all_items_filter = r->get_component_filter(recipe_filter_flags::none);
@@ -185,7 +185,6 @@ struct availability {
     bool can_craft = false;
     bool can_craft_non_rotten = false;
     bool apparently_craftable = false;
-    bool known;
 };
 
 auto ensure_availability(
@@ -203,8 +202,7 @@ auto update_nested_can_craft(
     Character& crafter, const recipe& rec,
     std::unordered_map<const recipe*, availability>& availability_cache,
     std::unordered_map<recipe_id, bool>& nested_can_craft_cache,
-    std::unordered_set<recipe_id>& visiting, const recipe_subset& available_recipes,
-    bool show_unavailable) -> bool {
+    std::unordered_set<recipe_id>& visiting, const recipe_subset& available_recipes) -> bool {
     if (!rec.is_nested()) { return availability_cache.at(&rec).can_craft; }
 
     const auto nested_cache_it = nested_can_craft_cache.find(rec.ident());
@@ -220,7 +218,7 @@ auto update_nested_can_craft(
             if (nested_rec->is_nested()) {
                 nested_avail.can_craft = update_nested_can_craft(
                     crafter, *nested_rec, availability_cache, nested_can_craft_cache, visiting,
-                    available_recipes, show_unavailable);
+                    available_recipes);
             }
             return nested_avail.can_craft;
         });
@@ -245,7 +243,7 @@ struct expanded_list_options {
     Character& crafter;
     bool unread_recipes_first = false;
     bool highlight_unread_recipes = false;
-    bool show_unavailable = false;
+    bool craftable_only = false;
     bool show_hidden = false;
     const recipe_subset* matches = nullptr;
 };
@@ -274,7 +272,15 @@ void add_recipe_branch(
     const std::string id = path + "/recipe/" + recp->ident().str();
     const int entry = recipes.size();
     if (!recp->is_nested()) {
-        if (opts.matches && !opts.matches->contains(*recp)) { return; }
+        if (!opts.available_recipes.contains(*recp)
+            || (opts.matches && !opts.matches->contains(*recp))) {
+            return;
+        }
+        if (opts.craftable_only
+            && (!availability_cache.at(recp).can_craft || recp->category == "CC_BUILDING"
+                || crafting::estimate_time(opts.crafter, *recp, 1).combined_speed <= 0.0f)) {
+            return;
+        }
         recipes.push_back(recp);
         tree.add_entry(id, entry, parent);
         return;
@@ -288,8 +294,7 @@ void add_recipe_branch(
         const auto* nested_rec = &nested_id.obj();
         if (nested_rec->obsolete
             || (!opts.show_hidden && uistate.hidden_recipes.contains(nested_id))
-            || (!nested_rec->is_nested() && !opts.show_unavailable
-                && !opts.available_recipes.contains(*nested_rec))) {
+            || (!nested_rec->is_nested() && !opts.available_recipes.contains(*nested_rec))) {
             return;
         }
         auto& avail = ensure_availability(
@@ -297,7 +302,7 @@ void add_recipe_branch(
         if (nested_rec->is_nested()) {
             avail.can_craft = update_nested_can_craft(
                 opts.crafter, *nested_rec, availability_cache, opts.nested_can_craft_cache,
-                opts.visiting_nested, opts.available_recipes, opts.show_unavailable);
+                opts.visiting_nested, opts.available_recipes);
         }
         children.push_back(nested_rec);
     });
@@ -331,20 +336,19 @@ void add_recipe_branch(
 } // namespace
 
 static std::vector<std::string> recipe_info(
-    const recipe& recp, const availability& avail, Character& crafter, bool show_unavailable,
-    const std::string& qry_comps, int batch_size, int fold_width, bool show_alternatives) {
+    const recipe& recp, const availability& avail, Character& crafter, const std::string& qry_comps,
+    int batch_size, int fold_width, bool show_alternatives) {
     std::ostringstream oss;
     oss << colorize(recp.result_name(), c_white) << "\n\n";
-    const auto speed = crafting_speed_multiplier(crafter, recp, false);
-    if (!avail.known) {
-        oss << colorize(_("Recipe not known"), c_light_red);
-    } else if (lighting_crafting_speed_multiplier(crafter, recp) <= 0.0f) {
+    const auto estimate = crafting::estimate_time(crafter, recp, batch_size);
+    if (estimate.light <= 0.0f) {
         oss << colorize(_("Too dark to craft"), c_light_red);
-    } else if (speed <= 0.0f) {
+    } else if (estimate.morale_blocks_crafting) {
         oss << colorize(_("Morale is too low to craft"), c_light_red);
     } else {
-        oss << (avail.can_craft ? colorize(_("Can craft"), c_green)
-                                : colorize(_("Not currently craftable"), c_light_red));
+        oss << (avail.can_craft && estimate.combined_speed > 0.0f
+                    ? colorize(_("Can craft"), c_green)
+                    : colorize(_("Not currently craftable"), c_light_red));
     }
     oss << "\n\n";
     const bool primary_skill = !recp.skill_used.is_null() && recp.difficulty > 0;
@@ -360,88 +364,42 @@ static std::vector<std::string> recipe_info(
         for (const auto& [skill, needed] : recp.required_skills) { skill_line(skill, needed); }
         oss << "\n";
     }
-    const int expected_turns =
-        crafter.expected_time_to_craft(recp, batch_size) / to_moves<int>(1_turns);
-    oss << string_format(_("Time: %s\n"), to_string(time_duration::from_turns(expected_turns)));
+    const auto format_time = [](int moves) {
+        return to_string(time_duration::from_turns(moves / to_moves<int>(1_turns)));
+    };
+    oss << colorize(
+        estimate.combined_speed > 0.0f
+            ? string_format(_("Time: %s"), format_time(estimate.estimated_moves))
+            : _("Time: Cannot craft under current conditions"),
+        c_white)
+        << '\n';
+
+    const auto format_multiplier = [](const std::string& label, float multiplier) {
+        const auto percent = static_cast<int>(std::round(multiplier * 100));
+        if (percent == 100) { return std::string(); }
+        return string_format(
+            _("  %1$s: %2$s\n"), label,
+            colorize(string_format(_("%d%%"), percent), percent > 100 ? c_green : c_light_red));
+    };
+    const auto combined = format_multiplier(_("Crafting speed"), estimate.combined_speed);
+    std::string modifiers;
+    modifiers += format_multiplier(_("Morale"), estimate.morale);
+    modifiers += format_multiplier(_("Lighting"), estimate.light);
+    modifiers += format_multiplier(_("Workbench"), estimate.workbench);
+    modifiers += format_multiplier(_("Tools"), estimate.tools);
+    modifiers += format_multiplier(_("Assistants"), estimate.assistants);
+    modifiers += format_multiplier(_("Traits"), estimate.traits);
+    modifiers += format_multiplier(_("Enchantments"), estimate.enchantments);
+    modifiers += format_multiplier(_("Game option"), estimate.game_option);
+    if (!combined.empty() || !modifiers.empty()) {
+        oss << string_format(_("  Base time: %s\n"), format_time(estimate.base_moves)) << combined
+            << modifiers << '\n';
+    }
+
     const int makes = recp.makes_amount();
     if (makes > 1 || batch_size > 1) { oss << string_format(_("Makes: %d\n"), makes * batch_size); }
     if (const auto savings = recp.batch_savings_string(); !savings.empty()) {
         oss << string_format(_("Batch time savings: %s\n"), savings);
-    }
-
-    {
-        const auto verbose_multipliers = get_option<bool>("VERBOSE_CRAFTING_SPEED_MODIFIERS");
-        auto multiplier_color = [&](int percent) -> std::string {
-            if (percent > 100) { return "green"; }
-            if (percent < 100) { return "red"; }
-            return verbose_multipliers ? "cyan" : "light_gray";
-        };
-        auto format_multiplier = [&](const std::string& label, float multiplier) -> std::string {
-            const auto percent = static_cast<int>(multiplier * 100);
-            return string_format(
-                _("> %1$s: <color_%2$s>%3$d%%</color>\n"), label, multiplier_color(percent),
-                percent);
-        };
-
-        const auto craft_preview = recp.create_result();
-        const auto best_bench = find_best_bench(crafter, *craft_preview);
-        const auto bench_mult = workbench_crafting_speed_multiplier(*craft_preview, best_bench);
-        const auto tools_mult = crafting_tools_speed_multiplier(crafter, recp);
-        const auto light_mult = lighting_crafting_speed_multiplier(crafter, recp);
-        const auto morale_mult = morale_crafting_speed_multiplier(crafter, recp);
-        const auto mutation_mult = crafter.mutation_value("crafting_speed_modifier");
-        const auto game_opt_mult =
-            get_option<int>("CRAFTING_SPEED_MULT") == 0
-                ? 9999
-                : 100.0f / get_option<int>("CRAFTING_SPEED_MULT");
-        const auto assistants = crafter.available_assistant_count(recp);
-        const auto base_total_moves = std::max(1, recp.batch_time(batch_size, 1.0f, 0));
-        const auto assist_total_moves = std::max(1, recp.batch_time(batch_size, 1.0f, assistants));
-        const auto assist_mult =
-            static_cast<float>(base_total_moves) / static_cast<float>(assist_total_moves);
-        auto total_mult_without_enchant =
-            bench_mult * assist_mult * tools_mult * light_mult * morale_mult * mutation_mult
-            * game_opt_mult;
-
-        const auto enchant_mult_add = crafter.bonus_from_enchantments(
-            total_mult_without_enchant, enchantment_value_id("CRAFTING_SPEED"));
-
-        const auto total_mult = total_mult_without_enchant + enchant_mult_add;
-
-        const auto enchant_mult =
-            total_mult_without_enchant == 0.0f ? 1.0f : total_mult / total_mult_without_enchant;
-
-        const std::array<std::pair<std::string, float>, 9> multipliers = {
-            {{_("Total"), total_mult},
-             {_("Workbench"), bench_mult},
-             {_("Assistants"), assist_mult},
-             {_("Tools"), tools_mult},
-             {_("Light"), light_mult},
-             {_("Morale"), morale_mult},
-             {_("Traits"), mutation_mult},
-             {_("Misc"), enchant_mult},
-             {_("Game option"), game_opt_mult}}};
-
-        auto multiplier_lines = std::vector<std::string>();
-        const auto total_percent = static_cast<int>(total_mult * 100);
-        std::ranges::for_each(multipliers, [&](const auto& entry) {
-            if (entry.first == _("Total")) { return; }
-            const auto percent = static_cast<int>(entry.second * 100);
-            if (percent == 100 && !verbose_multipliers) { return; }
-            multiplier_lines.push_back(format_multiplier(entry.first, entry.second));
-        });
-
-        const auto show_total =
-            verbose_multipliers || total_percent != 100 || !multiplier_lines.empty();
-        if (show_total) {
-            multiplier_lines
-                .insert(multiplier_lines.begin(), format_multiplier(_("Total"), total_mult));
-        }
-
-        if (!multiplier_lines.empty()) {
-            oss << _("Speed modifiers:\n");
-            std::ranges::for_each(multiplier_lines, [&](const auto& line) { oss << line; });
-        }
     }
 
     const inventory& crafting_inv = crafter.crafting_inventory();
@@ -468,7 +426,7 @@ static std::vector<std::string> recipe_info(
             "recipe <color_yellow>may appear to be craftable "
             "when it is not</color>.\n");
     }
-    if (!can_craft_this && avail.apparently_craftable && avail.known && !recp.is_nested()) {
+    if (!can_craft_this && avail.apparently_craftable && !recp.is_nested()) {
         oss << _(
             "<color_red>Cannot be crafted because the same item is needed "
             "for multiple components</color>\n");
@@ -501,9 +459,7 @@ static std::vector<std::string> recipe_info(
     if (!crafter.knows_recipe(&recp)) {
         oss << _("Recipe not memorized yet\n");
         const std::set<itype_id> books_with_recipe =
-            show_unavailable
-                ? crafting::get_books_for_recipe(&recp)
-                : crafting::get_books_for_recipe(crafter, crafting_inv, &recp);
+            crafting::get_books_for_recipe(crafter, crafting_inv, &recp);
         const std::string enumerated_books = enumerate_as_string(
             books_with_recipe.begin(), books_with_recipe.end(),
             [](const itype_id& type_id) { return item::nname(type_id); });
@@ -549,7 +505,7 @@ static input_context make_crafting_context(bool highlight_unread_recipes) {
     ctxt.register_action("RELATED_RECIPES");
     ctxt.register_action("HIDE_SHOW_RECIPE");
     ctxt.register_action("COMPARE");
-    ctxt.register_action("TOGGLE_UNAVAILABLE");
+    ctxt.register_action("TOGGLE_CRAFTABLE_ONLY");
     ctxt.register_action("ASSIGN_NPC_CRAFT", to_translation("Assign nearest NPC to craft"));
     if (highlight_unread_recipes) {
         ctxt.register_action("TOGGLE_RECIPE_UNREAD");
@@ -561,36 +517,31 @@ static input_context make_crafting_context(bool highlight_unread_recipes) {
 
 const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     bool show_alternatives = false;
-    static bool show_unavailable = true;
+    static bool craftable_only = false;
     struct {
         const recipe* recp = nullptr;
         std::string qry_comps;
         int batch_size;
         int fold_width;
-        bool show_unavailable;
         bool show_alternatives;
         std::vector<std::string> text;
     } recipe_info_cache;
     int recipe_info_scroll = 0;
 
     const auto cached_recipe_info =
-        [&](const recipe& recp, const availability& avail, bool show_unavailable,
-            const std::string& qry_comps, int batch_size, int fold_width)
-        -> const std::vector<std::string>& {
+        [&](const recipe& recp, const availability& avail, const std::string& qry_comps,
+            int batch_size, int fold_width) -> const std::vector<std::string>& {
         if (recipe_info_cache.recp != &recp || recipe_info_cache.qry_comps != qry_comps
             || recipe_info_cache.batch_size != batch_size
             || recipe_info_cache.fold_width != fold_width
-            || recipe_info_cache.show_unavailable != show_unavailable
             || recipe_info_cache.show_alternatives != show_alternatives) {
             recipe_info_cache.recp = &recp;
             recipe_info_cache.qry_comps = qry_comps;
             recipe_info_cache.batch_size = batch_size;
             recipe_info_cache.fold_width = fold_width;
-            recipe_info_cache.show_unavailable = show_unavailable;
             recipe_info_cache.show_alternatives = show_alternatives;
             recipe_info_cache.text = recipe_info(
-                recp, avail, crafter, show_unavailable, qry_comps, batch_size, fold_width,
-                show_alternatives);
+                recp, avail, crafter, qry_comps, batch_size, fold_width, show_alternatives);
         }
         return recipe_info_cache.text;
     };
@@ -669,7 +620,8 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     catacurses::window w_data;
     catacurses::window w_iteminfo;
     int footer_rows = 0;
-    const auto footer = [&](const translation& confirm, bool leaf) {
+    bool batch = false;
+    const auto footer = [&](const translation& confirm, bool leaf, bool show_filter) {
         std::vector<action_hint> hints;
         if (!confirm.empty()) { hints.push_back({"CONFIRM", confirm}); }
         hints.push_back({"FILTER", to_translation("Search")});
@@ -680,9 +632,13 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             hints.push_back({"HELP_RECIPE", to_translation("Inspect")});
             hints.push_back({"SHOW_RECIPE_ALTERNATIVES", to_translation("Alternatives")});
         }
-        hints.push_back(
-            {"TOGGLE_UNAVAILABLE",
-             show_unavailable ? to_translation("Known only") : to_translation("Show unknown")});
+        if (show_filter) {
+            hints.push_back(
+                {"TOGGLE_CRAFTABLE_ONLY",
+                 craftable_only
+                     ? to_translation("Show unavailable")
+                     : to_translation("Hide unavailable")});
+        }
         hints.push_back({"HELP_KEYBINDINGS", to_translation("Help")});
         return format_action_hints(ctxt, hints, width - 4);
     };
@@ -691,9 +647,9 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
         width = std::min(TERMX, FULL_SCREEN_WIDTH * 2);
         const int wStart = (TERMX - width) / 2;
         footer_rows = std::max(
-            {footer(to_translation("Craft"), true).size(),
-             footer(to_translation("Expand"), false).size(),
-             footer(to_translation("Collapse"), false).size()});
+            {footer(to_translation("Craft"), true, true).size(),
+             footer(to_translation("Expand"), false, true).size(),
+             footer(to_translation("Collapse"), false, true).size()});
         dataHeight = TERMY - headHeight;
         dataLines = dataHeight - footer_rows - 2;
         const bool show_result = width >= FULL_SCREEN_WIDTH;
@@ -717,7 +673,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
 
     enum recipe_view { all, favorites, recent, hidden, nested };
     const std::array<std::string, 5> views =
-        {_("All recipes"), _("Favorites"), _("Recent"), _("Hidden"), _("Recipe groups")};
+        {_("Known recipes"), _("Favorites"), _("Recent"), _("Hidden"), _("Recipe groups")};
     static recipe_view view = all;
     static std::array<catalogue::browsing_state, 5> browsing;
     catalogue::tree tree;
@@ -732,7 +688,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     bool user_moved_line = false;
     bool recalc = true;
     bool done = false;
-    bool batch = false;
     bool show_hidden = false;
     size_t num_hidden = 0;
     const recipe* chosen = nullptr;
@@ -772,14 +727,18 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             }
         };
 
-    std::vector<const recipe*> all_recipes_flat;
-    for (const auto& [id, entry] : recipe_dict) {
-        if (is_displayable(entry)) { all_recipes_flat.push_back(&entry); }
+    recipe_subset shown_recipes = available_recipes;
+    if (enable_nested_categories) {
+        for (const auto& [id, entry] : recipe_dict) {
+            if (!entry.obsolete && entry.is_nested()) { shown_recipes.include(&entry); }
+        }
     }
-    const auto& all_recipes = recipe_subset({}, all_recipes_flat);
 
     int recipe_scroll_window_min = 0;
     ui.on_redraw([&](ui_adaptor& ui) {
+        const menu_style::pane_layout recipes_pane{0, list_width};
+        const menu_style::pane_layout requirements_pane{list_width, result_x};
+        const menu_style::pane_layout result_pane{result_x, width - 1};
         werase(w_head);
         draw_border(w_head);
         trim_and_print(w_head, point(2, 0), width - 4, c_white,
@@ -794,6 +753,9 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
         if (!filterstring.empty() && !batch) {
             summary = string_format(_("%s matching: %s"), summary, filterstring);
         }
+        if (!batch && craftable_only) {
+            summary = string_format(_("%s (craftable only)"), summary);
+        }
         trim_and_print(w_head, point(2, 1), width - 4, c_light_gray, summary);
         const auto pane_label = [&](const std::string& name, const char* up, const char* down) {
             const auto keyboard = [](const input_event& event) {
@@ -803,13 +765,15 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                 _("%1$s (%2$s / %3$s)"), name, ctxt.get_desc(up, 1, keyboard),
                 ctxt.get_desc(down, 1, keyboard));
         };
-        trim_and_print(w_head, point(2, 2), list_width - 3, c_white, _("Recipes"));
+        trim_and_print(w_head, point(recipes_pane.content_x(), 2), recipes_pane.content_width(),
+                       c_white, _("Recipes"));
         trim_and_print(
-            w_head, point(list_width + 2, 2), result_x - list_width - 3, c_white,
+            w_head, point(requirements_pane.content_x(), 2), requirements_pane.content_width(),
+            c_white,
             pane_label(_("Requirements"), "SCROLL_RECIPE_INFO_UP", "SCROLL_RECIPE_INFO_DOWN"));
         if (w_iteminfo) {
             trim_and_print(
-                w_head, point(result_x + 1, 2), item_info_width - 1, c_white,
+                w_head, point(result_pane.content_x(), 2), result_pane.content_width(), c_white,
                 pane_label(_("Result"), "SCROLL_CRAFT_RESULT_UP", "SCROLL_CRAFT_RESULT_DOWN"));
         }
         wnoutrefresh(w_head);
@@ -825,7 +789,8 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             : focused->expanded
                 ? to_translation("Collapse")
                 : to_translation("Expand");
-        draw_action_hints(w_data, point(2, dataLines + 1), footer(confirm, leaf), footer_rows);
+        draw_action_hints(
+            w_data, point(2, dataLines + 1), footer(confirm, leaf, !batch), footer_rows);
         mvwhline(w_data, point(1, dataLines), LINE_OXOX, width - 2);
 
         // Draw borders
@@ -841,13 +806,13 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
 
         mvwvline(w_data, point(list_width, 0), LINE_XOXO, dataLines);
         if (w_iteminfo) { mvwvline(w_data, point(result_x, 0), LINE_XOXO, dataLines); }
-        const int max_recipe_name_width = list_width - 3;
+        const int max_recipe_name_width = recipes_pane.content_width();
         tree.scroll_to_focus(recipe_scroll_window_min, dataLines);
         const int end = std::min(tree.rows(), recipe_scroll_window_min + dataLines);
         for (int y = recipe_scroll_window_min; y < end; ++y) {
             const auto& node = tree.at(y);
             const int i = node.entry;
-            const point print_from(2, y - recipe_scroll_window_min);
+            const point print_from(recipes_pane.content_x(), y - recipe_scroll_window_min);
             const bool highlight = y == tree.selected();
             if (highlight) { ui.set_cursor(w_data, print_from); }
             if (node.group) {
@@ -877,18 +842,16 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
         }
 
         const int batch_size = batch ? line + 1 : 1;
-        const int xpos = list_width + 2;
-        const int fold_width = result_x - xpos - 1;
+        const int fold_width = requirements_pane.content_width();
         if (leaf) {
             const recipe& recp = *current[line];
             const std::string qry = trim(filterstring);
             const std::string qry_comps = qry.starts_with("c:") ? qry.substr(2) : "";
-            const auto& info = cached_recipe_info(
-                recp, available[line], show_unavailable, qry_comps, batch_size, fold_width);
+            const auto& info =
+                cached_recipe_info(recp, available[line], qry_comps, batch_size, fold_width);
             text_viewport::scroll(recipe_info_scroll, 0, info.size(), dataLines);
-            text_viewport::
-                draw(w_data, point(xpos, 0), fold_width, dataLines, info, recipe_info_scroll,
-                     c_light_gray);
+            text_viewport::draw(
+                w_data, requirements_pane, 0, dataLines, info, recipe_info_scroll, c_light_gray);
         } else if (focused) {
             std::string description =
                 focused->label + "\n\n"
@@ -896,15 +859,14 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             if (line >= 0) { description += "\n\n" + current[line]->description.translated(); }
             const auto lines = foldstring(description, fold_width);
             text_viewport::scroll(recipe_info_scroll, 0, lines.size(), dataLines);
-            text_viewport::
-                draw(w_data, point(xpos, 0), fold_width, dataLines, lines, recipe_info_scroll,
-                     c_light_gray);
+            text_viewport::draw(
+                w_data, requirements_pane, 0, dataLines, lines, recipe_info_scroll, c_light_gray);
         } else {
-            trim_and_print(
-                w_data, point(2, 0), max_recipe_name_width, c_light_gray, _("No recipes match."));
+            trim_and_print(w_data, point(recipes_pane.content_x(), 0), max_recipe_name_width,
+                           c_light_gray, _("No recipes match."));
         }
         scrollbar()
-            .offset_x(0)
+            .offset_x(recipes_pane.scrollbar_x())
             .content_size(tree.rows())
             .viewport_pos(recipe_scroll_window_min)
             .viewport_size(dataLines)
@@ -929,7 +891,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     });
 
     do {
-        const auto& shown_recipes = show_unavailable ? all_recipes : available_recipes;
         if (recalc) {
             recalc = false;
             if (filterstring != previous_filter) {
@@ -950,7 +911,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                     tree.add_entry("batch/" + std::to_string(i), i - 1);
                 }
             } else {
-                recipe_subset filtered_recipes = shown_recipes;
+                recipe_subset filtered_recipes = available_recipes;
                 if (!filterstring.empty()) {
                     auto qry = trim(filterstring);
                     size_t qry_begin = 0;
@@ -1037,9 +998,9 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                             auto& learned = crafter.get_learned_recipes();
                             recipe_subset temp_subset;
                             if (query_is_yes(txt) == mode) {
-                                temp_subset = shown_recipes.intersection(learned);
+                                temp_subset = available_recipes.intersection(learned);
                             } else {
-                                temp_subset = shown_recipes.difference(learned);
+                                temp_subset = available_recipes.difference(learned);
                             }
                             filtered_recipes = filtered_recipes.intersection(temp_subset);
                             break;
@@ -1162,7 +1123,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                         auto& nested_avail = availability_cache.at(recp);
                         nested_avail.can_craft = update_nested_can_craft(
                             crafter, *recp, availability_cache, nested_can_craft_cache,
-                            visiting_nested, available_recipes, show_unavailable);
+                            visiting_nested, available_recipes);
                     }
                 });
 
@@ -1202,7 +1163,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                     .crafter = crafter,
                     .unread_recipes_first = unread_recipes_first,
                     .highlight_unread_recipes = highlight_unread_recipes,
-                    .show_unavailable = show_unavailable,
+                    .craftable_only = craftable_only,
                     .show_hidden = show_hidden,
                     .matches = filterstring.empty() ? nullptr : &filtered_recipes};
                 std::unordered_set<recipe_id> ancestors;
@@ -1607,9 +1568,14 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
         } else if (action == "TOGGLE_UNREAD_RECIPES_FIRST") {
             unread_recipes_first = !unread_recipes_first;
             recalc = true;
+        } else if (action == "TOGGLE_CRAFTABLE_ONLY" && !batch) {
+            craftable_only = !craftable_only;
+            recalc = true;
+            ui.mark_resize();
         } else if (action == "RELATED_RECIPES") {
             if (!leaf) { continue; }
-            std::string recipe_name = peek_related_recipe(current[line], shown_recipes, crafter);
+            std::string recipe_name =
+                peek_related_recipe(current[line], available_recipes, crafter);
             if (!recipe_name.empty()) {
                 filterstring = recipe_name;
                 if (batch) { preferred_focus = batch_origin; }
@@ -1619,12 +1585,6 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             recalc = true;
         } else if (action == "HELP_KEYBINDINGS") {
             // Regenerate keybinding tips
-            ui.mark_resize();
-
-        } else if (action == "TOGGLE_UNAVAILABLE") {
-            show_unavailable = !show_unavailable;
-
-            recalc = true;
             ui.mark_resize();
         }
     } while (!done);

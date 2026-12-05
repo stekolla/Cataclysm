@@ -40,6 +40,17 @@ alongside the recipe tree; Construction keeps one pane for project details. Add 
 panes only when seeing that information simultaneously helps the player decide. Scroll each
 pane independently without moving list focus.
 
+Use [`menu_style::pane_layout`](../../src/ui/pane_layout.h) for multi-pane layouts. Align headings
+and content to the same inset. Keep a blank column beside the content on both sides and reserve
+a separate trailing column for scrollbars, even when the pane does not overflow.
+
+Crafting lists only recipes the character has learned or can access through references or
+nearby helpers. Recipes remain visible when their ingredients, tools, or other crafting
+requirements are missing. Press `;` to show only recipes the character can make now, or
+press it again to restore the full known list. The filter applies to searches and recipe views.
+When speed differs from normal, the Requirements pane shows the base time, effective crafting
+speed, and non-neutral modifiers beneath the estimate. Focus is not a crafting speed modifier.
+
 In Crafting, `[` and `]` scroll Requirements, `(` and `)` scroll Result, and `a` switches
 between summarized and complete alternative requirements. Construction uses `[` and `]`
 to scroll Details. The menus show the active bindings; the defaults don't require a keypad.

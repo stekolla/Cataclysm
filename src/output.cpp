@@ -15,6 +15,7 @@
 #include "rng.h"
 #include "string_formatter.h"
 #include "string_input_popup.h"
+#include "ui/pane_layout.h"
 #include "ui_manager.h"
 #include "units.h"
 #include "units_utility.h"
@@ -917,18 +918,23 @@ input_event draw_item_info(
 
     buffer += format_item_info(data.get_item_display(), data.get_item_compare());
 
-    const int b = data.use_full_win ? 0 : (data.without_border ? 1 : 2);
-
     catacurses::window win;
+    int text_x = 0;
+    int scrollbar_x = 0;
     int width = 0;
     int height = 0;
     std::vector<std::string> folded;
 
     const auto init = [&]() {
         win = init_window();
-        width = getmaxx(win) - (data.use_full_win ? 1 : b * 2);
+        const int window_width = getmaxx(win);
+        const menu_style::pane_layout pane{-1, window_width};
+        text_x = data.use_full_win ? pane.content_x() : (data.without_border ? 1 : 2);
+        scrollbar_x =
+            data.scrollbar_left ? 0 : (data.use_full_win ? pane.scrollbar_x() : window_width - 1);
+        width = data.use_full_win ? pane.content_width() : window_width - text_x * 2 - 1;
         height = getmaxy(win) - (data.use_full_win ? 0 : 2);
-        folded = foldstring(buffer, width - 1);
+        folded = foldstring(buffer, width);
         if (*data.ptr_selected < 0) {
             *data.ptr_selected = 0;
         } else if (height < 0 || folded.size() < static_cast<size_t>(height)) {
@@ -944,20 +950,19 @@ input_event draw_item_info(
             const int idx = *data.ptr_selected + line;
             if (idx >= 0 && static_cast<size_t>(idx) < folded.size()) {
                 if (folded[idx] == "--") {
-                    for (int x = 0; x < width; x++) {
-                        mvwputch(win, point(b + x, line_num + line), c_dark_gray, LINE_OXOX);
+                    for (int x = 0; x < width + !data.use_full_win; x++) {
+                        mvwputch(win, point(text_x + x, line_num + line), c_dark_gray, LINE_OXOX);
                     }
                 } else {
                     trim_and_print(
-                        win, point(b, line_num + line), width - 1, c_light_gray, folded[idx]);
+                        win, point(text_x, line_num + line), width, c_light_gray, folded[idx]);
                 }
             }
         }
         draw_scrollbar(
             win, *data.ptr_selected, height, folded.size(),
-            point(data.scrollbar_left ? 0 : getmaxx(win) - 1,
-                  (data.without_border && data.use_full_win ? 0 : 1)),
-            BORDER_COLOR, true);
+            point(scrollbar_x, (data.without_border && data.use_full_win ? 0 : 1)), BORDER_COLOR,
+            true);
         if (!data.without_border) { draw_custom_border(win, buffer.empty()); }
         wnoutrefresh(win);
     };

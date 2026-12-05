@@ -47,6 +47,26 @@ float crafting_speed_multiplier(const Character& who, const recipe& rec, bool);
 float crafting_speed_multiplier(
     const Character& who, const item& craft, const bench_location& bench,
     std::optional<float> tools_multi_override = std::nullopt);
+
+namespace crafting {
+struct time_estimate {
+    int base_moves;
+    int estimated_moves;
+    float combined_speed;
+    float light;
+    float workbench;
+    float morale;
+    float tools;
+    float traits;
+    float game_option;
+    float enchantments;
+    float assistants;
+    bool morale_blocks_crafting;
+};
+
+time_estimate estimate_time(const Character& who, const recipe& rec, int batch_size);
+} // namespace crafting
+
 auto highest_component_relative_rot(const std::vector<item*>& components) -> double;
 void complete_craft(Character& who, item& craft);
 

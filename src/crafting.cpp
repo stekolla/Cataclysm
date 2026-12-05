@@ -273,18 +273,78 @@ float workbench_crafting_speed_multiplier(const item& craft, const bench_locatio
     return multiplier;
 }
 
-float crafting_speed_multiplier(const Character& who, const recipe& rec, bool) {
-    const auto tools_multi = crafting_tools_speed_multiplier(who, rec);
-    auto result =
-        morale_crafting_speed_multiplier(who, rec) * lighting_crafting_speed_multiplier(who, rec)
-        * tools_multi
-        * (get_option<int>("CRAFTING_SPEED_MULT") == 0
-               ? 9999
-               : 100.0f / get_option<int>("CRAFTING_SPEED_MULT"))
-        * who.mutation_value("crafting_speed_modifier");
-    result += who.bonus_from_enchantments(result, enchantment_value_id("CRAFTING_SPEED"));
+namespace {
+struct crafting_speed_factors {
+    float light;
+    float bench;
+    float morale;
+    float tools;
+    float traits;
+    float game_option;
+    float before_enchantments;
+    float total;
 
-    return result;
+    bool bench_blocks_crafting() const {
+        return bench <= 0.1f || (bench <= 0.33f && total <= 0.2f);
+    }
+    bool morale_blocks_crafting() const {
+        return morale <= 0.2f || (morale <= 0.33f && total <= 0.2f);
+    }
+};
+
+crafting_speed_factors calculate_crafting_speed(
+    const Character& who, const recipe& rec, float bench,
+    std::optional<float> tools_override = std::nullopt) {
+    const auto light = lighting_crafting_speed_multiplier(who, rec);
+    const auto morale = morale_crafting_speed_multiplier(who, rec);
+    const auto tools = tools_override ? *tools_override : crafting_tools_speed_multiplier(who, rec);
+    const auto traits = who.mutation_value("crafting_speed_modifier");
+    const int speed_option = get_option<int>("CRAFTING_SPEED_MULT");
+    const auto game_option = speed_option == 0 ? 9999 : 100.0f / speed_option;
+    const auto base = light * bench * morale * tools * traits * game_option;
+    auto total = base;
+    total += who.bonus_from_enchantments(base, enchantment_value_id("CRAFTING_SPEED"));
+    return {light, bench, morale, tools, traits, game_option, base, total};
+}
+} // namespace
+
+float crafting_speed_multiplier(const Character& who, const recipe& rec, bool) {
+    return calculate_crafting_speed(who, rec, 1.0f).total;
+}
+
+crafting::time_estimate crafting::estimate_time(
+    const Character& who, const recipe& rec, int batch_size) {
+    const auto preview = rec.create_result();
+    const auto bench = find_best_bench(who, *preview);
+    const auto speed =
+        calculate_crafting_speed(who, rec, workbench_crafting_speed_multiplier(*preview, bench));
+    const auto assistants = who.available_assistant_count(rec);
+    const int base_moves = rec.batch_time(batch_size, 1.0f, 0);
+    const int assisted_moves =
+        assistants == 0 ? base_moves : rec.batch_time(batch_size, 1.0f, assistants);
+    const float assist_factor =
+        assisted_moves > 0 ? static_cast<float>(base_moves) / assisted_moves : 1.0f;
+    const float enchantments =
+        speed.before_enchantments != 0.0f ? speed.total / speed.before_enchantments : 1.0f;
+    const bool blocked =
+        speed.light <= 0.0f || speed.bench_blocks_crafting() || speed.morale_blocks_crafting();
+    const float effective_speed = blocked ? 0.0f : std::max(0.0f, speed.total);
+    const int estimated_moves = rec.batch_time(batch_size, effective_speed, assistants);
+    return {
+        base_moves,
+        estimated_moves,
+        effective_speed > 0.0f && estimated_moves > 0
+            ? static_cast<float>(base_moves) / estimated_moves
+            : effective_speed,
+        speed.light,
+        speed.bench,
+        speed.morale,
+        speed.tools,
+        speed.traits,
+        speed.game_option,
+        enchantments,
+        assist_factor,
+        speed.morale_blocks_crafting()};
 }
 
 float crafting_speed_multiplier(
@@ -295,30 +355,20 @@ float crafting_speed_multiplier(
         return 1.0f;
     }
 
-    const recipe& rec = craft.get_making();
-
-    const float light_multi = lighting_crafting_speed_multiplier(who, rec);
-    const float bench_multi = workbench_crafting_speed_multiplier(craft, bench);
-    const float morale_multi = morale_crafting_speed_multiplier(who, rec);
-    const auto tools_multi =
-        tools_multi_override ? *tools_multi_override : crafting_tools_speed_multiplier(who, rec);
-    const float mutation_multi = who.mutation_value("crafting_speed_modifier");
-    const float game_opt_multi =
-        get_option<int>("CRAFTING_SPEED_MULT") == 0
-            ? 9999
-            : 100.0f / get_option<int>("CRAFTING_SPEED_MULT");
-
-    auto total_multi =
-        light_multi * bench_multi * morale_multi * tools_multi * mutation_multi * game_opt_multi;
-
-    total_multi += who.bonus_from_enchantments(total_multi, enchantment_value_id("CRAFTING_SPEED"));
+    const auto speed = calculate_crafting_speed(
+        who, craft.get_making(), workbench_crafting_speed_multiplier(craft, bench),
+        tools_multi_override);
+    const auto light_multi = speed.light;
+    const auto bench_multi = speed.bench;
+    const auto morale_multi = speed.morale;
+    const auto total_multi = speed.total;
     if (light_multi <= 0.0f) {
         who.add_msg_player_or_npc(
             m_bad, _("You can no longer see well enough to keep crafting."),
             _("<npcname> can no longer see well enough to keep crafting."));
         return 0.0f;
     }
-    if (bench_multi <= 0.1f || (bench_multi <= 0.33f && total_multi <= 0.2f)) {
+    if (speed.bench_blocks_crafting()) {
         who.add_msg_player_or_npc(
             m_bad,
             _("The %s is too large and/or heavy to work on.  You may want to"
@@ -328,7 +378,7 @@ float crafting_speed_multiplier(
             craft.tname());
         return 0.0f;
     }
-    if (morale_multi <= 0.2f || (morale_multi <= 0.33f && total_multi <= 0.2f)) {
+    if (speed.morale_blocks_crafting()) {
         who.add_msg_player_or_npc(
             m_bad, _("Your morale is too low to continue crafting."),
             _("<npcname>'s morale is too low to continue crafting."));
@@ -353,7 +403,7 @@ float crafting_speed_multiplier(
                 craft.tname());
         }
         if (morale_multi <= 0.5f) {
-            who.add_msg_if_player(m_bad, _("You can't focus and are working slowly."));
+            who.add_msg_if_player(m_bad, _("Your low morale is slowing down your crafting."));
         }
     }
 

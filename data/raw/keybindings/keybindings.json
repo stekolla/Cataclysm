@@ -1155,10 +1155,10 @@
   },
   {
     "type": "keybinding",
-    "id": "TOGGLE_UNAVAILABLE",
+    "id": "TOGGLE_CRAFTABLE_ONLY",
     "category": "CRAFTING",
-    "name": "Hide/show unavailable",
-    "bindings": [ { "input_method": "keyboard", "key": "u" } ]
+    "name": "Toggle craftable recipes only",
+    "bindings": [ { "input_method": "keyboard", "key": ";" } ]
   },
   {
     "type": "keybinding",

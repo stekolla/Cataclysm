@@ -986,18 +986,30 @@ void hierarchical_catalogue() {
         draw_border(window, BORDER_COLOR, _("Hierarchical catalogue"));
         const auto* focused = tree.focused();
         const int split = width * 40 / 100;
-        const int details_width = width - split - 4;
+        const menu_style::pane_layout list_pane{0, split};
+        const menu_style::pane_layout details_pane{split, width - 1};
+        const int details_width = details_pane.content_width();
         mvwvline(window, point(split, 2), LINE_XOXO, rows);
         tree.scroll_to_focus(offset, rows);
         for (int i = offset; i < std::min(tree.rows(), offset + rows); ++i) {
             const auto& node = tree.at(i);
-            const point from(2, i - offset + 2);
+            const point from(list_pane.content_x(), i - offset + 2);
             const auto color = node.group || entries[node.entry].available ? c_white : c_light_gray;
             if (i == tree.selected()) { ui.set_cursor(window, from); }
             trim_and_print(
-                window, from, split - 3, i == tree.selected() ? hilite(color) : color,
-                node.group ? node.heading(split - 3) : node.prefix() + entries[node.entry].label);
+                window, from, list_pane.content_width(),
+                i == tree.selected() ? hilite(color) : color,
+                node.group ? node.heading(list_pane.content_width())
+                           : node.prefix() + entries[node.entry].label);
         }
+        scrollbar()
+            .offset_x(list_pane.scrollbar_x())
+            .offset_y(2)
+            .content_size(tree.rows())
+            .viewport_pos(offset)
+            .viewport_size(rows)
+            .scroll_to_last(false)
+            .apply(window);
         if (focused && focused->group) {
             details = foldstring(focused->label, details_width);
         } else if (focused) {
@@ -1010,9 +1022,7 @@ void hierarchical_catalogue() {
             details = foldstring(_("No entries match."), details_width);
         }
         text_viewport::scroll(details_offset, 0, details.size(), rows);
-        text_viewport::
-            draw(window, point(split + 2, 2), details_width, rows, details, details_offset,
-                 c_light_gray);
+        text_viewport::draw(window, details_pane, 2, rows, details, details_offset, c_light_gray);
         std::vector<action_hint> hints;
         if (focused && focused->group) {
             hints.push_back(

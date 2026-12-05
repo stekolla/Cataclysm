@@ -1689,12 +1689,6 @@ void options_manager::add_options_interface() {
             "If true, actions ( like \"Read\", \"Smoke\", \"Wrap tighter\" ) will be displayed next to the corresponding items."),
         true);
 
-    add("VERBOSE_CRAFTING_SPEED_MODIFIERS", interface,
-        translate_marker("Verbose crafting/construction speed modifiers"),
-        translate_marker(
-            "If true, show 100% crafting/construction speed modifiers in the info panels."),
-        false);
-
     add("AUTOSELECT_SINGLE_VALID_TARGET", interface,
         translate_marker("Autoselect if exactly one valid target"),
         translate_marker(
