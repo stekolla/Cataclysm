@@ -39,23 +39,37 @@ resize. Do not introduce a theme engine, decorative controls, or mouse-dependent
 
 ## Interactive components
 
-| Component                                                  | Prefer it for                                                                    | Limits                                                                                                                            |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| [`uilist`](../../src/ui.h)                                 | Selecting an item or action, with optional search, categories, and descriptions. | Use the settings list rather than encoding editable values into ordinary list strings and custom key handlers.                    |
-| [`query_popup`](../../src/popup.h)                         | Confirmations, warnings, and modal decisions.                                    | For transactional changes, the caller owns the decision and applies it explicitly.                                                |
-| [`string_input_popup`](../../src/string_input_popup.h)     | Short text and numeric entry.                                                    | Single line; check whether input was confirmed and validate it before updating the value.                                         |
-| [`string_editor_window`](../../src/string_editor_window.h) | Longer, multiline text editing.                                                  | The caller provides the window and owns the edited text.                                                                          |
-| [`scrolling_text_view`](../../src/output.h)                | Read-only text that needs independent scrolling.                                 | The caller provides the window and input handling.                                                                                |
-| [`settings_list`](../../src/ui/settings_list.h)            | Editing several settings alongside related actions and read-only information.    | A single vertical list; no tabs or collapsible categories yet. The caller owns values, validation, dependencies, and persistence. |
+| Component                                                  | Prefer it for                                                                    | Limits                                                                                                                        |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [`uilist`](../../src/ui.h)                                 | Selecting an item or action, with optional search, categories, and descriptions. | Use the settings list rather than encoding editable values into ordinary list strings and custom key handlers.                |
+| [`query_popup`](../../src/popup.h)                         | Confirmations, warnings, and modal decisions.                                    | For transactional changes, the caller owns the decision and applies it explicitly.                                            |
+| [`string_input_popup`](../../src/string_input_popup.h)     | Short text and numeric entry.                                                    | Single line; check whether input was confirmed and validate it before updating the value.                                     |
+| [`string_editor_window`](../../src/string_editor_window.h) | Longer, multiline text editing.                                                  | The caller provides the window and owns the edited text.                                                                      |
+| [`scrolling_text_view`](../../src/output.h)                | Read-only text that needs independent scrolling.                                 | The caller provides the window and input handling.                                                                            |
+| [`settings_list`](../../src/ui/settings_list.h)            | Editing several settings alongside related actions and read-only information.    | A single vertical list with optional one-level categories. The caller owns values, validation, dependencies, and persistence. |
 
 For a settings list, add typed rows with accessors to the caller's draft, then select the
-appropriate initial row. Use a description callback if the description depends on the value.
+appropriate initial row. Associate child rows with a category row ID; they are hidden and
+cannot be activated while collapsed. Use `enabled` to gate edits, and
+`inspect_when_disabled` for rows whose explanations should still be selectable. Use a
+read-only row for information that never needs selection.
+
 Left and Right adjust booleans, enumerations, and numbers; Enter activates a command, toggles
-or cycles a value, or opens a nested editor. Bind `HOME` and `END` in the screen's input context;
-those actions do not have global defaults. Bind direct row shortcuts only when useful, and
-use a contextual command for actions that should preserve the current selection. Confirm
-consequential changes with a popup in the caller. See [world setup](../../src/worldfactory.cpp)
-for an example that keeps registration and persistence out of the list.
+or cycles a value, or opens a nested editor. Use the bounded integer control for simple values.
+When the caller owns numeric rules, supply a formatted display value, an adjustment callback,
+an editable value, and a submission callback that returns validation errors. The component
+does not interpret the caller's numeric format or bounds.
+
+Use a description callback for text that changes with the selection or value. Long descriptions
+scroll separately from the rows. Bind `SCROLL_UP` and `SCROLL_DOWN` in the screen's input context
+for keyboard access (use `[` and `]` unless they conflict). Bind `HOME` and `END` locally as well;
+they have no global defaults. Use a contextual command for shortcuts that should preserve the
+selection, and confirm consequential changes in the caller.
+
+See [primary world setup](../../src/worldfactory.cpp) and
+[advanced world settings](../../src/options.cpp) for draft editing without registration or
+persistence. Advanced settings uses the option model for value formatting, validation, and
+prerequisites, and adjusts layout preferences for its longer labels.
 
 ## Domain-specific components
 

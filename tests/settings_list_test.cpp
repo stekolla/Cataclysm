@@ -163,3 +163,82 @@ TEST_CASE("settings_list_handles_empty_and_static_lists", "[unit][settings_list]
     CHECK(menu.selection() == -1);
     CHECK(menu.scroll_offset() == 0);
 }
+
+TEST_CASE("settings_list_only_activates_children_of_expanded_categories", "[unit][settings_list]") {
+    auto menu = settings_list("Settings", "TEST_SETTINGS");
+    const auto category = menu.add_row({"Category", settings_list::category{}});
+    auto count = 0;
+    const auto child = menu.add_row({
+        .label = "Child",
+        .value = settings_list::action{[&] { ++count; }},
+        .parent = category,
+    });
+    const auto next = menu.add_row({"Next", settings_list::category{}});
+    menu.bind_row({"CHILD", to_translation("Child")}, child);
+    menu.set_page_size(1);
+    menu.select(category);
+    menu.handle_action("CHILD", no_editor);
+    CHECK(menu.selection() == category);
+    CHECK(count == 0);
+    menu.handle_action("DOWN", no_editor);
+    CHECK(menu.selection() == next);
+    CHECK(menu.scroll_offset() == 1);
+    menu.handle_action("UP", no_editor);
+    menu.handle_action("RIGHT", no_editor);
+    menu.handle_action("DOWN", no_editor);
+    CHECK(menu.selection() == child);
+    CHECK(menu.scroll_offset() == 1);
+    menu.handle_action("UP", no_editor);
+    menu.handle_action("CHILD", no_editor);
+    CHECK(menu.selection() == child);
+    CHECK(count == 1);
+    menu.handle_action("UP", no_editor);
+    menu.handle_action("LEFT", no_editor);
+    CHECK(menu.selection() == category);
+    CHECK(menu.scroll_offset() == 0);
+    menu.handle_action("DOWN", no_editor);
+    CHECK(menu.selection() == next);
+    menu.handle_action("UP", no_editor);
+    menu.handle_action("CONFIRM", no_editor);
+    menu.handle_action("DOWN", no_editor);
+    CHECK(menu.selection() == child);
+}
+
+TEST_CASE("settings_list_can_inspect_a_disabled_numeric_editor", "[unit][settings_list]") {
+    auto menu = settings_list("Settings", "TEST_SETTINGS");
+    auto enabled = false;
+    auto adjustments = 0;
+    auto submitted = std::string{};
+    const auto id = menu.add_row({
+        .label = "Number",
+        .value =
+            settings_list::numeric_editor{
+                [] { return "31%"; }, [&](int direction) { adjustments += direction; },
+                [] { return "31"; },
+                [&](const std::string& value) {
+                    submitted = value;
+                    return std::nullopt;
+                }},
+        .description = [] { return "Requires another option"; },
+        .enabled = [&] { return enabled; },
+        .inspect_when_disabled = true,
+    });
+    menu.bind_row({"EDIT", to_translation("Edit")}, id);
+    menu.handle_action("CONFIRM", no_editor);
+    menu.handle_action("RIGHT", no_editor);
+    menu.handle_action("EDIT", no_editor);
+    CHECK(menu.selection() == id);
+    CHECK(adjustments == 0);
+    CHECK(submitted.empty());
+
+    enabled = true;
+    menu.handle_action("LEFT", no_editor);
+    CHECK(adjustments == -1);
+    menu.handle_action("CONFIRM", [](const auto& request) -> std::optional<std::string> {
+        CHECK(request.value == "31");
+        return std::nullopt;
+    });
+    CHECK(submitted.empty());
+    menu.handle_action("EDIT", [](const auto&) { return "42"; });
+    CHECK(submitted == "42");
+}

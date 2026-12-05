@@ -74,7 +74,7 @@ auto configure_world(WORLDINFO& draft) -> bool {
     menu.add_row({{}, settings_list::separator{}});
     const auto advanced = menu.add_row({
         _("Advanced settings"),
-        settings_list::action{[&] { get_options().show(false, &draft); }},
+        settings_list::action{[&] { get_options().show_world_settings(draft); }},
         [] { return _("Customize world generation and difficulty settings for this game."); },
     });
     const auto proceed = menu.add_row({

@@ -118,15 +118,16 @@ to the task.
 Use the following conventions for common controls in new interfaces. They are based on existing
 menu, options, and text-input components. Prefer those components over creating replacements.
 
-| Element               | Up / Down        | Left / Right                                    | Enter                                        |
-| --------------------- | ---------------- | ----------------------------------------------- | -------------------------------------------- |
-| Menu or action row    | Move selection   | No action unless horizontal navigation applies  | Activate selected entry                      |
-| Boolean setting       | Move selection   | Toggle value                                    | Toggle value                                 |
-| Enumerated setting    | Move selection   | Previous / next value                           | Cycle to next value, consistent with options |
-| Numeric setting       | Move selection   | Decrease / increase by the configured step      | Open numeric input                           |
-| Editable text field   | Move selection   | No action outside text editing                  | Open text input                              |
-| Collapsible category  | Move selection   | Expand / collapse as supported by the component | Expand or collapse                           |
-| Read-only information | Skip static text | No action                                       | No action                                    |
+| Element               | Up / Down        | Left / Right                                   | Enter                                        |
+| --------------------- | ---------------- | ---------------------------------------------- | -------------------------------------------- |
+| Menu or action row    | Move selection   | No action unless horizontal navigation applies | Activate selected entry                      |
+| Boolean setting       | Move selection   | Toggle value                                   | Toggle value                                 |
+| Enumerated setting    | Move selection   | Previous / next value                          | Cycle to next value, consistent with options |
+| Numeric setting       | Move selection   | Decrease / increase by the configured step     | Open numeric input                           |
+| Editable text field   | Move selection   | No action outside text editing                 | Open text input                              |
+| Collapsible category  | Move selection   | Collapse / expand                              | Toggle expansion                             |
+| Unavailable setting   | Inspect          | No edits                                       | No edits                                     |
+| Read-only information | Skip static text | No action                                      | No action                                    |
 
 ### Selection menus and action rows
 
@@ -164,6 +165,11 @@ in the caller. Display setting names and current values in distinct, aligned col
   `Crafting time` if 50% means crafting takes half as long; `Crafting speed` would imply the opposite.
 - Group related settings. Keep less frequently used or development-only settings out of the primary
   player-facing interface.
+
+- Keep settings with unmet prerequisites selectable so players can inspect the reason, but do not
+  let navigation or shortcuts edit them. Read-only information is not a disabled control.
+- Keep description scrolling independent from list navigation (for example `[` and `]` in world
+  setup), and show the active bindings when a description overflows.
 
 When an existing component already supports a control adequately, preserve its behavior. For
 example, the options interface currently toggles a category header with Left, Right, or Enter;

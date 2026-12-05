@@ -19,6 +19,7 @@ public:
     struct boolean {
         std::function<bool()> get;
         std::function<void(bool)> set;
+        text_source display = {};
     };
     struct enumeration {
         text_source get;
@@ -31,6 +32,12 @@ public:
         int maximum;
         int step = 1;
     };
+    struct numeric_editor {
+        text_source display;
+        std::function<void(int)> adjust;
+        text_source edit_value;
+        std::function<std::optional<std::string>(const std::string&)> submit;
+    };
     struct text {
         text_source get;
         std::function<void(const std::string&)> set;
@@ -40,9 +47,13 @@ public:
         text_source get;
     };
     struct heading {};
+    struct category {
+        bool expanded = false;
+    };
     struct separator {};
-    using control =
-        std::variant<action, boolean, enumeration, numeric, text, read_only, heading, separator>;
+    using control = std::variant<
+        action, boolean, enumeration, numeric, numeric_editor, text, read_only, heading, category,
+        separator>;
 
     struct row {
         std::string label;
@@ -50,6 +61,15 @@ public:
         text_source description = {};
         std::function<bool()> enabled = {};
         std::function<bool()> visible = {};
+        bool inspect_when_disabled = false;
+        std::optional<int> parent = std::nullopt;
+    };
+
+    struct layout {
+        int max_width = 86;
+        int max_rows = 0;
+        int label_percent = 34;
+        int description_rows = 3;
     };
 
     struct edit_request {
@@ -61,6 +81,7 @@ public:
     using editor = std::function<std::optional<std::string>(const edit_request&)>;
 
     settings_list(std::string title, std::string category);
+    settings_list(std::string title, std::string category, layout preferences);
 
     auto add_row(row entry) -> int;
     void add_shortcut(action_hint hint, command invoke);
@@ -84,6 +105,7 @@ private:
 
     std::string title_;
     std::string category_;
+    layout layout_;
     std::vector<row> rows_;
     std::vector<int> visible_;
     std::vector<shortcut> shortcuts_;
@@ -96,6 +118,5 @@ private:
     auto shortcut_available(const shortcut& binding) const -> bool;
     void refresh();
     void navigate(const std::string& id);
-    auto activate(const row& entry, int direction, const editor& edit)
-        -> std::optional<std::string>;
+    auto activate(row& entry, int direction, const editor& edit) -> std::optional<std::string>;
 };

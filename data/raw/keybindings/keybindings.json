@@ -910,10 +910,52 @@
   },
   {
     "type": "keybinding",
+    "id": "SCROLL_UP",
+    "category": "WORLD_SETUP",
+    "name": "Scroll description up",
+    "bindings": [ { "input_method": "keyboard", "key": "[" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SCROLL_DOWN",
+    "category": "WORLD_SETUP",
+    "name": "Scroll description down",
+    "bindings": [ { "input_method": "keyboard", "key": "]" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "RESET_WORLD_SETTINGS",
     "category": "ADVANCED_WORLD_SETTINGS",
     "name": "Reset advanced settings",
     "bindings": [ { "input_method": "keyboard", "key": "r" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "ADVANCED_WORLD_SETTINGS",
+    "name": "Go to first entry",
+    "bindings": [ { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "ADVANCED_WORLD_SETTINGS",
+    "name": "Go to last entry",
+    "bindings": [ { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SCROLL_UP",
+    "category": "ADVANCED_WORLD_SETTINGS",
+    "name": "Scroll description up",
+    "bindings": [ { "input_method": "keyboard", "key": "[" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SCROLL_DOWN",
+    "category": "ADVANCED_WORLD_SETTINGS",
+    "name": "Scroll description down",
+    "bindings": [ { "input_method": "keyboard", "key": "]" } ]
   },
   {
     "type": "keybinding",

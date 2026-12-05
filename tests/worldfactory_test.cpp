@@ -9,6 +9,7 @@
 #include "world.h"
 #include "worldfactory.h"
 
+#include <locale>
 #include <ostream>
 #include <sstream>
 #include <string>
@@ -161,4 +162,55 @@ TEST_CASE("world_city_size_zero_migrates_to_minimum", "[data][world][save]") {
     CHECK(size.getValue() == "12");
     size.setNext();
     CHECK(size.getValue() == "4");
+}
+
+TEST_CASE("world_numeric_editing_preserves_option_semantics", "[data][world]") {
+    auto draft = WORLDINFO{};
+    draft.reset_advanced_settings();
+    auto& health = draft.WORLD_OPTIONS.at("MONSTER_RESILIENCE");
+    const auto& global_health = get_options().get_option("MONSTER_RESILIENCE");
+    const auto original_global = global_health.getValue();
+    CHECK(health.numeric_edit_value() == "100");
+    CHECK(health.getValueName() == "100%");
+    CHECK_FALSE(health.submit_numeric_edit("100%"));
+    CHECK_FALSE(health.submit_numeric_edit("99999999999999999"));
+    CHECK(health.getValueName() == "100%");
+    REQUIRE(health.submit_numeric_edit("1000"));
+    health.setNext();
+    CHECK(health.getValueName() == "1%");
+    health.setPrev();
+    CHECK(health.getValueName() == "1000%");
+    CHECK(global_health.getValue() == original_global);
+
+    auto& density = draft.WORLD_OPTIONS.at("SPAWN_DENSITY");
+    const auto decimal = std::use_facet<std::numpunct<char>>(std::locale()).decimal_point();
+    const auto input = std::string("2") + decimal + "984";
+    REQUIRE(density.submit_numeric_edit(input));
+    CHECK(density.value_as<float>() == 2.98f);
+    CHECK_FALSE(density.submit_numeric_edit(input + "x"));
+    CHECK(density.value_as<float>() == 2.98f);
+    density.setNext();
+    CHECK(density.value_as<float>() == .5f);
+    density.setNext();
+    CHECK(density.value_as<float>() == .55f);
+    draft.reset_advanced_settings();
+    CHECK(health.getValueName() == "100%");
+    CHECK(density.value_as<float>() == 1.0f);
+}
+
+TEST_CASE("world_prerequisites_resolve_against_the_draft", "[data][world]") {
+    auto draft = WORLDINFO{};
+    const auto& global_locks = get_options().get_option("VEHICLE_LOCKS");
+    const auto original_global = global_locks.getValue();
+    auto& option = draft.WORLD_OPTIONS.at("VEHICLE_DAMAGE");
+    option.setPrerequisite("VEHICLE_LOCKS", "true");
+    auto& locks = draft.WORLD_OPTIONS.at("VEHICLE_LOCKS");
+    locks.setValue(std::string("false"));
+    CHECK_FALSE(option.check_prerequisite(draft.WORLD_OPTIONS));
+    locks.setValue(std::string("true"));
+    CHECK(option.check_prerequisite(draft.WORLD_OPTIONS));
+    CHECK(global_locks.getValue() == original_global);
+    draft.WORLD_OPTIONS.erase("VEHICLE_LOCKS");
+    CHECK_FALSE(option.check_prerequisite(draft.WORLD_OPTIONS));
+    CHECK_FALSE(draft.WORLD_OPTIONS.contains("VEHICLE_LOCKS"));
 }

@@ -33,7 +33,7 @@
 #include "string_utils.h"
 #include "title_screen.h"
 #include "translations.h"
-#include "ui/action_hints.h"
+#include "ui/settings_list.h"
 #include "ui_manager.h"
 #include "worldfactory.h"
 
@@ -815,16 +815,19 @@ bool options_manager::cOpt::hasPrerequisite() const { return !sPrerequisite.empt
 
 bool options_manager::cOpt::checkPrerequisite() const {
     if (!hasPrerequisite()) { return true; }
-    bool isPrerequisiteFulfilled = false;
-    const std::string prerequisite_option_value =
-        get_options().get_option(sPrerequisite).getValue();
-    for (const std::string& sAllowedPrerequisiteValue : sPrerequisiteAllowedValues) {
-        if (prerequisite_option_value == sAllowedPrerequisiteValue) {
-            isPrerequisiteFulfilled = true;
-            break;
-        }
-    }
-    return isPrerequisiteFulfilled;
+    auto& manager = get_options();
+    return manager.has_option(sPrerequisite)
+        && prerequisite_matches(manager.get_option(sPrerequisite));
+}
+
+auto options_manager::cOpt::check_prerequisite(const options_container& context) const -> bool {
+    if (!hasPrerequisite()) { return true; }
+    const auto prerequisite = context.find(sPrerequisite);
+    return prerequisite != context.end() && prerequisite_matches(prerequisite->second);
+}
+
+auto options_manager::cOpt::prerequisite_matches(const cOpt& prerequisite) const -> bool {
+    return std::ranges::contains(sPrerequisiteAllowedValues, prerequisite.getValue());
 }
 
 // helper functions
@@ -975,6 +978,30 @@ std::string options_manager::cOpt::getValueName() const {
     }
 
     return getValue();
+}
+
+auto options_manager::cOpt::numeric_edit_value() const -> std::string {
+    return sType == "int" ? std::to_string(iSet) : getValue();
+}
+
+auto options_manager::cOpt::submit_numeric_edit(const std::string& value) -> bool {
+    auto input = std::istringstream(value);
+    if (sType == "int") {
+        auto number = 0;
+        if (!(input >> number) || !(input >> std::ws).eof()) { return false; }
+        setValue(number);
+    } else if (sType == "float") {
+        auto number = 0.0f;
+        if (!(input >> number) || !std::isfinite(number) || !(input >> std::ws).eof()) {
+            return false;
+        }
+        if (sPage == world_default) { number = std::round(number * 100.f) / 100.f; }
+        setValue(number);
+    } else {
+        debugmsg("Tried to edit non-numeric option %s as a number", sName);
+        return false;
+    }
+    return true;
 }
 
 std::string options_manager::cOpt::getDefaultText(const bool bTranslated) const {
@@ -3122,13 +3149,8 @@ static void refresh_tiles(bool, bool, bool, bool) {}
 #endif // TILES
 
 static void draw_borders_external(
-    const catacurses::window& w, int horizontal_level, const std::set<int>& vert_lines,
-    const bool world_options_only) {
-    if (world_options_only) {
-        draw_border(w, BORDER_COLOR, _(" Advanced World Settings "), c_white);
-    } else {
-        draw_border(w, BORDER_COLOR, _(" OPTIONS "));
-    }
+    const catacurses::window& w, int horizontal_level, const std::set<int>& vert_lines) {
+    draw_border(w, BORDER_COLOR, _(" OPTIONS "));
     // intersections
     mvwputch(w, point(0, horizontal_level), BORDER_COLOR, LINE_XXXO);              // |-
     mvwputch(w, point(getmaxx(w) - 1, horizontal_level), BORDER_COLOR, LINE_XOXX); // -|
@@ -3202,17 +3224,137 @@ struct string_col {
     string_col(const std::string& s, nc_color col): s(s), col(col) {}
 };
 
-void options_manager::show(bool ingame, WORLDINFO* draft) {
-    const auto world_options_only = draft != nullptr;
+void options_manager::show_world_settings(WORLDINFO& draft) const {
+    const auto page = std::ranges::find(pages_, world_default, &Page::id_);
+    if (page == pages_.end()) {
+        debugmsg("World options page is missing");
+        return;
+    }
+
+    auto menu = settings_list(
+        _("Advanced World Settings"), "ADVANCED_WORLD_SETTINGS",
+        {.max_width = 100, .max_rows = 22, .label_percent = 72, .description_rows = 4});
+    menu.add_row(
+        {_("Difficulty"), settings_list::read_only{[&] { return draft.difficulty_name(); }}});
+    menu.add_row({{}, settings_list::separator{}});
+    auto& context = draft.WORLD_OPTIONS;
+    auto categories = std::unordered_map<std::string, int>{};
+    for (const auto& item : page->items_) {
+        if (item.type == ItemType::GroupHeader) {
+            const auto& group = find_group(item.group);
+            categories.emplace(
+                item.group,
+                menu.add_row(
+                    {group.name_.translated(), settings_list::category{},
+                     [tooltip = group.tooltip_] { return tooltip.translated(); }}));
+            continue;
+        }
+        const auto group = categories.find(item.group);
+        const auto parent = group == categories.end() ? std::nullopt : std::optional(group->second);
+        if (item.type == ItemType::BlankLine) {
+            menu.add_row({.label = {}, .value = settings_list::separator{}, .parent = parent});
+            continue;
+        }
+        const auto found = context.find(item.data);
+        if (found == context.end()) {
+            debugmsg("Missing world draft option %s", item.data);
+            continue;
+        }
+        auto& option = found->second;
+        const auto display = [&option] { return option.getValueName(); };
+        const auto adjust = [&option](int direction) {
+            if (direction < 0) {
+                option.setPrev();
+            } else {
+                option.setNext();
+            }
+        };
+        auto control = settings_list::control{};
+        const auto type = option.getType();
+        if (type == "bool") {
+            control = settings_list::boolean{
+                [&option] { return option.value_as<bool>(); },
+                [&option](bool value) { option.setValue(std::string(value ? "true" : "false")); },
+                display};
+        } else if (type == "int" || type == "float") {
+            control = settings_list::numeric_editor{
+                display, adjust, [&option] { return option.numeric_edit_value(); },
+                [&option](const std::string& value) -> std::optional<std::string> {
+                    if (option.submit_numeric_edit(value)) { return std::nullopt; }
+                    return _("Invalid input: not a number");
+                }};
+        } else if (type == "string_input") {
+            control = settings_list::
+                text{display, [&option](const std::string& value) { option.setValue(value); },
+                     option.getMaxLength()};
+        } else if (type == "string_select" || type == "int_map") {
+            control = settings_list::enumeration{display, adjust};
+        } else {
+            debugmsg("Unsupported world option type %s for %s", type, item.data);
+            continue;
+        }
+
+        menu.add_row({
+            .label = option.getMenuText(),
+            .value = std::move(control),
+            .description =
+                [&option, &context] {
+                    auto description =
+                        string_format("%s\n%s", option.getTooltip(), option.getDefaultText());
+                    if (!option.check_prerequisite(context)) {
+                        const auto prerequisite = context.find(option.getPrerequisite());
+                        if (prerequisite == context.end()) {
+                            description =
+                                string_format(_("Unavailable: prerequisite %s is missing."),
+                                              option.getPrerequisite())
+                                + "\n" + description;
+                        } else {
+                            const auto& required = prerequisite->second;
+                            const auto values = enumerate_as_string(
+                                option.sPrerequisiteAllowedValues.begin(),
+                                option.sPrerequisiteAllowedValues.end(),
+                                [&required](const std::string& value) -> std::string {
+                                    if (required.getType() == "bool") {
+                                        if (value == "true") { return _("True"); }
+                                        if (value == "false") { return _("False"); }
+                                    }
+                                    for (const auto& item : required.vItems) {
+                                        if (item.first == value) {
+                                            return item.second.translated();
+                                        }
+                                    }
+                                    return value;
+                                },
+                                enumeration_conjunction::or_);
+                            description =
+                                string_format(_("Unavailable: %1$s must be set to %2$s."),
+                                              required.getMenuText(), values)
+                                + "\n" + description;
+                        }
+                    }
+                    return description;
+                },
+            .enabled = [&option, &context] { return option.check_prerequisite(context); },
+            .inspect_when_disabled = true,
+            .parent = parent,
+        });
+    }
+    menu.add_shortcut({"RESET_WORLD_SETTINGS", to_translation("Reset settings")}, [&draft] {
+        if (query_yn(_("Reset all advanced settings to their defaults for this game?"))) {
+            draft.reset_advanced_settings();
+        }
+    });
+    menu.run();
+}
+
+void options_manager::show(bool ingame) {
     const int iWorldOptPage =
         std::ranges::find_if(pages_, [&](const Page& p) { return p.id_ == world_default; })
         - pages_.begin();
 
     // temporary alias so the code below does not need to be changed
     options_container& OPTIONS = options;
-    options_container& ACTIVE_WORLD_OPTIONS = draft ? draft->WORLD_OPTIONS : OPTIONS;
-
-    if (!world_options_only) { refresh_title_screen_option(); }
+    refresh_title_screen_option();
 
     auto OPTIONS_OLD = OPTIONS;
     if (world_generator->active_world == nullptr) { ingame = false; }
@@ -3221,7 +3363,7 @@ void options_manager::show(bool ingame, WORLDINFO* draft) {
     vert_lines.insert(4);
     vert_lines.insert(60);
 
-    int iCurrentPage = world_options_only ? iWorldOptPage : 0;
+    int iCurrentPage = 0;
     int iCurrentLine = 0;
     int iStartPos = 0;
 
@@ -3229,24 +3371,14 @@ void options_manager::show(bool ingame, WORLDINFO* draft) {
     groups_state.emplace("", true); // Non-existent group
     for (const Group& g : groups_) { groups_state.emplace(g.id_, false); }
 
-    input_context ctxt(world_options_only ? "ADVANCED_WORLD_SETTINGS" : "OPTIONS");
+    input_context ctxt("OPTIONS");
     ctxt.register_cardinal();
     ctxt.register_action("QUIT");
-    if (world_options_only) {
-        ctxt.register_action("RESET_WORLD_SETTINGS");
-    } else {
-        ctxt.register_action("NEXT_TAB");
-        ctxt.register_action("PREV_TAB");
-    }
+    ctxt.register_action("NEXT_TAB");
+    ctxt.register_action("PREV_TAB");
     ctxt.register_action("CONFIRM");
     ctxt.register_action("HELP_KEYBINDINGS");
 
-    const auto world_hints = std::vector<action_hint>{
-        {"CONFIRM", to_translation("Select")},
-        {"RESET_WORLD_SETTINGS", to_translation("Reset settings")},
-        {"QUIT", to_translation("Back")},
-    };
-    auto iWorldOffset = 0;
     int iMinScreenWidth = 0;
     const int iTooltipHeight = 4;
     int iContentHeight = 0;
@@ -3269,21 +3401,16 @@ void options_manager::show(bool ingame, WORLDINFO* draft) {
         }
 
         iMinScreenWidth = std::max(FULL_SCREEN_WIDTH, TERMX / 2);
-        if (world_options_only) {
-            const auto hints = format_action_hints(ctxt, world_hints, iMinScreenWidth - 4);
-            iWorldOffset = 1 + std::min(2, static_cast<int>(hints.size()));
-        }
         const int iOffsetX = TERMX > FULL_SCREEN_WIDTH ? (TERMX - iMinScreenWidth) / 2 : 0;
-        iContentHeight = TERMY - 3 - iTooltipHeight - iWorldOffset;
+        iContentHeight = TERMY - 3 - iTooltipHeight;
 
         w_options_border = catacurses::newwin(TERMY, iMinScreenWidth, point(iOffsetX, 0));
-        w_options_tooltip = catacurses::
-            newwin(iTooltipHeight, iMinScreenWidth - 2, point(1 + iOffsetX, 1 + iWorldOffset));
-        w_options_header = catacurses::
-            newwin(1, iMinScreenWidth - 2, point(1 + iOffsetX, 1 + iTooltipHeight + iWorldOffset));
-        w_options = catacurses::newwin(
-            iContentHeight, iMinScreenWidth - 2,
-            point(1 + iOffsetX, iTooltipHeight + 2 + iWorldOffset));
+        w_options_tooltip =
+            catacurses::newwin(iTooltipHeight, iMinScreenWidth - 2, point(1 + iOffsetX, 1));
+        w_options_header =
+            catacurses::newwin(1, iMinScreenWidth - 2, point(1 + iOffsetX, 1 + iTooltipHeight));
+        w_options = catacurses::
+            newwin(iContentHeight, iMinScreenWidth - 2, point(1 + iOffsetX, iTooltipHeight + 2));
 
         ui.position_from_window(w_options_border);
     };
@@ -3297,19 +3424,10 @@ void options_manager::show(bool ingame, WORLDINFO* draft) {
         werase(w_options_tooltip);
         werase(w_options);
 
-        draw_borders_external(
-            w_options_border, iTooltipHeight + 1 + iWorldOffset, vert_lines, world_options_only);
-        if (draft) {
-            const auto header = string_format(_("Difficulty: %s"), draft->difficulty_name());
-            mvwprintz(w_options_border, point(2, 1), c_white,
-                      utf8_truncate(header, iMinScreenWidth - 4));
-            draw_action_hints(
-                w_options_border, point(2, 2),
-                format_action_hints(ctxt, world_hints, iMinScreenWidth - 4), iWorldOffset - 1);
-        }
+        draw_borders_external(w_options_border, iTooltipHeight + 1, vert_lines);
         draw_borders_internal(w_options_header, vert_lines);
 
-        auto& cOPTIONS = ACTIVE_WORLD_OPTIONS;
+        auto& cOPTIONS = OPTIONS;
 
         const Page& page = pages_[iCurrentPage];
         const std::vector<PageItem>& page_items = page.items_;
@@ -3430,20 +3548,18 @@ void options_manager::show(bool ingame, WORLDINFO* draft) {
 
         draw_scrollbar(
             w_options_border, iCurrentLine, iContentHeight, static_cast<int>(visible_items.size()),
-            point(0, iTooltipHeight + 2 + iWorldOffset), BORDER_COLOR);
+            point(0, iTooltipHeight + 2), BORDER_COLOR);
         wnoutrefresh(w_options_border);
 
         // Draw Tabs
-        if (!world_options_only) {
-            mvwprintz(w_options_header, point(7, 0), c_white, "");
-            for (int i = 0; i < static_cast<int>(pages_.size()); i++) {
-                if (i == iWorldOptPage) { continue; }
-                wprintz(w_options_header, c_white, "[");
-                wprintz(w_options_header, iCurrentPage == i ? hilite(c_light_green) : c_light_green,
-                        "%s", pages_[i].name_);
-                wprintz(w_options_header, c_white, "]");
-                wputch(w_options_header, BORDER_COLOR, LINE_OXOX);
-            }
+        mvwprintz(w_options_header, point(7, 0), c_white, "");
+        for (int i = 0; i < static_cast<int>(pages_.size()); i++) {
+            if (i == iWorldOptPage) { continue; }
+            wprintz(w_options_header, c_white, "[");
+            wprintz(w_options_header, iCurrentPage == i ? hilite(c_light_green) : c_light_green,
+                    "%s", pages_[i].name_);
+            wprintz(w_options_header, c_white, "]");
+            wputch(w_options_header, BORDER_COLOR, LINE_OXOX);
         }
 
         wnoutrefresh(w_options_header);
@@ -3463,18 +3579,9 @@ void options_manager::show(bool ingame, WORLDINFO* draft) {
         Page& page = pages_[iCurrentPage];
         auto& page_items = page.items_;
 
-        auto& cOPTIONS = ACTIVE_WORLD_OPTIONS;
+        auto& cOPTIONS = OPTIONS;
 
         const std::string action = ctxt.handle_input();
-
-        if (draft && action == "QUIT") { return; }
-        if (draft && action == "HELP_KEYBINDINGS") { ui.mark_resize(); }
-        if (draft && action == "RESET_WORLD_SETTINGS") {
-            if (query_yn(_("Reset all advanced settings to their defaults for this game?"))) {
-                draft->reset_advanced_settings();
-            }
-            continue;
-        }
 
         const PageItem& curr_item = page_items[iCurrentLine];
 
@@ -3519,8 +3626,7 @@ void options_manager::show(bool ingame, WORLDINFO* draft) {
                             float tmpFloat;
                             ssTemp >> tmpFloat;
                             if (ssTemp && std::isfinite(tmpFloat) && (ssTemp >> std::ws).eof()) {
-                                current_opt.setValue(
-                                    draft ? std::round(tmpFloat * 100.f) / 100.f : tmpFloat);
+                                current_opt.setValue(tmpFloat);
                             } else {
                                 popup(_("Invalid input: not a number"));
                             }
@@ -3582,10 +3688,8 @@ void options_manager::show(bool ingame, WORLDINFO* draft) {
                     break;
                 }
                 case ItemType::GroupHeader: {
-                    if (!draft || action == "CONFIRM") {
-                        bool& state = groups_state[curr_item.data];
-                        state = !state;
-                    }
+                    bool& state = groups_state[curr_item.data];
+                    state = !state;
                     break;
                 }
                 case ItemType::BlankLine: {

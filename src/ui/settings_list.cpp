@@ -9,6 +9,7 @@
 #include "point.h"
 #include "string_formatter.h"
 #include "string_input_popup.h"
+#include "ui/menu_style.h"
 #include "ui_manager.h"
 
 #include <algorithm>
@@ -29,12 +30,17 @@ auto is_static(const settings_list::control& value) -> bool {
 auto is_adjustable(const settings_list::control& value) -> bool {
     return std::holds_alternative<settings_list::boolean>(value)
         || std::holds_alternative<settings_list::enumeration>(value)
-        || std::holds_alternative<settings_list::numeric>(value);
+        || std::holds_alternative<settings_list::numeric>(value)
+        || std::holds_alternative<settings_list::numeric_editor>(value);
+}
+
+auto is_enabled(const settings_list::row& entry) -> bool {
+    return !entry.enabled || entry.enabled();
 }
 
 auto display_value(const settings_list::control& value) -> std::string {
     if (const auto* setting = std::get_if<settings_list::boolean>(&value)) {
-        return setting->get() ? _("On") : _("Off");
+        return setting->display ? setting->display() : setting->get() ? _("On") : _("Off");
     }
     if (const auto* setting = std::get_if<settings_list::enumeration>(&value)) {
         return setting->get();
@@ -42,17 +48,14 @@ auto display_value(const settings_list::control& value) -> std::string {
     if (const auto* setting = std::get_if<settings_list::numeric>(&value)) {
         return std::to_string(setting->get());
     }
+    if (const auto* setting = std::get_if<settings_list::numeric_editor>(&value)) {
+        return setting->display();
+    }
     if (const auto* setting = std::get_if<settings_list::text>(&value)) { return setting->get(); }
     if (const auto* setting = std::get_if<settings_list::read_only>(&value)) {
         return setting->get();
     }
     return {};
-}
-
-void draw_divider(const catacurses::window& window, int width, int y) {
-    mvwputch(window, point(0, y), BORDER_COLOR, LINE_XXXO);
-    for (auto x = 1; x < width - 1; ++x) { mvwputch(window, point(x, y), BORDER_COLOR, LINE_OXOX); }
-    mvwputch(window, point(width - 1, y), BORDER_COLOR, LINE_XOXX);
 }
 
 auto bounded_text(const std::string& value, int width) -> std::string {
@@ -64,11 +67,22 @@ auto bounded_text(const std::string& value, int width) -> std::string {
 } // namespace
 
 settings_list::settings_list(std::string title, std::string category)
+    : settings_list(std::move(title), std::move(category), layout{}) {}
+
+settings_list::settings_list(std::string title, std::string category, layout preferences)
     : title_(std::move(title)),
-      category_(std::move(category)) {}
+      category_(std::move(category)),
+      layout_(preferences) {}
 
 auto settings_list::add_row(row entry) -> int {
     const auto id = static_cast<int>(rows_.size());
+    if (entry.parent
+        && (*entry.parent < 0 || *entry.parent >= id
+            || std::holds_alternative<category>(entry.value)
+            || !std::holds_alternative<category>(rows_[*entry.parent].value))) {
+        debugmsg("Invalid settings list category for %s", entry.label);
+        return -1;
+    }
     rows_.push_back(std::move(entry));
     return id;
 }
@@ -99,18 +113,25 @@ auto settings_list::scroll_offset() const -> int { return offset_; }
 
 auto settings_list::selectable(int row_id) const -> bool {
     const auto& entry = rows_[row_id];
-    return !is_static(entry.value) && (!entry.enabled || entry.enabled());
+    return !is_static(entry.value) && (entry.inspect_when_disabled || is_enabled(entry));
 }
 
 auto settings_list::shortcut_available(const shortcut& binding) const -> bool {
     const auto* row_id = std::get_if<int>(&binding.target);
-    return !row_id || (std::ranges::binary_search(visible_, *row_id) && selectable(*row_id));
+    return !row_id
+        || (std::ranges::binary_search(visible_, *row_id) && selectable(*row_id)
+            && is_enabled(rows_[*row_id]));
 }
 
 void settings_list::refresh() {
     visible_.clear();
     for (auto id = 0; id < static_cast<int>(rows_.size()); ++id) {
         const auto& entry = rows_[id];
+        if (entry.parent
+            && (!std::ranges::binary_search(visible_, *entry.parent)
+                || !std::get<category>(rows_[*entry.parent].value).expanded)) {
+            continue;
+        }
         if (!entry.visible || entry.visible()) { visible_.push_back(id); }
     }
 
@@ -168,10 +189,13 @@ void settings_list::navigate(const std::string& id) {
     }
 }
 
-auto settings_list::activate(const row& entry, int direction, const editor& edit)
+auto settings_list::activate(row& entry, int direction, const editor& edit)
     -> std::optional<std::string> {
+    if (!is_enabled(entry)) { return std::nullopt; }
     const auto confirm = direction == 0;
-    if (const auto* setting = std::get_if<boolean>(&entry.value)) {
+    if (auto* group = std::get_if<category>(&entry.value)) {
+        group->expanded = confirm ? !group->expanded : direction > 0;
+    } else if (const auto* setting = std::get_if<boolean>(&entry.value)) {
         setting->set(!setting->get());
     } else if (const auto* setting = std::get_if<enumeration>(&entry.value)) {
         setting->adjust(confirm ? 1 : direction);
@@ -191,6 +215,12 @@ auto settings_list::activate(const row& entry, int direction, const editor& edit
         const auto bounded = static_cast<int>(
             std::clamp<std::int64_t>(value, setting->minimum, setting->maximum));
         if (bounded != setting->get()) { setting->set(bounded); }
+    } else if (const auto* setting = std::get_if<numeric_editor>(&entry.value)) {
+        if (!confirm) {
+            setting->adjust(direction);
+        } else if (const auto input = edit({entry.label, setting->edit_value(), 32, false})) {
+            return setting->submit(*input);
+        }
     } else if (confirm) {
         if (const auto* setting = std::get_if<text>(&entry.value)) {
             if (const auto input = edit(
@@ -250,51 +280,90 @@ auto settings_list::run() -> bool {
         context.register_action(binding.hint.action, binding.hint.label);
     }
 
-    const auto hints = [&](bool show_all, bool adjustable) {
-        auto result = std::vector<
-            action_hint>{{"CONFIRM", to_translation("Select")}, {"QUIT", to_translation("Back")}};
-        for (const auto& binding : shortcuts_) {
-            if (show_all || shortcut_available(binding)) { result.push_back(binding.hint); }
-        }
-        if (adjustable) {
-            result.push_back({"LEFT", to_translation("Previous value")});
-            result.push_back({"RIGHT", to_translation("Next value")});
-        }
-        return result;
-    };
     const auto has_descriptions = std::ranges::any_of(rows_, [](const row& entry) {
         return static_cast<bool>(entry.description);
     });
-    const auto has_adjustable = std::ranges::any_of(rows_, [](const row& entry) {
-        return is_adjustable(entry.value);
-    });
+    if (has_descriptions) {
+        context.register_action("SCROLL_UP", to_translation("Scroll description up"));
+        context.register_action("SCROLL_DOWN", to_translation("Scroll description down"));
+    }
+    const auto hints = [&](const row* entry, bool overflow, bool measure, bool expanded) {
+        auto result = std::vector<action_hint>{{"QUIT", to_translation("Back")}};
+        if (entry && (measure || is_enabled(*entry))) {
+            const auto group = std::holds_alternative<category>(entry->value);
+            const auto edits =
+                std::holds_alternative<numeric>(entry->value)
+                || std::holds_alternative<numeric_editor>(entry->value)
+                || std::holds_alternative<text>(entry->value);
+            result.push_back(
+                {"CONFIRM",
+                 group   ? (expanded ? to_translation("Collapse") : to_translation("Expand"))
+                 : edits ? to_translation("Edit")
+                         : to_translation("Select")});
+            if (is_adjustable(entry->value)) {
+                result.push_back({"LEFT", to_translation("Previous")});
+                result.push_back({"RIGHT", to_translation("Next")});
+            }
+        }
+        if (overflow) {
+            result.push_back({"SCROLL_UP", to_translation("Description up")});
+            result.push_back({"SCROLL_DOWN", to_translation("Description down")});
+        }
+        for (const auto& binding : shortcuts_) {
+            if (measure || shortcut_available(binding)) { result.push_back(binding.hint); }
+        }
+        return result;
+    };
 
     auto window = catacurses::window{};
     auto width = 0;
     auto label_width = 0;
     auto desc_height = 0;
+    auto desc_offset = 0;
+    auto desc_max_offset = 0;
     auto hint_height = 0;
     auto ui = ui_adaptor{};
     ui.on_screen_resize([&](ui_adaptor& adaptor) {
-        width = std::min(86, TERMX - 2);
+        width = std::min(std::max(40, layout_.max_width), TERMX - 2);
         const auto inner_width = width - 4;
-        label_width = std::min(16, inner_width / 3);
+        const auto label_limit = inner_width * std::clamp(layout_.label_percent, 25, 75) / 100;
+        label_width = std::min(16, label_limit);
+        auto hint_count = static_cast<int>(
+            format_action_hints(context, hints(nullptr, has_descriptions, true, false), inner_width)
+                .size());
         for (const auto& entry : rows_) {
-            if (!std::holds_alternative<action>(entry.value)
+            const auto group = std::holds_alternative<category>(entry.value);
+            if (!group && !std::holds_alternative<action>(entry.value)
                 && !std::holds_alternative<heading>(entry.value)) {
+                const auto indent = entry.parent ? 2 : 0;
                 label_width =
-                    std::max(label_width, std::min(utf8_width(entry.label), inner_width / 3));
+                    std::max(label_width, std::min(utf8_width(entry.label) + indent, label_limit));
+            }
+            if (!is_static(entry.value)) {
+                for (auto expanded : {false, true}) {
+                    if (expanded && !group) { continue; }
+                    hint_count = std::max(
+                        hint_count,
+                        static_cast<int>(
+                            format_action_hints(
+                                context, hints(&entry, has_descriptions, true, expanded),
+                                inner_width)
+                                .size()));
+                }
             }
         }
-        // Leave room for the list before reserving space for bounded auxiliary regions.
-        const auto hint_count = static_cast<int>(
-            format_action_hints(context, hints(true, has_adjustable), inner_width).size());
         hint_height = std::min({hint_count, 4, std::max(0, TERMY - 4)});
         const auto hint_region = hint_height > 0 ? hint_height + 1 : 0;
-        desc_height = has_descriptions ? std::clamp(TERMY - hint_region - 5, 0, 3) : 0;
+        desc_height =
+            has_descriptions
+                ? std::min(std::clamp(layout_.description_rows, 1, 8),
+                           std::max(0, (TERMY - hint_region - 3) / 2))
+                : 0;
         const auto desc_region = desc_height > 0 ? desc_height + 1 : 0;
-        set_page_size(
-            std::min(static_cast<int>(rows_.size()), TERMY - hint_region - desc_region - 2));
+        const auto row_limit =
+            layout_.max_rows > 0 ? layout_.max_rows : static_cast<int>(rows_.size());
+        set_page_size(std::min(
+            {row_limit, static_cast<int>(rows_.size()), TERMY - hint_region - desc_region - 2}));
         const auto height = page_size_ + hint_region + desc_region + 2;
         window =
             catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
@@ -305,8 +374,7 @@ auto settings_list::run() -> bool {
         const auto value_x = label_width + 4;
         const auto value_width = width - value_x - 2;
         werase(window);
-        draw_border(window, BORDER_COLOR, " " + bounded_text(title_, inner_width - 2) + " ",
-                    c_white);
+        menu_style::draw_frame(window, title_, BORDER_COLOR, menu_style::text());
 
         for (auto i = 0; i < page_size_ && offset_ + i < static_cast<int>(visible_.size()); ++i) {
             const auto row_id = visible_[offset_ + i];
@@ -314,24 +382,29 @@ auto settings_list::run() -> bool {
             if (std::holds_alternative<separator>(entry.value)) { continue; }
             const auto y = i + 1;
             const auto selected = row_id == selected_;
-            const auto enabled = selectable(row_id);
+            const auto enabled = is_enabled(entry);
             const auto is_heading = std::holds_alternative<heading>(entry.value);
-            const auto has_value = !is_heading && !std::holds_alternative<action>(entry.value);
+            const auto* group = std::get_if<category>(&entry.value);
+            const auto has_value =
+                !is_heading && !group && !std::holds_alternative<action>(entry.value);
+            const auto foreground = enabled ? menu_style::text() : menu_style::disabled();
             const auto color =
-                selected ? hilite(c_white)
-                : enabled || is_heading
-                    ? c_white
-                    : c_dark_gray;
+                selected && enabled ? menu_style::selected()
+                : selected          ? hilite(foreground)
+                                    : foreground;
             if (selected) {
-                mvwprintz(window, point(1, y), color, ">" + std::string(inner_width + 1, ' '));
+                mvwprintz(window, point(1, y), menu_style::selected(),
+                          ">" + std::string(inner_width + 1, ' '));
             }
-            mvwprintz(window, point(3, y), color,
-                      bounded_text(entry.label, has_value ? label_width : inner_width - 1));
+            const auto indent = entry.parent ? 2 : 0;
+            const auto label = group ? (group->expanded ? "- " : "+ ") + entry.label : entry.label;
+            mvwprintz(window, point(3 + indent, y), color,
+                      bounded_text(label, (has_value ? label_width : inner_width - 1) - indent));
             if (has_value) {
                 const auto value = display_value(entry.value);
                 const auto value_color = selected ? color : enabled ? c_light_gray : c_dark_gray;
                 const auto formatted =
-                    is_adjustable(entry.value) && value_width > 4
+                    enabled && is_adjustable(entry.value) && value_width > 4
                         ? "< " + bounded_text(value, value_width - 4) + " >"
                         : bounded_text(value, value_width);
                 mvwprintz(window, point(value_x, y), value_color, formatted);
@@ -348,22 +421,46 @@ auto settings_list::run() -> bool {
         }
 
         auto y = page_size_ + 1;
+        const auto* entry = selected_ >= 0 ? &rows_[selected_] : nullptr;
         if (desc_height > 0) {
-            draw_divider(window, width, y++);
-            if (selected_ >= 0 && rows_[selected_].description) {
-                const auto lines = foldstring(rows_[selected_].description(), inner_width);
-                for (auto i = 0; i < desc_height && i < static_cast<int>(lines.size()); ++i) {
-                    trim_and_print(window, point(2, y + i), inner_width, c_light_gray, lines[i]);
+            menu_style::draw_divider(window, y++, BORDER_COLOR);
+            const auto lines =
+                entry && entry->description
+                    ? foldstring(entry->description(), inner_width)
+                    : std::vector<std::string>{};
+            desc_max_offset = std::max(0, static_cast<int>(lines.size()) - desc_height);
+            desc_offset = std::clamp(desc_offset, 0, desc_max_offset);
+            for (auto i = 0; i < desc_height && i + desc_offset < static_cast<int>(lines.size());
+                 ++i) {
+                trim_and_print(window, point(2, y + i), inner_width, menu_style::description(),
+                               lines[i + desc_offset]);
+            }
+            if (desc_max_offset > 0) {
+                if (desc_height >= 3) {
+                    scrollbar()
+                        .offset_x(width - 1)
+                        .offset_y(y)
+                        .content_size(lines.size())
+                        .viewport_pos(desc_offset)
+                        .viewport_size(desc_height)
+                        .scroll_to_last(false)
+                        .apply(window);
+                } else {
+                    mvwputch(window, point(width - 1, y), c_light_gray,
+                             desc_offset < desc_max_offset ? 'v' : '^');
                 }
             }
             y += desc_height;
         }
         if (hint_height > 0) {
-            draw_divider(window, width, y++);
-            const auto adjustable = selected_ >= 0 && is_adjustable(rows_[selected_].value);
+            menu_style::draw_divider(window, y++, BORDER_COLOR);
+            const auto* group = entry ? std::get_if<category>(&entry->value) : nullptr;
             draw_action_hints(
                 window, point(2, y),
-                format_action_hints(context, hints(false, adjustable), inner_width), hint_height);
+                format_action_hints(
+                    context, hints(entry, desc_max_offset > 0, false, group && group->expanded),
+                    inner_width),
+                hint_height);
         }
         wnoutrefresh(window);
     });
@@ -384,7 +481,14 @@ auto settings_list::run() -> bool {
     while (outcome_ == outcome::waiting) {
         ui_manager::redraw();
         const auto id = context.handle_input();
+        const auto previous = selected_;
         if (const auto error = handle_action(id, edit)) { popup("%s", *error); }
+        if (selected_ != previous) {
+            desc_offset = 0;
+        } else if (id == "SCROLL_UP" || id == "SCROLL_DOWN") {
+            desc_offset =
+                std::clamp(desc_offset + (id == "SCROLL_UP" ? -1 : 1), 0, desc_max_offset);
+        }
         if (id == "HELP_KEYBINDINGS") { ui.mark_resize(); }
         ui.invalidate_ui();
     }

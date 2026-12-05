@@ -69,6 +69,9 @@ public:
         COPT_ALWAYS_HIDE
     };
 
+    class cOpt;
+    using options_container = std::unordered_map<std::string, cOpt>;
+
     class cOpt {
         friend class options_manager;
 
@@ -130,6 +133,10 @@ public:
         std::string getPrerequisite() const;
         bool hasPrerequisite() const;
         bool checkPrerequisite() const;
+        auto check_prerequisite(const options_container& context) const -> bool;
+
+        auto numeric_edit_value() const -> std::string;
+        auto submit_numeric_edit(const std::string& value) -> bool;
 
         enum COPT_VALUE_TYPE {
             CVT_UNKNOWN = 0,
@@ -141,6 +148,8 @@ public:
         };
 
     private:
+        auto prerequisite_matches(const cOpt& prerequisite) const -> bool;
+
         std::string sName;
         std::string sPage;
         // The *untranslated* displayed option name ( short string ).
@@ -186,8 +195,6 @@ public:
         float fStep = 0.0f;
     };
 
-    using options_container = std::unordered_map<std::string, cOpt>;
-
     void init();
     void add_options_general();
     void add_options_interface();
@@ -199,7 +206,8 @@ public:
     void load();
     static void cache_balance_options();
     bool save();
-    void show(bool ingame = false, WORLDINFO* draft = nullptr);
+    void show(bool ingame = false);
+    void show_world_settings(WORLDINFO& draft) const;
 
     void add_value(const std::string& lvar, const std::string& lval, const translation& lvalname);
 
