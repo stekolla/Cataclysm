@@ -43,3 +43,11 @@ Follow the applicable guidance, not just this index. For anything not listed, us
 
 If work reveals missing or incorrect guidance, update its owning page or skill and fix the
 current change before reporting it.
+
+### Game data
+
+Use the [game-data skill](.agents/skills/game-data/SKILL.md) when inspecting, auditing, or modifying
+game JSON definitions. Use `python3 scripts/data_query.py` for structured inspection, filtering,
+counting, reference discovery, and inheritance tracing. Prefer targeted queries over reading entire
+large files. Avoid parsing JSON with regular expressions or writing temporary readers for operations
+the utility supports.

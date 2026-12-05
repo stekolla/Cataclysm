@@ -26,7 +26,12 @@ The JSON formatter and custom clang-tidy plugin are built through CMake. See
 
 ## Find definitions by ID
 
-From the repository root, run `ctags -R .` then `python3 scripts/json_tools/cddatags.py`.
+Use `python3 scripts/data_query.py get --id ID` for a structured lookup. See the
+[game data query reference](../docs/en/data-query.md) for filtering, reference searches, and
+inheritance tracing.
+
+To add definitions to a tags file, run `ctags -R .` then `python3 scripts/json_tools/cddatags.py`
+from the repository root.
 The second command adds JSON definitions to `tags` without removing the source tags.
 
 ## C++ analysis

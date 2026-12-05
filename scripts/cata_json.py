@@ -18,7 +18,7 @@ SPECIAL_TYPES = {
 }
 
 
-def json_paths(paths, *, legacy=False):
+def json_paths(paths, *, legacy=False, include_special=False):
     for path in map(Path, paths):
         if path.is_file():
             if legacy and (
@@ -32,7 +32,7 @@ def json_paths(paths, *, legacy=False):
                 skipped = (
                     entry.name in {"default.json", "replacements.json"}
                     if legacy
-                    else SPECIAL_FILES.search(entry.as_posix())
+                    else not include_special and SPECIAL_FILES.search(entry.as_posix())
                 )
                 if entry.is_file() and not skipped:
                     yield entry
@@ -40,12 +40,12 @@ def json_paths(paths, *, legacy=False):
             raise FileNotFoundError(path)
 
 
-def read_json(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+def read_json(path, *, parse_constant=None):
+    return json.loads(path.read_text(encoding="utf-8"), parse_constant=parse_constant)
 
 
-def read_entries(path):
-    value = read_json(path)
+def read_entries(path, *, parse_constant=None):
+    value = read_json(path, parse_constant=parse_constant)
     return value if isinstance(value, list) else [value]
 
 

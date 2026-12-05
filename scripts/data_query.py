@@ -1,0 +1,584 @@
+#!/usr/bin/env python3
+"""Inspect raw Cataclysm: Fault Lines JSON definitions."""
+
+import argparse
+import json
+import operator
+import re
+import sys
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+
+from cata_json import json_paths, read_entries
+
+ROOT = Path(__file__).resolve().parents[1]
+MISSING = object()
+IDENTITY_FIELDS = ("id", "ident", "abstract")
+DIRECTIVES = ("extend", "delete", "relative", "proportional")
+ORDERED = {">": operator.gt, ">=": operator.ge, "<": operator.lt, "<=": operator.le}
+PROPERTY = r"[^\s.=!<>]+(?:\.[^\s.=!<>]+)*"
+JSON_TYPES = {
+    type(None): "null",
+    bool: "boolean",
+    int: "number",
+    float: "number",
+    str: "string",
+    list: "array",
+    dict: "object",
+}
+
+
+@dataclass
+class Definition:
+    source_path: Path
+    source_index: int
+    data: dict
+
+    @property
+    def type(self):
+        return self.data.get("type")
+
+    @property
+    def identity(self):
+        for key in IDENTITY_FIELDS:
+            value = self.data.get(key)
+            if isinstance(value, (str, list)):
+                return key, value
+        return None, None
+
+    @property
+    def ids(self):
+        _, value = self.identity
+        if isinstance(value, list):
+            return [entry for entry in value if isinstance(entry, str)]
+        return [value] if value is not None else []
+
+    @property
+    def source(self):
+        return {"file": source_file(self.source_path), "index": self.source_index}
+
+    def result(self):
+        return {"source": self.source, "definition": self.data}
+
+
+def source_file(path):
+    try:
+        return path.relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def reject_constant(token):
+    raise ValueError(f"{token} is not a JSON value")
+
+
+def load(paths, *, validate=False):
+    files = sorted({path.resolve() for path in json_paths(paths, include_special=True)})
+    definitions = []
+    failures = 0
+    for path in files:
+        try:
+            entries = read_entries(path, parse_constant=reject_constant)
+        except json.JSONDecodeError as error:
+            diagnostic(
+                f"{source_file(path)}:{error.lineno}:{error.colno}: {error.msg}"
+            )
+            failures += 1
+            continue
+        except (OSError, ValueError, RecursionError) as error:
+            diagnostic(f"{source_file(path)}: {error}")
+            failures += 1
+            continue
+        if not validate:
+            definitions.extend(
+                Definition(path, index, entry)
+                for index, entry in enumerate(entries)
+                if isinstance(entry, dict)
+            )
+    return definitions, len(files), failures
+
+
+def diagnostic(message):
+    print(message, file=sys.stderr)
+
+
+def property_value(data, path):
+    for part in path.split("."):
+        if not isinstance(data, dict) or part not in data:
+            return MISSING
+        data = data[part]
+    return data
+
+
+def condition(text):
+    unary = re.fullmatch(rf"({PROPERTY})\s+(exists|missing)", text)
+    if unary:
+        path, comparison = unary.groups()
+        return path, comparison, None
+    binary = re.fullmatch(
+        rf"({PROPERTY})(?:\s*(>=|<=|!=|=|>|<)\s*|\s+(contains)\s+)(.+)", text
+    )
+    if not binary:
+        raise argparse.ArgumentTypeError(f"invalid condition: {text!r}")
+    path, symbol, word, raw = binary.groups()
+    raw = raw.strip()
+    try:
+        value = json.loads(raw, parse_constant=reject_constant)
+    except json.JSONDecodeError:
+        if not raw or raw.startswith(('"', "=", "!", ">", "<")):
+            raise argparse.ArgumentTypeError(f"invalid comparison value: {text!r}")
+        value = raw
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+    if isinstance(value, (dict, list)):
+        raise argparse.ArgumentTypeError("comparison values must be JSON primitives")
+    return path, symbol or word, value
+
+
+def json_type(value):
+    return JSON_TYPES[type(value)]
+
+
+def equal(left, right):
+    return json_type(left) == json_type(right) and left == right
+
+
+def matches(data, test):
+    path, comparison, expected = test
+    value = property_value(data, path)
+    if comparison == "exists":
+        return value is not MISSING
+    if comparison == "missing":
+        return value is MISSING
+    if value is MISSING:
+        return False
+    if comparison == "=":
+        return equal(value, expected)
+    if comparison == "!=":
+        return not equal(value, expected)
+    if comparison == "contains":
+        if isinstance(value, list):
+            return any(equal(member, expected) for member in value)
+        return isinstance(value, str) and isinstance(expected, str) and expected in value
+    kind = json_type(value)
+    return (
+        kind in {"number", "string"}
+        and kind == json_type(expected)
+        and ORDERED[comparison](value, expected)
+    )
+
+
+def selected(definitions, args):
+    return [
+        entry
+        for entry in definitions
+        if (args.type is None or entry.type == args.type)
+        and (args.include_abstract or "abstract" not in entry.data)
+        and (not args.id or any(identity in args.id for identity in entry.ids))
+        and all(matches(entry.data, test) for test in args.where)
+    ]
+
+
+def display_name(value):
+    if isinstance(value, dict):
+        for key in ("str", "str_sp", "str_pl"):
+            if isinstance(value.get(key), str):
+                return value[key]
+        variants = [
+            f"{key}: {display_name(value[key])}"
+            for key in ("male", "female")
+            if key in value
+        ]
+        if variants:
+            return " / ".join(variants)
+    return compact(value)
+
+
+def compact(value):
+    if isinstance(value, str):
+        return value.replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def table(rows, columns):
+    cells = [
+        [
+            (display_name if column == "name" else compact)(row[column])
+            for column in columns
+        ]
+        for row in rows
+    ]
+    lines = [[column.upper() for column in columns], *cells]
+    widths = [max(map(len, column)) for column in zip(*lines)]
+    for line in lines:
+        print("  ".join(cell.ljust(width) for cell, width in zip(line, widths)).rstrip())
+
+
+def emit(args, rows, columns=None, *, table_rows=None):
+    if args.format == "table" and columns is not None:
+        table(rows if table_rows is None else table_rows, columns)
+    elif args.format == "jsonl":
+        for row in rows:
+            print(json.dumps(row, ensure_ascii=False))
+    else:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+
+
+def location(source):
+    return f"{source['file']}[{source['index']}]"
+
+
+def paginate(args, rows):
+    shown = rows[args.offset : args.offset + args.limit if args.limit else None]
+    if len(shown) < len(rows):
+        diagnostic(f"Showing {len(shown)} of {len(rows)} matches.")
+        diagnostic("Use --offset or --limit to retrieve additional results.")
+    return shown
+
+
+def project(entry, fields):
+    if fields is None:
+        return {"id": entry.identity[1], "name": entry.data.get("name")}
+    return {
+        field: None if (value := property_value(entry.data, field)) is MISSING else value
+        for field in fields
+    }
+
+
+def listings(args, entries):
+    rows = [
+        {"source": entry.source, "definition": project(entry, args.fields)}
+        for entry in paginate(args, entries)
+    ]
+    columns = [*(args.fields or ("id", "name")), "source location"]
+    table_rows = [
+        {**row["definition"], "source location": location(row["source"])}
+        for row in rows
+    ]
+    emit(args, rows, columns, table_rows=table_rows)
+
+
+def normalize_group_value(value):
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, list):
+        return [normalize_group_value(member) for member in value]
+    if isinstance(value, dict):
+        return {key: normalize_group_value(member) for key, member in value.items()}
+    return value
+
+
+def types(args, entries):
+    counts = Counter(entry.type for entry in entries if isinstance(entry.type, str))
+    rows = [{"type": kind, "count": counts[kind]} for kind in sorted(counts)]
+    emit(args, rows, ("type", "count"))
+
+
+def counts(args, entries):
+    if args.group_by is None:
+        emit(args, [{"count": len(entries)}], ("count",))
+        return
+    groups = Counter()
+    for entry in entries:
+        value = property_value(entry.data, args.group_by)
+        members = value if isinstance(value, list) else [value]
+        groups.update(
+            {
+                None
+                if member is MISSING
+                else json.dumps(normalize_group_value(member), sort_keys=True)
+                for member in members
+            }
+        )
+    rows = [
+        {
+            "value": None if key is None else json.loads(key),
+            "missing": key is None,
+            "count": groups[key],
+        }
+        for key in sorted(groups, key=lambda key: (key is None, key))
+    ]
+    emit(args, rows, ("value", "missing", "count"))
+
+
+def fields(args, entries):
+    counts = Counter()
+    value_types = defaultdict(set)
+    for entry in entries:
+        counts.update(entry.data.keys())
+        for key, value in entry.data.items():
+            value_types[key].add(json_type(value))
+    rows = [
+        {
+            "field": key,
+            "present": counts[key],
+            "total": len(entries),
+            "value_types": sorted(value_types[key]),
+        }
+        for key in sorted(counts)
+    ]
+    table_rows = [
+        {
+            "field": row["field"],
+            "present": f"{row['present']}/{row['total']}",
+            "value types": ", ".join(row["value_types"]),
+        }
+        for row in rows
+    ]
+    emit(args, rows, ("field", "present", "value types"), table_rows=table_rows)
+
+
+def strings(value, path=""):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key.isidentifier():
+                child_path = f"{path}.{key}" if path else key
+            else:
+                child_path = f"{path}[{json.dumps(key, ensure_ascii=False)}]"
+            yield from strings(child, child_path)
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            yield from strings(child, f"{path}[{index}]")
+    elif isinstance(value, str):
+        yield path, value
+
+
+def references(args, entries):
+    sought = set(args.id)
+    seen = set()
+    rows = []
+    for entry in entries:
+        primary, identity = entry.identity
+        contents = entry.data
+        if primary and not args.include_primary:
+            contents = {key: value for key, value in contents.items() if key != primary}
+        for path, value in strings(contents):
+            if value in sought:
+                seen.add(value)
+                rows.append(
+                    {
+                        "source": entry.source,
+                        "type": entry.type,
+                        "id": identity,
+                        "path": path,
+                        "value": value,
+                    }
+                )
+    shown = paginate(args, rows)
+    table_rows = [{**row, "source": location(row["source"])} for row in shown]
+    emit(args, shown, ("source", "type", "id", "path", "value"), table_rows=table_rows)
+    return missing_ids(args.id, seen, "reference")
+
+
+def missing_ids(requested, seen, kind):
+    missing = [identity for identity in requested if identity not in seen]
+    for identity in missing:
+        diagnostic(f"No {kind} found for {identity!r}.")
+    return 3 if missing else 0
+
+
+def report_duplicates(identity, matches):
+    if len(matches) > 1:
+        diagnostic(f"ID {identity!r} is not unique: {len(matches)} definitions.")
+
+
+def retrieve(args, entries):
+    seen = set()
+    for identity in args.id:
+        matching = [entry for entry in entries if identity in entry.ids]
+        if matching:
+            seen.add(identity)
+            report_duplicates(identity, matching)
+    rows = [entry.result() for entry in entries]
+    table_rows = [{**row, "source": location(row["source"])} for row in rows]
+    emit(args, rows, ("source", "definition"), table_rows=table_rows)
+    return missing_ids(args.id, seen, "definition")
+
+
+def trace(entry, by_id):
+    chain = []
+    visited = set()
+    while True:
+        location_key = (entry.source_path, entry.source_index)
+        visited.add(location_key)
+        chain.append(
+            {
+                "source": entry.source,
+                "id": entry.identity[1],
+                "abstract": "abstract" in entry.data,
+                "copy-from": entry.data.get("copy-from"),
+                "fields": sorted(entry.data),
+                "directives": {
+                    key: entry.data[key] for key in DIRECTIVES if key in entry.data
+                },
+            }
+        )
+        if "copy-from" not in entry.data:
+            return {"chain": chain}
+        parent = entry.data["copy-from"]
+        if not isinstance(parent, str):
+            return {"chain": chain, "issue": "invalid copy-from", "parent": parent}
+        candidates = by_id.get(parent, [])
+        if not candidates:
+            return {"chain": chain, "issue": "missing parent", "parent": parent}
+        if len(candidates) > 1:
+            return {
+                "chain": chain,
+                "issue": "ambiguous parent",
+                "parent": parent,
+                "candidates": [candidate.source for candidate in candidates],
+            }
+        entry = candidates[0]
+        if (entry.source_path, entry.source_index) in visited:
+            return {
+                "chain": chain,
+                "issue": "inheritance cycle",
+                "parent": parent,
+                "candidates": [entry.source],
+            }
+
+
+def inheritance(args, entries):
+    by_id = defaultdict(list)
+    for entry in entries:
+        for identity in dict.fromkeys(entry.ids):
+            by_id[identity].append(entry)
+
+    rows = []
+    for identity in args.id:
+        matching = by_id.get(identity, [])
+        report_duplicates(identity, matching)
+        for entry in matching:
+            row = {"id": identity, **trace(entry, by_id)}
+            rows.append(row)
+            if "issue" in row:
+                diagnostic(f"{identity!r}: {row['issue']} ({row['parent']!r}).")
+    table_rows = [
+        {
+            "id": row["id"],
+            "chain": " -> ".join(location(level["source"]) for level in row["chain"]),
+            "raw declarations": row["chain"],
+            "issue": row.get("issue"),
+            "parent": row.get("parent"),
+            "candidates": row.get("candidates"),
+        }
+        for row in rows
+    ]
+    emit(
+        args, rows, ("id", "chain", "raw declarations", "issue", "parent", "candidates"),
+        table_rows=table_rows,
+    )
+    return missing_ids(args.id, by_id, "definition")
+
+
+def nonnegative(text):
+    number = int(text)
+    if number < 0:
+        raise argparse.ArgumentTypeError("must be nonnegative")
+    return number
+
+
+def field_list(text):
+    names = [part.strip() for part in text.split(",")]
+    if not all(re.fullmatch(PROPERTY, name) for name in names):
+        raise argparse.ArgumentTypeError("expected comma-separated property paths")
+    return list(dict.fromkeys(names))
+
+
+def parser():
+    root = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Example: python3 scripts/data_query.py fields --type profession",
+    )
+    commands = root.add_subparsers(dest="command", required=True)
+    for name, help_text, handler in (
+        ("types", "count definitions by JSON type", types),
+        ("list", "list definition IDs and names", listings),
+        ("get", "retrieve complete raw definitions", retrieve),
+        ("find", "filter raw definitions by property", listings),
+        ("count", "count definitions or group by property", counts),
+        ("fields", "show field frequency and JSON value types", fields),
+        ("refs", "find exact JSON string references", references),
+        ("inheritance", "trace raw copy-from declarations", inheritance),
+        ("validate", "check JSON syntax", None),
+    ):
+        command = commands.add_parser(name, help=help_text, description=help_text)
+        command.set_defaults(
+            handler=handler, type=None, id=[], where=[], include_abstract=True
+        )
+        command.add_argument(
+            "--path",
+            action="append",
+            type=Path,
+            help="search this file or directory (repeatable)",
+        )
+        command.add_argument(
+            "--format",
+            choices=("table", "json", "jsonl"),
+            default="json" if name in {"get", "inheritance"} else "table",
+        )
+        if name not in {"types", "validate"}:
+            command.add_argument(
+                "--type",
+                required=name not in {"refs", "get", "count"},
+                help="definition type",
+            )
+        if name in {"list", "find", "get", "count", "refs", "inheritance"}:
+            command.add_argument(
+                "--id", action="append", required=name in {"get", "refs", "inheritance"}
+            )
+        if name in {"list", "find", "count", "fields"}:
+            command.add_argument("--include-abstract", action="store_true", default=False)
+        if name in {"find", "count"}:
+            command.add_argument(
+                "--where",
+                action="append",
+                type=condition,
+                required=name == "find",
+                help="repeatable condition, e.g. 'points<0' or 'name.str exists'",
+            )
+        if name in {"list", "find"}:
+            command.add_argument(
+                "--fields", type=field_list, help="comma-separated property paths"
+            )
+        if name in {"list", "find", "refs"}:
+            command.add_argument(
+                "--limit", type=nonnegative, default=100, help="0 shows all results"
+            )
+            command.add_argument("--offset", type=nonnegative, default=0)
+        if name == "count":
+            command.add_argument("--group-by", help="group by this property path")
+        if name == "refs":
+            command.add_argument("--include-primary", action="store_true")
+    return root
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    validate = args.command == "validate"
+    try:
+        entries, total, failures = load(args.path or [ROOT / "data/json"], validate=validate)
+    except (OSError, ValueError, RuntimeError) as error:
+        diagnostic(str(error))
+        return 1
+    if validate:
+        emit(args, [{"files": total, "failed": failures}], ("files", "failed"))
+    if failures:
+        return 1
+    if not validate:
+        # Reference IDs are match values, and inheritance needs every candidate parent.
+        if args.command == "refs":
+            entries = [
+                entry for entry in entries if args.type is None or entry.type == args.type
+            ]
+        elif args.command == "inheritance":
+            entries = [entry for entry in entries if entry.type == args.type]
+        else:
+            entries = selected(entries, args)
+        return args.handler(args, entries) or 0
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
