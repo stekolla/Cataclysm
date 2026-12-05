@@ -32,6 +32,7 @@ public:
         int max_height = 36;
         int list_percent = 34;
         bool directional_tabs = false;
+        bool local_shortcuts = false;
     };
 
     struct action {
@@ -51,6 +52,7 @@ public:
         std::string title, std::string context, std::vector<page> pages, layout preferences);
 
     void add_action(action command);
+    void set_summary(std::string summary);
     auto set_entries(int tab, std::vector<entry> entries) -> bool;
     auto active_tab() const -> std::optional<int> { return tabs_.active(); }
     auto selected_id() const -> std::optional<int>;
@@ -70,6 +72,7 @@ private:
     void refresh_details(bool reset_scroll);
 
     std::string title_;
+    std::string summary_;
     std::string context_;
     tab_navigation tabs_;
     std::vector<page> pages_;

@@ -686,10 +686,13 @@ void browse_detail_samples() {
          {{long_list_tab, _("Long list")}, {}, std::move(many)},
          {{2, _("Empty")}, _("There are no sample entries in this category."), {}}},
         {.directional_tabs = true});
+    int opened = 0;
+    menu.set_summary(string_format(_("Samples opened: %d"), opened));
     menu.add_action(
         {"CONFIRM", to_translation("Open"),
-         [](std::optional<int>) {
+         [&](std::optional<int>) {
              popup(_("Opened the selected sample."));
+             menu.set_summary(string_format(_("Samples opened: %d"), ++opened));
              return false;
          },
          [&](std::optional<int> id) {

@@ -152,3 +152,27 @@ TEST_CASE("detail list gives saved shortcuts precedence across tabs", "[unit][de
     CHECK_FALSE(list.dispatch("ANY_INPUT", 'a'));
     REQUIRE(list.dispatch("ANY_INPUT", 'b'));
 }
+
+TEST_CASE(
+    "tab-local detail shortcuts restore the targeted row after a refresh", "[unit][detail_list]") {
+    detail_list list(
+        "Samples", "TEST",
+        {{{0, "Active"}, {}, {{1, "First", {}, {}}, {2, "Second", {}, {}, false, c_white, 'b'}}},
+         {{1, "Passive"}, {}, {{3, "Passive", {}, {}, false, c_white, 'a'}}}},
+        {.local_shortcuts = true});
+    list.add_action(
+        {"CONFIRM",
+         {},
+         [](std::optional<int>) { return true; },
+         [](std::optional<int> id) { return id == 2; }});
+    CHECK_FALSE(list.dispatch("ANY_INPUT", 'a'));
+    CHECK(list.selected_id() == 1);
+    const auto chosen = list.dispatch("ANY_INPUT", 'b');
+    REQUIRE(chosen);
+    CHECK(chosen->entry_id == 2);
+    REQUIRE(list.set_entries(0, {{2, "Updated", {}, {}}, {1, "First", {}, {}}}));
+    CHECK(list.selected_id() == 2);
+    list.dispatch("NEXT_TAB");
+    CHECK_FALSE(list.dispatch("ANY_INPUT", 'b'));
+    CHECK(list.selected_id() == 3);
+}

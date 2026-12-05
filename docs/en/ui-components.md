@@ -123,6 +123,8 @@ With tabs, Tab and Shift+Tab switch categories, and the component restores each 
 selection by entry ID. Left and Right are optional tab shortcuts, not a requirement for other
 tabbed screens. Supply neutral empty-state text per category and show contextual actions only
 where they apply.
+Use `set_summary` for optional screen-wide information that fits on one line, independent of
+selection. The gallery's List with details demo updates its summary when a sample is opened.
 
 The [mission interface](../../src/mission_ui.cpp) is the first production example. An asterisk
 marks the tracked mission independently of the highlight. Enter tracks the selected active
@@ -140,6 +142,14 @@ uses its mutation even on another tab. Saved shortcuts take precedence over conf
 navigation bindings. If `[` or `]` is assigned to a mutation, `7` or `9` scrolls that
 direction instead. Use `=` to reassign the selected shortcut and `,` to toggle its sprite.
 Mutation execution happens only after the detail list closes so targeting can use the map.
+
+The [bionics interface](../../src/bionics_ui.cpp) keeps current and maximum power in the
+summary. Each installed instance has its own row with costs, fuel settings, and
+installation details. When slots are enabled, `!` shows overall slot occupancy. Saved
+shortcuts select and use bionics on the current tab; if one conflicts with a displayed
+command, use its alternate binding. `7` and `9` scroll details when `[` and `]` are assigned.
+Activation and deactivation happen outside the list; the menu restores selection when
+the action does not return the player to the map.
 
 For a settings list, add typed rows with accessors to the caller's draft, then select the
 appropriate initial row. Associate child rows with a category row ID; they are hidden and

@@ -39,6 +39,8 @@ detail_list::detail_list(
 
 void detail_list::add_action(action command) { actions_.push_back(std::move(command)); }
 
+void detail_list::set_summary(std::string summary) { summary_ = std::move(summary); }
+
 auto detail_list::selected_index() const -> int {
     const auto id = selected_id();
     if (!id) { return -1; }
@@ -118,9 +120,11 @@ void detail_list::set_viewport(int list_rows, int detail_rows, int detail_width)
 }
 
 auto detail_list::shortcut_entry(int key) const -> const entry* {
-    for (const auto& page : pages_) {
-        const auto found = std::ranges::find(page.entries, key, &entry::shortcut);
-        if (found != page.entries.end()) { return &*found; }
+    for (std::size_t i = 0; i < pages_.size(); ++i) {
+        if (layout_.local_shortcuts && i != tabs_.index()) { continue; }
+        const auto& entries = pages_[i].entries;
+        const auto found = std::ranges::find(entries, key, &entry::shortcut);
+        if (found != entries.end()) { return &*found; }
     }
     return nullptr;
 }
@@ -139,7 +143,13 @@ auto detail_list::dispatch(const std::string& input, std::optional<int> key)
     -> std::optional<result> {
     if (key && input != "HELP_KEYBINDINGS") {
         if (const auto* entry = shortcut_entry(*key)) {
-            return invoke_action("CONFIRM", entry->id);
+            const int id = entry->id;
+            if (layout_.local_shortcuts && selected_id() != id) {
+                selections_[tabs_.index()] = id;
+                show_selection();
+                refresh_details(true);
+            }
+            return invoke_action("CONFIRM", id);
         }
     }
     if (input == "QUIT") { return result{input, std::nullopt}; }
@@ -206,8 +216,9 @@ auto detail_list::run() -> result {
 #if defined(__ANDROID__)
     const auto update_manual_keys = [&] {
         context.get_registered_manual_keys().clear();
-        for (const auto& page : pages_) {
-            for (const auto& entry : page.entries) {
+        for (std::size_t i = 0; i < pages_.size(); ++i) {
+            if (layout_.local_shortcuts && i != tabs_.index()) { continue; }
+            for (const auto& entry : pages_[i].entries) {
                 if (entry.shortcut) {
                     context.register_manual_key(*entry.shortcut, entry.detail_title);
                 }
@@ -247,15 +258,19 @@ auto detail_list::run() -> result {
     ui_adaptor ui;
     int divider = 0;
     int hint_rows = 0;
-    const int top = tabbed ? 4 : 1;
+    const auto content_top = [&] { return (tabbed ? 4 : 1) + !summary_.empty(); };
     ui.on_screen_resize([&](ui_adaptor& adaptor) {
+        const int top = content_top();
         const int width = std::min(TERMX, std::max(40, layout_.max_width));
         const int height = std::min(TERMY, std::max(12, layout_.max_height));
         divider =
             std::clamp(width * std::clamp(layout_.list_percent, 25, 60) / 100, 12, width - 22);
-        hint_rows = std::min<
-            int>(format_action_hints(context, hints(true), width - 4, usable_binding).size(),
-                 (height - top) / 3);
+        hint_rows = std::min<int>(
+            format_action_hints(
+                context, hints(true), width - 4,
+                layout_.local_shortcuts ? std::function<bool(const input_event&)>{} : usable_binding)
+                .size(),
+            (height - top) / 3);
         window =
             catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
         set_viewport(height - top - hint_rows - 2, height - top - hint_rows - 3,
@@ -275,6 +290,10 @@ auto detail_list::run() -> result {
             }
             draw_tabs(window, labels, tabs_.index(), width - 1);
             trim_and_print(window, point(2, 3), width - 4, menu_style::text(), title_);
+        }
+        const int top = content_top();
+        if (!summary_.empty()) {
+            trim_and_print(window, point(2, top - 1), width - 4, menu_style::text(), summary_);
         }
         for (int row = 0; row < list_rows_; ++row) {
             mvwputch(window, point(divider, top + row), BORDER_COLOR, LINE_XOXO);
@@ -330,6 +349,8 @@ auto detail_list::run() -> result {
                     && event.modifiers.empty()
                 ? std::optional{event.get_first_input()}
                 : std::nullopt;
+        const int previous_top = content_top();
         if (auto result = dispatch(input, key)) { return *result; }
+        if (content_top() != previous_top) { ui.mark_resize(); }
     }
 }
