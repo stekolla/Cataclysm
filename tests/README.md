@@ -91,6 +91,11 @@ dimension transition. Give each new test a short
 
 ### Browser and UI changes
 
+Use the [interactive browser harness](../build-scripts/README.md#interactive-browser-testing)
+and [browser-testing skill](../.agents/skills/browser-testing/SKILL.md) to check real keyboard
+navigation, rendered screens, and gameplay flows against the existing player. This complements,
+but does not replace, browser smoke tests and automated Catch2 regression tests.
+
 - Exercise the production refresh path in UI regression tests. Do not prepare layout or paging
   manually.
 - For canvas changes, verify the running game's CSS size, backing pixel size, and terminal size

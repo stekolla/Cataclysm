@@ -67,6 +67,11 @@ executable includes the relevant implementation and test code and can read the r
 data. Never count passes against stale code as verification of the change. Do not build both
 Linux and Wasm by default.
 
+For interactive UI or gameplay validation, [reuse the existing player with `./browser`](../browser-testing/SKILL.md)
+when it already contains the relevant compiled changes. For packaged content-only changes, use
+the [asset refresh target](../../../build-scripts/README.md#refresh-browser-assets) and then
+`./browser reload`. Check both artifact timestamps; neither establishes the source revision.
+
 ## Report validation
 
 Separate implementation, compilation, linking, and behavioral verification. A linked executable

@@ -288,6 +288,53 @@ CATA_DOCKER_PUBLISH=1 bash build-scripts/run-docker.sh \
 Open the same URL as for `./play`. Reuse the player only when it already contains the relevant
 compiled changes. If only packaged assets changed, refresh those packages without relinking.
 
+## Interactive Browser Testing
+
+Use `./browser` to drive the real browser game without building. It runs the Docker image's
+Chromium and Playwright in one private container per checkout. It serves the existing player
+from `out/build/wasm-tiles/web` using the same named-volume or bind storage configuration as the
+build. Use the same `CATA_DOCKER_STORAGE` (and, for bind storage, any cache configuration) as
+when preparing the build. Changing storage settings requires stopping the old session first.
+
+```sh
+./browser start
+./browser status
+./browser screenshot title.png
+# Inspect title.png. If New Game is selected, open it with Enter.
+./browser press Enter
+./browser screenshot world-setup.png
+# Inspect world-setup.png. If Continue is selected, move up to Advanced settings.
+./browser press Up
+./browser resize 800 480
+./browser screenshot world-setup-small.png --viewport
+./browser logs --errors --tail 20
+./browser stop
+```
+
+`start` waits for the runtime and SDL sizing and reuses an existing session without resetting
+the page. Inspect a screenshot to confirm which screen is visible. `status --json` includes
+the requested and observed viewport, canvas, terminal sizing, focus, and the artifact
+timestamps from the most recent load; the source revision is not verified. Missing artifacts
+require an explicit build; the harness never builds or refreshes them.
+
+Use `press` with Playwright key names such as `ArrowUp`, `Enter`, `Escape`, `PageUp`, and
+`Shift+Tab`; `Up`, `Down`, `Left`, `Right`, and `Esc` also work. Use `type "Silent Orchard"`
+when a text field is open and `sequence Up Up Enter --delay 100` for short sequences with an
+optional extra delay in milliseconds. The harness does not silently refocus the canvas between
+inputs; use `./browser focus` explicitly if needed. `resize WIDTH HEIGHT --scale 2` also sets
+the device pixel ratio without recreating the page. The game's minimum canvas size still applies.
+
+Screenshots are lossless PNGs in `out/browser/screenshots/` on the host, even in volume mode.
+Omit the filename for a unique one, use `--viewport` for the visible viewport instead of the
+whole canvas, and use `--overwrite` only when you intend to replace an existing screenshot.
+Use `./browser help` for the full command list.
+
+The profile is temporary and isolated from normal player browser storage. `reload` keeps it
+but does not save unsaved progress. `stop` discards it; `reset` replaces it with an empty one.
+For a failed session, check `./browser logs` before resetting. For packaged content-only edits,
+[refresh the assets](#refresh-browser-assets) explicitly and run `./browser reload` on an
+existing session to load the new package.
+
 ## Refresh Browser Assets
 
 `./play` refreshes changed assets before serving. Data and tiles use external packages, so a

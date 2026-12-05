@@ -288,6 +288,9 @@ values, but merely rendering that draft must not apply its effects or persist it
 
 ## Browser-specific requirements
 
+Use the [interactive browser harness](../../build-scripts/README.md#interactive-browser-testing)
+to verify keyboard navigation and inspect the rendered menu before and after changing viewport size.
+
 The game is rendered inside the canvas defined in `build-data/web/shell.html`. The shell focuses
 that canvas when the runtime initializes. Keep gameplay input and rendering inside the existing game
 interface.

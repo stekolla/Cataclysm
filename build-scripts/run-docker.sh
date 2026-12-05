@@ -6,6 +6,17 @@ started=$(date +%s)
 cata_repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "${cata_repo_root}"
 
+browser_session=
+if [[ "${1:-}" == "--browser-session" ]]; then
+    browser_session="${2:-}"
+    if [[ ! "$browser_session" =~ ^cataclysm-browser-[a-f0-9]{40}$ || $# != 2 ]]; then
+        printf 'error: expected --browser-session with a checkout-specific container name.\n' >&2
+        exit 2
+    fi
+    shift 2
+    set -- node scripts/browser-harness.mjs
+fi
+
 storage="${CATA_DOCKER_STORAGE:-volume}"
 case "$storage" in
     bind|volume) ;;
@@ -47,6 +58,10 @@ export CATA_GID="$(id -g)"
 sdk_version=6.0.8
 cata_image="${CATA_DOCKER_IMAGE:-cataclysm-build-env:emsdk-${sdk_version}-python-ccache}"
 if ! docker image inspect "${cata_image}" >/dev/null 2>&1; then
+    if [[ -n "$browser_session" ]]; then
+        printf 'error: Docker image %s is missing. Set up the browser build first (see build-scripts/README.md).\n' "$cata_image" >&2
+        exit 1
+    fi
     docker build --tag "${cata_image}" --file docker/Dockerfile docker/
 fi
 
@@ -94,7 +109,6 @@ fi
 
 cata_docker_args=(
     run
-    --rm
     --init
     --user "${CATA_UID}:${CATA_GID}"
     --volume "${cata_repo_root}:/workspace"
@@ -109,12 +123,19 @@ cata_docker_args=(
     --env TINI_KILL_PROCESS_GROUP=1
 )
 
-if [[ "${CATA_DOCKER_PUBLISH:-}" == "1" ]]; then
-    cata_docker_args+=(--publish 8000:8000)
-fi
+if [[ -n "$browser_session" ]]; then
+    cata_docker_args+=(--detach --name "$browser_session" --network none
+        --log-driver local --log-opt max-size=1m --log-opt max-file=2
+        --label "cataclysm.browser.checkout=$browser_session" --env "CATA_BROWSER_STORAGE=$storage")
+else
+    cata_docker_args+=(--rm)
+    if [[ "${CATA_DOCKER_PUBLISH:-}" == "1" ]]; then
+        cata_docker_args+=(--publish 8000:8000)
+    fi
 
-if [[ "${CATA_DOCKER_INTERACTIVE:-}" == "1" ]]; then
-    cata_docker_args+=(--interactive --tty)
+    if [[ "${CATA_DOCKER_INTERACTIVE:-}" == "1" ]]; then
+        cata_docker_args+=(--interactive --tty)
+    fi
 fi
 
 # The SDK entrypoint clears EM_CACHE when it activates Emscripten.

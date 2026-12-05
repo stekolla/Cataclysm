@@ -37,6 +37,7 @@ Follow the applicable guidance, not just this index. For anything not listed, us
 [task index](docs/en/index.md).
 
 - [C++ conventions](docs/en/cpp-conventions.md) · [build, browser saves, and formatting](build-scripts/README.md) · [focused tests](tests/README.md)
+- [Interactive browser testing](.agents/skills/browser-testing/SKILL.md) for UI, input, and gameplay flows
 - [NPC setup](docs/en/define-an-npc.md) · [dialogue checks](docs/en/add-npc-dialogue.md) · [mission state and rewards](docs/en/implement-a-quest.md)
 - [Bundled Lua](docs/en/write-bundled-lua.md) · [documentation changes](docs/en/index.md#maintain-a-page) · [issue, commit, and PR workflow](.agents/skills/pr/SKILL.md#workflow)
 

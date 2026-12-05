@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: ./browser COMMAND [ARGUMENTS]
+
+  start | stop | reset       Start, stop, or replace the isolated session
+  status [--json]            Show runtime, focus, viewport and artifact details
+  screenshot [NAME.png] [--viewport] [--overwrite]
+                             Save a canvas PNG (or the visible viewport)
+  press KEY                  Send a Playwright key or shortcut, e.g. Shift+Tab
+  type TEXT                  Send literal text through browser text input
+  sequence KEY... [--delay MS]
+                             Send keys in order; optionally wait after each key
+  focus                      Explicitly focus the game canvas
+  resize WIDTH HEIGHT [--scale DPR]
+                             Resize in CSS pixels without replacing the page
+  reload                     Reload with the same profile (does not save)
+  logs [--tail COUNT] [--errors]
+                             Inspect recent browser diagnostics
+  help                       Show this help
+
+Keys include ArrowUp/Down/Left/Right (or Up/Down/Left/Right), Escape (or Esc),
+Enter, Tab, PageUp, Home, Backspace, letters, and shortcuts such as Control+a.
+EOF
+}
+
+error() {
+    printf 'error: %s\n' "$*" >&2
+    exit 1
+}
+
+bad_usage() {
+    usage >&2
+    exit 2
+}
+
+command=${1:-help}
+if (( $# )); then shift; fi
+case "$command" in
+    help|-h|--help) (( $# == 0 )) || bad_usage; usage; exit ;;
+    start|stop|reset) (( $# == 0 )) || bad_usage ;;
+    status) [[ $# == 0 || ( $# == 1 && $1 == --json ) ]] || bad_usage ;;
+    screenshot|press|type|sequence|focus|resize|reload|logs) ;;
+    *) bad_usage ;;
+esac
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+checkout_id="$(printf '%s' "$root" | git hash-object --stdin)"
+name="cataclysm-browser-$checkout_id"
+if details="$(docker container inspect --format '{{index .Config.Labels "cataclysm.browser.checkout"}} {{.Id}} {{.State.Status}}' "$name" 2>/dev/null)"; then
+    read -r owner container state <<< "$details"
+    [[ "$owner" == "$name" ]] || error "Container name $name is in use by another application."
+else
+    docker info --format '{{.ServerVersion}}' >/dev/null
+    state=absent
+fi
+
+remove_session() {
+    if [[ "$state" != absent ]]; then
+        case "$state" in
+            running|restarting) docker stop "$container" >/dev/null ;;
+            paused) docker rm --force "$container" >/dev/null; return ;;
+        esac
+        docker rm "$container" >/dev/null
+    fi
+}
+
+client() {
+    docker exec -e "CATA_BROWSER_HOST_ROOT=$root" "$container" node scripts/browser-client.mjs "$@"
+}
+
+case "$command" in
+    stop)
+        remove_session
+        printf 'Session: stopped\n'
+        exit ;;
+    reset)
+        remove_session
+        state=absent
+        command=start ;;
+esac
+
+if [[ "$state" == absent ]]; then
+    case "$command" in
+        start)
+            container="$(bash "$root/build-scripts/run-docker.sh" --browser-session "$name")"
+            if client wait; then exit; fi
+            docker logs --tail 12 "$container" >&2
+            error 'Browser startup failed. Inspect ./browser logs, then use ./browser reset to retry.' ;;
+        status)
+            if [[ "${1:-}" == --json ]]; then
+                printf '{"session":"stopped"}\n'
+            else
+                printf 'Session: stopped\n'
+            fi
+            exit ;;
+        *) error 'No active browser session. Run ./browser start.' ;;
+    esac
+fi
+
+if [[ "$state" != running ]]; then
+    case "$command" in
+        status)
+            if [[ "${1:-}" == --json ]]; then
+                printf '{"session":"terminated","runtime":"error","containerState":"%s"}\n' "$state"
+            else
+                printf 'Session: terminated (%s). Run ./browser logs or ./browser reset.\n' "$state"
+            fi
+            exit 1 ;;
+        logs) docker logs --tail 50 "$container"; exit ;;
+        *) error "Browser container is $state. Run ./browser logs or ./browser reset." ;;
+    esac
+fi
+
+if [[ "$command" == start ]]; then
+    client wait
+else
+    client "$command" "$@"
+fi
