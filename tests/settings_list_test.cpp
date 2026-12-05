@@ -242,3 +242,93 @@ TEST_CASE("settings_list_can_inspect_a_disabled_numeric_editor", "[unit][setting
     menu.handle_action("EDIT", [](const auto&) { return "42"; });
     CHECK(submitted == "42");
 }
+
+/// Revisit a scrolled, expanded page after changing its prerequisite on another page.
+TEST_CASE("settings_list_tabs_restore_selection_expansion_and_scroll", "[unit][settings_list]") {
+    auto menu = settings_list("Settings", "TEST_SETTINGS");
+    const auto general = menu.add_page("General");
+    const auto advanced = menu.add_page("Advanced");
+    menu.add_page("Empty");
+    auto enabled = false;
+    const auto toggle = menu.add_row(
+        general,
+        {"Toggle",
+         settings_list::boolean{[&] { return enabled; }, [&](bool next) { enabled = next; }}});
+    const auto group = menu.add_row(advanced, {"Group", settings_list::category{}});
+    auto amount = 1;
+    const auto child = menu.add_row(
+        advanced,
+        {.label = "Amount",
+         .value = settings_list::
+             numeric{[&] { return amount; }, [&](int next) { amount = next; }, 0, 10},
+         .enabled = [&] { return enabled; },
+         .inspect_when_disabled = true,
+         .parent = group});
+    menu.set_page_size(1);
+    CHECK(menu.selection() == toggle);
+    menu.handle_action("RIGHT", no_editor);
+    CHECK(enabled);
+    CHECK(menu.selection() == toggle);
+
+    menu.handle_action("NEXT_TAB", no_editor);
+    CHECK(menu.selection() == group);
+    menu.handle_action("RIGHT", no_editor);
+    menu.handle_action("DOWN", no_editor);
+    REQUIRE(menu.selection() == child);
+    CHECK(menu.scroll_offset() == 1);
+    menu.handle_action("RIGHT", no_editor);
+    CHECK(amount == 2);
+
+    menu.handle_action("NEXT_TAB", no_editor);
+    CHECK(menu.selection() == -1);
+    CHECK(menu.scroll_offset() == 0);
+    CHECK_FALSE(menu.handle_action("CONFIRM", no_editor));
+    menu.handle_action("NEXT_TAB", no_editor);
+    CHECK(menu.selection() == toggle);
+    CHECK(enabled);
+    menu.handle_action("LEFT", no_editor);
+    CHECK_FALSE(enabled);
+    menu.handle_action("PREV_TAB", no_editor);
+    CHECK(menu.selection() == -1);
+    menu.handle_action("PREV_TAB", no_editor);
+    CHECK(menu.selection() == child);
+    CHECK(menu.scroll_offset() == 1);
+    menu.handle_action("RIGHT", no_editor);
+    CHECK(amount == 2);
+    menu.set_page_size(2);
+    CHECK(menu.selection() == child);
+    CHECK(menu.scroll_offset() == 0);
+    menu.handle_action("NEXT_TAB", no_editor);
+    CHECK(menu.selection() == -1);
+    CHECK_FALSE(menu.handle_action("QUIT", no_editor));
+}
+
+/// Row shortcuts act on the current page; screen-wide commands work on both pages.
+TEST_CASE("settings_list_dispatches_only_active_tab_row_shortcuts", "[unit][settings_list]") {
+    auto menu = settings_list("Settings", "TEST_SETTINGS");
+    const auto first_page = menu.add_page("First");
+    const auto second_page = menu.add_page("Second");
+    auto first_calls = 0;
+    auto second_calls = 0;
+    auto global_calls = 0;
+    const auto first =
+        menu.add_row(first_page, {"First", settings_list::action{[&] { ++first_calls; }}});
+    const auto second =
+        menu.add_row(second_page, {"Second", settings_list::action{[&] { ++second_calls; }}});
+    menu.bind_row({"FIRST_ONLY", to_translation("First only")}, first);
+    menu.bind_row({"SHARED", to_translation("Select")}, first);
+    menu.bind_row({"SHARED", to_translation("Select")}, second);
+    menu.add_shortcut({"GLOBAL", to_translation("Global")}, [&] { ++global_calls; });
+
+    menu.handle_action("SHARED", no_editor);
+    menu.handle_action("GLOBAL", no_editor);
+    menu.handle_action("NEXT_TAB", no_editor);
+    menu.handle_action("FIRST_ONLY", no_editor);
+    CHECK(menu.selection() == second);
+    CHECK(first_calls == 1);
+    menu.handle_action("SHARED", no_editor);
+    menu.handle_action("GLOBAL", no_editor);
+    CHECK(first_calls == 1);
+    CHECK(second_calls == 1);
+    CHECK(global_calls == 2);
+}

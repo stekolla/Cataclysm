@@ -74,16 +74,31 @@ settings_list::settings_list(std::string title, std::string category, layout pre
       category_(std::move(category)),
       layout_(preferences) {}
 
-auto settings_list::add_row(row entry) -> int {
+auto settings_list::add_row(row entry) -> int { return add_row(0, std::move(entry)); }
+
+auto settings_list::add_page(std::string label) -> int {
+    const auto id = static_cast<int>(tabs_.tabs().size());
+    if (id > 0) { pages_.emplace_back(); }
+    tabs_.add({id, std::move(label)});
+    return id;
+}
+
+auto settings_list::add_row(int page_id, row entry) -> int {
+    if (page_id < 0 || page_id >= static_cast<int>(pages_.size())) {
+        debugmsg("Invalid settings list page for %s", entry.label);
+        return -1;
+    }
+    auto& page_rows = pages_[page_id].rows;
     const auto id = static_cast<int>(rows_.size());
     if (entry.parent
-        && (*entry.parent < 0 || *entry.parent >= id
+        && (!std::ranges::binary_search(page_rows, *entry.parent)
             || std::holds_alternative<category>(entry.value)
             || !std::holds_alternative<category>(rows_[*entry.parent].value))) {
         debugmsg("Invalid settings list category for %s", entry.label);
         return -1;
     }
     rows_.push_back(std::move(entry));
+    page_rows.push_back(id);
     return id;
 }
 
@@ -96,7 +111,7 @@ void settings_list::bind_row(action_hint hint, int row_id) {
 }
 
 void settings_list::select(int row_id) {
-    selected_ = row_id;
+    active_page().selected = row_id;
     refresh();
 }
 
@@ -107,9 +122,13 @@ void settings_list::set_page_size(int size) {
     refresh();
 }
 
-auto settings_list::selection() const -> int { return selected_; }
+auto settings_list::active_page() const -> const page_state& { return pages_[tabs_.index()]; }
 
-auto settings_list::scroll_offset() const -> int { return offset_; }
+auto settings_list::active_page() -> page_state& { return pages_[tabs_.index()]; }
+
+auto settings_list::selection() const -> int { return active_page().selected; }
+
+auto settings_list::scroll_offset() const -> int { return active_page().offset; }
 
 auto settings_list::selectable(int row_id) const -> bool {
     const auto& entry = rows_[row_id];
@@ -124,8 +143,9 @@ auto settings_list::shortcut_available(const shortcut& binding) const -> bool {
 }
 
 void settings_list::refresh() {
+    auto& [page_rows, selected, offset] = active_page();
     visible_.clear();
-    for (auto id = 0; id < static_cast<int>(rows_.size()); ++id) {
+    for (const auto id : page_rows) {
         const auto& entry = rows_[id];
         if (entry.parent
             && (!std::ranges::binary_search(visible_, *entry.parent)
@@ -135,7 +155,7 @@ void settings_list::refresh() {
         if (!entry.visible || entry.visible()) { visible_.push_back(id); }
     }
 
-    const auto start = std::ranges::lower_bound(visible_, selected_);
+    const auto start = std::ranges::lower_bound(visible_, selected);
     const auto eligible = [this](int row_id) { return selectable(row_id); };
     auto next = std::find_if(start, visible_.end(), eligible);
     if (next == visible_.end()) {
@@ -143,20 +163,21 @@ void settings_list::refresh() {
             std::find_if(std::make_reverse_iterator(start), visible_.rend(), eligible);
         if (previous != visible_.rend()) { next = std::prev(previous.base()); }
     }
-    selected_ = next == visible_.end() ? -1 : *next;
+    selected = next == visible_.end() ? -1 : *next;
 
-    offset_ = std::clamp(offset_, 0, std::max(0, static_cast<int>(visible_.size()) - page_size_));
-    if (selected_ >= 0) {
+    offset = std::clamp(offset, 0, std::max(0, static_cast<int>(visible_.size()) - page_size_));
+    if (selected >= 0) {
         const auto position = static_cast<int>(next - visible_.begin());
-        offset_ = std::clamp(offset_, position - page_size_ + 1, position);
+        offset = std::clamp(offset, position - page_size_ + 1, position);
     }
 }
 
 void settings_list::navigate(const std::string& id) {
-    if (selected_ < 0) { return; }
+    auto& selected = active_page().selected;
+    if (selected < 0) { return; }
     const auto count = static_cast<int>(visible_.size());
     const auto current = static_cast<int>(
-        std::ranges::lower_bound(visible_, selected_) - visible_.begin());
+        std::ranges::lower_bound(visible_, selected) - visible_.begin());
     const auto direction = id == "UP" || id == "PAGE_UP" || id == "END" ? -1 : 1;
     const auto single = id == "UP" || id == "DOWN";
     const auto target =
@@ -168,7 +189,7 @@ void settings_list::navigate(const std::string& id) {
         for (auto i = 0; i < count; ++i) {
             const auto position = (target + i * direction + count) % count;
             if (selectable(visible_[position])) {
-                selected_ = visible_[position];
+                selected = visible_[position];
                 return;
             }
         }
@@ -176,13 +197,13 @@ void settings_list::navigate(const std::string& id) {
         const auto position = std::clamp(target, 0, count - 1);
         for (auto i = position; i >= 0 && i < count; i += direction) {
             if (selectable(visible_[i])) {
-                selected_ = visible_[i];
+                selected = visible_[i];
                 return;
             }
         }
         for (auto i = position - direction; (i - current) * direction > 0; i -= direction) {
             if (selectable(visible_[i])) {
-                selected_ = visible_[i];
+                selected = visible_[i];
                 return;
             }
         }
@@ -240,21 +261,23 @@ auto settings_list::handle_action(const std::string& id, const editor& edit)
     auto error = std::optional<std::string>{};
     if (id == "QUIT") {
         outcome_ = outcome::canceled;
+    } else if (tabs_.tabs().size() > 1 && (id == "NEXT_TAB" || id == "PREV_TAB")) {
+        tabs_.cycle(id == "NEXT_TAB");
     } else if (id == "UP" || id == "DOWN" || id == "PAGE_UP" || id == "PAGE_DOWN" || id == "HOME"
                || id == "END") {
         navigate(id);
     } else if (id == "LEFT" || id == "RIGHT" || id == "CONFIRM") {
-        if (selected_ >= 0) {
-            error = activate(rows_[selected_], id == "LEFT" ? -1 : id == "RIGHT" ? 1 : 0, edit);
+        if (selection() >= 0) {
+            error = activate(rows_[selection()], id == "LEFT" ? -1 : id == "RIGHT" ? 1 : 0, edit);
         }
     } else {
         const auto binding = std::ranges::find_if(shortcuts_, [&](const shortcut& entry) {
-            return entry.hint.action == id;
+            return entry.hint.action == id && shortcut_available(entry);
         });
-        if (binding != shortcuts_.end() && shortcut_available(*binding)) {
+        if (binding != shortcuts_.end()) {
             if (const auto* row_id = std::get_if<int>(&binding->target)) {
-                selected_ = *row_id;
-                error = activate(rows_[selected_], 0, edit);
+                active_page().selected = *row_id;
+                error = activate(rows_[*row_id], 0, edit);
             } else {
                 std::get<command>(binding->target)();
             }
@@ -264,7 +287,7 @@ auto settings_list::handle_action(const std::string& id, const editor& edit)
     return error;
 }
 
-auto settings_list::run() -> bool {
+auto settings_list::run(const command& on_page_change) -> bool {
     if (test_mode) {
         debugmsg("Tried to open the settings list in test mode");
         return false;
@@ -275,6 +298,11 @@ auto settings_list::run() -> bool {
     for (const auto* id :
          {"HOME", "END", "PAGE_UP", "PAGE_DOWN", "CONFIRM", "QUIT", "HELP_KEYBINDINGS"}) {
         context.register_action(id);
+    }
+    const auto tabbed = tabs_.tabs().size() > 1;
+    if (tabbed) {
+        context.register_action("NEXT_TAB");
+        context.register_action("PREV_TAB");
     }
     for (const auto& binding : shortcuts_) {
         context.register_action(binding.hint.action, binding.hint.label);
@@ -294,35 +322,50 @@ auto settings_list::run() -> bool {
         context.register_action(description_up, to_translation("Scroll description up"));
         context.register_action(description_down, to_translation("Scroll description down"));
     }
-    const auto hints = [&](const row* entry, bool overflow, bool measure, bool expanded) {
-        auto result = std::vector<action_hint>{{"QUIT", to_translation("Back")}};
-        if (entry && (measure || is_enabled(*entry))) {
-            const auto group = std::holds_alternative<category>(entry->value);
-            const auto edits =
-                std::holds_alternative<numeric>(entry->value)
-                || std::holds_alternative<numeric_editor>(entry->value)
-                || std::holds_alternative<text>(entry->value);
-            result.push_back(
-                {"CONFIRM",
-                 group   ? (expanded ? to_translation("Collapse") : to_translation("Expand"))
-                 : edits ? to_translation("Edit")
-                         : to_translation("Select")});
-            if (is_adjustable(entry->value)) {
-                result.push_back({"LEFT", to_translation("Previous")});
-                result.push_back({"RIGHT", to_translation("Next")});
+    const auto max_page_rows =
+        std::ranges::max_element(pages_, {}, [](const page_state& page) {
+            return page.rows.size();
+        })->rows.size();
+    const auto hints =
+        [&](const row* entry, bool overflow, bool measure, bool expanded, bool list_overflow) {
+            auto result = std::vector<action_hint>{{"QUIT", to_translation("Back")}};
+            if (tabbed) {
+                result.push_back({"NEXT_TAB", to_translation("Next tab")});
+                result.push_back({"PREV_TAB", to_translation("Previous tab")});
             }
-        }
-        if (overflow) {
-            result.push_back({description_up, to_translation("Description up")});
-            result.push_back({description_down, to_translation("Description down")});
-        }
-        for (const auto& binding : shortcuts_) {
-            if (measure || shortcut_available(binding)) { result.push_back(binding.hint); }
-        }
-        return result;
-    };
+            if (entry && (measure || is_enabled(*entry))) {
+                const auto group = std::holds_alternative<category>(entry->value);
+                const auto edits =
+                    std::holds_alternative<numeric>(entry->value)
+                    || std::holds_alternative<numeric_editor>(entry->value)
+                    || std::holds_alternative<text>(entry->value);
+                result.push_back(
+                    {"CONFIRM",
+                     group   ? (expanded ? to_translation("Collapse") : to_translation("Expand"))
+                     : edits ? to_translation("Edit")
+                             : to_translation("Select")});
+                if (is_adjustable(entry->value)) {
+                    result.push_back({"LEFT", to_translation("Previous")});
+                    result.push_back({"RIGHT", to_translation("Next")});
+                }
+            }
+            if (overflow) {
+                result.push_back({description_up, to_translation("Description up")});
+                result.push_back({description_down, to_translation("Description down")});
+            }
+            if (tabbed && list_overflow) {
+                result.push_back({"PAGE_UP", to_translation("List page up")});
+                result.push_back({"PAGE_DOWN", to_translation("List page down")});
+            }
+            for (const auto& binding : shortcuts_) {
+                if (measure || shortcut_available(binding)) { result.push_back(binding.hint); }
+            }
+            return result;
+        };
 
     auto window = catacurses::window{};
+    auto tab_window = catacurses::window{};
+    const auto list_top = tabbed ? 4 : 1;
     auto width = 0;
     auto label_width = 0;
     auto desc_height = 0;
@@ -336,7 +379,8 @@ auto settings_list::run() -> bool {
         const auto label_limit = inner_width * std::clamp(layout_.label_percent, 25, 75) / 100;
         label_width = std::min(16, label_limit);
         auto hint_count = static_cast<int>(
-            format_action_hints(context, hints(nullptr, has_descriptions, true, false), inner_width)
+            format_action_hints(
+                context, hints(nullptr, has_descriptions, true, false, true), inner_width)
                 .size());
         for (const auto& entry : rows_) {
             const auto group = std::holds_alternative<category>(entry.value);
@@ -353,27 +397,29 @@ auto settings_list::run() -> bool {
                         hint_count,
                         static_cast<int>(
                             format_action_hints(
-                                context, hints(&entry, has_descriptions, true, expanded),
+                                context, hints(&entry, has_descriptions, true, expanded, true),
                                 inner_width)
                                 .size()));
                 }
             }
         }
-        hint_height = std::min({hint_count, 4, std::max(0, TERMY - 4)});
+        hint_height = std::min({hint_count, 4, std::max(0, TERMY - list_top - 3)});
         const auto hint_region = hint_height > 0 ? hint_height + 1 : 0;
         desc_height =
             has_descriptions
                 ? std::min(std::clamp(layout_.description_rows, 1, 8),
-                           std::max(0, (TERMY - hint_region - 3) / 2))
+                           std::max(0, (TERMY - hint_region - list_top - 2) / 2))
                 : 0;
         const auto desc_region = desc_height > 0 ? desc_height + 1 : 0;
         const auto row_limit =
-            layout_.max_rows > 0 ? layout_.max_rows : static_cast<int>(rows_.size());
+            layout_.max_rows > 0 ? layout_.max_rows : static_cast<int>(max_page_rows);
         set_page_size(std::min(
-            {row_limit, static_cast<int>(rows_.size()), TERMY - hint_region - desc_region - 2}));
-        const auto height = page_size_ + hint_region + desc_region + 2;
-        window =
-            catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
+            {row_limit, static_cast<int>(max_page_rows),
+             TERMY - hint_region - desc_region - list_top - 1}));
+        const auto height = page_size_ + hint_region + desc_region + list_top + 1;
+        const auto origin = point((TERMX - width) / 2, (TERMY - height) / 2);
+        window = catacurses::newwin(height, width, origin);
+        if (tabbed) { tab_window = catacurses::newwin(list_top - 1, width, origin + point(0, 1)); }
         adaptor.position_from_window(window);
     });
     ui.on_redraw([&](const ui_adaptor&) {
@@ -383,12 +429,18 @@ auto settings_list::run() -> bool {
         werase(window);
         menu_style::draw_frame(window, title_, BORDER_COLOR, menu_style::text());
 
-        for (auto i = 0; i < page_size_ && offset_ + i < static_cast<int>(visible_.size()); ++i) {
-            const auto row_id = visible_[offset_ + i];
+        const auto offset = scroll_offset();
+        const auto list_overflow = page_size_ < static_cast<int>(visible_.size());
+        if (tabbed && visible_.empty()) {
+            trim_and_print(window, point(3, list_top), inner_width - 1, menu_style::description(),
+                           _("No settings on this page."));
+        }
+        for (auto i = 0; i < page_size_ && offset + i < static_cast<int>(visible_.size()); ++i) {
+            const auto row_id = visible_[offset + i];
             const auto& entry = rows_[row_id];
             if (std::holds_alternative<separator>(entry.value)) { continue; }
-            const auto y = i + 1;
-            const auto selected = row_id == selected_;
+            const auto y = i + list_top;
+            const auto selected = row_id == selection();
             const auto enabled = is_enabled(entry);
             const auto is_heading = std::holds_alternative<heading>(entry.value);
             const auto* group = std::get_if<category>(&entry.value);
@@ -397,7 +449,7 @@ auto settings_list::run() -> bool {
             const auto foreground = enabled ? menu_style::text() : menu_style::disabled();
             const auto color =
                 selected && enabled ? menu_style::selected()
-                : selected          ? hilite(foreground)
+                : selected          ? hilite(c_light_gray)
                                     : foreground;
             if (selected) {
                 mvwprintz(window, point(1, y), menu_style::selected(),
@@ -417,18 +469,18 @@ auto settings_list::run() -> bool {
                 mvwprintz(window, point(value_x, y), value_color, formatted);
             }
         }
-        if (page_size_ >= 3 && page_size_ < static_cast<int>(visible_.size())) {
+        if (page_size_ >= 3 && list_overflow) {
             scrollbar()
                 .offset_x(width - 1)
-                .offset_y(1)
+                .offset_y(list_top)
                 .content_size(visible_.size())
-                .viewport_pos(offset_)
+                .viewport_pos(offset)
                 .viewport_size(page_size_)
                 .apply(window);
         }
 
-        auto y = page_size_ + 1;
-        const auto* entry = selected_ >= 0 ? &rows_[selected_] : nullptr;
+        auto y = page_size_ + list_top;
+        const auto* entry = selection() >= 0 ? &rows_[selection()] : nullptr;
         if (desc_height > 0) {
             menu_style::draw_divider(window, y++, BORDER_COLOR);
             const auto lines =
@@ -465,11 +517,39 @@ auto settings_list::run() -> bool {
             draw_action_hints(
                 window, point(2, y),
                 format_action_hints(
-                    context, hints(entry, desc_max_offset > 0, false, group && group->expanded),
+                    context,
+                    hints(entry, desc_max_offset > 0, false, group && group->expanded,
+                          list_overflow),
                     inner_width),
                 hint_height);
         }
         wnoutrefresh(window);
+        if (tabbed) {
+            werase(tab_window);
+            const auto count = static_cast<int>(tabs_.tabs().size());
+            const auto active = static_cast<int>(tabs_.index());
+            const auto shown = std::min(count, std::max(1, (width - 3) / 4));
+            const auto start = std::clamp(active - shown / 2, 0, count - shown);
+            auto labels = std::vector<std::string>{};
+            auto full_width = 0;
+            for (auto index = start; index < start + shown; ++index) {
+                const auto& label = tabs_.tabs()[index].label;
+                full_width += utf8_width(label) + 3;
+                labels.push_back(label);
+            }
+            if (full_width > width - 3) {
+                const auto label_limit = (width - 3) / shown - 3;
+                for (auto& label : labels) { label = bounded_text(label, label_limit); }
+            }
+            draw_tabs(tab_window, labels, active - start, width - 1);
+            for (auto y = 0; y < list_top - 1; ++y) {
+                mvwputch(tab_window, point(0, y), BORDER_COLOR,
+                         y == list_top - 2 ? LINE_XXXO : LINE_XOXO);
+                mvwputch(tab_window, point(width - 1, y), BORDER_COLOR,
+                         y == list_top - 2 ? LINE_XOXX : LINE_XOXO);
+            }
+            wnoutrefresh(tab_window);
+        }
     });
     ui.mark_resize();
 
@@ -488,9 +568,13 @@ auto settings_list::run() -> bool {
     while (outcome_ == outcome::waiting) {
         ui_manager::redraw();
         const auto id = context.handle_input();
-        const auto previous = selected_;
+        const auto previous = selection();
+        const auto previous_tab = tabs_.active();
         if (const auto error = handle_action(id, edit)) { popup("%s", *error); }
-        if (selected_ != previous) {
+        if (tabs_.active() != previous_tab) {
+            if (on_page_change) { on_page_change(); }
+            desc_offset = 0;
+        } else if (selection() != previous) {
             desc_offset = 0;
         } else if (id == description_up || id == description_down) {
             desc_offset =

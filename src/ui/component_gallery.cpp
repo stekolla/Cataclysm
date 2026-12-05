@@ -337,6 +337,54 @@ void long_settings() {
     menu.run();
 }
 
+void tabbed_settings() {
+    bool advanced = false;
+    int mode = 0;
+    int quantity = 10;
+    int multiplier = 125;
+    auto name = std::string(_("Sample text"));
+    auto quantities = std::array<int, 30>{};
+    const auto modes = std::array{_("Easy"), _("Normal"), _("Hard")};
+
+    auto menu = settings_list(_("Tabbed settings"), gallery_context, {.max_rows = 12});
+    const auto general = menu.add_page(_("General"));
+    const auto details = menu.add_page(_("Advanced"));
+    const auto additional = menu.add_page(_("Additional"));
+    menu.add_page(_("Empty"));
+    menu.add_row(general, {_("Enable advanced mode"), toggle(advanced), long_description});
+    menu.add_row(
+        general,
+        {_("Difficulty"),
+         settings_list::enumeration{
+             [&] { return modes[mode]; },
+             [&](int direction) { mode = (mode + direction + 3) % 3; }}});
+    menu.add_row(general, {_("Quantity"), integer(quantity, 0, 100)});
+    menu.add_row(general, {_("Name"), editable_text(name)});
+
+    const auto category =
+        menu.add_row(details, {_("Advanced controls"), settings_list::category{}});
+    menu.add_row(
+        details,
+        {.label = _("Advanced multiplier"),
+         .value = decimal(multiplier, 50, 300, 5),
+         .description =
+             [&] {
+                 return advanced ? long_description()
+                                 : _("Enable advanced mode on the General tab.");
+             },
+         .enabled = [&] { return advanced; },
+         .inspect_when_disabled = true,
+         .parent = category});
+
+    for (std::size_t i = 0; i < quantities.size(); ++i) {
+        menu.add_row(
+            additional,
+            {string_format(_("Sample setting %02d"), i + 1), integer(quantities[i], 0, 100),
+             long_description});
+    }
+    menu.run();
+}
+
 void information_popup() {
     popup(_("This is an informational message. No settings have changed."));
 }
@@ -658,6 +706,7 @@ void show_ui_component_gallery() {
             {to_translation("Disabled and dependent settings"), disabled_settings},
             {to_translation("Numeric settings"), numeric_settings},
             {to_translation("Long settings list"), long_settings},
+            {to_translation("Tabbed settings"), tabbed_settings},
             {to_translation("Modal dialogs"), modal_dialogs},
             {to_translation("Single-line editor"), single_line_editor},
             {to_translation("Numeric editor"), numeric_editor},

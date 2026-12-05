@@ -16,6 +16,7 @@ public:
 
     explicit tab_navigation(std::vector<tab> tabs): tabs_(std::move(tabs)) {}
 
+    void add(tab entry) { tabs_.push_back(std::move(entry)); }
     auto tabs() const -> const std::vector<tab>& { return tabs_; }
     auto index() const -> std::size_t { return index_; }
     auto active() const -> std::optional<int> {

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ui/action_hints.h"
+#include "ui/tab_navigation.h"
 
 #include <functional>
 #include <optional>
@@ -83,12 +84,15 @@ public:
     settings_list(std::string title, std::string category);
     settings_list(std::string title, std::string category, layout preferences);
 
+    /// The row-only overload uses the first page, whether named or unnamed.
+    auto add_page(std::string label) -> int;
     auto add_row(row entry) -> int;
+    auto add_row(int page_id, row entry) -> int;
     void add_shortcut(action_hint hint, command invoke);
     void bind_row(action_hint hint, int row_id);
     void select(int row_id);
     void accept();
-    auto run() -> bool;
+    auto run(const command& on_page_change = {}) -> bool;
 
     // Interaction state and dispatch are independent of the window and editor.
     void set_page_size(int size);
@@ -101,19 +105,26 @@ private:
         action_hint hint;
         std::variant<command, int> target;
     };
+    struct page_state {
+        std::vector<int> rows;
+        int selected = -1;
+        int offset = 0;
+    };
     enum class outcome { waiting, accepted, canceled };
 
     std::string title_;
     std::string category_;
     layout layout_;
     std::vector<row> rows_;
+    tab_navigation tabs_{{}};
+    std::vector<page_state> pages_{1};
     std::vector<int> visible_;
     std::vector<shortcut> shortcuts_;
-    int selected_ = -1;
-    int offset_ = 0;
     int page_size_ = 1;
     outcome outcome_ = outcome::waiting;
 
+    auto active_page() const -> const page_state&;
+    auto active_page() -> page_state&;
     auto selectable(int row_id) const -> bool;
     auto shortcut_available(const shortcut& binding) const -> bool;
     void refresh();
