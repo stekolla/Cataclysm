@@ -1,6 +1,18 @@
 [
   {
     "type": "keybinding",
+    "id": "TEXT_SCROLL_UP",
+    "name": "Scroll text up",
+    "bindings": [ { "input_method": "keyboard", "key": "[" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "TEXT_SCROLL_DOWN",
+    "name": "Scroll text down",
+    "bindings": [ { "input_method": "keyboard", "key": "]" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "PAGE_UP",
     "category": "MISSIONS",
     "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]

@@ -333,7 +333,7 @@ public:
 private:
     int scroll_amount_from_action(const std::string& action);
     void apply_scrollbar();
-    auto action_hint_lines(bool reserve_space) const -> std::vector<std::string>;
+    auto action_hint_lines(bool reserve_space, bool scrolling) const -> std::vector<std::string>;
     auto cycle_category(bool forward) -> void;
     // This function assumes it's being called from `query` and should
     // not be made public.
@@ -429,12 +429,15 @@ private:
     std::size_t current_category = 0;
     bool dynamic_categories = false;
 
-    int max_entry_len;
     int max_column_len;
 
     int vmax = 0;
 
     int desc_lines;
+    int desc_offset = 0;
+    int desc_selection = -1;
+    int desc_max_offset = 0;
+    int header_lines_visible = 0;
     int action_hint_height = 0;
     std::vector<action_hint> action_hints;
     std::function<bool(const std::string&)> action_hint_available;

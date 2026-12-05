@@ -6,6 +6,8 @@
 #include "input.h"
 #include "output.h"
 #include "sdl_wrappers.h"
+#include "ui/action_hints.h"
+#include "ui/text_viewport.h"
 #include "ui_manager.h"
 
 #include <algorithm>
@@ -115,6 +117,7 @@ std::vector<std::vector<std::string>> query_popup::fold_query(
 }
 
 void query_popup::invalidate_ui() const {
+    message_offset = 0;
     if (win) {
         win = {};
         folded_msg.clear();
@@ -126,20 +129,22 @@ void query_popup::invalidate_ui() const {
 
 constexpr int border_width = 1;
 
+namespace {
+constexpr auto text_up = "TEXT_SCROLL_UP";
+constexpr auto text_down = "TEXT_SCROLL_DOWN";
+} // namespace
+
 void query_popup::init() const {
     constexpr int horz_padding = 2;
-    constexpr int vert_padding = 1;
-    const int max_line_width = FULL_SCREEN_WIDTH - border_width * 2;
+    const int max_line_width = std::max(2, std::min(TERMX, FULL_SCREEN_WIDTH) - border_width * 2);
 
-    // Fold message text
-    folded_msg = foldstring(text, max_line_width);
+    folded_msg = foldstring(text, max_line_width - 1);
 
     // Fold query buttons
     const auto& folded_query = fold_query(category, options, max_line_width, horz_padding);
 
     // Calculate size of message part
-    int msg_width = 0;
-    int msg_height = folded_msg.size();
+    int msg_width = 2;
 
     for (const auto& line : folded_msg) { msg_width = std::max(msg_width, utf8_width(line, true)); }
 
@@ -152,35 +157,54 @@ void query_popup::init() const {
                 max(msg_width, button_width + horz_padding * static_cast<int>(line.size() - 1));
         }
     }
-    msg_width = std::min(msg_width, max_line_width);
-
-    // Calculate height with query buttons & button positions
-    buttons.clear();
-    if (!folded_query.empty()) {
-        msg_height += vert_padding;
-        for (const auto& line : folded_query) {
-            if (!line.empty()) {
-                int button_width = 0;
-                for (const auto& opt : line) { button_width += utf8_width(opt, true); }
-                // Right align.
-                // TODO: multi-line buttons
-                int button_x = std::max(
-                    0, msg_width - button_width - horz_padding * static_cast<int>(line.size() - 1));
-                for (const auto& opt : line) {
-                    buttons.emplace_back(opt, point(button_x, msg_height));
-                    button_x += utf8_width(opt, true) + horz_padding;
-                }
-                msg_height += 1 + vert_padding;
-            }
+    const int height_limit = fullscr ? std::min(TERMY, FULL_SCREEN_HEIGHT) : TERMY;
+    const int inner_height = height_limit - 2;
+    const int message_height = folded_msg.size();
+    const int query_height = folded_query.size();
+    const int preferred_height = message_height + query_height * 2;
+    const bool overflow = preferred_height > inner_height;
+    overflow_hints.clear();
+    if (overflow && (anykey || cancel || !options.empty())) {
+        const input_context ctxt(category);
+        auto hints = std::vector<action_hint>{};
+        if (!options.empty()) { hints.push_back({"CONFIRM", to_translation("Select")}); }
+        if (cancel) { hints.push_back({"QUIT", to_translation("Back")}); }
+        hints.push_back({options.empty() ? "UP" : text_up, to_translation("Scroll up")});
+        hints.push_back({options.empty() ? "DOWN" : text_down, to_translation("Scroll down")});
+        overflow_hints = format_action_hints(ctxt, hints, max_line_width);
+        if (anykey && options.empty() && !cancel) {
+            auto close = foldstring(_("Any other key closes"), max_line_width);
+            overflow_hints.insert(overflow_hints.end(), close.begin(), close.end());
         }
-        msg_height -= vert_padding;
+        msg_width = max_line_width;
+        folded_msg = foldstring(text, msg_width - 1);
+    }
+    msg_width = std::min(msg_width, max_line_width);
+    const int hint_rows = overflow_hints.size();
+    const int button_spacing = overflow ? 1 : 2;
+    button_rows = std::min(
+        query_height * button_spacing,
+        overflow && query_height > 0 ? std::max(1, (inner_height - hint_rows) / 3) : inner_height);
+    message_rows =
+        std::min<int>(folded_msg.size(), std::max(1, inner_height - button_rows - hint_rows));
+    text_viewport::scroll(message_offset, 0, folded_msg.size(), message_rows);
+
+    buttons.clear();
+    int button_y = overflow ? 0 : 1;
+    for (const auto& line : folded_query) {
+        int button_width = 0;
+        for (const auto& opt : line) { button_width += utf8_width(opt, true); }
+        int button_x = std::
+            max(0, msg_width - button_width - horz_padding * static_cast<int>(line.size() - 1));
+        for (const auto& opt : line) {
+            buttons.emplace_back(opt, point(button_x, button_y));
+            button_x += utf8_width(opt, true) + horz_padding;
+        }
+        button_y += button_spacing;
     }
 
-    // Calculate window size
-    const int win_width =
-        std::min(TERMX, fullscr ? FULL_SCREEN_WIDTH : msg_width + border_width * 2);
-    const int win_height =
-        std::min(TERMY, fullscr ? FULL_SCREEN_HEIGHT : msg_height + border_width * 2);
+    const int win_width = fullscr ? max_line_width + 2 : msg_width + 2;
+    const int win_height = fullscr ? height_limit : message_rows + button_rows + hint_rows + 2;
     const int win_x = (TERMX - win_width) / 2;
     const int win_y = ontop ? 0 : (TERMY - win_height) / 2;
     win = catacurses::newwin(win_height, win_width, point(win_x, win_y));
@@ -195,17 +219,25 @@ void query_popup::show() const {
     werase(win);
     draw_border(win);
 
-    for (size_t line = 0; line < folded_msg.size(); ++line) {
-        nc_color col = default_text_color;
-        print_colored_text(
-            win, point(border_width, border_width + line), col, col, folded_msg[line]);
-    }
+    const int width = getmaxx(win) - 2;
+    const bool message_overflows = static_cast<int>(folded_msg.size()) > message_rows;
+    text_viewport::
+        draw(win, point(1, 1), width - (message_overflows ? 1 : 0), message_rows, folded_msg,
+             message_offset, default_text_color);
 
+    const int first_button_row =
+        cur < buttons.size() ? std::max(0, buttons[cur].pos.y + 1 - button_rows) : 0;
     for (size_t ind = 0; ind < buttons.size(); ++ind) {
         nc_color col = ind == cur ? hilite(c_white) : c_white;
         const auto& btn = buttons[ind];
-        print_colored_text(win, btn.pos + point(border_width, border_width), col, col, btn.text);
+        const int row = btn.pos.y - first_button_row;
+        if (row >= 0 && row < button_rows) {
+            trim_and_print(win, point(1 + btn.pos.x, 1 + message_rows + row), width - btn.pos.x,
+                           col, btn.text);
+        }
     }
+    draw_action_hints(
+        win, point(1, 1 + message_rows + button_rows), overflow_hints, overflow_hints.size());
 
     wnoutrefresh(win);
 }
@@ -249,6 +281,18 @@ query_popup::result query_popup::query_once() {
         ctxt.register_action("COORDINATE");
     }
     if (cancel) { ctxt.register_action("QUIT"); }
+    const auto* scroll_up = options.empty() ? "UP" : text_up;
+    const auto* scroll_down = options.empty() ? "DOWN" : text_down;
+    const auto can_scroll = [&](const std::string& action) {
+        return static_cast<int>(folded_msg.size()) > message_rows
+            && std::ranges::none_of(options, [&](const query_option& option) {
+                   return option.action == action;
+               });
+    };
+    const bool scrolls_up = can_scroll(scroll_up);
+    const bool scrolls_down = can_scroll(scroll_down);
+    if (scrolls_up) { ctxt.register_action(scroll_up); }
+    if (scrolls_down) { ctxt.register_action(scroll_down); }
 
     result res;
     // Assign outside construction of `res` to ensure execution order
@@ -262,7 +306,11 @@ query_popup::result query_popup::query_once() {
         // Ignore window losing focus in SDL
         (res.evt.type == input_event_t::keyboard && res.evt.sequence.empty()));
 
-    if (cancel && res.action == "QUIT") {
+    if ((scrolls_up && res.action == scroll_up) || (scrolls_down && res.action == scroll_down)) {
+        const int delta = res.action == scroll_up ? -1 : 1;
+        text_viewport::scroll(message_offset, delta, folded_msg.size(), message_rows);
+        res.wait_input = true;
+    } else if (cancel && res.action == "QUIT") {
         res.wait_input = false;
     } else if (res.action == "LEFT") {
         if (cur > 0) {

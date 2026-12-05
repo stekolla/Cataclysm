@@ -224,6 +224,10 @@ private:
     mutable catacurses::window win;
     mutable std::vector<std::string> folded_msg;
     mutable std::vector<button> buttons;
+    mutable std::vector<std::string> overflow_hints;
+    mutable int message_rows = 0;
+    mutable int message_offset = 0;
+    mutable int button_rows = 0;
 
     static std::vector<std::vector<std::string>> fold_query(
         const std::string& category, const std::vector<query_option>& options, int max_width,
