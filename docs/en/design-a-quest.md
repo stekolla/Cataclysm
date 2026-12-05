@@ -6,6 +6,27 @@ something worth doing that a conversation alone cannot deliver. This page is for
 that experience; use the [authoring workflow](implement-a-quest.md)
 to implement and test the mission state.
 
+## Quest design philosophy
+
+The goal is to create interesting player experiences, not elaborate quest definitions.
+Quest systems should enable better gameplay without dictating its structure.
+
+### Narrative complexity
+
+Keep the premise, objective, and resolution straightforward by default. Linear progression
+is often preferable. Reserve branching narratives, alternative endings, and lasting
+consequences for decisions that meaningfully affect characters, factions, or the world.
+Before adding an alternative outcome, account for the downstream writing and implementation
+it requires. Support for branching is not itself a reason to use it.
+
+### Gameplay complexity
+
+Define what the player needs to accomplish, not how they must accomplish it. Let combat,
+stealth, exploration, equipment, and character skills offer different ways to reach the same
+outcome without tracking each approach as a separate objective or branch. Require a specific
+mechanic only when it serves a clear gameplay or narrative purpose. A well-designed encounter
+can make a simple objective interesting.
+
 ## Find a reason for the story to happen here
 
 Read the established dialogue, nearby missions, map, and
@@ -38,9 +59,22 @@ Give every required trip or hand-in a purpose beyond checking progress.
   a destination or constraint without sounding like a journal entry. Account for
   return visits: someone affected by the outcome should not keep talking as if it
   hasn't happened.
-- **Rewards:** Consider travel, risk, consumables, carrying capacity, and time, not
-  just the turn-in. Offer something useful when the quest is likely to be completed.
-  A reward that the player had to acquire to finish the quest is usually too late.
+
+## Tell the story through the environment
+
+Prefer showing what happened over having an NPC explain it. Use the environment to
+communicate events, history, and consequences through:
+
+- Building layouts and their condition.
+- Corpses, equipment, and discarded belongings.
+- Damage, contamination, and other physical evidence.
+- Creature placement and behavior.
+- Documents, terminals, and surviving records.
+- Visible changes resulting from player actions.
+
+Keep optional discoveries out of tracked progression. A player who explores thoroughly can
+learn more and draw their own conclusions; another should be able to complete the objective
+without investigating every detail.
 
 ## Keep the path open
 
@@ -49,20 +83,58 @@ without losing unrelated services. Decide whether an already visited site, recov
 or defeated threat should count. Where a request can fail, decide what the NPC can learn
 about it and which follow-up opportunities still make sense.
 
+## Vary the pace across the questline
+
+Short retrieval assignments, deliveries, conversations, and straightforward encounters
+belong alongside larger adventures. Judge variety across the questline rather than trying
+to make every quest mechanically distinct or narratively significant. Several consecutive
+trips with the same action and no new information will feel repetitive, but added
+complexity is not the answer by itself.
+
 For a long storyline, outline which steps are required, which are optional, and where the
-player receives a payoff before the end. Compare the outline with neighboring quests: a
-standalone retrieval can work, but several consecutive trips with the same action and no
-new information will feel repetitive.
+player receives a payoff before the end.
+
+## Fit rewards into faction progression
+
+Account for travel, risk, consumables, carrying capacity, and time, not just the turn-in.
+Offer something useful when the quest is likely to be completed. A reward that the player
+had to acquire to finish the quest is usually too late.
+
+Consider the broader game economy. Research, development, and faction advancement can
+unlock merchandise, services, information, or access. Do not automatically award every
+piece of equipment involved in a quest; use merchants for ongoing access where appropriate.
+Give equipment directly when it serves the narrative, enables gameplay, or marks a
+meaningful milestone.
 
 ## Hand off to implementation
 
 For a substantial story, record the premise, involved people and locations, scene sequence,
 supported outcomes, and the dependencies that another contributor needs to preserve.
 For each scene, write the observable result before selecting a technical mechanism:
-what becomes knowable, what changes, and what a player can do next. Use the existing
-mechanisms in the [authoring workflow](implement-a-quest.md) when
-they produce that result. If not, identify the missing capability and the scene it enables
-before adding a new system or substituting a generic objective.
+what becomes knowable, what changes, and what a player can do next.
+
+Use the simplest implementation that delivers that experience. A single objective can be
+enough. Add stages when the player's objective changes meaningfully, not to track
+intermediate actions. Use composable objectives only when the completion requirements call
+for them.
+
+Prefer existing game systems and declarative content in the
+[authoring workflow](implement-a-quest.md). Use Lua only when specialized behavior is justified
+and existing mechanisms are insufficient. Before adding a capability, identify the scene it
+enables; do not add functionality just to exercise what the quest system can do.
+
+## Review the design
+
+Before finalizing a quest, consider:
+
+- What makes the experience interesting to the player?
+- Can existing game systems provide the intended gameplay variety?
+- Can the environment communicate more of the story?
+- Does each required objective or stage serve a meaningful purpose?
+- Do alternative outcomes justify their downstream consequences?
+- Would a simpler implementation deliver substantially the same experience?
+
+Remove complexity that does not materially improve the player experience.
 
 ## Play through the experience
 
