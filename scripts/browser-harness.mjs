@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createReadStream } from "node:fs";
-import { chmod, mkdtemp, rm, stat } from "node:fs/promises";
+import { chmod, mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -228,6 +228,18 @@ async function load(reload = false) {
     }
 }
 
+async function reloadPlayer() {
+    await checkArtifacts();
+    runtime = "loading";
+    try {
+        await load(true);
+    } catch (error) {
+        if (runtime !== "error") failed("reload", error.message);
+        await context.close({ reason: "Browser reload failed" });
+        throw error;
+    }
+}
+
 async function start() {
     try {
         await checkArtifacts();
@@ -247,6 +259,9 @@ async function start() {
         });
         context.setDefaultTimeout(15_000);
         page = context.pages()[0] ?? await context.newPage();
+        await page.addInitScript(() => {
+            globalThis.__cataBrowserGameplay = { available: false, pending: null, blocked: false };
+        });
         page.on("crash", () => failed("Chromium", "Game page crashed."));
         page.on("close", () => {
             if (!stopping && runtime !== "error") failed("Chromium", "Game page closed unexpectedly.");
@@ -277,6 +292,53 @@ function checkFocus(observed) {
     }
 }
 
+async function engine(wire) {
+    const reply = await page.evaluate(async (wire) => {
+        const bridge = globalThis.__cataBrowserGameplay;
+        if (!bridge.available) throw new Error("This player does not have the development gameplay bridge (or has not reached the title screen).");
+        if (bridge.blocked) throw new Error("A previous engine command timed out after starting. Reload before issuing more gameplay commands.");
+        const pending = { bytes: new TextEncoder().encode(wire), claimed: false, reply: null };
+        bridge.pending = pending;
+        const start = performance.now();
+        try {
+            while (!pending.reply) {
+                if (!pending.claimed && performance.now() - start > 1500) {
+                    throw new Error("The game is not at a supported input boundary. Close the current modal or wait until gameplay is idle.");
+                }
+                if (performance.now() - start > 50_000) {
+                    bridge.blocked = true;
+                    throw new Error("The engine did not finish the command; it may have partially changed the game. Inspect screenshots or logs.");
+                }
+                await new Promise((resolve) => setTimeout(resolve, 25));
+            }
+            return pending.reply;
+        } finally {
+            bridge.pending = null;
+        }
+    }, wire);
+    if (!reply.ok) throw new Error(reply.text);
+    return JSON.parse(reply.text);
+}
+
+const scenarios = "tests/browser/scenarios";
+
+async function runScenario({ name, list }) {
+    const names = (await readdir(scenarios))
+        .filter((file) => /^[a-z0-9]+(?:-[a-z0-9]+)*\.lua$/.test(file))
+        .map((file) => file.slice(0, -4)).sort();
+    if (list) return names;
+    if (!names.includes(name)) throw new Error(`Unknown scenario: ${name}. Run ./browser scenario --list.`);
+    const [helpers, script] = await Promise.all([
+        readFile(join(scenarios, "_hub.lua"), "utf8"),
+        readFile(join(scenarios, `${name}.lua`), "utf8"),
+    ]);
+    await reloadPlayer();
+    const world = await engine("new\n12345");
+    const state = await engine(`lua\nlocal hub = (function(...)\n${helpers}\nend)(harness)
+return (function(...)\n${script}\nend)(hub, harness)`);
+    return { scenario: name, ...world, state };
+}
+
 async function dispatch(command, args) {
     if (command === "logs") {
         return logs.filter((entry) => !args.errors || entry.level === "error").slice(-args.tail);
@@ -296,6 +358,11 @@ async function dispatch(command, args) {
         await observe();
         requireHealthy();
         switch (command) {
+            case "lua":
+            case "game":
+                return await engine(args.wire);
+            case "scenario":
+                return await runScenario(args);
             case "press":
             case "sequence":
                 for (const key of args.keys) {
@@ -340,15 +407,7 @@ async function dispatch(command, args) {
                 return snapshot(await observe());
             }
             case "reload":
-                await checkArtifacts();
-                runtime = "loading";
-                try {
-                    await load(true);
-                } catch (error) {
-                    if (runtime !== "error") failed("reload", error.message);
-                    await context.close({ reason: "Browser reload failed" });
-                    throw error;
-                }
+                await reloadPlayer();
                 return snapshot(await observe());
             case "screenshot": {
                 await settle();
@@ -378,12 +437,12 @@ async function dispatch(command, args) {
 
 const commands = createServer(async (req, res) => {
     const command = req.url.slice(1);
-    const clear = watchdog(command === "wait" ? 170_000 : command === "reload" ? timeout + 15_000 : 70_000, command);
+    const clear = watchdog(["wait", "scenario"].includes(command) ? 170_000 : command === "reload" ? timeout + 15_000 : 70_000, command);
     try {
         let body = "";
         for await (const chunk of req.setEncoding("utf8")) {
             body += chunk;
-            if (body.length > 32_768) throw new Error("Browser command exceeds the maximum request size.");
+            if (body.length > 196_608) throw new Error("Browser command exceeds the maximum request size.");
         }
         const result = await dispatch(command, JSON.parse(body));
         if (Buffer.isBuffer(result)) res.writeHead(200, { "Content-Type": "image/png" }).end(result);

@@ -158,3 +158,12 @@ generate local maps during a long move or z-level change.
 
 For authoring deterministic tests, use the [test-quality skill](../.agents/skills/test-quality/SKILL.md).
 Keep scenarios and assertions about a specific feature with its task guidance.
+
+## Browser gameplay scenarios
+
+Use the [browser gameplay commands](../build-scripts/README.md#direct-gameplay-setup) to
+establish prerequisites in the actual game, then test the behavior through its normal
+interface. Keep reusable scripts in [browser/scenarios/](browser/scenarios/). Each named
+script starts in a fresh world, uses stable content IDs, checks the state it establishes,
+and returns a JSON-compatible summary. Share Hub setup through `_hub.lua` and do not commit
+generated saves. Use existing focused tests when they cover the behavior.

@@ -1,0 +1,3 @@
+local hub, harness = ...
+local receptionist = hub.public_access()
+return { receptionist = receptionist, location = harness.state().location, public_access = true }

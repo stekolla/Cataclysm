@@ -42,6 +42,9 @@
 #include "message_types.h"
 #include "messages.h"
 #include "mission.h"
+#if defined(CATA_BROWSER_GAMEPLAY)
+#    include "platform/browser_gameplay.h"
+#endif
 #include "monster.h"
 #include "mtype.h"
 #include "npc.h"
@@ -2291,9 +2294,22 @@ dialogue_result dialogue::opt(dialogue_window& d_win) {
     });
 
     const auto response_count = responses.size();
+#if defined(CATA_BROWSER_GAMEPLAY)
+    const auto harness = browser_gameplay::enabled();
+    std::vector<std::string> response_text;
+    if (harness) {
+        for (const auto& response : response_lines) { response_text.push_back(response.text); }
+    }
+#endif
     while (true) {
         ui_manager::redraw();
+#if defined(CATA_BROWSER_GAMEPLAY)
+        if (harness) { browser_gameplay::dialogue(topic_stack.back().id, response_text); }
+        const auto action = harness ? ctxt.handle_input(100) : ctxt.handle_input();
+        if (harness && action == "TIMEOUT") { continue; }
+#else
         const auto action = ctxt.handle_input();
+#endif
         const auto& event = ctxt.get_raw_input();
         auto chosen = response_count;
         if (event.type == input_event_t::keyboard) {
@@ -2602,6 +2618,16 @@ void talk_effect_fun_t::set_adjust_var(
     };
 }
 
+static void item_transfer_notice(const std::string& text) {
+#if defined(CATA_BROWSER_GAMEPLAY)
+    if (browser_gameplay::mission_setup_active()) {
+        add_msg(text);
+        return;
+    }
+#endif
+    popup(text);
+}
+
 void talk_effect_fun_t::set_u_buy_item(
     const itype_id& item_name, int cost, int count, const std::string& container_name) {
     function = [item_name, cost, count, container_name](const dialogue& d) {
@@ -2622,16 +2648,19 @@ void talk_effect_fun_t::set_u_buy_item(
             }
             if (count == 1) {
                 //~ %1%s is the NPC name, %2$s is an item
-                popup(_("%1$s gives you a %2$s."), p.name, obj.tname());
+                item_transfer_notice(
+                    string_format(_("%1$s gives you a %2$s."), p.name, obj.tname()));
             } else {
                 //~ %1%s is the NPC name, %2$d is a number of items, %3$s are items
-                popup(_("%1$s gives you %2$d %3$s."), p.name, count, obj.tname());
+                item_transfer_notice(
+                    string_format(_("%1$s gives you %2$d %3$s."), p.name, count, obj.tname()));
             }
         } else {
             detached_ptr<item> container = item::spawn(container_name, calendar::turn);
             container->put_in(item::spawn(item_name, calendar::turn, count));
             //~ %1%s is the NPC name, %2$s is an item
-            popup(_("%1$s gives you a %2$s."), p.name, container->tname());
+            item_transfer_notice(
+                string_format(_("%1$s gives you a %2$s."), p.name, container->tname()));
             u.i_add(std::move(container));
         }
     };
@@ -2659,10 +2688,12 @@ void talk_effect_fun_t::set_u_sell_item(const itype_id& item_name, int cost, int
         }
         if (count == 1) {
             //~ %1%s is the NPC name, %2$s is an item
-            popup(_("You give %1$s a %2$s."), p.name, item::nname(item_name));
+            item_transfer_notice(
+                string_format(_("You give %1$s a %2$s."), p.name, item::nname(item_name)));
         } else {
             //~ %1%s is the NPC name, %2$d is a number of items, %3$s are items
-            popup(_("You give %1$s %2$d %3$s."), p.name, count, item::nname(item_name, count));
+            item_transfer_notice(string_format(
+                _("You give %1$s %2$d %3$s."), p.name, count, item::nname(item_name, count)));
         }
         p.op_of_u.owed += cost;
     };

@@ -40,6 +40,9 @@
 #include "generic_factory.h"
 #include "ime.h"
 #include "input.h"
+#if defined(CATA_BROWSER_GAMEPLAY)
+#    include "platform/browser_gameplay.h"
+#endif
 #include "int_id.h"
 #include "inventory.h"
 #include "item.h"
@@ -2104,6 +2107,19 @@ auto edit_character(avatar& u, creation_selection& selection) -> bool {
         world_generator->active_world->info->WORLD_OPTIONS["CITY_SIZE"].getValue() != "0";
     g->scen = scenario::generic();
     if (!scenario_is_selectable(*g->scen, cities)) { g->scen = first_selectable_scenario(cities); }
+#if defined(CATA_BROWSER_GAMEPLAY)
+    if (browser_gameplay::create_character()) {
+        u.male = true;
+        u.prof = default_profession(*g->scen, u.male);
+        if (!scenario_is_selectable(*g->scen, cities) || !u.prof) { return false; }
+        u.name = "Browser Harness Survivor";
+        u.start_location = g->scen->start_location();
+        u.random_start_location = false;
+        u.set_base_age(30);
+        apply_selection(u, selection);
+        return true;
+    }
+#endif
     u.male = get_option<std::string>("DEF_CHAR_GENDER") == "male";
     u.prof = default_profession(*g->scen, u.male);
     if (!scenario_is_selectable(*g->scen, cities) || !u.prof) {

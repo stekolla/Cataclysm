@@ -16,7 +16,59 @@ function number(value, min, max, name, integer = true) {
     return result;
 }
 
+function id(value) {
+    if (!value || !/^[A-Za-z0-9_][A-Za-z0-9_.:-]{0,127}$/.test(value)) throw new UsageError("Invalid game ID.");
+    return JSON.stringify(value);
+}
+
+function game(args) {
+    const [command, first, second, option, value] = args;
+    const rest = args.length - 1;
+    let code;
+    switch (command) {
+        case "new":
+            if (!rest || (rest === 2 && first === "--seed")) {
+                return { wire: `new\n${number(second ?? "12345", 0, 4294967295, "Seed")}` };
+            }
+            break;
+        case "state":
+            if (!rest) return { wire: "state" };
+            break;
+        case "talk":
+            if (rest === 1) return { wire: `talk\n${JSON.parse(id(first))}` };
+            break;
+        case "goto":
+        case "npc":
+            if (rest === 1) code = `harness.${command === "goto" ? "go_to" : "npc"}(${id(first)})`;
+            break;
+        case "give":
+            if (!first || !(rest === 1 || (rest === 3 && ["--count", "--charges"].includes(second)))) break;
+            code = `harness.give(${id(first)}, ${number(option ?? "1", 1, 10000, "Quantity")}, ${second === "--charges"})`;
+            break;
+        case "mission":
+            if (rest === 4 && first === "assign" && option === "--giver") {
+                code = `harness.mission_assign(${id(second)}, ${id(value)})`;
+            } else if (rest === 2 && ["complete", "goto", "state"].includes(first)) {
+                code = `harness.mission_${first}(${id(second)})`;
+            }
+            break;
+    }
+    if (code) return { wire: `lua\nreturn ${code}` };
+    throw new UsageError("Invalid arguments for game.");
+}
+
 function parse(command, args) {
+    if (command === "game") return game(args);
+    if (command === "lua") {
+        if (args.length === 1 && args[0] && args[0] !== "--file") return { wire: `lua\n${args[0]}` };
+        if (args.length === 2 && args[0] === "--file") return { file: args[1] };
+        throw new UsageError("Use lua CODE or lua --file PATH.");
+    }
+    if (command === "scenario") {
+        if (args.length === 1 && args[0] === "--list") return { list: true };
+        if (args.length === 1 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(args[0])) return { name: args[0] };
+        throw new UsageError("Use scenario --list or scenario NAME.");
+    }
     const positional = [];
     const options = {};
     const allowed = {
@@ -140,6 +192,16 @@ function showStatus(status) {
 async function main() {
     const [command, ...raw] = process.argv.slice(2);
     const args = parse(command, raw);
+    if (args.file) {
+        process.stdin.setEncoding("utf8");
+        let code = "";
+        for await (const chunk of process.stdin) {
+            code += chunk;
+            if (code.length > 30_000) throw new UsageError("Lua script exceeds 30,000 characters.");
+        }
+        args.wire = `lua\n${code}`;
+        delete args.file;
+    }
     let result;
     for (let attempt = 0; ; attempt++) {
         try {
@@ -157,6 +219,11 @@ async function main() {
         }
     }
     switch (command) {
+        case "lua":
+        case "game":
+        case "scenario":
+            console.log(JSON.stringify(result, null, 2));
+            break;
         case "screenshot": {
             const directory = "out/browser/screenshots";
             const name = args.name ?? `browser-${Date.now()}-${randomUUID()}.png`;

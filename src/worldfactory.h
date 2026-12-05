@@ -19,6 +19,7 @@ public:
 
     // Configure a new game without writing its metadata until character creation succeeds.
     auto make_new_world() -> WORLDINFO*;
+    auto make_new_world(const std::string& seed) -> WORLDINFO*;
     // Used by the test and data validation runners.
     auto make_new_world(const std::vector<mod_id>& mods) -> WORLDINFO*;
     auto get_world(const std::string& name) -> WORLDINFO*;

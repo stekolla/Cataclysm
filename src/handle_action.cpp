@@ -42,6 +42,9 @@
 #include "help.h"
 #include "iexamine.h"
 #include "input.h"
+#if defined(CATA_BROWSER_GAMEPLAY)
+#    include "platform/browser_gameplay.h"
+#endif
 #include "int_id.h"
 #include "item.h"
 #include "item_contents.h"
@@ -375,6 +378,9 @@ input_context game::get_player_input(std::string& action) {
 
     user_turn current_turn;
     const auto realtime_turns = get_option<float>("TURN_DURATION") > 0.005f;
+#if defined(CATA_BROWSER_GAMEPLAY)
+    const bool harness = uquit != QUIT_WATCH && browser_gameplay::enabled();
+#endif
 
     // Checking early if we will need to handle animations
     // If we do not need to handle animations that will not change as long as the user has not
@@ -488,13 +494,20 @@ input_context game::get_player_input(std::string& action) {
             auto keep_waiting = false;
             {
                 ZoneScopedN("get_player_input_handle_mouseview");
-                if (needs_timed_poll) {
+                if (needs_timed_poll
+#if defined(CATA_BROWSER_GAMEPLAY)
+                    || harness
+#endif
+                ) {
                     ctxt.set_timeout(125);
                 } else {
                     ctxt.reset_timeout();
                 }
                 keep_waiting = handle_mouseview(ctxt, action);
             }
+#if defined(CATA_BROWSER_GAMEPLAY)
+            if (harness && action == "TIMEOUT") { browser_gameplay::gameplay(); }
+#endif
             if (!keep_waiting || uquit == QUIT_WATCH
                 || (action == "TIMEOUT" && current_turn.has_timeout_elapsed())) {
                 break;
@@ -510,7 +523,11 @@ input_context game::get_player_input(std::string& action) {
         }
         SCT.vSCT.clear();
 
-        if (realtime_turns || uquit == QUIT_WATCH) {
+        if (realtime_turns || uquit == QUIT_WATCH
+#if defined(CATA_BROWSER_GAMEPLAY)
+            || harness
+#endif
+        ) {
             ctxt.set_timeout(125);
             while (true) {
                 auto keep_waiting = false;
@@ -518,6 +535,12 @@ input_context game::get_player_input(std::string& action) {
                     ZoneScopedN("get_player_input_noanim_handle_mouseview");
                     keep_waiting = handle_mouseview(ctxt, action);
                 }
+#if defined(CATA_BROWSER_GAMEPLAY)
+                if (harness && action == "TIMEOUT") {
+                    browser_gameplay::gameplay();
+                    ui_manager::redraw_invalidated();
+                }
+#endif
                 if (!keep_waiting) { break; }
                 if (action == "TIMEOUT" && current_turn.has_timeout_elapsed()) { break; }
             }

@@ -1,0 +1,573 @@
+#include "platform/browser_gameplay.h"
+
+#include "avatar.h"
+#include "calendar.h"
+#include "cata_utility.h"
+#include "catalua_impl.h"
+#include "game.h"
+#include "game/creature_lookup.h"
+#include "init.h"
+#include "item.h"
+#include "json.h"
+#include "line.h"
+#include "map/map.h"
+#include "mission.h"
+#include "mtype.h"
+#include "npc.h"
+#include "npctalk.h"
+#include "overmap/omdata.h"
+#include "overmap/overmap.h"
+#include "overmap/overmapbuffer.h"
+
+#include <algorithm>
+#include <cmath>
+#include <emscripten.h>
+#include <map>
+#include <optional>
+#include <sstream>
+#include <stdexcept>
+#include <string_view>
+
+// JS only queues data. These imports are called by the engine at its input boundaries.
+// clang-format off
+EM_JS(bool, browser_gameplay_enabled, (), { return Boolean(globalThis.__cataBrowserGameplay); });
+
+EM_JS(int, browser_gameplay_request_size, (), {
+    const bridge = globalThis.__cataBrowserGameplay;
+    if (!bridge) { return 0; }
+    bridge.available = true;
+    return bridge.pending && !bridge.pending.claimed ? bridge.pending.bytes.length : 0;
+});
+
+EM_JS(void, browser_gameplay_read, (char* buffer), {
+    const request = globalThis.__cataBrowserGameplay.pending;
+    HEAPU8.set(request.bytes, buffer);
+    request.claimed = true;
+});
+
+EM_JS(void, browser_gameplay_reply, (const char* buffer, int length, bool ok), {
+    const request = globalThis.__cataBrowserGameplay.pending;
+    if (request?.claimed) {
+        request.reply = {
+            ok: Boolean(ok),
+            text: new TextDecoder().decode(HEAPU8.subarray(buffer, buffer + length)),
+        };
+    }
+});
+// clang-format on
+
+namespace browser_gameplay {
+namespace {
+std::optional<std::string> started_world;
+bool creating = false;
+bool opening_dialogue = false;
+bool mission_setup = false;
+
+auto request() -> std::string {
+    std::string data(browser_gameplay_request_size(), '\0');
+    if (!data.empty()) { browser_gameplay_read(data.data()); }
+    return data;
+}
+
+void reply(const std::string& text, bool ok = true) {
+    browser_gameplay_reply(text.data(), text.size(), ok);
+}
+
+auto array(sol::state_view lua) -> sol::table {
+    auto result = lua.create_table();
+    result[sol::metatable_key] = lua.create_table_with("__browser_array", true);
+    return result;
+}
+
+// Only JSON-shaped values cross the transport; never stringify a userdata or invoke a metamethod.
+void write_value(JsonOut& json, const sol::object& value, int depth = 0) {
+    if (depth > 32) { throw std::runtime_error("Lua result is cyclic or nested too deeply"); }
+    switch (value.get_type()) {
+        case sol::type::none:
+        case sol::type::lua_nil:
+            json.write_null();
+            break;
+        case sol::type::boolean:
+            json.write(value.as<bool>());
+            break;
+        case sol::type::number: {
+            const auto n = value.as<double>();
+            if (!std::isfinite(n)) { throw std::runtime_error("Non-finite number in Lua result"); }
+            json.write(n);
+            break;
+        }
+        case sol::type::string:
+            json.write(value.as<std::string>());
+            break;
+        case sol::type::table: {
+            const auto table = value.as<sol::table>();
+            std::map<std::string, sol::object> fields;
+            std::map<int, sol::object> elements;
+            for (const auto& [key, entry] : table) {
+                if (key.get_type() == sol::type::string) {
+                    fields.emplace(key.as<std::string>(), entry);
+                } else if (key.get_type() == sol::type::number && key.is<int>()
+                           && key.as<int>() > 0) {
+                    elements.emplace(key.as<int>(), entry);
+                } else {
+                    throw std::runtime_error("Lua result keys must be strings or array indices");
+                }
+            }
+            const sol::optional<sol::table> metadata = table[sol::metatable_key];
+            if (elements.empty() && !(metadata && metadata->raw_get_or("__browser_array", false))) {
+                json.start_object();
+                for (const auto& [key, entry] : fields) {
+                    json.member(key);
+                    write_value(json, entry, depth + 1);
+                }
+                json.end_object();
+            } else {
+                if (!fields.empty()
+                    || (!elements.empty()
+                        && static_cast<size_t>(elements.rbegin()->first) != elements.size())) {
+                    throw std::runtime_error(
+                        "Lua result arrays must be contiguous without named keys");
+                }
+                json.start_array();
+                for (const auto& [index, entry] : elements) { write_value(json, entry, depth + 1); }
+                json.end_array();
+            }
+            break;
+        }
+        default:
+            throw std::runtime_error("Lua results must be JSON-compatible values");
+    }
+}
+
+auto write_json(const sol::object& value) -> std::string {
+    std::ostringstream output;
+    JsonOut json(output);
+    write_value(json, value);
+    return output.str();
+}
+
+auto position(sol::state_view lua, const auto& pos) -> sol::table {
+    return lua.create_table_with("x", pos.x(), "y", pos.y(), "z", pos.z());
+}
+
+auto overmap_here() -> overmapbuffer& { return get_overmapbuffer(get_avatar().get_dimension()); }
+
+auto find_actor(const std::string& id) -> shared_ptr_fast<npc> {
+    if (!npc_template_id(id).is_valid()) {
+        throw std::runtime_error("Invalid NPC template: " + id);
+    }
+    const auto& u = get_avatar();
+    shared_ptr_fast<npc> nearest;
+    for (const auto& actor : overmap_here().get_npcs_near_player(240)) {
+        if (actor->idz != id || actor->is_dead_state()) { continue; }
+        const auto rank = [&](const npc& candidate) {
+            return std::pair(rl_dist(candidate.abs_pos(), u.abs_pos()), candidate.getID());
+        };
+        if (!nearest || rank(*actor) < rank(*nearest)) { nearest = actor; }
+    }
+    if (!nearest) {
+        throw std::runtime_error(
+            "NPC not found on generated maps within 120 overmap tiles: " + id
+            + ". Load the NPC's overmap location first.");
+    }
+    return nearest;
+}
+
+auto npc_info(sol::state_view lua, const npc& actor) -> sol::table {
+    return lua.create_table_with(
+        "template_id", actor.idz, "instance_id", actor.getID().get_value(), "name",
+        actor.get_name(), "position", position(lua, actor.abs_pos()), "distance",
+        rl_dist(actor.abs_pos(), get_avatar().abs_pos()));
+}
+
+void refresh_gameplay() {
+    // Setup can change inventory or the map without advancing the turn.
+    get_avatar().invalidate_crafting_inventory();
+    g->invalidate_main_ui_adaptor();
+}
+
+void land_near(const tripoint_abs_ms& target, int radius, bool adjacent) {
+    auto& u = get_avatar();
+    auto& here = get_map();
+    const auto center = abs_to_bub(target);
+    for (const auto& tile : here.points_in_radius(center, radius)) {
+        if ((adjacent && square_dist(tile, center) != 1) || !here.inbounds(tile)
+            || !here.passable(tile) || (tile != u.bub_pos() && !g->is_empty(tile))) {
+            continue;
+        }
+        g->place_player(tile);
+        refresh_gameplay();
+        return;
+    }
+    throw std::runtime_error("No clear landing tile near " + target.to_string());
+}
+
+void relocate(const tripoint_abs_omt& target) {
+    g->place_player_overmap(target);
+    land_near(project_to<coords::ms>(target) + point(SEEX, SEEY), 10, false);
+}
+
+void approach(const shared_ptr_fast<npc>& actor) {
+    if (!actor->is_active() || actor->abs_pos().z() != get_avatar().abs_pos().z()) {
+        g->place_player_overmap(actor->abs_omt_pos());
+    }
+    if (!actor->is_active()) { throw std::runtime_error("NPC did not load: " + actor->idz); }
+    land_near(actor->abs_pos(), 1, true);
+}
+
+auto move_to_actor(sol::state_view lua, const std::string& id) -> sol::table {
+    const auto actor = find_actor(id);
+    approach(actor);
+    return npc_info(lua, *actor);
+}
+
+auto location(sol::state_view lua) -> sol::table {
+    const auto omt = get_avatar().abs_omt_pos();
+    return lua.create_table_with(
+        "terrain_id", overmap_here().ter_existing(omt).id().str(), "position", position(lua, omt));
+}
+
+auto go_to(sol::state_view lua, const std::string& id) -> sol::table {
+    const auto terrain = oter_type_str_id(id).is_valid();
+    if (!terrain && !oter_str_id(id).is_valid()) {
+        throw std::runtime_error("Invalid overmap terrain: " + id);
+    }
+    const auto origin = get_avatar().abs_omt_pos();
+    const auto match = terrain ? ot_match_type::type : ot_match_type::exact;
+    const auto query = [&](bool existing) {
+        return overmap_here().find_closest(
+            origin,
+            {
+                .types = {{id, match}},
+                .exclude_types = {},
+                .search_range = {0, 360},
+                .search_layers = omt_find_all_layers,
+                .existing_only = existing,
+                .max_results = 1,
+                .force_sync = true,
+            });
+    };
+    auto destination = query(true);
+    if (destination == overmap::invalid_tripoint) { destination = query(false); }
+    if (destination == overmap::invalid_tripoint) {
+        throw std::runtime_error("Terrain not found within 360 overmap tiles: " + id);
+    }
+    relocate(destination);
+    return location(lua);
+}
+
+auto give(sol::state_view lua, const std::string& id, int quantity, bool charges) -> sol::table {
+    const itype_id type(id);
+    if (!type.is_valid()) { throw std::runtime_error("Invalid item: " + id); }
+    if (quantity < 1 || quantity > 10'000) {
+        throw std::runtime_error("Item quantity must be from 1 to 10000");
+    }
+    auto& u = get_avatar();
+    auto sample = item::spawn(type, calendar::turn);
+    const bool counted = sample->count_by_charges();
+    if (charges && !counted) { throw std::runtime_error(id + " is not counted by charges"); }
+    if (charges) { sample->charges = quantity; }
+    const auto copies = charges ? 1 : quantity;
+    for (int i = 1; i < copies; ++i) { u.i_add(item::spawn(*sample)); }
+    u.i_add(std::move(sample));
+    refresh_gameplay();
+    return lua.create_table_with(
+        "id", id, "quantity", counted ? u.charges_of(type) : u.amount_of(type), "unit",
+        counted ? "charges" : "items");
+}
+
+auto known_mission(const std::string& id) -> mission_type_id {
+    const auto type = mission_type_id(id);
+    if (!type.is_valid()) { throw std::runtime_error("Invalid mission: " + id); }
+    return type;
+}
+
+auto mission_from(const std::vector<mission*>& jobs, const std::string& id) -> mission* {
+    mission* result = nullptr;
+    for (auto* job : jobs) {
+        if (job->get_type().id.str() != id) { continue; }
+        if (result) { throw std::runtime_error("More than one matching mission: " + id); }
+        result = job;
+    }
+    return result;
+}
+
+auto target_of(const mission& job) -> std::optional<tripoint_abs_omt> {
+    if (const auto target = job.get_objective_destination()) { return target; }
+    if (job.has_target()) { return job.get_target(); }
+    return std::nullopt;
+}
+
+auto mission_info(sol::state_view lua, const mission& job) -> sol::table {
+    const auto& type = job.get_type();
+    const bool ready = job.is_assigned() && !job.has_failed() && job.is_complete(job.get_npc_id());
+    const auto status =
+        !job.is_assigned()   ? "not_assigned"
+        : job.has_failed()   ? "failed"
+        : !job.in_progress() ? "completed"
+        : ready              ? "awaiting_turn_in"
+                             : "active";
+    auto result = lua.create_table_with(
+        "id", type.id.str(), "instance_id", job.get_id(), "giver", job.get_npc_id().get_value(),
+        "status", status, "objective_complete", ready);
+    for (const auto& stage : type.stages) {
+        if (job.stage_is_active(stage.id)) {
+            result["stage"] = stage.id;
+            result["objective"] = stage.objective.id;
+            break;
+        }
+    }
+    if (const auto target = target_of(job)) {
+        result["target"] = position(lua, *target);
+        result["target_dimension"] = job.get_target_dimension().str();
+    }
+    return result;
+}
+
+auto mission_state(sol::state_view lua, const std::string& id) -> sol::table {
+    known_mission(id);
+    const auto& u = get_avatar();
+    for (const auto& jobs :
+         {u.get_active_missions(), u.get_completed_missions(), u.get_failed_missions()}) {
+        if (auto* job = mission_from(jobs, id)) { return mission_info(lua, *job); }
+    }
+    return lua.create_table_with("id", id, "status", "not_assigned", "objective_complete", false);
+}
+
+auto mission_assign(sol::state_view lua, const std::string& id, const std::string& giver)
+    -> sol::table {
+    const auto type = known_mission(id);
+    const auto actor = find_actor(giver);
+    if (mission_from(get_avatar().get_active_missions(), id)) {
+        throw std::runtime_error("Mission is already active: " + id);
+    }
+    auto* job = mission_from(actor->chatbin.missions, id);
+    if (!job) {
+        // Dialogue-only offers do not have an instance before acceptance.
+        job = mission::reserve_new(type, actor->getID());
+        actor->add_new_mission(job);
+    }
+    if (job->is_assigned()) { throw std::runtime_error("Mission is already assigned: " + id); }
+    const auto restore_setup = restore_on_out_of_scope(mission_setup);
+    mission_setup = true;
+    actor->chatbin.mission_selected = job;
+    talk_function::assign_mission(*actor);
+    refresh_gameplay();
+    if (!job->in_progress()) { throw std::runtime_error("Mission did not start: " + id); }
+    return mission_info(lua, *job);
+}
+
+auto active_mission(const std::string& id) -> mission& {
+    known_mission(id);
+    auto* result = mission_from(get_avatar().get_active_missions(), id);
+    if (!result) { throw std::runtime_error("Mission is not active: " + id); }
+    return *result;
+}
+
+auto mission_complete(sol::state_view lua, const std::string& id) -> sol::table {
+    auto& job = active_mission(id);
+    auto* giver = ::find_npc(job.get_npc_id());
+    if (!giver || !std::ranges::contains(giver->chatbin.missions_assigned, &job)) {
+        throw std::runtime_error("Mission's assigned quest giver could not be found: " + id);
+    }
+    if (!job.is_complete(giver->getID())) {
+        throw std::runtime_error("Mission objectives are not satisfied: " + id);
+    }
+    const auto restore_setup = restore_on_out_of_scope(mission_setup);
+    mission_setup = true;
+    talk_function::report_mission_success(*giver, job);
+    if (job.in_progress() || job.has_failed()) {
+        throw std::runtime_error("Mission did not complete: " + id);
+    }
+    talk_function::release_mission(*giver, job);
+    refresh_gameplay();
+    return mission_info(lua, job);
+}
+
+auto mission_goto(sol::state_view lua, const std::string& id) -> sol::table {
+    auto& job = active_mission(id);
+    const auto target = target_of(job);
+    if (!target) { throw std::runtime_error("Mission does not have a target: " + id); }
+    if (job.get_target_dimension() != get_avatar().get_dimension()) {
+        throw std::runtime_error("Mission target is in a different dimension: " + id);
+    }
+    relocate(*target);
+    return location(lua);
+}
+
+auto game_state(sol::state_view lua) -> sol::table {
+    const auto& u = get_avatar();
+    auto hp = lua.create_table();
+    for (const auto& part : u.get_all_body_parts(true)) {
+        hp[part.id().str()] =
+            lua.create_table_with("current", u.get_hp(part), "max", u.get_hp_max(part));
+    }
+    auto player = lua.create_table_with(
+        "name", u.get_name(), "position", position(lua, u.abs_pos()), "dimension",
+        u.get_dimension().str(), "health", hp);
+    auto npcs = array(lua);
+    auto monsters = array(lua);
+    auto missions = array(lua);
+    for (const auto& group :
+         {u.get_active_missions(), u.get_completed_missions(), u.get_failed_missions()}) {
+        for (const auto* job : group) { missions.add(mission_info(lua, *job)); }
+    }
+    for (const auto& actor : g->all_npcs()) {
+        npcs.add(npc_info(lua, actor));
+        for (const auto* job : actor.chatbin.missions) {
+            if (!job->is_assigned()) { missions.add(mission_info(lua, *job)); }
+        }
+    }
+    for (const auto& actor : g->all_monsters()) {
+        monsters.add(lua.create_table_with(
+            "id", actor.type->id.str(), "position", position(lua, actor.abs_pos()), "distance",
+            rl_dist(actor.abs_pos(), u.abs_pos())));
+    }
+    auto inventory = array(lua);
+    struct quantity {
+        int count = 0;
+        long long charges = 0;
+    };
+    std::map<std::string, quantity> totals;
+    u.visit_items([&](const item* entry) {
+        auto& total = totals[entry->typeId().str()];
+        ++total.count;
+        if (entry->count_by_charges()) { total.charges += entry->charges; }
+        return VisitResponse::NEXT;
+    });
+    for (const auto& [id, total] : totals) {
+        inventory.add(
+            lua.create_table_with("id", id, "count", total.count, "charges", total.charges));
+    }
+    return lua.create_table_with(
+        "runtime", "gameplay", "player", player, "location", location(lua), "npcs", npcs,
+        "monsters", monsters, "inventory", inventory, "missions", missions);
+}
+
+auto game_lua() -> sol::state& {
+    auto* active = DynamicDataLoader::get_instance().lua.get();
+    if (!active) { throw std::runtime_error("There is no active game Lua state"); }
+    return active->lua;
+}
+
+template <typename... Args>
+void bind(sol::table& api, const char* name, sol::table (*operation)(sol::state_view, Args...)) {
+    api.set_function(name, [operation](sol::this_state state, Args... args) {
+        return operation(sol::state_view(state), args...);
+    });
+}
+
+auto run_lua(const std::string& code) -> std::string {
+    auto& lua = game_lua();
+    auto api = lua.create_table();
+    bind(api, "go_to", &go_to);
+    bind(api, "npc", &move_to_actor);
+    api.set_function("npc_value", [](const std::string& id, const std::string& key) {
+        return find_actor(id)->get_value(key);
+    });
+    bind(api, "give", &give);
+    bind(api, "mission_assign", &mission_assign);
+    bind(api, "mission_complete", &mission_complete);
+    bind(api, "mission_goto", &mission_goto);
+    bind(api, "mission_state", &mission_state);
+    bind(api, "state", &game_state);
+    api.set_function("set_turn", [](const time_point& turn) { calendar::turn = turn; });
+    auto env = sol::environment(lua, sol::create, lua.globals());
+    env["harness"] = api;
+    auto result = lua.safe_script(code, env, sol::script_pass_on_error, "@browser.lua");
+    if (!result.valid()) { throw std::runtime_error(sol::error(result).what()); }
+    std::ostringstream output;
+    JsonOut json(output);
+    if (result.return_count() == 1) {
+        write_value(json, result.get<sol::object>());
+    } else if (result.return_count() > 1) {
+        json.start_array();
+        for (const auto& entry : result) { write_value(json, entry.get<sol::object>()); }
+        json.end_array();
+    } else {
+        json.write_null();
+    }
+    return output.str();
+}
+} // namespace
+
+bool enabled() { return browser_gameplay_enabled(); }
+bool create_character() { return creating; }
+bool mission_setup_active() { return mission_setup; }
+
+bool title(const std::function<std::string(const std::string&)>& new_game) {
+    const auto data = request();
+    if (data.empty()) { return false; }
+    if (data == "state") {
+        reply(R"({"runtime":"title"})");
+    } else if (data.starts_with("new\n")) {
+        try {
+            creating = true;
+            started_world = new_game(data.substr(4));
+            creating = false;
+            return true;
+        } catch (const std::exception& error) {
+            creating = false;
+            reply(error.what(), false);
+        }
+    } else {
+        reply("This command requires an active game at the gameplay screen.", false);
+    }
+    return false;
+}
+
+void gameplay() {
+    if (started_world) {
+        reply(*started_world);
+        started_world.reset();
+        return;
+    }
+    const auto data = request();
+    if (data.empty()) { return; }
+    try {
+        if (data.starts_with("lua\n")) {
+            reply(run_lua(data.substr(4)));
+        } else if (data == "state") {
+            reply(write_json(game_state(game_lua())));
+        } else if (data.starts_with("talk\n")) {
+            const auto actor = find_actor(data.substr(5));
+            if (!actor->is_active() || actor->abs_pos().z() != get_avatar().abs_pos().z()) {
+                approach(actor);
+            }
+            opening_dialogue = true;
+            actor->talk_to_u();
+            if (opening_dialogue) {
+                throw std::runtime_error("The NPC did not open dialogue: " + actor->idz);
+            }
+            refresh_gameplay();
+        } else {
+            throw std::runtime_error("This command requires the title screen.");
+        }
+    } catch (const std::exception& error) {
+        opening_dialogue = false;
+        reply(error.what(), false);
+    }
+}
+
+void dialogue(const std::string& topic, std::span<const std::string> responses) {
+    if (opening_dialogue) {
+        opening_dialogue = false;
+        reply(R"({"runtime":"dialogue"})");
+    }
+    const auto data = request();
+    if (data.empty()) { return; }
+    if (data != "state") {
+        reply("Only state inspection is available while dialogue is open.", false);
+        return;
+    }
+    try {
+        auto& lua = game_lua();
+        auto state = game_state(lua);
+        auto options = array(lua);
+        for (const auto& response : responses) { options.add(response); }
+        state["runtime"] = "dialogue";
+        state["dialogue"] = lua.create_table_with("topic", topic, "responses", options);
+        reply(write_json(state));
+    } catch (const std::exception& error) { reply(error.what(), false); }
+}
+} // namespace browser_gameplay

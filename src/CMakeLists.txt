@@ -13,6 +13,13 @@ else ()
     list(REMOVE_ITEM CATACLYSM_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/ui/component_gallery.cpp)
 endif ()
 
+if (EMSCRIPTEN AND CATA_DEVELOPMENT_BUILD)
+    set_property(SOURCE main_menu.cpp handle_action.cpp npctalk.cpp newcharacter.cpp
+        APPEND PROPERTY COMPILE_DEFINITIONS CATA_BROWSER_GAMEPLAY)
+else ()
+    list(REMOVE_ITEM CATACLYSM_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/platform/browser_gameplay.cpp)
+endif ()
+
 # Lua binding translation units are template-heavy and primarily run at startup;
 # compile them with no optimization to reduce build times.
 file(GLOB CATALUA_BINDINGS_SOURCES CONFIGURE_DEPENDS

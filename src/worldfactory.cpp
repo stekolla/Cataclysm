@@ -114,6 +114,14 @@ auto worldfactory::make_new_world() -> WORLDINFO* {
     return configure_world(*info) ? add_world(std::move(info)) : nullptr;
 }
 
+auto worldfactory::make_new_world(const std::string& seed) -> WORLDINFO* {
+    auto info = std::make_unique<WORLDINFO>();
+    info->active_mod_order = mman->get_default_mods();
+    info->initialize_seed(seed);
+    info->reset_advanced_settings();
+    return add_world(std::move(info));
+}
+
 auto worldfactory::make_new_world(const std::vector<mod_id>& mods) -> WORLDINFO* {
     auto info = std::make_unique<WORLDINFO>();
     info->active_mod_order = mods;

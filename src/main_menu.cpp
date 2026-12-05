@@ -45,6 +45,13 @@
 #include "ui_manager.h"
 #include "wcwidth.h"
 #include "worldfactory.h"
+#if defined(CATA_BROWSER_GAMEPLAY)
+#    include "json.h"
+#    include "platform/browser_gameplay.h"
+#    include "rng.h"
+
+#    include <sstream>
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -58,6 +65,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <stdexcept>
 enum class main_menu_opts : int { NEWCHAR = 0, LOADCHAR, SETTINGS, HELP, QUIT };
 static constexpr auto max_menu_opts = static_cast<int>(main_menu_opts::QUIT);
 
@@ -66,6 +74,33 @@ static int getopt(main_menu_opts o) { return static_cast<int>(o); }
 namespace {
 point prev_submenu_top_left;
 point prev_submenu_size;
+
+bool start_new_character(WORLDINFO& world, const std::function<bool()>& initialize_game) {
+    const auto world_name = world.world_name;
+    const auto last_world = world_generator->last_world_name;
+    const auto last_character = world_generator->last_character_name;
+    on_out_of_scope cleanup([&]() {
+        if (get_active_world()) { g->discard_game_session(); }
+        if (!world_generator->delete_world(world_name)) {
+            popup(_("Could not remove the incomplete saved game."));
+        }
+        if (world_generator->last_world_name == world_name) {
+            world_generator->last_world_name = last_world;
+            world_generator->last_character_name = last_character;
+            world_generator->save_last_world_info();
+        }
+        browser_storage::flush_with_feedback();
+    });
+
+    world_generator->set_active_world(&world);
+    g->setup();
+    if (!get_avatar().create() || !initialize_game()) { return false; }
+    if (!world.save() || !g->save(false)) {
+        throw std::runtime_error(_("Could not create the starting save. No new game was started."));
+    }
+    cleanup.cancel();
+    return true;
+}
 } // namespace
 
 void main_menu::on_move() const { sfx::play_variant_sound("menu_move", "default", 100); }
@@ -485,7 +520,32 @@ bool main_menu::opening_screen() {
     bool start_new = false;
     while (!start) {
         ui_manager::redraw();
+#if defined(CATA_BROWSER_GAMEPLAY)
+        const auto harness = browser_gameplay::enabled();
+        if (harness && browser_gameplay::title([](const std::string& seed) {
+                auto* world = world_generator->make_new_world(seed);
+                rng_get_engine().seed(*world->world_seed);
+                if (!start_new_character(*world, [] { return g->start_game(); })) {
+                    throw std::runtime_error("Could not initialize the harness world.");
+                }
+                std::ostringstream output;
+                JsonOut json(output);
+                json.start_object();
+                json.member("runtime", "gameplay");
+                json.member("world", world->world_name);
+                json.member("seed", *world->world_seed);
+                json.member("difficulty", world->difficulty_id());
+                json.end_object();
+                return output.str();
+            })) {
+            start_new = true;
+            break;
+        }
+        std::string action = harness ? ctxt.handle_input(100) : ctxt.handle_input();
+        if (harness && action == "TIMEOUT") { continue; }
+#else
         std::string action = ctxt.handle_input();
+#endif
 #if defined(CATA_DEVELOPMENT_BUILD)
         if (action == "DEBUG_UI_COMPONENT_GALLERY") {
             show_ui_component_gallery();
@@ -609,36 +669,12 @@ bool main_menu::opening_screen() {
 bool main_menu::new_character_tab() {
     auto* world = world_generator->make_new_world();
     if (world == nullptr) { return false; }
-    const auto world_name = world->world_name;
-    const auto last_world = world_generator->last_world_name;
-    const auto last_character = world_generator->last_character_name;
-    on_out_of_scope cleanup([&]() {
-        if (get_active_world()) { g->discard_game_session(); }
-        if (!world_generator->delete_world(world_name)) {
-            popup(_("Could not remove the incomplete saved game."));
-        }
-        if (world_generator->last_world_name == world_name) {
-            world_generator->last_world_name = last_world;
-            world_generator->last_character_name = last_character;
-            world_generator->save_last_world_info();
-        }
-        browser_storage::flush_with_feedback();
-    });
-
     try {
-        world_generator->set_active_world(world);
-        g->setup();
-        if (!get_avatar().create() || !g->start_game()) { return false; }
-        if (!world->save() || !g->save(false)) {
-            popup(_("Could not create the starting save. No new game was started."));
-            return false;
-        }
+        return start_new_character(*world, [] { return g->start_game(); });
     } catch (const std::exception& err) {
         popup(_("Could not start the new game: %s"), err.what());
         return false;
     }
-    cleanup.cancel();
-    return true;
 }
 
 auto main_menu::load_character_tab() -> bool {

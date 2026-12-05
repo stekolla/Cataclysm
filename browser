@@ -17,6 +17,17 @@ Usage: ./browser COMMAND [ARGUMENTS]
   resize WIDTH HEIGHT [--scale DPR]
                              Resize in CSS pixels without replacing the page
   reload                     Reload with the same profile (does not save)
+  lua CODE | lua --file PATH Run Lua at the gameplay screen; print JSON
+  game new [--seed UINT32]   Start a disposable Survivor world from the title
+  game state                Inspect the current state as JSON
+  game goto TERRAIN         Move to a nearby overmap terrain
+  game npc TEMPLATE         Move beside an existing NPC
+  game talk TEMPLATE        Open the NPC's production dialogue
+  game give ITEM [--count N | --charges N]
+  game mission assign ID --giver TEMPLATE
+  game mission complete ID | game mission goto ID | game mission state ID
+  scenario --list | scenario NAME
+                             List or run a fresh-world gameplay scenario
   logs [--tail COUNT] [--errors]
                              Inspect recent browser diagnostics
   help                       Show this help
@@ -42,7 +53,7 @@ case "$command" in
     help|-h|--help) (( $# == 0 )) || bad_usage; usage; exit ;;
     start|stop|reset) (( $# == 0 )) || bad_usage ;;
     status) [[ $# == 0 || ( $# == 1 && $1 == --json ) ]] || bad_usage ;;
-    screenshot|press|type|sequence|focus|resize|reload|logs) ;;
+    screenshot|press|type|sequence|focus|resize|reload|logs|lua|game|scenario) ;;
     *) bad_usage ;;
 esac
 
@@ -68,6 +79,11 @@ remove_session() {
 }
 
 client() {
+    if [[ "$#" == 3 && "$1" == lua && "$2" == --file ]]; then
+        [[ -f "$3" ]] || error "Not a Lua script file: $3"
+        docker exec -i -e "CATA_BROWSER_HOST_ROOT=$root" "$container" node scripts/browser-client.mjs lua --file "$3" < "$3"
+        return
+    fi
     docker exec -e "CATA_BROWSER_HOST_ROOT=$root" "$container" node scripts/browser-client.mjs "$@"
 }
 

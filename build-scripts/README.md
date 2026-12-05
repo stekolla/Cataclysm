@@ -335,6 +335,60 @@ For a failed session, check `./browser logs` before resetting. For packaged cont
 [refresh the assets](#refresh-browser-assets) explicitly and run `./browser reload` on an
 existing session to load the new package.
 
+### Direct gameplay setup
+
+Gameplay commands require a development Wasm player and an explicitly enabled `./browser`
+session. They run on the game thread at the title screen or while the game is waiting for
+gameplay input, not inside unrelated menus, activities, or modal widgets. `game state` can
+also inspect the current dialogue topic and rendered responses. Close other modal screens
+normally before issuing more setup commands.
+
+```sh
+./browser start
+./browser scenario --list
+./browser scenario hub-field-test-turn-in
+./browser game state
+./browser game talk robofac_intercom
+./browser screenshot
+# Select the actual turn-in response using press or sequence, then inspect the result.
+./browser game state
+```
+
+| Scenario                 | Starting state                                                         |
+| ------------------------ | ---------------------------------------------------------------------- |
+| `hub-intercom`           | Beside the intercom with the introductory quest unaccepted             |
+| `hub-field-test`         | At the generated field test site with the encounter untouched          |
+| `hub-field-test-turn-in` | Beside the intercom with the recorder and the mission awaiting turn-in |
+| `hub-public-access`      | Authorized for public access, near Administration reception on −2      |
+| `hub-robotics-workshop`  | Beside Owen Fletcher with coins after the control-system prerequisite  |
+
+Each scenario reloads the page **without saving unsaved progress** and starts a new, isolated
+Survivor world with seed `12345`. It does not replace previous saves. Use `game new [--seed N]`
+from the title screen to create the same kind of world without a scenario. The player is
+named `Browser Harness Survivor`; all saves remain in the temporary harness profile.
+
+Use `game goto TERRAIN` to find and load nearby overmap terrain (within 360 overmap tiles).
+`game npc TEMPLATE` moves beside a real NPC on an already generated map within 120 overmap
+tiles. Load the NPC's area first if it has not been generated. `game talk TEMPLATE` opens the
+normal dialogue interface; choose responses using the keyboard. Use `game give ITEM --count N`
+for copies or `game give ITEM --charges N` for a charge-counted stack.
+
+`game mission assign ID --giver TEMPLATE` starts the mission through the normal lifecycle.
+For a dialogue-only offer, use its actual authored quest giver. `game mission goto ID` uses
+the assigned mission's target in the current dimension. `game mission state ID` also reports
+valid missions that have not been assigned. `game mission complete ID` reports a satisfied
+mission to its giver, runs completion effects, and releases the mission. It refuses unmet
+objectives. During direct mission setup, successful item transfers are recorded in the game
+message log instead of waiting for popup dismissal. These commands establish prerequisites;
+to test acceptance or turn-in, select the actual dialogue response instead.
+
+Use `lua 'return ...'` or `lua --file PATH` for other setup using the production Lua APIs
+(for example, `gapi.place_monster_at`, avatar skills and equipment, overmap weather overrides,
+and map terrain or furniture). The `harness` table also supplies the setup functions used by
+the [scenario scripts](../tests/browser/scenarios/), `state()`, and `set_turn(time_point)`.
+Lua snippets have their own globals and return JSON-compatible values; errors are reported
+as command failures. Avoid blocking UI calls in scripts: use `game talk` for dialogue.
+
 ## Refresh Browser Assets
 
 `./play` refreshes changed assets before serving. Data and tiles use external packages, so a
