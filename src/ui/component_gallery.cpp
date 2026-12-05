@@ -13,6 +13,7 @@
 #include "translations.h"
 #include "ui.h"
 #include "ui/action_hints.h"
+#include "ui/detail_list.h"
 #include "ui/menu_style.h"
 #include "ui/settings_list.h"
 #include "ui_manager.h"
@@ -133,11 +134,13 @@ void secondary_columns() {
     menu.w_height_setup = 14;
     const std::array labels =
         {_("Batteries"), _("Medical supplies"), _("Tools"),
-         _("Replacement components for equipment and household supplies")};
+         _("Replacement components for equipment and household supplies"),
+         _("Wide labels: 全角文字、漢字、かな、カナ、全角文字")};
     for (int i = 0; i < 40; ++i) {
         menu.addentry_col(
             i, true, 0, string_format(_("%s (bin %02d)"), labels[i % labels.size()], i + 1),
-            string_format("%4d", (i + 1) * 12));
+            i % 5 == 4 ? _("Long value: 全角文字、漢字、かな、カナ")
+                       : string_format("%4d", (i + 1) * 12));
     }
     show_selection(menu);
 }
@@ -397,6 +400,8 @@ auto sample_paragraphs(int count) -> std::string {
 
 void long_popup() { popup("%s", sample_paragraphs(8)); }
 
+void long_confirmation() { confirm_sample(sample_paragraphs(12)); }
+
 void nested_confirmation() {
     while (confirm_sample(_("Open a second confirmation?")) == "YES") {
         const auto action = confirm_sample(
@@ -422,6 +427,7 @@ void modal_dialogs() {
             {to_translation("Warning"), warning_popup},
             {to_translation("Long message"), long_popup},
             {to_translation("Nested confirmation"), nested_confirmation},
+            {to_translation("Long message with responses"), long_confirmation},
         });
 }
 
@@ -610,6 +616,32 @@ void layout_stress() {
             {to_translation("All entries unavailable"), unavailable_selection},
         });
 }
+
+void browse_detail_samples() {
+    const auto label = _("A deliberately long label with wide characters: 全角文字、漢字");
+    std::vector<detail_list::entry> samples = {
+        {0, _("Basic sample"), _("Basic sample"), _("Browse the entries without activating them.")},
+        {1, label, _("Long details"), sample_paragraphs(18)},
+        {2, _("Unavailable sample"), _("Unavailable sample"), _("This sample cannot be opened."),
+         false}};
+    std::vector<detail_list::entry> many;
+    for (int i = 0; i < 50; ++i) {
+        const auto name = string_format(_("Sample entry %02d"), i + 1);
+        many.push_back({i, name, name, long_description()});
+    }
+    detail_list menu(
+        _("List with details"), gallery_context,
+        {{{0, _("Samples")}, {}, std::move(samples)},
+         {{1, _("Long list")}, {}, std::move(many)},
+         {{2, _("Empty")}, _("There are no sample entries in this category."), {}}},
+        {.directional_tabs = true});
+    menu.add_action(
+        {"CONFIRM", to_translation("Open"), [](std::optional<int>) {
+             popup(_("Opened the selected sample."));
+             return false;
+         }});
+    menu.run();
+}
 } // namespace
 
 void show_ui_component_gallery() {
@@ -633,5 +665,6 @@ void show_ui_component_gallery() {
             {to_translation("Scrollable text"), scrolling_text},
             {to_translation("Presentation primitives"), presentation_primitives},
             {to_translation("Layout stress"), layout_stress},
+            {to_translation("List with details"), browse_detail_samples},
         });
 }

@@ -1,0 +1,293 @@
+#include "ui/detail_list.h"
+
+#include "catacharset.h"
+#include "cursesdef.h"
+#include "debug.h"
+#include "input.h"
+#include "output.h"
+#include "point.h"
+#include "ui/action_hints.h"
+#include "ui/menu_style.h"
+#include "ui/text_viewport.h"
+#include "ui_manager.h"
+
+#include <algorithm>
+#include <utility>
+
+namespace {
+constexpr auto text_up = "TEXT_SCROLL_UP";
+constexpr auto text_down = "TEXT_SCROLL_DOWN";
+} // namespace
+
+detail_list::detail_list(
+    std::string title, std::string context, std::vector<page> pages, layout preferences)
+    : title_(std::move(title)),
+      context_(std::move(context)),
+      tabs_([&] {
+          std::vector<tab_navigation::tab> tabs;
+          for (const auto& page : pages) { tabs.push_back(page.tab); }
+          return tabs;
+      }()),
+      pages_(std::move(pages)),
+      selections_(pages_.size()),
+      layout_(preferences) {
+    for (std::size_t i = 0; i < pages_.size(); ++i) {
+        if (!pages_[i].entries.empty()) { selections_[i] = pages_[i].entries.front().id; }
+    }
+    refresh_details(true);
+}
+
+void detail_list::add_action(action command) { actions_.push_back(std::move(command)); }
+
+auto detail_list::selected_index() const -> int {
+    const auto id = selected_id();
+    if (!id) { return -1; }
+    const auto& entries = pages_[tabs_.index()].entries;
+    const auto found = std::ranges::find(entries, *id, &entry::id);
+    return found != entries.end() ? found - entries.begin() : -1;
+}
+
+auto detail_list::selected_entry() const -> const entry* {
+    const int index = selected_index();
+    return index < 0 ? nullptr : &pages_[tabs_.index()].entries[index];
+}
+
+auto detail_list::selected_id() const -> std::optional<int> {
+    return pages_.empty() ? std::nullopt : selections_[tabs_.index()];
+}
+
+auto detail_list::set_entries(int tab, std::vector<entry> entries) -> bool {
+    const auto found = std::ranges::find_if(pages_, [&](const page& p) { return p.tab.id == tab; });
+    if (found == pages_.end()) {
+        debugmsg("Unknown detail list tab ID: %d", tab);
+        return false;
+    }
+    const auto index = found - pages_.begin();
+    auto& selected = selections_[index];
+    auto& previous = found->entries;
+    const auto match = selected ? std::ranges::find(entries, *selected, &entry::id) : entries.end();
+    const bool retained = match != entries.end();
+    if (!retained) {
+        if (entries.empty()) {
+            selected.reset();
+        } else {
+            const auto old =
+                selected ? std::ranges::find(previous, *selected, &entry::id) : previous.begin();
+            const auto replacement =
+                std::min<std::size_t>(old - previous.begin(), entries.size() - 1);
+            selected = entries[replacement].id;
+        }
+    }
+    previous = std::move(entries);
+    if (tabs_.active() == tab) {
+        show_selection();
+        refresh_details(!retained);
+    }
+    return true;
+}
+
+void detail_list::show_selection() {
+    if (pages_.empty()) { return; }
+    const int count = pages_[tabs_.index()].entries.size();
+    const int selected = selected_index();
+    list_offset_ = std::clamp(list_offset_, 0, text_viewport::max_offset(count, list_rows_));
+    if (selected < 0) { return; }
+    if (selected < list_offset_) { list_offset_ = selected; }
+    if (selected >= list_offset_ + list_rows_) { list_offset_ = selected - list_rows_ + 1; }
+}
+
+void detail_list::refresh_details(bool reset_scroll) {
+    const auto* entry = selected_entry();
+    const std::string empty;
+    const auto& text =
+        entry ? entry->details
+        : pages_.empty()
+            ? empty
+            : pages_[tabs_.index()].empty_text;
+    detail_lines_ = !text.empty() ? foldstring(text, detail_width_) : std::vector<std::string>{};
+    if (reset_scroll) { detail_offset_ = 0; }
+    text_viewport::scroll(detail_offset_, 0, detail_lines_.size(), detail_rows_);
+}
+
+void detail_list::set_viewport(int list_rows, int detail_rows, int detail_width) {
+    list_rows_ = std::max(1, list_rows);
+    detail_rows_ = std::max(1, detail_rows);
+    detail_width_ = std::max(1, detail_width);
+    show_selection();
+    refresh_details(false);
+}
+
+auto detail_list::command_available(const action& command) const -> bool {
+    const auto* entry = selected_entry();
+    if (command.id == "CONFIRM" && (!entry || !entry->enabled)) { return false; }
+    return !command.available || command.available(selected_id());
+}
+
+auto detail_list::dispatch(const std::string& input) -> std::optional<result> {
+    if (input == "QUIT") { return result{input, std::nullopt}; }
+    if (input == "NEXT_TAB" || input == "PREV_TAB"
+        || (layout_.directional_tabs && (input == "LEFT" || input == "RIGHT"))) {
+        const auto before = tabs_.index();
+        tabs_.cycle(input == "NEXT_TAB" || input == "RIGHT");
+        if (before != tabs_.index()) {
+            list_offset_ = 0;
+            show_selection();
+            refresh_details(true);
+        }
+    } else if (input == text_up || input == text_down) {
+        text_viewport::
+            scroll(detail_offset_, input == text_up ? -1 : 1, detail_lines_.size(), detail_rows_);
+    } else if (input == "UP" || input == "DOWN" || input == "PAGE_UP" || input == "PAGE_DOWN"
+               || input == "HOME" || input == "END") {
+        if (pages_.empty()) { return std::nullopt; }
+        const auto& entries = pages_[tabs_.index()].entries;
+        const int count = entries.size();
+        if (count == 0) { return std::nullopt; }
+        const int before = selected_index();
+        int selected = before;
+        if (input == "HOME") {
+            selected = 0;
+        } else if (input == "END") {
+            selected = count - 1;
+        } else if (input == "UP" || input == "DOWN") {
+            selected = (selected + count + (input == "UP" ? -1 : 1)) % count;
+        } else {
+            const int step = std::max(1, list_rows_ - 1);
+            selected = std::clamp(selected + (input == "PAGE_UP" ? -step : step), 0, count - 1);
+        }
+        if (before != selected) {
+            selections_[tabs_.index()] = entries[selected].id;
+            show_selection();
+            refresh_details(true);
+        }
+    } else {
+        const auto command = std::ranges::find(actions_, input, &action::id);
+        if (command != actions_.end() && command_available(*command)) {
+            const auto id = selected_id();
+            if (command->invoke(id)) { return result{input, id}; }
+        }
+    }
+    return std::nullopt;
+}
+
+auto detail_list::run() -> result {
+    if (test_mode) {
+        debugmsg("Tried to open detail list in test mode");
+        return {"ERROR", std::nullopt};
+    }
+    const bool tabbed = pages_.size() > 1;
+    input_context context(context_);
+    context.register_updown();
+    for (const auto* id :
+         {"PAGE_UP", "PAGE_DOWN", "HOME", "END", text_up, text_down, "QUIT", "HELP_KEYBINDINGS"}) {
+        context.register_action(id);
+    }
+    if (tabbed) {
+        context.register_action("PREV_TAB");
+        context.register_action("NEXT_TAB");
+        if (layout_.directional_tabs) { context.register_leftright(); }
+    }
+    for (const auto& command : actions_) { context.register_action(command.id, command.label); }
+
+    const auto hints = [&](bool reserve) {
+        std::vector<action_hint> hints = {{"QUIT", to_translation("Back")}};
+        for (const auto& command : actions_) {
+            if (reserve || command_available(command)) {
+                hints.push_back({command.id, command.label});
+            }
+        }
+        if (tabbed) {
+            hints.push_back({"PREV_TAB", to_translation("Previous tab")});
+            hints.push_back({"NEXT_TAB", to_translation("Next tab")});
+        }
+        if (reserve || static_cast<int>(detail_lines_.size()) > detail_rows_) {
+            hints.push_back({text_up, to_translation("Details up")});
+            hints.push_back({text_down, to_translation("Details down")});
+        }
+        if (reserve
+            || (!pages_.empty()
+                && static_cast<int>(pages_[tabs_.index()].entries.size()) > list_rows_)) {
+            hints.push_back({"PAGE_UP", to_translation("List page up")});
+            hints.push_back({"PAGE_DOWN", to_translation("List page down")});
+        }
+        return hints;
+    };
+    catacurses::window window;
+    ui_adaptor ui;
+    int divider = 0;
+    int hint_rows = 0;
+    const int top = tabbed ? 4 : 1;
+    ui.on_screen_resize([&](ui_adaptor& adaptor) {
+        const int width = std::min(TERMX, std::max(40, layout_.max_width));
+        const int height = std::min(TERMY, std::max(12, layout_.max_height));
+        divider =
+            std::clamp(width * std::clamp(layout_.list_percent, 25, 60) / 100, 12, width - 22);
+        hint_rows = std::min<
+            int>(format_action_hints(context, hints(true), width - 4).size(), (height - top) / 3);
+        window =
+            catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
+        set_viewport(height - top - hint_rows - 2, height - top - hint_rows - 3,
+                     width - divider - 4);
+        adaptor.position_from_window(window);
+    });
+    ui.mark_resize();
+    ui.on_redraw([&](const ui_adaptor&) {
+        werase(window);
+        const int width = getmaxx(window);
+        menu_style::draw_frame(window, tabbed ? "" : title_, BORDER_COLOR, menu_style::text());
+        if (tabbed) {
+            std::vector<std::string> labels;
+            const int label_width = std::max(1, (width - 3) / static_cast<int>(pages_.size()) - 3);
+            for (const auto& tab : tabs_.tabs()) {
+                labels.push_back(utf8_truncate(tab.label, label_width));
+            }
+            draw_tabs(window, labels, tabs_.index(), width - 1);
+            trim_and_print(window, point(2, 3), width - 4, menu_style::text(), title_);
+        }
+        for (int row = 0; row < list_rows_; ++row) {
+            mvwputch(window, point(divider, top + row), BORDER_COLOR, LINE_XOXO);
+        }
+        if (!pages_.empty()) {
+            const auto& entries = pages_[tabs_.index()].entries;
+            const int count = entries.size();
+            for (int row = 0; row < list_rows_ && row + list_offset_ < count; ++row) {
+                const int index = row + list_offset_;
+                const auto& entry = entries[index];
+                const bool selected = entry.id == selected_id();
+                nc_color color = entry.enabled ? entry.color : menu_style::disabled();
+                if (selected) { color = hilite(entry.enabled ? color : c_light_gray); }
+                const std::string prefix = selected ? "> " : "  ";
+                trim_and_print(window, point(2, top + row), divider - 3, color,
+                               prefix + (entry.enabled ? "" : "- ") + entry.label);
+            }
+            if (count > list_rows_ && list_rows_ >= 3) {
+                scrollbar()
+                    .offset_y(top)
+                    .content_size(count)
+                    .viewport_pos(list_offset_)
+                    .viewport_size(list_rows_)
+                    .scroll_to_last(false)
+                    .apply(window);
+            }
+        }
+        if (const auto* entry = selected_entry()) {
+            trim_and_print(
+                window, point(divider + 2, top), detail_width_, entry->color, entry->detail_title);
+        }
+        text_viewport::
+            draw(window, point(divider + 2, top + 1), detail_width_, detail_rows_, detail_lines_,
+                 detail_offset_, menu_style::description());
+        const int hint_top = top + list_rows_;
+        menu_style::draw_divider(window, hint_top, BORDER_COLOR);
+        mvwputch(window, point(divider, hint_top), BORDER_COLOR, LINE_XXOX);
+        draw_action_hints(window, point(2, hint_top + 1),
+                          format_action_hints(context, hints(false), width - 4), hint_rows);
+        wnoutrefresh(window);
+    });
+    while (true) {
+        ui_manager::redraw();
+        const auto input = context.handle_input();
+        if (input == "HELP_KEYBINDINGS") { ui.mark_resize(); }
+        if (auto result = dispatch(input)) { return *result; }
+    }
+}

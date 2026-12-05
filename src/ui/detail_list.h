@@ -1,0 +1,81 @@
+#pragma once
+
+#include "color.h"
+#include "translations.h"
+#include "ui/tab_navigation.h"
+
+#include <functional>
+#include <optional>
+#include <string>
+#include <vector>
+
+class detail_list {
+public:
+    struct entry {
+        int id;
+        std::string label;
+        std::string detail_title;
+        std::string details;
+        bool enabled = true;
+        nc_color color = c_white;
+    };
+
+    struct page {
+        tab_navigation::tab tab;
+        std::string empty_text;
+        std::vector<entry> entries;
+    };
+
+    struct layout {
+        int max_width = 110;
+        int max_height = 36;
+        int list_percent = 34;
+        bool directional_tabs = false;
+    };
+
+    struct action {
+        std::string id;
+        translation label;
+        std::function<bool(std::optional<int>)> invoke; // Return true to close.
+        std::function<bool(std::optional<int>)> available = {};
+    };
+
+    struct result {
+        std::string action;
+        std::optional<int> entry_id;
+    };
+
+    detail_list(
+        std::string title, std::string context, std::vector<page> pages, layout preferences);
+
+    void add_action(action command);
+    auto set_entries(int tab, std::vector<entry> entries) -> bool;
+    auto active_tab() const -> std::optional<int> { return tabs_.active(); }
+    auto selected_id() const -> std::optional<int>;
+    auto list_offset() const -> int { return list_offset_; }
+    auto detail_offset() const -> int { return detail_offset_; }
+    void set_viewport(int list_rows, int detail_rows, int detail_width);
+    auto dispatch(const std::string& input) -> std::optional<result>;
+    auto run() -> result;
+
+private:
+    auto selected_index() const -> int;
+    auto selected_entry() const -> const entry*;
+    auto command_available(const action& command) const -> bool;
+    void show_selection();
+    void refresh_details(bool reset_scroll);
+
+    std::string title_;
+    std::string context_;
+    tab_navigation tabs_;
+    std::vector<page> pages_;
+    std::vector<std::optional<int>> selections_;
+    layout layout_;
+    std::vector<action> actions_;
+    int list_rows_ = 1;
+    int list_offset_ = 0;
+    int detail_width_ = 1;
+    int detail_rows_ = 1;
+    int detail_offset_ = 0;
+    std::vector<std::string> detail_lines_;
+};
