@@ -8,7 +8,7 @@
   {
     "type": "construction_category",
     "id": "CONSTRUCT",
-    "name": "Constructions"
+    "name": "Structures"
   },
   {
     "type": "construction_category",
@@ -22,43 +22,43 @@
   },
   {
     "type": "construction_category",
-    "id": "DIG",
-    "name": "Digging and Mining"
-  },
-  {
-    "type": "construction_category",
-    "id": "REPAIR",
-    "name": "Repairing"
-  },
-  {
-    "type": "construction_category",
-    "id": "REINFORCE",
-    "name": "Reinforcing"
-  },
-  {
-    "type": "construction_category",
-    "id": "DECORATE",
-    "name": "Decorative"
-  },
-  {
-    "type": "construction_category",
-    "id": "FARM_WOOD",
-    "name": "Farming and Woodcutting"
-  },
-  {
-    "type": "construction_category",
     "id": "WINDOWS",
     "name": "Windows"
   },
   {
     "type": "construction_category",
+    "id": "REPAIR",
+    "name": "Repair"
+  },
+  {
+    "type": "construction_category",
+    "id": "REINFORCE",
+    "name": "Reinforcement"
+  },
+  {
+    "type": "construction_category",
+    "id": "DIG",
+    "name": "Excavation"
+  },
+  {
+    "type": "construction_category",
+    "id": "FARM_WOOD",
+    "name": "Farming & Woodcutting"
+  },
+  {
+    "type": "construction_category",
+    "id": "DECORATE",
+    "name": "Decoration"
+  },
+  {
+    "type": "construction_category",
     "id": "RECREATION",
-    "name": "Place Recreational Furniture"
+    "name": "Recreation"
   },
   {
     "type": "construction_category",
     "id": "OTHER",
-    "name": "Others"
+    "name": "Other"
   },
   {
     "//": "Should be second to last in the list",

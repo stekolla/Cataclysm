@@ -1,4 +1,5 @@
 #include "catch/catch.hpp"
+#include "ui/catalogue_tree.h"
 #include "ui/settings_list.h"
 
 #include <limits>
@@ -14,6 +15,106 @@ const settings_list::editor no_editor =
 };
 
 } // namespace
+
+TEST_CASE("catalogue_groups_navigate_and_page_without_activating_entries", "[unit][catalogue]") {
+    catalogue::tree tree;
+    const int tools = tree.add_group("tools", "Tools");
+    const int food = tree.add_group("food", "Food");
+    const int hand = tree.add_group("tools/hand", "Hand tools", tools);
+    tree.add_entry("food/soup", 0, food);
+    tree.add_entry("tools/hand/hammer", 1, hand);
+    tree.add_entry("tools/hand/saw", 2, hand);
+
+    catalogue::browsing_state state;
+    const auto refresh = [&](const std::string& focus) {
+        tree.refresh(
+            focus, [&](const auto& node) { return state.expanded.contains(node.id); },
+            [](int entry) { return std::to_string(entry); });
+    };
+    const auto press = [&](const std::string& action) {
+        return tree.navigate(action, 3, [&](const auto& node) {
+            if (node.expanded) {
+                state.expanded.erase(node.id);
+            } else {
+                state.expanded.insert(node.id);
+            }
+        });
+    };
+
+    refresh("tools");
+    REQUIRE(tree.rows() == 2);
+    CHECK(tree.at(0).count == 2);
+    CHECK(press("CONFIRM"));
+    refresh(tree.focus_id());
+    REQUIRE(tree.rows() == 3);
+    CHECK(tree.at(1).id == "tools/hand");
+    CHECK(press("RIGHT"));
+    CHECK(tree.focus_id() == "tools/hand");
+    CHECK(press("RIGHT"));
+    refresh(tree.focus_id());
+    REQUIRE(tree.rows() == 5);
+    CHECK(press("RIGHT"));
+    CHECK(tree.focus_id() == "tools/hand/hammer");
+    CHECK_FALSE(press("CONFIRM"));
+    CHECK(press("LEFT"));
+    CHECK(tree.focus_id() == "tools/hand");
+    CHECK(press("PAGE_DOWN"));
+    CHECK(tree.focus_id() == "tools/hand/saw");
+    int offset = 0;
+    tree.scroll_to_focus(offset, 3);
+    CHECK(offset == 1);
+
+    state.expanded.erase("tools");
+    refresh(tree.focus_id());
+    CHECK(tree.rows() == 2);
+    CHECK(tree.focus_id() == "tools");
+}
+
+TEST_CASE("catalogue_restores_browsing_after_searching_collapsed_groups", "[unit][catalogue]") {
+    catalogue::tree tree;
+    catalogue::browsing_state browsing;
+    const auto rebuild = [&](bool searching) {
+        tree.clear();
+        const int tools = tree.add_group("tools", "Tools");
+        const int food = tree.add_group("food", "Food");
+        if (!searching) { tree.add_entry("tools/saw", 1, tools); }
+        tree.add_entry("food/soup", 2, food);
+        if (!searching) { tree.open_initial(browsing); }
+        tree.refresh(
+            searching ? "food/soup" : browsing.focus,
+            [&](const auto& node) { return searching || browsing.expanded.contains(node.id); },
+            [](int entry) { return std::to_string(entry); });
+    };
+    rebuild(false);
+    REQUIRE(tree.rows() == 3);
+    CHECK(tree.focus_id() == "tools/saw");
+    CHECK_FALSE(tree.at(2).expanded);
+    rebuild(true);
+    REQUIRE(tree.rows() == 2);
+    CHECK(tree.count() == 1);
+    CHECK(tree.focus_id() == "food/soup");
+    rebuild(false);
+    REQUIRE(tree.rows() == 3);
+    CHECK_FALSE(tree.at(2).expanded);
+    CHECK(tree.focus_id() == "tools/saw");
+}
+
+TEST_CASE("catalogue_counts_unique_entries_and_omits_empty_groups", "[unit][catalogue]") {
+    catalogue::tree tree;
+    const int tools = tree.add_group("tools", "Tools");
+    tree.add_group("empty", "Empty");
+    const int hand = tree.add_group("tools/hand", "Hand tools", tools);
+    CHECK(tree.add_group("tools", "Tools") == tools);
+    tree.add_entry("tools/saw", 0, tools);
+    tree.add_entry("tools/hand/saw", 0, hand);
+    tree.add_entry("tools/hand/hammer", 1, hand);
+    tree.refresh(
+        "tools", [](const auto&) { return false; },
+        [](int entry) { return std::to_string(entry); });
+    REQUIRE(tree.rows() == 1);
+    CHECK(tree.at(0).count == 2);
+    CHECK(tree.count() == 2);
+}
 
 TEST_CASE(
     "settings_list_skips_unavailable_rows_and_keeps_selection_in_view", "[unit][settings_list]") {

@@ -16,10 +16,21 @@ auto format_action_hints(
     if (width <= 0) { return lines; }
 
     for (const auto& hint : hints) {
-        const auto key = context.get_desc(hint.action, 1, [&](const input_event& event) {
-            return event.type == input_event_t::keyboard
-                && (!usable_binding || usable_binding(event));
+        std::string portable_key;
+        auto key = context.get_desc(hint.action, 1, [&](const input_event& event) {
+            if (event.type != input_event_t::keyboard
+                || (usable_binding && !usable_binding(event))) {
+                return false;
+            }
+            if (event.sequence.size() == 1) {
+                portable_key = inp_mngr.get_keyname(event.sequence.front(), event.type, true);
+            }
+            return true;
         });
+        if (portable_key == "RETURN") { key = pgettext("key name", "Enter"); }
+        if (portable_key == "TAB") { key = pgettext("key name", "Tab"); }
+        if (portable_key == "BACKTAB") { key = pgettext("key name", "Shift+Tab"); }
+        if (portable_key == "ESC") { key = pgettext("key name", "Esc"); }
         auto text = string_format(_("[%1$s] %2$s"), key, hint.label.translated());
         if (!lines.empty() && utf8_width(lines.back()) + 3 + utf8_width(text) <= width) {
             lines.back() += "   " + text;

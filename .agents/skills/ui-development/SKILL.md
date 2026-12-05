@@ -17,12 +17,15 @@ description: Choose UI patterns and implement or modify Cataclysm menus, editors
    player's actual task; component reuse alone does not establish good UI design.
 8. Update component documentation and gallery examples when shared behavior changes. Use [build validation](../build-validation/SKILL.md) to select checks and report remaining verification limits.
 
-Do not represent categories of equivalent entries as horizontal tabs. Use vertically grouped lists unless the interface has a documented reason to require another pattern.
+Do not represent categories of equivalent entries as horizontal tabs. Use static headings for
+modest collections and an expandable vertical tree for large hierarchical collections. Make
+search independent of expansion and restore browsing state by stable ID.
 
 | Interaction                                    | Component or pattern                     |
 | ---------------------------------------------- | ---------------------------------------- |
 | Simple selection                               | `uilist`                                 |
 | Categorized selection                          | Grouped vertical list                    |
+| Large hierarchical catalogue                   | Expandable `catalogue::tree`             |
 | Selection with substantial details             | Grouped `detail_list`                    |
 | Multiple selections                            | Multi-selection `detail_list`            |
 | Property editing                               | `settings_list`                          |

@@ -465,7 +465,7 @@ std::string recipe::batch_savings_string() const {
     return (batch_rsize != 0)
              ? string_format(
                    _("%s%% at >%s units"), static_cast<int>(batch_rscale * 100), batch_rsize)
-             : _("none");
+             : std::string{};
 }
 
 auto recipe::result_name(const bool decorated) const -> std::string {

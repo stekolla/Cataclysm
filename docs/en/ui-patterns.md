@@ -6,13 +6,13 @@ to inspect the interaction and the [menu standards](change-a-menu.md) to choose 
 | Player task                                   | Pattern and behavior                                                                                         | Component and gallery example                   |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
 | Select a simple action                        | Move through a vertical list and activate with Enter.                                                        | `uilist` · Basic selection menu                 |
-| Select from a categorized collection          | Browse all groups in one vertical list. Headings provide context and never take focus.                       | Grouped `uilist` · Categorized selection menu   |
+| Select from a modest categorized collection   | Browse all groups in one vertical list. Static headings provide context and never take focus.                | Grouped `uilist` · Categorized selection menu   |
 | Browse entries with substantial information   | Keep the list and wrapped details visible together. Scroll either independently.                             | `detail_list` · Long searchable grouped browser |
 | Select multiple entries                       | Enter toggles a checkbox. Keep selections when search hides them and show a total.                           | `detail_list` · Grouped multi-selection         |
 | Edit properties or configuration              | Align labels and values. Left and Right adjust values. Enter toggles, cycles, activates, or opens an editor. | `settings_list` · All settings controls         |
 | Edit properties with substantial descriptions | Keep a contextual detail pane visible and refresh the description as values change.                          | `settings_list` · Grouped settings with details |
 | Switch between distinct functional screens    | Tab and Shift+Tab switch tasks and restore the state of each screen.                                         | `tab_navigation` · Tabbed settings              |
-| Browse exceptionally large collections        | Search within the grouped collection. Omit empty groups and keep focus by entry ID when possible.            | `detail_list` · Long searchable grouped browser |
+| Browse a large hierarchical collection        | Expand groups in the list, or search across the whole current view.                                          | `catalogue::tree` · Hierarchical catalogue      |
 | Review information before committing          | Present related sections simultaneously in a scrollable summary. Keep the explicit commit action visible.    | `sectioned_summary` · Read-only review          |
 | Confirm a consequential action                | Explain the consequence and allow the player to cancel.                                                      | `query_popup` · Modal dialogs                   |
 | Enter a short value                           | Open a focused editor. Enter accepts and Escape cancels.                                                     | `string_input_popup` · Single-line editor       |
@@ -23,12 +23,26 @@ to inspect the interaction and the [menu standards](change-a-menu.md) to choose 
 Ask whether moving to another tab changes the player's task or only changes which entries are
 visible. Character creation stages, distinct character information panels, and separate
 configuration scopes can use tabs. Profession, background, trait, item, recipe, and skill
-categories describe entries in collections and belong in vertically grouped lists.
+categories describe entries in collections. They don't inherently need tabs or a separate
+navigation pane.
 
-Show all groups initially, indent entries below neutral headings, and let Up and Down cross
-group boundaries continuously. Omit empty groups. Use collapsible groups when expansion is a
-meaningful interaction. For large collections, add search and filtering before considering a
-separate category pane. Keep list and details visible together.
+Use a simple vertical list for small collections and static headings for modest categorized
+collections. Use an expandable vertical tree when scrolling past unrelated entries makes a
+large catalogue hard to browse. Always omit empty groups. In a tree, Up and Down move through
+visible rows, Right opens a group or moves to its first child, Left closes a group or moves to
+its parent, and Enter on a group toggles it without activating an entry. Search must find
+entries inside collapsed groups; reveal the matches without replacing the normal expansion
+state. Restore focus and expansion by stable IDs.
+
+[Crafting](../../src/crafting_gui.cpp) and [Construction](../../src/construction.cpp) are
+specialized catalogue browsers. Crafting keeps requirements and the item preview visible
+alongside the recipe tree; Construction keeps one pane for project details. Add information
+panes only when seeing that information simultaneously helps the player decide. Scroll each
+pane independently without moving list focus.
+
+In Crafting, `[` and `]` scroll Requirements, `(` and `)` scroll Result, and `a` switches
+between summarized and complete alternative requirements. Construction uses `[` and `]`
+to scroll Details. The menus show the active bindings; the defaults don't require a keypad.
 
 ## Match the layout to the task
 

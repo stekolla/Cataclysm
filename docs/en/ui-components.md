@@ -22,8 +22,8 @@ reports that result. To inspect an open menu with no matches, enter an unmatched
 
 Use the [browser harness](../../build-scripts/README.md#interactive-browser-testing) to
 exercise the real controls and inspect screenshots at different canvas sizes. Escape backs
-out of the current screen; the gallery remembers which demonstration you opened. Reopening
-it starts the demonstration with fresh sample values.
+out of the current screen; the gallery remembers which demonstration you opened. Most
+demonstrations reopen with fresh values; Hierarchical catalogue restores its browsing state.
 
 ### Compact-keyboard acceptance
 
@@ -31,22 +31,23 @@ Use the existing demonstrations with a fresh harness profile on a conventional U
 use a mouse, Page Up/Down, Home/End, function keys, Insert, forward Delete, or the number pad for
 the compact pass.
 
-| Demonstration                                      | Verify                                                                                                                          |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Long selection menu                                | Arrow through rows, page in both directions, and jump to both ends.                                                             |
-| Searchable selection menu                          | Open, edit, and clear the filter; confirm selection and verify entry hotkeys still work.                                        |
-| Categorized selection menu                         | Switch categories and select without using an entry hotkey.                                                                     |
-| All settings controls / Long settings list         | Navigate, edit each control type, and scroll a long description without moving selection.                                       |
-| Grouped settings                                   | Expand and collapse a group; enter and leave a nested editor.                                                                   |
-| Tabbed settings                                    | Switch among General, Advanced, Additional, and Empty. Check restored selection, expansion, and scroll; edit values and resize. |
-| Modal dialogs                                      | Confirm and cancel; verify focus returns to the caller.                                                                         |
-| Long searchable grouped browser                    | Page down to the footer, scroll details independently, and toggle the optional summary with Enter before and after resizing.    |
-| Grouped single selection / Grouped multi-selection | Move focus independently of committed choices and retain choices through filtering.                                             |
-| Grouped settings with details                      | Change a value, scroll the full-height controls, and scroll a long description independently.                                   |
-| Compact customization with picker                  | Cycle with Left/Right, open the full picker with Enter, and verify the preview and value stay unchanged on cancellation.        |
-| Read-only review                                   | View multiple sections, resize to stack them, and scroll without hiding the commit action.                                      |
-| Single-line and multiline editors                  | Type punctuation, move the caret, delete, confirm, and cancel.                                                                  |
-| Scrollable text                                    | Scroll with arrows and exercise the compact page shortcuts.                                                                     |
+| Demonstration                                      | Verify                                                                                                                           |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Long selection menu                                | Arrow through rows, page in both directions, and jump to both ends.                                                              |
+| Searchable selection menu                          | Open, edit, and clear the filter; confirm selection and verify entry hotkeys still work.                                         |
+| Categorized selection menu                         | Switch categories and select without using an entry hotkey.                                                                      |
+| All settings controls / Long settings list         | Navigate, edit each control type, and scroll a long description without moving selection.                                        |
+| Grouped settings                                   | Expand and collapse a group; enter and leave a nested editor.                                                                    |
+| Tabbed settings                                    | Switch among General, Advanced, Additional, and Empty. Check restored selection, expansion, and scroll; edit values and resize.  |
+| Modal dialogs                                      | Confirm and cancel; verify focus returns to the caller.                                                                          |
+| Long searchable grouped browser                    | Page down to the footer, scroll details independently, and toggle the optional summary with Enter before and after resizing.     |
+| Hierarchical catalogue                             | Open a group, search for Rope in collapsed Supplies, clear the search, and reopen the demo. Scroll details without moving focus. |
+| Grouped single selection / Grouped multi-selection | Move focus independently of committed choices and retain choices through filtering.                                              |
+| Grouped settings with details                      | Change a value, scroll the full-height controls, and scroll a long description independently.                                    |
+| Compact customization with picker                  | Cycle with Left/Right, open the full picker with Enter, and verify the preview and value stay unchanged on cancellation.         |
+| Read-only review                                   | View multiple sections, resize to stack them, and scroll without hiding the commit action.                                       |
+| Single-line and multiline editors                  | Type punctuation, move the caret, delete, confirm, and cancel.                                                                   |
+| Scrollable text                                    | Scroll with arrows and exercise the compact page shortcuts.                                                                      |
 
 Verify that hints show the configured bindings, including after rebinding. Test extended
 alternatives separately. The [browser testing workflow](../../.agents/skills/browser-testing/SKILL.md)
@@ -112,6 +113,7 @@ resize. Do not introduce a theme engine, decorative controls, or mouse-dependent
 | [`sectioned_summary`](../../src/ui/sectioned_summary.h)    | Scrollable read-only sections visible together, with fixed contextual actions.   | Wraps and stacks sections at narrow widths. The caller supplies text, optional preview, and validation.                                   |
 | [`settings_list`](../../src/ui/settings_list.h)            | Editing several settings alongside related actions and read-only information.    | Standalone, tabbed, or embedded in a full-screen page with an optional caller-drawn side panel. The caller owns values and validation.    |
 | [`detail_list`](../../src/ui/detail_list.h)                | Browsing entries with substantial read-only details.                             | The caller provides stable entry IDs, formatted details, and any contextual actions. Use `select_entry` to start on the current value.    |
+| [`catalogue::tree`](../../src/ui/catalogue_tree.h)         | Navigating large expandable hierarchies inside a specialized browser.            | The caller owns input bindings, search, data, expansion policy, rendering, and entry activation.                                          |
 | [`tab_navigation`](../../src/ui/tab_navigation.h)          | Switching between distinct functional screens.                                   | Owns tab order and active tab, not tab contents or list selection.                                                                        |
 
 Use a detail list for a two-pane browser. Supply `page.sections` for vertical grouping
@@ -134,6 +136,14 @@ standalone browsers continue to respect their modal height.
 
 Use multiple pages for distinct functional screens. Tab and Shift+Tab restore the
 last focused entry on each page. See the [pattern guide](ui-patterns.md).
+
+For large catalogues with nested categories, use `catalogue::tree` instead of static
+headings. Add groups and their entries with stable IDs, and pass a separate identity for
+counting entries that appear in more than one nested path. Rebuild from the complete current
+view, not only visible rows; during search, retain ancestors of matches and expand them using
+temporary state. Handle a leaf's Enter only when the tree does not consume it. Combine the
+tree with [`text_viewport`](../../src/ui/text_viewport.h) for independently scrollable details
+and [`action_hint`](../../src/ui/action_hints.h) for current bindings.
 
 The [mission interface](../../src/mission_ui.cpp) is the first production example. An asterisk
 marks the tracked mission independently of the highlight. Enter tracks the selected active

@@ -147,13 +147,13 @@
     "type": "keybinding",
     "id": "TEXT_SCROLL_UP",
     "category": "CONSTRUCTION",
-    "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "[" } ]
   },
   {
     "type": "keybinding",
     "id": "TEXT_SCROLL_DOWN",
     "category": "CONSTRUCTION",
-    "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "]" } ]
   },
   {
     "type": "keybinding",
@@ -1073,15 +1073,36 @@
     "type": "keybinding",
     "id": "SCROLL_RECIPE_INFO_UP",
     "category": "CRAFTING",
-    "name": "Scroll recipe info up",
+    "name": "Scroll requirements up",
     "bindings": [ { "input_method": "keyboard", "key": "[" } ]
   },
   {
     "type": "keybinding",
     "id": "SCROLL_RECIPE_INFO_DOWN",
     "category": "CRAFTING",
-    "name": "Scroll recipe info down",
+    "name": "Scroll requirements down",
     "bindings": [ { "input_method": "keyboard", "key": "]" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SCROLL_CRAFT_RESULT_UP",
+    "category": "CRAFTING",
+    "name": "Scroll result up",
+    "bindings": [ { "input_method": "keyboard", "key": "(" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SCROLL_CRAFT_RESULT_DOWN",
+    "category": "CRAFTING",
+    "name": "Scroll result down",
+    "bindings": [ { "input_method": "keyboard", "key": ")" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SHOW_RECIPE_ALTERNATIVES",
+    "category": "CRAFTING",
+    "name": "Show or summarize requirement alternatives",
+    "bindings": [ { "input_method": "keyboard", "key": "a" } ]
   },
   {
     "type": "keybinding",

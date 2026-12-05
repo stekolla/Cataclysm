@@ -14,10 +14,12 @@
 #include "translations.h"
 #include "ui.h"
 #include "ui/action_hints.h"
+#include "ui/catalogue_tree.h"
 #include "ui/detail_list.h"
 #include "ui/menu_style.h"
 #include "ui/sectioned_summary.h"
 #include "ui/settings_list.h"
+#include "ui/text_viewport.h"
 #include "ui_manager.h"
 
 #include <algorithm>
@@ -27,6 +29,7 @@
 #include <initializer_list>
 #include <locale>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <string>
 #include <system_error>
@@ -916,6 +919,154 @@ void review_details() {
         .actions = {{{"CONFIRM", to_translation("Accept")}, [] { return true; }}},
     });
 }
+void hierarchical_catalogue() {
+    struct sample {
+        const char* id;
+        std::string label;
+        bool available;
+    };
+    const std::array entries{
+        sample{"hammer", _("Hammer"), true},
+        sample{"saw", _("Folding saw with a replaceable fine-tooth blade"), true},
+        sample{"rope", _("Rope"), false},
+        sample{"lamp", _("Camping lantern"), true},
+    };
+    static catalogue::browsing_state browsing;
+    catalogue::tree tree;
+    std::string query;
+    std::set<std::string> collapsed;
+    const auto rebuild = [&](const std::string& focus) {
+        tree.clear();
+        const int gear = tree.add_group("gear", _("Equipment"));
+        const int tools = tree.add_group("tools", _("Hand tools"), gear);
+        tree.add_group("empty", _("Empty group"), gear);
+        const int supplies = tree.add_group("supplies", _("Supplies"));
+        for (int i = 0; i < static_cast<int>(entries.size()); ++i) {
+            if (query.empty() || lcmatch(entries[i].label, query)) {
+                tree.add_entry(entries[i].id, i, i < 2 ? tools : supplies);
+            }
+        }
+        if (query.empty()) { tree.open_initial(browsing); }
+        tree.refresh(
+            focus.empty() && query.empty() ? browsing.focus : focus,
+            [&](const auto& node) {
+                return query.empty()
+                         ? browsing.expanded.contains(node.id)
+                         : !collapsed.contains(node.id);
+            },
+            [&](int entry) { return entries[entry].id; });
+    };
+    rebuild(browsing.focus);
+
+    input_context context(gallery_context);
+    context.register_updown();
+    context.register_leftright();
+    for (const auto* action :
+         {"PAGE_UP", "PAGE_DOWN", "HOME", "END", "FILTER", "RESET_FILTER", "TEXT_SCROLL_UP",
+          "TEXT_SCROLL_DOWN", "CONFIRM", "QUIT", "HELP_KEYBINDINGS"}) {
+        context.register_action(action);
+    }
+    catacurses::window window;
+    int width = 0;
+    int rows = 0;
+    int offset = 0;
+    int details_offset = 0;
+    std::vector<std::string> details;
+    ui_adaptor ui;
+    ui.on_screen_resize([&](ui_adaptor& ui) {
+        width = std::min(100, TERMX);
+        const int height = std::min(22, TERMY);
+        rows = height - 6;
+        window =
+            catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
+        ui.position_from_window(window);
+    });
+    ui.on_redraw([&](ui_adaptor& ui) {
+        werase(window);
+        draw_border(window, BORDER_COLOR, _("Hierarchical catalogue"));
+        const auto* focused = tree.focused();
+        const int split = width * 40 / 100;
+        const int details_width = width - split - 4;
+        mvwvline(window, point(split, 2), LINE_XOXO, rows);
+        tree.scroll_to_focus(offset, rows);
+        for (int i = offset; i < std::min(tree.rows(), offset + rows); ++i) {
+            const auto& node = tree.at(i);
+            const point from(2, i - offset + 2);
+            const auto color = node.group || entries[node.entry].available ? c_white : c_light_gray;
+            if (i == tree.selected()) { ui.set_cursor(window, from); }
+            trim_and_print(
+                window, from, split - 3, i == tree.selected() ? hilite(color) : color,
+                node.group ? node.heading(split - 3) : node.prefix() + entries[node.entry].label);
+        }
+        if (focused && focused->group) {
+            details = foldstring(focused->label, details_width);
+        } else if (focused) {
+            const auto& entry = entries[focused->entry];
+            details = foldstring(
+                entry.label + "\n\n" + (entry.available ? _("Available") : _("Unavailable"))
+                    + "\n\n" + sample_paragraphs(12),
+                details_width);
+        } else {
+            details = foldstring(_("No entries match."), details_width);
+        }
+        text_viewport::scroll(details_offset, 0, details.size(), rows);
+        text_viewport::
+            draw(window, point(split + 2, 2), details_width, rows, details, details_offset,
+                 c_light_gray);
+        std::vector<action_hint> hints;
+        if (focused && focused->group) {
+            hints.push_back(
+                {"CONFIRM",
+                 focused->expanded ? to_translation("Collapse") : to_translation("Expand")});
+        } else if (focused && entries[focused->entry].available) {
+            hints.push_back({"CONFIRM", to_translation("Select")});
+        }
+        hints.push_back({"FILTER", to_translation("Search")});
+        if (!query.empty()) { hints.push_back({"RESET_FILTER", to_translation("Clear")}); }
+        hints.push_back({"TEXT_SCROLL_UP", to_translation("Details up")});
+        hints.push_back({"TEXT_SCROLL_DOWN", to_translation("Details down")});
+        hints.push_back({"QUIT", to_translation("Back")});
+        draw_action_hints(
+            window, point(2, rows + 3), format_action_hints(context, hints, width - 4), 2);
+        wnoutrefresh(window);
+    });
+    ui.mark_resize();
+
+    while (true) {
+        ui_manager::redraw();
+        const auto action = context.handle_input();
+        const auto previous = tree.focus_id();
+        if (action == "QUIT") { return; }
+        bool changed_expansion = false;
+        if (tree.navigate(action, rows, [&](const auto& node) {
+                auto& changes = query.empty() ? browsing.expanded : collapsed;
+                if (!changes.erase(node.id)) { changes.insert(node.id); }
+                changed_expansion = true;
+            })) {
+            if (changed_expansion) { rebuild(previous); }
+        } else if (action == "FILTER" || action == "RESET_FILTER") {
+            if (action == "FILTER") {
+                string_input_popup().title(_("Search:")).width(40).edit(query);
+                query = trim(query);
+            } else {
+                query.clear();
+            }
+            collapsed.clear();
+            rebuild(query.empty() ? browsing.focus : previous);
+        } else if (action == "TEXT_SCROLL_UP" || action == "TEXT_SCROLL_DOWN") {
+            text_viewport::scroll(
+                details_offset, action == "TEXT_SCROLL_UP" ? -rows : rows, details.size(), rows);
+        } else if (action == "CONFIRM") {
+            const auto* focused = tree.focused();
+            if (focused && entries[focused->entry].available) {
+                popup(_("Selected: %s"), entries[focused->entry].label);
+            }
+        }
+        const auto current = tree.focus_id();
+        if (current != previous) { details_offset = 0; }
+        if (query.empty() && !current.empty()) { browsing.focus = current; }
+    }
+}
 } // namespace
 
 void show_ui_component_gallery() {
@@ -942,6 +1093,7 @@ void show_ui_component_gallery() {
             {to_translation("Presentation primitives"), presentation_primitives},
             {to_translation("Layout stress"), layout_stress},
             {to_translation("Long searchable grouped browser"), browse_detail_samples},
+            {to_translation("Hierarchical catalogue"), hierarchical_catalogue},
             {to_translation("Grouped single selection"), single_selection_details},
             {to_translation("Grouped multi-selection"), multi_selection_details},
             {to_translation("Grouped settings with details"), grouped_settings_details},
