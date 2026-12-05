@@ -3,7 +3,8 @@
     "type": "npc",
     "id": "robofac_intercom",
     "//": "Rachel Bennett speaks through this technical NPC. Display the device's name, not a staff title.",
-    "name_unique": "the intercom",
+    "name_unique": "Hub 01 Intercom",
+    "dialogue_presentation": "remote",
     "gender": "female",
     "class": "NC_ROBOFAC_INTERCOM",
     "attitude": 0,
@@ -119,6 +120,7 @@
       "rejected": "Understood. I can't authorize access on that basis, but you can come back if you change your mind.",
       "advice": "If the prototype is still active, don't try to fight it head-on. Prado took EMP grenades into the field; if you find them, use them to disable the robot.",
       "inquire": "Did you find Prado or the recorder?",
+      "completion_response": "Prado didn't make it, but I recovered the recorder.",
       "success": "I see. Thank you for bringing the recorder back. I'll pass it on to Sokolov. We were hoping for a different outcome. Your trade authorization is ready; we can discuss further work when you're ready.",
       "success_lie": "We need the recorder itself.",
       "failure": "I'll let the research team know the recorder hasn't been recovered."

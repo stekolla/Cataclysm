@@ -61,13 +61,12 @@ size_t dialogue_window::scroll_responses(int direction, size_t selection) {
 
 void dialogue_window::display_responses(
     const std::vector<talk_data>& responses, size_t selected, bool back_available,
-    const input_context& context, const std::string& title,
-    [[maybe_unused]] const Character* preview) {
+    const input_context& context, const std::string& title, const Character* preview) {
     std::vector<action_hint> hints{
         {"CONFIRM", to_translation("Respond")},
         {"QUIT", to_translation("Leave")},
-        {"INSPECT_NPC", to_translation("Inspect NPC")},
     };
+    if (preview) { hints.push_back({"INSPECT_NPC", to_translation("Inspect NPC")}); }
     if (back_available) { hints.push_back({"DIALOGUE_BACK", to_translation("Back")}); }
     const auto append_history = [](auto& h) {
         h.push_back({"SCROLL_UP", to_translation("Older")});

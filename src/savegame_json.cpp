@@ -1531,6 +1531,16 @@ void npc::load(const JsonObject& data) {
         data.read("myclass", classid);
         myclass = npc_class_id(classid);
     }
+    remote_dialogue = false;
+    if (!data.read("remote_dialogue", remote_dialogue)
+        && myclass == npc_class_id("NC_ROBOFAC_INTERCOM")) {
+        // Older saves do not record the template ID or the conversation presentation.
+        const auto intercom = string_id<npc_template>("robofac_intercom");
+        if (intercom.is_valid()) {
+            remote_dialogue = intercom->guy->uses_remote_dialogue();
+            name = intercom->name_unique.translated();
+        }
+    }
     data.read("known_to_u", known_to_u);
     data.read("personality", personality);
     if (!data.has_member("abs_pos")) {
@@ -1720,6 +1730,7 @@ void npc::store(JsonOut& json) const {
     json.member("dead", dead);
     json.member("patience", patience);
     json.member("myclass", myclass.str());
+    json.member("remote_dialogue", remote_dialogue);
     json.member("known_to_u", known_to_u);
     json.member("personality", personality);
 
@@ -3540,6 +3551,7 @@ void Creature::load(const JsonObject& jsin) {
         int key_num = 0;
         for (const auto& member : saved_effects) {
             const auto key = member.name();
+            if (key == "npc_player_still_looking") { continue; }
             // These Ninjutsu effects no longer exist; surprise is resolved on each strike.
             if (key == "mabuff:buff_ninjutsu_static2" || key == "mabuff:buff_ninjutsu_onattack") {
                 continue;

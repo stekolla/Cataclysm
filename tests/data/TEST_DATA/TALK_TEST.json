@@ -930,6 +930,30 @@
     "end": { "effect": { "u_buy_item": "FMCNote", "count": 2 } }
   },
   {
+    "type": "mission_definition",
+    "id": "MISSION_TEST_TURN_IN_ITEM",
+    "name": "Test item turn-in",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "wrench",
+    "difficulty": 1,
+    "value": 500,
+    "has_generic_rewards": true,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "dialogue": {
+      "describe": "I need a wrench.",
+      "offer": "Can you help?",
+      "accepted": "Thank you.",
+      "rejected": "Fair enough.",
+      "advice": "Good luck.",
+      "inquire": "Did you find it?",
+      "completion_response": { "str": "I found the wrench you needed." },
+      "success": "Well done.",
+      "failure": "I see."
+    },
+    "start": { "effect": { "u_buy_item": "FMCNote", "count": 1 } },
+    "end": { "effect": { "u_buy_item": "FMCNote", "count": 2 } }
+  },
+  {
     "type": "talk_topic",
     "id": "TALK_TEST_REPLY_ROOT",
     "dynamic_line": "Conversation opened.",

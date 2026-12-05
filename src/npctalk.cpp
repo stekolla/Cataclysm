@@ -1531,7 +1531,19 @@ void dialogue::gen_responses(const talk_topic& the_topic) {
     const auto iter = json_talk_topics.find(topic);
     if (iter != json_talk_topics.end()) {
         json_talk_topic& jtt = iter->second;
-        if (jtt.gen_responses(*this)) { return; }
+        const bool replace_built_in = jtt.gen_responses(*this);
+        if (topic == "TALK_MISSION_INQUIRE" && p && p->chatbin.mission_selected) {
+            const auto& lines = p->chatbin.mission_selected->get_type().dialogue;
+            const auto authored = lines.find("completion_response");
+            if (authored != lines.end() && !authored->second.empty()) {
+                const auto completion =
+                    std::ranges::find_if(ret, [](const talk_response& response) {
+                        return response.success.next_topic.id == "TALK_MISSION_SUCCESS";
+                    });
+                if (completion != ret.end()) { completion->truetext = authored->second; }
+            }
+        }
+        if (replace_built_in) { return; }
     }
     avatar& you = get_avatar();
     if (topic == "TALK_MISSION_LIST") {
@@ -2188,14 +2200,15 @@ static void inspect_npc(const Character& observer, const npc& subject, const std
 }
 
 static auto dialogue_speaker(const npc& subject) -> std::string {
+    if (subject.uses_remote_dialogue()) { return subject.name; }
     // The generated display name includes the authored suffix, even on NPCs loaded from a save.
     const auto separator = string_format(pgettext("npc name", "%1$s, %2$s"), "", "");
     return separator.empty() ? subject.name : subject.name.substr(0, subject.name.find(separator));
 }
 
 static auto dialogue_title(const npc& subject) -> std::string {
-    if (dialogue_speaker(subject) != subject.name || subject.myclass.is_null()
-        || !subject.myclass.is_valid()) {
+    if (subject.uses_remote_dialogue() || dialogue_speaker(subject) != subject.name
+        || subject.myclass.is_null() || !subject.myclass.is_valid()) {
         return subject.name;
     }
     return string_format(
@@ -2245,6 +2258,7 @@ dialogue_result dialogue::opt(dialogue_window& d_win) {
     auto selected_response = size_t{0};
     const auto title = dialogue_title(*beta);
     const bool back_available = can_go_back();
+    const auto* preview = beta->uses_remote_dialogue() ? nullptr : beta;
 
     input_context ctxt("DIALOGUE_CHOOSE_RESPONSE");
     ctxt.register_updown();
@@ -2253,7 +2267,7 @@ dialogue_result dialogue::opt(dialogue_window& d_win) {
     if (back_available) {
         ctxt.register_action("DIALOGUE_BACK", to_translation("Previous branch"));
     }
-    ctxt.register_action("INSPECT_NPC", to_translation("Inspect NPC"));
+    if (preview) { ctxt.register_action("INSPECT_NPC", to_translation("Inspect NPC")); }
     ctxt.register_action("PAGE_UP", to_translation("Previous response page"));
     ctxt.register_action("PAGE_DOWN", to_translation("Next response page"));
     ctxt.register_action("SCROLL_UP", to_translation("Older dialogue"));
@@ -2273,7 +2287,7 @@ dialogue_result dialogue::opt(dialogue_window& d_win) {
 
     ui.on_redraw([&](const ui_adaptor&) {
         d_win.display_responses(
-            response_lines, selected_response, back_available, ctxt, title, beta);
+            response_lines, selected_response, back_available, ctxt, title, preview);
     });
 
     const auto response_count = responses.size();
@@ -2291,8 +2305,8 @@ dialogue_result dialogue::opt(dialogue_window& d_win) {
         if (chosen >= response_count) {
             if (action == "QUIT") { return {dialogue_action::leave}; }
             if (action == "DIALOGUE_BACK") { return {dialogue_action::back}; }
-            if (action == "INSPECT_NPC") {
-                inspect_npc(*alpha, *beta, title);
+            if (action == "INSPECT_NPC" && preview) {
+                inspect_npc(*alpha, *preview, title);
             } else if (action == "SCROLL_UP" || action == "SCROLL_DOWN") {
                 d_win.scroll_history(action == "SCROLL_UP" ? 1 : -1);
             } else if (action == "PAGE_UP" || action == "PAGE_DOWN") {

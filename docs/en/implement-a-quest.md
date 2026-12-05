@@ -11,6 +11,9 @@ fields and complete data examples. Search existing
 
 - Before adding mission responses, check `TALK_COMMON_MISSION.json` for shared responses on
   the same topic.
+- To give the player a quest-specific line when reporting success, set
+  [`dialogue.completion_response`](mission-json.md#completion-response) instead of adding
+  another turn-in option. The standard “No, not yet.” response remains available.
 - `has_assigned_mission` and `has_available_mission` mean exactly one. For one or more,
   negate the corresponding `has_no_*_mission` condition.
 - `u_has_mission` reads `get_avatar()`. Put mission state on the active avatar in tests and

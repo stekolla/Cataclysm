@@ -261,6 +261,7 @@ void mission_type::load(const JsonObject& jo, const std::string& src) {
         mandatory(djo, was_loaded, "rejected", dialogue["rejected"]);
         mandatory(djo, was_loaded, "advice", dialogue["advice"]);
         mandatory(djo, was_loaded, "inquire", dialogue["inquire"]);
+        optional(djo, was_loaded, "completion_response", dialogue["completion_response"]);
         mandatory(djo, was_loaded, "success", dialogue["success"]);
         optional(djo, was_loaded, "success_lie", dialogue["success_lie"]);
         mandatory(djo, was_loaded, "failure", dialogue["failure"]);

@@ -144,6 +144,8 @@ Its centered modal gives the larger pane to a top-aligned transcript that follow
 exchange on overflow. Store the speaker and speech separately from narrative actions; append to
 the transcript only when something happens in the conversation. The response pane and transcript
 scroll independently.
+For a [remote NPC](define-an-npc.md#classes-and-templates), omit the character preview and
+inspection action so the responses start at the top of the right pane.
 
 ### Existing-character previews
 

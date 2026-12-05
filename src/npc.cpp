@@ -237,6 +237,12 @@ void npc_template::load(const JsonObject& jsobj) {
     guy.name.clear();
     jsobj.read("name_unique", tem.name_unique);
     jsobj.read("name_suffix", tem.name_suffix);
+    const auto presentation = jsobj.get_string("dialogue_presentation", "character");
+    if (presentation == "remote") {
+        guy.remote_dialogue = true;
+    } else if (presentation != "character") {
+        jsobj.throw_error("Expected \"character\" or \"remote\"", "dialogue_presentation");
+    }
     if (jsobj.has_string("gender")) {
         if (jsobj.get_string("gender") == "male") {
             tem.gender_override = gender::male;
@@ -305,8 +311,9 @@ void npc::load_npc_template(const string_id<npc_template>& ident) {
     idz = tguy.idz;
     myclass = npc_class_id(tguy.myclass);
     randomize(myclass);
+    remote_dialogue = tguy.remote_dialogue;
     if (!tem.name_unique.empty()) { name = tem.name_unique.translated(); }
-    if (!tem.name_suffix.empty()) {
+    if (!remote_dialogue && !tem.name_suffix.empty()) {
         //~ %1$s: npc name, %2$s: name suffix
         name = string_format(pgettext("npc name", "%1$s, %2$s"), name, tem.name_suffix);
     }
@@ -327,6 +334,7 @@ void npc::load_npc_template(const string_id<npc_template>& ident) {
 npc::~npc() = default;
 
 void npc::randomize(const npc_class_id& type) {
+    remote_dialogue = false;
     merchant_override = merchant_id{};
     commercial_stock.clear();
     if (!getID().is_valid()) { setID(g->assign_npc_id()); }

@@ -175,7 +175,6 @@ static const efftype_id effect_lying_down("lying_down");
 static const efftype_id effect_no_sight("no_sight");
 static const efftype_id effect_npc_fire_bad("npc_fire_bad");
 static const efftype_id effect_npc_flee_player("npc_flee_player");
-static const efftype_id effect_npc_player_looking("npc_player_still_looking");
 static const efftype_id effect_npc_run_away("npc_run_away");
 static const efftype_id effect_onfire("onfire");
 static const efftype_id effect_stunned("stunned");
@@ -823,13 +822,6 @@ void npc::regen_ai_cache() {
         Character& player_character = get_player_character();
         for (auto& miss : chatbin.missions_assigned) {
             if (miss->is_complete(getID())) {
-                // unless the player found an item and already told the NPC he wanted to keep it
-                const mission_goal& mgoal = miss->get_type().goal;
-                if ((mgoal == MGOAL_FIND_ITEM || mgoal == MGOAL_FIND_ANY_ITEM
-                     || mgoal == MGOAL_FIND_ITEM_GROUP)
-                    && has_effect(effect_npc_player_looking)) {
-                    continue;
-                }
                 if (abs_omt_pos() != player_character.abs_omt_pos()) {
                     goal = player_character.abs_omt_pos();
                 }

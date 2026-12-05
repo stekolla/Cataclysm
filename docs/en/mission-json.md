@@ -28,6 +28,14 @@ For an NPC offer, use the existing `origins` and mission `dialogue` fields; see 
 [bundled mission definitions](../../data/json/npcs). Single-goal missions retain their
 existing item consumption, hooks, and reporting semantics.
 
+### Completion response
+
+In a mission's `dialogue` object, `completion_response` is an optional translated player line
+for successful turn-in through `TALK_MISSION_INQUIRE`. It replaces the default completion
+wording without changing the conditions or effects. Omit it to keep the goal-specific response.
+The separate `success` field is the NPC's reply after turn-in. See
+[Return Field Data](../../data/json/npcs/robofac/NPC_ROBOFAC_INTERCOM.json) for an example.
+
 For a single-goal `MGOAL_COMPUTER_TOGGLE` using an existing shared terminal, set
 `computer_action` to `complete_disable_external_power` or `repeater_mod`. Use a
 named terminal and a staged objective when only one particular terminal should count.

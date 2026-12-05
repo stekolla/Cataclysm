@@ -13,6 +13,12 @@ when the topic is entered; a supplemental `talk_topic` needs at least one existi
 even if the supplement adds only `speaker_effect`. Check whether entering again would
 repeat a side effect.
 
+For standard mission turn-in, use `TALK_MISSION_INQUIRE`. It offers the appropriate
+completion response when the objective is satisfied. For any non-failed mission,
+“No, not yet.” returns to the preceding conversation without reporting completion,
+handing over items, or applying effects. Failed missions still use their own response.
+Use Escape to leave the conversation rather than adding a separate goodbye for deferral.
+
 ## Named Lua effects
 
 Use a named callback only for an action the standard dialogue effects cannot express. For

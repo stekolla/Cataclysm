@@ -686,6 +686,7 @@ public:
     const npc* as_npc() const override { return this; }
 
     void load_npc_template(const string_id<npc_template>& ident);
+    bool uses_remote_dialogue() const { return remote_dialogue; }
     void npc_dismount();
     weak_ptr_fast<monster> chosen_mount;
     // Generating our stats, etc.
@@ -1172,6 +1173,8 @@ public:
     std::vector<mission_type_id> miss_ids;
 
 private:
+    friend class npc_template;
+    bool remote_dialogue = false;
     npc_attitude attitude = NPCATT_NULL; // What we want to do to the player
     npc_attitude previous_attitude = NPCATT_NULL;
     bool known_to_u = false; // Does the player know this NPC?
