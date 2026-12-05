@@ -361,7 +361,6 @@ void draw_custom_border(
 void draw_border(
     const catacurses::window& w, nc_color border_color = BORDER_COLOR,
     const std::string& title = "", nc_color title_color = c_light_red);
-void draw_border_below_tabs(const catacurses::window& w, nc_color border_color = BORDER_COLOR);
 
 class border_helper {
 public:
@@ -723,72 +722,6 @@ std::string enumerate_as_string(
  * @param c Character to fill the bar with.
  */
 std::string get_labeled_bar(double val, int width, const std::string& label, char c);
-
-void draw_tab(const catacurses::window& w, int iOffsetX, const std::string& sText, bool bSelected);
-void draw_subtab(
-    const catacurses::window& w, int iOffsetX, const std::string& sText, bool bSelected,
-    bool bDecorate = true, bool bDisabled = false);
-
-// Draws multiple tabs, with the titles specified in tab_texts.
-// Also draws the line beneath the tabs and corners at the ends.
-// The selected tab (specified by current_tab) is drawn differently.
-// In total, something like the following:
-//   ┌──────┐ ┌──────┐
-//   │ TAB1 │ │ TAB2 │
-// ┌─┴──────┴─┘      └───────────┐
-void draw_tabs(
-    const catacurses::window&, const std::vector<std::string>& tab_texts, size_t current_tab,
-    int max_tab_width = -1);
-// As above, but specify current tab by its label rather than position
-void draw_tabs(
-    const catacurses::window&, const std::vector<std::string>& tab_texts,
-    const std::string& current_tab, int max_tab_width = -1);
-
-// This overload of draw_tabs is intended for use when you track the current
-// tab via some other value (like an enum) linked to each tab.  Expected use
-// looks something like this:
-//
-// tab_mode current_tab = ...;
-// const std::vector<std::pair<tab_mode, std::string>> tabs = {
-//      { tab_mode::first_tab, _( "FIRST_TAB" ) },
-//      { tab_mode::second_tab, _( "SECOND_TAB" ) },
-// };
-// draw_tabs( w, tabs, current_tab );
-template <typename TabList, typename CurrentTab>
-void draw_tabs(
-    const catacurses::window& w, const TabList& tab_list, const CurrentTab& current_tab,
-    int max_tab_width = -1)
-    requires std::is_same_v<
-        CurrentTab, std::remove_const_t<typename TabList::value_type::first_type>>
-{
-    std::vector<std::string> tab_text;
-    std::transform(tab_list.begin(), tab_list.end(), std::back_inserter(tab_text),
-                   [](const typename TabList::value_type& pair) { return pair.second; });
-    auto current_tab_it = std::find_if(
-        tab_list.begin(), tab_list.end(), [&current_tab](const typename TabList::value_type& pair) {
-            return pair.first == current_tab;
-        });
-    assert(current_tab_it != tab_list.end());
-    draw_tabs(w, tab_text, std::distance(tab_list.begin(), current_tab_it), max_tab_width);
-}
-
-// Similar to the above, but where the order of tabs is specified separately
-// TabList is expected to be a map type.
-template <typename TabList, typename TabKeys, typename CurrentTab>
-void draw_tabs(
-    const catacurses::window& w, const TabList& tab_list, const TabKeys& keys,
-    const CurrentTab& current_tab, int max_tab_width = -1)
-    requires std::is_same_v<
-        CurrentTab, std::remove_const_t<typename TabList::value_type::first_type>>
-{
-    std::vector<typename TabList::value_type> ordered_tab_list;
-    for (const auto& key : keys) {
-        auto it = tab_list.find(key);
-        assert(it != tab_list.end());
-        ordered_tab_list.push_back(*it);
-    }
-    draw_tabs(w, ordered_tab_list, current_tab, max_tab_width);
-}
 
 // Legacy function, use class scrollbar instead!
 void draw_scrollbar(

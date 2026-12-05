@@ -20,18 +20,18 @@ TEST_CASE("menu layout reserves only requested rows", "[unit][menu_layout]") {
     CHECK(plain->footer_divider == -1);
 
     spec.top = 3;
-    spec.tab_rows = 1;
+    spec.primary_tabs = true;
     spec.summary_rows = 2;
     spec.pane_headings = true;
     spec.footer_rows = 2;
     const auto hosted = calculate_menu_layout(spec);
     REQUIRE(hosted);
     CHECK(hosted->tabs.y == 3);
-    CHECK(hosted->summary.y == 4);
-    CHECK(hosted->header_divider == 6);
+    CHECK(hosted->summary.y == 6);
+    CHECK(hosted->header_divider == 8);
     CHECK(hosted->panes[0].heading.y == hosted->header_divider);
     CHECK(hosted->panes[0].content.y == hosted->header_divider + 1);
-    CHECK(hosted->panes[0].content.height == 9);
+    CHECK(hosted->panes[0].content.height == 7);
     CHECK(hosted->footer_divider == 16);
     CHECK(hosted->footer.y == 17);
     CHECK(hosted->footer.y + hosted->footer.height == spec.height - 1);
@@ -40,13 +40,22 @@ TEST_CASE("menu layout reserves only requested rows", "[unit][menu_layout]") {
     spec.max_content_rows = 3;
     const auto compact = calculate_menu_layout(spec);
     REQUIRE(compact);
-    CHECK(compact->lower_divider == 10);
-    CHECK(compact->lower.y == 11);
-    CHECK(compact->footer_divider == 13);
-    CHECK(compact->height == 17);
+    CHECK(compact->lower_divider == 12);
+    CHECK(compact->lower.y == 13);
+    CHECK(compact->footer_divider == 15);
+    CHECK(compact->height == 19);
 
     spec.height = 14;
     CHECK_FALSE(calculate_menu_layout(spec));
+}
+
+TEST_CASE("primary tabs share the top pane boundary without a summary", "[unit][menu_layout]") {
+    const auto layout = menu_style::calculate_menu_layout(
+        {.width = 40, .height = 12, .top = 0, .primary_tabs = true, .panes = {{}, {}}});
+    REQUIRE(layout);
+    REQUIRE(layout->dividers.size() == 1);
+    CHECK(layout->header_divider == layout->tabs.y + layout->tabs.height - 1);
+    CHECK(layout->panes.front().content.y == layout->header_divider + 1);
 }
 
 TEST_CASE("menu panes share width without overlapping frame cells", "[unit][menu_layout]") {

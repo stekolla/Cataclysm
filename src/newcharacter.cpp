@@ -441,17 +441,14 @@ auto avatar::create() -> bool {
 static void draw_character_tabs(const catacurses::window& w, creation_page page) {
     auto tabs = creation_tabs();
     tabs.select(static_cast<int>(page));
-    std::vector<std::string> labels;
-    int width = 2;
-    for (const auto& tab : tabs.tabs()) { width += utf8_width(tab.label) + 3; }
-    const int available = getmaxx(w);
-    const int compact_width =
-        std::max(1, (available - 2) / static_cast<int>(tabs.tabs().size()) - 3);
-    for (const auto& tab : tabs.tabs()) {
-        labels.push_back(width <= available ? tab.label : utf8_truncate(tab.label, compact_width));
+    const auto layout = menu_style::calculate_menu_layout(
+        {.width = getmaxx(w), .height = getmaxy(w), .top = 0, .primary_tabs = true});
+    if (!layout) {
+        menu_style::draw_unavailable(w);
+        return;
     }
-    draw_tabs(w, labels, tabs.index());
-    draw_border_below_tabs(w);
+    menu_style::draw_menu(w, *layout, {});
+    menu_style::draw_menu_tabs(w, *layout, tabs);
 }
 
 struct starting_equipment_preview {
@@ -876,7 +873,8 @@ auto choose_location(avatar& u) -> bool {
 }
 
 auto details_host(creation_page page, const draft_status& draft) -> detail_list::page_host {
-    return {3, [page](const catacurses::window& w) { draw_character_tabs(w, page); },
+    return {menu_style::primary_tab_rows,
+            [page](const catacurses::window& w) { draw_character_tabs(w, page); },
             [&draft] {
                 return !draft.customized
                     || confirm_choice(_("Discard this character and return to the main menu?"));
@@ -941,7 +939,8 @@ void add_search(
                      return !lcmatch(entry.detail_title, filter);
                  });
              }
-             menu.set_sections(0, std::move(sections));
+             menu.set_sections(
+                 0, std::move(sections), !filter.empty() && !categories.sections.empty());
              std::string text = summary ? summary() : std::string{};
              if (!filter.empty()) {
                  if (!text.empty()) { text += "   "; }
@@ -1141,7 +1140,7 @@ auto browse_professions(avatar& u, creation_selection& selection, draft_status& 
     };
     detail_list menu(
         {}, "NEW_CHAR_PROFESSIONS",
-        {{{0, {}}, _("No professions match."), {}, describe, entries.sections}},
+        {{{0, {}}, _("No professions available."), {}, describe, entries.sections}},
         {.list_percent = 35, .indicators = detail_list::selection_mode::single});
     menu.select_entry(selected);
     add_navigation(menu, creation_page::profession);
@@ -1220,11 +1219,11 @@ auto browse_backgrounds(avatar& u, creation_selection& selection, draft_status& 
         return entries.sections;
     };
     detail_list
-        menu({}, "NEW_CHAR_BACKGROUND", {{{0, {}}, _("No backgrounds match."), {}}},
+        menu({}, "NEW_CHAR_BACKGROUND", {{{0, {}}, _("No backgrounds available."), {}}},
              {.list_percent = 40, .indicators = detail_list::selection_mode::multiple});
     const auto rebuild = [&] {
         if (selection.experiences.empty()) { selected_only = false; }
-        menu.set_sections(0, make_entries());
+        menu.set_sections(0, make_entries(), !ordered.empty() && (selected_only || !filter.empty()));
         const auto count = selection.experiences.size();
         std::string summary = string_format(
             vgettext("%d background selected", "%d backgrounds selected", count), count);

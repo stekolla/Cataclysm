@@ -3008,7 +3008,7 @@
   },
   {
     "type": "keybinding",
-    "name": "View Factions",
+    "name": "Open Journal",
     "category": "DEFAULTMODE",
     "id": "factions",
     "bindings": [ { "input_method": "keyboard", "key": "#" } ]

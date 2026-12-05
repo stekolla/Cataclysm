@@ -13,8 +13,9 @@ or load a world, and edits are discarded when you leave a demonstration.
 
 The gallery exercises selection menus (paging, filtering, categories, and secondary columns),
 every settings-list control, modal dialogs, single-line and multiline editors, scrolling
-text, and presentation primitives. **List with details** includes long labels and details,
-unavailable entries, a long list, and an empty tab. **Layout stress** collects narrow layouts, wide characters,
+text, and presentation primitives. In **Long searchable grouped browser**, use Tab and Shift+Tab
+to switch between the populated Samples tab and the empty History tab. Use `/` on Samples and
+enter an unmatched filter to compare the no-results message. **Layout stress** collects narrow layouts, wide characters,
 long labels and descriptions, wrapped hints, and empty or unavailable entries. For a truly
 empty list, `uilist::query()` returns `UILIST_ERROR` before opening a window; the demonstration
 reports that result. To inspect an open menu with no matches, enter an unmatched filter in
@@ -27,7 +28,9 @@ demonstrations reopen with fresh values; Hierarchical catalogue restores its bro
 
 **Shared menu layout** toggles one, two, or three panes with Left and Right, summary and
 headings with Up and Down, and tabs with Enter. Use `<` for full height, `>` for narrow width,
-and `/` to hide or show the wrapped footer. The third pane uses the real borderless item renderer.
+and `/` to hide or show the wrapped footer. With tabs on and the layout narrow, cycle through the
+whole strip with Tab and Shift+Tab. The active label stays visible even when other tabs are
+off-screen. The third pane uses the real borderless item renderer.
 Use **Grouped settings with details** and **Read-only review** to check hosted components and
 unframed summary columns respectively.
 
@@ -89,7 +92,7 @@ default text-scroll binding. Provide a local alternative if the menu has substan
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | [Menu geometry](../../src/ui/pane_layout.h)      | Calculate the frame, optional global regions, padding, panes, scrollbars, and footer.                                                         | The caller selects the responsive arrangement.                                                                    |
 | [Borders and titles](../../src/ui/menu_style.h)  | Draw the shared frame, centered title, dividers, and pane headings.                                                                           | Do not draw another outer border when hosted.                                                                     |
-| [Tabs and aligned text](../../src/output.h)      | Mark actual peer panels with tab helpers; use text alignment and trimming helpers for columns.                                                | Tabs are not a replacement for ordinary vertical navigation.                                                      |
+| [Primary tabs](../../src/ui/menu_style.h)        | Use `draw_menu_tabs` with `tab_navigation` and the shared menu layout.                                                                        | For distinct functional views, not categories in one collection.                                                  |
 | [Scrollbar and wrapped text](../../src/output.h) | Show overflow and current position with `scrollbar`; use `foldstring` and text-width helpers for translated copy.                             | A scrollbar does not own scroll position. Bound the text by its region.                                           |
 | [Status and progress popups](../../src/popup.h)  | Use `static_popup` for short status messages and `throbber_popup` for indeterminate work.                                                     | Neither measures progress or replaces a confirmation dialog.                                                      |
 | [Action hints](../../src/ui/action_hints.h)      | Format an ordered list of relevant actions with active keyboard bindings. Use the wrapped line count for layout and draw in a dedicated area. | Presentation only; the screen registers and handles actions. Budget space for longer translations and rebindings. |
@@ -104,13 +107,16 @@ or draw the same frame cells again in individual screens.
    across normal focus states so changing the selected entry does not move the footer.
 2. Pass the available dimensions and pane weights to `calculate_menu_layout`. One pane is the
    default; specify a minimum drawable width and whether to reserve a scrollbar per pane. Set
-   unused tabs, summary, lower content, and footer to zero rows. Enable `pane_headings` to put
-   labels in the panes' top border. The labels share the divider below the tabs or summary, if
-   present; otherwise a divider separates them from the outer title. Set `max_content_rows`
+   unused summary, lower content, and footer to zero rows. Set `primary_tabs` to reserve the
+   canonical strip; use `top = 0` when the tabs themselves top the frame, as in character creation.
+   Enable `pane_headings` to put labels in a dedicated pane border below any tabs or summary.
+   Set `max_content_rows`
    for a compact standalone window. If the layout does not fit, try a smaller arrangement (for
    example, Crafting omits Result) or show the shared insufficient-space message.
 3. Draw with `menu_style::draw_menu`, then overlay labels with `draw_heading` and draw tabs with
-   `draw_menu_tabs` as needed. Use the returned regions for list viewports, `text_viewport`, and
+   `menu_style::draw_menu_tabs` as needed. The renderer connects the tabs to the frame, trims
+   labels by display width, and keeps the active tab in view without changing navigation state.
+   Use the returned regions for list viewports, `text_viewport`, and
    the footer. Coordinates are window-local;
    widths and heights are exclusive extents. `pane_layout::left` and `right` are boundary cells,
    not text columns. Use `pane_dividers = false` for unframed columns.
@@ -176,6 +182,10 @@ standalone browsers continue to respect their modal height.
 
 Use multiple pages for distinct functional screens. Tab and Shift+Tab restore the
 last focused entry on each page. See the [pattern guide](ui-patterns.md).
+An empty page uses one padded content region and displays the supplied `empty_text`.
+When a filter excludes entries from a populated collection, pass `filtered` to `set_sections`
+so a page without matches displays the shared no-results message. Use action availability
+predicates to hide and block entry-specific commands when there is no selection.
 
 For large catalogues with nested categories, use `catalogue::tree` instead of static
 headings. Add groups and their entries with stable IDs, and pass a separate identity for
@@ -194,7 +204,7 @@ marks the tracked mission independently of the highlight. Enter tracks the selec
 mission and closes the list. Browsing, changing tabs, and leaving with Escape do not change
 tracking.
 
-The [faction information interface](../../src/faction.cpp) uses four tabs for followers,
+The [Journal](../../src/faction.cpp) uses four tabs for followers,
 known factions, discovered lore, and recorded creatures. Its follower commands check
 contact and mission state before acting, then refresh the entries without closing the list.
 The other tabs are browse-only.

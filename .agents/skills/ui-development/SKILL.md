@@ -24,6 +24,8 @@ description: Choose UI patterns and implement or modify Cataclysm menus, editors
 Do not represent categories of equivalent entries as horizontal tabs. Use static headings for
 modest collections and an expandable vertical tree for large hierarchical collections. Make
 search independent of expansion and restore browsing state by stable ID.
+For distinct functional views, use `tab_navigation` and the canonical `menu_style::draw_menu_tabs`
+with shared menu geometry. Do not draw a separate tab strip or manage a second active tab index.
 
 | Interaction                                    | Component or pattern                     |
 | ---------------------------------------------- | ---------------------------------------- |

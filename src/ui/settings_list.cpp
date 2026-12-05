@@ -431,7 +431,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
             .width = width,
             .height = TERMY,
             .top = top,
-            .tab_rows = tabbed ? 1 : 0,
+            .primary_tabs = tabbed,
             .footer_rows = std::min({hint_count, 4, std::max(0, TERMY - top - 5)}),
             .min_content_rows = layout_.detail_pane ? 2 : 1,
             .pane_width = pane_width,
@@ -493,11 +493,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
         } else {
             menu_style::draw_menu(window, *presentation, title_);
         }
-        if (tabbed) {
-            std::vector<std::string> labels;
-            for (const auto& tab : tabs_.tabs()) { labels.push_back(tab.label); }
-            menu_style::draw_menu_tabs(window, presentation->tabs, labels, tabs_.index());
-        }
+        if (tabbed) { menu_style::draw_menu_tabs(window, *presentation, tabs_); }
 
         const auto offset = scroll_offset();
         const auto list_overflow = page_size_ < static_cast<int>(visible_.size());

@@ -588,14 +588,11 @@ void scrolling_text() {
 
 void presentation_primitives() {
     catacurses::window frame;
-    catacurses::window tabs;
     input_context context(gallery_context);
     context.register_action("QUIT");
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& adaptor) {
         frame = new_centered_win(std::min(20, TERMY - 2), std::min(76, TERMX - 2));
-        tabs = catacurses::
-            newwin(3, getmaxx(frame) - 2, point(getbegx(frame) + 1, getbegy(frame) + 7));
         adaptor.position_from_window(frame);
     });
     ui.on_redraw([&](const ui_adaptor&) {
@@ -608,9 +605,9 @@ void presentation_primitives() {
         mvwprintz(frame, point(2, 4), c_yellow, "%s", _("Warning"));
         mvwprintz(frame, point(2, 5), c_light_red, "%s", _("Error"));
         const auto [bar, color] = get_bar(60, 100, 10);
-        mvwprintz(frame, point(2, 11), color, _("Status: %s"), bar);
+        mvwprintz(frame, point(2, 7), color, _("Status: %s"), bar);
         fold_and_print(
-            frame, point(2, 13), getmaxx(frame) - 4, menu_style::description(),
+            frame, point(2, 9), getmaxx(frame) - 4, menu_style::description(),
             _("This paragraph uses the standard wrapping helper. It illustrates how "
               "longer explanatory text breaks across character cells inside the "
               "available width."));
@@ -618,9 +615,6 @@ void presentation_primitives() {
             format_action_hints(context, {{"QUIT", to_translation("Back")}}, getmaxx(frame) - 4);
         draw_action_hints(frame, point(2, getmaxy(frame) - 2), hints, 1);
         wnoutrefresh(frame);
-        werase(tabs);
-        draw_tabs(tabs, std::vector<std::string>{_("Summary"), _("Details"), _("History")}, 0);
-        wnoutrefresh(tabs);
     });
     ui.mark_resize();
     do { ui_manager::redraw(); } while (context.handle_input() != "QUIT");
@@ -797,8 +791,12 @@ void grouped_details(detail_list::selection_mode mode) {
     if (mode != detail_list::selection_mode::browse) { committed.push_back(1); }
     if (mode == detail_list::selection_mode::multiple) { committed.push_back(8); }
     std::string filter;
+    std::vector<detail_list::page> pages{{{0, _("Samples")}, _("No samples available."), {}}};
+    if (mode == detail_list::selection_mode::browse) {
+        pages.push_back({{1, _("History")}, _("There is no history yet."), {}});
+    }
     detail_list
-        menu(_("Grouped detail browser"), gallery_context, {{{0, {}}, _("No entries match."), {}}},
+        menu(_("Grouped detail browser"), gallery_context, std::move(pages),
              {.list_percent = 40, .indicators = mode});
     const auto rebuild = [&] {
         auto visible = sections;
@@ -810,7 +808,7 @@ void grouped_details(detail_list::selection_mode mode) {
                 entry.committed = std::ranges::contains(committed, entry.id);
             }
         }
-        menu.set_sections(0, std::move(visible));
+        menu.set_sections(0, std::move(visible), !filter.empty());
         std::string summary =
             mode == detail_list::selection_mode::browse
                 ? std::string{}
@@ -820,13 +818,15 @@ void grouped_details(detail_list::selection_mode mode) {
     };
     rebuild();
     menu.add_action(
-        {"FILTER", to_translation("Search"), [&](auto) {
+        {"FILTER", to_translation("Search"),
+         [&](auto) {
              string_input_popup input;
              input.title(_("Search")).width(50);
              input.edit(filter);
              if (!input.canceled()) { rebuild(); }
              return false;
-         }});
+         },
+         [&](auto) { return menu.active_tab() == 0; }});
     if (mode != detail_list::selection_mode::browse) {
         menu.add_action(
             {"CONFIRM", to_translation("Select"),
@@ -1101,6 +1101,8 @@ void shared_menu_layout() {
         {"UP", to_translation("Toggle contextual summary")},
         {"DOWN", to_translation("Toggle border headings")},
         {"CONFIRM", to_translation("Toggle primary tabs")},
+        {"NEXT_TAB", to_translation("Next tab")},
+        {"PREV_TAB", to_translation("Previous tab")},
         {"PAGE_UP", to_translation("Toggle full height")},
         {"PAGE_DOWN", to_translation("Toggle narrow layout")},
         {"FILTER", to_translation("Toggle action hints")},
@@ -1110,7 +1112,15 @@ void shared_menu_layout() {
     int pane_count = 2;
     bool summary = true;
     bool headings = true;
-    bool tabs = false;
+    bool show_tabs = false;
+    tab_navigation tabs(
+        {{0, _("Overview")},
+         {1, _("Details")},
+         {2, _("History")},
+         {3, _("Notes")},
+         {4, _("Long translated labels: 全角文字、漢字")},
+         {5, _("Records")},
+         {6, _("Results")}});
     bool full_height = false;
     bool narrow = false;
     bool footer = true;
@@ -1125,7 +1135,7 @@ void shared_menu_layout() {
         menu_style::menu_layout_spec spec{
             .width = width,
             .height = TERMY,
-            .tab_rows = tabs ? 1 : 0,
+            .primary_tabs = show_tabs,
             .summary_rows = summary ? 1 : 0,
             .pane_headings = headings,
             .footer_rows = footer ? static_cast<int>(formatted.size()) : 0,
@@ -1148,7 +1158,7 @@ void shared_menu_layout() {
         if (!layout) { return menu_style::draw_unavailable(window); }
         werase(window);
         menu_style::draw_menu(window, *layout, _("Shared menu layout"));
-        menu_style::draw_menu_tabs(window, layout->tabs, {_("Overview"), _("Details")}, 0);
+        menu_style::draw_menu_tabs(window, *layout, tabs);
         if (summary) {
             trim_and_print(window, menu_style::origin(layout->summary), layout->summary.width,
                            c_light_gray, _("Resize or toggle regions to compare layouts."));
@@ -1182,7 +1192,10 @@ void shared_menu_layout() {
         if (action == "RIGHT") { pane_count = std::min(3, pane_count + 1); }
         if (action == "UP") { summary = !summary; }
         if (action == "DOWN") { headings = !headings; }
-        if (action == "CONFIRM") { tabs = !tabs; }
+        if (action == "CONFIRM") { show_tabs = !show_tabs; }
+        if (show_tabs && (action == "NEXT_TAB" || action == "PREV_TAB")) {
+            tabs.cycle(action == "NEXT_TAB");
+        }
         if (action == "PAGE_UP") { full_height = !full_height; }
         if (action == "PAGE_DOWN") { narrow = !narrow; }
         if (action == "FILTER") { footer = !footer; }

@@ -539,20 +539,6 @@ void draw_border(
     if (!title.empty()) { center_print(w, 0, title_color, title); }
 }
 
-void draw_border_below_tabs(const catacurses::window& w, nc_color border_color) {
-    int width = getmaxx(w);
-    int height = getmaxy(w);
-    for (int i = 1; i < width - 1; i++) {
-        mvwputch(w, point(i, height - 1), border_color, LINE_OXOX);
-    }
-    for (int i = 3; i < height - 1; i++) {
-        mvwputch(w, point(0, i), border_color, LINE_XOXO);
-        mvwputch(w, point(width - 1, i), border_color, LINE_XOXO);
-    }
-    mvwputch(w, point(0, height - 1), border_color, LINE_XXOO);         // |_
-    mvwputch(w, point(width - 1, height - 1), border_color, LINE_XOOX); // _|
-}
-
 border_helper::border_info::border_info(border_helper& helper): helper(helper) {}
 
 void border_helper::border_info::set(point pos, point size) {
@@ -1159,114 +1145,6 @@ std::string word_rewrap(const std::string& in, int width, const uint32_t split) 
     for (int k = lastout; k < static_cast<int>(in.size()); k++) { o += in[k]; }
 
     return o;
-}
-
-void draw_tab(const catacurses::window& w, int iOffsetX, const std::string& sText, bool bSelected) {
-    int iOffsetXRight = iOffsetX + utf8_width(sText) + 1;
-
-    mvwputch(w, point(iOffsetX, 0), c_light_gray, LINE_OXXO);      // |^
-    mvwputch(w, point(iOffsetXRight, 0), c_light_gray, LINE_OOXX); // ^|
-    mvwputch(w, point(iOffsetX, 1), c_light_gray, LINE_XOXO);      // |
-    mvwputch(w, point(iOffsetXRight, 1), c_light_gray, LINE_XOXO); // |
-
-    mvwprintz(w, point(iOffsetX + 1, 1), (bSelected) ? h_light_gray : c_light_gray, sText);
-
-    for (int i = iOffsetX + 1; i < iOffsetXRight; i++) {
-        mvwputch(w, point(i, 0), c_light_gray, LINE_OXOX); // -
-    }
-
-    if (bSelected) {
-        mvwputch(w, point(iOffsetX - 1, 1), h_light_gray, '<');
-        mvwputch(w, point(iOffsetXRight + 1, 1), h_light_gray, '>');
-
-        for (int i = iOffsetX + 1; i < iOffsetXRight; i++) {
-            mvwputch(w, point(i, 2), c_black, ' ');
-        }
-
-        mvwputch(w, point(iOffsetX, 2), c_light_gray, LINE_XOOX);      // _|
-        mvwputch(w, point(iOffsetXRight, 2), c_light_gray, LINE_XXOO); // |_
-
-    } else {
-        mvwputch(w, point(iOffsetX, 2), c_light_gray, LINE_XXOX);      // _|_
-        mvwputch(w, point(iOffsetXRight, 2), c_light_gray, LINE_XXOX); // _|_
-    }
-}
-
-void draw_subtab(
-    const catacurses::window& w, int iOffsetX, const std::string& sText, bool bSelected,
-    bool bDecorate, bool bDisabled) {
-    int iOffsetXRight = iOffsetX + utf8_width(sText) + 1;
-
-    if (!bDisabled) {
-        mvwprintz(w, point(iOffsetX + 1, 0), (bSelected) ? h_light_gray : c_light_gray, sText);
-    } else {
-        mvwprintz(w, point(iOffsetX + 1, 0), (bSelected) ? h_dark_gray : c_dark_gray, sText);
-    }
-
-    if (bSelected) {
-        if (!bDisabled) {
-            mvwputch(w, point(iOffsetX - bDecorate, 0), h_light_gray, '<');
-            mvwputch(w, point(iOffsetXRight + bDecorate, 0), h_light_gray, '>');
-        } else {
-            mvwputch(w, point(iOffsetX - bDecorate, 0), h_dark_gray, '<');
-            mvwputch(w, point(iOffsetXRight + bDecorate, 0), h_dark_gray, '>');
-        }
-
-        for (int i = iOffsetX + 1; bDecorate && i < iOffsetXRight; i++) {
-            mvwputch(w, point(i, 1), c_black, ' ');
-        }
-    }
-}
-
-void draw_tabs(
-    const catacurses::window& w, const std::vector<std::string>& tab_texts, size_t current_tab,
-    int max_tab_width) {
-    const int tab_step = 3;
-    if (max_tab_width == -1) { max_tab_width = getmaxx(w); }
-    int total_used_width = 0;
-    int current = 0;
-    for (size_t i = 0; i < tab_texts.size(); ++i) {
-        const std::string& tab_text = tab_texts[i];
-        total_used_width += utf8_width(tab_text) + tab_step;
-        if (i == current_tab) { current = total_used_width; }
-    }
-    int start = 0;
-    calcStartPos(start, current, max_tab_width, total_used_width);
-    int width = getmaxx(w);
-    current = 0;
-    int start_i = 0;
-    if (start != 0) {
-        for (size_t i = 0; i < tab_texts.size(); ++i) {
-            const std::string& tab_text = tab_texts[i];
-            current += utf8_width(tab_text) + tab_step;
-            if (current >= start) {
-                start_i = i + 1;
-                break;
-            }
-        }
-    }
-    for (int i = 0; i < width; i++) {
-        mvwputch(w, point(i, 2), BORDER_COLOR, LINE_OXOX); // -
-    }
-
-    mvwputch(w, point(0, 2), BORDER_COLOR, LINE_OXXO);         // |^
-    mvwputch(w, point(width - 1, 2), BORDER_COLOR, LINE_OOXX); // ^|
-
-    int x = 2;
-    for (size_t i = start_i; i < tab_texts.size(); ++i) {
-        const std::string& tab_text = tab_texts[i];
-        int newx = x + utf8_width(tab_text) + tab_step;
-        if (newx <= max_tab_width) { draw_tab(w, x, tab_text, i == current_tab); }
-        x = newx;
-    }
-}
-
-void draw_tabs(
-    const catacurses::window& w, const std::vector<std::string>& tab_texts,
-    const std::string& current_tab, int width) {
-    auto it = std::ranges::find(tab_texts, current_tab);
-    assert(it != tab_texts.end());
-    draw_tabs(w, tab_texts, it - tab_texts.begin(), width);
 }
 
 /**

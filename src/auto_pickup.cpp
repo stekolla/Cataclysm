@@ -23,6 +23,8 @@
 #include "string_utils.h"
 #include "translations.h"
 #include "type_id.h"
+#include "ui/menu_style.h"
+#include "ui/tab_navigation.h"
 #include "ui_manager.h"
 #include "world.h"
 
@@ -30,6 +32,7 @@
 #include <cstddef>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <utility>
 
 using namespace auto_pickup;
@@ -55,42 +58,52 @@ void user_interface::show() {
     const int iHeaderHeight = 4;
     int iContentHeight = 0;
     const int iTotalCols = 2;
+    tab_navigation navigation({});
+    for (const auto& tab : tabs) {
+        navigation.add({static_cast<int>(navigation.tabs().size()), tab.title});
+    }
 
     catacurses::window w_border;
     catacurses::window w_header;
     catacurses::window w;
+    std::optional<menu_style::menu_layout> layout;
 
     ui_adaptor ui;
 
     const auto init_windows = [&](ui_adaptor& ui) {
-        iContentHeight = FULL_SCREEN_HEIGHT - 2 - iHeaderHeight;
         const point
             iOffset(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
                     TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0);
 
         w_border = catacurses::newwin(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH, iOffset);
-        w_header =
-            catacurses::newwin(iHeaderHeight, FULL_SCREEN_WIDTH - 2, iOffset + point_south_east);
-        w = catacurses::
-            newwin(iContentHeight, FULL_SCREEN_WIDTH - 2, iOffset + point(1, iHeaderHeight + 1));
+        layout = menu_style::calculate_menu_layout(
+            {.width = FULL_SCREEN_WIDTH,
+             .height = FULL_SCREEN_HEIGHT,
+             .primary_tabs = true,
+             .summary_rows = 2,
+             .min_content_rows = 2});
+        if (layout) {
+            iContentHeight = layout->panes.front().content.height - 1;
+            w_header = catacurses::
+                newwin(iHeaderHeight, FULL_SCREEN_WIDTH - 2, iOffset + point(1, layout->summary.y));
+            w = catacurses::newwin(
+                iContentHeight, FULL_SCREEN_WIDTH - 2, iOffset + point(1, layout->pane_top + 1));
+        }
 
         ui.position_from_window(w_border);
     };
     init_windows(ui);
     ui.on_screen_resize(init_windows);
 
-    size_t iTab = 0;
     int iLine = 0;
     int iColumn = 1;
     int iStartPos = 0;
 
     ui.on_redraw([&](const ui_adaptor&) {
-        // Redraw the border
-        draw_border(w_border, BORDER_COLOR, title);
-        // |-
-        mvwputch(w_border, point(0, 3), c_light_gray, LINE_XXXO);
-        // -|
-        mvwputch(w_border, point(79, 3), c_light_gray, LINE_XOXX);
+        if (!layout) { return menu_style::draw_unavailable(w_border); }
+        werase(w_border);
+        menu_style::draw_menu(w_border, *layout, title);
+        menu_style::draw_menu_tabs(w_border, *layout, navigation);
         // _|_
         mvwputch(w_border, point(5, FULL_SCREEN_HEIGHT - 1), c_light_gray, LINE_XXOX);
         mvwputch(w_border, point(51, FULL_SCREEN_HEIGHT - 1), c_light_gray, LINE_XXOX);
@@ -130,14 +143,9 @@ void user_interface::show() {
         mvwprintz(w_header, point(8, 3), c_white, _("Rules"));
         mvwprintz(w_header, point(52, 3), c_white, _("I/E"));
 
-        rule_list& cur_rules = tabs[iTab].new_rules;
-        int locx = 17;
-        for (size_t i = 0; i < tabs.size(); i++) {
-            const auto color = iTab == i ? hilite(c_white) : c_white;
-            locx += shortcut_print(w_header, point(locx, 2), c_white, color, tabs[i].title) + 1;
-        }
+        rule_list& cur_rules = tabs[navigation.index()].new_rules;
 
-        locx = 55;
+        int locx = 55;
         mvwprintz(w_header, point(locx, 0), c_white, _("Auto pickup enabled:"));
         locx += shortcut_print(
             w_header, point(locx, 1), get_option<bool>("AUTO_PICKUP") ? c_light_green : c_light_red,
@@ -159,7 +167,8 @@ void user_interface::show() {
             }
         }
 
-        draw_scrollbar(w_border, iLine, iContentHeight, cur_rules.size(), point(0, 5));
+        draw_scrollbar(
+            w_border, iLine, iContentHeight, cur_rules.size(), point(0, layout->pane_top + 1));
         wnoutrefresh(w_border);
 
         calcStartPos(iStartPos, iLine, iContentHeight, cur_rules.size());
@@ -219,7 +228,7 @@ void user_interface::show() {
     if (is_autopickup) { ctxt.register_action("SWITCH_AUTO_PICKUP_OPTION"); }
 
     while (true) {
-        rule_list& cur_rules = tabs[iTab].new_rules;
+        rule_list& cur_rules = tabs[navigation.index()].new_rules;
 
         const bool currentPageNonEmpty = !cur_rules.empty();
 
@@ -227,19 +236,11 @@ void user_interface::show() {
 
         const std::string action = ctxt.handle_input();
 
-        if (action == "NEXT_TAB") {
-            iTab++;
-            if (iTab >= tabs.size()) { iTab = 0; }
+        if (action == "QUIT") { break; }
+        if (!layout) { continue; }
+        if (action == "NEXT_TAB" || action == "PREV_TAB") {
+            navigation.cycle(action == "NEXT_TAB");
             iLine = 0;
-        } else if (action == "PREV_TAB") {
-            if (iTab > 0) {
-                iTab--;
-            } else {
-                iTab = tabs.size() - 1;
-            }
-            iLine = 0;
-        } else if (action == "QUIT") {
-            break;
         } else if (action == "DOWN") {
             iLine++;
             iColumn = 1;
@@ -258,14 +259,14 @@ void user_interface::show() {
             cur_rules.push_back(cur_rules[iLine]);
             iLine = cur_rules.size() - 1;
         } else if (allow_swapping && action == "SWAP_RULE_GLOBAL_CHAR" && currentPageNonEmpty) {
-            const size_t other_iTab = (iTab + 1) % 2;
+            const size_t other_iTab = (navigation.index() + 1) % 2;
             rule_list& other_rules = tabs[other_iTab].new_rules;
             bStuffChanged = true;
             // copy over
             other_rules.push_back(cur_rules[iLine]);
             // remove old
             cur_rules.erase(cur_rules.begin() + iLine);
-            iTab = other_iTab;
+            navigation.cycle(true);
             iLine = other_rules.size() - 1;
         } else if (action == "ADD_RULE" || (action == "CONFIRM" && currentPageNonEmpty)) {
             const int old_iLine = iLine;
@@ -379,8 +380,8 @@ void player_settings::show() {
     user_interface ui;
 
     ui.title = _(" AUTO PICKUP MANAGER ");
-    ui.tabs.emplace_back(_("[<Global>]"), global_rules);
-    if (!get_avatar().name.empty()) { ui.tabs.emplace_back(_("[<Character>]"), character_rules); }
+    ui.tabs.emplace_back(_("Global"), global_rules);
+    if (!get_avatar().name.empty()) { ui.tabs.emplace_back(_("Character"), character_rules); }
     ui.is_autopickup = true;
 
     ui.show();

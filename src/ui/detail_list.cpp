@@ -31,6 +31,7 @@ detail_list::detail_list(
       pages_(std::move(pages)),
       selections_(pages_.size()),
       rows_(pages_.size()),
+      filtered_(pages_.size()),
       layout_(preferences) {
     for (std::size_t i = 0; i < pages_.size(); ++i) {
         rows_[i] = flatten(std::move(pages_[i].sections), pages_[i].entries);
@@ -63,6 +64,10 @@ auto detail_list::selected_entry() const -> const entry* {
     return index < 0 ? nullptr : &pages_[tabs_.index()].entries[index];
 }
 
+auto detail_list::has_entries() const -> bool {
+    return !pages_.empty() && !pages_[tabs_.index()].entries.empty();
+}
+
 auto detail_list::selected_id() const -> std::optional<int> {
     return pages_.empty() ? std::nullopt : selections_[tabs_.index()];
 }
@@ -93,13 +98,13 @@ auto detail_list::select_entry(int id, std::optional<int> tab) -> bool {
 
 auto detail_list::set_entries(int tab, std::vector<entry> entries) -> bool {
     auto rows = flatten({}, entries);
-    return replace_entries(tab, std::move(entries), std::move(rows));
+    return replace_entries(tab, std::move(entries), std::move(rows), false);
 }
 
-auto detail_list::set_sections(int tab, std::vector<section> sections) -> bool {
+auto detail_list::set_sections(int tab, std::vector<section> sections, bool filtered) -> bool {
     std::vector<entry> entries;
     auto rows = flatten(std::move(sections), entries);
-    return replace_entries(tab, std::move(entries), std::move(rows));
+    return replace_entries(tab, std::move(entries), std::move(rows), filtered);
 }
 
 auto detail_list::flatten(std::vector<section> sections, std::vector<entry>& entries)
@@ -120,8 +125,8 @@ auto detail_list::flatten(std::vector<section> sections, std::vector<entry>& ent
     return rows;
 }
 
-auto detail_list::replace_entries(int tab, std::vector<entry> entries, std::vector<list_row> rows)
-    -> bool {
+auto detail_list::replace_entries(
+    int tab, std::vector<entry> entries, std::vector<list_row> rows, bool filtered) -> bool {
     const auto found = std::ranges::find_if(pages_, [&](const page& p) { return p.tab.id == tab; });
     if (found == pages_.end()) {
         debugmsg("Unknown detail list tab ID: %d", tab);
@@ -145,6 +150,7 @@ auto detail_list::replace_entries(int tab, std::vector<entry> entries, std::vect
     }
     previous = std::move(entries);
     rows_[index] = std::move(rows);
+    filtered_[index] = filtered;
     if (tabs_.active() == tab) {
         show_selection();
         refresh_details(!retained);
@@ -175,11 +181,11 @@ void detail_list::refresh_details(bool reset_scroll) {
         detail_text_.clear();
     } else {
         const auto& page = pages_[tabs_.index()];
-        detail_text_ =
-            !entry ? page.empty_text
-            : page.describe
-                ? page.describe(entry->id)
-                : entry->details;
+        if (!entry) {
+            detail_text_ = filtered_[tabs_.index()] ? _("No entries match.") : page.empty_text;
+        } else {
+            detail_text_ = page.describe ? page.describe(entry->id) : entry->details;
+        }
     }
     reflow_details(reset_scroll);
 }
@@ -300,6 +306,7 @@ auto detail_list::run_menu(const page_host* host) -> result {
         return {"ERROR", std::nullopt};
     }
     const bool tabbed = pages_.size() > 1;
+    const int tab_rows = tabbed ? menu_style::primary_tab_rows : 0;
     input_context context(context_);
     context.register_updown();
     for (const auto* id :
@@ -372,7 +379,7 @@ auto detail_list::run_menu(const page_host* host) -> result {
         const int height = host ? TERMY : std::min(TERMY, std::max(12, layout_.max_height));
         const int top = host ? host->header_rows : 1;
         const int text_width = menu_style::menu_text_width(width);
-        header = summary_lines(text_width, std::max(0, height - top - tabbed - 6));
+        header = summary_lines(text_width, std::max(0, height - top - tab_rows - 6));
         const bool grouped = std::ranges::any_of(rows_, [](const auto& rows) {
             return std::ranges::any_of(rows, [](const list_row& row) {
                 return row.entry_index < 0;
@@ -388,27 +395,31 @@ auto detail_list::run_menu(const page_host* host) -> result {
                 context, hints(true), text_width,
                 layout_.local_shortcuts ? std::function<bool(const input_event&)>{} : usable_binding)
                 .size(),
-            std::max(0, (height - top - tabbed - static_cast<int>(header.size())) / 3));
+            std::max(0, (height - top - tab_rows - static_cast<int>(header.size())) / 3));
         window =
             catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
         menu_style::menu_layout_spec spec{
             .width = width,
             .height = height,
             .top = top,
-            .tab_rows = tabbed ? 1 : 0,
+            .primary_tabs = tabbed,
             .summary_rows = static_cast<int>(header.size()),
             .footer_rows = hint_rows,
             .min_content_rows = 2,
             .pane_width = width - (host ? host->right_panel_width : 0),
-            .panes = {{percent, host && width >= 64 ? 27 : 8}, {100 - percent, 17}}};
+        };
+        const bool populated = has_entries();
+        if (populated) {
+            spec.panes = {{percent, host && width >= 64 ? 27 : 8}, {100 - percent, 17}};
+        }
         presentation = menu_style::calculate_menu_layout(spec);
-        if (!presentation) {
+        if (!presentation && populated) {
             spec.panes[0].min_width = 8;
             presentation = menu_style::calculate_menu_layout(spec);
         }
         if (presentation) {
-            const auto& details = presentation->panes[1].content;
-            set_viewport(details.height, details.height - 1, details.width);
+            const auto& details = presentation->panes.back().content;
+            set_viewport(details.height, details.height - populated, details.width);
         }
         if (host && host->on_resize) { host->on_resize(); }
         adaptor.position_from_window(window);
@@ -423,21 +434,18 @@ auto detail_list::run_menu(const page_host* host) -> result {
         } else {
             menu_style::draw_menu(window, *presentation, title_);
         }
-        if (tabbed) {
-            std::vector<std::string> labels;
-            for (const auto& tab : tabs_.tabs()) { labels.push_back(tab.label); }
-            menu_style::draw_menu_tabs(window, presentation->tabs, labels, tabs_.index());
-        }
+        if (tabbed) { menu_style::draw_menu_tabs(window, *presentation, tabs_); }
         const auto& list_pane = presentation->panes[0];
         const auto& list = list_pane.content;
-        const auto& details = presentation->panes[1];
+        const auto& details = presentation->panes.back();
         const auto& summary = presentation->summary;
         int header_y = summary.y;
         for (const auto& line : header) {
             trim_and_print(
                 window, point(summary.x, header_y++), summary.width, menu_style::text(), line);
         }
-        if (!pages_.empty()) {
+        const bool populated = presentation->panes.size() > 1;
+        if (populated) {
             const auto& entries = pages_[tabs_.index()].entries;
             const auto& rows = rows_[tabs_.index()];
             const int count = rows.size();
@@ -472,7 +480,8 @@ auto detail_list::run_menu(const page_host* host) -> result {
                            entry->detail_title);
         }
         text_viewport::
-            draw(window, details, detail_lines_, detail_offset_, menu_style::description(), 1);
+            draw(window, details, detail_lines_, detail_offset_, menu_style::description(),
+                 populated ? 1 : 0);
         const auto& footer = presentation->footer;
         draw_action_hints(
             window, menu_style::origin(footer),
@@ -500,8 +509,9 @@ auto detail_list::run_menu(const page_host* host) -> result {
                 ? std::optional{event.get_first_input()}
                 : std::nullopt;
         const auto previous_summary = summary_;
+        const bool was_populated = has_entries();
         if (auto result = dispatch(input, key)) { return *result; }
-        if (summary_ != previous_summary) { ui.mark_resize(); }
+        if (summary_ != previous_summary || was_populated != has_entries()) { ui.mark_resize(); }
         ui.invalidate_ui();
     }
 }

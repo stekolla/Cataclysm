@@ -80,7 +80,8 @@ public:
     auto summary_lines(int width, int max_rows) const -> std::vector<std::string>;
     void refresh_detail() { refresh_details(false); }
     auto set_entries(int tab, std::vector<entry> entries) -> bool;
-    auto set_sections(int tab, std::vector<section> sections) -> bool;
+    // Set filtered when the underlying collection has entries excluded by an active filter.
+    auto set_sections(int tab, std::vector<section> sections, bool filtered = false) -> bool;
     auto select_entry(int id, std::optional<int> tab = std::nullopt) -> bool;
     auto active_tab() const -> std::optional<int> { return tabs_.active(); }
     auto selected_id() const -> std::optional<int>;
@@ -97,11 +98,13 @@ private:
         int entry_index;
         std::string heading;
     };
-    auto replace_entries(int tab, std::vector<entry> entries, std::vector<list_row> rows) -> bool;
+    auto replace_entries(
+        int tab, std::vector<entry> entries, std::vector<list_row> rows, bool filtered) -> bool;
     static auto flatten(std::vector<section> sections, std::vector<entry>& entries)
         -> std::vector<list_row>;
     auto selected_index() const -> int;
     auto selected_entry() const -> const entry*;
+    auto has_entries() const -> bool;
     auto shortcut_entry(int key) const -> const entry*;
     auto has_action(const std::string& id) const -> bool;
     auto invoke_action(const std::string& input, std::optional<int> id) -> std::optional<result>;
@@ -117,6 +120,7 @@ private:
     std::vector<page> pages_;
     std::vector<std::optional<int>> selections_;
     std::vector<std::vector<list_row>> rows_;
+    std::vector<bool> filtered_;
     layout layout_;
     std::vector<action> actions_;
     int list_rows_ = 1;

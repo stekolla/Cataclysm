@@ -21,8 +21,9 @@ to inspect the interaction and the [menu standards](change-a-menu.md) to choose 
 ## Grouping and tabs
 
 Ask whether moving to another tab changes the player's task or only changes which entries are
-visible. Character creation stages, distinct character information panels, and separate
-configuration scopes can use tabs. Profession, background, trait, item, recipe, and skill
+visible. Character creation stages, Journal views, and separate configuration scopes can use
+primary tabs. Use `tab_navigation` and the [shared tab renderer](ui-components.md#framed-menus).
+Profession, background, trait, item, recipe, and skill
 categories describe entries in collections. They don't inherently need tabs or a separate
 navigation pane.
 

@@ -1,8 +1,11 @@
 #pragma once
 
 #include "catacharset.h"
+#include "cursesdef.h"
 #include "output.h"
 #include "ui/pane_layout.h"
+
+class tab_navigation;
 
 namespace menu_style {
 
@@ -45,11 +48,15 @@ inline auto origin(const menu_region& region) -> point { return {region.x, regio
 
 inline void draw_structure(
     const catacurses::window& window, const menu_layout& layout, nc_color frame = BORDER_COLOR) {
+    const bool tab_baseline =
+        layout.tabs.height > 0 && layout.header_divider == layout.tabs.y + layout.tabs.height - 1;
     for (int y : {layout.header_divider, layout.lower_divider, layout.footer_divider}) {
-        if (y >= 0) { draw_divider(window, y, frame); }
+        if (y >= 0 && !(tab_baseline && y == layout.header_divider)) {
+            draw_divider(window, y, frame);
+        }
     }
     for (const int x : layout.dividers) {
-        if (layout.header_divider >= 0) {
+        if (layout.header_divider >= 0 && !tab_baseline) {
             mvwputch(window, point(x, layout.header_divider), frame, LINE_OXXX);
         }
         for (int y = layout.pane_top; y < layout.pane_end; ++y) {
@@ -62,12 +69,17 @@ inline void draw_structure(
 inline void draw_menu(
     const catacurses::window& window, const menu_layout& layout, const std::string& title,
     nc_color frame = BORDER_COLOR) {
-    draw_border(window, frame);
+    const bool tab_topped = layout.tabs.height > 0 && layout.tabs.y == 0;
+    if (tab_topped) {
+        draw_custom_border(window, 1, 1, 0, 1, 0, 0, 1, 1, frame, point(0, layout.tabs.height - 1));
+    } else {
+        draw_border(window, frame);
+    }
     draw_structure(window, layout, frame);
     if (layout.header_divider < 0) {
         for (const int x : layout.dividers) { mvwputch(window, point(x, 0), frame, LINE_OXXX); }
     }
-    draw_title(window, layout.title, title, text());
+    if (!tab_topped) { draw_title(window, layout.title, title, text()); }
 }
 
 inline void draw_heading(
@@ -75,27 +87,9 @@ inline void draw_heading(
     if (pane.heading.height > 0) { draw_title(window, pane.heading, heading, text()); }
 }
 
-inline void draw_menu_tabs(
-    const catacurses::window& window, const menu_region& region,
-    const std::vector<std::string>& labels, std::size_t active) {
-    if (labels.empty() || region.height == 0 || region.width < 3) { return; }
-    const auto count = std::min<int>(labels.size(), region.width / 3);
-    const int start =
-        std::clamp<int>(static_cast<int>(active) - count / 2, 0, labels.size() - count);
-    int natural_width = 0;
-    for (int i = 0; i < count; ++i) { natural_width += utf8_width(labels[start + i], true) + 4; }
-    int x = region.x;
-    for (int i = 0; i < count; ++i) {
-        const bool selected = start + i == static_cast<int>(active);
-        const auto& label = labels[start + i];
-        const int width =
-            natural_width <= region.width ? utf8_width(label, true) + 4 : region.width / count;
-        trim_and_print(
-            window, point(x, region.y), width - 1, selected ? menu_style::selected() : text(),
-            (selected ? "> " : "  ") + label);
-        x += width;
-    }
-}
+void draw_menu_tabs(
+    const catacurses::window& window, const menu_layout& layout, const tab_navigation& tabs,
+    nc_color frame = BORDER_COLOR);
 
 inline void draw_unavailable(const catacurses::window& window) {
     werase(window);

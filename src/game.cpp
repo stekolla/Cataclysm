@@ -7324,7 +7324,7 @@ bool game::npc_menu(npc& who, const bool& force) {
                         "Use the Chat command (default: 'C') to shout orders to allies who aren't adjacent. "
                         "They must be able to hear you.\n\n"
                         "RADIO:\n"
-                        "If both you and an ally have two-way radios, use the Faction Manager\n"
+                        "If both you and an ally have two-way radios, use the Journal\n"
                         " (default: '#') to contact them at greater distances.\n\n"
                         "INSTRUCTION OVERRIDES:\n"
                         "Some shouted commands create temporary overrides to standing instructions. "
@@ -7340,7 +7340,7 @@ bool game::npc_menu(npc& who, const bool& force) {
                         "The ally must have a two-way radio\n"
                         "The ally must be within radio range\n"
                         "The signal must not be blocked by terrain\n\n"
-                        "Open the Faction Manager (default keybind: '#') to contact allies by radio.\n"
+                        "Open the Journal (default keybind: '#') to contact allies by radio.\n"
                         "While you can have normal conversations via radio, you cannot trade items, "
                         "receive training, or transfer physical items. "
                         "Radio is particularly useful for ordering distant allies to travel to your location.");
@@ -7529,7 +7529,7 @@ bool game::npc_menu(npc& who, const bool& force) {
                         "If you or an ally isn't around to claim your stuff, other survivors may take it. "
                         "A solution is to have someone guard your base or vehicle.\n\n"
                         "Survivors form groups for better survival chances. Your group is one such faction.\n\n"
-                        "In the faction manager (default: '#') you can view a list of all your allies, "
+                        "In the Journal (default: '#') you can view a list of all your allies, "
                         "and all factions you've encountered.\n"
                         "Some factions are lone survivors, others have many members and fortified bases.");
                     break;

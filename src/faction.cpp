@@ -531,7 +531,7 @@ void faction_manager::display() const {
     std::map<snippet_id, int> lore_ids;
     std::map<mtype_id, int> creature_ids;
     detail_list menu(
-        _("Faction information"), "FACTION MANAGER",
+        _("Journal"), "FACTION MANAGER",
         {{{followers_tab, _("Followers")}, _("You have no followers."), follower_entries()},
          {{factions_tab, _("Factions")},
           _("You don't know of any factions."),

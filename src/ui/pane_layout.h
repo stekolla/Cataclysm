@@ -7,6 +7,8 @@
 
 namespace menu_style {
 
+inline constexpr int primary_tab_rows = 3;
+
 // The bounds are the columns occupied by the frame or dividers, not the pane itself.
 struct pane_layout {
     int left = 0;
@@ -35,8 +37,8 @@ struct menu_pane_spec {
 struct menu_layout_spec {
     int width;
     int height;
-    int top = 1; // First row not owned by the outer frame or host.
-    int tab_rows = 0;
+    int top = 1; // First row below the title or host; zero for a tab-topped frame.
+    bool primary_tabs = false;
     int summary_rows = 0;
     bool pane_headings = false;
     int lower_rows = 0; // Optional full-width content below the panes.
@@ -78,23 +80,24 @@ constexpr int menu_text_width(int width) { return std::max(0, width - 4); }
 
 inline auto calculate_menu_layout(const menu_layout_spec& spec) -> std::optional<menu_layout> {
     const int pane_width = spec.pane_width == 0 ? spec.width : spec.pane_width;
-    if (spec.width < 5 || pane_width < 5 || pane_width > spec.width || spec.top < 1
-        || spec.tab_rows < 0 || spec.summary_rows < 0 || spec.lower_rows < 0 || spec.footer_rows < 0
-        || spec.min_content_rows < 1
+    if (spec.width < 5 || pane_width < 5 || pane_width > spec.width
+        || spec.top < (spec.primary_tabs ? 0 : 1) || spec.summary_rows < 0 || spec.lower_rows < 0
+        || spec.footer_rows < 0 || spec.min_content_rows < 1
         || (spec.max_content_rows != 0 && spec.max_content_rows < spec.min_content_rows)
         || spec.panes.empty()) {
         return std::nullopt;
     }
-    const bool header = spec.tab_rows > 0 || spec.summary_rows > 0 || spec.pane_headings;
+    const int tab_rows = spec.primary_tabs ? primary_tab_rows : 0;
+    const bool header = spec.summary_rows > 0 || spec.pane_headings;
     const auto fixed_rows =
-        static_cast<std::int64_t>(spec.top) + spec.tab_rows + spec.summary_rows + header
+        static_cast<std::int64_t>(spec.top) + tab_rows + spec.summary_rows + header
         + spec.lower_rows + (spec.lower_rows > 0) + spec.footer_rows + (spec.footer_rows > 0) + 1;
     if (spec.height - fixed_rows < spec.min_content_rows) { return std::nullopt; }
     const int rows =
         spec.max_content_rows > 0
             ? std::min<int>(spec.height - fixed_rows, spec.max_content_rows)
             : spec.height - fixed_rows;
-    const int header_divider = spec.top + spec.tab_rows + spec.summary_rows;
+    const int header_divider = spec.top + tab_rows + spec.summary_rows;
     const int pane_top = header_divider + header;
     const int pane_end = pane_top + rows;
     const int footer_divider = pane_end + spec.lower_rows + (spec.lower_rows > 0);
@@ -103,12 +106,12 @@ inline auto calculate_menu_layout(const menu_layout_spec& spec) -> std::optional
         spec.width,
         static_cast<int>(fixed_rows) + rows,
         {2, 0, text_width, 1},
-        {2, spec.top, text_width, spec.tab_rows},
-        {2, spec.top + spec.tab_rows, text_width, spec.summary_rows},
+        {2, spec.top, text_width, tab_rows},
+        {2, spec.top + tab_rows, text_width, spec.summary_rows},
         {2, pane_end + (spec.lower_rows > 0), menu_text_width(pane_width), spec.lower_rows},
         {2, footer_divider + (spec.footer_rows > 0), text_width, spec.footer_rows},
         {spec.width - 2, pane_top, 1, rows},
-        header ? header_divider : -1,
+        header ? header_divider : (spec.primary_tabs ? header_divider - 1 : -1),
         spec.lower_rows > 0 ? pane_end : -1,
         spec.footer_rows > 0 ? footer_divider : -1,
         pane_top,

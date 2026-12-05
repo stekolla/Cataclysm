@@ -20,6 +20,8 @@
 #include "string_input_popup.h"
 #include "string_utils.h"
 #include "translations.h"
+#include "ui/menu_style.h"
+#include "ui/tab_navigation.h"
 #include "ui_manager.h"
 #include "world.h"
 
@@ -28,6 +30,7 @@
 #include <fstream>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -70,28 +73,36 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
     catacurses::window w_border;
     catacurses::window w_header;
     catacurses::window w;
+    std::optional<menu_style::menu_layout> layout;
 
     ui_adaptor ui;
 
     const auto init_windows = [&](ui_adaptor& ui) {
-        content_height = FULL_SCREEN_HEIGHT - 2 - header_height;
-
         const point
             offset(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
                    TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0);
 
         w_border = catacurses::newwin(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH, offset);
-        w_header =
-            catacurses::newwin(header_height, FULL_SCREEN_WIDTH - 2, offset + point_south_east);
-        w = catacurses::
-            newwin(content_height, FULL_SCREEN_WIDTH - 2, offset + point(1, header_height + 1));
+        layout = menu_style::calculate_menu_layout(
+            {.width = FULL_SCREEN_WIDTH,
+             .height = FULL_SCREEN_HEIGHT,
+             .primary_tabs = true,
+             .summary_rows = 2,
+             .min_content_rows = 2});
+        if (layout) {
+            content_height = layout->panes.front().content.height - 1;
+            w_header = catacurses::
+                newwin(header_height, FULL_SCREEN_WIDTH - 2, offset + point(1, layout->summary.y));
+            w = catacurses::newwin(
+                content_height, FULL_SCREEN_WIDTH - 2, offset + point(1, layout->pane_top + 1));
+        }
 
         ui.position_from_window(w_border);
     };
     init_windows(ui);
     ui.on_screen_resize(init_windows);
 
-    int tab = GLOBAL_TAB;
+    tab_navigation tabs({{GLOBAL_TAB, _("Global")}, {CHARACTER_TAB, _("Character")}});
     int line = 0;
     int column = 0;
     int start_pos = 0;
@@ -119,10 +130,10 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
     }
 
     ui.on_redraw([&](const ui_adaptor&) {
-        draw_border(w_border, BORDER_COLOR, custom_name_in);
-
-        mvwputch(w_border, point(0, 3), c_light_gray, LINE_XXXO);  // |-
-        mvwputch(w_border, point(79, 3), c_light_gray, LINE_XOXX); // -|
+        if (!layout) { return menu_style::draw_unavailable(w_border); }
+        werase(w_border);
+        menu_style::draw_menu(w_border, *layout, custom_name_in);
+        menu_style::draw_menu_tabs(w_border, *layout, tabs);
 
         for (auto& column : column_pos) {
             // _|_
@@ -167,15 +178,7 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
         mvwprintz(w_header, point(column_pos[COLUMN_CATEGORY] + 2, 3), c_white,
                   pgettext("category", "Cat"));
 
-        int locx = 17;
-        locx +=
-            shortcut_print(w_header, point(locx, 2), c_white,
-                           (tab == GLOBAL_TAB) ? hilite(c_white) : c_white, _("[<Global>]"))
-            + 1;
-        shortcut_print(w_header, point(locx, 2), c_white,
-                       (tab == CHARACTER_TAB) ? hilite(c_white) : c_white, _("[<Character>]"));
-
-        locx = 55;
+        int locx = 55;
         mvwprintz(w_header, point(locx, 0), c_white, _("Safe Mode enabled:"));
         locx += shortcut_print(
             w_header, point(locx, 1),
@@ -196,6 +199,7 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
             }
         }
 
+        const int tab = *tabs.active();
         auto& current_tab = (tab == GLOBAL_TAB) ? global_rules : character_rules;
 
         if (tab == CHARACTER_TAB && get_avatar().name.empty()) {
@@ -210,7 +214,8 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
                       _("Press ~ to add a default ruleset to get started."));
         }
 
-        draw_scrollbar(w_border, line, content_height, current_tab.size(), point(0, 5));
+        draw_scrollbar(
+            w_border, line, content_height, current_tab.size(), point(0, layout->pane_top + 1));
         wnoutrefresh(w_border);
 
         calcStartPos(start_pos, line, content_height, current_tab.size());
@@ -255,22 +260,18 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
     });
 
     while (true) {
+        const int tab = *tabs.active();
         auto& current_tab = (tab == GLOBAL_TAB) ? global_rules : character_rules;
 
         ui_manager::redraw();
 
         const std::string action = ctxt.handle_input();
 
-        if (action == "NEXT_TAB") {
-            tab++;
-            if (tab >= MAX_TAB) { tab = 0; }
+        if (action == "QUIT") { break; }
+        if (!layout) { continue; }
+        if (action == "NEXT_TAB" || action == "PREV_TAB") {
+            tabs.cycle(action == "NEXT_TAB");
             line = 0;
-        } else if (action == "PREV_TAB") {
-            tab--;
-            if (tab < 0) { tab = MAX_TAB - 1; }
-            line = 0;
-        } else if (action == "QUIT") {
-            break;
         } else if (tab == CHARACTER_TAB && get_avatar().name.empty()) {
             // Only allow loaded games to use the char sheet
         } else if (action == "DOWN") {
@@ -313,7 +314,7 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
                 // remove old
                 temp_rules_from.erase(temp_rules_from.begin() + line);
                 line = temp_rules_to.size() - 1;
-                tab = (tab == GLOBAL_TAB) ? CHARACTER_TAB : GLOBAL_TAB;
+                tabs.cycle(true);
             }
         } else if (action == "CONFIRM" && !current_tab.empty()) {
             changes_made = true;

@@ -11,11 +11,13 @@
 #include "stats_tracker.h"
 #include "translations.h"
 #include "ui.h"
+#include "ui/menu_style.h"
+#include "ui/tab_navigation.h"
 #include "ui_manager.h"
 
 #include <algorithm>
-#include <cassert>
 #include <iterator>
+#include <optional>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -61,15 +63,9 @@ void show_scores_ui(
     const achievements_tracker& achievements, stats_tracker& stats, const kill_tracker& kills) {
     catacurses::window w;
 
-    enum class tab_mode {
-        achievements,
-        scores,
-        kills,
-        num_tabs,
-        first_tab = achievements,
-    };
-
-    tab_mode tab = static_cast<tab_mode>(0);
+    enum tab_mode { achievements_tab, scores_tab, kills_tab };
+    tab_navigation tabs(
+        {{achievements_tab, _("ACHIEVEMENTS")}, {scores_tab, _("SCORES")}, {kills_tab, _("KILLS")}});
     input_context ctxt("SCORES");
     ctxt.register_cardinal();
     ctxt.register_action("PAGE_UP");
@@ -81,65 +77,57 @@ void show_scores_ui(
 
     catacurses::window w_view;
     scrolling_text_view view(w_view);
-    bool new_tab = true;
+    std::optional<menu_style::menu_layout> layout;
+    const auto refresh_view = [&] {
+        switch (*tabs.active()) {
+            case achievements_tab:
+                view.set_text(get_achievements_text(achievements));
+                break;
+            case scores_tab:
+                view.set_text(get_scores_text(stats));
+                break;
+            case kills_tab:
+                view.set_text(kills.get_kills_text());
+                break;
+        }
+    };
 
     ui_adaptor ui;
     const auto& init_windows = [&](ui_adaptor& ui) {
-        w = new_centered_win(TERMY - 2, FULL_SCREEN_WIDTH);
-        w_view =
-            catacurses::newwin(getmaxy(w) - 4, getmaxx(w) - 1, point(getbegx(w), getbegy(w) + 3));
+        w = new_centered_win(TERMY - 2, std::min(TERMX, FULL_SCREEN_WIDTH));
+        layout = menu_style::calculate_menu_layout(
+            {.width = getmaxx(w), .height = getmaxy(w), .top = 0, .primary_tabs = true});
+        if (layout) {
+            const auto& region = layout->panes.front().interior;
+            const bool needs_reflow = !w_view || getmaxx(w_view) != layout->width - 1;
+            w_view = catacurses::
+                newwin(region.height, layout->width - 1, point(getbegx(w), getbegy(w) + region.y));
+            if (needs_reflow) { refresh_view(); }
+        }
         ui.position_from_window(w);
     };
     ui.on_screen_resize(init_windows);
     // initialize explicitly here since w_view is used before first redraw
     init_windows(ui);
 
-    const std::vector<std::pair<tab_mode, std::string>> tabs = {
-        {tab_mode::achievements, _("ACHIEVEMENTS")},
-        {tab_mode::scores, _("SCORES")},
-        {tab_mode::kills, _("KILLS")},
-    };
-
     ui.on_redraw([&](const ui_adaptor&) {
+        if (!layout) { return menu_style::draw_unavailable(w); }
         werase(w);
-        draw_tabs(w, tabs, tab);
-        draw_border_below_tabs(w);
+        menu_style::draw_menu(w, *layout, {});
+        menu_style::draw_menu_tabs(w, *layout, tabs);
         wnoutrefresh(w);
 
         view.draw(c_white);
     });
 
     while (true) {
-        if (new_tab) {
-            switch (tab) {
-                case tab_mode::achievements:
-                    view.set_text(get_achievements_text(achievements));
-                    break;
-                case tab_mode::scores:
-                    view.set_text(get_scores_text(stats));
-                    break;
-                case tab_mode::kills:
-                    view.set_text(kills.get_kills_text());
-                    break;
-                case tab_mode::num_tabs:
-                    assert(false);
-                    break;
-            }
-        }
-
         ui_manager::redraw();
         const std::string action = ctxt.handle_input();
-        new_tab = false;
-        if (action == "RIGHT" || action == "NEXT_TAB") {
-            tab = static_cast<tab_mode>(static_cast<int>(tab) + 1);
-            if (tab >= tab_mode::num_tabs) { tab = tab_mode::first_tab; }
-            new_tab = true;
-        } else if (action == "LEFT" || action == "PREV_TAB") {
-            tab = static_cast<tab_mode>(static_cast<int>(tab) - 1);
-            if (tab < tab_mode::first_tab) {
-                tab = static_cast<tab_mode>(static_cast<int>(tab_mode::num_tabs) - 1);
-            }
-            new_tab = true;
+        if (action == "CONFIRM" || action == "QUIT") { break; }
+        if (!layout) { continue; }
+        if (action == "RIGHT" || action == "NEXT_TAB" || action == "LEFT" || action == "PREV_TAB") {
+            tabs.cycle(action == "RIGHT" || action == "NEXT_TAB");
+            refresh_view();
         } else if (action == "DOWN") {
             view.scroll_down();
         } else if (action == "UP") {
@@ -148,8 +136,6 @@ void show_scores_ui(
             view.page_down();
         } else if (action == "PAGE_UP") {
             view.page_up();
-        } else if (action == "CONFIRM" || action == "QUIT") {
-            break;
         }
     }
 }
