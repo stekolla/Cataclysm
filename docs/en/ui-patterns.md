@@ -40,9 +40,9 @@ alongside the recipe tree; Construction keeps one pane for project details. Add 
 panes only when seeing that information simultaneously helps the player decide. Scroll each
 pane independently without moving list focus.
 
-Use [`menu_style::pane_layout`](../../src/ui/pane_layout.h) for multi-pane layouts. Align headings
-and content to the same inset. Keep a blank column beside the content on both sides and reserve
-a separate trailing column for scrollbars, even when the pane does not overflow.
+Use [`menu_style::pane_layout`](../../src/ui/pane_layout.h) for multi-pane layouts. Center pane
+headings in the top border, between junctions. Keep a blank column beside the content on both
+sides and reserve a separate trailing column for scrollbars, even when the pane does not overflow.
 
 Crafting lists only recipes the character has learned or can access through references or
 nearby helpers. Recipes remain visible when their ingredients, tools, or other crafting
@@ -75,6 +75,11 @@ lists and details should reach the footer after accounting for navigation and ac
 content. Keep short editing forms compact; an empty summary should not occupy space or
 have a divider. On narrow displays, stack summary sections instead of forcing narrow
 columns. Use headings, aligned values, and spacing to distinguish information from actions.
+
+Select the interactive component separately from the presentation. For example, a
+`catalogue::tree` owns expandable navigation, while the [shared framed-menu primitives](ui-components.md#framed-menus)
+own its panes, headings, and footer. A preview can render specialized content inside a pane;
+it does not need another outer frame.
 
 Show the actual current value next to its label. Use descriptions to explain gameplay
 results and restrictions, including what ordinary values do; do not expose internal flags

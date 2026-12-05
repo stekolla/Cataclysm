@@ -959,10 +959,11 @@ input_event draw_item_info(
                 }
             }
         }
-        draw_scrollbar(
-            win, *data.ptr_selected, height, folded.size(),
-            point(scrollbar_x, (data.without_border && data.use_full_win ? 0 : 1)), BORDER_COLOR,
-            true);
+        const bool embedded = data.without_border && data.use_full_win;
+        if (!embedded || static_cast<int>(folded.size()) > height) {
+            draw_scrollbar(win, *data.ptr_selected, height, folded.size(),
+                           point(scrollbar_x, embedded ? 0 : 1), BORDER_COLOR, true);
+        }
         if (!data.without_border) { draw_custom_border(win, buffer.empty()); }
         wnoutrefresh(win);
     };

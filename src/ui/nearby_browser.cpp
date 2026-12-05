@@ -36,6 +36,7 @@
 #include "travel/travel_destination.h"
 #include "type_id.h"
 #include "ui/look_around.h"
+#include "ui/menu_style.h"
 #include "ui/nearby_browser_state.h"
 #include "ui/terrain_overlay.h"
 #include "ui_manager.h"
@@ -493,28 +494,11 @@ auto game_ui::draw_trail_to_square(const tripoint_rel_ms& offset, bool draw_mark
 }
 
 auto nearby_browser_state::draw_item_list_border(
-    const catacurses::window& window, int height, bool bRadiusSort) const -> void {
+    const catacurses::window& window, bool bRadiusSort) const -> void {
     const int width = getmaxx(window);
-    for (int i = 1; i < TERMX; i++) {
-        if (i < width) {
-            mvwputch(window, point(i, 0), c_light_gray, LINE_OXOX); // -
-            mvwputch(window, point(i, TERMY - height - 1), c_light_gray,
-                     LINE_OXOX); // -
-        }
-
-        if (i < TERMY - height) {
-            mvwputch(window, point(0, i), c_light_gray, LINE_XOXO);         // |
-            mvwputch(window, point(width - 1, i), c_light_gray, LINE_XOXO); // |
-        }
-    }
-
-    mvwputch(window, point_zero, c_light_gray, LINE_OXXO);          // |^
-    mvwputch(window, point(width - 1, 0), c_light_gray, LINE_OOXX); // ^|
-
-    mvwputch(window, point(0, TERMY - height - 1), c_light_gray,
-             LINE_XXXO); // |-
-    mvwputch(window, point(width - 1, TERMY - height - 1), c_light_gray,
-             LINE_XOXX); // -|
+    const int divider = getmaxy(window) - 1;
+    menu_style::draw_frame(window, "", c_light_gray, c_white);
+    menu_style::draw_divider(window, divider, c_light_gray);
 
     mvwprintz(window, point(2, 0), c_light_green, "<Tab> ");
     wprintz(window, c_white, _("Items"));
@@ -551,7 +535,7 @@ auto nearby_browser_state::draw_item_list_border(
     int usedwidth = letters;
     const int gap_spaces = (width - usedwidth) / gaps;
     usedwidth += gap_spaces * gaps;
-    point pos(gap_spaces + (width - usedwidth) / 2, TERMY - height - 1);
+    point pos(gap_spaces + (width - usedwidth) / 2, divider);
 
     for (int i = 0; i < n; i++) {
         pos.x += shortcut_print(window, pos, c_white, c_light_green, tokens[i]) + gap_spaces;
@@ -756,7 +740,7 @@ auto nearby_browser_state::list_items(game& session, const std::vector<map_item_
     std::optional<item_filter_type> filter_type;
 
     ui.on_redraw([&](ui_adaptor& ui) {
-        draw_item_list_border(w_items_border, iInfoHeight, sort_radius);
+        draw_item_list_border(w_items_border, sort_radius);
 
         int iStartPos = 0;
         if (ground_items.empty()) {

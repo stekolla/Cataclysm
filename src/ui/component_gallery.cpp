@@ -4,6 +4,7 @@
 #include "cursesdef.h"
 #include "debug.h"
 #include "input.h"
+#include "item.h"
 #include "output.h"
 #include "point.h"
 #include "popup.h"
@@ -967,49 +968,72 @@ void hierarchical_catalogue() {
         context.register_action(action);
     }
     catacurses::window window;
-    int width = 0;
     int rows = 0;
     int offset = 0;
     int details_offset = 0;
     std::vector<std::string> details;
+    std::optional<menu_style::menu_layout> layout;
+    const auto hints_for = [&](bool measuring) {
+        std::vector<action_hint> hints;
+        const auto* focused = tree.focused();
+        if (measuring || (focused && focused->group)) {
+            hints.push_back(
+                {"CONFIRM",
+                 measuring || focused->expanded
+                     ? to_translation("Collapse")
+                     : to_translation("Expand")});
+        } else if (focused && entries[focused->entry].available) {
+            hints.push_back({"CONFIRM", to_translation("Select")});
+        }
+        hints.push_back({"FILTER", to_translation("Search")});
+        if (measuring || !query.empty()) {
+            hints.push_back({"RESET_FILTER", to_translation("Clear")});
+        }
+        hints.push_back({"TEXT_SCROLL_UP", to_translation("Details up")});
+        hints.push_back({"TEXT_SCROLL_DOWN", to_translation("Details down")});
+        hints.push_back({"QUIT", to_translation("Back")});
+        return hints;
+    };
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
-        width = std::min(100, TERMX);
+        const int width = std::min(100, TERMX);
         const int height = std::min(22, TERMY);
-        rows = height - 6;
+        const int hints =
+            format_action_hints(context, hints_for(true), menu_style::menu_text_width(width))
+                .size();
+        layout = menu_style::calculate_menu_layout(
+            {.width = width,
+             .height = height,
+             .pane_headings = true,
+             .footer_rows = hints,
+             .panes = {{40, 8}, {60, 12}}});
+        rows = layout ? layout->panes[0].content.height : 0;
         window =
             catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
         ui.position_from_window(window);
     });
     ui.on_redraw([&](ui_adaptor& ui) {
+        if (!layout) { return menu_style::draw_unavailable(window); }
         werase(window);
-        draw_border(window, BORDER_COLOR, _("Hierarchical catalogue"));
+        menu_style::draw_menu(window, *layout, _("Hierarchical catalogue"));
         const auto* focused = tree.focused();
-        const int split = width * 40 / 100;
-        const menu_style::pane_layout list_pane{0, split};
-        const menu_style::pane_layout details_pane{split, width - 1};
-        const int details_width = details_pane.content_width();
-        mvwvline(window, point(split, 2), LINE_XOXO, rows);
+        const auto& list_pane = layout->panes[0];
+        const auto& list = list_pane.content;
+        const auto& details_pane = layout->panes[1];
+        const int details_width = details_pane.content.width;
+        menu_style::draw_heading(window, list_pane, _("Entries"));
+        menu_style::draw_heading(window, details_pane, _("Details"));
         tree.scroll_to_focus(offset, rows);
         for (int i = offset; i < std::min(tree.rows(), offset + rows); ++i) {
             const auto& node = tree.at(i);
-            const point from(list_pane.content_x(), i - offset + 2);
+            const point from(list.x, list.y + i - offset);
             const auto color = node.group || entries[node.entry].available ? c_white : c_light_gray;
             if (i == tree.selected()) { ui.set_cursor(window, from); }
             trim_and_print(
-                window, from, list_pane.content_width(),
-                i == tree.selected() ? hilite(color) : color,
-                node.group ? node.heading(list_pane.content_width())
-                           : node.prefix() + entries[node.entry].label);
+                window, from, list.width, i == tree.selected() ? hilite(color) : color,
+                node.group ? node.heading(list.width) : node.prefix() + entries[node.entry].label);
         }
-        scrollbar()
-            .offset_x(list_pane.scrollbar_x())
-            .offset_y(2)
-            .content_size(tree.rows())
-            .viewport_pos(offset)
-            .viewport_size(rows)
-            .scroll_to_last(false)
-            .apply(window);
+        text_viewport::draw_overflow(window, list_pane.scrollbar, tree.rows(), offset);
         if (focused && focused->group) {
             details = foldstring(focused->label, details_width);
         } else if (focused) {
@@ -1022,22 +1046,11 @@ void hierarchical_catalogue() {
             details = foldstring(_("No entries match."), details_width);
         }
         text_viewport::scroll(details_offset, 0, details.size(), rows);
-        text_viewport::draw(window, details_pane, 2, rows, details, details_offset, c_light_gray);
-        std::vector<action_hint> hints;
-        if (focused && focused->group) {
-            hints.push_back(
-                {"CONFIRM",
-                 focused->expanded ? to_translation("Collapse") : to_translation("Expand")});
-        } else if (focused && entries[focused->entry].available) {
-            hints.push_back({"CONFIRM", to_translation("Select")});
-        }
-        hints.push_back({"FILTER", to_translation("Search")});
-        if (!query.empty()) { hints.push_back({"RESET_FILTER", to_translation("Clear")}); }
-        hints.push_back({"TEXT_SCROLL_UP", to_translation("Details up")});
-        hints.push_back({"TEXT_SCROLL_DOWN", to_translation("Details down")});
-        hints.push_back({"QUIT", to_translation("Back")});
+        text_viewport::draw(window, details_pane, details, details_offset, c_light_gray);
+        const auto& footer = layout->footer;
         draw_action_hints(
-            window, point(2, rows + 3), format_action_hints(context, hints, width - 4), 2);
+            window, menu_style::origin(footer),
+            format_action_hints(context, hints_for(false), footer.width), footer.height);
         wnoutrefresh(window);
     });
     ui.mark_resize();
@@ -1047,6 +1060,8 @@ void hierarchical_catalogue() {
         const auto action = context.handle_input();
         const auto previous = tree.focus_id();
         if (action == "QUIT") { return; }
+        if (action == "HELP_KEYBINDINGS") { ui.mark_resize(); }
+        if (!layout) { continue; }
         bool changed_expansion = false;
         if (tree.navigate(action, rows, [&](const auto& node) {
                 auto& changes = query.empty() ? browsing.expanded : collapsed;
@@ -1077,6 +1092,103 @@ void hierarchical_catalogue() {
         if (query.empty() && !current.empty()) { browsing.focus = current; }
     }
 }
+
+void shared_menu_layout() {
+    input_context context(gallery_context);
+    const std::vector<action_hint> hints{
+        {"LEFT", to_translation("Fewer panes")},
+        {"RIGHT", to_translation("More panes")},
+        {"UP", to_translation("Toggle contextual summary")},
+        {"DOWN", to_translation("Toggle border headings")},
+        {"CONFIRM", to_translation("Toggle primary tabs")},
+        {"PAGE_UP", to_translation("Toggle full height")},
+        {"PAGE_DOWN", to_translation("Toggle narrow layout")},
+        {"FILTER", to_translation("Toggle action hints")},
+        {"QUIT", to_translation("Back")}};
+    for (const auto& hint : hints) { context.register_action(hint.action, hint.label); }
+
+    int pane_count = 2;
+    bool summary = true;
+    bool headings = true;
+    bool tabs = false;
+    bool full_height = false;
+    bool narrow = false;
+    bool footer = true;
+    std::optional<menu_style::menu_layout> layout;
+    std::vector<std::string> formatted;
+    catacurses::window window;
+    catacurses::window item_window;
+    ui_adaptor ui;
+    ui.on_screen_resize([&](ui_adaptor& ui) {
+        const int width = std::min(narrow ? 44 : 100, TERMX);
+        formatted = format_action_hints(context, hints, menu_style::menu_text_width(width));
+        menu_style::menu_layout_spec spec{
+            .width = width,
+            .height = TERMY,
+            .tab_rows = tabs ? 1 : 0,
+            .summary_rows = summary ? 1 : 0,
+            .pane_headings = headings,
+            .footer_rows = footer ? static_cast<int>(formatted.size()) : 0,
+            .max_content_rows = full_height ? 0 : 9};
+        spec.panes.resize(pane_count, {1, 8});
+        spec.panes[0].min_width = 8;
+        layout = menu_style::calculate_menu_layout(spec);
+        const int height = layout ? layout->height : TERMY;
+        const point origin((TERMX - width) / 2, (TERMY - height) / 2);
+        window = catacurses::newwin(height, width, origin);
+        item_window = {};
+        if (layout && layout->panes.size() == 3) {
+            const auto& pane = layout->panes.back().interior;
+            item_window =
+                catacurses::newwin(pane.height, pane.width, origin + menu_style::origin(pane));
+        }
+        ui.position_from_window(window);
+    });
+    ui.on_redraw([&](const ui_adaptor&) {
+        if (!layout) { return menu_style::draw_unavailable(window); }
+        werase(window);
+        menu_style::draw_menu(window, *layout, _("Shared menu layout"));
+        menu_style::draw_menu_tabs(window, layout->tabs, {_("Overview"), _("Details")}, 0);
+        if (summary) {
+            trim_and_print(window, menu_style::origin(layout->summary), layout->summary.width,
+                           c_light_gray, _("Resize or toggle regions to compare layouts."));
+        }
+        const std::array<std::string, 3> labels{_("Entries"), _("Details"), _("Result")};
+        for (std::size_t i = 0; i < layout->panes.size(); ++i) {
+            const auto& pane = layout->panes[i];
+            menu_style::draw_heading(window, pane, labels[i]);
+            if (i == 2) { continue; }
+            const auto lines = foldstring(sample_paragraphs(4), pane.content.width);
+            text_viewport::draw(window, pane, lines, 0, c_light_gray);
+        }
+        draw_action_hints(
+            window, menu_style::origin(layout->footer), formatted, layout->footer.height);
+        wnoutrefresh(window);
+        if (item_window) {
+            item_info_data data(_("Sample item"), "", {}, {});
+            data.without_getch = true;
+            data.without_border = true;
+            data.use_full_win = true;
+            data.scrollbar_left = false;
+            draw_item_info(item_window, data);
+        }
+    });
+    ui.mark_resize();
+    while (true) {
+        ui_manager::redraw();
+        const auto action = context.handle_input();
+        if (action == "QUIT") { return; }
+        if (action == "LEFT") { pane_count = std::max(1, pane_count - 1); }
+        if (action == "RIGHT") { pane_count = std::min(3, pane_count + 1); }
+        if (action == "UP") { summary = !summary; }
+        if (action == "DOWN") { headings = !headings; }
+        if (action == "CONFIRM") { tabs = !tabs; }
+        if (action == "PAGE_UP") { full_height = !full_height; }
+        if (action == "PAGE_DOWN") { narrow = !narrow; }
+        if (action == "FILTER") { footer = !footer; }
+        ui.mark_resize();
+    }
+}
 } // namespace
 
 void show_ui_component_gallery() {
@@ -1101,6 +1213,7 @@ void show_ui_component_gallery() {
             {to_translation("Editor with a long prompt"), long_text_prompt},
             {to_translation("Scrollable text"), scrolling_text},
             {to_translation("Presentation primitives"), presentation_primitives},
+            {to_translation("Shared menu layout"), shared_menu_layout},
             {to_translation("Layout stress"), layout_stress},
             {to_translation("Long searchable grouped browser"), browse_detail_samples},
             {to_translation("Hierarchical catalogue"), hierarchical_catalogue},

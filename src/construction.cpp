@@ -54,6 +54,7 @@
 #include "ui/action_hints.h"
 #include "ui/catalogue_requirements.h"
 #include "ui/catalogue_tree.h"
+#include "ui/menu_style.h"
 #include "ui/text_viewport.h"
 #include "ui_manager.h"
 #include "uistate.h"
@@ -522,16 +523,8 @@ std::optional<construction_id> construction_menu(const bool blueprint) {
     std::map<construction_category_id, std::vector<construction_group_str_id>> cat_available;
     list_available_constructions(available, cat_available, hide_unconstructable);
 
-    int w_height = 0;
-    int w_width = 0;
     catacurses::window w_con;
-
-    int w_list_width = 0;
-    int w_list_height = 0;
-    menu_style::pane_layout projects_pane;
-    menu_style::pane_layout details_pane;
-    int available_buffer_height = 0;
-    int footer_rows = 0;
+    std::optional<menu_style::menu_layout> layout;
 
     std::optional<construction_id> ret;
 
@@ -576,7 +569,7 @@ std::optional<construction_id> construction_menu(const bool blueprint) {
     std::string filter = uistate.construction_filter;
     preferred_focus =
         filter.empty() ? browsing[favorites_only].focus : filtered_focus[favorites_only];
-    const auto footer = [&](const translation& confirm, bool leaf) {
+    const auto footer = [&](const translation& confirm, bool leaf, int width) {
         std::vector<action_hint> hints;
         if (!confirm.empty()) { hints.push_back({"CONFIRM", confirm}); }
         hints.push_back({"FILTER", to_translation("Search")});
@@ -588,36 +581,41 @@ std::optional<construction_id> construction_menu(const bool blueprint) {
                  ? to_translation("Show unavailable")
                  : to_translation("Hide unavailable")});
         hints.push_back({"HELP_KEYBINDINGS", to_translation("Help")});
-        return format_action_hints(ctxt, hints, w_width - 4);
+        return format_action_hints(ctxt, hints, width);
     };
 
     ui_adaptor ui;
     const auto recalc_buffer = [&]() {
+        if (!layout) { return; }
+        const int width = layout->panes[1].content.width;
         full_construct_buffer.clear();
         if (select >= 0) {
-            full_construct_buffer = construction_details(
-                constructs[select], total_inv, details_pane.content_width(), blueprint);
+            full_construct_buffer =
+                construction_details(constructs[select], total_inv, width, blueprint);
         } else if (const auto* node = tree.focused()) {
             full_construct_buffer = foldstring(
                 node->label + "\n\n"
                     + string_format(
                         vgettext("%d construction", "%d constructions", node->count), node->count),
-                details_pane.content_width());
+                width);
         }
     };
     ui.on_screen_resize([&](ui_adaptor& ui) {
-        w_height = TERMY;
-        w_width = std::min(TERMX, FULL_SCREEN_WIDTH * 2);
-        w_con = catacurses::newwin(w_height, w_width, point((TERMX - w_width) / 2, 0));
-        w_list_width = w_width * 40 / 100;
-        projects_pane = {0, w_list_width};
-        details_pane = {w_list_width, w_width - 1};
-        footer_rows = std::max(
-            {footer(to_translation("Build"), true).size(),
-             footer(to_translation("Select"), true).size(),
-             footer(to_translation("Expand"), false).size(),
-             footer(to_translation("Collapse"), false).size()});
-        w_list_height = available_buffer_height = w_height - footer_rows - 5;
+        const int width = std::min(TERMX, FULL_SCREEN_WIDTH * 2);
+        const int hint_width = menu_style::menu_text_width(width);
+        const int footer_rows = std::max(
+            {footer(to_translation("Build"), true, hint_width).size(),
+             footer(to_translation("Select"), true, hint_width).size(),
+             footer(to_translation("Expand"), false, hint_width).size(),
+             footer(to_translation("Collapse"), false, hint_width).size()});
+        layout = menu_style::calculate_menu_layout(
+            {.width = width,
+             .height = TERMY,
+             .summary_rows = 1,
+             .pane_headings = true,
+             .footer_rows = footer_rows,
+             .panes = {{40}, {60}}});
+        w_con = catacurses::newwin(TERMY, width, point((TERMX - width) / 2, 0));
         recalc_buffer();
         ui.position_from_window(w_con);
     });
@@ -625,39 +623,37 @@ std::optional<construction_id> construction_menu(const bool blueprint) {
 
     std::map<construction_group_str_id, bool> availability_cache;
     ui.on_redraw([&](ui_adaptor& ui) {
+        if (!layout) { return menu_style::draw_unavailable(w_con); }
         werase(w_con);
-        draw_border(w_con);
         const auto title =
             favorites_only ? _("Construction: Favorites") : _("Construction: All constructions");
-        trim_and_print(w_con, point(2, 0), w_width - 4, c_white, title);
+        menu_style::draw_menu(w_con, *layout, title);
+        const auto& projects = layout->panes[0];
+        const auto& details = layout->panes[1];
+        const auto& list = projects.content;
         auto summary = string_format(
             vgettext("%d construction", "%d constructions", tree.count()), tree.count());
         if (!filter.empty()) { summary = string_format(_("%s matching: %s"), summary, filter); }
-        trim_and_print(w_con, point(2, 1), w_width - 4, c_light_gray, summary);
-        const int footer_y = w_list_height + 3;
-        mvwhline(w_con, point(1, 2), LINE_OXOX, w_width - 2);
-        trim_and_print(w_con, point(projects_pane.content_x(), 2), projects_pane.content_width(),
-                       c_white, _("Projects"));
+        trim_and_print(w_con, menu_style::origin(layout->summary), layout->summary.width,
+                       c_light_gray, summary);
+        menu_style::draw_heading(w_con, projects, _("Projects"));
         const auto keyboard = [](const input_event& event) {
             return event.type == input_event_t::keyboard;
         };
-        trim_and_print(
-            w_con, point(details_pane.content_x(), 2), details_pane.content_width(), c_white,
+        menu_style::draw_heading(
+            w_con, details,
             string_format(_("Details (%1$s / %2$s)"), ctxt.get_desc("TEXT_SCROLL_UP", 1, keyboard),
                           ctxt.get_desc("TEXT_SCROLL_DOWN", 1, keyboard)));
-        mvwhline(w_con, point(1, footer_y), LINE_OXOX, w_width - 2);
-        mvwvline(w_con, point(w_list_width, 3), LINE_XOXO, w_list_height);
-
-        tree.scroll_to_focus(offset, w_list_height);
-        const int end = std::min(tree.rows(), offset + w_list_height);
+        tree.scroll_to_focus(offset, list.height);
+        const int end = std::min(tree.rows(), offset + list.height);
         for (int i = offset; i < end; ++i) {
             const auto& node = tree.at(i);
-            const point origin(projects_pane.content_x(), i - offset + 3);
+            const point origin(list.x, list.y + i - offset);
             const bool highlight = i == tree.selected();
             nc_color color = c_white;
             std::string title;
             if (node.group) {
-                title = node.heading(projects_pane.content_width());
+                title = node.heading(list.width);
             } else {
                 const auto& group = constructs[node.entry];
                 const auto [it, inserted] = availability_cache.try_emplace(group, false);
@@ -666,27 +662,16 @@ std::optional<construction_id> construction_menu(const bool blueprint) {
                 title = node.prefix() + (is_favorite(group) ? "* " : "") + group->name();
             }
             if (highlight) { ui.set_cursor(w_con, origin); }
-            trim_and_print(w_con, origin, projects_pane.content_width(),
-                           highlight ? hilite(color) : color, title);
+            trim_and_print(w_con, origin, list.width, highlight ? hilite(color) : color, title);
         }
         if (tree.rows() == 0) {
-            trim_and_print(
-                w_con, point(projects_pane.content_x(), 3), projects_pane.content_width(),
-                c_light_gray, _("No constructions match."));
+            trim_and_print(w_con, menu_style::origin(list), list.width, c_light_gray,
+                           _("No constructions match."));
         }
-        scrollbar()
-            .offset_x(projects_pane.scrollbar_x())
-            .offset_y(3)
-            .content_size(tree.rows())
-            .viewport_pos(offset)
-            .viewport_size(w_list_height)
-            .scroll_to_last(false)
-            .apply(w_con);
+        text_viewport::draw_overflow(w_con, projects.scrollbar, tree.rows(), offset);
         text_viewport::
-            scroll(details_scroll, 0, full_construct_buffer.size(), available_buffer_height);
-        text_viewport::
-            draw(w_con, details_pane, 3, available_buffer_height, full_construct_buffer,
-                 details_scroll, c_light_gray);
+            scroll(details_scroll, 0, full_construct_buffer.size(), details.content.height);
+        text_viewport::draw(w_con, details, full_construct_buffer, details_scroll, c_light_gray);
 
         const auto* focused = tree.focused();
         const auto confirm =
@@ -695,7 +680,9 @@ std::optional<construction_id> construction_menu(const bool blueprint) {
             : focused->expanded
                 ? to_translation("Collapse")
                 : to_translation("Expand");
-        draw_action_hints(w_con, point(2, footer_y + 1), footer(confirm, select >= 0), footer_rows);
+        draw_action_hints(
+            w_con, menu_style::origin(layout->footer),
+            footer(confirm, select >= 0, layout->footer.width), layout->footer.height);
         wnoutrefresh(w_con);
     });
 
@@ -889,12 +876,18 @@ std::optional<construction_id> construction_menu(const bool blueprint) {
         select = tree.focused() ? tree.focused()->entry : -1;
         if (update_info) {
             update_info = false;
-            if (details_pane.content_width() > 0) { recalc_buffer(); }
+            recalc_buffer();
         }
         ui_manager::redraw();
 
         const std::string action = ctxt.handle_input();
-        if (tree.navigate(action, w_list_height, [&](const catalogue::tree::node& node) {
+        if (!layout) {
+            exit = action == "QUIT";
+            if (action == "HELP_KEYBINDINGS") { ui.mark_resize(); }
+            continue;
+        }
+        const int rows = layout->panes[0].content.height;
+        if (tree.navigate(action, rows, [&](const catalogue::tree::node& node) {
                 if (!filter.empty()) {
                     if (node.expanded) {
                         search_collapsed.insert(node.id);
@@ -996,10 +989,10 @@ std::optional<construction_id> construction_menu(const bool blueprint) {
             details_scroll = 0;
             update_cat = update_info = true;
         } else if (action == "TEXT_SCROLL_UP" || action == "TEXT_SCROLL_DOWN") {
-            const int step = std::max(1, available_buffer_height - 1);
+            const int step = std::max(1, rows - 1);
             text_viewport::scroll(
                 details_scroll, action == "TEXT_SCROLL_UP" ? -step : step,
-                full_construct_buffer.size(), available_buffer_height);
+                full_construct_buffer.size(), rows);
         } else if (action == "HELP_KEYBINDINGS") {
             ui.mark_resize();
         } else if (action == "QUIT") {

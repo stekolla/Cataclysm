@@ -1,10 +1,94 @@
 #include "catch/catch.hpp"
 #include "ui/detail_list.h"
+#include "ui/pane_layout.h"
 #include "ui/tab_navigation.h"
 
 #include <optional>
 #include <string>
 #include <vector>
+
+TEST_CASE("menu layout reserves only requested rows", "[unit][menu_layout]") {
+    using menu_style::calculate_menu_layout;
+    menu_style::menu_layout_spec spec{.width = 40, .height = 20};
+    const auto plain = calculate_menu_layout(spec);
+    REQUIRE(plain);
+    CHECK(plain->title.width == 36);
+    CHECK(plain->panes[0].content.x == 2);
+    CHECK(plain->panes[0].content.y == 1);
+    CHECK(plain->panes[0].content.height == 18);
+    CHECK(plain->header_divider == -1);
+    CHECK(plain->footer_divider == -1);
+
+    spec.top = 3;
+    spec.tab_rows = 1;
+    spec.summary_rows = 2;
+    spec.pane_headings = true;
+    spec.footer_rows = 2;
+    const auto hosted = calculate_menu_layout(spec);
+    REQUIRE(hosted);
+    CHECK(hosted->tabs.y == 3);
+    CHECK(hosted->summary.y == 4);
+    CHECK(hosted->header_divider == 6);
+    CHECK(hosted->panes[0].heading.y == hosted->header_divider);
+    CHECK(hosted->panes[0].content.y == hosted->header_divider + 1);
+    CHECK(hosted->panes[0].content.height == 9);
+    CHECK(hosted->footer_divider == 16);
+    CHECK(hosted->footer.y == 17);
+    CHECK(hosted->footer.y + hosted->footer.height == spec.height - 1);
+
+    spec.lower_rows = 2;
+    spec.max_content_rows = 3;
+    const auto compact = calculate_menu_layout(spec);
+    REQUIRE(compact);
+    CHECK(compact->lower_divider == 10);
+    CHECK(compact->lower.y == 11);
+    CHECK(compact->footer_divider == 13);
+    CHECK(compact->height == 17);
+
+    spec.height = 14;
+    CHECK_FALSE(calculate_menu_layout(spec));
+}
+
+TEST_CASE("menu panes share width without overlapping frame cells", "[unit][menu_layout]") {
+    using menu_style::calculate_menu_layout;
+    menu_style::menu_layout_spec
+        spec{.width = 43, .height = 16, .pane_headings = true, .panes = {{}, {}}};
+    const auto pair = calculate_menu_layout(spec);
+    REQUIRE(pair);
+    CHECK(pair->dividers == std::vector<int>{21});
+    CHECK(pair->panes[0].content.width == pair->panes[1].content.width);
+    CHECK(pair->header_divider == pair->title.y + 1);
+    CHECK(pair->panes[0].heading.y == pair->header_divider);
+    CHECK(pair->panes[0].content.y == pair->header_divider + 1);
+
+    spec.panes = {{30}, {35}, {35}};
+    const auto triple = calculate_menu_layout(spec);
+    REQUIRE(triple);
+    CHECK(triple->dividers == std::vector<int>{12, 27});
+    for (const auto& pane : triple->panes) {
+        CHECK(pane.interior.x == pane.columns.left + 1);
+        CHECK(pane.interior.x + pane.interior.width == pane.columns.right);
+        CHECK(pane.interior.y == pane.content.y);
+        CHECK(pane.interior.height == pane.content.height);
+        CHECK(pane.heading.x - 1 > pane.columns.left);
+        CHECK(pane.heading.x + pane.heading.width < pane.columns.right);
+        CHECK(pane.content.x + pane.content.width < pane.scrollbar.x);
+        CHECK(pane.scrollbar.x + pane.scrollbar.width == pane.columns.right);
+    }
+    CHECK(triple->panes.back().columns.right == spec.width - 1);
+
+    spec.width = 42;
+    spec.pane_dividers = false;
+    spec.panes = {{1, 13, false}, {4, 20}};
+    const auto constrained = calculate_menu_layout(spec);
+    REQUIRE(constrained);
+    CHECK(constrained->dividers.empty());
+    CHECK(constrained->panes[0].content.width == 13);
+    CHECK(constrained->panes[0].scrollbar.width == 0);
+    CHECK(constrained->panes[1].content.width == 21);
+    spec.width = 40;
+    CHECK_FALSE(calculate_menu_layout(spec));
+}
 
 TEST_CASE("tab navigation wraps and handles empty controllers", "[unit][detail_list]") {
     tab_navigation empty({});

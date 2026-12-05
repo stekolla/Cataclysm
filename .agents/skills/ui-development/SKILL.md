@@ -9,9 +9,13 @@ description: Choose UI patterns and implement or modify Cataclysm menus, editors
 2. Consult the [UI pattern guide](../../../docs/en/ui-patterns.md) and choose the appropriate pattern.
 3. Inspect the matching [component gallery example](../../../docs/en/ui-components.md#development-component-gallery) and a production consumer.
 4. Reuse the existing component. Extend it when a generally useful capability is missing.
+   Check the [shared framed-menu primitives](../../../docs/en/ui-components.md#framed-menus)
+   before adding geometry. They own frame, title, panes, spacing, and footer placement;
+   the screen or component owns content and interaction. Document any necessary deviation.
 5. Keep authoritative gameplay state, availability, validation, and persistence in the caller.
 6. Follow the [keyboard standards](../../../docs/en/change-a-menu.md). Verify actual input and rendering at normal and minimum sizes using the [browser harness](../browser-testing/SKILL.md).
-7. Inspect the production interface at its supported viewport sizes. Verify semantic ordering,
+7. Capture and inspect screenshots of the production interface at normal and narrow supported
+   viewport sizes, and wide when placement depends on width. Verify semantic ordering,
    appropriate information density, visible current values, effective space utilization, useful
    descriptions, and the absence of unnecessary interaction. Evaluate whether the layout fits the
    player's actual task; component reuse alone does not establish good UI design.

@@ -258,6 +258,10 @@ Render gameplay interfaces within the established game window system. Use existi
 formatting, colors, selection highlights, list rows, tabs, panels, and pagination. Maintain the
 visual conventions of the screen being changed.
 
+- For framed menus, start with [shared geometry and frame rendering](ui-components.md#framed-menus).
+  Apply a common fix there instead of adjusting offsets in individual consumers.
+- In hosted screens, identify which regions the parent already owns before reserving or drawing
+  them in the component. Document necessary exceptions to the common presentation.
 - Give each screen a clear purpose. Prioritize the choices and information relevant to that purpose.
 - Use consistent alignment for rows, labels, values, and action entries. Place descriptions near
   the associated selection or in the existing description area.
@@ -333,6 +337,9 @@ values, but merely rendering that draft must not apply its effects or persist it
 
 Use the [interactive browser harness](../../build-scripts/README.md#interactive-browser-testing)
 to verify keyboard navigation and inspect the rendered menu before and after changing viewport size.
+Capture and inspect the actual interface at normal and narrow supported sizes (and wide when
+placement depends on width). Check title and divider junctions, clipped labels, scrollbars, wrapped
+footers, and embedded windows in addition to keyboard behavior.
 
 The game is rendered inside the canvas defined in `build-data/web/shell.html`. The shell focuses
 that canvas when the runtime initializes. Keep gameplay input and rendering inside the existing game

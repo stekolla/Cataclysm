@@ -30,6 +30,7 @@
 #include "string_input_popup.h"
 #include "translations.h"
 #include "type_id.h"
+#include "ui/menu_style.h"
 #include "ui_manager.h"
 #include "units_utility.h"
 #include "vehicle/vehicle.h"
@@ -1470,8 +1471,6 @@ void inventory_selector::draw_header(const catacurses::window& w) const {
     fold_and_print(
         w, point(border + 1, border + 1), getmaxx(w) - 2 * (border + 1), c_dark_gray, hint);
 
-    mvwhline(w, point(border, border + get_header_height()), LINE_OXOX, getmaxx(w) - 2 * border);
-
     if (display_stats) {
         size_t y = border;
         for (const std::string& elem : get_stats()) {
@@ -1655,11 +1654,8 @@ void inventory_selector::draw_columns(const catacurses::window& w) const {
 }
 
 void inventory_selector::draw_frame(const catacurses::window& w) const {
-    draw_border(w);
-
-    const int y = border + get_header_height();
-    mvwhline(w, point(0, y), LINE_XXXO, 1);
-    mvwhline(w, point(getmaxx(w) - border, y), LINE_XOXX, 1);
+    menu_style::draw_frame(w, "", BORDER_COLOR, menu_style::text());
+    menu_style::draw_divider(w, border + get_header_height(), BORDER_COLOR);
 }
 
 std::pair<std::string, nc_color> inventory_selector::get_footer(navigation_mode m) const {

@@ -36,27 +36,13 @@ auto sectioned_summary::run(const page& content) -> std::string {
     int offset = 0;
     int total = 0;
     int rows = 0;
-    int top = 0;
-    int column_width = 0;
-    int hint_rows = 0;
     int header_width = 0;
+    std::optional<menu_style::menu_layout> layout;
     ui.on_screen_resize([&](ui_adaptor& adaptor) {
         window = catacurses::newwin(TERMY, TERMX, point_zero);
         const bool split = TERMX >= 92;
-        column_width = split ? (std::min(TERMX, 132) - 8) / 2 : TERMX - 5;
-        columns = {};
-        for (const auto& section : content.sections) {
-            if (section.body.empty()) { continue; }
-            auto& lines = columns[split && section.right];
-            if (!lines.empty()) { lines.emplace_back(); }
-            lines.push_back(colorize(section.heading, c_white));
-            auto body = section.body;
-            while (body.ends_with('\n')) { body.pop_back(); }
-            auto folded = foldstring(body, column_width);
-            for (auto& line : folded) { lines.push_back(std::move(line)); }
-        }
-        total = std::max(columns[0].size(), columns[1].size());
-        header_width = std::max(1, TERMX - content.header_panel_width - 4);
+        const int text_width = menu_style::menu_text_width(TERMX);
+        header_width = std::max(1, text_width - content.header_panel_width);
         if (content.max_header_text_width > 0) {
             header_width = std::min(header_width, content.max_header_text_width);
         }
@@ -64,52 +50,66 @@ auto sectioned_summary::run(const page& content) -> std::string {
             content.subtitle.empty()
                 ? std::vector<std::string>{}
                 : foldstring(content.subtitle, header_width);
-        const int header_rows =
-            !split && content.narrow_header_rows > 0
-                ? content.narrow_header_rows
-                : content.header_rows;
-        top = content.frame_rows + std::max(header_rows, 2 + static_cast<int>(subtitle.size()));
-        hint_rows = format_action_hints(input, all_hints, TERMX - 4).size();
-        rows = std::max(1, TERMY - top - hint_rows - 2);
-        offset = std::min(offset, text_viewport::max_offset(total, rows));
-        if (content.on_resize) { content.on_resize(); }
+        const int header_rows = content.prepare_header ? content.prepare_header() : 0;
+        const bool hosted = static_cast<bool>(content.draw_frame);
+        const int hint_rows = format_action_hints(input, all_hints, text_width).size();
+        layout = menu_style::calculate_menu_layout(
+            {.width = TERMX,
+             .height = TERMY,
+             .top = hosted ? content.frame_rows : 1,
+             .summary_rows = std::max(header_rows, static_cast<int>(subtitle.size()) + hosted),
+             .footer_rows = hint_rows,
+             .pane_width = std::min(TERMX, split ? 132 : TERMX),
+             .pane_dividers = false,
+             .panes = split ? std::vector<menu_style::menu_pane_spec>{{1, 1, false}, {1}}
+                            : std::vector<menu_style::menu_pane_spec>{{}}});
         adaptor.position_from_window(window);
+        if (!layout) { return; }
+        columns = {};
+        for (const auto& section : content.sections) {
+            if (section.body.empty()) { continue; }
+            const int column = split && section.right;
+            auto& lines = columns[column];
+            if (!lines.empty()) { lines.emplace_back(); }
+            lines.push_back(colorize(section.heading, c_white));
+            auto body = section.body;
+            while (body.ends_with('\n')) { body.pop_back(); }
+            auto folded = foldstring(body, layout->panes[column].content.width);
+            for (auto& line : folded) { lines.push_back(std::move(line)); }
+        }
+        total = std::max(columns[0].size(), columns[1].size());
+        rows = layout->body_scrollbar.height;
+        offset = std::min(offset, text_viewport::max_offset(total, rows));
     });
     ui.on_redraw([&](const ui_adaptor&) {
+        if (!layout) { return menu_style::draw_unavailable(window); }
         werase(window);
+        auto header = layout->summary;
         if (content.draw_frame) {
             content.draw_frame(window);
+            menu_style::draw_structure(window, *layout);
+            trim_and_print(window, menu_style::origin(header), header_width, c_white, content.title);
+            ++header.y;
         } else {
-            menu_style::draw_frame(window, "", BORDER_COLOR, menu_style::text());
+            menu_style::draw_menu(window, *layout, content.title);
         }
-        trim_and_print(window, point(2, content.frame_rows), header_width, c_white, content.title);
-        int y = content.frame_rows + 1;
         for (const auto& line : subtitle) {
-            trim_and_print(window, point(2, y++), header_width, menu_style::description(), line);
+            trim_and_print(
+                window, point(header.x, header.y++), header_width, menu_style::description(), line);
         }
-        for (int column = 0; column < static_cast<int>(columns.size()); ++column) {
+        for (std::size_t column = 0; column < layout->panes.size(); ++column) {
             const auto& lines = columns[column];
-            const int x = 2 + column * (column_width + 3);
-            for (int row = 0; row < rows && offset + row < static_cast<int>(lines.size()); ++row) {
-                trim_and_print(window, point(x, top + row), column_width, menu_style::description(),
-                               lines[offset + row]);
-            }
+            const auto& bounds = layout->panes[column].content;
+            text_viewport::
+                draw(window, menu_style::origin(bounds), bounds.width, bounds.height, lines, offset,
+                     menu_style::description(), report_color_error::yes, 0, false);
         }
-        if (total > rows && rows >= 3) {
-            scrollbar()
-                .offset_x(getmaxx(window) - 2)
-                .offset_y(top)
-                .content_size(total)
-                .viewport_pos(offset)
-                .viewport_size(rows)
-                .scroll_to_last(false)
-                .apply(window);
-        }
-        menu_style::draw_divider(window, top + rows, BORDER_COLOR);
+        text_viewport::draw_overflow(window, layout->body_scrollbar, total, offset);
+        const auto& footer = layout->footer;
         draw_action_hints(
-            window, point(2, top + rows + 1),
-            format_action_hints(input, total > rows ? all_hints : hints, getmaxx(window) - 4),
-            hint_rows);
+            window, menu_style::origin(footer),
+            format_action_hints(input, total > rows ? all_hints : hints, footer.width),
+            footer.height);
         wnoutrefresh(window);
         if (content.draw_overlay) { content.draw_overlay(); }
     });
@@ -118,6 +118,7 @@ auto sectioned_summary::run(const page& content) -> std::string {
         ui_manager::redraw();
         const auto id = input.handle_input();
         if (id == "QUIT" && (!content.confirm_exit || content.confirm_exit())) { return id; }
+        if (!layout && id != "HELP_KEYBINDINGS") { continue; }
         if (id == "UP" || id == "DOWN" || id == "PAGE_UP" || id == "PAGE_DOWN") {
             const int step = id == "UP" || id == "DOWN" ? 1 : std::max(1, rows - 1);
             text_viewport::

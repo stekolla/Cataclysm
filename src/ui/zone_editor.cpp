@@ -20,6 +20,7 @@
 #include "type_id.h"
 #include "ui.h"
 #include "ui/look_around.h"
+#include "ui/menu_style.h"
 #include "ui/zone_editor_state.h"
 #include "ui/zone_preview.h"
 #include "ui_manager.h"
@@ -115,53 +116,13 @@ auto zones_manager_shortcuts(
 
     tmpx = 1;
     const nc_color overlay_color = overlay_enabled ? c_light_green : c_white;
-    shortcut_print(w_info, point(tmpx, 3), c_white, overlay_color, _("<O> - Toggle Overlays"));
-    tmpx += shortcut_print(w_info, point(tmpx, 3), c_white, c_light_green, "  ") + 1;
+    tmpx +=
+        shortcut_print(w_info, point(tmpx, 3), c_white, overlay_color, _("<O> - Toggle Overlays"))
+        + 2;
     const nc_color submap_color = submap_grid_enabled ? c_light_green : c_white;
     shortcut_print(w_info, point(tmpx, 3), c_white, submap_color, _("<G> - Submap grid"));
 
     wnoutrefresh(w_info);
-}
-
-auto zones_manager_draw_borders(
-    const catacurses::window& w_border, const catacurses::window& w_info_border,
-    const int iInfoHeight, const int width) -> void {
-    for (int i = 1; i < TERMX; ++i) {
-        if (i < width) {
-            mvwputch(w_border, point(i, 0), c_light_gray, LINE_OXOX); // -
-            mvwputch(w_border, point(i, TERMY - iInfoHeight - 1), c_light_gray,
-                     LINE_OXOX); // -
-        }
-
-        if (i < TERMY - iInfoHeight) {
-            mvwputch(w_border, point(0, i), c_light_gray, LINE_XOXO);         // |
-            mvwputch(w_border, point(width - 1, i), c_light_gray, LINE_XOXO); // |
-        }
-    }
-
-    mvwputch(w_border, point_zero, c_light_gray, LINE_OXXO);          // |^
-    mvwputch(w_border, point(width - 1, 0), c_light_gray, LINE_OOXX); // ^|
-
-    mvwputch(w_border, point(0, TERMY - iInfoHeight - 1), c_light_gray,
-             LINE_XXXO); // |-
-    mvwputch(w_border, point(width - 1, TERMY - iInfoHeight - 1), c_light_gray,
-             LINE_XOXX); // -|
-
-    mvwprintz(w_border, point(2, 0), c_white, _("Zones manager"));
-    wnoutrefresh(w_border);
-
-    for (int j = 0; j < iInfoHeight - 1; ++j) {
-        mvwputch(w_info_border, point(0, j), c_light_gray, LINE_XOXO);
-        mvwputch(w_info_border, point(width - 1, j), c_light_gray, LINE_XOXO);
-    }
-
-    for (int j = 0; j < width - 1; ++j) {
-        mvwputch(w_info_border, point(j, iInfoHeight - 1), c_light_gray, LINE_OXOX);
-    }
-
-    mvwputch(w_info_border, point(0, iInfoHeight - 1), c_light_gray, LINE_XXOO);
-    mvwputch(w_info_border, point(width - 1, iInfoHeight - 1), c_light_gray, LINE_XOOX);
-    wnoutrefresh(w_info_border);
 }
 
 } // namespace
@@ -189,18 +150,16 @@ auto zone_editor_state::show(game& session) -> void {
 
     u.view_offset = tripoint_rel_ms::zero();
 
-    const int zone_ui_height = 12;
-    const int zone_options_height = 7;
-
+    const int shortcut_rows = 4;
+    const int option_rows = 6;
     const int width = 45;
 
-    int offsetX = 0;
     int max_rows = 0;
+    std::optional<menu_style::menu_layout> layout;
 
     catacurses::window w_zones;
     catacurses::window w_zones_border;
     catacurses::window w_zones_info;
-    catacurses::window w_zones_info_border;
     catacurses::window w_zones_options;
 
     bool show = true;
@@ -211,19 +170,22 @@ auto zone_editor_state::show(game& session) -> void {
             ui.position(point_zero, point_zero);
             return;
         }
-        offsetX = get_option<std::string>("SIDEBAR_POSITION") != "left" ? TERMX - width : 0;
-        const int w_zone_height = TERMY - zone_ui_height;
-        max_rows = w_zone_height - 2;
-        w_zones = catacurses::newwin(w_zone_height - 2, width - 2, point(offsetX + 1, 1));
-        w_zones_border = catacurses::newwin(w_zone_height, width, point(offsetX, 0));
-        w_zones_info = catacurses::newwin(
-            zone_ui_height - zone_options_height - 1, width - 2, point(offsetX + 1, w_zone_height));
-        w_zones_info_border =
-            catacurses::newwin(zone_ui_height, width, point(offsetX, w_zone_height));
-        w_zones_options = catacurses::newwin(
-            zone_options_height - 1, width - 2, point(offsetX + 1, TERMY - zone_options_height));
-
-        ui.position(point(offsetX, 0), point(width, TERMY));
+        const point
+            origin(get_option<std::string>("SIDEBAR_POSITION") != "left" ? TERMX - width : 0, 0);
+        layout = menu_style::calculate_menu_layout(
+            {.width = width, .height = TERMY, .lower_rows = shortcut_rows + 1 + option_rows});
+        w_zones_border = catacurses::newwin(TERMY, width, origin);
+        ui.position_from_window(w_zones_border);
+        if (!layout) { return; }
+        const auto& pane = layout->panes[0];
+        max_rows = pane.interior.height;
+        w_zones = catacurses::newwin(
+            max_rows, pane.scrollbar.x - pane.interior.x,
+            origin + menu_style::origin(pane.interior));
+        const auto lower = origin + menu_style::origin(layout->lower);
+        w_zones_info = catacurses::newwin(shortcut_rows, layout->lower.width, lower);
+        w_zones_options = catacurses::
+            newwin(option_rows, layout->lower.width, lower + point(0, shortcut_rows + 1));
     });
     ui.mark_resize();
 
@@ -369,7 +331,15 @@ auto zone_editor_state::show(game& session) -> void {
 
     ui.on_redraw([&](const ui_adaptor&) {
         if (!show) { return; }
-        zones_manager_draw_borders(w_zones_border, w_zones_info_border, zone_ui_height, width);
+        if (!layout) { return menu_style::draw_unavailable(w_zones_border); }
+        werase(w_zones_border);
+        menu_style::draw_menu(w_zones_border, *layout, _("Zones manager"));
+        const auto& scroll = layout->panes[0].scrollbar;
+        if (zone_cnt > max_rows) {
+            draw_scrollbar(
+                w_zones_border, active_index, max_rows, zone_cnt, menu_style::origin(scroll));
+        }
+        wnoutrefresh(w_zones_border);
         zones_manager_shortcuts(
             w_zones_info, overlay_enabled,
             session.debug_submap_grid_overlay || submap_grid_enabled);
@@ -382,9 +352,6 @@ auto zone_editor_state::show(game& session) -> void {
             werase(w_zones);
 
             calcStartPos(start_index, active_index, max_rows, zone_cnt);
-
-            draw_scrollbar(w_zones_border, active_index, max_rows, zone_cnt, point_south);
-            wnoutrefresh(w_zones_border);
 
             int iNum = 0;
 

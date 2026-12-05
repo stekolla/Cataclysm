@@ -45,7 +45,7 @@
 #include "ui/action_hints.h"
 #include "ui/catalogue_requirements.h"
 #include "ui/catalogue_tree.h"
-#include "ui/pane_layout.h"
+#include "ui/menu_style.h"
 #include "ui/text_viewport.h"
 #include "ui_manager.h"
 #include "uistate.h"
@@ -603,25 +603,16 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     // Refresh category names after loading updated recipe data.
     translate_all();
 
-    const int headHeight = 4;
-
-    int width = 0;
-    int dataLines = 0;
-    int dataHeight = 0;
-    int list_width = 0;
-    int result_x = 0;
-    int item_info_width = 0;
     const bool highlight_unread_recipes = get_option<bool>("HIGHLIGHT_UNREAD_RECIPES");
     const bool enable_nested_categories = get_option<bool>("ENABLE_NESTED_CATEGORIES");
 
     input_context ctxt = make_crafting_context(highlight_unread_recipes);
 
-    catacurses::window w_head;
     catacurses::window w_data;
     catacurses::window w_iteminfo;
-    int footer_rows = 0;
+    std::optional<menu_style::menu_layout> layout;
     bool batch = false;
-    const auto footer = [&](const translation& confirm, bool leaf, bool show_filter) {
+    const auto footer = [&](const translation& confirm, bool leaf, bool show_filter, int width) {
         std::vector<action_hint> hints;
         if (!confirm.empty()) { hints.push_back({"CONFIRM", confirm}); }
         hints.push_back({"FILTER", to_translation("Search")});
@@ -640,34 +631,41 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                      : to_translation("Hide unavailable")});
         }
         hints.push_back({"HELP_KEYBINDINGS", to_translation("Help")});
-        return format_action_hints(ctxt, hints, width - 4);
+        return format_action_hints(ctxt, hints, width);
     };
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
-        width = std::min(TERMX, FULL_SCREEN_WIDTH * 2);
-        const int wStart = (TERMX - width) / 2;
-        footer_rows = std::max(
-            {footer(to_translation("Craft"), true, true).size(),
-             footer(to_translation("Expand"), false, true).size(),
-             footer(to_translation("Collapse"), false, true).size()});
-        dataHeight = TERMY - headHeight;
-        dataLines = dataHeight - footer_rows - 2;
-        const bool show_result = width >= FULL_SCREEN_WIDTH;
-        list_width = width * (show_result ? 30 : 42) / 100;
-        result_x = show_result ? list_width + (width - list_width) / 2 : width - 1;
-        item_info_width = width - result_x - 2;
-
-        w_head = catacurses::newwin(headHeight, width, point(wStart, 0));
-        w_data = catacurses::newwin(dataHeight, width, point(wStart, headHeight));
-
-        if (show_result) {
-            w_iteminfo = catacurses::
-                newwin(dataLines, item_info_width, point(wStart + result_x + 1, headHeight));
-        } else {
-            w_iteminfo = {};
+        const int width = std::min(TERMX, FULL_SCREEN_WIDTH * 2);
+        const int hint_width = menu_style::menu_text_width(width);
+        const point origin((TERMX - width) / 2, 0);
+        const int footer_rows = std::max(
+            {footer(to_translation("Craft"), true, true, hint_width).size(),
+             footer(to_translation("Expand"), false, true, hint_width).size(),
+             footer(to_translation("Collapse"), false, true, hint_width).size()});
+        menu_style::menu_layout_spec spec{
+            .width = width,
+            .height = TERMY,
+            .summary_rows = 1,
+            .pane_headings = true,
+            .footer_rows = footer_rows,
+            .panes = {{42, 8}, {58, 10}}};
+        layout.reset();
+        if (width >= FULL_SCREEN_WIDTH) {
+            spec.panes = {{30, 8}, {35, 10}, {35, 10}};
+            layout = menu_style::calculate_menu_layout(spec);
         }
-
-        ui.position(point(wStart, 0), point(width, TERMY));
+        if (!layout) {
+            spec.panes = {{42, 8}, {58, 10}};
+            layout = menu_style::calculate_menu_layout(spec);
+        }
+        w_data = catacurses::newwin(TERMY, width, origin);
+        w_iteminfo = {};
+        if (layout && layout->panes.size() == 3) {
+            const auto& result = layout->panes[2].interior;
+            w_iteminfo = catacurses::
+                newwin(result.height, result.width, origin + menu_style::origin(result));
+        }
+        ui.position_from_window(w_data);
     });
     ui.mark_resize();
 
@@ -736,13 +734,14 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
 
     int recipe_scroll_window_min = 0;
     ui.on_redraw([&](ui_adaptor& ui) {
-        const menu_style::pane_layout recipes_pane{0, list_width};
-        const menu_style::pane_layout requirements_pane{list_width, result_x};
-        const menu_style::pane_layout result_pane{result_x, width - 1};
-        werase(w_head);
-        draw_border(w_head);
-        trim_and_print(w_head, point(2, 0), width - 4, c_white,
-                       string_format(_("Crafting: %s"), batch ? _("Batch") : views[view]));
+        if (!layout) { return menu_style::draw_unavailable(w_data); }
+        const auto& recipes_pane = layout->panes[0];
+        const auto& requirements_pane = layout->panes[1];
+        const auto& recipes = recipes_pane.content;
+        const int dataLines = recipes.height;
+        werase(w_data);
+        menu_style::draw_menu(
+            w_data, *layout, string_format(_("Crafting: %s"), batch ? _("Batch") : views[view]));
         std::string summary =
             batch ? string_format(
                         vgettext("%d batch size", "%d batch sizes", tree.count()), tree.count())
@@ -756,7 +755,8 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
         if (!batch && craftable_only) {
             summary = string_format(_("%s (craftable only)"), summary);
         }
-        trim_and_print(w_head, point(2, 1), width - 4, c_light_gray, summary);
+        trim_and_print(w_data, menu_style::origin(layout->summary), layout->summary.width,
+                       c_light_gray, summary);
         const auto pane_label = [&](const std::string& name, const char* up, const char* down) {
             const auto keyboard = [](const input_event& event) {
                 return event.type == input_event_t::keyboard;
@@ -765,22 +765,15 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                 _("%1$s (%2$s / %3$s)"), name, ctxt.get_desc(up, 1, keyboard),
                 ctxt.get_desc(down, 1, keyboard));
         };
-        trim_and_print(w_head, point(recipes_pane.content_x(), 2), recipes_pane.content_width(),
-                       c_white, _("Recipes"));
-        trim_and_print(
-            w_head, point(requirements_pane.content_x(), 2), requirements_pane.content_width(),
-            c_white,
+        menu_style::draw_heading(w_data, recipes_pane, _("Recipes"));
+        menu_style::draw_heading(
+            w_data, requirements_pane,
             pane_label(_("Requirements"), "SCROLL_RECIPE_INFO_UP", "SCROLL_RECIPE_INFO_DOWN"));
         if (w_iteminfo) {
-            trim_and_print(
-                w_head, point(result_pane.content_x(), 2), result_pane.content_width(), c_white,
+            menu_style::draw_heading(
+                w_data, layout->panes[2],
                 pane_label(_("Result"), "SCROLL_CRAFT_RESULT_UP", "SCROLL_CRAFT_RESULT_DOWN"));
         }
-        wnoutrefresh(w_head);
-
-        // Clear the screen of recipe data, and draw it anew
-        werase(w_data);
-
         const auto* focused = tree.focused();
         const bool leaf = focused && !focused->group;
         const auto confirm =
@@ -790,29 +783,15 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                 ? to_translation("Collapse")
                 : to_translation("Expand");
         draw_action_hints(
-            w_data, point(2, dataLines + 1), footer(confirm, leaf, !batch), footer_rows);
-        mvwhline(w_data, point(1, dataLines), LINE_OXOX, width - 2);
-
-        // Draw borders
-        for (int i = 1; i < width - 1; ++i) { // -
-            mvwputch(w_data, point(i, dataHeight - 1), BORDER_COLOR, LINE_OXOX);
-        }
-        for (int i = 0; i < dataHeight - 1; ++i) { // |
-            mvwputch(w_data, point(0, i), BORDER_COLOR, LINE_XOXO);
-            mvwputch(w_data, point(width - 1, i), BORDER_COLOR, LINE_XOXO);
-        }
-        mvwputch(w_data, point(0, dataHeight - 1), BORDER_COLOR, LINE_XXOO);         // |_
-        mvwputch(w_data, point(width - 1, dataHeight - 1), BORDER_COLOR, LINE_XOOX); // _|
-
-        mvwvline(w_data, point(list_width, 0), LINE_XOXO, dataLines);
-        if (w_iteminfo) { mvwvline(w_data, point(result_x, 0), LINE_XOXO, dataLines); }
-        const int max_recipe_name_width = recipes_pane.content_width();
+            w_data, menu_style::origin(layout->footer),
+            footer(confirm, leaf, !batch, layout->footer.width), layout->footer.height);
+        const int max_recipe_name_width = recipes.width;
         tree.scroll_to_focus(recipe_scroll_window_min, dataLines);
         const int end = std::min(tree.rows(), recipe_scroll_window_min + dataLines);
         for (int y = recipe_scroll_window_min; y < end; ++y) {
             const auto& node = tree.at(y);
             const int i = node.entry;
-            const point print_from(recipes_pane.content_x(), y - recipe_scroll_window_min);
+            const point print_from(recipes.x, recipes.y + y - recipe_scroll_window_min);
             const bool highlight = y == tree.selected();
             if (highlight) { ui.set_cursor(w_data, print_from); }
             if (node.group) {
@@ -842,7 +821,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
         }
 
         const int batch_size = batch ? line + 1 : 1;
-        const int fold_width = requirements_pane.content_width();
+        const int fold_width = requirements_pane.content.width;
         if (leaf) {
             const recipe& recp = *current[line];
             const std::string qry = trim(filterstring);
@@ -850,8 +829,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             const auto& info =
                 cached_recipe_info(recp, available[line], qry_comps, batch_size, fold_width);
             text_viewport::scroll(recipe_info_scroll, 0, info.size(), dataLines);
-            text_viewport::draw(
-                w_data, requirements_pane, 0, dataLines, info, recipe_info_scroll, c_light_gray);
+            text_viewport::draw(w_data, requirements_pane, info, recipe_info_scroll, c_light_gray);
         } else if (focused) {
             std::string description =
                 focused->label + "\n\n"
@@ -859,19 +837,13 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             if (line >= 0) { description += "\n\n" + current[line]->description.translated(); }
             const auto lines = foldstring(description, fold_width);
             text_viewport::scroll(recipe_info_scroll, 0, lines.size(), dataLines);
-            text_viewport::draw(
-                w_data, requirements_pane, 0, dataLines, lines, recipe_info_scroll, c_light_gray);
+            text_viewport::draw(w_data, requirements_pane, lines, recipe_info_scroll, c_light_gray);
         } else {
-            trim_and_print(w_data, point(recipes_pane.content_x(), 0), max_recipe_name_width,
-                           c_light_gray, _("No recipes match."));
+            trim_and_print(w_data, menu_style::origin(recipes), max_recipe_name_width, c_light_gray,
+                           _("No recipes match."));
         }
-        scrollbar()
-            .offset_x(recipes_pane.scrollbar_x())
-            .content_size(tree.rows())
-            .viewport_pos(recipe_scroll_window_min)
-            .viewport_size(dataLines)
-            .scroll_to_last(false)
-            .apply(w_data);
+        text_viewport::
+            draw_overflow(w_data, recipes_pane.scrollbar, tree.rows(), recipe_scroll_window_min);
         wnoutrefresh(w_data);
 
         if (w_iteminfo) {
@@ -1244,6 +1216,12 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
 
         ui_manager::redraw();
         const std::string action = ctxt.handle_input();
+        if (!layout) {
+            if (action == "QUIT") { break; }
+            if (action == "HELP_KEYBINDINGS") { ui.mark_resize(); }
+            continue;
+        }
+        const int dataLines = layout->panes[0].content.height;
         if (tree.navigate(action, dataLines, [&](const catalogue::tree::node& node) {
                 if (!filterstring.empty()) {
                     if (node.expanded) {

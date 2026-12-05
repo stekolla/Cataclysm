@@ -26,12 +26,10 @@ struct page {
     std::vector<section> sections = {};
     std::vector<action> actions = {};
     int frame_rows = 1;
-    int header_rows = 3;
-    int narrow_header_rows = 0;
     int header_panel_width = 0;
     int max_header_text_width = 0;
     std::function<void(const catacurses::window&)> draw_frame = {};
-    std::function<void()> on_resize = {};
+    std::function<int()> prepare_header = {};
     std::function<void()> draw_overlay = {};
     std::function<bool()> confirm_exit = {};
 };

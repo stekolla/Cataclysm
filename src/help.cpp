@@ -17,6 +17,7 @@
 #include "string_utils.h"
 #include "text_snippets.h"
 #include "translations.h"
+#include "ui/menu_style.h"
 #include "ui_manager.h"
 
 #include <algorithm>
@@ -137,17 +138,16 @@ std::string help::get_note_colors() {
 void help::display_help() {
     catacurses::window w_help_border;
     catacurses::window w_help;
+    const auto layout = menu_style::calculate_menu_layout(
+        {.width = FULL_SCREEN_WIDTH, .height = FULL_SCREEN_HEIGHT});
 
     ui_adaptor ui;
     const auto init_windows = [&](ui_adaptor& ui) {
-        w_help_border = catacurses::newwin(
-            FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH,
-            point(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
-                  TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0));
-        w_help = catacurses::newwin(
-            FULL_SCREEN_HEIGHT - 2, FULL_SCREEN_WIDTH - 2,
-            point(1 + (TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0),
-                  1 + (TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0)));
+        const point origin(
+            std::max(0, (TERMX - layout->width) / 2), std::max(0, (TERMY - layout->height) / 2));
+        w_help_border = catacurses::newwin(layout->height, layout->width, origin);
+        const auto& body = layout->panes[0].interior;
+        w_help = catacurses::newwin(body.height, body.width, origin + menu_style::origin(body));
         ui.position_from_window(w_help_border);
     };
     init_windows(ui);
@@ -162,7 +162,7 @@ void help::display_help() {
     std::string action;
 
     ui.on_redraw([&](const ui_adaptor&) {
-        draw_border(w_help_border, BORDER_COLOR, _(" HELP "), c_black_white);
+        menu_style::draw_frame(w_help_border, trim(_(" HELP ")), BORDER_COLOR, c_black_white);
         wnoutrefresh(w_help_border);
         draw_menu(w_help);
     });

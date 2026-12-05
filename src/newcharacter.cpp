@@ -1998,14 +1998,13 @@ auto review_character(
     });
     if (show_preview) {
         preview.init(&u);
-        sheet.header_rows = 7;
-        sheet.narrow_header_rows = 5;
         sheet.header_panel_width = 16;
         sheet.max_header_text_width = 55;
-        sheet.on_resize = [&] {
+        sheet.prepare_header = [&] {
             const auto orientation = character_preview_window::
                 Orientation{character_preview_window::TOP_LEFT, {59, 0, host.header_rows, 0}};
             preview.prepare(TERMX < 92 ? 3 : 4, 16, &orientation, 0, true);
+            return getmaxy(preview.w_preview);
         };
         sheet.draw_overlay = [&] { preview.display(); };
         sheet.actions.push_back(

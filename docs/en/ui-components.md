@@ -25,6 +25,12 @@ exercise the real controls and inspect screenshots at different canvas sizes. Es
 out of the current screen; the gallery remembers which demonstration you opened. Most
 demonstrations reopen with fresh values; Hierarchical catalogue restores its browsing state.
 
+**Shared menu layout** toggles one, two, or three panes with Left and Right, summary and
+headings with Up and Down, and tabs with Enter. Use `<` for full height, `>` for narrow width,
+and `/` to hide or show the wrapped footer. The third pane uses the real borderless item renderer.
+Use **Grouped settings with details** and **Read-only review** to check hosted components and
+unframed summary columns respectively.
+
 ### Compact-keyboard acceptance
 
 Use the existing demonstrations with a fresh harness profile on a conventional US layout. Don't
@@ -81,11 +87,45 @@ default text-scroll binding. Provide a local alternative if the menu has substan
 
 | Primitive                                        | Use                                                                                                                                           | Limits                                                                                                            |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| [Borders and titles](../../src/output.h)         | Frame a window with `draw_border`; place its title in the top border.                                                                         | Prefer neutral borders and minimal dividers.                                                                      |
+| [Menu geometry](../../src/ui/pane_layout.h)      | Calculate the frame, optional global regions, padding, panes, scrollbars, and footer.                                                         | The caller selects the responsive arrangement.                                                                    |
+| [Borders and titles](../../src/ui/menu_style.h)  | Draw the shared frame, centered title, dividers, and pane headings.                                                                           | Do not draw another outer border when hosted.                                                                     |
 | [Tabs and aligned text](../../src/output.h)      | Mark actual peer panels with tab helpers; use text alignment and trimming helpers for columns.                                                | Tabs are not a replacement for ordinary vertical navigation.                                                      |
 | [Scrollbar and wrapped text](../../src/output.h) | Show overflow and current position with `scrollbar`; use `foldstring` and text-width helpers for translated copy.                             | A scrollbar does not own scroll position. Bound the text by its region.                                           |
 | [Status and progress popups](../../src/popup.h)  | Use `static_popup` for short status messages and `throbber_popup` for indeterminate work.                                                     | Neither measures progress or replaces a confirmation dialog.                                                      |
 | [Action hints](../../src/ui/action_hints.h)      | Format an ordered list of relevant actions with active keyboard bindings. Use the wrapped line count for layout and draw in a dedicated area. | Presentation only; the screen registers and handles actions. Budget space for longer translations and rebindings. |
+
+### Framed menus
+
+Gameplay screens own content and interactions. Shared presentation primitives own screen
+geometry, titles, borders, dividers, padding, and footer placement. Do not reconstruct geometry
+or draw the same frame cells again in individual screens.
+
+1. Measure wrapped hints with `format_action_hints` and `menu_text_width`. Reserve the maximum
+   across normal focus states so changing the selected entry does not move the footer.
+2. Pass the available dimensions and pane weights to `calculate_menu_layout`. One pane is the
+   default; specify a minimum drawable width and whether to reserve a scrollbar per pane. Set
+   unused tabs, summary, lower content, and footer to zero rows. Enable `pane_headings` to put
+   labels in the panes' top border. The labels share the divider below the tabs or summary, if
+   present; otherwise a divider separates them from the outer title. Set `max_content_rows`
+   for a compact standalone window. If the layout does not fit, try a smaller arrangement (for
+   example, Crafting omits Result) or show the shared insufficient-space message.
+3. Draw with `menu_style::draw_menu`, then overlay labels with `draw_heading` and draw tabs with
+   `draw_menu_tabs` as needed. Use the returned regions for list viewports, `text_viewport`, and
+   the footer. Coordinates are window-local;
+   widths and heights are exclusive extents. `pane_layout::left` and `right` are boundary cells,
+   not text columns. Use `pane_dividers = false` for unframed columns.
+4. In a hosted component, let the parent draw the outer frame and global navigation. Set `top`
+   to the first available row and `pane_width` to leave space for a side preview. Draw only the
+   internal structure and regions the host delegated; reserve no second global footer. A
+   specialized renderer that needs a subwindow should use the calculated pane `interior` if it
+   already applies padding and draws a scrollbar, or `content` if it does not. Refresh the parent
+   first, then draw the embedded window without its own frame.
+
+See [Construction](../../src/construction.cpp) for a two-pane screen and
+[Crafting](../../src/crafting_gui.cpp) for an embedded renderer and two-pane fallback. Keep custom
+rendering limited to content or interfaces where ordinary menu structure does not fit, such as
+map overlays and independently focused trade panes. Record deviations in the
+[presentation audit](ui-navigation-inventory.md#framed-menu-presentation-audit).
 
 ### Shared visual conventions
 
