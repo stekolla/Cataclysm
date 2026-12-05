@@ -43,6 +43,30 @@
   },
   {
     "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "FACTION MANAGER",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "FACTION MANAGER",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "FACTION MANAGER",
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "FACTION MANAGER",
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "TEXT_SCROLL_DOWN",
     "name": "Scroll text down",
     "bindings": [ { "input_method": "keyboard", "key": "]" } ]

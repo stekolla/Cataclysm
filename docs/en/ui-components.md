@@ -129,6 +129,11 @@ marks the tracked mission independently of the highlight. Enter tracks the selec
 mission and closes the list. Browsing, changing tabs, and leaving with Escape do not change
 tracking.
 
+The [faction information interface](../../src/faction.cpp) uses four tabs for followers,
+known factions, discovered lore, and recorded creatures. Its follower commands check
+contact and mission state before acting, then refresh the entries without closing the list.
+The other tabs are browse-only.
+
 For a settings list, add typed rows with accessors to the caller's draft, then select the
 appropriate initial row. Associate child rows with a category row ID; they are hidden and
 cannot be activated while collapsed. Use `enabled` to gate edits, and

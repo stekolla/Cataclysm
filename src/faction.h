@@ -94,7 +94,6 @@ public:
 
     void deserialize(JsonIn& jsin);
     void serialize(JsonOut& json) const;
-    void faction_display(const catacurses::window& fac_w, int width) const;
 
     std::string describe() const;
     std::vector<std::string> epilogue() const;

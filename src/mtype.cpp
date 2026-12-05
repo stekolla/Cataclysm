@@ -202,13 +202,7 @@ void mtype::add_goal(const std::string& goal_id) {
 
 const behavior::node_t* mtype::get_goals() const { return &goals; }
 
-void mtype::faction_display(catacurses::window& w, const point& top_left, const int width) const {
-    int y = 0;
-    // Name & symbol
-    trim_and_print(w, top_left + point(2, y), width, c_white,
-                   string_format("%s  %s", colorize(sym, color), nname()));
-    y++;
-    // Difficulty
+auto mtype::faction_details() const -> std::string {
     std::string diff_str;
     if (difficulty < 3) {
         diff_str = _("<color_light_gray>Minimal threat.</color>");
@@ -223,74 +217,44 @@ void mtype::faction_display(catacurses::window& w, const point& top_left, const 
     } else {
         diff_str = _("<color_red>Fatally dangerous!</color>");
     }
-    trim_and_print(w, top_left + point(0, ++y), width, c_light_gray,
-                   string_format("%s: %s", colorize(_("Difficulty"), c_white), diff_str));
-    // Origin
-    std::vector<std::string> origin_list = foldstring(
-        string_format(
-            "%s: %s", colorize(_("Origin"), c_white),
-            enumerate_as_string(
-                src.begin(), src.end(),
-                [](const std::pair<mtype_id, mod_id>& source) {
-                    return string_format("'%s'", source.second->name());
-                },
-                enumeration_conjunction::arrow)),
-        width);
-    for (const std::string& org : origin_list) {
-        trim_and_print(w, top_left + point(0, ++y), width, c_light_gray, org);
-    }
-    // Size
-    const std::map<creature_size, std::string> size_map =
+    std::string details;
+    const auto add_field = [&](const std::string& label, const std::string& value) {
+        details += string_format("%s: %s\n", colorize(label, c_white), value);
+    };
+    add_field(_("Difficulty"), diff_str);
+    add_field(
+        _("Origin"),
+        enumerate_as_string(
+            src.begin(), src.end(),
+            [](const std::pair<mtype_id, mod_id>& source) {
+                return string_format("'%s'", source.second->name());
+            },
+            enumeration_conjunction::arrow));
+    static const std::map<creature_size, std::string> size_map =
         {{creature_size::tiny, translate_marker("Tiny")},
          {creature_size::small, translate_marker("Small")},
          {creature_size::medium, translate_marker("Medium")},
          {creature_size::large, translate_marker("Large")},
          {creature_size::huge, translate_marker("Huge")}};
-    auto size_iter = size_map.find(size);
-    trim_and_print(
-        w, top_left + point(0, ++y), width, c_light_gray,
-        string_format("%s: %s", colorize(_("Size"), c_white),
-                      size_iter == size_map.end() ? _("Unknown") : _(size_iter->second)));
-    // Species
-    std::vector<std::string> species_list = foldstring(
-        string_format(
-            "%s: %s", colorize(_("Species"), c_white),
-            enumerate_as_string(species_descriptions(),
-                                [](const std::string& sp) { return colorize(sp, c_yellow); })),
-        width);
-    for (const std::string& sp : species_list) {
-        trim_and_print(w, top_left + point(0, ++y), width, c_light_gray, sp);
-    }
-    // Senses
+    const auto size_iter = size_map.find(size);
+    add_field(_("Size"), size_iter == size_map.end() ? _("Unknown") : _(size_iter->second));
+    add_field(_("Species"), enumerate_as_string(species_descriptions(), [](const std::string& sp) {
+                  return colorize(sp, c_yellow);
+              }));
     std::vector<std::string> senses_str;
     if (has_flag(MF_HEARS)) { senses_str.emplace_back(colorize(_("hearing"), c_yellow)); }
     if (has_flag(MF_SEES)) { senses_str.emplace_back(colorize(_("sight"), c_yellow)); }
     if (has_flag(MF_SMELLS)) { senses_str.emplace_back(colorize(_("smell"), c_yellow)); }
-    trim_and_print(
-        w, top_left + point(0, ++y), width, c_light_gray,
-        string_format("%s: %s", colorize(_("Senses"), c_white), enumerate_as_string(senses_str)));
-    // Abilities
-    if (has_flag(MF_SWIMS)) {
-        trim_and_print(w, top_left + point(0, ++y), width, c_white, _("It can swim."));
-    }
-    if (has_flag(MF_FLIES)) {
-        trim_and_print(w, top_left + point(0, ++y), width, c_white, _("It can fly."));
-    }
-    if (has_flag(MF_DIGS)) {
-        trim_and_print(w, top_left + point(0, ++y), width, c_white, _("It can burrow underground."));
-    }
-    if (has_flag(MF_CLIMBS)) {
-        trim_and_print(w, top_left + point(0, ++y), width, c_white, _("It can climb."));
-    }
-    if (has_flag(MF_GRABS)) {
-        trim_and_print(w, top_left + point(0, ++y), width, c_white, _("It can grab."));
-    }
-    if (has_flag(MF_VENOM)) {
-        trim_and_print(w, top_left + point(0, ++y), width, c_white, _("It can inflict poison."));
-    }
-    if (has_flag(MF_PARALYZE)) {
-        trim_and_print(w, top_left + point(0, ++y), width, c_white, _("It can inflict paralysis."));
-    }
-    // Description
-    fold_and_print(w, top_left + point(0, y + 2), width, c_light_gray, get_description());
+    add_field(_("Senses"), enumerate_as_string(senses_str));
+    const auto add_ability = [&](m_flag flag, const translation& text) {
+        if (has_flag(flag)) { details += text.translated() + "\n"; }
+    };
+    add_ability(MF_SWIMS, to_translation("It can swim."));
+    add_ability(MF_FLIES, to_translation("It can fly."));
+    add_ability(MF_DIGS, to_translation("It can burrow underground."));
+    add_ability(MF_CLIMBS, to_translation("It can climb."));
+    add_ability(MF_GRABS, to_translation("It can grab."));
+    add_ability(MF_VENOM, to_translation("It can inflict poison."));
+    add_ability(MF_PARALYZE, to_translation("It can inflict paralysis."));
+    return details + "\n" + get_description();
 }

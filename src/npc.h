@@ -724,7 +724,6 @@ public:
     nc_color basic_symbol_color() const override;
     int print_info(const catacurses::window& w, int line, int vLines, int column) const override;
     std::string opinion_text() const;
-    int faction_display(const catacurses::window& fac_w, int width) const;
 
     // Interaction with the player
     void form_opinion(const Character& u);

@@ -380,7 +380,7 @@ public:
     // Will stop fleeing if at max hp, and regen anger and morale.
     bool regen_morale = false;
 
-    void faction_display(catacurses::window& w, const point& top_left, const int width) const;
+    auto faction_details() const -> std::string;
 
     // mountable ratio for rider weight vs. mount weight, default 0.3
     float mountable_weight_ratio = 0.3;

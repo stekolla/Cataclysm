@@ -3,29 +3,25 @@
 #include "avatar.h"
 #include "bionics.h"
 #include "character.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "game.h"
 #include "game_constants.h"
-#include "input.h"
 #include "item.h"
 #include "json.h"
 #include "line.h"
 #include "mtype.h"
 #include "npc.h"
 #include "output.h"
-#include "overmap/overmapbuffer.h"
-#include "overmap/overmapbuffer_registry.h"
 #include "pimpl.h"
-#include "player.h"
 #include "point.h"
 #include "skill.h"
 #include "string_formatter.h"
 #include "text_snippets.h"
 #include "translations.h"
 #include "type_id.h"
-#include "ui_manager.h"
+#include "ui/detail_list.h"
 
+#include <algorithm>
 #include <bitset>
 #include <cstdlib>
 #include <limits>
@@ -341,416 +337,258 @@ template <> bool string_id<faction>::is_valid() const {
     return ::get_faction_manager().get(*this, false) != nullptr;
 }
 
-void faction::faction_display(const catacurses::window& fac_w, const int width) const {
-    int y = 2;
-    mvwprintz(fac_w, point(width, ++y), c_light_gray, _("Attitude to you:           %s"),
-              fac_ranking_text(likes_u));
-    mvwprintz(fac_w, point(width, ++y), c_light_gray, _("Faction strength:       %s"), power);
-    fold_and_print(fac_w, point(width, ++y), getmaxx(fac_w) - width - 2, c_light_gray, _(desc));
-}
+namespace {
+enum faction_tab : int { followers_tab, factions_tab, lore_tab, creatures_tab };
 
-int npc::faction_display(const catacurses::window& fac_w, const int width) const {
-    int retval = 0;
-    int y = 2;
-    const nc_color col = c_white;
-    Character& player_character = get_player_character();
-    const tripoint_abs_omt player_abspos = player_character.abs_omt_pos();
+enum class follower_contact {
+    local,
+    radio,
+    out_of_range,
+    player_needs_radio,
+    npc_needs_radio,
+    both_need_radios
+};
 
-    // get NPC followers, status, direction, location, needs, weapon, etc.
-    mvwprintz(fac_w, point(width, ++y), c_light_gray, _("Press enter to talk to this follower"));
-    mvwprintz(fac_w, point(width, ++y), c_light_gray, _("Press s to swap to this follower"));
-    std::string can_see;
-    nc_color see_color;
-
-    static const flag_id json_flag_TWO_WAY_RADIO("TWO_WAY_RADIO");
-    bool u_has_radio =
-        ::get_avatar().has_item_with_flag(json_flag_TWO_WAY_RADIO, true)
-        || ::get_avatar().has_enchantment_flag(enchantment_flag_id("RADIO"));
-    bool guy_has_radio =
-        has_item_with_flag(json_flag_TWO_WAY_RADIO, true)
-        || has_enchantment_flag(enchantment_flag_id("RADIO"));
-    // is the NPC even in the same area as the player?
-    if (rl_dist(player_abspos, abs_omt_pos()) > 3
-        || (rl_dist(::get_avatar().bub_pos(), bub_pos()) > SEEX * 2
-            || !::get_avatar().sees(bub_pos()))) {
-        if (u_has_radio && guy_has_radio) {
-            // TODO: better range calculation than just elevation.
-            int max_range = 200;
-            max_range *= (1 + (::get_avatar().bub_pos().z() * 0.1));
-            max_range *= (1 + (bub_pos().z() * 0.1));
-            if (((::get_avatar().bub_pos().z() >= 0 && bub_pos().z() >= 0)
-                 || (::get_avatar().bub_pos().z() == bub_pos().z()))
-                && square_dist(::get_avatar().abs_sm_pos(), abs_sm_pos()) <= max_range) {
-                retval = 2;
-                can_see = _("Within radio range");
-                see_color = c_light_green;
-            } else {
-                can_see = _("Not within radio range");
-                see_color = c_light_red;
-            }
-        } else if (guy_has_radio && !u_has_radio) {
-            can_see = _("You do not have a radio");
-            see_color = c_light_red;
-        } else if (!guy_has_radio && u_has_radio) {
-            can_see = _("Follower does not have a radio");
-            see_color = c_light_red;
-        } else {
-            can_see = _("Both you and follower need a radio");
-            see_color = c_light_red;
-        }
-    } else {
-        retval = 1;
-        can_see = _("Within interaction range");
-        see_color = c_light_green;
+auto contact_with(const avatar& player, const npc& follower) -> follower_contact {
+    if (rl_dist(player.abs_omt_pos(), follower.abs_omt_pos()) <= 3
+        && rl_dist(player.bub_pos(), follower.bub_pos()) <= SEEX * 2
+        && player.sees(follower.bub_pos())) {
+        return follower_contact::local;
     }
-    mvwprintz(fac_w, point(width, ++y), see_color, "%s", can_see);
-    nc_color status_col = col;
-    std::string current_status = _("Status: ");
-    if (current_target() != nullptr) {
-        current_status += _("In Combat!");
-        status_col = c_light_red;
-    } else if (in_sleep_state()) {
-        current_status += _("Sleeping");
-    } else if (is_following()) {
-        current_status += _("Following");
-    } else if (is_leader()) {
-        current_status += _("Leading");
-    } else if (is_patrolling()) {
-        current_status += _("Patrolling");
-    } else if (is_guarding()) {
-        current_status += _("Guarding");
-    }
-    mvwprintz(fac_w, point(width, ++y), status_col, current_status);
-
-    const std::pair<std::string, nc_color> condition = hp_description();
-    mvwprintz(fac_w, point(width, ++y), condition.second, _("Condition: ") + condition.first);
-    const std::pair<std::string, nc_color> hunger_pair = get_hunger_description();
-    const std::pair<std::string, nc_color> thirst_pair = get_thirst_description();
-    const std::pair<std::string, nc_color> fatigue_pair = get_fatigue_description();
-    const std::string nominal = pgettext("needs", "Nominal");
-    mvwprintz(fac_w, point(width, ++y), hunger_pair.second,
-              _("Hunger: ") + (hunger_pair.first.empty() ? nominal : hunger_pair.first));
-    mvwprintz(fac_w, point(width, ++y), thirst_pair.second,
-              _("Thirst: ") + (thirst_pair.first.empty() ? nominal : thirst_pair.first));
-    mvwprintz(fac_w, point(width, ++y), fatigue_pair.second,
-              _("Fatigue: ") + (fatigue_pair.first.empty() ? nominal : fatigue_pair.first));
-    int lines = fold_and_print(
-        fac_w, point(width, ++y), getmaxx(fac_w) - width - 2, c_white,
-        _("Wielding: ") + primary_weapon().tname());
-    y += lines;
-
-    const auto skillslist = Skill::get_skills_sorted_by([&](const Skill& a, const Skill& b) {
-        const int level_a = get_skill_level(a.ident());
-        const int level_b = get_skill_level(b.ident());
-        return localized_compare(
-            std::make_pair(-level_a, a.name()), std::make_pair(-level_b, b.name()));
-    });
-    size_t count = 0;
-    std::vector<std::string> skill_strs;
-    for (size_t i = 0; i < skillslist.size() && count < 3; i++) {
-        if (!skillslist[i]->is_combat_skill()) {
-            std::string skill_str = string_format(
-                "%s: %d", skillslist[i]->name(), get_skill_level(skillslist[i]->ident()));
-            skill_strs.push_back(skill_str);
-            count += 1;
-        }
-    }
-    std::string best_three_noncombat = _("Best other skills: ");
-    std::string best_skill_text = string_format(
-        _("Best combat skill: %s: %d"), best_skill().obj().name(), best_skill_level());
-    mvwprintz(fac_w, point(width, ++y), col, best_skill_text);
-    mvwprintz(fac_w, point(width, ++y), col, best_three_noncombat + skill_strs[0]);
-    mvwprintz(fac_w, point(width + 20, ++y), col, skill_strs[1]);
-    mvwprintz(fac_w, point(width + 20, ++y), col, skill_strs[2]);
-    return retval;
-}
-
-void faction_manager::display() const {
-    catacurses::window w_missions;
-    int entries_per_page = 0;
-
-    ui_adaptor ui;
-    ui.on_screen_resize([&](ui_adaptor& ui) {
-        const point
-            term(TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0,
-                 TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0);
-
-        w_missions =
-            catacurses::newwin(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH, point(term.y, term.x));
-
-        entries_per_page = FULL_SCREEN_HEIGHT - 4;
-
-        ui.position_from_window(w_missions);
-    });
-    ui.mark_resize();
-
-    enum class tab_mode : int {
-        TAB_FOLLOWERS = 0,
-        TAB_OTHERFACTIONS,
-        TAB_LORE,
-        TAB_CREATURES,
-        NUM_TABS,
-        FIRST_TAB = 0,
-        LAST_TAB = NUM_TABS - 1
+    static const flag_id two_way_radio("TWO_WAY_RADIO");
+    static const enchantment_flag_id radio("RADIO");
+    const auto has_radio = [&](const Character& who) {
+        return who.has_item_with_flag(two_way_radio, true) || who.has_enchantment_flag(radio);
     };
-    g->validate_npc_followers();
-    tab_mode tab = tab_mode::FIRST_TAB;
-    size_t selection = 0;
-    input_context ctxt("FACTION MANAGER");
-    ctxt.register_cardinal();
-    ctxt.register_updown();
-    ctxt.register_action("ANY_INPUT");
-    ctxt.register_action("NEXT_TAB");
-    ctxt.register_action("PREV_TAB");
-    ctxt.register_action("SWAPTONPC");
-    ctxt.register_action("CONFIRM");
-    ctxt.register_action("QUIT");
-    ctxt.register_action("HELP_KEYBINDINGS");
+    const bool player_has_radio = has_radio(player);
+    const bool follower_has_radio = has_radio(follower);
+    if (!player_has_radio && !follower_has_radio) { return follower_contact::both_need_radios; }
+    if (!player_has_radio) { return follower_contact::player_needs_radio; }
+    if (!follower_has_radio) { return follower_contact::npc_needs_radio; }
 
-    std::vector<npc*> followers;
-    std::vector<const faction*> valfac; // Factions that we know of.
-    npc* guy = nullptr;
-    const faction* cur_fac = nullptr;
-    bool interactable = false;
-    bool radio_interactable = false;
-    size_t active_vec_size = 0;
-
-    std::vector<std::pair<snippet_id, std::string>> lore; // Lore we have seen
-    std::pair<snippet_id, std::string>* snippet = nullptr;
-
-    std::vector<mtype_id> creatures; // Creatures we've recorded
-    mtype_id cur_creature = mtype_id::NULL_ID();
-
-    ui.on_redraw([&](const ui_adaptor&) {
-        werase(w_missions);
-
-        for (int i = 3; i < FULL_SCREEN_HEIGHT - 1; i++) {
-            mvwputch(w_missions, point(30, i), BORDER_COLOR, LINE_XOXO);
-        }
-
-        const std::vector<std::pair<tab_mode, std::string>> tabs = {
-            {tab_mode::TAB_FOLLOWERS, _("YOUR FOLLOWERS")},
-            {tab_mode::TAB_OTHERFACTIONS, _("OTHER FACTIONS")},
-            {tab_mode::TAB_LORE, _("LORE")},
-            {tab_mode::TAB_CREATURES, _("CREATURES")},
-        };
-        draw_tabs(w_missions, tabs, tab);
-        draw_border_below_tabs(w_missions);
-
-        mvwputch(w_missions, point(30, 2), BORDER_COLOR,
-                 tab == tab_mode::TAB_FOLLOWERS ? ' ' : LINE_OXXX);                       // ^|^
-        mvwputch(w_missions, point(30, FULL_SCREEN_HEIGHT - 1), BORDER_COLOR, LINE_XXOX); // _|_
-        const nc_color col = c_white;
-
-        // entries_per_page * page number
-        const size_t top_of_page = entries_per_page * (selection / entries_per_page);
-
-        switch (tab) {
-            case tab_mode::TAB_FOLLOWERS: {
-                const std::string no_ally = _("You have no followers");
-                if (!followers.empty()) {
-                    draw_scrollbar(
-                        w_missions, selection, entries_per_page, active_vec_size, point(0, 3));
-                    for (size_t i = top_of_page; i < active_vec_size; i++) {
-                        const int y = i - top_of_page + 3;
-                        trim_and_print(
-                            w_missions, point(1, y), 28, selection == i ? hilite(col) : col,
-                            followers[i]->disp_name());
-                    }
-                    if (guy) {
-                        int retval = guy->faction_display(w_missions, 31);
-                        if (retval == 2) {
-                            radio_interactable = true;
-                        } else if (retval == 1) {
-                            interactable = true;
-                        }
-                    } else {
-                        mvwprintz(w_missions, point(31, 4), c_light_red, no_ally);
-                    }
-                    break;
-                } else {
-                    mvwprintz(w_missions, point(31, 4), c_light_red, no_ally);
-                }
-            } break;
-            case tab_mode::TAB_OTHERFACTIONS: {
-                const std::string no_fac = _("You don't know of any factions.");
-                if (active_vec_size > 0) {
-                    draw_scrollbar(
-                        w_missions, selection, entries_per_page, active_vec_size, point(0, 3));
-                    for (size_t i = top_of_page; i < active_vec_size; i++) {
-                        const int y = i - top_of_page + 3;
-                        trim_and_print(w_missions, point(1, y), 28,
-                                       selection == i ? hilite(col) : col, _(valfac[i]->name));
-                    }
-                    if (cur_fac) {
-                        cur_fac->faction_display(w_missions, 31);
-                    } else {
-                        mvwprintz(w_missions, point(31, 4), c_light_red, no_fac);
-                    }
-                    break;
-                } else {
-                    mvwprintz(w_missions, point(31, 4), c_light_red, no_fac);
-                }
-            } break;
-            case tab_mode::TAB_LORE: {
-                const std::string no_lore = _("You haven't learned anything about the world.");
-                if (active_vec_size > 0) {
-                    draw_scrollbar(
-                        w_missions, selection, entries_per_page, active_vec_size, point(0, 3));
-                    for (size_t i = top_of_page;
-                         i < active_vec_size && i < top_of_page + entries_per_page; i++) {
-                        const int y = i - top_of_page + 3;
-                        trim_and_print(w_missions, point(1, y), 28,
-                                       selection == i ? hilite(col) : col, _(lore[i].second));
-                    }
-                    if (snippet != nullptr) {
-                        int y = 2;
-                        fold_and_print(
-                            w_missions, point(31, ++y), getmaxx(w_missions) - 31 - 2, c_light_gray,
-                            SNIPPET.get_snippet_by_id(snippet->first).value().translated());
-                    } else {
-                        mvwprintz(w_missions, point(31, 4), c_light_red, no_lore);
-                    }
-                    break;
-                } else {
-                    mvwprintz(w_missions, point(31, 4), c_light_red, no_lore);
-                }
-            } break;
-            case tab_mode::TAB_CREATURES: {
-                const std::string no_creatures = _(
-                    "You haven't recorded sightings of any creatures.  Taking photos can be a good way to keep track of them.");
-                const int w = getmaxx(w_missions) - 31 - 2;
-                if (active_vec_size > 0) {
-                    draw_scrollbar(
-                        w_missions, selection, entries_per_page, active_vec_size, point(0, 3));
-                    for (size_t i = top_of_page;
-                         i < active_vec_size && i < top_of_page + entries_per_page; i++) {
-                        const int y = i - top_of_page + 3;
-                        trim_and_print(
-                            w_missions, point(1, y), 28, selection == i ? hilite(col) : col,
-                            string_format(
-                                "%s  %s",
-                                colorize(creatures[i]->sym,
-                                         selection == i ? hilite(creatures[i]->color)
-                                                        : creatures[i]->color),
-                                creatures[i]->nname()));
-                    }
-                    if (!cur_creature.is_null()) {
-                        cur_creature->faction_display(w_missions, point(31, 3), w);
-                    } else {
-                        fold_and_print(w_missions, point(31, 4), w, c_light_red, no_creatures);
-                    }
-                    break;
-                } else {
-                    fold_and_print(w_missions, point(31, 4), w, c_light_red, no_creatures);
-                }
-            }
-            default:
-                break;
-        }
-        wnoutrefresh(w_missions);
-    });
-
-    for (const auto& elem : get_avatar().get_snippets()) {
-        std::optional<translation> name = SNIPPET.get_name_by_id(elem);
-        if (name && !name->empty()) {
-            lore.push_back(std::pair<snippet_id, std::string>(elem, name->translated()));
-        } else {
-            lore.push_back(std::pair<snippet_id, std::string>(elem, elem.str()));
-        }
+    // Keep the existing elevation-based range and integer rounding for each endpoint.
+    const int player_z = player.bub_pos().z();
+    const int follower_z = follower.bub_pos().z();
+    int max_range = 200;
+    max_range *= 1 + player_z * 0.1;
+    max_range *= 1 + follower_z * 0.1;
+    if (((player_z >= 0 && follower_z >= 0) || player_z == follower_z)
+        && square_dist(player.abs_sm_pos(), follower.abs_sm_pos()) <= max_range) {
+        return follower_contact::radio;
     }
+    return follower_contact::out_of_range;
+}
 
-    auto compare_second =
-        [](const std::pair<snippet_id, std::string>& a,
-           const std::pair<snippet_id, std::string>& b) {
-            return localized_compare(a.second, b.second);
-        };
-    std::sort(lore.begin(), lore.end(), compare_second);
+auto can_talk(follower_contact contact) -> bool {
+    return contact == follower_contact::local || contact == follower_contact::radio;
+}
 
-    creatures
-        .assign(get_avatar().get_known_monsters().begin(), get_avatar().get_known_monsters().end());
+auto contact_text(follower_contact contact) -> std::string {
+    switch (contact) {
+        case follower_contact::local:
+            return _("Within interaction range");
+        case follower_contact::radio:
+            return _("Within radio range");
+        case follower_contact::out_of_range:
+            return _("Not within radio range");
+        case follower_contact::player_needs_radio:
+            return _("You do not have a radio");
+        case follower_contact::npc_needs_radio:
+            return _("Follower does not have a radio");
+        case follower_contact::both_need_radios:
+            return _("Both you and follower need a radio");
+    }
+    debugmsg("Invalid follower contact: %d", static_cast<int>(contact));
+    return _("Contact unavailable");
+}
 
-    std::sort(creatures.begin(), creatures.end(), [](const mtype_id& a, const mtype_id& b) {
+auto follower_details(const npc& follower, follower_contact contact) -> std::string {
+    std::string details =
+        colorize(_("Status"), c_white) + "\n"
+        + colorize(contact_text(contact), can_talk(contact) ? c_light_green : c_light_red);
+    std::string status;
+    if (follower.current_target() != nullptr) {
+        status = colorize(_("In Combat!"), c_light_red);
+    } else if (follower.in_sleep_state()) {
+        status = _("Sleeping");
+    } else if (follower.is_following()) {
+        status = _("Following");
+    } else if (follower.is_leader()) {
+        status = _("Leading");
+    } else if (follower.is_patrolling()) {
+        status = _("Patrolling");
+    } else if (follower.is_guarding()) {
+        status = _("Guarding");
+    }
+    if (!status.empty()) { details += "\n" + string_format(_("Status: %s"), status); }
+    if (follower.has_companion_mission()) {
+        details += '\n';
+        details += _("On a companion mission");
+    }
+    const auto [condition, condition_color] = follower.hp_description();
+    details += "\n" + string_format(_("Condition: %s"), colorize(condition, condition_color));
+
+    const auto need = [](const std::pair<std::string, nc_color>& value) {
+        return colorize(
+            value.first.empty() ? pgettext("needs", "Nominal") : value.first, value.second);
+    };
+    details += "\n\n" + colorize(_("Needs"), c_white);
+    details += "\n" + string_format(_("Hunger: %s"), need(follower.get_hunger_description()));
+    details += "\n" + string_format(_("Thirst: %s"), need(follower.get_thirst_description()));
+    details += "\n" + string_format(_("Fatigue: %s"), need(follower.get_fatigue_description()));
+    details += "\n\n" + colorize(_("Equipment"), c_white);
+    details += "\n" + string_format(_("Wielding: %s"), follower.primary_weapon().tname());
+    details += "\n\n" + colorize(_("Skills"), c_white);
+    details +=
+        "\n"
+        + string_format(_("Best combat skill: %s: %d"), follower.best_skill().obj().name(),
+                        follower.best_skill_level());
+    const auto skills = Skill::get_skills_sorted_by([&](const Skill& a, const Skill& b) {
+        return localized_compare(
+            std::pair(-follower.get_skill_level(a.ident()), a.name()),
+            std::pair(-follower.get_skill_level(b.ident()), b.name()));
+    });
+    details += '\n';
+    details += _("Best other skills:");
+    int count = 0;
+    for (const auto* skill : skills) {
+        if (skill->is_combat_skill()) { continue; }
+        details += "\n  "
+                 + string_format("%s: %d", skill->name(), follower.get_skill_level(skill->ident()));
+        if (++count == 3) { break; }
+    }
+    return details;
+}
+
+auto follower_entries() -> std::vector<detail_list::entry> {
+    std::vector<detail_list::entry> entries;
+    for (const auto id : g->get_follower_list()) {
+        const auto* follower = g->find_npc(id);
+        if (!follower) { continue; }
+        const auto name = follower->disp_name();
+        const auto contact = contact_with(get_avatar(), *follower);
+        entries.push_back(
+            {id.get_value(), name, name, follower_details(*follower, contact),
+             !can_talk(contact) && !follower->has_companion_mission()});
+    }
+    return entries;
+}
+
+auto faction_entries(const std::map<faction_id, faction>& factions, std::map<faction_id, int>& ids)
+    -> std::vector<detail_list::entry> {
+    std::vector<detail_list::entry> entries;
+    for (const auto& [key, fac] : factions) {
+        if (!fac.known_by_u || key == faction_id("your_followers")) { continue; }
+        const int entry_id = ids.try_emplace(key, ids.size()).first->second;
+        const auto name = _(fac.name);
+        entries.push_back(
+            {entry_id, name, name,
+             string_format(_("Attitude to you: %s"), fac_ranking_text(fac.likes_u)) + "\n"
+                 + string_format(_("Faction strength: %d"), fac.power) + "\n\n" + fac.describe()});
+    }
+    return entries;
+}
+
+auto lore_entries(std::map<snippet_id, int>& ids) -> std::vector<detail_list::entry> {
+    std::vector<detail_list::entry> entries;
+    for (const auto& snippet : get_avatar().get_snippets()) {
+        const auto text = SNIPPET.get_snippet_by_id(snippet);
+        if (!text) {
+            debugmsg("Discovered lore snippet does not exist: %s", snippet.str());
+            continue;
+        }
+        const auto title = SNIPPET.get_name_by_id(snippet);
+        const auto name = title && !title->empty() ? title->translated() : snippet.str();
+        const int entry_id = ids.try_emplace(snippet, ids.size()).first->second;
+        entries.push_back({entry_id, name, name, text->translated()});
+    }
+    std::ranges::stable_sort(entries, [](const auto& a, const auto& b) {
+        return localized_compare(a.label, b.label);
+    });
+    return entries;
+}
+
+auto creature_entries(std::map<mtype_id, int>& ids) -> std::vector<detail_list::entry> {
+    const auto& known = get_avatar().get_known_monsters();
+    std::vector<mtype_id> creatures(known.begin(), known.end());
+    std::ranges::stable_sort(creatures, [](const auto& a, const auto& b) {
         return localized_compare(a->nname(), b->nname());
     });
-
-
-    while (true) {
-        // create a list of NPCs, visible and the ones on overmapbuffer
-        followers.clear();
-        for (auto& elem : g->get_follower_list()) {
-            shared_ptr_fast<npc> npc_to_get = nullptr;
-            for_each_overmapbuffer([&](const dimension_id&, overmapbuffer& omb) {
-                if (!npc_to_get) { npc_to_get = omb.find_npc(elem); }
-            });
-            if (!npc_to_get) { continue; }
-            npc* npc_to_add = npc_to_get.get();
-            followers.push_back(npc_to_add);
-        }
-        valfac.clear();
-        for (const auto& elem : ::get_faction_manager().all()) {
-            if (elem.second.known_by_u && elem.second.id != faction_id("your_followers")) {
-                valfac.push_back(&elem.second);
-            }
-        }
-        guy = nullptr;
-        cur_fac = nullptr;
-        interactable = false;
-        snippet = nullptr;
-        radio_interactable = false;
-
-        if (tab < tab_mode::FIRST_TAB || tab >= tab_mode::NUM_TABS) {
-            debugmsg("The sanity check failed because tab=%d", static_cast<int>(tab));
-            tab = tab_mode::FIRST_TAB;
-        }
-        active_vec_size = 0;
-        if (tab == tab_mode::TAB_FOLLOWERS) {
-            if (selection < followers.size()) { guy = followers[selection]; }
-            active_vec_size = followers.size();
-        } else if (tab == tab_mode::TAB_OTHERFACTIONS) {
-            if (selection < valfac.size()) { cur_fac = valfac[selection]; }
-            active_vec_size = valfac.size();
-
-        } else if (tab == tab_mode::TAB_LORE) {
-            if (selection < lore.size()) { snippet = &lore[selection]; }
-            active_vec_size = lore.size();
-        } else if (tab == tab_mode::TAB_CREATURES) {
-            if (selection < creatures.size()) { cur_creature = creatures[selection]; }
-            active_vec_size = creatures.size();
-        }
-
-        ui_manager::redraw();
-        const std::string action = ctxt.handle_input();
-        if (action == "NEXT_TAB" || action == "RIGHT") {
-            tab = static_cast<tab_mode>(static_cast<int>(tab) + 1);
-            if (tab >= tab_mode::NUM_TABS) { tab = tab_mode::FIRST_TAB; }
-            selection = 0;
-        } else if (action == "PREV_TAB" || action == "LEFT") {
-            tab = static_cast<tab_mode>(static_cast<int>(tab) - 1);
-            if (tab < tab_mode::FIRST_TAB) { tab = tab_mode::LAST_TAB; }
-            selection = 0;
-        } else if (action == "DOWN") {
-            selection++;
-            if (selection >= active_vec_size) { selection = 0; }
-        } else if (action == "UP") {
-            if (selection == 0) {
-                selection = active_vec_size == 0 ? 0 : active_vec_size - 1;
-            } else {
-                selection--;
-            }
-        } else if (action == "CONFIRM" && guy) {
-            if (guy->has_companion_mission()) {
-                guy->reset_companion_mission();
-                popup(_("%s returns from their mission"), guy->disp_name());
-            } else {
-                if (tab == tab_mode::TAB_FOLLOWERS && guy && (interactable || radio_interactable)) {
-                    guy->talk_to_u(radio_interactable);
-                }
-            }
-        } else if (action == "QUIT") {
-            break;
-        } else if (action == "SWAPTONPC" && guy && interactable) {
-            get_avatar().control_npc(*guy);
-        }
+    std::vector<detail_list::entry> entries;
+    for (const auto& creature : creatures) {
+        const auto name =
+            string_format("%s  %s", colorize(creature->sym, creature->color), creature->nname());
+        const int entry_id = ids.try_emplace(creature, ids.size()).first->second;
+        entries.push_back({entry_id, name, name, creature->faction_details()});
     }
+    return entries;
+}
+} // namespace
+
+void faction_manager::display() const {
+    g->validate_npc_followers();
+    std::map<faction_id, int> faction_ids;
+    std::map<snippet_id, int> lore_ids;
+    std::map<mtype_id, int> creature_ids;
+    detail_list menu(
+        _("Faction information"), "FACTION MANAGER",
+        {{{followers_tab, _("Followers")}, _("You have no followers."), follower_entries()},
+         {{factions_tab, _("Factions")},
+          _("You don't know of any factions."),
+          faction_entries(all(), faction_ids)},
+         {{lore_tab, _("Lore")},
+          _("You haven't learned anything about the world."),
+          lore_entries(lore_ids)},
+         {{creatures_tab, _("Creatures")},
+          _("You haven't recorded sightings of any creatures.  Taking photos can be a good way to keep track of them."),
+          creature_entries(creature_ids)}},
+        {.directional_tabs = true});
+    const auto selected_follower = [&](std::optional<int> id) -> npc* {
+        if (menu.active_tab() != followers_tab || !id) { return nullptr; }
+        return g->find_npc(character_id(*id));
+    };
+    const auto refresh = [&] {
+        menu.set_entries(followers_tab, follower_entries());
+        menu.set_entries(factions_tab, faction_entries(all(), faction_ids));
+        menu.set_entries(lore_tab, lore_entries(lore_ids));
+        menu.set_entries(creatures_tab, creature_entries(creature_ids));
+    };
+    menu.add_action(
+        {"CONFIRM", to_translation("Talk or recall"),
+         [&](std::optional<int> id) {
+             if (auto* follower = selected_follower(id)) {
+                 if (follower->has_companion_mission()) {
+                     follower->reset_companion_mission();
+                     popup(_("%s returns from their mission"), follower->disp_name());
+                 } else if (const auto contact = contact_with(get_avatar(), *follower);
+                            can_talk(contact)) {
+                     follower->talk_to_u(contact == follower_contact::radio);
+                 }
+             }
+             refresh();
+             return false;
+         },
+         [&](std::optional<int> id) {
+             const auto* follower = selected_follower(id);
+             return follower
+                 && (follower->has_companion_mission()
+                     || can_talk(contact_with(get_avatar(), *follower)));
+         }});
+    menu.add_action(
+        {"SWAPTONPC", to_translation("Switch control"),
+         [&](std::optional<int> id) {
+             if (auto* follower = selected_follower(id);
+                 follower && follower->is_player_ally()
+                 && contact_with(get_avatar(), *follower) == follower_contact::local) {
+                 get_avatar().control_npc(*follower);
+             }
+             refresh();
+             return false;
+         },
+         [&](std::optional<int> id) {
+             const auto* follower = selected_follower(id);
+             return follower && follower->is_player_ally()
+                 && contact_with(get_avatar(), *follower) == follower_contact::local;
+         }});
+    menu.run();
 }
