@@ -115,8 +115,8 @@ auto game::list_missions() -> void {
             const auto name = miss->name();
             entries.push_back(
                 {miss->get_id(), tracked ? "* " + name : name,
-                 tracked ? string_format(_("%s (tracked)"), name) : name, std::move(details),
-                 can_track, tracked ? c_light_green : c_white});
+                 tracked ? string_format(_("%s (tracked)"), name) : name, std::move(details), false,
+                 tracked ? c_light_green : c_white});
         }
         return entries;
     };
@@ -132,7 +132,9 @@ auto game::list_missions() -> void {
           _("You haven't failed any missions."),
           entries_for(u.get_failed_missions(), false)}},
         {.directional_tabs = true});
-    menu.add_action({"CONFIRM", to_translation("Track"), [](std::optional<int>) { return true; }});
+    menu.add_action(
+        {"CONFIRM", to_translation("Track"), [](std::optional<int>) { return true; },
+         [&](std::optional<int> id) { return menu.active_tab() == active && id.has_value(); }});
     const auto result = menu.run();
     if (result.action == "CONFIRM" && result.entry_id) {
         const auto found = std::ranges::find(active_missions, *result.entry_id, &mission::get_id);

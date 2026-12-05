@@ -111,6 +111,14 @@ resize. Do not introduce a theme engine, decorative controls, or mouse-dependent
 
 Use a detail list for a two-panel browser. Up and Down move the selected row; `[` and `]` scroll
 the details without moving selection. Entries can be inspectable without supporting activation.
+Leave browse-only entries unmuted. Mark an entry `muted` only to indicate unavailability;
+this changes its row styling without affecting selection or action eligibility.
+Each action, including `CONFIRM`, has its own `available` predicate. Use the selected ID
+and, if needed, the active tab to decide whether it applies. A predicate can accept an
+empty selection for tab- or screen-wide actions; omitting the predicate makes the action
+available regardless of selection. An action can refresh entries with `set_entries` and
+return `false` to stay open, or return `true` to close with the action and selection
+that invoked it.
 With tabs, Tab and Shift+Tab switch categories, and the component restores each category's last
 selection by entry ID. Left and Right are optional tab shortcuts, not a requirement for other
 tabbed screens. Supply neutral empty-state text per category and show contextual actions only

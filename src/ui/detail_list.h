@@ -16,7 +16,7 @@ public:
         std::string label;
         std::string detail_title;
         std::string details;
-        bool enabled = true;
+        bool muted = false; // Presentation only; actions each determine their own availability.
         nc_color color = c_white;
     };
 
@@ -36,8 +36,9 @@ public:
     struct action {
         std::string id;
         translation label;
-        std::function<bool(std::optional<int>)> invoke; // Return true to close.
-        std::function<bool(std::optional<int>)> available = {};
+        std::function<bool(std::optional<int>)> invoke;         // Return true to close.
+        std::function<bool(std::optional<int>)> available = {}; // No predicate means always
+                                                                // available.
     };
 
     struct result {

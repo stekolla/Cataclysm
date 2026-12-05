@@ -72,42 +72,57 @@ TEST_CASE("detail list restores each tab by stable entry ID", "[unit][detail_lis
     CHECK(list.selected_id() == 1);
 }
 
-TEST_CASE(
-    "detail list dispatches available actions but does not activate on cancel",
-    "[unit][detail_list]") {
+TEST_CASE("detail list gates each action independently of row styling", "[unit][detail_list]") {
     detail_list list(
         "Samples", "TEST",
-        {{{0, "Entries"}, {}, {{1, "Enabled", {}, {}}, {2, "Unavailable", {}, {}, false}}},
+        {{{0, "Entries"},
+          {},
+          {{1, "Browse only", {}, {}}, {2, "Actionable", {}, {}}, {3, "Muted", {}, {}, true}}},
          {{1, "Empty"}, "No entries", {}}},
         {});
     std::vector<int> activated;
     list.add_action(
-        {"CONFIRM", {}, [&](std::optional<int> id) {
+        {"CONFIRM",
+         {},
+         [&](std::optional<int> id) {
              activated.push_back(id.value());
              return true;
-         }});
+         },
+         [](std::optional<int> id) { return id == 2; }});
     list.add_action(
         {"SAMPLE",
          {},
          [&](std::optional<int> id) {
              activated.push_back(id.value());
+             CHECK(list.set_entries(0, {{3, "Updated", {}, {}, true}, {2, "Actionable", {}, {}}}));
              return false;
          },
-         [](std::optional<int> id) { return id == 1; }});
+         [](std::optional<int> id) { return id == 3; }});
+    list.add_action(
+        {"EMPTY_TAB_ACTION",
+         {},
+         [](std::optional<int>) { return true; },
+         [&](std::optional<int> id) { return list.active_tab() == 1 && !id; }});
+    CHECK_FALSE(list.dispatch("CONFIRM"));
     CHECK_FALSE(list.dispatch("SAMPLE"));
-    CHECK(list.selected_id() == 1);
+    CHECK_FALSE(list.dispatch("EMPTY_TAB_ACTION"));
+    list.dispatch("DOWN");
     const auto result = list.dispatch("CONFIRM");
     REQUIRE(result);
-    CHECK(result->entry_id == 1);
+    CHECK(result->entry_id == 2);
     list.dispatch("DOWN");
-    CHECK(list.selected_id() == 2);
     CHECK_FALSE(list.dispatch("CONFIRM"));
     CHECK_FALSE(list.dispatch("SAMPLE"));
+    CHECK(list.selected_id() == 3);
     list.dispatch("NEXT_TAB");
     CHECK_FALSE(list.dispatch("CONFIRM"));
+    const auto tab_action = list.dispatch("EMPTY_TAB_ACTION");
+    REQUIRE(tab_action);
+    CHECK(tab_action->action == "EMPTY_TAB_ACTION");
+    CHECK_FALSE(tab_action->entry_id);
     const auto cancelled = list.dispatch("QUIT");
     REQUIRE(cancelled);
     CHECK(cancelled->action == "QUIT");
     CHECK_FALSE(cancelled->entry_id);
-    CHECK(activated == std::vector<int>{1, 1});
+    CHECK(activated == std::vector<int>{2, 3});
 }

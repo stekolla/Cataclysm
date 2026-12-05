@@ -667,11 +667,14 @@ void layout_stress() {
 
 void browse_detail_samples() {
     const auto label = _("A deliberately long label with wide characters: 全角文字、漢字");
+    constexpr int samples_tab = 0;
+    constexpr int long_list_tab = 1;
+    constexpr int actionable_sample = 1;
     std::vector<detail_list::entry> samples = {
-        {0, _("Basic sample"), _("Basic sample"), _("Browse the entries without activating them.")},
-        {1, label, _("Long details"), sample_paragraphs(18)},
+        {0, _("Browse-only sample"), _("Browse-only sample"), _("This entry is for reading only.")},
+        {actionable_sample, label, _("Long details"), sample_paragraphs(18)},
         {2, _("Unavailable sample"), _("Unavailable sample"), _("This sample cannot be opened."),
-         false}};
+         true}};
     std::vector<detail_list::entry> many;
     for (int i = 0; i < 50; ++i) {
         const auto name = string_format(_("Sample entry %02d"), i + 1);
@@ -679,14 +682,20 @@ void browse_detail_samples() {
     }
     detail_list menu(
         _("List with details"), gallery_context,
-        {{{0, _("Samples")}, {}, std::move(samples)},
-         {{1, _("Long list")}, {}, std::move(many)},
+        {{{samples_tab, _("Samples")}, {}, std::move(samples)},
+         {{long_list_tab, _("Long list")}, {}, std::move(many)},
          {{2, _("Empty")}, _("There are no sample entries in this category."), {}}},
         {.directional_tabs = true});
     menu.add_action(
-        {"CONFIRM", to_translation("Open"), [](std::optional<int>) {
+        {"CONFIRM", to_translation("Open"),
+         [](std::optional<int>) {
              popup(_("Opened the selected sample."));
              return false;
+         },
+         [&](std::optional<int> id) {
+             return id
+                 && (menu.active_tab() == long_list_tab
+                     || (menu.active_tab() == samples_tab && id == actionable_sample));
          }});
     menu.run();
 }

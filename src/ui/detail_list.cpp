@@ -118,8 +118,6 @@ void detail_list::set_viewport(int list_rows, int detail_rows, int detail_width)
 }
 
 auto detail_list::command_available(const action& command) const -> bool {
-    const auto* entry = selected_entry();
-    if (command.id == "CONFIRM" && (!entry || !entry->enabled)) { return false; }
     return !command.available || command.available(selected_id());
 }
 
@@ -254,11 +252,11 @@ auto detail_list::run() -> result {
                 const int index = row + list_offset_;
                 const auto& entry = entries[index];
                 const bool selected = entry.id == selected_id();
-                nc_color color = entry.enabled ? entry.color : menu_style::disabled();
-                if (selected) { color = hilite(entry.enabled ? color : c_light_gray); }
+                nc_color color = entry.muted ? menu_style::disabled() : entry.color;
+                if (selected) { color = hilite(entry.muted ? c_light_gray : color); }
                 const std::string prefix = selected ? "> " : "  ";
                 trim_and_print(window, point(2, top + row), divider - 3, color,
-                               prefix + (entry.enabled ? "" : "- ") + entry.label);
+                               prefix + (entry.muted ? "- " : "") + entry.label);
             }
             if (count > list_rows_ && list_rows_ >= 3) {
                 scrollbar()
