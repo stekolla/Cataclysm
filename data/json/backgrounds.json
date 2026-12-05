@@ -6,7 +6,8 @@
     "description": "You spent weekends hiking and camping, learning to look after yourself away from roads and town.",
     "category": "Outdoors",
     "skills": [ { "name": "survival", "level": 2 }, { "name": "firstaid", "level": 2 }, { "name": "swimming", "level": 2 } ],
-    "traits": [ "OUTDOORSMAN" ]
+    "traits": [ "OUTDOORSMAN" ],
+    "creation_order": 1
   },
   {
     "type": "background",
@@ -15,7 +16,8 @@
     "description": "You practiced building shelters, making tools, and living outdoors with what you could find.",
     "category": "Outdoors",
     "skills": [ { "name": "survival", "level": 4 }, { "name": "fabrication", "level": 3 }, { "name": "traps", "level": 2 } ],
-    "traits": [ "OUTDOORSMAN" ]
+    "traits": [ "OUTDOORSMAN" ],
+    "creation_order": 5
   },
   {
     "type": "background",
@@ -23,7 +25,8 @@
     "name": "Recreational Hunter",
     "description": "You hunted game for recreation and learned to track it and handle a rifle.",
     "category": "Outdoors",
-    "skills": [ { "name": "gun", "level": 3 }, { "name": "rifle", "level": 3 }, { "name": "survival", "level": 2 } ]
+    "skills": [ { "name": "gun", "level": 3 }, { "name": "rifle", "level": 3 }, { "name": "survival", "level": 2 } ],
+    "creation_order": 3
   },
   {
     "type": "background",
@@ -31,7 +34,8 @@
     "name": "Archery Enthusiast",
     "description": "You regularly practiced archery, whether at a range or out in the field.",
     "category": "Outdoors",
-    "skills": [ { "name": "archery", "level": 4 }, { "name": "survival", "level": 2 } ]
+    "skills": [ { "name": "archery", "level": 4 }, { "name": "survival", "level": 2 } ],
+    "creation_order": 4
   },
   {
     "type": "background",
@@ -39,7 +43,8 @@
     "name": "Angler",
     "description": "You spent much of your spare time fishing along rivers and lakes.",
     "category": "Outdoors",
-    "skills": [ { "name": "survival", "level": 3 }, { "name": "swimming", "level": 2 } ]
+    "skills": [ { "name": "survival", "level": 3 }, { "name": "swimming", "level": 2 } ],
+    "creation_order": 2
   },
   {
     "type": "background",
@@ -52,7 +57,8 @@
       { "name": "fabrication", "level": 3 },
       { "name": "firstaid", "level": 3 },
       { "name": "traps", "level": 2 }
-    ]
+    ],
+    "creation_order": 6
   },
   {
     "type": "background",
@@ -66,7 +72,8 @@
       { "name": "melee", "level": 2 },
       { "name": "firstaid", "level": 2 },
       { "name": "survival", "level": 2 }
-    ]
+    ],
+    "creation_order": 3
   },
   {
     "type": "background",
@@ -76,7 +83,8 @@
     "category": "Combat",
     "skills": [ { "name": "unarmed", "level": 3 }, { "name": "melee", "level": 2 }, { "name": "dodge", "level": 3 } ],
     "traits": [ "MARTIAL_ARTS" ],
-    "conflicts": [ "melee_weapon_training", "self_defense_training", "shaolin_training" ]
+    "conflicts": [ "melee_weapon_training", "self_defense_training", "shaolin_training" ],
+    "creation_order": 4
   },
   {
     "type": "background",
@@ -86,7 +94,8 @@
     "category": "Combat",
     "skills": [ { "name": "unarmed", "level": 3 }, { "name": "dodge", "level": 3 } ],
     "traits": [ "MARTIAL_ARTS2" ],
-    "conflicts": [ "martial_arts_training", "melee_weapon_training", "shaolin_training" ]
+    "conflicts": [ "martial_arts_training", "melee_weapon_training", "shaolin_training" ],
+    "creation_order": 1
   },
   {
     "type": "background",
@@ -96,7 +105,8 @@
     "category": "Combat",
     "skills": [ { "name": "unarmed", "level": 4 }, { "name": "melee", "level": 3 }, { "name": "dodge", "level": 3 } ],
     "traits": [ "MARTIAL_ARTS3" ],
-    "conflicts": [ "martial_arts_training", "melee_weapon_training", "self_defense_training" ]
+    "conflicts": [ "martial_arts_training", "melee_weapon_training", "self_defense_training" ],
+    "creation_order": 7
   },
   {
     "type": "background",
@@ -111,7 +121,8 @@
       { "name": "dodge", "level": 2 }
     ],
     "traits": [ "MARTIAL_ARTS5" ],
-    "conflicts": [ "martial_arts_training", "self_defense_training", "shaolin_training" ]
+    "conflicts": [ "martial_arts_training", "self_defense_training", "shaolin_training" ],
+    "creation_order": 6
   },
   {
     "type": "background",
@@ -119,7 +130,8 @@
     "name": "Competitive Shooter",
     "description": "You trained and competed in shooting matches.",
     "category": "Combat",
-    "skills": [ { "name": "gun", "level": 4 }, { "name": "pistol", "level": 3 }, { "name": "rifle", "level": 3 } ]
+    "skills": [ { "name": "gun", "level": 4 }, { "name": "pistol", "level": 3 }, { "name": "rifle", "level": 3 } ],
+    "creation_order": 5
   },
   {
     "type": "background",
@@ -128,7 +140,8 @@
     "description": "You trained to handle a handgun and obtained a concealed carry permit.",
     "category": "Combat",
     "skills": [ { "name": "gun", "level": 2 }, { "name": "pistol", "level": 2 } ],
-    "traits": [ "CARRY_PERMIT" ]
+    "traits": [ "CARRY_PERMIT" ],
+    "creation_order": 2
   },
   {
     "type": "background",
@@ -137,7 +150,8 @@
     "description": "You practiced crossing urban obstacles quickly and safely.",
     "category": "Athletics",
     "skills": [ { "name": "dodge", "level": 4 }, { "name": "swimming", "level": 2 } ],
-    "traits": [ "PARKOUR" ]
+    "traits": [ "PARKOUR" ],
+    "creation_order": 3
   },
   {
     "type": "background",
@@ -145,7 +159,8 @@
     "name": "Competitive Swimmer",
     "description": "You trained and raced as a competitive swimmer.",
     "category": "Athletics",
-    "skills": [ { "name": "swimming", "level": 5 } ]
+    "skills": [ { "name": "swimming", "level": 5 } ],
+    "creation_order": 2
   },
   {
     "type": "background",
@@ -153,7 +168,8 @@
     "name": "Team Sports Athlete",
     "description": "You played team sports and developed coordination through regular drills and matches.",
     "category": "Athletics",
-    "skills": [ { "name": "throw", "level": 3 }, { "name": "dodge", "level": 3 }, { "name": "swimming", "level": 2 } ]
+    "skills": [ { "name": "throw", "level": 3 }, { "name": "dodge", "level": 3 }, { "name": "swimming", "level": 2 } ],
+    "creation_order": 1
   },
   {
     "type": "background",
@@ -162,7 +178,8 @@
     "description": "You regularly skated for recreation or transportation.",
     "category": "Athletics",
     "skills": [ { "name": "driving", "level": 3 }, { "name": "dodge", "level": 2 } ],
-    "traits": [ "PROF_SKATER" ]
+    "traits": [ "PROF_SKATER" ],
+    "creation_order": 4
   },
   {
     "type": "background",
@@ -171,7 +188,8 @@
     "description": "You trained for bouts and competed in fencing tournaments.",
     "category": "Athletics",
     "skills": [ { "name": "stabbing", "level": 4 }, { "name": "melee", "level": 3 }, { "name": "dodge", "level": 3 } ],
-    "traits": [ "MARTIAL_FENCING" ]
+    "traits": [ "MARTIAL_FENCING" ],
+    "creation_order": 5
   },
   {
     "type": "background",
@@ -179,7 +197,8 @@
     "name": "Amateur Mechanic",
     "description": "You spent your spare time repairing and maintaining vehicles.",
     "category": "Technical",
-    "skills": [ { "name": "mechanics", "level": 3 }, { "name": "driving", "level": 2 } ]
+    "skills": [ { "name": "mechanics", "level": 3 }, { "name": "driving", "level": 2 } ],
+    "creation_order": 1
   },
   {
     "type": "background",
@@ -187,7 +206,8 @@
     "name": "Electronics Hobbyist",
     "description": "You built and repaired electronic devices as a hobby.",
     "category": "Technical",
-    "skills": [ { "name": "electronics", "level": 3 }, { "name": "computer", "level": 2 }, { "name": "mechanics", "level": 1 } ]
+    "skills": [ { "name": "electronics", "level": 3 }, { "name": "computer", "level": 2 }, { "name": "mechanics", "level": 1 } ],
+    "creation_order": 2
   },
   {
     "type": "background",
@@ -195,7 +215,8 @@
     "name": "Radio Enthusiast",
     "description": "You built antennas and operated amateur radio equipment.",
     "category": "Technical",
-    "skills": [ { "name": "electronics", "level": 4 }, { "name": "computer", "level": 2 } ]
+    "skills": [ { "name": "electronics", "level": 4 }, { "name": "computer", "level": 2 } ],
+    "creation_order": 4
   },
   {
     "type": "background",
@@ -203,7 +224,8 @@
     "name": "Computer Enthusiast",
     "description": "You spent your free time building, maintaining, and experimenting with computers.",
     "category": "Technical",
-    "skills": [ { "name": "computer", "level": 4 }, { "name": "electronics", "level": 2 } ]
+    "skills": [ { "name": "computer", "level": 4 }, { "name": "electronics", "level": 2 } ],
+    "creation_order": 3
   },
   {
     "type": "background",
@@ -211,7 +233,8 @@
     "name": "Amateur Scientist",
     "description": "You pursued science outside of work, conducting small experiments and building instruments.",
     "category": "Technical",
-    "skills": [ { "name": "cooking", "level": 3 }, { "name": "electronics", "level": 2 }, { "name": "computer", "level": 2 } ]
+    "skills": [ { "name": "cooking", "level": 3 }, { "name": "electronics", "level": 2 }, { "name": "computer", "level": 2 } ],
+    "creation_order": 5
   },
   {
     "type": "background",
@@ -219,7 +242,8 @@
     "name": "Home Woodworker",
     "description": "You made furniture and other projects in a home workshop.",
     "category": "Craftsmanship",
-    "skills": [ { "name": "fabrication", "level": 4 } ]
+    "skills": [ { "name": "fabrication", "level": 4 } ],
+    "creation_order": 1
   },
   {
     "type": "background",
@@ -227,7 +251,8 @@
     "name": "Hobby Blacksmith",
     "description": "You spent your spare time learning to shape and repair metal in a forge.",
     "category": "Craftsmanship",
-    "skills": [ { "name": "fabrication", "level": 4 }, { "name": "mechanics", "level": 2 } ]
+    "skills": [ { "name": "fabrication", "level": 4 }, { "name": "mechanics", "level": 2 } ],
+    "creation_order": 4
   },
   {
     "type": "background",
@@ -235,7 +260,8 @@
     "name": "Textile Artist",
     "description": "You designed and made clothing and other fabric projects.",
     "category": "Craftsmanship",
-    "skills": [ { "name": "tailor", "level": 4 }, { "name": "fabrication", "level": 2 } ]
+    "skills": [ { "name": "tailor", "level": 4 }, { "name": "fabrication", "level": 2 } ],
+    "creation_order": 3
   },
   {
     "type": "background",
@@ -243,7 +269,8 @@
     "name": "Homebrewer",
     "description": "You learned to manage fermentation while brewing drinks at home.",
     "category": "Craftsmanship",
-    "skills": [ { "name": "cooking", "level": 4 } ]
+    "skills": [ { "name": "cooking", "level": 4 } ],
+    "creation_order": 5
   },
   {
     "type": "background",
@@ -252,7 +279,8 @@
     "description": "You regularly cooked for yourself and others and enjoyed experimenting with recipes.",
     "category": "Craftsmanship",
     "skills": [ { "name": "cooking", "level": 4 } ],
-    "traits": [ "GOURMAND" ]
+    "traits": [ "GOURMAND" ],
+    "creation_order": 2
   },
   {
     "type": "background",
@@ -260,7 +288,8 @@
     "name": "Urban Explorer",
     "description": "You explored abandoned buildings and learned to spot hazards along the way.",
     "category": "Lifestyle & Community",
-    "skills": [ { "name": "traps", "level": 3 }, { "name": "dodge", "level": 2 } ]
+    "skills": [ { "name": "traps", "level": 3 }, { "name": "dodge", "level": 2 } ],
+    "creation_order": 2
   },
   {
     "type": "background",
@@ -268,7 +297,8 @@
     "name": "Tabletop Gamer",
     "description": "You ran tabletop games and spent weekends telling stories and solving problems with friends.",
     "category": "Lifestyle & Community",
-    "skills": [ { "name": "speech", "level": 3 }, { "name": "survival", "level": 2 } ]
+    "skills": [ { "name": "speech", "level": 3 }, { "name": "survival", "level": 2 } ],
+    "creation_order": 3
   },
   {
     "type": "background",
@@ -276,7 +306,8 @@
     "name": "Cosplayer",
     "description": "You made costumes and props to wear at conventions and events.",
     "category": "Lifestyle & Community",
-    "skills": [ { "name": "tailor", "level": 3 }, { "name": "fabrication", "level": 3 } ]
+    "skills": [ { "name": "tailor", "level": 3 }, { "name": "fabrication", "level": 3 } ],
+    "creation_order": 6
   },
   {
     "type": "background",
@@ -284,7 +315,8 @@
     "name": "Historical Reenactor",
     "description": "You recreated historical clothing and equipment and practiced period drills.",
     "category": "Lifestyle & Community",
-    "skills": [ { "name": "tailor", "level": 3 }, { "name": "fabrication", "level": 2 }, { "name": "melee", "level": 2 } ]
+    "skills": [ { "name": "tailor", "level": 3 }, { "name": "fabrication", "level": 2 }, { "name": "melee", "level": 2 } ],
+    "creation_order": 7
   },
   {
     "type": "background",
@@ -292,7 +324,8 @@
     "name": "Volunteer EMT",
     "description": "You volunteered as an emergency medical technician in your community.",
     "category": "Lifestyle & Community",
-    "skills": [ { "name": "firstaid", "level": 4 } ]
+    "skills": [ { "name": "firstaid", "level": 4 } ],
+    "creation_order": 4
   },
   {
     "type": "background",
@@ -300,7 +333,8 @@
     "name": "Volunteer Firefighter",
     "description": "You trained and responded to emergencies with a volunteer fire department.",
     "category": "Lifestyle & Community",
-    "skills": [ { "name": "firstaid", "level": 3 }, { "name": "bashing", "level": 2 }, { "name": "cutting", "level": 2 } ]
+    "skills": [ { "name": "firstaid", "level": 3 }, { "name": "bashing", "level": 2 }, { "name": "cutting", "level": 2 } ],
+    "creation_order": 5
   },
   {
     "type": "background",
@@ -308,7 +342,8 @@
     "name": "Community Organizer",
     "description": "You brought neighbors together and organized local events and projects.",
     "category": "Lifestyle & Community",
-    "skills": [ { "name": "speech", "level": 4 }, { "name": "barter", "level": 3 } ]
+    "skills": [ { "name": "speech", "level": 4 }, { "name": "barter", "level": 3 } ],
+    "creation_order": 1
   },
   {
     "type": "background",
@@ -317,7 +352,8 @@
     "description": "You learned to read people and talk them into deals that favored you.",
     "category": "Lifestyle & Community",
     "skills": [ { "name": "speech", "level": 4 }, { "name": "barter", "level": 3 } ],
-    "traits": [ "LIAR" ]
+    "traits": [ "LIAR" ],
+    "creation_order": 8
   },
   {
     "type": "background",
@@ -326,7 +362,8 @@
     "description": "You developed a dependence on nicotine before the Cataclysm.",
     "category": "Dependencies",
     "skills": [  ],
-    "addictions": [ { "type": "nicotine", "intensity": 10 } ]
+    "addictions": [ { "type": "nicotine", "intensity": 10 } ],
+    "creation_order": 1
   },
   {
     "type": "background",
@@ -335,7 +372,8 @@
     "description": "You developed a dependence on cocaine before the Cataclysm.",
     "category": "Dependencies",
     "skills": [  ],
-    "addictions": [ { "type": "crack", "intensity": 20 } ]
+    "addictions": [ { "type": "crack", "intensity": 20 } ],
+    "creation_order": 4
   },
   {
     "type": "background",
@@ -344,7 +382,8 @@
     "description": "You developed a dependence on amphetamine before the Cataclysm.",
     "category": "Dependencies",
     "skills": [  ],
-    "addictions": [ { "type": "amphetamine", "intensity": 30 } ]
+    "addictions": [ { "type": "amphetamine", "intensity": 30 } ],
+    "creation_order": 3
   },
   {
     "type": "background",
@@ -353,6 +392,7 @@
     "description": "You developed a dependence on opioid before the Cataclysm.",
     "category": "Dependencies",
     "skills": [  ],
-    "addictions": [ { "type": "opiate", "intensity": 20 } ]
+    "addictions": [ { "type": "opiate", "intensity": 20 } ],
+    "creation_order": 2
   }
 ]

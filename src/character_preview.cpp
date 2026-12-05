@@ -222,6 +222,8 @@ void character_preview_window::init(Character* character) { this->character = ch
 void character_preview_window::prepare(
     const int nlines, const int ncols, const Orientation* orientation, const int hide_below_ncols,
     const bool bound_zoom) {
+    const int previous_zoom = zoom;
+    const bool at_maximum = zoom == zoom_limit;
     zoom = DEFAULT_ZOOM;
     zoom_limit = MAX_ZOOM;
     tilecontext->set_draw_scale(zoom);
@@ -268,7 +270,10 @@ void character_preview_window::prepare(
     ncols_width = box_ncols;
     nlines_width = box_nlines;
     pos = start;
-    if (bound_zoom) { zoom_out(); }
+    if (bound_zoom && !at_maximum) {
+        zoom = std::min(previous_zoom, zoom_limit);
+        tilecontext->set_draw_scale(zoom);
+    }
 }
 
 auto character_preview_window::calc_character_pos() const -> point_bub_ms {
@@ -298,7 +303,11 @@ void character_preview_window::display(const profession* preview_profession) con
 
     // Drawing UI across character tile
     werase(w_preview);
-    draw_border(w_preview, BORDER_COLOR, _("CHARACTER PREVIEW"), BORDER_COLOR);
+    const auto title = _("Character preview");
+    draw_border(w_preview, BORDER_COLOR, utf8_width(title) <= ncols_width - 2 ? title : "",
+                BORDER_COLOR);
+    trim_and_print(w_preview, point(1, nlines_width - 1), ncols_width - 2, BORDER_COLOR,
+                   show_clothes ? _("Outfit: On") : _("Outfit: Off"));
     wnoutrefresh(w_preview);
 
     // Drawing character itself

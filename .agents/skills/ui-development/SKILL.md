@@ -11,7 +11,11 @@ description: Choose UI patterns and implement or modify Cataclysm menus, editors
 4. Reuse the existing component. Extend it when a generally useful capability is missing.
 5. Keep authoritative gameplay state, availability, validation, and persistence in the caller.
 6. Follow the [keyboard standards](../../../docs/en/change-a-menu.md). Verify actual input and rendering at normal and minimum sizes using the [browser harness](../browser-testing/SKILL.md).
-7. Update component documentation and gallery examples when shared behavior changes. Use [build validation](../build-validation/SKILL.md) to select checks and report remaining verification limits.
+7. Inspect the production interface at its supported viewport sizes. Verify semantic ordering,
+   appropriate information density, visible current values, effective space utilization, useful
+   descriptions, and the absence of unnecessary interaction. Evaluate whether the layout fits the
+   player's actual task; component reuse alone does not establish good UI design.
+8. Update component documentation and gallery examples when shared behavior changes. Use [build validation](../build-validation/SKILL.md) to select checks and report remaining verification limits.
 
 Do not represent categories of equivalent entries as horizontal tabs. Use vertically grouped lists unless the interface has a documented reason to require another pattern.
 
@@ -24,5 +28,5 @@ Do not represent categories of equivalent entries as horizontal tabs. Use vertic
 | Property editing                               | `settings_list`                          |
 | Property editing with substantial descriptions | Grouped `settings_list` with detail pane |
 | Distinct functional screens                    | `tab_navigation`                         |
-| Final review                                   | Read-only summary                        |
+| Final review                                   | `sectioned_summary`                      |
 | Focused confirmation                           | `query_popup`                            |

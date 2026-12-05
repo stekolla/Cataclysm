@@ -1808,6 +1808,27 @@
   },
   {
     "type": "keybinding",
+    "id": "RANDOMIZE_CHAR_NAME",
+    "category": "NEW_CHAR_DESCRIPTION",
+    "name": "Randomize name",
+    "bindings": [ { "input_method": "keyboard", "key": "N" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "RANDOMIZE_CHAR_APPEARANCE",
+    "category": "NEW_CHAR_DESCRIPTION",
+    "name": "Randomize appearance",
+    "bindings": [ { "input_method": "keyboard", "key": "A" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "INSPECT_STARTING_EQUIPMENT",
+    "category": "NEW_CHAR_DESCRIPTION",
+    "name": "Inspect equipment",
+    "bindings": [ { "input_method": "keyboard", "key": "E" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "QUIT",
     "category": "NEW_CHAR_DESCRIPTION",
     "name": "Exit new character screen",

@@ -84,6 +84,10 @@ Distinguish between canceling an operation and returning from a screen that edit
 - Returning from a settings subpage may preserve edits in the parent draft. Label the action
   `Back` or `Return` rather than `Cancel` when edits are preserved.
 - Canceling an entire setup or transaction discards its uncommitted changes.
+- Don't interrupt routine, reversible edits or replacement of automatic defaults with a
+  confirmation. If a change would remove deliberately chosen values, list only the choices
+  that will be lost and apply the change only after acceptance. Reserve stronger styling or
+  case-sensitive confirmation for consequential actions such as overwriting saves.
 - Where a settings screen requires an explicit save decision, use the existing save confirmation
   mechanism. Do not silently persist changes that the player has canceled.
 - Leaving a screen does not undo effects that have already been committed. If a mechanic imposes

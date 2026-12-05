@@ -72,6 +72,19 @@ TEST_CASE("detail list restores each tab by stable entry ID", "[unit][detail_lis
     CHECK(list.selected_id() == 1);
 }
 
+TEST_CASE("detail list reserves rows only for the current summary", "[unit][detail_list]") {
+    detail_list list("Samples", "TEST", {{{0, {}}, {}, {}}}, {});
+    CHECK(list.summary_lines(12, 8).empty());
+    list.set_summary("First line\nSecond line");
+    CHECK(list.summary_lines(20, 8).size() == 2);
+    CHECK(list.summary_lines(8, 8).size() == 4);
+    CHECK(list.summary_lines(8, 2).size() == 2);
+    list.set_summary("Updated");
+    CHECK(list.summary_lines(12, 8) == std::vector<std::string>{"Updated"});
+    list.set_summary({});
+    CHECK(list.summary_lines(12, 8).empty());
+}
+
 TEST_CASE("detail list opens on a caller-selected entry", "[unit][detail_list]") {
     detail_list list(
         "Styles", "TEST",

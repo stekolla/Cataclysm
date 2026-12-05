@@ -25,6 +25,8 @@ public:
     struct enumeration {
         text_source get;
         std::function<void(int)> adjust;
+        command pick = {};
+        text_source annotation = {};
     };
     struct stepper {
         text_source get;
@@ -76,6 +78,8 @@ public:
         int label_percent = 34;
         int description_rows = 3;
         bool detail_pane = false;
+        int controls_percent = 55;
+        int min_controls_width = 0;
     };
 
     struct edit_request {
@@ -93,6 +97,7 @@ public:
         command on_resize = {};
         command draw_overlay = {};
         int right_panel_width = 0;
+        int max_controls_width = 0;
     };
 
     settings_list(std::string title, std::string category);

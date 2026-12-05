@@ -115,7 +115,8 @@
     "surround_groups": [ [ "GROUP_BLACK_ROAD", 70.0 ] ],
     "flags": [ "CITY_START", "LONE_START" ],
     "creation_category": "Survival Challenges",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -7
   },
   {
     "type": "scenario",
@@ -190,7 +191,8 @@
     ],
     "missions": [ "MISSION_INFECTED_START_FIND_ANTIBIOTICS" ],
     "creation_category": "Survival Challenges",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -5
   },
   {
     "type": "scenario",
@@ -225,7 +227,8 @@
     "flags": [ "CHALLENGE", "LONE_START" ],
     "missions": [ "MISSION_KILL_NEMESIS" ],
     "creation_category": "Survival Challenges",
-    "creation_difficulty": "Extreme"
+    "creation_difficulty": "Extreme",
+    "creation_order": -4
   },
   {
     "type": "scenario",
@@ -251,7 +254,8 @@
       "sloc_church"
     ],
     "creation_category": "Survival Challenges",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -6
   },
   {
     "type": "scenario",
@@ -293,7 +297,8 @@
     ],
     "flags": [ "FIRE_START", "INFECTED", "BAD_DAY", "CHALLENGE", "CITY_START" ],
     "creation_category": "Survival Challenges",
-    "creation_difficulty": "Extreme"
+    "creation_difficulty": "Extreme",
+    "creation_order": -3
   },
   {
     "type": "scenario",
@@ -320,7 +325,8 @@
     "forbidden_traits": [ "CARRY_PERMIT" ],
     "flags": [ "CHALLENGE", "LONE_START" ],
     "creation_category": "Unusual",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -4
   },
   {
     "type": "scenario",
@@ -367,7 +373,8 @@
     "forbidden_traits": [ "ANIMALEMPATH", "ANIMALDISCORD", "ANTIWHEAT", "ANTIFRUIT", "MEATARIAN" ],
     "flags": [ "CHALLENGE", "LONE_START", "SUM_START", "CITY_START" ],
     "creation_category": "Unusual",
-    "creation_difficulty": "Extreme"
+    "creation_difficulty": "Extreme",
+    "creation_order": -5
   },
   {
     "type": "scenario",
@@ -471,7 +478,8 @@
       "bio_wings"
     ],
     "creation_category": "Escape",
-    "creation_difficulty": "Extreme"
+    "creation_difficulty": "Extreme",
+    "creation_order": -2
   },
   {
     "type": "scenario",
@@ -507,7 +515,8 @@
       "bio_geiger"
     ],
     "creation_category": "Escape",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -3
   },
   {
     "type": "scenario",
@@ -519,7 +528,8 @@
     "start_name": "Evac Shelter",
     "flags": [ "CHALLENGE", "CITY_START", "BORDERED" ],
     "creation_category": "Survival Challenges",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -2
   },
   {
     "type": "scenario",
@@ -564,7 +574,8 @@
       "gang_scrapper"
     ],
     "creation_category": "Late Starts",
-    "creation_difficulty": "Extreme"
+    "creation_difficulty": "Extreme",
+    "creation_order": -6
   },
   {
     "type": "scenario",
@@ -610,7 +621,8 @@
       "gang_scrapper"
     ],
     "creation_category": "Late Starts",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -5
   },
   {
     "type": "scenario",
@@ -637,7 +649,8 @@
       "gang_scrapper"
     ],
     "creation_category": "Late Starts",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -7
   },
   {
     "type": "scenario",
@@ -653,7 +666,8 @@
     "professions": [ "unemployed", "bionic_patient", "patient", "broken_cyborg", "senior" ],
     "flags": [ "CHALLENGE", "CITY_START", "LONE_START" ],
     "creation_category": "Escape",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -5
   },
   {
     "type": "scenario",
@@ -678,7 +692,8 @@
     "forbidden_traits": [ "CARRY_PERMIT" ],
     "flags": [ "CITY_START", "LONE_START" ],
     "creation_category": "Escape",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -7
   },
   {
     "type": "scenario",
@@ -702,7 +717,8 @@
     "forbidden_traits": [ "CARRY_PERMIT" ],
     "flags": [ "LONE_START", "CHALLENGE", "OUTDOOR" ],
     "creation_category": "Escape",
-    "creation_difficulty": "Extreme"
+    "creation_difficulty": "Extreme",
+    "creation_order": -6
   },
   {
     "type": "scenario",
@@ -717,7 +733,8 @@
     "forbidden_traits": [ "CARRY_PERMIT" ],
     "flags": [ "LONE_START", "CHALLENGE", "WIN_START" ],
     "creation_category": "Escape",
-    "creation_difficulty": "Extreme"
+    "creation_difficulty": "Extreme",
+    "creation_order": -1
   },
   {
     "type": "scenario",
@@ -816,7 +833,8 @@
       "bio_wings"
     ],
     "creation_category": "Unusual",
-    "creation_difficulty": "Moderate"
+    "creation_difficulty": "Moderate",
+    "creation_order": -7
   },
   {
     "type": "scenario",
@@ -829,7 +847,8 @@
     "start_name": "Foodplace Break Room",
     "flags": [ "CITY_START" ],
     "creation_category": "Themed",
-    "creation_difficulty": "Moderate"
+    "creation_difficulty": "Moderate",
+    "creation_order": -7
   },
   {
     "type": "scenario",
@@ -844,7 +863,8 @@
     "missions": [ "MISSION_LAST_DELIVERY" ],
     "flags": [ "LONE_START", "CITY_START" ],
     "creation_category": "Themed",
-    "creation_difficulty": "Moderate"
+    "creation_difficulty": "Moderate",
+    "creation_order": -6
   },
   {
     "type": "scenario",
@@ -911,7 +931,8 @@
       "bio_weight"
     ],
     "creation_category": "Military & Vehicles",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -7
   },
   {
     "type": "scenario",
@@ -939,7 +960,8 @@
     "flags": [ "CITY_START" ],
     "missions": [ "MISSION_ASSASSINATION" ],
     "creation_category": "Themed",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -4
   },
   {
     "type": "scenario",
@@ -962,7 +984,8 @@
     ],
     "flags": [ "CITY_START", "LONE_START" ],
     "creation_category": "Escape",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": 0
   },
   {
     "type": "scenario",
@@ -988,7 +1011,8 @@
     ],
     "flags": [ "LONE_START" ],
     "creation_category": "Military & Vehicles",
-    "creation_difficulty": "Moderate"
+    "creation_difficulty": "Moderate",
+    "creation_order": -5
   },
   {
     "type": "scenario",
@@ -1049,7 +1073,8 @@
       "bio_weight"
     ],
     "creation_category": "Unusual",
-    "creation_difficulty": "Moderate"
+    "creation_difficulty": "Moderate",
+    "creation_order": -6
   },
   {
     "type": "scenario",
@@ -1102,7 +1127,8 @@
       "bio_weight"
     ],
     "creation_category": "Military & Vehicles",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -6
   },
   {
     "type": "scenario",
@@ -1128,7 +1154,8 @@
     ],
     "flags": [ "CHALLENGE", "LONE_START", "CITY_START" ],
     "creation_category": "Themed",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -5
   },
   {
     "type": "scenario",
@@ -1180,7 +1207,8 @@
       "bio_weight"
     ],
     "creation_category": "Military & Vehicles",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -4
   },
   {
     "type": "scenario",
@@ -1208,7 +1236,8 @@
       "bio_weight"
     ],
     "creation_category": "Military & Vehicles",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -3
   },
   {
     "type": "scenario",
@@ -1222,7 +1251,8 @@
     "professions": [ "irs", "lawyer", "politician" ],
     "flags": [ "LONE_START", "CITY_START" ],
     "creation_category": "Themed",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -3
   },
   {
     "type": "scenario",
@@ -1258,7 +1288,8 @@
     ],
     "flags": [ "CHALLENGE", "LONE_START" ],
     "creation_category": "Escape",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": 1
   },
   {
     "type": "scenario",
@@ -1270,7 +1301,8 @@
     "start_name": "Subway Tunnels",
     "flags": [ "CITY_START", "LONE_START" ],
     "creation_category": "Escape",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": -4
   },
   {
     "type": "scenario",
@@ -1305,6 +1337,7 @@
       "bio_geiger"
     ],
     "creation_category": "Escape",
-    "creation_difficulty": "Hard"
+    "creation_difficulty": "Hard",
+    "creation_order": 2
   }
 ]

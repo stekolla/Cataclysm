@@ -8,6 +8,10 @@ traits, or addictions without replacing the profession.
 Change the definition that owns the constraint rather than compensating in another one.
 
 Use `creation_category` on scenarios and professions to group player-facing choices.
+Backgrounds use `category`. The character creator defines the category order; optional
+`creation_order` values determine the order within each group (lower values first,
+with ties alphabetized). For professions, the default priority presents ordinary starts
+before more prepared and powerful ones, and the compatible default is presented first.
 `creation_difficulty` on a scenario is `Easy`, `Moderate`, `Hard`, or `Extreme`.
 `creation_advantage` on a profession is `disadvantaged`, `ordinary`, `prepared`, `powerful`,
 or `exceptional`. `SCEN_ONLY` keeps a profession out of the general roster without removing

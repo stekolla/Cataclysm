@@ -40,10 +40,11 @@ the compact pass.
 | Grouped settings                                   | Expand and collapse a group; enter and leave a nested editor.                                                                   |
 | Tabbed settings                                    | Switch among General, Advanced, Additional, and Empty. Check restored selection, expansion, and scroll; edit values and resize. |
 | Modal dialogs                                      | Confirm and cancel; verify focus returns to the caller.                                                                         |
-| Long searchable grouped browser                    | Scroll details independently, page across headings, filter to an empty list, and resize.                                        |
+| Long searchable grouped browser                    | Page down to the footer, scroll details independently, and toggle the optional summary with Enter before and after resizing.    |
 | Grouped single selection / Grouped multi-selection | Move focus independently of committed choices and retain choices through filtering.                                             |
-| Grouped settings with details                      | Change a selector or toggle and read its contextual description.                                                                |
-| Read-only review                                   | Review sections and explicitly confirm the configuration.                                                                       |
+| Grouped settings with details                      | Change a value, scroll the full-height controls, and scroll a long description independently.                                   |
+| Compact customization with picker                  | Cycle with Left/Right, open the full picker with Enter, and verify the preview and value stay unchanged on cancellation.        |
+| Read-only review                                   | View multiple sections, resize to stack them, and scroll without hiding the commit action.                                      |
 | Single-line and multiline editors                  | Type punctuation, move the caret, delete, confirm, and cancel.                                                                  |
 | Scrollable text                                    | Scroll with arrows and exercise the compact page shortcuts.                                                                     |
 
@@ -108,6 +109,7 @@ resize. Do not introduce a theme engine, decorative controls, or mouse-dependent
 | [`string_input_popup`](../../src/string_input_popup.h)     | Short text and numeric entry.                                                    | Single line; check whether input was confirmed and validate it before updating the value.                                                 |
 | [`string_editor_window`](../../src/string_editor_window.h) | Longer, multiline text editing.                                                  | The caller provides the window and owns the edited text. Supply a title for a standalone frame; leave it empty when embedding the editor. |
 | [`scrolling_text_view`](../../src/output.h)                | Read-only text that needs independent scrolling.                                 | The caller provides the window and input handling.                                                                                        |
+| [`sectioned_summary`](../../src/ui/sectioned_summary.h)    | Scrollable read-only sections visible together, with fixed contextual actions.   | Wraps and stacks sections at narrow widths. The caller supplies text, optional preview, and validation.                                   |
 | [`settings_list`](../../src/ui/settings_list.h)            | Editing several settings alongside related actions and read-only information.    | Standalone, tabbed, or embedded in a full-screen page with an optional caller-drawn side panel. The caller owns values and validation.    |
 | [`detail_list`](../../src/ui/detail_list.h)                | Browsing entries with substantial read-only details.                             | The caller provides stable entry IDs, formatted details, and any contextual actions. Use `select_entry` to start on the current value.    |
 | [`tab_navigation`](../../src/ui/tab_navigation.h)          | Switching between distinct functional screens.                                   | Owns tab order and active tab, not tab contents or list selection.                                                                        |
@@ -126,7 +128,9 @@ Use a page `describe` callback to generate details on demand. Up and Down move f
 and the description scroll actions move only the detail pane. When filtering, rebuild
 with `set_sections`, retaining stable entry IDs and committed choices in the caller.
 Empty groups are omitted. Provide an empty-state description and use `set_summary`
-for compact information such as the active filter or number selected.
+for compact information such as the active filter or number selected. It wraps to the
+available width and takes no rows when empty. Embedded browsers fill the available height;
+standalone browsers continue to respect their modal height.
 
 Use multiple pages for distinct functional screens. Tab and Shift+Tab restore the
 last focused entry on each page. See the [pattern guide](ui-patterns.md).
@@ -156,7 +160,11 @@ Activation and deactivation happen outside the list; the menu restores selection
 the action does not return the player to the map.
 
 For substantial contextual descriptions, enable `layout.detail_pane` to display a persistent
-side pane. Simple settings use the bounded description area.
+side pane. The full-screen host uses the available height unless a row limit is specified.
+For a compact customization form, cap the controls width and reserve space for an adjacent
+preview. Simple settings use the bounded description area. An enumeration's optional
+`pick` callback handles Enter without changing Left/Right cycling. The caller owns
+acceptance and cancellation of the picker.
 
 For a settings list, add typed rows with accessors to the caller's draft, then select the
 appropriate initial row. Associate child rows with a category row ID; they are hidden and

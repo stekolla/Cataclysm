@@ -77,6 +77,8 @@ public:
 
     void add_action(action command);
     void set_summary(std::string summary);
+    auto summary_lines(int width, int max_rows) const -> std::vector<std::string>;
+    void refresh_detail() { refresh_details(false); }
     auto set_entries(int tab, std::vector<entry> entries) -> bool;
     auto set_sections(int tab, std::vector<section> sections) -> bool;
     auto select_entry(int id, std::optional<int> tab = std::nullopt) -> bool;

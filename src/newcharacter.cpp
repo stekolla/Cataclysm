@@ -42,6 +42,7 @@
 #include "input.h"
 #include "int_id.h"
 #include "inventory.h"
+#include "item.h"
 #include "json.h"
 #include "magic/magic.h"
 #include "make_static.h"
@@ -59,6 +60,7 @@
 #include "perk.h"
 #include "pimpl.h"
 #include "pldata.h"
+#include "popup.h"
 #include "profession.h"
 #include "ranged.h"
 #include "recipe.h"
@@ -78,6 +80,7 @@
 #include "ui/action_hints.h"
 #include "ui/detail_list.h"
 #include "ui/menu_style.h"
+#include "ui/sectioned_summary.h"
 #include "ui/settings_list.h"
 #include "ui/tab_navigation.h"
 #include "ui_manager.h"
@@ -165,11 +168,8 @@ static matype_id choose_ma_style(const std::vector<matype_id>& styles, const ava
         auto& style = s.obj();
         menu.addentry_desc(style.name.translated(), style.description.translated());
     }
-    while (true) {
-        menu.query(true);
-        auto& selected = styles[menu.ret];
-        if (query_yn(_("Use this style?"))) { return selected; }
-    }
+    menu.query(true);
+    return styles[menu.ret];
 }
 
 static void learn_spells(const profession& prof, avatar& you) {
@@ -245,6 +245,7 @@ struct newcharacter::background {
     translation name;
     translation description;
     translation category;
+    int creation_order = 0;
     profession::StartingSkillList skills;
     std::vector<trait_id> traits;
     std::vector<addiction> addictions;
@@ -257,6 +258,7 @@ struct newcharacter::background {
         mandatory(jo, was_loaded, "name", name);
         mandatory(jo, was_loaded, "description", description);
         mandatory(jo, was_loaded, "category", category);
+        optional(jo, was_loaded, "creation_order", creation_order);
         optional(jo, was_loaded, "traits", traits, auto_flags_reader<trait_id>{});
         optional(jo, was_loaded, "conflicts", conflicts, auto_flags_reader<id_type>{});
         optional(jo, was_loaded, "allowed_scenarios", allowed_scenarios,
@@ -450,27 +452,47 @@ static void draw_character_tabs(const catacurses::window& w, creation_page page)
     }
     draw_tabs(w, labels, tabs.index());
     draw_border_below_tabs(w);
-    menu_style::draw_divider(w, 4, BORDER_COLOR);
 }
 
 struct starting_equipment_preview {
     std::string wielded;
     std::string worn;
     std::string inventory;
+    std::vector<std::pair<int, std::string>> notable;
+    int clothing = 0;
+    int supplies = 0;
 };
 
 static auto preview_starting_equipment(const profession& prof, const avatar& u)
     -> starting_equipment_preview {
     auto preview = starting_equipment_preview{};
     for (const auto& it : prof.items(u.male, u.get_mutations())) {
+        const bool auto_wield =
+            !it->has_flag(json_flag_no_auto_equip) && it->has_flag(json_flag_auto_wield);
         auto& bucket =
-            it->has_flag(json_flag_no_auto_equip) ? preview.inventory
-            : it->has_flag(json_flag_auto_wield)  ? preview.wielded
+            it->has_flag(json_flag_no_auto_equip) || (auto_wield && !preview.wielded.empty())
+                ? preview.inventory
+            : auto_wield ? preview.wielded
             : it->is_armor()
                 ? preview.worn
                 : preview.inventory;
-        bucket += it->display_name() + "\n";
+        const auto name = it->display_name();
+        bucket += name + "\n";
+        if (auto_wield || it->is_gun() || it->is_melee()) {
+            preview.notable.emplace_back(0, it->type_name());
+        } else if (it->is_armor()
+                   && (it->is_power_armor() || it->damage_resist(DT_BULLET) >= 5
+                       || it->damage_resist(DT_CUT) >= 5)) {
+            preview.notable.emplace_back(1, it->type_name());
+        } else if (it->is_medication() || it->is_tool()) {
+            preview.notable.emplace_back(2, it->type_name());
+        } else if (it->is_armor()) {
+            ++preview.clothing;
+        } else {
+            ++preview.supplies;
+        }
     }
+    std::ranges::stable_sort(preview.notable, {}, &std::pair<int, std::string>::first);
     return preview;
 }
 
@@ -495,7 +517,6 @@ static auto scenario_conditions(const scenario& scen) -> std::string {
         std::pair{"FIRE_START", to_translation("Fire nearby")},
         std::pair{"SUR_START", to_translation("Zombies nearby")},
         std::pair{"HELI_CRASH", to_translation("Various limb wounds")},
-        std::pair{"LONE_START", to_translation("No starting NPC")},
         std::pair{"BORDERED", to_translation("Starting location is bordered by an immense wall")},
     };
     for (const auto& [flag, label] : conditions) {
@@ -504,11 +525,33 @@ static auto scenario_conditions(const scenario& scen) -> std::string {
     return text;
 }
 
-static auto scenario_details(const scenario& scen, const avatar& u) -> std::string {
+static auto scenario_details(const scenario& scen, const avatar& u, const std::string& location)
+    -> std::string {
     auto text =
         scen.description(u.male) + "\n\n"
-        + string_format(_("Starting difficulty: %s\nStarting location: %s\n"),
-                        scen.creation_difficulty(), scen.start_name());
+        + string_format(_("Starting difficulty: %s\n"), scen.creation_difficulty());
+    std::vector<std::string> locations;
+    for (const auto& id : scen.allowed_start_locations()) {
+        const auto name = id->name();
+        if (!std::ranges::contains(locations, name)) { locations.push_back(name); }
+    }
+    const bool selected_in_list =
+        locations.size() > 1 && std::ranges::contains(locations, location);
+    if (!location.empty() && !selected_in_list) {
+        text += string_format(_("Selected location: %s\n"), location);
+    }
+    if (!locations.empty() && !(locations.size() == 1 && locations.front() == location)) {
+        text += "\n" + std::string(_("Starting locations")) + "\n";
+        for (const auto& name : locations) {
+            text +=
+                "  "
+                + (selected_in_list && name == location
+                       ? string_format(_("%s (selected)"), name)
+                       : name)
+                + "\n";
+        }
+    }
+    text += "\n";
     if (const auto vehicle = scen.vehicle()) {
         text += string_format(_("Starting vehicle: %s\n"), _(vehicle->name));
     }
@@ -525,7 +568,9 @@ static auto scenario_details(const scenario& scen, const avatar& u) -> std::stri
     const auto bionic_name = [](const bionic_id& id) { return id->name.translated(); };
     const auto spell_name = [](const spell_id& id) { return id->name.translated(); };
     add_list(_("Required traits"), scen.get_locked_traits(), trait_name);
-    add_list(_("Additional traits"), scen.allowed_traits(), trait_name);
+    if (!scen.allowed_traits().empty()) {
+        text += "\n" + std::string(_("Additional choices are available on the Traits tab."));
+    }
     add_list(_("Forbidden traits"), scen.forbidden_traits(), trait_name);
     add_list(_("Required bionics"), scen.get_locked_bionics(), bionic_name);
     add_list(_("Starting spells"), scen.forced_spells(), spell_name);
@@ -646,6 +691,24 @@ auto newcharacter::background_compatible(
 
 namespace {
 
+struct draft_status {
+    bool explicit_profession = false;
+    bool customized = false;
+};
+
+auto confirm_choice(const std::string& message) -> bool {
+    return query_popup()
+               .context("YESNO")
+               .message("%s", message)
+               .allow_cancel(true)
+               .option("YES")
+               .option("NO")
+               .cursor(1)
+               .query()
+               .action
+        == "YES";
+}
+
 auto profession_compatible(const scenario& scen, const profession& prof, bool male) -> bool {
     if (!std::ranges::contains(scen.permitted_professions(), prof.ident())) { return false; }
     const auto required = newcharacter::starting_traits(scen, prof, {});
@@ -697,7 +760,8 @@ void apply_selection(avatar& u, const creation_selection& selection) {
 
 auto reconcile(
     avatar& u, creation_selection& current, const scenario& scen, profession_id prof, bool male,
-    bool confirm_losses = true) -> bool {
+    draft_status& draft, bool confirm_losses = true) -> bool {
+    const bool scenario_changed = &scen != g->scen;
     if (!profession_compatible(scen, *prof, male)) { prof = default_profession(scen, male); }
     if (!prof) {
         popup(_("No compatible profession is available."));
@@ -706,19 +770,15 @@ auto reconcile(
 
     creation_selection next;
     std::vector<std::string> losses;
-    if (prof != u.prof && &scen != g->scen) {
-        losses.push_back(string_format(
-            _("Profession: %s → %s"), u.prof->gender_appropriate_name(u.male),
-            prof->gender_appropriate_name(male)));
-    }
-    if (&scen != g->scen && !u.random_start_location && !scen.allowed_start(u.start_location)) {
-        losses.push_back(string_format(_("Starting location: %s"), u.start_location->name()));
+    if (prof != u.prof && scenario_changed && draft.explicit_profession) {
+        losses.push_back(
+            string_format(_("Profession: %s"), u.prof->gender_appropriate_name(u.male)));
     }
     for (const auto& id : current.experiences) {
         if (background_compatible(id, scen, *prof, male, next)) {
             next.experiences.push_back(id);
         } else {
-            losses.push_back(id->name.translated());
+            losses.push_back(string_format(_("Background: %s"), id->name.translated()));
         }
     }
     for (const auto& id : current.traits) {
@@ -726,25 +786,28 @@ auto reconcile(
             && trait_compatible(id, scen, *prof, male, starting_traits(scen, *prof, next))) {
             next.traits.insert(id);
         } else {
-            losses.push_back(id->name());
+            losses.push_back(string_format(_("Trait: %s"), id->name()));
         }
     }
-    const auto traits = starting_traits(scen, *prof, next);
-    for (const auto& id : u.get_base_traits()) {
-        if (cosmetic(id) && !traits.contains(id)
-            && !trait_compatible(id, scen, *prof, male, traits)) {
-            losses.push_back(id->name());
-        }
+    if (confirm_losses && !losses.empty()) {
+        std::string list;
+        for (const auto& loss : losses) { list += "  " + loss + "\n"; }
+        const auto message =
+            scenario_changed
+                ? string_format(_("Changing to %s will remove:\n\n%s\nChange scenario?"),
+                                scen.gender_appropriate_name(male), list)
+            : prof != u.prof
+                ? string_format(_("Changing to %s will remove:\n\n%s\nChange profession?"),
+                                prof->gender_appropriate_name(male), list)
+                : string_format(_("Changing gender will remove:\n\n%s\nChange gender?"), list);
+        if (!confirm_choice(message)) { return false; }
     }
-    if (confirm_losses && !losses.empty()
-        && !query_yn(_("This change removes or replaces:\n%s\nContinue?"),
-                     enumerate_as_string(losses))) {
-        return false;
-    }
+    if (scenario_changed && prof != u.prof) { draft.explicit_profession = false; }
     g->scen = &scen;
     u.prof = prof;
     u.male = male;
-    if (!scen.allowed_start(u.start_location) || u.random_start_location) {
+    if (scen.start_location_count() == 1 || !scen.allowed_start(u.start_location)
+        || u.random_start_location) {
         u.start_location = scen.start_location();
         u.random_start_location = scen.start_location_count() > 1;
     }
@@ -759,31 +822,42 @@ auto trait_source(const avatar& u, const creation_selection& selection, const tr
     -> std::string {
     std::vector<std::string> sources;
     if (g->scen->is_locked_trait(trait)) { sources.push_back(_("Required by scenario")); }
-    if (u.prof->is_locked_trait(trait)) { sources.push_back(_("Granted by profession")); }
+    if (u.prof->is_locked_trait(trait)) { sources.push_back(_("Required by profession")); }
     for (const auto& id : selection.experiences) {
         if (std::ranges::contains(id->traits, trait)) {
-            sources.push_back(string_format(_("Granted by %s"), id->name.translated()));
+            sources.push_back(string_format(_("Granted by background: %s"), id->name.translated()));
         }
     }
     return sources.empty() ? std::string{} : enumerate_as_string(sources);
 }
 
-auto skill_details(const auto& skills) -> std::string {
+auto skill_details(const auto& skills, const std::map<skill_id, int>& other = {}) -> std::string {
+    std::vector<std::pair<skill_id, int>> ordered(skills.begin(), skills.end());
+    std::ranges::sort(ordered, [](const auto& a, const auto& b) {
+        return a.second != b.second
+                 ? a.second > b.second
+                 : localized_compare(a.first->name(), b.first->name());
+    });
     std::string result;
-    for (const auto& [id, level] : skills) {
-        result += string_format(_("%s: %d\n"), id->name(), level);
+    for (const auto& [id, level] : ordered) {
+        if (level <= 0) { continue; }
+        result += string_format(_("%s: %d"), id->name(), level);
+        if (const auto it = other.find(id); it != other.end() && it->second >= level) {
+            result += string_format(_(" — already provided at level %d"), it->second);
+        }
+        result += "\n";
     }
     return result;
 }
 
 auto location_name(const avatar& u) -> std::string {
-    return u.random_start_location ? _("Random compatible location") : u.start_location->name();
+    return u.random_start_location ? _("Random Location") : u.start_location->name();
 }
 
-void choose_location(avatar& u) {
+auto choose_location(avatar& u) -> bool {
     uilist menu;
     menu.text = _("Starting location");
-    menu.entries.emplace_back(0, true, -1, _("Random compatible location"));
+    menu.entries.emplace_back(0, true, -1, _("Random Location"));
     const auto& locations = g->scen->allowed_start_locations();
     for (const auto& id : locations) {
         const int index = static_cast<int>(menu.entries.size());
@@ -791,14 +865,22 @@ void choose_location(avatar& u) {
         if (!u.random_start_location && u.start_location == id) { menu.selected = index; }
     }
     menu.query();
-    if (menu.ret < 0) { return; }
+    if (menu.ret < 0) { return false; }
+    const bool changed =
+        menu.ret == 0
+            ? !u.random_start_location
+            : u.random_start_location || u.start_location != locations[menu.ret - 1];
     u.random_start_location = menu.ret == 0;
     if (!u.random_start_location) { u.start_location = locations[menu.ret - 1]; }
+    return changed;
 }
 
-auto details_host(creation_page page) -> detail_list::page_host {
-    return {5, [page](const catacurses::window& w) { draw_character_tabs(w, page); },
-            [] { return query_yn(_("Return to main menu?")); }};
+auto details_host(creation_page page, const draft_status& draft) -> detail_list::page_host {
+    return {3, [page](const catacurses::window& w) { draw_character_tabs(w, page); },
+            [&draft] {
+                return !draft.customized
+                    || confirm_choice(_("Discard this character and return to the main menu?"));
+            }};
 }
 
 void add_navigation(detail_list& menu, creation_page page) {
@@ -810,9 +892,9 @@ void add_navigation(detail_list& menu, creation_page page) {
          [page](auto) { return page != creation_page::scenario; }});
 }
 
-void add_rerolls(detail_list& menu) {
-    const auto confirm = [](auto) {
-        return query_yn(_("Replace your current character choices?"));
+void add_rerolls(detail_list& menu, const draft_status& draft) {
+    const auto confirm = [&draft](auto) {
+        return !draft.customized || confirm_choice(_("Replace your current character choices?"));
     };
     menu.add_action(
         {"REROLL_CHARACTER", to_translation("Random character, same scenario"), confirm});
@@ -833,6 +915,11 @@ struct categorized_entries {
         section->entries.push_back(std::move(entry));
     }
 };
+
+template <std::size_t N>
+auto category_order(const translation& category, const std::array<translation, N>& order) -> int {
+    return std::ranges::find(order, category) - order.begin();
+}
 
 bool edit_search(std::string& filter) {
     string_input_popup input;
@@ -865,13 +952,24 @@ void add_search(
          }});
 }
 
-auto equipment_details(const profession& prof, const avatar& u) -> std::string {
-    const auto [wielded, worn, carried] = preview_starting_equipment(prof, u);
-    std::string result = _("Example equipment; exact items may vary.");
-    if (!wielded.empty()) { result += "\n\n" + std::string(_("Wielded")) + "\n" + wielded; }
-    if (!worn.empty()) { result += "\n\n" + std::string(_("Worn")) + "\n" + worn; }
-    if (!carried.empty()) { result += "\n\n" + std::string(_("Inventory")) + "\n" + carried; }
-    return result;
+auto equipment_summary(const starting_equipment_preview& preview) -> std::string {
+    if (preview.wielded.empty() && preview.worn.empty() && preview.inventory.empty()) { return {}; }
+    std::string text;
+    const std::size_t limit = std::min<std::size_t>(6, preview.notable.size());
+    for (std::size_t i = 0; i < limit; ++i) { text += preview.notable[i].second + "\n"; }
+    if (preview.clothing > 0) {
+        text +=
+            string_format(
+                vgettext("%d piece of clothing", "%d pieces of clothing", preview.clothing),
+                preview.clothing)
+            + "\n";
+    }
+    const int remaining = preview.supplies + static_cast<int>(preview.notable.size() - limit);
+    if (remaining > 0) {
+        text +=
+            string_format(vgettext("%d other item", "%d other items", remaining), remaining) + "\n";
+    }
+    return text + _("Exact loadout may vary.");
 }
 
 auto other_benefits(const profession& prof, const scenario* scen = nullptr) -> std::string {
@@ -904,17 +1002,27 @@ auto other_benefits(const profession& prof, const scenario* scen = nullptr) -> s
     return text;
 }
 
-auto browse_scenarios(avatar& u, creation_selection& selection, bool cities) -> std::string {
+auto browse_scenarios(avatar& u, creation_selection& selection, draft_status& draft, bool cities)
+    -> std::string {
+    static const std::array order{
+        to_translation("Standard"),
+        to_translation("Survival Challenges"),
+        to_translation("Escape"),
+        to_translation("Late Starts"),
+        to_translation("Military & Vehicles"),
+        to_translation("Unusual"),
+        to_translation("Themed"),
+    };
     std::vector<const scenario*> scenarios;
     for (const auto& scen : scenario::get_all()) {
         if (scenario_is_selectable(scen, cities)) { scenarios.push_back(&scen); }
     }
     std::ranges::sort(scenarios, [&](const auto* a, const auto* b) {
+        const auto ar = category_order(a->creation_category_label(), order);
+        const auto br = category_order(b->creation_category_label(), order);
+        if (ar != br) { return ar < br; }
         if (a->creation_order() != b->creation_order()) {
             return a->creation_order() < b->creation_order();
-        }
-        if (a->creation_category() != b->creation_category()) {
-            return localized_compare(a->creation_category(), b->creation_category());
         }
         return localized_compare(
             a->gender_appropriate_name(u.male), b->gender_appropriate_name(u.male));
@@ -928,45 +1036,73 @@ auto browse_scenarios(avatar& u, creation_selection& selection, bool cities) -> 
         if (current) { selected = i; }
         entries.add(
             scen.creation_category(),
-            {.id = i,
-             .label = name,
-             .detail_title = name,
-             .details = scenario_details(scen, u),
-             .committed = current});
+            {.id = i, .label = name, .detail_title = name, .details = {}, .committed = current});
     }
+    const auto describe = [&](int id) {
+        const auto* scen = scenarios[id];
+        return scenario_details(*scen, u, scen == g->scen ? location_name(u) : std::string{});
+    };
     detail_list menu(
         {}, "NEW_CHAR_SCENARIOS",
-        {{{0, {}}, _("No scenarios available."), {}, {}, entries.sections}},
-        {.indicators = detail_list::selection_mode::single});
+        {{{0, {}}, _("No scenarios available."), {}, describe, entries.sections}},
+        {.list_percent = 35, .indicators = detail_list::selection_mode::single});
     menu.select_entry(selected);
-    menu.set_summary(string_format(_("Location: %s"), location_name(u)));
     add_navigation(menu, creation_page::scenario);
-    add_rerolls(menu);
-    add_search(menu, entries, [&] { return string_format(_("Location: %s"), location_name(u)); });
+    add_rerolls(menu, draft);
+    add_search(menu, entries);
     menu.add_action(
         {"CONFIRM", to_translation("Choose scenario"),
-         [&](auto id) { return reconcile(u, selection, *scenarios[*id], u.prof, u.male); },
+         [&](auto id) {
+             if (!reconcile(u, selection, *scenarios[*id], u.prof, u.male, draft)) { return false; }
+             draft.customized = true;
+             return true;
+         },
          [&](auto id) { return id && *id != selected; }});
     menu.add_action(
         {"CHOOSE_LOCATION", to_translation("Starting location"),
          [&](auto) {
-             choose_location(u);
-             menu.set_summary(string_format(_("Location: %s"), location_name(u)));
+             if (choose_location(u)) {
+                 draft.customized = true;
+                 menu.refresh_detail();
+             }
              return false;
          },
          [&](auto) { return g->scen->start_location_count() > 1; }});
-    return menu.run_in_page(details_host(creation_page::scenario)).action;
+    return menu.run_in_page(details_host(creation_page::scenario, draft)).action;
 }
 
-auto browse_professions(avatar& u, creation_selection& selection) -> std::string {
+auto browse_professions(avatar& u, creation_selection& selection, draft_status& draft)
+    -> std::string {
+    static const std::array order{
+        to_translation("Ordinary People"),
+        to_translation("Trades & Industry"),
+        to_translation("Outdoors & Agriculture"),
+        to_translation("Business & Society"),
+        to_translation("Science & Technology"),
+        to_translation("Medicine"),
+        to_translation("Emergency Services"),
+        to_translation("Transportation"),
+        to_translation("Military"),
+        to_translation("Criminal"),
+        to_translation("Entertainment & Sports"),
+        to_translation("Unusual"),
+    };
+    const auto rank = [&](const profession& prof) {
+        return std::min<
+            int>(category_order(prof.creation_category_label(), order), order.size() - 1);
+    };
+    const auto recommended = default_profession(*g->scen, u.male);
     auto professions = g->scen->permitted_professions();
     std::erase_if(professions, [&](const auto& id) {
         return !profession_compatible(*g->scen, *id, u.male);
     });
     std::ranges::sort(professions, [&](const auto& a, const auto& b) {
+        const auto priority = [&](const auto& id) {
+            return std::tuple{id != recommended, rank(*id), id->creation_order()};
+        };
+        if (priority(a) != priority(b)) { return priority(a) < priority(b); }
         return localized_compare(
-            std::pair(a->creation_category(), a->gender_appropriate_name(u.male)),
-            std::pair(b->creation_category(), b->gender_appropriate_name(u.male)));
+            a->gender_appropriate_name(u.male), b->gender_appropriate_name(u.male));
     });
     categorized_entries entries;
     int selected = 0;
@@ -976,48 +1112,71 @@ auto browse_professions(avatar& u, creation_selection& selection) -> std::string
         const bool current = prof.ident() == u.prof;
         if (current) { selected = i; }
         entries.add(
-            prof.creation_category(),
+            prof.ident() == recommended && recommended != profession::generic()
+                ? _("Recommended for this scenario")
+                : order[rank(prof)].translated(),
             {.id = i, .label = name, .detail_title = name, .details = {}, .committed = current});
     }
     const auto describe = [&](int i) {
         const auto& prof = *professions[i];
         auto text =
             prof.description(u.male) + "\n\n"
-            + string_format(_("Starting advantage: %s\n\n"), prof.creation_advantage())
-            + skill_details(prof.skills());
+            + string_format(_("Starting advantage: %s\n"), prof.creation_advantage());
+        const auto append = [&](const std::string& label, const std::string& value) {
+            if (!value.empty()) { text += "\n" + label + "\n" + value; }
+        };
+        append(_("Skills"), skill_details(prof.skills()));
+        append(_("Starting equipment"), equipment_summary(preview_starting_equipment(prof, u)));
+        auto benefits = other_benefits(prof);
         for (const auto& id : prof.get_locked_traits()) {
-            text += string_format(_("Required trait: %s\n"), id->name());
+            benefits += string_format(_("Required trait: %s\n"), id->name());
         }
+        append(_("Other benefits"), benefits);
+        std::string drawbacks;
         for (const auto& dependency : prof.addictions()) {
-            text += addiction_name(dependency) + "\n";
+            drawbacks += addiction_name(dependency) + "\n";
         }
-        return text + "\n" + other_benefits(prof) + "\n" + equipment_details(prof, u);
+        append(_("Drawbacks"), drawbacks);
+        return text;
     };
     detail_list menu(
         {}, "NEW_CHAR_PROFESSIONS",
         {{{0, {}}, _("No professions match."), {}, describe, entries.sections}},
-        {.indicators = detail_list::selection_mode::single});
+        {.list_percent = 35, .indicators = detail_list::selection_mode::single});
     menu.select_entry(selected);
     add_navigation(menu, creation_page::profession);
-    const auto count = [&] {
-        return string_format(_("%d available"), static_cast<int>(professions.size()));
-    };
-    menu.set_summary(count());
-    add_search(menu, entries, count);
+    add_search(menu, entries);
     menu.add_action(
         {"CONFIRM", to_translation("Choose profession"),
-         [&](auto id) { return reconcile(u, selection, *g->scen, professions[*id], u.male); },
-         [&](auto id) { return id && *id != selected; }});
-    return menu.run_in_page(details_host(creation_page::profession)).action;
+         [&](auto id) {
+             if (*id != selected
+                 && !reconcile(u, selection, *g->scen, professions[*id], u.male, draft)) {
+                 return false;
+             }
+             draft.explicit_profession = true;
+             draft.customized = true;
+             return true;
+         },
+         [&](auto id) { return id && (*id != selected || !draft.explicit_profession); }});
+    return menu.run_in_page(details_host(creation_page::profession, draft)).action;
 }
 
-auto browse_backgrounds(avatar& u, creation_selection& selection) -> std::string {
+auto browse_backgrounds(avatar& u, creation_selection& selection, draft_status& draft)
+    -> std::string {
+    static const std::array order{
+        to_translation("Outdoors"),      to_translation("Technical"),
+        to_translation("Craftsmanship"), to_translation("Athletics"),
+        to_translation("Combat"),        to_translation("Lifestyle & Community"),
+        to_translation("Dependencies"),
+    };
     std::vector<const background*> ordered;
     for (const auto& bg : backgrounds.get_all()) { ordered.push_back(&bg); }
-    std::ranges::sort(ordered, [](const background* a, const background* b) {
-        return localized_compare(
-            std::pair(a->category.translated(), a->name.translated()),
-            std::pair(b->category.translated(), b->name.translated()));
+    std::ranges::sort(ordered, [&](const background* a, const background* b) {
+        const auto priority = [&](const auto& bg) {
+            return std::pair{category_order(bg.category, order), bg.creation_order};
+        };
+        if (priority(*a) != priority(*b)) { return priority(*a) < priority(*b); }
+        return localized_compare(a->name.translated(), b->name.translated());
     });
     const auto selected = [&](int i) {
         return std::ranges::contains(selection.experiences, ordered[i]->id);
@@ -1034,7 +1193,14 @@ auto browse_backgrounds(avatar& u, creation_selection& selection) -> std::string
             const auto& bg = *ordered[i];
             const auto name = bg.name.translated();
             if ((selected_only && !selected(i)) || !lcmatch(name, filter)) { continue; }
-            auto details = bg.description.translated() + "\n\n" + skill_details(bg.skills);
+            auto others = selection.experiences;
+            std::erase(others, bg.id);
+            const auto skills = skill_details(bg.skills, starting_skills(*u.prof, others));
+            auto details = bg.description.translated() + "\n";
+            if (!skills.empty()) {
+                details += "\n" + std::string(_("Starting skills")) + "\n" + skills;
+            }
+            if (!bg.traits.empty()) { details += "\n" + std::string(_("Characteristics")) + "\n"; }
             for (const auto& trait : bg.traits) { details += trait->name() + "\n"; }
             for (const auto& dep : bg.addictions) {
                 details += addiction_name(dep) + "\n" + addiction_text(dep) + "\n";
@@ -1059,8 +1225,9 @@ auto browse_backgrounds(avatar& u, creation_selection& selection) -> std::string
     const auto rebuild = [&] {
         if (selection.experiences.empty()) { selected_only = false; }
         menu.set_sections(0, make_entries());
-        std::string summary =
-            string_format(_("%d selected"), static_cast<int>(selection.experiences.size()));
+        const auto count = selection.experiences.size();
+        std::string summary = string_format(
+            vgettext("%d background selected", "%d backgrounds selected", count), count);
         if (selected_only) { summary += "   " + std::string(_("Showing selected")); }
         if (!filter.empty()) { summary += "   " + string_format(_("Filter: %s"), filter); }
         menu.set_summary(summary);
@@ -1090,20 +1257,131 @@ auto browse_backgrounds(avatar& u, creation_selection& selection) -> std::string
                  selection.experiences.push_back(bg.id);
              }
              apply_selection(u, selection);
+             draft.customized = true;
              rebuild();
              return false;
          },
          [&](auto id) { return id && available(*id); }});
-    return menu.run_in_page(details_host(creation_page::backgrounds)).action;
+    return menu.run_in_page(details_host(creation_page::backgrounds, draft)).action;
 }
 
 auto attribute_values(const avatar& u) -> std::string {
-    return string_format(
-        _("Strength: %d\nDexterity: %d\nIntelligence: %d\nPerception: %d"), u.get_str_base(),
-        u.get_dex_base(), u.get_int_base(), u.get_per_base());
+    const std::array values{
+        std::pair{_("Strength"), u.get_str_base()},
+        std::pair{_("Dexterity"), u.get_dex_base()},
+        std::pair{_("Intelligence"), u.get_int_base()},
+        std::pair{_("Perception"), u.get_per_base()},
+    };
+    int width = 0;
+    for (const auto& [label, value] : values) { width = std::max(width, utf8_width(label)); }
+    std::string text;
+    for (const auto& [label, value] : values) {
+        text += std::string(label) + std::string(width - utf8_width(label) + 2, ' ')
+              + string_format("%2d\n", value);
+    }
+    return text;
 }
 
-auto browse_traits(avatar& u, creation_selection& selection) -> std::string {
+struct characteristic_group {
+    translation label;
+    translation explanation;
+    int (Character::*attribute)() const = nullptr;
+};
+
+auto characteristic(const translation& label) -> const characteristic_group* {
+    static const std::array groups{
+        characteristic_group{
+            to_translation("Strength"),
+            to_translation("Strength increases carrying capacity and melee damage."),
+            &Character::get_str_base},
+        characteristic_group{
+            to_translation("Dexterity"),
+            to_translation("Dexterity helps you dodge and land melee attacks."),
+            &Character::get_dex_base},
+        characteristic_group{
+            to_translation("Intelligence"),
+            to_translation("Intelligence helps you read faster and learn from books."),
+            &Character::get_int_base},
+        characteristic_group{
+            to_translation("Perception"),
+            to_translation("Perception helps you notice traps and aim ranged weapons."),
+            &Character::get_per_base},
+        characteristic_group{
+            to_translation("Endurance"),
+            to_translation(
+                "Endurance affects how long you can exert yourself before running out of stamina.")},
+        characteristic_group{
+            to_translation("Movement speed"),
+            to_translation("Movement speed affects how quickly you cross terrain.")},
+        characteristic_group{
+            to_translation("Carrying capacity"),
+            to_translation(
+                "Carrying capacity determines how much weight you can carry without being overburdened.")},
+        characteristic_group{
+            to_translation("Durability"),
+            to_translation("Durability changes how many hit points your body parts have.")},
+        characteristic_group{
+            to_translation("Skin durability"),
+            to_translation("Skin durability affects your natural protection against damage.")},
+        characteristic_group{
+            to_translation("Footstep noise"),
+            to_translation("Noisy footsteps can give away your position to nearby creatures.")},
+        characteristic_group{
+            to_translation("Organization"),
+            to_translation("Organization affects how much volume you can store in your equipment.")},
+        characteristic_group{
+            to_translation("Healing"),
+            to_translation("Healing affects how fast damaged body parts recover.")},
+        characteristic_group{
+            to_translation("Pain sensitivity"),
+            to_translation("Pain sensitivity affects how much pain you experience from injuries.")},
+        characteristic_group{to_translation("Metabolism"),
+                             to_translation("Metabolism affects how quickly you burn calories.")},
+        characteristic_group{
+            to_translation("Sleep requirements"),
+            to_translation("Sleep requirements affect how quickly you tire while awake.")},
+        characteristic_group{
+            to_translation("Ease of sleeping"),
+            to_translation("Ease of sleeping affects how readily you fall asleep.")},
+        characteristic_group{
+            to_translation("Addiction susceptibility"),
+            to_translation(
+                "Susceptibility affects how readily you become dependent on an addictive substance.")},
+        characteristic_group{
+            to_translation("Substance tolerance"),
+            to_translation("Tolerance affects your response to drugs and alcohol.")},
+        characteristic_group{
+            to_translation("Eyesight"),
+            to_translation(
+                "Eyesight affects what you can see, including at a distance or in dim light.")},
+        characteristic_group{
+            to_translation("Hearing"),
+            to_translation("Hearing affects how well you detect sounds around you.")},
+        characteristic_group{
+            to_translation("Navigation"),
+            to_translation("Navigation affects how much of the surrounding overmap you can see.")},
+        characteristic_group{
+            to_translation("Body scent"),
+            to_translation("Creatures that track scent can follow the trail you leave.")},
+        characteristic_group{
+            to_translation("Learning"),
+            to_translation("Learning affects how quickly practice improves your skills.")},
+        characteristic_group{
+            to_translation("Reading"),
+            to_translation("Reading affects the time you spend on each chapter of a book.")},
+        characteristic_group{
+            to_translation("Temperament"),
+            to_translation(
+                "Temperament affects your morale and how you respond to morale changes.")},
+        characteristic_group{
+            to_translation("Attractiveness"),
+            to_translation("Attractiveness affects how other people react to you.")},
+    };
+    const auto group = std::ranges::find(groups, label, &characteristic_group::label);
+    return group == groups.end() ? nullptr : &*group;
+}
+
+auto browse_traits(avatar& u, creation_selection& selection, draft_status& draft) -> std::string {
     static const std::array categories{
         std::pair{"aptitude", to_translation("Aptitude")},
         std::pair{"physical", to_translation("Physical")},
@@ -1135,11 +1413,15 @@ auto browse_traits(avatar& u, creation_selection& selection) -> std::string {
             }
         }
         std::ranges::sort(traits, [](const auto& a, const auto& b) {
-            const auto group_a = a->creation_group.translated();
-            const auto group_b = b->creation_group.translated();
+            const auto& group_a = a->creation_group;
+            const auto& group_b = b->creation_group;
             if (group_a != group_b) {
                 if (group_a.empty() || group_b.empty()) { return !group_a.empty(); }
-                return localized_compare(group_a, group_b);
+                const auto* ra = characteristic(group_a);
+                const auto* rb = characteristic(group_b);
+                if (ra && rb) { return ra < rb; }
+                if (ra != rb) { return ra != nullptr; }
+                return localized_compare(group_a.translated(), group_b.translated());
             }
             if (a->creation_order != b->creation_order) {
                 return a->creation_order < b->creation_order;
@@ -1207,7 +1489,7 @@ auto browse_traits(avatar& u, creation_selection& selection) -> std::string {
     const auto name = [&](int index) -> std::string {
         const auto& item = choices[index];
         return item.trait ? (*item.trait)->name()
-             : item.category == _("Aptitude")
+             : characteristic(item.group) && characteristic(item.group)->attribute
                  ? _("Average")
                  : _("Normal");
     };
@@ -1215,9 +1497,15 @@ auto browse_traits(avatar& u, creation_selection& selection) -> std::string {
         if (auto proposed = change(index)) {
             selection = std::move(*proposed);
             apply_selection(u, selection);
+            draft.customized = true;
         }
     };
-    settings_list menu({}, "NEW_CHAR_TRAITS", {.label_percent = 48, .detail_pane = true});
+    settings_list menu(
+        {}, "NEW_CHAR_TRAITS",
+        {.label_percent = 46,
+         .detail_pane = true,
+         .controls_percent = 45,
+         .min_controls_width = 49});
     std::string category;
     for (int first = 0; first < static_cast<int>(choices.size());) {
         const auto& item = choices[first];
@@ -1246,14 +1534,27 @@ auto browse_traits(avatar& u, creation_selection& selection) -> std::string {
             const int index = current();
             const auto& choice = choices[index];
             const auto reason = source(index);
-            std::string details =
-                choice.trait ? (*choice.trait)->desc() : _("No modifier for this characteristic.");
+            std::string details;
+            if (const auto* group = characteristic(choice.group)) {
+                details = group->explanation.translated() + "\n\n";
+                if (group->attribute) {
+                    details += string_format(_("Current value: %d\n"), (u.*group->attribute)());
+                }
+                details += string_format(_("Characteristic: %s\n\n"), name(index));
+            }
+            details += choice.trait ? (*choice.trait)->desc() : _("No unusual modifier.");
             if (!reason.empty()) {
                 details += "\n\n" + reason;
+                if (!g->scen->is_locked_trait(*choice.trait)
+                    && !u.prof->is_locked_trait(*choice.trait)) {
+                    details +=
+                        "\n"
+                        + std::string(
+                            _("Remove the granting background to change this characteristic."));
+                }
             } else if (!change(index)) {
                 details += "\n\n" + std::string(_("Incompatible with current selections."));
             }
-            if (choice.category == _("Aptitude")) { details += "\n\n" + attribute_values(u); }
             return details;
         };
         if (item.group.empty()) {
@@ -1267,6 +1568,7 @@ auto browse_traits(avatar& u, creation_selection& selection) -> std::string {
                  {},
                  true});
         } else {
+            const auto* group = characteristic(item.group);
             menu.add_row(
                 {item.group.translated(),
                  settings_list::enumeration{
@@ -1281,6 +1583,12 @@ auto browse_traits(avatar& u, creation_selection& selection) -> std::string {
                                  break;
                              }
                          }
+                     },
+                     {},
+                     [&, group] {
+                         return group && group->attribute
+                                  ? std::to_string((u.*group->attribute)())
+                                  : std::string{};
                      }},
                  describe,
                  [current, source] { return source(current()).empty(); },
@@ -1296,7 +1604,7 @@ auto browse_traits(avatar& u, creation_selection& selection) -> std::string {
     };
     menu.add_shortcut({"NEXT_TAB", to_translation("Next tab")}, [&] { leave("NEXT_TAB"); });
     menu.add_shortcut({"PREV_TAB", to_translation("Previous tab")}, [&] { leave("PREV_TAB"); });
-    const auto frame = details_host(creation_page::traits);
+    const auto frame = details_host(creation_page::traits, draft);
     menu.run_in_page({frame.header_rows, frame.draw_frame, frame.confirm_exit});
     return action;
 }
@@ -1318,7 +1626,15 @@ auto appearance_locked(const avatar& u, const creation_selection& choices, const
     return selected && (!cosmetic(*selected) || !trait_source(u, choices, *selected).empty());
 }
 
-void choose_appearance(avatar& u, const std::string& type, const std::string& title) {
+void change_appearance(avatar& u, const std::string& type, std::optional<trait_id> trait) {
+    if (trait) {
+        set_cosmetic_trait(u, type, *trait);
+    } else if (const auto current = selected_cosmetic_trait(u, type)) {
+        u.toggle_trait(*current);
+    }
+}
+
+auto choose_appearance(avatar& u, const std::string& type, const std::string& title) -> bool {
     uilist menu;
     menu.text = title;
     menu.desc_enabled = true;
@@ -1336,15 +1652,38 @@ void choose_appearance(avatar& u, const std::string& type, const std::string& ti
     }
     if (menu.entries.empty()) {
         popup(_("No appearance choices are available."));
-        return;
+        return false;
     }
     menu.query();
-    if (menu.ret < 0) { return; }
-    if (menu.ret == none) {
-        if (selected) { u.toggle_trait(*selected); }
-    } else {
-        set_cosmetic_trait(u, type, traits[menu.ret]);
+    if (menu.ret < 0) { return false; }
+    const auto choice = menu.ret == none ? std::nullopt : std::optional{traits[menu.ret]};
+    if (choice == selected) { return false; }
+    change_appearance(u, type, choice);
+    return true;
+}
+
+auto cycle_appearance(avatar& u, const std::string& type, int direction) -> bool {
+    const auto traits = appearance_choices(u, type);
+    const bool optional = !mutation_type_is_mandatory(type);
+    const int count = static_cast<int>(traits.size()) + optional;
+    if (count == 0) {
+        popup(_("No appearance choices are available."));
+        return false;
     }
+    const auto selected = selected_cosmetic_trait(u, type);
+    const int index =
+        selected ? std::ranges::find(traits, *selected) - traits.begin()
+                 : static_cast<int>(traits.size());
+    const int next =
+        index < count ? (index + direction + count) % count
+        : direction > 0
+            ? 0
+            : count - 1;
+    if (next == index) { return false; }
+    change_appearance(
+        u, type,
+        next == static_cast<int>(traits.size()) ? std::nullopt : std::optional{traits[next]});
+    return true;
 }
 
 void randomize_appearance(avatar& u, const creation_selection& selection) {
@@ -1365,28 +1704,10 @@ void randomize_appearance(avatar& u, const creation_selection& selection) {
     }
 }
 
-#if defined(TILES)
-template <typename Host>
-auto prepare_preview(character_preview_window& preview, avatar& u, Host& host) -> bool {
-    if (!get_option<bool>("USE_CHARACTER_PREVIEW") || !get_option<bool>("USE_TILES")) {
-        return false;
-    }
-    preview.init(&u);
-    host.right_panel_width = 24;
-    host.on_resize = [&] {
-        constexpr auto orientation = character_preview_window::Orientation{
-            character_preview_window::TOP_RIGHT, character_preview_window::Margin{0, 2, 5, 0}};
-        preview.prepare(8, 22, &orientation, 0, true);
-    };
-    host.draw_overlay = [&] { preview.display(); };
-    return true;
-}
-#endif
-
-auto edit_identity(avatar& u, creation_selection& selection) -> std::string {
+auto edit_identity(avatar& u, creation_selection& selection, draft_status& draft) -> std::string {
     const bool sharing = MAP_SHARING::isSharing();
     const auto [min_age, max_age] = profession_age_bounds(*u.prof);
-    settings_list menu({}, "NEW_CHAR_DESCRIPTION", {.description_rows = 2});
+    settings_list menu({}, "NEW_CHAR_DESCRIPTION", {.label_percent = 36, .description_rows = 2});
     std::string action = "QUIT";
     const auto leave = [&](std::string next) {
         action = std::move(next);
@@ -1399,7 +1720,14 @@ auto edit_identity(avatar& u, creation_selection& selection) -> std::string {
         menu.add_row(
             {_("Name"),
              settings_list::text{
-                 [&] { return u.name; }, [&](const std::string& name) { u.name = name; }, 1024}});
+                 [&] { return u.name; },
+                 [&](const std::string& name) {
+                     if (u.name != name) {
+                         u.name = name;
+                         draft.customized = true;
+                     }
+                 },
+                 1024}});
     }
     const auto gender = menu.add_row(
         {_("Gender"),
@@ -1409,51 +1737,76 @@ auto edit_identity(avatar& u, creation_selection& selection) -> std::string {
                  if (!profession_compatible(*g->scen, *u.prof, !u.male)) {
                      popup(_(
                          "The current start requires a characteristic incompatible with that gender."));
-                 } else if (reconcile(u, selection, *g->scen, u.prof, !u.male)) {
-                     leave("CHANGE_GENDER");
+                 } else if (reconcile(u, selection, *g->scen, u.prof, !u.male, draft)) {
+                     draft.customized = true;
                  }
              }}});
     menu.bind_row({"CHANGE_GENDER", to_translation("Gender")}, gender);
     menu.add_row(
         {_("Age"),
-         settings_list::numeric{[&] { return u.base_age(); }, [&](int age) { u.set_base_age(age); },
-                                min_age, max_age}});
+         settings_list::numeric{
+             [&] { return u.base_age(); },
+             [&](int age) {
+                 u.set_base_age(age);
+                 draft.customized = true;
+             },
+             min_age, max_age}});
     menu.add_row(
         {_("Height (cm)"),
-         settings_list::numeric{[&] { return u.base_height(); },
-                                [&](int height) { u.set_base_height(height); }, 145, 200}});
+         settings_list::numeric{
+             [&] { return u.base_height(); },
+             [&](int height) {
+                 u.set_base_height(height);
+                 draft.customized = true;
+             },
+             145, 200}});
+    menu.add_row({{}, settings_list::separator{}});
     menu.add_row({_("Appearance"), settings_list::heading{}});
     const std::array
         labels{_("Skin tone"), _("Eye color"), _("Hair color"), _("Hairstyle"), _("Facial hair")};
     for (size_t i = 0; i < appearance_types.size(); ++i) {
         const std::string type = appearance_types[i];
         const auto label = labels[i];
-        const auto value = [&, type] {
+        const auto value = [&, type, label] {
             const auto current = selected_cosmetic_trait(u, type);
-            return current ? (*current)->name() : _("None");
+            if (!current) { return std::string(_("None")); }
+            auto name = (*current)->name();
+            const auto prefix =
+                std::string(type == type_hair_style ? _("Hair style") : label) + ": ";
+            if (name.starts_with(prefix)) { name.erase(0, prefix.size()); }
+            return name;
         };
-        if (appearance_locked(u, selection, type)) {
-            menu.add_row(
-                {label, settings_list::read_only{value},
-                 [] { return _("Determined by a mechanical trait or mandatory grant."); }});
-        } else {
-            menu.add_row(
-                {label,
-                 settings_list::action{[&, type, label] { choose_appearance(u, type, label); }},
-                 [value] { return string_format(_("Current: %s"), value()); }});
-        }
+        menu.add_row(
+            {label,
+             settings_list::enumeration{
+                 value,
+                 [&, type](int direction) {
+                     if (cycle_appearance(u, type, direction)) { draft.customized = true; }
+                 },
+                 [&, type, label] {
+                     if (choose_appearance(u, type, label)) { draft.customized = true; }
+                 }},
+             {},
+             [&, type] { return !appearance_locked(u, selection, type); },
+             {},
+             true});
     }
     if (!sharing) {
-        menu.add_row({_("Randomize name"), settings_list::action{[&] { u.pick_name(); }}});
+        menu.add_shortcut({"RANDOMIZE_CHAR_NAME", to_translation("Randomize name")}, [&] {
+            u.pick_name();
+            draft.customized = true;
+        });
     }
-    menu.add_row(
-        {_("Randomize appearance"),
-         settings_list::action{[&] { randomize_appearance(u, selection); }}});
+    menu.add_shortcut({"RANDOMIZE_CHAR_APPEARANCE", to_translation("Randomize appearance")}, [&] {
+        randomize_appearance(u, selection);
+        draft.customized = true;
+    });
     const auto random_identity = [&] {
         const auto traits = starting_traits(*g->scen, *u.prof, selection);
-        if (one_in(2) && std::ranges::all_of(traits, [&](const auto& id) {
-                return gender_compatible(id, !u.male);
-            })) {
+        if (one_in(2) && profession_compatible(*g->scen, *u.prof, !u.male)
+            && std::ranges::all_of(traits, [&](const auto& id) {
+                   return gender_compatible(id, !u.male);
+               })) {
             u.male = !u.male;
             apply_selection(u, selection);
         }
@@ -1461,21 +1814,32 @@ auto edit_identity(avatar& u, creation_selection& selection) -> std::string {
         u.set_base_age(random_age_for_profession(*u.prof));
         u.set_base_height(rng(145, 200));
         randomize_appearance(u, selection);
+        draft.customized = true;
     };
-    menu.add_row({_("Randomize identity"), settings_list::action{random_identity}});
     menu.add_shortcut(
         {"RANDOMIZE_CHAR_DESCRIPTION", to_translation("Randomize identity")}, random_identity);
     menu.add_shortcut({"NEXT_TAB", to_translation("Next tab")}, [&] { leave("NEXT_TAB"); });
     menu.add_shortcut({"PREV_TAB", to_translation("Previous tab")}, [&] { leave("PREV_TAB"); });
-    const auto frame = details_host(creation_page::identity);
+    const auto frame = details_host(creation_page::identity, draft);
     settings_list::page_host host{frame.header_rows, frame.draw_frame, frame.confirm_exit};
+    host.max_controls_width = 52;
 #if defined(TILES)
     character_preview_window preview;
-    const bool show_preview = prepare_preview(preview, u, host);
+    const bool show_preview =
+        get_option<bool>("USE_CHARACTER_PREVIEW") && get_option<bool>("USE_TILES");
     const on_out_of_scope cleanup([&] {
         if (show_preview) { preview.clear(); }
     });
     if (show_preview) {
+        preview.init(&u);
+        host.right_panel_width = 25;
+        host.on_resize = [&] {
+            const int x = std::min(host.max_controls_width, TERMX - host.right_panel_width) + 1;
+            const auto orientation = character_preview_window::
+                Orientation{character_preview_window::TOP_LEFT, {x, 0, frame.header_rows, 0}};
+            preview.prepare(std::min(10, TERMY - frame.header_rows - 9), 20, &orientation, 0, true);
+        };
+        host.draw_overlay = [&] { preview.display(); };
         menu.add_shortcut({"TOGGLE_CHARACTER_PREVIEW_CLOTHES", to_translation("Outfit")}, [&] {
             preview.toggle_clothes();
         });
@@ -1538,39 +1902,43 @@ auto confirm_start(avatar& u, const creation_selection& selection, bool cities) 
                     u.name);
 }
 
-auto review_character(avatar& u, const creation_selection& selection, bool cities) -> std::string {
-    std::vector<detail_list::entry> entries;
-    const auto add = [&](std::string label, std::string text) {
-        if (!text.empty()) {
-            entries.push_back({static_cast<int>(entries.size()), label, label, std::move(text)});
-        }
+auto review_character(
+    avatar& u, const creation_selection& selection, const draft_status& draft, bool cities)
+    -> std::string {
+    sectioned_summary::page sheet{
+        .context = "NEW_CHAR_DESCRIPTION",
+        .title = u.name,
+        .subtitle = string_format(
+            vgettext("%s · %s · %d year old · %d cm", "%s · %s · %d years old · %d cm",
+                     u.base_age()),
+            u.prof->gender_appropriate_name(u.male), u.male ? _("Male") : _("Female"), u.base_age(),
+            u.base_height()),
+    };
+    const auto add = [&](std::string label, std::string text, bool right = false) {
+        if (!text.empty()) { sheet.sections.push_back({std::move(label), std::move(text), right}); }
     };
     add(_("Starting Circumstances"),
-        string_format(_("%s\nLocation: %s\n\n%s"), g->scen->gender_appropriate_name(u.male),
-                      location_name(u), scenario_details(*g->scen, u)));
-    add(_("Identity"),
         string_format(
-            _("%s\n%s\nAge: %d\nHeight: %d cm"), u.name.empty() ? _("Random name") : u.name,
-            u.male ? _("Male") : _("Female"), u.base_age(), u.base_height()));
-    add(_("Profession"),
-        string_format(_("%s\nStarting advantage: %s"), u.prof->gender_appropriate_name(u.male),
-                      u.prof->creation_advantage()));
+            _("Scenario: %s\nLocation: %s\nStarting difficulty: %s\nStarting advantage: %s"),
+            g->scen->gender_appropriate_name(u.male), location_name(u),
+            g->scen->creation_difficulty(), u.prof->creation_advantage()));
+    add(_("Attributes"), attribute_values(u), true);
     std::string experiences;
     for (const auto& id : selection.experiences) { experiences += id->name.translated() + "\n"; }
     add(_("Backgrounds"), std::move(experiences));
-    add(_("Attributes"), attribute_values(u));
-    add(_("Skills"), skill_details(newcharacter::starting_skills(*u.prof, selection.experiences)));
-    std::string traits;
+    add(_("Skills"), skill_details(newcharacter::starting_skills(*u.prof, selection.experiences)),
+        true);
+    std::vector<std::string> characteristics;
     std::string drawbacks = scenario_conditions(*g->scen);
     std::string benefits = other_benefits(*u.prof, g->scen);
     for (const auto& id : starting_traits(*g->scen, *u.prof, selection)) {
-        if (cosmetic(id)) { continue; }
-        const auto source = trait_source(u, selection, id);
-        traits += id->name();
-        if (!source.empty()) { traits += string_format(_(" (%s)"), source); }
-        traits += "\n";
+        if (cosmetic(id) || !id->player_display || id->creation_category == "aptitude") {
+            continue;
+        }
         if (id->creation_category == "challenges") {
             drawbacks += id->name() + ": " + id->desc() + "\n";
+        } else {
+            characteristics.push_back(id->name());
         }
         if (id->initial_ma_styles.size() > 1) {
             benefits += string_format(_("Choose a starting martial art: %s.\n"), id->name());
@@ -1581,36 +1949,78 @@ auto review_character(avatar& u, const creation_selection& selection, bool citie
     for (const auto& dep : starting_addictions(*u.prof, selection)) {
         drawbacks += addiction_name(dep) + ": " + addiction_text(dep) + "\n";
     }
-    add(_("Traits"), std::move(traits));
-    add(_("Equipment"), equipment_details(*u.prof, u));
+    std::ranges::sort(characteristics, [](const auto& a, const auto& b) {
+        return localized_compare(a, b);
+    });
+    std::string traits;
+    for (const auto& name : characteristics) { traits += name + "\n"; }
+    add(_("Characteristics"), std::move(traits));
+    const auto loadout = preview_starting_equipment(*u.prof, u);
+    const auto equipment = equipment_summary(loadout);
+    add(_("Starting equipment"), equipment, true);
     add(_("Other Benefits"), std::move(benefits));
-    add(_("Drawbacks"), std::move(drawbacks));
-    detail_list menu({}, "NEW_CHAR_DESCRIPTION", {{{0, {}}, {}, std::move(entries)}}, {});
-    add_navigation(menu, creation_page::overview);
-    menu.add_action(
-        {"CONFIRM", to_translation("Begin Game"),
-         [&](auto) { return confirm_start(u, selection, cities); }});
-    add_rerolls(menu);
-    auto host = details_host(creation_page::overview);
+    add(_("Drawbacks"), std::move(drawbacks), true);
+    sheet.actions.push_back(
+        {{"CONFIRM", to_translation("Begin Game")},
+         [&] { return confirm_start(u, selection, cities); }});
+    if (!equipment.empty()) {
+        sheet.actions.push_back(
+            {{"INSPECT_STARTING_EQUIPMENT", to_translation("Inspect Equipment")}, [&] {
+                 sectioned_summary::run({
+                     .context = "NEW_CHAR_DESCRIPTION",
+                     .title = _("Starting equipment"),
+                     .subtitle = _("Example equipment; exact items may vary."),
+                     .sections =
+                         {{_("Wielded"), loadout.wielded},
+                          {_("Worn"), loadout.worn, true},
+                          {_("Inventory"), loadout.inventory}},
+                 });
+                 return false;
+             }});
+    }
+    sheet.actions.push_back({{"PREV_TAB", to_translation("Previous tab")}, [] { return true; }});
+    const auto reroll = [&] {
+        return !draft.customized || confirm_choice(_("Replace your current character choices?"));
+    };
+    sheet.actions.push_back({{"REROLL_CHARACTER", to_translation("Reroll character")}, reroll});
+    sheet.actions.push_back(
+        {{"REROLL_CHARACTER_WITH_SCENARIO", to_translation("Reroll with scenario")}, reroll});
+    const auto host = details_host(creation_page::overview, draft);
+    sheet.frame_rows = host.header_rows;
+    sheet.draw_frame = host.draw_frame;
+    sheet.confirm_exit = host.confirm_exit;
 #if defined(TILES)
     character_preview_window preview;
-    const bool show_preview = prepare_preview(preview, u, host);
+    const bool show_preview =
+        get_option<bool>("USE_CHARACTER_PREVIEW") && get_option<bool>("USE_TILES");
     const on_out_of_scope cleanup([&] {
         if (show_preview) { preview.clear(); }
     });
     if (show_preview) {
-        menu.add_action(
-            {"TOGGLE_CHARACTER_PREVIEW_CLOTHES", to_translation("Outfit"), [&](auto) {
+        preview.init(&u);
+        sheet.header_rows = 7;
+        sheet.narrow_header_rows = 5;
+        sheet.header_panel_width = 16;
+        sheet.max_header_text_width = 55;
+        sheet.on_resize = [&] {
+            const auto orientation = character_preview_window::
+                Orientation{character_preview_window::TOP_LEFT, {59, 0, host.header_rows, 0}};
+            preview.prepare(TERMX < 92 ? 3 : 4, 16, &orientation, 0, true);
+        };
+        sheet.draw_overlay = [&] { preview.display(); };
+        sheet.actions.push_back(
+            {{"TOGGLE_CHARACTER_PREVIEW_CLOTHES", to_translation("Outfit")}, [&] {
                  preview.toggle_clothes();
                  return false;
              }});
     }
 #endif
-    return menu.run_in_page(host).action;
+    return sectioned_summary::run(sheet);
 }
 
 void randomize_character(
-    avatar& u, creation_selection& selection, bool choose_scenario, bool cities) {
+    avatar& u, creation_selection& selection, draft_status& draft, bool choose_scenario,
+    bool cities) {
     const scenario* scen = g->scen;
     if (choose_scenario) {
         std::vector<const scenario*> eligible;
@@ -1633,8 +2043,9 @@ void randomize_character(
         return;
     }
     const auto prof = random_entry(weighted);
-    if (!reconcile(u, selection, *scen, prof, u.male, false)) { return; }
+    if (!reconcile(u, selection, *scen, prof, u.male, draft, false)) { return; }
     selection = {};
+    draft = {.customized = true};
     const auto add_trait = [&](const trait_id& id) {
         if (trait_available(id, *scen, *prof)
             && trait_compatible(
@@ -1705,32 +2116,34 @@ auto edit_character(avatar& u, creation_selection& selection) -> bool {
         MAP_SHARING::isSharing()
             ? MAP_SHARING::getUsername()
             : get_option<std::string>("DEF_CHAR_NAME");
+    if (u.name.empty() && !MAP_SHARING::isSharing()) { u.pick_name(); }
     u.start_location = g->scen->start_location();
     u.random_start_location = g->scen->start_location_count() > 1;
     u.set_base_age(random_age_for_profession(*u.prof));
     apply_selection(u, selection);
     randomize_appearance(u, selection);
+    draft_status draft;
     auto tabs = creation_tabs();
     for (;;) {
         std::string action;
         switch (static_cast<creation_page>(*tabs.active())) {
             case creation_page::scenario:
-                action = browse_scenarios(u, selection, cities);
+                action = browse_scenarios(u, selection, draft, cities);
                 break;
             case creation_page::profession:
-                action = browse_professions(u, selection);
+                action = browse_professions(u, selection, draft);
                 break;
             case creation_page::backgrounds:
-                action = browse_backgrounds(u, selection);
+                action = browse_backgrounds(u, selection, draft);
                 break;
             case creation_page::traits:
-                action = browse_traits(u, selection);
+                action = browse_traits(u, selection, draft);
                 break;
             case creation_page::identity:
-                action = edit_identity(u, selection);
+                action = edit_identity(u, selection, draft);
                 break;
             case creation_page::overview:
-                action = review_character(u, selection, cities);
+                action = review_character(u, selection, draft, cities);
                 break;
         }
         if (action == "QUIT") { return false; }
@@ -1740,9 +2153,9 @@ auto edit_character(avatar& u, creation_selection& selection) -> bool {
             return true;
         }
         if (action == "REROLL_CHARACTER" || action == "REROLL_CHARACTER_WITH_SCENARIO") {
-            randomize_character(u, selection, action == "REROLL_CHARACTER_WITH_SCENARIO", cities);
-        } else if (action != "NEXT_TAB" && action != "PREV_TAB" && action != "CONFIRM"
-                   && action != "CHANGE_GENDER") {
+            randomize_character(
+                u, selection, draft, action == "REROLL_CHARACTER_WITH_SCENARIO", cities);
+        } else if (action != "NEXT_TAB" && action != "PREV_TAB" && action != "CONFIRM") {
             debugmsg("Unexpected character creation action: %s", action);
             return false;
         }

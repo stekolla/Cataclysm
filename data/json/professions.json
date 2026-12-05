@@ -1163,7 +1163,8 @@
       "female": [ "bra", "panties" ]
     },
     "creation_category": "Ordinary People",
-    "creation_advantage": "disadvantaged"
+    "creation_advantage": "disadvantaged",
+    "creation_order": -3
   },
   {
     "type": "profession",
@@ -1235,7 +1236,8 @@
       "female": [ "bra", "panties" ]
     },
     "creation_category": "Ordinary People",
-    "creation_advantage": "ordinary"
+    "creation_advantage": "ordinary",
+    "creation_order": -7
   },
   {
     "type": "profession",
@@ -2136,7 +2138,8 @@
       "female": [ "boy_shorts", "sports_bra" ]
     },
     "creation_category": "Military",
-    "creation_advantage": "prepared"
+    "creation_advantage": "prepared",
+    "creation_order": -1
   },
   {
     "type": "profession",
@@ -2544,7 +2547,8 @@
       "female": [ "sports_bra", "boxer_shorts" ]
     },
     "creation_category": "Military",
-    "creation_advantage": "powerful"
+    "creation_advantage": "powerful",
+    "creation_order": 4
   },
   {
     "type": "profession",
@@ -2704,7 +2708,8 @@
       "female": [ "sports_bra", "boy_shorts" ]
     },
     "creation_category": "Military",
-    "creation_advantage": "exceptional"
+    "creation_advantage": "exceptional",
+    "creation_order": 6
   },
   {
     "type": "profession",
@@ -2866,7 +2871,8 @@
       "female": [ "panties", "bra", "stockings", "dress_shoes", "maid_dress", "maid_hat" ]
     },
     "creation_category": "Ordinary People",
-    "creation_advantage": "ordinary"
+    "creation_advantage": "ordinary",
+    "creation_order": -4
   },
   {
     "type": "profession",
@@ -3273,7 +3279,8 @@
     },
     "addictions": [ { "intensity": 20, "type": "alcohol" } ],
     "creation_category": "Ordinary People",
-    "creation_advantage": "disadvantaged"
+    "creation_advantage": "disadvantaged",
+    "creation_order": -2
   },
   {
     "type": "profession",
@@ -3335,7 +3342,8 @@
       "female": [ "bra", "boy_shorts" ]
     },
     "creation_category": "Ordinary People",
-    "creation_advantage": "ordinary"
+    "creation_advantage": "ordinary",
+    "creation_order": -1
   },
   {
     "type": "profession",
@@ -4375,7 +4383,8 @@
       "female": [ "bra", "boy_shorts" ]
     },
     "creation_category": "Ordinary People",
-    "creation_advantage": "ordinary"
+    "creation_advantage": "ordinary",
+    "creation_order": -6
   },
   {
     "//": "You got a random book box!",
@@ -5559,7 +5568,8 @@
       "female": [ "bra", "panties" ]
     },
     "creation_category": "Ordinary People",
-    "creation_advantage": "ordinary"
+    "creation_advantage": "ordinary",
+    "creation_order": -5
   },
   {
     "type": "profession",
@@ -9910,7 +9920,8 @@
       "female": [ "sports_bra", "boxer_shorts" ]
     },
     "creation_category": "Military",
-    "creation_advantage": "exceptional"
+    "creation_advantage": "exceptional",
+    "creation_order": 5
   },
   {
     "type": "profession",

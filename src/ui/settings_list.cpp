@@ -229,7 +229,11 @@ auto settings_list::activate(row& entry, int direction, const editor& edit)
     } else if (const auto* setting = std::get_if<boolean>(&entry.value)) {
         setting->set(!setting->get());
     } else if (const auto* setting = std::get_if<enumeration>(&entry.value)) {
-        setting->adjust(confirm ? 1 : direction);
+        if (confirm && setting->pick) {
+            setting->pick();
+        } else {
+            setting->adjust(confirm ? 1 : direction);
+        }
     } else if (const auto* setting = std::get_if<stepper>(&entry.value)) {
         if (!confirm) { setting->adjust(direction); }
     } else if (const auto* setting = std::get_if<numeric>(&entry.value)) {
@@ -355,8 +359,9 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
             if (entry && (measure || is_enabled(*entry))) {
                 const auto group = std::holds_alternative<category>(entry->value);
                 const auto steps = std::holds_alternative<stepper>(entry->value);
+                const auto* options = std::get_if<enumeration>(&entry->value);
                 const auto edits =
-                    std::holds_alternative<numeric>(entry->value)
+                    (options && options->pick) || std::holds_alternative<numeric>(entry->value)
                     || std::holds_alternative<numeric_editor>(entry->value)
                     || std::holds_alternative<text>(entry->value);
                 if (!steps) {
@@ -404,8 +409,16 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
         width = host ? TERMX : std::min(std::max(40, layout_.max_width), TERMX - 2);
         const auto inner_width = width - 4;
         content_width = width - (host ? host->right_panel_width : 0);
-        detail_width = layout_.detail_pane ? content_width * 45 / 100 - 3 : 0;
-        if (layout_.detail_pane) { content_width -= detail_width + 3; }
+        if (host && host->max_controls_width > 0) {
+            content_width = std::min(content_width, host->max_controls_width);
+        }
+        if (layout_.detail_pane) {
+            const int controls = std::
+                max(content_width * std::clamp(layout_.controls_percent, 35, 65) / 100,
+                    std::min(layout_.min_controls_width, content_width - 26));
+            detail_width = content_width - controls - 3;
+            content_width = controls;
+        }
         const auto label_limit =
             (content_width - 4) * std::clamp(layout_.label_percent, 25, 75) / 100;
         label_width = std::min(16, label_limit);
@@ -444,13 +457,12 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
         const auto desc_region = desc_height > 0 ? desc_height + 1 : 0;
         const int available_rows = TERMY - hint_region - desc_region - list_top - 1;
         const int default_rows =
-            layout_.detail_pane ? std::min(20, available_rows) : static_cast<int>(max_page_rows);
+            host ? available_rows
+            : layout_.detail_pane
+                ? 20
+                : static_cast<int>(max_page_rows);
         const int row_limit = layout_.max_rows > 0 ? layout_.max_rows : default_rows;
-        set_page_size(std::min(
-            row_limit,
-            layout_.detail_pane
-                ? available_rows
-                : std::min(static_cast<int>(max_page_rows), available_rows)));
+        set_page_size(std::min(row_limit, available_rows));
         const auto height = host ? TERMY : page_size_ + hint_region + desc_region + list_top + 1;
         const auto origin = point((TERMX - width) / 2, (TERMY - height) / 2);
         window = catacurses::newwin(height, width, origin);
@@ -506,12 +518,24 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
                 const auto value = display_value(entry.value);
                 const auto value_color = selected ? color : enabled ? c_light_gray : c_dark_gray;
                 const auto* toggle = std::get_if<boolean>(&entry.value);
+                const auto* options = std::get_if<enumeration>(&entry.value);
+                const auto annotation =
+                    options && options->annotation ? options->annotation() : std::string{};
+                const int annotation_width =
+                    annotation.empty() ? 0 : std::max(2, utf8_width(annotation)) + 1;
+                const int control_width =
+                    annotation.empty() ? value_width : std::min(29, value_width);
+                const int available = control_width - annotation_width;
                 const auto formatted =
-                    enabled && is_adjustable(entry.value) && value_width > 4
+                    enabled && is_adjustable(entry.value) && available > 4
                             && !(layout_.detail_pane && toggle && toggle->display)
-                        ? "< " + bounded_text(value, value_width - 4) + " >"
-                        : bounded_text(value, value_width);
+                        ? "< " + bounded_text(value, available - 4) + " >"
+                        : bounded_text(value, available);
                 mvwprintz(window, point(value_x, y), value_color, formatted);
+                if (annotation_width && available > 0) {
+                    mvwprintz(window, point(value_x + control_width - utf8_width(annotation), y),
+                              value_color, annotation);
+                }
             }
         }
         if (page_size_ >= 3 && list_overflow) {
@@ -604,8 +628,6 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
                 labels.push_back(label);
             }
             if (full_width > width - 3) {
-                detail_width = layout_.detail_pane ? content_width * 45 / 100 - 3 : 0;
-                if (layout_.detail_pane) { content_width -= detail_width + 3; }
                 const auto label_limit = (width - 3) / shown - 3;
                 for (auto& label : labels) { label = bounded_text(label, label_limit); }
             }

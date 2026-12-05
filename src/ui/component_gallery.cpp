@@ -16,6 +16,7 @@
 #include "ui/action_hints.h"
 #include "ui/detail_list.h"
 #include "ui/menu_style.h"
+#include "ui/sectioned_summary.h"
 #include "ui/settings_list.h"
 #include "ui_manager.h"
 
@@ -649,6 +650,57 @@ void stress_settings() {
     });
 }
 
+void compact_customization() {
+    std::string name = _("Alex");
+    constexpr int form_width = 44;
+    const std::array values{_("Short"), _("Medium"), _("Long")};
+    int hair = 1;
+    settings_list menu({}, gallery_context);
+    menu.add_row({_("Personal information"), settings_list::heading{}});
+    menu.add_row({_("Name"), editable_text(name)});
+    menu.add_row({{}, settings_list::separator{}});
+    menu.add_row({_("Appearance"), settings_list::heading{}});
+    menu.add_row(
+        {_("Hairstyle"),
+         settings_list::enumeration{
+             [&] { return values[hair]; },
+             [&](int step) {
+                 const int count = values.size();
+                 hair = (hair + step + count) % count;
+             },
+             [&] {
+                 uilist picker;
+                 picker.title = _("Hairstyle");
+                 for (const auto& value : values) { picker.addentry(value); }
+                 picker.selected = hair;
+                 picker.query();
+                 if (picker.ret >= 0) { hair = picker.ret; }
+             }}});
+    auto preview = catacurses::window{};
+    menu.run_in_page({
+        .header_rows = 1,
+        .draw_frame =
+            [](const catacurses::window& window) {
+                menu_style::draw_frame(window, _("Compact customization"), BORDER_COLOR, c_white);
+            },
+        .confirm_exit = [] { return true; },
+        .on_resize =
+            [&] {
+                preview = catacurses::newwin(7, 21, point(std::min(form_width, TERMX - 23) + 1, 1));
+            },
+        .draw_overlay =
+            [&] {
+                werase(preview);
+                menu_style::draw_frame(preview, _("Preview"), BORDER_COLOR, c_white);
+                trim_and_print(preview, point(1, 2), 19, c_white, name);
+                trim_and_print(preview, point(1, 4), 19, c_light_gray, values[hair]);
+                wnoutrefresh(preview);
+            },
+        .right_panel_width = 23,
+        .max_controls_width = form_width,
+    });
+}
+
 void stress_selection() {
     uilist menu;
     menu.title = _("A deliberately long selection menu title that cannot fit in the sample window");
@@ -784,8 +836,25 @@ void grouped_details(detail_list::selection_mode mode) {
                  return false;
              },
              [](auto id) { return id && *id != 2; }});
+        menu.run();
+    } else {
+        bool show_summary = false;
+        menu.add_action(
+            {"CONFIRM", to_translation("Toggle summary"), [&](auto) {
+                 show_summary = !show_summary;
+                 menu.set_summary(show_summary ? long_description() : std::string{});
+                 return false;
+             }});
+        menu.run_in_page({
+            .header_rows = 1,
+            .draw_frame =
+                [](const catacurses::window& window) {
+                    menu_style::
+                        draw_frame(window, _("Grouped detail browser"), BORDER_COLOR, c_white);
+                },
+            .confirm_exit = [] { return true; },
+        });
     }
-    menu.run();
 }
 
 void browse_detail_samples() { grouped_details(detail_list::selection_mode::browse); }
@@ -795,8 +864,7 @@ void single_selection_details() { grouped_details(detail_list::selection_mode::s
 void multi_selection_details() { grouped_details(detail_list::selection_mode::multiple); }
 
 void grouped_settings_details() {
-    settings_list menu(
-        _("Grouped settings with details"), gallery_context, {.max_rows = 16, .detail_pane = true});
+    settings_list menu({}, gallery_context, {.detail_pane = true, .controls_percent = 45});
     bool enabled = true;
     int pace = 0;
     const std::array values{_("Normal"), _("Fast"), _("Slow")};
@@ -811,21 +879,42 @@ void grouped_settings_details() {
         {_("Warn before entering danger"),
          settings_list::boolean{[&] { return enabled; }, [&](bool value) { enabled = value; }},
          [] { return _("Warns before entering hazardous terrain."); }});
-    menu.run();
+    for (int i = 1; i <= 48; ++i) {
+        menu.add_row(
+            {string_format(_("Unavailable setting %d"), i),
+             settings_list::boolean{[] { return false; }, [](bool) {}},
+             long_description,
+             [] { return false; },
+             {},
+             true});
+    }
+    menu.run_in_page({
+        .header_rows = 1,
+        .draw_frame =
+            [](const catacurses::window& window) {
+                menu_style::
+                    draw_frame(window, _("Grouped settings with details"), BORDER_COLOR, c_white);
+            },
+        .confirm_exit = [] { return true; },
+    });
 }
 
 void review_details() {
-    detail_list menu(
-        _("Review"), gallery_context,
-        {{{0, {}},
-          {},
-          {{0, _("Identity"), _("Identity"), _("Name: Alex")},
-           {1, _("Equipment"), _("Equipment"), sample_paragraphs(12)}}}},
-        {});
-    menu.add_action(
-        {"CONFIRM", to_translation("Accept"),
-         [](auto) { return query_yn(_("Accept this sample configuration?")); }});
-    menu.run();
+    sectioned_summary::run({
+        .context = gallery_context,
+        .title = _("Alex"),
+        .subtitle = _("Mechanic · Sample review"),
+        .sections =
+            {
+                {_("Starting circumstances"), _("Evacuee\nShelter")},
+                {_("Skills"), _("Mechanics: 5\nElectronics: 3"), true},
+                {_("Backgrounds"), _("Outdoor Enthusiast\nAmateur Mechanic")},
+                {_("Equipment"), sample_paragraphs(12), true},
+                {_("Notes"), sample_paragraphs(6)},
+                {_("Empty section"), {}},
+            },
+        .actions = {{{"CONFIRM", to_translation("Accept")}, [] { return true; }}},
+    });
 }
 } // namespace
 
@@ -856,6 +945,7 @@ void show_ui_component_gallery() {
             {to_translation("Grouped single selection"), single_selection_details},
             {to_translation("Grouped multi-selection"), multi_selection_details},
             {to_translation("Grouped settings with details"), grouped_settings_details},
+            {to_translation("Compact customization with picker"), compact_customization},
             {to_translation("Read-only review"), review_details},
         });
 }

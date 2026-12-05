@@ -43,6 +43,13 @@ void detail_list::add_action(action command) { actions_.push_back(std::move(comm
 
 void detail_list::set_summary(std::string summary) { summary_ = std::move(summary); }
 
+auto detail_list::summary_lines(int width, int max_rows) const -> std::vector<std::string> {
+    if (summary_.empty() || max_rows <= 0) { return {}; }
+    auto lines = foldstring(summary_, std::max(1, width));
+    if (static_cast<int>(lines.size()) > max_rows) { lines.resize(max_rows); }
+    return lines;
+}
+
 auto detail_list::selected_index() const -> int {
     const auto id = selected_id();
     if (!id) { return -1; }
@@ -185,6 +192,7 @@ void detail_list::reflow_details(bool reset_scroll) {
 }
 
 void detail_list::set_viewport(int list_rows, int detail_rows, int detail_width) {
+    if (list_rows_ == 1 && list_rows > 1) { list_offset_ = 0; }
     list_rows_ = std::max(1, list_rows);
     detail_rows_ = std::max(1, detail_rows);
     detail_width_ = std::max(1, detail_width);
@@ -359,20 +367,21 @@ auto detail_list::run_menu(const page_host* host) -> result {
     ui_adaptor ui;
     int divider = 0;
     int hint_rows = 0;
-    const auto content_top = [&] {
-        return (host ? host->header_rows + tabbed : tabbed ? 4 : 1) + !summary_.empty();
-    };
+    const int header_top = host ? host->header_rows + tabbed : tabbed ? 4 : 1;
+    std::vector<std::string> header;
     ui.on_screen_resize([&](ui_adaptor& adaptor) {
-        const int top = content_top();
         const int width = host ? TERMX : std::min(TERMX, std::max(40, layout_.max_width));
         const int height = host ? TERMY : std::min(TERMY, std::max(12, layout_.max_height));
+        header = summary_lines(width - 4, height - header_top - 6);
+        const int top = header_top + static_cast<int>(header.size());
         const bool grouped = std::ranges::any_of(rows_, [](const auto& rows) {
             return std::ranges::any_of(rows, [](const list_row& row) {
                 return row.entry_index < 0;
             });
         });
         const int percent = layout_.list_percent ? layout_.list_percent : grouped ? 40 : 34;
-        divider = std::clamp(width * std::clamp(percent, 25, 60) / 100, 12, width - 22);
+        divider = std::clamp(
+            width * std::clamp(percent, 25, 60) / 100, host && width >= 64 ? 31 : 12, width - 22);
         hint_rows = std::min<int>(
             format_action_hints(
                 context, hints(true), width - 4,
@@ -414,9 +423,9 @@ auto detail_list::run_menu(const page_host* host) -> result {
                     (active ? "> " : "  ") + tabs_.tabs()[i].label);
             }
         }
-        const int top = content_top();
-        if (!summary_.empty()) {
-            trim_and_print(window, point(2, top - 1), width - 4, menu_style::text(), summary_);
+        int top = header_top;
+        for (const auto& line : header) {
+            trim_and_print(window, point(2, top++), width - 4, menu_style::text(), line);
         }
         for (int row = 0; row < list_rows_; ++row) {
             mvwputch(window, point(divider, top + row), BORDER_COLOR, LINE_XOXO);
@@ -492,8 +501,9 @@ auto detail_list::run_menu(const page_host* host) -> result {
                     && event.modifiers.empty()
                 ? std::optional{event.get_first_input()}
                 : std::nullopt;
-        const int previous_top = content_top();
+        const auto previous_summary = summary_;
         if (auto result = dispatch(input, key)) { return *result; }
-        if (content_top() != previous_top) { ui.mark_resize(); }
+        if (summary_ != previous_summary) { ui.mark_resize(); }
+        ui.invalidate_ui();
     }
 }

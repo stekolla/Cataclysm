@@ -220,8 +220,12 @@ TEST_CASE("character_creation_can_navigate_back_and_begin", "[wasm][new_characte
     const auto restore_scenario = restore_on_out_of_scope(g->scen);
     const auto restore_width = restore_on_out_of_scope(TERMX);
     const auto restore_height = restore_on_out_of_scope(TERMY);
+    const auto restore_full_width = restore_on_out_of_scope(FULL_SCREEN_WIDTH);
+    const auto restore_full_height = restore_on_out_of_scope(FULL_SCREEN_HEIGHT);
     const auto restore_screen = restore_on_out_of_scope(catacurses::stdscr);
     const auto close_screen = on_out_of_scope([] { catacurses::endwin(); });
+    FULL_SCREEN_WIDTH = 80;
+    FULL_SCREEN_HEIGHT = 24;
     {
         const auto restore_options = restore_on_out_of_scope(get_options());
         catacurses::init_interface();
@@ -230,18 +234,16 @@ TEST_CASE("character_creation_can_navigate_back_and_begin", "[wasm][new_characte
     TERMY = get_terminal_height();
     test_mode = false;
 
-    const auto create = [](std::u32string input, profession_id expected) {
-        CAPTURE(expected);
-        input += {U'\t', U'\t', KEY_BTAB, U'\t', U'\t', U'\t', U'\n', KEY_ESCAPE, U'Y'};
-        std::vector<std::string> keys;
-        keys.reserve(input.size());
+    const auto create = [](std::vector<std::string> keys, profession_id expected, bool customized) {
+        CAPTURE(expected, customized);
+        const auto back = utf32_to_utf8(KEY_BTAB);
+        keys.insert(keys.end(), {"\t", "\t", back, "\t", "\t", "\t", back, "\t", "\n"});
         const auto cleanup_events = on_out_of_scope([] { SDL_FlushEvent(SDL_EVENT_TEXT_INPUT); });
-        for (const char32_t code : input) {
-            keys.push_back(utf32_to_utf8(code));
+        for (const auto& key : keys) {
             SDL_Event event{};
             // Text events end the current poll, so each input reaches its own menu.
             event.type = SDL_EVENT_TEXT_INPUT;
-            event.text.text = keys.back().c_str();
+            event.text.text = key.c_str();
             REQUIRE(SDL_PushEvent(&event));
         }
 
@@ -249,6 +251,11 @@ TEST_CASE("character_creation_can_navigate_back_and_begin", "[wasm][new_characte
         REQUIRE(draft.create());
         REQUIRE(draft.prof == expected);
         CHECK_FALSE(draft.name.empty());
+        if (customized) {
+            CHECK(g->scen->ident() == string_id<scenario>("survivor_holdout"));
+            CHECK(draft.random_start_location);
+            CHECK(draft.has_trait(trait_id("CARRY_PERMIT")));
+        }
         const auto installed = draft.get_bionics();
         for (const auto& id : expected->CBMs()) { CHECK(std::ranges::count(installed, id) == 1); }
         if (expected == profession::generic()) {
@@ -258,8 +265,30 @@ TEST_CASE("character_creation_can_navigate_back_and_begin", "[wasm][new_characte
             CHECK(draft.get_per_base() == 8);
         }
     };
-    create(U"\t", profession::generic());
-    create(U"\tllllljj\n", profession_id("bionic_prepper"));
+    create({"\t"}, profession::generic(), false);
+    const auto back = utf32_to_utf8(KEY_BTAB);
+    create(
+        {"j",
+         "\n",
+         "\t",
+         "/",
+         "Bionic Survivalist",
+         "\n",
+         "\n",
+         "\t",
+         "/",
+         "Concealed Carry",
+         "\n",
+         "\n",
+         back,
+         back,
+         "/",
+         "Lab Patient",
+         "\n",
+         "\n",
+         utf32_to_utf8(KEY_ESCAPE),
+         "\t"},
+        profession_id("bionic_prepper"), true);
 }
 #endif
 

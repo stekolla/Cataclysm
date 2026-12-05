@@ -2120,9 +2120,8 @@ void options_manager::add_options_graphics() {
 
     add("USE_CHARACTER_PREVIEW", graphics, translate_marker("Enable character preview window"),
         translate_marker(
-            "If true, shows character preview window in traits tab on character creation.  "
-            "While having a window press 'z'/'Z' to perform zoom-in/zoom-out.  "
-            "Press 'C' to toggle clothes preview"),
+            "Show the character preview in Identity and Overview during character creation.  "
+            "Use the displayed bindings to change the outfit preview or zoom in Identity."),
         true, COPT_CURSES_HIDE);
 
     get_option("USE_CHARACTER_PREVIEW").setPrerequisite("USE_TILES");

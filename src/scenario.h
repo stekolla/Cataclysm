@@ -84,6 +84,7 @@ public:
     std::string gender_appropriate_name(bool male) const;
     std::string description(bool male) const;
     auto creation_category() const -> std::string { return _creation_category.translated(); }
+    auto creation_category_label() const -> const translation& { return _creation_category; }
     auto creation_difficulty() const -> std::string;
     auto creation_order() const -> int { return _creation_order; }
     start_location_id start_location() const;

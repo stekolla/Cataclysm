@@ -128,6 +128,34 @@ TEST_CASE("settings_list_validates_and_bounds_numeric_edits", "[unit][settings_l
     CHECK(menu.selection() == number);
 }
 
+TEST_CASE("enumeration cycles inline and delegates Enter to its picker", "[unit][settings_list]") {
+    settings_list menu("Settings", "TEST_SETTINGS");
+    int value = 2;
+    int open_count = 0;
+    std::optional<int> picked;
+    menu.add_row(
+        {"Option",
+         settings_list::enumeration{
+             [&] { return std::to_string(value); }, [&](int step) { value += step; },
+             [&] {
+                 ++open_count;
+                 if (picked) { value = *picked; }
+             }}});
+
+    menu.handle_action("RIGHT", no_editor);
+    CHECK(value == 3);
+    CHECK(open_count == 0);
+    menu.handle_action("CONFIRM", no_editor);
+    CHECK(value == 3);
+    CHECK(open_count == 1);
+    picked = 1;
+    menu.handle_action("CONFIRM", no_editor);
+    CHECK(value == 1);
+    menu.handle_action("LEFT", no_editor);
+    CHECK(value == 0);
+    CHECK(open_count == 2);
+}
+
 TEST_CASE("settings_list_stepper_changes_only_with_directional_input", "[unit][settings_list]") {
     auto menu = settings_list("Settings", "TEST_SETTINGS");
     auto steps = 0;

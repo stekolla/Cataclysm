@@ -190,6 +190,7 @@ void profession::load(const JsonObject& jo, const std::string&) {
 
     mandatory(jo, was_loaded, "points", _point_cost);
     optional(jo, was_loaded, "creation_category", _creation_category);
+    optional(jo, was_loaded, "creation_order", _creation_order);
     optional(jo, was_loaded, "creation_advantage", _creation_advantage, std::string("ordinary"));
     if (_creation_advantage != "disadvantaged" && _creation_advantage != "ordinary"
         && _creation_advantage != "prepared" && _creation_advantage != "powerful"
@@ -413,6 +414,14 @@ static time_point advanced_spawn_time() {
 }
 
 signed int profession::point_cost() const { return _point_cost; }
+
+auto profession::creation_order() const -> int {
+    if (_creation_order != 0) { return _creation_order; }
+    if (_creation_advantage == "prepared") { return 1; }
+    if (_creation_advantage == "powerful") { return 2; }
+    if (_creation_advantage == "exceptional") { return 3; }
+    return 0;
+}
 
 auto profession::creation_advantage() const -> std::string {
     if (_creation_advantage == "disadvantaged") { return _("Disadvantaged"); }
