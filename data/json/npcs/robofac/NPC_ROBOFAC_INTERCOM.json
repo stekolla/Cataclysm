@@ -60,12 +60,12 @@
           "                        ",
           "                        ",
           "                        ",
+          "        CWd             ",
+          "        dST             ",
+          "         dd             ",
           "                        ",
-          "                        ",
-          "                        ",
-          "                        ",
-          "                        ",
-          "                        ",
+          "          dd            ",
+          "          d             ",
           "                        ",
           "                        ",
           "          M             ",
@@ -75,10 +75,31 @@
           "                        ",
           "                        "
         ],
-        "terrain": { "@": "t_grass", "b": "t_dirt", "M": "t_dirt" },
+        "terrain": {
+          "C": "t_dirt",
+          "W": "t_dirt",
+          "S": "t_dirt",
+          "T": "t_dirt",
+          "d": "t_dirt",
+          "M": "t_dirt",
+          "b": "t_dirt",
+          "@": "t_grass"
+        },
+        "furniture": { "C": "f_crate_o", "W": "f_tourist_table", "S": "f_camp_chair" },
         "fields": { "b": { "field": "fd_blood", "intensity": 1 } },
         "items": { "@": { "item": "NC_ROBOFAC_SCIENTIST_worn", "chance": 100 } },
-        "item": { "@": [ { "item": "grenade_emp", "amount": 2 }, { "item": "corpse" } ] },
+        "item": {
+          "W": [ { "item": "laptop" }, { "item": "screwdriver" }, { "item": "voltmeter" } ],
+          "C": [
+            { "item": "pliers" },
+            { "item": "soldering_iron" },
+            { "item": "receiver" },
+            { "item": "power_supply" },
+            { "item": "amplifier" }
+          ],
+          "T": { "item": "wrench" },
+          "@": [ { "item": "grenade_emp", "amount": 2 }, { "item": "corpse" } ]
+        },
         "monster": { "M": { "monster": "mon_robofac_prototype" } }
       }
     },
