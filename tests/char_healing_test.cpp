@@ -2,340 +2,66 @@
 #include "bodypart.h"
 #include "calendar.h"
 #include "catch/catch.hpp"
-#include "character.h"
-#include "int_id.h"
+#include "effect.h"
 #include "options.h"
-#include "player.h"
-#include "state_helpers.h"
+#include "options_helpers.h"
 #include "type_id.h"
 
-#include <string>
+#include <algorithm>
 
-using Catch::Matchers::WithinAbs;
-using Catch::Matchers::WithinRel;
-
-// Tests for Character healing, including:
-//
-// - Character::healing_rate
-// - Character::healing_rate_medicine
-//
-// These functions return HP restored per turn, depending on:
-//
-// - rest quality (awake or sleeping)
-// - traits like "Imperceptive Healer" and "Rapid Metabolism"
-// - healthy value (hidden health stat)
-// - effects ot being bandaged and/or disinfected
-
-// Character::healing_rate floating-point `at_rest_quality` for awake/asleep states
-static const float awake_rest = 0.0f;
-static const float sleep_rest = 1.0f;
-
-// Equivalent of one hit point per day, in turns (aka seconds)
-static const float hp_per_day = 1.0f / 86400;
-
-// Tolerance for error - below this amount, healing_rate rounds to 0
-static const float tol = 0.000007f;
-static const float zero = 0.0f;
-
-// Healing effects
-static const efftype_id effect_bandaged("bandaged");
-static const efftype_id effect_disinfected("disinfected");
-
-// Empty `dummy` of all traits, and give them a single trait with name `trait_name`
-static void give_one_trait(player& dummy, const std::string trait_name) {
-    const trait_id trait(trait_name);
-    dummy.clear_mutations();
-    dummy.toggle_trait(trait);
-    REQUIRE(dummy.has_trait(trait));
-}
-
-// Return the Character's `healing_rate` at the given healthy value and rest quality.
-static auto healing_rate_at_health(
-    Character& dummy, const int healthy_value, const float rest_quality) -> float {
-    dummy.set_healthy(healthy_value);
-    return dummy.healing_rate(rest_quality);
-}
-
-
-// At baseline human defaults, with no treatment or traits, the character only heals while sleeping.
-// Default as of this writing is is 0.0001, or 8.64 HP per day.
-TEST_CASE("baseline healing rate with no healing traits", "[integration][heal][baseline]") {
-    clear_all_state();
+TEST_CASE("rest quality scales baseline healing", "[data][heal][baseline]") {
+    const auto rate = override_option("PLAYER_HEALING_RATE", "0.001");
+    const auto baseline = get_option<float>("PLAYER_HEALING_RATE");
     avatar dummy;
 
-    // What is considered normal baseline healing rate comes from game_balance.json.
-    const float normal = get_option<float>("PLAYER_HEALING_RATE");
-    REQUIRE(normal > 1.0f * hp_per_day);
-
-    // Ensure baseline hidden health stat
-    REQUIRE(dummy.get_healthy() == 0);
-
-    GIVEN("character with no healing traits") {
-        dummy.clear_mutations();
-        // Ensure there are no healing modifiers from traits/mutations
-        REQUIRE(dummy.mutation_value("healing_resting") == 0.0f);
-        REQUIRE(dummy.mutation_value("healing_awake") == 0.0f);
-
-        THEN("healing rate is zero when awake") { CHECK(dummy.healing_rate(awake_rest) == zero); }
-
-        THEN("healing rate is normal when asleep") {
-            CHECK_THAT(dummy.healing_rate(sleep_rest), WithinAbs(normal, tol));
-        }
-    }
+    CHECK(dummy.healing_rate(0.0f) == 0.0f);
+    CHECK(dummy.healing_rate(0.5f) == Approx(baseline / 2));
+    CHECK(dummy.healing_rate(1.0f) == Approx(baseline));
 }
 
-// Healing rate may be affected by any of several traits/mutations, and the effects vary depending
-// on whether the character is asleep or awake.
-TEST_CASE("traits and mutations affecting healing rate", "[integration][heal][trait][mutation]") {
-    clear_all_state();
+TEST_CASE("traits modify awake and resting healing", "[data][heal][mutation]") {
+    const auto rate = override_option("PLAYER_HEALING_RATE", "0.001");
+    const auto baseline = get_option<float>("PLAYER_HEALING_RATE");
     avatar dummy;
+    const auto regenerating = GENERATE(true, false);
+    dummy.toggle_trait(trait_id(regenerating ? "REGEN" : "ROT1"));
 
-    // TODO: Include `healing_rate_medicine` for trait-related healing effects, since many of these
-    // affect healing while awake (which can only happen there), or have such small effects as to be
-    // unmeasurable for `healing_rate` (ex. Deterioration)
-
-    // Normal healing rate from game_balance.json
-    const float normal = get_option<float>("PLAYER_HEALING_RATE");
-    REQUIRE(normal > 1.0f * hp_per_day);
-
-    // Ensure baseline hidden health stat
-    REQUIRE(dummy.get_healthy() == 0);
-
-    // "Your flesh regenerates from wounds incredibly quickly."
-    SECTION("Regeneration") {
-        give_one_trait(dummy, "REGEN");
-
-        REQUIRE(dummy.mutation_value("healing_awake") == 2.0f);
-        REQUIRE(dummy.mutation_value("healing_resting") == 1.5f);
-
-        CHECK_THAT(dummy.healing_rate(awake_rest), WithinAbs(normal * 2.0f, tol));
-        CHECK_THAT(dummy.healing_rate(sleep_rest), WithinAbs(normal * 4.5f, tol));
-    }
-
-    // "You feel as though you are slowly weakening and your body heals slower."
-    SECTION("Weakening") {
-        give_one_trait(dummy, "ROT1");
-
-        REQUIRE(dummy.mutation_value("healing_awake") == -0.1f);
-        REQUIRE(dummy.mutation_value("healing_resting") == -0.1f);
-
-        CHECK_THAT(dummy.healing_rate(awake_rest), WithinAbs(normal * -0.1f, tol));
-        CHECK_THAT(dummy.healing_rate(sleep_rest), WithinAbs(normal * 0.9f, tol));
-    }
-
-    // "You heal a little slower than most; sleeping will heal less HP."
-    SECTION("Slow Healer") {
-        give_one_trait(dummy, "SLOWHEALER");
-
-        REQUIRE(dummy.mutation_value("healing_awake") == 0.0f);
-        REQUIRE(dummy.mutation_value("healing_resting") == -0.25f);
-
-        CHECK(dummy.healing_rate(awake_rest) == zero);
-        CHECK_THAT(dummy.healing_rate(sleep_rest), WithinAbs(normal * 0.75f, tol));
-    }
+    const auto awake = dummy.mutation_value("healing_awake");
+    const auto resting = dummy.mutation_value("healing_resting");
+    const auto hp_scale = 1.0f + std::min(0.0f, dummy.mutation_value("hp_modifier"));
+    REQUIRE((regenerating ? awake > 0.0f : awake < 0.0f));
+    CHECK(dummy.healing_rate(0.0f) == Approx(baseline * awake * hp_scale));
+    CHECK(dummy.healing_rate(1.0f)
+          == Approx(baseline * (1.0f + resting + std::max(0.0f, awake)) * hp_scale));
 }
 
-// General health improves resting healing without changing the baseline.
-TEST_CASE("health effects on healing rate", "[integration][heal][health]") {
-    clear_all_state();
-    avatar dummy;
-
-    // Normal healing rate from game_balance.json
-    const float normal = get_option<float>("PLAYER_HEALING_RATE");
-    REQUIRE(normal > 1.0f * hp_per_day);
-
-    SECTION("normal health gives normal healing when asleep") {
-        CHECK_THAT(healing_rate_at_health(dummy, 0, sleep_rest), WithinAbs(normal, tol));
-    }
-
-    SECTION("below-baseline input does not degrade healing") {
-        CHECK_THAT(healing_rate_at_health(dummy, -50, sleep_rest), WithinAbs(normal, tol));
-    }
-
-    SECTION("good health improves healing when asleep") {
-        // Good health increases healing linearly
-        CHECK_THAT(healing_rate_at_health(dummy, 50, sleep_rest), WithinAbs(1.25f * normal, tol));
-        CHECK_THAT(healing_rate_at_health(dummy, 100, sleep_rest), WithinAbs(1.5f * normal, tol));
-        CHECK_THAT(healing_rate_at_health(dummy, 200, sleep_rest), WithinAbs(1.5f * normal, tol));
-    }
-
-    SECTION("health has no effect on healing while awake") {
-        // Note: This only considers baseline healing without treatment or traits
-        CHECK(healing_rate_at_health(dummy, -200, awake_rest) == zero);
-        CHECK(healing_rate_at_health(dummy, 0, awake_rest) == zero);
-        CHECK(healing_rate_at_health(dummy, 200, awake_rest) == zero);
-    }
-}
-
-// Helper functions below are for `healing_rate_medicine` using bandaged/disinfected effects,
-// using a local avatar instance to avoid any cross-contamination. Tests may be contagious!
-
-// Return `healing_rate_medicine` for an untreated body part at a given rest quality
-static auto untreated_rate(const std::string bp_name, const float rest_quality) -> float {
-    avatar dummy;
-    return dummy.healing_rate_medicine(rest_quality, bodypart_id(bp_name));
-}
-
-// Return `healing_rate_medicine` for a `bandaged` body part at a given rest quality
-static auto bandaged_rate(const std::string bp_name, const float rest_quality) -> double {
-    avatar dummy;
-    const bodypart_str_id& bp = bodypart_str_id(bp_name);
-    dummy.add_effect(effect_bandaged, 1_turns, bp);
-    return dummy.healing_rate_medicine(rest_quality, bp);
-}
-
-// Return `healing_rate_medicine` for a `disinfected` body part at a given rest quality
-static auto disinfected_rate(const std::string bp_name, const float rest_quality) -> double {
-    avatar dummy;
-    const bodypart_str_id& bp = bodypart_str_id(bp_name);
-    dummy.add_effect(effect_disinfected, 1_turns, bp);
-    return dummy.healing_rate_medicine(rest_quality, bp);
-}
-
-// Return `healing_rate_medicine` for a `bandaged` AND `disinfected` body part at a given rest
-// quality
-static auto together_rate(const std::string bp_name, const float rest_quality) -> double {
-    avatar dummy;
-    const bodypart_str_id& bp = bodypart_str_id(bp_name);
-    dummy.add_effect(effect_bandaged, 1_turns, bp);
-    dummy.add_effect(effect_disinfected, 1_turns, bp);
-    return dummy.healing_rate_medicine(rest_quality, bp);
-}
-
-// Healing effects of bandages and disinfectant are calculated by Character::healing_rate_medicine.
-//
-// Without either treatment, healing_rate_medicine gives no healing for any body part, awake or
-// asleep. Bandages or disinfectant alone will heal by 1-3 HP per day while awake, depending on body
-// part. Both bandages and disinfectant together multiply this effect, giving 4-12 HP per day while
-// awake. The torso gets the most benefit from treatment, while the head gets the least benefit.
-// Healing rates from treatment are doubled while sleeping.
-// *INDENT-OFF*
 TEST_CASE(
-    "healing_rate_medicine with bandages and/or disinfectant",
-    "[integration][heal][bandage][disinfect]") {
-    // There are no healing effects from medicine if no medicine has been applied.
-    SECTION("no bandages or disinfectant") {
-        SECTION("awake") {
-            CHECK(untreated_rate("head", awake_rest) == zero);
-            CHECK(untreated_rate("arm_l", awake_rest) == zero);
-            CHECK(untreated_rate("arm_r", awake_rest) == zero);
-            CHECK(untreated_rate("leg_l", awake_rest) == zero);
-            CHECK(untreated_rate("leg_r", awake_rest) == zero);
-            CHECK(untreated_rate("torso", awake_rest) == zero);
-        }
+    "medical healing uses body-part treatment and combines effects",
+    "[data][heal][bandage][disinfect]") {
+    avatar dummy;
+    const auto part = GENERATE(bodypart_id("arm_l"), bodypart_id("head"), bodypart_id("torso"));
+    const auto bandaged = efftype_id("bandaged");
+    const auto disinfected = efftype_id("disinfected");
+    const auto expected_rate = [&](const efftype_id& id) {
+        const effect& treatment = dummy.get_effect(id, part.id());
+        float rate = static_cast<float>(treatment.get_amount("HEAL_RATE")) / to_turns<int>(1_days);
+        if (part == bodypart_id("head")) { rate *= treatment.get_amount("HEAL_HEAD") / 100.0f; }
+        if (part == bodypart_id("torso")) { rate *= treatment.get_amount("HEAL_TORSO") / 100.0f; }
+        REQUIRE(rate > 0.0f);
+        return rate;
+    };
 
-        SECTION("asleep") {
-            CHECK(untreated_rate("head", sleep_rest) == zero);
-            CHECK(untreated_rate("arm_l", sleep_rest) == zero);
-            CHECK(untreated_rate("arm_r", sleep_rest) == zero);
-            CHECK(untreated_rate("leg_l", sleep_rest) == zero);
-            CHECK(untreated_rate("leg_r", sleep_rest) == zero);
-            CHECK(untreated_rate("torso", sleep_rest) == zero);
-        }
-    }
+    CHECK(dummy.healing_rate_medicine(0.0f, part) == 0.0f);
+    dummy.add_effect(bandaged, 1_hours, part.id());
+    const auto bandage_rate = expected_rate(bandaged);
+    CHECK(dummy.healing_rate_medicine(0.0f, part) == Approx(bandage_rate));
+    dummy.remove_effect(bandaged, part.id());
 
-    // Bandages heal 1-3 HP per day while awake, 2-6 HP per day while asleep
-    SECTION("bandages only") {
-        SECTION("awake") {
-            constexpr double base_rate = 1.0;
-            CHECK_THAT(bandaged_rate("head", awake_rest),
-                       WithinRel(base_rate * 0.75 * hp_per_day, 0.01));
-            CHECK_THAT(bandaged_rate("arm_l", awake_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(bandaged_rate("arm_r", awake_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(bandaged_rate("leg_l", awake_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(bandaged_rate("leg_r", awake_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(bandaged_rate("torso", awake_rest),
-                       WithinRel(base_rate * 0.75 * hp_per_day, 0.01));
-        }
-
-        SECTION("asleep") {
-            constexpr double base_rate = 2.0;
-            CHECK_THAT(bandaged_rate("head", sleep_rest),
-                       WithinRel(base_rate * 0.75 * hp_per_day, 0.01));
-            CHECK_THAT(bandaged_rate("arm_l", sleep_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(bandaged_rate("arm_r", sleep_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(bandaged_rate("leg_l", sleep_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(bandaged_rate("leg_r", sleep_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(bandaged_rate("torso", sleep_rest),
-                       WithinRel(base_rate * 0.75 * hp_per_day, 0.01));
-        }
-    }
-
-    // Disinfectant heals 1-3 HP per day while awake, 2-6 HP per day while asleep
-    SECTION("disinfectant only") {
-        SECTION("awake") {
-            constexpr double base_rate = 1.0;
-            CHECK_THAT(disinfected_rate("head", awake_rest),
-                       WithinRel(base_rate * 0.75 * hp_per_day, 0.01));
-            CHECK_THAT(disinfected_rate("arm_l", awake_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(disinfected_rate("arm_r", awake_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(disinfected_rate("leg_l", awake_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(disinfected_rate("leg_r", awake_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(disinfected_rate("torso", awake_rest),
-                       WithinRel(base_rate * 0.75 * hp_per_day, 0.01));
-        }
-
-        SECTION("asleep") {
-            constexpr double base_rate = 2.0;
-            CHECK_THAT(disinfected_rate("head", sleep_rest),
-                       WithinRel(base_rate * 0.75 * hp_per_day, 0.01));
-            CHECK_THAT(disinfected_rate("arm_l", sleep_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(disinfected_rate("arm_r", sleep_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(disinfected_rate("leg_l", sleep_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(disinfected_rate("leg_r", sleep_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(disinfected_rate("torso", sleep_rest),
-                       WithinRel(base_rate * 0.75 * hp_per_day, 0.01));
-        }
-    }
-
-    // Combined, healing is 4-12 HP per day while awake, 8-24 HP per day while asleep
-    SECTION("bandages and disinfectant together") {
-        SECTION("awake") {
-            constexpr double base_rate = 1.0 * 4;
-            CHECK_THAT(together_rate("head", awake_rest),
-                       WithinRel(base_rate * 0.75 * hp_per_day, 0.01));
-            CHECK_THAT(together_rate("arm_l", awake_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(together_rate("arm_r", awake_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(together_rate("leg_l", awake_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(together_rate("leg_r", awake_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(together_rate("torso", awake_rest),
-                       WithinRel(base_rate * 0.75 * hp_per_day, 0.01));
-        }
-
-        SECTION("asleep") {
-            constexpr double base_rate = 2.0 * 4;
-            CHECK_THAT(together_rate("head", sleep_rest),
-                       WithinRel(base_rate * 0.75 * hp_per_day, 0.01));
-            CHECK_THAT(together_rate("arm_l", sleep_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(together_rate("arm_r", sleep_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(together_rate("leg_l", sleep_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(together_rate("leg_r", sleep_rest),
-                       WithinRel(base_rate * 1.0 * hp_per_day, 0.01));
-            CHECK_THAT(together_rate("torso", sleep_rest),
-                       WithinRel(base_rate * 0.75 * hp_per_day, 0.01));
-        }
-    }
+    dummy.add_effect(disinfected, 1_hours, part.id());
+    const auto disinfectant_rate = expected_rate(disinfected);
+    CHECK(dummy.healing_rate_medicine(0.0f, part) == Approx(disinfectant_rate));
+    dummy.add_effect(bandaged, 1_hours, part.id());
+    CHECK(
+        dummy.healing_rate_medicine(1.0f, part) == Approx(4 * (bandage_rate + disinfectant_rate)));
+    CHECK(dummy.healing_rate_medicine(1.0f, bodypart_id("arm_r")) == 0.0f);
 }

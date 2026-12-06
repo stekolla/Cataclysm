@@ -4,24 +4,48 @@
 #include "game/creature_iteration.h"
 #include "item.h"
 #include "itype.h"
+#include "iuse.h"
 #include "iuse_actor.h"
 #include "map/map.h"
 #include "map_helpers.h"
 #include "mattack_actors.h"
 #include "monexamine.h"
 #include "monster.h"
+#include "mtype.h"
+#include "npc.h"
 #include "state_helpers.h"
+#include "type_id.h"
+
+TEST_CASE("robot overrides require an eligible hostile robot in range", "[data][robotics]") {
+    npc operator_npc;
+    operator_npc.setpos(tripoint_bub_ms::zero());
+    auto type = mtype_id("mon_security_android").obj();
+    const auto far_away = tripoint_bub_ms(20, 0, 0);
+    const auto nearby = tripoint_bub_ms(1, 0, 0);
+    auto pos = nearby;
+    auto friendly = false;
+    auto eligible = false;
+    SECTION("eligible robot") { eligible = true; }
+    SECTION("allied robot") { friendly = true; }
+    SECTION("distant robot") { pos = far_away; }
+    SECTION("haywire robot") { type.default_faction = mfaction_str_id("haywire_bot"); }
+    monster target(mtype_id("mon_security_android"), pos);
+    target.type = &type;
+    target.friendly = friendly ? -1 : 0;
+    CHECK(iuse::robotcontrol_can_target(&operator_npc, target) == eligible);
+}
 
 /// Checks that packing up a damaged pet returns a deployable device without repairing it.
 TEST_CASE("recovering_a_deployable_robot_preserves_damage", "[data][robotics]") {
-    auto active = monster(mtype_id("mon_hub_bodyguard"));
+    const auto robot = mtype_id("mon_hub_talon");
+    auto active = monster(robot);
     active.friendly = -1;
     active.add_effect(efftype_id("pet"), 1_turns);
     active.set_hp(active.get_hp_max() / 2);
 
     const auto packed = active.to_item();
     REQUIRE(packed);
-    auto redeployed = monster(mtype_id("mon_hub_bodyguard"));
+    auto redeployed = monster(robot);
     redeployed.init_from_item(*packed);
     CHECK(packed->has_flag(flag_id("SPAWN_FRIENDLY")));
     CHECK(redeployed.get_hp() <= active.get_hp());

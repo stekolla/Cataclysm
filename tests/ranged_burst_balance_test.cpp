@@ -4,7 +4,9 @@
 #include "ranged.h"
 #include "type_id.h"
 
-TEST_CASE("unskilled_burst_no_mods", "[integration][ranged][balance]") {
+#include <utility>
+
+TEST_CASE("burst penalties account for skill and effective recoil", "[data][ranged]") {
     auto shooter = npc{};
     auto gun = item::spawn("m249");
     gun->ammo_set(gun->ammo_default(), -1);
@@ -14,24 +16,12 @@ TEST_CASE("unskilled_burst_no_mods", "[integration][ranged][balance]") {
     CHECK(ranged::burst_penalty(shooter, *gun, 0) == 0);
 
     shooter.set_skill_level(gun->gun_skill(), 5);
-    CHECK(ranged::burst_penalty(shooter, *gun, recoil) < unskilled);
-}
+    const auto trained = ranged::burst_penalty(shooter, *gun, recoil);
+    CHECK(trained < unskilled);
+    CHECK(ranged::burst_penalty(shooter, *gun, gun->gun_recoil(true)) < trained);
 
-TEST_CASE("average_burst_bipod", "[integration][ranged][balance]") {
-    auto shooter = npc{};
-    auto gun = item::spawn("m249");
-    gun->ammo_set(gun->ammo_default(), -1);
-    CHECK(ranged::burst_penalty(shooter, *gun, gun->gun_recoil(true))
-          < ranged::burst_penalty(shooter, *gun, gun->gun_recoil(false)));
-}
-
-TEST_CASE("average_burst_modded", "[integration][ranged][balance]") {
-    auto shooter = npc{};
-    auto gun = item::spawn("m249");
-    gun->ammo_set(gun->ammo_default(), -1);
-    const auto unmodified = ranged::burst_penalty(shooter, *gun, gun->gun_recoil(false));
     auto mod = item::spawn("suppressor");
     REQUIRE(gun->is_gunmod_compatible(*mod).success());
     gun->put_in(std::move(mod));
-    CHECK(ranged::burst_penalty(shooter, *gun, gun->gun_recoil(false)) < unmodified);
+    CHECK(ranged::burst_penalty(shooter, *gun, gun->gun_recoil(false)) < trained);
 }
