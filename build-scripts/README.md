@@ -524,8 +524,10 @@ for your platform and put it on `PATH`. From the repository root, run:
 bash build-scripts/lint-lua.sh
 ```
 
-CI runs the same check for Lua and analyzer changes. It uses the editor's
-[EmmyLua configuration](../.emmyrc.json) and needs neither Docker nor a game build.
+CI and the pre-commit hook run the same check for Lua and analyzer changes. The hook checks
+the Lua workspace, not just the staged files, and fails if the pinned checker is missing or
+has the wrong version. The check uses the editor's [EmmyLua configuration](../.emmyrc.json)
+and needs neither Docker nor a game build.
 See [headless Lua validation](../docs/en/write-bundled-lua.md#validate-without-the-browser)
 for checking behavior.
 

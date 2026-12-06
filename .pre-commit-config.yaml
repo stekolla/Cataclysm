@@ -8,3 +8,10 @@ repos:
         files: \.(cpp|h|hpp|json|lua|md)$
         pass_filenames: false
         stages: [pre-commit]
+      - id: lua-check
+        name: Check Lua with EmmyLua
+        entry: bash build-scripts/lint-lua.sh
+        language: system
+        files: ^(?:(?:data|tests)/.*\.lua|\.emmyrc\.json|\.pre-commit-config\.yaml|build-scripts/(?:lua-api\.lua|lint-lua\.sh))$
+        pass_filenames: false
+        stages: [pre-commit]
