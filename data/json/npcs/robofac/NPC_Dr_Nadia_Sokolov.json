@@ -143,15 +143,13 @@
         }
       },
       {
-        "text": "Do you need to test the heavy android?",
+        "text": "What happened to the salvage team?",
         "topic": "TALK_HUB_SOKOLOV_BODYGUARD_OFFER",
         "condition": {
           "and": [
             { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
             { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
-            {
-              "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-            }
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" }
           ]
         }
       },
@@ -182,7 +180,7 @@
         "topic": "TALK_HUB_SOKOLOV_ASSAULT_OFFER",
         "condition": {
           "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
             {
               "u_has_var": "beyond_our_engineering",
               "type": "dialogue",
@@ -199,7 +197,7 @@
         "topic": "TALK_HUB_SOKOLOV_REGEN_OFFER",
         "condition": {
           "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
             {
               "u_has_var": "indefinite_regeneration",
               "type": "dialogue",
@@ -216,7 +214,7 @@
         "topic": "TALK_HUB_SOKOLOV_ELECTRIC_OFFER",
         "condition": {
           "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
             { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
             { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
             { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
@@ -296,7 +294,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_SOKOLOV_BODYGUARD_OFFER",
-    "dynamic_line": "I've got a heavy android ready. Its job is to stay between you and things that want to kill you. There's a salvage warehouse we need cleared, which would give you a chance to use it. Keep the unit and I'll pay four coins when the marked dead are gone.",
+    "dynamic_line": "We sent a salvage team to recover equipment from a public works facility. They were forced to withdraw, and one of our technicians, Alex Mercer, didn't make it out. We know where they took shelter, but we can't spare another team to go after them.\n\nI've developed a heavy android intended to protect personnel in situations like this. Take it with you. Bring Mercer out safely and I'll pay you four Hub coins. You can keep the android.",
     "responses": [
       {
         "text": "How is it different from a security bot?",
@@ -305,36 +303,30 @@
           "and": [
             { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
             { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
-            {
-              "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-            }
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" }
           ]
         }
       },
       {
-        "text": "I'll take it to the warehouse.",
-        "reply": "Activate it beside you, then examine it for orders or to pack it up. There's room on the warehouse floor to fight behind it. You can kill the marked dead however you like; I'm not asking you to risk yourself to prove a point. Keep the android.",
+        "text": "I'll bring Mercer back.",
+        "reply": "I've marked the facility. Mercer was last seen in the storage room attached to the workshop. Get them out to the paved yard so they can rendezvous with the rest of the team.\n\nActivate the android beside you and examine it to give it orders. Use it however you think best.",
         "effect": { "add_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" },
         "condition": {
           "and": [
             { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
             { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
-            {
-              "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-            }
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" }
           ]
         }
       },
       {
         "text": "Not right now.",
-        "topic": "TALK_NONE",
+        "reply": "Let me know if you change your mind. I'd rather not leave them there.",
         "condition": {
           "and": [
             { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
             { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
-            {
-              "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-            }
+            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" }
           ]
         }
       },
@@ -346,9 +338,7 @@
             "and": [
               { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
               { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
-              {
-                "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-              }
+              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" }
             ]
           }
         }
@@ -361,9 +351,7 @@
             "and": [
               { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
               { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_BODYGUARD" } },
-              {
-                "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-              }
+              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" }
             ]
           }
         }
@@ -514,7 +502,7 @@
         "reply": "For catching something fast, yes. For standing in front of you and taking hits, no. The armor is lighter.",
         "condition": {
           "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
             {
               "u_has_var": "beyond_our_engineering",
               "type": "dialogue",
@@ -532,7 +520,7 @@
         "effect": { "add_mission": "MISSION_HUB_ROBOTICS_ASSAULT" },
         "condition": {
           "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
             {
               "u_has_var": "beyond_our_engineering",
               "type": "dialogue",
@@ -549,7 +537,7 @@
         "topic": "TALK_NONE",
         "condition": {
           "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
             {
               "u_has_var": "beyond_our_engineering",
               "type": "dialogue",
@@ -567,7 +555,7 @@
         "condition": {
           "not": {
             "and": [
-              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
               {
                 "u_has_var": "beyond_our_engineering",
                 "type": "dialogue",
@@ -588,7 +576,7 @@
         "condition": {
           "not": {
             "and": [
-              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
               {
                 "u_has_var": "beyond_our_engineering",
                 "type": "dialogue",
@@ -615,7 +603,7 @@
         "reply": "It can mend damage while active. That doesn't mean it can't be destroyed. Give it time to recover rather than treating it as expendable.",
         "condition": {
           "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
             {
               "u_has_var": "indefinite_regeneration",
               "type": "dialogue",
@@ -633,7 +621,7 @@
         "effect": { "add_mission": "MISSION_HUB_ROBOTICS_REGEN" },
         "condition": {
           "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
             {
               "u_has_var": "indefinite_regeneration",
               "type": "dialogue",
@@ -650,7 +638,7 @@
         "topic": "TALK_NONE",
         "condition": {
           "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
             {
               "u_has_var": "indefinite_regeneration",
               "type": "dialogue",
@@ -668,7 +656,7 @@
         "condition": {
           "not": {
             "and": [
-              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
               {
                 "u_has_var": "indefinite_regeneration",
                 "type": "dialogue",
@@ -687,7 +675,7 @@
         "condition": {
           "not": {
             "and": [
-              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
               {
                 "u_has_var": "indefinite_regeneration",
                 "type": "dialogue",
@@ -712,7 +700,7 @@
         "reply": "No. The discharge is on contact. Don't expect a room-wide pulse or an automatic shutdown of electronic enemies.",
         "condition": {
           "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
             { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
             { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
             { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
@@ -725,7 +713,7 @@
         "effect": { "add_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" },
         "condition": {
           "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
             { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
             { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
             { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
@@ -737,7 +725,7 @@
         "topic": "TALK_NONE",
         "condition": {
           "and": [
-            { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
             { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
             { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
             { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
@@ -750,7 +738,7 @@
         "condition": {
           "not": {
             "and": [
-              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
               { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
               { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
               {
@@ -766,7 +754,7 @@
         "condition": {
           "not": {
             "and": [
-              { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+              { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
               { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
               { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
               {

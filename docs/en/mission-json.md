@@ -108,6 +108,17 @@ of the same definition.
 | `fixture`  | `mission_target` on an exact `place_furniture` entry in a mission mapgen update. Use action `inspect`, or use the fixture as a `deposit`. |
 | `item`     | `mission_target` on a single inactive `place_item` entry. Use its activation method ID as the action.                                     |
 
+An `assign_mission_target` effect can also register `related_locations`, each with
+`register_as`, `om_terrain`, and an `[x, y, z]` `offset` in the selected terrain's
+north-facing orientation. The offset rotates with that terrain. The computed tile
+must match the requested terrain type and orientation; the mission does not search
+for a second site.
+
+Mission phase `effect` entries normally use the quest giver as the dialogue NPC.
+Set `effect_npc` to a previously registered named NPC target to run those effects
+on that NPC instead. This does not change the mission giver or the Lua callback's
+arguments.
+
 Item activation credits a successful transformation or an action that reports a
 positive use result. Methods that do neither are not suitable. For an NPC, credit a
 completed action using

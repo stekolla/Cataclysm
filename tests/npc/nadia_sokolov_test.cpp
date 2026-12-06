@@ -21,7 +21,7 @@
 #include <utility>
 
 /// Checks the production field-work menu without generating sites: control unlocks the three
-/// conventional trials, and each hybrid needs the bodyguard and its own research result.
+/// conventional trials, and each hybrid needs a concluded bodyguard assignment and its research.
 TEST_CASE("sokolov_robotics_trial_gates", "[data][dialogue][hub_01]") {
     auto saved_player = avatar();
     auto& player = get_avatar();
@@ -67,9 +67,13 @@ TEST_CASE("sokolov_robotics_trial_gates", "[data][dialogue][hub_01]") {
         const auto key = "npctalk_var_dialogue_hub_xenoscience_" + hybrid.research;
         player.set_value(key, "complete");
         CHECK_FALSE(offer(hybrid.trial));
-        player.set_value("npctalk_var_dialogue_hub_robotics_bodyguard", "complete");
-        for (const auto& candidate : hybrids) {
-            CHECK(offer(candidate.trial) == (candidate.trial == hybrid.trial));
+        for (const auto* outcome : {"complete", "failed"}) {
+            CAPTURE(outcome);
+            player.set_value("npctalk_var_dialogue_hub_robotics_bodyguard", outcome);
+            CHECK_FALSE(offer("BODYGUARD"));
+            for (const auto& candidate : hybrids) {
+                CHECK(offer(candidate.trial) == (candidate.trial == hybrid.trial));
+            }
         }
 
         player.remove_value(key);

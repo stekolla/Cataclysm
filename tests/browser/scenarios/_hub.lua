@@ -45,4 +45,17 @@ function hub.public_access()
   return actor
 end
 
+function hub.bodyguard_rescue()
+  hub.public_access()
+  harness.go_to("robofachq_res_b3")
+  local sokolov = "hub_researcher_sokolov"
+  hub.beside(sokolov)
+  hub.complete("MISSION_HUB_ROBOTICS_CONTROL", sokolov, "hub_robotics_control_module")
+  local id = "MISSION_HUB_ROBOTICS_BODYGUARD"
+  local mission = hub.assign(id, sokolov)
+  assert(mission.stage == "locate_technician", "The rescue did not start at the locate stage")
+  harness.mission_goto(id)
+  return mission
+end
+
 return hub

@@ -361,6 +361,8 @@ normally before issuing more setup commands.
 | `hub-field-test-turn-in` | Beside the intercom with the recorder and the mission awaiting turn-in |
 | `hub-public-access`      | Authorized for public access, near Administration reception on −2      |
 | `hub-robotics-workshop`  | Beside Owen Fletcher with coins after the control-system prerequisite  |
+| `hub-bodyguard-rescue`   | At the assigned public works facility with the rescue scene untouched  |
+| `hub-bodyguard-escort`   | Beside Alex Mercer before the escort dialogue                          |
 
 Each scenario reloads the page **without saving unsaved progress** and starts a new, isolated
 Survivor world with seed `12345`. It does not replace previous saves. Use `game new [--seed N]`

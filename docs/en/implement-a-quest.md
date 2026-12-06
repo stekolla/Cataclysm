@@ -37,6 +37,11 @@ Use `"destination": "workshop"` on a stage to show the named location on the map
 own dimension. For arrival, use `"goal": "MGOAL_GO_TO", "target": "workshop"`; a marker
 alone does not require the player to go there.
 
+When another location is part of the same rotated building, register it through
+[`related_locations`](mission-json.md#register-targets-and-credit-interactions)
+on the same assignment. To update a stage's named destination with mapgen, use
+`update_mapgen` in that stage's `start` without an `om_terrain` override.
+
 For a dialogue interaction, use an objective with `"goal": "MGOAL_INTERACT"`,
 `"target": "engineer"`, and `"action": "inspect"`. Add
 `{ "mission_interaction": { "target": "engineer", "action": "inspect" } }` to the response
@@ -86,6 +91,12 @@ The death of a required escort subject fails the mission unless the stage sets
 `"failure_next"` to a later stage. An `any_of` group stays active while another
 alternative remains viable. A successful transition can use `"next_stage": "@complete"`
 to skip recovery stages and proceed to normal mission reporting.
+
+Use `follow_only` in the subject's dialogue for temporary following without recruiting
+them. To end it at extraction, use `"end": { "effect_npc": "engineer", "effect": "stop_following" }`
+on the escort stage, substituting the subject's named target. For a subject who should
+wait at the arrival point, follow `stop_following` with `assign_guard` so they hold the
+new position rather than returning to their old post.
 
 ## Rewards and completion
 

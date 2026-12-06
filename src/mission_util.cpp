@@ -13,6 +13,7 @@
 #include "messages.h"
 #include "mission.h"
 #include "npc.h"
+#include "overmap/om_direction.h"
 #include "overmap/omdata.h"
 #include "overmap/overmap.h"
 #include "overmap/overmap_special.h"
@@ -452,10 +453,43 @@ void mission_util::set_assign_om_target(
             jo.throw_error("Named target ID cannot be empty", "register_as");
         }
     }
-    const auto mission_func = [p](mission* miss) {
+    struct related_location {
+        std::string id;
+        std::string terrain;
+        tripoint_rel_omt offset;
+    };
+    std::vector<related_location> related;
+    for (const JsonObject& entry : jo.get_array("related_locations")) {
+        auto id = entry.get_string("register_as");
+        if (id.empty()) { entry.throw_error("Named target ID cannot be empty", "register_as"); }
+        tripoint offset;
+        entry.read("offset", offset, true);
+        related.push_back(
+            {std::move(id), entry.get_string("om_terrain"), tripoint_rel_omt(offset)});
+    }
+    const auto mission_func = [p, related](mission* miss) {
         mission_target_params mtp = p;
         mtp.mission_pointer = miss;
-        assign_mission_target(mtp);
+        const auto anchor = assign_mission_target(mtp);
+        if (related.empty()) { return; }
+        if (!anchor) {
+            miss->fail();
+            return;
+        }
+        auto& omb = get_omb_for_params(mtp);
+        const auto rotation = oter_get_rotation_dir(omb.ter(*anchor));
+        for (const auto& entry : related) {
+            const auto position = *anchor + om_direction::rotate(entry.offset, rotation);
+            const auto terrain = omb.ter(position);
+            if (!is_ot_match(entry.terrain, terrain, ot_match_type::type)
+                || oter_get_rotation_dir(terrain) != rotation) {
+                debugmsg("Mission %s: expected %s at related location %s",
+                         miss->get_type().id.str(), entry.terrain, entry.id);
+                miss->fail();
+                return;
+            }
+            miss->register_location(entry.id, {position, omb.get_dimension_id()});
+        }
     };
     funcs.emplace_back(mission_func);
 }
@@ -529,11 +563,18 @@ auto mission_type::parse_funcs(
      */
     talk_effect_t talk_effects;
     talk_effects.load_effect(jo);
+    const auto effect_npc = jo.get_string("effect_npc", "");
+    if (jo.has_member("effect_npc")) {
+        const auto target = named_targets.find(effect_npc);
+        if (target == named_targets.end() || target->second != mission_target_kind::npc) {
+            jo.throw_error("Expected a named mission NPC target", "effect_npc");
+        }
+    }
     const auto lua_effect =
         jo.has_member("lua")
             ? std::optional(cata::load_lua_effect_id(jo, cata::lua_effect_kind::mission))
             : std::nullopt;
-    phase_func = [funcs, talk_effects, lua_effect](mission* miss) {
+    phase_func = [funcs, talk_effects, effect_npc, lua_effect](mission* miss) {
         ::dialogue d;
         auto* giver = ::find_npc(miss->get_npc_id());
         d.beta = giver;
@@ -541,6 +582,15 @@ auto mission_type::parse_funcs(
         if (d.beta == nullptr) { d.beta = &default_npc; }
         d.alpha = &::get_avatar();
         d.mission_context = miss;
+        if (!effect_npc.empty()) {
+            const auto target = miss->named_npcs.find(effect_npc);
+            d.beta = target == miss->named_npcs.end() ? nullptr : ::find_npc(target->second);
+            if (!d.beta) {
+                debugmsg("Mission %s: missing NPC for effect: %s", miss->get_type().id.str(),
+                         effect_npc);
+                return;
+            }
+        }
         for (const talk_effect_fun_t& effect : talk_effects.effects) { effect(d); }
         for (auto& mission_function : funcs) { mission_function(miss); }
         if (lua_effect) { cata::run_lua_mission_effect(*lua_effect, *miss, *d.alpha, giver); }

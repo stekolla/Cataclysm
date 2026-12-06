@@ -1,0 +1,77 @@
+[
+  {
+    "type": "npc",
+    "id": "hub_alex_mercer",
+    "name_unique": "Alex Mercer",
+    "name_suffix": "Hub field technician",
+    "class": "NC_HUB_ENGINEER",
+    "attitude": 0,
+    "mission": 7,
+    "chat": "TALK_HUB_ALEX_MERCER",
+    "faction": "robofac"
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_ALEX_MERCER",
+    "dynamic_line": {
+      "npc_has_var": "rescue",
+      "type": "dialogue",
+      "context": "hub_robotics",
+      "value": "extracted",
+      "yes": "I can manage from here. Thanks for coming after me. Tell Sokolov I'm all right.",
+      "no": {
+        "npc_has_var": "rescue",
+        "type": "dialogue",
+        "context": "hub_robotics",
+        "value": "started",
+        "yes": "Let's keep moving. I don't want to spend any more time here than we have to.",
+        "no": "Sokolov sent you? Good. The others got out, but I couldn't make it across the workshop. We need to get back to the yard. I can meet up with the team from there."
+      }
+    },
+    "responses": [
+      {
+        "text": "Stay close. I'll get you out.",
+        "condition": { "npc_has_var": "rescue", "type": "dialogue", "context": "hub_robotics", "value": "" },
+        "effect": [
+          "follow_only",
+          { "set_npc_engagement_rule": "ENGAGE_NO_MOVE" },
+          { "npc_add_var": "rescue", "type": "dialogue", "context": "hub_robotics", "value": "started" },
+          { "mission_interaction": { "target": "technician", "action": "begin_rescue" } }
+        ],
+        "topic": "TALK_DONE"
+      },
+      {
+        "text": "What happened?",
+        "condition": { "npc_has_var": "rescue", "type": "dialogue", "context": "hub_robotics", "value": "" },
+        "reply": "We were packing up some components when the dead came through. Everyone scattered. I shut myself in here before they could follow me."
+      },
+      {
+        "text": "Wait here. I'll be back.",
+        "condition": { "npc_has_var": "rescue", "type": "dialogue", "context": "hub_robotics", "value": "" },
+        "topic": "TALK_DONE"
+      },
+      {
+        "text": "Keep following me.",
+        "condition": { "npc_has_var": "rescue", "type": "dialogue", "context": "hub_robotics", "value": "started" },
+        "effect": "follow_only",
+        "topic": "TALK_DONE"
+      },
+      {
+        "text": "Wait here for now.",
+        "condition": { "npc_has_var": "rescue", "type": "dialogue", "context": "hub_robotics", "value": "started" },
+        "effect": [ "stop_following", "assign_guard" ],
+        "topic": "TALK_DONE"
+      },
+      {
+        "text": "See you in a moment.",
+        "condition": { "npc_has_var": "rescue", "type": "dialogue", "context": "hub_robotics", "value": "started" },
+        "topic": "TALK_DONE"
+      },
+      {
+        "text": "I'll let her know.",
+        "condition": { "npc_has_var": "rescue", "type": "dialogue", "context": "hub_robotics", "value": "extracted" },
+        "topic": "TALK_DONE"
+      }
+    ]
+  }
+]

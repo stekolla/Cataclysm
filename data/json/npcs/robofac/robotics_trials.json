@@ -3,38 +3,84 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_ROBOTICS_BODYGUARD",
     "name": { "str": "A Better Bodyguard" },
-    "description": "Clear the marked dead from the salvage warehouse and report to Dr. Sokolov.",
-    "goal": "MGOAL_KILL_MONSTERS",
-    "monster_kill_goal": 0,
+    "description": "Rescue Hub technician Alex Mercer from the municipal public works facility and report to Dr. Sokolov.",
     "difficulty": 3,
     "value": 500,
     "origins": [ "ORIGIN_SECONDARY" ],
+    "targets": { "rescue_site": "location", "technician": "npc", "extraction": "location" },
     "start": {
-      "assign_mission_target": { "om_terrain": "abandonedwarehouse", "z": 0, "reveal_radius": 1 },
-      "update_mapgen": {
-        "place_monster": [
-          { "monster": "mon_zombie", "x": 13, "y": 7, "target": true },
-          { "monster": "mon_zombie", "x": 16, "y": 10, "target": true },
-          { "monster": "mon_zombie_tough", "x": 13, "y": 12, "target": true }
-        ]
+      "assign_mission_target": {
+        "om_terrain": "public_works_NE",
+        "z": 0,
+        "reveal_radius": 1,
+        "register_as": "rescue_site",
+        "related_locations": [ { "register_as": "extraction", "om_terrain": "public_works_NW", "offset": [ -1, 0, 0 ] } ]
       },
       "effect": { "u_buy_item": "hub_bodyguard" }
     },
+    "stages": [
+      {
+        "id": "locate_technician",
+        "description": "Find Alex Mercer in the storage room attached to the public works workshop.",
+        "destination": "rescue_site",
+        "start": {
+          "update_mapgen": {
+            "place_furniture": [ { "furn": "f_crate_o", "x": 11, "y": 14 } ],
+            "place_item": [
+              { "item": "wrench", "x": 11, "y": 14 },
+              { "item": "pliers", "x": 11, "y": 14 },
+              { "item": "scrap", "x": 11, "y": 14 },
+              { "item": "screwdriver", "x": 12, "y": 15 }
+            ],
+            "place_fields": [ { "field": "fd_blood", "intensity": 1, "x": 10, "y": 19 }, { "field": "fd_blood", "intensity": 1, "x": 10, "y": 20 } ],
+            "place_npcs": [ { "class": "hub_alex_mercer", "mission_target": "technician", "x": 15, "y": 20 } ],
+            "place_monster": [
+              { "monster": "mon_zombie", "x": 14, "y": 10 },
+              { "monster": "mon_zombie", "x": 18, "y": 11 },
+              { "monster": "mon_zombie_tough", "x": 13, "y": 15 }
+            ]
+          }
+        },
+        "objectives": {
+          "id": "initiate_rescue",
+          "goal": "MGOAL_INTERACT",
+          "target": "technician",
+          "action": "begin_rescue",
+          "description": "Ask Mercer to follow you."
+        }
+      },
+      {
+        "id": "escort_technician",
+        "description": "Take Mercer to the marked part of the paved yard.",
+        "destination": "extraction",
+        "objectives": { "id": "extract_technician", "goal": "MGOAL_ESCORT", "target": "technician", "destination": "extraction" },
+        "end": {
+          "effect_npc": "technician",
+          "effect": [
+            "stop_following",
+            "assign_guard",
+            { "npc_add_var": "rescue", "type": "dialogue", "context": "hub_robotics", "value": "extracted" }
+          ]
+        }
+      }
+    ],
     "end": {
       "effect": [
         { "u_buy_item": "RobofacCoin", "count": 4 },
         { "u_add_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
       ]
     },
+    "fail": { "effect": { "u_add_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "failed" } },
     "dialogue": {
-      "describe": "Clear the marked dead in the salvage warehouse.",
-      "offer": "I've got a heavy android ready. Its job is to stay between you and things that want to kill you. There's a salvage warehouse we need cleared, which would give you a chance to use it. Keep the unit and I'll pay four coins when the marked dead are gone.",
-      "accepted": "Activate it beside you, then examine it for orders or to pack it up. There's room on the warehouse floor to fight behind it. You can kill the marked dead however you like; I'm not asking you to risk yourself to prove a point. Keep the android.",
-      "rejected": "The parts can wait.",
-      "advice": "Let the android take the first hits if you choose to use it.",
-      "inquire": "Is the salvage site clear?",
-      "success": "Good. The salvage team can use the building. We also have a chassis we can adapt for some of the other labs' ideas. Four coins, as agreed.",
-      "failure": "I'll tell the crew to stay away."
+      "describe": "Rescue Alex Mercer from the public works facility.",
+      "offer": "We sent a salvage team to recover equipment from a public works facility. They were forced to withdraw, and one of our technicians, Alex Mercer, didn't make it out. We know where they took shelter, but we can't spare another team to go after them.\n\nI've developed a heavy android intended to protect personnel in situations like this. Take it with you. Bring Mercer out safely and I'll pay you four Hub coins. You can keep the android.",
+      "accepted": "I've marked the facility. Mercer was last seen in the storage room attached to the workshop. Get them out to the paved yard so they can rendezvous with the rest of the team.\n\nActivate the android beside you and examine it to give it orders. Use it however you think best.",
+      "rejected": "Let me know if you change your mind. I'd rather not leave them there.",
+      "advice": "You don't need to clear the workshop. Get Mercer to the yard as soon as you can.",
+      "inquire": "Were you able to get Mercer out?",
+      "completion_response": "Mercer's safe. I got them out to the yard.",
+      "success": "Good. Equipment can be replaced. People who know how to maintain it are considerably harder to come by. Here's your payment. Keep the android; we can use what we've learned from developing it in some of our other projects.",
+      "failure": "I see. I'll let the others know. Thank you for trying."
     }
   },
   {

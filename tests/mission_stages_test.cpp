@@ -512,6 +512,15 @@ TEST_CASE("named_mission_targets_remain_instance_specific", "[integration][missi
     CHECK_FALSE(job->notify_interaction(engineer, "engineer", "wrong_action"));
     CHECK_FALSE(job->notify_interaction(other_engineer, "engineer", "inspect"));
 
+    SECTION("the death of the required NPC prevents the interaction") {
+        mission::on_creature_death(engineer);
+        job->process();
+        other_job->process();
+        CHECK(job->has_failed());
+        CHECK(other_job->stage_is_active("talk"));
+        return;
+    }
+
     auto storage = std::stringstream();
     auto output = JsonOut(storage);
     job->serialize(output);

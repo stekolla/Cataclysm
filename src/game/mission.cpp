@@ -537,7 +537,7 @@ auto mission::objective_is_viable(const mission_objective& objective) const -> b
     if (dead_targets.empty() || objective_is_complete(objective.id)) { return true; }
     if (objective.children.empty()) {
         return (objective.goal != MGOAL_ESCORT && objective.goal != MGOAL_RECRUIT_NPC
-                && objective.goal != MGOAL_FIND_MONSTER)
+                && objective.goal != MGOAL_FIND_MONSTER && objective.goal != MGOAL_INTERACT)
             || !dead_targets.contains(objective.target);
     }
     const auto viable = [&](const auto& child) { return objective_is_viable(child); };
