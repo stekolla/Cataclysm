@@ -121,8 +121,8 @@ jobs:
       - name: Check Lua
         run: bash build-scripts/lint-lua.sh
 
-  wasm-build:
-    name: Build browser release and Wasm test executable
+  browser:
+    name: Browser build and tests
     needs: changes
     if: needs.changes.outputs.wasm == 'true'
     runs-on: ubuntu-24.04
@@ -146,42 +146,20 @@ jobs:
           restore-keys: |
             wasm-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/Dockerfile') }}-
       - name: Build release game and Wasm tests
+        id: build
         run: bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-ci
-      - name: Upload browser build
-        uses: actions/upload-artifact@v4
-        with:
-          name: browser-build
-          path: out/docker-build/wasm-ci/web/
-          if-no-files-found: error
-          retention-days: 7
-
-  browser-tests:
-    name: Browser tests
-    needs: wasm-build
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/build-env
-      - name: Download browser build
-        uses: actions/download-artifact@v4
-        with:
-          name: browser-build
-          path: out/docker-build/wasm-ci/web/
       - name: Run Wasm tests
-        id: wasm-tests
         run: >-
           bash build-scripts/run-docker.sh python3 scripts/run-wasm-tests.py
           out/build/wasm-ci/web/cata_test-tiles.html --test-only
       - name: Run browser smoke tests
-        if: ${{ !cancelled() && steps.wasm-tests.outcome != 'skipped' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: >-
           bash build-scripts/run-docker.sh python3 scripts/run-wasm-tests.py
           out/build/wasm-ci/web/cata_test-tiles.html --smoke-only
 
-  linux-build:
-    name: Build Linux test executable
+  linux-tests:
+    name: Linux build and tests
     needs: changes
     if: needs.changes.outputs.linux == 'true'
     runs-on: ubuntu-24.04
@@ -198,58 +176,23 @@ jobs:
           restore-keys: |
             linux-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/Dockerfile') }}-
       - name: Build Linux test executable
+        id: build
         run: bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh linux-tests
-      - name: Archive Linux test executable
-        run: tar -czf out/linux-test-executable.tar.gz -C out/docker-build linux-tests/tests/cata_test
-      - name: Upload Linux test executable
-        uses: actions/upload-artifact@v4
-        with:
-          name: linux-test-executable
-          path: out/linux-test-executable.tar.gz
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 7
-
-  linux-tests:
-    name: Linux ${{ matrix.suite }} tests
-    needs: linux-build
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - suite: unit
-            workers: '2'
-          - suite: data
-            workers: '2'
-          - suite: integration
-            workers: auto
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/build-env
-      - name: Download Linux test executable
-        uses: actions/download-artifact@v4
-        with:
-          name: linux-test-executable
-          path: out/
-      - name: Extract Linux test executable
-        run: |
-          mkdir -p out/docker-build
-          tar -xzf out/linux-test-executable.tar.gz -C out/docker-build
       - name: Check native test worker protocol
-        if: matrix.suite == 'unit'
         run: python3 -m unittest discover -s scripts -p test_run_native_tests.py
-      - name: Run Linux tests
-        env:
-          SUITE: ${{ matrix.suite }}
-          WORKERS: ${{ matrix.workers }}
-        run: ./test "$SUITE" --no-build --jobs "$WORKERS" --profile
+      - name: Run Linux unit tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: ./test unit --no-build --jobs 2 --profile
+      - name: Run Linux data tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: ./test data --no-build --jobs 2 --profile
+      - name: Run Linux integration tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: ./test integration --no-build --jobs auto --profile
       - name: Upload Linux test report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: linux-${{ matrix.suite }}-test-report
+          name: linux-test-report
           path: out/test-runs/
           if-no-files-found: ignore
