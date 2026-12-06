@@ -328,7 +328,9 @@ async function runScenario({ name, list, variant }) {
         .map((file) => file.slice(0, -4)).sort();
     if (list) return names;
     if (!names.includes(name)) throw new Error(`Unknown scenario: ${name}. Run ./browser scenario --list.`);
-    if (variant && name !== "robotics-combat-sandbox") throw new Error(`Scenario ${name} does not support variants.`);
+    if (variant && !["robotics-combat-sandbox", "robotics-location"].includes(name)) {
+        throw new Error(`Scenario ${name} does not support variants.`);
+    }
     const [helpers, script] = await Promise.all([
         readFile(join(scenarios, "_hub.lua"), "utf8"),
         readFile(join(scenarios, `${name}.lua`), "utf8"),

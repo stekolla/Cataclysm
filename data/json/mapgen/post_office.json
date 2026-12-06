@@ -107,7 +107,8 @@
         { "vehicle": "motorcycle_sidecart", "x": 8, "y": 4, "chance": 25, "fuel": 15, "rotation": 270 },
         { "vehicle": "shopping_cart", "x": 8, "y": 20, "chance": 50 },
         { "vehicle": "shopping_cart", "x": 14, "y": 22, "chance": 50 }
-      ]
+      ],
+      "place_nested": [ { "chunks": [ [ "robots_hauler_post", 20 ], [ "null", 80 ] ], "x": 16, "y": 14 } ]
     }
   },
   {
@@ -267,7 +268,8 @@
         { "item": "office", "x": 4, "y": 13, "chance": 55 },
         { "item": "file_room", "x": 4, "y": 21, "chance": 75 },
         { "item": "file_room", "x": 13, "y": 16, "chance": 75 }
-      ]
+      ],
+      "place_nested": [ { "chunks": [ [ "robots_hauler_post", 20 ], [ "null", 80 ] ], "x": 12, "y": 20 } ]
     }
   },
   {

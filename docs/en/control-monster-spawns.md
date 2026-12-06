@@ -38,6 +38,9 @@ Run the [data-load check](../../tests/README.md#choose-validation-by-change). Ve
 the intended map or spawn path, and check a time when the entry is eligible and one
 when it is not. A single spawn cannot establish a weight or fallback rate.
 
+See [robotics location populations](robotics.md#location-populations) for bounded,
+facility-wide placements that do not scale with zombie density.
+
 ## Evolution on return visits
 
 A surviving hostile monster keeps its scheduled evolution date when unloaded.

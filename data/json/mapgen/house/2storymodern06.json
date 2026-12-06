@@ -113,7 +113,8 @@
         "₸": "t_floor_noroof"
       },
       "furniture": { "!": "f_rack", "&": "f_piano", "?": "f_counter", "]": "f_chair" },
-      "items": { "!": { "item": "clothing_outdoor_shoes", "chance": 40, "repeat": [ 1, 2 ] } }
+      "items": { "!": { "item": "clothing_outdoor_shoes", "chance": 40, "repeat": [ 1, 2 ] } },
+      "place_nested": [ { "chunks": [ [ "robots_skitterbot", 2 ], [ "null", 98 ] ], "x": 12, "y": 13 } ]
     }
   },
   {

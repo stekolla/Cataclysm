@@ -228,7 +228,8 @@
           "chunks": [ [ "8x8_boss_ar", 20 ], [ "8x8_sofas_ar", 20 ], [ "8x8_office_ar", 20 ], [ "8x8_files_ar", 20 ] ],
           "x": [ 24, 24 ],
           "y": [ 4, 4 ]
-        }
+        },
+        { "chunks": [ [ "robots_security_pair", 30 ], [ "null", 70 ] ], "x": 9, "y": 17 }
       ]
     }
   },

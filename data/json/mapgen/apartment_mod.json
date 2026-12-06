@@ -62,7 +62,8 @@
         { "monster": "GROUP_ZOMBIE", "x": [ 0, 23 ], "y": [ 24, 47 ], "repeat": [ 1, 2 ] },
         { "monster": "GROUP_ZOMBIE", "x": [ 24, 47 ], "y": [ 24, 47 ], "repeat": [ 1, 2 ] },
         { "monster": "GROUP_ZOMBIE", "x": [ 24, 47 ], "y": [ 0, 23 ], "repeat": [ 1, 2 ] }
-      ]
+      ],
+      "place_nested": [ { "chunks": [ [ "robots_skitterbot_pair", 15 ], [ "robots_grocery_pair", 15 ], [ "null", 170 ] ], "x": 20, "y": 19 } ]
     }
   }
 ]

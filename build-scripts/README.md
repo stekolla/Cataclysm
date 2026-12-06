@@ -354,16 +354,17 @@ normally before issuing more setup commands.
 ./browser game state
 ```
 
-| Scenario                  | Starting state                                                         |
-| ------------------------- | ---------------------------------------------------------------------- |
-| `hub-intercom`            | Beside the intercom with the introductory quest unaccepted             |
-| `hub-field-test`          | At the generated field test site with the encounter untouched          |
-| `hub-field-test-turn-in`  | Beside the intercom with the recorder and the mission awaiting turn-in |
-| `hub-public-access`       | Authorized for public access, near Administration reception on −2      |
-| `hub-robotics-workshop`   | Beside Owen Fletcher with coins after the control-system prerequisite  |
-| `hub-bodyguard-rescue`    | At the assigned public works facility with the rescue scene untouched  |
-| `hub-bodyguard-escort`    | Beside Alex Mercer before the escort dialogue                          |
-| `robotics-combat-sandbox` | On a paved arena with survivor gear and a selected robot encounter     |
+| Scenario                  | Starting state                                                                |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| `hub-intercom`            | Beside the intercom with the introductory quest unaccepted                    |
+| `hub-field-test`          | At the generated field test site with the encounter untouched                 |
+| `hub-field-test-turn-in`  | Beside the intercom with the recorder and the mission awaiting turn-in        |
+| `hub-public-access`       | Authorized for public access, near Administration reception on −2             |
+| `hub-robotics-workshop`   | Beside Owen Fletcher with coins after the control-system prerequisite         |
+| `hub-bodyguard-rescue`    | At the assigned public works facility with the rescue scene untouched         |
+| `hub-bodyguard-escort`    | Beside Alex Mercer before the escort dialogue                                 |
+| `robotics-combat-sandbox` | On a paved arena with survivor gear and a selected robot encounter            |
+| `robotics-location`       | At an ordinarily generated building, reporting nearby robot IDs and positions |
 
 Run `./browser scenario robotics-combat-sandbox [VARIANT]` with `security`, `grocery` (the
 default), `hauler`, or `cleaner`. Use `functional` to compare all three normal utility robots,
@@ -371,6 +372,13 @@ or add `-zombie`, `-functional`, `-haywire`, or `-npc` to a robot name to place 
 it. `hauler-wall` begins with the survivor between the hauler and a brick wall for collision
 checks. Spare gear is one tile south of the survivor. Use the normal game interface to equip
 gear and operate the controller.
+
+Run `./browser scenario robotics-location [LOCATION]` to inspect natural populations without
+injecting monsters. Use `grocery` (default), `megastore`, `mall`, `mall-upper`, `hospital`,
+`police`, `bank`, `industrial`, `public-works`, `warehouse`, `sewage`, or an overmap terrain
+ID. The report covers the loaded area, not necessarily the whole facility; each robot includes
+its own overmap terrain ID and whether its square is passable. Use additional seeds and
+`game goto` for other samples; an empty report is normal for optional populations.
 
 Each scenario reloads the page **without saving unsaved progress** and starts a new, isolated
 Survivor world with seed `12345`. It does not replace previous saves. Use `game new [--seed N]`

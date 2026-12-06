@@ -52,7 +52,8 @@
       "place_monster": [
         { "group": "GROUP_INDUSTRIAL_CENTER", "x": [ 1, 23 ], "y": [ 1, 23 ], "repeat": [ 10, 15 ] },
         { "group": "GROUP_INDUSTRIAL_CENTER", "x": [ 26, 44 ], "y": [ 3, 21 ], "repeat": [ 10, 15 ] }
-      ]
+      ],
+      "place_nested": [ { "chunks": [ [ "robots_cleaner_pair", 40 ], [ "robots_security_pair", 40 ], [ "null", 120 ] ], "x": 31, "y": 13 } ]
     }
   },
   {

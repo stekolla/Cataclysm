@@ -2409,7 +2409,8 @@
         "4": { "item": "glass_shop", "chance": 30 },
         "3": { "item": "glass_shop", "chance": 30 }
       },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 8, 23 ], "repeat": [ 7, 9 ] } ]
+      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 8, 23 ], "repeat": [ 7, 9 ] } ],
+      "place_nested": [ { "chunks": [ [ "robots_grocery_mall", 50 ], [ "null", 50 ] ], "x": 8, "y": 7 } ]
     }
   },
   {

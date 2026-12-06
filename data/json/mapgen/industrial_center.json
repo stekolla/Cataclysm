@@ -129,7 +129,11 @@
         "[[[[[[[[[[[[[[[[[[[[[[[[[[[|_______::_______|[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
       ],
       "palettes": [ "industrial_center_palette" ],
-      "place_nested": [ { "chunks": [ [ "industrial_center_workroom_1", 50 ], [ "industrial_center_workroom_2", 50 ] ], "x": 29, "y": 3 } ],
+      "place_nested": [
+        { "chunks": [ [ "industrial_center_workroom_1", 50 ], [ "industrial_center_workroom_2", 50 ] ], "x": 29, "y": 3 },
+        { "chunks": [ [ "robots_hauler_industrial", 80 ], [ "null", 20 ] ], "x": 10, "y": 12 },
+        { "chunks": [ [ "robots_cleaner_pair", 50 ], [ "null", 50 ] ], "x": 61, "y": 4 }
+      ],
       "place_loot": [
         { "group": "office_breakroom", "x": 20, "y": [ 3, 4 ], "chance": 25, "repeat": 4 },
         { "group": "tools_common", "x": 22, "y": [ 5, 7 ], "chance": 30, "repeat": 6 },
@@ -230,6 +234,15 @@
         { "vehicle": "parkinglotbasic", "x": 67, "y": 84, "chance": 20 },
         { "vehicle": "parkinglotbasic", "x": 67, "y": 90, "chance": 20 },
         { "vehicle": "bus", "x": 39, "y": 83, "chance": 60, "rotation": 270 }
+      ],
+      "place_item": [
+        {
+          "item": { "distribution": [ "broken_haulerbot", "broken_hazmatbot_haywire" ] },
+          "x": 7,
+          "y": 23,
+          "chance": 30,
+          "amount": [ 1, 3 ]
+        }
       ]
     }
   },

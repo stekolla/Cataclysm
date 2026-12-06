@@ -264,7 +264,9 @@
       "place_monsters": [
         { "monster": "GROUP_ZOMBIE", "x": [ 33, 40 ], "y": [ 3, 11 ], "density": 0.2 },
         { "monster": "GROUP_ZOMBIE", "x": [ 25, 44 ], "y": [ 32, 36 ], "density": 0.2 }
-      ]
+      ],
+      "place_nested": [ { "chunks": [ [ "robots_cleaner_plant", 60 ], [ "null", 40 ] ], "x": 35, "y": 9 } ],
+      "place_item": [ { "item": "broken_hazmatbot_haywire", "x": 40, "y": 11, "chance": 15 } ]
     }
   },
   {

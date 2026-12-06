@@ -1,0 +1,153 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_grocery_pair",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_GROCERY", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 1, 2 ], "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_grocery_retail",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_GROCERY", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 2, 4 ], "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_grocery_mall",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_GROCERY", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": 3, "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_security_mall",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [
+        { "group": "GROUP_ROBOT_COMMERCIAL_SECURITY", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 1, 3 ], "one_or_none": true }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_security_bank",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "monster": "mon_security_android", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 1, 2 ], "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_medical_ward",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_MEDICAL", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 2, 4 ], "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_police_patrol",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_LAW_ENFORCEMENT", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 1, 3 ], "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_hauler_industrial",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_HAULER", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 2, 4 ], "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_hauler_pair",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_HAULER", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 1, 2 ], "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_cleaner_pair",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_CLEANER", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 1, 2 ], "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_cleaner_plant",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_CLEANER", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 1, 3 ], "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_public_works",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_INDUSTRIAL_UTILITY", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 1, 2 ], "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_security_pair",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [
+        { "group": "GROUP_ROBOT_COMMERCIAL_SECURITY", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 1, 2 ], "one_or_none": true }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_hauler_loading",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_HAULER", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 1, 3 ], "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_hauler_post",
+    "method": "json",
+    "object": { "mapgensize": [ 1, 1 ], "place_monster": [ { "group": "GROUP_ROBOT_HAULER", "x": 0, "y": 0 } ] }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_skitterbot",
+    "method": "json",
+    "object": { "mapgensize": [ 1, 1 ], "place_monster": [ { "monster": "mon_skitterbot", "x": 0, "y": 0 } ] }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "robots_skitterbot_pair",
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "monster": "mon_skitterbot", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 1, 2 ], "one_or_none": true } ]
+    }
+  }
+]

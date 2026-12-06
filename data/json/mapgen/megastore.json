@@ -1473,7 +1473,9 @@
       "palettes": [ "megastore", "mega_goods_f" ],
       "terrain": { "%": "t_atm", "m": "t_mdoor_frame" },
       "items": { "e": { "item": "softdrugs", "chance": 40 }, "E": { "item": "harddrugs", "chance": 10 } },
-      "vehicles": { "v": { "vehicle": "shopping_cart", "chance": 30, "status": 0 } }
+      "vehicles": { "v": { "vehicle": "shopping_cart", "chance": 30, "status": 0 } },
+      "place_nested": [ { "chunks": [ [ "robots_grocery_retail", 60 ], [ "null", 40 ] ], "x": 15, "y": 9 } ],
+      "place_item": [ { "item": "broken_grocerybot", "x": 20, "y": 11, "chance": 20, "amount": [ 1, 2 ] } ]
     }
   },
   {
@@ -1513,7 +1515,9 @@
       "rotation": 2,
       "palettes": [ "megastore", "mega_goods_f" ],
       "terrain": { "%": "t_atm", "m": "t_mdoor_frame" },
-      "vehicles": { "v": { "vehicle": "shopping_cart", "chance": 25, "status": 0 } }
+      "vehicles": { "v": { "vehicle": "shopping_cart", "chance": 25, "status": 0 } },
+      "place_nested": [ { "chunks": [ [ "robots_grocery_retail", 60 ], [ "null", 40 ] ], "x": 15, "y": 9 } ],
+      "place_item": [ { "item": "broken_grocerybot", "x": 20, "y": 11, "chance": 20, "amount": [ 1, 2 ] } ]
     }
   },
   {

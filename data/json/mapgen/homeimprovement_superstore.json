@@ -480,7 +480,8 @@
       },
       "items": { "X": { "item": "trash_dumpster", "chance": 80 } },
       "place_items": [ { "item": "hardware_trash", "x": [ 0, 1 ], "y": [ 10, 11 ], "chance": 100, "repeat": [ 3, 8 ] } ],
-      "place_monsters": [ { "monster": "GROUP_MALL", "x": [ 2, 23 ], "y": [ 2, 23 ], "density": 0.5 } ]
+      "place_monsters": [ { "monster": "GROUP_MALL", "x": [ 2, 23 ], "y": [ 2, 23 ], "density": 0.5 } ],
+      "place_nested": [ { "chunks": [ [ "robots_hauler_loading", 40 ], [ "null", 60 ] ], "x": 5, "y": 13 } ]
     }
   }
 ]

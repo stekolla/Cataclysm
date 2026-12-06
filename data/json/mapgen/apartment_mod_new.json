@@ -59,7 +59,8 @@
         "   --   --   --   --  ssss  --   --   --   --   ",
         "                      ssss                      "
       ],
-      "palettes": [ "apartment_palette_new" ]
+      "palettes": [ "apartment_palette_new" ],
+      "place_nested": [ { "chunks": [ [ "robots_skitterbot_pair", 15 ], [ "robots_grocery_pair", 15 ], [ "null", 170 ] ], "x": 24, "y": 12 } ]
     }
   },
   {

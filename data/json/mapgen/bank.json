@@ -81,7 +81,7 @@
           "failures": [ { "action": "shutdown" }, { "action": "alarm" } ]
         }
       },
-      "place_monster": [ { "monster": "mon_secubot", "x": [ 7, 18 ], "y": [ 7, 18 ], "chance": 30, "repeat": 4 } ]
+      "place_nested": [ { "chunks": [ [ "robots_security_bank", 50 ], [ "null", 50 ] ], "x": 8, "y": 16 } ]
     }
   },
   {
@@ -224,7 +224,7 @@
           "failures": [ { "action": "alarm" }, { "action": "damage" }, { "action": "secubots" } ]
         }
       },
-      "place_monster": [ { "monster": "mon_secubot", "x": [ 7, 18 ], "y": [ 7, 18 ], "chance": 30, "repeat": 4 } ]
+      "place_nested": [ { "chunks": [ [ "robots_security_bank", 50 ], [ "null", 50 ] ], "x": 8, "y": 18 } ]
     }
   },
   {

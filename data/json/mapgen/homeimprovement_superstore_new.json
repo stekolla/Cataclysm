@@ -207,7 +207,8 @@
         { "vehicle": "car", "x": 22, "y": [ 62, 65 ], "chance": 15, "rotation": 270 },
         { "vehicle": "car", "x": 17, "y": [ 62, 65 ], "chance": 15, "rotation": 270 },
         { "vehicle": "car", "x": 12, "y": [ 62, 65 ], "chance": 15, "rotation": 270 }
-      ]
+      ],
+      "place_nested": [ { "chunks": [ [ "robots_hauler_loading", 40 ], [ "null", 60 ] ], "x": 37, "y": 5 } ]
     }
   },
   {

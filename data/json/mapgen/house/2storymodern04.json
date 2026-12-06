@@ -117,7 +117,11 @@
         { "vehicle": "suburban_home", "x": 12, "y": 7, "chance": 100, "status": 80, "rotation": 90 },
         { "vehicle": "suv_electric", "x": 6, "y": 8, "chance": 100, "status": 80, "rotation": 90 }
       ],
-      "place_nested": [ { "chunks": [ "NC_res_frontlawn_3X3" ], "x": 39, "y": 1 }, { "chunks": [ "NC_res_backyard_3X3" ], "x": 42, "y": 16 } ]
+      "place_nested": [
+        { "chunks": [ "NC_res_frontlawn_3X3" ], "x": 39, "y": 1 },
+        { "chunks": [ "NC_res_backyard_3X3" ], "x": 42, "y": 16 },
+        { "chunks": [ [ "robots_skitterbot", 2 ], [ "null", 98 ] ], "x": 34, "y": 13 }
+      ]
     }
   },
   {

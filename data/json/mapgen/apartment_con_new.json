@@ -60,7 +60,8 @@
         "                     -ssss-                     "
       ],
       "palettes": [ "apartment_palette_new" ],
-      "terrain": { "H": "t_ladder_up" }
+      "terrain": { "H": "t_ladder_up" },
+      "place_nested": [ { "chunks": [ [ "robots_skitterbot_pair", 15 ], [ "robots_grocery_pair", 15 ], [ "null", 170 ] ], "x": 8, "y": 30 } ]
     }
   },
   {

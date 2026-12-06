@@ -111,7 +111,8 @@
         "$": "t_floor_noroof"
       },
       "furniture": { "!": "f_table", "$": "f_table" },
-      "place_loot": [ { "item": "television", "x": 15, "y": 2 } ]
+      "place_loot": [ { "item": "television", "x": 15, "y": 2 } ],
+      "place_nested": [ { "chunks": [ [ "robots_skitterbot", 2 ], [ "null", 98 ] ], "x": 8, "y": 17 } ]
     }
   },
   {

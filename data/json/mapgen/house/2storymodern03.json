@@ -97,7 +97,10 @@
         "G": "t_sidewalk"
       },
       "furniture": { "≠": "f_piano", "$": "f_stool", "&": "f_table" },
-      "place_nested": [ { "chunks": [ "NC_res_frontlawn_3X3" ], "x": 18, "y": 2 } ]
+      "place_nested": [
+        { "chunks": [ "NC_res_frontlawn_3X3" ], "x": 18, "y": 2 },
+        { "chunks": [ [ "robots_skitterbot", 2 ], [ "null", 98 ] ], "x": 14, "y": 11 }
+      ]
     }
   },
   {

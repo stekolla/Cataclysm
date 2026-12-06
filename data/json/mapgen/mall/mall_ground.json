@@ -201,7 +201,8 @@
         { "vehicle": "electric_car", "x": 195, "y": 1, "chance": 35, "rotation": 0 },
         { "vehicle": "cube_van", "x": 197, "y": 8, "chance": 35, "rotation": 0 },
         { "vehicle": "policecar", "x": 209, "y": 9, "chance": 35, "rotation": 180 }
-      ]
+      ],
+      "place_nested": [ { "chunks": [ [ "robots_security_mall", 60 ], [ "null", 40 ] ], "x": 88, "y": 13 } ]
     }
   },
   {
@@ -314,6 +315,16 @@
         { "group": "GROUP_MALL", "x": [ 25, 40 ], "y": [ 0, 8 ], "repeat": [ 2, 4 ] },
         { "group": "GROUP_MALL", "x": [ 78, 95 ], "y": [ 13, 23 ], "repeat": [ 4, 6 ] },
         { "group": "GROUP_MALL", "x": [ 96, 119 ], "y": [ 2, 23 ], "repeat": [ 4, 6 ] }
+      ],
+      "place_nested": [ { "chunks": [ [ "robots_grocery_mall", 50 ], [ "null", 50 ] ], "x": 31, "y": 15 } ],
+      "place_item": [
+        {
+          "item": { "distribution": [ "broken_grocerybot", "broken_security_android" ] },
+          "x": 40,
+          "y": 19,
+          "chance": 30,
+          "amount": [ 1, 3 ]
+        }
       ]
     }
   },

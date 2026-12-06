@@ -110,7 +110,10 @@
       },
       "furniture": { "=": [ "f_indoor_plant", "f_indoor_plant_y" ], "?": [ "f_indoor_plant", "f_indoor_plant_y" ] },
       "place_loot": [ { "item": "television", "x": 7, "y": 16 } ],
-      "place_nested": [ { "chunks": [ "NC_res_frontlawn_3X3" ], "x": 1, "y": 4 } ]
+      "place_nested": [
+        { "chunks": [ "NC_res_frontlawn_3X3" ], "x": 1, "y": 4 },
+        { "chunks": [ [ "robots_skitterbot", 2 ], [ "null", 98 ] ], "x": 13, "y": 16 }
+      ]
     }
   },
   {

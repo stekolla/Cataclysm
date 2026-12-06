@@ -60,7 +60,8 @@
       ],
       "palettes": [ "office_palette" ],
       "terrain": { " ": "t_region_groundcover", "_": "t_sidewalk", "i": "t_linoleum_gray", ".": "t_linoleum_white" },
-      "item": { "c": [ { "item": "microwave", "chance": 75 }, { "item": "coffeemaker", "chance": 75 } ] }
+      "item": { "c": [ { "item": "microwave", "chance": 75 }, { "item": "coffeemaker", "chance": 75 } ] },
+      "place_nested": [ { "chunks": [ [ "robots_security_pair", 30 ], [ "null", 70 ] ], "x": 5, "y": 14 } ]
     }
   },
   {

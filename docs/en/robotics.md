@@ -2,7 +2,7 @@
 
 Choose robots that fit the location's former purpose. In civilian areas, place benign service
 machines more often than haywire ones. Use security where access was restricted, not as a
-substitute for ordinary service machines. None of the groups below changes existing locations.
+substitute for ordinary service machines.
 
 | Role            | Suitable locations and encounters                                                                                                            |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -25,7 +25,8 @@ Robots and zombies still fight; avoid armor that makes ordinary zombies unable t
 
 Use these [monster groups](control-monster-spawns.md) only after deciding that a location
 should spawn a robot. The percentages select which robot appears, not whether a robot spawns.
-The first listed robot is the fallback; it takes all remaining rolls.
+For fixed-frequency groups, the first listed robot is the fallback and takes all remaining
+rolls. Industrial utility instead uses two weighted subgroups with no unused rolls.
 
 | Group                             | Conditional distribution                        |
 | --------------------------------- | ----------------------------------------------- |
@@ -33,6 +34,49 @@ The first listed robot is the fallback; it takes all remaining rolls.
 | `GROUP_ROBOT_HAULER`              | 80% normal hauler, 20% haywire                  |
 | `GROUP_ROBOT_CLEANER`             | 80% normal cleaner, 20% haywire                 |
 | `GROUP_ROBOT_COMMERCIAL_SECURITY` | 60% skitterbot, 40% security android            |
+| `GROUP_ROBOT_MEDICAL`             | 80% nursebot, 20% defective nursebot            |
+| `GROUP_ROBOT_LAW_ENFORCEMENT`     | 40% eyebot, 35% copbot, 25% riotbot             |
+| `GROUP_ROBOT_INDUSTRIAL_UTILITY`  | 60% hauler group, 40% cleaner group             |
+
+## Location populations
+
+Counts apply to the whole facility, not each overmap tile. Each active population rolls
+independently of other populations and the local zombie group. Wrecks are independent of
+active robots and use the ordinary item spawn rate; the table assumes the default rate.
+
+| Facility                    | Active robots (chance; count if selected)             | Wreckage (chance; count)            |
+| --------------------------- | ----------------------------------------------------- | ----------------------------------- |
+| Grocery store               | Grocery (30%; 1–2)                                    | Grocery (10%; 1)                    |
+| Megastore                   | Grocery (60%; 2–4)                                    | Grocery (20%; 1–2)                  |
+| Shopping mall               | Grocery (75%; 3 or 6), commercial security (60%; 1–3) | Grocery or security (30%; 1–3)      |
+| Hospital                    | Medical (80%; 2–4)                                    | Nursebot (20%; 1–2)                 |
+| Police station              | Law enforcement (75%; 1–3)                            | Police or riot-control bot (15%; 1) |
+| Bank                        | Security android (50%; 1–2)                           | —                                   |
+| Industrial center           | Hauler (80%; 2–4), cleaner (50%; 1–2)                 | Hauler or cleaner (30%; 1–3)        |
+| Public works                | Industrial utility (40%; 1–2)                         | Hauler or cleaner (15%; 1)          |
+| Warehouse                   | Hauler (25%; 1–2)                                     | Hauler (10%; 1)                     |
+| Sewage treatment            | Cleaner (60%; 1–3)                                    | Cleaner (15%; 1)                    |
+| Office tower                | Commercial security (30%; 1–2)                        | —                                   |
+| Hotel                       | Cleaner or commercial security (25%; 1–2)             | —                                   |
+| Electronics store           | Skitterbot (20%; 1)                                   | —                                   |
+| Home improvement superstore | Hauler (40%; 1–3)                                     | —                                   |
+| Post office                 | Hauler (20%; 1)                                       | —                                   |
+| Power plant                 | Cleaner or commercial security (40%; 1–2)             | —                                   |
+| Large apartment complex     | Skitterbot or grocery (15%; 1–2)                      | —                                   |
+| Selected modern houses      | Skitterbot (2%; 1)                                    | —                                   |
+
+Use a weighted nested placement with a `null` alternative for one roll per population.
+Inside the selected chunk, guaranteed `place_monster` entries with `one_or_none` cap each
+draw at one, regardless of the monster density setting. Do not put the probability on each
+repeated monster draw. In the mall, two independent 50% grocery deployments of three each
+cover the ground-floor food court and an upper concourse. This preserves the 75% chance of
+at least one deployment without putting all six robots on one tile.
+
+Keep active placements on open work areas or corridors with room to pass. Put occasional
+wrecks near equipment or shelving, not in every active encounter. The new public works
+robots start in the southern workshop, away from the rescue and extraction tiles. Abandoned
+warehouses, military sites, experimental sites, and existing bank terminal responses keep
+their existing encounters.
 
 ## Control and salvage
 
@@ -41,6 +85,7 @@ cannot be recruited through IFF override, paid service, or ID cards. Future faci
 authorization should apply to functional security robots, not haywire units. This does not
 introduce facility authorization. All four leave disassemblable wrecks, not deployable robots.
 
-Use the [robotics combat sandbox](../../build-scripts/README.md#direct-gameplay-setup) to compare
-models before placing them in a location. Check player escape opportunities, friendly NPC
-targeting, and zombie combat without changing global faction or balance rules.
+Use the [robotics location scenario](../../build-scripts/README.md#direct-gameplay-setup) to
+inspect natural spawns. Use the separate combat sandbox to compare individual models.
+Check player escape opportunities, friendly NPC targeting, and zombie combat without changing
+global faction or balance rules.
