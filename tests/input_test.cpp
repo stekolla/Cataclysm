@@ -43,8 +43,7 @@ auto contains_key(const std::vector<char>& keys, const char key) -> bool {
 
 } // namespace
 
-TEST_CASE(
-    "deleted local keybindings fall back to global bindings", "[integration][input][keybindings]") {
+TEST_CASE("deleted local keybindings fall back to global bindings", "[data][input][keybindings]") {
     auto restore_keybindings = user_keybindings_file_guard();
 
     write_user_keybindings(R"({
@@ -76,8 +75,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "manual combat default bindings reserve backtab for the toggle",
-    "[integration][input][keybindings]") {
+    "manual combat default bindings reserve backtab for the toggle", "[data][input][keybindings]") {
     const auto autoattack_key = inp_mngr.get_first_char_for_action("autoattack", "DEFAULTMODE");
     const auto toggle_key = inp_mngr.get_first_char_for_action(
         "toggle_manual_combat_mode",

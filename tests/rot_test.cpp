@@ -119,7 +119,7 @@ static auto nested_sashimi_in(item& container) -> item* {
     return nested_food.front();
 }
 
-TEST_CASE("Food lookup finds nested food after non-food contents", "[integration][item][food]") {
+TEST_CASE("Food lookup finds nested food after non-food contents", "[data][item][food]") {
     SECTION("top-level food after non-food content") {
         auto backpack = item::spawn("backpack");
         backpack->put_in(item::spawn("rock"));

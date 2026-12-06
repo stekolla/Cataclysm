@@ -5,7 +5,6 @@
 #include "flag.h"
 #include "item.h"
 #include "itype.h"
-#include "state_helpers.h"
 #include "type_id.h"
 
 #include <memory>
@@ -55,8 +54,7 @@ static auto prepare_avatar() -> avatar {
     return dummy;
 }
 
-TEST_CASE("cannot eat non-comestible", "[integration][can_eat][will_eat][edible_rating][nonfood]") {
-    clear_all_state();
+TEST_CASE("cannot eat non-comestible", "[data][can_eat][will_eat][edible_rating][nonfood]") {
     avatar dummy = prepare_avatar();
     GIVEN("something not edible") {
         item* rag = item::spawn_temporary("rag");
@@ -67,8 +65,7 @@ TEST_CASE("cannot eat non-comestible", "[integration][can_eat][will_eat][edible_
     }
 }
 
-TEST_CASE("who can eat while underwater", "[integration][can_eat][edible_rating][underwater]") {
-    clear_all_state();
+TEST_CASE("who can eat while underwater", "[data][can_eat][edible_rating][underwater]") {
     avatar dummy = prepare_avatar();
     item& sushi = *item::spawn_temporary("sushi_fishroll");
     item& water = *item::spawn_temporary("water_clean");
@@ -105,9 +102,7 @@ TEST_CASE("who can eat while underwater", "[integration][can_eat][edible_rating]
     }
 }
 
-TEST_CASE(
-    "who can eat inedible animal food", "[integration][can_eat][edible_rating][inedible][animal]") {
-    clear_all_state();
+TEST_CASE("who can eat inedible animal food", "[data][can_eat][edible_rating][inedible][animal]") {
     avatar dummy = prepare_avatar();
 
     // Note: There are similar conditions for INEDIBLE food with FELINE or LUPINE flags, but
@@ -154,8 +149,7 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("what herbivores can eat", "[integration][can_eat][edible_rating][herbivore]") {
-    clear_all_state();
+TEST_CASE("what herbivores can eat", "[data][can_eat][edible_rating][herbivore]") {
     avatar dummy = prepare_avatar();
 
     GIVEN("character is an herbivore") {
@@ -180,8 +174,7 @@ TEST_CASE("what herbivores can eat", "[integration][can_eat][edible_rating][herb
     }
 }
 
-TEST_CASE("what carnivores can eat", "[integration][can_eat][edible_rating][carnivore]") {
-    clear_all_state();
+TEST_CASE("what carnivores can eat", "[data][can_eat][edible_rating][carnivore]") {
     avatar dummy = prepare_avatar();
 
     GIVEN("character is a carnivore") {
@@ -229,9 +222,7 @@ TEST_CASE("what carnivores can eat", "[integration][can_eat][edible_rating][carn
     }
 }
 
-TEST_CASE(
-    "what you can eat with a mycus dependency", "[integration][can_eat][edible_rating][mycus]") {
-    clear_all_state();
+TEST_CASE("what you can eat with a mycus dependency", "[data][can_eat][edible_rating][mycus]") {
     avatar dummy = prepare_avatar();
 
     GIVEN("character is mycus-dependent") {
@@ -255,9 +246,7 @@ TEST_CASE(
     }
 }
 
-TEST_CASE(
-    "what you can drink with a proboscis", "[integration][can_eat][edible_rating][proboscis]") {
-    clear_all_state();
+TEST_CASE("what you can drink with a proboscis", "[data][can_eat][edible_rating][proboscis]") {
     avatar dummy = prepare_avatar();
 
     GIVEN("character has a proboscis") {
@@ -304,8 +293,7 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("can eat with nausea", "[integration][will_eat][edible_rating][nausea]") {
-    clear_all_state();
+TEST_CASE("can eat with nausea", "[data][will_eat][edible_rating][nausea]") {
     avatar dummy = prepare_avatar();
     item& jihelucake = *item::spawn_temporary("jihelucake");
     const efftype_id effect_nausea("nausea");
@@ -324,8 +312,7 @@ TEST_CASE("can eat with nausea", "[integration][will_eat][edible_rating][nausea]
     }
 }
 
-TEST_CASE("can eat with allergies", "[integration][will_eat][edible_rating][allergy]") {
-    clear_all_state();
+TEST_CASE("can eat with allergies", "[data][will_eat][edible_rating][allergy]") {
     avatar dummy = prepare_avatar();
     item& fruit = *item::spawn_temporary("apple");
     REQUIRE(fruit.has_vitamin(vitamin_fruit_allergen));
@@ -342,8 +329,7 @@ TEST_CASE("can eat with allergies", "[integration][will_eat][edible_rating][alle
     }
 }
 
-TEST_CASE("who will eat rotten food", "[integration][will_eat][edible_rating][rotten]") {
-    clear_all_state();
+TEST_CASE("who will eat rotten food", "[data][will_eat][edible_rating][rotten]") {
     avatar dummy = prepare_avatar();
 
     GIVEN("food just barely rotten") {
@@ -392,8 +378,7 @@ TEST_CASE("who will eat rotten food", "[integration][will_eat][edible_rating][ro
     }
 }
 
-TEST_CASE("who will eat human flesh", "[integration][will_eat][edible_rating][cannibal]") {
-    clear_all_state();
+TEST_CASE("who will eat human flesh", "[data][will_eat][edible_rating][cannibal]") {
     avatar dummy = prepare_avatar();
 
     GIVEN("some human flesh") {

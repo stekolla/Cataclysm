@@ -888,15 +888,14 @@ TEST_CASE(
     CHECK(test_data.get<bool>("found_expected_monster"));
 }
 
-TEST_CASE("lua_character_get_items_if_filters_items", "[integration][lua][character][item]") {
-    clear_all_state();
-    const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
+TEST_CASE("lua_character_get_items_if_filters_items", "[data][lua][character][item]") {
+    auto player = avatar{};
+    player.set_body();
     auto lua = make_lua_state();
 
     auto test_data = lua.create_table();
     lua.globals()["test_data"] = test_data;
 
-    auto& player = get_avatar();
     player.i_add(item::spawn("bread"));
     player.i_add(item::spawn("apple"));
     auto char_forge = item::spawn("char_forge");
@@ -1137,8 +1136,7 @@ TEST_CASE("lua_find_field_positions", "[integration][lua][map]") {
     }
 }
 
-TEST_CASE(
-    "lua_nyctophobia_searches_only_when_a_hallucination_is_due", "[integration][lua][movement]") {
+TEST_CASE("lua_nyctophobia_searches_only_when_a_hallucination_is_due", "[unit][lua][movement]") {
     auto lua = make_lua_state();
     lua["traits"] = lua.safe_script_file("data/json/lua/traits/lua_traits.lua").get<sol::table>();
     auto result = lua.safe_script(
@@ -1614,7 +1612,7 @@ TEST_CASE("plumbing_lua_morale_refreshes_without_stacking", "[integration][lua][
     CHECK(last_message.find("vehicle towel hanger") != std::string::npos);
 }
 
-TEST_CASE("plumbing_lua_data_hooks", "[integration][lua]") {
+TEST_CASE("plumbing_lua_data_hooks", "[data][lua]") {
     const auto& shower = furn_id("f_shower").obj();
     const auto& bathtub = furn_id("f_bathtub").obj();
     const auto lua_examine = iexamine_function_from_string("lua_examine");
@@ -2983,7 +2981,7 @@ TEST_CASE("lua_table_serde_error_rec_table", "[unit][lua]") {
     CHECK(dmsg == "Tried to serialize recursive table structure.");
 }
 
-TEST_CASE("id_conversions", "[integration][lua]") {
+TEST_CASE("id_conversions", "[data][lua]") {
     sol::state lua = make_lua_state();
 
     sol::table t = lua.create_table();
@@ -3038,7 +3036,7 @@ TEST_CASE("id_conversions_no_int_id", "[integration][lua]") {
     run_lua_test_script(lua, "id_conversions_no_int_id.lua");
 }
 
-TEST_CASE("catalua_regression_sol_1444", "[integration][lua]") {
+TEST_CASE("catalua_regression_sol_1444", "[unit][lua]") {
     // Regression test for https://github.com/ThePhD/sol2/issues/1444
     sol::state lua = make_lua_state();
     run_lua_test_script(lua, "regression_sol_1444.lua");
@@ -3444,7 +3442,7 @@ TEST_CASE("lua_require_relative", "[unit][lua]") {
     REQUIRE(result_mul == 20); // 4 * 5
 }
 
-TEST_CASE("lua_require_dotted", "[integration][lua]") {
+TEST_CASE("lua_require_dotted", "[data][lua]") {
     sol::state lua = make_lua_state();
 
     // Create global table for test
@@ -3462,8 +3460,7 @@ TEST_CASE("lua_require_dotted", "[integration][lua]") {
     REQUIRE(result_mul == 21); // 3 * 7
 }
 
-TEST_CASE(
-    "lua_cooking_enjoy_bonus_applies_to_unheated_comestibles", "[integration][lua][cooking]") {
+TEST_CASE("lua_cooking_enjoy_bonus_applies_to_unheated_comestibles", "[unit][lua][cooking]") {
     auto lua = make_lua_state();
     auto test_data = lua.create_table();
     lua.globals()["test_data"] = test_data;
@@ -3649,8 +3646,8 @@ static auto push_hook(sol::state& lua, const std::string& name, Fn&& fn)
 
 // ── Trivial ──────────────────────────────────────────────────────────────────
 
-TEST_CASE("lua_hook_wiring_character_reset_stats", "[integration][lua]") {
-    clear_all_state();
+TEST_CASE("lua_hook_wiring_character_reset_stats", "[data][lua]") {
+    auto who = avatar{};
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
 
@@ -3661,9 +3658,9 @@ TEST_CASE("lua_hook_wiring_character_reset_stats", "[integration][lua]") {
         });
     hook_cleanup cleanup{list, idx};
 
-    get_avatar().reset_stats();
+    who.reset_stats();
 
-    CHECK(*char_ptr == &get_avatar());
+    CHECK(*char_ptr == &who);
 }
 
 TEST_CASE("lua_hook_wiring_monster_loaded", "[integration][lua]") {
@@ -3791,8 +3788,8 @@ TEST_CASE("lua_hook_wiring_npc_loaded", "[integration][lua]") {
 
 // ── Easy with test data (requires test_lua_effect in TEST_DATA/effects.json) ─
 
-TEST_CASE("lua_hook_wiring_character_effect_added", "[integration][lua]") {
-    clear_all_state();
+TEST_CASE("lua_hook_wiring_character_effect_added", "[data][lua]") {
+    auto who = avatar{};
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
 
@@ -3807,14 +3804,14 @@ TEST_CASE("lua_hook_wiring_character_effect_added", "[integration][lua]") {
         });
     hook_cleanup cleanup{list, idx};
 
-    get_avatar().add_effect(effect_test_lua_effect, 1_turns);
+    who.add_effect(effect_test_lua_effect, 1_turns);
 
-    CHECK(*char_ptr == &get_avatar());
+    CHECK(*char_ptr == &who);
     CHECK(*eff_ptr != nullptr);
 }
 
-TEST_CASE("lua_hook_wiring_character_effect_tick", "[integration][lua]") {
-    clear_all_state();
+TEST_CASE("lua_hook_wiring_character_effect_tick", "[data][lua]") {
+    auto who = avatar{};
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
 
@@ -3830,20 +3827,20 @@ TEST_CASE("lua_hook_wiring_character_effect_tick", "[integration][lua]") {
     hook_cleanup cleanup{list, idx};
 
     // add_effect triggers process_one_effect(is_new=true) which fires the tick hook
-    get_avatar().add_effect(effect_test_lua_effect, 1_turns);
+    who.add_effect(effect_test_lua_effect, 1_turns);
 
-    CHECK(*char_ptr == &get_avatar());
+    CHECK(*char_ptr == &who);
     CHECK(*eff_ptr != nullptr);
 }
 
-TEST_CASE("lua_hook_wiring_character_effect_removed", "[integration][lua]") {
-    clear_all_state();
+TEST_CASE("lua_hook_wiring_character_effect_removed", "[data][lua]") {
+    auto who = avatar{};
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
 
     REQUIRE(effect_test_lua_effect.is_valid());
 
-    get_avatar().add_effect(effect_test_lua_effect, 1_turns);
+    who.add_effect(effect_test_lua_effect, 1_turns);
 
     const auto char_ptr = std::make_shared<Character*>(nullptr);
     const auto eff_ptr = std::make_shared<effect*>(nullptr);
@@ -3854,20 +3851,19 @@ TEST_CASE("lua_hook_wiring_character_effect_removed", "[integration][lua]") {
         });
     hook_cleanup cleanup{list, idx};
 
-    get_avatar().remove_effect(effect_test_lua_effect);
+    who.remove_effect(effect_test_lua_effect);
 
-    CHECK(*char_ptr == &get_avatar());
+    CHECK(*char_ptr == &who);
     CHECK(*eff_ptr != nullptr);
 }
 
-TEST_CASE("lua_hook_wiring_mon_effect_added", "[integration][lua]") {
-    clear_all_state();
+TEST_CASE("lua_hook_wiring_mon_effect_added", "[data][lua]") {
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
 
     REQUIRE(effect_test_lua_effect.is_valid());
 
-    monster& mon = spawn_test_monster("mon_zombie", tripoint_bub_ms{5, 5, 0});
+    auto mon = monster(mtype_id("mon_zombie"));
 
     const auto mon_ptr = std::make_shared<monster*>(nullptr);
     const auto eff_ptr = std::make_shared<effect*>(nullptr);
@@ -3884,14 +3880,13 @@ TEST_CASE("lua_hook_wiring_mon_effect_added", "[integration][lua]") {
     CHECK(*eff_ptr != nullptr);
 }
 
-TEST_CASE("lua_hook_wiring_mon_effect_tick", "[integration][lua]") {
-    clear_all_state();
+TEST_CASE("lua_hook_wiring_mon_effect_tick", "[data][lua]") {
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
 
     REQUIRE(effect_test_lua_effect.is_valid());
 
-    monster& mon = spawn_test_monster("mon_zombie", tripoint_bub_ms{5, 5, 0});
+    auto mon = monster(mtype_id("mon_zombie"));
 
     const auto mon_ptr = std::make_shared<monster*>(nullptr);
     const auto eff_ptr = std::make_shared<effect*>(nullptr);
@@ -3907,14 +3902,13 @@ TEST_CASE("lua_hook_wiring_mon_effect_tick", "[integration][lua]") {
     CHECK(*eff_ptr != nullptr);
 }
 
-TEST_CASE("lua_hook_wiring_mon_effect_removed", "[integration][lua]") {
-    clear_all_state();
+TEST_CASE("lua_hook_wiring_mon_effect_removed", "[data][lua]") {
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
 
     REQUIRE(effect_test_lua_effect.is_valid());
 
-    monster& mon = spawn_test_monster("mon_zombie", tripoint_bub_ms{5, 5, 0});
+    auto mon = monster(mtype_id("mon_zombie"));
     mon.add_effect(effect_test_lua_effect, 1_turns);
 
     const auto cre_ptr = std::make_shared<Creature*>(nullptr);

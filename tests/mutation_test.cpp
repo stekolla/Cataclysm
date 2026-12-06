@@ -1,6 +1,7 @@
 #include "bodypart.h"
 #include "calendar.h"
 #include "catch/catch.hpp"
+#include "character_id.h"
 #include "item.h"
 #include "mutation.h"
 #include "npc.h"
@@ -188,11 +189,11 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("resized rigid armor fits tailed mutants", "[integration][mutations][armor]") {
+TEST_CASE("resized rigid armor fits tailed mutants", "[data][mutations][armor]") {
     auto dummy = npc{};
     // This standalone fixture is not registered in an overmap.
     dummy.set_fake(true);
-    clear_character(dummy);
+    dummy.set_body();
     dummy.set_mutation(trait_id("TAIL_FLUFFY"));
 
     auto power_armor = item("test_resizable_power_armor");
@@ -206,8 +207,10 @@ TEST_CASE("resized rigid armor fits tailed mutants", "[integration][mutations][a
     CHECK(dummy.can_wear(rigid_armor).success());
 }
 
-TEST_CASE("Mutating marloss does not crash on missing category data", "[integration][mutations]") {
+TEST_CASE("Mutating marloss does not crash on missing category data", "[data][mutations]") {
     npc dummy;
+    // An unset ID matches the uninitialized avatar and routes the event to the memorial log.
+    dummy.setID(character_id(1));
 
     CHECK(dummy.mutate_towards(trait_marloss));
     CHECK(dummy.has_trait(trait_marloss));
@@ -215,11 +218,11 @@ TEST_CASE("Mutating marloss does not crash on missing category data", "[integrat
 
 /// A new aptitude is innate: acquisition suppresses it and mutation reversion restores it.
 TEST_CASE(
-    "negative_aptitude_returns_after_conflicting_mutation",
-    "[integration][mutations][new_character]") {
+    "negative_aptitude_returns_after_conflicting_mutation", "[data][mutations][new_character]") {
     npc dummy;
+    dummy.setID(character_id(1));
     dummy.set_fake(true);
-    clear_character(dummy);
+    dummy.set_body();
     dummy.str_max = 8;
     const auto weak = trait_id("STR_DOWN");
     const auto strong = trait_id("STR_UP");
@@ -243,11 +246,11 @@ TEST_CASE(
 }
 
 /// Selecting a high aptitude doesn't prevent its threshold upgrade or stack their modifiers.
-TEST_CASE(
-    "starting_aptitude_can_advance_through_mutation", "[integration][mutations][new_character]") {
+TEST_CASE("starting_aptitude_can_advance_through_mutation", "[data][mutations][new_character]") {
     npc dummy;
+    dummy.setID(character_id(1));
     dummy.set_fake(true);
-    clear_character(dummy);
+    dummy.set_body();
     dummy.str_max = 8;
     const auto starting = trait_id("STR_UP_3");
     const auto advanced = trait_id("STR_UP_4");

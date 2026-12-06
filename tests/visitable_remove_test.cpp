@@ -570,8 +570,7 @@ TEST_CASE("visitable_remove", "[integration][visitable]") {
     }
 }
 
-TEST_CASE("inventory_remove_invalidates_binning_cache", "[integration][visitable][inventory]") {
-    clear_all_state();
+TEST_CASE("inventory_remove_invalidates_binning_cache", "[data][visitable][inventory]") {
     inventory inv;
     std::vector<item*> items = {item::spawn_temporary("bone")};
     inv.add_items(items, false);

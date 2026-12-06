@@ -39,8 +39,7 @@ static const trait_id trait_ILLITERATE("ILLITERATE");
 static const trait_id trait_LOVES_BOOKS("LOVES_BOOKS");
 static const trait_id trait_SPIRITUAL("SPIRITUAL");
 
-TEST_CASE("identifying unread books", "[integration][reading][book][identify]") {
-    clear_all_state();
+TEST_CASE("identifying unread books", "[data][reading][book][identify]") {
     avatar dummy;
 
     GIVEN("player has some unidentified books") {
@@ -66,8 +65,7 @@ TEST_CASE("identifying unread books", "[integration][reading][book][identify]") 
     }
 }
 
-TEST_CASE("reading a book for fun", "[integration][reading][book][fun]") {
-    clear_all_state();
+TEST_CASE("reading a book for fun", "[data][reading][book][fun]") {
     avatar dummy;
 
     GIVEN("a fun book") {
@@ -128,8 +126,7 @@ TEST_CASE("reading a book for fun", "[integration][reading][book][fun]") {
     }
 }
 
-TEST_CASE("character reading speed", "[integration][reading][character][speed]") {
-    clear_all_state();
+TEST_CASE("character reading speed", "[data][reading][character][speed]") {
     avatar dummy;
 
     // Note: read_speed() returns number of moves;
@@ -398,9 +395,7 @@ TEST_CASE("Learning recipes from books", "[integration][reading][book][recipe]")
     }
 }
 
-TEST_CASE("Book recipe entries expose translations", "[integration][reading][book][translation]") {
-    clear_all_state();
-
+TEST_CASE("Book recipe entries expose translations", "[data][reading][book][translation]") {
     detached_ptr<item> det = item::spawn("recipe_alpha");
     const item& alpha = *det;
 

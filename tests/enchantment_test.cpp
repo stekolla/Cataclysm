@@ -1,4 +1,5 @@
 #include "../src/map/map.h"
+#include "avatar.h"
 #include "catch/catch.hpp"
 #include "enchantments/enchantment.h"
 #include "item.h"
@@ -245,11 +246,8 @@ static void tests_speed(Character& guy, int sp_base, int sp_exp) {
 
 /// Starting aptitude enchantments affect permanent attributes and leave raw values untouched.
 TEST_CASE(
-    "starting_aptitude_enchantments_modify_base_attributes",
-    "[integration][enchantment][new_character]") {
-    clear_all_state();
-    Character& guy = get_player_character();
-    clear_character(*guy.as_player());
+    "starting_aptitude_enchantments_modify_base_attributes", "[data][enchantment][new_character]") {
+    auto guy = avatar{};
     guy.str_max = guy.dex_max = guy.int_max = guy.per_max = 8;
     CHECK(guy.get_str_base() == 8);
     CHECK(guy.get_dex_base() == 8);
@@ -270,7 +268,6 @@ TEST_CASE(
     guy.toggle_trait(weak);
     CHECK(guy.get_str_base() == 4);
     CHECK(guy.str_max == 8);
-    clear_character(*guy.as_player());
 }
 
 TEST_CASE("Enchantments modify speed", "[integration][magic][enchantment][speed]") {
@@ -725,10 +722,8 @@ TEST_CASE("Enchantments grant bonus dodges", "[integration][magic][enchantment][
     tests_num_dodges(guy);
 }
 
-TEST_CASE("Item enchantments modify item damage", "[integration][magic][enchantment]") {
-    clear_all_state();
-    Character& guy = get_player_character();
-    clear_character(*guy.as_player(), true);
+TEST_CASE("Item enchantments modify item damage", "[data][magic][enchantment]") {
+    auto guy = avatar{};
 
     SECTION("Cut damage") {
         item& base = give_item(guy, "test_balanced_sword");
@@ -761,10 +756,9 @@ static auto calc_damage_absorb(Character& guy, damage_type dt, int amount) -> in
     return amount - dmg.damage_units[0].amount;
 }
 
-TEST_CASE("Armor enchantments", "[integration][magic][enchantment][armor]") {
-    clear_all_state();
-    Character& guy = get_player_character();
-    clear_character(*guy.as_player(), true);
+TEST_CASE("Armor enchantments", "[data][magic][enchantment][armor]") {
+    auto guy = avatar{};
+    guy.set_body();
 
     REQUIRE(calc_damage_absorb(guy, damage_type::DT_CUT, 10) == 0);
     REQUIRE(calc_damage_absorb(guy, damage_type::DT_BASH, 10) == 0);
@@ -842,10 +836,9 @@ TEST_CASE("Armor enchantments", "[integration][magic][enchantment][armor]") {
     }
 }
 
-TEST_CASE("Effect Immunity Enchantments", "[integration][magic][enchantment][effects]") {
-    clear_all_state();
-    Character& guy = get_player_character();
-    clear_character(*guy.as_player(), true);
+TEST_CASE("Effect Immunity Enchantments", "[data][magic][enchantment][effects]") {
+    auto guy = avatar{};
+    guy.set_body();
 
     auto antitoxin = efftype_id("antitoxin");
     REQUIRE(!guy.has_effect(antitoxin));
@@ -863,10 +856,9 @@ TEST_CASE("Effect Immunity Enchantments", "[integration][magic][enchantment][eff
     }
 }
 
-TEST_CASE("Enchantment Cancels Flags", "[integration][magic][enchantment][flags]") {
-    clear_all_state();
-    Character& guy = get_player_character();
-    clear_character(*guy.as_player(), true);
+TEST_CASE("Enchantment Cancels Flags", "[data][magic][enchantment][flags]") {
+    auto guy = avatar{};
+    guy.set_body();
 
     const auto& nearsighted = enchantment_flag_id("NEARSIGHTED");
     REQUIRE(!guy.has_enchantment_flag(nearsighted));
@@ -892,10 +884,9 @@ TEST_CASE("Enchantment Cancels Flags", "[integration][magic][enchantment][flags]
     }
 }
 
-TEST_CASE("Skill enchantments", "[integration][magic][enchantment][skill]") {
-    clear_all_state();
-    Character& guy = get_player_character();
-    clear_character(*guy.as_player(), true);
+TEST_CASE("Skill enchantments", "[data][magic][enchantment][skill]") {
+    auto guy = avatar{};
+    guy.set_body();
 
     REQUIRE(guy.get_skill_level(skill_id("barter")) == 0);
 
@@ -925,10 +916,9 @@ TEST_CASE("Skill enchantments", "[integration][magic][enchantment][skill]") {
     }
 }
 
-TEST_CASE("Climate Control enchantments", "[integration][magic][enchantment]") {
-    clear_all_state();
-    Character& guy = get_player_character();
-    clear_character(*guy.as_player(), true);
+TEST_CASE("Climate Control enchantments", "[data][magic][enchantment]") {
+    auto guy = avatar{};
+    guy.set_body();
 
     REQUIRE(guy.temp_corrected_by_climate_control(BODYTEMP_COLD, bodypart_id("hand_l"))
             == BODYTEMP_COLD);

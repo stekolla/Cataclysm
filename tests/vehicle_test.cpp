@@ -229,8 +229,7 @@ TEST_CASE("vehicle_cargo_uses_full_part_volume", "[integration][vehicle][cargo][
     CHECK(veh_ptr->free_volume(cargo_index) == 3000000_liter);
 }
 
-TEST_CASE(
-    "vehicle deserialize accepts legacy two coordinate pivot", "[integration][vehicle][save]") {
+TEST_CASE("vehicle deserialize accepts legacy two coordinate pivot", "[data][vehicle][save]") {
     auto json = std::istringstream(vehicle_with_legacy_pivot_json());
     auto jsin = JsonIn(json);
     auto veh = vehicle();
@@ -241,8 +240,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "vehicle deserialize keeps valid saved parts after an invalid part",
-    "[integration][vehicle][save]") {
+    "vehicle deserialize keeps valid saved parts after an invalid part", "[data][vehicle][save]") {
     auto json = std::istringstream(vehicle_with_invalid_part_and_legacy_pivot_json());
     auto jsin = JsonIn(json);
     auto veh = vehicle();

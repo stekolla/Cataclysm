@@ -1,10 +1,8 @@
 #include "catch/catch.hpp"
 #include "item.h"
 #include "map_item_stack.h"
-#include "state_helpers.h"
 
-TEST_CASE("keeps_example_item_for_each_position", "[integration][map_item_stack]") {
-    clear_all_state();
+TEST_CASE("keeps_example_item_for_each_position", "[data][map_item_stack]") {
     const auto& near_item = *item::spawn_temporary("rock");
     const auto& far_item = *item::spawn_temporary("rock");
     const auto near_pos = tripoint_rel_ms(1, 0, 0);

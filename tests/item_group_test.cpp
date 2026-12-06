@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-TEST_CASE("item group ammo loading unwraps packaged ammunition", "[integration][item_group]") {
+TEST_CASE("item group ammo loading unwraps packaged ammunition", "[data][item_group]") {
     const auto packaged = GENERATE(false, true);
     const auto ammo_id = packaged ? "test_item_group_water" : "test_birdshot";
     auto gun = item::spawn(packaged ? "test_item_group_water_gun" : "test_shotgun");
@@ -40,7 +40,7 @@ TEST_CASE("item group ammo loading unwraps packaged ammunition", "[integration][
     CHECK(gun->ammo_remaining() == expected_charges);
 }
 
-TEST_CASE("spawn with default charges and with ammo", "[integration][item_group]") {
+TEST_CASE("spawn with default charges and with ammo", "[data][item_group]") {
     Item_modifier default_charges;
     default_charges.with_ammo = 100;
     SECTION("tools without ammo") {
@@ -58,7 +58,7 @@ TEST_CASE("spawn with default charges and with ammo", "[integration][item_group]
     }
 }
 
-TEST_CASE("Item_modifier damages item", "[integration][item_group]") {
+TEST_CASE("Item_modifier damages item", "[data][item_group]") {
     Item_modifier damaged;
     damaged.damage.first = 1;
     damaged.damage.second = 1;
@@ -71,7 +71,7 @@ TEST_CASE("Item_modifier damages item", "[integration][item_group]") {
     }
 }
 
-TEST_CASE("Item_modifier gun fouling", "[integration][item_group]") {
+TEST_CASE("Item_modifier gun fouling", "[data][item_group]") {
     Item_modifier fouled;
     fouled.dirt.first = 1;
     SECTION("guns can be fouled") {
@@ -90,7 +90,7 @@ TEST_CASE("Item_modifier gun fouling", "[integration][item_group]") {
     }
 }
 
-TEST_CASE("item_modifier modifies charges for item", "[integration][item_group]") {
+TEST_CASE("item_modifier modifies charges for item", "[data][item_group]") {
     GIVEN("an ammo item that uses charges") {
         const std::string item_id = "40x46mm_m1006";
         detached_ptr<item> subject = item::spawn(item_id);
@@ -196,8 +196,7 @@ TEST_CASE("item_modifier modifies charges for item", "[integration][item_group]"
 /// TEST_DATA/item_migration.json has a group with the old id in an inline sub-group, a
 /// requirement, and a chain: first -> middle -> final. All of them must end with the final id.
 /// Migrations run in the order their ids were first read, so the file mentions "first" first.
-TEST_CASE(
-    "item migrations replace items in item groups and requirements", "[integration][item_group]") {
+TEST_CASE("item migrations replace items in item groups and requirements", "[data][item_group]") {
     const auto group = item_group_id("test_migration_group");
     const auto first = itype_id("test_migration_first");
     const auto middle = itype_id("test_migration_middle");

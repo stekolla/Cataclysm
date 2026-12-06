@@ -5,7 +5,7 @@
 
 #include <climits>
 
-TEST_CASE("revolver_reload_option", "[integration][reload],[reload_option],[gun]") {
+TEST_CASE("revolver_reload_option", "[data][reload],[reload_option],[gun]") {
     const time_point bday = calendar::start_of_cataclysm;
     avatar dummy;
 
@@ -46,7 +46,7 @@ TEST_CASE("revolver_reload_option", "[integration][reload],[reload_option],[gun]
     CHECK(gun_speedloader_option.qty() == speedloader.ammo_capacity());
 }
 
-TEST_CASE("magazine_reload_option", "[integration][reload],[reload_option],[gun]") {
+TEST_CASE("magazine_reload_option", "[data][reload],[reload_option],[gun]") {
     const time_point bday = calendar::start_of_cataclysm;
     avatar dummy;
 
@@ -72,7 +72,7 @@ TEST_CASE("magazine_reload_option", "[integration][reload],[reload_option],[gun]
     CHECK(gun_option.qty() == 1);
 }
 
-TEST_CASE("belt_reload_option", "[integration][reload],[reload_option],[gun]") {
+TEST_CASE("belt_reload_option", "[data][reload],[reload_option],[gun]") {
     const time_point bday = calendar::start_of_cataclysm;
     avatar dummy;
     dummy.set_body();
@@ -105,7 +105,7 @@ TEST_CASE("belt_reload_option", "[integration][reload],[reload_option],[gun]") {
     CHECK(gun_option.qty() == 1);
 }
 
-TEST_CASE("canteen_reload_option", "[integration][reload],[reload_option],[liquid]") {
+TEST_CASE("canteen_reload_option", "[data][reload],[reload_option],[liquid]") {
     avatar dummy;
 
     detached_ptr<item> det = item::spawn("water_clean", calendar::start_of_cataclysm, 2);
@@ -144,8 +144,7 @@ TEST_CASE("reload_empty_option_value_initialization", "[unit][reload][reload_opt
     CHECK_FALSE(option);
 }
 
-TEST_CASE(
-    "reload_quantity_respects_the_limiting_resource", "[integration][reload][reload_option]") {
+TEST_CASE("reload_quantity_respects_the_limiting_resource", "[data][reload][reload_option]") {
     avatar who;
     who.set_body();
     const auto birthday = calendar::start_of_cataclysm;

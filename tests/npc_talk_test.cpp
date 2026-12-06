@@ -81,10 +81,12 @@ static void change_om_type(const std::string& new_type) {
     ACTIVE_OVERMAP_BUFFER.ter_set(omt_pos, oter_id(new_type));
 }
 
-TEST_CASE("npc_talk_start", "[integration][npc_talk]") {
-    clear_all_state();
+TEST_CASE("npc_talk_start", "[data][npc_talk]") {
+    auto listener = avatar{};
+    auto speaker = npc{};
     dialogue d;
-    prep_test(d);
+    d.alpha = &listener;
+    d.beta = &speaker;
 
     d.add_topic("TALK_TEST_START");
     gen_response_lines(d, 1);
@@ -101,12 +103,13 @@ TEST_CASE("npc_talk_describe_mission", "[integration][npc_talk]") {
     CHECK(d_line == "I'm looking for wounded to help.");
 }
 
-TEST_CASE("npc_talk_stats", "[integration][npc_talk]") {
-    clear_all_state();
+TEST_CASE("npc_talk_stats", "[data][npc_talk]") {
+    auto player_character = avatar{};
+    auto speaker = npc{};
     dialogue d;
-    prep_test(d);
+    d.alpha = &player_character;
+    d.beta = &speaker;
 
-    avatar& player_character = get_avatar();
     player_character.str_cur = 8;
     player_character.dex_cur = 8;
     player_character.int_cur = 8;
@@ -813,10 +816,12 @@ TEST_CASE("npc_talk_combat_commands", "[integration][npc_talk]") {
     CHECK(d.responses[9].text == "Never mind.");
 }
 
-TEST_CASE("npc_talk_vars", "[integration][npc_talk]") {
-    clear_all_state();
+TEST_CASE("npc_talk_vars", "[data][npc_talk]") {
+    auto listener = avatar{};
+    auto speaker = npc{};
     dialogue d;
-    prep_test(d);
+    d.alpha = &listener;
+    d.beta = &speaker;
 
     d.add_topic("TALK_TEST_VARS");
     gen_response_lines(d, 3);

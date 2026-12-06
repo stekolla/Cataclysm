@@ -43,8 +43,7 @@
 // Functions:
 // spell::name
 //
-TEST_CASE("spell name", "[integration][magic][spell][name]") {
-    clear_all_state();
+TEST_CASE("spell name", "[data][magic][spell][name]") {
     // Test spells from tests/data/TEST_DATA/magic.json
     spell_id pew_id("test_spell_pew");
     spell_id lava_id("test_spell_lava");
@@ -74,8 +73,7 @@ TEST_CASE("spell name", "[integration][magic][spell][name]") {
 // spell::set_level
 // spell::exp_to_next_level
 
-TEST_CASE("spell level", "[integration][magic][spell][level]") {
-    clear_all_state();
+TEST_CASE("spell level", "[data][magic][spell][level]") {
     spell_id pew_id("test_spell_pew");
 
     const spell_type& pew_type = pew_id.obj();
@@ -155,24 +153,23 @@ TEST_CASE(
     CHECK(spell_target_can_be_resolved(hostile_spell, you, target_pos));
 }
 
-TEST_CASE("known magic remembers the last cast spell", "[integration][magic][spell][save]") {
-    clear_all_state();
-    clear_avatar();
+TEST_CASE("known magic remembers the last cast spell", "[data][magic][spell][save]") {
+    auto caster = avatar{};
 
     const auto pew_id = spell_id("test_spell_pew");
     const auto lava_id = spell_id("test_spell_lava");
 
-    ::get_avatar().magic->learn_spell(pew_id, ::get_avatar(), true);
-    ::get_avatar().magic->learn_spell(lava_id, ::get_avatar(), true);
+    caster.magic->learn_spell(pew_id, caster, true);
+    caster.magic->learn_spell(lava_id, caster, true);
 
-    CHECK(!::get_avatar().magic->last_cast_spell().has_value());
+    CHECK(!caster.magic->last_cast_spell().has_value());
 
-    ::get_avatar().magic->set_last_cast_spell(lava_id);
-    REQUIRE(::get_avatar().magic->last_cast_spell().has_value());
-    CHECK(*::get_avatar().magic->last_cast_spell() == lava_id);
+    caster.magic->set_last_cast_spell(lava_id);
+    REQUIRE(caster.magic->last_cast_spell().has_value());
+    CHECK(*caster.magic->last_cast_spell() == lava_id);
 
     const auto serialized_magic = serialize_wrapper([&](JsonOut& jsout) {
-        ::get_avatar().magic->serialize(jsout);
+        caster.magic->serialize(jsout);
     });
 
     auto loaded_magic = known_magic();
@@ -192,8 +189,7 @@ static auto spell_xp_to_next_level(const spell_id sp_id, const int from_level) -
     return test_spell.exp_to_next_level();
 }
 
-TEST_CASE("experience to gain spell levels", "[integration][magic][spell][level][xp]") {
-    clear_all_state();
+TEST_CASE("experience to gain spell levels", "[data][magic][spell][level][xp]") {
     spell_id pew_id("test_spell_pew");
     spell_id lava_id("test_spell_lava");
     int level_1_xp = 0;
@@ -318,16 +314,15 @@ static auto spell_damage_character(
     return test_spell.get_damage_instance(guy).total_damage();
 }
 
-TEST_CASE("spell damage", "[integration][magic][spell][damage]") {
-    clear_all_state();
+TEST_CASE("spell damage", "[data][magic][spell][damage]") {
     spell_id pew_id("test_spell_pew");
     spell_id pew_melee_id("test_spell_pew_melee");
     spell_id pew_int_id("test_spell_pew_int_scaling");
     spell_id pew_physical_id("test_spell_pew_physical");
     spell_id pew_cut_id("test_spell_pew_melee_cut");
     const spell_type& pew_type = pew_id.obj();
-    avatar& dummy = ::get_avatar();
-    clear_character(dummy);
+    auto dummy = avatar{};
+    dummy.set_body();
     dummy.set_primary_weapon(item::spawn("katana"));
     dummy.int_max = 16;
     dummy.set_mutation(trait_id("BRAWLER"));
@@ -390,8 +385,7 @@ static auto spell_duration_string(const spell_id sp_id, const int spell_level) -
     return test_spell.duration_string();
 }
 
-TEST_CASE("spell duration", "[integration][magic][spell][duration]") {
-    clear_all_state();
+TEST_CASE("spell duration", "[data][magic][spell][duration]") {
     spell_id lava_id("test_spell_lava");
     const spell_type& lava_type = lava_id.obj();
 
@@ -455,8 +449,7 @@ static auto spell_range(const spell_id sp_id, const int spell_level) -> int {
     return test_spell.range();
 }
 
-TEST_CASE("spell range", "[integration][magic][spell][range]") {
-    clear_all_state();
+TEST_CASE("spell range", "[data][magic][spell][range]") {
     spell_id pew_id("test_spell_pew");
     const spell_type& pew_type = pew_id.obj();
 
@@ -508,8 +501,7 @@ static auto spell_aoe(const spell_id sp_id, const int spell_level) -> int {
     return test_spell.aoe();
 }
 
-TEST_CASE("spell area of effect", "[integration][magic][spell][aoe]") {
-    clear_all_state();
+TEST_CASE("spell area of effect", "[data][magic][spell][aoe]") {
     spell_id lava_id("test_spell_lava");
     const spell_type& lava_type = lava_id.obj();
 

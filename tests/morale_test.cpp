@@ -436,7 +436,7 @@ TEST_CASE("player_morale", "[integration][morale]") {
     }
 }
 
-TEST_CASE("player_morale_from_effects", "[integration][morale][effect]") {
+TEST_CASE("player_morale_from_effects", "[data][morale][effect]") {
     player_morale m;
 
     GIVEN("effects with morale bonuses and penalties") {

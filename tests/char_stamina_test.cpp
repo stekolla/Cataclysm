@@ -75,10 +75,8 @@ static auto actual_regen_rate(player& dummy, int moves) -> float {
 // Test cases
 // ----------
 
-TEST_CASE("modify character stamina", "[integration][stamina][modify]") {
-    clear_all_state();
-    player& dummy = get_avatar();
-    clear_character(dummy);
+TEST_CASE("modify character stamina", "[data][stamina][modify]") {
+    auto dummy = avatar{};
     REQUIRE_FALSE(dummy.is_npc());
 
     GIVEN("character has less than full stamina") {
@@ -127,7 +125,7 @@ TEST_CASE("modify character stamina", "[integration][stamina][modify]") {
 }
 
 /// Changing training or removing a stamina penalty must not refill the pool.
-TEST_CASE("athletics_capacity_and_cost_scale_without_refilling", "[integration][stamina]") {
+TEST_CASE("athletics_capacity_and_cost_scale_without_refilling", "[data][stamina]") {
     auto survivor = avatar{};
     const auto athletics = skill_id("swimming");
     const auto base = survivor.get_stamina_max();
@@ -157,8 +155,7 @@ TEST_CASE("athletics_capacity_and_cost_scale_without_refilling", "[integration][
 }
 
 /// Compare voluntary expenditure and raw changes at low focus and near depletion.
-TEST_CASE(
-    "athletics_practice_uses_only_available_exertion_before_discount", "[integration][stamina]") {
+TEST_CASE("athletics_practice_uses_only_available_exertion_before_discount", "[data][stamina]") {
     const auto training_speed = override_option("SKILL_TRAINING_SPEED", "1.0");
     auto survivor = avatar{};
     const auto athletics = skill_id("swimming");
@@ -185,7 +182,7 @@ TEST_CASE(
 }
 
 /// Walking can provide the final practice point for a normal skill level-up.
-TEST_CASE("walking_exertion_can_advance_athletics", "[integration][stamina]") {
+TEST_CASE("walking_exertion_can_advance_athletics", "[data][stamina]") {
     const auto training_speed = override_option("SKILL_TRAINING_SPEED", "1.0");
     const auto burn_rate = get_option<int>("PLAYER_BASE_STAMINA_BURN_RATE");
     REQUIRE(burn_rate > 0);
@@ -202,7 +199,7 @@ TEST_CASE("walking_exertion_can_advance_athletics", "[integration][stamina]") {
 }
 
 /// Check recovery at fatigue thresholds, including alertness and Well Rested.
-TEST_CASE("fatigue_and_well_rested_scale_ordinary_stamina_recovery", "[integration][stamina]") {
+TEST_CASE("fatigue_and_well_rested_scale_ordinary_stamina_recovery", "[data][stamina]") {
     auto survivor = avatar{};
     const auto rested = efftype_id("well_rested");
     auto fatigue = 0;
@@ -242,7 +239,7 @@ TEST_CASE("fatigue_and_well_rested_scale_ordinary_stamina_recovery", "[integrati
 }
 
 /// Athletics still reduces clothing encumbrance separately on each covered body part.
-TEST_CASE("athletics_retains_per_body_part_encumbrance_reduction", "[integration][stamina]") {
+TEST_CASE("athletics_retains_per_body_part_encumbrance_reduction", "[data][stamina]") {
     auto survivor = avatar{};
     survivor.wear_item(item::spawn("scarf_fur"), false);
     const auto mouth = survivor.encumb(body_part_mouth);
@@ -255,8 +252,7 @@ TEST_CASE("athletics_retains_per_body_part_encumbrance_reduction", "[integration
 }
 
 /// Exhaustion also limits powered recovery without waiving its power cost.
-TEST_CASE(
-    "respirator_recovery_respects_exhaustion_and_still_uses_power", "[integration][stamina]") {
+TEST_CASE("respirator_recovery_respects_exhaustion_and_still_uses_power", "[data][stamina]") {
     auto survivor = avatar{};
     const auto respirator = bionic_id("bio_gills");
     survivor.add_bionic(respirator);

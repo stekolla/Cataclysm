@@ -3,17 +3,13 @@
 #include "catch/catch.hpp"
 #include "inventory.h"
 #include "item.h"
-#include "player_helpers.h"
 #include "recipe.h"
 #include "recipe_dictionary.h"
-#include "state_helpers.h"
 #include "type_id.h"
 
 // Test that nested recipes correctly check if child recipes are known
-TEST_CASE("nested_recipe_known_check", "[integration][crafting][nested][recipe]") {
-    clear_all_state();
-    avatar& dummy = get_avatar();
-    clear_character(dummy);
+TEST_CASE("nested_recipe_known_check", "[data][crafting][nested][recipe]") {
+    auto dummy = avatar{};
 
     // backpack_hiking has difficulty 4 and autolearn: true
     // This means it requires tailor skill 4 to be "known" via autolearn
@@ -24,8 +20,7 @@ TEST_CASE("nested_recipe_known_check", "[integration][crafting][nested][recipe]"
         dummy.set_skill_level(skill_id("tailor"), 0);
 
         // Get the character's available recipes (recipes they know)
-        inventory crafting_inv = dummy.crafting_inventory();
-        const recipe_subset& available = dummy.get_available_recipes(crafting_inv);
+        const auto available = dummy.get_available_recipes(dummy.get_inv().as_inventory());
 
         THEN("hiking backpack should NOT be in available recipes") {
             CHECK_FALSE(available.contains(*hiking_backpack));
@@ -36,8 +31,7 @@ TEST_CASE("nested_recipe_known_check", "[integration][crafting][nested][recipe]"
         // Set tailor skill to 5 (meets difficulty requirement for autolearn)
         dummy.set_skill_level(skill_id("tailor"), 5);
 
-        inventory crafting_inv = dummy.crafting_inventory();
-        const recipe_subset& available = dummy.get_available_recipes(crafting_inv);
+        const auto available = dummy.get_available_recipes(dummy.get_inv().as_inventory());
 
         THEN("hiking backpack should be in available recipes") {
             CHECK(available.contains(*hiking_backpack));

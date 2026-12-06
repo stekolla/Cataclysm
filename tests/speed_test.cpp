@@ -107,9 +107,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "Activity progress scale modifies complex activity base progress",
-    "[integration][speed][activity]") {
-    clear_all_state();
+    "Activity progress scale modifies complex activity base progress", "[data][speed][activity]") {
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
     const auto activity_scale = override_option("ACTIVITY_PROGRESS_SCALE", "50");
 
@@ -163,9 +161,7 @@ TEST_CASE(
     CHECK(guy.get_moves() == 0);
 }
 
-TEST_CASE(
-    "Activity progress scale modifies progress time estimates", "[integration][speed][activity]") {
-    clear_all_state();
+TEST_CASE("Activity progress scale modifies progress time estimates", "[data][speed][activity]") {
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
     const auto activity_scale = override_option("ACTIVITY_PROGRESS_SCALE", "50");
 
@@ -175,9 +171,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "Activity progress conversion uses realized actor move budget",
-    "[integration][speed][activity]") {
-    clear_all_state();
+    "Activity progress conversion uses realized actor move budget", "[data][speed][activity]") {
     const auto global_scale = override_option("TIME_ACTION_SCALE", "33");
     const auto player_scale = override_option("PLAYER_ACTION_SCALE", "101");
     const auto activity_scale = override_option("ACTIVITY_PROGRESS_SCALE", "100");
@@ -211,11 +205,10 @@ TEST_CASE("Global action scale below 100 advances calendar by larger ticks", "[u
     CHECK(scaled_remainder == 0);
 }
 
-TEST_CASE("Calendar tick reset exposes the next global action turn", "[integration][speed]") {
-    clear_all_state();
+TEST_CASE("Calendar tick reset exposes the next global action turn", "[data][speed]") {
     const auto global_scale = override_option("TIME_ACTION_SCALE", "20");
 
-    action_time_scale::set_calendar_turns_this_tick(1);
+    const auto tick_scope = action_time_scale::scoped_calendar_turns_this_tick(1);
     action_time_scale::set_calendar_turns_this_tick_to_next_tick(0);
 
     CHECK(action_time_scale::calendar_turns_this_tick() == 5);
@@ -225,8 +218,6 @@ TEST_CASE("Calendar tick reset exposes the next global action turn", "[integrati
     const auto peeked_turns = action_time_scale::calendar_turns_for_remainder(remainder);
     CHECK(remainder == 1);
     CHECK(action_time_scale::calendar_turns_for_next_tick(remainder) == peeked_turns);
-
-    action_time_scale::set_calendar_turns_this_tick(1);
 }
 
 TEST_CASE("Calendar tick helpers expose elapsed turn boundaries", "[unit][speed]") {

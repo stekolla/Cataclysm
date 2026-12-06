@@ -36,40 +36,42 @@
 #include <string>
 #include <vector>
 
-TEST_CASE("throwing distance test", "[integration][throwing], [balance]") {
-    clear_all_state();
-    const standard_npc thrower("Thrower", tripoint_bub_ms(60, 60, 0), {}, 4, 10, 10, 10, 10);
+TEST_CASE("throwing distance test", "[data][throwing][balance]") {
+    auto thrower = npc{};
+    thrower.str_max = 10;
+    thrower.set_str_bonus(0);
+    thrower.set_skill_level(skill_id("throw"), 4);
     item& grenade = *item::spawn_temporary("grenade");
     CHECK(thrower.throw_range(grenade) >= 30);
     CHECK(thrower.throw_range(grenade) <= 35);
 }
 
-TEST_CASE("throwing heavier items scales with strength", "[integration][throwing], [balance]") {
-    clear_all_state();
-    const auto weak_thrower =
-        standard_npc("WeakThrower", tripoint_bub_ms(60, 60, 0), {}, 4, 8, 10, 10, 10);
-    const auto strong_thrower =
-        standard_npc("StrongThrower", tripoint_bub_ms(60, 60, 0), {}, 4, 14, 10, 10, 10);
+TEST_CASE("throwing heavier items scales with strength", "[data][throwing][balance]") {
+    auto thrower = npc{};
+    thrower.set_skill_level(skill_id("throw"), 4);
     item& bronze_anvil = *item::spawn_temporary("anvil_bronze");
 
-    CHECK(weak_thrower.throw_range(bronze_anvil) < strong_thrower.throw_range(bronze_anvil));
+    thrower.str_max = 8;
+    thrower.set_str_bonus(0);
+    const auto weak_range = thrower.throw_range(bronze_anvil);
+    thrower.str_max = 14;
+    thrower.set_str_bonus(0);
+    CHECK(weak_range < thrower.throw_range(bronze_anvil));
 }
 
-TEST_CASE("grabbed creature throw stamina cost is bounded", "[integration][throwing], [balance]") {
+TEST_CASE("grabbed creature throw stamina cost is bounded", "[unit][throwing][balance]") {
     CHECK(creature_throw::grabbed_stamina_cost(1.0f) == creature_throw::min_stamina_cost);
     CHECK(creature_throw::grabbed_stamina_cost(1000.0f) == creature_throw::max_stamina_cost);
 }
 
 TEST_CASE(
-    "grabbed creature throw velocity follows selected distance",
-    "[integration][throwing], [balance]") {
+    "grabbed creature throw velocity follows selected distance", "[unit][throwing][balance]") {
     CHECK(creature_throw::grabbed_throw_velocity(1) == 10.0f);
     CHECK(creature_throw::grabbed_throw_velocity(3) == 30.0f);
     CHECK(creature_throw::grabbed_throw_velocity(15) == 150.0f);
 }
 
-TEST_CASE(
-    "grabbed creature throw eligibility follows size class", "[integration][throwing], [balance]") {
+TEST_CASE("grabbed creature throw eligibility follows size class", "[unit][throwing][balance]") {
     const auto medium_player_size = creature_size::medium;
 
     CHECK(creature_throw::can_throw_grabbed_creature_size(
@@ -92,15 +94,13 @@ TEST_CASE(
         creature_throw::can_throw_grabbed_creature_size(small_player_size, 20, creature_size::huge));
 }
 
-TEST_CASE("vehicle throw strength thresholds follow mass", "[integration][throwing], [balance]") {
+TEST_CASE("vehicle throw strength thresholds follow mass", "[unit][throwing][balance]") {
     CHECK(vehicle_throw::strength_requirement(20_kilogram) == 1);
     CHECK(vehicle_throw::strength_requirement(1000_kilogram) == 10);
     CHECK(vehicle_throw::strength_requirement(3000_kilogram) == 30);
 }
 
-TEST_CASE(
-    "vehicle throw effective strength drops below large size",
-    "[integration][throwing], [balance]") {
+TEST_CASE("vehicle throw effective strength drops below large size", "[unit][throwing][balance]") {
     CHECK(vehicle_throw::strength_penalty(creature_size::huge) == 0);
     CHECK(vehicle_throw::strength_penalty(creature_size::large) == 0);
     CHECK(vehicle_throw::strength_penalty(creature_size::medium) == 5);
@@ -114,8 +114,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "vehicle throw range grows slowly past the weight threshold",
-    "[integration][throwing], [balance]") {
+    "vehicle throw range grows slowly past the weight threshold", "[unit][throwing][balance]") {
     CHECK(vehicle_throw::throw_range(0, 1) == 0);
     CHECK(vehicle_throw::throw_range(1, 1) == 1);
     CHECK(vehicle_throw::throw_range(5, 1) == 3);
@@ -129,7 +128,7 @@ TEST_CASE(
     CHECK(vehicle_throw::throw_range(99, 1) == vehicle_throw::max_throw_range);
 }
 
-TEST_CASE("vehicle shove velocity stays bounded", "[integration][throwing], [balance]") {
+TEST_CASE("vehicle shove velocity stays bounded", "[unit][throwing][balance]") {
     CHECK(vehicle_throw::shove_velocity(0, 1) == vehicle_throw::base_shove_velocity);
     CHECK(vehicle_throw::shove_velocity(1, 1) == vehicle_throw::base_shove_velocity);
     CHECK(
@@ -139,9 +138,7 @@ TEST_CASE("vehicle shove velocity stays bounded", "[integration][throwing], [bal
     CHECK(vehicle_throw::shove_velocity(99, 1) == vehicle_throw::max_shove_velocity);
 }
 
-TEST_CASE(
-    "lighter flung creatures are worse at breaking obstacles",
-    "[integration][throwing], [balance]") {
+TEST_CASE("lighter flung creatures are worse at breaking obstacles", "[unit][throwing][balance]") {
     constexpr auto velocity = 30.0f;
 
     const auto squirrel_damage =
@@ -476,10 +473,10 @@ TEST_CASE("throwing_skill_impact_test", "[integration][throwing],[balance]") {
     }
 }
 
-TEST_CASE(
-    "time_to_throw_independent_of_number_of_projectiles", "[integration][throwing],[balance]") {
-    clear_all_state();
-    player& p = ::get_avatar();
+TEST_CASE("time_to_throw_independent_of_number_of_projectiles", "[data][throwing][balance]") {
+    auto p = avatar{};
+    p.set_body();
+    p.set_stamina(p.get_stamina_max());
 
     detached_ptr<item> det = item::spawn("throwing_stick", calendar::turn, 10);
     item& thrown = *det;

@@ -12,7 +12,7 @@
 #include "type_id.h"
 
 /// Advance one day in a batch and in ordinary turns to verify bounded, elapsed-time decay.
-TEST_CASE("general_health_is_bounded_and_decays_with_elapsed_time", "[integration][health]") {
+TEST_CASE("general_health_is_bounded_and_decays_with_elapsed_time", "[data][health]") {
     const auto restore_turn = restore_on_out_of_scope(calendar::turn);
     auto survivor = avatar{};
     survivor.set_healthy(-30.0f);
@@ -38,7 +38,7 @@ TEST_CASE("general_health_is_bounded_and_decays_with_elapsed_time", "[integratio
 }
 
 /// Use actual healing calculations for an untreated resting and a bandaged body part.
-TEST_CASE("general_health_scales_positive_resting_and_medical_recovery", "[integration][health]") {
+TEST_CASE("general_health_scales_positive_resting_and_medical_recovery", "[data][health]") {
     const auto rate = override_option("PLAYER_HEALING_RATE", "0.001");
     auto survivor = avatar{};
     const auto arm = bodypart_id("arm_l");

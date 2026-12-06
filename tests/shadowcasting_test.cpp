@@ -439,8 +439,7 @@ static void run_spot_check(const grid_overlay& test_case, const grid_overlay& ex
     }
 }
 
-TEST_CASE("shadowcasting_slope_inversion_regression_test", "[integration][shadowcasting]") {
-    clear_all_state();
+TEST_CASE("shadowcasting_slope_inversion_regression_test", "[unit][shadowcasting]") {
     grid_overlay test_case({7, 8}, LIGHT_TRANSPARENCY_OPEN_AIR);
     test_case.data =
         {{T, T, T, T, T, T, T, T, T, T}, {T, O, T, T, T, T, T, T, T, T},
@@ -462,8 +461,7 @@ TEST_CASE("shadowcasting_slope_inversion_regression_test", "[integration][shadow
     run_spot_check(test_case, expected_results);
 }
 
-TEST_CASE("shadowcasting_pillar_behavior_cardinally_adjacent", "[integration][shadowcasting]") {
-    clear_all_state();
+TEST_CASE("shadowcasting_pillar_behavior_cardinally_adjacent", "[unit][shadowcasting]") {
     grid_overlay test_case({1, 4}, LIGHT_TRANSPARENCY_OPEN_AIR);
     test_case.data =
         {{T, T, T, T, T, T, T, T, T}, {T, T, T, T, T, T, T, T, T}, {T, T, T, T, T, T, T, T, T},
@@ -479,8 +477,7 @@ TEST_CASE("shadowcasting_pillar_behavior_cardinally_adjacent", "[integration][sh
     run_spot_check(test_case, expected_results);
 }
 
-TEST_CASE("shadowcasting_pillar_behavior_2_1_diagonal_gap", "[integration][shadowcasting]") {
-    clear_all_state();
+TEST_CASE("shadowcasting_pillar_behavior_2_1_diagonal_gap", "[unit][shadowcasting]") {
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     grid_overlay test_case({1, 1}, LIGHT_TRANSPARENCY_OPEN_AIR);
     test_case.data =
@@ -511,8 +508,7 @@ TEST_CASE("shadowcasting_pillar_behavior_2_1_diagonal_gap", "[integration][shado
     run_spot_check(test_case, expected_results);
 }
 
-TEST_CASE("shadowcasting_vision_along_a_wall", "[integration][shadowcasting]") {
-    clear_all_state();
+TEST_CASE("shadowcasting_vision_along_a_wall", "[unit][shadowcasting]") {
     grid_overlay test_case({8, 2}, LIGHT_TRANSPARENCY_OPEN_AIR);
     test_case.data =
         {{T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T},

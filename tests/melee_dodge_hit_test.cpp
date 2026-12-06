@@ -25,7 +25,6 @@
 
 // Return the avatar's `get_hit_base` with a given DEX stat.
 static auto hit_base_with_dex(avatar& dummy, int dexterity) -> float {
-    clear_character(dummy);
     dummy.dex_max = dexterity;
 
     return dummy.get_hit_base();
@@ -33,7 +32,6 @@ static auto hit_base_with_dex(avatar& dummy, int dexterity) -> float {
 
 // Return the avatar's `get_dodge_base` with the given DEX stat and dodge skill.
 static auto dodge_base_with_dex_and_skill(avatar& dummy, int dexterity, int dodge_skill) -> float {
-    clear_character(dummy);
     dummy.dex_max = dexterity;
     dummy.set_skill_level(skill_id("dodge"), dodge_skill);
 
@@ -60,18 +58,15 @@ static auto dodge_wearing_item(avatar& dummy, item& clothing) -> float {
     return dummy.get_dodge();
 }
 
-TEST_CASE("monster::get_hit_base", "[integration][monster][melee][hit]") {
-    clear_all_state();
+TEST_CASE("monster::get_hit_base", "[data][monster][melee][hit]") {
     SECTION("monster get_hit_base is equal to melee skill level") {
         monster zed(mtype_id("mon_zombie"));
         CHECK(zed.get_hit_base() == zed.type->melee_skill);
     }
 }
 
-TEST_CASE("Character::get_hit_base", "[integration][character][melee][hit][dex]") {
-    clear_all_state();
-    auto& dummy = get_avatar();
-    clear_character(dummy);
+TEST_CASE("Character::get_hit_base", "[data][character][melee][hit][dex]") {
+    auto dummy = avatar{};
 
     SECTION("character get_hit_base increases by 1/4 for each point of DEX") {
         CHECK(hit_base_with_dex(dummy, 1) == 0.25f);
@@ -84,18 +79,15 @@ TEST_CASE("Character::get_hit_base", "[integration][character][melee][hit][dex]"
     }
 }
 
-TEST_CASE("monster::get_dodge_base", "[integration][monster][melee][dodge]") {
-    clear_all_state();
+TEST_CASE("monster::get_dodge_base", "[data][monster][melee][dodge]") {
     SECTION("monster get_dodge_base is equal to dodge skill level") {
         monster smoker(mtype_id("mon_zombie_smoker"));
         CHECK(smoker.get_dodge_base() == smoker.type->sk_dodge);
     }
 }
 
-TEST_CASE("Character::get_dodge_base", "[integration][character][melee][dodge][dex][skill]") {
-    clear_all_state();
-    auto& dummy = get_avatar();
-    clear_character(dummy);
+TEST_CASE("Character::get_dodge_base", "[data][character][melee][dodge][dex][skill]") {
+    auto dummy = avatar{};
 
     // Character::get_dodge_base is simply DEXTERITY / 4 + DODGE_SKILL
     // Even with average dexterity, you can become really good at dodging
@@ -145,8 +137,7 @@ TEST_CASE("Character::get_dodge_base", "[integration][character][melee][dodge][d
     }
 }
 
-TEST_CASE("monster::get_dodge with effects", "[integration][monster][melee][dodge][effect]") {
-    clear_all_state();
+TEST_CASE("monster::get_dodge with effects", "[data][monster][melee][dodge][effect]") {
     monster zombie(mtype_id("mon_zombie_smoker"));
 
     const float base_dodge = zombie.get_dodge_base();

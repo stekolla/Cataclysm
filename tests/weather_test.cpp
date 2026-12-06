@@ -1,5 +1,6 @@
 #include "avatar.h"
 #include "calendar.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
 #include "json.h"
@@ -35,7 +36,13 @@ static auto proportion_gteq_x(std::vector<double> const& v, double x) -> double 
     return static_cast<double>(count) / v.size();
 }
 
-TEST_CASE("default season temperatures", "[integration][weather]") {
+TEST_CASE("default season temperatures", "[unit][weather]") {
+    const auto original_length = to_days<int>(calendar::season_length());
+    const auto restore_season = on_out_of_scope([&] {
+        calendar::set_season_length(original_length);
+    });
+    calendar::set_season_length(30);
+    const auto config = calendar_config(calendar::turn_zero, calendar::turn_zero, SPRING, false);
     unsigned seed = 0;
 
     weather_generator generator;
@@ -74,15 +81,20 @@ TEST_CASE("default season temperatures", "[integration][weather]") {
             CAPTURE(season_progress);
             int hours_since_season_start = to_hours<int>(current_time - start_season_time);
             CAPTURE(hours_since_season_start);
-            CHECK(generator.get_weather_temperature(pos, current_time, calendar::config, seed)
+            CHECK(generator.get_weather_temperature(pos, current_time, config, seed)
                   >= min_temperature);
-            CHECK(generator.get_weather_temperature(pos, current_time, calendar::config, seed)
+            CHECK(generator.get_weather_temperature(pos, current_time, config, seed)
                   <= max_temperature);
         }
     }
 }
 
-TEST_CASE("eternal seasons", "[integration][weather]") {
+TEST_CASE("eternal seasons", "[unit][weather]") {
+    const auto original_length = to_days<int>(calendar::season_length());
+    const auto restore_season = on_out_of_scope([&] {
+        calendar::set_season_length(original_length);
+    });
+    calendar::set_season_length(30);
     for (size_t i = 0; i < NUM_SEASONS; i++) {
         season_type initial_season = static_cast<season_type>(i);
         calendar_config no_eternal(calendar::turn_zero, calendar::turn_zero, initial_season, false);
@@ -108,7 +120,7 @@ TEST_CASE("eternal seasons", "[integration][weather]") {
     }
 }
 
-TEST_CASE("water temperatures track season temperatures", "[integration][weather]") {
+TEST_CASE("water temperatures track season temperatures", "[unit][weather]") {
     auto generator = weather_generator();
     auto& season_stats = generator.season_stats;
     season_stats[SPRING].average_temperature = 10_c;
@@ -118,7 +130,7 @@ TEST_CASE("water temperatures track season temperatures", "[integration][weather
     generator.temperature_daily_amplitude = 0_c;
     generator.temperature_noise_amplitude = 0_c;
 
-    const auto current_time = calendar::turn_zero + calendar::season_length() / 2;
+    const auto current_time = calendar::turn_zero + 15_days;
     const auto spring_calendar =
         calendar_config(calendar::turn_zero, calendar::turn_zero, SPRING, true);
     const auto summer_calendar =
@@ -139,7 +151,7 @@ TEST_CASE("water temperatures track season temperatures", "[integration][weather
     CHECK(summer_water_temperature == 30_c);
 }
 
-TEST_CASE("weather_pattern_requirements_gate_weather_selection", "[integration][weather][json]") {
+TEST_CASE("weather_pattern_requirements_gate_weather_selection", "[data][weather][json]") {
     const auto basic = weather_type_id("test_weather_basic");
     const auto patterned = weather_type_id(
         GENERATE("test_weather_pattern_thresholds", "test_weather_pattern_presence"));
@@ -172,7 +184,7 @@ TEST_CASE("weather_pattern_requirements_gate_weather_selection", "[integration][
     }
 }
 
-TEST_CASE("region_overlay_changes_base_weather", "[integration][weather][json]") {
+TEST_CASE("region_overlay_changes_base_weather", "[data][weather][json]") {
     auto region = regional_settings();
     auto input = std::istringstream(R"({"base_weather":"test_weather_base"})");
     auto reader = JsonIn(input);
@@ -215,9 +227,10 @@ TEST_CASE("weather refreshes when the player crosses a submap", "[integration][w
     CHECK(weather.last_weather_position == next_submap_pos);
 }
 
-TEST_CASE(
-    "forecast representative weather prefers the most common sample", "[integration][weather]") {
-    const auto& wgen = get_weather().get_cur_weather_gen();
+TEST_CASE("forecast representative weather prefers the most common sample", "[unit][weather]") {
+    auto wgen = weather_generator{};
+    wgen.weather_types =
+        {weather_type_id("cloudy"), weather_type_id("rain"), weather_type_id("thunder")};
     const auto representative = wgen.choose_representative_weather(
         {{weather_type_id("cloudy"), 4},
          {weather_type_id("rain"), 2},
@@ -226,9 +239,9 @@ TEST_CASE(
     CHECK(representative == weather_type_id("cloudy"));
 }
 
-TEST_CASE(
-    "forecast representative weather breaks ties by forecast priority", "[integration][weather]") {
-    const auto& wgen = get_weather().get_cur_weather_gen();
+TEST_CASE("forecast representative weather breaks ties by forecast priority", "[unit][weather]") {
+    auto wgen = weather_generator{};
+    wgen.weather_types = {weather_type_id("rain"), weather_type_id("thunder")};
     const auto representative = wgen.choose_representative_weather(
         {{weather_type_id("rain"), 2}, {weather_type_id("thunder"), 2}});
 

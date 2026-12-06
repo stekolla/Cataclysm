@@ -7,7 +7,6 @@
 #include "material.h"
 #include "npc.h"
 #include "player.h"
-#include "state_helpers.h"
 #include "type_id.h"
 
 #include <array>
@@ -41,7 +40,8 @@ static void test_encumbrance_items(
         test_encumbrance_on(example_npc, clothing, body_part, expected_encumbrance, tweak_player);
     }
     SECTION("testing on player") {
-        test_encumbrance_on(get_avatar(), clothing, body_part, expected_encumbrance, tweak_player);
+        avatar example_player;
+        test_encumbrance_on(example_player, clothing, body_part, expected_encumbrance, tweak_player);
     }
 }
 
@@ -67,25 +67,21 @@ static constexpr int karate_gi_e = 0;
 static constexpr int vest_e = 5;
 static constexpr int greatcoat_e = 23;
 
-TEST_CASE("regular_clothing_encumbrance", "[integration][encumbrance]") {
-    clear_all_state();
+TEST_CASE("regular_clothing_encumbrance", "[data][encumbrance]") {
     test_encumbrance({"karate_gi"}, body_part_torso, karate_gi_e);
     test_encumbrance({"vest"}, body_part_torso, vest_e);
     test_encumbrance({"greatcoat"}, body_part_torso, greatcoat_e);
 }
 
-TEST_CASE("separate_layer_encumbrance", "[integration][encumbrance]") {
-    clear_all_state();
+TEST_CASE("separate_layer_encumbrance", "[data][encumbrance]") {
     test_encumbrance({"vest", "greatcoat"}, body_part_torso, vest_e + greatcoat_e);
 }
 
-TEST_CASE("out_of_order_encumbrance", "[integration][encumbrance]") {
-    clear_all_state();
+TEST_CASE("out_of_order_encumbrance", "[data][encumbrance]") {
     test_encumbrance({"greatcoat", "vest"}, body_part_torso, vest_e * 2 + greatcoat_e);
 }
 
-TEST_CASE("same_layer_encumbrance", "[integration][encumbrance]") {
-    clear_all_state();
+TEST_CASE("same_layer_encumbrance", "[data][encumbrance]") {
     // When stacking within a layer, encumbrance for additional items is
     // counted twice
     test_encumbrance({"vest", "vest"}, body_part_torso, vest_e * 2 + vest_e);
@@ -95,8 +91,7 @@ TEST_CASE("same_layer_encumbrance", "[integration][encumbrance]") {
     test_encumbrance({"greatcoat", "greatcoat"}, body_part_torso, greatcoat_e * 2 + 10);
 }
 
-TEST_CASE("tiny_clothing", "[integration][encumbrance]") {
-    clear_all_state();
+TEST_CASE("tiny_clothing", "[data][encumbrance]") {
     detached_ptr<item> i = item::spawn("vest");
     i->set_flag(flag_id("UNDERSIZE"));
     std::vector<detached_ptr<item>> items;
@@ -104,8 +99,7 @@ TEST_CASE("tiny_clothing", "[integration][encumbrance]") {
     test_encumbrance_items(items, body_part_torso, vest_e * 3);
 }
 
-TEST_CASE("tiny_character", "[integration][encumbrance]") {
-    clear_all_state();
+TEST_CASE("tiny_character", "[data][encumbrance]") {
     detached_ptr<item> i = item::spawn("vest");
     item& obj = *i;
     std::vector<detached_ptr<item>> items;

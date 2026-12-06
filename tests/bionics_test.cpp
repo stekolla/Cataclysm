@@ -545,13 +545,8 @@ TEST_CASE("microreactor_fuel_consumption", "[integration][bionics] [reactor]") {
     }
 }
 
-TEST_CASE("microreactor_installation_paths", "[integration][bionics][reactor]") {
-    clear_all_state();
-    auto& dummy = get_avatar();
-
+TEST_CASE("microreactor_installation_paths", "[data][bionics][reactor]") {
     SECTION("bio_reactor does not require upgraded_bionic for direct install") {
-        clear_bionics(dummy);
-
         // Create a bio_reactor CBM item
         auto cbm = item::spawn_temporary("bio_reactor", calendar::turn_zero);
         const auto& bid = cbm->type->bionic->id.obj();
@@ -562,7 +557,7 @@ TEST_CASE("microreactor_installation_paths", "[integration][bionics][reactor]") 
     }
 
     SECTION("bio_reactor can be installed directly") {
-        clear_bionics(dummy);
+        auto dummy = avatar{};
         REQUIRE_FALSE(dummy.has_bionic(bionic_id("bio_atomic_battery")));
 
         // Directly install microreactor using add_bionic
@@ -627,8 +622,7 @@ TEST_CASE("bionic_surgery_severe_failure_allows_recovery", "[integration][bionic
     CHECK(recovered.only_item().typeId() == itype_id("burnt_out_bionic"));
 }
 
-TEST_CASE("npc_with_negative_bionic_power_loads_with_zero_power", "[integration][bionics][npc]") {
-    clear_all_state();
+TEST_CASE("npc_with_negative_bionic_power_loads_with_zero_power", "[data][bionics][npc]") {
     npc saved;
     saved.set_max_power_level(-2_kJ);
     saved.set_power_level(-2_kJ);

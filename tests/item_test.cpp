@@ -1,6 +1,7 @@
 #include "ammo_effect.h"
 #include "cached_item_options.h"
 #include "calendar.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "enums.h"
 #include "flag.h"
@@ -66,7 +67,7 @@ TEST_CASE("solitary_item_has_no_charges", "[unit][item]") {
     CHECK(solitary->charges == 0);
 }
 
-TEST_CASE("large_item_storage_volumes", "[integration][item][volume]") {
+TEST_CASE("large_item_storage_volumes", "[data][item][volume]") {
     const item& large_container = *item::spawn_temporary("test_large_container");
     CHECK(large_container.get_container_capacity() == 3000000_liter);
 }
@@ -95,7 +96,7 @@ TEST_CASE("charge_volume_calculation_uses_wide_intermediate", "[unit][item][volu
     CHECK(type.charges_per_volume(units::volume_max) == item::INFINITE_CHARGES);
 }
 
-TEST_CASE("simple_item_layers", "[integration][item]") {
+TEST_CASE("simple_item_layers", "[data][item]") {
     CHECK(item::spawn_temporary("arm_warmers")->get_layer() == UNDERWEAR_LAYER);
     CHECK(item::spawn_temporary("10gal_hat")->get_layer() == REGULAR_LAYER);
     CHECK(item::spawn_temporary("baldric")->get_layer() == WAIST_LAYER);
@@ -103,7 +104,7 @@ TEST_CASE("simple_item_layers", "[integration][item]") {
     CHECK(item::spawn_temporary("2byarm_guard")->get_layer() == BELTED_LAYER);
 }
 
-TEST_CASE("gun_layer", "[integration][item]") {
+TEST_CASE("gun_layer", "[data][item]") {
     item& gun = *item::spawn_temporary("win70");
     detached_ptr<item> mod = item::spawn("shoulder_strap");
     CHECK(gun.is_gunmod_compatible(*mod).success());
@@ -142,12 +143,12 @@ TEST_CASE("gun_cycle_mode_wraps_from_last_to_first", "[unit][item]") {
 }
 
 /// Checks that the production reach bow loads multiple modes to choose from.
-TEST_CASE("reach_bow_loads_multiple_firing_modes", "[integration][item]") {
+TEST_CASE("reach_bow_loads_multiple_firing_modes", "[data][item]") {
     const auto gun = item::spawn("reach_bow");
     CHECK(gun->gun_all_modes().size() >= 2);
 }
 
-TEST_CASE("common_liquids_define_spill_fields", "[integration][item][liquid][field]") {
+TEST_CASE("common_liquids_define_spill_fields", "[data][item][liquid][field]") {
     CHECK(item::spawn_temporary("water")->type->spill_field == field_type_id("fd_water"));
     CHECK(item::spawn_temporary("salt_water")->type->spill_field == field_type_id("fd_salt_water"));
     CHECK(
@@ -171,7 +172,7 @@ TEST_CASE("common_liquids_define_spill_fields", "[integration][item][liquid][fie
     CHECK(field_type_id("fd_plutonium_slurry").obj().get_extra_radiation_max(2) == 1);
 }
 
-TEST_CASE("field_tints_follow_json_inheritance", "[integration][field][fluid_regression]") {
+TEST_CASE("field_tints_follow_json_inheritance", "[data][field][fluid_regression]") {
     const auto& rgb = field_type_id("test_fd_rgb_tint").obj();
     const auto& inherited_rgb = field_type_id("test_fd_rgb_tint_inherited").obj();
     REQUIRE(rgb.get_tint_rgb() == RGBColor::try_parse("#123456"));
@@ -187,7 +188,7 @@ TEST_CASE("field_tints_follow_json_inheritance", "[integration][field][fluid_reg
     CHECK_FALSE(field_type_id("test_fd_nonflammable").obj().get_tint_rgb().has_value());
 }
 
-TEST_CASE("super_soaker_uses_water_without_mount_restrictions", "[integration][item][gun]") {
+TEST_CASE("super_soaker_uses_water_without_mount_restrictions", "[data][item][gun]") {
     item& squirt_gun = *item::spawn_temporary("super_soaker");
 
     CHECK(squirt_gun.ammo_types().count(ammotype("water")) == 1);
@@ -195,8 +196,7 @@ TEST_CASE("super_soaker_uses_water_without_mount_restrictions", "[integration][i
     CHECK_FALSE(squirt_gun.has_flag(flag_MOUNTED_GUN));
 }
 
-TEST_CASE(
-    "water_cannons_inherit_liquid_trail_effects_from_ammo", "[integration][item][gun][field]") {
+TEST_CASE("water_cannons_inherit_liquid_trail_effects_from_ammo", "[data][item][gun][field]") {
     item& squirt_gun = *item::spawn_temporary("super_soaker");
 
     squirt_gun.ammo_set(itype_id("water"), 1);
@@ -206,7 +206,7 @@ TEST_CASE(
     CHECK(squirt_gun.ammo_effects().contains(ammo_effect_str_id("STREAM_SOAPY_WATER")));
 }
 
-TEST_CASE("stacking_cash_cards", "[integration][item]") {
+TEST_CASE("stacking_cash_cards", "[data][item]") {
     // Differently-charged cash cards should stack if neither is zero.
     item& cash0 = *item::spawn_temporary("cash_card", calendar::turn_zero, 0);
     item& cash1 = *item::spawn_temporary("cash_card", calendar::turn_zero, 1);
@@ -217,7 +217,14 @@ TEST_CASE("stacking_cash_cards", "[integration][item]") {
 
 // second minute hour day week season year
 
-TEST_CASE("stacking_over_time", "[integration][item]") {
+TEST_CASE("stacking_over_time", "[data][item]") {
+    const auto restore_merge = restore_on_out_of_scope(merge_comestible_mode);
+    const auto restore_similarity = restore_on_out_of_scope(similarity_threshold);
+    const auto original_length = to_days<int>(calendar::season_length());
+    const auto restore_season = on_out_of_scope([&] {
+        calendar::set_season_length(original_length);
+    });
+    calendar::set_season_length(30);
     item& A = *item::spawn_temporary("bologna");
     item& B = *item::spawn_temporary("bologna");
 
@@ -366,26 +373,26 @@ TEST_CASE("stacking_over_time", "[integration][item]") {
 }
 
 
-TEST_CASE("magazine_copyfrom_extends", "[integration][item]") {
+TEST_CASE("magazine_copyfrom_extends", "[data][item]") {
     item gun("glock_19");
     CHECK(gun.magazine_compatible().count(itype_id("glockmag_test")) > 0);
     CHECK(gun.magazine_compatible().count(itype_id("glockmag")) > 0);
 }
 
-TEST_CASE("armor_override", "[integration][item]") {
+TEST_CASE("armor_override", "[data][item]") {
     item armor("test_override_armor");
     CHECK(armor.bullet_resist() > 100);
     CHECK(armor.cut_resist() == 0);
 }
 
-TEST_CASE("armor_override_damaged", "[integration][item]") {
+TEST_CASE("armor_override_damaged", "[data][item]") {
     item armor_undamaged("test_override_armor_damageable");
     item armor("test_override_armor_damageable");
     armor.inc_damage();
     CHECK(armor_undamaged.bullet_resist() > armor.bullet_resist());
 }
 
-TEST_CASE("items_have_default_attack_statblocks", "[integration][item]") {
+TEST_CASE("items_have_default_attack_statblocks", "[data][item]") {
     item sword("test_balanced_sword");
     REQUIRE(sword.type != nullptr);
     const itype& sword_type = *sword.type;
@@ -401,7 +408,8 @@ TEST_CASE("items_have_default_attack_statblocks", "[integration][item]") {
     }
 }
 
-TEST_CASE("stacking_corpses", "[integration][item]") {
+TEST_CASE("stacking_corpses", "[data][item]") {
+    const auto restore_merge = restore_on_out_of_scope(merge_comestible_mode);
     item& human_corpse1 = *item::make_corpse();
     item& human_corpse2 = *item::make_corpse();
     item& non_human_corpse1 = *item::make_corpse(mtype_id("mon_dog"));
@@ -433,7 +441,7 @@ TEST_CASE("stacking_corpses", "[integration][item]") {
     }
 }
 
-TEST_CASE("gunmod_weight_volume_test", "[integration][item][gunmod]") {
+TEST_CASE("gunmod_weight_volume_test", "[data][item][gunmod]") {
     // All test items are defined in tests/data/TEST_DATA/items.json
     // glock_19: weight=600g, volume=500ml
     // test_mod_neg_int: integral_weight=-100g, integral_volume=-100ml

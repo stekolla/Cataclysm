@@ -5,7 +5,7 @@
 
 #include <complex>
 
-TEST_CASE("load_store_string", "[integration][data_vars]") {
+TEST_CASE("load_store_string", "[unit][data_vars]") {
     data_vars::data_set dv;
     CHECK(dv.empty());
 
@@ -26,7 +26,7 @@ TEST_CASE("load_store_string", "[integration][data_vars]") {
     CHECK(dv["string"] == ",[]\"");
 }
 
-TEST_CASE("load_store_numbers", "[integration][data_vars]") {
+TEST_CASE("load_store_numbers", "[unit][data_vars]") {
     data_vars::data_set dv;
     CHECK(dv.empty());
 
@@ -51,7 +51,7 @@ TEST_CASE("load_store_numbers", "[integration][data_vars]") {
     }
 }
 
-TEST_CASE("load_store_points", "[integration][data_vars]") {
+TEST_CASE("load_store_points", "[unit][data_vars]") {
     data_vars::data_set dv;
     CHECK(dv.empty());
 
@@ -67,7 +67,7 @@ TEST_CASE("load_store_points", "[integration][data_vars]") {
     }
 }
 
-TEST_CASE("load_store_tripoints", "[integration][data_vars]") {
+TEST_CASE("load_store_tripoints", "[unit][data_vars]") {
     data_vars::data_set dv;
     CHECK(dv.empty());
 
@@ -89,7 +89,7 @@ static auto gen_array(F&& fun, std::index_sequence<Is...>) {
     return std::array{rand(Is)...};
 }
 
-TEST_CASE("load_store_numeric_arrays", "[integration][data_vars]") {
+TEST_CASE("load_store_numeric_arrays", "[unit][data_vars]") {
     data_vars::data_set dv;
     CHECK(dv.empty());
 
@@ -122,7 +122,7 @@ TEST_CASE("load_store_numeric_arrays", "[integration][data_vars]") {
     }
 }
 
-TEST_CASE("load_store_string_arrays", "[integration][data_vars]") {
+TEST_CASE("load_store_string_arrays", "[unit][data_vars]") {
     data_vars::data_set dv;
     CHECK(dv.empty());
 
@@ -144,7 +144,7 @@ TEST_CASE("load_store_string_arrays", "[integration][data_vars]") {
     }
 }
 
-TEST_CASE("load_store_map", "[integration][data_vars]") {
+TEST_CASE("load_store_map", "[unit][data_vars]") {
     data_vars::data_set dv;
     CHECK(dv.empty());
 
@@ -165,7 +165,7 @@ TEST_CASE("load_store_map", "[integration][data_vars]") {
     }
 }
 
-TEST_CASE("load_store_string_ids", "[integration][data_vars]") {
+TEST_CASE("load_store_string_ids", "[unit][data_vars]") {
     data_vars::data_set dv;
     CHECK(dv.empty());
 

@@ -2,13 +2,11 @@
 #include "catch/catch.hpp"
 #include "inventory_ui.h"
 #include "item.h"
-#include "player_helpers.h"
 
 TEST_CASE(
     "inventory selector restores consume selection by item type",
-    "[integration][inventory][ui][consume]") {
-    clear_avatar();
-    auto& dummy = get_avatar();
+    "[data][inventory][ui][consume]") {
+    auto dummy = avatar{};
 
     auto bandages = item::spawn("bandages");
     auto heroin = item::spawn("heroin");
@@ -23,9 +21,8 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector restores saved position before same type in another column",
-    "[integration][inventory][ui][consume]") {
-    clear_avatar();
-    auto& dummy = get_avatar();
+    "[data][inventory][ui][consume]") {
+    auto dummy = avatar{};
 
     auto inventory_bandages = item::spawn("bandages");
     auto map_bandages = item::spawn("bandages");
@@ -44,9 +41,8 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector rejects saved position when the type changed",
-    "[integration][inventory][ui][consume]") {
-    clear_avatar();
-    auto& dummy = get_avatar();
+    "[data][inventory][ui][consume]") {
+    auto dummy = avatar{};
 
     auto inventory_bandages = item::spawn("bandages");
     auto map_heroin = item::spawn("heroin");
@@ -66,9 +62,8 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector restores saved row before same type fallback in the same column",
-    "[integration][inventory][ui][consume]") {
-    clear_avatar();
-    auto& dummy = get_avatar();
+    "[data][inventory][ui][consume]") {
+    auto dummy = avatar{};
 
     auto inventory_bandages = item::spawn("bandages");
     auto first_map_bandages = item::spawn("bandages");
@@ -90,9 +85,8 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector type fallback starts in the saved column",
-    "[integration][inventory][ui][consume]") {
-    clear_avatar();
-    auto& dummy = get_avatar();
+    "[data][inventory][ui][consume]") {
+    auto dummy = avatar{};
 
     auto inventory_bandages = item::spawn("bandages");
     auto map_heroin = item::spawn("heroin");
@@ -113,9 +107,8 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector type fallback leaves saved column when needed",
-    "[integration][inventory][ui][consume]") {
-    clear_avatar();
-    auto& dummy = get_avatar();
+    "[data][inventory][ui][consume]") {
+    auto dummy = avatar{};
 
     auto inventory_bandages = item::spawn("bandages");
     auto map_heroin = item::spawn("heroin");
@@ -133,9 +126,8 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector type fallback resumes default order after saved column",
-    "[integration][inventory][ui][consume]") {
-    clear_avatar();
-    auto& dummy = get_avatar();
+    "[data][inventory][ui][consume]") {
+    auto dummy = avatar{};
 
     auto inventory_bandages = item::spawn("bandages");
     auto gear_bandages = item::spawn("bandages");
@@ -155,9 +147,8 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector does not restore a stale row when saved type is gone",
-    "[integration][inventory][ui][consume]") {
-    clear_avatar();
-    auto& dummy = get_avatar();
+    "[data][inventory][ui][consume]") {
+    auto dummy = avatar{};
 
     auto inventory_aspirin = item::spawn("aspirin");
     auto inventory_heroin = item::spawn("heroin");
@@ -187,10 +178,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "inventory selector falls back from out of range saved row",
-    "[integration][inventory][ui][consume]") {
-    clear_avatar();
-    auto& dummy = get_avatar();
+    "inventory selector falls back from out of range saved row", "[data][inventory][ui][consume]") {
+    auto dummy = avatar{};
 
     auto inventory_bandages = item::spawn("bandages");
     auto map_bandages = item::spawn("bandages");
@@ -210,9 +199,8 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector falls back from invalid saved consume column",
-    "[integration][inventory][ui][consume]") {
-    clear_avatar();
-    auto& dummy = get_avatar();
+    "[data][inventory][ui][consume]") {
+    auto dummy = avatar{};
 
     auto inventory_bandages = item::spawn("bandages");
     auto map_bandages = item::spawn("bandages");
@@ -230,9 +218,8 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector populates the name cache and sorts deterministically",
-    "[integration][inventory][ui][consume]") {
-    clear_avatar();
-    auto& dummy = get_avatar();
+    "[data][inventory][ui][consume]") {
+    auto dummy = avatar{};
 
     // Two comestibles share the "food" category, so their relative order is
     // decided purely by the name tiebreak in the sort comparator.

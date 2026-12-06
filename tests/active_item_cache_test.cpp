@@ -11,7 +11,7 @@
 
 #include <utility>
 
-TEST_CASE("active_item_cache_ignores_expired_references", "[integration][item]") {
+TEST_CASE("active_item_cache_ignores_expired_references", "[data][item]") {
     auto cache = active_item_cache();
     {
         auto active = item::
@@ -23,7 +23,7 @@ TEST_CASE("active_item_cache_ignores_expired_references", "[integration][item]")
     CHECK(cache.empty());
 }
 
-TEST_CASE("active_item_cache_tracks_bionic_scannable_corpses", "[integration][item]") {
+TEST_CASE("active_item_cache_tracks_bionic_scannable_corpses", "[data][item]") {
     auto cache = active_item_cache();
     auto corpse = item::make_corpse(mtype_id("mon_zombie_soldier"), calendar::turn, "");
     REQUIRE(corpse->is_corpse());

@@ -143,7 +143,7 @@ TEST_CASE(
 
 TEST_CASE(
     "only stalled hallucinations qualify for lifecycle expiry fallback",
-    "[integration][monster][hallucination]") {
+    "[data][monster][hallucination]") {
     auto test_monster = monster(mtype_id("debug_mon"));
     test_monster.set_speed_base(0);
     test_monster.hallucination = true;
@@ -215,12 +215,8 @@ TEST_CASE("MONSTER_SPEED scales monster move credit", "[integration][monster][sp
     CHECK(test_monster.type->speed == base_speed);
 }
 
-TEST_CASE(
-    "monster ammo slots accept configured alternate ammo items", "[integration][monster][ammo]") {
-    clear_all_state();
-    move_player_out_of_the_way();
-
-    auto& test_monster = spawn_test_monster("mon_test_ammo_variants", tripoint_bub_ms(60, 60, 0));
+TEST_CASE("monster ammo slots accept configured alternate ammo items", "[data][monster][ammo]") {
+    auto test_monster = monster(mtype_id("mon_test_ammo_variants"));
 
     CHECK(test_monster.ammo_slot_items(itype_id("9mmfmj"))
           == std::vector<itype_id>({itype_id("9mmfmj"), itype_id("9mm")}));
@@ -236,11 +232,8 @@ TEST_CASE(
 
 TEST_CASE(
     "monster ammo slots derive compatible ammo from the gun when no override is set",
-    "[integration][monster][ammo]") {
-    clear_all_state();
-    move_player_out_of_the_way();
-
-    auto& test_monster = spawn_test_monster("mon_test_gun_ammo_compat", tripoint_bub_ms(60, 60, 0));
+    "[data][monster][ammo]") {
+    auto test_monster = monster(mtype_id("mon_test_gun_ammo_compat"));
     const auto slot_items = test_monster.ammo_slot_items(itype_id("9mmfmj"));
 
     CHECK(std::ranges::contains(slot_items, itype_id("9mmfmj")));

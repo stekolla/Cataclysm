@@ -34,9 +34,7 @@ auto freshness_info(item& food) -> std::string {
 }
 } // namespace
 
-TEST_CASE(
-    "Food freshness labels match how much the food has spoiled", "[integration][rot][interface]") {
-    const auto state = rot_test_state();
+TEST_CASE("Food freshness labels match how much the food has spoiled", "[data][rot][interface]") {
     auto food = fresh_food();
 
     CHECK(food->goes_bad());
@@ -90,8 +88,16 @@ TEST_CASE(
 
 TEST_CASE(
     "Smoked or milled food ages from when it was made, not when it was checked",
-    "[integration][rot][interface]") {
-    const auto state = rot_test_state();
+    "[data][rot][interface]") {
+    const auto restore_turn = restore_on_out_of_scope(calendar::turn);
+    calendar::turn = calendar::start_of_cataclysm + 91_days;
+    auto& weather = get_weather();
+    const auto clear_temperature_cache = on_out_of_scope([&weather] {
+        weather.clear_temp_cache();
+    });
+    const auto restore_temperature = restore_on_out_of_scope(weather.temperature);
+    weather.temperature = 18_c;
+    weather.clear_temp_cache();
     const auto processing_result = GENERATE(false, true);
     auto food = fresh_food();
     if (processing_result) { food->set_flag(flag_id("PROCESSING_RESULT")); }
@@ -142,9 +148,7 @@ TEST_CASE("Missing container data does not crash food removal", "[integration][r
     CHECK(nested->contents.front().get_rot() == 20_minutes);
 }
 
-TEST_CASE(
-    "Food storage affects when it spoils and how it is sorted", "[integration][rot][interface]") {
-    const auto state = rot_test_state();
+TEST_CASE("Food storage affects when it spoils and how it is sorted", "[data][rot][interface]") {
     const auto bottom = std::numeric_limits<int>::max();
 
     auto plain_food = fresh_food();
@@ -229,9 +233,7 @@ TEST_CASE(
 
 TEST_CASE(
     "Combining food portions averages their spoilage according to quantity",
-    "[integration][rot][interface]") {
-    const auto state = rot_test_state();
-
+    "[data][rot][interface]") {
     auto first = item::spawn("test_rot_food", calendar::turn, 2);
     auto second = item::spawn("test_rot_food", calendar::turn, 1);
     first->set_rot(2_hours);

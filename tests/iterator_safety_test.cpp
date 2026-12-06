@@ -99,7 +99,7 @@ TEST_CASE(
     CHECK(*(different_step.begin() + 1) == test_rect{20, 0, 20, 10});
 }
 
-TEST_CASE("vehicle_part_range_iterator_safety", "[integration][iterator][safety]") {
+TEST_CASE("vehicle_part_range_iterator_safety", "[data][iterator][safety]") {
     vehicle v;
 
     // Add parts to distinct locations to ensure successful installation.
@@ -129,7 +129,7 @@ TEST_CASE("vehicle_part_range_iterator_safety", "[integration][iterator][safety]
 }
 
 
-TEST_CASE("vehicle_part_with_feature_range_iterator_safety", "[integration][iterator][safety]") {
+TEST_CASE("vehicle_part_with_feature_range_iterator_safety", "[data][iterator][safety]") {
     vehicle v;
 
     // Add parts with different features at distinct locations.
@@ -155,7 +155,7 @@ TEST_CASE("vehicle_part_with_feature_range_iterator_safety", "[integration][iter
     REQUIRE(count == 2);
 }
 
-TEST_CASE("vehicle_part_iterator_copy_semantics", "[integration][iterator][safety]") {
+TEST_CASE("vehicle_part_iterator_copy_semantics", "[data][iterator][safety]") {
     vehicle v;
 
     v.install_part(tripoint_mnt_veh(0, 0, 0), vpart_id("frame_vertical"));
@@ -176,7 +176,7 @@ TEST_CASE("vehicle_part_iterator_copy_semantics", "[integration][iterator][safet
     REQUIRE(std::ranges::distance(range) == 3);
 }
 
-TEST_CASE("vehicle_part_range_for_temporary_safety", "[integration][iterator][safety]") {
+TEST_CASE("vehicle_part_range_for_temporary_safety", "[data][iterator][safety]") {
     vehicle v;
 
     v.install_part(tripoint_mnt_veh(0, 0, 0), vpart_id("frame_vertical"));
@@ -193,7 +193,7 @@ TEST_CASE("vehicle_part_range_for_temporary_safety", "[integration][iterator][sa
     REQUIRE(indices.size() == 3);
 }
 
-TEST_CASE("vehicle_part_filtered_range_for_temporary_safety", "[integration][iterator][safety]") {
+TEST_CASE("vehicle_part_filtered_range_for_temporary_safety", "[data][iterator][safety]") {
     vehicle v;
 
     v.install_part(tripoint_mnt_veh(0, 0, 0), vpart_id("frame_vertical"));
@@ -215,7 +215,7 @@ TEST_CASE("vehicle_part_filtered_range_for_temporary_safety", "[integration][ite
     REQUIRE(count == 2);
 }
 
-TEST_CASE("vehicle_part_range_empty_method", "[integration][iterator][safety]") {
+TEST_CASE("vehicle_part_range_empty_method", "[data][iterator][safety]") {
     vehicle v;
 
     // Empty vehicle should have empty range.
@@ -234,7 +234,7 @@ TEST_CASE("vehicle_part_range_empty_method", "[integration][iterator][safety]") 
     REQUIRE_FALSE(v.get_avail_parts(std::string("SEAT")).empty());
 }
 
-TEST_CASE("vehicle_part_range_std_ranges_algorithms", "[integration][iterator][safety][ranges]") {
+TEST_CASE("vehicle_part_range_std_ranges_algorithms", "[data][iterator][safety][ranges]") {
     vehicle v;
 
     v.install_part(tripoint_mnt_veh(0, 0, 0), vpart_id("frame_vertical"));

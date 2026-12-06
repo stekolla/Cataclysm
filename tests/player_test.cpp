@@ -754,9 +754,8 @@ TEST_CASE("player_move_through_vehicle_holes", "[integration]") {
     CHECK(get_avatar().bub_pos() == pos);
 }
 
-TEST_CASE("clear_skills_resets_exercise", "[integration][skill]") {
-    clear_all_state();
-    auto& dummy = get_avatar();
+TEST_CASE("clear_skills_resets_exercise", "[data][skill]") {
+    auto dummy = avatar{};
     auto& electronics = dummy.get_skill_level_object(skill_id("electronics"));
     electronics.level(3);
     electronics.train(232, true);

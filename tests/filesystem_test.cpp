@@ -2,11 +2,9 @@
 #include "catch/catch.hpp"
 #include "filesystem.h"
 #include "fstream_utils.h"
-#include "game/active_world.h"
-#include "path_info.h"
 #include "string_formatter.h"
-#include "world.h"
 
+#include <filesystem>
 #include <sstream>
 
 static auto str_to_hex(const std::string& s) -> std::string {
@@ -28,12 +26,13 @@ static void filesystem_test_group(
     CAPTURE(str_to_hex(s3));
 
     // Make sure there's no interference from e.g. uncleaned old runs
-    std::string base =
-        get_active_world()->info->folder_path() + "/fs_test_" + get_pid_string() + "_"
-        + std::to_string(serial) + "/";
+    const auto directory =
+        std::filesystem::temp_directory_path()
+        / ("cataclysm_fs_test_" + get_pid_string() + "_" + std::to_string(serial));
+    const auto base = directory.string() + "/";
     CAPTURE(base);
-    REQUIRE(!dir_exist(base));
-    REQUIRE(assure_dir_exist(base));
+    REQUIRE(std::filesystem::create_directory(directory));
+    const auto cleanup = on_out_of_scope([&] { CHECK(remove_tree(base)); });
     REQUIRE(can_write_to_dir(base));
 
     std::string dir1 = base + s1 + "/";
@@ -140,22 +139,18 @@ static void filesystem_test_group(
     // Removing non-existent tree is not an error
     REQUIRE(remove_tree(dir1));
     REQUIRE(remove_tree(dir2));
-
-    // TODO: fix why this fails
-    // Clean up
-    // REQUIRE( remove_directory( base ) );
 }
 
 // HACK: Need to rework std::u8string
 static auto conv_str(const char8_t* c) -> std::string { return reinterpret_cast<const char*>(c); }
 
-TEST_CASE("filesystem_ascii", "[integration][filesystem]") {
+TEST_CASE("filesystem_ascii", "[unit][filesystem]") {
     // English
     filesystem_test_group(
         1, conv_str(u8R"(DwarfFort)"), conv_str(u8R"(warf)"), conv_str(u8R"(fFor)"));
 }
 
-TEST_CASE("filesystem_utf8", "[integration][filesystem]") {
+TEST_CASE("filesystem_utf8", "[unit][filesystem]") {
     // Russian
     filesystem_test_group(
         2, conv_str(u8R"(МамаМылаРаму)"), conv_str(u8R"(амаМ)"), conv_str(u8R"(ылаР)"));
@@ -168,7 +163,7 @@ TEST_CASE("filesystem_utf8", "[integration][filesystem]") {
 // (e.g. "è" vs "e\u0300"), but it also means that paths written with composed chars
 // will have them decomposed when read back from the filesystem.
 // Hence, the 'mayfail' flag.
-TEST_CASE("filesystem_utf8_comp", "[integration][filesystem][!mayfail]") {
+TEST_CASE("filesystem_utf8_comp", "[unit][filesystem][!mayfail]") {
     // Hindi (should be unaffected)
     filesystem_test_group(4, conv_str(u8R"(नमस्ते)"), conv_str(u8R"(स्ते)"), conv_str(u8R"(मस्)"));
     // French (should not decompose into char + combining char)
@@ -179,7 +174,7 @@ TEST_CASE("filesystem_utf8_comp", "[integration][filesystem][!mayfail]") {
         6, conv_str(u8R"(Dw你ы)"), conv_str(u8R"(лаस्तेlé)"), conv_str(u8R"(मябस्or好)"));
 }
 
-TEST_CASE("filesystem_utf8_decomp", "[integration][filesystem]") {
+TEST_CASE("filesystem_utf8_decomp", "[unit][filesystem]") {
     // French (should stay decomposed)
     filesystem_test_group(7, "cre\u0300me bru\u0302le\u0301e", "re\u0300m", "ru\u0302le\u0301");
 }

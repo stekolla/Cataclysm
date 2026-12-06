@@ -49,8 +49,7 @@ static const bionic_id bio_digestion("bio_digestion");
 static const trait_id trait_DEBUG_HS("DEBUG_HS");
 static const trait_id trait_DEBUG_STORAGE("DEBUG_STORAGE");
 
-TEST_CASE("recipe_subset", "[integration]") {
-    clear_all_state();
+TEST_CASE("recipe_subset", "[data]") {
     recipe_subset subset;
 
     REQUIRE(subset.size() == 0);
@@ -133,8 +132,7 @@ TEST_CASE("recipe_subset", "[integration]") {
     }
 }
 
-TEST_CASE("available_recipes", "[integration][recipes]") {
-    clear_all_state();
+TEST_CASE("available_recipes", "[data][recipes]") {
     const recipe* r = &recipe_id("magazine_battery_light_mod").obj();
     avatar dummy;
 
@@ -191,10 +189,11 @@ TEST_CASE("available_recipes", "[integration][recipes]") {
 
             AND_WHEN("he searches for the recipe in the book") {
                 THEN("he finds it!") {
-                    CHECK(dummy.get_recipes_from_books(dummy.crafting_inventory()).contains(*r));
+                    CHECK(
+                        dummy.get_recipes_from_books(dummy.get_inv().as_inventory()).contains(*r));
                 }
                 THEN("it's easier in the book") {
-                    CHECK(dummy.get_recipes_from_books(dummy.crafting_inventory())
+                    CHECK(dummy.get_recipes_from_books(dummy.get_inv().as_inventory())
                               .get_custom_difficulty(r)
                           == 2);
                 }
@@ -205,7 +204,7 @@ TEST_CASE("available_recipes", "[integration][recipes]") {
 
                 THEN("he can't brew the recipe anymore") {
                     CHECK_FALSE(
-                        dummy.get_recipes_from_books(dummy.crafting_inventory()).contains(*r));
+                        dummy.get_recipes_from_books(dummy.get_inv().as_inventory()).contains(*r));
                 }
             }
         }
@@ -224,7 +223,8 @@ TEST_CASE("available_recipes", "[integration][recipes]") {
 
             AND_WHEN("he searches for the recipe in the tablet") {
                 THEN("he finds it!") {
-                    CHECK(dummy.get_recipes_from_books(dummy.crafting_inventory()).contains(*r2));
+                    CHECK(
+                        dummy.get_recipes_from_books(dummy.get_inv().as_inventory()).contains(*r2));
                 }
                 THEN("he still hasn't the recipe memorized") {
                     CHECK_FALSE(dummy.knows_recipe(r2));
@@ -235,7 +235,7 @@ TEST_CASE("available_recipes", "[integration][recipes]") {
 
                 THEN("he can't make the recipe anymore") {
                     CHECK_FALSE(
-                        dummy.get_recipes_from_books(dummy.crafting_inventory()).contains(*r2));
+                        dummy.get_recipes_from_books(dummy.get_inv().as_inventory()).contains(*r2));
                 }
             }
         }

@@ -3,7 +3,7 @@
 #include "inventory.h"
 #include "item.h"
 
-TEST_CASE("visitable_summation", "[integration]") {
+TEST_CASE("visitable_summation", "[data]") {
     inventory test_inv;
 
     detached_ptr<item> bottle_of_water = item::spawn("bottle_plastic", calendar::turn);

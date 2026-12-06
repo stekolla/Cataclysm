@@ -41,6 +41,6 @@ TEST_CASE("time_duration_to_string_eternal_season", "[unit][calendar]") {
     CHECK(to_string(3650_days) == "521 weeks and 3 days");
 }
 
-TEST_CASE("time_point_to_string", "[integration][calendar]") {
+TEST_CASE("time_point_to_string", "[data][calendar]") {
     CHECK(to_string(calendar::turn_zero) == "Year 1, Spring, day 1 12:00:00AM");
 }

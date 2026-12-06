@@ -20,12 +20,12 @@
 #include <memory>
 #include <string>
 
-TEST_CASE("stats_tracker_count_events", "[integration][stats]") {
+TEST_CASE("stats_tracker_count_events", "[data][stats]") {
     stats_tracker s;
     event_bus b;
     b.subscribe(&s);
 
-    const character_id u_id = get_avatar().getID();
+    const auto u_id = character_id(1);
     const mtype_id mon1("mon_zombie");
     const mtype_id mon2("mon_zombie_brute");
     const cata::event kill1 = cata::event::make<event_type::character_kills_monster>(u_id, mon1);
@@ -45,12 +45,12 @@ TEST_CASE("stats_tracker_count_events", "[integration][stats]") {
     CHECK(s.get_events(event_type::character_kills_monster).count(char_is_player) == 2);
 }
 
-TEST_CASE("stats_tracker_total_events", "[integration][stats]") {
+TEST_CASE("stats_tracker_total_events", "[data][stats]") {
     stats_tracker s;
     event_bus b;
     b.subscribe(&s);
 
-    const character_id u_id = get_avatar().getID();
+    const auto u_id = character_id(1);
     character_id other_id = u_id;
     ++other_id;
     const cata::event::data_type damage_to_any{};
@@ -73,7 +73,7 @@ TEST_CASE("stats_tracker_total_events", "[integration][stats]") {
     CHECK(s.get_events(event_type::character_takes_damage).total("damage", damage_to_any) == 35);
 }
 
-TEST_CASE("stats_tracker_minimum_events", "[integration][stats]") {
+TEST_CASE("stats_tracker_minimum_events", "[data][stats]") {
     stats_tracker s;
     event_bus b;
     b.subscribe(&s);
@@ -100,7 +100,7 @@ TEST_CASE("stats_tracker_minimum_events", "[integration][stats]") {
     CHECK(s.get_events(am).minimum("z") == -5);
 }
 
-TEST_CASE("stats_tracker_maximum_events", "[integration][stats]") {
+TEST_CASE("stats_tracker_maximum_events", "[data][stats]") {
     stats_tracker s;
     event_bus b;
     b.subscribe(&s);
@@ -127,7 +127,7 @@ TEST_CASE("stats_tracker_maximum_events", "[integration][stats]") {
     CHECK(s.get_events(am).maximum("z") == 5);
 }
 
-TEST_CASE("stats_tracker_with_event_statistics", "[integration][stats]") {
+TEST_CASE("stats_tracker_with_event_statistics", "[data][stats]") {
     stats_tracker s;
     event_bus b;
     b.subscribe(&s);
@@ -229,7 +229,7 @@ TEST_CASE("stats_tracker_with_event_statistics", "[integration][stats]") {
     }
 
     SECTION("kills") {
-        const character_id u_id = get_avatar().getID();
+        const auto u_id = character_id(1);
         character_id other_id = u_id;
         ++other_id;
         const mtype_id mon_zombie("mon_zombie");
@@ -264,7 +264,7 @@ TEST_CASE("stats_tracker_with_event_statistics", "[integration][stats]") {
     }
 
     SECTION("damage") {
-        const character_id u_id = get_avatar().getID();
+        const auto u_id = character_id(1);
         const cata::event avatar_2_damage =
             cata::event::make<event_type::character_takes_damage>(u_id, 2);
         const string_id<score> damage_taken("score_damage_taken");
@@ -281,7 +281,7 @@ struct watch_stat: stat_watcher {
     cata_variant value;
 };
 
-TEST_CASE("stats_tracker_watchers", "[integration][stats]") {
+TEST_CASE("stats_tracker_watchers", "[data][stats]") {
     stats_tracker s;
     event_bus b;
     b.subscribe(&s);
@@ -399,7 +399,7 @@ TEST_CASE("stats_tracker_watchers", "[integration][stats]") {
     }
 
     SECTION("kills") {
-        const character_id u_id = get_avatar().getID();
+        const auto u_id = character_id(1);
         character_id other_id = u_id;
         ++other_id;
         const mtype_id mon_zombie("mon_zombie");
@@ -432,7 +432,7 @@ TEST_CASE("stats_tracker_watchers", "[integration][stats]") {
     }
 
     SECTION("damage") {
-        const character_id u_id = get_avatar().getID();
+        const auto u_id = character_id(1);
         const cata::event avatar_2_damage =
             cata::event::make<event_type::character_takes_damage>(u_id, 2);
         const string_id<event_statistic> damage_taken("avatar_damage_taken");

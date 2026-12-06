@@ -25,7 +25,7 @@ static const enchantment_value_id enchantment_value_INTELLIGENCE("INTELLIGENCE")
 static const enchantment_value_id enchantment_value_PERCEPTION("PERCEPTION");
 static const enchantment_value_id enchantment_value_STRENGTH("STRENGTH");
 
-TEST_CASE("Adrenaline decays into adrenaline comedown", "[integration]") {
+TEST_CASE("Adrenaline decays into adrenaline comedown", "[data]") {
     REQUIRE(effect_adrenaline.is_valid());
     REQUIRE(effect_adrenaline->get_effects_on_remove().size() == 1);
     avatar dummy;
@@ -39,7 +39,7 @@ TEST_CASE("Adrenaline decays into adrenaline comedown", "[integration]") {
     CHECK(to_turns<int>(e.get_duration()) == to_turns<int>(on_remove.duration));
 }
 
-TEST_CASE("Removed adrenaline still triggers adrenaline comedown", "[integration]") {
+TEST_CASE("Removed adrenaline still triggers adrenaline comedown", "[data]") {
     REQUIRE(effect_adrenaline.is_valid());
     REQUIRE(effect_adrenaline->get_effects_on_remove().size() == 1);
     avatar dummy;
@@ -54,8 +54,7 @@ TEST_CASE("Removed adrenaline still triggers adrenaline comedown", "[integration
     CHECK(to_turns<int>(e.get_duration()) == to_turns<int>(on_remove.duration));
 }
 
-TEST_CASE(
-    "Effect body part switching and inheritance on decay works as expected", "[integration]") {
+TEST_CASE("Effect body part switching and inheritance on decay works as expected", "[data]") {
     REQUIRE(effect_test_juggling_l1.is_valid());
     avatar dummy;
     dummy.add_effect(effect_test_juggling_l1, 0_seconds, body_part_hand_l);

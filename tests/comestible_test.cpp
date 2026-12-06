@@ -1,3 +1,4 @@
+#include "avatar.h"
 #include "catch/catch.hpp"
 #include "character.h"
 #include "item.h"
@@ -7,7 +8,6 @@
 #include "recipe.h"
 #include "recipe_dictionary.h"
 #include "requirements.h"
-#include "state_helpers.h"
 #include "stomach.h"
 #include "string_formatter.h"
 #include "string_id.h"
@@ -95,8 +95,7 @@ static auto food_or_food_container(item& it) -> item& {
     return it.is_food_container() ? it.contents.front() : it;
 }
 
-TEST_CASE("recipe_permutations", "[integration][recipe]") {
-    clear_all_state();
+TEST_CASE("recipe_permutations", "[data][recipe]") {
     // Are these tests failing? Here's how to fix that:
     // If the average is over the upper bound, you need to increase the calories for the item
     // that is causing the test to fail (or decrease the total calories of the ingredients)
@@ -172,14 +171,13 @@ TEST_CASE("recipe_permutations", "[integration][recipe]") {
     }
 }
 
-TEST_CASE("cooked_veggies_get_correct_calorie_prediction", "[integration][recipe]") {
-    clear_all_state();
+TEST_CASE("cooked_veggies_get_correct_calorie_prediction", "[data][recipe]") {
     // This test verifies that predicted calorie ranges properly take into
     // account the "RAW"/"COOKED" flags.
     const item& veggy_wild_cooked = *item::spawn_temporary("veggy_wild_cooked");
     const recipe_id veggy_wild_cooked_recipe("veggy_wild_cooked");
 
-    auto& u = get_player_character();
+    auto u = avatar{};
 
     nutrients default_nutrition = u.compute_effective_nutrients(veggy_wild_cooked);
     std::pair<nutrients, nutrients> predicted_nutrition =

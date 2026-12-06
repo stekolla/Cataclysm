@@ -1,5 +1,7 @@
 #include "../src/map/map.h"
 #include "avatar.h"
+#include "calendar.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "flag.h"
 #include "item.h"
@@ -40,13 +42,19 @@ auto escape_newlines(const std::string& input) -> std::string {
 }
 
 void test_info_equals(
-    const item& i, const iteminfo_query& q, const std::string& reference,
+    avatar& viewer, const item& i, const iteminfo_query& q, const std::string& reference,
     temperature_flag temperature = temperature_flag::TEMP_NORMAL) {
-    get_avatar().clear_mutations();
-    std::string info = i.info_string(q, 1, temperature);
+    std::string info = i.info_string(viewer, q, 1, temperature);
     CAPTURE(escape_newlines(info));
     CAPTURE(escape_newlines(reference));
     CHECK(info == reference);
+}
+
+void test_info_equals(
+    const item& i, const iteminfo_query& q, const std::string& reference,
+    temperature_flag temperature = temperature_flag::TEMP_NORMAL) {
+    auto viewer = avatar{};
+    test_info_equals(viewer, i, q, reference, temperature);
 }
 
 void test_info_equals(
@@ -57,8 +65,8 @@ void test_info_equals(
 }
 
 void test_info_contains(const item& i, const iteminfo_query& q, const std::string& reference) {
-    get_avatar().clear_mutations();
-    std::string info = i.info_string(q, 1);
+    auto viewer = avatar{};
+    std::string info = i.info_string(viewer, q);
     using Catch::Matchers::Contains;
     REQUIRE_THAT(info, Contains(reference));
 }
@@ -82,8 +90,7 @@ auto q_vec(const std::vector<iteminfo_parts>& part_flags) -> iteminfo_query {
 
 } // namespace
 
-TEST_CASE("item description and physical attributes", "[integration][item][iteminfo][primary]") {
-    clear_all_state();
+TEST_CASE("item description and physical attributes", "[data][item][iteminfo][primary]") {
     iteminfo_query q = q_vec(
         {iteminfo_parts::BASE_CATEGORY, iteminfo_parts::BASE_MATERIAL, iteminfo_parts::BASE_VOLUME,
          iteminfo_parts::BASE_WEIGHT, iteminfo_parts::DESCRIPTION});
@@ -102,14 +109,16 @@ TEST_CASE("item description and physical attributes", "[integration][item][itemi
 
 TEST_CASE("item owner, price, and barter value", "[integration][item][iteminfo][price]") {
     clear_all_state();
+    auto& viewer = get_avatar();
+    viewer.clear_mutations();
     iteminfo_query q = q_vec(
         std::vector<iteminfo_parts>({iteminfo_parts::BASE_PRICE, iteminfo_parts::BASE_BARTER}));
 
     SECTION("owner and price") {
         detached_ptr<item> my_rock = item::spawn("test_rock");
-        my_rock->set_owner(get_avatar());
+        my_rock->set_owner(viewer);
         test_info_equals(
-            *my_rock, q,
+            viewer, *my_rock, q,
             "Owner: Your Followers\n"
             "--\n"
             "Price: $<color_c_yellow>0.00</color>");
@@ -117,9 +126,9 @@ TEST_CASE("item owner, price, and barter value", "[integration][item][iteminfo][
 
     SECTION("owner, price and barter value") {
         detached_ptr<item> my_pipe = item::spawn("test_pipe");
-        my_pipe->set_owner(get_avatar());
+        my_pipe->set_owner(viewer);
         test_info_equals(
-            *my_pipe, q,
+            viewer, *my_pipe, q,
             "Owner: Your Followers\n"
             "--\n"
             "Price: $<color_c_yellow>75.00</color>  Barter value: $<color_c_yellow>3.00</color>\n");
@@ -127,14 +136,13 @@ TEST_CASE("item owner, price, and barter value", "[integration][item][iteminfo][
 
     SECTION("zero price item with no owner") {
         test_info_equals(
-            "test_rock", q,
+            viewer, *item::spawn_temporary("test_rock"), q,
             "--\n"
             "Price: $<color_c_yellow>0.00</color>");
     }
 }
 
-TEST_CASE("item rigidity", "[integration][item][iteminfo][rigidity]") {
-    clear_all_state();
+TEST_CASE("item rigidity", "[data][item][iteminfo][rigidity]") {
     iteminfo_query q = q_vec({iteminfo_parts::BASE_RIGIDITY, iteminfo_parts::ARMOR_ENCUMBRANCE});
 
     SECTION("non-rigid items indicate their flexible volume/encumbrance") {
@@ -169,8 +177,7 @@ TEST_CASE("item rigidity", "[integration][item][iteminfo][rigidity]") {
     }
 }
 
-TEST_CASE("throwing ratings and costs", "[integration][item][iteminfo][throwing]") {
-    clear_all_state();
+TEST_CASE("throwing ratings and costs", "[data][item][iteminfo][throwing]") {
     const auto q = q_vec({iteminfo_parts::BASE_THROW});
 
     test_info_equals(
@@ -183,17 +190,17 @@ TEST_CASE("throwing ratings and costs", "[integration][item][iteminfo][throwing]
         "Stamina cost: <color_c_yellow>91</color>\n");
 }
 
-TEST_CASE("weapon attack ratings and moves", "[integration][item][iteminfo][weapon]") {
-    clear_all_state();
+TEST_CASE("weapon attack ratings and moves", "[data][item][iteminfo][weapon]") {
+    auto viewer = avatar{};
     // new DPS calculations depend on the avatar's stats, so make sure they're consistent
-    REQUIRE(get_avatar().get_str() == 8);
-    REQUIRE(get_avatar().get_dex() == 8);
+    REQUIRE(viewer.get_str() == 8);
+    REQUIRE(viewer.get_dex() == 8);
     iteminfo_query q = q_vec(
         {iteminfo_parts::BASE_DAMAGE, iteminfo_parts::BASE_TOHIT, iteminfo_parts::BASE_MOVES});
 
     SECTION("bash damage") {
         test_info_equals(
-            "test_rock", q,
+            viewer, *item::spawn_temporary("test_rock"), q,
             "--\n"
             "<color_c_white>Melee damage</color>: Bash: <color_c_yellow>7</color>"
             "  To-hit bonus: <color_c_yellow>-2</color>\n"
@@ -207,7 +214,7 @@ TEST_CASE("weapon attack ratings and moves", "[integration][item][iteminfo][weap
 
     SECTION("bash and cut damage") {
         test_info_equals(
-            "test_halligan", q,
+            viewer, *item::spawn_temporary("test_halligan"), q,
             "--\n"
             "<color_c_white>Melee damage</color>: Bash: <color_c_yellow>20</color>"
             "  Cut: <color_c_yellow>5</color>"
@@ -222,7 +229,7 @@ TEST_CASE("weapon attack ratings and moves", "[integration][item][iteminfo][weap
 
     SECTION("bash and pierce damage") {
         test_info_equals(
-            "pointy_stick", q,
+            viewer, *item::spawn_temporary("pointy_stick"), q,
             "--\n"
             "<color_c_white>Melee damage</color>: Bash: <color_c_yellow>5</color>"
             "  Pierce: <color_c_yellow>11</color>"
@@ -237,7 +244,7 @@ TEST_CASE("weapon attack ratings and moves", "[integration][item][iteminfo][weap
 
     SECTION("melee and ranged damaged") {
         test_info_equals(
-            "arrow_wood", q,
+            viewer, *item::spawn_temporary("arrow_wood"), q,
             "--\n"
             "<color_c_white>Melee damage</color>: Bash: <color_c_yellow>2</color>"
             "  Cut: <color_c_yellow>1</color>"
@@ -253,8 +260,7 @@ TEST_CASE("weapon attack ratings and moves", "[integration][item][iteminfo][weap
     SECTION("no damage") { test_info_equals("test_rag", q, ""); }
 }
 
-TEST_CASE("techniques when wielded", "[integration][item][iteminfo][weapon]") {
-    clear_all_state();
+TEST_CASE("techniques when wielded", "[data][item][iteminfo][weapon]") {
     iteminfo_query q = q_vec({iteminfo_parts::DESCRIPTION_TECHNIQUES});
 
     test_info_equals(
@@ -282,7 +288,7 @@ TEST_CASE("item inspection uses the supplied viewer for clothing fit", "[data][i
     CHECK(shirt->info_string(huge, query).find("abnormally large") != std::string::npos);
 }
 
-TEST_CASE("armor coverage and protection values", "[integration][item][iteminfo][armor]") {
+TEST_CASE("armor coverage and protection values", "[data][item][iteminfo][armor]") {
     SECTION("shows coverage, encumbrance, and protection for armor with coverage") {
 
         item& longshirt = *item::spawn_temporary("test_longshirt");
@@ -714,8 +720,7 @@ Warmth: <color_c_yellow>5</color>
     }
 }
 
-TEST_CASE("ranged weapon attributes", "[integration][item][iteminfo][weapon][ranged][gun]") {
-    clear_all_state();
+TEST_CASE("ranged weapon attributes", "[data][item][iteminfo][weapon][ranged][gun]") {
     SECTION("skill used") {
         iteminfo_query q = q_vec({iteminfo_parts::GUN_USEDSKILL});
         test_info_equals(
@@ -793,8 +798,7 @@ TEST_CASE("ranged weapon attributes", "[integration][item][iteminfo][weapon][ran
     }
 }
 
-TEST_CASE("ammunition", "[integration][item][iteminfo][ammo]") {
-    clear_all_state();
+TEST_CASE("ammunition", "[data][item][iteminfo][ammo]") {
     iteminfo_query q = q_vec(
         {iteminfo_parts::AMMO_REMAINING_OR_TYPES, iteminfo_parts::AMMO_DAMAGE_VALUE,
          iteminfo_parts::AMMO_DAMAGE_PROPORTIONAL, iteminfo_parts::AMMO_DAMAGE_AP,
@@ -822,8 +826,7 @@ TEST_CASE("magazine inspection capacity and reload order", "[data][item][iteminf
            "Reload time: <color_c_yellow>100</color> moves per round\n");
 }
 
-TEST_CASE("nutrients in food", "[integration][item][iteminfo][food]") {
-    clear_all_state();
+TEST_CASE("nutrients in food", "[data][item][iteminfo][food]") {
     iteminfo_query q = q_vec({iteminfo_parts::FOOD_NUTRITION, iteminfo_parts::FOOD_QUENCH});
 
     SECTION("nutrient values of regular item") {
@@ -844,8 +847,7 @@ TEST_CASE("nutrients in food", "[integration][item][iteminfo][food]") {
     }
 }
 
-TEST_CASE("healthy modifier in food", "[integration][item][iteminfo][food]") {
-    clear_all_state();
+TEST_CASE("healthy modifier in food", "[data][item][iteminfo][food]") {
     iteminfo_query q = q_vec({iteminfo_parts::FOOD_HEALTHY});
 
     SECTION("shows nonzero healthy value") {
@@ -859,13 +861,15 @@ TEST_CASE("healthy modifier in food", "[integration][item][iteminfo][food]") {
     }
 }
 
-TEST_CASE("food freshness and lifetime", "[integration][item][iteminfo][food]") {
-    clear_all_state();
+TEST_CASE("food freshness and lifetime", "[data][item][iteminfo][food]") {
+    const auto original_length = to_days<int>(calendar::season_length());
+    const auto restore_season = on_out_of_scope([&] {
+        calendar::set_season_length(original_length);
+    });
+    calendar::set_season_length(30);
     iteminfo_query q = q_vec({iteminfo_parts::FOOD_ROT, iteminfo_parts::FOOD_ROT_STORAGE});
 
-    // Ensure test character has no skill estimating spoilage
-    get_avatar().clear_skills();
-    REQUIRE_FALSE(get_avatar().can_estimate_rot());
+    REQUIRE_FALSE(avatar{}.can_estimate_rot());
 
     SECTION("food is fresh") {
         test_info_equals(
@@ -938,8 +942,10 @@ TEST_CASE(
     "food spoilage estimate uses current temperature", "[integration][item][iteminfo][food]") {
     clear_all_state();
     iteminfo_query q = q_vec({iteminfo_parts::FOOD_ROT});
-    get_avatar().set_skill_level(skill_id("cooking"), 3);
-    REQUIRE(get_avatar().can_estimate_rot());
+    auto& viewer = get_avatar();
+    viewer.clear_mutations();
+    viewer.set_skill_level(skill_id("cooking"), 3);
+    REQUIRE(viewer.can_estimate_rot());
 
     const auto expected = [](const std::string& time_left) {
         return "--\n"
@@ -956,17 +962,18 @@ TEST_CASE(
 
     SECTION("room temperature keeps the nominal estimate") {
         set_temperature(18_c);
-        test_info_equals("milk", q, expected("about 1 day"));
+        test_info_equals(viewer, *item::spawn_temporary("milk"), q, expected("about 1 day"));
     }
 
     SECTION("half the rot speed doubles the estimate") {
         set_temperature(9_c);
-        test_info_equals("milk", q, expected("about 2 days"));
+        test_info_equals(viewer, *item::spawn_temporary("milk"), q, expected("about 2 days"));
     }
 
     SECTION("unplaced food uses the storage temperature passed to info") {
         set_temperature(18_c);
-        test_info_equals("milk", q, expected("less than 5 days"), temperature_flag::TEMP_FRIDGE);
+        test_info_equals(viewer, *item::spawn_temporary("milk"), q, expected("less than 5 days"),
+                         temperature_flag::TEMP_FRIDGE);
     }
 
     SECTION("food on the map uses the storage of its tile") {
@@ -978,7 +985,7 @@ TEST_CASE(
             item::in_container(itype_id("can_medium_unsealed"), item::spawn(itype_id("milk"))));
         REQUIRE(get_map().i_at(pos).size() == 1);
         const auto& milk = get_map().i_at(pos).only_item().contents.front();
-        test_info_equals(milk, q, expected("less than 5 days"));
+        test_info_equals(viewer, milk, q, expected("less than 5 days"));
     }
 
     const auto wont_spoil =
@@ -989,7 +996,7 @@ TEST_CASE(
 
     SECTION("frozen food does not spoil") {
         set_temperature(-5_c);
-        test_info_equals("milk", q, wont_spoil);
+        test_info_equals(viewer, *item::spawn_temporary("milk"), q, wont_spoil);
     }
 
     SECTION("food in a preserving container does not spoil") {
@@ -997,12 +1004,11 @@ TEST_CASE(
         const auto carton =
             item::in_container(itype_id("carton_sealed"), item::spawn(itype_id("milk")));
         REQUIRE(carton->contents.front().is_in_preserving_container());
-        test_info_equals(carton->contents.front(), q, wont_spoil);
+        test_info_equals(viewer, carton->contents.front(), q, wont_spoil);
     }
 }
 
-TEST_CASE("item conductivity", "[integration][item][iteminfo][conductivity]") {
-    clear_all_state();
+TEST_CASE("item conductivity", "[data][item][iteminfo][conductivity]") {
     iteminfo_query q = q_vec({iteminfo_parts::DESCRIPTION_CONDUCTIVITY});
 
     SECTION("non-conductive items") {
@@ -1028,8 +1034,7 @@ TEST_CASE("item conductivity", "[integration][item][iteminfo][conductivity]") {
     }
 }
 
-TEST_CASE("list of item qualities", "[integration][item][iteminfo][quality]") {
-    clear_all_state();
+TEST_CASE("list of item qualities", "[data][item][iteminfo][quality]") {
     iteminfo_query q = q_vec({iteminfo_parts::QUALITIES});
 
     SECTION("Halligan bar") {
@@ -1062,8 +1067,7 @@ TEST_CASE("list of item qualities", "[integration][item][iteminfo][quality]") {
     }
 }
 
-TEST_CASE("repairable and with what tools", "[integration][item][iteminfo][repair]") {
-    clear_all_state();
+TEST_CASE("repairable and with what tools", "[data][item][iteminfo][repair]") {
     iteminfo_query q = q_vec({iteminfo_parts::DESCRIPTION_REPAIREDWITH});
 
     test_info_contains(
@@ -1085,8 +1089,7 @@ TEST_CASE("repairable and with what tools", "[integration][item][iteminfo][repai
         *item::spawn("test_socks"), q, "* This item can be <color_c_green>reinforced</color>.\n");
 }
 
-TEST_CASE("disassembly time and yield", "[integration][item][iteminfo][disassembly]") {
-    clear_all_state();
+TEST_CASE("disassembly time and yield", "[data][item][iteminfo][disassembly]") {
     iteminfo_query q = q_vec({iteminfo_parts::DESCRIPTION_COMPONENTS_DISASSEMBLE});
 
     test_info_equals(
@@ -1106,8 +1109,7 @@ TEST_CASE("disassembly time and yield", "[integration][item][iteminfo][disassemb
         " yield</color>: TEST small metal sheet (24).\n");
 }
 
-TEST_CASE("item description flags", "[integration][item][iteminfo]") {
-    clear_all_state();
+TEST_CASE("item description flags", "[data][item][iteminfo]") {
     iteminfo_query q = q_vec({iteminfo_parts::DESCRIPTION_FLAGS});
 
     test_info_equals(
@@ -1148,7 +1150,8 @@ TEST_CASE(
         get_avatar().clear_skills();
 
         THEN("nothing is craftable from it") {
-            test_info_equals(iodine, q, "--\nYou know of nothing you could craft with it.\n");
+            test_info_equals(
+                get_avatar(), iodine, q, "--\nYou know of nothing you could craft with it.\n");
         }
 
         WHEN("they acquire the needed skills") {
@@ -1156,7 +1159,8 @@ TEST_CASE(
             REQUIRE(get_avatar().get_skill_level(purtab->skill_used) == purtab->difficulty);
 
             THEN("still nothing is craftable from it") {
-                test_info_equals(iodine, q, "--\nYou know of nothing you could craft with it.\n");
+                test_info_equals(
+                    get_avatar(), iodine, q, "--\nYou know of nothing you could craft with it.\n");
             }
 
             WHEN("they have no book, but have the recipe memorized") {
@@ -1165,7 +1169,7 @@ TEST_CASE(
 
                 THEN("they can use potassium iodide tablets to craft it") {
                     test_info_equals(
-                        iodine, q,
+                        get_avatar(), iodine, q,
                         "--\n"
                         "You could use it to craft: "
                         "<color_c_dark_gray>water purification tablet</color>\n");
@@ -1177,7 +1181,7 @@ TEST_CASE(
 
                 THEN("they can use potassium iodide tablets to craft it") {
                     test_info_equals(
-                        iodine, q,
+                        get_avatar(), iodine, q,
                         "--\n"
                         "You could use it to craft: "
                         "<color_c_dark_gray>water purification tablet</color>\n");
