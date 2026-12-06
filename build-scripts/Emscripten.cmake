@@ -23,6 +23,8 @@ function(cata_web_package name)
         file(GLOB_RECURSE inputs CONFIGURE_DEPENDS LIST_DIRECTORIES FALSE "${source_dir}/*")
         list(APPEND package_inputs ${inputs})
     endforeach()
+    # Markdown and dotfiles are not runtime content. Match the file packager exclusions.
+    list(FILTER package_inputs EXCLUDE REGEX "(\\.md$|/\\.[^/]+)")
     # A removed file disappears from DEPENDS, so also track the complete input list.
     string(REPLACE ";" "\n" manifest "${package_inputs}")
     set(manifest_file "${CMAKE_BINARY_DIR}/${name}.inputs")
@@ -32,6 +34,7 @@ function(cata_web_package name)
         OUTPUT "${web_dir}/${name}.data" "${web_dir}/${name}.js"
         COMMAND "${CMAKE_COMMAND}" -E time "${Python3_EXECUTABLE}" "${packager}"
             "${name}.data" --preload ${ARGN} "--js-output=${name}.js" --no-node
+            --exclude "*.md" "*/.*"
         DEPENDS "${packager}" "${manifest_file}" ${package_inputs}
         WORKING_DIRECTORY "${web_dir}"
         COMMENT "Packaging ${name}"
@@ -49,9 +52,17 @@ function(cata_configure_web_target target)
     endif()
     set(storage "${CMAKE_SOURCE_DIR}/build-data/web/storage.js")
     if (NOT TARGET cataclysm-assets)
-        cata_web_package(cataclysm-assets
-            "${CMAKE_SOURCE_DIR}/data@/data"
-            "${CMAKE_SOURCE_DIR}/gfx/MSX++UnDeadPeopleEdition@/gfx/MSX++UnDeadPeopleEdition")
+        set(layout "${CMAKE_SOURCE_DIR}/build-data/web/assets.json")
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${layout}")
+        file(READ "${layout}" asset_layout)
+        string(JSON mount_count LENGTH "${asset_layout}" mounts)
+        math(EXPR last_mount "${mount_count} - 1")
+        set(mounts)
+        foreach(index RANGE ${last_mount})
+            string(JSON mount GET "${asset_layout}" mounts ${index})
+            list(APPEND mounts "${CMAKE_SOURCE_DIR}/${mount}")
+        endforeach()
+        cata_web_package(cataclysm-assets ${mounts})
     endif()
     add_dependencies(${target} cataclysm-assets)
     set(test_exit_runtime)

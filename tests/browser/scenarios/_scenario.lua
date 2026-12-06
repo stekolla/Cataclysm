@@ -2,7 +2,7 @@ local harness, options = ...
 local scenario = {}
 local turns = { north = 0, east = 1, south = 2, west = 3 }
 local omt_width = 24
-local located, configured, inspection
+local located, configured, inspection, inspection_context
 
 local function terrain_rotation(id)
   local base, suffix = id:match("^(.*)_(%a+)$")
@@ -55,6 +55,20 @@ end
 
 local function integer(n) return math.type(n) == "integer" end
 
+local function register_points(dimension, positions)
+  local points = {}
+  for name, point in pairs(positions) do
+    points[name] = TripointAbsMs.new(point.x, point.y, point.z)
+  end
+  return function(name)
+    if not name then return positions end
+    local point = assert(points[name], "Unknown inspection point: " .. name)
+    assert(gapi.get_current_dimension_id() == dimension, "Inspection point is in another dimension: " .. name)
+    place(point, name)
+    return { point = name, position = positions[name] }
+  end
+end
+
 function scenario.inspect(location, definitions, default_point)
   assert(not configured, "A scenario may configure inspection points only once")
   local dimension = gapi.get_current_dimension_id()
@@ -86,13 +100,8 @@ function scenario.inspect(location, definitions, default_point)
   configured = true
 
   if next(points) then
-    inspection = function(name)
-      if not name then return positions end
-      local point = assert(points[name], "Unknown inspection point: " .. name)
-      assert(gapi.get_current_dimension_id() == dimension, "Inspection point is in another dimension: " .. name)
-      place(point, name)
-      return { point = name, position = positions[name] }
-    end
+    inspection = register_points(dimension, positions)
+    inspection_context = { dimension = dimension, site = location, points = positions }
   end
 end
 
@@ -105,5 +114,9 @@ return scenario,
     assert(configured or not (options.floor or options.start), "This scenario does not support --floor or --start")
     -- This lives only in the current game's Lua state, never in the save or mapgen.
     _G.__cataclysm_browser_inspection = inspection
-    return { state = state, inspection_points = inspection and inspection() }
+    return { state = state, inspection_points = inspection and inspection(), inspection_context = inspection_context }
+  end,
+  function(context)
+    assert(context.dimension == gapi.get_current_dimension_id(), "Inspection points are in another dimension")
+    _G.__cataclysm_browser_inspection = register_points(context.dimension, context.points)
   end

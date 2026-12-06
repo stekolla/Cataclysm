@@ -8,7 +8,10 @@ const help = `Usage: node render-generated.mjs --input EXPORT.json --output MAP.
 
   --floor Z        Render a specific exported floor (default: z 0 if present, otherwise highest)
   --all-floors     Render one PNG per exported floor into an existing directory
-  --crop X,Y,X,Y   Crop to inclusive absolute map-square bounds
+  --compare FILE   Load Map B and render a difference image
+  --view VIEW      a, b, or difference (default: difference with --compare, otherwise a)
+  --alignment MODE absolute or relative (align B to A's facility origin)
+  --crop X,Y,X,Y   Crop to inclusive map-square bounds (in Map A coordinates when aligned)
   --overlays LIST  Comma-separated overlay names, e.g. segments,doors,walkability
   --tileset ID     Select an alternate game tileset
   --port PORT      Running map editor port (default: 8765)
@@ -26,6 +29,9 @@ async function main() {
     const { values: args } = parseArgs({
         options: {
             input: { type: "string" },
+            compare: { type: "string" },
+            view: { type: "string" },
+            alignment: { type: "string", default: "absolute" },
             output: { type: "string" },
             floor: { type: "string" },
             "all-floors": { type: "boolean" },
@@ -41,15 +47,25 @@ async function main() {
         return;
     }
     if (!args.input || !args.output) throw new Error("Both --input and --output are required.");
+    const view = args.view ?? (args.compare ? "difference" : "a");
+    if (!["a", "b", "difference"].includes(view)) throw new Error("--view must be a, b, or difference.");
+    if (!["absolute", "relative"].includes(args.alignment)) {
+        throw new Error("--alignment must be absolute or relative.");
+    }
+    if (!args.compare && (view !== "a" || args.alignment === "relative")) {
+        throw new Error("A comparison view or relative alignment requires --compare.");
+    }
     if (args["all-floors"] && args.floor !== undefined) throw new Error("Choose --floor or --all-floors, not both.");
     if (args["all-floors"]) {
         if (!(await stat(args.output)).isDirectory()) {
             throw new Error("--all-floors expects an existing output directory.");
         }
     } else if (extname(args.output).toLowerCase() !== ".png") throw new Error("Output must be a .png file.");
-    const input = await stat(args.input);
-    if (!input.isFile()) throw new Error("Input must be a regular export file.");
-    if (input.size > 32 * 1024 * 1024) throw new Error("Export exceeds 32 MiB.");
+    for (const path of [args.input, args.compare].filter(Boolean)) {
+        const file = await stat(path);
+        if (!file.isFile()) throw new Error(`${path}: expected a regular export file.`);
+        if (file.size > 32 * 1024 * 1024) throw new Error(`${path}: export exceeds 32 MiB.`);
+    }
     const selected = args.floor === undefined ? undefined : integers(args.floor, 1, "--floor")[0];
     const crop = args.crop === undefined ? undefined : integers(args.crop, 4, "--crop");
     const overlays = args.overlays ? args.overlays.split(",") : [];
@@ -68,6 +84,22 @@ async function main() {
         });
         const status = await page.locator("#notice").textContent();
         if (!(await page.locator("#floor").isEnabled())) throw new Error(status);
+        if (args.compare) {
+            await page.locator("#compare-file").setInputFiles(args.compare);
+            await page.waitForFunction(previous => {
+                const status = document.querySelector("#notice").textContent;
+                return status && status !== previous && status !== "Reading export…";
+            }, status);
+            if (!(await page.locator("#view-field").isVisible())) {
+                throw new Error(await page.locator("#notice").textContent());
+            }
+            if (args.alignment === "relative") {
+                if (!(await page.locator("#alignment option[value=relative]").isEnabled())) {
+                    throw new Error("Relative alignment requires a facility origin in both exports.");
+                }
+                await page.locator("#alignment").selectOption("relative");
+            }
+        }
         const ready = () => page.waitForFunction(() => !document.querySelector("#download").disabled);
         await ready();
         if (args.tileset !== undefined) {
@@ -78,12 +110,24 @@ async function main() {
         if (warning) console.error(`map-editor: ${warning}`);
         const levels = args["all-floors"]
             ? await page.locator("#floor option").evaluateAll(options => options.map(option => Number(option.value)))
-            : [selected];
+            : [
+                selected ?? await page.locator("#floor option").evaluateAll(options => {
+                    const floors = options.map(option => Number(option.value));
+                    return floors.includes(0) ? 0 : floors[0];
+                }),
+            ];
         for (const floor of levels) {
-            const data = await page.evaluate(options => window.renderGeneratedPNG(options), { floor, crop, overlays });
+            const data = await page.evaluate(options => window.renderGeneratedPNG(options), {
+                floor,
+                crop,
+                overlays,
+                view,
+            });
             const prefix = "data:image/png;base64,";
             if (!data.startsWith(prefix)) throw new Error("Browser did not return PNG data.");
-            const output = args["all-floors"] ? join(args.output, `generated-z${floor}.png`) : args.output;
+            const output = args["all-floors"]
+                ? join(args.output, `generated-${args.compare ? `${view}-` : ""}z${floor}.png`)
+                : args.output;
             await writeFile(output, Buffer.from(data.slice(prefix.length), "base64"), { flag: "wx" });
             console.log(output);
         }

@@ -17,7 +17,9 @@ if (EMSCRIPTEN AND CATA_DEVELOPMENT_BUILD)
     set_property(SOURCE main_menu.cpp handle_action.cpp npctalk.cpp newcharacter.cpp
         APPEND PROPERTY COMPILE_DEFINITIONS CATA_BROWSER_GAMEPLAY)
 else ()
-    list(REMOVE_ITEM CATACLYSM_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/platform/browser_gameplay.cpp)
+    list(REMOVE_ITEM CATACLYSM_SOURCES
+        ${CMAKE_CURRENT_SOURCE_DIR}/platform/browser_gameplay.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/platform/browser_snapshot.cpp)
 endif ()
 
 # Lua binding translation units are template-heavy and primarily run at startup;

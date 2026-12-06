@@ -60,8 +60,9 @@ entities.
 
 ### Inspector export contract
 
-The viewer accepts version `1`, with a `generation` object, inclusive `bounds.min`/`bounds.max`,
-and `floors` records `{z, tiles}`. Coordinates are integer `[x,y,z]` tuples. Tiles contain
+The viewer accepts version `1` maps, including those embedded in an inspector `find` result.
+They contain a `generation` object, inclusive `bounds.min`/`bounds.max`, and `floors` records
+`{z, tiles}`. Coordinates are integer `[x,y,z]` tuples. Tiles contain
 `position`, `terrain`, `furniture` (`f_null` for none), `passable`, and optional
 `door` (`locked`, `closed`, `open`) and `vertical` (array). Floors can be sparse; missing cells
 are not filled in.
@@ -72,10 +73,38 @@ are not filled in.
   records inside the view bounds are drawn; a vehicle is represented at its exported origin.
 - Optional `roads` records `{position, terrain}` locate adjacent road OMT centers in absolute
   **map squares**. Road-like OMT IDs in `segments` can also be highlighted without this section.
+- `coverage.unavailable_segments` and `coverage.generated_segments` use absolute **OMT**
+  coordinates. A requested but unavailable segment is drawn with a dashed border; it is
+  not assumed to be empty. Optional entity coverage labels distinguish observations such as
+  active `monsters` and stored `deferred_spawns`.
 - Optional sections may be absent. Extra fields, including structural summaries, are not
   required. The **Generation** panel shows seed, rotation, origin, and other basic metadata when
   present. The viewer rejects unsupported versions, malformed records, and exports over 32 MiB,
   250,000 records, or 256 floors.
+
+### Compare generated maps
+
+After opening **Map A**, open a second export as **Map B**. Switch between either source and
+**Difference** without resetting the floor, pan, zoom, or inspected square. **Absolute** alignment
+uses world coordinates. **Facility origin** aligns equivalent positions to Map A's coordinate
+system when both exports include an origin, without rotating or mirroring either map.
+The inspector still shows each side's original coordinates and values.
+
+The Difference view draws Map B over Map A and labels changes to terrain, furniture, door states,
+passability, vertical connections, and comparable entity locations. `+` and `−` mark squares
+present only in one footprint, while `?` indicates missing inspection coverage within a footprint.
+Live monsters and deferred spawns remain distinct; a category that only one capture observed
+is not counted as a location change. Select any square to read both records. For counts and
+metadata comparisons, use [`game-inspect compare`](../../docs/en/game-inspect.md#compare-existing-map-captures).
+
+### Inspect mapgen provenance
+
+Open a native map export, then select its `.trace.json` companion with **Trace**. The
+viewer attaches it only to open maps with matching generation metadata. Inspect a tile
+to see its recorded assignments, source definitions, overwrites, and transformations
+alongside its current state. A trace can be incomplete or filtered to one square. Without
+a trace, a reproducible native export shows an `explain` command where possible. Merely
+selecting a square never runs generation. See [Explain a generated square](../../docs/en/game-inspect.md#explain-a-generated-square).
 
 ### Generated screenshots
 
@@ -90,6 +119,9 @@ node utilities/map-editor/frontend/render-generated.mjs \
 node utilities/map-editor/frontend/render-generated.mjs \
   --input showroom.json --output showroom-access.png --floor 0 \
   --overlays segments,roads,vertical,doors,walkability
+node utilities/map-editor/frontend/render-generated.mjs \
+  --input showroom.json --compare gameplay.json --output showroom-difference.png \
+  --alignment relative
 ```
 
 Use the clean per-floor set to review layout and furnishing. Use the overlay view to compare
@@ -101,6 +133,8 @@ overlay names are `monsters`, `items`, `vehicles`, `npcs`, `fields`, `traps`, `d
 `--port PORT` selects a different loopback server port. Images larger than 4096 pixels on an
 axis are scaled to fit; crop if you need source-scale pixels. The command writes only new PNGs
 and does not overwrite existing files.
+With `--compare`, the default view is `difference`; use `--view a` or `--view b` for either source
+on the same extent and floors. Relative crops and floor numbers use Map A coordinates.
 
 ## Edit and review
 

@@ -14,9 +14,20 @@
     <main>
       <section class="workspace" aria-label="Generated map">
         <div class="toolbar">
-          <label>Open export <input id="export-file" type="file" accept=".json,application/json"></label>
+          <label>Map A <input id="export-file" type="file" accept=".json,application/json"></label>
+          <label>Map B <input id="compare-file" type="file" accept=".json,application/json" disabled></label>
+          <label>Trace <input id="trace-file" type="file" accept=".json,application/json" disabled></label>
+          <button id="clear-comparison" hidden>Remove Map B</button>
+        </div>
+        <div class="toolbar">
           <label>Floor <select id="floor" disabled></select></label>
           <label>Tileset <select id="tileset"><option value="">Markers</option></select></label>
+          <label id="view-field" hidden>View
+            <select id="view"><option value="a">Map A</option><option value="b">Map B</option><option value="difference">Difference</option></select>
+          </label>
+          <label id="alignment-field" hidden>Alignment
+            <select id="alignment"><option value="absolute">Absolute</option><option value="relative">Facility origin</option></select>
+          </label>
         </div>
         <div class="toolbar">
           <div class="controls tool-group" role="group" aria-label="Zoom">
@@ -33,6 +44,11 @@
         </div>
       </section>
       <aside class="right" aria-label="Generated map details">
+        <details id="comparison-panel" open hidden>
+          <summary>Comparison</summary>
+          <div id="comparison-status" role="status"></div>
+          <ul id="difference-legend" aria-label="Difference legend" hidden></ul>
+        </details>
         <details open>
           <summary>Cell inspector</summary>
           <div id="inspection" role="status">No cell selected.</div>

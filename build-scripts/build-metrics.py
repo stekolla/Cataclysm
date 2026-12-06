@@ -11,6 +11,9 @@ import sys
 import tempfile
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import artifact_identity
+
 
 def read_log(path):
     return path.read_bytes() if path.exists() else b""
@@ -33,6 +36,14 @@ def new_entries(before, after):
             entries.append(row)
             historical.add(key)
     return entries
+
+
+def rebuilt_outputs(directory, before, after):
+    for row in new_entries(before, after):
+        fields = row.decode(errors="replace").split("\t")
+        if len(fields) == 5:
+            path = Path(fields[3])
+            yield os.path.relpath(path, directory.resolve()) if path.is_absolute() else path.as_posix()
 
 
 def summarize(before, after):
@@ -137,9 +148,26 @@ def build(directory, preset, arguments):
                     return status
                 configured_inputs.write_bytes(preset_inputs)
                 before = read_log(log)
+            selected = artifact_identity.for_preset(preset)
+            root = Path.cwd()
+            try:
+                inputs = artifact_identity.fingerprints(root, selected)
+                previous_files = artifact_identity.file_signatures(directory, selected)
+                git_revision = artifact_identity.revision(root) if selected else None
+            except (OSError, ValueError, KeyError) as error:
+                print(f"Build identity unavailable: {error}", file=sys.stderr)
+                selected = ()
             status = subprocess.call(
                 ["cmake", "--build", "--preset", preset, "--parallel", str(parallel), *arguments], env=environment,
             )
+            if not status and selected:
+                try:
+                    artifact_identity.record_build(
+                        root, directory, preset, inputs, previous_files,
+                        set(rebuilt_outputs(directory, before, read_log(log))), git_revision,
+                    )
+                except (OSError, ValueError, KeyError) as error:
+                    print(f"Build identity unavailable: {error}", file=sys.stderr)
         except KeyboardInterrupt:
             status = 130
         finally:

@@ -6,6 +6,8 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { socketPath } from "./browser-client.mjs";
+import { artifactWarnings, BrowserArtifacts } from "./browser-artifacts.mjs";
+import { browserSnapshots } from "./browser-snapshot-harness.mjs";
 
 const build = "out/build/wasm-tiles/web";
 const entry = "cataclysm-tiles.html";
@@ -27,6 +29,7 @@ let errors = 0;
 let runtime = "starting";
 let message;
 let artifacts;
+const artifactTracker = new BrowserArtifacts();
 let context;
 let page;
 let devtools;
@@ -34,6 +37,13 @@ let url;
 let stopping = false;
 let busy = false;
 let viewport = { width: 1280, height: 720, scale: 1 };
+const developmentSnapshots = browserSnapshots({
+    engine,
+    page: () => page,
+    reload: reloadPlayer,
+    artifacts: () => artifactTracker.refresh(),
+    artifactWarnings,
+});
 
 function log(level, source, text) {
     const entry = { at: new Date().toISOString(), level, source, text: String(text).slice(0, 4000) };
@@ -74,6 +84,7 @@ const web = createServer((req, res) => {
     const stream = createReadStream(join(build, file));
     stream.once("open", () => {
         res.writeHead(200, { "Content-Type": playerFiles.get(file), "Cache-Control": "no-store" });
+        artifactTracker.track(file, stream, res);
         stream.pipe(res);
     });
     stream.on("error", (error) => {
@@ -161,7 +172,9 @@ function snapshot(observed) {
         build,
         storage,
         artifacts,
+        artifactIdentity: artifactTracker.snapshot(),
         profile: profile.split("/").at(-1),
+        ...developmentSnapshots.status(),
         errors,
     };
 }
@@ -219,9 +232,11 @@ function watchdog(ms, operation) {
 async function load(reload = false) {
     const clear = watchdog(timeout + 10_000, reload ? "reload" : "startup");
     try {
+        await artifactTracker.beginLoad();
         if (reload) await page.reload({ waitUntil: "commit" });
         else await page.goto(url, { waitUntil: "commit" });
         await waitForSize(timeout);
+        artifactTracker.finishLoad();
         runtime = "initialized";
     } finally {
         clear();
@@ -230,6 +245,7 @@ async function load(reload = false) {
 
 async function reloadPlayer() {
     await checkArtifacts();
+    developmentSnapshots.clear();
     runtime = "loading";
     try {
         await load(true);
@@ -328,29 +344,59 @@ async function newScenarioWorld(seed, settings) {
     return engine(`new\n${input}`);
 }
 
-async function replaySite({ seed, origin, landing, location, segments, settings }) {
+async function replaySite({ seed, origin, landing, location, segments, settings }, exportMap) {
     const position = (p) => `TripointAbsOmt.new(${p.join(",")})`;
     const expected = segments.map(({ position: p, terrain }) =>
         `{${position(p)}, ${JSON.stringify(terrain)}}`).join(",\n");
     const world = await newScenarioWorld(seed, settings);
-    const state = await engine(`lua
+    const observed = await engine(`lua
 local expected = {${expected}}
-for _, segment in ipairs(expected) do
+local observed = {}
+for i, segment in ipairs(expected) do
   local p, terrain = segment[1], segment[2]
   local actual = overmapbuffer.ter(p):str_id():str()
-  assert(actual == terrain, ("Replay mismatch at OMT [%d,%d,%d]: expected %s, browser generated %s")
-    :format(p.x, p.y, p.z, terrain, actual))
+  observed[tostring(i)] = actual
 end
+return observed`);
+    const mismatches = segments.flatMap(({ position, terrain }, index) =>
+        observed[index + 1] === terrain ? [] : [{ position, expected: terrain, actual: observed[index + 1] }]);
+    const diagnostics = {
+        ...world, location, origin, landing, mismatches,
+        runtime_identity: (await snapshot()).artifactIdentity?.loaded ?? null,
+        verified_segments: segments.length - mismatches.length,
+        mismatching_segments: mismatches.length,
+    };
+    if (mismatches.length) return { ...diagnostics, diagnostics };
+    const state = await engine(`lua
 local target = ${position(landing)}
 gapi.place_player_overmap_at(target)
 local actual = coords.project_to_omt(gapi.get_avatar():abs_pos())
 assert(actual == target, "Could not place the player in the verified replay segment")
 return harness.state()`);
-    return { ...world, location, origin, landing, verified_segments: segments.length, state };
+    const map = exportMap ? await captureMap(`export\n${JSON.stringify({
+        origin, segments: segments.map(({ position }) => position),
+    })}`) : undefined;
+    developmentSnapshots.setScenario(world.world, { scenario: "replay", location });
+    return { ...diagnostics, diagnostics, state, map };
 }
 
-async function runScenario({ name, list, variant, seed, setup, script, points, point, replay, settings }) {
-    if (replay) return replaySite(replay);
+async function captureMap(wire) {
+    const result = await engine(wire);
+    const artifactIdentity = await artifactTracker.refresh();
+    const identity = artifactIdentity.loaded;
+    return {
+        ...result,
+        artifact_identity: artifactIdentity,
+        generation: {
+            ...result.generation,
+            build_identity: identity?.wasm_engine?.artifact_fingerprint ?? null,
+            data_identity: identity?.game_data?.artifact_fingerprint ?? null,
+        },
+    };
+}
+
+async function runScenario({ name, list, variant, seed, setup, script, points, point, replay, settings, exportMap }) {
+    if (replay) return replaySite(replay, exportMap);
     if (points || point) {
         return engine(`lua\nlocal inspect = assert(_G.__cataclysm_browser_inspection, "No inspection points in the active scenario.")
 return inspect(${point ? JSON.stringify(point) : "nil"})`);
@@ -375,7 +421,13 @@ return inspect(${point ? JSON.stringify(point) : "nil"})`);
     const result = await engine(`lua\nlocal hub = (function(...)\n${hub}\nend)(harness)
 local scenario, finish = (function(...)\n${scenario}\nend)(harness, { ${options} })
 return finish((function(...)\n${script}\nend)(hub, harness, ${variant ? JSON.stringify(variant) : "nil"}, scenario))`);
-    return { scenario: name ?? "temporary", ...world, state: null, ...result };
+    const { inspection_context: inspection, ...publicResult } = result;
+    const scenarioId = name ?? "temporary";
+    const contextWarning = developmentSnapshots.setScenario(world.world, {
+        scenario: scenarioId, location: setup.location ?? variant ?? inspection?.site?.terrain_id, inspection,
+    });
+    if (contextWarning) log("warning", "snapshot", contextWarning);
+    return { scenario: scenarioId, ...world, state: null, ...publicResult };
 }
 
 async function dispatch(command, args) {
@@ -384,6 +436,7 @@ async function dispatch(command, args) {
     }
     if (command === "wait") await startup;
     if (command === "status" || command === "wait") {
+        await artifactTracker.refresh();
         const canObserve = runtime === "initialized" || (runtime === "loading" && !busy);
         const observed = canObserve ? await observe() : undefined;
         return snapshot(observed);
@@ -397,9 +450,23 @@ async function dispatch(command, args) {
         await observe();
         requireHealthy();
         switch (command) {
+            case "snapshot":
+                return await developmentSnapshots.dispatch(args);
             case "lua":
-            case "game":
                 return await engine(args.wire);
+            case "game": {
+                if (args.wire.startsWith("export\n")) return await captureMap(args.wire);
+                const state = await engine(args.wire);
+                if (!args.wire.startsWith("state\n") || state.runtime === "title") return state;
+                await artifactTracker.refresh();
+                const context = snapshot();
+                return {
+                    ...state,
+                    artifact_identity: context.artifactIdentity,
+                    scenario: context.scenario ?? null,
+                    snapshot: context.snapshot ?? null,
+                };
+            }
             case "scenario":
                 return await runScenario(args);
             case "press":

@@ -40,6 +40,11 @@ on affected files.
 
 ## Validate
 
+For generated-map diagnosis, [inspect or compare captures](../../../docs/en/game-inspect.md)
+after checking registration and artifact freshness. Use targeted provenance only when you
+need to explain a generated value. Matching seeds do not imply matching native and browser
+maps, and unavailable capture coverage is not an empty result.
+
 Run `python3 scripts/data_query.py validate --path PATH` for syntax, then run the applicable
 game data-load checks and focused tests. Follow [build validation](../build-validation/SKILL.md)
 and [browser testing](../browser-testing/SKILL.md) where the change requires them.

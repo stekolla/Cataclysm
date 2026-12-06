@@ -14,7 +14,9 @@ interactions, and traversal by a particular character.
 | What did the engine put on each floor?                               | `game-inspect generate` and targeted `--include`                                                           |
 | Does the location vary by seed or rotation? Does it occur naturally? | `game-inspect sample`, `find`, or `region`                                                                 |
 | What does this generated layout look like with the tileset?          | [Read-only generated viewer](../../utilities/map-editor/README.md#inspect-a-generated-map)                 |
+| Why do native and browser captures differ?                           | [Compare the captures](#compare-existing-map-captures), then [trace a square](#explain-a-generated-square) |
 | Can the player traverse the layout or perform an interaction?        | [Browser scenario setup and normal gameplay controls](../../build-scripts/README.md#direct-gameplay-setup) |
+| What changed or survived a reload?                                   | [Capture and assert state](browser-state.md); [restore a snapshot](browser-snapshots.md) for another run   |
 
 Use focused automated tests for reusable mechanisms, not for an individual location's
 population or balance. Sampling provides evidence for design decisions, not pass/fail thresholds.
@@ -27,6 +29,12 @@ Pass `--no-build` to reuse the executable in the same `CATA_DOCKER_STORAGE` back
 by default; `bind` uses the host's `out/docker-build`). Wait for another local Docker build to
 finish before building. Each worker uses a fresh private user directory under `out/`, removed
 after the run.
+
+Use [development artifact status](../../build-scripts/README.md#check-development-artifact-freshness)
+to see whether the inspector needs rebuilding. `--no-build` allows intentional reuse and warns
+when the executable is stale or unverified. Native reports include `artifact_identity`, with the
+inspector's build status and a separate fingerprint of the live checkout data read by the worker.
+The native inspector does not read the packaged browser assets.
 
 Commands return JSON. Use `--output FILE` to keep the result and `--help` to see available
 options. Paths for `--output` and `inspect` are relative to your current host directory.
@@ -75,6 +83,70 @@ not verified outdoor paths. Vertical features do not join the per-floor componen
 presence does not guarantee a usable destination. No movement, hacking, bashing, climbing,
 or access-control simulation is performed.
 
+## Compare existing map captures
+
+```sh
+./game-inspect compare out/before.json out/after.json
+./game-inspect compare out/native.json out/browser.json \
+  --alignment relative --mode structure --full --output out/diff.json
+```
+
+`compare` is offline: use full version 1 map exports or `find` results with an embedded map.
+Absolute world coordinates are the default and are best for matching replay or gameplay captures.
+Relative alignment requires `generation.origin` in both inputs and subtracts each facility's
+origin, including its floor. Coordinates in the report follow the chosen alignment: squares use
+map-square units; footprint segments use overmap-tile (OMT) units. Neither mode rotates or mirrors
+either map.
+
+- `structure` (default) compares terrain, furniture, passability, doors, vertical features, road
+  records, and walkable, blocked, or door-dependent crossings between adjacent segments.
+- `population` compares items, NPCs, live monsters, stored deferred spawns, vehicles, fields,
+  and traps where both captures recorded that category and the underlying square. Counts describe
+  that common coverage, not the total population of either world.
+- `exact` combines both and compares mutually captured fields, including shared generation and
+  artifact metadata. `map_equal_on_compared_fields` separates local map and footprint equality
+  from metadata equality. This is not an equality test for the whole simulation or for unsupported
+  fields. Origin differences are still reported but do not count against relative equality.
+
+Check `footprint` separately from local changes. An unavailable segment belongs to the requested
+footprint; a square missing there is not a removed tile. Check `coverage` and `not_comparable` before
+treating a zero count or equal comparison as evidence. In particular, an older native export's empty
+`monsters` array does not establish that a live capture should have no monsters. The summary gives
+counts and up to eight examples per difference type; `--full` includes every difference. See the
+[generated-map viewer](../../utilities/map-editor/README.md#compare-generated-maps) for visual review.
+
+## Explain a generated square
+
+```sh
+./game-inspect explain robotics_manufacturing_plant --no-build \
+  --seed 12345 --rotation 90 --at=-6,12,0
+./game-inspect export robotics_manufacturing_plant --no-build \
+  --seed 12345 --rotation 90 --trace terrain,furniture,loot,encounters \
+  --trace-at=-6,12,0 --output out/plant.json
+```
+
+`--at` and `--trace-at` are `(x,y,z)` map-square offsets from the facility's overmap
+origin **after rotation**; they are not offsets from the minimum export bounds, and may
+be negative. The map and trace record absolute map squares. `explain` returns the final
+square with the recorded operations as JSON; `--include` selects from `terrain`,
+`furniture`, `loot`, and `encounters` (default: `terrain,furniture`). `export --trace`
+writes a separate companion, `out/plant.trace.json` in this example, without changing the
+map export. Omit `--trace-at` to collect events across the facility.
+
+Trace records are observations of synchronous native generation, not a complete write log.
+They can include actual assignments, palette IDs and symbols, nested definitions, source
+paths and byte offsets, and transformations. Loot events record placements and charges
+at the time of insertion; encounter events are stored spawn records, not active monsters.
+Group IDs identify actual group calls when observed, not guesses from output IDs.
+Subgroup selection, vehicle loot, writes bypassing constructor setters (including uniform
+maps and some postprocessing), and deferred work are not fully attributed. The final
+export is authoritative if it differs from the last trace operation. At most 20,000
+events are retained; `dropped` counts events discarded at the cap. Tracing one square
+limits collection to its segment before filtering to the final rotated square.
+
+Open the map export and its companion in the [map viewer](../../utilities/map-editor/README.md#inspect-mapgen-provenance)
+to follow recorded operations without regenerating the map.
+
 ## Sample across seeds and rotations
 
 ```sh
@@ -101,8 +173,10 @@ the shortlist and omits the larger rotation breakdown.
 The full report groups distributions by rotation. It reports min, max, mean, number present,
 and presence as a fraction of samples. Absent IDs contribute zero counts. Item quantities
 and charges are separate; deferred spawn counts are not mixed with actual monsters. Group
-distributions are available only when the engine export includes group provenance; the
-inspector does not infer a loot or spawn group from the generated item or monster ID.
+distributions are available with `--trace-groups`. These describe the recorded generation
+placements, not necessarily the final surviving population. Attribution remains partial;
+check `trace_dropped` for a sample that reached the trace cap. The inspector does not
+infer a loot or spawn group from the generated item or monster ID.
 Min/max seed values and per-sample disconnected regions let you reproduce an interesting
 result with `generate --seed SEED --rotation DEGREES`.
 
@@ -153,11 +227,13 @@ visits the first exported ground segment. The JSON result includes the origin, l
 segment, verified segment count,
 and player state.
 
-If the browser generates different terrain at any checked coordinate, replay reports the
-first mismatch and leaves the player at the new world's spawn. It neither forces placement
+If the browser generates different terrain at any checked coordinate, replay reports
+expected and actual IDs and the mismatch counts, exits nonzero, and leaves the player at
+the new world's spawn. It neither forces placement
 nor searches for an alternative. A match verifies the exported overmap footprint and
 orientation where encoded in the terrain IDs, not local tiles, loot, or encounters.
 Forced exports and reports without an embedded full map cannot be replayed.
+Use `--export out/replayed.json` to capture the verified footprint after a successful replay.
 
 ## Worked example: robotics manufacturing plant
 
@@ -181,6 +257,22 @@ Seed `12345` produced a forced east-facing plant with six ground and six roof se
 Repeating that export with the same inputs produced identical JSON in the Linux inspector.
 Natural search found a west-facing plant in overmap `[0,0]`. Forced and natural records
 describe different sites; do not use the forced coordinates for browser navigation.
+
+For a layout discrepancy, capture an east-facing browser instance and align both exports
+to the facility origin:
+
+```sh
+./dev-status
+./browser start
+./browser scenario robotics-location --seed 12345 --location robotics_manufacturing_plant \
+  --rotation east
+./browser game export --site --output out/plant-browser.json
+./game-inspect compare out/plant.json out/plant-browser.json --alignment relative
+```
+
+Check the footprint and coverage first. For an unexpected square on the native side, pass its
+facility-relative map-square coordinates to [the explain command](#explain-a-generated-square).
+That trace explains the native capture, not what generated the browser instance.
 
 Start the [local map editor](../../utilities/map-editor/README.md#start-and-browse), then render
 both exported floors:
@@ -212,3 +304,27 @@ teleporting to the destination.
 
 `!` toggles safe mode if nearby monsters prevent movement. In the checked session,
 two normal steps west reached the named entrance from the road.
+
+### Capture the map currently being played
+
+From the browser gameplay screen:
+
+```sh
+./browser game export --output out/current-tile.json
+./browser game export --site --output out/current-site.json
+./browser game export --radius 1 --output out/current-area.json
+./browser game export --footprint out/plant-natural.json --output out/browser-plant.json
+./game-inspect inspect out/current-site.json
+```
+
+The default captures the player's overmap tile. `--site` uses the recorded special footprint
+when it can be identified and otherwise captures the current tile. `--radius` selects a square
+on the player's floor, from zero to three overmap tiles in each direction. `--footprint` uses
+the absolute coordinates from a `find --inspect --full` report without teleporting or requiring
+the terrain IDs to match.
+
+Live export reads resident or previously saved submaps. It does not generate missing map
+segments, advance turns, or activate spawns. Check `coverage.unavailable_segments` before
+drawing conclusions from an absent tile. Live monsters and stored deferred spawn records are
+different observations; neither is a substitute for the other. Build and data identity can be
+unknown if the loaded artifacts do not have a verified identity.

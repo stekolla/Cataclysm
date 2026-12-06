@@ -98,3 +98,21 @@ test("replay rejects unusable reports before starting a new world", () => {
         assert.throws(() => parseReplay(JSON.stringify(report)));
     }
 });
+
+test("browser map export accepts one bounded selection and requires an output", () => {
+    assert.deepEqual(parse("game", ["export", "--output", "current.json"]), { wire: "export\n{}" });
+    assert.deepEqual(parse("game", ["export", "--radius", "3", "--output", "nearby.json"]), {
+        wire: 'export\n{"radius":3}',
+    });
+    assert.deepEqual(parse("game", ["export", "--output", "map.json", "--footprint", "find report.json"]), {
+        footprintFile: "find report.json",
+    });
+    for (const args of [
+        ["--site"],
+        ["--site", "--radius", "0", "--output", "map.json"],
+        ["--radius", "4", "--output", "map.json"],
+        ["--output", "map.json", "--output", "other.json"],
+    ]) {
+        assert.throws(() => parse("game", ["export", ...args]));
+    }
+});

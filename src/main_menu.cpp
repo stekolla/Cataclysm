@@ -522,7 +522,8 @@ bool main_menu::opening_screen() {
         ui_manager::redraw();
 #if defined(CATA_BROWSER_GAMEPLAY)
         const auto harness = browser_gameplay::enabled();
-        if (harness && browser_gameplay::title([](const std::string& input) {
+        const auto harness_title =
+            harness ? browser_gameplay::title([](const std::string& input) {
                 std::string seed = input;
                 std::optional<int> city_size;
                 std::optional<int> city_spacing;
@@ -567,8 +568,10 @@ bool main_menu::opening_screen() {
                 json.end_object();
                 json.end_object();
                 return output.str();
-            })) {
-            start_new = true;
+            })
+                    : browser_gameplay::title_result::idle;
+        if (harness_title != browser_gameplay::title_result::idle) {
+            start_new = harness_title == browser_gameplay::title_result::created;
             break;
         }
         std::string action = harness ? ctxt.handle_input(100) : ctxt.handle_input();

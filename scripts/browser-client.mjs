@@ -3,6 +3,9 @@ import { link, mkdir, open, rename, unlink } from "node:fs/promises";
 import { request } from "node:http";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { artifactStatusLines, artifactWarnings } from "./browser-artifacts.mjs";
+import { parseSnapshot } from "./browser-snapshot.mjs";
+import { captureState, parseAssertion, parseState, runAssertion, StateUsageError, writeCapture } from "./browser-state.mjs";
 
 export const socketPath = "/tmp/cataclysm-browser.sock";
 
@@ -38,14 +41,30 @@ function game(args) {
     const rest = args.length - 1;
     let code;
     switch (command) {
+        case "export": {
+            const outputAt = args.indexOf("--output");
+            const output = args[outputAt + 1];
+            if (outputAt < 1 || !output || output.startsWith("--")) {
+                throw new UsageError("Use game export [--site | --radius N | --footprint REPORT] --output PATH.");
+            }
+            const selection = args.slice(1, outputAt).concat(args.slice(outputAt + 2));
+            if (!selection.length) return { wire: "export\n{}" };
+            if (selection.length === 1 && selection[0] === "--site") return { wire: 'export\n{"site":true}' };
+            if (selection.length === 2 && selection[0] === "--radius") {
+                return { wire: `export\n${JSON.stringify({ radius: number(selection[1], 0, 3, "Radius") })}` };
+            }
+            if (selection.length === 2 && selection[0] === "--footprint" && !selection[1].startsWith("--")) {
+                return { footprintFile: selection[1] };
+            }
+            throw new UsageError("Choose one export selection: --site, --radius N, or --footprint REPORT.");
+        }
         case "new":
             if (!rest || (rest === 2 && first === "--seed")) {
                 return { wire: `new\n${number(second ?? "12345", 0, 4294967295, "Seed")}` };
             }
             break;
         case "state":
-            if (!rest) return { wire: "state" };
-            break;
+            return { state: parseState(args.slice(1)) };
         case "talk":
             if (rest === 1) return { wire: `talk\n${JSON.parse(id(first))}` };
             break;
@@ -74,10 +93,11 @@ function scenario(args) {
     if (args.length === 1 && args[0] === "points") return { points: true };
     if (args.length === 2 && args[0] === "goto" && pointName.test(args[1])) return { point: args[1] };
     if (args[0] === "replay") {
-        if (args.length !== 2 || !args[1] || args[1].startsWith("--")) {
-            throw new UsageError("Use scenario replay REPORT.json.");
+        const exportMap = args.length === 4 && args[2] === "--export" && args[3] && !args[3].startsWith("--");
+        if ((args.length !== 2 && !exportMap) || !args[1] || args[1].startsWith("--")) {
+            throw new UsageError("Use scenario replay REPORT.json [--export PATH].");
         }
-        return { replayFile: args[1] };
+        return { replayFile: args[1], ...(exportMap ? { exportMap: true } : {}) };
     }
 
     const [source, path] = args;
@@ -182,7 +202,15 @@ export function parseReplay(input) {
 }
 
 export function parse(command, args) {
+    if (command === "snapshot") {
+        try {
+            return parseSnapshot(args);
+        } catch (error) {
+            throw new UsageError(error.message);
+        }
+    }
     if (command === "game") return game(args);
+    if (command === "assert") return parseAssertion(args);
     if (command === "lua") {
         if (args.length === 1 && args[0] && args[0] !== "--file") return { wire: `lua\n${args[0]}` };
         if (args.length === 2 && args[0] === "--file") return { file: args[1] };
@@ -300,7 +328,8 @@ function showStatus(status) {
     if (terminal) console.log(`Terminal: ${terminal.width}x${terminal.height} cells (game options)`);
     if (screen) console.log(`Screen: ${screen}`);
     if (status.focus) console.log(`Focus: ${status.focus}`);
-    console.log(`Build: ${status.build} (existing artifacts, source revision unverified)`);
+    console.log(`Build: ${status.build}`);
+    for (const line of artifactStatusLines(status.artifactIdentity)) console.log(line);
     if (artifacts) {
         console.log(`Executable modified: ${artifacts.executableModified}`);
         console.log(`Assets modified: ${artifacts.assetsModified}`);
@@ -312,16 +341,34 @@ function showStatus(status) {
 async function main() {
     const [command, ...raw] = process.argv.slice(2);
     const args = parse(command, raw);
-    if (args.file || args.replayFile) {
+    if (command === "assert") {
+        console.log(await runAssertion(args, callWithRetry));
+        return;
+    }
+    if (args.state) {
+        const capture = await captureState(callWithRetry, args.state);
+        if (args.state.output) {
+            await writeCapture(args.state.output, capture, process.env.CATA_BROWSER_HOST_ROOT);
+            console.log(args.state.output);
+        } else {
+            console.log(JSON.stringify(capture, null, 2));
+        }
+        return;
+    }
+    if (args.file || args.replayFile || args.footprintFile) {
         process.stdin.setEncoding("utf8");
         let code = "";
-        const limit = args.replayFile ? 32 * 1024 * 1024 : 30_000;
+        const limit = args.replayFile || args.footprintFile ? 32 * 1024 * 1024 : 30_000;
         for await (const chunk of process.stdin) {
             code += chunk;
-            if (code.length > limit) throw new UsageError(args.replayFile ?
+            if (code.length > limit) throw new UsageError(args.replayFile || args.footprintFile ?
                 "Inspector report exceeds 32 MiB." : "Lua script exceeds 30,000 characters.");
         }
-        if (args.replayFile) {
+        if (args.footprintFile) {
+            const { origin, segments } = parseReplay(code);
+            args.wire = `export\n${JSON.stringify({ origin, segments: segments.map(({ position }) => position) })}`;
+            delete args.footprintFile;
+        } else if (args.replayFile) {
             args.replay = parseReplay(code);
             delete args.replayFile;
         } else if (command === "scenario") {
@@ -331,27 +378,30 @@ async function main() {
         }
         delete args.file;
     }
-    let result;
-    for (let attempt = 0; ; attempt++) {
-        try {
-            result = await call(command, args);
-            break;
-        } catch (error) {
-            if (["ENOENT", "ECONNREFUSED"].includes(error.code)) {
-                if (attempt < 20) {
-                    await sleep(250);
-                    continue;
-                }
-                throw new Error("Session container has no responding harness. Run ./browser logs or ./browser reset.");
-            }
-            throw error;
-        }
-    }
+    const result = await callWithRetry(command, args);
     switch (command) {
+        case "snapshot":
+            for (const warning of result.warnings ?? []) console.error(`warning: ${warning}`);
+            console.log(JSON.stringify(result, null, 2));
+            break;
         case "lua":
         case "game":
         case "scenario":
+            if (command === "scenario" && args.exportMap) {
+                console.error(JSON.stringify(result.diagnostics, null, 2));
+                if (!result.map) {
+                    process.exitCode = 1;
+                    break;
+                }
+                for (const warning of artifactWarnings(result.map.artifact_identity)) console.error(warning);
+                console.log(JSON.stringify(result.map));
+                break;
+            }
+            if (args.wire?.startsWith("export\n")) {
+                for (const warning of artifactWarnings(result.artifact_identity)) console.error(warning);
+            }
             console.log(JSON.stringify(result, null, 2));
+            if (command === "scenario" && args.replay && result.diagnostics.mismatches.length) process.exitCode = 1;
             break;
         case "screenshot": {
             const directory = "out/browser/screenshots";
@@ -398,11 +448,26 @@ async function main() {
     }
 }
 
+async function callWithRetry(command, args) {
+    for (let attempt = 0; ; attempt++) {
+        try {
+            return await call(command, args);
+        } catch (error) {
+            if (!["ENOENT", "ECONNREFUSED"].includes(error.code)) throw error;
+            if (attempt === 20) {
+                throw new Error("Session container has no responding harness. Run ./browser logs or ./browser reset.");
+            }
+            await sleep(250);
+        }
+    }
+}
+
 if (import.meta.main) {
     try {
         await main();
     } catch (error) {
-        console.error(`error: ${error.message}${error instanceof UsageError ? " See ./browser help." : ""}`);
-        process.exitCode = error instanceof UsageError ? 2 : 1;
+        const usage = error instanceof UsageError || error instanceof StateUsageError;
+        console.error(`error: ${error.message}${usage ? " See ./browser help." : ""}`);
+        process.exitCode = usage ? 2 : 1;
     }
 }

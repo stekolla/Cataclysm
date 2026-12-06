@@ -17,6 +17,10 @@ Use when deciding whether to add, modify, or remove automated tests. Follow
 
 ## Test reusable behavior
 
+Keep procedural sampling and scenario-based gameplay verification opt-in. Reuse
+[browser snapshots](../../../docs/en/browser-snapshots.md) for repeated interactive checks
+instead of regenerating the world or adding permanent tests for authored content.
+
 - Test mechanisms and behavioral contracts, not each instance of them. In every automated
   classification, do not add dedicated tests for individual NPCs, quests, dialogue trees,
   merchants, locations, items, or other authored content. Do not enforce gameplay balance

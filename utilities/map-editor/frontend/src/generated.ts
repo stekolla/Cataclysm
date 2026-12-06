@@ -1,10 +1,10 @@
 import type { Bounds, Cell, Point } from "./api";
 
-type Position = [number, number, number];
+export type Position = [number, number, number];
 type Door = "locked" | "closed" | "open";
 export const entityKinds = ["monsters", "deferred_spawns", "items", "vehicles", "npcs", "fields", "traps"] as const;
-type EntityKind = typeof entityKinds[number];
-type Entity = { position: Position; kind: EntityKind; id: string; count?: number };
+export type EntityKind = typeof entityKinds[number];
+export type Entity = { position: Position; kind: EntityKind; id: string; count?: number };
 export type GeneratedCell = Omit<Cell, "terrain" | "furniture"> & {
     terrain: string;
     furniture: string;
@@ -19,8 +19,28 @@ export type Floor = {
     segments: Map<string, Segment>;
     roads: Map<string, Segment>;
     entities: Map<string, Entity[]>;
+    unavailable: Map<string, Position>;
+    footprint: Set<string>;
 };
-export type GeneratedMap = { bounds: Bounds; generation: Record<string, unknown>; floors: Map<number, Floor> };
+export type GeneratedMap = {
+    bounds: Bounds;
+    generation: Record<string, unknown>;
+    artifact?: Record<string, unknown>;
+    origin?: Position;
+    floors: Map<number, Floor>;
+    capturedEntities: Map<EntityKind, string>;
+};
+
+export function emptyFloor(): Floor {
+    return {
+        tiles: new Map(),
+        segments: new Map(),
+        roads: new Map(),
+        entities: new Map(),
+        unavailable: new Map(),
+        footprint: new Set(),
+    };
+}
 
 export const MAX_EXPORT_BYTES = 32 * 1024 * 1024;
 export const OMT_SIZE = 24;
@@ -70,9 +90,12 @@ export function parseGenerated(source: string): GeneratedMap {
     } catch {
         invalid("Export", "invalid JSON");
     }
-    const root = object(data, "Export");
-    if (root.format_version !== 1) invalid("format_version", "only version 1 is supported");
+    const document = object(data, "Export");
+    if (document.format_version !== 1) invalid("format_version", "only version 1 is supported");
+    const root = document.map === undefined ? document : object(document.map, "map");
+    if (root.format_version !== 1) invalid("map.format_version", "only version 1 is supported");
     const generation = object(root.generation, "generation");
+    const origin = generation.origin === undefined ? undefined : position(generation.origin, "generation.origin");
     const boundsData = object(root.bounds, "bounds");
     const min = position(boundsData.min, "bounds.min");
     const max = position(boundsData.max, "bounds.max");
@@ -91,7 +114,7 @@ export function parseGenerated(source: string): GeneratedMap {
         let floor = floors.get(z);
         if (!floor) {
             if (floors.size >= 256) invalid("Export", "more than 256 floors");
-            floor = { tiles: new Map(), segments: new Map(), roads: new Map(), entities: new Map() };
+            floor = emptyFloor();
             floors.set(z, floor);
         }
         return floor;
@@ -120,18 +143,15 @@ export function parseGenerated(source: string): GeneratedMap {
                 invalid(`${at}.door`, "expected locked, closed, or open");
             }
             const vertical = tile.vertical === undefined ? [] : list(tile.vertical, `${at}.vertical`);
+            if (!vertical.every(label => typeof label === "string")) invalid(`${at}.vertical`, "expected strings");
+            floor.footprint.add(omtKey(p[0], p[1]));
             floor.tiles.set(k, {
                 position: p,
                 terrain: id(tile.terrain, `${at}.terrain`),
                 furniture: id(tile.furniture, `${at}.furniture`),
                 passable: tile.passable,
                 door,
-                vertical: {
-                    count: vertical.length,
-                    labels: vertical.slice(0, 12).flatMap(label =>
-                        typeof label === "string" ? [label.slice(0, 80)] : []
-                    ),
-                },
+                vertical: { count: vertical.length, labels: (vertical as string[]).sort() },
                 symbol: "",
                 warnings: [],
                 placements: [],
@@ -146,6 +166,7 @@ export function parseGenerated(source: string): GeneratedMap {
         const k = key(p[0], p[1]);
         if (floor.segments.has(k)) invalid(`${path}.position`, "duplicate segment");
         floor.segments.set(k, { position: p, terrain: id(segment.terrain, `${path}.terrain`) });
+        floor.footprint.add(k);
     });
     if (root.roads !== undefined) {
         entries(root.roads, "roads").forEach((raw, i) => {
@@ -156,16 +177,29 @@ export function parseGenerated(source: string): GeneratedMap {
             floor.roads.set(omtKey(p[0], p[1]), { position: p, terrain: id(road.terrain, `${path}.terrain`) });
         });
     }
+    const coverage = root.coverage === undefined ? {} : object(root.coverage, "coverage");
+    const capturedEntities = new Map<EntityKind, string>();
     for (const kind of entityKinds) {
         if (root[kind] === undefined) continue;
-        entries(root[kind], kind).forEach((raw, i) => {
+        const captured = entries(root[kind], kind);
+        const status = coverage[kind];
+        if (typeof status === "string") {
+            if (status !== "unavailable") capturedEntities.set(kind, status);
+        } else if (kind === "monsters") {
+            if (generation.runtime !== "native" && (generation.runtime !== undefined || captured.length > 0)) {
+                capturedEntities.set(kind, "active");
+            }
+        } else {
+            capturedEntities.set(kind, kind === "deferred_spawns" ? "stored" : "captured");
+        }
+        captured.forEach((raw, i) => {
             const path = `${kind}[${i}]`;
             const entity = object(raw, path);
             const p = position(entity.position, `${path}.position`);
             const floor = getFloor(p[2], path);
             const k = key(p[0], p[1]);
             let count: number | undefined;
-            if (kind === "deferred_spawns") {
+            if (kind === "deferred_spawns" || entity.count !== undefined) {
                 count = coordinate(entity.count, `${path}.count`);
                 if (count <= 0) invalid(`${path}.count`, "expected a positive count");
             }
@@ -175,11 +209,34 @@ export function parseGenerated(source: string): GeneratedMap {
             else floor.entities.set(k, [item]);
         });
     }
+    for (const status of ["unavailable_segments", "generated_segments"] as const) {
+        if (coverage[status] === undefined) continue;
+        entries(coverage[status], `coverage.${status}`).forEach((raw, i) => {
+            const path = `coverage.${status}[${i}]`;
+            const p = position(raw, path);
+            const floor = getFloor(p[2], path);
+            const k = key(p[0], p[1]);
+            floor.footprint.add(k);
+            if (status === "unavailable_segments") {
+                floor.unavailable.set(k, p);
+            }
+        });
+    }
     if (!floors.size) invalid("floors", "no floors to display");
     for (const floor of floors.values()) {
         floor.tiles = new Map(
             [...floor.tiles].sort(([, a], [, b]) => a.position[1] - b.position[1] || a.position[0] - b.position[0]),
         );
     }
-    return { bounds, generation, floors: new Map([...floors].sort(([a], [b]) => b - a)) };
+    const artifact = root.artifact_identity === undefined
+        ? undefined
+        : object(root.artifact_identity, "artifact_identity");
+    return {
+        bounds,
+        generation,
+        artifact,
+        origin,
+        capturedEntities,
+        floors: new Map([...floors].sort(([a], [b]) => b - a)),
+    };
 }

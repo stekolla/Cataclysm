@@ -21,6 +21,7 @@
 #include "map/mapbuffer.h"
 #include "map/mapdata.h"
 #include "map/submap.h"
+#include "mapgen_trace.h"
 #include "mapgendata.h"
 #include "mongroup.h"
 #include "npc.h"
@@ -385,7 +386,17 @@ auto mapgen_constructor::get_vehicles() const -> std::vector<vehicle*> {
 
 auto mapgen_constructor::ter_set(const point_omt_ms& p, const ter_id& terrain) -> bool {
     const auto [sm, local] = tile_at(p);
-    if (sm == nullptr || sm->get_ter(local) == terrain) { return false; }
+    if (sm == nullptr) { return false; }
+    const auto previous = sm->get_ter(local);
+    if (mapgen_trace::enabled(*this, mapgen_trace::category::terrain)) {
+        mapgen_trace::record(
+            *this,
+            {.position = p,
+             .kind = mapgen_trace::category::terrain,
+             .previous = previous.id().str(),
+             .value = terrain.id().str()});
+    }
+    if (previous == terrain) { return false; }
     sm->set_ter(local, terrain);
     sm->get_ter_vars(local).erase_color_vars();
     return true;
@@ -393,7 +404,17 @@ auto mapgen_constructor::ter_set(const point_omt_ms& p, const ter_id& terrain) -
 
 auto mapgen_constructor::furn_set(const point_omt_ms& p, const furn_id& furniture) -> bool {
     const auto [sm, local] = tile_at(p);
-    if (sm == nullptr || sm->get_furn(local) == furniture) { return false; }
+    if (sm == nullptr) { return false; }
+    const auto previous = sm->get_furn(local);
+    if (mapgen_trace::enabled(*this, mapgen_trace::category::furniture)) {
+        mapgen_trace::record(
+            *this,
+            {.position = p,
+             .kind = mapgen_trace::category::furniture,
+             .previous = previous.id().str(),
+             .value = furniture.id().str()});
+    }
+    if (previous == furniture) { return false; }
     sm->set_furn(local, furniture);
     sm->get_furn_vars(local).erase_color_vars();
     const auto& new_furniture = furniture.obj();
@@ -532,6 +553,7 @@ auto mapgen_constructor::add_item(const point_omt_ms& p, detached_ptr<item>&& ne
     sm->update_lum_add(local, *new_item);
     if (new_item->needs_processing()) { sm->active_items.add(*new_item); }
     new_item->on_map_placement(project_combine(abs_offset_, p));
+    mapgen_trace::record_item(*this, p, *new_item);
     sm->get_items(local).push_back(std::move(new_item));
 }
 
@@ -547,8 +569,24 @@ auto mapgen_constructor::add_item_or_charges(
         if (reject_noitem && (has_flag("NOITEM", p) || has_flag("SEALED", p))) { return false; }
         auto& items = sm->get_items(local);
         if (obj->count_by_charges()) {
+            const bool trace_merge = mapgen_trace::enabled(*this, mapgen_trace::category::loot);
             for (auto& existing : items) {
-                if (existing->merge_charges(std::move(obj))) { return true; }
+                const auto type = trace_merge ? obj->typeId() : itype_id();
+                const auto charges = trace_merge ? obj->charges : 0;
+                if (existing->merge_charges(std::move(obj))) {
+                    if (trace_merge) {
+                        mapgen_trace::record(
+                            *this,
+                            {.position = p,
+                             .kind = mapgen_trace::category::loot,
+                             .value = type.str(),
+                             .operation = "loot_merge",
+                             .storage = furn(p).id().is_null() ? "map" : "furniture",
+                             .count = 1,
+                             .charges = charges});
+                    }
+                    return true;
+                }
             }
         }
         auto stored_volume = 0_ml;
@@ -607,6 +645,7 @@ auto mapgen_constructor::spawn_item(
 
 auto mapgen_constructor::put_items_from_loc(
     const item_group_id& loc, const point_omt_ms& p, const time_point& turn) -> std::vector<item*> {
+    const mapgen_trace::source_scope trace({.group = loc.str()});
     auto items = item_group::items_from(loc, turn);
     auto ret = std::vector<item*>{};
     ret.reserve(items.size());
@@ -703,6 +742,7 @@ auto mapgen_constructor::place_items(
             if (placed) { res.push_back(&*placed); }
             return;
         }
+        const mapgen_trace::source_scope trace({.group = loc.str()});
         auto initial = item_group::items_from(loc, turn);
         std::ranges::for_each(initial, [&](detached_ptr<item>& itm) {
             const auto new_count = edit_item_for_spawn_rate(*itm);
@@ -743,6 +783,18 @@ auto mapgen_constructor::draw_fill_background(const ter_id& type) -> void {
     std::ranges::for_each(all_submap_offsets(), [&](const point_omt_sm& offset) {
         auto* const sm = submap_at_grid(offset);
         if (sm == nullptr) { return; }
+        if (mapgen_trace::enabled(*this, mapgen_trace::category::terrain)) {
+            for (int y = 0; y < SEEY; ++y) {
+                for (int x = 0; x < SEEX; ++x) {
+                    mapgen_trace::record(
+                        *this,
+                        {.position = point_omt_ms(offset.x() * SEEX + x, offset.y() * SEEY + y),
+                         .kind = mapgen_trace::category::terrain,
+                         .previous = sm->get_ter(point_sm_ms(x, y)).id().str(),
+                         .value = type.id().str()});
+                }
+            }
+        }
         sm->is_uniform = true;
         sm->set_all_ter(type);
     });
@@ -820,6 +872,7 @@ auto mapgen_constructor::rotate(int turns, const bool setpos_safe) -> void {
     turns = turns % 4;
     if (turns == 0) { return; }
 
+    mapgen_trace::rotate(*this, turns);
     const auto abs_omt = get_abs_omt();
     constexpr auto radius = coords::map_squares_per(coords::scale::overmap_terrain);
     auto& omap = get_overmapbuffer(get_bound_dimension());
@@ -882,6 +935,7 @@ auto mapgen_constructor::place_spawns(
         return;
     }
     if (!one_in(chance)) { return; }
+    const mapgen_trace::source_scope trace({.group = group.str()});
     const auto spawn_density =
         MonsterGroupManager::is_animal(group)
             ? get_option<float>("SPAWN_ANIMAL_DENSITY")
@@ -989,6 +1043,14 @@ auto mapgen_constructor::add_spawn(
     auto& spawn =
         sm->spawns.emplace_back(type, count, offset, faction_id, mission_id, disposition, name);
     spawn.mission_target = mission_target;
+    if (mapgen_trace::enabled(*this, mapgen_trace::category::encounters)) {
+        mapgen_trace::record(
+            *this,
+            {.position = p,
+             .kind = mapgen_trace::category::encounters,
+             .value = type.str(),
+             .count = count});
+    }
 }
 
 auto mapgen_constructor::add_vehicle(

@@ -14,6 +14,10 @@ from the repository root.
 
 ## Select checks
 
+Check `./dev-status` before rebuilding. Reuse current outputs, or refresh only the browser
+assets when the engine is current. Check `./browser status` after reload: what the page loaded
+can differ from what is now on disk. See [artifact freshness](../../../build-scripts/README.md#check-development-artifact-freshness).
+
 Start with the minimum meaningful validation. Broaden it when the risk or impact warrants it.
 
 | Change                | Default validation                                                                                                              |

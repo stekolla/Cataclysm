@@ -49,6 +49,7 @@
 #include "mapgen_color_palette.h"
 #include "mapgen_constructor.h"
 #include "mapgen_functions.h"
+#include "mapgen_trace.h"
 #include "mapgendata.h"
 #include "mapgenformat.h"
 #include "memory_fast.h"
@@ -194,6 +195,7 @@ auto mapgen_constructor::generate(
 
     {
         ZoneScopedN("generate_extras");
+        const mapgen_trace::source_scope trace({.operation = "map_extra"});
         const auto& region_extras = omap.get_settings(omt_pos).region_extras;
         const auto extra_it = region_extras.find(terrain_type->get_extras());
         if (extra_it != region_extras.end()) {
@@ -231,6 +233,8 @@ auto mapgen_constructor::generate(
     {
         ZoneScopedN("generate_static_spawns");
         if (spawns.group && x_in_y(odds_after_density, 100)) {
+            const mapgen_trace::source_scope trace(
+                {.operation = "static_spawn", .id = function_key, .group = spawns.group.str()});
             int pop = spawn_count * rng(spawns.population.min, spawns.population.max);
             for (; pop > 0; pop--) {
                 std::vector<MonsterGroupResult> spawn_details_vec =
@@ -258,6 +262,7 @@ auto mapgen_constructor::generate(
         if (is_pool_worker_thread() || draw_options.defer_postprocess_hooks) {
             push_deferred_mapgen_hook({get_bound_dimension(), omt_pos, when});
         } else {
+            const mapgen_trace::source_scope trace({.operation = "lua_postprocess"});
             cata::run_on_mapgen_postprocess_hooks(
                 *DynamicDataLoader::get_instance().lua, *this, omt_pos, when);
         }
@@ -267,6 +272,7 @@ auto mapgen_constructor::generate(
 
 void mapgen_function_builtin::generate(mapgendata& mgd) {
     ZoneScopedN("mapgen_builtin_generate");
+    const mapgen_trace::source_scope trace({.operation = "builtin", .definition = true});
     (*fptr)(mgd);
 }
 
@@ -486,6 +492,7 @@ using nested_mapgen_function_list = weighted_int_list<std::shared_ptr<mapgen_fun
 
 struct nested_mapgen_ref {
     const nested_mapgen_function_list* functions = nullptr;
+    const std::string* id = nullptr;
 
     friend auto operator==(const nested_mapgen_ref& lhs, const nested_mapgen_ref& rhs) -> bool {
         return lhs.functions == rhs.functions;
@@ -505,9 +512,10 @@ void call_mapgen_function(std::string name, mapgendata& dat, bool nested, const 
         // A second roll? Let's allow it for now
         const auto& ptr = iter->second.pick();
         if (ptr == nullptr) { return; }
+        const mapgen_trace::source_scope trace({.id = name});
         (*ptr)->nest(dat, pos, 0);
     } else {
-        oter_mapgen.generate(dat, name);
+        run_mapgen_func(name, dat);
     }
 }
 
@@ -1602,6 +1610,50 @@ public:
     }
 };
 
+class jmapgen_palette_piece: public jmapgen_piece {
+public:
+    jmapgen_palette_piece(
+        std::shared_ptr<const jmapgen_piece> original, json_source_location origin,
+        std::string palette, std::string symbol)
+        : piece(std::move(original)),
+          origin(std::move(origin)),
+          palette(std::move(palette)),
+          symbol(std::move(symbol)) {
+        repeat = piece->repeat;
+    }
+
+    void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
+        const mapgen_trace::source_scope trace(
+            {.operation = "palette",
+             .path = origin.path.get(),
+             .source_offset = origin.offset,
+             .palette = palette,
+             .symbol = symbol});
+        piece->apply(dat, x, y);
+    }
+
+    auto is_nop() const -> bool override { return piece->is_nop(); }
+    auto phase() const -> mapgen_phase override { return piece->phase(); }
+    void check(const std::string& context, const mapgen_parameters& params) const override {
+        piece->check(context, params);
+    }
+    void merge_parameters_into(
+        mapgen_parameters& params, const std::string& context) const override {
+        piece->merge_parameters_into(params, context);
+    }
+    auto finalize() const -> void override { piece->finalize(); }
+    auto has_vehicle_collision(const mapgendata& dat, const point_rel_ms& offset) const
+        -> bool override {
+        return piece->has_vehicle_collision(dat, offset);
+    }
+
+private:
+    std::shared_ptr<const jmapgen_piece> piece;
+    json_source_location origin;
+    std::string palette;
+    std::string symbol;
+};
+
 template <typename Value> class jmapgen_constrained: public jmapgen_piece {
 public:
     jmapgen_constrained(
@@ -2005,8 +2057,8 @@ public:
     jmapgen_loot(const JsonObject& jsi)
         : result_group(Item_group::Type::G_COLLECTION, 100, jsi.get_int("ammo", 0),
                        jsi.get_int("magazine", 0)),
-          chance(jsi.get_int("chance", 100)) {
-        const item_group_id group = item_group_id(jsi.get_string("group", std::string()));
+          chance(jsi.get_int("chance", 100)),
+          group(jsi.get_string("group", std::string())) {
         const itype_id ity = itype_id(jsi.get_string("item", std::string()));
 
         if (group.is_empty() == ity.is_empty()) {
@@ -2036,6 +2088,7 @@ public:
 
     void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
         if (rng(0, 99) < chance) {
+            const mapgen_trace::source_scope trace({.group = group.str()});
             const Item_spawn_data* const isd = &result_group;
             std::vector<detached_ptr<item>> spawn = isd->create(calendar::start_of_cataclysm);
             dat.m.spawn_items(
@@ -2046,6 +2099,7 @@ public:
 private:
     Item_group result_group;
     int chance;
+    item_group_id group;
 };
 
 /**
@@ -2181,6 +2235,7 @@ public:
 
         mongroup_id chosen_group = m_id.get(dat);
         if (!chosen_group.is_null()) {
+            const mapgen_trace::source_scope trace({.group = chosen_group.str()});
             std::vector<MonsterGroupResult> spawn_details_vec =
                 MonsterGroupManager::GetResultFromGroup(chosen_group, nullptr, use_pack_size);
             for (MonsterGroupResult spawn_details : spawn_details_vec) {
@@ -3080,9 +3135,10 @@ public:
     void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
         ZoneScopedN("jmapgen_nested_apply");
         const std::shared_ptr<mapgen_function_json_nested>* ptr = nullptr;
+        const nested_mapgen_ref* res = nullptr;
         {
             ZoneScopedN("jmapgen_nested_pick");
-            const nested_mapgen_ref* res = get_resolved_entries(dat).pick();
+            res = get_resolved_entries(dat).pick();
             if (res == nullptr || res->functions == nullptr) {
                 // This will be common when neighbors.test(...) is false, since else_entries is
                 // often empty.
@@ -3096,6 +3152,7 @@ public:
 
         {
             ZoneScopedN("jmapgen_nested_nest");
+            const mapgen_trace::source_scope trace({.id = *res->id});
             (*ptr)->nest(dat, point_rel_ms(x.get(), y.get()), rotation.get());
         }
     }
@@ -3144,7 +3201,7 @@ private:
                 resolved.add({}, entry.weight);
                 continue;
             }
-            resolved.add({&iter->second}, entry.weight);
+            resolved.add({&iter->second, &iter->first}, entry.weight);
         }
         resolved.precalc();
         return resolved;
@@ -3356,21 +3413,36 @@ void load_place_mapings<jmapgen_terrain>(
 template <typename PieceType>
 void mapgen_palette::load_place_mapings(
     const JsonObject& jo, const std::string& member_name, placing_map& format_placings) {
+    const auto load =
+        [&](const map_key& key, const JsonValue& value, const JsonObject& owner,
+            const std::string& member) {
+            auto& pieces = format_placings[key];
+            const auto first = pieces.size();
+            ::load_place_mapings<PieceType>(value, pieces);
+            const auto origin =
+                owner.get_raw(member)->get_path()
+                    ? owner.get_member_source_location(member)
+                    : json_source_location{};
+            for (auto i = first; i < pieces.size(); ++i) {
+                pieces[i] = std::make_shared<jmapgen_palette_piece>(
+                    std::move(pieces[i]), origin, id.is_empty() ? std::string{} : id.str(),
+                    key.str);
+            }
+        };
     if (jo.has_object("mapping")) {
         for (const JsonMember member : jo.get_object("mapping")) {
             const map_key key(member);
             JsonObject sub = member.get_object();
             sub.allow_omitted_members();
             if (!sub.has_member(member_name)) { continue; }
-            auto& vect = format_placings[key];
-            ::load_place_mapings<PieceType>(sub.get_member(member_name), vect);
+            load(key, sub.get_member(member_name), sub, member_name);
         }
     }
     if (!jo.has_object(member_name)) { return; }
-    for (const JsonMember member : jo.get_object(member_name)) {
+    const auto definitions = jo.get_object(member_name);
+    for (const JsonMember member : definitions) {
         const map_key key(member);
-        auto& vect = format_placings[key];
-        ::load_place_mapings<PieceType>(member, vect);
+        load(key, member, definitions, member.name());
     }
 }
 
@@ -3597,6 +3669,8 @@ auto mapgen_function_json::setup_internal(const JsonObject& jo) -> bool {
 auto mapgen_function_json_base::source_path() const -> const std::string* {
     return jsrcloc->path.get();
 }
+
+auto mapgen_function_json_base::source_offset() const -> int { return jsrcloc->offset; }
 
 auto mapgen_function_json_nested::setup_internal(const JsonObject& jo) -> bool {
     // Mandatory - nested mapgen must be explicitly sized
@@ -3944,6 +4018,7 @@ auto jmapgen_setmap::apply(
     const mapgendata& dat, const point_rel_ms& offset,
     std::function<point_omt_ms(const point_omt_ms&)> func) const -> bool {
     if (chance != 1 && !one_in(chance)) { return true; }
+    const mapgen_trace::source_scope trace({.operation = "setmap"});
 
     const auto get = [](const jmapgen_int& v, int offset) { return v.get() + offset; };
     const auto x_get = std::bind(get, x, offset.x());
@@ -4095,9 +4170,15 @@ auto mapgen_function_json_base::has_vehicle_collision(
  */
 void mapgen_function_json::generate(mapgendata& md) {
     ZoneScopedN("mapgen_json_generate");
+    const mapgen_trace::source_scope definition(
+        {.operation = "json",
+         .path = source_path(),
+         .source_offset = source_offset(),
+         .definition = true});
     auto* const m = &md.m;
     if (fill_ter != t_null) {
         ZoneScopedN("mapgen_json_fill_background");
+        const mapgen_trace::source_scope trace({.operation = "fill"});
         m->draw_fill_background(fill_ter);
     }
     const oter_t& ter = *md.terrain_type();
@@ -4144,6 +4225,7 @@ void mapgen_function_json::generate(mapgendata& md) {
 
         {
             ZoneScopedN("mapgen_json_resolve_regional");
+            const mapgen_trace::source_scope trace({.operation = "regional_resolution"});
             resolve_regional_terrain_and_furniture(active_md);
         }
     };
@@ -4175,6 +4257,13 @@ auto mapgen_function_json::get_mapgen_params(mapgen_parameter_scope scope) const
 void mapgen_function_json_nested::nest(
     const mapgendata& md, const point_rel_ms& offset, const int rotation) const {
     ZoneScopedN("mapgen_json_nested");
+    const mapgen_trace::source_scope definition(
+        {.operation = "nested",
+         .path = source_path(),
+         .source_offset = source_offset(),
+         .offset = offset,
+         .rotation = rotation,
+         .definition = true});
 
     int chosen_rotation = rotation;
 
@@ -4201,6 +4290,7 @@ void mapgen_function_json_nested::nest(
 
         {
             ZoneScopedN("mapgen_json_nested_resolve_regional");
+            const mapgen_trace::source_scope trace({.operation = "regional_resolution"});
             resolve_regional_terrain_and_furniture(active_md);
         }
     };
@@ -4222,6 +4312,7 @@ void mapgen_function_json_nested::nest(
  */
 void jmapgen_objects::apply(const mapgendata& dat) const {
     ZoneScopedN("jmapgen_objects_apply");
+    const mapgen_trace::source_scope trace({.operation = "placement"});
     for (auto& obj : objects) {
         const auto& where = obj.first;
         const auto& what = *obj.second;
@@ -4242,6 +4333,7 @@ void jmapgen_objects::apply(
         return;
     }
 
+    const mapgen_trace::source_scope trace({.operation = "placement"});
     for (auto& obj : objects) {
         auto where = obj.first;
         where.edit(func);
@@ -4288,6 +4380,7 @@ auto mapgen_constructor::draw_map(mapgendata& dat, const mapgen_generate_options
                         .selected_mapgen = options.selected_mapgen,
                     };
                 }
+                const mapgen_trace::source_scope trace({.id = function_key});
                 options.selected_mapgen->generate(dat);
                 generated = true;
             }
@@ -4300,6 +4393,7 @@ auto mapgen_constructor::draw_map(mapgendata& dat, const mapgen_generate_options
                         .selected_mapgen = selected_mapgen,
                     };
                 }
+                const mapgen_trace::source_scope trace({.id = function_key});
                 selected_mapgen->generate(dat);
                 generated = true;
             }
@@ -4310,6 +4404,8 @@ auto mapgen_constructor::draw_map(mapgendata& dat, const mapgen_generate_options
 
     if (!generated) {
         ZoneScopedN("draw_map_fallback");
+        const mapgen_trace::source_scope trace(
+            {.operation = "builtin_fallback", .id = function_key});
         if (is_ot_match("office", terrain_type, ot_match_type::prefix)) {
             draw_office_tower(dat);
         } else if (is_ot_match("temple", terrain_type, ot_match_type::prefix)) {
@@ -4331,6 +4427,7 @@ auto mapgen_constructor::draw_map(mapgendata& dat, const mapgen_generate_options
 
     {
         ZoneScopedN("draw_map_connections");
+        const mapgen_trace::source_scope trace({.operation = "connections", .id = function_key});
         draw_connections(dat);
     }
     return {.status = mapgen_result_status::generated, .selected_mapgen = nullptr};
@@ -6376,6 +6473,12 @@ auto update_mapgen_function_json::update_map(
 
 auto update_mapgen_function_json::update_map(
     const mapgendata& md, const point_rel_ms& offset, const bool verify) const -> bool {
+    const mapgen_trace::source_scope definition(
+        {.operation = "update",
+         .path = source_path(),
+         .source_offset = source_offset(),
+         .offset = offset,
+         .definition = true});
     mapgendata md_with_params(md, get_args(md, mapgen_parameter_scope::omt), flags);
 
     class rotation_guard {
@@ -6443,6 +6546,7 @@ auto run_mapgen_update_func(
     const auto update_function = update_mapgen.find(update_mapgen_id);
 
     if (update_function == update_mapgen.end() || update_function->second.empty()) { return false; }
+    const mapgen_trace::source_scope trace({.id = update_mapgen_id});
     return update_function->second[0]
         ->update_map(omt_pos, tripoint_rel_ms::zero(), miss, cancel_on_collision);
 }
@@ -6451,6 +6555,7 @@ auto run_mapgen_update_func(
     const std::string& update_mapgen_id, mapgendata& dat, const bool cancel_on_collision) -> bool {
     const auto update_function = update_mapgen.find(update_mapgen_id);
     if (update_function == update_mapgen.end() || update_function->second.empty()) { return false; }
+    const mapgen_trace::source_scope trace({.id = update_mapgen_id});
     return update_function->second[0]->update_map(dat, point_rel_ms::zero(), cancel_on_collision);
 }
 
@@ -6493,6 +6598,7 @@ auto get_changed_ids_from_update(const std::string& update_mapgen_id)
 
 auto run_mapgen_func(const std::string& mapgen_id, mapgendata& dat) -> bool {
     ZoneScopedN("run_mapgen_func");
+    const mapgen_trace::source_scope trace({.id = mapgen_id});
     return oter_mapgen.generate(dat, mapgen_id);
 }
 

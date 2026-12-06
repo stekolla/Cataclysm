@@ -1,5 +1,6 @@
 import type { Bounds, Point } from "./api";
 import { entityKinds, type Floor, type GeneratedMap, inBounds, key, OMT_SIZE } from "./generated";
+import type { Change, MapView } from "./generated-comparison";
 import { Renderer } from "./renderer";
 
 export const overlayOptions = {
@@ -16,6 +17,17 @@ export const overlayOptions = {
     traps: "Traps (T)",
 } as const;
 export type Overlay = keyof typeof overlayOptions;
+
+export const changeStyle: Record<Change, { color: string; symbol: string }> = {
+    terrain: { color: "#ff9c92", symbol: "T" },
+    furniture: { color: "#ffe68e", symbol: "F" },
+    door: { color: "#a8dbff", symbol: "D" },
+    entities: { color: "#ded1ff", symbol: "E" },
+    structure: { color: "#f6a8e3", symbol: "P" },
+    added: { color: "#a9efd1", symbol: "+" },
+    removed: { color: "#ffbd87", symbol: "−" },
+    coverage: { color: "#cad3da", symbol: "?" },
+};
 
 const entities = {
     monsters: ["monsters", "M", "#ff9c92"],
@@ -53,6 +65,7 @@ export function drawGenerated(
     visible: Bounds,
     overlays: ReadonlySet<Overlay>,
     line: number,
+    changes?: ReadonlyMap<string, Change[]>,
 ) {
     const w = renderer.width;
     const h = renderer.height;
@@ -66,6 +79,24 @@ export function drawGenerated(
             || y < visible[1] - drawMargin || y > visible[3] + drawMargin
         ) continue;
         renderer.draw(ctx, { x, y }, read, ...xy(x, y));
+    }
+    for (const [sx, sy] of floor.unavailable.values()) {
+        const tx = sx * OMT_SIZE;
+        const ty = sy * OMT_SIZE;
+        if (tx > visible[2] || ty > visible[3] || tx + OMT_SIZE <= visible[0] || ty + OMT_SIZE <= visible[1]) {
+            continue;
+        }
+        const [x, y] = xy(tx, ty);
+        ctx.fillStyle = "#a4afc936";
+        ctx.fillRect(x, y, OMT_SIZE * w, OMT_SIZE * h);
+        ctx.lineWidth = line;
+        ctx.strokeStyle = changeStyle.coverage.color;
+        ctx.setLineDash([line * 4, line * 3]);
+        ctx.strokeRect(x, y, OMT_SIZE * w, OMT_SIZE * h);
+        ctx.setLineDash([]);
+        if (inBounds({ x: tx, y: ty }, visible)) {
+            badge(ctx, x, y, w, h, changeStyle.coverage.symbol, changeStyle.coverage.color);
+        }
     }
     if (overlays.has("walkability") || overlays.has("doors") || overlays.has("vertical")) {
         for (const tile of floor.tiles.values()) {
@@ -144,6 +175,32 @@ export function drawGenerated(
             });
         }
     }
+    if (changes) {
+        ctx.lineWidth = line;
+        for (const [id, active] of changes) {
+            const tile = floor.tiles.get(id);
+            if (!tile) continue;
+            const [tx, ty] = tile.position;
+            if (!inBounds({ x: tx, y: ty }, visible)) continue;
+            const [x, y] = xy(tx, ty);
+            const first = active[0];
+            const color = changeStyle[first].color;
+            const area = first === "added" || first === "removed";
+            const readable = Math.min(w, h) >= line * 11;
+            if (area || !readable) {
+                ctx.fillStyle = color + (area ? "4d" : "85");
+                ctx.fillRect(x, y, w, h);
+            } else {
+                ctx.strokeStyle = color;
+                ctx.strokeRect(x + line / 2, y + line / 2, w - line, h - line);
+            }
+            if (!readable) continue;
+            active.forEach((change, i) => {
+                const { color, symbol } = changeStyle[change];
+                badge(ctx, x + (i % 3) * w / 3, y + Math.floor(i / 3) * h / 3, w / 3, h / 3, symbol, color);
+            });
+        }
+    }
 }
 
 export function screenshotExtent(bounds: Bounds, crop?: Bounds): Bounds {
@@ -158,13 +215,14 @@ export function screenshotExtent(bounds: Bounds, crop?: Bounds): Bounds {
     return crop;
 }
 
-export type Screenshot = { floor?: number; crop?: Bounds; overlays?: string[] };
+export type Screenshot = { floor?: number; crop?: Bounds; overlays?: string[]; view?: MapView };
 
 export function renderGeneratedPNG(
-    map: GeneratedMap,
+    map: Pick<GeneratedMap, "bounds" | "floors">,
     z: number,
     renderer: Renderer,
     { floor: requested = z, crop, overlays = [] }: Screenshot,
+    changes?: ReadonlyMap<string, Change[]>,
 ): string {
     const floor = map.floors.get(requested);
     if (!floor) throw new Error("The requested floor is not in the export.");
@@ -186,6 +244,6 @@ export function renderGeneratedPNG(
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingEnabled = false;
     ctx.scale(scale, scale);
-    drawGenerated(ctx, floor, renderer, { x, y }, extent, active, 1 / scale);
+    drawGenerated(ctx, floor, renderer, { x, y }, extent, active, 1 / scale, changes);
     return canvas.toDataURL("image/png");
 }

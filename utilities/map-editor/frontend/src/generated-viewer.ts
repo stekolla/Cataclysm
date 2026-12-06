@@ -2,22 +2,55 @@ import "./style.css";
 import "./generated.css";
 import { type Bounds, get, type Point, type TilesetEntry } from "./api";
 import { click, create, el, enabled, errMessage, input, onChange, option, select, show, text } from "./dom";
-import { type Floor, type GeneratedMap, inBounds, key, MAX_EXPORT_BYTES, omtKey, parseGenerated } from "./generated";
-import { drawGenerated, type Overlay, overlayOptions, renderGeneratedPNG, type Screenshot } from "./generated-render";
+import {
+    emptyFloor,
+    entityKinds,
+    type Floor,
+    type GeneratedMap,
+    inBounds,
+    key,
+    MAX_EXPORT_BYTES,
+    OMT_SIZE,
+    omtKey,
+    parseGenerated,
+} from "./generated";
+import { type Alignment, type Change, changeLabels, compareGenerated, type MapView } from "./generated-comparison";
+import { matchesTrace, parseTrace, provenanceDetails } from "./generated-provenance";
+import {
+    changeStyle,
+    drawGenerated,
+    type Overlay,
+    overlayOptions,
+    renderGeneratedPNG,
+    type Screenshot,
+} from "./generated-render";
 import { pickTileset, type RawTileset, Renderer, TileDefinitions } from "./renderer";
 
 const definitions = new TileDefinitions();
 let renderer = new Renderer(undefined, definitions);
 let generated: GeneratedMap | undefined;
+let mapB: GeneratedMap | undefined;
+let comparison: ReturnType<typeof compareGenerated> | undefined;
+let view: MapView = "a";
 let z = 0;
 let selected: Point | undefined;
 let assetsPending = true;
 let assetRequest = 0;
-let fileRequest = 0;
+const fileRequest = { a: 0, b: 0 };
+let traceRequest = 0;
+const traces = new WeakMap<GeneratedMap, ReturnType<typeof parseTrace>>();
 const overlays = new Set<Overlay>();
 const canvas = el<HTMLCanvasElement>("canvas");
 const ctx = canvas.getContext("2d")!;
-const floor = () => generated?.floors.get(z);
+const blank = emptyFloor();
+const bounds = () => comparison?.bounds ?? generated?.bounds;
+function displayed(level = z, mode = view) {
+    if (!comparison) return mode === "a" ? { floor: generated?.floors.get(level) } : undefined;
+    const pair = comparison.floors.get(level);
+    if (!pair) return undefined;
+    if (mode === "difference") return comparison.difference(level);
+    return { floor: pair[mode] ?? blank, changes: undefined };
+}
 const camera = { x: 0, y: 0, zoom: 1, fitting: true };
 let queued = false;
 
@@ -26,9 +59,9 @@ function draw() {
     queued = true;
     requestAnimationFrame(() => {
         queued = false;
-        const map = generated;
-        const current = floor();
-        if (!map || !current) return;
+        const extent = bounds();
+        const display = displayed();
+        if (!extent || !display?.floor) return;
         const { clientWidth, clientHeight } = canvas;
         if (!clientWidth || !clientHeight) return;
         const dpr = Math.min(2, devicePixelRatio || 1);
@@ -41,7 +74,7 @@ function draw() {
         ctx.imageSmoothingEnabled = false;
         ctx.translate(camera.x, camera.y);
         ctx.scale(camera.zoom, camera.zoom);
-        const [x0, y0, x1, y1] = map.bounds;
+        const [x0, y0, x1, y1] = extent;
         const at = (x: number, y: number) => ({
             x: x0 + Math.floor((x - camera.x) / (camera.zoom * renderer.width)),
             y: y0 + Math.floor((y - camera.y) / (camera.zoom * renderer.height)),
@@ -54,7 +87,16 @@ function draw() {
         ctx.beginPath();
         ctx.rect(0, 0, (x1 - x0 + 1) * renderer.width, (y1 - y0 + 1) * renderer.height);
         ctx.clip();
-        drawGenerated(ctx, current, renderer, { x: x0, y: y0 }, visible, overlays, 1.3 / camera.zoom);
+        drawGenerated(
+            ctx,
+            display.floor,
+            renderer,
+            { x: x0, y: y0 },
+            visible,
+            overlays,
+            1.3 / camera.zoom,
+            display.changes,
+        );
         ctx.restore();
         if (selected && inBounds(selected, visible)) {
             ctx.strokeStyle = "#fff1a8";
@@ -70,8 +112,9 @@ function draw() {
 }
 
 function fit() {
-    if (!generated || !canvas.clientWidth || !canvas.clientHeight) return;
-    const [x, y, x1, y1] = generated.bounds;
+    const extent = bounds();
+    if (!extent || !canvas.clientWidth || !canvas.clientHeight) return;
+    const [x, y, x1, y1] = extent;
     const width = (x1 - x + 1) * renderer.width;
     const height = (y1 - y + 1) * renderer.height;
     camera.zoom = Math.min(
@@ -108,44 +151,74 @@ function detail(list: HTMLDListElement, term: string, value: string) {
 }
 
 function inspect() {
-    const current = floor();
-    if (!selected || !current) {
+    if (!selected || !generated) {
         text("inspection", "No cell selected.");
         draw();
         return;
     }
-    const k = key(selected.x, selected.y);
-    const tile = current.tiles.get(k);
-    const overmapKey = omtKey(selected.x, selected.y);
-    const segment = current.segments.get(overmapKey);
-    const road = current.roads.get(overmapKey);
-    const stack = current.entities.get(k) ?? [];
+    const inspector = el("inspection");
+    inspector.replaceChildren();
+    const { x, y } = selected;
+    if (comparison?.compatible && mapB) {
+        const changes = comparison.difference(z).changes.get(key(x, y));
+        if (changes) inspector.append(create("p", changes.map(change => changeLabels[change]).join(" · ")));
+        inspector.append(create("h3", "Map A"), inspectSide(generated, x, y, z), create("h3", "Map B"));
+        const [dx, dy, dz] = comparison.offset;
+        inspector.append(inspectSide(mapB, x - dx, y - dy, z - dz));
+    } else {
+        inspector.append(inspectSide(view === "b" && mapB ? mapB : generated, x, y, z));
+    }
+    draw();
+}
+
+function inspectSide(map: GeneratedMap, x: number, y: number, level: number) {
+    const current = map.floors.get(level);
+    const k = key(x, y);
+    const tile = current?.tiles.get(k);
+    const overmapKey = omtKey(x, y);
+    const segment = current?.segments.get(overmapKey);
+    const road = current?.roads.get(overmapKey);
+    const stack = current?.entities.get(k) ?? [];
     const list = create("dl");
-    detail(list, "Absolute map square", positionText([selected.x, selected.y, z]));
+    detail(list, "Absolute map square", positionText([x, y, level]));
     if (segment) detail(list, "OMT segment", `${segment.terrain} ${positionText(segment.position)}`);
     if (road) detail(list, "Road", `${road.terrain} at ${positionText(road.position)}`);
     if (tile) {
         detail(list, "Terrain", tile.terrain);
         detail(list, "Furniture", tile.furniture === "f_null" ? "None" : tile.furniture);
         detail(list, "Passable", tile.passable ? "Yes" : "No");
-        if (tile.door) detail(list, "Door", tile.door);
+        if (tile.door || comparison) detail(list, "Door", tile.door ?? "None");
         if (tile.vertical.count) {
             const { count, labels } = tile.vertical;
-            detail(list, "Vertical connections", labels.length === count ? labels.join(", ") : String(count));
+            detail(
+                list,
+                "Vertical connections",
+                count <= 12 ? labels.map(label => label.slice(0, 80)).join(", ") : String(count),
+            );
         }
     } else {
-        detail(list, "Tile", "Not present in this export");
+        detail(
+            list,
+            "Tile",
+            current?.unavailable.has(overmapKey) || (comparison && current?.footprint.has(overmapKey))
+                ? "Not captured in this export"
+                : "Not present in this export",
+        );
     }
     for (const entity of stack.slice(0, 100)) {
         const value = entity.count === undefined ? entity.id : `${entity.id} × ${entity.count}`;
-        detail(list, entity.kind.replace("_", " "), value);
+        const label = entity.kind === "monsters" ? "Live monster" : entity.kind.replace("_", " ");
+        detail(list, label, value);
     }
     if (stack.length > 100) detail(list, "Additional entity records", String(stack.length - 100));
-    el("inspection").replaceChildren(list);
-    draw();
+    const content = document.createDocumentFragment();
+    content.append(list);
+    const history = tile && provenanceDetails(map, tile.position, traces.get(map));
+    if (history) content.append(history);
+    return content;
 }
 
-function showGeneration(map: GeneratedMap) {
+function generationDetails(map: GeneratedMap) {
     const list = create("dl");
     const [x0, y0, x1, y1] = map.bounds;
     detail(list, "Absolute map square bounds (inclusive)", `${positionText([x0, y0])} to ${positionText([x1, y1])}`);
@@ -162,7 +235,7 @@ function showGeneration(map: GeneratedMap) {
             }
         }
     }
-    el("generation").replaceChildren(list);
+    return list;
 }
 
 const floorDefinitions = new WeakMap<Floor, Promise<void>>();
@@ -185,44 +258,125 @@ function prepareFloor(current: Floor) {
 
 function chooseFloor(next: number) {
     z = next;
-    const current = floor();
-    if (!current) return;
-    const tile = current.tiles.values().next().value;
+    const pair = comparison?.floors.get(z);
+    const current = displayed()?.floor;
+    const tile = current?.tiles.values().next().value
+        ?? pair?.a?.tiles.values().next().value ?? pair?.b?.tiles.values().next().value;
     if (!selected && tile) selected = { x: tile.position[0], y: tile.position[1] };
+    const missing = current?.unavailable.values().next().value;
+    if (!selected && missing) selected = { x: missing[0] * OMT_SIZE, y: missing[1] * OMT_SIZE };
+    updateComparisonStatus();
     inspect();
-    void prepareFloor(current).then(draw);
+    if (current) void prepareFloor(current).then(draw);
 }
 
 function syncControls() {
     enabled("download", !!generated && !assetsPending);
 }
 
-async function openFile(file: File) {
-    const request = ++fileRequest;
+function updateComparisonStatus() {
+    show("difference-legend", view === "difference");
+    if (!comparison || !mapB || !generated) return;
+    const messages = [];
+    if (!comparison.compatible) {
+        messages.push("Different dimensions; absolute coordinates cannot be compared.");
+    } else {
+        messages.push(comparison.footprintMatches ? "Footprints match." : "Footprints differ.");
+        const pair = comparison.floors.get(z);
+        if (!pair?.a?.tiles.size || !pair?.b?.tiles.size) {
+            messages.push("One or both maps have no captured tiles here.");
+        }
+        if (view === "difference") {
+            const { changes, floor } = comparison.difference(z);
+            let unknown = 0;
+            let onlyA = 0;
+            let onlyB = 0;
+            for (const [first] of changes.values()) {
+                if (first === "coverage") unknown++;
+                if (first === "removed") onlyA++;
+                if (first === "added") onlyB++;
+            }
+            const count = changes.size - unknown - onlyA - onlyB;
+            messages.push(`${count} changed ${count === 1 ? "square" : "squares"} in shared coverage on this floor.`);
+            if (onlyA || onlyB) messages.push(`Footprint-only squares: ${onlyA} in A, ${onlyB} in B.`);
+            if (unknown || floor.unavailable.size) {
+                messages.push("Some map squares could not be compared (?).");
+            }
+        }
+        const differingEntities = (map: GeneratedMap) =>
+            entityKinds.filter(kind => map.capturedEntities.has(kind) && !comparison?.commonEntities.has(kind)).map(
+                kind => kind === "monsters" ? "live monsters" : kind.replace("_", " ")
+            );
+        const observedA = differingEntities(generated);
+        const observedB = differingEntities(mapB);
+        const onlyA = observedA.filter(kind => !observedB.includes(kind));
+        const onlyB = observedB.filter(kind => !observedA.includes(kind));
+        const unmatched = observedA.filter(kind => observedB.includes(kind));
+        if (onlyA.length) messages.push(`Only Map A captures ${onlyA.join(", ")}.`);
+        if (onlyB.length) messages.push(`Only Map B captures ${onlyB.join(", ")}.`);
+        if (unmatched.length) messages.push(`Different observations for ${unmatched.join(", ")}.`);
+    }
+    el("comparison-status").replaceChildren(...messages.map(message => create("p", message)));
+}
+
+function refresh(resetFloor: boolean) {
+    if (!generated) return;
+    const originAvailable = !!generated.origin && !!mapB?.origin;
+    const alignment = select("alignment");
+    alignment.options[1].disabled = !originAvailable;
+    if (!originAvailable) alignment.value = "absolute";
+    comparison = mapB ? compareGenerated(generated, mapB, alignment.value as Alignment) : undefined;
+    const extent = bounds();
+    if (selected && extent && !inBounds(selected, extent)) selected = undefined;
+    const modes = select("view");
+    modes.options[2].disabled = !comparison?.compatible;
+    if (!comparison || (view === "difference" && !comparison.compatible)) view = "a";
+    modes.value = view;
+    for (const control of ["view-field", "alignment-field", "clear-comparison", "comparison-panel"]) {
+        show(control, !!comparison);
+    }
+    const levels = [...(comparison?.floors ?? generated.floors).keys()];
+    const first = !resetFloor && levels.includes(z) ? z : levels.includes(0) ? 0 : levels[0];
+    select("floor").replaceChildren(...levels.map(level => option(`z ${level}`, String(level))));
+    select("floor").value = String(first);
+    select("floor").disabled = false;
+    el<HTMLFieldSetElement>("overlays").disabled = false;
+    for (const control of ["compare-file", "trace-file", "fit", "zoom-in", "zoom-out"]) enabled(control, true);
+    show("canvas", true);
+    show("empty", false);
+    const generation = el("generation");
+    generation.replaceChildren();
+    if (mapB) generation.append(create("h3", "Map A"));
+    generation.append(generationDetails(generated));
+    if (mapB) generation.append(create("h3", "Map B"), generationDetails(mapB));
+    chooseFloor(first);
+    fit();
+    syncControls();
+}
+
+async function openFile(file: File, side: "a" | "b") {
+    const request = ++fileRequest[side];
     text("notice", "Reading export…");
     try {
         if (file.size > MAX_EXPORT_BYTES) throw new Error("Export exceeds 32 MiB.");
         const source = await file.text();
-        if (request !== fileRequest) return;
+        if (request !== fileRequest[side]) return;
         const next = parseGenerated(source);
-        generated = next;
-        selected = undefined;
-        const levels = [...next.floors.keys()];
-        const first = next.floors.has(0) ? 0 : levels[0];
-        select("floor").replaceChildren(...levels.map(level => option(`z ${level}`, String(level))));
-        select("floor").value = String(first);
-        select("floor").disabled = false;
-        el<HTMLFieldSetElement>("overlays").disabled = false;
-        for (const control of ["fit", "zoom-in", "zoom-out"]) enabled(control, true);
-        show("canvas", true);
-        show("empty", false);
-        showGeneration(next);
-        chooseFloor(first);
-        fit();
-        syncControls();
-        text("notice", `Opened ${file.name} · ${levels.length} ${levels.length === 1 ? "floor" : "floors"}`);
+        if (side === "a") {
+            generated = next;
+            selected = undefined;
+        } else {
+            mapB = next;
+            view = "difference";
+        }
+        refresh(side === "a");
+        const count = next.floors.size;
+        text(
+            "notice",
+            `Opened ${file.name} as Map ${side.toUpperCase()} · ${count} ${count === 1 ? "floor" : "floors"}`,
+        );
     } catch (error) {
-        if (request === fileRequest) text("notice", errMessage(error));
+        if (request === fileRequest[side]) text("notice", errMessage(error));
     }
 }
 
@@ -263,14 +417,15 @@ async function loadTilesets() {
 }
 
 async function screenshot(options: Screenshot = { overlays: [...overlays] }) {
-    const map = generated;
+    const extent = bounds();
     const renderedFloor = options.floor ?? z;
-    const current = map?.floors.get(renderedFloor);
-    if (!map || assetsPending) throw new Error("Load an export and wait for its tileset before capturing.");
-    if (!current) throw new Error("The requested floor is not in the export.");
+    if (!extent || assetsPending) throw new Error("Load an export and wait for its tileset before capturing.");
+    const display = displayed(renderedFloor, options.view ?? view);
+    if (!display?.floor) throw new Error("The requested floor or comparison view is not available.");
     const activeRenderer = renderer;
-    await prepareFloor(current);
-    return renderGeneratedPNG(map, renderedFloor, activeRenderer, options);
+    await prepareFloor(display.floor);
+    const map = { bounds: extent, floors: new Map([[renderedFloor, display.floor]]) };
+    return renderGeneratedPNG(map, renderedFloor, activeRenderer, options, display.changes);
 }
 
 declare global {
@@ -295,10 +450,53 @@ for (const [name, label] of Object.entries(overlayOptions)) {
     el("overlays").append(node);
 }
 
-const exportFile = input("export-file");
-exportFile.addEventListener("change", () => {
-    const file = exportFile.files?.[0];
-    if (file) void openFile(file);
+for (const [side, id] of [["a", "export-file"], ["b", "compare-file"]] as const) {
+    const field = input(id);
+    field.addEventListener("change", () => {
+        const file = field.files?.[0];
+        if (file) void openFile(file, side);
+    });
+}
+input("trace-file").addEventListener("change", async () => {
+    const field = input("trace-file");
+    const file = field.files?.[0];
+    if (!file) return;
+    const request = ++traceRequest;
+    try {
+        if (file.size > MAX_EXPORT_BYTES) throw new Error("Trace exceeds 32 MiB.");
+        const source = await file.text();
+        if (request !== traceRequest) return;
+        const trace = parseTrace(source);
+        const maps = [generated, mapB].filter(map => map && matchesTrace(map, trace));
+        if (!maps.length) throw new Error("Trace generation metadata does not match either open map.");
+        for (const map of maps) if (map) traces.set(map, trace);
+        text("notice", `Opened ${file.name}`);
+        inspect();
+    } catch (error) {
+        if (request === traceRequest) text("notice", errMessage(error));
+    } finally {
+        if (request === traceRequest) field.value = "";
+    }
+});
+for (const change of Object.keys(changeLabels) as Change[]) {
+    const entry = create("li");
+    const marker = create("b", changeStyle[change].symbol);
+    marker.style.background = changeStyle[change].color;
+    entry.append(marker, changeLabels[change]);
+    el("difference-legend").append(entry);
+}
+click("clear-comparison", () => {
+    fileRequest.b++;
+    mapB = undefined;
+    input("compare-file").value = "";
+    text("notice", "Map B removed.");
+    refresh(false);
+    input("compare-file").focus();
+});
+onChange("alignment", () => refresh(false));
+onChange("view", () => {
+    view = select("view").value as MapView;
+    chooseFloor(z);
 });
 onChange("floor", () => chooseFloor(Number(select("floor").value)));
 onChange("tileset", () => void changeTileset(select("tileset").value));
@@ -307,10 +505,11 @@ click("zoom-in", () => zoom(1.25));
 click("zoom-out", () => zoom(.8));
 click("download", () => {
     const level = z;
+    const label = comparison ? `${view}-` : "";
     void screenshot().then(png => {
         const link = create("a");
         link.href = png;
-        link.download = `generated-z${level}.png`;
+        link.download = `generated-${label}z${level}.png`;
         link.click();
     }).catch(error => text("notice", errMessage(error)));
 });
@@ -346,13 +545,14 @@ canvas.addEventListener("pointermove", event => {
     draw();
 });
 canvas.addEventListener("pointerup", event => {
-    if (!generated || !drag || event.pointerId !== drag.id || drag.moved) return;
+    const extent = bounds();
+    if (!extent || !drag || event.pointerId !== drag.id || drag.moved) return;
     const { x, y } = offset(event);
     const point = {
-        x: generated.bounds[0] + Math.floor((x - camera.x) / (camera.zoom * renderer.width)),
-        y: generated.bounds[1] + Math.floor((y - camera.y) / (camera.zoom * renderer.height)),
+        x: extent[0] + Math.floor((x - camera.x) / (camera.zoom * renderer.width)),
+        y: extent[1] + Math.floor((y - camera.y) / (camera.zoom * renderer.height)),
     };
-    selected = inBounds(point, generated.bounds) ? point : undefined;
+    selected = inBounds(point, extent) ? point : undefined;
     inspect();
 });
 canvas.addEventListener("lostpointercapture", () => {
@@ -361,13 +561,14 @@ canvas.addEventListener("lostpointercapture", () => {
 });
 
 canvas.addEventListener("keydown", event => {
-    if (!generated || event.altKey || event.ctrlKey || event.metaKey) return;
+    const extent = bounds();
+    if (!extent || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === "+" || event.key === "=" || event.key === "-") {
         event.preventDefault();
         zoom(event.key === "-" ? .8 : 1.25);
         return;
     }
-    const [x0, y0, x1, y1] = generated.bounds;
+    const [x0, y0, x1, y1] = extent;
     const dx = Number(event.key === "ArrowRight") - Number(event.key === "ArrowLeft");
     const dy = Number(event.key === "ArrowDown") - Number(event.key === "ArrowUp");
     if (!dx && !dy) return;

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { key, omtKey, parseGenerated } from "../src/generated";
+import { compareGenerated } from "../src/generated-comparison";
 import { screenshotExtent } from "../src/generated-render";
 
 const tile = { position: [-25, 47, 0], terrain: "t_concrete", furniture: "f_null", passable: false };
@@ -62,4 +63,36 @@ it("does not expand coordinate bounds into cells and validates inclusive screens
     ]);
     expect(() => screenshotExtent(world.bounds, [-25, 49, -26, 49])).toThrow(/ordered/);
     expect(() => screenshotExtent(world.bounds, [-25, 46, -25, 49])).toThrow(/within/);
+});
+
+it("aligns facility origins and keeps missing coverage distinct from a footprint change", () => {
+    const a = parseGenerated(
+        JSON.stringify({
+            ...base,
+            generation: { origin: [-2, 1, 0], runtime: "native" },
+            floors: [{ z: 0, tiles: [{ ...tile, door: "closed" }, { ...tile, position: [0, 49, 0] }] }],
+            coverage: { unavailable_segments: [[-2, 1, -2]] },
+            deferred_spawns: [{ position: tile.position, id: "same_id", count: 1 }],
+            items: [{ position: tile.position, id: "object" }],
+        }),
+    );
+    const b = parseGenerated(
+        JSON.stringify({
+            ...base,
+            generation: { origin: [-1, 1, 1], runtime: "browser" },
+            bounds: { min: [-1, 47, -1], max: [0, 49, 1] },
+            floors: [{ z: 1, tiles: [{ ...tile, position: [-1, 47, 1], door: "open", passable: true }] }],
+            coverage: { unavailable_segments: [[-1, 1, -1]], monsters: "active" },
+            monsters: [{ position: [-1, 47, 1], id: "same_id" }],
+            items: [],
+        }),
+    );
+    expect(compareGenerated(a, b, "absolute").footprintMatches).toBe(false);
+    const compare = compareGenerated(a, b, "relative");
+    expect(compare.offset).toEqual([-24, 0, -1]);
+    expect([...compare.floors.keys()]).toEqual([0, -2]);
+    expect(compare.difference(0).changes.get("-25,47")).toEqual(["door", "structure", "entities"]);
+    expect(compare.difference(0).changes.get("0,49")).toEqual(["removed"]);
+    expect(compare.difference(-2).floor.unavailable.get("-2,1")).toEqual([-2, 1, -2]);
+    expect([...compare.commonEntities]).toEqual(["items"]);
 });

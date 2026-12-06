@@ -423,6 +423,7 @@ private:
 protected:
     explicit mapgen_function_json_base(const json_source_location& jsrcloc);
     virtual ~mapgen_function_json_base();
+    auto source_offset() const -> int;
 
     auto setup_common(const JsonObject& jo) -> bool;
     void setup_setmap(const JsonArray& parray);

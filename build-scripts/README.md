@@ -313,9 +313,9 @@ when preparing the build. Changing storage settings requires stopping the old se
 
 `start` waits for the runtime and SDL sizing and reuses an existing session without resetting
 the page. Inspect a screenshot to confirm which screen is visible. `status --json` includes
-the requested and observed viewport, canvas, terminal sizing, focus, and the artifact
-timestamps from the most recent load; the source revision is not verified. Missing artifacts
-require an explicit build; the harness never builds or refreshes them.
+the requested and observed viewport, canvas, terminal sizing, focus, and the
+[available and loaded artifact identities](#check-development-artifact-freshness).
+Missing artifacts require an explicit build; the harness never builds or refreshes them.
 
 Use `press` with Playwright key names such as `ArrowUp`, `Enter`, `Escape`, `PageUp`, and
 `Shift+Tab`; `Up`, `Down`, `Left`, `Right`, and `Esc` also work. Use `type "Silent Orchard"`
@@ -343,6 +343,9 @@ gameplay input, not inside unrelated menus, activities, or modal widgets. `game 
 also inspect the current dialogue topic and rendered responses. Close other modal screens
 normally before issuing more setup commands.
 
+See [verify gameplay with browser state](../docs/en/browser-state.md) for targeted captures,
+comparison, assertions, and worked save/load and restoration recipes.
+
 Scenarios prepare starting states for manual or agent-driven gameplay checks. The automated
 suites do not run them. Use them to play or inspect authored content without adding a dedicated
 regression test; see the [testing policy](../tests/README.md#guidelines).
@@ -361,6 +364,7 @@ regression test; see the [testing policy](../tests/README.md#guidelines).
 | Scenario                  | Starting state                                                                |
 | ------------------------- | ----------------------------------------------------------------------------- |
 | `hub-intercom`            | Beside the intercom with the introductory quest unaccepted                    |
+| `hub-access-turn-in`      | With the Hub clearance quest active and its objective still at the target     |
 | `hub-field-test`          | At the generated field test site with the encounter untouched                 |
 | `hub-field-test-turn-in`  | Beside the intercom with the recorder and the mission awaiting turn-in        |
 | `hub-public-access`       | Authorized for public access, near Administration reception on −2             |
@@ -437,6 +441,13 @@ Teleportation and Lua establish prerequisites, not gameplay results. Start at `e
 walk normally to check navigation; stand beside a door and interact with it normally to check
 access. Use `press`, `type`, `sequence`, and normal gameplay for the behavior under test, then
 verify it with screenshots or `game state`.
+
+#### Development snapshots
+
+Save a prepared character and world with `./browser snapshot create NAME`. Use
+`./browser snapshot restore NAME --discard` to load a fresh copy without saving the active
+game. Snapshots survive harness shutdown and do not replace other worlds. See
+[development snapshots](../docs/en/browser-snapshots.md) for verification and management commands.
 
 #### Maintained and temporary scenarios
 
@@ -545,6 +556,42 @@ Serve or distribute the player HTML, JavaScript, Wasm, `cataclysm-assets.js`, an
 `cataclysm-assets.data` together from the `wasm-tiles/web` output. The Wasm test build also has
 a separate `cataclysm-test-assets` package for test fixtures and tilesets. Refresh it with the same
 wrapper and `--target cataclysm-test-assets` when those inputs change.
+
+## Check development artifact freshness
+
+Run `./dev-status` before reusing a build, or `./dev-status --json` for the component records and
+suggested actions. This check does not configure, build, refresh, or start the player. It uses the
+same `CATA_DOCKER_STORAGE` selection as `./play`. In volume mode it inspects the existing volume
+with a read-only container; in bind mode it reads `out/docker-build` directly. Use `--build-root`
+to inspect another build tree, `--disk-only` to skip the active session, and `--preset wasm-release`
+or `--preset wasm-ci` to inspect a different Wasm preset.
+
+`CURRENT` means the recorded build inputs and output bytes match. `STALE` means relevant inputs
+or the configured build options changed. `MISSING` means a required output is absent or empty.
+`UNKNOWN` means the outputs could not be verified, for example when reusing legacy artifacts with
+no manifest. Running a no-op build does not retroactively verify an older output. If Ninja reports
+no work but you need a receipt, touch an input of the affected target and run the wrapper again:
+`tests/tools/game_inspect.cpp` for the inspector, `build-data/web/shell.html` for the player link,
+or a packaged data file for the asset refresh.
+
+Successful preset builds record the Git revision, configuration, toolchain, completion time, and
+fingerprints for outputs actually regenerated by Ninja. Source fingerprints include consumed
+local edits and new files, not just committed files. Make builds from a stable checkout and use
+the documented wrapper to record the receipts. The receipts advise reuse; Ninja still decides what
+to build. Game data and visual assets are checked separately but share one package, so either can
+require the same [asset refresh](#refresh-browser-assets).
+
+`./browser status` distinguishes artifacts on disk from the bytes served during the current page's
+initialization. Rebuilding or refreshing assets does not change an open page. Save as needed before
+running `./browser reload` to load the new player and assets. A changed harness requires a session
+restart; it is not reloaded with the page. Intentional stale or unverified reuse is allowed, but
+the identity travels with exported maps and development snapshots so results can be interpreted.
+
+For a content-only edit, validate its JSON and run `./dev-status`. If only game data or visual
+assets are stale, refresh the package above rather than relinking. Save if needed, run
+`./browser reload`, and verify the loaded identity with `./browser status` before inspecting
+the change. Use [map captures](../docs/en/game-inspect.md) for generated layout and
+[state captures](../docs/en/browser-state.md) for interaction results.
 
 ## Troubleshooting
 

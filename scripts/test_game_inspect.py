@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import game_inspect as inspect
+from map_compare import compare_maps
 
 
 def generated(seed=1, rotation=0):
@@ -44,6 +45,118 @@ def generated(seed=1, rotation=0):
 
 
 class InspectorTest(unittest.TestCase):
+    def test_explain_filters_using_rotated_facility_relative_square(self):
+        args = inspect.parse_args([
+            "explain", "fixture", "--rotation", "90", "--at=23,0,1", "--include", "loot",
+        ])
+        data = generated(rotation=90)
+        data["generation"]["origin"] = [-1, 0, -1]
+        events = [{"position": [-1, 0, 0], "category": "loot", "value": "test_item", "group": "test_group"}]
+        data["_trace"] = {
+            "format_version": 1, "generation": data["generation"], "events": events, "dropped": 0,
+        }
+
+        def worker(*positional, **options):
+            self.assertEqual(positional, ("generate", "fixture", 1, 90, 1))
+            self.assertEqual(options, {"trace": 4, "trace_at": (23, 0, 1)})
+            return data
+
+        report = inspect.execute(args, worker)
+        self.assertEqual(report["square"]["position"], [-1, 0, 0])
+        self.assertEqual(report["events"], events)
+        with self.assertRaisesRegex(inspect.InspectorError, "no generated tile"):
+            inspect.explain_square(data, (18, 12, 0))
+
+    def test_group_distributions_use_only_observed_generation_groups(self):
+        data = generated(seed=2)
+        data["_trace"] = {"events": [
+            {"category": "loot", "group": "test_group", "count": 1},
+            {"category": "loot", "value": "unattributed_item", "count": 1},
+            {"category": "encounters", "group": "test_encounter", "count": 3},
+        ]}
+        structure = inspect.structural_analysis(data, inspect.tiles_for(data))
+        metrics = inspect.metric_counts(data, structure)
+        self.assertEqual(metrics["generated_loot_groups"], {"test_group": 1})
+        self.assertEqual(metrics["generated_spawn_groups"], {"test_encounter": 3})
+        self.assertEqual(metrics["items"], {"item": 2})
+
+    def test_compare_reports_local_changes_separately_from_footprint_and_missing_coverage(self):
+        a, b = generated(), generated()
+        a["segments"].append({"position": [0, 0, 1], "terrain": "fixture"})
+        b["segments"].append({"position": [0, 0, 1], "terrain": "fixture"})
+        b["floors"].pop()
+        b["coverage"] = {"unavailable_segments": [[0, 0, 1]]}
+        b["floors"][0]["tiles"][1].update(terrain="t_open", door="open", passable=True)
+        result = compare_maps(a, b, mode="structure", alignment="absolute", full=True)
+        self.assertTrue(result["footprint"]["matches"])
+        self.assertEqual(result["structure"]["door"]["differences"], [
+            {"position": (-1, 0, 0), "before": "locked", "after": "open"},
+        ])
+        self.assertEqual(result["structure"]["segment_crossings"]["differences"][0]["after"], "walkable")
+        self.assertEqual(result["coverage"]["unobserved_tiles"]["count"], 1)
+        self.assertIn("coverage", result["not_comparable"])
+        self.assertEqual(result["structure"]["removed_tiles"]["count"], 0)
+        self.assertFalse(result["equal_on_compared_fields"])
+
+        b["coverage"] = {}
+        b["segments"].pop()
+        result = compare_maps(a, b, mode="structure", alignment="absolute", full=True)
+        self.assertFalse(result["footprint"]["matches"])
+        self.assertEqual(result["footprint"]["removed_segments"]["differences"], [(0, 0, 1)])
+        self.assertEqual(result["structure"]["removed_tiles"]["count"], 1)
+
+    def test_compare_population_uses_common_squares_and_never_equates_live_and_deferred(self):
+        a, b = generated(), generated()
+        b["generation"]["runtime"] = "browser"
+        b["coverage"] = {"monsters": "active", "deferred_spawns": "stored"}
+        b["monsters"] = [{"position": [0, 0, 0], "id": "monster"}]
+        b["deferred_spawns"] = [{"position": [0, 0, 0], "id": "monster", "count": 1}]
+        a["npcs"] = [{"position": [0, 0, 0], "id": "npc", "name": "NPC"}]
+        b["npcs"] = [{**a["npcs"][0], "state": {"attitude": 3}}]
+        a["items"] = [{"position": [0, 0, 1], "id": "item", "count": 1}]
+        b["floors"].pop()
+        result = compare_maps(a, b, mode="population", alignment="absolute", full=True)
+        self.assertNotIn("monsters", result["population"])
+        self.assertEqual(result["coverage"]["entities"]["monsters"], {"before": "unavailable", "after": "active"})
+        self.assertEqual(result["population"]["deferred_spawns"]["count_delta"], -1)
+        self.assertEqual(result["population"]["items"]["count_delta"], 0)
+        self.assertEqual(result["not_comparable"]["items"]["outside_common_coverage"]["before"], 1)
+        self.assertEqual(result["population"]["npcs"]["count"], 0)
+        self.assertEqual(result["not_comparable"]["npcs"]["uncaptured_fields"], ["state"])
+
+    def test_compare_wrapper_aligns_facility_origins_and_nested_map_square_coordinates(self):
+        scratch = inspect.ROOT / "out"
+        scratch.mkdir(exist_ok=True)
+        a, b = generated(), generated()
+        a["generation"].update(origin=[0, 0, 0], dimension="fixture")
+        b["generation"].update(origin=[-2, 1, 3], dimension="fixture")
+        a["vehicles"] = [{"id": "vehicle", "position": [0, 0, 0], "footprint": [[1, 0, 0], [0, 0, 0]]}]
+        b["vehicles"] = [{"id": "vehicle", "position": [-48, 24, 3], "footprint": [[-48, 24, 3], [-47, 24, 3]]}]
+        for coord in [*b["bounds"].values(), *(t["position"] for f in b["floors"] for t in f["tiles"])]:
+            coord[:] = [coord[0] - 48, coord[1] + 24, coord[2] + 3]
+        for segment in b["segments"]:
+            x, y, z = segment["position"]
+            segment["position"] = [x - 2, y + 1, z + 3]
+        for entity in b["deferred_spawns"]:
+            entity["position"] = [-48, 24, 3]
+        with tempfile.TemporaryDirectory(dir=scratch) as directory:
+            before, after, output = (Path(directory) / name for name in ("a.json", "b.json", "diff.json"))
+            before.write_text(json.dumps(a), encoding="utf-8")
+            after.write_text(json.dumps({"format_version": 1, "map": b}), encoding="utf-8")
+            subprocess.run(
+                [inspect.ROOT / "game-inspect", "compare", before, after, "--mode", "exact",
+                 "--alignment", "relative", "--full", "--output", output],
+                check=True,
+            )
+            result = json.loads(output.read_text(encoding="utf-8"))
+        self.assertTrue(result["footprint"]["matches"])
+        self.assertTrue(result["equal_on_compared_fields"])
+        self.assertEqual(result["population"]["vehicles"]["count"], 0)
+        self.assertIn("origin", result["metadata_differences"])
+        absolute = compare_maps(a, b, mode="structure", alignment="absolute", full=False)
+        self.assertFalse(absolute["footprint"]["matches"])
+        self.assertEqual(absolute["coverage"]["common_tiles"], 0)
+
     def test_structure_keeps_doors_potential_and_floors_separate(self):
         args = Namespace(full=False, structure=False, include=("monsters", "loot", "structure"))
         result = inspect.map_result(generated(seed=2), args)

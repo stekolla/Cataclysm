@@ -20,6 +20,8 @@ the browser viewport can be smaller than the effective game canvas.
    scenario if one fits. Otherwise use `./browser game new`, the gameplay setup commands, or
    `./browser lua --file` to establish prerequisites. Don't manually create worlds or characters,
    travel, or play through unrelated quests when direct setup suffices.
+   For repeated interactions, use a [development snapshot](../../../docs/en/browser-snapshots.md)
+   to restore the prepared state without rerunning setup.
 4. Confirm the starting state with `./browser game state` and, for visual checks, a screenshot.
    Exercise the behavior itself through the production interface with `press`, `type`, or short
    `sequence` commands. Establish the current screen before sending a sequence.

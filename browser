@@ -19,11 +19,19 @@ Usage: ./browser COMMAND [ARGUMENTS]
   reload                     Reload with the same profile (does not save)
   lua CODE | lua --file PATH Run Lua at the gameplay screen; print JSON
   game new [--seed UINT32]   Start a disposable Survivor world from the title
-  game state                Inspect the current state as JSON
+  game state [--include CATEGORY,...] [--npc TEMPLATE] [--at X,Y,Z] [--var KEY] [--output PATH]
+                             Inspect or capture selected gameplay state as JSON
+  state compare BEFORE.json AFTER.json [--ignore FIELD,...]
+                             Compare captures without a browser session
+  assert mission ID --status STATUS [--file CAPTURE.json]
+  assert inventory ID --count-at-least N [--file CAPTURE.json]
+  assert terrain --at X,Y,Z --id TERRAIN [--file CAPTURE.json]
+                             Verify a condition in gameplay or against a capture
   game goto TERRAIN         Move to a nearby overmap terrain
   game npc TEMPLATE         Move beside an existing NPC
   game talk TEMPLATE        Open the NPC's production dialogue
   game give ITEM [--count N | --charges N]
+  game export [--site | --radius N | --footprint REPORT.json] --output PATH
   game mission assign ID --giver TEMPLATE
   game mission complete ID | game mission goto ID | game mission state ID
   scenario --list           List maintained scenarios
@@ -38,8 +46,13 @@ Usage: ./browser COMMAND [ARGUMENTS]
       --start POINT          Start at a named inspection point
   scenario points | scenario goto POINT
                              List or visit the active scenario's inspection points
-  scenario replay REPORT.json
+  scenario replay REPORT.json [--export PATH]
                              Verify and visit the first inspected natural site at its exact coordinates
+  snapshot create NAME [--description TEXT]
+  snapshot restore NAME --discard
+                             Save a checkpoint or restore into a fresh development world
+  snapshot list | snapshot info NAME | snapshot delete NAME
+                             Manage checkpoints without an active browser
   logs [--tail COUNT] [--errors]
                              Inspect recent browser diagnostics
   help                       Show this help
@@ -65,11 +78,36 @@ case "$command" in
     help|-h|--help) (( $# == 0 )) || bad_usage; usage; exit ;;
     start|stop|reset) (( $# == 0 )) || bad_usage ;;
     status) [[ $# == 0 || ( $# == 1 && $1 == --json ) ]] || bad_usage ;;
-    screenshot|press|type|sequence|focus|resize|reload|logs|lua|game|scenario) ;;
+    screenshot|press|type|sequence|focus|resize|reload|logs|lua|game|scenario|state|assert|snapshot) ;;
     *) bad_usage ;;
 esac
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+if [[ "$command" == snapshot ]]; then
+    case "${1:-}" in
+        list|info|delete)
+            command -v node >/dev/null || error "Offline snapshot management requires Node.js."
+            cd "$root"
+            exec node scripts/browser-snapshot.mjs "$@"
+            ;;
+    esac
+    if [[ "${1:-}" == restore && "${3:-}" == --discard ]]; then
+        printf '%s\n' 'Restoring reloads the game without saving; unsaved gameplay will be discarded.' >&2
+    fi
+fi
+offline_state=false
+if [[ "$command" == state ]]; then
+    offline_state=true
+elif [[ "$command" == assert ]]; then
+    for arg in "$@"; do
+        if [[ "$arg" == --file ]]; then offline_state=true; fi
+    done
+fi
+if [[ "$offline_state" == true ]]; then
+    command -v node >/dev/null || error "Offline state inspection requires Node.js."
+    exec node "$root/scripts/browser-state.mjs" "$command" "$@"
+fi
+
 checkout_id="$(printf '%s' "$root" | git hash-object --stdin)"
 name="cataclysm-browser-$checkout_id"
 if details="$(docker container inspect --format '{{index .Config.Labels "cataclysm.browser.checkout"}} {{.Id}} {{.State.Status}}' "$name" 2>/dev/null)"; then
@@ -91,6 +129,38 @@ remove_session() {
 }
 
 client() {
+    if [[ ( "$1" == game && "${2:-}" == export ) ||
+          ( "$1" == scenario && "${2:-}" == replay && "$#" == 5 && "$4" == --export ) ]]; then
+        local output="" footprint="" temporary=""
+        local -a arguments=("$@")
+        local i
+        for ((i = 2; i < ${#arguments[@]}; ++i)); do
+            case "${arguments[i]}" in
+                --output) output="${arguments[i+1]:-}" ;;
+                --footprint) footprint="${arguments[i+1]:-}" ;;
+            esac
+        done
+        if [[ "$1" == scenario ]]; then
+            footprint="$3"
+            output="$5"
+        fi
+        [[ -n "$output" && "$output" != --* ]] || error 'Map export requires --output PATH.'
+        [[ ! -e "$output" && ! -L "$output" ]] || error "Export already exists: $output"
+        temporary="$(mktemp "$(dirname -- "$output")/.browser-map.XXXXXX")"
+        if [[ -n "$footprint" ]]; then
+            if ! docker exec -i "$container" node scripts/browser-client.mjs "$@" < "$footprint" > "$temporary"; then
+                rm -f -- "$temporary"; return 1
+            fi
+        elif ! docker exec "$container" node scripts/browser-client.mjs "$@" > "$temporary"; then
+            rm -f -- "$temporary"; return 1
+        fi
+        if ! ln -- "$temporary" "$output"; then
+            rm -f -- "$temporary"; return 1
+        fi
+        rm -f -- "$temporary"
+        printf '%s\n' "$output"
+        return
+    fi
     if [[ "$#" == 3 && "$1" == scenario && "$2" == replay ]]; then
         [[ -f "$3" ]] || error "Not an inspector report file: $3"
         docker exec -i -e "CATA_BROWSER_HOST_ROOT=$root" "$container" node scripts/browser-client.mjs "$@" < "$3"

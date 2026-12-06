@@ -48,9 +48,9 @@ async function serve(page: Page) {
     return requests;
 }
 
-const upload = (page: Page, data: unknown) =>
-    page.locator("#export-file").setInputFiles({
-        name: "export.json",
+const upload = (page: Page, data: unknown, side: "A" | "B" = "A") =>
+    page.locator(side === "A" ? "#export-file" : "#compare-file").setInputFiles({
+        name: `map-${side}.json`,
         mimeType: "application/json",
         buffer: Buffer.from(JSON.stringify(data)),
     });
@@ -110,4 +110,49 @@ test("changes floors, inspects sparse cells by keyboard, and retains the last va
     await upload(page, { ...raw, format_version: 2 });
     await expect(page.locator("#notice")).toContainText("only version 1 is supported");
     await expect(floors).toHaveValue("-1");
+});
+
+test("compares sparse exports, shares floor and selection across views, and captures difference PNGs", async ({ page }) => {
+    await page.setViewportSize({ width: 420, height: 760 });
+    await serve(page);
+    await upload(page, {
+        format_version: 1,
+        map: { ...raw, segments: [...raw.segments, { position: [0, 0, -1], terrain: "basement" }] },
+    });
+    await expect(page.getByRole("button", { name: "Download floor PNG" })).toBeEnabled();
+    const [first, second] = raw.floors[0].tiles;
+    await upload(page, {
+        ...raw,
+        generation: { runtime: "browser" },
+        segments: [...raw.segments, { position: [0, 0, -1], terrain: "basement" }],
+        coverage: { unavailable_segments: [[0, 0, -1]], monsters: "active" },
+        floors: [{ z: 0, tiles: [{ ...first, door: "open", passable: true }, second] }],
+        deferred_spawns: undefined,
+        monsters: [{ position: [-24, 12, 0], id: "live_creature" }],
+    }, "B");
+    const view = page.getByRole("combobox", { name: "View", exact: true });
+    await expect(view).toHaveValue("difference");
+    const comparison = page.locator("#comparison-status");
+    await expect(comparison).toContainText("Footprints match.");
+    await expect(comparison).toContainText("1 changed square");
+    await expect(comparison).toContainText("Only Map A captures deferred spawns.");
+    await expect(comparison).toContainText("Only Map B captures live monsters.");
+    await expect(page.getByRole("list", { name: "Difference legend" })).toBeVisible();
+    const inspection = page.locator("#inspection");
+    await expect(inspection).toContainText("locked");
+    await expect(inspection).toContainText("open");
+    await expect(inspection).toContainText("live_creature");
+    const crop: Screenshot["crop"] = [-24, 12, -24, 12];
+    expect(await pixels(page, { crop, view: "difference" })).not.toEqual(await pixels(page, { crop, view: "b" }));
+    await page.locator("#canvas").press("ArrowRight");
+    await view.selectOption("a");
+    await view.selectOption("b");
+    await expect(inspection).toContainText("(-23, 12, 0)");
+    await page.getByRole("combobox", { name: "Floor", exact: true }).selectOption("-1");
+    await view.selectOption("difference");
+    await expect(inspection).toContainText("(-23, 12, -1)");
+    await expect(comparison).toContainText("Some map squares could not be compared");
+    await page.getByRole("button", { name: "Remove Map B" }).click();
+    await expect(view).toBeHidden();
+    await expect(comparison).toBeHidden();
 });

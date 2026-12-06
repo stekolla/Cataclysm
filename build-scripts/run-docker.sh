@@ -57,6 +57,24 @@ export CATA_GID="$(id -g)"
 
 sdk_version=6.0.8
 cata_image="${CATA_DOCKER_IMAGE:-cataclysm-build-env:emsdk-${sdk_version}-python-ccache}"
+if [[ "${1:-}" == "--artifact-status" ]]; then
+    if [[ $# != 2 || "$storage" != volume ]]; then
+        printf 'error: --artifact-status expects a preset and volume storage.\n' >&2
+        exit 2
+    fi
+    checkout_id="$(printf '%s' "$cata_repo_root" | git hash-object --stdin)"
+    build_volume="cataclysm-build-${checkout_id}"
+    if ! docker volume inspect "$build_volume" >/dev/null 2>&1; then
+        printf 'Cannot inspect build volume %s.\n' "$build_volume" >&2
+        exit 1
+    fi
+    exec docker run --rm --pull=never --network none --entrypoint python3 \
+        --user "${CATA_UID}:${CATA_GID}" --workdir /workspace \
+        --volume "$cata_repo_root:/workspace:ro" \
+        --mount "type=volume,src=$build_volume,dst=/workspace/out/build,readonly,volume-nocopy" \
+        "$cata_image" scripts/artifact_identity.py \
+        --build-root out/build --preset "$2" --disk-only --json
+fi
 if ! docker image inspect "${cata_image}" >/dev/null 2>&1; then
     if [[ -n "$browser_session" ]]; then
         printf 'error: Docker image %s is missing. Set up the browser build first (see build-scripts/README.md).\n' "$cata_image" >&2

@@ -14,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 
+import artifact_identity
+
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKER = Path("out/build/linux-tests/tests/cata_inspect")
@@ -29,6 +31,7 @@ COLLECTIONS = (
 )
 TILE_FEATURES = ("terrain", "furniture", "doors", "vertical")
 INCLUDES = (*COLLECTIONS, *TILE_FEATURES, "loot", "segments", "structure")
+TRACE_CATEGORIES = {"terrain": 1, "furniture": 2, "loot": 4, "encounters": 8}
 
 
 class InspectorError(Exception):
@@ -85,6 +88,22 @@ def includes(value):
     return parse_list(value, category, len(INCLUDES))
 
 
+def trace_categories(value):
+    def category(name):
+        if name not in TRACE_CATEGORIES:
+            raise argparse.ArgumentTypeError(f"unknown trace category {name!r}")
+        return TRACE_CATEGORIES[name]
+
+    return sum(parse_list(value, category, len(TRACE_CATEGORIES)))
+
+
+def relative_position(value):
+    values = value.split(",")
+    if len(values) != 3:
+        raise argparse.ArgumentTypeError("expected x,y,z relative to the rotated facility origin")
+    return tuple(bounded(-1_000_000, 1_000_000)(part) for part in values)
+
+
 def parse_args(argv):
     parser = argparse.ArgumentParser(
         prog="game-inspect", description="Generate and inspect maps with the real game engine.",
@@ -94,7 +113,7 @@ def parse_args(argv):
 
     def command(name, help_text, *, projection=False, seeded=False):
         sub = commands.add_parser(name, help=help_text)
-        if name != "inspect":
+        if name not in ("inspect", "compare"):
             sub.add_argument("--no-build", action="store_true", default=argparse.SUPPRESS)
         sub.add_argument("--output", "-o", type=Path, help="write JSON to this file instead of stdout")
         sub.add_argument("--json", action="store_true", help="emit JSON (the default)")
@@ -114,9 +133,27 @@ def parse_args(argv):
     inspect = command("inspect", "inspect an existing map export without Docker", projection=True)
     inspect.add_argument("input", type=Path, help="map export or find result with an embedded map")
 
+    compare = command("compare", "compare two existing map exports without Docker")
+    compare.add_argument("before", type=Path)
+    compare.add_argument("after", type=Path)
+    compare.add_argument("--mode", choices=("structure", "population", "exact"), default="structure")
+    compare.add_argument("--alignment", choices=("absolute", "relative"), default="absolute")
+    compare.add_argument("--full", action="store_true", help="include every difference instead of examples")
+
     export = command("export", "force generation and write a full map export", seeded=True)
     export.add_argument("location")
     export.add_argument("--rotation", type=rotation, default=0)
+    export.add_argument("--trace", type=trace_categories, help="terrain,furniture,loot,encounters")
+    export.add_argument("--trace-at", type=relative_position, help="limit trace to relative x,y,z")
+
+    explain = command("explain", "explain one generated square", seeded=True)
+    explain.add_argument("location")
+    explain.add_argument("--rotation", type=rotation, default=0)
+    explain.add_argument("--at", required=True, type=relative_position, dest="trace_at")
+    explain.add_argument(
+        "--include", type=trace_categories, dest="trace", default=3,
+        help="trace categories: terrain,furniture (default), loot, encounters",
+    )
 
     find = command("find", "search normal overmap generation for a location", projection=True, seeded=True)
     find.add_argument("location")
@@ -136,6 +173,7 @@ def parse_args(argv):
     seeds.add_argument("--seed-list", type=seed_list, help="comma-separated explicit seeds")
     sample.add_argument("--rotations", type=rotations, default=(0,), help="all or comma-separated degrees")
     sample.add_argument("--findings-only", action="store_true", help="omit distributions and per-sample detail")
+    sample.add_argument("--trace-groups", action="store_true", help="measure recorded loot and encounter group placements")
 
     for sub in (generate, inspect, export, find):
         sub.add_argument("--structure", action="store_true", help="attach derived structural metadata")
@@ -143,9 +181,13 @@ def parse_args(argv):
     args = parser.parse_args(argv)
     if args.command == "export" and args.output is None:
         parser.error("export requires --output")
+    if args.command == "export" and args.trace_at is not None and args.trace is None:
+        parser.error("--trace-at requires --trace")
     if args.command == "find" and (args.include or args.structure) and not args.inspect:
         parser.error("find requires --inspect to report map detail")
     if args.command == "sample":
+        if args.trace_groups and args.findings_only:
+            parser.error("--trace-groups requires distributions")
         if args.seed_list is not None and args.seed is not None:
             parser.error("--seed cannot be combined with --seed-list")
         start = args.seed or 1
@@ -166,7 +208,7 @@ def read_result(path):
     return data
 
 
-def run_worker(mode, location, seed, rotate, limit):
+def run_worker(mode, location, seed, rotate, limit, *, trace=None, trace_at=None):
     scratch = ROOT / "out"
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="game-inspect-", dir=scratch) as directory:
@@ -174,17 +216,24 @@ def run_worker(mode, location, seed, rotate, limit):
         user = directory / "user"
         user.mkdir()
         output = directory / "result.json"
+        companion = directory / "trace.json"
+        command = [ROOT / WORKER, mode, location, str(seed), str(rotate), str(limit), user, output]
+        if trace is not None:
+            command += [companion, str(trace), *(str(value) for value in trace_at or ())]
         log = directory / "worker.log"
         with log.open("w+b") as logs:
             result = subprocess.run(
-                [ROOT / WORKER, mode, location, str(seed), str(rotate), str(limit), user, output],
+                command,
                 cwd=ROOT, stdout=logs, stderr=subprocess.STDOUT,
                 env={**os.environ, "HOME": str(directory), "TMPDIR": str(directory)},
             )
             try:
                 if result.returncode:
                     raise InspectorError(f"worker exited with status {result.returncode}")
-                return read_result(output)
+                data = read_result(output)
+                if trace is not None:
+                    data["_trace"] = read_result(companion)
+                return data
             except (OSError, ValueError, InspectorError) as exc:
                 logs.seek(max(0, logs.tell() - 8192))
                 tail = logs.read().decode("utf-8", errors="replace").strip()
@@ -337,6 +386,7 @@ def map_result(data, args):
         "format_version": data["format_version"],
         "generation": data["generation"],
         "bounds": data["bounds"],
+        **({"artifact_identity": data["artifact_identity"]} if "artifact_identity" in data else {}),
         "summary": {
             "segments": len(data["segments"]),
             "floor_levels": [floor["z"] for floor in data["floors"]],
@@ -431,6 +481,11 @@ def metric_counts(data, structure):
                 group = record.get(group_type) or record.get("group")
                 if group is not None:
                     metrics[f"{group_type}s"][group] += count
+    if trace := data.get("_trace"):
+        for record in trace["events"]:
+            if group := record.get("group"):
+                metric = "generated_loot_groups" if record["category"] == "loot" else "generated_spawn_groups"
+                metrics[metric][group] += record.get("count", 1)
     metrics["doors"].update(door["state"] for door in structure["doors"])
     metrics["structure"].update({
         key: len(structure[key])
@@ -496,7 +551,8 @@ def sample_result(args, worker):
         records = []
         metrics = []
         for seed in args.sample_seeds:
-            data = worker("generate", args.location, seed, rotate, 1)
+            options = {"trace": 12} if args.trace_groups else {}
+            data = worker("generate", args.location, seed, rotate, 1, **options)
             structure = structural_analysis(data, tiles_for(data))
             for finding in sample_findings(structure, data["generation"]):
                 findings[finding["kind"]].append(finding)
@@ -509,6 +565,7 @@ def sample_result(args, worker):
             records.append({
                 "generation": data["generation"],
                 "disconnected_walkable_regions": structure["disconnected_walkable_regions"],
+                **({"trace_dropped": data["_trace"]["dropped"]} if args.trace_groups else {}),
             })
             metrics.append(metric_counts(data, structure))
         if not args.findings_only:
@@ -528,10 +585,32 @@ def sample_result(args, worker):
     }
 
 
+def explain_square(data, at):
+    origin = data["generation"]["origin"]
+    position = tuple(axis * OMT_SIZE + offset for axis, offset in zip(origin[:2], at[:2]))
+    position += (origin[2] + at[2],)
+    tile = tiles_for(data).get(position)
+    if tile is None:
+        raise InspectorError(f"no generated tile at facility-relative position {','.join(map(str, at))}")
+    return {
+        **data["_trace"],
+        "relative_position": at,
+        "square": tile,
+    }
+
+
 def execute(args, worker=run_worker):
     if args.command == "inspect":
         data = read_result(args.input)
         return map_result(data.get("map") or data, args)
+    if args.command == "compare":
+        from map_compare import compare_maps
+
+        before, after = (read_result(path) for path in (args.before, args.after))
+        return compare_maps(
+            before.get("map", before), after.get("map", after),
+            mode=args.mode, alignment=args.alignment, full=args.full,
+        )
     if args.command == "sample":
         return sample_result(args, worker)
     if args.command == "find":
@@ -540,7 +619,11 @@ def execute(args, worker=run_worker):
     if args.command == "region":
         data = worker("region", args.location or "-", args.seed, 0, args.overmaps)
         return region_result(data, args)
-    data = worker("generate", args.location, args.seed, args.rotation, 1)
+    trace = getattr(args, "trace", None)
+    options = {"trace": trace, "trace_at": args.trace_at} if trace is not None else {}
+    data = worker("generate", args.location, args.seed, args.rotation, 1, **options)
+    if args.command == "explain":
+        return explain_square(data, args.trace_at)
     if args.command == "export":
         args.full = True
     return map_result(data, args)
@@ -549,6 +632,10 @@ def execute(args, worker=run_worker):
 def emit(result, output):
     json.dump(result, output, ensure_ascii=False, separators=(",", ":") if "floors" in result else None)
     output.write("\n")
+
+
+def trace_path(path):
+    return path.with_suffix(".trace.json")
 
 
 def check_build_overlap():
@@ -585,6 +672,8 @@ def docker_inspect(argv, args):
             else:
                 with args.output.open("w", encoding="utf-8") as output:
                     shutil.copyfileobj(source, output)
+        if args.command == "export" and args.trace is not None:
+            shutil.copyfile(trace_path(staged), trace_path(args.output))
     return 0
 
 
@@ -607,9 +696,32 @@ def main(argv=None):
                     return build.returncode
             if not os.access(ROOT / WORKER, os.X_OK):
                 raise InspectorError("Linux inspector binary unavailable; run without --no-build")
+            identity = artifact_identity.status(
+                ROOT, ROOT / "out/build", selected=("native_inspector",)
+            )["native_inspector"]
+            if identity["status"] != "CURRENT":
+                print(f"game-inspect: warning: native inspector is {identity['status']}: {identity['reason']}",
+                      file=sys.stderr)
+            data_before = artifact_identity.fingerprints(ROOT, ("game_data",))["game_data"]
+            result = execute(args)
+            data_after = artifact_identity.fingerprints(ROOT, ("game_data",))["game_data"]
+            data_identity = {
+                "source": "checkout",
+                "status": "CURRENT" if data_before == data_after else "UNKNOWN",
+                "input_fingerprint": data_before if data_before == data_after else None,
+            }
+            if data_identity["status"] == "UNKNOWN":
+                print("game-inspect: warning: live game data changed during the inspection", file=sys.stderr)
+            result["artifact_identity"] = {"native_inspector": identity, "game_data": data_identity}
+            if isinstance(result.get("map"), dict):
+                result["map"]["artifact_identity"] = result["artifact_identity"]
+            if companion := result.pop("_trace", None):
+                companion["artifact_identity"] = result["artifact_identity"]
+                with trace_path(ROOT / staged).open("w", encoding="utf-8") as output:
+                    emit(companion, output)
             with (ROOT / staged).open("w", encoding="utf-8") as output:
-                emit(execute(args), output)
-        elif args.command == "inspect":
+                emit(result, output)
+        elif args.command in ("inspect", "compare"):
             result = execute(args)
             if args.output is None:
                 emit(result, sys.stdout)
