@@ -36,7 +36,9 @@ Bypass unrelated setup, not the behavior under test. Use the actual character-cr
 to test character creation, the actual dialogue response to test quest acceptance or turn-in,
 and the production trade, combat, and save/load interfaces to test those behaviors. For mission
 mapgen, let the mission's normal start effects run; do not place the expected encounter yourself.
-Use focused existing tests where they suffice; browser scenarios complement them.
+Use focused existing tests where they suffice. Browser scenarios prepare a starting state for
+interactive verification of authored content; they are not permanent automated regressions.
+See the [testing policy](../../../tests/README.md#guidelines).
 
 The [gameplay command guide](../../../build-scripts/README.md#direct-gameplay-setup) lists the
 initial scenarios and explains how to write new ones. Screenshots are still the primary

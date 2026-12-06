@@ -862,44 +862,6 @@ TEST_CASE("lua_activity_without_callback_finishes", "[lua]") {
     CHECK(get_avatar().activity->is_null());
 }
 
-/// A real Hub turret only changes to the visitor-friendly faction after Light Retrieval.
-TEST_CASE("robofac_authorization_updates_real_active_turrets", "[lua][robofac]") {
-    clear_all_state();
-    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
-    auto lua = make_lua_state();
-
-    auto test_data = lua.create_table();
-    lua.globals()["test_data"] = test_data;
-
-    auto& avatar = get_avatar();
-    const auto clearance = std::string(
-        "npctalk_var_dialogue_intercom_completed_robofac_intercom_3");
-    const auto previous = avatar.get_value(clearance);
-    const auto restore_clearance = on_out_of_scope([&] {
-        if (previous.empty()) {
-            avatar.remove_value(clearance);
-        } else {
-            avatar.set_value(clearance, previous);
-        }
-    });
-    avatar.remove_value(clearance);
-    auto& turret = spawn_test_monster("mon_robofac_turret_light", tripoint_bub_ms{51, 50, 0});
-    const auto location = project_to<coords::omt>(turret.abs_pos());
-    const auto previous_terrain = get_active_overmapbuffer().ter(location);
-    get_active_overmapbuffer()
-        .ter_set(location, oter_str_id("robofachq_surface_entrance_north").id());
-    const auto restore_terrain = on_out_of_scope([&] {
-        get_active_overmapbuffer().ter_set(location, previous_terrain);
-        avatar.remove_value("npctalk_var_hub01_security_clearance");
-    });
-    test_data["turret"] = &turret;
-
-    run_lua_test_script(lua, "robofac_actual_authorization_test.lua");
-
-    CHECK_FALSE(test_data.get<bool>("turret_authorized_before_clearance"));
-    CHECK(test_data.get<bool>("turret_authorized"));
-}
-
 TEST_CASE("lua_nearby_omt_creature_queries_return_active_creatures", "[lua][creature]") {
     clear_all_state();
     auto lua = make_lua_state();
@@ -3485,23 +3447,6 @@ TEST_CASE("lua_require_dotted", "[lua]") {
 
     REQUIRE(result_add == 30); // 10 + 20
     REQUIRE(result_mul == 21); // 3 * 7
-}
-
-/// Use a fake location and UI to check elevator access and the scope of its turret scan.
-TEST_CASE("robofac_authorization_scans_nearby_hub01_tiles", "[lua][robofac]") {
-    auto lua = make_lua_state();
-    auto test_data = lua.create_table();
-    lua.globals()["test_data"] = test_data;
-
-    run_lua_test_script(lua, "robofac_authorization_scan_test.lua");
-
-    CHECK_FALSE(test_data.get<bool>("elevator_allowed_before_clearance"));
-    CHECK(test_data.get<bool>("elevator_allowed_after_clearance"));
-    CHECK(test_data.get<bool>("monster_authorized"));
-    CHECK(test_data.get<std::string>("hub01_prefix") == "robofachq");
-    CHECK(test_data.get<int>("monster_omt_queries") == 1);
-    CHECK(test_data.get<int>("monster_query_radius") == 4);
-    CHECK(test_data.get<bool>("monster_query_ignores_z"));
 }
 
 TEST_CASE("lua_cooking_enjoy_bonus_applies_to_unheated_comestibles", "[lua][cooking]") {

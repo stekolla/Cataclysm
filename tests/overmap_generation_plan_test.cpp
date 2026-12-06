@@ -8,7 +8,6 @@
 #include "json.h"
 #include "map/map.h"
 #include "map/mapbuffer_registry.h"
-#include "mission.h"
 #include "options.h"
 #include "overmap/overmap.h"
 #include "overmap/overmap_connection.h"
@@ -18,7 +17,6 @@
 #include "overmap/overmapbuffer_registry.h"
 #include "regional_settings.h"
 #include "rng.h"
-#include "scenario.h"
 #include "start_location.h"
 #include "state_helpers.h"
 #include "world.h"
@@ -703,66 +701,4 @@ TEST_CASE("world_seed_placement_sample", "[overmap]") {
             }
         }
     }
-}
-
-TEST_CASE("progression_mission_targets_at_world_setting_extremes", "[integration][overmap]") {
-    const auto city_size = GENERATE(4, 12);
-    const auto city_spacing = GENERATE(2, 5);
-    CAPTURE(city_size, city_spacing);
-    const auto sparse = city_spacing == 5;
-    auto* const original_world = get_active_world()->info;
-    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
-    auto info = WORLDINFO();
-    info.world_name = "progression_world_settings_" + get_pid_string();
-    info.initialize_seed("71432");
-    info.WORLD_OPTIONS.at("CITY_SIZE").setValue(city_size);
-    info.WORLD_OPTIONS.at("CITY_SPACING").setValue(city_spacing);
-    for (const auto* option : {"SPECIALS_DENSITY", "ITEM_SPAWNRATE", "VEHICLE_SPAWNRATE"}) {
-        info.WORLD_OPTIONS.at(option).setValue(sparse ? 0.5f : 2.0f);
-    }
-    for (const auto* option : {"SPAWN_DENSITY", "SPAWN_ANIMAL_DENSITY"}) {
-        info.WORLD_OPTIONS.at(option).setValue(sparse ? 3.0f : 0.5f);
-    }
-    info.WORLD_OPTIONS.at("SPAWN_DELAY").setValue(sparse ? 90 : 0);
-
-    auto& player = get_avatar();
-    auto previous_avatar = avatar();
-    std::swap(player, previous_avatar);
-    const auto restore_avatar = on_out_of_scope([&] { std::swap(player, previous_avatar); });
-    player.setID(character_id(1), true);
-
-    REQUIRE_FALSE(dir_exist(info.folder_path()));
-    const auto cleanup = on_out_of_scope([&] {
-        unload_overmapbuffer_dimension(dimension_id());
-        world_generator->set_active_world(original_world);
-        CHECK(remove_tree(info.folder_path()));
-    });
-    REQUIRE(info.save());
-    unload_overmapbuffer_dimension(dimension_id());
-    world_generator->set_active_world(&info);
-
-    const auto& last_flight = string_id<scenario>("last_flight").obj();
-    const auto start = last_flight.start_location().obj().find_player_initial_location();
-    REQUIRE(start != overmap::invalid_tripoint);
-    player.Character::setpos(project_to<coords::ms>(start));
-    REQUIRE(last_flight.missions().size() == 1);
-    auto refuel = last_flight.missions().front().obj().create(character_id());
-    refuel.assign(player);
-    REQUIRE(refuel.has_target());
-    auto& overmaps = get_primary_overmapbuffer();
-    CHECK(is_ot_match("s_air_hangars", overmaps.ter(refuel.get_target()), ot_match_type::type));
-    player.Character::setpos(project_to<coords::ms>(refuel.get_target()));
-    CHECK(refuel.is_complete(character_id()));
-
-    player.Character::setpos(project_to<coords::ms>(start));
-    const auto& transcript = mission_type_id("MISSION_GET_BLACK_BOX_TRANSCRIPT").obj();
-    REQUIRE(transcript.follow_up == mission_type_id("MISSION_EXPLORE_SARCOPHAGUS"));
-    auto sarcophagus = transcript.follow_up.obj().create(character_id());
-    sarcophagus.assign(player);
-    REQUIRE(sarcophagus.has_target());
-    CHECK(is_ot_match("haz_sar_1_1", overmaps.ter(sarcophagus.get_target()), ot_match_type::type));
-    auto underground = sarcophagus.get_target();
-    underground.z() = -2;
-    player.Character::setpos(project_to<coords::ms>(underground));
-    CHECK(sarcophagus.is_complete(character_id()));
 }

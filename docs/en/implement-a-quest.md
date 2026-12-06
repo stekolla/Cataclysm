@@ -147,7 +147,7 @@ uses the specified quantity. Verify an attempted early turn-in does not consume 
 
 ## Verify the mechanics
 
-Run a [game data-load check](../../tests/README.md#choose-validation-by-change), then a named
-case for the affected states. Check what happens when returning after completion, including
-inventory, NPC dialogue, and any lasting world changes. Play through the changed scenes if
-the automatic check does not establish that the objective is understandable.
+Run a [game data-load check](../../tests/README.md#choose-validation-by-change), then play
+through the affected states. Check inventory, NPC dialogue, and lasting world changes when
+returning after completion. Add a focused automated test only for a changed reusable mechanic
+or a distinct technical regression, not for the authored quest.

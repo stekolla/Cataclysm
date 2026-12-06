@@ -1,88 +1,19 @@
-#include "../../src/map/map.h"
-#include "../catch/catch.hpp"
-#include "../map_helpers.h"
-#include "../state_helpers.h"
 #include "avatar.h"
 #include "cata_utility.h"
-#include "dialogue.h"
+#include "catch/catch.hpp"
 #include "game/creature_iteration.h"
 #include "item.h"
 #include "itype.h"
 #include "iuse_actor.h"
+#include "map/map.h"
+#include "map_helpers.h"
 #include "mattack_actors.h"
-#include "mission.h"
 #include "monexamine.h"
 #include "monster.h"
-#include "npc.h"
-
-#include <algorithm>
-#include <array>
-#include <string>
-#include <utility>
-
-/// Checks the production field-work menu without generating sites: control unlocks the three
-/// conventional trials, and each hybrid needs a concluded bodyguard assignment and its research.
-TEST_CASE("sokolov_robotics_trial_gates", "[data][dialogue][hub_01]") {
-    auto saved_player = avatar();
-    auto& player = get_avatar();
-    std::swap(player, saved_player);
-    const auto restore_player = on_out_of_scope([&] { std::swap(player, saved_player); });
-    auto sokolov = npc();
-    auto conversation = dialogue();
-    conversation.alpha = &player;
-    conversation.beta = &sokolov;
-    const auto offer = [&](const std::string& trial) {
-        conversation.gen_responses(talk_topic("TALK_HUB_SOKOLOV_RESEARCH"));
-        return std::ranges::any_of(conversation.responses, [&](const auto& response) {
-            return response.success.next_topic.id == "TALK_HUB_SOKOLOV_" + trial + "_OFFER";
-        });
-    };
-
-    CHECK(offer("CONTROL"));
-    CHECK_FALSE(offer("BODYGUARD"));
-    CHECK_FALSE(offer("RECON"));
-    CHECK_FALSE(offer("TALON"));
-    player.set_value("npctalk_var_dialogue_hub_robotics_control", "complete");
-    CHECK_FALSE(offer("CONTROL"));
-    CHECK(offer("BODYGUARD"));
-    CHECK(offer("RECON"));
-    CHECK(offer("TALON"));
-
-    const auto* recon = mission_type::get(mission_type_id("MISSION_HUB_ROBOTICS_RECON"));
-    REQUIRE(recon != nullptr);
-    auto active_recon = recon->create(character_id());
-    player.on_mission_assignment(active_recon);
-    CHECK_FALSE(offer("RECON"));
-    CHECK(offer("TALON"));
-
-    struct hybrid_gate {
-        std::string trial;
-        std::string research;
-    };
-    const auto hybrids = std::array{
-        hybrid_gate{.trial = "ASSAULT", .research = "beyond_our_engineering"},
-        hybrid_gate{.trial = "REGEN", .research = "indefinite_regeneration"},
-        hybrid_gate{.trial = "ELECTRIC", .research = "living_circuit"}};
-    for (const auto& hybrid : hybrids) {
-        const auto key = "npctalk_var_dialogue_hub_xenoscience_" + hybrid.research;
-        player.set_value(key, "complete");
-        CHECK_FALSE(offer(hybrid.trial));
-        for (const auto* outcome : {"complete", "failed"}) {
-            CAPTURE(outcome);
-            player.set_value("npctalk_var_dialogue_hub_robotics_bodyguard", outcome);
-            CHECK_FALSE(offer("BODYGUARD"));
-            for (const auto& candidate : hybrids) {
-                CHECK(offer(candidate.trial) == (candidate.trial == hybrid.trial));
-            }
-        }
-
-        player.remove_value(key);
-        player.remove_value("npctalk_var_dialogue_hub_robotics_bodyguard");
-    }
-}
+#include "state_helpers.h"
 
 /// Checks that packing up a damaged pet returns a deployable device without repairing it.
-TEST_CASE("hub_bodyguard_recovery_does_not_repair_damage", "[data][hub_01]") {
+TEST_CASE("recovering_a_deployable_robot_preserves_damage", "[data][robotics]") {
     auto active = monster(mtype_id("mon_hub_bodyguard"));
     active.friendly = -1;
     active.add_effect(efftype_id("pet"), 1_turns);
@@ -99,7 +30,7 @@ TEST_CASE("hub_bodyguard_recovery_does_not_repair_damage", "[data][hub_01]") {
 
 /// Deploys and fires a real TALON, then recovers it and checks it can only reload the
 /// batteries the player picks up again.
-TEST_CASE("hub_laser_talon_preserves_batteries", "[hub_01][robotics]") {
+TEST_CASE("recovering_and_redeploying_a_robot_does_not_duplicate_ammo", "[robotics]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     auto& player = get_avatar();
@@ -160,8 +91,8 @@ TEST_CASE("hub_laser_talon_preserves_batteries", "[hub_01][robotics]") {
     CHECK(redeployed->ammo_count_for_slot(battery) == 1);
 }
 
-/// Checks that a deployed recon drone's scan grants target visibility only with a receiver.
-TEST_CASE("hub_recon_receiver_reveals_marked_hostiles", "[hub_01][robotics]") {
+/// Scanning a target enables special vision for a player carrying a receiver.
+TEST_CASE("recon_scan_grants_special_vision", "[robotics]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     auto& player = get_avatar();

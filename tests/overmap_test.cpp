@@ -395,34 +395,6 @@ TEST_CASE("default_overmap_generation_always_succeeds", "[overmap][slow]") {
         if (--overmaps_to_construct <= 0) { break; }
     }
 }
-namespace {
-
-void do_lab_finale_test() {
-    const point_abs_om origin = point_abs_om(0, -1);
-    static const tripoint_om_omt om_mid{OMAPX / 2, OMAPY / 2, 0};
-
-    ACTIVE_OVERMAP_BUFFER.clear();
-    omt_find_params find_params{};
-    find_params.types.emplace_back("central_lab_endgame", ot_match_type::exact);
-    find_params.search_range = {0, OMAPX / 2};
-    find_params.search_layers = omt_find_all_layers;
-    const tripoint_abs_omt abs_mid = project_combine(origin, om_mid);
-    const tripoint_abs_omt start = ACTIVE_OVERMAP_BUFFER.find_closest(abs_mid, find_params);
-    CHECK(start != overmap::invalid_tripoint);
-}
-
-} // namespace
-
-TEST_CASE("Exactly one endgame lab finale is generated in 0,0 overmap", "[overmap][slow]") {
-    clear_all_state();
-    do_lab_finale_test();
-}
-
-TEST_CASE("Brute force default batch generation to check for RNG bugs", "[.][overmap][slow]") {
-    clear_all_state();
-    for (auto i = 0; i < 3; ++i) { do_lab_finale_test(); }
-}
-
 TEST_CASE("is_ot_match", "[overmap][terrain]") {
     clear_all_state();
     SECTION("exact match") {

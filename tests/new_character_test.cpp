@@ -194,13 +194,11 @@ TEST_CASE("starting_addictions_are_not_duplicated", "[data][new_character]") {
 /// General scenario filtering leaves explicitly authored challenge roles intact.
 TEST_CASE(
     "scenario_professions_keep_specialized_roles_out_of_general_starts", "[data][new_character]") {
-    const auto general = string_id<scenario>("evacuee")->permitted_professions();
-    const auto feral = string_id<scenario>("player_feral")->permitted_professions();
-    const auto character = profession_id("prof_feral_unemployed");
-    CHECK(std::ranges::contains(general, profession_id("elite_specops")));
-    CHECK_FALSE(std::ranges::contains(general, character));
-    CHECK(std::ranges::contains(feral, character));
-    CHECK_FALSE(std::ranges::contains(feral, profession::generic()));
+    const auto general = scenario::generic()->permitted_professions();
+    const auto restricted = string_id<scenario>("player_feral")->permitted_professions();
+    const auto scenario_only = [](const profession_id& id) { return id->has_flag("SCEN_ONLY"); };
+    CHECK(std::ranges::none_of(general, scenario_only));
+    CHECK(std::ranges::any_of(restricted, scenario_only));
     for (const auto& scen : scenario::get_all()) {
         CAPTURE(scen.ident());
         const auto professions = scen.permitted_professions();

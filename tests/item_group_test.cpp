@@ -3,7 +3,6 @@
 #include "item.h"
 #include "item_group.h"
 #include "itype.h"
-#include "profession.h"
 #include "requirements.h"
 #include "stringmaker.h"
 
@@ -39,18 +38,6 @@ TEST_CASE("item group ammo loading unwraps packaged ammunition", "[item_group]")
     REQUIRE(gun);
     CHECK(gun->ammo_current() == itype_id(ammo_id));
     CHECK(gun->ammo_remaining() == expected_charges);
-}
-
-TEST_CASE("delinquent starts with a water-loaded super soaker", "[item_group][profession]") {
-    namespace ranges = std::ranges;
-    const auto male = GENERATE(false, true);
-    const auto items = string_id<profession>("jdelinquent")->items(male, {});
-    const auto soaker = ranges::find_if(items, [](const auto& candidate) {
-        return candidate->typeId() == itype_id("super_soaker");
-    });
-    REQUIRE(soaker != items.end());
-    CHECK((*soaker)->ammo_current() == itype_id("water"));
-    CHECK((*soaker)->ammo_remaining() == 8);
 }
 
 TEST_CASE("spawn with default charges and with ammo", "[item_group]") {

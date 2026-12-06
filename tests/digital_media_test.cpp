@@ -309,15 +309,6 @@ TEST_CASE(
     CHECK(file.contents.empty());
 }
 
-TEST_CASE("mp3_players_spawn_with_preloaded_music", "[digital_media][item]") {
-    auto player = item::spawn("mp3");
-    REQUIRE(player->contents.num_item_stacks() == 1);
-    const auto& music = player->contents.front();
-    CHECK(music.typeId() == itype_id("digital_music_collection"));
-    CHECK(music.charges == 20);
-    CHECK(is_digital_file(music));
-}
-
 TEST_CASE("viewing_camera_photos_grants_shared_photo_morale", "[digital_media][morale]") {
     const auto restore_time = restore_on_out_of_scope(calendar::turn);
     calendar::turn = calendar::turn_zero + 12_hours;

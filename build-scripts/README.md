@@ -343,6 +343,10 @@ gameplay input, not inside unrelated menus, activities, or modal widgets. `game 
 also inspect the current dialogue topic and rendered responses. Close other modal screens
 normally before issuing more setup commands.
 
+Scenarios prepare starting states for manual or agent-driven gameplay checks. The automated
+suites do not run them. Use them to play or inspect authored content without adding a dedicated
+regression test; see the [testing policy](../tests/README.md#guidelines).
+
 ```sh
 ./browser start
 ./browser scenario --list

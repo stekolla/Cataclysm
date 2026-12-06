@@ -8,13 +8,10 @@
 #include "damage.h"
 #include "examine_item_menu.h"
 #include "item.h"
-#include "item_factory.h"
-#include "item_group.h"
 #include "itype.h"
 #include "json.h"
 #include "map/map.h"
 #include "map_helpers.h"
-#include "mod_manager.h"
 #include "monster.h"
 #include "npc.h"
 #include "options_helpers.h"
@@ -27,81 +24,11 @@
 #include "units.h"
 
 #include <algorithm>
-#include <array>
 #include <climits>
 #include <list>
 #include <memory>
-#include <set>
 #include <sstream>
 #include <string>
-
-/// Check loaded loot groups, not spawned samples, so every obtainable module and restricted
-/// location is covered.
-TEST_CASE("bionic_surgery_loot_classifies_core_modules", "[data][bionics]") {
-    const auto items_in = [](const char* group) {
-        return item_group::every_possible_item_from(item_group_id(group));
-    };
-    const auto tiers = std::array{
-        items_in("bionics_commercial"), items_in("bionics_advanced"),
-        items_in("bionics_experimental"), items_in("bionics_post_cataclysm")};
-    const auto& experimental = tiers[2];
-    const auto& new_developments = tiers[3];
-    const auto core = mod_management::get_default_core_content_pack();
-    const auto internal = std::
-        set{itype_id("bio_reactoroverride"), itype_id("bio_perpetual_test"),
-            itype_id("debug_bio_fuel_cell")};
-    auto classified = std::set<const itype*>{};
-    for (const auto& tier : tiers) {
-        REQUIRE_FALSE(tier.empty());
-        for (const auto* type : tier) {
-            CAPTURE(type->get_id().str());
-            REQUIRE(type->bionic);
-            CHECK(classified.insert(type).second);
-            CHECK_FALSE(internal.contains(type->get_id()));
-            CHECK(type->bionic->difficulty > 0);
-            CHECK_FALSE(type->bionic->id->has_flag(flag_id("BIONIC_FAULTY")));
-        }
-    }
-    for (const auto* type : item_controller->all()) {
-        if (type->src.empty() || type->src.back().second != core || !type->bionic
-            || internal.contains(type->get_id())
-            || type->bionic->id->has_flag(flag_id("BIONIC_FAULTY"))) {
-            continue;
-        }
-        CAPTURE(type->get_id().str());
-        CHECK(classified.contains(type));
-    }
-    for (const auto* type : items_in("vault_good")) {
-        if (type->bionic) { CHECK(tiers[0].contains(type)); }
-    }
-    for (const auto* group :
-         {"hospital_medical_items", "hospital_lab", "bionics_clinic", "bionics_tech", "bionics_mil",
-          "cyborg_harvest"}) {
-        CAPTURE(group);
-        for (const auto* type : items_in(group)) {
-            CHECK_FALSE(experimental.contains(type));
-            CHECK_FALSE(new_developments.contains(type));
-        }
-    }
-    const auto vault_stock = items_in("bionics_classified");
-    for (const auto* type : experimental) {
-        CAPTURE(type->get_id().str());
-        CHECK(vault_stock.contains(type));
-    }
-}
-
-/// Load the real definitions to catch retired CBMs reappearing as items or installed bionics.
-TEST_CASE("retired_cbms_are_not_defined", "[data][bionics]") {
-    for (const auto* id :
-         {"afs_bio_linguistic_coprocessor", "bio_emp", "bio_furnace", "bio_infrared",
-          "bio_meteorologist", "bio_ods", "bio_scent_vision", "bio_watch"}) {
-        CAPTURE(id);
-        CHECK_FALSE(itype_id(id).is_valid());
-        CHECK_FALSE(bionic_id(id).is_valid());
-    }
-    CHECK_FALSE(itype_id("AID_bio_watch").is_valid());
-    CHECK_FALSE(itype_id("AID_bio_meteorologist").is_valid());
-}
 
 static void clear_bionics(player& p) {
     p.my_bionics->clear();

@@ -53,12 +53,11 @@ description.
 
 ## Verify the change
 
-For module definitions and loot, use the data-load test and the
-[bionic loot case](../../tests/bionics_test.cpp):
+For module definitions and loot, use the data-load test and verify authored loot placement
+interactively when appropriate:
 
 ```sh
 ./test data game_data_loads_and_finalizes --no-build
-./test data bionic_surgery_loot_classifies_core_modules --no-build
 ```
 
 For surgery, power consumption, save/load, or removal, choose a case that covers the affected

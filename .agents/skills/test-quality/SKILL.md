@@ -11,6 +11,10 @@ to decide when and how to compile and run them.
 ## Gates
 
 - Test one behavior contract, not incidental implementation details.
+- Test reusable behavior, not authored content or balance. For content-only changes, use
+  existing structural checks and interactive gameplay instead of dedicated integration or
+  browser regressions. Use a production fixture only for a concrete technical regression
+  when a smaller fixture is impractical. See the [testing policy](../../../tests/README.md#guidelines).
 - Default to isolated `[unit]` tests that run without game data, a world, or a map. Add an
   `[data]` test when the contract needs loaded definitions without a world or map. Use integration
   when the contract requires interacting gameplay systems and `[wasm]` for browser, video, or GPU.

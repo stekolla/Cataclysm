@@ -178,21 +178,6 @@ TEST_CASE("nutrition_retains_toxins_and_dietary_classification", "[integration][
     }
 }
 
-/// Load the real definitions to catch retired requirements reappearing.
-TEST_CASE("dietary_vitamin_requirements_are_not_loaded", "[data][calorie_reserve]") {
-    for (const auto* id : {"vitA", "vitB", "vitC", "calcium", "iron"}) {
-        CAPTURE(id);
-        CHECK_FALSE(vitamin_id(id).is_valid());
-    }
-    for (const auto* id :
-         {"hypovitA", "hypovitB", "scurvy", "hypocalcemia", "anemia", "hypervitaminosis"}) {
-        CAPTURE(id);
-        CHECK_FALSE(efftype_id(id).is_valid());
-    }
-    REQUIRE(itype_id("vitamins").is_valid());
-    REQUIRE(itype_id("gummy_vitamins").is_valid());
-}
-
 /// Load old calories and compatible counters, then confirm saving cannot apply the old energy
 /// twice.
 TEST_CASE("calorie_reserve_migrates_pending_meals_once", "[integration][calorie_reserve]") {

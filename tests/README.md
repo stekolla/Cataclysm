@@ -29,8 +29,8 @@ that exercise the changed behavior; a successful compile or test listing does no
 ```sh
 ./test unit 'dialogue_escape_does_not_select_an_option'
 ./test integration --list
-./test integration 'refugee_center_staff_offer_their_own_work' --no-build
-./test data 'owen_mercer_dialogue' --no-build
+./test integration 'mission_fixture_delivery_requires_explicit_deposit' --no-build
+./test data 'game_data_loads_and_finalizes' --no-build
 ./test wasm 'dialogue_window_handles_keyboard_input'
 ./test wasm 'dialogue_window_handles_keyboard_input' --no-build
 ```
@@ -45,16 +45,15 @@ binary directly, use a fresh `--user-dir` for each concurrent run.
 
 ## Choose validation by change
 
-| Change                                  | Start with                                                                                              |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Markdown                                | Formatting and affected links                                                                           |
-| Dialogue wording or item prices         | Changed-file syntax and format checks, then `./test data game_data_loads_and_finalizes --no-build`      |
-| Dialogue conditions or knowledge gates  | A named data test with `--no-build` for JSON-only edits                                                 |
-| Mission objectives, rewards, or effects | A named data or integration test based on whether the effect needs a world                              |
-| C++ logic                               | Targeted object compilation and a named test when behavior changes                                      |
-| Bundled Lua                             | [Static checks](../docs/en/write-bundled-lua.md#validate-without-the-browser) and a named headless test |
-| Browser input or rendering              | A named Wasm test using the affected window or renderer                                                 |
-| Browser assets                          | Refresh the asset packages and inspect the affected result                                              |
+| Change                                | Start with                                                                                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Markdown                              | Formatting and affected links                                                                                                                 |
+| Authored dialogue, missions, or items | Existing syntax and structural checks, `./test data game_data_loads_and_finalizes --no-build`, and an interactive check when behavior matters |
+| Dialogue or mission engine logic      | A focused test of the affected mechanism, using loaded definitions or a world only if needed                                                  |
+| C++ logic                             | Targeted object compilation and a named test when behavior changes                                                                            |
+| Bundled Lua                           | [Static checks](../docs/en/write-bundled-lua.md#validate-without-the-browser) and a named headless test                                       |
+| Browser input or rendering            | A named Wasm test using the affected window or renderer                                                                                       |
+| Browser assets                        | Refresh the asset packages and inspect the affected result                                                                                    |
 
 Run the affected full suite when a change touches shared behavior outside the focused checks
 or the scope of a regression is unclear. Use a manual playthrough when behavior spans screens
@@ -133,22 +132,31 @@ comparing runs. See the [native test benchmark](performance.md) and the
 
 ## Guidelines
 
-Put tests for a named NPC's authored dialogue, trade, missions, or rewards in
-`tests/npc/<npc_name>_test.cpp`. Keep multi-NPC progression tests with the settlement or
-questline they cover, and keep dialogue engine and browser tests separate from NPC content.
+Automated tests validate software behavior and reusable gameplay mechanisms, not individual
+authored content or balance decisions.
 
-Write isolated `[unit]` tests by default. Test the smallest behavior that proves the contract
-without booting game systems. Use a data test for definition-dependent logic. Add an integration
-test when the behavior needs interacting game systems, such as a save failure rolling back a
-dimension transition. Give each new test a short
-`///` comment explaining what it checks, why it matters, and how it exercises the behavior.
+- **Content-only changes:** Do not add dedicated C++ integration tests or automated browser
+  regressions for individual NPCs, quests, factions, merchants, encounters, or locations. Run
+  existing data loading and structural checks. Use manual or agent-driven gameplay to verify
+  authored behavior, such as dialogue branches, progression, or a reward.
+- **Engine changes:** Add focused coverage for changed mechanics and avoid duplicating existing
+  tests. Prefer isolated `[unit]` cases and minimal, purpose-built fixtures. Use `[data]` when the
+  contract needs loaded definitions and integration only when it needs interacting game systems.
+- **Bug fixes:** Test the underlying technical failure, not every content instance it affects.
+  Use a production fixture only when it covers a concrete regression and a smaller fixture is
+  impractical. Assert the reusable behavior, not incidental wording, quantities, or tuning.
+
+Give each new test a short `///` comment explaining what it checks, why it matters, and how it
+exercises the behavior.
 
 ### Browser and UI changes
 
 Use the [interactive browser harness](../build-scripts/README.md#interactive-browser-testing)
 and [browser-testing skill](../.agents/skills/browser-testing/SKILL.md) to check real keyboard
 navigation, rendered screens, and gameplay flows against the existing player. This complements,
-but does not replace, browser smoke tests and automated Catch2 regression tests.
+but does not replace, browser smoke tests and automated Catch2 regression tests for reusable UI
+behavior. Harness scenarios prepare starting states for interactive checks (for example, a
+quest turn-in or a visit to an authored location). They are not automated regression cases.
 
 - Exercise the production refresh path in UI regression tests. Do not prepare layout or paging
   manually.

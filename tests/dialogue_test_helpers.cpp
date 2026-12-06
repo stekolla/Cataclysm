@@ -56,8 +56,6 @@ auto prep_test(dialogue& d) -> npc& {
 
 auto allocate_character_id() -> character_id { return g->assign_npc_id(); }
 
-void assign_avatar_id() { get_avatar().setID(allocate_character_id(), true); }
-
 void dismiss_player_allies() {
     for (auto* ally : g->allies()) { talk_function::leave(*ally); }
 }
