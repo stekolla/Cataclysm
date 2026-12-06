@@ -1,0 +1,17 @@
+[
+  {
+    "type": "mod_tileset",
+    "compatibility": [ "UNDEAD_PEOPLE_BASE", "UNDEAD_PEOPLE" ],
+    "tiles-new": [
+      {
+        "file": "external_tileset/robotics.png",
+        "tiles": [
+          { "id": "mon_security_android", "fg": 0, "rotates": false },
+          { "id": "mon_grocerybot_haywire", "fg": 1, "rotates": false },
+          { "id": "mon_haulerbot_haywire", "fg": 2, "rotates": false },
+          { "id": "mon_hazmatbot_haywire", "fg": 3, "rotates": false }
+        ]
+      }
+    ]
+  }
+]

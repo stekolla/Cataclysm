@@ -1232,6 +1232,37 @@
   },
   {
     "type": "GENERIC",
+    "id": "broken_security_android",
+    "copy-from": "broken_copbot",
+    "name": { "str": "broken security android" },
+    "description": "The wreck of a commercial security android.  Its reinforced casing still holds a few salvageable components.",
+    "volume": "100 L"
+  },
+  {
+    "type": "GENERIC",
+    "id": "broken_grocerybot_haywire",
+    "copy-from": "broken_grocerybot",
+    "name": { "str": "broken haywire grocery bot" },
+    "description": "The wreck of a haywire grocery bot.  Its battered case can still be gutted for parts.",
+    "weight": "81500 g"
+  },
+  {
+    "type": "GENERIC",
+    "id": "broken_haulerbot_haywire",
+    "copy-from": "broken_haulerbot",
+    "name": { "str": "broken haywire hauler bot" },
+    "description": "The wreck of a haywire hauler bot.  Its ruined sensor housing and heavy actuators are only useful for parts now."
+  },
+  {
+    "type": "GENERIC",
+    "id": "broken_hazmatbot_haywire",
+    "copy-from": "broken_grocerybot",
+    "name": { "str": "broken haywire cleaner bot" },
+    "description": "The wreck of a haywire Ford Sanitron.  Its damaged attachments and residue-stained casing can be stripped for parts.",
+    "weight": "81500 g"
+  },
+  {
+    "type": "GENERIC",
     "id": "broken_nursebot_defective",
     "name": { "str": "broken nurse bot" },
     "copy-from": "broken_nursebot"

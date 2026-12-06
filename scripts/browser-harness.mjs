@@ -322,12 +322,13 @@ async function engine(wire) {
 
 const scenarios = "tests/browser/scenarios";
 
-async function runScenario({ name, list }) {
+async function runScenario({ name, list, variant }) {
     const names = (await readdir(scenarios))
         .filter((file) => /^[a-z0-9]+(?:-[a-z0-9]+)*\.lua$/.test(file))
         .map((file) => file.slice(0, -4)).sort();
     if (list) return names;
     if (!names.includes(name)) throw new Error(`Unknown scenario: ${name}. Run ./browser scenario --list.`);
+    if (variant && name !== "robotics-combat-sandbox") throw new Error(`Scenario ${name} does not support variants.`);
     const [helpers, script] = await Promise.all([
         readFile(join(scenarios, "_hub.lua"), "utf8"),
         readFile(join(scenarios, `${name}.lua`), "utf8"),
@@ -335,7 +336,7 @@ async function runScenario({ name, list }) {
     await reloadPlayer();
     const world = await engine("new\n12345");
     const state = await engine(`lua\nlocal hub = (function(...)\n${helpers}\nend)(harness)
-return (function(...)\n${script}\nend)(hub, harness)`);
+return (function(...)\n${script}\nend)(hub, harness, ${variant ? JSON.stringify(variant) : "nil"})`);
     return { scenario: name, ...world, state };
 }
 

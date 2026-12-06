@@ -26,7 +26,7 @@ Usage: ./browser COMMAND [ARGUMENTS]
   game give ITEM [--count N | --charges N]
   game mission assign ID --giver TEMPLATE
   game mission complete ID | game mission goto ID | game mission state ID
-  scenario --list | scenario NAME
+  scenario --list | scenario NAME [VARIANT]
                              List or run a fresh-world gameplay scenario
   logs [--tail COUNT] [--errors]
                              Inspect recent browser diagnostics

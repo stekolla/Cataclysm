@@ -68,6 +68,7 @@
 #include "memory_fast.h"
 #include "messages.h"
 #include "monattack.h"
+#include "monfaction.h"
 #include "mongroup.h"
 #include "monster.h"
 #include "morale_types.h"
@@ -5347,6 +5348,11 @@ auto is_hackable_robot(const monster& mon) -> bool {
     return mon.has_flag(MF_ELECTRONIC);
 }
 
+auto is_hostile_robot_in_control_range(const player& p, const monster& mon) -> bool {
+    return !mon.is_dead() && is_hackable_robot(mon) && mon.friendly == 0
+        && rl_dist(p.bub_pos(), mon.bub_pos()) <= 10;
+}
+
 auto get_hackable_friendly_monsters(game& game_ref) -> std::vector<shared_ptr_fast<monster>> {
     auto monsters = game_ref.all_monsters();
     auto& items = monsters.items;
@@ -5363,8 +5369,8 @@ auto get_hackable_friendly_monsters(game& game_ref) -> std::vector<shared_ptr_fa
 } // namespace
 
 bool iuse::robotcontrol_can_target(player* p, const monster& m) {
-    return !m.is_dead() && is_hackable_robot(m) && m.friendly == 0
-        && rl_dist(p->bub_pos(), m.bub_pos()) <= 10;
+    static const mfaction_str_id haywire_bot("haywire_bot");
+    return is_hostile_robot_in_control_range(*p, m) && m.type->default_faction != haywire_bot;
 }
 
 int iuse::robotcontrol(player* p, item* it, bool, const tripoint_bub_ms&) {
@@ -5404,12 +5410,15 @@ int iuse::robotcontrol(player* p, item* it, bool, const tripoint_bub_ms&) {
             std::vector<tripoint_bub_ms> locations;
             int entry_num = 0;
             for (const monster& candidate : ::creature_iteration::all_monsters()) {
-                if (robotcontrol_can_target(p, candidate)
-                    && (!shutdown
-                        || (!candidate.is_hallucination()
-                            && (candidate.type->in_species(species_id("ROBOT"))
-                                || candidate.type->in_species(species_id("ROBOT_FLYING")))
-                            && candidate.bub_pos().z() == p->bub_pos().z() && p->sees(candidate)))) {
+                const bool eligible =
+                    shutdown
+                        ? is_hostile_robot_in_control_range(*p, candidate)
+                              && !candidate.is_hallucination()
+                              && (candidate.type->in_species(species_id("ROBOT"))
+                                  || candidate.type->in_species(species_id("ROBOT_FLYING")))
+                              && candidate.bub_pos().z() == p->bub_pos().z() && p->sees(candidate)
+                        : robotcontrol_can_target(p, candidate);
+                if (eligible) {
                     mons.push_back(::shared_critter_from(candidate));
                     pick_robot.addentry(entry_num++, true, MENU_AUTOASSIGN, candidate.name());
                     tripoint_bub_ms seen_loc;
@@ -5423,7 +5432,10 @@ int iuse::robotcontrol(player* p, item* it, bool, const tripoint_bub_ms&) {
                 }
             }
             if (mons.empty()) {
-                p->add_msg_if_player(m_info, _("No enemy robots in range."));
+                p->add_msg_if_player(
+                    m_info,
+                    shutdown ? _("No enemy robots in range.")
+                             : _("No robots eligible for IFF override in range."));
                 return shutdown ? 0 : it->type->charges_to_use();
             }
             pointmenu_cb callback(locations);

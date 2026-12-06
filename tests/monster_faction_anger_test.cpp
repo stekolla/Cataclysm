@@ -4,6 +4,7 @@
 #include "catch/catch.hpp"
 #include "game/creature_iteration.h"
 #include "item.h"
+#include "iuse.h"
 #include "map_helpers.h"
 #include "monfaction.h"
 #include "monster.h"
@@ -11,6 +12,56 @@
 #include "npc.h"
 #include "options.h"
 #include "state_helpers.h"
+
+TEST_CASE("haywire_robots_target_living_and_undead_but_not_other_robots", "[monster][faction]") {
+    clear_all_state();
+
+    auto& you = get_avatar();
+    auto human = npc();
+    auto ally = npc();
+    ally.set_attitude(NPCATT_FOLLOW);
+    auto zombie = monster(mtype_id("mon_zombie"));
+    auto security = monster(mtype_id("mon_security_android"));
+    auto grocery = monster(mtype_id("mon_grocerybot"));
+    auto hauler = monster(mtype_id("mon_haulerbot"));
+    auto cleaner = monster(mtype_id("mon_hazmatbot"));
+    auto military = monster(mtype_id("mon_turret_medium"));
+    auto other_haywire = monster(mtype_id("mon_grocerybot_haywire"));
+
+    CHECK(security.attitude(&you) == MATT_ATTACK);
+    CHECK(security.attitude(&ally) == MATT_ATTACK);
+    CHECK(security.attitude_to(zombie) == Attitude::A_HOSTILE);
+    CHECK(zombie.attitude_to(security) == Attitude::A_HOSTILE);
+    for (const auto* id :
+         {"mon_grocerybot_haywire", "mon_haulerbot_haywire", "mon_hazmatbot_haywire"}) {
+        CAPTURE(id);
+        auto robot = monster(mtype_id(id));
+        CHECK(robot.attitude(&you) == MATT_ATTACK);
+        CHECK(robot.attitude(&human) == MATT_ATTACK);
+        CHECK(robot.attitude(&ally) == MATT_ATTACK);
+        CHECK(robot.attitude_to(zombie) == Attitude::A_HOSTILE);
+        CHECK(zombie.attitude_to(robot) == Attitude::A_HOSTILE);
+        for (const auto* other :
+             {&security, &grocery, &hauler, &cleaner, &military, &other_haywire}) {
+            CAPTURE(other->type->id.str());
+            CHECK(robot.attitude_to(*other) == Attitude::A_NEUTRAL);
+            CHECK(other->attitude_to(robot) == Attitude::A_NEUTRAL);
+        }
+    }
+}
+
+TEST_CASE("haywire_robots_are_not_eligible_for_iff_override", "[monster][faction]") {
+    clear_all_state();
+
+    auto& you = get_avatar();
+    const auto origin = tripoint_bub_ms(5, 5, 0);
+    you.setpos(origin);
+    auto& security = spawn_test_monster("mon_security_android", origin + tripoint(1, 0, 0));
+    CHECK(iuse::robotcontrol_can_target(&you, security));
+
+    auto& robot = spawn_test_monster("mon_grocerybot_haywire", origin + tripoint(0, 1, 0));
+    CHECK_FALSE(iuse::robotcontrol_can_target(&you, robot));
+}
 
 TEST_CASE("monster_faction_attitude_to_npc_faction", "[monster][faction][npc]") {
     clear_all_state();

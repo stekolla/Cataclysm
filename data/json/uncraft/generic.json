@@ -1191,6 +1191,49 @@
     ]
   },
   {
+    "type": "requirement",
+    "id": "civilian_robot_wreck_salvage",
+    "qualities": [ { "id": "SCREW", "level": 1 }, { "id": "SAW_M", "level": 1 } ],
+    "components": [
+      [ [ "scrap", 30 ] ],
+      [ [ "cable", 12 ] ],
+      [ [ "motor_tiny", 2 ] ],
+      [ [ "power_supply", 1 ] ],
+      [ [ "processor", 1 ] ],
+      [ [ "sensor_module", 1 ] ]
+    ]
+  },
+  {
+    "abstract": "civilian_robot_wreck",
+    "type": "uncraft",
+    "skill_used": "electronics",
+    "difficulty": 4,
+    "time": "45 m",
+    "using": [ [ "soldering_standard", 15 ], [ "welding_standard", 5 ], [ "civilian_robot_wreck_salvage", 1 ] ]
+  },
+  {
+    "result": "broken_security_android",
+    "type": "uncraft",
+    "copy-from": "civilian_robot_wreck"
+  },
+  {
+    "result": "broken_grocerybot_haywire",
+    "type": "uncraft",
+    "copy-from": "civilian_robot_wreck"
+  },
+  {
+    "result": "broken_haulerbot_haywire",
+    "type": "uncraft",
+    "copy-from": "civilian_robot_wreck",
+    "time": "1 h",
+    "components": [ [ [ "scrap", 90 ] ], [ [ "cable", 12 ] ], [ [ "motor_tiny", 6 ] ], [ [ "power_supply", 3 ] ] ]
+  },
+  {
+    "result": "broken_hazmatbot_haywire",
+    "type": "uncraft",
+    "copy-from": "civilian_robot_wreck"
+  },
+  {
     "result": "broken_dispatch",
     "type": "uncraft",
     "skill_used": "electronics",

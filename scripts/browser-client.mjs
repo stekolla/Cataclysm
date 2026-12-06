@@ -66,8 +66,10 @@ function parse(command, args) {
     }
     if (command === "scenario") {
         if (args.length === 1 && args[0] === "--list") return { list: true };
-        if (args.length === 1 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(args[0])) return { name: args[0] };
-        throw new UsageError("Use scenario --list or scenario NAME.");
+        if ([1, 2].includes(args.length) && args.every((arg) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(arg))) {
+            return { name: args[0], variant: args[1] };
+        }
+        throw new UsageError("Use scenario --list or scenario NAME [VARIANT].");
     }
     const positional = [];
     const options = {};

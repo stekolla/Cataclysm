@@ -1,6 +1,33 @@
 [
   {
     "type": "monstergroup",
+    "name": "GROUP_ROBOT_GROCERY",
+    "default": "mon_grocerybot",
+    "monsters": [
+      { "monster": "mon_grocerybot_busted", "freq": 200, "cost_multiplier": 1 },
+      { "monster": "mon_grocerybot_haywire", "freq": 150, "cost_multiplier": 1 }
+    ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_ROBOT_HAULER",
+    "default": "mon_haulerbot",
+    "monsters": [ { "monster": "mon_haulerbot_haywire", "freq": 200, "cost_multiplier": 1 } ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_ROBOT_CLEANER",
+    "default": "mon_hazmatbot",
+    "monsters": [ { "monster": "mon_hazmatbot_haywire", "freq": 200, "cost_multiplier": 1 } ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_ROBOT_COMMERCIAL_SECURITY",
+    "default": "mon_skitterbot",
+    "monsters": [ { "monster": "mon_security_android", "freq": 400, "cost_multiplier": 1 } ]
+  },
+  {
+    "type": "monstergroup",
     "name": "GROUP_ROBOT",
     "default": "mon_manhack",
     "monsters": [
