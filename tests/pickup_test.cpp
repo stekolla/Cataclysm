@@ -20,7 +20,7 @@ static auto count_pickup_items(
     });
 }
 
-TEST_CASE("nearby pickup finds items on all adjacent ground tiles", "[pickup]") {
+TEST_CASE("nearby pickup finds items on all adjacent ground tiles", "[integration][pickup]") {
     clear_all_state();
 
     map& here = get_map();
@@ -42,7 +42,7 @@ TEST_CASE("nearby pickup finds items on all adjacent ground tiles", "[pickup]") 
     CHECK(count_pickup_items(pickup_items, itype_id("jeans")) == 0);
 }
 
-TEST_CASE("nearby pickup finds adjacent vehicle cargo", "[pickup][vehicle]") {
+TEST_CASE("nearby pickup finds adjacent vehicle cargo", "[integration][pickup][vehicle]") {
     clear_all_state();
 
     map& here = get_map();
@@ -66,7 +66,8 @@ TEST_CASE("nearby pickup finds adjacent vehicle cargo", "[pickup][vehicle]") {
     CHECK(count_pickup_items(pickup_items, itype_id("jeans")) == 1);
 }
 
-TEST_CASE("matches_M_filter_only_for_items_made_only_of_material", "[pickup][auto_pickup]") {
+TEST_CASE(
+    "matches_M_filter_only_for_items_made_only_of_material", "[integration][pickup][auto_pickup]") {
     clear_all_state();
     CHECK(
         auto_pickup::autopickup_item_function(*item::spawn_temporary("scrap_copper"), "M:copper"));

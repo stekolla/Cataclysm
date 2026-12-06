@@ -149,13 +149,13 @@ static void filesystem_test_group(
 // HACK: Need to rework std::u8string
 static auto conv_str(const char8_t* c) -> std::string { return reinterpret_cast<const char*>(c); }
 
-TEST_CASE("filesystem_ascii", "[filesystem]") {
+TEST_CASE("filesystem_ascii", "[integration][filesystem]") {
     // English
     filesystem_test_group(
         1, conv_str(u8R"(DwarfFort)"), conv_str(u8R"(warf)"), conv_str(u8R"(fFor)"));
 }
 
-TEST_CASE("filesystem_utf8", "[filesystem]") {
+TEST_CASE("filesystem_utf8", "[integration][filesystem]") {
     // Russian
     filesystem_test_group(
         2, conv_str(u8R"(МамаМылаРаму)"), conv_str(u8R"(амаМ)"), conv_str(u8R"(ылаР)"));
@@ -168,7 +168,7 @@ TEST_CASE("filesystem_utf8", "[filesystem]") {
 // (e.g. "è" vs "e\u0300"), but it also means that paths written with composed chars
 // will have them decomposed when read back from the filesystem.
 // Hence, the 'mayfail' flag.
-TEST_CASE("filesystem_utf8_comp", "[filesystem][!mayfail]") {
+TEST_CASE("filesystem_utf8_comp", "[integration][filesystem][!mayfail]") {
     // Hindi (should be unaffected)
     filesystem_test_group(4, conv_str(u8R"(नमस्ते)"), conv_str(u8R"(स्ते)"), conv_str(u8R"(मस्)"));
     // French (should not decompose into char + combining char)
@@ -179,7 +179,7 @@ TEST_CASE("filesystem_utf8_comp", "[filesystem][!mayfail]") {
         6, conv_str(u8R"(Dw你ы)"), conv_str(u8R"(лаस्तेlé)"), conv_str(u8R"(मябस्or好)"));
 }
 
-TEST_CASE("filesystem_utf8_decomp", "[filesystem]") {
+TEST_CASE("filesystem_utf8_decomp", "[integration][filesystem]") {
     // French (should stay decomposed)
     filesystem_test_group(7, "cre\u0300me bru\u0302le\u0301e", "re\u0300m", "ru\u0302le\u0301");
 }

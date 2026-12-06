@@ -121,7 +121,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "Lua monster special attacks use the real melee actor", "[lua][monster][special_attack]") {
+    "Lua monster special attacks use the real melee actor",
+    "[integration][lua][monster][special_attack]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto& target = get_avatar();
@@ -163,7 +164,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "Lua can enumerate special attacks and toggle them by ID", "[lua][monster][special_attack]") {
+    "Lua can enumerate special attacks and toggle them by ID",
+    "[integration][lua][monster][special_attack]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     get_avatar().setpos(map_local_to_abs(get_map(), tripoint_bub_ms(65, 60, 0)));
@@ -203,7 +205,7 @@ TEST_CASE(
     CHECK_FALSE(mon.special_attack_ready("beta"));
 }
 
-TEST_CASE("Lua reads monster and monster type state", "[lua][monster]") {
+TEST_CASE("Lua reads monster and monster type state", "[integration][lua][monster]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto& target = get_avatar();
@@ -266,7 +268,7 @@ TEST_CASE("Lua reads monster and monster type state", "[lua][monster]") {
 
 TEST_CASE(
     "a Lua attitude function cannot recurse through a special attack",
-    "[lua][monster][special_attack]") {
+    "[integration][lua][monster][special_attack]") {
     clear_all_state();
     sol::state& lua = DynamicDataLoader::get_instance().lua->lua;
     // Register into the live tables rather than calling init_global_state_tables(), which
@@ -466,7 +468,7 @@ TEST_CASE("lua_class_members", "[unit][lua]") {
     REQUIRE(res == "result is Point(12,13)");
 }
 
-TEST_CASE("lua_global_functions", "[lua]") {
+TEST_CASE("lua_global_functions", "[integration][lua]") {
     sol::state lua = make_lua_state();
 
     // Create global table for test
@@ -494,7 +496,7 @@ TEST_CASE("lua_global_functions", "[lua]") {
     REQUIRE(lua_npc_avatar_name == "nil");
 }
 
-TEST_CASE("lua_scenario_binding", "[lua]") {
+TEST_CASE("lua_scenario_binding", "[integration][lua]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     sol::state lua = make_lua_state();
@@ -538,7 +540,7 @@ TEST_CASE("lua_scenario_binding", "[lua]") {
     CHECK(res.get_type() == sol::type::lua_nil);
 }
 
-TEST_CASE("lua_weather_override_can_expire", "[lua][weather]") {
+TEST_CASE("lua_weather_override_can_expire", "[integration][lua][weather]") {
     clear_all_state();
     sol::state lua = make_lua_state();
 
@@ -569,7 +571,7 @@ test_data["weather_after"] = tostring(gapi.get_omt_weather_override(test_data["c
     CHECK_FALSE(get_weather().has_omt_weather_override(center));
 }
 
-TEST_CASE("lua_map_create_item_at_places_without_returning_owned_item", "[lua][map]") {
+TEST_CASE("lua_map_create_item_at_places_without_returning_owned_item", "[integration][lua][map]") {
     clear_all_state();
     auto lua = make_lua_state();
     auto test_data = lua.create_table();
@@ -596,7 +598,9 @@ test_data["item_count"] = #map:get_items_at(test_data["pos"])
     here.i_clear(pos);
 }
 
-TEST_CASE("lua_field_ids_expose_moppable_fields_on_real_map", "[lua][map][fluid_regression]") {
+TEST_CASE(
+    "lua_field_ids_expose_moppable_fields_on_real_map",
+    "[integration][lua][map][fluid_regression]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto& here = get_map();
@@ -636,7 +640,7 @@ return { saw_water = saw_water, saw_fire = saw_fire }
     CHECK(fire_preserved);
 }
 
-TEST_CASE("item_lua_invoke_at_invokes_use_action", "[lua][item]") {
+TEST_CASE("item_lua_invoke_at_invokes_use_action", "[integration][lua][item]") {
     auto lua = make_lua_state();
     lua["invoke_pos"] = get_avatar().bub_pos();
 
@@ -653,7 +657,7 @@ TEST_CASE("item_lua_invoke_at_invokes_use_action", "[lua][item]") {
     CHECK(data.get<itype_id>("item_type") == itype_id("helmet_riot_raised"));
 }
 
-TEST_CASE("minirose_lua_detonates", "[lua][minirose]") {
+TEST_CASE("minirose_lua_detonates", "[integration][lua][minirose]") {
     const auto minirose_id = bionic_id("bio_minirose");
     CHECK(minirose_id->activated);
     CHECK(minirose_id->has_flag(flag_id("BIONIC_TOGGLED")));
@@ -770,7 +774,7 @@ TEST_CASE("minirose_lua_detonates", "[lua][minirose]") {
 
 TEST_CASE(
     "minirose can be disarmed after switching to an npc and back",
-    "[bionics][lua][minirose]["
+    "[integration][bionics][lua][minirose]["
     "npc]") {
     clear_all_state();
     auto& you = get_avatar();
@@ -808,7 +812,7 @@ TEST_CASE(
     CHECK_FALSE(follower.has_active_bionic(minirose_id));
 }
 
-TEST_CASE("lua_activity_bindings", "[lua]") {
+TEST_CASE("lua_activity_bindings", "[integration][lua]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     auto& lua = DynamicDataLoader::get_instance().lua->lua;
@@ -852,7 +856,7 @@ TEST_CASE("lua_activity_bindings", "[lua]") {
     CHECK(test_data.get<int>("finish_nested_charges") == 7);
 }
 
-TEST_CASE("lua_activity_without_callback_finishes", "[lua]") {
+TEST_CASE("lua_activity_without_callback_finishes", "[integration][lua]") {
     clear_all_state();
     auto act = std::make_unique<player_activity>(activity_id("ACT_WASH_SELF"), 0);
     get_avatar().assign_activity(std::move(act));
@@ -862,7 +866,8 @@ TEST_CASE("lua_activity_without_callback_finishes", "[lua]") {
     CHECK(get_avatar().activity->is_null());
 }
 
-TEST_CASE("lua_nearby_omt_creature_queries_return_active_creatures", "[lua][creature]") {
+TEST_CASE(
+    "lua_nearby_omt_creature_queries_return_active_creatures", "[integration][lua][creature]") {
     clear_all_state();
     auto lua = make_lua_state();
 
@@ -883,7 +888,7 @@ TEST_CASE("lua_nearby_omt_creature_queries_return_active_creatures", "[lua][crea
     CHECK(test_data.get<bool>("found_expected_monster"));
 }
 
-TEST_CASE("lua_character_get_items_if_filters_items", "[lua][character][item]") {
+TEST_CASE("lua_character_get_items_if_filters_items", "[integration][lua][character][item]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto lua = make_lua_state();
@@ -928,7 +933,7 @@ TEST_CASE("lua_character_get_items_if_filters_items", "[lua][character][item]") 
     CHECK(test_data.get<int>("by_table") == 1);
 }
 
-TEST_CASE("lua_gapi_get_items_if_filters_map_items", "[lua][item][map]") {
+TEST_CASE("lua_gapi_get_items_if_filters_map_items", "[integration][lua][item][map]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto lua = make_lua_state();
@@ -966,7 +971,7 @@ TEST_CASE("lua_gapi_get_items_if_filters_map_items", "[lua][item][map]") {
     here.i_clear(far_pos);
 }
 
-TEST_CASE("lua_get_items_if_addiction_type_and_material_filters", "[lua][item]") {
+TEST_CASE("lua_get_items_if_addiction_type_and_material_filters", "[integration][lua][item]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto lua = make_lua_state();
@@ -1013,7 +1018,7 @@ TEST_CASE("lua_get_items_if_addiction_type_and_material_filters", "[lua][item]")
     here.i_clear(pos);
 }
 
-TEST_CASE("lua_npc_move_to_binding_moves_real_npc", "[lua][npc]") {
+TEST_CASE("lua_npc_move_to_binding_moves_real_npc", "[integration][lua][npc]") {
     clear_all_state();
     auto lua = make_lua_state();
 
@@ -1039,7 +1044,7 @@ TEST_CASE("lua_npc_move_to_binding_moves_real_npc", "[lua][npc]") {
     CHECK(moving_npc.bub_pos() == destination);
 }
 
-TEST_CASE("lua_place_monster_pins_upgrade_time", "[lua][monster]") {
+TEST_CASE("lua_place_monster_pins_upgrade_time", "[integration][lua][monster]") {
     const auto restore_turn = restore_on_out_of_scope<time_point>(calendar::turn);
     clear_map();
     move_player_out_of_the_way();
@@ -1100,7 +1105,7 @@ TEST_CASE("lua_typed_coords_projection", "[unit][lua]") {
 }
 
 /// Checks that Lua gets only matching field positions in the requested, boundary-clipped range.
-TEST_CASE("lua_find_field_positions", "[lua][map]") {
+TEST_CASE("lua_find_field_positions", "[integration][lua][map]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     auto& here = get_map();
@@ -1132,7 +1137,8 @@ TEST_CASE("lua_find_field_positions", "[lua][map]") {
     }
 }
 
-TEST_CASE("lua_nyctophobia_searches_only_when_a_hallucination_is_due", "[lua][movement]") {
+TEST_CASE(
+    "lua_nyctophobia_searches_only_when_a_hallucination_is_due", "[integration][lua][movement]") {
     auto lua = make_lua_state();
     lua["traits"] = lua.safe_script_file("data/json/lua/traits/lua_traits.lua").get<sol::table>();
     auto result = lua.safe_script(
@@ -1185,7 +1191,8 @@ TEST_CASE("lua_nyctophobia_searches_only_when_a_hallucination_is_due", "[lua][mo
 }
 
 TEST_CASE(
-    "lua_automatic_mopping_requires_successful_walking_with_a_wielded_mop", "[lua][movement]") {
+    "lua_automatic_mopping_requires_successful_walking_with_a_wielded_mop",
+    "[integration][lua][movement]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     auto& user = get_avatar();
@@ -1237,7 +1244,7 @@ TEST_CASE("lua_sonar_uses_authored_terrain_flags", "[data][lua][sonar]") {
 }
 
 /// Exercises named effects at the mission lifecycle boundaries and in a mixed dialogue effect list.
-TEST_CASE("lua_named_mission_and_dialogue_effects", "[lua][mission]") {
+TEST_CASE("lua_named_mission_and_dialogue_effects", "[integration][lua][mission]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     auto saved_user = avatar();
@@ -1293,7 +1300,7 @@ TEST_CASE("lua_named_mission_and_dialogue_effects", "[lua][mission]") {
     CHECK(errors.find("injected dialogue effect failure") != std::string::npos);
 }
 
-TEST_CASE("voltmeter_lua_uses_typed_coordinates", "[lua][voltmeter]") {
+TEST_CASE("voltmeter_lua_uses_typed_coordinates", "[integration][lua][voltmeter]") {
     auto lua = make_lua_state();
     auto test_data = lua.create_table();
     lua.globals()["test_data"] = test_data;
@@ -1343,7 +1350,7 @@ TEST_CASE("lua_coord_cpp_helpers", "[unit][lua]") {
         cata::detail::lua_coords::expect_cpp<tripoint_bub_ms>(lua_pos), std::runtime_error);
 }
 
-TEST_CASE("plumbing_lua_tripoint_migration", "[lua][plumbing]") {
+TEST_CASE("plumbing_lua_tripoint_migration", "[integration][lua][plumbing]") {
     clear_all_state();
     auto lua = make_lua_state();
 
@@ -1549,7 +1556,7 @@ TEST_CASE("plumbing_lua_tripoint_migration", "[lua][plumbing]") {
     get_avatar().cancel_activity();
 }
 
-TEST_CASE("plumbing_lua_morale_refreshes_without_stacking", "[lua][plumbing]") {
+TEST_CASE("plumbing_lua_morale_refreshes_without_stacking", "[integration][lua][plumbing]") {
     clear_all_state();
     auto lua = make_lua_state();
 
@@ -1607,7 +1614,7 @@ TEST_CASE("plumbing_lua_morale_refreshes_without_stacking", "[lua][plumbing]") {
     CHECK(last_message.find("vehicle towel hanger") != std::string::npos);
 }
 
-TEST_CASE("plumbing_lua_data_hooks", "[lua]") {
+TEST_CASE("plumbing_lua_data_hooks", "[integration][lua]") {
     const auto& shower = furn_id("f_shower").obj();
     const auto& bathtub = furn_id("f_bathtub").obj();
     const auto lua_examine = iexamine_function_from_string("lua_examine");
@@ -1635,7 +1642,7 @@ TEST_CASE("plumbing_lua_data_hooks", "[lua]") {
     REQUIRE(vehicle_shower.has_flag("FAUCET"));
 }
 
-TEST_CASE("lua_dimension_rejects_travel_during_save", "[lua][sqlite]") {
+TEST_CASE("lua_dimension_rejects_travel_during_save", "[integration][lua][sqlite]") {
     auto* const active_world = get_active_world();
     REQUIRE(active_world != nullptr);
     const auto cleanup = on_out_of_scope([&]() { active_world->rollback_save_tx(); });
@@ -1719,7 +1726,8 @@ TEST_CASE("lua_dimension_failed_travel_save_can_retry", "[integration][lua][sqli
     CHECK(g->get_current_dimension_id() == dim);
 }
 
-TEST_CASE("lua_delete_dimension_keeps_despawned_monsters_until_turn_cleanup", "[lua]") {
+TEST_CASE(
+    "lua_delete_dimension_keeps_despawned_monsters_until_turn_cleanup", "[integration][lua]") {
     clear_all_state();
     initialize_dimension_test_storage();
     const auto dim = dimension_id("lua_test_delete_keeps_monsters");
@@ -1748,7 +1756,7 @@ TEST_CASE("lua_delete_dimension_keeps_despawned_monsters_until_turn_cleanup", "[
     CHECK(attacker_ref.expired());
 }
 
-TEST_CASE("lua_dimension_target_z_limits", "[lua]") {
+TEST_CASE("lua_dimension_target_z_limits", "[integration][lua]") {
     auto lua = make_lua_state();
     const auto original_dimension = g->get_current_dimension_id();
     const auto original_pos = get_avatar().abs_pos();
@@ -1770,7 +1778,7 @@ TEST_CASE("lua_dimension_target_z_limits", "[lua]") {
     CHECK(get_avatar().abs_pos() == original_pos);
 }
 
-TEST_CASE("lua_dimension_rejects_out_of_range_bounds", "[lua]") {
+TEST_CASE("lua_dimension_rejects_out_of_range_bounds", "[integration][lua]") {
     auto lua = make_lua_state();
     const auto original_dimension = g->get_current_dimension_id();
     const auto original_pos = get_avatar().abs_pos();
@@ -1797,7 +1805,7 @@ TEST_CASE("lua_dimension_rejects_out_of_range_bounds", "[lua]") {
     CHECK_FALSE(MAPBUFFER_REGISTRY.is_registered(dim));
 }
 
-TEST_CASE("lua_dimension_rejects_clipped_specials", "[lua]") {
+TEST_CASE("lua_dimension_rejects_clipped_specials", "[integration][lua]") {
     REQUIRE(overmap_special_id("test_dimension_special_bounds").is_valid());
     auto lua = make_lua_state();
     const auto original_dimension = g->get_current_dimension_id();
@@ -1831,7 +1839,7 @@ TEST_CASE("lua_dimension_rejects_clipped_specials", "[lua]") {
     CHECK_FALSE(has_any_overmapbuffer(dim));
 }
 
-TEST_CASE("lua_dimension_places_complete_special_at_overmap_edges", "[lua]") {
+TEST_CASE("lua_dimension_places_complete_special_at_overmap_edges", "[integration][lua]") {
     clear_all_state();
     initialize_dimension_test_storage();
     const auto dim = dimension_id("lua_test_complete_special");
@@ -1990,7 +1998,7 @@ returned = gapi.place_player_dimension_at({ dimension_id = "", target_ms = retur
 }
 
 #if !defined(_WIN32)
-TEST_CASE("failed dimension deletion preserves saved metadata", "[lua]") {
+TEST_CASE("failed dimension deletion preserves saved metadata", "[integration][lua]") {
     clear_all_state();
     const auto restore_swapping_dimensions = restore_on_out_of_scope(g->swapping_dimensions);
     initialize_dimension_test_storage();
@@ -2038,7 +2046,8 @@ TEST_CASE("failed dimension deletion preserves saved metadata", "[lua]") {
 /// Enter a pocket and call `game::setup`, the step before each new game and each load. Check that
 /// the overworld is the active dimension. Then load the save made before the pocket, to restore
 /// the factions and the reality bubble size for later tests.
-TEST_CASE("resets the active dimension to the overworld in game setup", "[dimension]") {
+TEST_CASE(
+    "resets the active dimension to the overworld in game setup", "[integration][dimension]") {
     clear_all_state();
     initialize_dimension_test_storage();
     const auto dim = dimension_id("test_setup_reset");
@@ -2052,7 +2061,7 @@ TEST_CASE("resets the active dimension to the overworld in game setup", "[dimens
     REQUIRE(g->load(save_t::from_save_id(get_avatar().get_save_id())));
 }
 
-TEST_CASE("lua_dimension_cleanup_preserves_portal_load_requests", "[lua]") {
+TEST_CASE("lua_dimension_cleanup_preserves_portal_load_requests", "[integration][lua]") {
     clear_all_state();
     initialize_dimension_test_storage();
     const auto dim = dimension_id("lua_test_portal_cleanup");
@@ -2097,7 +2106,7 @@ reset = gapi.reset_dimension(cleanup_dimension)
     CHECK_FALSE(MAPBUFFER_REGISTRY.is_registered(dim));
 }
 
-TEST_CASE("lua_pocket_dimension_api", "[lua]") {
+TEST_CASE("lua_pocket_dimension_api", "[integration][lua]") {
     clear_all_state();
     initialize_dimension_test_storage();
     const auto cleanup_test_state = dimension_test_cleanup({
@@ -2186,7 +2195,7 @@ TEST_CASE("lua_pocket_dimension_api", "[lua]") {
     CHECK(zone_manager::get_manager().has(zone_type_no_auto_pickup, original_pos));
 }
 
-TEST_CASE("dimension deletion can retry after saving zones fails", "[lua][sqlite]") {
+TEST_CASE("dimension deletion can retry after saving zones fails", "[integration][lua][sqlite]") {
     clear_all_state();
     initialize_dimension_test_storage();
     const auto target_dimension_id = dimension_id("lua_test_zone_save_failure");
@@ -2254,7 +2263,7 @@ TEST_CASE("dimension deletion can retry after saving zones fails", "[lua][sqlite
         std::ranges::contains(deleted->loaded_dimensions, target_dimension_id, &dimension_info::id));
 }
 
-TEST_CASE("dimension deletion can retry after a full save fails", "[lua][sqlite]") {
+TEST_CASE("dimension deletion can retry after a full save fails", "[integration][lua][sqlite]") {
     const auto fail_before_deletion = GENERATE(true, false);
     CAPTURE(fail_before_deletion);
     clear_all_state();
@@ -2299,7 +2308,9 @@ TEST_CASE("dimension deletion can retry after a full save fails", "[lua][sqlite]
     CHECK_FALSE(std::ranges::contains(saved->loaded_dimensions, dim, &dimension_info::id));
 }
 
-TEST_CASE("lua dimension cleanup replaces records in temporary sqlite world", "[lua][sqlite]") {
+TEST_CASE(
+    "lua dimension cleanup replaces records in temporary sqlite world",
+    "[integration][lua][sqlite]") {
     auto cleanup_function = std::string{};
     SECTION("reset inactive dimension") { cleanup_function = "reset_dimension"; }
     SECTION("delete inactive dimension") { cleanup_function = "delete_dimension"; }
@@ -2593,7 +2604,7 @@ TEST_CASE("lua_get_luna_type", "[unit][lua]") {
     }
 }
 
-TEST_CASE("lua_map_vehicle_replacement", "[lua]") {
+TEST_CASE("lua_map_vehicle_replacement", "[integration][lua]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -2634,7 +2645,7 @@ TEST_CASE("lua_map_vehicle_replacement", "[lua]") {
     CHECK(!has_lock);
 }
 
-TEST_CASE("lua_mapgen_vehicle_replacement", "[lua][mapgen]") {
+TEST_CASE("lua_mapgen_vehicle_replacement", "[integration][lua][mapgen]") {
     clear_all_state();
 
     auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
@@ -2668,7 +2679,7 @@ TEST_CASE("lua_mapgen_vehicle_replacement", "[lua][mapgen]") {
 }
 
 /// Exercises the bundled slimepit's slopes with the real mapgen surface at both depths.
-TEST_CASE("lua_slimepit_slopes_stay_in_bounds", "[lua][mapgen]") {
+TEST_CASE("lua_slimepit_slopes_stay_in_bounds", "[integration][lua][mapgen]") {
     auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
     auto surface = mapgen_constructor(buffer);
     auto lua = make_lua_state();
@@ -2706,7 +2717,7 @@ TEST_CASE("lua_slimepit_slopes_stay_in_bounds", "[lua][mapgen]") {
     CHECK(surface.ter(point_omt_ms(20, 20)) == ter_id("t_rock_floor"));
 }
 
-TEST_CASE("lua_lab_stairs_require_an_unobstructed_floor", "[lua][mapgen]") {
+TEST_CASE("lua_lab_stairs_require_an_unobstructed_floor", "[integration][lua][mapgen]") {
     auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
     auto surface = mapgen_constructor(buffer);
     auto lua = make_lua_state();
@@ -2757,7 +2768,7 @@ auto check_tile_vars_test_results(const sol::table& test_data) -> void {
 
 } // namespace
 
-TEST_CASE("lua_map_tile_vars", "[lua][map]") {
+TEST_CASE("lua_map_tile_vars", "[integration][lua][map]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -2782,7 +2793,7 @@ TEST_CASE("lua_map_tile_vars", "[lua][map]") {
     CHECK_FALSE(here.ter_vars(pos)->contains("lua_key"));
 }
 
-TEST_CASE("lua_mapgen_tile_vars", "[lua][mapgen]") {
+TEST_CASE("lua_mapgen_tile_vars", "[integration][lua][mapgen]") {
     clear_all_state();
 
     auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
@@ -2972,7 +2983,7 @@ TEST_CASE("lua_table_serde_error_rec_table", "[unit][lua]") {
     CHECK(dmsg == "Tried to serialize recursive table structure.");
 }
 
-TEST_CASE("id_conversions", "[lua]") {
+TEST_CASE("id_conversions", "[integration][lua]") {
     sol::state lua = make_lua_state();
 
     sol::table t = lua.create_table();
@@ -3002,7 +3013,7 @@ TEST_CASE("id_conversions", "[lua]") {
     run_lua_test_script(lua, "id_conversions.lua");
 }
 
-TEST_CASE("id_conversions_no_int_id", "[lua]") {
+TEST_CASE("id_conversions_no_int_id", "[integration][lua]") {
     sol::state lua = make_lua_state();
 
     sol::table t = lua.create_table();
@@ -3027,7 +3038,7 @@ TEST_CASE("id_conversions_no_int_id", "[lua]") {
     run_lua_test_script(lua, "id_conversions_no_int_id.lua");
 }
 
-TEST_CASE("catalua_regression_sol_1444", "[lua]") {
+TEST_CASE("catalua_regression_sol_1444", "[integration][lua]") {
     // Regression test for https://github.com/ThePhD/sol2/issues/1444
     sol::state lua = make_lua_state();
     run_lua_test_script(lua, "regression_sol_1444.lua");
@@ -3343,7 +3354,9 @@ TEST_CASE("lua_units_functions", "[unit][lua]") {
     REQUIRE(lua_temperature_equal_to);
 }
 
-TEST_CASE("lua_body_temperature_bindings_preserve_celsius_and_legacy_btu_apis", "[lua][bodytemp]") {
+TEST_CASE(
+    "lua_body_temperature_bindings_preserve_celsius_and_legacy_btu_apis",
+    "[integration][lua][bodytemp]") {
     clear_all_state();
     auto lua = make_lua_state();
     auto& avatar = get_avatar();
@@ -3431,7 +3444,7 @@ TEST_CASE("lua_require_relative", "[unit][lua]") {
     REQUIRE(result_mul == 20); // 4 * 5
 }
 
-TEST_CASE("lua_require_dotted", "[lua]") {
+TEST_CASE("lua_require_dotted", "[integration][lua]") {
     sol::state lua = make_lua_state();
 
     // Create global table for test
@@ -3449,7 +3462,8 @@ TEST_CASE("lua_require_dotted", "[lua]") {
     REQUIRE(result_mul == 21); // 3 * 7
 }
 
-TEST_CASE("lua_cooking_enjoy_bonus_applies_to_unheated_comestibles", "[lua][cooking]") {
+TEST_CASE(
+    "lua_cooking_enjoy_bonus_applies_to_unheated_comestibles", "[integration][lua][cooking]") {
     auto lua = make_lua_state();
     auto test_data = lua.create_table();
     lua.globals()["test_data"] = test_data;
@@ -3635,7 +3649,7 @@ static auto push_hook(sol::state& lua, const std::string& name, Fn&& fn)
 
 // ── Trivial ──────────────────────────────────────────────────────────────────
 
-TEST_CASE("lua_hook_wiring_character_reset_stats", "[lua]") {
+TEST_CASE("lua_hook_wiring_character_reset_stats", "[integration][lua]") {
     clear_all_state();
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
@@ -3652,7 +3666,7 @@ TEST_CASE("lua_hook_wiring_character_reset_stats", "[lua]") {
     CHECK(*char_ptr == &get_avatar());
 }
 
-TEST_CASE("lua_hook_wiring_monster_loaded", "[lua]") {
+TEST_CASE("lua_hook_wiring_monster_loaded", "[integration][lua]") {
     clear_all_state();
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
@@ -3680,7 +3694,7 @@ TEST_CASE("lua_hook_wiring_monster_loaded", "[lua]") {
 
 // ── Easy ─────────────────────────────────────────────────────────────────────
 
-TEST_CASE("lua_hook_wiring_monster_spawn", "[lua]") {
+TEST_CASE("lua_hook_wiring_monster_spawn", "[integration][lua]") {
     clear_all_state();
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
@@ -3705,7 +3719,7 @@ TEST_CASE("lua_hook_wiring_monster_spawn", "[lua]") {
     CHECK(*cre_ptr == static_cast<Creature*>(&mon));
 }
 
-TEST_CASE("lua_hook_wiring_mon_death", "[lua]") {
+TEST_CASE("lua_hook_wiring_mon_death", "[integration][lua]") {
     clear_all_state();
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
@@ -3723,7 +3737,7 @@ TEST_CASE("lua_hook_wiring_mon_death", "[lua]") {
     CHECK(*mon_ptr == &mon);
 }
 
-TEST_CASE("lua_hook_wiring_creature_melee_attacked", "[lua]") {
+TEST_CASE("lua_hook_wiring_creature_melee_attacked", "[integration][lua]") {
     clear_all_state();
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
@@ -3750,7 +3764,7 @@ TEST_CASE("lua_hook_wiring_creature_melee_attacked", "[lua]") {
     CHECK(success->has_value());
 }
 
-TEST_CASE("lua_hook_wiring_npc_loaded", "[lua]") {
+TEST_CASE("lua_hook_wiring_npc_loaded", "[integration][lua]") {
     clear_all_state();
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
@@ -3777,7 +3791,7 @@ TEST_CASE("lua_hook_wiring_npc_loaded", "[lua]") {
 
 // ── Easy with test data (requires test_lua_effect in TEST_DATA/effects.json) ─
 
-TEST_CASE("lua_hook_wiring_character_effect_added", "[lua]") {
+TEST_CASE("lua_hook_wiring_character_effect_added", "[integration][lua]") {
     clear_all_state();
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
@@ -3799,7 +3813,7 @@ TEST_CASE("lua_hook_wiring_character_effect_added", "[lua]") {
     CHECK(*eff_ptr != nullptr);
 }
 
-TEST_CASE("lua_hook_wiring_character_effect_tick", "[lua]") {
+TEST_CASE("lua_hook_wiring_character_effect_tick", "[integration][lua]") {
     clear_all_state();
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
@@ -3822,7 +3836,7 @@ TEST_CASE("lua_hook_wiring_character_effect_tick", "[lua]") {
     CHECK(*eff_ptr != nullptr);
 }
 
-TEST_CASE("lua_hook_wiring_character_effect_removed", "[lua]") {
+TEST_CASE("lua_hook_wiring_character_effect_removed", "[integration][lua]") {
     clear_all_state();
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
@@ -3846,7 +3860,7 @@ TEST_CASE("lua_hook_wiring_character_effect_removed", "[lua]") {
     CHECK(*eff_ptr != nullptr);
 }
 
-TEST_CASE("lua_hook_wiring_mon_effect_added", "[lua]") {
+TEST_CASE("lua_hook_wiring_mon_effect_added", "[integration][lua]") {
     clear_all_state();
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
@@ -3870,7 +3884,7 @@ TEST_CASE("lua_hook_wiring_mon_effect_added", "[lua]") {
     CHECK(*eff_ptr != nullptr);
 }
 
-TEST_CASE("lua_hook_wiring_mon_effect_tick", "[lua]") {
+TEST_CASE("lua_hook_wiring_mon_effect_tick", "[integration][lua]") {
     clear_all_state();
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
@@ -3893,7 +3907,7 @@ TEST_CASE("lua_hook_wiring_mon_effect_tick", "[lua]") {
     CHECK(*eff_ptr != nullptr);
 }
 
-TEST_CASE("lua_hook_wiring_mon_effect_removed", "[lua]") {
+TEST_CASE("lua_hook_wiring_mon_effect_removed", "[integration][lua]") {
     clear_all_state();
     auto& state = *DynamicDataLoader::get_instance().lua;
     sol::state& lua = state.lua;
@@ -3918,7 +3932,7 @@ TEST_CASE("lua_hook_wiring_mon_effect_removed", "[lua]") {
     CHECK(*eff_ptr != nullptr);
 }
 
-TEST_CASE("lua_trait_tick_cache_follows_mutation_changes", "[lua][morale]") {
+TEST_CASE("lua_trait_tick_cache_follows_mutation_changes", "[integration][lua][morale]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto& you = get_avatar();

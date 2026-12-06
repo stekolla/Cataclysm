@@ -20,7 +20,7 @@
 #include <memory>
 #include <string>
 
-TEST_CASE("stats_tracker_count_events", "[stats]") {
+TEST_CASE("stats_tracker_count_events", "[integration][stats]") {
     stats_tracker s;
     event_bus b;
     b.subscribe(&s);
@@ -45,7 +45,7 @@ TEST_CASE("stats_tracker_count_events", "[stats]") {
     CHECK(s.get_events(event_type::character_kills_monster).count(char_is_player) == 2);
 }
 
-TEST_CASE("stats_tracker_total_events", "[stats]") {
+TEST_CASE("stats_tracker_total_events", "[integration][stats]") {
     stats_tracker s;
     event_bus b;
     b.subscribe(&s);
@@ -73,7 +73,7 @@ TEST_CASE("stats_tracker_total_events", "[stats]") {
     CHECK(s.get_events(event_type::character_takes_damage).total("damage", damage_to_any) == 35);
 }
 
-TEST_CASE("stats_tracker_minimum_events", "[stats]") {
+TEST_CASE("stats_tracker_minimum_events", "[integration][stats]") {
     stats_tracker s;
     event_bus b;
     b.subscribe(&s);
@@ -100,7 +100,7 @@ TEST_CASE("stats_tracker_minimum_events", "[stats]") {
     CHECK(s.get_events(am).minimum("z") == -5);
 }
 
-TEST_CASE("stats_tracker_maximum_events", "[stats]") {
+TEST_CASE("stats_tracker_maximum_events", "[integration][stats]") {
     stats_tracker s;
     event_bus b;
     b.subscribe(&s);
@@ -127,7 +127,7 @@ TEST_CASE("stats_tracker_maximum_events", "[stats]") {
     CHECK(s.get_events(am).maximum("z") == 5);
 }
 
-TEST_CASE("stats_tracker_with_event_statistics", "[stats]") {
+TEST_CASE("stats_tracker_with_event_statistics", "[integration][stats]") {
     stats_tracker s;
     event_bus b;
     b.subscribe(&s);
@@ -281,7 +281,7 @@ struct watch_stat: stat_watcher {
     cata_variant value;
 };
 
-TEST_CASE("stats_tracker_watchers", "[stats]") {
+TEST_CASE("stats_tracker_watchers", "[integration][stats]") {
     stats_tracker s;
     event_bus b;
     b.subscribe(&s);
@@ -447,7 +447,7 @@ TEST_CASE("stats_tracker_watchers", "[stats]") {
     }
 }
 
-TEST_CASE("achievements_tracker", "[stats]") {
+TEST_CASE("achievements_tracker", "[integration][stats]") {
     override_option opt("24_HOUR", "military");
 
     std::map<string_id<achievement>, const achievement*> achievements_completed;
@@ -707,7 +707,7 @@ TEST_CASE("achievements_tracker", "[stats]") {
     }
 }
 
-TEST_CASE("stats_tracker_in_game", "[stats]") {
+TEST_CASE("stats_tracker_in_game", "[integration][stats]") {
     get_stats_tracker().clear();
     cata::event e = cata::event::make<event_type::awakes_dark_wyrms>();
     get_event_bus().send(e);

@@ -12,7 +12,9 @@
 #include <utility>
 
 /// Use existing delivery topics to test confirmation, fractional credit, and replay protection.
-TEST_CASE("dialogue_bulk_trade_confirms_payment_and_cannot_replay_a_sale", "[npc_talk][trade]") {
+TEST_CASE(
+    "dialogue_bulk_trade_confirms_payment_and_cannot_replay_a_sale",
+    "[integration][npc_talk][trade]") {
     const auto food = itype_id(GENERATE("jerky", "flour", "vinegar"));
     CAPTURE(food.str());
     get_faction_manager().create_if_needed();

@@ -47,7 +47,8 @@ auto setup_shriek_stun_test() -> shriek_stun_setup {
 } // namespace
 
 TEST_CASE(
-    "special attack dispatch preserves actor and cooldown contracts", "[monster][special_attack]") {
+    "special attack dispatch preserves actor and cooldown contracts",
+    "[integration][monster][special_attack]") {
     auto test_type = mtype_id("mon_test_special_attack").obj();
     test_type.special_attacks.clear();
     auto attack = mtype_special_attack("test", [](monster* mon) -> bool {
@@ -166,7 +167,9 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("a monster killed outright still refuses to dispatch", "[monster][special_attack]") {
+TEST_CASE(
+    "a monster killed outright still refuses to dispatch",
+    "[integration][monster][special_attack]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     get_avatar().setpos(map_local_to_abs(get_map(), tripoint_bub_ms(65, 60, 0)));
@@ -185,7 +188,9 @@ TEST_CASE("a monster killed outright still refuses to dispatch", "[monster][spec
     CHECK_FALSE(mon.special_attack_budget_spent());
 }
 
-TEST_CASE("special attack enable state is queryable and reversible", "[monster][special_attack]") {
+TEST_CASE(
+    "special attack enable state is queryable and reversible",
+    "[integration][monster][special_attack]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     // clear_all_state() parks the avatar on (60, 60, 0), which would block the spawn.
@@ -219,7 +224,8 @@ TEST_CASE("special attack enable state is queryable and reversible", "[monster][
 }
 
 TEST_CASE(
-    "a spent special attack budget suppresses the stock scheduler", "[monster][special_attack]") {
+    "a spent special attack budget suppresses the stock scheduler",
+    "[integration][monster][special_attack]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto& target = get_avatar();
@@ -296,7 +302,9 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("the stock scheduler holds the same reentrancy guard", "[monster][special_attack]") {
+TEST_CASE(
+    "the stock scheduler holds the same reentrancy guard",
+    "[integration][monster][special_attack]") {
     clear_all_state();
     // Declared before the cleanup so it outlives the monster that borrows it.
     auto test_type = mtype_id("mon_test_special_attack_pair").obj();
@@ -335,7 +343,7 @@ TEST_CASE("the stock scheduler holds the same reentrancy guard", "[monster][spec
     CHECK(mon.get_special_attack_cooldown("beta") == 0);
 }
 
-TEST_CASE("hearing protection blocks screecher daze", "[monster][sound]") {
+TEST_CASE("hearing protection blocks screecher daze", "[integration][monster][sound]") {
     const auto protected_item = GENERATE("ear_plugs", "army_powered_earmuffs_on");
     CAPTURE(protected_item);
 
@@ -347,7 +355,7 @@ TEST_CASE("hearing protection blocks screecher daze", "[monster][sound]") {
     CHECK_FALSE(setup.target.has_effect(effect_dazed));
 }
 
-TEST_CASE("screecher dazes unprotected targets", "[monster][sound]") {
+TEST_CASE("screecher dazes unprotected targets", "[integration][monster][sound]") {
     auto setup = setup_shriek_stun_test();
 
     REQUIRE(mattack::shriek_stun(&setup.screecher));

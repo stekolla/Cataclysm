@@ -39,7 +39,7 @@ static const trait_id trait_ILLITERATE("ILLITERATE");
 static const trait_id trait_LOVES_BOOKS("LOVES_BOOKS");
 static const trait_id trait_SPIRITUAL("SPIRITUAL");
 
-TEST_CASE("identifying unread books", "[reading][book][identify]") {
+TEST_CASE("identifying unread books", "[integration][reading][book][identify]") {
     clear_all_state();
     avatar dummy;
 
@@ -66,7 +66,7 @@ TEST_CASE("identifying unread books", "[reading][book][identify]") {
     }
 }
 
-TEST_CASE("reading a book for fun", "[reading][book][fun]") {
+TEST_CASE("reading a book for fun", "[integration][reading][book][fun]") {
     clear_all_state();
     avatar dummy;
 
@@ -128,7 +128,7 @@ TEST_CASE("reading a book for fun", "[reading][book][fun]") {
     }
 }
 
-TEST_CASE("character reading speed", "[reading][character][speed]") {
+TEST_CASE("character reading speed", "[integration][reading][character][speed]") {
     clear_all_state();
     avatar dummy;
 
@@ -170,7 +170,7 @@ TEST_CASE("character reading speed", "[reading][character][speed]") {
     }
 }
 
-TEST_CASE("estimated reading time for a book", "[reading][book][time]") {
+TEST_CASE("estimated reading time for a book", "[integration][reading][book][time]") {
     clear_all_state();
     avatar dummy;
 
@@ -251,7 +251,7 @@ TEST_CASE("estimated reading time for a book", "[reading][book][time]") {
     }
 }
 
-TEST_CASE("reasons for not being able to read", "[reading][reasons]") {
+TEST_CASE("reasons for not being able to read", "[integration][reading][reasons]") {
     clear_all_state();
     avatar dummy;
     std::vector<std::string> reasons;
@@ -351,7 +351,7 @@ TEST_CASE("reasons for not being able to read", "[reading][reasons]") {
 }
 
 // Now that's an ugly test
-TEST_CASE("Learning recipes from books", "[reading][book][recipe]") {
+TEST_CASE("Learning recipes from books", "[integration][reading][book][recipe]") {
     clear_all_state();
     avatar dummy;
     detached_ptr<item> det = item::spawn("recipe_alpha");
@@ -398,7 +398,7 @@ TEST_CASE("Learning recipes from books", "[reading][book][recipe]") {
     }
 }
 
-TEST_CASE("Book recipe entries expose translations", "[reading][book][translation]") {
+TEST_CASE("Book recipe entries expose translations", "[integration][reading][book][translation]") {
     clear_all_state();
 
     detached_ptr<item> det = item::spawn("recipe_alpha");
@@ -436,7 +436,9 @@ static void destroyed_book_test_helper(avatar& u, item* loc) {
     }
 }
 
-TEST_CASE("active night vision tiers allow fine detail vision in darkness", "[reading][vision]") {
+TEST_CASE(
+    "active night vision tiers allow fine detail vision in darkness",
+    "[integration][reading][vision]") {
     clear_all_state();
     clear_avatar();
     set_time(calendar::turn_zero);
@@ -473,7 +475,7 @@ TEST_CASE("active night vision tiers allow fine detail vision in darkness", "[re
     }
 }
 
-TEST_CASE("Losing book during reading", "[reading][book]") {
+TEST_CASE("Losing book during reading", "[integration][reading][book]") {
     clear_all_state();
     set_time(calendar::turn_zero + 12_hours);
     avatar& u = get_avatar();

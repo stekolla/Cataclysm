@@ -25,7 +25,7 @@
 
 TEST_CASE(
     "start_location_burn_places_fire_on_interior_flammable_tiles",
-    "[start_location][field]["
+    "[integration][start_location][field]["
     "fire]") {
     clear_all_state();
     map& here = get_map();

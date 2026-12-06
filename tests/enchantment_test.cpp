@@ -40,7 +40,7 @@ static void clear_items(Character& guy) {
     guy.recalculate_enchantment_cache();
 }
 
-TEST_CASE("Enchantments grant mutations", "[magic][enchantment][trait][mutation]") {
+TEST_CASE("Enchantments grant mutations", "[integration][magic][enchantment][trait][mutation]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -93,7 +93,7 @@ TEST_CASE("Enchantments grant mutations", "[magic][enchantment][trait][mutation]
     }
 }
 
-TEST_CASE("Enchantments apply effects", "[magic][enchantment][effect]") {
+TEST_CASE("Enchantments apply effects", "[integration][magic][enchantment][effect]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -183,7 +183,7 @@ static void tests_stats(
     }
 }
 
-TEST_CASE("Enchantments modify stats", "[magic][enchantment][character]") {
+TEST_CASE("Enchantments modify stats", "[integration][magic][enchantment][character]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -244,7 +244,9 @@ static void tests_speed(Character& guy, int sp_base, int sp_exp) {
 }
 
 /// Starting aptitude enchantments affect permanent attributes and leave raw values untouched.
-TEST_CASE("starting_aptitude_enchantments_modify_base_attributes", "[enchantment][new_character]") {
+TEST_CASE(
+    "starting_aptitude_enchantments_modify_base_attributes",
+    "[integration][enchantment][new_character]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player());
@@ -271,7 +273,7 @@ TEST_CASE("starting_aptitude_enchantments_modify_base_attributes", "[enchantment
     clear_character(*guy.as_player());
 }
 
-TEST_CASE("Enchantments modify speed", "[magic][enchantment][speed]") {
+TEST_CASE("Enchantments modify speed", "[integration][magic][enchantment][speed]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -304,7 +306,7 @@ static void tests_attack_cost(
     }
 }
 
-TEST_CASE("Enchantments modify attack cost", "[magic][enchantment][melee]") {
+TEST_CASE("Enchantments modify attack cost", "[integration][magic][enchantment][melee]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -340,7 +342,7 @@ static void tests_move_cost(Character& guy, int tile_move_cost, int move_cost, i
     }
 }
 
-TEST_CASE("Enchantments modify move cost", "[magic][enchantment][move]") {
+TEST_CASE("Enchantments modify move cost", "[integration][magic][enchantment][move]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -386,7 +388,7 @@ static void tests_metabolic_rate(Character& guy, float norm, float exp) {
     }
 }
 
-TEST_CASE("Enchantments modify metabolic rate", "[magic][enchantment][metabolism]") {
+TEST_CASE("Enchantments modify metabolic rate", "[integration][magic][enchantment][metabolism]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -468,7 +470,7 @@ static void tests_mana_pool_section(const mana_test_case& t) {
     tests_mana_pool(guy, t);
 }
 
-TEST_CASE("Mana pool", "[magic][enchantment][mana]") {
+TEST_CASE("Mana pool", "[integration][magic][enchantment][mana]") {
     clear_all_state();
     for (const mana_test_case& it : mana_test_data) { tests_mana_pool_section(it); }
 }
@@ -531,7 +533,7 @@ static void tests_stamina(
     }
 }
 
-TEST_CASE("Enchantments modify stamina", "[magic][enchantment][stamina]") {
+TEST_CASE("Enchantments modify stamina", "[integration][magic][enchantment][stamina]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -604,7 +606,7 @@ static void tests_need_rate(
     }
 }
 
-TEST_CASE("Enchantments modify thirst rate", "[magic][enchantment][thirst]") {
+TEST_CASE("Enchantments modify thirst rate", "[integration][magic][enchantment][thirst]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -628,7 +630,7 @@ TEST_CASE("Enchantments modify thirst rate", "[magic][enchantment][thirst]") {
     }
 }
 
-TEST_CASE("Enchantments modify fatigue rate", "[magic][enchantment][fatigue]") {
+TEST_CASE("Enchantments modify fatigue rate", "[integration][magic][enchantment][fatigue]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -715,7 +717,7 @@ static void tests_num_dodges(Character& guy) {
     }
 }
 
-TEST_CASE("Enchantments grant bonus dodges", "[magic][enchantment][dodge]") {
+TEST_CASE("Enchantments grant bonus dodges", "[integration][magic][enchantment][dodge]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -723,7 +725,7 @@ TEST_CASE("Enchantments grant bonus dodges", "[magic][enchantment][dodge]") {
     tests_num_dodges(guy);
 }
 
-TEST_CASE("Item enchantments modify item damage", "[magic][enchantment]") {
+TEST_CASE("Item enchantments modify item damage", "[integration][magic][enchantment]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -759,7 +761,7 @@ static auto calc_damage_absorb(Character& guy, damage_type dt, int amount) -> in
     return amount - dmg.damage_units[0].amount;
 }
 
-TEST_CASE("Armor enchantments", "[magic][enchantment][armor]") {
+TEST_CASE("Armor enchantments", "[integration][magic][enchantment][armor]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -840,7 +842,7 @@ TEST_CASE("Armor enchantments", "[magic][enchantment][armor]") {
     }
 }
 
-TEST_CASE("Effect Immunity Enchantments", "[magic][enchantment][effects]") {
+TEST_CASE("Effect Immunity Enchantments", "[integration][magic][enchantment][effects]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -861,7 +863,7 @@ TEST_CASE("Effect Immunity Enchantments", "[magic][enchantment][effects]") {
     }
 }
 
-TEST_CASE("Enchantment Cancels Flags", "[magic][enchantment][flags]") {
+TEST_CASE("Enchantment Cancels Flags", "[integration][magic][enchantment][flags]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -890,7 +892,7 @@ TEST_CASE("Enchantment Cancels Flags", "[magic][enchantment][flags]") {
     }
 }
 
-TEST_CASE("Skill enchantments", "[magic][enchantment][skill]") {
+TEST_CASE("Skill enchantments", "[integration][magic][enchantment][skill]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);
@@ -923,7 +925,7 @@ TEST_CASE("Skill enchantments", "[magic][enchantment][skill]") {
     }
 }
 
-TEST_CASE("Climate Control enchantments", "[magic][enchantment]") {
+TEST_CASE("Climate Control enchantments", "[integration][magic][enchantment]") {
     clear_all_state();
     Character& guy = get_player_character();
     clear_character(*guy.as_player(), true);

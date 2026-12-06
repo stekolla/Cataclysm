@@ -20,10 +20,12 @@
 - Start with a targeted native test. For broader gameplay validation, use
   `./test integration --jobs auto` and reproduce failures with `--jobs 1`.
   See the [test runner guide](tests/README.md#run-native-tests-in-parallel).
-- Default to isolated `[unit]` tests. Use `[data]` for loaded definitions without a world and
-  integration only for behavior that requires interacting systems. Test reusable behavior, not
-  individual authored content. For content-only changes, use existing validation and interactive
-  gameplay checks instead of dedicated integration or browser tests. Run a game data-load check
+- Give every Catch2 case exactly one primary tag: `[unit]`, `[data]`, `[integration]`, or `[wasm]`.
+  Prefer `[unit]`, then `[data]` when loaded definitions suffice. Use `[integration]` only for
+  a concrete dependency on initialized game systems; explain in a short comment why a cheaper
+  environment is insufficient. Calling `clear_all_state()` alone does not justify integration.
+  Test reusable behavior, not individual authored content. For content-only changes, use existing
+  validation and interactive gameplay checks instead of dedicated integration or browser tests. Run a game data-load check
   for dialogue and mission JSON; syntax is not enough. See the [testing policy](tests/README.md#guidelines).
 - Keep foundational headers stable. Prefer direct includes, implementation-local constants,
   and existing subsystem interfaces where they fit. Avoid indirect calls or extra allocations

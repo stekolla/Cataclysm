@@ -9,7 +9,7 @@
 #include <memory>
 #include <string>
 
-TEST_CASE("item sizing display", "[item][iteminfo][display_name][sizing]") {
+TEST_CASE("item sizing display", "[integration][item][iteminfo][display_name][sizing]") {
     clear_all_state();
     GIVEN("player is a normal size") {
         get_avatar().clear_mutations();

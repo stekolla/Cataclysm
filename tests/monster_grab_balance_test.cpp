@@ -27,7 +27,7 @@
 // - Character::get_dodge_base, monster::get_dodge_base
 // - player::get_dodge, monster::get_dodge
 
-TEST_CASE("Monster losing grabbing effect", "[player][melee][grab]") {
+TEST_CASE("Monster losing grabbing effect", "[integration][player][melee][grab]") {
     clear_all_state();
     avatar& dummy = ::get_avatar();
     clear_character(dummy);
@@ -78,7 +78,8 @@ TEST_CASE("Monster losing grabbing effect", "[player][melee][grab]") {
     }
 }
 
-TEST_CASE("Avatar drags manually grabbed monster while moving", "[player][melee][grab]") {
+TEST_CASE(
+    "Avatar drags manually grabbed monster while moving", "[integration][player][melee][grab]") {
     clear_all_state();
     avatar& dummy = ::get_avatar();
     clear_character(dummy);
@@ -104,7 +105,7 @@ TEST_CASE("Avatar drags manually grabbed monster while moving", "[player][melee]
     CHECK(::critter_at<monster>(avatar_start) == &zed);
 }
 
-TEST_CASE("Manually grabbed monster cannot walk away", "[player][melee][grab]") {
+TEST_CASE("Manually grabbed monster cannot walk away", "[integration][player][melee][grab]") {
     clear_all_state();
     avatar& dummy = ::get_avatar();
     clear_character(dummy);
@@ -129,7 +130,7 @@ TEST_CASE("Manually grabbed monster cannot walk away", "[player][melee][grab]") 
 
 TEST_CASE(
     "Grabbed monsters are released when the avatar is no longer adjacent",
-    "[player][melee][grab]") {
+    "[integration][player][melee][grab]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     clear_map();
@@ -164,7 +165,7 @@ TEST_CASE(
     CHECK(zed.has_effect(efftype_id("grabbed")) == remains_adjacent);
 }
 
-TEST_CASE("Crowd crush does not drain breath when disabled", "[player][melee][grab]") {
+TEST_CASE("Crowd crush does not drain breath when disabled", "[integration][player][melee][grab]") {
     const override_option crowd_crush("CROWD_CRUSH", "false");
     clear_all_state();
     avatar& dummy = ::get_avatar();
@@ -187,7 +188,7 @@ TEST_CASE("Crowd crush does not drain breath when disabled", "[player][melee][gr
     CHECK(dummy.oxygen == 30);
 }
 
-TEST_CASE("Crowd crush drains breath while grabbed", "[player][melee][grab]") {
+TEST_CASE("Crowd crush drains breath while grabbed", "[integration][player][melee][grab]") {
     const override_option crowd_crush("CROWD_CRUSH", "true");
     clear_all_state();
     avatar& dummy = ::get_avatar();

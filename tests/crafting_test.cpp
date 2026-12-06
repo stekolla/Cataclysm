@@ -49,7 +49,7 @@ static const bionic_id bio_digestion("bio_digestion");
 static const trait_id trait_DEBUG_HS("DEBUG_HS");
 static const trait_id trait_DEBUG_STORAGE("DEBUG_STORAGE");
 
-TEST_CASE("recipe_subset") {
+TEST_CASE("recipe_subset", "[integration]") {
     clear_all_state();
     recipe_subset subset;
 
@@ -133,7 +133,7 @@ TEST_CASE("recipe_subset") {
     }
 }
 
-TEST_CASE("available_recipes", "[recipes]") {
+TEST_CASE("available_recipes", "[integration][recipes]") {
     clear_all_state();
     const recipe* r = &recipe_id("magazine_battery_light_mod").obj();
     avatar dummy;
@@ -243,7 +243,7 @@ TEST_CASE("available_recipes", "[recipes]") {
 }
 
 // This crashes subsequent testcases for some reason.
-TEST_CASE("crafting_with_a_companion", "[.]") {
+TEST_CASE("crafting_with_a_companion", "[integration][.]") {
     clear_all_state();
     const recipe* r = &recipe_id("brew_mead").obj();
     avatar dummy;
@@ -364,7 +364,7 @@ static void add_tool(std::vector<detached_ptr<item>>& tools, const char* type, i
     while (count--) { tools.push_back(item::spawn(type)); }
 }
 
-TEST_CASE("tools use charge to craft", "[crafting][charge]") {
+TEST_CASE("tools use charge to craft", "[integration][crafting][charge]") {
     clear_all_state();
     std::vector<detached_ptr<item>> tools;
 
@@ -453,7 +453,7 @@ TEST_CASE("tools use charge to craft", "[crafting][charge]") {
     }
 }
 
-TEST_CASE("tool_use", "[crafting][tool]") {
+TEST_CASE("tool_use", "[integration][crafting][tool]") {
     clear_all_state();
     SECTION("clean_water") {
         std::vector<detached_ptr<item>> tools;
@@ -482,7 +482,7 @@ TEST_CASE("tool_use", "[crafting][tool]") {
     }
 }
 
-TEST_CASE("Component same as tool", "[crafting][tool]") {
+TEST_CASE("Component same as tool", "[integration][crafting][tool]") {
     clear_all_state();
     SECTION("primitive_hammer with one rock") {
         std::vector<detached_ptr<item>> tools;
@@ -617,7 +617,7 @@ static auto resume_and_finish_craft(avatar& you, item& target) -> void {
 
 TEST_CASE(
     "resuming in-progress food craft completes the activated craft",
-    "[crafting][food]["
+    "[integration][crafting][food]["
     "resume]") {
     clear_all_state();
     clear_map();
@@ -684,7 +684,8 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("craft activity completes the targeted in-progress craft", "[crafting][food]") {
+TEST_CASE(
+    "craft activity completes the targeted in-progress craft", "[integration][crafting][food]") {
     clear_all_state();
     clear_map();
     clear_avatar();
@@ -769,7 +770,8 @@ static void verify_inventory(
     }
 }
 
-TEST_CASE("total crafting time with or without interruption", "[crafting][time][resume]") {
+TEST_CASE(
+    "total crafting time with or without interruption", "[integration][crafting][time][resume]") {
     clear_all_state();
     GIVEN("a recipe and all the required tools and materials to craft it") {
         recipe_id test_recipe("crude_picklock");
@@ -820,7 +822,7 @@ TEST_CASE("total crafting time with or without interruption", "[crafting][time][
     }
 }
 
-TEST_CASE("debug hammerspace", "[crafting]") {
+TEST_CASE("debug hammerspace", "[integration][crafting]") {
     clear_all_state();
     static const auto test_recipe = recipe_id("nodachi");
 
@@ -872,7 +874,7 @@ static auto start_craft_in_light(const recipe& to_make) -> item* {
     return craft_item;
 }
 
-TEST_CASE("craft catch-up uses activity progress scale", "[crafting][speed]") {
+TEST_CASE("craft catch-up uses activity progress scale", "[integration][crafting][speed]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
     const auto activity_scale = override_option("ACTIVITY_PROGRESS_SCALE", "50");
@@ -894,7 +896,8 @@ TEST_CASE("craft catch-up uses activity progress scale", "[crafting][speed]") {
 }
 
 TEST_CASE(
-    "craft gets no catch-up progress for the turns of the current tick", "[crafting][speed]") {
+    "craft gets no catch-up progress for the turns of the current tick",
+    "[integration][crafting][speed]") {
     clear_all_state();
     auto& dummy = get_avatar();
     auto* craft_item = start_craft_in_light(*recipe_id("nodachi"));
@@ -917,7 +920,7 @@ TEST_CASE(
     CHECK(std::abs(reload_turn - plain_turn) <= 1);
 }
 
-TEST_CASE("craft progress uses activity scale", "[crafting][speed]") {
+TEST_CASE("craft progress uses activity scale", "[integration][crafting][speed]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
     const auto player_scale = override_option("PLAYER_ACTION_SCALE", "50");
@@ -939,7 +942,7 @@ TEST_CASE("craft progress uses activity scale", "[crafting][speed]") {
     CHECK(dummy.get_moves() == 0);
 }
 
-TEST_CASE("oven electric grid", "[crafting][overmap][grids][slow]") {
+TEST_CASE("oven electric grid", "[integration][crafting][overmap][grids][slow]") {
     clear_all_state();
     map& m = get_map();
     avatar& u = get_avatar();
@@ -1017,7 +1020,7 @@ TEST_CASE("oven electric grid", "[crafting][overmap][grids][slow]") {
     }
 }
 
-TEST_CASE("tool selection ui", "[crafting][ui]") {
+TEST_CASE("tool selection ui", "[integration][crafting][ui]") {
     clear_all_state();
     npc dummy;
 
@@ -1255,7 +1258,7 @@ auto check_cooked_meat_is_fresh(item& result) -> void {
 
 // REPRO for issue #9254: cooking in a vehicle kitchen with a fresh vehicle-stored
 // component should NOT produce a rotten result.
-TEST_CASE("vehicle kitchen craft preserves fresh component rot", "[crafting][rot]") {
+TEST_CASE("vehicle kitchen craft preserves fresh component rot", "[integration][crafting][rot]") {
     setup_vehicle_rot_test_at(old_world_craft_turn());
     auto fixture = make_vehicle_craft_fixture({
         .work_part = vpart_id("kitchen_unit"),
@@ -1271,7 +1274,7 @@ TEST_CASE("vehicle kitchen craft preserves fresh component rot", "[crafting][rot
 // AUTOCLAVE variant of the BN9254 test above: the autoclave part is
 // CARGO+AUTOCLAVE on one tile, so any phantom from map::use_charges precedes the
 // real component. Cooking tools come from inventory so the vehicle has no battery.
-TEST_CASE("vehicle autoclave craft preserves fresh component rot", "[crafting][rot]") {
+TEST_CASE("vehicle autoclave craft preserves fresh component rot", "[integration][crafting][rot]") {
     setup_vehicle_rot_test_at(old_world_craft_turn());
     auto fixture = make_vehicle_craft_fixture({
         .work_part = vpart_id("autoclave"),
@@ -1286,7 +1289,7 @@ TEST_CASE("vehicle autoclave craft preserves fresh component rot", "[crafting][r
 
 // REPRO for issue #9440: cooking with a frozen ingredient kept fresh for 19 days
 // in a powered vehicle freezer near a kitchen should NOT produce a rotten result.
-TEST_CASE("vehicle kitchen craft preserves frozen component rot", "[crafting][rot]") {
+TEST_CASE("vehicle kitchen craft preserves frozen component rot", "[integration][crafting][rot]") {
     setup_vehicle_rot_test_at(calendar::start_of_cataclysm + 12_hours);
     auto fixture = make_vehicle_craft_fixture({
         .work_part = vpart_id("kitchen_unit"),

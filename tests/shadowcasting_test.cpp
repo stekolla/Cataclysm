@@ -439,7 +439,7 @@ static void run_spot_check(const grid_overlay& test_case, const grid_overlay& ex
     }
 }
 
-TEST_CASE("shadowcasting_slope_inversion_regression_test", "[shadowcasting]") {
+TEST_CASE("shadowcasting_slope_inversion_regression_test", "[integration][shadowcasting]") {
     clear_all_state();
     grid_overlay test_case({7, 8}, LIGHT_TRANSPARENCY_OPEN_AIR);
     test_case.data =
@@ -462,7 +462,7 @@ TEST_CASE("shadowcasting_slope_inversion_regression_test", "[shadowcasting]") {
     run_spot_check(test_case, expected_results);
 }
 
-TEST_CASE("shadowcasting_pillar_behavior_cardinally_adjacent", "[shadowcasting]") {
+TEST_CASE("shadowcasting_pillar_behavior_cardinally_adjacent", "[integration][shadowcasting]") {
     clear_all_state();
     grid_overlay test_case({1, 4}, LIGHT_TRANSPARENCY_OPEN_AIR);
     test_case.data =
@@ -479,7 +479,7 @@ TEST_CASE("shadowcasting_pillar_behavior_cardinally_adjacent", "[shadowcasting]"
     run_spot_check(test_case, expected_results);
 }
 
-TEST_CASE("shadowcasting_pillar_behavior_2_1_diagonal_gap", "[shadowcasting]") {
+TEST_CASE("shadowcasting_pillar_behavior_2_1_diagonal_gap", "[integration][shadowcasting]") {
     clear_all_state();
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     grid_overlay test_case({1, 1}, LIGHT_TRANSPARENCY_OPEN_AIR);
@@ -511,7 +511,7 @@ TEST_CASE("shadowcasting_pillar_behavior_2_1_diagonal_gap", "[shadowcasting]") {
     run_spot_check(test_case, expected_results);
 }
 
-TEST_CASE("shadowcasting_vision_along_a_wall", "[shadowcasting]") {
+TEST_CASE("shadowcasting_vision_along_a_wall", "[integration][shadowcasting]") {
     clear_all_state();
     grid_overlay test_case({8, 2}, LIGHT_TRANSPARENCY_OPEN_AIR);
     test_case.data =
@@ -540,28 +540,28 @@ TEST_CASE("shadowcasting_vision_along_a_wall", "[shadowcasting]") {
 }
 
 // Some random edge cases aren't matching.
-TEST_CASE("shadowcasting_runoff", "[.]") {
+TEST_CASE("shadowcasting_runoff", "[integration][.]") {
     clear_all_state();
     shadowcasting_runoff(1);
 }
 
-TEST_CASE("shadowcasting_performance", "[.]") {
+TEST_CASE("shadowcasting_performance", "[integration][.]") {
     clear_all_state();
     shadowcasting_runoff(100000);
 }
 
-TEST_CASE("shadowcasting_3d_2d", "[.]") {
+TEST_CASE("shadowcasting_3d_2d", "[integration][.]") {
     clear_all_state();
     shadowcasting_3d_2d(1);
 }
 
-TEST_CASE("shadowcasting_3d_2d_performance", "[.]") {
+TEST_CASE("shadowcasting_3d_2d_performance", "[integration][.]") {
     clear_all_state();
     shadowcasting_3d_2d(100000);
 }
 
 // I'm not sure this will ever work.
-TEST_CASE("bresenham_vs_shadowcasting", "[.]") {
+TEST_CASE("bresenham_vs_shadowcasting", "[integration][.]") {
     clear_all_state();
     shadowcasting_runoff(1, true);
 }

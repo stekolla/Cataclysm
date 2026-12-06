@@ -65,7 +65,7 @@ auto get_mutations_as_string(const player& p) -> std::string {
     return s.str();
 }
 
-TEST_CASE("Having all mutations give correct highest category", "[mutations]") {
+TEST_CASE("Having all mutations give correct highest category", "[integration][mutations]") {
     for (auto& cat : mutation_category_trait::get_all()) {
         const auto& cur_cat = cat.second;
         const auto& cat_id = cur_cat.id;
@@ -97,7 +97,7 @@ TEST_CASE("Having all mutations give correct highest category", "[mutations]") {
 
 TEST_CASE(
     "Having all pre-threshold mutations gives a sensible threshold breach chance",
-    "[mutation"
+    "[integration][mutation"
     "s]") {
     const float BREACH_CHANCE_MIN = 0.15f;
     const float BREACH_CHANCE_MAX = 0.5f;
@@ -144,7 +144,7 @@ static auto sum_without_category(
 
 TEST_CASE(
     "Gaining a mutation in category makes mutations from other categories less likely",
-    "[mut"
+    "[integration][mut"
     "atio"
     "ns"
     "]") {
@@ -175,7 +175,7 @@ TEST_CASE(
 
 TEST_CASE(
     "Mutating with full mutagen accumulation results in multiple mutations",
-    "[mutations][."
+    "[integration][mutations][."
     "]") {
     REQUIRE(get_option<bool>("BALANCED_MUTATIONS"));
     GIVEN("Player with maximum intensity accumulated mutagen") {
@@ -188,7 +188,7 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("resized rigid armor fits tailed mutants", "[mutations][armor]") {
+TEST_CASE("resized rigid armor fits tailed mutants", "[integration][mutations][armor]") {
     auto dummy = npc{};
     // This standalone fixture is not registered in an overmap.
     dummy.set_fake(true);
@@ -206,7 +206,7 @@ TEST_CASE("resized rigid armor fits tailed mutants", "[mutations][armor]") {
     CHECK(dummy.can_wear(rigid_armor).success());
 }
 
-TEST_CASE("Mutating marloss does not crash on missing category data", "[mutations]") {
+TEST_CASE("Mutating marloss does not crash on missing category data", "[integration][mutations]") {
     npc dummy;
 
     CHECK(dummy.mutate_towards(trait_marloss));
@@ -214,7 +214,9 @@ TEST_CASE("Mutating marloss does not crash on missing category data", "[mutation
 }
 
 /// A new aptitude is innate: acquisition suppresses it and mutation reversion restores it.
-TEST_CASE("negative_aptitude_returns_after_conflicting_mutation", "[mutations][new_character]") {
+TEST_CASE(
+    "negative_aptitude_returns_after_conflicting_mutation",
+    "[integration][mutations][new_character]") {
     npc dummy;
     dummy.set_fake(true);
     clear_character(dummy);
@@ -241,7 +243,8 @@ TEST_CASE("negative_aptitude_returns_after_conflicting_mutation", "[mutations][n
 }
 
 /// Selecting a high aptitude doesn't prevent its threshold upgrade or stack their modifiers.
-TEST_CASE("starting_aptitude_can_advance_through_mutation", "[mutations][new_character]") {
+TEST_CASE(
+    "starting_aptitude_can_advance_through_mutation", "[integration][mutations][new_character]") {
     npc dummy;
     dummy.set_fake(true);
     clear_character(dummy);

@@ -17,7 +17,7 @@
 #include <cmath>
 #include <ranges>
 
-TEST_CASE("firing_from_a_vehicle_applies_recoil_to_the_vehicle", "[vehicle][gun]") {
+TEST_CASE("firing_from_a_vehicle_applies_recoil_to_the_vehicle", "[integration][vehicle][gun]") {
     clear_all_state();
     rng_set_engine_seed(1);
 
@@ -46,7 +46,8 @@ TEST_CASE("firing_from_a_vehicle_applies_recoil_to_the_vehicle", "[vehicle][gun]
     CHECK(veh->velocity != 0);
 }
 
-TEST_CASE("vehicle gun recoil scaling factor can disable vehicle thrust", "[vehicle][gun]") {
+TEST_CASE(
+    "vehicle gun recoil scaling factor can disable vehicle thrust", "[integration][vehicle][gun]") {
     clear_all_state();
     rng_set_engine_seed(1);
 
@@ -77,7 +78,7 @@ TEST_CASE("vehicle gun recoil scaling factor can disable vehicle thrust", "[vehi
     CHECK(veh->velocity == 0);
 }
 
-TEST_CASE("brake hold toggles parked braking drag", "[vehicle][drag]") {
+TEST_CASE("brake hold toggles parked braking drag", "[integration][vehicle][drag]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -100,7 +101,7 @@ TEST_CASE("brake hold toggles parked braking drag", "[vehicle][drag]") {
 
 TEST_CASE(
     "single birdshot can move a swivel chair one tile on office floor at 10x recoil",
-    "[vehic"
+    "[integration][vehic"
     "le]["
     "gun"
     "]") {
@@ -159,7 +160,7 @@ TEST_CASE(
 
 TEST_CASE(
     "vehicle gun recoil can launch a shopping cart with a mounted M2 Browning near 6 km/h",
-    "[vehic"
+    "[integration][vehic"
     "le]["
     "gun"
     "]") {
@@ -208,7 +209,7 @@ TEST_CASE(
 
 TEST_CASE(
     "perpendicular gun recoil keeps full sideways push on rigid-wheel vehicles",
-    "[vehicle]["
+    "[integration][vehicle]["
     "gun]") {
     const auto vehicle_origin = tripoint_bub_ms(60, 60, 0);
 

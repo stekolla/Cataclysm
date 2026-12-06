@@ -75,7 +75,7 @@ auto cut_up_yields(const std::string& target) -> void {
 }
 } // namespace
 
-TEST_CASE("cut_up_yields") {
+TEST_CASE("cut_up_yields", "[integration]") {
     cut_up_yields("blanket");
     cut_up_yields("backpack_hiking");
     cut_up_yields("boxpack");
@@ -112,7 +112,7 @@ TEST_CASE("cut_up_yields") {
     cut_up_yields("rubber_armor_small_quadruped");
 }
 
-TEST_CASE("cut_up_yields_all", "[.]") {
+TEST_CASE("cut_up_yields_all", "[integration][.]") {
     int i = 0;
     for (const itype* itp : item_controller->all()) {
         i++;

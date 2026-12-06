@@ -36,7 +36,8 @@ static auto height_with_base_and_size(player& dummy, int base_height, std::strin
     return dummy.height();
 }
 
-TEST_CASE("character height and body size mutations", "[biometrics][height][mutation]") {
+TEST_CASE(
+    "character height and body size mutations", "[integration][biometrics][height][mutation]") {
     clear_all_state();
     // If character is 175cm starting height, they are 15cm shorter than the upper threshold for
     // MEDIUM size (which is 190cm). If they mutate to LARGE size, their height will be at the same
@@ -100,7 +101,8 @@ TEST_CASE("character height and body size mutations", "[biometrics][height][muta
     }
 }
 
-TEST_CASE("mutations may affect character metabolic rate", "[biometrics][metabolism]") {
+TEST_CASE(
+    "mutations may affect character metabolic rate", "[integration][biometrics][metabolism]") {
     clear_all_state();
     avatar dummy;
 

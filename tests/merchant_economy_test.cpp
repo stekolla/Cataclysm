@@ -84,7 +84,7 @@ auto quote_for(const auto& quotes, const char* type, int quantity = 1) -> float 
 /// Check that both trade lists exclude foreign currency, even inside a container.
 TEST_CASE(
     "merchant_quotes_currency_at_face_value_and_rejects_foreign_currency",
-    "[npc][trade][merchant]") {
+    "[integration][npc][trade][merchant]") {
     auto fixture = merchant_test();
     auto& [merchant, player] = fixture;
     merchant.merchant_override = merchant_id("test_merchant");
@@ -106,7 +106,8 @@ TEST_CASE(
 }
 
 /// Commercial stock is excluded from carried weight, including the cache used for speed.
-TEST_CASE("commercial_stock_is_not_counted_as_carried_weight", "[npc][trade][merchant]") {
+TEST_CASE(
+    "commercial_stock_is_not_counted_as_carried_weight", "[integration][npc][trade][merchant]") {
     auto fixture = merchant_test();
     auto& manager = fixture.merchant;
     manager.merchant_override = merchant_id("test_merchant");
@@ -124,7 +125,7 @@ TEST_CASE("commercial_stock_is_not_counted_as_carried_weight", "[npc][trade][mer
 /// Quotes reflect bargaining, item condition, and the quantity selected.
 TEST_CASE(
     "merchant_quotes_reflect_bargaining_condition_and_quantity",
-    "[npc][trade][pricing][merchant]") {
+    "[integration][npc][trade][pricing][merchant]") {
     auto fixture = merchant_test();
     auto& [merchant, player] = fixture;
     merchant.merchant_override = merchant_id("test_merchant");
@@ -191,7 +192,7 @@ TEST_CASE("merchant_validates_stock_references", "[data][merchant]") {
 }
 
 /// A partial purchase survives opening trade and an NPC save round trip.
-TEST_CASE("merchant_preserves_depleted_stock_through_save", "[npc][trade][merchant]") {
+TEST_CASE("merchant_preserves_depleted_stock_through_save", "[integration][npc][trade][merchant]") {
     const auto restore_turn = restore_on_out_of_scope(calendar::turn);
     auto fixture = merchant_test();
     auto& [trader, player] = fixture;
@@ -250,7 +251,7 @@ TEST_CASE("merchant_preserves_depleted_stock_through_save", "[npc][trade][mercha
 }
 
 /// The business absorbs player merchandise and retains currency for subsequent trades.
-TEST_CASE("merchant_absorbs_goods_and_circulates_currency", "[npc][trade][merchant]") {
+TEST_CASE("merchant_absorbs_goods_and_circulates_currency", "[integration][npc][trade][merchant]") {
     auto fixture = merchant_test();
     auto& [trader, player] = fixture;
     trader.inv_clear();
@@ -289,7 +290,8 @@ TEST_CASE("merchant_absorbs_goods_and_circulates_currency", "[npc][trade][mercha
 }
 
 /// A mission can add and retract stock during a restock period without replacing other stock.
-TEST_CASE("merchant_refreshes_active_unlock_between_restocks", "[npc][trade][merchant]") {
+TEST_CASE(
+    "merchant_refreshes_active_unlock_between_restocks", "[integration][npc][trade][merchant]") {
     const auto restore_turn = restore_on_out_of_scope(calendar::turn);
     auto saved_avatar = avatar{};
     std::swap(get_avatar(), saved_avatar);
@@ -385,7 +387,8 @@ TEST_CASE("merchant_trade_cancel_preserves_inventory_and_credit", "[merchant][wa
 
 /// Validate both selections before moving either side's items or changing credit.
 TEST_CASE(
-    "merchant_rejects_invalid_purchase_without_absorbing_player_sale", "[npc][trade][merchant]") {
+    "merchant_rejects_invalid_purchase_without_absorbing_player_sale",
+    "[integration][npc][trade][merchant]") {
     auto fixture = merchant_test();
     auto& [trader, player] = fixture;
     trader.merchant_override = merchant_id("test_merchant");
@@ -419,7 +422,7 @@ TEST_CASE(
 }
 
 /// Ordinary barter and follower exchange still operate on personal possessions.
-TEST_CASE("personal_barter_and_follower_exchange", "[npc][trade][merchant]") {
+TEST_CASE("personal_barter_and_follower_exchange", "[integration][npc][trade][merchant]") {
     auto fixture = merchant_test();
     auto& [trader, player] = fixture;
     trader.inv_clear();

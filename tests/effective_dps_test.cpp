@@ -22,7 +22,7 @@ static constexpr auto deterministic_dps_seed = 1U;
 
 static auto reset_dps_rng() -> void { rng_set_engine_seed(deterministic_dps_seed); }
 
-TEST_CASE("DPS RNG reset repeats the trial sequence", "[dps][rng]") {
+TEST_CASE("DPS RNG reset repeats the trial sequence", "[integration][dps][rng]") {
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     rng_set_engine_seed(GENERATE(1U, 1789231266U));
     reset_dps_rng();
@@ -118,7 +118,7 @@ static auto check_accuracy_dps(
     CHECK(dps_wpn2 > dps_wpn1);
     CHECK(dps_wpn3 > dps_wpn2);
 }
-TEST_CASE("effective damage per second", "[effective][dps]") {
+TEST_CASE("effective damage per second", "[integration][effective][dps]") {
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     clear_all_state();
     reset_dps_rng();
@@ -189,7 +189,7 @@ TEST_CASE("effective damage per second", "[effective][dps]") {
     }
 }
 
-TEST_CASE("effective vs actual damage per second", "[actual][dps]") {
+TEST_CASE("effective vs actual damage per second", "[integration][actual][dps]") {
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     clear_all_state();
     reset_dps_rng();
@@ -225,7 +225,7 @@ TEST_CASE("effective vs actual damage per second", "[actual][dps]") {
     }
 }
 
-TEST_CASE("accuracy increases success", "[accuracy][dps]") {
+TEST_CASE("accuracy increases success", "[integration][accuracy][dps]") {
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     clear_all_state();
     reset_dps_rng();

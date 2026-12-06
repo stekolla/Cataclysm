@@ -9,7 +9,9 @@
 
 #include <string>
 
-TEST_CASE("monster examine describes action readiness without raw move points", "[monster][ui]") {
+TEST_CASE(
+    "monster examine describes action readiness without raw move points",
+    "[integration][monster][ui]") {
     clear_all_state();
     clear_map();
 

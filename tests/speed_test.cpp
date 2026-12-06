@@ -47,7 +47,7 @@ static auto prepare_player() -> player& {
     return guy;
 }
 
-TEST_CASE("Character regains moves each turn", "[speed]") {
+TEST_CASE("Character regains moves each turn", "[integration][speed]") {
     clear_all_state();
     player& guy = prepare_player();
 
@@ -56,7 +56,7 @@ TEST_CASE("Character regains moves each turn", "[speed]") {
     CHECK(guy.get_moves() == 100);
 }
 
-TEST_CASE("Player action scale modifies move gain", "[speed]") {
+TEST_CASE("Player action scale modifies move gain", "[integration][speed]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
     const auto player_scale = override_option("PLAYER_ACTION_SCALE", "50");
@@ -71,7 +71,7 @@ TEST_CASE("Player action scale modifies move gain", "[speed]") {
     CHECK(guy.get_moves() == 50);
 }
 
-TEST_CASE("NPC action scale modifies move gain", "[speed][npc]") {
+TEST_CASE("NPC action scale modifies move gain", "[integration][speed][npc]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
     const auto npc_scale = override_option("NPC_ACTION_SCALE", "50");
@@ -85,7 +85,9 @@ TEST_CASE("NPC action scale modifies move gain", "[speed][npc]") {
     CHECK(guy.get_moves() == 50);
 }
 
-TEST_CASE("Activity progress scale modifies non-complex activity progress", "[speed][activity]") {
+TEST_CASE(
+    "Activity progress scale modifies non-complex activity progress",
+    "[integration][speed][activity]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
     const auto activity_scale = override_option("ACTIVITY_PROGRESS_SCALE", "50");
@@ -104,7 +106,9 @@ TEST_CASE("Activity progress scale modifies non-complex activity progress", "[sp
     CHECK(guy.get_moves() == 0);
 }
 
-TEST_CASE("Activity progress scale modifies complex activity base progress", "[speed][activity]") {
+TEST_CASE(
+    "Activity progress scale modifies complex activity base progress",
+    "[integration][speed][activity]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
     const auto activity_scale = override_option("ACTIVITY_PROGRESS_SCALE", "50");
@@ -118,7 +122,9 @@ TEST_CASE("Activity progress scale modifies complex activity base progress", "[s
     CHECK(speed.calendar_moves_per_turn() == 50);
 }
 
-TEST_CASE("Calendar wait progress consumes elapsed tick duration", "[speed][activity][wait]") {
+TEST_CASE(
+    "Calendar wait progress consumes elapsed tick duration",
+    "[integration][speed][activity][wait]") {
     clear_all_state();
 
     auto& guy = *get_player_character().as_player();
@@ -136,7 +142,9 @@ TEST_CASE("Calendar wait progress consumes elapsed tick duration", "[speed][acti
     CHECK(guy.get_moves() == 0);
 }
 
-TEST_CASE("Trying to sleep progress consumes elapsed tick duration", "[speed][activity][sleep]") {
+TEST_CASE(
+    "Trying to sleep progress consumes elapsed tick duration",
+    "[integration][speed][activity][sleep]") {
     clear_all_state();
 
     auto& guy = *get_player_character().as_player();
@@ -155,7 +163,8 @@ TEST_CASE("Trying to sleep progress consumes elapsed tick duration", "[speed][ac
     CHECK(guy.get_moves() == 0);
 }
 
-TEST_CASE("Activity progress scale modifies progress time estimates", "[speed][activity]") {
+TEST_CASE(
+    "Activity progress scale modifies progress time estimates", "[integration][speed][activity]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
     const auto activity_scale = override_option("ACTIVITY_PROGRESS_SCALE", "50");
@@ -165,7 +174,9 @@ TEST_CASE("Activity progress scale modifies progress time estimates", "[speed][a
     CHECK(action_time_scale::turns_for_progress(0, 25) == 0);
 }
 
-TEST_CASE("Activity progress conversion uses realized actor move budget", "[speed][activity]") {
+TEST_CASE(
+    "Activity progress conversion uses realized actor move budget",
+    "[integration][speed][activity]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "33");
     const auto player_scale = override_option("PLAYER_ACTION_SCALE", "101");
@@ -200,7 +211,7 @@ TEST_CASE("Global action scale below 100 advances calendar by larger ticks", "[u
     CHECK(scaled_remainder == 0);
 }
 
-TEST_CASE("Calendar tick reset exposes the next global action turn", "[speed]") {
+TEST_CASE("Calendar tick reset exposes the next global action turn", "[integration][speed]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "20");
 
@@ -229,7 +240,7 @@ TEST_CASE("Calendar tick helpers expose elapsed turn boundaries", "[unit][speed]
     CHECK_FALSE(action_time_scale::once_every_this_tick(7_turns));
 }
 
-TEST_CASE("Body updates consume scaled calendar tick duration", "[speed][needs]") {
+TEST_CASE("Body updates consume scaled calendar tick duration", "[integration][speed][needs]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "17");
 
@@ -247,7 +258,7 @@ TEST_CASE("Body updates consume scaled calendar tick duration", "[speed][needs]"
     CHECK(guy.get_fatigue() > 0);
 }
 
-TEST_CASE("Effect decay consumes elapsed calendar turns", "[speed][effect]") {
+TEST_CASE("Effect decay consumes elapsed calendar turns", "[integration][speed][effect]") {
     clear_all_state();
 
     auto& guy = *get_player_character().as_player();
@@ -260,7 +271,7 @@ TEST_CASE("Effect decay consumes elapsed calendar turns", "[speed][effect]") {
     CHECK(to_turns<int>(guy.get_effect_dur(effect_debug_clairvoyance)) == 50);
 }
 
-TEST_CASE("Repair item progress uses activity scale", "[speed][activity][repair]") {
+TEST_CASE("Repair item progress uses activity scale", "[integration][speed][activity][repair]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
     const auto player_scale = override_option("PLAYER_ACTION_SCALE", "50");
@@ -282,7 +293,7 @@ TEST_CASE("Repair item progress uses activity scale", "[speed][activity][repair]
 
 TEST_CASE(
     "Repair item partial completion refunds scaled actor moves",
-    "[speed][activity]["
+    "[integration][speed][activity]["
     "repair]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
@@ -303,7 +314,8 @@ TEST_CASE(
     CHECK(guy.get_moves() == 12);
 }
 
-TEST_CASE("NPC activity catch-up uses activity progress scale", "[speed][activity][npc]") {
+TEST_CASE(
+    "NPC activity catch-up uses activity progress scale", "[integration][speed][activity][npc]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
     const auto activity_scale = override_option("ACTIVITY_PROGRESS_SCALE", "50");
@@ -319,7 +331,8 @@ TEST_CASE("NPC activity catch-up uses activity progress scale", "[speed][activit
     CHECK(guy.activity->get_moves_left() == 750);
 }
 
-TEST_CASE("NPC calendar wait catch-up uses elapsed turns", "[speed][activity][npc][wait]") {
+TEST_CASE(
+    "NPC calendar wait catch-up uses elapsed turns", "[integration][speed][activity][npc][wait]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
     const auto activity_scale = override_option("ACTIVITY_PROGRESS_SCALE", "50");
@@ -352,7 +365,7 @@ static void pain_penalty_test(player& guy, int pain, int speed_exp) {
     CHECK(guy.get_moves() == speed_exp);
 }
 
-TEST_CASE("Character is slowed down by pain", "[speed][pain]") {
+TEST_CASE("Character is slowed down by pain", "[integration][speed][pain]") {
     clear_all_state();
     player& guy = prepare_player();
 
@@ -396,7 +409,7 @@ static auto equip_carried_weight(Character& guy) -> units::mass {
     return carried_weight;
 }
 
-TEST_CASE("Character is slowed down while overburdened", "[speed]") {
+TEST_CASE("Character is slowed down while overburdened", "[integration][speed]") {
     clear_all_state();
     player& guy = prepare_player();
 
@@ -423,7 +436,7 @@ TEST_CASE("Character is slowed down while overburdened", "[speed]") {
     }
 }
 
-TEST_CASE("Debug weightlessness ignores carried item weight", "[speed][debug]") {
+TEST_CASE("Debug weightlessness ignores carried item weight", "[integration][speed][debug]") {
     clear_all_state();
     player& guy = *get_player_character().as_player();
 

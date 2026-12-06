@@ -57,7 +57,8 @@ static const ter_str_id ter_test_t_hacksaw1("test_t_hacksaw1");
 static const ter_str_id ter_test_t_hacksaw2("test_t_hacksaw2");
 
 TEST_CASE(
-    "fill_liquid_from_infinite_water_respects_ground_pour_amount", "[activity][fluid_regression]") {
+    "fill_liquid_from_infinite_water_respects_ground_pour_amount",
+    "[integration][activity][fluid_regression]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto& here = get_map();
@@ -102,7 +103,7 @@ TEST_CASE(
 
 TEST_CASE(
     "fill_liquid_from_vehicle_respects_ground_pour_amount_and_exhaustion",
-    "[activity][fluid_regression]") {
+    "[integration][activity][fluid_regression]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto& here = get_map();
@@ -162,7 +163,7 @@ TEST_CASE(
     CHECK(here.get_field(target, water_field) != nullptr);
 }
 
-TEST_CASE("boltcut", "[activity][boltcut]") {
+TEST_CASE("boltcut", "[integration][activity][boltcut]") {
     map& mp = get_map();
     avatar& dummy = get_avatar();
 
@@ -417,7 +418,7 @@ TEST_CASE("boltcut", "[activity][boltcut]") {
     }
 }
 
-TEST_CASE("hacksaw", "[activity][hacksaw]") {
+TEST_CASE("hacksaw", "[integration][activity][hacksaw]") {
     map& mp = get_map();
     avatar& dummy = get_avatar();
 
@@ -670,7 +671,7 @@ TEST_CASE("hacksaw", "[activity][hacksaw]") {
     }
 }
 
-TEST_CASE("oxytorch", "[activity][oxytorch]") {
+TEST_CASE("oxytorch", "[integration][activity][oxytorch]") {
     map& mp = get_map();
     avatar& dummy = get_avatar();
 

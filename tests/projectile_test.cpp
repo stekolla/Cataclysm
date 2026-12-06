@@ -60,7 +60,7 @@ static auto clear_projectile_test_line(
     }
 }
 
-TEST_CASE("projectiles_through_obstacles", "[projectile]") {
+TEST_CASE("projectiles_through_obstacles", "[integration][projectile]") {
     clear_all_state();
     // Move the player out of the way of the test area
     get_avatar().setpos(tripoint_bub_ms{2, 2, 0});
@@ -104,7 +104,7 @@ TEST_CASE("projectiles_through_obstacles", "[projectile]") {
     CHECK(projectile_end_point(range, *gun_penetrating, 3) == range[0]);
 }
 
-TEST_CASE("projectiles_stop_at_reality_bubble_edge", "[projectile][ballistics]") {
+TEST_CASE("projectiles_stop_at_reality_bubble_edge", "[integration][projectile][ballistics]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -138,7 +138,7 @@ TEST_CASE("projectiles_stop_at_reality_bubble_edge", "[projectile][ballistics]")
     CHECK(here.inbounds(attack.end_point));
 }
 
-TEST_CASE("projectiles_stop_at_z_bounds", "[projectile][ballistics]") {
+TEST_CASE("projectiles_stop_at_z_bounds", "[integration][projectile][ballistics]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -169,7 +169,7 @@ TEST_CASE("projectiles_stop_at_z_bounds", "[projectile][ballistics]") {
     CHECK(attack.end_point == shooter_pos);
 }
 
-TEST_CASE("adjacent_friendly_fire_prevention", "[projectile][ballistics]") {
+TEST_CASE("adjacent_friendly_fire_prevention", "[integration][projectile][ballistics]") {
     clear_all_state();
     map& here = get_map();
 
@@ -219,7 +219,7 @@ TEST_CASE("adjacent_friendly_fire_prevention", "[projectile][ballistics]") {
     CHECK(attack.end_point != friendly_pos);
 }
 
-TEST_CASE("npc_adjacent_friendly_fire_prevention", "[projectile][ballistics]") {
+TEST_CASE("npc_adjacent_friendly_fire_prevention", "[integration][projectile][ballistics]") {
     clear_all_state();
     map& here = get_map();
 
@@ -277,7 +277,7 @@ TEST_CASE("npc_adjacent_friendly_fire_prevention", "[projectile][ballistics]") {
     CHECK(attack.end_point != friendly_pos);
 }
 
-TEST_CASE("npc_protects_adjacent_player", "[projectile][ballistics]") {
+TEST_CASE("npc_protects_adjacent_player", "[integration][projectile][ballistics]") {
     clear_all_state();
     map& here = get_map();
 
@@ -331,7 +331,7 @@ TEST_CASE("npc_protects_adjacent_player", "[projectile][ballistics]") {
     CHECK(attack.end_point != player_pos);
 }
 
-TEST_CASE("monster_adjacent_ally_fire_prevention", "[projectile][ballistics]") {
+TEST_CASE("monster_adjacent_ally_fire_prevention", "[integration][projectile][ballistics]") {
     clear_all_state();
     map& here = get_map();
 
@@ -376,7 +376,7 @@ TEST_CASE("monster_adjacent_ally_fire_prevention", "[projectile][ballistics]") {
     CHECK(attack.end_point != ally_pos);
 }
 
-TEST_CASE("hostile_npc_adjacent_ally_fire_prevention", "[projectile][ballistics]") {
+TEST_CASE("hostile_npc_adjacent_ally_fire_prevention", "[integration][projectile][ballistics]") {
     clear_all_state();
     map& here = get_map();
 
@@ -432,7 +432,8 @@ TEST_CASE("hostile_npc_adjacent_ally_fire_prevention", "[projectile][ballistics]
     CHECK(attack.end_point != ally_pos);
 }
 
-TEST_CASE("friendly_monster_iff_respects_adjacent_player", "[projectile][monster][iff]") {
+TEST_CASE(
+    "friendly_monster_iff_respects_adjacent_player", "[integration][projectile][monster][iff]") {
     clear_all_state();
     map& here = get_map();
 

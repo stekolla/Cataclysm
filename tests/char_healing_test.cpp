@@ -59,7 +59,7 @@ static auto healing_rate_at_health(
 
 // At baseline human defaults, with no treatment or traits, the character only heals while sleeping.
 // Default as of this writing is is 0.0001, or 8.64 HP per day.
-TEST_CASE("baseline healing rate with no healing traits", "[heal][baseline]") {
+TEST_CASE("baseline healing rate with no healing traits", "[integration][heal][baseline]") {
     clear_all_state();
     avatar dummy;
 
@@ -86,7 +86,7 @@ TEST_CASE("baseline healing rate with no healing traits", "[heal][baseline]") {
 
 // Healing rate may be affected by any of several traits/mutations, and the effects vary depending
 // on whether the character is asleep or awake.
-TEST_CASE("traits and mutations affecting healing rate", "[heal][trait][mutation]") {
+TEST_CASE("traits and mutations affecting healing rate", "[integration][heal][trait][mutation]") {
     clear_all_state();
     avatar dummy;
 
@@ -215,7 +215,7 @@ TEST_CASE("traits and mutations affecting healing rate", "[heal][trait][mutation
 }
 
 // General health improves resting healing without changing the baseline.
-TEST_CASE("health effects on healing rate", "[heal][health]") {
+TEST_CASE("health effects on healing rate", "[integration][heal][health]") {
     clear_all_state();
     avatar dummy;
 
@@ -291,7 +291,9 @@ static auto together_rate(const std::string bp_name, const float rest_quality) -
 // awake. The torso gets the most benefit from treatment, while the head gets the least benefit.
 // Healing rates from treatment are doubled while sleeping.
 // *INDENT-OFF*
-TEST_CASE("healing_rate_medicine with bandages and/or disinfectant", "[heal][bandage][disinfect]") {
+TEST_CASE(
+    "healing_rate_medicine with bandages and/or disinfectant",
+    "[integration][heal][bandage][disinfect]") {
     clear_all_state();
     // There are no healing effects from medicine if no medicine has been applied.
     SECTION("no bandages or disinfectant") {

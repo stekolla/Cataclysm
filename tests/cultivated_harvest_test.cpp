@@ -14,7 +14,7 @@
 #include "state_helpers.h"
 #include "type_id.h"
 
-TEST_CASE("drying_mushrooms_preserves_their_effects", "[farming][crafting][food]") {
+TEST_CASE("drying_mushrooms_preserves_their_effects", "[integration][farming][crafting][food]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto& who = get_avatar();
@@ -88,7 +88,8 @@ TEST_CASE("harvest_inheritance_is_configured_by_seed_json", "[farming][data]") {
     }
 }
 
-TEST_CASE("mushroom_cultures_preserve_the_source_mushroom_traits", "[farming][crafting]") {
+TEST_CASE(
+    "mushroom_cultures_preserve_the_source_mushroom_traits", "[integration][farming][crafting]") {
     const auto variant = GENERATE(0, 1, 2);
     CAPTURE(variant);
     auto mushroom = item::spawn("mushroom");
@@ -122,7 +123,8 @@ TEST_CASE("mushroom_cultures_preserve_the_source_mushroom_traits", "[farming][cr
     }
 }
 
-TEST_CASE("planted_mushroom_cultures_retain_their_traits_when_harvested", "[farming]") {
+TEST_CASE(
+    "planted_mushroom_cultures_retain_their_traits_when_harvested", "[integration][farming]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto& who = get_avatar();

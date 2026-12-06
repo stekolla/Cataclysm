@@ -495,7 +495,7 @@ TEST_CASE("line_to_boundaries", "[unit][line]") {
 
 TEST_CASE("line_to_regression", "[unit][line]") { line_to_comparison(1); }
 
-TEST_CASE("line_to_performance", "[.]") { line_to_comparison(10000); }
+TEST_CASE("line_to_performance", "[integration][.]") { line_to_comparison(10000); }
 
 TEST_CASE("coord_point_line_to_consistency", "[unit][point][coords][line]") {
     point p0 = GENERATE(take(5, random_points()));

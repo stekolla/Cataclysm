@@ -36,7 +36,7 @@ static const tripoint_bub_ms mon_pos(10, 10, 0);
 // make_pet / is_pet
 // -----------------------------------------------------------------------
 
-TEST_CASE("make_pet sets friendly to -1", "[pet][monster]") {
+TEST_CASE("make_pet sets friendly to -1", "[integration][pet][monster]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
 
@@ -45,7 +45,7 @@ TEST_CASE("make_pet sets friendly to -1", "[pet][monster]") {
     CHECK(mon.friendly == -1);
 }
 
-TEST_CASE("make_pet adds effect_pet", "[pet][monster]") {
+TEST_CASE("make_pet adds effect_pet", "[integration][pet][monster]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
 
@@ -56,7 +56,7 @@ TEST_CASE("make_pet adds effect_pet", "[pet][monster]") {
 
 TEST_CASE(
     "is_pet returns true only when both friendly==-1 and effect_pet present",
-    "[pet]["
+    "[integration][pet]["
     "monster]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
@@ -85,7 +85,7 @@ TEST_CASE(
 }
 
 
-TEST_CASE("make_pet does not reset training_level", "[pet][monster][training]") {
+TEST_CASE("make_pet does not reset training_level", "[integration][pet][monster][training]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
 
@@ -97,7 +97,7 @@ TEST_CASE("make_pet does not reset training_level", "[pet][monster][training]") 
     CHECK(mon.training_level == 2);
 }
 
-TEST_CASE("repeated make_pet calls preserve is_pet status", "[pet][monster]") {
+TEST_CASE("repeated make_pet calls preserve is_pet status", "[integration][pet][monster]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
 
@@ -112,7 +112,7 @@ TEST_CASE("repeated make_pet calls preserve is_pet status", "[pet][monster]") {
 // effect_well_fed
 // -----------------------------------------------------------------------
 
-TEST_CASE("adding effect_well_fed to a pet works", "[pet][monster]") {
+TEST_CASE("adding effect_well_fed to a pet works", "[integration][pet][monster]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
     mon.make_pet();
@@ -122,7 +122,7 @@ TEST_CASE("adding effect_well_fed to a pet works", "[pet][monster]") {
     CHECK(mon.has_effect(effect_well_fed));
 }
 
-TEST_CASE("effect_well_fed duration is refreshed on re-add", "[pet][monster]") {
+TEST_CASE("effect_well_fed duration is refreshed on re-add", "[integration][pet][monster]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
     mon.make_pet();
@@ -140,7 +140,8 @@ TEST_CASE("effect_well_fed duration is refreshed on re-add", "[pet][monster]") {
 // Training stat scaling
 // -----------------------------------------------------------------------
 
-TEST_CASE("pet training stat scaling with training_level", "[pet][monster][training]") {
+TEST_CASE(
+    "pet training stat scaling with training_level", "[integration][pet][monster][training]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
     mon.make_pet();
@@ -183,7 +184,7 @@ TEST_CASE("pet training stat scaling with training_level", "[pet][monster][train
     }
 }
 
-TEST_CASE("training_level is capped at max_level", "[pet][monster][training]") {
+TEST_CASE("training_level is capped at max_level", "[integration][pet][monster][training]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
     mon.make_pet();
@@ -209,7 +210,7 @@ TEST_CASE("training_level is capped at max_level", "[pet][monster][training]") {
 
 TEST_CASE(
     "train_pet_finish with null monster reference does not crash",
-    "[pet][monster][training]["
+    "[integration][pet][monster][training]["
     "activity]") {
     clear_all_state();
     avatar& p = get_avatar();
@@ -225,7 +226,8 @@ TEST_CASE(
     CHECK(act.is_null());
 }
 
-TEST_CASE("train_pet_finish removes effect_well_fed", "[pet][monster][training][activity]") {
+TEST_CASE(
+    "train_pet_finish removes effect_well_fed", "[integration][pet][monster][training][activity]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
     mon.make_pet();
@@ -248,7 +250,7 @@ TEST_CASE("train_pet_finish removes effect_well_fed", "[pet][monster][training][
 
 TEST_CASE(
     "train_pet_finish increments training_level on success",
-    "[pet][monster][training]["
+    "[integration][pet][monster][training]["
     "activity]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
@@ -269,7 +271,9 @@ TEST_CASE(
     CHECK(mon.training_level == 1);
 }
 
-TEST_CASE("train_pet_finish does not exceed max_level", "[pet][monster][training][activity]") {
+TEST_CASE(
+    "train_pet_finish does not exceed max_level",
+    "[integration][pet][monster][training][activity]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
     mon.make_pet();
@@ -293,7 +297,7 @@ TEST_CASE("train_pet_finish does not exceed max_level", "[pet][monster][training
 
 TEST_CASE(
     "train_pet_finish with insufficient skill does not increment training_level",
-    "[pet]["
+    "[integration][pet]["
     "monster]["
     "training]["
     "activity"
@@ -322,7 +326,7 @@ TEST_CASE(
 
 TEST_CASE(
     "training_level is preserved after re-feeding (make_pet called again)",
-    "[pet][monster]["
+    "[integration][pet][monster]["
     "training]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
@@ -338,7 +342,7 @@ TEST_CASE(
 
 TEST_CASE(
     "train_pet_finish removes effect_ai_waiting so pet is not stuck after training",
-    "[pet]["
+    "[integration][pet]["
     "monster"
     "]["
     "trainin"
@@ -380,7 +384,8 @@ static auto armor_matches(const monster& z, const item& it) -> bool {
 }
 
 TEST_CASE(
-    "pet armor volume filter matches correct size for German shepherd", "[pet][armor][monster]") {
+    "pet armor volume filter matches correct size for German shepherd",
+    "[integration][pet][armor][monster]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog_gshepherd.str(), mon_pos);
 
@@ -411,7 +416,7 @@ static const mtype_id mon_zombie("mon_zombie");
 
 TEST_CASE(
     "extended description shows taming food and pet armor for a tamable monster",
-    "[pet][monster]") {
+    "[integration][pet][monster]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
 
@@ -431,7 +436,7 @@ TEST_CASE(
 
 TEST_CASE(
     "extended description shows required traits for a monster with tamer_traits",
-    "[pet][monster]") {
+    "[integration][pet][monster]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_bear_cub.str(), mon_pos);
 
@@ -447,7 +452,7 @@ TEST_CASE(
 
 TEST_CASE(
     "extended description says the monster cannot be tamed when it has no pet food",
-    "[pet][monster]") {
+    "[integration][pet][monster]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_zombie.str(), mon_pos);
 
@@ -464,7 +469,7 @@ TEST_CASE(
 static const skill_id skill_melee("melee");
 static const skill_id skill_speech("speech");
 
-TEST_CASE("configurable pet tame and training skills", "[pet][monster][skill]") {
+TEST_CASE("configurable pet tame and training skills", "[integration][pet][monster][skill]") {
     clear_all_state();
     monster& mon = spawn_test_monster(mon_dog.str(), mon_pos);
     avatar& p = get_avatar();

@@ -71,7 +71,7 @@ TEST_CASE("map_memory_forgets", "[unit][map_memory]") {
 
 #include <chrono>
 
-TEST_CASE("lru_cache_perf", "[.]") {
+TEST_CASE("lru_cache_perf", "[integration][.]") {
     constexpr int max_size = 1000000;
     lru_cache<tripoint, int> symbol_cache;
     const auto start1 = std::chrono::high_resolution_clock::now();
@@ -135,7 +135,7 @@ static void check_quadrants(
 
 static constexpr size_t first_twelve = SEEX;
 
-TEST_CASE("shift_map_memory_seen_cache") {
+TEST_CASE("shift_map_memory_seen_cache", "[integration]") {
     // last_twelve is runtime because g_mapsize_x depends on the active bubble size.
     const size_t last_twelve = g_mapsize_x - SEEX;
     cata_dynamic_bitset test_cache(g_mapsize_x * g_mapsize_y);

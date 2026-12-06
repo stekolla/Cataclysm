@@ -65,7 +65,7 @@ static auto plant_field(
 // per call.  A newborn field (age == 0_turns) is suppressed from fire-specific
 // effects on the first tick but is still aged — so after one call the fire must
 // be at 1_turns old.
-TEST_CASE("fire_processes_in_loaded_submap_outside_bubble", "[simulation][field]") {
+TEST_CASE("fire_processes_in_loaded_submap_outside_bubble", "[integration][simulation][field]") {
     clear_all_state();
     put_player_underground();
 
@@ -86,7 +86,7 @@ TEST_CASE("fire_processes_in_loaded_submap_outside_bubble", "[simulation][field]
     MAPBUFFER.unload_omt(project_to<coords::omt>(FAR_SM_POS), false);
 }
 
-TEST_CASE("adjacent_fire_ignites_fuel_fields", "[simulation][field][fire]") {
+TEST_CASE("adjacent_fire_ignites_fuel_fields", "[integration][simulation][field][fire]") {
     clear_all_state();
     put_player_underground();
 
@@ -125,7 +125,9 @@ TEST_CASE("adjacent_fire_ignites_fuel_fields", "[simulation][field][fire]") {
 }
 
 /// Run a fire pulse across two floors and check that it ignites fuel, not empty air.
-TEST_CASE("raging_fire_only_spreads_upward_to_flammable_tiles", "[simulation][field][fire]") {
+TEST_CASE(
+    "raging_fire_only_spreads_upward_to_flammable_tiles",
+    "[integration][simulation][field][fire]") {
     clear_all_state();
     put_player_underground();
     const auto cleanup = on_out_of_scope([] {
@@ -159,7 +161,7 @@ TEST_CASE("raging_fire_only_spreads_upward_to_flammable_tiles", "[simulation][fi
 
 TEST_CASE(
     "fire_consumes_fuel_on_its_own_tile_and_preserves_inert_fields",
-    "[simulation][field][fire][liquid][fluid_regression]") {
+    "[integration][simulation][field][fire][liquid][fluid_regression]") {
     clear_all_state();
     put_player_underground();
 
@@ -211,7 +213,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "contained_fire_does_not_ignite_adjacent_fuel", "[simulation][field][fire][fluid_regression]") {
+    "contained_fire_does_not_ignite_adjacent_fuel",
+    "[integration][simulation][field][fire][fluid_regression]") {
     clear_all_state();
     put_player_underground();
 
@@ -243,7 +246,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "fuel_extends_an_already_strong_fire", "[simulation][field][fire][liquid][fluid_regression]") {
+    "fuel_extends_an_already_strong_fire",
+    "[integration][simulation][field][fire][liquid][fluid_regression]") {
     clear_all_state();
     put_player_underground();
 
@@ -279,7 +283,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "adjacent_fire_propagates_through_fuel_over_multiple_ticks", "[simulation][field][fire]") {
+    "adjacent_fire_propagates_through_fuel_over_multiple_ticks",
+    "[integration][simulation][field][fire]") {
     clear_all_state();
     put_player_underground();
 
@@ -319,7 +324,9 @@ TEST_CASE(
     REQUIRE(sm->get_field(second_fuel_pt).find_field(fd_fire) != nullptr);
 }
 
-TEST_CASE("water_puddles_extinguish_fire_on_the_same_tile", "[simulation][field][fire][liquid]") {
+TEST_CASE(
+    "water_puddles_extinguish_fire_on_the_same_tile",
+    "[integration][simulation][field][fire][liquid]") {
     clear_all_state();
     put_player_underground();
 
@@ -353,7 +360,8 @@ TEST_CASE("water_puddles_extinguish_fire_on_the_same_tile", "[simulation][field]
 }
 
 TEST_CASE(
-    "adjacent_electricity_energizes_conductive_fields", "[simulation][field][electric][liquid]") {
+    "adjacent_electricity_energizes_conductive_fields",
+    "[integration][simulation][field][electric][liquid]") {
     clear_all_state();
     put_player_underground();
 
@@ -383,7 +391,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "electricity_energizes_a_connected_puddle_once", "[simulation][field][electric][liquid]") {
+    "electricity_energizes_a_connected_puddle_once",
+    "[integration][simulation][field][electric][liquid]") {
     clear_all_state();
     put_player_underground();
     auto restore_rng = restore_on_out_of_scope<cata_default_random_engine>(rng_get_engine());
@@ -434,7 +443,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "conductive_pool_cannot_sustain_its_own_electricity", "[simulation][field][electric][liquid]") {
+    "conductive_pool_cannot_sustain_its_own_electricity",
+    "[integration][simulation][field][electric][liquid]") {
     clear_all_state();
     put_player_underground();
     auto restore_rng = restore_on_out_of_scope<cata_default_random_engine>(rng_get_engine());
@@ -501,7 +511,7 @@ TEST_CASE(
 // boundaries during long activities.
 TEST_CASE(
     "fire_spread_keeps_no_fire_boundary_submap_while_adjacent_to_fire",
-    "[simulation][field]["
+    "[integration][simulation][field]["
     "fire_spread]") {
     clear_all_state();
     put_player_underground();
@@ -554,7 +564,7 @@ TEST_CASE(
 // This tests the fundamental isolation guarantee of the dimension system:
 // fire spread uses only the mapbuffer passed in, so a secondary dimension's
 // flames can never cross into the primary world.
-TEST_CASE("fire_isolated_between_dimensions", "[simulation][field][dimension]") {
+TEST_CASE("fire_isolated_between_dimensions", "[integration][simulation][field][dimension]") {
     clear_all_state();
     put_player_underground();
 
@@ -586,7 +596,8 @@ TEST_CASE("fire_isolated_between_dimensions", "[simulation][field][dimension]") 
     MAPBUFFER_REGISTRY.unload_dimension(TEST_DIM_ID);
 }
 
-TEST_CASE("batch_turns_decay_plain_display_liquid_fields", "[simulation][field][liquid]") {
+TEST_CASE(
+    "batch_turns_decay_plain_display_liquid_fields", "[integration][simulation][field][liquid]") {
     clear_all_state();
     put_player_underground();
 

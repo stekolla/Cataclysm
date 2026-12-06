@@ -212,7 +212,7 @@ auto vehicle_with_invalid_part_and_legacy_pivot_json() -> std::string {
 
 } // namespace
 
-TEST_CASE("vehicle_cargo_uses_full_part_volume", "[vehicle][cargo][volume]") {
+TEST_CASE("vehicle_cargo_uses_full_part_volume", "[integration][vehicle][cargo][volume]") {
     clear_map();
 
     auto& here = get_map();
@@ -229,7 +229,8 @@ TEST_CASE("vehicle_cargo_uses_full_part_volume", "[vehicle][cargo][volume]") {
     CHECK(veh_ptr->free_volume(cargo_index) == 3000000_liter);
 }
 
-TEST_CASE("vehicle deserialize accepts legacy two coordinate pivot", "[vehicle][save]") {
+TEST_CASE(
+    "vehicle deserialize accepts legacy two coordinate pivot", "[integration][vehicle][save]") {
     auto json = std::istringstream(vehicle_with_legacy_pivot_json());
     auto jsin = JsonIn(json);
     auto veh = vehicle();
@@ -239,7 +240,9 @@ TEST_CASE("vehicle deserialize accepts legacy two coordinate pivot", "[vehicle][
     CHECK(veh.mount_to_abs(tripoint_mnt_veh(0, 0, 0)) == tripoint_abs_ms(4, 6, 0));
 }
 
-TEST_CASE("vehicle deserialize keeps valid saved parts after an invalid part", "[vehicle][save]") {
+TEST_CASE(
+    "vehicle deserialize keeps valid saved parts after an invalid part",
+    "[integration][vehicle][save]") {
     auto json = std::istringstream(vehicle_with_invalid_part_and_legacy_pivot_json());
     auto jsin = JsonIn(json);
     auto veh = vehicle();
@@ -254,7 +257,7 @@ TEST_CASE("vehicle deserialize keeps valid saved parts after an invalid part", "
     CHECK(veh.mount_to_abs(tripoint_mnt_veh(0, 0, 0)) == tripoint_abs_ms(4, 6, 0));
 }
 
-TEST_CASE("detaching_vehicle_unboards_passengers") {
+TEST_CASE("detaching_vehicle_unboards_passengers", "[integration]") {
     clear_all_state();
     const tripoint_bub_ms test_origin(60, 60, 0);
     const auto vehicle_origin = test_origin;
@@ -267,7 +270,9 @@ TEST_CASE("detaching_vehicle_unboards_passengers") {
     REQUIRE(!player_character.in_vehicle);
 }
 
-TEST_CASE("detaching_opaque_vehicle_invalidates_transparency_cache", "[vehicle][map_cache]") {
+TEST_CASE(
+    "detaching_opaque_vehicle_invalidates_transparency_cache",
+    "[integration][vehicle][map_cache]") {
     clear_all_state();
     auto& here = get_map();
     build_test_map(ter_id("t_pavement"));
@@ -292,7 +297,7 @@ TEST_CASE("detaching_opaque_vehicle_invalidates_transparency_cache", "[vehicle][
     CHECK(here.is_transparent(board_pos));
 }
 
-TEST_CASE("destroy_grabbed_vehicle_section") {
+TEST_CASE("destroy_grabbed_vehicle_section", "[integration]") {
     clear_all_state();
     GIVEN("A vehicle grabbed by the player") {
         map& here = get_map();
@@ -318,7 +323,7 @@ TEST_CASE("destroy_grabbed_vehicle_section") {
     }
 }
 
-TEST_CASE("taking_control_of_vehicle_without_engine", "[vehicle]") {
+TEST_CASE("taking_control_of_vehicle_without_engine", "[integration][vehicle]") {
     clear_all_state();
     const auto origin = tripoint_bub_ms(60, 60, 0);
     auto& player_character = get_avatar();
@@ -338,7 +343,8 @@ TEST_CASE("taking_control_of_vehicle_without_engine", "[vehicle]") {
 
 // Regression test for #10906: while a vehicle was remote controlled, game::control_vehicle()
 // looked up controls with part index -1 (reading parts[-1]) instead of opening the controls menu.
-TEST_CASE("control_vehicle_while_remote_controlling_opens_vehicle_controls", "[vehicle]") {
+TEST_CASE(
+    "control_vehicle_while_remote_controlling_opens_vehicle_controls", "[integration][vehicle]") {
     clear_all_state();
     auto& here = get_map();
     auto& player_character = get_avatar();
@@ -370,7 +376,7 @@ TEST_CASE("control_vehicle_while_remote_controlling_opens_vehicle_controls", "[v
     here.destroy_vehicle(veh_ptr);
 }
 
-TEST_CASE("moving_flying_vehicle_can_use_wait_menu", "[vehicle][wait]") {
+TEST_CASE("moving_flying_vehicle_can_use_wait_menu", "[integration][vehicle][wait]") {
     clear_all_state();
     const auto origin = tripoint_bub_ms(60, 60, 0);
 
@@ -386,7 +392,7 @@ TEST_CASE("moving_flying_vehicle_can_use_wait_menu", "[vehicle][wait]") {
     CHECK(vehicle_wait::should_offer_flying_wait_durations(*veh_ptr));
 }
 
-TEST_CASE("vehicle control scale modifies throttle move cost", "[vehicle][speed]") {
+TEST_CASE("vehicle control scale modifies throttle move cost", "[integration][vehicle][speed]") {
     clear_all_state();
     const auto global_scale = override_option("TIME_ACTION_SCALE", "50");
     const auto player_scale = override_option("PLAYER_ACTION_SCALE", "50");
@@ -405,7 +411,7 @@ TEST_CASE("vehicle control scale modifies throttle move cost", "[vehicle][speed]
     CHECK(you.get_moves() == -25);
 }
 
-TEST_CASE("vehicle speed control free in cruise mode", "[vehicle][speed]") {
+TEST_CASE("vehicle speed control free in cruise mode", "[integration][vehicle][speed]") {
     clear_all_state();
 
     auto& you = get_avatar();
@@ -421,7 +427,7 @@ TEST_CASE("vehicle speed control free in cruise mode", "[vehicle][speed]") {
     CHECK(you.get_moves() == 25);
 }
 
-TEST_CASE("can autodrive", "[vehicle][autodrive]") {
+TEST_CASE("can autodrive", "[integration][vehicle][autodrive]") {
     clear_all_state();
     set_time(calendar::turn_zero + 12_hours);
 
@@ -459,7 +465,7 @@ TEST_CASE("can autodrive", "[vehicle][autodrive]") {
     CHECK(veh_ptr->do_autodrive(you) == autodrive_result::ok);
 }
 
-TEST_CASE("nemesis_spawns_skip_owned_vehicle_tiles", "[vehicle][monster][!mayfail]") {
+TEST_CASE("nemesis_spawns_skip_owned_vehicle_tiles", "[integration][vehicle][monster][!mayfail]") {
     const auto cleanup = on_out_of_scope([] {
         clear_all_state();
         ACTIVE_OVERMAP_BUFFER.clear();
@@ -505,7 +511,7 @@ TEST_CASE("nemesis_spawns_skip_owned_vehicle_tiles", "[vehicle][monster][!mayfai
     }
 }
 
-TEST_CASE("add_item_to_broken_vehicle_part") {
+TEST_CASE("add_item_to_broken_vehicle_part", "[integration]") {
     clear_all_state();
     const tripoint_bub_ms test_origin(60, 60, 0);
     const auto vehicle_origin = test_origin;
@@ -529,7 +535,7 @@ TEST_CASE("add_item_to_broken_vehicle_part") {
     CHECK(itm2);
 }
 
-TEST_CASE("damage_vehicle_oob") {
+TEST_CASE("damage_vehicle_oob", "[integration]") {
     clear_all_state();
     const tripoint_bub_ms test_origin(60, 60, 0);
     g->place_player(test_origin);
@@ -579,7 +585,7 @@ static void check_wreckage(int zlevel) {
     CHECK(veh_ptr2->name == "Wreckage");
 }
 
-TEST_CASE("overlapping_vehicles_make_wreck") {
+TEST_CASE("overlapping_vehicles_make_wreck", "[integration]") {
     clear_all_state();
     check_wreckage(0);
     check_wreckage(OVERMAP_HEIGHT);
@@ -595,7 +601,7 @@ static void test_coord_translate(
     q.y() = tdir.dy() + tdir.ortho_dy(p.y() - pivot.y());
 }
 
-TEST_CASE("check_vehicle_rotation_against_old", "[.]") {
+TEST_CASE("check_vehicle_rotation_against_old", "[integration][.]") {
     clear_all_state();
     const tripoint_bub_ms test_origin(60, 60, 0);
     const auto vehicle_origin = test_origin;
@@ -619,7 +625,7 @@ TEST_CASE("check_vehicle_rotation_against_old", "[.]") {
     }
 }
 
-TEST_CASE("vehicle_rotation_reverse") {
+TEST_CASE("vehicle_rotation_reverse", "[integration]") {
     clear_all_state();
     const tripoint_bub_ms test_origin(60, 60, 0);
     const auto vehicle_origin = test_origin;
@@ -644,7 +650,7 @@ TEST_CASE("vehicle_rotation_reverse") {
     }
 }
 
-TEST_CASE("door_lock_removal_rules", "[vehicle]") {
+TEST_CASE("door_lock_removal_rules", "[integration][vehicle]") {
     clear_all_state();
     const auto origin = tripoint_bub_ms(60, 60, 0);
     auto* veh_ptr = get_map().add_vehicle(vproto_id("cross_split_test"), origin, 0_degrees, 0, 0);

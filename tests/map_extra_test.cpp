@@ -13,7 +13,7 @@
 #include "string_id.h"
 #include "type_id.h"
 
-TEST_CASE("mx_minefield theoretical spawn", "[map_extra][overmap][!mayfail]") {
+TEST_CASE("mx_minefield theoretical spawn", "[integration][map_extra][overmap][!mayfail]") {
     clear_all_state();
     overmap& om = ACTIVE_OVERMAP_BUFFER.get(point_abs_om());
 

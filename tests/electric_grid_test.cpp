@@ -141,7 +141,7 @@ static auto set_up_grid(map& m) -> grid_setup {
     return grid_setup{grid, *veh, *battery};
 }
 
-TEST_CASE("grid_and_vehicle_in_bubble", "[grids][vehicle]") {
+TEST_CASE("grid_and_vehicle_in_bubble", "[integration][grids][vehicle]") {
     clear_all_state();
     move_player_out_of_the_way();
     GIVEN("vehicle and battery are on one grid") {
@@ -155,7 +155,7 @@ static auto restore_grid_test_map_position(map& here) -> on_out_of_scope {
     return on_out_of_scope([&here, origin = here.get_abs_sub()] { here.load(origin, true); });
 }
 
-TEST_CASE("grid_and_vehicle_outside_bubble", "[grids][vehicle]") {
+TEST_CASE("grid_and_vehicle_outside_bubble", "[integration][grids][vehicle]") {
     clear_all_state();
     move_player_out_of_the_way();
     map& m = get_map();
@@ -350,7 +350,7 @@ static void test_charge_watcher(grid_setup_watcher& setup) {
     }
 }
 
-TEST_CASE("steady_consumer_in_bubble", "[grids][!mayfail]") {
+TEST_CASE("steady_consumer_in_bubble", "[integration][grids][!mayfail]") {
     clear_all_state();
     calendar::turn = calendar::turn_zero;
     move_player_out_of_the_way();
@@ -362,7 +362,7 @@ TEST_CASE("steady_consumer_in_bubble", "[grids][!mayfail]") {
     }
 }
 
-TEST_CASE("charge_watcher_in_bubble", "[grids][!mayfail]") {
+TEST_CASE("charge_watcher_in_bubble", "[integration][grids][!mayfail]") {
     clear_all_state();
     calendar::turn = calendar::turn_zero;
     move_player_out_of_the_way();
@@ -374,7 +374,7 @@ TEST_CASE("charge_watcher_in_bubble", "[grids][!mayfail]") {
     }
 }
 
-TEST_CASE("grid_furn_transform_queue_in_bubble", "[grids]") {
+TEST_CASE("grid_furn_transform_queue_in_bubble", "[integration][grids]") {
     clear_all_state();
     calendar::turn = calendar::turn_zero;
     const auto z = get_avatar().abs_pos().z();
@@ -396,7 +396,7 @@ TEST_CASE("grid_furn_transform_queue_in_bubble", "[grids]") {
     REQUIRE(active_tiles::furn_at<steady_consumer_tile>(pos_abs) != nullptr);
 }
 
-TEST_CASE("grid_furn_transform_queue_outside_bubble", "[grids]") {
+TEST_CASE("grid_furn_transform_queue_outside_bubble", "[integration][grids]") {
     clear_all_state();
     calendar::turn = calendar::turn_zero;
     const auto z = get_avatar().abs_pos().z();
@@ -433,7 +433,7 @@ TEST_CASE("grid_furn_transform_queue_outside_bubble", "[grids]") {
     REQUIRE(active_tiles::furn_at<steady_consumer_tile>(pos_abs) != nullptr);
 }
 
-TEST_CASE("grid_power_stats", "[grids]") {
+TEST_CASE("grid_power_stats", "[integration][grids]") {
     clear_all_state();
     const auto z = get_avatar().abs_pos().z();
     move_player_out_of_the_way();
@@ -463,7 +463,7 @@ TEST_CASE("grid_power_stats", "[grids]") {
     }
 }
 
-TEST_CASE("counts_recharge_station_power_only_while_it_charges", "[grids]") {
+TEST_CASE("counts_recharge_station_power_only_while_it_charges", "[integration][grids]") {
     clear_all_state();
     const auto z = get_avatar().abs_pos().z();
     move_player_out_of_the_way();

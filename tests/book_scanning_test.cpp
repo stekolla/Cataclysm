@@ -33,7 +33,7 @@ auto finish_scan(avatar& who) -> void {
 }
 } // namespace
 
-TEST_CASE("scanning_preserves_distinct_snippets", "[digital_media][book_scanning]") {
+TEST_CASE("scanning_preserves_distinct_snippets", "[integration][digital_media][book_scanning]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     set_time(calendar::turn_zero + 12_hours);
@@ -96,7 +96,9 @@ TEST_CASE("scanning_preserves_distinct_snippets", "[digital_media][book_scanning
     CHECK_FALSE(start_book_scan(who, reader, rag));
 }
 
-TEST_CASE("scanned_books_can_be_read_in_darkness", "[digital_media][book_scanning][reading]") {
+TEST_CASE(
+    "scanned_books_can_be_read_in_darkness",
+    "[integration][digital_media][book_scanning][reading]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     set_time(calendar::turn_zero + 12_hours);
@@ -166,7 +168,7 @@ TEST_CASE("scanned_books_can_be_read_in_darkness", "[digital_media][book_scannin
 
 TEST_CASE(
     "scanned_books_retain_their_contents_as_transferable_digital_files",
-    "[digital_media][book_scanning]") {
+    "[integration][digital_media][book_scanning]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     set_time(calendar::turn_zero + 12_hours);
@@ -228,7 +230,9 @@ TEST_CASE(
     CHECK(digital_reader_for(who, imported));
 }
 
-TEST_CASE("book_scanning_stops_when_its_requirements_are_lost", "[digital_media][book_scanning]") {
+TEST_CASE(
+    "book_scanning_stops_when_its_requirements_are_lost",
+    "[integration][digital_media][book_scanning]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     set_time(calendar::turn_zero + 12_hours);

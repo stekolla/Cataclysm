@@ -541,6 +541,26 @@ static auto run_tests(std::vector<const char*> arg_vec) -> int {
         return result;
     }
 
+    const auto& cases = Catch::getRegistryHub().getTestCaseRegistry().getAllTests();
+    std::string classification_errors;
+    for (const auto& test : cases) {
+        const auto primary_count = std::ranges::count_if(test.lcaseTags, [](const auto& tag) {
+            return tag == "unit" || tag == "data" || tag == "integration" || tag == "wasm";
+        });
+        if (primary_count != 1) {
+            classification_errors += string_format(
+                "  %s:%zu: %s (%s primary classification)\n", test.lineInfo.file,
+                test.lineInfo.line, test.name, primary_count == 0 ? "missing" : "multiple");
+        }
+    }
+    if (!classification_errors.empty()) {
+        cata_print_stderr(
+            "Each test must have exactly one primary classification: [unit], [data], "
+            "[integration], or [wasm].\n"
+            + classification_errors);
+        return EXIT_FAILURE;
+    }
+
     if (unit_tests || data_tests || integration_tests || wasm_tests || !discovery_path.empty()
         || !manifest_path.empty()) {
         const char* eligibility =
@@ -548,7 +568,7 @@ static auto run_tests(std::vector<const char*> arg_vec) -> int {
             : data_tests ? "[data]~[unit]~[slow]~[wasm]~[.]"
             : wasm_tests ? "[wasm]~[unit]~[data]"
             : integration_tests
-                ? "~[unit]~[data]~[slow]~[wasm]~[.]"
+                ? "[integration]~[unit]~[data]~[slow]~[wasm]~[.]"
                 : "";
         auto config_data = session.configData();
         config_data.testsOrTags = {eligibility};
@@ -575,7 +595,6 @@ static auto run_tests(std::vector<const char*> arg_vec) -> int {
             }
         }
 
-        const auto& cases = Catch::getRegistryHub().getTestCaseRegistry().getAllTests();
         std::unordered_set<std::string> names;
         for (const auto& test : cases) {
             if ((suite.testSpec().hasFilters() && !Catch::matchTest(test, suite.testSpec(), suite))

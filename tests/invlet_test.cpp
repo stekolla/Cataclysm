@@ -664,7 +664,7 @@ static void merge_invlet_test(player& dummy, inventory_location from) {
         merge_invlet_test(dummy, from);                     \
     }
 
-TEST_CASE("Inventory letter test", "[invlet]") {
+TEST_CASE("Inventory letter test", "[integration][invlet]") {
     clear_all_state();
     player& dummy = get_avatar();
     const tripoint_bub_ms spot(60, 60, 0);

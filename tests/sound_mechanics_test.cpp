@@ -64,7 +64,7 @@ TEST_CASE("sound_filter_key_distinguishes_noise_fear", "[sound][unit]") {
     CHECK(filter_keys.size() == 2);
 }
 
-TEST_CASE("queued_sounds_outside_resized_map_are_discarded", "[sound][resize]") {
+TEST_CASE("queued_sounds_outside_resized_map_are_discarded", "[integration][sound][resize]") {
     auto here = map(13);
     const auto context = scoped_map_context(here);
     const auto cleanup = on_out_of_scope([&]() {
@@ -227,7 +227,7 @@ auto sleeper_wakes_from(const short volume) -> bool {
 // Ambient volume above ground is 35 dB, so a sleeper wakes from sounds past 45 dB.
 // Checks a 70 dB car stereo on the next tile wakes the sleeper.
 // A 30 dB sound is audible but below ambient, so it does not wake the sleeper.
-TEST_CASE("sleeper_wakes_from_sounds_louder_than_ambient", "[sound][sleep]") {
+TEST_CASE("sleeper_wakes_from_sounds_louder_than_ambient", "[integration][sound][sleep]") {
     CHECK(sleeper_wakes_from(70));
     CHECK_FALSE(sleeper_wakes_from(30));
 }

@@ -27,7 +27,7 @@ static void update_body_for(Character& dude, time_duration time) {
     for (time_point now = start; now < end; now += 5_minutes) { dude.update_body(5_minutes); }
 }
 
-TEST_CASE("must_sleep_8_hours", "[fatigue]") {
+TEST_CASE("must_sleep_8_hours", "[integration][fatigue]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     standard_npc dude("sleeper", tripoint_bub_ms::north_west());

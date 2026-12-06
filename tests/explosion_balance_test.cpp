@@ -142,18 +142,18 @@ void check_vehicle_damage(
 } // namespace
 
 
-TEST_CASE("grenade_lethality", "[.][grenade][explosion][balance][slow]") {
+TEST_CASE("grenade_lethality", "[integration][.][grenade][explosion][balance][slow]") {
     clear_all_state();
     check_lethality("test_grenade_act", 3, 0.95, 0.06, outcome_type::Kill);
     check_lethality("test_grenade_act", 6, 0.95, 0.06, outcome_type::Casualty);
 }
 
-TEST_CASE("grenade_vs_vehicle", "[grenade][explosion][balance]") {
+TEST_CASE("grenade_vs_vehicle", "[integration][grenade][explosion][balance]") {
     clear_all_state();
     check_vehicle_damage("test_grenade_act", "test_explosion_vehicle", 5);
 }
 
-TEST_CASE("shrapnel behind wall", "[grenade][explosion][balance]") {
+TEST_CASE("shrapnel behind wall", "[integration][grenade][explosion][balance]") {
     clear_all_state();
     move_player_out_of_the_way();
     const auto origin = tripoint_bub_ms(30, 30, 0);
@@ -185,7 +185,7 @@ TEST_CASE("shrapnel behind wall", "[grenade][explosion][balance]") {
     CHECK(m_behind_wall.hp_percentage() == 100);
 }
 
-TEST_CASE("shrapnel at huge range", "[grenade][explosion]") {
+TEST_CASE("shrapnel at huge range", "[integration][grenade][explosion]") {
     clear_all_state();
     move_player_out_of_the_way();
     const auto origin = tripoint_bub_ms(0, 0, 0);
@@ -207,7 +207,7 @@ TEST_CASE("shrapnel at huge range", "[grenade][explosion]") {
     CHECK(m.is_dead_state());
 }
 
-TEST_CASE("shrapnel at max grenade range", "[grenade][explosion]") {
+TEST_CASE("shrapnel at max grenade range", "[integration][grenade][explosion]") {
     clear_all_state();
     move_player_out_of_the_way();
     const auto origin = tripoint_bub_ms(60, 60, 0);
@@ -241,7 +241,7 @@ TEST_CASE("shrapnel at max grenade range", "[grenade][explosion]") {
     }
 }
 
-TEST_CASE("rotated_vehicle_walls_block_explosions") {
+TEST_CASE("rotated_vehicle_walls_block_explosions", "[integration]") {
     clear_all_state();
     move_player_out_of_the_way();
     const auto origin = tripoint_bub_ms(60, 60, 0);
@@ -278,7 +278,7 @@ TEST_CASE("rotated_vehicle_walls_block_explosions") {
 // scoped_drain_deferral defers drains during map::process_items() to the
 // turn-loop drain, which runs after the item is removed, so the chain is finite.
 
-TEST_CASE("explosion queue defers drains during item processing", "[explosion][emp]") {
+TEST_CASE("explosion queue defers drains during item processing", "[integration][explosion][emp]") {
     clear_all_state();
     auto& queue = explosion_handler::get_explosion_queue();
     queue.clear();
@@ -316,7 +316,8 @@ TEST_CASE("explosion queue defers drains during item processing", "[explosion][e
     CHECK_FALSE(queue.take_deferred_drain_request()); // no stale flag
 }
 
-TEST_CASE("EMP bomb processed next to a searchlight does not run away", "[explosion][emp]") {
+TEST_CASE(
+    "EMP bomb processed next to a searchlight does not run away", "[integration][explosion][emp]") {
     clear_all_state();
 
     // Sympathetic detonation must be on for the runaway (default; set explicitly).
@@ -352,7 +353,9 @@ TEST_CASE("EMP bomb processed next to a searchlight does not run away", "[explos
     CHECK(queue.empty());           // ...and terminated with no runaway
 }
 
-TEST_CASE("queued explosions drop their source when the creature is removed", "[explosion]") {
+TEST_CASE(
+    "queued explosions drop their source when the creature is removed",
+    "[integration][explosion]") {
     clear_all_state();
 
     const auto source_pos = tripoint_bub_ms{61, 60, 0};

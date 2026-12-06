@@ -16,7 +16,7 @@
 
 static constexpr tripoint_bub_ms shooter_pos(60, 60, 0);
 
-TEST_CASE("prone_stance_movement_costs", "[stance][prone][movement]") {
+TEST_CASE("prone_stance_movement_costs", "[integration][stance][prone][movement]") {
     clear_all_state();
     avatar& shooter = get_avatar();
     place_player_for_test(shooter_pos);
@@ -92,7 +92,7 @@ TEST_CASE("prone_stance_movement_costs", "[stance][prone][movement]") {
     }
 }
 
-TEST_CASE("prone_stance_ranged_effects", "[stance][prone][ranged]") {
+TEST_CASE("prone_stance_ranged_effects", "[integration][stance][prone][ranged]") {
     clear_all_state();
     avatar& shooter = get_avatar();
     place_player_for_test(shooter_pos);

@@ -33,7 +33,7 @@
 
 static weather_type_id WEATHER_CLOUDY = weather_type_id("cloudy");
 
-TEST_CASE("floor_clothing_warmth_preserves_partial_volumes", "[bodytemp]") {
+TEST_CASE("floor_clothing_warmth_preserves_partial_volumes", "[integration][bodytemp]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     const auto pos = get_avatar().bub_pos();
@@ -47,7 +47,7 @@ TEST_CASE("floor_clothing_warmth_preserves_partial_volumes", "[bodytemp]") {
     CHECK(Character::floor_item_warmth(pos) == units::from_legacy_bodypart_temp_delta(16410));
 }
 
-TEST_CASE("heat_radiation_sums_visible_sources_across_submaps", "[bodytemp]") {
+TEST_CASE("heat_radiation_sums_visible_sources_across_submaps", "[integration][bodytemp]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     calendar::turn = calendar::turn_zero + 12_hours;
@@ -75,7 +75,7 @@ TEST_CASE("heat_radiation_sums_visible_sources_across_submaps", "[bodytemp]") {
 /// Checks that get_heat_radiation uses the hotter of the fire and the terrain on one tile.
 /// Fire 3 on ground gives a direct heat of 3. Fire 1 on lava (heat 3) also gives 3, and the
 /// total heat equals the total from the same lava tile without fire.
-TEST_CASE("heat_radiation_takes_hotter_of_fire_and_terrain", "[bodytemp]") {
+TEST_CASE("heat_radiation_takes_hotter_of_fire_and_terrain", "[integration][bodytemp]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     calendar::turn = calendar::turn_zero + 12_hours;
@@ -132,7 +132,7 @@ TEST_CASE("wetness_morale_interpolates_body_temperature", "[unit][bodytemp][mora
 }
 
 /// Check that real clothing changes the sign and magnitude of applied wetness morale.
-TEST_CASE("wetness_morale_uses_worn_clothing", "[bodytemp][morale]") {
+TEST_CASE("wetness_morale_uses_worn_clothing", "[integration][bodytemp][morale]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto& dummy = get_avatar();
@@ -372,7 +372,7 @@ static void guarantee_neutral_weather(const player& p, weather_manager& weather)
     }
 }
 
-TEST_CASE("Player body temperatures within expected bounds.", "[bodytemp][slow]") {
+TEST_CASE("Player body temperatures within expected bounds.", "[integration][bodytemp][slow]") {
     clear_all_state();
     player& dummy = get_avatar();
     guarantee_neutral_weather(dummy, get_weather());
@@ -498,7 +498,7 @@ static void print_temperatures(
     cata_printf(s);
 }
 
-TEST_CASE("Find air temperatures for given body temperatures.", "[.][bodytemp]") {
+TEST_CASE("Find air temperatures for given body temperatures.", "[integration][.][bodytemp]") {
     clear_all_state();
     player& dummy = get_avatar();
     guarantee_neutral_weather(dummy, get_weather());
@@ -571,7 +571,7 @@ static void test_water_temperature_spread(player& p, const std::array<int, 7>& e
     CHECK(actual_temps == expected_temps);
 }
 
-TEST_CASE("Player body temperatures in water.", "[.][bodytemp]") {
+TEST_CASE("Player body temperatures in water.", "[integration][.][bodytemp]") {
     clear_all_state();
     player& dummy = get_avatar();
 
@@ -629,7 +629,7 @@ static void hypothermia_check(
     CHECK(get_temp_cur(p, body_part_head) <= legacy_expected_temperature);
 }
 
-TEST_CASE("Water hypothermia check.", "[.][bodytemp]") {
+TEST_CASE("Water hypothermia check.", "[integration][.][bodytemp]") {
     clear_all_state();
     player& dummy = get_avatar();
 
@@ -662,7 +662,7 @@ TEST_CASE("Water hypothermia check.", "[.][bodytemp]") {
     }
 }
 
-TEST_CASE("update_bodytemp keeps the body intact for a single step.", "[bodytemp]") {
+TEST_CASE("update_bodytemp keeps the body intact for a single step.", "[integration][bodytemp]") {
     clear_all_state();
     player& dummy = get_avatar();
     guarantee_neutral_weather(dummy, get_weather());
@@ -701,7 +701,9 @@ TEST_CASE("update_bodytemp keeps the body intact for a single step.", "[bodytemp
 // Light a fire 2 tiles away while skipping: torso temp_conv keeps the old value for 1 turn, then
 // reads the fire after ACTIVITY_SKIP_STAT_UPDATE_TICKS (60 s here), after
 // reset_skip_bodytemp_cache, or when skipping stops.
-TEST_CASE("skip_bodytemp_reads_new_heat_after_stat_update_interval", "[bodytemp][activity]") {
+TEST_CASE(
+    "skip_bodytemp_reads_new_heat_after_stat_update_interval",
+    "[integration][bodytemp][activity]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     calendar::turn = calendar::turn_zero + 12_hours;
@@ -735,7 +737,7 @@ TEST_CASE("skip_bodytemp_reads_new_heat_after_stat_update_interval", "[bodytemp]
     CHECK(torso_conv() > before);
 }
 
-TEST_CASE("player_move_through_vehicle_holes") {
+TEST_CASE("player_move_through_vehicle_holes", "[integration]") {
 
     clear_all_state();
     player& dummy = get_avatar();
@@ -752,7 +754,7 @@ TEST_CASE("player_move_through_vehicle_holes") {
     CHECK(get_avatar().bub_pos() == pos);
 }
 
-TEST_CASE("clear_skills_resets_exercise", "[skill]") {
+TEST_CASE("clear_skills_resets_exercise", "[integration][skill]") {
     clear_all_state();
     auto& dummy = get_avatar();
     auto& electronics = dummy.get_skill_level_object(skill_id("electronics"));
@@ -850,7 +852,7 @@ TEST_CASE("skill_practice_preserves_focus_and_caps", "[data][skill_retention]") 
     }
 }
 
-TEST_CASE("clear_character_leaves_no_activity_state", "[activity]") {
+TEST_CASE("clear_character_leaves_no_activity_state", "[integration][activity]") {
     // Checks that clear_character removes all activity state from an earlier test.
     // A stopped activity with index 7 and one backlog entry must become a fresh activity with
     // index 0 and an empty backlog, so a continued read does not reuse index 7.

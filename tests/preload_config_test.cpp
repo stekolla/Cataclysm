@@ -34,7 +34,7 @@ auto write_preload_config(const std::string& contents) -> void {
 
 } // namespace
 
-TEST_CASE("preload config saves texture streaming as a string", "[preload_config]") {
+TEST_CASE("preload config saves texture streaming as a string", "[integration][preload_config]") {
     auto restore_preload_config = preload_config_file_guard();
 
     preload_config::set_texture_streaming(preload_config::tristate::enable);
@@ -46,7 +46,8 @@ TEST_CASE("preload config saves texture streaming as a string", "[preload_config
     CHECK(contents.find(R"("texture_streaming": "enable")") != std::string::npos);
 }
 
-TEST_CASE("preload config loads legacy numeric texture streaming", "[preload_config]") {
+TEST_CASE(
+    "preload config loads legacy numeric texture streaming", "[integration][preload_config]") {
     auto restore_preload_config = preload_config_file_guard();
     write_preload_config(R"({ "compute_acceleration": "auto", "texture_streaming": 0 })");
 

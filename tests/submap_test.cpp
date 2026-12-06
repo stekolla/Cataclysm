@@ -9,7 +9,8 @@
 
 #include <sstream>
 
-TEST_CASE("const furniture variables are separate from terrain variables", "[submap]") {
+TEST_CASE(
+    "const furniture variables are separate from terrain variables", "[integration][submap]") {
     auto sm = submap(tripoint_abs_sm::zero(), {});
     const auto pos = point_sm_ms(5, 5);
     const auto& const_sm = sm;
@@ -22,7 +23,7 @@ TEST_CASE("const furniture variables are separate from terrain variables", "[sub
     CHECK(const_sm.get_ter_vars(pos).get("liquid", "missing") == "terrain");
 }
 
-TEST_CASE("submap rotation", "[submap]") {
+TEST_CASE("submap rotation", "[integration][submap]") {
     // Corners are labelled starting from the upper-left one, clockwise.
     // NOLINTNEXTLINE(cata-point-initialization)
     constexpr auto corner_1 = point_sm_ms::zero();
@@ -107,7 +108,8 @@ TEST_CASE("submap rotation", "[submap]") {
 }
 
 TEST_CASE(
-    "conducted_electricity_survives_submap_serialization", "[submap][field][electric][save]") {
+    "conducted_electricity_survives_submap_serialization",
+    "[integration][submap][field][electric][save]") {
     auto original = submap(tripoint_abs_sm::zero(), {});
     const auto pos = point_sm_ms(5, 5);
     auto& fields = original.get_field(pos);

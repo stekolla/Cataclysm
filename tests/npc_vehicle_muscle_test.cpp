@@ -47,7 +47,7 @@ static auto create_test_npc() -> npc& {
     return *model_npc;
 }
 
-TEST_CASE("multiple_manual_engines_allowed", "[vehicle][muscle][engine]") {
+TEST_CASE("multiple_manual_engines_allowed", "[integration][vehicle][muscle][engine]") {
     clear_all_state();
     build_test_map(ter_id("t_pavement"));
     map& here = get_map();
@@ -82,7 +82,7 @@ TEST_CASE("multiple_manual_engines_allowed", "[vehicle][muscle][engine]") {
     }
 }
 
-TEST_CASE("npc_muscle_engine_fuel_availability", "[vehicle][muscle][npc]") {
+TEST_CASE("npc_muscle_engine_fuel_availability", "[integration][vehicle][muscle][npc]") {
     clear_all_state();
     build_test_map(ter_id("t_pavement"));
     map& here = get_map();
@@ -173,7 +173,7 @@ TEST_CASE("npc_muscle_engine_fuel_availability", "[vehicle][muscle][npc]") {
     }
 }
 
-TEST_CASE("player_and_npc_muscle_power_combined", "[vehicle][muscle][npc][player]") {
+TEST_CASE("player_and_npc_muscle_power_combined", "[integration][vehicle][muscle][npc][player]") {
     GIVEN("a tandem bicycle with player and NPC both seated") {
         clear_all_state();
         build_test_map(ter_id("t_pavement"));
@@ -235,7 +235,7 @@ TEST_CASE("player_and_npc_muscle_power_combined", "[vehicle][muscle][npc][player
     }
 }
 
-TEST_CASE("npc_muscle_engine_energy_consumption", "[vehicle][muscle][npc][energy]") {
+TEST_CASE("npc_muscle_engine_energy_consumption", "[integration][vehicle][muscle][npc][energy]") {
     clear_all_state();
     build_test_map(ter_id("t_pavement"));
     map& here = get_map();
@@ -281,7 +281,7 @@ TEST_CASE("npc_muscle_engine_energy_consumption", "[vehicle][muscle][npc][energy
     }
 }
 
-TEST_CASE("npc_muscle_engine_with_disabled_needs", "[vehicle][muscle][npc][energy]") {
+TEST_CASE("npc_muscle_engine_with_disabled_needs", "[integration][vehicle][muscle][npc][energy]") {
     clear_all_state();
     build_test_map(ter_id("t_pavement"));
     map& here = get_map();
@@ -325,7 +325,7 @@ TEST_CASE("npc_muscle_engine_with_disabled_needs", "[vehicle][muscle][npc][energ
     }
 }
 
-TEST_CASE("npc_muscle_engine_broken_limbs", "[.][vehicle][muscle][npc][injury]") {
+TEST_CASE("npc_muscle_engine_broken_limbs", "[integration][.][vehicle][muscle][npc][injury]") {
     clear_all_state();
     build_test_map(ter_id("t_pavement"));
     map& here = get_map();

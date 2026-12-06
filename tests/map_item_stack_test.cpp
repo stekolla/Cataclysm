@@ -3,7 +3,7 @@
 #include "map_item_stack.h"
 #include "state_helpers.h"
 
-TEST_CASE("keeps_example_item_for_each_position", "[map_item_stack]") {
+TEST_CASE("keeps_example_item_for_each_position", "[integration][map_item_stack]") {
     clear_all_state();
     const auto& near_item = *item::spawn_temporary("rock");
     const auto& far_item = *item::spawn_temporary("rock");

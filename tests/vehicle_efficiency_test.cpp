@@ -266,7 +266,9 @@ static auto test_efficiency(
     return adjusted_tiles_travelled;
 }
 
-TEST_CASE("vehicle_efficiency_movement_keeps_vehicle_on_valid_terrain", "[vehicle] [engine]") {
+TEST_CASE(
+    "vehicle_efficiency_movement_keeps_vehicle_on_valid_terrain",
+    "[integration][vehicle] [engine]") {
     clear_all_state();
     reset_efficiency_state();
     prepare_efficiency_map(ter_id("t_pavement"));
@@ -396,14 +398,14 @@ std::vector<std::string> vehs_to_test = {
 /** This isn't a test per se, it executes this code to
  * determine the current state of vehicle efficiency.
  **/
-TEST_CASE("vehicle_find_efficiency", "[.]") {
+TEST_CASE("vehicle_find_efficiency", "[integration][.]") {
     clear_all_state();
     reset_efficiency_state();
     for (const std::string& veh : vehs_to_test) { find_efficiency(veh); }
 }
 
 /** This is even less of a test. It generates C++ lines for the actual test below */
-TEST_CASE("make_vehicle_efficiency_case", "[.]") {
+TEST_CASE("make_vehicle_efficiency_case", "[integration][.]") {
     clear_all_state();
     reset_efficiency_state();
     const float acceptable = 1.25;
@@ -423,7 +425,7 @@ TEST_CASE("make_vehicle_efficiency_case", "[.]") {
 // Amount of fuel needed to reach safe speed.
 // Amount of cruising range for a fixed amount of fuel.
 // Fix test for electric vehicles
-TEST_CASE("vehicle_efficiency", "[vehicle] [engine]") {
+TEST_CASE("vehicle_efficiency", "[integration][vehicle] [engine]") {
     clear_all_state();
     reset_efficiency_state();
 

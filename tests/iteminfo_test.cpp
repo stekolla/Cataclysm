@@ -82,7 +82,7 @@ auto q_vec(const std::vector<iteminfo_parts>& part_flags) -> iteminfo_query {
 
 } // namespace
 
-TEST_CASE("item description and physical attributes", "[item][iteminfo][primary]") {
+TEST_CASE("item description and physical attributes", "[integration][item][iteminfo][primary]") {
     clear_all_state();
     iteminfo_query q = q_vec(
         {iteminfo_parts::BASE_CATEGORY, iteminfo_parts::BASE_MATERIAL, iteminfo_parts::BASE_VOLUME,
@@ -100,7 +100,7 @@ TEST_CASE("item description and physical attributes", "[item][iteminfo][primary]
     }
 }
 
-TEST_CASE("item owner, price, and barter value", "[item][iteminfo][price]") {
+TEST_CASE("item owner, price, and barter value", "[integration][item][iteminfo][price]") {
     clear_all_state();
     iteminfo_query q = q_vec(
         std::vector<iteminfo_parts>({iteminfo_parts::BASE_PRICE, iteminfo_parts::BASE_BARTER}));
@@ -133,7 +133,7 @@ TEST_CASE("item owner, price, and barter value", "[item][iteminfo][price]") {
     }
 }
 
-TEST_CASE("item rigidity", "[item][iteminfo][rigidity]") {
+TEST_CASE("item rigidity", "[integration][item][iteminfo][rigidity]") {
     clear_all_state();
     iteminfo_query q = q_vec({iteminfo_parts::BASE_RIGIDITY, iteminfo_parts::ARMOR_ENCUMBRANCE});
 
@@ -169,7 +169,7 @@ TEST_CASE("item rigidity", "[item][iteminfo][rigidity]") {
     }
 }
 
-TEST_CASE("throwing ratings and costs", "[item][iteminfo][throwing]") {
+TEST_CASE("throwing ratings and costs", "[integration][item][iteminfo][throwing]") {
     clear_all_state();
     const auto q = q_vec({iteminfo_parts::BASE_THROW});
 
@@ -183,7 +183,7 @@ TEST_CASE("throwing ratings and costs", "[item][iteminfo][throwing]") {
         "Stamina cost: <color_c_yellow>91</color>\n");
 }
 
-TEST_CASE("weapon attack ratings and moves", "[item][iteminfo][weapon]") {
+TEST_CASE("weapon attack ratings and moves", "[integration][item][iteminfo][weapon]") {
     clear_all_state();
     // new DPS calculations depend on the avatar's stats, so make sure they're consistent
     REQUIRE(get_avatar().get_str() == 8);
@@ -253,7 +253,7 @@ TEST_CASE("weapon attack ratings and moves", "[item][iteminfo][weapon]") {
     SECTION("no damage") { test_info_equals("test_rag", q, ""); }
 }
 
-TEST_CASE("techniques when wielded", "[item][iteminfo][weapon]") {
+TEST_CASE("techniques when wielded", "[integration][item][iteminfo][weapon]") {
     clear_all_state();
     iteminfo_query q = q_vec({iteminfo_parts::DESCRIPTION_TECHNIQUES});
 
@@ -282,7 +282,7 @@ TEST_CASE("item inspection uses the supplied viewer for clothing fit", "[data][i
     CHECK(shirt->info_string(huge, query).find("abnormally large") != std::string::npos);
 }
 
-TEST_CASE("armor coverage and protection values", "[item][iteminfo][armor]") {
+TEST_CASE("armor coverage and protection values", "[integration][item][iteminfo][armor]") {
     SECTION("shows coverage, encumbrance, and protection for armor with coverage") {
 
         item& longshirt = *item::spawn_temporary("test_longshirt");
@@ -714,7 +714,7 @@ Warmth: <color_c_yellow>5</color>
     }
 }
 
-TEST_CASE("ranged weapon attributes", "[item][iteminfo][weapon][ranged][gun]") {
+TEST_CASE("ranged weapon attributes", "[integration][item][iteminfo][weapon][ranged][gun]") {
     clear_all_state();
     SECTION("skill used") {
         iteminfo_query q = q_vec({iteminfo_parts::GUN_USEDSKILL});
@@ -793,7 +793,7 @@ TEST_CASE("ranged weapon attributes", "[item][iteminfo][weapon][ranged][gun]") {
     }
 }
 
-TEST_CASE("ammunition", "[item][iteminfo][ammo]") {
+TEST_CASE("ammunition", "[integration][item][iteminfo][ammo]") {
     clear_all_state();
     iteminfo_query q = q_vec(
         {iteminfo_parts::AMMO_REMAINING_OR_TYPES, iteminfo_parts::AMMO_DAMAGE_VALUE,
@@ -822,7 +822,7 @@ TEST_CASE("magazine inspection capacity and reload order", "[data][item][iteminf
            "Reload time: <color_c_yellow>100</color> moves per round\n");
 }
 
-TEST_CASE("nutrients in food", "[item][iteminfo][food]") {
+TEST_CASE("nutrients in food", "[integration][item][iteminfo][food]") {
     clear_all_state();
     iteminfo_query q = q_vec({iteminfo_parts::FOOD_NUTRITION, iteminfo_parts::FOOD_QUENCH});
 
@@ -844,7 +844,7 @@ TEST_CASE("nutrients in food", "[item][iteminfo][food]") {
     }
 }
 
-TEST_CASE("healthy modifier in food", "[item][iteminfo][food]") {
+TEST_CASE("healthy modifier in food", "[integration][item][iteminfo][food]") {
     clear_all_state();
     iteminfo_query q = q_vec({iteminfo_parts::FOOD_HEALTHY});
 
@@ -859,7 +859,7 @@ TEST_CASE("healthy modifier in food", "[item][iteminfo][food]") {
     }
 }
 
-TEST_CASE("food freshness and lifetime", "[item][iteminfo][food]") {
+TEST_CASE("food freshness and lifetime", "[integration][item][iteminfo][food]") {
     clear_all_state();
     iteminfo_query q = q_vec({iteminfo_parts::FOOD_ROT, iteminfo_parts::FOOD_ROT_STORAGE});
 
@@ -934,7 +934,8 @@ TEST_CASE("food freshness and lifetime", "[item][iteminfo][food]") {
     }
 }
 
-TEST_CASE("food spoilage estimate uses current temperature", "[item][iteminfo][food]") {
+TEST_CASE(
+    "food spoilage estimate uses current temperature", "[integration][item][iteminfo][food]") {
     clear_all_state();
     iteminfo_query q = q_vec({iteminfo_parts::FOOD_ROT});
     get_avatar().set_skill_level(skill_id("cooking"), 3);
@@ -1000,7 +1001,7 @@ TEST_CASE("food spoilage estimate uses current temperature", "[item][iteminfo][f
     }
 }
 
-TEST_CASE("item conductivity", "[item][iteminfo][conductivity]") {
+TEST_CASE("item conductivity", "[integration][item][iteminfo][conductivity]") {
     clear_all_state();
     iteminfo_query q = q_vec({iteminfo_parts::DESCRIPTION_CONDUCTIVITY});
 
@@ -1027,7 +1028,7 @@ TEST_CASE("item conductivity", "[item][iteminfo][conductivity]") {
     }
 }
 
-TEST_CASE("list of item qualities", "[item][iteminfo][quality]") {
+TEST_CASE("list of item qualities", "[integration][item][iteminfo][quality]") {
     clear_all_state();
     iteminfo_query q = q_vec({iteminfo_parts::QUALITIES});
 
@@ -1061,7 +1062,7 @@ TEST_CASE("list of item qualities", "[item][iteminfo][quality]") {
     }
 }
 
-TEST_CASE("repairable and with what tools", "[item][iteminfo][repair]") {
+TEST_CASE("repairable and with what tools", "[integration][item][iteminfo][repair]") {
     clear_all_state();
     iteminfo_query q = q_vec({iteminfo_parts::DESCRIPTION_REPAIREDWITH});
 
@@ -1084,7 +1085,7 @@ TEST_CASE("repairable and with what tools", "[item][iteminfo][repair]") {
         *item::spawn("test_socks"), q, "* This item can be <color_c_green>reinforced</color>.\n");
 }
 
-TEST_CASE("disassembly time and yield", "[item][iteminfo][disassembly]") {
+TEST_CASE("disassembly time and yield", "[integration][item][iteminfo][disassembly]") {
     clear_all_state();
     iteminfo_query q = q_vec({iteminfo_parts::DESCRIPTION_COMPONENTS_DISASSEMBLE});
 
@@ -1105,7 +1106,7 @@ TEST_CASE("disassembly time and yield", "[item][iteminfo][disassembly]") {
         " yield</color>: TEST small metal sheet (24).\n");
 }
 
-TEST_CASE("item description flags", "[item][iteminfo]") {
+TEST_CASE("item description flags", "[integration][item][iteminfo]") {
     clear_all_state();
     iteminfo_query q = q_vec({iteminfo_parts::DESCRIPTION_FLAGS});
 
@@ -1132,7 +1133,8 @@ TEST_CASE("item description flags", "[item][iteminfo]") {
         "  Unless you jump in the river or something like that.\n");
 }
 
-TEST_CASE("show available recipes with item as an ingredient", "[item][iteminfo][recipes]") {
+TEST_CASE(
+    "show available recipes with item as an ingredient", "[integration][item][iteminfo][recipes]") {
     clear_all_state();
     iteminfo_query q = q_vec({iteminfo_parts::DESCRIPTION_APPLICABLE_RECIPES});
     const recipe* purtab = &recipe_id("pur_tablets").obj();

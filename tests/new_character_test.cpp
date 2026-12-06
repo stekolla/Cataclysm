@@ -106,7 +106,7 @@ struct failure_by_profession {
 // size of 20, 70% of the time is due to the call to Character::set_mutation in try_set_traits.
 // When the mutation stuff isn't commented out, the test takes 110 minutes (not a typo)!
 
-TEST_CASE("skin_tone_is_mandatory_with_default", "[new_character][traits]") {
+TEST_CASE("skin_tone_is_mandatory_with_default", "[integration][new_character][traits]") {
     clear_all_state();
 
     const auto skin_tone = std::string("skin_tone");
@@ -290,7 +290,7 @@ TEST_CASE("character_creation_can_navigate_back_and_begin", "[wasm][new_characte
 }
 #endif
 
-TEST_CASE("starting_items", "[slow]") {
+TEST_CASE("starting_items", "[integration][slow]") {
     clear_all_state();
     // Every starting trait that interferes with food/clothing
     const std::vector<trait_id> mutations =

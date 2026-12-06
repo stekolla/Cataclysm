@@ -24,7 +24,7 @@ if (CATA_TESTS_ONLY)
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
     add_test(
         NAME integration
-        COMMAND $<TARGET_FILE:cata_test> --rng-seed 1 "~[unit]~[data]~[slow]~[wasm]~[.]"
+        COMMAND $<TARGET_FILE:cata_test> --rng-seed 1 --integration-tests
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 elseif (EMSCRIPTEN AND TILES AND NOT CURSES)
     add_executable(cata_test-tiles ${CATACLYSM_TEST_SOURCES})

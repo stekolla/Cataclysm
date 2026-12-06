@@ -64,7 +64,7 @@ TEST_CASE("dialogue_escape_does_not_select_an_option", "[unit][npc_talk]") {
 }
 
 /// Exercises entry, selection and refresh through fixture topics with effects and gated choices.
-TEST_CASE("dialogue_inline_reply_refresh_and_back", "[npc_talk][dialogue]") {
+TEST_CASE("dialogue_inline_reply_refresh_and_back", "[integration][npc_talk][dialogue]") {
     auto speaker = avatar();
     auto listener = npc();
     listener.name = "Listener";
@@ -183,7 +183,7 @@ TEST_CASE("npc_inspection_limits_attribute_estimates", "[data][npc_talk]") {
 }
 
 /// Checks Back eligibility across startup, unmarked, and mission frames.
-TEST_CASE("dialogue_back_does_not_expose_startup_frames", "[npc_talk][dialogue]") {
+TEST_CASE("dialogue_back_does_not_expose_startup_frames", "[integration][npc_talk][dialogue]") {
     auto speaker = avatar();
     auto listener = npc();
     auto d = dialogue();
@@ -214,7 +214,7 @@ TEST_CASE("dialogue_back_does_not_expose_startup_frames", "[npc_talk][dialogue]"
 }
 
 /// A hostile reply applies its opinion once and skips evaluation of the NPC line.
-TEST_CASE("dialogue_reply_honors_hostile_termination", "[npc_talk][dialogue]") {
+TEST_CASE("dialogue_reply_honors_hostile_termination", "[integration][npc_talk][dialogue]") {
     auto speaker = avatar();
     auto listener = npc();
     listener.personality.aggression = 0;

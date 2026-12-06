@@ -10,7 +10,7 @@
 #include "type_id.h"
 
 // Test that nested recipes correctly check if child recipes are known
-TEST_CASE("nested_recipe_known_check", "[crafting][nested][recipe]") {
+TEST_CASE("nested_recipe_known_check", "[integration][crafting][nested][recipe]") {
     clear_all_state();
     avatar& dummy = get_avatar();
     clear_character(dummy);

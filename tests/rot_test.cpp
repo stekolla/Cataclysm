@@ -119,7 +119,7 @@ static auto nested_sashimi_in(item& container) -> item* {
     return nested_food.front();
 }
 
-TEST_CASE("Food lookup finds nested food after non-food contents", "[item][food]") {
+TEST_CASE("Food lookup finds nested food after non-food contents", "[integration][item][food]") {
     SECTION("top-level food after non-food content") {
         auto backpack = item::spawn("backpack");
         backpack->put_in(item::spawn("rock"));
@@ -209,7 +209,7 @@ static auto add_backpack_with_sashimi_to_map(const tripoint_bub_ms& pos) -> void
     REQUIRE(get_map().i_at(pos).size() == 1);
 }
 
-TEST_CASE("Rate of rotting") {
+TEST_CASE("Rate of rotting", "[integration]") {
     SECTION("Passage of time") {
         weather_manager weather;
         // Item rot is a time duration.
@@ -282,7 +282,7 @@ TEST_CASE("Rate of rotting") {
     }
 }
 
-TEST_CASE("ROT_RATE option scales food rot", "[item][rot][options]") {
+TEST_CASE("ROT_RATE option scales food rot", "[integration][item][rot][options]") {
     clear_all_state();
     calendar::turn = calendar::start_of_cataclysm + 1_minutes;
     auto weather = weather_manager();
@@ -317,7 +317,7 @@ TEST_CASE("ROT_RATE option scales food rot", "[item][rot][options]") {
     SECTION("zero rate stops rot") { CHECK(rot_after_20_minutes("0.0") == 0); }
 }
 
-TEST_CASE("ROT_RATE option scales field dressed corpse rot", "[item][rot][options]") {
+TEST_CASE("ROT_RATE option scales field dressed corpse rot", "[integration][item][rot][options]") {
     clear_all_state();
     calendar::turn = calendar::start_of_cataclysm + 1_minutes;
     auto weather = weather_manager();
@@ -346,7 +346,8 @@ TEST_CASE("ROT_RATE option scales field dressed corpse rot", "[item][rot][option
     SECTION("zero rate stops field dressed corpse rot") { CHECK(rot_after_20_minutes("0.0") == 0); }
 }
 
-TEST_CASE("ROT_RATE option scales remaining freshness estimate", "[item][rot][options]") {
+TEST_CASE(
+    "ROT_RATE option scales remaining freshness estimate", "[integration][item][rot][options]") {
     clear_all_state();
     const auto food = item::spawn("meat_cooked");
     const auto normal = food->minimum_freshness_duration(temperature_flag::TEMP_NORMAL);
@@ -364,7 +365,7 @@ TEST_CASE("ROT_RATE option scales remaining freshness estimate", "[item][rot][op
     }
 }
 
-TEST_CASE("Preserving containers stop contained food rot") {
+TEST_CASE("Preserving containers stop contained food rot", "[integration]") {
     SECTION("direct rot queries do not age food in a sealed can") {
         prepare_map_storage_test();
 
@@ -506,7 +507,7 @@ TEST_CASE("Preserving containers stop contained food rot") {
     }
 }
 
-TEST_CASE("Items rot away") {
+TEST_CASE("Items rot away", "[integration]") {
     SECTION("Item in reality bubble rots away") {
         weather_manager weather;
         // Item should rot away when it has 2x of its shelf life in rot.
@@ -555,7 +556,7 @@ TEST_CASE("Items rot away") {
     }
 }
 
-TEST_CASE("Items don't rot away on map load if in a freezer") {
+TEST_CASE("Items don't rot away on map load if in a freezer", "[integration]") {
     map m(2);
     weather_manager weather;
     if (calendar::turn <= calendar::start_of_cataclysm) {
@@ -637,7 +638,7 @@ TEST_CASE("Items don't rot away on map load if in a freezer") {
     REQUIRE(normal_stack_after.empty());
 }
 
-TEST_CASE("Vehicle storage temperature controls food rot") {
+TEST_CASE("Vehicle storage temperature controls food rot", "[integration]") {
     SECTION("powered freezers preserve food when removed after missed processing") {
         auto fixture = make_storage(vpart_id("minifreezer"), true);
         add_sashimi_to_vehicle_part(*fixture.veh, fixture.part_index);
@@ -853,7 +854,7 @@ TEST_CASE("Vehicle storage temperature controls food rot") {
     }
 }
 
-TEST_CASE("Contained item keeps parent location while temporarily detached") {
+TEST_CASE("Contained item keeps parent location while temporarily detached", "[integration]") {
     prepare_map_storage_test();
 
     auto container = item::spawn("bag_plastic");
@@ -871,7 +872,7 @@ TEST_CASE("Contained item keeps parent location while temporarily detached") {
     CHECK(checked);
 }
 
-TEST_CASE("Running engine heater warms vehicle cargo location", "[item][rot]") {
+TEST_CASE("Running engine heater warms vehicle cargo location", "[integration][item][rot]") {
     auto fixture = make_storage(vpart_id("box"), true);
     REQUIRE(
         fixture.veh->install_part(tripoint_mnt_veh::zero(), vpart_id("engine_electric_small"), true)
@@ -887,7 +888,8 @@ TEST_CASE("Running engine heater warms vehicle cargo location", "[item][rot]") {
     CHECK(rot::temp::for_part(*fixture.veh, fixture.part_index) == temperature_flag::TEMP_HEATER);
 }
 
-TEST_CASE("Vehicle cargo temperature does not need the vehicle on the map", "[item][rot]") {
+TEST_CASE(
+    "Vehicle cargo temperature does not need the vehicle on the map", "[integration][item][rot]") {
     // Merging wrecks spills cargo from a vehicle that is not in the map's vehicle cache yet.
     auto fixture = make_storage(vpart_id("minifridge"), true);
     auto container = item::spawn("bag_plastic");
@@ -900,7 +902,9 @@ TEST_CASE("Vehicle cargo temperature does not need the vehicle on the map", "[it
     CHECK(rot::temp::for_location(get_map(), food) == temperature_flag::TEMP_FRIDGE);
 }
 
-TEST_CASE("Sealed containers keep rotten nested contents on location removal", "[item][rot]") {
+TEST_CASE(
+    "Sealed containers keep rotten nested contents on location removal",
+    "[integration][item][rot]") {
     prepare_map_storage_test();
     const auto pos = tripoint_bub_ms(60, 60, 0);
     get_map().set_temperature(pos, 100);
@@ -916,7 +920,7 @@ TEST_CASE("Sealed containers keep rotten nested contents on location removal", "
     CHECK(food->has_rotten_away());
 }
 
-TEST_CASE("Map powered fridge and freezer furniture controls food rot") {
+TEST_CASE("Map powered fridge and freezer furniture controls food rot", "[integration]") {
     SECTION("powered freezer furniture preserves food") {
         prepare_map_storage_test();
         const auto pos = tripoint_bub_ms(60, 60, 0);

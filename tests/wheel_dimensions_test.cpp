@@ -25,7 +25,7 @@ TEST_CASE("wheel dimensions accept metric strings and legacy inches", "[unit][wh
     CHECK(read_dimension(R"({"width":"225mm"})", "width") == 225);
 }
 
-TEST_CASE("wheel dimensions display in selected units", "[wheel][units]") {
+TEST_CASE("wheel dimensions display in selected units", "[integration][wheel][units]") {
     {
         const override_option metric_display("DISTANCE_UNITS", "metric");
         CHECK(wheel_dimensions::format_for_display(425) == "42.5cm");

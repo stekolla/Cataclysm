@@ -43,7 +43,8 @@ auto prepare_avatar() -> avatar& {
 // Each roll gives 100 expected procs at tick length 1 and 10, within 40 (4 sigma of a Poisson count
 // of mean 100). Each tick sets the tested value back, so it counts only its own procs.
 TEST_CASE(
-    "Per-turn rolls keep their calendar rate in multi-turn ticks", "[effect][bionics][speed]") {
+    "Per-turn rolls keep their calendar rate in multi-turn ticks",
+    "[integration][effect][bionics][speed]") {
     const auto tick_length = GENERATE(1, 10);
     CAPTURE(tick_length);
     auto& guy = prepare_avatar();
@@ -63,7 +64,8 @@ TEST_CASE(
     CHECK(procs <= 100 + 40);
 }
 
-TEST_CASE("Effect ends on the same calendar turn in multi-turn ticks", "[effect][speed]") {
+TEST_CASE(
+    "Effect ends on the same calendar turn in multi-turn ticks", "[integration][effect][speed]") {
     const auto tick_length = GENERATE(1, 10);
     CAPTURE(tick_length);
     auto& guy = prepare_avatar();
@@ -83,7 +85,9 @@ TEST_CASE("Effect ends on the same calendar turn in multi-turn ticks", "[effect]
 
 // suffer() adds 1 hour of accumulated_mutagen once per hour. The hour starts at turn 5 of a
 // 10-turn tick.
-TEST_CASE("Hourly suffer event happens once per hour in multi-turn ticks", "[mutations][speed]") {
+TEST_CASE(
+    "Hourly suffer event happens once per hour in multi-turn ticks",
+    "[integration][mutations][speed]") {
     const auto tick_length = GENERATE(1, 10);
     CAPTURE(tick_length);
     auto& guy = prepare_avatar();

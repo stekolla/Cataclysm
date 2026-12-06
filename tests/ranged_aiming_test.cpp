@@ -52,7 +52,7 @@ static auto set_up_player_vision() -> void {
     update_player_visibility_cache();
 }
 
-TEST_CASE("Aiming at a clearly visible target", "[ranged][aiming]") {
+TEST_CASE("Aiming at a clearly visible target", "[integration][ranged][aiming]") {
     clear_all_state();
     set_up_player_vision();
     player& shooter = get_avatar();
@@ -140,7 +140,7 @@ TEST_CASE(
 #endif // CATA_SDL
 }
 
-TEST_CASE("Aiming at a loaded target on another z-level", "[ranged][aiming][zlevel]") {
+TEST_CASE("Aiming at a loaded target on another z-level", "[integration][ranged][aiming][zlevel]") {
     clear_all_state();
 
     place_player_for_test(shooter_pos);
@@ -167,7 +167,7 @@ TEST_CASE("Aiming at a loaded target on another z-level", "[ranged][aiming][zlev
     CHECK(std::count(targets.begin(), targets.end(), &z) == 1);
 }
 
-TEST_CASE("Aiming at a target behind wall", "[ranged][aiming]") {
+TEST_CASE("Aiming at a target behind wall", "[integration][ranged][aiming]") {
     clear_all_state();
     player& shooter = get_avatar();
     clear_character(shooter, true);
@@ -206,7 +206,7 @@ TEST_CASE("Aiming at a target behind wall", "[ranged][aiming]") {
     }
 }
 
-TEST_CASE("Aiming at a target behind bars", "[ranged][aiming]") {
+TEST_CASE("Aiming at a target behind bars", "[integration][ranged][aiming]") {
     clear_all_state();
     set_up_player_vision();
     player& shooter = get_avatar();
@@ -240,7 +240,7 @@ TEST_CASE("Aiming at a target behind bars", "[ranged][aiming]") {
     }
 }
 
-TEST_CASE("Aiming a turret from a solid vehicle", "[ranged][aiming]") {
+TEST_CASE("Aiming a turret from a solid vehicle", "[integration][ranged][aiming]") {
     clear_all_state();
     set_up_player_vision();
     avatar& shooter = get_avatar();

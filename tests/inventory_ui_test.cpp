@@ -5,7 +5,8 @@
 #include "player_helpers.h"
 
 TEST_CASE(
-    "inventory selector restores consume selection by item type", "[inventory][ui][consume]") {
+    "inventory selector restores consume selection by item type",
+    "[integration][inventory][ui][consume]") {
     clear_avatar();
     auto& dummy = get_avatar();
 
@@ -22,7 +23,7 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector restores saved position before same type in another column",
-    "[inventory][ui][consume]") {
+    "[integration][inventory][ui][consume]") {
     clear_avatar();
     auto& dummy = get_avatar();
 
@@ -42,7 +43,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "inventory selector rejects saved position when the type changed", "[inventory][ui][consume]") {
+    "inventory selector rejects saved position when the type changed",
+    "[integration][inventory][ui][consume]") {
     clear_avatar();
     auto& dummy = get_avatar();
 
@@ -64,7 +66,7 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector restores saved row before same type fallback in the same column",
-    "[inventory][ui][consume]") {
+    "[integration][inventory][ui][consume]") {
     clear_avatar();
     auto& dummy = get_avatar();
 
@@ -87,7 +89,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "inventory selector type fallback starts in the saved column", "[inventory][ui][consume]") {
+    "inventory selector type fallback starts in the saved column",
+    "[integration][inventory][ui][consume]") {
     clear_avatar();
     auto& dummy = get_avatar();
 
@@ -110,7 +113,7 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector type fallback leaves saved column when needed",
-    "[inventory][ui][consume]") {
+    "[integration][inventory][ui][consume]") {
     clear_avatar();
     auto& dummy = get_avatar();
 
@@ -130,7 +133,7 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector type fallback resumes default order after saved column",
-    "[inventory][ui][consume]") {
+    "[integration][inventory][ui][consume]") {
     clear_avatar();
     auto& dummy = get_avatar();
 
@@ -152,7 +155,7 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector does not restore a stale row when saved type is gone",
-    "[inventory][ui][consume]") {
+    "[integration][inventory][ui][consume]") {
     clear_avatar();
     auto& dummy = get_avatar();
 
@@ -183,7 +186,9 @@ TEST_CASE(
     CHECK(selector.get_selected().any_item() == expected_default);
 }
 
-TEST_CASE("inventory selector falls back from out of range saved row", "[inventory][ui][consume]") {
+TEST_CASE(
+    "inventory selector falls back from out of range saved row",
+    "[integration][inventory][ui][consume]") {
     clear_avatar();
     auto& dummy = get_avatar();
 
@@ -204,7 +209,8 @@ TEST_CASE("inventory selector falls back from out of range saved row", "[invento
 }
 
 TEST_CASE(
-    "inventory selector falls back from invalid saved consume column", "[inventory][ui][consume]") {
+    "inventory selector falls back from invalid saved consume column",
+    "[integration][inventory][ui][consume]") {
     clear_avatar();
     auto& dummy = get_avatar();
 
@@ -224,7 +230,7 @@ TEST_CASE(
 
 TEST_CASE(
     "inventory selector populates the name cache and sorts deterministically",
-    "[inventory][ui][consume]") {
+    "[integration][inventory][ui][consume]") {
     clear_avatar();
     auto& dummy = get_avatar();
 

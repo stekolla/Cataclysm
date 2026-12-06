@@ -215,7 +215,7 @@ static void ramp_transition_angled(
     here.destroy_vehicle(veh_ptr);
 }
 
-TEST_CASE("grabbed_shopping_cart_can_be_pulled_up_ramp", "[vehicle][ramp][grab]") {
+TEST_CASE("grabbed_shopping_cart_can_be_pulled_up_ramp", "[integration][vehicle][ramp][grab]") {
     clear_all_state();
     set_ramp(60, true, true);
 
@@ -237,7 +237,7 @@ TEST_CASE("grabbed_shopping_cart_can_be_pulled_up_ramp", "[vehicle][ramp][grab]"
     check_avatar_still_grabs(cart);
 }
 
-TEST_CASE("grabbed_shopping_cart_can_be_pulled_on_flat_ground", "[vehicle][grab]") {
+TEST_CASE("grabbed_shopping_cart_can_be_pulled_on_flat_ground", "[integration][vehicle][grab]") {
     clear_all_state();
     set_ramp(60, false, true);
 
@@ -252,7 +252,7 @@ TEST_CASE("grabbed_shopping_cart_can_be_pulled_on_flat_ground", "[vehicle][grab]
     check_avatar_still_grabs(cart);
 }
 
-TEST_CASE("grabbed_shopping_cart_can_be_pulled_with_debug_noclip", "[vehicle][grab]") {
+TEST_CASE("grabbed_shopping_cart_can_be_pulled_with_debug_noclip", "[integration][vehicle][grab]") {
     clear_all_state();
     set_ramp(60, false, true);
 
@@ -268,7 +268,7 @@ TEST_CASE("grabbed_shopping_cart_can_be_pulled_with_debug_noclip", "[vehicle][gr
     check_avatar_still_grabs(cart);
 }
 
-TEST_CASE("grabbed_shopping_cart_can_be_pushed_on_flat_ground", "[vehicle][grab]") {
+TEST_CASE("grabbed_shopping_cart_can_be_pushed_on_flat_ground", "[integration][vehicle][grab]") {
     clear_all_state();
     set_ramp(60, false, true);
 
@@ -283,7 +283,7 @@ TEST_CASE("grabbed_shopping_cart_can_be_pushed_on_flat_ground", "[vehicle][grab]
     check_avatar_still_grabs(cart);
 }
 
-TEST_CASE("grabbed_shopping_cart_can_be_pushed_with_debug_noclip", "[vehicle][grab]") {
+TEST_CASE("grabbed_shopping_cart_can_be_pushed_with_debug_noclip", "[integration][vehicle][grab]") {
     clear_all_state();
     set_ramp(60, false, true);
 
@@ -299,7 +299,7 @@ TEST_CASE("grabbed_shopping_cart_can_be_pushed_with_debug_noclip", "[vehicle][gr
     check_avatar_still_grabs(cart);
 }
 
-TEST_CASE("grabbed_shopping_cart_can_be_pushed_up_ramp", "[vehicle][ramp][grab]") {
+TEST_CASE("grabbed_shopping_cart_can_be_pushed_up_ramp", "[integration][vehicle][ramp][grab]") {
     clear_all_state();
     set_ramp(60, true, true);
 
@@ -321,7 +321,7 @@ TEST_CASE("grabbed_shopping_cart_can_be_pushed_up_ramp", "[vehicle][ramp][grab]"
     check_avatar_still_grabs(cart);
 }
 
-TEST_CASE("grabbed_shopping_cart_can_be_pulled_down_ramp", "[vehicle][ramp][grab]") {
+TEST_CASE("grabbed_shopping_cart_can_be_pulled_down_ramp", "[integration][vehicle][ramp][grab]") {
     clear_all_state();
     set_ramp(60, true, false);
 
@@ -343,7 +343,7 @@ TEST_CASE("grabbed_shopping_cart_can_be_pulled_down_ramp", "[vehicle][ramp][grab
     check_avatar_still_grabs(cart);
 }
 
-TEST_CASE("grabbed_shopping_cart_can_be_pushed_down_ramp", "[vehicle][ramp][grab]") {
+TEST_CASE("grabbed_shopping_cart_can_be_pushed_down_ramp", "[integration][vehicle][ramp][grab]") {
     clear_all_state();
     set_ramp(60, true, false);
 
@@ -366,17 +366,17 @@ TEST_CASE("grabbed_shopping_cart_can_be_pushed_down_ramp", "[vehicle][ramp][grab
 }
 
 // I'd like to do this in a single loop, but that doesn't work for some reason
-TEST_CASE("vehicle_ramp_test_59", "[vehicle][ramp]") {
+TEST_CASE("vehicle_ramp_test_59", "[integration][vehicle][ramp]") {
     clear_all_state();
     ramp_transition_angled(vproto_id("motorcycle"), 180_degrees, 59, true, true);
     ramp_transition_angled(vproto_id("motorcycle"), 180_degrees, 59, true, false);
 }
-TEST_CASE("vehicle_ramp_test_60", "[vehicle][ramp]") {
+TEST_CASE("vehicle_ramp_test_60", "[integration][vehicle][ramp]") {
     clear_all_state();
     ramp_transition_angled(vproto_id("motorcycle"), 180_degrees, 60, true, true);
     ramp_transition_angled(vproto_id("motorcycle"), 180_degrees, 60, true, false);
 }
-TEST_CASE("vehicle_ramp_test_61", "[vehicle][ramp]") {
+TEST_CASE("vehicle_ramp_test_61", "[integration][vehicle][ramp]") {
     clear_all_state();
     ramp_transition_angled(vproto_id("motorcycle"), 180_degrees, 61, true, true);
     ramp_transition_angled(vproto_id("motorcycle"), 180_degrees, 61, true, false);

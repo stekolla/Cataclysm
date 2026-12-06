@@ -108,7 +108,7 @@ static auto check_avatar_still_grabs_furniture(
     CHECK(here.furn(grabbed_pos) == expected_furniture);
 }
 
-TEST_CASE("grabbed_furniture_can_be_pulled_up_ramp", "[furniture][ramp][grab]") {
+TEST_CASE("grabbed_furniture_can_be_pulled_up_ramp", "[integration][furniture][ramp][grab]") {
     clear_all_state();
     const auto ramp_x = grabbed_ramp_x();
     set_ramp_for_furniture(ramp_x, true, true);
@@ -130,7 +130,7 @@ TEST_CASE("grabbed_furniture_can_be_pulled_up_ramp", "[furniture][ramp][grab]") 
     check_avatar_still_grabs_furniture(tripoint_bub_ms(ramp_x, 60, 1), test_furniture);
 }
 
-TEST_CASE("grabbed_furniture_can_be_pushed_up_ramp", "[furniture][ramp][grab]") {
+TEST_CASE("grabbed_furniture_can_be_pushed_up_ramp", "[integration][furniture][ramp][grab]") {
     clear_all_state();
     const auto ramp_x = grabbed_ramp_x();
     set_ramp_for_furniture(ramp_x, true, true);
@@ -157,7 +157,7 @@ TEST_CASE("grabbed_furniture_can_be_pushed_up_ramp", "[furniture][ramp][grab]") 
     check_avatar_still_grabs_furniture(tripoint_bub_ms(ramp_x - 1, 60, 1), test_furniture);
 }
 
-TEST_CASE("grabbed_furniture_can_be_pulled_down_ramp", "[furniture][ramp][grab]") {
+TEST_CASE("grabbed_furniture_can_be_pulled_down_ramp", "[integration][furniture][ramp][grab]") {
     clear_all_state();
     const auto ramp_x = grabbed_ramp_x();
     set_ramp_for_furniture(ramp_x, true, false);
@@ -179,7 +179,7 @@ TEST_CASE("grabbed_furniture_can_be_pulled_down_ramp", "[furniture][ramp][grab]"
     check_avatar_still_grabs_furniture(tripoint_bub_ms(ramp_x, 60, -1), test_furniture);
 }
 
-TEST_CASE("grabbed_furniture_can_be_pushed_down_ramp", "[furniture][ramp][grab]") {
+TEST_CASE("grabbed_furniture_can_be_pushed_down_ramp", "[integration][furniture][ramp][grab]") {
     clear_all_state();
     const auto ramp_x = grabbed_ramp_x();
     set_ramp_for_furniture(ramp_x, true, false);
@@ -206,7 +206,7 @@ TEST_CASE("grabbed_furniture_can_be_pushed_down_ramp", "[furniture][ramp][grab]"
     check_avatar_still_grabs_furniture(tripoint_bub_ms(ramp_x - 1, 60, -1), test_furniture);
 }
 
-TEST_CASE("dragging_furniture_burns_extra_stamina", "[furniture][grab][stamina]") {
+TEST_CASE("dragging_furniture_burns_extra_stamina", "[integration][furniture][grab][stamina]") {
     clear_all_state();
     set_ramp_for_furniture(60, false, true);
 

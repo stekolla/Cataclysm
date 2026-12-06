@@ -167,7 +167,7 @@ static void shape_coverage_vs_distance_no_obstacle(
     });
 }
 
-TEST_CASE("expected shape coverage mass test", "[shape]") {
+TEST_CASE("expected shape coverage mass test", "[integration][shape]") {
     clear_all_state();
     cone_factory c(15_degrees, 10.0);
     const tripoint_bub_ms origin(60, 60, 0);
@@ -180,7 +180,7 @@ TEST_CASE("expected shape coverage mass test", "[shape]") {
         c, {65, 65, 0}, tripoint_bub_ms{65, 65, 0} + point_rel_ms(2, 1));
 }
 
-TEST_CASE("expected shape coverage without obstacles", "[shape]") {
+TEST_CASE("expected shape coverage without obstacles", "[integration][shape]") {
     clear_all_state();
     cone_factory c(22.5_degrees, 10.0);
     const tripoint_bub_ms origin(60, 60, 0);
@@ -195,7 +195,7 @@ TEST_CASE("expected shape coverage without obstacles", "[shape]") {
     CHECK(cov[origin + point(1, 2)] == 1.0);
 }
 
-TEST_CASE("expected shape coverage through windows", "[shape]") {
+TEST_CASE("expected shape coverage through windows", "[integration][shape]") {
     clear_all_state();
     cone_factory c(22.5_degrees, 10.0);
     const tripoint_bub_ms origin(60, 60, 0);
@@ -215,7 +215,7 @@ TEST_CASE("expected shape coverage through windows", "[shape]") {
     CHECK(cov[origin + 4 * point_east] == Approx(0.25));
 }
 
-TEST_CASE("shaped attacks apply trail ammo effects", "[ranged][projectile]") {
+TEST_CASE("shaped attacks apply trail ammo effects", "[integration][ranged][projectile]") {
     clear_all_state();
 
     map& here = get_map();
@@ -240,13 +240,13 @@ TEST_CASE("shaped attacks apply trail ammo effects", "[ranged][projectile]") {
     CHECK(here.get_field(origin + 2 * point_east, trail_field) != nullptr);
 }
 
-TEST_CASE("character using birdshot against another character", "[ranged]") {
+TEST_CASE("character using birdshot against another character", "[integration][ranged]") {
     const auto damage = fire_shells_at_target(itype_id("test_birdshot"), {});
 
     CHECK(damage > 0);
 }
 
-TEST_CASE("birdshot pellets are much worse against armor", "[ranged][balance]") {
+TEST_CASE("birdshot pellets are much worse against armor", "[integration][ranged][balance]") {
     const auto unarmored_damage = fire_shells_at_target(itype_id("test_birdshot"), {});
     const auto armored_damage = fire_shells_at_target(
         itype_id("test_birdshot"),
@@ -263,7 +263,7 @@ TEST_CASE("birdshot pellets are much worse against armor", "[ranged][balance]") 
 
 TEST_CASE(
     "pellet projectile keeps last hit critter after overpenetration",
-    "[ranged]["
+    "[integration][ranged]["
     "projectile]") {
     clear_all_state();
     rng_set_engine_seed(deterministic_rng_seeds.front());

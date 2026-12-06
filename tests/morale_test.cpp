@@ -24,7 +24,7 @@ const std::vector<bodypart_str_id> temperature_body_parts = {{
     bodypart_str_id("foot_r"),
 }};
 
-TEST_CASE("player_morale", "[morale]") {
+TEST_CASE("player_morale", "[integration][morale]") {
     static const efftype_id effect_cold("cold");
     static const efftype_id effect_hot("hot");
     static const efftype_id effect_took_prozac("took_prozac");
@@ -436,7 +436,7 @@ TEST_CASE("player_morale", "[morale]") {
     }
 }
 
-TEST_CASE("player_morale_from_effects", "[morale][effect]") {
+TEST_CASE("player_morale_from_effects", "[integration][morale][effect]") {
     player_morale m;
 
     GIVEN("effects with morale bonuses and penalties") {

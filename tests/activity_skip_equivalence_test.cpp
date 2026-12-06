@@ -62,7 +62,7 @@ auto check_same_body(const wait_end_state& exact, const wait_end_state& coarse) 
 
 TEST_CASE(
     "waiting gives the same end state at TIME_ACTION_SCALE 100 and 10",
-    "[activity][fixed_window][speed]") {
+    "[integration][activity][fixed_window][speed]") {
     const auto exact = wait_at_scale(100);
     const auto coarse = wait_at_scale(10);
 
@@ -90,7 +90,7 @@ TEST_CASE(
 
 /// A chicken appears at the first spawn check of a 10 minute wait. The wait still ends after
 /// exactly 10 minutes.
-TEST_CASE("wait ends on time when a monster appears", "[activity][fixed_window]") {
+TEST_CASE("wait ends on time when a monster appears", "[integration][activity][fixed_window]") {
     const auto skip_options = skip_window_options{};
     const auto action_scale = override_option("TIME_ACTION_SCALE", "100");
     setup_wait_scene(wait_scene::field);
@@ -133,7 +133,8 @@ TEST_CASE(
 
 // Issue 11046: the avatar refuels the fireplace from a firewood source, so the fire burns for the
 // whole hour. The wait still skips time in 5-minute windows.
-TEST_CASE("waiting next to a refueled fireplace skips time", "[activity][fixed_window]") {
+TEST_CASE(
+    "waiting next to a refueled fireplace skips time", "[integration][activity][fixed_window]") {
     const auto cleanup = on_out_of_scope([] { zone_manager::reset_manager(); });
     const auto skip_options = skip_window_options{};
     const auto action_scale = override_option("TIME_ACTION_SCALE", "100");
@@ -154,7 +155,7 @@ TEST_CASE("waiting next to a refueled fireplace skips time", "[activity][fixed_w
 // A fire that can spread does not stop the skip window. The fire starts on the last tile of a
 // submap and burns a line of 24 webs through the next 2 submaps within one 5-minute window. Blood
 // in the last submap ages the full 5 minutes, also the turns before the fire reached it.
-TEST_CASE("waiting near a spreading fire skips time", "[activity][fixed_window]") {
+TEST_CASE("waiting near a spreading fire skips time", "[integration][activity][fixed_window]") {
     const auto skip_options = skip_window_options{};
     const auto action_scale = override_option("TIME_ACTION_SCALE", "100");
     setup_wait_scene(wait_scene::field);

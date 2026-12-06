@@ -179,7 +179,7 @@ void canvas_adapter::check_matches_expected(const canvas& expected, bool require
 
 } // namespace map_helpers
 
-TEST_CASE("map_test_setup_canvas_rotation", "[utility]") {
+TEST_CASE("map_test_setup_canvas_rotation", "[integration][utility]") {
     clear_all_state();
     SECTION("even_sides_with_2_levels") {
         map_helpers::canvas canvas = map_helpers::canvas::make_multilevel({{

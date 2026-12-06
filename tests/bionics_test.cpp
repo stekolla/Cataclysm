@@ -325,7 +325,7 @@ static void test_consumable_ammo(
     REQUIRE(p.can_consume(*it) == when_full);
 }
 
-TEST_CASE("bionics", "[bionics] [item]") {
+TEST_CASE("bionics", "[integration][bionics] [item]") {
     clear_all_state();
     avatar& dummy = get_avatar();
     // one section failing shouldn't affect the rest
@@ -397,7 +397,7 @@ static auto setup_reactor(player& p, const bionic_id& reactor_id, int fuel_stock
     return p.get_bionic_state(reactor_id);
 }
 
-TEST_CASE("microreactor_fuel_consumption", "[bionics] [reactor]") {
+TEST_CASE("microreactor_fuel_consumption", "[integration][bionics] [reactor]") {
     clear_all_state();
     auto& dummy = get_avatar();
 
@@ -545,7 +545,7 @@ TEST_CASE("microreactor_fuel_consumption", "[bionics] [reactor]") {
     }
 }
 
-TEST_CASE("microreactor_installation_paths", "[bionics][reactor]") {
+TEST_CASE("microreactor_installation_paths", "[integration][bionics][reactor]") {
     clear_all_state();
     auto& dummy = get_avatar();
 
@@ -571,7 +571,7 @@ TEST_CASE("microreactor_installation_paths", "[bionics][reactor]") {
     }
 }
 
-TEST_CASE("bionic_uninstall_removes_its_power_capacity_once", "[bionics]") {
+TEST_CASE("bionic_uninstall_removes_its_power_capacity_once", "[integration][bionics]") {
     clear_all_state();
     player& dummy = get_avatar();
     clear_bionics(dummy);
@@ -593,7 +593,7 @@ TEST_CASE("bionic_uninstall_removes_its_power_capacity_once", "[bionics]") {
 
 /// Force one severe complication, then verify removal clears the fault without undoing the intended
 /// implant.
-TEST_CASE("bionic_surgery_severe_failure_allows_recovery", "[bionics]") {
+TEST_CASE("bionic_surgery_severe_failure_allows_recovery", "[integration][bionics]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope(clear_all_state);
     auto& patient = get_avatar();
@@ -627,7 +627,7 @@ TEST_CASE("bionic_surgery_severe_failure_allows_recovery", "[bionics]") {
     CHECK(recovered.only_item().typeId() == itype_id("burnt_out_bionic"));
 }
 
-TEST_CASE("npc_with_negative_bionic_power_loads_with_zero_power", "[bionics][npc]") {
+TEST_CASE("npc_with_negative_bionic_power_loads_with_zero_power", "[integration][bionics][npc]") {
     clear_all_state();
     npc saved;
     saved.set_max_power_level(-2_kJ);

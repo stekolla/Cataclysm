@@ -482,11 +482,13 @@ auto check_world_seed_character_reload() -> void {
 } // namespace
 
 /// Generate live terrain and a fixed unique, then reload from the world map database.
-TEST_CASE("live_overmap_seed_stream_and_storage", "[overmap]") { check_live_overmap_fixture(); }
+TEST_CASE("live_overmap_seed_stream_and_storage", "[integration][overmap]") {
+    check_live_overmap_fixture();
+}
 
 /// Full generation and unique-placement previews use the supplied inputs even if world settings
 /// differ.
-TEST_CASE("overmap_generation_uses_explicit_world_inputs", "[overmap]") {
+TEST_CASE("overmap_generation_uses_explicit_world_inputs", "[integration][overmap]") {
     auto* const original_world = get_active_world()->info;
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     const auto dim = dimension_id("test_seeded_overmap");
@@ -632,13 +634,15 @@ TEST_CASE("live_overmap_seed_stream_and_storage_browser", "[wasm]") {
 }
 
 /// Reopen world metadata and load a character before generating an adjacent overmap.
-TEST_CASE("world_seed_character_reload", "[overmap][save]") { check_world_seed_character_reload(); }
+TEST_CASE("world_seed_character_reload", "[integration][overmap][save]") {
+    check_world_seed_character_reload();
+}
 
 /// Run the same seeded character save and load through Chromium.
 TEST_CASE("world_seed_character_reload_browser", "[wasm]") { check_world_seed_character_reload(); }
 
 /// Sample the real placement planner across seeds and regions without timing assertions.
-TEST_CASE("world_seed_placement_sample", "[overmap]") {
+TEST_CASE("world_seed_placement_sample", "[integration][overmap]") {
     auto* const original_world = get_active_world()->info;
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     const auto dim = dimension_id("test_seed_placement_sample");

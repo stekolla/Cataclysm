@@ -13,7 +13,7 @@
 #include "state_helpers.h"
 #include "type_id.h"
 
-TEST_CASE("solar_cache_uses_date_sensitive_hour", "[vision][zlevel][sun]") {
+TEST_CASE("solar_cache_uses_date_sensitive_hour", "[integration][vision][zlevel][sun]") {
     clear_all_state();
 
     const auto fov3d_occlusion = override_option("FOV_3D_OCCLUSION", "true");
@@ -51,7 +51,7 @@ TEST_CASE("solar_cache_uses_date_sensitive_hour", "[vision][zlevel][sun]") {
     CHECK(winter_cache.lm[sample_idx] < LIGHT_AMBIENT_LIT);
 }
 
-TEST_CASE("opening_floor_invalidates_below_seen_cache", "[vision][zlevel]") {
+TEST_CASE("opening_floor_invalidates_below_seen_cache", "[integration][vision][zlevel]") {
     clear_all_state();
 
     map& here = get_map();
@@ -82,7 +82,7 @@ TEST_CASE("opening_floor_invalidates_below_seen_cache", "[vision][zlevel]") {
     CHECK(here.access_cache(hole_pos.z() - 1).seen_cache_dirty);
 }
 
-TEST_CASE("solid_floor_blocks_directly_below_visibility", "[vision][zlevel]") {
+TEST_CASE("solid_floor_blocks_directly_below_visibility", "[integration][vision][zlevel]") {
     clear_all_state();
 
     map& here = get_map();
@@ -111,7 +111,7 @@ TEST_CASE("solid_floor_blocks_directly_below_visibility", "[vision][zlevel]") {
           == lit_level::BLANK);
 }
 
-TEST_CASE("opening_floor_rebuilds_below_visibility", "[vision][zlevel]") {
+TEST_CASE("opening_floor_rebuilds_below_visibility", "[integration][vision][zlevel]") {
     clear_all_state();
 
     map& here = get_map();

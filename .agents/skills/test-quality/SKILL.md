@@ -15,9 +15,13 @@ to decide when and how to compile and run them.
   existing structural checks and interactive gameplay instead of dedicated integration or
   browser regressions. Use a production fixture only for a concrete technical regression
   when a smaller fixture is impractical. See the [testing policy](../../../tests/README.md#guidelines).
-- Default to isolated `[unit]` tests that run without game data, a world, or a map. Add an
-  `[data]` test when the contract needs loaded definitions without a world or map. Use integration
-  when the contract requires interacting gameplay systems and `[wasm]` for browser, video, or GPU.
+- Give each Catch2 case exactly one primary tag. Prefer `[unit]` without game data, a world, or a
+  map, then `[data]` for loaded definitions without a world or map. Use `[integration]` only for
+  a concrete dependency on initialized game systems, and `[wasm]` for browser-specific execution
+  requirements. `[slow]` and `[.]` are modifiers, not classifications.
+- For new integration tests, add a short review comment in the source explaining why a cheaper
+  execution environment is insufficient. Calling `clear_all_state()` alone does not justify
+  integration classification.
 - Use deterministic fixtures from `tests/data/TEST_DATA` for data with random, balance, or evolving behavior.
 - Avoid assertions that rely on probability, wall-clock time, locale, file order, or current global options unless the test pins them.
 - Reproduce reported flakes with the failing `--rng-seed` before accepting the fix.

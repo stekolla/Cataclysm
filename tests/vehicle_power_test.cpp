@@ -31,7 +31,7 @@ const auto vpart_plut_generator = vpart_id("vp_plut_generator");
 
 } // namespace
 
-TEST_CASE("vehicle power with reactor and solar panels", "[vehicle][power]") {
+TEST_CASE("vehicle power with reactor and solar panels", "[integration][vehicle][power]") {
     clear_all_state();
     build_test_map(ter_id("t_pavement"));
     map& here = get_map();
@@ -224,7 +224,7 @@ TEST_CASE("vehicle power with reactor and solar panels", "[vehicle][power]") {
     }
 }
 
-TEST_CASE("maximum reverse velocity", "[vehicle][power][reverse]") {
+TEST_CASE("maximum reverse velocity", "[integration][vehicle][power][reverse]") {
     clear_all_state();
     build_test_map(ter_id("t_pavement"));
     map& here = get_map();
@@ -279,7 +279,7 @@ TEST_CASE("maximum reverse velocity", "[vehicle][power][reverse]") {
     }
 }
 
-TEST_CASE("Vehicle charging station", "[vehicle][power]") {
+TEST_CASE("Vehicle charging station", "[integration][vehicle][power]") {
     clear_all_state();
     build_test_map(ter_id("t_pavement"));
 
@@ -370,7 +370,7 @@ TEST_CASE("Vehicle charging station", "[vehicle][power]") {
     }
 }
 
-TEST_CASE("vehicle battery buckets tolerate overfull batteries", "[vehicle][power]") {
+TEST_CASE("vehicle battery buckets tolerate overfull batteries", "[integration][vehicle][power]") {
     clear_all_state();
     build_test_map(ter_id("t_pavement"));
 

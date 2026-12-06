@@ -56,7 +56,7 @@ static auto update_player_visibility_cache(map& here, const tripoint_bub_ms& pla
     here.update_visibility_cache(player_pos.z());
 }
 
-TEST_CASE("vehicle_turret", "[vehicle][gun][magazine][.]") {
+TEST_CASE("vehicle_turret", "[integration][vehicle][gun][magazine][.]") {
     clear_all_state();
     map& here = get_map();
     avatar& player_character = get_avatar();
@@ -104,7 +104,9 @@ TEST_CASE("vehicle_turret", "[vehicle][gun][magazine][.]") {
     }
 }
 
-TEST_CASE("vehicle_turret_autoloader_integral_magazine", "[vehicle][gun][turret][autoload]") {
+TEST_CASE(
+    "vehicle_turret_autoloader_integral_magazine",
+    "[integration][vehicle][gun][turret][autoload]") {
     clear_all_state();
     map& here = get_map();
     vehicle* veh =
@@ -154,7 +156,9 @@ TEST_CASE("vehicle_turret_autoloader_integral_magazine", "[vehicle][gun][turret]
     REQUIRE(gun.ammo_remaining() == ammo_capacity);
 }
 
-TEST_CASE("vehicle_turret_iff_protects_followers_in_line_of_fire", "[vehicle][turret][npc][iff]") {
+TEST_CASE(
+    "vehicle_turret_iff_protects_followers_in_line_of_fire",
+    "[integration][vehicle][turret][npc][iff]") {
     clear_all_state();
     build_test_map(ter_id("t_dirt"));
     map& here = get_map();
@@ -183,7 +187,7 @@ TEST_CASE("vehicle_turret_iff_protects_followers_in_line_of_fire", "[vehicle][tu
     CHECK(target.error() == 1);
 }
 
-TEST_CASE("vehicle_turret_iff_allows_clear_shots", "[vehicle][turret][npc][iff]") {
+TEST_CASE("vehicle_turret_iff_allows_clear_shots", "[integration][vehicle][turret][npc][iff]") {
     clear_all_state();
     build_test_map(ter_id("t_dirt"));
     map& here = get_map();

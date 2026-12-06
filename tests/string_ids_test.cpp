@@ -7,11 +7,11 @@
 
 #include <unordered_set>
 
-TEST_CASE("sizeof_new_id", "[.][int_id][string_id]") {
+TEST_CASE("sizeof_new_id", "[integration][.][int_id][string_id]") {
     DYNAMIC_SECTION("sizeof: dynamic string_id: " << sizeof(trait_group::Trait_group_tag)) {}
 }
 
-TEST_CASE("static_string_ids_equality_test", "[string_id]") {
+TEST_CASE("static_string_ids_equality_test", "[integration][string_id]") {
     CHECK(fd_smoke == string_id<field_type>("fd_smoke"));
     CHECK(fd_toxic_gas == string_id<field_type>("fd_toxic_gas"));
     CHECK(fd_tear_gas == string_id<field_type>("fd_tear_gas"));

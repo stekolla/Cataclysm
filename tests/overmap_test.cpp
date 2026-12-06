@@ -35,7 +35,7 @@
 #include <sstream>
 #include <vector>
 
-TEST_CASE("city building selection preserves empty bins", "[overmap][city]") {
+TEST_CASE("city building selection preserves empty bins", "[integration][overmap][city]") {
     auto settings = city_settings{};
     const auto bins =
         {&settings.houses,      &settings.urban_houses, &settings.shops,
@@ -66,7 +66,7 @@ TEST_CASE("city building selection preserves empty bins", "[overmap][city]") {
 }
 
 /// Exercises the grid operation from validation through consumption and removal.
-TEST_CASE("electric_grid_connection_cost_and_rejection", "[overmap][electric_grid]") {
+TEST_CASE("electric_grid_connection_cost_and_rejection", "[integration][overmap][electric_grid]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     auto& who = get_avatar();
@@ -127,7 +127,7 @@ TEST_CASE("electric_grid_connection_cost_and_rejection", "[overmap][electric_gri
     CHECK(buffer.remove_grid_connection(a, c));
 }
 
-TEST_CASE("set_and_get_overmap_scents", "[overmap]") {
+TEST_CASE("set_and_get_overmap_scents", "[integration][overmap]") {
     clear_all_state();
     std::unique_ptr<overmap> test_overmap = std::make_unique<overmap>(point_abs_om());
 
@@ -144,7 +144,7 @@ TEST_CASE("set_and_get_overmap_scents", "[overmap]") {
     REQUIRE(test_overmap->scent_at({75, 85, 0}).initial_strength == 90);
 }
 
-TEST_CASE("fluid grids preserve multiple liquid types", "[overmap][fluid_grid]") {
+TEST_CASE("fluid grids preserve multiple liquid types", "[integration][overmap][fluid_grid]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     clear_map();
@@ -249,7 +249,9 @@ TEST_CASE("fluid grids preserve multiple liquid types", "[overmap][fluid_grid]")
     CHECK(fluid_grid::liquid_charges_at(grid_node_abs_omt, diesel) == 10);
 }
 
-TEST_CASE("fluid grid pumps respect liquid capacity while purifying", "[overmap][fluid_grid]") {
+TEST_CASE(
+    "fluid grid pumps respect liquid capacity while purifying",
+    "[integration][overmap][fluid_grid]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     clear_map();
@@ -301,7 +303,8 @@ TEST_CASE("fluid grid pumps respect liquid capacity while purifying", "[overmap]
     }
 }
 
-TEST_CASE("fluid tank removal respects assigned liquid storage", "[overmap][fluid_grid]") {
+TEST_CASE(
+    "fluid tank removal respects assigned liquid storage", "[integration][overmap][fluid_grid]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     clear_map();
@@ -348,7 +351,8 @@ TEST_CASE("fluid tank removal respects assigned liquid storage", "[overmap][flui
 }
 
 TEST_CASE(
-    "destroyed standing tank releases at most its 300 liter capacity", "[overmap][fluid_grid]") {
+    "destroyed standing tank releases at most its 300 liter capacity",
+    "[integration][overmap][fluid_grid]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     clear_map();
@@ -375,7 +379,7 @@ TEST_CASE(
     CHECK(fluid_grid::storage_stats_at(grid).stored_for(water) == 300_liter);
 }
 
-TEST_CASE("default_overmap_generation_always_succeeds", "[overmap][slow]") {
+TEST_CASE("default_overmap_generation_always_succeeds", "[integration][overmap][slow]") {
     clear_all_state();
     auto overmaps_to_construct = 3;
     for (const point_abs_om& candidate_addr : closest_points_first(point_abs_om(), 10)) {
@@ -395,7 +399,7 @@ TEST_CASE("default_overmap_generation_always_succeeds", "[overmap][slow]") {
         if (--overmaps_to_construct <= 0) { break; }
     }
 }
-TEST_CASE("is_ot_match", "[overmap][terrain]") {
+TEST_CASE("is_ot_match", "[integration][overmap][terrain]") {
     clear_all_state();
     SECTION("exact match") {
         // Matches the complete string
@@ -465,7 +469,7 @@ TEST_CASE("is_ot_match", "[overmap][terrain]") {
     }
 }
 
-TEST_CASE("mutable_overmap_placement", "[overmap][slow]") {
+TEST_CASE("mutable_overmap_placement", "[integration][overmap][slow]") {
     const overmap_special& special = *overmap_special_id(GENERATE("test_anthill", "test_crater"));
     const city cit;
 
@@ -499,7 +503,7 @@ TEST_CASE("mutable_overmap_placement", "[overmap][slow]") {
     }
 }
 
-TEST_CASE("mutable_placement_rule_connections", "[overmap][mutable_connections]") {
+TEST_CASE("mutable_placement_rule_connections", "[integration][overmap][mutable_connections]") {
     const auto special_id = overmap_special_id(
         GENERATE("test_mutable_disconnected_connection", "test_mutable_directed_connection"));
     const auto rotation =
@@ -562,7 +566,7 @@ auto crosses_extra(const std::vector<tripoint_abs_omt>& path) -> bool {
 
 } // namespace
 
-TEST_CASE("travel_path_prices_map_extras", "[overmap][travel_path]") {
+TEST_CASE("travel_path_prices_map_extras", "[integration][overmap][travel_path]") {
     clear_all_state();
     lay_test_road();
     auto& omb = ACTIVE_OVERMAP_BUFFER;
@@ -727,7 +731,7 @@ TEST_CASE("separate_overmap_tile_context_keeps_independent_scale", "[overmap][zo
 
 #endif // TILES
 
-TEST_CASE("overmap_that_failed_to_load_is_not_saved", "[overmap]") {
+TEST_CASE("overmap_that_failed_to_load_is_not_saved", "[integration][overmap]") {
     clear_all_state();
     const auto pos = point_abs_om(40, 40);
     const auto dim = dimension_id("overmap_failed_load_" + get_pid_string());

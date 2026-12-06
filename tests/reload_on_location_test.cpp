@@ -22,7 +22,8 @@
 #include <utility>
 #include <vector>
 
-TEST_CASE("reload_on_vehicle_cargo", "[magazine][visitable][item][item_location][reload]") {
+TEST_CASE(
+    "reload_on_vehicle_cargo", "[integration][magazine][visitable][item][item_location][reload]") {
     clear_all_state();
     const auto z = get_avatar().abs_pos().z();
     // Spawn an avatar...

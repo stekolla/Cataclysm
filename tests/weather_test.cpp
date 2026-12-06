@@ -35,7 +35,7 @@ static auto proportion_gteq_x(std::vector<double> const& v, double x) -> double 
     return static_cast<double>(count) / v.size();
 }
 
-TEST_CASE("default season temperatures", "[weather]") {
+TEST_CASE("default season temperatures", "[integration][weather]") {
     unsigned seed = 0;
 
     weather_generator generator;
@@ -82,7 +82,7 @@ TEST_CASE("default season temperatures", "[weather]") {
     }
 }
 
-TEST_CASE("eternal seasons", "[weather]") {
+TEST_CASE("eternal seasons", "[integration][weather]") {
     for (size_t i = 0; i < NUM_SEASONS; i++) {
         season_type initial_season = static_cast<season_type>(i);
         calendar_config no_eternal(calendar::turn_zero, calendar::turn_zero, initial_season, false);
@@ -108,7 +108,7 @@ TEST_CASE("eternal seasons", "[weather]") {
     }
 }
 
-TEST_CASE("water temperatures track season temperatures", "[weather]") {
+TEST_CASE("water temperatures track season temperatures", "[integration][weather]") {
     auto generator = weather_generator();
     auto& season_stats = generator.season_stats;
     season_stats[SPRING].average_temperature = 10_c;
@@ -139,7 +139,7 @@ TEST_CASE("water temperatures track season temperatures", "[weather]") {
     CHECK(summer_water_temperature == 30_c);
 }
 
-TEST_CASE("weather_pattern_requirements_gate_weather_selection", "[weather][json]") {
+TEST_CASE("weather_pattern_requirements_gate_weather_selection", "[integration][weather][json]") {
     const auto basic = weather_type_id("test_weather_basic");
     const auto patterned = weather_type_id(
         GENERATE("test_weather_pattern_thresholds", "test_weather_pattern_presence"));
@@ -172,7 +172,7 @@ TEST_CASE("weather_pattern_requirements_gate_weather_selection", "[weather][json
     }
 }
 
-TEST_CASE("region_overlay_changes_base_weather", "[weather][json]") {
+TEST_CASE("region_overlay_changes_base_weather", "[integration][weather][json]") {
     auto region = regional_settings();
     auto input = std::istringstream(R"({"base_weather":"test_weather_base"})");
     auto reader = JsonIn(input);
@@ -185,7 +185,7 @@ TEST_CASE("region_overlay_changes_base_weather", "[weather][json]") {
             weather_type_id("test_weather_pattern_thresholds")});
 }
 
-TEST_CASE("weather refreshes when the player crosses a submap", "[weather]") {
+TEST_CASE("weather refreshes when the player crosses a submap", "[integration][weather]") {
     clear_all_state();
     build_test_map(ter_id("t_floor"));
 
@@ -215,7 +215,8 @@ TEST_CASE("weather refreshes when the player crosses a submap", "[weather]") {
     CHECK(weather.last_weather_position == next_submap_pos);
 }
 
-TEST_CASE("forecast representative weather prefers the most common sample", "[weather]") {
+TEST_CASE(
+    "forecast representative weather prefers the most common sample", "[integration][weather]") {
     const auto& wgen = get_weather().get_cur_weather_gen();
     const auto representative = wgen.choose_representative_weather(
         {{weather_type_id("cloudy"), 4},
@@ -225,7 +226,8 @@ TEST_CASE("forecast representative weather prefers the most common sample", "[we
     CHECK(representative == weather_type_id("cloudy"));
 }
 
-TEST_CASE("forecast representative weather breaks ties by forecast priority", "[weather]") {
+TEST_CASE(
+    "forecast representative weather breaks ties by forecast priority", "[integration][weather]") {
     const auto& wgen = get_weather().get_cur_weather_gen();
     const auto representative = wgen.choose_representative_weather(
         {{weather_type_id("rain"), 2}, {weather_type_id("thunder"), 2}});
@@ -233,7 +235,7 @@ TEST_CASE("forecast representative weather breaks ties by forecast priority", "[
     CHECK(representative == weather_type_id("thunder"));
 }
 
-TEST_CASE("weather realism", "[.]")
+TEST_CASE("weather realism", "[integration][.]")
 // Check our simulated weather against numbers from real data
 // from a few years in a few locations in New England. The numbers
 // are based on NOAA's Local Climatological Data (LCD). Analysis code
@@ -303,7 +305,7 @@ TEST_CASE("weather realism", "[.]")
     }
 }
 
-TEST_CASE("windchill sanity check", "[wind_chill][slow]") {
+TEST_CASE("windchill sanity check", "[integration][wind_chill][slow]") {
     // Windchill function must be strictly monotonous with temperature
     // At all possible wind velocities and humidities
     for (int humidity = 0; humidity <= 100; humidity++) {

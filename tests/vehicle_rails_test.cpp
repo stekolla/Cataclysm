@@ -568,7 +568,7 @@ static auto rails_straight_start_outside() -> map_helpers::canvas {
          U".........x..x..x.........", U".........x..x..x........."}};
 }
 
-TEST_CASE("vehicle_rail_movement_derailed", "[vehicle][railroad][!mayfail]") {
+TEST_CASE("vehicle_rail_movement_derailed", "[integration][vehicle][railroad][!mayfail]") {
     SECTION("no_rails") {
         // On normal ground rail vehicle behaves like normal vehicle
         run_test_case(
@@ -588,35 +588,35 @@ TEST_CASE("vehicle_rail_movement_derailed", "[vehicle][railroad][!mayfail]") {
     }
 }
 
-TEST_CASE("vehicle_rail_movement_basic_straight", "[vehicle][railroad]") {
+TEST_CASE("vehicle_rail_movement_basic_straight", "[integration][vehicle][railroad]") {
     // Rail vehicle must follow straight rails regardless of desired turn dir.
     run_test_case(
         test_case{"motorized_draisine_trirail", tcscope::full, -90_degrees, -90_degrees,
                   -90_degrees, -90_degrees, rails_straight()});
 }
 
-TEST_CASE("vehicle_rail_movement_basic_enter_diagonal", "[vehicle][railroad]") {
+TEST_CASE("vehicle_rail_movement_basic_enter_diagonal", "[integration][vehicle][railroad]") {
     // Rail vehicle must follow tracks and turn regardless of desired turn dir.
     run_test_case(
         test_case{"motorcycle_rail", tcscope::full, -90_degrees, -45_degrees, -45_degrees,
                   -45_degrees, rails_diag_start()});
 }
 
-TEST_CASE("vehicle_rail_movement_basic_leave_diagonal", "[vehicle][railroad]") {
+TEST_CASE("vehicle_rail_movement_basic_leave_diagonal", "[integration][vehicle][railroad]") {
     // Rail vehicle must follow tracks and turn regardless of desired turn dir.
     run_test_case(
         test_case{"motorized_draisine_trirail", tcscope::full, -45_degrees, 0_degrees, 0_degrees,
                   0_degrees, rails_diag_end()});
 }
 
-TEST_CASE("vehicle_rail_movement_basic_crossing", "[vehicle][railroad]") {
+TEST_CASE("vehicle_rail_movement_basic_crossing", "[integration][vehicle][railroad]") {
     // Rail vehicle must follow straight rails regardless of desired turn dir.
     run_test_case(
         test_case{"motorcycle_rail", tcscope::full, -90_degrees, -90_degrees, -90_degrees,
                   -90_degrees, rails_cross()});
 }
 
-TEST_CASE("vehicle_rail_movement_fork", "[vehicle][railroad]") {
+TEST_CASE("vehicle_rail_movement_fork", "[integration][vehicle][railroad]") {
     SECTION("rails_tee_straight") {
         // Rail vehicle must follow straight rails by default,
         // but can switch tracks depending on desired turn dir
@@ -633,33 +633,33 @@ TEST_CASE("vehicle_rail_movement_fork", "[vehicle][railroad]") {
     }
 }
 
-TEST_CASE("vehicle_rail_movement_shifting_straight_left", "[vehicle][railroad]") {
+TEST_CASE("vehicle_rail_movement_shifting_straight_left", "[integration][vehicle][railroad]") {
     // Rail vehicle must shift by 1 tile left or right if the rails shift left or right.
     run_test_case(
         test_case{"motorized_draisine_trirail", tcscope::full, -90_degrees, -90_degrees,
                   -90_degrees, -90_degrees, rails_straight_shifting_left()});
 }
 
-TEST_CASE("vehicle_rail_movement_shifting_straight_right", "[vehicle][railroad]") {
+TEST_CASE("vehicle_rail_movement_shifting_straight_right", "[integration][vehicle][railroad]") {
     // Rail vehicle must shift by 1 tile left or right if the rails shift left or right.
     run_test_case(
         test_case{"motorcycle_rail", tcscope::full, -90_degrees, -90_degrees, -90_degrees,
                   -90_degrees, rails_straight_shifting_right()});
 }
 
-TEST_CASE("vehicle_rail_movement_shifting_diagonal_left", "[vehicle][railroad]") {
+TEST_CASE("vehicle_rail_movement_shifting_diagonal_left", "[integration][vehicle][railroad]") {
     run_test_case(
         test_case{"motorized_draisine_trirail", tcscope::full, -45_degrees, -45_degrees,
                   -45_degrees, -45_degrees, rails_diag_shifting_left()});
 }
 
-TEST_CASE("vehicle_rail_movement_shifting_diagonal_right", "[vehicle][railroad]") {
+TEST_CASE("vehicle_rail_movement_shifting_diagonal_right", "[integration][vehicle][railroad]") {
     run_test_case(
         test_case{"motorcycle_rail", tcscope::full, -45_degrees, -45_degrees, -45_degrees,
                   -45_degrees, rails_diag_shifting_right()});
 }
 
-TEST_CASE("vehicle_rail_movement_ramp", "[vehicle][railroad][ramp]") {
+TEST_CASE("vehicle_rail_movement_ramp", "[integration][vehicle][railroad][ramp]") {
     SECTION("straight_ramp") {
         // Rail vehicle must go up the ramp while following rails
         run_test_case(

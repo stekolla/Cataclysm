@@ -75,7 +75,7 @@ static auto actual_regen_rate(player& dummy, int moves) -> float {
 // Test cases
 // ----------
 
-TEST_CASE("modify character stamina", "[stamina][modify]") {
+TEST_CASE("modify character stamina", "[integration][stamina][modify]") {
     clear_all_state();
     player& dummy = get_avatar();
     clear_character(dummy);
@@ -280,7 +280,7 @@ TEST_CASE(
     CHECK(survivor.get_power_level() == power_at_full_stamina);
 }
 
-TEST_CASE("stamina burn for movement", "[stamina][burn][move]") {
+TEST_CASE("stamina burn for movement", "[integration][stamina][burn][move]") {
     clear_all_state();
     player& dummy = get_avatar();
 
@@ -343,7 +343,8 @@ TEST_CASE("stamina burn for movement", "[stamina][burn][move]") {
     }
 }
 
-TEST_CASE("burning stamina when overburdened may cause pain", "[stamina][burn][pain]") {
+TEST_CASE(
+    "burning stamina when overburdened may cause pain", "[integration][stamina][burn][pain]") {
     clear_all_state();
     player& dummy = get_avatar();
     int pain_before;
@@ -386,7 +387,7 @@ TEST_CASE("burning stamina when overburdened may cause pain", "[stamina][burn][p
     }
 }
 
-TEST_CASE("stamina regeneration rate", "[stamina][update][regen]") {
+TEST_CASE("stamina regeneration rate", "[integration][stamina][update][regen]") {
     clear_all_state();
     player& dummy = get_avatar();
     clear_character(dummy, false);
@@ -404,7 +405,8 @@ TEST_CASE("stamina regeneration rate", "[stamina][update][regen]") {
     }
 }
 
-TEST_CASE("stamina regen in different movement modes", "[stamina][update][regen][mode]") {
+TEST_CASE(
+    "stamina regen in different movement modes", "[integration][stamina][update][regen][mode]") {
     clear_all_state();
     player& dummy = get_avatar();
     clear_character(dummy);
@@ -436,7 +438,8 @@ TEST_CASE("stamina regen in different movement modes", "[stamina][update][regen]
     }
 }
 
-TEST_CASE("stamina regen with mouth encumbrance", "[stamina][update][regen][encumbrance]") {
+TEST_CASE(
+    "stamina regen with mouth encumbrance", "[integration][stamina][update][regen][encumbrance]") {
     clear_all_state();
     player& dummy = get_avatar();
     clear_character(dummy);

@@ -148,7 +148,8 @@ static void test_vehicle_drag(
     test_drag(vproto_id(type), expected_c_air, expected_c_rr, expected_safe, expected_max, true);
 }
 
-TEST_CASE("water drag remains positive with excess floating parts", "[vehicle] [engine]") {
+TEST_CASE(
+    "water drag remains positive with excess floating parts", "[integration][vehicle] [engine]") {
     clear_game_drag(ter_id("t_pavement"));
 
     auto* const veh_ptr =
@@ -240,7 +241,7 @@ std::vector<std::string> vehs_to_test_drag = {{
 }};
 
 /** This is even less of a test. It generates C++ lines for the actual test below */
-TEST_CASE("vehicle_drag_calc_baseline", "[.]") {
+TEST_CASE("vehicle_drag_calc_baseline", "[integration][.]") {
     clear_all_state();
     clear_game_drag(ter_id("t_pavement"));
     for (const std::string& veh : vehs_to_test_drag) { test_drag(vproto_id(veh)); }
@@ -248,7 +249,7 @@ TEST_CASE("vehicle_drag_calc_baseline", "[.]") {
 
 // format is vehicle, coeff_air_drag, coeff_rolling_drag, coeff_water_drag, safe speed, max speed
 // coeffs are dimensionless, speeds are 100ths of mph, so 6101 is 61.01 mph
-TEST_CASE("vehicle_drag", "[vehicle] [engine][!mayfail]") {
+TEST_CASE("vehicle_drag", "[integration][vehicle] [engine][!mayfail]") {
     clear_all_state();
     clear_game_drag(ter_id("t_pavement"));
     test_vehicle_drag("bicycle_test", 0.609525, 0.017205, 43.304167, 2355, 3078);

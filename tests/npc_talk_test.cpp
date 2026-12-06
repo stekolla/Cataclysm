@@ -81,7 +81,7 @@ static void change_om_type(const std::string& new_type) {
     ACTIVE_OVERMAP_BUFFER.ter_set(omt_pos, oter_id(new_type));
 }
 
-TEST_CASE("npc_talk_start", "[npc_talk]") {
+TEST_CASE("npc_talk_start", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     prep_test(d);
@@ -91,7 +91,7 @@ TEST_CASE("npc_talk_start", "[npc_talk]") {
     CHECK(d.responses[0].text == "This is a basic test response.");
 }
 
-TEST_CASE("npc_talk_describe_mission", "[npc_talk]") {
+TEST_CASE("npc_talk_describe_mission", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     prep_test(d);
@@ -101,7 +101,7 @@ TEST_CASE("npc_talk_describe_mission", "[npc_talk]") {
     CHECK(d_line == "I'm looking for wounded to help.");
 }
 
-TEST_CASE("npc_talk_stats", "[npc_talk]") {
+TEST_CASE("npc_talk_stats", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     prep_test(d);
@@ -135,7 +135,7 @@ TEST_CASE("npc_talk_stats", "[npc_talk]") {
     CHECK(d.responses[4].text == "This is a low perception test response.");
 }
 
-TEST_CASE("npc_talk_skills", "[npc_talk]") {
+TEST_CASE("npc_talk_skills", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     prep_test(d);
@@ -160,7 +160,7 @@ TEST_CASE("npc_talk_skills", "[npc_talk]") {
     CHECK(d.responses[1].text == "This is a low driving test response.");
 }
 
-TEST_CASE("npc_talk_wearing_and_trait", "[npc_talk]") {
+TEST_CASE("npc_talk_wearing_and_trait", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -206,7 +206,7 @@ TEST_CASE("npc_talk_wearing_and_trait", "[npc_talk]") {
     talker_npc.toggle_trait(trait_id("SAPIOVORE"));
 }
 
-TEST_CASE("npc_talk_effect", "[npc_talk]") {
+TEST_CASE("npc_talk_effect", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -227,7 +227,7 @@ TEST_CASE("npc_talk_effect", "[npc_talk]") {
     CHECK(d.responses[2].text == "This is a player effect test response.");
 }
 
-TEST_CASE("npc_talk_service", "[npc_talk]") {
+TEST_CASE("npc_talk_service", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -249,7 +249,7 @@ TEST_CASE("npc_talk_service", "[npc_talk]") {
     CHECK(d.responses[2].text == "This is an npc available test response.");
 }
 
-TEST_CASE("npc_talk_location", "[npc_talk]") {
+TEST_CASE("npc_talk_location", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     prep_test(d);
@@ -265,7 +265,7 @@ TEST_CASE("npc_talk_location", "[npc_talk]") {
     CHECK(d.responses[1].text == "This is a om_location_field test response.");
 }
 
-TEST_CASE("npc_talk_role", "[npc_talk]") {
+TEST_CASE("npc_talk_role", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -280,7 +280,7 @@ TEST_CASE("npc_talk_role", "[npc_talk]") {
     CHECK(d.responses[1].text == "This is a nearby role test response.");
 }
 
-TEST_CASE("npc_talk_class", "[npc_talk]") {
+TEST_CASE("npc_talk_class", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -295,7 +295,7 @@ TEST_CASE("npc_talk_class", "[npc_talk]") {
     CHECK(d.responses[1].text == "This is a class test response.");
 }
 
-TEST_CASE("npc_talk_allies", "[npc_talk]") {
+TEST_CASE("npc_talk_allies", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -308,7 +308,7 @@ TEST_CASE("npc_talk_allies", "[npc_talk]") {
     CHECK(d.responses[1].text == "This is a npc allies 1 test response.");
 }
 
-TEST_CASE("npc_talk_mind_control_clears_assigned_missions", "[npc_talk]") {
+TEST_CASE("npc_talk_mind_control_clears_assigned_missions", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -341,7 +341,7 @@ TEST_CASE("npc_talk_mind_control_clears_assigned_missions", "[npc_talk]") {
     CHECK(talker_npc.is_player_ally());
 }
 
-TEST_CASE("npc_talk_rules", "[npc_talk]") {
+TEST_CASE("npc_talk_rules", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -360,7 +360,7 @@ TEST_CASE("npc_talk_rules", "[npc_talk]") {
     talker_npc.rules.clear_flag(ally_rule::use_silent);
 }
 
-TEST_CASE("npc_talk_needs", "[npc_talk]") {
+TEST_CASE("npc_talk_needs", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -378,7 +378,7 @@ TEST_CASE("npc_talk_needs", "[npc_talk]") {
     CHECK(d.responses[3].text == "This is a npc fatigue test response.");
 }
 
-TEST_CASE("npc_talk_mission_goal", "[npc_talk]") {
+TEST_CASE("npc_talk_mission_goal", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -402,7 +402,7 @@ TEST_CASE("npc_talk_mission_goal", "[npc_talk]") {
     CHECK(d.responses[1].text == "This is a mission goal test response.");
 }
 
-TEST_CASE("npc_talk_season", "[npc_talk]") {
+TEST_CASE("npc_talk_season", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     prep_test(d);
@@ -446,7 +446,7 @@ TEST_CASE("npc_talk_season", "[npc_talk]") {
     calendar::turn = old_calendar;
 }
 
-TEST_CASE("npc_talk_time", "[npc_talk]") {
+TEST_CASE("npc_talk_time", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     prep_test(d);
@@ -464,7 +464,7 @@ TEST_CASE("npc_talk_time", "[npc_talk]") {
     calendar::turn = old_calendar;
 }
 
-TEST_CASE("npc_talk_switch", "[npc_talk]") {
+TEST_CASE("npc_talk_switch", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     prep_test(d);
@@ -516,7 +516,7 @@ TEST_CASE("dialogue_boolean_conditions", "[unit][npc_talk]") {
     CHECK(condition(d) == expected);
 }
 
-TEST_CASE("npc_talk_nested", "[npc_talk]") {
+TEST_CASE("npc_talk_nested", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -534,7 +534,7 @@ TEST_CASE("npc_talk_nested", "[npc_talk]") {
     CHECK(d.responses[1].text == "This is a complex nested test response.");
 }
 
-TEST_CASE("npc_talk_conditionals", "[npc_talk]") {
+TEST_CASE("npc_talk_conditionals", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     avatar& player_character = get_avatar();
@@ -580,7 +580,7 @@ static void give_item(Character& p, const std::string& id, int count) {
     for (int i = 0; i < count; i++) { p.i_add(item::spawn(id)); }
 }
 
-TEST_CASE("npc_talk_effects_advanced", "[npc_talk]") {
+TEST_CASE("npc_talk_effects_advanced", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -794,7 +794,7 @@ TEST_CASE("npc_talk_effects_advanced", "[npc_talk]") {
     }
 }
 
-TEST_CASE("npc_talk_combat_commands", "[npc_talk]") {
+TEST_CASE("npc_talk_combat_commands", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     prep_test(d);
@@ -813,7 +813,7 @@ TEST_CASE("npc_talk_combat_commands", "[npc_talk]") {
     CHECK(d.responses[9].text == "Never mind.");
 }
 
-TEST_CASE("npc_talk_vars", "[npc_talk]") {
+TEST_CASE("npc_talk_vars", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     prep_test(d);
@@ -841,7 +841,7 @@ TEST_CASE("npc_talk_vars", "[npc_talk]") {
     CHECK(d.responses[2].text == "This is a npc_add_var test response.");
 }
 
-TEST_CASE("npc_talk_adjust_vars", "[npc_talk]") {
+TEST_CASE("npc_talk_adjust_vars", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     prep_test(d);
@@ -905,7 +905,7 @@ TEST_CASE("npc_talk_adjust_vars", "[npc_talk]") {
     CHECK(d.responses[10].text == "This is a npc_compare_var test response for < 0.");
 }
 
-TEST_CASE("npc_talk_bionics", "[npc_talk]") {
+TEST_CASE("npc_talk_bionics", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -924,7 +924,7 @@ TEST_CASE("npc_talk_bionics", "[npc_talk]") {
     CHECK(d.responses[2].text == "This is a npc_has_bionics ANY response.");
 }
 
-TEST_CASE("npc_talk_effects", "[npc_talk]") {
+TEST_CASE("npc_talk_effects", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);
@@ -1009,7 +1009,7 @@ TEST_CASE("npc_talk_effects", "[npc_talk]") {
     }
 }
 
-TEST_CASE("npc_talk_effect_change_first_topic", "[npc_talk]") {
+TEST_CASE("npc_talk_effect_change_first_topic", "[integration][npc_talk]") {
     clear_all_state();
     dialogue d;
     npc& talker_npc = prep_test(d);

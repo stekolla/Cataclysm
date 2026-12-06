@@ -4,7 +4,7 @@
 #include "morale_types.h"
 #include "npc.h"
 
-TEST_CASE("player_morale_from_effects_consistent", "[morale][effect][slow]") {
+TEST_CASE("player_morale_from_effects_consistent", "[integration][morale][effect][slow]") {
     npc dummy;
     dummy.add_effect(efftype_id("test_high"), 1_minutes);
     const time_point start = calendar::turn_zero;

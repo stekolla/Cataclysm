@@ -25,7 +25,7 @@ static auto find_adjacent_monster(const tripoint_bub_ms& pos) -> monster* {
     return nullptr;
 }
 
-TEST_CASE("manhack", "[iuse_actor][manhack]") {
+TEST_CASE("manhack", "[integration][iuse_actor][manhack]") {
     clear_all_state();
     player& dummy = get_avatar();
 

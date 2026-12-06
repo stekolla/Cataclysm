@@ -8,7 +8,7 @@
 #include <vector>
 
 // https://github.com/cataclysmbn/Cataclysm-BN/issues/6986
-TEST_CASE("low_price_materials_not_free", "[npc][trade][pricing]") {
+TEST_CASE("low_price_materials_not_free", "[integration][npc][trade][pricing]") {
     SECTION("Materials with low per-unit prices should not be traded for free") {
         clear_all_state();
 

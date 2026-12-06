@@ -43,7 +43,8 @@ static void print_stats(
     }
 }
 
-TEST_CASE("Weak character using melee weapons against a brute", "[.][melee][balance]") {
+TEST_CASE(
+    "Weak character using melee weapons against a brute", "[integration][.][melee][balance]") {
     monster zed(mtype_id("mon_zombie_brute"));
     auto weapons = find_weapons();
 
@@ -53,7 +54,8 @@ TEST_CASE("Weak character using melee weapons against a brute", "[.][melee][bala
     }
 }
 
-TEST_CASE("Average character using melee weapons against a hulk", "[.][melee][balance]") {
+TEST_CASE(
+    "Average character using melee weapons against a hulk", "[integration][.][melee][balance]") {
     monster zed(mtype_id("mon_zombie_hulk"));
     auto weapons = find_weapons();
 
@@ -63,7 +65,9 @@ TEST_CASE("Average character using melee weapons against a hulk", "[.][melee][ba
     }
 }
 
-TEST_CASE("Strong character using melee weapons against a kevlar zombie", "[.][melee][balance]") {
+TEST_CASE(
+    "Strong character using melee weapons against a kevlar zombie",
+    "[integration][.][melee][balance]") {
     monster zed(mtype_id("mon_zombie_kevlar_1"));
     auto weapons = find_weapons();
 

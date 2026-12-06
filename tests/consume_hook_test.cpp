@@ -19,7 +19,7 @@
 // Tests for the `on_character_try_consume` Lua hook fired from `Character::eat`
 // (`src/consumption.cpp`).
 
-TEST_CASE("on_character_try_consume hook", "[consume_hook][lua]") {
+TEST_CASE("on_character_try_consume hook", "[integration][consume_hook][lua]") {
     clear_all_state();
     sol::state& lua = DynamicDataLoader::get_instance().lua->lua;
     auto hooks = lua["game"]["hooks"].get<sol::table>();
@@ -150,7 +150,7 @@ TEST_CASE("on_character_try_consume hook", "[consume_hook][lua]") {
 // item-specific equivalent of the `on_character_try_consume` hook, fired from
 // `Character::eat` for items registered via `game.iconsume_functions`.
 
-TEST_CASE("iconsume per-item callback", "[consume_hook][lua]") {
+TEST_CASE("iconsume per-item callback", "[integration][consume_hook][lua]") {
     clear_all_state();
     sol::state& lua = DynamicDataLoader::get_instance().lua->lua;
     const auto restore = on_out_of_scope([&]() {

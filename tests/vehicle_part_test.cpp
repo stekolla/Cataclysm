@@ -8,7 +8,7 @@
 
 #include <array>
 
-TEST_CASE("verify_copy_from_gets_damage_reduction", "[vehicle]") {
+TEST_CASE("verify_copy_from_gets_damage_reduction", "[integration][vehicle]") {
     clear_all_state();
     // Picking halfboard_horizontal as a vpart which is likely to remain
     // defined via copy-from, and which should have non-zero damage reduction.
@@ -20,7 +20,7 @@ TEST_CASE("verify_copy_from_gets_damage_reduction", "[vehicle]") {
 /// proportionally (including for skill-less parts) and clamps 0% to 1 move so activities
 /// finish instantly without dividing by zero. Uses override_option on both a real vpart
 /// and a synthetic skill-less vpart_info.
-TEST_CASE("vehicle_work_scaling_option", "[vehicle]") {
+TEST_CASE("vehicle_work_scaling_option", "[integration][vehicle]") {
     clear_all_state();
     const auto& you = get_avatar();
     const auto& part = vpart_id("halfboard_horizontal").obj();

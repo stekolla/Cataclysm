@@ -17,7 +17,7 @@
 #include <string>
 #include <vector>
 
-TEST_CASE("vehicle_split_section", "[vehicle][!mayfail]") {
+TEST_CASE("vehicle_split_section", "[integration][vehicle][!mayfail]") {
     clear_all_state();
     map& here = get_map();
     Character& player_character = get_player_character();
@@ -90,7 +90,7 @@ TEST_CASE("vehicle_split_section", "[vehicle][!mayfail]") {
     }
 }
 
-TEST_CASE("split vehicle keeps selected structure part at origin") {
+TEST_CASE("split vehicle keeps selected structure part at origin", "[integration]") {
     clear_all_state();
     auto& here = get_map();
     const auto vehicle_origin = tripoint_bub_ms(10, 10, 0);
@@ -132,7 +132,7 @@ static void require_unique_hack_ids(const vehicle& veh) {
     REQUIRE(!ids.empty());
 }
 
-TEST_CASE("vehicle split with perishable cargo keeps hack ids", "[vehicle][hack_id]") {
+TEST_CASE("vehicle split with perishable cargo keeps hack ids", "[integration][vehicle][hack_id]") {
     clear_all_state();
     map& here = get_map();
     const tripoint_bub_ms origin(10, 10, 0);

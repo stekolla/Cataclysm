@@ -22,51 +22,51 @@ static void test_zapback(
     }
 }
 
-TEST_CASE("zapback_npc_unarmed", "[mondefense]") {
+TEST_CASE("zapback_npc_unarmed", "[integration][mondefense]") {
     standard_npc attacker("Attacker");
     test_zapback(attacker, true);
 }
 
-TEST_CASE("zapback_npc_nonconductive_weapon", "[mondefense]") {
+TEST_CASE("zapback_npc_nonconductive_weapon", "[integration][mondefense]") {
     standard_npc attacker("Attacker");
     attacker.wield(item::spawn("rock"));
     test_zapback(attacker, false);
 }
 
-TEST_CASE("zapback_npc_nonconductive_unarmed_weapon", "[mondefense]") {
+TEST_CASE("zapback_npc_nonconductive_unarmed_weapon", "[integration][mondefense]") {
     standard_npc attacker("Attacker");
     // AFAICT this is the only nonconductive unarmed weapon.
     attacker.wield(item::spawn("knuckle_nail"));
     test_zapback(attacker, false);
 }
 
-TEST_CASE("zapback_npc_reach_weapon", "[mondefense]") {
+TEST_CASE("zapback_npc_reach_weapon", "[integration][mondefense]") {
     standard_npc attacker("Attacker");
     attacker.wield(item::spawn("pike"));
     test_zapback(attacker, false);
 }
 
-TEST_CASE("zapback_npc_ranged_weapon", "[mondefense]") {
+TEST_CASE("zapback_npc_ranged_weapon", "[integration][mondefense]") {
     standard_npc attacker("Attacker");
     attacker.wield(item::spawn("glock_19"));
     dealt_projectile_attack attack;
     test_zapback(attacker, false, &attack);
 }
 
-TEST_CASE("zapback_npc_thrown_weapon", "[mondefense]") {
+TEST_CASE("zapback_npc_thrown_weapon", "[integration][mondefense]") {
     standard_npc attacker("Attacker");
     dealt_projectile_attack attack;
     test_zapback(attacker, false, &attack);
 }
 
-TEST_CASE("zapback_npc_firing_ranged_reach_weapon", "[mondefense]") {
+TEST_CASE("zapback_npc_firing_ranged_reach_weapon", "[integration][mondefense]") {
     standard_npc attacker("Attacker");
     attacker.wield(item::spawn("reach_bow"));
     dealt_projectile_attack attack;
     test_zapback(attacker, false, &attack);
 }
 
-TEST_CASE("zapback_npc_meleeattack_ranged_reach_weapon", "[mondefense]") {
+TEST_CASE("zapback_npc_meleeattack_ranged_reach_weapon", "[integration][mondefense]") {
     standard_npc attacker("Attacker");
     detached_ptr<item> ranged_reach_weapon = item::spawn("reach_bow");
     REQUIRE(ranged_reach_weapon->gun_set_mode(gun_mode_id("MELEE")));
@@ -74,7 +74,7 @@ TEST_CASE("zapback_npc_meleeattack_ranged_reach_weapon", "[mondefense]") {
     test_zapback(attacker, true);
 }
 
-TEST_CASE("zapback_npc_electricity_immune", "[mondefense]") {
+TEST_CASE("zapback_npc_electricity_immune", "[integration][mondefense]") {
     standard_npc attacker("Attacker");
     attacker.add_bionic(bionic_id("bio_faraday"));
     attacker.add_bionic(bionic_id("bio_power_storage"));
@@ -86,7 +86,7 @@ TEST_CASE("zapback_npc_electricity_immune", "[mondefense]") {
     test_zapback(attacker, false);
 }
 
-TEST_CASE("zapback_monster", "[mondefense]") {
+TEST_CASE("zapback_monster", "[integration][mondefense]") {
     monster attacker(mtype_id("mon_zombie"));
     test_zapback(attacker, true);
 }

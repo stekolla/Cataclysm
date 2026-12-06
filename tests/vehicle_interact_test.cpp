@@ -63,7 +63,7 @@ static void test_repair(std::vector<detached_ptr<item>>& tools, bool expect_craf
     CHECK(can_repair == expect_craftable);
 }
 
-TEST_CASE("repair_vehicle_part") {
+TEST_CASE("repair_vehicle_part", "[integration]") {
     clear_all_state();
     const time_point bday = calendar::start_of_cataclysm;
     SECTION("welder") {
@@ -108,7 +108,8 @@ TEST_CASE("repair_vehicle_part") {
     }
 }
 
-TEST_CASE("debug_hammerspace_installs_full_vehicle_battery", "[vehicle][veh_interact]") {
+TEST_CASE(
+    "debug_hammerspace_installs_full_vehicle_battery", "[integration][vehicle][veh_interact]") {
     clear_all_state();
 
     map& here = get_map();
@@ -148,7 +149,9 @@ TEST_CASE("debug_hammerspace_installs_full_vehicle_battery", "[vehicle][veh_inte
     CHECK(installed_battery->part().ammo_remaining() == installed_battery->part().ammo_capacity());
 }
 
-TEST_CASE("does_not_board_player_again_when_installing_boardable_part", "[vehicle][veh_interact]") {
+TEST_CASE(
+    "does_not_board_player_again_when_installing_boardable_part",
+    "[integration][vehicle][veh_interact]") {
     clear_all_state();
 
     map& here = get_map();

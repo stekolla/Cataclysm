@@ -66,7 +66,7 @@ TEST_CASE("solitary_item_has_no_charges", "[unit][item]") {
     CHECK(solitary->charges == 0);
 }
 
-TEST_CASE("large_item_storage_volumes", "[item][volume]") {
+TEST_CASE("large_item_storage_volumes", "[integration][item][volume]") {
     const item& large_container = *item::spawn_temporary("test_large_container");
     CHECK(large_container.get_container_capacity() == 3000000_liter);
 }
@@ -95,7 +95,7 @@ TEST_CASE("charge_volume_calculation_uses_wide_intermediate", "[unit][item][volu
     CHECK(type.charges_per_volume(units::volume_max) == item::INFINITE_CHARGES);
 }
 
-TEST_CASE("simple_item_layers", "[item]") {
+TEST_CASE("simple_item_layers", "[integration][item]") {
     CHECK(item::spawn_temporary("arm_warmers")->get_layer() == UNDERWEAR_LAYER);
     CHECK(item::spawn_temporary("10gal_hat")->get_layer() == REGULAR_LAYER);
     CHECK(item::spawn_temporary("baldric")->get_layer() == WAIST_LAYER);
@@ -103,7 +103,7 @@ TEST_CASE("simple_item_layers", "[item]") {
     CHECK(item::spawn_temporary("2byarm_guard")->get_layer() == BELTED_LAYER);
 }
 
-TEST_CASE("gun_layer", "[item]") {
+TEST_CASE("gun_layer", "[integration][item]") {
     item& gun = *item::spawn_temporary("win70");
     detached_ptr<item> mod = item::spawn("shoulder_strap");
     CHECK(gun.is_gunmod_compatible(*mod).success());
@@ -111,7 +111,7 @@ TEST_CASE("gun_layer", "[item]") {
     CHECK(gun.get_layer() == BELTED_LAYER);
 }
 
-TEST_CASE("ethereal_item_with_malformed_counter_expires_without_throwing", "[item]") {
+TEST_CASE("ethereal_item_with_malformed_counter_expires_without_throwing", "[integration][item]") {
     auto ethereal = item::spawn("rock");
     ethereal->set_flag(flag_ETHEREAL_ITEM);
     ethereal->set_var("ethereal", "not-a-number");
@@ -147,7 +147,7 @@ TEST_CASE("reach_bow_loads_multiple_firing_modes", "[integration][item]") {
     CHECK(gun->gun_all_modes().size() >= 2);
 }
 
-TEST_CASE("common_liquids_define_spill_fields", "[item][liquid][field]") {
+TEST_CASE("common_liquids_define_spill_fields", "[integration][item][liquid][field]") {
     CHECK(item::spawn_temporary("water")->type->spill_field == field_type_id("fd_water"));
     CHECK(item::spawn_temporary("salt_water")->type->spill_field == field_type_id("fd_salt_water"));
     CHECK(
@@ -171,7 +171,7 @@ TEST_CASE("common_liquids_define_spill_fields", "[item][liquid][field]") {
     CHECK(field_type_id("fd_plutonium_slurry").obj().get_extra_radiation_max(2) == 1);
 }
 
-TEST_CASE("field_tints_follow_json_inheritance", "[field][fluid_regression]") {
+TEST_CASE("field_tints_follow_json_inheritance", "[integration][field][fluid_regression]") {
     const auto& rgb = field_type_id("test_fd_rgb_tint").obj();
     const auto& inherited_rgb = field_type_id("test_fd_rgb_tint_inherited").obj();
     REQUIRE(rgb.get_tint_rgb() == RGBColor::try_parse("#123456"));
@@ -187,7 +187,7 @@ TEST_CASE("field_tints_follow_json_inheritance", "[field][fluid_regression]") {
     CHECK_FALSE(field_type_id("test_fd_nonflammable").obj().get_tint_rgb().has_value());
 }
 
-TEST_CASE("super_soaker_uses_water_without_mount_restrictions", "[item][gun]") {
+TEST_CASE("super_soaker_uses_water_without_mount_restrictions", "[integration][item][gun]") {
     item& squirt_gun = *item::spawn_temporary("super_soaker");
 
     CHECK(squirt_gun.ammo_types().count(ammotype("water")) == 1);
@@ -195,7 +195,8 @@ TEST_CASE("super_soaker_uses_water_without_mount_restrictions", "[item][gun]") {
     CHECK_FALSE(squirt_gun.has_flag(flag_MOUNTED_GUN));
 }
 
-TEST_CASE("water_cannons_inherit_liquid_trail_effects_from_ammo", "[item][gun][field]") {
+TEST_CASE(
+    "water_cannons_inherit_liquid_trail_effects_from_ammo", "[integration][item][gun][field]") {
     item& squirt_gun = *item::spawn_temporary("super_soaker");
 
     squirt_gun.ammo_set(itype_id("water"), 1);
@@ -205,7 +206,7 @@ TEST_CASE("water_cannons_inherit_liquid_trail_effects_from_ammo", "[item][gun][f
     CHECK(squirt_gun.ammo_effects().contains(ammo_effect_str_id("STREAM_SOAPY_WATER")));
 }
 
-TEST_CASE("stacking_cash_cards", "[item]") {
+TEST_CASE("stacking_cash_cards", "[integration][item]") {
     // Differently-charged cash cards should stack if neither is zero.
     item& cash0 = *item::spawn_temporary("cash_card", calendar::turn_zero, 0);
     item& cash1 = *item::spawn_temporary("cash_card", calendar::turn_zero, 1);
@@ -216,7 +217,7 @@ TEST_CASE("stacking_cash_cards", "[item]") {
 
 // second minute hour day week season year
 
-TEST_CASE("stacking_over_time", "[item]") {
+TEST_CASE("stacking_over_time", "[integration][item]") {
     item& A = *item::spawn_temporary("bologna");
     item& B = *item::spawn_temporary("bologna");
 
@@ -365,26 +366,26 @@ TEST_CASE("stacking_over_time", "[item]") {
 }
 
 
-TEST_CASE("magazine_copyfrom_extends", "[item]") {
+TEST_CASE("magazine_copyfrom_extends", "[integration][item]") {
     item gun("glock_19");
     CHECK(gun.magazine_compatible().count(itype_id("glockmag_test")) > 0);
     CHECK(gun.magazine_compatible().count(itype_id("glockmag")) > 0);
 }
 
-TEST_CASE("armor_override", "[item]") {
+TEST_CASE("armor_override", "[integration][item]") {
     item armor("test_override_armor");
     CHECK(armor.bullet_resist() > 100);
     CHECK(armor.cut_resist() == 0);
 }
 
-TEST_CASE("armor_override_damaged", "[item]") {
+TEST_CASE("armor_override_damaged", "[integration][item]") {
     item armor_undamaged("test_override_armor_damageable");
     item armor("test_override_armor_damageable");
     armor.inc_damage();
     CHECK(armor_undamaged.bullet_resist() > armor.bullet_resist());
 }
 
-TEST_CASE("items_have_default_attack_statblocks", "[item]") {
+TEST_CASE("items_have_default_attack_statblocks", "[integration][item]") {
     item sword("test_balanced_sword");
     REQUIRE(sword.type != nullptr);
     const itype& sword_type = *sword.type;
@@ -400,7 +401,7 @@ TEST_CASE("items_have_default_attack_statblocks", "[item]") {
     }
 }
 
-TEST_CASE("stacking_corpses", "[item]") {
+TEST_CASE("stacking_corpses", "[integration][item]") {
     item& human_corpse1 = *item::make_corpse();
     item& human_corpse2 = *item::make_corpse();
     item& non_human_corpse1 = *item::make_corpse(mtype_id("mon_dog"));
@@ -432,7 +433,7 @@ TEST_CASE("stacking_corpses", "[item]") {
     }
 }
 
-TEST_CASE("gunmod_weight_volume_test", "[item][gunmod]") {
+TEST_CASE("gunmod_weight_volume_test", "[integration][item][gunmod]") {
     // All test items are defined in tests/data/TEST_DATA/items.json
     // glock_19: weight=600g, volume=500ml
     // test_mod_neg_int: integral_weight=-100g, integral_volume=-100ml

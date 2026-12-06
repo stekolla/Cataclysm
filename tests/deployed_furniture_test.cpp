@@ -6,7 +6,9 @@
 #include "state_helpers.h"
 #include "type_id.h"
 
-TEST_CASE("take_down_deployed_furniture_keeps_furniture_vars", "[iexamine][deployed_furniture]") {
+TEST_CASE(
+    "take_down_deployed_furniture_keeps_furniture_vars",
+    "[integration][iexamine][deployed_furniture]") {
     clear_all_state();
     auto& here = get_map();
     const auto pos = tripoint_bub_ms(60, 60, 0);

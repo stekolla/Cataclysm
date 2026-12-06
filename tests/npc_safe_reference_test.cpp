@@ -22,7 +22,7 @@
 static const activity_id ACT_READ("ACT_READ");
 
 
-TEST_CASE("npc_book_activity_safe_reference_cleanup", "[npc][safe_reference]") {
+TEST_CASE("npc_book_activity_safe_reference_cleanup", "[integration][npc][safe_reference]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
 

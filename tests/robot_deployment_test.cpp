@@ -30,7 +30,7 @@ TEST_CASE("recovering_a_deployable_robot_preserves_damage", "[data][robotics]") 
 
 /// Deploys and fires a real TALON, then recovers it and checks it can only reload the
 /// batteries the player picks up again.
-TEST_CASE("recovering_and_redeploying_a_robot_does_not_duplicate_ammo", "[robotics]") {
+TEST_CASE("recovering_and_redeploying_a_robot_does_not_duplicate_ammo", "[integration][robotics]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     auto& player = get_avatar();
@@ -92,7 +92,7 @@ TEST_CASE("recovering_and_redeploying_a_robot_does_not_duplicate_ammo", "[roboti
 }
 
 /// Scanning a target enables special vision for a player carrying a receiver.
-TEST_CASE("recon_scan_grants_special_vision", "[robotics]") {
+TEST_CASE("recon_scan_grants_special_vision", "[integration][robotics]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     auto& player = get_avatar();

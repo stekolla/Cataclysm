@@ -34,7 +34,8 @@ auto freshness_info(item& food) -> std::string {
 }
 } // namespace
 
-TEST_CASE("Food freshness labels match how much the food has spoiled", "[rot][interface]") {
+TEST_CASE(
+    "Food freshness labels match how much the food has spoiled", "[integration][rot][interface]") {
     const auto state = rot_test_state();
     auto food = fresh_food();
 
@@ -89,7 +90,7 @@ TEST_CASE("Food freshness labels match how much the food has spoiled", "[rot][in
 
 TEST_CASE(
     "Smoked or milled food ages from when it was made, not when it was checked",
-    "[rot][interface]") {
+    "[integration][rot][interface]") {
     const auto state = rot_test_state();
     const auto processing_result = GENERATE(false, true);
     auto food = fresh_food();
@@ -99,7 +100,9 @@ TEST_CASE(
     CHECK(food->get_rot() == 12_hours + (processing_result ? 20_minutes : 0_turns));
 }
 
-TEST_CASE("An unfinished recipe does not preserve food in an open container", "[rot][interface]") {
+TEST_CASE(
+    "An unfinished recipe does not preserve food in an open container",
+    "[integration][rot][interface]") {
     const auto state = rot_test_state();
     auto& here = get_map();
     const auto pos = tripoint_bub_ms(65, 65, 0);
@@ -117,7 +120,7 @@ TEST_CASE("An unfinished recipe does not preserve food in an open container", "[
     CHECK(material->contents.empty());
 }
 
-TEST_CASE("Missing container data does not crash food removal", "[rot][boundary]") {
+TEST_CASE("Missing container data does not crash food removal", "[integration][rot][boundary]") {
     const auto state = rot_test_state();
     auto& here = get_map();
     const auto pos = tripoint_bub_ms(65, 65, 0);
@@ -139,7 +142,8 @@ TEST_CASE("Missing container data does not crash food removal", "[rot][boundary]
     CHECK(nested->contents.front().get_rot() == 20_minutes);
 }
 
-TEST_CASE("Food storage affects when it spoils and how it is sorted", "[rot][interface]") {
+TEST_CASE(
+    "Food storage affects when it spoils and how it is sorted", "[integration][rot][interface]") {
     const auto state = rot_test_state();
     const auto bottom = std::numeric_limits<int>::max();
 
@@ -188,7 +192,7 @@ TEST_CASE("Food storage affects when it spoils and how it is sorted", "[rot][int
 
 TEST_CASE(
     "Food descriptions explain its freshness based on the player's cooking skill",
-    "[rot][freshness]") {
+    "[integration][rot][freshness]") {
     const auto state = rot_test_state();
     auto& you = get_avatar();
     you.clear_skills();
@@ -224,7 +228,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "Combining food portions averages their spoilage according to quantity", "[rot][interface]") {
+    "Combining food portions averages their spoilage according to quantity",
+    "[integration][rot][interface]") {
     const auto state = rot_test_state();
 
     auto first = item::spawn("test_rot_food", calendar::turn, 2);
@@ -243,7 +248,8 @@ TEST_CASE(
     CHECK(empty_first->get_rot() == 0_turns);
 }
 
-TEST_CASE("Cooked food is as spoiled as its most spoiled ingredient", "[rot][crafting]") {
+TEST_CASE(
+    "Cooked food is as spoiled as its most spoiled ingredient", "[integration][rot][crafting]") {
     const auto state = rot_test_state();
     const auto recipes = restore_on_out_of_scope(
         const_cast<recipe_subset&>(get_avatar().get_learned_recipes()));

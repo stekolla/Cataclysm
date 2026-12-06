@@ -77,7 +77,7 @@ static void test_translation_text_style_check(Matcher&& matcher, const std::stri
     CHECK_THAT(dmsg, matcher);
 }
 
-TEST_CASE("translation_text_style_check", "[json][translation][.]") {
+TEST_CASE("translation_text_style_check", "[integration][json][translation][.]") {
     // this test case is mainly for checking the caret position.
     // the text style check itself is tested in the lit test of clang-tidy.
     restore_on_out_of_scope<error_log_format_t> restore_error_log_format(error_log_format);
@@ -205,7 +205,7 @@ TEST_CASE("translation_text_style_check", "[json][translation][.]") {
         R"({"str": "\u2026foo. bar."})"); // NOLINT(cata-text-style)
 }
 
-TEST_CASE("translation_text_style_check_error_recovery", "[json][translation][.]") {
+TEST_CASE("translation_text_style_check_error_recovery", "[integration][json][translation][.]") {
     restore_on_out_of_scope<error_log_format_t> restore_error_log_format(error_log_format);
     error_log_format = error_log_format_t::human_readable;
 

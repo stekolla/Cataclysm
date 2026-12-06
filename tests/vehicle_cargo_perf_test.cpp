@@ -141,7 +141,7 @@ auto make_solar_benchmark_fixture(const solar_benchmark_options& opts) -> solar_
 
 TEST_CASE(
     "crafting inventory rebuild benchmark near cargo-heavy vehicle",
-    "[.][benchmark]["
+    "[integration][.][benchmark]["
     "crafting][vehicle]") {
     static constexpr auto cargo_item_count = 8196;
     const auto fixture = make_cargo_benchmark_fixture(cargo_benchmark_options{
@@ -159,7 +159,7 @@ TEST_CASE(
 
 TEST_CASE(
     "vehicle cargo recharge benchmark in item-heavy area",
-    "[.][benchmark][vehicle][process_"
+    "[integration][.][benchmark][vehicle][process_"
     "items]") {
     static constexpr auto cargo_item_count = 8196;
     const auto fixture = make_cargo_benchmark_fixture(cargo_benchmark_options{
@@ -181,7 +181,7 @@ TEST_CASE(
 
 TEST_CASE(
     "vehicle idle benchmark with solar panels and storage batteries",
-    "[.][benchmark]["
+    "[integration][.][benchmark]["
     "vehicle][solar]") {
     const auto fixture = make_solar_benchmark_fixture(solar_benchmark_options{
         .solar_panel_count = 64,
@@ -199,7 +199,7 @@ TEST_CASE(
 
 TEST_CASE(
     "vehicle solar backfill benchmark with many storage batteries",
-    "[.][benchmark][vehicle]["
+    "[integration][.][benchmark][vehicle]["
     "solar]") {
     const auto fixture = make_solar_benchmark_fixture(solar_benchmark_options{
         .solar_panel_count = 64,

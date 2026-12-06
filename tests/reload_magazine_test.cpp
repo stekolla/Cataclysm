@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-TEST_CASE("reload_magazine", "[magazine] [visitable] [item] [item_location]") {
+TEST_CASE("reload_magazine", "[integration][magazine] [visitable] [item] [item_location]") {
     clear_all_state();
     const itype_id gun_id("m4a1");
     const ammotype gun_ammo("223");

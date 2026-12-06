@@ -42,7 +42,7 @@ void check_memorial(memorial_logger& m, event_bus& b, const std::string& ref, Ar
     }
 }
 
-TEST_CASE("memorials") {
+TEST_CASE("memorials", "[integration]") {
     clear_all_state();
     memorial_logger& m = get_memorial_logger();
     m.clear();

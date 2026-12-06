@@ -137,7 +137,7 @@ void old_scent_map_update(
     }
 }
 
-TEST_CASE("scent_blockers_ignore_vehicle_parts_outside_cache", "[scent]") {
+TEST_CASE("scent_blockers_ignore_vehicle_parts_outside_cache", "[integration][scent]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -156,7 +156,7 @@ TEST_CASE("scent_blockers_ignore_vehicle_parts_outside_cache", "[scent]") {
     CHECK(scent_transfer[cache_height] == 1);
 }
 
-TEST_CASE("scent_does_not_diffuse_through_walls", "[scent]") {
+TEST_CASE("scent_does_not_diffuse_through_walls", "[integration][scent]") {
     clear_all_state();
     const auto origin = tripoint_bub_ms(60, 60, 0);
     g->place_player(origin);
@@ -176,7 +176,7 @@ TEST_CASE("scent_does_not_diffuse_through_walls", "[scent]") {
 }
 
 /// A zombie can follow a usable scent gradient without identifying the creature that left it.
-TEST_CASE("stealth_scent_tracks_without_identifying_the_player", "[scent][stealth]") {
+TEST_CASE("stealth_scent_tracks_without_identifying_the_player", "[integration][scent][stealth]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] {
         g->scent.reset();
@@ -201,7 +201,7 @@ TEST_CASE("stealth_scent_tracks_without_identifying_the_player", "[scent][stealt
     CHECK(zombie.scent_move() != trail);
 }
 
-TEST_CASE("scent_matches_old", "[.]") {
+TEST_CASE("scent_matches_old", "[integration][.]") {
     clear_all_state();
     tripoint_bub_ms origin(60, 60, 0);
 

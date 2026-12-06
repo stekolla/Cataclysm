@@ -29,7 +29,8 @@ TEST_CASE("make_static_macro_test", "[unit][make_static_macro]") {
     CHECK_FALSE(STATIC("test11") == STATIC("test12"));
 }
 
-TEST_CASE("make_static_macro_benchmark_string_id", "[.][make_static_macro][benchmark]") {
+TEST_CASE(
+    "make_static_macro_benchmark_string_id", "[integration][.][make_static_macro][benchmark]") {
     using test_id_type = string_id<int>;
 
     static const test_id_type test_id("test");

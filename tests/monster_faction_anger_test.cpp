@@ -14,7 +14,7 @@
 #include "options.h"
 #include "state_helpers.h"
 
-TEST_CASE("robot_override_checks_target_eligibility", "[monster][faction]") {
+TEST_CASE("robot_override_checks_target_eligibility", "[integration][monster][faction]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
 
@@ -27,7 +27,7 @@ TEST_CASE("robot_override_checks_target_eligibility", "[monster][faction]") {
     CHECK_FALSE(iuse::robotcontrol_can_target(&you, robot));
 }
 
-TEST_CASE("monster_faction_attitude_to_npc_faction", "[monster][faction][npc]") {
+TEST_CASE("monster_faction_attitude_to_npc_faction", "[integration][monster][faction][npc]") {
     clear_all_state();
 
     const auto pos = tripoint_bub_ms(5, 5, 0);
@@ -39,7 +39,8 @@ TEST_CASE("monster_faction_attitude_to_npc_faction", "[monster][faction][npc]") 
     CHECK(turret.generic_npc_attitude_to(guard.get_monster_faction()) == Attitude::A_FRIENDLY);
 }
 
-TEST_CASE("authorized_robofac_turrets_use_faction_attitude", "[monster][faction][npc]") {
+TEST_CASE(
+    "authorized_robofac_turrets_use_faction_attitude", "[integration][monster][faction][npc]") {
     clear_all_state();
 
     const auto robofac_pos = tripoint_bub_ms(5, 5, 0);
@@ -62,7 +63,8 @@ TEST_CASE("authorized_robofac_turrets_use_faction_attitude", "[monster][faction]
     CHECK(authorized_turret.attitude(&you) == MATT_ATTACK);
 }
 
-TEST_CASE("authorized_robofac_turrets_alert_visible_security", "[monster][faction][npc]") {
+TEST_CASE(
+    "authorized_robofac_turrets_alert_visible_security", "[integration][monster][faction][npc]") {
     clear_all_state();
 
     const auto attacked_pos = tripoint_bub_ms(10, 10, 0);
@@ -100,7 +102,7 @@ TEST_CASE("authorized_robofac_turrets_alert_visible_security", "[monster][factio
     CHECK(southeast_turret.attitude(&you) == MATT_ATTACK);
 }
 
-TEST_CASE("authorized_robofac_turrets_defend_hub_guards", "[monster][faction][npc]") {
+TEST_CASE("authorized_robofac_turrets_defend_hub_guards", "[integration][monster][faction][npc]") {
     clear_all_state();
 
     const auto turret_pos = tripoint_bub_ms(5, 5, 0);
@@ -134,7 +136,7 @@ TEST_CASE("authorized_robofac_turrets_defend_hub_guards", "[monster][faction][np
     CHECK(authorized_turret.attitude(&you) == MATT_ATTACK);
 }
 
-TEST_CASE("monster_faction_memory_anger", "[monster][faction][anger]") {
+TEST_CASE("monster_faction_memory_anger", "[integration][monster][faction][anger]") {
     clear_all_state();
 
     const tripoint_bub_ms tank_pos(5, 5, 0);
@@ -175,7 +177,7 @@ TEST_CASE("monster_faction_memory_anger", "[monster][faction][anger]") {
     CHECK(tank.anger == 0);
 }
 
-TEST_CASE("monster_faction_memory_zombie_attacks_tank", "[monster][faction][anger]") {
+TEST_CASE("monster_faction_memory_zombie_attacks_tank", "[integration][monster][faction][anger]") {
     clear_all_state();
 
     const tripoint_bub_ms tank_pos(5, 5, 0);
@@ -211,7 +213,8 @@ TEST_CASE("monster_faction_memory_zombie_attacks_tank", "[monster][faction][ange
     CHECK(tank.anger == 0);
 }
 
-TEST_CASE("generic_npc_attitude_uses_monster_faction_relations", "[monster][faction][npc]") {
+TEST_CASE(
+    "generic_npc_attitude_uses_monster_faction_relations", "[integration][monster][faction][npc]") {
     clear_all_state();
 
     const auto pos = tripoint_bub_ms(5, 5, 0);
@@ -237,7 +240,7 @@ TEST_CASE("generic_npc_attitude_uses_monster_faction_relations", "[monster][fact
     }
 }
 
-TEST_CASE("monster_faction_memory_friend_attacked", "[monster][faction][anger]") {
+TEST_CASE("monster_faction_memory_friend_attacked", "[integration][monster][faction][anger]") {
     clear_all_state();
 
     const tripoint_bub_ms tank1_pos(5, 5, 0);

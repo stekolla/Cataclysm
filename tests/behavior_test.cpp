@@ -34,7 +34,7 @@ static auto make_test_node(std::string goal, const behavior::status_t* status) -
     return node;
 }
 
-TEST_CASE("behavior_tree", "[behavior]") {
+TEST_CASE("behavior_tree", "[integration][behavior]") {
     clear_all_state();
     behavior::status_t cold_state = behavior::running;
     behavior::status_t thirsty_state = behavior::running;
@@ -134,7 +134,7 @@ TEST_CASE("behavior_tree", "[behavior]") {
 }
 
 // Make assertions about loaded behaviors.
-TEST_CASE("check_npc_behavior_tree", "[npc][behavior]") {
+TEST_CASE("check_npc_behavior_tree", "[integration][npc][behavior]") {
     clear_all_state();
     behavior::tree npc_needs;
     npc_needs.add(&string_id<behavior::node_t>("npc_needs").obj());
@@ -184,7 +184,7 @@ TEST_CASE("check_npc_behavior_tree", "[npc][behavior]") {
     }
 }
 
-TEST_CASE("check_monster_behavior_tree", "[monster][behavior]") {
+TEST_CASE("check_monster_behavior_tree", "[integration][monster][behavior]") {
     clear_all_state();
     behavior::tree monster_goals;
     monster_goals.add(&string_id<behavior::node_t>("monster_special").obj());

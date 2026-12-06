@@ -26,7 +26,7 @@ static auto get_single_food_item(const tripoint_bub_ms& pos) -> const item& {
     return **items.begin();
 }
 
-TEST_CASE("auto_consume_priority", "[auto_consume][food][zone]") {
+TEST_CASE("auto_consume_priority", "[integration][auto_consume][food][zone]") {
     clear_all_state();
 
     map& here = get_map();

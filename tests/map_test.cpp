@@ -157,7 +157,8 @@ auto total_field_intensity_in_radius(
 
 } // namespace
 
-TEST_CASE("mapgen_water_fixtures_are_already_plumbed", "[mapgen][fluid_grid][regression]") {
+TEST_CASE(
+    "mapgen_water_fixtures_are_already_plumbed", "[integration][mapgen][fluid_grid][regression]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
@@ -177,7 +178,8 @@ TEST_CASE("mapgen_water_fixtures_are_already_plumbed", "[mapgen][fluid_grid][reg
     CHECK(vars->get("fluid_grid_assigned_liquid", "") == "water");
 }
 
-TEST_CASE("mapgen_items_stay_on_sealed_container_tiles", "[mapgen][item][regression]") {
+TEST_CASE(
+    "mapgen_items_stay_on_sealed_container_tiles", "[integration][mapgen][item][regression]") {
     clear_all_state();
     auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
     auto tm = mapgen_constructor(buffer);
@@ -218,7 +220,7 @@ TEST_CASE("mapgen_items_stay_on_sealed_container_tiles", "[mapgen][item][regress
     }
 }
 
-TEST_CASE("moving_between_adjacent_pit_traps") {
+TEST_CASE("moving_between_adjacent_pit_traps", "[integration]") {
     SECTION("regular pit movement skips warning, escape check, and repeated damage") {
         const auto positions = setup_adjacent_pit_move(ter_id("t_pit"));
         const auto hp_before = ::get_avatar().get_hp();
@@ -277,7 +279,7 @@ TEST_CASE("moving_between_adjacent_pit_traps") {
     }
 }
 
-TEST_CASE("moving through a sharp window frame can cause bleeding") {
+TEST_CASE("moving through a sharp window frame can cause bleeding", "[integration]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -304,7 +306,9 @@ TEST_CASE("moving through a sharp window frame can cause bleeding") {
     CHECK(started_bleeding);
 }
 
-TEST_CASE("jump_over_tile_is_generic_but_reuses_ledge_landing_rules", "[map][movement][jump]") {
+TEST_CASE(
+    "jump_over_tile_is_generic_but_reuses_ledge_landing_rules",
+    "[integration][map][movement][jump]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -602,7 +606,7 @@ TEST_CASE("jump_over_tile_is_generic_but_reuses_ledge_landing_rules", "[map][mov
     }
 }
 
-TEST_CASE("destroy_grabbed_furniture") {
+TEST_CASE("destroy_grabbed_furniture", "[integration]") {
     clear_all_state();
     GIVEN("Furniture grabbed by the player") {
         const tripoint_bub_ms test_origin(60, 60, 0);
@@ -621,7 +625,9 @@ TEST_CASE("destroy_grabbed_furniture") {
     }
 }
 
-TEST_CASE("spilled_liquids_become_fields_without_dropping_items", "[map][item][liquid][field]") {
+TEST_CASE(
+    "spilled_liquids_become_fields_without_dropping_items",
+    "[integration][map][item][liquid][field]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -644,7 +650,9 @@ TEST_CASE("spilled_liquids_become_fields_without_dropping_items", "[map][item][l
     CHECK(count_field_tiles_in_radius(here, center, 2, fd_blood) > 1);
 }
 
-TEST_CASE("repeated_liquid_spills_intensify_before_expanding", "[map][item][liquid][field]") {
+TEST_CASE(
+    "repeated_liquid_spills_intensify_before_expanding",
+    "[integration][map][item][liquid][field]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -780,7 +788,7 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("field_intensity_can_make_a_tile_impassable", "[map][field][movement]") {
+TEST_CASE("field_intensity_can_make_a_tile_impassable", "[integration][map][field][movement]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
 
@@ -802,7 +810,7 @@ TEST_CASE("field_intensity_can_make_a_tile_impassable", "[map][field][movement]"
 
 TEST_CASE(
     "liquid_drop_on_independent_map_consumes_its_source_item",
-    "[map][item][liquid][field][fluid_regression]") {
+    "[integration][map][item][liquid][field][fluid_regression]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     g->place_player(tripoint_bub_ms(60, 60, 0));
@@ -848,7 +856,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "gasoline_spills_scale_with_volume_instead_of_raw_charges", "[map][item][liquid][field]") {
+    "gasoline_spills_scale_with_volume_instead_of_raw_charges",
+    "[integration][map][item][liquid][field]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -877,7 +886,7 @@ TEST_CASE(
     REQUIRE(here.get_field(center, fuel_field) != nullptr);
     CHECK(here.get_field(center, fuel_field)->get_field_intensity() == max_fuel_intensity);
 }
-TEST_CASE("mop_spills_respects_jsonized_field_property", "[map][field][mop]") {
+TEST_CASE("mop_spills_respects_jsonized_field_property", "[integration][map][field][mop]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -919,7 +928,7 @@ TEST_CASE("mop_spills_respects_jsonized_field_property", "[map][field][mop]") {
         CHECK(here.get_field(center, water_field) == nullptr);
     }
 }
-TEST_CASE("mapbuffer_vehicle_lookup_uses_absolute_coordinates") {
+TEST_CASE("mapbuffer_vehicle_lookup_uses_absolute_coordinates", "[integration]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -940,7 +949,7 @@ TEST_CASE("mapbuffer_vehicle_lookup_uses_absolute_coordinates") {
     CHECK(MAPBUFFER.passable(abs_pos) == false);
 }
 
-TEST_CASE("place_player_can_safely_move_multiple_submaps", "[!mayfail]") {
+TEST_CASE("place_player_can_safely_move_multiple_submaps", "[integration][!mayfail]") {
     clear_all_state();
     // Regression test for the situation where game::place_player would misuse
     // map::shift if the resulting shift exceeded a single submap, leading to a
@@ -950,7 +959,7 @@ TEST_CASE("place_player_can_safely_move_multiple_submaps", "[!mayfail]") {
     CHECK(get_map().get_abs_sub() == player_reality_bubble_origin().xy());
 }
 
-TEST_CASE("json_flammable_terrain_counts_as_flammable", "[map][fire]") {
+TEST_CASE("json_flammable_terrain_counts_as_flammable", "[integration][map][fire]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -963,7 +972,7 @@ TEST_CASE("json_flammable_terrain_counts_as_flammable", "[map][fire]") {
 
 TEST_CASE(
     "removing_inherited_flammable_flag_clears_terrain_flammability",
-    "[map][fire][fluid_regression]") {
+    "[integration][map][fire][fluid_regression]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
 
@@ -981,7 +990,7 @@ TEST_CASE(
 
 TEST_CASE(
     "replacing_inherited_flammable_flag_updates_fire_classification",
-    "[map][fire][fluid_regression]") {
+    "[integration][map][fire][fluid_regression]") {
     const auto& terrain = ter_str_id("t_test_flammable_hard_replaced_with_ash").obj();
 
     REQUIRE_FALSE(terrain.has_flag("FLAMMABLE_HARD"));
@@ -994,7 +1003,7 @@ TEST_CASE(
 
 TEST_CASE(
     "explicit_terrain_flammability_survives_inheritance_and_flag_changes",
-    "[map][fire][fluid_regression]") {
+    "[integration][map][fire][fluid_regression]") {
     const auto& inherited_true = ter_str_id("t_test_flammable_true_child").obj();
     CHECK(inherited_true.is_flammable());
     CHECK(inherited_true.is_basic_flammable());
@@ -1024,7 +1033,7 @@ TEST_CASE(
 
 TEST_CASE(
     "gasoline_spilled_on_fire_fuels_the_same_tile",
-    "[map][field][fire][liquid][fluid_regression]") {
+    "[integration][map][field][fire][liquid][fluid_regression]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
 
@@ -1070,7 +1079,7 @@ TEST_CASE(
     CHECK(fire_after->get_field_age() != fire_age_before);
 }
 
-TEST_CASE("auto_stair_travel_finds_remembered_stairs", "[map][stair][autotravel]") {
+TEST_CASE("auto_stair_travel_finds_remembered_stairs", "[integration][map][stair][autotravel]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     ::get_avatar().clear_map_memory();
@@ -1089,7 +1098,7 @@ TEST_CASE("auto_stair_travel_finds_remembered_stairs", "[map][stair][autotravel]
     CHECK(*found_stairs == remembered_stairs);
 }
 
-TEST_CASE("auto_stair_travel_finds_unseen_loaded_stairs", "[map][stair][autotravel]") {
+TEST_CASE("auto_stair_travel_finds_unseen_loaded_stairs", "[integration][map][stair][autotravel]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     ::get_avatar().clear_map_memory();
@@ -1110,7 +1119,7 @@ TEST_CASE("auto_stair_travel_finds_unseen_loaded_stairs", "[map][stair][autotrav
     CHECK(*found_stairs == unseen_stairs);
 }
 
-TEST_CASE("auto_stair_travel_finds_ramp_transitions", "[map][stair][autotravel]") {
+TEST_CASE("auto_stair_travel_finds_ramp_transitions", "[integration][map][stair][autotravel]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
 
@@ -1128,7 +1137,8 @@ TEST_CASE("auto_stair_travel_finds_ramp_transitions", "[map][stair][autotravel]"
     CHECK(*found_stairs == ramp_down);
 }
 
-TEST_CASE("current_ramp_transition_finds_vertical_destination", "[map][stair][autotravel]") {
+TEST_CASE(
+    "current_ramp_transition_finds_vertical_destination", "[integration][map][stair][autotravel]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
 
@@ -1146,7 +1156,9 @@ TEST_CASE("current_ramp_transition_finds_vertical_destination", "[map][stair][au
     CHECK(*found_stairs == origin + tripoint_rel_ms::below());
 }
 
-TEST_CASE("auto_stair_travel_route_continues_with_vertical_move", "[map][stair][autotravel]") {
+TEST_CASE(
+    "auto_stair_travel_route_continues_with_vertical_move",
+    "[integration][map][stair][autotravel]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
 
@@ -1172,7 +1184,7 @@ TEST_CASE("auto_stair_travel_route_continues_with_vertical_move", "[map][stair][
     you.clear_destination();
 }
 
-TEST_CASE("mapbuffer_resident_lookup_uses_absolute_coordinates") {
+TEST_CASE("mapbuffer_resident_lookup_uses_absolute_coordinates", "[integration]") {
     clear_all_state();
 
     auto& buffer = MAPBUFFER;
@@ -1468,7 +1480,7 @@ TEST_CASE("mapbuffer_resident_lookup_uses_absolute_coordinates") {
     CHECK_FALSE(buffer.partial_con_remove(missing_tile, resident_only));
 }
 
-TEST_CASE("mapbuffer_simulated_lookup_uses_load_manager_membership") {
+TEST_CASE("mapbuffer_simulated_lookup_uses_load_manager_membership", "[integration]") {
     clear_all_state();
 
     static const dimension_id dim_id("mapbuffer_lookup_test_dim");
@@ -1494,7 +1506,7 @@ TEST_CASE("mapbuffer_simulated_lookup_uses_load_manager_membership") {
     CHECK(buffer.get_submap(sm_pos) == sm);
 }
 
-TEST_CASE("mapbuffer_load_or_generate_lookup_is_explicit") {
+TEST_CASE("mapbuffer_load_or_generate_lookup_is_explicit", "[integration]") {
     clear_all_state();
 
     auto& buffer = MAPBUFFER;
@@ -1519,7 +1531,7 @@ TEST_CASE("mapbuffer_load_or_generate_lookup_is_explicit") {
     CHECK(buffer.get_ter(project_to<coords::ms>(sm_pos), resident_only).has_value());
 }
 
-TEST_CASE("creature_mapbuffer_cache_tracks_dimension_registry_slots") {
+TEST_CASE("creature_mapbuffer_cache_tracks_dimension_registry_slots", "[integration]") {
     clear_all_state();
 
     static const dimension_id dim_id("creature_mapbuffer_cache_test_dim");
@@ -1542,7 +1554,7 @@ TEST_CASE("creature_mapbuffer_cache_tracks_dimension_registry_slots") {
     CHECK(&recreated == MAPBUFFER_REGISTRY.find(dim_id));
 }
 
-TEST_CASE("free_bubble_conversions_follow_avatar_position") {
+TEST_CASE("free_bubble_conversions_follow_avatar_position", "[integration]") {
     clear_states(state::avatar | state::creature);
 
     auto& you = get_avatar();
@@ -1586,7 +1598,7 @@ TEST_CASE("reality_bubble_origin_helpers_use_explicit_size", "[unit][map]") {
     CHECK(reality_bubble_center_from_origin(size_zero_origin, 0) == player_sm);
 }
 
-TEST_CASE("avatar_setpos_updates_map_from_absolute_position") {
+TEST_CASE("avatar_setpos_updates_map_from_absolute_position", "[integration]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -1604,7 +1616,7 @@ TEST_CASE("avatar_setpos_updates_map_from_absolute_position") {
     CHECK(g->update_map(you) == point_rel_sm::zero());
 }
 
-TEST_CASE("monster_tracker_uses_absolute_positions") {
+TEST_CASE("monster_tracker_uses_absolute_positions", "[integration]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -1637,7 +1649,7 @@ TEST_CASE("monster_tracker_uses_absolute_positions") {
     CHECK(::critter_at<monster>(player_shifted_monster_pos) == nullptr);
 }
 
-TEST_CASE("binding_dimensions_rebuilds_vehicle_caches", "[map][vehicle][dimension]") {
+TEST_CASE("binding_dimensions_rebuilds_vehicle_caches", "[integration][map][vehicle][dimension]") {
     clear_all_state();
     auto& here = get_map();
     const auto original_dim = here.get_bound_dimension();
@@ -1668,7 +1680,7 @@ TEST_CASE("binding_dimensions_rebuilds_vehicle_caches", "[map][vehicle][dimensio
     CHECK(here.get_cache_ref(0).vehicle_list.contains(veh));
 }
 
-TEST_CASE("placed_monsters_inherit_bound_dimension") {
+TEST_CASE("placed_monsters_inherit_bound_dimension", "[integration]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -1694,7 +1706,7 @@ static auto operator<<(std::ostream& os, const ter_id& tid) -> std::ostream& {
     return os;
 }
 
-TEST_CASE("tree_terrain_supports_climbing_destination_above") {
+TEST_CASE("tree_terrain_supports_climbing_destination_above", "[integration]") {
     clear_all_state();
     auto& here = get_map();
 
@@ -1711,7 +1723,7 @@ TEST_CASE("tree_terrain_supports_climbing_destination_above") {
 }
 
 /* Uncomment when omt pillar stair linkage from #9566 is enabled
-TEST_CASE( "omt_pillar_post_pass_links_generated_stairs" )
+TEST_CASE( "omt_pillar_post_pass_links_generated_stairs", "[integration]" )
 {
     clear_all_state();
     auto &here = get_map();
@@ -1744,7 +1756,7 @@ TEST_CASE( "omt_pillar_post_pass_links_generated_stairs" )
 }
 */
 
-TEST_CASE("bash_through_roof_can_destroy_multiple_times") {
+TEST_CASE("bash_through_roof_can_destroy_multiple_times", "[integration]") {
     clear_all_state();
     map& here = get_map();
 
@@ -1798,7 +1810,7 @@ TEST_CASE("bash_through_roof_can_destroy_multiple_times") {
     }
 }
 
-TEST_CASE("flammable_fields_can_be_ignited", "[map][field][fire]") {
+TEST_CASE("flammable_fields_can_be_ignited", "[integration][map][field][fire]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto& here = get_map();
@@ -1838,7 +1850,7 @@ TEST_CASE("flammable_fields_can_be_ignited", "[map][field][fire]") {
     CHECK(fire->get_field_age() == -10_minutes * intensity);
 }
 
-TEST_CASE("bubble_guard_frees_other_dimension_submap_at_bubble_position") {
+TEST_CASE("bubble_guard_frees_other_dimension_submap_at_bubble_position", "[integration]") {
     // Checks that unload_omt and save with delete free a submap from another dimension at a reality
     // bubble position. The reality bubble is in the primary dimension, so it holds no submap of
     // "unload_omt_test_dim". Freeing the "unload_omt_test_dim" submap at the bubble origin must
@@ -1866,7 +1878,7 @@ TEST_CASE("bubble_guard_frees_other_dimension_submap_at_bubble_position") {
 
 /// Exercises both changed and already-clean tiles across a submap and z-level boundary,
 /// including the derived state maintained by the terrain and furniture setters.
-TEST_CASE("clear_map_restores_tiles_and_derived_state", "[map][test_helpers]") {
+TEST_CASE("clear_map_restores_tiles_and_derived_state", "[integration][map][test_helpers]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     move_player_out_of_the_way();
@@ -1913,7 +1925,7 @@ TEST_CASE("clear_map_restores_tiles_and_derived_state", "[map][test_helpers]") {
     }
 }
 
-TEST_CASE("clear_map_moves_load_region_to_bubble", "[map]") {
+TEST_CASE("clear_map_moves_load_region_to_bubble", "[integration][map]") {
     // Checks that clear_map puts the load region back on the reality bubble after a test moves the
     // map with map::load. The region covers the bubble at origin O, then the map loads at
     // O + (mapsize, 0). After clear_map, the bubble center must be simulated, so later tests
@@ -1939,7 +1951,7 @@ TEST_CASE("clear_map_moves_load_region_to_bubble", "[map]") {
     CHECK(submap_loader.is_simulated(m.get_bound_dimension(), corner));
 }
 
-TEST_CASE("map_shift_load_region_covers_the_whole_map", "[map]") {
+TEST_CASE("map_shift_load_region_covers_the_whole_map", "[integration][map]") {
     // Checks that the load region covers the whole map after the avatar moves to another submap.
     clear_all_state();
     auto& m = get_map();

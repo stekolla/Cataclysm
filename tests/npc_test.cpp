@@ -42,7 +42,7 @@
 
 class Creature;
 
-TEST_CASE("hallucination_npcs_do_not_drop_inventory", "[npc][hallucination]") {
+TEST_CASE("hallucination_npcs_do_not_drop_inventory", "[integration][npc][hallucination]") {
     clear_all_state();
     auto& here = get_map();
 
@@ -60,7 +60,7 @@ TEST_CASE("hallucination_npcs_do_not_drop_inventory", "[npc][hallucination]") {
     CHECK_FALSE(get_avatar().has_item_with_id(itype_id("rock")));
 }
 
-TEST_CASE("hallucination_npcs_do_not_push_real_npcs", "[npc][hallucination]") {
+TEST_CASE("hallucination_npcs_do_not_push_real_npcs", "[integration][npc][hallucination]") {
     clear_all_state();
     build_test_map(ter_id("t_floor"));
 
@@ -79,7 +79,7 @@ TEST_CASE("hallucination_npcs_do_not_push_real_npcs", "[npc][hallucination]") {
     CHECK(bystander.bub_pos() == bystander_pos);
 }
 
-TEST_CASE("hallucination_npcs_do_not_board_real_vehicles", "[npc][hallucination]") {
+TEST_CASE("hallucination_npcs_do_not_board_real_vehicles", "[integration][npc][hallucination]") {
     clear_all_state();
     auto& here = get_map();
     build_test_map(ter_id("t_pavement"));
@@ -143,7 +143,7 @@ static auto get_list_of_npcs(const std::string& title) -> std::string {
     return npc_list.str();
 }
 
-TEST_CASE("on_load-sane-values", "[.]") {
+TEST_CASE("on_load-sane-values", "[integration][.]") {
     clear_all_state();
     SECTION("Awake for 10 minutes, gaining hunger/thirst/fatigue") {
         npc test_npc;
@@ -200,7 +200,7 @@ TEST_CASE("on_load-sane-values", "[.]") {
     }
 }
 
-TEST_CASE("on_load-similar-to-per-turn", "[.]") {
+TEST_CASE("on_load-similar-to-per-turn", "[integration][.]") {
     clear_all_state();
     SECTION("Awake for 10 minutes, gaining hunger/thirst/fatigue") {
         npc on_load_npc;
@@ -243,7 +243,7 @@ TEST_CASE("on_load-similar-to-per-turn", "[.]") {
     }
 }
 
-TEST_CASE("snippet-tag-test") {
+TEST_CASE("snippet-tag-test", "[integration]") {
     clear_all_state();
     // Actually used tags
     static const std::set<std::string> npc_talk_tags = {{
@@ -355,7 +355,7 @@ static void check_npc_movement(const tripoint_bub_ms& origin) {
     }
 }
 
-TEST_CASE("npc-movement") {
+TEST_CASE("npc-movement", "[integration]") {
     clear_all_state();
     const ter_id t_reinforced_glass("t_reinforced_glass");
     const ter_id t_floor("t_floor");
@@ -479,7 +479,7 @@ TEST_CASE("npc-movement") {
     }
 }
 
-TEST_CASE("control_npc_updates_positions_and_reality_bubble", "[npc][control]") {
+TEST_CASE("control_npc_updates_positions_and_reality_bubble", "[integration][npc][control]") {
     clear_all_state();
 
     avatar& you = get_avatar();
@@ -503,7 +503,7 @@ TEST_CASE("control_npc_updates_positions_and_reality_bubble", "[npc][control]") 
     CHECK(get_map().inbounds(you.bub_pos()));
 }
 
-TEST_CASE("npc_can_target_player") {
+TEST_CASE("npc_can_target_player", "[integration]") {
     clear_all_state();
     // Set to daytime for visibiliity
     calendar::turn = calendar::turn_zero + 12_hours;
@@ -528,7 +528,7 @@ TEST_CASE("npc_can_target_player") {
     CHECK(hostile.current_target() == static_cast<Creature*>(&player_character));
 }
 
-TEST_CASE("npc_move_through_vehicle_holes") {
+TEST_CASE("npc_move_through_vehicle_holes", "[integration]") {
     clear_all_state();
     map& here = get_map();
     g->place_player(tripoint_bub_ms(65, 55, 0));
@@ -556,7 +556,7 @@ TEST_CASE("npc_move_through_vehicle_holes") {
     CHECK(m2 == nullptr);
 }
 
-TEST_CASE("shows_no_attitude_change_for_npc_activity", "[npc][attitude]") {
+TEST_CASE("shows_no_attitude_change_for_npc_activity", "[integration][npc][attitude]") {
     const auto guy = npc();
     const auto change = [&](npc_attitude from, npc_attitude to, npc_attitude before_activity) {
         return visible_attitude_change(
@@ -583,7 +583,7 @@ TEST_CASE("shows_no_attitude_change_for_npc_activity", "[npc][attitude]") {
     }
 }
 
-TEST_CASE("calm_npc_reassesses_danger_every_5_turns_in_activity_skip", "[npc]") {
+TEST_CASE("calm_npc_reassesses_danger_every_5_turns_in_activity_skip", "[integration][npc]") {
     clear_all_state();
     build_test_map(ter_id("t_floor"));
     ::get_faction_manager().create_if_needed();
@@ -611,7 +611,8 @@ TEST_CASE("calm_npc_reassesses_danger_every_5_turns_in_activity_skip", "[npc]") 
 /// Checks that a calm NPC still reassesses danger in a 10-turn tick (TIME_ACTION_SCALE below 100%).
 /// The tick ends on turn 12 h + 13, which is not a multiple of 5, but it covers turns 12 h + 5 and
 /// 12 h + 10. So the NPC must see the zombie that appears next to it.
-TEST_CASE("calm_npc_reassesses_danger_in_a_multi_turn_tick_in_activity_skip", "[npc]") {
+TEST_CASE(
+    "calm_npc_reassesses_danger_in_a_multi_turn_tick_in_activity_skip", "[integration][npc]") {
     clear_all_state();
     build_test_map(ter_id("t_floor"));
     ::get_faction_manager().create_if_needed();

@@ -9,7 +9,7 @@
 
 #include <memory>
 
-TEST_CASE("avatar diving", "[diving][!mayfail]") {
+TEST_CASE("avatar diving", "[integration][diving][!mayfail]") {
     const ter_id t_water_dp("t_water_dp");
     const ter_id t_water_cube("t_water_cube");
     const ter_id t_lake_bed("t_lake_bed");

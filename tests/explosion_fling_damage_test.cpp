@@ -18,7 +18,7 @@ static const mtype_id mon_zombie("mon_zombie");
 
 TEST_CASE(
     "post_death_explosion_does_not_move_avatar_before_follower_takeover",
-    "[explosion][npc]["
+    "[integration][explosion][npc]["
     "avatar]") {
     clear_all_state();
     override_option opt("OLD_EXPLOSIONS", "false");
@@ -68,7 +68,7 @@ TEST_CASE(
     you.setID(character_id(), true);
 }
 
-TEST_CASE("explosion_flung_items_damage_creatures", "[explosion][damage]") {
+TEST_CASE("explosion_flung_items_damage_creatures", "[integration][explosion][damage]") {
     clear_all_state();
     override_option opt("OLD_EXPLOSIONS", "false");
     move_player_out_of_the_way();

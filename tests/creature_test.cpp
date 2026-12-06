@@ -146,7 +146,8 @@ void calculate_bodypart_distribution(
 }
 } // namespace
 
-TEST_CASE("Check distribution of attacks to body parts for same sized opponents.") {
+TEST_CASE(
+    "Check distribution of attacks to body parts for same sized opponents.", "[integration]") {
     rng_set_engine_seed(4242424242);
 
     calculate_bodypart_distribution(
@@ -157,7 +158,7 @@ TEST_CASE("Check distribution of attacks to body parts for same sized opponents.
         creature_size::small, creature_size::small, 100, expected_same.max);
 }
 
-TEST_CASE("Check distribution of attacks to body parts for smaller attacker.") {
+TEST_CASE("Check distribution of attacks to body parts for smaller attacker.", "[integration]") {
     rng_set_engine_seed(4242424242);
 
     calculate_bodypart_distribution(
@@ -168,7 +169,7 @@ TEST_CASE("Check distribution of attacks to body parts for smaller attacker.") {
         creature_size::small, creature_size::medium, 100, expected_smaller.max);
 }
 
-TEST_CASE("Check distribution of attacks to body parts for larger attacker.") {
+TEST_CASE("Check distribution of attacks to body parts for larger attacker.", "[integration]") {
     rng_set_engine_seed(4242424242);
 
     calculate_bodypart_distribution(

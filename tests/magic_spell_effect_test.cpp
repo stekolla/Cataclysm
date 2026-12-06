@@ -8,7 +8,7 @@
 
 #include <sstream>
 
-TEST_CASE("line_attack", "[magic]") {
+TEST_CASE("line_attack", "[integration][magic]") {
     clear_all_state();
     // manually construct a testable spell
     std::istringstream str(

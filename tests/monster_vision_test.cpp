@@ -17,7 +17,7 @@ static auto spawn_and_clear(const tripoint_bub_ms& pos, bool set_floor) -> monst
 
 static const time_point midday = calendar::turn_zero + 12_hours;
 
-TEST_CASE("monsters shouldn't see through floors", "[vision]") {
+TEST_CASE("monsters shouldn't see through floors", "[integration][vision]") {
     clear_all_state();
     calendar::turn = midday;
     monster& upper = spawn_and_clear({5, 5, 0}, true);
@@ -68,7 +68,7 @@ TEST_CASE("monsters shouldn't see through floors", "[vision]") {
     CHECK(distant.sees(sky));
 }
 
-TEST_CASE("monsters_dont_see_through_vehicle_holes", "[vision]") {
+TEST_CASE("monsters_dont_see_through_vehicle_holes", "[integration][vision]") {
     clear_all_state();
     calendar::turn = midday;
     move_player_out_of_the_way();

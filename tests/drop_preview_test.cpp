@@ -23,7 +23,8 @@ public:
 } // namespace
 
 TEST_CASE(
-    "category drop preview groups overflow under its container", "[inventory][ui][drop_token]") {
+    "category drop preview groups overflow under its container",
+    "[integration][inventory][ui][drop_token]") {
     clear_all_state();
     auto& owner = get_avatar();
     clear_character(owner, false);
@@ -55,7 +56,7 @@ TEST_CASE(
 
 TEST_CASE(
     "category drop preview groups linked items with each container",
-    "[inventory][ui][drop_token]") {
+    "[integration][inventory][ui][drop_token]") {
     clear_all_state();
     auto& owner = get_avatar();
     clear_character(owner, false);
@@ -88,7 +89,9 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("drop preview preserves automatic choices on confirmation", "[inventory][drop_token]") {
+TEST_CASE(
+    "drop preview preserves automatic choices on confirmation",
+    "[integration][inventory][drop_token]") {
     namespace ranges = std::ranges;
     clear_all_state();
     auto& owner = get_avatar();
@@ -123,7 +126,7 @@ TEST_CASE("drop preview preserves automatic choices on confirmation", "[inventor
     CHECK(make_drop_preview(owner, {}).items.empty());
 }
 
-TEST_CASE("drop preview keeps partial charge quantities", "[inventory][drop_token]") {
+TEST_CASE("drop preview keeps partial charge quantities", "[integration][inventory][drop_token]") {
     clear_all_state();
     auto& owner = get_avatar();
     REQUIRE_FALSE(owner.wear_item(item::spawn("test_backpack"), false));
@@ -146,7 +149,7 @@ TEST_CASE("drop preview keeps partial charge quantities", "[inventory][drop_toke
 
 TEST_CASE(
     "multidrop previews linked favorites and clears them when bag is unselected",
-    "[inventory][ui][drop_token]") {
+    "[integration][inventory][ui][drop_token]") {
     namespace ranges = std::ranges;
     clear_all_state();
     auto& owner = get_avatar();

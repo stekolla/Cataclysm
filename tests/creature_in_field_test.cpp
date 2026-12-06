@@ -17,7 +17,7 @@ const auto effect_downed = efftype_id("downed");
 
 } // namespace
 
-TEST_CASE("creature_in_field", "[monster],[field]") {
+TEST_CASE("creature_in_field", "[integration][monster],[field]") {
     clear_all_state();
     static const tripoint_bub_ms target_location{5, 5, 0};
     map& here = get_map();
@@ -43,7 +43,7 @@ TEST_CASE("creature_in_field", "[monster],[field]") {
     }
 }
 
-TEST_CASE("noslip clothing prevents field-based slipping", "[avatar],[field]") {
+TEST_CASE("noslip clothing prevents field-based slipping", "[integration][avatar],[field]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -80,7 +80,8 @@ TEST_CASE("noslip clothing prevents field-based slipping", "[avatar],[field]") {
     }
 }
 
-TEST_CASE("waiting in slippery fields does not knock characters down", "[avatar],[field]") {
+TEST_CASE(
+    "waiting in slippery fields does not knock characters down", "[integration][avatar],[field]") {
     clear_all_state();
     auto& here = get_map();
     auto& you = get_avatar();

@@ -27,7 +27,7 @@ TEST_CASE("mps_cmps_round_trip_converges_to_zero", "[unit][vehicle]") {
     }
 }
 
-TEST_CASE("vehicle_collision_with_wall_terminates", "[vehicle]") {
+TEST_CASE("vehicle_collision_with_wall_terminates", "[integration][vehicle]") {
     clear_all_state();
     auto& here = get_map();
     build_test_map(ter_id("t_pavement"));
@@ -64,7 +64,9 @@ TEST_CASE("vehicle_collision_with_wall_terminates", "[vehicle]") {
     CHECK(std::abs(veh_ptr->velocity) < 222);
 }
 
-TEST_CASE("hallucination_monsters_do_not_shove_vehicles", "[vehicle][monster][hallucination]") {
+TEST_CASE(
+    "hallucination_monsters_do_not_shove_vehicles",
+    "[integration][vehicle][monster][hallucination]") {
     clear_all_state();
     move_player_out_of_the_way();
     auto& here = get_map();
@@ -87,7 +89,7 @@ TEST_CASE("hallucination_monsters_do_not_shove_vehicles", "[vehicle][monster][ha
     CHECK(here.veh_at(veh_pos).has_value());
 }
 
-TEST_CASE("vehicle_collision_with_hallucination_terminates", "[vehicle]") {
+TEST_CASE("vehicle_collision_with_hallucination_terminates", "[integration][vehicle]") {
     clear_all_state();
     auto& here = get_map();
     build_test_map(ter_id("t_pavement"));

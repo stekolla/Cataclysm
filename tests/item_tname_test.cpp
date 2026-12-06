@@ -36,7 +36,7 @@ static const skill_id skill_survival("survival");
 // - used, lit, plugged in, active, sawn-off
 // - favorite *
 
-TEST_CASE("food with hidden effects", "[item][tname][hidden]") {
+TEST_CASE("food with hidden effects", "[integration][item][tname][hidden]") {
     clear_all_state();
     get_avatar().clear_mutations();
 
@@ -90,7 +90,7 @@ TEST_CASE("food with hidden effects", "[item][tname][hidden]") {
     }
 }
 
-TEST_CASE("wet item", "[item][tname][wet]") {
+TEST_CASE("wet item", "[integration][item][tname][wet]") {
     clear_all_state();
     item& rag = *item::spawn_temporary("rag");
     rag.set_flag(flag_WET);
@@ -99,7 +99,7 @@ TEST_CASE("wet item", "[item][tname][wet]") {
     CHECK(rag.tname() == "rag (wet)");
 }
 
-TEST_CASE("food in freezer", "[item][tname][freezer]") {
+TEST_CASE("food in freezer", "[integration][item][tname][freezer]") {
     clear_all_state();
 
     auto& here = get_map();
@@ -112,7 +112,7 @@ TEST_CASE("food in freezer", "[item][tname][freezer]") {
     CHECK(mushroom.tname() == "mushroom (fresh) (frozen)");
 }
 
-TEST_CASE("diamond item", "[item][tname][diamond]") {
+TEST_CASE("diamond item", "[integration][item][tname][diamond]") {
     clear_all_state();
     item& katana = *item::spawn_temporary("katana");
     katana.set_flag(flag_DIAMOND);
@@ -121,7 +121,7 @@ TEST_CASE("diamond item", "[item][tname][diamond]") {
     CHECK(katana.tname() == "diamond katana");
 }
 
-TEST_CASE("truncated item name", "[item][tname][truncate]") {
+TEST_CASE("truncated item name", "[integration][item][tname][truncate]") {
     clear_all_state();
     SECTION("plain item name can be truncated") {
         item& katana = *item::spawn_temporary("katana");
@@ -133,7 +133,7 @@ TEST_CASE("truncated item name", "[item][tname][truncate]") {
     // TODO: color-coded or otherwise embellished item name can be truncated
 }
 
-TEST_CASE("engine displacement volume", "[item][tname][engine]") {
+TEST_CASE("engine displacement volume", "[integration][item][tname][engine]") {
     clear_all_state();
     item& vtwin = *item::spawn_temporary("v2_combustion");
     item& v12diesel = *item::spawn_temporary("v12_diesel");
@@ -148,7 +148,7 @@ TEST_CASE("engine displacement volume", "[item][tname][engine]") {
     CHECK(turbine.tname() == "27.0L 1350 hp gas turbine engine");
 }
 
-TEST_CASE("wheel diameter", "[item][tname][wheel]") {
+TEST_CASE("wheel diameter", "[integration][item][tname][wheel]") {
     clear_all_state();
     item& wheel17 = *item::spawn_temporary("wheel");
     item& wheel24 = *item::spawn_temporary("wheel_wide");
@@ -173,7 +173,7 @@ TEST_CASE("wheel diameter", "[item][tname][wheel]") {
     }
 }
 
-TEST_CASE("item health or damage bar", "[item][tname][health][damage]") {
+TEST_CASE("item health or damage bar", "[integration][item][tname][health][damage]") {
     clear_all_state();
     GIVEN("some clothing") {
         item& shirt = *item::spawn_temporary("longshirt");
@@ -258,7 +258,7 @@ TEST_CASE("item health or damage bar", "[item][tname][health][damage]") {
     }
 }
 
-TEST_CASE("weapon fouling", "[item][tname][fouling][dirt]") {
+TEST_CASE("weapon fouling", "[integration][item][tname][fouling][dirt]") {
     clear_all_state();
     GIVEN("a gun with potential fouling") {
         item& gun = *item::spawn_temporary("hk_mp5");
@@ -319,7 +319,7 @@ TEST_CASE("weapon fouling", "[item][tname][fouling][dirt]") {
     }
 }
 
-TEST_CASE("shows paint color in spray can tname", "[item][tname][paint]") {
+TEST_CASE("shows paint color in spray can tname", "[integration][item][tname][paint]") {
     clear_all_state();
     item can("spray_can");
     const auto red = RGBColor(255, 0, 0, 255);

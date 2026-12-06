@@ -56,7 +56,7 @@ TEST_CASE("wstr_to_utf8", "[unit][catacharset][i18n]") {
     CHECK(wstr_to_utf8(src) == dest);
 }
 
-TEST_CASE("localized_compare", "[catacharset][i18n]") {
+TEST_CASE("localized_compare", "[integration][catacharset][i18n]") {
     if (!try_set_utf8_locale()) {
         // On platforms where we can't set the locale, ignore this test
         WARN("Skipped (unable to set locale)");

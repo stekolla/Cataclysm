@@ -111,7 +111,8 @@ auto make_active_bionic_scanner_benchmark_fixture(
 
 } // namespace
 
-TEST_CASE("bionic_scanner_on_ground_marks_corpses_with_cbms", "[iuse][bionic_scanner]") {
+TEST_CASE(
+    "bionic_scanner_on_ground_marks_corpses_with_cbms", "[integration][iuse][bionic_scanner]") {
     const auto restore_turn = restore_on_out_of_scope<time_point>(calendar::turn);
     clear_map();
     clear_avatar();
@@ -151,7 +152,7 @@ TEST_CASE("bionic_scanner_on_ground_marks_corpses_with_cbms", "[iuse][bionic_sca
 
 TEST_CASE(
     "bionic_scanner_inside_ground_container_marks_corpses_with_cbms",
-    "[iuse][bionic_"
+    "[integration][iuse][bionic_"
     "scanner]") {
     const auto restore_turn = restore_on_out_of_scope<time_point>(calendar::turn);
     clear_map();
@@ -193,7 +194,9 @@ TEST_CASE(
     CHECK(scanner_ptr->ammo_remaining() == charges_before - 1);
 }
 
-TEST_CASE("bionic_scanner_inside_container_marks_corpses_with_cbms", "[iuse][bionic_scanner]") {
+TEST_CASE(
+    "bionic_scanner_inside_container_marks_corpses_with_cbms",
+    "[integration][iuse][bionic_scanner]") {
     const auto restore_turn = restore_on_out_of_scope<time_point>(calendar::turn);
     clear_map();
     clear_avatar();
@@ -234,7 +237,9 @@ TEST_CASE("bionic_scanner_inside_container_marks_corpses_with_cbms", "[iuse][bio
     CHECK(scanner_ptr->ammo_remaining() == charges_before - 1);
 }
 
-TEST_CASE("bionic_scanner_consumes_charge_for_each_scanned_corpse", "[iuse][bionic_scanner]") {
+TEST_CASE(
+    "bionic_scanner_consumes_charge_for_each_scanned_corpse",
+    "[integration][iuse][bionic_scanner]") {
     const auto restore_turn = restore_on_out_of_scope<time_point>(calendar::turn);
     clear_map();
     clear_avatar();
@@ -274,7 +279,8 @@ TEST_CASE("bionic_scanner_consumes_charge_for_each_scanned_corpse", "[iuse][bion
     CHECK(scanner_ptr->ammo_remaining() == charges_before - static_cast<int>(corpse_ptrs.size()));
 }
 
-TEST_CASE("bionic_scanner_marks_new_corpse_after_activation", "[iuse][bionic_scanner]") {
+TEST_CASE(
+    "bionic_scanner_marks_new_corpse_after_activation", "[integration][iuse][bionic_scanner]") {
     const auto restore_turn = restore_on_out_of_scope<time_point>(calendar::turn);
     clear_map();
     clear_avatar();
@@ -315,7 +321,7 @@ TEST_CASE("bionic_scanner_marks_new_corpse_after_activation", "[iuse][bionic_sca
 
 TEST_CASE(
     "bionic_scanner_separates_detected_corpses_from_unscanned_stack",
-    "[iuse][bionic_"
+    "[integration][iuse][bionic_"
     "scanner]") {
     const auto restore_turn = restore_on_out_of_scope<time_point>(calendar::turn);
     clear_map();
@@ -362,7 +368,9 @@ TEST_CASE(
     CHECK_FALSE(unscanned_corpse->display_stacked_with(*detected_corpse));
 }
 
-TEST_CASE("bionic_scanner_updates_same_monster_corpse_pile_display", "[iuse][bionic_scanner]") {
+TEST_CASE(
+    "bionic_scanner_updates_same_monster_corpse_pile_display",
+    "[integration][iuse][bionic_scanner]") {
     const auto restore_turn = restore_on_out_of_scope<time_point>(calendar::turn);
     clear_map();
     clear_avatar();
@@ -412,7 +420,7 @@ TEST_CASE("bionic_scanner_updates_same_monster_corpse_pile_display", "[iuse][bio
 
 TEST_CASE(
     "bionic_scanner_separates_detected_corpse_piles_by_found_cbms",
-    "[iuse][bionic_"
+    "[integration][iuse][bionic_"
     "scanner]") {
     const auto restore_turn = restore_on_out_of_scope<time_point>(calendar::turn);
     clear_map();
@@ -471,7 +479,7 @@ TEST_CASE(
 
 TEST_CASE(
     "bionic_scanner_separates_detected_corpse_piles_by_duplicate_cbm_count",
-    "[iuse][bionic_"
+    "[integration][iuse][bionic_"
     "scanner]") {
     const auto restore_turn = restore_on_out_of_scope<time_point>(calendar::turn);
     clear_map();
@@ -517,7 +525,7 @@ TEST_CASE(
 
 TEST_CASE(
     "scanned corpse bionic stack comparison benchmark",
-    "[.][benchmark][item][bionic_"
+    "[integration][.][benchmark][item][bionic_"
     "scanner]") {
     auto left_corpse = item::make_corpse(mtype_id("mon_zombie_electric"), calendar::turn, "");
     auto right_corpse = item::make_corpse(mtype_id("mon_zombie_electric"), calendar::turn, "");
@@ -540,7 +548,7 @@ TEST_CASE(
 
 TEST_CASE(
     "active bionic scanner process_items benchmark near map items",
-    "[.][benchmark][item]["
+    "[integration][.][benchmark][item]["
     "bionic_scanner]") {
     const auto restore_turn = restore_on_out_of_scope<time_point>(calendar::turn);
     clear_map();
@@ -572,7 +580,9 @@ TEST_CASE(
     };
 }
 
-TEST_CASE("bionic_scanner_inside_worn_container_marks_corpse_stack", "[iuse][bionic_scanner]") {
+TEST_CASE(
+    "bionic_scanner_inside_worn_container_marks_corpse_stack",
+    "[integration][iuse][bionic_scanner]") {
     const auto restore_turn = restore_on_out_of_scope<time_point>(calendar::turn);
     clear_map();
     clear_avatar();
@@ -621,7 +631,7 @@ TEST_CASE("bionic_scanner_inside_worn_container_marks_corpse_stack", "[iuse][bio
     CHECK(scanner_ptr->ammo_remaining() == 90);
 }
 
-TEST_CASE("eyedrops", "[iuse][eyedrops]") {
+TEST_CASE("eyedrops", "[integration][iuse][eyedrops]") {
     avatar dummy;
     detached_ptr<item> det =
         item::spawn("eyedrops", calendar::start_of_cataclysm, item::default_charges_tag{});
@@ -658,7 +668,7 @@ TEST_CASE("eyedrops", "[iuse][eyedrops]") {
     }
 }
 
-TEST_CASE("antifungal", "[iuse][antifungal]") {
+TEST_CASE("antifungal", "[integration][iuse][antifungal]") {
     avatar dummy;
     detached_ptr<item> det =
         item::spawn("antifungal", calendar::start_of_cataclysm, item::default_charges_tag{});
@@ -702,7 +712,7 @@ TEST_CASE("antifungal", "[iuse][antifungal]") {
     }
 }
 
-TEST_CASE("antiparasitic", "[iuse][antiparasitic]") {
+TEST_CASE("antiparasitic", "[integration][iuse][antiparasitic]") {
     avatar dummy;
     detached_ptr<item> det =
         item::spawn("antiparasitic", calendar::start_of_cataclysm, item::default_charges_tag{});
@@ -760,7 +770,7 @@ TEST_CASE("antiparasitic", "[iuse][antiparasitic]") {
     }
 }
 
-TEST_CASE("anticonvulsant", "[iuse][anticonvulsant]") {
+TEST_CASE("anticonvulsant", "[integration][iuse][anticonvulsant]") {
     avatar dummy;
     detached_ptr<item> det =
         item::spawn("diazepam", calendar::start_of_cataclysm, item::default_charges_tag{});
@@ -793,7 +803,7 @@ TEST_CASE("anticonvulsant", "[iuse][anticonvulsant]") {
 }
 
 // test the `iuse::oxygen_bottle` function
-TEST_CASE("oxygen tank", "[iuse][oxygen_bottle]") {
+TEST_CASE("oxygen tank", "[integration][iuse][oxygen_bottle]") {
     avatar dummy;
     detached_ptr<item> det =
         item::spawn("oxygen_tank", calendar::start_of_cataclysm, item::default_charges_tag{});
@@ -885,7 +895,7 @@ TEST_CASE("oxygen tank", "[iuse][oxygen_bottle]") {
 }
 
 // test the `iuse::caff` and `iuse::atomic_caff` functions
-TEST_CASE("caffeine and atomic caffeine", "[iuse][caff][atomic_caff]") {
+TEST_CASE("caffeine and atomic caffeine", "[integration][iuse][caff][atomic_caff]") {
     avatar dummy;
 
     // Baseline fatigue level before caffeinating
@@ -932,7 +942,7 @@ TEST_CASE("caffeine and atomic caffeine", "[iuse][caff][atomic_caff]") {
     }
 }
 
-TEST_CASE("towel", "[iuse][towel]") {
+TEST_CASE("towel", "[integration][iuse][towel]") {
     avatar dummy;
     dummy.set_body();
     detached_ptr<item> det =
@@ -1062,7 +1072,7 @@ TEST_CASE("towel", "[iuse][towel]") {
     }
 }
 
-TEST_CASE("thorazine", "[iuse][thorazine]") {
+TEST_CASE("thorazine", "[integration][iuse][thorazine]") {
     avatar dummy;
     dummy.set_fatigue(0);
     detached_ptr<item> det =
@@ -1111,7 +1121,7 @@ TEST_CASE("thorazine", "[iuse][thorazine]") {
     }
 }
 
-TEST_CASE("prozac", "[iuse][prozac]") {
+TEST_CASE("prozac", "[integration][iuse][prozac]") {
     avatar dummy;
     detached_ptr<item> det =
         item::spawn("prozac", calendar::start_of_cataclysm, item::default_charges_tag{});
@@ -1135,7 +1145,7 @@ TEST_CASE("prozac", "[iuse][prozac]") {
     }
 }
 
-TEST_CASE("inhaler", "[iuse][inhaler]") {
+TEST_CASE("inhaler", "[integration][iuse][inhaler]") {
     avatar dummy;
     detached_ptr<item> det =
         item::spawn("inhaler", calendar::start_of_cataclysm, item::default_charges_tag{});
@@ -1174,7 +1184,7 @@ TEST_CASE("inhaler", "[iuse][inhaler]") {
     }
 }
 
-TEST_CASE("panacea", "[iuse][panacea]") {
+TEST_CASE("panacea", "[integration][iuse][panacea]") {
     avatar dummy;
     detached_ptr<item> det =
         item::spawn("panacea", calendar::start_of_cataclysm, item::default_charges_tag{});
@@ -1189,7 +1199,7 @@ TEST_CASE("panacea", "[iuse][panacea]") {
     }
 }
 
-TEST_CASE("xanax", "[iuse][xanax]") {
+TEST_CASE("xanax", "[integration][iuse][xanax]") {
     avatar dummy;
     detached_ptr<item> det =
         item::spawn("xanax", calendar::start_of_cataclysm, item::default_charges_tag{});

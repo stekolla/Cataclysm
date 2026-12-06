@@ -26,7 +26,7 @@
 
 namespace fs = std::filesystem;
 
-TEST_CASE("failed save load blocks saving over the broken save", "[save][load]") {
+TEST_CASE("failed save load blocks saving over the broken save", "[integration][save][load]") {
     clear_all_state();
     g->clear_failed_load_save_block();
     const auto cleanup = on_out_of_scope([]() {
@@ -137,7 +137,9 @@ TEST_CASE(
 ///
 /// The test unloads a submap that only the first, wasted reload would bring in: one bubble
 /// radius up and left of the map corner. After the load, that submap must still be unloaded.
-TEST_CASE("loading a save loads the map only around the saved player position", "[save][load]") {
+TEST_CASE(
+    "loading a save loads the map only around the saved player position",
+    "[integration][save][load]") {
     clear_all_state();
     // Move the player back so later tests do not find omt (100,100) in the reality bubble.
     const auto start_omt = project_to<coords::omt>(get_avatar().abs_pos());
@@ -161,7 +163,7 @@ TEST_CASE("loading a save loads the map only around the saved player position", 
     CHECK(MAPBUFFER.lookup_submap_in_memory(wasted_sm) == nullptr);
 }
 
-TEST_CASE("manual combat mode is serialized in save data", "[save]") {
+TEST_CASE("manual combat mode is serialized in save data", "[integration][save]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
 

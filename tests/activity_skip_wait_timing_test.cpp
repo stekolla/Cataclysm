@@ -114,7 +114,7 @@ auto profile_fire_phases() -> void {
 /// separately times field processing and map-cache work on a fixed ground-fire footprint.
 /// PROFILE_OPTS="NAME=value,..." overrides options.
 /// A scene where the avatar dies or the wait ends early fails and prints no result line.
-TEST_CASE("activity skip wait timing", "[.][benchmark][activity]") {
+TEST_CASE("activity skip wait timing", "[integration][.][benchmark][activity]") {
     const auto only_scene = env_or("PROFILE_WAIT_SCENE", "");
     const auto minutes = std::stoi(
         env_or("PROFILE_WAIT_MINUTES", only_scene == "fire" ? "1" : "60"));

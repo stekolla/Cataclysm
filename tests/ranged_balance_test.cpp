@@ -241,7 +241,9 @@ TEST_CASE("electrolaser_converts_weapon_damage_and_effects", "[data][ranged][ene
 
 /// Deliver the same converted shot to susceptible and electrically immune zombies; only the
 /// susceptible target should be stunned.
-TEST_CASE("electrolaser_stuns_only_when_electrical_damage_gets_through", "[ranged][energy]") {
+TEST_CASE(
+    "electrolaser_stuns_only_when_electrical_damage_gets_through",
+    "[integration][ranged][energy]") {
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     clear_all_state();
     rng_set_engine_seed(1);
@@ -270,7 +272,7 @@ TEST_CASE("electrolaser_stuns_only_when_electrical_damage_gets_through", "[range
 
 /// Resolve the loaded weapons' impact effects next to a bystander to verify plasma retains
 /// collateral blast damage while the precision laser does not.
-TEST_CASE("plasma_impact_damages_adjacent_targets", "[ranged][energy]") {
+TEST_CASE("plasma_impact_damages_adjacent_targets", "[integration][ranged][energy]") {
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     clear_all_state();
     rng_set_engine_seed(1);
@@ -312,7 +314,7 @@ TEST_CASE("gunmods_can_change_burst_length_and_ammo_requirements", "[data][range
 }
 
 /// Fire single and burst shots to check that firing consumes its advertised power and ammo.
-TEST_CASE("energy_weapons_consume_the_previewed_power_and_fuel", "[ranged][energy]") {
+TEST_CASE("energy_weapons_consume_the_previewed_power_and_fuel", "[integration][ranged][energy]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
@@ -371,7 +373,8 @@ auto hub_test_shot(const item& gun) -> projectile {
 /// Resolve a real Arc Rifle projectile against nearby creatures, including excluded targets
 /// and a longer hostile chain than the rifle can follow.
 TEST_CASE(
-    "hub_arc_is_bounded_and_only_jumps_to_clear_susceptible_hostiles", "[ranged][energy][hub_01]") {
+    "hub_arc_is_bounded_and_only_jumps_to_clear_susceptible_hostiles",
+    "[integration][ranged][energy][hub_01]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
@@ -426,7 +429,9 @@ TEST_CASE(
 
 /// Shoot at a tile with and without a creature in the line of fire. The impact blast must
 /// harm a friendly near the impact, not teleport to the aimed tile when the shot is intercepted.
-TEST_CASE("hub_concussive_pulse_blast_follows_projectile_impact", "[ranged][energy][hub_01]") {
+TEST_CASE(
+    "hub_concussive_pulse_blast_follows_projectile_impact",
+    "[integration][ranged][energy][hub_01]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
@@ -452,7 +457,8 @@ TEST_CASE("hub_concussive_pulse_blast_follows_projectile_impact", "[ranged][ener
 /// Hit a large melee target far beyond the CBM's reach. Terrain and other creatures must
 /// stop displacement while taking the ordinary collision path.
 TEST_CASE(
-    "hub_gravitic_projectile_pushes_large_targets_until_blocked", "[ranged][energy][hub_01]") {
+    "hub_gravitic_projectile_pushes_large_targets_until_blocked",
+    "[integration][ranged][energy][hub_01]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
@@ -481,7 +487,7 @@ TEST_CASE(
 
 /// Report repeatable accuracy and direct-hit logistics using loaded weapons and real armor.
 /// Run explicitly on each data revision; this measures balance rather than enforcing fixed numbers.
-TEST_CASE("energy_weapon_balance_benchmark", "[.][ranged][energy]") {
+TEST_CASE("energy_weapon_balance_benchmark", "[integration][.][ranged][energy]") {
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     clear_all_state();
     struct loadout {
@@ -614,7 +620,7 @@ TEST_CASE("energy_weapon_balance_benchmark", "[.][ranged][energy]") {
     clear_map();
 }
 
-TEST_CASE("unskilled_shooter_accuracy", "[ranged][balance][slow]") {
+TEST_CASE("unskilled_shooter_accuracy", "[integration][ranged][balance][slow]") {
     clear_all_state();
     standard_npc shooter("Shooter", shooter_pos, {}, 0, 8, 8, 8, 7);
     equip_shooter(
@@ -634,7 +640,7 @@ TEST_CASE("unskilled_shooter_accuracy", "[ranged][balance][slow]") {
     }
 }
 
-TEST_CASE("competent_shooter_accuracy", "[ranged] [balance]") {
+TEST_CASE("competent_shooter_accuracy", "[integration][ranged] [balance]") {
     clear_all_state();
     standard_npc shooter("Shooter", shooter_pos, {}, 5, 10, 10, 10, 10);
     equip_shooter(shooter, {"cloak_wool", "footrags_wool", "footrags_leather", "gloves_wraps_wool",
@@ -653,7 +659,7 @@ TEST_CASE("competent_shooter_accuracy", "[ranged] [balance]") {
     }
 }
 
-TEST_CASE("expert_shooter_accuracy", "[ranged] [balance]") {
+TEST_CASE("expert_shooter_accuracy", "[integration][ranged] [balance]") {
     clear_all_state();
     standard_npc shooter("Shooter", shooter_pos, {}, 10, 20, 20, 20, 20);
     equip_shooter(shooter, {});
@@ -731,7 +737,7 @@ static void range_test(const Threshold& test_threshold, bool write_data = false)
 
 // I added this to find inflection points where accuracy at a particular range crosses a threshold.
 // I don't see any assertions we can make about these thresholds offhand.
-TEST_CASE("synthetic_range_test", "[.]") {
+TEST_CASE("synthetic_range_test", "[integration][.]") {
     clear_all_state();
     SECTION("quickdraw thresholds") { range_test(Threshold(accuracy_grazing, 0.1)); }
     SECTION("max range thresholds") { range_test(Threshold(accuracy_goodhit, 0.1)); }

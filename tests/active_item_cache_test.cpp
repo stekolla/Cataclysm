@@ -11,7 +11,7 @@
 
 #include <utility>
 
-TEST_CASE("active_item_cache_ignores_expired_references", "[item]") {
+TEST_CASE("active_item_cache_ignores_expired_references", "[integration][item]") {
     auto cache = active_item_cache();
     {
         auto active = item::
@@ -23,7 +23,7 @@ TEST_CASE("active_item_cache_ignores_expired_references", "[item]") {
     CHECK(cache.empty());
 }
 
-TEST_CASE("active_item_cache_tracks_bionic_scannable_corpses", "[item]") {
+TEST_CASE("active_item_cache_tracks_bionic_scannable_corpses", "[integration][item]") {
     auto cache = active_item_cache();
     auto corpse = item::make_corpse(mtype_id("mon_zombie_soldier"), calendar::turn, "");
     REQUIRE(corpse->is_corpse());
@@ -38,7 +38,7 @@ TEST_CASE("active_item_cache_tracks_bionic_scannable_corpses", "[item]") {
     CHECK(cache.get_special(special_item_type::bionic_scannable_corpse).empty());
 }
 
-TEST_CASE("nonperishable_food_does_not_enter_active_item_cache", "[item]") {
+TEST_CASE("nonperishable_food_does_not_enter_active_item_cache", "[integration][item]") {
     clear_all_state();
     const auto loc = tripoint_bub_ms{60, 60, 0};
     get_map().i_clear(loc);
@@ -61,7 +61,7 @@ TEST_CASE("nonperishable_food_does_not_enter_active_item_cache", "[item]") {
     CHECK(get_map().get_submaps_with_active_items().contains(abs_loc));
 }
 
-TEST_CASE("pointer_item_removal_updates_active_item_cache", "[item]") {
+TEST_CASE("pointer_item_removal_updates_active_item_cache", "[integration][item]") {
     clear_all_state();
     const auto loc = tripoint_bub_ms{60, 60, 0};
     get_map().i_clear(loc);
@@ -82,7 +82,7 @@ TEST_CASE("pointer_item_removal_updates_active_item_cache", "[item]") {
     CHECK(get_map().check_submap_active_item_consistency().empty());
 }
 
-TEST_CASE("stack_iterator_item_removal_updates_active_item_cache", "[item]") {
+TEST_CASE("stack_iterator_item_removal_updates_active_item_cache", "[integration][item]") {
     clear_all_state();
     const auto loc = tripoint_bub_ms{60, 60, 0};
     get_map().i_clear(loc);
@@ -105,7 +105,7 @@ TEST_CASE("stack_iterator_item_removal_updates_active_item_cache", "[item]") {
     CHECK(get_map().check_submap_active_item_consistency().empty());
 }
 
-TEST_CASE("stack_clear_updates_active_item_cache", "[item]") {
+TEST_CASE("stack_clear_updates_active_item_cache", "[integration][item]") {
     clear_all_state();
     const auto loc = tripoint_bub_ms{60, 60, 0};
     get_map().i_clear(loc);
@@ -126,7 +126,7 @@ TEST_CASE("stack_clear_updates_active_item_cache", "[item]") {
     CHECK(get_map().check_submap_active_item_consistency().empty());
 }
 
-TEST_CASE("nested_processing_flag_changes_invalidate_container_cache", "[item]") {
+TEST_CASE("nested_processing_flag_changes_invalidate_container_cache", "[integration][item]") {
     clear_all_state();
 
     auto backpack = item::spawn("backpack");
@@ -148,7 +148,7 @@ TEST_CASE("nested_processing_flag_changes_invalidate_container_cache", "[item]")
     CHECK_FALSE(backpack->needs_processing());
 }
 
-TEST_CASE("nested_processing_food_flag_changes_invalidate_container_cache", "[item]") {
+TEST_CASE("nested_processing_food_flag_changes_invalidate_container_cache", "[integration][item]") {
     clear_all_state();
 
     auto backpack = item::spawn("backpack");
@@ -172,7 +172,7 @@ TEST_CASE("nested_processing_food_flag_changes_invalidate_container_cache", "[it
     CHECK(backpack->needs_processing());
 }
 
-TEST_CASE("active_item_cache_moves_items_when_processing_speed_changes", "[item]") {
+TEST_CASE("active_item_cache_moves_items_when_processing_speed_changes", "[integration][item]") {
     clear_all_state();
 
     auto backpack = item::spawn("backpack");
@@ -195,7 +195,7 @@ TEST_CASE("active_item_cache_moves_items_when_processing_speed_changes", "[item]
     CHECK(cache.count().total == 1);
 }
 
-TEST_CASE("content_removal_helpers_invalidate_processing_cache", "[item]") {
+TEST_CASE("content_removal_helpers_invalidate_processing_cache", "[integration][item]") {
     clear_all_state();
     const auto loc = tripoint_bub_ms{60, 60, 0};
     get_map().i_clear(loc);
@@ -257,7 +257,7 @@ TEST_CASE("content_removal_helpers_invalidate_processing_cache", "[item]") {
     }
 }
 
-TEST_CASE("active_item_cache_slow_items_accrue_elapsed_time", "[item]") {
+TEST_CASE("active_item_cache_slow_items_accrue_elapsed_time", "[integration][item]") {
     clear_all_state();
     calendar::turn = calendar::start_of_cataclysm;
 
@@ -279,7 +279,7 @@ TEST_CASE("active_item_cache_slow_items_accrue_elapsed_time", "[item]") {
     CHECK(items_to_process.empty());
 }
 
-TEST_CASE("place_active_item_at_various_coordinates", "[item]") {
+TEST_CASE("place_active_item_at_various_coordinates", "[integration][item]") {
     clear_all_state();
     for (auto z = -OVERMAP_DEPTH; z <= OVERMAP_HEIGHT; ++z) {
         for (auto x = 0; x < g_mapsize_x; ++x) {

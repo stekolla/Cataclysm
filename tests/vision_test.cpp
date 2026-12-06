@@ -327,7 +327,7 @@ static const time_point midday = calendar::turn_zero + 12_hours;
 // '#' - wall
 // '=' - window frame
 
-TEST_CASE("vision_daylight", "[shadowcasting][vision]") {
+TEST_CASE("vision_daylight", "[integration][shadowcasting][vision]") {
     clear_all_state();
     vision_test_case t{
         {
@@ -346,7 +346,7 @@ TEST_CASE("vision_daylight", "[shadowcasting][vision]") {
     t.test();
 }
 
-TEST_CASE("vision_day_indoors", "[shadowcasting][vision]") {
+TEST_CASE("vision_day_indoors", "[integration][shadowcasting][vision]") {
     clear_all_state();
     vision_test_case t{
         {
@@ -365,7 +365,7 @@ TEST_CASE("vision_day_indoors", "[shadowcasting][vision]") {
     t.test();
 }
 
-TEST_CASE("vision_light_shining_in", "[shadowcasting][vision]") {
+TEST_CASE("vision_light_shining_in", "[integration][shadowcasting][vision]") {
     clear_all_state();
     vision_test_case t{
         {
@@ -389,7 +389,7 @@ TEST_CASE("vision_light_shining_in", "[shadowcasting][vision]") {
     t.test_all();
 }
 
-TEST_CASE("vision_no_lights", "[shadowcasting][vision]") {
+TEST_CASE("vision_no_lights", "[integration][shadowcasting][vision]") {
     clear_all_state();
     vision_test_case t{
         {
@@ -406,7 +406,7 @@ TEST_CASE("vision_no_lights", "[shadowcasting][vision]") {
     t.test_all();
 }
 
-TEST_CASE("vision_utility_light", "[shadowcasting][vision]") {
+TEST_CASE("vision_utility_light", "[integration][shadowcasting][vision]") {
     clear_all_state();
     vision_test_case t{
         {
@@ -425,7 +425,7 @@ TEST_CASE("vision_utility_light", "[shadowcasting][vision]") {
     t.test_all();
 }
 
-TEST_CASE("vision_wall_obstructs_light", "[shadowcasting][vision]") {
+TEST_CASE("vision_wall_obstructs_light", "[integration][shadowcasting][vision]") {
     clear_all_state();
     vision_test_case t{
         {
@@ -444,7 +444,7 @@ TEST_CASE("vision_wall_obstructs_light", "[shadowcasting][vision]") {
     t.test_all();
 }
 
-TEST_CASE("vision_wall_can_be_lit_by_player", "[shadowcasting][vision]") {
+TEST_CASE("vision_wall_can_be_lit_by_player", "[integration][shadowcasting][vision]") {
     clear_all_state();
     vision_test_case t{
         {
@@ -467,7 +467,7 @@ TEST_CASE("vision_wall_can_be_lit_by_player", "[shadowcasting][vision]") {
     t.test_all();
 }
 
-TEST_CASE("vision_crouching_blocks_vision_but_not_light", "[shadowcasting][vision]") {
+TEST_CASE("vision_crouching_blocks_vision_but_not_light", "[integration][shadowcasting][vision]") {
     clear_all_state();
     vision_test_case t{
         {
@@ -488,7 +488,7 @@ TEST_CASE("vision_crouching_blocks_vision_but_not_light", "[shadowcasting][visio
     t.test_all();
 }
 
-TEST_CASE("vision_see_wall_in_moonlight", "[shadowcasting][vision][.]") {
+TEST_CASE("vision_see_wall_in_moonlight", "[integration][shadowcasting][vision][.]") {
     clear_all_state();
     const time_point full_moon = calendar::turn_zero + calendar::season_length() / 6;
     // Verify that I've picked the full_moon time correctly.
@@ -516,7 +516,7 @@ TEST_CASE("vision_see_wall_in_moonlight", "[shadowcasting][vision][.]") {
     t.test_all();
 }
 
-TEST_CASE("nv_range_math_correct", "[vision]") {
+TEST_CASE("nv_range_math_correct", "[integration][vision]") {
     clear_all_state();
     for (int i = 0; i < 80; i++) {
         float threshold = vision::threshold_for_nv_range(i);
@@ -527,7 +527,7 @@ TEST_CASE("nv_range_math_correct", "[vision]") {
     }
 }
 
-TEST_CASE("vision_single_tile_skylight", "[shadowcasting][vision]") {
+TEST_CASE("vision_single_tile_skylight", "[integration][shadowcasting][vision]") {
     clear_all_state();
     /**
      * Diffused sunlight through the single-tile roof opening should be symmetrical.
@@ -566,7 +566,7 @@ TEST_CASE("vision_single_tile_skylight", "[shadowcasting][vision]") {
 }
 
 /// A light-override field blocks skylight diffusion along a roofed corridor.
-TEST_CASE("daylight_diffusion_respects_light_override", "[shadowcasting][vision]") {
+TEST_CASE("daylight_diffusion_respects_light_override", "[integration][shadowcasting][vision]") {
     clear_all_state();
     const auto reset_light = on_out_of_scope([] { reset_light_level_for_test(); });
     const auto restore_time = restore_on_out_of_scope<time_point>(calendar::turn);
@@ -601,7 +601,8 @@ TEST_CASE("daylight_diffusion_respects_light_override", "[shadowcasting][vision]
     CHECK(open_light > blocked_light);
 }
 
-TEST_CASE("vision_player_opaque_neighbors_still_visible_night", "[shadowcasting][vision]") {
+TEST_CASE(
+    "vision_player_opaque_neighbors_still_visible_night", "[integration][shadowcasting][vision]") {
     clear_all_state();
     /**
      *  Even when stating inside the opaque wall and surrounded by opaque walls,
@@ -630,7 +631,9 @@ TEST_CASE("vision_player_opaque_neighbors_still_visible_night", "[shadowcasting]
 }
 
 /// A concealed avatar can approach an adjacent zombie, but a missed attack exposes them.
-TEST_CASE("stealth_conceals_at_melee_range_and_contact_reveals", "[vision][melee][stealth]") {
+TEST_CASE(
+    "stealth_conceals_at_melee_range_and_contact_reveals",
+    "[integration][vision][melee][stealth]") {
     clear_all_state();
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     const auto restore_time = restore_on_out_of_scope<time_point>(calendar::turn);
@@ -688,7 +691,7 @@ TEST_CASE("stealth_conceals_at_melee_range_and_contact_reveals", "[vision][melee
 }
 
 /// Ninjutsu leaves walking audible but ordinary movement can become silent with soft footwear.
-TEST_CASE("stealth_footstep_modifiers_stack", "[vision][sound][stealth]") {
+TEST_CASE("stealth_footstep_modifiers_stack", "[integration][vision][sound][stealth]") {
     clear_all_state();
     auto& you = get_player_character();
     const auto cleanup = on_out_of_scope([&] {
@@ -710,7 +713,9 @@ TEST_CASE("stealth_footstep_modifiers_stack", "[vision][sound][stealth]") {
 }
 
 /// A trained katana user can kill an unaware zombie without producing a melee sound.
-TEST_CASE("stealth_ninjutsu_katana_opening_is_lethal_and_quiet", "[vision][melee][stealth]") {
+TEST_CASE(
+    "stealth_ninjutsu_katana_opening_is_lethal_and_quiet",
+    "[integration][vision][melee][stealth]") {
     clear_all_state();
     auto& you = get_player_character();
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
@@ -795,12 +800,16 @@ auto check_vehicle_vision(const bool from_inside) -> void {
 } // namespace
 
 /// Check that a survivor inside a rotated vehicle can see outside through its windshield.
-TEST_CASE("vision_see_out_of_vehicle", "[shadowcasting][vision]") { check_vehicle_vision(true); }
+TEST_CASE("vision_see_out_of_vehicle", "[integration][shadowcasting][vision]") {
+    check_vehicle_vision(true);
+}
 
 /// Check that a survivor outside a rotated vehicle can see its cabin through the windshield.
-TEST_CASE("vision_see_into_vehicle", "[shadowcasting][vision]") { check_vehicle_vision(false); }
+TEST_CASE("vision_see_into_vehicle", "[integration][shadowcasting][vision]") {
+    check_vehicle_vision(false);
+}
 
-TEST_CASE("lighting_circular_distances", "[shadowcasting][vision]") {
+TEST_CASE("lighting_circular_distances", "[integration][shadowcasting][vision]") {
     clear_all_state();
     const auto restore_trigdist = restore_on_out_of_scope<bool>(trigdist);
 

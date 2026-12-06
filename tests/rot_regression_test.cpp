@@ -21,7 +21,8 @@
 #include <vector>
 
 TEST_CASE(
-    "Decayed zombie corpses leave no zombie pheromone", "[rot][open_issue][corpse][issue_5296]") {
+    "Decayed zombie corpses leave no zombie pheromone",
+    "[integration][rot][open_issue][corpse][issue_5296]") {
     const auto state = rot_test_state(1_hours);
     calendar::turn = calendar::start_of_cataclysm + 91_days;
     auto&& monsters = MonsterGenerator::generator().get_all_mtypes();
@@ -60,7 +61,7 @@ TEST_CASE(
 
 TEST_CASE(
     "Perishable items placed by mapgen are fresh when the map is generated",
-    "[rot][open_issue][mapgen][issue_9834]") {
+    "[integration][rot][open_issue][mapgen][issue_9834]") {
     const auto state = rot_test_state(1_hours);
     calendar::turn = calendar::start_of_cataclysm + 91_days;
     const auto global_spawn_rate = override_option("ITEM_SPAWNRATE", "1.0");
@@ -94,7 +95,7 @@ TEST_CASE(
 
 TEST_CASE(
     "Eating from a container reports no location error and leaves the container usable",
-    "[rot][open_issue][container][issue_10683]") {
+    "[integration][rot][open_issue][container][issue_10683]") {
     const auto state = rot_test_state(1_hours);
     const auto container_food = GENERATE("can_beans", "can_peach", "jar_pickle_glass");
     CAPTURE(container_food);
@@ -109,7 +110,7 @@ TEST_CASE(
 
 TEST_CASE(
     "Using up part of a sealed container's food unseals it",
-    "[rot][open_issue][container][issue_3588]") {
+    "[integration][rot][open_issue][container][issue_3588]") {
     const auto state = rot_test_state(1_hours);
     const auto sealed = GENERATE("jar_glass_sealed", "can_medium");
     CAPTURE(sealed);

@@ -183,7 +183,7 @@ TEST_CASE("string_ids_comparison", "[unit][generic_factory][string_id]") {
 }
 
 // Benchmarks are skipped by default by using [.] tag
-TEST_CASE("generic_factory_lookup_benchmark", "[.][generic_factory][benchmark]") {
+TEST_CASE("generic_factory_lookup_benchmark", "[integration][.][generic_factory][benchmark]") {
     test_obj_id id_200("id_200");
 
     generic_factory<test_obj> test_factory("test_factory");
@@ -197,7 +197,8 @@ TEST_CASE("generic_factory_lookup_benchmark", "[.][generic_factory][benchmark]")
     BENCHMARK("single lookup") { return test_factory.obj(id_200).value; };
 }
 
-TEST_CASE("string_id_compare_benchmark", "[.][generic_factory][string_id][benchmark]") {
+TEST_CASE(
+    "string_id_compare_benchmark", "[integration][.][generic_factory][string_id][benchmark]") {
     std::string prefix;
     SECTION("short id") {}
     SECTION("long id") { prefix = "log_common_prefix_"; }
@@ -259,7 +260,9 @@ template <> struct string_id_params<dyn_test_obj> {
 };
 
 // compares the lookup performance of different flag container implementations
-TEST_CASE("string_and_int_ids_benchmark", "[.][generic_factory][int_id][string_id][benchmark]") {
+TEST_CASE(
+    "string_and_int_ids_benchmark",
+    "[integration][.][generic_factory][int_id][string_id][benchmark]") {
     stat_test_obj_factory.reset();
     for (int i = 0; i < 1000; i++) {
         stat_test_obj_factory.insert(

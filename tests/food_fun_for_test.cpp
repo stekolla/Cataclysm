@@ -19,7 +19,7 @@ static const trait_id trait_THRESH_LUPINE("THRESH_LUPINE");
 
 // Test cases for `Character::fun_for` defined in `src/consumption.cpp`
 
-TEST_CASE("fun for non-food", "[fun_for][nonfood]") {
+TEST_CASE("fun for non-food", "[integration][fun_for][nonfood]") {
     avatar dummy;
     std::pair<int, int> actual_fun;
 
@@ -33,7 +33,7 @@ TEST_CASE("fun for non-food", "[fun_for][nonfood]") {
     }
 }
 
-TEST_CASE("fun for rotten food", "[fun_for][food][rotten]") {
+TEST_CASE("fun for rotten food", "[integration][fun_for][food][rotten]") {
     avatar dummy;
     std::pair<int, int> actual_fun;
 
@@ -75,7 +75,7 @@ TEST_CASE("fun for rotten food", "[fun_for][food][rotten]") {
     }
 }
 
-TEST_CASE("fun for cat food", "[fun_for][food][cat][feline]") {
+TEST_CASE("fun for cat food", "[integration][fun_for][food][cat][feline]") {
     avatar dummy;
     std::pair<int, int> actual_fun;
 
@@ -115,7 +115,7 @@ TEST_CASE("fun for cat food", "[fun_for][food][cat][feline]") {
     }
 }
 
-TEST_CASE("fun for dog food", "[fun_for][food][dog][lupine]") {
+TEST_CASE("fun for dog food", "[integration][fun_for][food][dog][lupine]") {
     avatar dummy;
     std::pair<int, int> actual_fun;
 
@@ -156,7 +156,7 @@ TEST_CASE("fun for dog food", "[fun_for][food][dog][lupine]") {
     }
 }
 
-TEST_CASE("fun for gourmand", "[fun_for][food][gourmand]") {
+TEST_CASE("fun for gourmand", "[integration][fun_for][food][gourmand]") {
     avatar dummy;
     std::pair<int, int> actual_fun;
 
@@ -213,7 +213,7 @@ TEST_CASE("fun for gourmand", "[fun_for][food][gourmand]") {
     }
 }
 
-TEST_CASE("fun for food eaten too often", "[fun_for][food][monotony]") {
+TEST_CASE("fun for food eaten too often", "[integration][fun_for][food][monotony]") {
     avatar dummy;
     std::pair<int, int> actual_fun;
 
@@ -257,7 +257,7 @@ TEST_CASE("fun for food eaten too often", "[fun_for][food][monotony]") {
     }
 }
 
-TEST_CASE("fun for bionic bio taste blocker", "[fun_for][food][bionic]") {
+TEST_CASE("fun for bionic bio taste blocker", "[integration][fun_for][food][bionic]") {
     avatar dummy;
 
     GIVEN("food that tastes bad") {
@@ -298,7 +298,7 @@ TEST_CASE("fun for bionic bio taste blocker", "[fun_for][food][bionic]") {
     }
 }
 
-TEST_CASE("fun for food with item-specific fun override", "[fun_for][food]") {
+TEST_CASE("fun for food with item-specific fun override", "[integration][fun_for][food]") {
     auto dummy = avatar{};
 
     GIVEN("food with positive fun override") {

@@ -20,7 +20,8 @@
 
 /// Exercise shared turn-in choices, including authored wording and deferral with a required item.
 TEST_CASE(
-    "mission_turn_in_requires_objective_and_uses_only_explicit_rewards", "[npc_talk][mission]") {
+    "mission_turn_in_requires_objective_and_uses_only_explicit_rewards",
+    "[integration][npc_talk][mission]") {
     const auto suffix = GENERATE("KILL", "ASSASSINATE", "TRAVEL", "ITEM");
     const auto fail_mission = GENERATE(false, true);
     CAPTURE(suffix, fail_mission);

@@ -21,7 +21,7 @@
 // limited the cache to the single top tile, so the ladder could only be climbed down and
 // was invisible from below.
 
-TEST_CASE("rope_ladder_spans_full_column_in_rope_cache", "[vehicle][ladder][zlevel]") {
+TEST_CASE("rope_ladder_spans_full_column_in_rope_cache", "[integration][vehicle][ladder][zlevel]") {
     clear_all_state();
     auto& here = get_map();
     build_test_map(ter_id("t_pavement"));
@@ -62,7 +62,7 @@ TEST_CASE("rope_ladder_spans_full_column_in_rope_cache", "[vehicle][ladder][zlev
     }
 }
 
-TEST_CASE("shows_hanging_rope_only_through_open_air", "[vehicle][ladder][zlevel]") {
+TEST_CASE("shows_hanging_rope_only_through_open_air", "[integration][vehicle][ladder][zlevel]") {
     clear_all_state();
     auto& here = get_map();
     build_test_map(ter_id("t_pavement"));

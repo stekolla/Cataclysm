@@ -18,7 +18,7 @@ public:
     }
 };
 
-TEST_CASE("name_generation", "[name]") {
+TEST_CASE("name_generation", "[integration][name]") {
     GIVEN("Names loaded from tests/data/name.json") {
         Name::clear();
         Name::load_from_file("tests/data/name.json");

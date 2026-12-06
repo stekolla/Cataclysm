@@ -36,7 +36,7 @@ template <typename T> static auto count_items(const T& src, const itype_id& id) 
     return n;
 }
 
-TEST_CASE("visitable_remove", "[visitable]") {
+TEST_CASE("visitable_remove", "[integration][visitable]") {
     clear_all_state();
     const itype_id liquid_id("water");
     const itype_id container_id("bottle_plastic");
@@ -570,7 +570,7 @@ TEST_CASE("visitable_remove", "[visitable]") {
     }
 }
 
-TEST_CASE("inventory_remove_invalidates_binning_cache", "[visitable][inventory]") {
+TEST_CASE("inventory_remove_invalidates_binning_cache", "[integration][visitable][inventory]") {
     clear_all_state();
     inventory inv;
     std::vector<item*> items = {item::spawn_temporary("bone")};

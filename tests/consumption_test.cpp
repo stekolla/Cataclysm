@@ -15,7 +15,7 @@ static const trait_id trait_EATDEAD("EATDEAD");
 
 // Doesn't test the chance to get "real" poisoned; that depends on deterministically
 // manipulating RNG and I don't want to figure that out yet.
-TEST_CASE("consume_poison", "[consumption]") {
+TEST_CASE("consume_poison", "[integration][consumption]") {
     item test_poison{};
     avatar test_consumer{};
 

@@ -43,7 +43,7 @@
 // Functions:
 // spell::name
 //
-TEST_CASE("spell name", "[magic][spell][name]") {
+TEST_CASE("spell name", "[integration][magic][spell][name]") {
     clear_all_state();
     // Test spells from tests/data/TEST_DATA/magic.json
     spell_id pew_id("test_spell_pew");
@@ -74,7 +74,7 @@ TEST_CASE("spell name", "[magic][spell][name]") {
 // spell::set_level
 // spell::exp_to_next_level
 
-TEST_CASE("spell level", "[magic][spell][level]") {
+TEST_CASE("spell level", "[integration][magic][spell][level]") {
     clear_all_state();
     spell_id pew_id("test_spell_pew");
 
@@ -105,7 +105,8 @@ TEST_CASE("spell level", "[magic][spell][level]") {
 }
 
 TEST_CASE(
-    "avatar sees own tile even with dirty visibility cache", "[magic][spell][target][vision]") {
+    "avatar sees own tile even with dirty visibility cache",
+    "[integration][magic][spell][target][vision]") {
     clear_all_state();
     clear_avatar();
 
@@ -119,7 +120,7 @@ TEST_CASE(
 
 TEST_CASE(
     "hostile targeted spells accept targets selected by spell targeting",
-    "[magic][spell][target][vision]") {
+    "[integration][magic][spell][target][vision]") {
     const auto restore_turn = restore_on_out_of_scope<time_point>(calendar::turn);
     const auto cleanup_test_state = on_out_of_scope([]() { clear_all_state(); });
 
@@ -154,7 +155,7 @@ TEST_CASE(
     CHECK(spell_target_can_be_resolved(hostile_spell, you, target_pos));
 }
 
-TEST_CASE("known magic remembers the last cast spell", "[magic][spell][save]") {
+TEST_CASE("known magic remembers the last cast spell", "[integration][magic][spell][save]") {
     clear_all_state();
     clear_avatar();
 
@@ -191,7 +192,7 @@ static auto spell_xp_to_next_level(const spell_id sp_id, const int from_level) -
     return test_spell.exp_to_next_level();
 }
 
-TEST_CASE("experience to gain spell levels", "[magic][spell][level][xp]") {
+TEST_CASE("experience to gain spell levels", "[integration][magic][spell][level][xp]") {
     clear_all_state();
     spell_id pew_id("test_spell_pew");
     spell_id lava_id("test_spell_lava");
@@ -317,7 +318,7 @@ static auto spell_damage_character(
     return test_spell.get_damage_instance(guy).total_damage();
 }
 
-TEST_CASE("spell damage", "[magic][spell][damage]") {
+TEST_CASE("spell damage", "[integration][magic][spell][damage]") {
     clear_all_state();
     spell_id pew_id("test_spell_pew");
     spell_id pew_melee_id("test_spell_pew_melee");
@@ -389,7 +390,7 @@ static auto spell_duration_string(const spell_id sp_id, const int spell_level) -
     return test_spell.duration_string();
 }
 
-TEST_CASE("spell duration", "[magic][spell][duration]") {
+TEST_CASE("spell duration", "[integration][magic][spell][duration]") {
     clear_all_state();
     spell_id lava_id("test_spell_lava");
     const spell_type& lava_type = lava_id.obj();
@@ -454,7 +455,7 @@ static auto spell_range(const spell_id sp_id, const int spell_level) -> int {
     return test_spell.range();
 }
 
-TEST_CASE("spell range", "[magic][spell][range]") {
+TEST_CASE("spell range", "[integration][magic][spell][range]") {
     clear_all_state();
     spell_id pew_id("test_spell_pew");
     const spell_type& pew_type = pew_id.obj();
@@ -507,7 +508,7 @@ static auto spell_aoe(const spell_id sp_id, const int spell_level) -> int {
     return test_spell.aoe();
 }
 
-TEST_CASE("spell area of effect", "[magic][spell][aoe]") {
+TEST_CASE("spell area of effect", "[integration][magic][spell][aoe]") {
     clear_all_state();
     spell_id lava_id("test_spell_lava");
     const spell_type& lava_type = lava_id.obj();
@@ -558,7 +559,7 @@ TEST_CASE("spell area of effect", "[magic][spell][aoe]") {
 // spell_effect::cone_attack
 
 // spell_effect::target_attack
-TEST_CASE("spell effect - target_attack", "[magic][spell][effect][target_attack]") {
+TEST_CASE("spell effect - target_attack", "[integration][magic][spell][effect][target_attack]") {
     clear_all_state();
     // Locations for avatar and monster
     const tripoint_bub_ms dummy_loc = {60, 60, 0};
@@ -610,7 +611,7 @@ TEST_CASE("spell effect - target_attack", "[magic][spell][effect][target_attack]
 }
 
 // spell_effect::spawn_summoned_monster
-TEST_CASE("spell effect - summon", "[magic][spell][effect][summon]") {
+TEST_CASE("spell effect - summon", "[integration][magic][spell][effect][summon]") {
     clear_all_state();
     // Avatar/spellcaster and summoned mummy locations
     const tripoint_bub_ms dummy_loc = {60, 60, 0};
@@ -636,7 +637,7 @@ TEST_CASE("spell effect - summon", "[magic][spell][effect][summon]") {
 }
 
 // spell_effect::recover_energy
-TEST_CASE("spell effect - recover_energy", "[magic][spell][effect][recover_energy]") {
+TEST_CASE("spell effect - recover_energy", "[integration][magic][spell][effect][recover_energy]") {
     clear_all_state();
     // Takes recovery amount from sp.damage
     // Takes energy source from sp.effect_data

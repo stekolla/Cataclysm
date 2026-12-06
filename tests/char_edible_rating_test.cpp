@@ -55,7 +55,7 @@ static auto prepare_avatar() -> avatar {
     return dummy;
 }
 
-TEST_CASE("cannot eat non-comestible", "[can_eat][will_eat][edible_rating][nonfood]") {
+TEST_CASE("cannot eat non-comestible", "[integration][can_eat][will_eat][edible_rating][nonfood]") {
     clear_all_state();
     avatar dummy = prepare_avatar();
     GIVEN("something not edible") {
@@ -67,7 +67,7 @@ TEST_CASE("cannot eat non-comestible", "[can_eat][will_eat][edible_rating][nonfo
     }
 }
 
-TEST_CASE("who can eat while underwater", "[can_eat][edible_rating][underwater]") {
+TEST_CASE("who can eat while underwater", "[integration][can_eat][edible_rating][underwater]") {
     clear_all_state();
     avatar dummy = prepare_avatar();
     item& sushi = *item::spawn_temporary("sushi_fishroll");
@@ -105,7 +105,8 @@ TEST_CASE("who can eat while underwater", "[can_eat][edible_rating][underwater]"
     }
 }
 
-TEST_CASE("who can eat inedible animal food", "[can_eat][edible_rating][inedible][animal]") {
+TEST_CASE(
+    "who can eat inedible animal food", "[integration][can_eat][edible_rating][inedible][animal]") {
     clear_all_state();
     avatar dummy = prepare_avatar();
 
@@ -153,7 +154,7 @@ TEST_CASE("who can eat inedible animal food", "[can_eat][edible_rating][inedible
     }
 }
 
-TEST_CASE("what herbivores can eat", "[can_eat][edible_rating][herbivore]") {
+TEST_CASE("what herbivores can eat", "[integration][can_eat][edible_rating][herbivore]") {
     clear_all_state();
     avatar dummy = prepare_avatar();
 
@@ -179,7 +180,7 @@ TEST_CASE("what herbivores can eat", "[can_eat][edible_rating][herbivore]") {
     }
 }
 
-TEST_CASE("what carnivores can eat", "[can_eat][edible_rating][carnivore]") {
+TEST_CASE("what carnivores can eat", "[integration][can_eat][edible_rating][carnivore]") {
     clear_all_state();
     avatar dummy = prepare_avatar();
 
@@ -228,7 +229,8 @@ TEST_CASE("what carnivores can eat", "[can_eat][edible_rating][carnivore]") {
     }
 }
 
-TEST_CASE("what you can eat with a mycus dependency", "[can_eat][edible_rating][mycus]") {
+TEST_CASE(
+    "what you can eat with a mycus dependency", "[integration][can_eat][edible_rating][mycus]") {
     clear_all_state();
     avatar dummy = prepare_avatar();
 
@@ -253,7 +255,8 @@ TEST_CASE("what you can eat with a mycus dependency", "[can_eat][edible_rating][
     }
 }
 
-TEST_CASE("what you can drink with a proboscis", "[can_eat][edible_rating][proboscis]") {
+TEST_CASE(
+    "what you can drink with a proboscis", "[integration][can_eat][edible_rating][proboscis]") {
     clear_all_state();
     avatar dummy = prepare_avatar();
 
@@ -301,7 +304,7 @@ TEST_CASE("what you can drink with a proboscis", "[can_eat][edible_rating][probo
     }
 }
 
-TEST_CASE("can eat with nausea", "[will_eat][edible_rating][nausea]") {
+TEST_CASE("can eat with nausea", "[integration][will_eat][edible_rating][nausea]") {
     clear_all_state();
     avatar dummy = prepare_avatar();
     item& jihelucake = *item::spawn_temporary("jihelucake");
@@ -321,7 +324,7 @@ TEST_CASE("can eat with nausea", "[will_eat][edible_rating][nausea]") {
     }
 }
 
-TEST_CASE("can eat with allergies", "[will_eat][edible_rating][allergy]") {
+TEST_CASE("can eat with allergies", "[integration][will_eat][edible_rating][allergy]") {
     clear_all_state();
     avatar dummy = prepare_avatar();
     item& fruit = *item::spawn_temporary("apple");
@@ -339,7 +342,7 @@ TEST_CASE("can eat with allergies", "[will_eat][edible_rating][allergy]") {
     }
 }
 
-TEST_CASE("who will eat rotten food", "[will_eat][edible_rating][rotten]") {
+TEST_CASE("who will eat rotten food", "[integration][will_eat][edible_rating][rotten]") {
     clear_all_state();
     avatar dummy = prepare_avatar();
 
@@ -389,7 +392,7 @@ TEST_CASE("who will eat rotten food", "[will_eat][edible_rating][rotten]") {
     }
 }
 
-TEST_CASE("who will eat human flesh", "[will_eat][edible_rating][cannibal]") {
+TEST_CASE("who will eat human flesh", "[integration][will_eat][edible_rating][cannibal]") {
     clear_all_state();
     avatar dummy = prepare_avatar();
 

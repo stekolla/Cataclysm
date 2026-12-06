@@ -60,7 +60,9 @@ auto count_items_at(const tripoint_bub_ms& pos, const itype_id& type) -> int {
 
 } // namespace
 
-TEST_CASE("extended monster death drops append to inherited drops", "[monster][death_drops]") {
+TEST_CASE(
+    "extended monster death drops append to inherited drops",
+    "[integration][monster][death_drops]") {
     clear_all_state();
     const auto global_spawn_rate = override_option("ITEM_SPAWNRATE", "1.0");
     const auto rock_spawn_rate = override_option("SPAWN_RATE_rocks", "1.0");
@@ -83,7 +85,9 @@ TEST_CASE("extended monster death drops append to inherited drops", "[monster][d
     CHECK(count_items_at(monster_pos, itype_id("stick")) == 1);
 }
 
-TEST_CASE("empty top-level monster death drops replace inherited drops", "[monster][death_drops]") {
+TEST_CASE(
+    "empty top-level monster death drops replace inherited drops",
+    "[integration][monster][death_drops]") {
     clear_all_state();
     move_player_out_of_the_way();
 
@@ -99,7 +103,8 @@ TEST_CASE("empty top-level monster death drops replace inherited drops", "[monst
     CHECK(here.i_at(monster_pos).empty());
 }
 
-TEST_CASE("hallucination_monsters_do_not_open_real_doors", "[monster][hallucination]") {
+TEST_CASE(
+    "hallucination_monsters_do_not_open_real_doors", "[integration][monster][hallucination]") {
     clear_all_state();
     move_player_out_of_the_way();
     auto& here = get_map();
@@ -117,7 +122,8 @@ TEST_CASE("hallucination_monsters_do_not_open_real_doors", "[monster][hallucinat
     CHECK(here.ter(door_pos) == ter_id("t_door_c"));
 }
 
-TEST_CASE("hallucination_electric_field_does_not_ignite_items", "[monster][hallucination]") {
+TEST_CASE(
+    "hallucination_electric_field_does_not_ignite_items", "[integration][monster][hallucination]") {
     clear_all_state();
     move_player_out_of_the_way();
     auto& here = get_map();
@@ -137,7 +143,7 @@ TEST_CASE("hallucination_electric_field_does_not_ignite_items", "[monster][hallu
 
 TEST_CASE(
     "only stalled hallucinations qualify for lifecycle expiry fallback",
-    "[monster][hallucination]") {
+    "[integration][monster][hallucination]") {
     auto test_monster = monster(mtype_id("debug_mon"));
     test_monster.set_speed_base(0);
     test_monster.hallucination = true;
@@ -177,7 +183,7 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("MONSTER_SPEED scales monster move credit", "[monster][speed]") {
+TEST_CASE("MONSTER_SPEED scales monster move credit", "[integration][monster][speed]") {
     clear_all_state();
 
     const auto global_speed_percent = 50;
@@ -209,7 +215,8 @@ TEST_CASE("MONSTER_SPEED scales monster move credit", "[monster][speed]") {
     CHECK(test_monster.type->speed == base_speed);
 }
 
-TEST_CASE("monster ammo slots accept configured alternate ammo items", "[monster][ammo]") {
+TEST_CASE(
+    "monster ammo slots accept configured alternate ammo items", "[integration][monster][ammo]") {
     clear_all_state();
     move_player_out_of_the_way();
 
@@ -229,7 +236,7 @@ TEST_CASE("monster ammo slots accept configured alternate ammo items", "[monster
 
 TEST_CASE(
     "monster ammo slots derive compatible ammo from the gun when no override is set",
-    "[monster][ammo]") {
+    "[integration][monster][ammo]") {
     clear_all_state();
     move_player_out_of_the_way();
 
@@ -494,7 +501,7 @@ static void monster_check() {
 }
 
 // Write out a map of slope at which monster is moving to time required to reach their destination.
-TEST_CASE("write_slope_to_speed_map_trig", "[.][!mayfail]") {
+TEST_CASE("write_slope_to_speed_map_trig", "[integration][.][!mayfail]") {
     clear_all_state();
     move_player_out_of_the_way();
     override_option opt("CIRCLEDIST", "true");
@@ -503,7 +510,7 @@ TEST_CASE("write_slope_to_speed_map_trig", "[.][!mayfail]") {
     test_moves_to_squares("mon_pig", true);
 }
 
-TEST_CASE("write_slope_to_speed_map_square", "[.][!mayfail]") {
+TEST_CASE("write_slope_to_speed_map_square", "[integration][.][!mayfail]") {
     clear_all_state();
     move_player_out_of_the_way();
     override_option opt("CIRCLEDIST", "false");
@@ -514,7 +521,7 @@ TEST_CASE("write_slope_to_speed_map_square", "[.][!mayfail]") {
 
 // Characterization test for monster movement speed.
 // It's not necessarally the one true speed for monsters, we just want notice if it changes.
-TEST_CASE("monster_speed_square", "[speed][.][!mayfail]") {
+TEST_CASE("monster_speed_square", "[integration][speed][.][!mayfail]") {
     clear_all_state();
     move_player_out_of_the_way();
     override_option opt("CIRCLEDIST", "false");
@@ -523,7 +530,7 @@ TEST_CASE("monster_speed_square", "[speed][.][!mayfail]") {
 }
 
 // TODO: Figure out why this sometimes fails, seems to be RNG-dependent
-TEST_CASE("monster_speed_trig", "[speed][.][!mayfail]") {
+TEST_CASE("monster_speed_trig", "[integration][speed][.][!mayfail]") {
     clear_all_state();
     move_player_out_of_the_way();
     override_option opt("CIRCLEDIST", "true");
@@ -531,7 +538,7 @@ TEST_CASE("monster_speed_trig", "[speed][.][!mayfail]") {
     monster_check();
 }
 
-TEST_CASE("monster_move_through_vehicle_holes", "[.][monster]") {
+TEST_CASE("monster_move_through_vehicle_holes", "[integration][.][monster]") {
     clear_all_state();
     move_player_out_of_the_way();
     tripoint_bub_ms origin(60, 60, 0);
@@ -549,7 +556,7 @@ TEST_CASE("monster_move_through_vehicle_holes", "[.][monster]") {
     CHECK(m2 == nullptr);
 }
 
-TEST_CASE("monster_vertical_melee_respects_floors", "[monster][z-level]") {
+TEST_CASE("monster_vertical_melee_respects_floors", "[integration][monster][z-level]") {
     clear_all_state();
     clear_map();
 
@@ -603,7 +610,7 @@ TEST_CASE("monster_vertical_melee_respects_floors", "[monster][z-level]") {
     }
 }
 
-TEST_CASE("physical_clear_path_respects_vehicle_floors", "[map][z-level]") {
+TEST_CASE("physical_clear_path_respects_vehicle_floors", "[integration][map][z-level]") {
     clear_all_state();
     clear_map();
 
@@ -686,7 +693,9 @@ TEST_CASE("physical_clear_path_respects_vehicle_floors", "[map][z-level]") {
     }
 }
 
-TEST_CASE("zombie_technician_pull_through_helicopter_windshield_is_blocked", "[monster][vehicle]") {
+TEST_CASE(
+    "zombie_technician_pull_through_helicopter_windshield_is_blocked",
+    "[integration][monster][vehicle]") {
     clear_all_state();
     clear_map();
 
@@ -719,7 +728,7 @@ TEST_CASE("zombie_technician_pull_through_helicopter_windshield_is_blocked", "[m
     CHECK(you.primary_weapon().typeId() == pipe_id);
 }
 
-TEST_CASE("zombie_technician_pull_weakens_with_distance", "[monster][balance]") {
+TEST_CASE("zombie_technician_pull_weakens_with_distance", "[integration][monster][balance]") {
     CHECK(mattack::pull_metal_weapon_success_chance(100, 0) == 100);
     CHECK(mattack::pull_metal_weapon_success_chance(100, 1) == 100);
     CHECK(mattack::pull_metal_weapon_success_chance(100, 2) == 100);
@@ -728,7 +737,7 @@ TEST_CASE("zombie_technician_pull_weakens_with_distance", "[monster][balance]") 
     CHECK(mattack::pull_metal_weapon_success_chance(0, 1) == 0);
 }
 
-TEST_CASE("zombie_technician_pull_uses_physical_clear_path", "[monster][z-level]") {
+TEST_CASE("zombie_technician_pull_uses_physical_clear_path", "[integration][monster][z-level]") {
     clear_all_state();
     clear_map();
 
@@ -766,7 +775,7 @@ TEST_CASE("zombie_technician_pull_uses_physical_clear_path", "[monster][z-level]
 }
 
 /// New zombies can evolve on day one, and subsequent loads keep their original schedule.
-TEST_CASE("zombie_evolution_head_start_on_first_load", "[monster][evolution]") {
+TEST_CASE("zombie_evolution_head_start_on_first_load", "[integration][monster][evolution]") {
     const auto evolution_factor = override_option("MONSTER_UPGRADE_FACTOR", "0.5");
     const auto always_evolve = override_option("ALWAYS_EVOLVE", "true");
     const auto evolution_attempts = override_option("EVOLVE_MAX_ITERS", "1");
@@ -797,7 +806,9 @@ TEST_CASE("zombie_evolution_head_start_on_first_load", "[monster][evolution]") {
 }
 
 /// Exercise the production placement, unload catch-up and corpse-raising paths for skeletal liches.
-TEST_CASE("skeletal_lich_survives_reload_and_raises_zombies", "[monster][zombie_encounter]") {
+TEST_CASE(
+    "skeletal_lich_survives_reload_and_raises_zombies",
+    "[integration][monster][zombie_encounter]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     restore_on_out_of_scope restore_turn(calendar::turn);
@@ -865,7 +876,8 @@ TEST_CASE("zombie_frenzy_accelerates_only_offensive_cooldowns", "[data][zombie_e
 }
 
 /// Join only eligible zombies to a detected attack and override an unrelated sound destination.
-TEST_CASE("zombie_shriek_recruits_idle_hostile_allies", "[monster][zombie_encounter]") {
+TEST_CASE(
+    "zombie_shriek_recruits_idle_hostile_allies", "[integration][monster][zombie_encounter]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     build_test_map(ter_id("t_floor"));
@@ -891,7 +903,8 @@ TEST_CASE("zombie_shriek_recruits_idle_hostile_allies", "[monster][zombie_encoun
 
 /// Exhaust an offspring budget without relying on the random choice of a specific spawn tile.
 TEST_CASE(
-    "brood_zombie_reinforcement_budget_counts_real_placements", "[monster][zombie_encounter]") {
+    "brood_zombie_reinforcement_budget_counts_real_placements",
+    "[integration][monster][zombie_encounter]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     build_test_map(ter_id("t_floor"));
@@ -940,7 +953,7 @@ TEST_CASE(
 /// Preserve spent reinforcements and support effects through save and polymorph.
 TEST_CASE(
     "zombie_reinforcement_budget_survives_serialization_and_evolution",
-    "[monster][zombie_encounter]") {
+    "[integration][monster][zombie_encounter]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     build_test_map(ter_id("t_floor"));
@@ -965,7 +978,9 @@ TEST_CASE(
 }
 
 /// Healing targets the eight most injured allies and leaves the assembler's health alone.
-TEST_CASE("cadaver_assembler_heals_the_most_injured_zombies", "[monster][zombie_encounter]") {
+TEST_CASE(
+    "cadaver_assembler_heals_the_most_injured_zombies",
+    "[integration][monster][zombie_encounter]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     build_test_map(ter_id("t_floor"));
@@ -995,7 +1010,9 @@ TEST_CASE("cadaver_assembler_heals_the_most_injured_zombies", "[monster][zombie_
 }
 
 /// A fragmenting brute releases its offspring once and creates an ineligible corpse.
-TEST_CASE("fragmenting_brute_death_releases_three_offspring_once", "[monster][zombie_encounter]") {
+TEST_CASE(
+    "fragmenting_brute_death_releases_three_offspring_once",
+    "[integration][monster][zombie_encounter]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     build_test_map(ter_id("t_floor"));
@@ -1024,7 +1041,9 @@ TEST_CASE("fragmenting_brute_death_releases_three_offspring_once", "[monster][zo
 }
 
 /// Compare movement on affected ground, beyond a wall, and after deterministic field expiry.
-TEST_CASE("hulk_ground_slam_is_temporary_and_respects_walls", "[monster][zombie_encounter]") {
+TEST_CASE(
+    "hulk_ground_slam_is_temporary_and_respects_walls",
+    "[integration][monster][zombie_encounter]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     build_test_map(ter_id("t_floor"));
@@ -1069,7 +1088,7 @@ TEST_CASE("hulk_ground_slam_is_temporary_and_respects_walls", "[monster][zombie_
 /// Check the sonic wave needs a detected target and arrives at a traversable distance.
 TEST_CASE(
     "screecher_reinforcements_require_detection_and_arrive_at_range",
-    "[monster][zombie_encounter]") {
+    "[integration][monster][zombie_encounter]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     build_test_map(ter_id("t_floor"));
@@ -1105,7 +1124,7 @@ TEST_CASE(
 /// Exercise the real ordinary melee and damage paths with a controlled hit or miss.
 TEST_CASE(
     "zombie_conduit_damage_obeys_melee_hit_and_electrical_immunity",
-    "[monster][zombie_encounter]") {
+    "[integration][monster][zombie_encounter]") {
     class melee_target: public monster {
     public:
         melee_target(bool hit, bool immune)
@@ -1151,7 +1170,8 @@ TEST_CASE(
 }
 
 /// Confirm a persisted schedule advances with time away and remains stable for repeated visits.
-TEST_CASE("discovered_zombie_evolution_survives_serialization", "[monster][evolution]") {
+TEST_CASE(
+    "discovered_zombie_evolution_survives_serialization", "[integration][monster][evolution]") {
     const auto evolution_factor = override_option("MONSTER_UPGRADE_FACTOR", "0.5");
     const auto always_evolve = override_option("ALWAYS_EVOLVE", "true");
     const auto evolution_attempts = override_option("EVOLVE_MAX_ITERS", "1");
@@ -1196,7 +1216,8 @@ TEST_CASE("discovered_zombie_evolution_survives_serialization", "[monster][evolu
 
 /// A scaled gameplay tick applies the same partial Frenzy recovery as calendar catch-up.
 TEST_CASE(
-    "zombie_frenzy_recovers_cooldowns_on_scaled_gameplay_ticks", "[monster][zombie_encounter]") {
+    "zombie_frenzy_recovers_cooldowns_on_scaled_gameplay_ticks",
+    "[integration][monster][zombie_encounter]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
     build_test_map(ter_id("t_floor"));
@@ -1216,7 +1237,7 @@ TEST_CASE(
 /// An engaged zombie can trigger allied support even while the caster cannot see its target.
 TEST_CASE(
     "zombie_support_pulses_reach_allies_without_caster_target_visibility",
-    "[monster][zombie_encounter]") {
+    "[integration][monster][zombie_encounter]") {
     using pulse = std::tuple<const char*, bool (*)(monster*), const char*, time_duration>;
     const auto [id, cast, buff, duration] = GENERATE(
         pulse("mon_skeleton_guardian", mattack::zombie_skeletal_ward, "zombie_skeletal_ward",

@@ -90,7 +90,7 @@ static const int num_iters = 10000;
 
 static const tripoint_bub_ms dude_pos(g_half_mapsize_x, g_half_mapsize_y, 0);
 
-TEST_CASE("Character attacking a zombie", "[.melee]") {
+TEST_CASE("Character attacking a zombie", "[integration][.melee]") {
     monster zed(mtype_id("mon_zombie"));
     INFO("Zombie has get_dodge() == " + std::to_string(zed.get_dodge()));
 
@@ -118,7 +118,7 @@ TEST_CASE("Character attacking a zombie", "[.melee]") {
     }
 }
 
-TEST_CASE("melee technique prompt suppression guard", "[melee]") {
+TEST_CASE("melee technique prompt suppression guard", "[integration][melee]") {
     clear_all_state();
 
     CHECK(!melee::is_technique_prompt_suppressed());
@@ -129,7 +129,7 @@ TEST_CASE("melee technique prompt suppression guard", "[melee]") {
     CHECK(!melee::is_technique_prompt_suppressed());
 }
 
-TEST_CASE("manual combat mode controls melee action suppression", "[melee]") {
+TEST_CASE("manual combat mode controls melee action suppression", "[integration][melee]") {
     clear_all_state();
 
     auto suppressed_during_callback = false;
@@ -149,7 +149,7 @@ TEST_CASE("manual combat mode controls melee action suppression", "[melee]") {
     CHECK(!melee::is_technique_prompt_suppressed());
 }
 
-TEST_CASE("manual technique queries include counter techniques", "[melee]") {
+TEST_CASE("manual technique queries include counter techniques", "[integration][melee]") {
     clear_all_state();
 
     auto target = monster(mtype_id("mon_zombie"));
@@ -182,7 +182,7 @@ TEST_CASE("manual technique queries include counter techniques", "[melee]") {
     CHECK(dude.pick_technique(target, dude.used_weapon(), false, false, true) == counter);
 }
 
-TEST_CASE("manual technique queries require enough moves", "[melee]") {
+TEST_CASE("manual technique queries require enough moves", "[integration][melee]") {
     clear_all_state();
 
     auto target = monster(mtype_id("mon_zombie"));
@@ -215,7 +215,7 @@ TEST_CASE("manual technique queries require enough moves", "[melee]") {
     CHECK(std::ranges::find(spent_techniques, defensive) == spent_techniques.end());
 }
 
-TEST_CASE("manual technique prompt includes mutation attacks", "[melee]") {
+TEST_CASE("manual technique prompt includes mutation attacks", "[integration][melee]") {
     clear_all_state();
 
     const auto fangs = trait_id("FANGS");
@@ -230,7 +230,8 @@ TEST_CASE("manual technique prompt includes mutation attacks", "[melee]") {
     }));
 }
 
-TEST_CASE("stunning techniques stun regardless of knockback", "[melee][martial_arts]") {
+TEST_CASE(
+    "stunning techniques stun regardless of knockback", "[integration][melee][martial_arts]") {
     clear_all_state();
 
     const auto effect_stunned = efftype_id("stunned");
@@ -263,7 +264,7 @@ TEST_CASE("stunning techniques stun regardless of knockback", "[melee][martial_a
     }
 }
 
-TEST_CASE("Character attacking a manhack", "[.melee]") {
+TEST_CASE("Character attacking a manhack", "[integration][.melee]") {
     monster manhack(mtype_id("mon_manhack"));
     INFO("Manhack has get_dodge() == " + std::to_string(manhack.get_dodge()));
 
@@ -291,7 +292,7 @@ TEST_CASE("Character attacking a manhack", "[.melee]") {
     }
 }
 
-TEST_CASE("Zombie attacking a character", "[.melee]") {
+TEST_CASE("Zombie attacking a character", "[integration][.melee]") {
     monster zed(mtype_id("mon_zombie"));
     INFO("Zombie has get_hit() == " + std::to_string(zed.get_hit()));
 
@@ -330,7 +331,7 @@ TEST_CASE("Zombie attacking a character", "[.melee]") {
     }
 }
 
-TEST_CASE("Manhack attacking a character", "[.melee]") {
+TEST_CASE("Manhack attacking a character", "[integration][.melee]") {
     monster manhack(mtype_id("mon_manhack"));
     INFO("Manhack has get_hit() == " + std::to_string(manhack.get_hit()));
 
@@ -364,7 +365,7 @@ TEST_CASE("Manhack attacking a character", "[.melee]") {
     }
 }
 
-TEST_CASE("Hulk smashing a character", "[.], [melee], [monattack]") {
+TEST_CASE("Hulk smashing a character", "[integration][.], [melee], [monattack]") {
     monster zed(mtype_id("mon_zombie_hulk"));
     INFO("Hulk has get_hit() == " + std::to_string(zed.get_hit()));
 
@@ -398,7 +399,7 @@ TEST_CASE("Hulk smashing a character", "[.], [melee], [monattack]") {
     }
 }
 
-TEST_CASE("Character selects best attack against creature", "[melee]") {
+TEST_CASE("Character selects best attack against creature", "[integration][melee]") {
     SECTION("Monster with huge bash armor") {
         monster target(mtype_id("mon_test_bash"));
         standard_npc dude("TestCharacter", dude_pos, {}, 0, 8, 8, 8, 8);

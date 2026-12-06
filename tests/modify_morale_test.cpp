@@ -41,7 +41,7 @@ static const vitamin_id vitamin_human_flesh_vitamin("human_flesh_vitamin");
 
 // Test cases for `Character::modify_morale` defined in `src/consumption.cpp`
 
-TEST_CASE("food enjoyability", "[food][modify_morale][fun]") {
+TEST_CASE("food enjoyability", "[integration][food][modify_morale][fun]") {
     avatar dummy;
     std::pair<int, int> fun;
 
@@ -74,7 +74,7 @@ TEST_CASE("food enjoyability", "[food][modify_morale][fun]") {
     }
 }
 
-TEST_CASE("drugs", "[food][modify_morale][drug]") {
+TEST_CASE("drugs", "[integration][food][modify_morale][drug]") {
     avatar dummy;
 
     const std::vector<std::string> drugs_to_test = {
@@ -101,7 +101,7 @@ TEST_CASE("drugs", "[food][modify_morale][drug]") {
     }
 }
 
-TEST_CASE("cannibalism", "[food][modify_morale][cannibal]") {
+TEST_CASE("cannibalism", "[integration][food][modify_morale][cannibal]") {
     avatar dummy;
 
     detached_ptr<item> det =
@@ -144,7 +144,7 @@ TEST_CASE("cannibalism", "[food][modify_morale][cannibal]") {
     }
 }
 
-TEST_CASE("sweet junk food", "[food][modify_morale][junk][sweet]") {
+TEST_CASE("sweet junk food", "[integration][food][modify_morale][junk][sweet]") {
     avatar dummy;
 
     GIVEN("some sweet junk food") {
@@ -194,7 +194,7 @@ TEST_CASE("sweet junk food", "[food][modify_morale][junk][sweet]") {
     }
 }
 
-TEST_CASE("junk food that is not ingested", "[modify_morale][junk][no_ingest]") {
+TEST_CASE("junk food that is not ingested", "[integration][modify_morale][junk][no_ingest]") {
     avatar dummy;
 
     detached_ptr<item> det =
@@ -254,7 +254,7 @@ TEST_CASE("junk food that is not ingested", "[modify_morale][junk][no_ingest]") 
     }
 }
 
-TEST_CASE("food allergies and intolerances", "[food][modify_morale][allergy]") {
+TEST_CASE("food allergies and intolerances", "[integration][food][modify_morale][allergy]") {
     avatar dummy;
     int penalty = -75;
 
@@ -355,7 +355,7 @@ TEST_CASE("food allergies and intolerances", "[food][modify_morale][allergy]") {
     }
 }
 
-TEST_CASE("saprophage character", "[food][modify_morale][saprophage]") {
+TEST_CASE("saprophage character", "[integration][food][modify_morale][saprophage]") {
     avatar dummy;
 
     GIVEN("character is a saprophage, preferring rotted food") {
@@ -395,7 +395,7 @@ TEST_CASE("saprophage character", "[food][modify_morale][saprophage]") {
     }
 }
 
-TEST_CASE("ursine honey", "[food][modify_morale][ursine][honey]") {
+TEST_CASE("ursine honey", "[integration][food][modify_morale][ursine][honey]") {
     avatar dummy;
 
     detached_ptr<item> det =

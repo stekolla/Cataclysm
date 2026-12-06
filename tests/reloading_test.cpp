@@ -36,7 +36,7 @@
 static const itype_id itype_glock_19("glock_19");
 static const itype_id itype_glockmag("glockmag");
 
-TEST_CASE("reload_gun_with_integral_magazine", "[reload],[gun]") {
+TEST_CASE("reload_gun_with_integral_magazine", "[integration][reload],[gun]") {
     clear_all_state();
     const time_point bday = calendar::start_of_cataclysm;
     avatar& dummy = get_avatar();
@@ -61,7 +61,7 @@ TEST_CASE("reload_gun_with_integral_magazine", "[reload],[gun]") {
     REQUIRE(gun.ammo_remaining() == gun.ammo_capacity());
 }
 
-TEST_CASE("reload_gun_with_integral_magazine_using_speedloader", "[reload],[gun]") {
+TEST_CASE("reload_gun_with_integral_magazine_using_speedloader", "[integration][reload],[gun]") {
     clear_all_state();
     const time_point bday = calendar::start_of_cataclysm;
     avatar& dummy = get_avatar();
@@ -100,7 +100,7 @@ TEST_CASE("reload_gun_with_integral_magazine_using_speedloader", "[reload],[gun]
     REQUIRE(dummy.inv_position_by_item(&speedloader) != INT_MIN);
 }
 
-TEST_CASE("reload_gun_with_swappable_magazine", "[reload],[gun]") {
+TEST_CASE("reload_gun_with_swappable_magazine", "[integration][reload],[gun]") {
     clear_all_state();
     const time_point bday = calendar::start_of_cataclysm;
     avatar& dummy = get_avatar();
@@ -162,7 +162,7 @@ static void reload_a_revolver(player& dummy, item& gun, item& ammo) {
     }
 }
 
-TEST_CASE("automatic_reloading_action", "[reload],[gun]") {
+TEST_CASE("automatic_reloading_action", "[integration][reload],[gun]") {
     clear_all_state();
     const time_point bday = calendar::start_of_cataclysm;
     avatar& dummy = get_avatar();
@@ -301,7 +301,7 @@ TEST_CASE("automatic_reloading_action", "[reload],[gun]") {
     }
 }
 
-TEST_CASE("preferred_reload_source_bypasses_prompt", "[reload][gun]") {
+TEST_CASE("preferred_reload_source_bypasses_prompt", "[integration][reload][gun]") {
     clear_all_state();
     auto& who = get_avatar();
     auto& preferred = who.i_add(item::spawn("38_special", calendar::start_of_cataclysm, 3));
@@ -338,7 +338,7 @@ TEST_CASE("preferred_reload_source_bypasses_prompt", "[reload][gun]") {
     CHECK(uistate.lastreload[history_key] == previous_history);
 }
 
-TEST_CASE("reload_player_handoff_accounting", "[reload]") {
+TEST_CASE("reload_player_handoff_accounting", "[integration][reload]") {
     clear_all_state();
     auto& who = get_avatar();
     auto& base = who.i_add(item::spawn("combination_gun", calendar::start_of_cataclysm, 0));

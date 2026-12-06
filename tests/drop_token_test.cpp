@@ -57,7 +57,7 @@ public:
     }
 };
 
-TEST_CASE("full backpack drop", "[activity][drop_token]") {
+TEST_CASE("full backpack drop", "[integration][activity][drop_token]") {
     clear_all_state();
     avatar dummy;
     item& an_item = *item::spawn_temporary("bottle_glass");
@@ -306,7 +306,7 @@ TEST_CASE("full backpack drop", "[activity][drop_token]") {
     }
 }
 
-TEST_CASE("full backpack pickup", "[drop_token]") {
+TEST_CASE("full backpack pickup", "[integration][drop_token]") {
     clear_all_state();
     constexpr tripoint_bub_ms pos = tripoint_bub_ms(60, 60, 0);
     avatar& dummy = get_avatar();
@@ -381,7 +381,7 @@ TEST_CASE("full backpack pickup", "[drop_token]") {
     }
 }
 
-TEST_CASE("drop overflow prefers non-favorites", "[activity][drop_token][favorite]") {
+TEST_CASE("drop overflow prefers non-favorites", "[integration][activity][drop_token][favorite]") {
     clear_all_state();
     avatar dummy;
     item& non_favorite_item = *item::spawn_temporary("bottle_plastic");
@@ -423,7 +423,7 @@ TEST_CASE("drop overflow prefers non-favorites", "[activity][drop_token][favorit
     CHECK(dropped_non_favorites == non_favorite_count);
 }
 
-TEST_CASE("clothing links require available storage", "[activity][drop_token]") {
+TEST_CASE("clothing links require available storage", "[integration][activity][drop_token]") {
     clear_all_state();
     auto dummy = avatar{};
     auto& pack = *item::spawn_temporary("test_pants_fur");
@@ -450,7 +450,9 @@ TEST_CASE("clothing links require available storage", "[activity][drop_token]") 
     CHECK(can_link_to_clothing(dummy, *linked_ptr, other_pack));
 }
 
-TEST_CASE("clothing-linked items drop with their assigned clothing", "[activity][drop_token]") {
+TEST_CASE(
+    "clothing-linked items drop with their assigned clothing",
+    "[integration][activity][drop_token]") {
     clear_all_state();
     avatar dummy;
     auto& backpack = *item::spawn_temporary("backpack");
@@ -508,7 +510,7 @@ TEST_CASE("clothing-linked items drop with their assigned clothing", "[activity]
 
 TEST_CASE(
     "backpack drop keeps favorites when non-favorites are sufficient",
-    "[activity][drop_"
+    "[integration][activity][drop_"
     "token][favorite]") {
     clear_all_state();
     avatar dummy;
@@ -556,7 +558,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "spends takeoff moves shown in drop menu to drop worn container", "[activity][drop_token]") {
+    "spends takeoff moves shown in drop menu to drop worn container",
+    "[integration][activity][drop_token]") {
     clear_all_state();
     avatar dummy;
     REQUIRE(!dummy.wear_item(item::spawn("backpack"), false));
@@ -583,7 +586,7 @@ static auto iterators_in_vector(item_stack& the_stack) -> std::vector<item_stack
     return unstacked;
 }
 
-TEST_CASE("pickup_ui_stacking", "[activity][drop_token]") {
+TEST_CASE("pickup_ui_stacking", "[integration][activity][drop_token]") {
     clear_all_state();
     item& an_item = *item::spawn_temporary("bottle_glass");
     item& backpack = *item::spawn_temporary("backpack");

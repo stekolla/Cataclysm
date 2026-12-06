@@ -76,7 +76,7 @@ static auto expect_fixed_window_skip_blocked_by(auto setup_blocker) -> void {
 
 TEST_CASE(
     "fixed window activity skip completes a short wait with active creatures",
-    "[activity]["
+    "[integration][activity]["
     "fixed_"
     "window]") {
     const auto no_autosave = override_option("AUTOSAVE", "false");
@@ -117,7 +117,7 @@ TEST_CASE(
 
 TEST_CASE(
     "fixed window activity skip honors wait duration at low action scale",
-    "[activity][fixed_"
+    "[integration][activity][fixed_"
     "window][speed]") {
     const auto no_autosave = override_option("AUTOSAVE", "false");
     const auto slow_global_actions = override_option("TIME_ACTION_SCALE", "10");
@@ -142,7 +142,7 @@ TEST_CASE(
 
 TEST_CASE(
     "fixed window activity skip hard blockers fall back to normal turns",
-    "[activity][fixed_"
+    "[integration][activity][fixed_"
     "window]") {
     const auto no_autosave = override_option("AUTOSAVE", "false");
 

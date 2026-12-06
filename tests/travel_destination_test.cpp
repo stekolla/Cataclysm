@@ -5,7 +5,7 @@
 #include "state_helpers.h"
 #include "travel/travel_destination.h"
 
-TEST_CASE("travel_destination_accepts_memorized_tiles", "[travel][map_memory]") {
+TEST_CASE("travel_destination_accepts_memorized_tiles", "[integration][travel][map_memory]") {
     clear_all_state();
 
     avatar& you = get_avatar();

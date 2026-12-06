@@ -10,7 +10,7 @@
 
 /// A fatal turn hands control back to the session loop so it can reload the save
 /// after the turn has unwound, without running permanent-death cleanup.
-TEST_CASE("avatar death ends the turn and queues a reload", "[death][save]") {
+TEST_CASE("avatar death ends the turn and queues a reload", "[integration][death][save]") {
     const auto reload_on_death = override_option("RELOAD_ON_CHARACTER_DEATH", "true");
     auto* const info = get_active_world()->info;
     const auto restore_world_options = restore_on_out_of_scope(info->WORLD_OPTIONS);

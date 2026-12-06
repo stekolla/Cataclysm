@@ -18,7 +18,7 @@
 // Destroying pavement with a pickaxe should not leave t_flat_roof.
 // See issue #24707:
 // https://github.com/CleverRaven/Cataclysm-DDA/issues/24707
-TEST_CASE("pavement_destroy", "[.]") {
+TEST_CASE("pavement_destroy", "[integration][.]") {
     clear_all_state();
     const ter_id flat_roof_id = ter_id("t_flat_roof");
     REQUIRE(flat_roof_id != t_null);
@@ -41,7 +41,7 @@ TEST_CASE("pavement_destroy", "[.]") {
 // Ground-destroying explosions on dirt or grass shouldn't leave t_flat_roof.
 // See issue #23250:
 // https://github.com/CleverRaven/Cataclysm-DDA/issues/23250
-TEST_CASE("explosion_on_ground", "[.]") {
+TEST_CASE("explosion_on_ground", "[integration][.]") {
     clear_all_state();
     ter_id flat_roof_id = ter_id("t_flat_roof");
     REQUIRE(flat_roof_id != t_null);
@@ -82,7 +82,7 @@ TEST_CASE("explosion_on_ground", "[.]") {
 // Ground-destroying explosions on t_floor with a t_rock_floor basement
 // below should create some t_open_air, not just t_flat_roof (which is
 // the defined roof of a t_rock-floor).
-TEST_CASE("explosion_on_floor_with_rock_floor_basement", "[.]") {
+TEST_CASE("explosion_on_floor_with_rock_floor_basement", "[integration][.]") {
     clear_all_state();
     ter_id flat_roof_id = ter_id("t_flat_roof");
     ter_id floor_id = ter_id("t_floor");
@@ -133,7 +133,7 @@ TEST_CASE("explosion_on_floor_with_rock_floor_basement", "[.]") {
 
 // Destroying interior floors shouldn't cause the roofs above to collapse.
 // Destroying supporting walls should cause the roofs above to collapse.
-TEST_CASE("collapse_checks", "[.]") {
+TEST_CASE("collapse_checks", "[integration][.]") {
     clear_all_state();
     constexpr int wall_size = 5;
 

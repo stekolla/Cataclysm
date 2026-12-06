@@ -48,7 +48,7 @@ auto reload_item(const item& original) -> detached_ptr<item> {
 }
 } // namespace
 
-TEST_CASE("digital_media_settings_are_editable_from_lua", "[digital_media][lua]") {
+TEST_CASE("digital_media_settings_are_editable_from_lua", "[integration][digital_media][lua]") {
     auto storage = item::spawn("usb_drive");
     auto music = item::spawn("test_digital_music_collection");
     music->charges = 9;
@@ -86,7 +86,7 @@ TEST_CASE("digital_media_settings_are_editable_from_lua", "[digital_media][lua]"
 
 TEST_CASE(
     "loading_digital_settings_restores_defaults_and_preserves_overrides",
-    "[digital_media][savegame]") {
+    "[integration][digital_media][savegame]") {
     const auto customized = GENERATE(false, true);
     auto music = item::spawn("test_digital_music_collection");
     if (customized) {
@@ -105,7 +105,7 @@ TEST_CASE(
 
 TEST_CASE(
     "loading_legacy_recipe_files_preserves_the_resolved_selection",
-    "[digital_media][recipes][savegame]") {
+    "[integration][digital_media][recipes][savegame]") {
     auto reference = item::spawn("test_digital_reference");
     initialize_digital_recipe_file(*reference);
     const auto selection = reference->get_var("DIGITAL_RECIPES");
@@ -118,7 +118,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "inline_recipe_variables_validate_fixed_and_random_definitions", "[digital_media][recipes]") {
+    "inline_recipe_variables_validate_fixed_and_random_definitions",
+    "[integration][digital_media][recipes]") {
     auto file = item::spawn("test_digital_reference");
     REQUIRE(validate_digital_recipe_data(file->item_vars()).has_value());
     SECTION("unknown recipes are rejected") {
@@ -159,7 +160,7 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("digital_storage_accepts_files_only", "[digital_media][item]") {
+TEST_CASE("digital_storage_accepts_files_only", "[integration][digital_media][item]") {
     const auto media_id = GENERATE(
         "usb_drive", "genome_drive", "sd_memory_card", "eink_tablet_pc", "eink_tablet_pc_music",
         "laptop", "laptop_screen_lit", "laptop_music", "control_laptop",
@@ -210,7 +211,9 @@ TEST_CASE("digital_storage_wipe_clears_only_storage_metadata", "[unit][digital_m
     CHECK(physical->get_var("item_note") == "Keep this too");
 }
 
-TEST_CASE("wiping_storage_erases_files_encryption_and_legacy_data", "[digital_media][wipe]") {
+TEST_CASE(
+    "wiping_storage_erases_files_encryption_and_legacy_data",
+    "[integration][digital_media][wipe]") {
     const auto media_id =
         GENERATE("usb_drive", "sd_memory_card", "hard_drive", "genome_drive_black_rat");
     auto media = item::spawn(media_id);
@@ -235,7 +238,9 @@ TEST_CASE("wiping_storage_erases_files_encryption_and_legacy_data", "[digital_me
     CHECK(loaded->contents.empty());
 }
 
-TEST_CASE("wiping_reader_storage_clears_local_files_and_legacy_records", "[digital_media][wipe]") {
+TEST_CASE(
+    "wiping_reader_storage_clears_local_files_and_legacy_records",
+    "[integration][digital_media][wipe]") {
     auto reader = item::spawn("wrist_comp_budget");
     reader->ammo_set(itype_id("battery"), 10);
     const auto ports = reader->get_var("digital_reader_ports");
@@ -261,7 +266,8 @@ TEST_CASE("wiping_reader_storage_clears_local_files_and_legacy_records", "[digit
     CHECK(loaded->contents.empty());
 }
 
-TEST_CASE("wiping_camera_storage_clears_saved_photos", "[digital_media][wipe][camera]") {
+TEST_CASE(
+    "wiping_camera_storage_clears_saved_photos", "[integration][digital_media][wipe][camera]") {
     auto camera = item::spawn("camera_pro");
     auto& album = camera_photo_collection(*camera);
     album.set_var("CAMERA_MONSTER_PHOTOS", ",mon_zombie,4,");
@@ -274,7 +280,8 @@ TEST_CASE("wiping_camera_storage_clears_saved_photos", "[digital_media][wipe][ca
     CHECK(digital_monster_photos(*camera).empty());
 }
 
-TEST_CASE("saved_text_files_survive_copying_and_loading", "[digital_media][savegame]") {
+TEST_CASE(
+    "saved_text_files_survive_copying_and_loading", "[integration][digital_media][savegame]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto dummy = avatar{};
@@ -299,7 +306,8 @@ TEST_CASE("saved_text_files_survive_copying_and_loading", "[digital_media][saveg
 }
 
 TEST_CASE(
-    "digital_loot_keeps_software_without_its_default_usb_wrapper", "[digital_media][item_group]") {
+    "digital_loot_keeps_software_without_its_default_usb_wrapper",
+    "[integration][digital_media][item_group]") {
     auto media = item::spawn("test_digital_software_media");
     initialize_digital_media(*media);
     REQUIRE(media->contents.num_item_stacks() == 1);
@@ -309,7 +317,8 @@ TEST_CASE(
     CHECK(file.contents.empty());
 }
 
-TEST_CASE("viewing_camera_photos_grants_shared_photo_morale", "[digital_media][morale]") {
+TEST_CASE(
+    "viewing_camera_photos_grants_shared_photo_morale", "[integration][digital_media][morale]") {
     const auto restore_time = restore_on_out_of_scope(calendar::turn);
     calendar::turn = calendar::turn_zero + 12_hours;
     auto viewer = avatar{};
@@ -333,7 +342,7 @@ TEST_CASE("viewing_camera_photos_grants_shared_photo_morale", "[digital_media][m
 
 TEST_CASE(
     "terminal_disassembly_recovers_hard_drives_with_persistent_files",
-    "[digital_media][hard_drive][item_group]") {
+    "[integration][digital_media][hard_drive][item_group]") {
     const auto terminal =
         GENERATE("t_console", "t_console_broken", "f_console_table", "f_console_broken_table");
     const auto drop_group =
@@ -370,7 +379,7 @@ TEST_CASE(
 
 TEST_CASE(
     "hard_drive_files_can_be_downloaded_copied_and_saved",
-    "[digital_media][hard_drive][savegame]") {
+    "[integration][digital_media][hard_drive][savegame]") {
     auto dummy = avatar{};
     auto drive = item::spawn("test_digital_hard_drive");
     auto& storage = *drive;
@@ -396,7 +405,7 @@ TEST_CASE(
     CHECK(loaded->contents.front().get_var("DIGITAL_FILE_ID") == identity);
 }
 
-TEST_CASE("digital_media_content_is_rolled_once", "[digital_media][item_group]") {
+TEST_CASE("digital_media_content_is_rolled_once", "[integration][digital_media][item_group]") {
     auto media = item::spawn("test_digital_media");
     SECTION("new media") {
         initialize_digital_media(*media);
@@ -419,7 +428,7 @@ TEST_CASE("digital_media_content_is_rolled_once", "[digital_media][item_group]")
     }
 }
 
-TEST_CASE("digital_files_are_copied_and_encryption_is_respected", "[digital_media]") {
+TEST_CASE("digital_files_are_copied_and_encryption_is_respected", "[integration][digital_media]") {
     auto dummy = avatar{};
     auto media = item::spawn("test_digital_media");
     auto reader = item::spawn("wrist_comp_budget");
@@ -443,7 +452,8 @@ TEST_CASE("digital_files_are_copied_and_encryption_is_respected", "[digital_medi
     CHECK(download_digital_files(*reader, *media, dummy) == 0);
 }
 
-TEST_CASE("digital_urbex_maps_preserve_map_behavior_and_location", "[digital_media][map]") {
+TEST_CASE(
+    "digital_urbex_maps_preserve_map_behavior_and_location", "[integration][digital_media][map]") {
     auto dummy = avatar{};
     auto map = item::spawn("digital_urbex_map");
     const auto paper = item::spawn("urbexmap");
@@ -486,7 +496,7 @@ TEST_CASE("digital_urbex_maps_preserve_map_behavior_and_location", "[digital_med
     CHECK(loaded->get_use("reveal_map") != nullptr);
 }
 
-TEST_CASE("reader_files_can_be_copied_onto_an_sd_card", "[digital_media]") {
+TEST_CASE("reader_files_can_be_copied_onto_an_sd_card", "[integration][digital_media]") {
     auto dummy = avatar{};
     auto source = item::spawn("test_digital_multimedia_media");
     initialize_digital_media(*source);
@@ -518,7 +528,8 @@ TEST_CASE("reader_files_can_be_copied_onto_an_sd_card", "[digital_media]") {
     CHECK(is_writable_digital_media(*empty_card));
 }
 
-TEST_CASE("exporting_a_selected_file_preserves_identity_and_metadata", "[digital_media]") {
+TEST_CASE(
+    "exporting_a_selected_file_preserves_identity_and_metadata", "[integration][digital_media]") {
     auto dummy = avatar{};
     auto device = item::spawn("wrist_comp_budget");
     auto& reader = *device;
@@ -548,7 +559,7 @@ TEST_CASE("exporting_a_selected_file_preserves_identity_and_metadata", "[digital
 
 TEST_CASE(
     "removable_storage_encryption_preserves_files_and_blocks_transfers",
-    "[digital_media][savegame]") {
+    "[integration][digital_media][savegame]") {
     const auto media_id = GENERATE("usb_drive", "sd_memory_card");
     auto dummy = avatar{};
     auto device = item::spawn("wrist_comp_budget");
@@ -588,7 +599,9 @@ TEST_CASE(
     CHECK(loaded->contents.num_item_stacks() == 1);
 }
 
-TEST_CASE("sd_card_exports_preserve_camera_data_and_reject_uninstalled_files", "[digital_media]") {
+TEST_CASE(
+    "sd_card_exports_preserve_camera_data_and_reject_uninstalled_files",
+    "[integration][digital_media]") {
     auto dummy = avatar{};
     auto device = item::spawn("wrist_comp_budget");
     auto& reader = *device;
@@ -612,7 +625,8 @@ TEST_CASE("sd_card_exports_preserve_camera_data_and_reject_uninstalled_files", "
     }
 }
 
-TEST_CASE("digital_recipe_references_require_a_powered_reader", "[digital_media][recipes]") {
+TEST_CASE(
+    "digital_recipe_references_require_a_powered_reader", "[integration][digital_media][recipes]") {
     auto dummy = avatar{};
     dummy.set_skill_level(skill_id("electronics"), 1);
     const auto& recipe = recipe_id("test_soldering_iron_digital_media").obj();
@@ -653,7 +667,9 @@ TEST_CASE("digital_recipe_references_require_a_powered_reader", "[digital_media]
     }
 }
 
-TEST_CASE("device_recipes_allow_crafting_from_containers", "[digital_media][recipes][crafting]") {
+TEST_CASE(
+    "device_recipes_allow_crafting_from_containers",
+    "[integration][digital_media][recipes][crafting]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto who = avatar{};
@@ -691,7 +707,7 @@ TEST_CASE("device_recipes_allow_crafting_from_containers", "[digital_media][reci
 
 TEST_CASE(
     "random_recipe_files_keep_their_selection_when_copied_and_saved",
-    "[digital_media][recipes][savegame]") {
+    "[integration][digital_media][recipes][savegame]") {
     auto dummy = avatar{};
     auto device = item::spawn("wrist_comp_budget");
     auto& reader = *device;
@@ -716,7 +732,9 @@ TEST_CASE(
     CHECK(loaded->contents.front().get_var("DIGITAL_RECIPES") == selection);
 }
 
-TEST_CASE("both_legacy_recipe_tokens_migrate_to_reference_files", "[digital_media][recipes]") {
+TEST_CASE(
+    "both_legacy_recipe_tokens_migrate_to_reference_files",
+    "[integration][digital_media][recipes]") {
     const auto token = GENERATE(std::string("SIMPLE"), std::string("SCIENCE"));
     auto media = item::spawn("sd_memory_card");
     media->set_flag(flag_MC_HAS_DATA);
@@ -735,7 +753,7 @@ TEST_CASE("both_legacy_recipe_tokens_migrate_to_reference_files", "[digital_medi
     CHECK(media->contents.num_item_stacks() == 1);
 }
 
-TEST_CASE("digital_item_actions_require_installation", "[digital_media][iuse]") {
+TEST_CASE("digital_item_actions_require_installation", "[integration][digital_media][iuse]") {
     auto dummy = avatar{};
     auto media = item::spawn("usb_drive");
     media->put_in(item::spawn("test_digital_action"));
@@ -755,7 +773,8 @@ TEST_CASE("digital_item_actions_require_installation", "[digital_media][iuse]") 
     CHECK(installed_file.typeId() == itype_id("test_digital_instruction"));
 }
 
-TEST_CASE("hello_world_runs_repeatedly_using_a_powered_reader", "[digital_media][iuse]") {
+TEST_CASE(
+    "hello_world_runs_repeatedly_using_a_powered_reader", "[integration][digital_media][iuse]") {
     auto dummy = avatar{};
     const auto reader_id =
         GENERATE("eink_tablet_pc", "laptop", "control_laptop", "smart_phone", "wrist_comp_budget",
@@ -786,7 +805,9 @@ TEST_CASE("hello_world_runs_repeatedly_using_a_powered_reader", "[digital_media]
     CHECK(dummy.moves == original_moves - 200);
 }
 
-TEST_CASE("digital_tool_actions_keep_explicit_charge_requirements", "[digital_media][iuse]") {
+TEST_CASE(
+    "digital_tool_actions_keep_explicit_charge_requirements",
+    "[integration][digital_media][iuse]") {
     auto dummy = avatar{};
     const auto tool = item::spawn("test_digital_charged_program");
     const auto* action = tool->get_use("manualnoise");
@@ -796,7 +817,7 @@ TEST_CASE("digital_tool_actions_keep_explicit_charge_requirements", "[digital_me
     CHECK_FALSE(action->can_call(dummy, *tool, false, dummy.bub_pos()).success());
 }
 
-TEST_CASE("digital_study_uses_the_reader", "[digital_media][reading]") {
+TEST_CASE("digital_study_uses_the_reader", "[integration][digital_media][reading]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     set_time(calendar::turn_zero + 12_hours);
@@ -854,7 +875,9 @@ TEST_CASE("digital_study_uses_the_reader", "[digital_media][reading]") {
     }
 }
 
-TEST_CASE("crafted_satellite_maps_can_be_installed_on_readers", "[digital_media][crafting]") {
+TEST_CASE(
+    "crafted_satellite_maps_can_be_installed_on_readers",
+    "[integration][digital_media][crafting]") {
     auto dummy = avatar{};
     const auto media = recipe_id("satellitemap")->create_result();
     REQUIRE(media->typeId() == itype_id("usb_drive"));
@@ -866,7 +889,7 @@ TEST_CASE("crafted_satellite_maps_can_be_installed_on_readers", "[digital_media]
     CHECK(reader->contents.front().get_use("reveal_map") != nullptr);
 }
 
-TEST_CASE("camera_photo_and_music_files_use_json_quantities", "[digital_media]") {
+TEST_CASE("camera_photo_and_music_files_use_json_quantities", "[integration][digital_media]") {
     const auto restore_time = restore_on_out_of_scope(calendar::turn);
     calendar::turn = calendar::turn_zero + 12_hours;
     auto dummy = avatar{};
@@ -891,7 +914,8 @@ TEST_CASE("camera_photo_and_music_files_use_json_quantities", "[digital_media]")
     CHECK(download_digital_files(reader, *media, dummy) == 0);
 }
 
-TEST_CASE("digital_music_survives_stop_and_replay_after_cooldown", "[digital_media][iuse]") {
+TEST_CASE(
+    "digital_music_survives_stop_and_replay_after_cooldown", "[integration][digital_media][iuse]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     calendar::turn = calendar::turn_zero + 12_hours;
@@ -922,7 +946,8 @@ TEST_CASE("digital_music_survives_stop_and_replay_after_cooldown", "[digital_med
     CHECK(digital_music_on(reader).songs == 9);
 }
 
-TEST_CASE("different_music_files_have_independent_cooldowns", "[digital_media][iuse]") {
+TEST_CASE(
+    "different_music_files_have_independent_cooldowns", "[integration][digital_media][iuse]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     calendar::turn = calendar::turn_zero + 12_hours;
@@ -964,7 +989,9 @@ TEST_CASE("different_music_files_have_independent_cooldowns", "[digital_media][i
     CHECK(digital_music_playing(reader).songs == 9);
 }
 
-TEST_CASE("loading_an_obsolete_used_sd_card_preserves_its_files", "[digital_media][savegame]") {
+TEST_CASE(
+    "loading_an_obsolete_used_sd_card_preserves_its_files",
+    "[integration][digital_media][savegame]") {
     auto media = item::spawn("sd_memory_card");
     media->put_in(item::spawn("test_digital_instruction"));
     media->contents.front().set_var("test_content", "preserved");
@@ -1007,7 +1034,8 @@ TEST_CASE("loading_an_obsolete_used_sd_card_preserves_its_files", "[digital_medi
 }
 
 TEST_CASE(
-    "saving_and_loading_preserve_music_and_camera_photos", "[digital_media][savegame][iuse]") {
+    "saving_and_loading_preserve_music_and_camera_photos",
+    "[integration][digital_media][savegame][iuse]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
     auto dummy = avatar{};
@@ -1031,7 +1059,8 @@ TEST_CASE(
     CHECK(digital_music_playing(reader).songs == 9);
 }
 
-TEST_CASE("legacy_photo_counters_are_removed_and_music_counts_migrate", "[digital_media]") {
+TEST_CASE(
+    "legacy_photo_counters_are_removed_and_music_counts_migrate", "[integration][digital_media]") {
     auto media = item::spawn("sd_memory_card");
     media->set_flag(flag_MC_HAS_DATA);
     media->set_var("MC_PHOTOS", 7);
@@ -1056,7 +1085,8 @@ TEST_CASE("legacy_photo_counters_are_removed_and_music_counts_migrate", "[digita
 }
 
 TEST_CASE(
-    "readers_generate_personal_files_once_and_keep_them_across_modes", "[digital_media][iuse]") {
+    "readers_generate_personal_files_once_and_keep_them_across_modes",
+    "[integration][digital_media][iuse]") {
     const auto base =
         GENERATE("laptop", "control_laptop", "wrist_comp_budget", "wrist_comp_control",
                  "smart_phone", "afs_atomic_smartphone");
@@ -1107,7 +1137,7 @@ TEST_CASE(
     CHECK(digital_music_on(*loaded).songs == digital_music_on(reader).songs);
 }
 
-TEST_CASE("downloading_initializes_unopened_media_once", "[digital_media]") {
+TEST_CASE("downloading_initializes_unopened_media_once", "[integration][digital_media]") {
     auto dummy = avatar{};
     auto reader = item::spawn("wrist_comp_budget");
     reader->ammo_set(itype_id("battery"), 100);
@@ -1124,7 +1154,7 @@ TEST_CASE("downloading_initializes_unopened_media_once", "[digital_media]") {
 
 TEST_CASE(
     "camera_photos_become_browsable_files_on_the_same_device",
-    "[digital_media][camera][savegame]") {
+    "[integration][digital_media][camera][savegame]") {
     const auto device_id = GENERATE("camera", "camera_pro", "smart_phone", "wrist_comp_budget");
     auto device = item::spawn(device_id);
     CHECK_FALSE(find_camera_photo_collection(*device));
@@ -1159,7 +1189,7 @@ TEST_CASE(
 
 TEST_CASE(
     "captured_photo_collections_can_be_revisited_and_copied_after_new_captures",
-    "[digital_media][camera]") {
+    "[integration][digital_media][camera]") {
     auto dummy = avatar{};
     auto device = item::spawn("camera_pro");
     auto& camera = *device;
@@ -1202,7 +1232,9 @@ TEST_CASE(
     CHECK(card->contents.front().get_var("CAMERA_EXTENDED_PHOTOS") == first);
 }
 
-TEST_CASE("genome_samples_reveal_monsters_in_the_reader_collection", "[digital_media][genome]") {
+TEST_CASE(
+    "genome_samples_reveal_monsters_in_the_reader_collection",
+    "[integration][digital_media][genome]") {
     auto dummy = avatar{};
     auto drive = item::spawn("usb_drive");
     auto sample = item::spawn("digital_genome_sample");
@@ -1225,7 +1257,9 @@ TEST_CASE("genome_samples_reveal_monsters_in_the_reader_collection", "[digital_m
     CHECK(digital_monster_photos(*reader).at(mtype_id("mon_black_rat")) == 4);
 }
 
-TEST_CASE("installed_genome_samples_can_update_the_creatures_tab", "[digital_media][genome]") {
+TEST_CASE(
+    "installed_genome_samples_can_update_the_creatures_tab",
+    "[integration][digital_media][genome]") {
     auto dummy = avatar{};
     auto reader = item::spawn("wrist_comp_budget");
     auto sample = item::spawn("digital_genome_sample");
@@ -1241,7 +1275,8 @@ TEST_CASE("installed_genome_samples_can_update_the_creatures_tab", "[digital_med
 }
 
 TEST_CASE(
-    "legacy_genome_drives_migrate_to_copyable_sample_files", "[digital_media][genome][savegame]") {
+    "legacy_genome_drives_migrate_to_copyable_sample_files",
+    "[integration][digital_media][genome][savegame]") {
     const auto drive_id =
         GENERATE("genome_drive", "genome_drive_black_rat", "genome_drive_wolf_mutant_huge");
     auto drive = item::spawn(drive_id);
@@ -1301,7 +1336,8 @@ TEST_CASE(
     CHECK(card->contents.front().get_var("DIGITAL_FILE_ID") == identity);
 }
 
-TEST_CASE("genome_workstation_finds_samples_inside_storage", "[digital_media][genome]") {
+TEST_CASE(
+    "genome_workstation_finds_samples_inside_storage", "[integration][digital_media][genome]") {
     auto dummy = avatar{};
     const auto storage_id =
         GENERATE("genome_drive", "usb_drive", "sd_memory_card", "eink_tablet_pc");
@@ -1322,7 +1358,8 @@ TEST_CASE("genome_workstation_finds_samples_inside_storage", "[digital_media][ge
 }
 
 TEST_CASE(
-    "genome_storage_accepts_usb_and_sd_cards_without_erasing_files", "[digital_media][genome]") {
+    "genome_storage_accepts_usb_and_sd_cards_without_erasing_files",
+    "[integration][digital_media][genome]") {
     const auto media_id = GENERATE("usb_drive", "sd_memory_card");
     auto dummy = avatar{};
     auto media = item::spawn(media_id);
@@ -1342,7 +1379,8 @@ TEST_CASE(
     CHECK(digital_genome_samples(dummy).size() == 1);
 }
 
-TEST_CASE("prefilled_genome_files_spawn_in_ordinary_usb_drives", "[digital_media][genome]") {
+TEST_CASE(
+    "prefilled_genome_files_spawn_in_ordinary_usb_drives", "[integration][digital_media][genome]") {
     const auto test = [&](std::vector<detached_ptr<item>> drives) {
         for (auto& drive : drives) {
             CHECK(drive->typeId() == itype_id("usb_drive"));
@@ -1355,7 +1393,9 @@ TEST_CASE("prefilled_genome_files_spawn_in_ordinary_usb_drives", "[digital_media
     test(item_group::items_from(item_group_id("digital_genome_sample_wolf_mutant_huge")));
 }
 
-TEST_CASE("encrypted_cards_hide_genome_samples_from_the_workstation", "[digital_media][genome]") {
+TEST_CASE(
+    "encrypted_cards_hide_genome_samples_from_the_workstation",
+    "[integration][digital_media][genome]") {
     auto dummy = avatar{};
     auto media = item::spawn("sd_memory_card");
     media->set_flag(flag_MC_ENCRYPTED);
@@ -1366,7 +1406,7 @@ TEST_CASE("encrypted_cards_hide_genome_samples_from_the_workstation", "[digital_
     CHECK(digital_genome_samples(dummy).empty());
 }
 
-TEST_CASE("reader_ports_control_storage_transfers", "[digital_media][ports]") {
+TEST_CASE("reader_ports_control_storage_transfers", "[integration][digital_media][ports]") {
     const auto reader_id =
         GENERATE("laptop", "laptop_screen_lit", "laptop_music", "smart_phone", "smart_phone_music",
                  "smart_phone_flashlight", "afs_atomic_smartphone", "wrist_comp_budget");

@@ -69,9 +69,18 @@ or systems and automated checks leave a gap. [Serve the existing Wasm build](../
 ./test all           # Linux and Wasm suites, then the player smoke checks
 ```
 
-CI runs the Linux unit suite with two workers and uploads its structured profile. Use
-`[unit]` for isolated cases, `[data]` for cases that need loaded definitions, and `[wasm]`
-for browser, video, or GPU cases. Legacy cases without those tags remain in integration.
+CI runs the Linux unit suite with two workers and uploads its structured profile.
+Every Catch2 case must have exactly one primary classification:
+
+| Tag             | Execution requirements                                                            |
+| --------------- | --------------------------------------------------------------------------------- |
+| `[unit]`        | No loaded game data, active world, or map initialization.                         |
+| `[data]`        | Loaded game definitions, but no active world or map.                              |
+| `[integration]` | An active world, map, or interacting game systems.                                |
+| `[wasm]`        | Browser-specific execution requirements, such as browser, video, or GPU behavior. |
+
+Subsystem tags and execution modifiers such as `[slow]` and `[.]` do not replace the primary
+tag. The runner checks every registered case before filtering, including hidden and slow cases.
 
 ## Run native tests in parallel
 
@@ -140,14 +149,17 @@ authored content or balance decisions.
   existing data loading and structural checks. Use manual or agent-driven gameplay to verify
   authored behavior, such as dialogue branches, progression, or a reward.
 - **Engine changes:** Add focused coverage for changed mechanics and avoid duplicating existing
-  tests. Prefer isolated `[unit]` cases and minimal, purpose-built fixtures. Use `[data]` when the
-  contract needs loaded definitions and integration only when it needs interacting game systems.
+  tests. Prefer isolated `[unit]` cases and minimal, purpose-built fixtures, then `[data]` when
+  the contract needs loaded definitions. Use `[integration]` only when the case has a concrete
+  dependency on initialized game systems. Calling `clear_all_state()` does not by itself justify
+  that classification.
 - **Bug fixes:** Test the underlying technical failure, not every content instance it affects.
   Use a production fixture only when it covers a concrete regression and a smaller fixture is
   impractical. Assert the reusable behavior, not incidental wording, quantities, or tuning.
 
 Give each new test a short `///` comment explaining what it checks, why it matters, and how it
-exercises the behavior.
+exercises the behavior. For new integration tests, also explain in that comment why a cheaper test
+environment is insufficient. Reviewers check that justification; the runner does not.
 
 ### Browser and UI changes
 

@@ -80,7 +80,7 @@ auto check_dimension_save_records(world& w, const std::string& dim_id, bool expe
 
 } // namespace
 
-TEST_CASE("sqlite map database accepts concurrent map writes", "[world][sqlite]") {
+TEST_CASE("sqlite map database accepts concurrent map writes", "[integration][world][sqlite]") {
     auto* const w = get_active_world();
     REQUIRE(w != nullptr);
 
@@ -105,7 +105,9 @@ TEST_CASE("sqlite map database accepts concurrent map writes", "[world][sqlite]"
     CHECK(all_written);
 }
 
-TEST_CASE("sqlite save rollback preserves resident and evicted map data", "[world][sqlite]") {
+TEST_CASE(
+    "sqlite save rollback preserves resident and evicted map data",
+    "[integration][world][sqlite]") {
     const auto evicted = GENERATE(false, true);
     CAPTURE(evicted);
     auto* const w = get_active_world();
@@ -149,7 +151,8 @@ TEST_CASE("sqlite save rollback preserves resident and evicted map data", "[worl
 }
 
 TEST_CASE(
-    "sqlite player connections opened during saves participate in rollback", "[world][sqlite]") {
+    "sqlite player connections opened during saves participate in rollback",
+    "[integration][world][sqlite]") {
     auto* const w = get_active_world();
     REQUIRE(w != nullptr);
     const auto dim = "sqlite_player_rollback_" + get_pid_string();
@@ -169,7 +172,8 @@ TEST_CASE(
     CHECK(w->read_player_mm_omt(dim, dimension_save_mmr, read_empty_json));
 }
 
-TEST_CASE("sqlite partial save commits release transactions for retry", "[world][sqlite]") {
+TEST_CASE(
+    "sqlite partial save commits release transactions for retry", "[integration][world][sqlite]") {
     auto* const w = get_active_world();
     REQUIRE(w != nullptr);
     const auto dim = "sqlite_partial_commit_" + get_pid_string();
@@ -264,7 +268,7 @@ TEST_CASE("dimension prefix queries preserve literal prefix boundaries", "[unit]
     CHECK(sqlite3_next_stmt(db, nullptr) == nullptr);
 }
 
-TEST_CASE("delete_dimension_data rejects unsafe dimension ids", "[world]") {
+TEST_CASE("delete_dimension_data rejects unsafe dimension ids", "[integration][world]") {
     auto* const w = get_active_world();
     REQUIRE(w != nullptr);
 
@@ -276,7 +280,8 @@ TEST_CASE("delete_dimension_data rejects unsafe dimension ids", "[world]") {
     CHECK_FALSE(w->delete_dimension_data(std::string("lua") + '\0' + "test"));
 }
 
-TEST_CASE("delete_dimension_data removes sqlite dimension save data", "[world][sqlite]") {
+TEST_CASE(
+    "delete_dimension_data removes sqlite dimension save data", "[integration][world][sqlite]") {
     auto* const w = get_active_world();
     REQUIRE(w != nullptr);
     const auto dim_id = "sqlite_delete_dimension_" + get_pid_string();
@@ -324,7 +329,7 @@ TEST_CASE("delete_dimension_data removes sqlite dimension save data", "[world][s
     REQUIRE(w->delete_dimension_data(sibling_dim_id));
 }
 
-TEST_CASE("sqlite map database accepts concurrent map reads", "[world][sqlite]") {
+TEST_CASE("sqlite map database accepts concurrent map reads", "[integration][world][sqlite]") {
     auto* const w = get_active_world();
     REQUIRE(w != nullptr);
 
@@ -351,7 +356,7 @@ TEST_CASE("sqlite map database accepts concurrent map reads", "[world][sqlite]")
     CHECK(all_read.load(std::memory_order_relaxed));
 }
 
-TEST_CASE("sqlite_read_that_throws_does_not_hide_later_writes", "[world][sqlite]") {
+TEST_CASE("sqlite_read_that_throws_does_not_hide_later_writes", "[integration][world][sqlite]") {
     auto* const w = get_active_world();
     const auto dim_id = "sqlite_failed_read_" + get_pid_string();
     const auto write = [&](const std::string& text) {

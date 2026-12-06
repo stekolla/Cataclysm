@@ -50,7 +50,7 @@ static void check_burst_penalty(
     check_burst_penalty(shooter, gun_type, {}, expected, bipod);
 }
 
-TEST_CASE("unskilled_burst_no_mods", "[ranged] [balance]") {
+TEST_CASE("unskilled_burst_no_mods", "[integration][ranged] [balance]") {
     clear_all_state();
     standard_npc shooter("Shooter", shooter_pos, {}, 0, 8, 8, 8, 8);
     // .22 SMG - the lightest burst (from a firearm) expected to be in the game
@@ -67,7 +67,7 @@ TEST_CASE("unskilled_burst_no_mods", "[ranged] [balance]") {
     check_burst_penalty(shooter, "m2browning", 1000);
 }
 
-TEST_CASE("average_burst_no_mods", "[ranged] [balance]") {
+TEST_CASE("average_burst_no_mods", "[integration][ranged] [balance]") {
     clear_all_state();
     standard_npc shooter("Shooter", shooter_pos, {}, 5, 10, 8, 8, 8);
     check_burst_penalty(shooter, "american_180", 0);
@@ -79,7 +79,7 @@ TEST_CASE("average_burst_no_mods", "[ranged] [balance]") {
 }
 
 // Near the best achievable by an unmodified human
-TEST_CASE("great_burst_no_mods", "[ranged] [balance]") {
+TEST_CASE("great_burst_no_mods", "[integration][ranged] [balance]") {
     clear_all_state();
     standard_npc shooter("Shooter", shooter_pos, {}, 10, 14, 14, 14, 14);
     check_burst_penalty(shooter, "american_180", 0);
@@ -90,7 +90,7 @@ TEST_CASE("great_burst_no_mods", "[ranged] [balance]") {
     check_burst_penalty(shooter, "m2browning", 230);
 }
 
-TEST_CASE("average_burst_bipod", "[ranged] [balance]") {
+TEST_CASE("average_burst_bipod", "[integration][ranged] [balance]") {
     clear_all_state();
     standard_npc shooter("Shooter", shooter_pos, {}, 5, 10, 8, 8, 8);
     check_burst_penalty(shooter, "m249", {}, 40, true);
@@ -99,7 +99,7 @@ TEST_CASE("average_burst_bipod", "[ranged] [balance]") {
     check_burst_penalty(shooter, "m1918", {"bipod"}, 190, true);
 }
 
-TEST_CASE("average_burst_modded", "[ranged] [balance]") {
+TEST_CASE("average_burst_modded", "[integration][ranged] [balance]") {
     clear_all_state();
     const std::vector<std::string> modset =
         {"adjustable_stock", "suppressor", "pistol_grip", "grip_mod"};

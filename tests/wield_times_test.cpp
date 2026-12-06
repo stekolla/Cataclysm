@@ -92,12 +92,12 @@ static void do_test(const bool generating_cases) {
                       spot, dummy, item::spawn("metal_tank"), 400);
 }
 
-TEST_CASE("Wield time test", "[wield]") {
+TEST_CASE("Wield time test", "[integration][wield]") {
     clear_all_state();
     do_test(false);
 }
 
-TEST_CASE("Wield time make cases", "[.]") {
+TEST_CASE("Wield time make cases", "[integration][.]") {
     clear_all_state();
     do_test(true);
 }

@@ -13,7 +13,8 @@
 static const mtype_id mon_dog("mon_dog");
 static const mtype_id mon_uafv_xm246e1("mon_uafv_xm246e1");
 
-TEST_CASE("make_friendly_does_not_downgrade_permanent_friendly", "[monster][friendly]") {
+TEST_CASE(
+    "make_friendly_does_not_downgrade_permanent_friendly", "[integration][monster][friendly]") {
     clear_all_state();
     move_player_out_of_the_way();
 
@@ -32,7 +33,9 @@ TEST_CASE("make_friendly_does_not_downgrade_permanent_friendly", "[monster][frie
     }
 }
 
-TEST_CASE("emp_does_not_make_permanent_friendly_robot_temporary", "[explosion][emp][monster]") {
+TEST_CASE(
+    "emp_does_not_make_permanent_friendly_robot_temporary",
+    "[integration][explosion][emp][monster]") {
     clear_all_state();
     move_player_out_of_the_way();
 
@@ -73,7 +76,8 @@ TEST_CASE("emp_does_not_make_permanent_friendly_robot_temporary", "[explosion][e
     }
 }
 
-TEST_CASE("lua_friendly_bindings_keep_permanent_friendly", "[lua][monster][friendly]") {
+TEST_CASE(
+    "lua_friendly_bindings_keep_permanent_friendly", "[integration][lua][monster][friendly]") {
     clear_all_state();
     move_player_out_of_the_way();
 

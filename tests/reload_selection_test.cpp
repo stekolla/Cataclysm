@@ -20,7 +20,7 @@
 #include <utility>
 #include <vector>
 
-TEST_CASE("reload_selection_supplied_options", "[reload][reload_selection]") {
+TEST_CASE("reload_selection_supplied_options", "[integration][reload][reload_selection]") {
     clear_all_state();
     auto& target = *item::spawn_temporary("sw_619", calendar::start_of_cataclysm, 0);
     auto& first_ammo = *item::spawn_temporary("38_special", calendar::start_of_cataclysm, 1);
@@ -75,7 +75,7 @@ TEST_CASE("reload_selection_supplied_options", "[reload][reload_selection]") {
     }
 }
 
-TEST_CASE("reload_single_discovered_option", "[reload][reload_selection]") {
+TEST_CASE("reload_single_discovered_option", "[integration][reload][reload_selection]") {
     clear_all_state();
     auto& who = get_avatar();
     auto& ammo = who.i_add(item::spawn("38_special", calendar::start_of_cataclysm, 6));
@@ -101,7 +101,7 @@ TEST_CASE("reload_single_discovered_option", "[reload][reload_selection]") {
     CHECK(uistate.lastreload == history);
 }
 
-TEST_CASE("reload_discovery_failure_precedence", "[reload][reload_selection]") {
+TEST_CASE("reload_discovery_failure_precedence", "[integration][reload][reload_selection]") {
     clear_all_state();
     auto& who = get_avatar();
 
@@ -147,7 +147,7 @@ TEST_CASE("reload_discovery_failure_precedence", "[reload][reload_selection]") {
     }
 }
 
-TEST_CASE("reload_loaded_revolver_rejects_speedloader", "[reload][reload_selection]") {
+TEST_CASE("reload_loaded_revolver_rejects_speedloader", "[integration][reload][reload_selection]") {
     clear_all_state();
     auto& who = get_avatar();
     auto& gun = who.i_add(item::spawn("sw_619", calendar::start_of_cataclysm, 0));
@@ -191,7 +191,7 @@ TEST_CASE("reload_stable_ordering", "[unit][reload][reload_selection]") {
           == std::vector{1, 2, 3, 4, 5, 6});
 }
 
-TEST_CASE("reload_npc_empty_selection", "[reload][reload_selection]") {
+TEST_CASE("reload_npc_empty_selection", "[integration][reload][reload_selection]") {
     clear_all_state();
     auto& who = spawn_npc({50, 50, 0}, "test_talker");
     clear_character(who);
@@ -212,7 +212,8 @@ TEST_CASE("reload_npc_empty_selection", "[reload][reload_selection]") {
     CHECK_FALSE(get_avatar().activity);
 }
 
-TEST_CASE("reload_discovery_source_order_and_mounted_range", "[reload][reload_selection]") {
+TEST_CASE(
+    "reload_discovery_source_order_and_mounted_range", "[integration][reload][reload_selection]") {
     clear_all_state();
     auto& who = get_avatar();
     auto& here = get_map();
@@ -254,7 +255,7 @@ TEST_CASE("reload_discovery_source_order_and_mounted_range", "[reload][reload_se
     CHECK(mounted.options.front().target == &gun);
 }
 
-TEST_CASE("reload_discovery_empty_magazine_inclusion", "[reload][reload_selection]") {
+TEST_CASE("reload_discovery_empty_magazine_inclusion", "[integration][reload][reload_selection]") {
     clear_all_state();
     auto& who = get_avatar();
     auto& gun = who.i_add(item::spawn("glock_19", calendar::start_of_cataclysm, 0));
@@ -278,7 +279,7 @@ TEST_CASE("reload_discovery_empty_magazine_inclusion", "[reload][reload_selectio
     CHECK(loaded.options.front().target == &gun);
 }
 
-TEST_CASE("reload_discovery_detachable_target_order", "[reload][reload_selection]") {
+TEST_CASE("reload_discovery_detachable_target_order", "[integration][reload][reload_selection]") {
     clear_all_state();
     auto& who = get_avatar();
     auto& gun = who.i_add(item::spawn("acr", calendar::start_of_cataclysm, 0));
@@ -318,7 +319,8 @@ TEST_CASE("reload_discovery_detachable_target_order", "[reload][reload_selection
     CHECK(discovery.options[3].ammo == &fuel);
 }
 
-TEST_CASE("reload_discovery_respects_magazine_parent_ammo", "[reload][reload_selection]") {
+TEST_CASE(
+    "reload_discovery_respects_magazine_parent_ammo", "[integration][reload][reload_selection]") {
     clear_all_state();
     auto& who = get_avatar();
     auto& gun = who.i_add(item::spawn("acr", calendar::start_of_cataclysm, 0));
@@ -350,7 +352,7 @@ TEST_CASE("reload_discovery_respects_magazine_parent_ammo", "[reload][reload_sel
     CHECK(accepted.options.front().ammo == &compatible);
 }
 
-TEST_CASE("reload_nonempty_precedes_cheaper_empty", "[reload][reload_selection]") {
+TEST_CASE("reload_nonempty_precedes_cheaper_empty", "[integration][reload][reload_selection]") {
     clear_all_state();
     auto& who = spawn_npc({50, 50, 0}, "test_talker");
     clear_character(who);

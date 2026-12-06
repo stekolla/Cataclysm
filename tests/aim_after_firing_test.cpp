@@ -38,7 +38,7 @@ auto fire_through_aim_activity(avatar& you, const tripoint_bub_ms& target) -> vo
 /// Checks that aim mode stays after the shot target is gone while another hostile is in range.
 /// A killed target leaves an empty tile, so the shot goes to an empty tile 5 tiles east.
 /// A zombie 10 tiles north must keep the player in ACT_AIM.
-TEST_CASE("aim_after_firing_keeps_aiming_after_kill", "[ranged][aiming]") {
+TEST_CASE("aim_after_firing_keeps_aiming_after_kill", "[integration][ranged][aiming]") {
     const auto opt = override_option("AIM_AFTER_FIRING", "true");
     auto& you = set_up_shooter();
     arm_character(you, "glock_19");
@@ -54,7 +54,7 @@ TEST_CASE("aim_after_firing_keeps_aiming_after_kill", "[ranged][aiming]") {
 /// Checks that aim mode uses the range of the current gun mode, not the base gun.
 /// M4A1 range is 36 and M433 grenade range is 60. test_m203_10 holds 10 grenades,
 /// so it is still loaded after the shot. A zombie 50 tiles east must keep ACT_AIM.
-TEST_CASE("aim_after_firing_uses_underbarrel_range", "[ranged][aiming]") {
+TEST_CASE("aim_after_firing_uses_underbarrel_range", "[integration][ranged][aiming]") {
     const auto opt = override_option("AIM_AFTER_FIRING", "true");
     auto& you = set_up_shooter();
     arm_character(you, "m4a1", {"test_m203_10"});
@@ -78,7 +78,7 @@ TEST_CASE("aim_after_firing_uses_underbarrel_range", "[ranged][aiming]") {
 
 /// Checks that aiming ends after the shot when no hostile is left.
 /// The shot goes to an empty tile. The next aim turn must stop with no ACT_AIM left.
-TEST_CASE("aim_after_firing_stops_without_targets", "[ranged][aiming]") {
+TEST_CASE("aim_after_firing_stops_without_targets", "[integration][ranged][aiming]") {
     const auto opt = override_option("AIM_AFTER_FIRING", "true");
     auto& you = set_up_shooter();
     arm_character(you, "glock_19");
@@ -92,7 +92,7 @@ TEST_CASE("aim_after_firing_stops_without_targets", "[ranged][aiming]") {
 /// Checks that pressing fire with aim already at its cap does not spend the turn.
 /// Recoil 5 is above threshold 3 but equals the aim cap 5, so more aiming cannot help.
 /// aim_until_ready must keep all 100 moves for the shot.
-TEST_CASE("aim_until_ready_keeps_moves_when_already_aimed", "[ranged][aiming]") {
+TEST_CASE("aim_until_ready_keeps_moves_when_already_aimed", "[integration][ranged][aiming]") {
     auto& you = set_up_shooter();
     arm_character(you, "glock_19");
     you.recoil = 5;

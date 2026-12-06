@@ -95,7 +95,7 @@ static auto food_or_food_container(item& it) -> item& {
     return it.is_food_container() ? it.contents.front() : it;
 }
 
-TEST_CASE("recipe_permutations", "[recipe]") {
+TEST_CASE("recipe_permutations", "[integration][recipe]") {
     clear_all_state();
     // Are these tests failing? Here's how to fix that:
     // If the average is over the upper bound, you need to increase the calories for the item
@@ -172,7 +172,7 @@ TEST_CASE("recipe_permutations", "[recipe]") {
     }
 }
 
-TEST_CASE("cooked_veggies_get_correct_calorie_prediction", "[recipe]") {
+TEST_CASE("cooked_veggies_get_correct_calorie_prediction", "[integration][recipe]") {
     clear_all_state();
     // This test verifies that predicted calorie ranges properly take into
     // account the "RAW"/"COOKED" flags.
