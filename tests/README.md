@@ -1,9 +1,12 @@
 # Test Cataclysm
 
 The test cases in `tests/` use the [Catch2 framework](https://github.com/catchorg/Catch2).
-Start with a named regression or a narrow tag that covers the behavior you changed.
 
 ## Run focused checks
+
+Follow [build-validation](../.agents/skills/build-validation/SKILL.md#verify-behavior) for
+local execution limits. Start with the smallest selection that verifies the change; leave
+broader regression testing to CI by default.
 
 Pass a quoted Catch2 test name, tag, or wildcard to a suite. Use `--list` to find eligible
 case names. Listing uses the existing binary and skips game initialization.
@@ -32,7 +35,6 @@ that exercise the changed behavior; a successful compile or test listing does no
 ./test integration 'mission_fixture_delivery_requires_explicit_deposit' --no-build
 ./test data 'game_data_loads_and_finalizes' --no-build
 ./test wasm 'dialogue_window_handles_keyboard_input'
-./test wasm 'dialogue_window_handles_keyboard_input' --no-build
 ```
 
 Unit cases skip game initialization. Data cases use the production definition loader and test
@@ -45,41 +47,20 @@ binary directly, use a fresh `--user-dir` for each concurrent run.
 
 ## Choose validation by change
 
-| Change                                | Start with                                                                                                                                    |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Markdown                              | Formatting and affected links                                                                                                                 |
-| Authored dialogue, missions, or items | Existing syntax and structural checks, `./test data game_data_loads_and_finalizes --no-build`, and an interactive check when behavior matters |
-| Dialogue or mission engine logic      | A focused test of the affected mechanism, using loaded definitions or a world only if needed                                                  |
-| C++ logic                             | Targeted object compilation and a named test when behavior changes                                                                            |
-| Bundled Lua                           | [Static checks](../docs/en/write-bundled-lua.md#validate-without-the-browser) and a named headless test                                       |
-| Browser input or rendering            | A named Wasm test using the affected window or renderer                                                                                       |
-| Browser assets                        | Refresh the asset packages and inspect the affected result                                                                                    |
+Use the [build-validation checklist](../.agents/skills/build-validation/SKILL.md#select-checks)
+to choose checks by change type. For dialogue and mission JSON, syntax checks are not enough:
+run the existing game data-load check with `./test data 'game_data_loads_and_finalizes' --no-build`
+when the executable is current, or omit `--no-build` when it needs rebuilding.
 
-Run the affected full suite when a change touches shared behavior outside the focused checks
-or the scope of a regression is unclear. Use a manual playthrough when behavior spans screens
-or systems and automated checks leave a gap. [Serve the existing Wasm build](../build-scripts/README.md#testing-and-reusing-a-browser-build).
+## Choose a test suite
 
-```sh
-./test unit          # Isolated Linux unit suite (also: ./test)
-./test data          # Linux data suite
-./test integration   # Linux gameplay integration suite
-./test linux         # All three Linux suites
-./test browser-smoke # Standalone player game startup, sizing, and browser saves
-./test wasm          # Wasm Catch2 suite
-./test all           # Linux and Wasm suites, then the player smoke checks
-```
-
-CI builds the Linux test executable once, reuses it in separate unit, data, and
-integration steps, and uploads their profiles. The browser job uses the `wasm-ci`
-preset to build the release game and Wasm test executable together, then runs Wasm
-Catch2 tests and browser smoke checks in separate steps against those local outputs.
 Every Catch2 case must have exactly one primary classification:
 
 | Tag             | Execution requirements                                                            |
 | --------------- | --------------------------------------------------------------------------------- |
 | `[unit]`        | No loaded game data, active world, or map initialization.                         |
 | `[data]`        | Loaded game definitions, but no active world or map.                              |
-| `[integration]` | An active world, map, or interacting game systems.                                |
+| `[integration]` | A concrete dependency on initialized world or game-session state.                 |
 | `[wasm]`        | Browser-specific execution requirements, such as browser, video, or GPU behavior. |
 
 Subsystem tags and execution modifiers such as `[slow]` and `[.]` do not replace the primary
@@ -93,10 +74,7 @@ memory, budgets 5 GiB per integration worker or 1 GiB per unit or data worker, a
 that policy. With `--no-build`, both full and filtered runs reuse the existing executable.
 
 ```sh
-./test integration --jobs auto
-./test integration '[vehicle]' --jobs 4 --no-build
-./test integration 'failing_case_name' --jobs 1 --seed 1 --no-build
-./test integration --jobs 4 --order rand --seed 1337 --no-build
+./test integration '[vehicle]' --jobs auto --no-build
 ```
 
 The worker count applies to one invocation. Each worker uses a private working directory,
@@ -144,40 +122,24 @@ comparing runs. See the [native test benchmark](performance.md) and the
 
 ## Guidelines
 
-Automated tests validate software behavior and reusable gameplay mechanisms, not individual
-authored content or balance decisions.
-
-- **Content-only changes:** Do not add dedicated C++ integration tests or automated browser
-  regressions for individual NPCs, quests, factions, merchants, encounters, or locations. Run
-  existing data loading and structural checks. Use manual or agent-driven gameplay to verify
-  authored behavior, such as dialogue branches, progression, or a reward.
-- **Engine changes:** Add focused coverage for changed mechanics and avoid duplicating existing
-  tests. Prefer isolated `[unit]` cases and minimal, purpose-built fixtures, then `[data]` when
-  the contract needs loaded definitions. Use `[integration]` only when the case has a concrete
-  dependency on initialized game systems. Calling `clear_all_state()` does not by itself justify
-  that classification.
-- **Bug fixes:** Test the underlying technical failure, not every content instance it affects.
-  Use a production fixture only when it covers a concrete regression and a smaller fixture is
-  impractical. Assert the reusable behavior, not incidental wording, quantities, or tuning.
-
-Check existing coverage before adding a test. Cover each distinct technical contract, not every
-instance of it, and delete obsolete tests rather than keeping them alongside their replacements.
-Use the smallest fixture, shortest simulation, and fewest inputs that exercise the contract.
-Exhaustive generators and nested permutations need a concrete justification. Use local state
-instead of a full game reset whenever local state is sufficient.
+Use the [test-quality skill](../.agents/skills/test-quality/SKILL.md) to decide whether
+coverage is missing and how to structure it. Engine changes do not automatically need new tests:
+check existing coverage first. Do not add dedicated automated coverage for individual authored
+content or balance decisions in any classification. Use existing validation and interactive
+gameplay to check authored behavior such as dialogue branches, progression, or rewards.
 
 Give each new test a short `///` comment explaining what it checks, why it matters, and how it
-exercises the behavior. For new integration tests, also explain in that comment why a cheaper test
-environment is insufficient. Reviewers check that justification; the runner does not.
+exercises the behavior. For a new integration test, name the dependency that requires initialized
+world or game-session state. Reviewers check that justification; the runner does not.
 
 ### Browser and UI changes
 
 Use the [interactive browser harness](../build-scripts/README.md#interactive-browser-testing)
 and [browser-testing skill](../.agents/skills/browser-testing/SKILL.md) to check real keyboard
-navigation, rendered screens, and gameplay flows against the existing player. This complements,
-but does not replace, browser smoke tests and automated Catch2 regression tests for reusable UI
-behavior. Harness scenarios prepare starting states for interactive checks (for example, a
-quest turn-in or a visit to an authored location). They are not automated regression cases.
+navigation, rendered screens, and gameplay flows against the existing player. Use automated
+checks for reusable UI behavior when needed. Harness scenarios prepare starting states for
+interactive checks (for example, a quest turn-in or a visit to an authored location).
+They are not automated regression cases.
 
 - Exercise the production refresh path in UI regression tests. Do not prepare layout or paging
   manually.
@@ -189,9 +151,9 @@ quest turn-in or a visit to an authored location). They are not automated regres
   other playable. Check death reload on both Survivor and Extinction.
 
 Survivor is the baseline for new worlds. Keep difficulty balance in the preset table
-in [`world.cpp`](../src/world.cpp). Test the stored option values as well as the displayed
-preset: loading a save must not reapply the current preset table. The original seed text is
-for sharing, not for identifying the save directory.
+in [`world.cpp`](../src/world.cpp). Check that stored options and the displayed preset survive
+a save round trip without pinning production values: loading a save must not reapply the
+current preset table. The original seed text is for sharing, not for identifying the save directory.
 
 ### Mission and dialogue changes
 
@@ -212,7 +174,7 @@ on exit. Do not reinitialize the live tables: that removes registrations needed 
 ```sh
 ./test unit 'lua_require_relative' --no-build
 ./test data 'game_data_loads_and_finalizes' --no-build
-./test integration 'lua_cooking_enjoy_bonus_applies_to_unheated_comestibles' --no-build
+./test unit 'lua_cooking_enjoy_bonus_applies_to_unheated_comestibles' --no-build
 ```
 
 Replace the example with the case that exercises your change. For Lua-only edits, the
@@ -231,9 +193,9 @@ testing. Several tests have been rendered flaky by properties of randomly genera
 interactions between tests via global objects (often the player object). As a general guideline,
 test cases should be standalone (one test should not rely on the output of another).
 
-When generating objects with json definitions, use REQUIRE statements to assert the properties of
-the objects that the test needs. This protects the test from shifting json definitions by making it
-apparent what about the object changed to cause the test to break.
+When generating objects from JSON definitions, use `REQUIRE` to assert only the prerequisites
+the test actually needs. For example, require enough charges for a payment rather than pinning
+the fixture's exact production charge count.
 
 `clear_all_state()` disables normal map generation. When a test needs production mapgen, save the
 previous `disable_mapgen` value and turn mapgen back on after clearing state.
@@ -246,7 +208,6 @@ For an overmap-only assertion, use `Character::setpos` on the fixture avatar to 
 absolute coordinates. The player override also updates the reality bubble and can load or
 generate local maps during a long move or z-level change.
 
-For authoring deterministic tests, use the [test-quality skill](../.agents/skills/test-quality/SKILL.md).
 Keep scenarios and assertions about a specific feature with its task guidance.
 
 ## Browser gameplay scenarios

@@ -17,22 +17,16 @@
   for any active build, including one started in an earlier turn.
 - Format touched files with the CI-pinned tools before building or testing. Do not keep
   unrelated formatter changes. For Markdown, also check affected links.
-- Start with a targeted native test. For broader gameplay validation, use
-  `./test integration --jobs auto` and reproduce failures with `--jobs 1`.
-  See the [test runner guide](tests/README.md#run-native-tests-in-parallel).
-- Give every Catch2 case exactly one primary tag: `[unit]`, `[data]`, `[integration]`, or `[wasm]`.
-  Prefer `[unit]`, then `[data]` when loaded definitions suffice. Use `[integration]` only for
-  a concrete dependency on initialized game systems; explain in a short comment why a cheaper
-  environment is insufficient. Calling `clear_all_state()` alone does not justify integration.
-  Test reusable behavior, not individual authored content. For content-only changes, use existing
-  validation and interactive gameplay checks instead of dedicated integration or browser tests. Run a game data-load check
-  for dialogue and mission JSON; syntax is not enough. See the [testing policy](tests/README.md#guidelines).
+- Follow the [test-quality skill](.agents/skills/test-quality/SKILL.md) when deciding whether
+  to add, modify, or remove tests. Changes do not automatically require new tests. Do not add
+  dedicated automated tests for authored content or balance decisions in any test classification.
 - Keep foundational headers stable. Prefer direct includes, implementation-local constants,
   and existing subsystem interfaces where they fit. Avoid indirect calls or extra allocations
   solely to reduce header dependencies. See [PIMPL for private subsystem state](docs/en/cpp-conventions.md#pimpl-for-private-subsystem-state).
 - Follow the [build-validation skill](.agents/skills/build-validation/SKILL.md) when compiling or
-  validating changes. Choose checks by change and risk; default to targeted C++ object
-  compilation for intermediate checks and to resolve compile errors.
+  validating changes. Run only the local checks needed to verify the change and leave broader
+  regression testing to CI by default. Use targeted C++ object compilation for intermediate
+  checks and to resolve compile errors.
 - Estimate rebuild scope before a complete game or test build. Get user approval for more than
   50 pending C++ compilation actions unless already authorized. If the count is inconclusive,
   investigate without compiling; get approval or defer if it remains unknown.

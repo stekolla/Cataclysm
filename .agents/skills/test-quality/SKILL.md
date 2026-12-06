@@ -5,31 +5,54 @@ description: Write or review Cataclysm tests that avoid flakes, use deterministi
 
 # Test Quality
 
-Use when adding or changing automated tests. Follow [build-validation](../build-validation/SKILL.md)
-to decide when and how to compile and run them.
+Use when deciding whether to add, modify, or remove automated tests. Follow
+[build-validation](../build-validation/SKILL.md) to decide when and how to compile and run them.
 
-## Gates
+## Decide whether coverage is necessary
 
-- Check existing coverage before adding a test. Test each distinct technical contract, not
-  every instance of it or incidental implementation details. Delete obsolete tests instead of
-  keeping them alongside replacement coverage.
-- Use the minimum fixture, simulation duration, and input set that exercise the contract.
-  Justify exhaustive generators or nested permutations with coverage that smaller cases miss.
-- Test reusable behavior, not authored content or balance. For content-only changes, use
-  existing structural checks and interactive gameplay instead of dedicated integration or
-  browser regressions. Use a production fixture only for a concrete technical regression
-  when a smaller fixture is impractical. See the [testing policy](../../../tests/README.md#guidelines).
-- Give each Catch2 case exactly one primary tag. Prefer `[unit]` without game data, a world, or a
-  map, then `[data]` for loaded definitions without a world or map. Use `[integration]` only for
-  a concrete dependency on initialized game systems, and `[wasm]` for browser-specific execution
-  requirements. `[slow]` and `[.]` are modifiers, not classifications.
-- For new integration tests, add a short review comment in the source explaining why a cheaper
-  execution environment is insufficient. Calling `clear_all_state()` alone does not justify
-  integration classification.
+- Check existing coverage first. If it adequately covers the changed behavior, do not add a test.
+- When a distinct technical contract is missing, extend existing coverage where practical.
+  Create a new test only if it provides meaningful coverage otherwise absent.
+- Remove obsolete or redundant coverage when replacing it.
+
+## Test reusable behavior
+
+- Test mechanisms and behavioral contracts, not each instance of them. In every automated
+  classification, do not add dedicated tests for individual NPCs, quests, dialogue trees,
+  merchants, locations, items, or other authored content. Do not enforce gameplay balance
+  decisions in tests.
+- For content changes, use existing structural validation and interactive gameplay checks.
+- Use a production fixture only when it demonstrates a distinct technical contract and a
+  smaller fixture is impractical.
+
+## Minimize execution requirements
+
+- Classify each Catch2 case by what it needs initialized, not how many components it exercises.
+  Give it exactly one primary tag. Prefer `[unit]` without game data, a world, or a map, then
+  `[data]` for loaded definitions without a world or map. Use `[integration]` only for a
+  concrete dependency on initialized world or game-session state and `[wasm]` for
+  browser-specific execution requirements. `[slow]` and `[.]` are modifiers, not classifications.
+- Interactions between locally constructed objects do not inherently need integration testing.
+  For each new integration test, add a short source comment naming the dependency that requires
+  initialized world or game-session state and why a cheaper environment cannot provide it.
+- Prefer local objects, deterministic fixtures, and directly establishing prerequisite state.
+  Do not use `clear_all_state()` as boilerplate; calling it does not justify integration.
+
+## Minimize test complexity
+
+- Use the smallest fixture, simulation duration, and input set that establish the contract.
+  Cover meaningful boundaries and distinct failure modes rather than exhaustive permutations.
+- Avoid statistical sampling when deterministic verification is sufficient. Do not simulate
+  unrelated gameplay to establish prerequisites.
+- Assert observable behavior, not incidental wording, production tuning values, or
+  implementation details.
+- Use `[slow]` only for legitimate expensive coverage that cannot reasonably be simplified.
+
+## Determinism and test harnesses
+
 - Use deterministic fixtures from `tests/data/TEST_DATA` for data with random, balance, or evolving behavior.
 - Avoid assertions that rely on probability, wall-clock time, locale, file order, or current global options unless the test pins them.
 - Reproduce reported flakes with the failing `--rng-seed` before accepting the fix.
-- When a CI test job fails, inspect its exact invocation. Reproduce it on the final revision with the same filters, ordering, seed, user directory, backend, and shard if applicable. A narrower tag filter or a different suite does not replace that check.
 - Keep Lua/C++ integration tests on real bound objects when the binding behavior is under test.
 - Load the production Lua module in a [headless test](../../../tests/README.md#lua-behavior)
   instead of copying its logic or requiring manual game setup. Reserve browser tests for
@@ -40,7 +63,6 @@ to decide when and how to compile and run them.
 
 ## Cleanup
 
-- Use local state instead of a full game reset when local state is sufficient.
 - Restore global state with `restore_on_out_of_scope` for calendar, options, globals, and singleton state.
 - Use `clear_map()` and explicit player placement when map contents matter.
 - Do not leave creatures, items, hooks, worlds, temp files, or option changes that can affect later tests.

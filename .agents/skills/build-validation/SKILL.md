@@ -25,7 +25,7 @@ Start with the minimum meaningful validation. Broaden it when the risk or impact
 | C++ implementation    | Targeted object compilation                                                                                                     |
 | C++ header            | Targeted compilation of affected and representative downstream consumers                                                        |
 | Gameplay behavior     | Targeted compilation and focused behavioral tests                                                                               |
-| Test implementation   | Compile and run the affected tests                                                                                              |
+| Test implementation   | Compile and run affected added or changed tests; for deletions alone, check compilation or discovery only if needed             |
 | Build configuration   | Configuration and targeted build checks                                                                                         |
 
 ## Compile targeted objects
@@ -56,6 +56,21 @@ If CMake regeneration obscures the action list, do not assume the build is inexp
 Explicit authorization to perform a large build satisfies the approval requirement.
 
 ## Verify behavior
+
+Run the smallest relevant set of tests that verifies the change. Group related tests into one
+invocation per required execution environment and reuse valid build artifacts. Do not rerun
+successful tests unless subsequent changes could invalidate their results. Do not execute tests
+solely because other tests were deleted.
+
+Leave comprehensive regression testing to existing CI unless a specific failure, unresolved
+correctness concern, or material risk warrants broader local verification, or the user requests
+it. Do not routinely vary RNG seeds, worker counts, platforms, or execution environments. Stop
+once the necessary checks pass.
+
+When reproducing a CI failure, inspect the failing invocation and match the settings relevant to
+the failure on the final revision, such as the filter, order, seed, user directory setup, backend,
+or shard. Keep the failure-triggering context; do not substitute a narrower filter if that loses
+it. Do not run other configurations without a specific reason.
 
 For Lua-only changes, prefer the existing Linux test executable with `--no-build` when it
 includes the relevant tests and bindings. It reads current scripts from the checkout; a
