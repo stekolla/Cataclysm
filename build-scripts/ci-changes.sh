@@ -33,6 +33,11 @@ else
                 ;;
         esac
         case "$path" in
+            tests/*.cpp|tests/*.h|tests/*.hpp|tests/CMakeLists.txt|tests/data/*|tests/lua/*|tests/browser/*|scripts/run-wasm-tests.py)
+                wasm=true
+                ;;
+        esac
+        case "$path" in
             src/*|data/*)
                 wasm=true
                 linux=true

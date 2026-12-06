@@ -34,6 +34,13 @@
       "cacheVariables": { "TESTS": "OFF", "CMAKE_EXPORT_COMPILE_COMMANDS": "OFF", "CATA_DEVELOPMENT_BUILD": "OFF" }
     },
     {
+      "name": "wasm-ci",
+      "inherits": "wasm-release",
+      "displayName": "WebAssembly CI",
+      "description": "Build the release browser game and Wasm tests with shared engine objects.",
+      "cacheVariables": { "TESTS": "ON" }
+    },
+    {
       "name": "linux-tests",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "displayName": "Linux Test Runner",
@@ -59,6 +66,7 @@
     { "name": "wasm-tiles", "configurePreset": "wasm-tiles", "targets": [ "cataclysm-tiles" ] },
     { "name": "wasm-tests", "configurePreset": "wasm-tiles", "targets": [ "cata_test-tiles" ] },
     { "name": "wasm-release", "configurePreset": "wasm-release", "targets": [ "cataclysm-tiles" ] },
+    { "name": "wasm-ci", "configurePreset": "wasm-ci", "targets": [ "cataclysm-tiles", "cata_test-tiles" ] },
     { "name": "linux-tests", "configurePreset": "linux-tests", "targets": [ "cata_test" ] }
   ]
 }

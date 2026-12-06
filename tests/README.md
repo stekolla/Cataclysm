@@ -69,7 +69,10 @@ or systems and automated checks leave a gap. [Serve the existing Wasm build](../
 ./test all           # Linux and Wasm suites, then the player smoke checks
 ```
 
-CI runs the Linux unit suite with two workers and uploads its structured profile.
+CI builds the Linux test executable once, then reuses it for unit, data, and integration
+tests. It uploads the structured profiles for all three suites. The `wasm-ci` preset
+builds the release browser game and Wasm test executable together. CI runs Wasm Catch2
+tests and browser smoke checks against those outputs without rebuilding.
 Every Catch2 case must have exactly one primary classification:
 
 | Tag             | Execution requirements                                                            |

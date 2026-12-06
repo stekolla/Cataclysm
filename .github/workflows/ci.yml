@@ -122,6 +122,7 @@ jobs:
         run: bash build-scripts/lint-lua.sh
 
   build:
+    name: Browser build and tests
     needs: changes
     if: needs.changes.outputs.wasm == 'true'
     runs-on: ubuntu-24.04
@@ -144,11 +145,19 @@ jobs:
           key: wasm-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/Dockerfile') }}-${{ github.sha }}
           restore-keys: |
             wasm-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/Dockerfile') }}-
-      - name: Build
-        run: |
-          bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-release
+      - name: Build release game and Wasm tests
+        id: wasm-build
+        run: bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-ci
+      - name: Run Wasm tests
+        run: bash build-scripts/run-docker.sh ctest --test-dir out/build/wasm-ci --verbose --no-tests=error -R '^test-tiles$'
+      - name: Run browser smoke tests
+        if: ${{ !cancelled() && steps.wasm-build.outcome == 'success' }}
+        run: >-
+          bash build-scripts/run-docker.sh python3 scripts/run-wasm-tests.py
+          out/build/wasm-ci/web/cata_test-tiles.html --smoke-only
 
   fast-tests:
+    name: Linux tests
     needs: changes
     if: needs.changes.outputs.linux == 'true'
     runs-on: ubuntu-24.04
@@ -166,12 +175,21 @@ jobs:
             linux-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/Dockerfile') }}-
       - name: Check native test worker protocol
         run: python3 -m unittest discover -s scripts -p test_run_native_tests.py
+      - name: Build Linux test executable
+        id: linux-build
+        run: bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh linux-tests
       - name: Run Linux unit tests
-        run: ./test unit --jobs 2 --profile
+        run: ./test unit --no-build --jobs 2 --profile
+      - name: Run Linux data tests
+        if: ${{ !cancelled() && steps.linux-build.outcome == 'success' }}
+        run: ./test data --no-build --jobs 2 --profile
+      - name: Run Linux integration tests
+        if: ${{ !cancelled() && steps.linux-build.outcome == 'success' }}
+        run: ./test integration --no-build --jobs auto --profile
       - name: Upload Linux test report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: linux-unit-test-report
+          name: linux-test-report
           path: out/test-runs/
           if-no-files-found: ignore
