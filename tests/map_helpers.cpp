@@ -41,7 +41,7 @@ void clear_vehicles() {
 void wipe_map_terrain() {
     const test_performance::scope measure(test_performance::operation::wipe_map_terrain);
     auto& here = ::get_player_map();
-    const int submap_count = get_map().getmapsize();
+    const int submap_count = here.getmapsize();
     for (int z = -2; z <= OVERMAP_HEIGHT; ++z) {
         const ter_id terrain = z == 0 ? t_grass : z < 0 ? t_rock : t_open_air;
         for (int x = 0; x < submap_count * SEEX; ++x) {
@@ -138,12 +138,8 @@ static auto clear_simulated_fields() -> void {
 
 void clear_items(const int zlevel) {
     const test_performance::scope measure(test_performance::operation::clear_items);
-    const int mapsize = ::get_player_map().getmapsize() * SEEX;
-    for (int x = 0; x < mapsize; ++x) {
-        for (int y = 0; y < mapsize; ++y) {
-            ::get_player_map().i_clear(tripoint_bub_ms{x, y, zlevel});
-        }
-    }
+    auto& here = ::get_player_map();
+    for (const auto& tile : here.points_on_zlevel(zlevel)) { here.i_clear(tile); }
 }
 
 void clear_overmap() {
@@ -163,9 +159,8 @@ void clear_map() {
     // Limit the slower item cleanup to the levels used by most tests.
     for (int z = -2; z <= 0; ++z) { clear_items(z); }
     // Tests that call map::load move the bubble but not its load region. Outside the region, items
-    // are not processed and retained submaps of the bubble can be evicted. Cover the whole map,
-    // which is larger than g_mapsize in tests. Move the region before the grid reset, so that
-    // grids built by its load events do not stay cached.
+    // are not processed and retained submaps of the bubble can be evicted. Move the region
+    // before the grid reset, so that grids built by its load events do not stay cached.
     if (::get_player_map().has_active_load_region()) {
         const auto begin = ::get_player_map().get_abs_sub();
         const auto size = ::get_player_map().getmapsize();
@@ -179,16 +174,19 @@ void clear_map() {
 
 void put_player_underground() {
     // Make sure the player doesn't block the path of the monster being tested.
+    auto& here = ::get_player_map();
+    const auto middle = here.getmapsize() / 2;
     ::get_avatar().setpos(map_local_to_abs(
-        get_map(), tripoint_bub_ms(g_half_mapsize_x + SEEX - 1, g_half_mapsize_y + SEEY - 1, -2)));
+        here, tripoint_bub_ms((middle + 1) * SEEX - 1, (middle + 1) * SEEY - 1, -2)));
 }
 
 auto move_player_out_of_the_way() -> void {
-    auto& here = get_map();
+    auto& here = ::get_player_map();
+    const auto middle = here.getmapsize() / 2;
     ::get_avatar().setpos(map_local_to_abs(
         here,
-        tripoint_bub_ms(g_half_mapsize_x + SEEX - 1, g_half_mapsize_y + SEEY - 1,
-                        ::get_avatar().abs_pos().z())));
+        tripoint_bub_ms(
+            (middle + 1) * SEEX - 1, (middle + 1) * SEEY - 1, ::get_avatar().abs_pos().z())));
 }
 
 auto move_player_vertically(int z_change, bool force) -> void { g->vertical_move(z_change, force); }
@@ -201,21 +199,20 @@ auto spawn_test_monster(const std::string& monster_type, const tripoint_bub_ms& 
     return *added;
 }
 
-// Build a map of size MAPSIZE_X x MAPSIZE_Y around tripoint_bub_ms::zero() with a given
-// terrain, and no furniture, traps, or items.
+// Fill the ground level with the given terrain and remove furniture, traps, and items.
 void build_test_map(const ter_id& terrain) {
-    for (const tripoint_bub_ms& p : ::get_player_map().points_in_rectangle(
-             tripoint_bub_ms::zero(), tripoint_bub_ms(MAPSIZE * SEEX, MAPSIZE * SEEY, 0))) {
-        ::get_player_map().furn_set(p, furn_id("f_null"));
-        ::get_player_map().ter_set(p, terrain);
-        ::get_player_map().trap_set(p, trap_id("tr_null"));
-        ::get_player_map().i_clear(p);
+    auto& here = ::get_player_map();
+    for (const tripoint_bub_ms& p : here.points_on_zlevel(0)) {
+        here.furn_set(p, furn_id("f_null"));
+        here.ter_set(p, terrain);
+        here.trap_set(p, trap_id("tr_null"));
+        here.i_clear(p);
     }
 
     {
         const test_performance::scope measure(test_performance::operation::map_cache);
-        ::get_player_map().invalidate_map_cache(0);
-        ::get_player_map().build_map_cache(0, true);
+        here.invalidate_map_cache(0);
+        here.build_map_cache(0, true);
     }
 }
 
@@ -224,16 +221,9 @@ void build_water_test_map(const ter_id& surface, const ter_id& mid, const ter_id
     constexpr int z_bottom = -2;
 
     map& here = get_map();
-    for (const tripoint_bub_ms& p : here.points_in_rectangle(
-             tripoint_bub_ms::zero(), tripoint_bub_ms(MAPSIZE * SEEX, MAPSIZE * SEEY, z_bottom))) {
-
-        if (p.z() == z_surface) {
-            here.ter_set(p, surface);
-        } else if (p.z() < z_surface && p.z() > z_bottom) {
-            here.ter_set(p, mid);
-        } else if (p.z() == z_bottom) {
-            here.ter_set(p, bottom);
-        }
+    for (const int z : {z_bottom, -1, z_surface}) {
+        const auto& terrain = z == z_surface ? surface : z == z_bottom ? bottom : mid;
+        for (const auto& p : here.points_on_zlevel(z)) { here.ter_set(p, terrain); }
     }
 
     for (const int z : {z_bottom, -1, z_surface}) {

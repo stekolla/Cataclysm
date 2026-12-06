@@ -1142,6 +1142,7 @@ TEST_CASE("show available recipes with item as an ingredient", "[item][iteminfo]
         detached_ptr<item> det = item::spawn("iodine");
         item& iodine = *det;
         get_avatar().i_add(std::move(det));
+        iodine.remove_owner();
         get_avatar().clear_skills();
 
         THEN("nothing is craftable from it") {

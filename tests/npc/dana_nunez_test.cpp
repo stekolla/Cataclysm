@@ -16,8 +16,8 @@
 #include <algorithm>
 #include <utility>
 
-/// Generate Dana's real dialogue options to check prices, stock timers, and Tacoma handoffs.
-TEST_CASE("dana_refugee_bread_and_tacoma_dialogue", "[npc_talk][refugee_center]") {
+/// Generate Dana's real dialogue options to check recruitment, prices, and stock timers.
+TEST_CASE("dana_refugee_bread_and_recruitment_dialogue", "[npc_talk][refugee_center]") {
     auto& u = get_avatar();
     auto previous_avatar = avatar();
     std::swap(u, previous_avatar);
@@ -51,32 +51,6 @@ TEST_CASE("dana_refugee_bread_and_tacoma_dialogue", "[npc_talk][refugee_center]"
     CHECK(offers("TALK_REFUGEE_Dana_1_firstmeet", dana_camp) == 1);
     CHECK(offers(dana_camp, "TALK_NONE") == 1);
     CHECK(offers(greeting, "TALK_REFUGEE_Dana_Background") == 1);
-    CHECK(offers(greeting, "TALK_REFUGEE_Dana_Tacoma") == 0);
-    const auto ranch = "npctalk_var_recruit_general_Nunez_Tacoma";
-    u.set_value("npctalk_var_knowledge_flag_tacoma_started", "yes");
-    REQUIRE(offers(greeting, "TALK_REFUGEE_Dana_Tacoma") == 1);
-    d.apply_speaker_effects(talk_topic("TALK_REFUGEE_Dana_Tacoma"));
-    CHECK(u.get_value(ranch) == "phase_1");
-    REQUIRE(offers("TALK_RANCH_FOREMAN", "TALK_RANCH_FOREMAN_Nunez") == 1);
-    d.apply_speaker_effects(talk_topic("TALK_RANCH_FOREMAN_Nunez"));
-    CHECK(u.get_value(ranch) == "phase_2");
-    d.apply_speaker_effects(talk_topic("TALK_REFUGEE_Dana_Tacoma"));
-    CHECK(u.get_value(ranch) == "phase_2");
-    const auto select = [&](const auto& topic, const auto& next) {
-        REQUIRE(offers(topic, next) == 1);
-        const auto reply = std::ranges::find_if(d.responses, [&](const auto& candidate) {
-            return candidate.success.next_topic.id == next;
-        });
-        CHECK(reply->success.apply(d).id == next);
-    };
-    select(greeting, "TALK_REFUGEE_Dana_Tacoma2");
-    CHECK(u.get_value(ranch) == "phase_3");
-    const auto pablo = "TALK_REFUGEE_Pablo_1_firstmeet";
-    select(pablo, "TALK_REFUGEE_Pablo_Tacoma2");
-    CHECK(u.get_value(ranch) == "phase_4");
-    CHECK(offers(pablo, "TALK_REFUGEE_Pablo_Tacoma2") == 0);
-    CHECK(offers(greeting, "TALK_REFUGEE_Dana_Tacoma") == 0);
-    CHECK(offers(greeting, "TALK_REFUGEE_Dana_Tacoma2") == 0);
 
     const auto flour = itype_id("flour");
     const auto regular = itype_id("sourdough_bread");

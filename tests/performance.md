@@ -7,6 +7,70 @@ count shared pages more than once. Repeat the commands in the
 [test runner guide](README.md#profile-native-tests) on the same build and machine
 when comparing changes.
 
+## Normal-sized integration fixture
+
+The native integration fixture now initializes from `REALITY_BUBBLE_SIZE`, without changing
+production defaults or the 21 z-levels. The load-region regression checked that the map and
+runtime dimensions agree. An explicit option override also passed at 15 × 15 submaps.
+
+These seed-1 measurements use the same six-CPU, 9.69 GiB Linux VM and regular `--profile`
+mode. Startup figures below are from the comprehensive serial runs. The focused water-fixture
+and map-shift run independently recorded 3,024 resident submaps, 557 MiB after map load, and
+2.83 s of map loading. Loading complete 2 × 2 overmap tiles rounds the 11 × 11 fixture up to
+12 × 12 resident submaps on each level.
+
+| Metric                         | Previous baseline | After changes |
+| ------------------------------ | ----------------: | ------------: |
+| Default map dimensions         |           35 × 35 |       11 × 11 |
+| Initial resident submaps       |            27,216 |         3,024 |
+| Initial process RSS after load |         1,453 MiB |       558 MiB |
+| Initial map load time          |            3.19 s |        2.81 s |
+| Serial integration runtime     |          259.71 s |      144.01 s |
+| Serial peak sampled worker RSS |         5,583 MiB |     2,534 MiB |
+| Two-worker runtime             |         193.08 s* |       93.44 s |
+| Two-worker peak sampled RSS    |         8,588 MiB |     3,566 MiB |
+| Four-worker runtime            |     Not available |      53.82 s* |
+| Four-worker peak sampled RSS   |     Not available |     5,475 MiB |
+| Integration cases              |             1,058 |         1,041 |
+
+\* The previous two-worker run had a save/reload isolation failure. The new four-worker
+run executed all 1,041 cases but exposed an order-dependent recipe fixture: loading a
+character before it caused pickup to assign an owner to the test item. The fixture now
+clears that owner, and the two-case seed-1 reproducer passed after the fix. The comprehensive
+rerun was stopped before completion, so the four-worker time is diagnostic only. The
+automatic 5 GiB worker budget was not changed.
+
+The 171-case targeted run covered maps, vehicles, lighting, visibility, z-levels, map
+shifts, distribution grids, and world loading and generation. The completed serial and
+two-worker suites had identical case results, including the existing allowed failure in
+`avatar diving`.
+
+### Removed Tacoma coverage
+
+Exactly 17 full cases were removed:
+
+- `lumbermill_bulk_stock_and_restock`
+- `tacoma_bar_opening`
+- `tacoma_clinic_map_updates`
+- `tacoma_clinic_opening_delivery`
+- `tacoma_commerce_map_updates`
+- `tacoma_commerce_specialties`
+- `tacoma_community_map_updates`
+- `tacoma_crop_overseer_offers_independent_work`
+- `tacoma_crop_overseer_seed_stock`
+- `tacoma_field_seed_delivery`
+- `tacoma_first_visit_residents`
+- `tacoma_lumbermill_discovery`
+- `tacoma_nurse_projects`
+- `tacoma_phase_two_map_updates`
+- `tacoma_scavenger_depot_introduction`
+- `tacoma_story_dialogue`
+- `tacoma_story_sites`
+
+Tacoma-only assertions were also removed from mixed merchant and dialogue cases. The
+remaining Dana and Owen cases were retained; two were renamed to describe their remaining
+coverage. Comparing case manifests against the baseline confirmed no other deletions.
+
 ## Native build
 
 The existing `linux-tests` preset uses Clang 22 and `RelWithDebInfo`. The effective

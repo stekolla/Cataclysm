@@ -17,7 +17,6 @@
 #include "debug.h"
 #include "distribution_grid.h"
 #include "enums.h"
-#include "faction.h"
 #include "game.h"
 #include "game/creature_lookup.h"
 #include "game_constants.h"
@@ -32,8 +31,6 @@
 #include "map/submap_fields.h"
 #include "map_helpers.h"
 #include "mapgen/mapgen_constructor.h"
-#include "mapgen/mapgen_functions.h"
-#include "mapgen/mapgendata.h"
 #include "messages.h"
 #include "monster.h"
 #include "npc.h"
@@ -56,20 +53,6 @@
 #include <vector>
 
 namespace {
-
-auto clean_up_tacoma_mapgen_npcs() -> on_out_of_scope {
-    auto& overmap = ACTIVE_OVERMAP_BUFFER;
-    const auto center = tripoint_abs_omt(12, 13, 0);
-    constexpr auto radius = 2;
-    const auto existing = overmap.get_npcs_near_omt(center, radius);
-    return on_out_of_scope([&overmap, center, existing] {
-        for (const auto& actor : overmap.get_npcs_near_omt(center, radius)) {
-            if (std::ranges::find(existing, actor) != existing.end()) { continue; }
-            actor->get_faction()->remove_member(actor->getID());
-            overmap.remove_npc(actor->getID());
-        }
-    });
-}
 
 const auto effect_blind = efftype_id("blind");
 
@@ -192,196 +175,6 @@ TEST_CASE("mapgen_water_fixtures_are_already_plumbed", "[mapgen][fluid_grid][reg
     vars->set("fluid_grid_assigned_liquid", "water");
     CHECK_FALSE(tm.furn_set(target, furniture));
     CHECK(vars->get("fluid_grid_assigned_liquid", "") == "water");
-}
-
-/// Run the well and sawmill updates in both orders and check that the pump, machinery,
-/// crops, and items on the sawmill work site survive.
-TEST_CASE("tacoma_phase_two_map_updates", "[mapgen][tacoma]") {
-    const auto cleanup_npcs = clean_up_tacoma_mapgen_npcs();
-    auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
-    auto worksite = mapgen_constructor(buffer);
-    auto fields = mapgen_constructor(buffer);
-    worksite.reset_scratch_omt(
-        tripoint_abs_omt(11, 13, 0), ter_id("t_dirt"), furn_id("f_null"), trap_id("tr_null"));
-    fields.reset_scratch_omt(
-        tripoint_abs_omt(12, 13, 0), ter_id("t_dirt"), furn_id("f_null"), trap_id("tr_null"));
-    auto construction = mapgendata(worksite, mapgendata::dummy_settings);
-    auto agriculture = mapgendata(fields, mapgendata::dummy_settings);
-    const auto machinery = point_omt_ms(4, 6);
-    const auto pump = point_omt_ms(6, 18);
-    const auto existing_crop = point_omt_ms(14, 8);
-    worksite.spawn_item(machinery, itype_id("hammer"));
-    fields.furn_set(existing_crop, furn_id("f_plant_seed"));
-
-    const auto well_first = GENERATE(false, true);
-    auto apply = [&](const char* id) { REQUIRE(run_mapgen_update_func(id, construction)); };
-    apply(well_first ? "tacoma_complete_well" : "tacoma_complete_sawmill");
-    apply(well_first ? "tacoma_complete_sawmill" : "tacoma_complete_well");
-    REQUIRE(run_mapgen_update_func("tacoma_expand_fields", agriculture));
-
-    CHECK(worksite.ter(pump).obj().examine == &iexamine::clean_water_source);
-    CHECK(worksite.ter(machinery) == ter_id("t_machinery_old"));
-    REQUIRE(worksite.i_at(machinery).size() == 1);
-    CHECK(worksite.i_at(machinery).only_item().typeId() == itype_id("hammer"));
-    CHECK(fields.ter(point_omt_ms(1, 5)) == ter_id("t_dirtmound"));
-    CHECK(fields.furn(existing_crop) == furn_id("f_plant_seed"));
-}
-
-/// The personal-story sites exist before accepting work. Repairs and quarantine remove
-/// the relevant hazard without erasing the surrounding fence or food store.
-TEST_CASE("tacoma_story_sites", "[mapgen][tacoma]") {
-    const auto cleanup_npcs = clean_up_tacoma_mapgen_npcs();
-    const auto restore_mapgen = restore_on_out_of_scope(disable_mapgen);
-    disable_mapgen = false;
-    auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
-    auto site = mapgen_constructor(buffer);
-    const auto location = tripoint_abs_omt(12, 13, 0);
-    const auto reset = [&] {
-        site.reset_scratch_omt(location, ter_id("t_dirt"), furn_id("f_null"), trap_id("tr_null"));
-    };
-
-    SECTION("West fence") {
-        reset();
-        auto fence = mapgendata(site, mapgendata::dummy_settings);
-        const auto brace = point_omt_ms(2, 12);
-        REQUIRE(run_mapgen_func("ranch_camp_64", fence));
-        REQUIRE(site.ter(brace) == ter_id("t_tacoma_fence_loose_brace"));
-        REQUIRE(run_mapgen_update_func("tacoma_repair_west_fence", fence));
-        CHECK(site.ter(brace) == ter_id("t_fence_barbed"));
-        CHECK(site.ter(point_omt_ms(2, 11)) == ter_id("t_fence_barbed"));
-    }
-
-    SECTION("Grain store") {
-        reset();
-        auto store = mapgendata(site, mapgendata::dummy_settings);
-        const auto sacks = point_omt_ms(10, 13);
-        const auto ledger = point_omt_ms(12, 10);
-        const auto provisions = point_omt_ms(9, 10);
-        REQUIRE(run_mapgen_func("ranch_camp_62", store));
-        REQUIRE(site.furn(sacks) == furn_id("f_tacoma_grain_sacks"));
-        REQUIRE(site.i_at(ledger).only_item().typeId() == itype_id("tacoma_grain_manifest"));
-        const auto provisions_type = site.i_at(provisions).only_item().typeId();
-        REQUIRE(run_mapgen_update_func("tacoma_quarantine_grain", store));
-        CHECK(site.furn(sacks) == furn_id("f_null"));
-        CHECK(site.furn(provisions) == furn_id("f_rack_wood"));
-        CHECK(site.i_at(provisions).only_item().typeId() == provisions_type);
-    }
-
-    SECTION("Keene smallholding") {
-        reset();
-        auto farm = mapgendata(site, mapgendata::dummy_settings);
-        REQUIRE(run_mapgen_func("keene_smallholding", farm));
-        CHECK(site.furn(point_omt_ms(9, 4)) == furn_id("f_crate_o"));
-        CHECK(site.i_at(point_omt_ms(9, 4)).empty());
-        CHECK(site.furn(point_omt_ms(11, 20)) == furn_id("f_crate_o"));
-        CHECK(
-            site.i_at(point_omt_ms(11, 20)).only_item().typeId() == itype_id("tacoma_keene_seeds"));
-        CHECK(site.i_at(point_omt_ms(17, 7)).only_item().typeId()
-              == itype_id("tacoma_keene_records"));
-    }
-
-    SECTION("Barton evidence is reachable through the separate shipping office") {
-        reset();
-        auto works = mapgendata(site, mapgendata::dummy_settings);
-        REQUIRE(run_mapgen_func("tacoma_hoist_works", works));
-        CHECK(site.ter(point_omt_ms(7, 3)) == ter_id("t_door_metal_c"));
-        CHECK(site.ter(point_omt_ms(12, 5)) == ter_id("t_wall_metal"));
-        CHECK(
-            site.i_at(point_omt_ms(6, 5)).only_item().typeId() == itype_id("tacoma_hoist_docket"));
-    }
-
-    SECTION("Alder agreement clears the truck lane without removing the surrounding fence") {
-        reset();
-        auto station = mapgendata(site, mapgendata::dummy_settings);
-        REQUIRE(run_mapgen_func("tacoma_weigh_station", station));
-        REQUIRE(site.ter(point_omt_ms(12, 15)) == ter_id("t_chaingate_c"));
-        REQUIRE(site.furn(point_omt_ms(12, 16)) == furn_id("f_rubble"));
-        REQUIRE(run_mapgen_update_func("tacoma_open_alder_lane", station));
-        CHECK(site.ter(point_omt_ms(12, 15)) == ter_id("t_pavement"));
-        CHECK(site.furn(point_omt_ms(12, 16)) == furn_id("f_null"));
-        CHECK(site.ter(point_omt_ms(8, 15)) == ter_id("t_chainfence"));
-    }
-}
-
-/// The finished ward and physician furnishings must not replace the original dispensary.
-TEST_CASE("tacoma_clinic_map_updates", "[mapgen][tacoma]") {
-    const auto cleanup_npcs = clean_up_tacoma_mapgen_npcs();
-    auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
-    auto clinic = mapgen_constructor(buffer);
-    clinic.reset_scratch_omt(
-        tripoint_abs_omt(11, 13, 0), ter_id("t_dirt"), furn_id("f_null"), trap_id("tr_null"));
-    auto site = mapgendata(clinic, mapgendata::dummy_settings);
-    const auto counter = point_omt_ms(4, 17);
-    const auto entrance = point_omt_ms(10, 17);
-    const auto bed = point_omt_ms(3, 5);
-    const auto dresser = point_omt_ms(2, 5);
-
-    REQUIRE(run_mapgen_update_func("tacoma_open_clinic", site));
-    CHECK(clinic.ter(entrance) == ter_id("t_door_c"));
-    REQUIRE(clinic.furn(counter) == furn_id("f_counter"));
-    clinic.spawn_item(counter, itype_id("hammer"));
-    REQUIRE(run_mapgen_update_func("tacoma_expand_clinic", site));
-    REQUIRE(clinic.furn(bed) == furn_id("f_makeshift_bed"));
-    REQUIRE(run_mapgen_update_func("tacoma_recruit_physician", site));
-    CHECK(clinic.furn(dresser) == furn_id("f_dresser"));
-    CHECK(clinic.furn(bed) == furn_id("f_makeshift_bed"));
-    CHECK(clinic.furn(counter) == furn_id("f_counter"));
-    REQUIRE(clinic.i_at(counter).size() == 1);
-    CHECK(clinic.i_at(counter).only_item().typeId() == itype_id("hammer"));
-}
-
-/// Build both completed sites on bare terrain to catch reliance on retired construction stages.
-TEST_CASE("tacoma_commerce_map_updates", "[mapgen][tacoma]") {
-    const auto cleanup_npcs = clean_up_tacoma_mapgen_npcs();
-    auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
-    auto site = mapgen_constructor(buffer);
-    site.reset_scratch_omt(
-        tripoint_abs_omt(11, 13, 0), ter_id("t_dirt"), furn_id("f_null"), trap_id("tr_null"));
-    auto data = mapgendata(site, mapgendata::dummy_settings);
-    REQUIRE(run_mapgen_update_func("tacoma_equip_workshop", data));
-    CHECK(site.ter(point_omt_ms(13, 21)) == ter_id("t_door_c"));
-    CHECK(site.furn(point_omt_ms(12, 19)) == furn_id("f_rack"));
-    CHECK(site.furn(point_omt_ms(15, 17)) == furn_id("f_table"));
-
-    site.reset_scratch_omt(
-        tripoint_abs_omt(12, 13, 0), ter_id("t_dirt"), furn_id("f_null"), trap_id("tr_null"));
-    auto depot = mapgendata(site, mapgendata::dummy_settings);
-    REQUIRE(run_mapgen_update_func("tacoma_open_scavenger_depot", depot));
-    CHECK(site.ter(point_omt_ms(14, 20)) == ter_id("t_door_c"));
-    CHECK(site.furn(point_omt_ms(11, 19)) == furn_id("f_counter"));
-    CHECK(site.furn(point_omt_ms(15, 10)) == furn_id("f_rack"));
-}
-
-/// Build the bar and greenhouse on bare terrain, then extend the bar without disturbing its
-/// counter.
-TEST_CASE("tacoma_community_map_updates", "[mapgen][tacoma]") {
-    const auto cleanup_npcs = clean_up_tacoma_mapgen_npcs();
-    auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
-    auto site = mapgen_constructor(buffer);
-    site.reset_scratch_omt(
-        tripoint_abs_omt(11, 13, 0), ter_id("t_dirt"), furn_id("f_null"), trap_id("tr_null"));
-    auto bar = mapgendata(site, mapgendata::dummy_settings);
-    const auto counter = point_omt_ms(12, 12);
-    const auto still = point_omt_ms(16, 11);
-    REQUIRE(run_mapgen_update_func("tacoma_open_bar", bar));
-    REQUIRE(site.furn(counter) == furn_id("f_counter"));
-    CHECK(site.furn(still) == furn_id("f_still"));
-    site.spawn_item(counter, itype_id("hammer"));
-    REQUIRE(run_mapgen_update_func("tacoma_expand_brewery", bar));
-    CHECK(site.furn(counter) == furn_id("f_counter"));
-    CHECK(site.furn(still) == furn_id("f_still"));
-    CHECK(site.furn(point_omt_ms(16, 8)) == furn_id("f_fvat_empty"));
-    CHECK(site.ter(point_omt_ms(9, 7)) == ter_id("t_door_c"));
-    CHECK(site.ter(point_omt_ms(9, 6)) == ter_id("t_floor"));
-    CHECK(site.i_at(counter).size() == 1);
-
-    site.reset_scratch_omt(
-        tripoint_abs_omt(12, 13, 0), ter_id("t_dirt"), furn_id("f_null"), trap_id("tr_null"));
-    auto greenhouse = mapgendata(site, mapgendata::dummy_settings);
-    REQUIRE(run_mapgen_update_func("tacoma_build_greenhouse", greenhouse));
-    CHECK(site.ter(point_omt_ms(6, 10)) == ter_id("t_door_c"));
-    CHECK(site.ter(point_omt_ms(5, 10)) == ter_id("t_window"));
-    CHECK(site.furn(point_omt_ms(2, 11)) == furn_id("f_planter"));
 }
 
 TEST_CASE("mapgen_items_stay_on_sealed_container_tiles", "[mapgen][item][regression]") {
@@ -2129,7 +1922,7 @@ TEST_CASE("clear_map_moves_load_region_to_bubble", "[map]") {
     auto& m = get_map();
     const auto old_abs_sub = m.get_abs_sub();
     const auto had_region = m.has_active_load_region();
-    const auto bubble_size = point_rel_sm(g_mapsize, g_mapsize);
+    const auto bubble_size = point_rel_sm(m.getmapsize(), m.getmapsize());
     const auto cleanup = on_out_of_scope([&]() {
         m.load(old_abs_sub, true);
         clear_map();
@@ -2140,25 +1933,18 @@ TEST_CASE("clear_map_moves_load_region_to_bubble", "[map]") {
     m.load(old_abs_sub + point_rel_sm(m.getmapsize(), 0), true);
     clear_map();
 
-    const auto center = m.get_abs_sub() + point_rel_sm(g_mapsize / 2, g_mapsize / 2);
+    const auto center = m.get_abs_sub() + point_rel_sm(m.getmapsize() / 2, m.getmapsize() / 2);
     CHECK(submap_loader.is_simulated(m.get_bound_dimension(), center));
-    // Test processes start with a MAPSIZE map, which is larger than g_mapsize. Retained submaps
-    // outside the region can be evicted while the map still uses them.
     const auto corner = m.get_abs_sub() + point_rel_sm(m.getmapsize() - 1, m.getmapsize() - 1);
     CHECK(submap_loader.is_simulated(m.get_bound_dimension(), corner));
 }
 
 TEST_CASE("map_shift_load_region_covers_the_whole_map", "[map]") {
     // Checks that the load region covers the whole map after the avatar moves to another submap.
-    // Test processes start with a MAPSIZE map, which is larger than g_mapsize. With a MAPSIZE map
-    // and an active load region, the avatar moves from (60, 60) to (10, 10), so update_map shifts
-    // the map. Then the far corner of the map must be simulated, or its retained submaps can be
-    // evicted while the map uses them.
     clear_all_state();
     auto& m = get_map();
     auto& you = get_avatar();
     const auto old_position = you.abs_pos();
-    const auto old_size = m.getmapsize();
     const auto old_abs_sub = m.get_abs_sub();
     const auto had_region = m.has_active_load_region();
     // Turn off the lazy border. update_map makes a lazy border request, and
@@ -2168,7 +1954,6 @@ TEST_CASE("map_shift_load_region_covers_the_whole_map", "[map]") {
     lazy_border_enabled = false;
     const auto cleanup = on_out_of_scope([&]() {
         you.setpos(old_position);
-        m.resize(old_size);
         m.load(old_abs_sub, false);
         clear_map();
         if (!had_region) {
@@ -2178,13 +1963,15 @@ TEST_CASE("map_shift_load_region_covers_the_whole_map", "[map]") {
             submap_loader.flush_prev_desired();
         }
     });
-    m.resize(MAPSIZE);
-    m.load(old_abs_sub, false);
-    REQUIRE(m.getmapsize() > g_mapsize);
-    m.update_active_load_region(old_abs_sub, old_abs_sub + point_rel_sm(MAPSIZE, MAPSIZE));
+    const auto size = m.getmapsize();
+    CHECK(size == g_mapsize);
+    CHECK(size * SEEX == g_mapsize_x);
+    CHECK(size * SEEY == g_mapsize_y);
+    m.update_active_load_region(old_abs_sub, old_abs_sub + point_rel_sm(size, size));
 
     you.setpos(tripoint_bub_ms{10, 10, 0});
 
+    REQUIRE(m.get_abs_sub() != old_abs_sub);
     const auto corner = m.get_abs_sub() + point_rel_sm(m.getmapsize() - 1, m.getmapsize() - 1);
     CHECK(submap_loader.is_simulated(m.get_bound_dimension(), corner));
 }

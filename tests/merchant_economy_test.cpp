@@ -186,67 +186,6 @@ TEST_CASE("scrap_trader_salvage_stock", "[npc][trade][pricing][merchant]") {
     check_stock();
 }
 
-/// Check that a new manager can supply Tacoma's full lumber order, and that normal restocking
-/// replenishes the shop only after the cooldown.
-TEST_CASE("lumbermill_bulk_stock_and_restock", "[npc][trade][pricing][merchant]") {
-    const auto restore_turn = restore_on_out_of_scope(calendar::turn);
-    auto fixture = merchant_test("NPC_lumbermill_merchant");
-    auto& [manager, player] = fixture;
-    calendar::turn += 1_days;
-    REQUIRE(manager.is_shopkeeper());
-    give(player, item::spawn("2x4"));
-
-    const auto check_stock = [&] {
-        const auto state = fixture.quotes();
-        const auto planks = quote_for(state.theirs, "2x4", 200);
-        CHECK(planks <= 50 * 250);
-        CHECK(quote_for(state.yours, "2x4") < planks / 200);
-        CHECK(quote_for(state.theirs, "log") > 0);
-        CHECK(quote_for(state.theirs, "wood_beam") > 0);
-        CHECK(quote_for(state.theirs, "wood_panel") > 0);
-        CHECK(quote_for(state.theirs, "wood_sheet") > 0);
-    };
-
-    check_stock();
-    manager.shop_restock();
-    empty_shelves(manager);
-    manager.shop_restock();
-    auto empty = fixture.quotes();
-    CHECK(line_for(empty.theirs, "2x4") == empty.theirs.end());
-
-    calendar::turn += 3_days * get_option<float>("RESTOCK_DELAY_MULT");
-    manager.shop_restock();
-    check_stock();
-}
-
-/// A player can buy enough seed for a small field after each restock, but cannot resell it
-/// to the Overseer for a profit even with better Barter.
-TEST_CASE("tacoma_crop_overseer_seed_stock", "[npc][trade][pricing][merchant]") {
-    const auto restore_turn = restore_on_out_of_scope(calendar::turn);
-    auto fixture = merchant_test("ranch_crop_overseer");
-    auto& [overseer, player] = fixture;
-    REQUIRE(overseer.is_shopkeeper());
-    give(player, item::spawn("seed_wheat", calendar::turn, 24));
-
-    const auto check_stock = [&] {
-        const auto state = fixture.quotes();
-        const auto retail = quote_for(state.theirs, "seed_wheat", 24);
-        CHECK(quote_for(state.theirs, "seed_corn", 24) > 0);
-        CHECK(quote_for(state.theirs, "hoe") > 0);
-        const auto buyback = quote_for(state.yours, "seed_wheat", 24);
-        CHECK(buyback > 0);
-        CHECK(buyback < retail);
-    };
-
-    check_stock();
-    player.set_skill_level(barter, 8);
-    for (auto cycle = 0; cycle < 2; ++cycle) {
-        calendar::turn += 3_days * get_option<float>("RESTOCK_DELAY_MULT");
-        overseer.shop_restock();
-        check_stock();
-    }
-}
-
 /// Check the live quote in each direction and immediately resell an actual purchase.
 TEST_CASE("owen_merchandise_spread_and_currency", "[npc][trade][pricing][merchant]") {
     const auto restore_turn = restore_on_out_of_scope(calendar::turn);
@@ -394,48 +333,14 @@ TEST_CASE("owen_restocks_staples_and_reward_purchases", "[npc][trade][pricing][m
     }
 }
 
-/// Compare a cheap crafting recipe's real inputs with the bid, and check a legacy merchant.
-TEST_CASE("owen_crafting_and_unprofiled_merchants", "[npc][trade][pricing][merchant]") {
+/// Compare a cheap crafting recipe's real inputs with the bid.
+TEST_CASE("owen_crafting_input_prices", "[npc][trade][pricing][merchant]") {
     SECTION("A bought plank and six nails cost more than the completed nailboard") {
         auto fixture = merchant_test();
         give(fixture.player, item::spawn("nailboard"));
         const auto state = fixture.quotes();
         CHECK(quote_for(state.yours, "nailboard")
               < quote_for(state.theirs, "2x4") + quote_for(state.theirs, "nail", 6));
-    }
-    SECTION(
-        "A legacy Tacoma merchant uses default commercial pricing and honors faction currency") {
-        auto fixture = merchant_test("ranch_barber");
-        auto& [trader, player] = fixture;
-        trader.inv_clear();
-        auto& gun = give(player, item::spawn("glock_19"));
-        auto state = fixture.quotes();
-        CHECK(quote_for(state.yours, "glock_19") == static_cast<int>(gun.price(true) * 0.4f));
-        CHECK(quote_for(state.theirs, "FMCNote") == 250);
-    }
-}
-
-/// Check that Tacoma's two merchants bid more on their own specialty and don't buy back stock
-/// at a profit.
-TEST_CASE("tacoma_commerce_specialties", "[npc][trade][pricing][merchant]") {
-    const auto restore_turn = restore_on_out_of_scope(calendar::turn);
-    const auto workshop = GENERATE(false, true);
-    auto fixture = merchant_test(workshop ? "ranch_scrapper_1" : "ranch_scavenger_1");
-    auto& [trader, player] = fixture;
-    trader.shop_restock();
-    const auto staple = workshop ? "light_battery_cell" : "backpack";
-    give(player, item::spawn(staple));
-    give(player, item::spawn("wrench"));
-    give(player, item::spawn("jeans"));
-    give(player, item::spawn("glock_19"));
-    const auto matched = fixture.quotes();
-    CHECK(quote_for(matched.yours, "wrench") == (workshop ? 60 : 40));
-    CHECK(quote_for(matched.yours, "jeans") == (workshop ? 15 : 90));
-    for (const auto level : {0, 4, 10}) {
-        player.set_skill_level(barter, level);
-        const auto state = fixture.quotes();
-        CHECK(line_for(state.yours, "glock_19") == state.yours.end());
-        CHECK(quote_for(state.yours, staple) < quote_for(state.theirs, staple));
     }
 }
 

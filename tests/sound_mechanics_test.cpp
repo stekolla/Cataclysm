@@ -65,15 +65,13 @@ TEST_CASE("sound_filter_key_distinguishes_noise_fear", "[sound][unit]") {
 }
 
 TEST_CASE("queued_sounds_outside_resized_map_are_discarded", "[sound][resize]") {
-    auto& here = get_map();
-    const auto old_size = here.getmapsize();
+    auto here = map(13);
+    const auto context = scoped_map_context(here);
     const auto cleanup = on_out_of_scope([&]() {
         sounds::reset_sounds();
         sounds::clear_floodfill_que(true);
-        here.resize(old_size);
     });
     sounds::reset_sounds();
-    here.resize(13);
     const auto sources = std::array{
         tripoint_bub_ms(108, 0, 5), tripoint_bub_ms(0, 108, 5), tripoint_bub_ms(146, 40, 5),
         tripoint_bub_ms(107, 107, 5), tripoint_bub_ms(0, 0, 5)};
@@ -111,18 +109,8 @@ TEST_CASE("sounds_keep_absolute_positions_when_reality_bubble_resizes", "[sound]
     const auto cleanup = on_out_of_scope([&]() {
         sounds::reset_sounds();
         sounds::clear_floodfill_que(true);
-        // Re-applying a bubble size re-centers the map on the player, so restore
-        // the player position first.  Drive the resize machinery through the
-        // initial global bubble state (REALITY_BUBBLE_SIZE 4 matches the
-        // g_reality_bubble_size/g_mapsize globals the test process starts with),
-        // then restore the initial map window so tests sharing this process see
-        // the same map origin and scale as at process start.
         you.setpos(original_position);
-        {
-            const auto initial_bubble = override_option("REALITY_BUBBLE_SIZE", "4");
-            apply_game_option_changes();
-        }
-        here.resize(MAPSIZE);
+        apply_game_option_changes();
         here.load(original_map_origin, false);
         clear_all_state();
     });

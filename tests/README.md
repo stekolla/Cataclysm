@@ -192,8 +192,10 @@ the Linux test executable after [estimating compilation](../build-scripts/README
 
 ### Test isolation
 
-The integration runner defaults `REALITY_BUBBLE_SIZE` to the fixture's initial size
-(4) so game setup and save reloads do not shift the local coordinates used by tests.
+The integration runner loads an 11 × 11 submap bubble by default (`REALITY_BUBBLE_SIZE`
+4), matching gameplay. It applies any `--option_overrides` passed to the native
+test executable before sizing the map. Derive fixture bounds from the map itself,
+for example with `points_on_zlevel(z)`, instead of using the compile-time maximum.
 
 When creating tests, ensure that all objects used (directly or indirectly) are fully reset before
 testing. Several tests have been rendered flaky by properties of randomly generated objects or

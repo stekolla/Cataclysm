@@ -32,6 +32,7 @@
 #include "filesystem.h"
 #include "game.h"
 #include "game/active_world.h"
+#include "game/reality_bubble_config.h"
 #include "game/savegame_format.h"
 #include "init.h"
 #include "init_content.h"
@@ -314,7 +315,8 @@ static void init_global_game_state(
 
     sample_memory("avatar_initialized");
 
-    ::get_player_map() = map();
+    reality_bubble::init_from_options();
+    ::get_player_map().resize(g_mapsize);
     sample_memory("initial_map_allocated");
     disable_mapgen = true;
 

@@ -70,6 +70,7 @@
 #include "game/creature_queries.h"
 #include "game/current_dimension.h"
 #include "game/player_visibility.h"
+#include "game/reality_bubble_config.h"
 #include "game/savegame_format.h"
 #include "game/session_avatar.h"
 #include "game_constants.h"
@@ -288,11 +289,11 @@ static void init_bubble_config(int size) {
     g_visible_threshold = 1.0f / std::exp(LIGHT_TRANSPARENCY_OPEN_AIR * g_max_view_distance);
 }
 
-/// Read REALITY_BUBBLE_SIZE from options and update all runtime globals.
-/// Must be called before map construction (game::setup) and after each load.
-auto game::init_bubble_config_from_options() -> void {
+auto reality_bubble::init_from_options() -> void {
     init_bubble_config(get_option<int>("REALITY_BUBBLE_SIZE"));
 }
+
+auto game::init_bubble_config_from_options() -> void { reality_bubble::init_from_options(); }
 
 static auto debug_assert_player_map_origin(const char* context) -> void {
     const auto matches = ::get_player_map().get_abs_sub() == player_reality_bubble_origin().xy();

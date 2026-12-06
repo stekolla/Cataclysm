@@ -301,7 +301,9 @@ static auto can_catch_player(
     std::vector<detached_ptr<item>> temp;
     while (test_player.takeoff(test_player.i_at(-2), &temp));
 
-    const tripoint_bub_ms center{65, 65, 0};
+    const auto middle = get_map().getmapsize() / 2;
+    const auto center_submap = tripoint_bub_sm(middle, middle, 0);
+    const auto center = project_combine(center_submap, point_sm_ms(SEEX / 2 - 1, SEEY / 2 - 1));
     test_player.setpos(center);
     test_player.set_moves(0);
     // Give the player a head start.
@@ -318,16 +320,15 @@ static auto can_catch_player(
     for (int turn = 0; turn < 1000; ++turn) {
         test_player.mod_moves(target_speed);
         while (test_player.moves >= 0) {
-            test_player.setpos(test_player.bub_pos() + direction_of_flight);
-            if (test_player.bub_pos().x() < SEEX * int(MAPSIZE / 2)
-                || test_player.bub_pos().y() < SEEY * int(MAPSIZE / 2)
-                || test_player.bub_pos().x() >= SEEX * (1 + int(MAPSIZE / 2))
-                || test_player.bub_pos().y() >= SEEY * (1 + int(MAPSIZE / 2))) {
-                auto offset = center - test_player.bub_pos();
+            const auto next = test_player.bub_pos() + direction_of_flight;
+            if (project_to<coords::sm>(next) != center_submap) {
+                auto offset = center - next;
                 test_player.setpos(center);
                 test_monster.setpos(test_monster.bub_pos() + offset);
                 // Verify that only the player and one monster are present.
                 REQUIRE(g->num_creatures() == 2);
+            } else {
+                test_player.setpos(next);
             }
             const int move_cost = get_map().combined_movecost(
                 test_player.bub_pos(), test_player.bub_pos() + direction_of_flight, nullptr, 0);

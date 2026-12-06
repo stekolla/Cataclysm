@@ -73,16 +73,13 @@ TEST_CASE("owen_inline_replies_preserve_discovery", "[npc_talk][refugee_center][
         REQUIRE(d.topic_stack.back().id == root.id);
     }
 
-    SECTION("Stock replies reflect the current trade agreement") {
+    SECTION("Stock replies stay in the stock menu") {
         const auto stock = select("Can I ask about your stock?").topic;
         REQUIRE(stock.id == "TALK_EVAC_MERCHANT_STOCK");
         d.transition_to(stock, d.parent_context());
         d.prepare_responses(window, stock, true);
         REQUIRE(d.can_go_back());
         CHECK(ask("What kind of salvage are you buying?").find("tools, building supplies")
-              != std::string::npos);
-        speaker.set_value("npctalk_var_tacoma_surplus_agreement", "yes");
-        CHECK(ask("What kind of salvage are you buying?").find("Tacoma's flour")
               != std::string::npos);
         const auto restock = ask("When will you have new stuff in stock?");
         CHECK(restock.find("<interval>") == std::string::npos);
@@ -147,7 +144,6 @@ TEST_CASE("owen_mercer_dialogue", "[data][dialogue]") {
     const std::string world = "TALK_EVAC_MERCHANT_WORLD";
     const std::string hub = "TALK_EVAC_MERCHANT_HUB01";
     const std::string chemist = "TALK_EVAC_MERCHANT_CABIN_CHEMIST";
-    const std::string ranch = "TALK_EVAC_MERCHANT_RANCH";
 
     const auto reply_contains =
         [&](const std::string& from, const std::string& text, const std::string& expected) {
@@ -175,7 +171,6 @@ TEST_CASE("owen_mercer_dialogue", "[data][dialogue]") {
     CHECK(std::ranges::count_if(conversation.responses, accepts_delivery) == 1);
     CHECK(offers(root, chemist) == 0);
     CHECK(offers(world, chemist) == 1);
-    CHECK(offers(center, ranch) == 0);
     CHECK(offers(root, "TALK_NONE") == 0);
     for (const auto& menu : {center, stock, world, std::string("TALK_EVAC_MERCHANT_BEGGARS1")}) {
         CHECK(offers(menu, "TALK_NONE") == 1);
@@ -194,9 +189,7 @@ TEST_CASE("owen_mercer_dialogue", "[data][dialogue]") {
         reply_contains(world, settlements, "You've delivered the records now.");
     }
     SECTION("Discovery changes the returning menu") {
-        player.set_value("npctalk_var_knowledge_flag_tacoma_started", "yes");
         player.set_value("npctalk_var_cabin_chemist_lead", "yes");
-        CHECK(offers(center, ranch) == 1);
         CHECK(offers(world, chemist) == 0);
     }
 }

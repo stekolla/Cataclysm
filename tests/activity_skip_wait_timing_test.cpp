@@ -131,7 +131,6 @@ TEST_CASE("activity skip wait timing", "[.][benchmark][activity]") {
     });
     const auto extra_options = override_options(env_or("PROFILE_OPTS", ""));
     get_options().cache_to_globals();
-    // Test processes start with a map of MAPSIZE; the game sizes the map to the bubble.
     g->resize_reality_bubble_to(get_option<int>("REALITY_BUBBLE_SIZE"));
 
     if (only_scene == "fire") {
