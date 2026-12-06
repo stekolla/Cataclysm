@@ -15,7 +15,6 @@
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
 #include "overmap/overmapbuffer_registry.h"
-#include "regional_settings.h"
 #include "rng.h"
 #include "start_location.h"
 #include "state_helpers.h"
@@ -24,7 +23,6 @@
 #include "worldfactory.h"
 
 #include <array>
-#include <chrono>
 #include <cstdint>
 #include <iostream>
 #include <sstream>
@@ -317,22 +315,16 @@ auto generate_live_overmaps(std::array<int, 2> order, bool reload)
 
 auto check_live_overmap_fixture() -> void {
     const auto forward = generate_live_overmaps({0, 1}, false);
-    const auto compare = [&](std::array<int, 2> order, bool reload) {
-        CAPTURE(order[0], reload);
-        const auto actual = generate_live_overmaps(order, reload);
-        for (auto index = 0; index < 2; ++index) {
-            CAPTURE(index);
-            CHECK(actual[index].special_tiles == forward[index].special_tiles);
-            CHECK(actual[index].nonfixed_tiles == forward[index].nonfixed_tiles);
-            CHECK(actual[index].spanning_tiles == forward[index].spanning_tiles);
-            CHECK(actual[index].script_only_tiles == forward[index].script_only_tiles);
-            const auto terrain_matches = actual[index].terrain == forward[index].terrain;
-            CHECK(terrain_matches);
-        }
-    };
-    compare({1, 0}, false);
-    compare({0, 1}, true);
-    compare({1, 0}, true);
+    const auto reverse = generate_live_overmaps({1, 0}, true);
+    for (auto index = 0; index < 2; ++index) {
+        CAPTURE(index);
+        CHECK(reverse[index].special_tiles == forward[index].special_tiles);
+        CHECK(reverse[index].nonfixed_tiles == forward[index].nonfixed_tiles);
+        CHECK(reverse[index].spanning_tiles == forward[index].spanning_tiles);
+        CHECK(reverse[index].script_only_tiles == forward[index].script_only_tiles);
+        const auto terrain_matches = reverse[index].terrain == forward[index].terrain;
+        CHECK(terrain_matches);
+    }
     auto digest = std::uint64_t{14695981039346656037ULL};
     const auto append = [&](std::uint32_t value) { digest = (digest ^ value) * 1099511628211ULL; };
     for (const auto& om : forward) {
@@ -640,69 +632,3 @@ TEST_CASE("world_seed_character_reload", "[integration][overmap][save]") {
 
 /// Run the same seeded character save and load through Chromium.
 TEST_CASE("world_seed_character_reload_browser", "[wasm]") { check_world_seed_character_reload(); }
-
-/// Sample the real placement planner across seeds and regions without timing assertions.
-TEST_CASE("world_seed_placement_sample", "[integration][overmap]") {
-    auto* const original_world = get_active_world()->info;
-    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
-    const auto dim = dimension_id("test_seed_placement_sample");
-    auto info = WORLDINFO();
-    info.world_name = "test_seed_samples_" + get_pid_string();
-    REQUIRE_FALSE(dir_exist(info.folder_path()));
-    const auto cleanup = on_out_of_scope([&] {
-        unload_overmapbuffer_dimension(dim);
-        world_generator->set_active_world(original_world);
-        CHECK(remove_tree(info.folder_path()));
-    });
-    REQUIRE(info.save());
-    world_generator->set_active_world(&info);
-    const auto definitions = std::array{
-        overmap_special_id("test_seeded_nonfixed_site"), overmap_special_id("aircraft_carrier")};
-    for (const auto& id : definitions) { REQUIRE(id.is_valid()); }
-
-    for (const auto& region : {"default", "desert_test"}) {
-        REQUIRE(region_settings_map.contains(region));
-        for (const auto& input : {"0", "fault-lines-seed"}) {
-            info.initialize_seed(input);
-            unload_overmapbuffer_dimension(dim);
-            get_overmapbuffer(dim).current_region_type = region;
-            const auto inputs = overmap_generation::inputs{
-                *info.world_seed, get_option<int>("CITY_SIZE"), get_option<int>("CITY_SPACING")};
-            auto sites = std::array<std::optional<point_abs_om>, 2>();
-            auto first_ms = std::int64_t{};
-            constexpr auto radius = 2;
-            for (const auto& where : closest_points_first(point_abs_om{}, radius)) {
-                const auto started = std::chrono::steady_clock::now();
-                auto om = std::make_unique<overmap>(where, dim);
-                auto batch =
-                    overmap_special_batch(where, {&definitions[0].obj(), &definitions[1].obj()});
-                om->populate(dim, inputs, batch);
-                if (where == point_abs_om{}) {
-                    first_ms =
-                        std::chrono::duration_cast<std::chrono::milliseconds>(
-                            std::chrono::steady_clock::now() - started)
-                            .count();
-                }
-                for (const auto& entry : batch) {
-                    if (entry.instances_placed == 0) { continue; }
-                    const auto index = entry.special_details->id == definitions[0] ? 0 : 1;
-                    CHECK_FALSE(sites[index]);
-                    sites[index] = where;
-                }
-            }
-            for (auto index = 0; index < 2; ++index) {
-                const auto ring = sites[index] ? square_dist(sites[index]->raw(), point{}) : -1;
-                const auto cardinal_routes =
-                    ring == 0       ? 4
-                    : !sites[index] ? 0
-                    : sites[index]->x() == 0 || sites[index]->y() == 0
-                        ? 1
-                        : 0;
-                std::cout << "World seed sample region=" << region << " seed=" << *info.world_seed
-                          << " special=" << definitions[index].str() << " ring=" << ring
-                          << " cardinal_routes=" << cardinal_routes << " first_ms=" << first_ms
-                          << '\n';
-            }
-        }
-    }
-}

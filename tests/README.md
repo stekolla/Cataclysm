@@ -160,6 +160,12 @@ authored content or balance decisions.
   Use a production fixture only when it covers a concrete regression and a smaller fixture is
   impractical. Assert the reusable behavior, not incidental wording, quantities, or tuning.
 
+Check existing coverage before adding a test. Cover each distinct technical contract, not every
+instance of it, and delete obsolete tests rather than keeping them alongside their replacements.
+Use the smallest fixture, shortest simulation, and fewest inputs that exercise the contract.
+Exhaustive generators and nested permutations need a concrete justification. Use local state
+instead of a full game reset whenever local state is sufficient.
+
 Give each new test a short `///` comment explaining what it checks, why it matters, and how it
 exercises the behavior. For new integration tests, also explain in that comment why a cheaper test
 environment is insufficient. Reviewers check that justification; the runner does not.

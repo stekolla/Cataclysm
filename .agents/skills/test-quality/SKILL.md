@@ -10,7 +10,11 @@ to decide when and how to compile and run them.
 
 ## Gates
 
-- Test one behavior contract, not incidental implementation details.
+- Check existing coverage before adding a test. Test each distinct technical contract, not
+  every instance of it or incidental implementation details. Delete obsolete tests instead of
+  keeping them alongside replacement coverage.
+- Use the minimum fixture, simulation duration, and input set that exercise the contract.
+  Justify exhaustive generators or nested permutations with coverage that smaller cases miss.
 - Test reusable behavior, not authored content or balance. For content-only changes, use
   existing structural checks and interactive gameplay instead of dedicated integration or
   browser regressions. Use a production fixture only for a concrete technical regression
@@ -36,6 +40,7 @@ to decide when and how to compile and run them.
 
 ## Cleanup
 
+- Use local state instead of a full game reset when local state is sufficient.
 - Restore global state with `restore_on_out_of_scope` for calendar, options, globals, and singleton state.
 - Use `clear_map()` and explicit player placement when map contents matter.
 - Do not leave creatures, items, hooks, worlds, temp files, or option changes that can affect later tests.

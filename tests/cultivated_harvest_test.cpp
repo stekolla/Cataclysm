@@ -22,16 +22,14 @@ TEST_CASE("drying_mushrooms_preserves_their_effects", "[integration][farming][cr
     const auto& drying_recipe = recipe_id("dry_mushroom").obj();
     who.learn_recipe(&drying_recipe);
 
-    const auto mushroom_id = GENERATE("mushroom", "mushroom_morel");
-    const auto poisonous = GENERATE(false, true);
-    const auto hallucinogenic = GENERATE(false, true);
-    CAPTURE(mushroom_id, poisonous, hallucinogenic);
-    auto mushroom = item::spawn(mushroom_id, calendar::turn, 1);
-    if (poisonous) {
+    const auto has_hidden_effects = GENERATE(false, true);
+    CAPTURE(has_hidden_effects);
+    auto mushroom = item::spawn("mushroom", calendar::turn, 1);
+    if (has_hidden_effects) {
         mushroom->set_flag(flag_HIDDEN_POISON);
         mushroom->poison = 5;
+        mushroom->set_flag(flag_HIDDEN_HALLU);
     }
-    if (hallucinogenic) { mushroom->set_flag(flag_HIDDEN_HALLU); }
 
     SECTION("dehydrator_or_charcoal_smoker_recipe") {
         auto components = std::vector<detached_ptr<item>>{};
@@ -42,9 +40,9 @@ TEST_CASE("drying_mushrooms_preserves_their_effects", "[integration][farming][cr
         const auto is_dried = [](const auto& i) { return i.typeId() == itype_id("dry_mushroom"); };
         const auto products = who.items_with(is_dried);
         REQUIRE(products.size() == 1);
-        CHECK(products.front()->has_flag(flag_HIDDEN_POISON) == poisonous);
-        CHECK(products.front()->has_flag(flag_HIDDEN_HALLU) == hallucinogenic);
-        CHECK(products.front()->poison == (poisonous ? 5 : 0));
+        CHECK(products.front()->has_flag(flag_HIDDEN_POISON) == has_hidden_effects);
+        CHECK(products.front()->has_flag(flag_HIDDEN_HALLU) == has_hidden_effects);
+        CHECK(products.front()->poison == (has_hidden_effects ? 5 : 0));
     }
 
     SECTION("smoking_rack") {
@@ -58,9 +56,9 @@ TEST_CASE("drying_mushrooms_preserves_their_effects", "[integration][farming][cr
         REQUIRE(here.i_at(pos).size() == 1);
         const auto& product = here.i_at(pos).only_item();
         CHECK(product.typeId() == itype_id("dry_mushroom"));
-        CHECK(product.has_flag(flag_HIDDEN_POISON) == poisonous);
-        CHECK(product.has_flag(flag_HIDDEN_HALLU) == hallucinogenic);
-        CHECK(product.poison == (poisonous ? 5 : 0));
+        CHECK(product.has_flag(flag_HIDDEN_POISON) == has_hidden_effects);
+        CHECK(product.has_flag(flag_HIDDEN_HALLU) == has_hidden_effects);
+        CHECK(product.poison == (has_hidden_effects ? 5 : 0));
     }
 }
 
@@ -77,14 +75,16 @@ TEST_CASE("harvest_inheritance_is_configured_by_seed_json", "[farming][data]") {
     seed->set_flag(flag_HIDDEN_HALLU);
     seed->poison = 7;
 
-    const auto byproducts = GENERATE(false, true);
-    const auto harvest = get_cultivated_harvest(*seed, {.byproducts = byproducts});
-    REQUIRE(harvest.size() == (byproducts ? 3 : 2));
+    const auto harvest = get_cultivated_harvest(*seed, {.byproducts = true});
+    REQUIRE(harvest.size() == 3);
     for (const auto& product : harvest) {
         const auto is_byproduct = product->typeId() == itype_id("test_rag");
         CHECK(product->has_flag(flag_HIDDEN_ITEM) == (inherit_flags && !is_byproduct));
         CHECK_FALSE(product->has_flag(flag_HIDDEN_HALLU));
         CHECK(product->poison == (inherit_poison && !is_byproduct ? 7 : 0));
+    }
+    if (inherit_flags && inherit_poison) {
+        CHECK(get_cultivated_harvest(*seed, {.byproducts = false}).size() == 2);
     }
 }
 
@@ -103,9 +103,8 @@ TEST_CASE(
     culture->inherit_flags(*mushroom, recipe_id("mushroom_culture").obj());
     culture->set_flag(flag_HIDDEN_ITEM);
 
-    const auto byproducts = GENERATE(false, true);
-    auto harvest = get_cultivated_harvest(
-        *culture, {.plant_count = 1, .seed_count = 1, .byproducts = byproducts});
+    auto harvest =
+        get_cultivated_harvest(*culture, {.plant_count = 1, .seed_count = 1, .byproducts = true});
     REQUIRE(harvest.size() == 2);
     for (const auto& product : harvest) {
         CHECK(product->has_flag(flag_HIDDEN_POISON) == (variant == 1));

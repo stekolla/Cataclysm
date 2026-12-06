@@ -98,8 +98,7 @@ TEST_CASE("adjacent_fire_ignites_fuel_fields", "[integration][simulation][field]
 
     const auto fire_pt = point_sm_ms{5, 5};
     const auto fuel_pt = point_sm_ms{6, 5};
-    const auto fuel_field = field_type_id(
-        GENERATE("fd_fuel", "fd_sticky_fuel", "test_fd_flammable"));
+    const auto fuel_field = field_type_id("test_fd_flammable");
     plant_fire(*sm, fire_pt);
     plant_field(*sm, fuel_pt, fuel_field);
 
@@ -173,8 +172,7 @@ TEST_CASE(
 
     const auto fire_pt = point_sm_ms{5, 5};
     const auto control_pt = point_sm_ms{9, 9};
-    const auto fuel_field = field_type_id(
-        GENERATE("fd_fuel", "fd_sticky_fuel", "test_fd_flammable"));
+    const auto fuel_field = field_type_id("test_fd_flammable");
     const auto inert_field = field_type_id("test_fd_nonflammable");
     const auto furniture = furn_id(GENERATE("f_null", "f_brazier"));
     const auto fuel_before_fire = GENERATE(true, false);

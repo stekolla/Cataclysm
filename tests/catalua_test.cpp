@@ -1896,9 +1896,6 @@ TEST_CASE("lua_examine_dimension_travel_reenters_mapgen_and_save_hooks", "[integ
     save_hooks[1] = [&](sol::table /*params*/) { ++save_calls; };
     hooks["on_game_save"] = save_hooks;
 
-    auto cleanup_function = std::string{};
-    SECTION("reset") { cleanup_function = "reset_dimension"; }
-    SECTION("delete") { cleanup_function = "delete_dimension"; }
     auto completed = false;
     callbacks.set_function(id, [&](sol::table /*params*/) {
         auto opts = lua.create_table();
@@ -1917,7 +1914,7 @@ TEST_CASE("lua_examine_dimension_travel_reenters_mapgen_and_save_hooks", "[integ
         auto back = lua.create_table_with("dimension_id", "", "target_ms", return_pos);
         auto returned = travel(back);
         if (!returned.valid() || !returned.get<bool>()) { return; }
-        auto tidy = api[cleanup_function].get<sol::protected_function>();
+        auto tidy = api["delete_dimension"].get<sol::protected_function>();
         auto cleaned = tidy(dim.str());
         completed = cleaned.valid() && cleaned.get<bool>();
     });
@@ -2097,8 +2094,7 @@ reset = gapi.reset_dimension(cleanup_dimension)
     CHECK(MAPBUFFER_REGISTRY.get(dim).lookup_submap(pos) == original_submap);
     submap_loader.release_load(handle);
     submap_loader.update();
-    SECTION("delete after releasing portal") { CHECK(g->delete_dimension(dim)); }
-    SECTION("reset after releasing portal") { CHECK(g->reset_dimension(dim)); }
+    CHECK(g->reset_dimension(dim));
     submap_loader.update();
     CHECK_FALSE(submap_loader.is_requested(dim, pos));
     CHECK_FALSE(MAPBUFFER_REGISTRY.is_registered(dim));
@@ -2109,7 +2105,6 @@ TEST_CASE("lua_pocket_dimension_api", "[integration][lua]") {
     initialize_dimension_test_storage();
     const auto cleanup_test_state = dimension_test_cleanup({
         dimension_id("lua_test_pocket"),
-        dimension_id("lua_test_pocket_special"),
         dimension_id("lua_test_zone_pocket"),
         dimension_id("lua_test_unloaded_delete"),
         dimension_id("lua_test_unloaded_reset"),
@@ -2160,9 +2155,6 @@ TEST_CASE("lua_pocket_dimension_api", "[integration][lua]") {
         unloaded_delete_dimension_id, unloaded_delete_omt, read_empty_array));
     CHECK_FALSE(active_world->read_map_omt(
         unloaded_reset_dimension_id, unloaded_reset_omt, read_empty_array));
-    auto& special_overmap = get_overmapbuffer(dimension_id("lua_test_pocket_special"));
-    CHECK(special_overmap.ter(tripoint_abs_omt(16, 16, 0))
-          == oter_str_id("riverside_dwelling_north").id());
     auto& pocket_overmap = get_overmapbuffer(dimension_id("lua_test_pocket"));
     CHECK(pocket_overmap.ter(tripoint_abs_omt(16, 16, 0)) == oter_str_id("forest").id());
     CHECK(pocket_overmap.ter(tripoint_abs_omt(17, 16, 0)) == oter_str_id("field").id());

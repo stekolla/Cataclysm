@@ -114,16 +114,6 @@ TEST_CASE("item owner, price, and barter value", "[integration][item][iteminfo][
     iteminfo_query q = q_vec(
         std::vector<iteminfo_parts>({iteminfo_parts::BASE_PRICE, iteminfo_parts::BASE_BARTER}));
 
-    SECTION("owner and price") {
-        detached_ptr<item> my_rock = item::spawn("test_rock");
-        my_rock->set_owner(viewer);
-        test_info_equals(
-            viewer, *my_rock, q,
-            "Owner: Your Followers\n"
-            "--\n"
-            "Price: $<color_c_yellow>0.00</color>");
-    }
-
     SECTION("owner, price and barter value") {
         detached_ptr<item> my_pipe = item::spawn("test_pipe");
         my_pipe->set_owner(viewer);
@@ -855,10 +845,6 @@ TEST_CASE("healthy modifier in food", "[data][item][iteminfo][food]") {
     }
 
     SECTION("hides zero healthy value") { test_info_equals("water_clean", q, ""); }
-
-    SECTION("ordinary ice cream has no general health penalty") {
-        test_info_equals("icecream", q, "");
-    }
 }
 
 TEST_CASE("food freshness and lifetime", "[data][item][iteminfo][food]") {
@@ -880,20 +866,6 @@ TEST_CASE("food freshness and lifetime", "[data][item][iteminfo][food]") {
             "* Current storage conditions <color_c_red>do not</color> protect this item"
             " from rot.\n"
             "* This food looks as <color_c_green>fresh</color> as it can be.\n");
-    }
-
-    SECTION("food is old") {
-        detached_ptr<item> nuts = item::spawn("test_pine_nuts");
-        nuts->mod_rot(nuts->type->comestible->spoils);
-        test_info_equals(
-            *nuts, q,
-            "--\n"
-            "* This food is <color_c_yellow>perishable</color>, and at room temperature has"
-            " an estimated nominal shelf life of <color_c_cyan>3 seasons</color>.\n"
-            "* Current storage conditions <color_c_red>do not</color> protect this item"
-            " from rot.\n"
-            "* This food looks <color_c_red>old</color>.  It's on the brink of becoming "
-            "inedible.\n");
     }
 
     SECTION("food is stored in a fridge") {

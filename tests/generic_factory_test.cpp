@@ -137,49 +137,23 @@ TEST_CASE("generic_factory_version_wrapper", "[unit][generic_factory]") {
 }
 
 TEST_CASE("string_ids_comparison", "[unit][generic_factory][string_id]") {
-    //  checks equality correctness for the following combinations of parameters:
-    bool equal = GENERATE(true, false);         // whether ids are equal
-    bool first_cached = GENERATE(true, false);  // whether _version is current (first id)
-    bool first_valid = GENERATE(true, false);   // whether id is present in the factory (first id)
-    bool second_cached = GENERATE(true, false); // --- second id
-    bool second_valid = GENERATE(true, false);  // --- second id
-
-    test_obj_id id1("id1");
-    test_obj_id id2((equal ? "id1" : "id2"));
-
     generic_factory<test_obj> test_factory("test_factory");
+    const auto id = test_obj_id("id1");
+    const auto same = test_obj_id("id1");
+    const auto other = test_obj_id("id2");
+    const auto missing = test_obj_id("missing");
+    test_factory.insert({id, "value"});
+    test_factory.insert({other, "value"});
 
-    // both ids must be inserted first and then cached for the test to be valid
-    // as `insert` invalidates the cache
-    if (first_valid) { test_factory.insert({id1, "value"}); }
-    if (second_valid) { test_factory.insert({id2, "value"}); }
-    if (first_cached) {
-        // is_valid should update cache internally
-        test_factory.is_valid(id1);
-    }
-    if (second_cached) { test_factory.is_valid(id2); }
-
-    const auto id_info = [](bool cached, bool valid) {
-        std::ostringstream ret;
-        ret << "cached_" << cached
-            << "__"
-               "valid_"
-            << valid;
-        return ret.str();
-    };
-
-    DYNAMIC_SECTION(
-        (equal ? "equal" : "not_equal")
-        << "___" << "first_" << id_info(first_cached, first_valid)
-        << "___"
-           "second_"
-        << id_info(second_cached, second_valid)) {
-        if (equal) {
-            CHECK(id1 == id2);
-        } else {
-            CHECK_FALSE(id1 == id2);
-        }
-    }
+    REQUIRE(test_factory.is_valid(id));
+    CHECK(id == same);
+    REQUIRE(test_factory.is_valid(same));
+    REQUIRE(test_factory.is_valid(other));
+    REQUIRE_FALSE(test_factory.is_valid(missing));
+    CHECK(id == same);
+    CHECK_FALSE(id == other);
+    CHECK_FALSE(id == missing);
+    CHECK(missing == test_obj_id("missing"));
 }
 
 // Benchmarks are skipped by default by using [.] tag

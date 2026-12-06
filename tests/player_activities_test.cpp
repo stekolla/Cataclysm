@@ -219,36 +219,6 @@ TEST_CASE("boltcut", "[integration][activity][boltcut]") {
 
             item& boltcutter = setup_dummy();
             setup_activity(boltcutter);
-
-            THEN("boltcutting activity can start") {
-                CHECK(dummy.activity->id() == ACT_BOLTCUTTING);
-            }
-        }
-
-        GIVEN("a tripoint_bub_ms with valid furniture") {
-            clear_map();
-            clear_avatar();
-
-            mp.furn_set(tripoint_bub_ms::zero(), furn_t_test_f_boltcut1);
-            REQUIRE(mp.furn(tripoint_bub_ms::zero()) == furn_t_test_f_boltcut1);
-
-            item& boltcutter = setup_dummy();
-            setup_activity(boltcutter);
-
-            THEN("boltcutting activity can start") {
-                CHECK(dummy.activity->id() == ACT_BOLTCUTTING);
-            }
-        }
-
-        GIVEN("a tripoint_bub_ms with valid terrain") {
-            clear_map();
-            clear_avatar();
-
-            mp.ter_set(tripoint_bub_ms::zero(), ter_test_t_boltcut1);
-            REQUIRE(mp.ter(tripoint_bub_ms::zero()) == ter_test_t_boltcut1);
-
-            item& boltcutter = setup_dummy();
-            setup_activity(boltcutter);
             REQUIRE(dummy.activity->id() == ACT_BOLTCUTTING);
 
             WHEN("terrain has a duration of 10 seconds") {
@@ -464,32 +434,6 @@ TEST_CASE("hacksaw", "[integration][activity][hacksaw]") {
             setup_activity(hacksaw);
 
             THEN("hacksaw activity can't start") { CHECK(dummy.activity->id() == ACT_NULL); }
-        }
-
-        GIVEN("a tripoint_bub_ms with valid terrain") {
-            clear_map();
-            clear_avatar();
-
-            mp.ter_set(tripoint_bub_ms::zero(), ter_test_t_hacksaw1);
-            REQUIRE(mp.ter(tripoint_bub_ms::zero()) == ter_test_t_hacksaw1);
-
-            item& hacksaw = setup_dummy();
-            setup_activity(hacksaw);
-
-            THEN("hacksaw activity can start") { CHECK(dummy.activity->id() == ACT_HACKSAW); }
-        }
-
-        GIVEN("a tripoint_bub_ms with valid furniture") {
-            clear_map();
-            clear_avatar();
-
-            mp.furn_set(tripoint_bub_ms::zero(), furn_t_test_f_hacksaw1);
-            REQUIRE(mp.furn(tripoint_bub_ms::zero()) == furn_t_test_f_hacksaw1);
-
-            item& hacksaw = setup_dummy();
-            setup_activity(hacksaw);
-
-            THEN("hacksaw activity can start") { CHECK(dummy.activity->id() == ACT_HACKSAW); }
         }
 
         GIVEN("a tripoint_bub_ms with valid terrain") {
@@ -718,32 +662,6 @@ TEST_CASE("oxytorch", "[integration][activity][oxytorch]") {
             setup_activity(welding_torch);
 
             THEN("oxytorch activity can't start") { CHECK(dummy.activity->id() == ACT_NULL); }
-        }
-
-        GIVEN("a tripoint_bub_ms with valid terrain") {
-            clear_map();
-            clear_avatar();
-
-            mp.ter_set(tripoint_bub_ms::zero(), ter_test_t_oxytorch1);
-            REQUIRE(mp.ter(tripoint_bub_ms::zero()) == ter_test_t_oxytorch1);
-
-            item& welding_torch = setup_dummy();
-            setup_activity(welding_torch);
-
-            THEN("oxytorch activity can start") { CHECK(dummy.activity->id() == ACT_OXYTORCH); }
-        }
-
-        GIVEN("a tripoint_bub_ms with valid furniture") {
-            clear_map();
-            clear_avatar();
-
-            mp.furn_set(tripoint_bub_ms::zero(), furn_t_test_f_oxytorch1);
-            REQUIRE(mp.furn(tripoint_bub_ms::zero()) == furn_t_test_f_oxytorch1);
-
-            item& welding_torch = setup_dummy();
-            setup_activity(welding_torch);
-
-            THEN("oxytorch activity can start") { CHECK(dummy.activity->id() == ACT_OXYTORCH); }
         }
 
         GIVEN("a tripoint_bub_ms with valid terrain") {

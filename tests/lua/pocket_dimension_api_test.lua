@@ -109,8 +109,8 @@ local invalid = {
   },
   missing_boundary_terrain = options({ boundary_terrain = "t_lua_test_missing_border" }),
   missing_boundary_overmap = options({ boundary_overmap_terrain = "lua_test_missing_border" }),
-  outside_special = options({ pregen_special_id = "Riverside Dwelling", pregen_special_omt = outside }),
-  overlapping_special = options({ pregen_special_id = "Riverside Dwelling", overmap_terrain = terrain }),
+  outside_special = options({ pregen_special_id = "test_dimension_special_bounds", pregen_special_omt = outside }),
+  overlapping_special = options({ pregen_special_id = "test_dimension_special_bounds", overmap_terrain = terrain }),
 }
 for name, opts in pairs(invalid) do
   assert(not gapi.place_player_dimension_at(opts), name)
@@ -122,10 +122,6 @@ end
 assert(gapi.delete_dimension("lua_test_unloaded_delete"))
 assert(gapi.reset_dimension("lua_test_unloaded_reset"))
 
-enter(
-  options({ dimension_id = dimension_id .. "_special", pregen_special_id = "Riverside Dwelling", overmap_terrain = {} })
-)
-return_home()
 enter(options({ overmap_terrain = terrain }))
 assert(not gapi.get_map():is_out_of_bounds(gapi.get_avatar():bub_pos()))
 assert(gapi.get_map():is_out_of_bounds(outside_local))

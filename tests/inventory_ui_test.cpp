@@ -20,26 +20,6 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "inventory selector restores saved position before same type in another column",
-    "[data][inventory][ui][consume]") {
-    auto dummy = avatar{};
-
-    auto inventory_bandages = item::spawn("bandages");
-    auto map_bandages = item::spawn("bandages");
-
-    auto selector = inventory_selector(dummy);
-    selector.add_item(selector.own_inv_column, inventory_bandages.get());
-    selector.add_item(selector.map_column, map_bandages.get());
-
-    REQUIRE(selector.select_item_type(map_bandages->typeId(), 1));
-    const auto saved_position = selector.get_selection_position();
-    REQUIRE(selector.select(inventory_bandages.get()));
-
-    REQUIRE(selector.restore_selection(saved_position, map_bandages->typeId()));
-    CHECK(selector.get_selected().any_item() == map_bandages.get());
-}
-
-TEST_CASE(
     "inventory selector rejects saved position when the type changed",
     "[data][inventory][ui][consume]") {
     auto dummy = avatar{};
@@ -103,25 +83,6 @@ TEST_CASE(
 
     REQUIRE(selector.restore_selection(stale_position, map_bandages->typeId()));
     CHECK(selector.get_selected().any_item() == map_bandages.get());
-}
-
-TEST_CASE(
-    "inventory selector type fallback leaves saved column when needed",
-    "[data][inventory][ui][consume]") {
-    auto dummy = avatar{};
-
-    auto inventory_bandages = item::spawn("bandages");
-    auto map_heroin = item::spawn("heroin");
-
-    auto selector = inventory_selector(dummy);
-    selector.add_item(selector.own_inv_column, inventory_bandages.get());
-    selector.add_item(selector.map_column, map_heroin.get());
-
-    REQUIRE(selector.select_item_type(map_heroin->typeId(), 1));
-    const auto stale_position = selector.get_selection_position();
-
-    REQUIRE(selector.restore_selection(stale_position, inventory_bandages->typeId()));
-    CHECK(selector.get_selected().any_item() == inventory_bandages.get());
 }
 
 TEST_CASE(

@@ -68,13 +68,6 @@ auto operator<<(std::ostream& stream, const dispersion_sources& sources) -> std:
     return stream;
 }
 
-static void equip_shooter(npc& shooter, const std::vector<std::string>& apparel) {
-    CHECK(!shooter.in_vehicle);
-    shooter.worn.clear();
-    shooter.inv_clear();
-    for (const std::string& article : apparel) { shooter.wear_item(item::spawn(article)); }
-}
-
 std::array<double, 3> accuracy_levels = {{accuracy_grazing, accuracy_standard, accuracy_critical}};
 
 static auto firing_test(
@@ -101,16 +94,6 @@ static auto firing_test(
     return firing_stats;
 }
 
-static auto firing_test(
-    const dispersion_sources& dispersion, const int range, const std::vector<Threshold>& thresholds)
-    -> std::vector<firing_statistics> {
-    std::vector<firing_statistics> firing_stats;
-    for (const Threshold pear : thresholds) {
-        firing_stats.push_back(firing_test(dispersion, range, pear));
-    }
-    return firing_stats;
-}
-
 static auto get_dispersion(npc& shooter, const int aim_time) -> dispersion_sources {
     item& gun = shooter.primary_weapon();
     dispersion_sources dispersion = ranged::get_weapon_dispersion(shooter, gun);
@@ -123,90 +106,6 @@ static auto get_dispersion(npc& shooter, const int aim_time) -> dispersion_sourc
     dispersion.add_range(shooter.recoil);
 
     return dispersion;
-}
-
-static void test_shooting_scenario(
-    npc& shooter, const int min_quickdraw_range, const int min_good_range,
-    const int max_good_range) {
-    {
-        const dispersion_sources dispersion = get_dispersion(shooter, 0);
-        std::vector<firing_statistics> minimum_stats = firing_test(
-            dispersion, min_quickdraw_range,
-            {Threshold(accuracy_grazing, 0.2), Threshold(accuracy_standard, 0.1)});
-        INFO(dispersion);
-        INFO("Range: " << min_quickdraw_range);
-        INFO("Max aim speed: " << ranged::
-                 aim_per_move(shooter, shooter.primary_weapon(), MAX_RECOIL));
-        INFO("Min aim speed: " << ranged::
-                 aim_per_move(shooter, shooter.primary_weapon(), shooter.recoil));
-        CAPTURE(minimum_stats[0].n());
-        CAPTURE(minimum_stats[0].margin_of_error());
-        CAPTURE(minimum_stats[1].n());
-        CAPTURE(minimum_stats[1].margin_of_error());
-        CHECK(minimum_stats[0].avg() < 0.2);
-        CHECK(minimum_stats[1].avg() < 0.1);
-    }
-    {
-        const dispersion_sources dispersion = get_dispersion(shooter, 300);
-        firing_statistics good_stats =
-            firing_test(dispersion, min_good_range, Threshold(accuracy_goodhit, 0.5));
-        INFO(dispersion);
-        INFO("Range: " << min_good_range);
-        INFO("Max aim speed: " << ranged::
-                 aim_per_move(shooter, shooter.primary_weapon(), MAX_RECOIL));
-        INFO("Min aim speed: " << ranged::
-                 aim_per_move(shooter, shooter.primary_weapon(), shooter.recoil));
-        CAPTURE(good_stats.n());
-        CAPTURE(good_stats.margin_of_error());
-        CHECK(good_stats.avg() > 0.5);
-    }
-    {
-        const dispersion_sources dispersion = get_dispersion(shooter, 500);
-        firing_statistics good_stats =
-            firing_test(dispersion, max_good_range, Threshold(accuracy_goodhit, 0.1));
-        INFO(dispersion);
-        INFO("Range: " << max_good_range);
-        INFO("Max aim speed: " << ranged::
-                 aim_per_move(shooter, shooter.primary_weapon(), MAX_RECOIL));
-        INFO("Min aim speed: " << ranged::
-                 aim_per_move(shooter, shooter.primary_weapon(), shooter.recoil));
-        CAPTURE(good_stats.n());
-        CAPTURE(good_stats.margin_of_error());
-        CHECK(good_stats.avg() < 0.16);
-    }
-}
-
-static void test_fast_shooting(npc& shooter, const int moves, float hit_rate) {
-    const int fast_shooting_range = 3;
-    const float hit_rate_cap = hit_rate + 0.3;
-    const dispersion_sources dispersion = get_dispersion(shooter, moves);
-    firing_statistics fast_stats =
-        firing_test(dispersion, fast_shooting_range, Threshold(accuracy_standard, hit_rate));
-    firing_statistics fast_stats_upper =
-        firing_test(dispersion, fast_shooting_range, Threshold(accuracy_standard, hit_rate_cap));
-    INFO(dispersion);
-    INFO("Range: " << fast_shooting_range);
-    INFO("Max aim speed: " << ranged::aim_per_move(shooter, shooter.primary_weapon(), MAX_RECOIL));
-    INFO("Min aim speed: " << ranged::
-             aim_per_move(shooter, shooter.primary_weapon(), shooter.recoil));
-    CAPTURE(shooter.primary_weapon().gun_skill().str());
-    CAPTURE(shooter.get_skill_level(shooter.primary_weapon().gun_skill()));
-    CAPTURE(shooter.get_dex());
-    CAPTURE(to_milliliter(shooter.primary_weapon().volume()));
-    CAPTURE(fast_stats.n());
-    CAPTURE(fast_stats.margin_of_error());
-    CHECK(fast_stats.avg() > hit_rate);
-    CAPTURE(fast_stats_upper.n());
-    CAPTURE(fast_stats_upper.margin_of_error());
-    CHECK(fast_stats_upper.avg() < hit_rate_cap);
-}
-
-static void assert_encumbrance(npc& shooter, int encumbrance) {
-    for (const body_part bp : all_body_parts) {
-        INFO("Body Part: " << body_part_name(bp));
-        REQUIRE(shooter.encumb(convert_bp(bp))
-                == std::max(encumbrance - shooter.get_skill_level(skill_id("swimming")), 0));
-    }
 }
 
 static constexpr tripoint_bub_ms shooter_pos(60, 60, 0);
@@ -620,61 +519,16 @@ TEST_CASE("energy_weapon_balance_benchmark", "[integration][.][ranged][energy]")
     clear_map();
 }
 
-TEST_CASE("unskilled_shooter_accuracy", "[integration][ranged][balance][slow]") {
+TEST_CASE("ranged dispersion decreases with aiming time and skill", "[integration][ranged]") {
     clear_all_state();
-    standard_npc shooter("Shooter", shooter_pos, {}, 0, 8, 8, 8, 7);
-    equip_shooter(
-        shooter,
-        {"bastsandals", "armguard_chitin", "armor_chitin", "beekeeping_gloves", "fencing_mask"});
-    assert_encumbrance(shooter, 10);
+    auto shooter = standard_npc("Shooter", shooter_pos, {}, 0, 10, 10, 10, 10);
+    arm_character(shooter, "ar15");
+    const auto unaimed = get_dispersion(shooter, 0).max();
+    const auto aimed = get_dispersion(shooter, 300).max();
+    CHECK(aimed < unaimed);
 
-    SECTION("an unskilled shooter with an inaccurate pistol") {
-        arm_character(shooter, "glock_19");
-        test_shooting_scenario(shooter, 4, 3, 15);
-        test_fast_shooting(shooter, 40, 0.1);
-    }
-    SECTION("an unskilled shooter with an inaccurate rifle") {
-        arm_character(shooter, "m1918");
-        test_shooting_scenario(shooter, 5, 5, 25);
-        test_fast_shooting(shooter, 50, 0.15);
-    }
-}
-
-TEST_CASE("competent_shooter_accuracy", "[integration][ranged] [balance]") {
-    clear_all_state();
-    standard_npc shooter("Shooter", shooter_pos, {}, 5, 10, 10, 10, 10);
-    equip_shooter(shooter, {"cloak_wool", "footrags_wool", "footrags_leather", "gloves_wraps_wool",
-                            "gloves_wraps_leather", "glasses_safety", "balclava"});
-    assert_encumbrance(shooter, 5);
-
-    SECTION("a skilled shooter with an accurate pistol") {
-        arm_character(shooter, "sw_619", {"red_dot_sight"});
-        test_shooting_scenario(shooter, 10, 15, 33);
-        test_fast_shooting(shooter, 30, 0.5);
-    }
-    SECTION("a skilled shooter with an accurate rifle") {
-        arm_character(shooter, "ar15", {"tele_sight"});
-        test_shooting_scenario(shooter, 10, 22, 48);
-        test_fast_shooting(shooter, 50, 0.3);
-    }
-}
-
-TEST_CASE("expert_shooter_accuracy", "[integration][ranged] [balance]") {
-    clear_all_state();
-    standard_npc shooter("Shooter", shooter_pos, {}, 10, 20, 20, 20, 20);
-    equip_shooter(shooter, {});
-    assert_encumbrance(shooter, 0);
-
-    SECTION("an expert shooter with an excellent pistol") {
-        arm_character(shooter, "sw629", {"pistol_scope"});
-        test_shooting_scenario(shooter, 18, 20, 140);
-        test_fast_shooting(shooter, 20, 0.71);
-    }
-    SECTION("an expert shooter with an excellent rifle") {
-        arm_character(shooter, "browning_blr", {"rifle_scope"});
-        test_shooting_scenario(shooter, 25, 60, 900);
-        test_fast_shooting(shooter, 35, 0.71);
-    }
+    shooter.set_skill_level(shooter.primary_weapon().gun_skill(), 5);
+    CHECK(get_dispersion(shooter, 300).max() < aimed);
 }
 
 static void range_test(const Threshold& test_threshold, bool write_data = false) {

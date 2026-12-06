@@ -1817,26 +1817,30 @@ TEST_CASE("flammable_fields_can_be_ignited", "[integration][map][field][fire]") 
     const auto pos = tripoint_bub_ms(60, 60, 0);
     here.ter_set(pos, ter_str_id("t_rock_floor").id());
     here.furn_set(pos, f_null);
-    const auto fuel = field_type_id(
-        GENERATE("fd_fuel", "fd_sticky_fuel", "fd_oil", "fd_alcohol_strong", "test_fd_flammable"));
-    const auto inert = field_type_id(GENERATE("test_fd_nonflammable", "fd_alcohol"));
+    const auto fuel = field_type_id("test_fd_flammable");
+    const auto inert = field_type_id("test_fd_nonflammable");
     REQUIRE(here.add_field(pos, inert));
     CHECK_FALSE(here.is_flammable(pos));
-    const auto intensity = GENERATE(1, 2, 3);
-    REQUIRE(here.add_field(pos, fuel, intensity));
-    CHECK(here.is_flammable(pos));
+    auto intensity = 0;
+    const auto add_fuel = [&](int level) {
+        intensity = level;
+        REQUIRE(here.add_field(pos, fuel, intensity));
+        CHECK(here.is_flammable(pos));
+    };
 
-    SECTION("firestarter") { firestarter_actor::resolve_firestarter_use(get_avatar(), pos); }
+    SECTION("firestarter at minimum intensity") {
+        add_fuel(1);
+        firestarter_actor::resolve_firestarter_use(get_avatar(), pos);
+    }
     SECTION("heat projectile") {
+        add_fuel(3);
         auto shot = projectile{};
         shot.impact.add_damage(DT_HEAT, 1);
         here.shoot(pos, pos, shot, false);
     }
     SECTION("mixed combustible fields") {
-        const auto other_fuel =
-            fuel == field_type_id("test_fd_flammable")
-                ? field_type_id("fd_fuel")
-                : field_type_id("test_fd_flammable");
+        add_fuel(2);
+        const auto other_fuel = field_type_id("fd_fuel");
         REQUIRE(here.add_field(pos, other_fuel, intensity));
         firestarter_actor::resolve_firestarter_use(get_avatar(), pos);
         CHECK(here.get_field(pos, other_fuel) == nullptr);

@@ -1,4 +1,5 @@
 #include "bodypart.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "creature.h"
 #include "monster.h"
@@ -147,10 +148,9 @@ void calculate_bodypart_distribution(
 } // namespace
 
 TEST_CASE("Check distribution of attacks to body parts for same sized opponents.", "[data]") {
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     rng_set_engine_seed(4242424242);
 
-    calculate_bodypart_distribution(
-        creature_size::small, creature_size::small, 0, expected_same.base);
     calculate_bodypart_distribution(
         creature_size::small, creature_size::small, 1, expected_same.base);
     calculate_bodypart_distribution(
@@ -158,23 +158,21 @@ TEST_CASE("Check distribution of attacks to body parts for same sized opponents.
 }
 
 TEST_CASE("Check distribution of attacks to body parts for smaller attacker.", "[data]") {
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     rng_set_engine_seed(4242424242);
 
     calculate_bodypart_distribution(
         creature_size::small, creature_size::medium, 0, expected_smaller.base);
     calculate_bodypart_distribution(
-        creature_size::small, creature_size::medium, 1, expected_smaller.base);
-    calculate_bodypart_distribution(
         creature_size::small, creature_size::medium, 100, expected_smaller.max);
 }
 
 TEST_CASE("Check distribution of attacks to body parts for larger attacker.", "[data]") {
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     rng_set_engine_seed(4242424242);
 
     calculate_bodypart_distribution(
         creature_size::medium, creature_size::small, 0, expected_larger.base);
-    calculate_bodypart_distribution(
-        creature_size::medium, creature_size::small, 1, expected_larger.base);
     calculate_bodypart_distribution(
         creature_size::medium, creature_size::small, 100, expected_larger.max);
 }

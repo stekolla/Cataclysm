@@ -20,7 +20,6 @@
 #include "options_helpers.h"
 #include "state_helpers.h"
 #include "string_id.h"
-#include "test_statistics.h"
 #include "type_id.h"
 #include "vehicle/veh_type.h"
 #include "vehicle/vehicle.h"
@@ -29,11 +28,8 @@
 #include <algorithm>
 #include <cstddef>
 #include <memory>
-#include <sstream>
 #include <string>
 #include <vector>
-
-enum class outcome_type { Kill, Casualty };
 
 namespace {
 void set_off_explosion(item& explosive, const tripoint_bub_ms& origin) {
@@ -41,63 +37,6 @@ void set_off_explosion(item& explosive, const tripoint_bub_ms& origin) {
     explosive.charges = 0;
     explosive.type->invoke(::get_avatar(), explosive, origin);
     explosion_handler::get_explosion_queue().execute();
-}
-
-void check_lethality(
-    const std::string& explosive_id, const int range, float lethality, float margin,
-    outcome_type expected_outcome) {
-    const epsilon_threshold target_lethality{lethality, margin};
-    int num_survivors = 0;
-    int num_subjects = 0;
-    int num_wounded = 0;
-    statistics<bool> victims;
-    std::stringstream survivor_stats;
-    int total_hp = 0;
-    do {
-        // Clear map
-        clear_map();
-        move_player_out_of_the_way();
-        // Spawn some monsters in a circle.
-        const auto origin = tripoint_bub_ms(30, 30, 0);
-        int num_subjects_this_time = 0;
-        for (const tripoint_bub_ms& monster_position : closest_points_first(origin, range)) {
-            if (rl_dist(monster_position, origin) != range) { continue; }
-            num_subjects++;
-            num_subjects_this_time++;
-            monster& new_monster =
-                spawn_test_monster("mon_test_explosion_target", monster_position);
-            new_monster.no_extra_death_drops = true;
-        }
-        item& explosive = *item::spawn_temporary(explosive_id);
-        set_off_explosion(explosive, origin);
-        // see how many monsters survive
-        std::vector<Creature*> survivors = ::get_creatures_if([](const Creature& critter) {
-            return critter.is_monster();
-        });
-        num_survivors += survivors.size();
-        for (Creature* survivor : survivors) {
-            survivor_stats << survivor->bub_pos() << " " << survivor->get_hp() << ", ";
-            bool wounded = survivor->get_hp() < survivor->get_hp_max();
-            num_wounded += wounded ? 1 : 0;
-            total_hp += survivor->get_hp();
-            if (expected_outcome == outcome_type::Casualty && wounded) {
-                victims.add(true);
-            } else {
-                victims.add(false);
-            }
-        }
-        if (!survivors.empty()) { survivor_stats << '\n'; }
-        for (int i = survivors.size(); i < num_subjects_this_time; ++i) { victims.add(true); }
-    } while (victims.uncertain_about(target_lethality));
-    CAPTURE(margin);
-    INFO(explosive_id);
-    INFO("range " << range);
-    INFO(num_survivors << " survivors out of " << num_subjects << " targets.");
-    INFO(survivor_stats.str());
-    INFO("Wounded survivors: " << num_wounded);
-    const int average_hp = num_survivors ? total_hp / num_survivors : 0;
-    INFO("average hp of survivors: " << average_hp);
-    CHECK(victims.avg() == Approx(lethality).margin(margin));
 }
 
 auto get_part_hp(vehicle* veh) -> std::vector<int> {
@@ -141,12 +80,6 @@ void check_vehicle_damage(
 
 } // namespace
 
-
-TEST_CASE("grenade_lethality", "[integration][.][grenade][explosion][balance][slow]") {
-    clear_all_state();
-    check_lethality("test_grenade_act", 3, 0.95, 0.06, outcome_type::Kill);
-    check_lethality("test_grenade_act", 6, 0.95, 0.06, outcome_type::Casualty);
-}
 
 TEST_CASE("grenade_vs_vehicle", "[integration][grenade][explosion][balance]") {
     clear_all_state();
@@ -222,23 +155,16 @@ TEST_CASE("shrapnel at max grenade range", "[integration][grenade][explosion]") 
     REQUIRE(actor->explosion.fragment->range > 1);
 
     const int range = actor->explosion.fragment->range;
-    for (const tripoint_bub_ms& pt : closest_points_first(origin, range + 1)) {
-        spawn_test_monster("mon_test_explosion_sturdy_target", pt);
-    }
+    const auto target = "mon_test_explosion_sturdy_target";
+    const auto& inside = spawn_test_monster(target, origin + point(0, range - 1));
+    const auto& edge = spawn_test_monster(target, origin + point(range, 0));
+    const auto& outside = spawn_test_monster(target, origin + point(0, -range - 1));
 
     set_off_explosion(grenade, origin);
 
-    for (const tripoint_bub_ms& pt : closest_points_first(origin, range + 1)) {
-        const monster* m = ::critter_at<monster>(pt);
-        REQUIRE(m != nullptr);
-        CAPTURE(m->bub_pos());
-        CAPTURE(rl_dist(origin, m->bub_pos()));
-        if (rl_dist(origin, m->bub_pos()) <= range) {
-            CHECK(m->hp_percentage() < 100);
-        } else {
-            CHECK(m->hp_percentage() == 100);
-        }
-    }
+    CHECK(inside.hp_percentage() < 100);
+    CHECK(edge.hp_percentage() < 100);
+    CHECK(outside.hp_percentage() == 100);
 }
 
 TEST_CASE("rotated_vehicle_walls_block_explosions", "[integration]") {

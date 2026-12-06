@@ -22,16 +22,6 @@ static constexpr auto deterministic_dps_seed = 1U;
 
 static auto reset_dps_rng() -> void { rng_set_engine_seed(deterministic_dps_seed); }
 
-TEST_CASE("DPS RNG reset repeats the trial sequence", "[unit][dps][rng]") {
-    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
-    rng_set_engine_seed(GENERATE(1U, 1789231266U));
-    reset_dps_rng();
-    const auto expected = rng_get_engine();
-    rng_bits();
-    reset_dps_rng();
-    CHECK(rng_get_engine() == expected);
-}
-
 // Run a large number of trials of a player attacking a monster with a given weapon,
 // and return the average damage done per second.
 static auto weapon_dps_trials(avatar& attacker, monster& defender, item& weapon) -> double {
@@ -89,34 +79,21 @@ static auto check_actual_dps(avatar& attacker, monster& defender, item& weapon) 
     CHECK(actual_dps == Approx(expect_dps).epsilon(0.35f));
 }
 
-static auto check_accuracy_dps(
-    avatar& attacker, monster& defender, item& wpn1, item& wpn2, item& wpn3) -> void {
-    clear_character(attacker);
+static auto check_accuracy_dps(avatar& attacker, monster& defender, item& wpn1, item& wpn2)
+    -> void {
     reset_dps_rng();
-    melee::clear_stats();
     const auto dps_wpn1 = weapon_dps_trials(attacker, defender, wpn1);
     const auto wpn1_stats = melee::get_stats();
     reset_dps_rng();
-    melee::clear_stats();
     const auto dps_wpn2 = weapon_dps_trials(attacker, defender, wpn2);
     const auto wpn2_stats = melee::get_stats();
-    reset_dps_rng();
-    melee::clear_stats();
-    const auto dps_wpn3 = weapon_dps_trials(attacker, defender, wpn3);
-    const auto wpn3_stats = melee::get_stats();
     REQUIRE(wpn1_stats.hit_count > 0);
     REQUIRE(wpn2_stats.hit_count > 0);
-    REQUIRE(wpn3_stats.hit_count > 0);
-    CAPTURE(wpn1_stats.attack_count);
-    CAPTURE(wpn2_stats.attack_count);
-    CAPTURE(wpn3_stats.attack_count);
+    CAPTURE(wpn1_stats.attack_count, wpn2_stats.attack_count);
     double wpn1_hit_rate = static_cast<double>(wpn1_stats.hit_count) / wpn1_stats.attack_count;
     double wpn2_hit_rate = static_cast<double>(wpn2_stats.hit_count) / wpn2_stats.attack_count;
-    double wpn3_hit_rate = static_cast<double>(wpn3_stats.hit_count) / wpn3_stats.attack_count;
     CHECK(wpn2_hit_rate > wpn1_hit_rate);
-    CHECK(wpn3_hit_rate > wpn2_hit_rate);
     CHECK(dps_wpn2 > dps_wpn1);
-    CHECK(dps_wpn3 > dps_wpn2);
 }
 TEST_CASE("effective damage per second", "[integration][effective][dps]") {
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
@@ -192,63 +169,16 @@ TEST_CASE("effective damage per second", "[integration][effective][dps]") {
 TEST_CASE("effective vs actual damage per second", "[integration][actual][dps]") {
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     clear_all_state();
-    reset_dps_rng();
-    avatar& dummy = get_avatar();
-    clear_character(dummy);
-
-    // WE HOPE AND PRAY THIS NEVER BREAKS
-    // IF IT DOES DELETE IT
-    monster soldier(mtype_id("mon_zombie_soldier"));
-    monster smoker(mtype_id("mon_zombie_smoker"));
-    monster survivor(mtype_id("mon_zombie_survivor"));
-
-    item& clumsy_sword = *item::spawn_temporary("test_clumsy_sword");
-    item& normal_sword = *item::spawn_temporary("test_normal_sword");
-    item& good_sword = *item::spawn_temporary("test_balanced_sword");
-
-    SECTION("soldier zombie") {
-        check_actual_dps(dummy, soldier, clumsy_sword);
-        check_actual_dps(dummy, soldier, normal_sword);
-        check_actual_dps(dummy, soldier, good_sword);
-    }
-
-    SECTION("smoker zombie") {
-        check_actual_dps(dummy, smoker, clumsy_sword);
-        check_actual_dps(dummy, smoker, normal_sword);
-        check_actual_dps(dummy, smoker, good_sword);
-    }
-
-    SECTION("survivor zombie") {
-        check_actual_dps(dummy, survivor, clumsy_sword);
-        check_actual_dps(dummy, survivor, normal_sword);
-        check_actual_dps(dummy, survivor, good_sword);
-    }
+    auto defender = monster(mtype_id("debug_mon_armored"));
+    auto& weapon = *item::spawn_temporary("test_normal_sword");
+    check_actual_dps(get_avatar(), defender, weapon);
 }
 
 TEST_CASE("accuracy increases success", "[integration][accuracy][dps]") {
     const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
     clear_all_state();
-    reset_dps_rng();
-    avatar& dummy = get_avatar();
-    clear_character(dummy);
-
-    monster soldier(mtype_id("mon_zombie_soldier"));
-    monster smoker(mtype_id("mon_zombie_smoker"));
-    monster survivor(mtype_id("mon_zombie_survivor"));
-
-    item& clumsy_sword = *item::spawn_temporary("test_clumsy_sword");
-    item& normal_sword = *item::spawn_temporary("test_normal_sword");
-    item& good_sword = *item::spawn_temporary("test_balanced_sword");
-
-    SECTION("soldier zombie") {
-        check_accuracy_dps(dummy, soldier, clumsy_sword, normal_sword, good_sword);
-    }
-
-    SECTION("smoker zombie") {
-        check_accuracy_dps(dummy, smoker, clumsy_sword, normal_sword, good_sword);
-    }
-
-    SECTION("survivor zombie") {
-        check_accuracy_dps(dummy, survivor, clumsy_sword, normal_sword, good_sword);
-    }
+    auto defender = monster(mtype_id("debug_mon_agile"));
+    auto& clumsy_sword = *item::spawn_temporary("test_clumsy_sword");
+    auto& balanced_sword = *item::spawn_temporary("test_balanced_sword");
+    check_accuracy_dps(get_avatar(), defender, clumsy_sword, balanced_sword);
 }

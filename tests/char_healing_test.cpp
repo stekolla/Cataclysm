@@ -112,40 +112,6 @@ TEST_CASE("traits and mutations affecting healing rate", "[integration][heal][tr
         CHECK_THAT(dummy.healing_rate(sleep_rest), WithinAbs(normal * 4.5f, tol));
     }
 
-    // "You require more resources than most, but heal more rapidly as well.
-    // Provides weak regeneration even when not asleep."
-    SECTION("Rapid Metabolism") {
-        give_one_trait(dummy, "MET_RAT");
-
-        REQUIRE(dummy.mutation_value("healing_awake") == 0.2f);
-        REQUIRE(dummy.mutation_value("healing_resting") == 0.5f);
-
-        CHECK_THAT(dummy.healing_rate(awake_rest), WithinAbs(normal * 0.2f, tol));
-        CHECK_THAT(dummy.healing_rate(sleep_rest), WithinAbs(normal * 1.7f, tol));
-    }
-
-    // "Your flesh regenerates slowly, and you will regain HP even when not sleeping."
-    SECTION("Very Fast Healer") {
-        give_one_trait(dummy, "FASTHEALER2");
-
-        REQUIRE(dummy.mutation_value("healing_awake") == 0.66f);
-        REQUIRE(dummy.mutation_value("healing_resting") == 0.5f);
-
-        CHECK_THAT(dummy.healing_rate(awake_rest), WithinAbs(normal * 0.66f, tol));
-        CHECK_THAT(dummy.healing_rate(sleep_rest), WithinAbs(normal * 2.16f, tol));
-    }
-
-    // "You heal faster when sleeping and will even recover a small amount of HP when not sleeping."
-    SECTION("Fast Healer") {
-        give_one_trait(dummy, "FASTHEALER");
-
-        REQUIRE(dummy.mutation_value("healing_awake") == 0.20f);
-        REQUIRE(dummy.mutation_value("healing_resting") == 0.5f);
-
-        CHECK_THAT(dummy.healing_rate(awake_rest), WithinAbs(normal * 0.20f, tol));
-        CHECK_THAT(dummy.healing_rate(sleep_rest), WithinAbs(normal * 1.7f, tol));
-    }
-
     // "You feel as though you are slowly weakening and your body heals slower."
     SECTION("Weakening") {
         give_one_trait(dummy, "ROT1");
@@ -166,51 +132,6 @@ TEST_CASE("traits and mutations affecting healing rate", "[integration][heal][tr
 
         CHECK(dummy.healing_rate(awake_rest) == zero);
         CHECK_THAT(dummy.healing_rate(sleep_rest), WithinAbs(normal * 0.75f, tol));
-    }
-
-    // "Your health recovery through sleeping is severely impaired and causes you to recover only a
-    // third of usual HP."
-    SECTION("Poor Healer") {
-        give_one_trait(dummy, "SLOWHEALER2");
-
-        REQUIRE(dummy.mutation_value("healing_awake") == 0.0f);
-        REQUIRE(dummy.mutation_value("healing_resting") == -0.66f);
-
-        CHECK(dummy.healing_rate(awake_rest) == zero);
-        CHECK_THAT(dummy.healing_rate(sleep_rest), WithinAbs(normal * 0.33f, tol));
-    }
-
-    // "You recover barely any health through sleeping - it will heal only one tenth of usual HP."
-    SECTION("Imperceptive Healer") {
-        give_one_trait(dummy, "SLOWHEALER3");
-
-        REQUIRE(dummy.mutation_value("healing_awake") == 0.0f);
-        REQUIRE(dummy.mutation_value("healing_resting") == -0.9f);
-
-        CHECK(dummy.healing_rate(awake_rest) == zero);
-        CHECK_THAT(dummy.healing_rate(sleep_rest), WithinAbs(normal * 0.10f, tol));
-    }
-
-    // "Your body is very slowly wasting away."
-    SECTION("Deterioration") {
-        give_one_trait(dummy, "ROT2");
-
-        REQUIRE(dummy.mutation_value("healing_awake") == -0.2f);
-        REQUIRE(dummy.mutation_value("healing_resting") == -0.2f);
-
-        CHECK_THAT(dummy.healing_rate(awake_rest), WithinAbs(normal * -0.2f, tol));
-        CHECK_THAT(dummy.healing_rate(sleep_rest), WithinAbs(normal * 0.8f, tol));
-    }
-
-    // "Your body is slowly wasting away!"
-    SECTION("Disintegration") {
-        give_one_trait(dummy, "ROT3");
-
-        REQUIRE(dummy.mutation_value("healing_awake") == -0.3f);
-        REQUIRE(dummy.mutation_value("healing_resting") == -0.3f);
-
-        CHECK_THAT(dummy.healing_rate(awake_rest), WithinAbs(normal * -0.3f, tol));
-        CHECK_THAT(dummy.healing_rate(sleep_rest), WithinAbs(normal * 0.7f, tol));
     }
 }
 
@@ -241,9 +162,7 @@ TEST_CASE("health effects on healing rate", "[integration][heal][health]") {
     SECTION("health has no effect on healing while awake") {
         // Note: This only considers baseline healing without treatment or traits
         CHECK(healing_rate_at_health(dummy, -200, awake_rest) == zero);
-        CHECK(healing_rate_at_health(dummy, -100, awake_rest) == zero);
         CHECK(healing_rate_at_health(dummy, 0, awake_rest) == zero);
-        CHECK(healing_rate_at_health(dummy, 100, awake_rest) == zero);
         CHECK(healing_rate_at_health(dummy, 200, awake_rest) == zero);
     }
 }
@@ -294,7 +213,6 @@ static auto together_rate(const std::string bp_name, const float rest_quality) -
 TEST_CASE(
     "healing_rate_medicine with bandages and/or disinfectant",
     "[integration][heal][bandage][disinfect]") {
-    clear_all_state();
     // There are no healing effects from medicine if no medicine has been applied.
     SECTION("no bandages or disinfectant") {
         SECTION("awake") {

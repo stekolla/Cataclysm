@@ -119,15 +119,18 @@ TEST_CASE(
     const auto conditions = wait_conditions{
         .weather = weather,
         .temperature = temperature,
-        // Without skip windows scale 100 takes 1 do_turn call per turn.
-        .duration = skip_windows ? 1_hours : 10_minutes,
+        .duration = 2 * activity_time_cadence::fixed_window(),
         .skip_windows = skip_windows,
     };
     const auto exact = wait_at_scale(100, conditions);
     const auto coarse = wait_at_scale(10, conditions);
     REQUIRE(coarse.tick_turns == 10);
-    // Without skip windows each 10-turn tick is one do_turn call.
-    if (!skip_windows) { REQUIRE(coarse.do_turn_calls == to_turns<int>(10_minutes) / 10); }
+    const auto normal_calls = to_turns<int>(conditions.duration) / coarse.tick_turns;
+    if (skip_windows) {
+        CHECK(coarse.do_turn_calls < normal_calls);
+    } else {
+        CHECK(coarse.do_turn_calls == normal_calls);
+    }
     check_same_body(exact, coarse);
 }
 

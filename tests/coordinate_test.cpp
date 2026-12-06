@@ -1,9 +1,6 @@
-#include "cata_generators.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
 #include "stringmaker.h"
-
-constexpr int num_trials = 5;
 
 static_assert(point::dimension == 2, "");
 static_assert(tripoint::dimension == 3, "");
@@ -14,7 +11,7 @@ TEST_CASE("coordinate_strings", "[unit][point][coords]") {
     CHECK(point_abs_omt(point(3, 4)).to_string() == "(3,4)");
 
     SECTION("coord_point_matches_point") {
-        point p = GENERATE(take(num_trials, random_points()));
+        const auto p = point(-3, 4);
         point_abs_ms cp(p);
         CHECK(p.to_string() == cp.to_string());
     }
@@ -22,14 +19,14 @@ TEST_CASE("coordinate_strings", "[unit][point][coords]") {
 
 TEST_CASE("coordinate_operations", "[unit][point][coords]") {
     SECTION("construct_from_raw_point") {
-        point p = GENERATE(take(num_trials, random_points()));
+        const auto p = point(-3, 4);
         point_abs_ms cp(p);
         CHECK(cp.x() == p.x);
         CHECK(cp.y() == p.y);
     }
 
     SECTION("construct_from_raw_tripoint") {
-        tripoint p = GENERATE(take(num_trials, random_tripoints()));
+        const auto p = tripoint(-3, 4, -2);
         tripoint_abs_ms cp(p);
         CHECK(cp.x() == p.x);
         CHECK(cp.y() == p.y);
@@ -37,7 +34,7 @@ TEST_CASE("coordinate_operations", "[unit][point][coords]") {
     }
 
     SECTION("construct_from_values") {
-        tripoint p = GENERATE(take(num_trials, random_tripoints()));
+        const auto p = tripoint(-3, 4, -2);
         {
             point_abs_ms cp(p.x, p.y);
             CHECK(cp.x() == p.x);
@@ -52,9 +49,9 @@ TEST_CASE("coordinate_operations", "[unit][point][coords]") {
     }
 
     SECTION("addition") {
-        tripoint t0 = GENERATE(take(num_trials, random_tripoints()));
+        const auto t0 = tripoint(-3, 4, -2);
         point p0 = t0.xy();
-        point p1 = GENERATE(take(num_trials, random_points()));
+        const auto p1 = point(8, -5);
         CAPTURE(p0, p1);
         tripoint_abs_ms abst0(t0);
         point_abs_ms abs0(p0);
@@ -93,9 +90,9 @@ TEST_CASE("coordinate_operations", "[unit][point][coords]") {
     }
 
     SECTION("subtraction") {
-        tripoint t0 = GENERATE(take(num_trials, random_tripoints()));
+        const auto t0 = tripoint(-3, 4, -2);
         point p0 = t0.xy();
-        point p1 = GENERATE(take(num_trials, random_points()));
+        const auto p1 = point(8, -5);
         CAPTURE(p0, p1);
         tripoint_abs_ms abst0(t0);
         point_abs_ms abs0(p0);
@@ -137,8 +134,8 @@ TEST_CASE("coordinate_operations", "[unit][point][coords]") {
 
 TEST_CASE("coordinate_comparison", "[unit][point][coords]") {
     SECTION("compare_points") {
-        point p0 = GENERATE(take(num_trials, random_points()));
-        point p1 = GENERATE(take(num_trials, random_points()));
+        const auto p0 = point(-3, 4);
+        const auto p1 = GENERATE(point(-3, 4), point(-3, 5), point(-4, 5));
         CAPTURE(p0, p1);
         point_rel_ms cp0(p0);
         point_rel_ms cp1(p1);
@@ -151,8 +148,8 @@ TEST_CASE("coordinate_comparison", "[unit][point][coords]") {
     }
 
     SECTION("compare_tripoints") {
-        tripoint p0 = GENERATE(take(num_trials, random_tripoints()));
-        tripoint p1 = GENERATE(take(num_trials, random_tripoints()));
+        const auto p0 = tripoint(-3, 4, -2);
+        const auto p1 = GENERATE(tripoint(-3, 4, -2), tripoint(-3, 4, -1), tripoint(-4, 5, -1));
         CAPTURE(p0, p1);
         tripoint_rel_ms cp0(p0);
         tripoint_rel_ms cp1(p1);
@@ -167,13 +164,13 @@ TEST_CASE("coordinate_comparison", "[unit][point][coords]") {
 
 TEST_CASE("coordinate_hash", "[unit][point][coords]") {
     SECTION("point_hash") {
-        point p = GENERATE(take(num_trials, random_points()));
+        const auto p = point(-3, 4);
         point_abs_ms cp(p);
         CHECK(std::hash<point_abs_ms>()(cp) == std::hash<point>()(p));
     }
 
     SECTION("tripoint_hash") {
-        tripoint p = GENERATE(take(num_trials, random_tripoints()));
+        const auto p = tripoint(-3, 4, -2);
         tripoint_abs_ms cp(p);
         CHECK(std::hash<tripoint_abs_ms>()(cp) == std::hash<tripoint>()(p));
     }
@@ -182,7 +179,7 @@ TEST_CASE("coordinate_hash", "[unit][point][coords]") {
 
 TEST_CASE("combine_is_opposite_of_remain", "[unit][point][coords]") {
     SECTION("point_point") {
-        point p = GENERATE(take(num_trials, random_points()));
+        const auto p = GENERATE(point(-1, 800), point(800, -1), point_zero);
         CAPTURE(p);
         point_abs_sm orig(p);
         point_abs_om quotient;
@@ -192,7 +189,7 @@ TEST_CASE("combine_is_opposite_of_remain", "[unit][point][coords]") {
         CHECK(recombined == orig);
     }
     SECTION("tripoint_point") {
-        tripoint p = GENERATE(take(num_trials, random_tripoints()));
+        const auto p = tripoint(-1, 800, -2);
         CAPTURE(p);
         tripoint_abs_sm orig(p);
         tripoint_abs_om quotient;
@@ -202,7 +199,7 @@ TEST_CASE("combine_is_opposite_of_remain", "[unit][point][coords]") {
         CHECK(recombined == orig);
     }
     SECTION("point_tripoint") {
-        tripoint p = GENERATE(take(num_trials, random_tripoints()));
+        const auto p = tripoint(800, -1, -2);
         CAPTURE(p);
         tripoint_abs_sm orig(p);
         point_abs_om quotient;
