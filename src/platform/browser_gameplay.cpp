@@ -47,7 +47,7 @@ EM_JS(void, browser_gameplay_read, (char* buffer), {
 
 EM_JS(void, browser_gameplay_reply, (const char* buffer, int length, bool ok), {
     const request = globalThis.__cataBrowserGameplay.pending;
-    if (request?.claimed) {
+    if (request && request.claimed) {
         request.reply = {
             ok: Boolean(ok),
             text: new TextDecoder().decode(HEAPU8.subarray(buffer, buffer + length)),
