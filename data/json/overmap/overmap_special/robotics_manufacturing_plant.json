@@ -1,0 +1,26 @@
+[
+  {
+    "type": "overmap_special",
+    "id": "robotics_manufacturing_plant",
+    "overmaps": [
+      { "point": [ 0, 0, 0 ], "overmap": "robotics_manufacturing_plant_NW_north" },
+      { "point": [ 1, 0, 0 ], "overmap": "robotics_manufacturing_plant_NC_north" },
+      { "point": [ 2, 0, 0 ], "overmap": "robotics_manufacturing_plant_NE_north" },
+      { "point": [ 0, 1, 0 ], "overmap": "robotics_manufacturing_plant_SW_north" },
+      { "point": [ 1, 1, 0 ], "overmap": "robotics_manufacturing_plant_SC_north" },
+      { "point": [ 2, 1, 0 ], "overmap": "robotics_manufacturing_plant_SE_north" },
+      { "point": [ 0, 0, 1 ], "overmap": "robotics_manufacturing_plant_NW_roof_north" },
+      { "point": [ 1, 0, 1 ], "overmap": "robotics_manufacturing_plant_NC_roof_north" },
+      { "point": [ 2, 0, 1 ], "overmap": "robotics_manufacturing_plant_NE_roof_north" },
+      { "point": [ 0, 1, 1 ], "overmap": "robotics_manufacturing_plant_SW_roof_north" },
+      { "point": [ 1, 1, 1 ], "overmap": "robotics_manufacturing_plant_SC_roof_north" },
+      { "point": [ 2, 1, 1 ], "overmap": "robotics_manufacturing_plant_SE_roof_north" }
+    ],
+    "connections": [ { "point": [ 0, 2, 0 ], "connection": "local_road", "from": [ 0, 1, 0 ] } ],
+    "locations": [ "land" ],
+    "city_distance": [ 6, 18 ],
+    "city_sizes": [ 4, -1 ],
+    "occurrences": [ 0, 2 ],
+    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID" ]
+  }
+]

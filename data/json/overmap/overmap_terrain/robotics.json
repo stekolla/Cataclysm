@@ -1,0 +1,65 @@
+[
+  {
+    "type": "overmap_terrain",
+    "id": "s_robotics_service",
+    "copy-from": "generic_city_building",
+    "name": "robotics service center",
+    "color": "cyan",
+    "looks_like": "s_garage",
+    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] }
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_robotics_showroom",
+    "copy-from": "generic_city_building",
+    "name": "robotics showroom",
+    "color": "yellow",
+    "looks_like": "s_electronics",
+    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_LUXURY" ] }
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_robotics_service_roof",
+    "copy-from": "generic_city_building",
+    "name": "robotics service center roof",
+    "color": "cyan",
+    "looks_like": "s_garage_roof"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_robotics_showroom_roof",
+    "copy-from": "generic_city_building",
+    "name": "robotics showroom roof",
+    "color": "yellow",
+    "looks_like": "s_electronics_roof"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "robotics_manufacturing_plant_NW",
+      "robotics_manufacturing_plant_NC",
+      "robotics_manufacturing_plant_NE",
+      "robotics_manufacturing_plant_SW",
+      "robotics_manufacturing_plant_SC",
+      "robotics_manufacturing_plant_SE"
+    ],
+    "copy-from": "warehouse",
+    "name": "robotics manufacturing plant",
+    "looks_like": "warehouse",
+    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] }
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "robotics_manufacturing_plant_NW_roof",
+      "robotics_manufacturing_plant_NC_roof",
+      "robotics_manufacturing_plant_NE_roof",
+      "robotics_manufacturing_plant_SW_roof",
+      "robotics_manufacturing_plant_SC_roof",
+      "robotics_manufacturing_plant_SE_roof"
+    ],
+    "copy-from": "warehouse_roof",
+    "name": "robotics manufacturing plant roof",
+    "looks_like": "warehouse_roof"
+  }
+]

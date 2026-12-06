@@ -44,27 +44,30 @@ Counts apply to the whole facility, not each overmap tile. Each active populatio
 independently of other populations and the local zombie group. Wrecks are independent of
 active robots and use the ordinary item spawn rate; the table assumes the default rate.
 
-| Facility                    | Active robots (chance; count if selected)             | Wreckage (chance; count)            |
-| --------------------------- | ----------------------------------------------------- | ----------------------------------- |
-| Grocery store               | Grocery (30%; 1–2)                                    | Grocery (10%; 1)                    |
-| Megastore                   | Grocery (60%; 2–4)                                    | Grocery (20%; 1–2)                  |
-| Shopping mall               | Grocery (75%; 3 or 6), commercial security (60%; 1–3) | Grocery or security (30%; 1–3)      |
-| Hospital                    | Medical (80%; 2–4)                                    | Nursebot (20%; 1–2)                 |
-| Police station              | Law enforcement (75%; 1–3)                            | Police or riot-control bot (15%; 1) |
-| Bank                        | Security android (50%; 1–2)                           | —                                   |
-| Industrial center           | Hauler (80%; 2–4), cleaner (50%; 1–2)                 | Hauler or cleaner (30%; 1–3)        |
-| Public works                | Industrial utility (40%; 1–2)                         | Hauler or cleaner (15%; 1)          |
-| Warehouse                   | Hauler (25%; 1–2)                                     | Hauler (10%; 1)                     |
-| Automated logistics depot   | [Utility and security](#automated-logistics-depot)    | Hauler or cleaner (80%; 1–3)        |
-| Sewage treatment            | Cleaner (60%; 1–3)                                    | Cleaner (15%; 1)                    |
-| Office tower                | Commercial security (30%; 1–2)                        | —                                   |
-| Hotel                       | Cleaner or commercial security (25%; 1–2)             | —                                   |
-| Electronics store           | Skitterbot (20%; 1)                                   | —                                   |
-| Home improvement superstore | Hauler (40%; 1–3)                                     | —                                   |
-| Post office                 | Hauler (20%; 1)                                       | —                                   |
-| Power plant                 | Cleaner or commercial security (40%; 1–2)             | —                                   |
-| Large apartment complex     | Skitterbot or grocery (15%; 1–2)                      | —                                   |
-| Selected modern houses      | Skitterbot (2%; 1)                                    | —                                   |
+| Facility                     | Active robots (chance; count if selected)                                                   | Wreckage (chance; count)              |
+| ---------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Grocery store                | Grocery (30%; 1–2)                                                                          | Grocery (10%; 1)                      |
+| Megastore                    | Grocery (60%; 2–4)                                                                          | Grocery (20%; 1–2)                    |
+| Shopping mall                | Grocery (75%; 3 or 6), commercial security (60%; 1–3)                                       | Grocery or security (30%; 1–3)        |
+| Hospital                     | Medical (80%; 2–4)                                                                          | Nursebot (20%; 1–2)                   |
+| Police station               | Law enforcement (75%; 1–3)                                                                  | Police or riot-control bot (15%; 1)   |
+| Bank                         | Security android (50%; 1–2)                                                                 | —                                     |
+| Industrial center            | Hauler (80%; 2–4), cleaner (50%; 1–2)                                                       | Hauler or cleaner (30%; 1–3)          |
+| Public works                 | Industrial utility (40%; 1–2)                                                               | Hauler or cleaner (15%; 1)            |
+| Warehouse                    | Hauler (25%; 1–2)                                                                           | Hauler (10%; 1)                       |
+| Automated logistics depot    | [Utility and security](#automated-logistics-depot)                                          | Hauler or cleaner (80%; 1–3)          |
+| Robotics service center      | Grocery (60%; 1–2), industrial utility (40%; 1), commercial security (30%; 1)               | Civilian repair jobs (100%; 1–3)      |
+| Robotics showroom            | Grocery (100%; 1–2), extra grocery (50%; 1), skitterbot (50%; 1), security android (10%; 1) | Skitterbot (30%; 1)                   |
+| Robotics manufacturing plant | [Production and test platforms](#robotics-manufacturing-plant)                              | Civilian assembly rejects (100%; 3–6) |
+| Sewage treatment             | Cleaner (60%; 1–3)                                                                          | Cleaner (15%; 1)                      |
+| Office tower                 | Commercial security (30%; 1–2)                                                              | —                                     |
+| Hotel                        | Cleaner or commercial security (25%; 1–2)                                                   | —                                     |
+| Electronics store            | Skitterbot (20%; 1)                                                                         | —                                     |
+| Home improvement superstore  | Hauler (40%; 1–3)                                                                           | —                                     |
+| Post office                  | Hauler (20%; 1)                                                                             | —                                     |
+| Power plant                  | Cleaner or commercial security (40%; 1–2)                                                   | —                                     |
+| Large apartment complex      | Skitterbot or grocery (15%; 1–2)                                                            | —                                     |
+| Selected modern houses       | Skitterbot (2%; 1)                                                                          | —                                     |
 
 Use a weighted nested placement with a `null` alternative for one roll per population.
 Inside the selected chunk, guaranteed `place_monster` entries with `one_or_none` cap each
@@ -101,6 +104,50 @@ The **Logistics Operations Control** terminal is at `(38, 29)` from the northwes
 `(38, 25)`: the standard unlock action is limited to the user's overmap tile and an eight-square
 radius. It unlocks the door without pacifying guards. This location has no Hub requirement or
 Force Projection mission logic; future targeting can use `automated_logistics_depot_SE`.
+
+### Robotics service center
+
+An uncommon one-tile urban repair business (`s_robotics_service`). The front counter and waiting
+area lead to a parts stockroom and electronics benches. Three robot maintenance bays back onto
+a small loading yard. Two to four ordinary or technician zombies share the site with optional
+robots and visibly unfinished repairs. Expect electronics and mechanic's tools, wiring, motors,
+and two to five specialized modules or assemblies. A usable inactive grocery bot is rare (10%).
+For future missions, the electronics benches and secured stockroom are distinct from the open
+maintenance floor; the location currently has no quest logic.
+
+### Robotics showroom
+
+An uncommon one-tile urban Uncanny retailer (`s_robotics_showroom`). Window displays, a mock
+living room and kitchen, and consultation desks demonstrate how consumer robots were marketed.
+Two to four ordinary zombies share the store with live demonstration and security units.
+The locked retail stockroom rolls independently for an inactive grocery bot (65%) and skitterbot
+(35%). Consumer electronics and manuals round out the inventory, with little specialized salvage.
+
+### Robotics manufacturing plant
+
+A road-connected 3×2 commercial plant (`robotics_manufacturing_plant`). The [plant layout
+reference](robotics-manufacturing-plant.md) identifies the six areas and entrances. The plant has
+three to four haulers, one security android, and independent chances for cleaners (80%; 1–2),
+grocery bots (75%; 1–3), additional commercial security (75%; 1–2), and a haywire industrial
+reject (40%; 1). Workers and office staff yield roughly eight to fourteen industrial zombies.
+The plant concentrates raw material, electronic modules (8–12), basic AI cores (1–3), and
+mechanical assemblies (6–10). Advanced cores are uncommon, locked stock (at most one); finished
+civilian robots are occasional (0–2). The freight depot remains a better general freight stop.
+
+### Shared civilian loot
+
+The [robotics groups](../../data/json/itemgroups/robotics.json) separate routine electronics
+(`robotics_electronic_components`), mechanical assemblies (`robotics_mechanical_assemblies`),
+repair stock (`robotics_service_parts`), and packaged robots (`robotics_finished_consumer`).
+Use individual item rolls when availability must be independent, as in the showroom. These
+locations do not stock military assemblies, gun modules, or Hub equipment.
+
+Standard modules, basic AI cores, and android assemblies already feed robot construction recipes.
+Their practical uses are narrow outside robotics: `omni_wheel` is mostly for wheeled bots,
+`quad_rotors` for flying bots, and `spidery_legs_small` for small walking bots. Treat excess stock
+as salvage or future crafting-review input rather than adding recipes just to consume it.
+The inactive grocery bot and skitterbot retain their existing adjacent-square deployment and
+electronics/computer reprogramming checks: an intact item does not guarantee a friendly unit.
 
 ## Control and salvage
 

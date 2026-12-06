@@ -1,0 +1,217 @@
+[
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "s_robotics_service",
+    "object": {
+      "fill_ter": "t_floor",
+      "rows": [
+        "ssssssssssssssssssssssss",
+        "ssssssssssssssssssssssss",
+        "  ssssssssssssssssssss  ",
+        "  ##wwww##AA##wwww####  ",
+        "  #hh..............p.#  ",
+        "  #hh.........ccccdd.#  ",
+        "  #..tt.......c......#  ",
+        "  #####++########+####  ",
+        "  #rr....#...bbb....T#  ",
+        "  #rr....L..........b#  ",
+        "  #l.....#...bbb.....#  ",
+        "  #S.....#..........u#  ",
+        "  ####+###++#####+####  ",
+        "  #b....b......b....u#  ",
+        "  #=....=......=.....#  ",
+        "  #m....m......m.....#  ",
+        "  #=....=......=.....#  ",
+        "  #..................#  ",
+        "  ####+#######DDDD####  ",
+        "  f__________________f  ",
+        "  f__________________f  ",
+        "  f__________________f  ",
+        "  FFFFFFFFFFFF______FF  ",
+        "              ______    "
+      ],
+      "terrain": {
+        " ": "t_grass",
+        "#": "t_brick_wall",
+        "w": "t_window",
+        "+": "t_door_c",
+        "A": "t_door_glass_c",
+        "D": "t_door_metal_c",
+        "L": "t_door_metal_interior_locked",
+        "T": "t_console_broken",
+        "_": "t_pavement",
+        "=": "t_pavement_y",
+        "s": "t_sidewalk",
+        "f": "t_chainfence_v",
+        "F": "t_chainfence_h"
+      },
+      "furniture": {
+        "S": "f_safe_l",
+        "b": "f_workbench",
+        "c": "f_counter",
+        "d": "f_desk",
+        "h": "f_sofa",
+        "l": "f_locker",
+        "m": "f_rack",
+        "p": "f_displaycase",
+        "r": "f_utility_shelf",
+        "t": "f_table",
+        "u": "f_crate_c"
+      },
+      "place_items": [
+        { "item": "tools_electronics", "x": [ 13, 15 ], "y": 8, "chance": 95, "repeat": 3 },
+        { "item": "supplies_electronics", "x": [ 13, 15 ], "y": 10, "chance": 95, "repeat": 4 },
+        { "item": "tools_mechanic", "x": 3, "y": 13, "chance": 90, "repeat": 3 },
+        { "item": "mechanics", "x": 8, "y": 13, "chance": 90, "repeat": 3 },
+        { "item": "office", "x": [ 18, 19 ], "y": 5, "chance": 85 },
+        { "item": "electronics", "x": 19, "y": 4, "chance": 70 }
+      ],
+      "place_loot": [
+        { "group": "robotics_service_parts", "x": [ 3, 4 ], "y": [ 8, 9 ], "chance": 100, "repeat": [ 2, 4 ] },
+        { "group": "robotics_service_parts", "x": 3, "y": 11, "chance": 65 },
+        { "item": "bot_grocerybot", "x": 20, "y": 13, "chance": 10 },
+        { "item": "motor_small", "x": 15, "y": 13, "chance": 95 },
+        { "item": "scrap", "x": 19, "y": 20, "chance": 95, "repeat": [ 2, 4 ] }
+      ],
+      "place_item": [
+        { "item": "broken_grocerybot", "x": 5, "y": 15 },
+        {
+          "item": { "distribution": [ "broken_grocerybot_busted", "broken_grocerybot_haywire", "broken_haulerbot" ] },
+          "x": 11,
+          "y": 16,
+          "chance": 70
+        },
+        { "item": "broken_grocerybot_haywire", "x": 19, "y": 19, "chance": 45 }
+      ],
+      "place_monster": [
+        { "monster": "mon_zombie", "x": 16, "y": 4, "one_or_none": true },
+        { "monster": "mon_zombie_technician", "x": 19, "y": 14, "one_or_none": true },
+        { "monster": "mon_zombie_technician", "x": 17, "y": 10, "chance": 50, "one_or_none": true },
+        { "monster": "mon_zombie", "x": 17, "y": 21, "chance": 50, "one_or_none": true }
+      ],
+      "place_nested": [
+        { "chunks": [ [ "robots_grocery_pair", 60 ], [ "null", 40 ] ], "x": 8, "y": 4 },
+        { "chunks": [ [ "robotics_utility_post", 40 ], [ "null", 60 ] ], "x": 12, "y": 16 },
+        { "chunks": [ [ "robotics_security_post", 30 ], [ "null", 70 ] ], "x": 8, "y": 11 }
+      ],
+      "place_signs": [
+        { "signage": "ROBOT SERVICE AND REPAIR", "x": 9, "y": 2 },
+        { "signage": "CUSTOMER DROP-OFF - REAR SERVICE ENTRANCE", "x": 6, "y": 19 }
+      ],
+      "place_vehicles": [ { "vehicle": "cube_van", "x": 10, "y": 21, "chance": 20, "fuel": 0, "rotation": 0 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "s_robotics_service_roof",
+    "object": {
+      "fill_ter": "t_open_air",
+      "set": [ { "square": "terrain", "id": "t_tar_flat_roof", "x": 2, "y": 3, "x2": 21, "y2": 18 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "s_robotics_showroom",
+    "object": {
+      "fill_ter": "t_floor",
+      "rows": [
+        "ssssssssssssssssssssssss",
+        "ssssssssssssssssssssssss",
+        "  ssssssssssssssssssss  ",
+        "  #wwwwwwwAAwwwwwwwww#  ",
+        "  #p................p#  ",
+        "  #..mmm......mmm....#  ",
+        "  #..mvm......mvm....#  ",
+        "  #..mmm......mmm....#  ",
+        "  #..................#  ",
+        "  #..................#  ",
+        "  #:::::::...ccc.....#  ",
+        "  #h:::::::..c....Tdd#  ",
+        "  #h::tt:h:..c.......#  ",
+        "  #::::::::..c..k.k..#  ",
+        "  #jttob:::.....t.t..#  ",
+        "  #::::::::..........#  ",
+        "  ########L#####+#####  ",
+        "  #uuuu......#dii....#  ",
+        "  #u.........#.......#  ",
+        "  #..rrrr....L...k...#  ",
+        "  #.......uu.#.......#  ",
+        "  ######L######ww#####  ",
+        "        ss              ",
+        "        ss              "
+      ],
+      "terrain": {
+        " ": "t_grass",
+        "#": "t_brick_wall",
+        "w": "t_window",
+        "+": "t_door_c",
+        "A": "t_door_glass_c",
+        "L": "t_door_locked_interior",
+        "T": "t_console_broken",
+        ":": "t_carpet_red",
+        "m": "t_linoleum_white",
+        "v": "t_linoleum_white",
+        "s": "t_sidewalk"
+      },
+      "furniture": {
+        "b": "f_sink",
+        "c": "f_counter",
+        "d": "f_desk",
+        "h": "f_sofa",
+        "i": "f_filing_cabinet",
+        "j": "f_fridge",
+        "k": "f_chair",
+        "o": "f_oven",
+        "p": "f_indoor_plant",
+        "r": "f_rack",
+        "t": "f_table",
+        "u": "f_crate_c",
+        "v": "f_displaycase"
+      },
+      "place_items": [
+        { "item": "electronics", "x": 6, "y": 6, "chance": 80, "repeat": 2 },
+        { "item": "electronics", "x": 15, "y": 6, "chance": 80, "repeat": 2 },
+        { "item": "electronics", "x": [ 13, 15 ], "y": 10, "chance": 80, "repeat": 2 },
+        { "item": "supplies_electronics", "x": [ 5, 8 ], "y": 19, "chance": 75, "repeat": 2 },
+        { "item": "office", "x": [ 14, 16 ], "y": 17, "chance": 85, "repeat": 2 },
+        { "item": "hardware_books", "x": [ 5, 8 ], "y": 19, "chance": 45 }
+      ],
+      "place_loot": [
+        { "item": "bot_grocerybot", "x": 4, "y": 17, "chance": 65 },
+        { "item": "bot_skitterbot", "x": 5, "y": 17, "chance": 35 },
+        { "item": "manual_electronics", "x": 7, "y": 19, "chance": 45 },
+        { "group": "robotics_electronic_components", "x": 7, "y": 19, "chance": 25 },
+        { "item": "broken_skitterbot", "x": 11, "y": 20, "chance": 30 }
+      ],
+      "place_monster": [
+        { "monster": "mon_zombie", "x": 12, "y": 5, "one_or_none": true },
+        { "monster": "mon_zombie", "x": 17, "y": 13, "one_or_none": true },
+        { "monster": "mon_zombie", "x": 4, "y": 9, "chance": 50, "one_or_none": true },
+        { "monster": "mon_zombie", "x": 16, "y": 18, "chance": 50, "one_or_none": true }
+      ],
+      "place_nested": [
+        { "chunks": [ "robots_grocery_pair" ], "x": 8, "y": 6 },
+        { "chunks": [ [ "robotics_grocery_post", 50 ], [ "null", 50 ] ], "x": 10, "y": 13 },
+        { "chunks": [ [ "robotics_skitterbot_post", 50 ], [ "null", 50 ] ], "x": 17, "y": 7 },
+        { "chunks": [ [ "robotics_android_post", 10 ], [ "null", 90 ] ], "x": 10, "y": 15 }
+      ],
+      "place_signs": [
+        { "signage": "UNCANNY ROBOTICS - TECHNOLOGY FOR EVERYDAY LIFE", "x": 9, "y": 2 },
+        { "signage": "MEET YOUR NEW PERSONAL ASSISTANT", "x": 4, "y": 8 },
+        { "signage": "SMART SECURITY DEMONSTRATIONS", "x": 17, "y": 8 }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "s_robotics_showroom_roof",
+    "object": {
+      "fill_ter": "t_open_air",
+      "set": [ { "square": "terrain", "id": "t_flat_roof", "x": 2, "y": 3, "x2": 21, "y2": 21 } ]
+    }
+  }
+]

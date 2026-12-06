@@ -1,0 +1,446 @@
+[
+  {
+    "type": "palette",
+    "id": "robotics_plant_palette",
+    "terrain": {
+      " ": "t_grass",
+      ".": "t_concrete",
+      "#": "t_brick_wall",
+      "_": "t_pavement",
+      "=": "t_pavement_y",
+      "s": "t_sidewalk",
+      "w": "t_window",
+      "+": "t_door_c",
+      "D": "t_door_metal_c",
+      "L": "t_door_metal_interior_locked",
+      "G": "t_reinforced_glass",
+      "X": "t_concrete_wall",
+      "T": "t_console_broken",
+      "<": "t_ladder_up"
+    },
+    "furniture": {
+      "B": "f_workbench",
+      "C": "f_crate_c",
+      "H": "f_heavy_lathe",
+      "P": "f_hydraulic_press",
+      "U": "f_drill_press",
+      "b": "f_bookcase",
+      "c": "f_counter",
+      "d": "f_desk",
+      "f": "f_fridge",
+      "i": "f_filing_cabinet",
+      "k": "f_chair",
+      "l": "f_locker",
+      "o": "f_crate_c",
+      "r": "f_rack",
+      "t": "f_table",
+      "u": "f_utility_shelf"
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "robotics_manufacturing_plant_NW",
+    "object": {
+      "fill_ter": "t_concrete",
+      "palettes": [ "robotics_plant_palette" ],
+      "terrain": { "C": "t_pavement" },
+      "rows": [
+        "                        ",
+        "________________________",
+        "________________________",
+        "_____CCC______________  ",
+        "_____CCC______________  ",
+        "_____CCC______________  ",
+        "______________________  ",
+        "_____####DDDDD###ww#####",
+        "_____#..................",
+        "_____#rrr.......CC......",
+        "_____#rrr.......CC......",
+        "_____#..................",
+        "_____#..................",
+        "_____D..................",
+        "_____D.............cccc.",
+        "_____D.............dT...",
+        "_____#..................",
+        "_____#rrr.......CCC.....",
+        "_____#rrr.......CCC.....",
+        "_____#......=...........",
+        "_____#......=...........",
+        "_____#......=...........",
+        "_____#......=...........",
+        "_____#......=..........."
+      ],
+      "place_items": [
+        { "item": "supplies_hardware", "x": [ 16, 18 ], "y": 17, "chance": 90, "repeat": 4 },
+        { "item": "office", "x": 19, "y": 15, "chance": 70 },
+        { "item": "tools_common", "x": [ 16, 17 ], "y": 9, "chance": 85, "repeat": 2 }
+      ],
+      "place_loot": [
+        { "item": "sheet_metal", "x": [ 6, 8 ], "y": 9, "chance": 95, "repeat": [ 4, 8 ] },
+        { "item": "steel_chunk", "x": [ 6, 8 ], "y": 17, "chance": 95, "repeat": [ 4, 8 ] },
+        { "item": "aluminium_sheet", "x": 16, "y": 10, "chance": 90, "repeat": [ 2, 4 ] },
+        { "item": "plastic_chunk", "x": [ 5, 7 ], "y": 4, "chance": 95, "repeat": [ 4, 8 ] },
+        { "item": "cardboard", "x": [ 5, 7 ], "y": 5, "chance": 90, "repeat": [ 2, 4 ] }
+      ],
+      "place_monster": [
+        { "group": "GROUP_ROBOT_HAULER", "x": 11, "y": 11, "one_or_none": true },
+        { "group": "GROUP_INDUSTRIAL_CENTER", "x": 9, "y": 3, "one_or_none": true },
+        { "group": "GROUP_INDUSTRIAL_CENTER", "x": 17, "y": 13, "one_or_none": true },
+        { "group": "GROUP_INDUSTRIAL_CENTER", "x": 10, "y": 20, "chance": 50, "one_or_none": true }
+      ],
+      "place_nested": [ { "chunks": [ [ "robots_hauler_post", 50 ], [ "null", 50 ] ], "x": 14, "y": 20 } ],
+      "place_vehicles": [ { "vehicle": "forklift", "x": 16, "y": 4, "chance": 100, "fuel": 0, "rotation": 0 } ],
+      "place_signs": [ { "signage": "INCOMING MATERIALS", "x": 12, "y": 6 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "robotics_manufacturing_plant_NC",
+    "object": {
+      "fill_ter": "t_concrete",
+      "palettes": [ "robotics_plant_palette" ],
+      "rows": [
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "###wwww###########www###",
+        "#.......................",
+        "#..HHH...UUU...PPP......",
+        "######..................",
+        "........................",
+        "...BBB...BBB...BBB......",
+        "........................",
+        "........................",
+        "........................",
+        "....uuu..rrr....uuu.....",
+        "........................",
+        "........................",
+        "...HHH...UUU...PPP......",
+        "........................",
+        "...BBB...BBB...BBB......",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ],
+      "place_items": [
+        { "item": "tools_mechanic", "x": [ 3, 5 ], "y": 9, "chance": 95, "repeat": 4 },
+        { "item": "mechanics", "x": [ 9, 11 ], "y": 13, "chance": 95, "repeat": 5 },
+        { "item": "supplies_hardware", "x": [ 16, 18 ], "y": 13, "chance": 90, "repeat": 3 }
+      ],
+      "place_loot": [
+        { "group": "robotics_mechanical_assemblies", "x": [ 3, 5 ], "y": 18, "chance": 100, "repeat": [ 2, 3 ] },
+        { "item": "motor_small", "x": [ 9, 11 ], "y": 18, "chance": 95, "repeat": [ 2, 4 ] }
+      ],
+      "place_monster": [
+        { "group": "GROUP_INDUSTRIAL_CENTER", "x": 8, "y": 8, "one_or_none": true },
+        { "group": "GROUP_INDUSTRIAL_CENTER", "x": 16, "y": 15, "one_or_none": true },
+        { "group": "GROUP_INDUSTRIAL_CENTER", "x": 6, "y": 19, "chance": 50, "one_or_none": true }
+      ],
+      "place_nested": [ { "chunks": [ [ "robots_cleaner_pair", 80 ], [ "null", 20 ] ], "x": 8, "y": 20 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "robotics_manufacturing_plant_NE",
+    "object": {
+      "fill_ter": "t_concrete",
+      "palettes": [ "robotics_plant_palette" ],
+      "rows": [
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "######www#############  ",
+        ".............#uuu....#  ",
+        "...BBBT......#.......#  ",
+        ".............#.....CC#  ",
+        ".............L.......#  ",
+        "...BBBT......#.......#  ",
+        ".............#########  ",
+        "..rrr................#  ",
+        ".....................w  ",
+        ".....................w  ",
+        "...BBBT.....ccc......#  ",
+        ".....................#  ",
+        "..uuu...........rrr..#  ",
+        ".....................#  ",
+        "...BBB...............#  ",
+        ".....................#  ",
+        ".....................#  ",
+        ".....................+ss",
+        ".....................#  ",
+        ".....................#  "
+      ],
+      "place_items": [
+        { "item": "tools_electronics", "x": [ 3, 5 ], "y": 6, "chance": 95, "repeat": 4 },
+        { "item": "supplies_electronics", "x": [ 2, 4 ], "y": 11, "chance": 95, "repeat": 4 },
+        { "item": "electronics", "x": [ 16, 18 ], "y": 16, "chance": 90, "repeat": 4 }
+      ],
+      "place_loot": [
+        { "group": "robotics_electronic_components", "x": [ 3, 5 ], "y": 9, "chance": 100, "repeat": [ 4, 6 ] },
+        { "group": "robotics_electronic_components", "x": [ 14, 16 ], "y": 5, "chance": 100, "repeat": [ 3, 4 ] },
+        { "item": "ai_module_basic", "x": [ 19, 20 ], "y": 7, "chance": 100, "repeat": [ 1, 3 ] },
+        { "item": "ai_module_advanced", "x": 20, "y": 7, "chance": 8 },
+        { "item": "amplifier", "x": 4, "y": 14, "chance": 85 }
+      ],
+      "place_monster": [ { "group": "GROUP_INDUSTRIAL_CENTER", "x": 9, "y": 12, "one_or_none": true } ],
+      "place_signs": [ { "signage": "ELECTRONICS ASSEMBLY - AUTHORIZED PERSONNEL", "x": 11, "y": 8 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "robotics_manufacturing_plant_SW",
+    "object": {
+      "fill_ter": "t_concrete",
+      "palettes": [ "robotics_plant_palette" ],
+      "rows": [
+        "_____#......=...........",
+        "_____#......=...........",
+        "_____#rrr...........uuu.",
+        "_____#..................",
+        "_____#..................",
+        "_____#...BBBB...BBBB....",
+        "_____#..................",
+        "_____#..................",
+        "_____#...BBBB...BBBB....",
+        "_____#..................",
+        "_____#..................",
+        "_____#...BBBB...BBBB....",
+        "_____#..................",
+        "_____#..............uuu.",
+        "_____#CCC...............",
+        "_____#..................",
+        "_____#.................<",
+        "_____#..................",
+        "_____#..................",
+        "_____###DDDDDD####ww####",
+        "________________________",
+        "________________________",
+        "________________________",
+        "       __________       "
+      ],
+      "place_items": [
+        { "item": "tools_mechanic", "x": [ 9, 12 ], "y": 5, "chance": 90, "repeat": 3 },
+        { "item": "mechanics", "x": [ 16, 19 ], "y": 8, "chance": 95, "repeat": 5 }
+      ],
+      "place_loot": [
+        { "group": "robotics_mechanical_assemblies", "x": [ 9, 12 ], "y": 11, "chance": 100, "repeat": [ 2, 5 ] },
+        { "group": "robotics_mechanical_assemblies", "x": [ 6, 8 ], "y": 14, "chance": 100 },
+        { "item": "android_chassis", "x": 16, "y": 11, "chance": 100 },
+        { "item": "motor_small", "x": [ 20, 22 ], "y": 13, "chance": 95, "repeat": [ 2, 4 ] }
+      ],
+      "place_item": [ { "item": "broken_grocerybot_busted", "x": 15, "y": 11 } ],
+      "place_monster": [
+        { "group": "GROUP_ROBOT_HAULER", "x": 11, "y": 15, "one_or_none": true },
+        { "group": "GROUP_INDUSTRIAL_CENTER", "x": 13, "y": 3, "one_or_none": true },
+        { "group": "GROUP_INDUSTRIAL_CENTER", "x": 19, "y": 10, "chance": 50, "one_or_none": true },
+        { "group": "GROUP_INDUSTRIAL_CENTER", "x": 16, "y": 21, "chance": 50, "one_or_none": true }
+      ],
+      "place_nested": [ { "chunks": [ [ "robots_grocery_small_batch", 75 ], [ "null", 25 ] ], "x": 15, "y": 6 } ],
+      "place_signs": [ { "signage": "FINAL ASSEMBLY", "x": 14, "y": 2 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "robotics_manufacturing_plant_SC",
+    "object": {
+      "fill_ter": "t_concrete",
+      "palettes": [ "robotics_plant_palette" ],
+      "rows": [
+        "........................",
+        "........................",
+        "..XXXGGG+GGXXGGG+GGXXX..",
+        "..X........XX........X..",
+        "..X.=====..XX..c.....X..",
+        "..X.=.....oXX.....B..X..",
+        "..X.=......XX........X..",
+        "..X.=...o..XX........X..",
+        "..X.=====..XX........X..",
+        "..X........XX...c....X..",
+        "..XXXXXXXXXXXXXG+GGXXX..",
+        "........................",
+        "...cT.k...........k.Tc..",
+        "........................",
+        "....######+#########....",
+        "....#rr...........u#....",
+        "....#rr......CC...u#....",
+        "....#..............#....",
+        "....#CC............#....",
+        "#######ww########ww#####",
+        "________________________",
+        "________________________",
+        "________________________",
+        "                        "
+      ],
+      "place_items": [
+        { "item": "tools_electronics", "x": 3, "y": 12, "chance": 90, "repeat": 2 },
+        { "item": "supplies_electronics", "x": 18, "y": [ 15, 16 ], "chance": 90, "repeat": 2 }
+      ],
+      "place_loot": [
+        { "group": "robotics_finished_consumer", "x": 13, "y": 16, "chance": 45 },
+        { "group": "robotics_finished_consumer", "x": 14, "y": 16, "chance": 20 }
+      ],
+      "place_item": [
+        {
+          "item": {
+            "distribution": [
+              "broken_grocerybot",
+              "broken_grocerybot_haywire",
+              "broken_haulerbot_haywire",
+              "broken_hazmatbot_haywire",
+              "broken_security_android"
+            ]
+          },
+          "x": [ 6, 8 ],
+          "y": [ 16, 18 ],
+          "repeat": [ 2, 5 ]
+        }
+      ],
+      "place_monster": [
+        { "group": "GROUP_ROBOT_HAULER", "x": 6, "y": 6, "one_or_none": true },
+        { "monster": "mon_security_android", "x": 17, "y": 7, "one_or_none": true },
+        { "group": "GROUP_INDUSTRIAL_CENTER", "x": 11, "y": 12, "one_or_none": true }
+      ],
+      "place_nested": [ { "chunks": [ [ "robots_rejected_industrial", 40 ], [ "null", 60 ] ], "x": 13, "y": 17 } ],
+      "place_signs": [
+        { "signage": "QUALITY ASSURANCE - MOBILITY AND SECURITY TESTING", "x": 12, "y": 1 },
+        { "signage": "REJECTED UNITS - DO NOT ACTIVATE", "x": 10, "y": 13 }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "robotics_manufacturing_plant_SE",
+    "object": {
+      "fill_ter": "t_concrete",
+      "palettes": [ "robotics_plant_palette" ],
+      "rows": [
+        ".....................#  ",
+        ".....................#  ",
+        "...###++##############  ",
+        "...#dT......#bbb.....#  ",
+        "...#........#........#  ",
+        "...#k.......L.......u#  ",
+        "...#dT......#.......u#  ",
+        "...########+##########  ",
+        ".....................#  ",
+        ".....................#  ",
+        ".....................#  ",
+        ".....................#  ",
+        "...####+#######++#####  ",
+        "...#f.....#ll..ll....#  ",
+        "...#c..t..+..........#  ",
+        "...#...k..#......dT..#  ",
+        "...#k.....#..........#  ",
+        "...#t....k#..........#  ",
+        "...#......#..........#  ",
+        "#####www#######ww#+###  ",
+        "__________________ssss  ",
+        "__________________ssss  ",
+        "__________________ssss  ",
+        "                  ss    "
+      ],
+      "place_items": [
+        { "item": "hardware_books", "x": [ 13, 15 ], "y": 3, "chance": 90, "repeat": 3 },
+        { "item": "office", "x": 4, "y": 3, "chance": 85, "repeat": 3 },
+        { "item": "office_breakroom", "x": 7, "y": 14, "chance": 85, "repeat": 3 },
+        { "item": "dresser", "x": [ 11, 12 ], "y": 13, "chance": 80, "repeat": 2 },
+        { "item": "electronics", "x": 20, "y": [ 5, 6 ], "chance": 90, "repeat": 2 }
+      ],
+      "place_loot": [
+        { "group": "robotics_electronic_components", "x": 20, "y": [ 5, 6 ], "chance": 100, "repeat": [ 1, 2 ] },
+        { "item": "textbook_electronics", "x": 14, "y": 3, "chance": 50 }
+      ],
+      "place_monster": [
+        { "group": "GROUP_INDUSTRIAL_CENTER", "x": 8, "y": 5, "one_or_none": true },
+        { "group": "GROUP_INDUSTRIAL_CENTER", "x": 6, "y": 16, "one_or_none": true },
+        { "group": "GROUP_INDUSTRIAL_CENTER", "x": 17, "y": 17, "chance": 50, "one_or_none": true }
+      ],
+      "place_nested": [ { "chunks": [ [ "robots_security_pair", 75 ], [ "null", 25 ] ], "x": 15, "y": 0 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "robotics_manufacturing_plant_NW_roof",
+    "object": {
+      "fill_ter": "t_open_air",
+      "set": [ { "square": "terrain", "id": "t_tar_flat_roof", "x": 5, "y": 7, "x2": 23, "y2": 23 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "robotics_manufacturing_plant_NC_roof",
+    "object": {
+      "fill_ter": "t_open_air",
+      "set": [ { "square": "terrain", "id": "t_tar_flat_roof", "x": 0, "y": 4, "x2": 23, "y2": 23 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "robotics_manufacturing_plant_NE_roof",
+    "object": {
+      "fill_ter": "t_open_air",
+      "set": [ { "square": "terrain", "id": "t_tar_flat_roof", "x": 0, "y": 4, "x2": 21, "y2": 23 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "robotics_manufacturing_plant_SW_roof",
+    "object": {
+      "fill_ter": "t_open_air",
+      "set": [
+        { "square": "terrain", "id": "t_tar_flat_roof", "x": 5, "y": 0, "x2": 23, "y2": 19 },
+        { "point": "terrain", "id": "t_ladder_down", "x": 23, "y": 16 }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "robotics_manufacturing_plant_SC_roof",
+    "object": {
+      "fill_ter": "t_open_air",
+      "set": [ { "square": "terrain", "id": "t_tar_flat_roof", "x": 0, "y": 0, "x2": 23, "y2": 19 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "robotics_manufacturing_plant_SE_roof",
+    "object": {
+      "fill_ter": "t_open_air",
+      "set": [ { "square": "terrain", "id": "t_tar_flat_roof", "x": 0, "y": 0, "x2": 21, "y2": 19 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "robots_grocery_small_batch",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_GROCERY", "x": [ 0, 2 ], "y": [ 0, 1 ], "repeat": [ 1, 3 ], "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "robots_rejected_industrial",
+    "object": {
+      "mapgensize": [ 1, 1 ],
+      "place_monster": [ { "monster": [ "mon_haulerbot_haywire", "mon_hazmatbot_haywire" ], "x": 0, "y": 0, "one_or_none": true } ]
+    }
+  }
+]

@@ -1,6 +1,45 @@
 [
   {
     "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "robotics_utility_post",
+    "object": {
+      "mapgensize": [ 1, 1 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_INDUSTRIAL_UTILITY", "x": 0, "y": 0, "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "robotics_security_post",
+    "object": {
+      "mapgensize": [ 1, 1 ],
+      "place_monster": [ { "group": "GROUP_ROBOT_COMMERCIAL_SECURITY", "x": 0, "y": 0, "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "robotics_grocery_post",
+    "object": { "mapgensize": [ 1, 1 ], "place_monster": [ { "group": "GROUP_ROBOT_GROCERY", "x": 0, "y": 0, "one_or_none": true } ] }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "robotics_skitterbot_post",
+    "object": { "mapgensize": [ 1, 1 ], "place_monster": [ { "monster": "mon_skitterbot", "x": 0, "y": 0, "one_or_none": true } ] }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "robotics_android_post",
+    "object": {
+      "mapgensize": [ 1, 1 ],
+      "place_monster": [ { "monster": "mon_security_android", "x": 0, "y": 0, "one_or_none": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
     "nested_mapgen_id": "robots_grocery_pair",
     "method": "json",
     "object": {

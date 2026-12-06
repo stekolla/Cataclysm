@@ -1,0 +1,45 @@
+[
+  {
+    "type": "item_group",
+    "id": "robotics_electronic_components",
+    "subtype": "distribution",
+    "items": [
+      [ "identification_module", 20 ],
+      [ "pathfinding_module", 20 ],
+      [ "memory_module", 20 ],
+      [ "sensor_module", 25 ],
+      [ "self_monitoring_module", 15 ]
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "robotics_mechanical_assemblies",
+    "subtype": "distribution",
+    "items": [
+      [ "android_chassis", 15 ],
+      [ "android_arms", 20 ],
+      [ "android_legs", 20 ],
+      [ "spidery_legs_small", 20 ],
+      [ "omni_wheel", 15 ],
+      [ "quad_rotors", 10 ]
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "robotics_service_parts",
+    "subtype": "distribution",
+    "entries": [
+      { "group": "robotics_electronic_components", "prob": 65 },
+      { "item": "ai_module_basic", "prob": 8 },
+      { "item": "android_arms", "prob": 9 },
+      { "item": "android_legs", "prob": 9 },
+      { "item": "spidery_legs_small", "prob": 9 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "robotics_finished_consumer",
+    "subtype": "distribution",
+    "items": [ [ "bot_grocerybot", 65 ], [ "bot_skitterbot", 35 ] ]
+  }
+]
