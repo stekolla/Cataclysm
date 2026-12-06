@@ -6,6 +6,7 @@
 #include "map_helpers.h"
 #include "name.h"
 #include "player_helpers.h"
+#include "test_performance.h"
 #include "weather/weather.h"
 
 namespace {
@@ -18,6 +19,7 @@ auto full_test_state() -> enum_bitset<test_state> {
 } // namespace
 
 auto clear_states(const enum_bitset<test_state>& states) -> void {
+    const test_performance::scope measure(test_performance::operation::clear_states);
     auto normalized_states = states;
 
     disable_mapgen = true;
@@ -55,4 +57,7 @@ auto clear_states(const enum_bitset<test_state>& states) -> void {
     if (normalized_states.test(state::arena)) { cleanup_arenas(); }
 }
 
-auto clear_all_state() -> void { clear_states(full_test_state()); }
+auto clear_all_state() -> void {
+    const test_performance::scope measure(test_performance::operation::clear_all_state);
+    clear_states(full_test_state());
+}

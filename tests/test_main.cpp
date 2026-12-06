@@ -35,6 +35,7 @@
 #include "game/savegame_format.h"
 #include "init.h"
 #include "init_content.h"
+#include "json.h"
 #include "loading_ui.h"
 #include "mod_manager.h"
 #include "options.h"
@@ -47,6 +48,7 @@
 #include "state_helpers.h"
 #include "string_formatter.h"
 #include "string_utils.h"
+#include "test_performance.h"
 #include "type_id.h"
 #include "weather/weather.h"
 #include "worldfactory.h"
@@ -60,10 +62,12 @@
 #include <ctime>
 #include <exception>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <ostream>
 #include <stdexcept>
 #include <string>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -90,6 +94,13 @@ TEST_CASE("game_data_loads_and_finalizes", "[data]") {
     CHECK(init::is_data_loaded());
     CHECK_FALSE(world_generator->active_world);
     CHECK(std::filesystem::is_empty(PATH_INFO::savedir()));
+}
+
+using test_performance::operation;
+using test_performance::scope;
+
+namespace {
+std::ofstream case_report;
 }
 
 using name_value_pair_t = std::pair<std::string, std::string>;
@@ -183,42 +194,44 @@ static auto extract_mod_selection(std::vector<const char*>& arg_vec) -> std::vec
 static void init_global_game_state(
     const std::vector<mod_id>& mods, option_overrides_t& option_overrides,
     const std::string& user_dir, bool data_only) {
-    if (!remove_tree(user_dir)) {
-        assert(!"Unable to remove user_dir directory.  Check permissions.");
-    }
-    if (!assure_dir_exist(user_dir)) {
-        assert(!"Unable to make user_dir directory.  Check permissions.");
-    }
+    {
+        const scope measure(operation::filesystem_setup);
+        if (!remove_tree(user_dir)) {
+            assert(!"Unable to remove user_dir directory.  Check permissions.");
+        }
+        if (!assure_dir_exist(user_dir)) {
+            assert(!"Unable to make user_dir directory.  Check permissions.");
+        }
 
-    PATH_INFO::init_base_path("");
-    PATH_INFO::init_user_dir(user_dir);
-    PATH_INFO::set_standard_filenames();
-    PATH_INFO::set_config_dir(PATH_INFO::user_dir() + "config/");
+        PATH_INFO::init_base_path("");
+        PATH_INFO::init_user_dir(user_dir);
+        PATH_INFO::set_standard_filenames();
+        PATH_INFO::set_config_dir(PATH_INFO::user_dir() + "config/");
 
-    const auto test_data = std::filesystem::path("tests/data/TEST_DATA");
-    if (!std::filesystem::is_regular_file(test_data / "modinfo.json")) {
-        throw std::runtime_error("Missing test fixture pack: " + test_data.string());
-    }
-    const auto test_mod = std::filesystem::path(PATH_INFO::user_moddir()) / "TEST_DATA";
-    std::filesystem::create_directories(test_mod);
-    for (const auto& entry : std::filesystem::recursive_directory_iterator(test_data)) {
-        const auto destination = test_mod / entry.path().lexically_relative(test_data);
-        if (entry.is_directory()) {
-            std::filesystem::create_directories(destination);
-        } else if (!entry.is_regular_file()
-                   || !copy_file(entry.path().string(), destination.string())) {
-            throw std::runtime_error("Could not copy test fixture: " + entry.path().string());
+        const auto test_data = std::filesystem::path("tests/data/TEST_DATA");
+        if (!std::filesystem::is_regular_file(test_data / "modinfo.json")) {
+            throw std::runtime_error("Missing test fixture pack: " + test_data.string());
+        }
+        const auto test_mod = std::filesystem::path(PATH_INFO::user_moddir()) / "TEST_DATA";
+        std::filesystem::create_directories(test_mod);
+        for (const auto& entry : std::filesystem::recursive_directory_iterator(test_data)) {
+            const auto destination = test_mod / entry.path().lexically_relative(test_data);
+            if (entry.is_directory()) {
+                std::filesystem::create_directories(destination);
+            } else if (!entry.is_regular_file()
+                       || !copy_file(entry.path().string(), destination.string())) {
+                throw std::runtime_error("Could not copy test fixture: " + entry.path().string());
+            }
+        }
+
+        if (!assure_dir_exist(PATH_INFO::config_dir())) {
+            assert(!"Unable to make config directory.  Check permissions.");
+        }
+
+        if (!assure_dir_exist(PATH_INFO::savedir())) {
+            assert(!"Unable to make save directory.  Check permissions.");
         }
     }
-
-    if (!assure_dir_exist(PATH_INFO::config_dir())) {
-        assert(!"Unable to make config directory.  Check permissions.");
-    }
-
-    if (!assure_dir_exist(PATH_INFO::savedir())) {
-        assert(!"Unable to make save directory.  Check permissions.");
-    }
-
 
     if (!init_locale()) { DebugLog(DL::Error, DC::Main) << "Failed to initialize process locale."; }
 
@@ -252,25 +265,34 @@ static void init_global_game_state(
     if (data_only) {
         loading_ui ui(false);
         const auto start = std::chrono::steady_clock::now();
-        init::load_content_packs(ui, mods);
+        {
+            const scope measure(operation::data_load);
+            init::load_content_packs(ui, mods);
+        }
         cata_printf(
             "Data load and finalization: %.3f seconds (no world or map)\n",
             std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
         return;
     }
 
-    world_generator->set_active_world(nullptr);
-    world_generator->init();
-    WORLDINFO* test_world = world_generator->make_new_world(mods);
-    assert(test_world != nullptr);
-    world_generator->set_active_world(test_world);
-    assert(world_generator->active_world != nullptr);
+    {
+        const scope measure(operation::world_creation);
+        world_generator->set_active_world(nullptr);
+        world_generator->init();
+        WORLDINFO* test_world = world_generator->make_new_world(mods);
+        assert(test_world != nullptr);
+        world_generator->set_active_world(test_world);
+        assert(world_generator->active_world != nullptr);
+    }
 
     calendar::set_eternal_season(get_option<bool>("ETERNAL_SEASON"));
     calendar::set_season_length(get_option<int>("SEASON_LENGTH"));
 
     loading_ui ui(false);
-    init::load_world_modfiles(ui, get_active_world(), SAVE_ARTIFACTS);
+    {
+        const scope measure(operation::data_load);
+        init::load_world_modfiles(ui, get_active_world(), SAVE_ARTIFACTS);
+    }
 
     ::get_avatar() = avatar();
     ::get_avatar().name = "Test Avatar";
@@ -287,7 +309,10 @@ static void init_global_game_state(
     ::get_player_map() = map();
     disable_mapgen = true;
 
-    ::get_player_map().load(::get_player_map().get_abs_sub(), false);
+    {
+        const scope measure(operation::initial_map);
+        ::get_player_map().load(::get_player_map().get_abs_sub(), false);
+    }
 
     get_weather().update_weather();
 }
@@ -361,6 +386,7 @@ struct CataListener: Catch::TestEventListenerBase {
         if (sectionInfo.lineInfo == currentTestCaseInfo->lineInfo) {
             // A wait at TIME_ACTION_SCALE below 100 leaves a tick length above 1 for the next test
             action_time_scale::set_calendar_turns_this_tick(1);
+            ++root_sections;
         }
     }
 
@@ -381,6 +407,10 @@ struct CataListener: Catch::TestEventListenerBase {
 
     auto testCaseStarting(Catch::TestCaseInfo const& info) -> void override {
         TestEventListenerBase::testCaseStarting(info);
+        if (case_report.is_open()) {
+            case_started = std::chrono::steady_clock::now();
+            root_sections = 0;
+        }
         error_seen_before_case = debug_has_error_been_observed();
     }
 
@@ -392,19 +422,43 @@ struct CataListener: Catch::TestEventListenerBase {
             cata_printf("Failed test case: %s (%s)\n", stats.testInfo.name.c_str(),
                         assertion_failed ? "assertion failed" : "error logged");
         }
+        if (case_report.is_open()) {
+            const std::chrono::duration<double> elapsed =
+                std::chrono::steady_clock::now() - case_started;
+            JsonOut json(case_report);
+            json.start_object();
+            json.member("name", stats.testInfo.name);
+            auto tags = stats.testInfo.tags;
+            std::erase(tags, std::string("cata-internal-test-selection"));
+            json.member("tags", tags);
+            json.member("seconds", elapsed.count());
+            json.member("root_sections", root_sections);
+            json.member("assertions", stats.totals.assertions.total());
+            json.member(
+                "result",
+                assertion_failed || error_logged ? "failed"
+                : stats.totals.testCases.failedButOk
+                    ? "allowed_failure"
+                    : "passed");
+            json.end_object();
+            case_report << std::endl;
+        }
         TestEventListenerBase::testCaseEnded(stats);
     }
 
     bool error_seen_before_case = false;
+    unsigned root_sections = 0;
+    std::chrono::steady_clock::time_point case_started;
 };
 
 CATCH_REGISTER_LISTENER(CataListener)
 
-auto main(int argc, const char* argv[]) -> int {
+static auto run_tests(std::vector<const char*> arg_vec) -> int {
     Catch::Session session;
     session.configData().showDurations = Catch::ShowDurations::Always;
 
-    std::vector<const char*> arg_vec(argv, argv + argc);
+    const auto discovery_path = extract_argument(arg_vec, "--test-discovery=");
+    const auto manifest_path = extract_argument(arg_vec, "--test-manifest=");
     const auto unit_tests = check_remove_flags(arg_vec, {"--unit-tests"});
     const auto data_tests = check_remove_flags(arg_vec, {"--data-tests"});
     const auto integration_tests = check_remove_flags(arg_vec, {"--integration-tests"});
@@ -473,13 +527,15 @@ auto main(int argc, const char* argv[]) -> int {
         return result;
     }
 
-    if (unit_tests || data_tests || integration_tests || wasm_tests) {
+    if (unit_tests || data_tests || integration_tests || wasm_tests || !discovery_path.empty()
+        || !manifest_path.empty()) {
         const char* eligibility =
             unit_tests   ? "[unit]~[data]~[slow]~[wasm]~[.]"
             : data_tests ? "[data]~[unit]~[slow]~[wasm]~[.]"
-            : wasm_tests
-                ? "[wasm]~[unit]~[data]"
-                : "~[unit]~[data]~[slow]~[wasm]~[.]";
+            : wasm_tests ? "[wasm]~[unit]~[data]"
+            : integration_tests
+                ? "~[unit]~[data]~[slow]~[wasm]~[.]"
+                : "";
         auto config_data = session.configData();
         config_data.testsOrTags = {eligibility};
         const Catch::Config suite(config_data);
@@ -489,41 +545,73 @@ auto main(int argc, const char* argv[]) -> int {
             cata_print_stderr("Invalid Catch2 test specification.\n");
             return EXIT_FAILURE;
         }
-        const auto& cases = Catch::getRegistryHub().getTestCaseRegistry().getAllTests();
-        std::vector<std::string> names;
-        std::string filter;
-        for (const auto& test : cases) {
-            if (!suite.testSpec().matches(test)
-                || (requested.hasFilters() && !requested.matches(test))) {
-                continue;
-            }
-            names.push_back(test.name);
-            if (!filter.empty()) { filter += ','; }
-            filter += '"';
-            for (const char ch : test.name) {
-                if (ch == ',' || ch == '"' || ch == '\\') { filter += '\\'; }
-                filter += ch;
-            }
-            filter += '"';
-        }
-        if (names.empty()) {
-            cata_print_stderr("No test cases matched in the selected suite.\n");
-            return EXIT_FAILURE;
-        }
-        if (config_data.listTestNamesOnly) {
-            for (const auto& name : names) { cata_printf("%s\n", name); }
-            return EXIT_SUCCESS;
-        }
-        if (requested.hasFilters()) {
-            config_data.testsOrTags = {filter};
-            const Catch::Config resolved(config_data);
-            for (const auto& test : cases) {
-                if (resolved.testSpec().matches(test)
-                    != (std::ranges::find(names, test.name) != names.end())) {
-                    cata_print_stderr("Could not safely resolve the requested test names.\n");
+        std::unordered_set<std::string> manifest;
+        if (!manifest_path.empty()) {
+            std::ifstream input(manifest_path, std::ios::binary);
+            std::string name;
+            while (std::getline(input, name, '\0')) {
+                if (input.eof() || !manifest.insert(name).second) {
+                    cata_print_stderr("Invalid test manifest.\n");
                     return EXIT_FAILURE;
                 }
             }
+            if (input.bad() || manifest.empty()) {
+                cata_print_stderr("Could not read test manifest.\n");
+                return EXIT_FAILURE;
+            }
+        }
+
+        const auto& cases = Catch::getRegistryHub().getTestCaseRegistry().getAllTests();
+        std::unordered_set<std::string> names;
+        for (const auto& test : cases) {
+            if ((suite.testSpec().hasFilters() && !Catch::matchTest(test, suite.testSpec(), suite))
+                || (requested.hasFilters()
+                        ? !Catch::matchTest(test, requested, session.config())
+                        : eligibility[0] == '\0' && test.isHidden())
+                || (!manifest_path.empty() && !manifest.contains(test.name))) {
+                continue;
+            }
+            names.insert(test.name);
+        }
+        if (names.empty() || (!manifest_path.empty() && names != manifest)) {
+            cata_print_stderr("No tests matched or the manifest includes ineligible tests.\n");
+            return EXIT_FAILURE;
+        }
+        if (!discovery_path.empty()) {
+            std::ofstream output(discovery_path, std::ios::binary);
+            JsonOut json(output);
+            json.start_array();
+            for (const auto& test : cases) {
+                if (names.contains(test.name)) { json.write(test.name); }
+            }
+            json.end_array();
+            output.close();
+            return output ? EXIT_SUCCESS : EXIT_FAILURE;
+        }
+        if (config_data.listTestNamesOnly) {
+            for (const auto& test : cases) {
+                if (names.contains(test.name)) { cata_printf("%s\n", test.name.c_str()); }
+            }
+            return EXIT_SUCCESS;
+        }
+        if (requested.hasFilters() || !manifest_path.empty()) {
+            // Apply an internal selection tag to Catch's sorted cache, as Catch does for
+            // filename tags. Passing names back through TestSpec would interpret wildcards.
+            constexpr char selection_tag[] = "cata-internal-test-selection";
+            auto& sorted = const_cast<std::vector<Catch::TestCase>&>(
+                Catch::getAllTestCasesSorted(session.config()));
+            for (auto& test : sorted) {
+                auto tags = test.tags;
+                if (std::ranges::find(test.lcaseTags, selection_tag) != test.lcaseTags.end()) {
+                    cata_print_stderr("Reserved internal test tag is already in use.\n");
+                    return EXIT_FAILURE;
+                }
+                if (names.contains(test.name)) {
+                    tags.emplace_back(selection_tag);
+                    Catch::setTags(test, tags);
+                }
+            }
+            config_data.testsOrTags = {"[cata-internal-test-selection]"};
         }
         session.useConfigData(config_data);
     }
@@ -550,7 +638,10 @@ auto main(int argc, const char* argv[]) -> int {
 
     if (unit_tests) {
         const auto start = std::chrono::steady_clock::now();
-        result = session.run();
+        {
+            const scope measure(operation::execution);
+            result = session.run();
+        }
         cata_printf(
             "Selected tests: %.3f seconds (no game initialization)\n",
             std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
@@ -558,6 +649,7 @@ auto main(int argc, const char* argv[]) -> int {
     }
 
     auto _on_out_of_scope = on_out_of_scope([]() {
+        const scope measure(operation::cleanup);
 #if defined(CATA_SDL)
         shutdown_test_sdl_gpu();
 #endif
@@ -566,6 +658,7 @@ auto main(int argc, const char* argv[]) -> int {
     });
     const auto init_started = std::chrono::steady_clock::now();
     try {
+        const scope measure(operation::initialization);
         init_global_game_state(mods, option_overrides_for_test_suite, user_dir, data_tests);
     } catch (const std::exception& err) {
         cata_print_stderr(string_format("Terminated: %s\n", err.what()));
@@ -585,15 +678,20 @@ auto main(int argc, const char* argv[]) -> int {
     // Leading newline in case there were debug messages during
     // initialization.
     cata_printf("\nStarting the actual test at %s", std::ctime(&start_time));
-    result = session.run();
+    {
+        const scope measure(operation::execution);
+        result = session.run();
+    }
     const auto end = std::chrono::system_clock::now();
     std::time_t end_time = std::chrono::system_clock::to_time_t(end);
 
     if (!data_tests) {
+        const scope measure(operation::cleanup);
         clear_all_state();
 
         auto world_name = world_generator->active_world->info->world_name;
         if (result == 0 || dont_save) {
+            const scope deletion(operation::world_deletion);
             if (!world_generator->delete_world(world_name)) { result = 1; }
         } else {
             cata_printf("Test world \"%s\" left for inspection.\n", world_name.c_str());
@@ -623,5 +721,35 @@ auto main(int argc, const char* argv[]) -> int {
 
     cata_printf("\n");
 
+    return result;
+}
+
+auto main(int argc, const char* argv[]) -> int {
+    std::vector<const char*> args(argv, argv + argc);
+    test_performance::enabled = check_remove_flags(args, {"--profile-tests"});
+    const auto report_path = extract_argument(args, "--test-report=");
+    if (!report_path.empty()) {
+        case_report.open(report_path);
+        if (!case_report) {
+            cata_print_stderr("Could not open the test report.\n");
+            return EXIT_FAILURE;
+        }
+    }
+
+    int result;
+    {
+        const scope measure(operation::total);
+        result = run_tests(std::move(args));
+    }
+    if (test_performance::enabled) {
+        test_performance::write_summary(case_report.is_open() ? &case_report : nullptr);
+    }
+    if (case_report.is_open()) {
+        case_report.close();
+        if (!case_report) {
+            cata_print_stderr("Could not finish writing the test report.\n");
+            return EXIT_FAILURE;
+        }
+    }
     return result;
 }

@@ -40,7 +40,7 @@ else
             build-data/*|gfx/*|play)
                 wasm=true
                 ;;
-            tests/*|test)
+            tests/*|test|scripts/run-native-tests.py|scripts/test_run_native_tests.py)
                 linux=true
                 ;;
             .github/*.md|build-scripts/*.md|build-scripts/fmt.sh|build-scripts/format-*.sh|build-scripts/lua-api.lua|build-scripts/lint-lua.sh)

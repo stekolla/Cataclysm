@@ -70,12 +70,56 @@ or systems and automated checks leave a gap. [Serve the existing Wasm build](../
 ./test all           # Linux and Wasm suites, then the player smoke checks
 ```
 
-CI runs the Linux unit suite. Use `[unit]` for isolated cases, `[data]` for cases that need
-loaded definitions, and `[wasm]` for cases that need the browser, video, or GPU. Legacy cases
-without one of those tags remain in integration. The launcher reports elapsed time separately
-from test initialization and execution. Catch2 case durations measure individual assertions and
-test setup within the case. Use the [build health check](../build-scripts/README.md#measure-build-performance)
-to verify incremental compilation and shared Wasm objects after changing build rules.
+CI runs the Linux unit suite with two workers and uploads its structured profile. Use
+`[unit]` for isolated cases, `[data]` for cases that need loaded definitions, and `[wasm]`
+for browser, video, or GPU cases. Legacy cases without those tags remain in integration.
+
+## Run native tests in parallel
+
+Use `--jobs N` with `unit`, `data`, or `integration` to build once and run batches of cases
+in separate processes. The default is one worker. `--jobs auto` checks available CPUs and
+memory, budgets 5 GiB per integration worker or 1 GiB per unit or data worker, and caps the count at four. Use an explicit count to override
+that policy. With `--no-build`, both full and filtered runs reuse the existing executable.
+
+```sh
+./test integration --jobs auto
+./test integration '[vehicle]' --jobs 4 --no-build
+./test integration 'failing_case_name' --jobs 1 --seed 1 --no-build
+./test integration --jobs 4 --order rand --seed 1337 --no-build
+```
+
+The worker count applies to one invocation. Each worker uses a private working directory,
+temporary directory, home, test user directory, config, and save. Workers read game assets
+and test fixtures from the checkout. Successful runs update the local timing estimates used to
+balance future shards. Delete `out/test-runs/durations.json` to start with fresh estimates.
+
+Every run leaves a `summary.json` under the printed `out/test-runs/run-*/` directory.
+It includes the filter, seed, worker exit status, case counts, assertion counts, and
+per-case results. Failed runs also keep the worker directories and `console.log` files.
+The runner marks missing, repeated, and unexpected cases as failures. Use
+`--timeout SECONDS` to put a limit on each worker when needed. The default has no timeout.
+
+Routine native suites exclude slow and hidden cases. To explicitly run one of those
+cases in the existing native build, use `./test focus 'exact_case_name'` or
+`./test focus '[slow]'`. The legacy focus entry point runs in the checkout, which also
+supports hidden cases that intentionally export files there.
+
+## Profile native tests
+
+```sh
+./test integration '[vehicle]' --jobs 1 --no-build --profile
+./test integration '[vehicle]' --jobs 4 --no-build --profile
+```
+
+Profiling records scoped initialization, execution, cleanup, and reset metrics. Inclusive
+duration includes instrumented children. Exclusive duration and its percentage subtract
+those children. Compare wall-clock time across worker counts and sum worker CPU time to
+distinguish elapsed-time savings from reduced work. The report also includes sampled
+aggregate worker RSS. Case records include the Catch2 tags and root-section count.
+
+Use a fixed seed, the same selection and binary, and an otherwise idle machine when
+comparing runs. See the [native test benchmark](performance.md) and the
+[build health check](../build-scripts/README.md#measure-build-performance).
 
 ## Guidelines
 

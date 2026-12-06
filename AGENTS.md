@@ -17,6 +17,9 @@
   for any active build, including one started in an earlier turn.
 - Format touched files with the CI-pinned tools before building or testing. Do not keep
   unrelated formatter changes. For Markdown, also check affected links.
+- Start with a targeted native test. For broader gameplay validation, use
+  `./test integration --jobs auto` and reproduce failures with `--jobs 1`.
+  See the [test runner guide](tests/README.md#run-native-tests-in-parallel).
 - Default to isolated `[unit]` tests. Use `[data]` for loaded definitions without a world and
   integration only for behavior that requires interacting systems. Run a game data-load check
   for dialogue and mission JSON; syntax is not enough.

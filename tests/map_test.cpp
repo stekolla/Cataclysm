@@ -15,6 +15,7 @@
 #include "coordinates.h"
 #include "data_vars.h"
 #include "debug.h"
+#include "distribution_grid.h"
 #include "enums.h"
 #include "faction.h"
 #include "game.h"
@@ -44,6 +45,7 @@
 #include "point.h"
 #include "projectile.h"
 #include "state_helpers.h"
+#include "trap.h"
 #include "type_id.h"
 #include "units.h"
 #include "vehicle/vehicle.h"
@@ -2067,6 +2069,55 @@ TEST_CASE("bubble_guard_frees_other_dimension_submap_at_bubble_position") {
 
     CHECK(errors.empty());
     CHECK(buffer.lookup_submap_in_memory(sm_pos) == nullptr);
+}
+
+/// Exercises both changed and already-clean tiles across a submap and z-level boundary,
+/// including the derived state maintained by the terrain and furniture setters.
+TEST_CASE("clear_map_restores_tiles_and_derived_state", "[map][test_helpers]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([]() { clear_all_state(); });
+    move_player_out_of_the_way();
+    auto& here = get_map();
+    const auto surface = tripoint_bub_ms(SEEX - 1, SEEY - 1, 0);
+    const auto above = tripoint_bub_ms(SEEX, SEEY, 1);
+    const auto below = tripoint_bub_ms(SEEX, SEEY, -1);
+    const auto battery = tripoint_bub_ms(SEEX, SEEY, 0);
+    const auto vehicle_pos = tripoint_bub_ms(5, 5, 0);
+    const auto monster_pos = tripoint_bub_ms(6, 10, 0);
+    const auto npc_pos = tripoint_bub_ms(8, 10, 0);
+
+    here.ter_set(surface, ter_id("t_wall"));
+    here.ter_set(above, t_grass);
+    here.ter_set(below, t_grass);
+    here.furn_set(battery, furn_id("f_battery"));
+    here.trap_set(below, trap_str_id("tr_beartrap"));
+    here.add_item_or_charges(below, item::spawn("hammer"), false);
+    REQUIRE(here.add_field(above, fd_fire, 1));
+    REQUIRE(here.add_vehicle(vproto_id("bicycle"), vehicle_pos, 0_degrees, 0, 0));
+    spawn_test_monster("mon_pig", monster_pos);
+    spawn_npc(npc_pos, "test_talker");
+    here.build_map_cache(0, true);
+    REQUIRE_FALSE(here.is_transparent(surface));
+    REQUIRE_FALSE(here.i_at(below).empty());
+    const auto battery_abs = map_local_to_abs(here, battery);
+    REQUIRE_FALSE(get_distribution_grid_tracker().grid_at(battery_abs).empty());
+
+    for (int reset = 0; reset < 2; ++reset) {
+        CAPTURE(reset);
+        clear_map();
+        CHECK(here.ter(surface) == t_grass);
+        CHECK(here.ter(above) == t_open_air);
+        CHECK(here.ter(below) == t_rock);
+        CHECK(here.furn(battery) == f_null);
+        CHECK(here.is_transparent(surface));
+        CHECK(here.tr_at(below).is_null());
+        CHECK(here.i_at(below).empty());
+        CHECK(here.get_field(above, fd_fire) == nullptr);
+        CHECK_FALSE(here.veh_at(vehicle_pos));
+        CHECK(critter_at<monster>(monster_pos) == nullptr);
+        CHECK(critter_at<npc>(npc_pos) == nullptr);
+        CHECK(get_distribution_grid_tracker().grid_at(battery_abs).empty());
+    }
 }
 
 TEST_CASE("clear_map_moves_load_region_to_bubble", "[map]") {

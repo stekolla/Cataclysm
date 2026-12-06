@@ -164,5 +164,14 @@ jobs:
           key: linux-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/Dockerfile') }}-${{ github.sha }}
           restore-keys: |
             linux-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/Dockerfile') }}-
+      - name: Check native test worker protocol
+        run: python3 -m unittest discover -s scripts -p test_run_native_tests.py
       - name: Run Linux unit tests
-        run: ./test unit
+        run: ./test unit --jobs 2 --profile
+      - name: Upload Linux test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-unit-test-report
+          path: out/test-runs/
+          if-no-files-found: ignore

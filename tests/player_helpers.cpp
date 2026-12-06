@@ -23,6 +23,7 @@
 #include "player_activity.h"
 #include "stomach.h"
 #include "string_id.h"
+#include "test_performance.h"
 #include "type_id.h"
 
 #include <cstddef>
@@ -123,7 +124,10 @@ void clear_character(player& dummy, bool debug_storage) {
     dummy.invalidate_crafting_inventory();
 }
 
-void clear_avatar() { clear_character(::get_avatar()); }
+void clear_avatar() {
+    const test_performance::scope measure(test_performance::operation::clear_avatar);
+    clear_character(::get_avatar());
+}
 
 auto place_player_for_test(const tripoint_bub_ms& destination) -> void {
     g->place_player(destination);

@@ -16,6 +16,7 @@
 #include "map/mapbuffer.h"
 #include "map_iterator.h"
 #include "npc.h"
+#include "test_performance.h"
 #include "type_id.h"
 
 #include <algorithm>
@@ -38,19 +39,34 @@ void clear_vehicles() {
 }
 
 void wipe_map_terrain() {
-    auto& here = get_map();
-    const int mapsize = here.getmapsize() * SEEX;
+    const test_performance::scope measure(test_performance::operation::wipe_map_terrain);
+    auto& here = ::get_player_map();
+    const int submap_count = get_map().getmapsize();
     for (int z = -2; z <= OVERMAP_HEIGHT; ++z) {
         const ter_id terrain = z == 0 ? t_grass : z < 0 ? t_rock : t_open_air;
-        for (int x = 0; x < mapsize; ++x) {
-            for (int y = 0; y < mapsize; ++y) {
-                ::get_player_map().set(tripoint_bub_ms{x, y, z}, terrain, f_null);
+        for (int x = 0; x < submap_count * SEEX; ++x) {
+            for (int sy = 0; sy < submap_count; ++sy) {
+                const auto grid_pos = tripoint_bub_sm(x / SEEX, sy, z);
+                const submap* const sm = here.get_mapbuffer().lookup_submap_in_memory(
+                    map_local_to_abs(here, grid_pos));
+                if (sm == nullptr) { continue; }
+                // Both setters already return early for unchanged tiles. Check the resident
+                // submap directly so those tiles don't each need two more mapbuffer lookups.
+                for (int ly = 0; ly < SEEY; ++ly) {
+                    const auto local = point_sm_ms(x % SEEX, ly);
+                    const auto tile = tripoint_bub_ms(x, sy * SEEY + ly, z);
+                    if (sm->get_furn(local) != f_null) { here.furn_set(tile, f_null); }
+                    if (sm->get_ter(local) != terrain) { here.ter_set(tile, terrain); }
+                }
             }
         }
     }
     clear_vehicles();
-    ::get_player_map().invalidate_map_cache(0);
-    ::get_player_map().build_map_cache(0, true);
+    {
+        const test_performance::scope measure(test_performance::operation::map_cache);
+        ::get_player_map().invalidate_map_cache(0);
+        ::get_player_map().build_map_cache(0, true);
+    }
 }
 
 void clear_creatures() {
@@ -66,6 +82,7 @@ void clear_npcs() {
 }
 
 void clear_fields(const int zlevel) {
+    const test_performance::scope measure(test_performance::operation::clear_fields);
     auto& here = get_map();
     const int mapsize = here.getmapsize();
     for (int x = 0; x < mapsize; ++x) {
@@ -120,6 +137,7 @@ static auto clear_simulated_fields() -> void {
 }
 
 void clear_items(const int zlevel) {
+    const test_performance::scope measure(test_performance::operation::clear_items);
     const int mapsize = ::get_player_map().getmapsize() * SEEX;
     for (int x = 0; x < mapsize; ++x) {
         for (int y = 0; y < mapsize; ++y) {
@@ -134,6 +152,7 @@ void clear_overmap() {
 }
 
 void clear_map() {
+    const test_performance::scope measure(test_performance::operation::clear_map);
     // Fields can spread between z-levels and affect later tests' lighting.
     for (auto z = -OVERMAP_DEPTH; z <= OVERMAP_HEIGHT; ++z) { clear_fields(z); }
     clear_simulated_fields();
@@ -193,8 +212,11 @@ void build_test_map(const ter_id& terrain) {
         ::get_player_map().i_clear(p);
     }
 
-    ::get_player_map().invalidate_map_cache(0);
-    ::get_player_map().build_map_cache(0, true);
+    {
+        const test_performance::scope measure(test_performance::operation::map_cache);
+        ::get_player_map().invalidate_map_cache(0);
+        ::get_player_map().build_map_cache(0, true);
+    }
 }
 
 void build_water_test_map(const ter_id& surface, const ter_id& mid, const ter_id& bottom) {
@@ -215,8 +237,11 @@ void build_water_test_map(const ter_id& surface, const ter_id& mid, const ter_id
     }
 
     for (const int z : {z_bottom, -1, z_surface}) {
-        here.invalidate_map_cache(z);
-        here.build_map_cache(z, true);
+        {
+            const test_performance::scope measure(test_performance::operation::map_cache);
+            here.invalidate_map_cache(z);
+            here.build_map_cache(z, true);
+        }
     }
 }
 
@@ -224,7 +249,10 @@ void set_time(const time_point& time) {
     calendar::turn = time;
     g->reset_light_level();
     const auto z = ::get_avatar().bub_pos().z();
-    ::get_player_map().invalidate_map_cache(z);
-    ::get_player_map().build_map_cache(z);
-    ::get_player_map().update_visibility_cache(z);
+    {
+        const test_performance::scope measure(test_performance::operation::map_cache);
+        ::get_player_map().invalidate_map_cache(z);
+        ::get_player_map().build_map_cache(z);
+        ::get_player_map().update_visibility_cache(z);
+    }
 }

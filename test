@@ -6,9 +6,10 @@ docker_runner="$repo_root/build-scripts/run-docker.sh"
 started=$(date +%s)
 
 usage() {
-    printf '%s\n' 'usage: ./test [unit|data|integration|wasm] [<Catch2 filter>|--list] [--no-build]' \
+    printf '%s\n' 'usage: ./test [unit|data|integration|wasm] [<Catch2 filter>|--list] [--no-build] [--jobs N|auto] [--profile]' \
         '       ./test [linux|all|browser-smoke]' \
-        '       ./test focus [--wasm] <Catch2 filter>' >&2
+        '       ./test focus [--wasm] <Catch2 filter>' \
+        'Native options: --seed N --order decl|lex|rand --timeout SECONDS' >&2
     exit 2
 }
 
@@ -17,6 +18,11 @@ if (( $# )); then shift; fi
 filter=
 list=false
 reuse=false
+jobs=
+profile=false
+seed=
+order=
+timeout=
 if [[ "$suite" == focus ]]; then
     suite=legacy-focus
     reuse=true
@@ -29,6 +35,12 @@ fi
 
 while (( $# )); do
     case "$1" in
+        --jobs|--seed|--order|--timeout)
+            option=${1#--}
+            [[ -z "${!option}" && -n "${2:-}" && "$2" != -* ]] || usage
+            printf -v "$option" '%s' "$2"
+            shift ;;
+        --profile) [[ "$profile" == false ]] || usage; profile=true ;;
         --list) [[ "$list" == false ]] || usage; list=true ;;
         --no-build) [[ "$reuse" == false ]] || usage; reuse=true ;;
         -*) usage ;;
@@ -46,17 +58,24 @@ case "$suite" in
         [[ -z "$filter" && "$list" == false && "$reuse" == false ]] || usage ;;
     *) usage ;;
 esac
+if [[ -n "$jobs$seed$order$timeout" || "$profile" == true ]]; then
+    [[ "$suite" == unit || "$suite" == data || "$suite" == integration ]] || usage
+    [[ "$list" == false ]] || usage
+fi
+[[ -z "$jobs" || "$jobs" == auto || "$jobs" =~ ^[0-9]*[1-9][0-9]*$ ]] || usage
+[[ -z "$seed" || "$seed" =~ ^[0-9]+$ ]] || usage
+[[ -z "$order" || "$order" == decl || "$order" == lex || "$order" == rand ]] || usage
 if [[ "$list" == true ]]; then
     [[ -z "$filter" ]] || usage
     reuse=true
-elif [[ "$reuse" == true && -z "$filter" ]]; then
+elif [[ "$reuse" == true && -z "$filter" && "$suite" == wasm ]]; then
     usage
 fi
 
 trap 'printf "Total elapsed: %ss\n" "$(( $(date +%s) - started ))" >&2' EXIT
 read -r -d '' run_in_docker <<'INNER' || true
 set -euo pipefail
-suite=$1 filter=$2 reuse=$3 list=$4
+suite=$1 filter=$2 reuse=$3 list=$4 jobs=$5 profile=$6 seed=$7 order=$8 timeout=$9
 
 run_suite() {
     local preset=$1 pattern=$2
@@ -69,9 +88,18 @@ browser_runner() {
     python3 scripts/run-wasm-tests.py out/build/wasm-tiles/web/cata_test-tiles.html "$@"
 }
 
+binary=out/build/linux-tests/tests/cata_test
 case "$suite" in
     linux|fast|all)
-        run_suite linux-tests '^(unit|data|integration)$'
+        bash build-scripts/build-preset.sh linux-tests
+        status=0
+        for native_suite in unit data integration; do
+            runner_status=0
+            python3 scripts/run-native-tests.py "$binary" "$native_suite" || runner_status=$?
+            if (( runner_status == 130 )); then exit "$runner_status"; fi
+            if (( runner_status )); then status=1; fi
+        done
+        if (( status )); then exit "$status"; fi
         if [[ "$suite" == all ]]; then
             run_suite wasm-tiles '^test-tiles$' --target cata_test-tiles cataclysm-tiles
             browser_runner --smoke-only
@@ -83,11 +111,8 @@ case "$suite" in
         exit ;;
 esac
 
-if [[ -z "$filter" && "$list" == false ]]; then
-    case "$suite" in
-        wasm) run_suite wasm-tiles '^test-tiles$' --target cata_test-tiles ;;
-        *) run_suite linux-tests "^$suite$" ;;
-    esac
+if [[ "$suite" == wasm && -z "$filter" && "$list" == false ]]; then
+    run_suite wasm-tiles '^test-tiles$' --target cata_test-tiles
     exit
 fi
 
@@ -101,7 +126,6 @@ if [[ "$suite" == wasm ]]; then
     exit
 fi
 
-binary=out/build/linux-tests/tests/cata_test
 if [[ "$reuse" == false ]]; then
     bash build-scripts/build-preset.sh linux-tests
 elif [[ ! -x "$binary" ]]; then
@@ -119,8 +143,15 @@ esac
 if [[ "$list" == true ]]; then
     exec "$binary" "${args[@]}" --list-test-names-only
 fi
+if [[ "$suite" != legacy-focus ]]; then
+    runner_args=(--jobs "${jobs:-1}" --seed "${seed:-1}" --timeout "${timeout:-0}")
+    if [[ -n "$filter" ]]; then runner_args+=(--filter="$filter"); fi
+    if [[ -n "$order" ]]; then runner_args+=(--order "$order"); fi
+    if [[ "$profile" == true ]]; then runner_args+=(--profile); fi
+    exec python3 scripts/run-native-tests.py "$binary" "$suite" "${runner_args[@]}"
+fi
 test_dir=$(mktemp -d /tmp/cataclysm-test.XXXXXXXX)
 exec "$binary" "${args[@]}" --user-dir="$test_dir" "$filter"
 INNER
 
-bash "$docker_runner" bash -c "$run_in_docker" _ "$suite" "$filter" "$reuse" "$list"
+bash "$docker_runner" bash -c "$run_in_docker" _ "$suite" "$filter" "$reuse" "$list" "$jobs" "$profile" "$seed" "$order" "$timeout"
