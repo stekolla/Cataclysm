@@ -322,24 +322,60 @@ async function engine(wire) {
 
 const scenarios = "tests/browser/scenarios";
 
-async function runScenario({ name, list, variant }) {
-    const names = (await readdir(scenarios))
-        .filter((file) => /^[a-z0-9]+(?:-[a-z0-9]+)*\.lua$/.test(file))
-        .map((file) => file.slice(0, -4)).sort();
-    if (list) return names;
-    if (!names.includes(name)) throw new Error(`Unknown scenario: ${name}. Run ./browser scenario --list.`);
-    if (variant && !["robotics-combat-sandbox", "robotics-location"].includes(name)) {
-        throw new Error(`Scenario ${name} does not support variants.`);
-    }
-    const [helpers, script] = await Promise.all([
-        readFile(join(scenarios, "_hub.lua"), "utf8"),
-        readFile(join(scenarios, `${name}.lua`), "utf8"),
-    ]);
+async function newScenarioWorld(seed, settings) {
     await reloadPlayer();
-    const world = await engine("new\n12345");
-    const state = await engine(`lua\nlocal hub = (function(...)\n${helpers}\nend)(harness)
-return (function(...)\n${script}\nend)(hub, harness, ${variant ? JSON.stringify(variant) : "nil"})`);
-    return { scenario: name, ...world, state };
+    const input = settings ? JSON.stringify({ seed: String(seed), ...settings }) : seed;
+    return engine(`new\n${input}`);
+}
+
+async function replaySite({ seed, origin, landing, location, segments, settings }) {
+    const position = (p) => `TripointAbsOmt.new(${p.join(",")})`;
+    const expected = segments.map(({ position: p, terrain }) =>
+        `{${position(p)}, ${JSON.stringify(terrain)}}`).join(",\n");
+    const world = await newScenarioWorld(seed, settings);
+    const state = await engine(`lua
+local expected = {${expected}}
+for _, segment in ipairs(expected) do
+  local p, terrain = segment[1], segment[2]
+  local actual = overmapbuffer.ter(p):str_id():str()
+  assert(actual == terrain, ("Replay mismatch at OMT [%d,%d,%d]: expected %s, browser generated %s")
+    :format(p.x, p.y, p.z, terrain, actual))
+end
+local target = ${position(landing)}
+gapi.place_player_overmap_at(target)
+local actual = coords.project_to_omt(gapi.get_avatar():abs_pos())
+assert(actual == target, "Could not place the player in the verified replay segment")
+return harness.state()`);
+    return { ...world, location, origin, landing, verified_segments: segments.length, state };
+}
+
+async function runScenario({ name, list, variant, seed, setup, script, points, point, replay, settings }) {
+    if (replay) return replaySite(replay);
+    if (points || point) {
+        return engine(`lua\nlocal inspect = assert(_G.__cataclysm_browser_inspection, "No inspection points in the active scenario.")
+return inspect(${point ? JSON.stringify(point) : "nil"})`);
+    }
+    if (script === undefined) {
+        const names = (await readdir(scenarios))
+            .filter((file) => /^[a-z0-9]+(?:-[a-z0-9]+)*\.lua$/.test(file))
+            .map((file) => file.slice(0, -4)).sort();
+        if (list) return names;
+        if (!names.includes(name)) throw new Error(`Unknown scenario: ${name}. Run ./browser scenario --list.`);
+        if (variant && !["robotics-combat-sandbox", "robotics-location"].includes(name)) {
+            throw new Error(`Scenario ${name} does not support variants.`);
+        }
+        script = await readFile(join(scenarios, `${name}.lua`), "utf8");
+    }
+    const [hub, scenario] = await Promise.all([
+        readFile(join(scenarios, "_hub.lua"), "utf8"),
+        readFile(join(scenarios, "_scenario.lua"), "utf8"),
+    ]);
+    const options = Object.entries(setup).map(([key, value]) => `${key} = ${JSON.stringify(value)}`).join(", ");
+    const world = await newScenarioWorld(seed, settings);
+    const result = await engine(`lua\nlocal hub = (function(...)\n${hub}\nend)(harness)
+local scenario, finish = (function(...)\n${scenario}\nend)(harness, { ${options} })
+return finish((function(...)\n${script}\nend)(hub, harness, ${variant ? JSON.stringify(variant) : "nil"}, scenario))`);
+    return { scenario: name ?? "temporary", ...world, state: null, ...result };
 }
 
 async function dispatch(command, args) {

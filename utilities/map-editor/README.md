@@ -36,6 +36,72 @@ Use **Updates** to compare a base map with supported operations from a selected
 overmap tile you want to preview. This is an overlay, not a quest simulation or a change to
 either source.
 
+## Inspect a generated map
+
+Open **Generated map viewer** from the editor header and choose an inspector export JSON.
+The **Authored map editor** previews source definitions; this viewer shows the exported result
+of a particular engine generation. The viewer reads the file in your browser. It does not upload
+it, change source or save files, call the assistant, or expose any editing tools. Use the return
+link to open the authoring workspace separately.
+
+Select a floor, drag to pan, and scroll or use the zoom buttons to zoom. **Fit** frames the full
+export footprint. Click a square or focus the canvas and use the arrow keys to inspect its
+absolute coordinates, terrain, furniture, passability, and entities. Floor changes preserve the
+coordinate so you can compare the same square on two levels. Blank space means the square was
+not exported, not that it is passable.
+
+Terrain and furniture use the same orthographic game tileset as authored previews. Optional
+overlays start off: monsters and deferred spawns, items, vehicles, NPCs, fields and traps have
+letter markers; doors show their exported state; walkability uses the exported `passable` flag.
+Segment boundaries, vertical connections, and roads can be enabled separately. Road arrows point
+toward adjacent road OMTs, not necessarily traversable entrances. Use the inspector for entity IDs,
+spawn counts, and vertical connection labels. The viewer does not simulate pathfinding or spawn
+entities.
+
+### Inspector export contract
+
+The viewer accepts version `1`, with a `generation` object, inclusive `bounds.min`/`bounds.max`,
+and `floors` records `{z, tiles}`. Coordinates are integer `[x,y,z]` tuples. Tiles contain
+`position`, `terrain`, `furniture` (`f_null` for none), `passable`, and optional
+`door` (`locked`, `closed`, `open`) and `vertical` (array). Floors can be sparse; missing cells
+are not filled in.
+
+- `segments` records `{position, terrain}` use absolute **OMT** coordinates (24×24 map squares).
+- `items`, `monsters`, `deferred_spawns`, `npcs`, `vehicles`, `fields`, and `traps` use absolute
+  **map-square** coordinates and `id`. Deferred spawns also require a positive `count`. Only
+  records inside the view bounds are drawn; a vehicle is represented at its exported origin.
+- Optional `roads` records `{position, terrain}` locate adjacent road OMT centers in absolute
+  **map squares**. Road-like OMT IDs in `segments` can also be highlighted without this section.
+- Optional sections may be absent. Extra fields, including structural summaries, are not
+  required. The **Generation** panel shows seed, rotation, origin, and other basic metadata when
+  present. The viewer rejects unsupported versions, malformed records, and exports over 32 MiB,
+  250,000 records, or 256 floors.
+
+### Generated screenshots
+
+**Download floor PNG** captures the whole selected floor with the current overlays, regardless
+of viewport zoom. For unattended capture, start `./map-editor` and install Playwright Chromium
+as described [below](#cli-and-screenshots). From the repository root, given `showroom.json`:
+
+```sh
+mkdir -p showroom-floors
+node utilities/map-editor/frontend/render-generated.mjs \
+  --input showroom.json --output showroom-floors --all-floors
+node utilities/map-editor/frontend/render-generated.mjs \
+  --input showroom.json --output showroom-access.png --floor 0 \
+  --overlays segments,roads,vertical,doors,walkability
+```
+
+Use the clean per-floor set to review layout and furnishing. Use the overlay view to compare
+access routes, then add `--crop=-24,0,-1,23` (replace with inclusive absolute map-square
+coordinates within your export) to capture a room or boundary at full sprite detail. Use
+`--floor=-1` to select a basement floor. Supported
+overlay names are `monsters`, `items`, `vehicles`, `npcs`, `fields`, `traps`, `doors`,
+`walkability`, `segments`, `vertical`, and `roads`. `--tileset ID` selects an alternate atlas;
+`--port PORT` selects a different loopback server port. Images larger than 4096 pixels on an
+axis are scaled to fit; crop if you need source-scale pixels. The command writes only new PNGs
+and does not overwrite existing files.
+
 ## Edit and review
 
 - Open **Help** for keyboard and mouse shortcuts.

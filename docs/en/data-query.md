@@ -20,8 +20,9 @@ python3 scripts/data_query.py list --type scenario --path data/json/scenarios.js
 
 ## Commands
 
-All commands accept `--path PATH`, `--format table|json|jsonl`, and `--help`. Use
-`python3 scripts/data_query.py COMMAND --help` for its arguments.
+All commands accept `--path PATH`, `--format table|json|jsonl`, and `--help`. For `location`,
+pass these options after `trace` or `validate`. Use `python3 scripts/data_query.py COMMAND --help`
+for its arguments.
 
 | Command       | Arguments and behavior                                                                                |
 | ------------- | ----------------------------------------------------------------------------------------------------- |
@@ -33,6 +34,7 @@ All commands accept `--path PATH`, `--format table|json|jsonl`, and `--help`. Us
 | `fields`      | Require `--type`. Report top-level field frequency and observed value types.                          |
 | `refs`        | Require `--id`. Accept `--type` for the owning definition, `--include-primary`, and pagination.       |
 | `inheritance` | Require `--type` and `--id`. Follow same-type `copy-from` declarations from child to parent.          |
+| `location`    | Trace location dependencies or audit static natural placement and required references.                |
 | `validate`    | Parse files in the supplied scope and report syntax errors with the parser's location when available. |
 
 Repeat `--id` to request multiple identifiers. IDs can be strings, elements of an ID array,
@@ -138,3 +140,47 @@ files before deleting or renaming an ID. The JSON query only matches string valu
 Syntax validation checks whether the JSON parses. The game's loaders and relevant
 [data-load checks](../../build-scripts/README.md#targeted-development-validation) remain
 authoritative for schemas, references, and runtime behavior.
+
+## Trace and validate locations
+
+```sh
+python3 scripts/data_query.py location trace s_robotics_showroom
+python3 scripts/data_query.py location validate s_robotics_service --json
+python3 scripts/data_query.py location validate robotics_manufacturing_plant
+python3 scripts/data_query.py location validate --all --format jsonl
+```
+
+Start with an overmap special, city building, overmap terrain, or mapgen ID. An exact ID takes
+priority; if absent, the query also tries the `s_` prefix. When a city building or special shares
+an ID with a terrain, the placement definition takes priority. Starting from a tile or regular
+mapgen key also traces the placements that use it. `--all` audits declared placements, city pool
+targets, and terrain or regular mapgen not covered by those placements. Nested and update mapgen
+are not independent natural placement candidates.
+
+The trace shows special constraints and tile positions (including `z`), city pool weights and
+pool totals, eligible regions, terrain variants, mapgen layouts, palettes, nested chunks, and
+declared encounter, loot, and vehicle dependencies. `--json` is shorthand for `--format json`.
+Each structured result has `id`, `type`, `registration`, `definitions`, `relationships`, and
+`findings`. Definitions include source file and index; relationships identify the source and
+target, field, and applicable details such as a weight or tile position. Text `--all` prints
+registration and findings rather than repeating every dependency.
+
+`registered` means the declarations describe at least one natural placement path in an
+inspected region, not that placement will succeed. `possible` means the inspected special
+declares natural occurrences but no regional settings were loaded to check it against.
+`unregistered` means no path was found in the supplied scope. A valid path can coexist with
+errors in its dependencies; read the findings as well as the registration status. Quest-only,
+scripted, debug, and engine-placed content need not declare one of these paths.
+
+`location validate` exits with 1 for errors such as missing explicit dependencies or duplicate
+tile coordinates. Warnings (for example, a city building without a positive pool entry, a partial
+mapgen footprint, or a gap between declared floors) and informational findings alone do not
+fail validation. Missing JSON mapgen is a warning because the engine can supply mapgen itself.
+`location trace` still shows findings, but does not fail for them. A missing lookup root returns
+3 from either command; unreadable or malformed JSON returns 1 as with other commands.
+
+Use the default scope, or include both the location and its dependencies with repeated `--path`
+options; missing dependencies are judged within that scope. The query does not run the engine,
+infer every parameterized reference, evaluate placement constraints, check stair alignment,
+or prove that a palette symbol is used. Check [overmap placement](place-a-location-on-the-overmap.md)
+and [building layouts](add-a-building-layout.md) for runtime verification.

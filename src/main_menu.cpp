@@ -522,8 +522,33 @@ bool main_menu::opening_screen() {
         ui_manager::redraw();
 #if defined(CATA_BROWSER_GAMEPLAY)
         const auto harness = browser_gameplay::enabled();
-        if (harness && browser_gameplay::title([](const std::string& seed) {
+        if (harness && browser_gameplay::title([](const std::string& input) {
+                std::string seed = input;
+                std::optional<int> city_size;
+                std::optional<int> city_spacing;
+                if (input.starts_with('{')) {
+                    std::istringstream stream(input);
+                    JsonIn json(stream);
+                    const JsonObject config = json.get_object();
+                    seed = config.get_string("seed");
+                    if (config.has_member("CITY_SIZE")) {
+                        city_size = config.get_int("CITY_SIZE");
+                        if (*city_size < 4 || *city_size > 12) {
+                            config.throw_error("CITY_SIZE must be from 4 to 12", "CITY_SIZE");
+                        }
+                    }
+                    if (config.has_member("CITY_SPACING")) {
+                        city_spacing = config.get_int("CITY_SPACING");
+                        if (*city_spacing < 2 || *city_spacing > 5) {
+                            config.throw_error("CITY_SPACING must be from 2 to 5", "CITY_SPACING");
+                        }
+                    }
+                }
                 auto* world = world_generator->make_new_world(seed);
+                if (city_size) { world->WORLD_OPTIONS.at("CITY_SIZE").setValue(*city_size); }
+                if (city_spacing) {
+                    world->WORLD_OPTIONS.at("CITY_SPACING").setValue(*city_spacing);
+                }
                 rng_get_engine().seed(*world->world_seed);
                 if (!start_new_character(*world, [] { return g->start_game(); })) {
                     throw std::runtime_error("Could not initialize the harness world.");
@@ -535,6 +560,11 @@ bool main_menu::opening_screen() {
                 json.member("world", world->world_name);
                 json.member("seed", *world->world_seed);
                 json.member("difficulty", world->difficulty_id());
+                json.member("settings");
+                json.start_object();
+                json.member("CITY_SIZE", get_option<int>("CITY_SIZE"));
+                json.member("CITY_SPACING", get_option<int>("CITY_SPACING"));
+                json.end_object();
                 json.end_object();
                 return output.str();
             })) {

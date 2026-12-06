@@ -8,6 +8,18 @@ export const socketPath = "/tmp/cataclysm-browser.sock";
 
 class UsageError extends Error {}
 
+const scenarioName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const pointName = /^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*$/;
+const rotations = new Map([
+    ["0", "north"], ["90", "east"], ["180", "south"], ["270", "west"],
+    ["north", "north"], ["east", "east"], ["south", "south"], ["west", "west"],
+]);
+const citySettings = { CITY_SIZE: [4, 12], CITY_SPACING: [2, 5] };
+
+function citySetting(name, value) {
+    return number(value, ...citySettings[name], name);
+}
+
 function number(value, min, max, name, integer = true) {
     const result = Number(value);
     if (!value || !Number.isFinite(result) || (integer && !Number.isInteger(result)) || result < min || result > max) {
@@ -57,26 +69,126 @@ function game(args) {
     throw new UsageError("Invalid arguments for game.");
 }
 
-function parse(command, args) {
+function scenario(args) {
+    if (args.length === 1 && args[0] === "--list") return { list: true };
+    if (args.length === 1 && args[0] === "points") return { points: true };
+    if (args.length === 2 && args[0] === "goto" && pointName.test(args[1])) return { point: args[1] };
+    if (args[0] === "replay") {
+        if (args.length !== 2 || !args[1] || args[1].startsWith("--")) {
+            throw new UsageError("Use scenario replay REPORT.json.");
+        }
+        return { replayFile: args[1] };
+    }
+
+    const [source, path] = args;
+    const file = source === "--file";
+    if (file ? !path || path.startsWith("--") : !source || !scenarioName.test(source) || ["points", "goto"].includes(source)) {
+        throw new UsageError("Use scenario --list, scenario NAME [VARIANT], scenario --file PATH [VARIANT], scenario points or scenario goto POINT.");
+    }
+    const variantName = file || source === "robotics-location" ? pointName : scenarioName;
+    let variant;
+    let seed = 12345;
+    const setup = {};
+    const settings = {};
+    const seen = new Set();
+    for (let i = file ? 2 : 1; i < args.length; i++) {
+        const arg = args[i];
+        if (!arg.startsWith("--")) {
+            if (variant !== undefined || !variantName.test(arg)) throw new UsageError(`Invalid scenario variant: ${arg}`);
+            variant = arg;
+            continue;
+        }
+        if (seen.has(arg)) throw new UsageError(`Duplicate scenario option: ${arg}`);
+        seen.add(arg);
+        const value = args[++i];
+        if (!value || value.startsWith("--")) throw new UsageError(`Missing value for ${arg}.`);
+        switch (arg) {
+            case "--seed":
+                seed = number(value, 0, 4294967295, "Seed");
+                break;
+            case "--city-size":
+            case "--city-spacing": {
+                const name = arg === "--city-size" ? "CITY_SIZE" : "CITY_SPACING";
+                settings[name] = citySetting(name, value);
+                break;
+            }
+            case "--location":
+                id(value);
+                setup.location = value;
+                break;
+            case "--rotation":
+                setup.rotation = rotations.get(value);
+                if (!setup.rotation) throw new UsageError("Rotation must be north, east, south, west, 0, 90, 180 or 270.");
+                break;
+            case "--floor":
+                setup.floor = number(value, -10, 10, "Floor");
+                break;
+            case "--start":
+                if (!pointName.test(value)) throw new UsageError("Invalid starting point name.");
+                setup.start = value;
+                break;
+            default:
+                throw new UsageError(`Unexpected scenario option: ${arg}`);
+        }
+    }
+    return {
+        ...(file ? { file: path } : { name: source }), variant, seed, setup,
+        ...(Object.keys(settings).length ? { settings } : {}),
+    };
+}
+
+export function parseReplay(input) {
+    const hint = "Use a report from game-inspect find ID --inspect --full.";
+    const report = JSON.parse(input);
+    const map = report?.map;
+    const generation = map?.generation;
+    if (report?.format_version !== 1 || report.generation?.mode !== "natural" ||
+        map?.format_version !== 1 || generation?.mode !== "natural" || !Array.isArray(map.segments)) {
+        throw new UsageError(`Expected a version 1 find report with an inspected natural map. ${hint}`);
+    }
+    const { seed, origin, location } = generation;
+    const isPosition = (p) => Array.isArray(p) && p.length === 3 && p.every((n, i) =>
+        Number.isInteger(n) && Math.abs(n) <= (i === 2 ? 10 : 1_000_000));
+    if (!Number.isInteger(seed) || seed < 1 || seed > 4294967295 || !isPosition(origin) ||
+        typeof location !== "string" || !location || location !== report.generation.location || seed !== report.generation.seed ||
+        !Array.isArray(report.matches) || !isPosition(report.matches[0]?.position) ||
+        origin.some((n, i) => n !== report.matches[0].position[i])) {
+        throw new UsageError(`Inconsistent seed, location or origin in the find report. ${hint}`);
+    }
+    const seen = new Set();
+    if (!map.segments.length || map.segments.length > 256 || map.segments.length !== report.matches[0].segments) {
+        throw new UsageError("Expected 1 to 256 inspected overmap segments matching the report's footprint count.");
+    }
+    const segments = map.segments.map((segment) => {
+        const { position, terrain } = segment ?? {};
+        if (!isPosition(position) || seen.has(position.join(",")) ||
+            typeof terrain !== "string" || !terrain.length || terrain.length > 128 || /[^ -~]/.test(terrain)) {
+            throw new UsageError("Invalid or duplicate inspected overmap segment.");
+        }
+        seen.add(position.join(","));
+        return { position, terrain };
+    });
+    const landing = seen.has(origin.join(",")) ? origin : segments.find(({ position }) => position[2] === 0)?.position;
+    if (!landing) throw new UsageError("The inspected site has no replay landing segment.");
+    const settings = {};
+    for (const name of Object.keys(citySettings)) {
+        if (Object.hasOwn(generation.settings ?? {}, name)) {
+            const value = generation.settings[name];
+            if (!Number.isInteger(value)) throw new UsageError(`Invalid ${name} in the find report.`);
+            settings[name] = citySetting(name, value);
+        }
+    }
+    return { seed, origin, landing, location, segments, ...(Object.keys(settings).length ? { settings } : {}) };
+}
+
+export function parse(command, args) {
     if (command === "game") return game(args);
     if (command === "lua") {
         if (args.length === 1 && args[0] && args[0] !== "--file") return { wire: `lua\n${args[0]}` };
         if (args.length === 2 && args[0] === "--file") return { file: args[1] };
         throw new UsageError("Use lua CODE or lua --file PATH.");
     }
-    if (command === "scenario") {
-        if (args.length === 1 && args[0] === "--list") return { list: true };
-        const [name, variant] = args;
-        const scenarioName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-        const variantName = name === "robotics-location" ? /^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*$/ : scenarioName;
-        if (
-            [1, 2].includes(args.length) && scenarioName.test(name) &&
-            (variant === undefined || variantName.test(variant))
-        ) {
-            return { name, variant };
-        }
-        throw new UsageError("Use scenario --list or scenario NAME [VARIANT].");
-    }
+    if (command === "scenario") return scenario(args);
     const positional = [];
     const options = {};
     const allowed = {
@@ -200,14 +312,23 @@ function showStatus(status) {
 async function main() {
     const [command, ...raw] = process.argv.slice(2);
     const args = parse(command, raw);
-    if (args.file) {
+    if (args.file || args.replayFile) {
         process.stdin.setEncoding("utf8");
         let code = "";
+        const limit = args.replayFile ? 32 * 1024 * 1024 : 30_000;
         for await (const chunk of process.stdin) {
             code += chunk;
-            if (code.length > 30_000) throw new UsageError("Lua script exceeds 30,000 characters.");
+            if (code.length > limit) throw new UsageError(args.replayFile ?
+                "Inspector report exceeds 32 MiB." : "Lua script exceeds 30,000 characters.");
         }
-        args.wire = `lua\n${code}`;
+        if (args.replayFile) {
+            args.replay = parseReplay(code);
+            delete args.replayFile;
+        } else if (command === "scenario") {
+            args.script = code;
+        } else {
+            args.wire = `lua\n${code}`;
+        }
         delete args.file;
     }
     let result;

@@ -1,5 +1,4 @@
-local _, harness, site = ...
-site = site or "grocery"
+local _, harness, variant, scenario = ...
 
 local locations = {
   grocery = "s_grocery",
@@ -45,15 +44,30 @@ local function omt_key(omt) return ("%d,%d,%d"):format(omt.x, omt.y, omt.z) end
 local plant = "robotics_manufacturing_plant"
 local depot = "automated_logistics_depot"
 local facilities = {
-  s_robotics_service = { entrance = { 10, 2 } },
-  s_robotics_showroom = { entrance = { 10, 2 } },
+  s_robotics_service = {
+    points = {
+      entrance = { 10, 2 },
+      workshop = { 13, 15 },
+      ["repair-office"] = { 19, 9 },
+      roof = { 12, 8, 1 },
+    },
+  },
+  s_robotics_showroom = {
+    points = {
+      entrance = { 10, 2 },
+      ["sales-floor"] = { 12, 8 },
+      ["security-office"] = { 19, 18 },
+      ["storage-room"] = { 10, 18 },
+      roof = { 12, 8, 1 },
+    },
+  },
   [depot .. "_SW"] = {
-    entrance = { 11, 22 },
+    points = { entrance = { 11, 22 }, terminal = { 38, 6 } },
     prefix = depot .. "_",
     sections = { NW = { 0, -24 }, NE = { 24, -24 }, SW = { 0, 0 }, SE = { 24, 0 } },
   },
   [plant .. "_SW"] = {
-    entrance = { 11, 22 },
+    points = { entrance = { 11, 22 }, road = { 11, 24 } },
     prefix = plant .. "_",
     sections = {
       NW = { 0, -24 },
@@ -69,17 +83,12 @@ local facilities = {
 local function inspect_facility(location, here)
   local terrain, rotation = location.terrain_id:match("^(.*)_(%a+)$")
   local facility = facilities[terrain]
-  if not facility then return nil end
-
-  local pos = location.position
-  local origin = coords.project_to_ms(TripointAbsOmt.new(pos.x, pos.y, pos.z))
-  local turns = assert(({ north = 0, east = 1, south = 2, west = 3 })[rotation])
-  local function square(x, y, z)
-    for _ = 1, turns do
-      x, y = 23 - y, x
-    end
-    return TripointAbsMs.new(origin.x + x, origin.y + y, origin.z + (z or 0))
+  if not facility then
+    scenario.inspect(location, {})
+    return nil
   end
+
+  local function square(x, y, z) return scenario.square(location, x, y, z) end
   local tiles = {}
   local tile_keys = {}
   for section, offset in pairs(facility.sections or { ground = { 0, 0 } }) do
@@ -97,10 +106,6 @@ local function inspect_facility(location, here)
     end
   end
 
-  local entrance = here:abs_to_bub(square(facility.entrance[1], facility.entrance[2]))
-  assert(here:passable(entrance) and not gapi.get_creature_at(entrance), "Facility entrance is obstructed")
-  gapi.get_avatar():set_pos_ms(entrance)
-
   local result = { rotation = rotation, tile_keys = tile_keys, tiles = tiles }
   if terrain == depot .. "_SW" then
     local terminal = square(38, 5)
@@ -111,10 +116,11 @@ local function inspect_facility(location, here)
     local road_id = overmapbuffer.ter(road):str_id():str()
     assert(road_id:match("^road"), "Manufacturing plant road connection missing: " .. road_id)
   end
+  scenario.inspect(location, facility.points, "entrance")
   return result
 end
 
-local location = harness.go_to(locations[site] or site)
+local location, site = scenario.locate(variant or "grocery", locations)
 local here = gapi.get_map()
 local facility = inspect_facility(location, here)
 local state = harness.state()

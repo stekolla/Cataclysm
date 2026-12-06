@@ -1,0 +1,191 @@
+import type { Bounds, Point } from "./api";
+import { entityKinds, type Floor, type GeneratedMap, inBounds, key, OMT_SIZE } from "./generated";
+import { Renderer } from "./renderer";
+
+export const overlayOptions = {
+    monsters: "Monsters & spawns (M / S)",
+    items: "Items (I)",
+    vehicles: "Vehicles (V)",
+    doors: "Doors (L / C / O)",
+    walkability: "Walkability (green / red)",
+    segments: "Segment boundaries (blue)",
+    vertical: "Vertical connections (↕)",
+    roads: "Road segments (amber)",
+    npcs: "NPCs (N)",
+    fields: "Fields (F)",
+    traps: "Traps (T)",
+} as const;
+export type Overlay = keyof typeof overlayOptions;
+
+const entities = {
+    monsters: ["monsters", "M", "#ff9c92"],
+    deferred_spawns: ["monsters", "S", "#ffc4a7"],
+    items: ["items", "I", "#ffe68e"],
+    vehicles: ["vehicles", "V", "#a8dbff"],
+    npcs: ["npcs", "N", "#ded1ff"],
+    fields: ["fields", "F", "#a9efd1"],
+    traps: ["traps", "T", "#f6a8e3"],
+} as const;
+
+function badge(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    label: string,
+    color: string,
+) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#11181d";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `bold ${h * .95}px system-ui`;
+    ctx.fillText(label, x + w / 2, y + h / 2, w);
+}
+
+export function drawGenerated(
+    ctx: CanvasRenderingContext2D,
+    floor: Floor,
+    renderer: Renderer,
+    origin: Point,
+    visible: Bounds,
+    overlays: ReadonlySet<Overlay>,
+    line: number,
+) {
+    const w = renderer.width;
+    const h = renderer.height;
+    const read = ({ x, y }: Point) => floor.tiles.get(key(x, y));
+    const xy = (x: number, y: number) => [(x - origin.x) * w, (y - origin.y) * h] as const;
+    const drawMargin = 4;
+    for (const tile of floor.tiles.values()) {
+        const [x, y] = tile.position;
+        if (
+            x < visible[0] - drawMargin || x > visible[2] + drawMargin
+            || y < visible[1] - drawMargin || y > visible[3] + drawMargin
+        ) continue;
+        renderer.draw(ctx, { x, y }, read, ...xy(x, y));
+    }
+    if (overlays.has("walkability") || overlays.has("doors") || overlays.has("vertical")) {
+        for (const tile of floor.tiles.values()) {
+            const [tx, ty] = tile.position;
+            if (!inBounds({ x: tx, y: ty }, visible)) continue;
+            const [x, y] = xy(tx, ty);
+            if (overlays.has("walkability")) {
+                ctx.fillStyle = tile.passable ? "#5bea9c53" : "#ff6f6665";
+                ctx.fillRect(x, y, w, h);
+            }
+            if (overlays.has("doors") && tile.door) {
+                const color = tile.door === "locked" ? "#ff9c92" : tile.door === "closed" ? "#ffe68e" : "#a9efd1";
+                badge(ctx, x, y, w / 3, h / 4, tile.door[0].toUpperCase(), color);
+            }
+            if (overlays.has("vertical") && tile.vertical.count) badge(ctx, x + w / 3, y, w / 3, h / 4, "↕", "#d8bbff");
+        }
+    }
+    if (overlays.has("segments") || overlays.has("roads")) {
+        ctx.lineWidth = line;
+        for (const segment of floor.segments.values()) {
+            const [sx, sy] = segment.position;
+            const tx = sx * OMT_SIZE;
+            const ty = sy * OMT_SIZE;
+            if (tx > visible[2] || ty > visible[3] || tx + OMT_SIZE <= visible[0] || ty + OMT_SIZE <= visible[1]) {
+                continue;
+            }
+            const [x, y] = xy(tx, ty);
+            const width = OMT_SIZE * w;
+            const height = OMT_SIZE * h;
+            if (overlays.has("segments")) {
+                ctx.strokeStyle = "#82d7ffb0";
+                ctx.strokeRect(x, y, width, height);
+            }
+            if (overlays.has("roads")) {
+                for (const road of floor.roads.values()) {
+                    const sx = Math.floor(road.position[0] / OMT_SIZE);
+                    const sy = Math.floor(road.position[1] / OMT_SIZE);
+                    const tx = sx * OMT_SIZE;
+                    const ty = sy * OMT_SIZE;
+                    const [x, y] = xy(tx, ty);
+                    const width = OMT_SIZE * w;
+                    const height = OMT_SIZE * h;
+                    ctx.fillStyle = "#ffbc4d36";
+                    ctx.fillRect(x, y, width, height);
+                    for (const [dx, dy, arrow] of [[1, 0, "←"], [-1, 0, "→"], [0, 1, "↑"], [0, -1, "↓"]] as const) {
+                        if (!floor.segments.has(key(sx + dx, sy + dy))) continue;
+                        const ax = tx + (dx === 1 ? OMT_SIZE : dx === -1 ? -1 : OMT_SIZE / 2);
+                        const ay = ty + (dy === 1 ? OMT_SIZE : dy === -1 ? -1 : OMT_SIZE / 2);
+                        if (!inBounds({ x: ax, y: ay }, visible)) continue;
+                        badge(ctx, ...xy(ax, ay), w, h, arrow, "#ffbc4d");
+                    }
+                }
+            }
+            if (overlays.has("roads") && /^(road|highway|bridge|bridgehead)(_|$)/.test(segment.terrain)) {
+                ctx.fillStyle = "#ffbc4d36";
+                ctx.strokeStyle = "#ffbc4d";
+                ctx.fillRect(x, y, width, height);
+                ctx.setLineDash([line * 4, line * 3]);
+                ctx.strokeRect(x, y, width, height);
+                ctx.setLineDash([]);
+            }
+        }
+    }
+    const entityOverlayActive = entityKinds.some(kind => overlays.has(entities[kind][0]));
+    if (entityOverlayActive) {
+        for (const stack of floor.entities.values()) {
+            const [tx, ty] = stack[0].position;
+            if (!inBounds({ x: tx, y: ty }, visible)) continue;
+            const [x, y] = xy(tx, ty);
+            const present = new Set(stack.map(entity => entity.kind));
+            entityKinds.forEach((kind, i) => {
+                const [overlay, label, color] = entities[kind];
+                if (overlays.has(overlay) && present.has(kind)) {
+                    badge(ctx, x + (i % 3) * w / 3, y + (1 + Math.floor(i / 3)) * h / 4, w / 3, h / 4, label, color);
+                }
+            });
+        }
+    }
+}
+
+export function screenshotExtent(bounds: Bounds, crop?: Bounds): Bounds {
+    if (crop === undefined) return bounds;
+    if (!Array.isArray(crop) || crop.length !== 4 || !crop.every(Number.isSafeInteger)) {
+        throw new Error("Crop must be four integers: min-x,min-y,max-x,max-y.");
+    }
+    if (
+        crop[0] > crop[2] || crop[1] > crop[3] || !inBounds({ x: crop[0], y: crop[1] }, bounds)
+        || !inBounds({ x: crop[2], y: crop[3] }, bounds)
+    ) throw new Error("Crop must be ordered and within the inclusive map-square bounds.");
+    return crop;
+}
+
+export type Screenshot = { floor?: number; crop?: Bounds; overlays?: string[] };
+
+export function renderGeneratedPNG(
+    map: GeneratedMap,
+    z: number,
+    renderer: Renderer,
+    { floor: requested = z, crop, overlays = [] }: Screenshot,
+): string {
+    const floor = map.floors.get(requested);
+    if (!floor) throw new Error("The requested floor is not in the export.");
+    const active = new Set<Overlay>();
+    for (const name of overlays) {
+        if (!Object.hasOwn(overlayOptions, name)) throw new Error(`Unknown overlay: ${name}`);
+        active.add(name as Overlay);
+    }
+    const extent = screenshotExtent(map.bounds, crop);
+    const [x, y, x1, y1] = extent;
+    const w = (x1 - x + 1) * renderer.width;
+    const h = (y1 - y + 1) * renderer.height;
+    const scale = Math.min(Math.max(1, Math.ceil(renderer.scale)), 4096 / w, 4096 / h);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.floor(w * scale));
+    canvas.height = Math.max(1, Math.floor(h * scale));
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#11181d";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = false;
+    ctx.scale(scale, scale);
+    drawGenerated(ctx, floor, renderer, { x, y }, extent, active, 1 / scale);
+    return canvas.toDataURL("image/png");
+}

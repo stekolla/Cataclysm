@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generated Map Viewer · Cataclysm: Fault Lines</title>
+  </head>
+  <body class="generated-viewer">
+    <header>
+      <h1>Generated Map Viewer</h1>
+      <span>Read-only inspector export</span>
+      <a href="./">Authored map editor</a>
+    </header>
+    <main>
+      <section class="workspace" aria-label="Generated map">
+        <div class="toolbar">
+          <label>Open export <input id="export-file" type="file" accept=".json,application/json"></label>
+          <label>Floor <select id="floor" disabled></select></label>
+          <label>Tileset <select id="tileset"><option value="">Markers</option></select></label>
+        </div>
+        <div class="toolbar">
+          <div class="controls tool-group" role="group" aria-label="Zoom">
+            <button id="fit" disabled>Fit</button>
+            <button id="zoom-out" aria-label="Zoom out" disabled>−</button>
+            <button id="zoom-in" aria-label="Zoom in" disabled>+</button>
+          </div>
+          <button id="download" disabled>Download floor PNG</button>
+        </div>
+        <div id="viewport">
+          <p id="empty">Open a generated map JSON export to inspect it.</p>
+          <canvas id="canvas" tabindex="0" aria-label="Generated map; arrow keys inspect nearby cells"
+                  aria-describedby="keys" hidden></canvas>
+        </div>
+      </section>
+      <aside class="right" aria-label="Generated map details">
+        <details open>
+          <summary>Cell inspector</summary>
+          <div id="inspection" role="status">No cell selected.</div>
+        </details>
+        <details open>
+          <summary>Overlays</summary>
+          <fieldset id="overlays" disabled aria-label="Optional overlays"></fieldset>
+        </details>
+        <details>
+          <summary>Generation</summary>
+          <div id="generation">No export loaded.</div>
+        </details>
+      </aside>
+    </main>
+    <footer>
+      <span id="notice" role="status"></span>
+      <span id="asset-warning" role="status"></span>
+      <small id="keys">Click or use arrow keys to inspect. Drag to pan; scroll or use +/− to zoom.</small>
+    </footer>
+    <script type="module" src="/src/generated-viewer.ts"></script>
+  </body>
+</html>

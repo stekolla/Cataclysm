@@ -14,7 +14,7 @@ SCRIPT = Path(__file__).with_name("data_query.py").resolve()
 
 class DataQueryTests(unittest.TestCase):
     def setUp(self):
-        temporary = TemporaryDirectory()
+        temporary = TemporaryDirectory(dir=SCRIPT.parent)
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
         self.write(
@@ -77,10 +77,8 @@ class DataQueryTests(unittest.TestCase):
             [row["definition"]["id"] for row in rows],
             [["alpha", "alias"], "beta", "base", "alpha"],
         )
-        self.assertEqual(
-            rows[-1]["source"],
-            {"file": str(self.root / "nested/default.json"), "index": 0},
-        )
+        relative_path = self.root.relative_to(SCRIPT.parents[1]) / "nested/default.json"
+        self.assertEqual(rows[-1]["source"], {"file": relative_path.as_posix(), "index": 0})
 
     def test_get_preserves_raw_data_and_reports_duplicates(self):
         rows, stderr = self.query("get", "--type", "trait", "--id", "alpha", "--id", "alias")
@@ -225,6 +223,131 @@ class DataQueryTests(unittest.TestCase):
         (self.root / "bad.json").write_text("[NaN]", encoding="utf-8")
         _, stderr = self.query("validate", scope="bad.json", code=1)
         self.assertIn("bad.json: NaN is not a JSON value", stderr)
+
+
+    def test_location_traces_registered_floors_and_layout_dependencies(self):
+        self.write("location.json", [
+            {"type": "overmap_terrain", "abstract": "base", "flags": ["NO_ROTATE"]},
+            {"type": "overmap_terrain", "id": ["workshop", "workshop_roof"], "copy-from": "base"},
+            {"type": "city_building", "id": "workshop", "overmaps": [
+                {"overmap": "workshop", "point": [0, 0, 0]},
+                {"overmap": "workshop_roof", "point": [0, 0, 1]},
+            ]},
+            {"type": "region_settings", "id": "city", "city": {"shops": {"workshop": 2}}},
+            {"type": "region_overlay", "regions": ["city"],
+             "city": {"shops": {"workshop": 3, "null": 1}}},
+            {"type": "mapgen", "method": "json", "om_terrain": "workshop",
+             "object": {"palettes": ["outer"], "place_nested": [
+                 {"chunks": [["room", 2], ["null", 1]]},
+             ]}},
+            {"type": "mapgen", "method": "json", "om_terrain": "workshop_roof", "object": {}},
+            {"type": "mapgen", "method": "json", "nested_mapgen_id": "room", "object": {
+                "place_monsters": [{"monster": "encounter"}],
+                "place_vehicles": [{"vehicle": {"distribution": [["fleet", 2], ["van", 1]]}}],
+            }},
+            {"type": "palette", "id": "outer", "palettes": ["inner"]},
+            {"type": "palette", "id": "inner", "mapping": {"a": {"items": {"item": "tools"}}}},
+            {"type": "item_group", "id": "tools"},
+            {"type": "monstergroup", "name": "encounter"},
+            {"type": "vehicle_group", "id": "fleet", "vehicles": [["van", 1]]},
+            {"type": "vehicle", "id": "van"},
+        ])
+        result = self.invoke("location", "trace", "workshop_roof", "--path", ".", "--json")
+        row, = json.loads(result.stdout)
+        self.assertEqual(row["registration"]["status"], "registered")
+        route, = row["registration"]["paths"]
+        self.assertEqual((route["region"], route["weight"], route["pool_total"]), ("city", 3, 4))
+        self.assertEqual(route["source"]["index"], 4)
+        self.assertTrue(route["source"]["file"].endswith("/location.json"))
+        edges = row["relationships"]
+        self.assertEqual([edge["point"][2] for edge in edges if edge["kind"] == "tile"], [0, 1])
+        for target_type, target_id in (
+            ("nested_mapgen", "room"), ("palette", "inner"), ("item_group", "tools"),
+            ("monstergroup", "encounter"), ("vehicle_group", "fleet"), ("vehicle", "van"),
+        ):
+            with self.subTest(target_id=target_id):
+                self.assertIn({"type": target_type, "id": target_id}, [edge["to"] for edge in edges])
+        self.assertEqual(row["findings"], [])
+
+    def test_location_validation_separates_errors_and_heuristics(self):
+        self.write("location.json", [
+            {"type": "overmap_terrain", "id": ["a", "b", "roof"]},
+            {"type": "overmap_special", "id": "broken", "occurrences": [1, 1],
+             "overmaps": [
+                 {"overmap": "a_north", "point": [0, 0, 0]},
+                 {"overmap": "roof_north", "point": [0, 0, 2]},
+                 {"overmap": "bogus_east", "point": [0, 0, 2]},
+             ], "place_nested": [{"special": "missing_special", "point": [0, 0, 0]}]},
+            {"type": "mapgen", "method": "json", "om_terrain": [["a", "b"]], "object": {
+                "palettes": ["missing_palette"], "place_nested": [{"else_chunks": ["missing_room"]}],
+                "place_monster": [{"group": "missing_encounter"}],
+                "place_loot": [{"group": "missing_loot"}],
+                "place_vehicles": [{"vehicle": "missing_vehicle"}],
+            }},
+        ])
+        rows, _ = self.query("location", "validate", "broken", code=1)
+        row, = rows
+        self.assertEqual(
+            {finding["target"]["id"] for finding in row["findings"] if "target" in finding},
+            {"missing_palette", "missing_room", "missing_encounter", "missing_loot", "missing_vehicle"},
+        )
+        self.assertIn(("error", "invalid_nested_special"), {
+            (finding["severity"], finding["code"]) for finding in row["findings"]
+        })
+        issues = {finding["code"]: finding["severity"] for finding in row["findings"]}
+        self.assertEqual(issues["invalid_overmap_terrain"], "error")
+        self.assertEqual(issues["duplicate_tile_point"], "error")
+        self.assertEqual(issues["terrain_without_mapgen"], "warning")
+        self.assertEqual(issues["incomplete_footprint"], "warning")
+        self.assertEqual(issues["vertical_gap"], "warning")
+        self.assertEqual(row["registration"]["status"], "possible")
+        self.invoke("location", "trace", "broken", "--path", ".")
+        self.invoke("location", "validate", "--all", "--path", ".", code=1)
+
+    def test_location_audit_includes_unregistered_candidates_without_failing(self):
+        self.write("location.json", [
+            {"type": "overmap_terrain", "id": "scripted", "mapgen": [
+                {"method": "builtin", "name": "example"},
+            ]},
+            {"type": "city_building", "id": "unused_structure", "overmaps": [
+                {"overmap": "scripted_north", "point": [0, 0, 0]},
+            ]},
+            {"type": "mapgen", "method": "json", "om_terrain": "orphan_layout", "object": {}},
+            {"type": "mapgen", "method": "json", "update_mapgen_id": "quest_update", "object": {}},
+        ])
+        result = self.invoke("location", "validate", "--all", "--path", ".", "--format", "jsonl")
+        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        self.assertEqual([row["id"] for row in rows], ["orphan_layout", "unused_structure"])
+        self.assertTrue(all(row["registration"]["status"] == "unregistered" for row in rows))
+        self.assertIn("mapgen_without_terrain", [item["code"] for item in rows[0]["findings"]])
+        self.assertIn("city_building_without_pool", [item["code"] for item in rows[1]["findings"]])
+        self.assertIn("no_static_placement_path", [
+            item["code"] for item in rows[1]["findings"] if item["severity"] == "info"
+        ])
+        self.invoke("location", "validate", "unknown", "--path", ".", code=3)
+        self.invoke("location", "validate", "scripted", "--all", "--path", ".", code=2)
+
+    def test_location_lookup_finds_linear_mapgen_consumer_and_filters_regions(self):
+        self.write("location.json", [
+            {"type": "overmap_terrain", "id": "track", "flags": ["LINEAR"],
+             "mapgen_end": [{"method": "builtin", "name": "example"}]},
+            {"type": "overmap_special", "id": "child", "occurrences": [0, 0],
+             "overmaps": [{"overmap": "track_end_north", "point": [0, 0, 0]}]},
+            {"type": "overmap_special", "id": "parent", "occurrences": [1, 2], "overmaps": [],
+             "flags": ["WILDERNESS"],
+             "place_nested": [{"special": "child", "point": [0, 0, 0]}]},
+            {"type": "region_settings", "id": "allowed"},
+            {"type": "region_settings", "id": "blocked",
+             "overmap_feature_flag_settings": {"blacklist": ["WILDERNESS"]}},
+        ])
+        rows, _ = self.query("location", "trace", "track_end")
+        row, = rows
+        self.assertEqual((row["type"], row["id"]), ("mapgen", "track_end"))
+        self.assertIn({"type": "overmap_terrain", "id": "track"}, [
+            edge["from"] for edge in row["relationships"] if edge["kind"] == "terrain_mapgen"
+        ])
+        self.assertEqual([(item["id"], item["region"]) for item in row["registration"]["paths"]],
+                         [("parent", "allowed")])
 
 
 if __name__ == "__main__":

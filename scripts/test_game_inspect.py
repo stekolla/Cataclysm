@@ -1,0 +1,218 @@
+from argparse import Namespace
+import contextlib
+import io
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import game_inspect as inspect
+
+
+def generated(seed=1, rotation=0):
+    def tile(x, y, z, passable, **flags):
+        return {
+            "position": [x, y, z], "terrain": "t_fixture", "furniture": "f_null",
+            "passable": passable, **flags,
+        }
+
+    return {
+        "format_version": 1,
+        "generation": {"mode": "generate", "seed": seed, "location": "fixture", "rotation": rotation},
+        "bounds": {"min": [-2, 0, 0], "max": [1, 0, 1]},
+        "segments": [
+            {"position": [-1, 0, 0], "terrain": "fixture"},
+            {"position": [0, 0, 0], "terrain": "fixture"},
+        ],
+        "floors": [
+            {"z": 0, "tiles": [
+                tile(-2, 0, 0, True),
+                tile(-1, 0, 0, False, door="locked"),
+                tile(0, 0, 0, True, vertical=["up"]),
+                tile(1, 0, 0, False),
+            ]},
+            {"z": 1, "tiles": [tile(0, 0, 1, True, vertical=["down"])]},
+        ],
+        "items": [
+            {"position": [0, 0, 0], "id": "item", "count": seed, "charges": 4, "storage": "furniture"},
+        ] if seed == 2 else [],
+        "monsters": [],
+        "deferred_spawns": [{"position": [0, 0, 0], "id": "monster", "count": 2, "friendly": False}],
+    }
+
+
+class InspectorTest(unittest.TestCase):
+    def test_structure_keeps_doors_potential_and_floors_separate(self):
+        args = Namespace(full=False, structure=False, include=("monsters", "loot", "structure"))
+        result = inspect.map_result(generated(seed=2), args)
+        structure = result["structure"]
+        first, second = structure["floors"]
+        self.assertEqual(len(first["walkable_regions"]), 2)
+        self.assertEqual(len(first["potential_regions"]), 1)
+        self.assertEqual(len(second["potential_regions"]), 1)
+        self.assertEqual(structure["doors"][0]["adjacent_walkable_regions"], [0, 1])
+        self.assertEqual(structure["segment_edges"][0]["walkable"], 0)
+        self.assertEqual(structure["segment_edges"][0]["potential"], 1)
+        self.assertEqual(len(structure["vertical"]), 2)
+        self.assertEqual(result["monsters"], [])
+        self.assertEqual(result["deferred_spawns"][0]["count"], 2)
+        self.assertEqual(result["items"][0]["storage"], "furniture")
+        self.assertNotIn("floors", result)
+
+    def test_sampling_uses_all_combinations_and_counts_absence(self):
+        calls = []
+
+        def worker(*args):
+            calls.append(args)
+            _, _, seed, rotation, _ = args
+            return generated(seed, rotation)
+
+        args = inspect.parse_args(["sample", "fixture", "--seed-list", "2,3", "--rotations", "0,90"])
+        result = inspect.execute(args, worker)
+        self.assertEqual(
+            calls,
+            [("generate", "fixture", seed, rotation, 1) for rotation in (0, 90) for seed in (2, 3)],
+        )
+        self.assertEqual(result["sample_count"], 4)
+        for rotation in result["by_rotation"]:
+            items = rotation["distributions"]["items"]["item"]
+            self.assertEqual(items, {
+                "mean": 1, "min": 0, "max": 2, "present": 1, "presence": 0.5, "min_seed": 3, "max_seed": 2,
+            })
+            self.assertEqual(rotation["samples"][0]["generation"]["rotation"], rotation["rotation"])
+            self.assertEqual(rotation["samples"][0]["disconnected_walkable_regions"][0]["z"], 0)
+
+    def test_sampling_prioritizes_blocked_seams_and_regions_not_connected_by_doors(self):
+        def worker(_mode, _location, seed, rotation, _limit):
+            data = generated(seed, rotation)
+            if seed == 3:
+                data["floors"][0]["tiles"][1].pop("door")
+            return data
+
+        args = inspect.parse_args([
+            "sample", "fixture", "--seed-list", "2,3", "--rotations", "90", "--findings-only",
+        ])
+        result = inspect.execute(args, worker)
+        self.assertNotIn("by_rotation", result)
+        self.assertEqual(result["finding_count"], 2)
+        seam, region = result["findings"]
+        self.assertEqual(seam["kind"], "blocked_segment_edge")
+        self.assertEqual(seam["segments"], [(-1, 0, 0), (0, 0, 0)])
+        self.assertEqual((region["kind"], region["z"], region["tiles"]), ("isolated_region", 0, 1))
+        for finding in (seam, region):
+            self.assertEqual(finding["reproduce"],
+                             "./game-inspect generate fixture --no-build --seed 3 --rotation 90 --include structure")
+
+    def test_find_and_region_do_not_force_placement(self):
+        calls = []
+        world = {
+            "format_version": 1, "generation": {"settings": "fixture"},
+            "overmaps": [{"position": [0, 0], "terrain_counts": {"other": 2}, "special_counts": {"fixture": 1}}],
+            "matches": [],
+        }
+
+        def worker(*args):
+            calls.append(args)
+            return world
+
+        result = inspect.execute(inspect.parse_args(["find", "fixture", "--max-overmaps", "2"]), worker)
+        self.assertFalse(result["found"])
+        self.assertEqual(result["overmaps_searched"], 1)
+        self.assertNotIn("map", result)
+        world.update(matches=[{"position": [0, 0, 0], "rotation": 0}], map=generated())
+        result = inspect.execute(inspect.parse_args(["find", "fixture", "--inspect"]), worker)
+        self.assertTrue(result["found"])
+        self.assertIn("summary", result["map"])
+        world.pop("matches")
+        world.pop("map")
+        result = inspect.execute(
+            inspect.parse_args(["region", "--overmaps", "3", "--location", "fixture", "--category", "special"]),
+            worker,
+        )
+        self.assertEqual(result["totals"], {"special_counts": {"fixture": 1}})
+        self.assertNotIn("terrain_counts", result["overmaps"][0])
+        self.assertEqual(calls, [
+            ("find", "fixture", 1, -1, 2),
+            ("find", "fixture", 1, 0, 1),
+            ("region", "fixture", 1, 0, 3),
+        ])
+
+    def test_worker_subprocess_contract_and_cleanup(self):
+        scratch = inspect.ROOT / "out"
+        scratch.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as directory:
+            root = Path(directory)
+            worker = root / "mock-worker"
+            worker.write_text(
+                "#!/usr/bin/env python3\n"
+                "import json, os, sys\n"
+                "from pathlib import Path\n"
+                "mode, location, seed, rotation, limit, user, output = sys.argv[1:]\n"
+                "assert Path(user).is_absolute() and Path(user).is_dir()\n"
+                "assert Path(user).parent == Path(os.environ['HOME'])\n"
+                "if location == 'failure':\n"
+                "    sys.exit('synthetic generation failure')\n"
+                "with open(output, 'w') as f:\n"
+                "    json.dump(dict(format_version=1, inputs=sys.argv[1:6], user=user), f)\n",
+                encoding="utf-8",
+            )
+            worker.chmod(0o755)
+            with patch.multiple(inspect, ROOT=root, WORKER=Path(worker.name)):
+                data = inspect.run_worker("find", "fixture", 17, -1, 2)
+                self.assertEqual(data["inputs"], ["find", "fixture", "17", "-1", "2"])
+                self.assertFalse(Path(data["user"]).parent.exists())
+                with self.assertRaisesRegex(inspect.InspectorError, "synthetic generation failure"):
+                    inspect.run_worker("generate", "failure", 1, 0, 1)
+                self.assertEqual(list((root / "out").iterdir()), [])
+
+    def test_offline_inspect_and_sampling_limits(self):
+        scratch = inspect.ROOT / "out"
+        scratch.mkdir(exist_ok=True)
+        wrapper = inspect.ROOT / "game-inspect"
+        with tempfile.TemporaryDirectory(dir=scratch) as directory:
+            source, output = Path(directory) / "source.json", Path(directory) / "report.json"
+            source.write_text(json.dumps(generated()), encoding="utf-8")
+            subprocess.run(
+                [wrapper, "inspect", source.name, "--full", "--structure", "--output", output.name],
+                check=True, cwd=source.parent,
+            )
+            data = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(data["floors"], generated()["floors"])
+            self.assertIn("structure", data)
+        with contextlib.redirect_stderr(io.StringIO()):
+            for bad_args in (
+                ["sample", "fixture", "--seeds", "33"],
+                ["sample", "fixture", "--seed", str(inspect.MAX_SEED)],
+                ["find", "fixture", "--max-overmaps", "17"],
+            ):
+                with self.assertRaises(SystemExit) as error:
+                    inspect.parse_args(bad_args)
+                self.assertEqual(error.exception.code, 2)
+
+    def test_docker_output_is_only_published_after_success(self):
+        scratch = inspect.ROOT / "out"
+        scratch.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as directory:
+            output = Path(directory) / "report.json"
+            output.write_text("previous result", encoding="utf-8")
+            argv = ["--no-build", "export", "fixture", "--output", str(output)]
+            status = 1
+            staged = None
+
+            def run(command, cwd, **_):
+                nonlocal staged
+                marker = command.index(inspect.CONTAINER_FLAG)
+                staged = cwd / command[marker + 1]
+                staged.write_text('{"format_version":1}\n', encoding="utf-8")
+                return subprocess.CompletedProcess(command, status)
+
+            with patch.object(inspect.subprocess, "run", side_effect=run):
+                self.assertEqual(inspect.main(argv), 1)
+                self.assertEqual(output.read_text(encoding="utf-8"), "previous result")
+                self.assertFalse(staged.parent.exists())
+                status = 0
+                self.assertEqual(inspect.main(argv), 0)
+                self.assertEqual(json.loads(output.read_text(encoding="utf-8")), {"format_version": 1})
+                self.assertFalse(staged.parent.exists())

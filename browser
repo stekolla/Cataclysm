@@ -26,8 +26,20 @@ Usage: ./browser COMMAND [ARGUMENTS]
   game give ITEM [--count N | --charges N]
   game mission assign ID --giver TEMPLATE
   game mission complete ID | game mission goto ID | game mission state ID
-  scenario --list | scenario NAME [VARIANT]
-                             List or run a fresh-world gameplay scenario
+  scenario --list           List maintained scenarios
+  scenario NAME [VARIANT] [OPTIONS] | scenario --file PATH [VARIANT] [OPTIONS]
+                             Run a fresh-world Lua scenario
+      --seed UINT32          Set the seed (default: 12345)
+      --city-size N          Set city size before world generation (4-12)
+      --city-spacing N       Set city spacing before world generation (2-5)
+      --location ID          Override the scenario's terrain or location alias
+      --rotation ROTATION    Choose 0/90/180/270 or north/east/south/west
+      --floor Z              Set the starting z-level
+      --start POINT          Start at a named inspection point
+  scenario points | scenario goto POINT
+                             List or visit the active scenario's inspection points
+  scenario replay REPORT.json
+                             Verify and visit the first inspected natural site at its exact coordinates
   logs [--tail COUNT] [--errors]
                              Inspect recent browser diagnostics
   help                       Show this help
@@ -79,9 +91,14 @@ remove_session() {
 }
 
 client() {
-    if [[ "$#" == 3 && "$1" == lua && "$2" == --file ]]; then
+    if [[ "$#" == 3 && "$1" == scenario && "$2" == replay ]]; then
+        [[ -f "$3" ]] || error "Not an inspector report file: $3"
+        docker exec -i -e "CATA_BROWSER_HOST_ROOT=$root" "$container" node scripts/browser-client.mjs "$@" < "$3"
+        return
+    fi
+    if [[ "$#" -ge 3 && "$2" == --file && ( "$1" == scenario || ( "$1" == lua && "$#" == 3 ) ) ]]; then
         [[ -f "$3" ]] || error "Not a Lua script file: $3"
-        docker exec -i -e "CATA_BROWSER_HOST_ROOT=$root" "$container" node scripts/browser-client.mjs lua --file "$3" < "$3"
+        docker exec -i -e "CATA_BROWSER_HOST_ROOT=$root" "$container" node scripts/browser-client.mjs "$@" < "$3"
         return
     fi
     docker exec -e "CATA_BROWSER_HOST_ROOT=$root" "$container" node scripts/browser-client.mjs "$@"

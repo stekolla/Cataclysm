@@ -387,14 +387,126 @@ southwest vehicle gate and reports the selected depot's rotation, terminal posit
 monsters across all four ground tiles. Use `depot-north`, `depot-east`, `depot-south`, or
 `depot-west` to inspect a specific naturally generated rotation. The three robotics facilities start
 at their customer or vehicle entrance and report the facility tiles, rotation, and populations.
-For a particular plant rotation, pass the southwest terrain ID with a suffix, e.g.
-`robotics_manufacturing_plant_SW_east`. Use additional seeds and
-`game goto` for other samples; an empty report is normal for optional populations.
+Use `--rotation` to select a natural rotation, or pass the southwest terrain ID with a suffix,
+e.g. `robotics_manufacturing_plant_SW_east`. Use additional seeds and `game goto` for other
+samples; an empty report is normal for optional populations.
 
 Each scenario reloads the page **without saving unsaved progress** and starts a new, isolated
-Survivor world with seed `12345`. It does not replace previous saves. Use `game new [--seed N]`
+Survivor world with seed `12345` unless overridden by `--seed UINT32`. It does not replace
+previous saves. Use `game new [--seed N]`
 from the title screen to create the same kind of world without a scenario. The player is
 named `Browser Harness Survivor`; all saves remain in the temporary harness profile.
+
+#### Location setup and inspection points
+
+```sh
+./browser scenario robotics-location --seed 12345 --location robotics_showroom --rotation east --start sales-floor
+./browser scenario points
+./browser scenario goto security-office
+./browser game state
+./browser screenshot
+```
+
+`--location` accepts the same alias or ID as the positional location and takes precedence over
+it. `--rotation` accepts `north`, `east`, `south`, `west` or clockwise degrees `0`, `90`, `180`,
+`270`. These options find the requested **naturally generated** terrain and orientation within
+the normal overmap search range; they do not force placement or re-rotate an existing map.
+Use `--city-size N` (4–12) and `--city-spacing N` (2–5) to apply those settings before the fresh
+world generates. Omitted settings use the world defaults. The scenario result reports the
+effective values in `settings`.
+The report records the actual terrain ID and overmap coordinates. Change the seed if the world
+does not contain a match. Reusing a seed and setup against the same player and assets is useful
+for replay, but is not proof of identical generation across native and Wasm: a forced inspector
+fixture is not the same as a naturally generated world, and even natural searches can use
+different origins, world settings, and generation histories. Compare actual coordinates, terrain,
+and the map features under test before treating outputs as equivalent.
+
+Use `./browser scenario replay REPORT.json` to check and visit the exact coordinates in a
+[full natural inspector report](../docs/en/game-inspect.md#replay-a-natural-result-in-the-browser).
+Unlike a location scenario, replay does not search for another site if terrain differs.
+
+For scenarios defining inspection points, `--start NAME` selects the initial point and
+`scenario goto NAME` can revisit it without rerunning setup. `--floor Z` overrides the **initial**
+z-level, not the saved point coordinates; for example, combine `--start sales-floor --floor 1`
+to begin directly above the showroom sales floor. `--start roof` can also select a point defined
+on that floor. Points report absolute map-square coordinates and are available only in the active
+scenario game, not in mapgen or saves. The harness rejects obstructed or unsupported landing
+tiles rather than changing the map to make them usable.
+
+Teleportation and Lua establish prerequisites, not gameplay results. Start at `entrance` and
+walk normally to check navigation; stand beside a door and interact with it normally to check
+access. Use `press`, `type`, `sequence`, and normal gameplay for the behavior under test, then
+verify it with screenshots or `game state`.
+
+#### Maintained and temporary scenarios
+
+The maintained [`tests/browser/scenarios/`](../tests/browser/scenarios/) scripts are listed by
+`scenario --list`. For investigations, save the same kind of Lua file in ignored `out/browser/`
+or outside the checkout and rerun it with `./browser scenario --file PATH [VARIANT] [OPTIONS]`.
+`PATH` is read on the host, so it need not be accessible inside the Docker container.
+
+The Lua chunk receives `hub, harness, variant, scenario` and may return a JSON-compatible report.
+The first three arguments are unchanged from the maintained scripts. To support location
+overrides, use `scenario.locate(default_terrain, optional_aliases)`. To make points reusable,
+use `scenario.inspect(location, points, optional_default_point)` once. Point names use letters
+and digits with optional single hyphens or underscores as separators. Point values are
+`{ x, y, optional_z }` offsets in north-facing map squares relative to the location's overmap
+tile origin; the helper applies the actual terrain rotation, including offsets across tile
+boundaries. For example, save this as `out/browser/showroom.lua`:
+
+```lua
+local _, harness, _, scenario = ...
+local location = scenario.locate("s_robotics_showroom")
+harness.give("flashlight", 1, false)
+scenario.inspect(location, { entrance = { 10, 2 }, roof = { 12, 8, 1 } }, "entrance")
+return harness.state()
+```
+
+Rerun with `./browser scenario --file out/browser/showroom.lua --seed 12345 --start roof`.
+Older scripts that do not use the new helpers still run; they accept `--seed` but cannot use
+the location or position overrides they do not implement.
+
+#### Reusable playtest recipes
+
+Use the existing Lua APIs to set up equipment, skills, time, and weather. For example, save
+this night inspection setup as `out/browser/night-inspection.lua`:
+
+```lua
+local _, harness, _, scenario = ...
+local location = scenario.locate("s_robotics_showroom")
+scenario.inspect(location, { ["sales-floor"] = { 12, 8 } }, "sales-floor")
+
+local now = gapi.current_turn()
+local hours_until_22 = (22 - now:hour_of_day()) % 24
+harness.set_turn(now + TimeDuration.from_hours(hours_until_22))
+
+local player = gapi.get_avatar()
+local mechanics = SkillId.new("mechanics")
+player:set_skill_level(mechanics, 3)
+local flashlight = harness.give("flashlight", 1, false)
+local crowbar = harness.give("crowbar", 1, false)
+
+local center = coords.project_to_omt(player:abs_pos())
+gapi.set_omt_weather_override(center, 1, "lightning")
+return {
+  position = harness.state().player.position,
+  hour = gapi.current_turn():hour_of_day(),
+  weather = tostring(gapi.get_omt_weather_override(center)),
+  mechanics = player:get_skill_level(mechanics),
+  flashlight = flashlight,
+  crowbar = crowbar,
+}
+```
+
+```sh
+./browser scenario --file out/browser/night-inspection.lua --seed 12345 --city-size 12 --city-spacing 3
+```
+
+The time and weather changes apply **after** generation. Set time before giving equipment if
+item age matters. Apply weather after placing the player so the override covers the test
+area. `harness.give` adds items to inventory; equip or activate them with normal controls
+when that action is part of the test. Other advanced world settings and arbitrary character
+creation settings are not exposed by the scenario command.
 
 Use `game goto TERRAIN` to find and load nearby overmap terrain (within 360 overmap tiles).
 `game npc TEMPLATE` moves beside a real NPC on an already generated map within 120 overmap

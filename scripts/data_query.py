@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from cata_json import json_paths, read_entries
+from data_query_location import LocationIndex
 
 ROOT = Path(__file__).resolve().parents[1]
 MISSING = object()
@@ -486,6 +487,70 @@ def field_list(text):
     return list(dict.fromkeys(names))
 
 
+def locations(args, entries):
+    index = LocationIndex(entries)
+    roots = index.all_locations() if args.all else index.lookup(args.location_id)
+    if args.format == "table":
+        for root in roots:
+            row = index.report(root)
+            print(f"{row['id']} ({row['type']}): {row['registration']['status']}")
+            for route in row["registration"]["paths"]:
+                region = route.get("region")
+                weight = (
+                    f" ({route['weight']}/{route['pool_total']})" if "weight" in route else ""
+                )
+                print(
+                    f"  placement: {route['kind']}: {route['field']}"
+                    + (f" in {region}" if region else "") + weight
+                )
+            if not args.all:
+                for node in row["definitions"]:
+                    for item in node["declarations"]:
+                        details = {key: value for key, value in item.items() if key != "source"}
+                        print(
+                            f"  {node['type']} {node['id']}  {location(item['source'])}"
+                            + (f" {compact(details)}" if details else "")
+                        )
+                for edge in row["relationships"]:
+                    origin, target = edge["from"], edge["to"]
+                    details = {
+                        key: value for key, value in edge.items()
+                        if key not in ("from", "to", "kind", "field", "source")
+                    }
+                    source = f"  {location(edge['source'])}" if "source" in edge else ""
+                    print(
+                        f"  {origin['id']} --{edge['kind']} ({edge['field']})--> "
+                        f"{target['type']} {target['id']}"
+                        + (f" {compact(details)}" if details else "") + source
+                    )
+            for finding in row["findings"]:
+                source = f"  {location(finding['source'])}" if "source" in finding else ""
+                field = f" ({finding['field']})" if "field" in finding else ""
+                print(f"  {finding['severity']}: {finding['message']}{field}{source}")
+            yield row
+    else:
+        rows = (index.report(root) for root in roots)
+        if args.format == "jsonl":
+            for row in rows:
+                emit(args, [row])
+                yield row
+        else:
+            rows = list(rows)
+            emit(args, rows)
+            yield from rows
+
+
+def location_query(args, entries):
+    found = failed = False
+    for row in locations(args, entries):
+        found = True
+        failed |= any(item["severity"] == "error" for item in row["findings"])
+    if not found and not args.all:
+        diagnostic(f"No location definition or registration for {args.location_id!r}.")
+        return 3
+    return int(args.location_command == "validate" and failed)
+
+
 def parser():
     root = argparse.ArgumentParser(
         description=__doc__,
@@ -551,6 +616,22 @@ def parser():
             command.add_argument("--group-by", help="group by this property path")
         if name == "refs":
             command.add_argument("--include-primary", action="store_true")
+    location_parser = commands.add_parser("location", help="inspect static location registration")
+    location_commands = location_parser.add_subparsers(dest="location_command", required=True)
+    for name in ("trace", "validate"):
+        command = location_commands.add_parser(name)
+        command.set_defaults(handler=location_query, all=False)
+        if name == "validate":
+            target = command.add_mutually_exclusive_group(required=True)
+            target.add_argument("location_id", nargs="?")
+            target.add_argument("--all", action="store_true", help="audit all location candidates")
+        else:
+            command.add_argument("location_id")
+        command.add_argument("--path", action="append", type=Path,
+                             help="search this file or directory (repeatable)")
+        output = command.add_mutually_exclusive_group()
+        output.add_argument("--format", choices=("table", "json", "jsonl"), default="table")
+        output.add_argument("--json", action="store_const", const="json", dest="format")
     return root
 
 
@@ -574,7 +655,7 @@ def main(argv=None):
             ]
         elif args.command == "inheritance":
             entries = [entry for entry in entries if entry.type == args.type]
-        else:
+        elif args.command != "location":
             entries = selected(entries, args)
         return args.handler(args, entries) or 0
     return 0
