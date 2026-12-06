@@ -63,7 +63,7 @@ either source.
 ## Optional assistant
 
 Set `OPENAI_API_KEY` in the server environment before starting the editor, optionally setting
-`MAP_EDITOR_OPENAI_MODEL` (default: `gpt-4.1-mini`). Do not put credentials in source files.
+`MAP_EDITOR_OPENAI_MODEL` (default: `gpt-6-luna`). Do not put credentials in source files.
 The sidebar sends requests only when you submit a message. **Prompts and map context the
 assistant requests are sent to OpenAI.** Attach a rendered image only when useful; do not
 submit sensitive context. Summarize any relevant design guidance in your prompt; the

@@ -19,7 +19,7 @@ else:
     logging.getLogger("openai._base_client").disabled = True
 
 
-DEFAULT_MODEL = "gpt-4.1-mini"
+DEFAULT_MODEL = "gpt-6-luna"
 MAX_ROUNDS = 8
 MAX_CALLS = 16
 MAX_TOOL_ARGUMENTS = 65_536
