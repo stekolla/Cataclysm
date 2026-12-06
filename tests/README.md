@@ -108,14 +108,24 @@ supports hidden cases that intentionally export files there.
 
 ```sh
 ./test integration '[vehicle]' --jobs 1 --no-build --profile
-./test integration '[vehicle]' --jobs 4 --no-build --profile
+./test integration '[vehicle]' --jobs 1 --no-build --profile-memory
 ```
 
 Profiling records scoped initialization, execution, cleanup, and reset metrics. Inclusive
 duration includes instrumented children. Exclusive duration and its percentage subtract
 those children. Compare wall-clock time across worker counts and sum worker CPU time to
 distinguish elapsed-time savings from reduced work. The report also includes sampled
-aggregate worker RSS. Case records include the Catch2 tags and root-section count.
+aggregate worker RSS and sampled cgroup memory where available. Case records include the Catch2
+tags and root-section count.
+
+Each profiled worker has a `memory_timeline` in `summary.json`. Startup, initialization, case,
+and cleanup events record process RSS, peak RSS, virtual size, and resident submap count.
+Use `--profile-memory` for diagnostic runs that also need PSS, private dirty memory, glibc
+allocator statistics, and snapshots around shared state resets. Reading Linux
+`smaps_rollup` adds overhead and can perturb timings. Use the regular profiling mode for
+wall-clock comparisons. Memory fields are omitted when the platform or allocator does
+not provide them. Container memory includes resources such as filesystem cache that are
+outside worker RSS.
 
 Use a fixed seed, the same selection and binary, and an otherwise idle machine when
 comparing runs. See the [native test benchmark](performance.md) and the

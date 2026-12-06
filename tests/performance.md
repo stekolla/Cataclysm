@@ -122,3 +122,176 @@ World generation, authored site setup, and long simulation cases accounted for m
 the remaining wall time. Per-worker timings identify which cases to balance in subsequent
 runs. This VM was close to its memory limit with two comprehensive workers. The runner
 defaults to one worker and budgets 5 GiB per integration worker in automatic mode.
+
+## Memory and world lifecycle investigation
+
+The follow-up used the same Linux ARM64 preset, six CPUs, and seed 1. The VM exposed
+9.69 GiB in `/proc/meminfo`. The worker container's cgroup v2 `memory.max` was unlimited,
+so the VM's memory was the effective ceiling. The control run selected the same 1,058
+integration cases and executed 390,240 assertions in 268.45 s wall and 384.51 s child CPU
+time, with a 6,170 MiB sampled worker RSS peak. It spent 5.01 s initializing, including
+3.35 s loading the initial map and 1.49 s loading and finalizing definitions. State resets
+took 53.06 s inclusive, with 36.79 s spent in instrumented map cache operations across
+the run. Those times overlap.
+
+Use the [profiling options](README.md#profile-native-tests) to reproduce the timelines.
+Detailed measurements sample the glibc allocator along with PSS and private dirty pages.
+Event snapshots can miss transient peaks. Allocator bytes measure heap usage and free
+space, while sampled cgroup memory includes filesystem cache and other container charges.
+The first startup snapshot comes from `main()`, after C++ static constructors. The final
+snapshot precedes C++ static destructors. Definitions are sampled after the production
+loader has loaded and finalized the packs.
+
+### Startup and retention
+
+The 15-assertion water fixture workload recorded these baseline snapshots. Memory columns
+are in MiB.
+
+| Event                  |   RSS |   PSS | Glibc arena in use | Glibc arena free | Resident submaps |
+| ---------------------- | ----: | ----: | -----------------: | ---------------: | ---------------: |
+| Process startup        |    28 |    28 |                  4 |                0 |                0 |
+| Static game data ready |    37 |    36 |                  5 |                0 |                0 |
+| World created          |    38 |    38 |                  6 |                0 |                0 |
+| Definitions finalized  |   450 |   450 |                340 |               30 |                0 |
+| Avatar initialized     |   450 |   450 |                340 |               30 |                0 |
+| Initial map loaded     | 1,453 | 1,453 |              1,367 |                2 |           27,216 |
+| Game object destroyed  | 1,457 | 1,457 |              1,188 |              186 |           27,216 |
+| Definitions unloaded   | 1,456 | 1,456 |                866 |              508 |           27,216 |
+
+The active fixture is 35×35 submaps across 21 z-levels, with 420×420 tile caches per
+level. Generating complete 2×2 overmap tiles creates a resident footprint of 36×36×21
+submaps at the initial origin. The test map uses the compile-time maximum dimensions.
+The configured gameplay bubble is 11×11 submaps. Existing fixtures use both dimensions
+in coordinate and load-region calculations, so reducing the fixture size needs separate
+compatibility work.
+
+In the baseline vehicle and grid workload, the two off-bubble cases moved the live map
+to new positions on repeated Catch2 sections. The worker went from 27,216 to 158,760
+resident submaps, a net increase of 131,544. Peak RSS reached about 5,533 MiB and glibc
+reported about 5,432 MiB of arena memory in use. The submap count was unchanged after
+shared reset, game destruction, and definition unload. Both live submaps and allocator
+retention are visible in the teardown snapshots. The arena reported only about 13 MiB
+free before teardown, rising to about 549 MiB after unloading definitions while about
+4,896 MiB remained in use. This workload's high-water mark was predominantly live
+state. Trimming free pages while the submaps were still resident would offer little
+relief.
+
+The comprehensive diagnostic run showed both regimes. During the crop overseer
+mission case, RSS reached 6,076 MiB with 5,118 MiB of arena space in use and 128,532
+resident submaps. Just before world cleanup, RSS was 6,216 MiB, while arenas had
+1,107 MiB in use and 5,003 MiB free. Resident submaps had fallen to 21,168.
+Dimension travel retry and landing cases yielded the largest individual increases
+in event-sampled RSS (1,218 and 1,010 MiB). The map shift regression added approximately
+605 MiB of RSS despite a net reduction in resident submaps. High RSS therefore cannot
+be attributed to live submaps alone across the whole suite. Peak RSS was 6,363 MiB
+with detailed sampling, and event-sampled PSS peaked at approximately 6,216 MiB.
+The detailed run retained the baseline's case names, root-section counts, and assertion
+counts. Its 439.75 s runtime includes diagnostic overhead and is excluded from the
+wall-time comparison.
+
+### Allocation stacks
+
+Heaptrack 1.5.0 recorded the data-only definition check, `tacoma_story_sites`, and
+`[vehicle][npc],[grids]` in isolated Linux workers. Heaptrack's packaged ARM64 unwinder
+returned empty stacks in this VM. A diagnostic-only `unw_backtrace` shim calling glibc
+`backtrace` recovered symbolized stacks with the existing binary. The profiler and
+shim lived under ignored diagnostic output. Heaptrack sizes below use its decimal units.
+
+| Baseline workload          | Peak live heap | Allocation calls | Heaptrack end-of-process unmatched bytes |
+| -------------------------- | -------------: | ---------------: | ---------------------------------------: |
+| Data-only definition check |         386 MB |     9.55 million |                                    19 kB |
+| Authored Tacoma sites      |        1.41 GB |    24.89 million |                                    19 kB |
+| Vehicle and grid cases     |        5.50 GB |    46.39 million |                                   402 kB |
+
+In the symbolized data-only capture, `jmapgen_objects::finalize` accounted for about
+105 MB of peak live allocations, prototype vehicle part installation for 30 MB, and
+JSON input storage for 28 MB. The low end-of-process unmatched totals do not explain
+the multi-GiB runtime footprint. Those totals alone do not establish whether each
+unmatched allocation is a leak.
+
+The symbolized authored-site capture attributes 506 MB to submap object allocations in
+`mapbuffer::generate_omt`, 282 MB to per-tile item locations constructed by
+`maptile_soa`, and 187 MB to `level_cache` allocations. The largest stacks go through
+the initial `map::load`. The authored site fixture already calls the production mapgen
+functions on scratch overmap tiles. Its own generation adds little to the initialized
+submap count. Lazy per-tile location storage and smaller level caches are potential
+follow-ups that need validation of item ownership, adjacent map loads, and multilevel
+visibility.
+
+### Generation and simulation
+
+The longest control cases included the world-seed placement sweep (29.16 s), the
+Tacoma crop overseer and bar mission chains (26.07 s and 24.80 s), the overmap settings
+extremes (15.93 s), and the cold/rain wait equivalence test (13.62 s). Case time includes
+fixture setup and assertions. The seed sweep and settings cases deliberately generate real
+regions. The Tacoma mission cases exercise production target resolution and map updates.
+These paths were kept intact. The off-bubble grid fixture now reuses the same generated
+region across sections, avoiding repeated generation at each displaced origin.
+
+The wait regression compares production fast-forward behavior across time scales.
+`game::do_turn` already has scoped instrumentation for weather, items, fields, vehicles,
+grid updates, and creature processing, and uses the existing fixed-window skip when
+eligible. Case timings identify waiting as a cost but do not isolate a safe shared
+turn-processing optimization. No simulation semantics changed.
+
+### Lifecycle changes
+
+The off-bubble grid tests now restore their original map position before the next
+Catch2 section. The vehicle and grid workload passed the same 14 cases, 239 assertions,
+and root-section counts. It peaked at 52,920 resident submaps, down from 158,760, and
+at 2,258 MiB RSS, down from 5,529 MiB in the matched detailed control. Wall time fell
+from 18.37 s to 12.90 s and child CPU time from 21.94 s to 16.44 s. This reduction
+comes from avoiding additional world allocations.
+
+Integration teardown now uses the game's session teardown before removing the test
+world. In the focused run, teardown took resident submaps from 52,920 to zero.
+After destroying the game, arena usage fell from 2,160 MiB to 20 MiB, while RSS
+remained 2,251 MiB and 2,152 MiB of arena space was free. The world teardown fixes the
+lifetime of the live allocations. The operating-system footprint can remain until the
+allocator returns pages or the worker exits.
+
+### Comprehensive verification and scaling
+
+The optimized serial run matched all 1,058 baseline case names, results, root-section
+counts, and 390,240 assertions. Peak sampled worker RSS decreased by 587 MiB (9.5%)
+and wall time decreased by 8.75 s (3.3%) relative to the matched control. Initialization
+took 4.49 s, including 3.19 s for the initial map. Execution took 254.50 s and cleanup
+took 0.23 s. The regular profile recorded 52.05 s inclusive in shared state resets,
+with 36.67 s in map-cache work across execution. Teardown reduced the final resident
+submap count from 21,168 to zero.
+
+|            Workers | Wall time | Child CPU time | Sampled worker RSS | Sampled cgroup peak | Cases | Result                          |
+| -----------------: | --------: | -------------: | -----------------: | ------------------: | ----: | ------------------------------- |
+| 1, matched control |  268.45 s |       384.51 s |          6,170 MiB |                   — | 1,058 | Passed                          |
+| 1, lifecycle fixes |  259.71 s |       373.41 s |          5,583 MiB |           5,555 MiB | 1,058 | Passed                          |
+| 2, lifecycle fixes |  193.08 s |       484.30 s |          8,588 MiB |           8,604 MiB | 1,058 | Save/reload fixture error       |
+|                  4 |         — |              — |                  — |                   — |     — | Deferred due to memory headroom |
+|                  6 |         — |              — |                  — |                   — |     — | Deferred due to memory headroom |
+
+The two workers completed in 192.91 s and 149.70 s and matched the serial selection,
+root-section counts, and assertion counts. One worker logged a missing mission ID in
+`world_seed_character_reload`. Its avatar still referenced a mission from a previous
+case when game setup cleared the mission registry. The seed fixture now creates a
+fresh avatar for each trial. Running the mission-assignment case immediately before
+the seed reload case passed both cases and all 50 assertions at seed 1. Comprehensive
+verification of that final fixture change was deferred. The parallel timing above
+includes the failed run and its debug backtrace.
+
+The 8,604 MiB cgroup sample left about 1,300 MiB against the VM's reported total.
+A newly initialized worker already uses about 1,453 MiB RSS. The 5 GiB automatic
+integration worker budget remains appropriate for this VM. The measurements do not
+support increasing the automatic worker count. Recycling workers would release
+retained heap pages, at the cost of repeating about 4.5 s of initialization per batch.
+There is no measured throughput improvement from recycling.
+
+### Allocator experiment
+
+A diagnostic-only glibc `malloc_trim(0)` probe ran at case boundaries when at least
+512 MiB of arena space was free. The three-case workload covered dimension travel
+retry, dimension landing, and the map-shift load region. Both variants ran 67
+assertions with matching cases and root-section counts. The probe reduced RSS
+immediately before world cleanup from 3,874 MiB to 1,834 MiB, while arena usage
+stayed near 1,739 MiB. Sampled peak RSS remained approximately 3,874 MiB because
+the peak preceded the reclamation point. The probe was an experiment in returning
+free pages. It did not reduce peak live allocation or demonstrate that more workers
+could run safely. The test runner uses the existing allocator configuration.

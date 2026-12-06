@@ -1,12 +1,21 @@
 #include "test_performance.h"
 
 #include "json.h"
+#include "map/mapbuffer.h"
+#include "map/mapbuffer_registry.h"
 #include "output.h"
 
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <fstream>
 #include <ostream>
+#include <sstream>
+#include <string>
+
+#if defined(__linux__) && defined(__GLIBC__)
+#    include <malloc.h>
+#endif
 
 namespace test_performance {
 
@@ -32,12 +41,69 @@ constexpr std::array names{
 static_assert(names.size() == static_cast<std::size_t>(operation::count));
 std::array<timings, names.size()> statistics;
 scope* active = nullptr;
+std::ostream* memory_report = nullptr;
+bool detailed_memory = false;
+std::chrono::steady_clock::time_point memory_started;
+
+#if defined(__linux__)
+void read_memory_fields(JsonOut& json, const char* path) {
+    std::ifstream file(path);
+    for (std::string line; std::getline(file, line);) {
+        const auto key = line.substr(0, line.find(':'));
+        if (key != "VmRSS" && key != "VmHWM" && key != "VmSize" && key != "Pss"
+            && key != "Private_Dirty") {
+            continue;
+        }
+        std::istringstream value(line.substr(key.size() + 1));
+        unsigned long long kib;
+        if (value >> kib) { json.member(key + "_bytes", kib * 1024); }
+    }
+}
+#endif
 
 auto seconds(duration elapsed) -> double { return std::chrono::duration<double>(elapsed).count(); }
 
 } // namespace
 
+void start_memory_profile(std::ostream& report, bool detailed) {
+    memory_report = &report;
+    detailed_memory = detailed;
+    memory_started = std::chrono::steady_clock::now();
+    sample_memory("process_start");
+}
+
+void sample_memory(std::string_view event, std::string_view test) {
+    if (!memory_report) { return; }
+    JsonOut json(*memory_report);
+    json.start_object();
+    json.member("memory_event", std::string(event));
+    json.member("elapsed_seconds", seconds(std::chrono::steady_clock::now() - memory_started));
+    if (!test.empty()) { json.member("test", std::string(test)); }
+#if defined(__linux__)
+    read_memory_fields(json, "/proc/self/status");
+    if (detailed_memory) {
+        read_memory_fields(json, "/proc/self/smaps_rollup");
+#    if defined(__GLIBC_PREREQ)
+#        if __GLIBC_PREREQ(2, 33)
+        const auto heap = mallinfo2();
+        json.member("allocator_arena_in_use_bytes", heap.uordblks);
+        json.member("allocator_arena_free_bytes", heap.fordblks);
+        json.member("allocator_mmap_bytes", heap.hblkhd);
+#        endif
+#    endif
+    }
+#endif
+    std::size_t submaps = 0;
+    MAPBUFFER_REGISTRY.for_each([&](const dimension_id&, const mapbuffer& buffer) {
+        submaps += buffer.loaded_submap_count();
+    });
+    json.member("loaded_submaps", submaps);
+    json.end_object();
+    *memory_report << std::endl;
+}
+
 void scope::start() {
+    if (kind == operation::clear_states && detailed_memory) { sample_memory("before_state_reset"); }
     started = std::chrono::steady_clock::now();
     child_time = duration::zero();
     parent = active;
@@ -53,6 +119,7 @@ void scope::finish() {
     stats.maximum = std::max(stats.maximum, elapsed);
     active = parent;
     if (parent) { parent->child_time += elapsed; }
+    if (kind == operation::clear_states && detailed_memory) { sample_memory("after_state_reset"); }
 }
 
 void write_summary(std::ostream* report) {

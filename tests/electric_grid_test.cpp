@@ -150,12 +150,18 @@ TEST_CASE("grid_and_vehicle_in_bubble", "[grids][vehicle]") {
     }
 }
 
+// Preserve the fixture origin across Catch2 sections so they reuse the same shifted map.
+static auto restore_grid_test_map_position(map& here) -> on_out_of_scope {
+    return on_out_of_scope([&here, origin = here.get_abs_sub()] { here.load(origin, true); });
+}
+
 TEST_CASE("grid_and_vehicle_outside_bubble", "[grids][vehicle]") {
     clear_all_state();
     move_player_out_of_the_way();
     map& m = get_map();
     const auto old_abs_sub = m.get_abs_sub();
-    // Ugly: we move the real map instead of the detached test map to reuse clear_map() results
+    const auto restore_position = restore_grid_test_map_position(m);
+    // Move the bubble while keeping the fixture at its cleared location.
     m.load(m.get_abs_sub() + point(m.getmapsize(), 0), true);
     GIVEN("vehicle and battery are on one grid") {
         map tm(2);
@@ -402,8 +408,9 @@ TEST_CASE("grid_furn_transform_queue_outside_bubble", "[grids]") {
     point_sm_ms pos_in_sm;
     std::tie(pos_abs_sm, pos_in_sm) = project_remain<coords::sm>(pos_abs);
 
-    // Ugly: we move the real map to have submap exist in mapbuffer only
+    // Keep the fixture's submap resident while moving it out of the live map.
     map& m = get_map();
+    const auto restore_position = restore_grid_test_map_position(m);
     m.load(m.get_abs_sub() + point(m.getmapsize(), 0), true);
 
     grid_furn_transform_queue tf_queue;

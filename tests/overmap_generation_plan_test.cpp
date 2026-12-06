@@ -379,6 +379,13 @@ auto check_world_seed_character_reload() -> void {
     REQUIRE(script_only.is_valid());
 
     const auto run = [&](bool reload) {
+        // World setup clears the mission registry. Start with an avatar that has no
+        // references to missions from the previous world.
+        auto& player = get_avatar();
+        player = avatar();
+        player.name = "Seed test avatar";
+        player.set_body();
+
         auto created = WORLDINFO();
         created.world_name = "test_seed_lifecycle_" + get_pid_string();
         REQUIRE_FALSE(dir_exist(created.folder_path()));

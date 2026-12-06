@@ -135,7 +135,9 @@ class Worker:
         cases = [record for record in records if "name" in record]
         if Counter(case["name"] for case in cases) != Counter(self.names):
             error = "executed cases differ from the manifest (missing, duplicate, or unexpected)"
-        return cases, [record for record in records if "operation" in record], error
+        operations = [record for record in records if "operation" in record]
+        memory = [record for record in records if "memory_event" in record]
+        return cases, operations, memory, error
 
     def print_log(self):
         with self.log.open("rb") as log:
@@ -239,9 +241,12 @@ def run_workers(args, cancelled, repo, directory, workspace, started):
     shards = partition(names, jobs, load_history(history_path))
     if args.profile:
         command.append("--profile-tests")
+    if args.profile_memory:
+        command.append("--profile-memory")
     print(f"Running {len(names)} {args.suite} tests across {len(shards)} worker(s).", flush=True)
     workers = []
     peak_rss = 0
+    peak_cgroup_memory = None
     interrupted = False
     worker_root = Path(workspace.name).resolve()
     try:
@@ -254,6 +259,10 @@ def run_workers(args, cancelled, repo, directory, workspace, started):
                 raise KeyboardInterrupt
             now = time.monotonic()
             peak_rss = max(peak_rss, sum(worker.rss() for worker in workers))
+            if args.profile:
+                usage = read_int("/sys/fs/cgroup/memory.current")
+                if usage is not None:
+                    peak_cgroup_memory = max(peak_cgroup_memory or 0, usage)
             for worker in workers:
                 if worker.duration is not None:
                     continue
@@ -278,7 +287,7 @@ def run_workers(args, cancelled, repo, directory, workspace, started):
     results = []
     failed = interrupted
     for worker in workers:
-        cases, operations, error = worker.read_report()
+        cases, operations, memory, error = worker.read_report()
         failures = [case["name"] for case in cases if case["result"] == "failed"]
         assertions = sum(case["assertions"] for case in cases)
         unsuccessful = bool(worker.process.returncode or worker.timed_out or error or failures)
@@ -314,6 +323,7 @@ def run_workers(args, cancelled, repo, directory, workspace, started):
                 "expected": worker.names,
                 "cases": cases,
                 "operations": operations,
+                "memory_timeline": memory,
             }
         )
     cleanup_started = time.monotonic()
@@ -340,6 +350,8 @@ def run_workers(args, cancelled, repo, directory, workspace, started):
                 "order": args.order,
                 "seconds": elapsed,
                 "peak_sampled_worker_rss_bytes": peak_rss,
+                "peak_sampled_cgroup_memory_bytes": peak_cgroup_memory,
+                "cgroup_memory_limit_bytes": read_int("/sys/fs/cgroup/memory.max"),
                 "child_cpu_seconds": child_cpu,
                 "workspace_cleanup_seconds": cleanup_seconds,
                 "interrupted": interrupted,
@@ -363,10 +375,12 @@ def main():
     parser.add_argument("--filter", default="")
     parser.add_argument("--jobs", default="1")
     parser.add_argument("--profile", action="store_true")
+    parser.add_argument("--profile-memory", action="store_true")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--order", choices=("decl", "lex", "rand"))
     parser.add_argument("--timeout", type=float, default=0)
     args = parser.parse_args()
+    args.profile |= args.profile_memory
     if args.jobs != "auto" and (not args.jobs.isdecimal() or int(args.jobs) < 1):
         parser.error("--jobs expects a positive integer or auto")
     if not math.isfinite(args.timeout) or args.timeout < 0:

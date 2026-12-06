@@ -45,7 +45,6 @@
 #include "profession.h"
 #include "rng.h"
 #include "scenario.h"
-#include "state_helpers.h"
 #include "string_formatter.h"
 #include "string_utils.h"
 #include "test_performance.h"
@@ -97,6 +96,7 @@ TEST_CASE("game_data_loads_and_finalizes", "[data]") {
 }
 
 using test_performance::operation;
+using test_performance::sample_memory;
 using test_performance::scope;
 
 namespace {
@@ -261,6 +261,7 @@ static void init_global_game_state(
     g = std::make_unique<game>();
     g->new_game = true;
     g->load_static_data();
+    sample_memory("static_game_data_loaded");
 
     if (data_only) {
         loading_ui ui(false);
@@ -269,6 +270,7 @@ static void init_global_game_state(
             const scope measure(operation::data_load);
             init::load_content_packs(ui, mods);
         }
+        sample_memory("definitions_finalized");
         cata_printf(
             "Data load and finalization: %.3f seconds (no world or map)\n",
             std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
@@ -285,6 +287,8 @@ static void init_global_game_state(
         assert(world_generator->active_world != nullptr);
     }
 
+    sample_memory("world_created");
+
     calendar::set_eternal_season(get_option<bool>("ETERNAL_SEASON"));
     calendar::set_season_length(get_option<int>("SEASON_LENGTH"));
 
@@ -293,6 +297,8 @@ static void init_global_game_state(
         const scope measure(operation::data_load);
         init::load_world_modfiles(ui, get_active_world(), SAVE_ARTIFACTS);
     }
+
+    sample_memory("definitions_finalized");
 
     ::get_avatar() = avatar();
     ::get_avatar().name = "Test Avatar";
@@ -306,7 +312,10 @@ static void init_global_game_state(
     ::get_avatar().recalc_hp();
     ::get_avatar().reset_stats();
 
+    sample_memory("avatar_initialized");
+
     ::get_player_map() = map();
+    sample_memory("initial_map_allocated");
     disable_mapgen = true;
 
     {
@@ -314,6 +323,7 @@ static void init_global_game_state(
         ::get_player_map().load(::get_player_map().get_abs_sub(), false);
     }
 
+    sample_memory("initial_map_loaded");
     get_weather().update_weather();
 }
 
@@ -412,6 +422,7 @@ struct CataListener: Catch::TestEventListenerBase {
             root_sections = 0;
         }
         error_seen_before_case = debug_has_error_been_observed();
+        sample_memory("before_case", info.name);
     }
 
     /// Names the test case that failed or logged the first error, so CI can report it.
@@ -443,6 +454,7 @@ struct CataListener: Catch::TestEventListenerBase {
             json.end_object();
             case_report << std::endl;
         }
+        sample_memory("after_case", stats.testInfo.name);
         TestEventListenerBase::testCaseEnded(stats);
     }
 
@@ -648,13 +660,17 @@ static auto run_tests(std::vector<const char*> arg_vec) -> int {
         return debug_has_error_been_observed() ? EXIT_FAILURE : result;
     }
 
-    auto _on_out_of_scope = on_out_of_scope([]() {
+    bool game_session_discarded = false;
+    auto _on_out_of_scope = on_out_of_scope([&]() {
         const scope measure(operation::cleanup);
+        sample_memory("before_process_cleanup");
 #if defined(CATA_SDL)
         shutdown_test_sdl_gpu();
 #endif
         g.reset();
-        DynamicDataLoader::get_instance().unload_data();
+        sample_memory("game_destroyed");
+        if (!game_session_discarded) { DynamicDataLoader::get_instance().unload_data(); }
+        sample_memory("after_process_cleanup");
     });
     const auto init_started = std::chrono::steady_clock::now();
     try {
@@ -687,15 +703,19 @@ static auto run_tests(std::vector<const char*> arg_vec) -> int {
 
     if (!data_tests) {
         const scope measure(operation::cleanup);
-        clear_all_state();
-
+        sample_memory("before_world_cleanup");
         auto world_name = world_generator->active_world->info->world_name;
+        // Release world-owned buffers before unloading the definitions they reference.
+        g->discard_game_session();
+        game_session_discarded = true;
+        sample_memory("game_session_discarded");
         if (result == 0 || dont_save) {
             const scope deletion(operation::world_deletion);
             if (!world_generator->delete_world(world_name)) { result = 1; }
         } else {
             cata_printf("Test world \"%s\" left for inspection.\n", world_name.c_str());
         }
+        sample_memory("after_world_cleanup");
     }
 
     std::chrono::duration<double> elapsed_seconds = end - start;
@@ -726,7 +746,8 @@ static auto run_tests(std::vector<const char*> arg_vec) -> int {
 
 auto main(int argc, const char* argv[]) -> int {
     std::vector<const char*> args(argv, argv + argc);
-    test_performance::enabled = check_remove_flags(args, {"--profile-tests"});
+    const bool detailed_memory = check_remove_flags(args, {"--profile-memory"});
+    test_performance::enabled = check_remove_flags(args, {"--profile-tests"}) || detailed_memory;
     const auto report_path = extract_argument(args, "--test-report=");
     if (!report_path.empty()) {
         case_report.open(report_path);
@@ -734,6 +755,10 @@ auto main(int argc, const char* argv[]) -> int {
             cata_print_stderr("Could not open the test report.\n");
             return EXIT_FAILURE;
         }
+    }
+
+    if (test_performance::enabled && case_report.is_open()) {
+        test_performance::start_memory_profile(case_report, detailed_memory);
     }
 
     int result;

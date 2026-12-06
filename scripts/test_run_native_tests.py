@@ -46,6 +46,10 @@ elif mode == "assertion":
     print("Original failure diagnostic", flush=True)
 
 with Path(options["test-report"]).open("w") as report:
+    if "--profile-memory" in sys.argv:
+        assert "--profile-tests" in sys.argv
+        print(json.dumps(dict(memory_event="before_case", test=selected[0], VmRSS_bytes=1024)),
+              file=report)
     for name in selected * (2 if mode == "duplicate" else 1):
         result = "failed" if mode == "assertion" else "passed"
         print(json.dumps(dict(name=name, assertions=1, seconds=0.01, result=result)), file=report)
@@ -83,6 +87,15 @@ class NativeWorkersTest(unittest.TestCase):
         self.assertEqual(logs, 0)
         actual = [case["name"] for worker in report["workers"] for case in worker["cases"]]
         self.assertCountEqual(actual, ['a test, with punctuation: "[*]"', "another test"])
+
+    def test_memory_samples_preserve_case_selection(self):
+        result, report, _ = self.run_workers("pass", "--profile-memory")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for worker in report["workers"]:
+            case, = worker["cases"]
+            sample, = worker["memory_timeline"]
+            self.assertEqual(sample["test"], case["name"])
+            self.assertEqual(sample["VmRSS_bytes"], 1024)
 
     def test_duplicate_case_is_an_error(self):
         result, report, logs = self.run_workers("duplicate")

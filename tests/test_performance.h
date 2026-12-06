@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <iosfwd>
+#include <string_view>
 
 namespace test_performance {
 
@@ -49,6 +50,9 @@ private:
     std::chrono::steady_clock::time_point started;
     std::chrono::steady_clock::duration child_time;
 };
+
+void start_memory_profile(std::ostream& report, bool detailed);
+void sample_memory(std::string_view event, std::string_view test = {});
 
 void write_summary(std::ostream* report);
 

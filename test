@@ -6,7 +6,7 @@ docker_runner="$repo_root/build-scripts/run-docker.sh"
 started=$(date +%s)
 
 usage() {
-    printf '%s\n' 'usage: ./test [unit|data|integration|wasm] [<Catch2 filter>|--list] [--no-build] [--jobs N|auto] [--profile]' \
+    printf '%s\n' 'usage: ./test [unit|data|integration|wasm] [<Catch2 filter>|--list] [--no-build] [--jobs N|auto] [--profile|--profile-memory]' \
         '       ./test [linux|all|browser-smoke]' \
         '       ./test focus [--wasm] <Catch2 filter>' \
         'Native options: --seed N --order decl|lex|rand --timeout SECONDS' >&2
@@ -40,7 +40,8 @@ while (( $# )); do
             [[ -z "${!option}" && -n "${2:-}" && "$2" != -* ]] || usage
             printf -v "$option" '%s' "$2"
             shift ;;
-        --profile) [[ "$profile" == false ]] || usage; profile=true ;;
+        --profile) [[ "$profile" == false ]] || usage; profile=timing ;;
+        --profile-memory) [[ "$profile" == false ]] || usage; profile=memory ;;
         --list) [[ "$list" == false ]] || usage; list=true ;;
         --no-build) [[ "$reuse" == false ]] || usage; reuse=true ;;
         -*) usage ;;
@@ -58,7 +59,7 @@ case "$suite" in
         [[ -z "$filter" && "$list" == false && "$reuse" == false ]] || usage ;;
     *) usage ;;
 esac
-if [[ -n "$jobs$seed$order$timeout" || "$profile" == true ]]; then
+if [[ -n "$jobs$seed$order$timeout" || "$profile" != false ]]; then
     [[ "$suite" == unit || "$suite" == data || "$suite" == integration ]] || usage
     [[ "$list" == false ]] || usage
 fi
@@ -147,7 +148,8 @@ if [[ "$suite" != legacy-focus ]]; then
     runner_args=(--jobs "${jobs:-1}" --seed "${seed:-1}" --timeout "${timeout:-0}")
     if [[ -n "$filter" ]]; then runner_args+=(--filter="$filter"); fi
     if [[ -n "$order" ]]; then runner_args+=(--order "$order"); fi
-    if [[ "$profile" == true ]]; then runner_args+=(--profile); fi
+    if [[ "$profile" == timing ]]; then runner_args+=(--profile); fi
+    if [[ "$profile" == memory ]]; then runner_args+=(--profile-memory); fi
     exec python3 scripts/run-native-tests.py "$binary" "$suite" "${runner_args[@]}"
 fi
 test_dir=$(mktemp -d /tmp/cataclysm-test.XXXXXXXX)
