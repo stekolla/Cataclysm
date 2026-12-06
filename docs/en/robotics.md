@@ -55,6 +55,7 @@ active robots and use the ordinary item spawn rate; the table assumes the defaul
 | Industrial center           | Hauler (80%; 2–4), cleaner (50%; 1–2)                 | Hauler or cleaner (30%; 1–3)        |
 | Public works                | Industrial utility (40%; 1–2)                         | Hauler or cleaner (15%; 1)          |
 | Warehouse                   | Hauler (25%; 1–2)                                     | Hauler (10%; 1)                     |
+| Automated logistics depot   | [Utility and security](#automated-logistics-depot)    | Hauler or cleaner (80%; 1–3)        |
 | Sewage treatment            | Cleaner (60%; 1–3)                                    | Cleaner (15%; 1)                    |
 | Office tower                | Commercial security (30%; 1–2)                        | —                                   |
 | Hotel                       | Cleaner or commercial security (25%; 1–2)             | —                                   |
@@ -77,6 +78,29 @@ wrecks near equipment or shelving, not in every active encounter. The new public
 robots start in the southern workshop, away from the rescue and extraction tiles. Abandoned
 warehouses, military sites, experimental sites, and existing bank terminal responses keep
 their existing encounters.
+
+### Automated logistics depot
+
+This roadside 2×2 depot belonged to a regional freight contractor that also handled
+emergency supplies. Compared with a warehouse, it has a dedicated robotics workshop and
+commercial security. Compared with an industrial center or public works yard, it concentrates
+electronics and mechanical salvage in a smaller footprint. It has no military robot pool or
+military stockpile.
+
+In the canonical north rotation, receiving is northwest, distribution northeast, the workshop
+southwest, and administration southeast. The road arrives at the south edge of the southwest
+tile; its driveway leads to the open-air yard. A workshop ladder reaches the shared roof.
+The yard and distribution hall each start with a hauler, and a separate 50% roll adds a
+second hauler to the yard. A security android always starts near the vault. The service
+corridor has a 75% chance of 1–2 additional commercial security robots, and the workshop
+has a separate 75% chance of 1–2 cleaners. Wrecks are clustered at workshop service bays.
+Four workforce zombies are fixed and four more each roll at 50% at default monster density.
+
+The **Logistics Operations Control** terminal is at `(38, 29)` from the northwest corner of the
+48×48 layout (southeast tile, local `(14, 5)`). Keep it on that tile with the vault door at
+`(38, 25)`: the standard unlock action is limited to the user's overmap tile and an eight-square
+radius. It unlocks the door without pacifying guards. This location has no Hub requirement or
+Force Projection mission logic; future targeting can use `automated_logistics_depot_SE`.
 
 ## Control and salvage
 

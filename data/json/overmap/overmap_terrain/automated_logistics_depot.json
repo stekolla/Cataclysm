@@ -1,0 +1,21 @@
+[
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "automated_logistics_depot_NW",
+      "automated_logistics_depot_NE",
+      "automated_logistics_depot_SW",
+      "automated_logistics_depot_SE"
+    ],
+    "copy-from": "warehouse",
+    "name": "Automated logistics depot",
+    "looks_like": "warehouse"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "automated_logistics_depot_NE_roof", "automated_logistics_depot_SW_roof", "automated_logistics_depot_SE_roof" ],
+    "copy-from": "warehouse_roof",
+    "name": "Automated logistics depot roof",
+    "looks_like": "warehouse_roof"
+  }
+]

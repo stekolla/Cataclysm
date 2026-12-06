@@ -375,9 +375,12 @@ gear and operate the controller.
 
 Run `./browser scenario robotics-location [LOCATION]` to inspect natural populations without
 injecting monsters. Use `grocery` (default), `megastore`, `mall`, `mall-upper`, `hospital`,
-`police`, `bank`, `industrial`, `public-works`, `warehouse`, `sewage`, or an overmap terrain
+`police`, `bank`, `industrial`, `public-works`, `depot`, `warehouse`, `sewage`, or an overmap terrain
 ID. The report covers the loaded area, not necessarily the whole facility; each robot includes
-its own overmap terrain ID and whether its square is passable. Use additional seeds and
+its own overmap terrain ID and whether its square is passable. `depot` starts outside the
+southwest vehicle gate and reports the selected depot's rotation, terminal position, and
+monsters across all four ground tiles. Use `depot-north`, `depot-east`, `depot-south`, or
+`depot-west` to inspect a specific naturally generated rotation. Use additional seeds and
 `game goto` for other samples; an empty report is normal for optional populations.
 
 Each scenario reloads the page **without saving unsaved progress** and starts a new, isolated

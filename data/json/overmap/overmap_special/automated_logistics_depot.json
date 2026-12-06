@@ -1,0 +1,21 @@
+[
+  {
+    "type": "overmap_special",
+    "id": "automated_logistics_depot",
+    "overmaps": [
+      { "point": [ 0, 0, 0 ], "overmap": "automated_logistics_depot_NW_north" },
+      { "point": [ 1, 0, 0 ], "overmap": "automated_logistics_depot_NE_north" },
+      { "point": [ 0, 1, 0 ], "overmap": "automated_logistics_depot_SW_north" },
+      { "point": [ 1, 1, 0 ], "overmap": "automated_logistics_depot_SE_north" },
+      { "point": [ 1, 0, 1 ], "overmap": "automated_logistics_depot_NE_roof_north" },
+      { "point": [ 0, 1, 1 ], "overmap": "automated_logistics_depot_SW_roof_north" },
+      { "point": [ 1, 1, 1 ], "overmap": "automated_logistics_depot_SE_roof_north" }
+    ],
+    "connections": [ { "point": [ 0, 2, 0 ], "connection": "local_road", "from": [ 0, 1, 0 ] } ],
+    "locations": [ "land" ],
+    "city_distance": [ 6, 15 ],
+    "city_sizes": [ 4, -1 ],
+    "occurrences": [ 0, 4 ],
+    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID" ]
+  }
+]
