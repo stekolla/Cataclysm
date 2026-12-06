@@ -6,6 +6,10 @@ Use the [Evac Shelter layout](../../data/json/mapgen/shelter.json) and its
 mapgen draws what the player visits. Start with local layouts for each floor, using the
 correct overmap terrain ID for each.
 
+Use the [visual map editor](../../utilities/map-editor/README.md) to inspect existing layouts,
+make static terrain and furniture edits, and capture before-and-after renders without running
+the game.
+
 ## Draw, rotate, and nest a layout
 
 Use `rows` and a compatible palette for repeating room or terrain symbols. Check dimensions

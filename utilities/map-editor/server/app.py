@@ -1,0 +1,174 @@
+"""Local HTTP interface for the map editor and its optional assistant."""
+
+import json
+import os
+from contextlib import aclosing
+from pathlib import Path
+from typing import Annotated, Literal
+
+from fastapi import FastAPI, Query, Request
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from .locations import location, locations, overlay
+from .mapgen import MAX_CELLS
+from .repository import ConflictError, Repository
+from .tilesets import Tilesets
+
+DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+
+
+class MapEdit(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    key: str
+    revision: str
+    changes: list[dict] = Field(max_length=MAX_CELLS)
+    placement_changes: list[dict] = Field(default_factory=list, max_length=2048)
+
+
+class Batch(BaseModel):
+    maps: list[MapEdit] = Field(min_length=1, max_length=128)
+
+
+class UpdatePreview(MapEdit):
+    update: str
+    origin: list[int] = Field(default_factory=lambda: [0, 0], min_length=2, max_length=2)
+
+
+class NewMap(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    id: str
+    file: str
+    kind: Literal["overmap", "nested", "update"]
+    width: int
+    height: int
+    terrain: str
+    palette: str | None = None
+
+
+class Message(BaseModel):
+    role: Literal["assistant", "user"]
+    content: str = Field(max_length=24000)
+
+
+class AssistantRequest(MapEdit):
+    selection: list[int] | None = None
+    scope: Literal["read", "selection", "map"]
+    messages: list[Message] = Field(min_length=1, max_length=32)
+    draft: list[dict] = Field(default_factory=list, max_length=65536)
+    image: str | None = Field(default=None, max_length=4_000_000)
+
+
+def create_app(root=None):
+    repo = Repository(root)
+    atlases = Tilesets(repo.root)
+    app = FastAPI(title="Cataclysm: Fault Lines Map Editor", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
+    @app.middleware("http")
+    async def local_writes(request, call_next):
+        if request.method not in {"GET", "HEAD", "OPTIONS"}:
+            origin = request.headers.get("origin")
+            if origin and origin != f"http://{request.headers.get('host')}":
+                return JSONResponse({"detail": "Only the local editor can submit changes."}, status_code=403)
+            if request.url.path != "/api/refresh" and request.headers.get("content-type", "").split(";")[0] != "application/json":
+                return JSONResponse({"detail": "Expected application/json."}, status_code=415)
+        return await call_next(request)
+
+    @app.exception_handler(ValueError)
+    async def invalid_input(_request, error):
+        return JSONResponse({"detail": str(error)}, status_code=400)
+
+    @app.exception_handler(ConflictError)
+    async def conflict(_request, error):
+        return JSONResponse({"detail": str(error)}, status_code=409)
+
+    @app.exception_handler(OSError)
+    async def io_error(_request, error):
+        return JSONResponse({"detail": f"Checkout I/O failed: {error}"}, status_code=500)
+
+    @app.get("/api/status")
+    def status():
+        return {"ai": bool(os.environ.get("OPENAI_API_KEY")), "warnings": repo.warnings + atlases.warnings}
+
+    @app.post("/api/refresh")
+    def refresh():
+        nonlocal atlases
+        repo.refresh()
+        atlases = Tilesets(repo.root)
+        return status()
+
+    @app.get("/api/maps")
+    def maps(q: str = "", limit: Annotated[int, Query(ge=1, le=10000)] = 100):
+        return repo.maps(q, limit)
+
+    @app.get("/api/map")
+    def document(key: str):
+        return repo.document(key)
+
+    @app.get("/api/tiles")
+    def tiles(q: str = "", layer: Literal["", "terrain", "furniture"] = "",
+              limit: Annotated[int, Query(ge=1, le=10000)] = 100):
+        return repo.tiles(q, layer, limit)
+
+    @app.get("/api/tilesets")
+    def tilesets():
+        return atlases.list()
+
+    @app.get("/api/tileset")
+    def tileset(id: str):
+        return atlases.get(id)
+
+    @app.get("/api/atlas")
+    def atlas(id: str, file: str):
+        return FileResponse(atlases.atlas(id, file), media_type="image/png")
+
+    @app.post("/api/validate")
+    def validate(edit: MapEdit):
+        return repo.validate(**edit.model_dump())
+
+    @app.post("/api/save")
+    def save(edit: MapEdit):
+        return repo.save(**edit.model_dump())
+
+    @app.post("/api/save-batch")
+    def save_batch(batch: Batch):
+        return repo.save_batch([edit.model_dump() for edit in batch.maps])
+
+    @app.post("/api/new")
+    def new_map(info: NewMap):
+        return repo.create(**info.model_dump())
+
+    @app.get("/api/locations")
+    def find_locations(q: str = ""):
+        return locations(repo, q)
+
+    @app.get("/api/location")
+    def open_location(id: str, z: int):
+        return location(repo, id, z)
+
+    @app.post("/api/overlay")
+    def preview_update(edit: UpdatePreview):
+        return overlay(repo, edit.key, edit.revision, edit.changes, edit.update, edit.origin)
+
+    @app.post("/api/assistant")
+    async def assistant(payload: AssistantRequest):
+        if not os.environ.get("OPENAI_API_KEY"):
+            return JSONResponse({"detail": "Set OPENAI_API_KEY in the server environment to enable AI."}, status_code=503)
+        if payload.placement_changes:
+            raise ValueError("Save or discard placement edits before using the assistant.")
+        from .ai.assistant import stream_assistant
+
+        async def events():
+            stream = stream_assistant(repo, payload.model_dump(exclude={"placement_changes"}))
+            async with aclosing(stream):
+                async for event in stream:
+                    yield json.dumps(event, ensure_ascii=False) + "\n"
+
+        return StreamingResponse(events(), media_type="application/x-ndjson", headers={"Cache-Control": "no-store"})
+
+    if DIST.is_dir():
+        app.mount("/", StaticFiles(directory=DIST, html=True), name="frontend")
+    return app

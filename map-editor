@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+editor="$root/utilities/map-editor"
+venv="$editor/.venv"
+python="$venv/bin/python"
+
+if [[ ! -x "$python" ]]; then
+    python3 -m venv "$venv"
+fi
+if [[ ! -f "$venv/.map-editor-ready" || "$editor/pyproject.toml" -nt "$venv/.map-editor-ready" ]]; then
+    env -u OPENAI_API_KEY "$python" -m pip install --disable-pip-version-check -e "$editor"
+    touch "$venv/.map-editor-ready"
+fi
+
+command=serve
+option_value=false
+for arg in "$@"; do
+    if [[ "$option_value" == true ]]; then
+        option_value=false
+        continue
+    fi
+    case "$arg" in
+        --root|--port) option_value=true ;;
+        --root=*|--port=*) ;;
+        *) command="$arg"; break ;;
+    esac
+done
+
+case "$command" in
+    serve|render)
+        frontend="$editor/frontend"
+        stamp="$frontend/dist/index.html"
+        if [[ ! -f "$frontend/node_modules/.package-lock.json" ||
+              "$frontend/package.json" -nt "$frontend/node_modules/.package-lock.json" ||
+              "$frontend/package-lock.json" -nt "$frontend/node_modules/.package-lock.json" ]]; then
+            env -u OPENAI_API_KEY npm --prefix "$frontend" ci
+        fi
+        if [[ ! -f "$stamp" ]] ||
+            [[ -n "$(find "$frontend/src" "$frontend/index.html" "$frontend/package-lock.json" \
+                "$frontend/package.json" "$frontend/tsconfig.json" "$frontend/vite.config.ts" \
+                -type f -newer "$stamp" -print -quit)" ]]; then
+            env -u OPENAI_API_KEY npm --prefix "$frontend" run build
+        fi
+        ;;
+esac
+
+exec "$python" -m server.cli "$@"

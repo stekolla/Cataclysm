@@ -5,7 +5,8 @@
     "build-scripts/**/*.md",
     ".agents/**/*.md",
     "docs/**/*.md",
-    ".github/**/*.md"
+    ".github/**/*.md",
+    "utilities/map-editor/README.md"
   ],
   "lineWidth": 100,
   "markdown": {

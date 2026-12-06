@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cataclysm: Fault Lines Map Editor</title>
+  </head>
+  <body>
+    <header id="top">
+      <h1>Cataclysm: Fault Lines Map Editor</h1>
+      <div class="controls">
+        <details class="tool-menu">
+          <summary>File</summary>
+          <div class="menu-panel menu-actions">
+            <button id="open">Open</button><button id="new">New</button>
+            <button id="validate">Validate</button>
+            <button id="reload" title="Discard changes and reload the visible maps">Reload</button>
+            <button id="refresh" title="Refresh the repository index">Refresh index</button>
+          </div>
+        </details>
+        <button id="save" class="primary">Save</button>
+        <button id="undo">Undo</button><button id="redo">Redo</button>
+        <details class="tool-menu">
+          <summary>View</summary>
+          <div class="menu-panel view-menu">
+            <label>Tileset <select id="tileset"></select></label>
+            <div class="controls" role="group" aria-label="Panels">
+              <button id="toggle-browser" aria-controls="left-pane" aria-expanded="true">Browser &amp; palette</button>
+              <button id="toggle-inspector" aria-controls="right-pane" aria-expanded="true">Inspector &amp; AI</button>
+            </div>
+            <fieldset>
+              <legend>Visible layers</legend>
+              <label><input type="checkbox" id="show-terrain" checked>Terrain</label>
+              <label><input type="checkbox" id="show-furniture" checked>Furniture</label>
+              <label><input type="checkbox" id="show-placements" checked>Placements</label>
+              <label><input type="checkbox" id="show-grid" checked>Grid</label>
+              <label title="Show per-cell warnings; the warning list and inspector always show them">
+                <input type="checkbox" id="show-annotations">Annotations
+              </label>
+            </fieldset>
+          </div>
+        </details>
+        <button id="help" aria-haspopup="dialog">Help</button>
+      </div>
+    </header>
+    <main>
+      <aside class="left" id="left-pane" aria-label="Map and asset browser">
+        <details id="browser-panel" open>
+          <summary>Map browser</summary>
+          <label><span class="sr-only">Find maps</span><input id="map-query" type="search" placeholder="Map ID or source file"></label>
+          <div id="maps" class="results"></div>
+          <div class="controls file-nav"><span>In file</span>
+            <button id="previous" aria-label="Previous in file">Previous</button>
+            <button id="next" aria-label="Next in file">Next</button>
+          </div>
+        </details>
+        <details id="location-panel">
+          <summary>Locations &amp; segments</summary>
+          <label>Find locations <input id="location-query" type="search" placeholder="Overmap special ID"></label>
+          <div id="locations" class="results"></div>
+          <div class="controls">
+            <label>Floor <select id="floor"></select></label>
+            <label>Ghost floor <select id="ghost"><option value="">None</option></select></label>
+          </div>
+          <div id="segments" class="results"></div>
+          <form id="assemble">
+            <strong>Assemble manually</strong>
+            <label>Map from search <select id="assemble-key" required></select></label>
+            <div class="pair"><label>Cell X <input name="x" type="number" value="24" required></label>
+              <label>Cell Y <input name="y" type="number" value="0" required></label></div>
+            <button>Add segment</button>
+          </form>
+        </details>
+        <details open>
+          <summary>Tile palette</summary>
+          <div class="controls palette-controls">
+            <label><span class="sr-only">Edit layer</span><select id="layer"><option value="terrain">Terrain</option><option value="furniture">Furniture</option></select></label>
+            <button id="favorite" aria-pressed="false" title="Favorite the selected tile">Favorite</button>
+          </div>
+          <label><span class="sr-only">Find tiles</span><input id="tile-query" type="search" placeholder="ID, name, description or flag"></label>
+          <div id="tiles" class="results palette"></div>
+          <div id="tile-detail"></div>
+        </details>
+      </aside>
+      <section class="workspace" aria-label="Map workspace">
+        <div class="toolbar">
+          <label>Tool <select id="tool">
+            <option value="inspect">Inspect</option><option value="pencil">Pencil</option>
+            <option value="rectangle">Rectangle</option><option value="outline">Rectangle outline</option>
+            <option value="line">Line</option><option value="fill">Flood fill</option>
+            <option value="erase">Eraser</option><option value="eyedropper">Eyedropper</option>
+            <option value="select">Selection</option><option value="pan">Pan</option>
+          </select></label>
+          <div class="controls tool-group" role="group" aria-label="Zoom">
+            <button id="fit">Fit</button><button id="zoom-out" aria-label="Zoom out">−</button>
+            <button id="zoom-in" aria-label="Zoom in">+</button>
+          </div>
+          <div class="controls tool-group" role="group" aria-label="Selection and replace">
+            <button id="copy">Copy</button><button id="paste" title="Paste here">Paste</button>
+            <button id="replace">Replace…</button>
+          </div>
+          <details class="tool-menu">
+            <summary>Updates</summary>
+            <div class="menu-panel update-menu">
+              <label>Update preview <select id="update"><option value="">None</option></select></label>
+              <button id="overlay" aria-describedby="overlay-hint"
+                title="Updates target the overmap tile containing the inspected cell.">Preview update</button>
+              <span id="overlay-hint" hidden>Updates target the overmap tile containing the inspected cell.</span>
+            </div>
+          </details>
+          <button id="clear-overlay" hidden>Close preview</button>
+          <label id="erase-label">Terrain eraser <input id="erase-terrain" value="t_floor" size="10"></label>
+          <span id="brush"></span>
+        </div>
+        <div id="viewport"><canvas id="canvas" tabindex="0" aria-describedby="pan-hint"
+          aria-label="Map canvas; arrow keys move focus, Enter uses selected tool"></canvas>
+          <div id="empty">Choose a map or location to begin.</div>
+        </div>
+        <div id="map-title"></div>
+      </section>
+      <aside class="right" id="right-pane" aria-label="Inspector and assistant">
+        <details open>
+          <summary>Inspector</summary>
+          <div id="inspector"></div>
+          <form id="cell-edit" hidden>
+            <label>Terrain ID <input name="terrain" placeholder="No change if unresolved"></label>
+            <label>Furniture ID <input name="furniture" placeholder="Empty clears furniture"></label>
+            <button>Stage cell</button>
+          </form>
+          <details id="placement-panel"><summary>Edit placements</summary>
+            <form id="placement">
+              <label>Existing placement <select id="placement-index"><option value="">New placement</option></select></label>
+              <label>Kind <select id="placement-kind"></select></label>
+              <div class="pair"><label>Canvas X <input id="placement-x" type="number" required></label>
+                <label>Canvas Y <input id="placement-y" type="number" required></label></div>
+              <label>Properties (JSON) <textarea id="placement-data" rows="5">{}</textarea></label>
+              <div class="controls"><button id="placement-save">Stage placement</button>
+                <button id="placement-delete" type="button">Delete placement</button></div>
+            </form>
+          </details>
+        </details>
+        <details id="assistant-panel">
+          <summary>AI assistant</summary>
+          <p id="ai-status"></p>
+          <div id="chat" class="results chat" role="log" aria-live="polite"></div>
+          <form id="assistant-form">
+            <label>Scope <select id="scope"><option value="read">Read only</option>
+              <option value="selection">Selection</option><option value="map">Entire map</option></select></label>
+            <label><input type="checkbox" id="image"> Include map image</label>
+            <label>Message <textarea id="prompt" rows="3" placeholder="Ask about this map or propose an edit"></textarea></label>
+            <div class="controls"><button id="send" class="primary">Send</button><button id="cancel-ai" type="button">Cancel</button></div>
+          </form>
+          <div id="proposal" hidden>
+            <p id="proposal-label"></p>
+            <label><input id="show-proposal" type="checkbox" checked> Show proposal</label>
+            <label><input id="highlight" type="checkbox" checked> Highlight edits</label>
+            <div class="controls"><button id="accept" class="primary">Accept</button><button id="reject">Reject</button></div>
+          </div>
+          <small id="usage"></small>
+        </details>
+      </aside>
+    </main>
+    <footer>
+      <div id="status" role="status"></div>
+      <details id="warning-panel"><summary id="warning-title">No warnings</summary><ul id="warnings"></ul></details>
+      <span id="notice" role="status"></span>
+      <small id="pan-hint">Option (Alt) + drag to pan</small>
+    </footer>
+    <dialog id="new-dialog">
+      <form id="new-form">
+        <h2>New static map</h2>
+        <label>Map ID <input name="id" required></label>
+        <label>Source file <input name="file" placeholder="data/json/mapgen/example.json" required></label>
+        <label>Kind <select name="kind"><option value="overmap">Overmap</option><option value="nested">Nested</option>
+          <option value="update">Update</option></select></label>
+        <div class="pair"><label>Width <input name="width" type="number" min="1" value="24" required></label>
+          <label>Height <input name="height" type="number" min="1" value="24" required></label></div>
+        <label>Default terrain <input name="terrain" value="t_floor" required></label>
+        <label>Shared palette ID (optional) <input name="palette"></label>
+        <p id="new-error" role="alert"></p>
+        <div class="controls"><button class="primary">Create source map</button><button type="button" data-close="new-dialog">Cancel</button></div>
+      </form>
+    </dialog>
+    <dialog id="replace-dialog">
+      <form id="replace-form">
+        <h2>Replace matching tiles</h2>
+        <p id="replace-context"></p>
+        <label>Find tile ID <input name="from" placeholder="Empty matches empty furniture"></label>
+        <label>Replace with ID <input name="to" placeholder="Empty clears furniture"></label>
+        <div class="controls"><button class="primary">Stage replacement</button>
+          <button type="button" data-close="replace-dialog">Cancel</button></div>
+      </form>
+    </dialog>
+    <dialog id="help-dialog" aria-labelledby="help-title">
+      <h2 id="help-title">Keyboard &amp; mouse shortcuts</h2>
+      <p>Use <kbd>⌘ Command</kbd> on Mac or <kbd>Ctrl</kbd> elsewhere. Editing shortcuts do not override text fields.</p>
+      <h3>Editing</h3>
+      <dl class="shortcuts">
+        <dt>Save</dt><dd><kbd>⌘/Ctrl</kbd> + <kbd>S</kbd></dd>
+        <dt>Undo</dt><dd><kbd>⌘/Ctrl</kbd> + <kbd>Z</kbd></dd>
+        <dt>Redo</dt><dd><kbd>⌘/Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> or <span class="key-chord"><kbd>⌘/Ctrl</kbd> + <kbd>Y</kbd></span></dd>
+        <dt>Copy selection</dt><dd><kbd>⌘/Ctrl</kbd> + <kbd>C</kbd> on the canvas</dd>
+        <dt>Paste at the focused cell</dt><dd><kbd>⌘/Ctrl</kbd> + <kbd>V</kbd> on the canvas</dd>
+        <dt>Cancel a gesture or AI request, or clear selection</dt><dd><kbd>Esc</kbd></dd>
+      </dl>
+      <h3>Map canvas</h3>
+      <p>Click or tab to the map to use these keys.</p>
+      <dl class="shortcuts">
+        <dt>Move cell focus</dt><dd><kbd>Arrow keys</kbd></dd>
+        <dt>Extend selection</dt><dd><kbd>Shift</kbd> + <kbd>Arrow keys</kbd></dd>
+        <dt>Use the current tool</dt><dd><kbd>Enter</kbd> or <kbd>Space</kbd></dd>
+        <dt>Pan without switching tools</dt><dd>Hold <kbd>Option (Alt)</kbd> and drag or press an arrow key. Right-drag and middle-drag also work.</dd>
+        <dt>Zoom at the pointer</dt><dd>Scroll over the canvas</dd>
+      </dl>
+      <form method="dialog"><button autofocus>Close</button></form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

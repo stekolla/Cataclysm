@@ -1,0 +1,203 @@
+"""Command line interface for the standalone Cataclysm: Fault Lines map editor."""
+
+import argparse
+import base64
+import json
+import os
+import socket
+import subprocess
+import sys
+import threading
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+DEFAULT_ROOT = Path(__file__).resolve().parents[3]
+FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
+HOST = "127.0.0.1"
+RENDER_SCRIPT = """
+const { chromium } = require('@playwright/test');
+const [url, key, tileset] = process.argv.slice(1);
+(async () => {
+    const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined });
+    try {
+        const page = await browser.newPage();
+        await page.goto(url);
+        await page.waitForFunction(() => typeof window.renderMapPNG === 'function');
+        const data = await page.evaluate(([key, tileset]) =>
+            window.renderMapPNG(key, tileset || undefined), [key, tileset]);
+        process.stdout.write(data);
+    } finally {
+        await browser.close();
+    }
+})().catch(error => {
+    console.error(error.message);
+    process.exitCode = 1;
+});
+"""
+
+
+def _parser():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="repository root")
+    parser.add_argument("--port", type=int, default=8765, help="browser server port")
+    commands = parser.add_subparsers(dest="command")
+
+    def command(name, help, map_id=False):
+        sub = commands.add_parser(name, help=help)
+        sub.add_argument("--root", type=Path, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        if map_id:
+            sub.add_argument("--id", required=True, help="map key or unique mapgen ID")
+        return sub
+
+    serve = command("serve", "start the browser editor on loopback (default)")
+    serve.add_argument("--port", type=int, default=argparse.SUPPRESS)
+    maps = command("list", "list indexed mapgen definitions")
+    maps.add_argument("--search", default="")
+    maps.add_argument("--limit", type=int, default=100)
+    command("inspect", "inspect a normalized map document", map_id=True)
+    render = command("render", "render an existing map with the browser renderer", map_id=True)
+    render.add_argument("--output", type=Path, required=True)
+    render.add_argument("--tileset")
+    command("validate", "validate an existing map document", map_id=True)
+    tiles = command("search-tiles", "search terrain and furniture")
+    tiles.add_argument("--query", required=True)
+    tiles.add_argument("--layer", choices=["terrain", "furniture"], default="")
+    tiles.add_argument("--limit", type=int, default=100)
+    apply = command("apply", "validate structured map changes (dry run unless --write)", map_id=True)
+    apply.add_argument("--operations", type=Path, required=True)
+    apply.add_argument("--write", action="store_true", help="persist the validated changes")
+    return parser
+
+
+@contextmanager
+def _render_server(root):
+    import uvicorn
+
+    from .app import create_app
+
+    app = create_app(root)
+    config = uvicorn.Config(app, host=HOST, port=0, log_level="warning")
+    server = uvicorn.Server(config)
+    with socket.socket() as sock:
+        sock.bind((HOST, 0))
+        port = sock.getsockname()[1]
+        worker = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+        worker.start()
+        try:
+            deadline = time.monotonic() + 15
+            while not server.started:
+                if not worker.is_alive() or time.monotonic() >= deadline:
+                    raise RuntimeError("Could not start the local renderer server.")
+                time.sleep(0.02)
+            yield f"http://{HOST}:{port}/"
+        finally:
+            server.should_exit = True
+            worker.join(timeout=5)
+
+
+def _render(root, key, tileset, output):
+    if not (FRONTEND / "dist/index.html").is_file():
+        raise ValueError("Frontend is not built; start ./map-editor first to prepare it.")
+    try:
+        browser_env = dict(os.environ)
+        browser_env.pop("OPENAI_API_KEY", None)
+        with _render_server(root) as url:
+            result = subprocess.run(
+                ["node", "-e", RENDER_SCRIPT, "--", url, key, tileset or ""],
+                cwd=FRONTEND,
+                env=browser_env,
+                capture_output=True,
+                check=True,
+                text=True,
+                timeout=90,
+            )
+    except FileNotFoundError as exc:
+        raise RuntimeError("CLI rendering requires Node.js and Playwright Chromium.") from exc
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError(
+            f"Browser rendering failed: {exc.stderr.strip()}\n"
+            "If Chromium is missing, set CHROME_BIN to an installed executable or run "
+            "`npx playwright install chromium` in utilities/map-editor/frontend."
+        ) from exc
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError("Browser rendering timed out.") from exc
+    prefix = "data:image/png;base64,"
+    if not result.stdout.startswith(prefix):
+        raise RuntimeError("The browser renderer did not return PNG data.")
+    png = base64.b64decode(result.stdout[len(prefix) :], validate=True)
+    if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise RuntimeError("The browser renderer returned invalid PNG data.")
+    output.write_bytes(png)
+    return {"output": str(output)}
+
+
+def _apply(repo, key, doc, path, write):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, list):
+        data = {"changes": data}
+    if not isinstance(data, dict) or data.keys() - {"revision", "changes", "placement_changes"}:
+        raise ValueError(
+            "Operations must be a cell-change array or an object with changes and optional "
+            "revision and placement_changes."
+        )
+    revision = data.get("revision", doc["revision"])
+    changes = data.get("changes", [])
+    placements = data.get("placement_changes", [])
+    if (
+        not isinstance(revision, str)
+        or not isinstance(changes, list)
+        or not isinstance(placements, list)
+        or not all(isinstance(change, dict) for change in [*changes, *placements])
+    ):
+        raise ValueError("Expected a revision string and arrays of change objects.")
+    validated = repo.validate(key, revision, changes, placements)
+    if write:
+        updated = repo.save(key, revision, changes, placements)
+        return {"dry_run": False, "revision": updated["revision"], "warnings": validated["warnings"]}
+    return {"dry_run": True, "revision": revision, "warnings": validated["warnings"]}
+
+
+def _run(args):
+    if args.command in (None, "serve"):
+        import uvicorn
+
+        from .app import create_app
+
+        uvicorn.run(create_app(args.root), host=HOST, port=args.port)
+        return None
+
+    from .repository import Repository
+
+    repo = Repository(args.root)
+    if args.command in ("list", "search-tiles") and args.limit < 1:
+        raise ValueError("--limit must be positive.")
+    if args.command == "list":
+        return repo.maps(args.search, args.limit)
+    if args.command == "search-tiles":
+        return repo.tiles(args.query, args.layer, args.limit)
+    key = repo.resolve(args.id)
+    if args.command == "render":
+        return _render(args.root, key, args.tileset, args.output)
+    doc = repo.document(key)
+    if args.command == "inspect":
+        return doc
+    if args.command == "validate":
+        return repo.validate(key, doc["revision"], [])
+    return _apply(repo, key, doc, args.operations, args.write)
+
+
+def main(argv=None):
+    args = _parser().parse_args(argv)
+    try:
+        result = _run(args)
+    except (KeyError, ValueError, OSError, RuntimeError) as exc:
+        print(f"map-editor: {exc}", file=sys.stderr)
+        return 1
+    if result is not None:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

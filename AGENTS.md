@@ -52,3 +52,6 @@ game JSON definitions. Use `python3 scripts/data_query.py` for structured inspec
 counting, reference discovery, and inheritance tracing. Prefer targeted queries over reading entire
 large files. Avoid parsing JSON with regular expressions or writing temporary readers for operations
 the utility supports.
+
+Use the [visual map editor](utilities/map-editor/README.md) to inspect, edit, or render mapgen
+layouts without building the game. Verify engine-dependent behavior in the game.
