@@ -225,6 +225,11 @@ static void init_global_game_state(
     get_options().init();
     get_options().load();
 
+    if (!data_only) {
+        // Keep game setup and save reloads aligned with the integration fixture's initial bubble.
+        get_options().get_option("REALITY_BUBBLE_SIZE").setValue(g_reality_bubble_size);
+    }
+
     // Apply command-line option overrides for test suite execution.
     if (!option_overrides.empty()) {
         for (const name_value_pair_t& option : option_overrides) {

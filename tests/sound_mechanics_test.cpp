@@ -217,13 +217,17 @@ auto sleeper_wakes_from(const short volume) -> bool {
     });
     auto& here = get_map();
     auto& you = get_avatar();
-    you.setpos(tripoint_bub_ms(60, 60, 0));
+    const auto listener = tripoint_bub_ms(g_half_mapsize_x, g_half_mapsize_y, 0);
+    you.setpos(listener);
+    REQUIRE(you.bub_pos() == listener);
     here.build_map_cache(0);
     sounds::reset_sounds();
+    you.set_fatigue(300);
     you.add_effect(effect_sleep, 1_hours);
+    REQUIRE(you.has_effect(effect_sleep));
     sounds::sound(
         {.volume = volume,
-         .origin = tripoint_bub_ms(61, 60, 0),
+         .origin = listener + tripoint_east,
          .category = sounds::sound_t::music,
          .description = "music"});
     here.batch_flood_fill_sounds();

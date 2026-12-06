@@ -54,6 +54,9 @@ TEST_CASE(
     REQUIRE(accept != d.responses.end());
     CHECK(accept->success.apply(d).id == "TALK_MISSION_ACCEPTED");
     REQUIRE(job->in_progress());
+    if (job->get_type().goal == MGOAL_GO_TO) {
+        job->set_target(u.abs_omt_pos() + tripoint_rel_omt(3, 0, 0));
+    }
     const auto merch = itype_id("FMCNote");
     REQUIRE(u.charges_of(merch) == 1);
     REQUIRE(job->get_likely_rewards().size() == 1);
@@ -111,6 +114,7 @@ TEST_CASE(
         job->set_target(u.abs_omt_pos());
     } else if (job->get_type().goal == MGOAL_FIND_ITEM) {
         u.i_add(item::spawn(required_item));
+        u.invalidate_crafting_inventory();
     } else {
         job->step_complete(1);
     }

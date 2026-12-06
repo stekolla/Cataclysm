@@ -2,10 +2,12 @@
 #include "../src/vehicle/vehicle_part.h"
 #include "avatar.h"
 #include "calendar.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
 #include "crafting.h"
 #include "enums.h"
+#include "game.h"
 #include "item.h"
 #include "itype.h"
 #include "map_helpers.h"
@@ -1073,6 +1075,8 @@ TEST_CASE("Map powered fridge and freezer furniture controls food rot") {
 
     SECTION("unprotected map storage reports stale rot when inspected before processing") {
         prepare_map_storage_test();
+        const auto restore_new_game = restore_on_out_of_scope(g->new_game);
+        g->new_game = false;
         const auto pos = tripoint_bub_ms(60, 60, 0);
         get_map().set_temperature(pos, 100);
         add_sashimi_to_map(pos);

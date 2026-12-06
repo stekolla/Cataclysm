@@ -344,6 +344,7 @@ auto dimension_test_cleanup(std::vector<dimension_id> dimensions) -> on_out_of_s
     const auto original_dimension = g->get_current_dimension_id();
     const auto original_pos = get_avatar().abs_pos();
     const auto original_origin = player_reality_bubble_origin();
+    const auto original_swapping_dimensions = g->swapping_dimensions;
     auto saved_zones = std::ostringstream{};
     auto zones_json = JsonOut(saved_zones);
     zone_manager::get_manager().serialize(zones_json);
@@ -365,6 +366,7 @@ auto dimension_test_cleanup(std::vector<dimension_id> dimensions) -> on_out_of_s
         zones.cache_data();
         CHECK(zones.save_zones());
         clear_all_state();
+        g->swapping_dimensions = original_swapping_dimensions;
     });
 }
 
@@ -808,12 +810,22 @@ TEST_CASE(
 
 TEST_CASE("lua_activity_bindings", "[lua]") {
     clear_all_state();
-    auto& state = *DynamicDataLoader::get_instance().lua;
-    cata::init_global_state_tables(state, {});
-    sol::state& lua = state.lua;
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& lua = DynamicDataLoader::get_instance().lua->lua;
+    sol::table globals = lua.globals();
+    sol::table callbacks = globals["game"]["activity_functions"];
+    REQUIRE(callbacks.valid());
+    const auto previous_data = globals.get<sol::object>("test_data");
+    const auto previous_turn = callbacks.get<sol::object>("TEST_TURN");
+    const auto previous_finish = callbacks.get<sol::object>("TEST_CALLBACK");
+    const auto restore_callbacks = on_out_of_scope([&] {
+        callbacks["TEST_TURN"] = previous_turn;
+        callbacks["TEST_CALLBACK"] = previous_finish;
+        globals["test_data"] = previous_data;
+    });
 
     auto test_data = lua.create_table();
-    lua.globals()["test_data"] = test_data;
+    globals["test_data"] = test_data;
 
     run_lua_test_script(lua, "activity_binding_test.lua");
 
@@ -2018,6 +2030,7 @@ returned = gapi.place_player_dimension_at({ dimension_id = "", target_ms = retur
 #if !defined(_WIN32)
 TEST_CASE("failed dimension deletion preserves saved metadata", "[lua]") {
     clear_all_state();
+    const auto restore_swapping_dimensions = restore_on_out_of_scope(g->swapping_dimensions);
     initialize_dimension_test_storage();
     const auto target_dimension_id = dimension_id("lua\\test_failed_delete");
     g->place_player_overmap(tripoint_abs_omt(tripoint_zero));

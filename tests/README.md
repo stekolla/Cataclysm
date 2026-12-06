@@ -123,6 +123,8 @@ Use the [existing Lua tests](catalua_test.cpp) as examples. Create a state with
 `make_lua_state()` to run an isolated script against the real Lua runtime and registered
 bindings. Use the data or integration suite when a script needs definitions or live game
 state. Prefer loading the production module to reproducing its logic in a test.
+When a test needs the live Lua state, restore the callback entries and globals it changes
+on exit. Do not reinitialize the live tables: that removes registrations needed by later tests.
 
 ```sh
 ./test unit 'lua_require_relative' --no-build
@@ -135,6 +137,9 @@ Linux runner reads the current scripts. For new or changed C++ tests or bindings
 the Linux test executable after [estimating compilation](../build-scripts/README.md#estimate-a-rebuild).
 
 ### Test isolation
+
+The integration runner defaults `REALITY_BUBBLE_SIZE` to the fixture's initial size
+(4) so game setup and save reloads do not shift the local coordinates used by tests.
 
 When creating tests, ensure that all objects used (directly or indirectly) are fully reset before
 testing. Several tests have been rendered flaky by properties of randomly generated objects or

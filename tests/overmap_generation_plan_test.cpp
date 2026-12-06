@@ -524,6 +524,7 @@ TEST_CASE("overmap_generation_uses_explicit_world_inputs", "[overmap]") {
 
 /// A background request and a unique preview both follow their target dimension's policy.
 TEST_CASE("overmap_generation_follows_target_dimension", "[integration][overmap]") {
+    const auto restore_swapping_dimensions = restore_on_out_of_scope(g->swapping_dimensions);
     clear_all_state();
     auto* const original_world = get_active_world()->info;
     const auto start = project_to<coords::omt>(get_avatar().abs_pos());

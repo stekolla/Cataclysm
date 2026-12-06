@@ -1,6 +1,7 @@
 #include "../src/map/map.h"
 #include "avatar.h"
 #include "bodypart.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "game/creature_iteration.h"
 #include "item.h"
@@ -52,10 +53,10 @@ TEST_CASE("haywire_robots_target_living_and_undead_but_not_other_robots", "[mons
 
 TEST_CASE("haywire_robots_are_not_eligible_for_iff_override", "[monster][faction]") {
     clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
 
     auto& you = get_avatar();
-    const auto origin = tripoint_bub_ms(5, 5, 0);
-    you.setpos(origin);
+    const auto origin = you.bub_pos();
     auto& security = spawn_test_monster("mon_security_android", origin + tripoint(1, 0, 0));
     CHECK(iuse::robotcontrol_can_target(&you, security));
 

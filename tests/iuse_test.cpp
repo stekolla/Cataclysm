@@ -1086,7 +1086,10 @@ TEST_CASE("thorazine", "[iuse][thorazine]") {
                 REQUIRE_FALSE(dummy.has_effect(efftype_id("hallu")));
                 REQUIRE_FALSE(dummy.has_effect(efftype_id("visuals")));
 
-                AND_THEN("it causes some fatigue") { CHECK(dummy.get_fatigue() >= 5); }
+                AND_THEN("it temporarily increases effective fatigue") {
+                    CHECK(dummy.get_fatigue() == 0);
+                    CHECK(dummy.get_effective_fatigue() >= 5);
+                }
             }
         }
     }
@@ -1099,9 +1102,10 @@ TEST_CASE("thorazine", "[iuse][thorazine]") {
         WHEN("they take more thorazine") {
             dummy.invoke_item(&thorazine);
 
-            THEN("it only causes more fatigue") {
+            THEN("it causes at least the repeat-dose level of sedation") {
                 CHECK(thorazine.charges == charges_before - 2);
-                CHECK(dummy.get_fatigue() >= 20);
+                CHECK(dummy.get_fatigue() == 0);
+                CHECK(dummy.get_effective_fatigue() >= 20);
             }
         }
     }
@@ -1161,10 +1165,11 @@ TEST_CASE("inhaler", "[iuse][inhaler]") {
     GIVEN("avatar is not suffering from asthma") {
         REQUIRE_FALSE(dummy.has_effect(efftype_id("asthma")));
 
-        THEN("inhaler reduces fatigue") {
+        THEN("inhaler provides temporary alertness without reducing fatigue") {
             dummy.set_fatigue(10);
             dummy.invoke_item(&inhaler);
-            CHECK(dummy.get_fatigue() < 10);
+            CHECK(dummy.get_fatigue() == 10);
+            CHECK(dummy.get_effective_fatigue() == 7);
         }
     }
 }
