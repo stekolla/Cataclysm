@@ -1,0 +1,529 @@
+[
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_machine_shop_6x6",
+    "object": {
+      "mapgensize": [ 6, 6 ],
+      "rows": [
+        "rL.DP.",
+        "r.....",
+        "......",
+        "W....W",
+        "c....a",
+        "......"
+      ],
+      "furniture": {
+        "r": "f_rack",
+        "L": "f_heavy_lathe",
+        "D": "f_drill_press",
+        "P": "f_hydraulic_press",
+        "W": "f_workbench",
+        "c": "f_crate_c",
+        "a": "f_air_compressor"
+      },
+      "items": { "c": { "item": "supplies_metal", "chance": 35 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_machine_shop_8x8",
+    "object": {
+      "mapgensize": [ 8, 8 ],
+      "rows": [
+        "r.L...Pc",
+        "r.....D.",
+        "........",
+        "....WW..",
+        "........",
+        "c......a",
+        "WW.....l",
+        "........"
+      ],
+      "furniture": {
+        "r": "f_rack",
+        "L": "f_heavy_lathe",
+        "D": "f_drill_press",
+        "P": "f_hydraulic_press",
+        "W": "f_workbench",
+        "c": "f_crate_c",
+        "a": "f_air_compressor",
+        "l": "f_locker"
+      },
+      "place_items": [
+        { "item": "supplies_metal", "x": 7, "y": 0, "chance": 35 },
+        { "item": "metal_workshop", "x": 0, "y": 6, "chance": 20 }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_machine_shop_10x10",
+    "object": {
+      "mapgensize": [ 10, 10 ],
+      "rows": [
+        "r.LL..P.Pr",
+        "r......D.r",
+        "c.........",
+        "....WW....",
+        "....WW...a",
+        "..........",
+        "D........l",
+        ".........l",
+        "cWW.....rr",
+        ".........."
+      ],
+      "furniture": {
+        "r": "f_rack",
+        "L": "f_heavy_lathe",
+        "D": "f_drill_press",
+        "P": "f_hydraulic_press",
+        "W": "f_workbench",
+        "c": "f_crate_c",
+        "a": "f_air_compressor",
+        "l": "f_locker"
+      },
+      "place_items": [
+        { "item": "supplies_metal", "x": 0, "y": 2, "chance": 40 },
+        { "item": "metal_workshop", "x": 1, "y": 8, "chance": 22 }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_welding_5x5",
+    "weight": 3,
+    "object": {
+      "mapgensize": [ 5, 5 ],
+      "rows": [
+        "rX..a",
+        ".....",
+        "R...W",
+        "....W",
+        "....."
+      ],
+      "furniture": { "r": "f_rack", "X": "f_laser_cutter", "a": "f_air_compressor", "R": "f_welderrig", "W": "f_workbench" },
+      "items": { "r": { "item": "supplies_metal", "chance": 35 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_welding_5x5",
+    "weight": 2,
+    "object": {
+      "mapgensize": [ 5, 5 ],
+      "rows": [
+        "rRWW.",
+        ".....",
+        "X...a",
+        ".....",
+        "....."
+      ],
+      "furniture": { "r": "f_rack", "R": "f_gridwelder", "W": "f_workbench", "X": "f_laser_cutter", "a": "f_air_compressor" },
+      "items": { "r": { "item": "supplies_metal", "chance": 35 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_welding_8x8",
+    "object": {
+      "mapgensize": [ 8, 8 ],
+      "rows": [
+        "rX..a..r",
+        "r......l",
+        "........",
+        "..W..W..",
+        "R.W..WG.",
+        "..W..W..",
+        "c......c",
+        "........"
+      ],
+      "furniture": {
+        "r": "f_rack",
+        "X": "f_laser_cutter",
+        "a": "f_air_compressor",
+        "R": "f_welderrig",
+        "G": "f_gridwelder",
+        "W": "f_workbench",
+        "c": "f_crate_c",
+        "l": "f_locker"
+      },
+      "items": { "c": { "item": "supplies_metal", "chance": 30 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_mechanical_assembly_6x6",
+    "object": {
+      "mapgensize": [ 6, 6 ],
+      "rows": [
+        "rr..PP",
+        "c.....",
+        "...WW.",
+        "l.....",
+        "a...c.",
+        "......"
+      ],
+      "terrain": { "P": "t_machinery_light" },
+      "furniture": { "r": "f_rack", "c": "f_crate_o", "W": "f_workbench", "l": "f_locker", "a": "f_air_compressor" },
+      "place_items": [ { "item": "metal_workshop", "x": 0, "y": 1, "chance": 25 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_mechanical_assembly_8x10",
+    "object": {
+      "mapgensize": [ 8, 10 ],
+      "rows": [
+        "carr..rr",
+        "cc......",
+        ".....PP.",
+        "..W..PP.",
+        "l.W.....",
+        "l.W..W..",
+        ".....W..",
+        ".....W.r",
+        "c......r",
+        "........"
+      ],
+      "terrain": { "P": "t_machinery_light" },
+      "furniture": { "r": "f_rack", "c": "f_crate_o", "W": "f_workbench", "l": "f_locker", "a": "f_air_compressor" },
+      "place_items": [
+        { "item": "metal_workshop", "x": 0, "y": 1, "chance": 25 },
+        { "item": "supplies_metal", "x": 0, "y": 8, "chance": 30 }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_automated_production_8x10",
+    "object": {
+      "mapgensize": [ 8, 10 ],
+      "rows": [
+        "cc......",
+        ".====...",
+        "...R=...",
+        "...pP.C.",
+        "....=...",
+        "....AR..",
+        "....=...",
+        "....===r",
+        ".....WW.",
+        "........"
+      ],
+      "terrain": { "=": "t_conveyor", "P": "t_conveyor", "A": "t_conveyor", "p": "t_machinery_electronic" },
+      "furniture": {
+        "c": "f_crate_c",
+        "P": "f_hydraulic_press",
+        "A": "f_robotic_assembler",
+        "R": "f_robotic_arm",
+        "C": "f_control_station",
+        "r": "f_rack",
+        "W": "f_workbench"
+      }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_automated_production_12x12",
+    "weight": 3,
+    "object": {
+      "mapgensize": [ 12, 12 ],
+      "rows": [
+        "rrc.......cc",
+        "............",
+        "..===P====..",
+        "..=..pR..=..",
+        "..=......g..",
+        "..A.R..C.X..",
+        "..=......=..",
+        "..====A===..",
+        ".....Rp.....",
+        ".WW......rr.",
+        ".c........r.",
+        "............"
+      ],
+      "terrain": {
+        "=": "t_conveyor",
+        "P": "t_conveyor",
+        "A": "t_conveyor",
+        "X": "t_conveyor",
+        "p": "t_machinery_electronic",
+        "g": "t_grate_indoor"
+      },
+      "furniture": {
+        "c": "f_crate_c",
+        "P": "f_hydraulic_press",
+        "A": "f_robotic_assembler",
+        "X": "f_laser_cutter",
+        "R": "f_robotic_arm",
+        "C": "f_control_station",
+        "r": "f_rack",
+        "W": "f_workbench"
+      }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_automated_production_12x12",
+    "weight": 2,
+    "object": {
+      "mapgensize": [ 12, 12 ],
+      "rows": [
+        ".ccc........",
+        "............",
+        "..=P==A===r.",
+        "...p.R....r.",
+        ".C..........",
+        ".....WW.....",
+        "..........C.",
+        ".r......p...",
+        ".r===A==X=..",
+        "...R........",
+        ".........ccc",
+        "............"
+      ],
+      "terrain": { "=": "t_conveyor", "P": "t_conveyor", "A": "t_conveyor", "X": "t_conveyor", "p": "t_machinery_electronic" },
+      "furniture": {
+        "c": "f_crate_c",
+        "P": "f_hydraulic_press",
+        "A": "f_robotic_assembler",
+        "X": "f_laser_cutter",
+        "R": "f_robotic_arm",
+        "C": "f_control_station",
+        "r": "f_rack",
+        "W": "f_workbench"
+      }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_electronics_repair_4x4",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "cWSu",
+        "....",
+        "r...",
+        "...."
+      ],
+      "furniture": { "c": "f_crate_o", "W": "f_workbench", "S": "f_gridsolderingiron", "u": "f_utility_shelf", "r": "f_rack" },
+      "items": { "W": { "item": "tools_electronics", "chance": 25 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_electronics_repair_5x6",
+    "object": {
+      "mapgensize": [ 5, 6 ],
+      "rows": [
+        "cWSuu",
+        "c...u",
+        ".....",
+        "...eC",
+        "r...s",
+        "....."
+      ],
+      "terrain": { "e": "t_machinery_electronic" },
+      "furniture": {
+        "c": "f_crate_o",
+        "W": "f_workbench",
+        "S": "f_gridsolderingiron",
+        "u": "f_utility_shelf",
+        "r": "f_rack",
+        "C": "f_control_station",
+        "s": "f_chair"
+      },
+      "items": { "W": { "item": "tools_electronics", "chance": 30 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_precision_fabrication_6x6",
+    "object": {
+      "mapgensize": [ 6, 6 ],
+      "rows": [
+        "uP..Cr",
+        "u...h.",
+        "c.....",
+        "....WS",
+        "....W.",
+        "......"
+      ],
+      "furniture": {
+        "u": "f_utility_shelf",
+        "P": "f_3d_printer",
+        "C": "f_control_station",
+        "r": "f_rack",
+        "h": "f_chair",
+        "c": "f_crate_c",
+        "W": "f_workbench",
+        "S": "f_gridsolderingiron"
+      },
+      "items": { "c": { "item": "3d_printing_raw_materials", "chance": 30 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_precision_fabrication_8x8",
+    "object": {
+      "mapgensize": [ 8, 8 ],
+      "rows": [
+        "uPeC..rr",
+        "u..h...r",
+        "c.......",
+        "c....WS.",
+        ".....WW.",
+        "........",
+        "tt....u.",
+        "........"
+      ],
+      "terrain": { "e": "t_machinery_electronic" },
+      "furniture": {
+        "u": "f_utility_shelf",
+        "P": "f_3d_printer",
+        "C": "f_control_station",
+        "r": "f_rack",
+        "h": "f_chair",
+        "c": "f_crate_c",
+        "W": "f_workbench",
+        "S": "f_gridsolderingiron",
+        "t": "f_counter"
+      },
+      "place_items": [ { "item": "3d_printing_raw_materials", "x": 0, "y": 2, "chance": 35 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_equipment_testing_6x6",
+    "object": {
+      "mapgensize": [ 6, 6 ],
+      "rows": [
+        "eeqCc.",
+        "..g...",
+        "..g..W",
+        ".....W",
+        "r....u",
+        "......"
+      ],
+      "terrain": { "e": "t_machinery_electronic", "g": "t_grate_indoor" },
+      "furniture": {
+        "q": "f_electrical_conduit",
+        "C": "f_control_station",
+        "c": "f_chair",
+        "W": "f_workbench",
+        "r": "f_rack",
+        "u": "f_utility_shelf"
+      }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_equipment_testing_8x10",
+    "object": {
+      "mapgensize": [ 8, 10 ],
+      "rows": [
+        "eeqqCC..",
+        ".gg.ch..",
+        ".gg.....",
+        "........",
+        "...gg..r",
+        "..Mgg..r",
+        "..Mgg...",
+        ".....WW.",
+        "c.....u.",
+        "........"
+      ],
+      "terrain": { "e": "t_machinery_electronic", "g": "t_grate_indoor", "M": "t_machinery_heavy" },
+      "furniture": {
+        "q": "f_electrical_conduit",
+        "C": "f_control_station",
+        "c": "f_crate_c",
+        "h": "f_chair",
+        "W": "f_workbench",
+        "r": "f_rack",
+        "u": "f_utility_shelf"
+      }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_vehicle_servicing_8x10",
+    "object": {
+      "mapgensize": [ 8, 10 ],
+      "rows": [
+        "ra....Pr",
+        "r......l",
+        "........",
+        "W..gg...",
+        "W..gg...",
+        "...gg...",
+        "c..gg...",
+        "...gg...",
+        "........",
+        "........"
+      ],
+      "terrain": { "g": "t_grate_indoor" },
+      "furniture": {
+        "r": "f_rack",
+        "a": "f_air_compressor",
+        "P": "f_hydraulic_press",
+        "l": "f_locker",
+        "W": "f_workbench",
+        "c": "f_crate_c"
+      },
+      "items": { "c": { "item": "tools_mechanic", "chance": 25 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "workspace_vehicle_servicing_10x12",
+    "object": {
+      "mapgensize": [ 10, 12 ],
+      "rows": [
+        "rPa....LWr",
+        "r........r",
+        "..........",
+        "WW.g..g.R.",
+        "...g..g...",
+        "...g..g..l",
+        "c..g..g..l",
+        "...g..g...",
+        "...g..g...",
+        "rr......WW",
+        "..........",
+        ".........."
+      ],
+      "terrain": { "g": "t_grate_indoor" },
+      "furniture": {
+        "r": "f_rack",
+        "P": "f_hydraulic_press",
+        "a": "f_air_compressor",
+        "L": "f_heavy_lathe",
+        "W": "f_workbench",
+        "R": "f_welderrig",
+        "l": "f_locker",
+        "c": "f_crate_c"
+      },
+      "items": { "c": { "item": "tools_mechanic", "chance": 35 } }
+    }
+  }
+]

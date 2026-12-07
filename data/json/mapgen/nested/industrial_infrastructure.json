@@ -1,0 +1,531 @@
+[
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_generator_6x6",
+    "object": {
+      "mapgensize": [ 6, 6 ],
+      "rows": [
+        "GGqqqS",
+        "......",
+        ".gg...",
+        "......",
+        "r....C",
+        "......"
+      ],
+      "terrain": { "G": "t_generator_broken", "S": "t_switchgear_s", "g": "t_grate_indoor" },
+      "furniture": { "q": "f_electrical_conduit", "r": "f_utility_shelf", "C": "f_control_station" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_generator_10x10",
+    "object": {
+      "mapgensize": [ 10, 10 ],
+      "rows": [
+        "GGq..qGG..",
+        "..qqqqqqS.",
+        "..........",
+        ".gg...gg..",
+        "..........",
+        "..qqqqS...",
+        ".Gq..qG..C",
+        ".G....G..c",
+        "r........r",
+        ".........."
+      ],
+      "terrain": { "G": "t_generator_broken", "S": "t_switchgear_s", "g": "t_grate_indoor" },
+      "furniture": { "q": "f_electrical_conduit", "r": "f_utility_shelf", "C": "f_control_station", "c": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_generator_12x12",
+    "object": {
+      "mapgensize": [ 12, 12 ],
+      "rows": [
+        ".pTTGGqqSS..",
+        ".p....qq....",
+        "....gg......",
+        "............",
+        ".pTTGGqqSS..",
+        ".p....qq....",
+        "....gg......",
+        "............",
+        ".rr......CC.",
+        ".WW......hh.",
+        "............",
+        "............"
+      ],
+      "terrain": { "p": "t_sewage_pipe", "G": "t_generator_broken", "S": "t_switchgear_l", "g": "t_grate_indoor" },
+      "furniture": {
+        "T": "f_steam_turbine",
+        "q": "f_electrical_conduit",
+        "r": "f_utility_shelf",
+        "W": "f_workbench",
+        "C": "f_control_station",
+        "h": "f_chair"
+      }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_pump_assembly_4x6",
+    "object": {
+      "mapgensize": [ 4, 6 ],
+      "rows": [
+        "pppp",
+        "P..P",
+        "g..g",
+        "....",
+        "r..C",
+        "...."
+      ],
+      "terrain": { "p": "t_sewage_pipe", "P": "t_sewage_pump", "g": "t_grate_indoor" },
+      "furniture": { "r": "f_utility_shelf", "C": "f_control_station" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_pump_assembly_8x8",
+    "weight": 3,
+    "object": {
+      "mapgensize": [ 8, 8 ],
+      "rows": [
+        "pppppppp",
+        ".PP..PP.",
+        ".gg..gg.",
+        "........",
+        "r......C",
+        "r......h",
+        "........",
+        "........"
+      ],
+      "terrain": { "p": "t_sewage_pipe", "P": "t_sewage_pump", "g": "t_grate_indoor" },
+      "furniture": { "r": "f_utility_shelf", "C": "f_control_station", "h": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_pump_assembly_8x8",
+    "weight": 2,
+    "object": {
+      "mapgensize": [ 8, 8 ],
+      "rows": [
+        "ppp.....",
+        "p.Pg...r",
+        "ppPg...r",
+        "p.......",
+        "p.......",
+        "ppPg...C",
+        "p.Pg...h",
+        "........"
+      ],
+      "terrain": { "p": "t_sewage_pipe", "P": "t_sewage_pump", "g": "t_grate_indoor" },
+      "furniture": { "r": "f_utility_shelf", "C": "f_control_station", "h": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_pump_assembly_10x12",
+    "object": {
+      "mapgensize": [ 10, 12 ],
+      "rows": [
+        "pppppppppp",
+        ".P..PP..P.",
+        ".g..gg..g.",
+        "..........",
+        "CC......rr",
+        "hh......rr",
+        "..........",
+        ".g......g.",
+        ".PP....PP.",
+        ".pppppppp.",
+        "..........",
+        ".........."
+      ],
+      "terrain": { "p": "t_sewage_pipe", "P": "t_sewage_pump", "g": "t_grate_indoor" },
+      "furniture": { "r": "f_utility_shelf", "C": "f_control_station", "h": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_electrical_distribution_4x4",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "DhB.",
+        "..IC",
+        "..s.",
+        "...."
+      ],
+      "terrain": {
+        "D": "t_lgtn_arrest",
+        "h": "t_station_disc",
+        "B": "t_oil_circ_brkr_l",
+        "I": "t_current_trans",
+        "C": "t_potential_trans",
+        "s": "t_switchgear_s"
+      }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_electrical_distribution_6x8",
+    "object": {
+      "mapgensize": [ 6, 8 ],
+      "rows": [
+        ".D..D.",
+        ".h..h.",
+        ".B..B.",
+        ".IC.CI",
+        "..s.s.",
+        "......",
+        "S....S",
+        "......"
+      ],
+      "terrain": {
+        "D": "t_lgtn_arrest",
+        "h": "t_station_disc",
+        "B": "t_oil_circ_brkr_l",
+        "I": "t_current_trans",
+        "C": "t_potential_trans",
+        "s": "t_switchgear_s",
+        "S": "t_switchgear_l"
+      }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_electrical_distribution_10x10",
+    "object": {
+      "mapgensize": [ 10, 10 ],
+      "rows": [
+        ".D...D...D",
+        ".h...h...h",
+        ".B...B...B",
+        ".IC..CI.CI",
+        "..s..s..s.",
+        "..........",
+        ".T......T.",
+        ".....hB...",
+        ".S...T..S.",
+        ".........."
+      ],
+      "terrain": {
+        "D": "t_lgtn_arrest",
+        "h": "t_station_disc",
+        "B": "t_oil_circ_brkr_l",
+        "I": "t_current_trans",
+        "C": "t_potential_trans",
+        "s": "t_switchgear_s",
+        "S": "t_switchgear_l",
+        "T": "t_support_l"
+      }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_battery_bank_4x4",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "bqbc",
+        "....",
+        "k...",
+        "...."
+      ],
+      "furniture": { "b": "f_battery_large", "q": "f_electrical_conduit", "c": "f_charger", "k": "f_capacitor" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_battery_bank_6x8",
+    "object": {
+      "mapgensize": [ 6, 8 ],
+      "rows": [
+        "bqSqqc",
+        "b....k",
+        "......",
+        "......",
+        "b....k",
+        "bqHqqc",
+        "......",
+        "......"
+      ],
+      "terrain": { "S": "t_switchgear_s" },
+      "furniture": { "b": "f_battery_large", "q": "f_electrical_conduit", "H": "f_battery_huge", "c": "f_charger", "k": "f_capacitor" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_cooling_6x6",
+    "object": {
+      "mapgensize": [ 6, 6 ],
+      "rows": [
+        "TpPpt.",
+        "g....A",
+        "g....A",
+        "......",
+        "r....C",
+        "......"
+      ],
+      "terrain": { "p": "t_sewage_pipe", "P": "t_sewage_pump", "g": "t_grate_indoor", "t": "t_bulk_tank" },
+      "furniture": { "T": "f_standing_tank", "A": "f_air_conditioner", "r": "f_utility_shelf", "C": "f_control_station" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_cooling_8x10",
+    "object": {
+      "mapgensize": [ 8, 10 ],
+      "rows": [
+        "tttPptt.",
+        "ttt..tt.",
+        "...gg...",
+        "........",
+        "ApP..PpA",
+        "A.g..g.A",
+        "........",
+        "r....CC.",
+        ".....hh.",
+        "........"
+      ],
+      "terrain": { "t": "t_bulk_tank", "P": "t_sewage_pump", "p": "t_sewage_pipe", "g": "t_grate_indoor" },
+      "furniture": { "A": "f_air_conditioner", "r": "f_utility_shelf", "C": "f_control_station", "h": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_ventilation_4x6",
+    "object": {
+      "mapgensize": [ 4, 6 ],
+      "rows": [
+        "VFA.",
+        "....",
+        "g...",
+        "g..v",
+        "r...",
+        "...."
+      ],
+      "terrain": { "g": "t_grate_indoor" },
+      "furniture": {
+        "V": "f_vent_pipe",
+        "F": "f_air_filter",
+        "A": "f_air_conditioner",
+        "v": "f_roof_turbine_vent",
+        "r": "f_utility_shelf"
+      }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_ventilation_6x8",
+    "object": {
+      "mapgensize": [ 6, 8 ],
+      "rows": [
+        "VFAAFV",
+        "gg..gg",
+        "......",
+        "......",
+        "VFA..v",
+        "gg...v",
+        "r.....",
+        "......"
+      ],
+      "terrain": { "g": "t_grate_indoor" },
+      "furniture": {
+        "V": "f_vent_pipe",
+        "F": "f_air_filter",
+        "A": "f_air_conditioner",
+        "v": "f_roof_turbine_vent",
+        "r": "f_utility_shelf"
+      }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_fluid_processing_6x8",
+    "object": {
+      "mapgensize": [ 6, 8 ],
+      "rows": [
+        "ttp..r",
+        "ttP...",
+        "..p...",
+        "..pM..",
+        "..p.g.",
+        "..Ptg.",
+        ".....C",
+        "......"
+      ],
+      "terrain": { "t": "t_bulk_tank", "p": "t_sewage_pipe", "P": "t_sewage_pump", "g": "t_grate_indoor" },
+      "furniture": { "r": "f_utility_shelf", "M": "f_chemical_mixer", "C": "f_control_station" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_fluid_processing_10x10",
+    "object": {
+      "mapgensize": [ 10, 10 ],
+      "rows": [
+        ".ttt..ttt.",
+        ".ttPppPtt.",
+        ".....p....",
+        "....MpM...",
+        "....gPg...",
+        ".....p....",
+        "...tttt...",
+        "...tttt.C.",
+        "rr......h.",
+        ".........."
+      ],
+      "terrain": { "t": "t_bulk_tank", "p": "t_sewage_pipe", "P": "t_sewage_pump", "g": "t_grate_indoor" },
+      "furniture": { "r": "f_utility_shelf", "M": "f_chemical_mixer", "C": "f_control_station", "h": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_material_transfer_6x8",
+    "object": {
+      "mapgensize": [ 6, 8 ],
+      "rows": [
+        "rr...c",
+        "..X...",
+        "..=...",
+        "..=s..",
+        "..=...",
+        "..==r.",
+        "c....c",
+        "......"
+      ],
+      "terrain": { "X": "t_recycler", "=": "t_conveyor" },
+      "furniture": { "c": "f_crate_c", "s": "f_shredder", "r": "f_rack" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_material_transfer_8x12",
+    "object": {
+      "mapgensize": [ 8, 12 ],
+      "rows": [
+        "cc...rr.",
+        "c.===r..",
+        "..=.....",
+        "..=s..C.",
+        "..=.....",
+        "..=====X",
+        "....g...",
+        "....g...",
+        "c......r",
+        "c......r",
+        "........",
+        "........"
+      ],
+      "terrain": { "=": "t_conveyor", "X": "t_recycler", "g": "t_grate_indoor" },
+      "furniture": { "c": "f_crate_c", "s": "f_shredder", "r": "f_warehouse_shelf", "C": "f_control_station" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_industrial_storage_6x8",
+    "object": {
+      "mapgensize": [ 6, 8 ],
+      "rows": [
+        "ww..cc",
+        "......",
+        "w....w",
+        "w....w",
+        "w....w",
+        "......",
+        "c....c",
+        "......"
+      ],
+      "furniture": { "w": "f_warehouse_shelf", "c": "f_crate_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_industrial_storage_10x12",
+    "object": {
+      "mapgensize": [ 10, 12 ],
+      "rows": [
+        "ww......ww",
+        "w........w",
+        "w.ww..ww.w",
+        "w.ww..ww.w",
+        "w.ww..ww.w",
+        "..........",
+        "..........",
+        "ccy....ycc",
+        "ccy....ycc",
+        "c.y....y.c",
+        "..........",
+        ".........."
+      ],
+      "terrain": { "y": "t_thconc_y" },
+      "furniture": { "w": "f_warehouse_shelf", "c": "f_crate_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_control_station_3x4",
+    "object": {
+      "mapgensize": [ 3, 4 ],
+      "rows": [
+        "CCq",
+        ".h.",
+        "..d",
+        "..."
+      ],
+      "furniture": { "C": "f_control_station", "q": "f_electrical_conduit", "h": "f_chair", "d": "f_desk" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "infrastructure_control_station_5x6",
+    "object": {
+      "mapgensize": [ 5, 6 ],
+      "rows": [
+        "qCCqe",
+        ".hh..",
+        ".....",
+        "dd..W",
+        "h...f",
+        "....."
+      ],
+      "terrain": { "e": "t_machinery_electronic" },
+      "furniture": {
+        "q": "f_electrical_conduit",
+        "C": "f_control_station",
+        "h": "f_chair",
+        "d": "f_desk",
+        "W": "f_workbench",
+        "f": "f_filing_cabinet"
+      },
+      "items": { "f": { "item": "office_paper", "chance": 25 } }
+    }
+  }
+]

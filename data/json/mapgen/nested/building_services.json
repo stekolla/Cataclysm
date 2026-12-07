@@ -1,0 +1,579 @@
+[
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_bathroom_3x3",
+    "weight": 3,
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "T.S",
+        "u..",
+        "..."
+      ],
+      "furniture": { "S": "f_sink", "u": "f_trashcan" },
+      "toilets": { "T": {  } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_bathroom_3x3",
+    "weight": 2,
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "T.c",
+        "..S",
+        "..."
+      ],
+      "furniture": { "S": "f_sink", "c": "f_cupboard" },
+      "toilets": { "T": {  } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_bathroom_3x4",
+    "object": {
+      "mapgensize": [ 3, 4 ],
+      "rows": [
+        "T.c",
+        "...",
+        "..S",
+        "..."
+      ],
+      "furniture": { "S": "f_sink", "c": "f_cupboard" },
+      "toilets": { "T": {  } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_communal_bathroom_4x6",
+    "object": {
+      "mapgensize": [ 4, 6 ],
+      "rows": [
+        "###.",
+        "#T+.",
+        "###.",
+        "#T+.",
+        "###.",
+        "#S.."
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c" },
+      "furniture": { "S": "f_sink" },
+      "toilets": { "T": {  } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_communal_bathroom_6x8",
+    "object": {
+      "mapgensize": [ 6, 8 ],
+      "rows": [
+        "######",
+        "#T##T#",
+        "#+##+#",
+        "#....#",
+        "#...##",
+        "#SS..#",
+        "#u...#",
+        "####+#"
+      ],
+      "terrain": {
+        "#": "t_wall",
+        "+": "t_door_c",
+        ".": "t_linoleum_white",
+        "T": "t_linoleum_white",
+        "S": "t_linoleum_white",
+        "u": "t_linoleum_white"
+      },
+      "furniture": { "S": "f_sink", "u": "f_trashcan" },
+      "toilets": { "T": {  } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_locker_room_4x4",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "LLL.",
+        "....",
+        "b...",
+        "b..."
+      ],
+      "furniture": { "L": "f_locker", "b": "f_bench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_locker_room_4x8",
+    "object": {
+      "mapgensize": [ 4, 8 ],
+      "rows": [
+        "LLL.",
+        "....",
+        "b..L",
+        "b..L",
+        "...L",
+        "L..L",
+        "L...",
+        "...."
+      ],
+      "furniture": { "L": "f_locker", "b": "f_bench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_locker_room_8x8",
+    "object": {
+      "mapgensize": [ 8, 8 ],
+      "rows": [
+        "LLL..LLL",
+        "........",
+        "L.bb.bbL",
+        "L......L",
+        "L......L",
+        "L.bb.bbL",
+        "........",
+        "u......u"
+      ],
+      "furniture": { "L": "f_locker", "b": "f_bench", "u": "f_trashcan" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_shower_room_4x4",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "H#H#",
+        "g.g.",
+        "....",
+        "b..L"
+      ],
+      "terrain": { "#": "t_wall", "g": "t_grate_indoor" },
+      "furniture": { "H": "f_shower", "b": "f_bench", "L": "f_locker" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_shower_room_6x8",
+    "object": {
+      "mapgensize": [ 6, 8 ],
+      "rows": [
+        "######",
+        "#H#HH#",
+        "#g#gg#",
+        "#+##+#",
+        "#....#",
+        "#b..L#",
+        "#b..L#",
+        "##+###"
+      ],
+      "terrain": {
+        "#": "t_wall",
+        "+": "t_door_c",
+        ".": "t_linoleum_white",
+        "g": "t_grate_indoor",
+        "H": "t_linoleum_white",
+        "b": "t_linoleum_white",
+        "L": "t_linoleum_white"
+      },
+      "furniture": { "H": "f_shower", "b": "f_bench", "L": "f_locker" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_storage_closet_2x3",
+    "object": {
+      "mapgensize": [ 2, 3 ],
+      "rows": [
+        "uc",
+        "u.",
+        ".."
+      ],
+      "furniture": { "u": "f_utility_shelf", "c": "f_cupboard" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_storage_closet_3x3",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "uuu",
+        "c..",
+        "..."
+      ],
+      "furniture": { "u": "f_utility_shelf", "c": "f_crate_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_storage_closet_4x4",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "####",
+        "#ur#",
+        "#c.#",
+        "##+#"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor", "u": "t_floor", "r": "t_floor", "c": "t_floor" },
+      "furniture": { "u": "f_utility_shelf", "r": "f_rack", "c": "f_crate_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_janitorial_closet_2x3",
+    "object": {
+      "mapgensize": [ 2, 3 ],
+      "rows": [
+        "CS",
+        "u.",
+        ".."
+      ],
+      "furniture": { "C": "f_cupboard", "S": "f_sink", "u": "f_utility_shelf" },
+      "items": { "u": { "item": "cleaning", "chance": 35 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_janitorial_closet_3x4",
+    "object": {
+      "mapgensize": [ 3, 4 ],
+      "rows": [
+        "uS.",
+        "u.g",
+        "t..",
+        "..."
+      ],
+      "terrain": { "g": "t_grate_indoor" },
+      "furniture": { "u": "f_utility_shelf", "S": "f_sink", "t": "f_trashcan" },
+      "items": { "u": { "item": "cleaning", "chance": 25 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_general_storage_4x6",
+    "object": {
+      "mapgensize": [ 4, 6 ],
+      "rows": [
+        "uu..",
+        "u..L",
+        "u..L",
+        "r...",
+        "r..c",
+        "...."
+      ],
+      "furniture": { "u": "f_utility_shelf", "L": "f_locker", "r": "f_rack", "c": "f_crate_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_general_storage_6x6",
+    "object": {
+      "mapgensize": [ 6, 6 ],
+      "rows": [
+        "rr..rr",
+        "......",
+        "r.uu.L",
+        "r.uu.L",
+        "......",
+        "c....c"
+      ],
+      "furniture": { "r": "f_rack", "u": "f_utility_shelf", "L": "f_locker", "c": "f_crate_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_general_storage_8x8",
+    "object": {
+      "mapgensize": [ 8, 8 ],
+      "rows": [
+        "###++###",
+        "#r....r#",
+        "#r.uu.r#",
+        "#r.uu.r#",
+        "#......#",
+        "#L.cc.r#",
+        "#L....r#",
+        "###++###"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor", "r": "t_floor", "u": "t_floor", "L": "t_floor", "c": "t_floor" },
+      "furniture": { "r": "f_rack", "u": "f_utility_shelf", "L": "f_locker", "c": "f_crate_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_staff_break_room_4x6",
+    "object": {
+      "mapgensize": [ 4, 6 ],
+      "rows": [
+        "FSCc",
+        "...C",
+        "....",
+        "sT..",
+        "sT..",
+        "...u"
+      ],
+      "furniture": {
+        "F": "f_fridge",
+        "S": "f_sink",
+        "C": "f_counter",
+        "c": "f_cupboard",
+        "s": "f_chair",
+        "T": "f_table",
+        "u": "f_trashcan"
+      },
+      "items": { "F": { "item": "fridgesnacks", "chance": 35 }, "c": { "item": "snacks", "chance": 20 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_reception_4x6",
+    "object": {
+      "mapgensize": [ 4, 6 ],
+      "rows": [
+        "f...",
+        ".s..",
+        "dd..",
+        "....",
+        "b...",
+        "b..."
+      ],
+      "furniture": { "f": "f_filing_cabinet", "s": "f_chair", "d": "f_desk", "b": "f_bench" },
+      "items": { "f": { "item": "office", "chance": 25 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_reception_6x8",
+    "weight": 3,
+    "object": {
+      "mapgensize": [ 6, 8 ],
+      "rows": [
+        "ff....",
+        ".s....",
+        "ddd...",
+        "......",
+        ".....b",
+        "t....b",
+        "b.....",
+        "b....."
+      ],
+      "furniture": { "f": "f_filing_cabinet", "s": "f_chair", "d": "f_desk", "b": "f_bench", "t": "f_table" },
+      "items": { "f": { "item": "office", "chance": 20 }, "t": { "item": "magazines", "chance": 20 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_reception_6x8",
+    "weight": 2,
+    "object": {
+      "mapgensize": [ 6, 8 ],
+      "rows": [
+        "ff....",
+        "ds....",
+        "d.....",
+        "ddd...",
+        "......",
+        "b....b",
+        "t....b",
+        "b....."
+      ],
+      "furniture": { "f": "f_filing_cabinet", "s": "f_chair", "d": "f_desk", "b": "f_bench", "t": "f_table" },
+      "items": { "f": { "item": "office", "chance": 20 }, "t": { "item": "magazines", "chance": 20 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_stairwell_up_3x4",
+    "object": {
+      "mapgensize": [ 3, 4 ],
+      "rows": [
+        "###",
+        "#<#",
+        "#.#",
+        "#+#"
+      ],
+      "terrain": { "#": "t_wall", "<": "t_stairs_up", ".": "t_floor", "+": "t_door_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_stairwell_down_3x4",
+    "object": {
+      "mapgensize": [ 3, 4 ],
+      "rows": [
+        "###",
+        "#>#",
+        "#.#",
+        "#+#"
+      ],
+      "terrain": { "#": "t_wall", ">": "t_stairs_down", ".": "t_floor", "+": "t_door_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_stairwell_4x6",
+    "object": {
+      "mapgensize": [ 4, 6 ],
+      "rows": [
+        "#+##",
+        "#.<#",
+        "#..#",
+        "#..#",
+        "#>.#",
+        "##+#"
+      ],
+      "terrain": { "#": "t_wall", "<": "t_stairs_up", ">": "t_stairs_down", ".": "t_floor", "+": "t_door_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_stairwell_6x6",
+    "object": {
+      "mapgensize": [ 6, 6 ],
+      "rows": [
+        "##++##",
+        "#..<<#",
+        "#...##",
+        "##...#",
+        "#>>..#",
+        "##++##"
+      ],
+      "terrain": { "#": "t_wall", "<": "t_stairs_up", ">": "t_stairs_down", ".": "t_floor", "+": "t_door_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_elevator_lobby_4x6",
+    "object": {
+      "mapgensize": [ 4, 6 ],
+      "rows": [
+        "####",
+        "#EE#",
+        "#AA#",
+        "#C.#",
+        "#b.#",
+        "##+#"
+      ],
+      "terrain": {
+        "#": "t_wall",
+        "E": "t_elevator",
+        "A": "t_door_metal_c",
+        "C": "t_elevator_control_off",
+        ".": "t_linoleum_white",
+        "b": "t_linoleum_white",
+        "+": "t_door_c"
+      },
+      "furniture": { "b": "f_bench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_elevator_lobby_6x8",
+    "object": {
+      "mapgensize": [ 6, 8 ],
+      "rows": [
+        "######",
+        "#EEEE#",
+        "#EEEE#",
+        "##AA##",
+        "#C...#",
+        "#b..b#",
+        "#b..b#",
+        "##++##"
+      ],
+      "terrain": {
+        "#": "t_wall",
+        "E": "t_elevator",
+        "A": "t_door_metal_c",
+        "C": "t_elevator_control_off",
+        ".": "t_linoleum_white",
+        "b": "t_linoleum_white",
+        "+": "t_door_c"
+      },
+      "furniture": { "b": "f_bench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_corridor_2x4",
+    "object": {
+      "mapgensize": [ 2, 4 ],
+      "rows": [
+        "b.",
+        "b.",
+        "..",
+        "u."
+      ],
+      "furniture": { "b": "f_bench", "u": "f_trashcan" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_corridor_3x6",
+    "object": {
+      "mapgensize": [ 3, 6 ],
+      "rows": [
+        "l..",
+        "l..",
+        "...",
+        "b..",
+        "b..",
+        "..."
+      ],
+      "furniture": { "l": "f_locker", "b": "f_bench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "nested_mapgen_id": "service_corridor_4x8",
+    "object": {
+      "mapgensize": [ 4, 8 ],
+      "rows": [
+        "v...",
+        "u...",
+        "....",
+        "s...",
+        "t...",
+        "s...",
+        "....",
+        "l..."
+      ],
+      "furniture": { "v": "f_vending_o", "u": "f_trashcan", "s": "f_chair", "t": "f_table", "l": "f_locker" }
+    }
+  }
+]
