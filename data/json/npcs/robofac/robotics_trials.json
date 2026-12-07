@@ -184,44 +184,6 @@
   },
   {
     "type": "mission_definition",
-    "id": "MISSION_HUB_ROBOTICS_ASSAULT",
-    "name": { "str": "Beyond the Human Form" },
-    "description": "Eliminate the marked fast-moving dead and report to Dr. Sokolov.",
-    "goal": "MGOAL_KILL_MONSTERS",
-    "monster_kill_goal": 0,
-    "difficulty": 4,
-    "value": 800,
-    "origins": [ "ORIGIN_SECONDARY" ],
-    "start": {
-      "assign_mission_target": { "om_terrain": "abandonedwarehouse_2", "z": 0, "reveal_radius": 1 },
-      "update_mapgen": {
-        "place_monster": [
-          { "monster": "mon_zombie_runner", "x": 8, "y": 8, "target": true },
-          { "monster": "mon_zombie_runner", "x": 12, "y": 9, "target": true },
-          { "monster": "mon_zombie_dog", "x": 14, "y": 11, "target": true }
-        ]
-      },
-      "effect": { "u_buy_item": "hub_assault" }
-    },
-    "end": {
-      "effect": [
-        { "u_buy_item": "RobofacCoin", "count": 5 },
-        { "u_add_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-      ]
-    },
-    "dialogue": {
-      "describe": "Eliminate the marked runners and dog.",
-      "offer": "Voss's work on the control assembly gave us a way to coordinate joints with much less delay. We've built a lighter android that can close with fast-moving targets. A group of runners and a dog have been keeping our people away from a site. Take the unit if you want to try it. Five coins for clearing the group, and it's yours to keep.",
-      "accepted": "Deploy it beside you and examine it for orders. Don't use it as a shield. The site has room to spread out; avoid getting surrounded. Kill the marked runners and dog by any means. Keep the android.",
-      "rejected": "I'll keep working on it here.",
-      "advice": "The assault unit is fast, not a shield.",
-      "inquire": "Did you clear the site?",
-      "success": "Good. I'll tell Voss we've got a field-ready chassis. That gives us a use for the coordination work beyond the bench. Five coins.",
-      "failure": "I'll keep our people away from that site."
-    }
-  },
-  {
-    "type": "mission_definition",
     "id": "MISSION_HUB_ROBOTICS_REGEN",
     "name": { "str": "Self-Sustaining Systems" },
     "description": "Recover the damaged self-repairing prototype's core from the sewage treatment plant and bring it to Dr. Sokolov.",
@@ -256,44 +218,6 @@
       "inquire": "Did you recover the core?",
       "success": "The core's damaged, but the logs should still be readable. Okafor and I can work out where the repairs stopped keeping up. Here are five coins. Owen can sell you one of our self-repair androids now.",
       "failure": "I'll let Okafor know we lost the prototype."
-    }
-  },
-  {
-    "type": "mission_definition",
-    "id": "MISSION_HUB_ROBOTICS_ELECTRIC",
-    "name": { "str": "Controlled Discharge" },
-    "description": "Clear the marked dead from the military surplus store and report to Dr. Sokolov.",
-    "goal": "MGOAL_KILL_MONSTERS",
-    "monster_kill_goal": 0,
-    "difficulty": 4,
-    "value": 800,
-    "origins": [ "ORIGIN_SECONDARY" ],
-    "start": {
-      "assign_mission_target": { "om_terrain": "mil_surplus", "om_terrain_match_type": "TYPE", "z": 0, "reveal_radius": 1 },
-      "update_mapgen": {
-        "place_monster": [
-          { "monster": "mon_zombie", "x": 11, "y": 11, "target": true },
-          { "monster": "mon_zombie", "x": 13, "y": 14, "target": true },
-          { "monster": "mon_zombie_tough", "x": 17, "y": 16, "target": true }
-        ]
-      },
-      "effect": { "u_buy_item": "hub_electric" }
-    },
-    "end": {
-      "effect": [
-        { "u_buy_item": "RobofacCoin", "count": 5 },
-        { "u_add_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-      ]
-    },
-    "dialogue": {
-      "describe": "Clear the marked dead at the military surplus store.",
-      "offer": "Rao helped us isolate the current in a machine's striking surfaces. The discharge goes into whatever the unit hits. There's a group of dead in a military surplus store, where narrow aisles make a ranged machine awkward. Take the android; five coins if you clear the marked group.",
-      "accepted": "Deploy it beside you and examine it to issue orders. Stay out of its way in the aisles. It discharges on contact; you can clear the marked group however you choose. Keep the android.",
-      "rejected": "All right. Nobody goes in yet.",
-      "advice": "The android discharges on contact; keep clear in narrow aisles.",
-      "inquire": "Is the surplus store clear?",
-      "success": "Good. I'll let Rao know we've completed the field assignment. Five coins for the store. Owen handles any replacement units.",
-      "failure": "I'll keep the other units here."
     }
   },
   {

@@ -38,7 +38,7 @@
       {
         "text": "What makes the assault android faster?",
         "reply": "We reduced mass and changed how the joints coordinate. Voss's data helped with the timing. The lighter structure isn't there to absorb the same punishment as our heavy unit.",
-        "condition": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+        "condition": { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true }
       },
       {
         "text": "Do you get much time away from the workshop?",

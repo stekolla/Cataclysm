@@ -98,14 +98,14 @@
         "topic": "TALK_HUB_SOKOLOV_FINDINGS",
         "condition": {
           "or": [
-            { "u_has_var": "beyond_our_engineering", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+            { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
             {
               "u_has_var": "indefinite_regeneration",
               "type": "dialogue",
               "context": "hub_xenoscience",
               "value": "complete"
             },
-            { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+            { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true }
           ]
         }
       },
@@ -181,23 +181,6 @@
         }
       },
       {
-        "text": "Can Voss's work improve the android?",
-        "topic": "TALK_HUB_SOKOLOV_ASSAULT_OFFER",
-        "condition": {
-          "and": [
-            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
-            {
-              "u_has_var": "beyond_our_engineering",
-              "type": "dialogue",
-              "context": "hub_xenoscience",
-              "value": "complete"
-            },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
-            { "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        }
-      },
-      {
         "text": "Is the self-repairing chassis ready?",
         "topic": "TALK_HUB_SOKOLOV_REGEN_OFFER",
         "condition": {
@@ -211,18 +194,6 @@
             },
             { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_REGEN" } },
             { "not": { "u_has_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        }
-      },
-      {
-        "text": "Can Rao's work be used in a robot?",
-        "topic": "TALK_HUB_SOKOLOV_ELECTRIC_OFFER",
-        "condition": {
-          "and": [
-            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
-            { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
-            { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
           ]
         }
       },
@@ -468,107 +439,6 @@
   },
   {
     "type": "talk_topic",
-    "id": "TALK_HUB_SOKOLOV_ASSAULT_OFFER",
-    "dynamic_line": "Voss's work on the control assembly gave us a way to coordinate joints with much less delay. We've built a lighter android that can close with fast-moving targets. A group of runners and a dog have been keeping our people away from a site. Take the unit if you want to try it. Five coins for clearing the group, and it's yours to keep.",
-    "responses": [
-      {
-        "text": "Is it an improvement over the bodyguard?",
-        "reply": "For catching something fast, yes. For standing in front of you and taking hits, no. The armor is lighter.",
-        "condition": {
-          "and": [
-            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
-            {
-              "u_has_var": "beyond_our_engineering",
-              "type": "dialogue",
-              "context": "hub_xenoscience",
-              "value": "complete"
-            },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
-            { "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        }
-      },
-      {
-        "text": "I'll deal with the runners.",
-        "reply": "Deploy it beside you and examine it for orders. Don't use it as a shield. The site has room to spread out; avoid getting surrounded. Kill the marked runners and dog by any means. Keep the android.",
-        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_ASSAULT" },
-        "condition": {
-          "and": [
-            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
-            {
-              "u_has_var": "beyond_our_engineering",
-              "type": "dialogue",
-              "context": "hub_xenoscience",
-              "value": "complete"
-            },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
-            { "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        }
-      },
-      {
-        "text": "Not right now.",
-        "topic": "TALK_NONE",
-        "condition": {
-          "and": [
-            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
-            {
-              "u_has_var": "beyond_our_engineering",
-              "type": "dialogue",
-              "context": "hub_xenoscience",
-              "value": "complete"
-            },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
-            { "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        }
-      },
-      {
-        "text": "What other work do you have?",
-        "topic": "TALK_NONE",
-        "condition": {
-          "not": {
-            "and": [
-              { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
-              {
-                "u_has_var": "beyond_our_engineering",
-                "type": "dialogue",
-                "context": "hub_xenoscience",
-                "value": "complete"
-              },
-              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
-              {
-                "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-              }
-            ]
-          }
-        }
-      },
-      {
-        "text": "I'll get to it. See you later.",
-        "topic": "TALK_DONE",
-        "condition": {
-          "not": {
-            "and": [
-              { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
-              {
-                "u_has_var": "beyond_our_engineering",
-                "type": "dialogue",
-                "context": "hub_xenoscience",
-                "value": "complete"
-              },
-              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ASSAULT" } },
-              {
-                "not": { "u_has_var": "assault", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-              }
-            ]
-          }
-        }
-      }
-    ]
-  },
-  {
-    "type": "talk_topic",
     "id": "TALK_HUB_SOKOLOV_REGEN_OFFER",
     "dynamic_line": "Okafor and I sent a self-repairing prototype to a sewage treatment plant to see how its regenerative materials held up under harsh industrial conditions. It's stopped responding. Bring back its core and I'll pay five Hub coins.",
     "responses": [
@@ -666,82 +536,6 @@
   },
   {
     "type": "talk_topic",
-    "id": "TALK_HUB_SOKOLOV_ELECTRIC_OFFER",
-    "dynamic_line": "Rao helped us isolate the current in a machine's striking surfaces. The discharge goes into whatever the unit hits. There's a group of dead in a military surplus store, where narrow aisles make a ranged machine awkward. Take the android; five coins if you clear the marked group.",
-    "responses": [
-      {
-        "text": "Will it shock everything around it?",
-        "reply": "No. The discharge is on contact. Don't expect a room-wide pulse or an automatic shutdown of electronic enemies.",
-        "condition": {
-          "and": [
-            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
-            { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
-            { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        }
-      },
-      {
-        "text": "I'll clear the store.",
-        "reply": "Deploy it beside you and examine it to issue orders. Stay out of its way in the aisles. It discharges on contact; you can clear the marked group however you choose. Keep the android.",
-        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" },
-        "condition": {
-          "and": [
-            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
-            { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
-            { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        }
-      },
-      {
-        "text": "Not right now.",
-        "topic": "TALK_NONE",
-        "condition": {
-          "and": [
-            { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
-            { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
-            { "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        }
-      },
-      {
-        "text": "What other work do you have?",
-        "topic": "TALK_NONE",
-        "condition": {
-          "not": {
-            "and": [
-              { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
-              { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
-              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
-              {
-                "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-              }
-            ]
-          }
-        }
-      },
-      {
-        "text": "I'll get to it. See you later.",
-        "topic": "TALK_DONE",
-        "condition": {
-          "not": {
-            "and": [
-              { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
-              { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
-              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_ELECTRIC" } },
-              {
-                "not": { "u_has_var": "electric", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-              }
-            ]
-          }
-        }
-      }
-    ]
-  },
-  {
-    "type": "talk_topic",
     "id": "TALK_HUB_SOKOLOV_PRADO",
     "allow_back": true,
     "dynamic_line": "Prado and I worked on the same project. The machine you found was supposed to operate outside without a human supervising every movement.",
@@ -796,8 +590,8 @@
     "responses": [
       {
         "text": "Has Voss's work been useful?",
-        "reply": "Yes. She's been measuring how quickly those components respond to each other. A great deal happens between an instruction and the movement of a robot's feet. The coordination ideas could help with those delays without putting alien tissue in the machine.",
-        "condition": { "u_has_var": "beyond_our_engineering", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+        "reply": "Voss showed us how the mi-go control assembly coordinates movement with very little delay. We used that timing in the assault android without putting alien tissue in it. It's fast enough to catch a runner, but lighter armor makes it a poor shield. Owen Fletcher sells them.",
+        "condition": { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true }
       },
       {
         "text": "Could Okafor's research help a damaged machine?",
@@ -806,8 +600,8 @@
       },
       {
         "text": "What about Rao's findings?",
-        "reply": "We want to direct a current through the target of a blow, without losing it in the robot's chassis. Her work on the colony is relevant to that.",
-        "condition": { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+        "reply": "Rao showed us how the colony channels current without letting it spread. That let us route a discharge through the android's striking surfaces instead of its chassis. It shocks what it hits, not everything around it. Owen Fletcher sells the discharge android.",
+        "condition": { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true }
       },
       { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
       { "text": "Thanks for your time.", "topic": "TALK_DONE" }
