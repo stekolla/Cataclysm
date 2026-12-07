@@ -102,8 +102,18 @@ Four workforce zombies are fixed and four more each roll at 50% at default monst
 The **Logistics Operations Control** terminal is at `(38, 29)` from the northwest corner of the
 48×48 layout (southeast tile, local `(14, 5)`). Keep it on that tile with the vault door at
 `(38, 25)`: the standard unlock action is limited to the user's overmap tile and an eight-square
-radius. It unlocks the door without pacifying guards. This location has no Hub requirement or
-Force Projection mission logic; future targeting can use `automated_logistics_depot_SE`.
+radius. Inventory access does not change robot behavior and does not require a Hub assignment.
+
+**Force Projection** uses this existing terminal to install Hub security credentials. Only the
+selected depot's ground-level footprint is authorized, including all four rotated quadrants in
+its dimension. Surviving commercial security androids and skitterbots in that footprint stop
+targeting the player and continue to oppose zombies. They do not follow the player, take orders,
+or become player-owned. Haywire robots, ordinary utility robots, and player-owned machines
+are unchanged.
+
+The world remembers the authorized footprint for guards that spawn or load later. Authorized
+guards retain their credentials if they leave the depot or the game is saved and reloaded.
+Authorization does not restore destroyed guards, unlock inventory, or change another depot.
 
 ### Robotics service center
 

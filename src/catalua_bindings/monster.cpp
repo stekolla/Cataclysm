@@ -7,12 +7,14 @@
 #include "catalua_luna_doc.h"
 #include "character.h"
 #include "creature.h"
+#include "creature_tracker.h"
 #include "damage.h"
 #include "enums.h"
 #include "flag.h"
 #include "flag_trait.h"
 #include "inventory.h"
 #include "map/map.h"
+#include "map/mapbuffer.h"
 #include "monfaction.h"
 #include "mtype.h"
 #include "npc.h"
@@ -30,6 +32,16 @@ void cata::detail::reg_monster(sol::state& lua) {
         SET_MEMB(anger);
         SET_MEMB(morale);
         SET_MEMB(faction);
+        DOC("Changes faction and updates the creature tracker if the monster is already tracked.");
+        luna::set_fx(ut, "set_faction", [](monster& mon, const mfaction_id& faction) {
+            mon.faction = faction;
+            auto& tracker = MAPBUFFER_REGISTRY.get(mon.get_dimension()).creature_tracker();
+            if (tracker.temporary_id(mon) >= 0) { tracker.update_faction(mon); }
+        });
+        DOC("Returns the monster's dimension ID as a string.");
+        luna::set_fx(ut, "get_dimension_id", [](const monster& mon) {
+            return mon.get_dimension().str();
+        });
         SET_MEMB(death_drops);
         SET_MEMB(unique_name);
         DOC("Pet training level gained through pet training.");

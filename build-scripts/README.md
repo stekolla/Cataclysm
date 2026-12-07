@@ -361,18 +361,21 @@ regression test; see the [testing policy](../tests/README.md#guidelines).
 ./browser game state
 ```
 
-| Scenario                  | Starting state                                                                |
-| ------------------------- | ----------------------------------------------------------------------------- |
-| `hub-intercom`            | Beside the intercom with the introductory quest unaccepted                    |
-| `hub-access-turn-in`      | With the Hub clearance quest active and its objective still at the target     |
-| `hub-field-test`          | At the generated field test site with the encounter untouched                 |
-| `hub-field-test-turn-in`  | Beside the intercom with the recorder and the mission awaiting turn-in        |
-| `hub-public-access`       | Authorized for public access, near Administration reception on −2             |
-| `hub-robotics-workshop`   | Beside Owen Fletcher with coins after the control-system prerequisite         |
-| `hub-bodyguard-rescue`    | At the assigned public works facility with the rescue scene untouched         |
-| `hub-bodyguard-escort`    | Beside Alex Mercer before the escort dialogue                                 |
-| `robotics-combat-sandbox` | On a paved arena with survivor gear and a selected robot encounter            |
-| `robotics-location`       | At an ordinarily generated building, reporting nearby robot IDs and positions |
+| Scenario                          | Starting state                                                                     |
+| --------------------------------- | ---------------------------------------------------------------------------------- |
+| `hub-intercom`                    | Beside the intercom with the introductory quest unaccepted                         |
+| `hub-access-turn-in`              | With the Hub clearance quest active and its objective still at the target          |
+| `hub-field-test`                  | At the generated field test site with the encounter untouched                      |
+| `hub-field-test-turn-in`          | Beside the intercom with the recorder and the mission awaiting turn-in             |
+| `hub-public-access`               | Authorized for public access, near Administration reception on −2                  |
+| `hub-robotics-workshop`           | Beside Owen Fletcher with coins after the control-system prerequisite              |
+| `hub-bodyguard-rescue`            | At the assigned public works facility with the rescue scene untouched              |
+| `hub-bodyguard-escort`            | Beside Alex Mercer before the escort dialogue                                      |
+| `hub-force-projection`            | Beside Sokolov with Command and Control completed and A Better Bodyguard concluded |
+| `hub-force-projection-terminal`   | Beside the selected depot's existing operations console, before authorization      |
+| `hub-force-projection-authorized` | At the depot after completing the production terminal effect, ready to report      |
+| `robotics-combat-sandbox`         | On a paved arena with survivor gear and a selected robot encounter                 |
+| `robotics-location`               | At an ordinarily generated building, reporting nearby robot IDs and positions      |
 
 Run `./browser scenario robotics-combat-sandbox [VARIANT]` with `security`, `grocery` (the
 default), `hauler`, or `cleaner`. Use `functional` to compare all three normal utility robots,

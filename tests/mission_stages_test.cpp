@@ -547,6 +547,62 @@ TEST_CASE("named_mission_targets_remain_instance_specific", "[integration][missi
     CHECK(job->stage_is_active("leave"));
 }
 
+/// Uses live map terminals and an assigned mission to verify rotated fallback selection
+/// and that only a signal whose required Lua effect succeeds earns objective credit.
+TEST_CASE("terminal_signal_requires_successful_objective_effect", "[integration][mission][lua]") {
+    auto saved_player = avatar();
+    auto& player = get_avatar();
+    std::swap(player, saved_player);
+    const auto restore_player = on_out_of_scope([&] { std::swap(player, saved_player); });
+    clear_all_state();
+    const auto cleanup_map = on_out_of_scope([] { clear_all_state(); });
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+
+    const auto nearest = player.abs_omt_pos();
+    const auto alternate = nearest + tripoint_rel_omt(1, 0, 0);
+    const auto ruined_pos = project_to<coords::ms>(nearest) + point_rel_ms(14, 5);
+    const auto working_pos = project_to<coords::ms>(alternate) + point_rel_ms(18, 14);
+    auto& overmaps = get_overmapbuffer(player.get_dimension());
+    auto& maps = MAPBUFFER_REGISTRY.get(player.get_dimension());
+    const auto previous_nearest = overmaps.ter(nearest);
+    const auto previous_alternate = overmaps.ter(alternate);
+    REQUIRE_FALSE(maps.has_computer(ruined_pos));
+    REQUIRE_FALSE(maps.has_computer(working_pos));
+    const auto cleanup_terminals = on_out_of_scope([&] {
+        overmaps.ter_set(nearest, previous_nearest);
+        overmaps.ter_set(alternate, previous_alternate);
+        maps.delete_computer(ruined_pos);
+        maps.delete_computer(working_pos);
+    });
+    overmaps.ter_set(nearest, oter_str_id("s_grocery_north").id());
+    overmaps.ter_set(alternate, oter_str_id("s_grocery_east").id());
+    auto* destroyed = maps.add_computer(ruined_pos, {.name = "Store terminal"});
+    auto* terminal = maps.add_computer(working_pos, {.name = "Store terminal", .security = 3});
+    REQUIRE(destroyed);
+    REQUIRE(terminal);
+    REQUIRE(maps.set_ter(ruined_pos, ter_str_id("t_console_broken").id()));
+    terminal->add_option("Unlock inventory", COMPACT_UNLOCK, 0);
+
+    const bool permitted = GENERATE(false, true);
+    if (permitted) { player.set_value("test_signal_permitted", "yes"); }
+    auto* job = mission::reserve_new(mission_type_id("MISSION_TEST_REQUIRED_TERMINAL_EFFECT"), {});
+    REQUIRE(job);
+    const auto cleanup = on_out_of_scope([&] {
+        if (job->in_progress()) { job->fail(); }
+    });
+    CHECK_FALSE(terminal->mission_action_available("mission_signal"));
+    job->assign(player);
+    CHECK(job->get_target() == alternate);
+    CHECK_FALSE(destroyed->mission_action_available("mission_signal"));
+    REQUIRE(terminal->mission_action_available("mission_signal"));
+    CHECK_FALSE(terminal->notify_mission_interaction("unlock"));
+    CHECK(terminal->notify_mission_interaction("mission_signal") == permitted);
+    CHECK_FALSE(terminal->mission_action_available("mission_signal"));
+    job->process();
+    CHECK(job->has_failed() == !permitted);
+    CHECK_FALSE(job->in_progress());
+}
+
 TEST_CASE("terminal_credit_and_delivery_require_the_registered_target", "[integration][mission]") {
     auto saved_player = avatar();
     auto& player = get_avatar();

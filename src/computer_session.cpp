@@ -156,6 +156,10 @@ void computer_session::use() {
         computer_menu.fselected = sel;
 
         for (size_t i = 0; i < options_size; i++) {
+            if (comp.options[i].action == COMPACT_MISSION_SIGNAL
+                && !comp.mission_action_available("mission_signal")) {
+                continue;
+            }
             computer_menu.addentry(i, true, MENU_AUTOASSIGN, comp.options[i].name);
         }
 
@@ -193,7 +197,9 @@ void computer_session::use() {
 
     reset_terminal(); // This should have been done by now, but just in case.
     if (!completed_mission_action.empty()) {
-        comp.notify_mission_interaction(completed_mission_action);
+        if (!comp.notify_mission_interaction(completed_mission_action)) {
+            add_msg(_("The terminal could not complete the mission operation."));
+        }
     }
 }
 

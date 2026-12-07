@@ -481,6 +481,7 @@ public:
     void set_target(const tripoint_abs_omt& p);
     void set_target_npc_id(const character_id& npc_id);
     void register_location(const std::string& id, const mission_location& location);
+    auto find_location(const std::string& id) const -> const mission_location*;
     void register_fixture(const std::string& id, const mission_fixture& fixture);
     static auto examine_fixture(const tripoint_bub_ms& pos) -> bool;
     auto fixture_objective_at(const tripoint_bub_ms& pos) const -> const mission_objective*;

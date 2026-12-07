@@ -1,0 +1,3 @@
+local hub, _, _, scenario = ...
+local mission, location = hub.force_projection_terminal(scenario)
+return { mission = mission, location = location }

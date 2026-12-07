@@ -78,11 +78,26 @@ void computer::set_access_denied_msg(const std::string& new_msg) { access_denied
 
 void computer::set_mission(const int id) { mission_id = id; }
 
-void computer::bind_mission_target(mission& job, const std::string& target) {
-    if (job.register_terminal(target)) {
-        set_mission(job.get_id());
-        mission_target = target;
+auto computer::bind_mission_target(mission& job, const std::string& target) -> bool {
+    if (!job.register_terminal(target)) { return false; }
+    set_mission(job.get_id());
+    mission_target = target;
+    return true;
+}
+
+auto computer::bind_mission_signal(
+    mission& job, const std::string& target, const computer_option& option) -> bool {
+    if (mission_id >= 0 && mission_id != job.get_id()) {
+        if (const auto* previous = mission::find(mission_id);
+            previous && !previous->has_failed()
+            && (mission_target.empty() || previous->in_progress())) {
+            return false;
+        }
     }
+    if (!bind_mission_target(job, target)) { return false; }
+    remove_option(COMPACT_MISSION_SIGNAL);
+    add_option(option);
+    return true;
 }
 
 auto computer::notify_mission_interaction(const std::string& action) const -> bool {

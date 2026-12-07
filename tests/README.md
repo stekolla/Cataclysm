@@ -128,9 +128,9 @@ check existing coverage first. Do not add dedicated automated coverage for indiv
 content or balance decisions in any classification. Use existing validation and interactive
 gameplay to check authored behavior such as dialogue branches, progression, or rewards.
 
-Give each new test a short `///` comment explaining what it checks, why it matters, and how it
-exercises the behavior. For a new integration test, name the dependency that requires initialized
-world or game-session state. Reviewers check that justification; the runner does not.
+For each new integration test, add a short source comment explaining which dependency requires
+initialized world or game-session state and why a cheaper test environment cannot provide it.
+Reviewers check that justification; the runner does not.
 
 ### Browser and UI changes
 

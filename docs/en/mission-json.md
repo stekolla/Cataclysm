@@ -99,20 +99,36 @@ Declare names in the mission's `targets` object, then register an actual entity 
 position on the mission instance. These bindings are independent of another instance
 of the same definition.
 
-| Kind       | Registration                                                                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `location` | `register_as` on `assign_mission_target`.                                                                                                 |
-| `npc`      | `mission_target` on `place_npcs`, or `register_mission_giver` in a mission effect.                                                        |
-| `creature` | `mission_target` on a single guaranteed `place_monster` entry. Escort creatures must be friendly and arrive as live creatures.            |
-| `terminal` | `mission_target` on a mapgen computer. Use `download_software` with a top-level mission `item`, or a confirmed `mission_signal` option.   |
-| `fixture`  | `mission_target` on an exact `place_furniture` entry in a mission mapgen update. Use action `inspect`, or use the fixture as a `deposit`. |
-| `item`     | `mission_target` on a single inactive `place_item` entry. Use its activation method ID as the action.                                     |
+| Kind       | Registration                                                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `location` | `register_as` on `assign_mission_target`.                                                                                                                                                   |
+| `npc`      | `mission_target` on `place_npcs`, or `register_mission_giver` in a mission effect.                                                                                                          |
+| `creature` | `mission_target` on a single guaranteed `place_monster` entry. Escort creatures must be friendly and arrive as live creatures.                                                              |
+| `terminal` | `mission_target` on a mapgen computer, or `bind_mission_terminal` for an existing console. Use `download_software` with a top-level mission `item`, or a confirmed `mission_signal` option. |
+| `fixture`  | `mission_target` on an exact `place_furniture` entry in a mission mapgen update. Use action `inspect`, or use the fixture as a `deposit`.                                                   |
+| `item`     | `mission_target` on a single inactive `place_item` entry. Use its activation method ID as the action.                                                                                       |
 
 An `assign_mission_target` effect can also register `related_locations`, each with
 `register_as`, `om_terrain`, and an `[x, y, z]` `offset` in the selected terrain's
 north-facing orientation. The offset rotates with that terrain. The computed tile
 must match the requested terrain type and orientation; the mission does not search
 for a second site.
+
+Bind an existing console as part of `assign_mission_target`, without rebuilding the computer:
+
+```json
+"bind_mission_terminal": {
+  "target": "terminal",
+  "position": [14, 5],
+  "name": "Install authorization"
+}
+```
+
+`position` is the north-facing local map-square coordinate in the selected overmap tile.
+Target selection skips sites without a working console at that position. The binding uses the
+tile's rotation and dimension and preserves the console's security, options, and failures.
+The added `mission_signal` option is shown only while its named objective is active. The
+mission fails if no usable site is found; it never builds a replacement console.
 
 Mission phase `effect` entries normally use the quest giver as the dialogue NPC.
 Set `effect_npc` to a previously registered named NPC target to run those effects

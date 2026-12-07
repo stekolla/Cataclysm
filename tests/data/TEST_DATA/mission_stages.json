@@ -126,6 +126,47 @@
   },
   {
     "type": "mission_definition",
+    "id": "MISSION_TEST_FACILITY_LOCATIONS",
+    "name": "Register facility locations",
+    "difficulty": 0,
+    "value": 0,
+    "targets": { "operations": "location", "receiving": "location", "distribution": "location", "workshop": "location" },
+    "stages": [
+      { "id": "placeholder", "description": "Register test locations.", "objectives": { "id": "noop", "goal": "MGOAL_NULL" } }
+    ]
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TEST_REQUIRED_TERMINAL_EFFECT",
+    "name": "Required terminal operation",
+    "difficulty": 0,
+    "value": 0,
+    "targets": { "terminal": "terminal", "store": "location" },
+    "start": {
+      "assign_mission_target": {
+        "om_terrain": "s_grocery",
+        "search_range": 1,
+        "z": 0,
+        "register_as": "store",
+        "bind_mission_terminal": { "target": "terminal", "position": [ 14, 5 ], "name": "Configure" }
+      }
+    },
+    "stages": [
+      {
+        "id": "activate",
+        "description": "Complete the required operation.",
+        "destination": "store",
+        "objectives": {
+          "id": "signal",
+          "goal": "MGOAL_COMPUTER_TOGGLE",
+          "target": "terminal",
+          "end": { "lua": "test_required_signal", "require_lua_success": true }
+        }
+      }
+    ]
+  },
+  {
+    "type": "mission_definition",
     "id": "MISSION_TEST_ACTIVATION",
     "name": "Use the signal device",
     "difficulty": 0,

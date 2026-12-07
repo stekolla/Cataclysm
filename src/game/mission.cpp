@@ -928,6 +928,11 @@ void mission::register_location(const std::string& id, const mission_location& l
     }
 }
 
+auto mission::find_location(const std::string& id) const -> const mission_location* {
+    const auto location = named_locations.find(id);
+    return location == named_locations.end() ? nullptr : &location->second;
+}
+
 void mission::register_fixture(const std::string& id, const mission_fixture& fixture) {
     const auto target = type->named_targets.find(id);
     if (target == type->named_targets.end() || target->second != mission_target_kind::fixture
@@ -1120,7 +1125,7 @@ auto mission::record_interaction(const std::string& target_id, const std::string
     if (!objective) { return false; }
     completed_objectives.insert(objective->id);
     process();
-    return objective_is_complete(objective->id);
+    return !has_failed() && !stage_failure_requested && objective_is_complete(objective->id);
 }
 
 auto mission::delivery_objective(const npc& recipient, const std::string& objective_id) const

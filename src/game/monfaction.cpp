@@ -272,6 +272,7 @@ void monfactions::load_monster_faction(const JsonObject& jo) {
     // Don't get the reference until here (to avoid vector reallocation messing it up)
     monfaction& faction = faction_list[cur_id.to_i()];
     faction.base_faction = base_id;
+    faction.player_truce = jo.get_bool("player_truce", false);
 
     add_to_attitude_map(by_mood, faction.attitude_map, MFA_BY_MOOD);
     add_to_attitude_map(neutral, faction.attitude_map, MFA_NEUTRAL);

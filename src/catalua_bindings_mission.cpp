@@ -13,6 +13,7 @@
 #include "type_id.h"
 
 #include <string>
+#include <tuple>
 
 void cata::detail::reg_mission(sol::state& lua){
 #define UT_CLASS mission
@@ -38,6 +39,16 @@ DOC("Returns the target of the mission as absolute overmap terrain coordinates."
 luna::set_fx(ut, "get_target_point", [](const mission& m) -> tripoint_abs_omt {
     return m.get_target();
 });
+DOC("Returns a named mission location and its dimension ID, or nil values if not registered.");
+luna::set_fx(
+    ut, "get_location",
+    [](const mission& m, const std::string& id)
+        -> std::tuple<sol::optional<tripoint_abs_omt>, sol::optional<std::string>> {
+        if (const auto* location = m.find_location(id)) {
+            return {location->position, location->dimension.str()};
+        }
+        return {};
+    });
 // as far as i can tell, there's no reason to include the base mission_type. we already
 // MissionTypeIdRaw and Mission covers the rest
 DOC("Returns the mission type of the target (pointer to mission_type).");

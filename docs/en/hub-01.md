@@ -14,7 +14,10 @@ not make them part of Hub 01. Change access and service unlocks deliberately; a 
 member should not duplicate an established quest or service just to justify their presence.
 
 - [Xenoscience](../../data/json/npcs/robofac/NPC_Dr_Miriam_Cohen.json): Cohen assigns and receives the investigations. They are not automatic intercom assignments.
-- Robotics: Sokolov assigns trials and issues the original rewards. The workshop technician handles purchases; retain completion gates when moving dialogue.
+- Robotics: After Command and Control and either outcome of A Better Bodyguard, Sokolov offers
+  Force Projection. Authorize the [automated logistics depot](robotics.md#automated-logistics-depot)
+  and report to her for six Hub coins. After reporting, Fletcher sells the laser TALON and its
+  power cells; accepting the assignment does not issue or unlock either item.
 - [Cybernetics](../../data/json/npcs/robofac/cybernetics_missions.json): paid surgery and later stock tiers unlock through assignments. Completing the conventional program does not unlock hybrid stock.
 - [Energy weapons](../../data/json/npcs/robofac/energy_missions.json): conventional assignments pay and unlock stock rather than directly granting weapons. Check prototype replacement and reporting through shipped dialogue.
 

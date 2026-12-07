@@ -165,11 +165,17 @@
         }
       },
       {
-        "text": "Have you got a ranged unit ready?",
+        "text": "Have you found another use for the robotics controller?",
         "topic": "TALK_HUB_SOKOLOV_TALON_OFFER",
         "condition": {
           "and": [
             { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            {
+              "or": [
+                { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+                { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "failed" }
+              ]
+            },
             { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
             { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
           ]
@@ -428,69 +434,38 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_SOKOLOV_TALON_OFFER",
-    "dynamic_line": "We've adapted a TALON chassis to carry a laser. It's useful where a melee machine would have to cross open ground. Our supply team wants to get into a warehouse occupied by the dead. Take the unit and some cells, clear the marked group and I'll pay four coins. Keep the TALON.",
+    "dynamic_line": "We rely on outside salvage teams for a considerable amount of our equipment. Every time they enter a new facility, we're risking people we can't easily replace.\n\nThere's an automated logistics depot that might still be useful to us. Its cargo equipment is largely intact, but the security systems are still operating under their original credentials.\n\nI'd like you to reach the operations terminal and install a new authorization configuration. If it works, our people will be able to enter without fighting the security machines every time.",
     "responses": [
       {
-        "text": "How do I keep it powered?",
-        "reply": "It uses its own cells. You'll need to recover the unit and redeploy it to reload. Owen can supply more cells.",
-        "condition": {
-          "and": [
-            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
-            { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        }
+        "text": "Will that disable all the robots?",
+        "reply": "No. It should give us access through the functional security systems. Damaged or malfunctioning machines won't necessarily respond, and it won't do anything about the dead."
       },
       {
-        "text": "I'll clear the supply warehouse.",
-        "reply": "Keep the cells in your inventory when you deploy it. Give it a clear line of fire and don't step in front of it. Deactivate it to recover unused cells and reload before deployment. Clear the marked dead by whatever means works.",
+        "text": "I'll install the authorization.",
+        "reply": "I've marked the depot. The operations office should have a central control terminal. Install our authorization there. You don't need to destroy the guards or clear the entire building.\n\nI'll pay you six Hub coins when you've established access.",
         "effect": { "add_mission": "MISSION_HUB_ROBOTICS_TALON" },
         "condition": {
           "and": [
             { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            {
+              "or": [
+                { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+                { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "failed" }
+              ]
+            },
             { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
             { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
           ]
         }
       },
-      {
-        "text": "Not right now.",
-        "topic": "TALK_NONE",
-        "condition": {
-          "and": [
-            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
-            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
-            { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-          ]
-        }
-      },
-      {
-        "text": "What other work do you have?",
-        "topic": "TALK_NONE",
-        "condition": {
-          "not": {
-            "and": [
-              { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
-              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
-              { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-            ]
-          }
-        }
-      },
-      {
-        "text": "I'll get to it. See you later.",
-        "topic": "TALK_DONE",
-        "condition": {
-          "not": {
-            "and": [
-              { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
-              { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" } },
-              { "not": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" } }
-            ]
-          }
-        }
-      }
+      { "text": "Not right now.", "topic": "TALK_HUB_SOKOLOV_TALON_DECLINE" }
     ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_HUB_SOKOLOV_TALON_DECLINE",
+    "dynamic_line": "Let me know if you change your mind. The depot isn't going anywhere.",
+    "responses": [ { "text": "Thanks.", "topic": "TALK_NONE" } ]
   },
   {
     "type": "talk_topic",

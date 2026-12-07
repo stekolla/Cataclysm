@@ -20,6 +20,8 @@ game.examine_functions["PLUMBING_BATHTUB_EXAMINE"] = function(...) return mod.pl
 game.activity_functions["PLUMBING_FINISH_WASH"] = function(...) return mod.plumbing.finish_wash(...) end
 game.mission_effect_functions["hub01_authorize_security"] =
   function(params) mod.robofac.authorize_active_hub01_turrets(params.user) end
+game.mission_effect_functions["authorize_logistics_depot"] =
+  function(params) return mod.facility_security.authorize_depot(params) end
 game.bionic_functions["bio_minirose"] = { on_activate = function(...) return mod.minirose.on_activate(...) end }
 
 gapi.add_on_every_x_hook(TimeDuration.from_turns(1), function(...)
@@ -45,6 +47,10 @@ game.add_hook("on_game_load", function()
 end)
 game.add_hook("on_monster_spawn", function(...) return mod.robofac.authorize_hub01_turret(...) end)
 game.add_hook("on_monster_loaded", function(...) return mod.robofac.authorize_hub01_turret(...) end)
+game.add_hook("on_game_load", function() mod.facility_security.on_game_load() end)
+for _, hook in ipairs({ "on_monster_spawn", "on_monster_loaded" }) do
+  game.add_hook(hook, function(params) mod.facility_security.on_monster_available(params) end)
+end
 game.add_hook("on_craft_result", function(...)
   mod.cooking.on_craft_result(...)
   mod.spray_can.on_craft_result(...)

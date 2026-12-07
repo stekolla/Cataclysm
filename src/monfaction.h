@@ -36,6 +36,7 @@ public:
     mfaction_str_id id;
 
     mfaction_att_map attitude_map;
+    bool player_truce = false;
 
     mf_attitude attitude(const mfaction_id& other) const;
 

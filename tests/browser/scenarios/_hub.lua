@@ -58,4 +58,36 @@ function hub.bodyguard_rescue()
   return mission
 end
 
+function hub.force_projection()
+  hub.public_access()
+  harness.go_to("robofachq_res_b3")
+  local sokolov = "hub_researcher_sokolov"
+  local actor = hub.beside(sokolov)
+  hub.complete("MISSION_HUB_ROBOTICS_CONTROL", sokolov, "hub_robotics_control_module")
+  local id = "MISSION_HUB_ROBOTICS_BODYGUARD"
+  local rescue = hub.assign(id, sokolov)
+  for _, job in ipairs(gapi.get_avatar():get_active_missions()) do
+    if job:get_id() == rescue.instance_id then
+      -- Exercise the real failure outcome without having to play through the rescue.
+      job:fail()
+      break
+    end
+  end
+  assert(harness.mission_state(id).status == "failed", "The Bodyguard trial has not concluded")
+  return actor
+end
+
+function hub.force_projection_terminal(scenario)
+  hub.force_projection()
+  local id = "MISSION_HUB_ROBOTICS_TALON"
+  local mission = hub.assign(id, "hub_researcher_sokolov")
+  local location = harness.mission_goto(id)
+  local terminal = scenario.square(location, 14, 5)
+  local here = gapi.get_map()
+  assert(here:has_flag_at("CONSOLE", here:abs_to_bub(terminal)), "The operations console is missing")
+  scenario.inspect(location, { operations = { 14, 6 } }, "operations")
+  gapi.get_avatar():set_skill_level(SkillId.new("computer"), 10)
+  return mission, location, terminal
+end
+
 return hub

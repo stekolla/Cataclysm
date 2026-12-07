@@ -85,23 +85,13 @@
       {
         "text": "I'd like a laser TALON for $250.",
         "topic": "TALK_HUB_FLETCHER_STOCK",
-        "condition": {
-          "or": [
-            { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" },
-            { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-          ]
-        },
+        "condition": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
         "effect": { "u_buy_item": "hub_talon", "cost": 25000 }
       },
       {
         "text": "I'd like sixty TALON power cells for $10.",
         "topic": "TALK_HUB_FLETCHER_STOCK",
-        "condition": {
-          "or": [
-            { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON" },
-            { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-          ]
-        },
+        "condition": { "u_has_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
         "effect": { "u_buy_item": "hub_talon_cell", "count": 60, "cost": 1000 }
       },
       {

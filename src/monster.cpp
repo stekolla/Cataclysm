@@ -1718,6 +1718,8 @@ template <> std::string io::enum_to_string<monster_attitude>(monster_attitude at
 }
 
 auto monster::attitude(const Character* u) const -> monster_attitude {
+    if (u && faction.obj().player_truce && u == &get_avatar()) { return MATT_FRIEND; }
+
     // A Lua attitude function that causes attitude to be evaluated again — directly, or by
     // calling use_special_attack(), whose actor resolves its target through attitude_to() —
     // would recurse until the stack overflows. Serve the nested call from the stock rules.

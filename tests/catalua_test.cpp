@@ -1241,6 +1241,98 @@ TEST_CASE("lua_sonar_uses_authored_terrain_flags", "[data][lua][sonar]") {
     CHECK_FALSE(is_detectable(oter_str_id("water_tower_0zl_north").id()).get<bool>());
 }
 
+/// Uses a live world and creature tracker to verify that authorization stops an active attack
+/// and applies on load only to eligible guards within the registered footprint and dimension.
+TEST_CASE(
+    "facility_authorization_is_scoped_and_stops_an_existing_attack",
+    "[integration][lua][monster]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& avatar = get_avatar();
+    auto& map = get_map();
+    const auto operations = avatar.abs_omt_pos();
+    const auto origin = project_to<coords::ms>(operations);
+    avatar.setpos(origin + point_rel_ms(12, 12));
+    auto& overmap = get_overmapbuffer(avatar.get_dimension());
+    auto* job = mission::reserve_new(mission_type_id("MISSION_TEST_FACILITY_LOCATIONS"), {});
+    REQUIRE(job);
+    const auto locations = std::array{
+        std::tuple{"operations", "SE", tripoint_rel_omt(0, 0, 0)},
+        std::tuple{"workshop", "SW", tripoint_rel_omt(-1, 0, 0)},
+        std::tuple{"receiving", "NW", tripoint_rel_omt(-1, -1, 0)},
+        std::tuple{"distribution", "NE", tripoint_rel_omt(0, -1, 0)},
+    };
+    auto previous = std::vector<std::pair<tripoint_abs_omt, oter_id>>();
+    const auto restore_overmap = on_out_of_scope([&] {
+        for (const auto& [pos, terrain] : previous) { overmap.ter_set(pos, terrain); }
+    });
+    for (const auto& [name, quadrant, offset] : locations) {
+        const auto pos = operations + offset;
+        previous.emplace_back(pos, overmap.ter(pos));
+        overmap.ter_set(
+            pos, oter_str_id("automated_logistics_depot_" + std::string(quadrant) + "_north").id());
+        job->register_location(name, {pos, avatar.get_dimension()});
+    }
+
+    const auto spawn = [&](const std::string& type, const point_rel_ms& offset) -> monster& {
+        return spawn_test_monster(type, abs_to_map_local(map, origin + offset));
+    };
+    auto& guard = spawn("mon_security_android", point_rel_ms(13, 12));
+    auto& outside = spawn("mon_security_android", point_rel_ms(24, 12));
+    auto& haywire = spawn("mon_haulerbot_haywire", point_rel_ms(14, 12));
+    auto& zombie = spawn("mon_zombie", point_rel_ms(15, 12));
+    auto& recruited = spawn("mon_skitterbot", point_rel_ms(16, 12));
+    auto& hauler = spawn("mon_haulerbot", point_rel_ms(18, 12));
+    recruited.friendly = -1;
+    const auto haywire_attitude = haywire.attitude_to(avatar);
+    const auto hauler_attitude = hauler.attitude_to(avatar);
+    const auto zombie_player_attitude = zombie.attitude_to(avatar);
+    const auto original_faction = recruited.faction;
+    const auto zombie_attitude = guard.attitude_to(zombie);
+    guard.set_dest(avatar.bub_pos());
+    REQUIRE(guard.attack_target() == &avatar);
+
+    auto& lua = DynamicDataLoader::get_instance().lua->lua;
+    auto storage = lua["game"]["cata_internal"]["mod_storage"]["bn"].get<sol::table>();
+    const auto old_security = storage["facility_security"].get<sol::object>();
+    const auto restore_storage = on_out_of_scope([&] {
+        storage["facility_security"] = old_security;
+    });
+    storage["facility_security"] = sol::lua_nil;
+    auto env = sol::environment(lua, sol::create, lua.globals());
+    env["mission"] = job;
+    const auto run = [&](const std::string& code) {
+        const auto result = lua.safe_script(
+            "local security = package.loaded['lua/facility_security']; " + code, env,
+            sol::script_pass_on_error);
+        if (!result.valid()) { FAIL(result.get<sol::error>().what()); }
+    };
+    run("assert(security.authorize_depot({mission = mission}))");
+    guard.set_dest(avatar.bub_pos());
+    CHECK(guard.attack_target() == nullptr);
+    CHECK(guard.attitude_to(avatar) == Attitude::A_FRIENDLY);
+    CHECK(guard.friendly == 0);
+    CHECK(guard.attitude_to(zombie) == zombie_attitude);
+    CHECK(outside.attitude_to(avatar) == Attitude::A_HOSTILE);
+    CHECK(haywire.attitude_to(avatar) == haywire_attitude);
+    CHECK(hauler.attitude_to(avatar) == hauler_attitude);
+    CHECK(zombie.attitude_to(avatar) == zombie_player_attitude);
+    CHECK(recruited.friendly == -1);
+    CHECK(recruited.faction == original_faction);
+
+    auto late =
+        monster(mtype_id("mon_skitterbot"), abs_to_map_local(map, origin + point_rel_ms(17, 12)));
+    const auto original_late_faction = late.faction;
+    late.set_dimension(dimension_id("facility_authorization_test"));
+    late.on_load();
+    CHECK(late.faction == original_late_faction);
+    late.set_dimension(avatar.get_dimension());
+    late.on_load();
+    CHECK(late.attitude_to(avatar) == Attitude::A_FRIENDLY);
+    run("assert(security.authorize_depot({mission = mission}))");
+    CHECK(outside.attitude_to(avatar) == Attitude::A_HOSTILE);
+}
+
 /// Exercises named effects at the mission lifecycle boundaries and in a mixed dialogue effect list.
 TEST_CASE("lua_named_mission_and_dialogue_effects", "[integration][lua][mission]") {
     clear_all_state();

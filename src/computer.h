@@ -120,7 +120,9 @@ public:
     void add_failure(computer_failure_type failure);
     void set_access_denied_msg(const std::string& new_msg);
     void set_mission(int id);
-    void bind_mission_target(mission& job, const std::string& target);
+    auto bind_mission_target(mission& job, const std::string& target) -> bool;
+    auto bind_mission_signal(mission& job, const std::string& target, const computer_option& option)
+        -> bool;
     auto notify_mission_interaction(const std::string& action) const -> bool;
     auto mission_action_available(const std::string& action) const -> bool;
     // Save/load

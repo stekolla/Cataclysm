@@ -122,38 +122,61 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_ROBOTICS_TALON",
     "name": { "str": "Force Projection" },
-    "description": "Clear the marked dead from the supply warehouse and report to Dr. Sokolov.",
-    "goal": "MGOAL_KILL_MONSTERS",
-    "monster_kill_goal": 0,
+    "description": "Authorize security at the automated logistics depot and report to Dr. Sokolov.",
     "difficulty": 4,
     "value": 700,
     "origins": [ "ORIGIN_SECONDARY" ],
-    "start": {
-      "assign_mission_target": { "om_terrain": "abandonedwarehouse_1", "z": 0, "reveal_radius": 1 },
-      "update_mapgen": {
-        "place_monster": [
-          { "monster": "mon_zombie", "x": 11, "y": 8, "target": true },
-          { "monster": "mon_zombie", "x": 16, "y": 8, "target": true },
-          { "monster": "mon_zombie_tough", "x": 13, "y": 10, "target": true }
-        ]
-      },
-      "effect": [ { "u_buy_item": "hub_talon" }, { "u_buy_item": "hub_talon_cell", "count": 60 } ]
+    "targets": {
+      "operations": "location",
+      "receiving": "location",
+      "distribution": "location",
+      "workshop": "location",
+      "depot_terminal": "terminal"
     },
+    "start": {
+      "assign_mission_target": {
+        "om_terrain": "automated_logistics_depot_SE",
+        "z": 0,
+        "search_range": 360,
+        "reveal_radius": 1,
+        "register_as": "operations",
+        "related_locations": [
+          { "register_as": "receiving", "om_terrain": "automated_logistics_depot_NW", "offset": [ -1, -1, 0 ] },
+          { "register_as": "distribution", "om_terrain": "automated_logistics_depot_NE", "offset": [ 0, -1, 0 ] },
+          { "register_as": "workshop", "om_terrain": "automated_logistics_depot_SW", "offset": [ -1, 0, 0 ] }
+        ],
+        "bind_mission_terminal": { "target": "depot_terminal", "position": [ 14, 5 ], "name": "Install Hub security authorization" }
+      }
+    },
+    "stages": [
+      {
+        "id": "authorize_depot",
+        "description": "Reach the operations terminal and install the Hub's security authorization.",
+        "destination": "operations",
+        "objectives": {
+          "id": "install_authorization",
+          "goal": "MGOAL_COMPUTER_TOGGLE",
+          "target": "depot_terminal",
+          "end": { "lua": "authorize_logistics_depot", "require_lua_success": true }
+        }
+      }
+    ],
     "end": {
       "effect": [
-        { "u_buy_item": "RobofacCoin", "count": 4 },
+        { "u_buy_item": "RobofacCoin", "count": 6 },
         { "u_add_var": "talon", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
       ]
     },
     "dialogue": {
-      "describe": "Clear the marked dead in the supply warehouse.",
-      "offer": "We've adapted a TALON chassis to carry a laser. It's useful where a melee machine would have to cross open ground. Our supply team wants to get into a warehouse occupied by the dead. Take the unit and some cells, clear the marked group and I'll pay four coins. Keep the TALON.",
-      "accepted": "Keep the cells in your inventory when you deploy it. Give it a clear line of fire and don't step in front of it. Deactivate it to recover unused cells and reload before deployment. Clear the marked dead by whatever means works.",
-      "rejected": "I'll tell the team to hold back.",
-      "advice": "Leave the TALON a clear field of fire.",
-      "inquire": "Can the supply team go in?",
-      "success": "I'll let the supply team know they can go in. We have a working design for more of these now. Four coins for the job.",
-      "failure": "We'll have to find supplies elsewhere."
+      "describe": "Install the Hub's security authorization at the automated logistics depot.",
+      "offer": "We rely on outside salvage teams for a considerable amount of our equipment. Every time they enter a new facility, we're risking people we can't easily replace.\n\nThere's an automated logistics depot that might still be useful to us. Its cargo equipment is largely intact, but the security systems are still operating under their original credentials.\n\nI'd like you to reach the operations terminal and install a new authorization configuration. If it works, our people will be able to enter without fighting the security machines every time.",
+      "accepted": "I've marked the depot. The operations office should have a central control terminal. Install our authorization there. You don't need to destroy the guards or clear the entire building.\n\nI'll pay you six Hub coins when you've established access.",
+      "rejected": "Let me know if you change your mind. The depot isn't going anywhere.",
+      "advice": "The inventory lock is a separate operation. You can leave it alone.",
+      "inquire": "Were you able to install the authorization?",
+      "completion_response": "The depot accepted our credentials. The security systems recognize us now.",
+      "success": "Good. That gives our contractors another place to recover supplies without having to fight through automated defenses every time.\n\nWe've also finished adapting a TALON chassis to carry a laser. Owen can supply those units and their power cells now, if you're interested.\n\nHere's your payment.",
+      "failure": "That's unfortunate. We'll have to rely on other suppliers for now."
     }
   },
   {

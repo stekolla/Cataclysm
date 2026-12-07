@@ -4,6 +4,7 @@
 #include "calendar.h"
 #include "cata_utility.h"
 #include "catalua_impl.h"
+#include "computer.h"
 #include "effect.h"
 #include "game.h"
 #include "game/active_world.h"
@@ -409,6 +410,21 @@ auto mission_goto(sol::state_view lua, const std::string& id) -> sol::table {
     return location(lua);
 }
 
+auto confirm_terminal_signal(int x, int y, int z) -> void {
+    auto& here = get_map();
+    const auto local = abs_to_map_local(here, tripoint_abs_ms(x, y, z));
+    const auto& player = get_avatar();
+    if (!here.inbounds(local) || player.bub_pos().z() != local.z()
+        || rl_dist(player.bub_pos(), local) > 1 || !here.has_flag("CONSOLE", local)) {
+        throw std::runtime_error("There is no working console within reach");
+    }
+    auto* terminal = here.computer_at(local);
+    if (!terminal || !terminal->mission_action_available("mission_signal")
+        || !terminal->notify_mission_interaction("mission_signal")) {
+        throw std::runtime_error("The terminal did not complete an active mission objective");
+    }
+}
+
 auto player_info(sol::state_view lua, const avatar& u) -> sol::table {
     auto hp = lua.create_table();
     for (const auto& part : u.get_all_body_parts(true)) {
@@ -727,6 +743,7 @@ auto run_lua(const std::string& code) -> std::string {
     bind(api, "mission_complete", &mission_complete);
     bind(api, "mission_goto", &mission_goto);
     bind(api, "mission_state", &mission_state);
+    api.set_function("confirm_terminal_signal", &confirm_terminal_signal);
     bind(api, "state", &game_state);
     api.set_function("set_turn", [](const time_point& turn) { calendar::turn = turn; });
     auto env = sol::environment(lua, sol::create, lua.globals());

@@ -138,19 +138,19 @@ auto get_lua_callback(
     return maybe_table->get_or<sol::protected_function>(callback_id, sol::lua_nil);
 }
 
-auto run_lua_callback(
+static auto invoke_lua_callback(
     const std::string table_name, const std::string& callback_id,
-    const std::function<void(sol::table&)>& fill_params) -> void {
+    const std::function<void(sol::table&)>& fill_params, bool require_success) -> bool {
     lua_state* state = get_active_lua_state();
     if (state == nullptr) {
         debugmsg("Lua callback '%s' requested before Lua state was initialized", callback_id);
-        return;
+        return false;
     }
 
     sol::protected_function callback = get_lua_callback(*state, table_name, callback_id);
     if (callback == sol::lua_nil) {
         debugmsg("Lua callback '%s' was not found in game.%s", callback_id, table_name);
-        return;
+        return false;
     }
 
     try {
@@ -158,10 +158,19 @@ auto run_lua_callback(
         fill_params(params);
         sol::protected_function_result res = callback(params);
         check_func_result(res);
+        return !require_success
+            || (res.return_count() == 1 && res.get_type() == sol::type::boolean && res.get<bool>());
     } catch (std::runtime_error& e) {
         debugmsg("Failed to run Lua callback '%s' from game.%s: %s", callback_id, table_name,
                  e.what());
+        return false;
     }
+}
+
+auto run_lua_callback(
+    const std::string table_name, const std::string& callback_id,
+    const std::function<void(sol::table&)>& fill_params) -> void {
+    invoke_lua_callback(table_name, callback_id, fill_params, false);
 }
 
 auto make_lua_activity_data_table(sol::state& lua, const player_activity& act) -> sol::table {
@@ -1173,24 +1182,28 @@ auto load_lua_effect_id(const JsonObject& effect, lua_effect_kind kind) -> std::
     return id;
 }
 
-static void run_named_effect(
+static auto run_named_effect(
     lua_effect_kind kind, const std::string& id,
-    const std::function<void(sol::table&)>& fill_params) {
+    const std::function<void(sol::table&)>& fill_params, bool require_success = false) -> bool {
     if (running_named_effect) {
         debugmsg("Cannot recursively run named Lua effect '%s'", id);
-        return;
+        return false;
     }
     const auto restore = restore_on_out_of_scope(running_named_effect);
     running_named_effect = true;
-    run_lua_callback(lua_effect_table(kind), id, fill_params);
+    return invoke_lua_callback(lua_effect_table(kind), id, fill_params, require_success);
 }
 
-void run_lua_mission_effect(const std::string& id, mission& job, player& user, npc* giver) {
-    run_named_effect(lua_effect_kind::mission, id, [&](sol::table& params) {
-        params["mission"] = &job;
-        params["user"] = user.as_character();
-        params["npc"] = giver;
-    });
+auto run_lua_mission_effect(
+    const std::string& id, mission& job, player& user, npc* giver, bool require_success) -> bool {
+    return run_named_effect(
+        lua_effect_kind::mission, id,
+        [&](sol::table& params) {
+            params["mission"] = &job;
+            params["user"] = user.as_character();
+            params["npc"] = giver;
+        },
+        require_success);
 }
 
 void run_lua_dialogue_effect(const std::string& id, const dialogue& context) {

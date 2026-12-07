@@ -450,7 +450,7 @@ monster_plan_t monster::compute_plan(const monster::compute_plan_context& ctx) c
     // visibility is determined by the rate_target return value (FLT_MAX = not visible).
     {
         ZoneScopedN("cp_initial_target");
-        if (local_friendly == 0 && !waiting) {
+        if (local_friendly == 0 && !waiting && !faction.obj().player_truce) {
             const float player_dist = rate_target(::get_avatar(), dist, smart_planning);
             if (player_dist < FLT_MAX) {
                 dist = player_dist;

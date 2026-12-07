@@ -102,6 +102,13 @@
   },
   {
     "type": "MONSTER_FACTION",
+    "name": "commercial_security_authorized",
+    "base_faction": "defense_bot",
+    "player_truce": true,
+    "friendly": [ "player" ]
+  },
+  {
+    "type": "MONSTER_FACTION",
     "name": "science",
     "base_faction": "zombie",
     "neutral": [ "bot", "nether" ]

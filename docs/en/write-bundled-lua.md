@@ -63,6 +63,12 @@ Do not invoke mission progression or start another dialogue. Leave transitions, 
 standard effects in the JSON/engine lifecycle. See [mission effects](implement-a-quest.md#rewards-and-completion)
 and [dialogue effects](add-npc-dialogue.md#named-lua-effects) for authoring examples.
 
+When a stage or objective cannot be credited without a Lua effect, declare
+`"end": { "lua": "effect_name", "require_lua_success": true }`. Only an explicit `true`
+allows completion; a rejection or runtime error takes the ordinary stage failure path.
+Validate all required inputs before making persistent changes. Use `mission:get_location(id)`
+to read a registered location and its dimension ID without storing a borrowed engine object.
+
 ## Shared modules
 
 Use `require("lib.ui")` to load the [shared UI library](../../data/lua/lib/ui.lua).

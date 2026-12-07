@@ -9,6 +9,7 @@ local cvd_machine = require("lua/cvd_machine")
 local cooking = require("lua/cooking")
 local spray_can = require("lua/spray_can")
 local robofac = require("lua/robofac")
+local facility_security = require("lua/facility_security")
 local nuclear_tear = require("lua/nuclear_tear")
 local minirose = require("lua/minirose")
 local plumbing = require("lua/plumbing")
@@ -31,6 +32,7 @@ lua_traits.register(mod)
 mod.cooking = cooking
 mod.spray_can = spray_can
 mod.robofac = robofac
+mod.facility_security = facility_security
 mod.nuclear_tear = nuclear_tear
 mod.minirose = minirose
 mod.cvd_machine = cvd_machine
