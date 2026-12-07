@@ -1,0 +1,130 @@
+[
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "biomedical_research_institute_nw",
+      "biomedical_research_institute_nc",
+      "biomedical_research_institute_ne",
+      "biomedical_research_institute_sw",
+      "biomedical_research_institute_sc",
+      "biomedical_research_institute_se"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "biomedical research institute",
+    "looks_like": "office_doctor",
+    "sym": "H",
+    "color": "light_cyan",
+    "extend": { "flags": [ "SOURCE_MEDICINE" ] }
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "biomedical_research_institute_upper_nw",
+      "biomedical_research_institute_upper_ne",
+      "biomedical_research_institute_upper_sw",
+      "biomedical_research_institute_upper_se"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "biomedical research institute upper",
+    "looks_like": "office_doctor",
+    "sym": "H",
+    "color": "light_cyan",
+    "extend": { "flags": [ "SOURCE_MEDICINE" ] }
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "biomedical_research_institute_basement_nw",
+      "biomedical_research_institute_basement_nc",
+      "biomedical_research_institute_basement_ne",
+      "biomedical_research_institute_basement_sw",
+      "biomedical_research_institute_basement_sc",
+      "biomedical_research_institute_basement_se"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "biomedical research institute basement",
+    "looks_like": "office_doctor",
+    "sym": "H",
+    "color": "light_cyan",
+    "extend": { "flags": [ "SOURCE_MEDICINE" ] }
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "biomedical_research_institute_east_roof_ne", "biomedical_research_institute_east_roof_se" ],
+    "copy-from": "generic_city_building",
+    "name": "biomedical research institute roof",
+    "looks_like": "warehouse_roof",
+    "sym": "H",
+    "color": "light_cyan"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "biomedical_research_institute_upper_roof_nw",
+      "biomedical_research_institute_upper_roof_ne",
+      "biomedical_research_institute_upper_roof_sw",
+      "biomedical_research_institute_upper_roof_se"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "biomedical research institute roof",
+    "looks_like": "warehouse_roof",
+    "sym": "H",
+    "color": "light_cyan"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "advanced_materials_laboratory_nw",
+      "advanced_materials_laboratory_ne",
+      "advanced_materials_laboratory_sw",
+      "advanced_materials_laboratory_se"
+    ],
+    "copy-from": "warehouse",
+    "name": "advanced materials laboratory",
+    "looks_like": "warehouse"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "advanced_materials_laboratory_basement_nw",
+      "advanced_materials_laboratory_basement_nc",
+      "advanced_materials_laboratory_basement_ne",
+      "advanced_materials_laboratory_basement_sw",
+      "advanced_materials_laboratory_basement_sc",
+      "advanced_materials_laboratory_basement_se",
+      "advanced_materials_laboratory_basement_waste",
+      "advanced_materials_laboratory_basement_utilities",
+      "advanced_materials_laboratory_basement_cultivation"
+    ],
+    "copy-from": "warehouse",
+    "name": "advanced materials laboratory basement",
+    "looks_like": "warehouse"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "advanced_materials_laboratory_grounds_ne",
+      "advanced_materials_laboratory_grounds_se",
+      "advanced_materials_laboratory_grounds_waste",
+      "advanced_materials_laboratory_grounds_utilities",
+      "advanced_materials_laboratory_grounds_cultivation"
+    ],
+    "copy-from": "warehouse",
+    "name": "advanced materials laboratory grounds",
+    "looks_like": "field",
+    "sym": ".",
+    "color": "green"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "advanced_materials_laboratory_roof_nw",
+      "advanced_materials_laboratory_roof_ne",
+      "advanced_materials_laboratory_roof_sw",
+      "advanced_materials_laboratory_roof_se"
+    ],
+    "copy-from": "warehouse",
+    "name": "advanced materials laboratory roof",
+    "looks_like": "warehouse_roof"
+  }
+]

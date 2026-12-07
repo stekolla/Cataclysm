@@ -56,6 +56,15 @@ Rotations are `0`, `90`, `180`, and `270` degrees. `generate` and `export` **for
 They do not establish that a location can appear in a normally generated world. Use `find` to
 check natural placement.
 
+Two useful multi-floor inspection targets are the `biomedical_research_institute` and
+`advanced_materials_laboratory` [specials](../../data/json/overmap/overmap_special/research_facilities.json).
+At the institute, compare the public stairwell and east service stairs, then check that the
+implant vault has only one entrance and that its nearby terminal unlocks it from the same
+overmap tile. At the materials lab, check the open seam between the two production hall
+segments and the alternate route through chemical processing, waste handling, and maintenance.
+Its east and south ground-level extensions are grounds above the basement, not additional public
+laboratories.
+
 The default report summarizes floors, segments, doors, walkability, and generated records.
 `--include` adds positions and other captured fields only for the requested categories. `loot`
 is an alias for generated `items`, including available storage information. `monsters` also

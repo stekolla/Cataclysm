@@ -1,0 +1,1030 @@
+[
+  {
+    "type": "palette",
+    "id": "biomedical_research_institute",
+    "terrain": {
+      " ": "t_open_air",
+      ",": "t_grass",
+      "~": "t_rock",
+      "#": "t_brick_wall",
+      "X": "t_concrete_wall",
+      "Q": "t_strconc_wall",
+      "_": "t_pavement",
+      "=": "t_sidewalk",
+      "w": "t_window",
+      "+": "t_door_c",
+      "d": "t_door_glass_c",
+      "D": "t_door_metal_c",
+      "L": "t_door_metal_locked",
+      "G": "t_reinforced_glass",
+      "g": "t_window_empty",
+      "<": "t_stairs_up",
+      ">": "t_stairs_down",
+      "^": "t_ladder_up",
+      "O": "t_flat_roof",
+      "T": "t_console",
+      "!": "t_console_broken",
+      "M": "t_machinery_electronic",
+      ".": "t_floor"
+    },
+    "furniture": {
+      "b": "f_bed",
+      "k": "f_chair",
+      "h": "f_chair",
+      "c": "f_counter",
+      "i": "f_filing_cabinet",
+      "e": "f_desk",
+      "r": "f_rack",
+      "l": "f_locker",
+      "t": "f_table",
+      "s": "f_sink",
+      "S": "f_sofa",
+      "f": "f_fridge",
+      "C": "f_crate_o",
+      "R": "f_crate_c",
+      "B": "f_workbench",
+      "F": "f_dresser",
+      "j": "f_bookcase",
+      "E": "f_exercise",
+      "a": "f_autodoc",
+      "u": "f_autodoc_couch",
+      "z": "f_centrifuge",
+      "Y": "f_surgical_laser",
+      "n": "f_trashcan",
+      "p": "f_lab_bench",
+      "A": "f_standing_tank"
+    }
+  },
+  {
+    "type": "palette",
+    "id": "biomedical_research_institute_roof",
+    "terrain": { " ": "t_open_air", "O": "t_flat_roof", "v": "t_ladder_down" }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_nw",
+    "object": {
+      "fill_ter": "t_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        ",,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,####wwwww#######wwwww",
+        ",,,#.........#..........",
+        ",,,#.........#..........",
+        ",,,#...ccss..#..........",
+        ",,,#.........#..ucc.....",
+        ",,,w...MM.M..#..c.......",
+        ",,,w....u....#..e.k.....",
+        ",,,w.........+..........",
+        ",,,w.........#..........",
+        ",,,w.........#..........",
+        ",,,#.........#..........",
+        ",,,#.........#...ub.....",
+        ",,,#.........#....s.....",
+        ",,,#.........#..........",
+        ",,,#.........#..........",
+        ",,,#.........#..........",
+        ",,,#######+#########+###",
+        ",,,#....................",
+        ",,,#....................",
+        ",,,#....................",
+        ",,,#...................."
+      ],
+      "place_loot": [
+        { "x": 9, "y": 6, "group": "gear_medical", "chance": 100, "repeat": 3 },
+        { "x": 18, "y": 14, "group": "hospital_medical_items", "chance": 100, "repeat": 3 }
+      ],
+      "place_monster": [
+        { "x": 9, "y": 12, "monster": "mon_zombie", "one_or_none": true },
+        { "x": 19, "y": 9, "monster": "mon_zombie_nurse", "one_or_none": true },
+        { "x": 20, "y": 22, "monster": "mon_zombie_scientist", "one_or_none": true }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_nc",
+    "object": {
+      "fill_ter": "t_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        ",,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,",
+        "#######wwwww#######wwwww",
+        "#.......................",
+        "#.......................",
+        "#..rr.......rr..........",
+        "#......EEE..............",
+        "#......EEE..............",
+        "#.......!...............",
+        "#..............EEE......",
+        "#..............EEE......",
+        "#.......................",
+        "+.......................",
+        "#...k.k......k..........",
+        "#....t..n...............",
+        "#........E.!............",
+        "#........E..............",
+        "#.......................",
+        "######+#########+#######",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ],
+      "place_vehicles": [
+        { "x": 18, "y": 15, "vehicle": "wheelchair", "rotation": 90, "status": 1, "chance": 100 },
+        { "x": 5, "y": 12, "vehicle": "wheelchair", "rotation": 0, "status": 1, "chance": 100 }
+      ],
+      "place_loot": [
+        { "x": 3, "y": 6, "item": "cane", "chance": 100 },
+        { "x": 4, "y": 6, "item": "cane", "chance": 100 },
+        { "x": 4, "y": 6, "group": "gear_medical", "chance": 100, "repeat": 2 }
+      ],
+      "place_signs": [ { "x": 9, "y": 18, "signage": "PHYSICAL THERAPY - RETURN WALKING AIDS TO THE RACK" } ],
+      "place_monster": [
+        { "x": 5, "y": 9, "monster": "mon_zombie", "one_or_none": true },
+        { "x": 10, "y": 13, "monster": "mon_zombie", "one_or_none": true },
+        { "x": 14, "y": 11, "monster": "mon_zombie_tough", "chance": 70, "one_or_none": true },
+        { "x": 20, "y": 10, "group": "GROUP_ROBOT_MEDICAL", "chance": 25, "one_or_none": true }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_ne",
+    "object": {
+      "fill_ter": "t_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        ",,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,",
+        "#######wwwww#########,,,",
+        "#.........#.........#,,,",
+        "#.........#.........#,,,",
+        "#.ppzpp...#.........#,,,",
+        "#.s.......#..rrrrrr.#,,,",
+        "#...cc....#.......r.w,,,",
+        "#..ff.....#..c....r.w,,,",
+        "#.........#..c...ff.w,,,",
+        "#.........+.........w,,,",
+        "#.........#.........w,,,",
+        "+.........#.........#,,,",
+        "#.........#.........#,,,",
+        "#.........#.........#,,,",
+        "#.........#.........#,,,",
+        "#.........#.........w,,,",
+        "#.........#.........w,,,",
+        "##+#########+###+####,,,",
+        "....................#,,,",
+        "....................#,,,",
+        "....................#,,,",
+        "....................#,,,"
+      ],
+      "place_loot": [
+        { "x": 3, "y": 6, "group": "hospital_samples", "chance": 100, "repeat": 2 },
+        { "x": 5, "y": 6, "group": "hospital_medical_items", "chance": 100, "repeat": 4 },
+        { "x": 15, "y": 7, "group": "drugs_analgesic", "chance": 100, "repeat": 4 },
+        { "x": 17, "y": 7, "group": "gear_medical", "chance": 100, "repeat": 4 }
+      ],
+      "place_monster": [
+        { "x": 6, "y": 14, "monster": "mon_zombie_nurse", "one_or_none": true },
+        { "x": 4, "y": 11, "monster": "mon_zombie_scientist", "one_or_none": true },
+        { "x": 17, "y": 12, "monster": "mon_zombie_scientist", "one_or_none": true }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_sw",
+    "object": {
+      "fill_ter": "t_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        "===+....................",
+        ",,,#....................",
+        ",,,#....................",
+        ",,,#######+#########+###",
+        ",,,#...........#........",
+        ",,,#...........#........",
+        ",,,#..iii...j..#........",
+        ",,,#.......ek..#.fss....",
+        ",,,#..e........#........",
+        ",,,w..k...e.k..#.ttk....",
+        ",,,w...........#.kkt....",
+        ",,,w...........#........",
+        ",,,w...........#........",
+        ",,,w...........#........",
+        ",,,#...........+........",
+        ",,,#...........#........",
+        ",,,#..ll...sts.#........",
+        ",,,#...........#........",
+        ",,,#...........#........",
+        ",,,#...........#........",
+        ",,,####wwwww#######wwwww",
+        ",,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,"
+      ],
+      "place_loot": [
+        { "x": 7, "y": 6, "group": "office", "chance": 100, "repeat": 3 },
+        { "x": 12, "y": 6, "group": "doctors_books", "chance": 100, "repeat": 2 },
+        { "x": 17, "y": 7, "group": "fridge", "chance": 100, "repeat": 2 }
+      ],
+      "place_monster": [
+        { "x": 8, "y": 11, "monster": "mon_zombie", "one_or_none": true },
+        { "x": 18, "y": 17, "monster": "mon_zombie_crawler", "one_or_none": true }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_sc",
+    "object": {
+      "fill_ter": "t_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        "........................",
+        "........................",
+        "........................",
+        "######+#########+#######",
+        "#.......................",
+        "#.......................",
+        "#..cccce................",
+        "#.......k...............",
+        "#....i.......><.........",
+        "#.......................",
+        "#.......................",
+        "+.......................",
+        "#.......................",
+        "#.SS.t..k.......t..SS...",
+        "#.k............k..n.....",
+        "#..n..kC.........h......",
+        "#.......................",
+        "#.......................",
+        "#.......................",
+        "#.......................",
+        "#######wdddd#######wwwww",
+        ",,,,,,,======,,,,,,,,,,,",
+        ",,,,,,,======,,,,,,,,,,,",
+        ",,,,,,,======,,,,,,,,,,,"
+      ],
+      "place_signs": [ { "x": 6, "y": 7, "signage": "PATIENT CHECK-IN" } ],
+      "place_loot": [
+        { "x": 7, "y": 16, "item": "briefcase", "chance": 100 },
+        { "x": 11, "y": 17, "item": "paper", "chance": 100, "repeat": [ 2, 5 ] },
+        { "x": 2, "y": 13, "group": "dresser", "chance": 100, "repeat": 2 },
+        { "x": 5, "y": 13, "group": "waitingroom", "chance": 100, "repeat": 2 }
+      ],
+      "place_monster": [
+        { "x": 7, "y": 11, "monster": "mon_zombie", "one_or_none": true },
+        { "x": 12, "y": 17, "monster": "mon_zombie", "one_or_none": true },
+        { "x": 18, "y": 15, "monster": "mon_zombie_crawler", "chance": 65, "one_or_none": true },
+        { "x": 15, "y": 7, "monster": "mon_zombie_nurse", "one_or_none": true }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_se",
+    "object": {
+      "fill_ter": "t_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        "....................#,,,",
+        "....................#,,,",
+        "....................#,,,",
+        "##+#########+########,,,",
+        "#.........#.........#,,,",
+        "#..ucc....#.........#,,,",
+        "#....s....#.........#,,,",
+        "#..b......#..rrrrr..#,,,",
+        "#.........#..C...l..#,,,",
+        "#.........#......l..w,,,",
+        "#.........#......l..w,,,",
+        "+#####+####.........w,,,",
+        "#.........#.........w,,,",
+        "#.........#.........w___",
+        "#.........#.........#___",
+        "#..bcc....D.........D___",
+        "#....s....#....>....#___",
+        "#.........#.........#___",
+        "#.........#.........#,,,",
+        "#.........#.........#,,,",
+        "#######wwwww#########,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,"
+      ],
+      "place_signs": [ { "x": 19, "y": 15, "signage": "STAFF AND DELIVERIES" } ],
+      "place_loot": [
+        { "x": 5, "y": 5, "group": "hospital_medical_items", "chance": 100, "repeat": 2 },
+        { "x": 4, "y": 15, "group": "gear_medical", "chance": 100, "repeat": 2 }
+      ],
+      "place_monster": [
+        { "x": 5, "y": 17, "monster": "mon_zombie", "one_or_none": true },
+        { "x": 13, "y": 15, "monster": "mon_zombie_tough", "one_or_none": true },
+        { "x": 7, "y": 8, "monster": "mon_zombie_nurse", "one_or_none": true }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_upper_nw",
+    "object": {
+      "fill_ter": "t_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        "                        ",
+        "                        ",
+        "                        ",
+        "   ####wwwww#######wwwww",
+        "   #......#......#......",
+        "   #......#......#......",
+        "   #.bF...#.bF...#.bF...",
+        "   #.b....#.b....#.b....",
+        "   w..k...#..k...#..k...",
+        "   w......#......#......",
+        "   w......#......#......",
+        "   w......#......#......",
+        "   w......#......#......",
+        "   #......#......#......",
+        "   #......#......#......",
+        "   ####+######+######+##",
+        "   #....................",
+        "   #.SS...t...SS....j...",
+        "   #....................",
+        "   #######+#########+###",
+        "   #....................",
+        "   #....................",
+        "   #....................",
+        "   #...................."
+      ],
+      "place_loot": [
+        { "x": 6, "y": 6, "group": "dresser", "chance": 100, "repeat": 2 },
+        { "x": 13, "y": 6, "group": "dresser", "chance": 100, "repeat": 2 },
+        { "x": 20, "y": 6, "group": "dresser", "chance": 100, "repeat": 2 },
+        { "x": 10, "y": 17, "group": "waitingroom", "chance": 100, "repeat": 2 }
+      ],
+      "place_monster": [
+        { "x": 6, "y": 11, "monster": "mon_zombie", "one_or_none": true },
+        { "x": 20, "y": 12, "monster": "mon_zombie", "one_or_none": true },
+        { "x": 16, "y": 22, "monster": "mon_zombie", "one_or_none": true },
+        { "x": 13, "y": 12, "monster": "mon_zombie_crawler", "one_or_none": true }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_upper_ne",
+    "object": {
+      "fill_ter": "t_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        "                        ",
+        "                        ",
+        "                        ",
+        "#######wwwww#########OOO",
+        "#...................#OOO",
+        "#...................#OOO",
+        "#..bMc..bMc..bMc....#OOO",
+        "#..b....b....b......#OOO",
+        "#..k....k....k......wOOO",
+        "#...................wOOO",
+        "#...................wOOO",
+        "#..bMc..b!c..bMc....wOOO",
+        "#..b....b....b......wOOO",
+        "+...................#OOO",
+        "#...................#OOO",
+        "#.........cccc...i..#OOO",
+        "#............e.k....#OOO",
+        "#.........RR....SS..#OOO",
+        "#.....C!............#OOO",
+        "######+##############OOO",
+        "....................#OOO",
+        "....................#OOO",
+        "....................#OOO",
+        "....................#OOO"
+      ],
+      "place_signs": [ { "x": 9, "y": 16, "signage": "MONITORED RECOVERY - NURSING STATION" } ],
+      "place_fields": [
+        { "x": 3, "y": 6, "field": "fd_blood", "intensity": 1 },
+        { "x": 4, "y": 7, "field": "fd_blood", "intensity": 1 },
+        { "x": 8, "y": 12, "field": "fd_blood", "intensity": 1 },
+        { "x": 9, "y": 13, "field": "fd_blood", "intensity": 1 },
+        { "x": 14, "y": 12, "field": "fd_blood", "intensity": 1 },
+        { "x": 10, "y": 16, "field": "fd_blood", "intensity": 1 },
+        { "x": 8, "y": 18, "field": "fd_blood", "intensity": 1 },
+        { "x": 6, "y": 20, "field": "fd_blood", "intensity": 1 }
+      ],
+      "place_loot": [
+        { "x": 5, "y": 6, "group": "gear_medical", "chance": 100, "repeat": 2 },
+        { "x": 12, "y": 15, "group": "hospital_medical_items", "chance": 100, "repeat": 4 }
+      ],
+      "place_monster": [
+        { "x": 5, "y": 12, "monster": "mon_zombie_crawler", "one_or_none": true },
+        { "x": 6, "y": 10, "monster": "mon_zombie_nurse", "one_or_none": true },
+        { "x": 13, "y": 13, "monster": "mon_zombie_nurse", "one_or_none": true },
+        { "x": 15, "y": 18, "monster": "mon_zombie_nurse", "one_or_none": true }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_upper_sw",
+    "object": {
+      "fill_ter": "t_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        "   #....................",
+        "   #....................",
+        "   #....................",
+        "   #######+#########+###",
+        "   #...........#........",
+        "   #...........#........",
+        "   #...........#........",
+        "   #..je...i...#........",
+        "   #...k.......#..k.k.k.",
+        "   w......ek...#..ttttt.",
+        "   w...........+...k.k..",
+        "   w...........#........",
+        "   w...........#........",
+        "   w...........#........",
+        "   #...........#........",
+        "   #...........#........",
+        "   #..ii....jj.#........",
+        "   #...........#........",
+        "   #...........#........",
+        "   #...........#........",
+        "   ####wwwww#######wwwww",
+        "                        ",
+        "                        ",
+        "                        "
+      ],
+      "place_loot": [
+        { "x": 6, "y": 7, "group": "doctors_books", "chance": 100, "repeat": 3 },
+        { "x": 7, "y": 7, "group": "office", "chance": 100, "repeat": 2 },
+        { "x": 13, "y": 16, "group": "science", "chance": 100, "repeat": 2 }
+      ],
+      "place_monster": [
+        { "x": 9, "y": 10, "monster": "mon_zombie_scientist", "one_or_none": true },
+        { "x": 20, "y": 13, "monster": "mon_zombie_scientist", "chance": 75, "one_or_none": true }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_upper_se",
+    "object": {
+      "fill_ter": "t_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        "....................#OOO",
+        "....................#OOO",
+        "....................#OOO",
+        "######+##############OOO",
+        "#...................#OOO",
+        "#...................#OOO",
+        "#...................#OOO",
+        "#.ffcs..............#OOO",
+        "#...tk........>.....#OOO",
+        "#...k...............wOOO",
+        "#...................wOOO",
+        "+.........######+###wOOO",
+        "#...................wOOO",
+        "#...................wOOO",
+        "#...................#OOO",
+        "#...........rrrr..l.#OOO",
+        "#.................l.#OOO",
+        "#...........ccs..^..#OOO",
+        "#...................#OOO",
+        "#...................#OOO",
+        "#######wwwww#########OOO",
+        "                        ",
+        "                        ",
+        "                        "
+      ],
+      "place_loot": [
+        { "x": 2, "y": 7, "group": "fridge", "chance": 100, "repeat": 3 },
+        { "x": 13, "y": 15, "group": "gear_medical", "chance": 100, "repeat": 4 }
+      ],
+      "place_monster": [
+        { "x": 3, "y": 13, "monster": "mon_zombie", "one_or_none": true },
+        { "x": 14, "y": 14, "monster": "mon_zombie_scientist", "one_or_none": true }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_basement_nw",
+    "object": {
+      "fill_ter": "t_thconc_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        "~~~~~~~~~~~~~~~~~~~~~~~~",
+        "~~~~~~~~~~~~~~~~~~~~~~~~",
+        "~~XXXXXXXXXXXXXXXXXXXXXX",
+        "~~X..........X..........",
+        "~~X..........X..........",
+        "~~X..ccs.c...X..ccs.c...",
+        "~~X..r.......X..r.......",
+        "~~X......au..X.....au...",
+        "~~X.......u..X..........",
+        "~~X.....Y....X....Y.....",
+        "~~X..........X..........",
+        "~~X..........X..........",
+        "~~X..........X..........",
+        "~~X..........X..........",
+        "~~X..........X..........",
+        "~~X..........X..........",
+        "~~X..........X..........",
+        "~~XXXXXXDXXXXXXXXXXDXXXX",
+        "~~X.....................",
+        "~~X.....................",
+        "~~X.....................",
+        "~~X.....................",
+        "~~X.....................",
+        "~~X....................."
+      ],
+      "place_fields": [
+        { "x": 10, "y": 7, "field": "fd_blood", "intensity": 1 },
+        { "x": 10, "y": 8, "field": "fd_blood", "intensity": 1 },
+        { "x": 9, "y": 9, "field": "fd_blood", "intensity": 1 },
+        { "x": 10, "y": 9, "field": "fd_blood", "intensity": 1 },
+        { "x": 11, "y": 9, "field": "fd_blood", "intensity": 1 },
+        { "x": 11, "y": 10, "field": "fd_blood", "intensity": 1 },
+        { "x": 20, "y": 8, "field": "fd_blood", "intensity": 1 },
+        { "x": 20, "y": 9, "field": "fd_blood", "intensity": 1 }
+      ],
+      "place_loot": [
+        { "x": 7, "y": 5, "item": "anesthetic", "chance": 100 },
+        { "x": 18, "y": 5, "item": "anesthetic", "chance": 100 },
+        { "x": 5, "y": 5, "group": "surgery", "chance": 100, "repeat": 4 },
+        { "x": 16, "y": 5, "group": "surgery", "chance": 100, "repeat": 4 },
+        { "x": 9, "y": 5, "group": "autodoc_supplies", "chance": 100, "repeat": 2 },
+        { "x": 20, "y": 5, "group": "autodoc_supplies", "chance": 100, "repeat": 2 }
+      ],
+      "place_monster": [
+        { "x": 7, "y": 9, "monster": "mon_zombie_surgeon", "one_or_none": true },
+        { "x": 17, "y": 11, "monster": "mon_zombie_surgeon", "one_or_none": true },
+        { "x": 10, "y": 14, "monster": "mon_zombie_scientist", "one_or_none": true },
+        { "x": 21, "y": 13, "monster": "mon_zombie_scientist", "one_or_none": true },
+        { "x": 16, "y": 9, "monster": "mon_nursebot_defective", "one_or_none": true }
+      ],
+      "terrain": { ".": "t_thconc_floor" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_basement_nc",
+    "object": {
+      "fill_ter": "t_thconc_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        "~~~~~~~~~~~~~~~~~~~~~~~~",
+        "~~~~~~~~~~~~~~~~~~~~~~~~",
+        "XXXXXXXXXXXXXXXXXXXXXXXX",
+        "X.......................",
+        "X.......................",
+        "X..p!!pp.....rr.........",
+        "X..c....................",
+        "X....uMM....ccc.........",
+        "X.....M!......c.........",
+        "X....!..................",
+        "X.......................",
+        "X.......................",
+        "X.......................",
+        "X.......................",
+        "X....e!!...RRC..........",
+        "X....k..................",
+        "X........ccc............",
+        "X.......................",
+        "X.......................",
+        "X.......................",
+        "D.......................",
+        "X.......................",
+        "X.......................",
+        "X......................."
+      ],
+      "place_loot": [
+        { "x": 7, "y": 8, "item": "cable", "chance": 100, "repeat": 3 },
+        { "x": 6, "y": 5, "group": "electronics", "chance": 100, "repeat": 4 },
+        { "x": 14, "y": 7, "group": "science", "chance": 100, "repeat": 3 },
+        { "x": 5, "y": 14, "group": "schematics", "chance": 100, "repeat": 2 }
+      ],
+      "place_monster": [
+        { "x": 9, "y": 10, "monster": "mon_zombie_scientist", "one_or_none": true },
+        { "x": 14, "y": 13, "monster": "mon_zombie_scientist", "one_or_none": true },
+        { "x": 17, "y": 15, "monster": "mon_zombie_technician", "one_or_none": true },
+        { "x": 7, "y": 12, "monster": "mon_prototype_cyborg", "one_or_none": true }
+      ],
+      "terrain": { ".": "t_thconc_floor" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_basement_ne",
+    "object": {
+      "fill_ter": "t_thconc_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        "~~~~~~~~~~~~~~~~~~~~~~~~",
+        "~~~~~~~~~~~~~~~~~~~~~~~~",
+        "XXXXXXXXXXXXXXXXXXXXXX~~",
+        "X....................X~~",
+        "X.QQQQQQQQQQQQQQQQQQ.X~~",
+        "X.Q................Q.X~~",
+        "X.Q................Q.X~~",
+        "X.Q..RRRR..RRRRR...Q.X~~",
+        "X.Q..r........r....Q.X~~",
+        "X.Q..r........r....Q.X~~",
+        "X.Q................Q.X~~",
+        "X.Q................Q.X~~",
+        "X.Q................Q.X~~",
+        "X.Q................Q.X~~",
+        "X.Q................Q.X~~",
+        "X.Q................Q.X~~",
+        "X.Q..rrr....cei....Q.X~~",
+        "X.Q...........i....Q.X~~",
+        "X.Q................Q.X~~",
+        "X.Q................Q.X~~",
+        "X.Q................Q.X~~",
+        "X.QQQQQQQQQLQQQQQQQQ.X~~",
+        "X.......T............X~~",
+        "X....................X~~"
+      ],
+      "computers": {
+        "T": {
+          "name": "Implant inventory and access control",
+          "security": 4,
+          "options": [ { "name": "Unlock implant vault", "action": "unlock" } ],
+          "failures": [ { "action": "shutdown" }, { "action": "alarm" } ]
+        }
+      },
+      "place_signs": [
+        { "x": 6, "y": 10, "signage": "COMMERCIAL / CLINICAL STOCK" },
+        { "x": 14, "y": 8, "signage": "RESTRICTED RESEARCH STOCK" }
+      ],
+      "place_loot": [
+        { "x": 7, "y": 7, "group": "bionics_commercial", "chance": 100, "repeat": [ 2, 4 ] },
+        { "x": 13, "y": 7, "group": "bionics_advanced", "chance": 100, "repeat": [ 2, 3 ] },
+        { "x": 15, "y": 7, "group": "bionics_experimental", "chance": 25 },
+        { "x": 13, "y": 16, "group": "office", "chance": 100, "repeat": 2 }
+      ],
+      "place_monster": [
+        { "x": 11, "y": 13, "monster": "mon_security_android", "one_or_none": true },
+        { "x": 7, "y": 14, "monster": "mon_zombie_labsecurity", "one_or_none": true },
+        { "x": 15, "y": 15, "monster": "mon_zombie_labsecurity", "chance": 50, "one_or_none": true }
+      ],
+      "terrain": { ".": "t_thconc_floor" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_basement_sw",
+    "object": {
+      "fill_ter": "t_thconc_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        "~~XXXXXXXDXXXXXXXXXDXXXX",
+        "~~X.....................",
+        "~~X.....................",
+        "~~X..!cc..!.........!cc.",
+        "~~X.....................",
+        "~~X.....................",
+        "~~X.....................",
+        "~~X.....................",
+        "~~XXDGGXXXXDGGXXXXDgGXXX",
+        "~~X......X......X.......",
+        "~~X......X......X.......",
+        "~~X......X......X.......",
+        "~~X......X......X.......",
+        "~~X......X......X.......",
+        "~~X......X......X...b...",
+        "~~X..bb..X......X...b...",
+        "~~X......X......X.......",
+        "~~X......X...bb.X.......",
+        "~~X......X......X.......",
+        "~~X......X......X.......",
+        "~~X......X......X.......",
+        "~~XXXXXXXXXXXXXXXXXXXXXX",
+        "~~~~~~~~~~~~~~~~~~~~~~~~",
+        "~~~~~~~~~~~~~~~~~~~~~~~~"
+      ],
+      "place_signs": [ { "x": 10, "y": 6, "signage": "ISOLATION - OBSERVATION ONLY" } ],
+      "place_monster": [
+        { "x": 6, "y": 13, "monster": "mon_broken_cyborg", "one_or_none": true },
+        { "x": 13, "y": 14, "monster": "mon_broken_cyborg", "one_or_none": true },
+        { "x": 21, "y": 16, "monster": "mon_prototype_cyborg", "one_or_none": true }
+      ],
+      "terrain": { ".": "t_thconc_floor" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_basement_sc",
+    "object": {
+      "fill_ter": "t_thconc_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        "XXXXXXXXXXXDXXXXXXXXXXXX",
+        "X.......................",
+        "X.......................",
+        "X...!!!ccc..............",
+        "X.......e.k.............",
+        "X.....i.................",
+        "X.......................",
+        "X.......................",
+        "X............<..........",
+        "D.......................",
+        "X.......................",
+        "X.......................",
+        "X.......................",
+        "X.......................",
+        "X.......................",
+        "X..............rrr.c....",
+        "X.......................",
+        "X.......................",
+        "X.......................",
+        "X.......................",
+        "X.......................",
+        "XXXXXXXXXXXXXXXXXXXXXXXX",
+        "~~~~~~~~~~~~~~~~~~~~~~~~",
+        "~~~~~~~~~~~~~~~~~~~~~~~~"
+      ],
+      "place_signs": [ { "x": 5, "y": 5, "signage": "NEURAL PROCEDURE CONTROL" } ],
+      "terrain": { ".": "t_thconc_floor" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_basement_se",
+    "object": {
+      "fill_ter": "t_thconc_floor",
+      "palettes": [ "biomedical_research_institute" ],
+      "rows": [
+        "X....................X~~",
+        "X....................X~~",
+        "X....................X~~",
+        "X....................X~~",
+        "X....................X~~",
+        "XXXXXXXXXDXXXXXXXXXXXX~~",
+        "X....................X~~",
+        "X....................X~~",
+        "X..BBBB....rr........X~~",
+        "D...C.....MM.........X~~",
+        "X......c..M!.........X~~",
+        "X.......l............X~~",
+        "X....................X~~",
+        "X....................X~~",
+        "X....................X~~",
+        "X....................X~~",
+        "X..............<.....X~~",
+        "X...AA...rr..........X~~",
+        "X....................X~~",
+        "X....................X~~",
+        "X....................X~~",
+        "XXXXXXXXXXXXXXXXXXXXXX~~",
+        "~~~~~~~~~~~~~~~~~~~~~~~~",
+        "~~~~~~~~~~~~~~~~~~~~~~~~"
+      ],
+      "place_signs": [ { "x": 16, "y": 15, "signage": "SERVICE STAIR / EQUIPMENT SHOP" } ],
+      "place_loot": [
+        { "x": 4, "y": 8, "group": "electronics", "chance": 100, "repeat": 4 },
+        { "x": 5, "y": 8, "group": "tools_common", "chance": 100, "repeat": 2 },
+        { "x": 9, "y": 17, "group": "robotics_service_parts", "chance": 100, "repeat": 2 }
+      ],
+      "terrain": { ".": "t_thconc_floor" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_east_roof_ne",
+    "object": {
+      "fill_ter": "t_open_air",
+      "palettes": [ "biomedical_research_institute_roof" ],
+      "rows": [
+        "                        ",
+        "                        ",
+        "                        ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   "
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_east_roof_se",
+    "object": {
+      "fill_ter": "t_open_air",
+      "palettes": [ "biomedical_research_institute_roof" ],
+      "rows": [
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "                        ",
+        "                        ",
+        "                        "
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_upper_roof_nw",
+    "object": {
+      "fill_ter": "t_open_air",
+      "palettes": [ "biomedical_research_institute_roof" ],
+      "rows": [
+        "                        ",
+        "                        ",
+        "                        ",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO"
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_upper_roof_ne",
+    "object": {
+      "fill_ter": "t_open_air",
+      "palettes": [ "biomedical_research_institute_roof" ],
+      "rows": [
+        "                        ",
+        "                        ",
+        "                        ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   "
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_upper_roof_sw",
+    "object": {
+      "fill_ter": "t_open_air",
+      "palettes": [ "biomedical_research_institute_roof" ],
+      "rows": [
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "   OOOOOOOOOOOOOOOOOOOOO",
+        "                        ",
+        "                        ",
+        "                        "
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "biomedical_research_institute_upper_roof_se",
+    "object": {
+      "fill_ter": "t_open_air",
+      "palettes": [ "biomedical_research_institute_roof" ],
+      "rows": [
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOvOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "OOOOOOOOOOOOOOOOOOOOO   ",
+        "                        ",
+        "                        ",
+        "                        "
+      ]
+    }
+  }
+]
