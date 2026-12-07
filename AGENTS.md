@@ -54,5 +54,7 @@ counting, reference discovery, and inheritance tracing. Prefer targeted queries 
 large files. Avoid parsing JSON with regular expressions or writing temporary readers for operations
 the utility supports.
 
-Use the [visual map editor](utilities/map-editor/README.md) to inspect, edit, or render mapgen
-layouts without building the game. Verify engine-dependent behavior in the game.
+Follow the [map-design skill](.agents/skills/map-design/SKILL.md) when authoring or reviewing
+locations or making substantial layout changes. Use the [visual map editor](utilities/map-editor/README.md)
+and [generated-map inspection](docs/en/game-inspect.md) to evaluate layout quality; registration,
+data loading, and connectivity checks are not enough. Verify gameplay-dependent behavior in the browser.

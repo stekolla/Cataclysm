@@ -49,9 +49,11 @@ Run `python3 scripts/data_query.py validate --path PATH` for syntax, then run th
 game data-load checks and focused tests. Follow [build validation](../build-validation/SKILL.md)
 and [browser testing](../browser-testing/SKILL.md) where the change requires them.
 
-For locations, start with `location validate ID` to check registration and references. Use the
+For locations, start with `location validate ID` to check registration and references. For
+authoring, substantial layout changes, or layout review, follow the [map-design skill](../map-design/SKILL.md)
+and review both authored previews and generated maps. Use the
 [location verification workflow](../../../docs/en/game-inspect.md#choose-the-cheapest-check)
-to decide when to inspect generated output, sample natural placement, or play through an interaction.
+to choose additional checks such as natural placement sampling or interactive playthroughs.
 
 See the [command reference](../../../docs/en/data-query.md) for filters, projections, output
 formats, and worked examples.
