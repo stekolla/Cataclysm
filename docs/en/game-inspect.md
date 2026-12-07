@@ -65,6 +65,16 @@ segments and the alternate route through chemical processing, waste handling, an
 Its east and south ground-level extensions are grounds above the basement, not additional public
 laboratories.
 
+Three other research-facility specials have distinct inspection targets:
+
+- `precision_electronics_plant`: follow the loading entrance into the assembly hall, then
+  check the view from the railed upper gallery and the access terminal at finished storage.
+- `military_technology_development_center`: check the open seam in the prototype hangar and
+  compare the guarded basement stairs with the service stairs. The vault opens from its
+  own terminal, separate from the augmentation laboratory.
+- `applied_physics_research_campus`: check the hall across all four segments, its open space
+  and upper walkways, and the separate stair approaches to the basement equipment.
+
 The default report summarizes floors, segments, doors, walkability, and generated records.
 `--include` adds positions and other captured fields only for the requested categories. `loot`
 is an alias for generated `items`, including available storage information. `monsters` also

@@ -126,5 +126,229 @@
     "copy-from": "warehouse",
     "name": "advanced materials laboratory roof",
     "looks_like": "warehouse_roof"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "precision_electronics_plant_ground_11",
+      "precision_electronics_plant_ground_12",
+      "precision_electronics_plant_ground_13",
+      "precision_electronics_plant_ground_21",
+      "precision_electronics_plant_ground_22",
+      "precision_electronics_plant_ground_23",
+      "precision_electronics_plant_ground_31",
+      "precision_electronics_plant_ground_32",
+      "precision_electronics_plant_ground_33"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "precision electronics and photonics plant",
+    "looks_like": "warehouse",
+    "sym": "P",
+    "color": "light_cyan"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "precision_electronics_plant_roof_11",
+      "precision_electronics_plant_roof_12",
+      "precision_electronics_plant_roof_13",
+      "precision_electronics_plant_roof_21",
+      "precision_electronics_plant_roof_31",
+      "precision_electronics_plant_roof_22_upper",
+      "precision_electronics_plant_roof_23_upper",
+      "precision_electronics_plant_roof_32_upper",
+      "precision_electronics_plant_roof_33_upper"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "precision electronics and photonics plant roof",
+    "looks_like": "warehouse_roof",
+    "sym": "P",
+    "color": "light_cyan"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "precision_electronics_plant_upper_22",
+      "precision_electronics_plant_upper_23",
+      "precision_electronics_plant_upper_32",
+      "precision_electronics_plant_upper_33"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "precision electronics and photonics plant upper floor",
+    "looks_like": "warehouse",
+    "sym": "P",
+    "color": "light_cyan"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "precision_electronics_plant_basement_22",
+      "precision_electronics_plant_basement_23",
+      "precision_electronics_plant_basement_32",
+      "precision_electronics_plant_basement_33"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "precision electronics and photonics plant basement",
+    "looks_like": "warehouse",
+    "sym": "P",
+    "color": "light_cyan"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "military_technology_development_center_ground_11",
+      "military_technology_development_center_ground_12",
+      "military_technology_development_center_ground_13",
+      "military_technology_development_center_ground_14",
+      "military_technology_development_center_ground_21",
+      "military_technology_development_center_ground_22",
+      "military_technology_development_center_ground_23",
+      "military_technology_development_center_ground_24",
+      "military_technology_development_center_ground_31",
+      "military_technology_development_center_ground_32",
+      "military_technology_development_center_ground_33",
+      "military_technology_development_center_ground_34"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "military technology development center",
+    "looks_like": "warehouse",
+    "sym": "D",
+    "color": "green"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "military_technology_development_center_roof_11",
+      "military_technology_development_center_roof_12",
+      "military_technology_development_center_roof_13",
+      "military_technology_development_center_roof_14",
+      "military_technology_development_center_roof_21",
+      "military_technology_development_center_roof_24",
+      "military_technology_development_center_roof_31",
+      "military_technology_development_center_roof_34",
+      "military_technology_development_center_roof_22_upper",
+      "military_technology_development_center_roof_23_upper",
+      "military_technology_development_center_roof_32_upper",
+      "military_technology_development_center_roof_33_upper"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "military technology development center roof",
+    "looks_like": "warehouse_roof",
+    "sym": "D",
+    "color": "green"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "military_technology_development_center_upper_22",
+      "military_technology_development_center_upper_23",
+      "military_technology_development_center_upper_32",
+      "military_technology_development_center_upper_33"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "military technology development center upper floor",
+    "looks_like": "warehouse",
+    "sym": "D",
+    "color": "green"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "military_technology_development_center_basement_22",
+      "military_technology_development_center_basement_23",
+      "military_technology_development_center_basement_24",
+      "military_technology_development_center_basement_32",
+      "military_technology_development_center_basement_33",
+      "military_technology_development_center_basement_34"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "military technology development center basement",
+    "looks_like": "warehouse",
+    "sym": "D",
+    "color": "green"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "applied_physics_research_campus_ground_11",
+      "applied_physics_research_campus_ground_12",
+      "applied_physics_research_campus_ground_13",
+      "applied_physics_research_campus_ground_14",
+      "applied_physics_research_campus_ground_21",
+      "applied_physics_research_campus_ground_22",
+      "applied_physics_research_campus_ground_23",
+      "applied_physics_research_campus_ground_24",
+      "applied_physics_research_campus_ground_31",
+      "applied_physics_research_campus_ground_32",
+      "applied_physics_research_campus_ground_33",
+      "applied_physics_research_campus_ground_34",
+      "applied_physics_research_campus_ground_41",
+      "applied_physics_research_campus_ground_42",
+      "applied_physics_research_campus_ground_43",
+      "applied_physics_research_campus_ground_44"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "applied physics research campus",
+    "looks_like": "warehouse",
+    "sym": "P",
+    "color": "magenta"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "applied_physics_research_campus_roof_11",
+      "applied_physics_research_campus_roof_14",
+      "applied_physics_research_campus_roof_21",
+      "applied_physics_research_campus_roof_31",
+      "applied_physics_research_campus_roof_32",
+      "applied_physics_research_campus_roof_33",
+      "applied_physics_research_campus_roof_41",
+      "applied_physics_research_campus_roof_43",
+      "applied_physics_research_campus_roof_44",
+      "applied_physics_research_campus_roof_12_upper",
+      "applied_physics_research_campus_roof_13_upper",
+      "applied_physics_research_campus_roof_22_upper",
+      "applied_physics_research_campus_roof_23_upper",
+      "applied_physics_research_campus_roof_24_upper",
+      "applied_physics_research_campus_roof_33_upper",
+      "applied_physics_research_campus_roof_34_upper"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "applied physics research campus roof",
+    "looks_like": "warehouse_roof",
+    "sym": "P",
+    "color": "magenta"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "applied_physics_research_campus_upper_12",
+      "applied_physics_research_campus_upper_13",
+      "applied_physics_research_campus_upper_22",
+      "applied_physics_research_campus_upper_23",
+      "applied_physics_research_campus_upper_24",
+      "applied_physics_research_campus_upper_34"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "applied physics research campus upper floor",
+    "looks_like": "warehouse",
+    "sym": "P",
+    "color": "magenta"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "applied_physics_research_campus_basement_22",
+      "applied_physics_research_campus_basement_23",
+      "applied_physics_research_campus_basement_24",
+      "applied_physics_research_campus_basement_32",
+      "applied_physics_research_campus_basement_33",
+      "applied_physics_research_campus_basement_34"
+    ],
+    "copy-from": "generic_city_building",
+    "name": "applied physics research campus basement",
+    "looks_like": "warehouse",
+    "sym": "P",
+    "color": "magenta"
   }
 ]
