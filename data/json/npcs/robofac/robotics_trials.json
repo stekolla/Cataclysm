@@ -87,19 +87,22 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_ROBOTICS_RECON",
     "name": { "str": "Eyes in the Dark" },
-    "description": "Recover the field recorder from the marked warehouse and bring it to Dr. Sokolov.",
+    "description": "Recover the Hub survey team's field recorder from the marked office building and bring it to Dr. Sokolov.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "hub_recon_recorder",
     "difficulty": 3,
     "value": 500,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "abandonedwarehouse_4", "z": 0, "reveal_radius": 1 },
+      "assign_mission_target": { "om_terrain": "small_office", "z": 0, "reveal_radius": 1 },
       "update_mapgen": {
-        "place_item": [ { "item": "hub_recon_recorder", "x": 11, "y": 13 } ],
-        "place_monster": [ { "monster": "mon_zombie", "x": 10, "y": 8 }, { "monster": "mon_zombie", "x": 17, "y": 11 } ]
-      },
-      "effect": [ { "u_buy_item": "hub_recon" }, { "u_buy_item": "hub_recon_receiver" } ]
+        "place_item": [
+          { "item": "hub_recon_recorder", "x": 12, "y": 18 },
+          { "item": "paper", "x": 12, "y": 18 },
+          { "item": "flashlight", "x": 12, "y": 17 },
+          { "item": "backpack", "x": 13, "y": 17 }
+        ]
+      }
     },
     "end": {
       "effect": [
@@ -108,11 +111,11 @@
       ]
     },
     "dialogue": {
-      "describe": "Recover the field recorder from the marked warehouse.",
-      "offer": "One of our field teams left a recorder inside a warehouse when they had to pull out. I've got a small reconnaissance drone that could help you see what's ahead. Bring back the recorder; the drone and receiver are yours, with four coins for the recovery.",
-      "accepted": "Activate the drone beside you and carry the receiver. Examine it for orders or to pack it up. Find the recorder inside the marked warehouse. Don't clear the building unless you need to.",
+      "describe": "Recover the field recorder from the marked office building.",
+      "offer": "A Hub survey team pulled out of a small office building and left their field recorder behind. The rooms and corridors make it hard to see what's around the next corner. Fletcher sells a reconnaissance drone with a receiver if you want one. Bring me the recorder and I'll pay four Hub coins.",
+      "accepted": "I've marked the office building. Look for the desk where the team set up; they left in a hurry. You only need to bring back the recorder.",
       "rejected": "It can wait.",
-      "advice": "Carry the receiver; the drone marks hostile creatures, not rooms or items.",
+      "advice": "If you use a drone, carry the receiver to see the hostiles it marks. It won't locate the recorder.",
       "inquire": "Did you find the recorder?",
       "success": "The field logs survived. That's a much better record than what the team could remember afterward. I'll put it to use. Here's your payment.",
       "failure": "I'll work from the team's account."
@@ -221,24 +224,22 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_ROBOTICS_REGEN",
     "name": { "str": "Self-Sustaining Systems" },
-    "description": "Clear both groups of marked dead at the warehouse and report to Dr. Sokolov.",
-    "goal": "MGOAL_KILL_MONSTERS",
-    "monster_kill_goal": 0,
+    "description": "Recover the damaged self-repairing prototype's core from the sewage treatment plant and bring it to Dr. Sokolov.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "hub_regen_core",
     "difficulty": 5,
     "value": 900,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "abandonedwarehouse_3", "z": 0, "reveal_radius": 1 },
+      "assign_mission_target": { "om_terrain": "sewage_treatment_1_0_0", "om_special": "Sewage Treatment Plant", "z": 0, "reveal_radius": 1 },
       "update_mapgen": {
-        "place_monster": [
-          { "monster": "mon_zombie", "x": 15, "y": 9, "target": true },
-          { "monster": "mon_zombie_tough", "x": 16, "y": 10, "target": true },
-          { "monster": "mon_zombie", "x": 7, "y": 14, "target": true },
-          { "monster": "mon_zombie", "x": 9, "y": 14, "target": true },
-          { "monster": "mon_zombie_tough", "x": 14, "y": 14, "target": true }
-        ]
-      },
-      "effect": { "u_buy_item": "hub_regenerative" }
+        "place_item": [
+          { "item": "hub_regen_core", "x": 18, "y": 14 },
+          { "item": "broken_hub_regenerative", "x": 18, "y": 14 },
+          { "item": "scrap", "x": 19, "y": 15 }
+        ],
+        "place_fields": [ { "field": "fd_oil", "intensity": 1, "x": 18, "y": 14 }, { "field": "fd_oil", "intensity": 1, "x": 18, "y": 15 } ]
+      }
     },
     "end": {
       "effect": [
@@ -247,14 +248,14 @@
       ]
     },
     "dialogue": {
-      "describe": "Clear both groups of marked dead at the warehouse.",
-      "offer": "Okafor and I have been working on a material that can seal damage in a joint while the machine is active. There's a warehouse with dead on both sides. It would be a useful job for a machine that can recover between fights. Keep the android, and five coins if both groups are cleared.",
-      "accepted": "Activate it beside you and examine it for orders. Handle one group at a time if possible; give the unit time between fights. It only repairs while active. Clear both marked groups and keep the unit.",
-      "rejected": "The salvage team can wait.",
-      "advice": "Keep the android active if you want it to mend.",
-      "inquire": "Are both groups down?",
-      "success": "The salvage team can go in now. Okafor and I have a good basis for the next batch of joints. Here are five coins.",
-      "failure": "We'll leave that warehouse alone."
+      "describe": "Recover the self-repairing prototype's core from the marked sewage treatment plant.",
+      "offer": "Okafor and I sent a self-repairing prototype to a sewage treatment plant to see how its regenerative materials held up under harsh industrial conditions. It's stopped responding. Bring back its core and I'll pay five Hub coins.",
+      "accepted": "I've marked the maintenance workshop where the last signal came from. Look for the wreck near the workbench. If the shell is split open, take the core and leave the rest.",
+      "rejected": "I'll keep trying to reach it.",
+      "advice": "The core is all I need. Don't try to carry the whole chassis out.",
+      "inquire": "Did you recover the core?",
+      "success": "The core's damaged, but the logs should still be readable. Okafor and I can work out where the repairs stopped keeping up. Here are five coins. Owen can sell you one of our self-repair androids now.",
+      "failure": "I'll let Okafor know we lost the prototype."
     }
   },
   {
@@ -300,11 +301,23 @@
     "id": "hub_recon_recorder",
     "looks_like": "mp3",
     "name": { "str": "Hub 01 field recorder" },
-    "description": "A recorder a Hub 01 team left behind in a warehouse.",
+    "description": "A field recorder left behind when a Hub 01 survey team evacuated an office building.",
     "symbol": ";",
     "color": "light_gray",
     "material": [ "plastic", "steel" ],
     "weight": "500 g",
+    "volume": "500 ml"
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_regen_core",
+    "looks_like": "hub_robotics_control_module",
+    "name": { "str": "damaged self-repair prototype core" },
+    "description": "The control core of a Hub 01 self-repair prototype.  Its casing is cracked, but it may still hold the test logs.",
+    "symbol": ";",
+    "color": "light_gray",
+    "material": [ "plastic", "steel" ],
+    "weight": "600 g",
     "volume": "500 ml"
   },
   {

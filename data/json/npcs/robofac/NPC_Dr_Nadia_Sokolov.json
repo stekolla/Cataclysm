@@ -15,18 +15,17 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_ROBOTICS_CONTROL",
     "name": { "str": "Command and Control" },
-    "description": "Recover the control module from the marked warehouse and bring it to Dr. Sokolov at Hub 01.",
+    "description": "Recover the control module from the marked robotics service center and bring it to Dr. Sokolov at Hub 01.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "hub_robotics_control_module",
     "difficulty": 3,
     "value": 500,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "warehouse", "om_special": "warehouse", "reveal_radius": 1, "z": 0 },
+      "assign_mission_target": { "om_terrain": "s_robotics_service", "reveal_radius": 1, "z": 0 },
       "update_mapgen": {
-        "set": [ { "point": "terrain", "id": "t_door_c", "x": 4, "y": 2 } ],
-        "place_item": [ { "item": "hub_robotics_control_module", "x": 8, "y": 11 } ],
-        "place_monster": [ { "monster": "mon_riotbot", "x": 8, "y": 9 } ]
+        "place_item": [ { "item": "hub_robotics_control_module", "x": 14, "y": 8 } ],
+        "place_monster": [ { "monster": "mon_security_android", "x": 16, "y": 8 } ]
       },
       "effect": { "u_buy_item": "hub_robotics_controller" }
     },
@@ -37,9 +36,9 @@
       ]
     },
     "dialogue": {
-      "describe": "Recover the control module from the marked warehouse.",
-      "offer": "I need a known working control module to compare with Prado's recorder. There's a warehouse with a riot-control robot inside. Recover the module and I'll give you three Hub coins. I've also got a controller you can keep.",
-      "accepted": "Here is a charged controller. Activate it, choose Interrupt hostile robot, and select the bot when it's visible within ten tiles. It will stop attacking for a few seconds. Recover the module from the marked warehouse and bring it here. Keep the controller.",
+      "describe": "Recover the control module from the marked robotics service center.",
+      "offer": "I need a working control module to compare with Prado's recorder. There should be one on an electronics workbench at a robotics service center. A commercial security android is still on duty there. Bring me the module for three Hub coins. I'll issue you a controller you can keep.",
+      "accepted": "Here's a charged controller. Activate it, choose Interrupt hostile robot, and select the android when it's visible within ten tiles. That will stop it briefly. The module should be on a workbench in the electronics room. Bring it back here and keep the controller.",
       "rejected": "All right. I'll keep studying the recorder.",
       "advice": "Interrupt the bot with the controller; destruction isn't required.",
       "inquire": "Did you get the module?",
@@ -234,7 +233,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_SOKOLOV_CONTROL_OFFER",
-    "dynamic_line": "I need a known working control module to compare with Prado's recorder. There's a warehouse with a riot-control robot inside. Recover the module and I'll give you three Hub coins. I've also got a controller you can keep.",
+    "dynamic_line": "I need a working control module to compare with Prado's recorder. There should be one on an electronics workbench at a robotics service center. A commercial security android is still on duty there. Bring me the module for three Hub coins. I'll issue you a controller you can keep.",
     "responses": [
       {
         "text": "Do I have to destroy the robot?",
@@ -248,7 +247,7 @@
       },
       {
         "text": "I'll retrieve the module.",
-        "reply": "Here is a charged controller. Activate it, choose Interrupt hostile robot, and select the bot when it's visible within ten tiles. It will stop attacking for a few seconds. Recover the module from the marked warehouse and bring it here. Keep the controller.",
+        "reply": "Here's a charged controller. Activate it, choose Interrupt hostile robot, and select the android when it's visible within ten tiles. That will stop it briefly. The module should be on a workbench in the electronics room. Bring it back here and keep the controller.",
         "effect": { "add_mission": "MISSION_HUB_ROBOTICS_CONTROL" },
         "condition": {
           "and": [
@@ -367,7 +366,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_SOKOLOV_RECON_OFFER",
-    "dynamic_line": "One of our field teams left a recorder inside a warehouse when they had to pull out. I've got a small reconnaissance drone that could help you see what's ahead. Bring back the recorder; the drone and receiver are yours, with four coins for the recovery.",
+    "dynamic_line": "A Hub survey team pulled out of a small office building and left their field recorder behind. The rooms and corridors make it hard to see what's around the next corner. Fletcher sells a reconnaissance drone with a receiver if you want one. Bring me the recorder and I'll pay four Hub coins.",
     "responses": [
       {
         "text": "Will it show me the whole building?",
@@ -382,7 +381,7 @@
       },
       {
         "text": "I'll find the recorder.",
-        "reply": "Activate the drone beside you and carry the receiver. Examine it for orders or to pack it up. Find the recorder inside the marked warehouse. Don't clear the building unless you need to.",
+        "reply": "I've marked the office building. Look for the desk where the team set up; they left in a hurry. You only need to bring back the recorder.",
         "effect": { "add_mission": "MISSION_HUB_ROBOTICS_RECON" },
         "condition": {
           "and": [
@@ -571,11 +570,11 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_SOKOLOV_REGEN_OFFER",
-    "dynamic_line": "Okafor and I have been working on a material that can seal damage in a joint while the machine is active. There's a warehouse with dead on both sides. It would be a useful job for a machine that can recover between fights. Keep the android, and five coins if both groups are cleared.",
+    "dynamic_line": "Okafor and I sent a self-repairing prototype to a sewage treatment plant to see how its regenerative materials held up under harsh industrial conditions. It's stopped responding. Bring back its core and I'll pay five Hub coins.",
     "responses": [
       {
         "text": "Will it repair itself indefinitely?",
-        "reply": "It can mend damage while active. That doesn't mean it can't be destroyed. Give it time to recover rather than treating it as expendable.",
+        "reply": "It can mend some damage while active, but there's a limit. The core should tell us what the machine was dealing with before it went offline.",
         "condition": {
           "and": [
             { "not": { "u_has_var": "bodyguard", "type": "dialogue", "context": "hub_robotics", "value": "" } },
@@ -591,8 +590,8 @@
         }
       },
       {
-        "text": "I'll take the self-repair unit.",
-        "reply": "Activate it beside you and examine it for orders. Handle one group at a time if possible; give the unit time between fights. It only repairs while active. Clear both marked groups and keep the unit.",
+        "text": "I'll recover the core.",
+        "reply": "I've marked the maintenance workshop where the last signal came from. Look for the wreck near the workbench. If the shell is split open, take the core and leave the rest.",
         "effect": { "add_mission": "MISSION_HUB_ROBOTICS_REGEN" },
         "condition": {
           "and": [

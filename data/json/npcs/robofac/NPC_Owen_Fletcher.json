@@ -12,6 +12,35 @@
     "faction": "robofac"
   },
   {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ROBOTICS_SPARE_PARTS",
+    "name": { "str": "Spare Parts" },
+    "description": "Bring three sensor modules to Owen Fletcher to restock the Hub 01 robotics workshop.",
+    "goal": "MGOAL_FIND_ITEM",
+    "item": "sensor_module",
+    "count": 3,
+    "difficulty": 2,
+    "value": 400,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 4 },
+        { "u_add_var": "spare_parts", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Bring Owen Fletcher three sensor modules.",
+      "offer": "I'm short three sensor modules for the workshop. New or salvaged, I don't mind as long as they work. Bring me three and I'll pay four Hub coins.",
+      "accepted": "Any three will do. Try a robotics service center, or see what you can salvage from broken robots. No need to make a special trip if you've already got some.",
+      "rejected": "All right. I'll leave them on the stock list.",
+      "advice": "Check spare parts shelves or salvage the modules from damaged robots.",
+      "inquire": "Have you got all three sensor modules?",
+      "completion_response": "Here are the three sensor modules you needed.",
+      "success": "That puts us back in stock. Here are your four coins.",
+      "failure": "I'll keep them on the stock list."
+    }
+  },
+  {
     "type": "talk_topic",
     "id": "TALK_HUB_OWEN_FLETCHER",
     "dynamic_line": {
@@ -24,6 +53,24 @@
     },
     "responses": [
       { "text": "What field equipment can I buy?", "topic": "TALK_HUB_FLETCHER_STOCK" },
+      {
+        "text": "Does the workshop need anything?",
+        "topic": "TALK_HUB_FLETCHER_SPARE_PARTS_OFFER",
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_SPARE_PARTS" } },
+            {
+              "not": { "u_has_var": "spare_parts", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+            }
+          ]
+        }
+      },
+      {
+        "text": "I'm here about the sensor modules.",
+        "topic": "TALK_MISSION_LIST_ASSIGNED",
+        "condition": { "not": "has_no_assigned_mission" }
+      },
       {
         "text": "Do you repair the machines that come back?",
         "reply": "The Hub's own equipment, yes. The field units we issue to contractors are a different matter. I can supply replacements when we've got an approved design. I don't have a public repair service set up."
@@ -45,9 +92,31 @@
   },
   {
     "type": "talk_topic",
+    "id": "TALK_HUB_FLETCHER_SPARE_PARTS_OFFER",
+    "dynamic_line": "I'm short three sensor modules for the workshop. New or salvaged, I don't mind as long as they work. Bring me three and I'll pay four Hub coins.",
+    "responses": [
+      {
+        "text": "I'll get you the sensor modules.",
+        "reply": "Any three will do. Try a robotics service center, or see what you can salvage from broken robots. No need to make a special trip if you've already got some.",
+        "effect": { "add_mission": "MISSION_HUB_ROBOTICS_SPARE_PARTS" },
+        "condition": {
+          "and": [
+            { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+            { "not": { "u_has_mission": "MISSION_HUB_ROBOTICS_SPARE_PARTS" } },
+            {
+              "not": { "u_has_var": "spare_parts", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
+            }
+          ]
+        }
+      },
+      { "text": "Back to the workshop.", "topic": "TALK_NONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
     "id": "TALK_HUB_FLETCHER_STOCK",
     "allow_back": true,
-    "dynamic_line": "Here is what I can issue. Some designs are still being tested; if you have already been issued one for a trial, I can sell you a replacement where the current stock rules permit it.",
+    "dynamic_line": "Here is what I can issue. Some designs are still being tested. Once a design is approved for field use, I can sell you a unit or replace one you've already been issued.",
     "responses": [
       {
         "text": "I'd like a controller for $30.",
@@ -72,15 +141,10 @@
         "effect": { "u_buy_item": "hub_bodyguard", "cost": 25000 }
       },
       {
-        "text": "I'd like a recon drone for $100.",
+        "text": "I'd like a recon drone kit with receiver for $100.",
         "topic": "TALK_HUB_FLETCHER_STOCK",
-        "condition": {
-          "or": [
-            { "u_has_mission": "MISSION_HUB_ROBOTICS_RECON" },
-            { "u_has_var": "recon", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-          ]
-        },
-        "effect": { "u_buy_item": "hub_recon", "cost": 10000 }
+        "condition": { "u_has_var": "control", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
+        "effect": { "u_buy_item": "hub_recon_kit", "cost": 10000 }
       },
       {
         "text": "I'd like a laser TALON for $250.",
@@ -108,12 +172,7 @@
       {
         "text": "I'd like a self-repair android for $300.",
         "topic": "TALK_HUB_FLETCHER_STOCK",
-        "condition": {
-          "or": [
-            { "u_has_mission": "MISSION_HUB_ROBOTICS_REGEN" },
-            { "u_has_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" }
-          ]
-        },
+        "condition": { "u_has_var": "regen", "type": "dialogue", "context": "hub_robotics", "value": "complete" },
         "effect": { "u_buy_item": "hub_regenerative", "cost": 30000 }
       },
       {

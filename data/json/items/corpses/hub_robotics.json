@@ -53,6 +53,26 @@
     "use_action": { "type": "place_monster", "monster_id": "mon_hub_recon", "is_pet": true, "moves": 100 }
   },
   {
+    "type": "GENERIC",
+    "id": "hub_recon_kit",
+    "looks_like": "hub_recon",
+    "name": { "str": "Hub 01 reconnaissance drone kit" },
+    "description": "A packed reconnaissance drone and its receiver.  Activate the kit to unpack both pieces.",
+    "weight": "10 kg",
+    "volume": "21 L",
+    "price": "100 USD",
+    "material": [ "plastic", "steel" ],
+    "symbol": ";",
+    "color": "light_gray",
+    "use_action": { "type": "unpack", "group": "hub_recon_kit_contents" }
+  },
+  {
+    "type": "item_group",
+    "id": "hub_recon_kit_contents",
+    "subtype": "collection",
+    "items": [ "hub_recon", "hub_recon_receiver" ]
+  },
+  {
     "type": "TOOL",
     "id": "hub_talon",
     "copy-from": "hub_bodyguard",
