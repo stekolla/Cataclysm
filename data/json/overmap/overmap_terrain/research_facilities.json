@@ -200,14 +200,22 @@
       "military_technology_development_center_ground_12",
       "military_technology_development_center_ground_13",
       "military_technology_development_center_ground_14",
+      "military_technology_development_center_ground_15",
       "military_technology_development_center_ground_21",
       "military_technology_development_center_ground_22",
       "military_technology_development_center_ground_23",
       "military_technology_development_center_ground_24",
+      "military_technology_development_center_ground_25",
       "military_technology_development_center_ground_31",
       "military_technology_development_center_ground_32",
       "military_technology_development_center_ground_33",
-      "military_technology_development_center_ground_34"
+      "military_technology_development_center_ground_34",
+      "military_technology_development_center_ground_35",
+      "military_technology_development_center_ground_41",
+      "military_technology_development_center_ground_42",
+      "military_technology_development_center_ground_43",
+      "military_technology_development_center_ground_44",
+      "military_technology_development_center_ground_45"
     ],
     "copy-from": "generic_city_building",
     "name": "military technology development center",
@@ -223,13 +231,18 @@
       "military_technology_development_center_roof_13",
       "military_technology_development_center_roof_14",
       "military_technology_development_center_roof_21",
+      "military_technology_development_center_roof_22",
+      "military_technology_development_center_roof_23",
       "military_technology_development_center_roof_24",
-      "military_technology_development_center_roof_31",
-      "military_technology_development_center_roof_34",
-      "military_technology_development_center_roof_22_upper",
-      "military_technology_development_center_roof_23_upper",
+      "military_technology_development_center_roof_25",
+      "military_technology_development_center_roof_31_upper",
       "military_technology_development_center_roof_32_upper",
-      "military_technology_development_center_roof_33_upper"
+      "military_technology_development_center_roof_33",
+      "military_technology_development_center_roof_41_upper",
+      "military_technology_development_center_roof_42_upper",
+      "military_technology_development_center_roof_43",
+      "military_technology_development_center_roof_44",
+      "military_technology_development_center_roof_45"
     ],
     "copy-from": "generic_city_building",
     "name": "military technology development center roof",
@@ -240,10 +253,10 @@
   {
     "type": "overmap_terrain",
     "id": [
-      "military_technology_development_center_upper_22",
-      "military_technology_development_center_upper_23",
+      "military_technology_development_center_upper_31",
       "military_technology_development_center_upper_32",
-      "military_technology_development_center_upper_33"
+      "military_technology_development_center_upper_41",
+      "military_technology_development_center_upper_42"
     ],
     "copy-from": "generic_city_building",
     "name": "military technology development center upper floor",
@@ -254,12 +267,15 @@
   {
     "type": "overmap_terrain",
     "id": [
-      "military_technology_development_center_basement_22",
       "military_technology_development_center_basement_23",
       "military_technology_development_center_basement_24",
+      "military_technology_development_center_basement_31",
       "military_technology_development_center_basement_32",
       "military_technology_development_center_basement_33",
-      "military_technology_development_center_basement_34"
+      "military_technology_development_center_basement_34",
+      "military_technology_development_center_basement_41",
+      "military_technology_development_center_basement_42",
+      "military_technology_development_center_basement_43"
     ],
     "copy-from": "generic_city_building",
     "name": "military technology development center basement",

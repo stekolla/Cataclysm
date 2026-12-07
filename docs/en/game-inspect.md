@@ -69,14 +69,13 @@ Three other research-facility specials have distinct inspection targets:
 
 - `precision_electronics_plant`: follow the loading entrance into the assembly hall, then
   check the view from the railed upper gallery and the access terminal at finished storage.
-- `military_technology_development_center`: follow the marked freight aisle from the machine
-  shop through the prototype hangar to receiving, and follow the pedestrian path from the
-  checkpoint into administration. Follow the staff hall past the changing rooms and up to the
-  upper-floor corridor, then check the separate stair to the maintenance roof. In the yard,
-  check that the mobility course and observation apron stay separate from the fenced range.
-  In the basement, check that the guard lobby is the only normal entrance to the clinical
-  wing and that the utility aisle connects both basement stair landings without crossing
-  either of the two terminal-controlled doors.
+- `military_technology_development_center`: this 5×4 surface prototype contains architecture
+  only. From the south entrance, follow the pedestrian path to administration and the drive
+  through the inner checkpoint to the freight courtyard. Check the direct approaches to the
+  workshop, hangar, warehouse and maintenance bays, and the separate access to range control.
+  Compare the administration stair landings against the upper floor and roof. In the basement,
+  check the personnel entrance, the warehouse stairs and adjacent freight shaft, and the
+  controlled corridor between the clinical and engineering wings. The freight lift is not operational.
 - `applied_physics_research_campus`: check the hall across all four segments, its open space
   and upper walkways, and the separate stair approaches to the basement equipment.
 
