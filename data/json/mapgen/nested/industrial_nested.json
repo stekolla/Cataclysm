@@ -3,6 +3,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "industrial_center_workroom_1",
+    "reuse": { "kind": "room", "activities": [ "fabrication", "metalworking" ] },
     "//": "Variant 1, dedicated to production of oxy-acetylene and related metalworking tasks.",
     "object": {
       "mapgensize": [ 8, 8 ],
@@ -29,6 +30,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "industrial_center_workroom_2",
+    "reuse": { "kind": "room", "activities": [ "fabrication", "additive_manufacturing" ] },
     "//": "Variant 2, 3D printing workshop with associated storage.",
     "object": {
       "mapgensize": [ 8, 8 ],

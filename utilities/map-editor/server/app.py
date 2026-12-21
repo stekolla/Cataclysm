@@ -1,17 +1,21 @@
 """Local HTTP interface for the map editor and its optional assistant."""
 
 import json
+import logging
 import os
-from contextlib import aclosing
+from contextlib import aclosing, asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .generation import Acceptance, Generation, Manual, Resume, Revision, RoomPin, Start, Version
+from .generation import Message as DesignMessage
 from .locations import location, locations, overlay
 from .mapgen import MAX_CELLS
 from .repository import ConflictError, Repository
@@ -48,7 +52,7 @@ class NewMap(BaseModel):
     palette: str | None = None
 
 
-class Message(BaseModel):
+class AssistantMessage(BaseModel):
     role: Literal["assistant", "user"]
     content: str = Field(max_length=24000)
 
@@ -56,7 +60,7 @@ class Message(BaseModel):
 class AssistantRequest(MapEdit):
     selection: list[int] | None = None
     scope: Literal["read", "selection", "map"]
-    messages: list[Message] = Field(min_length=1, max_length=32)
+    messages: list[AssistantMessage] = Field(min_length=1, max_length=32)
     draft: list[dict] = Field(default_factory=list, max_length=65536)
     image: str | None = Field(default=None, max_length=4_000_000)
 
@@ -64,7 +68,15 @@ class AssistantRequest(MapEdit):
 def create_app(root=None):
     repo = Repository(root)
     atlases = Tilesets(repo.root)
-    app = FastAPI(title="Cataclysm: Fault Lines Map Editor", docs_url=None, redoc_url=None, openapi_url=None)
+    generation = Generation(repo)
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        yield
+        await generation.shutdown()
+
+    app = FastAPI(title="Cataclysm: Fault Lines Map Editor", docs_url=None, redoc_url=None, openapi_url=None,
+                  lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
     @app.middleware("http")
@@ -81,6 +93,16 @@ def create_app(root=None):
     async def invalid_input(_request, error):
         return JSONResponse({"detail": str(error)}, status_code=400)
 
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request: Request, error: RequestValidationError):
+        errors = error.errors()
+        logging.getLogger(__name__).warning(
+            "Invalid %s %s request: %s", request.method, request.url.path,
+            [(issue["loc"], issue["type"]) for issue in errors[:3]],
+        )
+        reasons = "; ".join(dict.fromkeys(issue["msg"] for issue in errors[:3]))
+        return JSONResponse({"detail": f"Invalid editor request: {reasons}."}, status_code=422)
+
     @app.exception_handler(ConflictError)
     async def conflict(_request, error):
         return JSONResponse({"detail": str(error)}, status_code=409)
@@ -91,7 +113,8 @@ def create_app(root=None):
 
     @app.get("/api/status")
     def status():
-        return {"ai": bool(os.environ.get("OPENAI_API_KEY")), "warnings": repo.warnings + atlases.warnings}
+        return {"ai": bool(os.environ.get("OPENAI_API_KEY")), "generation_planner": "semantic",
+                "warnings": repo.warnings + atlases.warnings}
 
     @app.post("/api/refresh")
     def refresh():
@@ -156,7 +179,8 @@ def create_app(root=None):
     @app.post("/api/assistant")
     async def assistant(payload: AssistantRequest):
         if not os.environ.get("OPENAI_API_KEY"):
-            return JSONResponse({"detail": "Set OPENAI_API_KEY in the server environment to enable AI."}, status_code=503)
+            logging.getLogger(__name__).warning("Assistant request blocked: OPENAI_API_KEY is not set.")
+            return JSONResponse({"detail": "The AI assistant is unavailable."}, status_code=503)
         if payload.placement_changes:
             raise ValueError("Save or discard placement edits before using the assistant.")
         from .ai.assistant import stream_assistant
@@ -168,6 +192,61 @@ def create_app(root=None):
                     yield json.dumps(event, ensure_ascii=False) + "\n"
 
         return StreamingResponse(events(), media_type="application/x-ndjson", headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/generation")
+    def generation_list():
+        return generation.list()
+
+    @app.post("/api/generation")
+    async def generation_start(payload: Start):
+        if not os.environ.get("OPENAI_API_KEY"):
+            logging.getLogger(__name__).warning("Location design request blocked: OPENAI_API_KEY is not set.")
+            return JSONResponse({"detail": "AI design is unavailable."}, status_code=503)
+        return generation.start(payload)
+
+    @app.get("/api/generation/{ident}")
+    def generation_status(ident: str):
+        return generation.status(ident)
+
+    @app.get("/api/generation/{ident}/floor")
+    def generation_floor(ident: str, z: int, checkpoint: str | None = None):
+        return generation.floor(ident, z, checkpoint)
+
+    @app.post("/api/generation/{ident}/message")
+    async def generation_message(ident: str, payload: DesignMessage):
+        return generation.send(ident, payload)
+
+    @app.post("/api/generation/{ident}/resume")
+    async def generation_resume(ident: str, payload: Resume):
+        return generation.resume(ident, payload)
+
+    @app.post("/api/generation/{ident}/pin-room")
+    async def generation_pin_room(ident: str, payload: RoomPin):
+        return generation.pin_room(ident, payload)
+
+    @app.post("/api/generation/{ident}/revise")
+    async def generation_revise(ident: str, payload: Revision):
+        return generation.revise(ident, payload)
+
+    @app.post("/api/generation/{ident}/cancel")
+    async def generation_cancel(ident: str):
+        return generation.stop(ident)
+
+    @app.post("/api/generation/{ident}/manual")
+    async def generation_manual(ident: str, payload: Manual):
+        return generation.manual(ident, payload)
+
+    @app.post("/api/generation/{ident}/unlock")
+    async def generation_unlock(ident: str, payload: Version):
+        return generation.unlock(ident, payload.version)
+
+    @app.post("/api/generation/{ident}/save")
+    async def generation_save(ident: str, payload: Acceptance):
+        return generation.save(ident, payload)
+
+    @app.post("/api/generation/{ident}/discard")
+    async def generation_discard(ident: str, payload: Version):
+        return generation.discard(ident, payload.version)
 
     if DIST.is_dir():
         app.mount("/", StaticFiles(directory=DIST, html=True), name="frontend")

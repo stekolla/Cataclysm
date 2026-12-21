@@ -738,6 +738,10 @@ void load_and_add_mapgen_function(
 }
 
 static void load_nested_mapgen(const JsonObject& jio, const std::string& id_base) {
+    if (jio.has_member("reuse")) {
+        // Authoring tooling validates this contract; it does not change runtime generation.
+        jio.get_object("reuse").allow_omitted_members();
+    }
     const std::string mgtype = jio.get_string("method");
     if (mgtype == "json") {
         if (jio.has_object("object")) {
@@ -4124,13 +4128,10 @@ auto jmapgen_setmap::apply(
 
 auto jmapgen_setmap::has_vehicle_collision(const mapgendata& dat, const point_rel_ms& offset) const
     -> bool {
-    const auto get = [](const jmapgen_int& v, int v_offset) { return v.get() + v_offset; };
-    const auto x_get = std::bind(get, x, offset.x());
-    const auto y_get = std::bind(get, y, offset.y());
-    const auto x2_get = std::bind(get, x2, offset.x());
-    const auto y2_get = std::bind(get, y2, offset.y());
-    const auto start = point_omt_ms(x_get(), y_get());
-    auto end = start;
+    const auto xmin = std::minmax(x.val, x.valmax);
+    const auto ymin = std::minmax(y.val, y.valmax);
+    auto start = point_omt_ms(xmin.first, ymin.first);
+    auto end = point_omt_ms(xmin.second, ymin.second);
     switch (op) {
         case JMAPGEN_SETMAP_TER:
         case JMAPGEN_SETMAP_FURN:
@@ -4143,14 +4144,16 @@ auto jmapgen_setmap::has_vehicle_collision(const mapgendata& dat, const point_re
         case JMAPGEN_SETMAP_SQUARE_TER:
         case JMAPGEN_SETMAP_SQUARE_FURN:
         case JMAPGEN_SETMAP_SQUARE_TRAP:
-            end.x() = x2_get();
-            end.y() = y2_get();
+            start.x() = std::min({start.x(), x2.val, x2.valmax});
+            start.y() = std::min({start.y(), y2.val, y2.valmax});
+            end.x() = std::max({end.x(), x2.val, x2.valmax});
+            end.y() = std::max({end.y(), y2.val, y2.valmax});
             break;
         /* if it's not a terrain, furniture, or trap, it can't collide */
         default:
             return false;
     }
-    for (const auto& p : dat.m.points_in_rectangle(start, end)) {
+    for (const auto& p : dat.m.points_in_rectangle(start + offset, end + offset)) {
         if (dat.m.veh_at(p)) { return true; }
     }
     return false;
@@ -4353,8 +4356,10 @@ auto jmapgen_objects::has_vehicle_collision(const mapgendata& dat, const point_r
         auto where = obj.first;
         where.offset(-offset);
         const auto& what = *obj.second;
-        if (what.has_vehicle_collision(dat, point_rel_ms(where.x.get(), where.y.get()))) {
-            return true;
+        const auto candidates = dat.m.points_in_rectangle(
+            point_omt_ms(where.x.val, where.y.val), point_omt_ms(where.x.valmax, where.y.valmax));
+        for (const auto& point : candidates) {
+            if (what.has_vehicle_collision(dat, point_rel_ms(point.raw()))) { return true; }
         }
     }
     return false;
@@ -6455,13 +6460,13 @@ auto update_mapgen_function_json::setup_internal(const JsonObject& /*jo*/) -> bo
 }
 
 auto update_mapgen_function_json::update_map(
-    const tripoint_abs_omt& omt_pos, const tripoint_rel_ms& offset, mission* miss,
-    bool verify) const -> bool {
+    const tripoint_abs_omt& omt_pos, const dimension_id& dimension, const tripoint_rel_ms& offset,
+    mission* miss, bool verify) const -> bool {
     if (omt_pos == overmap::invalid_tripoint) {
         debugmsg("Mapgen update function called with overmap::invalid_tripoint");
         return false;
     }
-    auto update_tmap = mapgen_constructor(MAPBUFFER_REGISTRY.get(g_active_dimension_id));
+    auto update_tmap = mapgen_constructor(MAPBUFFER_REGISTRY.get(dimension));
     update_tmap.load(omt_pos);
 
     mapgendata
@@ -6503,12 +6508,13 @@ auto update_mapgen_function_json::update_map(
     };
     rotation_guard rot(md_with_params);
 
-    for (const jmapgen_setmap& elem : setmap_points) {
-        if (verify && elem.has_vehicle_collision(md_with_params, offset)) { return false; }
-        elem.apply(md_with_params, offset);
+    if (verify && has_vehicle_collision(md_with_params, offset)) {
+        DebugLog(DL::Warn, DC::Main)
+            << "Mapgen update: vehicle collision at " << md.m.get_abs_omt().to_string();
+        return false;
     }
+    for (const jmapgen_setmap& elem : setmap_points) { elem.apply(md_with_params, offset); }
 
-    if (verify && objects.has_vehicle_collision(md_with_params, offset)) { return false; }
     objects.apply(md_with_params, offset);
 
     resolve_regional_terrain_and_furniture(md_with_params);
@@ -6516,25 +6522,41 @@ auto update_mapgen_function_json::update_map(
     return true;
 }
 
-auto add_mapgen_update_func(const JsonObject& jo, bool& defer) -> mapgen_update_func {
+static auto run_update_in_dimension(
+    const std::string& id, const tripoint_abs_omt& omt_pos, const dimension_id& dimension,
+    mission* miss, bool verify) -> bool {
+    const auto update_function = update_mapgen.find(id);
+    if (update_function == update_mapgen.end() || update_function->second.empty()) {
+        DebugLog(DL::Warn, DC::Main) << "Unknown mapgen update: " << id;
+        return false;
+    }
+    const mapgen_trace::source_scope trace({.id = id});
+    return update_function->second[0]
+        ->update_map(omt_pos, dimension, tripoint_rel_ms::zero(), miss, verify);
+}
+
+auto add_mapgen_update_func(const JsonObject& jo, bool& defer, bool verify) -> mapgen_update_func {
     if (jo.has_string("mapgen_update_id")) {
         const std::string mapgen_update_id = jo.get_string("mapgen_update_id");
-        const auto update_function =
-            [mapgen_update_id](const tripoint_abs_omt& omt_pos, mission* miss) {
-                run_mapgen_update_func(mapgen_update_id, omt_pos, miss, false);
-            };
-        return update_function;
+        return [mapgen_update_id, verify](
+                   const tripoint_abs_omt& omt_pos, const dimension_id& dimension, mission* miss) {
+            return run_update_in_dimension(mapgen_update_id, omt_pos, dimension, miss, verify);
+        };
     }
 
     update_mapgen_function_json json_data(json_source_location{});
     mapgen_defer::defer = defer;
     if (!json_data.setup_update(jo)) {
-        const auto null_function = [](const tripoint_abs_omt&, mission*) {};
-        return null_function;
+        defer = mapgen_defer::defer;
+        mapgen_defer::jsi = JsonObject();
+        if (!defer) { jo.throw_error("Could not load the inline mapgen update"); }
+        return {};
     }
-    const auto update_function = [json_data](const tripoint_abs_omt& omt_pos, mission* miss) {
-        json_data.update_map(omt_pos, tripoint_rel_ms::zero(), miss);
-    };
+    const auto update_function =
+        [json_data,
+         verify](const tripoint_abs_omt& omt_pos, const dimension_id& dimension, mission* miss) {
+            return json_data.update_map(omt_pos, dimension, tripoint_rel_ms::zero(), miss, verify);
+        };
     defer = mapgen_defer::defer;
     mapgen_defer::jsi = JsonObject();
     return update_function;
@@ -6543,12 +6565,8 @@ auto add_mapgen_update_func(const JsonObject& jo, bool& defer) -> mapgen_update_
 auto run_mapgen_update_func(
     const std::string& update_mapgen_id, const tripoint_abs_omt& omt_pos, mission* miss,
     bool cancel_on_collision) -> bool {
-    const auto update_function = update_mapgen.find(update_mapgen_id);
-
-    if (update_function == update_mapgen.end() || update_function->second.empty()) { return false; }
-    const mapgen_trace::source_scope trace({.id = update_mapgen_id});
-    return update_function->second[0]
-        ->update_map(omt_pos, tripoint_rel_ms::zero(), miss, cancel_on_collision);
+    return run_update_in_dimension(
+        update_mapgen_id, omt_pos, g_active_dimension_id, miss, cancel_on_collision);
 }
 
 auto run_mapgen_update_func(

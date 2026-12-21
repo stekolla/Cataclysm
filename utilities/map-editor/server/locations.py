@@ -1,6 +1,7 @@
 """Resolve declared overmap floors and preview a subset of update mapgen."""
 
 from collections import defaultdict
+import re
 
 from .mapgen import coordinate
 
@@ -56,6 +57,37 @@ def locations(repo, q=""):
         if entries:
             result.append({"id": ident, "floors": sorted({point[2] for point, _ in entries})})
     return result
+
+
+def site_roles(repo, ident):
+    result = defaultdict(set)
+    site = repo.definitions["overmap_special"][ident]
+    declared = {_point(entry.get("point")) for entry in site.get("overmaps", [])}
+    for anchor in site.get("site_anchors", []):
+        if "role" not in anchor:
+            continue
+        role, square = anchor["role"], anchor.get("square")
+        tile = _point(anchor.get("omt"))
+        if (not isinstance(role, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", role)
+                or tile is None or tile not in declared or not isinstance(square, list) or len(square) != 2
+                or any(type(n) is not int or not 0 <= n < OMT_SIZE for n in square)):
+            raise ValueError(f"{ident}: invalid site role anchor {anchor.get('id')!r}.")
+        result[role].add((tile[0] * OMT_SIZE + square[0], tile[1] * OMT_SIZE + square[1], tile[2]))
+    return dict(result)
+
+
+def map_locations(repo, doc):
+    """Find exact instances of an authored map in resolvable fixed locations."""
+    specials = repo.definitions.get("overmap_special", {})
+    ids = set(doc["ids"])
+    for ident in sorted(specials):
+        entries = []
+        _append_special(specials, ident, (0, 0, 0), (), entries, [])
+        floors = {point[2] for point, terrain in entries if terrain in ids or terrain.removesuffix("_north") in ids}
+        for z in sorted(floors):
+            for segment in location(repo, ident, z)["segments"]:
+                if segment["key"] == doc["key"]:
+                    yield ident, z, segment
 
 
 def _map_index(repo, wanted, warnings):

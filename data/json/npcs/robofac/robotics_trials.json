@@ -25,6 +25,8 @@
         "destination": "rescue_site",
         "start": {
           "update_mapgen": {
+            "location": "rescue_site",
+            "require_success": true,
             "place_furniture": [ { "furn": "f_crate_o", "x": 11, "y": 14 } ],
             "place_item": [
               { "item": "wrench", "x": 11, "y": 14 },
@@ -144,11 +146,11 @@
         "reveal_radius": 1,
         "register_as": "operations",
         "related_locations": [
-          { "register_as": "receiving", "om_terrain": "automated_logistics_depot_NW", "offset": [ -1, -1, 0 ] },
-          { "register_as": "distribution", "om_terrain": "automated_logistics_depot_NE", "offset": [ 0, -1, 0 ] },
-          { "register_as": "workshop", "om_terrain": "automated_logistics_depot_SW", "offset": [ -1, 0, 0 ] }
+          { "register_as": "receiving", "site_anchor": "receiving" },
+          { "register_as": "distribution", "site_anchor": "distribution" },
+          { "register_as": "workshop", "site_anchor": "workshop" }
         ],
-        "bind_mission_terminal": { "target": "depot_terminal", "position": [ 14, 5 ], "name": "Install Hub security authorization" }
+        "bind_mission_terminal": { "target": "depot_terminal", "site_anchor": "operations_terminal", "name": "Install Hub security authorization" }
       }
     },
     "stages": [

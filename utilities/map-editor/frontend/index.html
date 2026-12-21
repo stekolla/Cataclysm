@@ -5,30 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cataclysm: Fault Lines Map Editor</title>
   </head>
-  <body>
+  <body class="map-editor">
     <header id="top">
-      <h1>Cataclysm: Fault Lines Map Editor</h1>
-      <div class="controls">
-        <a href="./generated.html">Generated map viewer</a>
-        <details class="tool-menu">
-          <summary>File</summary>
-          <div class="menu-panel menu-actions">
-            <button id="open">Open</button><button id="new">New</button>
-            <button id="validate">Validate</button>
-            <button id="reload" title="Discard changes and reload the visible maps">Reload</button>
-            <button id="refresh" title="Refresh the repository index">Refresh index</button>
+      <button id="open" aria-controls="left-pane" aria-expanded="false">Open</button>
+      <div class="controls tool-group" role="group" aria-label="Navigation tools">
+        <button class="icon-button" data-tool="pan" aria-label="Hand" title="Hand (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a5 5 0 0 1-4-2l-4-5a1.5 1.5 0 0 1 2-2l2 2"/></svg></button>
+        <button class="icon-button" data-tool="select" aria-label="Select" title="Select (V)" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 14 10-7 1-3 6z"/></svg></button>
+      </div>
+      <div class="controls tool-group" role="group" aria-label="Zoom">
+        <button class="icon-button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+        <button class="icon-button" id="fit" aria-label="Frame map or selection" title="Frame map or selection (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></button>
+        <button class="icon-button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+      </div>
+      <div class="controls tool-group" role="group" aria-label="Floors">
+        <button class="icon-button" id="floor-down" aria-label="Go down a floor" title="Go down a floor ([)">↓</button>
+        <select id="floor" aria-label="Floor" title="Current floor"></select>
+        <button class="icon-button" id="floor-up" aria-label="Go up a floor" title="Go up a floor (])">↑</button>
+      </div>
+      <div class="controls tool-group" role="group" aria-label="Drawing tools">
+        <button class="icon-button" data-tool="pencil" aria-label="Brush" title="Brush (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 13 9-9a2 2 0 0 1 3 3l-9 9m0 0a4 4 0 0 1-4 4H3c3-1 2-4 4-6a3 3 0 0 1 5 2Z"/></svg></button>
+        <button class="icon-button" data-tool="erase" aria-label="Eraser" title="Eraser (E)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 20-5-5a2 2 0 0 1 0-3l8-8a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 8H9Zm-2-11 8 8m-3 3h9"/></svg></button>
+        <button class="icon-button" data-tool="eyedropper" aria-label="Pick tile" title="Pick tile (I)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 8 8m-7-5-8 8v4h4l8-8m0-7 1-1a2 2 0 0 1 3 3l-1 1"/></svg></button>
+        <button id="palette-toggle" aria-label="Tile palette" aria-controls="palette-pane" aria-expanded="false" title="Open tile palette">
+          <canvas id="brush-swatch" width="20" height="20" aria-hidden="true" hidden></canvas><span id="brush">Tiles</span>
+        </button>
+      </div>
+      <div class="controls tool-group" role="group" aria-label="Edit history">
+        <button class="icon-button" id="undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5-5 5 5 5m-5-5h12a5 5 0 0 1 0 10h-3"/></svg></button>
+        <button class="icon-button" id="redo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 5 5-5 5m5-5H9a5 5 0 0 0 0 10h3"/></svg></button>
+      </div>
+      <details id="more-menu" class="tool-menu">
+        <summary>More</summary>
+        <div class="menu-panel workspace-menu">
+          <div class="menu-actions">
+            <button id="new">New source map</button><button id="save">Save source map</button>
+            <button id="validate">Validate</button><button id="reload" title="Discard changes and reload the visible maps">Reload</button>
+            <button id="generation-unlock" type="button" hidden>Unlock direct edits</button>
+            <button id="copy">Copy selection</button><button id="paste">Paste here</button><button id="replace">Replace tiles…</button>
           </div>
-        </details>
-        <button id="save" class="primary">Save</button>
-        <button id="undo">Undo</button><button id="redo">Redo</button>
-        <details class="tool-menu">
-          <summary>View</summary>
-          <div class="menu-panel view-menu">
+          <label>Shape tool <select id="shape-tool">
+            <option value="">Choose…</option><option value="rectangle">Rectangle</option>
+            <option value="outline">Rectangle outline</option><option value="line">Line</option>
+            <option value="fill">Flood fill</option>
+          </select></label>
+          <details class="view-menu">
+            <summary>View</summary>
             <label>Tileset <select id="tileset"></select></label>
-            <div class="controls" role="group" aria-label="Panels">
-              <button id="toggle-browser" aria-controls="left-pane" aria-expanded="true">Browser &amp; palette</button>
-              <button id="toggle-inspector" aria-controls="right-pane" aria-expanded="true">Inspector &amp; AI</button>
-            </div>
+            <label>Ghost floor <select id="ghost"><option value="">None</option></select></label>
             <fieldset>
               <legend>Visible layers</legend>
               <label><input type="checkbox" id="show-terrain" checked>Terrain</label>
@@ -39,13 +62,24 @@
                 <input type="checkbox" id="show-annotations">Annotations
               </label>
             </fieldset>
-          </div>
-        </details>
-        <button id="help" aria-haspopup="dialog">Help</button>
-      </div>
+          </details>
+          <details id="update-menu" class="update-menu">
+            <summary>Updates</summary>
+            <label>Update preview <select id="update"><option value="">None</option></select></label>
+            <button id="overlay" title="Preview on the overmap tile containing the inspected cell">Preview update</button>
+          </details>
+          <details>
+            <summary>Repository</summary>
+            <button id="refresh" title="Refresh the repository index">Refresh index</button>
+            <a href="./generated.html">Generated map viewer</a>
+          </details>
+          <button id="help" aria-haspopup="dialog">Help</button>
+        </div>
+      </details>
     </header>
     <main>
-      <aside class="left" id="left-pane" aria-label="Map and asset browser">
+      <aside class="workspace-drawer" id="left-pane" aria-label="Map browser" hidden>
+        <div class="drawer-heading"><h2>Open map</h2><button id="close-browser" aria-label="Close map browser" title="Close map browser">×</button></div>
         <details id="browser-panel" open>
           <summary>Map browser</summary>
           <label><span class="sr-only">Find maps</span><input id="map-query" type="search" placeholder="Map ID or source file"></label>
@@ -59,10 +93,6 @@
           <summary>Locations &amp; segments</summary>
           <label>Find locations <input id="location-query" type="search" placeholder="Overmap special ID"></label>
           <div id="locations" class="results"></div>
-          <div class="controls">
-            <label>Floor <select id="floor"></select></label>
-            <label>Ghost floor <select id="ghost"><option value="">None</option></select></label>
-          </div>
           <div id="segments" class="results"></div>
           <form id="assemble">
             <strong>Assemble manually</strong>
@@ -72,8 +102,9 @@
             <button>Add segment</button>
           </form>
         </details>
-        <details open>
-          <summary>Tile palette</summary>
+      </aside>
+      <aside class="workspace-drawer" id="palette-pane" aria-label="Tile palette" hidden>
+        <div class="drawer-heading"><h2>Tiles</h2><button id="close-palette" aria-label="Close tile palette" title="Close tile palette">×</button></div>
           <div class="controls palette-controls">
             <label><span class="sr-only">Edit layer</span><select id="layer"><option value="terrain">Terrain</option><option value="furniture">Furniture</option></select></label>
             <button id="favorite" aria-pressed="false" title="Favorite the selected tile">Favorite</button>
@@ -81,47 +112,97 @@
           <label><span class="sr-only">Find tiles</span><input id="tile-query" type="search" placeholder="ID, name, description or flag"></label>
           <div id="tiles" class="results palette"></div>
           <div id="tile-detail"></div>
-        </details>
+          <label id="erase-label" hidden>Replace erased terrain with <input id="erase-terrain" value="t_floor"></label>
       </aside>
       <section class="workspace" aria-label="Map workspace">
-        <div class="toolbar">
-          <label>Tool <select id="tool">
-            <option value="inspect">Inspect</option><option value="pencil">Pencil</option>
-            <option value="rectangle">Rectangle</option><option value="outline">Rectangle outline</option>
-            <option value="line">Line</option><option value="fill">Flood fill</option>
-            <option value="erase">Eraser</option><option value="eyedropper">Eyedropper</option>
-            <option value="select">Selection</option><option value="pan">Pan</option>
-          </select></label>
-          <div class="controls tool-group" role="group" aria-label="Zoom">
-            <button id="fit">Fit</button><button id="zoom-out" aria-label="Zoom out">−</button>
-            <button id="zoom-in" aria-label="Zoom in">+</button>
-          </div>
-          <div class="controls tool-group" role="group" aria-label="Selection and replace">
-            <button id="copy">Copy</button><button id="paste" title="Paste here">Paste</button>
-            <button id="replace">Replace…</button>
-          </div>
-          <details class="tool-menu">
-            <summary>Updates</summary>
-            <div class="menu-panel update-menu">
-              <label>Update preview <select id="update"><option value="">None</option></select></label>
-              <button id="overlay" aria-describedby="overlay-hint"
-                title="Updates target the overmap tile containing the inspected cell.">Preview update</button>
-              <span id="overlay-hint" hidden>Updates target the overmap tile containing the inspected cell.</span>
-            </div>
-          </details>
+        <div id="map-preview-bar" class="map-preview-bar" hidden>
+          <span id="map-preview-label"></span>
+          <button id="generation-current-map" type="button" hidden>Back to current map</button>
           <button id="clear-overlay" hidden>Close preview</button>
-          <label id="erase-label">Terrain eraser <input id="erase-terrain" value="t_floor" size="10"></label>
-          <span id="brush"></span>
         </div>
         <div id="viewport"><canvas id="canvas" tabindex="0" aria-describedby="pan-hint"
           aria-label="Map canvas; arrow keys move focus, Enter uses selected tool"></canvas>
-          <div id="empty">Choose a map or location to begin.</div>
+          <div id="empty">Describe a location or open a map to begin.</div>
         </div>
-        <div id="map-title"></div>
+        <div class="map-strip"><div id="map-title"></div><span id="map-space-label" hidden></span><span id="cell-summary"></span>
+          <button class="icon-button" id="inspect-toggle" aria-label="Inspect cell" title="Inspect cell (D)" aria-expanded="false" aria-controls="inspector-pane">ⓘ</button>
+        </div>
       </section>
-      <aside class="right" id="right-pane" aria-label="Inspector and assistant">
-        <details open>
-          <summary>Inspector</summary>
+      <aside class="right" aria-label="Location design">
+        <section id="generation-panel" aria-labelledby="generation-title">
+          <div class="design-heading">
+            <h2 id="generation-title">Location designer</h2>
+            <details id="generation-history" class="tool-menu">
+              <summary aria-label="Designs">Designs</summary>
+              <div class="menu-panel design-picker">
+                <button id="generation-new" type="button">New design</button>
+                <label id="generation-history-filter" hidden>
+                  <span class="sr-only">Find a design</span>
+                  <input id="generation-draft-query" type="search" placeholder="Find a design">
+                </label>
+                <div id="generation-drafts"></div>
+                <button id="generation-discard" type="button" hidden>Discard this draft</button>
+              </div>
+            </details>
+          </div>
+          <div id="generation-thread" class="design-thread" tabindex="0" aria-label="Design conversation">
+            <div id="generation-welcome" class="design-welcome">
+              <h3>What should we build?</h3>
+              <p>Describe a new location or tell me what to change in an existing one. We can refine it together on the map.</p>
+              <p id="generation-availability" role="status" hidden>AI design is unavailable.</p>
+            </div>
+            <ol id="generation-timeline" role="log" aria-label="Messages and map updates"></ol>
+            <section id="generation-spaces" aria-labelledby="generation-spaces-title" hidden>
+              <h3 id="generation-spaces-title">Mapped spaces</h3>
+              <button id="generation-room-plan" type="button" aria-pressed="false" hidden>Room overlay</button>
+              <p id="generation-room-legend" hidden>Room outlines · Amber: protected approaches · Dashed: trial nest</p>
+              <div id="generation-space-links" class="space-links"></div>
+              <details id="generation-survey" hidden><summary>Floor survey</summary></details>
+            </section>
+          </div>
+          <div class="design-footer">
+            <button id="generation-scroll-latest" type="button" hidden>Latest message</button>
+            <p id="generation-error" role="alert"></p>
+            <section id="generation-work" class="design-work" aria-label="Design activity" hidden>
+              <div class="work-row">
+                <div class="work-status" role="status">
+                  <strong id="generation-state"></strong>
+                  <p id="generation-progress"></p>
+                </div>
+                <span id="generation-elapsed" aria-hidden="true" hidden></span>
+                <button id="generation-cancel" type="button" hidden>Stop</button>
+              </div>
+              <details id="generation-work-details" hidden>
+                <summary>Work details</summary>
+                <p id="generation-work-action" hidden></p>
+                <ol id="generation-work-steps"></ol>
+              </details>
+            </section>
+            <div id="generation-pin" class="controls pin-room" hidden>
+              <label for="generation-pin-room" class="sr-only">Assign a room to the selection</label>
+              <select id="generation-pin-room"></select>
+              <button id="generation-pin-apply" type="button">Pin here</button>
+            </div>
+            <div class="design-actions controls">
+              <button id="generation-resume" type="button" hidden>Resume</button>
+              <button id="generation-save" type="button" class="primary" hidden>Save to game</button>
+            </div>
+            <form id="generation-form" class="design-composer">
+              <p id="generation-context" class="composer-context" hidden></p>
+              <label for="generation-message" class="sr-only">Message designer</label>
+              <div class="composer-actions">
+                <textarea id="generation-message" aria-describedby="generation-context" required minlength="3" maxlength="4000" rows="1"
+                  placeholder="Describe a place to build or change…"></textarea>
+                <button id="generation-send" class="icon-button primary" aria-label="Send" title="Send (Enter)" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </aside>
+      <aside id="inspector-pane" class="workspace-drawer" aria-label="Cell inspector" hidden>
+          <div class="drawer-heading"><h2>Cell inspector</h2><button id="close-inspector" aria-label="Close cell inspector" title="Close cell inspector">×</button></div>
           <div id="inspector"></div>
           <form id="cell-edit" hidden>
             <label>Terrain ID <input name="terrain" placeholder="No change if unresolved"></label>
@@ -139,33 +220,13 @@
                 <button id="placement-delete" type="button">Delete placement</button></div>
             </form>
           </details>
-        </details>
-        <details id="assistant-panel">
-          <summary>AI assistant</summary>
-          <p id="ai-status"></p>
-          <div id="chat" class="results chat" role="log" aria-live="polite"></div>
-          <form id="assistant-form">
-            <label>Scope <select id="scope"><option value="read">Read only</option>
-              <option value="selection">Selection</option><option value="map">Entire map</option></select></label>
-            <label><input type="checkbox" id="image"> Include map image</label>
-            <label>Message <textarea id="prompt" rows="3" placeholder="Ask about this map or propose an edit"></textarea></label>
-            <div class="controls"><button id="send" class="primary">Send</button><button id="cancel-ai" type="button">Cancel</button></div>
-          </form>
-          <div id="proposal" hidden>
-            <p id="proposal-label"></p>
-            <label><input id="show-proposal" type="checkbox" checked> Show proposal</label>
-            <label><input id="highlight" type="checkbox" checked> Highlight edits</label>
-            <div class="controls"><button id="accept" class="primary">Accept</button><button id="reject">Reject</button></div>
-          </div>
-          <small id="usage"></small>
-        </details>
       </aside>
     </main>
     <footer>
       <div id="status" role="status"></div>
       <details id="warning-panel"><summary id="warning-title">No warnings</summary><ul id="warnings"></ul></details>
       <span id="notice" role="status"></span>
-      <small id="pan-hint">Option (Alt) + drag to pan</small>
+      <small id="pan-hint">Space + drag to pan</small>
     </footer>
     <dialog id="new-dialog">
       <form id="new-form">
@@ -202,15 +263,19 @@
         <dt>Redo</dt><dd><kbd>⌘/Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> or <span class="key-chord"><kbd>⌘/Ctrl</kbd> + <kbd>Y</kbd></span></dd>
         <dt>Copy selection</dt><dd><kbd>⌘/Ctrl</kbd> + <kbd>C</kbd> on the canvas</dd>
         <dt>Paste at the focused cell</dt><dd><kbd>⌘/Ctrl</kbd> + <kbd>V</kbd> on the canvas</dd>
-        <dt>Cancel a gesture or AI request, or clear selection</dt><dd><kbd>Esc</kbd></dd>
+        <dt>Cancel a gesture or clear selection</dt><dd><kbd>Esc</kbd></dd>
       </dl>
       <h3>Map canvas</h3>
       <p>Click or tab to the map to use these keys.</p>
       <dl class="shortcuts">
         <dt>Move cell focus</dt><dd><kbd>Arrow keys</kbd></dd>
         <dt>Extend selection</dt><dd><kbd>Shift</kbd> + <kbd>Arrow keys</kbd></dd>
-        <dt>Use the current tool</dt><dd><kbd>Enter</kbd> or <kbd>Space</kbd></dd>
-        <dt>Pan without switching tools</dt><dd>Hold <kbd>Option (Alt)</kbd> and drag or press an arrow key. Right-drag and middle-drag also work.</dd>
+        <dt>Use the current tool</dt><dd><kbd>Enter</kbd></dd>
+        <dt>Pan without switching tools</dt><dd>Hold <kbd>Space</kbd> and drag, or hold <kbd>Option (Alt)</kbd> and drag or press an arrow key.</dd>
+        <dt>Frame selection or map</dt><dd><kbd>F</kbd></dd>
+        <dt>Go down / up a floor</dt><dd><kbd>[</kbd> / <kbd>]</kbd></dd>
+        <dt>Hand / Select / Brush / Eraser / Pick tile</dt><dd><kbd>H</kbd> / <kbd>V</kbd> / <kbd>B</kbd> / <kbd>E</kbd> / <kbd>I</kbd></dd>
+        <dt>Inspect cell</dt><dd><kbd>D</kbd></dd>
         <dt>Zoom at the pointer</dt><dd>Scroll over the canvas</dd>
       </dl>
       <form method="dialog"><button autofocus>Close</button></form>

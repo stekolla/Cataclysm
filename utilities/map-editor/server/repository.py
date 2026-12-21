@@ -18,6 +18,7 @@ from .validation import changes_for, connectivity, encode_cells
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
 from cata_json import json_paths  # noqa: E402
+import mapgen_reuse  # noqa: E402
 
 
 class ConflictError(ValueError):
@@ -31,6 +32,7 @@ PLACEMENT_TYPES = {
     "place_monsters": ("monstergroup",), "place_items": ("item_group", "item"),
     "place_item": ("item",), "place_traps": ("trap",),
     "place_vehicles": ("vehicle", "vehicle_group"),
+    "place_fields": ("field_type",),
 }
 ITEM_TYPES = set("AMMO ARMOR BATTERY BIONIC BOOK COMESTIBLE ENGINE GENERIC GUN GUNMOD MAGAZINE "
                  "PET_ARMOR TOOL TOOLMOD TOOL_ARMOR WHEEL".split())
@@ -44,7 +46,8 @@ PLACEMENT_PROPERTIES = {
     "place_items": {"item", "chance", "repeat"},
     "place_traps": {"trap"},
     "place_vehicles": {"vehicle", "chance", "rotation", "fuel", "status", "locked"},
-    "place_nested": {"chunks"},
+    "place_nested": {"chunks", "rotation"},
+    "place_fields": {"field", "intensity", "age"},
     "place_computers": {"name", "security", "access_denied"},
     "place_signs": {"signage", "snippet"},
 }
@@ -111,8 +114,11 @@ class Repository:
             definitions = {kind: {} for kind in INDEX_TYPES}
             sources = {}
             assets = defaultdict(set)
+            asset_details = {}
+            footprints = {}
             maps = {}
             maps_by_id = defaultdict(list)
+            reuse_entries = []
             warnings = []
             for path in json_paths([self.root / "data/json"], include_special=True):
                 file = path.relative_to(self.root).as_posix()
@@ -127,6 +133,9 @@ class Repository:
                     kind = entry.get("type")
                     if not isinstance(kind, str):
                         continue
+                    if ("reuse" in entry or "nested_mapgen_id" in entry
+                            or kind in {"palette", "terrain", "furniture", "region_settings"}):
+                        reuse_entries.append((f"{file}#{index}", entry))
                     if kind in definitions:
                         declared = list(ids(entry.get("id", entry.get("abstract"))))
                         aliases = list(ids(entry.get("alias"))) if kind in {"terrain", "furniture"} else []
@@ -137,6 +146,21 @@ class Repository:
                         assets["item"].update(ids(entry.get("id")))
                     elif kind in PLACEMENT_INDEX_TYPES:
                         assets[kind].update(ids(entry.get("id")))
+                        if kind == "vehicle" and isinstance(entry.get("id"), str):
+                            parts = entry.get("parts")
+                            if isinstance(parts, list) and all(
+                                isinstance(part, dict) and all(type(part.get(axis)) is int for axis in ("x", "y"))
+                                for part in parts
+                            ):
+                                offsets = {(part["x"], part["y"]) for part in parts}
+                                if all(abs(n) <= 16 for offset in offsets for n in offset):
+                                    footprints.setdefault(entry["id"], set()).update(offsets)
+                    if kind in ITEM_TYPES or kind in {"MONSTER", "vehicle", "field_type"}:
+                        category = "item" if kind in ITEM_TYPES else kind
+                        details = {field: entry[field] for field in ("name", "volume", "size", "flags", "material")
+                                   if field in entry}
+                        for id_ in ids(entry.get("id")):
+                            asset_details[category, id_] = details
                     if kind != "mapgen":
                         continue
                     for map_kind, member in MAP_IDS.items():
@@ -154,8 +178,11 @@ class Repository:
             self.definitions = definitions
             self.sources = sources
             self.assets = assets
+            self.asset_details = asset_details
+            self.vehicle_footprints = footprints
             self.map_index = maps
             self.maps_by_id = maps_by_id
+            self.reuse = mapgen_reuse.Index(reuse_entries)
             self.warnings = warnings
             self.tile_catalog = self._catalog()
             self.map_locations = self._map_locations()

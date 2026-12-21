@@ -35,6 +35,7 @@ for its arguments.
 | `refs`        | Require `--id`. Accept `--type` for the owning definition, `--include-primary`, and pagination.       |
 | `inheritance` | Require `--type` and `--id`. Follow same-type `copy-from` declarations from child to parent.          |
 | `location`    | Trace location dependencies or audit static natural placement and required references.                |
+| `nested`      | Find cataloged layouts and validate optional placement contracts against selectable variants.         |
 | `validate`    | Parse files in the supplied scope and report syntax errors with the parser's location when available. |
 
 Repeat `--id` to request multiple identifiers. IDs can be strings, elements of an ID array,
@@ -140,6 +141,24 @@ files before deleting or renaming an ID. The JSON query only matches string valu
 Syntax validation checks whether the JSON parses. The game's loaders and relevant
 [data-load checks](../../build-scripts/README.md#targeted-development-validation) remain
 authoritative for schemas, references, and runtime behavior.
+
+## Search and validate reusable nests
+
+```sh
+python3 scripts/data_query.py nested --kind room --activity break_room
+python3 scripts/data_query.py nested --kind connector --format json
+python3 scripts/data_query.py nested --check
+```
+
+The query searches [cataloged layouts](add-a-building-layout.md#catalog-a-layout), not
+all nested recipes. `reference_only` means a layout is available to study or adapt, not
+to place automatically. For layouts with a [placement contract](add-a-building-layout.md#declare-a-reuse-contract),
+the JSON output also reports guaranteed and possible terrain and furniture writes
+and possible population categories for each allowed rotation. A verified contract still
+needs a host fit check. `--check` accepts reference-only layouts and fails for invalid
+metadata or invalid or unsupported placement contracts.
+Use the default data scope so inherited terrain, furniture, palettes, and child nests
+are available for verification.
 
 ## Trace and validate locations
 

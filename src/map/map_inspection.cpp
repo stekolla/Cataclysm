@@ -18,6 +18,7 @@
 #include "overmap/overmap.h"
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
+#include "overmap/site_location.h"
 #include "trap.h"
 #include "vehicle/vehicle.h"
 #include "vehicle/vehicle_part.h"
@@ -80,15 +81,8 @@ template <typename Fn> void write_array(JsonOut& out, const std::string& name, F
     out.end_array();
 }
 
-auto placed_special_at(overmapbuffer& buffer, const tripoint_abs_omt& p)
-    -> std::optional<overmap_special_id> {
-    const auto where = project_remain<coords::om>(p);
-    const auto* om = buffer.get_existing(where.quotient);
-    return om ? om->overmap_special_at(tripoint_om_omt(where.remainder, p.z())) : std::nullopt;
-}
-
 auto find_segments(
-    overmapbuffer& buffer, const tripoint_abs_omt& anchor, const overmap_special_id& special)
+    overmapbuffer& buffer, const tripoint_abs_omt& anchor, const overmap_special* special)
     -> std::vector<tripoint_abs_omt> {
     constexpr std::array neighbors =
         {tripoint(1, 0, 0),  tripoint(-1, 0, 0), tripoint(0, 1, 0),
@@ -101,7 +95,7 @@ auto find_segments(
             if (q.z() < -OVERMAP_DEPTH || q.z() > OVERMAP_HEIGHT || !seen.insert(q).second) {
                 continue;
             }
-            if (placed_special_at(buffer, q) == special) {
+            if (overmap_site::special_at_existing(buffer, q) == special) {
                 result.push_back(q);
                 if (result.size() > max_segments) {
                     throw std::runtime_error(
@@ -111,41 +105,6 @@ auto find_segments(
         }
     }
     return result;
-}
-
-auto find_instance(
-    overmapbuffer& buffer, const tripoint_abs_omt& anchor, const overmap_special_id& special,
-    bool allow_estimate) -> site {
-    const auto anchor_terrain = buffer.ter_existing(anchor);
-    if (special->get_subtype() == overmap_special_subtype::fixed && !special->has_flag("BLOB")
-        && special->get_nested_specials().empty()) {
-        const auto locations = special->required_locations();
-        for (const auto& location : locations) {
-            const auto& terrain = special->get_terrain_at(location.p);
-            if (terrain->get_type_id() != anchor_terrain->get_type_id()) { continue; }
-            for (int turns = 0; turns < (special->is_rotatable() ? 4 : 1); ++turns) {
-                const auto dir = static_cast<om_direction::type>(turns);
-                if (terrain->get_rotated(dir) != anchor_terrain) { continue; }
-                const auto origin = anchor - om_direction::rotate(location.p, dir);
-                std::vector<tripoint_abs_omt> segments;
-                for (const auto& loc : locations) {
-                    const auto pos = origin + om_direction::rotate(loc.p, dir);
-                    if (placed_special_at(buffer, pos) != special
-                        || buffer.ter_existing(pos)
-                               != special->get_terrain_at(loc.p)->get_rotated(dir)) {
-                        break;
-                    }
-                    segments.push_back(pos);
-                }
-                if (segments.size() == locations.size()) {
-                    return {origin, turns * 90, std::move(segments)};
-                }
-            }
-        }
-    }
-    return {anchor, -1,
-            allow_estimate ? find_segments(buffer, anchor, special)
-                           : std::vector<tripoint_abs_omt>{anchor}};
 }
 
 } // namespace
@@ -252,6 +211,26 @@ void write_map(
     out.member("format_version", 1);
     write_generation(
         out, capture, location.origin, location.rotation, maps.get_dimension_id().str());
+    if (const auto placed = overmap_site::find_fixed(overmaps, segments.front());
+        placed && placed->origin == location.origin && placed->turns * 90 == location.rotation) {
+        write_array(out, "site_anchors", [&] {
+            for (const auto& anchor : placed->definition.site_anchors()) {
+                const auto tile = placed->tile_at(anchor);
+                out.start_object();
+                out.member("id", anchor.id);
+                if (!anchor.role.empty()) { out.member("role", anchor.role); }
+                out.member("overmap_tile", xyz(tile));
+                if (const auto square = placed->square_at(anchor)) {
+                    out.member("position", xyz(*square));
+                }
+                const auto floor = floors.find(tile.z());
+                out.member("captured",
+                           floor != floors.end()
+                               && std::ranges::find(floor->second, tile) != floor->second.end());
+                out.end_object();
+            }
+        });
+    }
     out.member("coverage");
     out.start_object();
     out.member("unavailable_segments", unavailable);
@@ -432,8 +411,13 @@ void write_map(
 }
 
 auto find_site(overmapbuffer& buffer, const tripoint_abs_omt& anchor, bool allow_estimate) -> site {
-    if (const auto special = placed_special_at(buffer, anchor)) {
-        return find_instance(buffer, anchor, *special, allow_estimate);
+    if (auto placed = overmap_site::find_fixed(buffer, anchor)) {
+        return {placed->origin, placed->turns * 90, std::move(placed->tiles)};
+    }
+    if (const auto* special = overmap_site::special_at_existing(buffer, anchor)) {
+        return {anchor, -1,
+                allow_estimate ? find_segments(buffer, anchor, special)
+                               : std::vector<tripoint_abs_omt>{anchor}};
     }
     const auto terrain = buffer.ter_existing(anchor);
     return {anchor, terrain->get_rotation() * 90, {anchor}};

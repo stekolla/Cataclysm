@@ -91,6 +91,12 @@ Use `export --output FILE` or `generate --full --output FILE` for all generated 
 `inspect` reads a version 1 export or a `find` result with an embedded full map; it does not
 need Docker. Version 1 exports contain generation metadata, coordinates, bounds, segments,
 floor tiles, and captured entities. Add `--structure` for optional structural metadata.
+When the engine uniquely resolves a fixed site's origin and rotation, `site_anchors`
+lists its authored IDs and resolved world coordinates (`overmap_tile`, and `position`
+for a specific map square). An authored access or activity `role` is included when
+present. `captured` says whether that anchor's segment is present
+in the export; it does not promise the fixture or route is still usable. A guessed
+site footprint does not produce resolved anchors.
 
 ### Interpret structural analysis
 
@@ -102,9 +108,34 @@ include adjacent regions at doors, passable, potential, or blocked edges between
 map segments, recorded vertical features, and engine-reported roads.
 
 Boundary openings are potential entrances where an exported tile borders missing map data,
-not verified outdoor paths. Vertical features do not join the per-floor components; their
-presence does not guarantee a usable destination. No movement, hacking, bashing, climbing,
-or access-control simulation is performed.
+not verified outdoor paths. For square anchors, `structure.site_anchors` records observed
+terrain, furniture, door state, and the same-floor walkable region, or no observation if
+the square was not captured. Blocked anchors report their adjacent walkable regions rather
+than joining those regions through a barrier. `vertical_anchor_ends` checks whether an up or
+down anchor has an aligned reciprocal feature, reports a missing capture separately, and
+names the other anchor if it has one. `captured_anchor_networks` groups passable anchors by
+connected region across captured overmap-tile seams, joining floors only where both ends of
+an aligned reciprocal anchor feature are passable. This is a conservative structural
+summary, not a movement or access-control simulation. It does not rule out offset
+destinations or routes outside the capture.
+
+## Inspect a reuse contract in a captured map
+
+Use a known placement's absolute map-square anchor and total clockwise rotation:
+
+```sh
+./game-inspect inspect out/site.json --reuse service_reception_4x6 \
+    --reuse-at 108,72,0 --reuse-rotation 90
+```
+
+The report projects the [authored ports](add-a-building-layout.md#declare-a-reuse-contract)
+into the capture. It shows which access alternatives are clear, blocked, misaligned, or
+not captured. This checks visible openings, clearance, and matching vertical features
+against the current checkout's contract. It does not prove which nest produced the
+tiles, that a route is playable, or that a vehicle can maneuver there.
+For role-bearing ports it also checks whether the captured route reaches an observed
+anchor of that role without stepping through the nest. Missing role capture and a
+route not established from the capture are reported separately.
 
 ## Compare existing map captures
 

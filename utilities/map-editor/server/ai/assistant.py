@@ -19,7 +19,7 @@ else:
     logging.getLogger("openai._base_client").disabled = True
 
 
-DEFAULT_MODEL = "gpt-6-luna"
+DEFAULT_MODEL = "gpt-6.2-sol"
 MAX_ROUNDS = 8
 MAX_CALLS = 16
 MAX_TOOL_ARGUMENTS = 65_536
@@ -106,11 +106,13 @@ def _tool_output(map_tools, call):
 def _api_error(error):
     status = getattr(error, "status_code", None)
     if status == 401 or status == 403:
-        return "OpenAI authentication failed. Check the server's API credentials."
+        logging.getLogger(__name__).warning("AI provider rejected the server credentials or permissions (HTTP %s).", status)
+        return "AI is unavailable."
     if status == 429:
         return "OpenAI rate or usage limit reached. Try again later."
     if status == 400 or status == 404:
-        return "OpenAI rejected the request. Check the assistant model configuration."
+        logging.getLogger(__name__).warning("AI provider rejected the request (HTTP %s). Check the model configuration.", status)
+        return "AI could not complete this request."
     if isinstance(status, int) and status >= 500:
         return "OpenAI is temporarily unavailable. Try again later."
     return "The map assistant could not complete the request. Try again."
@@ -133,9 +135,11 @@ async def stream_assistant(repo, payload):
         conversation.insert(0, {"role": "user", "content": "Current map context: " + context})
         api_key = os.environ.get("OPENAI_API_KEY")
         if not api_key:
-            raise ToolError("Set OPENAI_API_KEY on the server to enable the map assistant.")
+            logging.getLogger(__name__).warning("Assistant request blocked: OPENAI_API_KEY is not set.")
+            raise ToolError("The AI assistant is unavailable.")
         if AsyncOpenAI is None:
-            raise ToolError("The OpenAI SDK is not installed on the server.")
+            logging.getLogger(__name__).warning("Assistant request blocked: the OpenAI SDK is not installed.")
+            raise ToolError("The AI assistant is unavailable.")
         model = os.environ.get("MAP_EDITOR_OPENAI_MODEL") or DEFAULT_MODEL
         tools = [
             tool for tool in TOOLS if map_tools.scope != "read" or tool["name"] not in MUTATIONS

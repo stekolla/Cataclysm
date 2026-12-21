@@ -31,6 +31,7 @@ jobs:
       wasm: ${{ steps.classify.outputs.wasm }}
       linux: ${{ steps.classify.outputs.linux }}
       lua: ${{ steps.classify.outputs.lua }}
+      reuse: ${{ steps.classify.outputs.reuse }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -47,7 +48,8 @@ jobs:
     needs: changes
     if: >-
       needs.changes.outputs.dprint == 'true' ||
-      needs.changes.outputs.clang_format == 'true' || needs.changes.outputs.json == 'true'
+      needs.changes.outputs.clang_format == 'true' || needs.changes.outputs.json == 'true' ||
+      needs.changes.outputs.reuse == 'true'
     runs-on: ubuntu-24.04
     env:
       CCACHE_DIR: ${{ github.workspace }}/out/formatter-ccache
@@ -96,10 +98,16 @@ jobs:
           restore-keys: |
             formatter-ccache-${{ runner.os }}-${{ runner.arch }}-gcc14-
       - name: Check formatting
+        if: >-
+          needs.changes.outputs.dprint == 'true' ||
+          needs.changes.outputs.clang_format == 'true' || needs.changes.outputs.json == 'true'
         env:
           BASE: ${{ needs.changes.outputs.base }}
           CXX: g++-14
         run: bash build-scripts/fmt.sh --ci-check "$BASE"
+      - name: Validate nested mapgen reuse contracts
+        if: needs.changes.outputs.reuse == 'true'
+        run: python3 scripts/data_query.py nested --check
 
   lua-check:
     needs: changes

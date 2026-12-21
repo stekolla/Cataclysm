@@ -53,6 +53,7 @@
 #include "rotatable_symbols.h"
 #include "sets_intersect.h"
 #include "simple_pathfinding.h"
+#include "site_location.h"
 #include "string_formatter.h"
 #include "string_utils.h"
 #include "text_snippets.h"
@@ -1138,6 +1139,7 @@ struct overmap_special_data {
 
 struct fixed_overmap_special_data: overmap_special_data {
     std::vector<overmap_special_terrain> terrains;
+    std::vector<overmap_site::anchor> anchors;
 
     fixed_overmap_special_data() = default;
     explicit fixed_overmap_special_data(const overmap_special_terrain& ter): terrains{ter} {}
@@ -2490,6 +2492,73 @@ auto overmap_special::get_terrain_at(const tripoint_rel_omt& p) const -> const o
     return data_->get_terrain_at(p);
 }
 
+auto overmap_special::site_anchors() const -> const std::vector<overmap_site::anchor>& {
+    static const std::vector<overmap_site::anchor> empty;
+    const auto* fixed = dynamic_cast<const fixed_overmap_special_data*>(data_.get());
+    return fixed ? fixed->anchors : empty;
+}
+
+auto overmap_site::special_at_existing(overmapbuffer& buffer, const tripoint_abs_omt& tile)
+    -> const overmap_special* {
+    const auto where = buffer.get_existing_om_global(tile);
+    const auto id = where.om ? where.om->overmap_special_at(where.local) : std::nullopt;
+    return id && id->is_valid() ? &id->obj() : nullptr;
+}
+
+auto overmap_site::find_fixed(overmapbuffer& buffer, const tripoint_abs_omt& tile)
+    -> std::optional<instance> {
+    const auto* definition = special_at_existing(buffer, tile);
+    if (!definition || definition->get_subtype() != overmap_special_subtype::fixed
+        || definition->has_flag("BLOB") || !definition->get_nested_specials().empty()) {
+        return std::nullopt;
+    }
+    const auto footprint = definition->required_locations();
+    const auto placed = buffer.ter_existing(tile);
+    std::optional<instance> matched;
+    for (const auto& part : footprint) {
+        const auto& terrain = definition->get_terrain_at(part.p);
+        if (terrain->get_type_id() != placed->get_type_id()) { continue; }
+        for (int turns = 0; turns < (definition->is_rotatable() ? 4 : 1); ++turns) {
+            const auto dir = static_cast<om_direction::type>(turns);
+            if (terrain->get_rotated(dir) != placed) { continue; }
+            const auto origin = tile - om_direction::rotate(part.p, dir);
+            std::vector<tripoint_abs_omt> tiles;
+            for (const auto& other : footprint) {
+                const auto pos = origin + om_direction::rotate(other.p, dir);
+                if (special_at_existing(buffer, pos) != definition
+                    || buffer.ter_existing(pos)
+                           != definition->get_terrain_at(other.p)->get_rotated(dir)) {
+                    break;
+                }
+                tiles.push_back(pos);
+            }
+            if (tiles.size() == footprint.size()) {
+                if (matched) { return std::nullopt; }
+                matched.emplace(*definition, origin, turns, std::move(tiles));
+            }
+        }
+    }
+    return matched;
+}
+
+auto overmap_site::instance::find_anchor(std::string_view id) const -> const anchor* {
+    const auto& anchors = definition.site_anchors();
+    const auto found = std::ranges::find(anchors, id, &anchor::id);
+    return found == anchors.end() ? nullptr : &*found;
+}
+
+auto overmap_site::instance::tile_at(const anchor& landmark) const -> tripoint_abs_omt {
+    return origin + om_direction::rotate(landmark.tile, static_cast<om_direction::type>(turns));
+}
+
+auto overmap_site::instance::square_at(const anchor& landmark) const
+    -> std::optional<tripoint_abs_ms> {
+    return landmark.square.transform([&](const point_omt_ms& local) {
+        return project_to<coords::ms>(tile_at(landmark))
+             + point_rel_ms(local.raw().rotate(turns, {SEEX * 2, SEEY * 2}));
+    });
+}
+
 auto overmap_special::all_terrains() const -> std::vector<oter_str_id> {
     std::vector<oter_str_id> result = data_->all_terrains();
 
@@ -2561,6 +2630,49 @@ void overmap_special::load(const JsonObject& jo, const std::string& src) {
             }
 
             mandatory(jo, was_loaded, "overmaps", fixed_data->terrains);
+            if (jo.has_array("site_anchors")) {
+                fixed_data->anchors.clear();
+                for (const JsonObject& entry : jo.get_array("site_anchors")) {
+                    auto id = entry.get_string("id");
+                    if (id.empty() || std::ranges::any_of(fixed_data->anchors, [&](const auto& a) {
+                            return a.id == id;
+                        })) {
+                        entry.throw_error("Expected a unique nonempty site anchor ID", "id");
+                    }
+                    tripoint_rel_omt tile;
+                    entry.read("omt", tile, true);
+                    std::optional<point_omt_ms> square;
+                    if (entry.has_member("square")) {
+                        point local;
+                        entry.read("square", local, true);
+                        if (local.x < 0 || local.y < 0 || local.x >= 2 * SEEX
+                            || local.y >= 2 * SEEY) {
+                            entry.throw_error(
+                                "Expected a square within the anchor's overmap tile", "square");
+                        }
+                        square.emplace(local);
+                    }
+                    auto role = entry.get_string("role", "");
+                    const auto is_lower = [](char c) { return c >= 'a' && c <= 'z'; };
+                    if (entry.has_member("role")
+                        && (!square || role.empty() || !is_lower(role.front())
+                            || !std::ranges::all_of(role, [&](char c) {
+                                   return is_lower(c) || (c >= '0' && c <= '9') || c == '_';
+                               }))) {
+                        entry.throw_error(
+                            "Expected a lowercase role on a map-square anchor", "role");
+                    }
+                    fixed_data->anchors.push_back({std::move(id), tile, square, std::move(role)});
+                }
+            }
+            for (const auto& anchor : fixed_data->anchors) {
+                if (std::ranges::none_of(fixed_data->terrains, [&](const auto& ter) {
+                        return ter.p == anchor.tile;
+                    })) {
+                    jo.throw_error("Site anchor " + anchor.id + " is outside the fixed footprint",
+                                   "site_anchors");
+                }
+            }
 
             data_ = std::move(fixed_data);
             break;
@@ -2633,6 +2745,11 @@ void overmap_special::load(const JsonObject& jo, const std::string& src) {
 
     assign(jo, "rotate", rotatable_, strict);
     assign(jo, "flags", flags_, strict);
+    if ((subtype_ != overmap_special_subtype::fixed && jo.has_member("site_anchors"))
+        || (!site_anchors().empty() && (has_flag("BLOB") || !nested_.empty()))) {
+        jo.throw_error(
+            "Site anchors require a fixed special without BLOB or nested specials", "site_anchors");
+    }
     assign(jo, "unique_search_radius", unique_search_radius_, strict, 0, 16);
     optional(jo, was_loaded, "unique_fallback_terrain", unique_fallback_terrain_);
 

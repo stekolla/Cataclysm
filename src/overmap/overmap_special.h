@@ -99,6 +99,10 @@ template <> struct enum_traits<overmap_special_subtype> {
 struct overmap_special_data;
 struct special_placement_result;
 
+namespace overmap_site {
+struct anchor;
+}
+
 class overmap_special {
 public:
     overmap_special() = default;
@@ -135,6 +139,7 @@ public:
     auto all_terrains() const -> std::vector<oter_str_id>;
     auto preview_terrains() const -> std::vector<overmap_special_terrain>;
     auto required_locations() const -> std::vector<overmap_special_locations>;
+    auto site_anchors() const -> const std::vector<overmap_site::anchor>&;
 
     auto place(overmap& om, const tripoint_om_omt& origin, om_direction::type dir) const
         -> special_placement_result;

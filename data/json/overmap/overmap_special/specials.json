@@ -446,6 +446,7 @@
       { "point": [ 0, 0, 0 ], "overmap": "sugar_house_north" },
       { "point": [ 0, 0, 1 ], "overmap": "sugar_house_roof_north" }
     ],
+    "site_anchors": [ { "id": "front_entry", "role": "public_access", "omt": [ 0, 0, 0 ], "square": [ 10, 1 ] } ],
     "connections": [ { "point": [ 0, -1, 0 ], "connection": "local_road" } ],
     "locations": [ "forest" ],
     "city_distance": [ 5, 60 ],

@@ -4,6 +4,7 @@
     "method": "json",
     "//": "A nested map for a 9x9 medical room, includes door and south wall.",
     "nested_mapgen_id": "lab_medical_9x9_S",
+    "reuse": { "kind": "room", "activities": [ "medical" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rows": [
@@ -47,6 +48,7 @@
     "method": "json",
     "//": "A nested map for a 6x6 medical room.",
     "nested_mapgen_id": "lab_medical_6x6_open",
+    "reuse": { "kind": "room", "activities": [ "medical" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -109,6 +111,7 @@
     "method": "json",
     "//": "A nested map for a 9x9 medical room, includes door and north wall.",
     "nested_mapgen_id": "lab_medical_9x9_N",
+    "reuse": { "kind": "room", "activities": [ "medical" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rows": [
@@ -290,6 +293,7 @@
     "method": "json",
     "//": "A nested map for a 9x9 medical room, includes door and south wall.",
     "nested_mapgen_id": "lab_medical_9x9_S_autodoc",
+    "reuse": { "kind": "room", "activities": [ "medical", "autodoc" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rows": [
@@ -313,6 +317,7 @@
     "method": "json",
     "//": "A nested map for a 9x9 medical room, includes door and north wall.",
     "nested_mapgen_id": "lab_medical_9x9_N_autodoc",
+    "reuse": { "kind": "room", "activities": [ "medical", "autodoc" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rows": [

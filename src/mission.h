@@ -165,9 +165,6 @@ std::optional<tripoint_abs_omt> assign_mission_target(const mission_target_param
 tripoint_abs_omt get_om_terrain_pos(const mission_target_params& params);
 void set_assign_om_target(
     const JsonObject& jo, std::vector<std::function<void(mission* miss)>>& funcs);
-bool set_update_mapgen(
-    const JsonObject& jo, std::vector<std::function<void(mission* miss)>>& funcs);
-bool load_funcs(const JsonObject& jo, std::vector<std::function<void(mission* miss)>>& funcs);
 } // namespace mission_util
 
 struct mission_goal_condition_context {
@@ -332,8 +329,8 @@ public:
     static void check_consistency();
 
     auto parse_funcs(
-        const JsonObject& jo, std::function<void(mission*)>& phase_func, bool collect_rewards)
-        -> bool;
+        const JsonObject& jo, std::function<void(mission*)>& phase_func, bool collect_rewards,
+        bool allow_required_map_update) -> bool;
     void load(const JsonObject& jo, const std::string& src);
 
     /**

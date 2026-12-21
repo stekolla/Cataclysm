@@ -4,6 +4,7 @@
     "method": "json",
     "//": "designed for spaces 9x9.",
     "nested_mapgen_id": "city_block_9x9_candy_shop_front",
+    "reuse": { "kind": "room", "activities": [ "retail" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rotation": [ 0, 3 ],
@@ -74,6 +75,7 @@
     "method": "json",
     "//": "designed for spaces 9x9.  Beauty and cosmetics shop.",
     "nested_mapgen_id": "city_block_9x9_beauty_shop_front",
+    "reuse": { "kind": "room", "activities": [ "retail" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rotation": [ 0, 3 ],
@@ -133,6 +135,7 @@
     "method": "json",
     "//": "designed for 9x9 vitamin shop.",
     "nested_mapgen_id": "city_block_9x9_vitamin_shop_front",
+    "reuse": { "kind": "room", "activities": [ "retail" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rotation": [ 0, 3 ],
@@ -200,6 +203,7 @@
     "method": "json",
     "//": "designed for 9x9 cellphone shop.",
     "nested_mapgen_id": "city_block_9x9_cellphone_shop_front",
+    "reuse": { "kind": "room", "activities": [ "retail" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rotation": [ 0, 3 ],
@@ -276,6 +280,7 @@
     "method": "json",
     "//": "designed for 9x9 music shop.",
     "nested_mapgen_id": "city_block_9x9_music_shop_front",
+    "reuse": { "kind": "room", "activities": [ "retail" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rotation": [ 0, 3 ],
@@ -340,6 +345,7 @@
     "method": "json",
     "//": "designed for 9x9 electronics shop.",
     "nested_mapgen_id": "city_block_9x9_electronics_shop_front",
+    "reuse": { "kind": "room", "activities": [ "retail" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rotation": [ 0, 3 ],
@@ -418,6 +424,7 @@
     "method": "json",
     "//": "designed for 9x9 pizza shop.",
     "nested_mapgen_id": "city_block_9x9_pizza_shop_front",
+    "reuse": { "kind": "room", "activities": [ "food_service", "dining" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rotation": [ 0, 3 ],
@@ -507,6 +514,7 @@
     "method": "json",
     "//": "designed for 8x8 clothing shop.",
     "nested_mapgen_id": "city_block_8x8_clothing_shop_front",
+    "reuse": { "kind": "room", "activities": [ "retail" ] },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rotation": [ 0, 3 ],
@@ -610,6 +618,7 @@
     "method": "json",
     "//": "designed for 8x8 formal clothing shop.",
     "nested_mapgen_id": "city_block_8x8_formal_clothing_shop_front",
+    "reuse": { "kind": "room", "activities": [ "retail" ] },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rotation": [ 0, 3 ],
@@ -736,6 +745,7 @@
     "method": "json",
     "//": "designed for 8x8 leather clothing shop.",
     "nested_mapgen_id": "city_block_8x8_leather_clothing_shop_front",
+    "reuse": { "kind": "room", "activities": [ "retail" ] },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rotation": [ 0, 3 ],
@@ -862,6 +872,7 @@
     "method": "json",
     "//": "designed for 8x8 fur clothing shop.",
     "nested_mapgen_id": "city_block_8x8_fur_clothing_shop_front",
+    "reuse": { "kind": "room", "activities": [ "retail" ] },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rotation": [ 0, 3 ],

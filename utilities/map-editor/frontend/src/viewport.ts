@@ -1,5 +1,6 @@
 import type { Bounds, CellChange, Point } from "./api";
 import { type Editor, placementMarker, pointKey } from "./editor";
+import type { RoomPlan } from "./generation";
 import { type Display, Renderer } from "./renderer";
 
 export type View = Display & { placements: boolean; grid: boolean; annotations: boolean };
@@ -15,7 +16,11 @@ type Frame = {
     overlays: CellChange[];
     highlight: boolean;
     gesture: Point[];
+    checkpoint?: { cells: Point[]; area?: Bounds };
+    roomPlan?: RoomPlan;
 };
+
+const roomColors = ["#79d3ff", "#deb5ff", "#a9efd1", "#f4a9b4"];
 
 export class Viewport {
     zoom = 1;
@@ -49,17 +54,25 @@ export class Viewport {
         const [w, h] = this.size();
         return { x: this.extent[0] + Math.floor((x - this.x) / w), y: this.extent[1] + Math.floor((y - this.y) / h) };
     }
-    fit() {
-        const [x1, y1, x2, y2] = this.extent;
+    fit(area?: Bounds) {
+        const [ox, oy] = this.extent;
+        const [x1, y1, x2, y2] = area ?? this.extent;
         const { renderer } = this.frame();
         const { clientWidth, clientHeight } = this.canvas;
         const width = (x2 - x1 + 1) * renderer.width;
         const height = (y2 - y1 + 1) * renderer.height;
-        this.zoom = Math.min(6, Math.max(.025, Math.min((clientWidth - 24) / width, (clientHeight - 24) / height)));
-        this.x = (clientWidth - width * this.zoom) / 2;
-        this.y = (clientHeight - height * this.zoom) / 2;
-        this.fitting = true;
+        this.zoom = Math.min(
+            area ? 2 : 6,
+            Math.max(.025, Math.min((clientWidth - 24) / width, (clientHeight - 24) / height)),
+        );
+        this.x = (clientWidth - width * this.zoom) / 2 - (x1 - ox) * renderer.width * this.zoom;
+        this.y = (clientHeight - height * this.zoom) / 2 - (y1 - oy) * renderer.height * this.zoom;
+        this.fitting = !area;
         this.request();
+    }
+    preserveCamera(previous: Bounds) {
+        const [w, h] = this.size();
+        this.pan((this.extent[0] - previous[0]) * w, (this.extent[1] - previous[1]) * h);
     }
     scaleBy(factor: number, event?: MouseEvent) {
         const [x, y] = event
@@ -96,8 +109,21 @@ export class Viewport {
         });
     }
     private draw() {
-        const { editor, renderer, visible, overlays, highlight, gesture, hover, focused, selection, segment, ghost } =
-            this.frame();
+        const {
+            editor,
+            renderer,
+            visible,
+            overlays,
+            highlight,
+            gesture,
+            hover,
+            focused,
+            selection,
+            segment,
+            ghost,
+            checkpoint,
+            roomPlan,
+        } = this.frame();
         const dpr = window.devicePixelRatio || 1;
         const width = Math.floor(this.canvas.clientWidth * dpr);
         const height = Math.floor(this.canvas.clientHeight * dpr);
@@ -135,6 +161,50 @@ export class Viewport {
                 renderer.draw(ctx, p, q => ghost.read(q), ...xy(p), visible);
             }
             ctx.globalAlpha = 1;
+        }
+        ctx.lineWidth = 1 / this.zoom;
+        if (roomPlan) {
+            roomPlan.rooms.forEach((room, index) => {
+                const color = roomColors[index % roomColors.length];
+                const region = new Set(room.cells.map(([x, y]) => pointKey({ x, y })));
+                ctx.fillStyle = `${color}28`;
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.5 / this.zoom;
+                ctx.beginPath();
+                for (const [x, y] of room.cells) {
+                    if (!onScreen({ x, y })) continue;
+                    const [left, top] = xy({ x, y });
+                    ctx.fillRect(left, top, w, h);
+                    for (
+                        const [dx, dy, sx, sy, ex, ey] of [
+                            [0, -1, 0, 0, w, 0],
+                            [1, 0, w, 0, w, h],
+                            [0, 1, 0, h, w, h],
+                            [-1, 0, 0, 0, 0, h],
+                        ]
+                    ) {
+                        if (!region.has(pointKey({ x: x + dx, y: y + dy }))) {
+                            ctx.moveTo(left + sx, top + sy);
+                            ctx.lineTo(left + ex, top + ey);
+                        }
+                    }
+                }
+                ctx.stroke();
+            });
+            ctx.fillStyle = "#ffd08dc0";
+            for (const [x, y] of roomPlan.approaches) {
+                const [left, top] = xy({ x, y });
+                ctx.fillRect(left + w * .32, top + h * .32, w * .36, h * .36);
+            }
+            ctx.save();
+            ctx.strokeStyle = "#eaf8ff";
+            ctx.lineWidth = 2 / this.zoom;
+            ctx.setLineDash([5 / this.zoom, 3 / this.zoom]);
+            for (const { bounds: [x1, y1, x2, y2] } of roomPlan.preview ?? []) {
+                const [left, top] = xy({ x: x1, y: y1 });
+                ctx.strokeRect(left, top, (x2 - x1 + 1) * w, (y2 - y1 + 1) * h);
+            }
+            ctx.restore();
         }
         ctx.lineWidth = 1 / this.zoom;
         for (const p of points) {
@@ -178,6 +248,18 @@ export class Viewport {
         }
         ctx.fillStyle = "#a9efd166";
         for (const point of gesture) ctx.fillRect(...xy(point), w, h);
+        if (checkpoint) {
+            ctx.fillStyle = "#76d8c058";
+            for (const point of checkpoint.cells) ctx.fillRect(...xy(point), w, h);
+            if (checkpoint.area) {
+                const [x1, y1, x2, y2] = checkpoint.area;
+                const frame = [...xy({ x: x1, y: y1 }), (x2 - x1 + 1) * w, (y2 - y1 + 1) * h] as const;
+                ctx.fillRect(...frame);
+                ctx.strokeStyle = "#a9efd1";
+                ctx.lineWidth = 2 / this.zoom;
+                ctx.strokeRect(...frame);
+            }
+        }
         ctx.strokeStyle = "#a9efd1";
         ctx.lineWidth = 2 / this.zoom;
         if (selection) {

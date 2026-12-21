@@ -17,6 +17,7 @@ EDITABLE_PLACEMENTS = {
     "place_items": "item",
     "place_traps": "trap",
     "place_vehicles": "vehicle",
+    "place_fields": "field",
     "place_nested": "chunks",
     "place_computers": "name",
     "place_signs": "signage",

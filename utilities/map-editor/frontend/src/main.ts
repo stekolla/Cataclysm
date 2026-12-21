@@ -1,6 +1,5 @@
 import "./style.css";
 import {
-    assistant,
     type Bounds,
     type CellChange,
     type Floor,
@@ -9,11 +8,9 @@ import {
     type Location,
     type MapDocument,
     type MapEntry,
-    type Message,
     type Point,
     post,
     type Preview,
-    type Scope,
     type Segment,
     type Tile,
     type TilesetEntry,
@@ -37,18 +34,9 @@ import {
     text,
     value,
 } from "./dom";
-import {
-    bounds,
-    contains,
-    type EditingPlacement,
-    Editor,
-    flood,
-    line,
-    placementKey,
-    pointKey,
-    rectangle,
-} from "./editor";
-import { pickTileset, type RawTileset, Renderer, renderMapPNG, renderPNG, TileDefinitions } from "./renderer";
+import { bounds, type EditingPlacement, Editor, flood, line, placementKey, pointKey, rectangle } from "./editor";
+import { GenerationPanel, type LocationDraft, type MapCheckpoint, type RoomPlan, spaceLabel } from "./generation";
+import { pickTileset, type RawTileset, Renderer, renderMapPNG, TileDefinitions } from "./renderer";
 import { type View, Viewport } from "./viewport";
 
 declare global {
@@ -72,6 +60,7 @@ let currentFloor: number | undefined;
 let ghost: Editor | undefined;
 let gesture: { tool: string; start: Point; end: Point; points: Map<string, Point> } | undefined;
 let panAt: Point | undefined;
+let spacePan = false;
 let clipboard: CellChange[] = [];
 let busy = false;
 let baseWarnings: string[] = [];
@@ -87,12 +76,18 @@ let brush: Partial<Record<Layer, string>> = {};
 const favorite = new Set<string>(readFavorites());
 const recent: string[] = [];
 let updatePreview: Preview | undefined;
-let aiEnabled = false;
-let controller: AbortController | undefined;
-let messages: Message[] = [];
-let draft: CellChange[] = [];
-let proposalContext: { scope: Scope; selection: Bounds | null } | undefined;
-let usage = { input: 0, output: 0 };
+let aiEnabled: boolean | undefined;
+let generation: GenerationPanel;
+let checkpointHighlight: { cells: Point[]; area?: Bounds } | undefined;
+let roomPlan: RoomPlan | undefined;
+let roomPlanOverride: boolean | undefined;
+const roomPlanVisible = () =>
+    roomPlan && !showingSourcePreview()
+        ? roomPlanOverride ?? (!!generation?.historical || generation?.current?.stage === "fit_existing")
+        : undefined;
+const toolButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-tool]")];
+const toolKeys = { h: "pan", v: "select", b: "pencil", e: "erase", i: "eyedropper" };
+let activeTool = "select";
 const canvas = el<HTMLCanvasElement>("canvas");
 const viewport = new Viewport(
     canvas,
@@ -105,9 +100,11 @@ const viewport = new Viewport(
         selection: gesture?.tool === "select" ? bounds(gesture.start, gesture.end) : selection,
         segment: selectedSegment,
         ghost,
-        overlays: toCanvas(updatePreview?.changes ?? (input("show-proposal").checked ? draft : [])),
-        highlight: !!updatePreview || input("highlight").checked,
+        overlays: toCanvas(updatePreview?.changes ?? []),
+        highlight: !!updatePreview,
         gesture: gesture?.tool === "select" ? [] : [...(gesture?.points.values() ?? [])],
+        checkpoint: checkpointHighlight,
+        roomPlan: roomPlanVisible() ? roomPlan : undefined,
     }),
 );
 
@@ -121,10 +118,25 @@ function readFavorites(): string[] {
 }
 
 const layer = () => value("layer") as Layer;
-const tool = () => value("tool");
+const terrainProtected = () => generation?.current?.scope?.preserve_architecture === true;
+const navigationTool = (tool: string) => tool === "select" || tool === "pan";
+const tool = () => frozen() && !navigationTool(activeTool) ? "select" : activeTool;
 const single = () => editor.segments.length === 1;
 const activeDoc = () => editor.documents.get(editor.segments[selectedSegment]?.key);
-const frozen = () => busy || !!controller || !!draft.length || !!updatePreview;
+const showingSourcePreview = () => !!generation?.current && activeLocation?.id !== generation.current.id;
+const frozen = () => {
+    const draft = generation?.current;
+    return busy || !!generation?.pending || !!updatePreview || !!generation?.historical
+        || showingSourcePreview() || draft?.status === "running" || draft?.status === "saved";
+};
+const draftMapStatus = () =>
+    generation?.historical
+        ? "Map checkpoint"
+        : generation?.current?.status === "saved"
+        ? "Saved to game"
+        : showingSourcePreview()
+        ? "Source map"
+        : "Location draft";
 const notice = (message: string) => {
     text("notice", message);
 };
@@ -147,8 +159,7 @@ async function serial(work: () => Promise<void>) {
     }
 }
 function canLeave() {
-    return !busy && !controller
-        && (!(editor.dirty || draft.length) || window.confirm("Discard unsaved edits and proposals?"));
+    return !busy && (!editor.dirty || window.confirm("Discard unsaved edits?"));
 }
 
 function renderStatus() {
@@ -158,7 +169,7 @@ function renderStatus() {
         point ? `X: ${point.x}  Y: ${point.y}` : "",
         extent ? `${extent[2] - extent[0] + 1} × ${extent[3] - extent[1] + 1} cells` : "",
         extent ? `Zoom ${Math.round(viewport.zoom / renderer.scale * 100)}%` : "",
-        editor.dirty ? "Modified" : extent ? "Saved" : "",
+        editor.dirty ? "Modified" : extent ? (generation?.current ? draftMapStatus() : "Saved") : "",
         selection ? `Selection ${selection[2] - selection[0] + 1} × ${selection[3] - selection[1] + 1}` : "",
         updatePreview ? "Update preview only" : "",
     ];
@@ -189,29 +200,72 @@ function refreshControls() {
     for (const id of ["save", "undo", "redo", "paste", "replace", "placement-save", "validate", "overlay"]) {
         enabled(id, loaded && !blocked);
     }
+    const design = generation?.current;
+    show("save", !design);
+    show("reload", !design);
+    show("validate", !design);
+    show("update-menu", !design);
     enabled("save", loaded && editor.dirty && !blocked);
     enabled("undo", !!editor.undoLabel && !blocked);
     enabled("redo", !!editor.redoLabel && !blocked);
-    el("undo").title = editor.undoLabel ? `Undo: ${editor.undoLabel}` : "";
-    el("redo").title = editor.redoLabel ? `Redo: ${editor.redoLabel}` : "";
+    el("undo").title = editor.undoLabel ? `Undo: ${editor.undoLabel}` : "Undo (Ctrl/⌘ Z)";
+    el("redo").title = editor.redoLabel ? `Redo: ${editor.redoLabel}` : "Redo (Ctrl/⌘ Shift Z)";
     enabled("paste", !!focused && !!clipboard.length && !blocked);
     enabled("copy", !!selection && loaded);
-    enabled("reload", loaded && !busy && !controller);
-    enabled("new", !busy && !controller);
-    enabled("refresh", !busy && !controller);
-    enabled("overlay", loaded && single() && !blocked && !!value("update"));
+    enabled("reload", loaded && !busy && !generation?.pending && !design);
+    enabled("new", !busy && !generation?.pending);
+    enabled("refresh", !busy && !generation?.pending);
+    enabled("overlay", loaded && single() && !blocked && !design && !!value("update"));
     show("clear-overlay", !!updatePreview);
+    const sourcePreview = loaded && showingSourcePreview();
+    show("map-preview-bar", !!generation?.historical || !!updatePreview || (sourcePreview && !generation?.pending));
+    text(
+        "map-preview-label",
+        sourcePreview
+            ? "Source map · read-only preview"
+            : generation?.historical
+            ? "Read-only checkpoint"
+            : "Read-only update preview",
+    );
     show("empty", !loaded);
     const currentTool = tool();
     show("erase-label", currentTool === "erase" && layer() === "terrain");
     const brushId = brush[layer()];
     const erases = layer() === "terrain" ? value("erase-terrain") || "no terrain selected" : "clear furniture";
-    show("brush", !!brushId || !["inspect", "select", "pan", "eyedropper"].includes(currentTool));
-    text("brush", currentTool === "erase" ? `Eraser: ${erases}` : `Brush: ${brushId ?? "select a tile"}`);
+    const tile = definitions.byId.get(brushId ?? "");
+    show("brush-swatch", !!tile && currentTool !== "erase");
+    if (tile && currentTool !== "erase") renderer.swatch(el<HTMLCanvasElement>("brush-swatch"), tile);
+    const brushLabel = currentTool === "erase" ? erases : tile?.name || brushId || "Tiles";
+    text("brush", brushLabel);
+    el("palette-toggle").title = `${brushLabel} · Open tile palette`;
+    for (const button of toolButtons) {
+        const choice = button.dataset.tool!;
+        button.disabled = !loaded || (blocked && !navigationTool(choice));
+        button.setAttribute("aria-pressed", String(choice === currentTool));
+    }
+    enabled("shape-tool", loaded && !blocked);
+    select("shape-tool").value = toolButtons.some(button => button.dataset.tool === activeTool) ? "" : activeTool;
+    enabled("palette-toggle", loaded && !blocked);
+    enabled("inspect-toggle", loaded);
+    for (const id of ["fit", "zoom-in", "zoom-out"]) enabled(id, loaded);
+    canvas.dataset.tool = currentTool;
+    const floors = activeLocation?.floors ?? [];
+    const step = currentFloor === undefined ? -1 : floors.indexOf(currentFloor);
+    const navigating = !busy && !generation?.pending && !sourcePreview;
+    enabled("floor", navigating && floors.length > 1);
+    enabled("floor-down", navigating && step > 0);
+    enabled("floor-up", navigating && step >= 0 && step < floors.length - 1);
     const doc = activeDoc();
+    const cell = focused && editor.read(focused);
+    const space = generation?.selectedSpace();
+    show("map-space-label", !!space);
+    text("map-space-label", space ? spaceLabel(space) : "");
+    text("cell-summary", cell ? [cell.terrain, cell.furniture].filter(Boolean).join(" · ") : "");
     text(
         "map-title",
-        doc
+        doc && design && !sourcePreview
+            ? `${design.title} · floor ${currentFloor} · ${draftMapStatus()}`
+            : doc
             ? [
                 activeLocation ? `${activeLocation.id} · floor ${currentFloor}` : "",
                 `${doc.id} · ${doc.kind} · ${doc.file} #${doc.index}`,
@@ -225,8 +279,9 @@ function refreshControls() {
     el("favorite").setAttribute("aria-pressed", String(!!brushId && favorite.has(brushId)));
     text("favorite", brushId && favorite.has(brushId) ? "Unfavorite" : "Favorite");
     renderStatus();
-    renderAssistantControls();
     refreshPlacementControls();
+    generation?.render();
+    show("assemble", !generation?.current);
     viewport.request();
 }
 
@@ -295,14 +350,15 @@ function renderLocations() {
             )
             : [create("p", "No matching locations.")]),
     );
-    select("floor").replaceChildren(...(activeLocation?.floors ?? []).map(z => option(`z ${z}`, String(z))));
+    select("floor").replaceChildren(
+        ...(activeLocation?.floors.map(z => option(`Floor ${z}`, String(z))) ?? [option("Floor —", "")]),
+    );
     if (currentFloor !== undefined) select("floor").value = String(currentFloor);
     const ghostSelect = select("ghost");
     const previous = ghostSelect.value;
     const floors = (activeLocation?.floors ?? []).filter(z => z !== currentFloor);
     ghostSelect.replaceChildren(option("None", ""), ...floors.map(z => option(`z ${z}`, String(z))));
     if (ghost && floors.some(z => String(z) === previous)) ghostSelect.value = previous;
-    enabled("floor", !!activeLocation);
     enabled("ghost", !!activeLocation && floors.length > 0);
     el("segments").replaceChildren(
         ...editor.segments.map((segment, index) =>
@@ -340,12 +396,14 @@ function renderTiles() {
             const tile = definitions.byId.get(id);
             return tile ? [tile] : [];
         });
-    if (!value("tile-query").trim()) {
-        add(remembered([...favorite]), "Favorites");
-        add(remembered(recent), "Recent");
+    const query = value("tile-query").trim();
+    if (!query) {
+        add(remembered([...favorite]).filter(tile => tile.layer === layer()).slice(0, 4), "Favorites");
+        add(remembered(recent).filter(tile => tile.layer === layer() && !ordered.has(tile.id)).slice(0, 4), "Recent");
+    } else {
+        add(tiles, layer() === "terrain" ? "Terrain" : "Furniture");
     }
-    add(tiles, layer() === "terrain" ? "Terrain" : "Furniture");
-    if (!ordered.size) node.append(create("p", "No matching tiles."));
+    if (!ordered.size) node.append(create("p", query ? "No matching tiles." : "Search by name or tile ID."));
     const tile = selected && definitions.byId.get(selected);
     el("tile-detail").replaceChildren(
         ...(tile
@@ -362,7 +420,13 @@ function renderTiles() {
 let tileSearch = 0;
 async function searchTiles() {
     const search = ++tileSearch;
-    const result = await get<Tile[]>("tiles", { q: value("tile-query"), layer: layer(), limit: 100 });
+    const query = value("tile-query").trim();
+    if (!query) {
+        tiles = [];
+        renderTiles();
+        return;
+    }
+    const result = await get<Tile[]>("tiles", { q: query, layer: layer(), limit: 8 });
     if (search !== tileSearch) return;
     tiles = result;
     definitions.remember(result);
@@ -372,7 +436,8 @@ async function searchTiles() {
 
 function selectBrush(id: string) {
     brush = { ...brush, [layer()]: id };
-    if (tool() === "inspect" || tool() === "eyedropper") select("tool").value = "pencil";
+    if (navigationTool(activeTool) || activeTool === "eyedropper" || activeTool === "erase") activeTool = "pencil";
+    closeDrawer("palette-pane", canvas);
     const at = recent.indexOf(id);
     if (at >= 0) recent.splice(at, 1);
     recent.unshift(id);
@@ -406,7 +471,7 @@ async function refreshFileMaps() {
     const request = ++navRequest;
     const doc = activeDoc();
     fileMaps = [];
-    if (doc) {
+    if (doc && !generation?.current) {
         const list = await get<MapEntry[]>("maps", { q: doc.file, limit: 500 });
         if (request === navRequest) {
             fileMaps = list.filter(entry => entry.file === doc.file).sort((a, b) => a.index - b.index);
@@ -415,25 +480,63 @@ async function refreshFileMaps() {
     refreshControls();
 }
 
-function activate(segments: Segment[], docs: MapDocument[], preserve = false) {
+function activate(
+    segments: Segment[],
+    docs: MapDocument[],
+    { preserve = false, keepCamera = false, keepFocus = false, offset = { x: 0, y: 0 }, plan }: {
+        preserve?: boolean;
+        keepCamera?: boolean;
+        keepFocus?: boolean;
+        offset?: Point;
+        plan?: RoomPlan;
+    } = {},
+) {
+    const previous = editor.extent;
+    const rememberedFocus = focused && { x: focused.x + offset.x, y: focused.y + offset.y };
     if (!preserve) {
+        checkpointHighlight = undefined;
+        roomPlan = plan;
+        roomPlanOverride = undefined;
         editor.saved([]);
         selectedSegment = 0;
         focused = segments[0] ? { x: segments[0].x, y: segments[0].y } : undefined;
-        selection = null;
+        if (!keepFocus) selection = null;
+        else if (selection) {
+            selection = [
+                selection[0] + offset.x,
+                selection[1] + offset.y,
+                selection[2] + offset.x,
+                selection[3] + offset.y,
+            ];
+        }
         hover = undefined;
         ghost = undefined;
         gesture = undefined;
         keyboardAnchor = undefined;
-        messages = [];
-        draft = [];
-        proposalContext = undefined;
         updatePreview = undefined;
         actionWarnings = [];
-        renderChat();
     }
     editor.setSegments(segments, docs);
-    viewport.fit();
+    const terrainOption = select("layer").options[0];
+    terrainOption.disabled = terrainProtected();
+    if (terrainOption.disabled && layer() === "terrain") {
+        select("layer").value = "furniture";
+        tiles = [];
+        renderTiles();
+        if (!el("palette-pane").hidden) run(searchTiles);
+    }
+    if (keepFocus && rememberedFocus && editor.owner(rememberedFocus)) {
+        focused = rememberedFocus;
+        selectedSegment = editor.segments.indexOf(editor.owner(rememberedFocus)!.segment);
+    }
+    if (keepCamera && previous && editor.extent) {
+        viewport.preserveCamera([
+            previous[0] + offset.x,
+            previous[1] + offset.y,
+            previous[2] + offset.x,
+            previous[3] + offset.y,
+        ]);
+    } else viewport.fit();
     renderLocations();
     renderMaps();
     renderInspector();
@@ -445,13 +548,16 @@ function activate(segments: Segment[], docs: MapDocument[], preserve = false) {
 
 const fetchMap = (key: string) => get<MapDocument>("map", { key });
 async function openMap(key: string) {
-    if (!canLeave()) return;
+    if (generation.pending || !canLeave()) return;
     await serial(async () => {
         const doc = await fetchMap(key);
+        generation.detach();
         activeLocation = undefined;
         currentFloor = undefined;
         locationWarnings = [];
+        activeTool = "select";
         activate([{ key: doc.key, x: 0, y: 0, label: doc.id }], [doc]);
+        closeDrawer("left-pane", canvas);
         notice("");
     });
 }
@@ -462,17 +568,21 @@ async function obtainFloor(location: Location, z: number) {
     return { ...floor, docs };
 }
 async function openLocation(location: Location, z: number | undefined) {
-    if (z === undefined || !canLeave()) {
+    if (z === undefined || generation.pending || !canLeave()) {
         renderLocations();
         return;
     }
     try {
         await serial(async () => {
             const floor = await obtainFloor(location, z);
-            activeLocation = location;
+            generation.detach();
+            const sameLocation = activeLocation?.id === location.id;
+            if (!sameLocation) activeTool = "select";
+            activeLocation = { ...location, floors: [...location.floors].sort((a, b) => a - b) };
             currentFloor = z;
             locationWarnings = floor.warnings;
-            activate(floor.segments, floor.docs);
+            activate(floor.segments, floor.docs, { keepCamera: sameLocation });
+            closeDrawer("left-pane", canvas);
             notice(floor.docs.length ? "" : "No available segments on this floor.");
         });
     } finally {
@@ -554,15 +664,18 @@ function fillPlacementForm() {
 function refreshPlacementControls() {
     const placement = chosenPlacement();
     const ok = !!focused && !editor.read(focused)?.locked && !frozen();
-    enabled("placement-save", ok);
-    enabled("placement-delete", ok && !!placement);
-    enabled("placement-kind", !placement && ok);
-    enabled("placement-index", ok);
-    enabled("placement-x", ok);
-    enabled("placement-y", ok);
-    enabled("placement-data", ok);
+    const placementEdits = ok && !generation?.current;
+    enabled("placement-save", placementEdits);
+    enabled("placement-delete", placementEdits && !!placement);
+    enabled("placement-kind", !placement && placementEdits);
+    enabled("placement-index", placementEdits);
+    enabled("placement-x", placementEdits);
+    enabled("placement-y", placementEdits);
+    enabled("placement-data", placementEdits);
     const form = el<HTMLFormElement>("cell-edit");
-    for (const node of [...form.elements] as HTMLInputElement[]) node.disabled = !ok;
+    for (const node of [...form.elements] as HTMLInputElement[]) {
+        node.disabled = !ok || (node.name === "terrain" && terrainProtected());
+    }
 }
 
 function renderInspector() {
@@ -575,9 +688,7 @@ function renderInspector() {
         show("placement-panel", false);
         return;
     }
-    const proposed = toCanvas(updatePreview?.changes ?? (input("show-proposal").checked ? draft : [])).find(change =>
-        pointKey(change) === pointKey(p)
-    );
+    const proposed = toCanvas(updatePreview?.changes ?? []).find(change => pointKey(change) === pointKey(p));
     el("inspector").replaceChildren(
         create("p", `${owner.segment.label} · local ${owner.x}, ${owner.y} · symbol ${JSON.stringify(cell.symbol)}`),
         create("p", `Terrain: ${cell.terrain ?? "unresolved"} · Furniture: ${cell.furniture ?? "none"}`),
@@ -606,7 +717,7 @@ function renderInspector() {
     const form = el<HTMLFormElement>("cell-edit");
     (form.elements.namedItem("terrain") as HTMLInputElement).value = cell.terrain ?? "";
     (form.elements.namedItem("furniture") as HTMLInputElement).value = cell.furniture ?? "";
-    show("placement-panel", true);
+    show("placement-panel", !generation?.current);
     select("placement-index").replaceChildren(
         option("New placement", ""),
         ...cell.placements.filter(editablePlacement).map(p =>
@@ -618,7 +729,11 @@ function renderInspector() {
 
 function apply(changes: Iterable<CellChange>, label: string) {
     if (frozen()) return;
-    const blocked = editor.apply(changes, label);
+    const preserve = terrainProtected();
+    const blocked = editor.apply(
+        preserve ? [...changes].map(({ terrain: _terrain, ...change }) => change) : changes,
+        label,
+    );
     notice(blocked.length ? `Skipped read-only cells: ${blocked.join("; ")}` : "");
     actionWarnings = [];
     renderWarnings();
@@ -697,6 +812,10 @@ function history(action: "undo" | "redo") {
 
 async function validateOrSave(save: boolean) {
     if (frozen()) return;
+    if (generation.current) {
+        generation.saveCurrent();
+        return;
+    }
     const doc = activeDoc();
     if (!doc) return;
     const edits = editor.payloads();
@@ -726,175 +845,6 @@ async function validateOrSave(save: boolean) {
         renderInspector();
         renderWarnings();
     });
-}
-
-function renderChat() {
-    const chat = el("chat");
-    chat.replaceChildren(...messages.map(message => {
-        const item = create("p");
-        item.dataset.role = message.role;
-        item.append(
-            create("strong", message.role === "user" ? "You" : "Assistant"),
-            document.createTextNode(`\n${message.content}`),
-        );
-        return item;
-    }));
-    chat.scrollTop = chat.scrollHeight;
-    text("usage", usage.input || usage.output ? `Session tokens: ${usage.input} input / ${usage.output} output` : "");
-}
-
-const localSelection = (): Bounds | null => {
-    const segment = editor.segments[0];
-    const doc = activeDoc();
-    if (!selection || !segment || !doc) return null;
-    const [x1, y1, x2, y2] = selection;
-    return [
-        Math.max(0, x1 - segment.x),
-        Math.max(0, y1 - segment.y),
-        Math.min(doc.width - 1, x2 - segment.x),
-        Math.min(doc.height - 1, y2 - segment.y),
-    ];
-};
-function assistantRestriction() {
-    if (!aiEnabled) return "AI is disabled. Set OPENAI_API_KEY on the local server to enable it.";
-    if (!editor.extent) return "Open a map to start a conversation.";
-    if (!single()) return "AI is currently available only on single maps.";
-    if (activeDoc() && editor.payload(activeDoc()!.key).placement_changes?.length) {
-        return "Save or discard staged placement edits before using AI.";
-    }
-    if (updatePreview) return "Close the update preview to use AI.";
-    return "";
-}
-function renderAssistantControls() {
-    const problem = assistantRestriction();
-    text(
-        "ai-status",
-        problem || (draft.length
-            ? "Refinement keeps the proposal’s original scope."
-            : "AI edits are proposals. Accept stages changes; Save writes them."),
-    );
-    enabled("send", !problem && !busy && !controller && (value("scope") !== "selection" || !!selection));
-    enabled("cancel-ai", !!controller);
-    enabled("scope", !controller && !draft.length);
-    enabled("accept", !controller && !!draft.length);
-    enabled("reject", !controller && !!draft.length);
-    show("proposal", !!draft.length);
-    text("proposal-label", `${draft.length} proposed cells`);
-}
-async function sendAssistant() {
-    const doc = activeDoc();
-    const content = value("prompt").trim();
-    if (!doc || !single() || !content || controller || busy || assistantRestriction()) return;
-    const context = proposalContext ?? { scope: value("scope") as Scope, selection: localSelection() };
-    if (context.scope === "selection" && !context.selection) return notice("Select a rectangular area first.");
-    const abort = new AbortController();
-    controller = abort;
-    area("prompt").value = "";
-    const before = draft;
-    const beforeContext = proposalContext;
-    const user: Message = { role: "user", content };
-    const answer: Message = { role: "assistant", content: "" };
-    const request = [...messages, user].filter(message => !!message.content).slice(-31);
-    if (request[0]?.role === "assistant") request.shift();
-    messages.push(user, answer);
-    input("show-proposal").checked = true;
-    notice("");
-    renderChat();
-    refreshControls();
-    try {
-        const image = input("image").checked
-            ? renderPNG(renderer, doc.width, doc.height, p => {
-                const segment = editor.segments[0];
-                const staged = before.find(change => pointKey(change) === pointKey(p));
-                const cell = editor.read({ x: segment.x + p.x, y: segment.y + p.y });
-                return cell && staged ? { ...cell, ...staged } : cell;
-            })
-            : undefined;
-        await assistant(
-            {
-                key: doc.key,
-                revision: doc.revision,
-                changes: editor.payload(doc.key).changes,
-                ...context,
-                messages: request,
-                ...(before.length ? { draft: before } : {}),
-                ...(image ? { image } : {}),
-            },
-            abort.signal,
-            event => {
-                if (abort.signal.aborted) return;
-                switch (event.type) {
-                    case "text":
-                        answer.content += event.text;
-                        break;
-                    case "usage":
-                        usage.input += event.input;
-                        usage.output += event.output;
-                        break;
-                    case "proposal":
-                        if (context.scope !== "read") {
-                            const merged = new Map<string, CellChange>();
-                            for (const change of event.changes) {
-                                if (
-                                    !Number.isInteger(change.x) || !Number.isInteger(change.y)
-                                    || !doc.cells[change.y]?.[change.x] || doc.cells[change.y][change.x].locked
-                                    || (context.scope === "selection" && !contains(context.selection!, change))
-                                ) continue;
-                                const key = pointKey(change);
-                                merged.set(key, { ...merged.get(key), ...change });
-                            }
-                            draft = [...merged.values()];
-                            proposalContext = draft.length ? context : undefined;
-                            renderInspector();
-                            run(async () => {
-                                await Promise.all(
-                                    draft.flatMap(
-                                        change => [
-                                            ...(change.terrain ? [definitions.load(change.terrain, "terrain")] : []),
-                                            ...(change.furniture
-                                                ? [definitions.load(change.furniture, "furniture")]
-                                                : []),
-                                        ]
-                                    ),
-                                );
-                                viewport.request();
-                            });
-                        }
-                        break;
-                    case "error":
-                        throw new Error(event.message);
-                }
-                renderChat();
-                refreshControls();
-            },
-        );
-    } catch (error) {
-        draft = before;
-        proposalContext = beforeContext;
-        if (abort.signal.aborted) notice("Cancelled assistant request; previous proposal restored.");
-        else unexpected(error);
-    } finally {
-        if (!answer.content) messages = messages.filter(item => item !== answer);
-        controller = undefined;
-        renderChat();
-        renderInspector();
-        refreshControls();
-    }
-}
-
-function resolveProposal(accept: boolean) {
-    if (controller || !draft.length) return;
-    const pending = draft;
-    draft = [];
-    proposalContext = undefined;
-    if (accept) {
-        apply(toCanvas(pending), "Accept AI proposal");
-        notice("AI proposal staged. Undo is available; Save writes to source.");
-    } else {
-        notice("AI proposal rejected.");
-        renderInspector();
-        refreshControls();
-    }
 }
 
 function clamped(p: Point): Point {
@@ -934,7 +884,8 @@ function finishGesture() {
         selection = bounds(completed.start, completed.end);
         keyboardAnchor = completed.start;
     } else {
-        const label = select("tool").selectedOptions[0]?.textContent ?? "Paint stroke";
+        const label = [...select("shape-tool").options].find(option => option.value === completed.tool)?.text
+            ?? (completed.tool === "erase" ? "Erase stroke" : "Brush stroke");
         paint(completed.points.values(), label, completed.tool === "erase");
     }
     refreshControls();
@@ -944,7 +895,7 @@ canvas.addEventListener("pointerdown", event => {
     if (event.button !== 0 && event.button !== 1 && event.button !== 2) return;
     canvas.focus({ preventScroll: true });
     const current = tool();
-    if (current === "pan" || event.button !== 0 || event.altKey) {
+    if (current === "pan" || spacePan || event.button !== 0 || event.altKey) {
         panAt = { x: event.clientX, y: event.clientY };
         canvas.classList.add("panning");
     } else {
@@ -993,7 +944,27 @@ canvas.addEventListener("wheel", event => {
     renderStatus();
 }, { passive: false });
 canvas.addEventListener("keydown", event => {
-    if (!focused || !editor.extent || event.metaKey || event.ctrlKey) return;
+    if (event.metaKey || event.ctrlKey) return;
+    if (event.code === "Space" && !event.altKey) {
+        event.preventDefault();
+        spacePan = !gesture;
+        canvas.classList.toggle("space-pan", spacePan);
+        return;
+    }
+    if (!focused || !editor.extent) return;
+    const key = event.key.toLowerCase();
+    if (!event.altKey && Object.hasOwn(toolKeys, key)) {
+        event.preventDefault();
+        if (!event.repeat) chooseTool(toolKeys[key as keyof typeof toolKeys]);
+        return;
+    }
+    if (!event.altKey && ["f", "[", "]", "d"].includes(key)) {
+        event.preventDefault();
+        if (key === "f") frameMap();
+        else if (key === "d") el("inspect-toggle").click();
+        else stepFloor(key === "[" ? -1 : 1);
+        return;
+    }
     const directions: Record<string, Point> = {
         ArrowLeft: { x: -1, y: 0 },
         ArrowRight: { x: 1, y: 0 },
@@ -1003,7 +974,7 @@ canvas.addEventListener("keydown", event => {
     const dir = directions[event.key];
     if (dir) {
         event.preventDefault();
-        if (event.altKey || tool() === "pan") {
+        if (event.altKey || spacePan || tool() === "pan") {
             viewport.pan(dir.x * -40, dir.y * -40);
             return;
         }
@@ -1021,26 +992,67 @@ canvas.addEventListener("keydown", event => {
             refreshControls();
         } else keyboardAnchor = undefined;
         extendGesture(next);
-    } else if (event.key === "Enter" || event.key === " ") {
+    } else if (event.key === "Enter") {
         event.preventDefault();
         if (gesture) finishGesture();
         else if (["line", "rectangle", "outline"].includes(tool()) && !frozen()) beginGesture(tool(), focused);
         else use(focused);
     }
 });
-
-function setPane(button: string, pane: string, expanded: boolean) {
-    show(pane, expanded);
-    el(button).setAttribute("aria-expanded", String(expanded));
+function endSpacePan() {
+    spacePan = false;
+    canvas.classList.remove("space-pan");
 }
-for (const [button, pane] of [["toggle-browser", "left-pane"], ["toggle-inspector", "right-pane"]]) {
-    click(button, () => setPane(button, pane, el(pane).hidden));
-}
-click("open", () => {
-    setPane("toggle-browser", "left-pane", true);
-    el<HTMLDetailsElement>("browser-panel").open = true;
-    input("map-query").focus();
+window.addEventListener("keyup", event => {
+    if (event.code === "Space") endSpacePan();
 });
+canvas.addEventListener("blur", endSpacePan);
+window.addEventListener("blur", endSpacePan);
+
+const drawers = { "left-pane": "open", "palette-pane": "palette-toggle", "inspector-pane": "inspect-toggle" };
+type Drawer = keyof typeof drawers;
+function closeDrawer(pane: Drawer, focus?: HTMLElement) {
+    if (el(pane).hidden) return;
+    show(pane, false);
+    el(drawers[pane]).setAttribute("aria-expanded", "false");
+    focus?.focus();
+}
+function toggleDrawer(pane: Drawer, focus: string) {
+    if (!el(pane).hidden) return closeDrawer(pane, el(drawers[pane]));
+    for (const other of Object.keys(drawers) as Drawer[]) closeDrawer(other);
+    show(pane, true);
+    el(drawers[pane]).setAttribute("aria-expanded", "true");
+    el(focus).focus();
+}
+click("close-browser", () => closeDrawer("left-pane", el("open")));
+click("close-palette", () => closeDrawer("palette-pane", el("palette-toggle")));
+click("inspect-toggle", () => toggleDrawer("inspector-pane", "close-inspector"));
+click("close-inspector", () => closeDrawer("inspector-pane", el("inspect-toggle")));
+click("open", () => {
+    toggleDrawer("left-pane", "map-query");
+    if (!el("left-pane").hidden) run(() => Promise.all([searchMaps(), searchLocations()]));
+});
+function openPalette() {
+    if (!el("palette-pane").hidden) return;
+    toggleDrawer("palette-pane", "tile-query");
+    run(searchTiles);
+}
+click("palette-toggle", () => {
+    if (el("palette-pane").hidden) openPalette();
+    else closeDrawer("palette-pane", canvas);
+});
+function chooseTool(choice: string) {
+    if (!editor.extent || (frozen() && !navigationTool(choice))) return;
+    activeTool = choice;
+    gesture = undefined;
+    refreshControls();
+    if (choice === "pencil" && !brush[layer()]) openPalette();
+    else if (choice === "erase" && layer() === "terrain") {
+        openPalette();
+        input("erase-terrain").focus();
+    } else canvas.focus();
+}
+for (const button of toolButtons) button.addEventListener("click", () => chooseTool(button.dataset.tool!));
 onInput("map-query", debounce(() => run(searchMaps)));
 onInput("location-query", debounce(() => run(searchLocations)));
 onInput("tile-query", debounce(() => run(searchTiles)));
@@ -1049,19 +1061,15 @@ onChange("layer", () => {
     renderTiles();
     run(searchTiles);
 });
-onChange("tool", () => {
-    gesture = undefined;
-    refreshControls();
+onChange("shape-tool", () => {
+    const shape = value("shape-tool");
+    if (!shape) return;
+    el<HTMLDetailsElement>("more-menu").open = false;
+    chooseTool(shape);
 });
 onChange("tileset", () => run(() => changeTileset(value("tileset"))));
 onChange("update", refreshControls);
-onChange("scope", renderAssistantControls);
 onInput("erase-terrain", refreshControls);
-onChange("show-proposal", () => {
-    renderInspector();
-    viewport.request();
-});
-onChange("highlight", () => viewport.request());
 for (const key of ["terrain", "furniture", "grid", "placements", "annotations"] as const) {
     onChange(`show-${key}`, () => {
         visible[key] = input(`show-${key}`).checked;
@@ -1082,10 +1090,11 @@ click("favorite", () => {
     }
     renderTiles();
 });
-click("fit", () => {
-    viewport.fit();
+function frameMap() {
+    viewport.fit(selection ?? undefined);
     renderStatus();
-});
+}
+click("fit", frameMap);
 click("zoom-in", () => {
     viewport.scaleBy(1.25);
     renderStatus();
@@ -1098,12 +1107,117 @@ click("copy", copySelection);
 click("paste", pasteSelection);
 click("undo", () => history("undo"));
 click("redo", () => history("redo"));
+let designPreview = 0;
+async function previewGeneration(draft: LocationDraft | undefined, z?: number, checkpoint?: MapCheckpoint) {
+    const request = ++designPreview;
+    const sameDraft = !!draft && activeLocation?.id === draft.id;
+    if (!draft) {
+        activeLocation = undefined;
+        currentFloor = undefined;
+        locationWarnings = [];
+        activate([], []);
+        return;
+    }
+    const floor = z ?? (sameDraft ? currentFloor : draft.scope?.z);
+    const choices = [...(checkpoint?.floors ?? draft.floors)].sort((a, b) => a - b);
+    const nextFloor = floor !== undefined && choices.includes(floor) ? floor : choices.includes(0) ? 0 : choices[0];
+    const source = nextFloor === undefined ? undefined : await generation.data(nextFloor, draft.id, checkpoint?.id);
+    if (request !== designPreview || generation.current?.id !== draft.id) return;
+    const sourceMap = !activeLocation && single() ? editor.segments[0] : undefined;
+    const resolvedMap = draft.scope && sourceMap && source?.segments.find(segment => segment.key === sourceMap.key);
+    const sameSource = !!draft.scope
+        && (activeLocation?.id === draft.scope.id && nextFloor === currentFloor || !!resolvedMap);
+    const offset = sourceMap && resolvedMap
+        ? { x: resolvedMap.x - sourceMap.x, y: resolvedMap.y - sourceMap.y }
+        : undefined;
+    const keepFocus = (sameDraft && nextFloor === currentFloor || sameSource) && !checkpoint && !checkpointHighlight;
+    if (!sameDraft && !sameSource) activeTool = "select";
+    activeLocation = { id: draft.id, floors: choices };
+    currentFloor = nextFloor;
+    locationWarnings = source?.warnings ?? [];
+    activate(source?.segments ?? [], source?.docs ?? [], {
+        keepCamera: sameDraft || sameSource,
+        keepFocus,
+        offset,
+        plan: source?.room_plan,
+    });
+    if (checkpoint && source) {
+        const cells = (source.changed ?? []).map(([x, y]) => ({ x, y }));
+        checkpointHighlight = { cells, area: source.focus ?? undefined };
+        let fit = checkpointHighlight.area;
+        if (!fit && cells.length) {
+            const first = cells[0];
+            fit = cells.reduce<Bounds>(
+                (
+                    [x1, y1, x2, y2],
+                    { x, y },
+                ) => [Math.min(x1, x - 1), Math.min(y1, y - 1), Math.max(x2, x + 1), Math.max(y2, y + 1)],
+                [first.x - 1, first.y - 1, first.x + 1, first.y + 1],
+            );
+        }
+        if (z === checkpoint.focus_floor && fit) viewport.fit(fit);
+        else if (!sameDraft) viewport.fit();
+    }
+}
+
+generation = new GenerationPanel({
+    canLeave,
+    dirty: () => editor.dirty,
+    blocked: () => busy || !!updatePreview,
+    hasProvider: () => aiEnabled,
+    contextHint: () =>
+        activeLocation && currentFloor !== undefined && !showingSourcePreview()
+            ? { id: activeLocation.id, z: currentFloor, bounds: selection }
+            : undefined,
+    sourceSelection: () => {
+        const doc = activeDoc();
+        return !activeLocation && doc && selection
+            ? { id: doc.id, key: single() ? doc.key : null, bounds: selection }
+            : undefined;
+    },
+    changed: refreshControls,
+    preview: previewGeneration,
+    roomPlanVisible,
+    toggleRoomPlan: () => {
+        roomPlanOverride = !roomPlanVisible();
+        refreshControls();
+    },
+    focusSpace: (space, attach) => {
+        if (currentFloor !== space.z || showingSourcePreview()) {
+            throw new Error("The room’s floor is not open.");
+        }
+        if (attach) {
+            selection = space.bounds;
+        } else {
+            selection = null;
+            checkpointHighlight = { cells: [], area: space.bounds };
+        }
+        keyboardAnchor = undefined;
+        viewport.fit(space.bounds);
+        refreshControls();
+    },
+    manual: () =>
+        currentFloor === undefined ? [] : editor.payloads().flatMap(payload => {
+            const segment = editor.segments.find(item => item.key === payload.key);
+            if (!segment || currentFloor === undefined) return [];
+            const z = currentFloor;
+            return payload.changes.map(({ x, y, ...rest }) => ({
+                ...rest,
+                at: [x + segment.x, y + segment.y, z] as [number, number, number],
+            }));
+        }),
+    saved: async () => {
+        if (!el("left-pane").hidden) await Promise.all([searchLocations(), searchMaps()]);
+        notice("Saved the location to game data.");
+    },
+});
+generation.initialize();
+
 click("validate", () => run(() => validateOrSave(false)));
 click("save", () => run(() => validateOrSave(true)));
 click("refresh", () =>
     run(() =>
         serial(async () => {
-            if (controller) return;
             const status = await post<{ ai: boolean; warnings: string[] }>("refresh");
             aiEnabled = status.ai;
             baseWarnings = status.warnings;
@@ -1142,7 +1256,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-close]"
 }
 click("help", () => el<HTMLDialogElement>("help-dialog").showModal());
 click("new", () => {
-    if (!canLeave()) return;
+    if (generation.pending || !canLeave()) return;
     text("new-error", "");
     el<HTMLDialogElement>("new-dialog").showModal();
 });
@@ -1166,6 +1280,7 @@ onSubmit("new-form", data =>
                     width: Number(field("width")),
                     height: Number(field("height")),
                 });
+                generation.detach();
                 activeLocation = undefined;
                 currentFloor = undefined;
                 locationWarnings = [];
@@ -1182,9 +1297,21 @@ onSubmit("new-form", data =>
         })
     ));
 
-onChange("floor", () => {
-    if (activeLocation) run(() => openLocation(activeLocation!, Number(value("floor"))));
-});
+function goToFloor(z: number) {
+    const location = activeLocation;
+    if (!location?.floors.includes(z) || z === currentFloor || busy || generation.pending) return;
+    if (showingSourcePreview()) return;
+    select("floor").value = String(currentFloor);
+    if (generation.current) generation.goToFloor(z);
+    else run(() => openLocation(location, z));
+}
+function stepFloor(direction: number) {
+    if (currentFloor === undefined || !activeLocation) return;
+    goToFloor(activeLocation.floors[activeLocation.floors.indexOf(currentFloor) + direction]);
+}
+onChange("floor", () => goToFloor(Number(value("floor"))));
+click("floor-down", () => stepFloor(-1));
+click("floor-up", () => stepFloor(1));
 let ghostRequest = 0;
 onChange("ghost", () =>
     run(async () => {
@@ -1194,7 +1321,9 @@ onChange("ghost", () =>
         const z = value("ghost");
         ghost = undefined;
         if (location && z) {
-            const data = await obtainFloor(location, Number(z));
+            const data = generation.current
+                ? await generation.data(Number(z), undefined, generation.historical?.view.id)
+                : await obtainFloor(location, Number(z));
             if (request !== ghostRequest || location !== activeLocation || floor !== currentFloor) return;
             ghost = new Editor();
             ghost.setSegments(data.segments, data.docs);
@@ -1205,8 +1334,9 @@ onChange("ghost", () =>
 onSubmit("assemble", data =>
     run(() =>
         serial(async () => {
-            if (controller || draft.length || updatePreview) {
-                notice("Close the current preview or proposal before assembling segments.");
+            if (generation.current) return;
+            if (generation.pending || updatePreview) {
+                notice("Close the current preview before assembling segments.");
                 return;
             }
             const key = value("assemble-key");
@@ -1224,14 +1354,14 @@ onSubmit("assemble", data =>
             activate([...editor.segments, { key: doc.key, x, y, label: doc.id }], [
                 ...old.filter(other => other.key !== doc.key),
                 doc,
-            ], !!old.length);
+            ], { preserve: !!old.length });
             if (old.length) setFocus({ x, y });
             notice("Added segment to the current view.");
         })
     ));
 onSubmit("cell-edit", data => {
     if (!focused || frozen()) return;
-    const terrain = String(data.get("terrain")).trim();
+    const terrain = String(data.get("terrain") ?? "").trim();
     const furniture = String(data.get("furniture")).trim() || null;
     apply([{ ...focused, ...(terrain ? { terrain } : {}), furniture }], "Edit cell");
 });
@@ -1239,7 +1369,7 @@ for (const [kind, [name]] of Object.entries(placementKinds)) select("placement-k
 onChange("placement-kind", fillPlacementForm);
 onChange("placement-index", fillPlacementForm);
 function editPlacement(remove: boolean) {
-    if (!focused || frozen()) return;
+    if (!focused || frozen() || generation.current) return;
     try {
         const placement = chosenPlacement();
         const kind = value("placement-kind");
@@ -1293,18 +1423,13 @@ click("clear-overlay", () => {
     renderWarnings();
     refreshControls();
 });
-onSubmit("assistant-form", () => run(sendAssistant));
-click("cancel-ai", () => controller?.abort());
-click("accept", () => resolveProposal(true));
-click("reject", () => resolveProposal(false));
-
 const toolMenus = [...document.querySelectorAll<HTMLDetailsElement>(".tool-menu")];
 document.addEventListener("click", event => {
     if (!(event.target instanceof Element)) return;
     const target = event.target;
     for (const menu of toolMenus) {
         if (!menu.contains(target)) menu.open = false;
-        else if (target.closest(".menu-actions button, #overlay")) {
+        else if (target.closest("button, a") && menu.id === "more-menu") {
             menu.open = false;
             menu.querySelector("summary")?.focus();
         }
@@ -1318,6 +1443,12 @@ document.addEventListener("keydown", event => {
             menu.open = false;
             menu.querySelector("summary")?.focus();
             event.preventDefault();
+        } else if (!document.querySelector("dialog[open]")) {
+            const pane = (Object.keys(drawers) as Drawer[]).find(id => !el(id).hidden);
+            if (pane) {
+                closeDrawer(pane, el(drawers[pane]));
+                event.preventDefault();
+            }
         }
     }
     const target = event.target;
@@ -1355,13 +1486,15 @@ document.addEventListener("keydown", event => {
         }
     } else if (event.key === "Escape") {
         if (gesture) gesture = undefined;
-        else if (controller) controller.abort();
-        else selection = null;
+        else {
+            selection = null;
+            keyboardAnchor = undefined;
+        }
         refreshControls();
     }
 });
 window.addEventListener("beforeunload", event => {
-    if (editor.dirty || draft.length) event.preventDefault();
+    if (editor.dirty) event.preventDefault();
 });
 
 async function initTilesets() {
@@ -1380,6 +1513,7 @@ async function initTilesets() {
     }
 }
 renderInspector();
+renderLocations();
 refreshControls();
 run(() =>
     get<{ ai: boolean; warnings: string[] }>("status").then(status => {
@@ -1389,7 +1523,4 @@ run(() =>
         refreshControls();
     })
 );
-run(searchMaps);
-run(searchLocations);
-run(searchTiles);
 run(initTilesets);

@@ -1,0 +1,1718 @@
+"""Durable, bounded autonomous location generation jobs."""
+
+import asyncio
+import json
+import logging
+import os
+import re
+import threading
+import time
+from contextlib import AsyncExitStack
+from typing import Annotated, Literal
+from uuid import uuid4
+
+from pydantic import Field
+
+from . import planner, shells
+from .ai import designer
+from .design import (
+    Architecture, Composition, Concept, Damage, Entity, Finding, Furnishing, Model, Name, Population,
+    Review, Scope, Sketch, SpatialError, XYZ, footprint, nested_effect, points, resolve_regions,
+)
+from .design_session import Entry, MapPlacement, MapRoomOption, MapSpace, Views, checkpoint_scene, entry
+from .generation_content import (
+    Source, Target, compile_draft, draft_floor, fingerprint, output_fingerprint, read_source, source_maps, survey_floor,
+    target_from_map, validate_draft,
+)
+from .locations import site_roles
+from .repository import ConflictError, _stage, mapgen_reuse
+
+LOG = logging.getLogger(__name__)
+STAGES = ("intent", "concept", "architecture", "furnishing", "storytelling", "gameplay", "review", "compile")
+ContentID = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{2,43}$")]
+
+
+class MapFocus(Model):
+    z: int
+    bounds: tuple[int, int, int, int] | None = None
+
+    def includes(self, point):
+        x, y, z = point
+        return z == self.z and (
+            self.bounds is None or self.bounds[0] <= x <= self.bounds[2] and self.bounds[1] <= y <= self.bounds[3]
+        )
+
+
+class ContextHint(MapFocus):
+    id: Name
+
+
+class MapSelection(Model):
+    key: str
+    bounds: tuple[int, int, int, int]
+
+
+class Intent(Model):
+    content_id: ContentID | None
+    target: Target | None
+    references: list[Name] = Field(max_length=3)
+    rationale: str = Field(min_length=1, max_length=500)
+    clarification: str | None = Field(max_length=500)
+
+
+MODELS = dict(zip(STAGES, (Intent, Concept, Architecture, Furnishing, Population, Population, Review)))
+SEMANTIC_MODELS = {
+    "program": planner.Program, "redevelop": planner.Redevelopment,
+    "semantic_review": Review, "local_edit": planner.LocalEdit,
+}
+
+
+class Limits(Model):
+    calls: int = Field(default=36, ge=7, le=80)
+    tokens: int = Field(default=120_000, ge=8000, le=400_000)
+    seconds: int = Field(default=600, ge=60, le=1800)
+
+
+class Start(Model):
+    brief: str = Field(min_length=3, max_length=5000)
+    content_id: ContentID | None = None
+    references: list[Name] = Field(default_factory=list, max_length=3)
+    target: Target | None = None
+    context_hint: ContextHint | None = None
+    map_selection: MapSelection | None = None
+    limits: Limits = Field(default_factory=Limits)
+    provider_consent: Literal[True]
+
+
+class ManualCell(Model):
+    at: XYZ
+    terrain: Name | None = None
+    furniture: Name | None = None
+
+
+class Turn(Model):
+    message: str
+    stage: str
+    status: Literal["paused", "failed", "ready"]
+    budget_origin: tuple[int, int, int, float, int]
+    focus: MapFocus | None = None
+    checkpoint: str | None = None
+
+
+class Reply(Model):
+    answer: str | None = Field(max_length=1800)
+    change: str | None = Field(max_length=4000)
+
+
+class WorkReport(Model):
+    stage: str
+    action: str
+    elapsed: int
+    steps: list[str]
+    stopping: bool = False
+
+
+class Draft(Start):
+    id: str
+    schema_version: Literal[1] = 1
+    version: int = 0
+    status: Literal["paused", "running", "failed", "ready", "saved"] = "paused"
+    stage: str = "concept"
+    sources: list[Source] = Field(default_factory=list)
+    semantic: bool = False
+    rooms: list[planner.RoomProgram] = Field(default_factory=list)
+    room_masks: dict[Name, list[XYZ]] = Field(default_factory=dict)
+    pending_fit: list[Name] = Field(default_factory=list)
+    pending_program: planner.Program | None = None
+    fixture_rooms: list[Name] = Field(default_factory=list)
+    fit_issues: list[dict] = Field(default_factory=list)
+    fit_preview: list[str] = Field(default_factory=list)
+    fit_templates: dict[Name, list[MapPlacement]] = Field(default_factory=dict)
+    floor_survey: list[dict] = Field(default_factory=list)
+    room_reasons: dict[Name, str] = Field(default_factory=dict)
+    room_choices: dict[Name, list[MapRoomOption]] = Field(default_factory=dict)
+    room_pins: dict[Name, MapFocus] = Field(default_factory=dict)
+    budget_origin: tuple[int, int, int, float, int] = (0, 0, 0, 0, 0)
+    concept: Concept | None = None
+    approach: str | None = None
+    shell_source: str | None = None
+    shell_rejections: list[str] = Field(default_factory=list)
+    architecture: Architecture | None = None
+    compositions: list[Composition] = Field(default_factory=list)
+    storytelling: list[Entity] = Field(default_factory=list)
+    damage: list[Damage] = Field(default_factory=list)
+    gameplay: list[Entity] = Field(default_factory=list)
+    manual: list[ManualCell] = Field(default_factory=list)
+    protected_manual: list[XYZ] = Field(default_factory=list)
+    revision: str | None = None
+    revision_scope: list[XYZ] | None = None
+    revision_focus: MapFocus | None = None
+    edit_regions: list[Name] = Field(default_factory=list)
+    findings: list[Finding] = Field(default_factory=list)
+    issues: list[dict] = Field(default_factory=list)
+    evidence: list[str] = Field(default_factory=list)
+    validated_data: str | None = None
+    validated_output: str | None = None
+    repairs: int = 0
+    attempts: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    unreported_tokens: int = 0
+    calls: int = 0
+    seconds: float = 0
+    timeline: list[Entry] = Field(default_factory=list)
+    turn: Turn | None = None
+    last_work: WorkReport | None = None
+
+    def levels(self):
+        if self.sources:
+            return sorted({source.z for source in self.sources})
+        return sorted(floor.z for floor in self.architecture.floors) if self.architecture else []
+
+    def spaces(self):
+        if not self.architecture:
+            return []
+        parts = {}
+        for composition in self.compositions:
+            if composition.placed:
+                parts.setdefault(composition.spec.region, []).append(composition)
+        unfitted = {issue.get("region") for issue in self.fit_issues}
+        result = []
+        for region in self.architecture.regions:
+            mask = self.room_masks.get(region.name)
+            if mask:
+                xs, ys, _ = zip(*mask)
+                bounds = min(xs), min(ys), max(xs), max(ys)
+            else:
+                xs, ys = zip(*region.outline)
+                bounds = min(xs), min(ys), max(xs) - 1, max(ys) - 1
+            groups = parts.get(region.name, [])
+            assets = [obj.asset for group in groups for obj in group.placed if obj.kind == "nested"]
+            result.append(MapSpace(
+                name=region.name, purpose=region.purpose, z=region.z, bounds=bounds, workgroups=len(groups),
+                templates=assets, fallback_groups=sum(all(obj.kind != "nested" for obj in group.placed)
+                                                     for group in groups),
+                fit="pending" if region.name in self.pending_fit else "failed" if region.name in unfitted else None,
+                reason=self.room_reasons.get(region.name), choices=self.room_choices.get(region.name, []),
+                preview=self.fit_templates.get(region.name, []),
+            ))
+        return result
+
+    def summary(self, *, conversation=True):
+        content_id = self.target.id if self.target else self.content_id
+        result = {
+            "id": self.id, "content_id": content_id,
+            "title": self.concept.title if self.concept else (content_id or self.brief[:72]),
+            "status": self.status, "stage": self.stage, "version": self.version, "floors": self.levels(),
+            "issues": self.issues, "findings": [finding.model_dump() for finding in self.findings],
+            "fixture_choices": self.fixture_choices(),
+            "evidence": self.evidence, "input_tokens": self.input_tokens, "output_tokens": self.output_tokens,
+            "calls": self.calls, "seconds": round(self.seconds, 1), "target": self.target is not None,
+            "protected_edits": len(self.protected_manual), "has_layout": self.architecture is not None,
+            "pinned_rooms": list(self.room_pins),
+            "approach": self.approach, "references": self.references,
+            "shell_source": self.shell_source,
+            "scope": self.target.model_dump() if self.target else None,
+            "completed": list(STAGES[:STAGES.index(self.stage)]) if self.stage in STAGES else
+            (list(STAGES) if self.status in {"ready", "saved"} else []),
+        }
+        if conversation:
+            result["timeline"] = [item.model_dump(mode="json") for item in self.timeline]
+            result["spaces"] = [space.model_dump(mode="json") for space in self.spaces()]
+            result["work"] = self.last_work.model_dump() if self.last_work else None
+            result["floor_survey"] = self.floor_survey
+        return result
+
+    def fixture_choices(self):
+        if self.stage != "fit_attention":
+            return []
+        issues = self.issues if self.pending_program is not None else self.fit_issues
+        return sorted({issue["region"] for issue in issues if issue.get("fixture_option")})
+
+
+class Version(Model):
+    version: int
+
+
+class Resume(Version):
+    limits: Limits | None = None
+    accept_fixtures: bool = False
+
+
+class Revision(Version):
+    instructions: str = Field(min_length=3, max_length=4000)
+
+
+class RoomPin(Version):
+    room: Name
+    focus: MapFocus
+    surveyed_seed: XYZ | None = None
+
+
+class Message(Version):
+    message: str = Field(min_length=3, max_length=4000, pattern=r"\S")
+    focus: MapFocus | None = None
+    checkpoint: str | None = None
+
+
+class Manual(Version):
+    changes: list[ManualCell] = Field(min_length=1, max_length=14_400)
+
+
+class Acceptance(Version):
+    confirm_source: bool = False
+
+
+class Budget:
+    def __init__(self, limits, publish, spent=(0, 0, 0, 0, 0), *, semantic=False, progress=None):
+        self.limits = limits
+        self.started = time.monotonic()
+        self.calls = self.input = self.output = 0
+        self.publish = publish
+        self.spent = spent
+        self.semantic = semantic
+        self.unreported = self.in_flight = 0
+        self.progress_callback = progress
+
+    def progress(self, action, *, done=None):
+        if self.progress_callback:
+            self.progress_callback(action, done=done)
+
+    def remaining(self):
+        return self.limits.seconds - self.spent[3] - (time.monotonic() - self.started)
+
+    def request(self, context_chars):
+        remaining = self.limits.tokens - sum(self.spent[i] for i in (1, 2, 4))
+        remaining -= self.input + self.output + self.unreported
+        if self.calls + self.spent[0] >= self.limits.calls or self.remaining() <= 0 or remaining < 1024 + context_chars:
+            raise SpatialError("budget", "The generation run reached its configured execution budget.")
+        self.calls += 1
+        output = min(6000, remaining - context_chars)
+        if self.semantic:
+            self.in_flight = context_chars + output
+            self.unreported += self.in_flight
+        self.publish(self)
+        return output
+
+    def record(self, input_tokens, output_tokens):
+        self.input += input_tokens
+        self.output += output_tokens
+        self.unreported -= self.in_flight
+        self.in_flight = 0
+        self.publish(self)
+        if sum(self.spent[i] for i in (1, 2, 4)) + self.input + self.output + self.unreported > self.limits.tokens:
+            raise SpatialError("budget", "The model reported usage beyond the configured token budget.")
+
+
+class Run:
+    def __init__(self, stage):
+        self.cancelled = threading.Event()
+        self.task = None
+        self.request = None
+        self.started = time.monotonic()
+        self.stage = stage
+        self.action = "Starting the run"
+        self.steps = []
+
+    def update(self, action, *, stage=None, done=None):
+        if stage is not None:
+            self.stage = stage
+        self.action = action
+        if done:
+            self.steps = [*self.steps[-5:], done]
+
+    def report(self):
+        return WorkReport(stage=self.stage, action=self.action, elapsed=int(time.monotonic() - self.started),
+                          steps=self.steps, stopping=self.cancelled.is_set())
+
+    def stop(self):
+        self.cancelled.set()
+        if self.request is not None:
+            self.request.cancel()
+
+
+def source_scene(repo, draft, *, use_revision=True):
+    if draft.target:
+        base, protected, owners, allowed = read_source(repo, draft.target, draft.sources)
+    else:
+        base, protected, owners, allowed = {}, set(), {}, None
+    sketch = Sketch(repo, base, protected, allowed,
+                    preserve_base=not draft.target or draft.target.preserve_architecture)
+    if draft.target:
+        sketch.site_roles = site_roles(repo, draft.target.id)
+        sketch.protected.update(p for role in mapgen_reuse.APPROACH_ROLES
+                                for p in sketch.site_roles.get(role, ()) if p in sketch.cells)
+    if draft.architecture:
+        sketch.architecture(draft.architecture)
+        if draft.semantic and not draft.target:
+            planner.restrict_travel(sketch)
+    if draft.room_masks:
+        sketch.regions.update({name: set(cells) for name, cells in draft.room_masks.items()})
+        authorized = sketch.allowed
+        sketch.allowed = (set().union(*sketch.regions.values()) - sketch.reserved) | {
+            change.at for change in draft.manual if change.at in authorized
+        }
+    if use_revision and draft.revision_scope is not None:
+        sketch.allowed = set(draft.revision_scope)
+    sketch.replay(draft.compositions)
+    for change in draft.damage:
+        current = sketch.cells[change.at]
+        sketch.cells[change.at] = current.model_copy(update={
+            name: value for name in ("terrain", "furniture") if (value := getattr(change, name)) is not None
+        })
+    for change in draft.manual:
+        point = change.at
+        if point not in sketch.cells:
+            raise SpatialError("manual", f"Protected manual edit at {point} would be lost.")
+        sketch.cells[point] = sketch.cells[point].model_copy(update=change.model_dump(exclude={"at"}, exclude_unset=True))
+    sketch.protected.update(draft.protected_manual)
+    return sketch, owners
+
+
+def imported_scope(target, sketch):
+    focus = MapFocus(z=target.z, bounds=target.bounds)
+    return {point for point in sketch.cells if focus.includes(point)}
+
+
+def require_region_scope(region, scope):
+    if scope is not None and not footprint(region) <= scope:
+        raise SpatialError("scope", f"The geometry for {region.name} extends outside the editable region.")
+
+
+def without_scope(draft, scope):
+    def affected(comp):
+        flags = {point in scope for obj in comp.placed for point, _ in obj.effect}
+        if flags == {False, True}:
+            raise SpatialError("scope", f"Arrangement {comp.spec.name} crosses the requested scope; select its full region.")
+        if True in flags and any(point in draft.protected_manual for obj in comp.placed for point, _ in obj.effect):
+            return False
+        return True in flags
+
+    draft.compositions = [comp for comp in draft.compositions if not affected(comp)]
+    draft.storytelling = [entity for entity in draft.storytelling if entity.at not in scope]
+    draft.damage = [change for change in draft.damage if change.at not in scope or change.at in draft.protected_manual]
+    draft.gameplay = [entity for entity in draft.gameplay if entity.at not in scope]
+    draft.manual = [cell for cell in draft.manual if cell.at not in scope or cell.at in draft.protected_manual]
+
+
+def apply_architecture(repo, draft, proposal):
+    if draft.target:
+        if proposal.floors or proposal.stairs or proposal.road:
+            raise SpatialError("scope", "Redevelopment cannot change floors, stairs or roads.")
+        if draft.target.preserve_architecture and proposal.surfaces:
+            raise SpatialError("scope", "Redevelopment preserves the imported architecture; supply semantic regions only.")
+    if draft.revision_scope is None:
+        if not proposal.regions:
+            raise SpatialError("geometry", "The architecture must contain at least one functional region.")
+        proposal = proposal.model_copy(update={"regions": resolve_regions(proposal.regions)})
+        if draft.target and draft.target.preserve_architecture and not proposal.entries:
+            region = proposal.regions[0]
+            proposal = proposal.model_copy(update={"entries": [(*region.approach, region.z)]})
+        draft.architecture = proposal
+        sketch, _ = source_scene(repo, draft)
+        for region in proposal.regions:
+            require_region_scope(region, sketch.allowed)
+        if sketch.allowed is not None and not set(proposal.entries + proposal.reserves) <= sketch.allowed:
+            raise SpatialError("scope", "Imported region entries and reserves must be inside the marked rectangle.")
+    else:
+        old = draft.architecture
+        scope = set(draft.revision_scope)
+        if proposal.floors or proposal.entries or proposal.reserves or proposal.stairs or proposal.road:
+            raise SpatialError("scope", "A scoped revision cannot replace floors, entrances, stairs or roads.")
+        before, _ = source_scene(repo, draft)
+        kept = [region for region in old.regions if region.name not in draft.edit_regions]
+        updated = resolve_regions(kept + proposal.regions)
+        proposal = proposal.model_copy(update={"regions": updated[len(kept):]})
+        for region in proposal.regions:
+            require_region_scope(region, scope)
+        if not proposal.regions:
+            raise SpatialError("geometry", "A revision must replace the scoped regions, not remove all of them.")
+        for surface in proposal.surfaces:
+            if not points(surface.outline, surface.z) <= scope:
+                raise SpatialError("scope", "A revised surface is outside the selected regions.")
+        surfaces = [surface for surface in old.surfaces if not points(surface.outline, surface.z) <= scope]
+        draft.architecture = old.model_copy(update={"regions": kept + proposal.regions,
+                                                    "surfaces": surfaces + proposal.surfaces})
+        draft.edit_regions = [r.name for r in proposal.regions]
+        sketch, _ = source_scene(repo, draft)
+        if any(sketch.cells[p] != tile for p, tile in before.cells.items() if p not in scope):
+            raise SpatialError("scope", "The revised architecture would alter cells outside the selected regions.")
+    sketch.check_routes(draft.architecture)
+
+
+def template_for(repo):
+    cache = {}
+    index = {entry.id: entry for entry in repo.reuse.contracts()}
+    verified = set()
+
+    def template(asset, rotation):
+        contract = index.get(asset)
+        if contract is None:
+            raise SpatialError("template", f"No placement contract for {asset}.")
+        if rotation not in contract.rotations:
+            return None
+        if asset not in verified:
+            try:
+                repo.reuse.verified(contract)
+            except mapgen_reuse.ContractError as error:
+                raise SpatialError("template", str(error)) from error
+            verified.add(asset)
+        key = asset, rotation
+        if key not in cache:
+            cache[key] = nested_effect(repo, asset, rotation)
+        return cache[key]
+
+    return template
+
+
+def entity_cells(repo, entity):
+    if entity.kind != "vehicle":
+        return {entity.at}
+    offsets = repo.vehicle_footprints.get(entity.asset)
+    if not offsets:
+        raise SpatialError("vehicle", f"Cannot determine the prototype footprint of {entity.asset}.")
+    x, y, z = entity.at
+    # Reserve the symmetric envelope: prototype origin and map orientation may differ.
+    rx = max(abs(dx) for dx, _ in offsets)
+    ry = max(abs(dy) for _, dy in offsets)
+    radius = max(rx, ry)
+    return {(x + dx, y + dy, z) for dx in range(-radius, radius + 1) for dy in range(-radius, radius + 1)}
+
+
+def check_population(repo, draft, sketch, population, editable=True):
+    occupied = set()
+    for entity in population:
+        kind = {"monster": "MONSTER", "field": "field_type"}.get(entity.kind, entity.kind)
+        if entity.asset not in repo.assets[kind]:
+            raise SpatialError("asset", f"Unknown {entity.kind} ID: {entity.asset}.")
+        cells = entity_cells(repo, entity)
+        if editable:
+            for point in cells:
+                sketch.require_position(point)
+        elif not cells <= sketch.cells.keys():
+            raise SpatialError("population", f"{entity.asset} extends outside the draft.")
+        if entity.kind in ("vehicle", "monster") and (
+            cells & (occupied | sketch.reserved) or any(not sketch.passable(point) for point in cells)
+        ):
+            raise SpatialError("population", f"{entity.asset} at {entity.at} overlaps a protected route or obstruction.")
+        if entity.kind == "vehicle":
+            occupied.update(cells)
+        if entity.kind == "field" and entity.chance != 100:
+            raise SpatialError("population", "Native field placements require chance 100.")
+    sketch.check_routes(draft.architecture, extra_blocked=occupied)
+
+
+def fit_program(repo, draft, program, cancelled):
+    try:
+        draft.architecture, draft.compositions, draft.shell_source, draft.shell_rejections = shells.plan(
+            repo, program, draft.references, cancelled, fixture_rooms=draft.fixture_rooms)
+    except SpatialError as error:
+        if not error.issue.get("fixture_option"):
+            raise
+        draft.pending_program = program
+        draft.issues = [error.issue]
+        draft.status, draft.stage = "paused", "fit_attention"
+        return
+    draft.pending_program = None
+    draft.fixture_rooms = []
+    draft.issues = []
+    draft.concept, draft.rooms = program.concept, program.rooms
+    if program.props:
+        sketch, _ = source_scene(repo, draft)
+        draft.storytelling = planner.place_props(sketch, draft.architecture, program.props)
+    draft.stage = "semantic_review"
+
+
+def semantic_result(repo, draft, model, cancelled):
+    if draft.stage == "program":
+        fit_program(repo, draft, model, cancelled)
+        return
+    if draft.stage == "redevelop":
+        current, _ = source_scene(repo, draft, use_revision=False)
+        sketch = Sketch(repo, current.base, current.protected, imported_scope(draft.target, current))
+        sketch.site_roles = current.site_roles
+        resolve = planner.surveyed_assignments(sketch, draft.floor_survey)
+        assignments = [resolve(part.room, part.seed, part.bounds) for part in model.rooms]
+        draft.architecture, masks = planner.import_rooms(sketch, assignments, cancelled)
+        draft.room_reasons = {part.room.name: part.reason for part in model.rooms if part.reason}
+        draft.room_choices = {}
+        for i, part in enumerate(model.rooms):
+            if option := part.alternative:
+                name = part.room.name
+                other = resolve(part.room, option.seed, option.bounds)
+                _, other_masks = planner.import_rooms(sketch, [*assignments[:i], other, *assignments[i + 1:]], cancelled)
+                if masks[name] & other_masks[name]:
+                    raise SpatialError("scope", f"{name}: alternative areas must be distinct.")
+                draft.room_choices[name] = [
+                    map_room_option(assignments[i].seed, masks[name], part.reason or "Proposed area"),
+                    map_room_option(other.seed, other_masks[name], option.reason),
+                ]
+        draft.room_masks = {name: sorted(cells) for name, cells in masks.items()}
+        draft.concept, draft.rooms = model.concept, [assignment.room for assignment in assignments]
+        draft.compositions = []
+        draft.pending_fit = [room.name for room in draft.rooms]
+        draft.fit_issues = []
+        planned, _ = source_scene(repo, draft, use_revision=False)
+        planned.check_routes(draft.architecture)
+        preview_furnishings(repo, draft, cancelled)
+        draft.status, draft.stage = "paused", "fit_existing"
+        return
+    elif draft.stage == "semantic_review":
+        draft.findings = model.findings
+        blocking = [f for f in model.findings if f.blocking]
+        if draft.fit_issues and not blocking:
+            raise SpatialError("review", "Some assigned rooms could not be furnished.",
+                               regions=[issue["region"] for issue in draft.fit_issues if "region" in issue],
+                               findings=draft.fit_issues)
+        if blocking:
+            if draft.repairs:
+                raise SpatialError("review", "The draft still has unresolved design problems.",
+                                   findings=[finding.model_dump() for finding in blocking])
+            draft.stage = "local_edit"
+        else:
+            draft.stage = "compile"
+        return
+    else:
+        apply_local_edit(repo, draft, model, cancelled)
+        if draft.pending_fit:
+            preview_furnishings(repo, draft, cancelled)
+            draft.status, draft.stage = "paused", "fit_existing"
+            return
+        if draft.fit_issues:
+            draft.status, draft.stage = "failed", "fit_attention"
+            return
+        draft.repairs += 1
+    draft.stage = "semantic_review"
+
+
+def occupied_content(repo, draft):
+    excluded = {p for entity in (*draft.storytelling, *draft.gameplay) for p in entity_cells(repo, entity)}
+    excluded.update(change.at for change in draft.damage)
+    return excluded
+
+
+def pending_furnishings(repo, draft, cancelled, failures):
+    sketch, _ = source_scene(repo, draft, use_revision=False)
+    rooms = [room for room in draft.rooms if room.name in draft.pending_fit]
+    sketch.allowed.update(p for room in rooms for p in sketch.regions[room.name] & sketch.reserved)
+    sketch.allowed.difference_update(occupied_content(repo, draft))
+    return planner.furnish(repo, sketch, draft.architecture, rooms, cancelled,
+                           failures=failures, fixture_rooms=draft.fixture_rooms)
+
+
+def describe_furnishings(compositions, failures):
+    details = []
+    for comp in compositions:
+        room = comp.spec.region
+        if comp.fallback_reasons:
+            details.append(f"{room}: compact fixtures. {' '.join(comp.fallback_reasons)}")
+        else:
+            authored = ", ".join(f"{obj.asset} at {obj.at} ({obj.rotation * 90} degrees)"
+                                 for obj in comp.placed if obj.kind == "nested")
+            if authored:
+                details.append(f"{room}: {authored}.")
+    details.extend(issue["message"] for issue in failures)
+    return details
+
+
+def room_bounds(cells):
+    xs, ys, _ = zip(*cells)
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def map_room_option(seed, cells, reason):
+    return MapRoomOption(seed=seed, bounds=room_bounds(cells), reason=reason)
+
+
+def preview_furnishings(repo, draft, cancelled):
+    failures = []
+    compositions = pending_furnishings(repo, draft, cancelled, failures)
+    draft.fit_templates = {}
+    for comp in compositions:
+        for obj in comp.placed:
+            if obj.kind == "nested":
+                placement = MapPlacement(asset=obj.asset, at=obj.at, rotation=obj.rotation * 90,
+                                         bounds=room_bounds(p for p, _ in obj.effect))
+                draft.fit_templates.setdefault(comp.spec.region, []).append(placement)
+    draft.fit_preview = describe_furnishings(compositions, failures)
+
+
+def fit_existing_rooms(repo, draft, cancelled):
+    draft.fit_issues = [issue for issue in draft.fit_issues if issue.get("region") not in draft.pending_fit]
+    draft.compositions.extend(pending_furnishings(repo, draft, cancelled, draft.fit_issues))
+    draft.pending_fit = []
+    draft.fixture_rooms = []
+    draft.fit_preview = []
+    draft.fit_templates = {}
+    if draft.fit_issues:
+        draft.status, draft.stage = "failed", "fit_attention"
+    else:
+        draft.stage = "semantic_review"
+
+
+def assign_imported_rooms(repo, draft, assignments, cancelled, *, pin=None):
+    if not draft.target or not draft.target.preserve_architecture:
+        raise SpatialError("scope", "New assignments are only supported within an imported building.")
+    before, _ = source_scene(repo, draft)
+    authorized = imported_scope(draft.target, before)
+    focus = draft.revision_focus
+    scope = {point for point in authorized if not focus or focus.includes(point)}
+    rooms = {room.name: room for room in draft.rooms}
+    replaced = [item.replaces for item in assignments if item.replaces is not None]
+    if replaced and pin is None and (
+        not draft.revision or len(replaced) != len(set(replaced)) or not set(replaced) <= rooms.keys()
+    ):
+        raise SpatialError("scope", "Replace an existing assignment only when requested, and name each one once.")
+    if pin is None and (set(replaced) | {item.room.name for item in assignments}) & draft.room_pins.keys():
+        raise SpatialError("scope", "A pinned room cannot move unless the user moves it on the map.")
+    removed = {point for comp in draft.compositions if comp.spec.region in replaced
+               for item in comp.placed for point, _ in item.effect}
+    if not removed <= (authorized if pin else scope) - before.protected:
+        raise SpatialError("scope", "Add the new assignment without replacing out-of-scope or protected furniture. "
+                           "To move an existing workgroup, select both its old and new locations.")
+    kept = [region for region in draft.architecture.regions if region.name not in replaced]
+    old_masks = {region.name: set(before.regions[region.name]) for region in kept}
+    survey = Sketch(repo, before.base, before.protected, authorized)
+    survey.site_roles = before.site_roles
+    if focus and focus.bounds:
+        assignments = [item if item.bounds else item.model_copy(update={"bounds": focus.bounds})
+                       for item in assignments]
+    addition, masks = planner.import_rooms(survey, assignments, cancelled, focus=focus)
+    if masks.keys() & old_masks.keys() or any(cells & other for cells in masks.values()
+                                            for other in old_masks.values()):
+        raise SpatialError("scope", "Choose an unassigned room or an unassigned part of a shared floor plate.")
+    if masks.keys() & {region.name for region in kept}:
+        raise SpatialError("scope", "Use distinct names for the original and new spaces.")
+    new_rooms = [item.room for item in assignments]
+    if not pin and any(room.activity == "flex" for room in new_rooms):
+        raise SpatialError("program", "Give each new assignment a concrete function.")
+    entries = {(*region.approach, region.z) for region in kept} | set(addition.entries)
+    all_masks = {**old_masks, **masks}
+    reserves = planner.imported_reserves(survey, all_masks)
+    if len(entries) > 12 or len(reserves) > 240:
+        raise SpatialError("scope", "The assignments have too many approaches to protect. Use fewer distinct zones.")
+    draft.architecture = Architecture(
+        floors=[], regions=kept + addition.regions, surfaces=[], stairs=[], road=None,
+        entries=sorted(entries), reserves=sorted(reserves),
+    )
+    draft.room_masks = {name: sorted(cells) for name, cells in all_masks.items()}
+    draft.compositions = [comp for comp in draft.compositions if comp.spec.region not in replaced]
+    if any(point in reserves for comp in draft.compositions for obj in comp.placed for point, _ in obj.effect):
+        raise SpatialError("access", "The new room approaches overlap an existing furniture arrangement.")
+    draft.rooms = [room for room in draft.rooms if room.name not in replaced] + new_rooms
+    for name in replaced:
+        draft.room_choices.pop(name, None)
+        draft.room_reasons.pop(name, None)
+    draft.pending_fit = sorted((set(draft.pending_fit) - set(replaced)) | set(masks))
+    if pin:
+        draft.room_pins[pin.room] = pin.focus
+    after, _ = source_scene(repo, draft)
+    if any(after.cells[p] != tile for p, tile in before.cells.items() if p not in removed):
+        raise SpatialError("scope", "Assigning a new room would alter protected or unrelated cells.")
+    after.check_routes(draft.architecture)
+    draft.fit_issues = [issue for issue in draft.fit_issues if issue.get("region") not in set(masks) | set(replaced)]
+
+
+def apply_local_edit(repo, draft, model, cancelled):
+    if model.tradeoff or not (model.changes or model.assignments):
+        raise SpatialError("tradeoff", model.tradeoff or "No safe local change would meet this request.",
+                           regions=model.tradeoff_regions)
+    if model.assignments:
+        if model.changes:
+            raise SpatialError("scope", "Submit room assignments separately so the room plan can be reviewed first.")
+        assign_imported_rooms(repo, draft, model.assignments, cancelled)
+        return
+    before, _ = source_scene(repo, draft)
+    rooms = {room.name: room for room in draft.rooms}
+    affected = set()
+    for change in model.changes:
+        room = rooms.get(change.room)
+        if room is None or change.room in affected:
+            raise SpatialError("scope", f"Choose a distinct existing space for each change: {change.room}.")
+        if change.mode == "refurnish" and room.activity not in (change.activity, "flex"):
+            raise SpatialError("tradeoff", f"Replacing {room.name} would remove its existing {room.activity} function.",
+                               region=room.name)
+        if change.activity == "flex":
+            raise SpatialError("tradeoff", f"Removing the function of {room.name} is not a local furnishing change.")
+        affected.add(change.room)
+    scope = set().union(*(before.regions[name] for name in affected)) - before.reserved - before.protected
+    scope.difference_update(change.at for change in draft.damage)
+    for entity in (*draft.storytelling, *draft.gameplay):
+        scope.difference_update(entity_cells(repo, entity))
+    focus = draft.revision_focus
+    if focus:
+        scope = {p for p in scope if focus.includes(p)}
+        if any(not (before.regions[name] & scope) for name in affected):
+            raise SpatialError("tradeoff", "The requested workspaces do not have editable cells in the selected area.")
+    repaired = set()
+    for change in model.changes:
+        room = rooms[change.room]
+        added = room.model_copy(update={"activity": change.activity, "purpose": change.purpose,
+                                        "stations": change.stations, "secondary": None,
+                                        "minimum_capacity": room.minimum_capacity
+                                        if change.mode == "refurnish" else [],
+                                        "approach_roles": room.approach_roles if change.mode == "refurnish" else []})
+        if change.mode == "refurnish":
+            if room.secondary:
+                raise SpatialError("tradeoff", f"Refurnishing {room.name} could displace its {room.secondary.activity} area.")
+            if change.stations < room.stations and room.name not in draft.pending_fit and not any(
+                issue.get("region") == room.name for issue in draft.fit_issues
+            ):
+                raise SpatialError("tradeoff", f"Refurnishing {room.name} would reduce its existing capacity.")
+            if focus and any(
+                not focus.includes(p) for comp in draft.compositions if comp.spec.region == change.room
+                for obj in comp.placed for p, _ in obj.effect
+            ):
+                raise SpatialError("tradeoff", f"Refurnishing {change.room} requires space outside the selection.",
+                                   region=change.room)
+            draft.compositions = [
+                comp for comp in draft.compositions
+                if comp.spec.region != change.room or any(
+                    p not in scope for obj in comp.placed for p, _ in obj.effect
+                )
+            ]
+        if change.mode == "refurnish" or room.activity == "flex":
+            rooms[room.name] = added
+        elif room.activity == change.activity:
+            total = room.stations + change.stations
+            if total > 8:
+                raise SpatialError("tradeoff", f"{room.name} exceeds the planner's eight-station capacity limit.")
+            rooms[room.name] = room.model_copy(update={"stations": total})
+        if room.name in draft.pending_fit:
+            if change.mode == "augment" and change.activity != room.activity and room.activity != "flex":
+                raise SpatialError("tradeoff", "Assign the additional function to its own space before fitting.")
+            continue
+        if change.mode == "refurnish" or room.activity == "flex":
+            repaired.add(room.name)
+        sketch, _ = source_scene(repo, draft)
+        sketch.allowed = scope
+        draft.compositions.extend(planner.furnish(repo, sketch, draft.architecture, [added], cancelled))
+    after, _ = source_scene(repo, draft)
+    if any(after.cells[p] != tile for p, tile in before.cells.items() if p not in scope):
+        raise SpatialError("scope", "The patch would alter protected or unrelated cells.")
+    after.check_routes(draft.architecture)
+    draft.rooms = list(rooms.values())
+    draft.fit_issues = [issue for issue in draft.fit_issues if issue.get("region") not in repaired]
+
+
+def stage_result(repo, draft, model, cancelled):
+    stage = draft.stage
+    if stage in SEMANTIC_MODELS:
+        semantic_result(repo, draft, model, cancelled)
+        return
+    if stage == "intent":
+        if model.clarification:
+            raise SpatialError("brief", model.clarification)
+        if bool(model.target) == bool(model.content_id):
+            raise SpatialError("intent", "Specify either a new content ID or one existing location to edit.")
+        try:
+            target, draft.sources = resolve_source(repo, model.content_id, model.target, model.references,
+                                                   whole_floor=draft.semantic)
+        except (ConflictError, ValueError) as error:
+            raise SpatialError("intent", str(error)) from error
+        draft.content_id = model.content_id
+        draft.target = target
+        draft.references = list(dict.fromkeys(model.references))
+        draft.approach = model.rationale
+        if draft.semantic:
+            if draft.target and not draft.target.preserve_architecture:
+                raise SpatialError("tradeoff", "This planner cannot safely replace an imported building's architecture.")
+            draft.stage = "redevelop" if draft.target else "program"
+            return
+    elif stage == "concept":
+        draft.concept = model
+    elif stage == "revision":
+        scope = set()
+        for name in model.regions:
+            region = next((r for r in draft.architecture.regions if r.name == name), None)
+            if region is None:
+                raise SpatialError("scope", f"The revision requested an unknown region: {name}.")
+            scope.update(footprint(region))
+        focus = draft.revision_focus
+        if focus and focus.bounds and not all(focus.includes(p) for p in scope):
+            raise SpatialError("tradeoff", "This layout revision needs whole rooms within the selected area.")
+        draft.revision_scope = sorted(scope)
+        draft.edit_regions = model.regions
+        without_scope(draft, scope)
+        draft.stage = "architecture"
+        return
+    elif stage == "architecture":
+        apply_architecture(repo, draft, model)
+    elif stage == "furnishing":
+        sketch, _ = source_scene(repo, draft)
+        template = template_for(repo)
+        names = {(comp.spec.region, comp.spec.name) for comp in draft.compositions}
+        for arrangement in model.arrangements:
+            if draft.revision_scope is not None and arrangement.region not in draft.edit_regions:
+                raise SpatialError("scope", f"Arrangement {arrangement.name} targets an unaffected region.")
+            patterns = sketch.arrange(arrangement, draft.architecture, template, cancelled)
+            added = {(comp.spec.region, comp.spec.name) for comp in patterns}
+            if added & names:
+                raise SpatialError("arrangement", f"Duplicate arrangement in {arrangement.region}: {sorted(added & names)}.")
+            names.update(added)
+            draft.compositions.extend(patterns)
+    elif stage in ("storytelling", "gameplay"):
+        sketch, _ = source_scene(repo, draft)
+        damaged = {}
+        for change in model.damage:
+            point = change.at
+            if stage != "storytelling":
+                raise SpatialError("storytelling", "Only the storytelling stage can add environmental damage.")
+            sketch.require_position(point)
+            if point in damaged or point in sketch.occupied | sketch.reserved:
+                raise SpatialError("storytelling", f"Damage overlaps an arrangement or reserved route at {point}.")
+            changes = {name: value for name in ("terrain", "furniture")
+                       if (value := getattr(change, name)) is not None}
+            if not changes or (sketch.preserve_base and "terrain" in changes):
+                raise SpatialError("storytelling", "Damage must supply an asset and respect preserved architecture.")
+            for name, asset in changes.items():
+                sketch.asset(name, asset)
+            damaged[point] = sketch.cells[point].model_copy(update=changes)
+        sketch.cells.update(damaged)
+        draft.damage.extend(model.damage)
+        check_population(repo, draft, sketch, model.placements)
+        getattr(draft, stage).extend(model.placements)
+        check_population(repo, draft, sketch, (*draft.storytelling, *draft.gameplay), editable=False)
+    elif stage == "review":
+        draft.findings = model.findings
+        blocking = [f for f in model.findings if f.blocking]
+        if blocking:
+            if draft.repairs >= 2:
+                raise SpatialError("review", "Independent review still found blocking design problems.",
+                                   findings=[finding.model_dump() for finding in blocking])
+            next_stage = min((f.stage for f in blocking), key=STAGES.index)
+            restart_design(draft, next_stage)
+            return
+    draft.stage = STAGES[STAGES.index(stage) + 1]
+
+
+def restart_design(draft, next_stage):
+    draft.repairs += 1
+    if draft.revision_scope is not None:
+        without_scope(draft, set(draft.revision_scope))
+        next_stage = "architecture"
+    else:
+        if STAGES.index(next_stage) <= STAGES.index("furnishing"):
+            draft.compositions = [
+                comp for comp in draft.compositions
+                if any(p in draft.protected_manual for obj in comp.placed for p, _ in obj.effect)
+            ]
+        if STAGES.index(next_stage) <= STAGES.index("storytelling"):
+            draft.storytelling = []
+            draft.damage = [change for change in draft.damage if change.at in draft.protected_manual]
+        draft.gameplay = []
+    draft.stage = next_stage
+
+
+def prompt_context(repo, draft, cancelled):
+    sketch, _ = source_scene(repo, draft)
+    arch = draft.architecture
+    scope = {
+        "target": draft.target.model_dump() if draft.target else None,
+        "regions": draft.edit_regions,
+        "manual_protection": draft.protected_manual[:100],
+    }
+    if draft.target:
+        scope["source_floors"] = sorted({source.z for source in draft.sources})
+    context = {
+        "brief": draft.brief, "revision": draft.revision, "scope": scope,
+        "context_hint": draft.context_hint.model_dump() if draft.context_hint else None,
+        "approach": draft.approach,
+        "references": [designer.reference_summary(repo, ident) for ident in draft.references]
+        if draft.stage in {"concept", "architecture", "review"} else draft.references,
+        "concept": draft.concept.model_dump() if draft.concept else None,
+        "architecture": arch.model_dump() if arch else None,
+        "arrangements": [{"name": comp.spec.name, "region": comp.spec.region, "purpose": comp.spec.purpose,
+                          "objects": [[obj.asset, list(obj.at)] for obj in comp.placed]}
+                         for comp in draft.compositions],
+        "population": [entity.model_dump() for entity in (*draft.storytelling, *draft.gameplay)],
+        "damage": [change.model_dump() for change in draft.damage],
+        "issues": draft.issues[-4:],
+        "review_feedback": [finding.model_dump() for finding in draft.findings] if draft.stage != "review" else [],
+    }
+    if draft.semantic:
+        context.update({
+            "semantic": True, "rooms": [room.model_dump() for room in draft.rooms],
+            "architecture": None if arch is None else {
+                "floors": [floor.model_dump(exclude={"shell"}) for floor in arch.floors],
+                "regions": [r.model_dump() for r in arch.regions], "entries": arch.entries,
+            },
+            "arrangements": [{"room": comp.spec.region, "assets": [obj.asset for obj in comp.placed]}
+                             for comp in draft.compositions],
+        })
+        if arch and draft.stage in {"semantic_review", "local_edit", "conversation"}:
+            context["verified_circulation"] = planner.describe_access(sketch, arch, draft.rooms)
+        if draft.stage == "program":
+            context["reuse_activities"] = planner.reuse_activities(repo)
+            context["available_scene_items"] = {
+                activity: [item for item in items if item in repo.assets["item"]]
+                for activity, items in planner.SCENE_ITEMS.items()
+            }
+    if draft.turn or draft.revision:
+        context["conversation"] = [
+            {"role": item.kind, "text": item.text, "map_context": item.context} for item in draft.timeline
+            if item.kind in {"user", "reply"}
+        ][-8:]
+    if draft.turn:
+        context["message"] = draft.turn.message
+    focus = draft.turn.focus if draft.turn else draft.revision_focus
+    if focus:
+        context["map_focus"] = focus.model_dump()
+    if draft.target and draft.semantic:
+        sketch.allowed = imported_scope(draft.target, sketch)
+        redevelopment = draft.stage == "redevelop"
+        context["existing_floor_plates"] = (
+            draft.floor_survey if redevelopment and draft.floor_survey else planner.survey_rooms(
+                sketch, None if redevelopment else focus, cancelled=cancelled if redevelopment else None,
+                unavailable=occupied_content(repo, draft) if redevelopment else ()))
+        if draft.fit_issues:
+            context["unfitted_rooms"] = draft.fit_issues
+        if draft.pending_fit:
+            context["pending_fit"] = draft.pending_fit
+            context["furnishing_fit_preview"] = draft.fit_preview
+        if redevelopment:
+            context["reuse_activities"] = planner.reuse_activities(repo)
+        if draft.room_pins:
+            context["user_approved_room_locations"] = {
+                name: focus.model_dump() for name, focus in draft.room_pins.items()
+            }
+    return sketch, context
+
+
+def resolve_source(repo, content_id, target, references, *, whole_floor=False):
+    if any(ident not in repo.definitions["overmap_special"] for ident in references):
+        raise ValueError("Every reference must be an indexed overmap special.")
+    if target:
+        sources = source_maps(repo, target)
+        if whole_floor:
+            target = survey_floor(repo, target, sources)
+        elif target.whole_floor:
+            raise ValueError("Whole-floor scope must be derived from the source.")
+        read_source(repo, target, sources)
+        return target, sources
+    if content_id is not None:
+        path = repo._path(f"data/json/mapgen/generated_{content_id}.json")
+        if path.exists() or content_id in repo.definitions["overmap_special"]:
+            raise ConflictError(f"Location ID already exists: {content_id}.")
+    return None, []
+
+
+class Generation:
+    def __init__(self, repo, *, provider=designer.provider, decide=designer.decide, validate=None):
+        self.repo = repo
+        self.directory = repo.root / "out/location-drafts"
+        self.views = Views(self.directory / "views")
+        self.provider = provider
+        self.decide = decide
+        self.validate = validate
+        self.runs = {}
+
+    def path(self, ident):
+        if not re.fullmatch(r"[0-9a-f]{32}", ident):
+            raise ValueError("Invalid location draft ID.")
+        return self.directory / f"{ident}.json"
+
+    def load(self, ident):
+        path = self.path(ident)
+        if not path.is_file():
+            raise ValueError("Location draft not found.")
+        draft = Draft.model_validate_json(path.read_bytes())
+        issue = next(iter(draft.issues), {})
+        for item in draft.timeline:
+            if item.kind != "problem" or item.details:
+                continue
+            if issue.get("code") in {"tradeoff", "review"} and item.text == issue.get("message"):
+                item.details = [item.text]
+                item.text = ("The requested layout is incomplete." if draft.architecture
+                             else "I couldn't fit a layout within the current scope.")
+        if not draft.timeline:
+            draft.timeline = [Entry(id="original", kind="user", text=draft.brief)]
+            if draft.revision:
+                draft.timeline.append(Entry(id="previous-revision", kind="user", text=draft.revision))
+        if draft.status == "running" and ident not in self.runs:
+            draft.status = "paused"
+            draft.issues = [{"code": "interrupted", "message": "Run interrupted. Resume from the last checkpoint."}]
+        return draft
+
+    def store(self, draft):
+        draft.version += 1
+        self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        data = draft.model_dump(mode="json", exclude={"manual"})
+        data["manual"] = [change.model_dump(mode="json", exclude_unset=True) for change in draft.manual]
+        staged = _stage(self.path(draft.id), json.dumps(data, ensure_ascii=False).encode())
+        try:
+            staged.replace(self.path(draft.id))
+        finally:
+            staged.unlink(missing_ok=True)
+
+    def list(self):
+        drafts = (self.load(path.stem) for path in sorted(self.directory.glob("*.json"),
+                  key=lambda file: file.stat().st_mtime, reverse=True))
+        return [draft.summary(conversation=False) for draft in drafts
+                if draft.status != "saved" or any(item.view for item in draft.timeline)]
+
+    def check(self, ident, version):
+        draft = self.load(ident)
+        if draft.version != version or ident in self.runs:
+            raise ConflictError("This draft changed or is running; refresh the draft and try again.")
+        if draft.status == "saved":
+            raise ConflictError("This draft was already saved.")
+        return draft
+
+    def start(self, options, *, semantic=True):
+        if selected := options.map_selection:
+            if options.target or options.content_id:
+                raise ValueError("Choose either the open map selection or an explicit design target.")
+            target = target_from_map(self.repo, selected.key, selected.bounds)
+            options = options.model_copy(update={"target": target, "map_selection": None})
+        _, sources = resolve_source(self.repo, options.content_id, options.target, options.references)
+        if semantic and options.target and not options.target.preserve_architecture:
+            raise SpatialError("tradeoff", "This planner cannot safely replace an imported building's architecture.")
+        stage = ("redevelop" if options.target else "program") if semantic else "concept"
+        if not (options.content_id or options.target):
+            stage = "intent"
+        draft = Draft(**options.model_dump(), id=uuid4().hex, sources=sources, stage=stage, semantic=semantic)
+        draft.timeline.append(entry("user", draft.brief))
+        return self.launch(draft)
+
+    def launch(self, draft):
+        run = Run(draft.stage)
+        draft.status = "running"
+        draft.last_work = None
+        self.store(draft)
+        self.runs[draft.id] = run
+        run.task = asyncio.create_task(self.execute(draft, run))
+        return self.status(draft.id, draft)
+
+    def status(self, ident, draft=None):
+        draft = draft if draft is not None else self.load(ident)
+        result = draft.summary()
+        if draft.status == "running" and (run := self.runs.get(ident)):
+            result["work"] = run.report().model_dump()
+        return result
+
+    def resume(self, ident, request):
+        draft = self.check(ident, request.version)
+        if draft.stage == "fit_existing" and draft.room_choices:
+            raise SpatialError("scope", "Choose an area for each room with alternatives before fitting furnishings.")
+        if request.accept_fixtures:
+            rooms = draft.fixture_choices()
+            if not rooms:
+                raise SpatialError("arrangement", "This draft has no compact furnishing options awaiting approval.")
+            draft.fixture_rooms = sorted(set(draft.fixture_rooms) | set(rooms))
+            if draft.pending_program is not None:
+                draft.stage = "fit_program"
+            else:
+                draft.pending_fit = rooms
+                draft.stage = "fit_existing"
+            draft.issues = []
+            draft.timeline.append(entry("user", f"Try compact furnishings for {', '.join(rooms)}."))
+        elif draft.stage == "fit_attention":
+            raise SpatialError("arrangement", "Reassign or revise the rooms that did not fit, or approve a compact alternative if offered.")
+        if draft.status == "ready":
+            draft.stage = "compile"
+            draft.validated_data = None
+            draft.evidence = []
+        if request.limits:
+            draft.limits = request.limits
+        if draft.stage == "fit_existing" and (
+            not draft.issues or draft.issues[0]["code"] in {"budget", "manual"}
+        ):
+            draft.budget_origin = (draft.calls, draft.input_tokens, draft.output_tokens, draft.seconds,
+                                   draft.unreported_tokens)
+        draft.attempts = 0
+        draft.repairs = 0
+        return self.launch(draft)
+
+    def pin_room(self, ident, request):
+        draft = self.check(ident, request.version)
+        if not draft.target or not draft.semantic or not draft.architecture or not request.focus.bounds:
+            raise ValueError("Select an area in an existing building draft before assigning a room.")
+        room = next((room for room in draft.rooms if room.name == request.room), None)
+        if room is None:
+            raise ValueError("That room is not assigned in this draft.")
+        bounds = request.focus.bounds
+        target = draft.target
+        if (request.focus.z != target.z or not target.bounds[0] <= bounds[0] <= bounds[2] <= target.bounds[2]
+                or not target.bounds[1] <= bounds[1] <= bounds[3] <= target.bounds[3]):
+            raise SpatialError("scope", "Pin the room within the original renovation area.")
+        current, _ = source_scene(self.repo, draft, use_revision=False)
+        survey = Sketch(self.repo, current.base, current.protected, imported_scope(draft.target, current))
+        selected = next((option for option in draft.room_choices.get(room.name, [])
+                         if option.seed == request.surveyed_seed and option.bounds == bounds), None)
+        if request.surveyed_seed and not selected:
+            raise SpatialError("scope", "This surveyed option is not part of the current room plan.")
+        assignment = (planner.ExistingRoom(room=room, seed=selected.seed, bounds=bounds) if selected
+                      else planner.selected_room(survey, room, request.focus))
+        draft.revision_focus = request.focus
+        draft.revision_scope = None
+        item = planner.RoomAssignment(room=room, seed=assignment.seed, bounds=assignment.bounds, replaces=room.name)
+        assign_imported_rooms(self.repo, draft, [item], lambda: False, pin=request)
+        if selected:
+            draft.room_reasons[room.name] = selected.reason
+        draft.status, draft.stage = "paused", "fit_existing"
+        draft.fit_issues = [issue for issue in draft.fit_issues if issue.get("region") != room.name]
+        draft.issues = draft.evidence = []
+        draft.validated_data = None
+        draft.revision = f"Use the user-selected area for {room.name} without changing its function."
+        draft.turn = None
+        preview_furnishings(self.repo, draft, lambda: False)
+        view = self.snapshot(draft, "Show pinned room", scope=(request.focus.z, request.focus.bounds))
+        draft.timeline.append(entry("activity", f"Pinned {room.name} to the selected area. Fit furnishings when ready.",
+                                    view=view, details=draft.fit_preview))
+        self.store(draft)
+        return draft.summary()
+
+    def revise(self, ident, request):
+        draft = self.check(ident, request.version)
+        draft.timeline.append(entry("user", request.instructions))
+        self.prepare_revision(draft, request.instructions)
+        return self.launch(draft)
+
+    def send(self, ident, request):
+        draft = self.check(ident, request.version)
+        message = request.message.strip()
+        if len(message) < 3:
+            raise ValueError("Write a message before sending.")
+        view = self.view(draft, request.checkpoint) if request.checkpoint is not None else None
+        if focus := request.focus:
+            if focus.z not in (view.floors if view else draft.levels()):
+                raise ValueError("The selected floor is not part of this design.")
+            if focus.bounds and (focus.bounds[0] > focus.bounds[2] or focus.bounds[1] > focus.bounds[3]):
+                raise ValueError("The selected area has invalid bounds.")
+        if view and not focus:
+            raise ValueError("Open a floor of the checkpoint before asking a question about it.")
+        context = None
+        if focus:
+            base = "Checkpoint" if view else "Working draft"
+            space = next((space for space in (view.spaces if view else draft.spaces())
+                          if space.z == focus.z and space.bounds == focus.bounds), None)
+            context = f"{base} / Floor {focus.z}"
+            if space:
+                context += f" / {space.name.replace('_', ' ')}"
+            elif focus.bounds:
+                x1, y1, x2, y2 = focus.bounds
+                context += f" / {x2 - x1 + 1} x {y2 - y1 + 1} selection"
+        draft.timeline.append(entry("user", message, context=context))
+        if request.checkpoint is None and draft.stage == "intent" and any(issue["code"] == "brief" for issue in draft.issues):
+            self.prepare_revision(draft, message)
+        else:
+            if draft.turn is None:
+                draft.turn = Turn(message=message, stage=draft.stage, status=draft.status,
+                                  budget_origin=draft.budget_origin, focus=focus, checkpoint=request.checkpoint)
+            else:
+                draft.turn.message = message
+                draft.turn.focus = focus
+                draft.turn.checkpoint = request.checkpoint
+            draft.stage = "conversation"
+            if draft.semantic:
+                draft.budget_origin = (draft.calls, draft.input_tokens, draft.output_tokens,
+                                       draft.seconds, draft.unreported_tokens)
+        return self.launch(draft)
+
+    def prepare_revision(self, draft, instructions, *, reset_budget=True, focus=None):
+        draft.pending_program = None
+        draft.fixture_rooms = []
+        if draft.architecture is None:
+            brief = f"{draft.brief}\nClarification: {instructions}"
+            if len(brief) > 5000:
+                raise ValueError("The combined brief is too long. Start a fresh draft with a shorter brief.")
+            draft.brief = brief
+            draft.stage = ("redevelop" if draft.target else "program" if draft.semantic else "concept") if (
+                draft.content_id or draft.target
+            ) else "intent"
+            draft.attempts = 0
+            draft.issues = []
+            return
+        draft.revision = instructions
+        draft.revision_focus = focus
+        draft.revision_scope = None
+        draft.edit_regions = []
+        if draft.semantic:
+            if reset_budget:
+                draft.budget_origin = (draft.calls, draft.input_tokens, draft.output_tokens,
+                                       draft.seconds, draft.unreported_tokens)
+            draft.stage = "local_edit"
+        else:
+            draft.stage = "revision"
+        draft.evidence = []
+        draft.validated_data = None
+        draft.repairs = draft.attempts = 0
+        draft.issues = draft.findings = []
+
+    def answer(self, draft, reply):
+        turn = draft.turn
+        if (turn is None or bool(reply.answer and reply.answer.strip()) == bool(reply.change and reply.change.strip())):
+            raise SpatialError("design", "A reply must either answer the question or propose a map change.")
+        draft.stage = turn.stage
+        draft.turn = None
+        if turn.checkpoint or (reply.answer and reply.answer.strip()):
+            draft.status = turn.status
+            draft.budget_origin = turn.budget_origin
+            answer = reply.answer.strip() if reply.answer else (
+                "This checkpoint is read-only. Return to the working draft to make that change.")
+            context = next((item.context for item in reversed(draft.timeline) if item.kind == "user"), None)
+            draft.timeline.append(entry("reply", answer, context=context if turn.checkpoint else None))
+            return
+        self.prepare_revision(draft, reply.change.strip(), reset_budget=False, focus=turn.focus)
+
+    def snapshot(self, draft, label, *, scope=None):
+        levels = draft.levels()
+        if not levels:
+            return None
+        with self.repo.lock:
+            sketch, _ = source_scene(self.repo, draft, use_revision=False)
+            floors = {str(z): draft_floor(self.repo, draft, sketch, z) for z in levels}
+        return self.views.add(draft, floors, label, scope=scope)
+
+    def stage_entry(self, draft, stage):
+        if stage == "intent" and draft.target:
+            target = draft.target
+            view = self.snapshot(draft, "Show editing area", scope=(target.z, target.bounds))
+            note = ("I’ll survey the supported floor before proposing changes, and keep the shell unchanged."
+                    if target.whole_floor and target.preserve_architecture else
+                    "I’ll keep the existing architecture and everything outside this area unchanged."
+                    if target.preserve_architecture else "I’ll keep everything outside this area unchanged.")
+            draft.timeline.append(entry("activity", f"I found {target.id.replace('_', ' ')}. {note}", view=view))
+        elif stage in {"program", "redevelop", "fit_existing", "architecture", "furnishing", "storytelling", "gameplay"}:
+            count = len(draft.architecture.regions)
+            stations = len(draft.compositions)
+            workgroups = f"{stations} workgroup{'s' if stations != 1 else ''}"
+            furnished = [space.name.replace("_", " ") for space in draft.spaces() if space.workgroups]
+            furnished_summary = f"Fitted workspaces: {', '.join(furnished)}." if furnished else "No workspaces fitted."
+            messages = {
+                "program": f"Mapped {count} spaces. {furnished_summary}",
+                "redevelop": f"Assigned {count} spaces in the existing shell. "
+                            "Review the layout on the map, then fit furnishings or ask for a correction.",
+                "fit_existing": furnished_summary,
+                "architecture": f"I laid out {count} areas and checked access between them.",
+                "furnishing": f"The draft now has {workgroups}.",
+                "storytelling": "I added environmental details to the draft.",
+                "gameplay": "I added gameplay placements to the draft.",
+            }
+            if stage == "storytelling" and not (draft.storytelling or draft.damage):
+                return
+            if stage == "gameplay" and not draft.gameplay:
+                return
+            label = {"redevelop": "Review room assignments", "fit_existing": "Show furnished rooms",
+                     "program": "Show fitted layout", "architecture": "Show fitted layout"}.get(stage, "Show changes")
+            scope = (draft.target.z, draft.target.bounds) if stage == "redevelop" else None
+            view = self.snapshot(draft, label, scope=scope)
+            details = []
+            failed = stage == "fit_existing" and bool(draft.fit_issues)
+            if stage == "redevelop":
+                details = draft.fit_preview
+                if draft.room_choices:
+                    messages[stage] += " Choose an area for each room with alternatives before fitting."
+            elif stage == "fit_existing":
+                details = describe_furnishings(draft.compositions, draft.fit_issues)
+                if failed:
+                    messages[stage] += " Some rooms did not fit. Select a different space or revise the room requirements."
+                    if draft.fixture_choices():
+                        messages[stage] += " You can also approve compact furnishings for the listed rooms."
+            elif stage == "program":
+                if draft.shell_source:
+                    messages[stage] += f" Reused the shell of {draft.shell_source.replace('_', ' ')}."
+                else:
+                    messages[stage] += " Generated a shell; no eligible authored shell fit."
+                details = [*draft.shell_rejections, *describe_furnishings(draft.compositions, ())]
+            draft.timeline.append(entry("problem" if failed else "activity", messages[stage], view=view, details=details))
+
+    def issue_view(self, draft, issue):
+        names = {*issue.get("regions", ()), issue.get("region")}
+        regions = [region for region in draft.architecture.regions if region.name in names] if draft.architecture else []
+        if regions:
+            z = regions[0].z
+            cells = set().union(*(footprint(region) for region in regions if region.z == z))
+            xs, ys = zip(*(point[:2] for point in cells))
+            return self.snapshot(draft, "Show the affected area", scope=(z, (min(xs), min(ys), max(xs), max(ys))))
+        previous = next((event.view for event in reversed(draft.timeline) if event.view), None)
+        return previous.model_copy(update={"label": "Show last checkpoint"}) if previous else None
+
+    def stop(self, ident):
+        if run := self.runs.get(ident):
+            run.stop()
+        return self.status(ident)
+
+    def discard(self, ident, version):
+        draft = self.check(ident, version)
+        self.views.discard(draft)
+        self.path(ident).unlink()
+        return {"discarded": True}
+
+    def view(self, draft, checkpoint):
+        view = next((item.view for item in reversed(draft.timeline)
+                     if item.view and (checkpoint is None or item.view.id == checkpoint)), None)
+        if not view:
+            raise ValueError("This map checkpoint is not part of the design.")
+        return view
+
+    def checkpoint_context(self, draft):
+        turn = draft.turn
+        view = self.view(draft, turn.checkpoint)
+        focus = turn.focus
+        floor = self.views.read(draft, view)[str(focus.z)]
+        return checkpoint_scene(self.repo, floor, focus.z), {
+            "brief": draft.brief,
+            "references": [],
+            "message": turn.message,
+            "map_focus": focus.model_dump(),
+            "read_only_checkpoint": view.label,
+            "spaces": [space.model_dump() for space in view.spaces if space.z == focus.z],
+        }
+
+    def floor(self, ident, z, checkpoint=None):
+        draft = self.load(ident)
+        if checkpoint is not None or draft.status == "saved":
+            view = self.view(draft, checkpoint)
+            if z not in view.floors:
+                raise ValueError("This map checkpoint has no preview for the selected floor.")
+            return {**self.views.read(draft, view)[str(z)], "version": draft.version}
+        sketch, _ = source_scene(self.repo, draft, use_revision=False)
+        return {**draft_floor(self.repo, draft, sketch, z), "version": draft.version}
+
+    def manual(self, ident, request):
+        draft = self.check(ident, request.version)
+        sketch, _ = source_scene(self.repo, draft, use_revision=False)
+        nested = {p for comp in draft.compositions for obj in comp.placed if obj.kind == "nested" for p, _ in obj.effect}
+        for change in request.changes:
+            fields = change.model_fields_set - {"at"}
+            point = change.at
+            if (not fields or point not in sketch.cells or point in nested
+                    or (point in sketch.protected and point not in draft.protected_manual)):
+                raise SpatialError("manual", f"Cannot edit draft cell {point}.")
+            if sketch.allowed is not None and (point not in sketch.allowed
+                                               or ("terrain" in fields and sketch.preserve_base)):
+                raise SpatialError("manual", "Manual edits must respect the imported area and architecture protection.")
+            if "terrain" in fields:
+                sketch.asset("terrain", change.terrain)
+            if "furniture" in fields and change.furniture is not None:
+                sketch.asset("furniture", change.furniture)
+        by_point = {change.at: change for change in draft.manual}
+        for change in request.changes:
+            if old := by_point.get(change.at):
+                change = old.model_copy(update=change.model_dump(exclude_unset=True))
+            by_point[change.at] = change
+        draft.manual = list(by_point.values())
+        draft.protected_manual = sorted(set(draft.protected_manual) | {change.at for change in request.changes})
+        if draft.stage != "fit_attention":
+            draft.status = "paused"
+        draft.stage = "compile" if draft.stage in {"compile", "done"} else draft.stage
+        draft.evidence = []
+        draft.validated_data = None
+        draft.issues = [{"code": "manual", "message": "Manual edits are protected; revalidate before saving."}]
+        if draft.pending_fit:
+            preview_furnishings(self.repo, draft, lambda: False)
+        draft.timeline.append(entry("activity", "I kept your manual changes and protected those tiles.",
+                                    view=self.snapshot(draft, "Show manual changes")))
+        self.store(draft)
+        return draft.summary()
+
+    def unlock(self, ident, version):
+        draft = self.check(ident, version)
+        draft.protected_manual = []
+        if draft.pending_fit:
+            preview_furnishings(self.repo, draft, lambda: False)
+            draft.timeline.append(entry("activity", "I refreshed the trial fit after unlocking direct edits.",
+                                        view=self.snapshot(draft, "Show updated fit")))
+        self.store(draft)
+        return draft.summary()
+
+    def prepare(self, draft):
+        if draft.pending_fit or draft.fit_issues:
+            raise SpatialError("arrangement", "Finish fitting the assigned rooms before validating.")
+        with self.repo.lock:
+            sketch, owners = source_scene(self.repo, draft, use_revision=False)
+            if draft.target and draft.semantic and draft.architecture:
+                sketch.check_routes(draft.architecture)
+            check_population(self.repo, draft, sketch, (*draft.storytelling, *draft.gameplay), editable=False)
+            return compile_draft(self.repo, draft, sketch, owners)
+
+    def save(self, ident, request):
+        draft = self.check(ident, request.version)
+        if draft.status != "ready" or not draft.validated_data:
+            raise ValueError("Run isolated static and native validation successfully before saving.")
+        if draft.target and not request.confirm_source:
+            raise ValueError("Confirm saving the redevelopment back to the original location.")
+        with self.repo.lock:
+            if fingerprint(self.repo.root) != draft.validated_data:
+                raise ConflictError("Game data changed since validation. Revalidate before saving.")
+            outputs = self.prepare(draft)
+            if output_fingerprint(self.repo.root, outputs) != draft.validated_output:
+                raise ConflictError("The compiler no longer produces the validated files. Revalidate before saving.")
+            view = next((item.view for item in reversed(draft.timeline) if item.view), None)
+            if view is None:
+                view = self.snapshot(draft, "Show saved map")
+            self.repo._write(outputs)
+            self.repo.refresh()
+        draft.status = "saved"
+        draft.timeline.append(entry("result", "Saved to game data.", view=view))
+        self.store(draft)
+        return draft.summary()
+
+    async def shutdown(self):
+        for run in self.runs.values():
+            run.stop()
+        await asyncio.gather(*(run.task for run in self.runs.values()))
+
+    async def execute(self, draft, run):
+        cancelled = run.cancelled.is_set
+        totals = draft.calls, draft.input_tokens, draft.output_tokens, draft.seconds, draft.unreported_tokens
+        checkpoint = draft
+
+        def usage(budget):
+            checkpoint.calls = totals[0] + budget.calls
+            checkpoint.input_tokens = totals[1] + budget.input
+            checkpoint.output_tokens = totals[2] + budget.output
+            checkpoint.seconds = totals[3] + time.monotonic() - budget.started
+            checkpoint.unreported_tokens = totals[4] + budget.unreported
+            self.store(checkpoint)
+            draft.version = checkpoint.version
+
+        limits = draft.limits
+        spent = (0, 0, 0, 0, 0)
+        if draft.semantic:
+            limits = Limits(calls=min(limits.calls, 8), tokens=min(limits.tokens, 30_000),
+                            seconds=min(limits.seconds, 300))
+            spent = tuple(total - initial for total, initial in zip(totals, draft.budget_origin))
+        budget = Budget(limits, usage, spent, semantic=draft.semantic, progress=run.update)
+        answered = False
+        try:
+            async with AsyncExitStack() as stack:
+                model_client = None
+                rejected = None
+                rejected_layout = None
+                while True:
+                    if cancelled():
+                        raise InterruptedError("Generation cancelled.")
+                    if budget.remaining() <= 0:
+                        raise SpatialError("budget", "The generation run reached its time limit.")
+                    if draft.stage in {"fit_existing", "fit_program"}:
+                        fitting = draft.stage
+                        run.update("Fitting rooms to the approved layout", stage=fitting)
+                        candidate = draft.model_copy(deep=True)
+                        stopped = lambda: cancelled() or budget.remaining() <= 0
+                        if fitting == "fit_existing":
+                            await asyncio.to_thread(fit_existing_rooms, self.repo, candidate, stopped)
+                        else:
+                            if candidate.pending_program is None:
+                                raise SpatialError("program", "The approved room program is missing. Revise the draft.")
+                            await asyncio.to_thread(fit_program, self.repo, candidate, candidate.pending_program, stopped)
+                        if cancelled():
+                            raise InterruptedError("Generation cancelled.")
+                        if budget.remaining() <= 0:
+                            raise TimeoutError
+                        if fitting == "fit_existing" or candidate.stage != "fit_attention":
+                            await asyncio.to_thread(self.stage_entry, candidate,
+                                                    "fit_existing" if fitting == "fit_existing" else "program")
+                        if cancelled():
+                            raise InterruptedError("Generation cancelled.")
+                        draft = checkpoint = candidate
+                        usage(budget)
+                        if draft.stage == "fit_attention":
+                            break
+                        continue
+                    if draft.stage == "compile":
+                        try:
+                            run.update("Compiling a candidate without writing game data", stage="compile")
+                            outputs = await asyncio.to_thread(self.prepare, draft)
+                            check = self.validate or validate_draft
+                            run.update("Checking the compiled candidate", done="Compiled the candidate map.")
+                            options = {} if self.validate else {"remaining": budget.remaining, "progress": run.update}
+                            data_hash, evidence = await asyncio.to_thread(
+                                check, self.repo, draft, outputs, lambda: cancelled() or budget.remaining() <= 0,
+                                **options)
+                        except SpatialError as error:
+                            recoverable = {"static_content", "native_content", "compile"}
+                            if (draft.semantic or draft.repairs >= 2 or error.issue["code"] not in recoverable
+                                    or (model_client is None and not os.environ.get("OPENAI_API_KEY"))):
+                                raise
+                            draft.issues = [error.issue]
+                            restart_design(draft, "furnishing" if draft.target or error.issue["code"] == "compile"
+                                           else "architecture")
+                            usage(budget)
+                            continue
+                        if cancelled():
+                            raise InterruptedError("Generation cancelled.")
+                        if budget.remaining() <= 0:
+                            raise TimeoutError
+                        has_view = any(event.view for event in draft.timeline)
+                        if draft is not checkpoint or not has_view:
+                            view = await asyncio.to_thread(self.snapshot, draft, "Show validated changes")
+                        else:
+                            view = None
+                        if cancelled():
+                            raise InterruptedError("Generation cancelled.")
+                        if budget.remaining() <= 0:
+                            raise TimeoutError
+                        draft.status, draft.stage = "ready", "done"
+                        draft.revision_focus = None
+                        draft.validated_data, draft.evidence = data_hash, evidence
+                        draft.validated_output = output_fingerprint(self.repo.root, outputs)
+                        draft.issues = []
+                        if draft is not checkpoint:
+                            names = sorted({room.name for room in draft.rooms if
+                                            [part for part in draft.compositions if part.spec.region == room.name] !=
+                                            [part for part in checkpoint.compositions if part.spec.region == room.name]
+                                            or draft.room_masks.get(room.name) != checkpoint.room_masks.get(room.name)})
+                            if names:
+                                added = {room.name for room in draft.rooms} - {room.name for room in checkpoint.rooms}
+                                label = "Assigned and furnished" if set(names) <= added else "Updated workspaces in"
+                                draft.timeline.append(entry("activity", f"{label}: {', '.join(names)}.", view=view))
+                                view = None
+                        draft.timeline.append(entry("result", "The draft passed validation. Nothing has been saved to the game.",
+                                                    view=view, details=evidence))
+                        run.update("Validation passed", done="Validated the candidate without saving to game data.")
+                        checkpoint = draft
+                        break
+                    stage = draft.stage
+                    run.update("Checking where authored room templates fit" if stage == "redevelop" else
+                               "Surveying existing floor plates and doors" if draft.target and not (
+                                   draft.turn and draft.turn.checkpoint) else "Reading the map and design constraints",
+                               stage=stage)
+                    if model_client is None:
+                        model_client = await stack.enter_async_context(self.provider())
+                    proposal = None
+                    candidate = None
+                    try:
+                        if stage == "conversation" and draft.turn and draft.turn.checkpoint:
+                            sketch, context = await asyncio.to_thread(self.checkpoint_context, draft)
+                        else:
+                            sketch, context = await asyncio.to_thread(prompt_context, self.repo, draft,
+                                                                       lambda: cancelled() or budget.remaining() <= 0)
+                        if stage == "redevelop" and not draft.floor_survey:
+                            draft.floor_survey = context["existing_floor_plates"]
+                            if not draft.floor_survey:
+                                raise SpatialError("brief", "No usable floor plates were found in the current scope.")
+                            if draft is checkpoint:
+                                self.store(draft)
+                        if rejected is not None:
+                            context["rejected_proposal"] = rejected.model_dump(mode="json")
+                        if rejected_layout is not None:
+                            try:
+                                sketch, _ = await asyncio.to_thread(source_scene, self.repo, rejected_layout)
+                            except SpatialError as error:
+                                context["rejected_layout_issue"] = error.issue
+                            else:
+                                context["describe_area_reads"] = "rejected_layout"
+                        model = (Reply if stage == "conversation" else Scope if stage == "revision"
+                                 else SEMANTIC_MODELS.get(stage) or MODELS[stage])
+                        run.update("Waiting for the designer")
+                        run.request = asyncio.create_task(
+                            self.decide(model_client, self.repo, stage, model, context, sketch, budget))
+                        try:
+                            proposal = await asyncio.wait_for(run.request, max(0.01, budget.remaining()))
+                        finally:
+                            run.request = None
+                        candidate = draft.model_copy(deep=True)
+                        run.update("Checking the designer’s response" if stage == "conversation"
+                                   else "Testing the proposal against the map")
+                        if stage == "conversation":
+                            self.answer(candidate, proposal)
+                        else:
+                            await asyncio.to_thread(stage_result, self.repo, candidate, proposal,
+                                                    lambda: cancelled() or budget.remaining() <= 0)
+                    except SpatialError as error:
+                        code = error.issue["code"]
+                        if code in {"budget", "provider", "brief", "tradeoff", "review"} or (
+                            stage == "program" and code in planner.LAYOUT_BLOCKERS | planner.INCOMPLETE_FIT
+                        ):
+                            raise
+                        rejected = proposal
+                        rejected_layout = (
+                            candidate if stage == "architecture" and candidate is not None
+                            and candidate.architecture != draft.architecture else None
+                        )
+                        draft.issues = [error.issue]
+                        draft.attempts += 1
+                        if draft is checkpoint:
+                            self.store(draft)
+                        if draft.attempts >= 3:
+                            raise
+                        run.update("Revising a proposal that didn’t pass the checks",
+                                   done="Rejected a proposal that did not pass the checks.")
+                        continue
+                    if cancelled():
+                        raise InterruptedError("Generation cancelled.")
+                    if stage == "program" and candidate.stage == "fit_attention":
+                        draft = checkpoint = candidate
+                        break
+                    layout_review = candidate.stage == "fit_existing" and stage in {"redevelop", "local_edit"}
+                    partial_fit = candidate.stage == "fit_attention" and stage == "local_edit"
+                    pending = not (layout_review or partial_fit) and draft.semantic and (
+                        stage == "local_edit" or draft is not checkpoint
+                    )
+                    if not pending:
+                        checkpoint_stage = "redevelop" if layout_review else "fit_existing" if partial_fit else stage
+                        await asyncio.to_thread(self.stage_entry, candidate, checkpoint_stage)
+                    if cancelled():
+                        raise InterruptedError("Generation cancelled.")
+                    draft = candidate
+                    if stage == "semantic_review" and draft.stage == "local_edit":
+                        run.update("Checking whether the missing work can fit",
+                                   done="Review found gaps; checking whether they can be resolved within scope.")
+                    elif stage in {"program", "redevelop", "architecture", "furnishing", "local_edit"}:
+                        run.update("Preparing the next check", done=(
+                            "Fitted a candidate revision; it has not been applied." if pending else
+                            "Fitted a candidate layout on the draft map."
+                        ))
+                    if not pending:
+                        checkpoint = draft
+                    if layout_review:
+                        draft.attempts = 0
+                        draft.issues = []
+                        run.update("Room assignments ready for review")
+                        break
+                    if partial_fit:
+                        draft.issues = []
+                        break
+                    if stage == "conversation" and draft.status != "running":
+                        answered = True
+                        break
+                    rejected = None
+                    rejected_layout = None
+                    draft.attempts = 0
+                    draft.issues = []
+                    usage(budget)
+        except (asyncio.CancelledError, InterruptedError):
+            if cancelled():
+                draft.status = "paused"
+                draft.issues = [{"code": "cancelled", "message": "Cancelled. Resume from the last completed checkpoint."}]
+            else:
+                draft.status = "failed"
+                draft.issues = [{"code": "budget", "message": "The run exceeded its configured time limit."}]
+        except TimeoutError:
+            draft.status = "failed"
+            draft.issues = [{"code": "budget", "message": "The run exceeded its configured time limit."}]
+        except (ValueError, OSError) as error:
+            draft.status = "failed"
+            draft.issues = [error.issue if isinstance(error, SpatialError) else {"code": "draft", "message": str(error)}]
+        except Exception:
+            LOG.exception("Unexpected location draft error for %s", draft.id)
+            draft.status = "failed"
+            draft.issues = [{"code": "internal", "message": "Generation failed unexpectedly. See the editor server log."}]
+        finally:
+            try:
+                if draft is not checkpoint:
+                    checkpoint.status, checkpoint.issues = draft.status, draft.issues
+                    draft = checkpoint
+                if not answered and draft.status in {"paused", "failed"} and draft.issues:
+                    issue = draft.issues[0]
+                    try:
+                        view = await asyncio.to_thread(self.issue_view, draft, issue)
+                    except (ConflictError, OSError):
+                        LOG.warning("Could not focus the affected area of draft %s.", draft.id, exc_info=True)
+                        view = self.issue_view(draft, {})
+                    message = issue["message"]
+                    details = []
+                    if issue["code"] == "cancelled":
+                        message = "I stopped at the last completed checkpoint."
+                    elif issue["code"] in {"tradeoff", "review"}:
+                        details = [message]
+                        message = ("The requested layout is incomplete." if draft.architecture
+                                   else "I couldn't fit a layout within the current scope.")
+                    draft.timeline.append(entry("problem", message, view=view, details=details))
+                draft.last_work = run.report()
+                usage(budget)
+            finally:
+                self.runs.pop(draft.id, None)

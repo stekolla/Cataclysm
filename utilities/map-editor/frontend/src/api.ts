@@ -68,9 +68,13 @@ async function response(path: string, options?: RequestInit) {
     return result;
 }
 
-export async function get<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
+export async function get<T>(
+    path: string,
+    params: Record<string, string | number> = {},
+    signal?: AbortSignal,
+): Promise<T> {
     const query = new URLSearchParams(Object.entries(params).map(([key, value]) => [key, String(value)]));
-    return (await response(`${path}${query.size ? `?${query}` : ""}`)).json();
+    return (await response(`${path}${query.size ? `?${query}` : ""}`, { signal })).json();
 }
 
 function json(body: unknown, signal?: AbortSignal): RequestInit {

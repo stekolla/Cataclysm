@@ -3,6 +3,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "pizza_parlor_kitchen_a",
+    "reuse": { "kind": "room", "activities": [ "kitchen", "food_service" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rotation": [ 0, 3 ],
@@ -22,6 +23,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "pizza_parlor_kitchen_b",
+    "reuse": { "kind": "room", "activities": [ "kitchen", "food_service" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rotation": [ 0, 3 ],

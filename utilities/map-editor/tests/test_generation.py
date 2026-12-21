@@ -1,0 +1,744 @@
+import asyncio
+import json
+from contextlib import asynccontextmanager
+
+import httpx
+import pytest
+
+from server import planner, shells
+from server.ai.designer import response_schema
+from server.app import create_app
+from server.design import (
+    Architecture, Arrangement, Concept, Constraint, Floor, Furnishing, Object, Population, Region, Review,
+    Scope, Sketch, SpatialError, Tile, polygon,
+)
+from server.generation import (
+    Acceptance, Budget, Generation, Intent, Limits, Manual, ManualCell, MapFocus, MapSelection, Message, Reply, Resume,
+    Revision, Start, fingerprint, source_scene,
+)
+from server.generation_content import Target
+from server.repository import ConflictError, Repository
+
+
+def rect(x1, y1, x2, y2):
+    return [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
+
+
+def region(name, outline, approach):
+    return Region(name=name, purpose=name, z=0, outline=outline, floor="t_floor", wall=None, approach=approach)
+
+
+def layout():
+    return Architecture(
+        floors=[Floor(z=0, rows=1, columns=2, base="t_floor")],
+        regions=[region("stock", rect(10, 3, 26, 11), (11, 4)),
+                 region("office", rect(26, 3, 38, 11), (27, 4))],
+        entries=[(0, 4, 0)], reserves=[(24, 4, 0)], surfaces=[], stairs=[], road=None,
+    )
+
+
+def fixture_repo(root, assets=()):
+    data = root / "data/json"
+    data.mkdir(parents=True)
+    (data / "assets.json").write_text(json.dumps([
+        {"type": "terrain", "id": "t_floor", "name": "floor", "move_cost": 2},
+        {"type": "furniture", "id": "f_desk", "name": "desk", "move_cost_mod": -1},
+        {"type": "furniture", "id": "f_chair", "name": "chair", "move_cost_mod": 0},
+        *assets,
+    ]))
+    (data / "mapgen").mkdir()
+    return Repository(root)
+
+
+def furnishing(name, anchor):
+    return Arrangement(name=f"{name} workstation", region=name, purpose="sorting parts", anchor=anchor,
+                       objects=[Object(name="bench", kind="furniture", asset="f_desk", offset=None)],
+                       constraints=[])
+
+
+def test_geometry_and_composition_respect_protected_cells(tmp_path):
+    sketch = Sketch(fixture_repo(tmp_path))
+    arch = layout()
+    sketch.architecture(arch)
+    assert polygon([(1, 1), (5, 1), (5, 2), (2, 2), (2, 5), (1, 5)]) == {
+        (1, 1), (2, 1), (3, 1), (4, 1), (1, 2), (1, 3), (1, 4),
+    }
+    with pytest.raises(SpatialError, match="crosses"):
+        polygon([(1, 1), (5, 1), (5, 4), (2, 4), (2, 0), (1, 0)])
+    with pytest.raises(SpatialError, match="No admissible placement"):
+        sketch.compose(furnishing("stock", (24, 4)), arch, None, lambda: False)
+    result = sketch.compose(furnishing("stock", (24, 5)), arch, None, lambda: False)
+    assert result.placed[0].at == (24, 5, 0)
+
+
+def test_arrangement_enforces_hard_adjacency_and_keeps_approaches_clear(tmp_path):
+    sketch = Sketch(fixture_repo(tmp_path))
+    arch = layout()
+    sketch.architecture(arch)
+    arrangement = furnishing("stock", (18, 6)).model_copy(update={
+        "objects": [Object(name="bench", kind="furniture", asset="f_desk", offset=(0, 0)),
+                    Object(name="shelf", kind="furniture", asset="f_desk", offset=(1, 0))],
+        "constraints": [Constraint(subject="bench", relation="adjacent_to", target="shelf", distance=1, required=True),
+                        Constraint(subject="bench", relation="accessible_approach", target=None,
+                                   distance=2, required=True)],
+    })
+    result = sketch.compose(arrangement, arch, None, lambda: False)
+    assert len(result.clearances) == 2
+    assert abs(result.placed[0].at[0] - result.placed[1].at[0]) + abs(
+        result.placed[0].at[1] - result.placed[1].at[1]) == 1
+    approach = result.clearances[0][:2]
+    with pytest.raises(SpatialError, match="No admissible placement"):
+        sketch.compose(furnishing("stock", approach), arch, None, lambda: False)
+
+
+def test_preserved_layout_keeps_each_existing_route_without_joining_locked_areas(tmp_path):
+    repo = fixture_repo(tmp_path)
+    base = {(x, 0, 0): Tile(terrain="t_floor") for x in (0, 1, 2, 4, 5, 6)}
+    architecture = Architecture(
+        floors=[], regions=[], surfaces=[], entries=[(0, 0, 0)], reserves=[(2, 0, 0), (4, 0, 0), (6, 0, 0)],
+        stairs=[], road=None,
+    )
+    sketch = Sketch(repo, base)
+    sketch.architecture(architecture)
+    sketch.check_routes(architecture)
+    with pytest.raises(SpatialError, match="cannot be reached"):
+        sketch.check_routes(architecture, extra_blocked=[(5, 0, 0)])
+
+
+@asynccontextmanager
+async def provider():
+    yield object()
+
+
+def test_prompt_only_redevelopment_infers_and_enforces_scope(tmp_path):
+    asyncio.run(check_inferred_redevelopment(tmp_path))
+
+
+async def check_inferred_redevelopment(tmp_path):
+    repo = fixture_repo(tmp_path)
+    source = tmp_path / "data/json/mapgen/workshop.json"
+    source.write_text(json.dumps([
+        {"type": "overmap_terrain", "id": "workshop_ground"},
+        {"type": "overmap_special", "id": "workshop_site",
+         "overmaps": [{"point": [0, 0, 0], "overmap": "workshop_ground"}]},
+        {"type": "mapgen", "method": "json", "om_terrain": "workshop_ground",
+         "object": {"rows": ["." * 24] * 24, "terrain": {".": "t_floor"}}},
+    ]))
+    original = source.read_bytes()
+    repo.refresh()
+    target = Target(id="workshop_site", z=0, bounds=(4, 4, 9, 9))
+    intent = Intent(content_id=None, target=target, references=[], rationale="Furnish the stock room only.",
+                    clarification=None)
+    responses = {
+        "intent": [intent.model_copy(update={"target": target.model_copy(update={"bounds": (-1, 4, 9, 9)})}),
+                   intent],
+        "concept": [Concept(title="Workshop stock room", history="Parts storage.", experience="Find components.",
+                            requirements=["Keep the architecture intact."])],
+        "architecture": [Architecture(floors=[], regions=[region("stock", rect(4, 4, 10, 10), (4, 4))],
+                                      surfaces=[], entries=[], reserves=[], stairs=[], road=None)],
+        "furnishing": [Furnishing(arrangements=[furnishing("stock", (6, 6))])],
+        "storytelling": [Population(placements=[])],
+        "gameplay": [Population(placements=[])],
+        "review": [Review(findings=[])],
+    }
+
+    async def decide(_client, _repo, stage, _model, context, _sketch, _budget):
+        if stage == "intent" and len(responses[stage]) == 1:
+            assert context["issues"][0]["code"] == "intent"
+        if stage == "architecture":
+            assert context["scope"]["target"]["bounds"] == target.bounds
+        return responses[stage].pop(0)
+
+    def validate(repo, _draft, outputs, _cancelled):
+        assert source.read_bytes() == original
+        assert set(outputs) == {source}
+        return fingerprint(repo.root), ["Test validation evidence."]
+
+    engine = Generation(repo, provider=provider, decide=decide, validate=validate)
+    draft = engine.start(Start(brief="Furnish the stock room in the workshop site.", provider_consent=True),
+                         semantic=False)
+    assert draft["stage"] == "intent"
+    await engine.runs[draft["id"]].task
+    generated = engine.load(draft["id"])
+    assert generated.status == "ready", generated.issues
+    assert generated.target == target
+    assert generated.summary()["approach"] == intent.rationale
+    with pytest.raises(ValueError, match="Confirm"):
+        engine.save(generated.id, Acceptance(version=generated.version))
+    engine.save(generated.id, Acceptance(version=generated.version, confirm_source=True))
+    cells = repo.document("workshop_ground")["cells"]
+    assert [(x, y) for y, row in enumerate(cells) for x, cell in enumerate(row) if cell["furniture"]] == [(6, 6)]
+    assert {cell["terrain"] for row in cells for cell in row} == {"t_floor"}
+
+
+def test_draft_revision_keeps_unaffected_scope_manual_edits_and_native_save_gate(tmp_path):
+    asyncio.run(check_draft_revision(tmp_path))
+
+
+async def check_draft_revision(tmp_path):
+    repo = fixture_repo(tmp_path)
+    concept = Concept(title="Repair depot", history="A parts depot.", experience="Find components.",
+                      requirements=["A stock room and an office."])
+    revised_stock = [region("stock", rect(10, 3, 22, 11), (11, 4)),
+                     region("staff", rect(22, 3, 26, 11), (25, 4))]
+    original = layout()
+    invalid = original.model_copy(update={"entries": [(200, 0, 0)]})
+    submissions = {
+        "concept": [concept],
+        "architecture": [invalid, original,
+                         Architecture(floors=[], regions=revised_stock, surfaces=[], entries=[], reserves=[],
+                                      stairs=[], road=None)],
+        "furnishing": [Furnishing(arrangements=[furnishing("stock", (16, 6)), furnishing("office", (32, 6))]),
+                       Furnishing(arrangements=[furnishing("staff", (24, 6))])],
+        "storytelling": [Population(placements=[]), Population(placements=[])],
+        "gameplay": [Population(placements=[]), Population(placements=[])],
+        "revision": [Scope(regions=["stock"])],
+        "review": [Review(findings=[]), Review(findings=[])],
+    }
+    attempts = []
+
+    async def decide(_client, _repo, stage, _model, context, sketch, budget):
+        budget.request(100)
+        budget.record(100, 20)
+        attempts.append((stage, context["issues"], context.get("rejected_proposal")))
+        if context.get("rejected_proposal") is not None:
+            assert context["describe_area_reads"] == "rejected_layout"
+            assert sketch.passable((24, 4, 0))
+        return submissions[stage].pop(0)
+
+    checked = []
+
+    def validate(repo, draft, outputs, _cancelled):
+        assert not any(path.exists() for path in outputs)
+        checked.append(json.loads(next(iter(outputs.values()))[1]))
+        return fingerprint(repo.root), ["Test validation evidence."]
+
+    engine = Generation(repo, provider=provider, decide=decide, validate=validate)
+    summary = engine.start(Start(brief="Build a parts depot.", content_id="test_depot", provider_consent=True),
+                           semantic=False)
+    ident = summary["id"]
+    with pytest.raises(ConflictError):
+        engine.save(ident, Acceptance(version=summary["version"]))
+    await engine.runs[ident].task
+    generated = engine.load(ident)
+    assert generated.status == "ready", generated.issues
+    stage, issues, rejected = next(attempt for attempt in attempts if attempt[1])
+    assert stage == "architecture"
+    assert issues[0]["code"] == "access"
+    assert rejected == invalid.model_dump(mode="json")
+    assert all(rejected is None for stage, _, rejected in attempts if stage == "furnishing")
+    assert checked[0][2]["om_terrain"] == [["test_depot_z0_0_0", "test_depot_z0_1_0"]]
+    before = engine.floor(ident, 0)["docs"][0]["cells"][6][32]
+
+    manual = engine.manual(ident, Manual(version=generated.version, changes=[
+        ManualCell(at=(16, 6, 0), furniture="f_chair"),
+    ]))
+    with pytest.raises(ValueError, match="validation"):
+        engine.save(ident, Acceptance(version=manual["version"]))
+    reopened = Generation(repo, provider=provider, decide=decide, validate=validate)
+    reopened.revise(ident, Revision(version=manual["version"], instructions="Partition a small staff room."))
+    await reopened.runs[ident].task
+    revision = reopened.load(ident)
+    assert revision.status == "ready", revision.issues
+    cells = reopened.floor(ident, 0)["docs"][0]["cells"]
+    assert cells[6][32] == before
+    assert cells[6][16]["furniture"] == "f_chair"
+    assert cells[6][24]["furniture"] == "f_desk"
+    assert revision.calls == len(attempts)
+    reopened.save(ident, Acceptance(version=revision.version))
+    assert (tmp_path / "data/json/mapgen/generated_test_depot.json").is_file()
+    assert reopened.load(ident).status == "saved"
+
+
+def test_cancelled_provider_can_resume_after_restart(tmp_path):
+    asyncio.run(check_cancelled_provider(tmp_path))
+
+
+async def check_cancelled_provider(tmp_path):
+    repo = fixture_repo(tmp_path)
+    started = asyncio.Event()
+    closed = asyncio.Event()
+
+    async def decide(*_args):
+        try:
+            started.set()
+            await asyncio.Event().wait()
+        finally:
+            closed.set()
+
+    engine = Generation(repo, provider=provider, decide=decide)
+    ident = engine.start(Start(brief="Build a depot.", content_id="test_depot", provider_consent=True),
+                         semantic=False)["id"]
+    task = engine.runs[ident].task
+    await asyncio.wait_for(started.wait(), 2)
+    work = engine.status(ident)["work"]
+    assert work["action"] == "Waiting for the designer"
+    stopping = engine.stop(ident)
+    assert stopping["status"] == "running"
+    assert stopping["work"]["stopping"] is True
+    await asyncio.wait_for(task, 2)
+    assert closed.is_set()
+    restarted = Generation(repo, provider=provider, decide=decide)
+    draft = restarted.load(ident)
+    assert (draft.status, draft.stage) == ("paused", "concept")
+    assert restarted.status(ident)["work"]["action"] == work["action"]
+    assert not list((tmp_path / "data/json/mapgen").iterdir())
+    restarted.resume(ident, Resume(version=draft.version))
+    assert restarted.load(ident).status == "running"
+    await restarted.shutdown()
+
+
+def test_model_coordinate_schemas_use_homogeneous_array_items():
+    schema = response_schema(Architecture.model_json_schema())
+    assert "prefixItems" not in json.dumps(schema)
+    assert schema["properties"]["stairs"]["items"]["items"]["maxItems"] == 3
+
+
+def planning_repo(root, *, authored=False):
+    floors = {planner.FLOOR, planner.PAVEMENT, "t_grass"}
+    furniture = {asset for recipe in planner.FIXTURES.values() for asset in recipe}
+    templates = [{
+        "type": "mapgen", "method": "json", "nested_mapgen_id": "fixture_workstation",
+        "reuse": {"kind": "furnishings", "activities": sorted(planner.FIXTURES), "host": ["clear", "walkable_floor"],
+                  "ports": [{"id": "entry", "direction": "south", "cells": [[1, 2]], "clearance": 1}],
+                  "access": [["entry"]]},
+        "object": {"mapgensize": [3, 3], "rows": [".D.", "...", "..."], "furniture": {"D": "f_desk"}},
+    }] if authored else []
+    return fixture_repo(root, [
+        *({"type": "terrain", "id": asset, "name": asset, "move_cost": 2} for asset in floors),
+        {"type": "terrain", "id": planner.WALL, "name": "Wall", "move_cost": 0},
+        {"type": "terrain", "id": planner.DOOR, "name": "Door", "move_cost": 0, "open": planner.FLOOR},
+        *({"type": "furniture", "id": asset, "name": asset, "move_cost_mod": -1} for asset in furniture),
+        *templates,
+    ])
+
+
+def stock_program():
+    def room(name, activity, access="service"):
+        return planner.RoomProgram(name=name, purpose=name, activity=activity, access=access,
+                                   loading=activity == "dispatch", width=9, depth=7)
+
+    return planner.Program(
+        concept=Concept(title="Distribution depot", history="Parts exchange", experience="Track a missing load",
+                        requirements=["Keep the stock and dispatch workflows distinct."]),
+        rooms=[room("intake", "intake", "public"), room("stock", "storage"),
+               room("unassigned", "flex"), room("dispatch", "dispatch")],
+        links=[planner.RoomLink(source="stock", destination="dispatch", relation="direct")],
+    )
+
+
+def test_room_program_connects_required_neighbors_and_clear_workstations(tmp_path):
+    repo = planning_repo(tmp_path)
+    program = stock_program()
+    with pytest.raises(SpatialError) as denied:
+        planner.plan(repo, program, lambda: False)
+    assert denied.value.issue["code"] == "no_layout"
+    assert denied.value.issue["fixture_option"]
+    arch, composed = planner.plan(repo, program, lambda: False, fixture_rooms={"intake", "stock", "dispatch"})
+    sketch = Sketch(repo)
+    sketch.architecture(arch)
+    planner.restrict_travel(sketch)
+    sketch.replay(composed)
+    sketch.check_routes(arch)
+    common_wall = sketch.regions["stock"] & sketch.regions["dispatch"]
+    assert any(sketch.cells[p].terrain == planner.DOOR for p in common_wall)
+    access = planner.describe_access(sketch, arch, program.rooms)
+    assert all(route["reachable_within_zone"] for route in access["room_routes"])
+    assert next(route for route in access["room_routes"] if route["room"] == "dispatch")[
+        "reachable_from_freight_apron"]
+    assert {frozenset(edge["rooms"]) for edge in access["room_to_room_doors"]} == {
+        frozenset(("stock", "dispatch"))}
+    assert {comp.spec.region for comp in composed} == {"intake", "stock", "dispatch"}
+    assert all(comp.clearances for comp in composed)
+
+
+def test_new_program_reuses_proposal_after_each_room_approval(tmp_path):
+    async def check():
+        repo = planning_repo(tmp_path)
+        stock = stock_program()
+        program = stock.model_copy(update={"rooms": stock.rooms[:2], "links": []})
+        stages = []
+
+        async def decide(_client, _repo, stage, _model, _context, _sketch, _budget):
+            stages.append(stage)
+            return program if stage == "program" else Review(findings=[])
+
+        def open_engine():
+            return Generation(repo, provider=provider, decide=decide,
+                              validate=lambda *_: (fingerprint(repo.root), ["Test validation evidence."]))
+
+        engine = open_engine()
+        key = engine.start(Start(brief="Plan a depot.", content_id="choice_depot", provider_consent=True))["id"]
+        await engine.runs[key].task
+        offered = []
+        for _ in program.rooms:
+            engine = open_engine()
+            waiting = engine.load(key)
+            room, = waiting.fixture_choices()
+            offered.append(room)
+            assert waiting.pending_program == program and not waiting.compositions
+            engine.resume(key, Resume(version=waiting.version, accept_fixtures=True))
+            await engine.runs[key].task
+        fitted = engine.load(key)
+        assert fitted.status == "ready", fitted.issues
+        assert set(offered) == {room.name for room in program.rooms}
+        assert {group.spec.region for group in fitted.compositions if group.fallback_reasons} == set(offered)
+        assert stages == ["program", "semantic_review"]
+
+    asyncio.run(check())
+
+
+def test_incomplete_fit_is_not_replaced_by_a_compact_offer(tmp_path, monkeypatch):
+    repo = planning_repo(tmp_path)
+    stock = stock_program()
+    program = stock.model_copy(update={"rooms": stock.rooms[:1], "links": []})
+    trials = []
+
+    def furnish(*_args, **_kwargs):
+        code = "no_fit" if trials else "fit_search_limit"
+        trials.append(code)
+        raise SpatialError(code, "No placement confirmed.", region=program.rooms[0].name,
+                           fixture_option=code == "no_fit")
+
+    monkeypatch.setattr(planner, "furnish", furnish)
+    with pytest.raises(SpatialError) as failure:
+        planner.plan(repo, program, lambda: False)
+    assert "no_fit" in trials
+    assert failure.value.issue["code"] == "fit_search_limit"
+    assert not failure.value.issue.get("fixture_option")
+
+
+def test_shell_reuse_preserves_roof_and_irregular_room_without_scene_content(tmp_path):
+    repo = planning_repo(tmp_path)
+    rows = ["#" * 24 for _ in range(24)]
+    floor = {(x, y, 0) for x in range(3, 10) for y in range(4, 12) if x < 8 or y > 6}
+    for y in range(4, 12):
+        rows[y] = "".join("f" if (x, y) == (3, 4) else "." if (x, y, 0) in floor else "#" for x in range(24))
+    rows[3] = "######+" + "#" * 17
+    definitions = [
+        {"type": "overmap_terrain", "id": ["fixture_shell", "fixture_roof"]},
+        {"type": "overmap_special", "id": "test_shell",
+         "overmaps": [{"point": [0, 0, z], "overmap": ident}
+                      for z, ident in enumerate(("fixture_shell", "fixture_roof"))],
+         "site_anchors": [{"id": "entry", "role": "public_access", "omt": [0, 0, 0], "square": [6, 3]}]},
+        {"type": "mapgen", "method": "json", "om_terrain": "fixture_shell",
+         "object": {"rows": rows, "terrain": {"#": planner.WALL, ".": planner.FLOOR, "f": planner.FLOOR,
+                                              "+": planner.DOOR},
+                    "furniture": {"f": "f_desk"}, "place_loot": [{"x": 3, "y": 4, "group": "test_loot"}]}},
+        {"type": "mapgen", "method": "json", "om_terrain": "fixture_roof",
+         "object": {"fill_ter": planner.FLOOR, "rows": ["." * 24] * 24}},
+        {"type": "mapgen", "method": "json", "nested_mapgen_id": "covered_fixture",
+         "reuse": {"kind": "furnishings", "activities": ["office"], "host": ["clear", "walkable_floor", "interior"],
+                   "ports": [{"id": "entry", "direction": "south", "cells": [[1, 2]], "clearance": 1}],
+                   "access": [["entry"]]},
+         "object": {"mapgensize": [3, 3], "rows": [".d.", "...", "..."], "furniture": {"d": "f_desk"}}},
+    ]
+    path = tmp_path / "data/json/mapgen/fixture_shell.json"
+    path.write_text(json.dumps(definitions))
+    repo.refresh()
+    stock = stock_program()
+    room = stock.rooms[1].model_copy(update={"activity": "office", "width": 4, "depth": 4})
+    program = stock.model_copy(update={"rooms": [room], "links": []})
+    arch, compositions = shells.fit_shell(repo, "test_shell", program, lambda: False)
+    sketch = Sketch(repo)
+    sketch.architecture(arch)
+    assert sketch.regions[room.name] == floor
+    assert sketch.cells[3, 4, 0].furniture is None
+    assert {level.z for level in arch.floors} == {0, 1}
+    assert [obj.asset for group in compositions for obj in group.placed] == ["covered_fixture"]
+
+    definitions[2]["object"]["place_nested"] = [{"x": 3, "y": 4, "chunks": ["covered_fixture"]}]
+    path.write_text(json.dumps(definitions))
+    repo.refresh()
+    with pytest.raises(SpatialError, match="generated operations"):
+        shells.fit_shell(repo, "test_shell", program, lambda: False)
+
+
+def test_redevelopment_infers_irregular_floor_plate_and_reserves_portal(tmp_path):
+    repo = planning_repo(tmp_path)
+    cells = {(x, y, 0): Tile(terrain=planner.WALL) for x in range(12) for y in range(12)}
+    interior = {(x, y, 0) for x in range(2, 10) for y in range(2, 10) if x < 5 or y >= 5}
+    cells.update(dict.fromkeys(interior, Tile(terrain=planner.FLOOR)))
+    cells[(5, 4, 0)] = Tile(terrain=planner.DOOR)
+    cells[(5, 3, 0)] = Tile(terrain="t_grass")
+    protected = (3, 3, 0)
+    sketch = Sketch(repo, cells, protected=[protected], allowed=set(cells))
+    program = stock_program()
+    stock = program.rooms[1]
+    assignment = planner.ExistingRoom(room=stock, seed=(2, 2, 0))
+    arch, masks = planner.import_rooms(sketch, [assignment], lambda: False)
+    sketch.architecture(arch)
+    sketch.regions.update(masks)
+    sketch.allowed = masks["stock"] - sketch.reserved
+    composed = planner.furnish(repo, sketch, arch, [stock], lambda: False, templates={}, fixture_rooms={"stock"})
+    assert masks == {"stock": interior}
+    assert {(5, 4, 0), (4, 4, 0), (5, 5, 0)} <= sketch.reserved
+    changed = {p for comp in composed for obj in comp.placed for p, _ in obj.effect}
+    assert changed and changed <= interior - sketch.reserved - {protected}
+    assert all(sketch.cells[p].terrain == tile.terrain for p, tile in cells.items())
+
+
+def test_open_map_selection_resolves_before_ai_and_furnishes_only_selected_cells(tmp_path):
+    async def check():
+        repo = planning_repo(tmp_path)
+        rows = ["#" * 24 for _ in range(24)]
+        for y in range(4, 14):
+            rows[y] = "####" + "." * 10 + "#" * 10
+        rows[3] = "######+" + "#" * 17
+        rows[2] = "######." + "#" * 17
+        site = {"type": "overmap_special", "id": "office_site",
+                "overmaps": [{"point": [1, -1, -1], "overmap": "office_ground"}]}
+        definitions = [
+            {"type": "overmap_terrain", "id": "office_ground"},
+            site,
+            {"type": "mapgen", "method": "json", "om_terrain": "office_ground",
+             "object": {"rows": rows, "terrain": {"#": planner.WALL, ".": planner.FLOOR, "+": planner.DOOR}}},
+        ]
+        path = tmp_path / "data/json/mapgen/office.json"
+        path.write_text(json.dumps(definitions))
+        original = path.read_bytes()
+        repo.refresh()
+        doc = repo.document("office_ground")
+        requested = MapSelection(key=doc["key"], bounds=(4, 4, 13, 13))
+        target = Target(id=site["id"], z=-1, bounds=(28, -20, 37, -11))
+        program = stock_program()
+        staff = program.rooms[2].model_copy(update={"activity": "staff", "purpose": "Office staff area"})
+        stages = []
+
+        async def decide(_client, _repo, stage, _model, context, sketch, _budget):
+            stages.append(stage)
+            assert context["scope"]["target"] == target.model_dump()
+            if stage == "redevelop":
+                assert (28, -20, -1) in sketch.allowed
+                assert (27, -20, -1) not in sketch.allowed
+                area, = context["existing_floor_plates"]
+                return planner.Redevelopment(concept=program.concept, rooms=[
+                    planner.ProposedRoom(room=staff, seed=area["seed"]),
+                ])
+            assert stage == "semantic_review"
+            return Review(findings=[])
+
+        engine = Generation(repo, provider=provider, decide=decide,
+                            validate=lambda *_: (fingerprint(repo.root), ["Test validation evidence."]))
+        start = Start(brief="Furnish this as an office staff area.", map_selection=requested, provider_consent=True)
+        started = engine.start(start)
+        assert started["floors"] == [-1] and started["stage"] == "redevelop"
+        assert engine.floor(started["id"], -1)["segments"][0]["key"] == doc["key"]
+        await engine.runs[started["id"]].task
+        assigned = engine.load(started["id"])
+        assert assigned.status == "paused" and assigned.stage == "fit_existing"
+        assert not assigned.compositions
+        engine.resume(assigned.id, Resume(version=assigned.version))
+        await engine.runs[assigned.id].task
+        waiting = engine.load(assigned.id)
+        assert waiting.stage == "fit_attention" and not waiting.compositions
+        assert waiting.fixture_choices() == [staff.name]
+        assert waiting.fit_issues[0]["code"] == "no_layout"
+        with pytest.raises(SpatialError, match="approve a compact alternative"):
+            engine.resume(waiting.id, Resume(version=waiting.version))
+        engine.resume(waiting.id, Resume(version=waiting.version, accept_fixtures=True))
+        await engine.runs[waiting.id].task
+        result = engine.load(started["id"])
+        assert result.status == "ready", result.issues
+        assert stages == ["redevelop", "semantic_review"]
+        cells = engine.floor(result.id, -1)["docs"][0]["cells"]
+        furnished = {(x, y) for y, row in enumerate(cells) for x, cell in enumerate(row) if cell["furniture"]}
+        assert furnished and all(4 <= x <= 13 and 4 <= y <= 13 for x, y in furnished)
+        assert all(cell["terrain"] == doc["cells"][y][x]["terrain"]
+                   for y, row in enumerate(cells) for x, cell in enumerate(row))
+        assert path.read_bytes() == original
+
+        definitions.append({**site, "id": "another_office_site"})
+        path.write_text(json.dumps(definitions))
+        repo.refresh()
+        with pytest.raises(ValueError, match="multiple location placements"):
+            engine.start(start)
+        assert not engine.runs
+
+    asyncio.run(check())
+
+
+def test_local_edit_keeps_last_layout_when_native_validation_rejects_patch(tmp_path):
+    async def check():
+        repo = planning_repo(tmp_path, authored=True)
+        program = stock_program()
+        validation_status = []
+
+        async def decide(_client, _repo, stage, _model, _context, _sketch, budget):
+            budget.request(100)
+            budget.record(100, 20)
+            return {
+                "program": program,
+                "semantic_review": Review(findings=[]),
+                "local_edit": planner.LocalEdit(tradeoff=None, changes=[
+                    planner.Change(room="unassigned", activity="staff", purpose="Break room",
+                                   mode="refurnish", stations=1),
+                ]),
+            }[stage]
+
+        def validate(repo, draft, _outputs, _cancelled):
+            if draft.revision:
+                validation_status.append(engine.status(draft.id))
+                raise SpatialError("native_content", "Rejected candidate.")
+            return fingerprint(repo.root), ["Test validation evidence."]
+
+        engine = Generation(repo, provider=provider, decide=decide, validate=validate)
+        key = engine.start(Start(brief="Plan a depot.", content_id="test_depot", provider_consent=True))["id"]
+        await engine.runs[key].task
+        original = engine.load(key)
+        assert original.status == "ready", original.issues
+        engine.revise(key, Revision(version=original.version, instructions="Add a break room."))
+        await engine.runs[key].task
+        live, = validation_status
+        assert (live["status"], live["stage"], live["work"]["stage"]) == ("running", "local_edit", "compile")
+        restarted = Generation(repo)
+        failed = restarted.load(key)
+        assert (failed.status, failed.stage, failed.calls) == ("failed", "local_edit", 4)
+        assert failed.issues[0]["code"] == "native_content"
+        assert restarted.status(key)["work"]["stage"] == "compile"
+        assert failed.rooms == original.rooms
+        assert source_scene(repo, failed)[0].cells == source_scene(repo, original)[0].cells
+
+    asyncio.run(check())
+
+
+def test_resumed_semantic_budget_cannot_spend_previous_allowance_twice():
+    published = []
+    budget = Budget(Limits(calls=8, tokens=30_000, seconds=300), published.append, (7, 23_000, 2_000, 0, 0),
+                    semantic=True)
+    assert budget.request(2_000) == 3_000
+    assert budget.unreported == 5_000
+    budget.record(2_000, 3_000)
+    assert budget.unreported == 0
+    with pytest.raises(SpatialError, match="execution budget"):
+        budget.request(2_000)
+    assert len(published) == 2
+
+
+def test_design_conversation_answers_without_editing_and_reopens_older_map_checkpoints(tmp_path, monkeypatch):
+    async def check():
+        repo = planning_repo(tmp_path, authored=True)
+        program = stock_program()
+        validation_runs = []
+        focus = None
+        painted = None
+
+        async def decide(_client, _repo, stage, _model, context, sketch, budget):
+            budget.request(100)
+            budget.record(100, 20)
+            if stage == "conversation":
+                if context.get("read_only_checkpoint"):
+                    assert context["map_focus"] == focus.model_dump()
+                    assert sketch.cells[painted].terrain == baseline[painted[1]][painted[0]]["terrain"]
+                    assert context["spaces"] and "verified_circulation" not in context
+                    return Reply(answer=None, change="Replace the floor from this checkpoint.")
+                if context["message"] == "Why is dispatch on that side?":
+                    assert context["verified_circulation"]["room_routes"]
+                    assert context["map_focus"] == {"z": 0, "bounds": (0, 0, 1, 1)}
+                    return Reply(answer="Dispatch has a direct freight approach.", change=None)
+                if context["message"] == "Add a staff area.":
+                    assert any(item["text"] == "Dispatch has a direct freight approach."
+                               for item in context["conversation"])
+                assert context["map_focus"] == focus.model_dump()
+                assert painted in sketch.protected
+                return Reply(answer=None, change="Add a staff break area in the unassigned room.")
+            if stage == "local_edit":
+                assert context["map_focus"] == focus.model_dump()
+            return {
+                "program": program,
+                "semantic_review": Review(findings=[]),
+                "local_edit": planner.LocalEdit(tradeoff=None, changes=[
+                    planner.Change(room="unassigned", activity="staff", purpose="Break room",
+                                   mode="refurnish", stations=1),
+                ]),
+            }[stage]
+
+        def validate(repo, draft, _outputs, _cancelled):
+            validation_runs.append(draft.id)
+            return fingerprint(repo.root), ["Test validation evidence."]
+
+        engine = Generation(repo, provider=provider, decide=decide, validate=validate)
+        key = engine.start(Start(brief="Plan a depot.", content_id="test_depot", provider_consent=True))["id"]
+        await engine.runs[key].task
+        original = engine.load(key)
+        initial = next(item.view for item in original.timeline if item.view)
+        baseline = engine.floor(key, 0, initial.id)["docs"][0]["cells"]
+
+        engine = Generation(repo, provider=provider, decide=decide, validate=validate)
+        monkeypatch.setattr("server.app.Generation", lambda _repo: engine)
+        transport = httpx.ASGITransport(app=create_app(tmp_path))
+        async with httpx.AsyncClient(transport=transport, base_url="http://localhost") as client:
+            path = f"/api/generation/{key}/message"
+            prompt = "Why is dispatch on that side?"
+            reply = await client.post(path, json={
+                "version": original.version, "message": prompt, "focus": {"z": 0, "bounds": [0, 0, 1, 1]},
+            })
+            assert reply.status_code == 200, reply.text
+            assert reply.json()["status"] == "running"
+            invalid = await client.post(path, json={"message": prompt})
+            assert invalid.status_code == 422
+            assert isinstance(invalid.json()["detail"], str)
+            assert prompt not in invalid.text
+        if run := engine.runs.get(key):
+            await run.task
+        answered = engine.load(key)
+        assert answered.status == "ready"
+        assert answered.validated_output == original.validated_output
+        assert answered.timeline[-1].text == "Dispatch has a direct freight approach."
+        assert len(validation_runs) == 1
+        assert engine.floor(key, 0)["docs"][0]["cells"] == baseline
+
+        sketch, _ = source_scene(repo, answered)
+        room = sketch.regions["unassigned"]
+        painted = min(p for p in room - sketch.reserved - sketch.occupied if sketch.passable(p))
+        xs, ys, _ = zip(*room)
+        focus = MapFocus(z=0, bounds=(min(xs), min(ys), max(xs), max(ys)))
+        manual = engine.manual(key, Manual(version=answered.version, changes=[
+            ManualCell(at=painted, terrain=planner.PAVEMENT),
+        ]))
+        edited_base = engine.floor(key, 0)["docs"][0]["cells"]
+        with pytest.raises(ValueError, match="selected floor"):
+            engine.send(key, Message(version=manual["version"], message="Edit this area.", focus=MapFocus(z=4)))
+
+        with pytest.raises(ValueError, match="not part of the design"):
+            engine.send(key, Message(version=manual["version"], message="What is this?", focus=focus,
+                                     checkpoint="not-a-view"))
+        engine.send(key, Message(version=manual["version"], message="Replace the floor here.", focus=focus,
+                                 checkpoint=initial.id))
+        await engine.runs[key].task
+        checkpoint_reply = engine.load(key)
+        assert checkpoint_reply.status == "paused"
+        assert checkpoint_reply.timeline[-2].context.startswith("Checkpoint / Floor 0")
+        assert "read-only" in checkpoint_reply.timeline[-1].text
+        assert engine.floor(key, 0)["docs"][0]["cells"] == edited_base
+
+        engine.send(key, Message(version=checkpoint_reply.version, message="Add a staff area.", focus=focus))
+        await engine.runs[key].task
+        revised = Generation(repo).load(key)
+        assert revised.status == "ready", revised.issues
+        assert len(validation_runs) == 2
+        assert revised.timeline[-3].text == "Add a staff area."
+        assert "unassigned" in revised.timeline[-2].text
+        view = revised.timeline[-2].view
+        changes = engine.floor(key, 0, view.id)
+        new_cells = changes["docs"][0]["cells"]
+        assert new_cells[painted[1]][painted[0]]["terrain"] == planner.PAVEMENT
+        assert changes["changed"]
+        assert {tuple(point) for point in changes["changed"]} == {
+            (x, y) for y, row in enumerate(new_cells) for x, cell in enumerate(row)
+            if any(cell[key] != edited_base[y][x][key] for key in ("terrain", "furniture", "placements"))
+        }
+        assert all(focus.includes((x, y, 0)) for x, y in changes["changed"])
+        assert engine.floor(key, 0, initial.id)["docs"][0]["cells"] == baseline
+
+        focus = MapFocus(z=0, bounds=(0, 0, 1, 1))
+        engine.send(key, Message(version=revised.version, message="Refurnish this area.", focus=focus))
+        await engine.runs[key].task
+        failed = engine.load(key)
+        assert failed.status == "failed"
+        assert "selected area" in failed.issues[0]["message"]
+        assert len(validation_runs) == 2
+        assert engine.floor(key, 0)["docs"][0]["cells"] == new_cells
+        assert not (tmp_path / "data/json/mapgen/generated_test_depot.json").exists()
+
+    asyncio.run(check())

@@ -993,6 +993,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "6x6_room_boss_l",
+    "reuse": { "kind": "room", "activities": [ "office", "management" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -1011,6 +1012,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "6x6_room_breakroom_l",
+    "reuse": { "kind": "room", "activities": [ "break_room" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -1029,6 +1031,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "6x6_room_office_l",
+    "reuse": { "kind": "room", "activities": [ "office" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -1046,6 +1049,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "6x6_room_meeting_l",
+    "reuse": { "kind": "room", "activities": [ "meeting" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -1063,6 +1067,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "6x6_room_office_r",
+    "reuse": { "kind": "room", "activities": [ "office" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -1080,6 +1085,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "6x6_room_boss_r",
+    "reuse": { "kind": "room", "activities": [ "office", "management" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -1097,6 +1103,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "6x6_room_breakroom_r",
+    "reuse": { "kind": "room", "activities": [ "break_room" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -1114,6 +1121,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "6x6_room_files_r",
+    "reuse": { "kind": "room", "activities": [ "records" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -1131,6 +1139,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "3x3_desk_r_1",
+    "reuse": { "kind": "furnishings", "activities": [ "office" ] },
     "object": {
       "mapgensize": [ 3, 3 ],
       "rows": [
@@ -1145,6 +1154,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "3x3_desk_r_2",
+    "reuse": { "kind": "furnishings", "activities": [ "office" ] },
     "object": {
       "mapgensize": [ 3, 3 ],
       "rows": [
@@ -1159,6 +1169,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "3x3_desk_r_3",
+    "reuse": { "kind": "furnishings", "activities": [ "office" ] },
     "object": {
       "mapgensize": [ 3, 3 ],
       "rows": [
@@ -1173,6 +1184,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "3x3_desk_l_1",
+    "reuse": { "kind": "furnishings", "activities": [ "office" ] },
     "object": {
       "mapgensize": [ 3, 3 ],
       "rows": [
@@ -1187,6 +1199,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "3x3_desk_l_2",
+    "reuse": { "kind": "furnishings", "activities": [ "office" ] },
     "object": {
       "mapgensize": [ 3, 3 ],
       "rows": [
@@ -1201,6 +1214,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "3x3_desk_l_3",
+    "reuse": { "kind": "furnishings", "activities": [ "office" ] },
     "object": {
       "mapgensize": [ 3, 3 ],
       "rows": [
@@ -1215,6 +1229,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "8x8_meeting_room_l_1",
+    "reuse": { "kind": "room", "activities": [ "meeting" ] },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rows": [
@@ -1234,6 +1249,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "8x8_meeting_room_l_2",
+    "reuse": { "kind": "room", "activities": [ "meeting" ] },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rows": [
@@ -1253,6 +1269,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "8x8_meeting_room_l_3",
+    "reuse": { "kind": "room", "activities": [ "meeting" ] },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rows": [
@@ -1272,6 +1289,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "8x8_meeting_room_r_1",
+    "reuse": { "kind": "room", "activities": [ "meeting" ] },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rows": [
@@ -1291,6 +1309,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "8x8_meeting_room_r_2",
+    "reuse": { "kind": "room", "activities": [ "meeting" ] },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rows": [
@@ -1310,6 +1329,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "8x8_meeting_room_r_3",
+    "reuse": { "kind": "room", "activities": [ "meeting" ] },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rows": [
@@ -1329,6 +1349,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "8x8_meeting_room_r_4",
+    "reuse": { "kind": "room", "activities": [ "meeting" ] },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rows": [

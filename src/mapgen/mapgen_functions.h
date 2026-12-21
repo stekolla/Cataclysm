@@ -18,7 +18,8 @@ struct point;
 struct tripoint;
 
 using mapgen_id = std::string;
-using mapgen_update_func = std::function<void(const tripoint_abs_omt& map_pos3, mission* miss)>;
+using mapgen_update_func =
+    std::function<bool(const tripoint_abs_omt&, const dimension_id&, mission*)>;
 class JsonObject;
 
 enum class mapgen_result_status : int {
@@ -90,7 +91,7 @@ void mremove_trap(mapgen_constructor* m, const point_omt_ms&);
 void mtrap_set(mapgen_constructor* m, const point_omt_ms&, trap_id type);
 void madd_field(mapgen_constructor* m, const point_omt_ms&, field_type_id type, int intensity);
 
-auto add_mapgen_update_func(const JsonObject& jo, bool& defer) -> mapgen_update_func;
+auto add_mapgen_update_func(const JsonObject& jo, bool& defer, bool verify) -> mapgen_update_func;
 auto run_mapgen_update_func(
     const std::string& update_mapgen_id, const tripoint_abs_omt& omt_pos, mission* miss = nullptr,
     bool cancel_on_collision = true) -> bool;

@@ -2,7 +2,8 @@
 
 The map editor is a local contributor tool. It reads the checkout's
 [core JSON](../../data/json) and [tilesets](../../gfx) directly. It does not build or run the
-game, edit saves, generate an overmap, or register new locations.
+game or edit saves. The optional generation workflow can register accepted locations and uses
+the separate native inspector to verify them before writing game data.
 
 ## Start and browse
 
@@ -14,12 +15,14 @@ Install Python 3.11+ and Node.js 22.12+ (with npm). From the repository root:
 
 The launcher installs dependencies in this utility's `.venv` and `frontend/node_modules`,
 builds the frontend, and serves it at <http://127.0.0.1:8765>. Stop it with `Ctrl+C`.
-Use `./map-editor serve --port 8766` if the default port is busy. No API key is needed.
+Use `./map-editor serve --port 8766` if the default port is busy. Use the design conversation
+to start with a brief, or **Open** to browse and edit source maps on the same canvas.
+The canvas tools work without AI.
 Run it only on a trusted workstation: the loopback server lets local clients edit this
 checkout.
 
 The editor and CLI renders default to UndeadPeople, matching the Wasm tiles build. Use
-**View** to switch tilesets, collapse side panels, or toggle visible layers.
+**More → View** to switch tilesets, show a ghost floor, or toggle visible layers.
 
 Search maps by source filename, overmap terrain, nested mapgen ID, or update ID. For example:
 
@@ -31,14 +34,14 @@ Search maps by source filename, overmap terrain, nested mapgen ID, or update ID.
 
 The location browser shows resolvable floors and source boundaries. Ambiguous segments are
 reported rather than guessed; place such segments manually by source key and cell offset.
-Use **Updates** to compare a base map with supported operations from a selected
+Use **More → Updates** to compare a base map with supported operations from a selected
 `update_mapgen`; for example, `tacoma_open_bar`. On a multi-tile map, inspect a cell in the
 overmap tile you want to preview. This is an overlay, not a quest simulation or a change to
 either source.
 
 ## Inspect a generated map
 
-Open **Generated map viewer** from the editor header and choose an inspector export JSON.
+Open **More → Repository → Generated map viewer** and choose an inspector export JSON.
 The **Authored map editor** previews source definitions; this viewer shows the exported result
 of a particular engine generation. The viewer reads the file in your browser. It does not upload
 it, change source or save files, call the assistant, or expose any editing tools. Use the return
@@ -138,18 +141,19 @@ on the same extent and floors. Relative crops and floor numbers use Map A coordi
 
 ## Edit and review
 
-- Open **Help** for keyboard and mouse shortcuts.
-- Hold **Option** (**Alt**) and drag the map to pan without switching tools.
-- Pick a layer and a tile, then use Pencil, Rectangle, Outline, Line, Fill, or Erase. The
+- Open **More → Help** for shortcuts. Hold **Space** or **Option** (**Alt**) and drag to pan
+  without switching tools. Press **F** to frame the selection or fit the map.
+- Use the toolbar to change floors without altering the map zoom or carrying over the selection.
+- Open the tile swatch to pick a layer and a tile. Use Brush, Eraser, or a shape under **More**. The
   terrain eraser uses the visible replacement ID; the furniture eraser removes the row's
   furniture mapping. The eyedropper picks from the active layer.
 - Use Select to make a rectangle for copy, paste, or replace. A stroke, paste, replace, or
   fill is one undo step, even when it affects several source definitions.
-- Use Inspect to see source symbols, IDs, warnings, and placements. Fixed coordinate
+- Select a cell to see its tiles. Open the cell inspector for source symbols, warnings, and placements. Fixed coordinate
   placements can be edited separately. Mission-linked or ranged placements, inline
   groups, and symbol-bound placements are preserved but are not flattened into editable
   point objects.
-- Use **File → Validate** before saving and review the Git diff. Save writes only to the source
+- Use **More → Validate** before saving a source map and review the Git diff. Save writes only to the source
   definitions that own the edit. It reuses suitable symbols and adds needed local mappings instead of
   changing shared palettes. A no-op save leaves the file byte-identical.
 - If a source changed externally, save is blocked. Reload to discard local edits and reopen the
@@ -160,21 +164,118 @@ on the same extent and floors. Relative crops and floor numbers use Map A coordi
   maps are 24×24; nested maps can be rectangular. A new overmap mapgen must still be linked to
   an appropriate overmap terrain by the contributor.
 
-## Optional assistant
+## Configure AI on the server
 
 Set `OPENAI_API_KEY` in the server environment before starting the editor, optionally setting
 `MAP_EDITOR_OPENAI_MODEL` (default: `gpt-6-luna`). Do not put credentials in source files.
-The sidebar sends requests only when you submit a message. **Prompts and map context the
-assistant requests are sent to OpenAI.** Attach a rendered image only when useful; do not
-submit sensitive context. Summarize any relevant design guidance in your prompt; the
-assistant does not automatically send repository documentation. Conversation history is
-kept in the browser session.
 
-Choose read-only, selected-region, or whole-map scope. Review the proposed cells on the
-canvas and toggle between original and proposed versions. Refine with another message,
-reject the proposal, or accept it as one undoable edit. Stop cancels the current request.
-Accept does not write to disk; Save is still required. If the provider is unavailable,
-manual editing continues to work.
+## Generate or redevelop a location
+
+Describe what to build or change in the design conversation. For example: “Furnish the military
+technology development center warehouse. Keep its walls and loading access intact.” The
+editor finds the relevant location, floor, edit scope, and references from the brief.
+For a new site it chooses a content ID. Existing architecture is preserved unless the
+brief requests a structural change, which the planner currently reports as a trade-off rather
+than attempting. Selecting an area in an open location uses that exact floor and rectangle.
+An area selected in a source map works when the map resolves to one placement in a supported
+fixed location; if it has multiple placements, open the intended location to select the area.
+With no selection, the editor infers the scope from the brief and can ask for clarification.
+The source stays visible while the designer works.
+Unsupported existing mapgen effects and source placements remain protected.
+
+After [configuring AI on the server](#configure-ai-on-the-server), submitting a brief or a
+revision sends it and relevant game-data summaries to OpenAI. Do not include sensitive information.
+Use the same message box to ask about the current design or request a change. The composer shows
+the current floor or selection when it provides context; revisions on a draft stay within that
+selection. Questions do not edit the draft or require revalidation. A map link opens the corresponding
+read-only checkpoint, highlighting its scope or the cells changed since the preceding map.
+**Mapped spaces** locates the spaces the designer identified on the open map. Clicking one frames
+it and attaches its bounds to the next message. Questions about a checkpoint use its recorded
+floor, not the working draft. Use **Back to current map** to make changes.
+
+The activity strip names the design step and keeps **Stop** available while you look at the map
+or read earlier messages. **Work details** shows the current operation and completed checks.
+An incomplete design keeps the last available map, and review evidence is folded into the
+conversation instead of shown as instructions to the editor user. A rejected revision is not
+applied. Losing contact with the server does not stop the run: the strip marks the status as
+unavailable until the editor reconnects.
+
+For an existing building, the editor keeps the source shell. With no explicit selection, it
+surveys the resolved floor rather than a guessed rectangle; an explicit selection remains the
+edit boundary. **Floor survey** links to measured areas and shows doorway cells, open
+connections, existing furniture, and one-group fits. At **Review room assignments**, the canvas
+shows room boundaries and protected approaches, and the panel explains each assignment.
+If the designer reports two plausible areas for a room, locate both and choose one before fitting.
+To correct a location, select the intended area,
+choose the room, and click **Pin here**. This keeps the room's function, moves its assignment,
+and preserves unrelated rooms and direct edits. Revisions can also assign a previously unused
+room or a bounded part of shared open space. The overlay shows reserved thresholds and
+approaches; it does not label a door public or staff.
+
+Choose **Fit furnishings** when the room plan is right. The fitter prefers native
+[nested mapgen templates](../../docs/en/add-a-building-layout.md#find-and-place-reusable-templates),
+and checks the rotated footprint and required approaches across the authored variants.
+It distinguishes no catalog result, reference-only layouts, and contracted layouts that
+do not fit. Where a compact alternative is available, **Try compact furnishings** must
+be approved for the listed rooms. This never overrides required capacity or approach
+roles, or treats an incomplete search or unverified candidate as a definitive failure. Before assignment, each
+surveyed plate lists activities for which the fitter found a one-station placement. Those
+placements are alternatives, not a promise that multiple stations will fit together. The room-plan checkpoint
+reports a trial fit before approval: locate the authored template's dashed footprint on the
+canvas, see its position and rotation in the panel, or read why a fallback was proposed. The
+editor recomputes the fit against the working map when you approve it. If some rooms cannot be furnished, the editor keeps
+the successful rooms, identifies what did not fit, and blocks saving until those rooms are
+resolved. For a new build, approval retries the same room program without asking the designer
+to invent a new one. The model reviews the furnished draft against the brief before native validation.
+
+For new sites, the planner tries existing fixed sites with authored approaches before
+generating a shell. Reuse copies the shell's declared terrain floors, including a supported
+roof, but not its furniture, loot, or encounters. Regional terrain stays regional and is
+not used as evidence for room fit or required routes. Room outlines retain simple
+right-angled recesses rather than filling their bounding rectangles. Unsupported source
+geometry is reported, not guessed. When generating,
+the planner sizes rooms against reusable nests, lays out public and staff circulation,
+and reserves an aligned stair core between contiguous occupied floors. Freight openings
+are ground-floor only. Existing renovations still do not move walls.
+
+The AI searches the [authored layout catalog](../../docs/en/add-a-building-layout.md#catalog-a-layout)
+by kind and activity instead of searching every nested recipe. Results include recipe sources,
+authored footprints, and whether a placement contract exists. Reference-only layouts can
+inform a design but cannot be placed automatically. The manual browser still exposes raw recipes.
+
+The fit step separately checks [placement contracts](../../docs/en/add-a-building-layout.md#declare-a-reuse-contract)
+against the host. It distinguishes reference-only layouts, incompatible hosts, unverified
+effects, no fit, and search limits. Ports with access roles must reach
+a corresponding [site anchor](../../docs/en/place-a-location-on-the-overmap.md#name-important-places-inside-a-site).
+Generated-map inspection checks fitted ports and aligned stairs using the actual tiles;
+a fit in the editor is not proof of a live route.
+
+A new semantic draft has at most eight model calls, 30,000 reported tokens, and five minutes
+of active execution. Approving a room plan starts a separate fitting allowance; resuming after
+a stop uses the remaining allowance. An explicit follow-up message starts
+a bounded turn; a read-only reply does not replace a paused run's budget. Validation evidence
+is available under the result in the conversation.
+
+Conversations and map checkpoints live in the checkout's ignored `out/location-drafts`
+directory. Close the browser without writing to the game and reopen the conversation through
+**Designs**. Earlier drafts retain their available map, but do not have a reconstructed
+activity history. Edit terrain and furniture directly on the current draft. You can undo staged
+strokes before they are checkpointed. The editor keeps direct edits in the local draft before
+sending a message, validating, changing floors, or inspecting an older checkpoint. Later
+revisions preserve those cells unless you choose **More → Unlock direct edits**. Room plan
+checkpoints are local drafts, not validated game data. An ordinary local furnishing patch is
+applied only after review and native validation; a rejected patch leaves the previous layout
+intact. A manual edit requires revalidation.
+
+Validation uses a temporary data snapshot, [static location checks](../../docs/en/data-query.md#trace-and-validate-locations),
+and the [native inspector](../../docs/en/game-inspect.md#run-the-inspector). Docker and an
+up-to-date Linux inspector are required; the editor never starts a build. New sites must
+generate at representative seeds and rotations and be found by bounded natural-placement
+sampling. Passing these checks does not establish design quality. Inspect the floors before
+choosing **Save to game**. New sites are written as fixed specials with native terrain and
+mapgen definitions; redevelopment requires confirmation before writing back to its original
+source. A changed checkout invalidates the validation. The game does not need the draft or the
+model to load accepted content.
 
 ## CLI and screenshots
 

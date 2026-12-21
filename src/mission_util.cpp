@@ -21,6 +21,7 @@
 #include "overmap/overmap.h"
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
+#include "overmap/site_location.h"
 #include "point.h"
 #include "popup.h"
 #include "rng.h"
@@ -179,11 +180,7 @@ static overmapbuffer& get_omb_for_params(const mission_target_params& params) {
     return get_overmapbuffer(get_avatar().get_dimension());
 }
 
-static auto working_terminal(overmapbuffer& omb, const tripoint_abs_omt& site, point local)
-    -> computer* {
-    const auto rotation = oter_get_rotations(omb.ter(site));
-    const auto offset = local.rotate(rotation, {SEEX * 2, SEEY * 2});
-    const auto pos = project_to<coords::ms>(site) + point_rel_ms(offset);
+static auto working_terminal(overmapbuffer& omb, const tripoint_abs_ms& pos) -> computer* {
     auto& buffer = MAPBUFFER_REGISTRY.get(omb.get_dimension_id());
     const auto lookup = mapbuffer_lookup_options{.mode = mapbuffer_lookup_mode::load_or_generate};
     const auto terrain = buffer.get_ter(pos, lookup);
@@ -192,14 +189,15 @@ static auto working_terminal(overmapbuffer& omb, const tripoint_abs_omt& site, p
              : nullptr;
 }
 
+using terminal_lookup = std::function<computer*(overmapbuffer&, const tripoint_abs_omt&)>;
+
 static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
     const tripoint_abs_omt& origin_pos, const mission_target_params& params,
-    const std::optional<point>& required_terminal = std::nullopt) {
+    const terminal_lookup& required_terminal = {}) {
     auto& omb = get_omb_for_params(params);
     const auto usable = [&](const tripoint_abs_omt& pos) {
         return !required_terminal
-            || working_terminal(
-                omb, pos + params.offset.value_or(tripoint_rel_omt{}), *required_terminal);
+            || required_terminal(omb, pos + params.offset.value_or(tripoint_rel_omt{}));
     };
     if (params.overmap_special && params.overmap_special->is_valid()) {
         const auto& special = params.overmap_special->obj();
@@ -349,7 +347,7 @@ static tripoint_abs_omt get_mission_om_origin(const mission_target_params& param
 }
 
 static auto assign_mission_target_impl(
-    const mission_target_params& params, const std::optional<point>& required_terminal)
+    const mission_target_params& params, const terminal_lookup& required_terminal = {})
     -> std::optional<tripoint_abs_omt> {
     // use the player or NPC's current position, adjust for the z value if any
     tripoint_abs_omt origin_pos = get_mission_om_origin(params);
@@ -378,7 +376,7 @@ static auto assign_mission_target_impl(
 
 std::optional<tripoint_abs_omt> mission_util::assign_mission_target(
     const mission_target_params& params) {
-    return assign_mission_target_impl(params, std::nullopt);
+    return assign_mission_target_impl(params);
 }
 
 tripoint_abs_omt mission_util::get_om_terrain_pos(const mission_target_params& params) {
@@ -499,42 +497,73 @@ void mission_util::set_assign_om_target(
         }
     }
     struct terminal_binding {
-        point local;
         std::string target;
         translation name;
+        terminal_lookup locate;
     };
     std::optional<terminal_binding> terminal;
     if (jo.has_member("bind_mission_terminal")) {
         const auto binding = jo.get_object("bind_mission_terminal");
-        auto& [local, target, name] = terminal.emplace();
+        auto& [target, name, locate] = terminal.emplace();
         target = binding.get_string("target");
-        binding.read("position", local, true);
-        if (local.x < 0 || local.y < 0 || local.x >= SEEX * 2 || local.y >= SEEY * 2) {
-            binding.throw_error("Expected a canonical tile within one overmap tile", "position");
-        }
         binding.read("name", name, true);
+        if (binding.has_member("site_anchor")) {
+            auto id = binding.get_string("site_anchor");
+            if (id.empty() || binding.has_member("position")) {
+                binding.throw_error(
+                    "Specify a nonempty site_anchor instead of position", "site_anchor");
+            }
+            locate = [id = std::move(id)](overmapbuffer& omb, const tripoint_abs_omt& tile)
+                -> computer* {
+                const auto site = overmap_site::find_fixed(omb, tile);
+                const auto* anchor = site ? site->find_anchor(id) : nullptr;
+                if (!anchor) { return nullptr; }
+                const auto square = site->square_at(*anchor);
+                return square ? working_terminal(omb, *square) : nullptr;
+            };
+        } else {
+            point local;
+            binding.read("position", local, true);
+            if (local.x < 0 || local.y < 0 || local.x >= SEEX * 2 || local.y >= SEEY * 2) {
+                binding
+                    .throw_error("Expected a canonical tile within one overmap tile", "position");
+            }
+            locate = [local](overmapbuffer& omb, const tripoint_abs_omt& tile) {
+                const auto rotation = oter_get_rotations(omb.ter(tile));
+                const auto offset = local.rotate(rotation, {SEEX * 2, SEEY * 2});
+                return working_terminal(omb, project_to<coords::ms>(tile) + point_rel_ms(offset));
+            };
+        }
     }
     struct related_location {
         std::string id;
         std::string terrain;
         tripoint_rel_omt offset;
+        std::string site_anchor;
     };
     std::vector<related_location> related;
     for (const JsonObject& entry : jo.get_array("related_locations")) {
         auto id = entry.get_string("register_as");
         if (id.empty()) { entry.throw_error("Named target ID cannot be empty", "register_as"); }
-        tripoint offset;
-        entry.read("offset", offset, true);
-        related.push_back(
-            {std::move(id), entry.get_string("om_terrain"), tripoint_rel_omt(offset)});
+        if (entry.has_member("site_anchor")) {
+            auto anchor = entry.get_string("site_anchor");
+            if (anchor.empty() || entry.has_member("offset") || entry.has_member("om_terrain")) {
+                entry.throw_error("Specify a nonempty site_anchor instead of offset and om_terrain",
+                                  "site_anchor");
+            }
+            related.push_back({std::move(id), {}, {}, std::move(anchor)});
+        } else {
+            tripoint offset;
+            entry.read("offset", offset, true);
+            related.push_back(
+                {std::move(id), entry.get_string("om_terrain"), tripoint_rel_omt(offset), {}});
+        }
     }
     const auto mission_func = [p, related, terminal](mission* miss) {
         mission_target_params mtp = p;
         mtp.mission_pointer = miss;
         const auto anchor =
-            assign_mission_target_impl(mtp, terminal.transform([](const terminal_binding& binding) {
-                return binding.local;
-            }));
+            assign_mission_target_impl(mtp, terminal ? terminal->locate : terminal_lookup{});
         if (related.empty() && !terminal) { return; }
         if (!anchor) {
             miss->fail();
@@ -542,7 +571,23 @@ void mission_util::set_assign_om_target(
         }
         auto& omb = get_omb_for_params(mtp);
         const auto rotation = oter_get_rotation_dir(omb.ter(*anchor));
+        const auto use_anchors = std::ranges::any_of(related, [](const related_location& entry) {
+            return !entry.site_anchor.empty();
+        });
+        const auto site = use_anchors ? overmap_site::find_fixed(omb, *anchor) : std::nullopt;
+        std::vector<std::pair<std::string, tripoint_abs_omt>> locations;
         for (const auto& entry : related) {
+            if (!entry.site_anchor.empty()) {
+                const auto* landmark = site ? site->find_anchor(entry.site_anchor) : nullptr;
+                if (!landmark) {
+                    debugmsg("Mission %s: could not resolve site anchor %s for %s",
+                             miss->get_type().id.str(), entry.site_anchor, entry.id);
+                    miss->fail();
+                    return;
+                }
+                locations.emplace_back(entry.id, site->tile_at(*landmark));
+                continue;
+            }
             const auto position = *anchor + om_direction::rotate(entry.offset, rotation);
             const auto terrain = omb.ter(position);
             if (!is_ot_match(entry.terrain, terrain, ot_match_type::type)
@@ -552,59 +597,98 @@ void mission_util::set_assign_om_target(
                 miss->fail();
                 return;
             }
-            miss->register_location(entry.id, {position, omb.get_dimension_id()});
+            locations.emplace_back(entry.id, position);
         }
         if (terminal) {
             const auto option =
                 computer_option(terminal->name.translated(), COMPACT_MISSION_SIGNAL, 0);
-            auto* console = working_terminal(omb, *anchor, terminal->local);
+            auto* console = terminal->locate(omb, *anchor);
             if (!console || !console->bind_mission_signal(*miss, terminal->target, option)) {
                 add_msg(m_bad,
                         _("No working mission terminal could be linked at the selected site."));
                 miss->fail();
+                return;
             }
+        }
+        for (const auto& [id, position] : locations) {
+            miss->register_location(id, {position, omb.get_dimension_id()});
         }
     };
     funcs.emplace_back(mission_func);
 }
 
-bool mission_util::set_update_mapgen(
-    const JsonObject& jo, std::vector<std::function<void(mission* miss)>>& funcs) {
+static bool set_update_mapgen(
+    const JsonObject& jo, std::vector<std::function<void(mission*)>>& funcs,
+    const std::map<std::string, mission_target_kind>& named_targets, bool allow_required) {
+    const bool required = jo.get_bool("require_success", false);
+    if (required && !allow_required) {
+        jo.throw_error(
+            "Only a stage or objective phase can require map update success", "require_success");
+    }
+    const bool verify = jo.get_bool("cancel_on_collision", required);
+    const auto location = jo.get_string("location", "");
+    if (jo.has_member("location")) {
+        const auto target = named_targets.find(location);
+        if (target == named_targets.end() || target->second != mission_target_kind::location
+            || jo.has_member("om_terrain")) {
+            jo.throw_error("Specify a named mission location instead of om_terrain", "location");
+        }
+    }
     bool defer = false;
-    mapgen_update_func update_map = add_mapgen_update_func(jo, defer);
+    mapgen_update_func update_map = add_mapgen_update_func(jo, defer, verify);
     if (defer) {
         jo.allow_omitted_members();
         return false;
     }
 
-    if (jo.has_member("om_terrain")) {
-        const std::string om_terrain = jo.get_string("om_terrain");
-        const auto mission_func = [update_map, om_terrain](mission* miss) {
-            tripoint_abs_omt update_pos3 = mission_util::
-                reveal_om_ter(om_terrain, 1, false, get_overmapbuffer(miss->get_dimension()));
-            update_map(update_pos3, miss);
-        };
-        funcs.emplace_back(mission_func);
-    } else {
-        const auto mission_func = [update_map](mission* miss) {
-            tripoint_abs_omt update_pos3 = miss->get_target();
-            update_map(update_pos3, miss);
-        };
-        funcs.emplace_back(mission_func);
-    }
+    const auto terrain =
+        jo.has_member("om_terrain") ? std::optional(jo.get_string("om_terrain")) : std::nullopt;
+    funcs.emplace_back(
+        [update_map = std::move(update_map), terrain, location, required](mission* miss) {
+            auto destination = mission_location{miss->get_target(), miss->get_target_dimension()};
+            if (!location.empty()) {
+                const auto* registered = miss->find_location(location);
+                destination.position = overmap::invalid_tripoint;
+                if (registered) { destination = *registered; }
+            } else if (terrain) {
+                destination.dimension = miss->get_dimension();
+                destination.position = mission_util::
+                    reveal_om_ter(*terrain, 1, false, get_overmapbuffer(destination.dimension));
+            }
+            if (destination.position != overmap::invalid_tripoint
+                && update_map(destination.position, destination.dimension, miss)) {
+                return;
+            }
+            if (!location.empty() && destination.position == overmap::invalid_tripoint) {
+                DebugLog(DL::Warn, DC::Main)
+                    << "Mission " << miss->get_type().id.str()
+                    << ": map update location is not registered: " << location;
+            } else {
+                DebugLog(DL::Warn, DC::Main)
+                    << "Mission " << miss->get_type().id.str()
+                    << ": map update could not be applied at " << destination.position.to_string()
+                    << " in dimension " << destination.dimension.str();
+            }
+            if (required) {
+                add_msg(m_bad, _("A required mission map change could not be applied."));
+                miss->request_stage_failure();
+            }
+        });
     return true;
 }
 
-bool mission_util::load_funcs(
-    const JsonObject& jo, std::vector<std::function<void(mission* miss)>>& funcs) {
+static bool load_funcs(
+    const JsonObject& jo, std::vector<std::function<void(mission*)>>& funcs,
+    const std::map<std::string, mission_target_kind>& named_targets,
+    bool allow_required_map_update) {
     if (jo.has_string("reveal_om_ter")) {
         const std::string target_terrain = jo.get_string("reveal_om_ter");
-        set_reveal(target_terrain, funcs);
+        mission_util::set_reveal(target_terrain, funcs);
     } else if (jo.has_member("reveal_om_ter")) {
-        set_reveal_any(jo.get_array("reveal_om_ter"), funcs);
+        mission_util::set_reveal_any(jo.get_array("reveal_om_ter"), funcs);
     } else if (jo.has_member("assign_mission_target")) {
         JsonObject mission_target = jo.get_object("assign_mission_target");
-        set_assign_om_target(mission_target, funcs);
+        mission_util::set_assign_om_target(mission_target, funcs);
     }
 
     if (jo.has_member("register_mission_giver")) {
@@ -617,10 +701,14 @@ bool mission_util::load_funcs(
 
     if (jo.has_object("update_mapgen")) {
         JsonObject update_mapgen = jo.get_object("update_mapgen");
-        if (!set_update_mapgen(update_mapgen, funcs)) { return false; }
+        if (!set_update_mapgen(update_mapgen, funcs, named_targets, allow_required_map_update)) {
+            return false;
+        }
     } else {
         for (JsonObject update_mapgen : jo.get_array("update_mapgen")) {
-            if (!set_update_mapgen(update_mapgen, funcs)) { return false; }
+            if (!set_update_mapgen(update_mapgen, funcs, named_targets, allow_required_map_update)) {
+                return false;
+            }
         }
     }
 
@@ -628,9 +716,10 @@ bool mission_util::load_funcs(
 }
 
 auto mission_type::parse_funcs(
-    const JsonObject& jo, std::function<void(mission*)>& phase_func, bool collect_rewards) -> bool {
+    const JsonObject& jo, std::function<void(mission*)>& phase_func, bool collect_rewards,
+    bool allow_required_map_update) -> bool {
     std::vector<std::function<void(mission * miss)>> funcs;
-    if (!mission_util::load_funcs(jo, funcs)) { return false; }
+    if (!load_funcs(jo, funcs, named_targets, allow_required_map_update)) { return false; }
 
     /* this is a kind of gross hijack of the dialogue responses effect system, but I don't want to
      * write that code in two places so here it goes.
@@ -672,9 +761,13 @@ auto mission_type::parse_funcs(
         }
         for (const talk_effect_fun_t& effect : talk_effects.effects) { effect(d); }
         const bool already_failed = miss->has_failed();
+        const bool already_requested_failure = miss->stage_failure_requested;
         for (auto& mission_function : funcs) {
             mission_function(miss);
-            if (!already_failed && miss->has_failed()) { return; }
+            if ((!already_failed && miss->has_failed())
+                || (!already_requested_failure && miss->stage_failure_requested)) {
+                return;
+            }
         }
         if (lua_effect
             && !cata::

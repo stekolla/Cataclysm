@@ -13,8 +13,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from functools import partial
 
 import artifact_identity
+from data_query import load as load_definitions
+import mapgen_reuse
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -109,6 +112,7 @@ def parse_args(argv):
         prog="game-inspect", description="Generate and inspect maps with the real game engine.",
     )
     parser.add_argument("--no-build", action="store_true", help="reuse the Linux inspector binary")
+    parser.add_argument("--draft-root", type=Path, help=argparse.SUPPRESS)
     commands = parser.add_subparsers(dest="command", required=True)
 
     def command(name, help_text, *, projection=False, seeded=False):
@@ -132,6 +136,9 @@ def parse_args(argv):
 
     inspect = command("inspect", "inspect an existing map export without Docker", projection=True)
     inspect.add_argument("input", type=Path, help="map export or find result with an embedded map")
+    inspect.add_argument("--reuse", help="inspect a nested mapgen reuse contract at a supplied placement")
+    inspect.add_argument("--reuse-at", type=relative_position, help="absolute map-square anchor x,y,z")
+    inspect.add_argument("--reuse-rotation", type=rotation, help="total clockwise rotation in degrees")
 
     compare = command("compare", "compare two existing map exports without Docker")
     compare.add_argument("before", type=Path)
@@ -179,12 +186,21 @@ def parse_args(argv):
         sub.add_argument("--structure", action="store_true", help="attach derived structural metadata")
 
     args = parser.parse_args(argv)
+    if args.draft_root is not None:
+        args.draft_root = (ROOT / args.draft_root).resolve()
+        allowed = (ROOT / "out/location-validation").resolve()
+        if (args.draft_root.parent != allowed or not (args.draft_root / "data/json").is_dir()
+                or not args.no_build or args.command in ("inspect", "compare")):
+            parser.error("--draft-root requires an isolated validation directory and --no-build")
     if args.command == "export" and args.output is None:
         parser.error("export requires --output")
     if args.command == "export" and args.trace_at is not None and args.trace is None:
         parser.error("--trace-at requires --trace")
     if args.command == "find" and (args.include or args.structure) and not args.inspect:
         parser.error("find requires --inspect to report map detail")
+    if args.command == "inspect":
+        if bool(args.reuse) != (args.reuse_at is not None) or (args.reuse_rotation is not None and not args.reuse):
+            parser.error("--reuse and --reuse-at must be supplied together")
     if args.command == "sample":
         if args.trace_groups and args.findings_only:
             parser.error("--trace-groups requires distributions")
@@ -208,7 +224,7 @@ def read_result(path):
     return data
 
 
-def run_worker(mode, location, seed, rotate, limit, *, trace=None, trace_at=None):
+def run_worker(mode, location, seed, rotate, limit, *, trace=None, trace_at=None, draft_root=None):
     scratch = ROOT / "out"
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="game-inspect-", dir=scratch) as directory:
@@ -224,8 +240,9 @@ def run_worker(mode, location, seed, rotate, limit, *, trace=None, trace_at=None
         with log.open("w+b") as logs:
             result = subprocess.run(
                 command,
-                cwd=ROOT, stdout=logs, stderr=subprocess.STDOUT,
+                cwd=draft_root or ROOT, stdout=logs, stderr=subprocess.STDOUT,
                 env={**os.environ, "HOME": str(directory), "TMPDIR": str(directory)},
+                timeout=120 if draft_root else None,
             )
             try:
                 if result.returncode:
@@ -302,6 +319,37 @@ def tile_detail(tiles, category):
     ]
 
 
+def anchor_networks(anchors, labels, vertical_links):
+    def region(point):
+        return point[2], labels[point]
+
+    edges = defaultdict(set)
+    for lower, upper in vertical_links:
+        start, end = region(lower), region(upper)
+        edges[start].add(end)
+        edges[end].add(start)
+    members = defaultdict(list)
+    for anchor in anchors:
+        point = tuple(anchor.get("position", ()))
+        if point in labels:
+            members[region(point)].append(anchor["id"])
+    result, visited = [], set()
+    for origin in sorted(members):
+        if origin in visited:
+            continue
+        pending = [origin]
+        visited.add(origin)
+        for node in pending:
+            for neighbor in sorted(edges[node] - visited):
+                visited.add(neighbor)
+                pending.append(neighbor)
+        result.append({
+            "anchors": sorted(anchor for node in pending for anchor in members[node]),
+            "regions": [{"z": z, "id": index} for z, index in sorted(pending)],
+        })
+    return result
+
+
 def structural_analysis(data, tiles):
     by_floor = defaultdict(dict)
     for point, tile in tiles.items():
@@ -313,8 +361,10 @@ def structural_analysis(data, tiles):
     floors = []
     doors = []
     disconnected = []
+    walkable_labels = {}
     for z, floor in sorted(by_floor.items()):
         immediate, labels = regions(walkable.intersection(floor))
+        walkable_labels.update(labels)
         possible, _ = regions(potential.intersection(floor))
         # Keep the largest component as the reference, not necessarily the one visited first.
         largest = max(immediate, key=lambda item: item["tiles"], default=None)
@@ -362,6 +412,46 @@ def structural_analysis(data, tiles):
             pair["potential"] += 1
             pair["crossings"].append({"tiles": [point, neighbor], "passable": passable})
 
+    site_anchors = []
+    vertical_ends = []
+    vertical_links = []
+    anchors = {tuple(entry["position"]): entry["id"]
+               for entry in data.get("site_anchors", []) if "position" in entry}
+    for anchor in data.get("site_anchors", []):
+        point = tuple(anchor.get("position", ()))
+        tile = tiles.get(point)
+        report = dict(anchor)
+        report["observation_status"] = (
+            ("segment_only" if anchor["captured"] else "not_captured") if not point else
+            "not_captured" if tile is None else "passable" if tile["passable"] else "blocked"
+        )
+        if point:
+            report["observation"] = None if tile is None else {
+                "terrain": tile["terrain"], "furniture": tile["furniture"], "passable": tile["passable"],
+                "door": tile.get("door"), "walkable_region": walkable_labels.get(point),
+                "adjacent_walkable_regions": sorted({
+                    walkable_labels[n] for n in neighbors(point) if n in walkable_labels
+                }),
+            }
+        site_anchors.append(report)
+        if not tile or not tile.get("vertical"):
+            continue
+        for direction, dz, reciprocal in (("up", 1, "down"), ("down", -1, "up")):
+            if direction not in tile["vertical"]:
+                continue
+            x, y, z = point
+            opposite = (x, y, z + dz)
+            destination = tiles.get(opposite)
+            status = ("unavailable" if destination is None else
+                      "aligned" if reciprocal in destination.get("vertical", ()) else "no_aligned_feature")
+            joins_regions = status == "aligned" and point in walkable_labels and opposite in walkable_labels
+            if joins_regions:
+                vertical_links.append((point, opposite))
+            vertical_ends.append({
+                "anchor": anchor["id"], "direction": direction, "destination": opposite, "status": status,
+                "destination_anchor": anchors.get(opposite),
+                "joins_walkable_regions": joins_regions,
+            })
     return {
         "floors": floors,
         "disconnected_walkable_regions": disconnected,
@@ -369,6 +459,9 @@ def structural_analysis(data, tiles):
         "boundary_openings": boundary_openings,
         "segment_edges": list(segment_pairs.values()),
         "vertical": tile_detail(tiles, "vertical"),
+        "site_anchors": site_anchors,
+        "vertical_anchor_ends": vertical_ends,
+        "captured_anchor_networks": anchor_networks(site_anchors, walkable_labels, vertical_links),
         "roads": data.get("roads", []),
     }
 
@@ -376,16 +469,19 @@ def structural_analysis(data, tiles):
 def map_result(data, args):
     if "floors" not in data or "segments" not in data:
         raise InspectorError("input does not contain an inspected map")
-    if args.full and not args.structure:
+    reuse_id = getattr(args, "reuse", None)
+    if args.full and not args.structure and not reuse_id:
         return data
     tiles = tiles_for(data)
-    structure = structural_analysis(data, tiles)
+    reuse = {"reuse_observation": observe_reuse(args, tiles, data.get("site_anchors", []))} if reuse_id else {}
     if args.full:
-        return {**data, "structure": structure}
+        return {**data, **reuse, **({"structure": structural_analysis(data, tiles)} if args.structure else {})}
+    structure = structural_analysis(data, tiles)
     result = {
         "format_version": data["format_version"],
         "generation": data["generation"],
         "bounds": data["bounds"],
+        **reuse,
         **({"artifact_identity": data["artifact_identity"]} if "artifact_identity" in data else {}),
         "summary": {
             "segments": len(data["segments"]),
@@ -421,6 +517,31 @@ def map_result(data, args):
     if args.structure:
         result["structure"] = structure
     return result
+
+
+def observe_reuse(args, tiles, anchors):
+    entries, _, failures = load_definitions([ROOT / "data/json"])
+    if failures:
+        raise InspectorError("Could not load the data for reuse inspection.")
+    index = mapgen_reuse.Index((entry.source, entry.data) for entry in entries)
+    contract = mapgen_reuse.contract_for(index.families.get(args.reuse, ()), args.reuse)
+    if contract is None:
+        raise InspectorError(f"No reuse contract for {args.reuse}.")
+    evidence = mapgen_reuse.report(contract, index)
+    turns = (args.reuse_rotation or 0) // 90
+    if evidence["status"] != "verified":
+        return evidence
+
+    ports, alternatives = mapgen_reuse.check_access(
+        contract, args.reuse_at, turns, evidence["size"],
+        lambda point: mapgen_reuse.captured_tile(tiles, point, index.tiles),
+        role_anchors=mapgen_reuse.captured_role_anchors(anchors),
+    )
+    return {
+        "id": contract.id, "contract_status": evidence["status"], "contract": evidence["contract"],
+        "anchor": args.reuse_at, "rotation": turns * 90, "ports": ports,
+        "clear_alternatives": alternatives,
+    }
 
 
 def find_result(data, args):
@@ -638,6 +759,15 @@ def trace_path(path):
     return path.with_suffix(".trace.json")
 
 
+def game_data_fingerprint(draft_root):
+    if draft_root is None:
+        return artifact_identity.fingerprints(ROOT, ("game_data",))["game_data"]
+    return artifact_identity.digest_mapping({
+        name: artifact_identity.file_hash(draft_root / name)
+        for name in artifact_identity.tree(draft_root, "data")
+    })
+
+
 def check_build_overlap():
     commands = subprocess.run(
         ["docker", "ps", "--no-trunc", "--format", "{{.Command}}"],
@@ -702,11 +832,11 @@ def main(argv=None):
             if identity["status"] != "CURRENT":
                 print(f"game-inspect: warning: native inspector is {identity['status']}: {identity['reason']}",
                       file=sys.stderr)
-            data_before = artifact_identity.fingerprints(ROOT, ("game_data",))["game_data"]
-            result = execute(args)
-            data_after = artifact_identity.fingerprints(ROOT, ("game_data",))["game_data"]
+            data_before = game_data_fingerprint(args.draft_root)
+            result = execute(args, partial(run_worker, draft_root=args.draft_root))
+            data_after = game_data_fingerprint(args.draft_root)
             data_identity = {
-                "source": "checkout",
+                "source": "draft" if args.draft_root else "checkout",
                 "status": "CURRENT" if data_before == data_after else "UNKNOWN",
                 "input_fingerprint": data_before if data_before == data_after else None,
             }
@@ -730,7 +860,7 @@ def main(argv=None):
                     emit(result, output)
         else:
             return docker_inspect(argv, args)
-    except (InspectorError, OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError) as exc:
+    except (InspectorError, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
         print(f"game-inspect: {exc}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

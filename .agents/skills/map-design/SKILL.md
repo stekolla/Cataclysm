@@ -8,8 +8,8 @@ description: >-
 # Map design
 
 Use the [building layout guide](../../../docs/en/add-a-building-layout.md) for composition
-and check its [reusable template directory](../../../docs/en/add-a-building-layout.md#reusable-template-directory)
-for shipped building services, industrial workspaces, and infrastructure. Follow the
+and its [template workflow](../../../docs/en/add-a-building-layout.md#find-and-place-reusable-templates)
+to find and place shipped nests. Follow the
 [game-data skill](../game-data/SKILL.md) for JSON inspection, editing, and validation.
 
 ## Authoring workflow

@@ -481,8 +481,8 @@ public:
     void finalize_parameters();
     void check(const std::string& oter_name) const;
     auto update_map(
-        const tripoint_abs_omt& omt_pos, const tripoint_rel_ms& offset, mission* miss,
-        bool verify = false) const -> bool;
+        const tripoint_abs_omt& omt_pos, const dimension_id& dimension,
+        const tripoint_rel_ms& offset, mission* miss, bool verify) const -> bool;
     auto update_map(
         const mapgendata& md, const point_rel_ms& offset = point_rel_ms::zero(),
         bool verify = false) const -> bool;

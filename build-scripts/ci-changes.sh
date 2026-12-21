@@ -8,6 +8,7 @@ base=${BASE:-}
 wasm=false
 linux=false
 lua=false
+reuse=false
 mode=changed
 
 # A shallow push checkout only needs the other endpoint of the tree diff.
@@ -30,6 +31,11 @@ else
         case "$path" in
             data/*.lua|tests/*.lua|.emmyrc.json|build-scripts/lua-api.lua|build-scripts/lint-lua.sh)
                 lua=true
+                ;;
+        esac
+        case "$path" in
+            data/json/*.json|scripts/cata_json.py|scripts/data_query.py|scripts/mapgen_reuse.py)
+                reuse=true
                 ;;
         esac
         case "$path" in
@@ -62,10 +68,11 @@ if [[ "$mode" == all ]]; then
     wasm=true
     linux=true
     lua=true
+    reuse=true
     base=--all
 fi
 
 {
-    printf 'base=%s\nwasm=%s\nlinux=%s\nlua=%s\n' "$base" "$wasm" "$linux" "$lua"
+    printf 'base=%s\nwasm=%s\nlinux=%s\nlua=%s\nreuse=%s\n' "$base" "$wasm" "$linux" "$lua" "$reuse"
     bash build-scripts/fmt.sh --ci-plan "$base"
 } | tee -a "$GITHUB_OUTPUT"

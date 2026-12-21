@@ -282,7 +282,7 @@ void mission_type::load(const JsonObject& jo, const std::string& src) {
     const auto parse_phase =
         [&](const JsonObject& owner, const std::string& phase,
             std::function<void(mission*)>& phase_func, bool collect_rewards = false,
-            bool allow_required_lua = false) {
+            bool allow_required_lua = false, bool allow_required_map_update = false) {
             if (owner.has_string(phase)) {
                 if (collect_rewards) { likely_rewards.clear(); }
                 assign_function(owner, phase, phase_func, mission_function_map);
@@ -293,7 +293,8 @@ void mission_type::load(const JsonObject& jo, const std::string& src) {
                         "Only stage and objective completion can require Lua success",
                         "require_lua_success");
                 }
-                if (!parse_funcs(effect, phase_func, collect_rewards)) {
+                if (!parse_funcs(effect, phase_func, collect_rewards,
+                                 allow_required_map_update || allow_required_lua)) {
                     deferred.emplace_back(jo.get_source_location(), src);
                     jo.allow_omitted_members();
                     owner.allow_omitted_members();
@@ -525,7 +526,7 @@ void mission_type::load(const JsonObject& jo, const std::string& src) {
             } else {
                 failure_targets.emplace_back();
             }
-            if (!parse_phase(stage, "start", definition.start)
+            if (!parse_phase(stage, "start", definition.start, false, false, true)
                 || !parse_phase(stage, "end", definition.end, false, true)) {
                 return;
             }

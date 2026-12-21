@@ -178,6 +178,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "recroom_12x12",
+    "reuse": { "kind": "room", "activities": [ "recreation" ] },
     "object": {
       "mapgensize": [ 12, 12 ],
       "rotation": [ 0, 3 ],
@@ -225,6 +226,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "tvroom_12x12",
+    "reuse": { "kind": "room", "activities": [ "recreation", "media_room" ] },
     "object": {
       "mapgensize": [ 12, 12 ],
       "rotation": [ 0, 3 ],
@@ -271,6 +273,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "workoutroom_12x12",
+    "reuse": { "kind": "room", "activities": [ "exercise" ] },
     "object": {
       "mapgensize": [ 12, 12 ],
       "rotation": [ 0, 3 ],
@@ -310,6 +313,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "room_6x6_woodworker",
+    "reuse": { "kind": "room", "activities": [ "woodworking" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rotation": [ 0, 3 ],
@@ -732,6 +736,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "room_9x9_recroom_N",
+    "reuse": { "kind": "room", "activities": [ "recreation" ] },
     "//": "an entertainment area for various recreations",
     "object": {
       "mapgensize": [ 9, 9 ],
@@ -805,6 +810,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "room_9x9_recroom_S",
+    "reuse": { "kind": "room", "activities": [ "recreation" ] },
     "//": "an entertainment area for various recreations",
     "object": {
       "mapgensize": [ 9, 9 ],
@@ -878,6 +884,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "room_9x9_recroom_E",
+    "reuse": { "kind": "room", "activities": [ "recreation" ] },
     "//": "an entertainment area for various recreations",
     "object": {
       "mapgensize": [ 9, 9 ],
@@ -951,6 +958,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "room_9x9_recroom_W",
+    "reuse": { "kind": "room", "activities": [ "recreation" ] },
     "//": "an entertainment area for various recreations",
     "object": {
       "mapgensize": [ 9, 9 ],
@@ -1025,6 +1033,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "room_9x9_cellar_E",
+    "reuse": { "kind": "room", "activities": [ "cellar" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rotation": [ 0, 3 ],
@@ -1072,6 +1081,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "room_9x9_cellar_W",
+    "reuse": { "kind": "room", "activities": [ "cellar" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rotation": [ 0, 3 ],
@@ -1119,6 +1129,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "room_9x9_cellar_S",
+    "reuse": { "kind": "room", "activities": [ "cellar" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rotation": [ 0, 3 ],
@@ -1167,6 +1178,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "room_9x9_cellar_N",
+    "reuse": { "kind": "room", "activities": [ "cellar" ] },
     "object": {
       "mapgensize": [ 9, 9 ],
       "rotation": [ 0, 3 ],
@@ -1214,6 +1226,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "room_6x6_office_N",
+    "reuse": { "kind": "room", "activities": [ "office" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rotation": [ 0, 3 ],
@@ -1233,6 +1246,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "room_6x6_office_S",
+    "reuse": { "kind": "room", "activities": [ "office" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rotation": [ 0, 3 ],
@@ -1252,6 +1266,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "room_6x6_office_E",
+    "reuse": { "kind": "room", "activities": [ "office" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rotation": [ 0, 3 ],
@@ -1271,6 +1286,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "room_6x6_office_W",
+    "reuse": { "kind": "room", "activities": [ "office" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rotation": [ 0, 3 ],
@@ -1805,6 +1821,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "room_7x7_wine_cellar_N",
+    "reuse": { "kind": "room", "activities": [ "cellar", "wine_storage" ] },
     "object": {
       "mapgensize": [ 7, 7 ],
       "rotation": [ 0, 3 ],
@@ -1846,6 +1863,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "room_7x7_wine_cellar_S",
+    "reuse": { "kind": "room", "activities": [ "cellar", "wine_storage" ] },
     "object": {
       "mapgensize": [ 7, 7 ],
       "rotation": [ 0, 3 ],
@@ -1887,6 +1905,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "room_7x7_wine_cellar_E",
+    "reuse": { "kind": "room", "activities": [ "cellar", "wine_storage" ] },
     "object": {
       "mapgensize": [ 7, 7 ],
       "rotation": [ 0, 3 ],
@@ -1928,6 +1947,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "room_7x7_wine_cellar_W",
+    "reuse": { "kind": "room", "activities": [ "cellar", "wine_storage" ] },
     "object": {
       "mapgensize": [ 7, 7 ],
       "rotation": [ 0, 3 ],
@@ -1969,6 +1989,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "room_7x7_recroom_N",
+    "reuse": { "kind": "room", "activities": [ "recreation" ] },
     "//": "an entertainment area for various recreations",
     "object": {
       "mapgensize": [ 7, 7 ],
@@ -2121,6 +2142,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "room_7x7_recroom_S",
+    "reuse": { "kind": "room", "activities": [ "recreation" ] },
     "//": "an entertainment area for various recreations",
     "object": {
       "mapgensize": [ 7, 7 ],
@@ -2193,6 +2215,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "room_7x7_recroom_E",
+    "reuse": { "kind": "room", "activities": [ "recreation" ] },
     "//": "an entertainment area for various recreations",
     "object": {
       "mapgensize": [ 7, 7 ],
@@ -2267,6 +2290,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "room_7x7_recroom_W",
+    "reuse": { "kind": "room", "activities": [ "recreation" ] },
     "//": "an entertainment area for various recreations",
     "object": {
       "mapgensize": [ 7, 7 ],
@@ -2874,6 +2898,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "6x6_electronics_open",
+    "reuse": { "kind": "room", "activities": [ "electronics_workshop" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -2933,6 +2958,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "6x6_sewing_open",
+    "reuse": { "kind": "room", "activities": [ "sewing" ] },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -3495,6 +3521,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "room_10x10_woodworker_N",
+    "reuse": { "kind": "room", "activities": [ "woodworking" ] },
     "object": {
       "mapgensize": [ 10, 10 ],
       "rows": [
@@ -3535,6 +3562,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "room_10x10_woodworker_S",
+    "reuse": { "kind": "room", "activities": [ "woodworking" ] },
     "object": {
       "mapgensize": [ 10, 10 ],
       "rows": [
@@ -3575,6 +3603,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "room_10x10_woodworker_E",
+    "reuse": { "kind": "room", "activities": [ "woodworking" ] },
     "object": {
       "mapgensize": [ 10, 10 ],
       "rows": [
@@ -3615,6 +3644,7 @@
     "method": "json",
     "//": "a nested map for basements",
     "nested_mapgen_id": "room_10x10_woodworker_W",
+    "reuse": { "kind": "room", "activities": [ "woodworking" ] },
     "object": {
       "mapgensize": [ 10, 10 ],
       "rows": [
@@ -4026,6 +4056,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "11x11_gym_open",
+    "reuse": { "kind": "room", "activities": [ "exercise" ] },
     "object": {
       "mapgensize": [ 11, 11 ],
       "rows": [
@@ -4060,6 +4091,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "11x11_gym_open_1",
+    "reuse": { "kind": "room", "activities": [ "exercise" ] },
     "object": {
       "mapgensize": [ 11, 11 ],
       "rows": [
@@ -4085,6 +4117,7 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "11x11_recroom_open",
+    "reuse": { "kind": "room", "activities": [ "recreation" ] },
     "object": {
       "mapgensize": [ 11, 11 ],
       "rows": [

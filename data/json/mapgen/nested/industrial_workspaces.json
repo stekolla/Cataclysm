@@ -3,6 +3,13 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_machine_shop_6x6",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "repair" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 3, 5 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -29,6 +36,13 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_machine_shop_8x8",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "repair", "machining" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 4, 7 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rows": [
@@ -61,6 +75,13 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_machine_shop_10x10",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "repair", "machining" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 5, 9 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 10, 10 ],
       "rows": [
@@ -96,6 +117,13 @@
     "method": "json",
     "nested_mapgen_id": "workspace_welding_5x5",
     "weight": 3,
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "welding" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 2, 4 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 5, 5 ],
       "rows": [
@@ -131,6 +159,13 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_welding_8x8",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "welding" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 4, 7 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rows": [
@@ -160,6 +195,13 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_mechanical_assembly_6x6",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "mechanical_assembly" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 3, 5 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -179,6 +221,13 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_mechanical_assembly_8x10",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "mechanical_assembly" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 4, 9 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 8, 10 ],
       "rows": [
@@ -205,6 +254,13 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_automated_production_8x10",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "automated_production" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 4, 9 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 8, 10 ],
       "rows": [
@@ -236,6 +292,13 @@
     "method": "json",
     "nested_mapgen_id": "workspace_automated_production_12x12",
     "weight": 3,
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "automated_production" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 6, 11 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 12, 12 ],
       "rows": [
@@ -310,6 +373,13 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_electronics_repair_4x4",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "diagnostics" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 2, 3 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 4, 4 ],
       "rows": [
@@ -326,6 +396,13 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_electronics_repair_5x6",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "diagnostics", "electronics_repair" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 2, 5 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 5, 6 ],
       "rows": [
@@ -353,6 +430,13 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_precision_fabrication_6x6",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "precision_fabrication" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 3, 5 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -380,6 +464,13 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_precision_fabrication_8x8",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "precision_fabrication" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 4, 7 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 8, 8 ],
       "rows": [
@@ -411,6 +502,13 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_equipment_testing_6x6",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "testing" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 3, 5 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 6, 6 ],
       "rows": [
@@ -436,6 +534,13 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_equipment_testing_8x10",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "testing" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 4, 9 ] ] } ],
+      "access": [ [ "entry" ] ]
+    },
     "object": {
       "mapgensize": [ 8, 10 ],
       "rows": [
@@ -466,6 +571,22 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_vehicle_servicing_8x10",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "vehicle_service" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        {
+          "id": "apron",
+          "direction": "south",
+          "mode": "vehicle",
+          "clearance": 3,
+          "cells": [ [ 2, 9 ], [ 3, 9 ], [ 4, 9 ], [ 5, 9 ] ]
+        }
+      ],
+      "access": [ [ "apron" ] ],
+      "capacity": { "service_bays": 1 }
+    },
     "object": {
       "mapgensize": [ 8, 10 ],
       "rows": [
@@ -496,6 +617,22 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "workspace_vehicle_servicing_10x12",
+    "reuse": {
+      "kind": "equipment",
+      "activities": [ "vehicle_service" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        {
+          "id": "apron",
+          "direction": "south",
+          "mode": "vehicle",
+          "clearance": 3,
+          "cells": [ [ 3, 11 ], [ 4, 11 ], [ 5, 11 ], [ 6, 11 ] ]
+        }
+      ],
+      "access": [ [ "apron" ] ],
+      "capacity": { "service_bays": 1 }
+    },
     "object": {
       "mapgensize": [ 10, 12 ],
       "rows": [

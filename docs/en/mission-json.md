@@ -108,27 +108,44 @@ of the same definition.
 | `fixture`  | `mission_target` on an exact `place_furniture` entry in a mission mapgen update. Use action `inspect`, or use the fixture as a `deposit`.                                                   |
 | `item`     | `mission_target` on a single inactive `place_item` entry. Use its activation method ID as the action.                                                                                       |
 
-An `assign_mission_target` effect can also register `related_locations`, each with
-`register_as`, `om_terrain`, and an `[x, y, z]` `offset` in the selected terrain's
-north-facing orientation. The offset rotates with that terrain. The computed tile
-must match the requested terrain type and orientation; the mission does not search
-for a second site.
+An `assign_mission_target` effect can also register `related_locations`. For a fixed
+site, use `register_as` and `site_anchor` to register the overmap tile of a
+[named position](place-a-location-on-the-overmap.md#name-important-places-inside-a-site).
+Existing entries can instead use `register_as`, `om_terrain`, and a north-facing
+`[x, y, z]` `offset` relative to the selected terrain. The computed tile must match
+the requested terrain type and orientation. Related locations do not search for a
+second site.
 
 Bind an existing console as part of `assign_mission_target`, without rebuilding the computer:
 
 ```json
 "bind_mission_terminal": {
   "target": "terminal",
-  "position": [14, 5],
+  "site_anchor": "operations_terminal",
   "name": "Install authorization"
 }
 ```
 
-`position` is the north-facing local map-square coordinate in the selected overmap tile.
-Target selection skips sites without a working console at that position. The binding uses the
+`site_anchor` must identify a map square, not only an overmap tile. For a console
+without a site anchor, use `position`, a north-facing local map-square coordinate
+in the selected overmap tile. Target selection skips sites without a working console at
+the resolved position. The binding uses the
 tile's rotation and dimension and preserves the console's security, options, and failures.
 The added `mission_signal` option is shown only while its named objective is active. The
 mission fails if no usable site is found; it never builds a replacement console.
+
+Use `location` inside `update_mapgen` to update a registered mission location in its
+own dimension. It is an alternative to `om_terrain`, not a fallback search. Without either
+field, the update uses the current mission destination. These options work for both inline
+updates and named `mapgen_update_id` definitions.
+
+At a stage start, stage completion, or objective completion, set `require_success: true`
+when the next objectives depend on the update. A missing location or rejected update
+stops the remaining phase operations and takes the stage failure path. The vehicle
+collision check defaults to on for required updates; use `cancel_on_collision` to set it
+explicitly. This is a preflight for supported placement operations, not a transaction:
+earlier phase effects are not undone, and arbitrary nested mapgen and side effects are
+not guaranteed to be collision-free or safe to repeat.
 
 Mission phase `effect` entries normally use the quest giver as the dialogue NPC.
 Set `effect_npc` to a previously registered named NPC target to run those effects

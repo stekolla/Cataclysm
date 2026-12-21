@@ -196,6 +196,17 @@ def test_http_path_boundaries_and_ai_credentials(checkout, monkeypatch):
             assert wrong_origin.status_code == 403
             assert (await client.get("/api/maps", headers={"Host": "elsewhere.invalid"})).status_code == 400
             assert (await client.post("/api/new", json=data)).status_code == 200
+            monkeypatch.delenv("OPENAI_API_KEY")
+            assert (await client.get("/api/status")).json()["ai"] is False
+            design = await client.post("/api/generation", json={"brief": "Build a depot.", "provider_consent": True})
+            assert design.status_code == 503
+            assert design.json() == {"detail": "AI design is unavailable."}
+            assistant = await client.post("/api/assistant", json={
+                "key": "room", "revision": "fixture", "changes": [], "scope": "read",
+                "messages": [{"role": "user", "content": "Describe the room."}],
+            })
+            assert assistant.status_code == 503
+            assert assistant.json() == {"detail": "The AI assistant is unavailable."}
 
     asyncio.run(requests())
     assert (root / "outside.json").read_bytes() == b"[]\n"

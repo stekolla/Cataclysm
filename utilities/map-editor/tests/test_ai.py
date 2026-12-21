@@ -6,8 +6,10 @@ from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from server.ai import assistant
+from server.ai import assistant, designer
 from server.ai.tools import MapTools, ToolError
+from server.design import Concept
+from server.generation import Budget, Limits
 
 
 class Repo:
@@ -77,7 +79,8 @@ def completed(*calls, input_tokens=3, output_tokens=5):
     return SimpleNamespace(
         type="response.completed",
         response=SimpleNamespace(
-            output=calls, usage=SimpleNamespace(input_tokens=input_tokens, output_tokens=output_tokens),
+            status="completed", output=calls,
+            usage=SimpleNamespace(input_tokens=input_tokens, output_tokens=output_tokens),
         ),
     )
 
@@ -172,6 +175,40 @@ class MapToolTests(unittest.TestCase):
         self.assertEqual(tools.proposal(), [{"x": 0, "y": 0, "furniture": None}])
 
 
+class DesignerTests(unittest.IsolatedAsyncioTestCase):
+    async def test_lookup_results_carry_forward_without_reasoning_history(self):
+        opaque = "opaque-reasoning" * 1000
+        reasoning = SimpleNamespace(type="reasoning", model_dump=lambda **_: {"encrypted_content": opaque})
+        concept = {
+            "title": "Depot", "history": "Stored parts.", "experience": "Explore stockrooms.",
+            "requirements": ["A stockroom."],
+        }
+        client = Client(
+            Stream([completed(reasoning, Call("inspect_asset", {"kind": "furniture", "id": "f_desk"}))]),
+            Stream([completed(Call("submit_design", concept))]),
+        )
+        context = {"brief": "Build a depot.", "references": []}
+        activities = []
+        budget = Budget(Limits(tokens=8000), lambda _: None,
+                        progress=lambda action, *, done: activities.append((action, done)))
+        with patch.object(designer, "MAX_STAGE_LOOKUPS", 1):
+            result = await designer.decide(client, Repo(), "concept", Concept, context, None, budget)
+
+        self.assertEqual(result.model_dump(), concept)
+        self.assertEqual(budget.calls, 2)
+        self.assertEqual(sum(bool(done) for _, done in activities), 1)
+        self.assertEqual(activities[-1], ("Waiting for the designer", None))
+        self.assertEqual(client.requests[1]["tool_choice"], {"type": "function", "name": "submit_design"})
+        next_input = client.requests[1]["input"]
+        self.assertNotIn(opaque, json.dumps(next_input))
+        self.assertEqual(json.loads(next_input[0]["content"]), {
+            **context, "remaining_lookups": 0, "tool_results": [{
+                "tool": "inspect_asset", "arguments": {"kind": "furniture", "id": "f_desk"},
+                "result": {"id": "f_desk"},
+            }],
+        })
+
+
 class AssistantTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.repo = Repo()
@@ -261,10 +298,12 @@ class AssistantTests(unittest.IsolatedAsyncioTestCase):
         response = httpx.Response(401, request=request)
         client = Client(AuthenticationError("test-secret private request body", response=response, body=None))
         self.sdk.return_value = client
-        events = await self.collect()
+        with self.assertLogs(assistant.__name__, level="WARNING") as logs:
+            events = await self.collect()
         self.assertEqual(events, [{
-            "type": "error", "message": "OpenAI authentication failed. Check the server's API credentials.",
+            "type": "error", "message": "AI is unavailable.",
         }])
+        self.assertNotIn("test-secret private request body", "\n".join(logs.output))
         self.assertTrue(client.closed)
 
     async def test_closing_after_text_closes_stream(self):

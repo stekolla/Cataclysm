@@ -11,6 +11,16 @@
       { "point": [ 0, 1, 1 ], "overmap": "automated_logistics_depot_SW_roof_north" },
       { "point": [ 1, 1, 1 ], "overmap": "automated_logistics_depot_SE_roof_north" }
     ],
+    "site_anchors": [
+      { "id": "receiving", "omt": [ 0, 0, 0 ] },
+      { "id": "distribution", "omt": [ 1, 0, 0 ] },
+      { "id": "workshop", "omt": [ 0, 1, 0 ] },
+      { "id": "workshop_yard_door", "omt": [ 0, 1, 0 ], "square": [ 14, 13 ] },
+      { "id": "south_entrance", "omt": [ 1, 1, 0 ], "square": [ 12, 20 ] },
+      { "id": "operations_terminal", "omt": [ 1, 1, 0 ], "square": [ 14, 5 ] },
+      { "id": "roof_ladder_base", "omt": [ 1, 1, 0 ], "square": [ 0, 2 ] },
+      { "id": "roof_ladder_landing", "omt": [ 1, 1, 1 ], "square": [ 0, 2 ] }
+    ],
     "connections": [ { "point": [ 0, 2, 0 ], "connection": "local_road", "from": [ 0, 1, 0 ] } ],
     "locations": [ "land" ],
     "city_distance": [ 6, 15 ],

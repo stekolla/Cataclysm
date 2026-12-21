@@ -12,6 +12,7 @@ from pathlib import Path
 
 from cata_json import json_paths, read_entries
 from data_query_location import LocationIndex
+from mapgen_reuse import KINDS, ContractError, Index as ReuseIndex, describe_layout, report as reuse_report
 
 ROOT = Path(__file__).resolve().parents[1]
 MISSING = object()
@@ -551,6 +552,32 @@ def location_query(args, entries):
     return int(args.location_command == "validate" and failed)
 
 
+def nested_query(args, entries):
+    try:
+        index = ReuseIndex((f"{source_file(entry.source_path)}#{entry.source_index}", entry.data) for entry in entries)
+        layouts = [
+            layout for layout in index.catalog
+            if (args.id is None or layout.id == args.id)
+            and (args.activity is None or args.activity in layout.activities)
+            and (args.kind is None or layout.kind == args.kind)
+        ]
+    except ContractError as error:
+        diagnostic(str(error))
+        return 1
+    if args.id is not None and not layouts:
+        diagnostic(f"No matching cataloged layout for {args.id}")
+        return 1
+    rows = []
+    for layout in layouts:
+        row = describe_layout(layout)
+        if layout.placement is not None:
+            row.update(reuse_report(layout.placement, index))
+        rows.append(row)
+    columns = ("id", "kind", "status", "authored_footprints", "reason", "sources")
+    emit(args, rows, columns, table_rows=[{key: row.get(key) for key in columns} for row in rows])
+    return int(args.check and any(row["status"] not in {"verified", "reference_only"} for row in rows))
+
+
 def parser():
     root = argparse.ArgumentParser(
         description=__doc__,
@@ -632,6 +659,14 @@ def parser():
         output = command.add_mutually_exclusive_group()
         output.add_argument("--format", choices=("table", "json", "jsonl"), default="table")
         output.add_argument("--json", action="store_const", const="json", dest="format")
+    nested = commands.add_parser("nested", help="inspect and validate nested mapgen reuse contracts")
+    nested.set_defaults(handler=nested_query)
+    nested.add_argument("--id")
+    nested.add_argument("--kind", choices=sorted(KINDS))
+    nested.add_argument("--activity")
+    nested.add_argument("--path", action="append", type=Path)
+    nested.add_argument("--format", choices=("table", "json", "jsonl"), default="table")
+    nested.add_argument("--check", action="store_true", help="fail for invalid catalog entries or placement contracts")
     return root
 
 
@@ -655,7 +690,7 @@ def main(argv=None):
             ]
         elif args.command == "inheritance":
             entries = [entry for entry in entries if entry.type == args.type]
-        elif args.command != "location":
+        elif args.command not in {"location", "nested"}:
             entries = selected(entries, args)
         return args.handler(args, entries) or 0
     return 0
