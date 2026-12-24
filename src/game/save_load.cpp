@@ -105,22 +105,6 @@ auto game::load_master() -> void {
         ->read_from_file(SAVE_MASTER, std::bind(&game::unserialize_master, this, _1), true);
 }
 
-auto game::load_dimension_data() -> bool {
-    using namespace std::placeholders;
-
-    // Use dimension-specific filename
-    std::string filename = "dimension_data";
-    const std::string dim_prefix = get_dimension_prefix();
-    if (!dim_prefix.empty()) { filename += "_" + dim_prefix; }
-    filename += ".gsav";
-
-    // DO NOT reset region type here - it may have been pre-set by travel_to_dimension
-    // Load dimension-specific data from dimension-specific file
-    // If file exists, unserialize_dimension_data will set the correct region_type
-    return get_active_world()
-        ->read_from_file(filename, std::bind(&game::unserialize_dimension_data, this, _1), true);
-}
-
 auto game::reload_after_death() -> bool {
     if (uquit != QUIT_RELOAD) { return false; }
 
@@ -224,12 +208,6 @@ auto game::load(const save_t& name) -> bool {
         || !unserialized) {
         return false;
     }
-
-    // Restore per-dimension data (region type, etc.) for the dimension the player
-    // was in when they saved.  travel_to_dimension() normally does this on first
-    // visit; replicate it here because travel_to_dimension() is never invoked during
-    // a plain game::load().
-    load_dimension_data();
 
     // Reconstruct the dimension_info entry for the current dimension so that
     // get_current_dimension_info() returns a valid pointer.
@@ -362,16 +340,13 @@ auto game::save_factions_missions_npcs() -> bool {
         SAVE_MASTER, [&](std::ostream& fout) { serialize_master(fout); }, _("factions data"));
 }
 
-// Saves per-dimension data like Weather and overmapbuffer state
 auto game::save_dimension_data() -> bool {
-    // Use dimension-specific filename
-    std::string filename = "dimension_data";
-    const std::string dim_prefix = get_dimension_prefix();
-    if (!dim_prefix.empty()) { filename += "_" + dim_prefix; }
-    filename += ".gsav";
-
-    return get_active_world()->write_to_file(
-        filename, [&](std::ostream& fout) { serialize_dimension_data(fout); }, _("dimension data"));
+    const auto prefix = get_dimension_prefix();
+    const auto filename =
+        prefix.empty() ? "dimension_data.gsav" : "dimension_data_" + prefix + ".gsav";
+    // Record that this dimension exists even before any map chunks are saved.
+    return get_active_world()
+        ->write_to_file(filename, [](std::ostream& out) { out << "{}\n"; }, _("dimension data"));
 }
 
 auto game::save_artifacts() -> bool { return ::save_artifacts(get_active_world(), SAVE_ARTIFACTS); }

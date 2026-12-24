@@ -12,7 +12,7 @@ SYMBOL_DECOR = {"items", "item", "toilets"}
 COORDINATE_DECOR = {"place_items", "place_item", "place_loot", "place_monster", "place_monsters"}
 TERRAIN_NEUTRAL_WARNINGS = {
     "Representative or unsupported furniture mapping", "Symbol carries placements or unsupported behavior",
-    "Representative regional terrain", "Representative regional furniture",
+    "Representative weighted terrain placeholder", "Representative weighted furniture placeholder",
 }
 
 

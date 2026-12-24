@@ -273,8 +273,8 @@ def definitions(entries):
             for name in (*(ids if isinstance(ids, list) else [ids]), *(aliases if isinstance(aliases, list) else [aliases])):
                 if isinstance(name, str):
                     tiles[name] = entry
-        elif kind == "region_settings":
-            mappings = entry.get("region_terrain_and_furniture", {})
+        elif kind == "region_settings" and entry.get("id") == "default":
+            mappings = entry.get("terrain_and_furniture", {})
             if isinstance(mappings, dict):
                 for layer in ("terrain", "furniture"):
                     if isinstance(mappings.get(layer), dict):
@@ -502,7 +502,7 @@ class Index:
         for turns in contract.rotations:
             size, variants = resolve(self.families, self.palettes, contract.id, turns)
             if any(name in self.regional for cells, _ in variants for pair in cells.values() for name in pair):
-                raise Unverified(f"{contract.id} writes region-dependent terrain or furniture.")
+                raise Unverified(f"{contract.id} writes weighted terrain or furniture placeholders.")
             verify(contract, size, variants, self.tiles, turns)
             by_rotation[turns] = variants
         return size, by_rotation

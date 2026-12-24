@@ -2882,10 +2882,10 @@ void reset() {
 void debug_spawn_test() {
     uilist mx_menu;
     std::vector<std::string> mx_names;
-    for (std::pair<const std::string, map_extras>& region_extra :
-         region_settings_map["default"].region_extras) {
-        mx_menu.addentry(-1, true, -1, region_extra.first);
-        mx_names.push_back(region_extra.first);
+    const auto& extras = get_mapgen_settings().extras;
+    for (const auto& [name, extra] : extras) {
+        mx_menu.addentry(-1, true, -1, name);
+        mx_names.push_back(name);
     }
 
     mx_menu.text = _("Test which map extra list?");
@@ -2896,9 +2896,9 @@ void debug_spawn_test() {
 
         std::map<std::string, int> results;
         for (size_t a = 0; a < 32400; a++) {
-            map_extras ex = region_settings_map["default"].region_extras[mx_names[index]];
+            const auto& ex = extras.at(mx_names[index]);
             if (ex.chance > 0 && one_in(ex.chance)) {
-                std::string* extra = ex.values.pick();
+                const std::string* extra = ex.values.pick();
                 if (extra == nullptr) {
                     results[_("none")]++;
                 } else {

@@ -37,7 +37,6 @@ struct mapgen_arguments;
 struct mongroup;
 struct om_vehicle;
 struct radio_tower;
-struct regional_settings;
 
 namespace om_direction {
 enum class type;
@@ -248,8 +247,6 @@ public:
     void set_seen(const tripoint_abs_omt& p, bool seen = true);
     auto has_vehicle(const tripoint_abs_omt& p) -> bool;
     auto get_vehicle(const tripoint_abs_omt& p) -> std::vector<om_vehicle>;
-    auto get_settings(const tripoint_abs_omt& p) -> const regional_settings&;
-    std::string current_region_type;
     /**
      * Accessors for inspecting the overmap.
      * Probably also useful for NPC overmap-scale navigation.

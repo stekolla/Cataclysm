@@ -15,6 +15,18 @@
   },
   {
     "type": "furniture",
+    "id": "f_mutcactus_test",
+    "name": "mutated cactus",
+    "description": "",
+    "symbol": "f",
+    "color": "green",
+    "move_cost_mod": 4,
+    "required_str": -1,
+    "flags": [ "TRANSPARENT", "FLAMMABLE_ASH" ],
+    "examine_action": "flower_cactus"
+  },
+  {
+    "type": "furniture",
     "id": "f_dandelion",
     "name": "dandelion",
     "description": "A common weed with a yellow flower.  Produces seeds that get carried on the wind by thin, gray filaments.",

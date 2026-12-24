@@ -36,7 +36,6 @@
 #include "pldata.h"
 #include "point.h"
 #include "profile.h"
-#include "regional_settings.h"
 #include "rng.h"
 #include "skill.h"
 #include "sounds.h"
@@ -1473,39 +1472,6 @@ void Character::suffer() {
     // TODO: Remove this section and encapsulate hp_cur
     for (const std::pair<const bodypart_str_id, bodypart>& elem : get_body()) {
         if (elem.second.get_hp_cur() <= 0) { add_effect(effect_disabled, 1_turns, elem.first); }
-    }
-
-    const auto dim = get_dimension();
-    const auto& effects = get_overmapbuffer(dim).get_settings(abs_omt_pos()).region_effects;
-    for (const auto& [type, effect_list] : effects) {
-        switch (type) {
-            case region_effect_type::generic:
-                break;
-            case region_effect_type::sunlight:
-                if (!::is_in_player_map_sunlight(bub_pos())) { continue; }
-                break;
-            case region_effect_type::surface:
-                if (bub_pos().z() < 0 || !g->is_sheltered(bub_pos())) { continue; }
-                break;
-            case region_effect_type::night_time:
-                if (!is_night(calendar::turn)) { continue; }
-                break;
-            case region_effect_type::sleep:
-                if (!in_sleep_state()) { continue; }
-                break;
-            case region_effect_type::underwater:
-                if (!is_underwater()) { continue; }
-                break;
-            case region_effect_type::underground:
-                if (bub_pos().z() >= 0) { continue; }
-                break;
-            case region_effect_type::num_types:
-                break;
-        }
-
-        for (const auto& effect : effect_list) {
-            if (effect.second <= 1 || one_in(effect.second)) { add_effect(effect.first, 1_turns); }
-        }
     }
 
     for (bionic& bio : get_bionic_collection()) {

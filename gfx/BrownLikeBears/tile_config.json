@@ -6195,7 +6195,6 @@
           ],
           "rotates": false
         },
-        { "id": "t_searth_test", "bg": 1791, "rotates": false },
         { "id": "t_sewage", "bg": 2094, "rotates": false },
         {
           "id": [ "t_sewage_pipe", "t_ind_pipe" ],

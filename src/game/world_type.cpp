@@ -17,7 +17,6 @@ void world_type::load(const JsonObject& jo, const std::string&) {
     mandatory(jo, was_loaded, "name", name);
 
     optional(jo, was_loaded, "description", description);
-    optional(jo, was_loaded, "region_settings", region_settings_id, "default");
     optional(jo, was_loaded, "generate_overmap", generate_overmap, true);
     optional(jo, was_loaded, "infinite_bounds", infinite_bounds, true);
 

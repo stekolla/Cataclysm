@@ -200,7 +200,7 @@
           "fg": 12
         },
         {
-          "id": [ "t_dirt", "t_dirtfloor", "t_searth_test" ],
+          "id": [ "t_dirt", "t_dirtfloor" ],
           "fg": 13
         },
         {

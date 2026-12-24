@@ -38,8 +38,8 @@
 TEST_CASE("city building selection preserves empty bins", "[integration][overmap][city]") {
     auto settings = city_settings{};
     const auto bins =
-        {&settings.houses,      &settings.urban_houses, &settings.shops,
-         &settings.urban_shops, &settings.parks,        &settings.finales};
+        {&settings.houses, &settings.urban_houses, &settings.shops, &settings.urban_shops,
+         &settings.parks};
     const auto special = overmap_special_id("test_crater");
     REQUIRE(special.is_valid());
     auto expected = overmap_special_id("null");
@@ -60,7 +60,6 @@ TEST_CASE("city building selection preserves empty bins", "[integration][overmap
         CHECK(settings.pick_shop() == expected);
         CHECK(settings.pick_urban_shop() == expected);
         CHECK(settings.pick_park() == expected);
-        CHECK(settings.pick_finale() == expected);
     });
     CHECK(messages.empty());
 }

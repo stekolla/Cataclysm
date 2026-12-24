@@ -171,7 +171,7 @@ can depend on the host providing walls or floors.
 
 Run `python3 scripts/data_query.py nested --check`. It validates catalog declarations and verifies authored openings and
 routes across selectable variants and allowed rotations, deriving dimensions and effects
-from the recipes. Unresolved operations and region-dependent writes are reported as
+from the recipes. Unresolved operations and weighted placeholder writes are reported as
 unverified, not assumed safe.
 Use [generated-map inspection](game-inspect.md#inspect-a-reuse-contract-in-a-captured-map)
 to check the result in a particular host. Keep whole-building layout and circulation

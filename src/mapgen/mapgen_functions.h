@@ -106,7 +106,7 @@ auto get_changed_ids_from_update(const std::string& update_mapgen_id)
     -> std::pair<std::map<ter_id, int>, std::map<furn_id, int>>;
 auto get_map_special_params(const std::string& mapgen_id) -> mapgen_parameters;
 
-void resolve_regional_terrain_and_furniture(const mapgendata& dat);
+void resolve_mapgen_assets(mapgen_constructor& m);
 
 namespace mapgen {
 

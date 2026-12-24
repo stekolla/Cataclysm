@@ -207,19 +207,18 @@ static void ter_or_furn_set(mapgen_constructor* m, const point_omt_ms& p, const 
 
 /*
  * Default above ground non forested 'blank' area; typically a grassy field with a scattering of
- * shrubs, but changes according to dat->region
+ * shrubs, using the shared field coverage weights
  */
 void mapgen_field(mapgendata& dat) {
+    const auto& coverage = get_mapgen_settings().field_coverage;
     mapgen_constructor* const m = &dat.m;
     // random area of increased vegetation. Or lava / toxic sludge / etc
-    const bool boosted_vegetation = (dat.region.field_coverage.boost_chance > rng(0, 1000000));
+    const bool boosted_vegetation = (coverage.boost_chance > rng(0, 1000000));
     const int& mpercent_bush =
-        (boosted_vegetation
-             ? dat.region.field_coverage.boosted_mpercent_coverage
-             : dat.region.field_coverage.mpercent_coverage);
+        (boosted_vegetation ? coverage.boosted_mpercent_coverage : coverage.mpercent_coverage);
 
     // one dominant plant type ( for boosted_vegetation == true )
-    ter_furn_id altbush = dat.region.field_coverage.pick(true);
+    ter_furn_id altbush = coverage.pick(true);
 
     for (int i = 0; i < SEEX * 2; i++) {
         for (int j = 0; j < SEEY * 2; j++) {
@@ -228,13 +227,12 @@ void mapgen_field(mapgendata& dat) {
             m->ter_set(p, dat.groundcover());
             // yay, a shrub ( or tombstone )
             if (mpercent_bush > rng(0, 1000000)) {
-                if (boosted_vegetation
-                    && dat.region.field_coverage.boosted_other_mpercent > rng(0, 1000000)) {
+                if (boosted_vegetation && coverage.boosted_other_mpercent > rng(0, 1000000)) {
                     // already chose the lucky terrain/furniture/plant/rock/etc
                     ter_or_furn_set(m, p, altbush);
                 } else {
                     // pick from weighted list
-                    ter_or_furn_set(m, p, dat.region.field_coverage.pick(false));
+                    ter_or_furn_set(m, p, coverage.pick(false));
                 }
             }
         }
@@ -1878,6 +1876,7 @@ void mapgen_hellmouth(mapgendata& dat) {
 }
 
 void mapgen_forest(mapgendata& dat) {
+    const auto& biomes = get_mapgen_settings().forest_composition.biomes;
     mapgen_constructor* const m = &dat.m;
     // Adjacency factor is basically used to weight the frequency of a feature
     // being placed by the relative sparseness of the current terrain to its
@@ -1887,11 +1886,11 @@ void mapgen_forest(mapgendata& dat) {
     // the behavior of the previous forest mapgen when fading forest terrains
     // into each other and non-forest terrains.
 
-    const auto get_sparseness_adjacency_factor = [&dat](const oter_id& ot) {
-        const auto biome = dat.region.forest_composition.biomes.find(ot);
-        if (biome == dat.region.forest_composition.biomes.end()) {
+    const auto get_sparseness_adjacency_factor = [&biomes](const oter_id& ot) {
+        const auto biome = biomes.find(ot);
+        if (biome == biomes.end()) {
             // If there is no defined biome for this oter, use 0. It's possible
-            // to specify biomes in the forest regional settings that are not
+            // to specify biomes in the forest composition settings that are not
             // rendered by this forest map gen method, in order to control
             // how terrains are blended together (e.g. specify roads with an equal
             // sparsness adjacency factor to forests so that forests don't fade out
@@ -1918,7 +1917,7 @@ void mapgen_forest(mapgendata& dat) {
             if (feature == biome_features.end()) {
                 // If we have no biome for this neighbor, then we just return any empty feature.
                 // As with the sparseness adjacency factor, it's possible to define non-forest
-                // biomes in the regional settings so that they provide neighbor features
+                // biomes in the shared settings so that they provide neighbor features
                 // here for blending purposes (e.g. define dirt terrain for roads so that the
                 // ground fades from forest ground cover to dirt as blends with roads.
                 return no_ter_furn;
@@ -1927,13 +1926,11 @@ void mapgen_forest(mapgendata& dat) {
         };
 
     // The max sparseness is calculated across all the possible biomes, not just the adjacent ones.
-    const auto get_max_sparseness_adjacency_factor = [&dat]() {
-        if (dat.region.forest_composition.biomes.empty()) { return 0; }
+    const auto get_max_sparseness_adjacency_factor = [&biomes]() {
+        if (biomes.empty()) { return 0; }
         std::vector<int> factors;
-        factors.reserve(dat.region.forest_composition.biomes.size());
-        for (auto& b : dat.region.forest_composition.biomes) {
-            factors.push_back(b.second.sparseness_adjacency_factor);
-        }
+        factors.reserve(biomes.size());
+        for (auto& b : biomes) { factors.push_back(b.second.sparseness_adjacency_factor); }
         return *std::ranges::max_element(factors);
     };
 
@@ -1948,15 +1945,13 @@ void mapgen_forest(mapgendata& dat) {
     static constexpr int margin_y = SEEY * 2 / 3;
 
     const auto get_blended_feature =
-        [&no_ter_furn, &max_factor, &factor, &get_feature_for_neighbor,
+        [&no_ter_furn, &max_factor, &factor, &get_feature_for_neighbor, &biomes,
          &dat](const point_omt_ms& p) {
             // Pick one random feature from each biome according to the biome defs and save it into
             // a lookup. We'll blend these features together below based on the current and adjacent
             // terrains.
             std::map<oter_id, ter_furn_id> biome_features;
-            for (auto& b : dat.region.forest_composition.biomes) {
-                biome_features[b.first] = b.second.pick();
-            }
+            for (auto& b : biomes) { biome_features[b.first] = b.second.pick(); }
 
             // Get a feature for ourself and each of the adjacent overmap terrains.
             const ter_furn_id east_feature =
@@ -2072,18 +2067,18 @@ void mapgen_forest(mapgendata& dat) {
         };
 
     // Get the current biome def for this terrain.
-    const auto current_biome_def_it = dat.region.forest_composition.biomes.find(dat.terrain_type());
+    const auto current_biome_def_it = biomes.find(dat.terrain_type());
 
-    // If there is no biome def for this terrain, fill in with the region's default ground cover
+    // If there is no biome def for this terrain, fill in with the default ground cover
     // and bail--nothing more to be done.
-    if (current_biome_def_it == dat.region.forest_composition.biomes.end()) {
+    if (current_biome_def_it == biomes.end()) {
         dat.fill_groundcover();
         return;
     }
 
     const forest_biome current_biome_def = current_biome_def_it->second;
 
-    // If this biome does not define its own groundcover, then fill with the region's ground
+    // If this biome does not define its own groundcover, then fill with the shared ground
     // cover. Otherwise, fill with the biome defs groundcover.
     if (current_biome_def.groundcover.empty()) {
         dat.fill_groundcover();
@@ -2136,18 +2131,17 @@ void mapgen_forest(mapgendata& dat) {
 }
 
 void mapgen_forest_trail_straight(mapgendata& dat) {
+    const auto& trail = get_mapgen_settings().forest_trail;
     mapgen_constructor* const m = &dat.m;
     mapgendata forest_mapgen_dat(dat, oter_str_id("forest_thick").id());
     mapgen_forest(forest_mapgen_dat);
 
-    const auto center_offset = [&dat]() {
-        return rng(-dat.region.forest_trail.trail_center_variance,
-                   dat.region.forest_trail.trail_center_variance);
+    const auto center_offset = [&trail]() {
+        return rng(-trail.trail_center_variance, trail.trail_center_variance);
     };
 
-    const auto width_offset = [&dat]() {
-        return rng(dat.region.forest_trail.trail_width_offset_min,
-                   dat.region.forest_trail.trail_width_offset_max);
+    const auto width_offset = [&trail]() {
+        return rng(trail.trail_width_offset_min, trail.trail_width_offset_max);
     };
 
     point_omt_ms center(SEEX + center_offset(), SEEY + center_offset());
@@ -2156,7 +2150,7 @@ void mapgen_forest_trail_straight(mapgendata& dat) {
         for (int j = 0; j < SEEY * 2; j++) {
             if (i > center.x() - width_offset() && i < center.x() + width_offset()) {
                 m->furn_set(point_omt_ms(i, j), f_null);
-                m->ter_set(point_omt_ms(i, j), *dat.region.forest_trail.trail_terrain.pick());
+                m->ter_set(point_omt_ms(i, j), *trail.trail_terrain.pick());
             }
         }
     }
@@ -2171,18 +2165,17 @@ void mapgen_forest_trail_straight(mapgendata& dat) {
 }
 
 void mapgen_forest_trail_curved(mapgendata& dat) {
+    const auto& trail = get_mapgen_settings().forest_trail;
     mapgen_constructor* const m = &dat.m;
     mapgendata forest_mapgen_dat(dat, oter_str_id("forest_thick").id());
     mapgen_forest(forest_mapgen_dat);
 
-    const auto center_offset = [&dat]() {
-        return rng(-dat.region.forest_trail.trail_center_variance,
-                   dat.region.forest_trail.trail_center_variance);
+    const auto center_offset = [&trail]() {
+        return rng(-trail.trail_center_variance, trail.trail_center_variance);
     };
 
-    const auto width_offset = [&dat]() {
-        return rng(dat.region.forest_trail.trail_width_offset_min,
-                   dat.region.forest_trail.trail_width_offset_max);
+    const auto width_offset = [&trail]() {
+        return rng(trail.trail_width_offset_min, trail.trail_width_offset_max);
     };
 
     point_omt_ms center(SEEX + center_offset(), SEEY + center_offset());
@@ -2194,7 +2187,7 @@ void mapgen_forest_trail_curved(mapgendata& dat) {
                 || (j > center.y() - width_offset() && j < center.y() + width_offset()
                     && i > center.x() - width_offset())) {
                 m->furn_set(point_omt_ms(i, j), f_null);
-                m->ter_set(point_omt_ms(i, j), *dat.region.forest_trail.trail_terrain.pick());
+                m->ter_set(point_omt_ms(i, j), *trail.trail_terrain.pick());
             }
         }
     }
@@ -2208,18 +2201,17 @@ void mapgen_forest_trail_curved(mapgendata& dat) {
 }
 
 void mapgen_forest_trail_tee(mapgendata& dat) {
+    const auto& trail = get_mapgen_settings().forest_trail;
     mapgen_constructor* const m = &dat.m;
     mapgendata forest_mapgen_dat(dat, oter_str_id("forest_thick").id());
     mapgen_forest(forest_mapgen_dat);
 
-    const auto center_offset = [&dat]() {
-        return rng(-dat.region.forest_trail.trail_center_variance,
-                   dat.region.forest_trail.trail_center_variance);
+    const auto center_offset = [&trail]() {
+        return rng(-trail.trail_center_variance, trail.trail_center_variance);
     };
 
-    const auto width_offset = [&dat]() {
-        return rng(dat.region.forest_trail.trail_width_offset_min,
-                   dat.region.forest_trail.trail_width_offset_max);
+    const auto width_offset = [&trail]() {
+        return rng(trail.trail_width_offset_min, trail.trail_width_offset_max);
     };
 
     point_omt_ms center(SEEX + center_offset(), SEEY + center_offset());
@@ -2230,7 +2222,7 @@ void mapgen_forest_trail_tee(mapgendata& dat) {
                 || (j > center.y() - width_offset() && j < center.y() + width_offset()
                     && i > center.x() - width_offset())) {
                 m->furn_set(point_omt_ms(i, j), f_null);
-                m->ter_set(point_omt_ms(i, j), *dat.region.forest_trail.trail_terrain.pick());
+                m->ter_set(point_omt_ms(i, j), *trail.trail_terrain.pick());
             }
         }
     }
@@ -2244,18 +2236,17 @@ void mapgen_forest_trail_tee(mapgendata& dat) {
 }
 
 void mapgen_forest_trail_four_way(mapgendata& dat) {
+    const auto& trail = get_mapgen_settings().forest_trail;
     mapgen_constructor* const m = &dat.m;
     mapgendata forest_mapgen_dat(dat, oter_str_id("forest_thick").id());
     mapgen_forest(forest_mapgen_dat);
 
-    const auto center_offset = [&dat]() {
-        return rng(-dat.region.forest_trail.trail_center_variance,
-                   dat.region.forest_trail.trail_center_variance);
+    const auto center_offset = [&trail]() {
+        return rng(-trail.trail_center_variance, trail.trail_center_variance);
     };
 
-    const auto width_offset = [&dat]() {
-        return rng(dat.region.forest_trail.trail_width_offset_min,
-                   dat.region.forest_trail.trail_width_offset_max);
+    const auto width_offset = [&trail]() {
+        return rng(trail.trail_width_offset_min, trail.trail_width_offset_max);
     };
 
     point_omt_ms center(SEEX + center_offset(), SEEY + center_offset());
@@ -2265,7 +2256,7 @@ void mapgen_forest_trail_four_way(mapgendata& dat) {
             if ((i > center.x() - width_offset() && i < center.x() + width_offset())
                 || (j > center.y() - width_offset() && j < center.y() + width_offset())) {
                 m->furn_set(point_omt_ms(i, j), f_null);
-                m->ter_set(point_omt_ms(i, j), *dat.region.forest_trail.trail_terrain.pick());
+                m->ter_set(point_omt_ms(i, j), *trail.trail_terrain.pick());
             }
         }
     }
@@ -2275,11 +2266,12 @@ void mapgen_forest_trail_four_way(mapgendata& dat) {
 }
 
 void mapgen_lake_shore(mapgendata& dat) {
+    const auto& lake = get_mapgen_settings().overmap_lake;
     mapgen_constructor* const m = &dat.m;
     // Our lake shores may "extend" adjacent terrain, if the adjacent types are defined as being
     // extendable in our regional settings. What this effectively means is that if the lake shore is
     // adjacent to one of these, e.g. a forest, then rather than the lake shore simply having the
-    // region's default groundcover for the land parts of the terrain, instead we run the mapgen
+    // shared default groundcover for the land parts of the terrain, instead we run the mapgen
     // for this location as if it were the adjacent terrain, and then carve our water out of it as
     // per usual. I think it looks a lot nicer, e.g. in the case of a forest, to have the trees and
     // ground clutter of the forest abutting the water rather than simply some empty ground.
@@ -2287,7 +2279,7 @@ void mapgen_lake_shore(mapgendata& dat) {
     // To accomplish this extension, we simply count up the adjacent terrains that are in the
     // defined extendable terrain setting, choose the most common one, and then run its mapgen.
     bool did_extend_adjacent_terrain = false;
-    if (!dat.region.overmap_lake.shore_extendable_overmap_terrain.empty()) {
+    if (!lake.shore_extendable_overmap_terrain.empty()) {
         std::map<oter_id, int> adjacent_type_count;
         for (oter_id& adjacent : dat.t_nesw) {
             // Define the terrain we'll look for a match on.
@@ -2295,17 +2287,17 @@ void mapgen_lake_shore(mapgendata& dat) {
 
             // Check if this terrain has an alias to something we actually will extend, and if so,
             // use it.
-            for (auto& alias : dat.region.overmap_lake.shore_extendable_overmap_terrain_aliases) {
+            for (auto& alias : lake.shore_extendable_overmap_terrain_aliases) {
                 if (is_ot_match(alias.overmap_terrain, adjacent, alias.match_type)) {
                     match = alias.alias;
                     break;
                 }
             }
 
-            if (std::ranges::find(dat.region.overmap_lake.shore_extendable_overmap_terrain,
+            if (std::ranges::find(lake.shore_extendable_overmap_terrain,
 
                                   match)
-                != dat.region.overmap_lake.shore_extendable_overmap_terrain.end()) {
+                != lake.shore_extendable_overmap_terrain.end()) {
                 adjacent_type_count[match] += 1;
             }
         }
@@ -2333,7 +2325,7 @@ void mapgen_lake_shore(mapgendata& dat) {
     }
 
     // If we didn't extend an adjacent terrain, then just fill this entire location with the default
-    // groundcover for the region.
+    // default groundcover.
     if (!did_extend_adjacent_terrain) {
         if (dat.zlevel() >= 0) {
             dat.fill_groundcover();
@@ -2597,7 +2589,7 @@ void mapgen_lake_shore(mapgendata& dat) {
     ter_id edge_tile = dat.zlevel() >= 0 ? t_water_sh : t_rock;
     ter_id water_tile =
         dat.zlevel() >= 0 ? t_water_dp
-        : dat.zlevel() == dat.region.overmap_lake.lake_depth
+        : dat.zlevel() == lake.lake_depth
             ? t_lake_bed
             : t_water_cube;
 
@@ -2631,7 +2623,7 @@ void mapgen_lake_shore(mapgendata& dat) {
         for (auto& wp : water_points) {
             m->ter_set(wp, water_tile);
             m->furn_set(wp, f_null);
-            if (dat.zlevel() == dat.region.overmap_lake.lake_depth) {
+            if (dat.zlevel() == lake.lake_depth) {
                 if (one_in(4)) { m->ter_set(wp, t_lake_moss); }
 
                 switch (rng(1, 20)) {
@@ -2681,13 +2673,14 @@ void madd_field(mapgen_constructor* m, const point_omt_ms& p, field_type_id type
     m->add_field(p, type, intensity, 0_turns);
 }
 
-void resolve_regional_terrain_and_furniture(const mapgendata& dat) {
-    for (const point_omt_ms& p : dat.m.points_on_zlevel()) {
-        const ter_id tid_before = dat.m.ter(p);
-        const ter_id tid_after = dat.region.region_terrain_and_furniture.resolve(tid_before);
-        if (tid_after != tid_before) { dat.m.ter_set(p, tid_after); }
-        const furn_id fid_before = dat.m.furn(p);
-        const furn_id fid_after = dat.region.region_terrain_and_furniture.resolve(fid_before);
-        if (fid_after != fid_before) { dat.m.furn_set(p, fid_after); }
+void resolve_mapgen_assets(mapgen_constructor& m) {
+    const auto& assets = get_mapgen_settings().assets;
+    for (const point_omt_ms& p : m.points_on_zlevel()) {
+        const ter_id tid_before = m.ter(p);
+        const ter_id tid_after = assets.resolve(tid_before);
+        if (tid_after != tid_before) { m.ter_set(p, tid_after); }
+        const furn_id fid_before = m.furn(p);
+        const furn_id fid_after = assets.resolve(fid_before);
+        if (fid_after != fid_before) { m.furn_set(p, fid_after); }
     }
 }

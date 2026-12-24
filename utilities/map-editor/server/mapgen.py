@@ -128,7 +128,7 @@ def preview(raw, summary, definitions, nested_size):
     nested = []
     counts = {}
     global_transform = False
-    regional = definitions.get("region_settings", {}).get("default", {}).get("region_terrain_and_furniture", {})
+    distributions = definitions.get("region_settings", {}).get("default", {}).get("terrain_and_furniture", {})
     for y, row in enumerate(rows):
         line = []
         for x, glyph in enumerate((*row, *[""] * (width - len(row)))):
@@ -233,8 +233,8 @@ def preview(raw, summary, definitions, nested_size):
                 tile = cell[layer]
                 if tile and tile not in definitions[layer]:
                     warn(cell, f"Unknown {layer} ID: {tile}")
-                if tile in regional.get(layer, {}):
-                    cell["warnings"].append(f"Representative regional {layer}")
+                if tile in distributions.get(layer, {}):
+                    cell["warnings"].append(f"Representative weighted {layer} placeholder")
             for message in cell["warnings"]:
                 counts[message] = counts.get(message, 0) + 1
     return {

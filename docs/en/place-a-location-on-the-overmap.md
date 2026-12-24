@@ -7,7 +7,7 @@ for a city selection pool. Define the rooms and roofs in [local mapgen](add-a-bu
 not in the placement rule.
 
 For city buildings, add the building ID and a weight to the appropriate `city` pools in
-[regional map settings](../../data/json/regional_map_settings.json). A `city_building`
+[shared map generation settings](../../data/json/regional_map_settings.json). A `city_building`
 definition alone does not put a building in a city's selection pool.
 
 ## Match an overmap terrain

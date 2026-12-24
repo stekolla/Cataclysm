@@ -7,11 +7,12 @@ TERRAIN = "overmap_terrain"
 SPECIAL = "overmap_special"
 CITY = "city_building"
 REGION = "region_settings"
+BASELINE = (REGION, "default")
 MAPGEN = "mapgen"
 NESTED = "nested_mapgen"
 UPDATE = "update_mapgen"
 PLACEMENTS = (CITY, SPECIAL)
-POOLS = ("houses", "urban_houses", "shops", "urban_shops", "parks", "finales")
+POOLS = ("houses", "urban_houses", "shops", "urban_shops", "parks")
 DIRECTIONS = ("north", "east", "south", "west")
 LINEAR = {
     "_straight": ("ns", "ew"),
@@ -132,7 +133,7 @@ class LocationIndex:
         declarations = defaultdict(list)
         simple_types = {
             "palette", "monstergroup", "item_group", "vehicle", "vehicle_group",
-            "overmap_location", "overmap_connection", REGION, "region_overlay",
+            "overmap_location", "overmap_connection", REGION,
         }
         for entry in entries:
             kind, data = entry.type, entry.data
@@ -144,8 +145,6 @@ class LocationIndex:
             identities = entry.ids
             if kind == "monstergroup" and isinstance(data.get("name"), str):
                 identities = [data["name"]]
-            if kind == "region_overlay" and not identities:
-                identities = [f"{entry.source['file']}[{entry.source_index}]"]
             if kind == TERRAIN or kind in PLACEMENTS:
                 for identity in dict.fromkeys(identities):
                     family = TERRAIN if kind == TERRAIN else SPECIAL
@@ -171,12 +170,12 @@ class LocationIndex:
                 )
                 if kind == TERRAIN:
                     self._terrain(key, definitions, data, origins)
-        regions = self._regions(declarations)
+        baseline = self._baseline_settings(declarations)
         for key, definitions in declarations.items():
             kind, identity = key
             entry = definitions[-1]
             if kind in PLACEMENTS:
-                self._placement(key, entry, *self.effective[key], regions)
+                self._placement(key, entry, *self.effective[key], baseline)
             elif kind == "palette":
                 self._layout(key, entry.data, "", entry.source)
             elif kind == "vehicle_group":
@@ -320,59 +319,31 @@ class LocationIndex:
             self.dependency(key, MONSTER_GROUP, group, "spawns.group", origins["spawns"],
                             nulls=("null", "GROUP_NULL"))
 
-    def _regions(self, declarations):
-        regions = {}
-        pool_entries = {}
-        for key, definitions in declarations.items():
-            if key[0] != REGION:
-                continue
-            entry = definitions[-1]
-            regions[key[1]] = (entry, obj(entry.data.get("overmap_feature_flag_settings")).copy())
-            self._pool(key[1], key, entry, pool_entries)
-        for key, definitions in declarations.items():
-            if key[0] != "region_overlay":
-                continue
-            for entry in definitions:
-                selected = list(strings(entry.data.get("regions")))
-                for region in (regions if selected == ["all"] else selected):
-                    if region not in regions:
-                        continue
-                    self._pool(region, key, entry, pool_entries)
-                    settings = obj(entry.data.get("overmap_feature_flag_settings"))
-                    flags = regions[region][1]
-                    for member in ("blacklist", "whitelist"):
-                        clear = f"clear_{member}"
-                        if clear in settings:
-                            flags[clear] = settings[clear]
-                        before = [] if settings.get(clear) else array(flags.get(member))
-                        flags[member] = before + array(settings.get(member))
-        totals = defaultdict(int)
-        for (region, pool, _), (_, _, weight) in pool_entries.items():
-            if type(weight) is int and weight > 0:
-                totals[region, pool] += weight
-        for (region, pool, identity), (owner, source, weight) in pool_entries.items():
-            target = self._special_key(identity)
-            if target not in self.nodes and (TERRAIN, identity) in self.nodes:
-                target = (TERRAIN, identity)
-            self.city_candidates.add(target)
-            field = f"city.{pool}.{identity}"
-            self.edge(owner, target, "city_pool", field, source, region=region, weight=weight,
-                      pool_total=totals[region, pool])
-            if target not in self.nodes:
-                self.finding(target, "error", "missing_city_building",
-                             f"Pool {region}.{pool} references missing building {identity!r}",
-                             source, field=field)
-            if type(weight) is not int or weight < 0:
-                self.finding(target, "error", "invalid_city_weight",
-                             f"Invalid weight in {region}.{pool} for {identity!r}", source, field=field)
-        return regions
-
-    def _pool(self, region, owner, entry, pools):
+    def _baseline_settings(self, declarations):
+        if BASELINE not in declarations:
+            return None
+        entry = declarations[BASELINE][-1]
         city = obj(entry.data.get("city"))
         for pool in POOLS:
-            for identity, weight in obj(city.get(pool)).items():
-                if identity != "//":
-                    pools[region, pool, identity] = (owner, entry.source, weight)
+            weights = {identity: weight for identity, weight in obj(city.get(pool)).items()
+                       if identity != "//"}
+            total = sum(weight for weight in weights.values() if type(weight) is int and weight > 0)
+            for identity, weight in weights.items():
+                target = self._special_key(identity)
+                if target not in self.nodes and (TERRAIN, identity) in self.nodes:
+                    target = (TERRAIN, identity)
+                self.city_candidates.add(target)
+                field = f"city.{pool}.{identity}"
+                self.edge(BASELINE, target, "city_pool", field, entry.source,
+                          region=BASELINE[1], weight=weight, pool_total=total)
+                if target not in self.nodes:
+                    self.finding(target, "error", "missing_city_building",
+                                 f"Pool {pool} references missing building {identity!r}",
+                                 entry.source, field=field)
+                if type(weight) is not int or weight < 0:
+                    self.finding(target, "error", "invalid_city_weight",
+                                 f"Invalid weight in {pool} for {identity!r}",
+                                 entry.source, field=field)
         for member in ("required_specials", "optional_specials"):
             for index, rule in enumerate(array(obj(entry.data.get("isolated_city")).get(member))):
                 identity = obj(rule).get("special")
@@ -381,12 +352,13 @@ class LocationIndex:
                 target = self._special_key(identity)
                 self.city_candidates.add(target)
                 field = f"isolated_city.{member}[{index}]"
-                self.edge(owner, target, "isolated_city", field, entry.source, region=region,
+                self.edge(BASELINE, target, "isolated_city", field, entry.source, region=BASELINE[1],
                           constraints=rule)
                 if target not in self.nodes:
                     self.finding(target, "error", "missing_isolated_city_special",
-                                 f"Isolated city in {region} references missing special {identity!r}",
+                                 f"Isolated city references missing special {identity!r}",
                                  entry.source, field=field)
+        return obj(entry.data.get("overmap_feature_flag_settings"))
 
     def _special_key(self, identity):
         return (CITY if (CITY, identity) in self.nodes else SPECIAL, identity)
@@ -403,7 +375,7 @@ class LocationIndex:
             self.edge(key, (TERRAIN, value), kind, field, source, variant=value,
                       unresolved=True, **details)
 
-    def _placement(self, key, entry, data, origins, regions):
+    def _placement(self, key, entry, data, origins, baseline):
         source = entry.source
         mutable = data.get("subtype") == "mutable"
         overmaps = data.get("overmaps")
@@ -469,7 +441,7 @@ class LocationIndex:
         if points:
             self._footprint(key, points, tile_source)
         if key[0] == SPECIAL:
-            self._regional_special(key, data, origins.get("occurrences", source), regions)
+            self._baseline_special(key, data, origins.get("occurrences", source), baseline)
 
     def _locations(self, key, value, field, source):
         for index, identity in enumerate(array(value)):
@@ -505,7 +477,7 @@ class LocationIndex:
                              f"Mapgen grid does not match special tiles at {missing}",
                              source, field="overmaps", layout_source={"file": file, "index": index})
 
-    def _regional_special(self, key, data, source, regions):
+    def _baseline_special(self, key, data, source, baseline):
         flags = set(strings(data.get("flags")))
         occurrences = array(data.get("occurrences"))
         if len(occurrences) != 2 or any(type(value) is not int for value in occurrences):
@@ -520,16 +492,13 @@ class LocationIndex:
                 and not data.get("absolute_spawn_loc")
             ):
                 return
-        if not regions:
+        if baseline is None:
             self.edge(key, key, "region_special", "occurrences", source)
-        for region, (_, settings) in regions.items():
-            blacklist = set(strings(settings.get("blacklist")))
-            whitelist = set(strings(settings.get("whitelist")))
-            if blacklist & flags or ((whitelist or settings.get("clear_whitelist"))
-                                     and not whitelist & flags):
-                continue
-            self.edge((REGION, region), key, "region_special", "occurrences", source,
-                      region=region)
+            return
+        blacklist = set(strings(baseline.get("blacklist")))
+        whitelist = set(strings(baseline.get("whitelist")))
+        if not (blacklist & flags or (whitelist and not whitelist & flags)):
+            self.edge(BASELINE, key, "region_special", "occurrences", source, region=BASELINE[1])
 
     def _layout(self, key, data, path, source):
         for index, value in enumerate(array(data.get("palettes"))):

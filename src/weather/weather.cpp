@@ -1052,9 +1052,7 @@ weather_manager::weather_manager() {
 weather_manager::~weather_manager() = default;
 
 auto weather_manager::get_cur_weather_gen() const -> const weather_generator& {
-    const overmap& om = g->get_cur_om();
-    const regional_settings& settings = om.get_settings();
-    return settings.weather;
+    return base_weathers::get(get_mapgen_settings().base_weather);
 }
 
 auto weather_manager::get_omt_weather_override(

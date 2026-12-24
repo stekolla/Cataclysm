@@ -20,7 +20,6 @@
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
 #include "path_info.h"
-#include "regional_settings.h"
 #include "rng.h"
 #include "scenario.h"
 #include "world.h"
@@ -184,7 +183,6 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
             }
             out.start_object();
             out.member("position", std::array{area.x(), area.y()});
-            out.member("region", om.get_settings().id);
             out.member("city_count", om.cities.size());
             if (req.mode == "region") {
                 out.member("terrain_counts", terrain_counts);

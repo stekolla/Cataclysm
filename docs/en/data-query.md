@@ -185,8 +185,8 @@ target, field, and applicable details such as a weight or tile position. Text `-
 registration and findings rather than repeating every dependency.
 
 `registered` means the declarations describe at least one natural placement path in an
-inspected region, not that placement will succeed. `possible` means the inspected special
-declares natural occurrences but no regional settings were loaded to check it against.
+shared baseline, not that placement will succeed. `possible` means the inspected special
+declares natural occurrences but the baseline was not included in the inspected data.
 `unregistered` means no path was found in the supplied scope. A valid path can coexist with
 errors in its dependencies; read the findings as well as the registration status. Quest-only,
 scripted, debug, and engine-placed content need not declare one of these paths.

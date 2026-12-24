@@ -4,7 +4,7 @@
     "id": "default",
     "default_oter": "field",
     "default_groundcover": [ [ "t_region_groundcover", 1 ] ],
-    "region_terrain_and_furniture": {
+    "terrain_and_furniture": {
       "terrain": {
         "t_region_groundcover": { "t_grass": 12, "t_grass_dead": 2, "t_dirt": 1 },
         "t_region_groundcover_urban": { "t_grass": 20, "t_grass_dead": 3 },
@@ -251,16 +251,13 @@
         "item_group": "forest",
         "item_group_chance": 60,
         "item_spawn_iterations": 1,
-        "clear_groundcover": false,
         "groundcover": { "t_region_groundcover_forest": 1 },
-        "clear_components": false,
         "components": {
-          "trees": { "sequence": 0, "chance": 12, "clear_types": false, "types": { "t_region_tree": 128 } },
-          "shrubs_and_flowers": { "sequence": 1, "chance": 10, "clear_types": false, "types": { "t_region_shrub": 100, "f_region_weed": 20 } },
+          "trees": { "sequence": 0, "chance": 12, "types": { "t_region_tree": 128 } },
+          "shrubs_and_flowers": { "sequence": 1, "chance": 10, "types": { "t_region_shrub": 100, "f_region_weed": 20 } },
           "clutter": {
             "sequence": 2,
             "chance": 80,
-            "clear_types": false,
             "types": {
               "t_trunk": 128,
               "t_dirtmound": 128,
@@ -273,7 +270,6 @@
             }
           }
         },
-        "clear_terrain_furniture": false,
         "terrain_furniture": {  }
       },
       "forest_thick": {
@@ -281,16 +277,13 @@
         "item_group": "forest",
         "item_group_chance": 60,
         "item_spawn_iterations": 1,
-        "clear_groundcover": false,
         "groundcover": { "t_region_groundcover_forest": 1 },
-        "clear_components": false,
         "components": {
-          "trees": { "sequence": 0, "chance": 5, "clear_types": false, "types": { "t_region_tree": 100 } },
-          "shrubs_and_flowers": { "sequence": 1, "chance": 5, "clear_types": false, "types": { "t_region_shrub": 100, "f_region_weed": 20 } },
+          "trees": { "sequence": 0, "chance": 5, "types": { "t_region_tree": 100 } },
+          "shrubs_and_flowers": { "sequence": 1, "chance": 5, "types": { "t_region_shrub": 100, "f_region_weed": 20 } },
           "clutter": {
             "sequence": 2,
             "chance": 64,
-            "clear_types": false,
             "types": {
               "t_trunk": 64,
               "t_dirtmound": 64,
@@ -303,7 +296,6 @@
             }
           }
         },
-        "clear_terrain_furniture": false,
         "terrain_furniture": {  }
       },
       "forest_water": {
@@ -311,14 +303,11 @@
         "item_group": "forest",
         "item_group_chance": 60,
         "item_spawn_iterations": 1,
-        "clear_groundcover": false,
         "groundcover": { "t_region_groundcover_swamp": 1 },
-        "clear_components": false,
         "components": {
           "trees": {
             "sequence": 0,
             "chance": 45,
-            "clear_types": false,
             "types": {
               "t_tree_elm": 128,
               "t_tree_cottonwood": 32,
@@ -351,17 +340,11 @@
               "t_tree_coca": 1
             }
           },
-          "shrubs_and_flowers": { "sequence": 1, "chance": 15, "clear_types": false, "types": { "t_region_shrub": 80, "f_region_weed": 30 } },
-          "clutter": {
-            "sequence": 2,
-            "chance": 75,
-            "clear_types": false,
-            "types": { "t_trunk": 1, "f_boulder_small": 2, "f_boulder_medium": 1 }
-          },
-          "water": { "sequence": 3, "chance": 2, "clear_types": false, "types": { "t_swater_sh": 12, "t_swater_dp": 1, "t_water_sh": 6 } }
+          "shrubs_and_flowers": { "sequence": 1, "chance": 15, "types": { "t_region_shrub": 80, "f_region_weed": 30 } },
+          "clutter": { "sequence": 2, "chance": 75, "types": { "t_trunk": 1, "f_boulder_small": 2, "f_boulder_medium": 1 } },
+          "water": { "sequence": 3, "chance": 2, "types": { "t_swater_sh": 12, "t_swater_dp": 1, "t_water_sh": 6 } }
         },
-        "clear_terrain_furniture": false,
-        "terrain_furniture": { "t_water_sh": { "chance": 2, "clear_furniture": false, "furniture": { "f_region_water_plant": 1 } } }
+        "terrain_furniture": { "t_water_sh": { "chance": 2, "furniture": { "f_region_water_plant": 1 } } }
       }
     },
     "forest_trail_settings": {
@@ -376,7 +359,6 @@
       "trail_center_variance": 3,
       "trail_width_offset_min": 1,
       "trail_width_offset_max": 3,
-      "clear_trail_terrain": false,
       "trail_terrain": { "t_dirt": 1 },
       "trailheads": { "trailhead_basic": 1, "trailhead_outhouse": 1, "trailhead_shack": 1 }
     },
@@ -813,7 +795,7 @@
         "house_vacant": 20,
         "house_vacant2": 20,
         "school": 15,
-        "railroad_city": 10
+        "railroad_city": 0
       },
       "urban_houses": {
         "urban_13_dense_house_apt_house": 300,
@@ -828,7 +810,7 @@
         "motel_city": 10,
         "fishing_pond_city": 10,
         "trailerpark_city": 15,
-        "railroad_city": 10
+        "railroad_city": 0
       },
       "parks": {
         "park": 400,
@@ -1279,21 +1261,6 @@
         "homeless_shelter": 100,
         "parking_garage": 2500,
         "afs_augmentation_clinic_1": 200
-      },
-      "finales": {
-        "s_electronics_2": 200,
-        "s_gun_2": 200,
-        "megastore": 200,
-        "mall": 200,
-        "home_improvement_superstore_new": 200,
-        "town_hall": 200,
-        "police_1": 200,
-        "s_gun_1": 200,
-        "fire_station": 100,
-        "hospital": 100,
-        "house_prepper": 50,
-        "office_tower_hiddenlab": 50,
-        "pawn_pf": 50
       }
     },
     "isolated_city": {
@@ -1317,6 +1284,6 @@
       "optional_specials": [ { "special": "o_airport", "placement": "land", "min_city_size": 8, "min_island_radius": 20, "chance": 35 } ]
     },
     "base_weather": "default",
-    "overmap_feature_flag_settings": { "clear_blacklist": false, "blacklist": [  ], "clear_whitelist": false, "whitelist": [  ] }
+    "overmap_feature_flag_settings": { "blacklist": [  ], "whitelist": [  ] }
   }
 ]

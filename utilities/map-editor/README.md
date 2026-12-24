@@ -230,8 +230,8 @@ to invent a new one. The model reviews the furnished draft against the brief bef
 
 For new sites, the planner tries existing fixed sites with authored approaches before
 generating a shell. Reuse copies the shell's declared terrain floors, including a supported
-roof, but not its furniture, loot, or encounters. Regional terrain stays regional and is
-not used as evidence for room fit or required routes. Room outlines retain simple
+roof, but not its furniture, loot, or encounters. Weighted terrain placeholders stay
+unresolved and are not used as evidence for room fit or required routes. Room outlines retain simple
 right-angled recesses rather than filling their bounding rectangles. Unsupported source
 geometry is reported, not guessed. When generating,
 the planner sizes rooms against reusable nests, lays out public and staff circulation,
@@ -316,11 +316,11 @@ source edits. Remove `--write` to validate without writing:
 ## Preview limits and tests
 
 The preview shows source orientation and uses representative alternatives for random
-sprites, weighted symbols, and regional IDs. It marks nested generation and complex
+sprites, weighted symbols, and shared terrain and furniture placeholders. It marks nested generation and complex
 placements rather than simulating them. Restricted cells show a reason in the inspector.
 The connectivity check is a static approximation, not proof that a player can traverse
 the location. Use [in-game validation](../../docs/en/add-a-building-layout.md#verify-the-result)
-for actual placement, rotations, region and quest behavior, and final traversal checks.
+for actual placement, rotations, generated terrain and furniture, quest behavior, and final traversal checks.
 
 After installing dependencies, run:
 

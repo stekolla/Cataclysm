@@ -16997,12 +16997,6 @@
           "rotates": false
         },
         {
-          "id": "desert_field",
-          "fg": [ { "weight": 3, "sprite": 13711 }, { "weight": 3, "sprite": 13712 } ],
-          "bg": [  ],
-          "rotates": false
-        },
-        {
           "id": [ "campsite", "campsite_a", "campsite_field_biker", "campsite_field_biker_destroyed", "sloc_campsite" ],
           "fg": 9492,
           "rotates": false
@@ -30216,21 +30210,6 @@
           ]
         },
         {
-          "id": "t_searth_test",
-          "fg": 15614,
-          "bg": 9163,
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15615, "bg": 9163 },
-            { "id": "corner", "fg": 15616, "bg": 9163 },
-            { "id": "edge", "fg": 15617, "bg": 9163 },
-            { "id": "t_connection", "fg": 15619, "bg": 9163 },
-            { "id": "end_piece", "fg": 15618, "bg": 9163 },
-            { "id": "unconnected", "fg": 15620, "bg": 9163 }
-          ]
-        },
-        {
           "id": "t_hole",
           "fg": 15621,
           "multitile": true,
@@ -37368,8 +37347,7 @@
             "necropolis_c_51",
             "necropolis_c_52",
             "necropolis_c_53",
-            "necropolis_d_52",
-            "s_restaurant_deserted_test"
+            "necropolis_d_52"
           ],
           "fg": 19408,
           "rotates": false

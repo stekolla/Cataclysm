@@ -11931,7 +11931,7 @@
         { "id": "t_floor_red", "fg": 7800 },
         { "id": "t_floor_green", "fg": 7799 },
         { "id": "t_floor_blue", "fg": 7798 },
-        { "id": [ "t_searth_test", "t_searth" ], "fg": 7801 },
+        { "id": "t_searth", "fg": 7801 },
         { "id": "t_current_trans", "fg": 7802, "bg": 4084 },
         { "id": "t_potential_trans", "fg": 7803, "bg": 4084 },
         { "id": "graffiti", "fg": 7804 },

@@ -196,9 +196,9 @@ auto mapgen_constructor::generate(
     {
         ZoneScopedN("generate_extras");
         const mapgen_trace::source_scope trace({.operation = "map_extra"});
-        const auto& region_extras = omap.get_settings(omt_pos).region_extras;
-        const auto extra_it = region_extras.find(terrain_type->get_extras());
-        if (extra_it != region_extras.end()) {
+        const auto& extras = get_mapgen_settings().extras;
+        const auto extra_it = extras.find(terrain_type->get_extras());
+        if (extra_it != extras.end()) {
             const map_extras& ex = extra_it->second;
             if (ex.chance > 0 && one_in(ex.chance)) {
                 const std::string* extra = ex.values.pick();
@@ -4229,7 +4229,7 @@ void mapgen_function_json::generate(mapgendata& md) {
         {
             ZoneScopedN("mapgen_json_resolve_regional");
             const mapgen_trace::source_scope trace({.operation = "regional_resolution"});
-            resolve_regional_terrain_and_furniture(active_md);
+            resolve_mapgen_assets(active_md.m);
         }
     };
 
@@ -4294,7 +4294,7 @@ void mapgen_function_json_nested::nest(
         {
             ZoneScopedN("mapgen_json_nested_resolve_regional");
             const mapgen_trace::source_scope trace({.operation = "regional_resolution"});
-            resolve_regional_terrain_and_furniture(active_md);
+            resolve_mapgen_assets(active_md.m);
         }
     };
 
@@ -5696,7 +5696,7 @@ void mapgen_constructor::draw_connections(const mapgendata& dat) {
         }
     }
 
-    resolve_regional_terrain_and_furniture(dat);
+    resolve_mapgen_assets(dat.m);
 }
 
 void map::place_spawns(
@@ -6517,7 +6517,7 @@ auto update_mapgen_function_json::update_map(
 
     objects.apply(md_with_params, offset);
 
-    resolve_regional_terrain_and_furniture(md_with_params);
+    resolve_mapgen_assets(md_with_params.m);
 
     return true;
 }

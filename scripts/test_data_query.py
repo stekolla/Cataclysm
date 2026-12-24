@@ -233,8 +233,7 @@ class DataQueryTests(unittest.TestCase):
                 {"overmap": "workshop", "point": [0, 0, 0]},
                 {"overmap": "workshop_roof", "point": [0, 0, 1]},
             ]},
-            {"type": "region_settings", "id": "city", "city": {"shops": {"workshop": 2}}},
-            {"type": "region_overlay", "regions": ["city"],
+            {"type": "region_settings", "id": "default",
              "city": {"shops": {"workshop": 3, "null": 1}}},
             {"type": "mapgen", "method": "json", "om_terrain": "workshop",
              "object": {"palettes": ["outer"], "place_nested": [
@@ -256,8 +255,8 @@ class DataQueryTests(unittest.TestCase):
         row, = json.loads(result.stdout)
         self.assertEqual(row["registration"]["status"], "registered")
         route, = row["registration"]["paths"]
-        self.assertEqual((route["region"], route["weight"], route["pool_total"]), ("city", 3, 4))
-        self.assertEqual(route["source"]["index"], 4)
+        self.assertEqual((route["region"], route["weight"], route["pool_total"]), ("default", 3, 4))
+        self.assertEqual(route["source"]["index"], 3)
         self.assertTrue(route["source"]["file"].endswith("/location.json"))
         edges = row["relationships"]
         self.assertEqual([edge["point"][2] for edge in edges if edge["kind"] == "tile"], [0, 1])
@@ -327,7 +326,7 @@ class DataQueryTests(unittest.TestCase):
         self.invoke("location", "validate", "unknown", "--path", ".", code=3)
         self.invoke("location", "validate", "scripted", "--all", "--path", ".", code=2)
 
-    def test_location_lookup_finds_linear_mapgen_consumer_and_filters_regions(self):
+    def test_location_lookup_finds_linear_mapgen_consumer_and_applies_baseline_flags(self):
         self.write("location.json", [
             {"type": "overmap_terrain", "id": "track", "flags": ["LINEAR"],
              "mapgen_end": [{"method": "builtin", "name": "example"}]},
@@ -336,8 +335,9 @@ class DataQueryTests(unittest.TestCase):
             {"type": "overmap_special", "id": "parent", "occurrences": [1, 2], "overmaps": [],
              "flags": ["WILDERNESS"],
              "place_nested": [{"special": "child", "point": [0, 0, 0]}]},
-            {"type": "region_settings", "id": "allowed"},
-            {"type": "region_settings", "id": "blocked",
+            {"type": "overmap_special", "id": "allowed", "occurrences": [1, 2], "overmaps": [],
+             "place_nested": [{"special": "child", "point": [0, 0, 0]}]},
+            {"type": "region_settings", "id": "default",
              "overmap_feature_flag_settings": {"blacklist": ["WILDERNESS"]}},
         ])
         rows, _ = self.query("location", "trace", "track_end")
@@ -347,7 +347,7 @@ class DataQueryTests(unittest.TestCase):
             edge["from"] for edge in row["relationships"] if edge["kind"] == "terrain_mapgen"
         ])
         self.assertEqual([(item["id"], item["region"]) for item in row["registration"]["paths"]],
-                         [("parent", "allowed")])
+                         [("allowed", "default")])
 
 
 if __name__ == "__main__":

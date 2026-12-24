@@ -326,11 +326,6 @@ void overmapbuffer::clear() {
     fluid_grid::clear();
 }
 
-auto overmapbuffer::get_settings(const tripoint_abs_omt& p) -> const regional_settings& {
-    overmap* om = get_om_global(p).om;
-    return om->get_settings();
-}
-
 void overmapbuffer::add_note(const tripoint_abs_omt& p, const std::string& message) {
     overmap_with_local_coords om_loc = get_om_global(p);
     auto lk = std::lock_guard(extras_mutex_);

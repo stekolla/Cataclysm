@@ -6,14 +6,12 @@
 #include "json.h"
 #include "overmap/cube_direction.h"
 #include "type_id.h"
-#include "weighted_list.h"
 
 #include <unordered_map>
 
 struct point;
 struct tripoint;
 class mission;
-struct regional_settings;
 class mapgen_constructor;
 class overmapbuffer;
 namespace om_direction {
@@ -47,8 +45,7 @@ template <> inline auto extract_variant_value<std::string>(const cata_variant& v
  *
  * Contains for example:
  * - the @ref map to generate the map onto,
- * - the overmap terrain of the area to generate and its surroundings,
- * - regional settings to use.
+ * - the overmap terrain of the area to generate and its surroundings.
  *
  * An instance of this class is passed through most of the mapgen code.
  * If any of these functions need more information, add them here.
@@ -86,11 +83,8 @@ public:
     std::unordered_map<cube_direction, std::string> joins;
 
     const tripoint_abs_omt pos;
-    const regional_settings& region;
 
     mapgen_constructor& m;
-
-    weighted_int_list<ter_id> default_groundcover;
 
     struct dummy_settings_t {};
     static constexpr dummy_settings_t dummy_settings = {};

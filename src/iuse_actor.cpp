@@ -6711,8 +6711,6 @@ void iuse_dimension_travel::dimension_travel(player& p, item&, const tripoint_bu
     }
 
     // Debug: Show current and target dimensions
-    add_msg(m_debug, "[DIM_TRAVEL] Current region_type: %s",
-            get_overmapbuffer(p.get_dimension()).current_region_type);
     add_msg(m_debug, "[DIM_TRAVEL] Current dim_id: '%s'", g->get_current_dimension_id().c_str());
     add_msg(m_debug, "[DIM_TRAVEL] Target destination: %s", destination.str());
 

@@ -29,9 +29,8 @@ public:
     translation description;
 
     // Generation settings
-    std::string region_settings_id = "default"; // Links to regional_settings
-    bool generate_overmap = true;               // False for bounded pocket dims
-    bool infinite_bounds = true;                // False for pocket dimensions
+    bool generate_overmap = true; // False for bounded pocket dims
+    bool infinite_bounds = true;  // False for pocket dimensions
 
     // Boundaries (for bounded dimensions)
     std::optional<ter_str_id> boundary_terrain; // Visual tile for out-of-bounds

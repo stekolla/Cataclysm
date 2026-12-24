@@ -665,11 +665,7 @@ void game::reenter_fullscreen() {
 void game::setup(bool load_world_modfiles) {
     loading_ui ui(true);
 
-    // Clear all dimension overmapbuffers before reloading JSON data.
-    // Each overmapbuffer holds raw `settings` pointers into region_settings_map,
-    // which is wiped by load_world_modfiles → unload_data below.
-    // Leaving stale overmaps in the registry after that wipe causes dangling-pointer
-    // crashes (settings->id) in save_all_overmapbuffers() on the next session.
+    // Clear all dimension overmapbuffers before reloading the data they reference.
     for_each_overmapbuffer([](const dimension_id&, overmapbuffer& buf) { buf.clear(); });
 
     if (load_world_modfiles) { init::load_world_modfiles(ui, get_active_world(), SAVE_ARTIFACTS); }
@@ -991,7 +987,7 @@ bool game::start_game() {
 
     // Populate the overworld dimension_info so get_current_dimension_info() is valid
     // from the very start of a new game.  Use the "default" world_type from JSON so
-    // mods can override the name and region settings without touching this code.
+    // The world type supplies the display name and calendar settings.
     {
         const auto default_wt = world_types::get_default();
         const struct world_type* wt_ptr = default_wt.is_valid() ? &default_wt.obj() : nullptr;
@@ -1000,8 +996,6 @@ bool game::start_game() {
             .world_type = default_wt,
             .display_name = wt_ptr ? wt_ptr->name.translated() : std::string{},
             .pocket_info = std::nullopt};
-        get_overmapbuffer(current_dimension_id_).current_region_type =
-            wt_ptr ? wt_ptr->region_settings_id : "default";
         calendar::set_active_world_type(default_wt.str());
     }
 
@@ -1722,10 +1716,7 @@ void game::discard_game_session() {
     // so clearing only primary and the player's current dimension would leave orphaned
     // submap data in memory and potentially dangling itype* pointers after unload_data().
     MAPBUFFER_REGISTRY.for_each([](const dimension_id&, mapbuffer& buf) { buf.clear(); });
-    // Clear ALL dimension overmapbuffers, not just the active one.
-    // Without this, dimensions the player visited (e.g. pocket dimensions) leave
-    // live overmaps in the registry whose settings pointers dangle after
-    // the unload_data() call below clears region_settings_map.
+    // Clear every dimension's overmaps before unloading their data definitions.
     for_each_overmapbuffer([](const dimension_id&, overmapbuffer& buf) { buf.clear(); });
 
     avatar& player_character = get_avatar();
@@ -10934,20 +10925,6 @@ auto game::travel_to_dimension(
             .display_name = target_type ? target_type->name.translated() : dim_id.str(),
             .pocket_info = effective_pd_info};
     }
-
-    if (target_type && !target_type->region_settings_id.empty()) {
-        get_overmapbuffer(current_dimension_id_).current_region_type =
-            target_type->region_settings_id;
-    } else if (!target_type) {
-        // Overworld: region type is preserved from initial game setup.
-    } else {
-        debugmsg("travel_to_dimension: world_type '%s' has empty region_settings_id!",
-                 effective_wt.str());
-    }
-
-    // Load saved dimension-specific data (weather, etc.).  This may override
-    // current_region_type if a dimension_data file already exists.
-    load_dimension_data();
 
     // Clear stale bounds then install the new ones before load_map() so that
     // loadn() knows which submaps are out-of-bounds for bounded dimensions.

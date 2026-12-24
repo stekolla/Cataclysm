@@ -3,16 +3,13 @@
 #include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
-#include "json.h"
 #include "map_helpers.h"
-#include "regional_settings.h"
 #include "state_helpers.h"
 #include "weather/weather.h"
 #include "weather/weather_gen.h"
 
 #include <algorithm>
 #include <memory>
-#include <sstream>
 #include <vector>
 
 static auto mean_abs_running_diff(std::vector<double> const& v) -> double {
@@ -182,19 +179,6 @@ TEST_CASE("weather_pattern_requirements_gate_weather_selection", "[data][weather
         sample.pattern_values[secondary] = 1.99;
         CHECK(generator.get_weather_conditions(sample) == basic);
     }
-}
-
-TEST_CASE("region_overlay_changes_base_weather", "[data][weather][json]") {
-    auto region = regional_settings();
-    auto input = std::istringstream(R"({"base_weather":"test_weather_base"})");
-    auto reader = JsonIn(input);
-    apply_region_overlay(reader.get_object(), region);
-    CHECK(region.weather.id == base_weather_id("test_weather_base"));
-    CHECK(
-        region.weather.weather_types
-        == std::vector<weather_type_id>{
-            weather_type_id("test_weather_basic"),
-            weather_type_id("test_weather_pattern_thresholds")});
 }
 
 TEST_CASE("weather refreshes when the player crosses a submap", "[integration][weather]") {

@@ -49456,45 +49456,6 @@
           ]
         },
         {
-          "id": "t_searth_test",
-          "fg": 2130,
-          "bg": 2127,
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            {
-              "id": "center",
-              "fg": 2130,
-              "bg": 2127
-            },
-            {
-              "id": "corner",
-              "fg": 2131,
-              "bg": 2127
-            },
-            {
-              "id": "edge",
-              "fg": 2132,
-              "bg": 2127
-            },
-            {
-              "id": "t_connection",
-              "fg": 2134,
-              "bg": 2127
-            },
-            {
-              "id": "end_piece",
-              "fg": 2133,
-              "bg": 2127
-            },
-            {
-              "id": "unconnected",
-              "fg": 2135,
-              "bg": 2127
-            }
-          ]
-        },
-        {
           "id": "t_sand",
           "fg": 2127
         },

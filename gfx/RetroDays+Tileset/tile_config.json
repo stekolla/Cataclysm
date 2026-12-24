@@ -79,7 +79,6 @@
         { "id": "t_tar", "fg": 34, "rotates": false },
         { "id": [ "t_dirtfloor", "t_dirt" ], "fg": 35, "rotates": false },
         { "id": "t_dirt_season_winter", "fg": 36, "rotates": false },
-        { "id": "t_searth_test", "fg": 37, "rotates": false },
         { "id": "t_sand", "fg": 38, "rotates": false },
         { "id": "t_clay", "fg": 39, "rotates": false },
         { "id": "t_woodchips", "fg": 40, "rotates": false },

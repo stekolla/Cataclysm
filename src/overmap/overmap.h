@@ -44,7 +44,6 @@ class npc;
 class overmap_connection;
 class overmap_special;
 class overmap_special_batch;
-struct regional_settings;
 struct specials_overlay;
 template <typename E> struct enum_traits;
 
@@ -60,9 +59,6 @@ struct city {
     // location of the city (in overmap terrain coordinates)
     point_om_omt pos;
     int size;
-    int finale_counter;
-    bool finale_placed;
-    bool attempt_finale;
     std::string name;
     city(const point_om_omt& P = point_om_omt(), int S = -1);
 
@@ -396,7 +392,6 @@ public:
     auto global_base_point() const -> point_abs_omt;
 
     // TODO: Should depend on coordinates
-    auto get_settings() const -> const regional_settings& { return *settings; }
 
     void clear_mon_groups();
     void clear_overmap_special_placements();
@@ -463,7 +458,6 @@ private:
     // house)
     std::unordered_map<tripoint_om_omt, overmap_special_id> overmap_special_placements;
 
-    const regional_settings* settings;
 
     // Records the joins that were chosen during placement of a mutable
     // special, so that it can be queried later by mapgen
@@ -537,18 +531,15 @@ private:
     void place_roads();
 
     // City Building
-    auto pick_random_building_to_place(
-        int town_dist, int town_size, bool attempt_finale_place) const -> overmap_special_id;
+    auto pick_random_building_to_place(int town_dist, int town_size) const -> overmap_special_id;
 
     void place_cities(const overmap_generation::inputs& inputs);
     auto place_isolated_cities(const overmap_generation::inputs& inputs) -> void;
-    auto place_building(
-        const tripoint_om_omt& p, om_direction::type dir, city& town, bool attempt_finale_place)
-        -> bool;
+    void place_building(const tripoint_om_omt& p, om_direction::type dir, const city& town);
 
     void build_city_street(
         const overmap_connection& connection, const point_om_omt& p, int cs, om_direction::type dir,
-        city& town, std::vector<tripoint_om_omt>& sewers, int block_width = 2);
+        const city& town, std::vector<tripoint_om_omt>& sewers, int block_width = 2);
 
     // Connection laying
     auto lay_out_connection(

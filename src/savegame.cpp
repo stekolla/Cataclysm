@@ -31,7 +31,6 @@
 #include "overmap/overmapbuffer.h"
 #include "overmap/overmapbuffer_registry.h"
 #include "popup.h"
-#include "regional_settings.h"
 #include "scent_map.h"
 #include "stats_tracker.h"
 #include "string_id.h"
@@ -553,16 +552,6 @@ void overmap::unserialize(std::istream& fin, const std::string& file_path) {
             }
             jsin.end_array();
             migrate_oter_ids(oter_id_migrations);
-        } else if (name == "region_id") {
-            std::string new_region_id;
-            jsin.read(new_region_id);
-            if (settings->id != new_region_id) {
-                t_regional_settings_map_citr rit = region_settings_map.find(new_region_id);
-                if (rit != region_settings_map.end()) {
-                    // TODO: optimize
-                    settings = &rit->second;
-                }
-            }
         } else if (name == "mongroups") {
             load_legacy_monstergroups(jsin);
         } else if (name == "monster_groups") {
@@ -1070,10 +1059,6 @@ void overmap::serialize(std::ostream& fout) const {
     }
     json.end_array();
 
-    // temporary, to allow user to manually switch regions during play until regionmap is done.
-    json.member("region_id", settings->id);
-    fout << '\n';
-
     save_monster_groups(json);
     fout << '\n';
 
@@ -1369,37 +1354,6 @@ void game::unserialize_master(std::istream& fin) {
     } catch (const JsonError& e) { debugmsg("error loading %s: %s", SAVE_MASTER, e.c_str()); }
 }
 
-void game::unserialize_dimension_data(std::istream& fin) {
-    savegame_loading_version = 0;
-    chkversion(fin);
-    if (savegame_loading_version < 11) {
-        std::unique_ptr<static_popup> popup = std::make_unique<static_popup>();
-        popup->message(
-            _("Cannot find loader for save data in old version %d, attempting to load as current version %d."),
-            savegame_loading_version, savegame_version);
-        ui_manager::redraw();
-        refresh_display();
-    }
-    try {
-        // Parse dimension-specific data from JSON
-        JsonIn jsin(fin);
-        jsin.start_object();
-        while (!jsin.end_object()) {
-            std::string name = jsin.get_member_name();
-            if (name == "region_type") {
-                // Load the region type for this dimension
-                jsin.read(get_overmapbuffer(current_dimension_id_).current_region_type);
-            } else {
-                // Skip unknown members for forward/backward compatibility
-                // (e.g., DDA's "overmapbuffer", "weather", "placed_unique_specials")
-                jsin.skip_value();
-            }
-        }
-    } catch (const JsonError& e) {
-        debugmsg("error loading %s: %s", SAVE_DIMENSION_DATA, e.c_str());
-    }
-}
-
 void mission::serialize_all(JsonOut& json) {
     json.start_array();
     for (auto& e : get_all_active()) { e->serialize(json); }
@@ -1431,26 +1385,6 @@ void game::serialize_master(std::ostream& fout) {
 
         json.end_object();
     } catch (const JsonError& e) { debugmsg("error saving to %s: %s", SAVE_MASTER, e.c_str()); }
-}
-
-void game::serialize_dimension_data(std::ostream& fout) {
-    fout << "# version " << savegame_version << '\n';
-
-    try {
-        JsonOut json(fout, true); // pretty-print
-        json.start_object();
-
-        // Save the region type for this dimension
-        // This allows different dimensions to have different regional settings
-        json.member("region_type", get_overmapbuffer(current_dimension_id_).current_region_type);
-
-        // Note: BN doesn't use DDA's global_state or weather_manager
-        // Those are stored differently in BN's architecture
-
-        json.end_object();
-    } catch (const JsonError& e) {
-        debugmsg("error saving to %s: %s", SAVE_DIMENSION_DATA, e.c_str());
-    }
 }
 
 void faction_manager::serialize(JsonOut& jsout) const {

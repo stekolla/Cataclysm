@@ -202,7 +202,7 @@ class Repository:
 
     def _catalog(self):
         catalog = {}
-        regional = self.definitions["region_settings"].get("default", {}).get("region_terrain_and_furniture", {})
+        distributions = self.definitions["region_settings"].get("default", {}).get("terrain_and_furniture", {})
         for layer in ("terrain", "furniture"):
             definitions = self.definitions[layer]
 
@@ -226,7 +226,7 @@ class Repository:
                 parent = canonical if canonical != id_ and isinstance(raw["id"], str) else (
                     raw.get("looks_like") or raw.get("copy-from")
                 )
-                variants = regional.get(layer, {}).get(id_, {})
+                variants = distributions.get(layer, {}).get(id_, {})
                 if variants:
                     parent = max(variants, key=variants.get)
                 conn = resolved.get("connects_to") or ("WALL" if "WALL" in resolved["flags"] else None)

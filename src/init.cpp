@@ -451,8 +451,7 @@ void DynamicDataLoader::initialize() {
     add("map_extra", &MapExtras::load);
     add("map_feature_description", &map_feature_descriptions::load_map_feature_descriptions);
 
-    add("region_settings", &load_region_settings);
-    add("region_overlay", &load_region_overlay);
+    add("region_settings", &load_mapgen_settings);
     add("ITEM_BLACKLIST", [](const JsonObject& jo) { item_controller->load_item_blacklist(jo); });
     add("TRAIT_BLACKLIST", [](const JsonObject& jo) { mutation_branch::load_trait_blacklist(jo); });
 
@@ -668,7 +667,7 @@ void DynamicDataLoader::unload_data() {
     reset_mutation_types();
     reset_overlay_ordering();
     reset_recipe_categories();
-    reset_region_settings();
+    reset_mapgen_settings();
     reset_scenarios_blacklist();
     reset_speech();
     rotatable_symbols::reset();
@@ -835,7 +834,7 @@ void DynamicDataLoader::check_consistency(loading_ui& ui) {
         {_("Overmap specials"), &overmap_specials::check_consistency},
         {_("Map extras"), &MapExtras::check_consistency},
         {_("Start locations"), &start_locations::check_consistency},
-        {_("Regional settings"), &check_regional_settings},
+        {_("Map generation settings"), &check_mapgen_settings},
         {_("Ammunition types"), &ammunition_type::check_consistency},
         {_("Traps"), &trap::check_consistency},
         {_("Bionics"), &bionic_data::check_consistency},

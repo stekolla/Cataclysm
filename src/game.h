@@ -176,10 +176,9 @@ public:
 public:
     void setup(bool load_world_modfiles = true);
     /** Saving and loading functions. */
-    void serialize(std::ostream& fout);                 // for save
-    auto unserialize(std::istream& fin) -> bool;        // for load
-    void unserialize_dimension_data(std::istream& fin); // for load
-    void unserialize_master(std::istream& fin);         // for load
+    void serialize(std::ostream& fout);          // for save
+    auto unserialize(std::istream& fin) -> bool; // for load
+    void unserialize_master(std::istream& fin);  // for load
 
     /** write statistics to stdout and @return true if successful */
     bool dump_stats(const std::string& what, dump_mode mode, const std::vector<std::string>& opts);
@@ -758,11 +757,9 @@ private:
     // private save functions.
     //  returns false if saving failed for whatever reason
     bool save_factions_missions_npcs();
-    bool save_dimension_data();
-    bool load_dimension_data();
-    void serialize_dimension_data(std::ostream& fout);
     void serialize_master(std::ostream& fout);
     // returns false if saving failed for whatever reason
+    bool save_dimension_data();
     bool save_artifacts();
     // returns false if saving failed for whatever reason
     bool save_maps();

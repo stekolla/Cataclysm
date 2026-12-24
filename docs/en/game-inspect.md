@@ -251,14 +251,14 @@ identical across revisions, toolchains, or generator changes.
 ```
 
 `find` searches a fresh world using normal placement, without changing placement weights.
-It reports the generated overmaps, matching coordinates and rotations, and available
-regional metadata. `--inspect` adds the first matching map if there is one. A miss is a
+It reports the generated overmaps and matching coordinates and rotations.
+`--inspect` adds the first matching map if there is one. A miss is a
 valid result (`found: false`), and it does not prove a rare location cannot spawn.
 Searches start at ground-level tiles. For fixed specials the tool matches their full footprint;
 when that is not possible, it groups adjacent tiles with the same recorded special ID and omits
 rotation. Such groups are estimates and cannot distinguish touching instances of the same special.
 
-`region` reports per-overmap regional metadata, city counts, and terrain and special
+`region` reports per-overmap city counts and terrain and special
 distributions, plus aggregate counts. By default it reports the ten most common IDs in
 each category; use `--full` to retain all counts. `--location` limits counts to tiles of that
 special or terrain. Special counts measure occupied ground-level overmap tiles, not

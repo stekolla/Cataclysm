@@ -15,8 +15,6 @@
 
 #include <algorithm>
 
-static const regional_settings dummy_regional_settings;
-
 void mapgen_arguments::merge(const mapgen_arguments& other) {
     for (const std::pair<const std::string, cata_variant>& p : other.map) {
         map[p.first] = p.second;
@@ -33,9 +31,7 @@ mapgendata::mapgendata(mapgen_constructor& mp, dummy_settings_t)
       mission_(nullptr),
       omapbuf_(get_primary_overmapbuffer()),
       pos(tripoint_zero),
-      region(dummy_regional_settings),
-      m(mp),
-      default_groundcover(region.default_groundcover) {
+      m(mp) {
     oter_id any = oter_id("field");
     t_above = t_below = terrain_type_ = any;
     std::ranges::fill(t_nesw, any);
@@ -52,9 +48,7 @@ mapgendata::mapgendata(
       t_above(omap.ter(over + tripoint_above)),
       t_below(omap.ter(over + tripoint_below)),
       pos(over),
-      region(omap.get_settings(over)),
-      m(mp),
-      default_groundcover(region.default_groundcover) {
+      m(mp) {
     bool ignore_rotation = terrain_type_->has_flag(oter_flags::ignore_rotation_for_adjacency);
     int rotation = ignore_rotation ? 0 : terrain_type_->get_rotation();
     auto set_neighbour = [&](int index, direction dir) {
@@ -165,13 +159,15 @@ auto mapgendata::dir(int dir_in) -> int& {
 }
 
 void mapgendata::square_groundcover(const point_omt_ms& p1, const point_omt_ms& p2) const {
-    m.draw_square_ter(default_groundcover, p1, p2);
+    m.draw_square_ter(get_mapgen_settings().default_groundcover, p1, p2);
 }
 
-void mapgendata::fill_groundcover() const { m.draw_fill_background(default_groundcover); }
+void mapgendata::fill_groundcover() const {
+    m.draw_fill_background(get_mapgen_settings().default_groundcover);
+}
 
 auto mapgendata::is_groundcover(const ter_id& iid) const -> bool {
-    for (const auto& pr : default_groundcover) {
+    for (const auto& pr : get_mapgen_settings().default_groundcover) {
         if (pr.obj == iid) { return true; }
     }
 
@@ -179,7 +175,7 @@ auto mapgendata::is_groundcover(const ter_id& iid) const -> bool {
 }
 
 auto mapgendata::groundcover() const -> ter_id {
-    const ter_id* tid = default_groundcover.pick();
+    const ter_id* tid = get_mapgen_settings().default_groundcover.pick();
     return tid != nullptr ? *tid : t_null;
 }
 
