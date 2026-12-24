@@ -884,9 +884,8 @@ static void draw_ascii(
             // Ok, we found something
             if (info) {
                 const bool explored = show_explored && ACTIVE_OVERMAP_BUFFER.is_explored(omp);
-                ter_color =
-                    explored ? c_dark_gray : info->get_color(uistate.overmap_show_land_use_codes);
-                ter_sym = info->get_symbol(uistate.overmap_show_land_use_codes);
+                ter_color = explored ? c_dark_gray : info->get_color(uistate.overmap_show_land_use);
+                ter_sym = info->get_symbol(uistate.overmap_show_land_use);
             }
         };
 
@@ -1449,8 +1448,7 @@ static void draw_om_sidebar(
         print_hint("TOGGLE_MAP_NOTES", uistate.overmap_show_map_notes ? c_pink : c_magenta);
         print_hint("TOGGLE_BLINKING", uistate.overmap_blinking ? c_pink : c_magenta);
         print_hint("TOGGLE_OVERLAYS", show_overlays ? c_pink : c_magenta);
-        print_hint("TOGGLE_LAND_USE_CODES",
-                   uistate.overmap_show_land_use_codes ? c_pink : c_magenta);
+        print_hint("TOGGLE_LAND_USE_CODES", uistate.overmap_show_land_use ? c_pink : c_magenta);
         print_hint("TOGGLE_CITY_LABELS", uistate.overmap_show_city_labels ? c_pink : c_magenta);
         print_hint("TOGGLE_EXPLORED", is_explored ? c_pink : c_magenta);
         print_hint("TOGGLE_MARK_PATH", is_path ? c_pink : c_magenta);
@@ -2146,7 +2144,7 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
                 show_explored = !show_explored;
             }
         } else if (action == "TOGGLE_LAND_USE_CODES") {
-            uistate.overmap_show_land_use_codes = !uistate.overmap_show_land_use_codes;
+            uistate.overmap_show_land_use = !uistate.overmap_show_land_use;
         } else if (action == "TOGGLE_MAP_NOTES") {
             uistate.overmap_show_map_notes = !uistate.overmap_show_map_notes;
         } else if (action == "TOGGLE_CITY_LABELS") {

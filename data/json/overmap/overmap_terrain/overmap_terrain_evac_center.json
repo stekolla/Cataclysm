@@ -3,6 +3,7 @@
     "type": "overmap_terrain",
     "abstract": "generic_evac_center",
     "name": "refugee center",
+    "land_use": "institutional",
     "see_cost": 5,
     "flags": [ "SOURCE_PEOPLE" ]
   },
@@ -10,12 +11,14 @@
     "type": "overmap_terrain",
     "abstract": "generic_fence",
     "name": "fence",
+    "land_use": "institutional",
     "color": "light_gray"
   },
   {
     "type": "overmap_terrain",
     "abstract": "generic_evac_road",
     "name": "road",
+    "land_use": "transportation",
     "looks_like": "road",
     "color": "dark_gray",
     "see_cost": 1
@@ -58,6 +61,7 @@
       "evac_center_19_z1"
     ],
     "name": "refugee center roof",
+    "land_use": "institutional",
     "sym": "┼",
     "color": "white",
     "see_cost": 2

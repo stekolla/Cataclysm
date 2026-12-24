@@ -3,6 +3,7 @@
     "type": "overmap_terrain",
     "id": [ "robofachq_roof_a0", "robofachq_roof_a3" ],
     "name": "open air",
+    "land_use": "institutional",
     "looks_like": "open_air",
     "sym": ".",
     "color": "blue"
@@ -23,6 +24,7 @@
       "robofachq_sub_a3"
     ],
     "name": "hub 01",
+    "land_use": "institutional",
     "sym": "0",
     "color": "light_blue",
     "see_cost": 5
@@ -40,6 +42,7 @@
       "robofachq_exe_b3"
     ],
     "name": "Hub 01 — Administration",
+    "land_use": "institutional",
     "sym": "0",
     "color": "light_blue",
     "see_cost": 5
@@ -57,6 +60,7 @@
       "robofachq_hab_b3"
     ],
     "name": "Hub 01 — Habitation",
+    "land_use": "institutional",
     "sym": "0",
     "color": "light_blue",
     "see_cost": 5
@@ -74,6 +78,7 @@
       "robofachq_res_b3"
     ],
     "name": "Hub 01 — Research",
+    "land_use": "institutional",
     "sym": "0",
     "color": "light_blue",
     "see_cost": 5
@@ -91,6 +96,7 @@
       "robofachq_ai_b3"
     ],
     "name": "Hub 01 — Mainframe",
+    "land_use": "institutional",
     "sym": "0",
     "color": "light_blue",
     "see_cost": 5
@@ -108,6 +114,7 @@
       "robofachq_aiutl_b3"
     ],
     "name": "Hub 01 — Utilities",
+    "land_use": "institutional",
     "sym": "0",
     "color": "light_blue",
     "see_cost": 5
@@ -116,6 +123,7 @@
     "type": "overmap_terrain",
     "id": "robofachq_surface_entrance",
     "name": "Hub 01 — Surface",
+    "land_use": "institutional",
     "sym": "0",
     "color": "light_blue",
     "see_cost": 5,
@@ -125,6 +133,7 @@
     "type": "overmap_terrain",
     "id": "robofachq_surface_car_entrance",
     "name": "Hub 01 — Surface",
+    "land_use": "transportation",
     "sym": "0",
     "color": "light_blue",
     "see_cost": 5
@@ -133,6 +142,7 @@
     "type": "overmap_terrain",
     "id": "robofachq_surface_parking",
     "name": "hub 01 parking space",
+    "land_use": "transportation",
     "sym": "0",
     "color": "light_blue",
     "see_cost": 5

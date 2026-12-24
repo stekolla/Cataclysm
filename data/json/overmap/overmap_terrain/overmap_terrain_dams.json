@@ -4,6 +4,7 @@
     "//": "Legacy bridge that blocks river",
     "id": "dam",
     "copy-from": "generic_bridge",
+    "land_use": "industrial",
     "name": "Dam",
     "extras": "damhead_ground",
     "flags": [ "RIVER", "IGNORE_ROTATION_FOR_ADJACENCY", "IS_BRIDGE" ]
@@ -12,6 +13,7 @@
     "type": "overmap_terrain",
     "id": "dam_under",
     "copy-from": "generic_bridge",
+    "land_use": "industrial",
     "color": "dark_gray",
     "name": "Dam",
     "flags": [ "RIVER", "IGNORE_ROTATION_FOR_ADJACENCY", "IS_BRIDGE" ]
@@ -20,6 +22,7 @@
     "type": "overmap_terrain",
     "id": "dam_center_under",
     "copy-from": "generic_bridge",
+    "land_use": "industrial",
     "color": "dark_gray",
     "name": "Dam Passthrough",
     "flags": [ "RIVER", "IGNORE_ROTATION_FOR_ADJACENCY", "IS_BRIDGE" ]

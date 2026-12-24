@@ -35,6 +35,25 @@
 #include <sstream>
 #include <vector>
 
+TEST_CASE(
+    "overmap land use changes display without changing terrain behavior",
+    "[data][overmap][land_use]") {
+    const auto inherited = oter_str_id("test_inherited_land_use");
+    const auto overridden = oter_str_id("test_overridden_land_use");
+    REQUIRE(inherited.is_valid());
+    REQUIRE(overridden.is_valid());
+
+    CHECK(inherited->get_symbol(true) != inherited->get_symbol());
+    CHECK(inherited->get_color(true) != inherited->get_color());
+    CHECK(overridden->get_symbol(true) == overridden->get_symbol());
+    CHECK(overridden->get_color(true) == overridden->get_color());
+
+    for (const auto& terrain : {inherited, overridden}) {
+        CHECK(terrain->has_flag(oter_flags::wooded));
+        CHECK(terrain->has_flag(oter_flags::sound_absorption_forest));
+    }
+}
+
 TEST_CASE("city building selection preserves empty bins", "[integration][overmap][city]") {
     auto settings = city_settings{};
     const auto bins =

@@ -150,7 +150,11 @@ static const std::map<std::string, oter_flags> oter_flags_map = {
     {"SOURCE_VEHICLES", oter_flags::source_vehicles},
     {"SOURCE_WEAPON", oter_flags::source_weapon},
     {"IS_BRIDGE", oter_flags::is_bridge},
-    {"CANT_BE_UNIFORM", oter_flags::cant_be_uniform}};
+    {"CANT_BE_UNIFORM", oter_flags::cant_be_uniform},
+    {"WOODED", oter_flags::wooded},
+    {"SOUND_ABSORPTION_FOREST", oter_flags::sound_absorption_forest},
+    {"SOUND_ABSORPTION_OPEN", oter_flags::sound_absorption_open},
+    {"SOUND_ABSORPTION_LIGHT_VEGETATION", oter_flags::sound_absorption_light_vegetation}};
 
 /*
  * TODO: Needs to load from a JSON somwhere, move to json.

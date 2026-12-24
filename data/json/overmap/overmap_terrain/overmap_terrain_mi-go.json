@@ -6,7 +6,8 @@
     "sym": "<",
     "color": "dark_gray",
     "mondensity": 2,
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "land_use": "institutional"
   },
   {
     "type": "overmap_terrain",
@@ -15,7 +16,8 @@
     "sym": ">",
     "color": "light_gray",
     "mondensity": 2,
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "land_use": "institutional"
   },
   {
     "type": "overmap_terrain",
@@ -24,7 +26,8 @@
     "sym": ">",
     "color": "light_gray",
     "mondensity": 2,
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "land_use": "institutional"
   },
   {
     "type": "overmap_terrain",
@@ -33,7 +36,8 @@
     "sym": "_",
     "color": "light_gray",
     "mondensity": 2,
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "land_use": "transportation"
   },
   {
     "type": "overmap_terrain",
@@ -42,7 +46,8 @@
     "sym": ">",
     "color": "light_gray",
     "mondensity": 2,
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "land_use": "institutional"
   },
   {
     "type": "overmap_terrain",
@@ -52,6 +57,7 @@
     "sym": ">",
     "color": "light_gray",
     "looks_like": "mi-go_camp1",
-    "extend": { "flags": [ "RISK_HIGH" ] }
+    "extend": { "flags": [ "RISK_HIGH" ] },
+    "land_use": "institutional"
   }
 ]

@@ -283,6 +283,33 @@ const oter_type_t oter_type_t::null_type{};
 
 namespace io {
 
+template <> auto enum_to_string<oter_land_use>(oter_land_use use) -> std::string {
+    switch (use) {
+        case oter_land_use::none:
+            return "none";
+        case oter_land_use::residential:
+            return "residential";
+        case oter_land_use::commercial:
+            return "commercial";
+        case oter_land_use::mixed_use:
+            return "mixed_use";
+        case oter_land_use::industrial:
+            return "industrial";
+        case oter_land_use::institutional:
+            return "institutional";
+        case oter_land_use::recreational:
+            return "recreational";
+        case oter_land_use::agricultural:
+            return "agricultural";
+        case oter_land_use::transportation:
+            return "transportation";
+        case oter_land_use::last:
+            break;
+    }
+    debugmsg("Invalid overmap land use");
+    abort();
+}
+
 template <>
 auto enum_to_string<overmap_special_subtype>(overmap_special_subtype data) -> std::string {
     switch (data) {
@@ -423,13 +450,11 @@ static auto from_dir(om_direction::type dir) -> size_t {
 
 namespace {
 
-generic_factory<overmap_land_use_code> land_use_codes("overmap land use codes");
 generic_factory<oter_type_t> terrain_types("overmap terrain type");
 generic_factory<oter_t> terrains("overmap terrain");
 generic_factory<overmap_special> specials("overmap special");
 
 } // namespace
-IMPLEMENT_STRING_AND_INT_IDS(overmap_land_use_code, land_use_codes);
 IMPLEMENT_STRING_AND_INT_IDS(oter_type_t, terrain_types);
 IMPLEMENT_STRING_AND_INT_IDS(oter_t, terrains);
 IMPLEMENT_STRING_AND_INT_IDS(overmap_special, specials);
@@ -467,45 +492,6 @@ static void set_oter_ids() // FIXME: constify
     ot_forest_thick = oter_id("forest_thick");
     ot_forest_water = oter_id("forest_water");
     ot_river_center = oter_id("river_center");
-}
-
-auto overmap_land_use_code::get_symbol() const -> std::string { return utf32_to_utf8(symbol); }
-
-void overmap_land_use_code::load(const JsonObject& jo, const std::string& src) {
-    const bool strict = is_strict_enabled(src);
-    assign(jo, "land_use_code", land_use_code, strict);
-    assign(jo, "name", name, strict);
-    assign(jo, "detailed_definition", detailed_definition, strict);
-
-    optional(jo, was_loaded, "sym", symbol, unicode_codepoint_from_symbol_reader, NULL_UNICODE);
-
-    if (symbol == NULL_UNICODE) {
-        debugmsg("sym is not defined properly for land_use_code %s (%s)", id.c_str(), name);
-    }
-
-    assign(jo, "color", color, strict);
-}
-
-void overmap_land_use_code::finalize() {}
-
-void overmap_land_use_code::check() const {}
-
-void overmap_land_use_codes::load(const JsonObject& jo, const std::string& src) {
-    land_use_codes.load(jo, src);
-}
-
-void overmap_land_use_codes::finalize() {
-    for (const auto& elem : land_use_codes.get_all()) {
-        const_cast<overmap_land_use_code&>(elem).finalize(); // This cast is ugly, but safe.
-    }
-}
-
-void overmap_land_use_codes::check_consistency() { land_use_codes.check(); }
-
-void overmap_land_use_codes::reset() { land_use_codes.reset(); }
-
-auto overmap_land_use_codes::get_all() -> const std::vector<overmap_land_use_code>& {
-    return land_use_codes.get_all();
 }
 
 void overmap_special_connection::deserialize(const JsonObject& jo) {
@@ -718,7 +704,7 @@ void oter_type_t::load(const JsonObject& jo, const std::string& src) {
     assign(jo, "zombie_evolution_head_start_days", zombie_evolution_head_start_days, strict, 0);
     assign(jo, "spawns", static_spawns, strict);
     assign(jo, "color", color, strict);
-    assign(jo, "land_use_code", land_use_code, strict);
+    land_use = jo.get_enum_value("land_use", land_use);
 
     if (jo.has_member("looks_like")) {
         std::vector<std::string> ll;
@@ -837,27 +823,68 @@ auto oter_type_t::get_linear(size_t n) const -> oter_id {
 
 oter_t::oter_t(): oter_t(oter_type_t::null_type) {}
 
-oter_t::oter_t(const oter_type_t& type)
-    : type(&type),
-      id(type.id.str()),
-      symbol(type.symbol),
-      symbol_alt(type.land_use_code ? type.land_use_code->symbol : symbol) {}
+oter_t::oter_t(const oter_type_t& type): type(&type), id(type.id.str()), symbol(type.symbol) {}
 
 oter_t::oter_t(const oter_type_t& type, om_direction::type dir)
     : type(&type),
       id(type.id.str() + "_" + io::enum_to_string(dir)),
       dir(dir),
       symbol(om_direction::rotate_symbol(type.symbol, dir)),
-      symbol_alt(om_direction::rotate_symbol(
-          type.land_use_code ? type.land_use_code->symbol : type.symbol, dir)),
       line(om_lines::from_dir(dir)) {}
 
 oter_t::oter_t(const oter_type_t& type, size_t line)
     : type(&type),
       id(type.id.str() + om_lines::all[line].suffix),
       symbol(om_lines::all[line].symbol),
-      symbol_alt(om_lines::all[line].symbol),
       line(line) {}
+
+namespace {
+
+struct land_use_style {
+    uint32_t symbol;
+    nc_color color;
+};
+
+auto style_for(oter_land_use use) -> land_use_style {
+    switch (use) {
+        case oter_land_use::residential:
+            return {'R', c_yellow};
+        case oter_land_use::commercial:
+            return {'C', c_light_blue};
+        case oter_land_use::mixed_use:
+            return {'M', c_pink};
+        case oter_land_use::industrial:
+            return {'I', c_brown};
+        case oter_land_use::institutional:
+            return {'S', c_light_cyan};
+        case oter_land_use::recreational:
+            return {'P', c_light_green};
+        case oter_land_use::agricultural:
+            return {'A', c_green};
+        case oter_land_use::transportation:
+            return {'T', c_light_gray};
+        case oter_land_use::none:
+        case oter_land_use::last:
+            break;
+    }
+    debugmsg("No overlay style for this overmap land use");
+    abort();
+}
+
+} // namespace
+
+auto oter_t::get_symbol(bool show_land_use) const -> std::string {
+    return utf32_to_utf8(
+        show_land_use && type->land_use != oter_land_use::none
+            ? style_for(type->land_use).symbol
+            : symbol);
+}
+
+auto oter_t::get_color(bool show_land_use) const -> nc_color {
+    return show_land_use && type->land_use != oter_land_use::none
+             ? style_for(type->land_use).color
+             : type->color;
+}
 
 auto oter_t::get_mapgen_id() const -> std::string {
     return type->has_flag(oter_flags::line_drawing)

@@ -19,6 +19,7 @@
     ],
     "see_cost": 5,
     "name": "retirement home",
+    "land_use": "residential",
     "sym": "v",
     "color": "light_green"
   },
@@ -35,6 +36,7 @@
     ],
     "see_cost": 0,
     "name": "retirement home roof",
+    "land_use": "residential",
     "sym": "v",
     "color": "light_green"
   },
@@ -81,6 +83,7 @@
     ],
     "see_cost": 5,
     "name": "basement",
+    "land_use": "residential",
     "sym": "O",
     "color": "dark_gray"
   },
@@ -96,6 +99,7 @@
     ],
     "see_cost": 5,
     "name": "retirement home",
+    "land_use": "residential",
     "sym": ">",
     "color": "light_green"
   },
@@ -104,6 +108,7 @@
     "id": [ "retirement_community_3f_15", "retirement_community_3f_19", "retirement_community_3f_23" ],
     "see_cost": 0,
     "name": "retirement home roof",
+    "land_use": "residential",
     "sym": ">",
     "color": "light_green"
   },
@@ -119,6 +124,7 @@
     ],
     "see_cost": 0,
     "name": "road",
+    "land_use": "transportation",
     "color": "dark_gray",
     "looks_like": "road",
     "sym": "│"
@@ -130,6 +136,7 @@
     "color": "dark_gray",
     "looks_like": "road",
     "name": "retirement community entrance",
+    "land_use": "transportation",
     "sym": "│"
   },
   {
@@ -144,6 +151,7 @@
     ],
     "see_cost": 5,
     "name": "retirement home",
+    "land_use": "residential",
     "sym": "<",
     "color": "light_green"
   },
@@ -152,6 +160,7 @@
     "id": [ "retirement_community_3f_18", "retirement_community_3f_22", "retirement_community_3f_26" ],
     "see_cost": 0,
     "name": "retirement home roof",
+    "land_use": "residential",
     "sym": "<",
     "color": "light_green"
   },
@@ -160,6 +169,7 @@
     "id": [ "retirement_community_8", "retirement_community_14", "retirement_community_27", "retirement_community_33" ],
     "see_cost": 0,
     "name": "parking lot",
+    "land_use": "transportation",
     "sym": "O",
     "color": "dark_gray"
   },
@@ -174,6 +184,7 @@
     ],
     "see_cost": 0,
     "name": "road",
+    "land_use": "transportation",
     "color": "dark_gray",
     "looks_like": "road",
     "sym": "─"
@@ -183,6 +194,7 @@
     "id": [ "retirement_community_9", "retirement_community_13", "retirement_community_30" ],
     "see_cost": 0,
     "name": "road",
+    "land_use": "transportation",
     "color": "dark_gray",
     "looks_like": "road",
     "sym": "┬"
@@ -192,6 +204,7 @@
     "id": [ "retirement_community_28", "retirement_community_32" ],
     "see_cost": 0,
     "name": "road",
+    "land_use": "transportation",
     "color": "dark_gray",
     "looks_like": "road",
     "sym": "┴"
@@ -201,6 +214,7 @@
     "id": [ "retirement_community_34", "retirement_community_35", "retirement_community_36" ],
     "see_cost": 5,
     "name": "community building",
+    "land_use": "institutional",
     "sym": "C",
     "color": "pink"
   },
@@ -209,6 +223,7 @@
     "id": [ "retirement_community_38", "retirement_community_39", "retirement_community_40" ],
     "see_cost": 5,
     "name": "administration building",
+    "land_use": "institutional",
     "sym": "A",
     "color": "light_gray"
   },
@@ -217,6 +232,7 @@
     "id": [ "retirement_community_b_37", "retirement_community_b_38" ],
     "see_cost": 5,
     "name": "administration building basement",
+    "land_use": "institutional",
     "sym": "A",
     "color": "light_gray"
   },
@@ -225,6 +241,7 @@
     "id": [ "retirement_community_2f_34", "retirement_community_2f_35", "retirement_community_2f_36" ],
     "see_cost": 0,
     "name": "community building roof",
+    "land_use": "institutional",
     "sym": "C",
     "color": "pink"
   },
@@ -233,6 +250,7 @@
     "id": [ "retirement_community_2f_38", "retirement_community_2f_39", "retirement_community_2f_40" ],
     "see_cost": 0,
     "name": "administration building roof",
+    "land_use": "institutional",
     "sym": "A",
     "color": "light_gray"
   },
@@ -251,6 +269,7 @@
     ],
     "see_cost": 5,
     "name": "retirement community park",
+    "land_use": "recreational",
     "sym": "┼",
     "color": "green"
   },
@@ -277,6 +296,7 @@
     ],
     "see_cost": 5,
     "name": "retirement community park underground",
+    "land_use": "recreational",
     "sym": "┼",
     "color": "brown"
   },
@@ -285,6 +305,7 @@
     "id": [ "retirement_community_sewer" ],
     "see_cost": 5,
     "name": "sewer",
+    "land_use": "industrial",
     "sym": "┐",
     "color": "green"
   },

@@ -7,7 +7,7 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 2,
-    "flags": [ "NO_ROTATE" ]
+    "flags": [ "NO_ROTATE", "SOUND_ABSORPTION_OPEN" ]
   },
   {
     "type": "overmap_terrain",
@@ -18,7 +18,7 @@
     "color": "green",
     "see_cost": 3,
     "spawns": { "group": "GROUP_PARK_ANIMAL", "population": [ 0, 6 ], "chance": 5 },
-    "flags": [ "NO_ROTATE", "SOURCE_FORAGE" ]
+    "flags": [ "NO_ROTATE", "SOURCE_FORAGE", "WOODED", "SOUND_ABSORPTION_FOREST" ]
   },
   {
     "type": "overmap_terrain",
@@ -29,12 +29,13 @@
     "color": "green",
     "see_cost": 4,
     "spawns": { "group": "GROUP_PARK_ANIMAL", "population": [ 0, 6 ], "chance": 15 },
-    "flags": [ "NO_ROTATE", "SOURCE_FORAGE" ]
+    "flags": [ "NO_ROTATE", "SOURCE_FORAGE", "WOODED", "SOUND_ABSORPTION_FOREST" ]
   },
   {
     "type": "overmap_terrain",
     "abstract": "generic_rural_road",
     "name": "rural road",
+    "land_use": "transportation",
     "color": "brown",
     "see_cost": 5,
     "mondensity": 2,
@@ -122,6 +123,7 @@
     "type": "overmap_terrain",
     "abstract": "generic_rural_building",
     "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "agricultural",
     "name": "rural building",
     "sym": "#",
     "color": "i_brown",
@@ -132,6 +134,7 @@
     "type": "overmap_terrain",
     "abstract": "generic_rural_field",
     "copy-from": "generic_open_land",
+    "land_use": "agricultural",
     "looks_like": "2farm_1",
     "name": "field",
     "sym": "#",
@@ -272,6 +275,7 @@
     "type": "overmap_terrain",
     "id": [ "farm_2_roof", "farm_isherwood_2_roof", "horse_farm_13_roof", "horse_farm_isherwood_13_roof" ],
     "copy-from": "generic_rural_building",
+    "land_use": "residential",
     "name": "farm house roof",
     "sym": "^"
   },
@@ -306,6 +310,7 @@
       "2farm_roof_11"
     ],
     "copy-from": "generic_rural_building",
+    "land_use": "residential",
     "name": "farm house",
     "sym": "^"
   },
@@ -436,6 +441,7 @@
     "type": "overmap_terrain",
     "id": "farm_isherwood_2_cellar",
     "copy-from": "generic_rural_building",
+    "land_use": "residential",
     "name": "farm house cellar",
     "sym": "O"
   },
@@ -530,6 +536,7 @@
     "id": "cemetery_small",
     "type": "overmap_terrain",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "name": "small cemetery",
     "sym": "C",
     "color": "light_gray"
@@ -538,6 +545,7 @@
     "id": "orchard",
     "type": "overmap_terrain",
     "copy-from": "generic_city_building",
+    "land_use": "agricultural",
     "name": "orchard",
     "sym": "#",
     "color": "i_green",
@@ -673,6 +681,7 @@
     "type": "overmap_terrain",
     "id": "house_farm",
     "copy-from": "generic_rural_building",
+    "land_use": "residential",
     "name": "rural house",
     "sym": "^"
   },
@@ -680,6 +689,7 @@
     "type": "overmap_terrain",
     "id": "house_farm_roof",
     "copy-from": "generic_rural_building",
+    "land_use": "residential",
     "name": "rural house roof",
     "sym": "^"
   },
@@ -723,6 +733,7 @@
     "type": "overmap_terrain",
     "id": "farm_dairy_twd_11",
     "copy-from": "generic_rural_building",
+    "land_use": "transportation",
     "name": "farm road",
     "sym": "│"
   },
@@ -742,6 +753,7 @@
       "farm_dairy_twd_second_floor_4"
     ],
     "copy-from": "generic_rural_building",
+    "land_use": "residential",
     "name": "farm house 2nd floor",
     "sym": "^"
   },
@@ -804,6 +816,7 @@
     "type": "overmap_terrain",
     "id": [ "farm_stills_3_2nd", "farm_stills_3_roof" ],
     "copy-from": "generic_rural_building",
+    "land_use": "residential",
     "name": "farm house",
     "sym": "^"
   }

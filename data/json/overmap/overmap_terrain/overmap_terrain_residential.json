@@ -6,6 +6,7 @@
     "sym": "O",
     "color": "dark_gray",
     "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "residential",
     "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "flags": [ "KNOWN_UP", "GENERIC_LOOT" ]
   },
@@ -13,6 +14,7 @@
     "type": "overmap_terrain",
     "abstract": "generic_city_house",
     "copy-from": "generic_city_building",
+    "land_use": "residential",
     "name": "house",
     "color": "light_green",
     "see_cost": 2,
@@ -528,6 +530,7 @@
     "type": "overmap_terrain",
     "abstract": "apartments_tower_any",
     "name": "apartment tower",
+    "land_use": "residential",
     "sym": "A",
     "color": "light_green",
     "see_cost": 5,
@@ -592,6 +595,7 @@
     "type": "overmap_terrain",
     "abstract": "generic_city_trailerpark",
     "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "residential",
     "name": "trailer park",
     "sym": "#",
     "color": "i_white",
@@ -619,6 +623,7 @@
     "type": "overmap_terrain",
     "id": "homelesscamp",
     "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "residential",
     "name": "homeless camp",
     "sym": "H",
     "color": "green"
@@ -636,6 +641,7 @@
     "id": "derelict_property",
     "type": "overmap_terrain",
     "copy-from": "generic_city_building",
+    "land_use": "residential",
     "name": "derelict property",
     "sym": "X",
     "color": "i_brown"

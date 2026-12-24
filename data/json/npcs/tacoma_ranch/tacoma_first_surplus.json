@@ -3,6 +3,7 @@
     "type": "overmap_terrain",
     "id": "tacoma_weigh_station",
     "name": "Alder weigh station",
+    "land_use": "transportation",
     "looks_like": "generic_city_building_no_sidewalk",
     "sym": "W",
     "color": "light_gray",

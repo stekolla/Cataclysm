@@ -3,6 +3,7 @@
     "type": "overmap_terrain",
     "id": "tacoma_hoist_works",
     "name": "Barton hoist works",
+    "land_use": "industrial",
     "looks_like": "warehouse",
     "sym": "H",
     "color": "light_gray",

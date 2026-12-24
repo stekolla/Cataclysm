@@ -493,6 +493,7 @@
       "mil_blacksite_zm1_2_2"
     ],
     "name": "military blacksite",
+    "land_use": "institutional",
     "sym": "M",
     "color": "dark_gray",
     "see_cost": 5,

@@ -443,7 +443,6 @@ void DynamicDataLoader::initialize() {
     add("construction", &constructions::load);
     add("mapgen_color_palette", &MapgenColorPalette::load_palette);
     add("mapgen", &load_mapgen);
-    add("overmap_land_use_code", &overmap_land_use_codes::load);
     add("overmap_connection", &overmap_connections::load);
     add("overmap_location", &overmap_locations::load);
     add("overmap_special", &overmap_specials::load);
@@ -649,7 +648,6 @@ void DynamicDataLoader::unload_data() {
     npc_class::reset_npc_classes();
     npc_template::reset();
     overmap_connections::reset();
-    overmap_land_use_codes::reset();
     overmap_locations::reset();
     overmap_specials::reset();
     overmap_terrains::reset();
@@ -740,7 +738,6 @@ void DynamicDataLoader::finalize_loaded_data(loading_ui& ui) {
         {_("Traps"), &trap::finalize},
         {_("Terrain"), &set_ter_ids},
         {_("Furniture"), &finalize_furn},
-        {_("Overmap land use codes"), &overmap_land_use_codes::finalize},
         {_("Overmap terrain"), &overmap_terrains::finalize},
         {_("Overmap connections"), &overmap_connections::finalize},
         {_("Overmap specials"), &overmap_specials::finalize},
@@ -827,7 +824,6 @@ void DynamicDataLoader::check_consistency(loading_ui& ui) {
         {_("Martial arts"), &check_martialarts},
         {_("Mutations"), &mutation_branch::check_consistency},
         {_("Mutation Categories"), &mutation_category_trait::check_consistency},
-        {_("Overmap land use codes"), &overmap_land_use_codes::check_consistency},
         {_("Overmap connections"), &overmap_connections::check_consistency},
         {_("Overmap terrain"), &overmap_terrains::check_consistency},
         {_("Overmap locations"), &overmap_locations::check_consistency},

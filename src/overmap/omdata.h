@@ -25,69 +25,25 @@
 #include <vector>
 
 struct city;
-class overmap_land_use_code;
 class MonsterGroup;
-
-using overmap_land_use_code_id = string_id<overmap_land_use_code>;
 class JsonObject;
 struct mapgen_arguments;
 
-// Original land use codes seem to be based on the 2005 massachusetts land use codes. Only about
-// 4/5ths of these are really applicable.
+enum class oter_land_use {
+    none,
+    residential,
+    commercial,
+    mixed_use,
+    industrial,
+    institutional,
+    recreational,
+    agricultural,
+    transportation,
+    last
+};
 
-static const overmap_land_use_code_id land_use_code_cropland("cropland");
-static const overmap_land_use_code_id land_use_code_pasture("pasture");
-static const overmap_land_use_code_id land_use_code_forest("forest");
-static const overmap_land_use_code_id land_use_code_wetland("wetland");
-static const overmap_land_use_code_id land_use_code_mining("mining");
-static const overmap_land_use_code_id land_use_code_open_land("open_land");
-static const overmap_land_use_code_id land_use_code_recreation_participation(
-    "recreation_participation");
-static const overmap_land_use_code_id land_use_code_recreation_spectator("recreation_spectator");
-static const overmap_land_use_code_id land_use_code_recreation_water("recreation_water");
-static const overmap_land_use_code_id land_use_code_residential_multi("residential_multi");
-static const overmap_land_use_code_id land_use_code_residential_high("residential_high");
-static const overmap_land_use_code_id land_use_code_residential_medium("residential_medium");
-static const overmap_land_use_code_id land_use_code_residential_low("residential_low");
-static const overmap_land_use_code_id land_use_code_wetland_saltwater("wetland_saltwater");
-static const overmap_land_use_code_id land_use_code_commercial("commercial");
-static const overmap_land_use_code_id land_use_code_industrial("industrial");
-static const overmap_land_use_code_id land_use_code_transitional("transitional");
-static const overmap_land_use_code_id land_use_code_transportation("transportation");
-static const overmap_land_use_code_id land_use_code_waste_disposal("waste_disposal");
-static const overmap_land_use_code_id land_use_code_water("water");
-static const overmap_land_use_code_id land_use_code_cranberry_bog("cranberry_bog");
-static const overmap_land_use_code_id land_use_code_powerline_utility("powerline_utility");
-static const overmap_land_use_code_id land_use_code_saltwater_sandy_beach("saltwater_sandy_beach");
-static const overmap_land_use_code_id land_use_code_golf_course("golf_course");
-static const overmap_land_use_code_id land_use_code_marina("marina");
-static const overmap_land_use_code_id land_use_code_urban_public_institutional(
-    "urban_public_institutional");
-static const overmap_land_use_code_id land_use_code_cemetery("cemetery");
-static const overmap_land_use_code_id land_use_code_orchard("orchard");
-static const overmap_land_use_code_id land_use_code_nursery("nursery");
-static const overmap_land_use_code_id land_use_code_wetland_forest("wetland_forest");
-static const overmap_land_use_code_id land_use_code_residential_very_low("residential_very_low");
-static const overmap_land_use_code_id land_use_code_junkyard("junkyard");
-static const overmap_land_use_code_id land_use_code_brushland("brushland");
-
-class overmap_land_use_code {
-public:
-    overmap_land_use_code_id id = overmap_land_use_code_id::NULL_ID();
-
-    int land_use_code = 0;
-    std::string name;
-    std::string detailed_definition;
-    uint32_t symbol = 0;
-    nc_color color = c_black;
-
-    auto get_symbol() const -> std::string;
-
-    // Used by generic_factory
-    bool was_loaded = false;
-    void load(const JsonObject& jo, const std::string& src);
-    void finalize();
-    void check() const;
+template <> struct enum_traits<oter_land_use> {
+    static constexpr auto last = oter_land_use::last;
 };
 
 struct overmap_spawns {
@@ -155,6 +111,10 @@ enum class oter_flags : int {
     is_bridge,
     cant_be_uniform,
     sonar_detectable,
+    wooded,
+    sound_absorption_forest,
+    sound_absorption_open,
+    sound_absorption_light_vegetation,
     num_oter_flags
 };
 
@@ -171,7 +131,7 @@ public:
     std::string name; // Untranslated name
     uint32_t symbol = 0;
     nc_color color = c_black;
-    overmap_land_use_code_id land_use_code = overmap_land_use_code_id::NULL_ID();
+    oter_land_use land_use = oter_land_use::none;
     std::vector<std::string> looks_like;
     unsigned char see_cost = 0;    // Affects how far the player can see in the overmap
     unsigned char travel_cost = 5; // Affects the pathfinding and travel times
@@ -237,15 +197,11 @@ public:
 
     auto get_name() const -> std::string { return _(type->name); }
 
-    auto get_symbol(const bool from_land_use_code = false) const -> std::string {
-        return utf32_to_utf8(from_land_use_code ? symbol_alt : symbol);
-    }
+    auto get_symbol(bool show_land_use = false) const -> std::string;
 
     auto get_uint32_symbol() const -> uint32_t { return symbol; }
 
-    auto get_color(const bool from_land_use_code = false) const -> nc_color {
-        return from_land_use_code ? type->land_use_code->color : type->color;
-    }
+    auto get_color(bool show_land_use = false) const -> nc_color;
 
     // dir is only meaningful for rotatable, non-linear terrain.  If you
     // need an answer that also works for linear terrain, call
@@ -268,8 +224,6 @@ public:
     }
     auto get_static_spawns() const -> const overmap_static_spawns& { return type->static_spawns; }
 
-    auto get_land_use_code() const -> overmap_land_use_code_id { return type->land_use_code; }
-
     auto type_is(const oter_type_id& type_id) const -> bool;
     auto type_is(const oter_type_t& type) const -> bool;
 
@@ -285,13 +239,6 @@ public:
 
     auto is_river() const -> bool { return type->has_flag(oter_flags::river_tile); }
 
-    auto is_wooded() const -> bool {
-        return type->land_use_code == land_use_code_forest
-            || type->land_use_code == land_use_code_wetland
-            || type->land_use_code == land_use_code_wetland_forest
-            || type->land_use_code == land_use_code_wetland_saltwater;
-    }
-
     auto is_lake() const -> bool { return type->has_flag(oter_flags::lake); }
 
     auto is_lake_shore() const -> bool { return type->has_flag(oter_flags::lake_shore); }
@@ -303,7 +250,6 @@ public:
 private:
     om_direction::type dir = om_direction::type::none;
     uint32_t symbol;
-    uint32_t symbol_alt;
     size_t line = 0; // Index of line. Only valid in case of line drawing.
 };
 
@@ -321,14 +267,3 @@ void reset();
 auto get_all() -> const std::vector<oter_t>&;
 
 } // namespace overmap_terrains
-
-namespace overmap_land_use_codes {
-
-void load(const JsonObject& jo, const std::string& src);
-void finalize();
-void check_consistency();
-void reset();
-
-auto get_all() -> const std::vector<overmap_land_use_code>&;
-
-} // namespace overmap_land_use_codes

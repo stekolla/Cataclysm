@@ -3,6 +3,7 @@
     "type": "overmap_terrain",
     "abstract": "generic_private_resort",
     "name": "private resort",
+    "land_use": "recreational",
     "sym": "p",
     "color": "yellow",
     "see_cost": 5,

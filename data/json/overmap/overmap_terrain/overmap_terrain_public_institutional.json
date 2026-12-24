@@ -3,6 +3,7 @@
     "type": "overmap_terrain",
     "id": [ "church", "church_1" ],
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "name": "church",
     "sym": "C",
     "color": "light_red"
@@ -11,6 +12,7 @@
     "type": "overmap_terrain",
     "id": [ "church_roof", "church_2ndfloor_1", "church_3rdfloor_1", "church_roof_1" ],
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "name": "church roof",
     "sym": "C",
     "color": "light_red"
@@ -19,6 +21,7 @@
     "type": "overmap_terrain",
     "id": "church_steeple",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "name": "church steeple",
     "sym": "C",
     "color": "light_red"
@@ -27,6 +30,7 @@
     "type": "overmap_terrain",
     "id": "church_steeple_end",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "name": "church steeple",
     "sym": "C",
     "color": "light_red"
@@ -35,6 +39,7 @@
     "type": "overmap_terrain",
     "id": "church_steeple_roof",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "name": "church steeple",
     "sym": "C",
     "color": "light_red"
@@ -56,6 +61,7 @@
       "cathedral_3_SE"
     ],
     "name": "cathedral",
+    "land_use": "institutional",
     "sym": "C",
     "color": "i_light_red",
     "see_cost": 5,
@@ -90,6 +96,7 @@
     "id": [ "s_library", "s_library_1", "s_library_2" ],
     "name": "library",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "color": "i_brown",
     "extend": { "flags": [ "SOURCE_BOOKS", "SOURCE_LUXURY" ] }
   },
@@ -98,6 +105,7 @@
     "id": [ "s_library_roof", "s_library_roof_1", "s_library_roof_2" ],
     "name": "library roof",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "color": "i_brown"
   },
   {
@@ -106,6 +114,7 @@
     "id": [ "police", "police_1", "police_2" ],
     "name": "police station",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "color": "h_yellow",
     "extend": { "flags": [ "RISK_HIGH", "SOURCE_GUN", "SOURCE_AMMO" ] }
   },
@@ -115,6 +124,7 @@
     "id": [ "police_roof", "police_roof_1", "police_roof_2", "police_upper_roof_2" ],
     "name": "police station roof",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "color": "h_yellow"
   },
   {
@@ -123,6 +133,7 @@
     "id": "police_2ndfloor_1",
     "name": "police station 2nd floor",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "color": "h_yellow"
   },
   {
@@ -130,6 +141,7 @@
     "zombie_evolution_head_start_days": 28,
     "abstract": "generic_hospital",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "name": "hospital",
     "sym": "H",
     "color": "red",
@@ -163,6 +175,7 @@
     "type": "overmap_terrain",
     "id": [ "school_1_1", "school_1_3", "school_1_4", "school_1_5", "school_1_6", "school_1_7", "school_1_8", "school_1_9" ],
     "name": "regional school",
+    "land_use": "institutional",
     "sym": "s",
     "color": "light_blue",
     "see_cost": 5,
@@ -173,6 +186,7 @@
     "type": "overmap_terrain",
     "id": "school_1_2",
     "name": "regional school",
+    "land_use": "institutional",
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
@@ -211,6 +225,7 @@
       "school_4_9"
     ],
     "name": "regional school",
+    "land_use": "institutional",
     "sym": "s",
     "color": "light_blue",
     "see_cost": 5,
@@ -231,6 +246,7 @@
       "prison_1_9"
     ],
     "name": "prison",
+    "land_use": "institutional",
     "sym": "p",
     "color": "i_light_blue",
     "see_cost": 5,
@@ -271,6 +287,7 @@
       "prison_1_b_9_hidden"
     ],
     "name": "prison",
+    "land_use": "institutional",
     "sym": "p",
     "color": "i_light_blue",
     "see_cost": 5
@@ -317,6 +334,7 @@
     "id": [ "post_office", "post_office_1" ],
     "name": "post office",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "color": "blue"
   },
   {
@@ -324,6 +342,7 @@
     "id": [ "post_office_roof", "post_office_roof_1" ],
     "name": "post office roof",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "color": "blue"
   },
   {
@@ -331,6 +350,7 @@
     "id": "mortuary",
     "name": "mortuary",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "sym": "M",
     "color": "i_blue",
     "mondensity": 6
@@ -340,6 +360,7 @@
     "id": "mortuary_roof",
     "name": "mortuary roof",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "sym": "M",
     "color": "i_blue",
     "mondensity": 6
@@ -349,6 +370,7 @@
     "id": [ "fire_station", "fire_station_1" ],
     "name": "fire station",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "sym": "F",
     "color": "red"
   },
@@ -357,6 +379,7 @@
     "id": [ "fire_station_roof", "fire_station_roof_1" ],
     "name": "fire station roof",
     "copy-from": "generic_city_building",
+    "land_use": "institutional",
     "sym": "F",
     "color": "red"
   },
@@ -364,6 +387,7 @@
     "type": "overmap_terrain",
     "id": [ "homeless_0_0_0", "homeless_1_0_0" ],
     "name": "homeless shelter",
+    "land_use": "institutional",
     "sym": "H",
     "color": "green",
     "see_cost": 2,
@@ -374,6 +398,7 @@
     "type": "overmap_terrain",
     "id": [ "homeless_0_0_1", "homeless_1_0_1", "homeless_0_0_2", "homeless_1_0_2", "homeless_0_0_roof", "homeless_1_0_roof" ],
     "name": "homeless shelter",
+    "land_use": "institutional",
     "sym": "H",
     "color": "green",
     "see_cost": 2,
@@ -383,6 +408,7 @@
     "type": "overmap_terrain",
     "id": [ "town_hall_0_0_0", "town_hall_1_0_0", "town_hall_0_1_0", "town_hall_1_1_0" ],
     "name": "town hall",
+    "land_use": "institutional",
     "sym": "^",
     "color": "i_black",
     "see_cost": 2,
@@ -392,6 +418,7 @@
     "type": "overmap_terrain",
     "id": [ "town_hall_0_0_1", "town_hall_1_0_1", "town_hall_0_1_1", "town_hall_1_1_1" ],
     "name": "town hall",
+    "land_use": "institutional",
     "sym": "^",
     "color": "i_black",
     "see_cost": 2,
@@ -401,6 +428,7 @@
     "type": "overmap_terrain",
     "id": [ "town_hall_0_0_roof", "town_hall_1_0_roof", "town_hall_0_1_roof", "town_hall_1_1_roof" ],
     "name": "town hall",
+    "land_use": "institutional",
     "sym": ".",
     "color": "light_blue",
     "see_cost": 2,
@@ -418,6 +446,7 @@
       "sealab_small_-5"
     ],
     "name": "freshwater research station",
+    "land_use": "institutional",
     "sym": "~",
     "color": "yellow",
     "see_cost": 1,

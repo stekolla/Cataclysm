@@ -37,6 +37,7 @@
       "oil_platform_4c_5"
     ],
     "name": "oil platform",
+    "land_use": "industrial",
     "sym": "O",
     "color": "red",
     "spawns": { "group": "GROUP_LAKE_INDUSTRIAL", "population": [ 15, 20 ], "chance": 100 },
@@ -54,6 +55,7 @@
       "oil_platform_3c_4"
     ],
     "name": "oil platform",
+    "land_use": "industrial",
     "sym": "O",
     "color": "red",
     "spawns": { "group": "GROUP_LAKE_INDUSTRIAL", "population": [ 25, 35 ], "chance": 100 },
@@ -158,6 +160,7 @@
       "oil_platform_4c_z-9"
     ],
     "name": "oil platform",
+    "land_use": "industrial",
     "sym": "O",
     "color": "red",
     "flags": [ "RISK_HIGH", "LAKE", "SOURCE_FUEL", "GENERIC_LOOT" ]

@@ -27,6 +27,7 @@
     "type": "overmap_terrain",
     "id": "trailer_public_10",
     "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "recreational",
     "name": "pavilion",
     "sym": "A",
     "color": "i_green"
@@ -35,6 +36,7 @@
     "type": "overmap_terrain",
     "id": "trailer_public_10_roof",
     "copy-from": "generic_city_building_roof",
+    "land_use": "recreational",
     "name": "pavilion roof",
     "sym": "A",
     "color": "i_green"
@@ -60,7 +62,8 @@
     "name": "administration building",
     "sym": "A",
     "color": "cyan",
-    "copy-from": "generic_city_house_no_sidewalk"
+    "copy-from": "generic_city_house_no_sidewalk",
+    "land_use": "institutional"
   },
   {
     "type": "overmap_terrain",
@@ -68,7 +71,8 @@
     "name": "administration building roof",
     "sym": "A",
     "color": "cyan",
-    "copy-from": "generic_city_house_roof"
+    "copy-from": "generic_city_house_roof",
+    "land_use": "institutional"
   },
   {
     "type": "overmap_terrain",
@@ -81,6 +85,7 @@
     "type": "overmap_terrain",
     "id": "trailer_hub_11",
     "copy-from": "trailer_road",
+    "land_use": "residential",
     "sym": "─"
   },
   {
@@ -113,6 +118,7 @@
     "type": "overmap_terrain",
     "id": [ "trailer_public_00", "trailer_public_00_roof" ],
     "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "industrial",
     "name": "garbage collection point",
     "sym": "D",
     "color": "i_brown"

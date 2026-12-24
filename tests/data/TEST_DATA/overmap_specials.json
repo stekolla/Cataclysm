@@ -1,13 +1,35 @@
 [
   {
     "type": "overmap_terrain",
+    "abstract": "test_land_use_parent",
+    "name": "land use fixture",
+    "land_use": "residential",
+    "sym": ".",
+    "color": "green",
+    "flags": [ "NO_ROTATE", "WOODED", "SOUND_ABSORPTION_FOREST" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "test_inherited_land_use",
+    "copy-from": "test_land_use_parent",
+    "mapgen": [ { "method": "json", "object": { "fill_ter": "t_grass" } } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "test_overridden_land_use",
+    "copy-from": "test_land_use_parent",
+    "land_use": "none",
+    "mapgen": [ { "method": "json", "object": { "fill_ter": "t_grass" } } ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": "test_seeded_fallback_ground",
     "copy-from": "generic_open_land",
     "name": "reservation test ground",
     "sym": ".",
     "color": "brown",
     "see_cost": 2,
-    "flags": [ "NO_ROTATE" ],
+    "flags": [ "NO_ROTATE", "SOUND_ABSORPTION_OPEN" ],
     "mapgen": [ { "weight": 1000, "method": "json", "object": { "fill_ter": "t_grass" } } ]
   },
   {
@@ -23,7 +45,7 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 2,
-    "flags": [ "NO_ROTATE" ],
+    "flags": [ "NO_ROTATE", "SOUND_ABSORPTION_OPEN" ],
     "mapgen": [ { "weight": 1000, "method": "json", "object": { "fill_ter": "t_grass" } } ]
   },
   {

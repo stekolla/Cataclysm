@@ -3,6 +3,7 @@
     "type": "overmap_terrain",
     "abstract": "generic_mansion",
     "name": "mansion",
+    "land_use": "residential",
     "sym": "M",
     "color": "light_green",
     "see_cost": 5,

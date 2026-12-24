@@ -393,7 +393,7 @@ auto game::look_around_state::print_terrain_info(
     const oter_id& cur_ter_m =
         get_overmapbuffer(session.current_dimension_id_)
             .ter(tripoint_abs_omt(project_to<coords::omt>(bub_to_abs(lp))));
-    const auto location_color = cur_ter_m->get_color(uistate.overmap_show_land_use_codes);
+    const auto location_color = cur_ter_m->get_color(uistate.overmap_show_land_use);
     const auto terrain_desc = terrain.description.translated();
     const std::string tile = m.tername(lp);
     const auto concealment = m.coverage(lp);

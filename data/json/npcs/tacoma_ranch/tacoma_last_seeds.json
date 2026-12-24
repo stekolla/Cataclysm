@@ -3,6 +3,7 @@
     "type": "overmap_terrain",
     "id": "keene_smallholding",
     "name": "overgrown smallholding",
+    "land_use": "agricultural",
     "looks_like": "house_farm",
     "sym": "f",
     "color": "light_green",

@@ -561,6 +561,7 @@
       "outlet_mall_3_4"
     ],
     "name": "outlet mall",
+    "land_use": "commercial",
     "sym": "M",
     "color": "i_red",
     "looks_like": "mall_a_50",
@@ -571,6 +572,7 @@
     "type": "overmap_terrain",
     "id": [ "outlet_mall_0_2", "outlet_mall_1_2", "outlet_mall_2_2" ],
     "name": "park",
+    "land_use": "recreational",
     "sym": "O",
     "color": "green",
     "looks_like": "park",
@@ -592,6 +594,7 @@
       "outlet_mall_5_4"
     ],
     "name": "parking lot",
+    "land_use": "transportation",
     "sym": "O",
     "color": "dark_gray",
     "looks_like": "s_lot",
@@ -640,6 +643,7 @@
       "outlet_mall_z1_3_4"
     ],
     "name": "outlet mall roof",
+    "land_use": "commercial",
     "sym": "M",
     "color": "i_red",
     "looks_like": "mall_a_50",

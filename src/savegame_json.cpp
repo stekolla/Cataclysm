@@ -4690,7 +4690,7 @@ void uistatedata::serialize(JsonOut& json) const {
     json.member("overmap_blinking", overmap_blinking);
     json.member("overmap_show_overlays", overmap_show_overlays);
     json.member("overmap_show_map_notes", overmap_show_map_notes);
-    json.member("overmap_show_land_use_codes", overmap_show_land_use_codes);
+    json.member("overmap_show_land_use_codes", overmap_show_land_use);
     json.member("overmap_show_city_labels", overmap_show_city_labels);
     json.member("overmap_show_forest_trails", overmap_show_forest_trails);
     json.member("overmap_highlighted_omts", overmap_highlighted_omts);
@@ -4747,7 +4747,7 @@ void uistatedata::deserialize(const JsonObject& jo) {
     jo.read("overmap_blinking", overmap_blinking);
     jo.read("overmap_show_overlays", overmap_show_overlays);
     jo.read("overmap_show_map_notes", overmap_show_map_notes);
-    jo.read("overmap_show_land_use_codes", overmap_show_land_use_codes);
+    jo.read("overmap_show_land_use_codes", overmap_show_land_use);
     jo.read("overmap_show_city_labels", overmap_show_city_labels);
     jo.read("overmap_show_forest_trails", overmap_show_forest_trails);
     jo.read("overmap_highlighted_omts", overmap_highlighted_omts);

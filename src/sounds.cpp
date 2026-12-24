@@ -403,59 +403,19 @@ static std::vector<sound_event> sound_batch_floodfill_que;
 // Returns the reduction in dB due to terrain in mdB (100ths of a decibel) for a given terrain
 // Grab this once and store the results.
 static short terrain_sound_attenuation(tripoint_abs_omt omtpos, season_type season) {
-    // This is a bit heinous, but we have to step through several structs to actually get to the int
-    // code number for the land use codes. 40 land use cases in total. We either use the integer
-    // identifier, or the string id. Int id is significantly easier to expand upon later or mod. We
-    // only care about the terrain around the player.
-    const int landusecodenum =
-        get_overmapbuffer(get_avatar().get_dimension())
-            .ter(omtpos)
-            .obj()
-            .get_land_use_code()
-            ->land_use_code;
-    // Forests have less attenuation in the fall, and during winter sound attenuation is higher
-    // accross the board because of expected ambient snow, which is a extremely strong sound
-    // attenuator and can absorb somewhere between 50% and 90% of high frequency sound. const
-    // season_type season = season_of_year( calendar::turn ); Attenuation bonus from expected
-    // ambient snow. These are approximates from US Army ERDC research on the effects of snow cover
-    // on sound propagation of .45 ACP and other high frequency sounds.
+    const auto& terrain = get_overmapbuffer(get_avatar().get_dimension()).ter(omtpos).obj();
     const short snowbonus =
         season != WINTER ? SOUND_ABSORPTION_OPEN_FIELD : SOUND_ABSORPTION_SNOW_BONUS;
 
-    // We want 4 total cases, open field, light vegitation/agriculture, urban, and forest/heavy
-    // vegitation. Return urban if none of the specified use codes, i.e., 0 Technically how much a
-    // sound is attenuated also heavily depends on its frequency, But we are mostly concerned with
-    // the "high frequency" portion of sounds (1kHz+) High frequency sounds are what most creatures
-    // can easily pinpoint the direction of. Gunshots are really a meddly of sounds across a very
-    // wide frequency band, but we care about the high frequency portion.
-
-    // This is the really heinous bit. We either use the integer id, or the string id. Integer id it
-    // is.
-    if (landusecodenum == 3 || landusecodenum == 37 || landusecodenum == 35) {
-        // Heavy vegitation or forest. Heaviest attenuation, except in the fall.
+    if (terrain.has_flag(oter_flags::sound_absorption_forest)) {
         return snowbonus
              + (season == AUTUMN ? SOUND_ABSORPTION_FOREST_FALL : SOUND_ABSORPTION_FOREST);
-
-    } else if (landusecodenum == 6 || landusecodenum == 9 || landusecodenum == 20
-               || landusecodenum == 25 || landusecodenum == 26) {
-        // Open field. No reduction to sound signature, unless its winter!
-        return snowbonus;
-
-    } else if (landusecodenum == 1 || landusecodenum == 2 || landusecodenum == 4
-               || landusecodenum == 5 || landusecodenum == 14 || landusecodenum == 17
-               || landusecodenum == 23 || landusecodenum == 34 || landusecodenum == 40) {
-        // Light vegitation or agriculture. Light attenuation.
-        // Farms are no longer tended, so probably overgrown.
-        // Farmland is actually spectacular at attenuating low frequency sound, but we dont care
-        // about that too much here.
-        return snowbonus + SOUND_ABSORPTION_LIGHT_VEGITATION;
-
-    } else {
-        // Default is an urban enviornment. There are alot of codes that go into here.
-        // Not great at short range attenuation, better at long range attenuation.
-        // More attenuation in the winter.
-        return snowbonus + SOUND_ABSORPTION_OPEN_FIELD;
     }
+    if (terrain.has_flag(oter_flags::sound_absorption_open)) { return snowbonus; }
+    if (terrain.has_flag(oter_flags::sound_absorption_light_vegetation)) {
+        return snowbonus + SOUND_ABSORPTION_LIGHT_VEGITATION;
+    }
+    return snowbonus + SOUND_ABSORPTION_OPEN_FIELD;
 }
 
 void map::cull_heard_sounds() {

@@ -10,6 +10,31 @@ For city buildings, add the building ID and a weight to the appropriate `city` p
 [shared map generation settings](../../data/json/regional_map_settings.json). A `city_building`
 definition alone does not put a building in a city's selection pool.
 
+## Classify terrain by function
+
+Set `land_use` on an overmap terrain definition or on a shared `copy-from` parent. Use the
+site's function, not its density, wealth, or architectural style. Override the inherited value
+for exceptions, such as a building that combines apartments with shops.
+
+| `land_use`       | Overmap overlay                 | Use for                                                            |
+| ---------------- | ------------------------------- | ------------------------------------------------------------------ |
+| `none` (default) | Normal terrain symbol and color | Undeveloped or natural terrain                                     |
+| `residential`    | Yellow `R`                      | Homes and apartment buildings                                      |
+| `commercial`     | Light blue `C`                  | Shops, offices, hotels, and services                               |
+| `mixed_use`      | Pink `M`                        | Buildings or blocks with distinct uses, such as housing over shops |
+| `industrial`     | Brown `I`                       | Manufacturing, warehousing, mining, and utilities                  |
+| `institutional`  | Light cyan `S`                  | Schools, hospitals, civic buildings, and military facilities       |
+| `recreational`   | Light green `P`                 | Parks, sports facilities, and entertainment venues                 |
+| `agricultural`   | Green `A`                       | Farms, orchards, and other cultivated land                         |
+| `transportation` | Light gray `T`                  | Roads, rail, airports, and parking                                 |
+
+Press **A** (Toggle Land Use) on the text overmap to see the overlay. This view is available
+when **Use tiles to display overmap** is off. The classification does not affect placement or
+gameplay. Use explicit overmap terrain flags for gameplay: `WOODED` for
+wooded-terrain checks and `SOUND_ABSORPTION_FOREST`, `SOUND_ABSORPTION_OPEN`, or
+`SOUND_ABSORPTION_LIGHT_VEGETATION` for outdoor sound attenuation. Terrain without an
+attenuation flag uses the default sound behavior.
+
 ## Match an overmap terrain
 
 Check whether the caller needs an exact ID, a type, or a prefix. For `OtMatchType.PREFIX` or

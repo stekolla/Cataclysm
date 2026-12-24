@@ -641,6 +641,7 @@
       "nuclear_plant_8_3_7"
     ],
     "name": "nuclear plant",
+    "land_use": "industrial",
     "sym": "N",
     "color": "red",
     "see_cost": 5

@@ -1560,7 +1560,7 @@
     "type": "keybinding",
     "id": "TOGGLE_LAND_USE_CODES",
     "category": "OVERMAP",
-    "name": "Toggle Land Use Codes",
+    "name": "Toggle Land Use",
     "bindings": [ { "input_method": "keyboard", "key": "A" } ]
   },
   {
