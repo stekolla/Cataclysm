@@ -67,6 +67,12 @@ def _parser():
     apply = command("apply", "validate structured map changes (dry run unless --write)", map_id=True)
     apply.add_argument("--operations", type=Path, required=True)
     apply.add_argument("--write", action="store_true", help="persist the validated changes")
+    architecture = command("architecture", "preview and compile a single-tile construction plan")
+    architecture.add_argument("--id", required=True, help="unused location ID for the temporary definition")
+    architecture.add_argument("--plan", type=Path, required=True, help="plan or previous architecture draft JSON")
+    architecture.add_argument("--mapgen-output", type=Path, help="write the native definitions outside game data")
+    architecture.add_argument("--validate-native", action="store_true", help="generate in isolated game data")
+    architecture.add_argument("--generated-map", type=Path, help="write a native capture (requires --validate-native)")
     return parser
 
 
@@ -158,6 +164,46 @@ def _apply(repo, key, doc, path, write):
     return {"dry_run": True, "revision": revision, "warnings": validated["warnings"]}
 
 
+def _construction(repo, args):
+    from pydantic import TypeAdapter
+
+    from .construction import Construction, Plan
+    from .generation_content import ContentID
+
+    if args.generated_map and not args.validate_native:
+        raise ValueError("--generated-map requires --validate-native.")
+    destinations = [path.resolve() for path in (args.mapgen_output, args.generated_map) if path is not None]
+    if len(set(destinations)) != len(destinations):
+        raise ValueError("Mapgen and generated map output paths must be different.")
+    for path in destinations:
+        if path.is_relative_to((repo.root / "data").resolve()):
+            raise ValueError("Architecture output must stay outside game data.")
+        if path.exists():
+            raise FileExistsError(f"Architecture output already exists: {path}")
+
+    content_id = TypeAdapter(ContentID).validate_python(args.id)
+    source = json.loads(args.plan.read_text(encoding="utf-8"))
+    if isinstance(source, dict) and source.get("kind") == "architecture-draft":
+        source = source["plan"]
+    construction = Construction(repo, Plan.model_validate(source))
+    outputs = construction.compile(content_id)
+    result = {"content_id": content_id, **construction.preview()}
+    if args.validate_native:
+        result["evidence"], capture = construction.validate_native(content_id, outputs)
+        if args.generated_map:
+            path = args.generated_map.resolve()
+            with path.open("x", encoding="utf-8") as file:
+                json.dump(capture, file, ensure_ascii=False)
+            result["generated_map"] = str(path)
+    if args.mapgen_output:
+        path = args.mapgen_output.resolve()
+        (_, native), = outputs.values()
+        with path.open("xb") as file:
+            file.write(native)
+        result["mapgen_output"] = str(path)
+    return result
+
+
 def _run(args):
     if args.command in (None, "serve"):
         import uvicorn
@@ -176,6 +222,8 @@ def _run(args):
         return repo.maps(args.search, args.limit)
     if args.command == "search-tiles":
         return repo.tiles(args.query, args.layer, args.limit)
+    if args.command == "architecture":
+        return _construction(repo, args)
     key = repo.resolve(args.id)
     if args.command == "render":
         return _render(args.root, key, args.tileset, args.output)

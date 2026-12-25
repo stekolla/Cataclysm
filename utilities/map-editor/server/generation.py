@@ -8,7 +8,7 @@ import re
 import threading
 import time
 from contextlib import AsyncExitStack
-from typing import Annotated, Literal
+from typing import Literal
 from uuid import uuid4
 
 from pydantic import Field
@@ -21,15 +21,14 @@ from .design import (
 )
 from .design_session import Entry, MapPlacement, MapRoomOption, MapSpace, Views, checkpoint_scene, entry
 from .generation_content import (
-    Source, Target, compile_draft, draft_floor, fingerprint, output_fingerprint, read_source, source_maps, survey_floor,
-    target_from_map, validate_draft,
+    ContentID, Source, Target, compile_draft, draft_floor, fingerprint, output_fingerprint, read_source, source_maps,
+    survey_floor, target_from_map, validate_draft,
 )
 from .locations import site_roles
 from .repository import ConflictError, _stage, mapgen_reuse
 
 LOG = logging.getLogger(__name__)
 STAGES = ("intent", "concept", "architecture", "furnishing", "storytelling", "gameplay", "review", "compile")
-ContentID = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{2,43}$")]
 
 
 class MapFocus(Model):

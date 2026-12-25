@@ -8,6 +8,8 @@ import pytest
 from server import planner, shells
 from server.ai.designer import response_schema
 from server.app import create_app
+from server.cli import main
+from server.construction import Construction, Plan
 from server.design import (
     Architecture, Arrangement, Concept, Constraint, Floor, Furnishing, Object, Population, Region, Review,
     Scope, Sketch, SpatialError, Tile, polygon,
@@ -48,6 +50,106 @@ def fixture_repo(root, assets=()):
     ]))
     (data / "mapgen").mkdir()
     return Repository(root)
+
+
+@pytest.fixture
+def construction(tmp_path):
+    repo = fixture_repo(tmp_path, [
+        {"type": "terrain", "id": "t_wall", "name": "wall", "move_cost": 0},
+        {"type": "terrain", "id": "t_paving", "name": "paving", "move_cost": 2},
+        {"type": "terrain", "id": "t_locked", "name": "locked door", "move_cost": 0, "flags": ["LOCKED"]},
+    ])
+    plan = {
+        "title": "Test construction", "base": "t_floor",
+        "areas": [{"terrain": "t_paving", "rect": [3, 0, 7, 5]}],
+        "boundaries": [{"terrain": "t_wall", "from": [2, 5], "to": [8, 5]}],
+        "openings": [{"id": "entry", "terrain": "t_locked", "from": [4, 5], "to": [5, 5], "axis": "ns",
+                      "connects": ["front", "inside"]}],
+        "spaces": [{"name": "front", "rect": [3, 0, 7, 5], "approach": [3, 3]},
+                   {"name": "inside", "rect": [3, 6, 8, 10], "approach": [4, 6]},
+                   {"name": "isolated", "rect": [12, 12, 16, 16], "approach": [13, 13]}],
+        "routes": [{"connects": ["front", "inside"]}],
+    }
+    return repo, plan
+
+
+def test_architecture_draft_can_be_revised_without_painting_space_masks(construction, tmp_path, capsys):
+    repo, plan = construction
+    source, native = tmp_path / "plan.json", tmp_path / "compiled.json"
+    source.write_text(json.dumps(plan))
+    args = ["architecture", "--root", str(repo.root), "--id", "test_construction", "--plan", str(source)]
+    assert main([*args, "--mapgen-output", str(native)]) == 0
+    draft = json.loads(capsys.readouterr().out)
+    mapgen = json.loads(native.read_text())[-1]["object"]
+    assert [[mapgen["terrain"][symbol] for symbol in row] for row in mapgen["rows"]] == draft["terrain"]
+    assert draft["terrain"][4][3] == "t_paving"
+    assert draft["terrain"][5][4] == "t_locked"
+    assert draft["terrain"][13][13] == "t_floor"
+    assert not list((repo.root / "data/json/mapgen").iterdir())
+
+    draft["plan"]["spaces"][2]["approach"] = [14, 14]
+    source.write_text(json.dumps(draft))
+    assert main(args) == 0
+    updated = json.loads(capsys.readouterr().out)
+    assert updated["plan"]["spaces"][2]["approach"] == [14, 14]
+    assert updated["terrain"] == draft["terrain"]
+
+
+@pytest.mark.parametrize(("changes", "code", "detail"), [
+    ({"from": [4, 4], "to": [5, 4]}, "opening", "existing boundary"),
+    ({"axis": "ew"}, "opening", "crossing axis"),
+    ({"connects": ["front", "isolated"]}, "opening", "declared sides"),
+    ({"from": [4, 5], "to": [24, 5]}, "geometry", "outside"),
+])
+def test_construction_rejects_misplaced_openings(construction, changes, code, detail):
+    repo, plan = construction
+    plan["openings"][0].update(changes)
+    with pytest.raises(SpatialError, match=detail) as exc:
+        Construction(repo, Plan.model_validate(plan))
+    assert exc.value.issue["code"] == code
+
+
+@pytest.mark.parametrize("overlap", ["space", "opening", "fixture"])
+def test_construction_rejects_overlapping_assignments(construction, overlap):
+    repo, plan = construction
+    if overlap == "space":
+        plan["spaces"].append({"name": "duplicate floor area", "rect": [6, 2, 8, 4], "approach": [7, 2]})
+    elif overlap == "opening":
+        plan["openings"].append({**plan["openings"][0], "id": "duplicate opening span"})
+    else:
+        plan["fixtures"] = [{"terrain": "t_wall", "at": [4, 5]}]
+    with pytest.raises(SpatialError, match="overlap"):
+        Construction(repo, Plan.model_validate(plan))
+
+
+def test_construction_checks_final_approaches_and_named_route_domain(construction):
+    repo, plan = construction
+    plan["fixtures"] = [{"terrain": "t_wall", "at": [5, 4]}]
+    with pytest.raises(SpatialError, match="obstructed approach"):
+        Construction(repo, Plan.model_validate(plan))
+    plan["fixtures"].clear()
+    plan["openings"].clear()
+    with pytest.raises(SpatialError, match="No geometric route"):
+        Construction(repo, Plan.model_validate(plan))
+
+
+def test_construction_preserves_vehicular_width_not_just_path_connectivity(construction):
+    repo, plan = construction
+    plan["openings"][0]["terrain"] = "t_floor"
+    plan["access"] = [{"id": "delivery", "mode": "vehicular", "span": [4, 5], "space": "front", "opening": "entry"}]
+    draft = Construction(repo, Plan.model_validate(plan))
+    (_, native), = draft.compile("test_delivery").values()
+    terrain, special, _ = json.loads(native)
+    assert terrain["access_openings"] == [{"side": "north", "range": [4, 5], "mode": "vehicular"}]
+    assert "connections" not in special
+    plan["fixtures"] = [{"terrain": "t_wall", "at": [5, 2]}]
+    with pytest.raises(SpatialError, match="clear aligned lane"):
+        Construction(repo, Plan.model_validate(plan))
+    plan["access"][0]["mode"] = "pedestrian"
+    Construction(repo, Plan.model_validate(plan))
+    plan["access"].append({**plan["access"][0], "id": "second walk", "span": [5, 6]})
+    with pytest.raises(SpatialError, match="overlaps another"):
+        Construction(repo, Plan.model_validate(plan))
 
 
 def furnishing(name, anchor):

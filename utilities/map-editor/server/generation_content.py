@@ -10,6 +10,7 @@ from collections import defaultdict
 from itertools import islice
 from pathlib import Path
 from string import ascii_letters, digits, punctuation
+from typing import Annotated
 
 from pydantic import Field
 
@@ -18,6 +19,7 @@ from .locations import location, locations, map_locations
 from .repository import ConflictError, mapgen_reuse
 
 DIRECTIONS = dict(zip(("north", "east", "south", "west"), DIRS))
+ContentID = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{2,43}$")]
 
 
 class Target(Model):
@@ -128,22 +130,20 @@ def native_objects(draft):
         yield entity.at, kind, data
 
 
-def new_definition(repo, draft, sketch):
-    arch = draft.architecture
-    if not arch or not draft.concept:
-        raise ValueError("Architecture and concept are not ready to compile.")
+def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects, access_openings):
     floor_maps, terrain_ids, special_tiles = [], [], []
     # Nested effects are for previews and checks; native mapgen still applies the original nest.
-    nested_cells = {p for obj in composition_objects(draft) if obj.kind == "nested" for p, _ in obj.effect}
-    original = type(sketch)(repo)
-    original.architecture(arch)
+    if nested_cells:
+        original = type(sketch)(repo)
+        original.architecture(arch)
+    objects = list(objects)
     for floor in sorted(arch.floors, key=lambda f: f.z):
         grid = []
         for y in range(floor.rows):
             row = []
             for x in range(floor.columns):
                 level = f"b{-floor.z}" if floor.z < 0 else f"z{floor.z}"
-                ident = f"{draft.content_id}_{level}_{x}_{y}"
+                ident = f"{content_id}_{level}_{x}_{y}"
                 if ident in repo.definitions["overmap_terrain"] or ident in repo.maps_by_id:
                     raise ConflictError(f"Generated terrain or mapgen ID already exists: {ident}.")
                 terrain_ids.append(ident)
@@ -170,17 +170,19 @@ def new_definition(repo, draft, sketch):
                 row.append(symbols[pair])
             rows.append("".join(row))
         obj = {"rows": rows, "terrain": terrain, "furniture": furniture}
-        for (_, _, z), kind, placement in native_objects(draft):
+        for (_, _, z), kind, placement in objects:
             if z == floor.z:
                 obj.setdefault(kind, []).append(placement)
         floor_maps.append({"type": "mapgen", "method": "json", "om_terrain": grid, "object": obj})
 
     overmap = {
         "type": "overmap_terrain", "id": terrain_ids, "copy-from": "generic_city_building",
-        "name": draft.concept.title, "sym": "R", "color": "light_gray",
+        "name": title, "sym": "R", "color": "light_gray",
     }
+    if access_openings:
+        overmap["access_openings"] = access_openings
     special = {
-        "type": "overmap_special", "id": draft.content_id, "overmaps": special_tiles,
+        "type": "overmap_special", "id": content_id, "overmaps": special_tiles,
         "locations": ["land"], "occurrences": [1, 2], "city_distance": [0, 12], "flags": ["CLASSIC"],
     }
     if arch.site_roles:
@@ -206,13 +208,21 @@ def new_definition(repo, draft, sketch):
     return [overmap, special, *floor_maps]
 
 
+def compile_new_draft(repo, content_id, title, arch, sketch, *, nested_cells=(), objects=(), access_openings=()):
+    path = repo._path(f"data/json/mapgen/generated_{content_id}.json")
+    if path.exists() or content_id in repo.definitions["overmap_special"]:
+        raise ConflictError(f"Location ID already exists: {content_id}.")
+    raw = new_definition(repo, content_id, title, arch, sketch, nested_cells, objects, access_openings)
+    return {path: (None, (json.dumps(raw, ensure_ascii=False, indent=2) + "\n").encode())}
+
+
 def compile_draft(repo, draft, sketch, owners):
     if draft.target is None:
-        path = repo._path(f"data/json/mapgen/generated_{draft.content_id}.json")
-        if path.exists() or draft.content_id in repo.definitions["overmap_special"]:
-            raise ConflictError(f"Location ID already exists: {draft.content_id}.")
-        raw = new_definition(repo, draft, sketch)
-        return {path: (None, (json.dumps(raw, ensure_ascii=False, indent=2) + "\n").encode())}
+        if not draft.architecture or not draft.concept:
+            raise ValueError("Architecture and concept are not ready to compile.")
+        nested_cells = {p for obj in composition_objects(draft) if obj.kind == "nested" for p, _ in obj.effect}
+        return compile_new_draft(repo, draft.content_id, draft.concept.title, draft.architecture, sketch,
+                                 nested_cells=nested_cells, objects=native_objects(draft))
 
     batches = {}
 
@@ -279,16 +289,9 @@ def command_json(args, root, timeout):
         raise SpatialError("validation", "The validator did not return JSON.") from error
 
 
-def check_native_layout(result, arch, *, clearances=(), connect=False):
+def native_tiles(result):
     ox, oy, oz = result["generation"]["origin"]
     turns = (-result["generation"]["rotation"] // 90) % 4
-    required = ({(*region.approach, region.z) for region in arch.regions} | set(arch.entries)
-                | set(arch.reserves) | set(clearances))
-    links = {}
-    for lower, upper in arch.stairs:
-        links.setdefault(lower, set()).add("up")
-        links.setdefault(upper, set()).add("down")
-    expected = required | links.keys()
     found = {}
     for floor in result["floors"]:
         for tile in floor["tiles"]:
@@ -299,6 +302,18 @@ def check_native_layout(result, arch, *, clearances=(), connect=False):
             x, y = mapgen_reuse.rotate_cell((x, y), turns, (24, 24))
             position = 24 * tx + x, 24 * ty + y, z - oz
             found[position] = tile
+    return found
+
+
+def check_native_layout(result, arch, *, clearances=(), connect=False):
+    required = ({(*region.approach, region.z) for region in arch.regions} | set(arch.entries)
+                | set(arch.reserves) | set(clearances))
+    links = {}
+    for lower, upper in arch.stairs:
+        links.setdefault(lower, set()).add("up")
+        links.setdefault(upper, set()).add("down")
+    expected = required | links.keys()
+    found = native_tiles(result)
 
     def passable(point):
         tile = found.get(point, {})
@@ -366,6 +381,21 @@ def native_road_present(result, road):
 
 
 def validate_draft(repo, draft, outputs, cancelled, remaining=None, *, progress=None):
+    def verify(result):
+        clearances = (p for comp in draft.compositions for p in comp.clearances) if draft.semantic else ()
+        check_native_layout(result, draft.architecture, clearances=clearances,
+                            connect=draft.semantic and draft.target is None)
+        if draft.semantic:
+            check_native_reuse(result, draft, repo.reuse)
+
+    return validate_content(
+        repo, draft.target.id if draft.target else draft.content_id, outputs, cancelled, verify,
+        road=draft.architecture.road, find_naturally=draft.target is None, remaining=remaining, progress=progress,
+    )
+
+
+def validate_content(repo, ident, outputs, cancelled, verify, *, road=None, find_naturally=True,
+                     remaining=None, progress=None):
     def report(action, *, done=None):
         if progress:
             progress(action, done=done)
@@ -375,7 +405,6 @@ def validate_draft(repo, draft, outputs, cancelled, remaining=None, *, progress=
     expected = fingerprint(root)
     working = root / "out/location-validation"
     working.mkdir(parents=True, exist_ok=True)
-    ident = draft.target.id if draft.target else draft.content_id
     evidence = []
 
     def run(args, timeout):
@@ -431,19 +460,14 @@ def validate_draft(repo, draft, outputs, cancelled, remaining=None, *, progress=
                 raise SpatialError("validator", "The isolated validation data changed during inspection.")
             if not result.get("coverage", {}).get("generated_segments") or result["coverage"].get("unavailable_segments"):
                 raise SpatialError("native_content", f"Incomplete native coverage at seed {seed}, rotation {rotation}.")
-            clearances = (p for comp in draft.compositions for p in comp.clearances) if draft.semantic else ()
-            check_native_layout(result, draft.architecture, clearances=clearances,
-                                connect=draft.semantic and draft.target is None)
-            if draft.semantic:
-                check_native_reuse(result, draft, repo.reuse)
+            verify(result)
             evidence.append(f"Native generation passed at seed {seed}, rotation {rotation}.")
         report("Finishing validation", done=f"Checked {len(samples)} in-game samples.")
-        if draft.target is None:
+        if find_naturally:
             report("Checking natural placement on the overmap")
             for seed in (11, 29):
                 if cancelled():
                     raise InterruptedError("Generation cancelled.")
-                road = draft.architecture.road
                 detail = ["--inspect", "--full"] if road else []
                 result = run([*inspector, "find", ident, "--seed", str(seed), "--max-overmaps", "4", *detail], 150)
                 if result["found"] and (not road or native_road_present(result, road)):

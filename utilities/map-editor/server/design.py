@@ -271,21 +271,21 @@ class Sketch:
             raise SpatialError("asset", f"Unknown or unusable {kind} ID: {id_}.")
         return tile
 
-    def passable(self, point, changes=None):
+    def passable(self, point, changes=None, *, allow_open=True):
         return point not in self.variant_blocked and self._tile_passable(
-            (changes or {}).get(point) or self.cells.get(point)
+            (changes or {}).get(point) or self.cells.get(point), allow_open=allow_open,
         )
 
-    def _tile_passable(self, tile):
+    def _tile_passable(self, tile, *, allow_open=True):
         if tile is None:
             return False
         ground = self.repo.tile_catalog.get(tile.terrain, {})
         furnishing = self.repo.tile_catalog.get(tile.furniture, {}) if tile.furniture else {}
         flags = ground.get("flags", ())
         return bool(
-            (ground.get("move_cost", 0) > 0 or (ground.get("open") and "LOCKED" not in flags))
+            (ground.get("move_cost", 0) > 0 or (allow_open and ground.get("open") and "LOCKED" not in flags))
             and not ({"NO_FLOOR", "DEEP_WATER"} & set(flags))
-            and (furnishing.get("move_cost_mod", 0) >= 0 or furnishing.get("open"))
+            and (furnishing.get("move_cost_mod", 0) >= 0 or (allow_open and furnishing.get("open")))
         )
 
     def require_position(self, point, allowed=None):
@@ -293,6 +293,16 @@ class Sketch:
                 or (self.allowed is not None and point not in self.allowed)
                 or (allowed is not None and point not in allowed)):
             raise SpatialError("scope", f"{point} is outside the editable area or protected.", position=point)
+
+    def define_region(self, name, cells, approach):
+        if name in self.regions:
+            raise SpatialError("geometry", f"Duplicate region name: {name}.")
+        if approach not in cells:
+            raise SpatialError("geometry", f"The approach for {name} is outside its outline.")
+        if outside := cells - self.cells.keys():
+            point = min(outside)
+            raise SpatialError("geometry", f"Region {name} extends outside its floor.", position=point)
+        self.regions[name] = cells
 
     def architecture(self, arch):
         if arch.site_roles:
@@ -322,18 +332,12 @@ class Sketch:
         bodies = set()
         walls = set()
         for region in arch.regions:
-            if region.name in self.regions:
-                raise SpatialError("geometry", f"Duplicate region name: {region.name}.")
             cells = footprint(region)
-            self.regions[region.name] = cells
-            if (*region.approach, region.z) not in cells:
-                raise SpatialError("geometry", f"The approach for {region.name} is outside its outline.")
+            self.define_region(region.name, cells, (*region.approach, region.z))
             self.asset("terrain", region.floor)
             if region.wall:
                 self.asset("terrain", region.wall)
             for point in cells:
-                if point not in self.cells:
-                    raise SpatialError("geometry", f"Region {region.name} extends outside its floor.", position=point)
                 if self.preserve_base or any(floor.z == region.z and floor.shell is not None for floor in arch.floors):
                     continue
                 if self.base:
@@ -366,12 +370,12 @@ class Sketch:
                 if flag not in definition.get("flags", ()):
                     raise SpatialError("vertical", f"Expected stair capability {flag} at {point}.")
 
-    def reachable(self, start, passable=None):
-        vertical = {}
+    def reachable(self, start, passable=None, *, extra_links=None):
+        links = {p: list(neighbors) for p, neighbors in (extra_links or {}).items()}
         for lower, upper in self.stairs:
-            vertical.setdefault(lower, []).append(upper)
-            vertical.setdefault(upper, []).append(lower)
-        return reachable_points(start, passable or self.passable, vertical)
+            links.setdefault(lower, []).append(upper)
+            links.setdefault(upper, []).append(lower)
+        return reachable_points(start, passable or self.passable, links)
 
     def _base_component(self, point):
         if point not in self._base_components:

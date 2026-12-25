@@ -111,6 +111,12 @@ class Layout:
     placement: Contract | None
 
 
+def clear_for_mode(tile, mode):
+    return tile["passable"] and (
+        mode != "vehicle" or (not tile.get("door") and tile.get("furniture") in (None, "", "f_null"))
+    )
+
+
 def check_port(port, anchor, turns, size, observe):
     """Check projected cells against a proposed or captured map, without inferring connectivity."""
     inside, outside = port.project(anchor, turns, size)
@@ -120,9 +126,7 @@ def check_port(port, anchor, turns, size, observe):
             tile = observe(point)
             status = "not_captured"
             if tile is not None:
-                status = "clear" if tile["passable"] else "blocked"
-                if port.mode == "vehicle" and (tile.get("door") or tile.get("furniture") not in (None, "", "f_null")):
-                    status = "blocked"
+                status = "clear" if clear_for_mode(tile, port.mode) else "blocked"
                 if port.direction in ("up", "down"):
                     direction = port.direction if inward else ("up" if port.direction == "down" else "down")
                     if direction not in tile.get("vertical", ()):

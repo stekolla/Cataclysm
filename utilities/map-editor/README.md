@@ -313,6 +313,79 @@ source edits. Remove `--write` to validate without writing:
 }
 ```
 
+### Construct and revise an architectural draft
+
+Use `architecture` to lay out one 24×24 ground floor directly, without running a model,
+the room planner, or the furnishing planner. For example, save this plan as `out/site.plan.json`:
+
+```json
+{
+  "title": "Workshop entrance sketch",
+  "base": "t_grass",
+  "areas": [
+    { "rect": [3, 0, 9, 5], "terrain": "t_sidewalk" },
+    { "rect": [3, 6, 9, 10], "terrain": "t_floor" }
+  ],
+  "boundaries": [{ "from": [2, 5], "to": [9, 5], "terrain": "t_brick_wall" }],
+  "openings": [
+    {
+      "id": "entry",
+      "from": [5, 5],
+      "to": [5, 5],
+      "axis": "ns",
+      "connects": ["frontage", "workshop"],
+      "terrain": "t_door_metal_c"
+    }
+  ],
+  "fixtures": [{ "at": [8, 8], "terrain": "t_little_column" }],
+  "spaces": [
+    { "name": "frontage", "rect": [3, 0, 9, 5], "approach": [5, 4] },
+    { "name": "workshop", "rect": [3, 6, 9, 10], "approach": [5, 7] }
+  ],
+  "access": [{ "id": "entry_walk", "mode": "pedestrian", "span": [4, 6], "space": "frontage", "opening": "entry" }],
+  "routes": [{ "connects": ["frontage", "workshop"] }]
+}
+```
+
+Coordinates are zero-based `[x, y]`, increasing to the right and down. Both rectangles
+`[left, top, right, bottom]` and simple rectilinear `polygon` outlines exclude the right and
+bottom edges. Line spans are inclusive. Terrain is applied in the order **base → areas →
+boundaries → openings → fixtures**. Areas and boundaries can overlay earlier material in
+their own layer, for example to add glazing over a wall. Fixtures can replace a boundary's
+material with another barrier, but they cannot overwrite an opening or another fixture.
+
+Space masks neither apply terrain nor enclose the space. Masks cannot overlap, but can include
+obstacles such as columns or internal partitions. Each opening must replace a boundary across
+its full span and have a clear approach on each in-bounds side, connected to the named space's
+approach point. `ns` crosses a horizontal boundary and `ew` crosses a vertical one. The order
+of `connects` does not matter. Use `null` for the unnamed exterior side; add `"at_map_edge": true`
+when that side is off the map. Separate spaces may also share an open border without an opening.
+
+Access spans are inclusive along the specified map `edge` (default `north`): use x for north
+or south and y for east or west. Pedestrian access must connect the edge to its opening
+within the named approach space. Vehicular access requires a clear, aligned strip of the
+declared width, including the passage and its first tile beyond. Spans on the same edge may
+not overlap; use `shared` for both modes. Compilation writes declared spans to the existing
+[overmap terrain access contract](../../docs/en/place-a-location-on-the-overmap.md#declare-designed-access-openings);
+it does not request an overmap road. A route checks only its two endpoint spaces and any optional
+intermediate spaces named in `through`. Other spaces need not be reachable. These are geometric
+checks: a locked door can connect spaces geometrically, but that does not make it unlockable or
+traversable. Vehicular access does not check maneuvering.
+
+```sh
+./map-editor architecture --id architecture_workshop --plan out/site.plan.json > out/site.draft.json
+./map-editor architecture --id architecture_workshop --plan out/site.draft.json \
+  --mapgen-output out/site.mapgen.json --validate-native --generated-map out/site.generated.json
+```
+
+The output contains the editable `plan` and the compiled `terrain` preview. To revise a draft,
+edit `plan` and pass the draft back to `--plan`; the preview is recomputed. The command can
+export native mapgen, but never saves or registers a location in game data. Output files must
+not already exist. With a current native inspector, `--validate-native` checks registration
+and forced generation in temporary game data and compares the resulting terrain against
+the plan at representative seeds and rotations. Open `--generated-map` output in the
+[generated map viewer](#inspect-a-generated-map) to review the resulting architecture.
+
 ## Preview limits and tests
 
 The preview shows source orientation and uses representative alternatives for random
