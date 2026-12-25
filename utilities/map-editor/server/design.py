@@ -3,17 +3,21 @@
 from collections import deque
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
 from .mapgen import coordinate
 
 XY = tuple[int, int]
 XYZ = tuple[int, int, int]
 Position = tuple[StrictInt, StrictInt]
+Position3 = tuple[StrictInt, StrictInt, StrictInt]
 Name = Annotated[str, Field(min_length=1, max_length=80)]
 Description = Annotated[str, Field(min_length=1, max_length=600)]
 DIRS = ((0, -1), (1, 0), (0, 1), (-1, 0))
 MAX_DESIGN_CELLS = 72_000
+OMT_SIZE = 24
+MAX_FLOOR_TILES = 5
+MAX_FLOOR_SIDE = MAX_FLOOR_TILES * OMT_SIZE
 
 
 class Model(BaseModel):
@@ -29,10 +33,30 @@ class Concept(Model):
 
 class Floor(Model):
     z: int = Field(ge=-4, le=4)
-    columns: int = Field(ge=1, le=5)
-    rows: int = Field(ge=1, le=5)
+    columns: int = Field(ge=1, le=MAX_FLOOR_TILES)
+    rows: int = Field(ge=1, le=MAX_FLOOR_TILES)
     base: Name
     shell: list[list[Name]] | None = None
+    tiles: list[Position] | None = Field(default=None, min_length=1, max_length=MAX_FLOOR_TILES**2)
+
+    @model_validator(mode="after")
+    def validate_footprint(self):
+        if self.tiles is not None:
+            xs, ys = zip(*self.tiles)
+            if len(set(self.tiles)) != len(self.tiles) or any(
+                not 0 <= n < MAX_FLOOR_TILES for tile in self.tiles for n in tile
+            ):
+                raise ValueError(f"Floor {self.z} needs distinct overmap tiles in the construction grid.")
+            if (self.columns, self.rows) != (max(xs) - min(xs) + 1, max(ys) - min(ys) + 1):
+                raise ValueError(f"Floor {self.z} dimensions do not match its occupied tiles.")
+            if self.shell is not None:
+                raise ValueError("A reused shell requires its original rectangular floor grid.")
+        return self
+
+    def occupied_tiles(self):
+        return self.tiles if self.tiles is not None else [
+            (x, y) for y in range(self.rows) for x in range(self.columns)
+        ]
 
 
 class Region(Model):
@@ -164,7 +188,7 @@ def polygon(outline):
     xs, ys = zip(*outline)
     if (
         len(set(outline)) != len(outline)
-        or max(xs) - min(xs) > 120 or max(ys) - min(ys) > 120
+        or max(xs) - min(xs) > MAX_FLOOR_SIDE or max(ys) - min(ys) > MAX_FLOOR_SIDE
         or any(abs(n) > 240 for point in outline for n in point)
         or any((a[0] == b[0]) == (a[1] == b[1]) for a, b in edges)
     ):
@@ -314,10 +338,11 @@ class Sketch:
             if floor.z in floor_ids or self.base:
                 raise SpatialError("geometry", "A floor cannot be declared twice or replace an imported floor.")
             floor_ids.add(floor.z)
-            if len(self.cells) + floor.columns * floor.rows * 576 > MAX_DESIGN_CELLS:
+            omts = floor.occupied_tiles()
+            if len(self.cells) + len(omts) * OMT_SIZE**2 > MAX_DESIGN_CELLS:
                 raise SpatialError("geometry", "The architecture exceeds the cell limit.")
             tile = Tile(terrain=floor.base)
-            width, height = floor.columns * 24, floor.rows * 24
+            width, height = floor.columns * OMT_SIZE, floor.rows * OMT_SIZE
             if floor.shell is not None:
                 if len(floor.shell) != height or any(len(row) != width for row in floor.shell):
                     raise SpatialError("geometry", "The reused shell does not match its declared floor size.")
@@ -327,7 +352,10 @@ class Sketch:
                 self.cells.update({(x, y, floor.z): tiles[ident]
                                    for y, row in enumerate(floor.shell) for x, ident in enumerate(row)})
             else:
-                self.cells.update({(x, y, floor.z): tile for y in range(height) for x in range(width)})
+                self.cells.update({
+                    (tx * OMT_SIZE + x, ty * OMT_SIZE + y, floor.z): tile
+                    for tx, ty in omts for y in range(OMT_SIZE) for x in range(OMT_SIZE)
+                })
         if not self.cells:
             raise SpatialError("geometry", "Declare at least one floor.")
         bodies = set()
@@ -361,15 +389,19 @@ class Sketch:
                 self.require_position(point)
                 self.cells[point] = Tile(terrain=surface.terrain)
         self.entries.extend(arch.entries)
-        self.reserved.update((*arch.entries, *arch.reserves, *(p for pair in arch.stairs for p in pair)))
-        self.stairs.extend(arch.stairs)
+        self.reserved.update((*arch.entries, *arch.reserves))
         for lower, upper in arch.stairs:
-            if lower[:2] != upper[:2] or lower[2] + 1 != upper[2]:
-                raise SpatialError("vertical", f"Stairs do not align: {lower} and {upper}.")
-            for point, flag in ((lower, "GOES_UP"), (upper, "GOES_DOWN")):
-                definition = self.repo.tile_catalog.get(self.cells[point].terrain, {}) if point in self.cells else {}
-                if flag not in definition.get("flags", ()):
-                    raise SpatialError("vertical", f"Expected stair capability {flag} at {point}.")
+            self.connect_stairs(lower, upper)
+
+    def connect_stairs(self, lower, upper):
+        if lower[:2] != upper[:2] or lower[2] + 1 != upper[2]:
+            raise SpatialError("vertical", f"Stairs do not align: {lower} and {upper}.")
+        for point, flag in ((lower, "GOES_UP"), (upper, "GOES_DOWN")):
+            definition = self.repo.tile_catalog.get(self.cells[point].terrain, {}) if point in self.cells else {}
+            if flag not in definition.get("flags", ()):
+                raise SpatialError("vertical", f"Expected stair capability {flag} at {point}.")
+        self.reserved.update((lower, upper))
+        self.stairs.append((lower, upper))
 
     def reachable(self, start, passable=None, *, extra_links=None):
         links = {p: list(neighbors) for p, neighbors in (extra_links or {}).items()}

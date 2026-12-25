@@ -1,17 +1,20 @@
-"""Explicit single-tile construction plans, independent of the layout and furnishing planners."""
+"""Explicit construction plans, independent of the layout and furnishing planners."""
 
 from collections import defaultdict
 from typing import Literal
 
 from pydantic import Field, StrictInt, model_validator
 
-from .design import Architecture, Floor, Model, Name, Position, Sketch, SpatialError, Surface, Tile, points
+from .design import (
+    MAX_FLOOR_SIDE, MAX_FLOOR_TILES, OMT_SIZE, Architecture, Floor, Model, Name, Position, Position3,
+    Sketch, SpatialError, Surface, Tile, nearby, points,
+)
 from .furnishing import FurnishingArrangement, Toilet, furnish
 from .generation_content import DIRECTIONS, compile_new_draft, native_tiles, validate_content
 from .population import ConstructionPopulation, resolve_population
 from .repository import mapgen_reuse
 
-SIZE = 24
+SIZE = OMT_SIZE
 Axis = Literal["ns", "ew"]
 Edge = Literal["north", "east", "south", "west"]
 NORMAL = {"ns": (0, 1), "ew": (1, 0)}
@@ -35,8 +38,8 @@ class Footprint(Model):
             outline = [(x, y), (right, y), (right, bottom), (x, bottom)]
         else:
             outline = self.polygon
-        if any(not (0 <= x <= SIZE and 0 <= y <= SIZE) for x, y in outline):
-            raise SpatialError("geometry", f"Outline {outline} extends outside the {SIZE}x{SIZE} floor.")
+        if any(not (0 <= x <= MAX_FLOOR_SIDE and 0 <= y <= MAX_FLOOR_SIDE) for x, y in outline):
+            raise SpatialError("geometry", f"Outline {outline} extends outside the construction grid.")
         return outline
 
 
@@ -49,14 +52,14 @@ class Boundary(Model):
     start: Position = Field(alias="from")
     end: Position = Field(alias="to")
 
-    def span(self):
+    def span(self, z):
         x, y = self.start
         right, bottom = self.end
         if x != right and y != bottom:
             raise SpatialError("geometry", f"Span {self.start} to {self.end} must be axis-aligned.")
-        require_cell(self.start)
-        require_cell(self.end)
-        cells = [(u, v, 0) for v in range(min(y, bottom), max(y, bottom) + 1)
+        if any(not 0 <= v < MAX_FLOOR_SIDE for p in (self.start, self.end) for v in p):
+            raise SpatialError("geometry", f"Span {self.start} to {self.end} extends outside the construction grid.")
+        cells = [(u, v, z) for v in range(min(y, bottom), max(y, bottom) + 1)
                  for u in range(min(x, right), max(x, right) + 1)]
         axis = "ns" if x != right else "ew" if y != bottom else None
         return cells, axis
@@ -86,6 +89,15 @@ class Access(Model):
     span: tuple[StrictInt, StrictInt]
     space: Name
     opening: Name | None = None
+    omt: Position | None = None
+
+
+class Stair(Model):
+    lower: Position3
+    upper: Position3
+    up: Name
+    down: Name
+    connects: tuple[Name, Name] | None = None
 
 
 class Route(Model):
@@ -95,28 +107,50 @@ class Route(Model):
 
 class NamedRoute(Model):
     name: Name
-    origin: Position
+    origin: Position | Position3
     spaces: list[Name] = Field(min_length=1, max_length=36)
 
 
-class Plan(Model):
-    title: Name
-    base: Name
+class Planar(Model):
     areas: list[Area] = Field(default_factory=list, max_length=128)
     boundaries: list[Boundary] = Field(default_factory=list, max_length=4 * SIZE**2)
     openings: list[Opening] = Field(default_factory=list, max_length=SIZE**2)
     fixtures: list[Fixture] = Field(default_factory=list, max_length=SIZE**2)
     spaces: list[Space] = Field(default_factory=list, max_length=36)
+    reserves: list[Position] = Field(default_factory=list, max_length=SIZE**2)
+
+
+class Level(Planar):
+    z: StrictInt = Field(ge=-4, le=4)
+    base: Name
+    tiles: list[Position] = Field(min_length=1, max_length=MAX_FLOOR_TILES**2)
+
+    def floor(self):
+        xs, ys = zip(*self.tiles)
+        return Floor(z=self.z, base=self.base, tiles=self.tiles,
+                     columns=max(xs) - min(xs) + 1, rows=max(ys) - min(ys) + 1)
+
+
+class Plan(Planar):
+    title: Name
+    base: Name | None = None
+    floors: list[Level] | None = Field(default=None, min_length=1, max_length=5)
+    stairs: list[Stair] = Field(default_factory=list, max_length=12)
     access: list[Access] = Field(default_factory=list, max_length=4 * SIZE)
     routes: list[Route | NamedRoute] = Field(default_factory=list, max_length=128)
-    reserves: list[Position] = Field(default_factory=list, max_length=SIZE**2)
     arrangements: list[FurnishingArrangement] = Field(default_factory=list, max_length=SIZE**2)
     population: ConstructionPopulation = Field(default_factory=ConstructionPopulation)
 
-
-def require_cell(point):
-    if not all(0 <= n < SIZE for n in point):
-        raise SpatialError("geometry", f"Cell {point} is outside the {SIZE}x{SIZE} floor.")
+    @model_validator(mode="after")
+    def validate_floors(self):
+        if self.floors is None:
+            if self.base is None:
+                raise ValueError("Supply a base for a single-tile plan or declare floors.")
+        elif self.base is not None or any(getattr(self, name) for name in Planar.model_fields):
+            raise ValueError("With explicit floors, put base, geometry and reserves on their respective levels.")
+        elif not any(level.z == 0 for level in self.floors):
+            raise ValueError("A location needs a ground floor (z: 0).")
+        return self
 
 
 def barrier(terrain):
@@ -131,25 +165,37 @@ def doors(terrain):
 class Construction:
     def __init__(self, repo, plan: Plan):
         self.plan = plan
+        if plan.floors is None:
+            levels = [(0, plan)]
+            floors = [Floor(z=0, rows=1, columns=1, base=plan.base)]
+        else:
+            levels = [(level.z, level) for level in plan.floors]
+            floors = [level.floor() for level in plan.floors]
         self.architecture = Architecture(
-            floors=[Floor(z=0, rows=1, columns=1, base=plan.base)],
-            surfaces=[Surface(z=0, outline=area.outline(), terrain=area.terrain) for area in plan.areas],
+            floors=floors,
+            surfaces=[Surface(z=z, outline=area.outline(), terrain=area.terrain)
+                      for z, level in levels for area in level.areas],
             regions=[], entries=[], reserves=[], stairs=[], road=None,
         )
         self.sketch = Sketch(repo)
         self.sketch.architecture(self.architecture)
+        self.ground = set(next(f.occupied_tiles() for f in self.architecture.floors if f.z == 0))
         self.boundaries = defaultdict(set)
-        for boundary in plan.boundaries:
-            cells, axis = boundary.span()
+        for z, boundary in ((z, b) for z, level in levels for b in level.boundaries):
+            cells, axis = boundary.span(z)
             self.require_barrier(boundary.terrain)
             for point in cells:
+                self.require_owned(point)
                 self.boundaries[point].add(axis)
                 self.sketch.cells[point] = Tile(terrain=boundary.terrain)
 
+        self.opening_specs = [o for _, level in levels for o in level.openings]
         self.openings = {}
         self.thresholds = set()
-        for opening in plan.openings:
-            cells, axis = opening.span()
+        for z, opening in ((z, o) for z, level in levels for o in level.openings):
+            cells, axis = opening.span(z)
+            for point in cells:
+                self.require_owned(point)
             if opening.id in self.openings:
                 raise SpatialError("opening", f"Duplicate opening ID: {opening.id}.")
             if (axis not in (None, opening.axis) or any(
@@ -171,9 +217,9 @@ class Construction:
             self.openings[opening.id] = cells
 
         fixed = set()
-        for fixture in plan.fixtures:
-            require_cell(fixture.at)
-            point = (*fixture.at, 0)
+        for z, fixture in ((z, f) for z, level in levels for f in level.fixtures):
+            point = (*fixture.at, z)
+            self.require_owned(point)
             self.sketch.asset("terrain", fixture.terrain)
             if point in fixed or point in self.thresholds:
                 raise SpatialError("geometry", f"Fixture at {fixture.at} overlaps a fixture or opening.")
@@ -184,9 +230,9 @@ class Construction:
 
         self.approaches = {}
         self.space_at = {}
-        for space in plan.spaces:
-            mask = points(space.outline(), 0)
-            approach = (*space.approach, 0)
+        for z, space in ((z, s) for z, level in levels for s in level.spaces):
+            mask = points(space.outline(), z)
+            approach = (*space.approach, z)
             self.sketch.define_region(space.name, mask, approach)
             overlap = mask & self.space_at.keys()
             if overlap:
@@ -196,15 +242,41 @@ class Construction:
             self.approaches[space.name] = approach
 
         self.sketch.reserved.update(self.thresholds | fixed | set(self.approaches.values()))
-        for at in plan.reserves:
-            require_cell(at)
-            p = (*at, 0)
+        self.stair_spaces = {}
+        for stair in plan.stairs:
+            self.build_stair(stair, fixed)
+        for p in ((*at, z) for z, level in levels for at in level.reserves):
+            self.require_owned(p)
             if p not in self.thresholds and not self.walkable(p):
-                raise SpatialError("access", f"Reserved position {at} is not clear.")
+                raise SpatialError("access", f"Reserved position {p} is not clear.")
             self.sketch.reserved.add(p)
-        self.furnishings = furnish(self.sketch, plan.arrangements, self.walkable)
+        self.furnishings = furnish(self.sketch, plan.arrangements, self.walkable, self.approaches)
         self.check_circulation()
-        self.population_objects = list(resolve_population(self, SIZE))
+        self.population_objects = list(resolve_population(self))
+
+    def require_owned(self, point):
+        if point not in self.sketch.cells:
+            raise SpatialError("geometry", f"Cell {point} is outside the owned floor footprint.", position=point)
+
+    def build_stair(self, stair, fixed):
+        lower, upper = stair.lower, stair.upper
+        names = self.space_at.get(lower), self.space_at.get(upper)
+        if None in names or (stair.connects is not None and stair.connects != names):
+            raise SpatialError("vertical", f"Stairs at {lower} and {upper} must connect their named spaces.")
+        for p, ident, space in zip((lower, upper), (stair.up, stair.down), names, strict=True):
+            if p in fixed or p in self.stair_spaces or not self.walkable(p):
+                raise SpatialError("vertical", f"Stair endpoint {p} overlaps a fixture, boundary or stairs.")
+            landings = {n for n in nearby(p) if self.space_at.get(n) == space and self.walkable(n)}
+            if not landings:
+                raise SpatialError("vertical", f"Stairs at {p} need a clear landing in {space}.")
+            self.sketch.asset("terrain", ident)
+            self.sketch.cells[p] = Tile(terrain=ident)
+            if not self.walkable(p):
+                raise SpatialError("vertical", f"Stair terrain {ident} at {p} is not traversable.")
+            self.sketch.reserved.update(landings)
+            self.stair_spaces[p] = space
+        self.sketch.connect_stairs(lower, upper)
+        self.architecture.stairs.append((lower, upper))
 
     def check_circulation(self):
         self.approach_cells = {}
@@ -215,24 +287,35 @@ class Construction:
             self.approach_cells[name] = self.sketch.reachable(
                 approach, lambda p: p in mask and self.walkable(p),
             )
+        for point, space in self.stair_spaces.items():
+            if point not in self.approach_cells[space]:
+                raise SpatialError("vertical", f"Stairs at {point} cannot reach the approach for {space}.")
         self.crossings = defaultdict(list)
         self.faces = {}
-        for opening in self.plan.openings:
+        for opening in self.opening_specs:
             self.check_opening(opening)
         access_ids = set()
         edge_spans = defaultdict(set)
         self.access_points = set()
+        self.access_openings = defaultdict(list)
         for access in self.plan.access:
             if access.id in access_ids:
                 raise SpatialError("access", f"Duplicate access ID: {access.id}.")
             access_ids.add(access.id)
-            self.check_access(access)
-            lo, hi = access.span
-            span = set(range(lo, hi + 1))
+            starts = self.access_starts(access)
+            self.check_access(access, starts)
+            span = set(starts)
             if span & edge_spans[access.edge]:
                 raise SpatialError("access", f"Access {access.id} overlaps another {access.edge} span; "
                                    "use shared for both modes.")
             edge_spans[access.edge].update(span)
+            parts = defaultdict(list)
+            for x, y, z in starts:
+                parts[x // SIZE, y // SIZE, z].append((y if DIRECTIONS[access.edge][0] else x) % SIZE)
+            for owner, offsets in parts.items():
+                self.access_openings[owner].append({
+                    "side": access.edge, "range": (offsets[0], offsets[-1]), "mode": access.mode,
+                })
         self.named_reach = {}
         for route in self.plan.routes:
             if isinstance(route, NamedRoute):
@@ -241,13 +324,14 @@ class Construction:
                 domain = set(route.spaces)
                 if len(domain) != len(route.spaces) or not domain <= self.approaches.keys():
                     raise SpatialError("access", f"Route {route.name} needs distinct, known spaces.")
-                reached = self.reachable_from((*route.origin, 0), domain)
+                origin = (*route.origin, 0) if len(route.origin) == 2 else route.origin
+                reached = self.reachable_from(origin, domain)
                 missing = [space for space in route.spaces if self.approaches[space] not in reached]
                 if missing:
                     raise SpatialError("access", f"Route {route.name} from {route.origin} cannot reach "
                                        f"{', '.join(missing)} on clear floor.")
                 self.named_reach[route.name] = reached
-                self.access_points.add((*route.origin, 0))
+                self.access_points.add(origin)
                 continue
             a, b = route.connects
             domain = {a, b, *route.through}
@@ -320,15 +404,32 @@ class Construction:
             extra_links=self.crossings,
         )
 
-    def check_access(self, access):
+    def access_starts(self, access):
         lo, hi = access.span
+        if not 0 <= lo < SIZE or not lo <= hi < MAX_FLOOR_SIDE or (
+            self.plan.floors is None and hi >= SIZE
+        ):
+            raise SpatialError("access", f"Access {access.id} needs a valid edge span.")
+        tx, ty = access.omt or (0, 0)
+        dx, dy = DIRECTIONS[access.edge]
+        edge = SIZE - 1 if dx + dy > 0 else 0
+        starts = [
+            (tx * SIZE + (edge if dx else i), ty * SIZE + (i if dx else edge), 0)
+            for i in range(lo, hi + 1)
+        ]
+        for x, y, _ in starts:
+            owner = x // SIZE, y // SIZE
+            if owner not in self.ground or (owner[0] + dx, owner[1] + dy) in self.ground:
+                raise SpatialError("access", f"Access {access.id} is on an internal seam or unowned overmap tile.")
+        return starts
+
+    def check_access(self, access, starts):
         frontage = self.approach_cells.get(access.space)
-        if not 0 <= lo <= hi < SIZE or frontage is None:
+        if frontage is None or self.approaches[access.space][2] != 0:
             raise SpatialError("access", f"Access {access.id} needs a valid edge span and a connected named space.")
         dx, dy = DIRECTIONS[access.edge]
         across = 1 if dx else 0
-        edge = SIZE - 1 if dx + dy > 0 else 0
-        starts = [(edge, i, 0) if dx else (i, edge, 0) for i in range(lo, hi + 1)]
+        edge = starts[0][1 - across]
         self.access_points.update(starts)
         if access.opening is None:
             if access.mode == "pedestrian":
@@ -337,7 +438,7 @@ class Construction:
                 raise SpatialError("access", f"Access {access.id} cannot reach the approach for {access.space} "
                                    "from its full edge span.")
             approach = self.approaches[access.space]
-            if not lo <= approach[across] <= hi:
+            if not starts[0][across] <= approach[across] <= starts[-1][across]:
                 raise SpatialError("access", f"Vehicular access {access.id} needs the approach for {access.space} "
                                    "aligned with its span.")
             depth = abs(edge - approach[1 - across])
@@ -384,19 +485,31 @@ class Construction:
             self.access_points.update(lane)
 
     def preview(self):
-        return {
+        draft = {
             "kind": "architecture-draft",
             "plan": self.plan.model_dump(mode="json", by_alias=True, exclude_none=True),
-            "terrain": [[self.sketch.cells[x, y, 0].terrain for x in range(SIZE)] for y in range(SIZE)],
-            "furniture": [[self.sketch.cells[x, y, 0].furniture for x in range(SIZE)] for y in range(SIZE)],
         }
+        previews = []
+        for floor in sorted(self.architecture.floors, key=lambda f: f.z):
+            tiles = sorted(floor.occupied_tiles(), key=lambda p: p[::-1])
+            left, top = (min(axis) * SIZE for axis in zip(*tiles))
+            rows = [
+                [self.sketch.cells.get((x, y, floor.z)) for x in range(left, left + floor.columns * SIZE)]
+                for y in range(top, top + floor.rows * SIZE)
+            ]
+            layers = {layer: [[getattr(t, layer) if t else None for t in row] for row in rows]
+                      for layer in ("terrain", "furniture")}
+            if self.plan.floors is None:
+                draft.update(layers)
+            else:
+                previews.append({"z": floor.z, "tiles": tiles, "origin": (left, top), **layers})
+        if self.plan.floors is not None:
+            draft["floors"] = previews
+        return draft
 
     def compile(self, content_id):
-        access_openings = [
-            {"side": access.edge, "range": access.span, "mode": access.mode} for access in self.plan.access
-        ]
         return compile_new_draft(self.sketch.repo, content_id, self.plan.title, self.architecture, self.sketch,
-                                 objects=self.population_objects, access_openings=access_openings,
+                                 objects=self.population_objects, access_openings=self.access_openings,
                                  native_furniture=self.furnishings.native_objects())
 
     def validate_native(self, content_id, outputs):
@@ -409,6 +522,8 @@ class Construction:
         def verify(result):
             nonlocal capture
             generated = native_tiles(result)
+            if generated.keys() != self.sketch.cells.keys():
+                raise SpatialError("native_content", "The engine did not generate exactly the declared floor footprint.")
             items = defaultdict(list)
             if self.furnishings.native:
                 for item in result["items"]:
@@ -418,10 +533,10 @@ class Construction:
             for p, tile in self.sketch.cells.items():
                 native = generated.get(p, {})
                 if not native or native["terrain"] not in terrain_variants.get(tile.terrain, {tile.terrain: 1}):
-                    raise SpatialError("native_content", f"Engine terrain at {p[:2]}: "
+                    raise SpatialError("native_content", f"Engine terrain at {p}: "
                                        f"expected {tile.terrain}, got {native.get('terrain')}.")
-                if not self.plan.arrangements:
-                    continue
+                if self.space_at.get(p) is not None and self.walkable(p) and not native["passable"]:
+                    raise SpatialError("native_content", f"The engine obstructed clear circulation at {p}.")
                 operation = self.furnishings.native.get(p)
                 expected = tile.furniture or "f_null"
                 allowed = furniture_variants.get(expected, {expected: 1}).keys()
@@ -429,15 +544,16 @@ class Construction:
                     _, alternatives = operation.furniture()
                     allowed = allowed | set(alternatives)
                 if native["furniture"] not in allowed:
-                    raise SpatialError("native_content", f"Engine furniture at {p[:2]}: expected {expected}, "
+                    raise SpatialError("native_content", f"Engine furniture at {p}: expected {expected}, "
                                        f"got {native['furniture']}.")
-                if self.space_at.get(p) is not None and self.walkable(p) and not native["passable"]:
-                    raise SpatialError("native_content", f"The engine obstructed clear circulation at {p[:2]}.")
                 if isinstance(operation, Toilet):
                     water = [i["charges"] for i in items[tuple(native["position"])]
                              if i["id"] == "water" and i.get("container") == expected]
                     if len(water) != 1 or water[0] <= 0 or (operation.amount and water[0] != operation.amount):
                         raise SpatialError("native_content", f"Native toilet at {p[:2]} lacks the expected water.")
+            for lower, upper in self.architecture.stairs:
+                if "up" not in generated[lower].get("vertical", ()) or "down" not in generated[upper].get("vertical", ()):
+                    raise SpatialError("native_content", f"The engine lost the stair connection at {lower} and {upper}.")
             if capture is None:
                 capture = result
 

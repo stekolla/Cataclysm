@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StrictInt, model_validator
 
-from .design import Description, Model, Name, Placed, Position, SpatialError, XY, XYZ, nearby, rotate
+from .design import MAX_FLOOR_SIDE, Description, Model, Name, Placed, Position, SpatialError, XY, XYZ, nearby, rotate
 
 
 class Toilet(Model):
@@ -44,8 +44,8 @@ class Part(Model):
             raise ValueError("Supply exactly one relative at or rect for a furnishing part.")
         if self.rect is not None:
             x, y, right, bottom = self.rect
-            if not (0 <= right - x < 24 and 0 <= bottom - y < 24):
-                raise ValueError("A furniture run must have ordered inclusive bounds within one map tile.")
+            if not (0 <= right - x < MAX_FLOOR_SIDE and 0 <= bottom - y < MAX_FLOOR_SIDE):
+                raise ValueError("A furniture run must have ordered inclusive bounds within the construction grid.")
         return self
 
     def offsets(self):
@@ -70,9 +70,9 @@ class FurnishingArrangement(Model):
     approaches: list[Approach] = Field(default_factory=list, max_length=576)
 
 
-def project(anchor, offset, turns):
+def project(anchor, offset, turns, z):
     dx, dy = rotate(offset, turns)
-    return anchor[0] + dx, anchor[1] + dy, 0
+    return anchor[0] + dx, anchor[1] + dy, z
 
 
 @dataclass(frozen=True)
@@ -94,7 +94,7 @@ class FurnishingLayout:
             yield p, NATIVE_OPERATIONS[spec.kind], {"x": p[0], "y": p[1], **props}
 
 
-def furnish(sketch, arrangements, walkable):
+def furnish(sketch, arrangements, walkable, space_approaches):
     """Validate whole runs and repeats before applying any furniture to the sketch."""
     instances = {}
     occupied = set(sketch.occupied)
@@ -109,6 +109,7 @@ def furnish(sketch, arrangements, walkable):
         region = sketch.regions.get(spec.space)
         if region is None:
             raise SpatialError("region", f"Unknown space {spec.space} for arrangement {spec.name}.")
+        z = space_approaches[spec.space][2]
         turns = spec.rotation // 90
         parts = []
         for part in spec.parts:
@@ -121,14 +122,14 @@ def furnish(sketch, arrangements, walkable):
                     raise SpatialError("asset", f"Unknown vending item group: {part.native.item_group}.")
             parts.append((part, part.offsets()))
         for anchor in spec.anchors:
-            if (*anchor, 0) not in sketch.cells:
+            if (*anchor, z) not in sketch.cells:
                 raise SpatialError("arrangement", f"Anchor {anchor} for {spec.name} is outside the floor.")
             instance = defaultdict(set)
             instances[spec.name][anchor] = instance
             for part, offsets in parts:
                 effect = []
                 for offset in offsets:
-                    p = project(anchor, offset, turns)
+                    p = project(anchor, offset, turns, z)
                     if p in occupied:
                         reason = "overlaps furniture"
                     elif p in reserved:
@@ -150,7 +151,7 @@ def furnish(sketch, arrangements, walkable):
                                      rotation=turns, effect=effect))
             instance_cells = set().union(*instance.values())
             for approach in spec.approaches:
-                p = project(anchor, approach.at, turns)
+                p = project(anchor, approach.at, turns, z)
                 if not any(n in instance_cells for n in nearby(p)):
                     raise SpatialError("access", f"{spec.name}: working approach {p[:2]} is not adjacent "
                                        f"to its arrangement at {anchor}.")

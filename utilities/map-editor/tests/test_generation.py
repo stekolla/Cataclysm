@@ -19,6 +19,7 @@ from server.generation import (
     Revision, Start, fingerprint, source_scene,
 )
 from server.generation_content import Target
+from server.locations import location
 from server.repository import ConflictError, Repository
 
 
@@ -396,6 +397,133 @@ def test_encounter_avoids_clear_vehicle_access(population):
     plan["access"] = [{"id": "delivery", "space": "front", "span": [3, 5], "mode": "shared"}]
     plan["population"]["encounters"] = [{"space": "front", "at": [4, 2], "monster": "mon_test"}]
     with pytest.raises(SpatialError, match="reserved"):
+        Construction(repo, Plan.model_validate(plan))
+
+
+@pytest.fixture
+def multi_level(tmp_path):
+    repo = fixture_repo(tmp_path, [
+        {"type": "terrain", "id": "t_wall", "name": "wall", "move_cost": 0},
+        {"type": "terrain", "id": "t_open_air", "name": "open air", "move_cost": 2, "flags": ["NO_FLOOR"]},
+        {"type": "terrain", "id": "t_up", "name": "up", "move_cost": 2, "flags": ["GOES_UP"]},
+        {"type": "terrain", "id": "t_down", "name": "down", "move_cost": 2, "flags": ["GOES_DOWN"]},
+        {"type": "furniture", "id": "f_toilet", "name": "toilet", "move_cost_mod": -1},
+        {"type": "item_group", "id": "test_stock"},
+        {"type": "GENERIC", "id": "test_note"},
+        {"type": "MONSTER", "id": "mon_test"},
+    ])
+    return repo, {
+        "title": "Offset basement and sparse roof", "floors": [
+            {"z": -1, "tiles": [[1, 0]], "base": "t_floor",
+             "spaces": [{"name": "cellar", "rect": [24, 0, 48, 24], "approach": [27, 10]}]},
+            {"z": 0, "tiles": [[0, 0], [1, 0]], "base": "t_floor",
+             "spaces": [{"name": "hall", "rect": [0, 0, 48, 15], "approach": [2, 3]},
+                        {"name": "rear", "rect": [0, 16, 48, 24], "approach": [44, 18]}],
+             "boundaries": [{"from": [0, 15], "to": [47, 15], "terrain": "t_wall"}],
+             "openings": [{"id": "rear_entry", "from": [23, 15], "to": [24, 15], "terrain": "t_floor",
+                           "axis": "ns", "connects": ["hall", "rear"]}]},
+            {"z": 1, "tiles": [[0, 0], [0, 1], [1, 1]], "base": "t_open_air",
+             "areas": [{"rect": [0, 12, 24, 48], "terrain": "t_floor"}]},
+        ],
+        "stairs": [{"lower": [30, 10, -1], "upper": [30, 10, 0], "up": "t_up", "down": "t_down",
+                    "connects": ["cellar", "hall"]}],
+        "routes": [{"name": "delivery", "origin": [27, 10, -1], "spaces": ["cellar", "hall", "rear"]}],
+        "access": [{"id": "front", "edge": "north", "omt": [0, 0], "span": [21, 27], "space": "hall",
+                    "mode": "pedestrian"}],
+        "arrangements": [
+            fixture_arrangement("display", "hall", [22, 6], {"asset": "f_desk", "rect": [0, 0, 3, 0]}),
+            fixture_arrangement("toilet", "cellar", [34, 15], {
+                "asset": "f_toilet", "at": [0, 0], "native": {"kind": "toilet", "amount": 12},
+            }),
+        ],
+        "population": {
+            "stock": [{"furnishing": "display", "asset": "f_desk", "item_group": "test_stock"}],
+            "items": [{"at": [26, 16, -1], "item": "test_note"}],
+            "encounters": [{"space": "cellar", "rect": [33, 7, 34, 8], "monster": "mon_test"}],
+        },
+    }
+
+
+def test_multi_level_compiles_rectangles_and_sparse_footprints_in_location_coordinates(multi_level):
+    repo, plan = multi_level
+    draft = Construction(repo, Plan.model_validate(plan))
+    preview = draft.preview()
+    cellar, ground, roof = preview["floors"]
+    assert cellar["origin"] == (24, 0)
+    assert cellar["terrain"][10][6] == "t_up" and ground["terrain"][10][30] == "t_down"
+    assert roof["terrain"][0][24] is None
+    assert roof["terrain"][0][0] == "t_open_air"
+    assert ground["terrain"][15][22:26] == ["t_wall", "t_floor", "t_floor", "t_wall"]
+    assert ground["furniture"][6][22:26] == ["f_desk"] * 4
+    assert draft.approaches["rear"] in draft.named_reach["delivery"]
+
+    (path, (_, raw)), = draft.compile("test_multi_level").items()
+    entries = json.loads(raw)
+    special = next(e for e in entries if e["type"] == "overmap_special")
+    assert {tuple(e["point"]) for e in special["overmaps"]} == {
+        (1, 0, -1), (0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 1), (1, 1, 1),
+    }
+    overmaps = {ident: e.get("access_openings") for e in entries if e["type"] == "overmap_terrain" for ident in e["id"]}
+    assert overmaps["test_multi_level_z0_0_0"] == [{"side": "north", "range": [21, 23], "mode": "pedestrian"}]
+    assert overmaps["test_multi_level_z0_1_0"] == [{"side": "north", "range": [0, 3], "mode": "pedestrian"}]
+    basement, store, *roof_maps = [e for e in entries if e["type"] == "mapgen"]
+    assert len(roof_maps) == 3 and all(len(e["object"]["rows"]) == 24 for e in roof_maps)
+    assert basement["object"]["place_toilets"] == [{"x": 10, "y": 15, "amount": 12}]
+    assert basement["object"]["place_item"] == [{"x": 2, "y": 16, "item": "test_note", "chance": 100}]
+    assert basement["object"]["place_monster"][0]["x"] == [9, 10]
+    assert len(store["object"]["rows"][0]) == 48
+    assert [(s["x"], s["y"]) for s in store["object"]["place_items"]] == [(x, 6) for x in range(22, 26)]
+
+    path.write_bytes(raw)
+    repo.refresh()
+    for z, origins in ((-1, {(24, 0)}), (0, {(0, 0)}), (1, {(0, 0), (0, 24), (24, 24)})):
+        floor = location(repo, "test_multi_level", z)
+        assert not floor["warnings"]
+        assert {(s["x"], s["y"]) for s in floor["segments"]} == origins
+
+
+def test_stocking_across_a_seam_requires_an_explicit_single_tile_target(multi_level):
+    repo, plan = multi_level
+    stock = plan["population"]["stock"][0]
+    stock["each"] = False
+    with pytest.raises(SpatialError, match="crosses an overmap-tile seam"):
+        Construction(repo, Plan.model_validate(plan))
+    stock["target"] = [2, 0, 3, 0]
+    draft = Construction(repo, Plan.model_validate(plan))
+    assert [(p, v["x"]) for p, k, v in draft.population_objects if k == "place_items"] == [
+        ((24, 6, 0), [24, 25]),
+    ]
+
+
+@pytest.mark.parametrize(("problem", "error"), [
+    ("frontage", "internal seam"),
+    ("encounter", "crosses an overmap-tile seam"),
+    ("stair alignment", "do not align"),
+    ("stair capability", "GOES_UP"),
+    ("stair landing", "is reserved"),
+    ("unowned area", "outside the editable area"),
+    ("disconnected floor", "cannot reach cellar"),
+])
+def test_multi_level_rejects_invalid_geometry_and_native_placements(multi_level, problem, error):
+    repo, plan = multi_level
+    if problem == "frontage":
+        plan["access"][0].update(edge="east", span=[0, 1])
+    elif problem == "encounter":
+        plan["population"]["encounters"] = [{"space": "hall", "rect": [23, 7, 24, 8], "monster": "mon_test"}]
+    elif problem == "stair alignment":
+        plan["stairs"][0]["lower"][0] += 1
+    elif problem == "stair capability":
+        plan["stairs"][0]["up"] = "t_floor"
+    elif problem == "stair landing":
+        plan["arrangements"].append(
+            fixture_arrangement("blocked landing", "cellar", [30, 11], {"asset": "f_chair", "at": [0, 0]}),
+        )
+    elif problem == "unowned area":
+        plan["floors"][2]["areas"].append({"rect": [23, 0, 25, 1], "terrain": "t_floor"})
+    elif problem == "disconnected floor":
+        plan["stairs"] = []
+        plan["routes"][0]["origin"] = [2, 3]
+    with pytest.raises(SpatialError, match=error):
         Construction(repo, Plan.model_validate(plan))
 
 

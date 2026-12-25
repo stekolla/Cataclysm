@@ -67,7 +67,7 @@ def _parser():
     apply = command("apply", "validate structured map changes (dry run unless --write)", map_id=True)
     apply.add_argument("--operations", type=Path, required=True)
     apply.add_argument("--write", action="store_true", help="persist the validated changes")
-    architecture = command("architecture", "preview and compile a single-tile construction plan")
+    architecture = command("architecture", "preview and compile an explicit location construction plan")
     architecture.add_argument("--id", required=True, help="unused location ID for the temporary definition")
     architecture.add_argument("--plan", type=Path, required=True, help="plan or previous architecture draft JSON")
     architecture.add_argument("--mapgen-output", type=Path, help="write the native definitions outside game data")

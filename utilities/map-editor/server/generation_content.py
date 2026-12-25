@@ -14,7 +14,7 @@ from typing import Annotated
 
 from pydantic import Field
 
-from .design import DIRS, Model, Name, SpatialError, Tile, reachable_points, rotate
+from .design import DIRS, OMT_SIZE, Model, Name, SpatialError, Tile, reachable_points, rotate
 from .locations import location, locations, map_locations
 from .repository import ConflictError, mapgen_reuse
 
@@ -131,58 +131,74 @@ def native_objects(draft):
 
 
 def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects, access_openings, native_furniture):
-    floor_maps, terrain_ids, special_tiles = [], [], []
+    floor_maps, terrain_ids, special_tiles = [], {}, []
     # Nested effects are for previews and checks; native mapgen still applies the original nest.
     if nested_cells:
         original = type(sketch)(repo)
         original.architecture(arch)
     native_furniture = list(native_furniture)
     native_cells = {p for p, _, _ in native_furniture}
-    objects = [*objects, *native_furniture]
+    placements = defaultdict(list)
+    for index, ((x, y, z), kind, placement) in enumerate((*objects, *native_furniture)):
+        placements[x // OMT_SIZE, y // OMT_SIZE, z].append((index, kind, placement))
     for floor in sorted(arch.floors, key=lambda f: f.z):
-        grid = []
-        for y in range(floor.rows):
-            row = []
-            for x in range(floor.columns):
-                level = f"b{-floor.z}" if floor.z < 0 else f"z{floor.z}"
-                ident = f"{content_id}_{level}_{x}_{y}"
-                if ident in repo.definitions["overmap_terrain"] or ident in repo.maps_by_id:
-                    raise ConflictError(f"Generated terrain or mapgen ID already exists: {ident}.")
-                terrain_ids.append(ident)
-                special_tiles.append({"point": [x, y, floor.z], "overmap": ident + "_north"})
-                row.append(ident)
-            grid.append(row)
-        symbols = {}
-        terrain, furniture, rows = {}, {}, []
-        available = iter(ascii_letters + digits + punctuation)
-        for y in range(floor.rows * 24):
-            row = []
-            for x in range(floor.columns * 24):
-                point = x, y, floor.z
-                tile = original.cells[point] if point in nested_cells else sketch.cells[point]
-                pair = tile.terrain, None if point in native_cells else tile.furniture
-                if pair not in symbols:
-                    symbol = next(available, None)
-                    if symbol is None:
-                        raise SpatialError("compile", f"Floor {floor.z} has too many distinct terrain/furniture pairs.")
-                    symbols[pair] = symbol
-                    terrain[symbol] = tile.terrain
-                    if pair[1]:
-                        furniture[symbol] = pair[1]
-                row.append(symbols[pair])
-            rows.append("".join(row))
-        obj = {"rows": rows, "terrain": terrain, "furniture": furniture}
-        for (_, _, z), kind, placement in objects:
-            if z == floor.z:
-                obj.setdefault(kind, []).append(placement)
-        floor_maps.append({"type": "mapgen", "method": "json", "om_terrain": grid, "object": obj})
+        z = floor.z
+        omts = sorted(floor.occupied_tiles(), key=lambda p: p[::-1])
+        for x, y in omts:
+            level = f"b{-z}" if z < 0 else f"z{z}"
+            ident = f"{content_id}_{level}_{x}_{y}"
+            if ident in repo.definitions["overmap_terrain"] or ident in repo.maps_by_id:
+                raise ConflictError(f"Generated terrain or mapgen ID already exists: {ident}.")
+            terrain_ids[x, y, z] = ident
+            special_tiles.append({"point": [x, y, z], "overmap": ident + "_north"})
 
+        left, top = (min(axis) for axis in zip(*omts))
+        groups = [(left, top, floor.columns, floor.rows)] if len(omts) == floor.rows * floor.columns else [
+            (x, y, 1, 1) for x, y in omts
+        ]
+        for left, top, width, height in groups:
+            grid = [[terrain_ids[x, y, z] for x in range(left, left + width)] for y in range(top, top + height)]
+            symbols = {}
+            terrain, furniture, rows = {}, {}, []
+            available = iter(ascii_letters + digits + punctuation)
+            ox, oy = left * OMT_SIZE, top * OMT_SIZE
+            for y in range(oy, oy + height * OMT_SIZE):
+                row = []
+                for x in range(ox, ox + width * OMT_SIZE):
+                    point = x, y, z
+                    tile = original.cells[point] if point in nested_cells else sketch.cells[point]
+                    pair = tile.terrain, None if point in native_cells else tile.furniture
+                    if pair not in symbols:
+                        symbol = next(available, None)
+                        if symbol is None:
+                            raise SpatialError("compile", f"Floor {z} has too many distinct terrain/furniture pairs.")
+                        symbols[pair] = symbol
+                        terrain[symbol] = tile.terrain
+                        if pair[1]:
+                            furniture[symbol] = pair[1]
+                    row.append(symbols[pair])
+                rows.append("".join(row))
+            obj = {"rows": rows, "terrain": terrain, "furniture": furniture}
+            operations = [op for y in range(top, top + height) for x in range(left, left + width)
+                          for op in placements.pop((x, y, z), ())]
+            for _, kind, placement in sorted(operations):
+                local = placement.copy()
+                for axis, offset in (("x", ox), ("y", oy)):
+                    value = local[axis]
+                    local[axis] = [n - offset for n in value] if isinstance(value, list) else value - offset
+                obj.setdefault(kind, []).append(local)
+            floor_maps.append({"type": "mapgen", "method": "json", "om_terrain": grid, "object": obj})
+
+    if placements:
+        raise SpatialError("compile", f"Native placement is outside its floor at overmap tile {min(placements)}.")
     overmap = {
-        "type": "overmap_terrain", "id": terrain_ids, "copy-from": "generic_city_building",
+        "type": "overmap_terrain", "copy-from": "generic_city_building",
         "name": title, "sym": "R", "color": "light_gray",
     }
-    if access_openings:
-        overmap["access_openings"] = access_openings
+    frontage = access_openings or {}
+    ordinary = [ident for point, ident in terrain_ids.items() if point not in frontage]
+    overmaps = [{**overmap, "id": ordinary}] if ordinary else []
+    overmaps.extend({**overmap, "id": [terrain_ids[p]], "access_openings": ports} for p, ports in frontage.items())
     special = {
         "type": "overmap_special", "id": content_id, "overmaps": special_tiles,
         "locations": ["land"], "occurrences": [1, 2], "city_distance": [0, 12], "flags": ["CLASSIC"],
@@ -207,10 +223,10 @@ def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects,
         if not any(point in arch.entries and sketch.passable(point) for point in along):
             raise SpatialError("road", "Declare an exterior approach on the ground-floor edge facing the road.")
         special["connections"] = [{"point": [x + dx, y + dy, 0], "connection": "local_road", "from": [x, y, 0]}]
-    return [overmap, special, *floor_maps]
+    return [*overmaps, special, *floor_maps]
 
 
-def compile_new_draft(repo, content_id, title, arch, sketch, *, nested_cells=(), objects=(), access_openings=(),
+def compile_new_draft(repo, content_id, title, arch, sketch, *, nested_cells=(), objects=(), access_openings=None,
                       native_furniture=()):
     path = repo._path(f"data/json/mapgen/generated_{content_id}.json")
     if path.exists() or content_id in repo.definitions["overmap_special"]:
