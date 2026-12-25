@@ -30,6 +30,7 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -169,6 +170,7 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
         std::mutex mutex;
     };
     const auto reports = req.street_layout ? std::make_shared<layout_reports>() : nullptr;
+    const auto generation_start = std::chrono::steady_clock::now();
     {
         const auto restore = restore_on_out_of_scope(citygen::observe_layout);
         if (reports) {
@@ -245,12 +247,21 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
     out.start_object();
     out.member("format_version", 1);
     map_inspection::write_generation(out, {"natural", req.id, req.seed});
+    if (req.mode == "region") {
+        out.member(
+            "generation_ms",
+            std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - generation_start)
+                .count());
+    }
     write_array(out, "overmaps", [&] {
         for (const auto& area : areas) {
             auto& om = buffer.get(area);
             const auto base = project_to<coords::omt>(area);
             std::map<std::string, int> terrain_counts;
             std::map<std::string, int> special_counts;
+            std::vector<std::pair<overmap_special_id, site>> rural_sites;
+            std::vector<std::tuple<int, int, std::string>> unique_tiles;
             for (int y = 0; y < OMAPY; ++y) {
                 for (int x = 0; x < OMAPX; ++x) {
                     const tripoint_om_omt local(x, y, 0);
@@ -263,6 +274,17 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                     }
                     ++terrain_counts[id->get_type_id().str()];
                     if (placed) { ++special_counts[placed->str()]; }
+                    if (reports && placed && placed->obj().has_flag("GLOBALLY_UNIQUE")) {
+                        unique_tiles.emplace_back(x, y, placed->str());
+                    }
+                    if (reports && placed && !seen.contains(abs)
+                        && (placed->obj().has_flag("RURAL_HOMESTEAD")
+                            || placed->obj().has_flag("RURAL_ROADSIDE")
+                            || placed->obj().has_flag("RURAL_INDUSTRIAL"))) {
+                        auto match = map_inspection::find_site(buffer, abs);
+                        seen.insert(match.segments.begin(), match.segments.end());
+                        rural_sites.emplace_back(*placed, std::move(match));
+                    }
                     if (req.mode != "find" || seen.contains(abs)) { continue; }
                     auto match =
                         by_special ? map_inspection::find_site(buffer, abs)
@@ -298,6 +320,42 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                     const auto it = components.find(p);
                     return it == components.end() ? 0 : it->second;
                 };
+                if (reports) {
+                    write_array(out, "global_unique_surface", [&] {
+                        for (const auto& [x, y, id] : unique_tiles) {
+                            out.start_array();
+                            out.write(x);
+                            out.write(y);
+                            out.write(id);
+                            out.end_array();
+                        }
+                    });
+                    write_array(out, "rural_sites", [&] {
+                        for (const auto& [id, placed] : rural_sites) {
+                            out.start_object();
+                            out.member("id", id.str());
+                            const auto origin = tripoint_om_omt((placed.origin - base).raw());
+                            out.member("origin", xyz(origin));
+                            out.member("rotation", placed.rotation);
+                            write_array(out, "access", [&] {
+                                if (placed.rotation < 0) { return; }
+                                const auto dir = static_cast<om_direction::type>(
+                                    placed.rotation / 90);
+                                for (const auto& con : id->connections) {
+                                    if (con.p.z() != 0 || con.connection.str() != "local_road") {
+                                        continue;
+                                    }
+                                    const auto at = origin + om_direction::rotate(con.p, dir);
+                                    out.start_object();
+                                    out.member("position", xyz(at));
+                                    out.member("component", component_at(at));
+                                    out.end_object();
+                                }
+                            });
+                            out.end_object();
+                        }
+                    });
+                }
                 const auto exits = om.connections_out.find(overmap_connection_id("local_road"));
                 std::set<int> exit_components;
                 std::set<int> reciprocal_components;

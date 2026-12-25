@@ -314,13 +314,19 @@ for what each pass is responsible for.
    inspect individual towns, not just aggregate coverage. Walk representative roads or
    approaches in a fresh browser world to confirm the gameplay-scale result.
 
+The report also includes `rural_sites` with the rotated surface road access points
+and their physical component IDs, and `global_unique_surface` with occupied ground tiles.
+Compare with the same report before a rural change to distinguish actual reuse of frontage
+from new private approaches or shifted unique sites.
+
 For before-and-after comparisons, keep the seed, coordinates, world options, and
 execution environment matched. Include inland and constrained terrain, plus a small
 settlement or island control where relevant. A matching seed is not proof that the
 browser and native tools generated the same map.
 
-When timing generation, turn off `--street-layout` and measure generation separately from
-data loading and report export. Include a dense city setting and account for unique-site
+When timing generation, turn off `--street-layout`. The `generation_ms` field measures
+overmap generation separately from data loading and report export. Include a dense city
+setting and account for unique-site
 previews: a single requested overmap can regenerate terrain and settlements in several
 preview overmaps. A phase measured only at the requested coordinate misses that work.
 

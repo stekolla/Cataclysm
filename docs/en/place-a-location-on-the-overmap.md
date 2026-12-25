@@ -62,6 +62,20 @@ Check whether the caller needs an exact ID, a type, or a prefix. For `OtMatchTyp
 The matcher handles the separator. When changing a mission or start location, check the
 rotated terrain variants the caller can actually find.
 
+## Prefer rural frontage
+
+On a repeatable fixed special with a surface `local_road` connection, use one of these
+flags to prefer eligible rural frontage during normal generation:
+
+- `RURAL_HOMESTEAD` groups compatible farms, orchards, and rural houses.
+- `RURAL_ROADSIDE` favors exterior arterial frontage, especially near a junction.
+- `RURAL_INDUSTRIAL` favors rural frontage without clustering with homes or roadside shops.
+
+Set this on the special, not its terrain. It does not replace a connection declaration,
+change `existing`, or give a new site access anywhere it can fit. Do not use it for
+globally unique, mutable, or intentionally isolated sites. See
+[rural roads and properties](settlement-generation.md#rural-roads-and-properties).
+
 ## Name important places inside a site
 
 For a fixed, non-`BLOB` special without nested specials, use `site_anchors` to name

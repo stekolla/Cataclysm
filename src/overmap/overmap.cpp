@@ -53,6 +53,7 @@
 #include "regional_settings.h"
 #include "rng.h"
 #include "rotatable_symbols.h"
+#include "rural_road_routes.h"
 #include "sets_intersect.h"
 #include "simple_pathfinding.h"
 #include "site_location.h"
@@ -72,6 +73,7 @@
 #include <cmath>
 #include <coordinates.h>
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <exception>
 #include <future>
@@ -91,9 +93,46 @@
 #include <vector>
 #include <vehicle/vehicle.h>
 
-namespace {
+static auto straight_path(const point_om_omt& source, om_direction::type dir, size_t len)
+    -> pf::directed_path<point_om_omt>;
 
+namespace {
 constexpr auto overmap_special_spacing = 6;
+
+enum class rural_context { none, homestead, roadside, industrial };
+
+auto rural_context_for(const overmap_special& special) -> rural_context {
+    if (special.get_subtype() != overmap_special_subtype::fixed || special.use_absolute_spawn_loc()
+        || special.has_flag("GLOBALLY_UNIQUE") || special.has_flag("BLOB")
+        || !special.get_nested_specials().empty()) {
+        return rural_context::none;
+    }
+    if (special.has_flag("RURAL_HOMESTEAD")) { return rural_context::homestead; }
+    if (special.has_flag("RURAL_ROADSIDE")) { return rural_context::roadside; }
+    if (special.has_flag("RURAL_INDUSTRIAL")) { return rural_context::industrial; }
+    return rural_context::none;
+}
+
+auto rural_road_access(const overmap_special_connection& connection) -> bool {
+    return connection.p.z() == 0 && connection.connection.str() == "local_road";
+}
+
+auto surface_index(point_om_omt p) -> int { return p.y() * OMAPX + p.x(); }
+
+auto settlement_footprints(const overmap& om) -> std::vector<citygen::development_footprint> {
+    std::vector<citygen::development_footprint> footprints;
+    for (const auto& town : om.cities) {
+        if (!om.is_island_town(town.pos)) { footprints.emplace_back(town, om.pos()); }
+    }
+    return footprints;
+}
+
+auto in_footprint(std::span<const citygen::development_footprint> footprints, point_om_omt p)
+    -> bool {
+    return std::ranges::any_of(footprints, [&](const auto& footprint) {
+        return footprint.contains(p);
+    });
+}
 
 template <typename Iterator> void shuffle_overmap(Iterator first, Iterator last) {
     while (last - first > 1) {
@@ -3467,6 +3506,50 @@ void overmap::generate(
     place_isolated_cities(inputs, dimension_seed);
     if (stage == generation_stage::before_optional_sites) { return; }
     place_planned_uniques(enabled_specials, inputs, dimension_seed, false);
+    if (std::ranges::any_of(enabled_specials, [](const auto& entry) {
+            const auto& special = *entry.special_details;
+            const auto context = rural_context_for(special);
+            return (context == rural_context::homestead || context == rural_context::industrial)
+                && std::ranges::any_of(special.connections, rural_road_access);
+        })) {
+        std::vector<point_om_omt> contacts;
+        for (const auto& [edge, kind] : road_classes_) {
+            if (kind == road_network::road_class::arterial && edge.first.z() == 0
+                && edge.second.z() == 0) {
+                contacts.push_back(edge.first.xy());
+                contacts.push_back(edge.second.xy());
+            }
+        }
+        std::sort(contacts.begin(), contacts.end());
+        contacts.erase(std::unique(contacts.begin(), contacts.end()), contacts.end());
+        const auto footprints = settlement_footprints(*this);
+        const auto blocked = [&](tripoint_om_omt p) {
+            return required_unique_tiles.contains(p) || overmap_special_placements.contains(p)
+                || required_unique_tiles.contains(p + tripoint_above)
+                || overmap_special_placements.contains(p + tripoint_above)
+                || in_footprint(footprints, p.xy());
+        };
+        const auto route_seed = overmap_generation::sample(dimension_seed, {loc.x(), loc.y()});
+        if (const auto link = road_network::plan_rural_road(*this, contacts, blocked, route_seed)) {
+            const auto [from, to] = *link;
+            const auto dir =
+                from.x() == to.x() ? om_direction::type::south : om_direction::type::east;
+            const auto path = straight_path(from, dir, manhattan_dist(from, to) + 1);
+            const auto rural_rng = scoped_rng(route_seed);
+            if (commit_city_access([&] {
+                    return build_connection(*overmap_connection_id("local_road"), path, 0)
+                        && std::ranges::all_of(path.nodes | std::views::drop(1), [&](const auto& n) {
+                               return road_network::linked(
+                                   *this, {n.pos - om_direction::displace(dir), 0}, {n.pos, 0});
+                           });
+                })) {
+                classify_road_path(path, road_network::road_class::collector);
+            } else {
+                dbg(DL::Warn) << "Failed to build rural road between " << from.to_string()
+                              << " and " << to.to_string();
+            }
+        }
+    }
     required_unique_tiles.clear();
     place_specials(enabled_specials);
     // Optional regional lake columns fill untouched underground default terrain below lakes.
@@ -6006,10 +6089,100 @@ void overmap::spawn_ores(const tripoint_abs_omt& p) {
     }
 }
 
+namespace {
+
+struct rural_frontage {
+    struct slot {
+        tripoint_om_omt road;
+        bool collector;
+        bool junction;
+        std::uint32_t patch;
+        std::uint32_t order;
+    };
+    std::vector<slot> slots;
+    std::vector<slot> arterial_slots;
+    std::vector<bool> connected = std::vector<bool>(OMAPX * OMAPY);
+    std::vector<std::uint8_t> spacing = std::vector<std::uint8_t>(OMAPX * OMAPY);
+    const std::vector<citygen::development_footprint> footprints;
+
+    explicit rural_frontage(const overmap& om): footprints(settlement_footprints(om)) {
+        static const overmap_connection_id road("local_road");
+        const auto exits = om.connections_out.find(road);
+        if (exits == om.connections_out.end() || exits->second.empty()) { return; }
+        const auto components = road_network::label_components(om);
+        std::set<int> exterior;
+        for (const auto exit : exits->second) {
+            if (const auto at = components.find(exit);
+                at != components.end() && road_network::exits_at(om, exit)) {
+                exterior.insert(at->second);
+            }
+        }
+        const auto seed = overmap_generation::sample(0, {om.pos().x(), om.pos().y()});
+        for (const auto& [p, component] : components) {
+            if (p.z() != 0 || !exterior.contains(component) || !overmap::inbounds(p, 2)
+                || !om.ter(p)->is_linear() || !road->has(om.ter(p)) || om.overmap_special_at(p)
+                || in_footprint(footprints, p.xy())) {
+                continue;
+            }
+            connected[surface_index(p.xy())] = true;
+            const auto patch = road_network::rural_frontage_patch(seed, p.xy());
+            if (patch % 3 == 0) { continue; }
+            int degree = 0;
+            bool arterial = false;
+            bool collector = false;
+            for (const auto direction : om_direction::all) {
+                const auto edge = om.road_class_at(p, p + om_direction::displace(direction));
+                if (edge) {
+                    ++degree;
+                    arterial |= *edge == road_network::road_class::arterial;
+                    collector |= *edge == road_network::road_class::collector;
+                }
+            }
+            const auto entry = slot{
+                p, collector, degree >= 3, patch, overmap_generation::sample(seed, {p.x(), p.y()})};
+            slots.push_back(entry);
+            if (arterial) { arterial_slots.push_back(entry); }
+        }
+        std::ranges::sort(slots, {}, [](const auto& s) {
+            return std::tuple{!s.collector, s.patch, s.order, s.road};
+        });
+        std::ranges::sort(arterial_slots, {}, [](const auto& s) {
+            return std::tuple{!s.junction, s.patch, s.order, s.road};
+        });
+    }
+
+    auto has_road(tripoint_om_omt p) const -> bool {
+        return overmap::inbounds(p) && connected[surface_index(p.xy())];
+    }
+
+    auto allows(point_om_omt p, rural_context context) const -> bool {
+        return (spacing[surface_index(p)] & (1U << static_cast<int>(context))) == 0;
+    }
+
+    void mark(tripoint_om_omt min, tripoint_om_omt max, rural_context context) {
+        constexpr int close_spacing = 2;
+        for (int y = std::max(0, min.y() - overmap_special_spacing);
+             y <= std::min(OMAPY - 1, max.y() + overmap_special_spacing); ++y) {
+            for (int x = std::max(0, min.x() - overmap_special_spacing);
+                 x <= std::min(OMAPX - 1, max.x() + overmap_special_spacing); ++x) {
+                const bool close =
+                    x >= min.x() - close_spacing && x <= max.x() + close_spacing
+                    && y >= min.y() - close_spacing && y <= max.y() + close_spacing;
+                const auto blocked = static_cast<std::uint8_t>(
+                    close ? 0xFFU : ~(1U << static_cast<int>(context)));
+                spacing[surface_index(point_om_omt(x, y))] |= blocked;
+            }
+        }
+    }
+};
+
+} // namespace
+
 // Points list maintaining custom order, and allowing fast removal by coordinates
 struct specials_overlay {
     std::list<tripoint_om_omt> order;
     std::list<tripoint_om_omt>::iterator lookup[OMAPX][OMAPY];
+    std::optional<rural_frontage> rural;
 
     specials_overlay(std::vector<tripoint_om_omt>& points) {
         // Shuffle all points to randomly distribute specials across the overmap
@@ -6184,67 +6357,154 @@ auto overmap::place_special_attempt(
     }
 
     int placed = 0;
-    for (auto p = points.begin(); p != points.end();) {
-        const city& nearest_city = get_nearest_city(*p);
+    const auto city_available = [&](tripoint_om_omt p, const city& nearest) {
+        return !need_city
+            || (valid_city.contains(&nearest) && valid_city[&nearest] < max_per_city
+                && special.can_belong_to_city(p, nearest));
+    };
+    const auto commit =
+        [&](auto p, tripoint_om_omt origin, const city& nearest_city, auto rotation,
+            rural_context context) {
+            const bool preferred = context != rural_context::none;
+            std::vector<tripoint_om_omt> result = place_special(
+                special, origin, rotation, nearest_city, false, must_be_unexplored, nullptr,
+                preferred);
+            if (need_city) { valid_city[&nearest_city]++; }
 
-        // City check is the fastest => it goes first.
-        if (need_city) {
-            if (!valid_city.contains(&nearest_city) || valid_city[&nearest_city] >= max_per_city
-                || !special.can_belong_to_city(*p, nearest_city)) {
-                p++;
-                continue;
+            // Remove all used points from our candidates list
+            if (preferred) {
+                auto min = *p;
+                auto max = *p;
+                for (const auto& dest : result) {
+                    if (dest.z() != 0) { continue; }
+                    min.raw().x = std::min(min.x(), dest.x());
+                    min.raw().y = std::min(min.y(), dest.y());
+                    max.raw().x = std::max(max.x(), dest.x());
+                    max.raw().y = std::max(max.y(), dest.y());
+                    points.erase_other(p, dest);
+                }
+                points.rural->mark(min, max, context);
+            } else if (RANGE == 0) {
+                for (const auto& dest : result) {
+                    if (dest.z() == 0) { points.erase_other(p, dest); }
+                }
+            } else if (RANGE > 0) {
+                tripoint_om_omt p_min = {INT_MAX, INT_MAX, 0};
+                tripoint_om_omt p_max = {INT_MIN, INT_MIN, 0};
+                for (const auto& dest : result) {
+                    if (dest.z() == 0) {
+                        p_min.raw().x = std::min(p_min.x(), dest.x());
+                        p_max.raw().x = std::max(p_max.x(), dest.x());
+                        p_min.raw().y = std::min(p_min.y(), dest.y());
+                        p_max.raw().y = std::max(p_max.y(), dest.y());
+                    }
+                }
+                const point_rel_omt shift(RANGE, RANGE);
+                for (const tripoint_om_omt& dest :
+                     tripoint_range<tripoint_om_omt>(p_min - shift, p_max + shift)) {
+                    points.erase_other(p, dest);
+                }
+            }
+
+            // Sometimes points can be reused with different rotation, wa want to avoid
+            // that for better dispertion - make sure current origin is removed even if
+            // this special doesn't place any surface omt
+            ++placed;
+            return points.erase_this(p);
+        };
+    if (points.rural) {
+        const auto context = rural_context_for(special);
+        const auto primary = std::ranges::find_if(special.connections, rural_road_access);
+        if (context != rural_context::none && primary != special.connections.end()) {
+            const auto& frontage = *points.rural;
+            const auto locations = special.required_locations();
+            const auto& slots =
+                context == rural_context::roadside ? frontage.arterial_slots : frontage.slots;
+            const auto surface = std::ranges::find_if(locations, [](const auto& location) {
+                return location.p.z() == 0;
+            });
+            constexpr int fit_limit = 256;
+            int fits = 0;
+            for (const auto& slot : slots) {
+                for (const auto rotation : om_direction::all) {
+                    if (rotation != om_direction::type::north && !special.is_rotatable()) { break; }
+                    const auto origin = slot.road - om_direction::rotate(primary->p, rotation);
+                    const auto anchor =
+                        surface == locations.end()
+                            ? origin
+                            : origin + om_direction::rotate(surface->p, rotation);
+                    const auto p =
+                        inbounds(anchor, 1) ? points.lookup[anchor.x()][anchor.y()] : points.end();
+                    if (p == points.end() || !inbounds(origin, 1) || surface == locations.end()
+                        || !frontage.allows(origin.xy(), context)
+                        || in_footprint(frontage.footprints, origin.xy())
+                        || !surface->can_be_placed_on(ter(anchor))) {
+                        continue;
+                    }
+                    const auto& nearest = get_nearest_city(origin);
+                    if (!city_available(origin, nearest)) { continue; }
+                    if (++fits > fit_limit) { break; }
+                    const bool access =
+                        std::ranges::all_of(special.connections, [&](const auto& con) {
+                            const auto at = origin + om_direction::rotate(con.p, rotation);
+                            return inbounds(at)
+                                && (rural_road_access(con) ? frontage.has_road(at)
+                                    : con.existing ? belongs_to_connection(con.connection, ter(at))
+                                                   : con.connection->can_start_at(ter(at)));
+                        });
+                    if (!access) { continue; }
+                    const bool vacant = std::ranges::none_of(locations, [&](const auto& location) {
+                        const auto at = origin + om_direction::rotate(location.p, rotation);
+                        return !inbounds(at, 1) || overmap_special_at(at)
+                            || required_unique_tiles.contains(at)
+                            || (at.z() == 0
+                                && (!frontage.allows(at.xy(), context)
+                                    || road_network::is_road(*this, at)
+                                    || in_footprint(frontage.footprints, at.xy())));
+                    });
+                    if (!vacant
+                        || !can_place_special(special, origin, rotation, must_be_unexplored)) {
+                        continue;
+                    }
+                    for (const auto& con : special.connections) {
+                        if (!rural_road_access(con) || con.initial_dir == cube_direction::last) {
+                            continue;
+                        }
+                        const auto at = origin + om_direction::rotate(con.p, rotation);
+                        const auto toward_site = om_direction::opposite(om_direction::from_cube(
+                            con.initial_dir + rotation, "Expected surface road access"));
+                        const auto& road = ter(at);
+                        ter_set(at, road->get_type_id()->get_linear(
+                                        om_lines::set_segment(road->get_line(), toward_site)));
+                    }
+                    commit(p, origin, nearest, rotation, context);
+                    if (placed >= max) { return placed; }
+                }
+                if (fits > fit_limit) { break; }
             }
         }
-
-        // See if we can actually place the special there.
-        const auto rotation = random_special_rotation(special, *p, must_be_unexplored);
-        if (rotation == om_direction::type::invalid) {
-            p++;
-            continue;
-        }
-        const auto overlaps_unique =
-            std::ranges::any_of(special.required_locations(), [&](const auto& location) {
-                const auto tile = *p + om_direction::rotate(location.p, rotation);
-                const auto existing = overmap_special_at(tile);
-                return existing && existing->obj().has_flag("GLOBALLY_UNIQUE");
-            });
-        if (overlaps_unique) {
+    }
+    for (auto p = points.begin(); p != points.end() && placed < max;) {
+        if (points.rural && !points.rural->allows(p->xy(), rural_context::none)) {
             ++p;
             continue;
         }
-        std::vector<tripoint_om_omt> result =
-            place_special(special, *p, rotation, nearest_city, false, must_be_unexplored);
-        if (need_city) { valid_city[&nearest_city]++; }
-
-        // Remove all used points from our candidates list
-        if (RANGE == 0) {
-            for (const auto& dest : result) {
-                if (dest.z() == 0) { points.erase_other(p, dest); }
-            }
-        } else if (RANGE > 0) {
-            tripoint_om_omt p_min = {INT_MAX, INT_MAX, 0};
-            tripoint_om_omt p_max = {INT_MIN, INT_MIN, 0};
-            for (const auto& dest : result) {
-                if (dest.z() == 0) {
-                    p_min.raw().x = std::min(p_min.x(), dest.x());
-                    p_max.raw().x = std::max(p_max.x(), dest.x());
-                    p_min.raw().y = std::min(p_min.y(), dest.y());
-                    p_max.raw().y = std::max(p_max.y(), dest.y());
-                }
-            }
-            const point_rel_omt shift(RANGE, RANGE);
-            for (const tripoint_om_omt& dest :
-                 tripoint_range<tripoint_om_omt>(p_min - shift, p_max + shift)) {
-                points.erase_other(p, dest);
-            }
+        const city& nearest_city = get_nearest_city(*p);
+        if (!city_available(*p, nearest_city)) {
+            ++p;
+            continue;
         }
-
-        // Sometimes points can be reused with different rotation, wa want to avoid
-        // that for better dispertion - make sure current origin is removed even if
-        // this special doesn't place any surface omt
-        p = points.erase_this(p);
-
-        if (++placed >= max) { break; }
+        const auto rotation = random_special_rotation(special, *p, must_be_unexplored);
+        if (rotation == om_direction::type::invalid
+            || std::ranges::any_of(special.required_locations(), [&](const auto& location) {
+                   const auto tile = *p + om_direction::rotate(location.p, rotation);
+                   const auto existing = overmap_special_at(tile);
+                   return existing && existing->obj().has_flag("GLOBALLY_UNIQUE");
+               })) {
+            ++p;
+            continue;
+        }
+        p = commit(p, *p, nearest_city, rotation, rural_context::none);
     }
     return placed;
 }
@@ -6785,6 +7045,11 @@ void overmap::place_specials(overmap_special_batch& enabled_specials) {
     std::unique_ptr<specials_overlay> zone_overlay[zone::last];
     for (int i = 0; i < zone::last; i++) {
         zone_overlay[i] = std::make_unique<specials_overlay>(zone_points[i]);
+    }
+    if (std::ranges::any_of(enabled_specials, [](const auto& entry) {
+            return rural_context_for(*entry.special_details) != rural_context::none;
+        })) {
+        zone_overlay[zone::land]->rural.emplace(*this);
     }
 
     // Now all preparations is done, and we can start placing specials

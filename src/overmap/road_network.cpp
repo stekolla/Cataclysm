@@ -5,11 +5,15 @@
 #include "overmap.h"
 #include "overmap_connection.h"
 #include "overmap_generation_plan.h"
+#include "overmap_location.h"
+#include "rural_road_routes.h"
 #include "simple_pathfinding.h"
 #include "utils/scoped_rng.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <optional>
 #include <ranges>
 #include <tuple>
@@ -150,6 +154,168 @@ auto label_components(const overmap& om) -> components {
 }
 
 } // namespace road_network
+
+auto road_network::rural_frontage_patch(unsigned int area_seed, point_om_omt p) -> unsigned int {
+    constexpr int patch_width = 20;
+    return overmap_generation::
+        sample(area_seed, {(p.x() + 7) / patch_width, (p.y() + 13) / patch_width});
+}
+
+auto road_network::plan_rural_road(
+    const overmap& om, std::span<const point_om_omt> sorted_arterial_contacts,
+    const std::function<bool(tripoint_om_omt)>& protected_tile, unsigned int seed)
+    -> std::optional<std::pair<point_om_omt, point_om_omt>> {
+    if (sorted_arterial_contacts.empty()) { return std::nullopt; }
+    const auto& connection = *road;
+    static const overmap_location_id field("field");
+    static const overmap_location_id forest("forest");
+    const auto can_pave = [&](tripoint_om_omt p) {
+        if (!om.inbounds(p, 2) || protected_tile(p)) { return false; }
+        const auto terrain = om.ter(p);
+        return !terrain->is_river() && !terrain->is_lake() && !terrain->is_lake_shore()
+            && (field->test(terrain) || forest->test(terrain)) && connection.can_start_at(terrain);
+    };
+    const auto contact = [&](tripoint_om_omt p, om_direction::type across) {
+        if (!om.inbounds(p, 2) || protected_tile(p) || !connection.has(om.ter(p))
+            || !om.ter(p)->is_linear()
+            || !std::binary_search(
+                sorted_arterial_contacts.begin(), sorted_arterial_contacts.end(), p.xy())) {
+            return false;
+        }
+        for (const auto d : om_direction::all) {
+            const auto kind = om.road_class_at(p, p + om_direction::displace(d));
+            if (om_direction::are_parallel(d, across)) {
+                if (is_road(om, p + om_direction::displace(d))) { return false; }
+            } else if (kind != road_class::arterial) {
+                return false;
+            }
+        }
+        return true;
+    };
+    constexpr int remote_distance = 7;
+    const auto index = [](point_om_omt p) { return p.y() * OMAPX + p.x(); };
+    // Distance to the pre-existing network, capped at the distance needed for new frontage.
+    std::vector<std::uint8_t> distance(OMAPX * OMAPY, remote_distance);
+    for (int y = 0; y < OMAPY; ++y) {
+        for (int x = 0; x < OMAPX; ++x) {
+            auto& d = distance[index({x, y})];
+            if (is_road(om, {x, y, 0})) { d = 0; }
+            if (x > 0) { d = std::min<int>(d, distance[index({x - 1, y})] + 1); }
+            if (y > 0) { d = std::min<int>(d, distance[index({x, y - 1})] + 1); }
+        }
+    }
+    for (int y = OMAPY - 1; y >= 0; --y) {
+        for (int x = OMAPX - 1; x >= 0; --x) {
+            auto& d = distance[index({x, y})];
+            if (x + 1 < OMAPX) { d = std::min<int>(d, distance[index({x + 1, y})] + 1); }
+            if (y + 1 < OMAPY) { d = std::min<int>(d, distance[index({x, y + 1})] + 1); }
+        }
+    }
+
+    enum form : std::size_t { cross_country, farm_lane, crossroads, destination, form_count };
+    using candidate = std::tuple<int, int, std::uint32_t, point_om_omt, point_om_omt>;
+    std::array<std::optional<candidate>, form_count> best;
+    const auto sample = [](unsigned int key, point_om_omt p) {
+        return overmap_generation::sample(key, {p.x(), p.y()});
+    };
+    const auto consider =
+        [&](form kind, int lots, int length, point_om_omt start, point_om_omt end) {
+            const candidate proposed{-lots, length, sample(sample(seed, start), end), start, end};
+            if (!best[kind] || proposed < *best[kind]) { best[kind] = proposed; }
+        };
+    const auto area_seed = overmap_generation::sample(0, {om.pos().x(), om.pos().y()});
+    const auto subtype_cache = overmap_connection::scoped_subtype_cache();
+    constexpr int maximum_length = 56;
+    for (const auto start : sorted_arterial_contacts) {
+        if (sample(seed, start) % 4 != 0) { continue; }
+        struct arm {
+            point_om_omt end;
+            int lots = 0;
+            int length = 0;
+        };
+        std::array<arm, 4> arms;
+        for (const auto cross : om_direction::all) {
+            const auto across = om_direction::displace(cross);
+            const auto side = om_direction::displace(om_direction::turn_left(cross));
+            if (!contact({start, 0}, cross)) { continue; }
+            int remote = 0;
+            int lots = 0;
+            int fields = 0;
+            int last_lot = 0;
+            for (int length = 1; length <= maximum_length; ++length) {
+                const auto end = start + across * length;
+                if (!om.inbounds(end, 2)) { break; }
+                if (distance[index(end)] == 0) {
+                    if (length >= 24 && remote * 2 >= length && lots >= 3
+                        && contact({end, 0}, cross)) {
+                        consider(cross_country, lots, length, start, end);
+                    }
+                    break;
+                }
+                if (!can_pave({end, 0}) || distance[index(end + side)] == 0
+                    || distance[index(end - side)] == 0) {
+                    break;
+                }
+                if (distance[index(end)] >= remote_distance) { ++remote; }
+                if (length % 4 == 0 && distance[index(end)] >= remote_distance
+                    && rural_frontage_patch(area_seed, end) % 3 != 0) {
+                    // Count disjoint lots behind the survey point, so they fit on a dead end too.
+                    for (const auto offset : {side, -side}) {
+                        bool open_field = true;
+                        bool open_forest = true;
+                        for (int along = 0; along < 3; ++along) {
+                            for (int depth = 1; depth <= 3; ++depth) {
+                                const tripoint_om_omt p{end - across * along + offset * depth, 0};
+                                if (!om.inbounds(p, 2) || protected_tile(p)) {
+                                    open_field = open_forest = false;
+                                } else {
+                                    open_field &= field->test(om.ter(p));
+                                    open_forest &= forest->test(om.ter(p));
+                                }
+                            }
+                        }
+                        fields += open_field;
+                        if (open_field || open_forest) {
+                            ++lots;
+                            last_lot = length;
+                        }
+                    }
+                }
+                if (length < 16 || length % 4 != 0 || last_lot != length
+                    || distance[index(end + across)] == 0) {
+                    continue;
+                }
+                if (length <= 28 && fields >= 3) {
+                    consider(farm_lane, fields, length, start, end);
+                }
+                if (length <= 20 && lots >= 2) {
+                    auto& branch = arms[static_cast<int>(cross)];
+                    if (lots > branch.lots) { branch = {end, lots, length}; }
+                }
+                if (length >= 32 && length <= 48 && lots >= 4) {
+                    consider(destination, lots, length, start, end);
+                }
+            }
+        }
+        for (int axis = 0; axis < 2; ++axis) {
+            const auto& a = arms[axis];
+            const auto& b = arms[axis + 2];
+            if (a.lots && b.lots) {
+                consider(crossroads, a.lots + b.lots, a.length + b.length, a.end, b.end);
+            }
+        }
+    }
+    // Choose a seeded form before comparing sites; none of the forms is a universal fallback.
+    for (std::size_t i = 0; i < form_count; ++i) {
+        if (const auto& result = best[(seed + i) % form_count]) {
+            auto from = std::get<3>(*result);
+            auto to = std::get<4>(*result);
+            if (to < from) { std::swap(from, to); }
+            return std::pair{from, to};
+        }
+    }
+    return std::nullopt;
+}
 
 namespace {
 

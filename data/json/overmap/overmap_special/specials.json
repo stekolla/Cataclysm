@@ -65,7 +65,7 @@
     "locations": [ "land" ],
     "city_distance": [ 8, 30 ],
     "occurrences": [ 0, 2 ],
-    "flags": [ "CLASSIC", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "ELECTRIC_GRID", "RURAL_ROADSIDE" ]
   },
   {
     "type": "overmap_special",
@@ -84,7 +84,7 @@
     "locations": [ "land" ],
     "city_distance": [ 8, 30 ],
     "occurrences": [ 0, 2 ],
-    "flags": [ "CLASSIC", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "ELECTRIC_GRID", "RURAL_ROADSIDE" ]
   },
   {
     "type": "overmap_special",
@@ -106,7 +106,7 @@
     "locations": [ "land" ],
     "city_distance": [ 8, 40 ],
     "occurrences": [ 0, 2 ],
-    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID", "RURAL_ROADSIDE" ]
   },
   {
     "type": "overmap_special",
@@ -322,7 +322,7 @@
     "locations": [ "land" ],
     "city_distance": [ 20, -1 ],
     "occurrences": [ 0, 2 ],
-    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID", "RURAL_ROADSIDE" ]
   },
   {
     "type": "overmap_special",
@@ -332,7 +332,7 @@
     "locations": [ "land" ],
     "city_distance": [ 5, -1 ],
     "occurrences": [ 0, 2 ],
-    "flags": [ "CLASSIC", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "ELECTRIC_GRID", "RURAL_ROADSIDE" ]
   },
   {
     "type": "overmap_special",
@@ -496,7 +496,7 @@
     "city_distance": [ 5, 40 ],
     "city_sizes": [ 1, -1 ],
     "occurrences": [ 0, 3 ],
-    "flags": [ "CLASSIC", "FARM", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "FARM", "ELECTRIC_GRID", "RURAL_HOMESTEAD" ]
   },
   {
     "type": "overmap_special",
@@ -519,7 +519,7 @@
     "city_distance": [ 5, 40 ],
     "city_sizes": [ 1, -1 ],
     "occurrences": [ 0, 3 ],
-    "flags": [ "CLASSIC", "FARM", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "FARM", "ELECTRIC_GRID", "RURAL_HOMESTEAD" ]
   },
   {
     "type": "overmap_special",
@@ -547,7 +547,7 @@
     "city_distance": [ 5, 40 ],
     "city_sizes": [ 1, -1 ],
     "occurrences": [ 0, 3 ],
-    "flags": [ "CLASSIC", "FARM", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "FARM", "ELECTRIC_GRID", "RURAL_HOMESTEAD" ]
   },
   {
     "type": "overmap_special",
@@ -2063,7 +2063,7 @@
     "city_distance": [ 6, 15 ],
     "city_sizes": [ 4, -1 ],
     "occurrences": [ 0, 4 ],
-    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID", "RURAL_INDUSTRIAL" ]
   },
   {
     "type": "overmap_special",
@@ -2408,7 +2408,7 @@
     "locations": [ "wilderness" ],
     "city_distance": [ 5, 40 ],
     "occurrences": [ 0, 5 ],
-    "flags": [ "CLASSIC", "FARM", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "FARM", "ELECTRIC_GRID", "RURAL_HOMESTEAD" ]
   },
   {
     "type": "overmap_special",
@@ -2425,7 +2425,7 @@
     "locations": [ "field" ],
     "city_distance": [ 5, 60 ],
     "occurrences": [ 0, 3 ],
-    "flags": [ "CLASSIC", "FARM", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "FARM", "ELECTRIC_GRID", "RURAL_HOMESTEAD" ]
   },
   {
     "type": "overmap_special",
@@ -2976,7 +2976,7 @@
     "locations": [ "forest" ],
     "city_distance": [ 5, 40 ],
     "occurrences": [ 0, 3 ],
-    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID", "RURAL_HOMESTEAD" ]
   },
   {
     "type": "overmap_special",
@@ -2991,7 +2991,7 @@
     "locations": [ "forest" ],
     "city_distance": [ 5, 40 ],
     "occurrences": [ 0, 3 ],
-    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID", "RURAL_HOMESTEAD" ]
   },
   {
     "type": "overmap_special",
@@ -3008,7 +3008,7 @@
     "locations": [ "forest" ],
     "city_distance": [ 5, 40 ],
     "occurrences": [ 0, 3 ],
-    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID", "RURAL_HOMESTEAD" ]
   },
   {
     "type": "overmap_special",
@@ -3904,7 +3904,7 @@
     "city_distance": [ 5, 60 ],
     "city_sizes": [ 4, -1 ],
     "occurrences": [ 0, 2 ],
-    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID", "RURAL_INDUSTRIAL" ]
   },
   {
     "type": "overmap_special",

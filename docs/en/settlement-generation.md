@@ -7,21 +7,22 @@ To add a catalog building, see [overmap placement](place-a-location-on-the-overm
 
 ## Generation order and unique-site previews
 
-1. The [overmap generator](../../src/overmap/overmap.cpp#L3358) establishes natural terrain
+1. The [overmap generator](../../src/overmap/overmap.cpp#L3398) establishes natural terrain
    and shared border crossing candidates, then selects ordinary settlement centers and
    sizes. It reserves required unique sites before building the intercity backbone.
-2. The [road builder](../../src/overmap/road_network.cpp#L221) lays out intercity roads
+2. The [road builder](../../src/overmap/road_network.cpp#L326) lays out intercity roads
    and attempts deferred required-site road approaches against the backbone before
    district allocation. It reports a failed approach rather than counting a stub or
    relying on later neighborhood streets to resolve it.
-3. The [ordinary settlement pass](../../src/overmap/overmap.cpp#L4311) assigns provisional
+3. The [ordinary settlement pass](../../src/overmap/overmap.cpp#L4392) assigns provisional
    districts around the existing roads. It adds collectors and locals across each
    settlement as a whole, then seeds sewer access at suitable junctions. Ordinary
    property placement begins after these street layouts are built.
 4. The [property planner](../../src/overmap/city_development.cpp#L821) reconciles the plan
    against actual frontage before placing properties. Water-access island towns
-   develop separately. Optional unique sites and other specials follow. The generator
-   prunes stale neighborhood and road metadata and reports unresolved road access.
+   develop separately. Optional unique sites follow. The rural pass then adds local
+   frontage and places ordinary specials. The generator prunes stale neighborhood and
+   road metadata and reports unresolved road access.
 
 Unique-site planning uses two cutoffs in this same pipeline. `settlement_sites` stops after
 ordinary settlement selection, before reservations and roads. `before_optional_sites` includes
@@ -40,8 +41,8 @@ These are generation cutoffs, not the
 
 - **Arterials** carry intercity routes. Routing favors aligned through routes and avoids
   unnecessary turns without overriding terrain or site protection.
-- **Collectors** make useful secondary connections through settlements. No per-city quota
-  is filled: connections need useful frontage or a meaningful shortcut.
+- **Collectors** make useful secondary connections. In settlements they need useful frontage
+  or a meaningful shortcut. Outside settlements they open usable rural frontage.
 - **Local roads** give properties access and complete smaller blocks. Road class describes
   function, not physical width, surface, or vehicle behavior.
 
@@ -53,6 +54,27 @@ neighboring overmap links back. A planned crossing is not a built crossing.
 An ordinary settlement without exterior access is a generation defect. The generator may retain
 it and report the failure rather than relocate it or overwrite protected land. This is not the
 same as an intentionally disconnected [water-access island town](tune-regional-generation.md#water-access-island-towns).
+
+## Rural roads and properties
+
+After optional globally unique sites are placed, an overmap may add one dry
+[rural collector corridor](../../src/overmap/road_network.cpp#L164). The seed varies which
+form is tried first: a cross-country link between arterial stretches, a farm lane into open
+fields, a crossroads extending to both sides of an arterial, or a longer dead end with usable
+frontage near its tip. A corridor needs several separate building sites away from existing roads.
+A connecting road need not shorten a trip, but short loops and frontage already served by another
+road are not the goal. The survey uses bounded straight runs, avoids settlement footprints,
+occupied sites, incidental junctions, and new water or border crossings, and adds no work to
+detached unique-site previews.
+
+Ordinary specials with a [rural placement preference](place-a-location-on-the-overmap.md#prefer-rural-frontage)
+try the actual rotated entrances against physically connected frontage. Farms, orchards,
+and rural houses share stretches; roadside businesses favor arterial junctions; industrial
+sites stay separate from both. A stable spatial preference concentrates these attempts on
+selected stretches instead of filling every road. A successful frontage placement allows
+closer spacing only for compatible frontage placements. Other sites keep ordinary spacing
+and placement rules. All placement remains subject to authored terrain, access, and city
+requirements and the ordinary occurrence budget.
 
 ## Blocks, reserved pads, and frontage
 
