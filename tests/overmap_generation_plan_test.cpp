@@ -16,6 +16,7 @@
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
 #include "overmap/overmapbuffer_registry.h"
+#include "overmap/unique_site_batch.h"
 #include "rng.h"
 #include "start_location.h"
 #include "state_helpers.h"
@@ -183,7 +184,7 @@ auto snapshot(const overmap& om, const overmap_special_id& special) -> overmap_s
     return result;
 }
 
-auto generate_live_overmaps(std::array<int, 2> order, bool reload)
+auto generate_live_overmaps(std::array<int, 2> order, bool reload, bool share_unique_sites)
     -> std::array<overmap_snapshot, 2> {
     const auto dim = dimension_id("test_seeded_overmap");
     auto seed = 0U;
@@ -227,6 +228,8 @@ auto generate_live_overmaps(std::array<int, 2> order, bool reload)
                 observed[om.pos()].push_back(stage);
             };
     }
+    const auto unique_sites = share_unique_sites ? overmap_unique_sites::make_batch() : nullptr;
+    const auto use_unique_sites = overmap_unique_sites::scoped_batch(unique_sites.get());
     auto results = std::array<overmap_snapshot, 2>();
     for (const auto index : order) {
         const auto pos = positions[index];
@@ -398,8 +401,8 @@ auto generate_live_overmaps(std::array<int, 2> order, bool reload)
 }
 
 auto check_live_overmap_fixture() -> void {
-    const auto forward = generate_live_overmaps({0, 1}, false);
-    const auto reverse = generate_live_overmaps({1, 0}, true);
+    const auto forward = generate_live_overmaps({0, 1}, false, false);
+    const auto reverse = generate_live_overmaps({1, 0}, true, true);
     for (auto index = 0; index < 2; ++index) {
         CAPTURE(index);
         CHECK(reverse[index].special_tiles == forward[index].special_tiles);

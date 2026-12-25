@@ -20,6 +20,7 @@
 #include "game_constants.h"
 #include "int_id.h"
 #include "inventory.h"
+#include "json.h"
 #include "line.h"
 #include "map/map.h"
 #include "map_iterator.h"
@@ -47,6 +48,7 @@
 #include "string_utils.h"
 #include "thread_pool.h"
 #include "translations.h"
+#include "unique_site_batch.h"
 #include "vehicle/vehicle.h"
 #include "vehicle/vehicle_part.h"
 #include "world.h"
@@ -61,6 +63,7 @@
 #include <iterator>
 #include <list>
 #include <map>
+#include <mutex>
 #include <optional>
 #include <queue>
 #include <ranges>
@@ -69,6 +72,8 @@
 class map_extra;
 
 namespace {
+
+std::mutex unique_specials_mutex;
 
 auto generation_inputs_for(const dimension_id& id, bool bounded) -> overmap_generation::inputs {
     const auto* dimension = g->get_dimension_info(id);
@@ -149,6 +154,7 @@ void overmapbuffer::generate(const std::vector<point_abs_om>& locs) {
     std::vector<pending> futures;
     futures.reserve(locs.size());
     const auto inputs = generation_inputs_for(dimension_id_, pocket_info_.has_value());
+    const auto unique_sites = locs.size() > 1 ? overmap_unique_sites::make_batch() : nullptr;
 
     for (const point_abs_om& loc : locs) {
         {
@@ -161,7 +167,9 @@ void overmapbuffer::generate(const std::vector<point_abs_om>& locs) {
         futures.push_back(
             {loc,
              get_thread_pool().submit_returning(
-                 [loc, dim_id, inputs, observer = citygen::observe_layout] {
+                 [loc, dim_id, inputs, unique_sites, observer = citygen::observe_layout] {
+                     const auto use_unique_sites = overmap_unique_sites::scoped_batch(
+                         unique_sites.get());
                      const auto restore = restore_on_out_of_scope(citygen::observe_layout);
                      citygen::observe_layout = observer;
                      auto om = std::make_unique<overmap>(loc, dim_id);
@@ -326,7 +334,10 @@ void overmapbuffer::clear() {
 
     overmaps.clear();
     known_non_existing.clear();
-    placed_unique_specials.clear();
+    {
+        const auto lock = std::scoped_lock(unique_specials_mutex);
+        placed_unique_specials.clear();
+    }
     pocket_info_.reset();
     fluid_grid::clear();
 }
@@ -1049,14 +1060,29 @@ auto overmapbuffer::check_overmap_special_type(
 }
 
 void overmapbuffer::add_unique_special(const overmap_special_id& id) {
-    if (contains_unique_special(id)) {
-        debugmsg("Unique overmap special placed more than once: %s", id.str());
+    bool inserted;
+    {
+        const auto lock = std::scoped_lock(unique_specials_mutex);
+        inserted = placed_unique_specials.emplace(id).second;
     }
-    placed_unique_specials.emplace(id);
+    if (!inserted) { debugmsg("Unique overmap special placed more than once: %s", id.str()); }
 }
 
 auto overmapbuffer::contains_unique_special(const overmap_special_id& id) const -> bool {
+    const auto lock = std::scoped_lock(unique_specials_mutex);
     return placed_unique_specials.contains(id);
+}
+
+void overmapbuffer::serialize_placed_unique_specials(JsonOut& json) const {
+    const auto lock = std::scoped_lock(unique_specials_mutex);
+    json.write_as_array(placed_unique_specials);
+}
+
+void overmapbuffer::deserialize_placed_unique_specials(JsonIn& jsin) {
+    const auto lock = std::scoped_lock(unique_specials_mutex);
+    placed_unique_specials.clear();
+    jsin.start_array();
+    while (!jsin.end_array()) { placed_unique_specials.emplace(jsin.get_string()); }
 }
 
 auto overmapbuffer::is_findable_location(

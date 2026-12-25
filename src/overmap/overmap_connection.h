@@ -59,15 +59,19 @@ public:
     /// Isolate weighted subtype choices for one overmap generation on this thread.
     class scoped_subtype_cache {
     public:
+        using snapshot = std::unordered_map<
+            const overmap_connection*, std::unordered_map<oter_id, const subtype*>>;
+
         scoped_subtype_cache();
+        explicit scoped_subtype_cache(const snapshot& source);
         ~scoped_subtype_cache();
         scoped_subtype_cache(const scoped_subtype_cache&) = delete;
         auto operator=(const scoped_subtype_cache&) -> scoped_subtype_cache& = delete;
+        auto selected_subtypes() const -> const snapshot& { return choices; }
 
     private:
         friend class overmap_connection;
-        std::unordered_map<const overmap_connection*, std::unordered_map<oter_id, const subtype*>>
-            choices;
+        snapshot choices;
         scoped_subtype_cache* previous;
         static thread_local scoped_subtype_cache* active;
     };

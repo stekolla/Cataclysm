@@ -1584,13 +1584,3 @@ void Creature_tracker::serialize(JsonOut& jsout) const {
     for (const auto& monster_ptr : monsters_list) { jsout.write(*monster_ptr); }
     jsout.end_array();
 }
-
-void overmapbuffer::serialize_placed_unique_specials(JsonOut& json) const {
-    json.write_as_array(placed_unique_specials);
-}
-
-void overmapbuffer::deserialize_placed_unique_specials(JsonIn& jsin) {
-    placed_unique_specials.clear();
-    jsin.start_array();
-    while (!jsin.end_array()) { placed_unique_specials.emplace(jsin.get_string()); }
-}

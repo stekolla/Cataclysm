@@ -7,18 +7,18 @@ To add a catalog building, see [overmap placement](place-a-location-on-the-overm
 
 ## Generation order and unique-site previews
 
-1. The [overmap generator](../../src/overmap/overmap.cpp#L3410) establishes natural terrain
+1. The [overmap generator](../../src/overmap/overmap.cpp#L3358) establishes natural terrain
    and shared border crossing candidates, then selects ordinary settlement centers and
    sizes. It reserves required unique sites before building the intercity backbone.
-2. The [road builder](../../src/overmap/road_network.cpp#L197) lays out intercity roads
+2. The [road builder](../../src/overmap/road_network.cpp#L221) lays out intercity roads
    and attempts deferred required-site road approaches against the backbone before
    district allocation. It reports a failed approach rather than counting a stub or
    relying on later neighborhood streets to resolve it.
-3. The [ordinary settlement pass](../../src/overmap/overmap.cpp#L4271) assigns provisional
+3. The [ordinary settlement pass](../../src/overmap/overmap.cpp#L4310) assigns provisional
    districts around the existing roads. It adds collectors and locals across each
    settlement as a whole, then seeds sewer access at suitable junctions. Ordinary
    property placement begins after these street layouts are built.
-4. The [property planner](../../src/overmap/city_development.cpp#L636) reconciles the plan
+4. The [property planner](../../src/overmap/city_development.cpp#L677) reconciles the plan
    against actual frontage before placing properties. Water-access island towns
    develop separately. Optional unique sites and other specials follow. The generator
    prunes stale neighborhood and road metadata and reports unresolved road access.
@@ -26,7 +26,15 @@ To add a catalog building, see [overmap placement](place-a-location-on-the-overm
 Unique-site planning uses two cutoffs in this same pipeline. `settlement_sites` stops after
 ordinary settlement selection, before reservations and roads. `before_optional_sites` includes
 required sites and ordinary and island development, but not optional uniques or later specials.
-These are generation cutoffs, not the [inspector's street-layout observations](game-inspect.md#diagnose-settlement-layout).
+The optional planner uses the current overmap's state at that cutoff without modifying it
+and generates detached previews for other overmaps. A multi-overmap generation request can
+share optional placement decisions when the jobs have the same generation inputs and ordered
+conflict set. Each overmap applies only its own placements or fragments, in plan order.
+Loaded or explored neighbors never supply preview terrain, and the shared plans are not saved.
+Pre-cutoff terrain and occupancy must not depend on the global unique ledger: detached previews
+do not consult or update it.
+These are generation cutoffs, not the
+[inspector's street-layout observations](game-inspect.md#diagnose-settlement-layout).
 
 ## Road classes and physical connectivity
 
@@ -48,7 +56,7 @@ same as an intentionally disconnected [water-access island town](tune-regional-g
 
 ## Blocks, reserved pads, and frontage
 
-The [shared street planner](../../src/overmap/city_development.cpp#L349) prefers links that
+The [shared street planner](../../src/overmap/city_development.cpp#L351) prefers links that
 close blocks, improve trips, or create usable frontage. Links can cross neighborhood boundaries.
 It builds short access stubs last where they add frontage, without extending existing dead ends.
 Each profile's block preferences describe buildable land between roads, not a road count or
@@ -76,6 +84,6 @@ metadata remain unclassified. Loading does not redraw existing settlements.
 Neighborhood records store the stable profile ID, overmap-local settlement center, and final
 assigned surface row spans, not the provisional plan or pads. A record describes surface
 context, not underground infrastructure or every tile within a city radius. The
-[overmap buffer lookups](../../src/overmap/overmapbuffer.cpp#L419) use existing overmaps
+[overmap buffer lookups](../../src/overmap/overmapbuffer.cpp#L430) use existing overmaps
 without generating new ones. Missing neighborhood metadata or unassigned land returns no
 neighborhood rather than guessing from the nearest settlement.

@@ -50,7 +50,7 @@ static const std::map<std::string, overmap_connection::subtype::flag> connection
 };
 
 auto overmap_connection::subtype::allows_terrain(const oter_id& oter) const -> bool {
-    if (oter->type_is(terrain)) {
+    if (oter->get_type_id() == terrain) {
         return true; // Can be built on similar terrains.
     } else {
         if (oter->get_mapgen_id().starts_with(terrain.str())) {
@@ -116,6 +116,12 @@ thread_local overmap_connection::scoped_subtype_cache*
     overmap_connection::scoped_subtype_cache::active = nullptr;
 
 overmap_connection::scoped_subtype_cache::scoped_subtype_cache(): previous(active) {
+    active = this;
+}
+
+overmap_connection::scoped_subtype_cache::scoped_subtype_cache(const snapshot& source)
+    : choices(source),
+      previous(active) {
     active = this;
 }
 
@@ -204,9 +210,7 @@ auto overmap_connection::can_start_at(const oter_id& ground) const -> bool {
 }
 
 auto overmap_connection::has(const oter_id& oter) const -> bool {
-    return std::ranges::find_if(
-               subtypes, [&oter](const subtype& elem) { return oter->type_is(elem.terrain); })
-        != subtypes.cend();
+    return std::ranges::find(subtypes, oter->get_type_id(), &subtype::terrain) != subtypes.end();
 }
 
 void overmap_connection::load(const JsonObject& jo, const std::string&) {

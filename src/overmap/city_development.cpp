@@ -14,9 +14,11 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <cstdlib>
 #include <numeric>
 #include <tuple>
+#include <unordered_map>
 
 namespace {
 struct frontage {
@@ -388,21 +390,41 @@ void overmap::build_city_blocks(
         }
         return false;
     };
+    const auto tile_index = [](point_om_omt p) { return p.y() * OMAPX + p.x(); };
+    std::vector<bool> street_tiles(OMAPX * OMAPY);
+    for (const auto p : streets) { street_tiles[tile_index(p)] = true; }
+    const auto is_street = [&](point_om_omt p) {
+        return inbounds(p) && street_tiles[tile_index(p)];
+    };
+    std::vector<int> distances(OMAPX * OMAPY, -1);
+    std::vector<point_om_omt> frontier;
+    size_t expanded = 0;
+    const auto reset_distances = [&] {
+        for (const auto p : frontier) { distances[tile_index(p)] = -1; }
+        frontier.clear();
+        expanded = 0;
+    };
     const auto path_distance_at_most = [&](point_om_omt from, point_om_omt to, int limit) {
-        std::vector<std::pair<point_om_omt, int>> queue{{from, 0}};
-        std::set<point_om_omt> visited{from};
-        for (size_t i = 0; i < queue.size(); ++i) {
-            const auto [p, distance] = queue[i];
-            if (p == to) { return true; }
-            if (distance == limit) { continue; }
+        if (frontier.empty() || from != frontier.front()) {
+            reset_distances();
+            frontier.push_back(from);
+            distances[tile_index(from)] = 0;
+        }
+        const auto target = tile_index(to);
+        // Continue the same search for other candidates from this street tile.
+        while (distances[target] < 0 && expanded < frontier.size()) {
+            const auto p = frontier[expanded];
+            const int distance = distances[tile_index(p)];
+            if (distance >= limit) { break; }
+            ++expanded;
             for (const auto dir : om_direction::all) {
                 const auto q = p + om_direction::displace(dir);
-                if (linked(p, q) && visited.insert(q).second) {
-                    queue.emplace_back(q, distance + 1);
-                }
+                if (!inbounds(q) || distances[tile_index(q)] >= 0 || !linked(p, q)) { continue; }
+                distances[tile_index(q)] = distance + 1;
+                frontier.push_back(q);
             }
         }
-        return false;
+        return distances[target] >= 0 && distances[target] <= limit;
     };
     const auto frontage_available = [&](point_om_omt p) {
         const tripoint_om_omt at{p, 0};
@@ -410,30 +432,38 @@ void overmap::build_city_blocks(
             && !ter(at)->is_lake() && !ter(at)->is_lake_shore()
             && !required_unique_tiles.contains(at) && !overmap_special_placements.contains(at);
     };
+    std::vector<bool> frontage_marks(OMAPX * OMAPY);
+    std::vector<point_om_omt> added_frontage;
     const auto gain = [&](const std::vector<point_om_omt>& points) {
-        const std::set<point_om_omt> paving(points.begin(), points.end());
-        std::set<point_om_omt> added;
+        for (const auto p : points) { frontage_marks[tile_index(p)] = true; }
         int lost = 0;
         for (const auto p : points) {
-            if (streets.contains(p)) { continue; }
+            if (is_street(p)) { continue; }
             for (const auto dir : om_direction::all) {
                 const auto q = p + om_direction::displace(dir);
-                if (streets.contains(q) && frontage_available(p)) {
+                if (is_street(q) && frontage_available(p)) {
                     ++lost;
                     break;
                 }
             }
             for (const auto dir : om_direction::all) {
                 const auto q = p + om_direction::displace(dir);
-                if (paving.contains(q) || !frontage_available(q)) { continue; }
+                if (!inbounds(q) || frontage_marks[tile_index(q)] || !frontage_available(q)) {
+                    continue;
+                }
                 if (std::ranges::none_of(om_direction::all, [&](auto side) {
-                        return streets.contains(q + om_direction::displace(side));
+                        return is_street(q + om_direction::displace(side));
                     })) {
-                    added.insert(q);
+                    frontage_marks[tile_index(q)] = true;
+                    added_frontage.push_back(q);
                 }
             }
         }
-        return static_cast<int>(added.size()) - lost;
+        const int added = static_cast<int>(added_frontage.size());
+        for (const auto p : points) { frontage_marks[tile_index(p)] = false; }
+        for (const auto p : added_frontage) { frontage_marks[tile_index(p)] = false; }
+        added_frontage.clear();
+        return added - lost;
     };
     const auto commit =
         [&](const std::vector<point_om_omt>& points, road_network::road_class kind) {
@@ -465,6 +495,8 @@ void overmap::build_city_blocks(
             }
             classify_road_path(path, kind);
             streets.insert(points.begin(), points.end());
+            for (const auto p : points) { street_tiles[tile_index(p)] = true; }
+            reset_distances();
             return true;
         };
     const auto profile_for = [&](point_om_omt p) -> const citygen::profile& {
@@ -495,24 +527,32 @@ void overmap::build_city_blocks(
     };
     const auto candidates = [&](bool collectors) {
         std::vector<candidate> result;
-        const auto contact = [&](point_om_omt p) {
-            return streets.contains(p) && road.has(ter({p, 0}));
+        std::vector<std::int8_t> roadability(OMAPX * OMAPY, -1);
+        const auto can_pave = [&](point_om_omt p) {
+            if (!inbounds(p, 1)) { return false; }
+            auto& cached = roadability[tile_index(p)];
+            if (cached < 0) { cached = roadable(p); }
+            return cached != 0;
         };
+        std::unordered_map<point_om_omt, bool> blocked_junctions;
+        const auto blocked_junction = [&](point_om_omt p) {
+            const auto [it, inserted] = blocked_junctions.try_emplace(p);
+            if (inserted) { it->second = degree(p) < 3 && near_junction(p); }
+            return it->second;
+        };
+        const auto contact = [&](point_om_omt p) { return is_street(p) && road.has(ter({p, 0})); };
         for (const auto from : streets) {
-            if (!road.has(ter({from, 0})) || (degree(from) < 3 && near_junction(from))) {
-                continue;
-            }
+            if (!road.has(ter({from, 0})) || blocked_junction(from)) { continue; }
+            const int departure = degree(from);
             for (const auto dir : om_direction::all) {
                 const auto across = om_direction::displace(dir);
-                if (!roadable(from + across)) { continue; }
+                if (!can_pave(from + across)) { continue; }
                 const auto& profile = profile_for(from + across);
                 const auto add =
                     [&](const std::vector<point_om_omt>& path, bool loop, int dimension_error) {
                         const auto to = path.back();
                         const int steps = static_cast<int>(path.size()) - 1;
-                        if (steps < junction_spacing || (degree(to) < 3 && near_junction(to))) {
-                            return;
-                        }
+                        if (steps < junction_spacing || blocked_junction(to)) { return; }
                         if (collectors && !loop) {
                             const int a = owner_at(path[1]);
                             const int b = owner_at(path[path.size() - 2]);
@@ -524,8 +564,7 @@ void overmap::build_city_blocks(
                             return;
                         }
                         result.push_back(
-                            {path, loop, saves_distance, service, static_cast<int>(degree(from)),
-                             dimension_error});
+                            {path, loop, saves_distance, service, departure, dimension_error});
                     };
                 std::vector<point_om_omt> line{from};
                 const int max_width = profile.block_length[1] + 1;
@@ -537,7 +576,7 @@ void overmap::build_city_blocks(
                         add(line, false, deviation(step, profile.block_length));
                         break;
                     }
-                    if (!roadable(q)) { break; }
+                    if (!can_pave(q)) { break; }
                     if (step > max_depth) { continue; }
                     for (const auto along_dir :
                          {om_direction::turn_left(dir), om_direction::turn_right(dir)}) {
@@ -553,24 +592,26 @@ void overmap::build_city_blocks(
                                 add(side, false, error);
                                 break;
                             }
-                            if (!roadable(corner)) { break; }
+                            if (!can_pave(corner)) { break; }
                             if (width < junction_spacing || step < profile.block_depth[0] + 1) {
                                 continue;
                             }
                             // Rejoin a winding street at its real alignment rather than
                             // requiring both junctions to share the same axis.
-                            auto loop = side;
                             for (int back = 1; back <= step + 2; ++back) {
                                 const auto to = corner - across * back;
-                                loop.push_back(to);
                                 if (contact(to)) {
                                     if (back >= 2) {
+                                        auto loop = side;
+                                        for (int i = 1; i <= back; ++i) {
+                                            loop.push_back(corner - across * i);
+                                        }
                                         add(loop, true,
                                             error + deviation(back, profile.block_depth));
                                     }
                                     break;
                                 }
-                                if (!roadable(to)) { break; }
+                                if (!can_pave(to)) { break; }
                             }
                         }
                     }
@@ -1165,17 +1206,36 @@ auto overmap::develop_city(
             if (!try_anchor(pad_anchors, true)) { try_anchor(anchors, false); }
         }
 
+        using building_pool = weighted_int_list<const citygen::building*>;
+        struct property_pools {
+            building_pool all;
+            building_pool preferred;
+            weighted_int_list<const citygen::mix_entry*> fallback;
+        };
+        const auto& mix = district.profile->mix;
+        std::vector<property_pools> pools(mix.size());
+        for (size_t i = 0; i < mix.size(); ++i) {
+            const auto& choice = mix[i];
+            auto& pool = pools[i];
+            for (const auto& entry : config.catalog) {
+                if (entry.role != choice.role
+                    || district.profile->excluded_forms.contains(entry.form)) {
+                    continue;
+                }
+                pool.all.add(&entry, weight(entry));
+                if (!choice.preference.empty() && entry.preferences.contains(choice.preference)) {
+                    pool.preferred.add(&entry, weight(entry));
+                }
+            }
+            for (const auto& other : mix) {
+                if (other.role != choice.role) { pool.fallback.add(&other, other.weight); }
+            }
+        }
+
         const auto infill_rng = scoped_rng(overmap_generation::mix(district_seed, 4));
         const auto choose_property = [&](const citygen::mix_entry& choice, const frontage& slot) {
             ++district.result.attempts[io::enum_to_string(choice.role)];
-            const auto try_subset = [&](bool preferred) {
-                weighted_int_list<const citygen::building*> candidates;
-                for (const auto& entry : config.catalog) {
-                    if (entry.role == choice.role && compatible(entry, *district.profile)
-                        && (!preferred || entry.preferences.contains(choice.preference))) {
-                        candidates.add(&entry, weight(entry));
-                    }
-                }
+            const auto try_subset = [&](const building_pool& candidates) {
                 for (int attempt = 0; attempt < 5; ++attempt) {
                     const auto entry = candidates.pick();
                     if (!entry) { break; }
@@ -1183,9 +1243,10 @@ auto overmap::develop_city(
                 }
                 return false;
             };
+            const auto& pool = pools[&choice - mix.data()];
             return (!choice.preference.empty() && x_in_y(choice.preferred_chance, 100)
-                    && try_subset(true))
-                || try_subset(false);
+                    && try_subset(pool.preferred))
+                || try_subset(pool.all);
         };
         const auto main_role =
             std::ranges::max_element(district.profile->mix, {}, &citygen::mix_entry::weight)->role;
@@ -1204,17 +1265,14 @@ auto overmap::develop_city(
             });
             if (center != opportunities.end()) { std::iter_swap(center, opportunities.begin()); }
         }
+        size_t opportunity = 0;
         for (const auto& slot : slots) {
-            if (opportunities.empty()) { break; }
+            if (opportunity == opportunities.size()) { break; }
             if (!vacant(slot.land)) { continue; }
-            const auto& choice = *opportunities.front();
-            opportunities.erase(opportunities.begin());
+            const auto& choice = *opportunities[opportunity++];
             if (choose_property(choice, slot)) { continue; }
-            weighted_int_list<const citygen::mix_entry*> fallback;
-            for (const auto& other : district.profile->mix) {
-                if (other.role != choice.role) { fallback.add(&other, other.weight); }
-            }
-            if (const auto other = fallback.pick()) { choose_property(**other, slot); }
+            const auto& pool = pools[&choice - mix.data()];
+            if (const auto other = pool.fallback.pick()) { choose_property(**other, slot); }
         }
         if (assigned.empty()) { continue; }
         for (const auto& slot : slots) {

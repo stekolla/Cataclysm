@@ -10,6 +10,7 @@
 
 #include <array>
 #include <cmath>
+#include <optional>
 #include <ranges>
 #include <tuple>
 #include <vector>
@@ -18,42 +19,65 @@ namespace road_network {
 namespace {
 
 const overmap_connection_id road("local_road");
+const oter_type_str_id bridge_ground("bridgehead_ground");
+const oter_type_str_id bridge_ramp("bridgehead_ramp");
+const oter_type_str_id bridge_deck("bridge_road");
+const oter_type_str_id dam_ground("damhead_ground");
+const oter_type_str_id dam_ramp("damhead_ramp");
+const oter_type_str_id dam_deck("dam_road");
 
 auto ramp(const oter_id& id) -> bool {
-    return id->type_is(oter_type_id("bridgehead_ramp"))
-        || id->type_is(oter_type_id("damhead_ramp"));
+    const auto& type = id->get_type_id();
+    return type == bridge_ramp || type == dam_ramp;
 }
 
 auto ground(const oter_id& id) -> bool {
-    return id->type_is(oter_type_id("bridgehead_ground"))
-        || id->type_is(oter_type_id("damhead_ground"));
+    const auto& type = id->get_type_id();
+    return type == bridge_ground || type == dam_ground;
 }
 
 auto deck(const oter_id& id) -> bool {
-    return id->type_is(oter_type_id("bridge_road")) || id->type_is(oter_type_id("dam_road"));
+    const auto& type = id->get_type_id();
+    return type == bridge_deck || type == dam_deck;
 }
 
-auto points_toward(const oter_id& id, om_direction::type dir) -> bool {
+auto points_toward(const overmap_connection& connection, const oter_id& id, om_direction::type dir)
+    -> bool {
     if (ground(id)) { return dir == id->get_dir(); }
     if (ramp(id)) { return dir == om_direction::opposite(id->get_dir()); }
     if (deck(id)) { return om_direction::are_parallel(id->get_dir(), dir); }
-    if (!road->has(id)) { return false; }
+    if (!connection.has(id)) { return false; }
     return id->is_rotatable()
              ? om_direction::are_parallel(id->get_dir(), dir)
              : id->has_connection(dir);
 }
 
+auto links_vertical(const oter_id& lower, const oter_id& upper) -> bool {
+    const auto& first = lower->get_type_id();
+    const auto& second = upper->get_type_id();
+    return ((first == bridge_ground && second == bridge_ramp)
+            || (first == dam_ground && second == dam_ramp))
+        && lower->get_dir() == upper->get_dir();
+}
+
 template <typename Visit> void flood(const overmap& om, tripoint_om_omt start, const Visit& visit) {
     if (!is_road(om, start) || !visit(start)) { return; }
+    const auto& connection = *road;
     std::vector<tripoint_om_omt> pending{start};
     for (size_t i = 0; i < pending.size(); ++i) {
         const auto p = pending[i];
+        const auto id = om.ter(p);
         for (const auto dir : om_direction::all) {
+            if (!points_toward(connection, id, dir)) { continue; }
             const auto q = p + om_direction::displace(dir);
-            if (linked(om, p, q) && visit(q)) { pending.push_back(q); }
+            if (overmap::inbounds(q)
+                && points_toward(connection, om.ter(q), om_direction::opposite(dir)) && visit(q)) {
+                pending.push_back(q);
+            }
         }
-        if (ground(om.ter(p)) || ramp(om.ter(p))) {
-            const auto q = p + (ground(om.ter(p)) ? tripoint_above : tripoint_below);
+        const bool lower = ground(id);
+        if (lower || ramp(id)) {
+            const auto q = p + (lower ? tripoint_above : tripoint_below);
             if (linked(om, p, q) && visit(q)) { pending.push_back(q); }
         }
     }
@@ -72,31 +96,31 @@ auto is_road(const overmap& om, tripoint_om_omt p) -> bool {
 }
 
 auto linked(const overmap& om, tripoint_om_omt a, tripoint_om_omt b) -> bool {
-    if (!is_road(om, a) || !is_road(om, b)) { return false; }
+    if (!overmap::inbounds(a) || !overmap::inbounds(b)) { return false; }
     const auto first = om.ter(a);
     const auto second = om.ter(b);
     if (a.z() != b.z()) {
         if (a.xy() != b.xy() || std::abs(a.z() - b.z()) != 1) { return false; }
         const auto lower = a.z() < b.z() ? first : second;
         const auto upper = a.z() < b.z() ? second : first;
-        return ((lower->type_is(oter_type_id("bridgehead_ground"))
-                 && upper->type_is(oter_type_id("bridgehead_ramp")))
-                || (lower->type_is(oter_type_id("damhead_ground"))
-                    && upper->type_is(oter_type_id("damhead_ramp"))))
-            && lower->get_dir() == upper->get_dir();
+        return links_vertical(lower, upper);
     }
+    const auto& connection = *road;
     for (const auto dir : om_direction::all) {
         if (a + om_direction::displace(dir) == b) {
-            return points_toward(first, dir) && points_toward(second, om_direction::opposite(dir));
+            return points_toward(connection, first, dir)
+                && points_toward(connection, second, om_direction::opposite(dir));
         }
     }
     return false;
 }
 
 auto exits_at(const overmap& om, tripoint_om_omt p) -> bool {
-    if (!is_road(om, p)) { return false; }
+    if (!overmap::inbounds(p)) { return false; }
+    const auto& connection = *road;
     for (const auto dir : om_direction::all) {
-        if (!overmap::inbounds(p + om_direction::displace(dir)) && points_toward(om.ter(p), dir)) {
+        if (!overmap::inbounds(p + om_direction::displace(dir))
+            && points_toward(connection, om.ter(p), dir)) {
             return true;
         }
     }
@@ -148,7 +172,7 @@ auto overmap::road_class_at(tripoint_om_omt a, tripoint_om_omt b) const
         if (!road_network::is_road(*this, a)
             || std::ranges::none_of(om_direction::all, [&](auto dir) {
                    return a + om_direction::displace(dir) == b
-                       && road_network::points_toward(ter(a), dir);
+                       && road_network::points_toward(*road_network::road, ter(a), dir);
                })) {
             return std::nullopt;
         }
@@ -253,6 +277,17 @@ void overmap::place_roads(unsigned int seed) {
     }
     const auto join = [&](point_om_omt root) {
         auto connected = road_network::reachable(*this, {root, 0});
+        std::vector<point_om_omt> contacts;
+        const auto collect_contacts = [&] {
+            contacts.clear();
+            for (const auto p : connected) {
+                if (p.z() == 0 && road.has(ter(p)) && inbounds(p, 1)) {
+                    contacts.push_back(p.xy());
+                }
+            }
+            if (contacts.empty()) { contacts.push_back(root); }
+        };
+        collect_contacts();
         pending.erase(root);
         for (const auto& p : connected) {
             if (p.z() == 0) { pending.erase(p.xy()); }
@@ -272,31 +307,31 @@ void overmap::place_roads(unsigned int seed) {
             std::ranges::sort(outstanding);
             for (const auto& [closest, target] : outstanding) {
                 if (!pending.contains(target)) { continue; }
-                std::vector<point_om_omt> contacts;
-                for (const auto& p : connected) {
-                    if (p.z() == 0 && road.has(ter(p)) && inbounds(p, 1)) {
-                        contacts.push_back(p.xy());
-                    }
-                }
-                if (contacts.empty()) { contacts.push_back(root); }
-                std::ranges::sort(contacts, {}, [&](auto p) {
+                const auto rank_contact = [&](auto p) {
                     return std::tuple{distance(p, target), p};
-                });
+                };
+                std::vector<point_om_omt> tried;
+                const auto nearest_contact = [&]() -> std::optional<point_om_omt> {
+                    auto eligible =
+                        contacts | std::views::filter([&](auto p) {
+                            return std::ranges::none_of(tried, [&](auto previous) {
+                                return square_dist(previous, p) < 4;
+                            });
+                        });
+                    const auto nearest = std::ranges::min_element(eligible, {}, rank_contact);
+                    return nearest != eligible.end() ? std::optional{*nearest} : std::nullopt;
+                };
+                auto nearest = nearest_contact();
                 const auto kind =
                     border_side(target) >= 0 || border_side(root) < 0
-                            || distance(contacts.front(), target) > 8
+                            || distance(*nearest, target) > 8
                         ? road_class::arterial
                         : road_class::local;
-                int attempts = 0;
-                std::vector<point_om_omt> tried;
-                for (const auto p : contacts) {
-                    if (std::ranges::any_of(tried, [&](auto previous) {
-                            return square_dist(previous, p) < 4;
-                        })) {
-                        continue;
-                    }
+                while (nearest) {
+                    const auto p = *nearest;
                     if (attempt(p, target, kind) || attempt(target, p, kind)) {
                         connected = road_network::reachable(*this, {root, 0});
+                        collect_contacts();
                         for (const auto& node : connected) {
                             if (node.z() == 0) { pending.erase(node.xy()); }
                         }
@@ -304,7 +339,8 @@ void overmap::place_roads(unsigned int seed) {
                         break;
                     }
                     tried.push_back(p);
-                    if (++attempts == 5) { break; }
+                    if (tried.size() == 5) { break; }
+                    nearest = nearest_contact();
                 }
             }
         }

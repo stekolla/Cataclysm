@@ -319,6 +319,11 @@ execution environment matched. Include inland and constrained terrain, plus a sm
 settlement or island control where relevant. A matching seed is not proof that the
 browser and native tools generated the same map.
 
+When timing generation, turn off `--street-layout` and measure generation separately from
+data loading and report export. Include a dense city setting and account for unique-site
+previews: a single requested overmap can regenerate terrain and settlements in several
+preview overmaps. A phase measured only at the requested coordinate misses that work.
+
 ### Replay a natural result in the browser
 
 ```sh
