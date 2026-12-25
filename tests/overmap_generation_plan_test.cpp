@@ -758,7 +758,8 @@ TEST_CASE("overmap_generation_skips_bounded_target_buffer", "[integration][overm
 }
 
 // Production road mapgen resolves settlement context through the target world's overmap buffer.
-TEST_CASE("settlement_road_corners_join_adjoining_sidewalks", "[integration][overmap][mapgen]") {
+TEST_CASE(
+    "settlement_roadside_surfaces_join_at_road_tile_boundaries", "[integration][overmap][mapgen]") {
     const auto rng = scoped_rng(1);
     const auto dim = dimension_id("test_settlement_corner");
     const auto cleanup = on_out_of_scope([&] {
@@ -839,10 +840,87 @@ TEST_CASE("settlement_road_corners_join_adjoining_sidewalks", "[integration][ove
         build(east_tile);
         check_edge((rotation + 1) % 4, extent.y - 1);
     }
+
+    const tripoint_om_omt junction(center, 0);
+    const auto approach_tile = junction + om_direction::displace(om_direction::type::north);
+    for (const auto tile : {junction, approach_tile}) {
+        for (int y = -1; y <= 1; ++y) {
+            for (int x = -1; x <= 1; ++x) { om.ter_set(tile + point(x, y), oter_id("field")); }
+        }
+    }
+    om.ter_set(junction, oter_id("road_new"));
+    om.ter_set(approach_tile, oter_id("road_ns"));
+    for (const bool approach_first : {true, false}) {
+        if (approach_first) {
+            build(approach_tile);
+            check_edge(0, extent.y - 1);
+        }
+        build(junction);
+        check_edge(0, 0);
+        CHECK(terrain({0, extent.y - 1}, 0) == t_sidewalk);
+        CHECK(terrain({extent.x - 1, extent.y - 1}, 0) == t_sidewalk);
+        if (!approach_first) {
+            build(approach_tile);
+            check_edge(0, extent.y - 1);
+        }
+    }
+
     om.cities.clear();
+    build(junction);
+    CHECK(terrain({0, 0}, 0) != t_sidewalk);
+    build(approach_tile);
+    CHECK(terrain({0, extent.y - 1}, 0) != t_sidewalk);
     om.ter_set(corner, oter_id("road_ne"));
     build(corner);
     CHECK_FALSE(paved(terrain({4, extent.y - 5}, 0)));
+
+    // A sustained change on the north face and an isolated different frontage on the south.
+    std::istringstream frontage(R"({"neighborhoods":[
+        {"profile":"upper_income","center":[90,109],"spans":[[109,90,94],[111,90,92],[111,94,99]]},
+        {"profile":"industrial","center":[95,109],"spans":[[109,95,99],[111,93,93]]}
+    ]})");
+    om.unserialize(frontage, "road block frontage");
+    REQUIRE(om.neighborhoods().size() == 2);
+    for (int x = 89; x <= 100; ++x) {
+        om.ter_set({x, 109, 0}, oter_id("forest"));
+        om.ter_set({x, 110, 0}, x >= 90 && x <= 99 ? oter_id("road_ew") : oter_id("field"));
+        om.ter_set({x, 111, 0}, oter_id("forest"));
+    }
+    const auto shoulder = [&](int x, bool north) {
+        std::array<ter_id, 4> cells;
+        for (int i = 0; i < 4; ++i) { cells[i] = terrain({x, north ? i : extent.y - 1 - i}, 0); }
+        return cells;
+    };
+    build({90, 110, 0});
+    const auto south = shoulder(12, false);
+    const auto west_north = shoulder(12, true);
+    build({99, 110, 0});
+    const auto east_north = shoulder(12, true);
+    const std::array walk{t_sidewalk, t_sidewalk, t_sidewalk, t_sidewalk};
+    for (const bool west_to_east : {true, false}) {
+        for (int i = 0; i < 10; ++i) {
+            const int x = west_to_east ? 90 + i : 99 - i;
+            CAPTURE(x, west_to_east);
+            build({x, 110, 0});
+            CHECK(shoulder(12, false) == south);
+            CHECK(shoulder(12, true) == (x < 95 ? west_north : east_north));
+            if (x != 90) {
+                CHECK(shoulder(0, false) == south);
+                CHECK(shoulder(0, true) == (x == 95 ? walk : x < 95 ? west_north : east_north));
+            }
+            if (x != 99) {
+                CHECK(shoulder(extent.x - 1, false) == south);
+                CHECK(
+                    shoulder(extent.x - 1, true)
+                    == (x == 94  ? walk
+                        : x < 95 ? west_north
+                                 : east_north));
+            }
+            int road_width = 0;
+            for (int y = 4; y < extent.y - 4; ++y) { road_width += paved(terrain({12, y}, 0)); }
+            CHECK(road_width == 16);
+        }
+    }
 }
 
 /// Exercise the same live overmap storage path in the browser.

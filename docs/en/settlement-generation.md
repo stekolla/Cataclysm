@@ -55,6 +55,26 @@ An ordinary settlement without exterior access is a generation defect. The gener
 it and report the failure rather than relocate it or overwrite protected land. This is not the
 same as an intentionally disconnected [water-access island town](tune-regional-generation.md#water-access-island-towns).
 
+## Local streetscapes
+
+Local road mapgen retains the 16-tile carriageway and four roadside tiles on each side.
+On straight streets it reads the neighborhood of the adjoining land separately for each
+side. Profiles weight plain sidewalks, grass verges, and paved shoulders; arterial frontage
+leans toward pavement. The outer two tiles remain clear sidewalk on treated sides. Site
+frontage can differ across a street without changing its roadway or adjacent mapgen.
+
+Each block face gets one world-seeded choice based on its prevailing frontage, between
+junctions, corners, or dead ends. A sustained change of neighborhood can split a face;
+isolated properties do not. Similar sides usually share a treatment. Long through roads and
+runs that continue across an overmap boundary keep their ordinary shoulders. Sidewalks join
+neighborhood transitions and remain full-width at urban corners and junctions. Roadside fixtures
+are sparse and restricted to open field frontage without a placed special, away from the
+ends of the tile. They are placed only after checking for existing vehicles. Rural roads
+normally keep their legacy shoulders; frontage at tagged roadside businesses and rural
+houses can gain a short sidewalk, without narrowing the driveway or furnishing it.
+Overmap edges and untreated frontage retain the existing behavior. Mapgen reads only
+overmap data and does not need to generate adjoining local maps.
+
 ## Rural roads and properties
 
 After optional globally unique sites are placed, an overmap may add one dry
