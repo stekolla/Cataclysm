@@ -362,15 +362,35 @@ of `connects` does not matter. Use `null` for the unnamed exterior side; add `"a
 when that side is off the map. Separate spaces may also share an open border without an opening.
 
 Access spans are inclusive along the specified map `edge` (default `north`): use x for north
-or south and y for east or west. Pedestrian access must connect the edge to its opening
-within the named approach space. Vehicular access requires a clear, aligned strip of the
-declared width, including the passage and its first tile beyond. Spans on the same edge may
-not overlap; use `shared` for both modes. Compilation writes declared spans to the existing
+or south and y for east or west. When `opening` is supplied, pedestrian access must connect
+the edge to that opening within the named approach space. Vehicular access requires a clear,
+aligned strip of the declared width, including the passage and its first tile beyond.
+
+Omit `opening` (or set it to `null`) when access leads directly into an open space:
+
+```json
+{
+  "id": "parking_access",
+  "edge": "north",
+  "span": [1, 21],
+  "mode": "shared",
+  "space": "parking"
+}
+```
+
+For pedestrian access, every tile in the edge span must reach the approach point within the
+named space. For `vehicular` or `shared` access, the approach point must align with the span
+and the full-width strip must be clear within the space from the map edge through the row
+or column containing the approach point. No boundary or opening is needed.
+
+Spans on the same edge may not overlap; use `shared` for both modes.
+Compilation writes declared spans to the existing
 [overmap terrain access contract](../../docs/en/place-a-location-on-the-overmap.md#declare-designed-access-openings);
-it does not request an overmap road. A route checks only its two endpoint spaces and any optional
-intermediate spaces named in `through`. Other spaces need not be reachable. These are geometric
-checks: a locked door can connect spaces geometrically, but that does not make it unlockable or
-traversable. Vehicular access does not check maneuvering.
+it does not request an overmap road. Use a separate route to require a connection such as
+`parking` to `dining` through `front_walk`. A route checks only its endpoint spaces and any
+optional intermediate spaces named in `through`. Other spaces need not be reachable. These
+are geometric checks: a locked door can connect spaces geometrically, but that does not make
+it unlockable or traversable. Vehicular access does not check maneuvering.
 
 ```sh
 ./map-editor architecture --id architecture_workshop --plan out/site.plan.json > out/site.draft.json

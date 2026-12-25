@@ -152,6 +152,55 @@ def test_construction_preserves_vehicular_width_not_just_path_connectivity(const
         Construction(repo, Plan.model_validate(plan))
 
 
+def test_open_space_access_compiles_and_round_trips_east_facing_span(construction):
+    repo, plan = construction
+    plan["spaces"][2].update(rect=[19, 12, 24, 16], approach=[21, 13])
+    access = {"id": "driveway", "edge": "east", "mode": "vehicular", "span": [12, 15], "space": "isolated"}
+    plan["access"] = [access]
+    draft = Construction(repo, Plan.model_validate(plan))
+    preview = draft.preview()
+    assert preview["plan"]["access"] == [access]
+    reloaded = Construction(repo, Plan.model_validate(preview["plan"]))
+    (_, native), = reloaded.compile("test_open_driveway").values()
+    terrain, special, mapgen = json.loads(native)
+    assert terrain["access_openings"] == [{"side": "east", "range": [12, 15], "mode": "vehicular"}]
+    assert "connections" not in special
+    assert [[mapgen["object"]["terrain"][symbol] for symbol in row]
+            for row in mapgen["object"]["rows"]] == preview["terrain"]
+
+
+def test_open_space_vehicle_access_requires_clear_width_through_approach_depth(construction):
+    repo, plan = construction
+    plan["access"] = [{"id": "forecourt", "mode": "shared", "span": [3, 6], "space": "front"}]
+    plan["fixtures"] = [{"terrain": "t_wall", "at": [6, 4]}]
+    Construction(repo, Plan.model_validate(plan))  # Behind the approach depth.
+    plan["fixtures"][0]["at"] = [6, 3]
+    with pytest.raises(SpatialError, match=r"clear aligned strip at \(6, 3\)"):
+        Construction(repo, Plan.model_validate(plan))
+    plan["fixtures"].clear()
+    plan["access"][0]["span"] = [4, 6]
+    with pytest.raises(SpatialError, match="aligned with its span"):
+        Construction(repo, Plan.model_validate(plan))
+
+
+def test_open_pedestrian_access_keeps_opening_and_route_checks_independent(construction):
+    repo, plan = construction
+    access = {"id": "walk", "mode": "pedestrian", "span": [3, 6], "space": "front", "opening": None}
+    plan["access"] = [access]
+    plan["fixtures"] = [{"terrain": "t_wall", "at": [6, 3]}]
+    Construction(repo, Plan.model_validate(plan))  # Pedestrians can go around the obstacle.
+    access["span"] = [3, 7]
+    with pytest.raises(SpatialError, match="full edge span"):
+        Construction(repo, Plan.model_validate(plan))
+    access.update(span=[3, 6], opening="entry", space="isolated")
+    with pytest.raises(SpatialError, match="connected named space"):
+        Construction(repo, Plan.model_validate(plan))
+    access.update(opening=None, space="front")
+    plan["openings"].clear()
+    with pytest.raises(SpatialError, match="No geometric route from front to inside"):
+        Construction(repo, Plan.model_validate(plan))
+
+
 def fixture_arrangement(name, space, anchor, *parts, **options):
     return {"name": name, "space": space, "anchors": [anchor], "parts": list(parts), **options}
 

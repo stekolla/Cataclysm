@@ -84,7 +84,7 @@ class Access(Model):
     edge: Edge = "north"
     span: tuple[StrictInt, StrictInt]
     space: Name
-    opening: Name
+    opening: Name | None = None
 
 
 class Route(Model):
@@ -317,13 +317,35 @@ class Construction:
 
     def check_access(self, access):
         lo, hi = access.span
-        faces = self.faces.get(access.opening, {})
-        if not 0 <= lo <= hi < SIZE or access.space not in faces:
+        frontage = self.approach_cells.get(access.space)
+        if not 0 <= lo <= hi < SIZE or frontage is None:
             raise SpatialError("access", f"Access {access.id} needs a valid edge span and a connected named space.")
         dx, dy = DIRECTIONS[access.edge]
         across = 1 if dx else 0
         edge = SIZE - 1 if dx + dy > 0 else 0
         starts = [(edge, i, 0) if dx else (i, edge, 0) for i in range(lo, hi + 1)]
+        if access.opening is None:
+            if access.mode == "pedestrian":
+                if all(p in frontage for p in starts):
+                    return
+                raise SpatialError("access", f"Access {access.id} cannot reach the approach for {access.space} "
+                                   "from its full edge span.")
+            approach = self.approaches[access.space]
+            if not lo <= approach[across] <= hi:
+                raise SpatialError("access", f"Vehicular access {access.id} needs the approach for {access.space} "
+                                   "aligned with its span.")
+            depth = abs(edge - approach[1 - across])
+            for x, y, z in starts:
+                for i in range(depth + 1):
+                    p = x - dx * i, y - dy * i, z
+                    if p not in frontage or not self.clear(p, access.mode):
+                        raise SpatialError("access", f"Vehicular access {access.id} lacks a clear aligned strip "
+                                           f"at {p[:2]} within {access.space}.")
+            return
+
+        faces = self.faces.get(access.opening, {})
+        if access.space not in faces:
+            raise SpatialError("access", f"Access {access.id} needs a valid edge span and a connected named space.")
         thresholds = self.openings[access.opening]
         at_edge = set(starts) <= set(thresholds) and all(
             (x + dx, y + dy, z) in faces.get(None, ()) for x, y, z in starts
@@ -331,7 +353,7 @@ class Construction:
         if at_edge and access.mode == "pedestrian":
             return  # The opening check already verified the full inboard approach.
         if access.mode == "pedestrian":
-            if all(p in self.approach_cells[access.space] for p in starts):
+            if all(p in frontage for p in starts):
                 return
             raise SpatialError("access", f"Access {access.id} cannot reach {access.opening} through {access.space}.")
 
@@ -340,7 +362,6 @@ class Construction:
         if len(depth_values) != 1:
             raise SpatialError("access", f"Vehicular access {access.id} needs an opening parallel to its edge.")
         depth = abs(edge - depth_values.pop())
-        frontage = self.approach_cells[access.space]
         near_face = faces.get(None if at_edge else access.space, ())
         for x, y, z in starts:
             target = x - dx * depth, y - dy * depth, z
