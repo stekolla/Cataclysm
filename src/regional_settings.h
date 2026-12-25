@@ -2,6 +2,7 @@
 
 #include "enums.h"
 #include "map/mapdata.h"
+#include "overmap/city_neighborhood.h"
 #include "string_id.h"
 #include "type_id.h"
 #include "weather/weather_gen.h"
@@ -35,31 +36,7 @@ struct city_settings {
     int city_size = -1;
     int city_spacing = -1;
 
-    // About the average US city non-residential, non-park land usage
-    int shop_radius = 30;
-    int shop_sigma = 20;
-
-    int apartment_radius = 80;
-    int apartment_sigma = 20;
-
-    // Set the same as shop radius, let parks bleed through via normal rolls
-    int park_radius = shop_radius;
-    // We'll spread this out to the rest of the town.
-    int park_sigma = 100 - park_radius;
-
-    building_bin houses;
-    building_bin urban_houses;
-    building_bin shops;
-    building_bin urban_shops;
-    building_bin parks;
-
-    overmap_special_id pick_house() const;
-    overmap_special_id pick_urban_house() const;
-    overmap_special_id pick_shop() const;
-    overmap_special_id pick_urban_shop() const;
-    overmap_special_id pick_park() const;
-
-    void finalize();
+    citygen::settings neighborhoods;
 };
 
 struct isolated_city_special_settings {

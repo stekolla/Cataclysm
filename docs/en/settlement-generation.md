@@ -1,0 +1,81 @@
+# How settlements and roads generate
+
+The overmap generator plans one road network per settlement. For ordinary settlements,
+neighborhoods shape local streets before property placement; they are not separate road
+networks. To change the bundled policy, see [map generation tuning](tune-regional-generation.md).
+To add a catalog building, see [overmap placement](place-a-location-on-the-overmap.md).
+
+## Generation order and unique-site previews
+
+1. The [overmap generator](../../src/overmap/overmap.cpp#L3410) establishes natural terrain
+   and shared border crossing candidates, then selects ordinary settlement centers and
+   sizes. It reserves required unique sites before building the intercity backbone.
+2. The [road builder](../../src/overmap/road_network.cpp#L197) lays out intercity roads
+   and attempts deferred required-site road approaches against the backbone before
+   district allocation. It reports a failed approach rather than counting a stub or
+   relying on later neighborhood streets to resolve it.
+3. The [ordinary settlement pass](../../src/overmap/overmap.cpp#L4271) assigns provisional
+   districts around the existing roads. It adds collectors and locals across each
+   settlement as a whole, then seeds sewer access at suitable junctions. Ordinary
+   property placement begins after these street layouts are built.
+4. The [property planner](../../src/overmap/city_development.cpp#L636) reconciles the plan
+   against actual frontage before placing properties. Water-access island towns
+   develop separately. Optional unique sites and other specials follow. The generator
+   prunes stale neighborhood and road metadata and reports unresolved road access.
+
+Unique-site planning uses two cutoffs in this same pipeline. `settlement_sites` stops after
+ordinary settlement selection, before reservations and roads. `before_optional_sites` includes
+required sites and ordinary and island development, but not optional uniques or later specials.
+These are generation cutoffs, not the [inspector's street-layout observations](game-inspect.md#diagnose-settlement-layout).
+
+## Road classes and physical connectivity
+
+- **Arterials** carry intercity routes. Routing favors aligned through routes and avoids
+  unnecessary turns without overriding terrain or site protection.
+- **Collectors** make useful secondary connections through settlements. No per-city quota
+  is filled: connections need useful frontage or a meaningful shortcut.
+- **Local roads** give properties access and complete smaller blocks. Road class describes
+  function, not physical width, surface, or vehicle behavior.
+
+Road terrain is authoritative. Follow [physical links](../../src/overmap/road_network.cpp),
+including real bridge ramp and deck transitions, not adjacent road glyphs. An outward road
+segment proves access to the edge of one overmap; a crossing is only verified when the
+neighboring overmap links back. A planned crossing is not a built crossing.
+
+An ordinary settlement without exterior access is a generation defect. The generator may retain
+it and report the failure rather than relocate it or overwrite protected land. This is not the
+same as an intentionally disconnected [water-access island town](tune-regional-generation.md#water-access-island-towns).
+
+## Blocks, reserved pads, and frontage
+
+The [shared street planner](../../src/overmap/city_development.cpp#L349) prefers links that
+close blocks, improve trips, or create usable frontage. Links can cross neighborhood boundaries.
+It builds short access stubs last where they add frontage, without extending existing dead ends.
+Each profile's block preferences describe buildable land between roads, not a road count or
+a separate street generator.
+
+Block dimensions and junction spacing serve different purposes. The ordinary block planner
+checks for at least four physical road steps between a newly introduced junction and other
+junctions before committing the road change. That check does not retroactively space backbone
+junctions or govern island layouts and later authored connections.
+
+A provisional district may protect a road-facing pad if an eligible rotated large-site footprint
+can use it. The pad keeps streets out and gets the first early placement attempt; it does not
+guarantee a site. Infill reconciles provisional districts with real frontage and legal fits,
+releases unusable claims, and tries eligible properties without rebuilding the street network.
+Island towns and ordinary settlements with no surviving provisional district use a
+frontage-first allocation instead.
+
+## Saved roads and neighborhood context
+
+Overmap saves store sparse [road class annotations](../../src/savegame.cpp#L1191) on physical
+edges, so different directions through a junction can carry different classes. Ordinary
+unannotated links in classified overmaps are local; legacy roads without classification
+metadata remain unclassified. Loading does not redraw existing settlements.
+
+Neighborhood records store the stable profile ID, overmap-local settlement center, and final
+assigned surface row spans, not the provisional plan or pads. A record describes surface
+context, not underground infrastructure or every tile within a city radius. The
+[overmap buffer lookups](../../src/overmap/overmapbuffer.cpp#L419) use existing overmaps
+without generating new ones. Missing neighborhood metadata or unassigned land returns no
+neighborhood rather than guessing from the nearest settlement.

@@ -31,6 +31,7 @@
 #include "overmap/overmapbuffer.h"
 #include "overmap/overmapbuffer_registry.h"
 #include "popup.h"
+#include "regional_settings.h"
 #include "scent_map.h"
 #include "stats_tracker.h"
 #include "string_id.h"
@@ -514,6 +515,11 @@ void overmap::load_legacy_monstergroups(JsonIn& jsin) {
 void overmap::unserialize(std::istream& fin, const std::string& file_path) {
     chkversion(fin);
     JsonIn jsin(fin, file_path);
+    neighborhoods_.clear();
+    road_classes_.clear();
+    island_towns_.clear();
+    classified_roads_ = false;
+    std::set<point_om_omt> neighborhood_tiles;
     jsin.start_object();
     while (!jsin.end_object()) {
         const std::string name = jsin.get_member_name();
@@ -574,6 +580,102 @@ void overmap::unserialize(std::istream& fin, const std::string& file_path) {
                     }
                 }
                 cities.push_back(new_city);
+            }
+        } else if (name == "neighborhoods") {
+            if (!jsin.test_array()) {
+                DebugLog(DL::Warn, DC::Game) << "Ignoring non-array neighborhoods member";
+                jsin.skip_value();
+                continue;
+            }
+            const auto& profiles = get_mapgen_settings().city_spec.neighborhoods.profiles;
+            for (const JsonValue value : jsin.get_array()) {
+                citygen::neighborhood district;
+                try {
+                    value.read(district, true);
+                } catch (const JsonError& err) {
+                    DebugLog(DL::Warn, DC::Game)
+                        << "Ignoring unreadable neighborhood: " << err.what();
+                    continue;
+                }
+                std::set<point_om_omt> tiles;
+                bool valid =
+                    profiles.contains(district.profile) && inbounds(district.center)
+                    && !district.spans.empty();
+                for (const auto& span : district.spans) {
+                    if (!valid || span.first_x > span.last_x
+                        || !inbounds(point_om_omt{span.first_x, span.y})
+                        || !inbounds(point_om_omt{span.last_x, span.y})) {
+                        valid = false;
+                        break;
+                    }
+                    for (int x = span.first_x; x <= span.last_x; ++x) {
+                        const point_om_omt tile{x, span.y};
+                        if (neighborhood_tiles.contains(tile) || !tiles.insert(tile).second) {
+                            valid = false;
+                            break;
+                        }
+                    }
+                }
+                if (!valid) {
+                    DebugLog(DL::Warn, DC::Game)
+                        << "Ignoring invalid neighborhood: " << district.profile;
+                    continue;
+                }
+                neighborhood_tiles.merge(tiles);
+                neighborhoods_.push_back(std::move(district));
+            }
+        } else if (name == "road_network") {
+            if (!jsin.test_object()) {
+                DebugLog(DL::Warn, DC::Game) << "Ignoring non-object road network";
+                jsin.skip_value();
+                continue;
+            }
+            const auto network = jsin.get_object();
+            if (!network.has_int("version") || network.get_int("version") != 1) {
+                DebugLog(DL::Warn, DC::Game) << "Ignoring unsupported road network version";
+                network.allow_omitted_members();
+                continue;
+            }
+            if (!network.has_array("edges") || !network.has_array("island_towns")) {
+                DebugLog(DL::Warn, DC::Game) << "Ignoring malformed road network metadata";
+                network.allow_omitted_members();
+                continue;
+            }
+            classified_roads_ = true;
+            for (const auto entry : network.get_array("edges")) {
+                try {
+                    const auto row = entry.get_array();
+                    tripoint_om_omt a;
+                    tripoint_om_omt b;
+                    const bool valid_endpoints =
+                        row.size() == 3 && row.read(0, a) && row.read(1, b);
+                    const int kind = row.get_int(2);
+                    if (!valid_endpoints || !(a < b)
+                        || (kind != static_cast<int>(road_network::road_class::arterial)
+                            && kind != static_cast<int>(road_network::road_class::collector))
+                        || !road_classes_
+                                .emplace(road_network::edge{a, b},
+                                         static_cast<road_network::road_class>(kind))
+                                .second) {
+                        DebugLog(DL::Warn, DC::Game) << "Ignoring invalid road edge";
+                    }
+                } catch (const JsonError& err) {
+                    DebugLog(DL::Warn, DC::Game) << "Ignoring unreadable road edge: " << err.what();
+                }
+            }
+            for (const auto entry : network.get_array("island_towns")) {
+                try {
+                    point_om_omt center;
+                    entry.read(center, true);
+                    if (inbounds(center)) {
+                        island_towns_.insert(center);
+                    } else {
+                        DebugLog(DL::Warn, DC::Game) << "Ignoring out-of-bounds island town";
+                    }
+                } catch (const JsonError& err) {
+                    DebugLog(DL::Warn, DC::Game)
+                        << "Ignoring unreadable island town: " << err.what();
+                }
             }
         } else if (name == "connections_out") {
             jsin.read(connections_out);
@@ -776,6 +878,11 @@ void overmap::unserialize(std::istream& fin, const std::string& file_path) {
             jsin.skip_value();
         }
     }
+    std::erase_if(road_classes_, [&](const auto& entry) {
+        if (road_class_at(entry.first.first, entry.first.second)) { return false; }
+        DebugLog(DL::Warn, DC::Game) << "Ignoring road annotation without a physical link";
+        return true;
+    });
     sync_mapgen_args_init_flags();
 }
 
@@ -1075,6 +1182,29 @@ void overmap::serialize(std::ostream& fout) const {
     json.end_array();
     fout << '\n';
 
+    if (!neighborhoods_.empty()) {
+        json.member("neighborhoods", neighborhoods_);
+        fout << '\n';
+    }
+    if (classified_roads_) {
+        json.member("road_network");
+        json.start_object();
+        json.member("version", 1);
+        json.member("island_towns", island_towns_);
+        json.member("edges");
+        json.start_array();
+        for (const auto& [edge, kind] : road_classes_) {
+            if (!road_class_at(edge.first, edge.second)) { continue; }
+            json.start_array();
+            json.write(edge.first);
+            json.write(edge.second);
+            json.write(static_cast<int>(kind));
+            json.end_array();
+        }
+        json.end_array();
+        json.end_object();
+        fout << '\n';
+    }
     json.member("connections_out", connections_out);
     fout << '\n';
 

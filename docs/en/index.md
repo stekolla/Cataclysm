@@ -24,6 +24,8 @@ If you already know the symbol, data ID, or entity name, search for it in the so
 | Check what is established in the world                            | [Timeline](cataclysm-timeline.md), [Free Merchants](free-merchants.md), [Hub 01](hub-01.md), [Old Guard](old-guard.md), [Tacoma Commune](tacoma-commune.md), [Mi-go](mi-go.md), [Mycus](mycus.md), [triffids](triffids.md), [XEDRA](xedra.md), [the Nether and XE037](nether-and-xe037.md) |
 
 For the current flow and its validation checklist, see [character creation](character-creation.md).
+For the overmap pipeline, road hierarchy, and saved neighborhood context, see
+[how settlements and roads generate](settlement-generation.md).
 
 ## Maintain a page
 

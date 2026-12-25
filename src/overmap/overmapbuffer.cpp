@@ -5,6 +5,7 @@
 #include "calendar.h"
 #include "cata_utility.h"
 #include "character_id.h"
+#include "city_layout_observer.h"
 #include "color.h"
 #include "coordinates.h"
 #include "craft_command.h"
@@ -158,11 +159,15 @@ void overmapbuffer::generate(const std::vector<point_abs_om>& locs) {
         // advances each iteration, creating a latent race if threads outlive the loop.
         auto dim_id = dimension_id_;
         futures.push_back(
-            {loc, get_thread_pool().submit_returning([loc, dim_id, inputs] {
-                 auto om = std::make_unique<overmap>(loc, dim_id);
-                 om->populate(dim_id, inputs);
-                 return om;
-             })});
+            {loc,
+             get_thread_pool().submit_returning(
+                 [loc, dim_id, inputs, observer = citygen::observe_layout] {
+                     const auto restore = restore_on_out_of_scope(citygen::observe_layout);
+                     citygen::observe_layout = observer;
+                     auto om = std::make_unique<overmap>(loc, dim_id);
+                     om->populate(dim_id, inputs);
+                     return om;
+                 })});
     }
 
     // Non-blocking scan: insert each overmap as soon as its future is ready rather
@@ -409,6 +414,25 @@ auto overmapbuffer::get_om_global(const tripoint_abs_omt& p) -> overmap_with_loc
 
 auto overmapbuffer::get_existing_om_global(const point_abs_omt& p) -> overmap_with_local_coords {
     return get_existing_om_global(tripoint_abs_omt(p, 0));
+}
+
+auto overmapbuffer::neighborhood_at(const tripoint_abs_omt& p) -> const citygen::neighborhood* {
+    const auto local = get_existing_om_global(p);
+    return local ? local.om->neighborhood_at(local.local.xy()) : nullptr;
+}
+
+auto overmapbuffer::road_class_at(const tripoint_abs_omt& from, const tripoint_abs_omt& to)
+    -> std::optional<road_network::road_class> {
+    const auto first = get_existing_om_global(from);
+    if (!first) { return std::nullopt; }
+    const auto target = first.local + (to - from);
+    const auto kind = first.om->road_class_at(first.local, target);
+    if (!kind || overmap::inbounds(target)) { return kind; }
+    const auto second = get_existing_om_global(to);
+    if (!second) { return std::nullopt; }
+    const auto reverse = second.om->road_class_at(second.local, second.local + (from - to));
+    if (!reverse) { return std::nullopt; }
+    return std::min(*kind, *reverse);
 }
 
 auto overmapbuffer::get_existing_om_global(const tripoint_abs_omt& p) -> overmap_with_local_coords {

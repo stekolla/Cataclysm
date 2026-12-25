@@ -8,7 +8,6 @@
 #include "point.h"
 
 #include <functional>
-#include <limits>
 #include <queue>
 #include <tuple>
 #include <unordered_map>
@@ -61,20 +60,20 @@ auto greedy_path(point source, point dest, point max, const two_node_scoring_fn<
     std::vector<bool> closed(map_size, false);
     std::vector<int> open(map_size, 0);
     std::vector<short> dirs(map_size, 0);
-    std::priority_queue<Node, std::vector<Node>> nodes[2];
+    std::priority_queue<Node, std::vector<Node>> nodes;
 
-    int i = 0;
-    nodes[i].push(first_node);
-    open[map_index(source)] = std::numeric_limits<int>::max();
-    while (!nodes[i].empty()) {
-        const Node mn(nodes[i].top()); // get the best-looking node
-        nodes[i].pop();
+    nodes.push(first_node);
+    open[map_index(source)] = first_node.priority;
+    while (!nodes.empty()) {
+        const Node mn(nodes.top());
+        nodes.pop();
+        const auto index = map_index(mn.pos);
+        if (closed[index] || open[index] != mn.priority) { continue; }
         // mark it visited
-        closed[map_index(mn.pos)] = true;
+        closed[index] = true;
         // if we've reached the end, draw the path and return
         if (mn.pos == dest) {
             point p = mn.pos;
-            res.nodes.reserve(nodes[i].size());
             while (p != source) {
                 const int n = map_index(p);
                 const om_direction::type dir = static_cast<om_direction::type>(dirs[n]);
@@ -96,21 +95,8 @@ auto greedy_path(point source, point dest, point max, const two_node_scoring_fn<
             // record direction to shortest path
             if (open[n] == 0 || open[n] > priority) {
                 dirs[n] = (static_cast<int>(dir) + 2) % 4;
-                if (open[n] != 0) {
-                    while (nodes[i].top().pos != p) {
-                        nodes[1 - i].push(nodes[i].top());
-                        nodes[i].pop();
-                    }
-                    nodes[i].pop();
-                    if (nodes[i].size() > nodes[1 - i].size()) { i = 1 - i; }
-                    while (!nodes[i].empty()) {
-                        nodes[1 - i].push(nodes[i].top());
-                        nodes[i].pop();
-                    }
-                    i = 1 - i;
-                }
                 open[n] = priority;
-                nodes[i].emplace(p, dir, priority);
+                nodes.emplace(p, dir, priority);
             }
         }
     }

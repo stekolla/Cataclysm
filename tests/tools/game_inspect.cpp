@@ -14,11 +14,13 @@
 #include "mapgen/mapgen_trace.h"
 #include "options.h"
 #include "output.h"
+#include "overmap/city_layout_observer.h"
 #include "overmap/om_direction.h"
 #include "overmap/omdata.h"
 #include "overmap/overmap.h"
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
+#include "overmap/road_network.h"
 #include "path_info.h"
 #include "rng.h"
 #include "scenario.h"
@@ -32,6 +34,7 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <mutex>
 #include <optional>
 #include <set>
 #include <stdexcept>
@@ -53,11 +56,14 @@ struct request {
     unsigned int seed;
     int rotation;
     int limit;
+    std::optional<int> city_size = std::nullopt;
+    std::optional<int> city_spacing = std::nullopt;
+    bool street_layout = false;
 };
 
 using map_inspection::site;
 
-void initialize(unsigned int seed, const std::filesystem::path& user_dir) {
+void initialize(const request& req, const std::filesystem::path& user_dir) {
     if (!std::filesystem::is_directory(user_dir) || !std::filesystem::is_empty(user_dir)) {
         throw std::runtime_error("Inspector requires an existing, empty user directory");
     }
@@ -74,19 +80,21 @@ void initialize(unsigned int seed, const std::filesystem::path& user_dir) {
     get_options().load();
     init_colors();
 
-    rng_set_engine_seed(seed);
+    rng_set_engine_seed(req.seed);
     g = std::make_unique<game>();
     g->new_game = true;
     g->load_static_data();
     world_generator->init();
-    WORLDINFO* info = world_generator->make_new_world(std::to_string(seed));
+    WORLDINFO* info = world_generator->make_new_world(std::to_string(req.seed));
     if (!info) { throw std::runtime_error("Unable to create inspection world"); }
+    if (req.city_size) { info->WORLD_OPTIONS.at("CITY_SIZE").setValue(*req.city_size); }
+    if (req.city_spacing) { info->WORLD_OPTIONS.at("CITY_SPACING").setValue(*req.city_spacing); }
     world_generator->set_active_world(info);
     loading_ui ui(false);
     init::load_world_modfiles(ui, get_active_world(), SAVE_ARTIFACTS);
     g->scen = scenario::generic();
     g->start_calendar();
-    rng_set_engine_seed(seed);
+    rng_set_engine_seed(req.seed);
 }
 
 auto terrain_matches(const std::string& id, const oter_id& terrain) -> bool {
@@ -149,7 +157,89 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
         throw std::runtime_error("Unknown overmap special or terrain: " + req.id);
     }
     const auto areas = search_areas(req.limit);
-    buffer.generate(areas);
+    struct layout_snapshot {
+        citygen::layout_stage stage;
+        std::vector<citygen::neighborhood> districts;
+        std::vector<std::string> rows;
+        std::vector<std::array<int, 3>> road_links;
+        std::vector<std::array<int, 2>> pads;
+    };
+    struct layout_reports {
+        std::map<point_abs_om, std::vector<layout_snapshot>> layouts;
+        std::mutex mutex;
+    };
+    const auto reports = req.street_layout ? std::make_shared<layout_reports>() : nullptr;
+    {
+        const auto restore = restore_on_out_of_scope(citygen::observe_layout);
+        if (reports) {
+            citygen::observe_layout =
+                [areas,
+                 reports](const overmap& om, citygen::layout_stage stage,
+                          const std::vector<citygen::settlement_plan>& plans,
+                          const std::vector<citygen::neighborhood>& districts) {
+                    if (!std::ranges::contains(areas, om.pos())) { return; }
+                    layout_snapshot snapshot{stage, districts, {}, {}, {}};
+                    for (size_t i = 0; i < plans.size(); ++i) {
+                        const auto& plan = plans[i];
+                        const size_t offset = snapshot.districts.size();
+                        for (const auto& district : plan.districts) {
+                            citygen::neighborhood summary;
+                            summary.profile = district.kind->id;
+                            summary.center = om.cities[i].pos;
+                            summary.target_area = district.budget;
+                            snapshot.districts.push_back(std::move(summary));
+                            for (const auto p : district.pad) {
+                                snapshot.pads.push_back({p.x(), p.y()});
+                            }
+                        }
+                        for (const auto& [p, owner] : plan.owners) {
+                            snapshot.districts[offset + owner].spans.push_back(
+                                {p.y(), p.x(), p.x()});
+                        }
+                    }
+                    for (int y = 0; y < OMAPY; ++y) {
+                        std::string row;
+                        for (int x = 0; x < OMAPX; ++x) {
+                            const tripoint_om_omt p{x, y, 0};
+                            const auto terrain = om.ter(p);
+                            char tile = '.';
+                            if (terrain->is_river() || terrain->is_lake()
+                                || terrain->is_lake_shore()) {
+                                tile = '~';
+                            } else if (om.overmap_special_at(p)) {
+                                tile = 'B';
+                            }
+                            int links = 0;
+                            auto strongest = road_network::road_class::local;
+                            for (const auto dir : om_direction::all) {
+                                const auto kind =
+                                    om.road_class_at(p, p + om_direction::displace(dir));
+                                if (!kind) { continue; }
+                                const int code =
+                                    *kind == road_network::road_class::arterial ? 3
+                                    : *kind == road_network::road_class::collector
+                                        ? 2
+                                        : 1;
+                                links |= code << (2 * static_cast<int>(dir));
+                                strongest = std::max(strongest, *kind);
+                            }
+                            if (links) {
+                                snapshot.road_links.push_back({x, y, links});
+                                tile = strongest == road_network::road_class::arterial ? 'A'
+                                     : strongest == road_network::road_class::collector
+                                         ? 'C'
+                                         : 'r';
+                            }
+                            row += tile;
+                        }
+                        snapshot.rows.push_back(std::move(row));
+                    }
+                    const std::scoped_lock lock(reports->mutex);
+                    reports->layouts[om.pos()].push_back(std::move(snapshot));
+                };
+        }
+        buffer.generate(areas);
+    }
     std::set<tripoint_abs_omt> seen;
     std::vector<site> matches;
     out.start_object();
@@ -185,6 +275,126 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
             out.member("position", std::array{area.x(), area.y()});
             out.member("city_count", om.cities.size());
             if (req.mode == "region") {
+                if (reports) {
+                    write_array(out, "street_layout", [&] {
+                        for (const auto& snapshot : reports->layouts.at(area)) {
+                            out.start_object();
+                            out.member(
+                                "stage",
+                                snapshot.stage == citygen::layout_stage::districts ? "districts"
+                                : snapshot.stage == citygen::layout_stage::streets
+                                    ? "streets"
+                                    : "complete");
+                            out.member("districts", snapshot.districts);
+                            out.member("rows", snapshot.rows);
+                            out.member("road_links", snapshot.road_links);
+                            out.member("pads", snapshot.pads);
+                            out.end_object();
+                        }
+                    });
+                }
+                const auto components = road_network::label_components(om);
+                const auto component_at = [&](tripoint_om_omt p) {
+                    const auto it = components.find(p);
+                    return it == components.end() ? 0 : it->second;
+                };
+                const auto exits = om.connections_out.find(overmap_connection_id("local_road"));
+                std::set<int> exit_components;
+                std::set<int> reciprocal_components;
+                write_array(out, "road_exits", [&] {
+                    if (exits == om.connections_out.end()) { return; }
+                    for (const auto& p : exits->second) {
+                        const auto component = component_at(p);
+                        const bool outward = road_network::exits_at(om, p);
+                        if (outward) { exit_components.insert(component); }
+                        out.start_object();
+                        out.member("position", xyz(p));
+                        out.member("component", component);
+                        out.member("outward", outward);
+                        for (const auto dir : om_direction::all) {
+                            const auto next = p + om_direction::displace(dir);
+                            if (overmap::inbounds(next)) { continue; }
+                            if (!outward) {
+                                const auto inward = om_direction::displace(
+                                    om_direction::opposite(dir));
+                                write_array(out, "approach", [&] {
+                                    for (int depth = 0; depth < 6; ++depth) {
+                                        out.write(om.ter(p + inward * depth).id());
+                                    }
+                                });
+                            }
+                            const auto absolute_next = project_combine(area, next);
+                            const auto neighbor = project_to<coords::om>(absolute_next.xy());
+                            if (!std::ranges::contains(areas, neighbor)) { continue; }
+                            const auto kind =
+                                buffer.road_class_at(project_combine(area, p), absolute_next);
+                            out.member("reciprocal", kind.has_value());
+                            if (kind) { reciprocal_components.insert(component); }
+                            break;
+                        }
+                        out.end_object();
+                    }
+                });
+                out.member("road_tiles", components.size());
+                int arterial_edges = 0;
+                int collector_edges = 0;
+                int arterial_bends = 0;
+                int sewer_entrances = 0;
+                int bridge_decks = 0;
+                for (const auto& [p, component] : components) {
+                    const auto& terrain = om.ter(p);
+                    sewer_entrances += terrain.id() == oter_str_id("road_nesw_manhole");
+                    bridge_decks +=
+                        terrain->type_is(oter_type_id("bridge_road"))
+                        || terrain->type_is(oter_type_id("dam_road"));
+                    std::vector<om_direction::type> directions;
+                    for (const auto dir : om_direction::all) {
+                        const auto next = p + om_direction::displace(dir);
+                        const auto kind = om.road_class_at(p, next);
+                        if (kind == road_network::road_class::arterial) {
+                            directions.push_back(dir);
+                            arterial_edges += overmap::inbounds(next) && p < next;
+                        } else if (kind == road_network::road_class::collector) {
+                            collector_edges += overmap::inbounds(next) && p < next;
+                        }
+                    }
+                    if (directions.size() == 2
+                        && !om_direction::are_parallel(directions[0], directions[1])) {
+                        ++arterial_bends;
+                    }
+                }
+                out.member("arterial_horizontal_edges", arterial_edges);
+                out.member("collector_horizontal_edges", collector_edges);
+                out.member("arterial_bends", arterial_bends);
+                out.member("sewer_entrances", sewer_entrances);
+                out.member("bridge_deck_tiles", bridge_decks);
+                write_array(out, "cities", [&] {
+                    for (const auto& town : om.cities) {
+                        out.start_object();
+                        out.member("name", town.name);
+                        out.member("center", town.pos);
+                        out.member("size", town.size);
+                        const auto component = component_at({town.pos, 0});
+                        out.member("road_component", component);
+                        out.member("island_town", om.is_island_town(town.pos));
+                        out.member("reaches_local_border", exit_components.contains(component));
+                        out.member("reaches_sampled_crossing",
+                                   reciprocal_components.contains(component));
+                        out.end_object();
+                    }
+                });
+                write_array(out, "neighborhoods", [&] {
+                    for (const auto& district : om.neighborhoods()) {
+                        out.start_object();
+                        out.member("profile", district.profile);
+                        out.member("center", district.center);
+                        out.member("spans", district.spans);
+                        out.member("target_area", district.target_area);
+                        out.member("attempts", district.attempts);
+                        out.member("placements", district.placements);
+                        out.end_object();
+                    }
+                });
                 out.member("terrain_counts", terrain_counts);
                 out.member("special_counts", special_counts);
             }
@@ -229,7 +439,7 @@ void inspect(
             g.reset();
         }
     });
-    initialize(req.seed, user_dir);
+    initialize(req, user_dir);
     std::ofstream output(output_file);
     if (!output) { throw std::runtime_error("Could not open inspection result"); }
     JsonOut json(output);
@@ -268,13 +478,14 @@ void inspect(
 
 auto main(int argc, char** argv) -> int {
     try {
-        if (argc != 8 && argc != 10 && argc != 13) {
+        if (argc != 8 && argc != 10 && argc != 13
+            && !(argc == 11 && argv[1] == std::string_view("region"))) {
             throw std::runtime_error(
-                "Expected MODE ID SEED ROTATION LIMIT USER_DIR OUTPUT [TRACE MASK [X Y Z]]");
+                "Expected MODE ID SEED ROTATION LIMIT USER_DIR OUTPUT "
+                "[TRACE MASK [X Y Z] | CITY_SIZE CITY_SPACING [street-layout]]");
         }
-        const request
-            req{argv[1], argv[2], number<unsigned int>(argv[3]), number<int>(argv[4]),
-                number<int>(argv[5])};
+        request req{argv[1], argv[2], number<unsigned int>(argv[3]), number<int>(argv[4]),
+                    number<int>(argv[5])};
         if ((req.mode != "generate" && req.mode != "find" && req.mode != "region")
             || (req.rotation != -1
                 && (req.rotation < 0 || req.rotation > 270 || req.rotation % 90 != 0))
@@ -283,7 +494,27 @@ auto main(int argc, char** argv) -> int {
             throw std::runtime_error("Invalid mode, rotation or overmap limit");
         }
         mapgen_trace::capture trace{};
-        if (argc >= 10) {
+        const char* trace_file = nullptr;
+        if (req.mode == "region" && (argc == 10 || argc == 11)) {
+            const auto setting =
+                [](std::string_view value, int low, int high) -> std::optional<int> {
+                if (value == "-") { return std::nullopt; }
+                const auto parsed = number<int>(value);
+                if (parsed < low || parsed > high) {
+                    throw std::runtime_error("Invalid city generation setting");
+                }
+                return parsed;
+            };
+            req.city_size = setting(argv[8], 4, 12);
+            req.city_spacing = setting(argv[9], 2, 5);
+            if (argc == 11) {
+                if (argv[10] != std::string_view("street-layout")) {
+                    throw std::runtime_error("Unknown region capture mode");
+                }
+                req.street_layout = true;
+            }
+        } else if (argc >= 10) {
+            trace_file = argv[8];
             trace.categories = number<unsigned>(argv[9]);
             if (req.mode != "generate" || trace.categories == 0 || trace.categories > 15) {
                 throw std::runtime_error("Invalid trace mode or categories");
@@ -299,8 +530,7 @@ auto main(int argc, char** argv) -> int {
                 trace.relative = tripoint_rel_ms(x, y, z);
             }
         }
-        inspect(req, argv[6], argv[7], argc >= 10 ? argv[8] : nullptr,
-                argc >= 10 ? &trace : nullptr);
+        inspect(req, argv[6], argv[7], trace_file, trace_file ? &trace : nullptr);
         return debug_has_error_been_observed() ? 1 : 0;
     } catch (const std::exception& error) {
         std::cerr << "Inspector: " << error.what() << '\n';

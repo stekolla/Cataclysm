@@ -148,17 +148,7 @@ void load_overmap_lake(const JsonObject& jo, overmap_lake_settings& config) {
 void load_city(const JsonObject& jo, city_settings& config) {
     jo.read("city_size", config.city_size);
     jo.read("city_spacing", config.city_spacing);
-    read_required(jo, "shop_radius", config.shop_radius);
-    read_required(jo, "shop_sigma", config.shop_sigma);
-    read_required(jo, "apartment_radius", config.apartment_radius);
-    read_required(jo, "apartment_sigma", config.apartment_sigma);
-    read_required(jo, "park_radius", config.park_radius);
-    read_required(jo, "park_sigma", config.park_sigma);
-    load_buildings(jo.get_member("houses").get_object(), config.houses);
-    load_buildings(jo.get_member("urban_houses").get_object(), config.urban_houses);
-    load_buildings(jo.get_member("shops").get_object(), config.shops);
-    load_buildings(jo.get_member("urban_shops").get_object(), config.urban_shops);
-    load_buildings(jo.get_member("parks").get_object(), config.parks);
+    config.neighborhoods.load(jo);
 }
 
 auto load_isolated_city_special_settings(const JsonObject& jo) -> isolated_city_special_settings {
@@ -654,29 +644,11 @@ void mapgen_settings::finalize() {
     }
     default_groundcover_str.clear();
     field_coverage.finalize();
-    city_spec.finalize();
+    city_spec.neighborhoods.finalize();
     forest_composition.finalize();
     forest_trail.finalize();
     overmap_lake.finalize();
     assets.finalize();
-}
-
-auto city_settings::pick_house() const -> overmap_special_id { return houses.pick(); }
-
-auto city_settings::pick_urban_house() const -> overmap_special_id { return urban_houses.pick(); }
-
-auto city_settings::pick_shop() const -> overmap_special_id { return shops.pick(); }
-
-auto city_settings::pick_urban_shop() const -> overmap_special_id { return urban_shops.pick(); }
-
-auto city_settings::pick_park() const -> overmap_special_id { return parks.pick(); }
-
-void city_settings::finalize() {
-    houses.finalize();
-    urban_houses.finalize();
-    shops.finalize();
-    urban_shops.finalize();
-    parks.finalize();
 }
 
 void building_bin::add(const overmap_special_id& building, int weight) {

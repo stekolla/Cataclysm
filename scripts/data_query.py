@@ -498,7 +498,8 @@ def locations(args, entries):
             for route in row["registration"]["paths"]:
                 region = route.get("region")
                 weight = (
-                    f" ({route['weight']}/{route['pool_total']})" if "weight" in route else ""
+                    f" (weight {route['weight']}, urban {route['urban_weight']})"
+                    if "weight" in route else ""
                 )
                 print(
                     f"  placement: {route['kind']}: {route['field']}"

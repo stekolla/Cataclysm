@@ -29,6 +29,12 @@ class mapgendata;
 class monster;
 class npc;
 class overmap;
+namespace citygen {
+struct neighborhood;
+}
+namespace road_network {
+enum class road_class;
+}
 class overmap_special;
 class overmap_special_batch;
 class throbber_popup;
@@ -410,6 +416,9 @@ public:
      */
     auto get_existing_om_global(const point_abs_omt& p) -> overmap_with_local_coords;
     auto get_existing_om_global(const tripoint_abs_omt& p) -> overmap_with_local_coords;
+    auto neighborhood_at(const tripoint_abs_omt& p) -> const citygen::neighborhood*;
+    auto road_class_at(const tripoint_abs_omt& from, const tripoint_abs_omt& to)
+        -> std::optional<road_network::road_class>;
     auto get_om_global(const point_abs_omt& p) -> overmap_with_local_coords;
     auto get_om_global(const tripoint_abs_omt& p) -> overmap_with_local_coords;
 

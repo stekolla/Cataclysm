@@ -169,6 +169,9 @@ def parse_args(argv):
 
     region = command("region", "summarize normal overmap generation", seeded=True)
     region.add_argument("--overmaps", type=bounded(1, MAX_OVERMAPS), default=1)
+    region.add_argument("--city-size", type=bounded(4, 12), help="override the fresh world's city size")
+    region.add_argument("--city-spacing", type=bounded(2, 5), help="override the fresh world's city spacing")
+    region.add_argument("--street-layout", action="store_true", help="capture spatial states during street generation")
     region.add_argument("--location", help="filter counts to this exact terrain or special ID")
     region.add_argument("--category", choices=("terrain", "special"), help="report one kind of count")
     region.add_argument("--full", action="store_true", help="report all counts, not only leading IDs")
@@ -224,7 +227,8 @@ def read_result(path):
     return data
 
 
-def run_worker(mode, location, seed, rotate, limit, *, trace=None, trace_at=None, draft_root=None):
+def run_worker(mode, location, seed, rotate, limit, *, trace=None, trace_at=None, city_settings=None,
+               street_layout=False, draft_root=None):
     scratch = ROOT / "out"
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="game-inspect-", dir=scratch) as directory:
@@ -236,6 +240,10 @@ def run_worker(mode, location, seed, rotate, limit, *, trace=None, trace_at=None
         command = [ROOT / WORKER, mode, location, str(seed), str(rotate), str(limit), user, output]
         if trace is not None:
             command += [companion, str(trace), *(str(value) for value in trace_at or ())]
+        if city_settings is not None or street_layout:
+            command += [str(value) if value is not None else "-" for value in (city_settings or (None, None))]
+        if street_layout:
+            command.append("street-layout")
         log = directory / "worker.log"
         with log.open("w+b") as logs:
             result = subprocess.run(
@@ -738,7 +746,11 @@ def execute(args, worker=run_worker):
         data = worker("find", args.location, args.seed, 0 if args.inspect else -1, args.max_overmaps)
         return find_result(data, args)
     if args.command == "region":
-        data = worker("region", args.location or "-", args.seed, 0, args.overmaps)
+        city_settings = (args.city_size, args.city_spacing)
+        options = {"city_settings": city_settings} if any(value is not None for value in city_settings) else {}
+        if args.street_layout:
+            options["street_layout"] = True
+        data = worker("region", args.location or "-", args.seed, 0, args.overmaps, **options)
         return region_result(data, args)
     trace = getattr(args, "trace", None)
     options = {"trace": trace, "trace_at": args.trace_at} if trace is not None else {}

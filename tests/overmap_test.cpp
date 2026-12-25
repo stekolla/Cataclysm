@@ -10,6 +10,7 @@
 #include "fluid_grid.h"
 #include "game.h"
 #include "game/active_world.h"
+#include "game/savegame_format.h"
 #include "game_constants.h"
 #include "item.h"
 #include "map/map.h"
@@ -54,33 +55,97 @@ TEST_CASE(
     }
 }
 
-TEST_CASE("city building selection preserves empty bins", "[integration][overmap][city]") {
-    auto settings = city_settings{};
-    const auto bins =
-        {&settings.houses, &settings.urban_houses, &settings.shops, &settings.urban_shops,
-         &settings.parks};
-    const auto special = overmap_special_id("test_crater");
-    REQUIRE(special.is_valid());
-    auto expected = overmap_special_id("null");
+TEST_CASE(
+    "neighborhoods grow through contiguous frontage within their budgets",
+    "[unit][overmap][city]") {
+    const std::vector<citygen::allocation_unit>
+        units{{2, {1, 2}}, {2, {0, 3}}, {3, {0}}, {1, {1, 4}}, {2, {3}}, {1, {}}};
+    const std::vector<citygen::allocation_seed> seeds{{0, 4}, {4, 4}};
+    const std::vector<int> expected{0, 0, -1, 1, 1, -1};
+    CHECK(citygen::grow(units, seeds) == expected);
+}
 
-    SECTION("empty bins") {}
-    SECTION("zero weight bins") {
-        for (auto* bin : bins) { bin->add(special, 0); }
-    }
-    SECTION("populated bins") {
-        expected = special;
-        for (auto* bin : bins) { bin->add(special, 1); }
-    }
-    for (auto* bin : bins) { bin->finalize(); }
+TEST_CASE("overmap saves preserve surface neighborhood spans", "[data][overmap][city]") {
+    const auto restore_version = restore_on_out_of_scope(savegame_loading_version);
+    const auto& profiles = get_mapgen_settings().city_spec.neighborhoods.profiles;
+    REQUIRE_FALSE(profiles.empty());
+    const auto& profile = profiles.begin()->first;
+    const point_om_omt center{23, 28};
+    const point_om_omt member{24, 27};
+    const point_om_omt gap{25, 28};
+    const auto om = std::make_unique<overmap>(point_abs_om{}, dimension_id{});
+    std::stringstream input;
+    input << R"({"neighborhoods":[{"profile":")" << profile
+          << R"(","center":[23,28],"spans":[[27,22,24],[28,22,24]]},)"
+          << R"({"profile":")" << profile << R"(","center":[23,28],"spans":[[28,24,26]]},)"
+          << R"({"profile":")" << profile << R"(","center":[23,28],"spans":[[-1,22,24]]}]})";
+    om->unserialize(input, "neighborhood spans fixture");
 
-    const auto messages = capture_debugmsg_during([&]() {
-        CHECK(settings.pick_house() == expected);
-        CHECK(settings.pick_urban_house() == expected);
-        CHECK(settings.pick_shop() == expected);
-        CHECK(settings.pick_urban_shop() == expected);
-        CHECK(settings.pick_park() == expected);
-    });
-    CHECK(messages.empty());
+    std::stringstream saved;
+    om->serialize(saved);
+    const auto restored = std::make_unique<overmap>(point_abs_om{}, dimension_id{});
+    restored->unserialize(saved, "neighborhood spans round trip");
+    const auto* district = restored->neighborhood_at(member);
+    REQUIRE(district != nullptr);
+    CHECK(district->center == center);
+    CHECK(district->profile == profile);
+    CHECK(restored->neighborhood_at(gap) == nullptr);
+
+    std::istringstream malformed(R"({"neighborhoods":{}})");
+    restored->unserialize(malformed, "overmap with malformed neighborhoods");
+    CHECK(restored->neighborhood_at(member) == nullptr);
+    CHECK(restored->ter({member, 0}) == om->ter({member, 0}));
+
+    std::istringstream legacy("{}");
+    restored->unserialize(legacy, "overmap without neighborhoods");
+    CHECK(restored->neighborhood_at(member) == nullptr);
+}
+
+TEST_CASE("road hierarchy follows physical overmap links", "[data][overmap][roads]") {
+    const auto restore_version = restore_on_out_of_scope(savegame_loading_version);
+    const auto om = std::make_unique<overmap>(point_abs_om{}, dimension_id{});
+    const tripoint_om_omt center{23, 28, 0};
+    const auto west = center + tripoint_west;
+    const auto east = center + tripoint_east;
+    const auto south = center + tripoint_south;
+    std::istringstream metadata(
+        R"({"road_network":{"version":1,"edges":[)"
+        R"([[22,28,0],[23,28,0],3],[[23,28,0],[23,29,0],2],[[23,28,0],[24,28,0],3],)"
+        R"(["bad",[23,28,0],3]],"island_towns":[]}})");
+    om->ter_set(center, oter_id("road_nesw"));
+    om->ter_set(west, oter_id("road_ew"));
+    om->ter_set(east, oter_id("road_ns"));
+    om->ter_set(south, oter_id("road_ns"));
+    om->unserialize(metadata, "directional road metadata");
+    CHECK(om->road_class_at(center, west) == road_network::road_class::arterial);
+    CHECK(om->road_class_at(center, south) == road_network::road_class::collector);
+    CHECK_FALSE(om->road_class_at(center, east));
+
+    const auto approach = west + tripoint_west;
+    const auto head = approach + tripoint_west;
+    const auto ramp = head + tripoint_above;
+    const auto deck = ramp + tripoint_west;
+    om->ter_set(approach, oter_id("road_ew"));
+    om->ter_set(head, oter_id("bridgehead_ground_east"));
+    om->ter_set(ramp, oter_id("bridgehead_ramp_east"));
+    om->ter_set(deck, oter_id("bridge_road_east"));
+    CHECK(road_network::reachable(*om, center).contains(deck));
+    CHECK_FALSE(road_network::linked(*om, deck, deck + tripoint_below));
+    CHECK(om->road_class_at(approach, head) == road_network::road_class::local);
+
+    std::stringstream saved;
+    om->serialize(saved);
+    const auto restored = std::make_unique<overmap>(point_abs_om{}, dimension_id{});
+    restored->unserialize(saved, "directional road round trip");
+    CHECK(restored->road_class_at(west, center) == road_network::road_class::arterial);
+    CHECK(restored->road_class_at(south, center) == road_network::road_class::collector);
+    CHECK_FALSE(restored->road_class_at(center, east));
+    std::istringstream bad_version(R"({"road_network":{"version":"1","edges":[]}})");
+    restored->unserialize(bad_version, "malformed road metadata");
+    CHECK(restored->road_class_at(center, west) == road_network::road_class::unclassified);
+    std::istringstream legacy("{}");
+    restored->unserialize(legacy, "legacy roads");
+    CHECK(restored->road_class_at(center, west) == road_network::road_class::unclassified);
 }
 
 /// Exercises the grid operation from validation through consumption and removal.

@@ -172,12 +172,12 @@ python3 scripts/data_query.py location validate --all --format jsonl
 Start with an overmap special, city building, overmap terrain, or mapgen ID. An exact ID takes
 priority; if absent, the query also tries the `s_` prefix. When a city building or special shares
 an ID with a terrain, the placement definition takes priority. Starting from a tile or regular
-mapgen key also traces the placements that use it. `--all` audits declared placements, city pool
+mapgen key also traces the placements that use it. `--all` audits declared placements, city catalog
 targets, and terrain or regular mapgen not covered by those placements. Nested and update mapgen
 are not independent natural placement candidates.
 
-The trace shows special constraints and tile positions (including `z`), city pool weights and
-pool totals, eligible regions, terrain variants, mapgen layouts, palettes, nested chunks, and
+The trace shows special constraints and tile positions (including `z`), city catalog base and urban
+weights, baseline registrations, terrain variants, mapgen layouts, palettes, nested chunks, and
 declared encounter, loot, and vehicle dependencies. `--json` is shorthand for `--format json`.
 Each structured result has `id`, `type`, `registration`, `definitions`, `relationships`, and
 `findings`. Definitions include source file and index; relationships identify the source and
@@ -192,7 +192,7 @@ errors in its dependencies; read the findings as well as the registration status
 scripted, debug, and engine-placed content need not declare one of these paths.
 
 `location validate` exits with 1 for errors such as missing explicit dependencies or duplicate
-tile coordinates. Warnings (for example, a city building without a positive pool entry, a partial
+tile coordinates. Warnings (for example, a city building without a positive catalog entry, a partial
 mapgen footprint, or a gap between declared floors) and informational findings alone do not
 fail validation. Missing JSON mapgen is a warning because the engine can supply mapgen itself.
 `location trace` still shows findings, but does not fail for them. A missing lookup root returns

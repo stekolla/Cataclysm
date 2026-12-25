@@ -6,8 +6,6 @@ selection. See [the settings loader](../../src/regional_settings.cpp) for requir
 
 Keep world-scale forest, lake, and city selection separate from how those tiles are drawn.
 Check weights and valid alternatives rather than treating a weighted field as a percentage.
-Standard and isolated cities use the same city size roll, subject to isolated-city size
-limits. Both select ordinary buildings from the same weighted pools.
 `terrain_and_furniture` resolves existing placeholders such as `t_region_groundcover` to
 weighted terrain or furniture across the generated world. For a distinct site, use
 [overmap placement](place-a-location-on-the-overmap.md). For climate changes, see
@@ -15,3 +13,41 @@ weighted terrain or furniture across the generated world. For a distinct site, u
 
 Load the data and compare newly generated overmaps with the same seed and options. Check
 more than one seed for a distribution change, and inspect transitions to affected local terrain.
+
+## Settlement catalog, profiles, and recipes
+
+Ordinary settlements and [water-access island towns](#water-access-island-towns) share the
+following bundled settings:
+
+- `city.catalog` controls eligibility and relative candidate weight within a property
+  function, not the mix of functions in a district. `urban_weight`, where set, replaces
+  the base candidate weight at nominal city sizes above ten. See
+  [overmap placement](place-a-location-on-the-overmap.md#add-a-building-to-the-settlement-catalog)
+  for catalog metadata and fit requirements.
+- `city.profiles` control the attempted property mix and street preferences. `block_depth`
+  is the preferred depth between streets; `block_length` describes the preferred span
+  along a block. Both ranges count buildable overmap tiles between roads, not road
+  steps between junctions. Deeper or longer blocks generally leave more land for
+  development; there is no separate street density target. Residential income profiles
+  describe development patterns, not residents, loot, decay, or density by themselves.
+- `city.recipes` control which districts a settlement attempts and their provisional land
+  budgets. Ordinary settlements budget from developable land before laying local streets,
+  then reconcile with actual frontage. Island towns and the ordinary fallback budget from
+  built frontage. Shares are not guarantees of final assigned area or building counts.
+
+Road class affects frontage preference but does not replace fit and eligibility checks.
+See [how settlements and roads generate](settlement-generation.md) for the pipeline and
+[settlement layout inspection](game-inspect.md#diagnose-settlement-layout) to compare a change.
+
+## Water-access island towns
+
+The `isolated_city` setting is for intentionally road-disconnected island towns, not for
+ordinary towns that fail to connect to the intercity network. The
+[island-town generator](../../src/overmap/overmap.cpp#L4378) creates and shapes an island in a
+lake after ordinary development. It uses the shared city size roll with island-specific limits
+and overrides. It keeps its own street layout and reuses the frontage and property planner
+for streetside development. The default policy requires a shore marina when its size
+conditions apply and may add an airport on larger islands.
+
+Keep these island towns out of intercity road repair. Their lack of a mainland road is
+intentional; a stranded ordinary town is a different case.

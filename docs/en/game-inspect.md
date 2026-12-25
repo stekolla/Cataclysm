@@ -246,6 +246,8 @@ identical across revisions, toolchains, or generator changes.
 ./game-inspect find robotics_manufacturing_plant --no-build --seed 12345 --max-overmaps 4 \
   --inspect --full --output found.json
 ./game-inspect region --no-build --seed 12345 --overmaps 4
+./game-inspect region --no-build --seed 12345 --overmaps 4 --city-size 8 --city-spacing 3
+./game-inspect region --no-build --seed 12345 --street-layout --output out/street-layout.json
 ./game-inspect region --no-build --seed 12345 --overmaps 4 \
   --location robotics_manufacturing_plant --category special --full
 ```
@@ -264,6 +266,58 @@ each category; use `--full` to retain all counts. `--location` limits counts to 
 special or terrain. Special counts measure occupied ground-level overmap tiles, not
 instances; use `find` to count instances. `--category` limits reporting to `terrain` or
 `special`. Both operations accept from 1 to 16 overmaps per invocation.
+For `region`, `--city-size` (4–12) and `--city-spacing` (2–5) override the fresh world's
+settings before generating any terrain. Omit either option to keep its default.
+
+Road diagnostics count physically linked tiles, primary edges by class, arterial bends,
+bridge deck tiles, and sewer entrances. Each exit reports whether it has an outward
+segment and, when the neighboring overmap was sampled, whether the link is reciprocal.
+`reaches_local_border` follows the town center's road component to an outward segment;
+`reaches_sampled_crossing` requires a reciprocal link inside the sampled region. An
+unsampled neighbor is not evidence of a broken crossing. Water-access island towns are
+identified separately and are not expected to reach the mainland network.
+
+`--street-layout` adds three observations of the same generation: provisional districts
+over the backbone, streets before ordinary property placement, and the completed overmap.
+Each `rows` grid uses `A`, `C`, and `r` for the strongest road class at a tile, `~` for water,
+`B` for a special, and `.` for other terrain. Use `road_links`, not adjacent glyphs, to
+measure connectivity: each `[x, y, mask]` stores two bits per direction (north, east,
+south, west, from least to most significant). Values are 0 for no link, 1 for local, 2 for
+collector, and 3 for arterial. Pre-infill snapshots include provisional district spans
+and reserved `pads` as `[x, y]` positions. Provisional land is not final frontage or a
+promise that a property will be placed there. The observation does not save or regenerate
+the world.
+
+Each generated neighborhood reports its profile ID, overmap-local settlement center, and
+final surface assignment spans `[y, first_x, last_x]` with inclusive endpoints. `target_area`
+is the budget before placement; the sum of span widths is the final assigned area. `attempts`
+counts property opportunities by function and `placements` counts successfully committed
+property instances, not tiles. These diagnostics describe generation, not subsequent changes
+to the world.
+
+### Diagnose settlement layout
+
+Use the three snapshots from one `region --street-layout` run to locate the first stage
+where a problem appears. See [how settlements and roads generate](settlement-generation.md)
+for what each pass is responsible for.
+
+1. **Backbone and provisional districts.** Check that ordinary towns reach the main routes.
+   Look for a district cut off by water, short of buildable land, or poorly placed for
+   its intended development. A bad starting allocation is not an infill problem.
+2. **Streets before infill.** Follow `road_links` to check loops, long dead ends,
+   cross-district trips, and spacing between newly introduced junctions. Check whether
+   subdivision preserved reserved `pads` and left plausible building depth and frontage.
+   Dry land next to a road measures geometric frontage, not legal building fits.
+3. **Completed overmap.** Compare final spans and placements with the earlier plan.
+   A viable-looking block with few placements can indicate footprint, access, or
+   catalog constraints. Compare placement instances and occupied tiles separately and
+   inspect individual towns, not just aggregate coverage. Walk representative roads or
+   approaches in a fresh browser world to confirm the gameplay-scale result.
+
+For before-and-after comparisons, keep the seed, coordinates, world options, and
+execution environment matched. Include inland and constrained terrain, plus a small
+settlement or island control where relevant. A matching seed is not proof that the
+browser and native tools generated the same map.
 
 ### Replay a natural result in the browser
 

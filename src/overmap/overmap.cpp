@@ -8,7 +8,8 @@
 #include "catalua_impl.h"
 #include "catalua_sol.h"
 #include "character_id.h"
-#include "cube_direction.h" // IWYU pragma: associated
+#include "city_layout_observer.h" // IWYU pragma: associated
+#include "cube_direction.h"       // IWYU pragma: associated
 #include "debug.h"
 #include "distribution.h"
 #include "enum_conversions.h"
@@ -108,8 +109,6 @@ static const oter_type_str_id oter_type_bridge("bridge");
 class map_extra;
 
 #define dbg(x) DebugLogFL((x), DC::MapGen)
-
-enum { BUILDINGCHANCE = 4 };
 
 namespace {
 
@@ -2979,6 +2978,28 @@ void overmap::ter_set(const tripoint_om_omt& p, const oter_id& id) {
     tile = id;
 }
 
+auto overmap::commit_city_access(const std::function<bool()>& build) -> bool {
+    const auto cache_before = connection_cache;
+    const auto exits_before = connections_out;
+    auto trial = special_trial{this, {}, active_special_trial};
+    {
+        const auto restore_trial = restore_on_out_of_scope(active_special_trial);
+        active_special_trial = &trial;
+        if (build() && std::ranges::none_of(trial.before, [&](const auto& edit) {
+                const auto& [tile, previous] = edit;
+                return ter(tile) != previous
+                    && (required_unique_tiles.contains(tile)
+                        || overmap_special_placements.contains(tile));
+            })) {
+            return true;
+        }
+    }
+    for (const auto& [tile, terrain] : trial.before) { ter_set(tile, terrain); }
+    connection_cache = cache_before;
+    connections_out = exits_before;
+    return false;
+}
+
 auto overmap::ter(const tripoint_om_omt& p) const -> const oter_id& {
     if (!inbounds(p)) {
         /// TODO: Add a debug message reporting this, but currently there are way too many place
@@ -3334,20 +3355,57 @@ void overmap::generate(
             plan_border(dimension_seed, {loc.x(), loc.y()}, {neighbor.x(), neighbor.y()}, OMAPX);
         if (border.river_offset) { crossings[side] = edge_tile(side, *border.river_offset); }
 
-        // Check both sides using the same continuous lake noise. A fully flooded edge
-        // has no road exit. Avoid the planned riverbank on either side.
+        // A dry boundary tile is not usable if its perpendicular approach enters a lake.
         const auto opposite = (side + 2) % neighbors.size();
         const auto lake_here =
             om_noise::om_noise_layer_lake(global_base_point(), inputs.world_seed);
         const auto lake_there =
             om_noise::om_noise_layer_lake(project_to<coords::omt>(neighbor), inputs.world_seed);
         const auto threshold = config.overmap_lake.noise_threshold_lake;
-        const auto road = overmap_generation::
+        const auto flooded = [&](const auto& lake, std::size_t edge, int offset, int depth) {
+            return threshold > 0.0
+                && lake.noise_at(edge_tile(edge, offset) - neighbors[edge] * depth) > threshold;
+        };
+        constexpr int inland_depth = 24;
+        auto road = overmap_generation::
             road_exit_offset(border, OMAPX, config.river_scale, [&](int offset) {
-                return threshold > 0.0
-                    && (lake_here.noise_at(edge_tile(side, offset)) > threshold
-                        || lake_there.noise_at(edge_tile(opposite, offset)) > threshold);
+                for (int depth = 0; depth <= inland_depth; ++depth) {
+                    if (flooded(lake_here, side, offset, depth)
+                        || flooded(lake_there, opposite, offset, depth)) {
+                        return true;
+                    }
+                }
+                return false;
             });
+        if (!road && threshold > 0.0) {
+            // A winding shore approach is usable if it reaches the inland edge of this strip.
+            const auto coast_access = [&](const auto& lake, std::size_t edge) {
+                std::array<std::array<bool, OMAPX>, inland_depth + 1> visited{};
+                std::array<bool, OMAPX> access{};
+                std::vector<point> pending;
+                const auto visit = [&](point p) {
+                    if (p.x < 1 || p.x >= OMAPX - 1 || p.y < 1 || p.y > inland_depth
+                        || visited[p.y][p.x]) {
+                        return;
+                    }
+                    visited[p.y][p.x] = true;
+                    if (!flooded(lake, edge, p.x, p.y)) { pending.push_back(p); }
+                };
+                for (int x = 1; x < OMAPX - 1; ++x) { visit({x, inland_depth}); }
+                for (size_t i = 0; i < pending.size(); ++i) {
+                    const auto p = pending[i];
+                    if (p.y == 1) { access[p.x] = !flooded(lake, edge, p.x, 0); }
+                    for (auto dir : neighbors) { visit(p + dir); }
+                }
+                return access;
+            };
+            const auto here = coast_access(lake_here, side);
+            const auto there = coast_access(lake_there, opposite);
+            road = overmap_generation::
+                road_exit_offset(border, OMAPX, config.river_scale, [&](int offset) {
+                    return !here[offset] || !there[offset];
+                });
+        }
         if (road) { roads.emplace_back(edge_tile(side, *road), 0); }
     }
     place_rivers(crossings);
@@ -3356,14 +3414,18 @@ void overmap::generate(
         place_forests(inputs.world_seed);
         place_swamps(inputs.world_seed);
     }
-    place_cities(inputs);
     if (config.forest_trail.chance > 0) { place_forest_trails(); }
-    if (stage == generation_stage::before_roads) { return; }
-    place_planned_uniques(enabled_specials, inputs, dimension_seed, true);
-    place_roads();
-    // Isolated cities reuse normal city generation but stay disconnected from external roads.
-    place_isolated_cities(inputs);
-    if (stage == generation_stage::after_roads) { return; }
+    select_cities(inputs, dimension_seed);
+    if (stage == generation_stage::settlement_sites) { return; }
+    {
+        const auto restore_defer = restore_on_out_of_scope(defer_required_road_access);
+        defer_required_road_access = true;
+        place_planned_uniques(enabled_specials, inputs, dimension_seed, true);
+    }
+    place_roads(dimension_seed);
+    place_cities(dimension_seed);
+    place_isolated_cities(inputs, dimension_seed);
+    if (stage == generation_stage::before_optional_sites) { return; }
     place_planned_uniques(enabled_specials, inputs, dimension_seed, false);
     required_unique_tiles.clear();
     place_specials(enabled_specials);
@@ -3372,6 +3434,14 @@ void overmap::generate(
     if (config.forest_trail.chance > 0) { place_forest_trailheads(inputs.city_size); }
 
     polish_rivers(nullptr, nullptr, nullptr, nullptr);
+    prune_neighborhoods();
+    std::erase_if(road_classes_, [&](const auto& entry) {
+        return !road_class_at(entry.first.first, entry.first.second);
+    });
+    verify_settlement_roads();
+    if (stage == generation_stage::complete && citygen::observe_layout) {
+        citygen::observe_layout(*this, citygen::layout_stage::complete, {}, neighborhoods_);
+    }
 
     // Place the monsters, now that the terrain is laid out
     place_mongroups();
@@ -3512,7 +3582,11 @@ void overmap::process_mongroups() {
 void overmap::clear_mon_groups() { zg.clear(); }
 
 void overmap::clear_overmap_special_placements() { overmap_special_placements.clear(); }
-void overmap::clear_cities() { cities.clear(); }
+void overmap::clear_cities() {
+    cities.clear();
+    neighborhoods_.clear();
+    generated_neighborhood_tiles_.clear();
+}
 void overmap::clear_connections_out() { connections_out.clear(); }
 
 static std::map<std::string, std::string> oter_id_migrations;
@@ -4049,20 +4123,6 @@ void overmap::place_swamps(unsigned int world_seed) {
     }
 }
 
-void overmap::place_roads() {
-    const auto local_road = overmap_connection_id("local_road");
-    const auto& roads_out = connections_out[local_road];
-
-    std::vector<point_om_omt> road_points; // cities and roads_out together
-    // Compile our master list of roads; it's less messy if roads_out is first
-    road_points.reserve(roads_out.size() + cities.size());
-    for (const auto& elem : roads_out) { road_points.emplace_back(elem.xy()); }
-    for (const auto& elem : cities) { road_points.emplace_back(elem.pos); }
-
-    // And finally connect them via roads.
-    connect_closest_points(road_points, 0, *local_road);
-}
-
 void overmap::place_river(point_om_omt pa, point_om_omt pb) {
     const auto scale = get_mapgen_settings().river_scale;
     const oter_id river_center("river_center");
@@ -4126,7 +4186,7 @@ void overmap::place_river(point_om_omt pa, point_om_omt pb) {
     } while (pb != p2);
 }
 
-void overmap::place_cities(const overmap_generation::inputs& inputs) {
+void overmap::select_cities(const overmap_generation::inputs& inputs, unsigned int seed) {
     const auto& baseline = get_mapgen_settings();
     const auto& city_spec = baseline.city_spec;
     int op_city_size = city_spec.city_size >= 0 ? city_spec.city_size : inputs.city_size;
@@ -4154,48 +4214,168 @@ void overmap::place_cities(const overmap_generation::inputs& inputs) {
     const int NUM_CITIES = roll_remainder(
         omts_per_overmap * city_map_coverage_ratio / omts_per_city);
 
-    const overmap_connection_id sewer_tunnel("sewer_tunnel");
-    const overmap_connection_id local_road_id("local_road");
-    const overmap_connection& local_road(*local_road_id);
-
-    // if there is only a single free tile, the probability of NOT finding it after
-    // MAX_PLACEMENT_ATTEMTPS attempts is (1 - 1/(OMAPX * OMAPY))^MAX_PLACEMENT_ATTEMTPS = approx.
-    // 36% for the OMAPX=OMAPY=180 and MAX_PLACEMENT_ATTEMTPS=OMAPX * OMAPY
-    const int MAX_PLACEMENT_ATTEMTPS = OMAPX * OMAPY;
-    int placement_attempts = 0;
-
-    // place a seed for NUM_CITIES cities, and maybe one more
-    while (cities.size() < static_cast<size_t>(NUM_CITIES)
-           && placement_attempts < MAX_PLACEMENT_ATTEMTPS) {
-        placement_attempts++;
-        city town;
+    const auto& road = *overmap_connection_id("local_road");
+    const auto& exits = connections_out.at(road.id);
+    const auto area_seed = overmap_generation::sample(seed, {loc.x(), loc.y()});
+    for (int slot = 0; slot < NUM_CITIES; ++slot) {
+        const auto selection_rng = scoped_rng(overmap_generation::mix(area_seed, slot));
         const int size = random_city_size(op_city_size);
-
-        // TODO: put cities closer to the edge when they can span overmaps
-        // don't draw cities across the edge of the map, they will get clipped
-        const tripoint_om_omt p{rng(size - 1, OMAPX - size), rng(size - 1, OMAPY - size), 0};
-        if (ter(p) != baseline.default_oter) { continue; }
-
-        placement_attempts = 0;
-        ter_set(p, oter_id("road_nesw_manhole")); // every city starts with an intersection
-        ter_set(p + tripoint_below, oter_id("sewer_isolated"));
-        town.pos = p.xy();
+        const int margin = std::max(size, 2);
+        std::optional<point_om_omt> best;
+        bool screened = false;
+        int probes = 0;
+        for (int trial = 0; trial < OMAPX * OMAPY && probes < 8; ++trial) {
+            if (margin * 2 >= std::min(OMAPX, OMAPY)) { break; }
+            const point_om_omt p{rng(margin, OMAPX - 1 - margin), rng(margin, OMAPY - 1 - margin)};
+            if (ter({p, 0}) != baseline.default_oter
+                || std::ranges::any_of(cities, [&](const auto& c) {
+                       return square_dist(c.pos, p) < std::max(3, (c.size + size) / 2);
+                   })) {
+                continue;
+            }
+            if (!best) { best = p; }
+            ++probes;
+            auto contacts = exits;
+            for (const auto& c : cities) { contacts.emplace_back(c.pos, 0); }
+            std::ranges::sort(contacts, {}, [&](auto contact) {
+                return std::tuple{trig_dist(p, contact.xy()), contact};
+            });
+            const auto probe_rng = scoped_rng(
+                overmap_generation::sample(area_seed, {p.x(), p.y()}));
+            const auto probe_cache = overmap_connection::scoped_subtype_cache();
+            if (contacts.empty()
+                || std::ranges::any_of(contacts | std::views::take(3), [&](auto contact) {
+                       return !lay_out_connection(road, p, contact.xy(), 0, false, [&](auto tile) {
+                                   return inbounds(tile, 1) || tile == contact;
+                               }).nodes.empty();
+                   })) {
+                best = p;
+                screened = true;
+                break;
+            }
+        }
+        if (!best) {
+            dbg(DL::Warn) << "No legal settlement site for slot " << slot << " size " << size;
+            continue;
+        }
+        if (!screened) {
+            dbg(DL::Warn) << "Settlement approach screening exhausted at " << best->to_string();
+        }
+        city town;
+        town.pos = *best;
         town.size = size;
         cities.push_back(town);
-
-        const auto start_dir = om_direction::random();
-        auto cur_dir = start_dir;
-        std::vector<tripoint_om_omt> sewers;
-        do {
-            build_city_street(local_road, town.pos, size, cur_dir, town, sewers);
-        } while ((cur_dir = om_direction::turn_right(cur_dir)) != start_dir);
-        for (const tripoint_om_omt& sewer : sewers) {
-            build_connection(town.pos, sewer.xy(), sewer.z(), *sewer_tunnel, false);
-        }
     }
 }
 
-auto overmap::place_isolated_cities(const overmap_generation::inputs& inputs) -> void {
+void overmap::place_cities(unsigned int seed) {
+    const auto& local_road = *overmap_connection_id("local_road");
+    const auto sewer_tunnel = overmap_connection_id("sewer_tunnel");
+    connect_required_road_access(seed);
+    std::vector<citygen::settlement_plan> plans;
+    std::vector<std::set<point_om_omt>> layouts;
+    const auto seed_for = [&](const city& town) {
+        return overmap_generation::sample(
+            overmap_generation::sample(seed, {loc.x(), loc.y()}), {town.pos.x(), town.pos.y()});
+    };
+    const auto owned_by = [&](const city& town, point_om_omt p) {
+        const auto radius = [](const city& c) { return c.size + c.size / 4; };
+        const auto rank = [&](const city& c) { return std::tuple{square_dist(c.pos, p), c.pos}; };
+        return square_dist(town.pos, p) <= radius(town)
+            && std::ranges::none_of(cities, [&](const auto& other) {
+                   return square_dist(other.pos, p) <= radius(other) && rank(other) < rank(town);
+               });
+    };
+    for (const auto& town : cities) {
+        auto& streets = layouts.emplace_back();
+        for (const auto p : road_network::reachable(*this, {town.pos, 0})) {
+            if (p.z() == 0 && local_road.has(ter(p)) && owned_by(town, p.xy())) {
+                streets.insert(p.xy());
+            }
+        }
+        if (streets.empty() && inbounds(town.pos, 1)
+            && !required_unique_tiles.contains({town.pos, 0})
+            && !overmap_special_placements.contains({town.pos, 0})) {
+            // An unresolved town still gets local access, never a fabricated arterial.
+            const auto fallback_rng = scoped_rng(overmap_generation::mix(seed_for(town), 1));
+            const auto cache = overmap_connection::scoped_subtype_cache();
+            for (const auto dir : om_direction::all) {
+                const auto path = lay_out_street(local_road, town.pos, dir, 2);
+                if (path.nodes.size() > 1
+                    && commit_city_access([&] { return build_connection(local_road, path, 0); })) {
+                    for (const auto& node : path.nodes) { streets.insert(node.pos); }
+                    break;
+                }
+            }
+        }
+        plans.push_back(plan_city(town, streets, seed_for(town)));
+    }
+    if (!unique_preview && citygen::observe_layout) {
+        citygen::observe_layout(*this, citygen::layout_stage::districts, plans, {});
+    }
+    for (size_t i = 0; i < cities.size(); ++i) {
+        const auto& town = cities[i];
+        auto& streets = layouts[i];
+        const auto town_seed = seed_for(town);
+        {
+            const auto road_rng = scoped_rng(overmap_generation::mix(town_seed, 1));
+            const auto road_cache = overmap_connection::scoped_subtype_cache();
+            build_city_blocks(town, plans[i], streets);
+            std::vector<point_om_omt> junctions;
+            for (const auto p : streets) {
+                const auto id = ter({p, 0});
+                if (id->type_is(oter_type_id("road")) && id->get_line() == 15
+                    && !required_unique_tiles.contains({p, -1})
+                    && !overmap_special_placements.contains({p, -1})
+                    && !required_unique_tiles.contains({p, 0})
+                    && !overmap_special_placements.contains({p, 0})
+                    && std::ranges::all_of(om_direction::all, [&](auto dir) {
+                           return road_network::
+                               linked(*this, {p, 0}, {p + om_direction::displace(dir), 0});
+                       })) {
+                    junctions.push_back(p);
+                }
+            }
+            if (junctions.empty() && town.size >= 5) {
+                dbg(DL::Info) << "No sewer junction for settlement at " << town.pos.to_string();
+            }
+            std::ranges::sort(junctions, {}, [&](point_om_omt p) {
+                return std::tuple{manhattan_dist(town.pos, p), p};
+            });
+            for (const auto p : junctions) {
+                if (p != junctions.front() && !one_in(8)) { continue; }
+                if (!commit_city_access([&] {
+                        ter_set({p, 0}, oter_id("road_nesw_manhole"));
+                        ter_set({p, -1}, oter_id("sewer_isolated"));
+                        if (p == junctions.front()) { return true; }
+                        const auto path = lay_out_connection(
+                            *sewer_tunnel, junctions.front(), p, -1, false, [&](auto tile) {
+                                return !required_unique_tiles.contains(tile)
+                                    && !overmap_special_placements.contains(tile);
+                            });
+                        return build_connection(*sewer_tunnel, path, -1);
+                    })) {
+                    dbg(DL::Warn) << "Failed sewer connection at " << p.to_string();
+                }
+            }
+        }
+    }
+    if (!unique_preview && citygen::observe_layout) {
+        citygen::observe_layout(*this, citygen::layout_stage::streets, plans, {});
+    }
+    for (size_t i = 0; i < cities.size(); ++i) {
+        const auto& town = cities[i];
+        for (const auto p : road_network::reachable(*this, {town.pos, 0})) {
+            if (p.z() == 0 && local_road.has(ter(p)) && owned_by(town, p.xy())) {
+                layouts[i].insert(p.xy());
+            }
+        }
+        auto districts = develop_city(town, local_road, layouts[i], seed_for(town), &plans[i]);
+        std::ranges::move(districts, std::back_inserter(neighborhoods_));
+    }
+}
+
+void overmap::place_isolated_cities(const overmap_generation::inputs& inputs, unsigned int seed) {
     const auto& baseline = get_mapgen_settings();
     namespace ranges = std::ranges;
 
@@ -4599,6 +4779,9 @@ auto overmap::place_isolated_cities(const overmap_generation::inputs& inputs) ->
         const auto mapgen_args_init_flags_backup = mapgen_args_init_flags_;
         const auto connections_out_backup = connections_out;
         const auto connection_cache_backup = connection_cache;
+        const auto electric_grid_backup = electric_grid_connections;
+        auto monster_groups_backup = zg;
+        const auto neighborhood_tiles_backup = generated_neighborhood_tiles_;
         const auto restore_placement_state = [&]() {
             layer = layer_backup;
             overmap_special_placements = overmap_special_placements_backup;
@@ -4608,6 +4791,9 @@ auto overmap::place_isolated_cities(const overmap_generation::inputs& inputs) ->
             mapgen_args_init_flags_ = mapgen_args_init_flags_backup;
             connections_out = connections_out_backup;
             connection_cache = connection_cache_backup;
+            electric_grid_connections = electric_grid_backup;
+            zg = std::move(monster_groups_backup);
+            generated_neighborhood_tiles_ = neighborhood_tiles_backup;
         };
 
         const auto placement_land_radius =
@@ -4681,15 +4867,22 @@ auto overmap::place_isolated_cities(const overmap_generation::inputs& inputs) ->
         }
 
         auto sewers = std::vector<tripoint_om_omt>();
-        const auto start_dir = om_direction::random();
-        auto cur_dir = start_dir;
-        do {
-            build_city_street(road_connection, town.pos, size, cur_dir, town, sewers);
-        } while ((cur_dir = om_direction::turn_right(cur_dir)) != start_dir);
-
-        for (const auto& sewer : sewers) {
-            build_connection(town.pos, sewer.xy(), sewer.z(), sewer_tunnel, false);
+        auto streets = std::set<point_om_omt>{town.pos};
+        const auto town_seed = overmap_generation::sample(
+            overmap_generation::sample(seed, {loc.x(), loc.y()}), {town.pos.x(), town.pos.y()});
+        {
+            const auto road_rng = scoped_rng(overmap_generation::mix(town_seed, 1));
+            const auto road_cache = overmap_connection::scoped_subtype_cache();
+            const auto start_dir = om_direction::random();
+            auto cur_dir = start_dir;
+            do {
+                build_city_street(road_connection, town.pos, size, cur_dir, streets, sewers);
+            } while ((cur_dir = om_direction::turn_right(cur_dir)) != start_dir);
+            for (const auto& sewer : sewers) {
+                build_connection(town.pos, sewer.xy(), sewer.z(), sewer_tunnel, false);
+            }
         }
+        auto districts = develop_city(town, road_connection, streets, town_seed);
 
         const auto anchor_shore_width = std::min(shore_width, 1);
         trim_island_to_city_shape(
@@ -4734,7 +4927,9 @@ auto overmap::place_isolated_cities(const overmap_generation::inputs& inputs) ->
              .road_padding = road_padding,
              .coastline_variance = coastline_variance});
 
+        island_towns_.insert(town.pos);
         if (config.register_city) { cities.push_back(town); }
+        std::ranges::move(districts, std::back_inserter(neighborhoods_));
         placed += 1;
         placement_attempts = 0;
     }
@@ -4749,55 +4944,10 @@ auto overmap::place_isolated_cities(const overmap_generation::inputs& inputs) ->
     }
 }
 
-auto overmap::pick_random_building_to_place(int town_dist, int town_size) const
-    -> overmap_special_id {
-    const city_settings& city_spec = get_mapgen_settings().city_spec;
-    int shop_radius = city_spec.shop_radius;
-    int apartment_radius = city_spec.apartment_radius;
-    int park_radius = city_spec.park_radius;
-
-    int shop_sigma = city_spec.shop_sigma;
-    int apartment_sigma = city_spec.apartment_sigma;
-    int park_sigma = city_spec.park_sigma;
-
-    // Normally distribute shops and parks
-    // Clamp at 1/2 radius to prevent houses from spawning in the city center.
-    // Parks are nearly guaranteed to have a non-zero chance of spawning anywhere in the city.
-    int shop_normal = std::max(static_cast<int>(normal_roll(shop_radius, shop_sigma)), shop_radius);
-    int apartment_normal = std::
-        max(static_cast<int>(normal_roll(apartment_radius, apartment_sigma)), apartment_radius);
-    int park_normal = std::max(static_cast<int>(normal_roll(park_radius, park_sigma)), park_radius);
-
-    if (shop_normal > town_dist) {
-        return town_size > 10 ? city_spec.pick_urban_shop() : city_spec.pick_shop();
-    }
-    if (park_normal > town_dist) { return city_spec.pick_park(); }
-    return town_size > 10 && apartment_normal > town_dist
-             ? city_spec.pick_urban_house()
-             : city_spec.pick_house();
-}
-
-void overmap::place_building(const tripoint_om_omt& p, om_direction::type dir, const city& town) {
-    const tripoint_om_omt building_pos = p + om_direction::displace(dir);
-    const om_direction::type building_dir = om_direction::opposite(dir);
-
-    const int town_dist = (trig_dist(building_pos.xy(), town.pos) * 100) / std::max(town.size, 1);
-
-    for (size_t retries = 10; retries > 0; --retries) {
-        const overmap_special_id building_tid = pick_random_building_to_place(town_dist, town.size);
-
-        if (!building_tid.is_valid()) { return; }
-
-        if (can_place_special(*building_tid, building_pos, building_dir, false)) {
-            place_special(*building_tid, building_pos, building_dir, town, false, false);
-            return;
-        }
-    }
-}
-
 void overmap::build_city_street(
     const overmap_connection& connection, const point_om_omt& p, int cs, om_direction::type dir,
-    const city& town, std::vector<tripoint_om_omt>& sewers, int block_width) {
+    std::set<point_om_omt>& streets, std::vector<tripoint_om_omt>& sewers, int block_width,
+    const std::function<bool(point_om_omt)>& allowed) {
     int c = cs;
     int croad = cs;
 
@@ -4806,14 +4956,16 @@ void overmap::build_city_street(
         return;
     }
 
-    const pf::directed_path<point_om_omt> street_path = lay_out_street(connection, p, dir, cs + 1);
+    const auto street_path = lay_out_street(connection, p, dir, cs + 1, allowed);
 
     if (street_path.nodes.size() <= 1) {
         return; // Don't bother.
     }
     // Build the actual street.
-    build_connection(connection, street_path, 0);
-    // Grow in the stated direction, sprouting off sub-roads and placing buildings as we go.
+    if (!commit_city_access([&] { return build_connection(connection, street_path, 0); })) {
+        return;
+    }
+    for (const auto& node : street_path.nodes) { streets.insert(node.pos); }
     const auto from = std::next(street_path.nodes.begin());
     const auto to = street_path.nodes.end();
 
@@ -4833,22 +4985,21 @@ void overmap::build_city_street(
             if (left == 1) { left++; }
             if (right == 1) { right++; }
 
-            build_city_street(
-                connection, iter->pos, left, om_direction::turn_left(dir), town, sewers, new_width);
-
-            build_city_street(connection, iter->pos, right, om_direction::turn_right(dir), town,
-                              sewers, new_width);
+            build_city_street(connection, iter->pos, left, om_direction::turn_left(dir), streets,
+                              sewers, new_width, allowed);
+            build_city_street(connection, iter->pos, right, om_direction::turn_right(dir), streets,
+                              sewers, new_width, allowed);
 
             const oter_id& oter = ter(rp);
             // TODO: Get rid of the hardcoded terrain ids.
-            if (one_in(8) && oter->get_line() == 15 && oter->type_is(oter_type_id("road"))) {
+            if (one_in(8) && oter->get_line() == 15 && oter->type_is(oter_type_id("road"))
+                && !required_unique_tiles.contains(rp + tripoint_below)
+                && !overmap_special_placements.contains(rp + tripoint_below)) {
                 ter_set(rp, oter_id("road_nesw_manhole"));
                 ter_set(rp + tripoint_below, oter_id("sewer_isolated"));
                 sewers.push_back(rp + tripoint_below);
             }
         }
-        if (!one_in(BUILDINGCHANCE)) { place_building(rp, om_direction::turn_left(dir), town); }
-        if (!one_in(BUILDINGCHANCE)) { place_building(rp, om_direction::turn_right(dir), town); }
     }
 
     // If we're big, make a right turn at the edge of town.
@@ -4858,21 +5009,24 @@ void overmap::build_city_street(
     if (cs >= 2 && c == 0) {
         const auto& last_node = street_path.nodes.back();
         const auto rnd_dir = om_direction::turn_random(dir);
-        build_city_street(connection, last_node.pos, cs, rnd_dir, town, sewers);
+        build_city_street(connection, last_node.pos, cs, rnd_dir, streets, sewers, 2, allowed);
         if (one_in(5)) {
-            build_city_street(connection, last_node.pos, cs, om_direction::opposite(rnd_dir), town,
-                              sewers, new_width);
+            build_city_street(connection, last_node.pos, cs, om_direction::opposite(rnd_dir),
+                              streets, sewers, new_width, allowed);
         }
     }
 }
 
 auto overmap::lay_out_connection(
     const overmap_connection& connection, const point_om_omt& source, const point_om_omt& dest,
-    int z, const bool must_be_unexplored) const -> pf::directed_path<point_om_omt> {
+    int z, const bool must_be_unexplored,
+    const std::function<bool(const tripoint_om_omt&)>& route_allowed, bool arterial) const
+    -> pf::directed_path<point_om_omt> {
     const pf::two_node_scoring_fn<point_om_omt> estimate =
         [&](pf::directed_node<point_om_omt> cur,
             std::optional<pf::directed_node<point_om_omt>> prev) {
             const auto tile = tripoint_om_omt(cur.pos, z);
+            if (route_allowed && !route_allowed(tile)) { return pf::node_score::rejected; }
             if (connection.id.str() == "local_road" && required_unique_tiles.contains(tile)) {
                 return pf::node_score::rejected;
             }
@@ -4937,7 +5091,16 @@ auto overmap::lay_out_connection(
                 score *= 2;
             }
 
-            return pf::node_score(subtype->basic_cost, score);
+            const int turn =
+                arterial && prev && prev->dir != om_direction::type::invalid && prev->dir != cur.dir
+                    ? 3
+                    : 0;
+            const int continuation =
+                arterial && prev
+                        && road_class_at({prev->pos, z}, tile) == road_network::road_class::arterial
+                    ? 2
+                    : 0;
+            return pf::node_score(subtype->basic_cost + turn, std::max(0, score - continuation));
         };
 
     return pf::greedy_path(source, dest, point_om_omt(OMAPX, OMAPY), estimate);
@@ -4959,7 +5122,8 @@ static auto straight_path(const point_om_omt& source, om_direction::type dir, si
 
 auto overmap::lay_out_street(
     const overmap_connection& connection, const point_om_omt& source, om_direction::type dir,
-    size_t len) const -> pf::directed_path<point_om_omt> {
+    size_t len, const std::function<bool(point_om_omt)>& allowed) const
+    -> pf::directed_path<point_om_omt> {
     const tripoint_om_omt from(source, 0);
     // See if we need to make another one "step" further.
     const tripoint_om_omt en_pos = from + om_direction::displace(dir, len + 1);
@@ -4970,7 +5134,8 @@ auto overmap::lay_out_street(
     while (actual_len < len) {
         const tripoint_om_omt pos = from + om_direction::displace(dir, actual_len);
 
-        if (!inbounds(pos, 1)) {
+        if (!inbounds(pos, 1) || (allowed && !allowed(pos.xy()))
+            || required_unique_tiles.contains(pos) || overmap_special_placements.contains(pos)) {
             break; // Don't approach overmap bounds.
         }
 
@@ -5107,7 +5272,9 @@ auto overmap::build_connection(
                             new_line = om_lines::set_segment(new_line, dir);
                         }
                     }
-                } else if (pos.xy() == start.pos || pos.xy() == end.pos) {
+                } else if ((pos.xy() == start.pos || pos.xy() == end.pos)
+                           && (!classified_roads_ || connection.id.str() != "local_road"
+                               || std::ranges::contains(connections_out[connection.id], pos))) {
                     // Only automatically connect to out of bounds locations if we're the start or
                     // end of this path.
                     new_line = om_lines::set_segment(new_line, dir);
@@ -5541,7 +5708,8 @@ auto overmap::can_place_special(
 auto overmap::place_special(
     const overmap_special& special, const tripoint_om_omt& p, om_direction::type dir,
     const city& cit, const bool must_be_unexplored, const bool force,
-    const planned_special_geometry* plan) -> std::vector<tripoint_om_omt> {
+    const planned_special_geometry* plan, bool surface_connections_prepared)
+    -> std::vector<tripoint_om_omt> {
     assert(dir != om_direction::type::invalid);
     if (!force) { assert(can_place_special(special, p, dir, must_be_unexplored)); }
 
@@ -5562,6 +5730,9 @@ auto overmap::place_special(
     // Combine fixed connections with mutable
     for (const overmap_special_connection& elem : special.connections) {
         const tripoint_om_omt rp = p + om_direction::rotate(elem.p, dir);
+        if (surface_connections_prepared && rp.z() == 0 && elem.connection.str() == "local_road") {
+            continue;
+        }
         cube_direction initial_dir = elem.initial_dir;
         if (initial_dir != cube_direction::last) { initial_dir = initial_dir + dir; }
         result.cons_used.push_back({elem.connection, {rp, initial_dir}});
@@ -5571,6 +5742,11 @@ auto overmap::place_special(
     for (const placed_connection& elem : result.cons_used) {
         if (elem.connection) {
             const tripoint_om_omt rp = elem.where.p;
+            if (defer_required_road_access && rp.z() == 0
+                && elem.connection.str() == "local_road") {
+                pending_required_road_access.emplace_back(rp, elem.where.dir);
+                continue;
+            }
             if (!elem.connection->can_start_at(ter(rp))) { continue; }
 
             const cube_direction initial_dir = elem.where.dir;
@@ -6084,7 +6260,8 @@ void overmap::place_planned_uniques(
             auto preview_batch = overmap_special_batch(position, required_definitions);
             area.terrain->generate(
                 preview_batch, inputs,
-                required ? generation_stage::before_roads : generation_stage::after_roads);
+                required ? generation_stage::settlement_sites
+                         : generation_stage::before_optional_sites);
             for (const auto& [tile, terrain] : area.edits) { area.terrain->ter_set(tile, terrain); }
         }
         recent.push_front(position);
@@ -6117,65 +6294,67 @@ void overmap::place_planned_uniques(
         }
 
         const auto locations = special.required_locations();
-        const auto try_spanning_site =
-            [&](point_abs_om owner, tripoint_om_omt origin, om_direction::type rotation,
-                bool fallback) {
-                auto fragments = std::map<point_abs_om, planned_special_geometry>();
-                for (const auto& location : locations) {
-                    const auto offset = origin + om_direction::rotate(location.p, rotation);
-                    const auto cell = project_remain<coords::om>(project_combine(owner, offset));
-                    const auto region = cell.quotient;
-                    const auto tile = cell.remainder_tripoint;
-                    auto& area = get_area(region);
-                    const auto& preview = *area.terrain;
-                    if (!inbounds(tile) || area.reserved.contains(tile)
-                        || preview.required_unique_tiles.contains(tile)
-                        || preview.overmap_special_placements.contains(tile)) {
-                        return false;
-                    }
-                    const auto road_exits = preview.connections_out.find(
-                        overmap_connection_id("local_road"));
-                    if (road_exits != preview.connections_out.end()
-                        && std::ranges::contains(road_exits->second, tile)) {
-                        return false;
-                    }
-                    const auto& terrain = preview.ter(tile);
-                    if (!location.can_be_placed_on(terrain)
-                        && !(tile.z() != 0 && terrain == preview.get_default_terrain(tile.z()))
-                        && !(
-                            fallback && !terrain->is_linear() && !is_river_or_lake(terrain)
-                            && location.can_be_placed_on(special.unique_fallback_terrain().id()))) {
-                        return false;
-                    }
-                    auto& geometry = fragments[region];
-                    geometry.placement.omts_used.push_back(tile);
-                    geometry.tiles
-                        .emplace(tile, special.get_terrain_at(location.p)->get_rotated(rotation));
+        const auto try_spanning_site = [&](point_abs_om owner, tripoint_om_omt origin,
+                                           om_direction::type rotation, bool fallback) {
+            auto fragments = std::map<point_abs_om, planned_special_geometry>();
+            for (const auto& location : locations) {
+                const auto offset = origin + om_direction::rotate(location.p, rotation);
+                const auto cell = project_remain<coords::om>(project_combine(owner, offset));
+                const auto region = cell.quotient;
+                const auto tile = cell.remainder_tripoint;
+                auto& area = get_area(region);
+                const auto& preview = *area.terrain;
+                if (!inbounds(tile) || area.reserved.contains(tile)
+                    || (required
+                        && std::ranges::any_of(
+                            preview.cities,
+                            [&](const auto& town) { return tile == tripoint_om_omt(town.pos, 0); }))
+                    || preview.required_unique_tiles.contains(tile)
+                    || preview.overmap_special_placements.contains(tile)) {
+                    return false;
                 }
-                if (fragments.empty()) { return false; }
-                for (auto& [region, geometry] : fragments) {
-                    auto& area = get_area(region);
-                    for (const auto& [tile, terrain] : geometry.tiles) {
-                        area.edits.insert_or_assign(tile, terrain);
-                        area.terrain->ter_set(tile, terrain);
-                        for (auto y = -spacing; y <= spacing; ++y) {
-                            for (auto x = -spacing; x <= spacing; ++x) {
-                                const auto cell = project_remain<coords::om>(
-                                    project_combine(region, tile + ::point{x, y}));
-                                areas[cell.quotient].reserved.insert(cell.remainder_tripoint);
-                            }
+                const auto road_exits = preview.connections_out.find(
+                    overmap_connection_id("local_road"));
+                if (road_exits != preview.connections_out.end()
+                    && std::ranges::contains(road_exits->second, tile)) {
+                    return false;
+                }
+                const auto& terrain = preview.ter(tile);
+                if (!location.can_be_placed_on(terrain)
+                    && !(tile.z() != 0 && terrain == preview.get_default_terrain(tile.z()))
+                    && !(fallback && !terrain->is_linear() && !is_river_or_lake(terrain)
+                         && location.can_be_placed_on(special.unique_fallback_terrain().id()))) {
+                    return false;
+                }
+                auto& geometry = fragments[region];
+                geometry.placement.omts_used.push_back(tile);
+                geometry.tiles
+                    .emplace(tile, special.get_terrain_at(location.p)->get_rotated(rotation));
+            }
+            if (fragments.empty()) { return false; }
+            for (auto& [region, geometry] : fragments) {
+                auto& area = get_area(region);
+                for (const auto& [tile, terrain] : geometry.tiles) {
+                    area.edits.insert_or_assign(tile, terrain);
+                    area.terrain->ter_set(tile, terrain);
+                    for (auto y = -spacing; y <= spacing; ++y) {
+                        for (auto x = -spacing; x <= spacing; ++x) {
+                            const auto cell = project_remain<coords::om>(
+                                project_combine(region, tile + ::point{x, y}));
+                            areas[cell.quotient].reserved.insert(cell.remainder_tripoint);
                         }
-                        if (required && region == loc) { required_unique_tiles.insert(tile); }
                     }
-                    if (region == loc) {
-                        geometry.record_unique = region == owner;
-                        place_special(special, geometry.placement.omts_used.front(), rotation,
-                                      city{}, false, true, &geometry);
-                        entry->instances_placed += geometry.record_unique;
-                    }
+                    if (required && region == loc) { required_unique_tiles.insert(tile); }
                 }
-                return true;
-            };
+                if (region == loc) {
+                    geometry.record_unique = region == owner;
+                    place_special(special, geometry.placement.omts_used.front(), rotation, city{},
+                                  false, true, &geometry);
+                    entry->instances_placed += geometry.record_unique;
+                }
+            }
+            return true;
+        };
 
         const auto try_area = [&](const point_abs_om& position, bool fallback) {
             auto& area = get_area(position);
@@ -6215,6 +6394,12 @@ void overmap::place_planned_uniques(
                     const auto fits = std::ranges::all_of(locations, [&](const auto& location) {
                         const auto tile = origin + om_direction::rotate(location.p, rotation);
                         if (!inbounds(tile, 1) || area.reserved.contains(tile)
+                            || (required
+                                && std::ranges::any_of(
+                                    preview.cities,
+                                    [&](const auto& town) {
+                                        return tile == tripoint_om_omt(town.pos, 0);
+                                    }))
                             || preview.required_unique_tiles.contains(tile)
                             || preview.overmap_special_placements.contains(tile)) {
                             return false;
@@ -6258,7 +6443,11 @@ void overmap::place_planned_uniques(
                     const auto conflicts = [&](const auto& change) {
                         return !inbounds(change.first, 1) || area.reserved.contains(change.first)
                             || preview.required_unique_tiles.contains(change.first)
-                            || preview.overmap_special_placements.contains(change.first);
+                            || preview.overmap_special_placements.contains(change.first)
+                            || (required && change.first.z() == 0
+                                && std::ranges::any_of(preview.cities, [&](const auto& town) {
+                                       return town.pos == change.first.xy();
+                                   }));
                     };
                     if (geometry.placement.omts_used.empty()
                         || std::ranges::any_of(trial.before, conflicts)) {

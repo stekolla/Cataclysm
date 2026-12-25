@@ -1,0 +1,267 @@
+#include "city_neighborhood.h"
+
+#include "city_layout_observer.h"
+#include "debug.h"
+#include "json.h"
+#include "omdata.h"
+#include "overmap_special.h"
+
+#include <algorithm>
+#include <array>
+#include <limits>
+#include <utility>
+
+namespace citygen {
+thread_local layout_observer observe_layout;
+namespace {
+constexpr std::array forms{"compact_housing", "apartments", "street_front", "parking_front"};
+} // namespace
+
+void settings::load(const JsonObject& jo) {
+    const auto entries = jo.get_object("catalog");
+    for (const JsonMember member : entries) {
+        if (member.is_comment()) { continue; }
+        building entry;
+        entry.special = overmap_special_id(member.name());
+        if (member.test_int()) {
+            entry.weight = member.get_int();
+            entry.urban_weight = entry.weight;
+        } else {
+            const auto details = member.get_object();
+            entry.weight = details.get_int("weight");
+            entry.urban_weight = details.get_int("urban_weight", entry.weight);
+            entry.role = details.get_enum_value("role", oter_land_use::none);
+            details.read("form", entry.form);
+            details.read("preferences", entry.preferences);
+            if (!entry.form.empty() && std::ranges::find(forms, entry.form) == forms.end()) {
+                details.throw_error("Unknown neighborhood development form", "form");
+            }
+        }
+        if (entry.weight < 0 || entry.urban_weight < 0) {
+            member.throw_error("City building weights cannot be negative");
+        }
+        catalog.push_back(std::move(entry));
+    }
+    std::ranges::sort(catalog, {}, [](const building& entry) { return entry.special.str(); });
+
+    for (const JsonObject obj : jo.get_array("profiles")) {
+        profile entry;
+        entry.id = obj.get_string("id");
+        const auto read_range = [&](const char* field, std::array<int, 2>& range) {
+            if (!obj.has_member(field)) { return; }
+            const auto bounds = obj.get_array(field);
+            if (bounds.size() != 2 || !bounds.read(0, range[0]) || !bounds.read(1, range[1])
+                || range[0] < 1 || range[1] < range[0] || range[1] > 16) {
+                obj.throw_error("Expected ordered block dimensions in [1,16]", field);
+            }
+        };
+        read_range("block_depth", entry.block_depth);
+        read_range("block_length", entry.block_length);
+        obj.read("excluded_forms", entry.excluded_forms);
+        for (const auto& form : entry.excluded_forms) {
+            if (std::ranges::find(forms, form) == forms.end()) {
+                obj.throw_error("Unknown neighborhood development form", "excluded_forms");
+            }
+        }
+        obj.read("characteristic", entry.characteristic);
+        std::set<oter_land_use> roles;
+        for (const JsonObject choice : obj.get_array("mix")) {
+            mix_entry mix;
+            mix.role = choice.get_enum_value<oter_land_use>("role");
+            mix.weight = choice.get_int("weight");
+            choice.read("preference", mix.preference);
+            mix.preferred_chance = choice.get_int("preferred_chance", 0);
+            if (mix.role == oter_land_use::none || !roles.insert(mix.role).second || mix.weight <= 0
+                || mix.weight > 100 || mix.preferred_chance < 0 || mix.preferred_chance > 100
+                || (mix.preferred_chance > 0) != !mix.preference.empty()) {
+                choice.throw_error("Invalid or duplicate neighborhood function choice");
+            }
+            entry.mix.push_back(std::move(mix));
+        }
+        if (entry.id.empty() || entry.mix.empty() || !profiles.emplace(entry.id, entry).second) {
+            obj.throw_error("Expected a unique nonempty profile with a property mix");
+        }
+    }
+
+    std::set<std::string> recipe_ids;
+    for (const JsonObject obj : jo.get_array("recipes")) {
+        recipe entry;
+        entry.id = obj.get_string("id");
+        entry.minimum_size = obj.get_int("minimum_size", 1);
+        int total_share = 0;
+        for (const JsonObject role : obj.get_array("districts")) {
+            district_role district;
+            if (!role.read("profiles", district.profiles) || district.profiles.empty()
+                || !std::ranges::all_of(district.profiles, [&](const std::string& id) {
+                       return profiles.contains(id);
+                   })) {
+                role.throw_error("Expected known neighborhood profiles", "profiles");
+            }
+            district.share = role.get_int("share");
+            district.minimum_area = role.get_int("minimum_area");
+            district.optional = role.get_bool("optional", false);
+            district.edge = role.get_bool("edge", false);
+            if (district.share < 1 || district.share > 100 || district.minimum_area < 1) {
+                role.throw_error("Invalid neighborhood area budget");
+            }
+            total_share += district.share;
+            entry.districts.push_back(std::move(district));
+        }
+        if (entry.id.empty() || !recipe_ids.insert(entry.id).second || entry.minimum_size < 1
+            || total_share != 100
+            || std::ranges::all_of(entry.districts, &district_role::optional)) {
+            obj.throw_error(
+                "Expected a unique settlement recipe with core districts and 100% area");
+        }
+        recipes.push_back(std::move(entry));
+    }
+    if (catalog.empty() || recipes.empty()) {
+        jo.throw_error("Missing settlement catalog or recipes");
+    }
+}
+
+void settings::finalize() {
+    for (building& entry : catalog) {
+        if (entry.weight == 0 && entry.urban_weight == 0) { continue; }
+        if (!entry.special.is_valid()) {
+            const oter_type_str_id terrain(entry.special.str());
+            if (!terrain.is_valid()) {
+                debugmsg("Unknown settlement building '%s'", entry.special.c_str());
+                continue;
+            }
+            entry.special = overmap_specials::create_building_from(terrain);
+        }
+        const auto& special = *entry.special;
+        if (special.get_subtype() != overmap_special_subtype::fixed || special.has_flag("BLOB")
+            || special.has_flag("SPANS_OVERMAPS") || special.has_flag("GLOBALLY_UNIQUE")
+            || special.has_flag("FLUID_GRID") || !special.get_nested_specials().empty()) {
+            debugmsg("Settlement building '%s' is not safe for repeatable fixed placement",
+                     entry.special.c_str());
+            continue;
+        }
+        std::set<oter_land_use> roles;
+        for (const auto& part : special.required_locations()) {
+            entry.footprint.push_back(part.p);
+            if (part.p.z() != 0) { continue; }
+            entry.surface.push_back(part.p);
+            const auto& terrain = special.get_terrain_at(part.p);
+            if (!terrain.is_valid()) { continue; }
+            const auto use = terrain->get_type_id()->land_use;
+            if (use != oter_land_use::none) { roles.insert(use); }
+        }
+        if (entry.role == oter_land_use::none && roles.size() == 1) { entry.role = *roles.begin(); }
+        if (entry.surface.empty() || entry.role == oter_land_use::none) {
+            debugmsg("Settlement building '%s' needs a surface footprint and an unambiguous role",
+                     entry.special.c_str());
+            entry.surface.clear();
+        }
+    }
+    std::erase_if(catalog, [](const building& entry) { return entry.surface.empty(); });
+    for (const auto& [id, profile] : profiles) {
+        const auto has_choice = [&](oter_land_use role, const std::string& preference) {
+            return std::ranges::any_of(catalog, [&](const building& building) {
+                return building.role == role && !profile.excluded_forms.contains(building.form)
+                    && (preference.empty() || building.preferences.contains(preference));
+            });
+        };
+        if (!profile.characteristic.empty() && std::ranges::none_of(profile.mix, [&](auto& choice) {
+                return has_choice(choice.role, profile.characteristic);
+            })) {
+            debugmsg("Neighborhood '%s' has no characteristic building candidates", id);
+        }
+        for (const auto& choice : profile.mix) {
+            if (!has_choice(choice.role, choice.preference)) {
+                debugmsg(
+                    "Neighborhood '%s' has no compatible candidates for '%s' (preference '%s')", id,
+                    io::enum_to_string(choice.role), choice.preference);
+            }
+        }
+    }
+    for (const auto& entry : catalog) {
+        const auto eligible = std::ranges::any_of(profiles, [&](const auto& pair) {
+            const auto& profile = pair.second;
+            return !profile.excluded_forms.contains(entry.form)
+                && std::ranges::any_of(profile.mix, [&](auto& choice) {
+                       return choice.role == entry.role;
+                   });
+        });
+        if (!eligible) {
+            debugmsg("Settlement building '%s' cannot be selected by any neighborhood profile",
+                     entry.special.c_str());
+        }
+    }
+}
+
+auto grow(const std::vector<allocation_unit>& units, const std::vector<allocation_seed>& seeds)
+    -> std::vector<int> {
+    constexpr int unreachable = std::numeric_limits<int>::max();
+    auto owners = std::vector<int>(units.size(), -1);
+    auto remaining = std::vector<int>();
+    auto distances = std::vector<std::vector<int>>();
+    for (const auto& seed : seeds) {
+        owners[seed.unit] = static_cast<int>(remaining.size());
+        remaining.push_back(seed.budget - units[seed.unit].area);
+        auto& dist = distances.emplace_back(units.size(), unreachable);
+        auto queue = std::vector<int>{seed.unit};
+        dist[seed.unit] = 0;
+        for (size_t i = 0; i < queue.size(); ++i) {
+            for (const int next : units[queue[i]].neighbors) {
+                if (dist[next] != unreachable) { continue; }
+                dist[next] = dist[queue[i]] + 1;
+                queue.push_back(next);
+            }
+        }
+    }
+    bool changed;
+    do {
+        changed = false;
+        for (size_t district = 0; district < seeds.size(); ++district) {
+            const int owner = static_cast<int>(district);
+            int best = -1;
+            for (size_t i = 0; i < units.size(); ++i) {
+                if (owners[i] != -1 || units[i].area > remaining[district]
+                    || (best >= 0 && distances[district][best] <= distances[district][i])) {
+                    continue;
+                }
+                if (std::ranges::any_of(units[i].neighbors, [&](int adj) {
+                        return owners[adj] == owner;
+                    })) {
+                    best = static_cast<int>(i);
+                }
+            }
+            if (best >= 0) {
+                owners[best] = owner;
+                remaining[district] -= units[best].area;
+                changed = true;
+            }
+        }
+    } while (changed);
+    return owners;
+}
+
+void row_span::serialize(JsonOut& out) const { out.write(std::array{y, first_x, last_x}); }
+
+void row_span::deserialize(JsonIn& in) {
+    std::array<int, 3> cells{};
+    in.read(cells, true);
+    y = cells[0];
+    first_x = cells[1];
+    last_x = cells[2];
+}
+
+void neighborhood::serialize(JsonOut& out) const {
+    out.start_object();
+    out.member("profile", profile);
+    out.member("center", center);
+    out.member("spans", spans);
+    out.end_object();
+}
+
+void neighborhood::deserialize(JsonIn& in) {
+    const JsonObject obj(in);
+    profile = obj.get_string("profile");
+    if (!obj.read("center", center) || !obj.read("spans", spans)) {
+        obj.throw_error("Expected neighborhood center and spans");
+    }
+}
+} // namespace citygen

@@ -3,12 +3,31 @@
 Choose [overmap terrain](../../data/json/overmap/overmap_terrain) that identifies the site's
 pieces. Use a [special](../../data/json/overmap/overmap_special/specials.json) to place a
 specific collection of tiles or a [city building](../../data/json/overmap/multitile_city_buildings.json)
-for a city selection pool. Define the rooms and roofs in [local mapgen](add-a-building-layout.md),
+for settlement development. Define the rooms and roofs in [local mapgen](add-a-building-layout.md),
 not in the placement rule.
 
-For city buildings, add the building ID and a weight to the appropriate `city` pools in
+## Add a building to the settlement catalog
+
+For settlement buildings, add the building or terrain ID and a relative weight to `city.catalog` in
 [shared map generation settings](../../data/json/regional_map_settings.json). A `city_building`
-definition alone does not put a building in a city's selection pool.
+definition alone does not make a building eligible. Catalog eligibility is separate from a
+standalone special's occurrence and distance rules. Use a numeric weight for a simple entry,
+or an object with `weight` and the additional metadata you need:
+
+- `role` overrides the function inferred from consistent surface `land_use`. Set it
+  explicitly when the site's surface is unclassified or serves several distinct functions.
+- `form` describes the development pattern and lets profiles exclude incompatible forms.
+- `preferences` identify verified traits that existing profiles look for. They do not
+  override the role, form, or placement checks.
+
+The placement definition still owns the footprint, rotations, access, and infrastructure.
+Check the actual rotated footprint, not just its area or bounding box: a district can
+span a street, but a property cannot occupy that street. Check clearance on all authored
+levels and honor connections marked `existing`. An adjacent road does not prove the
+property's local mapgen has a usable entrance. See
+[map generation tuning](tune-regional-generation.md#settlement-catalog-profiles-and-recipes)
+for weights and [location traces](data-query.md#trace-and-validate-locations) to verify
+registration, inherited settings, and placement metadata.
 
 ## Classify terrain by function
 
@@ -29,8 +48,9 @@ for exceptions, such as a building that combines apartments with shops.
 | `transportation` | Light gray `T`                  | Roads, rail, airports, and parking                                 |
 
 Press **A** (Toggle Land Use) on the text overmap to see the overlay. This view is available
-when **Use tiles to display overmap** is off. The classification does not affect placement or
-gameplay. Use explicit overmap terrain flags for gameplay: `WOODED` for
+when **Use tiles to display overmap** is off. The classification supplies the default catalog
+selection role; it does not make a site eligible or change terrain mechanics. Use explicit overmap
+terrain flags for gameplay: `WOODED` for
 wooded-terrain checks and `SOUND_ABSORPTION_FOREST`, `SOUND_ABSORPTION_OPEN`, or
 `SOUND_ABSORPTION_LIGHT_VEGETATION` for outdoor sound attenuation. Terrain without an
 attenuation flag uses the default sound behavior.

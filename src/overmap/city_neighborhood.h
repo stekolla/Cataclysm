@@ -1,0 +1,113 @@
+#pragma once
+
+#include "coordinates.h"
+#include "type_id.h"
+
+#include <array>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+class JsonObject;
+class JsonIn;
+class JsonOut;
+enum class oter_land_use;
+
+namespace citygen {
+struct building {
+    overmap_special_id special;
+    int weight = 0;
+    int urban_weight = 0;
+    oter_land_use role{};
+    std::string form;
+    std::set<std::string> preferences;
+    std::vector<tripoint_rel_omt> surface;
+    std::vector<tripoint_rel_omt> footprint;
+};
+
+struct mix_entry {
+    oter_land_use role{};
+    int weight = 0;
+    std::string preference;
+    int preferred_chance = 0;
+};
+
+struct profile {
+    std::string id;
+    std::vector<mix_entry> mix;
+    std::set<std::string> excluded_forms;
+    std::string characteristic;
+    std::array<int, 2> block_depth{2, 4};
+    std::array<int, 2> block_length{4, 8};
+};
+
+struct district_role {
+    std::vector<std::string> profiles;
+    int share = 0;
+    int minimum_area = 0;
+    bool optional = false;
+    bool edge = false;
+};
+
+struct recipe {
+    std::string id;
+    int minimum_size = 1;
+    std::vector<district_role> districts;
+};
+
+struct settings {
+    std::vector<building> catalog;
+    std::map<std::string, profile> profiles;
+    std::vector<recipe> recipes;
+
+    void load(const JsonObject& jo);
+    void finalize();
+};
+
+struct row_span {
+    int y = 0;
+    int first_x = 0;
+    int last_x = 0;
+    void serialize(JsonOut& out) const;
+    void deserialize(JsonIn& in);
+};
+
+struct neighborhood {
+    std::string profile;
+    point_om_omt center;
+    std::vector<row_span> spans;
+    // Generation diagnostics are not part of the save.
+    int target_area = 0;
+    std::map<std::string, int> attempts;
+    std::map<std::string, int> placements;
+    void serialize(JsonOut& out) const;
+    void deserialize(JsonIn& in);
+};
+
+struct planned_district {
+    const profile* kind;
+    const district_role* role;
+    int budget;
+    std::set<point_om_omt> pad;
+};
+
+struct settlement_plan {
+    std::map<point_om_omt, int> owners;
+    std::vector<planned_district> districts;
+};
+
+// One nearest frontier claim per district per round. Unclaimed units remain -1.
+struct allocation_unit {
+    int area = 0;
+    std::vector<int> neighbors;
+};
+
+struct allocation_seed {
+    int unit = 0;
+    int budget = 0;
+};
+
+auto grow(const std::vector<allocation_unit>& units, const std::vector<allocation_seed>& seeds)
+    -> std::vector<int>;
+} // namespace citygen

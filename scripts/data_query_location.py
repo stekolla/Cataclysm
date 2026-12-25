@@ -12,7 +12,6 @@ MAPGEN = "mapgen"
 NESTED = "nested_mapgen"
 UPDATE = "update_mapgen"
 PLACEMENTS = (CITY, SPECIAL)
-POOLS = ("houses", "urban_houses", "shops", "urban_shops", "parks")
 DIRECTIONS = ("north", "east", "south", "west")
 LINEAR = {
     "_straight": ("ns", "ew"),
@@ -23,11 +22,11 @@ LINEAR = {
 }
 PLACEMENT_FIELDS = (
     "subtype", "locations", "connections", "occurrences", "city_sizes", "city_distance",
-    "flags", "rotate", "dimensions", "absolute_spawn_loc", "unique_search_radius",
+    "flags", "land_use", "rotate", "dimensions", "absolute_spawn_loc", "unique_search_radius",
     "unique_fallback_terrain", "check_for_locations", "check_for_locations_area", "root",
 )
 REVERSE_PLACEMENT = {"terrain_mapgen", "tile", "nested_special"}
-REGISTRATION = {"city_pool", "isolated_city", "region_special"}
+REGISTRATION = {"city_catalog", "isolated_city", "region_special"}
 ITEM_GROUP = ("item_group",)
 MONSTER_GROUP = ("monstergroup",)
 VEHICLE = ("vehicle_group", "vehicle")
@@ -52,6 +51,12 @@ def strings(value):
 
 def ref(key):
     return {"type": key[0], "id": key[1]}
+
+
+def has_positive_weight(edge):
+    weight = edge.get("weight", 1)
+    return any(type(value) is int and value > 0
+               for value in (weight, edge.get("urban_weight", weight)))
 
 
 def weighted(value, path):
@@ -324,26 +329,29 @@ class LocationIndex:
             return None
         entry = declarations[BASELINE][-1]
         city = obj(entry.data.get("city"))
-        for pool in POOLS:
-            weights = {identity: weight for identity, weight in obj(city.get(pool)).items()
-                       if identity != "//"}
-            total = sum(weight for weight in weights.values() if type(weight) is int and weight > 0)
-            for identity, weight in weights.items():
-                target = self._special_key(identity)
-                if target not in self.nodes and (TERRAIN, identity) in self.nodes:
-                    target = (TERRAIN, identity)
-                self.city_candidates.add(target)
-                field = f"city.{pool}.{identity}"
-                self.edge(BASELINE, target, "city_pool", field, entry.source,
-                          region=BASELINE[1], weight=weight, pool_total=total)
-                if target not in self.nodes:
-                    self.finding(target, "error", "missing_city_building",
-                                 f"Pool {pool} references missing building {identity!r}",
-                                 entry.source, field=field)
-                if type(weight) is not int or weight < 0:
-                    self.finding(target, "error", "invalid_city_weight",
-                                 f"Invalid weight in {pool} for {identity!r}",
-                                 entry.source, field=field)
+        for identity, definition in obj(city.get("catalog")).items():
+            if identity == "//":
+                continue
+            metadata = obj(definition)
+            weight = definition if type(definition) is int else metadata.get("weight")
+            urban_weight = metadata.get("urban_weight", weight)
+            target = self._special_key(identity)
+            if target not in self.nodes and (TERRAIN, identity) in self.nodes:
+                target = (TERRAIN, identity)
+            self.city_candidates.add(target)
+            field = f"city.catalog.{identity}"
+            self.edge(BASELINE, target, "city_catalog", field, entry.source,
+                      region=BASELINE[1], weight=weight, urban_weight=urban_weight,
+                      **{name: metadata[name] for name in ("role", "form", "preferences")
+                         if name in metadata})
+            if target not in self.nodes:
+                self.finding(target, "error", "missing_city_building",
+                             f"Catalog references missing building {identity!r}",
+                             entry.source, field=field)
+            if any(type(value) is not int or value < 0 for value in (weight, urban_weight)):
+                self.finding(target, "error", "invalid_city_weight",
+                             f"Invalid catalog weight for {identity!r}",
+                             entry.source, field=field)
         for member in ("required_specials", "optional_specials"):
             for index, rule in enumerate(array(obj(entry.data.get("isolated_city")).get(member))):
                 identity = obj(rule).get("special")
@@ -636,14 +644,14 @@ class LocationIndex:
                 pending.append(owner)
                 if "region" in edge:
                     pending.append((REGION, edge["region"]))
-                weight = edge.get("weight", 1)
                 chance = edge.get("constraints", {}).get("chance", 1)
-                if (key in self.nodes and type(weight) is int and weight > 0
+                if (key in self.nodes and has_positive_weight(edge)
                     and type(chance) in (int, float) and chance > 0):
                     routes.append({"kind": kind, "id": key[1], "field": edge["field"],
                                    "source": edge["source"],
                                    **{name: edge[name] for name in (
-                                       "region", "weight", "pool_total", "constraints"
+                                       "region", "weight", "urban_weight", "role", "form",
+                                       "preferences", "constraints"
                                    ) if name in edge}})
         seen = set()
         while pending:
@@ -660,12 +668,12 @@ class LocationIndex:
                                if edge["kind"] == "terrain_mapgen")
         findings = [finding for key in sorted(seen) for finding in self.findings[key]]
         if root[0] == CITY and root in self.nodes and not any(
-            edge["kind"] == "city_pool" and type(edge["weight"]) is int and edge["weight"] > 0
+            edge["kind"] == "city_catalog" and has_positive_weight(edge)
             for _, edge in self.incoming[root]
         ):
             source = self.nodes[root][0]["source"]
-            findings.append({"severity": "warning", "code": "city_building_without_pool",
-                             "message": "City building has no positive regional pool weight",
+            findings.append({"severity": "warning", "code": "city_building_without_catalog_weight",
+                             "message": "City building has no positive catalog weight",
                              "node": ref(root), "source": source})
         status = ("registered" if any("region" in route for route in routes)
                   else "possible" if routes else "unregistered")

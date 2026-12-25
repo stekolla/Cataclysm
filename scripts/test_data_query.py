@@ -227,14 +227,16 @@ class DataQueryTests(unittest.TestCase):
 
     def test_location_traces_registered_floors_and_layout_dependencies(self):
         self.write("location.json", [
-            {"type": "overmap_terrain", "abstract": "base", "flags": ["NO_ROTATE"]},
+            {"type": "overmap_terrain", "abstract": "base", "flags": ["NO_ROTATE"],
+             "land_use": "industrial"},
             {"type": "overmap_terrain", "id": ["workshop", "workshop_roof"], "copy-from": "base"},
             {"type": "city_building", "id": "workshop", "overmaps": [
                 {"overmap": "workshop", "point": [0, 0, 0]},
                 {"overmap": "workshop_roof", "point": [0, 0, 1]},
             ]},
             {"type": "region_settings", "id": "default",
-             "city": {"shops": {"workshop": 3, "null": 1}}},
+             "city": {"catalog": {"workshop": {"weight": 0, "urban_weight": 4,
+                                               "preferences": ["service_sites"]}, "null": 1}}},
             {"type": "mapgen", "method": "json", "om_terrain": "workshop",
              "object": {"palettes": ["outer"], "place_nested": [
                  {"chunks": [["room", 2], ["null", 1]]},
@@ -255,7 +257,11 @@ class DataQueryTests(unittest.TestCase):
         row, = json.loads(result.stdout)
         self.assertEqual(row["registration"]["status"], "registered")
         route, = row["registration"]["paths"]
-        self.assertEqual((route["region"], route["weight"], route["pool_total"]), ("default", 3, 4))
+        self.assertEqual((route["region"], route["weight"], route["urban_weight"]), ("default", 0, 4))
+        self.assertEqual(route["preferences"], ["service_sites"])
+        terrain = next(node for node in row["definitions"] if node["type"] == "overmap_terrain"
+                       and node["id"] == "workshop")
+        self.assertEqual(terrain["declarations"][-1]["land_use"], "industrial")
         self.assertEqual(route["source"]["index"], 3)
         self.assertTrue(route["source"]["file"].endswith("/location.json"))
         edges = row["relationships"]
@@ -319,7 +325,8 @@ class DataQueryTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in rows], ["orphan_layout", "unused_structure"])
         self.assertTrue(all(row["registration"]["status"] == "unregistered" for row in rows))
         self.assertIn("mapgen_without_terrain", [item["code"] for item in rows[0]["findings"]])
-        self.assertIn("city_building_without_pool", [item["code"] for item in rows[1]["findings"]])
+        self.assertIn("city_building_without_catalog_weight",
+                      [item["code"] for item in rows[1]["findings"]])
         self.assertIn("no_static_placement_path", [
             item["code"] for item in rows[1]["findings"] if item["severity"] == "info"
         ])

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "city_neighborhood.h"
 #include "coordinates.h"
 #include "cube_direction.h"
 #include "enum_conversions.h"
@@ -12,6 +13,7 @@
 #include "overmap_types.h"
 #include "pimpl.h"
 #include "point.h"
+#include "road_network.h"
 #include "string_id.h"
 #include "type_id.h"
 
@@ -425,6 +427,15 @@ public:
     std::vector<radio_tower> radios;
     std::map<int, om_vehicle> vehicles;
     std::vector<city> cities;
+    auto neighborhoods() const -> const std::vector<citygen::neighborhood>& {
+        return neighborhoods_;
+    }
+    auto neighborhood_at(const point_om_omt& p) const -> const citygen::neighborhood*;
+    auto road_class_at(tripoint_om_omt a, tripoint_om_omt b) const
+        -> std::optional<road_network::road_class>;
+    auto is_island_town(point_om_omt center) const -> bool {
+        return island_towns_.contains(center);
+    }
     std::map<overmap_connection_id, std::vector<tripoint_om_omt>> connections_out;
     std::optional<overmap_connection_cache> connection_cache;
     /// Adds the npc to the contained list of npcs ( @ref npcs ).
@@ -461,6 +472,11 @@ private:
     // TODO: Should have individual instances grouped by placement (ie. 2 adjacent houses aren't one
     // house)
     std::unordered_map<tripoint_om_omt, overmap_special_id> overmap_special_placements;
+    std::vector<citygen::neighborhood> neighborhoods_;
+    std::map<point_om_omt, oter_id> generated_neighborhood_tiles_;
+    bool classified_roads_ = false;
+    std::map<road_network::edge, road_network::road_class> road_classes_;
+    std::set<point_om_omt> island_towns_;
 
 
     // Records the joins that were chosen during placement of a mutable
@@ -504,7 +520,7 @@ public:
     void serialize_view(std::ostream& fout) const;
 
 private:
-    enum class generation_stage { complete, before_roads, after_roads };
+    enum class generation_stage { complete, settlement_sites, before_optional_sites };
     void generate(
         overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
         generation_stage stage = generation_stage::complete);
@@ -512,6 +528,9 @@ private:
         overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
         unsigned int dimension_seed, bool required);
     std::set<tripoint_om_omt> required_unique_tiles;
+    std::vector<std::pair<tripoint_om_omt, cube_direction>> pending_required_road_access;
+    bool defer_required_road_access = false;
+    void connect_required_road_access(unsigned int seed);
     auto generate_over(int z) -> bool;
 
     auto get_nearest_city(const tripoint_om_omt& p) const -> const city&;
@@ -532,26 +551,41 @@ private:
     void place_forest_trails();
     void place_forest_trailheads(int city_size);
 
-    void place_roads();
+    void place_roads(unsigned int seed);
+    void verify_settlement_roads() const;
+    void classify_road_path(
+        const pf::directed_path<point_om_omt>& path, road_network::road_class kind);
 
     // City Building
-    auto pick_random_building_to_place(int town_dist, int town_size) const -> overmap_special_id;
-
-    void place_cities(const overmap_generation::inputs& inputs);
-    auto place_isolated_cities(const overmap_generation::inputs& inputs) -> void;
-    void place_building(const tripoint_om_omt& p, om_direction::type dir, const city& town);
+    void select_cities(const overmap_generation::inputs& inputs, unsigned int seed);
+    void place_cities(unsigned int seed);
+    void place_isolated_cities(const overmap_generation::inputs& inputs, unsigned int seed);
+    auto develop_city(
+        const city& town, const overmap_connection& road, const std::set<point_om_omt>& streets,
+        unsigned int seed, const citygen::settlement_plan* plan = nullptr)
+        -> std::vector<citygen::neighborhood>;
+    auto plan_city(const city& town, const std::set<point_om_omt>& streets, unsigned int seed) const
+        -> citygen::settlement_plan;
+    void build_city_blocks(
+        const city& town, const citygen::settlement_plan& plan, std::set<point_om_omt>& streets);
+    void prune_neighborhoods();
+    auto commit_city_access(const std::function<bool()>& build) -> bool;
 
     void build_city_street(
         const overmap_connection& connection, const point_om_omt& p, int cs, om_direction::type dir,
-        const city& town, std::vector<tripoint_om_omt>& sewers, int block_width = 2);
+        std::set<point_om_omt>& streets, std::vector<tripoint_om_omt>& sewers, int block_width = 2,
+        const std::function<bool(point_om_omt)>& allowed = {});
 
     // Connection laying
     auto lay_out_connection(
         const overmap_connection& connection, const point_om_omt& source, const point_om_omt& dest,
-        int z, bool must_be_unexplored) const -> pf::directed_path<point_om_omt>;
+        int z, bool must_be_unexplored,
+        const std::function<bool(const tripoint_om_omt&)>& route_allowed = {},
+        bool arterial = false) const -> pf::directed_path<point_om_omt>;
     auto lay_out_street(
         const overmap_connection& connection, const point_om_omt& source, om_direction::type dir,
-        size_t len) const -> pf::directed_path<point_om_omt>;
+        size_t len, const std::function<bool(point_om_omt)>& allowed = {}) const
+        -> pf::directed_path<point_om_omt>;
 
 public:
     auto build_connection(
@@ -584,7 +618,8 @@ public:
     auto place_special(
         const overmap_special& special, const tripoint_om_omt& p, om_direction::type dir,
         const city& cit, bool must_be_unexplored, bool force,
-        const planned_special_geometry* plan = nullptr) -> std::vector<tripoint_om_omt>;
+        const planned_special_geometry* plan = nullptr, bool surface_connections_prepared = false)
+        -> std::vector<tripoint_om_omt>;
     void spawn_ores(const tripoint_abs_omt& p);
 
 private:
