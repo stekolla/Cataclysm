@@ -44,7 +44,7 @@ def fixture_repo(root, assets=()):
     data.mkdir(parents=True)
     (data / "assets.json").write_text(json.dumps([
         {"type": "terrain", "id": "t_floor", "name": "floor", "move_cost": 2},
-        {"type": "furniture", "id": "f_desk", "name": "desk", "move_cost_mod": -1},
+        {"type": "furniture", "id": "f_desk", "name": "desk", "move_cost_mod": -1, "flags": ["FLAT_SURF"]},
         {"type": "furniture", "id": "f_chair", "name": "chair", "move_cost_mod": 0},
         *assets,
     ]))
@@ -292,6 +292,111 @@ def test_native_furnishing_is_compiled_once_without_a_static_copy(tmp_path):
     assert compiled["place_toilets"] == [{"x": 1, "y": 1, "amount": 12}]
     assert compiled["place_vendingmachines"] == [{"x": 2, "y": 1, "item_group": "test_vending", "reinforced": True}]
     assert [compiled["furniture"].get(c) for c in compiled["rows"][1][1:4]] == [None, None, "f_toilet"]
+
+
+@pytest.fixture
+def population(construction):
+    repo, plan = construction
+    (repo.root / "data/json/population.json").write_text(json.dumps([
+        {"type": "item_group", "id": "test_stock"},
+        {"type": "GENERIC", "id": "test_note"},
+        {"type": "MONSTER", "id": "mon_test"},
+        {"type": "monstergroup", "name": "GROUP_TEST", "default": "mon_test"},
+        {"type": "furniture", "id": "f_rack", "name": "rack", "flags": ["PLACE_ITEM"], "move_cost_mod": -1},
+    ]))
+    repo.refresh()
+    plan["spaces"][2]["approach"] = [14, 12]
+    plan["arrangements"] = [
+        {"name": "paired desks", "space": "isolated", "anchors": [[12, 14], [14, 14]], "rotation": 90,
+         "parts": [{"asset": "f_desk", "rect": [0, -1, 1, -1]}, {"asset": "f_chair", "at": [0, 0]}]},
+    ]
+    plan["population"] = {
+        "stock": [{"furnishing": "paired desks", "asset": "f_desk", "item_group": "test_stock",
+                   "chance": 70, "repeat": 2, "each": False}],
+        "items": [{"item": "test_note", "at": [13, 14]}],
+        "encounters": [{"space": "inside", "rect": [6, 8, 7, 9], "chance": 60, "group": "GROUP_TEST"},
+                       {"space": "isolated", "at": [12, 12], "monster": "mon_test"}],
+    }
+    return repo, plan
+
+
+def test_population_compiles_editable_operations_without_changing_construction(population):
+    repo, plan = population
+    draft = Construction(repo, Plan.model_validate(plan))
+    (_, native), = draft.compile("test_populated_site").values()
+    obj = json.loads(native)[-1]["object"]
+    baseline = Construction(repo, Plan.model_validate({**plan, "population": {}})).preview()
+    preview = draft.preview()
+    assert preview["terrain"] == baseline["terrain"]
+    assert preview["furniture"] == baseline["furniture"]
+    assert obj["place_items"] == [
+        {"item": "test_stock", "x": x, "y": [14, 15], "chance": 70, "repeat": 2} for x in (13, 15)
+    ]
+    assert obj["place_item"] == [{"item": "test_note", "x": 13, "y": 14, "chance": 100}]
+    assert obj["place_monster"] == [
+        {"group": "GROUP_TEST", "x": [6, 7], "y": [8, 9], "chance": 60,
+         "one_or_none": True, "use_pack_size": False},
+        {"monster": "mon_test", "x": 12, "y": 12, "chance": 100, "one_or_none": True},
+    ]
+    assert "place_monsters" not in obj
+
+    preview["plan"]["arrangements"][0]["anchors"][0] = [12, 12]
+    preview["plan"]["population"]["stock"][0]["each"] = True
+    with pytest.raises(SpatialError, match="obstructed"):
+        Construction(repo, Plan.model_validate(preview["plan"]))
+    preview["plan"]["population"]["encounters"].pop()
+    revised = Construction(repo, Plan.model_validate(preview["plan"]))
+    (_, native), = revised.compile("test_revised_population").values()
+    obj = json.loads(native)[-1]["object"]
+    assert {(p["x"], p["y"]) for p in obj["place_items"]} == {(13, 12), (13, 13), (15, 14), (15, 15)}
+    assert obj["place_item"] == [{"item": "test_note", "x": 13, "y": 14, "chance": 100}]
+
+
+def test_per_instance_stock_target_cannot_cover_a_gap_or_different_asset(population):
+    repo, plan = population
+    plan["arrangements"][0]["parts"].append({"asset": "f_desk", "at": [1, 0]})
+    stock = plan["population"]["stock"][0]
+    with pytest.raises(SpatialError, match="nonrectangular"):
+        Construction(repo, Plan.model_validate(plan))
+    stock["target"] = [0, -1, 1, 0]
+    with pytest.raises(SpatialError, match="includes cells without"):
+        Construction(repo, Plan.model_validate(plan))
+    stock["target"] = [1, -1, 1, 0]
+    draft = Construction(repo, Plan.model_validate(plan))
+    (_, native), = draft.compile("test_stock_subset").values()
+    assert json.loads(native)[-1]["object"]["place_items"] == [
+        {"item": "test_stock", "x": [x, x + 1], "y": 15, "chance": 70, "repeat": 2} for x in (12, 14)
+    ]
+
+
+@pytest.mark.parametrize(("field", "change", "error"), [
+    ("stock", {"item_group": "missing"}, "Unknown stocking item group"),
+    ("stock", {"asset": "f_chair"}, "not a stock surface"),
+    ("stock", {"asset": "f_rack"}, "selects no furniture"),
+    ("stock", {}, "Duplicate stock claim"),
+    ("encounters", {"rect": [12, 14, 13, 14], "space": "isolated"}, "obstructed"),
+    ("encounters", {"rect": [7, 8, 8, 8]}, "outside space 'inside'"),
+    ("encounters", {"rect": [4, 5, 5, 6]}, "reserved"),
+    ("encounters", {"rect": [6, 8, 6, 8]}, "overlap"),
+    ("encounters", {"group": "GROUP_MISSING"}, "Unknown monster group"),
+])
+def test_population_rejects_invalid_selections_and_candidates(population, field, change, error):
+    repo, plan = population
+    original = plan["population"][field]
+    if not change or error == "overlap":
+        original.append({**original[0], **change})
+    else:
+        original[0].update(change)
+    with pytest.raises(SpatialError, match=error):
+        Construction(repo, Plan.model_validate(plan))
+
+
+def test_encounter_avoids_clear_vehicle_access(population):
+    repo, plan = population
+    plan["access"] = [{"id": "delivery", "space": "front", "span": [3, 5], "mode": "shared"}]
+    plan["population"]["encounters"] = [{"space": "front", "at": [4, 2], "monster": "mon_test"}]
+    with pytest.raises(SpatialError, match="reserved"):
+        Construction(repo, Plan.model_validate(plan))
 
 
 def furnishing(name, anchor):

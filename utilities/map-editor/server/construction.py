@@ -8,6 +8,7 @@ from pydantic import Field, StrictInt, model_validator
 from .design import Architecture, Floor, Model, Name, Position, Sketch, SpatialError, Surface, Tile, points
 from .furnishing import FurnishingArrangement, Toilet, furnish
 from .generation_content import DIRECTIONS, compile_new_draft, native_tiles, validate_content
+from .population import ConstructionPopulation, resolve_population
 from .repository import mapgen_reuse
 
 SIZE = 24
@@ -110,6 +111,7 @@ class Plan(Model):
     routes: list[Route | NamedRoute] = Field(default_factory=list, max_length=128)
     reserves: list[Position] = Field(default_factory=list, max_length=SIZE**2)
     arrangements: list[FurnishingArrangement] = Field(default_factory=list, max_length=SIZE**2)
+    population: ConstructionPopulation = Field(default_factory=ConstructionPopulation)
 
 
 def require_cell(point):
@@ -202,6 +204,7 @@ class Construction:
             self.sketch.reserved.add(p)
         self.furnishings = furnish(self.sketch, plan.arrangements, self.walkable)
         self.check_circulation()
+        self.population_objects = list(resolve_population(self, SIZE))
 
     def check_circulation(self):
         self.approach_cells = {}
@@ -218,6 +221,7 @@ class Construction:
             self.check_opening(opening)
         access_ids = set()
         edge_spans = defaultdict(set)
+        self.access_points = set()
         for access in self.plan.access:
             if access.id in access_ids:
                 raise SpatialError("access", f"Duplicate access ID: {access.id}.")
@@ -243,6 +247,7 @@ class Construction:
                     raise SpatialError("access", f"Route {route.name} from {route.origin} cannot reach "
                                        f"{', '.join(missing)} on clear floor.")
                 self.named_reach[route.name] = reached
+                self.access_points.add((*route.origin, 0))
                 continue
             a, b = route.connects
             domain = {a, b, *route.through}
@@ -324,6 +329,7 @@ class Construction:
         across = 1 if dx else 0
         edge = SIZE - 1 if dx + dy > 0 else 0
         starts = [(edge, i, 0) if dx else (i, edge, 0) for i in range(lo, hi + 1)]
+        self.access_points.update(starts)
         if access.opening is None:
             if access.mode == "pedestrian":
                 if all(p in frontage for p in starts):
@@ -341,6 +347,7 @@ class Construction:
                     if p not in frontage or not self.clear(p, access.mode):
                         raise SpatialError("access", f"Vehicular access {access.id} lacks a clear aligned strip "
                                            f"at {p[:2]} within {access.space}.")
+                    self.access_points.add(p)
             return
 
         faces = self.faces.get(access.opening, {})
@@ -365,15 +372,16 @@ class Construction:
         near_face = faces.get(None if at_edge else access.space, ())
         for x, y, z in starts:
             target = x - dx * depth, y - dy * depth, z
+            lane = {(x - dx * i, y - dy * i, z) for i in range(depth)}
             if (
                 target not in thresholds
                 or (target[0] + dx, target[1] + dy, z) not in near_face
                 or not self.clear(target, access.mode)
                 or not self.walkable((target[0] - dx, target[1] - dy, z), access.mode)
-                or any(p not in frontage or not self.clear(p, access.mode)
-                       for p in ((x - dx * i, y - dy * i, z) for i in range(depth)))
+                or any(p not in frontage or not self.clear(p, access.mode) for p in lane)
             ):
                 raise SpatialError("access", f"Vehicular access {access.id} has no clear aligned lane from {(x, y)}.")
+            self.access_points.update(lane)
 
     def preview(self):
         return {
@@ -388,7 +396,8 @@ class Construction:
             {"side": access.edge, "range": access.span, "mode": access.mode} for access in self.plan.access
         ]
         return compile_new_draft(self.sketch.repo, content_id, self.plan.title, self.architecture, self.sketch,
-                                 access_openings=access_openings, native_furniture=self.furnishings.native_objects())
+                                 objects=self.population_objects, access_openings=access_openings,
+                                 native_furniture=self.furnishings.native_objects())
 
     def validate_native(self, content_id, outputs):
         repo = self.sketch.repo
@@ -432,5 +441,7 @@ class Construction:
             if capture is None:
                 capture = result
 
-        _, evidence = validate_content(repo, content_id, outputs, lambda: False, verify, find_naturally=False)
+        _, evidence = validate_content(
+            repo, content_id, outputs, lambda: False, verify, find_naturally=False, suppress_map_extras=True,
+        )
         return evidence, capture

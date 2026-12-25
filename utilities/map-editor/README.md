@@ -403,7 +403,8 @@ edit `plan` and pass the draft back to `--plan`; the preview is recomputed. The 
 export native mapgen, but never saves or registers a location in game data. Output files must
 not already exist. With a current native inspector, `--validate-native` checks registration
 and forced generation in temporary game data and compares the resulting terrain against
-the plan at representative seeds and rotations. Open `--generated-map` output in the
+the plan at representative seeds and rotations. It suppresses ambient map extras on the draft
+terrain in those samples only (a random crater is not part of the authored plan). Open `--generated-map` output in the
 [generated map viewer](#inspect-a-generated-map) to review the resulting architecture.
 
 ### Furnish an approved architectural draft
@@ -454,6 +455,60 @@ The compiler emits one native operation per fixture tile instead of also paintin
 furniture there. For unreinforced vending, the preview shows `f_vending_c`; the engine can
 generate a damaged `f_vending_o` instead. Native validation checks the generated terrain,
 furniture, clear ground, and toilet water. It does not simulate character interactions.
+
+### Populate a furnished draft
+
+Edit `plan.population` without changing the architecture or furnishings. For example, after
+adding the workbench to the workshop, use:
+
+```json
+{
+  "population": {
+    "stock": [
+      {
+        "furnishing": "workbench and stool",
+        "asset": "f_workbench",
+        "item_group": "tools_general",
+        "each": false,
+        "chance": 60,
+        "repeat": 2
+      }
+    ],
+    "items": [{ "item": "hammer", "at": [7, 7] }],
+    "encounters": [{ "space": "workshop", "monster": "mon_zombie", "rect": [3, 7, 4, 8], "chance": 45 }]
+  }
+}
+```
+
+- **Stock:** `each: true` (default) rolls on each matching furniture cell. `each: false`
+  rolls once per arrangement instance per `repeat`, drawing a square from that instance's
+  matching furniture. If the matching cells are not rectangular, provide an inclusive
+  `target: [left, top, right, bottom]` relative to the anchor. It rotates and repeats with
+  the arrangement, and every selected cell must belong to the requested asset. Stock
+  requires an item surface (`PLACE_ITEM` or `FLAT_SURF`) and cannot claim a cell twice.
+  Native fixtures such as vending machines keep their own stocking operations.
+- **Exact items:** `at` is an absolute square, not an arrangement-relative offset. Use it for
+  a deliberate object on suitable terrain or furniture. It does not claim that square for
+  stocking. An item that should move with a furnishing can instead use a stocking rule.
+- **Encounters:** Supply one `monster` or `group`, a named `space`, and either an absolute
+  `at` or an **inclusive** `rect`. Every candidate must be clear and passable inside the
+  space. Doorways, declared reserves, space approaches, named route origins, and reserved
+  exterior access are excluded. Add a reserve to keep a particular working position free of
+  spawn candidates. Encounter regions cannot overlap.
+
+Stock compiles to `place_items`: each repetition reruns the native chance with the game's item
+spawn rate. The chosen group and category settings can yield zero or multiple items, and native
+item placement can overflow from a full tile. Exact
+`place_item` does not scale a 100% chance by the global item spawn rate. Localized `place_monster`
+uses a percent chance before spawn-density scaling (100% requests a guaranteed attempt).
+It suppresses density-driven packs; a specific monster requests at most one spawn, but groups
+can return multiple results through nested groups and can also return none. In contrast,
+the existing broad `place_monsters` uses one-in-N chance and regional or explicit density.
+These are initial spawn requests, not limits on where creatures may move in play.
+
+Rerun `architecture` to resolve these operations against the current draft. The preview
+retains the editable rules; it does not simulate random contents. Use a generated capture
+to inspect actual items and deferred creature spawns.
 
 ## Preview limits and tests
 

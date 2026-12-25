@@ -1,11 +1,12 @@
 """Explicit furniture arrangements projected and checked against a Sketch."""
 
+from collections import defaultdict
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
 from pydantic import Field, StrictInt, model_validator
 
-from .design import Description, Model, Name, Placed, Position, SpatialError, XYZ, nearby, rotate
+from .design import Description, Model, Name, Placed, Position, SpatialError, XY, XYZ, nearby, rotate
 
 
 class Toilet(Model):
@@ -85,6 +86,7 @@ class WorkingApproach:
 class FurnishingLayout:
     native: dict[XYZ, Native]
     approaches: list[WorkingApproach]
+    instances: dict[str, dict[XY, dict[str, set[XYZ]]]]
 
     def native_objects(self):
         for p, spec in self.native.items():
@@ -94,16 +96,16 @@ class FurnishingLayout:
 
 def furnish(sketch, arrangements, walkable):
     """Validate whole runs and repeats before applying any furniture to the sketch."""
-    names = set()
+    instances = {}
     occupied = set(sketch.occupied)
     reserved = sketch.reserved | sketch.protected
     placed = []
     native = {}
     approaches = []
     for spec in arrangements:
-        if spec.name in names:
+        if spec.name in instances:
             raise SpatialError("arrangement", f"Duplicate furnishing arrangement {spec.name}.")
-        names.add(spec.name)
+        instances[spec.name] = {}
         region = sketch.regions.get(spec.space)
         if region is None:
             raise SpatialError("region", f"Unknown space {spec.space} for arrangement {spec.name}.")
@@ -121,7 +123,8 @@ def furnish(sketch, arrangements, walkable):
         for anchor in spec.anchors:
             if (*anchor, 0) not in sketch.cells:
                 raise SpatialError("arrangement", f"Anchor {anchor} for {spec.name} is outside the floor.")
-            instance = set()
+            instance = defaultdict(set)
+            instances[spec.name][anchor] = instance
             for part, offsets in parts:
                 effect = []
                 for offset in offsets:
@@ -138,18 +141,19 @@ def furnish(sketch, arrangements, walkable):
                         value = sketch.cells[p].model_copy(update={"furniture": part.asset})
                         effect.append((p, value))
                         occupied.add(p)
-                        instance.add(p)
+                        instance[part.asset].add(p)
                         if part.native is not None:
                             native[p] = part.native
                         continue
                     raise SpatialError("arrangement", f"{spec.name}: {p[:2]} {reason}.", position=p)
                 placed.append(Placed(name=spec.name, asset=part.asset, kind="furniture", at=effect[0][0],
                                      rotation=turns, effect=effect))
+            instance_cells = set().union(*instance.values())
             for approach in spec.approaches:
                 p = project(anchor, approach.at, turns)
-                if not any(n in instance for n in nearby(p)):
+                if not any(n in instance_cells for n in nearby(p)):
                     raise SpatialError("access", f"{spec.name}: working approach {p[:2]} is not adjacent "
                                        f"to its arrangement at {anchor}.")
                 approaches.append(WorkingApproach(spec.name, p, approach))
     sketch.apply_placements(placed)
-    return FurnishingLayout(native, approaches)
+    return FurnishingLayout(native, approaches, instances)

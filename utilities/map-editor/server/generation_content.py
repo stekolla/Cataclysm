@@ -398,7 +398,7 @@ def validate_draft(repo, draft, outputs, cancelled, remaining=None, *, progress=
 
 
 def validate_content(repo, ident, outputs, cancelled, verify, *, road=None, find_naturally=True,
-                     remaining=None, progress=None):
+                     suppress_map_extras=False, remaining=None, progress=None):
     def report(action, *, done=None):
         if progress:
             progress(action, done=done)
@@ -428,6 +428,13 @@ def validate_content(repo, ident, outputs, cancelled, verify, *, road=None, find
             staged = isolated / path.relative_to(root)
             if (staged.read_bytes() if staged.exists() else None) != old:
                 raise ConflictError("A source changed while preparing the draft. Retry validation.")
+            if suppress_map_extras and old is None:
+                # Check the authored layout without ambient extras (e.g. a crater), only in this snapshot.
+                definitions = json.loads(new)
+                for definition in definitions:
+                    if definition["type"] == "overmap_terrain":
+                        definition["extras"] = ""
+                new = json.dumps(definitions, ensure_ascii=False).encode("utf-8")
             staged.write_bytes(new)
         if cancelled():
             raise InterruptedError("Generation cancelled.")
@@ -442,6 +449,8 @@ def validate_content(repo, ident, outputs, cancelled, verify, *, road=None, find
         if errors:
             raise SpatialError("static_content", "Static validation: " + "; ".join(errors[:6]))
         evidence.append("Static registration and references passed.")
+        if suppress_map_extras:
+            evidence.append("Ambient map extras suppressed only in the temporary generation samples.")
         inspector = ["./game-inspect", "--no-build", "--draft-root", str(isolated.relative_to(root))]
         rotate_special = repo.definitions["overmap_special"].get(ident, {}).get("rotate", True)
         samples = [(0, 11), (0, 29)]

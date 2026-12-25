@@ -145,7 +145,11 @@ class Repository:
                     if kind in ITEM_TYPES:
                         assets["item"].update(ids(entry.get("id")))
                     elif kind in PLACEMENT_INDEX_TYPES:
-                        assets[kind].update(ids(entry.get("id")))
+                        if kind == "monstergroup":
+                            assets[kind].update(ids(entry.get("id", entry.get("name"))))
+                            assets[kind].update(ids(entry.get("alias")))
+                        else:
+                            assets[kind].update(ids(entry.get("id")))
                         if kind == "vehicle" and isinstance(entry.get("id"), str):
                             parts = entry.get("parts")
                             if isinstance(parts, list) and all(

@@ -1,0 +1,172 @@
+"""Resolve construction population against the finished sketch, then emit native mapgen operations."""
+
+from typing import Annotated
+
+from pydantic import Field, StrictBool, StrictInt, model_validator
+
+from .design import Entity, Model, Name, Position, SpatialError
+from .furnishing import project
+from .generation_content import entity_properties
+
+Chance = Annotated[StrictInt, Field(ge=1, le=100)]
+Rect = tuple[StrictInt, StrictInt, StrictInt, StrictInt]
+
+
+class Stock(Model):
+    furnishing: Name
+    asset: Name
+    item_group: Name
+    chance: Chance = 100
+    repeat: StrictInt = Field(default=1, ge=1, le=2_147_483_647)
+    each: StrictBool = True
+    target: Rect | None = None
+
+    @model_validator(mode="after")
+    def validate_target(self):
+        if self.target is not None and self.each:
+            raise ValueError("An explicit stock target is only for per-instance stocking (each: false).")
+        return self
+
+
+class ExactItem(Model):
+    item: Name
+    at: Position
+    chance: Chance = 100
+
+
+class Encounter(Model):
+    space: Name
+    monster: Name | None = None
+    group: Name | None = None
+    at: Position | None = None
+    rect: Rect | None = None
+    chance: Chance = 100
+
+    @model_validator(mode="after")
+    def validate_choice(self):
+        if (self.monster is None) == (self.group is None):
+            raise ValueError("Supply exactly one monster or group for an encounter.")
+        if (self.at is None) == (self.rect is None):
+            raise ValueError("Supply exactly one at or rect for an encounter.")
+        return self
+
+
+class ConstructionPopulation(Model):
+    stock: list[Stock] = Field(default_factory=list, max_length=576)
+    items: list[ExactItem] = Field(default_factory=list, max_length=576)
+    encounters: list[Encounter] = Field(default_factory=list, max_length=576)
+
+
+def rectangle(bounds, size):
+    x, y, right, bottom = bounds
+    if not (0 <= right - x < size and 0 <= bottom - y < size):
+        raise SpatialError("population", "Population rectangles need ordered inclusive bounds within one map tile.")
+    return {(u, v, 0) for v in range(y, bottom + 1) for u in range(x, right + 1)}
+
+
+def native_region(cells):
+    xs, ys, _ = zip(*cells)
+    left, top = min(xs), min(ys)
+    right, bottom = max(xs), max(ys)
+    if len(cells) != (right - left + 1) * (bottom - top + 1):
+        raise SpatialError("population", "A nonrectangular stock selection needs an explicit rectangular target.")
+    return (left, top, 0), {
+        "x": left if left == right else [left, right],
+        "y": top if top == bottom else [top, bottom],
+    }
+
+
+def item_flags(sketch, p):
+    tile = sketch.cells[p]
+    catalog = sketch.repo.tile_catalog
+    return set(catalog[tile.terrain].get("flags", ())) | set(
+        catalog.get(tile.furniture, {}).get("flags", ()),
+    )
+
+
+def exact_item_tile(sketch, p):
+    if p not in sketch.cells:
+        return False
+    flags = item_flags(sketch, p)
+    return not {"NOITEM", "DESTROY_ITEM"} & flags and (
+        sketch.passable(p, allow_open=False) or bool({"PLACE_ITEM", "FLAT_SURF"} & flags)
+    )
+
+
+def resolve_population(site, size):
+    population = site.plan.population
+    sketch = site.sketch
+    assets = sketch.repo.assets
+    arrangements = {spec.name: spec for spec in site.plan.arrangements}
+    claimed_stock = set()
+    for stock in population.stock:
+        if stock.item_group not in assets["item_group"]:
+            raise SpatialError("asset", f"Unknown stocking item group: {stock.item_group}.")
+        if stock.furnishing not in site.furnishings.instances:
+            raise SpatialError("population", f"Unknown furnishing arrangement: {stock.furnishing}.")
+        spec = arrangements[stock.furnishing]
+        instances = site.furnishings.instances[stock.furnishing]
+        offsets = None if stock.target is None else rectangle(stock.target, size)
+        flags = sketch.asset("furniture", stock.asset).get("flags", ())
+        for anchor, instance in instances.items():
+            matching = instance.get(stock.asset)
+            if not matching:
+                raise SpatialError("population", f"{stock.furnishing} selects no furniture with asset {stock.asset}.")
+            targets = matching if offsets is None else {
+                project(anchor, offset[:2], spec.rotation // 90) for offset in offsets
+            }
+            if not targets <= matching:
+                raise SpatialError("population", f"Explicit stock target for {stock.furnishing} at {anchor} "
+                                   f"includes cells without {stock.asset}.")
+            if not {"PLACE_ITEM", "FLAT_SURF"}.intersection(flags):
+                raise SpatialError("population", f"Furniture {stock.asset} is not a stock surface.")
+            for p in sorted(targets):
+                if p in site.furnishings.native or {"NOITEM", "DESTROY_ITEM"} & item_flags(sketch, p):
+                    raise SpatialError("population", f"{stock.furnishing} cannot be stocked at {p[:2]}.", position=p)
+                if p in claimed_stock:
+                    raise SpatialError("population", f"Duplicate stock claim at {p[:2]}.", position=p)
+            claimed_stock.update(targets)
+            regions = ({p} for p in sorted(targets)) if stock.each else (targets,)
+            for cells in regions:
+                origin, coords = native_region(cells)
+                yield origin, "place_items", {
+                    **coords, "item": stock.item_group, "chance": stock.chance, "repeat": stock.repeat,
+                }
+
+    for item in population.items:
+        if item.item not in assets["item"]:
+            raise SpatialError("asset", f"Unknown exact item: {item.item}.")
+        p = (*item.at, 0)
+        if not exact_item_tile(sketch, p):
+            raise SpatialError("population", f"Exact item {item.item} has no suitable tile at {item.at}.", position=p)
+        entity = Entity(kind="item", asset=item.item, at=p, chance=item.chance, rotation=0)
+        yield p, *entity_properties(entity, *item.at)
+
+    claimed_encounters = set()
+    for encounter in population.encounters:
+        if encounter.monster is not None:
+            member, ident, catalog, label = "monster", encounter.monster, "MONSTER", "monster"
+        else:
+            member, ident, catalog, label = "group", encounter.group, "monstergroup", "monster group"
+        if ident not in assets[catalog]:
+            raise SpatialError("asset", f"Unknown {label}: {ident}.")
+        space = sketch.regions.get(encounter.space)
+        if space is None:
+            raise SpatialError("population", f"Unknown encounter space: {encounter.space}.")
+        cells = {(*encounter.at, 0)} if encounter.rect is None else rectangle(encounter.rect, size)
+        for p in sorted(cells):
+            if p in sketch.reserved or p in site.access_points:
+                raise SpatialError("population", f"Encounter candidate {p[:2]} is reserved.", position=p)
+            if p not in space:
+                raise SpatialError("population", f"Encounter candidate {p[:2]} is outside space {encounter.space!r}.",
+                                   position=p)
+            if not site.walkable(p):
+                raise SpatialError("population", f"Encounter candidate {p[:2]} is obstructed.", position=p)
+            if p in claimed_encounters:
+                raise SpatialError("population", f"Encounter regions overlap at {p[:2]}.", position=p)
+        claimed_encounters.update(cells)
+        origin, coords = native_region(cells)
+        properties = {**coords, member: ident, "chance": encounter.chance, "one_or_none": True}
+        if member == "group":
+            properties["use_pack_size"] = False
+        yield origin, "place_monster", properties
