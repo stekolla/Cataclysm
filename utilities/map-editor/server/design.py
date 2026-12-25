@@ -3,12 +3,13 @@
 from collections import deque
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 from .mapgen import coordinate
 
 XY = tuple[int, int]
 XYZ = tuple[int, int, int]
+Position = tuple[StrictInt, StrictInt]
 Name = Annotated[str, Field(min_length=1, max_length=80)]
 Description = Annotated[str, Field(min_length=1, max_length=600)]
 DIRS = ((0, -1), (1, 0), (0, 1), (-1, 0))
@@ -417,10 +418,13 @@ class Sketch:
         for composition in compositions:
             self.reserved.update(composition.clearances)
             self.variant_blocked.update(composition.variant_blocked)
-            for obj in composition.placed:
-                for point, value in obj.effect:
-                    self.cells[point] = value
-                    self.occupied.add(point)
+            self.apply_placements(composition.placed)
+
+    def apply_placements(self, placed):
+        for obj in placed:
+            for point, value in obj.effect:
+                self.cells[point] = value
+                self.occupied.add(point)
 
     def compose(self, spec, architecture, template, cancelled, rotations=range(4), *, priority=None):
         region = self.regions.get(spec.region)

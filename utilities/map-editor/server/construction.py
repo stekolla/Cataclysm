@@ -1,16 +1,16 @@
-"""Explicit single-tile architectural plans, independent of the layout and furnishing planners."""
+"""Explicit single-tile construction plans, independent of the layout and furnishing planners."""
 
 from collections import defaultdict
 from typing import Literal
 
 from pydantic import Field, StrictInt, model_validator
 
-from .design import Architecture, Floor, Model, Name, Sketch, SpatialError, Surface, Tile, points
+from .design import Architecture, Floor, Model, Name, Position, Sketch, SpatialError, Surface, Tile, points
+from .furnishing import FurnishingArrangement, Toilet, furnish
 from .generation_content import DIRECTIONS, compile_new_draft, native_tiles, validate_content
 from .repository import mapgen_reuse
 
 SIZE = 24
-Position = tuple[StrictInt, StrictInt]
 Axis = Literal["ns", "ew"]
 Edge = Literal["north", "east", "south", "west"]
 NORMAL = {"ns": (0, 1), "ew": (1, 0)}
@@ -92,6 +92,12 @@ class Route(Model):
     through: list[Name] = Field(default_factory=list, max_length=36)
 
 
+class NamedRoute(Model):
+    name: Name
+    origin: Position
+    spaces: list[Name] = Field(min_length=1, max_length=36)
+
+
 class Plan(Model):
     title: Name
     base: Name
@@ -101,7 +107,9 @@ class Plan(Model):
     fixtures: list[Fixture] = Field(default_factory=list, max_length=SIZE**2)
     spaces: list[Space] = Field(default_factory=list, max_length=36)
     access: list[Access] = Field(default_factory=list, max_length=4 * SIZE)
-    routes: list[Route] = Field(default_factory=list, max_length=128)
+    routes: list[Route | NamedRoute] = Field(default_factory=list, max_length=128)
+    reserves: list[Position] = Field(default_factory=list, max_length=SIZE**2)
+    arrangements: list[FurnishingArrangement] = Field(default_factory=list, max_length=SIZE**2)
 
 
 def require_cell(point):
@@ -174,7 +182,6 @@ class Construction:
 
         self.approaches = {}
         self.space_at = {}
-        self.approach_cells = {}
         for space in plan.spaces:
             mask = points(space.outline(), 0)
             approach = (*space.approach, 0)
@@ -183,21 +190,35 @@ class Construction:
             if overlap:
                 point = min(overlap)
                 raise SpatialError("geometry", f"Space {space.name} overlaps {self.space_at[point]} at {point[:2]}.")
-            if not self.walkable(approach):
-                raise SpatialError("access", f"Approach for {space.name} is obstructed at {space.approach}.")
             self.space_at.update(dict.fromkeys(mask, space.name))
             self.approaches[space.name] = approach
-            self.approach_cells[space.name] = self.sketch.reachable(
+
+        self.sketch.reserved.update(self.thresholds | fixed | set(self.approaches.values()))
+        for at in plan.reserves:
+            require_cell(at)
+            p = (*at, 0)
+            if p not in self.thresholds and not self.walkable(p):
+                raise SpatialError("access", f"Reserved position {at} is not clear.")
+            self.sketch.reserved.add(p)
+        self.furnishings = furnish(self.sketch, plan.arrangements, self.walkable)
+        self.check_circulation()
+
+    def check_circulation(self):
+        self.approach_cells = {}
+        for name, approach in self.approaches.items():
+            if not self.walkable(approach):
+                raise SpatialError("access", f"Approach for {name} is obstructed at {approach[:2]}.")
+            mask = self.sketch.regions[name]
+            self.approach_cells[name] = self.sketch.reachable(
                 approach, lambda p: p in mask and self.walkable(p),
             )
-
         self.crossings = defaultdict(list)
         self.faces = {}
-        for opening in plan.openings:
+        for opening in self.plan.openings:
             self.check_opening(opening)
         access_ids = set()
         edge_spans = defaultdict(set)
-        for access in plan.access:
+        for access in self.plan.access:
             if access.id in access_ids:
                 raise SpatialError("access", f"Duplicate access ID: {access.id}.")
             access_ids.add(access.id)
@@ -208,7 +229,21 @@ class Construction:
                 raise SpatialError("access", f"Access {access.id} overlaps another {access.edge} span; "
                                    "use shared for both modes.")
             edge_spans[access.edge].update(span)
-        for route in plan.routes:
+        self.named_reach = {}
+        for route in self.plan.routes:
+            if isinstance(route, NamedRoute):
+                if route.name in self.named_reach:
+                    raise SpatialError("access", f"Duplicate route name: {route.name}.")
+                domain = set(route.spaces)
+                if len(domain) != len(route.spaces) or not domain <= self.approaches.keys():
+                    raise SpatialError("access", f"Route {route.name} needs distinct, known spaces.")
+                reached = self.reachable_from((*route.origin, 0), domain)
+                missing = [space for space in route.spaces if self.approaches[space] not in reached]
+                if missing:
+                    raise SpatialError("access", f"Route {route.name} from {route.origin} cannot reach "
+                                       f"{', '.join(missing)} on clear floor.")
+                self.named_reach[route.name] = reached
+                continue
             a, b = route.connects
             domain = {a, b, *route.through}
             if a == b or not domain <= self.approaches.keys():
@@ -216,6 +251,16 @@ class Construction:
             reached = self.reachable(a, domain)
             if self.approaches[b] not in reached:
                 raise SpatialError("access", f"No geometric route from {a} to {b} within {', '.join(sorted(domain))}.")
+        for approach in self.furnishings.approaches:
+            label = f"{approach.arrangement}: working approach {approach.point[:2]} ({approach.spec.purpose})"
+            if not self.walkable(approach.point):
+                raise SpatialError("access", f"{label} is obstructed.")
+            route = approach.spec.route
+            reached = self.named_reach.get(route)
+            if reached is None:
+                raise SpatialError("access", f"{label} refers to unknown named route {route}.")
+            if approach.point not in reached:
+                raise SpatialError("access", f"{label} is unreachable via {route}.")
 
     def require_barrier(self, ident):
         if not barrier(self.sketch.asset("terrain", ident)):
@@ -223,7 +268,7 @@ class Construction:
 
     def clear(self, point, mode="pedestrian"):
         tile = self.sketch.cells.get(point)
-        if tile is None:
+        if tile is None or tile.furniture:
             return False
         terrain = self.sketch.repo.tile_catalog[tile.terrain]
         return mapgen_reuse.clear_for_mode({
@@ -262,8 +307,11 @@ class Construction:
         self.faces[opening.id] = faces
 
     def reachable(self, start, spaces):
+        return self.reachable_from(self.approaches[start], spaces)
+
+    def reachable_from(self, start, spaces):
         return self.sketch.reachable(
-            self.approaches[start], lambda p: self.space_at.get(p) in spaces and self.walkable(p),
+            start, lambda p: self.space_at.get(p) in spaces and self.walkable(p),
             extra_links=self.crossings,
         )
 
@@ -311,6 +359,7 @@ class Construction:
             "kind": "architecture-draft",
             "plan": self.plan.model_dump(mode="json", by_alias=True, exclude_none=True),
             "terrain": [[self.sketch.cells[x, y, 0].terrain for x in range(SIZE)] for y in range(SIZE)],
+            "furniture": [[self.sketch.cells[x, y, 0].furniture for x in range(SIZE)] for y in range(SIZE)],
         }
 
     def compile(self, content_id):
@@ -318,23 +367,47 @@ class Construction:
             {"side": access.edge, "range": access.span, "mode": access.mode} for access in self.plan.access
         ]
         return compile_new_draft(self.sketch.repo, content_id, self.plan.title, self.architecture, self.sketch,
-                                 access_openings=access_openings)
+                                 access_openings=access_openings, native_furniture=self.furnishings.native_objects())
 
     def validate_native(self, content_id, outputs):
         repo = self.sketch.repo
         regional = repo.definitions["region_settings"].get("default", {}).get(
             "terrain_and_furniture", {},
-        ).get("terrain", {})
+        )
         capture = None
 
         def verify(result):
             nonlocal capture
             generated = native_tiles(result)
+            items = defaultdict(list)
+            if self.furnishings.native:
+                for item in result["items"]:
+                    items[tuple(item["position"])].append(item)
+            furniture_variants = regional.get("furniture", {})
+            terrain_variants = regional.get("terrain", {})
             for p, tile in self.sketch.cells.items():
                 native = generated.get(p, {})
-                if not native or native["terrain"] not in regional.get(tile.terrain, {tile.terrain: 1}):
+                if not native or native["terrain"] not in terrain_variants.get(tile.terrain, {tile.terrain: 1}):
                     raise SpatialError("native_content", f"Engine terrain at {p[:2]}: "
                                        f"expected {tile.terrain}, got {native.get('terrain')}.")
+                if not self.plan.arrangements:
+                    continue
+                operation = self.furnishings.native.get(p)
+                expected = tile.furniture or "f_null"
+                allowed = furniture_variants.get(expected, {expected: 1}).keys()
+                if operation is not None:
+                    _, alternatives = operation.furniture()
+                    allowed = allowed | set(alternatives)
+                if native["furniture"] not in allowed:
+                    raise SpatialError("native_content", f"Engine furniture at {p[:2]}: expected {expected}, "
+                                       f"got {native['furniture']}.")
+                if self.space_at.get(p) is not None and self.walkable(p) and not native["passable"]:
+                    raise SpatialError("native_content", f"The engine obstructed clear circulation at {p[:2]}.")
+                if isinstance(operation, Toilet):
+                    water = [i["charges"] for i in items[tuple(native["position"])]
+                             if i["id"] == "water" and i.get("container") == expected]
+                    if len(water) != 1 or water[0] <= 0 or (operation.amount and water[0] != operation.amount):
+                        raise SpatialError("native_content", f"Native toilet at {p[:2]} lacks the expected water.")
             if capture is None:
                 capture = result
 

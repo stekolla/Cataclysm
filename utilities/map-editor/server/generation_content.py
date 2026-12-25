@@ -130,13 +130,15 @@ def native_objects(draft):
         yield entity.at, kind, data
 
 
-def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects, access_openings):
+def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects, access_openings, native_furniture):
     floor_maps, terrain_ids, special_tiles = [], [], []
     # Nested effects are for previews and checks; native mapgen still applies the original nest.
     if nested_cells:
         original = type(sketch)(repo)
         original.architecture(arch)
-    objects = list(objects)
+    native_furniture = list(native_furniture)
+    native_cells = {p for p, _, _ in native_furniture}
+    objects = [*objects, *native_furniture]
     for floor in sorted(arch.floors, key=lambda f: f.z):
         grid = []
         for y in range(floor.rows):
@@ -158,15 +160,15 @@ def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects,
             for x in range(floor.columns * 24):
                 point = x, y, floor.z
                 tile = original.cells[point] if point in nested_cells else sketch.cells[point]
-                pair = tile.terrain, tile.furniture
+                pair = tile.terrain, None if point in native_cells else tile.furniture
                 if pair not in symbols:
                     symbol = next(available, None)
                     if symbol is None:
                         raise SpatialError("compile", f"Floor {floor.z} has too many distinct terrain/furniture pairs.")
                     symbols[pair] = symbol
                     terrain[symbol] = tile.terrain
-                    if tile.furniture:
-                        furniture[symbol] = tile.furniture
+                    if pair[1]:
+                        furniture[symbol] = pair[1]
                 row.append(symbols[pair])
             rows.append("".join(row))
         obj = {"rows": rows, "terrain": terrain, "furniture": furniture}
@@ -208,11 +210,12 @@ def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects,
     return [overmap, special, *floor_maps]
 
 
-def compile_new_draft(repo, content_id, title, arch, sketch, *, nested_cells=(), objects=(), access_openings=()):
+def compile_new_draft(repo, content_id, title, arch, sketch, *, nested_cells=(), objects=(), access_openings=(),
+                      native_furniture=()):
     path = repo._path(f"data/json/mapgen/generated_{content_id}.json")
     if path.exists() or content_id in repo.definitions["overmap_special"]:
         raise ConflictError(f"Location ID already exists: {content_id}.")
-    raw = new_definition(repo, content_id, title, arch, sketch, nested_cells, objects, access_openings)
+    raw = new_definition(repo, content_id, title, arch, sketch, nested_cells, objects, access_openings, native_furniture)
     return {path: (None, (json.dumps(raw, ensure_ascii=False, indent=2) + "\n").encode())}
 
 

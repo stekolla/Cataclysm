@@ -152,6 +152,99 @@ def test_construction_preserves_vehicular_width_not_just_path_connectivity(const
         Construction(repo, Plan.model_validate(plan))
 
 
+def fixture_arrangement(name, space, anchor, *parts, **options):
+    return {"name": name, "space": space, "anchors": [anchor], "parts": list(parts), **options}
+
+
+def test_furnishing_replays_rotated_runs_and_local_revisions(construction):
+    repo, plan = construction
+    plan["spaces"][2]["rect"] = [12, 1, 24, 24]
+    plan["arrangements"] = [
+        {"name": "repeated run", "space": "isolated", "anchors": [[17, 3], [21, 10]], "rotation": 90,
+         "parts": [{"asset": "f_desk", "rect": [0, 0, 1, 2]}]},
+        fixture_arrangement("individual placements", "isolated", [13, 15],
+                            *({"asset": "f_chair", "at": [i % 6, i // 6]} for i in range(13))),
+    ]
+    before = Construction(repo, Plan.model_validate(plan)).preview()
+    before_cells = {(x, y): f for y, row in enumerate(before["furniture"]) for x, f in enumerate(row) if f}
+    run = {(x, y) for x in range(15, 18) for y in (3, 4)} | {
+        (x, y) for x in range(19, 22) for y in (10, 11)
+    }
+    assert {p for p, f in before_cells.items() if f == "f_desk"} == run
+    assert sum(f == "f_chair" for f in before_cells.values()) == 13
+
+    before["plan"]["arrangements"][0]["anchors"][0] = [18, 3]
+    after = Construction(repo, Plan.model_validate(before["plan"])).preview()
+    assert after["terrain"] == before["terrain"]
+    assert {(x, y) for y in range(24) for x in range(24)
+            if before["furniture"][y][x] != after["furniture"][y][x]} == {(15, 3), (15, 4), (18, 3), (18, 4)}
+
+
+def test_furnishing_validates_clear_routes_and_all_working_approaches(construction):
+    repo, plan = construction
+    plan["routes"] = [{"name": "customer", "origin": [3, 0], "spaces": ["front", "inside"]}]
+    plan["arrangements"] = [
+        fixture_arrangement("desk", "inside", [6, 7], {"asset": "f_desk", "at": [0, 0]},
+                            approaches=[{"at": [-1, 0], "purpose": "use desk", "route": "customer"}]),
+    ]
+    Construction(repo, Plan.model_validate(plan))
+    for late, message in (
+        (fixture_arrangement("seats across entrance", "front", [3, 2], {"asset": "f_chair", "rect": [0, 0, 3, 0]}),
+         "on clear floor"),
+        (fixture_arrangement("chair at desk", "inside", [5, 7], {"asset": "f_chair", "at": [0, 0]}),
+         "working approach .* obstructed"),
+        (fixture_arrangement("second desk", "inside", [6, 7], {"asset": "f_desk", "at": [0, 0]}),
+         "overlaps furniture"),
+    ):
+        with pytest.raises(SpatialError, match=message):
+            Construction(repo, Plan.model_validate({**plan, "arrangements": [*plan["arrangements"], late]}))
+
+    plan["arrangements"][0]["approaches"][0]["at"] = [-2, 0]
+    with pytest.raises(SpatialError, match="not adjacent"):
+        Construction(repo, Plan.model_validate(plan))
+
+
+@pytest.mark.parametrize(("at", "message"), [
+    ([4, 2], "reserved"),
+    ([2, 1], "outside the editable space"),
+    ([4, 1], "incompatible with placement"),
+])
+def test_furnishing_rejects_reserved_or_incompatible_tiles(construction, at, message):
+    repo, plan = construction
+    plan["reserves"] = [[4, 2]]
+    plan["areas"].append({"terrain": "t_wall", "rect": [4, 1, 5, 2]})
+    plan["arrangements"] = [fixture_arrangement("chair", "front", at, {"asset": "f_chair", "at": [0, 0]})]
+    with pytest.raises(SpatialError, match=message):
+        Construction(repo, Plan.model_validate(plan))
+
+
+def test_native_furnishing_is_compiled_once_without_a_static_copy(tmp_path):
+    repo = fixture_repo(tmp_path, [
+        {"type": "furniture", "id": "f_toilet", "name": "toilet", "move_cost_mod": -1},
+        {"type": "furniture", "id": "f_vending_reinforced", "name": "vending", "move_cost_mod": -1},
+        {"type": "item_group", "id": "test_vending"},
+    ])
+    plan = Plan.model_validate({
+        "title": "Fixture compilation", "base": "t_floor",
+        "spaces": [{"name": "test room", "rect": [0, 0, 5, 5], "approach": [0, 0]}],
+        "arrangements": [
+            fixture_arrangement("wet fixture", "test room", [1, 1],
+                                {"asset": "f_toilet", "at": [0, 0], "native": {"kind": "toilet", "amount": 12}}),
+            fixture_arrangement("vending fixture", "test room", [2, 1],
+                                {"asset": "f_vending_reinforced", "at": [0, 0],
+                                 "native": {"kind": "vending", "item_group": "test_vending", "reinforced": True}}),
+            fixture_arrangement("dry fixture", "test room", [3, 1], {"asset": "f_toilet", "at": [0, 0]}),
+        ],
+    })
+    draft = Construction(repo, plan)
+    (_, native), = draft.compile("test_explicit_fixtures").values()
+    compiled = json.loads(native)[-1]["object"]
+    assert draft.preview()["furniture"][1][1:4] == ["f_toilet", "f_vending_reinforced", "f_toilet"]
+    assert compiled["place_toilets"] == [{"x": 1, "y": 1, "amount": 12}]
+    assert compiled["place_vendingmachines"] == [{"x": 2, "y": 1, "item_group": "test_vending", "reinforced": True}]
+    assert [compiled["furniture"].get(c) for c in compiled["rows"][1][1:4]] == [None, None, "f_toilet"]
+
+
 def furnishing(name, anchor):
     return Arrangement(name=f"{name} workstation", region=name, purpose="sorting parts", anchor=anchor,
                        objects=[Object(name="bench", kind="furniture", asset="f_desk", offset=None)],

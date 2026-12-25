@@ -386,6 +386,55 @@ and forced generation in temporary game data and compares the resulting terrain 
 the plan at representative seeds and rotations. Open `--generated-map` output in the
 [generated map viewer](#inspect-a-generated-map) to review the resulting architecture.
 
+### Furnish an approved architectural draft
+
+Edit the draft's `plan`, or add these fields to the original plan. Keep the terrain and space
+definitions unchanged. For example, add a workbench to the workshop in the preceding plan:
+
+```json
+{
+  "routes": [{ "name": "customer", "origin": [5, 0], "spaces": ["frontage", "workshop"] }],
+  "reserves": [[5, 6]],
+  "arrangements": [
+    {
+      "name": "workbench and stool",
+      "space": "workshop",
+      "anchors": [[7, 7]],
+      "rotation": 0,
+      "parts": [
+        { "asset": "f_workbench", "rect": [0, 0, 0, 1] },
+        { "asset": "f_stool", "at": [0, -1] }
+      ],
+      "approaches": [{ "at": [-1, 0], "purpose": "Use the workbench", "route": "customer" }]
+    }
+  ]
+}
+```
+
+An arrangement belongs to one named space and can be used without registering a template.
+Each part specifies a single relative `at` or an **inclusive** relative `rect` for a line or block.
+Rotation is clockwise (`0`, `90`, `180`, or `270`) and applies to the parts and their approaches,
+not the absolute anchors. Each anchor repeats the whole arrangement. To move one instance,
+change just its anchor and rerun `architecture` with the edited draft; the complete layout
+is revalidated and the command emits a new `furniture` grid.
+
+Furniture must have a valid host tile inside its space. It cannot overlap furniture, reserved
+cells, architectural terrain fixtures, or openings. Route origins and working approaches are
+absolute and anchor-relative respectively. A named route must reach the approach of every
+listed space without leaving those spaces except to cross their declared openings. Working
+approaches must be clear, cardinally adjacent to furniture in that instance, and reachable
+via their named route. Even furniture the game allows characters to step on does not count
+as clear floor.
+
+Ordinary furniture compiles to the mapgen palette. For a toilet with water, use `f_toilet`
+and `"native": { "kind": "toilet" }` on its part; optionally specify `amount` in charges.
+For a stocked reinforced vending machine, use `f_vending_reinforced` and
+`"native": { "kind": "vending", "reinforced": true, "item_group": "vending_medicine" }`.
+The compiler emits one native operation per fixture tile instead of also painting static
+furniture there. For unreinforced vending, the preview shows `f_vending_c`; the engine can
+generate a damaged `f_vending_o` instead. Native validation checks the generated terrain,
+furniture, clear ground, and toilet water. It does not simulate character interactions.
+
 ## Preview limits and tests
 
 The preview shows source orientation and uses representative alternatives for random
