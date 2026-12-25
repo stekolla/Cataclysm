@@ -93,6 +93,9 @@ void mission_start::kill_horde_master(mission* miss) {
 
     omt_find_params find_params{};
     find_params.types.emplace_back("office_tower_1", ot_match_type::type);
+    find_params.types.emplace_back("office_tower_1_lobby", ot_match_type::type);
+    find_params.types.emplace_back("office_tower_1_offices", ot_match_type::type);
+    find_params.types.emplace_back("office_tower_1_rear", ot_match_type::type);
     find_params.types.emplace_back("hotel_tower_1_8", ot_match_type::type);
     // TODO: 'school_5' tile type doesn't seem to exist, and certainly not on z-layer 0
     // find_params.types.emplace_back( "school_5", ot_match_type::type );
@@ -279,6 +282,9 @@ void mission_start::place_deposit_box(mission* miss) {
     omt_find_params find_params{};
     find_params.types.emplace_back("bank", ot_match_type::type);
     find_params.types.emplace_back("office_tower_1", ot_match_type::type);
+    find_params.types.emplace_back("office_tower_1_lobby", ot_match_type::type);
+    find_params.types.emplace_back("office_tower_1_offices", ot_match_type::type);
+    find_params.types.emplace_back("office_tower_1_rear", ot_match_type::type);
     find_params.search_range = {0, 0};
     find_params.search_layers = {0, 0};
 

@@ -1,6 +1,33 @@
 [
   {
     "type": "overmap_terrain",
+    "id": "test_property_access",
+    "copy-from": "generic_city_house",
+    "mapgen": [ { "method": "json", "object": { "fill_ter": "t_grass" } } ],
+    "access_openings": [ { "side": "east", "range": [ 2, 5 ], "mode": "shared" }, { "side": "west", "range": [ 0, 0 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "test_no_property_access",
+    "copy-from": "test_property_access",
+    "mapgen": [ { "method": "json", "object": { "fill_ter": "t_grass" } } ],
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_special",
+    "id": "test_property_access_variant",
+    "occurrences": [ 0, 0 ],
+    "locations": [ "land" ],
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "test_no_property_access_north",
+        "overmap_variants": [ [ "test_property_access_north", 1 ] ]
+      }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
     "abstract": "test_land_use_parent",
     "name": "land use fixture",
     "land_use": "residential",

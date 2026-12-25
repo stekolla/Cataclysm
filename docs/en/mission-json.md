@@ -116,6 +116,10 @@ Existing entries can instead use `register_as`, `om_terrain`, and a north-facing
 the requested terrain type and orientation. Related locations do not search for a
 second site.
 
+For a simple reveal, `reveal_om_ter` accepts a terrain type. Use
+`{ "any_of": ["first_type", "second_type"] }` to search several types together, for example when
+layouts share a mission target. A bare array instead chooses one type at random before searching.
+
 Bind an existing console as part of `assign_mission_target`, without rebuilding the computer:
 
 ```json

@@ -13,6 +13,7 @@
 #include "game/savegame_format.h"
 #include "game_constants.h"
 #include "item.h"
+#include "json.h"
 #include "map/map.h"
 #include "map_helpers.h"
 #include "numeric_interval.h"
@@ -22,6 +23,7 @@
 #include "overmap/overmap_generation_plan.h"
 #include "overmap/overmap_special.h"
 #include "overmap/overmap_types.h"
+#include "overmap/property_access.h"
 #include "regional_settings.h"
 #include "rng.h"
 #include "state_helpers.h"
@@ -35,6 +37,55 @@
 #include <memory>
 #include <sstream>
 #include <vector>
+
+TEST_CASE(
+    "property access follows the placed terrain rotation", "[data][overmap][property_access]") {
+    using direction = om_direction::type;
+    using property_access::mode;
+    using property_access::opening;
+    const oter_str_id rotated("test_property_access_east");
+    const oter_str_id empty("test_no_property_access_north");
+    const oter_str_id undeclared("test_overridden_land_use");
+    REQUIRE(rotated.is_valid());
+    REQUIRE(empty.is_valid());
+    REQUIRE(undeclared.is_valid());
+
+    const auto openings = property_access::openings_for(*rotated);
+    REQUIRE(openings.has_value());
+    const std::vector<opening> expected{
+        {direction::south, 18, 21, mode::shared}, {direction::north, 23, 23, mode::pedestrian}};
+    CHECK(*openings == expected);
+    const auto no_openings = property_access::openings_for(*empty);
+    REQUIRE(no_openings.has_value());
+    CHECK(no_openings->empty());
+    CHECK_FALSE(property_access::openings_for(*undeclared).has_value());
+}
+
+TEST_CASE("property access rejects invalid boundary ranges", "[unit][overmap][property_access]") {
+    const auto declaration = GENERATE(
+        R"([{"side":"north","range":[22,24],"mode":"vehicular"}])",
+        R"([{"side":"north","range":[3,6],"mode":"vehicular"},{"side":"north","range":[6,8],"mode":"pedestrian"}])");
+    std::istringstream input(std::string("{\"access_openings\":") + declaration + "}");
+    JsonIn json(input);
+    oter_type_t terrain;
+    CHECK_THROWS_AS(terrain.load(json.get_object(), "test_data"), JsonError);
+}
+
+TEST_CASE(
+    "fixed special access variants retain placement identity", "[data][overmap][property_access]") {
+    const overmap_special_id id("test_property_access_variant");
+    REQUIRE(id.is_valid());
+    auto om = std::make_unique<overmap>(point_abs_om{});
+    const tripoint_om_omt origin{50, 52, 0};
+    const auto direction = om_direction::type::east;
+    const auto placed = om->place_special(*id, origin, direction, city{}, false, true);
+    REQUIRE(placed == std::vector<tripoint_om_omt>{origin});
+    CHECK(om->overmap_special_at(origin) == id);
+    CHECK(om->ter(origin) == oter_id("test_property_access_east"));
+    CHECK(id->matches_terrain_at(tripoint_rel_omt::zero(), om->ter(origin), direction));
+    CHECK(id->matches_terrain_at(
+        tripoint_rel_omt::zero(), oter_id("test_no_property_access_east"), direction));
+}
 
 TEST_CASE(
     "overmap land use changes display without changing terrain behavior",

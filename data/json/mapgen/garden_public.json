@@ -54,7 +54,7 @@
         "o": "t_grass"
       }
     },
-    "om_terrain": "publicgarden",
+    "om_terrain": [ "publicgarden", "publicgarden_plaza" ],
     "type": "mapgen",
     "weight": 100
   },
@@ -125,7 +125,7 @@
         { "signage": "<city> Public Garden", "x": 15, "y": 21 }
       ]
     },
-    "om_terrain": "publicgarden",
+    "om_terrain": "publicgarden_fenced",
     "type": "mapgen",
     "weight": 100
   }

@@ -180,7 +180,7 @@
   {
     "//": "Ground Floor - Variant 1",
     "type": "mapgen",
-    "om_terrain": "2storyModern01_first",
+    "om_terrain": [ "2storyModern01_first", "2storyModern01_first_drive" ],
     "weight": 20,
     "method": "json",
     "object": {
@@ -236,7 +236,7 @@
   {
     "//": "Ground Floor - Variant 2",
     "type": "mapgen",
-    "om_terrain": "2storyModern01_first",
+    "om_terrain": "2storyModern01_first_walk",
     "weight": 20,
     "method": "json",
     "object": {
@@ -294,7 +294,7 @@
   {
     "//": "Ground Floor - Variant 3",
     "type": "mapgen",
-    "om_terrain": "2storyModern01_first",
+    "om_terrain": "2storyModern01_first_forecourt",
     "weight": 20,
     "method": "json",
     "object": {

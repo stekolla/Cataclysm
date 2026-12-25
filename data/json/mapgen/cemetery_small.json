@@ -2,7 +2,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": "cemetery_small",
+    "om_terrain": [ "cemetery_small", "cemetery_small_promenade" ],
     "weight": 100,
     "object": {
       "rows": [
@@ -117,7 +117,7 @@
       },
       "place_signs": [ { "signage": "<city> Cemetery", "x": 9, "y": 1 }, { "signage": "<city> Cemetery", "x": 14, "y": 1 } ]
     },
-    "om_terrain": "cemetery_small",
+    "om_terrain": "cemetery_small_open",
     "type": "mapgen",
     "weight": 100
   },
@@ -173,7 +173,7 @@
         "X": "t_grave"
       }
     },
-    "om_terrain": "cemetery_small",
+    "om_terrain": "cemetery_small_open",
     "type": "mapgen",
     "weight": 100
   },
@@ -261,7 +261,7 @@
         { "signage": "Please respect the cemetery", "x": 21, "y": 9 }
       ]
     },
-    "om_terrain": "cemetery_small",
+    "om_terrain": "cemetery_small_cross_paths",
     "type": "mapgen",
     "weight": 100
   },
@@ -319,7 +319,7 @@
         "X": "t_grave"
       }
     },
-    "om_terrain": "cemetery_small",
+    "om_terrain": "cemetery_small_trail",
     "type": "mapgen",
     "weight": 100
   },
@@ -392,7 +392,7 @@
         { "signage": "Please respect the cemetery", "x": 13, "y": 3 }
       ]
     },
-    "om_terrain": "cemetery_small",
+    "om_terrain": "cemetery_small_paved_gate",
     "type": "mapgen",
     "weight": 100
   }

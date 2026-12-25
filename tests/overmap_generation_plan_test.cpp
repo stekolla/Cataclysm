@@ -921,6 +921,38 @@ TEST_CASE(
             CHECK(road_width == 16);
         }
     }
+
+    const tripoint_om_omt street{92, 110, 0};
+    const auto property = street + om_direction::displace(om_direction::type::north);
+    const auto cross_section = [&](int x) {
+        std::array<ter_id, extent.y> cells;
+        for (int y = 0; y < extent.y; ++y) { cells[y] = terrain({x, y}, 0); }
+        return cells;
+    };
+    om.ter_set(property, oter_id("test_no_property_access_east"));
+    build(street);
+    const auto old_section = cross_section(18);
+    const auto outside = cross_section(17);
+
+    om.ter_set(property, oter_id("test_property_access_east"));
+    for (const bool property_first : {true, false}) {
+        const auto draw_property = [&] {
+            const auto pos = project_combine(area, property);
+            scratch.reset_scratch_omt(pos, ter_id("t_dirt"), f_null, tr_null);
+            mapgendata dat(pos, scratch, 0.0f, calendar::turn, nullptr, roads);
+            REQUIRE(run_mapgen_func(dat.terrain_type()->get_mapgen_id(), dat));
+        };
+        if (property_first) { draw_property(); }
+        build(street);
+        CHECK(cross_section(17) == outside);
+        for (int x = 18; x <= 21; ++x) {
+            const auto driveway = shoulder(x, true);
+            CHECK(driveway == std::array{t_sidewalk, t_sidewalk, t_pavement, t_pavement});
+        }
+        const auto new_section = cross_section(18);
+        CHECK(std::equal(new_section.begin() + 4, new_section.end(), old_section.begin() + 4));
+        if (!property_first) { draw_property(); }
+    }
 }
 
 /// Exercise the same live overmap storage path in the browser.

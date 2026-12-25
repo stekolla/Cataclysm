@@ -2,7 +2,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "construction_site" ],
+    "om_terrain": [ "construction_site", "construction_site_open" ],
     "weight": 100,
     "object": {
       "rows": [
@@ -69,7 +69,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "construction_site" ],
+    "om_terrain": "construction_site_fenced",
     "weight": 100,
     "object": {
       "rows": [
@@ -134,7 +134,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "construction_site" ],
+    "om_terrain": "construction_site_walk",
     "weight": 100,
     "object": {
       "rows": [
@@ -203,7 +203,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "construction_site" ],
+    "om_terrain": "construction_site_lane",
     "weight": 100,
     "object": {
       "rows": [
@@ -282,7 +282,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "construction_site" ],
+    "om_terrain": "construction_site_two_walks",
     "weight": 100,
     "object": {
       "rows": [
@@ -366,7 +366,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "construction_site" ],
+    "om_terrain": "construction_site_open",
     "weight": 100,
     "object": {
       "rows": [

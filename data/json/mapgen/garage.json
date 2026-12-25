@@ -2,7 +2,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "s_garage" ],
+    "om_terrain": [ "s_garage", "s_garage_two_bays" ],
     "weight": 850,
     "object": {
       "fill_ter": "t_thconc_floor",
@@ -87,7 +87,7 @@
     "type": "mapgen",
     "method": "json",
     "//": "Electric vehicle service station, including service for bubble cars and atomic sports cars.",
-    "om_terrain": [ "s_garage" ],
+    "om_terrain": "s_garage_electric",
     "weight": 150,
     "object": {
       "fill_ter": "t_thconc_floor",

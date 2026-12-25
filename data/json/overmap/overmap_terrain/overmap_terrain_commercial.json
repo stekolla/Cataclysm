@@ -1,12 +1,24 @@
 [
   {
     "type": "overmap_terrain",
-    "id": [ "s_gas", "s_gas_1" ],
+    "id": "s_gas",
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "gas station",
     "color": "light_blue",
-    "extend": { "flags": [ "SOURCE_FUEL", "SOURCE_VEHICLES" ] }
+    "extend": { "flags": [ "SOURCE_FUEL", "SOURCE_VEHICLES" ] },
+    "access_openings": [ { "side": "north", "range": [ 0, 22 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_gas_1",
+    "copy-from": "s_gas",
+    "access_openings": [
+      { "side": "north", "range": [ 0, 3 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 7, 10 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 12, 15 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 19, 22 ], "mode": "vehicular" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -23,7 +35,8 @@
     "land_use": "commercial",
     "name": "gas station",
     "color": "light_blue",
-    "extend": { "flags": [ "SOURCE_FUEL", "SOURCE_VEHICLES" ] }
+    "extend": { "flags": [ "SOURCE_FUEL", "SOURCE_VEHICLES" ] },
+    "access_openings": [ { "side": "north", "range": [ 0, 22 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -235,12 +248,19 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "s_grocery", "s_grocery_1" ],
+    "id": "s_grocery",
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "grocery store",
     "color": "green",
-    "extend": { "flags": [ "SOURCE_FOOD", "SOURCE_DRINK" ] }
+    "extend": { "flags": [ "SOURCE_FOOD", "SOURCE_DRINK" ] },
+    "access_openings": [ { "side": "north", "range": [ 13, 22 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_grocery_1",
+    "copy-from": "s_grocery",
+    "access_openings": [ { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -829,13 +849,21 @@
     "type": "overmap_terrain",
     "id": [ "motel_entrance" ],
     "copy-from": "generic_motel",
+    "extend": { "flags": [ "SIDEWALK" ] },
+    "access_openings": [ { "side": "east", "range": [ 13, 14 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "motel_1", "motel_2" ],
+    "copy-from": "generic_motel",
     "extend": { "flags": [ "SIDEWALK" ] }
   },
   {
     "type": "overmap_terrain",
-    "id": [ "motel_1", "motel_2", "motel_3" ],
+    "id": "motel_3",
     "copy-from": "generic_motel",
-    "extend": { "flags": [ "SIDEWALK" ] }
+    "extend": { "flags": [ "SIDEWALK" ] },
+    "access_openings": [ { "side": "east", "range": [ 10, 11 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -929,17 +957,32 @@
     "land_use": "commercial",
     "name": "garage - gas station",
     "color": "light_blue",
-    "extend": { "flags": [ "SOURCE_FUEL", "SOURCE_VEHICLES" ] }
+    "extend": { "flags": [ "SOURCE_FUEL", "SOURCE_VEHICLES" ] },
+    "access_openings": [
+      { "side": "north", "range": [ 2, 21 ], "mode": "shared" },
+      { "side": "north", "range": [ 23, 23 ], "mode": "shared" },
+      { "side": "west", "range": [ 14, 23 ], "mode": "vehicular" }
+    ]
   },
   {
     "type": "overmap_terrain",
-    "id": [ "garage_gas_2", "garage_gas_3" ],
+    "id": "garage_gas_2",
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "garage",
     "sym": "O",
     "color": "white",
-    "extend": { "flags": [ "SOURCE_FUEL", "SOURCE_VEHICLES" ] }
+    "extend": { "flags": [ "SOURCE_FUEL", "SOURCE_VEHICLES" ] },
+    "access_openings": [
+      { "side": "north", "range": [ 0, 19 ], "mode": "shared" },
+      { "side": "north", "range": [ 21, 23 ], "mode": "shared" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "garage_gas_3",
+    "copy-from": "garage_gas_2",
+    "access_openings": [ { "side": "north", "range": [ 0, 8 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",

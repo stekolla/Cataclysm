@@ -1,0 +1,396 @@
+[
+  {
+    "type": "overmap_terrain",
+    "id": "2Story01_1",
+    "copy-from": "generic_city_house",
+    "access_openings": [
+      { "side": "north", "range": [ 2, 8 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 10, 11 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_02",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 13, 13 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_04",
+    "copy-from": "generic_city_house",
+    "access_openings": [
+      { "side": "north", "range": [ 15, 15 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 15, 17 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 13, 15 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_05",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 16, 19 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_21",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 9, 9 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "office_tower_1_entry",
+    "copy-from": "office_tower_1_entrance",
+    "delete": { "flags": [ "NO_ROTATE" ] },
+    "access_openings": [
+      { "side": "south", "range": [ 6, 11 ], "mode": "vehicular" },
+      { "side": "south", "range": [ 14, 19 ], "mode": "vehicular" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "office_tower_1_lobby",
+    "copy-from": "office_tower_1",
+    "delete": { "flags": [ "NO_ROTATE" ] },
+    "access_openings": [
+      { "side": "east", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 14, 15 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 6, 13 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "office_tower_1_offices", "office_tower_1_rear" ],
+    "copy-from": "office_tower_1",
+    "delete": { "flags": [ "NO_ROTATE" ] },
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "office_tower_b_entry", "office_tower_b_lobby", "office_tower_b_offices", "office_tower_b_rear" ],
+    "copy-from": "office_tower_b",
+    "delete": { "flags": [ "NO_ROTATE" ] }
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2Story02_1_drive_right",
+    "copy-from": "2Story02_1",
+    "access_openings": [ { "side": "north", "range": [ 17, 23 ], "mode": "vehicular" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2Story02_1_drive_left",
+    "copy-from": "2Story02_1",
+    "access_openings": [
+      { "side": "north", "range": [ 0, 6 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 10, 13 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_garage_two_bays",
+    "copy-from": "s_garage",
+    "access_openings": [
+      { "side": "north", "range": [ 5, 10 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 15, 20 ], "mode": "vehicular" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_garage_electric",
+    "copy-from": "s_garage",
+    "access_openings": [ { "side": "north", "range": [ 13, 18 ], "mode": "vehicular" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "bungalow26_wide_walk",
+    "copy-from": "bungalow26",
+    "access_openings": [
+      { "side": "north", "range": [ 4, 10 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 12, 22 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "bungalow26_narrow_walk",
+    "copy-from": "bungalow26",
+    "access_openings": [
+      { "side": "north", "range": [ 4, 10 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 12, 15 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "bungalow29_walk",
+    "copy-from": "bungalow29",
+    "access_openings": [ { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "bungalow29_drive",
+    "copy-from": "bungalow29",
+    "access_openings": [ { "side": "north", "range": [ 0, 4 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2storyModern01_first_drive",
+    "copy-from": "2storyModern01_first",
+    "access_openings": [ { "side": "north", "range": [ 17, 22 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2storyModern01_first_walk",
+    "copy-from": "2storyModern01_first",
+    "access_openings": [ { "side": "north", "range": [ 17, 22 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2storyModern01_first_forecourt",
+    "copy-from": "2storyModern01_first",
+    "access_openings": [ { "side": "north", "range": [ 1, 18 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "publicgarden_plaza",
+    "copy-from": "publicgarden",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "publicgarden_fenced",
+    "copy-from": "publicgarden",
+    "access_openings": [
+      { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 11, 12 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "park_open",
+    "copy-from": "park",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "park_crosswalks",
+    "copy-from": "park",
+    "access_openings": [
+      { "side": "north", "range": [ 9, 14 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 9, 14 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 9, 14 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 9, 14 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "park_centered_paths",
+    "copy-from": "park",
+    "access_openings": [
+      { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 11, 12 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "park_picnic",
+    "copy-from": "park",
+    "access_openings": [ { "side": "north", "range": [ 1, 5 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "park_curved_walk",
+    "copy-from": "park",
+    "access_openings": [
+      { "side": "north", "range": [ 3, 5 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 16, 17 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 19, 21 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 21, 22 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "park_pavilion",
+    "copy-from": "park",
+    "access_openings": [ { "side": "north", "range": [ 10, 13 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_vfw_north_walk",
+    "copy-from": "s_vfw"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_vfw_east_walk",
+    "copy-from": "s_vfw"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "smallscrapyard_wide_gate",
+    "copy-from": "smallscrapyard",
+    "access_openings": [ { "side": "north", "range": [ 8, 15 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "smallscrapyard_narrow_gate",
+    "copy-from": "smallscrapyard",
+    "access_openings": [ { "side": "north", "range": [ 9, 15 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "smallscrapyard_setback_gate",
+    "copy-from": "smallscrapyard",
+    "access_openings": [ { "side": "north", "range": [ 8, 16 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "FEMA_entrance_wide",
+    "copy-from": "FEMA_entrance",
+    "access_openings": [ { "side": "south", "range": [ 2, 21 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "FEMA_entrance_center",
+    "copy-from": "FEMA_entrance",
+    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "FEMA_entrance_offset",
+    "copy-from": "FEMA_entrance",
+    "access_openings": [ { "side": "south", "range": [ 15, 21 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_03_wide_walk",
+    "copy-from": "house_03",
+    "access_openings": [ { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_03_narrow_walk",
+    "copy-from": "house_03",
+    "access_openings": [ { "side": "north", "range": [ 12, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_22ab_lawn",
+    "copy-from": "house_22ab",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_22ab_walk",
+    "copy-from": "house_22ab",
+    "access_openings": [ { "side": "north", "range": [ 12, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "cemetery_small_promenade",
+    "copy-from": "cemetery_small",
+    "access_openings": [ { "side": "north", "range": [ 10, 14 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "cemetery_small_open",
+    "copy-from": "cemetery_small",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "cemetery_small_cross_paths",
+    "copy-from": "cemetery_small",
+    "access_openings": [
+      { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 11, 12 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "cemetery_small_trail",
+    "copy-from": "cemetery_small",
+    "access_openings": [ { "side": "north", "range": [ 11, 11 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "cemetery_small_paved_gate",
+    "copy-from": "cemetery_small",
+    "access_openings": [ { "side": "north", "range": [ 10, 13 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "boat_rental_front_walk",
+    "copy-from": "boat_rental",
+    "access_openings": [ { "side": "north", "range": [ 16, 16 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "boat_rental_setback_walk",
+    "copy-from": "boat_rental",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "emptyresidentiallot_open",
+    "copy-from": "emptyresidentiallot",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "emptyresidentiallot_drive",
+    "copy-from": "emptyresidentiallot",
+    "access_openings": [ { "side": "north", "range": [ 16, 21 ], "mode": "vehicular" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "emptycommerciallot_gate",
+    "copy-from": "emptycommerciallot",
+    "access_openings": [ { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "emptycommerciallot_open",
+    "copy-from": "emptycommerciallot",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "construction_site_open",
+    "copy-from": "construction_site",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "construction_site_fenced",
+    "copy-from": "construction_site",
+    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "construction_site_walk",
+    "copy-from": "construction_site",
+    "access_openings": [ { "side": "north", "range": [ 16, 17 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "construction_site_lane",
+    "copy-from": "construction_site",
+    "access_openings": [
+      { "side": "north", "range": [ 6, 7 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 17, 18 ], "mode": "vehicular" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "construction_site_two_walks",
+    "copy-from": "construction_site",
+    "access_openings": [
+      { "side": "north", "range": [ 9, 10 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 12, 13 ], "mode": "pedestrian" }
+    ]
+  }
+]

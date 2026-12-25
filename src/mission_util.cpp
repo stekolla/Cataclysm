@@ -37,11 +37,12 @@
 #include <utility>
 #include <vector>
 
-static tripoint_abs_omt reveal_destination(const std::string& type, overmapbuffer& omb) {
+static tripoint_abs_omt reveal_destination(
+    const std::vector<std::string>& types, overmapbuffer& omb) {
     const tripoint_abs_omt your_pos = get_player_character().abs_omt_pos();
 
     omt_find_params params{};
-    params.types.emplace_back(type, ot_match_type::type);
+    for (const auto& type : types) { params.types.emplace_back(type, ot_match_type::type); }
     params.search_range = {0, rng(40, 80)};
     params.search_layers = std::nullopt;
 
@@ -55,7 +56,7 @@ static tripoint_abs_omt reveal_destination(const std::string& type, overmapbuffe
     return overmap::invalid_tripoint;
 }
 
-static void reveal_target(mission* miss, const std::string& omter_id) {
+static void reveal_target(mission* miss, const std::vector<std::string>& omter_ids) {
     const npc* p = ::find_npc(miss->get_npc_id());
     if (p == nullptr) {
         debugmsg("couldn't find an NPC!");
@@ -63,7 +64,7 @@ static void reveal_target(mission* miss, const std::string& omter_id) {
     }
 
     auto& omb = get_overmapbuffer(miss->get_dimension());
-    const tripoint_abs_omt destination = reveal_destination(omter_id, omb);
+    const tripoint_abs_omt destination = reveal_destination(omter_ids, omb);
     if (destination != overmap::invalid_tripoint) {
         const oter_id oter = omb.ter(destination);
         add_msg(_("%s has marked the only %s known to them on your map."), p->name,
@@ -74,10 +75,6 @@ static void reveal_target(mission* miss, const std::string& omter_id) {
             add_msg(_("%s also marks the road that leads to it…"), p->name);
         }
     }
-}
-
-static void reveal_any_target(mission* miss, const std::vector<std::string>& omter_ids) {
-    reveal_target(miss, random_entry(omter_ids));
 }
 
 bool mission_util::reveal_road(
@@ -475,7 +472,7 @@ mission_target_params mission_util::parse_mission_om_target(const JsonObject& jo
 
 void mission_util::set_reveal(
     const std::string& terrain, std::vector<std::function<void(mission* miss)>>& funcs) {
-    const auto mission_func = [terrain](mission* miss) { reveal_target(miss, terrain); };
+    const auto mission_func = [terrain](mission* miss) { reveal_target(miss, {terrain}); };
     funcs.emplace_back(mission_func);
 }
 
@@ -483,7 +480,9 @@ void mission_util::set_reveal_any(
     const JsonArray& ja, std::vector<std::function<void(mission* miss)>>& funcs) {
     std::vector<std::string> terrains;
     for (const std::string terrain : ja) { terrains.push_back(terrain); }
-    const auto mission_func = [terrains](mission* miss) { reveal_any_target(miss, terrains); };
+    const auto mission_func = [terrains](mission* miss) {
+        reveal_target(miss, {random_entry(terrains)});
+    };
     funcs.emplace_back(mission_func);
 }
 
@@ -684,6 +683,14 @@ static bool load_funcs(
     if (jo.has_string("reveal_om_ter")) {
         const std::string target_terrain = jo.get_string("reveal_om_ter");
         mission_util::set_reveal(target_terrain, funcs);
+    } else if (jo.has_object("reveal_om_ter")) {
+        const JsonObject reveal = jo.get_object("reveal_om_ter");
+        std::vector<std::string> alternatives;
+        for (const std::string type : reveal.get_array("any_of")) { alternatives.push_back(type); }
+        if (alternatives.empty()) { reveal.throw_error("Expected at least one terrain", "any_of"); }
+        funcs.emplace_back([alternatives = std::move(alternatives)](mission* miss) {
+            reveal_target(miss, alternatives);
+        });
     } else if (jo.has_member("reveal_om_ter")) {
         mission_util::set_reveal_any(jo.get_array("reveal_om_ter"), funcs);
     } else if (jo.has_member("assign_mission_target")) {

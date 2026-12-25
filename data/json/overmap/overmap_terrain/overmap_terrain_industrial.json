@@ -200,7 +200,11 @@
     "land_use": "industrial",
     "name": "small warehouse",
     "sym": "w",
-    "color": "light_blue"
+    "color": "light_blue",
+    "access_openings": [
+      { "side": "north", "range": [ 4, 4 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 6, 17 ], "mode": "vehicular" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -269,14 +273,27 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "lumbermill_0_0", "lumbermill_0_1", "lumbermill_1_0", "lumbermill_1_1" ],
+    "id": "lumbermill_0_0",
     "name": "lumbermill",
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "industrial",
     "sym": "L",
     "color": "i_green",
     "extend": { "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION" ] },
-    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 3 ], "chance": 10 }
+    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 3 ], "chance": 10 },
+    "access_openings": [ { "side": "north", "range": [ 21, 23 ], "mode": "vehicular" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "lumbermill_1_0",
+    "copy-from": "lumbermill_0_0",
+    "access_openings": [ { "side": "north", "range": [ 0, 2 ], "mode": "vehicular" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "lumbermill_0_1", "lumbermill_1_1" ],
+    "copy-from": "lumbermill_0_0",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",

@@ -23,6 +23,7 @@
 #include "overmap/overmap_generation_plan.h"
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
+#include "overmap/property_access.h"
 #include "point.h"
 #include "regional_settings.h"
 #include "rng.h"
@@ -773,6 +774,64 @@ void apply_roadside(mapgendata& dat, bool rural_tee) {
     }
 }
 
+void connect_property_openings(mapgendata& dat, bool preserve_sidewalks) {
+    if (dat.pos.z() != 0) { return; }
+    using direction = om_direction::type;
+    constexpr int extent = SEEX * 2;
+    constexpr int roadside = 4;
+    enum class approach { none, walk, drive, keep_surface };
+    std::array<std::array<approach, extent>, extent> approaches{};
+    bool any = false;
+    for (const auto side : om_direction::all) {
+        if (dat.terrain_type()->has_connection(side)) { continue; }
+        // Roads opt out of mapgendata's rotation of adjacent terrain IDs.
+        const auto openings = property_access::openings_for(*dat.t_nesw[static_cast<int>(side)]);
+        if (!openings) { continue; }
+        const bool horizontal_edge = side == direction::north || side == direction::south;
+        const bool low_edge = side == direction::north || side == direction::west;
+        const auto square_at = [&](int along, int depth) {
+            const int across = low_edge ? depth : extent - 1 - depth;
+            return horizontal_edge ? point_omt_ms(along, across) : point_omt_ms(across, along);
+        };
+        for (const auto& opening : *openings) {
+            if (opening.side != om_direction::opposite(side)) { continue; }
+            any = true;
+            for (int along = opening.first; along <= opening.last; ++along) {
+                const auto approach_end = dat.m.ter(square_at(along, roadside));
+                const bool reaches_road =
+                    approach_end == t_pavement || approach_end == t_pavement_y;
+                for (int depth = 0; depth < roadside; ++depth) {
+                    const auto square = square_at(along, depth);
+                    const auto ter = dat.m.ter(square);
+                    auto& cell = approaches[square.y()][square.x()];
+                    if (ter == t_pavement || ter == t_pavement_y
+                        || (ter == t_sidewalk
+                            && (depth < 2 || preserve_sidewalks || !reaches_road))) {
+                        cell = approach::keep_surface;
+                    } else if (reaches_road && opening.use != property_access::mode::pedestrian
+                               && cell != approach::keep_surface) {
+                        cell = approach::drive;
+                    } else if (reaches_road && cell == approach::none) {
+                        cell = approach::walk;
+                    }
+                    if (!any) { return; }
+                }
+            }
+        }
+    }
+    for (int y = 0; y < extent; ++y) {
+        for (int x = 0; x < extent; ++x) {
+            const auto approach = approaches[y][x];
+            if (approach == approach::none) { continue; }
+            const point_omt_ms square(x, y);
+            if (approach != approach::keep_surface) {
+                dat.m.ter_set(square, approach == approach::drive ? t_pavement : t_sidewalk);
+            }
+            if (dat.m.has_furn(square)) { dat.m.furn_set(square, f_null); }
+        }
+    }
+}
+
 } // namespace
 
 // mapgen_road replaces previous mapgen_road_straight _end _curved _tee _four_way
@@ -1157,6 +1216,7 @@ void mapgen_road(mapgendata& dat) {
     } else if (num_dirs == 3 && !urban_junction) {
         apply_roadside(dat, true);
     }
+    connect_property_openings(dat, square_corner || urban_junction);
 }
 ///////////////////
 

@@ -71,9 +71,12 @@ neighborhood transitions and remain full-width at urban corners and junctions. R
 are sparse and restricted to open field frontage without a placed special, away from the
 ends of the tile. They are placed only after checking for existing vehicles. Rural roads
 normally keep their legacy shoulders; frontage at tagged roadside businesses and rural
-houses can gain a short sidewalk, without narrowing the driveway or furnishing it.
-Overmap edges and untreated frontage retain the existing behavior. Mapgen reads only
-overmap data and does not need to generate adjoining local maps.
+houses can gain a short sidewalk. Where a property declares an
+[opening](place-a-location-on-the-overmap.md#declare-designed-access-openings), the adjoining road
+extends the approach through its four roadside tiles to the existing pavement, keeping the
+sidewalk continuous and the opening clear of furnishings. It does not cut new paths into
+intersections or across deep corners. Undeclared frontage retains its existing behavior.
+Mapgen reads only overmap data and does not need to generate adjoining local maps.
 
 ## Rural roads and properties
 

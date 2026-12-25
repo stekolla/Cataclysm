@@ -43,7 +43,6 @@
   {
     "type": "overmap_terrain",
     "id": [
-      "2Story01_1",
       "2Story01_2",
       "2Story02_1",
       "2Story02_2",
@@ -100,10 +99,7 @@
       "garden_house_1_floor_1",
       "garden_house_1_floor_2",
       "house_01",
-      "house_02",
       "house_03",
-      "house_04",
-      "house_05",
       "house_05ab",
       "house_06",
       "house_07",
@@ -120,7 +116,6 @@
       "house_18",
       "house_19",
       "house_20",
-      "house_21",
       "house_22",
       "house_22ab",
       "house_23",

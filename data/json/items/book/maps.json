@@ -317,6 +317,8 @@
         "lake_dock_small",
         "lake_shore_dock_small",
         "boat_rental",
+        "boat_rental_front_walk",
+        "boat_rental_setback_walk",
         "marina",
         "lighthouse",
         "sealab_small_surface",

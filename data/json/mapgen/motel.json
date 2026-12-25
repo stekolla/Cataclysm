@@ -429,8 +429,8 @@
         { "chunks": [ "sub_t_stairs_up" ], "x": 46, "y": 35, "neighbors": { "above": [ "2fmotel_3_f2" ] } },
         { "chunks": [ "sub_t_stairs_up" ], "x": 12, "y": 13, "neighbors": { "above": [ "2fmotel_1_f2" ] } },
         { "chunks": [ "10x10_road_crossing" ], "x": 37, "y": 13, "neighbors": { "east": [ "road" ] } },
-        { "chunks": [ "2x2_sidewalk_right" ], "x": 46, "y": 13, "neighbors": { "east": [ "road" ] } },
-        { "chunks": [ "2x2_sidewalk_right" ], "x": 46, "y": 34, "neighbors": { "east": [ "road" ] } }
+        { "chunks": [ "2x2_sidewalk_right" ], "x": 46, "y": 13 },
+        { "chunks": [ "2x2_sidewalk_right" ], "x": 46, "y": 34 }
       ]
     }
   },

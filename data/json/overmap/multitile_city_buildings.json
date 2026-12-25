@@ -15,7 +15,11 @@
     "locations": [ "land" ],
     "overmaps": [
       { "point": [ 0, 0, -1 ], "overmap": "2Story02_basement_north" },
-      { "point": [ 0, 0, 0 ], "overmap": "2Story02_1_north" },
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "2Story02_1_north",
+        "overmap_variants": [ [ "2Story02_1_drive_right_north", 50 ], [ "2Story02_1_drive_left_north", 50 ] ]
+      },
       { "point": [ 0, 0, 1 ], "overmap": "2Story02_2_north" },
       { "point": [ 0, 0, 2 ], "overmap": "2Story02_roof_north" }
     ]
@@ -36,7 +40,16 @@
     "locations": [ "land" ],
     "overmaps": [
       { "point": [ 0, 0, -1 ], "overmap": "2storyModern01_basement_north", "locations": [ "land" ] },
-      { "point": [ 0, 0, 0 ], "overmap": "2storyModern01_first_north", "locations": [ "land" ] },
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "2storyModern01_first_north",
+        "locations": [ "land" ],
+        "overmap_variants": [
+          [ "2storyModern01_first_drive_north", 20 ],
+          [ "2storyModern01_first_walk_north", 20 ],
+          [ "2storyModern01_first_forecourt_north", 20 ]
+        ]
+      },
       { "point": [ 0, 0, 1 ], "overmap": "2storyModern01_second_north", "locations": [ "land" ] },
       { "point": [ 0, 0, 2 ], "overmap": "2storyModern01_roof_north", "locations": [ "land" ] }
     ]
@@ -343,7 +356,11 @@
     "locations": [ "land" ],
     "overmaps": [
       { "point": [ 0, 0, -1 ], "overmap": "bungalow26_basement_north" },
-      { "point": [ 0, 0, 0 ], "overmap": "bungalow26_north" },
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "bungalow26_north",
+        "overmap_variants": [ [ "bungalow26_wide_walk_north", 100 ], [ "bungalow26_narrow_walk_north", 50 ] ]
+      },
       { "point": [ 0, 0, 1 ], "overmap": "bungalow26_roof_north" }
     ]
   },
@@ -373,7 +390,11 @@
     "locations": [ "land" ],
     "overmaps": [
       { "point": [ 0, 0, -1 ], "overmap": "bungalow29_basement_north" },
-      { "point": [ 0, 0, 0 ], "overmap": "bungalow29_north" },
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "bungalow29_north",
+        "overmap_variants": [ [ "bungalow29_walk_north", 20 ], [ "bungalow29_drive_north", 20 ] ]
+      },
       { "point": [ 0, 0, 1 ], "overmap": "bungalow29_roof_north" }
     ]
   },
@@ -1295,7 +1316,14 @@
     "type": "city_building",
     "id": "house_03",
     "locations": [ "land" ],
-    "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "house_03_north" }, { "point": [ 0, 0, 1 ], "overmap": "house_03_roof_north" } ]
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "house_03_north",
+        "overmap_variants": [ [ "house_03_wide_walk_north", 100 ], [ "house_03_narrow_walk_north", 60 ] ]
+      },
+      { "point": [ 0, 0, 1 ], "overmap": "house_03_roof_north" }
+    ]
   },
   {
     "type": "city_building",
@@ -1552,7 +1580,14 @@
     "type": "city_building",
     "id": "house_22ab",
     "locations": [ "land" ],
-    "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "house_22ab_north" }, { "point": [ 0, 0, 1 ], "overmap": "house_22_roof_north" } ]
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "house_22ab_north",
+        "overmap_variants": [ [ "house_22ab_lawn_north", 20 ], [ "house_22ab_walk_north", 40 ] ]
+      },
+      { "point": [ 0, 0, 1 ], "overmap": "house_22_roof_north" }
+    ]
   },
   {
     "type": "city_building",
@@ -2985,14 +3020,14 @@
     "id": "office_tower",
     "locations": [ "land" ],
     "overmaps": [
-      { "point": [ 0, 0, 0 ], "overmap": "office_tower_1" },
-      { "point": [ 1, 0, 0 ], "overmap": "office_tower_1_entrance" },
-      { "point": [ 0, 1, 0 ], "overmap": "office_tower_1" },
-      { "point": [ 1, 1, 0 ], "overmap": "office_tower_1" },
-      { "point": [ 0, 0, -1 ], "overmap": "office_tower_b" },
-      { "point": [ 1, 0, -1 ], "overmap": "office_tower_b_entrance" },
-      { "point": [ 0, 1, -1 ], "overmap": "office_tower_b" },
-      { "point": [ 1, 1, -1 ], "overmap": "office_tower_b" }
+      { "point": [ 0, 0, 0 ], "overmap": "office_tower_1_lobby_south" },
+      { "point": [ 1, 0, 0 ], "overmap": "office_tower_1_entry_south" },
+      { "point": [ 0, 1, 0 ], "overmap": "office_tower_1_rear_south" },
+      { "point": [ 1, 1, 0 ], "overmap": "office_tower_1_offices_south" },
+      { "point": [ 0, 0, -1 ], "overmap": "office_tower_b_lobby_south" },
+      { "point": [ 1, 0, -1 ], "overmap": "office_tower_b_entry_south" },
+      { "point": [ 0, 1, -1 ], "overmap": "office_tower_b_rear_south" },
+      { "point": [ 1, 1, -1 ], "overmap": "office_tower_b_offices_south" }
     ]
   },
   {
@@ -3710,7 +3745,14 @@
     "type": "city_building",
     "id": "s_vfw",
     "locations": [ "land" ],
-    "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "s_vfw_north" }, { "point": [ 0, 0, 1 ], "overmap": "s_vfw_roof_north" } ]
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "s_vfw_north",
+        "overmap_variants": [ [ "s_vfw_north_walk_north", 500 ], [ "s_vfw_east_walk_north", 500 ] ]
+      },
+      { "point": [ 0, 0, 1 ], "overmap": "s_vfw_roof_north" }
+    ]
   },
   {
     "type": "city_building",
@@ -4066,7 +4108,14 @@
     "type": "city_building",
     "id": "s_garage",
     "locations": [ "land" ],
-    "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "s_garage_north" }, { "point": [ 0, 0, 1 ], "overmap": "s_garage_roof_north" } ]
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "s_garage_north",
+        "overmap_variants": [ [ "s_garage_two_bays_north", 850 ], [ "s_garage_electric_north", 150 ] ]
+      },
+      { "point": [ 0, 0, 1 ], "overmap": "s_garage_roof_north" }
+    ]
   },
   {
     "type": "city_building",
@@ -5052,5 +5101,119 @@
     "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "nether_lesser_incursion_north" } ],
     "locations": [ "land" ],
     "spawns": { "group": "GROUP_NETHER_LESSER_INCURSION", "population": [ 20, 32 ], "radius": [ 0, 1 ] }
+  },
+  {
+    "type": "city_building",
+    "id": "FakeSpecial_park",
+    "locations": [ "land", "swamp" ],
+    "flags": [ "ELECTRIC_GRID" ],
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "park_north",
+        "overmap_variants": [
+          [ "park_open_north", 2500 ],
+          [ "park_crosswalks_north", 1000 ],
+          [ "park_centered_paths_north", 900 ],
+          [ "park_picnic_north", 300 ],
+          [ "park_curved_walk_north", 300 ],
+          [ "park_pavilion_north", 100 ]
+        ]
+      }
+    ]
+  },
+  {
+    "type": "city_building",
+    "id": "FakeSpecial_publicgarden",
+    "locations": [ "land", "swamp" ],
+    "flags": [ "ELECTRIC_GRID" ],
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "publicgarden_north",
+        "overmap_variants": [ [ "publicgarden_plaza_north", 100 ], [ "publicgarden_fenced_north", 100 ] ]
+      }
+    ]
+  },
+  {
+    "type": "city_building",
+    "id": "FakeSpecial_smallscrapyard",
+    "locations": [ "land", "swamp" ],
+    "flags": [ "ELECTRIC_GRID" ],
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "smallscrapyard_north",
+        "overmap_variants": [
+          [ "smallscrapyard_wide_gate_north", 100 ],
+          [ "smallscrapyard_narrow_gate_north", 100 ],
+          [ "smallscrapyard_setback_gate_north", 100 ]
+        ]
+      }
+    ]
+  },
+  {
+    "type": "city_building",
+    "id": "FakeSpecial_cemetery_small",
+    "locations": [ "land", "swamp" ],
+    "flags": [ "ELECTRIC_GRID" ],
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "cemetery_small_north",
+        "overmap_variants": [
+          [ "cemetery_small_promenade_north", 100 ],
+          [ "cemetery_small_open_north", 200 ],
+          [ "cemetery_small_cross_paths_north", 100 ],
+          [ "cemetery_small_trail_north", 100 ],
+          [ "cemetery_small_paved_gate_north", 100 ]
+        ]
+      }
+    ]
+  },
+  {
+    "type": "city_building",
+    "id": "FakeSpecial_emptyresidentiallot",
+    "locations": [ "land", "swamp" ],
+    "flags": [ "ELECTRIC_GRID" ],
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "emptyresidentiallot_north",
+        "overmap_variants": [ [ "emptyresidentiallot_open_north", 400 ], [ "emptyresidentiallot_drive_north", 100 ] ]
+      }
+    ]
+  },
+  {
+    "type": "city_building",
+    "id": "FakeSpecial_emptycommerciallot",
+    "locations": [ "land", "swamp" ],
+    "flags": [ "ELECTRIC_GRID" ],
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "emptycommerciallot_north",
+        "overmap_variants": [ [ "emptycommerciallot_gate_north", 400 ], [ "emptycommerciallot_open_north", 600 ] ]
+      }
+    ]
+  },
+  {
+    "type": "city_building",
+    "id": "FakeSpecial_construction_site",
+    "locations": [ "land", "swamp" ],
+    "flags": [ "ELECTRIC_GRID" ],
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "construction_site_north",
+        "overmap_variants": [
+          [ "construction_site_open_north", 200 ],
+          [ "construction_site_fenced_north", 100 ],
+          [ "construction_site_walk_north", 100 ],
+          [ "construction_site_lane_north", 100 ],
+          [ "construction_site_two_walks_north", 100 ]
+        ]
+      }
+    ]
   }
 ]

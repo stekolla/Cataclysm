@@ -12,7 +12,18 @@
       { "point": [ 1, 0, -1 ], "overmap": "municipal_reactor_ware_b_north" },
       { "point": [ 0, 1, 0 ], "overmap": "road_ew" },
       { "point": [ 1, 1, 0 ], "overmap": "road_end_east" },
-      { "point": [ 0, 2, 0 ], "overmap": "park_north" },
+      {
+        "point": [ 0, 2, 0 ],
+        "overmap": "park_north",
+        "overmap_variants": [
+          [ "park_open_north", 2500 ],
+          [ "park_crosswalks_north", 1000 ],
+          [ "park_centered_paths_north", 900 ],
+          [ "park_picnic_north", 300 ],
+          [ "park_curved_walk_north", 300 ],
+          [ "park_pavilion_north", 100 ]
+        ]
+      },
       { "point": [ 1, 2, 0 ], "overmap": "office_cubical_north" },
       { "point": [ -1, 2, 0 ], "overmap": "pwr_sub_s_north" },
       { "point": [ -1, 0, 0 ], "overmap": "s_lot" }

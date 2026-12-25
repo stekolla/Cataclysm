@@ -1,7 +1,7 @@
 [
   {
     "method": "json",
-    "om_terrain": "house_22ab",
+    "om_terrain": [ "house_22ab", "house_22ab_lawn" ],
     "type": "mapgen",
     "weight": 20,
     "object": {
@@ -58,7 +58,7 @@
   },
   {
     "method": "json",
-    "om_terrain": "house_22ab",
+    "om_terrain": "house_22ab_walk",
     "type": "mapgen",
     "weight": 40,
     "object": {

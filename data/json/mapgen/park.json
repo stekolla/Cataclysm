@@ -2,7 +2,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": "park",
+    "om_terrain": [ "park", "park_open" ],
     "//": "Playground",
     "weight": 500,
     "object": {
@@ -42,7 +42,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": "park",
+    "om_terrain": "park_open",
     "//": "Basketball Court",
     "weight": 700,
     "object": {
@@ -81,7 +81,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": "park",
+    "om_terrain": "park_open",
     "//": "Tennis Court",
     "weight": 500,
     "object": {
@@ -120,7 +120,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": "park",
+    "om_terrain": "park_open",
     "//": "Volleyball Court",
     "weight": 300,
     "object": {
@@ -160,7 +160,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": "park",
+    "om_terrain": "park_crosswalks",
     "//": "Scenic Park",
     "weight": 500,
     "object": {
@@ -201,7 +201,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": "park",
+    "om_terrain": "park_crosswalks",
     "//": "Scenic Park",
     "weight": 500,
     "object": {
@@ -241,7 +241,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": "park",
+    "om_terrain": "park_centered_paths",
     "//": "Dog Park",
     "weight": 500,
     "object": {
@@ -312,7 +312,7 @@
   },
   {
     "method": "json",
-    "om_terrain": "park",
+    "om_terrain": "park_picnic",
     "//": "Picnic Park",
     "type": "mapgen",
     "weight": 300,
@@ -368,7 +368,7 @@
   },
   {
     "method": "json",
-    "om_terrain": "park",
+    "om_terrain": "park_open",
     "//": "Picnic Park",
     "type": "mapgen",
     "weight": 200,
@@ -424,7 +424,7 @@
   },
   {
     "method": "json",
-    "om_terrain": "park",
+    "om_terrain": "park_open",
     "//": "Playground",
     "type": "mapgen",
     "weight": 300,
@@ -473,7 +473,7 @@
   },
   {
     "method": "json",
-    "om_terrain": "park",
+    "om_terrain": "park_curved_walk",
     "//": "Scenic Park",
     "type": "mapgen",
     "weight": 300,
@@ -513,7 +513,7 @@
   },
   {
     "method": "json",
-    "om_terrain": "park",
+    "om_terrain": "park_centered_paths",
     "//": "Scenic Park",
     "type": "mapgen",
     "weight": 400,
@@ -554,7 +554,7 @@
   },
   {
     "method": "json",
-    "om_terrain": "park",
+    "om_terrain": "park_pavilion",
     "//": "Pavilion",
     "type": "mapgen",
     "weight": 100,

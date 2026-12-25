@@ -367,12 +367,25 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "fire_station", "fire_station_1" ],
+    "id": "fire_station",
     "name": "fire station",
     "copy-from": "generic_city_building",
     "land_use": "institutional",
     "sym": "F",
-    "color": "red"
+    "color": "red",
+    "access_openings": [
+      { "side": "north", "range": [ 5, 5 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 6, 22 ], "mode": "vehicular" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "fire_station_1",
+    "copy-from": "fire_station",
+    "access_openings": [
+      { "side": "north", "range": [ 2, 18 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 21, 21 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",

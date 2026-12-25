@@ -116,6 +116,9 @@ public:
     auto can_spawn(int city_size) const -> bool;
     /** Returns terrain at the given point. */
     auto get_terrain_at(const tripoint_rel_omt& p) const -> const oter_str_id&;
+    auto matches_terrain_at(
+        const tripoint_rel_omt& p, const oter_id& terrain, om_direction::type rotation) const
+        -> bool;
     /** @returns true if this special requires a city */
     auto requires_city() const -> bool;
     /** @returns whether the special at specified tripoint can belong to the specified city. */

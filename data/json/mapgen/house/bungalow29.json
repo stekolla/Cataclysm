@@ -86,7 +86,7 @@
   },
   {
     "type": "mapgen",
-    "om_terrain": "bungalow29",
+    "om_terrain": [ "bungalow29", "bungalow29_walk" ],
     "//": "ground floor - variant 1",
     "weight": 20,
     "method": "json",
@@ -134,7 +134,7 @@
   },
   {
     "type": "mapgen",
-    "om_terrain": "bungalow29",
+    "om_terrain": "bungalow29_drive",
     "//": "ground floor - variant 2",
     "weight": 20,
     "method": "json",

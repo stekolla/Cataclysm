@@ -50,7 +50,7 @@
       },
       "place_signs": [ { "signage": "Empty lot, great for your small business! Call <full_name> at 555-2117!", "x": 9, "y": 3 } ]
     },
-    "om_terrain": "emptycommerciallot",
+    "om_terrain": [ "emptycommerciallot", "emptycommerciallot_gate" ],
     "type": "mapgen",
     "weight": 100
   },
@@ -107,7 +107,7 @@
         "t": "t_concrete"
       }
     },
-    "om_terrain": "emptycommerciallot",
+    "om_terrain": "emptycommerciallot_open",
     "type": "mapgen",
     "weight": 100
   },
@@ -152,7 +152,7 @@
         { "signage": "Call <family_name> Family Realty at 555-3130!", "x": 13, "y": 6 }
       ]
     },
-    "om_terrain": "emptycommerciallot",
+    "om_terrain": "emptycommerciallot_open",
     "type": "mapgen",
     "weight": 100
   },
@@ -190,7 +190,7 @@
       "terrain": { "+": "t_chaingate_l", "'": "t_dirt", ".": "t_grass", "P": "t_chainfence_v", "_": "t_dirt", "|": "t_chainfence_v" },
       "place_signs": [ { "signage": "SOLD!", "x": 14, "y": 2 }, { "signage": "East <city> Realty!", "x": 15, "y": 2 } ]
     },
-    "om_terrain": "emptycommerciallot",
+    "om_terrain": "emptycommerciallot_gate",
     "type": "mapgen",
     "weight": 100
   },
@@ -236,7 +236,7 @@
       },
       "place_signs": [ { "signage": "Lot for sale!", "x": 7, "y": 2 }, { "signage": "Call for more info. 555-7723", "x": 8, "y": 2 } ]
     },
-    "om_terrain": "emptycommerciallot",
+    "om_terrain": "emptycommerciallot_gate",
     "type": "mapgen",
     "weight": 100
   },
@@ -324,7 +324,7 @@
         "|": "t_chainfence"
       }
     },
-    "om_terrain": "emptycommerciallot",
+    "om_terrain": "emptycommerciallot_gate",
     "type": "mapgen",
     "weight": 100
   },
@@ -421,7 +421,7 @@
       },
       "place_signs": [ { "signage": "Private Property!", "x": 3, "y": 3 }, { "signage": "NO Dumping!", "x": 20, "y": 3 } ]
     },
-    "om_terrain": "emptycommerciallot",
+    "om_terrain": "emptycommerciallot_open",
     "type": "mapgen",
     "weight": 100
   },
@@ -487,7 +487,7 @@
         "|": "t_chainfence"
       }
     },
-    "om_terrain": "emptycommerciallot",
+    "om_terrain": "emptycommerciallot_open",
     "type": "mapgen",
     "weight": 100
   },
@@ -566,7 +566,7 @@
         "|": "t_concrete_wall"
       }
     },
-    "om_terrain": "emptycommerciallot",
+    "om_terrain": "emptycommerciallot_open",
     "type": "mapgen",
     "weight": 100
   },
@@ -635,7 +635,7 @@
         "_": [ "t_grass", "t_grass", "t_grass", "t_grass", "t_grass", "t_grass", "t_dirt" ]
       }
     },
-    "om_terrain": "emptycommerciallot",
+    "om_terrain": "emptycommerciallot_open",
     "type": "mapgen",
     "weight": 100
   }

@@ -180,7 +180,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_entry", "mansion_wild", "mansion_e2" ],
+    "om_terrain": "mansion_e2",
     "weight": 1000,
     "object": {
       "fill_ter": "t_floor",
@@ -440,7 +440,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_t", "mansion_t2" ],
+    "om_terrain": "mansion_t2",
     "weight": 1100,
     "object": {
       "fill_ter": "t_floor",
@@ -594,7 +594,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_t", "mansion_t2" ],
+    "om_terrain": "mansion_t2",
     "weight": 1000,
     "object": {
       "fill_ter": "t_floor",
@@ -758,7 +758,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_t", "mansion_t4" ],
+    "om_terrain": "mansion_t4",
     "weight": 1100,
     "object": {
       "fill_ter": "t_floor",
@@ -910,7 +910,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_t", "mansion_t5" ],
+    "om_terrain": "mansion_t5",
     "weight": 400,
     "object": {
       "fill_ter": "t_floor",
@@ -1073,7 +1073,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_t", "mansion_t6" ],
+    "om_terrain": "mansion_t6",
     "weight": 1000,
     "object": {
       "fill_ter": "t_floor",
@@ -1237,7 +1237,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_t", "mansion_t7" ],
+    "om_terrain": "mansion_t7",
     "weight": 1000,
     "object": {
       "fill_ter": "t_floor",
@@ -1519,7 +1519,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_+", "mansion_+2" ],
+    "om_terrain": "mansion_+2",
     "weight": 900,
     "object": {
       "fill_ter": "t_floor",
@@ -1660,7 +1660,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_+", "mansion_+3" ],
+    "om_terrain": "mansion_+3",
     "weight": 800,
     "object": {
       "fill_ter": "t_floor",
@@ -1802,7 +1802,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_+", "mansion_+4" ],
+    "om_terrain": "mansion_+4",
     "weight": 1000,
     "object": {
       "fill_ter": "t_floor",
@@ -2076,7 +2076,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_c", "mansion_c2" ],
+    "om_terrain": "mansion_c2",
     "weight": 1000,
     "object": {
       "fill_ter": "t_floor",
@@ -2225,7 +2225,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_c", "mansion_c3" ],
+    "om_terrain": "mansion_c3",
     "weight": 500,
     "object": {
       "fill_ter": "t_floor",
@@ -2369,7 +2369,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_c", "mansion_c4" ],
+    "om_terrain": "mansion_c4",
     "weight": 1000,
     "object": {
       "fill_ter": "t_floor",
@@ -2518,7 +2518,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "mansion_c", "mansion_c5" ],
+    "om_terrain": "mansion_c5",
     "weight": 1000,
     "object": {
       "fill_ter": "t_floor",

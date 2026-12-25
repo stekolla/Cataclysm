@@ -70,7 +70,7 @@
       },
       "place_signs": [ { "signage": "Cheap lot for sale! Call <given_name> at 555-5151!", "x": 12, "y": 1 } ]
     },
-    "om_terrain": "emptyresidentiallot",
+    "om_terrain": [ "emptyresidentiallot", "emptyresidentiallot_open" ],
     "type": "mapgen",
     "weight": 100
   },
@@ -138,7 +138,7 @@
         { "signage": "Call <given_name> with <family_name> Realty at 555-6288!", "x": 12, "y": 2 }
       ]
     },
-    "om_terrain": "emptyresidentiallot",
+    "om_terrain": "emptyresidentiallot_open",
     "type": "mapgen",
     "weight": 100
   },
@@ -175,7 +175,7 @@
       "terrain": { ".": "t_grass", "4": "t_tree_pine", "P": "t_grass", "_": "t_dirt", "t": "t_tree_willow" },
       "place_signs": [ { "signage": "Beautiful lot with some natural privacy! Call <full_name> at 555-3927!", "x": 9, "y": 1 } ]
     },
-    "om_terrain": "emptyresidentiallot",
+    "om_terrain": "emptyresidentiallot_open",
     "type": "mapgen",
     "weight": 100
   },
@@ -220,7 +220,7 @@
       },
       "place_signs": [ { "signage": "Property for sale, call <city> Real Estate at 555-8255!", "x": 12, "y": 3 } ]
     },
-    "om_terrain": "emptyresidentiallot",
+    "om_terrain": "emptyresidentiallot_open",
     "type": "mapgen",
     "weight": 100
   },
@@ -257,7 +257,7 @@
       "terrain": { ".": "t_grass", "4": "t_tree_willow", "P": "t_grass", "_": "t_pavement", "d": "t_dirt" },
       "place_signs": [ { "signage": "Lot SOLD!", "x": 14, "y": 4 } ]
     },
-    "om_terrain": "emptyresidentiallot",
+    "om_terrain": "emptyresidentiallot_drive",
     "type": "mapgen",
     "weight": 100
   }

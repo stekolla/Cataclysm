@@ -62,6 +62,37 @@ Check whether the caller needs an exact ID, a type, or a prefix. For `OtMatchTyp
 The matcher handles the separator. When changing a mission or start location, check the
 rotated terrain variants the caller can actually find.
 
+## Declare designed access openings
+
+On a concrete overmap terrain, `access_openings` describes how the property was designed to meet
+its surroundings. Declare entrances, not every traversable lawn edge or the path left clear after
+damage. A seam between tiles of the same property is not an exterior opening.
+
+```json
+"access_openings": [
+  { "side": "north", "range": [5, 10], "mode": "shared" },
+  { "side": "east", "range": [14, 15], "mode": "pedestrian" }
+]
+```
+
+Use `north`, `east`, `south`, or `west`, and `pedestrian`, `vehicular`, or `shared`. Ranges are
+inclusive, from 0 through 23, measured west to east on the north and south sides and north to south
+on the east and west sides. Use the north-facing generated layout, including any fixed mapgen
+rotation. The overmap terrain's placement rotation turns the openings with the layout. Do not
+overlap ranges on the same side; use `shared` where a driveway also serves as a walk.
+
+Omit the field if the layout has not been audited; use `[]` if it has no designed exterior
+opening. Review each weighted recipe, including nests and random rotations that can change access.
+Recipes with different intended openings must use different terrain IDs. For alternatives at the
+same cell of a fixed placement, `overmap_variants` takes `[terrain ID, weight]` pairs. Keep `overmap`
+as the base used for placement checks and recognition of older sites. Match its land use on all
+alternatives. Do not use independent cell choices for layouts that must align across tiles or floors.
+
+Adjoining road mapgen uses declared openings to keep the roadside clear and connect designed
+approaches. Declarations do not require or build a road or choose a site orientation. Use
+special `connections` for overmap infrastructure and `site_anchors` for named positions inside
+the site.
+
 ## Prefer rural frontage
 
 On a repeatable fixed special with a surface `local_road` connection, use one of these

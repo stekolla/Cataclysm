@@ -488,14 +488,27 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "bus_stat_0", "bus_stat_1" ],
+    "id": "bus_stat_0",
     "name": "bus station",
     "land_use": "transportation",
     "sym": "B",
     "color": "i_light_cyan",
     "see_cost": 2,
     "extras": "build",
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 12, 12 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 13, 20 ], "mode": "vehicular" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "bus_stat_1",
+    "copy-from": "bus_stat_0",
+    "access_openings": [
+      { "side": "north", "range": [ 13, 20 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 21, 21 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",

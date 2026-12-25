@@ -2,7 +2,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "s_vfw" ],
+    "om_terrain": [ "s_vfw", "s_vfw_north_walk" ],
     "weight": 500,
     "object": {
       "fill_ter": "t_floor",
@@ -85,7 +85,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "s_vfw" ],
+    "om_terrain": "s_vfw_east_walk",
     "//": "Variant with a space for displaying a vehicle, leaves enough room for mods that add larger vehicles",
     "weight": 500,
     "object": {

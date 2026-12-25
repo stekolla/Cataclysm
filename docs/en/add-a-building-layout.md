@@ -202,6 +202,11 @@ in the parent mapgen.
 
 ## Verify the result
 
+When multiple recipes use one overmap terrain ID, compare their intended external approaches in
+every supported rotation. Check nests that can move or change an opening. Use the
+[terrain access contract](place-a-location-on-the-overmap.md#declare-designed-access-openings)
+to record the reviewed boundary openings; do not combine incompatible entrances into one list.
+
 1. Check registration and references with `python3 scripts/data_query.py location validate ID`
    and run the applicable
    [data-load check](../../tests/README.md#choose-validation-by-change).

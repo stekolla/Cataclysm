@@ -337,7 +337,8 @@ class LocationIndex:
             urban_weight = metadata.get("urban_weight", weight)
             target = self._special_key(identity)
             if target not in self.nodes and (TERRAIN, identity) in self.nodes:
-                target = (TERRAIN, identity)
+                synthesized = self._special_key(f"FakeSpecial_{identity}")
+                target = synthesized if synthesized in self.nodes else (TERRAIN, identity)
             self.city_candidates.add(target)
             field = f"city.catalog.{identity}"
             self.edge(BASELINE, target, "city_catalog", field, entry.source,
@@ -409,6 +410,10 @@ class LocationIndex:
             name = self._terrain_reference(key, value, f"{path}.overmap", tile_source, "tile",
                                            **({} if mutable else {"point": point}))
             if not mutable:
+                for variant, field, metadata in weighted(obj(tile).get("overmap_variants"),
+                                                         f"{path}.overmap_variants"):
+                    self._terrain_reference(key, variant, field, tile_source, "tile_variant",
+                                            point=point, **metadata)
                 if not isinstance(point, list) or len(point) != 3 or any(type(p) is not int for p in point):
                     self.finding(key, "error", "invalid_tile_point", "Invalid overmap tile point",
                                  tile_source, field=f"{path}.point")

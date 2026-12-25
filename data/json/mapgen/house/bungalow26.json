@@ -96,7 +96,7 @@
   {
     "//": "ground floor: layout a",
     "type": "mapgen",
-    "om_terrain": "bungalow26",
+    "om_terrain": [ "bungalow26", "bungalow26_wide_walk" ],
     "weight": 50,
     "method": "json",
     "object": {
@@ -158,7 +158,7 @@
   {
     "//": "ground floor: moving day",
     "type": "mapgen",
-    "om_terrain": "bungalow26",
+    "om_terrain": "bungalow26_wide_walk",
     "weight": 50,
     "method": "json",
     "object": {
@@ -238,7 +238,7 @@
   {
     "//": "ground floor: layout b",
     "type": "mapgen",
-    "om_terrain": "bungalow26",
+    "om_terrain": "bungalow26_narrow_walk",
     "weight": 50,
     "method": "json",
     "object": {

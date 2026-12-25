@@ -64,7 +64,7 @@
         "|": "t_wall"
       }
     },
-    "om_terrain": "boat_rental",
+    "om_terrain": [ "boat_rental", "boat_rental_front_walk" ],
     "type": "mapgen",
     "weight": 100
   },
@@ -132,7 +132,7 @@
         "|": "t_wall_log"
       }
     },
-    "om_terrain": "boat_rental",
+    "om_terrain": "boat_rental_setback_walk",
     "type": "mapgen",
     "weight": 100
   },
@@ -203,7 +203,7 @@
         "|": "t_wall_log"
       }
     },
-    "om_terrain": "boat_rental",
+    "om_terrain": "boat_rental_setback_walk",
     "type": "mapgen",
     "weight": 100
   }

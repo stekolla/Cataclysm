@@ -683,7 +683,8 @@
     "copy-from": "generic_rural_building",
     "land_use": "residential",
     "name": "rural house",
-    "sym": "^"
+    "sym": "^",
+    "access_openings": [ { "side": "north", "range": [ 11, 13 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",

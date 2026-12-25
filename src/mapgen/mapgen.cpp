@@ -4411,7 +4411,8 @@ auto mapgen_constructor::draw_map(mapgendata& dat, const mapgen_generate_options
         ZoneScopedN("draw_map_fallback");
         const mapgen_trace::source_scope trace(
             {.operation = "builtin_fallback", .id = function_key});
-        if (is_ot_match("office", terrain_type, ot_match_type::prefix)) {
+        if (is_ot_match("office", terrain_type, ot_match_type::prefix)
+            && terrain_type->is_hardcoded()) {
             draw_office_tower(dat);
         } else if (is_ot_match("temple", terrain_type, ot_match_type::prefix)) {
             draw_temple(dat);
@@ -4443,6 +4444,51 @@ const int EAST_EDGE = 2 * SEEX - 1;
 
 void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
     const oter_id& terrain_type = dat.terrain_type();
+    enum class part { entrance, offices, lobby, rear };
+    const std::string_view id = terrain_type->get_type_id().str();
+    const auto legacy_layout = [&](const oter_id& room, const oter_id& entry) {
+        if (terrain_type == entry) {
+            return std::pair{
+                part::entrance,
+                dat.north() == room && dat.west() == room   ? 3
+                : dat.north() == room && dat.east() == room ? 0
+                : dat.east() == room && dat.south() == room ? 1
+                : dat.west() == room && dat.south() == room
+                    ? 2
+                    : 0};
+        }
+        for (int side = 0; side < 4; ++side) {
+            if (dat.t_nesw[side] != entry) { continue; }
+            if (dat.t_nesw[(side + 3) % 4] == room) {
+                return std::pair{part::offices, (side + 2) % 4};
+            }
+            if (dat.t_nesw[(side + 1) % 4] == room) {
+                return std::pair{part::lobby, (side + 1) % 4};
+            }
+        }
+        return std::pair{
+            part::rear,
+            dat.west() == room && dat.north() == room   ? 1
+            : dat.east() == room && dat.north() == room ? 2
+            : dat.east() == room && dat.south() == room
+                ? 3
+                : 0};
+    };
+    const bool basement = id.starts_with("office_tower_b");
+    const auto [layout, turns] = [&] {
+        if (id.ends_with("_entry")) {
+            return std::pair{part::entrance, terrain_type->get_rotation()};
+        }
+        if (id.ends_with("_offices")) {
+            return std::pair{part::offices, terrain_type->get_rotation()};
+        }
+        if (id.ends_with("_lobby")) { return std::pair{part::lobby, terrain_type->get_rotation()}; }
+        if (id.ends_with("_rear")) { return std::pair{part::rear, terrain_type->get_rotation()}; }
+        // Only old overmaps lack an explicit layout and rotation.
+        return basement
+                 ? legacy_layout(oter_id("office_tower_b"), oter_id("office_tower_b_entrance"))
+                 : legacy_layout(oter_id("office_tower_1"), oter_id("office_tower_1_entrance"));
+    }();
     const auto place_office_chairs = [&]() {
         int num_chairs = rng(0, 6);
         for (int i = 0; i < num_chairs; i++) {
@@ -4482,7 +4528,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
         f_table, f_null, f_null, f_null, f_null, f_toilet, f_null, f_fridge, f_bookcase, f_chair,
         f_counter, f_desk, f_locker);
 
-    if (terrain_type == "office_tower_1_entrance") {
+    if (!basement && layout == part::entrance) {
         dat.fill_groundcover();
         mapf::formatted_set_simple(
             this, point_omt_ms::zero(),
@@ -4526,23 +4572,11 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
             place_spawns(GROUP_ZOMBIE_COP, 2, point_omt_ms(10, 10), point_omt_ms(14, 10), 0.1);
         }
         place_office_chairs();
-
-        if (dat.north() == "office_tower_1" && dat.west() == "office_tower_1") {
-            rotate(3);
-        } else if (dat.north() == "office_tower_1" && dat.east() == "office_tower_1") {
-            rotate(0);
-        } else if (dat.south() == "office_tower_1" && dat.east() == "office_tower_1") {
-            rotate(1);
-        } else if (dat.west() == "office_tower_1" && dat.south() == "office_tower_1") {
-            rotate(2);
-        }
-    } else if (terrain_type == "office_tower_1") {
+        rotate(turns);
+    } else if (!basement) {
         // Init to grass & dirt;
         dat.fill_groundcover();
-        if ((dat.south() == "office_tower_1_entrance" && dat.east() == "office_tower_1")
-            || (dat.north() == "office_tower_1" && dat.east() == "office_tower_1_entrance")
-            || (dat.west() == "office_tower_1" && dat.north() == "office_tower_1_entrance")
-            || (dat.south() == "office_tower_1" && dat.west() == "office_tower_1_entrance")) {
+        if (layout == part::offices) {
             mapf::formatted_set_simple(
                 this, point_omt_ms::zero(),
                 " ssssssssssssssssssssssss\n"
@@ -4601,15 +4635,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
             place_items(item_group_id("cubical_office"), 75, point_omt_ms(14, 5),
                         point_omt_ms(16, 5), false, calendar::start_of_cataclysm);
             place_office_chairs();
-
-            if (dat.west() == "office_tower_1_entrance") { rotate(1); }
-            if (dat.north() == "office_tower_1_entrance") { rotate(2); }
-            if (dat.east() == "office_tower_1_entrance") { rotate(3); }
-        } else if (
-            (dat.west() == "office_tower_1_entrance" && dat.north() == "office_tower_1")
-            || (dat.north() == "office_tower_1_entrance" && dat.east() == "office_tower_1")
-            || (dat.west() == "office_tower_1" && dat.south() == "office_tower_1_entrance")
-            || (dat.south() == "office_tower_1" && dat.east() == "office_tower_1_entrance")) {
+        } else if (layout == part::lobby) {
             mapf::formatted_set_simple(
                 this, point_omt_ms::zero(),
                 "...DEEE|...|..|-----|%ss\n"
@@ -4655,10 +4681,6 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 place_spawns(GROUP_ZOMBIE_COP, 2, point_omt_ms(10, 10), point_omt_ms(14, 10), 0.1);
             }
             place_office_chairs();
-
-            if (dat.north() == "office_tower_1_entrance") { rotate(1); }
-            if (dat.east() == "office_tower_1_entrance") { rotate(2); }
-            if (dat.south() == "office_tower_1_entrance") { rotate(3); }
         } else {
             mapf::formatted_set_simple(
                 this, point_omt_ms::zero(),
@@ -4711,16 +4733,9 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 place_spawns(GROUP_PLAIN, 1, point_omt_ms::zero(), point_omt_ms(9, 15), 0.1);
             }
             place_office_chairs();
-
-            if (dat.west() == "office_tower_1" && dat.north() == "office_tower_1") {
-                rotate(1);
-            } else if (dat.east() == "office_tower_1" && dat.north() == "office_tower_1") {
-                rotate(2);
-            } else if (dat.east() == "office_tower_1" && dat.south() == "office_tower_1") {
-                rotate(3);
-            }
         }
-    } else if (terrain_type == "office_tower_b_entrance") {
+        rotate(turns);
+    } else if (layout == part::entrance) {
         dat.fill_groundcover();
         mapf::formatted_set_simple(
             this, point_omt_ms::zero(),
@@ -4756,22 +4771,11 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
             place_spawns(GROUP_PLAIN, 1, point_omt_ms::zero(), point_omt_ms(EAST_EDGE, SOUTH_EDGE),
                          0.1);
         }
-        if (dat.north() == "office_tower_b" && dat.west() == "office_tower_b") {
-            rotate(3);
-        } else if (dat.north() == "office_tower_b" && dat.east() == "office_tower_b") {
-            rotate(0);
-        } else if (dat.south() == "office_tower_b" && dat.east() == "office_tower_b") {
-            rotate(1);
-        } else if (dat.west() == "office_tower_b" && dat.south() == "office_tower_b") {
-            rotate(2);
-        }
-    } else if (terrain_type == "office_tower_b") {
+        rotate(turns);
+    } else {
         // Init to grass & dirt;
         dat.fill_groundcover();
-        if ((dat.south() == "office_tower_b_entrance" && dat.east() == "office_tower_b")
-            || (dat.north() == "office_tower_b" && dat.east() == "office_tower_b_entrance")
-            || (dat.west() == "office_tower_b" && dat.north() == "office_tower_b_entrance")
-            || (dat.south() == "office_tower_b" && dat.west() == "office_tower_b_entrance")) {
+        if (layout == part::offices) {
             mapf::formatted_set_simple(
                 this, point_omt_ms::zero(),
                 "ssssssssssssssssssssssss\n"
@@ -4806,7 +4810,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 place_spawns(GROUP_PLAIN, 1, point_omt_ms::zero(),
                              point_omt_ms(EAST_EDGE, SOUTH_EDGE), 0.1);
             }
-            if (dat.west() == "office_tower_b_entrance") {
+            if (turns == 1) {
                 rotate(1);
                 if (x_in_y(1, 5)) {
                     add_vehicle(vproto_id("car"), point_omt_ms(17, 7), 180_degrees);
@@ -4821,7 +4825,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                         add_vehicle(vproto_id("pickup"), point_omt_ms(17, 19), 180_degrees);
                     }
                 }
-            } else if (dat.north() == "office_tower_b_entrance") {
+            } else if (turns == 2) {
                 rotate(2);
                 if (x_in_y(1, 5)) {
                     add_vehicle(vproto_id("car"), point_omt_ms(10, 17), 270_degrees);
@@ -4836,7 +4840,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                         add_vehicle(vproto_id("pickup"), point_omt_ms(16, 17), 270_degrees);
                     }
                 }
-            } else if (dat.east() == "office_tower_b_entrance") {
+            } else if (turns == 3) {
                 rotate(3);
                 if (x_in_y(1, 5)) { add_vehicle(vproto_id("car"), point_omt_ms(6, 4), 0_degrees); }
                 if (x_in_y(1, 3)) {
@@ -4857,11 +4861,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                     add_vehicle(vproto_id("motorcycle"), point_omt_ms(19, 6), 90_degrees);
                 }
             }
-        } else if (
-            (dat.west() == "office_tower_b_entrance" && dat.north() == "office_tower_b")
-            || (dat.north() == "office_tower_b_entrance" && dat.east() == "office_tower_b")
-            || (dat.west() == "office_tower_b" && dat.south() == "office_tower_b_entrance")
-            || (dat.south() == "office_tower_b" && dat.east() == "office_tower_b_entrance")) {
+        } else if (layout == part::lobby) {
             mapf::formatted_set_simple(
                 this, point_omt_ms::zero(),
                 "___DEEE|...|...,,...|sss\n"
@@ -4896,7 +4896,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 place_spawns(GROUP_PLAIN, 1, point_omt_ms::zero(),
                              point_omt_ms(EAST_EDGE, SOUTH_EDGE), 0.1);
             }
-            if (dat.north() == "office_tower_b_entrance") {
+            if (turns == 1) {
                 rotate(1);
                 if (x_in_y(1, 5)) { add_vehicle(vproto_id("car"), point_omt_ms(8, 15), 0_degrees); }
                 if (x_in_y(1, 5)) {
@@ -4905,7 +4905,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 if (x_in_y(1, 3)) {
                     add_vehicle(vproto_id("beetle"), point_omt_ms(7, 3), 0_degrees);
                 }
-            } else if (dat.east() == "office_tower_b_entrance") {
+            } else if (turns == 2) {
                 rotate(2);
                 if (x_in_y(1, 5)) {
                     if (one_in(3)) {
@@ -4920,7 +4920,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 if (x_in_y(1, 3)) {
                     add_vehicle(vproto_id("beetle"), point_omt_ms(20, 7), 90_degrees);
                 }
-            } else if (dat.south() == "office_tower_b_entrance") {
+            } else if (turns == 3) {
                 rotate(3);
                 if (x_in_y(1, 5)) {
                     add_vehicle(vproto_id("pickup"), point_omt_ms(16, 7), 0_degrees);
@@ -4977,7 +4977,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 place_spawns(GROUP_PLAIN, 1, point_omt_ms::zero(),
                              point_omt_ms(EAST_EDGE, SOUTH_EDGE), 0.1);
             }
-            if (dat.west() == "office_tower_b" && dat.north() == "office_tower_b") {
+            if (turns == 1) {
                 rotate(1);
                 if (x_in_y(1, 5)) {
                     if (one_in(3)) {
@@ -4992,7 +4992,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 if (x_in_y(1, 3)) {
                     add_vehicle(vproto_id("car"), point_omt_ms(17, 17), 180_degrees);
                 }
-            } else if (dat.east() == "office_tower_b" && dat.north() == "office_tower_b") {
+            } else if (turns == 2) {
                 rotate(2);
                 if (x_in_y(1, 5)) {
                     if (one_in(3)) {
@@ -5007,7 +5007,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 if (x_in_y(1, 3)) {
                     add_vehicle(vproto_id("fire_truck"), point_omt_ms(18, 17), 270_degrees);
                 }
-            } else if (dat.east() == "office_tower_b" && dat.south() == "office_tower_b") {
+            } else if (turns == 3) {
                 rotate(3);
                 if (x_in_y(1, 5)) {
                     add_vehicle(vproto_id("cube_van_cheap"), point_omt_ms(6, 6), 0_degrees);

@@ -81,6 +81,8 @@
       "house_01",
       "house_02",
       "house_03",
+      "house_03_wide_walk",
+      "house_03_narrow_walk",
       "house_04",
       "house_05",
       "house_05ab",
@@ -163,7 +165,16 @@
     "type": "start_location",
     "id": "sloc_garage",
     "name": "Garage",
-    "terrain": [ "s_garage", "s_garage_1", "s_garage_2", "garage_gas_1", "garage_gas_2", "garage_gas_3" ]
+    "terrain": [
+      "s_garage",
+      "s_garage_1",
+      "s_garage_2",
+      "garage_gas_1",
+      "garage_gas_2",
+      "garage_gas_3",
+      "s_garage_two_bays",
+      "s_garage_electric"
+    ]
   },
   {
     "type": "start_location",

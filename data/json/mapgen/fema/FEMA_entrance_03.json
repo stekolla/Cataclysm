@@ -1,7 +1,7 @@
 [
   {
     "type": "mapgen",
-    "om_terrain": "FEMA_entrance",
+    "om_terrain": "FEMA_entrance_offset",
     "//": "entrance. bottom edge",
     "weight": 250,
     "method": "json",
