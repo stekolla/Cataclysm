@@ -119,7 +119,20 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "roadstop", "roadstop_roof" ],
+    "id": "roadstop",
+    "name": "roadstop",
+    "land_use": "transportation",
+    "sym": "^",
+    "color": "light_blue",
+    "mondensity": 2,
+    "access_openings": [
+      { "side": "north", "range": [ 7, 10 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 13, 16 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "roadstop_roof" ],
     "name": "roadstop",
     "land_use": "transportation",
     "sym": "^",
@@ -128,7 +141,20 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "roadstop_a", "roadstop_a_roof" ],
+    "id": "roadstop_a",
+    "name": "public washroom",
+    "land_use": "transportation",
+    "sym": "^",
+    "color": "light_blue",
+    "mondensity": 2,
+    "access_openings": [
+      { "side": "north", "range": [ 6, 9 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 14, 17 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "roadstop_a_roof" ],
     "name": "public washroom",
     "land_use": "transportation",
     "sym": "^",
@@ -137,7 +163,17 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "roadstop_b", "roadstop_b_roof" ],
+    "id": "roadstop_b",
+    "name": "roadside foodcart",
+    "land_use": "commercial",
+    "sym": "^",
+    "color": "magenta",
+    "mondensity": 2,
+    "access_openings": [ { "side": "north", "range": [ 3, 20 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "roadstop_b_roof" ],
     "name": "roadside foodcart",
     "land_use": "commercial",
     "sym": "^",
@@ -215,17 +251,37 @@
     "type": "overmap_terrain",
     "id": [ "railroad_station_0_1", "railroad_station_0_2", "railroad_station_0_3", "railroad_station_0_4" ],
     "copy-from": "generic_railroad_station",
-    "sym": "│"
+    "sym": "│",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
-    "id": [ "railroad_station_1_1", "railroad_station_1_2", "railroad_station_1_3", "railroad_station_1_4" ],
+    "id": [ "railroad_station_1_1", "railroad_station_1_4" ],
+    "copy-from": "generic_railroad_station",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "railroad_station_1_2", "railroad_station_1_3" ],
     "copy-from": "generic_railroad_station"
   },
   {
     "type": "overmap_terrain",
-    "id": [ "railroad_station_2_1", "railroad_station_2_2", "railroad_station_2_3", "railroad_station_2_4" ],
-    "copy-from": "generic_railroad_station_parking_lot"
+    "id": "railroad_station_2_1",
+    "copy-from": "generic_railroad_station_parking_lot",
+    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "railroad_station_2_2", "railroad_station_2_3" ],
+    "copy-from": "generic_railroad_station_parking_lot",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "railroad_station_2_4",
+    "copy-from": "generic_railroad_station_parking_lot",
+    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -258,7 +314,11 @@
     "name": "trailhead",
     "land_use": "recreational",
     "sym": "T",
-    "color": "brown"
+    "color": "brown",
+    "access_openings": [
+      { "side": "north", "range": [ 9, 14 ], "mode": "shared" },
+      { "side": "south", "range": [ 9, 14 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -268,13 +328,25 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "rv_park_1", "rv_park_2", "rv_park_3", "rv_park_4" ],
+    "id": [ "rv_park_1", "rv_park_2", "rv_park_3" ],
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "recreational",
     "name": "RV park",
     "sym": "#",
     "color": "light_blue",
-    "extend": { "flags": [ "GENERIC_LOOT" ] }
+    "extend": { "flags": [ "GENERIC_LOOT" ] },
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "rv_park_4",
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "recreational",
+    "name": "RV park",
+    "sym": "#",
+    "color": "light_blue",
+    "extend": { "flags": [ "GENERIC_LOOT" ] },
+    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -293,7 +365,13 @@
     "see_cost": 5,
     "extras": "build",
     "mondensity": 2,
-    "flags": [ "KNOWN_DOWN", "SIDEWALK" ]
+    "flags": [ "KNOWN_DOWN", "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 0, 23 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 0, 23 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 0, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -349,12 +427,23 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "s_reststop_1", "s_reststop_2" ],
+    "id": "s_reststop_1",
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "commercial",
     "name": "rest area",
     "sym": "#",
-    "color": "blue"
+    "color": "blue",
+    "access_openings": [ { "side": "west", "range": [ 0, 7 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_reststop_2",
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "commercial",
+    "name": "rest area",
+    "sym": "#",
+    "color": "blue",
+    "access_openings": [ { "side": "east", "range": [ 0, 7 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -367,16 +456,44 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "s_restparking_1", "s_restparking_2" ],
+    "id": "s_restparking_1",
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "transportation",
     "name": "rest area parking",
     "sym": "+",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [
+      { "side": "north", "range": [ 4, 11 ], "mode": "shared" },
+      { "side": "west", "range": [ 11, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
-    "id": [ "control_tower_0", "control_tower_1", "control_tower_2" ],
+    "id": "s_restparking_2",
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "transportation",
+    "name": "rest area parking",
+    "sym": "+",
+    "color": "dark_gray",
+    "access_openings": [
+      { "side": "north", "range": [ 12, 19 ], "mode": "shared" },
+      { "side": "east", "range": [ 11, 23 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "control_tower_0",
+    "name": "control tower",
+    "land_use": "transportation",
+    "sym": "X",
+    "color": "i_light_gray",
+    "see_cost": 5,
+    "extras": "build",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "control_tower_1", "control_tower_2" ],
     "name": "control tower",
     "land_use": "transportation",
     "sym": "X",
@@ -424,7 +541,8 @@
     "color": "dark_gray",
     "see_cost": 5,
     "extras": "build",
-    "flags": [ "SOURCE_FUEL" ]
+    "flags": [ "SOURCE_FUEL" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -438,13 +556,29 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "airport_lot_0", "airport_lot_1" ],
+    "id": "airport_lot_0",
     "name": "parking lot",
     "land_use": "transportation",
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "extras": "build"
+    "extras": "build",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "airport_lot_1",
+    "name": "parking lot",
+    "land_use": "transportation",
+    "sym": "O",
+    "color": "dark_gray",
+    "see_cost": 5,
+    "extras": "build",
+    "access_openings": [
+      { "side": "north", "range": [ 2, 3 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 4, 19 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 20, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -454,7 +588,8 @@
     "sym": "O",
     "color": "white",
     "see_cost": 5,
-    "extras": "build"
+    "extras": "build",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -474,7 +609,8 @@
     "sym": "<",
     "color": "i_light_cyan",
     "see_cost": 5,
-    "extras": "build"
+    "extras": "build",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -525,8 +661,6 @@
     "id": [
       "parking_garage_down_0",
       "parking_garage_down_1",
-      "parking_garage_0_0",
-      "parking_garage_0_1",
       "parking_garage_1_0",
       "parking_garage_1_1",
       "parking_garage_2_0",
@@ -544,7 +678,39 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "billboard_0", "billboard_1", "billboard_2" ],
+    "id": "parking_garage_0_0",
+    "name": "parking garage",
+    "land_use": "transportation",
+    "sym": "O",
+    "color": "dark_gray",
+    "see_cost": 5,
+    "extras": "build",
+    "access_openings": [ { "side": "north", "range": [ 9, 15 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "parking_garage_0_1",
+    "name": "parking garage",
+    "land_use": "transportation",
+    "sym": "O",
+    "color": "dark_gray",
+    "see_cost": 5,
+    "extras": "build",
+    "access_openings": [ { "side": "north", "range": [ 13, 19 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "billboard_0",
+    "name": "billboard",
+    "land_use": "commercial",
+    "sym": "T",
+    "color": "dark_gray",
+    "see_cost": 1,
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "billboard_1", "billboard_2" ],
     "name": "billboard",
     "land_use": "commercial",
     "sym": "T",

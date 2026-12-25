@@ -675,10 +675,9 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "2silos" ],
-    "weight": 100,
+    "nested_mapgen_id": "2silos_interior_open",
     "object": {
-      "fill_ter": "t_region_soil",
+      "mapgensize": [ 24, 24 ],
       "rows": [
         "iiiiii////////////iiiiii",
         "iiii////////////////iiii",
@@ -708,22 +707,16 @@
       "palettes": [ "farm_lots" ],
       "place_nested": [
         { "chunks": [ [ "2x2_haybale", 5 ], [ "null", 0 ] ], "x": [ 1, 21 ], "y": [ 1, 9 ] },
-        { "chunks": [ [ "2x2_haybale", 5 ], [ "null", 0 ] ], "x": [ 1, 21 ], "y": [ 1, 9 ] },
-        {
-          "chunks": [ [ "null", 35 ], [ "24x24_fence3", 20 ], [ "24x24_fence4", 20 ], [ "24x24_fence6", 25 ], [ "24x24_fence5", 15 ] ],
-          "x": 0,
-          "y": 0
-        }
+        { "chunks": [ [ "2x2_haybale", 5 ], [ "null", 0 ] ], "x": [ 1, 21 ], "y": [ 1, 9 ] }
       ]
     }
   },
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "2silos" ],
-    "weight": 100,
+    "nested_mapgen_id": "2silos_interior_fenced",
     "object": {
-      "fill_ter": "t_region_soil",
+      "mapgensize": [ 24, 24 ],
       "rows": [
         "iiiiii////////////iiiiii",
         "iiii////////////////iiii",
@@ -753,12 +746,47 @@
       "palettes": [ "farm_lots" ],
       "place_nested": [
         { "chunks": [ [ "2x2_haybale", 5 ], [ "null", 0 ] ], "x": [ 1, 21 ], "y": [ 1, 9 ] },
-        { "chunks": [ [ "2x2_haybale", 5 ], [ "null", 0 ] ], "x": [ 1, 21 ], "y": [ 1, 9 ] },
+        { "chunks": [ [ "2x2_haybale", 5 ], [ "null", 0 ] ], "x": [ 1, 21 ], "y": [ 1, 9 ] }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": [ "2silos", "2silos_internal" ],
+    "object": {
+      "fill_ter": "t_region_soil",
+      "place_nested": [
+        { "chunks": [ "2silos_interior_open", "2silos_interior_fenced" ], "x": 0, "y": 0 },
         {
           "chunks": [ [ "null", 35 ], [ "24x24_fence3", 20 ], [ "24x24_fence4", 20 ], [ "24x24_fence6", 25 ], [ "24x24_fence5", 15 ] ],
           "x": 0,
           "y": 0
         }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "2silos_rear_walk",
+    "object": {
+      "fill_ter": "t_region_soil",
+      "place_nested": [
+        { "chunks": [ "2silos_interior_open", "2silos_interior_fenced" ], "x": 0, "y": 0 },
+        { "chunks": [ [ "null", 35 ], [ "24x24_fence6", 25 ] ], "x": 0, "y": 0 }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": "2silos_rear_fenced",
+    "object": {
+      "fill_ter": "t_region_soil",
+      "place_nested": [
+        { "chunks": [ "2silos_interior_open", "2silos_interior_fenced" ], "x": 0, "y": 0 },
+        { "chunks": [ [ "24x24_fence3", 20 ], [ "24x24_fence4", 20 ], [ "24x24_fence5", 15 ] ], "x": 0, "y": 0 }
       ]
     }
   },

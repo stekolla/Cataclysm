@@ -9,6 +9,10 @@ OMT_SIZE = 24
 DIRECTIONS = {"north", "east", "south", "west"}
 
 
+def _cell_ids(cell):
+    return cell if isinstance(cell, list) else [cell]
+
+
 def _point(value):
     if isinstance(value, list) and len(value) == 3 and all(type(n) is int for n in value):
         return tuple(value)
@@ -109,7 +113,8 @@ def _map_index(repo, wanted, warnings):
         if isinstance(terrain, list) and terrain and isinstance(terrain[0], list):
             cols = len(terrain[0])
             if not cols or not all(
-                isinstance(row, list) and len(row) == cols and all(isinstance(t, str) for t in row)
+                isinstance(row, list) and len(row) == cols
+                and all(_cell_ids(cell) and all(isinstance(t, str) and t for t in _cell_ids(cell)) for cell in row)
                 for row in terrain
             ):
                 warnings.append(f"{summary['id']} has an invalid mapgen grid.")
@@ -117,8 +122,9 @@ def _map_index(repo, wanted, warnings):
                     by_id[ident].append((summary, None, 0, 0))
                 continue
             for y, row in enumerate(terrain):
-                for x, ident in enumerate(row):
-                    by_id[ident].append((summary, terrain, x, y))
+                for x, cell in enumerate(row):
+                    for ident in _cell_ids(cell):
+                        by_id[ident].append((summary, terrain, x, y))
         else:
             for ident in dict.fromkeys(summary["ids"]):
                 by_id[ident].append((summary, [[ident]], 0, 0))
@@ -176,7 +182,7 @@ def location(repo, ident, z):
         if signature in segments or signature in invalid:
             continue
         if grid is None or any(
-            resolved.get((x0 + col, y0 + row)) != expected
+            resolved.get((x0 + col, y0 + row)) not in _cell_ids(expected)
             for row, values in enumerate(grid)
             for col, expected in enumerate(values)
         ):

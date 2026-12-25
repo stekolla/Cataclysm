@@ -14,21 +14,19 @@
     "id": "p_resort_1nw",
     "type": "overmap_terrain",
     "sym": "P",
-    "copy-from": "generic_private_resort"
+    "copy-from": "generic_private_resort",
+    "access_openings": [
+      { "side": "north", "range": [ 4, 9 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 12, 17 ], "mode": "vehicular" }
+    ]
   },
   {
     "type": "overmap_terrain",
     "id": [
       "p_resort_0nw",
       "p_resort_0se",
-      "p_resort_1ee",
       "p_resort_1mm",
-      "p_resort_1ne",
-      "p_resort_1nn",
-      "p_resort_1se",
       "p_resort_1ss",
-      "p_resort_1sw",
-      "p_resort_1ww",
       "p_resort_2ee",
       "p_resort_2mm",
       "p_resort_2ne",
@@ -38,9 +36,6 @@
       "p_resort_2ss",
       "p_resort_2sw",
       "p_resort_2ww",
-      "p_resort_pe",
-      "p_resort_pm",
-      "p_resort_pw",
       "p_resort_ree",
       "p_resort_rmm",
       "p_resort_rne",
@@ -52,5 +47,30 @@
       "p_resort_rww"
     ],
     "copy-from": "generic_private_resort"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "p_resort_1ee",
+      "p_resort_1ne",
+      "p_resort_1nn",
+      "p_resort_1se",
+      "p_resort_1sw",
+      "p_resort_1ww",
+      "p_resort_pe",
+      "p_resort_pw"
+    ],
+    "copy-from": "generic_private_resort",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "p_resort_pm",
+    "copy-from": "generic_private_resort",
+    "access_openings": [
+      { "side": "south", "range": [ 4, 4 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 7, 16 ], "mode": "vehicular" },
+      { "side": "south", "range": [ 19, 19 ], "mode": "pedestrian" }
+    ]
   }
 ]

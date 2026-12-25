@@ -16,7 +16,8 @@
     "color": "brown",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -27,7 +28,8 @@
     "color": "light_green",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -37,7 +39,8 @@
     "color": "brown",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -47,7 +50,8 @@
     "color": "brown",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -57,7 +61,8 @@
     "sym": ">",
     "color": "h_dark_gray",
     "see_cost": 5,
-    "mondensity": 2
+    "mondensity": 2,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -67,7 +72,12 @@
     "color": "dark_gray",
     "sym": "│",
     "see_cost": 5,
-    "mondensity": 2
+    "mondensity": 2,
+    "access_openings": [
+      { "side": "north", "range": [ 2, 3 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 4, 19 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 20, 21 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -78,7 +88,8 @@
     "color": "red",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "KNOWN_DOWN" ]
+    "flags": [ "KNOWN_DOWN" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -89,7 +100,8 @@
     "color": "red",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "KNOWN_DOWN", "SIDEWALK" ]
+    "flags": [ "KNOWN_DOWN", "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -99,7 +111,8 @@
     "color": "brown",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -110,7 +123,8 @@
     "color": "light_green",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -198,7 +212,8 @@
     "color": "brown",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -209,7 +224,8 @@
     "color": "dark_gray",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -296,7 +312,8 @@
     "color": "brown",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -304,7 +321,8 @@
     "name": "grocery store",
     "copy-from": "generic_necropolis_surface_building",
     "land_use": "commercial",
-    "color": "green"
+    "color": "green",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -384,7 +402,8 @@
     "color": "brown",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -395,7 +414,8 @@
     "color": "i_brown",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -482,7 +502,8 @@
     "color": "brown",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -493,7 +514,8 @@
     "color": "blue",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -581,7 +603,8 @@
     "color": "light_green",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -592,7 +615,8 @@
     "color": "light_blue",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -680,7 +704,8 @@
     "color": "light_green",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -690,7 +715,8 @@
     "sym": "─",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2
+    "mondensity": 2,
+    "access_openings": [ { "side": "west", "range": [ 4, 19 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -777,7 +803,8 @@
     "color": "brown",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -787,7 +814,8 @@
     "color": "brown",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -795,7 +823,8 @@
     "name": "bar",
     "copy-from": "generic_necropolis_surface_building",
     "land_use": "commercial",
-    "color": "i_magenta"
+    "color": "i_magenta",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -803,7 +832,8 @@
     "name": "fast food restaurant",
     "copy-from": "generic_necropolis_surface_building",
     "land_use": "commercial",
-    "color": "yellow_magenta"
+    "color": "yellow_magenta",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -814,7 +844,8 @@
     "color": "dark_gray",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -824,7 +855,11 @@
     "sym": "│",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2
+    "mondensity": 2,
+    "access_openings": [
+      { "side": "south", "range": [ 4, 19 ], "mode": "vehicular" },
+      { "side": "south", "range": [ 20, 21 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -832,7 +867,8 @@
     "name": "gas station",
     "copy-from": "generic_necropolis_surface_building",
     "land_use": "commercial",
-    "color": "light_blue"
+    "color": "light_blue",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -843,7 +879,8 @@
     "color": "white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -853,7 +890,8 @@
     "color": "brown",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -863,7 +901,8 @@
     "color": "brown",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "//": "xxx Bookmark for necropolis sewers",

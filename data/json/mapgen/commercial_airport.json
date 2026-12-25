@@ -57,7 +57,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -67,7 +68,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "access_openings": [ { "side": "north", "range": [ 21, 22 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -77,7 +79,8 @@
     "looks_like": "megastore_parking",
     "sym": "#",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -107,7 +110,8 @@
     "looks_like": "megastore_parking",
     "sym": "#",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "access_openings": [ { "side": "east", "range": [ 4, 19 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -137,7 +141,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -147,7 +152,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -157,7 +163,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -167,7 +174,8 @@
     "sym": "#",
     "looks_like": "generic_mansion",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -2625,7 +2633,8 @@
     "looks_like": "radio_tower",
     "sym": "T",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -2655,7 +2664,8 @@
     "looks_like": "generic_mansion",
     "sym": "H",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -2665,7 +2675,8 @@
     "sym": "H",
     "looks_like": "generic_mansion",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -2675,7 +2686,8 @@
     "sym": "H",
     "color": "light_gray",
     "flags": [  ],
-    "looks_like": "megastore_parking"
+    "looks_like": "megastore_parking",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -2685,7 +2697,8 @@
     "sym": "F",
     "color": "light_gray",
     "flags": [  ],
-    "looks_like": "megastore_parking"
+    "looks_like": "megastore_parking",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",

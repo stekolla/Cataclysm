@@ -1,7 +1,7 @@
 [
   {
     "method": "json",
-    "om_terrain": "house_23",
+    "om_terrain": [ "house_23", "house_23_side_walk" ],
     "//": "normal variant",
     "type": "mapgen",
     "weight": 100,
@@ -59,7 +59,7 @@
   },
   {
     "method": "json",
-    "om_terrain": "house_23",
+    "om_terrain": [ "house_23", "house_23_front_walk" ],
     "type": "mapgen",
     "weight": 20,
     "object": {
@@ -126,7 +126,7 @@
   },
   {
     "method": "json",
-    "om_terrain": "house_23",
+    "om_terrain": [ "house_23", "house_23_front_walk" ],
     "type": "mapgen",
     "weight": 40,
     "object": {

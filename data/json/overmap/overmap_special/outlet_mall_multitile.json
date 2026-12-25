@@ -541,24 +541,74 @@
   },
   {
     "type": "overmap_terrain",
+    "id": "outlet_mall_0_0",
+    "name": "outlet mall",
+    "land_use": "commercial",
+    "sym": "M",
+    "color": "i_red",
+    "looks_like": "mall_a_50",
+    "see_cost": 5,
+    "mondensity": 2,
+    "access_openings": [ { "side": "north", "range": [ 22, 23 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "outlet_mall_0_1",
+    "name": "outlet mall",
+    "land_use": "commercial",
+    "sym": "M",
+    "color": "i_red",
+    "looks_like": "mall_a_50",
+    "see_cost": 5,
+    "mondensity": 2,
+    "access_openings": [ { "side": "north", "range": [ 0, 2 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "outlet_mall_0_3",
+    "name": "outlet mall",
+    "land_use": "commercial",
+    "sym": "M",
+    "color": "i_red",
+    "looks_like": "mall_a_50",
+    "see_cost": 5,
+    "mondensity": 2,
+    "access_openings": [ { "side": "north", "range": [ 21, 23 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "outlet_mall_0_4",
+    "name": "outlet mall",
+    "land_use": "commercial",
+    "sym": "M",
+    "color": "i_red",
+    "looks_like": "mall_a_50",
+    "see_cost": 5,
+    "mondensity": 2,
+    "access_openings": [ { "side": "north", "range": [ 0, 1 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "outlet_mall_1_0", "outlet_mall_1_4", "outlet_mall_2_0", "outlet_mall_2_4", "outlet_mall_3_0", "outlet_mall_3_4" ],
+    "name": "outlet mall",
+    "land_use": "commercial",
+    "sym": "M",
+    "color": "i_red",
+    "looks_like": "mall_a_50",
+    "see_cost": 5,
+    "mondensity": 2,
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": [
-      "outlet_mall_0_0",
-      "outlet_mall_0_1",
-      "outlet_mall_0_3",
-      "outlet_mall_0_4",
-      "outlet_mall_1_0",
       "outlet_mall_1_1",
       "outlet_mall_1_3",
-      "outlet_mall_1_4",
-      "outlet_mall_2_0",
       "outlet_mall_2_1",
       "outlet_mall_2_3",
-      "outlet_mall_2_4",
-      "outlet_mall_3_0",
       "outlet_mall_3_1",
       "outlet_mall_3_2",
-      "outlet_mall_3_3",
-      "outlet_mall_3_4"
+      "outlet_mall_3_3"
     ],
     "name": "outlet mall",
     "land_use": "commercial",
@@ -570,7 +620,19 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "outlet_mall_0_2", "outlet_mall_1_2", "outlet_mall_2_2" ],
+    "id": "outlet_mall_0_2",
+    "name": "park",
+    "land_use": "recreational",
+    "sym": "O",
+    "color": "green",
+    "looks_like": "park",
+    "see_cost": 2,
+    "mondensity": 2,
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "outlet_mall_1_2", "outlet_mall_2_2" ],
     "name": "park",
     "land_use": "recreational",
     "sym": "O",
@@ -581,18 +643,22 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "outlet_mall_4_0",
-      "outlet_mall_4_1",
-      "outlet_mall_4_2",
-      "outlet_mall_4_3",
-      "outlet_mall_4_4",
-      "outlet_mall_5_0",
-      "outlet_mall_5_1",
-      "outlet_mall_5_2",
-      "outlet_mall_5_3",
-      "outlet_mall_5_4"
-    ],
+    "id": "outlet_mall_4_0",
+    "name": "parking lot",
+    "land_use": "transportation",
+    "sym": "O",
+    "color": "dark_gray",
+    "looks_like": "s_lot",
+    "see_cost": 1,
+    "mondensity": 2,
+    "access_openings": [
+      { "side": "west", "range": [ 6, 7 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 9, 23 ], "mode": "shared" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "outlet_mall_4_1", "outlet_mall_4_2", "outlet_mall_4_3" ],
     "name": "parking lot",
     "land_use": "transportation",
     "sym": "O",
@@ -600,6 +666,57 @@
     "looks_like": "s_lot",
     "see_cost": 1,
     "mondensity": 2
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "outlet_mall_4_4",
+    "name": "parking lot",
+    "land_use": "transportation",
+    "sym": "O",
+    "color": "dark_gray",
+    "looks_like": "s_lot",
+    "see_cost": 1,
+    "mondensity": 2,
+    "access_openings": [
+      { "side": "east", "range": [ 6, 7 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 9, 23 ], "mode": "shared" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "outlet_mall_5_0",
+    "name": "parking lot",
+    "land_use": "transportation",
+    "sym": "O",
+    "color": "dark_gray",
+    "looks_like": "s_lot",
+    "see_cost": 1,
+    "mondensity": 2,
+    "access_openings": [ { "side": "south", "range": [ 0, 23 ], "mode": "shared" }, { "side": "west", "range": [ 0, 23 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "outlet_mall_5_1", "outlet_mall_5_2", "outlet_mall_5_3" ],
+    "name": "parking lot",
+    "land_use": "transportation",
+    "sym": "O",
+    "color": "dark_gray",
+    "looks_like": "s_lot",
+    "see_cost": 1,
+    "mondensity": 2,
+    "access_openings": [ { "side": "south", "range": [ 0, 23 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "outlet_mall_5_4",
+    "name": "parking lot",
+    "land_use": "transportation",
+    "sym": "O",
+    "color": "dark_gray",
+    "looks_like": "s_lot",
+    "see_cost": 1,
+    "mondensity": 2,
+    "access_openings": [ { "side": "east", "range": [ 0, 23 ], "mode": "shared" }, { "side": "south", "range": [ 0, 23 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",

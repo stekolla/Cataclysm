@@ -27,6 +27,24 @@
     ]
   },
   {
+    "type": "overmap_special",
+    "id": "test_mutable_property_access_variant",
+    "subtype": "mutable",
+    "occurrences": [ 0, 0 ],
+    "locations": [ "land" ],
+    "joins": [ "extension" ],
+    "overmaps": {
+      "root": {
+        "overmap": "test_no_property_access_north",
+        "overmap_variants": [ [ "test_property_access_north", 1 ] ],
+        "north": "extension"
+      },
+      "end": { "overmap": "test_no_property_access_north", "south": "extension" }
+    },
+    "root": "root",
+    "phases": [ [ { "overmap": "end", "max": 1 } ] ]
+  },
+  {
     "type": "overmap_terrain",
     "abstract": "test_land_use_parent",
     "name": "land use fixture",

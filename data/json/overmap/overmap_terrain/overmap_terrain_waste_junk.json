@@ -7,7 +7,8 @@
     "sym": "P",
     "color": "red",
     "see_cost": 5,
-    "flags": [ "KNOWN_DOWN" ]
+    "flags": [ "KNOWN_DOWN" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -34,7 +35,8 @@
     "sym": "O",
     "color": "blue",
     "see_cost": 5,
-    "flags": [ "KNOWN_DOWN" ]
+    "flags": [ "KNOWN_DOWN" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -71,7 +73,11 @@
     "sym": "D",
     "color": "pink",
     "see_cost": 2,
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "access_openings": [
+      { "side": "south", "range": [ 6, 6 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 13, 14 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -84,16 +90,29 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "haz_sar_1_1",
-      "haz_sar_1_2",
-      "haz_sar_1_3",
-      "haz_sar_1_4",
-      "haz_sar_b_1",
-      "haz_sar_b_2",
-      "haz_sar_b_3",
-      "haz_sar_b_4"
-    ],
+    "id": "haz_sar_1_1",
+    "name": "hazardous waste sarcophagus",
+    "land_use": "industrial",
+    "sym": "X",
+    "color": "pink",
+    "see_cost": 5,
+    "flags": [ "RISK_HIGH" ],
+    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "haz_sar_1_2", "haz_sar_1_3", "haz_sar_1_4" ],
+    "name": "hazardous waste sarcophagus",
+    "land_use": "industrial",
+    "sym": "X",
+    "color": "pink",
+    "see_cost": 5,
+    "flags": [ "RISK_HIGH" ],
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "haz_sar_b_1", "haz_sar_b_2", "haz_sar_b_3", "haz_sar_b_4" ],
     "name": "hazardous waste sarcophagus",
     "land_use": "industrial",
     "sym": "X",
@@ -129,7 +148,12 @@
     "name": "pump station",
     "sym": "P",
     "color": "red",
-    "flags": [ "KNOWN_DOWN" ]
+    "flags": [ "KNOWN_DOWN" ],
+    "access_openings": [
+      { "side": "north", "range": [ 0, 2 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 3, 13 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 14, 16 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -149,7 +173,8 @@
     "name": "pump station",
     "sym": "P",
     "color": "red",
-    "flags": [ "KNOWN_DOWN" ]
+    "flags": [ "KNOWN_DOWN" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -170,7 +195,8 @@
     "looks_like": "generic_regional_dump",
     "name": "dumpsite",
     "sym": "D",
-    "color": "brown"
+    "color": "brown",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -184,13 +210,26 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "recyclecenter", "recyclecenter_1", "recyclecenter_2" ],
+    "id": "recyclecenter",
     "copy-from": "generic_city_building",
     "land_use": "industrial",
     "name": "recycle center",
     "sym": "R",
     "color": "i_green",
-    "extend": { "flags": [ "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ] }
+    "extend": { "flags": [ "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ] },
+    "access_openings": [ { "side": "north", "range": [ 9, 9 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "recyclecenter_1",
+    "copy-from": "recyclecenter",
+    "access_openings": [ { "side": "north", "range": [ 5, 8 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "recyclecenter_2",
+    "copy-from": "recyclecenter",
+    "access_openings": [ { "side": "north", "range": [ 10, 14 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -212,13 +251,46 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "junkyard_1a", "junkyard_roof_1a", "junkyard_1b", "junkyard_roof_1b", "junkyard_2a", "junkyard_2b" ],
+    "id": "junkyard_1a",
+    "copy-from": "generic_city_building",
+    "land_use": "industrial",
+    "name": "junkyard",
+    "sym": "J",
+    "color": "i_brown",
+    "extend": { "flags": [ "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION", "SOURCE_VEHICLES" ] },
+    "access_openings": [ { "side": "north", "range": [ 2, 7 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "junkyard_roof_1a", "junkyard_roof_1b" ],
     "copy-from": "generic_city_building",
     "land_use": "industrial",
     "name": "junkyard",
     "sym": "J",
     "color": "i_brown",
     "extend": { "flags": [ "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION", "SOURCE_VEHICLES" ] }
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "junkyard_1b",
+    "copy-from": "generic_city_building",
+    "land_use": "industrial",
+    "name": "junkyard",
+    "sym": "J",
+    "color": "i_brown",
+    "extend": { "flags": [ "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION", "SOURCE_VEHICLES" ] },
+    "access_openings": [ { "side": "north", "range": [ 16, 21 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "junkyard_2a", "junkyard_2b" ],
+    "copy-from": "generic_city_building",
+    "land_use": "industrial",
+    "name": "junkyard",
+    "sym": "J",
+    "color": "i_brown",
+    "extend": { "flags": [ "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION", "SOURCE_VEHICLES" ] },
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -232,36 +304,47 @@
   },
   {
     "type": "overmap_terrain",
+    "id": [ "ws_regional_dump_2_0", "ws_biker_dump_2_0" ],
+    "copy-from": "generic_regional_dump",
+    "access_openings": [ { "side": "north", "range": [ 2, 21 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": [
-      "ws_regional_dump_2_0",
       "ws_regional_dump_3_0",
       "ws_regional_dump_0_1",
-      "ws_regional_dump_1_1",
-      "ws_regional_dump_2_1",
       "ws_regional_dump_3_1",
       "ws_regional_dump_0_2",
-      "ws_regional_dump_1_2",
-      "ws_regional_dump_2_2",
       "ws_regional_dump_3_2",
       "ws_regional_dump_0_3",
       "ws_regional_dump_1_3",
       "ws_regional_dump_2_3",
       "ws_regional_dump_3_3",
-      "ws_biker_dump_2_0",
       "ws_biker_dump_3_0",
       "ws_biker_dump_0_1",
-      "ws_biker_dump_1_1",
-      "ws_biker_dump_2_1",
       "ws_biker_dump_3_1",
       "ws_biker_dump_0_2",
-      "ws_biker_dump_1_2",
-      "ws_biker_dump_2_2",
-      "ws_biker_dump_2_2_roof",
       "ws_biker_dump_3_2",
       "ws_biker_dump_0_3",
       "ws_biker_dump_1_3",
       "ws_biker_dump_2_3",
       "ws_biker_dump_3_3"
+    ],
+    "copy-from": "generic_regional_dump",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "ws_regional_dump_1_1",
+      "ws_regional_dump_2_1",
+      "ws_regional_dump_1_2",
+      "ws_regional_dump_2_2",
+      "ws_biker_dump_1_1",
+      "ws_biker_dump_2_1",
+      "ws_biker_dump_1_2",
+      "ws_biker_dump_2_2",
+      "ws_biker_dump_2_2_roof"
     ],
     "copy-from": "generic_regional_dump"
   },
@@ -269,7 +352,8 @@
     "type": "overmap_terrain",
     "id": [ "ws_regional_dump_0_0", "ws_regional_dump_1_0", "ws_biker_dump_0_0", "ws_biker_dump_1_0" ],
     "copy-from": "generic_regional_dump",
-    "looks_like": "s_lot"
+    "looks_like": "s_lot",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -297,7 +381,8 @@
     "land_use": "industrial",
     "name": "open sewer",
     "sym": "s",
-    "color": "i_light_blue"
+    "color": "i_light_blue",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -307,7 +392,8 @@
     "name": "small dump",
     "sym": "d",
     "color": "i_brown",
-    "extend": { "flags": [ "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION", "SOURCE_VEHICLES" ] }
+    "extend": { "flags": [ "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION", "SOURCE_VEHICLES" ] },
+    "access_openings": [ { "side": "north", "range": [ 10, 13 ], "mode": "vehicular" } ]
   },
   {
     "type": "overmap_terrain",
@@ -315,6 +401,19 @@
       "abandoned_textile_mill_0_1",
       "abandoned_textile_mill_0_2",
       "abandoned_textile_mill_0_3",
+      "abandoned_textile_mill_b_0_1",
+      "abandoned_textile_mill_b_0_2"
+    ],
+    "copy-from": "generic_city_building",
+    "land_use": "industrial",
+    "name": "abandoned textile mill",
+    "color": "light_blue",
+    "extend": { "flags": [ "SOURCE_CONSTRUCTION" ] },
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
       "abandoned_textile_mill_1_1",
       "abandoned_textile_mill_1_2",
       "abandoned_textile_mill_1_3",
@@ -327,8 +426,6 @@
       "abandoned_textile_mill_4_1",
       "abandoned_textile_mill_4_2",
       "abandoned_textile_mill_4_3",
-      "abandoned_textile_mill_b_0_1",
-      "abandoned_textile_mill_b_0_2",
       "abandoned_textile_mill_b_1_1",
       "abandoned_textile_mill_b_1_2"
     ],
@@ -340,12 +437,13 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "smallscrapyard_ocu" ],
+    "id": "smallscrapyard_ocu",
     "name": "scrap yard",
     "land_use": "industrial",
     "looks_like": "smallscrapyard",
     "sym": "s",
     "color": "red",
-    "flags": [ "SOURCE_PEOPLE" ]
+    "flags": [ "SOURCE_PEOPLE" ],
+    "access_openings": [ { "side": "north", "range": [ 9, 15 ], "mode": "shared" } ]
   }
 ]

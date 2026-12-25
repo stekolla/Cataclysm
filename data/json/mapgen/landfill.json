@@ -55,7 +55,7 @@
         "_": [ "t_dirt", "t_dirt", "t_dirt", "t_dirt", "t_dirt", "t_grass" ]
       }
     },
-    "om_terrain": "landfill",
+    "om_terrain": [ "landfill", "landfill_west_approach" ],
     "type": "mapgen",
     "weight": 100
   },
@@ -116,7 +116,7 @@
       },
       "place_signs": [ { "signage": "<city> Landfill", "x": 14, "y": 1 } ]
     },
-    "om_terrain": "landfill",
+    "om_terrain": [ "landfill", "landfill_east_approach" ],
     "type": "mapgen",
     "weight": 100
   },
@@ -178,7 +178,7 @@
         "s": "t_shrub"
       }
     },
-    "om_terrain": "landfill",
+    "om_terrain": [ "landfill", "landfill_center_approach" ],
     "type": "mapgen",
     "weight": 100
   },
@@ -239,7 +239,7 @@
         "|": "t_fence"
       }
     },
-    "om_terrain": "landfill",
+    "om_terrain": [ "landfill", "landfill_center_approach" ],
     "type": "mapgen",
     "weight": 100
   },
@@ -300,7 +300,7 @@
         "|": "t_chainfence"
       }
     },
-    "om_terrain": "landfill",
+    "om_terrain": [ "landfill", "landfill_center_approach" ],
     "type": "mapgen",
     "weight": 100
   }

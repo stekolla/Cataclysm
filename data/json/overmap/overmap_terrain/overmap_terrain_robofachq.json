@@ -13,11 +13,6 @@
     "id": [
       "robofachq_roof_a1",
       "robofachq_roof_a2",
-      "robofachq_surface_a3",
-      "robofachq_surface_b0",
-      "robofachq_surface_b1",
-      "robofachq_surface_b2",
-      "robofachq_surface_b3",
       "robofachq_sub_a0",
       "robofachq_sub_a1",
       "robofachq_sub_a2",
@@ -28,6 +23,22 @@
     "sym": "0",
     "color": "light_blue",
     "see_cost": 5
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "robofachq_surface_a3",
+      "robofachq_surface_b0",
+      "robofachq_surface_b1",
+      "robofachq_surface_b2",
+      "robofachq_surface_b3"
+    ],
+    "name": "hub 01",
+    "land_use": "institutional",
+    "sym": "0",
+    "color": "light_blue",
+    "see_cost": 5,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -127,7 +138,8 @@
     "sym": "0",
     "color": "light_blue",
     "see_cost": 5,
-    "map_label": "Hub 01"
+    "map_label": "Hub 01",
+    "access_openings": [ { "side": "north", "range": [ 1, 2 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -136,7 +148,8 @@
     "land_use": "transportation",
     "sym": "0",
     "color": "light_blue",
-    "see_cost": 5
+    "see_cost": 5,
+    "access_openings": [ { "side": "north", "range": [ 5, 19 ], "mode": "vehicular" } ]
   },
   {
     "type": "overmap_terrain",
@@ -145,6 +158,10 @@
     "land_use": "transportation",
     "sym": "0",
     "color": "light_blue",
-    "see_cost": 5
+    "see_cost": 5,
+    "access_openings": [
+      { "side": "north", "range": [ 4, 19 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 20, 23 ], "mode": "pedestrian" }
+    ]
   }
 ]

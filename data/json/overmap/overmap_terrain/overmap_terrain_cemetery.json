@@ -1,14 +1,23 @@
 [
   {
     "type": "overmap_terrain",
-    "id": [
-      "cemetery_4square_00",
-      "cemetery_4square_10",
-      "cemetery_4square_01",
-      "cemetery_4square_11",
-      "Cemetery_1a",
-      "Cemetery_1b"
-    ],
-    "copy-from": "generic_cemetery"
+    "id": [ "cemetery_4square_00", "cemetery_4square_10", "cemetery_4square_11", "Cemetery_1b" ],
+    "copy-from": "generic_cemetery",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "cemetery_4square_01",
+    "copy-from": "generic_cemetery",
+    "access_openings": [
+      { "side": "south", "range": [ 4, 10 ], "mode": "shared" },
+      { "side": "south", "range": [ 13, 19 ], "mode": "shared" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "Cemetery_1a",
+    "copy-from": "generic_cemetery",
+    "access_openings": [ { "side": "north", "range": [ 19, 21 ], "mode": "pedestrian" } ]
   }
 ]

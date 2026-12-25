@@ -272,12 +272,16 @@ class LocationIndex:
                 return
 
     def _grid(self, entry, rows):
-        tiles = [(x, y, identity) for y, row in enumerate(rows)
-                 for x, identity in enumerate(array(row)) if isinstance(identity, str) and identity]
-        self.grids[entry.source["file"], entry.source_index] = tiles
+        cells = [(x, y, cell if isinstance(cell, list) else [cell])
+                 for y, row in enumerate(rows) for x, cell in enumerate(array(row))]
+        self.grids[entry.source["file"], entry.source_index] = cells
+        tiles = [(x, y, identity) for x, y, ids in cells
+                 for identity in ids if isinstance(identity, str) and identity]
         malformed = any(not isinstance(row, list) or len(row) != len(rows[0])
-                        or any(not isinstance(tile, str) or not tile for tile in row)
-                        for row in rows) or not rows[0]
+                        for row in rows) or not rows[0] or any(
+            not ids or any(not isinstance(tile, str) or not tile for tile in ids)
+            for _, _, ids in cells
+        )
         for x, y, identity in tiles:
             key = (MAPGEN, identity)
             self._mapgen(key, entry, entry.data, grid_offset=[x, y])
@@ -286,7 +290,7 @@ class LocationIndex:
                              "Mapgen terrain grid must be rectangular with terrain IDs in every cell",
                              entry.source, field="om_terrain")
             for other_x, other_y, other in tiles:
-                if other != identity:
+                if (other_x, other_y) != (x, y) and other != identity:
                     self.edge(key, (MAPGEN, other), "grid_tile",
                               f"om_terrain[{other_y}][{other_x}]", entry.source,
                               offset=[other_x, other_y])
@@ -409,11 +413,11 @@ class LocationIndex:
             self._locations(key, obj(tile).get("locations"), f"{path}.locations", tile_source)
             name = self._terrain_reference(key, value, f"{path}.overmap", tile_source, "tile",
                                            **({} if mutable else {"point": point}))
+            for variant, field, metadata in weighted(obj(tile).get("overmap_variants"),
+                                                     f"{path}.overmap_variants"):
+                self._terrain_reference(key, variant, field, tile_source, "tile_variant",
+                                        **({} if mutable else {"point": point}), **metadata)
             if not mutable:
-                for variant, field, metadata in weighted(obj(tile).get("overmap_variants"),
-                                                         f"{path}.overmap_variants"):
-                    self._terrain_reference(key, variant, field, tile_source, "tile_variant",
-                                            point=point, **metadata)
                 if not isinstance(point, list) or len(point) != 3 or any(type(p) is not int for p in point):
                     self.finding(key, "error", "invalid_tile_point", "Invalid overmap tile point",
                                  tile_source, field=f"{path}.point")
@@ -481,8 +485,8 @@ class LocationIndex:
                     matched[grid["file"], grid["index"], z].add((x - gx, y - gy))
         for (file, index, z), offsets in matched.items():
             missing = min(
-                ([[x + gx, y + gy, z] for gx, gy, identity in self.grids[file, index]
-                  if points.get((x + gx, y + gy, z)) != identity] for x, y in sorted(offsets)),
+                ([[x + gx, y + gy, z] for gx, gy, ids in self.grids[file, index]
+                  if points.get((x + gx, y + gy, z)) not in ids] for x, y in sorted(offsets)),
                 key=len,
             )
             if missing:

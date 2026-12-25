@@ -1,40 +1,169 @@
 [
   {
     "type": "overmap_terrain",
-    "id": [
-      "urban_7_1",
-      "urban_7_2",
-      "urban_8_1",
-      "urban_8_2",
-      "urban_9_1",
-      "urban_9_2",
-      "urban_10_1",
-      "urban_10_2",
-      "urban_11_1",
-      "urban_11_2",
-      "urban_12_1",
-      "urban_12_2",
-      "urban_15_1",
-      "urban_15_2",
-      "urban_16_1",
-      "urban_16_2",
-      "urban_17_1",
-      "urban_17_2",
-      "urban_18_3",
-      "urban_18_4",
-      "urban_19_3",
-      "urban_19_4",
-      "urban_20_3",
-      "urban_20_4",
-      "urban_21_1",
-      "urban_21_2",
-      "urban_22_1",
-      "urban_22_2",
-      "urban_40_1",
-      "urban_40_2"
-    ],
+    "id": "urban_7_1",
     "copy-from": "generic_city_house",
-    "see_cost": 10
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 11, 13 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "urban_7_2", "urban_8_2", "urban_11_2", "urban_15_2", "urban_19_3", "urban_22_2" ],
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_8_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 11, 11 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_9_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 3, 12 ], "mode": "vehicular" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_9_2",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "urban_10_1", "urban_17_1", "urban_18_3" ],
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 23, 23 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "urban_10_2", "urban_18_4" ],
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 0, 0 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_11_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [
+      { "side": "north", "range": [ 8, 15 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 21, 21 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_12_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 14, 15 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_12_2",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 8, 15 ], "mode": "vehicular" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_15_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 6, 12 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_16_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 21, 23 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_16_2",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 9, 16 ], "mode": "vehicular" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_17_2",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [
+      { "side": "north", "range": [ 0, 0 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 13, 21 ], "mode": "vehicular" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_19_4",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 2, 3 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_20_3",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [
+      { "side": "north", "range": [ 2, 8 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 18, 18 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_20_4",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [
+      { "side": "north", "range": [ 6, 6 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 15, 21 ], "mode": "vehicular" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_21_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 15, 15 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_21_2",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 13, 20 ], "mode": "vehicular" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_22_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "south", "range": [ 15, 17 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_40_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_40_2",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "south", "range": [ 5, 9 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -151,7 +280,12 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 3, 5 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 20, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_23_4",
@@ -163,7 +297,8 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "north", "range": [ 19, 20 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_23_5",
@@ -283,7 +418,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 0, 23 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_24_4",
@@ -295,7 +434,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 0, 7 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_24_5",
@@ -439,7 +582,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 10, 23 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_25_4",
@@ -451,7 +598,13 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 0, 3 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 0, 12 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 14, 15 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 17, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_25_5",
@@ -571,7 +724,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "south", "range": [ 0, 2 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 9, 10 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_26_4",
@@ -583,7 +740,8 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "south", "range": [ 16, 17 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_26_5",
@@ -715,7 +873,8 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_27_4",
@@ -727,7 +886,8 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_27_5",
@@ -871,7 +1031,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 13, 13 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 13, 15 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_28_4",
@@ -883,7 +1047,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 11, 14 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 16, 17 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_28_5",
@@ -1003,7 +1171,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "south", "range": [ 0, 9 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 13, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_29_4",
@@ -1015,7 +1187,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "south", "range": [ 0, 10 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 14, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_29_5",
@@ -1122,7 +1298,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 17, 19 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_30_4",
@@ -1134,7 +1314,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "east", "range": [ 0, 5 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_30_5",
@@ -1266,7 +1450,8 @@
     "color": "h_yellow",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "id": "urban_31_6",
@@ -1278,7 +1463,8 @@
     "color": "h_yellow",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "id": "urban_31_7",
@@ -1290,7 +1476,8 @@
     "color": "h_yellow",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "south", "range": [ 19, 23 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_31_8",
@@ -1302,7 +1489,8 @@
     "color": "h_yellow",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "south", "range": [ 0, 4 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_31_9",
@@ -1465,7 +1653,12 @@
     "color": "red",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 5, 5 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 11, 20 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 22, 23 ], "mode": "vehicular" }
+    ]
   },
   {
     "id": "urban_32_6",
@@ -1476,7 +1669,11 @@
     "color": "red",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 0, 7 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 9, 18 ], "mode": "vehicular" }
+    ]
   },
   {
     "id": "urban_32_7",
@@ -1487,7 +1684,12 @@
     "color": "red",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "south", "range": [ 3, 10 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 11, 20 ], "mode": "vehicular" },
+      { "side": "south", "range": [ 22, 23 ], "mode": "vehicular" }
+    ]
   },
   {
     "id": "urban_32_8",
@@ -1498,7 +1700,11 @@
     "color": "red",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "south", "range": [ 0, 7 ], "mode": "vehicular" },
+      { "side": "south", "range": [ 9, 18 ], "mode": "vehicular" }
+    ]
   },
   {
     "id": "urban_32_9",
@@ -1696,7 +1902,11 @@
     "color": "light_blue",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 0, 5 ], "mode": "shared" },
+      { "side": "west", "range": [ 2, 15 ], "mode": "vehicular" }
+    ]
   },
   {
     "id": "urban_33_6",
@@ -1707,7 +1917,8 @@
     "color": "light_blue",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "north", "range": [ 10, 14 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_33_7",
@@ -1718,7 +1929,11 @@
     "color": "light_blue",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "south", "range": [ 18, 19 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 21, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_33_8",
@@ -1729,7 +1944,11 @@
     "color": "light_blue",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "south", "range": [ 0, 2 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 4, 5 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_33_9",
@@ -2081,7 +2300,8 @@
     "color": "light_blue",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "north", "range": [ 9, 14 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_34_6",
@@ -2092,7 +2312,8 @@
     "color": "light_blue",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "id": "urban_34_7",
@@ -2103,7 +2324,8 @@
     "color": "light_blue",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "id": "urban_34_8",
@@ -2114,7 +2336,8 @@
     "color": "light_blue",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "south", "range": [ 3, 8 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_34_9",
@@ -2284,7 +2507,8 @@
     "color": "red",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "id": "urban_35_6",
@@ -2296,7 +2520,11 @@
     "color": "red",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 9, 10 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_35_7",
@@ -2308,7 +2536,11 @@
     "color": "red",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "south", "range": [ 0, 3 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 4, 19 ], "mode": "vehicular" }
+    ]
   },
   {
     "id": "urban_35_8",
@@ -2320,7 +2552,11 @@
     "color": "red",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "south", "range": [ 4, 19 ], "mode": "vehicular" },
+      { "side": "south", "range": [ 20, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_35_9",
@@ -2555,7 +2791,8 @@
     "color": "light_green",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "west", "range": [ 14, 23 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_36_6",
@@ -2566,7 +2803,11 @@
     "color": "light_green",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 1, 2 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 0, 0 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_36_7",
@@ -2577,7 +2818,8 @@
     "color": "light_green",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "west", "range": [ 0, 8 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_36_8",
@@ -2588,7 +2830,11 @@
     "color": "light_green",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "south", "range": [ 1, 2 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 22, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_36_9",
@@ -2907,7 +3153,12 @@
     "color": "light_gray",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 2, 2 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 4, 22 ], "mode": "vehicular" },
+      { "side": "west", "range": [ 2, 2 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_37_6",
@@ -2918,7 +3169,8 @@
     "color": "light_gray",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "north", "range": [ 9, 13 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_37_7",
@@ -2929,7 +3181,8 @@
     "color": "light_gray",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "south", "range": [ 7, 9 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_37_8",
@@ -2940,7 +3193,8 @@
     "color": "light_gray",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "south", "range": [ 14, 16 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_37_9",
@@ -3284,7 +3538,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 0, 23 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_38_4",
@@ -3296,7 +3554,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 0, 23 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_38_5",
@@ -3427,7 +3689,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 0, 23 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_39_4",
@@ -3439,7 +3705,11 @@
     "color": "i_white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "east", "range": [ 17, 23 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "urban_39_5",
@@ -3523,7 +3793,8 @@
     "color": "white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "id": "urban_41_2",
@@ -3535,7 +3806,8 @@
     "color": "white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "id": "urban_41_3",
@@ -3547,7 +3819,8 @@
     "color": "white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "id": "urban_41_4",
@@ -3559,7 +3832,8 @@
     "color": "white",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "south", "range": [ 5, 9 ], "mode": "pedestrian" } ]
   },
   {
     "id": "urban_41_5",

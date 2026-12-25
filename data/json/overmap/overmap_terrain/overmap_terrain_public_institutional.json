@@ -1,12 +1,32 @@
 [
   {
     "type": "overmap_terrain",
-    "id": [ "church", "church_1" ],
+    "id": "church",
     "copy-from": "generic_city_building",
     "land_use": "institutional",
     "name": "church",
     "sym": "C",
-    "color": "light_red"
+    "color": "light_red",
+    "access_openings": [
+      { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 22, 22 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "church_1",
+    "copy-from": "generic_city_building",
+    "land_use": "institutional",
+    "name": "church",
+    "sym": "C",
+    "color": "light_red",
+    "access_openings": [
+      { "side": "east", "range": [ 9, 9 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 0, 0 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 23, 23 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 9, 9 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -46,11 +66,61 @@
   },
   {
     "type": "overmap_terrain",
+    "id": "cathedral_1_NW",
+    "name": "cathedral",
+    "land_use": "institutional",
+    "sym": "C",
+    "color": "i_light_red",
+    "see_cost": 5,
+    "mondensity": 2,
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 22, 23 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 11, 11 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "cathedral_1_NE",
+    "name": "cathedral",
+    "land_use": "institutional",
+    "sym": "C",
+    "color": "i_light_red",
+    "see_cost": 5,
+    "mondensity": 2,
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 0, 1 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 11, 11 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "cathedral_1_SW",
+    "name": "cathedral",
+    "land_use": "institutional",
+    "sym": "C",
+    "color": "i_light_red",
+    "see_cost": 5,
+    "mondensity": 2,
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "west", "range": [ 7, 7 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "cathedral_1_SE",
+    "name": "cathedral",
+    "land_use": "institutional",
+    "sym": "C",
+    "color": "i_light_red",
+    "see_cost": 5,
+    "mondensity": 2,
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "east", "range": [ 7, 7 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": [
-      "cathedral_1_NW",
-      "cathedral_1_NE",
-      "cathedral_1_SW",
-      "cathedral_1_SE",
       "cathedral_2_NW",
       "cathedral_2_NE",
       "cathedral_2_SW",
@@ -93,12 +163,25 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "s_library", "s_library_1", "s_library_2" ],
+    "id": "s_library",
     "name": "library",
     "copy-from": "generic_city_building",
     "land_use": "institutional",
     "color": "i_brown",
-    "extend": { "flags": [ "SOURCE_BOOKS", "SOURCE_LUXURY" ] }
+    "extend": { "flags": [ "SOURCE_BOOKS", "SOURCE_LUXURY" ] },
+    "access_openings": [ { "side": "north", "range": [ 4, 7 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_library_1",
+    "copy-from": "s_library",
+    "access_openings": [ { "side": "north", "range": [ 8, 9 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_library_2",
+    "copy-from": "s_library",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -111,12 +194,38 @@
   {
     "type": "overmap_terrain",
     "zombie_evolution_head_start_days": 14,
-    "id": [ "police", "police_1", "police_2" ],
+    "id": "police",
     "name": "police station",
     "copy-from": "generic_city_building",
     "land_use": "institutional",
     "color": "h_yellow",
-    "extend": { "flags": [ "RISK_HIGH", "SOURCE_GUN", "SOURCE_AMMO" ] }
+    "extend": { "flags": [ "RISK_HIGH", "SOURCE_GUN", "SOURCE_AMMO" ] },
+    "access_openings": [
+      { "side": "north", "range": [ 4, 5 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 17, 23 ], "mode": "shared" },
+      { "side": "south", "range": [ 0, 23 ], "mode": "shared" },
+      { "side": "west", "range": [ 17, 23 ], "mode": "shared" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "police_1",
+    "copy-from": "police",
+    "access_openings": [
+      { "side": "north", "range": [ 4, 5 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 17, 23 ], "mode": "shared" },
+      { "side": "south", "range": [ 10, 23 ], "mode": "shared" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "police_2",
+    "copy-from": "police",
+    "access_openings": [
+      { "side": "north", "range": [ 16, 16 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 19, 22 ], "mode": "shared" },
+      { "side": "east", "range": [ 1, 11 ], "mode": "shared" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -149,16 +258,36 @@
   },
   {
     "type": "overmap_terrain",
+    "id": "hospital_1",
+    "copy-from": "generic_hospital",
+    "access_openings": [
+      { "side": "north", "range": [ 0, 5 ], "mode": "shared" },
+      { "side": "north", "range": [ 6, 6 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 15, 15 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "hospital_2",
+    "copy-from": "generic_hospital",
+    "access_openings": [ { "side": "north", "range": [ 0, 23 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "hospital_3",
+    "copy-from": "generic_hospital",
+    "access_openings": [ { "side": "north", "range": [ 0, 23 ], "mode": "shared" }, { "side": "west", "range": [ 0, 1 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "hospital_4",
+    "copy-from": "generic_hospital",
+    "access_openings": [ { "side": "east", "range": [ 2, 2 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": [
-      "hospital_1",
-      "hospital_2",
-      "hospital_3",
-      "hospital_4",
       "hospital_5",
-      "hospital_6",
-      "hospital_7",
-      "hospital_8",
-      "hospital_9",
       "hospital_1_roof",
       "hospital_2_roof",
       "hospital_3_roof",
@@ -173,7 +302,49 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "school_1_1", "school_1_3", "school_1_4", "school_1_5", "school_1_6", "school_1_7", "school_1_8", "school_1_9" ],
+    "id": [ "hospital_6", "hospital_8" ],
+    "copy-from": "generic_hospital",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "hospital_7",
+    "copy-from": "generic_hospital",
+    "access_openings": [ { "side": "south", "range": [ 5, 6 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "hospital_9",
+    "copy-from": "generic_hospital",
+    "access_openings": [ { "side": "west", "range": [ 1, 2 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "school_1_1", "school_1_4", "school_1_6", "school_1_7", "school_1_9" ],
+    "name": "regional school",
+    "land_use": "institutional",
+    "sym": "s",
+    "color": "light_blue",
+    "see_cost": 5,
+    "mondensity": 2,
+    "flags": [ "SIDEWALK", "RISK_HIGH", "SOURCE_BOOKS" ],
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "school_1_3",
+    "name": "regional school",
+    "land_use": "institutional",
+    "sym": "s",
+    "color": "light_blue",
+    "see_cost": 5,
+    "mondensity": 2,
+    "flags": [ "SIDEWALK", "RISK_HIGH", "SOURCE_BOOKS" ],
+    "access_openings": [ { "side": "north", "range": [ 8, 14 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "school_1_5" ],
     "name": "regional school",
     "land_use": "institutional",
     "sym": "s",
@@ -184,6 +355,18 @@
   },
   {
     "type": "overmap_terrain",
+    "id": "school_1_8",
+    "name": "regional school",
+    "land_use": "institutional",
+    "sym": "s",
+    "color": "light_blue",
+    "see_cost": 5,
+    "mondensity": 2,
+    "flags": [ "SIDEWALK", "RISK_HIGH", "SOURCE_BOOKS" ],
+    "access_openings": [ { "side": "south", "range": [ 12, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": "school_1_2",
     "name": "regional school",
     "land_use": "institutional",
@@ -191,7 +374,8 @@
     "color": "light_blue",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK", "RISK_HIGH", "SOURCE_BOOKS" ]
+    "flags": [ "SIDEWALK", "RISK_HIGH", "SOURCE_BOOKS" ],
+    "access_openings": [ { "side": "north", "range": [ 18, 19 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -234,17 +418,29 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "prison_1_1",
-      "prison_1_2",
-      "prison_1_3",
-      "prison_1_4",
-      "prison_1_5",
-      "prison_1_6",
-      "prison_1_7",
-      "prison_1_8",
-      "prison_1_9"
-    ],
+    "id": [ "prison_1_1", "prison_1_3", "prison_1_4", "prison_1_6", "prison_1_7", "prison_1_8", "prison_1_9" ],
+    "name": "prison",
+    "land_use": "institutional",
+    "sym": "p",
+    "color": "i_light_blue",
+    "see_cost": 5,
+    "flags": [ "RISK_HIGH" ],
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "prison_1_2",
+    "name": "prison",
+    "land_use": "institutional",
+    "sym": "p",
+    "color": "i_light_blue",
+    "see_cost": 5,
+    "flags": [ "RISK_HIGH" ],
+    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "prison_1_5" ],
     "name": "prison",
     "land_use": "institutional",
     "sym": "p",
@@ -331,11 +527,22 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "post_office", "post_office_1" ],
+    "id": "post_office",
     "name": "post office",
     "copy-from": "generic_city_building",
     "land_use": "institutional",
-    "color": "blue"
+    "color": "blue",
+    "access_openings": [
+      { "side": "north", "range": [ 1, 10 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 11, 11 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 17, 17 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "post_office_1",
+    "copy-from": "post_office",
+    "access_openings": [ { "side": "north", "range": [ 10, 11 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -353,7 +560,12 @@
     "land_use": "institutional",
     "sym": "M",
     "color": "i_blue",
-    "mondensity": 6
+    "mondensity": 6,
+    "access_openings": [
+      { "side": "north", "range": [ 2, 6 ], "mode": "shared" },
+      { "side": "north", "range": [ 17, 21 ], "mode": "shared" },
+      { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -398,14 +610,27 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "homeless_0_0_0", "homeless_1_0_0" ],
+    "id": "homeless_0_0_0",
     "name": "homeless shelter",
     "land_use": "institutional",
     "sym": "H",
     "color": "green",
     "see_cost": 2,
     "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "north", "range": [ 2, 3 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "homeless_1_0_0",
+    "name": "homeless shelter",
+    "land_use": "institutional",
+    "sym": "H",
+    "color": "green",
+    "see_cost": 2,
+    "mondensity": 2,
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "east", "range": [ 14, 14 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -419,13 +644,36 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "town_hall_0_0_0", "town_hall_1_0_0", "town_hall_0_1_0", "town_hall_1_1_0" ],
+    "id": "town_hall_0_0_0",
     "name": "town hall",
     "land_use": "institutional",
     "sym": "^",
     "color": "i_black",
     "see_cost": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "north", "range": [ 21, 23 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "town_hall_1_0_0",
+    "name": "town hall",
+    "land_use": "institutional",
+    "sym": "^",
+    "color": "i_black",
+    "see_cost": 2,
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "north", "range": [ 0, 2 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "town_hall_0_1_0", "town_hall_1_1_0" ],
+    "name": "town hall",
+    "land_use": "institutional",
+    "sym": "^",
+    "color": "i_black",
+    "see_cost": 2,
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",

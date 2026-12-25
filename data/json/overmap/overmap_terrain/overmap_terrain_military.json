@@ -9,12 +9,26 @@
     "color": "green",
     "see_cost": 5,
     "extras": "build",
-    "flags": [ "RISK_HIGH", "SOURCE_GUN", "SOURCE_AMMO", "SOURCE_FOOD" ]
+    "flags": [ "RISK_HIGH", "SOURCE_GUN", "SOURCE_AMMO", "SOURCE_FOOD" ],
+    "access_openings": [ { "side": "north", "range": [ 10, 13 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
     "zombie_evolution_head_start_days": 56,
-    "id": [ "fema", "fema_1_3", "fema_2_1", "fema_2_2", "fema_2_3", "fema_3_1", "fema_3_2", "fema_3_3" ],
+    "id": [ "fema", "fema_1_3", "fema_2_1", "fema_2_3", "fema_3_1", "fema_3_2", "fema_3_3" ],
+    "name": "military camp",
+    "land_use": "institutional",
+    "sym": "M",
+    "color": "i_green",
+    "see_cost": 5,
+    "extras": "build",
+    "flags": [ "RISK_HIGH", "SOURCE_GUN", "SOURCE_AMMO", "SOURCE_FOOD" ],
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
+    "id": [ "fema_2_2" ],
     "name": "military camp",
     "land_use": "institutional",
     "sym": "M",
@@ -26,7 +40,20 @@
   {
     "type": "overmap_terrain",
     "zombie_evolution_head_start_days": 56,
-    "id": [ "FEMA_tlc", "FEMA_te", "FEMA_trc", "FEMA_le", "FEMA_mid", "FEMA_re", "FEMA_blc", "FEMA_brc" ],
+    "id": [ "FEMA_tlc", "FEMA_te", "FEMA_trc", "FEMA_le", "FEMA_re", "FEMA_blc", "FEMA_brc" ],
+    "name": "FEMA refugee camp",
+    "land_use": "institutional",
+    "sym": "F",
+    "color": "i_blue",
+    "extras": "build",
+    "see_cost": 2,
+    "spawns": { "group": "GROUP_VANILLA", "population": [ 4, 12 ], "chance": 90 },
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
+    "id": [ "FEMA_mid" ],
     "name": "FEMA refugee camp",
     "land_use": "institutional",
     "sym": "F",
@@ -49,13 +76,31 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "shelter", "shelter_1", "shelter_2", "shelter_vandal", "shelter_1_vandal", "shelter_2_vandal" ],
+    "id": [ "shelter", "shelter_1", "shelter_vandal", "shelter_1_vandal" ],
     "name": "evac shelter",
     "land_use": "institutional",
     "sym": "+",
     "color": "white",
     "see_cost": 2,
-    "flags": [ "KNOWN_DOWN", "SOURCE_PEOPLE", "SOURCE_SAFETY" ]
+    "flags": [ "KNOWN_DOWN", "SOURCE_PEOPLE", "SOURCE_SAFETY" ],
+    "access_openings": [
+      { "side": "north", "range": [ 4, 19 ], "mode": "shared" },
+      { "side": "south", "range": [ 12, 12 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "shelter_2", "shelter_2_vandal" ],
+    "name": "evac shelter",
+    "land_use": "institutional",
+    "sym": "+",
+    "color": "white",
+    "see_cost": 2,
+    "flags": [ "KNOWN_DOWN", "SOURCE_PEOPLE", "SOURCE_SAFETY" ],
+    "access_openings": [
+      { "side": "north", "range": [ 4, 19 ], "mode": "shared" },
+      { "side": "south", "range": [ 7, 7 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -84,7 +129,8 @@
     "sym": "+",
     "color": "red",
     "see_cost": 2,
-    "flags": [ "KNOWN_DOWN", "SOURCE_PEOPLE", "SOURCE_SAFETY", "SOURCE_GUN", "SOURCE_AMMO", "SOURCE_FOOD" ]
+    "flags": [ "KNOWN_DOWN", "SOURCE_PEOPLE", "SOURCE_SAFETY", "SOURCE_GUN", "SOURCE_AMMO", "SOURCE_FOOD" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -136,7 +182,8 @@
     "sym": "B",
     "color": "red",
     "see_cost": 2,
-    "flags": [ "KNOWN_DOWN", "RISK_HIGH", "SOURCE_WEAPON", "SOURCE_AMMO" ]
+    "flags": [ "KNOWN_DOWN", "RISK_HIGH", "SOURCE_WEAPON", "SOURCE_AMMO" ],
+    "access_openings": [ { "side": "north", "range": [ 8, 15 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -166,13 +213,25 @@
     "color": "red",
     "see_cost": 2,
     "extras": "build",
-    "flags": [ "RISK_HIGH", "SOURCE_WEAPON", "SOURCE_AMMO" ]
+    "flags": [ "RISK_HIGH", "SOURCE_WEAPON", "SOURCE_AMMO" ],
+    "access_openings": [
+      { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 11, 12 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
     "id": "outpost_1",
     "copy-from": "outpost",
-    "looks_like": "outpost"
+    "looks_like": "outpost",
+    "access_openings": [
+      { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 11, 12 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -184,7 +243,19 @@
   {
     "type": "overmap_terrain",
     "zombie_evolution_head_start_days": 56,
-    "id": [ "silo", "silo_1", "silo_2", "silo_3", "silo_4", "silo_finale" ],
+    "id": "silo",
+    "name": "missile silo",
+    "land_use": "institutional",
+    "sym": "0",
+    "color": "red",
+    "see_cost": 2,
+    "flags": [ "NO_ROTATE", "RISK_HIGH" ],
+    "access_openings": [ { "side": "north", "range": [ 2, 21 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "zombie_evolution_head_start_days": 56,
+    "id": [ "silo_1", "silo_2", "silo_3", "silo_4", "silo_finale" ],
     "name": "missile silo",
     "land_use": "institutional",
     "sym": "0",
@@ -194,8 +265,21 @@
   },
   {
     "type": "overmap_terrain",
+    "id": "ws_fire_lookout_tower_base",
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "institutional",
+    "name": "fire lookout tower",
+    "sym": "T",
+    "color": "red",
+    "flags": [ "SOURCE_SAFETY" ],
+    "access_openings": [
+      { "side": "south", "range": [ 1, 5 ], "mode": "shared" },
+      { "side": "south", "range": [ 7, 7 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": [
-      "ws_fire_lookout_tower_base",
       "ws_fire_lookout_tower_f1",
       "ws_fire_lookout_tower_f2",
       "ws_fire_lookout_tower_f3",
@@ -211,7 +295,18 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "ws_survivor_bunker_f0", "ws_survivor_bunker_f-1" ],
+    "id": "ws_survivor_bunker_f0",
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "residential",
+    "name": "survivor's bunker",
+    "sym": "b",
+    "color": "green",
+    "flags": [ "SOURCE_SAFETY", "SOURCE_PEOPLE" ],
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "ws_survivor_bunker_f-1" ],
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "residential",
     "name": "survivor's bunker",
@@ -227,7 +322,8 @@
     "name": "survivor's camp",
     "sym": "c",
     "color": "brown",
-    "flags": [ "SOURCE_SAFETY", "SOURCE_PEOPLE" ]
+    "flags": [ "SOURCE_SAFETY", "SOURCE_PEOPLE" ],
+    "access_openings": [ { "side": "north", "range": [ 9, 14 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -266,16 +362,17 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "mil_base_road_entrance",
-      "mil_base_4b",
-      "mil_base_4c",
-      "mil_base_4d",
-      "mil_base_4e",
-      "mil_base_4g",
-      "mil_base_4h",
-      "mil_base_4i"
-    ],
+    "id": "mil_base_road_entrance",
+    "copy-from": "generic_military_base",
+    "land_use": "transportation",
+    "name": "road",
+    "sym": "│",
+    "color": "dark_gray",
+    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "mil_base_4b", "mil_base_4c", "mil_base_4d", "mil_base_4e", "mil_base_4g", "mil_base_4h", "mil_base_4i" ],
     "copy-from": "generic_military_base",
     "land_use": "transportation",
     "name": "road",
@@ -356,12 +453,22 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "mil_base_5a", "mil_base_6a", "mil_base_7a", "mil_barracks_parking", "mil_barracks_roof_2" ],
+    "id": [ "mil_base_5a", "mil_base_6a", "mil_base_7a", "mil_barracks_roof_2" ],
     "copy-from": "generic_military_base",
     "name": "parking lot",
     "sym": "O",
     "color": "dark_gray",
     "looks_like": "s_lot"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "mil_barracks_parking",
+    "copy-from": "generic_military_base",
+    "name": "parking lot",
+    "sym": "O",
+    "color": "dark_gray",
+    "looks_like": "s_lot",
+    "access_openings": [ { "side": "south", "range": [ 8, 15 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -498,42 +605,48 @@
     "id": "mil_base_minefield_nw",
     "copy-from": "generic_military_base",
     "name": "minefield",
-    "sym": "┌"
+    "sym": "┌",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "mil_base_minefield_ne",
     "copy-from": "generic_military_base",
     "name": "minefield",
-    "sym": "┐"
+    "sym": "┐",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "mil_base_minefield_sw",
     "copy-from": "generic_military_base",
     "name": "minefield",
-    "sym": "└"
+    "sym": "└",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "mil_base_minefield_se",
     "copy-from": "generic_military_base",
     "name": "minefield",
-    "sym": "┘"
+    "sym": "┘",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": [ "mil_base_minefield_e", "mil_base_minefield_w" ],
     "copy-from": "generic_military_base",
     "name": "minefield",
-    "sym": "│"
+    "sym": "│",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": [ "mil_base_minefield_n", "mil_base_minefield_s", "mil_base_minefield_end" ],
     "copy-from": "generic_military_base",
     "name": "minefield",
-    "sym": "─"
+    "sym": "─",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -628,16 +741,21 @@
     "id": [
       "mil_airfield_0_2",
       "mil_airfield_0_3",
-      "mil_airfield_1_2",
       "mil_airfield_1_3",
       "mil_airfield_3_3",
       "mil_airfield_4_3",
-      "mil_airfield_5_3",
-      "mil_airfield_z1_1_2",
-      "mil_airfield_z2_1_2",
-      "mil_airfield_z3_1_2",
-      "mil_airfield_z4_1_2"
+      "mil_airfield_5_3"
     ],
+    "name": "military airfield",
+    "looks_like": "mil_base_2d1",
+    "mondensity": 2,
+    "flags": [ "SOURCE_AMMO", "SOURCE_VEHICLES", "RISK_HIGH" ],
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "copy-from": "generic_mil_airfield",
+    "id": [ "mil_airfield_1_2", "mil_airfield_z1_1_2", "mil_airfield_z2_1_2", "mil_airfield_z3_1_2", "mil_airfield_z4_1_2" ],
     "name": "military airfield",
     "looks_like": "mil_base_2d1",
     "mondensity": 2,
@@ -660,7 +778,17 @@
   {
     "type": "overmap_terrain",
     "copy-from": "generic_mil_airfield",
-    "id": [ "mil_airfield_2_3", "mil_airfield_z1_2_3" ],
+    "id": "mil_airfield_2_3",
+    "name": "military airfield entrance",
+    "sym": "-",
+    "color": "dark_gray",
+    "looks_like": "s_lot",
+    "access_openings": [ { "side": "east", "range": [ 4, 19 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "copy-from": "generic_mil_airfield",
+    "id": [ "mil_airfield_z1_2_3" ],
     "name": "military airfield entrance",
     "sym": "-",
     "color": "dark_gray",
@@ -675,7 +803,8 @@
     "color": "green",
     "looks_like": "s_lot",
     "mondensity": 2,
-    "flags": [ "SOURCE_FUEL" ]
+    "flags": [ "SOURCE_FUEL" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -684,17 +813,28 @@
       "mil_airfield_0_0",
       "mil_airfield_0_1",
       "mil_airfield_1_0",
-      "mil_airfield_1_1",
       "mil_airfield_2_0",
-      "mil_airfield_2_1",
       "mil_airfield_3_0",
-      "mil_airfield_3_1",
       "mil_airfield_4_0",
-      "mil_airfield_4_1",
       "mil_airfield_5_0",
-      "mil_airfield_5_1",
       "mil_airfield_6_0",
-      "mil_airfield_6_1",
+      "mil_airfield_6_1"
+    ],
+    "name": "military airfield runway",
+    "sym": "|",
+    "color": "dark_gray",
+    "looks_like": "s_air_runway",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "copy-from": "generic_mil_airfield",
+    "id": [
+      "mil_airfield_1_1",
+      "mil_airfield_2_1",
+      "mil_airfield_3_1",
+      "mil_airfield_4_1",
+      "mil_airfield_5_1",
       "mil_airfield_2_2",
       "mil_airfield_3_2",
       "mil_airfield_4_2",
@@ -846,14 +986,15 @@
   {
     "type": "overmap_terrain",
     "zombie_evolution_head_start_days": 56,
-    "id": [ "mil_barracks" ],
+    "id": "mil_barracks",
     "name": "military barracks",
     "land_use": "institutional",
     "looks_like": "mil_base_2d1",
     "sym": "M",
     "color": "red",
     "see_cost": 2,
-    "flags": [ "RISK_HIGH", "SOURCE_WEAPON", "SOURCE_AMMO" ]
+    "flags": [ "RISK_HIGH", "SOURCE_WEAPON", "SOURCE_AMMO" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",

@@ -99,6 +99,14 @@
   },
   {
     "type": "overmap_terrain",
+    "id": "s_lot_frontage",
+    "copy-from": "s_lot",
+    "delete": { "flags": [ "NO_ROTATE" ] },
+    "mapgen": [ { "method": "builtin", "name": "parking_lot" } ],
+    "access_openings": [ { "side": "north", "range": [ 8, 16 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": "temple",
     "name": "strange temple",
     "land_use": "institutional",
@@ -125,7 +133,8 @@
     "sym": "T",
     "color": "pink",
     "see_cost": 5,
-    "flags": [ "KNOWN_DOWN", "NO_ROTATE" ]
+    "flags": [ "KNOWN_DOWN", "NO_ROTATE" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",

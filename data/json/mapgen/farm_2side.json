@@ -2,7 +2,10 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ [ "2farm_4", "2farm_3", "2farm_2", "2farm_1" ], [ "2farm_8", "2farm_7", "2farm_6", "2farm_5" ] ],
+    "om_terrain": [
+      [ "2farm_4", "2farm_3", "2farm_2", "2farm_1" ],
+      [ "2farm_8", [ "2farm_7", "2farm_7_frontage", "2farm_7_internal" ], "2farm_6", "2farm_5" ]
+    ],
     "object": {
       "fill_ter": "t_dirtmound",
       "rows": [
@@ -407,7 +410,9 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ [ "2farm_12", "2farm_11" ] ],
+    "om_terrain": [
+      [ [ "2farm_12", "2farm_12_frontage", "2farm_12_internal" ], [ "2farm_11", "2farm_11_frontage", "2farm_11_internal" ] ]
+    ],
     "object": {
       "fill_ter": "t_floor",
       "rows": [

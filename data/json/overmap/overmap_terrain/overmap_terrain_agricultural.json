@@ -147,7 +147,11 @@
     "copy-from": "generic_rural_building",
     "name": "sugar house",
     "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 4 ], "chance": 25 },
-    "sym": "S"
+    "sym": "S",
+    "access_openings": [
+      { "side": "north", "range": [ 10, 11 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 8, 9 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -160,46 +164,56 @@
     "id": [
       "2farm_1",
       "2farm_10",
-      "2farm_12",
-      "2farm_15",
       "2farm_16",
       "2farm_2",
       "2farm_5",
       "2farm_6",
-      "2farm_6_1",
-      "2farm_6_2",
-      "2farm_6_3",
       "2farm_9",
       "farm_1",
       "farm_4",
-      "farm_5",
       "farm_6",
       "farm_7",
       "farm_8",
       "farm_9",
       "farm_lot_wire_straight_v",
-      "farm_lot_wire_straight_v_open",
       "farm_lot_wire_turn_h",
       "farm_lot_wire_turn_v",
       "farm_stills_1",
       "farm_stills_10",
       "farm_stills_2",
       "farm_stills_5",
-      "farm_stills_6",
       "farm_stills_9",
       "horse_farm_1",
-      "horse_farm_11",
       "horse_farm_12",
-      "horse_farm_14",
       "horse_farm_15",
       "horse_farm_16",
       "horse_farm_3",
       "horse_farm_5",
-      "horse_farm_6",
       "horse_farm_8"
     ],
     "copy-from": "generic_rural_field",
+    "name": "farm field",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "2farm_12", "2farm_6_1", "2farm_6_2", "2farm_6_3", "farm_lot_wire_straight_v_open", "horse_farm_11", "horse_farm_6" ],
+    "copy-from": "generic_rural_field",
     "name": "farm field"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "2farm_15", "farm_5", "farm_stills_6" ],
+    "copy-from": "generic_rural_field",
+    "name": "farm field",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "horse_farm_14",
+    "copy-from": "generic_rural_field",
+    "name": "farm field",
+    "access_openings": [ { "side": "south", "range": [ 4, 9 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -226,22 +240,27 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "2farm_13",
-      "2farm_14",
-      "2farm_17",
-      "2farm_18",
-      "2farm_19",
-      "2farm_20",
-      "2farm_21",
-      "2farm_22",
-      "2farm_23",
-      "2farm_24",
-      "farmland_straight",
-      "farmland_turn",
-      "farmland_turn_inside",
-      "farmland_U"
-    ],
+    "id": [ "2farm_13", "2farm_17", "2farm_20", "2farm_21", "2farm_22", "2farm_23", "2farm_24" ],
+    "copy-from": "generic_rural_field",
+    "name": "farm field",
+    "extras": "agricultural",
+    "looks_like": "farm_5",
+    "spawns": { "group": "GROUP_FOREST", "population": [ 0, 2 ], "chance": 15 },
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "2farm_14", "2farm_18", "2farm_19" ],
+    "copy-from": "generic_rural_field",
+    "name": "farm field",
+    "extras": "agricultural",
+    "looks_like": "farm_5",
+    "spawns": { "group": "GROUP_FOREST", "population": [ 0, 2 ], "chance": 15 },
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "farmland_straight", "farmland_turn", "farmland_turn_inside", "farmland_U" ],
     "copy-from": "generic_rural_field",
     "name": "farm field",
     "extras": "agricultural",
@@ -252,7 +271,8 @@
     "type": "overmap_terrain",
     "id": [ "farm_lot_M1", "farm_lot_wire_straight_h", "farm_lot_wire_turn_v_open" ],
     "copy-from": "generic_rural_building",
-    "name": "farm field"
+    "name": "farm field",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -293,22 +313,77 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "2farm_3", "2farm_roof_3", "2farm_loft_3", "2farm_4", "2farm_roof_4", "2farm_7", "2farm_8" ],
+    "id": "farm_3_frontage",
+    "copy-from": "farm_3",
+    "access_openings": [ { "side": "north", "range": [ 7, 15 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "farm_3_internal",
+    "copy-from": "farm_3",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "2farm_3", "2farm_4", "2farm_8" ],
+    "copy-from": "generic_rural_building",
+    "name": "farm",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "2farm_roof_3", "2farm_loft_3", "2farm_roof_4", "2farm_7" ],
     "copy-from": "generic_rural_building",
     "name": "farm"
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "farm_2",
-      "horse_farm_isherwood_13",
-      "horse_farm_13",
-      "farm_isherwood_2",
-      "2farm_11",
-      "farm_stills_3",
-      "farm_dairy_twd_4",
-      "2farm_roof_11"
-    ],
+    "id": "2farm_7_frontage",
+    "copy-from": "2farm_7",
+    "access_openings": [ { "side": "south", "range": [ 8, 15 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2farm_7_internal",
+    "copy-from": "2farm_7",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2farm_11_frontage",
+    "copy-from": "2farm_11",
+    "access_openings": [ { "side": "north", "range": [ 9, 13 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2farm_11_internal",
+    "copy-from": "2farm_11",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2farm_12_frontage",
+    "copy-from": "2farm_12",
+    "access_openings": [ { "side": "north", "range": [ 8, 15 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2farm_12_internal",
+    "copy-from": "2farm_12",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "farm_2", "farm_dairy_twd_4" ],
+    "copy-from": "generic_rural_building",
+    "land_use": "residential",
+    "name": "farm house",
+    "sym": "^",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "horse_farm_isherwood_13", "farm_isherwood_2", "2farm_11", "farm_stills_3", "2farm_roof_11" ],
     "copy-from": "generic_rural_building",
     "land_use": "residential",
     "name": "farm house",
@@ -316,14 +391,64 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "farm_stills_4", "farm_stills_8", "farm_stills_12" ],
+    "id": "horse_farm_13",
+    "copy-from": "generic_rural_building",
+    "land_use": "residential",
+    "name": "farm house",
+    "sym": "^",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "farm_stills_4" ],
     "copy-from": "generic_rural_building",
     "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 4 ], "chance": 20 },
     "name": "grape farm"
   },
   {
     "type": "overmap_terrain",
-    "id": [ "farm_stills_7", "farm_stills_7_roof" ],
+    "id": "farm_stills_4_frontage",
+    "copy-from": "farm_stills_4",
+    "access_openings": [ { "side": "north", "range": [ 8, 15 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "farm_stills_4_internal",
+    "copy-from": "farm_stills_4",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "farm_stills_3_frontage",
+    "copy-from": "farm_stills_3",
+    "access_openings": [ { "side": "north", "range": [ 17, 21 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "farm_stills_3_internal",
+    "copy-from": "farm_stills_3",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "farm_stills_8", "farm_stills_12" ],
+    "copy-from": "generic_rural_building",
+    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 4 ], "chance": 20 },
+    "name": "grape farm",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "farm_stills_7",
+    "copy-from": "generic_rural_building",
+    "name": "stills",
+    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 4 ], "chance": 15 },
+    "color": "brown",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "farm_stills_7_roof" ],
     "copy-from": "generic_rural_building",
     "name": "stills",
     "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 4 ], "chance": 15 },
@@ -335,7 +460,8 @@
     "copy-from": "generic_rural_building",
     "name": "orchard",
     "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 4 ], "chance": 15 },
-    "color": "brown"
+    "color": "brown",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -345,7 +471,8 @@
     "sym": "T",
     "color": "light_green",
     "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 4 ], "chance": 10 },
-    "mondensity": 3
+    "mondensity": 3,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -354,7 +481,8 @@
     "name": "orchard processing",
     "sym": "T",
     "color": "i_light_green",
-    "mondensity": 3
+    "mondensity": 3,
+    "access_openings": [ { "side": "west", "range": [ 19, 23 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -371,7 +499,12 @@
     "name": "orchard stall",
     "sym": "T",
     "color": "i_light_green",
-    "mondensity": 3
+    "mondensity": 3,
+    "access_openings": [
+      { "side": "west", "range": [ 0, 0 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 1, 10 ], "mode": "vehicular" },
+      { "side": "west", "range": [ 11, 11 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -383,16 +516,29 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "dairy_farm_NW",
-      "dairy_farm_NE",
-      "dairy_farm_SE",
-      "dairy_farm_SW",
-      "dairy_farm_isherwood_W",
-      "dairy_farm_isherwood_E",
-      "dairy_farm_isherwood_SE",
-      "dairy_farm_isherwood_SW"
-    ],
+    "id": [ "dairy_farm_NW", "dairy_farm_NE", "dairy_farm_SE" ],
+    "copy-from": "generic_rural_building",
+    "name": "dairy farm",
+    "sym": "w",
+    "color": "brown",
+    "see_cost": 1,
+    "extend": { "flags": [ "SOURCE_DRINK", "SOURCE_ANIMALS" ] },
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "dairy_farm_SW",
+    "copy-from": "generic_rural_building",
+    "name": "dairy farm",
+    "sym": "w",
+    "color": "brown",
+    "see_cost": 1,
+    "extend": { "flags": [ "SOURCE_DRINK", "SOURCE_ANIMALS" ] },
+    "access_openings": [ { "side": "south", "range": [ 19, 23 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "dairy_farm_isherwood_W", "dairy_farm_isherwood_E", "dairy_farm_isherwood_SE", "dairy_farm_isherwood_SW" ],
     "copy-from": "generic_rural_building",
     "name": "dairy farm",
     "sym": "w",
@@ -549,14 +695,16 @@
     "name": "orchard",
     "sym": "#",
     "color": "i_green",
-    "extend": { "flags": [ "SOURCE_FOOD" ] }
+    "extend": { "flags": [ "SOURCE_FOOD" ] },
+    "access_openings": [ { "side": "north", "range": [ 4, 5 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
     "id": [ "moonshine_still", "moonshine_still_1", "moonshine_still_2" ],
     "copy-from": "generic_rural_building",
     "name": "moonshine still",
-    "sym": "S"
+    "sym": "S",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -571,21 +719,24 @@
     "copy-from": "generic_rural_building",
     "name": "tree farm",
     "sym": "T",
-    "color": "i_green"
+    "color": "i_green",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "horse_farm_2",
     "copy-from": "generic_rural_building",
     "name": "farm field",
-    "sym": "#"
+    "sym": "#",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "horse_farm_4",
     "copy-from": "generic_rural_building",
     "name": "carriage house",
-    "sym": "o"
+    "sym": "o",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -620,7 +771,8 @@
     "id": "horse_farm_9",
     "copy-from": "generic_rural_building",
     "name": "green house",
-    "sym": "o"
+    "sym": "o",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -650,11 +802,9 @@
       "2silos_1",
       "2silos_2",
       "2silos_roof",
-      "farm_1_silo",
       "farm_1_silo_1",
       "farm_1_silo_2",
       "farm_1_silo_roof",
-      "2farm_6",
       "2farm_6_1",
       "2farm_6_2",
       "2farm_6_3"
@@ -663,6 +813,36 @@
     "name": "silo",
     "sym": "O",
     "color": "brown"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "2silos_internal", "2silos_rear_fenced" ],
+    "copy-from": "2silos",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2silos_rear_walk",
+    "copy-from": "2silos",
+    "access_openings": [ { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "farm_1_silo",
+    "copy-from": "generic_rural_building",
+    "name": "silo",
+    "sym": "O",
+    "color": "brown",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2farm_6",
+    "copy-from": "generic_rural_building",
+    "name": "silo",
+    "sym": "O",
+    "color": "brown",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -675,7 +855,8 @@
     "id": "yard",
     "copy-from": "generic_rural_building",
     "name": "yard",
-    "color": "brown"
+    "color": "brown",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -700,12 +881,17 @@
       "farm_dairy_twd_1",
       "farm_dairy_twd_2",
       "farm_dairy_twd_3",
-      "farm_dairy_twd_3_roof",
-      "farm_dairy_twd_4_roof",
       "farm_dairy_twd_5",
       "farm_dairy_twd_9",
       "farm_dairy_twd_10"
     ],
+    "copy-from": "generic_rural_building",
+    "name": "farm",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "farm_dairy_twd_3_roof", "farm_dairy_twd_4_roof" ],
     "copy-from": "generic_rural_building",
     "name": "farm"
   },
@@ -714,21 +900,24 @@
     "id": "farm_dairy_twd_6",
     "copy-from": "generic_rural_building",
     "name": "barn",
-    "sym": "^"
+    "sym": "^",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "farm_dairy_twd_7",
     "copy-from": "generic_rural_building",
     "name": "farm",
-    "sym": "┬"
+    "sym": "┬",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "farm_dairy_twd_8",
     "copy-from": "generic_rural_building",
     "name": "farm",
-    "sym": "┘"
+    "sym": "┘",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -736,14 +925,16 @@
     "copy-from": "generic_rural_building",
     "land_use": "transportation",
     "name": "farm road",
-    "sym": "│"
+    "sym": "│",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "farm_dairy_twd_12",
     "copy-from": "generic_rural_building",
     "name": "barn",
-    "sym": "^"
+    "sym": "^",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -770,7 +961,8 @@
     "id": "farm_1_greenhouse",
     "copy-from": "generic_rural_building",
     "name": "greenhouse",
-    "sym": "o"
+    "sym": "o",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -784,7 +976,8 @@
     "id": "farm_1_coop",
     "copy-from": "generic_rural_building",
     "name": "chicken coop",
-    "sym": "o"
+    "sym": "o",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -801,11 +994,12 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "farm_1_apiary" ],
+    "id": "farm_1_apiary",
     "copy-from": "generic_rural_building",
     "name": "apiary",
     "sym": "h",
-    "color": "yellow"
+    "color": "yellow",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",

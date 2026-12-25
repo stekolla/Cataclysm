@@ -2043,6 +2043,13 @@ void mapgen_parking_lot(mapgendata& dat) {
 
     m->place_items(item_group_id("road"), 8, point_omt_ms::zero(),
                    point_omt_ms(SEEX * 2 - 1, SEEY * 2 - 1), false, dat.when());
+    const oter_t& terrain = *dat.terrain_type();
+    if (terrain.is_rotatable()) {
+        m->rotate(terrain.get_rotation());
+        return;
+    }
+
+    // Keep the historical neighbor-dependent layout for old parking lot tiles.
     for (int i = 1; i < 4; i++) {
         const std::string& id = dat.t_nesw[i].id().str();
         if (id.size() > 5 && id.starts_with("road_")) { m->rotate(i); }

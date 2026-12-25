@@ -4,7 +4,8 @@
     "id": "trailer_commercial_10",
     "copy-from": "s_grocery",
     "name": "convenience store",
-    "delete": { "flags": [ "SIDEWALK" ] }
+    "delete": { "flags": [ "SIDEWALK" ] },
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -16,7 +17,8 @@
     "type": "overmap_terrain",
     "id": "trailer_commercial_00",
     "copy-from": "s_laundromat",
-    "delete": { "flags": [ "SIDEWALK" ] }
+    "delete": { "flags": [ "SIDEWALK" ] },
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -30,7 +32,8 @@
     "land_use": "recreational",
     "name": "pavilion",
     "sym": "A",
-    "color": "i_green"
+    "color": "i_green",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -47,7 +50,8 @@
     "name": "mobile home",
     "looks_like": "trailerparksmall0",
     "copy-from": "generic_city_house_no_sidewalk",
-    "spawns": { "group": "GROUP_NULL", "population": [ 1, 1 ], "chance": 100 }
+    "spawns": { "group": "GROUP_NULL", "population": [ 1, 1 ], "chance": 100 },
+    "access_openings": [ { "side": "north", "range": [ 3, 8 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -63,7 +67,8 @@
     "sym": "A",
     "color": "cyan",
     "copy-from": "generic_city_house_no_sidewalk",
-    "land_use": "institutional"
+    "land_use": "institutional",
+    "access_openings": [ { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -86,7 +91,8 @@
     "id": "trailer_hub_11",
     "copy-from": "trailer_road",
     "land_use": "residential",
-    "sym": "─"
+    "sym": "─",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -105,18 +111,30 @@
     "id": "trailer_hub_01",
     "copy-from": "trailer_road",
     "name": "mobile home park entrance",
-    "sym": "┼"
+    "sym": "┼",
+    "access_openings": [ { "side": "west", "range": [ 4, 19 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
     "id": [ "trailer_caravan_00", "trailer_caravan_10", "trailer_caravan_01", "trailer_caravan_11" ],
     "copy-from": "s_lot",
     "name": "caravan parking",
-    "delete": { "flags": [ "SIDEWALK", "NO_ROTATE" ] }
+    "delete": { "flags": [ "SIDEWALK", "NO_ROTATE" ] },
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
-    "id": [ "trailer_public_00", "trailer_public_00_roof" ],
+    "id": "trailer_public_00",
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "industrial",
+    "name": "garbage collection point",
+    "sym": "D",
+    "color": "i_brown",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "trailer_public_00_roof" ],
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "industrial",
     "name": "garbage collection point",
@@ -127,6 +145,7 @@
     "type": "overmap_terrain",
     "id": "trailer_hub_00",
     "copy-from": "s_lot",
-    "delete": { "flags": [ "SIDEWALK", "NO_ROTATE" ] }
+    "delete": { "flags": [ "SIDEWALK", "NO_ROTATE" ] },
+    "access_openings": [  ]
   }
 ]

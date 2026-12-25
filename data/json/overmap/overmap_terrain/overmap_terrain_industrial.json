@@ -8,7 +8,8 @@
     "color": "light_gray",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK", "SOURCE_VEHICLES", "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ]
+    "flags": [ "SIDEWALK", "SOURCE_VEHICLES", "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -29,7 +30,8 @@
     "color": "light_gray",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK", "SOURCE_VEHICLES", "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ]
+    "flags": [ "SIDEWALK", "SOURCE_VEHICLES", "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -50,7 +52,8 @@
     "color": "light_gray",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK", "SOURCE_VEHICLES", "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ]
+    "flags": [ "SIDEWALK", "SOURCE_VEHICLES", "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -71,7 +74,11 @@
     "color": "light_gray",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK", "SOURCE_VEHICLES", "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ]
+    "flags": [ "SIDEWALK", "SOURCE_VEHICLES", "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ],
+    "access_openings": [
+      { "side": "south", "range": [ 0, 3 ], "mode": "shared" },
+      { "side": "south", "range": [ 4, 9 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -90,12 +97,18 @@
     "land_use": "industrial",
     "sym": "0",
     "color": "i_magenta",
-    "see_cost": 5
+    "see_cost": 5,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "power_plant_small_1",
-    "copy-from": "parking_2x1_0"
+    "copy-from": "parking_2x1_0",
+    "access_openings": [
+      { "side": "north", "range": [ 3, 3 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 4, 19 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 20, 20 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -104,7 +117,8 @@
     "land_use": "industrial",
     "name": "local power plant",
     "sym": "P",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -119,7 +133,8 @@
     "land_use": "industrial",
     "sym": "#",
     "color": "i_yellow",
-    "see_cost": 5
+    "see_cost": 5,
+    "access_openings": [ { "side": "south", "range": [ 15, 18 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -128,7 +143,8 @@
     "land_use": "industrial",
     "sym": "H",
     "color": "light_cyan",
-    "see_cost": 5
+    "see_cost": 5,
+    "access_openings": [ { "side": "north", "range": [ 2, 3 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -146,7 +162,8 @@
     "land_use": "industrial",
     "sym": "H",
     "color": "cyan",
-    "see_cost": 5
+    "see_cost": 5,
+    "access_openings": [ { "side": "south", "range": [ 21, 21 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -164,7 +181,8 @@
     "land_use": "industrial",
     "sym": "H",
     "color": "cyan",
-    "see_cost": 5
+    "see_cost": 5,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -182,7 +200,8 @@
     "land_use": "industrial",
     "sym": "H",
     "color": "cyan",
-    "see_cost": 5
+    "see_cost": 5,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -191,7 +210,8 @@
     "land_use": "industrial",
     "sym": "H",
     "color": "cyan",
-    "see_cost": 5
+    "see_cost": 5,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -222,7 +242,8 @@
     "land_use": "industrial",
     "name": "small storage units",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "access_openings": [ { "side": "north", "range": [ 7, 16 ], "mode": "shared" } ]
   },
   {
     "id": "small_storage_units_roof",
@@ -240,7 +261,8 @@
     "land_use": "industrial",
     "name": "small storage units",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "access_openings": [ { "side": "north", "range": [ 6, 8 ], "mode": "shared" }, { "side": "north", "range": [ 15, 17 ], "mode": "shared" } ]
   },
   {
     "id": "small_storage_units_roof_1",
@@ -253,14 +275,27 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "lumberyard_0_0", "lumberyard_0_1", "lumberyard_1_0", "lumberyard_1_1" ],
+    "id": [ "lumberyard_0_1", "lumberyard_1_1" ],
     "name": "lumberyard",
     "copy-from": "generic_city_building",
     "land_use": "industrial",
     "sym": "L",
     "color": "i_green",
     "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 3 ], "chance": 10 },
-    "extend": { "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION" ] }
+    "extend": { "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION" ] },
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "lumberyard_0_0",
+    "copy-from": "lumberyard_0_1",
+    "access_openings": [ { "side": "north", "range": [ 21, 23 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "lumberyard_1_0",
+    "copy-from": "lumberyard_0_1",
+    "access_openings": [ { "side": "north", "range": [ 0, 2 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -321,7 +356,8 @@
     "land_use": "industrial",
     "sym": "L",
     "color": "i_green",
-    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ]
+    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ],
+    "access_openings": [ { "side": "north", "range": [ 19, 23 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -331,7 +367,8 @@
     "land_use": "industrial",
     "sym": "L",
     "color": "i_green",
-    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ]
+    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -341,7 +378,8 @@
     "land_use": "industrial",
     "sym": "L",
     "color": "i_green",
-    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ]
+    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ],
+    "access_openings": [ { "side": "north", "range": [ 0, 4 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -370,7 +408,8 @@
     "land_use": "industrial",
     "name": "abandoned warehouse",
     "sym": "w",
-    "color": "brown"
+    "color": "brown",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -388,7 +427,8 @@
     "land_use": "industrial",
     "name": "abandoned warehouse",
     "sym": "w",
-    "color": "brown"
+    "color": "brown",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -406,7 +446,8 @@
     "land_use": "industrial",
     "name": "abandoned warehouse",
     "sym": "w",
-    "color": "brown"
+    "color": "brown",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -424,7 +465,8 @@
     "land_use": "industrial",
     "name": "abandoned warehouse",
     "sym": "w",
-    "color": "brown"
+    "color": "brown",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -442,7 +484,8 @@
     "land_use": "industrial",
     "name": "abandoned warehouse",
     "sym": "w",
-    "color": "brown"
+    "color": "brown",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -460,7 +503,8 @@
     "land_use": "industrial",
     "name": "storage units",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -478,7 +522,12 @@
     "land_use": "industrial",
     "name": "storage units",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "access_openings": [
+      { "side": "north", "range": [ 2, 3 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 4, 20 ], "mode": "shared" },
+      { "side": "north", "range": [ 21, 21 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -496,7 +545,8 @@
     "land_use": "industrial",
     "name": "storage units",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -514,7 +564,8 @@
     "land_use": "industrial",
     "name": "storage units",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -532,7 +583,11 @@
     "land_use": "industrial",
     "name": "storage units",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "access_openings": [
+      { "side": "north", "range": [ 13, 13 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 14, 22 ], "mode": "shared" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -550,7 +605,8 @@
     "land_use": "industrial",
     "name": "steel mill",
     "sym": "S",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -559,7 +615,8 @@
     "land_use": "industrial",
     "name": "steel mill",
     "sym": "S",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -568,7 +625,8 @@
     "land_use": "industrial",
     "name": "steel mill",
     "sym": "S",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -577,7 +635,8 @@
     "land_use": "industrial",
     "name": "steel mill",
     "sym": "S",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -586,7 +645,8 @@
     "land_use": "industrial",
     "name": "steel mill",
     "sym": "S",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -613,7 +673,8 @@
     "land_use": "industrial",
     "name": "steel mill",
     "sym": "S",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -622,7 +683,8 @@
     "land_use": "industrial",
     "name": "steel mill",
     "sym": "S",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -649,7 +711,8 @@
     "land_use": "industrial",
     "name": "steel mill",
     "sym": "S",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -658,7 +721,8 @@
     "land_use": "industrial",
     "name": "steel mill",
     "sym": "S",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -685,7 +749,8 @@
     "land_use": "industrial",
     "name": "steel mill depot",
     "sym": "|",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -694,7 +759,8 @@
     "land_use": "industrial",
     "name": "steel mill",
     "sym": "S",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -703,7 +769,8 @@
     "land_use": "industrial",
     "name": "steel mill",
     "sym": "S",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -712,7 +779,8 @@
     "land_use": "industrial",
     "name": "steel mill",
     "sym": "S",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -721,7 +789,8 @@
     "land_use": "industrial",
     "name": "steel mill depot",
     "sym": "|",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -1085,16 +1154,24 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "s_air_parking",
-      "s_air_term",
-      "s_air_atc",
-      "s_air_hangars",
-      "s_air_hangars_roof",
-      "s_air_term_roof",
-      "s_air_atc_2",
-      "s_air_atc_3"
-    ],
+    "id": "s_air_parking",
+    "name": "private airport",
+    "land_use": "transportation",
+    "sym": "A",
+    "color": "i_cyan",
+    "see_cost": 5,
+    "extras": "build",
+    "mondensity": 2,
+    "access_openings": [
+      { "side": "south", "range": [ 7, 7 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 8, 22 ], "mode": "shared" },
+      { "side": "south", "range": [ 23, 23 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 0, 20 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "s_air_hangars_roof", "s_air_term_roof", "s_air_atc_2", "s_air_atc_3" ],
     "name": "private airport",
     "land_use": "transportation",
     "sym": "A",
@@ -1102,6 +1179,34 @@
     "see_cost": 5,
     "extras": "build",
     "mondensity": 2
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "s_air_term", "s_air_hangars" ],
+    "name": "private airport",
+    "land_use": "transportation",
+    "sym": "A",
+    "color": "i_cyan",
+    "see_cost": 5,
+    "extras": "build",
+    "mondensity": 2,
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_air_atc",
+    "name": "private airport",
+    "land_use": "transportation",
+    "sym": "A",
+    "color": "i_cyan",
+    "see_cost": 5,
+    "extras": "build",
+    "mondensity": 2,
+    "access_openings": [
+      { "side": "south", "range": [ 2, 2 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 3, 7 ], "mode": "vehicular" },
+      { "side": "south", "range": [ 8, 8 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -1132,13 +1237,15 @@
     "land_use": "industrial",
     "name": "warehouse",
     "sym": "w",
-    "color": "light_blue"
+    "color": "light_blue",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "industrial_center_loading_bay",
     "copy-from": "industrial_center_warehouse",
-    "name": "warehouse - loading bay"
+    "name": "warehouse - loading bay",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -1153,7 +1260,8 @@
     "land_use": "industrial",
     "name": "light industry",
     "sym": "v",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -1168,7 +1276,8 @@
     "land_use": "industrial",
     "name": "pump station",
     "sym": "P",
-    "color": "red"
+    "color": "red",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -1185,7 +1294,8 @@
     "type": "overmap_terrain",
     "id": "industrial_center_substation",
     "copy-from": "pwr_sub_s",
-    "name": "power substation"
+    "name": "power substation",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -1201,7 +1311,8 @@
     "name": "medical center",
     "sym": "<",
     "color": "i_light_red",
-    "extend": { "flags": [ "SOURCE_MEDICINE" ] }
+    "extend": { "flags": [ "SOURCE_MEDICINE" ] },
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -1217,7 +1328,8 @@
     "land_use": "industrial",
     "sym": "<",
     "color": "light_gray",
-    "extend": { "flags": [ "SOURCE_ELECTRONICS" ] }
+    "extend": { "flags": [ "SOURCE_ELECTRONICS" ] },
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -1238,7 +1350,8 @@
     "sym": "<",
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "institutional",
-    "color": "light_gray"
+    "color": "light_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -1249,7 +1362,8 @@
   {
     "type": "overmap_terrain",
     "id": [ "industrial_center_parking_lot_1", "industrial_center_parking_lot_2" ],
-    "copy-from": "parking_2x1_0"
+    "copy-from": "parking_2x1_0",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -1259,13 +1373,15 @@
     "sym": "├",
     "color": "dark_gray",
     "see_cost": 2,
-    "extras": "road"
+    "extras": "road",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "industrial_center_south_access",
     "copy-from": "industrial_center_west_road",
-    "sym": "│"
+    "sym": "│",
+    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -1299,7 +1415,8 @@
     "sym": "M",
     "color": "magenta",
     "see_cost": 5,
-    "flags": [ "KNOWN_DOWN" ]
+    "flags": [ "KNOWN_DOWN" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -1313,7 +1430,8 @@
   {
     "type": "overmap_terrain",
     "id": "mine_entrance_parking",
-    "copy-from": "parking_2x1_0"
+    "copy-from": "parking_2x1_0",
+    "access_openings": [ { "side": "north", "range": [ 2, 21 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -1385,27 +1503,47 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "s_lightindustry_road_0", "s_lightindustry_road_1" ],
+    "id": "s_lightindustry_road_0",
     "name": "light industry",
     "land_use": "industrial",
     "sym": "─",
     "color": "dark_gray",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2
+    "mondensity": 2,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "s_lightindustry_00",
-      "s_lightindustry_00_roof",
-      "s_lightindustry_01",
-      "s_lightindustry_01_roof",
-      "s_lightindustry_10",
-      "s_lightindustry_10_roof",
-      "s_lightindustry_11",
-      "s_lightindustry_11_roof"
-    ],
+    "id": "s_lightindustry_road_1",
+    "name": "light industry",
+    "land_use": "industrial",
+    "sym": "─",
+    "color": "dark_gray",
+    "see_cost": 5,
+    "extras": "build",
+    "mondensity": 2,
+    "access_openings": [
+      { "side": "east", "range": [ 0, 3 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 4, 21 ], "mode": "vehicular" },
+      { "side": "east", "range": [ 22, 22 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_lightindustry_00",
+    "name": "light industry",
+    "land_use": "industrial",
+    "sym": "I",
+    "color": "light_blue",
+    "see_cost": 5,
+    "extras": "build",
+    "mondensity": 2,
+    "access_openings": [ { "side": "south", "range": [ 7, 7 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "s_lightindustry_00_roof", "s_lightindustry_01_roof", "s_lightindustry_10_roof", "s_lightindustry_11_roof" ],
     "name": "light industry",
     "land_use": "industrial",
     "sym": "I",
@@ -1413,5 +1551,41 @@
     "see_cost": 5,
     "extras": "build",
     "mondensity": 2
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_lightindustry_01",
+    "name": "light industry",
+    "land_use": "industrial",
+    "sym": "I",
+    "color": "light_blue",
+    "see_cost": 5,
+    "extras": "build",
+    "mondensity": 2,
+    "access_openings": [ { "side": "south", "range": [ 16, 20 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_lightindustry_10",
+    "name": "light industry",
+    "land_use": "industrial",
+    "sym": "I",
+    "color": "light_blue",
+    "see_cost": 5,
+    "extras": "build",
+    "mondensity": 2,
+    "access_openings": [ { "side": "west", "range": [ 10, 10 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_lightindustry_11",
+    "name": "light industry",
+    "land_use": "industrial",
+    "sym": "I",
+    "color": "light_blue",
+    "see_cost": 5,
+    "extras": "build",
+    "mondensity": 2,
+    "access_openings": [  ]
   }
 ]

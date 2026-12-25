@@ -66,7 +66,8 @@ rotated terrain variants the caller can actually find.
 
 On a concrete overmap terrain, `access_openings` describes how the property was designed to meet
 its surroundings. Declare entrances, not every traversable lawn edge or the path left clear after
-damage. A seam between tiles of the same property is not an exterior opening.
+damage. A seam between tiles of the same property is not an exterior opening. For streetscape
+purposes, rail-only and aircraft-only crossings are not vehicular openings.
 
 ```json
 "access_openings": [
@@ -84,9 +85,16 @@ overlap ranges on the same side; use `shared` where a driveway also serves as a 
 Omit the field if the layout has not been audited; use `[]` if it has no designed exterior
 opening. Review each weighted recipe, including nests and random rotations that can change access.
 Recipes with different intended openings must use different terrain IDs. For alternatives at the
-same cell of a fixed placement, `overmap_variants` takes `[terrain ID, weight]` pairs. Keep `overmap`
-as the base used for placement checks and recognition of older sites. Match its land use on all
-alternatives. Do not use independent cell choices for layouts that must align across tiles or floors.
+same fixed cell or mutable piece, `overmap_variants` takes `[terrain ID, weight]` pairs. Keep `overmap`
+as the base used for placement checks and recognition of older sites. Mutable variants share the
+piece's joins and rule limits. Match the base terrain's land use on all alternatives. Do not use
+independent cell choices for layouts that must align across tiles or floors.
+If fixed and mutable placements use the same geometry but expose different edges, give the roles
+distinct terrain IDs. A cell in a multi-tile `om_terrain` grid can list those IDs together so they
+reuse the same authored tile.
+If a driveway must face a street, use the terrain's placement rotation instead of selecting its
+side from neighboring terrain during local mapgen. The `s_lot_frontage` parking lot uses this
+pattern; older `s_lot` tiles keep their original layout behavior and have no access declaration.
 
 Adjoining road mapgen uses declared openings to keep the roadside clear and connect designed
 approaches. Declarations do not require or build a road or choose a site orientation. Use

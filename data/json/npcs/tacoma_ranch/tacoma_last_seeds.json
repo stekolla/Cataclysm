@@ -7,7 +7,8 @@
     "looks_like": "house_farm",
     "sym": "f",
     "color": "light_green",
-    "see_cost": 2
+    "see_cost": 2,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_special",

@@ -1,15 +1,27 @@
 [
   {
     "type": "overmap_terrain",
-    "id": [
-      "automated_logistics_depot_NW",
-      "automated_logistics_depot_NE",
-      "automated_logistics_depot_SW",
-      "automated_logistics_depot_SE"
-    ],
+    "id": [ "automated_logistics_depot_NW", "automated_logistics_depot_NE" ],
     "copy-from": "warehouse",
     "name": "Automated logistics depot",
-    "looks_like": "warehouse"
+    "looks_like": "warehouse",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "automated_logistics_depot_SW",
+    "copy-from": "warehouse",
+    "name": "Automated logistics depot",
+    "looks_like": "warehouse",
+    "access_openings": [ { "side": "south", "range": [ 5, 19 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "automated_logistics_depot_SE",
+    "copy-from": "warehouse",
+    "name": "Automated logistics depot",
+    "looks_like": "warehouse",
+    "access_openings": [ { "side": "east", "range": [ 18, 18 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",

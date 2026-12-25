@@ -7,7 +7,11 @@
     "name": "robotics service center",
     "color": "cyan",
     "looks_like": "s_garage",
-    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] }
+    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
+    "access_openings": [
+      { "side": "north", "range": [ 10, 11 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 14, 19 ], "mode": "vehicular" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -17,7 +21,11 @@
     "name": "robotics showroom",
     "color": "yellow",
     "looks_like": "s_electronics",
-    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_LUXURY" ] }
+    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_LUXURY" ] },
+    "access_openings": [
+      { "side": "north", "range": [ 10, 11 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 8, 9 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -39,18 +47,39 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "robotics_manufacturing_plant_NW",
-      "robotics_manufacturing_plant_NC",
-      "robotics_manufacturing_plant_NE",
-      "robotics_manufacturing_plant_SW",
-      "robotics_manufacturing_plant_SC",
-      "robotics_manufacturing_plant_SE"
-    ],
+    "id": [ "robotics_manufacturing_plant_NW", "robotics_manufacturing_plant_NC", "robotics_manufacturing_plant_SC" ],
     "copy-from": "warehouse",
     "name": "robotics manufacturing plant",
     "looks_like": "warehouse",
-    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] }
+    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "robotics_manufacturing_plant_NE",
+    "copy-from": "warehouse",
+    "name": "robotics manufacturing plant",
+    "looks_like": "warehouse",
+    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
+    "access_openings": [ { "side": "east", "range": [ 21, 21 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "robotics_manufacturing_plant_SW",
+    "copy-from": "warehouse",
+    "name": "robotics manufacturing plant",
+    "looks_like": "warehouse",
+    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
+    "access_openings": [ { "side": "south", "range": [ 7, 16 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "robotics_manufacturing_plant_SE",
+    "copy-from": "warehouse",
+    "name": "robotics manufacturing plant",
+    "looks_like": "warehouse",
+    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
+    "access_openings": [ { "side": "south", "range": [ 18, 19 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",

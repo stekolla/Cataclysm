@@ -51,13 +51,29 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "s_garage", "s_garage_1", "s_garage_2" ],
+    "id": "s_garage",
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "garage",
     "sym": "O",
     "color": "white",
     "extend": { "flags": [ "SOURCE_VEHICLES", "SOURCE_FABRICATION" ] }
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_garage_1",
+    "copy-from": "s_garage",
+    "access_openings": [ { "side": "north", "range": [ 3, 8 ], "mode": "shared" }, { "side": "north", "range": [ 16, 21 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "s_garage_2",
+    "copy-from": "s_garage",
+    "access_openings": [
+      { "side": "north", "range": [ 4, 9 ], "mode": "shared" },
+      { "side": "north", "range": [ 16, 18 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 4, 21 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -182,17 +198,29 @@
     "see_cost": 5,
     "extras": "build",
     "mondensity": 1,
-    "flags": [ "RISK_LOW", "SOURCE_SAFETY" ]
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
-    "id": [ "cabin_lake", "lake_cabin_boathouse", "cabin_strange" ],
+    "id": [ "cabin_lake", "lake_cabin_boathouse" ],
     "name": "cabin",
     "land_use": "residential",
     "sym": "C",
     "color": "i_green",
     "see_cost": 5,
     "flags": [ "RISK_LOW", "SOURCE_SAFETY" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "cabin_strange",
+    "name": "cabin",
+    "land_use": "residential",
+    "sym": "C",
+    "color": "i_green",
+    "see_cost": 5,
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -224,7 +252,7 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "cabin", "cabin_1", "cabin_2", "cabin_3", "cabin_4", "cabin_5", "cabin_6", "cabin_7", "cabin_lapin", "bandit_cabin" ],
+    "id": "cabin",
     "name": "cabin",
     "land_use": "residential",
     "sym": "C",
@@ -232,7 +260,34 @@
     "see_cost": 5,
     "extras": "build",
     "mondensity": 2,
-    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ]
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "access_openings": [ { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "cabin_1", "bandit_cabin" ],
+    "name": "cabin",
+    "land_use": "residential",
+    "sym": "C",
+    "color": "i_green",
+    "see_cost": 5,
+    "extras": "build",
+    "mondensity": 2,
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "cabin_2", "cabin_3", "cabin_4", "cabin_5", "cabin_6", "cabin_7", "cabin_lapin" ],
+    "name": "cabin",
+    "land_use": "residential",
+    "sym": "C",
+    "color": "i_green",
+    "see_cost": 5,
+    "extras": "build",
+    "mondensity": 2,
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -257,7 +312,7 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "lodge_ground1", "lodge_ground2" ],
+    "id": "lodge_ground1",
     "name": "hunting lodge",
     "land_use": "recreational",
     "sym": "L",
@@ -265,7 +320,24 @@
     "see_cost": 5,
     "extras": "build",
     "mondensity": 2,
-    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ]
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "access_openings": [
+      { "side": "north", "range": [ 20, 20 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 8, 18 ], "mode": "shared" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "lodge_ground2",
+    "name": "hunting lodge",
+    "land_use": "recreational",
+    "sym": "L",
+    "color": "light_green",
+    "see_cost": 5,
+    "extras": "build",
+    "mondensity": 2,
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "access_openings": [ { "side": "south", "range": [ 5, 5 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -325,7 +397,8 @@
     "sym": "F",
     "color": "green",
     "see_cost": 4,
-    "flags": [ "RISK_LOW", "SOURCE_SAFETY" ]
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -369,15 +442,17 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "radio_tower",
-      "radio_tower_even",
-      "radio_tower_even_stair_only",
-      "radio_tower_odd",
-      "radio_tower_top",
-      "radio_tower_1",
-      "radio_tower_roof_1"
-    ],
+    "id": "radio_tower",
+    "name": "radio tower",
+    "land_use": "industrial",
+    "sym": "X",
+    "color": "light_gray",
+    "see_cost": 2,
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "radio_tower_even", "radio_tower_even_stair_only", "radio_tower_odd", "radio_tower_top", "radio_tower_roof_1" ],
     "name": "radio tower",
     "land_use": "industrial",
     "sym": "X",
@@ -386,9 +461,41 @@
   },
   {
     "type": "overmap_terrain",
+    "id": "radio_tower_1",
+    "name": "radio tower",
+    "land_use": "industrial",
+    "sym": "X",
+    "color": "light_gray",
+    "see_cost": 2,
+    "access_openings": [ { "side": "north", "range": [ 2, 8 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "wasp_tower",
+    "name": "wasp-infested radio tower",
+    "land_use": "industrial",
+    "sym": "X",
+    "color": "yellow",
+    "see_cost": 2,
+    "mondensity": 2,
+    "spawns": { "group": "GROUP_WASP_GUARD", "population": [ 3, 8 ], "chance": 100 },
+    "access_openings": [ { "side": "south", "range": [ 7, 8 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "wasp_tower_1",
+    "name": "wasp-infested radio tower",
+    "land_use": "industrial",
+    "sym": "X",
+    "color": "yellow",
+    "see_cost": 2,
+    "mondensity": 2,
+    "spawns": { "group": "GROUP_WASP_GUARD", "population": [ 3, 8 ], "chance": 100 },
+    "access_openings": [ { "side": "north", "range": [ 2, 8 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": [
-      "wasp_tower",
-      "wasp_tower_1",
       "wasp_tower_roof_1",
       "wasp_tower_odd_1",
       "wasp_tower_odd_2",
@@ -413,7 +520,8 @@
     "color": "brown",
     "see_cost": 5,
     "//": "RISK_LOW due to risk and safety being based on NPCs perception of what the area may contain",
-    "flags": [ "RISK_LOW", "SOURCE_SAFETY" ]
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -426,11 +534,18 @@
   },
   {
     "type": "overmap_terrain",
+    "id": [ "Bastion_Fort_1_NW", "Bastion_Fort_1_NE", "Bastion_Fort_1_SW", "Bastion_Fort_1_SE" ],
+    "name": "bastion fort",
+    "land_use": "institutional",
+    "sym": "+",
+    "color": "light_gray",
+    "see_cost": 5,
+    "flags": [ "SOURCE_SAFETY" ],
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": [
-      "Bastion_Fort_1_NW",
-      "Bastion_Fort_1_NE",
-      "Bastion_Fort_1_SW",
-      "Bastion_Fort_1_SE",
       "Bastion_Fort_2_NW",
       "Bastion_Fort_2_NE",
       "Bastion_Fort_2_SW",
@@ -472,7 +587,8 @@
     "color": "green",
     "see_cost": 5,
     "spawns": { "group": "GROUP_FOREST", "population": [ 0, 1 ], "chance": 13 },
-    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ]
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -483,7 +599,8 @@
     "color": "light_green",
     "see_cost": 5,
     "spawns": { "group": "GROUP_FOREST", "population": [ 0, 1 ], "chance": 13 },
-    "flags": [ "RISK_LOW", "SOURCE_SAFETY" ]
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -494,7 +611,8 @@
     "color": "light_green",
     "see_cost": 5,
     "spawns": { "group": "GROUP_FOREST", "population": [ 0, 1 ], "chance": 13 },
-    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ]
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -534,12 +652,13 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "survivor_forest_camp" ],
+    "id": "survivor_forest_camp",
     "name": "survivor forest camp",
     "land_use": "residential",
     "sym": "+",
     "color": "green",
-    "see_cost": 5
+    "see_cost": 5,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -549,7 +668,8 @@
     "sym": "+",
     "color": "i_cyan",
     "see_cost": 5,
-    "flags": [ "SOURCE_SAFETY", "SOURCE_FOOD" ]
+    "flags": [ "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -562,16 +682,19 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "campground_1a",
-      "campground_1b",
-      "campground_2a",
-      "campground_2b",
-      "campground_1a_npc",
-      "campground_1b_npc",
-      "campground_2a_npc",
-      "campground_2b_npc"
-    ],
+    "id": [ "campground_1a", "campground_1b", "campground_2a", "campground_2b" ],
+    "name": "campground",
+    "land_use": "recreational",
+    "sym": "+",
+    "color": "i_green",
+    "see_cost": 5,
+    "mondensity": 2,
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "campground_1a_npc", "campground_1b_npc", "campground_2a_npc", "campground_2b_npc" ],
     "name": "campground",
     "land_use": "recreational",
     "sym": "+",
@@ -598,7 +721,8 @@
     "name": "desolate barn",
     "sym": "B",
     "color": "brown",
-    "extend": { "flags": [ "RISK_LOW", "SOURCE_SAFETY" ] }
+    "extend": { "flags": [ "RISK_LOW", "SOURCE_SAFETY" ] },
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -608,7 +732,8 @@
     "sym": "O",
     "color": "white",
     "see_cost": 5,
-    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ]
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -641,7 +766,8 @@
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "public space",
-    "color": "i_white"
+    "color": "i_white",
+    "access_openings": [ { "side": "north", "range": [ 8, 15 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -664,21 +790,42 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "irradiator_1_1",
-      "irradiator_1_2",
-      "irradiator_1_3",
-      "irradiator_1_4",
-      "irradiator_1_5",
-      "irradiator_1_6",
-      "irradiator_1_7",
-      "irradiator_1_9"
-    ],
+    "id": [ "irradiator_1_1", "irradiator_1_2", "irradiator_1_3", "irradiator_1_4", "irradiator_1_6" ],
+    "name": "irradiation plant",
+    "land_use": "industrial",
+    "sym": "i",
+    "color": "light_green",
+    "see_cost": 5,
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "irradiator_1_5" ],
     "name": "irradiation plant",
     "land_use": "industrial",
     "sym": "i",
     "color": "light_green",
     "see_cost": 5
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "irradiator_1_7",
+    "name": "irradiation plant",
+    "land_use": "industrial",
+    "sym": "i",
+    "color": "light_green",
+    "see_cost": 5,
+    "access_openings": [ { "side": "south", "range": [ 1, 18 ], "mode": "vehicular" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "irradiator_1_9",
+    "name": "irradiation plant",
+    "land_use": "industrial",
+    "sym": "i",
+    "color": "light_green",
+    "see_cost": 5,
+    "access_openings": [ { "side": "south", "range": [ 5, 22 ], "mode": "vehicular" } ]
   },
   {
     "type": "overmap_terrain",
@@ -688,7 +835,8 @@
     "sym": "I",
     "color": "light_green",
     "see_cost": 5,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "access_openings": [ { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -783,7 +931,8 @@
   {
     "type": "overmap_terrain",
     "id": "lab_subway_vent_shaft_surface",
-    "copy-from": "forest"
+    "copy-from": "forest",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -867,7 +1016,16 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "wind_turbine_ground", "wind_turbine_pillar", "wind_turbine_pillar_platform" ],
+    "id": "wind_turbine_ground",
+    "name": "wind turbine",
+    "land_use": "industrial",
+    "sym": "o",
+    "color": "light_gray",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "wind_turbine_pillar", "wind_turbine_pillar_platform" ],
     "name": "wind turbine",
     "land_use": "industrial",
     "sym": "o",

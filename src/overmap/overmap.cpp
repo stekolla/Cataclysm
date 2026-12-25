@@ -1322,6 +1322,66 @@ struct overmap_special_data {
         const overmap_special& special) const -> special_placement_result = 0;
 };
 
+namespace {
+
+void load_special_terrain_variants(
+    const JsonObject& obj, weighted_int_list<oter_str_id>& variants) {
+    if (!obj.has_member("overmap_variants")) { return; }
+    if (!obj.has_string("overmap")) {
+        obj.throw_error("Expected a legacy terrain alongside its variants", "overmap");
+    }
+    variants.clear();
+    for (JsonArray pair : obj.get_array("overmap_variants")) {
+        if (pair.size() != 2) { pair.throw_error("Expected a terrain ID and weight"); }
+        const oter_str_id id(pair.get_string(0));
+        const int weight = pair.get_int(1);
+        if (id.str().empty() || weight <= 0 || variants.get_specific_weight(id) > 0
+            || weight > INT_MAX - variants.get_weight()) {
+            pair.throw_error("Expected a distinct terrain ID and positive, bounded weight");
+        }
+        variants.add(id, weight);
+    }
+    if (variants.empty()) {
+        obj.throw_error("Expected at least one terrain variant", "overmap_variants");
+    }
+}
+
+void check_special_terrain_variants(
+    const std::string& context, const oter_str_id& base,
+    const weighted_int_list<oter_str_id>& variants) {
+    for (const auto& variant : variants) {
+        if (!variant.obj.is_valid()) {
+            debugmsg("In %s, terrain variant \"%s\" is invalid.", context, variant.obj.c_str());
+        } else if (base.is_valid()
+                   && variant.obj->get_type_id()->land_use != base->get_type_id()->land_use) {
+            debugmsg("In %s, terrain variant \"%s\" has different land use.", context,
+                     variant.obj.c_str());
+        }
+    }
+}
+
+auto pick_special_terrain(
+    const overmap& om, const tripoint_om_omt& location, const oter_str_id& terrain,
+    const weighted_int_list<oter_str_id>& variants, om_direction::type rotation) -> oter_id {
+    if (variants.empty()) { return terrain->get_rotated(rotation); }
+    const auto base = om.global_base_point();
+    const auto roll = overmap_generation::sample(
+        overmap_generation::mix(g->get_seed(), 4231U + static_cast<unsigned>(location.z())),
+        {base.x() + location.x(), base.y() + location.y()});
+    return (*variants.pick(roll))->get_rotated(rotation);
+}
+
+auto matches_special_terrain(
+    const oter_id& placed, om_direction::type rotation, const oter_str_id& base,
+    const weighted_int_list<oter_str_id>& variants) -> bool {
+    return base->get_rotated(rotation) == placed
+        || std::ranges::any_of(variants, [&](const auto& choice) {
+               return choice.obj->get_rotated(rotation) == placed;
+           });
+}
+
+} // namespace
+
 struct fixed_overmap_special_data: overmap_special_data {
     struct tile: overmap_special_terrain {
         weighted_int_list<oter_str_id> variants;
@@ -1334,31 +1394,11 @@ struct fixed_overmap_special_data: overmap_special_data {
             obj.read("point", p);
             obj.read("overmap", terrain);
             obj.read("locations", locations);
-            if (!obj.has_member("overmap_variants")) { return; }
-            if (!obj.has_string("overmap")) {
-                obj.throw_error("Expected a legacy terrain alongside its variants", "overmap");
-            }
-            variants.clear();
-            for (JsonArray pair : obj.get_array("overmap_variants")) {
-                if (pair.size() != 2) { pair.throw_error("Expected a terrain ID and weight"); }
-                const oter_str_id id(pair.get_string(0));
-                const int weight = pair.get_int(1);
-                if (id.str().empty() || weight <= 0 || variants.get_specific_weight(id) > 0
-                    || weight > INT_MAX - variants.get_weight()) {
-                    pair.throw_error("Expected a distinct terrain ID and positive, bounded weight");
-                }
-                variants.add(id, weight);
-            }
-            if (variants.empty()) {
-                obj.throw_error("Expected at least one terrain variant", "overmap_variants");
-            }
+            load_special_terrain_variants(obj, variants);
         }
 
         auto matches(const oter_id& placed, om_direction::type rotation) const -> bool {
-            return terrain->get_rotated(rotation) == placed
-                || std::ranges::any_of(variants, [&](const auto& choice) {
-                       return choice.obj->get_rotated(rotation) == placed;
-                   });
+            return matches_special_terrain(placed, rotation, terrain, variants);
         }
     };
 
@@ -1401,17 +1441,7 @@ struct fixed_overmap_special_data: overmap_special_data {
                 }
             }
 
-            for (const auto& variant : elem.variants) {
-                if (!variant.obj.is_valid()) {
-                    debugmsg("In %s, terrain variant \"%s\" is invalid.", context,
-                             variant.obj.c_str());
-                } else if (
-                    oter.is_valid()
-                    && variant.obj->get_type_id()->land_use != oter->get_type_id()->land_use) {
-                    debugmsg("In %s, terrain variant \"%s\" has different land use.", context,
-                             variant.obj.c_str());
-                }
-            }
+            check_special_terrain_variants(context, oter, elem.variants);
 
             const auto& pos = elem.p;
 
@@ -1477,16 +1507,8 @@ struct fixed_overmap_special_data: overmap_special_data {
         for (const auto& elem : terrains) {
             const tripoint_om_omt location = origin + om_direction::rotate(elem.p, dir);
             result.omts_used.push_back(location);
-            const auto* terrain = &elem.terrain;
-            if (!elem.variants.empty()) {
-                const auto base = om.global_base_point();
-                const auto roll = overmap_generation::sample(
-                    overmap_generation::
-                        mix(g->get_seed(), 4231U + static_cast<unsigned>(location.z())),
-                    {base.x() + location.x(), base.y() + location.y()});
-                terrain = elem.variants.pick(roll);
-            }
-            const oter_id tid = (*terrain)->get_rotated(dir);
+            const oter_id tid =
+                pick_special_terrain(om, location, elem.terrain, elem.variants, dir);
 
             om.ter_set(location, tid);
 
@@ -1671,6 +1693,7 @@ struct mutable_special_connection {
 
 struct mutable_overmap_terrain {
     oter_str_id terrain;
+    weighted_int_list<oter_str_id> variants;
     cata::flat_set<overmap_location_id> locations;
     join_map joins;
     std::map<cube_direction, mutable_special_connection> connections;
@@ -1690,6 +1713,7 @@ struct mutable_overmap_terrain {
         if (!terrain.is_valid()) {
             debugmsg("invalid overmap terrain id %s in %s", terrain.str(), context);
         }
+        check_special_terrain_variants(context, terrain, variants);
 
         if (locations.empty()) { debugmsg("In %s, no locations are defined", context); }
 
@@ -1708,6 +1732,7 @@ struct mutable_overmap_terrain {
     void deserialize(JsonIn& jin) {
         JsonObject jo = jin.get_object();
         jo.read("overmap", terrain, true);
+        load_special_terrain_variants(jo, variants);
         jo.read("locations", locations);
         for (int i = 0; i != static_cast<int>(cube_direction::last); ++i) {
             cube_direction dir = static_cast<cube_direction>(i);
@@ -2558,7 +2583,10 @@ struct mutable_overmap_special_data: overmap_special_data {
 
     auto all_terrains() const -> std::vector<oter_str_id> override {
         std::vector<oter_str_id> result;
-        for (const auto& ter : overmaps) { result.push_back(ter.second.terrain); }
+        for (const auto& [name, piece] : overmaps) {
+            result.push_back(piece.terrain);
+            for (const auto& variant : piece.variants) { result.push_back(variant.obj); }
+        }
         return result;
     }
 
@@ -2602,7 +2630,7 @@ struct mutable_overmap_special_data: overmap_special_data {
         auto add_ter =
             [&](const mutable_overmap_terrain& ter, const tripoint_om_omt& pos,
                 om_direction::type rot, const std::vector<om_pos_dir>& suppressed_joins) {
-                const oter_id tid = ter.terrain->get_rotated(rot);
+                const oter_id tid = pick_special_terrain(om, pos, ter.terrain, ter.variants, rot);
                 om.ter_set(pos, tid);
                 unresolved.add_joins_for(ter, pos, rot, suppressed_joins);
                 result.push_back(pos);
@@ -2743,9 +2771,19 @@ auto overmap_special::get_terrain_at(const tripoint_rel_omt& p) const -> const o
 auto overmap_special::matches_terrain_at(
     const tripoint_rel_omt& p, const oter_id& terrain, om_direction::type rotation) const -> bool {
     const auto* fixed = dynamic_cast<const fixed_overmap_special_data*>(data_.get());
-    if (!fixed) { return get_terrain_at(p)->get_rotated(rotation) == terrain; }
-    const auto part = std::ranges::find(fixed->terrains, p, &overmap_special_terrain::p);
-    return part != fixed->terrains.end() && part->matches(terrain, rotation);
+    if (fixed) {
+        const auto part = std::ranges::find(fixed->terrains, p, &overmap_special_terrain::p);
+        return part != fixed->terrains.end() && part->matches(terrain, rotation);
+    }
+    const auto* mutable_data = dynamic_cast<const mutable_overmap_special_data*>(data_.get());
+    if (mutable_data && p == tripoint_rel_omt::zero()) {
+        const auto root = mutable_data->overmaps.find(mutable_data->root);
+        if (root != mutable_data->overmaps.end()) {
+            return matches_special_terrain(
+                terrain, rotation, root->second.terrain, root->second.variants);
+        }
+    }
+    return get_terrain_at(p)->get_rotated(rotation) == terrain;
 }
 
 auto overmap_special::site_anchors() const -> const std::vector<overmap_site::anchor>& {

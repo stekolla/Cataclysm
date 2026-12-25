@@ -1,20 +1,7 @@
 [
   {
     "type": "overmap_terrain",
-    "id": [
-      "pool",
-      "pool_roof",
-      "pool_1",
-      "pool_roof_1",
-      "pool_2",
-      "pool_roof_2",
-      "pool_3",
-      "pool_roof_3",
-      "pool_4",
-      "pool_roof_4",
-      "pool_5",
-      "pool_6"
-    ],
+    "id": [ "pool_roof", "pool_roof_1", "pool_roof_2", "pool_roof_3", "pool_roof_4" ],
     "name": "pool",
     "land_use": "recreational",
     "sym": "O",
@@ -25,6 +12,24 @@
   },
   {
     "type": "overmap_terrain",
+    "id": [ "pool", "pool_1", "pool_2", "pool_3", "pool_4" ],
+    "copy-from": "pool_roof",
+    "access_openings": [ { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "pool_5",
+    "copy-from": "pool_roof",
+    "access_openings": [ { "side": "north", "range": [ 1, 22 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "pool_6",
+    "copy-from": "pool_roof",
+    "access_openings": [ { "side": "north", "range": [ 4, 5 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": [
       "football_field_a1",
       "football_field_a2",
@@ -32,9 +37,6 @@
       "football_field_a4",
       "football_field_a5",
       "football_field_b1",
-      "football_field_b2",
-      "football_field_b3",
-      "football_field_b4",
       "football_field_b5",
       "football_field_c1",
       "football_field_c2",
@@ -42,6 +44,16 @@
       "football_field_c4",
       "football_field_c5"
     ],
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "football field",
+    "sym": "O",
+    "color": "light_green",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "football_field_b2", "football_field_b3", "football_field_b4" ],
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "football field",
@@ -55,7 +67,8 @@
     "land_use": "institutional",
     "name": "art gallery",
     "sym": "a",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "access_openings": [ { "side": "north", "range": [ 10, 13 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -73,7 +86,8 @@
     "land_use": "recreational",
     "name": "state park",
     "sym": "S",
-    "color": "i_green"
+    "color": "i_green",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -82,35 +96,74 @@
     "land_use": "recreational",
     "name": "state park parking",
     "sym": "$",
-    "color": "i_green"
+    "color": "i_green",
+    "access_openings": [ { "side": "north", "range": [ 3, 9 ], "mode": "shared" }, { "side": "north", "range": [ 13, 19 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
-    "id": [ "fishing_pond_0_0", "fishing_pond_0_1", "fishing_pond_1_0", "fishing_pond_1_1" ],
+    "id": [ "fishing_pond_0_0", "fishing_pond_0_1", "fishing_pond_1_1" ],
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "recreational",
     "name": "fishing pond",
     "sym": "S",
-    "color": "i_blue"
+    "color": "i_blue",
+    "access_openings": [  ]
   },
   {
-    "id": [ "skate_park", "skate_park_up", "skate_park_down" ],
+    "type": "overmap_terrain",
+    "id": "fishing_pond_1_0",
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "recreational",
+    "name": "fishing pond",
+    "sym": "S",
+    "color": "i_blue",
+    "access_openings": [ { "side": "north", "range": [ 12, 18 ], "mode": "pedestrian" } ]
+  },
+  {
+    "id": "skate_park",
     "type": "overmap_terrain",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "skate park",
     "sym": "O",
-    "color": "light_gray"
+    "color": "light_gray",
+    "access_openings": [ { "side": "north", "range": [ 13, 15 ], "mode": "pedestrian" } ]
   },
   {
-    "id": [ "vending_park_1", "vending_park_2" ],
+    "id": "skate_park_up",
+    "type": "overmap_terrain",
+    "copy-from": "skate_park",
+    "access_openings": [ { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "id": [ "skate_park_down" ],
+    "type": "overmap_terrain",
+    "copy-from": "skate_park"
+  },
+  {
+    "id": "vending_park_1",
     "type": "overmap_terrain",
     "looks_like": "small_storage_units",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "vending park",
     "sym": "V",
-    "color": "light_gray"
+    "color": "light_gray",
+    "access_openings": [ { "side": "north", "range": [ 17, 23 ], "mode": "pedestrian" } ]
+  },
+  {
+    "id": "vending_park_2",
+    "type": "overmap_terrain",
+    "looks_like": "small_storage_units",
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "vending park",
+    "sym": "V",
+    "color": "light_gray",
+    "access_openings": [
+      { "side": "north", "range": [ 0, 6 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 7, 9 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": [ "vending_park_roof_1", "vending_park_roof_2" ],
@@ -129,7 +182,11 @@
     "land_use": "recreational",
     "name": "small wooded trail",
     "sym": "S",
-    "color": "i_green"
+    "color": "i_green",
+    "access_openings": [
+      { "side": "north", "range": [ 14, 16 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 20, 20 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "pavilion",
@@ -138,7 +195,8 @@
     "land_use": "recreational",
     "name": "pavilion",
     "sym": "A",
-    "color": "i_green"
+    "color": "i_green",
+    "access_openings": [  ]
   },
   {
     "id": "pavilion_roof",
@@ -156,7 +214,11 @@
     "land_use": "recreational",
     "name": "pavilion",
     "sym": "A",
-    "color": "i_green"
+    "color": "i_green",
+    "access_openings": [
+      { "side": "north", "range": [ 6, 8 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 15, 17 ], "mode": "pedestrian" }
+    ]
   },
   {
     "id": "pavilion_roof_1",
@@ -175,16 +237,28 @@
     "sym": "H",
     "color": "i_green",
     "see_cost": 5,
-    "mondensity": 2
+    "mondensity": 2,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
-    "id": [ "NatureTrail_1a", "NatureTrail_1b" ],
+    "id": "NatureTrail_1a",
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "recreational",
     "name": "nature trail",
     "sym": "S",
-    "color": "i_green"
+    "color": "i_green",
+    "access_openings": [ { "side": "north", "range": [ 10, 15 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "NatureTrail_1b",
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "recreational",
+    "name": "nature trail",
+    "sym": "S",
+    "color": "i_green",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -193,11 +267,12 @@
     "land_use": "recreational",
     "name": "public pond",
     "sym": "P",
-    "color": "i_green"
+    "color": "i_green",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
-    "id": [ "communitygarden", "communitygarden_1", "communitygarden_2" ],
+    "id": "communitygarden",
     "name": "community garden",
     "land_use": "agricultural",
     "sym": "g",
@@ -205,7 +280,25 @@
     "looks_like": "dairy_farm_NE",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SOURCE_FARMING", "SIDEWALK" ]
+    "flags": [ "SOURCE_FARMING", "SIDEWALK" ],
+    "access_openings": [
+      { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 11, 12 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "communitygarden_1",
+    "copy-from": "communitygarden",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "communitygarden_2",
+    "copy-from": "communitygarden",
+    "access_openings": [ { "side": "north", "range": [ 2, 21 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -229,14 +322,30 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "BotanicalGarden_1a", "BotanicalGarden_1b" ],
+    "id": "BotanicalGarden_1a",
     "name": "botanical garden",
     "land_use": "recreational",
     "sym": "g",
     "color": "i_green",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SIDEWALK", "SOURCE_FARMING" ]
+    "flags": [ "SIDEWALK", "SOURCE_FARMING" ],
+    "access_openings": [ { "side": "north", "range": [ 22, 23 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "BotanicalGarden_1b",
+    "name": "botanical garden",
+    "land_use": "recreational",
+    "sym": "g",
+    "color": "i_green",
+    "see_cost": 5,
+    "mondensity": 2,
+    "flags": [ "SIDEWALK", "SOURCE_FARMING" ],
+    "access_openings": [
+      { "side": "north", "range": [ 0, 1 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 5, 10 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -256,7 +365,8 @@
     "sym": "T",
     "color": "i_green",
     "see_cost": 5,
-    "mondensity": 2
+    "mondensity": 2,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -276,7 +386,8 @@
     "color": "red",
     "see_cost": 5,
     "mondensity": 2,
-    "flags": [ "SOURCE_GUN", "SOURCE_AMMO" ]
+    "flags": [ "SOURCE_GUN", "SOURCE_AMMO" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -290,16 +401,29 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "miniaturerailway_0_0_0",
-      "miniaturerailway_0_1_0",
-      "miniaturerailway_1_0_0",
-      "miniaturerailway_1_1_0",
-      "miniaturerailway_0_0_1",
-      "miniaturerailway_0_1_1",
-      "miniaturerailway_1_0_1",
-      "miniaturerailway_1_1_1"
-    ],
+    "id": [ "miniaturerailway_0_0_0", "miniaturerailway_0_1_0", "miniaturerailway_1_1_0" ],
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "recreational",
+    "name": "miniature railway",
+    "sym": "R",
+    "color": "green",
+    "spawns": { "group": "GROUP_SCHOOL", "population": [ 5, 7 ], "chance": 100 },
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "miniaturerailway_1_0_0",
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "recreational",
+    "name": "miniature railway",
+    "sym": "R",
+    "color": "green",
+    "spawns": { "group": "GROUP_SCHOOL", "population": [ 5, 7 ], "chance": 100 },
+    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "miniaturerailway_0_0_1", "miniaturerailway_0_1_1", "miniaturerailway_1_0_1", "miniaturerailway_1_1_1" ],
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "recreational",
     "name": "miniature railway",
@@ -309,20 +433,29 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "luna_park_0_0_0",
-      "luna_park_1_0_0",
-      "luna_park_2_0_0",
-      "luna_park_0_1_0",
-      "luna_park_1_1_0",
-      "luna_park_2_1_0",
-      "luna_park_0_0_1",
-      "luna_park_1_0_1",
-      "luna_park_2_0_1",
-      "luna_park_0_1_1",
-      "luna_park_1_1_1",
-      "luna_park_2_1_1"
-    ],
+    "id": [ "luna_park_0_0_0", "luna_park_2_0_0", "luna_park_0_1_0", "luna_park_1_1_0", "luna_park_2_1_0" ],
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "recreational",
+    "name": "luna park",
+    "sym": "P",
+    "color": "light_green",
+    "spawns": { "group": "GROUP_SCHOOL", "population": [ 5, 7 ], "chance": 100 },
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "luna_park_1_0_0",
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "recreational",
+    "name": "luna park",
+    "sym": "P",
+    "color": "light_green",
+    "spawns": { "group": "GROUP_SCHOOL", "population": [ 5, 7 ], "chance": 100 },
+    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "luna_park_0_0_1", "luna_park_1_0_1", "luna_park_2_0_1", "luna_park_0_1_1", "luna_park_1_1_1", "luna_park_2_1_1" ],
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "recreational",
     "name": "luna park",
@@ -337,13 +470,21 @@
       "golfcourse_01",
       "golfcourse_02",
       "golfcourse_10",
-      "golfcourse_11",
       "golfcourse_12",
       "golfcourse_20",
-      "golfcourse_21",
       "golfcourse_22",
       "golfcourse_32"
     ],
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "recreational",
+    "name": "golf course",
+    "sym": "G",
+    "color": "green",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "golfcourse_11", "golfcourse_21" ],
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "recreational",
     "name": "golf course",
@@ -357,7 +498,8 @@
     "land_use": "transportation",
     "name": "golf course parking lot",
     "sym": "G",
-    "color": "light_gray"
+    "color": "light_gray",
+    "access_openings": [ { "side": "north", "range": [ 9, 14 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -366,7 +508,8 @@
     "land_use": "recreational",
     "name": "golf course service building",
     "sym": "G",
-    "color": "light_gray"
+    "color": "light_gray",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -388,12 +531,28 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "s_baseballfield_a1", "s_baseballfield_a2", "s_baseballfield_b1", "s_baseballfield_b2" ],
+    "id": "s_baseballfield_a1",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "baseball field",
     "sym": "#",
-    "color": "white"
+    "color": "white",
+    "access_openings": [
+      { "side": "north", "range": [ 0, 12 ], "mode": "shared" },
+      { "side": "north", "range": [ 18, 19 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 0, 6 ], "mode": "shared" },
+      { "side": "west", "range": [ 7, 7 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "s_baseballfield_a2", "s_baseballfield_b1", "s_baseballfield_b2" ],
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "baseball field",
+    "sym": "#",
+    "color": "white",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -402,7 +561,8 @@
     "land_use": "recreational",
     "name": "zoo parking",
     "sym": "P",
-    "color": "i_green"
+    "color": "i_green",
+    "access_openings": [ { "side": "north", "range": [ 3, 8 ], "mode": "shared" }, { "side": "north", "range": [ 15, 20 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -411,11 +571,22 @@
     "land_use": "recreational",
     "name": "zoo pavilion",
     "sym": "P",
-    "color": "i_green"
+    "color": "i_green",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
-    "id": [ "zoo_0_1", "zoo_1_1", "zoo_2_1", "zoo_0_2", "zoo_1_2", "zoo_2_2" ],
+    "id": [ "zoo_0_1", "zoo_2_1", "zoo_0_2", "zoo_1_2", "zoo_2_2" ],
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "zoo",
+    "sym": "Z",
+    "color": "i_green",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "zoo_1_1" ],
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "zoo",
@@ -438,13 +609,13 @@
     "land_use": "recreational",
     "name": "stadium parking",
     "sym": "+",
-    "color": "white"
+    "color": "white",
+    "access_openings": [ { "side": "north", "range": [ 4, 8 ], "mode": "shared" }, { "side": "north", "range": [ 13, 17 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
     "id": [
       "stadium_0_1",
-      "stadium_2_1",
       "stadium_3_1",
       "stadium_0_2",
       "stadium_3_2",
@@ -453,6 +624,16 @@
       "stadium_1_4",
       "stadium_2_4"
     ],
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "stadium",
+    "sym": "0",
+    "color": "white",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "stadium_2_1" ],
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "stadium",
@@ -484,7 +665,8 @@
     "land_use": "recreational",
     "name": "stadium garage",
     "sym": "0",
-    "color": "white"
+    "color": "white",
+    "access_openings": [ { "side": "south", "range": [ 7, 12 ], "mode": "vehicular" } ]
   },
   {
     "type": "overmap_terrain",
@@ -493,20 +675,32 @@
     "land_use": "recreational",
     "name": "stadium bar",
     "sym": "0",
-    "color": "white"
+    "color": "white",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "movietheater_0_0",
-      "movietheater_2_0",
-      "movietheater_0_1",
-      "movietheater_1_1",
-      "movietheater_2_1",
-      "movietheater_0_2",
-      "movietheater_1_2",
-      "movietheater_2_2"
-    ],
+    "id": [ "movietheater_0_0", "movietheater_2_0", "movietheater_1_2" ],
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "movie theater",
+    "sym": "M",
+    "color": "i_yellow",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "movietheater_0_1", "movietheater_0_2" ],
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "movie theater",
+    "sym": "M",
+    "color": "i_yellow",
+    "access_openings": [ { "side": "west", "range": [ 2, 2 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "movietheater_1_1" ],
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "movie theater",
@@ -515,7 +709,31 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "movietheater_1_0", "movietheater_roof_1_0" ],
+    "id": [ "movietheater_2_1", "movietheater_2_2" ],
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "movie theater",
+    "sym": "M",
+    "color": "i_yellow",
+    "access_openings": [ { "side": "east", "range": [ 2, 2 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "movietheater_1_0",
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "movie theater entrance",
+    "sym": "M",
+    "color": "i_yellow",
+    "access_openings": [
+      { "side": "north", "range": [ 4, 5 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 18, 19 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "movietheater_roof_1_0" ],
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "movie theater entrance",
@@ -544,12 +762,23 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "paintball_field", "paintball_field_1" ],
+    "id": "paintball_field",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "paintball field",
     "sym": "p",
-    "color": "red"
+    "color": "red",
+    "access_openings": [ { "side": "north", "range": [ 10, 11 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "paintball_field_1",
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "paintball field",
+    "sym": "p",
+    "color": "red",
+    "access_openings": [ { "side": "north", "range": [ 7, 11 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -562,12 +791,23 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "smoke_lounge", "smoke_lounge_1" ],
+    "id": "smoke_lounge",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "smoking lounge",
     "sym": "s",
-    "color": "white"
+    "color": "white",
+    "access_openings": [ { "side": "north", "range": [ 15, 17 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "smoke_lounge_1",
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "smoking lounge",
+    "sym": "s",
+    "color": "white",
+    "access_openings": [ { "side": "north", "range": [ 8, 10 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -580,12 +820,23 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "music_venue", "music_venue_1" ],
+    "id": "music_venue",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "music venue",
     "sym": "M",
-    "color": "i_light_blue"
+    "color": "i_light_blue",
+    "access_openings": [ { "side": "north", "range": [ 8, 9 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "music_venue_1",
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "music venue",
+    "sym": "M",
+    "color": "i_light_blue",
+    "access_openings": [ { "side": "north", "range": [ 15, 17 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -598,12 +849,28 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "gambling_hall", "gambling_hall_1" ],
+    "id": "gambling_hall",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "gambling hall",
     "sym": "g",
-    "color": "blue"
+    "color": "blue",
+    "access_openings": [
+      { "side": "north", "range": [ 11, 11 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 13, 13 ], "mode": "pedestrian" },
+      { "side": "east", "range": [ 22, 23 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 17, 23 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "gambling_hall_1",
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "gambling hall",
+    "sym": "g",
+    "color": "blue",
+    "access_openings": [ { "side": "north", "range": [ 5, 7 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -616,12 +883,36 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "stripclub", "stripclub_1", "stripclub_2" ],
+    "id": "stripclub",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "strip club",
     "sym": "s",
-    "color": "i_red"
+    "color": "i_red",
+    "access_openings": [
+      { "side": "south", "range": [ 8, 9 ], "mode": "pedestrian" },
+      { "side": "west", "range": [ 21, 22 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "stripclub_1",
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "strip club",
+    "sym": "s",
+    "color": "i_red",
+    "access_openings": [ { "side": "north", "range": [ 10, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "stripclub_2",
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "strip club",
+    "sym": "s",
+    "color": "i_red",
+    "access_openings": [ { "side": "north", "range": [ 8, 10 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -640,7 +931,8 @@
     "land_use": "institutional",
     "sym": "M",
     "color": "white",
-    "extend": { "flags": [ "SOURCE_LUXURY" ] }
+    "extend": { "flags": [ "SOURCE_LUXURY" ] },
+    "access_openings": [ { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -658,7 +950,11 @@
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "sym": "B",
-    "color": "red"
+    "color": "red",
+    "access_openings": [
+      { "side": "north", "range": [ 0, 4 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 5, 22 ], "mode": "shared" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -675,7 +971,12 @@
     "name": "boxing gym",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
-    "color": "yellow_cyan"
+    "color": "yellow_cyan",
+    "access_openings": [
+      { "side": "north", "range": [ 2, 3 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 4, 5 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 6, 21 ], "mode": "vehicular" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -687,7 +988,25 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "gym_fitness", "gym_fitness_1", "gym_fitness_2ndFloor_1" ],
+    "id": "gym_fitness",
+    "name": "fitness gym",
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "color": "i_light_cyan",
+    "access_openings": [ { "side": "north", "range": [ 9, 14 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "gym_fitness_1",
+    "name": "fitness gym",
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "color": "i_light_cyan",
+    "access_openings": [ { "side": "north", "range": [ 17, 19 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "gym_fitness_2ndFloor_1" ],
     "name": "fitness gym",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
@@ -703,11 +1022,25 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "dojo", "dojo_1" ],
+    "id": "dojo",
     "name": "dojo",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
-    "color": "i_light_cyan"
+    "color": "i_light_cyan",
+    "access_openings": [
+      { "side": "north", "range": [ 2, 9 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 10, 13 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 14, 21 ], "mode": "vehicular" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "dojo_1",
+    "name": "dojo",
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "color": "i_light_cyan",
+    "access_openings": [ { "side": "north", "range": [ 11, 13 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -719,16 +1052,27 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "movietheater_0_0",
-      "movietheater_2_0",
-      "movietheater_0_1",
-      "movietheater_1_1",
-      "movietheater_2_1",
-      "movietheater_0_2",
-      "movietheater_1_2",
-      "movietheater_2_2"
-    ],
+    "id": [ "movietheater_0_0", "movietheater_2_0", "movietheater_1_2" ],
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "movie theater",
+    "sym": "M",
+    "color": "i_yellow",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "movietheater_0_1", "movietheater_0_2" ],
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "movie theater",
+    "sym": "M",
+    "color": "i_yellow",
+    "access_openings": [ { "side": "west", "range": [ 2, 2 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "movietheater_1_1" ],
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "movie theater",
@@ -737,12 +1081,27 @@
   },
   {
     "type": "overmap_terrain",
+    "id": [ "movietheater_2_1", "movietheater_2_2" ],
+    "copy-from": "generic_city_building",
+    "land_use": "recreational",
+    "name": "movie theater",
+    "sym": "M",
+    "color": "i_yellow",
+    "access_openings": [ { "side": "east", "range": [ 2, 2 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": "movietheater_1_0",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "name": "movie theater entrance",
     "sym": "+",
-    "color": "yellow"
+    "color": "yellow",
+    "access_openings": [
+      { "side": "north", "range": [ 4, 5 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 18, 19 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -771,13 +1130,24 @@
       "car_theater_1_0",
       "car_theater_2_0",
       "car_theater_0_1",
-      "car_theater_1_1",
-      "car_theater_2_1",
       "car_theater_0_2",
       "car_theater_1_2",
+      "car_theater_2_2"
+    ],
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "recreational",
+    "name": "drive-in theater",
+    "sym": "M",
+    "color": "i_yellow",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "car_theater_1_1",
+      "car_theater_2_1",
       "car_theater_1_2_1",
       "car_theater_1_2_2",
-      "car_theater_2_2",
       "car_theater_0_0_1",
       "car_theater_1_0_1",
       "car_theater_2_0_1",
@@ -793,7 +1163,7 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "car_theater_3_1", "car_theater_3_2", "car_theater_3_1_1", "car_theater_3_2_1", "car_theater_4_1", "car_theater_4_2" ],
+    "id": [ "car_theater_3_1", "car_theater_3_1_1", "car_theater_3_2_1" ],
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "recreational",
     "name": "drive-in theater entrance",
@@ -802,12 +1172,23 @@
   },
   {
     "type": "overmap_terrain",
+    "id": [ "car_theater_3_2", "car_theater_4_1", "car_theater_4_2" ],
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "recreational",
+    "name": "drive-in theater entrance",
+    "sym": "+",
+    "color": "yellow",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": "car_theater_3_0",
     "copy-from": "generic_transportation",
     "name": "road",
     "sym": "│",
     "color": "dark_gray",
-    "see_cost": 2
+    "see_cost": 2,
+    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -816,7 +1197,11 @@
     "land_use": "recreational",
     "name": "private park",
     "sym": "p",
-    "color": "light_green_red"
+    "color": "light_green_red",
+    "access_openings": [
+      { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 19, 19 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -834,7 +1219,8 @@
     "land_use": "recreational",
     "name": "public art piece",
     "sym": "a",
-    "color": "i_white"
+    "color": "i_white",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -844,7 +1230,8 @@
     "sym": "d",
     "color": "white",
     "see_cost": 1,
-    "flags": [ "LAKE", "SONAR_DETECTABLE", "SOUND_ABSORPTION_OPEN" ]
+    "flags": [ "LAKE", "SONAR_DETECTABLE", "SOUND_ABSORPTION_OPEN" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -854,7 +1241,8 @@
     "sym": "d",
     "color": "white",
     "see_cost": 1,
-    "flags": [ "LAKE_SHORE", "SONAR_DETECTABLE", "SOUND_ABSORPTION_OPEN" ]
+    "flags": [ "LAKE_SHORE", "SONAR_DETECTABLE", "SOUND_ABSORPTION_OPEN" ],
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -887,11 +1275,42 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "marina_16", "marina_17", "marina_18", "marina_19", "marina_20" ],
+    "id": "marina_16",
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "transportation",
     "name": "marina parking",
     "color": "cyan",
-    "sym": "m"
+    "sym": "m",
+    "access_openings": [ { "side": "east", "range": [ 0, 7 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "marina_20",
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "transportation",
+    "name": "marina parking",
+    "color": "cyan",
+    "sym": "m",
+    "access_openings": [ { "side": "west", "range": [ 0, 7 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "marina_17", "marina_19" ],
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "transportation",
+    "name": "marina parking",
+    "color": "cyan",
+    "sym": "m",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "marina_18",
+    "copy-from": "generic_city_building_no_sidewalk",
+    "land_use": "transportation",
+    "name": "marina parking",
+    "color": "cyan",
+    "sym": "m",
+    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ]
   }
 ]

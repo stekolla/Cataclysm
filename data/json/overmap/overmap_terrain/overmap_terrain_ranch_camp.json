@@ -6,7 +6,8 @@
     "land_use": "agricultural",
     "sym": "┌",
     "color": "brown",
-    "see_cost": 2
+    "see_cost": 2,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -26,11 +27,22 @@
     "land_use": "agricultural",
     "sym": "─",
     "color": "brown",
-    "see_cost": 2
+    "see_cost": 2,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
-    "id": [ "ranch_camp_9", "ranch_camp_69" ],
+    "id": "ranch_camp_9",
+    "name": "field",
+    "land_use": "agricultural",
+    "sym": "┐",
+    "color": "brown",
+    "see_cost": 2,
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "ranch_camp_69" ],
     "name": "field",
     "land_use": "agricultural",
     "sym": "┐",
@@ -59,7 +71,8 @@
     "land_use": "agricultural",
     "sym": "│",
     "color": "brown",
-    "see_cost": 2
+    "see_cost": 2,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -203,7 +216,8 @@
     "land_use": "agricultural",
     "sym": "┘",
     "color": "brown",
-    "see_cost": 2
+    "see_cost": 2,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -212,7 +226,8 @@
     "land_use": "transportation",
     "sym": "O",
     "color": "dark_gray",
-    "see_cost": 2
+    "see_cost": 2,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -221,7 +236,8 @@
     "land_use": "transportation",
     "sym": "│",
     "color": "dark_gray",
-    "see_cost": 2
+    "see_cost": 2,
+    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -230,7 +246,8 @@
     "land_use": "agricultural",
     "sym": "└",
     "color": "brown",
-    "see_cost": 2
+    "see_cost": 2,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",

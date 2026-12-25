@@ -85,7 +85,8 @@
     "land_use": "institutional",
     "sym": "L",
     "color": "blue",
-    "see_cost": 5
+    "see_cost": 5,
+    "access_openings": [ { "side": "north", "range": [ 1, 22 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",

@@ -89,37 +89,43 @@
     "type": "overmap_terrain",
     "id": "refctr_fence_NW",
     "copy-from": "generic_fence",
-    "sym": "┌"
+    "sym": "┌",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": [ "refctr_fence_N", "refctr_fence_S", "refctr_fence_entrance_L", "refctr_fence_entrance_R" ],
     "copy-from": "generic_fence",
-    "sym": "─"
+    "sym": "─",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "refctr_fence_NE",
     "copy-from": "generic_fence",
-    "sym": "┐"
+    "sym": "┐",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": [ "refctr_fence_W", "refctr_fence_E" ],
     "copy-from": "generic_fence",
-    "sym": "│"
+    "sym": "│",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "refctr_fence_SE",
     "copy-from": "generic_fence",
-    "sym": "┘"
+    "sym": "┘",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
     "id": "refctr_fence_SW",
     "copy-from": "generic_fence",
-    "sym": "└"
+    "sym": "└",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -148,11 +154,17 @@
       "evac_center_15",
       "evac_center_16",
       "evac_center_20",
-      "refctr_S3e",
       "refctr_road"
     ],
     "copy-from": "generic_evac_road",
     "sym": "│"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "refctr_S3e",
+    "copy-from": "generic_evac_road",
+    "sym": "│",
+    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",

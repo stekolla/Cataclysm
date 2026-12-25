@@ -92,7 +92,7 @@
       },
       "place_signs": [ { "signage": "<city> Dump", "x": 9, "y": 2 }, { "signage": "<city> Dump", "x": 14, "y": 2 } ]
     },
-    "om_terrain": "dump",
+    "om_terrain": [ "dump", "dump_narrow_gate" ],
     "type": "mapgen",
     "weight": 100
   },
@@ -189,7 +189,7 @@
       },
       "place_signs": [ { "signage": "<city> Dump", "x": 8, "y": 2 }, { "signage": "<city> Dump", "x": 15, "y": 2 } ]
     },
-    "om_terrain": "dump",
+    "om_terrain": [ "dump", "dump_wide_approach" ],
     "type": "mapgen",
     "weight": 100
   },
@@ -345,7 +345,7 @@
       },
       "place_signs": [ { "signage": "DUMP", "x": 1, "y": 1 }, { "signage": "DUMP", "x": 22, "y": 1 } ]
     },
-    "om_terrain": "dump",
+    "om_terrain": [ "dump", "dump_mound" ],
     "type": "mapgen",
     "weight": 100
   },
@@ -446,7 +446,7 @@
       },
       "place_signs": [ { "signage": "<city> Area Dump", "x": 17, "y": 2 } ]
     },
-    "om_terrain": "dump",
+    "om_terrain": [ "dump", "dump_wide_approach" ],
     "type": "mapgen",
     "weight": 100
   },
@@ -542,7 +542,7 @@
         "r": "t_dirt"
       }
     },
-    "om_terrain": "dump",
+    "om_terrain": [ "dump", "dump_wide_approach" ],
     "type": "mapgen",
     "weight": 100
   }

@@ -218,7 +218,7 @@
         "r": "t_dirt"
       }
     },
-    "om_terrain": "dump",
+    "om_terrain": [ "dump", "dump_wide_approach" ],
     "type": "mapgen",
     "weight": 100
   },

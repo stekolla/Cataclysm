@@ -7,7 +7,11 @@
     "color": "dark_gray",
     "mondensity": 2,
     "flags": [ "RISK_HIGH" ],
-    "land_use": "institutional"
+    "land_use": "institutional",
+    "access_openings": [
+      { "side": "south", "range": [ 4, 4 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 11, 11 ], "mode": "pedestrian" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -17,7 +21,8 @@
     "color": "light_gray",
     "mondensity": 2,
     "flags": [ "RISK_HIGH" ],
-    "land_use": "institutional"
+    "land_use": "institutional",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -41,7 +46,18 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "mi-go_scout_tower_1", "mi-go_scout_tower_2", "mi-go_scout_tower_3", "mi-go_scout_tower_4" ],
+    "id": "mi-go_scout_tower_1",
+    "name": "mi-go scout tower",
+    "sym": ">",
+    "color": "light_gray",
+    "mondensity": 2,
+    "flags": [ "RISK_HIGH" ],
+    "land_use": "institutional",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "mi-go_scout_tower_2", "mi-go_scout_tower_3", "mi-go_scout_tower_4" ],
     "name": "mi-go scout tower",
     "sym": ">",
     "color": "light_gray",
@@ -51,7 +67,19 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "mi-go_forward_camp_1", "mi-go_forward_camp_2", "mi-go_forward_camp_3" ],
+    "id": "mi-go_forward_camp_1",
+    "copy-from": "generic_city_building",
+    "name": "mi-go forward camp",
+    "sym": ">",
+    "color": "light_gray",
+    "looks_like": "mi-go_camp1",
+    "extend": { "flags": [ "RISK_HIGH" ] },
+    "land_use": "institutional",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "mi-go_forward_camp_2", "mi-go_forward_camp_3" ],
     "copy-from": "generic_city_building",
     "name": "mi-go forward camp",
     "sym": ">",

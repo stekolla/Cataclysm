@@ -7,7 +7,8 @@
     "looks_like": "warehouse",
     "sym": "H",
     "color": "light_gray",
-    "see_cost": 2
+    "see_cost": 2,
+    "access_openings": [  ]
   },
   {
     "type": "overmap_special",

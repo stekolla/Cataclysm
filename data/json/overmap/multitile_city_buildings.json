@@ -1593,7 +1593,14 @@
     "type": "city_building",
     "id": "house_23",
     "locations": [ "land" ],
-    "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "house_23_north" }, { "point": [ 0, 0, 1 ], "overmap": "house_23_roof_north" } ]
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "house_23_north",
+        "overmap_variants": [ [ "house_23_side_walk_north", 100 ], [ "house_23_front_walk_north", 60 ] ]
+      },
+      { "point": [ 0, 0, 1 ], "overmap": "house_23_roof_north" }
+    ]
   },
   {
     "type": "city_building",
@@ -5101,6 +5108,36 @@
     "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "nether_lesser_incursion_north" } ],
     "locations": [ "land" ],
     "spawns": { "group": "GROUP_NETHER_LESSER_INCURSION", "population": [ 20, 32 ], "radius": [ 0, 1 ] }
+  },
+  {
+    "type": "city_building",
+    "id": "FakeSpecial_dump",
+    "locations": [ "land", "swamp" ],
+    "flags": [ "ELECTRIC_GRID" ],
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "dump_north",
+        "overmap_variants": [ [ "dump_narrow_gate_north", 100 ], [ "dump_wide_approach_north", 400 ], [ "dump_mound_north", 100 ] ]
+      }
+    ]
+  },
+  {
+    "type": "city_building",
+    "id": "FakeSpecial_landfill",
+    "locations": [ "land", "swamp" ],
+    "flags": [ "ELECTRIC_GRID" ],
+    "overmaps": [
+      {
+        "point": [ 0, 0, 0 ],
+        "overmap": "landfill_north",
+        "overmap_variants": [
+          [ "landfill_west_approach_north", 100 ],
+          [ "landfill_east_approach_north", 100 ],
+          [ "landfill_center_approach_north", 300 ]
+        ]
+      }
+    ]
   },
   {
     "type": "city_building",

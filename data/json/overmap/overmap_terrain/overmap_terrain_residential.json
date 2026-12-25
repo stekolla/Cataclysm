@@ -46,191 +46,327 @@
       "2Story01_2",
       "2Story02_1",
       "2Story02_2",
-      "2Story03_1",
       "2Story03_2",
       "2storyModern01_first",
       "2storyModern01_second",
-      "2storyModern02_1",
       "2storyModern02_2",
-      "2StoryModern03_1",
       "2StoryModern03_2",
-      "2StoryModern04_1_1",
-      "2StoryModern04_1_2",
       "2StoryModern04_2_1",
       "2StoryModern04_2_2",
-      "2StoryModern05_1",
       "2StoryModern05_2",
-      "2StoryModern06_1",
       "2StoryModern06_2",
-      "3Story01_1",
       "3Story01_2",
       "3Story01_3",
-      "bungalow01_1",
-      "bungalow02_1",
-      "bungalow03",
-      "bungalow04",
-      "bungalow05",
-      "bungalow06",
-      "bungalow07",
-      "bungalow08",
-      "bungalow09",
-      "bungalow10",
-      "bungalow11",
-      "bungalow12",
-      "bungalow13",
-      "bungalow14",
-      "bungalow15",
-      "bungalow16",
-      "bungalow17",
-      "bungalow18",
-      "bungalow19",
-      "bungalow20",
-      "bungalow21",
-      "bungalow22",
-      "bungalow23",
-      "bungalow24",
-      "bungalow25",
       "bungalow26",
-      "bungalow27",
-      "bungalow28",
       "bungalow29",
-      "bungalow30",
-      "duplex",
-      "garden_house_1_floor_1",
       "garden_house_1_floor_2",
-      "house_01",
       "house_03",
-      "house_05ab",
-      "house_06",
-      "house_07",
-      "house_08",
-      "house_09",
-      "house_10",
-      "house_11",
-      "house_12",
-      "house_13",
-      "house_14",
-      "house_15",
-      "house_16",
-      "house_17",
-      "house_18",
-      "house_19",
-      "house_20",
-      "house_22",
       "house_22ab",
       "house_23",
-      "house_24",
-      "house_25",
-      "house_26",
-      "house_27",
-      "house_28",
-      "house_29",
-      "house_2story_base",
       "house_2story_second",
-      "house_30",
-      "house_31",
-      "house_32",
-      "house_33",
-      "house_crack1",
-      "house_crack2",
-      "house_crack3",
-      "house_coop01_1",
-      "house_detatched1",
-      "house_detatched10",
-      "house_detatched2",
-      "house_detatched3",
-      "house_detatched4",
-      "house_detatched5",
-      "house_detatched6",
-      "house_detatched7",
-      "house_detatched8",
-      "house_detatched9",
-      "house_dogs",
-      "house_duplex10",
-      "house_duplex11",
-      "house_duplex2",
-      "house_duplex3",
-      "house_duplex4",
-      "house_duplex5",
-      "house_duplex6",
-      "house_duplex7",
-      "house_duplex8",
-      "house_duplex9",
-      "house_fence01",
-      "house_fence02_1",
       "house_fence02_2",
-      "house_fence03",
-      "house_fence04",
-      "house_fence05_1",
       "house_fence05_2",
-      "house_fence06_1",
       "house_fence06_2",
-      "house_fence07_1",
       "house_fence07_2",
       "house_fence07_3",
-      "house_fence08_1",
       "house_fence08_2",
-      "house_fence09_1",
       "house_fence09_2",
-      "house_fence10_1",
       "house_fence10_2",
-      "house_fortified",
-      "house_garage",
-      "house_garage2",
-      "house_garage3",
-      "house_garage4",
-      "house_garage5",
-      "house_garage6",
-      "house_garage7",
-      "house_garage8",
-      "house_gardener",
-      "house_inner_garden",
-      "house_library",
-      "house_modern_1",
-      "house_patio",
-      "house_porch",
-      "house_prepper",
-      "house_prepper2",
-      "house_quiverfull",
-      "house_rv",
-      "house_suicide",
-      "house_toolshed",
-      "house_vacant",
-      "house_vacant2",
-      "house_w_1",
-      "house_w_2",
-      "house_w_3",
-      "house_w_4",
-      "house_w_5",
-      "house_w_6",
-      "house_w_6_2ndfloor",
-      "house_wooded",
-      "rural_house1",
-      "rural_house2"
+      "house_w_6_2ndfloor"
     ],
     "copy-from": "generic_city_house"
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "urban_1_1",
-      "urban_1_2",
-      "urban_1_3",
-      "urban_1_4",
-      "urban_1_6",
-      "urban_2_1",
-      "urban_2_2",
-      "urban_3_1",
-      "urban_3_2",
-      "urban_4_3",
-      "urban_4_4",
-      "urban_5_1",
-      "urban_5_2",
-      "urban_6_1",
-      "urban_6_2"
-    ],
+    "id": "2Story03_1",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 6, 18 ], "mode": "vehicular" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2storyModern02_1",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 1, 7 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2StoryModern03_1",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 1, 2 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2StoryModern04_1_1",
+    "copy-from": "generic_city_house",
+    "access_openings": [
+      { "side": "north", "range": [ 2, 16 ], "mode": "shared" },
+      { "side": "north", "range": [ 17, 23 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2StoryModern04_1_2",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 0, 13 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2StoryModern05_1",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 1, 4 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "2StoryModern06_1",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 9, 14 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "3Story01_1",
+    "copy-from": "generic_city_house",
+    "access_openings": [
+      { "side": "north", "range": [ 12, 14 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 19, 23 ], "mode": "vehicular" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "garden_house_1_floor_1",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 5, 6 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_2story_base",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 7, 8 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "house_crack1", "house_crack2" ],
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 10, 10 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "house_crack3", "house_w_1", "house_w_6" ],
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_coop01_1",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 10, 13 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "house_dogs", "house_prepper" ],
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 10, 12 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_fortified",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 2, 13 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_gardener",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 3, 4 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_inner_garden",
+    "copy-from": "generic_city_house",
+    "access_openings": [
+      { "side": "north", "range": [ 7, 8 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 17, 21 ], "mode": "vehicular" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_library",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 6, 8 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_modern_1",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 17, 17 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_patio",
+    "copy-from": "generic_city_house",
+    "access_openings": [
+      { "side": "north", "range": [ 1, 7 ], "mode": "shared" },
+      { "side": "north", "range": [ 10, 12 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_porch",
+    "copy-from": "generic_city_house",
+    "access_openings": [
+      { "side": "north", "range": [ 6, 7 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 15, 21 ], "mode": "vehicular" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_prepper2",
+    "copy-from": "generic_city_house",
+    "access_openings": [
+      { "side": "north", "range": [ 6, 8 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 14, 20 ], "mode": "vehicular" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_quiverfull",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 4, 7 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_rv",
+    "copy-from": "generic_city_house",
+    "access_openings": [
+      { "side": "north", "range": [ 2, 9 ], "mode": "shared" },
+      { "side": "north", "range": [ 17, 19 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_suicide",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 12, 13 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_toolshed",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 13, 17 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_w_2",
+    "copy-from": "generic_city_house",
+    "access_openings": [
+      { "side": "north", "range": [ 10, 12 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 3, 8 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_w_3",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 9, 10 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_w_4",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 9, 9 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_w_5",
+    "copy-from": "generic_city_house",
+    "access_openings": [
+      { "side": "north", "range": [ 8, 9 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 17, 21 ], "mode": "vehicular" },
+      { "side": "south", "range": [ 4, 7 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "house_wooded",
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 2, 2 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "rural_house1", "rural_house2" ],
+    "copy-from": "generic_city_house",
+    "access_openings": [ { "side": "north", "range": [ 11, 15 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_1_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 5, 12 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "urban_1_2", "urban_2_2", "urban_3_2" ],
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "urban_1_3", "urban_1_4", "urban_1_6" ],
     "copy-from": "generic_city_house",
     "see_cost": 10
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_2_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [
+      { "side": "north", "range": [ 4, 9 ], "mode": "vehicular" },
+      { "side": "north", "range": [ 11, 16 ], "mode": "vehicular" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_3_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 7, 14 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_4_3",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 8, 15 ], "mode": "vehicular" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "urban_4_4", "urban_6_2" ],
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 6, 7 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_5_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 6, 13 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_5_2",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 5, 6 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "urban_6_1",
+    "copy-from": "generic_city_house",
+    "see_cost": 10,
+    "access_openings": [ { "side": "north", "range": [ 7, 21 ], "mode": "vehicular" } ]
   },
   {
     "type": "overmap_terrain",
@@ -261,18 +397,20 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "urban_13_3",
-      "urban_13_4",
-      "urban_13_5",
-      "urban_13_6",
-      "urban_13_7",
-      "urban_13_8",
-      "urban_13_9",
-      "urban_13_10",
-      "urban_13_11",
-      "urban_13_12"
-    ],
+    "id": [ "urban_13_3", "urban_13_4" ],
+    "copy-from": "generic_city_house",
+    "name": "dense urban",
+    "sym": "v",
+    "color": "i_white",
+    "see_cost": 40,
+    "access_openings": [
+      { "side": "north", "range": [ 0, 23 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" }
+    ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "urban_13_5", "urban_13_6", "urban_13_7", "urban_13_8", "urban_13_9", "urban_13_10", "urban_13_11", "urban_13_12" ],
     "copy-from": "generic_city_house",
     "name": "dense urban",
     "sym": "v",
@@ -535,49 +673,75 @@
   },
   {
     "type": "overmap_terrain",
+    "id": [ "apartments_con_tower_000", "apartments_con_tower_SE", "apartments_mod_tower_000", "apartments_mod_tower_SE" ],
+    "copy-from": "apartments_tower_any",
+    "access_openings": [ { "side": "south", "range": [ 0, 1 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": [
-      "apartments_con_tower_000",
       "apartments_con_tower_002",
       "apartments_con_tower_004",
-      "apartments_con_tower_010",
       "apartments_con_tower_011",
       "apartments_con_tower_012",
       "apartments_con_tower_013",
       "apartments_con_tower_014",
-      "apartments_con_tower_100",
       "apartments_con_tower_102",
       "apartments_con_tower_104",
-      "apartments_con_tower_110",
       "apartments_con_tower_111",
       "apartments_con_tower_112",
       "apartments_con_tower_113",
       "apartments_con_tower_114",
       "apartments_con_tower_115",
-      "apartments_con_tower_NE",
-      "apartments_con_tower_NW",
-      "apartments_con_tower_SE",
-      "apartments_con_tower_SW",
-      "apartments_mod_tower_000",
       "apartments_mod_tower_001",
       "apartments_mod_tower_003",
-      "apartments_mod_tower_010",
       "apartments_mod_tower_011",
       "apartments_mod_tower_012",
       "apartments_mod_tower_013",
-      "apartments_mod_tower_100",
       "apartments_mod_tower_101",
       "apartments_mod_tower_103",
-      "apartments_mod_tower_110",
       "apartments_mod_tower_111",
       "apartments_mod_tower_112",
       "apartments_mod_tower_113",
-      "apartments_mod_tower_NE",
-      "apartments_mod_tower_NW",
-      "apartments_mod_tower_SE",
-      "apartments_mod_tower_SW",
       "apartments_mod_tower_shack_roof"
     ],
     "copy-from": "apartments_tower_any"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "apartments_con_tower_010",
+    "copy-from": "apartments_tower_any",
+    "access_openings": [ { "side": "north", "range": [ 0, 2 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "apartments_con_tower_100", "apartments_con_tower_SW", "apartments_mod_tower_100", "apartments_mod_tower_SW" ],
+    "copy-from": "apartments_tower_any",
+    "access_openings": [ { "side": "south", "range": [ 22, 23 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "apartments_con_tower_110",
+      "apartments_con_tower_NE",
+      "apartments_con_tower_NW",
+      "apartments_mod_tower_NE",
+      "apartments_mod_tower_NW"
+    ],
+    "copy-from": "apartments_tower_any",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "apartments_mod_tower_010",
+    "copy-from": "apartments_tower_any",
+    "access_openings": [ { "side": "north", "range": [ 0, 0 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "apartments_mod_tower_110",
+    "copy-from": "apartments_tower_any",
+    "access_openings": [ { "side": "north", "range": [ 23, 23 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -606,8 +770,15 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "trailerparksmall0", "trailerparksmall1", "trailerparksmall2" ],
-    "copy-from": "generic_city_trailerpark"
+    "id": [ "trailerparksmall0", "trailerparksmall2" ],
+    "copy-from": "generic_city_trailerpark",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "trailerparksmall1",
+    "copy-from": "generic_city_trailerpark",
+    "access_openings": [ { "side": "north", "range": [ 9, 15 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -621,7 +792,8 @@
     "land_use": "residential",
     "name": "homeless camp",
     "sym": "H",
-    "color": "green"
+    "color": "green",
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -639,6 +811,7 @@
     "land_use": "residential",
     "name": "derelict property",
     "sym": "X",
-    "color": "i_brown"
+    "color": "i_brown",
+    "access_openings": [  ]
   }
 ]

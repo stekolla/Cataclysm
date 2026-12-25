@@ -88,6 +88,24 @@ TEST_CASE(
 }
 
 TEST_CASE(
+    "mutable special access variants retain their joins", "[data][overmap][property_access]") {
+    const overmap_special_id id("test_mutable_property_access_variant");
+    REQUIRE(id.is_valid());
+    auto om = std::make_unique<overmap>(point_abs_om{});
+    const tripoint_om_omt origin{50, 52, 0};
+    const tripoint_om_omt end{51, 52, 0};
+    om->ter_set(end, oter_id("field"));
+    const auto direction = om_direction::type::east;
+    const auto placed = om->place_special(*id, origin, direction, city{}, false, true);
+    REQUIRE(placed == std::vector<tripoint_om_omt>{origin, end});
+    CHECK(om->overmap_special_at(origin) == id);
+    CHECK(om->ter(origin) == oter_id("test_property_access_east"));
+    CHECK(id->matches_terrain_at(tripoint_rel_omt::zero(), om->ter(origin), direction));
+    CHECK(id->matches_terrain_at(
+        tripoint_rel_omt::zero(), oter_id("test_no_property_access_east"), direction));
+}
+
+TEST_CASE(
     "overmap land use changes display without changing terrain behavior",
     "[data][overmap][land_use]") {
     const auto inherited = oter_str_id("test_inherited_land_use");

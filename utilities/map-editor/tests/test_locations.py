@@ -96,6 +96,18 @@ class LocationTests(unittest.TestCase):
             "warnings": [],
         })
 
+    def test_terrain_alias_occupies_the_original_grid_cell(self):
+        repo = self.repo(
+            static(
+                [["left", ["right", "right_alias"]]],
+                object={"fill_ter": "t_test_floor", "rows": ["." * 48] * 24},
+            ),
+            special("site", [([3, 2, 0], "left_north"), ([4, 2, 0], "right_alias_north")]),
+        )
+        result = location(repo, "site", 0)
+        self.assertEqual(result["warnings"], [])
+        self.assertEqual([(segment["x"], segment["y"]) for segment in result["segments"]], [(72, 48)])
+
     def test_overlay_respects_update_phases_and_never_writes(self):
         repo = self.repo(
             static("room"),

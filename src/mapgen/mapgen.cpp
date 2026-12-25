@@ -790,8 +790,17 @@ void load_mapgen(const JsonObject& jo) {
             point_rel_omt offset;
             point_rel_omt total(ja.get_array(0).size(), ja.size());
             for (JsonArray row_items : ja) {
-                for (const std::string mapgenid : row_items) {
-                    load_and_add_mapgen_function(jo, mapgenid, offset, total);
+                for (JsonValue cell : row_items) {
+                    if (cell.test_array()) {
+                        JsonArray ids = cell.get_array();
+                        if (ids.empty()) { cell.throw_error("Expected at least one terrain ID"); }
+                        const auto function = load_mapgen_function(jo, offset, total);
+                        for (const std::string id : ids) {
+                            if (function) { oter_mapgen.add(id, function); }
+                        }
+                    } else {
+                        load_and_add_mapgen_function(jo, cell.get_string(), offset, total);
+                    }
                     offset.x()++;
                 }
                 offset.y()++;
