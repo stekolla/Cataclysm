@@ -4,7 +4,7 @@ Use the [architecture guidance](architecture.md#keep-c-dependencies-local) to ch
 subsystem boundaries before applying these conventions.
 
 Use C++23, `snake_case`, and trailing return types. Prefer `const auto` for immutable locals,
-`auto` for locals whose type is clear, and `///` for documentation comments. Use anonymous
+`auto` for locals whose type is clear, and `//` for documentation comments. Use anonymous
 namespaces for file-local declarations, and avoid standard namespace imports at global scope.
 Wrap user-facing strings for translation. Run the [repository formatter](../../build-scripts/README.md#format-and-lint)
 rather than aligning code by hand.
