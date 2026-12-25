@@ -30,6 +30,10 @@ following bundled settings:
   steps between junctions. Deeper or longer blocks generally leave more land for
   development; there is no separate street density target. Residential income profiles
   describe development patterns, not residents, loot, decay, or density by themselves.
+  A role's `preferred_chance` is the chance to try its preferred pool first, not a target
+  share of placed buildings. If none of those candidates fit, placement tries the full
+  eligible role pool. Check coverage by role, footprint, and both weight modes; compare
+  single-tile infill separately from larger characteristic lots.
 - `city.recipes` control which districts a settlement attempts and their provisional land
   budgets. Ordinary settlements budget from developable land before laying local streets,
   then reconcile with actual frontage. Island towns and the ordinary fallback budget from

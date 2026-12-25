@@ -20,6 +20,30 @@ or an object with `weight` and the additional metadata you need:
 - `preferences` identify verified traits that existing profiles look for. They do not
   override the role, form, or placement checks.
 
+Use a hard form only when the physical development pattern warrants exclusion from other
+neighborhoods:
+
+| Form              | Use for                                                        |
+| ----------------- | -------------------------------------------------------------- |
+| `compact_housing` | Duplexes and comparable compact residential development.       |
+| `apartments`      | Apartment buildings and complexes.                             |
+| `street_front`    | Continuous or attached development that assumes a dense block. |
+| `parking_front`   | Properties dominated by parking or a vehicle forecourt.        |
+
+Soft preferences can overlap. Review the surface recipe, its entrances, and all selectable
+frontage variants before tagging an entry. Leave a preference off if only some variants
+satisfy it. Ordinary storefronts, houses with driveways, and shops with modest parking usually
+do not need a hard form.
+
+| Preference          | Use for                                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `urban_storefronts` | Pedestrian-oriented commercial frontage that fits dense blocks. Rear service access is compatible.                    |
+| `town_storefronts`  | Pedestrian-oriented businesses, including freestanding shops with modest setbacks or limited side access.             |
+| `auto_retail`       | Businesses with parking-oriented frontage or substantial vehicle-oriented operations, even without a large forecourt. |
+| `dense_housing`     | Apartments and suitable compact housing, including pedestrian-oriented duplexes.                                      |
+| `walk_up_homes`     | Homes with straightforward pedestrian approaches and no dominant driveway or parking area.                            |
+| `mixed_blocks`      | Compact blocks whose attached uses form a continuous urban frontage.                                                  |
+
 The placement definition still owns the footprint, rotations, access, and infrastructure.
 Check the actual rotated footprint, not just its area or bounding box: a district can
 span a street, but a property cannot occupy that street. Check clearance on all authored
