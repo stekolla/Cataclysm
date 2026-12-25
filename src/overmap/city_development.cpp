@@ -1,3 +1,4 @@
+#include "city_footprint.h"
 #include "debug.h"
 #include "line.h"
 #include "om_direction.h"
@@ -14,6 +15,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cstdint>
 #include <cstdlib>
 #include <numeric>
@@ -123,30 +125,107 @@ auto city_land(oter_id terrain) -> bool {
     return !terrain->is_linear() && land->test(terrain);
 }
 
-auto town_owns(const std::vector<city>& towns, const city& town, point_om_omt p) -> bool {
-    const auto rank = [&](const city& c) { return std::tuple{square_dist(c.pos, p), c.pos}; };
-    return square_dist(town.pos, p) <= town.size + town.size / 4
-        && std::ranges::none_of(towns, [&](const auto& other) {
-               return square_dist(other.pos, p) <= other.size + other.size / 4
-                   && rank(other) < rank(town);
-           });
-}
+constexpr int small_town_size = 5;
+
+auto square_radius(const city& town) -> int { return town.size + town.size / 4; }
 } // namespace
+
+citygen::development_footprint::development_footprint(const city& town, point_abs_om area)
+    : center_(town.pos),
+      area_(area) {
+    const int radius = square_radius(town);
+    if (town.size <= small_town_size) {
+        bounds_ = rectangles_[0] =
+            {center_ - point(radius, radius), center_ + point(radius + 1, radius + 1)};
+        return;
+    }
+
+    // Derive the footprint seed from saved coordinates so local mapgen can reproduce it.
+    const auto seed = overmap_generation::
+        sample(overmap_generation::sample(0, {area.x(), area.y()}), {center_.x(), center_.y()});
+    const auto roll = [&](unsigned int key, unsigned int count) {
+        return static_cast<int>(overmap_generation::mix(seed, key) % count);
+    };
+    const auto percent = [](int size, int scale) { return (size * scale + 50) / 100; };
+    const int diameter = 2 * radius + 1;
+    const int length = percent(diameter, 118 + roll(0, 31));
+    const bool transpose = roll(1, 2) == 0;
+    const auto corner = [&](int along, int across) {
+        return center_ + (transpose ? point(across, along) : point(along, across));
+    };
+    const int sides = town.size >= 9 && roll(2, 2) ? 2 : 1;
+
+    struct extension {
+        int start;
+        int width;
+        int depth;
+    };
+    std::array<extension, 2> wings{};
+    int added_area = 0;
+    for (int i = 0; i < sides; ++i) {
+        const unsigned int key = 3 + 3 * i;
+        const int width = percent(length, 52 + roll(key, 15));
+        const int start = (length - width) * roll(key + 1, 5) / 4;
+        const int depth =
+            percent(diameter, sides == 1 ? 22 + roll(key + 2, 17) : 20 + roll(key + 2, 9));
+        wings[i] = {start, width, depth};
+        added_area += width * depth;
+    }
+
+    // Each wing overlaps the full width of the core and protrudes on its own side.
+    // Only its protruding area counts against the original square's area budget.
+    const int width = (diameter * diameter - added_area + length / 2) / length;
+    const int left = -length / 2;
+    const int top = -width / 2;
+    const int bottom = top + width;
+    const bool flip = roll(9, 2) == 0;
+    rectangles_[0] = {corner(left, top), corner(left + length, bottom)};
+    int min_across = top;
+    int max_across = bottom;
+    for (int i = 0; i < sides; ++i) {
+        const auto [start, span, depth] = wings[i];
+        const bool upper = (i == 0) == flip;
+        const int lo = upper ? top - depth : top;
+        const int hi = upper ? bottom : bottom + depth;
+        rectangles_[i + 1] = {corner(left + start, lo), corner(left + start + span, hi)};
+        min_across = std::min(min_across, lo);
+        max_across = std::max(max_across, hi);
+    }
+    bounds_ = {corner(left, min_across), corner(left + length, max_across)};
+}
+
+auto citygen::development_footprint::contains(point_om_omt p) const -> bool {
+    return bounds_.contains(p)
+        && std::ranges::any_of(rectangles_, [&](const auto& rect) { return rect.contains(p); });
+}
+
+auto citygen::development_footprint::owns(std::span<const city> towns, point_om_omt p) const
+    -> bool {
+    if (!contains(p)) { return false; }
+    const auto town_rank = std::tuple{square_dist(center_, p), center_};
+    return std::ranges::none_of(towns, [&](const auto& other) {
+        const int distance = square_dist(other.pos, p);
+        return distance <= 2 * square_radius(other) + 1
+            && std::tuple{distance, other.pos} < town_rank
+            && development_footprint(other, area_).contains(p);
+    });
+}
 
 auto overmap::plan_city(const city& town, const std::set<point_om_omt>& streets, unsigned int seed)
     const -> citygen::settlement_plan {
     const auto& config = get_mapgen_settings().city_spec.neighborhoods;
     constexpr int chunk_size = 4;
-    const int radius = town.size + town.size / 4;
+    const auto footprint = citygen::development_footprint(town, pos());
+    const auto [min, max] = footprint.bounds();
     std::set<point_om_omt> vacant;
-    for (int y = -radius; y <= radius; ++y) {
-        for (int x = -radius; x <= radius; ++x) {
-            const auto p = town.pos + point(x, y);
+    for (int y = min.y(); y < max.y(); ++y) {
+        for (int x = min.x(); x < max.x(); ++x) {
+            const auto p = point_om_omt(x, y);
             const tripoint_om_omt tile{p, 0};
             if (inbounds(tile, 1) && city_land(ter(tile)) && !ter(tile)->is_lake()
                 && !ter(tile)->is_lake_shore() && !streets.contains(p)
                 && !required_unique_tiles.contains(tile)
-                && !overmap_special_placements.contains(tile) && town_owns(cities, town, p)) {
+                && !overmap_special_placements.contains(tile) && footprint.owns(cities, p)) {
                 vacant.insert(p);
             }
         }
@@ -170,7 +249,8 @@ auto overmap::plan_city(const city& town, const std::set<point_om_omt>& streets,
         }
     }
     std::vector<citygen::allocation_unit> graph(units.size());
-    std::vector<int> contact_distance(units.size(), radius * 4 + 1);
+    const auto extent = max - min;
+    std::vector<int> contact_distance(units.size(), extent.x() + extent.y());
     std::vector<int> main_class(units.size(), 0);
     for (size_t i = 0; i < units.size(); ++i) {
         auto& node = graph[i];
@@ -352,13 +432,14 @@ void overmap::build_city_blocks(
     const city& town, const citygen::settlement_plan& plan, std::set<point_om_omt>& streets) {
     const auto& road = *overmap_connection_id("local_road");
     const auto cache = overmap_connection::scoped_subtype_cache();
+    const auto footprint = citygen::development_footprint(town, pos());
     const auto owner_at = [&](point_om_omt p) {
         const auto at = plan.owners.find(p);
         return at == plan.owners.end() ? -1 : at->second;
     };
     const auto roadable = [&](point_om_omt p) {
         const tripoint_om_omt at{p, 0};
-        if (!inbounds(at, 1) || !town_owns(cities, town, p) || required_unique_tiles.contains(at)
+        if (!inbounds(at, 1) || !footprint.owns(cities, p) || required_unique_tiles.contains(at)
             || overmap_special_placements.contains(at) || !city_land(ter(at)) || ter(at)->is_lake()
             || ter(at)->is_lake_shore() || !road.can_start_at(ter(at))) {
             return false;
@@ -428,7 +509,7 @@ void overmap::build_city_blocks(
     };
     const auto frontage_available = [&](point_om_omt p) {
         const tripoint_om_omt at{p, 0};
-        return inbounds(at, 1) && town_owns(cities, town, p) && city_land(ter(at))
+        return inbounds(at, 1) && footprint.owns(cities, p) && city_land(ter(at))
             && !ter(at)->is_lake() && !ter(at)->is_lake_shore()
             && !required_unique_tiles.contains(at) && !overmap_special_placements.contains(at);
     };
@@ -465,40 +546,57 @@ void overmap::build_city_blocks(
         added_frontage.clear();
         return added - lost;
     };
-    const auto commit =
-        [&](const std::vector<point_om_omt>& points, road_network::road_class kind) {
-            std::map<point_om_omt, int> before;
-            pf::directed_path<point_om_omt> path;
-            for (size_t i = 0; i < points.size(); ++i) {
-                const auto p = points[i];
-                auto direction = om_direction::type::invalid;
-                for (const auto dir : om_direction::all) {
-                    const auto q = p + om_direction::displace(dir);
-                    if (i + 1 < points.size() && q == points[i + 1]) { direction = dir; }
-                    const tripoint_om_omt adjacent{q, 0};
-                    if (road.has(ter(adjacent))) { before.try_emplace(q, degree(q)); }
-                }
-                before.try_emplace(p, degree(p));
-                path.nodes.emplace_back(p, direction);
+    const auto link_mask = [&](point_om_omt p) {
+        unsigned mask = 0;
+        for (const auto dir : om_direction::all) {
+            if (linked(p, p + om_direction::displace(dir))) { mask |= 1u << static_cast<int>(dir); }
+        }
+        return mask;
+    };
+    const auto commit = [&](const std::vector<point_om_omt>& points, road_network::road_class kind) {
+        std::vector<unsigned> before;
+        pf::directed_path<point_om_omt> path;
+        for (size_t i = 0; i < points.size(); ++i) {
+            const auto p = points[i];
+            auto direction = om_direction::type::invalid;
+            for (const auto dir : om_direction::all) {
+                const auto q = p + om_direction::displace(dir);
+                if (i + 1 < points.size() && q == points[i + 1]) { direction = dir; }
             }
-            if (!commit_city_access([&] {
-                    if (!build_connection(road, path, 0)) { return false; }
-                    for (size_t i = 1; i < points.size(); ++i) {
-                        if (!linked(points[i - 1], points[i])) { return false; }
+            before.push_back(link_mask(p));
+            path.nodes.emplace_back(p, direction);
+        }
+        if (!commit_city_access([&] {
+                if (!build_connection(road, path, 0)) { return false; }
+                for (size_t i = 0; i < points.size(); ++i) {
+                    const auto p = points[i];
+                    const auto after = link_mask(p);
+                    unsigned planned = 0;
+                    if (i + 1 < points.size()) {
+                        planned |= 1u << static_cast<int>(path.nodes[i].dir);
                     }
-                    return std::ranges::none_of(before, [&](const auto& entry) {
-                        return entry.second < 3 && degree(entry.first) >= 3
-                            && near_junction(entry.first);
-                    });
-                })) {
-                return false;
-            }
-            classify_road_path(path, kind);
-            streets.insert(points.begin(), points.end());
-            for (const auto p : points) { street_tiles[tile_index(p)] = true; }
-            reset_distances();
-            return true;
-        };
+                    if (i > 0) {
+                        planned |=
+                            1u << static_cast<int>(om_direction::opposite(path.nodes[i - 1].dir));
+                    }
+                    // The general connection builder also joins adjacent roads. Those
+                    // extra links were not checked for block geometry or frontage.
+                    if ((after & planned) != planned || (after & ~(before[i] | planned))
+                        || (std::popcount(before[i]) < 3 && std::popcount(after) >= 3
+                            && near_junction(p))) {
+                        return false;
+                    }
+                }
+                return true;
+            })) {
+            return false;
+        }
+        classify_road_path(path, kind);
+        streets.insert(points.begin(), points.end());
+        for (const auto p : points) { street_tiles[tile_index(p)] = true; }
+        reset_distances();
+        return true;
+    };
     const auto profile_for = [&](point_om_omt p) -> const citygen::profile& {
         static const citygen::profile baseline;
         const auto owner = owner_at(p);
@@ -511,6 +609,8 @@ void overmap::build_city_blocks(
         int benefit;
         int departure;
         int dimension_error;
+        int shape_cost;
+        int offset_cost;
     };
     const auto shortcut = [&](const std::vector<point_om_omt>& path, bool loop) {
         return !loop
@@ -525,6 +625,7 @@ void overmap::build_city_blocks(
         const int tiles = steps - 1;
         return std::max({0, preference[0] - tiles, tiles - preference[1]});
     };
+    const auto short_leg = [](int steps) { return std::max(0, junction_spacing - steps); };
     const auto candidates = [&](bool collectors) {
         std::vector<candidate> result;
         std::vector<std::int8_t> roadability(OMAPX * OMAPY, -1);
@@ -540,6 +641,33 @@ void overmap::build_city_blocks(
             if (inserted) { it->second = degree(p) < 3 && near_junction(p); }
             return it->second;
         };
+        std::unordered_map<point_om_omt, std::array<int, 4>> offsets;
+        const auto offset_cost = [&](point_om_omt p, om_direction::type branch) {
+            auto& costs = offsets.try_emplace(p, std::array{-2, -2, -2, -2}).first->second;
+            auto& cost = costs[static_cast<int>(branch)];
+            if (cost != -2) { return cost; }
+            const auto bit = [](om_direction::type dir) { return 1u << static_cast<int>(dir); };
+            const auto left = om_direction::turn_left(branch);
+            const auto right = om_direction::turn_right(branch);
+            const auto through = bit(left) | bit(right);
+            const auto opposing_tee = through | bit(om_direction::opposite(branch));
+            const auto links = link_mask(p);
+            if (links == opposing_tee) { return cost = -1; }
+            cost = 0;
+            if (links != through) { return cost; }
+            // Only look along the same straight street, not through the wider network.
+            for (const auto dir : {left, right}) {
+                const auto delta = om_direction::displace(dir);
+                for (int step = 1; step <= junction_spacing + 2; ++step) {
+                    const auto adjacent = link_mask(p + delta * step);
+                    if (adjacent == opposing_tee) {
+                        cost = std::max(cost, junction_spacing + 3 - step);
+                    }
+                    if (adjacent != through) { break; }
+                }
+            }
+            return cost;
+        };
         const auto contact = [&](point_om_omt p) { return is_street(p) && road.has(ter({p, 0})); };
         for (const auto from : streets) {
             if (!road.has(ter({from, 0})) || blocked_junction(from)) { continue; }
@@ -549,7 +677,8 @@ void overmap::build_city_blocks(
                 if (!can_pave(from + across)) { continue; }
                 const auto& profile = profile_for(from + across);
                 const auto add =
-                    [&](const std::vector<point_om_omt>& path, bool loop, int dimension_error) {
+                    [&](const std::vector<point_om_omt>& path, bool loop, int dimension_error,
+                        int shape_cost, om_direction::type return_branch) {
                         const auto to = path.back();
                         const int steps = static_cast<int>(path.size()) - 1;
                         if (steps < junction_spacing || blocked_junction(to)) { return; }
@@ -564,7 +693,8 @@ void overmap::build_city_blocks(
                             return;
                         }
                         result.push_back(
-                            {path, loop, saves_distance, service, departure, dimension_error});
+                            {path, loop, saves_distance, service, departure, dimension_error,
+                             shape_cost, offset_cost(from, dir) + offset_cost(to, return_branch)});
                     };
                 std::vector<point_om_omt> line{from};
                 const int max_width = profile.block_length[1] + 1;
@@ -573,7 +703,8 @@ void overmap::build_city_blocks(
                     const auto q = from + across * step;
                     line.push_back(q);
                     if (contact(q)) {
-                        add(line, false, deviation(step, profile.block_length));
+                        add(line, false, deviation(step, profile.block_length), 0,
+                            om_direction::opposite(dir));
                         break;
                     }
                     if (!can_pave(q)) { break; }
@@ -589,15 +720,16 @@ void overmap::build_city_blocks(
                                 deviation(step, profile.block_depth)
                                 + deviation(width, profile.block_length);
                             if (contact(corner)) {
-                                add(side, false, error);
+                                add(side, false, error, 1 + short_leg(step) + short_leg(width),
+                                    om_direction::opposite(along_dir));
                                 break;
                             }
                             if (!can_pave(corner)) { break; }
                             if (width < junction_spacing || step < profile.block_depth[0] + 1) {
                                 continue;
                             }
-                            // Rejoin a winding street at its real alignment rather than
-                            // requiring both junctions to share the same axis.
+                            // Allow a winding frontage to close a block, but prefer the
+                            // return leg to meet the same axis as the departure.
                             for (int back = 1; back <= step + 2; ++back) {
                                 const auto to = corner - across * back;
                                 if (contact(to)) {
@@ -607,7 +739,10 @@ void overmap::build_city_blocks(
                                             loop.push_back(corner - across * i);
                                         }
                                         add(loop, true,
-                                            error + deviation(back, profile.block_depth));
+                                            error + deviation(back, profile.block_depth),
+                                            2 + std::abs(step - back) + short_leg(step)
+                                                + short_leg(back),
+                                            dir);
                                     }
                                     break;
                                 }
@@ -620,8 +755,15 @@ void overmap::build_city_blocks(
         }
         std::ranges::sort(result, {}, [](const auto& entry) {
             return std::tuple{
-                !entry.shortcut,     entry.dimension_error, -entry.benefit,     -entry.departure,
-                entry.points.size(), entry.points.front(),  entry.points.back()};
+                entry.offset_cost > 0,
+                entry.shape_cost != 0,
+                entry.offset_cost + entry.shape_cost + entry.dimension_error,
+                !entry.shortcut,
+                -entry.benefit,
+                -entry.departure,
+                entry.points.size(),
+                entry.points.front(),
+                entry.points.back()};
         });
         return result;
     };
@@ -640,7 +782,9 @@ void overmap::build_city_blocks(
         }
     };
     if (town.size >= 6 && plan.districts.size() > 1) { plan_links(true); }
-    const int diameter = 2 * (town.size + town.size / 4) + 1;
+    const auto [min, max] = footprint.bounds();
+    const auto extent = max - min;
+    const int diameter = std::max(extent.x(), extent.y());
     for (int pass = 0; town.size >= 3 && pass <= diameter / junction_spacing; ++pass) {
         const auto previous = streets.size();
         plan_links(false);
@@ -683,11 +827,12 @@ auto overmap::develop_city(
     };
     const auto allocation_rng = scoped_rng(overmap_generation::mix(seed, 2));
     const auto local_cache = overmap_connection::scoped_subtype_cache();
+    const auto footprint = citygen::development_footprint(town, pos());
     const auto vacant = [&](point_om_omt p) {
         const tripoint_om_omt tile{p, 0};
         return inbounds(p, 1) && city_land(ter(tile)) && !streets.contains(p)
             && (!plan
-                || (town_owns(cities, town, p) && !ter(tile)->is_lake()
+                || (footprint.owns(cities, p) && !ter(tile)->is_lake()
                     && !ter(tile)->is_lake_shore()))
             && !overmap_special_placements.contains(tile) && !required_unique_tiles.contains(tile)
             && !generated_neighborhood_tiles_.contains(p);

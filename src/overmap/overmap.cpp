@@ -8,6 +8,7 @@
 #include "catalua_impl.h"
 #include "catalua_sol.h"
 #include "character_id.h"
+#include "city_footprint.h"
 #include "city_layout_observer.h" // IWYU pragma: associated
 #include "cube_direction.h"       // IWYU pragma: associated
 #include "debug.h"
@@ -4318,14 +4319,6 @@ void overmap::place_cities(unsigned int seed) {
         return overmap_generation::sample(
             overmap_generation::sample(seed, {loc.x(), loc.y()}), {town.pos.x(), town.pos.y()});
     };
-    const auto owned_by = [&](const city& town, point_om_omt p) {
-        const auto radius = [](const city& c) { return c.size + c.size / 4; };
-        const auto rank = [&](const city& c) { return std::tuple{square_dist(c.pos, p), c.pos}; };
-        return square_dist(town.pos, p) <= radius(town)
-            && std::ranges::none_of(cities, [&](const auto& other) {
-                   return square_dist(other.pos, p) <= radius(other) && rank(other) < rank(town);
-               });
-    };
     const auto component_at = [&](point_om_omt center) -> const std::set<tripoint_om_omt>& {
         const tripoint_om_omt root{center, 0};
         const auto filled = std::ranges::find_if(road_components, [&](const auto& component) {
@@ -4337,8 +4330,9 @@ void overmap::place_cities(unsigned int seed) {
     };
     for (const auto& town : cities) {
         auto& streets = layouts.emplace_back();
+        const auto footprint = citygen::development_footprint(town, pos());
         for (const auto p : component_at(town.pos)) {
-            if (p.z() == 0 && local_road.has(ter(p)) && owned_by(town, p.xy())) {
+            if (p.z() == 0 && local_road.has(ter(p)) && footprint.owns(cities, p.xy())) {
                 streets.insert(p.xy());
             }
         }
@@ -4416,8 +4410,9 @@ void overmap::place_cities(unsigned int seed) {
     }
     for (size_t i = 0; i < cities.size(); ++i) {
         const auto& town = cities[i];
+        const auto footprint = citygen::development_footprint(town, pos());
         for (const auto p : road_network::reachable(*this, {town.pos, 0})) {
-            if (p.z() == 0 && local_road.has(ter(p)) && owned_by(town, p.xy())) {
+            if (p.z() == 0 && local_road.has(ter(p)) && footprint.owns(cities, p.xy())) {
                 layouts[i].insert(p.xy());
             }
         }

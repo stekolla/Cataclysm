@@ -17,7 +17,9 @@
 #include "mapgen_constructor.h"
 #include "mapgendata.h"
 #include "mapgenformat.h"
+#include "overmap/city_footprint.h"
 #include "overmap/omdata.h"
+#include "overmap/overmapbuffer.h"
 #include "point.h"
 #include "regional_settings.h"
 #include "rng.h"
@@ -446,6 +448,16 @@ static auto compare_neswx(bool* a1, std::initializer_list<int> a2) -> bool {
     });
 }
 
+static auto in_settlement(overmapbuffer& buffer, const tripoint_abs_omt& p) -> bool {
+    const auto local = buffer.get_existing_om_global(p);
+    return local && std::ranges::any_of(local.om->cities, [&](const city& town) {
+               return local.om->is_island_town(town.pos)
+                        ? square_dist(town.pos, local.local.xy()) <= town.size + town.size / 4
+                        : citygen::development_footprint(town, local.om->pos())
+                              .contains(local.local.xy());
+           });
+}
+
 // mapgen_road replaces previous mapgen_road_straight _end _curved _tee _four_way
 void mapgen_road(mapgendata& dat) {
     mapgen_constructor* const m = &dat.m;
@@ -469,6 +481,7 @@ void mapgen_road(mapgendata& dat) {
 
     // which way should our roads curve, based on neighbor roads?
     int curvedir_nesw[4] = {};
+    bool square_neighbors[4] = {};
     // N E S W
     for (int dir = 0; dir < 4; dir++) {
         if (!roads_nesw[dir] || dat.t_nesw[dir]->get_type_id().str() != "road") { continue; }
@@ -479,6 +492,11 @@ void mapgen_road(mapgendata& dat) {
         int n_num_dirs = terrain_type_to_nesw_array(dat.t_nesw[dir], n_roads_nesw);
         // if 2-way neighbor has a road facing us
         if (n_num_dirs == 2 && n_roads_nesw[(dir + 2) % 4]) {
+            if (n_roads_nesw[dir]) { continue; }
+            square_neighbors[dir] = in_settlement(
+                dat.get_overmapbuffer(),
+                dat.pos + om_direction::displace(static_cast<om_direction::type>(dir)));
+            if (square_neighbors[dir]) { continue; }
             // curve towards the direction the neighbor turns
             // our road curves counterclockwise
             if (n_roads_nesw[(dir - 1 + 4) % 4]) { curvedir_nesw[dir]--; }
@@ -488,9 +506,9 @@ void mapgen_road(mapgendata& dat) {
     }
 
     // calculate how far to rotate the map so we can work with just one orientation
-    // also keep track of diagonal roads and plazas
+    // also keep track of corners and plazas
     int rot = 0;
-    bool diag = false;
+    bool corner = false;
     int plaza_dir = -1;
     bool fourways_neswx[8] = {};
     // TODO: reduce amount of logical/conditional constructs here
@@ -547,24 +565,24 @@ void mapgen_road(mapgendata& dat) {
             // E/S, rotate  90 degrees
             if (roads_nesw[1] && roads_nesw[2]) {
                 rot = 1;
-                diag = true;
+                corner = true;
                 break;
             }
             // S/W, rotate 180 degrees
             if (roads_nesw[2] && roads_nesw[3]) {
                 rot = 2;
-                diag = true;
+                corner = true;
                 break;
             }
             // W/N, rotate 270 degrees
             if (roads_nesw[3] && roads_nesw[0]) {
                 rot = 3;
-                diag = true;
+                corner = true;
                 break;
             }
             // N/E, don't rotate
             if (roads_nesw[0] && roads_nesw[1]) {
-                diag = true;
+                corner = true;
                 break;
             }
             // N/S, don't rotate
@@ -594,10 +612,31 @@ void mapgen_road(mapgendata& dat) {
     nesw_array_rotate<bool>(sidewalks_neswx, 8, rot * 2);
     nesw_array_rotate<bool>(roads_nesw, 4, rot);
     nesw_array_rotate<int>(curvedir_nesw, 4, rot);
+    nesw_array_rotate<bool>(square_neighbors, 4, rot);
 
     // now we have only these shapes: '   |   '-   -'-   -|-
 
-    if (diag) {
+    const bool square_corner = corner && in_settlement(dat.get_overmapbuffer(), dat.pos);
+    if (square_corner) {
+        constexpr int roadside = 4;
+        constexpr int east_edge = SEEX * 2 - 1;
+        for (int y = 0; y < SEEY * 2; ++y) {
+            for (int x = 0; x <= east_edge; ++x) {
+                const bool outside = x < roadside || y >= SEEY * 2 - roadside;
+                const bool inside = x > east_edge - roadside && y < roadside;
+                const bool center_x = x == SEEX - 1 || x == SEEX;
+                const bool center_y = y == SEEY - 1 || y == SEEY;
+                const bool marked =
+                    (center_x && center_y) || (center_x && y < SEEY - 1 && (y + rot / 2) % 4 != 0)
+                    || (center_y && x > SEEX && (east_edge - x + (rot + 1) / 2 % 2) % 4 != 0);
+                m->ter_set(
+                    point_omt_ms(x, y),
+                    outside || inside ? t_sidewalk
+                    : marked          ? t_pavement_y
+                                      : t_pavement);
+            }
+        }
+    } else if (corner) {
         // diagonal roads get drawn differently from all other types
         // draw sidewalks if a S/SW/W neighbor has_sidewalk
         if (sidewalks_neswx[4] || sidewalks_neswx[5] || sidewalks_neswx[6]) {
@@ -605,6 +644,21 @@ void mapgen_road(mapgendata& dat) {
                 for (int x = 0; x < SEEX * 2; x++) {
                     if (x > y - 4 && (x < 4 || y > SEEY * 2 - 5 || y >= x)) {
                         m->ter_set(point_omt_ms(x, y), t_sidewalk);
+                    }
+                }
+                // Match the curb at a seam with a settlement corner without replacing this curve.
+                for (int dir = 0; dir < 2; ++dir) {
+                    if (!square_neighbors[dir]) { continue; }
+                    for (int x = 0; x < SEEX * 2; ++x) {
+                        int edge_x = x;
+                        int edge_y = 0;
+                        coord_rotate_cw(edge_x, edge_y, dir);
+                        const auto p = point_omt_ms(edge_x, edge_y);
+                        if (x < 4 || x >= SEEX * 2 - 4) {
+                            m->ter_set(p, t_sidewalk);
+                        } else if (m->ter(p) != t_pavement_y) {
+                            m->ter_set(p, t_pavement);
+                        }
                     }
                 }
             }
@@ -638,9 +692,8 @@ void mapgen_road(mapgendata& dat) {
         for (int dir = 0; dir < 4; dir++) {
             if (roads_nesw[dir]) {
                 // sidewalk west of north road, etc
-                if (sidewalks_neswx[(dir + 3) % 4] ||     // has_sidewalk west?
-                    sidewalks_neswx[(dir + 3) % 4 + 4] || // has_sidewalk northwest?
-                    sidewalks_neswx[dir]) {               // has_sidewalk north?
+                if (square_neighbors[dir] || sidewalks_neswx[(dir + 3) % 4]
+                    || sidewalks_neswx[(dir + 3) % 4 + 4] || sidewalks_neswx[dir]) {
                     int x1 = 0;
                     int y1 = 0;
                     int x2 = 3;
@@ -650,9 +703,8 @@ void mapgen_road(mapgendata& dat) {
                     square(m, t_sidewalk, point_omt_ms(x1, y1), point_omt_ms(x2, y2));
                 }
                 // sidewalk east of north road, etc
-                if (sidewalks_neswx[(dir + 1) % 4] || // has_sidewalk east?
-                    sidewalks_neswx[dir + 4] ||       // has_sidewalk northeast?
-                    sidewalks_neswx[dir]) {           // has_sidewalk north?
+                if (square_neighbors[dir] || sidewalks_neswx[(dir + 1) % 4]
+                    || sidewalks_neswx[dir + 4] || sidewalks_neswx[dir]) {
                     int x1 = SEEX * 2 - 5;
                     int y1 = 0;
                     int x2 = SEEX * 2 - 1;
@@ -751,13 +803,13 @@ void mapgen_road(mapgendata& dat) {
 
     // spawn some vehicles
     if (plaza_dir != 8) {
-        vspawn_id(neighbor_sidewalks ? "default_city" : "default_country")
+        vspawn_id(neighbor_sidewalks || square_corner ? "default_city" : "default_country")
             .obj()
             .apply(*m,
                    num_dirs == 4   ? "road_four_way"
                    : num_dirs == 3 ? "road_tee"
                    : num_dirs == 1 ? "road_end"
-                   : diag          ? "road_curved"
+                   : corner        ? "road_curved"
                                    : "road_straight");
     }
 

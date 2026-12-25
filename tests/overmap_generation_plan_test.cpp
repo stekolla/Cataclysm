@@ -8,7 +8,12 @@
 #include "json.h"
 #include "map/map.h"
 #include "map/mapbuffer_registry.h"
+#include "map/mapdata.h"
+#include "mapgen/mapgen_constructor.h"
+#include "mapgen/mapgen_functions.h"
+#include "mapgen/mapgendata.h"
 #include "options.h"
+#include "overmap/city_footprint.h"
 #include "overmap/city_layout_observer.h"
 #include "overmap/overmap.h"
 #include "overmap/overmap_connection.h"
@@ -20,6 +25,8 @@
 #include "rng.h"
 #include "start_location.h"
 #include "state_helpers.h"
+#include "trap.h"
+#include "utils/scoped_rng.h"
 #include "world.h"
 #include "world_type.h"
 #include "worldfactory.h"
@@ -748,6 +755,94 @@ TEST_CASE("overmap_generation_skips_bounded_target_buffer", "[integration][overm
     CHECK(buffer.neighborhood_at(location) == nullptr);
     const auto remains_blank = actual.terrain == snapshot(blank, required).terrain;
     CHECK(remains_blank);
+}
+
+// Production road mapgen resolves settlement context through the target world's overmap buffer.
+TEST_CASE("settlement_road_corners_join_adjoining_sidewalks", "[integration][overmap][mapgen]") {
+    const auto rng = scoped_rng(1);
+    const auto dim = dimension_id("test_settlement_corner");
+    const auto cleanup = on_out_of_scope([&] {
+        MAPBUFFER_REGISTRY.unload_dimension(dim);
+        unload_overmapbuffer_dimension(dim);
+    });
+    auto& roads = get_overmapbuffer(dim);
+    auto pocket = pocket_dimension_data();
+    pocket.bounds.boundary_overmap_terrain = oter_str_id("pd_border");
+    pocket.bounds.min_bound = {0, 0, -1};
+    pocket.bounds.max_bound = {2 * OMAPX - 1, 2 * OMAPY - 1, 1};
+    roads.set_pocket_info(pocket);
+    const auto area = point_abs_om{};
+    auto batch = overmap_special_batch(area);
+    roads.create_custom_overmap(area, batch);
+    auto& om = roads.get(area);
+    const auto center = point_om_omt(OMAPX / 2, OMAPY / 2);
+    const auto& town = om.cities.emplace_back(center, 8);
+    const auto footprint = citygen::development_footprint(town, area);
+    const int beyond_square = town.size + town.size / 4 + 1;
+    const auto fringe = [&](auto direction) {
+        return center + om_direction::displace(direction) * beyond_square;
+    };
+    const auto approach = std::ranges::find_if(om_direction::all, [&](auto direction) {
+        return footprint.contains(fringe(direction));
+    });
+    REQUIRE(approach != std::ranges::end(om_direction::all));
+    const auto corner = tripoint_om_omt(fringe(*approach), 0);
+
+    auto scratch = mapgen_constructor(MAPBUFFER_REGISTRY.get(dim));
+    const auto build = [&](const tripoint_om_omt& tile) {
+        const auto pos = project_combine(area, tile);
+        scratch.reset_scratch_omt(pos, ter_id("t_dirt"), f_null, tr_null);
+        auto dat = mapgendata(pos, scratch, 0.0f, calendar::turn, nullptr, roads);
+        mapgen_road(dat);
+    };
+    const auto paved = [](const ter_id& id) { return id == t_pavement || id == t_pavement_y; };
+    constexpr auto extent = point{2 * SEEX, 2 * SEEY};
+    const auto terrain = [&](point p, int rotation) {
+        return scratch.ter(point_omt_ms(p.rotate(rotation, extent)));
+    };
+    const auto check_edge = [&](int rotation, int y) {
+        int road_width = 0;
+        int sidewalks = 0;
+        for (int x = 0; x < extent.x; ++x) {
+            const auto id = terrain({x, y}, rotation);
+            road_width += x >= 4 && x < extent.x - 4 && paved(id);
+            sidewalks += (x < 4 || x >= extent.x - 4) && id == t_sidewalk;
+        }
+        CHECK(road_width == 16);
+        CHECK(sidewalks == 8);
+    };
+    const auto corners =
+        std::array{oter_id("road_ne"), oter_id("road_es"), oter_id("road_sw"), oter_id("road_wn")};
+    const auto straights = std::array{oter_id("road_ns"), oter_id("road_ew")};
+    for (const auto north : om_direction::all) {
+        const auto east = om_direction::turn_right(north);
+        const int rotation = static_cast<int>(north);
+        CAPTURE(rotation);
+        for (const auto dir : om_direction::all) {
+            om.ter_set(corner + om_direction::displace(dir), oter_id("field"));
+        }
+        om.ter_set(corner, corners[rotation]);
+        const auto north_tile = corner + om_direction::displace(north);
+        const auto east_tile = corner + om_direction::displace(east);
+        om.ter_set(north_tile, straights[rotation % 2]);
+        om.ter_set(east_tile, straights[(rotation + 1) % 2]);
+
+        build(corner);
+        check_edge(rotation, 0);
+        check_edge((rotation + 1) % 4, 0);
+        CHECK(terrain({extent.x - 4, 3}, rotation) == t_sidewalk);
+        CHECK(terrain({3, extent.y - 4}, rotation) == t_sidewalk);
+        CHECK(paved(terrain({4, extent.y - 5}, rotation)));
+
+        build(north_tile);
+        check_edge(rotation, extent.y - 1);
+        build(east_tile);
+        check_edge((rotation + 1) % 4, extent.y - 1);
+    }
+    om.cities.clear();
+    om.ter_set(corner, oter_id("road_ne"));
+    build(corner);
+    CHECK_FALSE(paved(terrain({4, extent.y - 5}, 0)));
 }
 
 /// Exercise the same live overmap storage path in the browser.

@@ -14,11 +14,11 @@ To add a catalog building, see [overmap placement](place-a-location-on-the-overm
    and attempts deferred required-site road approaches against the backbone before
    district allocation. It reports a failed approach rather than counting a stub or
    relying on later neighborhood streets to resolve it.
-3. The [ordinary settlement pass](../../src/overmap/overmap.cpp#L4310) assigns provisional
+3. The [ordinary settlement pass](../../src/overmap/overmap.cpp#L4311) assigns provisional
    districts around the existing roads. It adds collectors and locals across each
    settlement as a whole, then seeds sewer access at suitable junctions. Ordinary
    property placement begins after these street layouts are built.
-4. The [property planner](../../src/overmap/city_development.cpp#L677) reconciles the plan
+4. The [property planner](../../src/overmap/city_development.cpp#L821) reconciles the plan
    against actual frontage before placing properties. Water-access island towns
    develop separately. Optional unique sites and other specials follow. The generator
    prunes stale neighborhood and road metadata and reports unresolved road access.
@@ -56,16 +56,28 @@ same as an intentionally disconnected [water-access island town](tune-regional-g
 
 ## Blocks, reserved pads, and frontage
 
-The [shared street planner](../../src/overmap/city_development.cpp#L351) prefers links that
-close blocks, improve trips, or create usable frontage. Links can cross neighborhood boundaries.
-It builds short access stubs last where they add frontage, without extending existing dead ends.
-Each profile's block preferences describe buildable land between roads, not a road count or
-a separate street generator.
+Ordinary settlements share one development footprint across district allocation, local street
+planning, and property placement. Outside small villages, the footprint is a union of two or
+three overlapping rectangles. A seed derived from the saved settlement coordinates varies the
+proportions, orientation, and placement of broad extensions. The core shrinks to account for
+the area added by the extensions. This defines where development is allowed, not where streets
+or neighborhoods must go. Where footprints overlap, the closest eligible town owns the tile,
+with a stable tie-break. Terrain, existing routes, and protected sites still constrain what
+can develop; intercity roads are not clipped to the footprint. Island towns keep their
+separate generation rules.
+
+The [shared street planner](../../src/overmap/city_development.cpp#L431) prefers straight links
+and aligned junctions. It penalizes short legs and offset returns but still allows bent links
+around terrain and protected sites. Links can cross neighborhood boundaries. It builds short
+access stubs last where they add frontage, without extending existing dead ends. Each profile's
+block preferences describe buildable land between roads, not a road count or a separate street
+generator.
 
 Block dimensions and junction spacing serve different purposes. The ordinary block planner
 checks for at least four physical road steps between a newly introduced junction and other
-junctions before committing the road change. That check does not retroactively space backbone
-junctions or govern island layouts and later authored connections.
+junctions before committing the road change. Planned streets reject incidental connections
+to neighboring roads that would add unplanned links. These checks do not govern backbone
+junctions, island layouts, or later authored connections.
 
 A provisional district may protect a road-facing pad if an eligible rotated large-site footprint
 can use it. The pad keeps streets out and gets the first early placement attempt; it does not
@@ -73,6 +85,14 @@ guarantee a site. Infill reconciles provisional districts with real frontage and
 releases unusable claims, and tries eligible properties without rebuilding the street network.
 Island towns and ordinary settlements with no surviving provisional district use a
 frontage-first allocation instead.
+
+## Local road corners
+
+[Road mapgen](../../src/mapgen/mapgen_functions.cpp#L462) uses square corners within settlement
+bounds, using the same footprint as the ordinary street planner. Both exits carry 16 squares of
+pavement and four squares of sidewalk on either side.
+Adjoining roads meet those curbs without flaring into the sidewalk. Rural curves remain diagonal.
+This affects newly generated local maps, not terrain already saved at map-square scale.
 
 ## Saved roads and neighborhood context
 
