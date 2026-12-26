@@ -621,6 +621,25 @@
     },
     "city": {
       "families": {
+        "advanced_manufacturing": { "weight": 0, "urban_weight": 0 },
+        "applied_physics_campuses": { "weight": 0, "urban_weight": 0 },
+        "country_mansions": { "weight": 0, "urban_weight": 0 },
+        "drive_in_theaters": { "weight": 0, "urban_weight": 0 },
+        "golf_courses": { "weight": 0, "urban_weight": 0 },
+        "industrial_complexes": { "weight": 0, "urban_weight": 0 },
+        "light_manufacturing": { "weight": 0, "urban_weight": 0 },
+        "municipal_reactors": { "weight": 0, "urban_weight": 0 },
+        "municipal_water_towers": { "weight": 0, "urban_weight": 0 },
+        "power_plants": { "weight": 0, "urban_weight": 0 },
+        "research_institutes": { "weight": 0, "urban_weight": 0 },
+        "retirement_communities": { "weight": 0, "urban_weight": 0 },
+        "roadside_mansions": { "weight": 0, "urban_weight": 0 },
+        "rv_parks": { "weight": 0, "urban_weight": 0 },
+        "shooting_ranges": { "weight": 0, "urban_weight": 0 },
+        "solar_farms": { "weight": 0, "urban_weight": 0 },
+        "state_police_facilities": { "weight": 0, "urban_weight": 0 },
+        "wastewater_plants": { "weight": 0, "urban_weight": 0 },
+        "water_pump_stations": { "weight": 0, "urban_weight": 0 },
         "abandoned_storefronts": { "weight": 60, "urban_weight": 55 },
         "abandoned_warehouses": { "weight": 85, "urban_weight": 90 },
         "adult_retail": { "weight": 5, "urban_weight": 10 },
@@ -808,6 +827,198 @@
         "zoos": { "weight": 0, "urban_weight": 50 }
       },
       "catalog": {
+        "Movie Theater": {
+          "family": "cinemas",
+          "role": "recreational",
+          "placement": "interior",
+          "preferences": [ "destination_leisure", "urban_entertainment" ]
+        },
+        "Mobile Home Park Mutable": {
+          "family": "manufactured_housing",
+          "role": "residential",
+          "placement": "interior_or_fringe",
+          "form": "compact_housing",
+          "preferences": [ "modest_homes" ]
+        },
+        "retirement_community": { "family": "retirement_communities", "role": "residential", "placement": "fringe", "anchor_only": true },
+        "public pond": {
+          "family": "ponds",
+          "role": "recreational",
+          "placement": "interior_or_fringe",
+          "preferences": [ "local_recreation", "shared_recreation", "landscaped_space" ]
+        },
+        "nature trail": {
+          "family": "wooded_trails",
+          "role": "recreational",
+          "placement": "interior_or_fringe",
+          "preferences": [ "local_recreation", "green_buffers" ]
+        },
+        "cemetery": { "family": "cemetery_grounds", "role": "recreational", "placement": "interior_or_fringe", "independent": "roadside" },
+        "cemetery_religious": {
+          "family": "cemetery_grounds",
+          "role": "recreational",
+          "placement": "interior_or_fringe",
+          "independent": "roadside",
+          "occurrence_from": "cemetery"
+        },
+        "automated_logistics_depot": {
+          "family": "operational_warehouses",
+          "role": "industrial",
+          "placement": "interior_or_fringe",
+          "occurrence_from": "warehouse",
+          "preferences": [ "service_sites" ]
+        },
+        "precision_electronics_plant": { "family": "advanced_manufacturing", "role": "industrial", "placement": "interior_or_fringe", "anchor_only": true },
+        "robotics_manufacturing_plant": {
+          "family": "advanced_manufacturing",
+          "role": "industrial",
+          "placement": "interior_or_fringe",
+          "anchor_only": true,
+          "occurrence_from": "precision_electronics_plant"
+        },
+        "biomedical_research_institute": { "family": "research_institutes", "role": "institutional", "placement": "interior_or_fringe", "anchor_only": true },
+        "advanced_materials_laboratory": {
+          "family": "research_institutes",
+          "role": "institutional",
+          "placement": "interior_or_fringe",
+          "anchor_only": true,
+          "occurrence_from": "biomedical_research_institute"
+        },
+        "applied_physics_research_campus": { "family": "applied_physics_campuses", "role": "institutional", "placement": "fringe", "anchor_only": true },
+        "o_lightindustry": { "family": "light_manufacturing", "role": "industrial", "placement": "interior", "anchor_only": true },
+        "Industrial_Center": { "family": "industrial_complexes", "role": "industrial", "placement": "fringe", "anchor_only": true },
+        "outlet_mall": {
+          "family": "malls",
+          "role": "commercial",
+          "placement": "fringe",
+          "form": "parking_front",
+          "preferences": [ "auto_retail" ]
+        },
+        "Drive-in Theater": { "family": "drive_in_theaters", "role": "commercial", "placement": "fringe", "anchor_only": true },
+        "golf course": { "family": "golf_courses", "role": "recreational", "placement": "fringe", "anchor_only": true },
+        "junkyard": {
+          "family": "scrapyards",
+          "role": "industrial",
+          "placement": "fringe",
+          "independent": "industrial",
+          "preferences": [ "service_sites" ]
+        },
+        "water_tower": { "family": "municipal_water_towers", "role": "institutional", "placement": "interior", "anchor_only": true },
+        "power_station_small": { "family": "electrical_substations", "role": "industrial", "placement": "interior", "anchor_only": true },
+        "Sewage Treatment Plant": { "family": "wastewater_plants", "role": "industrial", "placement": "interior_or_fringe", "anchor_only": true },
+        "pump_station": { "family": "water_pump_stations", "role": "industrial", "placement": "interior_or_fringe", "anchor_only": true },
+        "municipal_reactor": { "family": "municipal_reactors", "role": "industrial", "placement": "fringe", "anchor_only": true },
+        "Power_Plant_Small": { "family": "power_plants", "role": "industrial", "placement": "fringe", "anchor_only": true },
+        "solar_farm": { "family": "solar_farms", "role": "industrial", "placement": "fringe", "anchor_only": true, "independent": "regional" },
+        "power_station_large": {
+          "family": "electrical_substations",
+          "role": "industrial",
+          "placement": "fringe",
+          "anchor_only": true,
+          "independent": "regional"
+        },
+        "state_police": {
+          "family": "state_police_facilities",
+          "role": "institutional",
+          "placement": "fringe",
+          "anchor_only": true,
+          "independent": "roadside"
+        },
+        "Railroad Station": {
+          "family": "railroad_sites",
+          "role": "transportation",
+          "placement": "interior",
+          "anchor_only": true,
+          "independent": "regional"
+        },
+        "Motel": {
+          "family": "motels",
+          "role": "commercial",
+          "placement": "interior",
+          "independent": "roadside",
+          "form": "parking_front",
+          "preferences": [ "roadside_services", "auto_retail" ]
+        },
+        "motel-twd": {
+          "family": "motels",
+          "role": "commercial",
+          "placement": "interior",
+          "independent": "roadside",
+          "occurrence_from": "Motel",
+          "form": "parking_front",
+          "preferences": [ "roadside_services", "auto_retail" ]
+        },
+        "2fMotel": {
+          "family": "motels",
+          "role": "commercial",
+          "placement": "interior",
+          "independent": "roadside",
+          "occurrence_from": "Motel",
+          "form": "parking_front",
+          "preferences": [ "roadside_services", "auto_retail" ]
+        },
+        "Gas Station": {
+          "family": "gas_stations",
+          "role": "commercial",
+          "placement": "interior",
+          "independent": "roadside",
+          "form": "parking_front",
+          "preferences": [ "roadside_services", "auto_retail" ]
+        },
+        "Rural Gas Station": {
+          "family": "gas_stations",
+          "role": "commercial",
+          "placement": "interior",
+          "independent": "roadside",
+          "occurrence_from": "Gas Station",
+          "form": "parking_front",
+          "preferences": [ "roadside_services", "auto_retail" ]
+        },
+        "garage_gas": {
+          "family": "fuel_and_repair",
+          "role": "commercial",
+          "placement": "interior",
+          "independent": "roadside",
+          "preferences": [ "roadside_services" ]
+        },
+        "Mansion_Road": {
+          "family": "roadside_mansions",
+          "role": "residential",
+          "placement": "fringe",
+          "anchor_only": true,
+          "independent": "roadside"
+        },
+        "Mansion_Road_Alt": {
+          "family": "roadside_mansions",
+          "role": "residential",
+          "placement": "fringe",
+          "anchor_only": true,
+          "independent": "roadside",
+          "occurrence_from": "Mansion_Road"
+        },
+        "Mansion_Wild": {
+          "family": "country_mansions",
+          "role": "residential",
+          "placement": "fringe",
+          "anchor_only": true,
+          "independent": "wilderness"
+        },
+        "Mansion_WildAlt": {
+          "family": "country_mansions",
+          "role": "residential",
+          "placement": "fringe",
+          "anchor_only": true,
+          "independent": "wilderness",
+          "occurrence_from": "Mansion_Wild"
+        },
+        "shooting range": {
+          "family": "shooting_ranges",
+          "role": "recreational",
+          "placement": "fringe",
+          "anchor_only": true,
+          "independent": "roadside"
+        },
+        "RV Park": { "family": "rv_parks", "role": "residential", "placement": "fringe", "anchor_only": true, "independent": "roadside" },
         "2Story01": { "family": "spacious_houses", "preferences": [ "upscale_homes" ] },
         "2Story02": { "family": "detached_family_houses", "preferences": [ "detached_homes" ] },
         "2Story03": { "family": "detached_family_houses", "preferences": [ "detached_homes" ] },
@@ -1303,7 +1514,13 @@
         "urban_9_house_garage_loft": { "family": "spacious_houses", "preferences": [ "upscale_homes" ] },
         "vending_park": { "family": "vending_parks", "preferences": [ "local_recreation", "urban_open_space", "green_buffers" ] },
         "veterinarian": { "family": "veterinarians", "preferences": [ "auto_retail" ] },
-        "warehouse": { "family": "operational_warehouses", "preferences": [ "service_sites" ] },
+        "warehouse": {
+          "family": "operational_warehouses",
+          "placement": "interior",
+          "independent": "industrial",
+          "retain_infill": true,
+          "preferences": [ "service_sites" ]
+        },
         "zoo": { "family": "zoos", "preferences": [ "destination_leisure" ] }
       },
       "profiles": [

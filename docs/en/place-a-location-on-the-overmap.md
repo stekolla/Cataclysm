@@ -62,8 +62,8 @@ for the placement definition.
 
 For settlement buildings, add the building or terrain ID with an explicit `family` to `city.catalog` in
 [shared map generation settings](../../data/json/regional_map_settings.json). A `city_building`
-definition alone does not make a building eligible. Catalog eligibility is separate from a
-standalone special's occurrence and distance rules.
+definition alone does not make a building eligible. Established catalog variants use the normal
+weighted pools without occurrence limits.
 
 Reuse an existing family for buildings of comparable function, gameplay utility, and scale.
 Variants share the family's selection weight; adding one does not give the family more weight
@@ -80,6 +80,21 @@ can use these additional fields:
 - `form` describes the development pattern and lets profiles exclude incompatible forms.
 - `preferences` identify verified traits that existing profiles look for. They do not
   override the role, form, or placement checks.
+
+For an existing naturally placed special that should also be eligible in settlements:
+
+- Set `placement` to `interior`, `fringe`, or `interior_or_fringe`. The special's authored
+  `city_sizes` still applies. Its `city_distance` only applies to independent placement.
+- Set `independent` to `regional`, `roadside`, `homestead`, `industrial`, or `wilderness`
+  if the special may still place outside settlements. Omit it for settlement-only specials.
+  Migrated `roadside`, `homestead`, and `industrial` specials require connected rural frontage.
+- Use `occurrence_from` to share an allowance with an interchangeable special in the same
+  family. Point all variants at one existing definition that supplies the occurrence roll.
+  Omit it to use the entry's own definition.
+- Set `anchor_only` for facilities that should compete for reserved parcels using remaining
+  allowances rather than appear in weighted infill. A family used only for these anchors has
+  zero ordinary and urban weights. Use `retain_infill` only to preserve an already-uncapped
+  weighted city variant while migrating its independent placement.
 
 Use a hard form only when the physical development pattern warrants exclusion from other
 neighborhoods:

@@ -15,10 +15,10 @@ To add a catalog building, see [overmap placement](place-a-location-on-the-overm
 2. The [road builder](../../src/overmap/road_network.cpp) routes the primary arterial
    crossings and settlement approaches around reserved footprints, then tries to
    connect surface site approaches to the backbone before allocating districts.
-3. The ordinary settlement pass assigns provisional
-   districts around the existing roads. It adds collectors and locals across each
-   settlement as a whole, then seeds sewer access at suitable junctions. Ordinary
-   property placement begins after these street layouts are built.
+3. The ordinary settlement pass estimates one occurrence allowance per migrated special
+   or interchangeable group, assigns provisional districts around the existing roads,
+   and reserves suitable properties before subdivision. It adds collectors and locals
+   across each settlement as a whole, then seeds sewer access at suitable junctions.
 4. The [property planner](../../src/overmap/city_development.cpp) reconciles the plan
    against actual frontage before placing properties. Water-access island towns
    develop separately. Remaining site connections, including underground access,
@@ -27,6 +27,11 @@ To add a catalog building, see [overmap placement](place-a-location-on-the-overm
    Regional road passes evaluate intersettlement shortcuts, rural access, and other
    connections before ordinary special placement. Reservations protect unique-site
    footprints through terrain cleanup. The generator reports unresolved road access.
+
+Settlement placements spend migrated allowances first. Independently eligible variants share
+what remains; they do not roll another allowance. Independent distance checks use local
+settlements and any neighboring settlements already previewed by world generation. A
+minimum-distance-only constraint does not require a settlement to exist.
 
 All unique sites use the same `settlement_sites` preview stage, which stops before roads
 or city development. The planner uses detached terrain and does not consult loaded
@@ -145,6 +150,14 @@ or neighborhoods must go. Where footprints overlap, the closest eligible town ow
 with a stable tie-break. Terrain, existing routes, and protected sites still constrain what
 can develop; intercity roads are not clipped to the footprint. Island towns keep their
 separate generation rules.
+
+Fringe parcels can extend one property deep from the nominal footprint, never from an
+earlier fringe parcel. Existing connected frontage takes priority. A new access road is
+limited to the district profile's maximum block depth. The parcel and any new road are
+charged to the same district budget: moving part of that budget outside the footprint
+releases the same amount of uncommitted peripheral or rear land inside it. A failed
+reservation releases the land without spending an occurrence. Successful parcels keep
+their settlement ownership and use the same special placement logic as independent sites.
 
 The [shared street planner](../../src/overmap/city_development.cpp#L430) prefers straight links
 and aligned junctions. It penalizes short legs and offset returns but still allows bent links

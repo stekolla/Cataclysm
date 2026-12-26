@@ -530,7 +530,7 @@ private:
         generation_stage stage = generation_stage::complete);
     void place_planned_uniques(
         overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
-        unsigned int dimension_seed);
+        unsigned int dimension_seed, std::vector<city>& neighboring_previews);
     std::unordered_set<tripoint_om_omt> unique_site_tiles;
     struct pending_unique_connection {
         overmap_connection_id connection;
@@ -576,16 +576,38 @@ private:
 
     // City Building
     void select_cities(const overmap_generation::inputs& inputs, unsigned int seed);
-    void place_cities(unsigned int seed);
-    void place_isolated_cities(const overmap_generation::inputs& inputs, unsigned int seed);
+    void place_cities(
+        unsigned int seed, citygen::occurrence_allowances& allowances,
+        const std::unordered_set<tripoint_om_omt>& approaches);
+    void place_isolated_cities(
+        const overmap_generation::inputs& inputs, unsigned int seed,
+        citygen::occurrence_allowances& allowances);
     auto develop_city(
         const city& town, const overmap_connection& road, const std::set<point_om_omt>& streets,
-        unsigned int seed, const citygen::settlement_plan* plan = nullptr)
-        -> std::vector<citygen::neighborhood>;
+        unsigned int seed, citygen::occurrence_allowances& allowances,
+        const citygen::settlement_plan* plan = nullptr,
+        std::vector<citygen::neighborhood> results = {}) -> std::vector<citygen::neighborhood>;
     auto plan_city(const city& town, const std::set<point_om_omt>& streets, unsigned int seed) const
         -> citygen::settlement_plan;
     void build_city_blocks(
         const city& town, const citygen::settlement_plan& plan, std::set<point_om_omt>& streets);
+    void reserve_city_properties(
+        const city& town, citygen::settlement_plan& plan, const std::set<point_om_omt>& roads,
+        const citygen::occurrence_allowances& allowances,
+        std::unordered_set<tripoint_om_omt>& claims, unsigned int seed);
+    auto commit_city_properties(
+        const city& town, citygen::settlement_plan& plan, std::set<point_om_omt>& streets,
+        citygen::occurrence_allowances& allowances, std::unordered_set<tripoint_om_omt>& claims)
+        -> std::vector<citygen::neighborhood>;
+    auto preview_city_property(
+        const overmap_special& special, tripoint_om_omt origin, om_direction::type rotation,
+        unsigned int seed, std::vector<tripoint_om_omt>& tiles,
+        std::vector<tripoint_om_omt>* road_endpoints = nullptr)
+        -> std::shared_ptr<const planned_special_geometry>;
+    auto prepare_city_connections(
+        const overmap_special& special, tripoint_om_omt origin, om_direction::type rotation,
+        const city& town, const planned_special_geometry& geometry,
+        const std::unordered_set<tripoint_om_omt>& reservations) -> bool;
     void prune_neighborhoods();
     auto commit_city_access(const std::function<bool()>& build) -> bool;
 
@@ -637,8 +659,8 @@ public:
     auto place_special(
         const overmap_special& special, const tripoint_om_omt& p, om_direction::type dir,
         const city& cit, bool must_be_unexplored, bool force,
-        const planned_special_geometry* plan = nullptr, bool surface_connections_prepared = false)
-        -> std::vector<tripoint_om_omt>;
+        const planned_special_geometry* plan = nullptr, bool surface_connections_prepared = false,
+        bool all_connections_prepared = false) -> std::vector<tripoint_om_omt>;
     void spawn_ores(const tripoint_abs_omt& p);
 
 private:
@@ -651,7 +673,8 @@ private:
      **/
     void place_specials(
         overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
-        const std::unordered_set<tripoint_om_omt>& approaches, unsigned int seed);
+        const std::unordered_set<tripoint_om_omt>& approaches, unsigned int seed,
+        citygen::occurrence_allowances& allowances, std::span<const city> neighboring_previews);
 
     /**
      * Iterate over given points, placing specials if possible.

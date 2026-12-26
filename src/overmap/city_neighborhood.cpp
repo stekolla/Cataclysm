@@ -21,6 +21,12 @@ constexpr std::array
     forms{"compact_housing", "apartments", "street_front", "parking_front", "transit_mixed"};
 } // namespace
 
+auto building::needs_reservation() const -> bool {
+    return migrated() && !retain_infill
+        && (anchor_only || !interior || surface.size() >= 6
+            || special->get_subtype() == overmap_special_subtype::mutable_);
+}
+
 void building_pool::add(const building& variant, int family_weight) {
     if (family_weight <= 0) { return; }
     const auto [it, inserted] = family_indices.try_emplace(variant.family, families.size());
@@ -104,6 +110,38 @@ void settings::load(const JsonObject& jo) {
         entry.role = details.get_enum_value("role", oter_land_use::none);
         details.read("form", entry.form);
         details.read("preferences", entry.preferences);
+        if (details.has_member("placement")) {
+            const auto placement = details.get_string("placement");
+            entry.interior = placement == "interior" || placement == "interior_or_fringe";
+            entry.fringe = placement == "fringe" || placement == "interior_or_fringe";
+            if (!entry.interior && !entry.fringe) {
+                details.throw_error("Expected interior, fringe or interior_or_fringe", "placement");
+            }
+            entry.occurrence_from = overmap_special_id(
+                details.get_string("occurrence_from", entry.id));
+            entry.anchor_only = details.get_bool("anchor_only", false);
+            entry.retain_infill = details.get_bool("retain_infill", false);
+            const auto independent = details.get_string("independent", "none");
+            if (independent == "regional") {
+                entry.independent = independent_placement::regional;
+            } else if (independent == "roadside") {
+                entry.independent = independent_placement::roadside;
+            } else if (independent == "homestead") {
+                entry.independent = independent_placement::homestead;
+            } else if (independent == "industrial") {
+                entry.independent = independent_placement::industrial;
+            } else if (independent == "wilderness") {
+                entry.independent = independent_placement::wilderness;
+            } else if (independent != "none") {
+                details.throw_error("Unknown independent placement context", "independent");
+            }
+            if (entry.occurrence_from.is_null()) {
+                details.throw_error("Expected an occurrence source special", "occurrence_from");
+            }
+            if (entry.retain_infill && (!entry.interior || entry.fringe || entry.anchor_only)) {
+                details.throw_error("Expected ordinary interior eligibility", "retain_infill");
+            }
+        }
         if (!entry.form.empty() && std::ranges::find(forms, entry.form) == forms.end()) {
             details.throw_error("Unknown neighborhood development form", "form");
         }
@@ -214,25 +252,47 @@ auto settings::weight(const building& variant, int settlement_size) const -> int
     return variant.urban_only ? 0 : family.weight;
 }
 
+auto settings::migration(const overmap_special_id& id) const -> const building* {
+    const auto it = std::ranges::lower_bound(catalog, id.str(), {}, &building::id);
+    return it != catalog.end() && it->id == id.str() && it->migrated() ? &*it : nullptr;
+}
+
 void settings::finalize() {
     for (building& entry : catalog) {
         const auto& family = families[entry.family];
-        if ((entry.urban_only || family.weight == 0) && family.urban_weight == 0) { continue; }
+        if (!entry.migrated() && (entry.urban_only || family.weight == 0)
+            && family.urban_weight == 0) {
+            continue;
+        }
         if (!entry.special.is_valid()) {
             const oter_type_str_id terrain(entry.special.str());
-            if (!terrain.is_valid()) {
+            if (entry.migrated() || !terrain.is_valid()) {
                 debugmsg("Unknown settlement building '%s'", entry.special.c_str());
                 continue;
             }
             entry.special = overmap_specials::create_building_from(terrain);
         }
         const auto& special = *entry.special;
-        if (special.get_subtype() != overmap_special_subtype::fixed || special.has_flag("BLOB")
-            || special.has_flag("SPANS_OVERMAPS") || special.has_flag("GLOBALLY_UNIQUE")
-            || special.has_flag("FLUID_GRID") || !special.get_nested_specials().empty()) {
-            debugmsg("Settlement building '%s' is not safe for repeatable fixed placement",
+        if ((!entry.migrated() && special.get_subtype() != overmap_special_subtype::fixed)
+            || special.has_flag("BLOB") || special.has_flag("SPANS_OVERMAPS")
+            || special.has_flag("GLOBALLY_UNIQUE")
+            || (!entry.migrated() && special.has_flag("FLUID_GRID"))
+            || !special.get_nested_specials().empty()
+            || (entry.migrated() && special.use_absolute_spawn_loc())) {
+            debugmsg("Settlement building '%s' is not supported for settlement placement",
                      entry.special.c_str());
             continue;
+        }
+        if (entry.migrated()) {
+            const auto* source = migration(entry.occurrence_from);
+            if (!source || source->family != entry.family
+                || source->occurrence_from != entry.occurrence_from || !source->special.is_valid()
+                || source->special->get_constraints().occurrences.max <= 0
+                || source->special->has_flag("UNIQUE") != special.has_flag("UNIQUE")) {
+                debugmsg("Settlement building '%s' has incompatible occurrence source '%s'",
+                         entry.special.c_str(), entry.occurrence_from.c_str());
+                continue;
+            }
         }
         std::set<oter_land_use> roles;
         for (const auto& part : special.required_locations()) {
@@ -255,7 +315,8 @@ void settings::finalize() {
     for (const auto& [id, profile] : profiles) {
         const auto has_choice = [&](oter_land_use role, const std::string& preference) {
             return std::ranges::any_of(catalog, [&](const building& building) {
-                return building.role == role && !profile.excluded_forms.contains(building.form)
+                return !building.needs_reservation() && building.role == role
+                    && !profile.excluded_forms.contains(building.form)
                     && (preference.empty() || building.preferences.contains(preference));
             });
         };

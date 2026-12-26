@@ -82,8 +82,18 @@ auto try_property_pose(const citygen::building& entry, const frontage& slot, con
             : *std::ranges::min_element(entry.surface, {}, [](const auto& p) {
                   return std::tuple{p.y(), std::abs(p.x()), p.x()};
               });
-    return accept(property_pose{
-        tripoint_om_omt{slot.land, 0} - om_direction::rotate(frontage_offset, facing), facing});
+    auto rotation = facing;
+    do {
+        if (accept(property_pose{
+                tripoint_om_omt{slot.land, 0} - om_direction::rotate(frontage_offset, rotation),
+                rotation})) {
+            return true;
+        }
+        rotation = om_direction::turn_right(rotation);
+    } while (
+        rotatable && rotation != facing
+        && entry.special->get_subtype() == overmap_special_subtype::mutable_);
+    return false;
 }
 
 template <typename T> void shuffle_slots(std::vector<T>& slots) {
@@ -97,6 +107,12 @@ auto compatible(const citygen::building& building, const citygen::profile& profi
         && std::ranges::any_of(profile.mix, [&](const auto& choice) {
                return choice.role == building.role;
            });
+}
+
+auto remaining_allowance(
+    const citygen::building& entry, const citygen::occurrence_allowances& allowances) -> int {
+    const auto it = allowances.find(entry.occurrence_from);
+    return it == allowances.end() ? 0 : it->second;
 }
 
 auto spans_for(const std::set<std::pair<int, int>>& yx) -> std::vector<citygen::row_span> {
@@ -373,7 +389,7 @@ auto overmap::plan_city(const city& town, const std::set<point_om_omt>& streets,
             for (const auto facing : om_direction::all) {
                 if (!streets.contains(p + om_direction::displace(facing))) { continue; }
                 for (const auto& entry : config.catalog) {
-                    if (entry.surface.size() < 6
+                    if ((entry.migrated() && !entry.retain_infill) || entry.surface.size() < 6
                         || entry.surface.size() > static_cast<size_t>(district.budget)
                         || config.weight(entry, town.size) <= 0
                         || !compatible(entry, *district.kind)
@@ -427,6 +443,263 @@ auto overmap::plan_city(const city& town, const std::set<point_om_omt>& streets,
     return {};
 }
 
+void overmap::reserve_city_properties(
+    const city& town, citygen::settlement_plan& plan, const std::set<point_om_omt>& roads,
+    const citygen::occurrence_allowances& allowances, std::unordered_set<tripoint_om_omt>& claims,
+    unsigned int seed) {
+    const auto& config = get_mapgen_settings().city_spec.neighborhoods;
+    const auto footprint = citygen::development_footprint(town, pos());
+    const auto& road = *overmap_connection_id("local_road");
+    const auto rng = scoped_rng(overmap_generation::mix(seed, 62));
+    const auto road_cache = overmap_connection::scoped_subtype_cache();
+    auto available = allowances;
+    std::vector<citygen::development_footprint> other_footprints;
+    for (const auto& other : cities) {
+        if (other.pos != town.pos) { other_footprints.emplace_back(other, pos()); }
+    }
+    const auto other_town = [&](point_om_omt p) {
+        return std::ranges::any_of(other_footprints, [&](const auto& other) {
+            return other.contains(p);
+        });
+    };
+    const auto free = [&](tripoint_om_omt p) {
+        return inbounds(p, 1) && !claims.contains(p) && !is_unique_site_reserved(p)
+            && !overmap_special_placements.contains(p)
+            && (p.z() != 0
+                || (city_land(ter(p)) && !ter(p)->is_lake() && !ter(p)->is_lake_shore()
+                    && !ter(p)->is_river() && !road_network::is_road(*this, p)));
+    };
+    const auto near_road = [&](point_om_omt p) {
+        return std::ranges::any_of(om_direction::all, [&](const auto dir) {
+            return roads.contains(p + om_direction::displace(dir));
+        });
+    };
+    for (std::size_t i = 0; i < plan.districts.size(); ++i) {
+        const int owner = static_cast<int>(i);
+        auto& district = plan.districts[i];
+        std::set<point_om_omt> allocated;
+        for (const auto& [p, index] : plan.owners) {
+            if (index == owner) { allocated.insert(p); }
+        }
+        if (allocated.empty()) { continue; }
+        const auto can_use = [&](point_om_omt p) {
+            if (plan.protected_surface.contains(p)) { return false; }
+            return footprint.contains(p) ? allocated.contains(p) : !other_town(p);
+        };
+        const auto release =
+            [&](citygen::reserved_property& property, const std::set<point_om_omt>& used,
+                int transferred) {
+                if (transferred == 0) { return true; }
+                if (static_cast<int>(allocated.size()) - transferred
+                    < district.role->minimum_area) {
+                    return false;
+                }
+                auto kept = allocated;
+                std::vector<point_om_omt> candidates;
+                for (const auto p : allocated) {
+                    if (!used.contains(p) && !near_road(p) && !district.pad.contains(p)
+                        && !plan.protected_surface.contains(p)) {
+                        candidates.push_back(p);
+                    }
+                }
+                std::ranges::sort(candidates, {}, [&](auto p) {
+                    return std::tuple{-manhattan_dist(p, town.pos), p};
+                });
+                const auto neighbors = [&](point_om_omt p) {
+                    std::vector<point_om_omt> result;
+                    for (const auto dir : om_direction::all) {
+                        const auto delta = om_direction::displace(dir);
+                        const auto q = p + delta;
+                        const auto next = roads.contains(q) ? q + delta : q;
+                        if (kept.contains(next)) { result.push_back(next); }
+                    }
+                    return result;
+                };
+                for (const auto p : candidates) {
+                    const auto adjacent = neighbors(p);
+                    kept.erase(p);
+                    if (adjacent.size() > 1) {
+                        auto reached = std::set<point_om_omt>{adjacent.front()};
+                        auto queue = std::vector<point_om_omt>{adjacent.front()};
+                        for (std::size_t n = 0; n < queue.size(); ++n) {
+                            for (const auto q : neighbors(queue[n])) {
+                                if (reached.insert(q).second) { queue.push_back(q); }
+                            }
+                        }
+                        if (!std::ranges::all_of(adjacent, [&](auto q) {
+                                return reached.contains(q);
+                            })) {
+                            kept.insert(p);
+                            continue;
+                        }
+                    }
+                    property.released.push_back(p);
+                    if (--transferred == 0) { return true; }
+                }
+                return false;
+            };
+        std::vector<const citygen::building*> eligible;
+        for (const auto& entry : config.catalog) {
+            if (entry.migrated() && (entry.needs_reservation() || entry.fringe)
+                && compatible(entry, *district.kind)
+                && entry.special->get_constraints().city_size.contains(town.size)
+                && remaining_allowance(entry, available) > 0
+                && (entry.anchor_only || config.weight(entry, town.size) > 0)
+                && std::ssize(entry.surface) <= district.budget) {
+                eligible.push_back(&entry);
+            }
+        }
+        if (eligible.empty()) { continue; }
+        const auto [lower, upper] = footprint.bounds();
+        const auto road_rank = [&](point_om_omt p) {
+            int rank = 0;
+            for (const auto dir : om_direction::all) {
+                const auto kind = road_class_at({p, 0}, {p + om_direction::displace(dir), 0});
+                if (kind) { rank = std::max(rank, static_cast<int>(*kind)); }
+            }
+            return rank;
+        };
+        std::vector<point_om_omt> frontage_roads;
+        for (const auto p : roads) {
+            constexpr int verge = 3;
+            if (p.x() >= lower.x() - verge && p.x() < upper.x() + verge
+                && p.y() >= lower.y() - verge && p.y() < upper.y() + verge) {
+                frontage_roads.push_back(p);
+            }
+        }
+        std::ranges::sort(frontage_roads, {}, [&](auto p) {
+            const auto distance = manhattan_dist(town.pos, p);
+            return std::tuple{-road_rank(p), district.role->edge ? -distance : distance, p};
+        });
+        const auto try_slot = [&](const frontage& slot, const std::vector<point_om_omt>& access)
+            -> std::optional<citygen::reserved_property> {
+            std::vector<citygen::reserved_property> fits;
+            citygen::building_pool anchors;
+            citygen::building_pool regular;
+            for (const auto* entry : eligible) {
+                try_property_pose(*entry, slot, [&](const property_pose& pose) {
+                    citygen::reserved_property
+                        property{entry, owner, pose.origin, pose.rotation, {}, {}, access, {}};
+                    if (!std::ranges::all_of(entry->footprint, [&](const auto offset) {
+                            const auto p =
+                                pose.origin + om_direction::rotate(offset, pose.rotation);
+                            return free(p) && (p.z() != 0 || can_use(p.xy()));
+                        })) {
+                        return false;
+                    }
+                    std::vector<tripoint_om_omt> road_ends;
+                    property.geometry = preview_city_property(
+                        *entry->special, pose.origin, pose.rotation,
+                        overmap_generation::sample(seed, {pose.origin.x(), pose.origin.y()}),
+                        property.tiles, &road_ends);
+                    if (!property.geometry || !std::ranges::all_of(road_ends, [&](auto p) {
+                            return roads.contains(p.xy()) || p.xy() == slot.road;
+                        })) {
+                        return false;
+                    }
+                    std::set<point_om_omt> used;
+                    for (const auto tile : property.tiles) {
+                        if (!free(tile)) { return false; }
+                        if (tile.z() != 0) { continue; }
+                        if (!can_use(tile.xy())) { return false; }
+                        used.insert(tile.xy());
+                    }
+                    const bool outside = std::ranges::any_of(used, [&](auto p) {
+                        return !footprint.contains(p);
+                    });
+                    const bool peripheral = std::ranges::any_of(used, [&](auto p) {
+                        return std::ranges::any_of(om_direction::all, [&](auto dir) {
+                            return !footprint.contains(p + om_direction::displace(dir));
+                        });
+                    });
+                    const bool fringe = outside || !entry->interior;
+                    if (fringe && (!entry->fringe || !peripheral)) { return false; }
+                    const bool belongs = std::ranges::any_of(used, [&](auto p) {
+                        return allocated.contains(p)
+                            || std::ranges::any_of(om_direction::all, [&](auto dir) {
+                                   return allocated.contains(p + om_direction::displace(dir));
+                               });
+                    });
+                    if (!belongs) { return false; }
+                    for (const auto p : access | std::views::drop(1)) {
+                        if (!used.insert(p).second) { return false; }
+                    }
+                    const int transferred = std::ranges::count_if(used, [&](auto p) {
+                        return !allocated.contains(p);
+                    });
+                    if (std::ssize(used) > district.budget
+                        || !release(property, used, transferred)) {
+                        return false;
+                    }
+                    if (entry->anchor_only) {
+                        anchors.add(*entry, remaining_allowance(*entry, available));
+                    } else {
+                        regular.add(*entry, config.weight(*entry, town.size));
+                    }
+                    fits.push_back(std::move(property));
+                    return true;
+                });
+            }
+            const auto* winner = anchors.pick();
+            if (!winner) { winner = regular.pick(); }
+            if (!winner) { return std::nullopt; }
+            return std::move(*std::ranges::find(fits, winner, &citygen::reserved_property::entry));
+        };
+        std::optional<citygen::reserved_property> chosen;
+        const auto search = [&](bool extend) {
+            constexpr int max_frontage_trials = 160;
+            int trials = 0;
+            for (const auto p : frontage_roads) {
+                for (const auto dir : om_direction::all) {
+                    auto access = std::vector<point_om_omt>{p};
+                    const auto delta = om_direction::displace(dir);
+                    const int reach = extend ? district.kind->block_depth.back() : 1;
+                    for (int step = 1; step <= reach; ++step) {
+                        const auto end = p + delta * step;
+                        if (extend) {
+                            if (!free({end, 0}) || !can_use(end)
+                                || !road.can_start_at(ter({end, 0}))) {
+                                break;
+                            }
+                            access.push_back(end);
+                        }
+                        for (const auto face : om_direction::all) {
+                            if ((!extend && face != dir)
+                                || (extend && face == om_direction::opposite(dir))) {
+                                continue;
+                            }
+                            const auto land = access.back() + om_direction::displace(face);
+                            if (!free({land, 0}) || !can_use(land)) { continue; }
+                            if (++trials > max_frontage_trials) { return false; }
+                            chosen = try_slot(
+                                {land, access.back(), om_direction::opposite(face),
+                                 road_network::road_class::local},
+                                access);
+                            if (chosen) { return true; }
+                        }
+                    }
+                }
+            }
+            return false;
+        };
+        if (!search(false) && !search(true)) { continue; }
+        for (const auto tile : chosen->tiles) {
+            claims.insert(tile);
+            if (tile.z() == 0) { plan.protected_surface.insert(tile.xy()); }
+        }
+        for (const auto p : chosen->access | std::views::drop(1)) {
+            claims.insert({p, 0});
+            plan.protected_surface.insert(p);
+        }
+        for (const auto p : chosen->released) {
+            plan.owners.erase(p);
+            plan.protected_surface.insert(p);
+        }
+        --available.at(chosen->entry->occurrence_from);
+        plan.properties.push_back(std::move(*chosen));
+    }
+}
+
 void overmap::build_city_blocks(
     const city& town, const citygen::settlement_plan& plan, std::set<point_om_omt>& streets) {
     if (plan.owners.empty()) { return; }
@@ -440,8 +713,9 @@ void overmap::build_city_blocks(
     const auto roadable = [&](point_om_omt p) {
         const tripoint_om_omt at{p, 0};
         if (!inbounds(at, 1) || !footprint.owns(cities, p) || unique_site_tiles.contains(at)
-            || overmap_special_placements.contains(at) || !city_land(ter(at)) || ter(at)->is_lake()
-            || ter(at)->is_lake_shore() || !road.can_start_at(ter(at))) {
+            || plan.protected_surface.contains(p) || overmap_special_placements.contains(at)
+            || !city_land(ter(at)) || ter(at)->is_lake() || ter(at)->is_lake_shore()
+            || !road.can_start_at(ter(at))) {
             return false;
         }
         const int owner = owner_at(p);
@@ -857,11 +1131,122 @@ void overmap::build_city_blocks(
     }
 }
 
+auto overmap::commit_city_properties(
+    const city& town, citygen::settlement_plan& plan, std::set<point_om_omt>& streets,
+    citygen::occurrence_allowances& allowances, std::unordered_set<tripoint_om_omt>& claims)
+    -> std::vector<citygen::neighborhood> {
+    const auto& road = *overmap_connection_id("local_road");
+    std::vector<citygen::neighborhood> results;
+    for (const auto& property : plan.properties) {
+        const auto& entry = *property.entry;
+        const auto& district = plan.districts[property.owner];
+        const bool has_access = property.access.size() > 1;
+        for (const auto& tile : property.tiles) { claims.erase(tile); }
+        for (const auto p : property.access | std::views::drop(1)) { claims.erase({p, 0}); }
+        pf::directed_path<point_om_omt> access;
+        if (has_access) {
+            for (std::size_t i = 0; i < property.access.size(); ++i) {
+                auto dir = om_direction::type::invalid;
+                if (i + 1 < property.access.size()) {
+                    const auto delta = property.access[i + 1] - property.access[i];
+                    const auto match = std::ranges::find_if(om_direction::all, [&](auto direction) {
+                        return om_direction::displace(direction) == delta.raw();
+                    });
+                    if (match != om_direction::all.end()) { dir = *match; }
+                }
+                access.nodes.emplace_back(property.access[i], dir);
+            }
+        }
+        const bool ready =
+            remaining_allowance(entry, allowances) > 0
+            && std::ranges::none_of(
+                property.tiles,
+                [&](auto p) {
+                    return claims.contains(p) || is_unique_site_reserved(p)
+                        || overmap_special_placements.contains(p)
+                        || (p.z() == 0 && (!city_land(ter(p)) || road_network::is_road(*this, p)));
+                })
+            && can_place_special(*entry.special, property.origin, property.rotation, false)
+            && commit_city_access([&] {
+                   return (!has_access
+                           || (build_connection(road, access, 0)
+                               && std::ranges::adjacent_find(
+                                      access.nodes,
+                                      [&](auto& a, auto& b) {
+                                          return !road_network::
+                                              linked(*this, {a.pos, 0}, {b.pos, 0});
+                                      })
+                                      == access.nodes.end()))
+                       && prepare_city_connections(
+                              *entry.special, property.origin, property.rotation, town,
+                              *property.geometry, claims);
+               });
+        if (!ready) {
+            for (const auto& tile : property.tiles) {
+                if (tile.z() == 0) { plan.protected_surface.erase(tile.xy()); }
+            }
+            for (const auto p : property.access | std::views::drop(1)) {
+                plan.protected_surface.erase(p);
+            }
+            for (const auto p : property.released) {
+                plan.owners.emplace(p, property.owner);
+                plan.protected_surface.erase(p);
+            }
+            continue;
+        }
+        const auto written = place_special(
+            *entry.special, property.origin, property.rotation, town, false, false,
+            property.geometry.get(), true, true);
+        if (written.empty()) {
+            debugmsg("Prepared settlement property '%s' wrote no tiles", entry.id);
+            continue;
+        }
+        --allowances.at(entry.occurrence_from);
+        if (has_access) {
+            classify_road_path(access, road_network::road_class::local);
+            streets.insert(property.access.begin(), property.access.end());
+        }
+        auto& result = results.emplace_back();
+        result.profile = district.kind->id;
+        result.center = town.pos;
+        result.target_area = district.budget;
+        const auto role = io::enum_to_string(entry.role);
+        ++result.attempts[role];
+        ++result.placements[role];
+        std::set<std::pair<int, int>> assigned;
+        for (const auto& tile : written) {
+            if (tile.z() != 0) { continue; }
+            assigned.emplace(tile.y(), tile.x());
+            generated_neighborhood_tiles_.emplace(tile.xy(), ter(tile));
+        }
+        for (const auto p : property.access | std::views::drop(1)) {
+            assigned.emplace(p.y(), p.x());
+            generated_neighborhood_tiles_.emplace(p, ter({p, 0}));
+        }
+        result.spans = spans_for(assigned);
+        if (citygen::observe_placement) {
+            citygen::observe_placement(
+                *this, town,
+                {entry.id, entry.role, district.kind->id, property.origin,
+                 om_direction::get_num_cw_rotations(property.rotation) * 90});
+        }
+    }
+    return results;
+}
+
 auto overmap::develop_city(
     const city& town, const overmap_connection& road, const std::set<point_om_omt>& streets,
-    unsigned int seed, const citygen::settlement_plan* plan) -> std::vector<citygen::neighborhood> {
+    unsigned int seed, citygen::occurrence_allowances& allowances,
+    const citygen::settlement_plan* plan, std::vector<citygen::neighborhood> results)
+    -> std::vector<citygen::neighborhood> {
     const auto& config = get_mapgen_settings().city_spec.neighborhoods;
     const auto weight = [&](const citygen::building& entry) {
+        if (entry.migrated() && !entry.retain_infill
+            && (!plan || entry.needs_reservation() || !entry.interior
+                || !entry.special->get_constraints().city_size.contains(town.size)
+                || remaining_allowance(entry, allowances) <= 0)) {
+            return 0;
+        }
         return config.weight(entry, town.size);
     };
     const auto allocation_rng = scoped_rng(overmap_generation::mix(seed, 2));
@@ -872,7 +1257,7 @@ auto overmap::develop_city(
         return inbounds(p, 1) && city_land(ter(tile)) && !streets.contains(p)
             && (!plan
                 || (footprint.owns(cities, p) && !ter(tile)->is_lake()
-                    && !ter(tile)->is_lake_shore()))
+                    && !ter(tile)->is_lake_shore() && !plan->protected_surface.contains(p)))
             && !overmap_special_placements.contains(tile) && !unique_site_tiles.contains(tile)
             && !generated_neighborhood_tiles_.contains(p);
     };
@@ -949,7 +1334,7 @@ auto overmap::develop_city(
             units.push_back(std::move(next));
         }
     }
-    if (units.empty()) { return {}; }
+    if (units.empty()) { return results; }
 
     // All frontage has priority over rear tiles. Grow two more layers into buildable terrain.
     std::vector<point_om_omt> frontier;
@@ -1176,7 +1561,7 @@ auto overmap::develop_city(
             districts.clear();
         }
     }
-    if (districts.empty()) { return {}; }
+    if (districts.empty()) { return results; }
     if (plan) {
         std::vector<int> frontier;
         for (size_t i = 0; i < owners.size(); ++i) {
@@ -1216,7 +1601,6 @@ auto overmap::develop_city(
         }
     }
 
-    std::vector<citygen::neighborhood> results;
     for (size_t district_index = 0; district_index < districts.size(); ++district_index) {
         auto& district = districts[district_index];
         const auto owner = static_cast<int>(district_index);
@@ -1242,7 +1626,22 @@ auto overmap::develop_city(
             const auto planning_cache = overmap_connection::scoped_subtype_cache();
             const auto planning_rng = scoped_rng(
                 overmap_generation::sample(district_seed, {slot.land.x(), slot.land.y()}));
+            std::shared_ptr<const planned_special_geometry> geometry;
+            if (entry.migrated() && !entry.retain_infill) {
+                if (remaining_allowance(entry, allowances) <= 0) { return false; }
+                std::vector<tripoint_om_omt> tiles;
+                geometry = preview_city_property(
+                    *entry.special, origin, rotation,
+                    overmap_generation::sample(district_seed, {origin.x(), origin.y()}), tiles);
+                if (!geometry || !commit_city_access([&] {
+                        return prepare_city_connections(
+                            *entry.special, origin, rotation, town, *geometry, {});
+                    })) {
+                    return false;
+                }
+            }
             for (const auto& con : entry.special->connections) {
+                if (geometry) { break; }
                 if (!is_surface_road_access(con)) { continue; }
                 const auto p = origin + om_direction::rotate(con.p, rotation);
                 if (belongs_to_connection(con.connection, ter(p))) { continue; }
@@ -1288,9 +1687,13 @@ auto overmap::develop_city(
             }
             // Only the winning fit writes terrain. Reuse the special's underground and grid
             // logic.
-            const auto written =
-                place_special(*entry.special, origin, rotation, town, false, false, nullptr, true);
+            const auto written = place_special(
+                *entry.special, origin, rotation, town, false, false, geometry.get(), true,
+                static_cast<bool>(geometry));
             if (written.empty()) { return false; }
+            if (entry.migrated() && remaining_allowance(entry, allowances) > 0) {
+                --allowances.at(entry.occurrence_from);
+            }
             for (const auto& p : written) {
                 if (p.z() != 0) { continue; }
                 assigned.emplace(p.y(), p.x());
@@ -1333,6 +1736,14 @@ auto overmap::develop_city(
             size_t i = 0;
             while (opportunities.size() < slots.size()) {
                 opportunities.push_back(sorted_mix[i++]);
+            }
+            const auto reserved =
+                std::ranges::find(results, district.profile->id, &citygen::neighborhood::profile);
+            if (reserved != results.end()) {
+                const auto spent = std::ranges::find_if(opportunities, [&](const auto* choice) {
+                    return reserved->placements.contains(io::enum_to_string(choice->role));
+                });
+                if (spent != opportunities.end()) { opportunities.erase(spent); }
             }
             shuffle_slots(opportunities);
 
@@ -1473,8 +1884,23 @@ auto overmap::develop_city(
                 generated_neighborhood_tiles_.emplace(slot.land, ter({slot.land, 0}));
             }
         }
-        district.result.spans = spans_for(assigned);
-        results.push_back(std::move(district.result));
+        const auto earlier =
+            std::ranges::find(results, district.result.profile, &citygen::neighborhood::profile);
+        if (earlier == results.end()) {
+            district.result.spans = spans_for(assigned);
+            results.push_back(std::move(district.result));
+        } else {
+            for (const auto& span : earlier->spans) {
+                for (int x = span.first_x; x <= span.last_x; ++x) { assigned.emplace(span.y, x); }
+            }
+            earlier->spans = spans_for(assigned);
+            for (const auto& [role, count] : district.result.attempts) {
+                earlier->attempts[role] += count;
+            }
+            for (const auto& [role, count] : district.result.placements) {
+                earlier->placements[role] += count;
+            }
+        }
     }
     return results;
 }
