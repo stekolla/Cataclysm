@@ -22,6 +22,7 @@
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
 #include "overmap/road_network.h"
+#include "overmap/rural_road_routes.h"
 #include "path_info.h"
 #include "rng.h"
 #include "scenario.h"
@@ -178,14 +179,23 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
     struct region_reports {
         std::map<point_abs_om, std::vector<layout_snapshot>> layouts;
         std::map<point_abs_om, std::vector<settlement_placement>> placements;
+        std::map<point_abs_om, std::map<std::string, road_network::regional_road_metrics>> roads;
         std::mutex mutex;
     };
-    const auto reports =
-        req.street_layout || req.placements ? std::make_shared<region_reports>() : nullptr;
+    const auto reports = req.mode == "region" ? std::make_shared<region_reports>() : nullptr;
     const auto generation_start = std::chrono::steady_clock::now();
     {
         const auto restore = restore_on_out_of_scope(citygen::observe_layout);
         const auto restore_placement = restore_on_out_of_scope(citygen::observe_placement);
+        const auto restore_roads = restore_on_out_of_scope(road_network::observe_regional_roads);
+        if (reports) {
+            road_network::observe_regional_roads =
+                [reports](const overmap& om, std::string_view stage,
+                          road_network::regional_road_metrics metrics) {
+                    const std::scoped_lock lock(reports->mutex);
+                    reports->roads[om.pos()].emplace(stage, metrics);
+                };
+        }
         if (req.street_layout) {
             citygen::observe_layout =
                 [areas,
@@ -320,6 +330,24 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
             out.member("position", std::array{area.x(), area.y()});
             out.member("city_count", om.cities.size());
             if (req.mode == "region") {
+                out.member("road_generation");
+                out.start_object();
+                if (const auto it = reports->roads.find(area); it != reports->roads.end()) {
+                    for (const auto& [stage, metrics] : it->second) {
+                        out.member(stage);
+                        out.start_object();
+                        out.member("candidates", metrics.candidates);
+                        out.member("routing_attempts", metrics.routing_attempts);
+                        out.member("search_expansions", metrics.expansions);
+                        out.member("routes_built", metrics.routes_built);
+                        out.member("tiles_built", metrics.tiles_built);
+                        out.member("lots_served", metrics.lots_served);
+                        out.member("travel_saved", metrics.travel_saved);
+                        out.member("milliseconds", metrics.milliseconds);
+                        out.end_object();
+                    }
+                }
+                out.end_object();
                 if (req.street_layout) {
                     write_array(out, "street_layout", [&] {
                         for (const auto& snapshot : reports->layouts.at(area)) {
@@ -360,7 +388,7 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                     const auto it = components.find(p);
                     return it == components.end() ? 0 : it->second;
                 };
-                if (reports) {
+                if (req.street_layout || req.placements) {
                     write_array(out, "global_unique_surface", [&] {
                         for (const auto& [x, y, id] : unique_tiles) {
                             out.start_array();

@@ -42,6 +42,7 @@
 #include "profile.h"
 #include "requirements.h"
 #include "rng.h"
+#include "rural_road_routes.h"
 #include "simple_pathfinding.h"
 #include "string_formatter.h"
 #include "string_id.h"
@@ -166,12 +167,16 @@ void overmapbuffer::generate(const std::vector<point_abs_om>& locs) {
             {loc,
              get_thread_pool().submit_returning(
                  [loc, dim_id, inputs, layout = citygen::observe_layout,
-                  placement = citygen::observe_placement] {
+                  placement = citygen::observe_placement,
+                  roads = road_network::observe_regional_roads] {
                      const auto restore = restore_on_out_of_scope(citygen::observe_layout);
                      const auto restore_placement = restore_on_out_of_scope(
                          citygen::observe_placement);
+                     const auto restore_roads = restore_on_out_of_scope(
+                         road_network::observe_regional_roads);
                      citygen::observe_layout = layout;
                      citygen::observe_placement = placement;
+                     road_network::observe_regional_roads = roads;
                      auto om = std::make_unique<overmap>(loc, dim_id);
                      om->populate(dim_id, inputs);
                      return om;

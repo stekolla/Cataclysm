@@ -21,6 +21,7 @@
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
 #include "overmap/overmapbuffer_registry.h"
+#include "overmap/rural_road_routes.h"
 #include "overmap/unique_site_batch.h"
 #include "rng.h"
 #include "start_location.h"
@@ -140,6 +141,38 @@ TEST_CASE("seeded_overmap_crossing_offsets", "[unit]") {
     check(world_seed, {0, -1}, {0, 0}, std::nullopt, 55, 2.0, dry);
     check(0, {-4, -4}, {-4, -3}, 41, 20, 2.0, [](int offset) { return offset >= 134; });
     check(1, {5, -7}, {6, -7}, 122, std::nullopt, 2.0, [](int) { return true; });
+}
+
+TEST_CASE("shared_road_crossings_use_developable_land_on_both_sides", "[unit]") {
+    using overmap_generation::road_approach;
+    std::array<road_approach, OMAPX> open;
+    open.fill({true, true, 1.0});
+    auto forested = open;
+    forested.fill({true, true, 0.0});
+    const auto plan = overmap_generation::plan_border(world_seed, {-1, 0}, {0, 0}, OMAPX);
+    const auto reversed = overmap_generation::plan_border(world_seed, {0, 0}, {-1, 0}, OMAPX);
+    const auto primary = overmap_generation::road_exit_offset(plan, OMAPX, 2.0, [](int) {
+        return false;
+    });
+    REQUIRE(primary);
+    const auto developed = overmap_generation::road_exit_offsets(plan, 2.0, open, open);
+    REQUIRE(developed.size() > 1);
+    CHECK(developed.front() == *primary);
+    CHECK(developed == overmap_generation::road_exit_offsets(reversed, 2.0, open, open));
+    for (std::size_t i = 0; i < developed.size(); ++i) {
+        for (std::size_t j = i + 1; j < developed.size(); ++j) {
+            CHECK(std::abs(developed[i] - developed[j]) >= 25);
+        }
+    }
+    CHECK(overmap_generation::road_exit_offsets(plan, 2.0, open, forested)
+          == std::vector<int>{*primary});
+    CHECK(overmap_generation::road_exit_offsets(reversed, 2.0, forested, open)
+          == std::vector<int>{*primary});
+    std::array<road_approach, OMAPX> shore{};
+    CHECK(overmap_generation::road_exit_offsets(plan, 2.0, open, shore).empty());
+    shore[*primary] = {false, true, 0.5};
+    CHECK(overmap_generation::road_exit_offsets(plan, 2.0, open, shore)
+          == std::vector<int>{*primary});
 }
 
 namespace {
@@ -328,11 +361,15 @@ auto generate_live_overmaps(std::array<int, 2> order, bool reload, bool share_un
     CHECK(downstream_exits == upstream_exits);
     REQUIRE_FALSE(downstream_exits.empty());
     auto& buffer = get_overmapbuffer(dim);
-    for (const auto offset : downstream_exits) {
+    for (std::size_t i = 0; i < downstream_exits.size(); ++i) {
+        const auto offset = downstream_exits[i];
         const auto tiles = edge_pair(offset);
-        CHECK(buffer.road_class_at(
-                  project_combine(positions[0], tiles[0]), project_combine(positions[1], tiles[1]))
-              == road_network::road_class::arterial);
+        CHECK(
+            buffer.road_class_at(
+                project_combine(positions[0], tiles[0]), project_combine(positions[1], tiles[1]))
+            == (i == 0 ? road_network::road_class::arterial : road_network::road_class::collector));
+        CHECK(road_network::reachable(downstream, tiles[0]).size() > 2);
+        CHECK(road_network::reachable(upstream_om, tiles[1]).size() > 2);
     }
     const auto missing = point_abs_om{10, 10};
     const auto unknown = project_combine(missing, tripoint_om_omt{25, 25, 0});
@@ -636,8 +673,18 @@ TEST_CASE("overmap_generation_uses_explicit_world_inputs", "[integration][overma
             info.WORLD_OPTIONS.at("CITY_SPACING").setValue(city_spacing);
             return generate_at(requested, dim, pos, cache.get());
         };
-    const auto baseline = snapshot(
-        *generate(inputs, inputs.world_seed, inputs.city_size, inputs.city_spacing), required);
+    const auto baseline = [&] {
+        const auto restore_observer = restore_on_out_of_scope(road_network::observe_regional_roads);
+        std::vector<point_abs_om> backbone_passes;
+        road_network::observe_regional_roads =
+            [&](const overmap& om, std::string_view stage, auto) {
+                if (stage == "backbone") { backbone_passes.push_back(om.pos()); }
+            };
+        auto result = snapshot(
+            *generate(inputs, inputs.world_seed, inputs.city_size, inputs.city_spacing), required);
+        CHECK(backbone_passes == std::vector{pos});
+        return result;
+    }();
     const auto actual = snapshot(*generate(inputs, 71432, 12, 5), required);
     unload_overmapbuffer_dimension(dim);
     const auto uncached = snapshot(*generate_at(inputs, dim, pos, nullptr), required);

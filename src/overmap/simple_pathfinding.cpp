@@ -41,8 +41,9 @@ struct point_node {
 
 } // namespace
 
-auto greedy_path(point source, point dest, point max, const two_node_scoring_fn<point>& scorer)
-    -> directed_path<point> {
+auto greedy_path(
+    point source, point dest, point max, const two_node_scoring_fn<point>& scorer,
+    search_work* work) -> directed_path<point> {
     using Node = point_node;
     const auto inbounds = [max](point p) {
         return p.x >= 0 && p.x < max.x && p.y >= 0 && p.y < max.y;
@@ -69,6 +70,10 @@ auto greedy_path(point source, point dest, point max, const two_node_scoring_fn<
         nodes.pop();
         const auto index = map_index(mn.pos);
         if (closed[index] || open[index] != mn.priority) { continue; }
+        if (work && work->expanded++ == work->limit) {
+            --work->expanded;
+            break;
+        }
         // mark it visited
         closed[index] = true;
         // if we've reached the end, draw the path and return

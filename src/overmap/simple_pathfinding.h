@@ -61,9 +61,15 @@ template <typename Point>
 using two_node_scoring_fn =
     std::function<node_score(directed_node<Point>, std::optional<directed_node<Point>>)>;
 
+struct search_work {
+    int limit;
+    int expanded = 0;
+};
+
 // non-templated implementation
-auto greedy_path(point source, point dest, point max, const two_node_scoring_fn<point>& scorer)
-    -> directed_path<point>;
+auto greedy_path(
+    point source, point dest, point max, const two_node_scoring_fn<point>& scorer,
+    search_work* work = nullptr) -> directed_path<point>;
 
 /**
  * Uses Greedy Best-First-Search to find a short path from source to destination [2D only].
@@ -76,8 +82,8 @@ auto greedy_path(point source, point dest, point max, const two_node_scoring_fn<
  */
 template <typename Point>
 auto greedy_path(
-    const Point& source, const Point& dest, const Point& max, two_node_scoring_fn<Point> scorer)
-    -> directed_path<Point>
+    const Point& source, const Point& dest, const Point& max, two_node_scoring_fn<Point> scorer,
+    search_work* work = nullptr) -> directed_path<Point>
     requires(Point::dimension == 2)
 {
     directed_path<Point> res;
@@ -87,7 +93,8 @@ auto greedy_path(
             if (prev) { prev_node = directed_node<Point>(Point(prev->pos), prev->dir); }
             return scorer(directed_node<Point>(Point(current.pos), current.dir), prev_node);
         };
-    directed_path<point> path = greedy_path(source.raw(), dest.raw(), max.raw(), point_scorer);
+    directed_path<point> path =
+        greedy_path(source.raw(), dest.raw(), max.raw(), point_scorer, work);
     res.nodes.reserve(path.nodes.size());
     for (const auto& node : path.nodes) { res.nodes.emplace_back(Point(node.pos), node.dir); }
     return res;

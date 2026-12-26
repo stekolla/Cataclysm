@@ -12,9 +12,9 @@ To add a catalog building, see [overmap placement](place-a-location-on-the-overm
    sizes. It resolves and reserves globally unique sites before development. Required
    sites have priority and can retry using their fallback terrain; optional sites keep
    their authored occurrence rolls. City constraints use the selected settlement centers.
-2. The [road builder](../../src/overmap/road_network.cpp) routes arterials around the
-   reserved footprints and tries to connect surface site approaches to the backbone
-   before allocating districts.
+2. The [road builder](../../src/overmap/road_network.cpp) routes the primary arterial
+   crossings and settlement approaches around reserved footprints, then tries to
+   connect surface site approaches to the backbone before allocating districts.
 3. The ordinary settlement pass assigns provisional
    districts around the existing roads. It adds collectors and locals across each
    settlement as a whole, then seeds sewer access at suitable junctions. Ordinary
@@ -22,9 +22,11 @@ To add a catalog building, see [overmap placement](place-a-location-on-the-overm
 4. The [property planner](../../src/overmap/city_development.cpp) reconciles the plan
    against actual frontage before placing properties. Water-access island towns
    develop separately. Remaining site connections, including underground access,
-   can use the infrastructure built by these passes. The rural pass then adds local
-   frontage and places ordinary specials. Reservations protect every footprint level
-   through terrain cleanup. The generator reports unresolved road access.
+   can use the infrastructure built by these passes. The generator then connects
+   secondary crossings as collectors without changing trunk or settlement selection.
+   Regional road passes evaluate intersettlement shortcuts, rural access, and other
+   connections before ordinary special placement. Reservations protect unique-site
+   footprints through terrain cleanup. The generator reports unresolved road access.
 
 All unique sites use the same `settlement_sites` preview stage, which stops before roads
 or city development. The planner uses detached terrain and does not consult loaded
@@ -48,6 +50,15 @@ Road terrain is authoritative. Follow [physical links](../../src/overmap/road_ne
 including real bridge ramp and deck transitions, not adjacent road glyphs. An outward road
 segment proves access to the edge of one overmap; a crossing is only verified when the
 neighboring overmap links back. A planned crossing is not a built crossing.
+
+Both sides independently preserve the same primary crossing. Additional crossings
+depend on how much settlement-suitable land is accessible on **both** sides, not just
+whether there is a dry tile at the boundary. The planner uses deterministic terrain
+samples and 24-OMT inland approaches. Crossings are at least 25 OMTs apart, and a
+boundary without a viable approach has no crossing. Unique-site previews reserve the
+approaches without constructing roads. The generator doesn't generate or edit a
+neighbor to match a crossing. Use new worlds to evaluate this planner; it doesn't
+retrofit boundaries of saved overmaps.
 
 An ordinary settlement without exterior access is a generation defect. The generator may retain
 it and report the failure rather than relocate it or overwrite protected land. This is not the
@@ -78,15 +89,23 @@ Mapgen reads only overmap data and does not need to generate adjoining local map
 
 ## Rural roads and properties
 
-After settlement development and unique-site connections, an overmap may add one dry
-[rural collector corridor](../../src/overmap/road_network.cpp#L164). The seed varies which
-form is tried first: a cross-country link between arterial stretches, a farm lane into open
-fields, a crossroads extending to both sides of an arterial, or a longer dead end with usable
-frontage near its tip. A corridor needs several separate building sites away from existing roads.
-A connecting road need not shorten a trip, but short loops and frontage already served by another
-road are not the goal. The survey uses bounded straight runs, avoids settlement footprints,
-occupied sites, incidental junctions, and new water or border crossings, and adds no work to
-detached unique-site previews.
+After settlement development and unique-site connections, the
+[regional road planner](../../src/overmap/road_network.cpp) first looks for shortcuts between
+nearby settlements using settlement size and physical travel distance. It then samples
+disjoint 3×3 rural lots at four-tile intervals, using the expected normalized placement
+counts of road-accessible homesteads and industrial sites. Arterial-dependent roadside
+specials don't add collector demand. A lot less than seven OMTs from the existing
+network is already served. Other lots can justify destination access or through roads;
+each lot earns frontage benefit only once. The sample guides roads, not where ordinary
+specials must place or how many can place.
+
+The final pass considers dead ends, through roads, and disconnected components. It
+allows for possible exterior travel between shared exits before crediting a shortcut.
+Travel demand and rural benefit use nearby settlement influence within 56 OMTs, with an
+expected-density correction near the edges instead of reading adjacent overmaps.
+Optional construction avoids settlement footprints, protected sites, and new bridges
+or dams. A route must earn more benefit than the number of tiles it paves; seeded
+acceptance becomes more likely as that ratio grows. There is no road-count quota.
 
 Ordinary specials with a [rural placement preference](place-a-location-on-the-overmap.md#prefer-rural-frontage)
 try the actual rotated entrances against physically connected frontage. Farms, orchards,

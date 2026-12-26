@@ -63,6 +63,18 @@ template <typename Point> static void test_greedy_u_bend() {
 
 TEST_CASE("greedy_u_bend", "[unit][pathfinding]") { test_greedy_u_bend<point_om_omt>(); }
 
+TEST_CASE("greedy_path_stops_at_its_search_budget", "[unit][pathfinding]") {
+    const point end{3, 0};
+    const pf::two_node_scoring_fn<point> estimate = [&](auto current, auto) {
+        return pf::node_score(0, manhattan_dist(current.pos, end));
+    };
+    pf::search_work short_search{3};
+    CHECK(pf::greedy_path(point_zero, end, {4, 1}, estimate, &short_search).nodes.empty());
+    CHECK(short_search.expanded == 3);
+    pf::search_work enough{4};
+    CHECK(pf::greedy_path(point_zero, end, {4, 1}, estimate, &enough).nodes.size() == 4);
+    CHECK(enough.expanded == 4);
+}
 
 TEST_CASE("find_overmap_path_u_bend", "[unit][pathfinding]") {
     using Point = tripoint_abs_omt;

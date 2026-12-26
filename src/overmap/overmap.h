@@ -566,6 +566,10 @@ private:
     void place_forest_trailheads(int city_size);
 
     void place_roads(unsigned int seed);
+    void connect_secondary_roads(std::span<const tripoint_om_omt> secondary, unsigned int seed);
+    auto place_regional_roads(
+        int reference_size, int city_spacing, const std::array<double, 2>& rural_demand,
+        const std::function<bool(tripoint_om_omt)>& blocked, unsigned int seed) -> bool;
     void verify_settlement_roads() const;
     void classify_road_path(
         const pf::directed_path<point_om_omt>& path, road_network::road_class kind);
@@ -595,7 +599,8 @@ private:
         const overmap_connection& connection, const point_om_omt& source, const point_om_omt& dest,
         int z, bool must_be_unexplored,
         const std::function<bool(const tripoint_om_omt&)>& route_allowed = {},
-        bool arterial = false) const -> pf::directed_path<point_om_omt>;
+        bool arterial = false, bool allow_forest_trails = false) const
+        -> pf::directed_path<point_om_omt>;
     auto lay_out_street(
         const overmap_connection& connection, const point_om_omt& source, om_direction::type dir,
         size_t len, const std::function<bool(point_om_omt)>& allowed = {}) const
@@ -644,7 +649,9 @@ private:
      * @param enabled_specials specifies what specials to place, and tracks how many have been
      *placed.
      **/
-    void place_specials(overmap_special_batch& enabled_specials);
+    void place_specials(
+        overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
+        const std::unordered_set<tripoint_om_omt>& approaches, unsigned int seed);
 
     /**
      * Iterate over given points, placing specials if possible.

@@ -342,7 +342,14 @@ execution environment matched. Include inland and constrained terrain, plus a sm
 settlement or island control where relevant. A matching seed is not proof that the
 browser and native tools generated the same map.
 
-When timing generation, turn off `--street-layout` and `--placements`. The `generation_ms` field measures
+Each overmap's `road_generation` reports work by pass. The optional passes report
+corridor candidates, routing attempts, search expansions, built routes and tiles,
+newly served rural lots, and estimated travel steps saved. `milliseconds` measures
+work on that overmap's generation thread; passes on different overmaps can overlap.
+Use `road_exits` to check physical and reciprocal crossings, and the final
+`street_layout` links to compare topology on identical seeds.
+
+When timing total generation, turn off `--street-layout` and `--placements`. The `generation_ms` field measures
 overmap generation separately from data loading and report export. Include a dense city
 setting and sample both inside and outside the unique-site search region. A preview
 can generate natural terrain and select settlement centers in other overmaps, but it

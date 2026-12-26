@@ -3,9 +3,7 @@
 #include "coordinates.h"
 
 #include <functional>
-#include <optional>
-#include <span>
-#include <utility>
+#include <string_view>
 
 class overmap;
 
@@ -13,9 +11,18 @@ namespace road_network {
 
 auto rural_frontage_patch(unsigned int area_seed, point_om_omt p) -> unsigned int;
 
-auto plan_rural_road(
-    const overmap& om, std::span<const point_om_omt> sorted_arterial_contacts,
-    const std::function<bool(tripoint_om_omt)>& protected_tile, unsigned int seed)
-    -> std::optional<std::pair<point_om_omt, point_om_omt>>;
+struct regional_road_metrics {
+    int candidates = 0;
+    int routing_attempts = 0;
+    int expansions = 0;
+    int routes_built = 0;
+    int tiles_built = 0;
+    int lots_served = 0;
+    int travel_saved = 0;
+    double milliseconds = 0;
+};
+
+inline thread_local std::function<void(const overmap&, std::string_view, regional_road_metrics)>
+    observe_regional_roads;
 
 } // namespace road_network
