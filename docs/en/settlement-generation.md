@@ -109,12 +109,16 @@ with a stable tie-break. Terrain, existing routes, and protected sites still con
 can develop; intercity roads are not clipped to the footprint. Island towns keep their
 separate generation rules.
 
-The [shared street planner](../../src/overmap/city_development.cpp#L431) prefers straight links
+The [shared street planner](../../src/overmap/city_development.cpp#L432) prefers straight links
 and aligned junctions. It penalizes short legs and offset returns but still allows bent links
-around terrain and protected sites. Links can cross neighborhood boundaries. It builds short
-access stubs last where they add frontage, without extending existing dead ends. Each profile's
-block preferences describe buildable land between roads, not a road count or a separate street
-generator.
+around terrain and protected sites. Only frontage in provisional districts justifies new local
+blocks, loops, and access stubs. A shortcut between streets serving different districts or
+connecting to the existing backbone can cross unallocated land if it saves enough road distance.
+Only the original roads can provide infill frontage on unallocated land. A property facing
+planned frontage can still use rear land under the existing large-property rules.
+The planner builds short access stubs last, without extending existing dead ends. Each
+profile's block preferences describe buildable land between roads, not a road count or a separate
+street generator.
 
 Block dimensions and junction spacing serve different purposes. The ordinary block planner
 checks for at least four physical road steps between a newly introduced junction and other
@@ -127,7 +131,9 @@ can use it. The pad keeps streets out and gets the first early placement attempt
 guarantee a site. Infill reconciles provisional districts with real frontage and legal fits,
 releases unusable claims, and tries eligible properties without rebuilding the street network.
 Island towns and ordinary settlements with no surviving provisional district use a
-frontage-first allocation instead.
+frontage-first allocation instead. An ordinary town with no provisional claims skips street
+subdivision and uses its existing roads, including the short access laid before district
+planning when a backbone route was unavailable.
 
 ## Local road corners
 

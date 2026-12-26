@@ -96,6 +96,7 @@ struct planned_district {
 struct settlement_plan {
     std::map<point_om_omt, int> owners;
     std::vector<planned_district> districts;
+    std::set<point_om_omt> initial_streets;
 };
 
 // One nearest frontier claim per district per round. Unclaimed units remain -1.

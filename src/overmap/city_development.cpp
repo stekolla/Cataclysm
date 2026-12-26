@@ -424,6 +424,7 @@ auto overmap::plan_city(const city& town, const std::set<point_om_omt>& streets,
                 if (!district.pad.empty()) { break; }
             }
         }
+        plan.initial_streets = streets;
         return plan;
     }
     return {};
@@ -431,6 +432,7 @@ auto overmap::plan_city(const city& town, const std::set<point_om_omt>& streets,
 
 void overmap::build_city_blocks(
     const city& town, const citygen::settlement_plan& plan, std::set<point_om_omt>& streets) {
+    if (plan.owners.empty()) { return; }
     const auto& road = *overmap_connection_id("local_road");
     const auto cache = overmap_connection::scoped_subtype_cache();
     const auto footprint = citygen::development_footprint(town, pos());
@@ -509,10 +511,7 @@ void overmap::build_city_blocks(
         return distances[target] >= 0 && distances[target] <= limit;
     };
     const auto frontage_available = [&](point_om_omt p) {
-        const tripoint_om_omt at{p, 0};
-        return inbounds(at, 1) && footprint.owns(cities, p) && city_land(ter(at))
-            && !ter(at)->is_lake() && !ter(at)->is_lake_shore() && !unique_site_tiles.contains(at)
-            && !overmap_special_placements.contains(at);
+        return owner_at(p) >= 0 && city_land(ter({p, 0}));
     };
     std::vector<bool> frontage_marks(OMAPX * OMAPY);
     std::vector<point_om_omt> added_frontage;
@@ -598,11 +597,22 @@ void overmap::build_city_blocks(
         reset_distances();
         return true;
     };
-    const auto profile_for = [&](point_om_omt p) -> const citygen::profile& {
-        static const citygen::profile baseline;
-        const auto owner = owner_at(p);
-        return owner < 0 ? baseline : *plan.districts[owner].kind;
+    const auto profile_for =
+        [&](point_om_omt from, om_direction::type dir) -> const citygen::profile* {
+        const auto p = from + om_direction::displace(dir);
+        if (const int owner = owner_at(p); owner >= 0) { return plan.districts[owner].kind; }
+        for (const auto side : {om_direction::turn_left(dir), om_direction::turn_right(dir)}) {
+            const auto q = p + om_direction::displace(side);
+            if (frontage_available(q)) { return plan.districts[owner_at(q)].kind; }
+        }
+        return nullptr;
     };
+    int max_link_width = 0;
+    int max_link_depth = 0;
+    for (const auto& district : plan.districts) {
+        max_link_width = std::max(max_link_width, district.kind->block_length[1] + 1);
+        max_link_depth = std::max(max_link_depth, district.kind->block_depth[1] + 1);
+    }
     struct candidate {
         std::vector<point_om_omt> points;
         bool loop;
@@ -613,10 +623,38 @@ void overmap::build_city_blocks(
         int shape_cost;
         int offset_cost;
     };
-    const auto shortcut = [&](const std::vector<point_om_omt>& path, bool loop) {
-        return !loop
+    const auto serves = [&](point_om_omt street, point_om_omt branch) {
+        std::array<int, 4> districts;
+        std::ranges::transform(om_direction::all, districts.begin(), [&](auto dir) {
+            const auto p = street + om_direction::displace(dir);
+            return p != branch && frontage_available(p) ? owner_at(p) : -1;
+        });
+        return districts;
+    };
+    const auto shortcut = [&](const std::vector<point_om_omt>& path, bool loop, bool collectors) {
+        if (loop) { return false; }
+        const auto from = path.front();
+        const auto to = path.back();
+        const bool from_backbone = !collectors && plan.initial_streets.contains(from);
+        const bool to_backbone = !collectors && plan.initial_streets.contains(to);
+        const auto first = serves(from, path[1]);
+        const auto last = serves(to, path[path.size() - 2]);
+        const bool useful =
+            (from_backbone
+             && (to_backbone || std::ranges::any_of(last, [](int id) { return id >= 0; })))
+            || std::ranges::any_of(first, [&](int a) {
+                   return a >= 0
+                       && (to_backbone
+                           || std::ranges::any_of(last, [&](int b) { return b >= 0 && a != b; }));
+               });
+        return useful
             && !path_distance_at_most(
-                path.front(), path.back(), static_cast<int>(path.size()) - 1 + junction_spacing);
+                   from, to, static_cast<int>(path.size()) - 1 + junction_spacing);
+    };
+    const auto collector_frontage = [&](const std::vector<point_om_omt>& path) {
+        const int a = owner_at(path[1]);
+        const int b = owner_at(path[path.size() - 2]);
+        return a >= 0 && b >= 0 && a != b;
     };
     const auto needed_frontage = [](bool collectors, bool loop) {
         if (collectors) { return 12; }
@@ -676,20 +714,18 @@ void overmap::build_city_blocks(
             for (const auto dir : om_direction::all) {
                 const auto across = om_direction::displace(dir);
                 if (!can_pave(from + across)) { continue; }
-                const auto& profile = profile_for(from + across);
+                const auto* profile = profile_for(from, dir);
                 const auto add =
                     [&](const std::vector<point_om_omt>& path, bool loop, int dimension_error,
                         int shape_cost, om_direction::type return_branch) {
                         const auto to = path.back();
                         const int steps = static_cast<int>(path.size()) - 1;
                         if (steps < junction_spacing || blocked_junction(to)) { return; }
-                        if (collectors && !loop) {
-                            const int a = owner_at(path[1]);
-                            const int b = owner_at(path[path.size() - 2]);
-                            if (a < 0 || b < 0 || a == b) { return; }
+                        const bool saves_distance = shortcut(path, loop, collectors);
+                        if (collectors && !loop && !saves_distance && !collector_frontage(path)) {
+                            return;
                         }
                         const int service = gain(path);
-                        const bool saves_distance = shortcut(path, loop);
                         if (!saves_distance && service < needed_frontage(collectors, loop)) {
                             return;
                         }
@@ -698,13 +734,13 @@ void overmap::build_city_blocks(
                              shape_cost, offset_cost(from, dir) + offset_cost(to, return_branch)});
                     };
                 std::vector<point_om_omt> line{from};
-                const int max_width = profile.block_length[1] + 1;
-                const int max_depth = profile.block_depth[1] + 1;
+                const int max_width = profile ? profile->block_length[1] + 1 : max_link_width;
+                const int max_depth = profile ? profile->block_depth[1] + 1 : max_link_depth;
                 for (int step = 1; step <= std::max(max_width, max_depth); ++step) {
                     const auto q = from + across * step;
                     line.push_back(q);
                     if (contact(q)) {
-                        add(line, false, deviation(step, profile.block_length), 0,
+                        add(line, false, profile ? deviation(step, profile->block_length) : 0, 0,
                             om_direction::opposite(dir));
                         break;
                     }
@@ -718,15 +754,17 @@ void overmap::build_city_blocks(
                             const auto corner = q + along * width;
                             side.push_back(corner);
                             const int error =
-                                deviation(step, profile.block_depth)
-                                + deviation(width, profile.block_length);
+                                profile ? deviation(step, profile->block_depth)
+                                              + deviation(width, profile->block_length)
+                                        : 0;
                             if (contact(corner)) {
                                 add(side, false, error, 1 + short_leg(step) + short_leg(width),
                                     om_direction::opposite(along_dir));
                                 break;
                             }
                             if (!can_pave(corner)) { break; }
-                            if (width < junction_spacing || step < profile.block_depth[0] + 1) {
+                            if (!profile || width < junction_spacing
+                                || step < profile->block_depth[0] + 1) {
                                 continue;
                             }
                             // Allow a winding frontage to close a block, but prefer the
@@ -740,7 +778,7 @@ void overmap::build_city_blocks(
                                             loop.push_back(corner - across * i);
                                         }
                                         add(loop, true,
-                                            error + deviation(back, profile.block_depth),
+                                            error + deviation(back, profile->block_depth),
                                             2 + std::abs(step - back) + short_leg(step)
                                                 + short_leg(back),
                                             dir);
@@ -772,11 +810,13 @@ void overmap::build_city_blocks(
         for (const auto& next : candidates(collectors)) {
             if ((degree(next.points.front()) < 3 && near_junction(next.points.front()))
                 || (degree(next.points.back()) < 3 && near_junction(next.points.back()))
-                || !std::ranges::all_of(next.points.begin() + 1, next.points.end() - 1, roadable)
-                || (gain(next.points) < needed_frontage(collectors, next.loop)
-                    && !shortcut(next.points, next.loop))) {
+                || !std::ranges::all_of(next.points.begin() + 1, next.points.end() - 1, roadable)) {
                 continue;
             }
+            const bool serves_frontage =
+                (!collectors || next.loop || collector_frontage(next.points))
+                && gain(next.points) >= needed_frontage(collectors, next.loop);
+            if (!serves_frontage && !shortcut(next.points, next.loop, collectors)) { continue; }
             commit(
                 next.points,
                 collectors ? road_network::road_class::collector : road_network::road_class::local);
@@ -799,8 +839,9 @@ void overmap::build_city_blocks(
         }
         for (const auto dir : om_direction::all) {
             const auto delta = om_direction::displace(dir);
-            const auto& profile = profile_for(from + delta);
-            const int length = std::min({town.size, preferred_size(profile.block_length), 5});
+            const auto* profile = profile_for(from, dir);
+            if (!profile) { continue; }
+            const int length = std::min({town.size, preferred_size(profile->block_length), 5});
             std::vector<point_om_omt> stub{from};
             for (int step = 1; step <= length && roadable(from + delta * step); ++step) {
                 stub.push_back(from + delta * step);
@@ -843,6 +884,11 @@ auto overmap::develop_city(
         const auto it = plan->owners.find(p);
         return it == plan->owners.end() ? -1 : it->second;
     };
+    const auto frontage_allowed = [&](point_om_omt land, point_om_omt street) {
+        // Subdivision streets do not open new lots outside the provisional plan.
+        return !plan || plan->owners.empty() || planned_owner(land) >= 0
+            || plan->initial_streets.contains(street);
+    };
     const auto adjacent_road = [&](point_om_omt p, om_direction::type dir) {
         const auto other = p + om_direction::displace(dir);
         return streets.contains(other) && road_network::linked(*this, {p, 0}, {other, 0});
@@ -871,12 +917,16 @@ auto overmap::develop_city(
         if (!road.has(ter({street, 0}))) { continue; }
         for (const auto side : om_direction::all) {
             const auto across = om_direction::displace(side);
-            if (!vacant(street + across) || seen_frontage.contains(street + across)) { continue; }
+            if (!vacant(street + across) || !frontage_allowed(street + across, street)
+                || seen_frontage.contains(street + across)) {
+                continue;
+            }
             unit next;
             const int owner = planned_owner(street + across);
             const auto add = [&](point_om_omt from) {
                 const auto p = from + across;
-                if (!vacant(p) || planned_owner(p) != owner || !seen_frontage.insert(p).second) {
+                if (!vacant(p) || planned_owner(p) != owner || !frontage_allowed(p, from)
+                    || !seen_frontage.insert(p).second) {
                     return false;
                 }
                 unit_at.emplace(p, static_cast<int>(units.size()));
