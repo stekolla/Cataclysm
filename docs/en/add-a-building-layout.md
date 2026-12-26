@@ -2,17 +2,43 @@
 
 Follow the [map-design skill](../../.agents/skills/map-design/SKILL.md) when authoring or
 reviewing a location. This guide applies to buildings and outdoor installations alike.
-[Overmap placement](place-a-location-on-the-overmap.md) chooses where a site goes; local mapgen
-draws what the player visits. Use the [game-data skill](../../.agents/skills/game-data/SKILL.md)
-for JSON inspection and validation.
+Start new locations and substantial architectural redesigns with
+[explicit construction](../../utilities/map-editor/README.md#explicit-construction).
+This guide explains how to design the site; the editor reference owns the plan syntax and
+examples. [Overmap placement](place-a-location-on-the-overmap.md) determines where the native
+layout goes. Use the [game-data skill](../../.agents/skills/game-data/SKILL.md) for JSON
+inspection and validation.
+
+## Choose an editing workflow
+
+| Change                                     | Approach                                                                                                                                                                                                                                   |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Local terrain or furniture edit            | [Edit the existing source map](../../utilities/map-editor/README.md#edit-and-review). Validate and review the source diff.                                                                                                                 |
+| Refurnish without changing architecture    | Keep the existing shell, entrances, and circulation. Edit furniture in place or use the optional [AI shell-preserving workflow](../../utilities/map-editor/README.md#generate-or-redevelop-a-location).                                    |
+| New location or substantial reconstruction | Author an [explicit construction plan](../../utilities/map-editor/README.md#construct-and-revise-an-architectural-draft), then [integrate the native export](place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft). |
+
+There is no direct import from native mapgen or a generated map into a construction plan.
+For reconstruction, inspect the original recipes and fresh generated maps, then explicitly
+describe the geometry you want to keep or replace. Use a fresh draft ID even when the
+finished layout will keep the original production IDs.
 
 ## Plan the footprint and routes
 
-Start with the site's original purpose. Sketch how visitors, staff, supplies, and vehicles
-entered and moved through it. Mark main and service entrances, loading access, work and
-storage areas, staff amenities, stairs, and roof access. Then fit that plan to the overmap.
-A 24×24 overmap tile is a spatial unit, not a room: one tile can hold several small rooms
-and a corridor, while one loading hall can span multiple tiles.
+Write a brief before drawing rooms. Record the site's original purpose, expected occupancy
+or capacity, the activities it must support, and its footprint on each elevation. Decide
+whether it belongs on a dense street, a lot with vehicle frontage, or an isolated site.
+Check how it should meet sidewalks, adjacent properties, and roads, including setbacks,
+loading space, and main and service entrances. Use the
+[settlement forms and preferences](place-a-location-on-the-overmap.md#add-a-building-to-the-settlement-catalog)
+to understand the intended neighborhood, not as a room plan. Requirements tell you what
+the site must support, not which existing building to copy.
+
+Draw surfaces, boundaries, openings, and named spaces. Trace paths for visitors, staff,
+supplies, and vehicles between entrances, work areas, amenities, storage, stairs, and any
+usable roof. Declare each intended frontage and the routes that must survive later passes.
+A 24×24 overmap tile is a spatial unit, not a room: a corridor or loading hall can span
+tiles. For detached buildings, [stage construction in one draft](../../utilities/map-editor/README.md#stage-a-multi-building-draft)
+and agree on shared approaches before partitioning each interior.
 
 Size rooms around their equipment and clear floor space rather than around a grid of equal
 rectangles. A 4×4 footprint can serve a compact bedroom or office; an 8×8 footprint can
@@ -22,14 +48,16 @@ remains. Widen busy corridors at junctions or where a cart or vehicle would pass
 require travelers to cross every workroom to reach the next one. Preserve intentional open
 space for things like loading, patient movement, or assembly rather than filling every square.
 
-Use `rows` and compatible palettes for recurring terrain and furniture. Check the full
-footprint and tile order against a comparable shipped layout and its overmap definition.
-The [Evac Shelter layout](../../data/json/mapgen/shelter.json) and its
-[overmap special](../../data/json/overmap/overmap_special/specials.json) illustrate separate
-ground-floor and roof `om_terrain` entries. Align stairs, ladders, landings, and openings on
-both levels, and verify after rotation that exterior doors and drives still meet their approaches.
+Use the [multi-tile and multi-story reference](../../utilities/map-editor/README.md#plan-a-multi-tile-or-multi-story-location)
+to declare the occupied tiles and align stairs and landings. Check that each rotated
+footprint fits its intended property and that exterior doors and drives still meet
+their approaches. Vehicle frontage checks establish geometric clearance, not maneuverability.
 
 ## Furnish for use, then show what happened
+
+Use [arrangements and working approaches](../../utilities/map-editor/README.md#furnish-an-approved-architectural-draft)
+once the architecture supports the required activities. Borrow terrain, furniture, and
+arrangements that fit, not a whole shell by default.
 
 - **Arrange furniture around an activity.** A desk needs a chair, approach, and nearby filing
   or supplies. A treatment bay needs bedside access and a place for supplies; a waiting area
@@ -59,17 +87,40 @@ doors, and alternate approaches shape how the player meets them.
 
 ### Place items, monsters, and vehicles
 
-Use an item or [loot group](make-a-loot-group.md) for furnishing and a
+Use [draft population](../../utilities/map-editor/README.md#populate-a-furnished-draft)
+for furnishing stock, exact items, and localized encounters. Use an item or
+[loot group](make-a-loot-group.md) for furnishing and a
 [monster group](control-monster-spawns.md) for reusable encounter mixes. For `vehicles`,
 choose the [stock vehicle](define-a-stock-vehicle.md) or weighted vehicle group explicitly.
-`loot` can draw a single item from a distribution group. A `monster` placement is not the
-same as placing all monsters from a group. Match the placement operation to the result you
-want, then check generated positions and chances separately. For mission encounters, see the
+Vehicle placement is a native mapgen operation, not a construction population field.
+In native mapgen, `loot` can draw a single item from a distribution group. A `monster`
+placement is not the same as placing all monsters from a group. Match the operation to
+the result you want, then check generated positions and chances separately. For mission encounters, see the
 [quest placement constraints](implement-a-quest.md#mission-targets).
+
+## Render and revise before integration
+
+Rerun the [construction command](../../utilities/map-editor/README.md#construct-and-revise-an-architectural-draft)
+after each design pass. Compare the plan and per-floor preview with the previous accepted
+draft, including routes and placements that do not change the visible tiles. Render the
+native capture in the [generated map viewer](../../utilities/map-editor/README.md#inspect-a-generated-map).
+Review the site from each entrance, inspect every occupied floor at game-tile scale, and
+refine the composition before promoting the export to native definitions.
+
+## Integrate native definitions
+
+[Integrate the export](place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
+once the layout is ready. Review the terrain, placement, and any mission contracts with
+the same care as the local mapgen.
+The temporary fixed special used for draft validation does not register the location in the
+checkout or prove that it will place under the production rules.
 
 ## Combine nested rooms with inline layouts
 
-Use nested mapgen for repeating room types and fixtures that have a genuine fit. Keep
+Reuse the ideas and assets from nests in a plan where they fit. `place_nested` is a native
+mapgen operation, not a construction plan field. When adding a nest during native
+integration, validate the result again. Use nested mapgen for repeating room types and
+fixtures that have a genuine fit. Keep
 the building shell, circulation, unusual rooms, and signature scenes inline when they
 need site-specific geometry or control. The [industrial center](../../data/json/mapgen/industrial_center.json)
 uses 8×8 workroom nests within a custom site plan; the nests furnish the work areas without
@@ -202,13 +253,14 @@ in the parent mapgen.
 
 ## Verify the result
 
+Run these checks against the registered native definitions, not just a temporary draft export.
 When multiple recipes use one overmap terrain ID, compare their intended external approaches in
 every supported rotation. Check nests that can move or change an opening. Use the
 [terrain access contract](place-a-location-on-the-overmap.md#declare-designed-access-openings)
 to record the reviewed boundary openings; do not combine incompatible entrances into one list.
 
-1. Check registration and references with `python3 scripts/data_query.py location validate ID`
-   and run the applicable
+1. From the repository root, check registration and references with
+   `python3 scripts/data_query.py location validate ID` and run the applicable
    [data-load check](../../tests/README.md#choose-validation-by-change).
 2. Use the [visual map editor](../../utilities/map-editor/README.md) to render every occupied
    floor, including used roofs and basements. At game-tile scale, check that each room's use
@@ -220,6 +272,10 @@ to record the reviewed boundary openings; do not combine incompatible entrances 
    seams, and vertical connections; use overlays and inspection records to check loot,
    hazards, and encounters. Structural checks can identify disconnected regions but can't
    tell whether the site looks convincing or plays well.
-4. Fix weak composition and rerender before declaring completion. Use
+4. Where normal placement matters, [sample fresh overmaps](game-inspect.md#check-natural-placement-and-regions)
+   and verify the actual neighborhood, orientation, and street connections. A forced
+   generation pass does not check catalog eligibility or occurrence rules.
+5. Fix weak composition and rerender before declaring completion. Use
    [browser playtesting](../../.agents/skills/browser-testing/SKILL.md) to verify behavior
-   the preview and inspector cannot simulate, such as locked access or active encounters.
+   the preview and inspector cannot simulate, such as locked access, mission interactions,
+   active encounters, or vehicle maneuvering.

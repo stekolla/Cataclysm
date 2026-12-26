@@ -3,8 +3,60 @@
 Choose [overmap terrain](../../data/json/overmap/overmap_terrain) that identifies the site's
 pieces. Use a [special](../../data/json/overmap/overmap_special/specials.json) to place a
 specific collection of tiles or a [city building](../../data/json/overmap/multitile_city_buildings.json)
-for settlement development. Define the rooms and roofs in [local mapgen](add-a-building-layout.md),
-not in the placement rule.
+for settlement development. Use the [building layout guide](add-a-building-layout.md) to
+design the rooms, roofs, and frontage; the placement rule does not draw them.
+
+## Integrate an exported construction draft
+
+1. Export the accepted plan with
+   [`./map-editor architecture --mapgen-output`](../../utilities/map-editor/README.md#construct-and-revise-an-architectural-draft).
+   The export bundles native `mapgen`, `overmap_terrain`, and one fixed `overmap_special`
+   under the unused draft ID and its derived terrain IDs. The optional validation runs
+   forced generation in temporary game data. Neither action registers the location.
+2. Merge the recipes into [local mapgen](../../data/json/mapgen) and the terrain and
+   placement entries into their owning overmap files. Match each `om_terrain` recipe to
+   the corresponding terrain and placement cell, checking tile order, elevation, and
+   orientation. For a reconstruction, [map the export onto the original IDs](#replace-an-existing-layout).
+   Add native-only placements or updates here and retain them when merging a later export.
+3. Choose production placement. Review the exported special's default occurrence,
+   location, distance, and flags instead of treating them as design decisions. For a
+   standalone special, set the footprint, placement filters, occurrence rules, and any
+   infrastructure connections. For a settlement property, add the intended building or
+   terrain to the [settlement catalog](#add-a-building-to-the-settlement-catalog) with
+   the appropriate weight, role, and any justified form and neighborhood preferences.
+   Set the terrain's [land use](#classify-terrain-by-function).
+4. Audit [designed access](#declare-designed-access-openings) against each
+   [weighted layout](#choose-weighted-layouts), and add or retain any
+   [site anchors](#name-important-places-inside-a-site). The export can emit frontage
+   spans, but it does not add road connections, site anchors, settlement catalog entries,
+   or weighted alternatives from the plan.
+5. [Verify the registered result](add-a-building-layout.md#verify-the-result). Format
+   the touched native JSON with the [repository formatter](../../build-scripts/README.md#json-formatting),
+   check references and data loading, generate fresh maps from the production IDs, and
+   test natural placement where applicable. Draft checks do not cover production metadata,
+   added native operations, or gameplay.
+
+### Replace an existing layout
+
+Before exporting, trace the original location and look up its IDs with
+[`data_query.py location` and `refs`](data-query.md#trace-and-validate-locations).
+Search code and Lua as well; a literal JSON reference search does not cover prefix matches
+or callers elsewhere. Use the export as a source of new geometry, not as a replacement
+for the placement definition.
+
+- For corresponding cells, retain applicable terrain IDs and the special or city-building
+  ID. Retarget the exported `om_terrain` entries and map each tile by coordinate and
+  elevation before replacing the old recipes. Check other users of shared terrain IDs
+  before replacing their mapgen. If a footprint change needs new IDs, audit the affected
+  references rather than renaming everything to the draft IDs.
+- Preserve existing occurrence rules, placement filters, rotations, connections, catalog
+  weights, role, form, and preferences unless the design calls for changing them. Keep
+  existing access declarations where the geometry still satisfies them; update and verify
+  any that move. Retain existing weighted variants where they still fit the new contract.
+- Preserve [mission targets](implement-a-quest.md#mission-targets), including terrain matches
+  and native interactions or mapgen updates that use the old layout. Keep site anchor IDs
+  and roles; if a feature moves, update its anchor coordinates and verify the result in
+  every applicable rotation and variant. Check offsets in consumers that do not use anchors.
 
 ## Add a building to the settlement catalog
 
@@ -107,12 +159,8 @@ rotation. The overmap terrain's placement rotation turns the openings with the l
 overlap ranges on the same side; use `shared` where a driveway also serves as a walk.
 
 Omit the field if the layout has not been audited; use `[]` if it has no designed exterior
-opening. Review each weighted recipe, including nests and random rotations that can change access.
-Recipes with different intended openings must use different terrain IDs. For alternatives at the
-same fixed cell or mutable piece, `overmap_variants` takes `[terrain ID, weight]` pairs. Keep `overmap`
-as the base used for placement checks and recognition of older sites. Mutable variants share the
-piece's joins and rule limits. Match the base terrain's land use on all alternatives. Do not use
-independent cell choices for layouts that must align across tiles or floors.
+opening. Review each [weighted layout](#choose-weighted-layouts), including nests and random
+rotations that can change access.
 If fixed and mutable placements use the same geometry but expose different edges, give the roles
 distinct terrain IDs. A cell in a multi-tile `om_terrain` grid can list those IDs together so they
 reuse the same authored tile.
@@ -124,6 +172,17 @@ Adjoining road mapgen uses declared openings to keep the roadside clear and conn
 approaches. Declarations do not require or build a road or choose a site orientation. Use
 special `connections` for overmap infrastructure and `site_anchors` for named positions inside
 the site.
+
+## Choose weighted layouts
+
+Use weighted native mapgen recipes with the same terrain ID when the layouts share the
+same exterior access contract. Recipes with different intended openings must use different
+terrain IDs. For weighted terrain alternatives at the same fixed cell or mutable piece,
+`overmap_variants` takes `[terrain ID, weight]` pairs. Keep `overmap` as the base used for
+placement checks and recognition of older sites. Mutable variants share the piece's joins
+and rule limits. Match the base terrain's land use on all alternatives. Check access,
+anchors, and neighborhood preferences for every selectable layout. Do not use independent
+cell choices for layouts that must align across tiles or floors.
 
 ## Prefer rural frontage
 

@@ -7,35 +7,35 @@ description: >-
 
 # Map design
 
-Use the [building layout guide](../../../docs/en/add-a-building-layout.md) for composition
-and its [template workflow](../../../docs/en/add-a-building-layout.md#find-and-place-reusable-templates)
-to find and place shipped nests. Follow the
-[game-data skill](../game-data/SKILL.md) for JSON inspection, editing, and validation.
+Use [explicit construction](../../../utilities/map-editor/README.md#explicit-construction)
+for new locations and substantial architectural redesigns. It takes a plan you author,
+not an AI room program or a native mapgen import. For local source edits or refurnishing
+an existing shell, use the [existing-location workflows](../../../docs/en/add-a-building-layout.md#choose-an-editing-workflow).
+Follow the [game-data skill](../game-data/SKILL.md) for JSON inspection, editing, and validation.
 
 ## Authoring workflow
 
-1. **Plan the architecture.** Establish what the site did before the Cataclysm. Sketch functional
-   areas, public and service circulation, exterior approaches, and vertical connections before
-   drawing rooms. Overmap tiles are spatial units, not rooms: divide one tile into several
-   spaces or carry a hall across a seam when the function calls for it.
-2. **Find existing assets.** Inspect comparable locations and their nested mapgen, palettes,
-   furniture, and terrain. Check each candidate's footprint, entrances, overrides, and generated
-   contents before using it. Prefer adapting an existing arrangement to reinventing it.
-3. **Compose ordinary spaces.** Group furniture around activities, with work surfaces, storage,
-   amenities, and infrastructure where people would use them. Leave room to approach equipment
-   and move between areas. Avoid sparse rectangles, arbitrary furniture, banks of generic
-   machinery, and repeated rooms that all look and play the same.
-4. **Author the signature spaces.** Draw the spaces, damaged areas, and interrupted activities
-   that distinguish this site. Reuse routine rooms where they fit; keep site-specific
-   architecture and scenes inline when that gives better control.
-5. **Plan the visit.** Walk the intended route from each approach. Place encounters where they
-   fit the site, tie loot to actual surfaces and storage, and give worthwhile side routes a
-   reason to exist. Check that hazards, locked doors, furniture, and vehicles leave the
-   intended routes usable.
-6. **Render, inspect, and iterate.** Use the [visual map editor](../../../utilities/map-editor/README.md)
-   to review the authored layout and [game-inspect](../../../docs/en/game-inspect.md#generate-inspect-and-export)
-   to export fresh generated maps. Render every occupied floor, including used roofs and
-   basements, and inspect the composition at game-tile scale in the generated viewer.
-   Check relevant rotations and variants, fix deficiencies, and render again. Registration,
-   data loading, and connectivity checks are necessary but do not establish layout quality.
-   Verify gameplay-dependent interactions in the browser.
+1. **Write the brief.** Establish the site's original purpose, footprint by elevation,
+   neighborhood context, and required activities, capacities, and approaches. Requirements
+   guide the design; they do not prescribe a fixed layout or an existing shell.
+2. **Construct the architecture.** Set surfaces, boundaries, openings, and named spaces.
+   Declare frontage and trace public, service, and vertical routes. Overmap tiles are spatial
+   units, not rooms. Keep one draft for [a staged compound](../../../utilities/map-editor/README.md#stage-a-multi-building-draft).
+3. **Furnish for the activity.** Group work surfaces, equipment, storage, and amenities
+   around clear working approaches. Reuse terrain, furniture, and suitable arrangements,
+   not whole layouts by default. Check [reusable nests](../../../docs/en/add-a-building-layout.md#find-and-place-reusable-templates)
+   for fit and side effects before using them in native mapgen.
+4. **Populate with intent.** Tie items to real surfaces and storage. Place encounters where
+   sightlines, doors, and alternate approaches support the visit; use distinctive scenes
+   and damage rather than repeating clutter.
+5. **Render and refine.** Review every occupied floor, including used roofs and basements,
+   at game-tile scale in the [generated map viewer](../../../utilities/map-editor/README.md#inspect-a-generated-map).
+   Compare revisions, fix weak composition and circulation, and render again.
+6. **Integrate native definitions.** Follow [overmap integration](../../../docs/en/place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
+   to register the mapgen and choose production placement metadata. Preserve applicable IDs
+   and location contracts when replacing a shipped layout.
+7. **Validate the registered location.** Check data loading, fresh generation, relevant
+   rotations and variants, and natural placement where applicable. Use the
+   [location verification checklist](../../../docs/en/add-a-building-layout.md#verify-the-result)
+   and verify gameplay-dependent behavior in the browser. A geometric route does not
+   prove a door works in play or that a vehicle can maneuver.

@@ -2,8 +2,15 @@
 
 The map editor is a local contributor tool. It reads the checkout's
 [core JSON](../../data/json) and [tilesets](../../gfx) directly. It does not build or run the
-game or edit saves. The optional generation workflow can register accepted locations and uses
-the separate native inspector to verify them before writing game data.
+game or edit saves.
+
+- **New locations and substantial redesigns:** Use [explicit construction](#explicit-construction)
+  to author, revise, and export a plan. No model or server is required for the CLI.
+- **Localized edits:** [Open and edit the source map](#edit-and-review).
+- **Refurnishing an existing shell:** Edit furniture in place or use the optional
+  [AI design conversation](#generate-or-redevelop-a-location) for supported locations.
+- **Inspecting what the game generated:** Open a capture in the
+  [generated map viewer](#inspect-a-generated-map).
 
 ## Start and browse
 
@@ -15,9 +22,8 @@ Install Python 3.11+ and Node.js 22.12+ (with npm). From the repository root:
 
 The launcher installs dependencies in this utility's `.venv` and `frontend/node_modules`,
 builds the frontend, and serves it at <http://127.0.0.1:8765>. Stop it with `Ctrl+C`.
-Use `./map-editor serve --port 8766` if the default port is busy. Use the design conversation
-to start with a brief, or **Open** to browse and edit source maps on the same canvas.
-The canvas tools work without AI.
+Use `./map-editor serve --port 8766` if the default port is busy. Use **Open** to browse
+and edit source maps on the canvas. The canvas tools work without AI.
 Run it only on a trusted workstation: the loopback server lets local clients edit this
 checkout.
 
@@ -171,6 +177,11 @@ Set `OPENAI_API_KEY` in the server environment before starting the editor, optio
 
 ## Generate or redevelop a location
 
+This is the optional AI workflow, separate from [explicit construction](#explicit-construction).
+It uses the design conversation and a planner, not an editable construction plan. Use it
+for supported shell-preserving redevelopment; use explicit construction to redesign an
+existing building's structure.
+
 Describe what to build or change in the design conversation. For example: “Furnish the military
 technology development center warehouse. Keep its walls and loading access intact.” The
 editor finds the relevant location, floor, edit scope, and references from the brief.
@@ -313,11 +324,21 @@ source edits. Remove `--write` to validate without writing:
 }
 ```
 
+## Explicit construction
+
+Start with the [building layout guide](../../docs/en/add-a-building-layout.md#plan-the-footprint-and-routes)
+to decide what the location must support and how it should meet its surroundings. This
+reference covers authoring the draft, [larger footprints](#plan-a-multi-tile-or-multi-story-location),
+[staged compounds](#stage-a-multi-building-draft), [furnishing](#furnish-an-approved-architectural-draft),
+and [population](#populate-a-furnished-draft). Use the
+[overmap integration guide](../../docs/en/place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
+to register the resulting native definitions.
+
 ### Construct and revise an architectural draft
 
 Use `architecture` to lay out a location directly, without running a model, the room planner,
-or the furnishing planner. For a single 24×24 ground floor, save a plan such as
-`out/site.plan.json`:
+or the furnishing planner. From the repository root, create `out/` if needed. For a single
+24×24 ground floor, save a plan such as `out/site.plan.json`:
 
 ```json
 {
@@ -385,6 +406,8 @@ and the full-width strip must be clear within the space from the map edge throug
 or column containing the approach point. No boundary or opening is needed.
 
 Spans on the same edge may not overlap; use `shared` for both modes.
+For distinct public, staff, or service approaches, give each opening and frontage
+declaration its own ID and connect each to the appropriate spaces and routes.
 Compilation writes declared spans to the existing
 [overmap terrain access contract](../../docs/en/place-a-location-on-the-overmap.md#declare-designed-access-openings);
 it does not request an overmap road. Use a separate route to require a connection such as
@@ -399,14 +422,27 @@ it unlockable or traversable. Vehicular access does not check maneuvering.
   --mapgen-output out/site.mapgen.json --validate-native --generated-map out/site.generated.json
 ```
 
-The output contains the editable `plan` and the compiled `terrain` preview. To revise a draft,
-edit `plan` and pass the draft back to `--plan`; the preview is recomputed. The command can
-export native mapgen, but never saves or registers a location in game data. Output files must
-not already exist. With a current native inspector, `--validate-native` checks registration
-and forced generation in temporary game data and compares the resulting terrain against
-the plan at representative seeds and rotations. It suppresses ambient map extras on the draft
-terrain in those samples only (a random crater is not part of the authored plan). Open `--generated-map` output in the
-[generated map viewer](#inspect-a-generated-map) to review the resulting architecture.
+The output contains the editable `plan` and the compiled terrain and furniture preview.
+To revise a draft, edit `plan` and pass the draft back to `--plan`; the preview is recomputed.
+Write the new result to a different file so shell redirection does not truncate the input.
+`--plan` accepts only a construction plan or a previous architecture draft. It does not
+import native mapgen, a source-map selection, or a generated map capture.
+
+Use an unused `--id`, even for a reconstruction that will keep existing IDs in production.
+`--mapgen-output` writes native terrain, mapgen, and a fixed special outside game data.
+Neither the export nor validation registers or overwrites a location in the checkout.
+Paths passed to `--mapgen-output` and `--generated-map` must not already exist.
+Construction does not expose general native operations such as nested mapgen, vehicles,
+fields, traps, or mission updates. Add those during
+[native integration](../../docs/en/place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
+and preserve them when merging later exports.
+
+With Docker and a [current native inspector](../../docs/en/game-inspect.md#run-the-inspector),
+`--validate-native` checks registration and forced generation in temporary game data and
+compares the terrain, furniture, and declared stairs against the draft at representative
+seeds and rotations. It suppresses ambient map extras on the draft terrain in those samples
+only. It does not sample natural placement. `--generated-map` requires native validation
+and writes one sample to open in the [generated map viewer](#inspect-a-generated-map).
 
 ### Plan a multi-tile or multi-story location
 
@@ -474,8 +510,8 @@ With explicit floors, the draft preview includes a `floors` list. Each entry has
 `origin`, its occupied `tiles`, and terrain and furniture grids. A `null` terrain cell is a
 hole, not an open-air tile. The compiler emits one fixed overmap special for the whole
 location, a floor-wide recipe for each rectangular level, and individual recipes for
-occupied tiles on irregular levels. All these floors can be opened in the existing editor
-and in the generated map viewer. No padding terrain is registered for holes.
+occupied tiles on irregular levels. No padding terrain is registered for holes. Inspect the
+native capture in the generated map viewer, or browse the source floors after integration.
 
 ### Stage a multi-building draft
 
@@ -487,8 +523,9 @@ partitioning the interiors. Keep those names, approaches, and compound routes st
 as you add rooms, stairs, furnishings, and population building by building.
 
 The architecture command validates the whole candidate, not the scope of the edit.
-A valid edit can still change an unrelated building or shared area. Before accepting
-each pass, compare its plan and per-floor preview with the previous accepted draft.
+There are no named building edit scopes. A valid edit can still change an unrelated
+building or shared area. Before accepting each pass, compare its plan and per-floor
+preview with the previous accepted draft.
 Check both the cells and the declarations: for example, deleting a route or moving
 an exact item can leave the terrain and furniture preview unchanged. Keep building
 allocations in the brief rather than adding overlapping space masks.
