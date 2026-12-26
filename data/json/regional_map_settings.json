@@ -695,7 +695,13 @@
         "cemetery_small": 200,
         "church": { "weight": 200, "preferences": [ "community_services" ] },
         "church_1": { "weight": 200, "preferences": [ "community_services" ] },
-        "city_block_2": { "weight": 300, "urban_weight": 2000, "preferences": [ "urban_storefronts" ], "form": "street_front" },
+        "city_block_2": {
+          "weight": 100,
+          "urban_weight": 450,
+          "role": "mixed_use",
+          "preferences": [ "mixed_blocks", "main_street_mixed", "neighborhood_mixed", "downtown_mixed", "residential_mixed" ],
+          "form": "street_front"
+        },
         "community_garden": { "weight": 65, "preferences": [ "community_gardens" ] },
         "community_garden_2": { "weight": 65, "preferences": [ "community_gardens" ] },
         "communitygarden_1": { "weight": 65, "preferences": [ "community_gardens" ] },
@@ -1072,7 +1078,12 @@
         "urban_11_house_brick": { "weight": 32, "preferences": [ "upscale_homes" ] },
         "urban_12_house": { "weight": 32, "preferences": [ "upscale_homes" ] },
         "urban_13_dense_house_apt_house": { "weight": 75, "urban_weight": 560, "preferences": [ "dense_housing" ], "form": "apartments" },
-        "urban_14_dense_house_mart_food": { "weight": 75, "urban_weight": 400, "preferences": [ "mixed_blocks" ], "form": "street_front" },
+        "urban_14_dense_house_mart_food": {
+          "weight": 0,
+          "urban_weight": 300,
+          "preferences": [ "mixed_blocks", "neighborhood_mixed", "residential_mixed" ],
+          "form": "street_front"
+        },
         "urban_15_house": { "weight": 32, "preferences": [ "upscale_homes" ] },
         "urban_16_house_ranch": { "weight": 38, "preferences": [ "detached_homes" ] },
         "urban_17_house_ranch": { "weight": 38, "preferences": [ "detached_homes" ] },
@@ -1082,15 +1093,41 @@
         "urban_20_duplex": { "weight": 50, "preferences": [ "modest_homes", "dense_housing" ], "form": "compact_housing", "urban_weight": 115 },
         "urban_21_house": { "weight": 38, "preferences": [ "detached_homes" ] },
         "urban_22_house_pool": { "weight": 32, "preferences": [ "upscale_homes" ] },
-        "urban_23_dense_office_theater": { "weight": 100, "urban_weight": 400, "preferences": [ "mixed_blocks" ], "form": "street_front" },
-        "urban_24_dense_bank_house": { "weight": 50, "urban_weight": 200, "preferences": [ "mixed_blocks" ], "form": "street_front" },
-        "urban_25_dense_diner_apt": { "weight": 100, "urban_weight": 400, "preferences": [ "mixed_blocks" ], "form": "street_front" },
+        "urban_23_dense_office_theater": { "weight": 0, "urban_weight": 200, "preferences": [ "mixed_blocks", "downtown_mixed" ], "form": "street_front" },
+        "urban_24_dense_bank_house": {
+          "weight": 0,
+          "urban_weight": 150,
+          "preferences": [ "mixed_blocks", "downtown_mixed", "residential_mixed" ],
+          "form": "street_front"
+        },
+        "urban_25_dense_diner_apt": {
+          "weight": 0,
+          "urban_weight": 300,
+          "preferences": [ "mixed_blocks", "neighborhood_mixed", "residential_mixed" ],
+          "form": "street_front"
+        },
         "urban_26_dense_club": { "weight": 15, "urban_weight": 150, "preferences": [ "urban_entertainment" ], "form": "street_front" },
-        "urban_27_dense_barber_apt": { "weight": 75, "urban_weight": 400, "preferences": [ "mixed_blocks" ], "form": "street_front" },
-        "urban_28_dense_cafe_laundry": { "weight": 100, "urban_weight": 400, "preferences": [ "urban_storefronts" ], "form": "street_front" },
-        "urban_29_dense_row": { "weight": 100, "preferences": [ "mixed_blocks" ], "form": "street_front" },
+        "urban_27_dense_barber_apt": {
+          "weight": 0,
+          "urban_weight": 250,
+          "preferences": [ "mixed_blocks", "neighborhood_mixed", "residential_mixed" ],
+          "form": "street_front"
+        },
+        "urban_28_dense_cafe_laundry": {
+          "weight": 0,
+          "urban_weight": 300,
+          "role": "mixed_use",
+          "preferences": [ "mixed_blocks", "neighborhood_mixed", "residential_mixed" ],
+          "form": "street_front"
+        },
+        "urban_29_dense_row": { "weight": 0, "urban_weight": 100, "role": "residential", "preferences": [ "dense_housing" ], "form": "street_front" },
         "urban_2_house": { "weight": 32, "preferences": [ "upscale_homes" ] },
-        "urban_30_dense_subway": { "weight": 100, "preferences": [ "mixed_blocks" ], "form": "street_front" },
+        "urban_30_dense_subway": {
+          "weight": 0,
+          "urban_weight": 100,
+          "preferences": [ "mixed_blocks", "downtown_mixed", "residential_mixed" ],
+          "form": "transit_mixed"
+        },
         "urban_31_police_station": { "weight": 0, "urban_weight": 150 },
         "urban_32_fire_station": { "weight": 0, "urban_weight": 150 },
         "urban_33_hotel": { "weight": 0, "urban_weight": 150, "preferences": [ "urban_storefronts" ], "form": "street_front" },
@@ -1098,8 +1135,18 @@
         "urban_35_hospital": { "weight": 0, "urban_weight": 130 },
         "urban_36_projects": { "weight": 0, "urban_weight": 100, "preferences": [ "dense_housing" ], "form": "apartments" },
         "urban_37_office_tower_beehive": { "weight": 0, "urban_weight": 100 },
-        "urban_38_bar_hardware_house": { "weight": 50, "preferences": [ "mixed_blocks" ], "form": "street_front" },
-        "urban_39_market_subway_newspaper": { "weight": 50, "preferences": [ "mixed_blocks" ], "form": "street_front" },
+        "urban_38_bar_hardware_house": {
+          "weight": 0,
+          "urban_weight": 200,
+          "preferences": [ "mixed_blocks", "neighborhood_mixed", "residential_mixed" ],
+          "form": "street_front"
+        },
+        "urban_39_market_subway_newspaper": {
+          "weight": 0,
+          "urban_weight": 100,
+          "preferences": [ "mixed_blocks", "downtown_mixed", "residential_mixed" ],
+          "form": "transit_mixed"
+        },
         "urban_3_house": { "weight": 32, "preferences": [ "upscale_homes" ] },
         "urban_40_house": { "weight": 32, "preferences": [ "upscale_homes" ] },
         "urban_41_library": { "weight": 0, "urban_weight": 100 },
@@ -1177,11 +1224,11 @@
           "mix": [
             { "role": "residential", "weight": 60, "preference": "dense_housing", "preferred_chance": 95 },
             { "role": "commercial", "weight": 8, "preference": "urban_storefronts", "preferred_chance": 65 },
-            { "role": "mixed_use", "weight": 10, "preference": "mixed_blocks", "preferred_chance": 65 },
+            { "role": "mixed_use", "weight": 10, "preference": "neighborhood_mixed", "preferred_chance": 75 },
             { "role": "recreational", "weight": 14, "preference": "urban_open_space", "preferred_chance": 80 },
             { "role": "institutional", "weight": 8 }
           ],
-          "excluded_forms": [ "parking_front" ]
+          "excluded_forms": [ "parking_front", "transit_mixed" ]
         },
         {
           "id": "town_center",
@@ -1190,14 +1237,14 @@
           "characteristic": "town_storefronts",
           "mix": [
             { "role": "residential", "weight": 20, "preference": "walk_up_homes", "preferred_chance": 65 },
-            { "role": "commercial", "weight": 46, "preference": "town_storefronts", "preferred_chance": 75 },
-            { "role": "mixed_use", "weight": 5 },
+            { "role": "commercial", "weight": 48, "preference": "town_storefronts", "preferred_chance": 75 },
+            { "role": "mixed_use", "weight": 3, "preference": "main_street_mixed", "preferred_chance": 65 },
             { "role": "industrial", "weight": 2 },
             { "role": "recreational", "weight": 10, "preference": "civic_spaces", "preferred_chance": 75 },
             { "role": "institutional", "weight": 15, "preference": "community_services", "preferred_chance": 75 },
             { "role": "transportation", "weight": 2 }
           ],
-          "excluded_forms": [ "parking_front", "apartments" ]
+          "excluded_forms": [ "parking_front", "apartments", "transit_mixed" ]
         },
         {
           "id": "town_services",
@@ -1236,7 +1283,7 @@
           "mix": [
             { "role": "residential", "weight": 5, "preference": "walk_up_homes", "preferred_chance": 65 },
             { "role": "commercial", "weight": 57, "preference": "urban_storefronts", "preferred_chance": 65 },
-            { "role": "mixed_use", "weight": 20, "preference": "mixed_blocks", "preferred_chance": 55 },
+            { "role": "mixed_use", "weight": 20, "preference": "downtown_mixed", "preferred_chance": 70 },
             { "role": "recreational", "weight": 6, "preference": "urban_entertainment", "preferred_chance": 70 },
             { "role": "institutional", "weight": 10 },
             { "role": "transportation", "weight": 2 }
@@ -1250,8 +1297,8 @@
           "characteristic": "mixed_blocks",
           "mix": [
             { "role": "residential", "weight": 22, "preference": "walk_up_homes", "preferred_chance": 65 },
-            { "role": "commercial", "weight": 22, "preference": "urban_storefronts", "preferred_chance": 55 },
-            { "role": "mixed_use", "weight": 36, "preference": "mixed_blocks", "preferred_chance": 65 },
+            { "role": "commercial", "weight": 20, "preference": "urban_storefronts", "preferred_chance": 55 },
+            { "role": "mixed_use", "weight": 38, "preference": "residential_mixed", "preferred_chance": 75 },
             { "role": "recreational", "weight": 10, "preference": "urban_open_space", "preferred_chance": 55 },
             { "role": "institutional", "weight": 10 }
           ],

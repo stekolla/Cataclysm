@@ -17,7 +17,8 @@ namespace citygen {
 thread_local layout_observer observe_layout;
 thread_local placement_observer observe_placement;
 namespace {
-constexpr std::array forms{"compact_housing", "apartments", "street_front", "parking_front"};
+constexpr std::array
+    forms{"compact_housing", "apartments", "street_front", "parking_front", "transit_mixed"};
 } // namespace
 
 auto district_role::ordered_profiles(const std::set<std::string>& selected) const

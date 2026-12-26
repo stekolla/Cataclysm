@@ -111,6 +111,10 @@ Settlement properties use `urban_weight` when the actual settlement size exceeds
 Catalog weights control property selection, not the amount of land a building occupies.
 When listing park or garden variants separately to give them different preferences, divide the
 intended family weight among them, including any retained entry that can select those variants.
+Catalog role overrides affect settlement property selection without changing terrain land use.
+The `transit_mixed` form marks subway-integrated properties. Town centers and high-density
+residential districts exclude it from both early anchors and ordinary infill, leaving it
+available to dense commercial and urban mixed-use cores.
 
 Ordinary settlements share one development footprint across district allocation, local street
 planning, and property placement. Outside small villages, the footprint is a union of two or
