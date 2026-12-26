@@ -5,6 +5,8 @@
 #include "json.h"
 #include "omdata.h"
 #include "overmap_special.h"
+#include "rng.h"
+#include "weighted_list.h"
 
 #include <algorithm>
 #include <array>
@@ -17,6 +19,34 @@ thread_local placement_observer observe_placement;
 namespace {
 constexpr std::array forms{"compact_housing", "apartments", "street_front", "parking_front"};
 } // namespace
+
+auto district_role::ordered_profiles(const std::set<std::string>& selected) const
+    -> std::vector<std::string> {
+    std::vector<std::string> result;
+    result.reserve(profiles.size());
+    if (profiles.empty() || profiles.front().weight == 0) {
+        for (const auto& option : profiles) { result.push_back(option.id); }
+        // Keep the original shuffle and RNG consumption for unweighted lists.
+        for (int last = static_cast<int>(result.size()) - 1; last > 0; --last) {
+            std::swap(result[last], result[rng(0, last)]);
+        }
+        std::erase_if(result, [&](const auto& id) { return selected.contains(id); });
+    } else {
+        weighted_int_list<const std::string*> remaining;
+        for (const auto& option : profiles) {
+            if (!selected.contains(option.id)) { remaining.add(&option.id, option.weight); }
+        }
+        while (remaining.size() > 1) {
+            const auto* id = *remaining.pick();
+            result.push_back(*id);
+            remaining.erase(std::ranges::find_if(remaining, [&](const auto& option) {
+                return option.obj == id;
+            }));
+        }
+        if (!remaining.empty()) { result.push_back(*remaining.begin()->obj); }
+    }
+    return result;
+}
 
 void settings::load(const JsonObject& jo) {
     const auto entries = jo.get_object("catalog");
@@ -93,9 +123,30 @@ void settings::load(const JsonObject& jo) {
         int total_share = 0;
         for (const JsonObject role : obj.get_array("districts")) {
             district_role district;
-            if (!role.read("profiles", district.profiles) || district.profiles.empty()
-                || !std::ranges::all_of(district.profiles, [&](const std::string& id) {
-                       return profiles.contains(id);
+            if (role.has_object("profiles")) {
+                int total_weight = 0;
+                std::set<std::string> ids;
+                for (const JsonMember option : role.get_object("profiles")) {
+                    if (option.is_comment()) { continue; }
+                    const int weight = option.get_int();
+                    if (weight <= 0 || weight > std::numeric_limits<int>::max() - total_weight) {
+                        option.throw_error(
+                            "Expected positive neighborhood weights with an int sum");
+                    }
+                    if (!ids.insert(option.name()).second) {
+                        option.throw_error("Duplicate weighted neighborhood profile");
+                    }
+                    total_weight += weight;
+                    district.profiles.push_back({option.name(), weight});
+                }
+            } else {
+                for (const std::string id : role.get_array("profiles")) {
+                    district.profiles.push_back({id});
+                }
+            }
+            if (district.profiles.empty()
+                || !std::ranges::all_of(district.profiles, [&](const auto& option) {
+                       return profiles.contains(option.id);
                    })) {
                 role.throw_error("Expected known neighborhood profiles", "profiles");
             }

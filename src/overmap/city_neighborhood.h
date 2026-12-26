@@ -44,11 +44,17 @@ struct profile {
 };
 
 struct district_role {
-    std::vector<std::string> profiles;
+    struct profile_option {
+        std::string id;
+        int weight = 0;
+    };
+    std::vector<profile_option> profiles;
     int share = 0;
     int minimum_area = 0;
     bool optional = false;
     bool edge = false;
+
+    auto ordered_profiles(const std::set<std::string>& selected) const -> std::vector<std::string>;
 };
 
 struct recipe {

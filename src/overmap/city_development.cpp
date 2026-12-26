@@ -314,11 +314,8 @@ auto overmap::plan_city(const city& town, const std::set<point_om_omt>& streets,
         bool viable = true;
         for (const auto& role : recipe.districts) {
             const int budget = area * role.share / 100;
-            auto options = role.profiles;
             if (budget >= role.minimum_area) {
-                shuffle_slots(options);
-                for (const auto& name : options) {
-                    if (selected.contains(name)) { continue; }
+                for (const auto& name : role.ordered_profiles(selected)) {
                     const auto& profile = config.profiles.at(name);
                     const bool core = seeds.empty();
                     auto choices = reachable;
@@ -1074,6 +1071,7 @@ auto overmap::develop_city(
             if (town.size < recipe.minimum_size) { continue; }
             districts.clear();
             std::vector<citygen::allocation_seed> seeds;
+            std::set<std::string> selected;
             auto seed_taken = std::vector<bool>(units.size(), false);
             bool viable = true;
             for (const auto& role : recipe.districts) {
@@ -1089,7 +1087,7 @@ auto overmap::develop_city(
                     recipe.districts.size() > 1 && &role == &recipe.districts.front();
                 const auto focus =
                     seeds.empty() ? town.pos : units[seeds.front().unit].slots.front().road;
-                const auto& preferred_profile = config.profiles.at(role.profiles.front());
+                const auto& preferred_profile = config.profiles.at(role.profiles.front().id);
                 const bool quiet_housing =
                     preferred_profile.excluded_forms.contains("apartments")
                     && std::ranges::max_element(
@@ -1114,15 +1112,8 @@ auto overmap::develop_city(
                         role.edge ? -distance : distance, i};
                 };
                 std::ranges::sort(choices, {}, order);
-                auto profile_choices = role.profiles;
-                shuffle_slots(profile_choices);
                 bool seeded = false;
-                for (const auto& id : profile_choices) {
-                    if (std::ranges::any_of(districts, [&](const auto& d) {
-                            return d.profile->id == id;
-                        })) {
-                        continue;
-                    }
+                for (const auto& id : role.ordered_profiles(selected)) {
                     const auto& profile = config.profiles.at(id);
                     for (const int i : choices) {
                         if (seed_taken[i]) { continue; }
@@ -1143,6 +1134,7 @@ auto overmap::develop_city(
                         result.center = town.pos;
                         result.target_area = budget;
                         districts.push_back({&profile, &role, std::move(result)});
+                        selected.insert(id);
                         seeds.push_back({i, budget});
                         seed_taken[i] = true;
                         seeded = true;

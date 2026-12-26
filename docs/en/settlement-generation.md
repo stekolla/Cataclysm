@@ -99,6 +99,13 @@ requirements and the ordinary occurrence budget.
 
 ## Blocks, reserved pads, and frontage
 
+In a regional settlement recipe, a district's `profiles` can be a list of profile IDs for
+uniform ordering, or an object such as `{ "lower_income": 25, "middle_income": 70,
+"upper_income": 5 }` for weighted ordering. Weights are positive integers; they influence which
+eligible profile is tried first, not its land budget. Both the provisional and frontage-first
+allocators try alternatives without replacement and skip profiles already selected for that
+settlement. A candidate must still meet the existing frontage, footprint, and area requirements.
+
 Ordinary settlements share one development footprint across district allocation, local street
 planning, and property placement. Outside small villages, the footprint is a union of two or
 three overlapping rectangles. A seed derived from the saved settlement coordinates varies the
@@ -109,7 +116,7 @@ with a stable tie-break. Terrain, existing routes, and protected sites still con
 can develop; intercity roads are not clipped to the footprint. Island towns keep their
 separate generation rules.
 
-The [shared street planner](../../src/overmap/city_development.cpp#L432) prefers straight links
+The [shared street planner](../../src/overmap/city_development.cpp#L430) prefers straight links
 and aligned junctions. It penalizes short legs and offset returns but still allows bent links
 around terrain and protected sites. Only frontage in provisional districts justifies new local
 blocks, loops, and access stubs. A shortcut between streets serving different districts or

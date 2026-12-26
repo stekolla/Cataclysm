@@ -18,6 +18,7 @@
 #include "map_helpers.h"
 #include "numeric_interval.h"
 #include "options.h"
+#include "overmap/city_neighborhood.h"
 #include "overmap/electric_grid_connection.h"
 #include "overmap/omdata.h"
 #include "overmap/overmap_generation_plan.h"
@@ -30,6 +31,7 @@
 #include "type_id.h"
 #include "ui/game_ui_constants.h"
 #include "units_volume.h"
+#include "utils/scoped_rng.h"
 #include "world.h"
 
 #include <algorithm>
@@ -132,6 +134,57 @@ TEST_CASE(
     const std::vector<citygen::allocation_seed> seeds{{0, 4}, {4, 4}};
     const std::vector<int> expected{0, 0, -1, 1, 1, -1};
     CHECK(citygen::grow(units, seeds) == expected);
+}
+
+TEST_CASE("settlement recipe profile ordering", "[unit][overmap][city]") {
+    const auto load = [](const std::string& choices) {
+        std::istringstream input(
+            R"({"catalog":{"house":1},"profiles":[
+            {"id":"a","mix":[{"role":"residential","weight":100}]},
+            {"id":"b","mix":[{"role":"residential","weight":100}]},
+            {"id":"c","mix":[{"role":"residential","weight":100}]}],
+            "recipes":[{"id":"test","districts":[{"share":100,"minimum_area":1,"profiles":)"
+            + choices + "}]}]}");
+        JsonIn json(input);
+        citygen::settings config;
+        config.load(json.get_object());
+        return config.recipes.front().districts.front();
+    };
+
+    SECTION("weights determine the first trial and leave viable fallbacks") {
+        const bool favor_a = GENERATE(true, false);
+        const auto district = load(
+            favor_a ? R"({"a":1000000,"b":1,"c":1})" : R"({"a":1,"b":1000000,"c":1})");
+        const std::string preferred = favor_a ? "a" : "b";
+        const std::string other = favor_a ? "b" : "a";
+        const auto rng = scoped_rng(1);
+        const auto order = district.ordered_profiles({});
+        REQUIRE(order.size() == 3);
+        CHECK(order.front() == preferred);
+        CHECK(std::ranges::is_permutation(order, std::vector<std::string>{"a", "b", "c"}));
+        CHECK(std::ranges::is_permutation(
+            district.ordered_profiles({preferred}), std::vector<std::string>{other, "c"}));
+        CHECK(district.ordered_profiles({preferred, other}) == std::vector<std::string>{"c"});
+    }
+
+    SECTION("unweighted lists still shuffle before excluding selected profiles") {
+        const auto district = load(R"(["a","b","c"])");
+        const auto order = [&] {
+            const auto rng = scoped_rng(17);
+            return district.ordered_profiles({});
+        }();
+        auto expected = order;
+        std::erase(expected, "b");
+        const auto rng = scoped_rng(17);
+        CHECK(district.ordered_profiles({"b"}) == expected);
+        CHECK(std::ranges::is_permutation(order, std::vector<std::string>{"a", "b", "c"}));
+    }
+
+    SECTION("rejects invalid weighted declarations") {
+        const auto choices =
+            GENERATE(R"({"a":0})", R"({"missing":1})", R"({"a":2147483647,"b":1})");
+        CHECK_THROWS_AS(load(choices), JsonError);
+    }
 }
 
 TEST_CASE("overmap saves preserve surface neighborhood spans", "[data][overmap][city]") {
