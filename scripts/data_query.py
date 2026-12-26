@@ -498,7 +498,7 @@ def locations(args, entries):
             for route in row["registration"]["paths"]:
                 region = route.get("region")
                 weight = (
-                    f" (weight {route['weight']}, urban {route['urban_weight']})"
+                    f" (family {route['family']}, weight {route['weight']}, urban {route['urban_weight']})"
                     if "weight" in route else ""
                 )
                 print(

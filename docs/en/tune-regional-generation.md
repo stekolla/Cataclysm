@@ -19,9 +19,10 @@ more than one seed for a distribution change, and inspect transitions to affecte
 Ordinary settlements and [water-access island towns](#water-access-island-towns) share the
 following bundled settings:
 
-- `city.catalog` controls eligibility and relative candidate weight within a property
-  function, not the mix of functions in a district. `urban_weight`, where set, replaces
-  the base candidate weight at nominal city sizes above ten. See
+- `city.catalog` defines variant eligibility and family membership. `city.families` sets
+  relative candidate frequency, not the mix of functions in a district. A pool counts each
+  eligible family's weight once. `urban_weight` replaces `weight` at actual settlement sizes
+  above ten. See
   [overmap placement](place-a-location-on-the-overmap.md#add-a-building-to-the-settlement-catalog)
   for catalog metadata and fit requirements.
 - `city.profiles` control the attempted property mix and street preferences. `block_depth`

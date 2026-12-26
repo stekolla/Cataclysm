@@ -106,11 +106,12 @@ eligible profile is tried first, not its land budget. Both the provisional and f
 allocators try alternatives without replacement and skip profiles already selected for that
 settlement. A candidate must still meet the existing frontage, footprint, and area requirements.
 
-Settlement properties use `urban_weight` when the actual settlement size exceeds 10, and
-`weight` otherwise. This applies to early large-property anchors as well as ordinary infill.
-Catalog weights control property selection, not the amount of land a building occupies.
-When listing park or garden variants separately to give them different preferences, divide the
-intended family weight among them, including any retained entry that can select those variants.
+Settlement properties use the family's `urban_weight` when the actual settlement size exceeds 10
+and its `weight` otherwise. Preferred infill, general infill, and early large-property anchors
+each count the family once if at least one variant meets that pool's role, form, preference, size,
+and other candidate filters. After drawing a family, the generator selects one of the pool's
+variants uniformly and attempts placement with the existing footprint and access checks.
+Family weights control candidate frequency, not occupied area or guaranteed placement counts.
 Catalog role overrides affect settlement property selection without changing terrain land use.
 The `transit_mixed` form marks subway-integrated properties. Town centers and high-density
 residential districts exclude it from both early anchors and ordinary infill, leaving it

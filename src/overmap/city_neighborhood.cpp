@@ -21,6 +21,25 @@ constexpr std::array
     forms{"compact_housing", "apartments", "street_front", "parking_front", "transit_mixed"};
 } // namespace
 
+void building_pool::add(const building& variant, int family_weight) {
+    if (family_weight <= 0) { return; }
+    const auto [it, inserted] = family_indices.try_emplace(variant.family, families.size());
+    if (inserted) {
+        families.add({&variant}, family_weight);
+    } else {
+        (families.begin() + it->second)->obj.push_back(&variant);
+    }
+}
+
+auto building_pool::pick() const -> const building* {
+    return pick(weighted_list_detail::gen_rand_i());
+}
+
+auto building_pool::pick(unsigned int family_roll) const -> const building* {
+    const auto* variants = families.pick(family_roll);
+    return variants ? random_entry(*variants) : nullptr;
+}
+
 auto district_role::ordered_profiles(const std::set<std::string>& selected) const
     -> std::vector<std::string> {
     std::vector<std::string> result;
@@ -50,28 +69,43 @@ auto district_role::ordered_profiles(const std::set<std::string>& selected) cons
 }
 
 void settings::load(const JsonObject& jo) {
+    std::map<std::string, size_t> family_indices;
+    building_family total;
+    for (const JsonMember member : jo.get_object("families")) {
+        if (member.is_comment()) { continue; }
+        const auto details = member.get_object();
+        const building_family family{details.get_int("weight"), details.get_int("urban_weight")};
+        if (family.weight < 0 || family.urban_weight < 0
+            || family.weight > std::numeric_limits<int>::max() - total.weight
+            || family.urban_weight > std::numeric_limits<int>::max() - total.urban_weight) {
+            member.throw_error("Expected nonnegative settlement family weights with int sums");
+        }
+        if (member.name().empty()
+            || !family_indices.emplace(member.name(), families.size()).second) {
+            member.throw_error("Expected a unique nonempty settlement building family");
+        }
+        total.weight += family.weight;
+        total.urban_weight += family.urban_weight;
+        families.push_back(family);
+    }
     const auto entries = jo.get_object("catalog");
     for (const JsonMember member : entries) {
         if (member.is_comment()) { continue; }
         building entry;
         entry.id = member.name();
         entry.special = overmap_special_id(entry.id);
-        if (member.test_int()) {
-            entry.weight = member.get_int();
-            entry.urban_weight = entry.weight;
-        } else {
-            const auto details = member.get_object();
-            entry.weight = details.get_int("weight");
-            entry.urban_weight = details.get_int("urban_weight", entry.weight);
-            entry.role = details.get_enum_value("role", oter_land_use::none);
-            details.read("form", entry.form);
-            details.read("preferences", entry.preferences);
-            if (!entry.form.empty() && std::ranges::find(forms, entry.form) == forms.end()) {
-                details.throw_error("Unknown neighborhood development form", "form");
-            }
+        const auto details = member.get_object();
+        const auto family = family_indices.find(details.get_string("family"));
+        if (family == family_indices.end()) {
+            details.throw_error("Unknown settlement building family", "family");
         }
-        if (entry.weight < 0 || entry.urban_weight < 0) {
-            member.throw_error("City building weights cannot be negative");
+        entry.family = family->second;
+        entry.urban_only = details.get_bool("urban_only", false);
+        entry.role = details.get_enum_value("role", oter_land_use::none);
+        details.read("form", entry.form);
+        details.read("preferences", entry.preferences);
+        if (!entry.form.empty() && std::ranges::find(forms, entry.form) == forms.end()) {
+            details.throw_error("Unknown neighborhood development form", "form");
         }
         catalog.push_back(std::move(entry));
     }
@@ -174,9 +208,16 @@ void settings::load(const JsonObject& jo) {
     }
 }
 
+auto settings::weight(const building& variant, int settlement_size) const -> int {
+    const auto& family = families[variant.family];
+    if (settlement_size > 10) { return family.urban_weight; }
+    return variant.urban_only ? 0 : family.weight;
+}
+
 void settings::finalize() {
     for (building& entry : catalog) {
-        if (entry.weight == 0 && entry.urban_weight == 0) { continue; }
+        const auto& family = families[entry.family];
+        if ((entry.urban_only || family.weight == 0) && family.urban_weight == 0) { continue; }
         if (!entry.special.is_valid()) {
             const oter_type_str_id terrain(entry.special.str());
             if (!terrain.is_valid()) {

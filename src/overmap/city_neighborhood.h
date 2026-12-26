@@ -2,8 +2,10 @@
 
 #include "coordinates.h"
 #include "type_id.h"
+#include "weighted_list.h"
 
 #include <array>
+#include <cstddef>
 #include <map>
 #include <set>
 #include <string>
@@ -15,16 +17,32 @@ class JsonOut;
 enum class oter_land_use;
 
 namespace citygen {
+struct building_family {
+    int weight = 0;
+    int urban_weight = 0;
+};
+
 struct building {
     std::string id;
     overmap_special_id special;
-    int weight = 0;
-    int urban_weight = 0;
+    size_t family = 0;
+    bool urban_only = false;
     oter_land_use role{};
     std::string form;
     std::set<std::string> preferences;
     std::vector<tripoint_rel_omt> surface;
     std::vector<tripoint_rel_omt> footprint;
+};
+
+class building_pool {
+public:
+    void add(const building& variant, int family_weight);
+    auto pick() const -> const building*;
+    auto pick(unsigned int family_roll) const -> const building*;
+
+private:
+    std::map<size_t, size_t> family_indices;
+    weighted_int_list<std::vector<const building*>> families;
 };
 
 struct mix_entry {
@@ -70,6 +88,10 @@ struct settings {
 
     void load(const JsonObject& jo);
     void finalize();
+    auto weight(const building& variant, int settlement_size) const -> int;
+
+private:
+    std::vector<building_family> families;
 };
 
 struct row_span {

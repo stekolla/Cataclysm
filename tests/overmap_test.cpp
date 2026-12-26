@@ -37,6 +37,7 @@
 #include <algorithm>
 #include <array>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <vector>
 
@@ -139,7 +140,8 @@ TEST_CASE(
 TEST_CASE("settlement recipe profile ordering", "[unit][overmap][city]") {
     const auto load = [](const std::string& choices) {
         std::istringstream input(
-            R"({"catalog":{"house":1},"profiles":[
+            R"({"families":{"houses":{"weight":1,"urban_weight":1}},
+            "catalog":{"house":{"family":"houses"}},"profiles":[
             {"id":"a","mix":[{"role":"residential","weight":100}]},
             {"id":"b","mix":[{"role":"residential","weight":100}]},
             {"id":"c","mix":[{"role":"residential","weight":100}]}],
@@ -184,6 +186,56 @@ TEST_CASE("settlement recipe profile ordering", "[unit][overmap][city]") {
         const auto choices =
             GENERATE(R"({"a":0})", R"({"missing":1})", R"({"a":2147483647,"b":1})");
         CHECK_THROWS_AS(load(choices), JsonError);
+    }
+}
+
+TEST_CASE(
+    "settlement family weights are independent of eligible variant count",
+    "[unit][overmap][city]") {
+    const auto load = [](const std::string& catalog) {
+        std::istringstream input(
+            R"({"families":{"a":{"weight":2,"urban_weight":3},"b":{"weight":1,"urban_weight":1}},
+                "catalog":)"
+            + catalog + R"(,"profiles":[{"id":"test","mix":[{"role":"residential","weight":100}]}],
+                "recipes":[{"id":"test","districts":[{"share":100,"minimum_area":1,"profiles":["test"]}]}]})");
+        JsonIn json(input);
+        citygen::settings config;
+        config.load(json.get_object());
+        return config;
+    };
+    SECTION("adding variants does not change any family ticket in a candidate pool") {
+        const auto config = load(
+            R"({"a1":{"family":"a"},"a2":{"family":"a","urban_only":true},"b":{"family":"b"}})");
+        const auto& a1 = config.catalog[0];
+        const auto& a2 = config.catalog[1];
+        const auto& b = config.catalog[2];
+        CHECK(config.weight(a2, 10) == 0);
+        CHECK(config.weight(a2, 11) > 0);
+        for (const int size : {10, 11}) {
+            citygen::building_pool original;
+            original.add(a1, config.weight(a1, size));
+            original.add(b, config.weight(b, size));
+            auto expanded = original;
+            expanded.add(a2, config.weight(a2, size));
+
+            const auto rng = scoped_rng(17);
+            std::set<std::string> selected;
+            for (unsigned int roll = 0; roll < 24; ++roll) {
+                const auto* before = original.pick(roll);
+                const auto* after = expanded.pick(roll);
+                REQUIRE(before);
+                REQUIRE(after);
+                CHECK(after->family == before->family);
+                selected.insert(after->id);
+            }
+            CHECK(selected.contains(a1.id));
+            CHECK(selected.contains(b.id));
+            CHECK(selected.contains(a2.id) == (size == 11));
+        }
+    }
+    SECTION("each entry must name a defined family") {
+        const auto catalog = GENERATE(R"({"site":{}})", R"({"site":{"family":"missing"}})");
+        CHECK_THROWS_AS(load(catalog), JsonError);
     }
 }
 

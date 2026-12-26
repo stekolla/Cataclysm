@@ -375,7 +375,7 @@ auto overmap::plan_city(const city& town, const std::set<point_om_omt>& streets,
                 for (const auto& entry : config.catalog) {
                     if (entry.surface.size() < 6
                         || entry.surface.size() > static_cast<size_t>(district.budget)
-                        || (town.size > 10 ? entry.urban_weight : entry.weight) <= 0
+                        || config.weight(entry, town.size) <= 0
                         || !compatible(entry, *district.kind)
                         || (!district.kind->characteristic.empty()
                             && !entry.preferences.contains(district.kind->characteristic))) {
@@ -862,7 +862,7 @@ auto overmap::develop_city(
     unsigned int seed, const citygen::settlement_plan* plan) -> std::vector<citygen::neighborhood> {
     const auto& config = get_mapgen_settings().city_spec.neighborhoods;
     const auto weight = [&](const citygen::building& entry) {
-        return town.size > 10 ? entry.urban_weight : entry.weight;
+        return config.weight(entry, town.size);
     };
     const auto allocation_rng = scoped_rng(overmap_generation::mix(seed, 2));
     const auto local_cache = overmap_connection::scoped_subtype_cache();
@@ -1348,8 +1348,8 @@ auto overmap::develop_city(
                 if (choice != mix.end()) { opportunities.back() = &*choice; }
             }
             shuffle_slots(slots);
-            weighted_int_list<const citygen::building*> anchors;
-            weighted_int_list<const citygen::building*> pad_anchors;
+            citygen::building_pool anchors;
+            citygen::building_pool pad_anchors;
             for (const auto& entry : config.catalog) {
                 if (entry.surface.size() < 3 || !compatible(entry, *district.profile)
                     || !std::ranges::any_of(opportunities, [&](const auto* choice) {
@@ -1357,19 +1357,19 @@ auto overmap::develop_city(
                        })) {
                     continue;
                 }
-                anchors.add(&entry, weight(entry));
+                anchors.add(entry, weight(entry));
                 if (district.pad && entry.surface.size() >= 6
                     && entry.surface.size() <= district.pad->size()
                     && (district.profile->characteristic.empty()
                         || entry.preferences.contains(district.profile->characteristic))) {
-                    pad_anchors.add(&entry, weight(entry));
+                    pad_anchors.add(entry, weight(entry));
                 }
             }
-            const auto try_anchor = [&](const auto& candidates, bool use_pad) {
+            const auto try_anchor = [&](const citygen::building_pool& candidates, bool use_pad) {
                 for (int attempt = 0; attempt < 5; ++attempt) {
-                    const auto candidate = candidates.pick();
+                    const auto* candidate = candidates.pick();
                     if (!candidate) { break; }
-                    const auto& entry = **candidate;
+                    const auto& entry = *candidate;
                     const auto slot = std::ranges::find_if(slots, [&](const auto& s) {
                         if (use_pad && !district.pad->contains(s.land)) { return false; }
                         const bool can_use_rear_land =
@@ -1399,10 +1399,9 @@ auto overmap::develop_city(
             if (!try_anchor(pad_anchors, true)) { try_anchor(anchors, false); }
         }
 
-        using building_pool = weighted_int_list<const citygen::building*>;
         struct property_pools {
-            building_pool all;
-            building_pool preferred;
+            citygen::building_pool all;
+            citygen::building_pool preferred;
             weighted_int_list<const citygen::mix_entry*> fallback;
         };
         const auto& mix = district.profile->mix;
@@ -1415,9 +1414,9 @@ auto overmap::develop_city(
                     || district.profile->excluded_forms.contains(entry.form)) {
                     continue;
                 }
-                pool.all.add(&entry, weight(entry));
+                pool.all.add(entry, weight(entry));
                 if (!choice.preference.empty() && entry.preferences.contains(choice.preference)) {
-                    pool.preferred.add(&entry, weight(entry));
+                    pool.preferred.add(entry, weight(entry));
                 }
             }
             for (const auto& other : mix) {
@@ -1428,11 +1427,11 @@ auto overmap::develop_city(
         const auto infill_rng = scoped_rng(overmap_generation::mix(district_seed, 4));
         const auto choose_property = [&](const citygen::mix_entry& choice, const frontage& slot) {
             ++district.result.attempts[io::enum_to_string(choice.role)];
-            const auto try_subset = [&](const building_pool& candidates) {
+            const auto try_subset = [&](const citygen::building_pool& candidates) {
                 for (int attempt = 0; attempt < 5; ++attempt) {
-                    const auto entry = candidates.pick();
+                    const auto* entry = candidates.pick();
                     if (!entry) { break; }
-                    if (place(**entry, slot, belongs)) { return true; }
+                    if (place(*entry, slot, belongs)) { return true; }
                 }
                 return false;
             };

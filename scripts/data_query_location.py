@@ -333,12 +333,17 @@ class LocationIndex:
             return None
         entry = declarations[BASELINE][-1]
         city = obj(entry.data.get("city"))
+        families = obj(city.get("families"))
         for identity, definition in obj(city.get("catalog")).items():
             if identity == "//":
                 continue
             metadata = obj(definition)
-            weight = definition if type(definition) is int else metadata.get("weight")
-            urban_weight = metadata.get("urban_weight", weight)
+            family = metadata.get("family")
+            known_family = isinstance(family, str) and family in families
+            weights = obj(families[family]) if known_family else {}
+            weight = weights.get("weight")
+            urban_weight = weights.get("urban_weight")
+            urban_only = metadata.get("urban_only", False)
             target = self._special_key(identity)
             if target not in self.nodes and (TERRAIN, identity) in self.nodes:
                 synthesized = self._special_key(f"FakeSpecial_{identity}")
@@ -346,17 +351,22 @@ class LocationIndex:
             self.city_candidates.add(target)
             field = f"city.catalog.{identity}"
             self.edge(BASELINE, target, "city_catalog", field, entry.source,
-                      region=BASELINE[1], weight=weight, urban_weight=urban_weight,
+                      region=BASELINE[1], family=family, weight=0 if urban_only is True else weight,
+                      urban_weight=urban_weight,
                       **{name: metadata[name] for name in ("role", "form", "preferences")
                          if name in metadata})
             if target not in self.nodes:
                 self.finding(target, "error", "missing_city_building",
                              f"Catalog references missing building {identity!r}",
                              entry.source, field=field)
-            if any(type(value) is not int or value < 0 for value in (weight, urban_weight)):
+            if not known_family:
+                self.finding(target, "error", "unknown_city_family",
+                             f"Catalog entry {identity!r} must name a defined family",
+                             entry.source, field=f"{field}.family")
+            elif any(type(value) is not int or value < 0 for value in (weight, urban_weight)):
                 self.finding(target, "error", "invalid_city_weight",
-                             f"Invalid catalog weight for {identity!r}",
-                             entry.source, field=field)
+                             f"Invalid catalog weight for family {family!r}",
+                             entry.source, field=f"city.families.{family}")
         for member in ("required_specials", "optional_specials"):
             for index, rule in enumerate(array(obj(entry.data.get("isolated_city")).get(member))):
                 identity = obj(rule).get("special")
@@ -659,7 +669,7 @@ class LocationIndex:
                     routes.append({"kind": kind, "id": key[1], "field": edge["field"],
                                    "source": edge["source"],
                                    **{name: edge[name] for name in (
-                                       "region", "weight", "urban_weight", "role", "form",
+                                       "region", "family", "weight", "urban_weight", "role", "form",
                                        "preferences", "constraints"
                                    ) if name in edge}})
         seen = set()

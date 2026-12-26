@@ -50,7 +50,7 @@ for the placement definition.
   before replacing their mapgen. If a footprint change needs new IDs, audit the affected
   references rather than renaming everything to the draft IDs.
 - Preserve existing occurrence rules, placement filters, rotations, connections, catalog
-  weights, role, form, and preferences unless the design calls for changing them. Keep
+  family, role, form, and preferences unless the design calls for changing them. Keep
   existing access declarations where the geometry still satisfies them; update and verify
   any that move. Retain existing weighted variants where they still fit the new contract.
 - Preserve [mission targets](implement-a-quest.md#mission-targets), including terrain matches
@@ -60,12 +60,21 @@ for the placement definition.
 
 ## Add a building to the settlement catalog
 
-For settlement buildings, add the building or terrain ID and a relative weight to `city.catalog` in
+For settlement buildings, add the building or terrain ID with an explicit `family` to `city.catalog` in
 [shared map generation settings](../../data/json/regional_map_settings.json). A `city_building`
 definition alone does not make a building eligible. Catalog eligibility is separate from a
-standalone special's occurrence and distance rules. Use a numeric weight for a simple entry,
-or an object with `weight` and the additional metadata you need:
+standalone special's occurrence and distance rules.
 
+Reuse an existing family for buildings of comparable function, gameplay utility, and scale.
+Variants share the family's selection weight; adding one does not give the family more weight
+in a pool it already qualifies for. A genuinely new family needs explicit nonnegative `weight`
+and `urban_weight` values under `city.families`. Check its frequency separately from its footprint.
+
+An entry such as `{ "family": "grocery_stores", "preferences": [ "town_storefronts" ] }`
+can use these additional fields:
+
+- `urban_only` limits this variant to settlements above size 10 without restricting other
+  members of its family.
 - `role` overrides the function inferred from consistent surface `land_use`. Set it
   explicitly when the site's surface is unclassified or serves several distinct functions.
 - `form` describes the development pattern and lets profiles exclude incompatible forms.
@@ -81,6 +90,7 @@ neighborhoods:
 | `apartments`      | Apartment buildings and complexes.                             |
 | `street_front`    | Continuous or attached development that assumes a dense block. |
 | `parking_front`   | Properties dominated by parking or a vehicle forecourt.        |
+| `transit_mixed`   | Mixed-use blocks with integrated subway access.                |
 
 Soft preferences can overlap. Review the surface recipe, its entrances, and all selectable
 frontage variants before tagging an entry. Leave a preference off if only some variants

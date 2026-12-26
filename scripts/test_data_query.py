@@ -235,8 +235,9 @@ class DataQueryTests(unittest.TestCase):
                 {"overmap": "workshop_roof", "point": [0, 0, 1]},
             ]},
             {"type": "region_settings", "id": "default",
-             "city": {"catalog": {"workshop": {"weight": 0, "urban_weight": 4,
-                                               "preferences": ["service_sites"]}, "null": 1}}},
+             "city": {"families": {"workshops": {"weight": 3, "urban_weight": 4}},
+                      "catalog": {"workshop": {"family": "workshops", "urban_only": True,
+                                               "preferences": ["service_sites"]}}}},
             {"type": "mapgen", "method": "json", "om_terrain": "workshop",
              "object": {"palettes": ["outer"], "place_nested": [
                  {"chunks": [["room", 2], ["null", 1]]},
@@ -258,6 +259,7 @@ class DataQueryTests(unittest.TestCase):
         self.assertEqual(row["registration"]["status"], "registered")
         route, = row["registration"]["paths"]
         self.assertEqual((route["region"], route["weight"], route["urban_weight"]), ("default", 0, 4))
+        self.assertEqual(route["family"], "workshops")
         self.assertEqual(route["preferences"], ["service_sites"])
         terrain = next(node for node in row["definitions"] if node["type"] == "overmap_terrain"
                        and node["id"] == "workshop")

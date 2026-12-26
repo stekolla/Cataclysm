@@ -176,7 +176,7 @@ mapgen key also traces the placements that use it. `--all` audits declared place
 targets, and terrain or regular mapgen not covered by those placements. Nested and update mapgen
 are not independent natural placement candidates.
 
-The trace shows special constraints and tile positions (including `z`), city catalog base and urban
+The trace shows special constraints and tile positions (including `z`), city catalog family and effective base and urban
 weights, baseline registrations, terrain variants, mapgen layouts, palettes, nested chunks, and
 declared encounter, loot, and vehicle dependencies. `--json` is shorthand for `--format json`.
 Each structured result has `id`, `type`, `registration`, `definitions`, `relationships`, and
