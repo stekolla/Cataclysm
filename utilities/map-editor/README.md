@@ -477,6 +477,22 @@ location, a floor-wide recipe for each rectangular level, and individual recipes
 occupied tiles on irregular levels. All these floors can be opened in the existing editor
 and in the generated map viewer. No padding terrain is registered for holes.
 
+### Stage a multi-building draft
+
+Keep one editable construction draft for the whole site. In the brief, record each
+building's horizontal allocation on every occupied level and identify shared areas that
+must not change during building passes. Lay out shared surfaces and frontage first.
+Add the shells and name the entrance spaces on both sides of each opening before
+partitioning the interiors. Keep those names, approaches, and compound routes stable
+as you add rooms, stairs, furnishings, and population building by building.
+
+The architecture command validates the whole candidate, not the scope of the edit.
+A valid edit can still change an unrelated building or shared area. Before accepting
+each pass, compare its plan and per-floor preview with the previous accepted draft.
+Check both the cells and the declarations: for example, deleting a route or moving
+an exact item can leave the terrain and furniture preview unchanged. Keep building
+allocations in the brief rather than adding overlapping space masks.
+
 ### Furnish an approved architectural draft
 
 Edit the draft's `plan`, or add these fields to the original plan. Keep the terrain and space
