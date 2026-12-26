@@ -224,8 +224,8 @@ auto overmap::plan_city(const city& town, const std::set<point_om_omt>& streets,
             const tripoint_om_omt tile{p, 0};
             if (inbounds(tile, 1) && city_land(ter(tile)) && !ter(tile)->is_lake()
                 && !ter(tile)->is_lake_shore() && !streets.contains(p)
-                && !required_unique_tiles.contains(tile)
-                && !overmap_special_placements.contains(tile) && footprint.owns(cities, p)) {
+                && !unique_site_tiles.contains(tile) && !overmap_special_placements.contains(tile)
+                && footprint.owns(cities, p)) {
                 vacant.insert(p);
             }
         }
@@ -402,7 +402,7 @@ auto overmap::plan_city(const city& town, const std::set<point_om_omt>& streets,
                                         const auto at =
                                             origin + om_direction::rotate(offset, rotation);
                                         const auto claim = plan.owners.find(at.xy());
-                                        return !required_unique_tiles.contains(at)
+                                        return !unique_site_tiles.contains(at)
                                             && !overmap_special_placements.contains(at)
                                             && (at.z() != 0
                                                 || (claim != plan.owners.end()
@@ -439,7 +439,7 @@ void overmap::build_city_blocks(
     };
     const auto roadable = [&](point_om_omt p) {
         const tripoint_om_omt at{p, 0};
-        if (!inbounds(at, 1) || !footprint.owns(cities, p) || required_unique_tiles.contains(at)
+        if (!inbounds(at, 1) || !footprint.owns(cities, p) || unique_site_tiles.contains(at)
             || overmap_special_placements.contains(at) || !city_land(ter(at)) || ter(at)->is_lake()
             || ter(at)->is_lake_shore() || !road.can_start_at(ter(at))) {
             return false;
@@ -510,8 +510,8 @@ void overmap::build_city_blocks(
     const auto frontage_available = [&](point_om_omt p) {
         const tripoint_om_omt at{p, 0};
         return inbounds(at, 1) && footprint.owns(cities, p) && city_land(ter(at))
-            && !ter(at)->is_lake() && !ter(at)->is_lake_shore()
-            && !required_unique_tiles.contains(at) && !overmap_special_placements.contains(at);
+            && !ter(at)->is_lake() && !ter(at)->is_lake_shore() && !unique_site_tiles.contains(at)
+            && !overmap_special_placements.contains(at);
     };
     std::vector<bool> frontage_marks(OMAPX * OMAPY);
     std::vector<point_om_omt> added_frontage;
@@ -834,7 +834,7 @@ auto overmap::develop_city(
             && (!plan
                 || (footprint.owns(cities, p) && !ter(tile)->is_lake()
                     && !ter(tile)->is_lake_shore()))
-            && !overmap_special_placements.contains(tile) && !required_unique_tiles.contains(tile)
+            && !overmap_special_placements.contains(tile) && !unique_site_tiles.contains(tile)
             && !generated_neighborhood_tiles_.contains(p);
     };
     const auto planned_owner = [&](point_om_omt p) {
@@ -950,8 +950,7 @@ auto overmap::develop_city(
         [&](const citygen::building& entry, const property_pose& pose, const auto& allowed) {
             if (!std::ranges::all_of(entry.footprint, [&](const auto& offset) {
                     const auto p = pose.origin + om_direction::rotate(offset, pose.rotation);
-                    return !overmap_special_placements.contains(p)
-                        && !required_unique_tiles.contains(p)
+                    return !overmap_special_placements.contains(p) && !unique_site_tiles.contains(p)
                         && (p.z() != 0 || (allowed(p.xy()) && vacant(p.xy())));
                 })) {
                 return false;

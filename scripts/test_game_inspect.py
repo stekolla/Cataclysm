@@ -252,15 +252,18 @@ class InspectorTest(unittest.TestCase):
             ("region", "fixture", 1, 0, 3),
         ])
 
-    def test_region_city_settings_are_forwarded_without_overriding_unspecified_values(self):
+    def test_region_options_are_forwarded_without_overriding_unspecified_values(self):
         calls = []
 
         def worker(*args, **kwargs):
             calls.append(kwargs)
             return {"format_version": 1, "generation": {}, "overmaps": []}
 
-        inspect.execute(inspect.parse_args(["region", "--city-spacing", "5", "--street-layout"]), worker)
-        self.assertEqual(calls, [{"city_settings": (None, 5), "street_layout": True}])
+        inspect.execute(
+            inspect.parse_args(["region", "--city-spacing", "5", "--center=-24,24", "--street-layout"]),
+            worker,
+        )
+        self.assertEqual(calls, [{"city_settings": (None, 5), "street_layout": True, "center": (-24, 24)}])
 
     def test_worker_subprocess_contract_and_cleanup(self):
         scratch = inspect.ROOT / "out"

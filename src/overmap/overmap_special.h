@@ -97,6 +97,7 @@ template <> struct enum_traits<overmap_special_subtype> {
 };
 
 struct overmap_special_data;
+struct rotated_special_footprint;
 struct special_placement_result;
 
 namespace overmap_site {
@@ -141,7 +142,7 @@ public:
     auto longest_side() const -> int;
     auto all_terrains() const -> std::vector<oter_str_id>;
     auto preview_terrains() const -> std::vector<overmap_special_terrain>;
-    auto required_locations() const -> std::vector<overmap_special_locations>;
+    auto required_locations() const -> const std::vector<overmap_special_locations>&;
     auto site_anchors() const -> const std::vector<overmap_site::anchor>&;
 
     auto place(overmap& om, const tripoint_om_omt& origin, om_direction::type dir) const
@@ -159,6 +160,7 @@ public:
     bool was_loaded = false;
     void load(const JsonObject& jo, const std::string& src);
     void finalize();
+    void finalize_footprint();
     void finalize_mapgen_parameters();
     void check() const;
     std::vector<overmap_special_connection> connections;
@@ -171,6 +173,9 @@ public:
     auto can_spawn_in_dimension(const dimension_id& dim_id, bool dim_inherits_base) const -> bool;
 
 private:
+    friend class overmap;
+    auto footprint(om_direction::type rotation) const -> const rotated_special_footprint&;
+
     /// Dimension IDs this special is restricted to.  Empty = primary dimension only.
     std::vector<std::string> dimensions_;
     overmap_special_subtype subtype_;

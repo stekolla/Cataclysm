@@ -107,6 +107,13 @@ def relative_position(value):
     return tuple(bounded(-1_000_000, 1_000_000)(part) for part in values)
 
 
+def overmap_center(value):
+    values = value.split(",")
+    if len(values) != 2:
+        raise argparse.ArgumentTypeError("expected x,y in overmap coordinates")
+    return tuple(bounded(-10_000, 10_000)(part) for part in values)
+
+
 def parse_args(argv):
     parser = argparse.ArgumentParser(
         prog="game-inspect", description="Generate and inspect maps with the real game engine.",
@@ -169,6 +176,7 @@ def parse_args(argv):
 
     region = command("region", "summarize normal overmap generation", seeded=True)
     region.add_argument("--overmaps", type=bounded(1, MAX_OVERMAPS), default=1)
+    region.add_argument("--center", type=overmap_center, help="center of the sample in overmap coordinates (default: 0,0)")
     region.add_argument("--city-size", type=bounded(4, 12), help="override the fresh world's city size")
     region.add_argument("--city-spacing", type=bounded(2, 5), help="override the fresh world's city spacing")
     region.add_argument("--street-layout", action="store_true", help="capture spatial states during street generation")
@@ -228,7 +236,7 @@ def read_result(path):
 
 
 def run_worker(mode, location, seed, rotate, limit, *, trace=None, trace_at=None, city_settings=None,
-               street_layout=False, draft_root=None):
+               street_layout=False, center=None, draft_root=None):
     scratch = ROOT / "out"
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="game-inspect-", dir=scratch) as directory:
@@ -240,8 +248,10 @@ def run_worker(mode, location, seed, rotate, limit, *, trace=None, trace_at=None
         command = [ROOT / WORKER, mode, location, str(seed), str(rotate), str(limit), user, output]
         if trace is not None:
             command += [companion, str(trace), *(str(value) for value in trace_at or ())]
-        if city_settings is not None or street_layout:
+        if city_settings is not None or street_layout or center is not None:
             command += [str(value) if value is not None else "-" for value in (city_settings or (None, None))]
+        if center is not None:
+            command += [str(value) for value in center]
         if street_layout:
             command.append("street-layout")
         log = directory / "worker.log"
@@ -750,6 +760,8 @@ def execute(args, worker=run_worker):
         options = {"city_settings": city_settings} if any(value is not None for value in city_settings) else {}
         if args.street_layout:
             options["street_layout"] = True
+        if args.center is not None:
+            options["center"] = args.center
         data = worker("region", args.location or "-", args.seed, 0, args.overmaps, **options)
         return region_result(data, args)
     trace = getattr(args, "trace", None)

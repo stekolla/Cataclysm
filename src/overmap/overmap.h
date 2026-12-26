@@ -31,6 +31,7 @@
 #include <set>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 #include <weighted_list.h>
@@ -306,6 +307,9 @@ public:
 
     void ter_set(const tripoint_om_omt& p, const oter_id& id);
     auto ter(const tripoint_om_omt& p) const -> const oter_id&;
+    auto is_unique_site_reserved(const tripoint_om_omt& p) const -> bool {
+        return unique_site_tiles.contains(p);
+    }
     auto join_used_at(const om_pos_dir&) -> std::string*;
     auto mapgen_args(const tripoint_om_omt&) -> std::optional<mapgen_arguments>*;
 
@@ -520,17 +524,27 @@ public:
     void serialize_view(std::ostream& fout) const;
 
 private:
-    enum class generation_stage { complete, settlement_sites, before_optional_sites };
+    enum class generation_stage { complete, settlement_sites };
     void generate(
         overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
         generation_stage stage = generation_stage::complete);
     void place_planned_uniques(
         overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
-        unsigned int dimension_seed, bool required);
-    std::set<tripoint_om_omt> required_unique_tiles;
-    std::vector<std::pair<tripoint_om_omt, cube_direction>> pending_required_road_access;
-    bool defer_required_road_access = false;
-    void connect_required_road_access(unsigned int seed);
+        unsigned int dimension_seed);
+    std::unordered_set<tripoint_om_omt> unique_site_tiles;
+    struct pending_unique_connection {
+        overmap_connection_id connection;
+        tripoint_om_omt endpoint;
+        cube_direction direction;
+        std::optional<point_om_omt> town;
+    };
+    std::vector<pending_unique_connection> pending_unique_connections;
+    bool defer_unique_connections = false;
+    void connect_unique_road_access(unsigned int seed);
+    void connect_unique_infrastructure(unsigned int seed);
+    auto connect_special(
+        const pending_unique_connection& access, bool must_be_unexplored,
+        const std::vector<tripoint_om_omt>& site_tiles) -> bool;
     auto generate_over(int z) -> bool;
 
     auto get_nearest_city(const tripoint_om_omt& p) const -> const city&;

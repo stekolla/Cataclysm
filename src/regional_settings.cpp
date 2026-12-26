@@ -6,6 +6,7 @@
 #include "json.h"
 #include "mapgen/map_extras.h"
 #include "overmap/overmap_special.h"
+#include "overmap/unique_site_batch.h"
 #include "rng.h"
 #include "string_formatter.h"
 #include "string_id.h"
@@ -368,7 +369,10 @@ void finalize_mapgen_settings() {
     baseline->finalize();
 }
 
-void reset_mapgen_settings() { baseline.reset(); }
+void reset_mapgen_settings() {
+    overmap_unique_sites::reset_world_cache();
+    baseline.reset();
+}
 
 void groundcover_extra::finalize() // FIXME: return bool for failure
 {

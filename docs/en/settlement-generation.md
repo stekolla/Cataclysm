@@ -7,34 +7,32 @@ To add a catalog building, see [overmap placement](place-a-location-on-the-overm
 
 ## Generation order and unique-site previews
 
-1. The [overmap generator](../../src/overmap/overmap.cpp#L3398) establishes natural terrain
+1. The [overmap generator](../../src/overmap/overmap.cpp) establishes natural terrain
    and shared border crossing candidates, then selects ordinary settlement centers and
-   sizes. It reserves required unique sites before building the intercity backbone.
-2. The [road builder](../../src/overmap/road_network.cpp#L326) lays out intercity roads
-   and attempts deferred required-site road approaches against the backbone before
-   district allocation. It reports a failed approach rather than counting a stub or
-   relying on later neighborhood streets to resolve it.
-3. The [ordinary settlement pass](../../src/overmap/overmap.cpp#L4392) assigns provisional
+   sizes. It resolves and reserves globally unique sites before development. Required
+   sites have priority and can retry using their fallback terrain; optional sites keep
+   their authored occurrence rolls. City constraints use the selected settlement centers.
+2. The [road builder](../../src/overmap/road_network.cpp) routes arterials around the
+   reserved footprints and tries to connect surface site approaches to the backbone
+   before allocating districts.
+3. The ordinary settlement pass assigns provisional
    districts around the existing roads. It adds collectors and locals across each
    settlement as a whole, then seeds sewer access at suitable junctions. Ordinary
    property placement begins after these street layouts are built.
-4. The [property planner](../../src/overmap/city_development.cpp#L821) reconciles the plan
+4. The [property planner](../../src/overmap/city_development.cpp) reconciles the plan
    against actual frontage before placing properties. Water-access island towns
-   develop separately. Optional unique sites follow. The rural pass then adds local
-   frontage and places ordinary specials. The generator prunes stale neighborhood and
-   road metadata and reports unresolved road access.
+   develop separately. Remaining site connections, including underground access,
+   can use the infrastructure built by these passes. The rural pass then adds local
+   frontage and places ordinary specials. Reservations protect every footprint level
+   through terrain cleanup. The generator reports unresolved road access.
 
-Unique-site planning uses two cutoffs in this same pipeline. `settlement_sites` stops after
-ordinary settlement selection, before reservations and roads. `before_optional_sites` includes
-required sites and ordinary and island development, but not optional uniques or later specials.
-The optional planner uses the current overmap's state at that cutoff without modifying it
-and generates detached previews for other overmaps. A multi-overmap generation request can
-share optional placement decisions when the jobs have the same generation inputs and ordered
-conflict set. Each overmap applies only its own placements or fragments, in plan order.
-Loaded or explored neighbors never supply preview terrain, and the shared plans are not saved.
-Pre-cutoff terrain and occupancy must not depend on the global unique ledger: detached previews
-do not consult or update it.
-These are generation cutoffs, not the
+All unique sites use the same `settlement_sites` preview stage, which stops before roads
+or city development. The planner uses detached terrain and does not consult loaded
+overmaps or the live unique-site ledger. Single and batched requests share compact plans
+for the same world seed, dimension, generation configuration, and ordered conflict set.
+Custom generation batches are isolated. Plans are discarded when the world or game data
+changes and are not saved. Each new overmap applies only its own placements or fragments.
+This is a generation cutoff, not one of the
 [inspector's street-layout observations](game-inspect.md#diagnose-settlement-layout).
 
 ## Road classes and physical connectivity
@@ -80,7 +78,7 @@ Mapgen reads only overmap data and does not need to generate adjoining local map
 
 ## Rural roads and properties
 
-After optional globally unique sites are placed, an overmap may add one dry
+After settlement development and unique-site connections, an overmap may add one dry
 [rural collector corridor](../../src/overmap/road_network.cpp#L164). The seed varies which
 form is tried first: a cross-country link between arterial stretches, a farm lane into open
 fields, a crossroads extending to both sides of an arterial, or a longer dead end with usable

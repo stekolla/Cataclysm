@@ -48,7 +48,6 @@
 #include "string_utils.h"
 #include "thread_pool.h"
 #include "translations.h"
-#include "unique_site_batch.h"
 #include "vehicle/vehicle.h"
 #include "vehicle/vehicle_part.h"
 #include "world.h"
@@ -154,7 +153,6 @@ void overmapbuffer::generate(const std::vector<point_abs_om>& locs) {
     std::vector<pending> futures;
     futures.reserve(locs.size());
     const auto inputs = generation_inputs_for(dimension_id_, pocket_info_.has_value());
-    const auto unique_sites = locs.size() > 1 ? overmap_unique_sites::make_batch() : nullptr;
 
     for (const point_abs_om& loc : locs) {
         {
@@ -167,9 +165,7 @@ void overmapbuffer::generate(const std::vector<point_abs_om>& locs) {
         futures.push_back(
             {loc,
              get_thread_pool().submit_returning(
-                 [loc, dim_id, inputs, unique_sites, observer = citygen::observe_layout] {
-                     const auto use_unique_sites = overmap_unique_sites::scoped_batch(
-                         unique_sites.get());
+                 [loc, dim_id, inputs, observer = citygen::observe_layout] {
                      const auto restore = restore_on_out_of_scope(citygen::observe_layout);
                      citygen::observe_layout = observer;
                      auto om = std::make_unique<overmap>(loc, dim_id);

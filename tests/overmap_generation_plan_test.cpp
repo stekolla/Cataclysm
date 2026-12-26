@@ -33,6 +33,7 @@
 
 #include <array>
 #include <cstdint>
+#include <future>
 #include <iostream>
 #include <set>
 #include <sstream>
@@ -254,6 +255,7 @@ auto generate_live_overmaps(std::array<int, 2> order, bool reload, bool share_un
                 citygen::layout_stage::districts, citygen::layout_stage::streets,
                 citygen::layout_stage::complete};
             CHECK(observed[pos] == stages);
+            CHECK(observed.size() == (pos == positions[order.front()] ? 1 : 2));
         }
         CHECK(gameplay_rng == before);
         results[index] = snapshot(*om, special);
@@ -357,6 +359,24 @@ auto generate_live_overmaps(std::array<int, 2> order, bool reload, bool share_un
     CHECK(results[1].special_tiles.empty());
     REQUIRE(results[0].nonfixed_tiles.size() == 2);
     CHECK(results[1].nonfixed_tiles.empty());
+    const auto root = results[0].nonfixed_tiles.front();
+    const auto nested = root + tripoint_below;
+    CHECK(downstream.overmap_special_at(nested) == overmap_special_id("test_seeded_nested_site"));
+    const auto& basement = downstream.ter(nested).id();
+    CHECK((basement == oter_str_id("test_seeded_reservation_marker")
+           || basement == oter_str_id("test_seeded_fallback_ground")));
+    const auto components = road_network::label_components(downstream);
+    const auto entrance = root + tripoint_north;
+    REQUIRE(components.contains(entrance));
+    CHECK(std::ranges::any_of(downstream.connections_out.at(local_road), [&](auto exit) {
+        return components.contains(exit) && components.at(entrance) == components.at(exit);
+    }));
+    const auto sewer = overmap_connection_id("sewer_tunnel");
+    const auto sewer_access = entrance + tripoint_below;
+    REQUIRE(sewer->has(downstream.ter(sewer_access)));
+    CHECK(std::ranges::any_of(om_direction::all, [&](auto direction) {
+        return sewer->has(downstream.ter(sewer_access + om_direction::displace(direction)));
+    }));
     REQUIRE(results[0].spanning_tiles.size() == 1);
     CHECK(results[1].spanning_tiles == results[0].spanning_tiles);
     CHECK_FALSE(std::ranges::contains(results[0].nonfixed_tiles, results[0].special_tiles.front()));
@@ -597,6 +617,16 @@ TEST_CASE("overmap_generation_uses_explicit_world_inputs", "[integration][overma
     REQUIRE(nonfixed.is_valid());
     const auto pos = point_abs_om{0, 0};
     const auto inputs = overmap_generation::inputs{0, 4, 2};
+    const auto cache = overmap_unique_sites::make_batch();
+    const auto generate_at =
+        [&](overmap_generation::inputs requested, const dimension_id& dimension,
+            point_abs_om location, overmap_unique_sites::batch* plans) {
+            const auto use_cache = overmap_unique_sites::scoped_batch(plans);
+            auto om = std::make_unique<overmap>(location, dimension);
+            auto batch = overmap_special_batch(location, {&required.obj(), &nonfixed.obj()});
+            om->populate(dimension, requested, batch);
+            return om;
+        };
     const auto generate =
         [&](overmap_generation::inputs requested, unsigned int seed, int city_size,
             int city_spacing) {
@@ -604,22 +634,25 @@ TEST_CASE("overmap_generation_uses_explicit_world_inputs", "[integration][overma
             info.world_seed = seed;
             info.WORLD_OPTIONS.at("CITY_SIZE").setValue(city_size);
             info.WORLD_OPTIONS.at("CITY_SPACING").setValue(city_spacing);
-            auto om = std::make_unique<overmap>(pos, dim);
-            auto batch = overmap_special_batch(pos, {&required.obj(), &nonfixed.obj()});
-            om->populate(dim, requested, batch);
-            return om;
+            return generate_at(requested, dim, pos, cache.get());
         };
     const auto baseline = snapshot(
         *generate(inputs, inputs.world_seed, inputs.city_size, inputs.city_spacing), required);
     const auto actual = snapshot(*generate(inputs, 71432, 12, 5), required);
+    unload_overmapbuffer_dimension(dim);
+    const auto uncached = snapshot(*generate_at(inputs, dim, pos, nullptr), required);
+    CHECK(overmap_unique_sites::plan_count(cache.get()) == 1);
     REQUIRE_FALSE(baseline.special_tiles.empty());
     REQUIRE_FALSE(baseline.nonfixed_tiles.empty());
     CHECK(actual.special_tiles == baseline.special_tiles);
     CHECK(actual.nonfixed_tiles == baseline.nonfixed_tiles);
     const auto terrain_matches = actual.terrain == baseline.terrain;
     CHECK(terrain_matches);
+    const auto uncached_matches = uncached.terrain == baseline.terrain;
+    CHECK(uncached_matches);
 
     const auto no_towns = generate({inputs.world_seed, 0, inputs.city_spacing}, 71432, 12, 5);
+    CHECK(overmap_unique_sites::plan_count(cache.get()) == 2);
     CHECK(no_towns->cities.empty());
     CHECK(no_towns->neighborhoods().empty());
     const auto& exits = no_towns->connections_out.at(overmap_connection_id("local_road"));
@@ -652,6 +685,37 @@ TEST_CASE("overmap_generation_uses_explicit_world_inputs", "[integration][overma
         }
         CHECK(reachable.contains(exit));
     }
+
+    const auto neighbor = point_abs_om{-1, 0};
+    const auto cold_neighbor = snapshot(*generate_at(inputs, dim, neighbor, nullptr), required);
+    unload_overmapbuffer_dimension(dim);
+    get_overmapbuffer(dim);
+    const auto concurrent = overmap_unique_sites::make_batch();
+    auto first = std::async(std::launch::async, [&] {
+        return generate_at(inputs, dim, neighbor, concurrent.get());
+    });
+    auto second = std::async(std::launch::async, [&] {
+        return generate_at(inputs, dim, pos, concurrent.get());
+    });
+    const auto first_result = snapshot(*first.get(), required);
+    const auto second_result = snapshot(*second.get(), required);
+    CHECK(overmap_unique_sites::plan_count(concurrent.get()) == 1);
+    const auto neighbor_matches = first_result.terrain == cold_neighbor.terrain;
+    const auto origin_matches = second_result.terrain == baseline.terrain;
+    CHECK(neighbor_matches);
+    CHECK(origin_matches);
+    CHECK(first_result.nonfixed_tiles == cold_neighbor.nonfixed_tiles);
+    CHECK(second_result.nonfixed_tiles == baseline.nonfixed_tiles);
+
+    CHECK(overmap_unique_sites::plan_count() == 0);
+    unload_overmapbuffer_dimension(dim);
+    auto& buffer = get_overmapbuffer(dim);
+    buffer.get(pos);
+    CHECK(overmap_unique_sites::plan_count() == 1);
+    buffer.generate({neighbor, point_abs_om{0, -1}});
+    CHECK(overmap_unique_sites::plan_count() == 1);
+    world_generator->set_active_world(&info);
+    CHECK(overmap_unique_sites::plan_count() == 0);
 }
 
 /// A background request and a unique preview both follow their target dimension's policy.

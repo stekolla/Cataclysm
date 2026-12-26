@@ -60,6 +60,7 @@ struct request {
     std::optional<int> city_size = std::nullopt;
     std::optional<int> city_spacing = std::nullopt;
     bool street_layout = false;
+    point_abs_om center{};
 };
 
 using map_inspection::site;
@@ -131,12 +132,14 @@ auto place(overmapbuffer& buffer, const request& req) -> site {
     return {origin, id->get_rotation() * 90, {origin}};
 }
 
-auto search_areas(int limit) -> std::vector<point_abs_om> {
+auto search_areas(int limit, point_abs_om center = {}) -> std::vector<point_abs_om> {
     std::vector<point_abs_om> areas;
     for (int ring = 0; static_cast<int>(areas.size()) < limit; ++ring) {
         for (int y = -ring; y <= ring && static_cast<int>(areas.size()) < limit; ++y) {
             for (int x = -ring; x <= ring && static_cast<int>(areas.size()) < limit; ++x) {
-                if (std::max(std::abs(x), std::abs(y)) == ring) { areas.emplace_back(x, y); }
+                if (std::max(std::abs(x), std::abs(y)) == ring) {
+                    areas.push_back(center + point{x, y});
+                }
             }
         }
     }
@@ -157,7 +160,7 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
         && !oter_str_id(req.id).is_valid()) {
         throw std::runtime_error("Unknown overmap special or terrain: " + req.id);
     }
-    const auto areas = search_areas(req.limit);
+    const auto areas = search_areas(req.limit, req.center);
     struct layout_snapshot {
         citygen::layout_stage stage;
         std::vector<citygen::neighborhood> districts;
@@ -537,10 +540,10 @@ void inspect(
 auto main(int argc, char** argv) -> int {
     try {
         if (argc != 8 && argc != 10 && argc != 13
-            && !(argc == 11 && argv[1] == std::string_view("region"))) {
+            && !((argc == 11 || argc == 12) && argv[1] == std::string_view("region"))) {
             throw std::runtime_error(
                 "Expected MODE ID SEED ROTATION LIMIT USER_DIR OUTPUT "
-                "[TRACE MASK [X Y Z] | CITY_SIZE CITY_SPACING [street-layout]]");
+                "[TRACE MASK [X Y Z] | CITY_SIZE CITY_SPACING [X Y] [street-layout]]");
         }
         request req{argv[1], argv[2], number<unsigned int>(argv[3]), number<int>(argv[4]),
                     number<int>(argv[5])};
@@ -553,7 +556,7 @@ auto main(int argc, char** argv) -> int {
         }
         mapgen_trace::capture trace{};
         const char* trace_file = nullptr;
-        if (req.mode == "region" && (argc == 10 || argc == 11)) {
+        if (req.mode == "region" && argc >= 10) {
             const auto setting =
                 [](std::string_view value, int low, int high) -> std::optional<int> {
                 if (value == "-") { return std::nullopt; }
@@ -565,8 +568,16 @@ auto main(int argc, char** argv) -> int {
             };
             req.city_size = setting(argv[8], 4, 12);
             req.city_spacing = setting(argv[9], 2, 5);
-            if (argc == 11) {
-                if (argv[10] != std::string_view("street-layout")) {
+            if (argc >= 12) {
+                const auto x = number<int>(argv[10]);
+                const auto y = number<int>(argv[11]);
+                if (x < -10000 || x > 10000 || y < -10000 || y > 10000) {
+                    throw std::runtime_error("Region center coordinates must be in [-10000,10000]");
+                }
+                req.center = point_abs_om{x, y};
+            }
+            if (argc % 2 != 0) {
+                if (argv[argc - 1] != std::string_view("street-layout")) {
                     throw std::runtime_error("Unknown region capture mode");
                 }
                 req.street_layout = true;

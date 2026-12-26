@@ -741,6 +741,7 @@ void DynamicDataLoader::finalize_loaded_data(loading_ui& ui) {
         {_("Overmap terrain"), &overmap_terrains::finalize},
         {_("Overmap connections"), &overmap_connections::finalize},
         {_("Overmap specials"), &overmap_specials::finalize},
+        {_("Regional map generation"), &finalize_mapgen_settings},
         {_("Overmap locations"), &overmap_locations::finalize},
         {_("Start locations"), &start_locations::finalize_all},
         {_("Zone manager"), &zone_manager::reset_manager},

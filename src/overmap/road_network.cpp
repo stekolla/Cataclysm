@@ -401,7 +401,7 @@ void overmap::place_roads(unsigned int seed) {
             [&](auto p) {
                 return (inbounds(p, 1) || p.xy() == a || p.xy() == b)
                     && !overmap_special_placements.contains(p)
-                    && !required_unique_tiles.contains(p + tripoint_above)
+                    && !unique_site_tiles.contains(p + tripoint_above)
                     && !overmap_special_placements.contains(p + tripoint_above)
                     && (!road_network::is_road(*this, p) || road.has(ter(p)));
             },
@@ -553,10 +553,13 @@ void overmap::verify_settlement_roads() const {
     }
 }
 
-void overmap::connect_required_road_access(unsigned int seed) {
-    const auto& road = *overmap_connection_id("local_road");
+void overmap::connect_unique_road_access(unsigned int seed) {
+    const auto road_id = overmap_connection_id("local_road");
+    const auto& road = *road_id;
     const auto area_seed = overmap_generation::sample(seed, {loc.x(), loc.y()});
-    for (const auto& [endpoint, direction] : pending_required_road_access) {
+    std::erase_if(pending_unique_connections, [&](const auto& access) {
+        const auto& [id, endpoint, direction, town] = access;
+        if (id != road_id || endpoint.z() != 0) { return false; }
         const auto rng = scoped_rng(
             overmap_generation::sample(area_seed, {endpoint.x(), endpoint.y()}));
         const auto cache = overmap_connection::scoped_subtype_cache();
@@ -575,8 +578,15 @@ void overmap::connect_required_road_access(unsigned int seed) {
         });
         const auto unique = std::ranges::unique(contacts);
         contacts.erase(unique.begin(), unique.end());
-        const auto linked = std::ranges::any_of(contacts | std::views::take(6), [&](auto p) {
-            if (p == endpoint.xy()) { return true; }
+        return std::ranges::any_of(contacts | std::views::take(6), [&](auto p) {
+            if (p == endpoint.xy()) {
+                if (direction == cube_direction::last) { return true; }
+                pf::directed_path<point_om_omt> entrance;
+                entrance.nodes.emplace_back(p, om_direction::type::invalid);
+                return commit_city_access([&] {
+                    return build_connection(road, entrance, 0, direction);
+                });
+            }
             const auto path = lay_out_connection(road, endpoint.xy(), p, 0, false, [&](auto tile) {
                 return inbounds(tile, 1) && !overmap_special_placements.contains(tile);
             });
@@ -585,11 +595,5 @@ void overmap::connect_required_road_access(unsigned int seed) {
                     && road_network::reachable(*this, endpoint).contains({p, 0});
             });
         });
-        if (!linked) {
-            DebugLog(DL::Warn, DC::MapGen)
-                << "Failed required road access in " << loc.to_string() << " at "
-                << endpoint.to_string();
-        }
-    }
-    pending_required_road_access.clear();
+    });
 }

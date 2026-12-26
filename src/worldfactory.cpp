@@ -8,6 +8,7 @@
 #include "json.h"
 #include "mod_manager.h"
 #include "output.h"
+#include "overmap/unique_site_batch.h"
 #include "path_info.h"
 #include "rng.h"
 #include "string_formatter.h"
@@ -135,6 +136,7 @@ auto worldfactory::make_new_world(const std::vector<mod_id>& mods) -> WORLDINFO*
 }
 
 void worldfactory::set_active_world(WORLDINFO* new_world) {
+    overmap_unique_sites::reset_world_cache();
     DebugLog(DL::Info, DC::Main) << "Setting active world to "
                                  << (new_world ? new_world->folder_path() : "NULL");
     if (new_world) {

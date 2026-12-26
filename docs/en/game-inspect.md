@@ -268,6 +268,7 @@ instances; use `find` to count instances. `--category` limits reporting to `terr
 `special`. Both operations accept from 1 to 16 overmaps per invocation.
 For `region`, `--city-size` (4–12) and `--city-spacing` (2–5) override the fresh world's
 settings before generating any terrain. Omit either option to keep its default.
+Use `--center=24,24` to sample around a different overmap coordinate instead of `0,0`.
 
 Road diagnostics count physically linked tiles, primary edges by class, arterial bends,
 bridge deck tiles, and sewer entrances. Each exit reports whether it has an outward
@@ -326,9 +327,10 @@ browser and native tools generated the same map.
 
 When timing generation, turn off `--street-layout`. The `generation_ms` field measures
 overmap generation separately from data loading and report export. Include a dense city
-setting and account for unique-site
-previews: a single requested overmap can regenerate terrain and settlements in several
-preview overmaps. A phase measured only at the requested coordinate misses that work.
+setting and sample both inside and outside the unique-site search region. A preview
+can generate natural terrain and select settlement centers in other overmaps, but it
+does not build roads or develop settlements. Requests within a run can reuse resolved
+placement plans; a new inspector invocation starts with an empty cache.
 
 ### Replay a natural result in the browser
 

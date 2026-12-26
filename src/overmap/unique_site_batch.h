@@ -1,11 +1,14 @@
 #pragma once
 
+#include <cstddef>
 #include <memory>
 
 namespace overmap_unique_sites {
 
 struct batch;
 auto make_batch() -> std::shared_ptr<batch>;
+auto plan_count(const batch* cache = nullptr) -> std::size_t;
+void reset_world_cache();
 
 class scoped_batch {
 public:
