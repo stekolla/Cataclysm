@@ -46,10 +46,13 @@ local depot = "automated_logistics_depot"
 local facilities = {
   s_robotics_service = {
     points = {
-      entrance = { 10, 2 },
-      workshop = { 13, 15 },
-      ["repair-office"] = { 19, 9 },
-      roof = { 12, 8, 1 },
+      entrance = { 6, 3 },
+      workshop = { 8, 14 },
+      diagnostics = { 15, 10 },
+      receiving = { 21, 14 },
+      ["test-lane"] = { 12, 14 },
+      parts = { 16, 18 },
+      roof = { 12, 12, 1 },
     },
   },
   s_robotics_showroom = {

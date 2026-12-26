@@ -9,8 +9,8 @@
     "looks_like": "s_garage",
     "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
     "access_openings": [
-      { "side": "north", "range": [ 10, 11 ], "mode": "pedestrian" },
-      { "side": "south", "range": [ 14, 19 ], "mode": "vehicular" }
+      { "side": "north", "range": [ 4, 8 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 21, 23 ], "mode": "pedestrian" }
     ]
   },
   {

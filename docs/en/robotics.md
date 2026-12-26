@@ -42,7 +42,8 @@ rolls. Industrial utility instead uses two weighted subgroups with no unused rol
 
 Counts apply to the whole facility, not each overmap tile. Each active population rolls
 independently of other populations and the local zombie group. Wrecks are independent of
-active robots and use the ordinary item spawn rate; the table assumes the default rate.
+active robots and use the ordinary item spawn rate except for fixed repair scenes. The table
+assumes the default rate.
 
 | Facility                     | Active robots (chance; count if selected)                                                   | Wreckage (chance; count)              |
 | ---------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------- |
@@ -56,7 +57,7 @@ active robots and use the ordinary item spawn rate; the table assumes the defaul
 | Public works                 | Industrial utility (40%; 1–2)                                                               | Hauler or cleaner (15%; 1)            |
 | Warehouse                    | Hauler (25%; 1–2)                                                                           | Hauler (10%; 1)                       |
 | Automated logistics depot    | [Utility and security](#automated-logistics-depot)                                          | Hauler or cleaner (80%; 1–3)          |
-| Robotics service center      | Grocery (60%; 1–2), industrial utility (40%; 1), commercial security (30%; 1)               | Civilian repair jobs (100%; 1–3)      |
+| Robotics service center      | Industrial utility (30%; at most 1)                                                         | Fixed: skitterbot, hauler, grocery    |
 | Robotics showroom            | Grocery (100%; 1–2), extra grocery (50%; 1), skitterbot (50%; 1), security android (10%; 1) | Skitterbot (30%; 1)                   |
 | Robotics manufacturing plant | [Production and test platforms](#robotics-manufacturing-plant)                              | Civilian assembly rejects (100%; 3–6) |
 | Sewage treatment             | Cleaner (60%; 1–3)                                                                          | Cleaner (15%; 1)                      |
@@ -117,13 +118,17 @@ Authorization does not restore destroyed guards, unlock inventory, or change ano
 
 ### Robotics service center
 
-An uncommon one-tile urban repair business (`s_robotics_service`). The front counter and waiting
-area lead to a parts stockroom and electronics benches. Three robot maintenance bays back onto
-a small loading yard. Two to four ordinary or technician zombies share the site with optional
-robots and visibly unfinished repairs. Expect electronics and mechanic's tools, wiring, motors,
-and two to five specialized modules or assemblies. A usable inactive grocery bot is rare (10%).
-For future missions, the electronics benches and secured stockroom are distinct from the open
-maintenance floor; the location currently has no quest logic.
+An uncommon one-tile civilian repair shop (`s_robotics_service`). The street-facing intake
+counter and pickup shelves sit beside a glazed view into electronics diagnostics. A separate
+handcart apron leads to receiving, parts racks, and the marked run-out lane. Both approaches
+meet the same street edge, so the compact site fits urban and town storefront profiles without
+a driveway. The matching roof has no interior access.
+
+The regular salvage is electrician's tools, mechanical tools, modules, and replacement
+assemblies. A skitterbot sits opened up at the diagnostic bench, a hauler waits beside the
+mechanical bench, and a grocery bot is staged by receiving. Staff zombies and an occasional
+hauler or cleaner can interrupt a visit. The shop does not stock intact robots or military
+equipment.
 
 ### Robotics showroom
 
