@@ -30,6 +30,9 @@ Follow the [game-data skill](../game-data/SKILL.md) for JSON inspection, editing
    and damage rather than repeating clutter.
 5. **Render and refine.** Review every occupied floor, including used roofs and basements,
    at game-tile scale in the [generated map viewer](../../../utilities/map-editor/README.md#inspect-a-generated-map).
+   Keep the last accepted draft as the baseline for
+   [scoped revisions](../../../utilities/map-editor/README.md#guard-a-scoped-revision).
+   Use an unrestricted pass for intentional footprint or shared access changes.
    Compare revisions, fix weak composition and circulation, and render again.
 6. **Integrate native definitions.** Follow [overmap integration](../../../docs/en/place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
    to register the mapgen and choose production placement metadata. Preserve applicable IDs

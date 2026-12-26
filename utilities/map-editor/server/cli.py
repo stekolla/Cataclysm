@@ -70,6 +70,8 @@ def _parser():
     architecture = command("architecture", "preview and compile an explicit location construction plan")
     architecture.add_argument("--id", required=True, help="unused location ID for the temporary definition")
     architecture.add_argument("--plan", type=Path, required=True, help="plan or previous architecture draft JSON")
+    architecture.add_argument("--baseline", type=Path, help="approved architecture draft JSON (requires --scope)")
+    architecture.add_argument("--scope", type=Path, help="editable regions and protected cells JSON (requires --baseline)")
     architecture.add_argument("--mapgen-output", type=Path, help="write the native definitions outside game data")
     architecture.add_argument("--validate-native", action="store_true", help="generate in isolated game data")
     architecture.add_argument("--generated-map", type=Path, help="write a native capture (requires --validate-native)")
@@ -167,11 +169,13 @@ def _apply(repo, key, doc, path, write):
 def _construction(repo, args):
     from pydantic import TypeAdapter
 
-    from .construction import Construction, Plan
+    from .construction import Construction, ConstructionScope, Plan
     from .generation_content import ContentID
 
     if args.generated_map and not args.validate_native:
         raise ValueError("--generated-map requires --validate-native.")
+    if (args.baseline is None) != (args.scope is None):
+        raise ValueError("--baseline and --scope must be supplied together.")
     destinations = [path.resolve() for path in (args.mapgen_output, args.generated_map) if path is not None]
     if len(set(destinations)) != len(destinations):
         raise ValueError("Mapgen and generated map output paths must be different.")
@@ -185,7 +189,14 @@ def _construction(repo, args):
     source = json.loads(args.plan.read_text(encoding="utf-8"))
     if isinstance(source, dict) and source.get("kind") == "architecture-draft":
         source = source["plan"]
-    construction = Construction(repo, Plan.model_validate(source))
+    revision = None
+    if args.baseline is not None and args.scope is not None:
+        baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
+        if not isinstance(baseline, dict) or baseline.get("kind") != "architecture-draft" or "plan" not in baseline:
+            raise ValueError("--baseline must be an approved architecture draft, not a bare plan.")
+        scope = ConstructionScope.model_validate_json(args.scope.read_text(encoding="utf-8"))
+        revision = Construction(repo, Plan.model_validate(baseline["plan"])), scope
+    construction = Construction(repo, Plan.model_validate(source), revision=revision)
     outputs = construction.compile(content_id)
     result = {"content_id": content_id, **construction.preview()}
     if args.validate_native:

@@ -38,7 +38,9 @@ supplies, and vehicles between entrances, work areas, amenities, storage, stairs
 usable roof. Declare each intended frontage and the routes that must survive later passes.
 A 24×24 overmap tile is a spatial unit, not a room: a corridor or loading hall can span
 tiles. For detached buildings, [stage construction in one draft](../../utilities/map-editor/README.md#stage-a-multi-building-draft)
-and agree on shared approaches before partitioning each interior.
+and agree on shared approaches before partitioning each interior. Use a
+[scoped revision](../../utilities/map-editor/README.md#guard-a-scoped-revision) for a building pass
+and an unrestricted revision when intentionally changing the footprint or shared approaches.
 
 Size rooms around their equipment and clear floor space rather than around a grid of equal
 rectangles. A 4×4 footprint can serve a compact bedroom or office; an 8×8 footprint can

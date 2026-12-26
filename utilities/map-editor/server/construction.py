@@ -1,6 +1,7 @@
 """Explicit construction plans, independent of the layout and furnishing planners."""
 
-from collections import defaultdict
+import json
+from collections import Counter, defaultdict
 from typing import Literal
 
 from pydantic import Field, StrictInt, model_validator
@@ -11,7 +12,7 @@ from .design import (
 )
 from .furnishing import FurnishingArrangement, Toilet, furnish
 from .generation_content import DIRECTIONS, compile_new_draft, native_tiles, validate_content
-from .population import ConstructionPopulation, resolve_population
+from .population import ConstructionPopulation, ExactItem, Stock, resolve_population
 from .repository import mapgen_reuse
 
 SIZE = OMT_SIZE
@@ -41,6 +42,33 @@ class Footprint(Model):
         if any(not (0 <= x <= MAX_FLOOR_SIDE and 0 <= y <= MAX_FLOOR_SIDE) for x, y in outline):
             raise SpatialError("geometry", f"Outline {outline} extends outside the construction grid.")
         return outline
+
+
+class ScopeRegion(Footprint):
+    z: StrictInt = Field(ge=-4, le=4)
+
+
+class ConstructionScope(Model):
+    name: Name
+    regions: list[ScopeRegion] = Field(min_length=1, max_length=128)
+    protected: list[Position3] = Field(default_factory=list)
+
+    def reject(self, change, reason, position=None):
+        where = f" at {position}" if position is not None else ""
+        raise SpatialError("scope", f"Scope {self.name!r}: {change}{where} {reason}.", position=position)
+
+    def guard(self, baseline: Sketch):
+        allowed = set()
+        for region in self.regions:
+            try:
+                allowed.update(points(region.outline(), region.z))
+            except SpatialError as error:
+                raise SpatialError("scope", f"Scope {self.name!r}, z={region.z}: {error}") from error
+        if outside := allowed - baseline.cells.keys():
+            self.reject("editable region", "is outside the occupied footprint", min(outside))
+        if outside := set(self.protected) - allowed:
+            self.reject("protected cell", "is outside the editable region", min(outside))
+        return Sketch(baseline.repo, baseline.cells, protected=self.protected, allowed=allowed)
 
 
 class Area(Footprint):
@@ -110,6 +138,9 @@ class NamedRoute(Model):
     origin: Position | Position3
     spaces: list[Name] = Field(min_length=1, max_length=36)
 
+    def start(self):
+        return (*self.origin, 0) if len(self.origin) == 2 else self.origin
+
 
 class Planar(Model):
     areas: list[Area] = Field(default_factory=list, max_length=128)
@@ -141,6 +172,9 @@ class Plan(Planar):
     arrangements: list[FurnishingArrangement] = Field(default_factory=list, max_length=SIZE**2)
     population: ConstructionPopulation = Field(default_factory=ConstructionPopulation)
 
+    def levels(self):
+        return [(0, self)] if self.floors is None else [(level.z, level) for level in self.floors]
+
     @model_validator(mode="after")
     def validate_floors(self):
         if self.floors is None:
@@ -162,15 +196,35 @@ def doors(terrain):
                 {"DOOR", "LOCKED"} & set(terrain.get("flags", ())))
 
 
-class Construction:
-    def __init__(self, repo, plan: Plan):
-        self.plan = plan
-        if plan.floors is None:
-            levels = [(0, plan)]
-            floors = [Floor(z=0, rows=1, columns=1, base=plan.base)]
+def removed(current, other, key):
+    remaining = Counter(map(key, other))
+    for entry in current:
+        signature = key(entry)
+        if remaining[signature]:
+            remaining[signature] -= 1
         else:
-            levels = [(level.z, level) for level in plan.floors]
-            floors = [level.floor() for level in plan.floors]
+            yield entry
+
+
+def placement_cells(operation):
+    (_, _, z), _, data = operation
+    x, y = data["x"], data["y"]
+    xs = range(x[0], x[1] + 1) if isinstance(x, list) else (x,)
+    ys = range(y[0], y[1] + 1) if isinstance(y, list) else (y,)
+    return {(u, v, z) for u in xs for v in ys}
+
+
+def placement_key(record):
+    _, source, (origin, kind, data) = record
+    return source, origin, kind, json.dumps(data, sort_keys=True)
+
+
+class Construction:
+    def __init__(self, repo, plan: Plan, *, revision: tuple["Construction", ConstructionScope] | None = None):
+        self.plan = plan
+        levels = plan.levels()
+        floors = ([Floor(z=0, rows=1, columns=1, base=plan.base)] if plan.floors is None
+                  else [level.floor() for level in plan.floors])
         self.architecture = Architecture(
             floors=floors,
             surfaces=[Surface(z=z, outline=area.outline(), terrain=area.terrain)
@@ -243,6 +297,7 @@ class Construction:
 
         self.sketch.reserved.update(self.thresholds | fixed | set(self.approaches.values()))
         self.stair_spaces = {}
+        self.stair_landings = {}
         for stair in plan.stairs:
             self.build_stair(stair, fixed)
         for p in ((*at, z) for z, level in levels for at in level.reserves):
@@ -251,8 +306,17 @@ class Construction:
                 raise SpatialError("access", f"Reserved position {p} is not clear.")
             self.sketch.reserved.add(p)
         self.furnishings = furnish(self.sketch, plan.arrangements, self.walkable, self.approaches)
-        self.check_circulation()
-        self.population_objects = list(resolve_population(self))
+        self.check_access_and_openings()
+        if revision is None:
+            self.check_routes()
+        self.population_operations = list(resolve_population(self))
+        if revision is not None:
+            self.check_revision(*revision)
+            self.check_routes()
+
+    @property
+    def population_objects(self):
+        return [operation for _, operation in self.population_operations]
 
     def require_owned(self, point):
         if point not in self.sketch.cells:
@@ -275,10 +339,11 @@ class Construction:
                 raise SpatialError("vertical", f"Stair terrain {ident} at {p} is not traversable.")
             self.sketch.reserved.update(landings)
             self.stair_spaces[p] = space
+            self.stair_landings[p] = landings
         self.sketch.connect_stairs(lower, upper)
         self.architecture.stairs.append((lower, upper))
 
-    def check_circulation(self):
+    def check_access_and_openings(self):
         self.approach_cells = {}
         for name, approach in self.approaches.items():
             if not self.walkable(approach):
@@ -316,6 +381,9 @@ class Construction:
                 self.access_openings[owner].append({
                     "side": access.edge, "range": (offsets[0], offsets[-1]), "mode": access.mode,
                 })
+        self.access_points.update(route.start() for route in self.plan.routes if isinstance(route, NamedRoute))
+
+    def check_routes(self):
         self.named_reach = {}
         for route in self.plan.routes:
             if isinstance(route, NamedRoute):
@@ -324,14 +392,12 @@ class Construction:
                 domain = set(route.spaces)
                 if len(domain) != len(route.spaces) or not domain <= self.approaches.keys():
                     raise SpatialError("access", f"Route {route.name} needs distinct, known spaces.")
-                origin = (*route.origin, 0) if len(route.origin) == 2 else route.origin
-                reached = self.reachable_from(origin, domain)
+                reached = self.reachable_from(route.start(), domain)
                 missing = [space for space in route.spaces if self.approaches[space] not in reached]
                 if missing:
                     raise SpatialError("access", f"Route {route.name} from {route.origin} cannot reach "
                                        f"{', '.join(missing)} on clear floor.")
                 self.named_reach[route.name] = reached
-                self.access_points.add(origin)
                 continue
             a, b = route.connects
             domain = {a, b, *route.through}
@@ -483,6 +549,126 @@ class Construction:
             ):
                 raise SpatialError("access", f"Vehicular access {access.id} has no clear aligned lane from {(x, y)}.")
             self.access_points.update(lane)
+
+    def check_revision(self, baseline, scope: ConstructionScope):
+        def footprint(site):
+            return {(*tile, floor.z) for floor in site.architecture.floors for tile in floor.occupied_tiles()}
+
+        if delta := footprint(baseline) ^ footprint(self):
+            scope.reject("occupied overmap tile", "cannot be added or removed in a scoped revision", min(delta))
+        if baseline.plan.title != self.plan.title:
+            scope.reject("the location title", "can only be changed in an unrestricted revision")
+        guard = scope.guard(baseline.sketch)
+
+        def denied_position(cells):
+            for point in sorted(cells):
+                try:
+                    guard.require_position(point)
+                except SpatialError:
+                    return point
+            return None
+
+        def check(label, cells):
+            if (point := denied_position(cells)) is not None:
+                reason = "affects a protected cell" if point in guard.protected else "is outside the editable region"
+                scope.reject(label, reason, point)
+
+        # Checking both sides also checks the old footprints of deletions and moves.
+        for current, other in ((baseline, self), (self, baseline)):
+            current.check_declaration_changes(other, scope, check)
+
+        before, after = baseline.placement_records(), self.placement_records()
+        for current, other in ((before, after), (after, before)):
+            for label, _, operation in removed(current, other, placement_key):
+                check(label, placement_cells(operation))
+
+        def outside_operations(records):
+            return [record for record in records if denied_position(placement_cells(record[2])) is not None]
+
+        for old, new in zip(outside_operations(before), outside_operations(after), strict=True):
+            if placement_key(old) != placement_key(new):
+                check(f"order of {old[0]}", placement_cells(old[2]))
+
+        for point, tile in baseline.sketch.cells.items():
+            if tile != self.sketch.cells[point]:
+                check("terrain or furniture change", (point,))
+
+    def check_declaration_changes(self, other, scope, check):
+        def differences(old, new):
+            return removed(old, new, Model.model_dump_json)
+
+        def space_cells(names):
+            return set().union(*(self.sketch.regions[name] for name in names if name is not None))
+
+        def route_cells(label, names):
+            domain = set(names)
+            if unknown := domain - self.approaches.keys():
+                raise SpatialError("access", f"{label} refers to unknown spaces: {', '.join(sorted(unknown))}.")
+            return space_cells(domain) | {point for opening in self.opening_specs if set(opening.connects) <= domain
+                                          for point in self.openings[opening.id]}
+
+        edge_openings = {access.opening for access in self.plan.access}
+        for access in differences(self.plan.access, other.plan.access):
+            scope.reject(f"property-edge access {access.id!r}", "must be preserved", self.access_starts(access)[0])
+
+        bases = {floor.z: floor.base for floor in other.architecture.floors}
+        for floor in self.architecture.floors:
+            if floor.base != bases[floor.z]:
+                check(f"base terrain on level {floor.z}", {p for p in self.sketch.cells if p[2] == floor.z})
+
+        other_levels = dict(other.plan.levels())
+        for z, level in self.plan.levels():
+            revised = other_levels[z]
+            for area in differences(level.areas, revised.areas):
+                check(f"area {area.terrain!r}", points(area.outline(), z))
+            for wall in differences(level.boundaries, revised.boundaries):
+                check(f"boundary {wall.terrain!r}", wall.span(z)[0])
+            for opening in differences(level.openings, revised.openings):
+                if opening.at_map_edge or opening.id in edge_openings:
+                    scope.reject(f"property-edge opening {opening.id!r}", "must be preserved",
+                                 self.openings[opening.id][0])
+                faces = {p for side in self.faces[opening.id].values() for p in side}
+                check(f"opening {opening.id!r}", set(self.openings[opening.id]) | faces | space_cells(opening.connects))
+            for fixture in differences(level.fixtures, revised.fixtures):
+                check(f"fixture {fixture.terrain!r}", ((*fixture.at, z),))
+            for space in differences(level.spaces, revised.spaces):
+                check(f"space {space.name!r}", self.sketch.regions[space.name])
+            for at in removed(level.reserves, revised.reserves, lambda at: at):
+                check("reserve", ((*at, z),))
+
+        for stair in differences(self.plan.stairs, other.plan.stairs):
+            ends = {stair.lower, stair.upper}
+            check("stairs", ends | set().union(*(self.stair_landings[p] for p in ends)) |
+                  space_cells(self.stair_spaces[p] for p in ends))
+        for route in differences(self.plan.routes, other.plan.routes):
+            if isinstance(route, NamedRoute):
+                label = f"route {route.name!r}"
+                check(label, {route.start()} | route_cells(label, route.spaces))
+            else:
+                label = f"route {route.connects[0]!r} to {route.connects[1]!r}"
+                check(label, route_cells(label, (*route.connects, *route.through)))
+
+        for spec in differences(self.plan.arrangements, other.plan.arrangements):
+            z = self.approaches[spec.space][2]
+            cells = {p for instance in self.furnishings.instances[spec.name].values()
+                     for occupied in instance.values() for p in occupied}
+            cells.update((*anchor, z) for anchor in spec.anchors)
+            cells.update(a.point for a in self.furnishings.approaches if a.arrangement == spec.name)
+            check(f"arrangement {spec.name!r}", cells)
+
+    def placement_records(self):
+        result = []
+        for spec, operation in self.population_operations:
+            if isinstance(spec, Stock):
+                label = f"stock for {spec.furnishing!r}"
+            elif isinstance(spec, ExactItem):
+                label = f"exact item {spec.item!r}"
+            else:
+                label = f"encounter in {spec.space!r}"
+            result.append((label, spec.model_dump_json(), operation))
+        for operation in self.furnishings.native_objects():
+            result.append((f"native fixture {operation[1]!r}", None, operation))
+        return result
 
     def preview(self):
         draft = {

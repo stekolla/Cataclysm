@@ -1,6 +1,7 @@
 import asyncio
 import json
 from contextlib import asynccontextmanager
+from copy import deepcopy
 
 import httpx
 import pytest
@@ -9,7 +10,7 @@ from server import planner, shells
 from server.ai.designer import response_schema
 from server.app import create_app
 from server.cli import main
-from server.construction import Construction, Plan
+from server.construction import Construction, ConstructionScope, Plan
 from server.design import (
     Architecture, Arrangement, Concept, Constraint, Floor, Furnishing, Object, Population, Region, Review,
     Scope, Sketch, SpatialError, Tile, polygon,
@@ -94,6 +95,72 @@ def test_architecture_draft_can_be_revised_without_painting_space_masks(construc
     updated = json.loads(capsys.readouterr().out)
     assert updated["plan"]["spaces"][2]["approach"] == [14, 14]
     assert updated["terrain"] == draft["terrain"]
+
+
+def test_scoped_cli_rejects_route_deletion_before_export_or_native(construction, tmp_path, capsys, monkeypatch):
+    repo, plan = construction
+    baseline, candidate, scope, native, capture = (tmp_path / f"{name}.json" for name in
+                                                  ("baseline", "candidate", "scope", "native", "capture"))
+    approved = Construction(repo, Plan.model_validate(plan)).preview()
+    baseline.write_text(json.dumps(approved))
+    scope.write_text(json.dumps({"name": "Interior", "regions": [{"z": 0, "rect": [3, 6, 8, 10]}]}))
+    plan["routes"].clear()
+    candidate.write_text(json.dumps(plan))
+    args = ["architecture", "--root", str(repo.root), "--id", "test_scoped_site", "--plan", str(candidate)]
+    assert main(args) == 0
+    assert json.loads(capsys.readouterr().out)["terrain"] == approved["terrain"]
+    assert main([*args, "--scope", str(scope)]) == 1
+    assert "--baseline and --scope" in capsys.readouterr().err
+
+    def unexpected(*args):
+        pytest.fail("Scope violation should stop before compiling or generating native maps.")
+
+    monkeypatch.setattr(Construction, "compile", unexpected)
+    monkeypatch.setattr(Construction, "validate_native", unexpected)
+    assert main([*args, "--baseline", str(baseline), "--scope", str(scope), "--validate-native",
+                 "--mapgen-output", str(native), "--generated-map", str(capture)]) == 1
+    result = capsys.readouterr()
+    assert "Scope 'Interior': route 'front' to 'inside'" in result.err
+    assert not result.out and not native.exists() and not capture.exists()
+
+
+@pytest.mark.parametrize(("edit", "label", "position"), [
+    ("space", "space 'inside'", (3, 9, 0)),
+    ("protected", "fixture 't_paving'", (5, 7, 0)),
+    ("hidden", "area 't_floor'", (19, 19, 0)),
+    ("access", "property-edge access 'walk'", (3, 0, 0)),
+])
+def test_scope_protects_declarations_and_polygon_boundaries(construction, edit, label, position):
+    repo, plan = construction
+    plan["access"] = [{"id": "walk", "mode": "pedestrian", "span": [3, 6], "space": "front"}]
+    plan["areas"].append({"rect": [19, 19, 20, 20], "terrain": "t_floor"})
+    baseline = Construction(repo, Plan.model_validate(plan))
+    polygon = [[3, 6], [8, 6], [8, 10], [4, 10], [4, 9], [3, 9]]
+    scope = ConstructionScope(name="L-shaped interior", regions=[{"z": 0, "polygon": polygon}], protected=[(5, 7, 0)])
+    if edit == "space":
+        plan["spaces"][1]["approach"] = [5, 6]
+    elif edit == "protected":
+        plan["fixtures"] = [{"at": [5, 7], "terrain": "t_paving"}]
+    elif edit == "hidden":
+        plan["areas"].pop()
+    else:
+        plan["access"].clear()
+    candidate = Construction(repo, Plan.model_validate(plan))
+    with pytest.raises(SpatialError, match=label) as error:
+        candidate.check_revision(baseline, scope)
+    assert error.value.issue["position"] == position
+
+
+def test_scoped_revision_still_validates_unchanged_routes(construction):
+    repo, plan = construction
+    plan["routes"].append({"name": "visit", "origin": [12, 12], "spaces": ["isolated"]})
+    baseline = Construction(repo, Plan.model_validate(plan))
+    scope = ConstructionScope(name="Isolated room", regions=[{"z": 0, "rect": [12, 12, 16, 16]}])
+    plan["fixtures"] = [{"terrain": "t_wall", "at": [12, 15]}]
+    Construction(repo, Plan.model_validate(plan), revision=(baseline, scope))
+    plan["fixtures"][0]["at"] = [12, 12]
+    with pytest.raises(SpatialError, match="Route visit .* cannot reach isolated"):
+        Construction(repo, Plan.model_validate(plan), revision=(baseline, scope))
 
 
 @pytest.mark.parametrize(("changes", "code", "detail"), [
@@ -353,6 +420,40 @@ def test_population_compiles_editable_operations_without_changing_construction(p
     assert obj["place_item"] == [{"item": "test_note", "x": 13, "y": 14, "chance": 100}]
 
 
+@pytest.mark.parametrize(("edit", "label", "position"), [
+    ("move item out", "exact item 'test_note'", (16, 14, 0)),
+    ("move item in", "exact item 'test_note'", (16, 14, 0)),
+    ("delete item", "exact item 'test_note'", (16, 14, 0)),
+    ("stock chance", "stock for 'paired desks'", (15, 14, 0)),
+    ("encounter chance", "encounter in 'inside'", (7, 8, 0)),
+    ("move furniture", "arrangement 'paired desks'", (14, 14, 0)),
+])
+def test_scope_checks_previous_and_proposed_placement_footprints(population, edit, label, position):
+    repo, plan = population
+    if edit in {"move item in", "delete item"}:
+        plan["population"]["items"][0]["at"] = [16, 14]
+    baseline = Construction(repo, Plan.model_validate(plan))
+    scope = ConstructionScope(name="Placement revision", regions=[
+        {"z": 0, "rect": [12, 12, 14, 16]}, {"z": 0, "rect": [6, 8, 7, 10]},
+    ])
+    if edit == "move item out":
+        plan["population"]["items"][0]["at"] = [16, 14]
+    elif edit == "move item in":
+        plan["population"]["items"][0]["at"] = [13, 14]
+    elif edit == "delete item":
+        plan["population"]["items"].clear()
+    elif edit == "stock chance":
+        plan["population"]["stock"][0]["chance"] = 30
+    elif edit == "encounter chance":
+        plan["population"]["encounters"][0]["chance"] = 35
+    else:
+        plan["arrangements"][0]["anchors"][0] = [12, 13]
+    candidate = Construction(repo, Plan.model_validate(plan))
+    with pytest.raises(SpatialError, match=label) as error:
+        candidate.check_revision(baseline, scope)
+    assert error.value.issue["position"] == position
+
+
 def test_per_instance_stock_target_cannot_cover_a_gap_or_different_asset(population):
     repo, plan = population
     plan["arrangements"][0]["parts"].append({"asset": "f_desk", "at": [1, 0]})
@@ -480,6 +581,25 @@ def test_multi_level_compiles_rectangles_and_sparse_footprints_in_location_coord
         floor = location(repo, "test_multi_level", z)
         assert not floor["warnings"]
         assert {(s["x"], s["y"]) for s in floor["segments"]} == origins
+
+
+def test_scope_accepts_internal_stair_and_native_fixture_revisions_across_levels(multi_level):
+    repo, original = multi_level
+    baseline = Construction(repo, Plan.model_validate(original))
+    plan = deepcopy(original)
+    plan["stairs"][0].update(lower=[31, 10, -1], upper=[31, 10, 0])
+    plan["arrangements"][1]["parts"][0]["native"]["amount"] = 24
+    candidate = Construction(repo, Plan.model_validate(plan))
+    cellar = {"z": -1, "rect": [24, 0, 48, 24]}
+    hall = {"z": 0, "rect": [0, 0, 48, 15]}
+    scope = ConstructionScope(name="Hall and cellar", regions=[cellar, hall])
+    candidate.check_revision(baseline, scope)
+    with pytest.raises(SpatialError, match="stairs"):
+        candidate.check_revision(baseline, ConstructionScope(name="Hall only", regions=[hall]))
+
+    plan["floors"][2]["tiles"].append([1, 0])
+    with pytest.raises(SpatialError, match=r"occupied overmap tile at \(1, 0, 1\)"):
+        Construction(repo, Plan.model_validate(plan)).check_revision(baseline, scope)
 
 
 def test_stocking_across_a_seam_requires_an_explicit_single_tile_target(multi_level):

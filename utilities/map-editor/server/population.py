@@ -133,9 +133,9 @@ def resolve_population(site):
             regions = ({p} for p in sorted(targets)) if stock.each else (targets,)
             for cells in regions:
                 origin, coords = native_region(cells)
-                yield origin, "place_items", {
+                yield stock, (origin, "place_items", {
                     **coords, "item": stock.item_group, "chance": stock.chance, "repeat": stock.repeat,
-                }
+                })
 
     for item in population.items:
         if item.item not in assets["item"]:
@@ -144,7 +144,7 @@ def resolve_population(site):
         if not exact_item_tile(sketch, p):
             raise SpatialError("population", f"Exact item {item.item} has no suitable tile at {item.at}.", position=p)
         entity = Entity(kind="item", asset=item.item, at=p, chance=item.chance, rotation=0)
-        yield p, *entity_properties(entity, *p[:2])
+        yield item, (p, *entity_properties(entity, *p[:2]))
 
     claimed_encounters = set()
     for encounter in population.encounters:
@@ -174,4 +174,4 @@ def resolve_population(site):
         properties = {**coords, member: ident, "chance": encounter.chance, "one_or_none": True}
         if member == "group":
             properties["use_pack_size"] = False
-        yield origin, "place_monster", properties
+        yield encounter, (origin, "place_monster", properties)

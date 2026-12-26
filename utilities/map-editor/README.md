@@ -329,7 +329,8 @@ source edits. Remove `--write` to validate without writing:
 Start with the [building layout guide](../../docs/en/add-a-building-layout.md#plan-the-footprint-and-routes)
 to decide what the location must support and how it should meet its surroundings. This
 reference covers authoring the draft, [larger footprints](#plan-a-multi-tile-or-multi-story-location),
-[staged compounds](#stage-a-multi-building-draft), [furnishing](#furnish-an-approved-architectural-draft),
+[staged compounds](#stage-a-multi-building-draft), [scoped revisions](#guard-a-scoped-revision),
+[furnishing](#furnish-an-approved-architectural-draft),
 and [population](#populate-a-furnished-draft). Use the
 [overmap integration guide](../../docs/en/place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
 to register the resulting native definitions.
@@ -522,13 +523,52 @@ Add the shells and name the entrance spaces on both sides of each opening before
 partitioning the interiors. Keep those names, approaches, and compound routes stable
 as you add rooms, stairs, furnishings, and population building by building.
 
-The architecture command validates the whole candidate, not the scope of the edit.
-There are no named building edit scopes. A valid edit can still change an unrelated
-building or shared area. Before accepting each pass, compare its plan and per-floor
-preview with the previous accepted draft.
-Check both the cells and the declarations: for example, deleting a route or moving
-an exact item can leave the terrain and furniture preview unchanged. Keep building
-allocations in the brief rather than adding overlapping space masks.
+For each building pass, use the [scope guard](#guard-a-scoped-revision) against the last
+accepted draft. Compare the plan and per-floor preview before promoting a revision:
+deleting a route or moving an exact item can leave the terrain and furniture grids
+unchanged. Use an unrestricted pass for intentional site-wide changes.
+
+### Guard a scoped revision
+
+First run `architecture` on the plan, review the output, and keep the accepted
+`architecture-draft` JSON as the baseline. Edit a separate candidate plan or copy of the
+draft. Save a scope definition, for example `out/repair.scope.json` for a two-floor building:
+
+```json
+{
+  "name": "Repair building",
+  "regions": [
+    { "z": 0, "rect": [3, 10, 20, 22] },
+    { "z": 1, "polygon": [[3, 10], [20, 10], [20, 22], [3, 22]] }
+  ],
+  "protected": [[3, 10, 0]]
+}
+```
+
+The editable area is the union of the regions, minus any `protected` cells. Use the
+same location-wide coordinates and exclusive right and bottom edges as architectural
+footprints. Regions must be on occupied tiles, and each protected `[x, y, z]` cell must
+be inside a region. Scopes are not named spaces: they can cover multiple rooms, their
+walls and thresholds, and unfinished space on several levels.
+
+```sh
+./map-editor architecture --id architecture_yard --plan out/yard.edited.plan.json \
+  --baseline out/yard.accepted.draft.json --scope out/repair.scope.json \
+  > out/yard.checked.draft.json
+```
+
+Supply `--baseline` and `--scope` together. The guard compares both plans, including
+the previous and proposed footprints of changed declarations, terrain, furniture, and
+placements. Changing the chance of an encounter outside the scope is still a change.
+Property-edge access and its openings are preserved. Changing an internal opening,
+stair, or route requires its connected spaces and relevant thresholds or landings to
+be in scope. Unchanged connections still have to work in the revised layout.
+
+Violations identify the scope and the offending declaration and position where applicable.
+A rejected revision does not emit a draft, write native outputs, or start native validation.
+After review, promote the successful output to the next baseline. Scope metadata does not
+appear in the draft or mapgen. Omit both options for intentional changes to occupied tiles,
+the location title, property access, or other shared contracts.
 
 ### Furnish an approved architectural draft
 
