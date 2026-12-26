@@ -633,12 +633,12 @@
         "2storyModern02": 50,
         "3Story01": 50,
         "Pond": { "weight": 200, "role": "recreational" },
-        "abandoned_textile_mill": { "weight": 20, "preferences": [ "service_sites" ] },
-        "abandonedwarehouse": { "weight": 100, "preferences": [ "service_sites" ] },
-        "abandonedwarehouse_1": 100,
-        "abandonedwarehouse_2": 100,
-        "abandonedwarehouse_3": 100,
-        "abandonedwarehouse_4": 100,
+        "abandoned_textile_mill": { "weight": 10, "urban_weight": 150 },
+        "abandonedwarehouse": { "weight": 60, "urban_weight": 100, "preferences": [ "service_sites" ] },
+        "abandonedwarehouse_1": { "weight": 60, "urban_weight": 100, "preferences": [ "service_sites" ] },
+        "abandonedwarehouse_2": { "weight": 60, "urban_weight": 100, "preferences": [ "service_sites" ] },
+        "abandonedwarehouse_3": { "weight": 60, "urban_weight": 100, "preferences": [ "service_sites" ] },
+        "abandonedwarehouse_4": { "weight": 60, "urban_weight": 100, "preferences": [ "service_sites" ] },
         "abstorefront": { "weight": 200, "preferences": [ "urban_storefronts", "town_storefronts" ] },
         "abstorefront_1": { "weight": 200, "preferences": [ "auto_retail" ] },
         "abstorefront_2": { "weight": 200, "preferences": [ "urban_storefronts", "town_storefronts" ] },
@@ -699,7 +699,7 @@
         "community_garden": { "weight": 65, "preferences": [ "community_gardens" ] },
         "community_garden_2": { "weight": 65, "preferences": [ "community_gardens" ] },
         "communitygarden_1": { "weight": 65, "preferences": [ "community_gardens" ] },
-        "construction_site": 400,
+        "construction_site": { "weight": 150, "urban_weight": 250 },
         "convention_center": { "weight": 0, "urban_weight": 25 },
         "craft_shop": { "weight": 75, "urban_weight": 150, "preferences": [ "town_storefronts" ] },
         "craft_shop_1": { "weight": 75, "urban_weight": 150 },
@@ -707,11 +707,11 @@
         "craft_shop_3": { "weight": 75, "urban_weight": 150 },
         "cs_car_dealership": { "weight": 100, "urban_weight": 100, "preferences": [ "auto_retail" ], "form": "parking_front" },
         "cs_car_showroom": { "weight": 100, "urban_weight": 100, "preferences": [ "auto_retail" ] },
-        "cs_city_dump_small": 100,
+        "cs_city_dump_small": { "weight": 55, "urban_weight": 55 },
         "cs_gardening_allotment": 100,
         "cs_internet_cafe": { "weight": 50, "urban_weight": 100, "preferences": [ "urban_storefronts", "town_storefronts" ] },
         "cs_market_small": { "weight": 500, "urban_weight": 100, "preferences": [ "town_storefronts", "roadside_services" ] },
-        "cs_open_sewer": 100,
+        "cs_open_sewer": { "weight": 55, "urban_weight": 55 },
         "cs_private_park": { "weight": 100, "preferences": [ "landscaped_space" ] },
         "cs_public_art_piece": { "weight": 100, "preferences": [ "landscaped_space" ] },
         "cs_public_space": 100,
@@ -724,7 +724,7 @@
         "dojo_1": 200,
         "dollarstore": { "weight": 200, "preferences": [ "urban_storefronts", "town_storefronts" ] },
         "dollarstore_1": { "weight": 200, "preferences": [ "urban_storefronts", "town_storefronts" ] },
-        "dump": 100,
+        "dump": { "weight": 25, "urban_weight": 65 },
         "duplex": { "weight": 50, "urban_weight": 235, "preferences": [ "compact_homes", "dense_housing" ], "form": "compact_housing" },
         "emptycommerciallot": { "weight": 100, "role": "commercial" },
         "emptyresidentiallot": { "weight": 20, "role": "residential" },
@@ -853,9 +853,9 @@
         "icecream_shop": { "weight": 100, "urban_weight": 200, "preferences": [ "town_storefronts" ] },
         "lancenter": { "weight": 50, "urban_weight": 100, "preferences": [ "town_storefronts" ] },
         "lancenter_1": { "weight": 50, "urban_weight": 100 },
-        "landfill": 100,
+        "landfill": { "weight": 15, "urban_weight": 75 },
         "landscaping_supply_co": { "weight": 300, "urban_weight": 150 },
-        "lumberyard": { "weight": 150, "urban_weight": 75 },
+        "lumberyard": { "weight": 200, "urban_weight": 150, "preferences": [ "service_sites" ] },
         "mall": { "weight": 0, "urban_weight": 100, "role": "commercial", "preferences": [ "auto_retail" ], "form": "parking_front" },
         "megastore": { "weight": 0, "urban_weight": 150, "role": "commercial", "preferences": [ "auto_retail" ], "form": "parking_front" },
         "mi-go_foward_camp": 20,
@@ -901,12 +901,12 @@
         "post_office": { "weight": 250, "urban_weight": 200, "preferences": [ "community_services" ] },
         "post_office_1": { "weight": 250, "urban_weight": 200, "preferences": [ "community_services" ] },
         "public_pond_city": 50,
-        "public_works": { "weight": 200, "role": "industrial", "preferences": [ "service_sites" ] },
+        "public_works": { "weight": 200, "urban_weight": 250, "role": "industrial", "preferences": [ "service_sites" ] },
         "publicgarden": { "weight": 200, "preferences": [ "neighborhood_parks" ] },
         "railroad_city": 0,
-        "recyclecenter": 100,
-        "recyclecenter_1": 100,
-        "recyclecenter_2": 100,
+        "recyclecenter": { "weight": 84, "urban_weight": 116, "preferences": [ "service_sites" ] },
+        "recyclecenter_1": { "weight": 83, "urban_weight": 117, "preferences": [ "service_sites" ] },
+        "recyclecenter_2": { "weight": 83, "urban_weight": 117, "preferences": [ "service_sites" ] },
         "rural_house1": 50,
         "rural_house2": 50,
         "s_antique": { "weight": 100, "urban_weight": 200, "preferences": [ "auto_retail" ] },
@@ -988,21 +988,21 @@
         "skate_park": { "weight": 50, "preferences": [ "shared_recreation" ] },
         "skate_park_ramp": { "weight": 50, "preferences": [ "shared_recreation" ] },
         "small_office": { "weight": 200, "preferences": [ "urban_storefronts", "town_storefronts" ] },
-        "small_storage_units": { "weight": 150, "preferences": [ "service_sites" ] },
-        "small_storage_units_1": { "weight": 150, "preferences": [ "service_sites" ] },
+        "small_storage_units": { "weight": 120, "urban_weight": 55, "preferences": [ "service_sites" ] },
+        "small_storage_units_1": { "weight": 120, "urban_weight": 55, "preferences": [ "service_sites" ] },
         "small_wooded_trail": { "weight": 300, "preferences": [ "landscaped_space" ] },
-        "smallscrapyard": 100,
+        "smallscrapyard": { "weight": 150, "urban_weight": 200, "preferences": [ "service_sites" ] },
         "smoke_lounge": 100,
         "smoke_lounge_1": 100,
         "stadium": 25,
         "station_radio": 300,
         "station_radio_1": 300,
-        "storage_units_large": { "weight": 250, "urban_weight": 125, "preferences": [ "service_sites" ] },
-        "storage_units_medium": { "weight": 250, "urban_weight": 125, "preferences": [ "service_sites" ] },
+        "storage_units_large": { "weight": 10, "urban_weight": 160 },
+        "storage_units_medium": { "weight": 50, "urban_weight": 130 },
         "stripclub": 100,
         "stripclub_1": 100,
         "stripclub_2": 100,
-        "sub_station": 1600,
+        "sub_station": { "weight": 0, "urban_weight": 1600 },
         "town_hall": { "weight": 200, "urban_weight": 150, "preferences": [ "community_services" ] },
         "trailerpark_city": { "weight": 10, "urban_weight": 15, "preferences": [ "compact_homes" ], "form": "compact_housing" },
         "triffid_sprout": { "weight": 35, "role": "recreational" },
@@ -1049,7 +1049,7 @@
         "urban_9_house_garage_loft": 50,
         "vending_park": 70,
         "veterinarian": { "weight": 200, "preferences": [ "auto_retail" ] },
-        "warehouse": { "weight": 100, "preferences": [ "service_sites" ] },
+        "warehouse": { "weight": 50, "urban_weight": 100, "preferences": [ "service_sites" ] },
         "zoo": 25
       },
       "profiles": [
@@ -1138,17 +1138,31 @@
           "excluded_forms": [ "parking_front", "apartments" ]
         },
         {
+          "id": "town_services",
+          "block_depth": [ 2, 4 ],
+          "block_length": [ 3, 6 ],
+          "characteristic": "roadside_services",
+          "mix": [
+            { "role": "commercial", "weight": 60, "preference": "roadside_services", "preferred_chance": 80 },
+            { "role": "industrial", "weight": 30, "preference": "service_sites", "preferred_chance": 70 },
+            { "role": "institutional", "weight": 5, "preference": "community_services", "preferred_chance": 75 },
+            { "role": "recreational", "weight": 2 },
+            { "role": "transportation", "weight": 3 }
+          ],
+          "excluded_forms": [ "street_front", "apartments" ]
+        },
+        {
           "id": "suburban_commercial",
-          "block_depth": [ 4, 6 ],
+          "block_depth": [ 3, 6 ],
           "block_length": [ 4, 8 ],
           "characteristic": "auto_retail",
           "mix": [
             { "role": "residential", "weight": 5 },
-            { "role": "commercial", "weight": 69, "preference": "auto_retail", "preferred_chance": 65 },
-            { "role": "industrial", "weight": 10, "preference": "service_sites", "preferred_chance": 35 },
-            { "role": "recreational", "weight": 5 },
-            { "role": "institutional", "weight": 8 },
-            { "role": "transportation", "weight": 3 }
+            { "role": "commercial", "weight": 72, "preference": "auto_retail", "preferred_chance": 65 },
+            { "role": "industrial", "weight": 10, "preference": "service_sites", "preferred_chance": 60 },
+            { "role": "recreational", "weight": 3 },
+            { "role": "institutional", "weight": 5, "preference": "community_services", "preferred_chance": 75 },
+            { "role": "transportation", "weight": 5 }
           ],
           "excluded_forms": [ "street_front", "apartments" ]
         },
@@ -1187,10 +1201,9 @@
           "block_length": [ 6, 10 ],
           "characteristic": "service_sites",
           "mix": [
-            { "role": "commercial", "weight": 14 },
-            { "role": "industrial", "weight": 67, "preference": "service_sites", "preferred_chance": 50 },
-            { "role": "recreational", "weight": 4 },
-            { "role": "institutional", "weight": 10 },
+            { "role": "commercial", "weight": 15, "preference": "roadside_services", "preferred_chance": 80 },
+            { "role": "industrial", "weight": 78, "preference": "service_sites", "preferred_chance": 25 },
+            { "role": "recreational", "weight": 2 },
             { "role": "transportation", "weight": 5 }
           ],
           "excluded_forms": [ "apartments", "street_front" ]
@@ -1210,13 +1223,8 @@
               "minimum_area": 6,
               "optional": true
             },
-            {
-              "profiles": [ "industrial", "suburban_commercial" ],
-              "share": 15,
-              "minimum_area": 8,
-              "optional": true,
-              "edge": true
-            }
+            { "profiles": [ "suburban_commercial" ], "share": 7, "minimum_area": 8, "optional": true, "edge": true },
+            { "profiles": [ "industrial" ], "share": 8, "minimum_area": 8, "optional": true, "edge": true }
           ]
         },
         {
@@ -1242,7 +1250,7 @@
             { "profiles": [ "town_center" ], "share": 20, "minimum_area": 5 },
             { "profiles": [ "middle_income", "lower_income", "upper_income" ], "share": 65, "minimum_area": 6 },
             {
-              "profiles": [ "industrial", "suburban_commercial" ],
+              "profiles": [ "town_services", "suburban_commercial" ],
               "share": 15,
               "minimum_area": 5,
               "optional": true,
@@ -1256,13 +1264,7 @@
           "districts": [
             { "profiles": [ "town_center" ], "share": 15, "minimum_area": 5 },
             { "profiles": [ "middle_income", "lower_income", "upper_income" ], "share": 75, "minimum_area": 6 },
-            {
-              "profiles": [ "industrial", "suburban_commercial" ],
-              "share": 10,
-              "minimum_area": 5,
-              "optional": true,
-              "edge": true
-            }
+            { "profiles": [ "town_services" ], "share": 10, "minimum_area": 5, "optional": true, "edge": true }
           ]
         },
         { "id": "crossroads", "districts": [ { "profiles": [ "crossroads" ], "share": 100, "minimum_area": 1 } ] }
