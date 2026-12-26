@@ -1,4 +1,5 @@
 #include "city_footprint.h"
+#include "city_layout_observer.h"
 #include "debug.h"
 #include "line.h"
 #include "om_direction.h"
@@ -1254,6 +1255,12 @@ auto overmap::develop_city(
                 generated_neighborhood_tiles_.emplace(p.xy(), ter(p));
             }
             ++district.result.placements[io::enum_to_string(entry.role)];
+            if (citygen::observe_placement) {
+                citygen::observe_placement(
+                    *this, town,
+                    {entry.id, entry.role, district.profile->id, origin,
+                     om_direction::get_num_cw_rotations(rotation) * 90});
+            }
             return true;
         };
         const auto place =

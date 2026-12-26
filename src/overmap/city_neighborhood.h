@@ -16,6 +16,7 @@ enum class oter_land_use;
 
 namespace citygen {
 struct building {
+    std::string id;
     overmap_special_id special;
     int weight = 0;
     int urban_weight = 0;

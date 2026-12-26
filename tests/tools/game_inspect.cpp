@@ -3,6 +3,7 @@
 #include "cata_utility.h"
 #include "coordinates.h"
 #include "debug.h"
+#include "enum_conversions.h"
 #include "game.h"
 #include "game/active_world.h"
 #include "game/savegame_format.h"
@@ -60,6 +61,7 @@ struct request {
     std::optional<int> city_size = std::nullopt;
     std::optional<int> city_spacing = std::nullopt;
     bool street_layout = false;
+    bool placements = false;
     point_abs_om center{};
 };
 
@@ -168,15 +170,23 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
         std::vector<std::array<int, 3>> road_links;
         std::vector<std::array<int, 2>> pads;
     };
-    struct layout_reports {
+    struct settlement_placement {
+        point_om_omt center;
+        int size;
+        citygen::property_placement property;
+    };
+    struct region_reports {
         std::map<point_abs_om, std::vector<layout_snapshot>> layouts;
+        std::map<point_abs_om, std::vector<settlement_placement>> placements;
         std::mutex mutex;
     };
-    const auto reports = req.street_layout ? std::make_shared<layout_reports>() : nullptr;
+    const auto reports =
+        req.street_layout || req.placements ? std::make_shared<region_reports>() : nullptr;
     const auto generation_start = std::chrono::steady_clock::now();
     {
         const auto restore = restore_on_out_of_scope(citygen::observe_layout);
-        if (reports) {
+        const auto restore_placement = restore_on_out_of_scope(citygen::observe_placement);
+        if (req.street_layout) {
             citygen::observe_layout =
                 [areas,
                  reports](const overmap& om, citygen::layout_stage stage,
@@ -243,6 +253,16 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                     reports->layouts[om.pos()].push_back(std::move(snapshot));
                 };
         }
+        if (req.placements) {
+            citygen::observe_placement =
+                [areas, reports](
+                    const overmap& om, const city& town, citygen::property_placement property) {
+                    if (!std::ranges::contains(areas, om.pos())) { return; }
+                    const std::scoped_lock lock(reports->mutex);
+                    reports->placements[om.pos()].push_back(
+                        {town.pos, town.size, std::move(property)});
+                };
+        }
         buffer.generate(areas);
     }
     std::set<tripoint_abs_omt> seen;
@@ -277,10 +297,10 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                     }
                     ++terrain_counts[id->get_type_id().str()];
                     if (placed) { ++special_counts[placed->str()]; }
-                    if (reports && placed && placed->obj().has_flag("GLOBALLY_UNIQUE")) {
+                    if (req.street_layout && placed && placed->obj().has_flag("GLOBALLY_UNIQUE")) {
                         unique_tiles.emplace_back(x, y, placed->str());
                     }
-                    if (reports && placed && !seen.contains(abs)
+                    if (req.street_layout && placed && !seen.contains(abs)
                         && (placed->obj().has_flag("RURAL_HOMESTEAD")
                             || placed->obj().has_flag("RURAL_ROADSIDE")
                             || placed->obj().has_flag("RURAL_INDUSTRIAL"))) {
@@ -300,7 +320,7 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
             out.member("position", std::array{area.x(), area.y()});
             out.member("city_count", om.cities.size());
             if (req.mode == "region") {
-                if (reports) {
+                if (req.street_layout) {
                     write_array(out, "street_layout", [&] {
                         for (const auto& snapshot : reports->layouts.at(area)) {
                             out.start_object();
@@ -314,6 +334,23 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                             out.member("rows", snapshot.rows);
                             out.member("road_links", snapshot.road_links);
                             out.member("pads", snapshot.pads);
+                            out.end_object();
+                        }
+                    });
+                }
+                if (req.placements) {
+                    write_array(out, "placements", [&] {
+                        const auto it = reports->placements.find(area);
+                        if (it == reports->placements.end()) { return; }
+                        for (const auto& placed : it->second) {
+                            out.start_object();
+                            out.member("settlement_center", placed.center);
+                            out.member("settlement_size", placed.size);
+                            out.member("profile", placed.property.profile);
+                            out.member("role", io::enum_to_string(placed.property.role));
+                            out.member("id", placed.property.id);
+                            out.member("origin", xyz(placed.property.origin));
+                            out.member("rotation", placed.property.rotation);
                             out.end_object();
                         }
                     });
@@ -543,7 +580,8 @@ auto main(int argc, char** argv) -> int {
             && !((argc == 11 || argc == 12) && argv[1] == std::string_view("region"))) {
             throw std::runtime_error(
                 "Expected MODE ID SEED ROTATION LIMIT USER_DIR OUTPUT "
-                "[TRACE MASK [X Y Z] | CITY_SIZE CITY_SPACING [X Y] [street-layout]]");
+                "[TRACE MASK [X Y Z] | CITY_SIZE CITY_SPACING [X Y] "
+                "[street-layout|placements|street-layout,placements]]");
         }
         request req{argv[1], argv[2], number<unsigned int>(argv[3]), number<int>(argv[4]),
                     number<int>(argv[5])};
@@ -577,10 +615,13 @@ auto main(int argc, char** argv) -> int {
                 req.center = point_abs_om{x, y};
             }
             if (argc % 2 != 0) {
-                if (argv[argc - 1] != std::string_view("street-layout")) {
+                const std::string_view capture = argv[argc - 1];
+                req.street_layout =
+                    capture == "street-layout" || capture == "street-layout,placements";
+                req.placements = capture == "placements" || capture == "street-layout,placements";
+                if (!req.street_layout && !req.placements) {
                     throw std::runtime_error("Unknown region capture mode");
                 }
-                req.street_layout = true;
             }
         } else if (argc >= 10) {
             trace_file = argv[8];

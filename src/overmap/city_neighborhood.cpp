@@ -13,6 +13,7 @@
 
 namespace citygen {
 thread_local layout_observer observe_layout;
+thread_local placement_observer observe_placement;
 namespace {
 constexpr std::array forms{"compact_housing", "apartments", "street_front", "parking_front"};
 } // namespace
@@ -22,7 +23,8 @@ void settings::load(const JsonObject& jo) {
     for (const JsonMember member : entries) {
         if (member.is_comment()) { continue; }
         building entry;
-        entry.special = overmap_special_id(member.name());
+        entry.id = member.name();
+        entry.special = overmap_special_id(entry.id);
         if (member.test_int()) {
             entry.weight = member.get_int();
             entry.urban_weight = entry.weight;
@@ -42,7 +44,7 @@ void settings::load(const JsonObject& jo) {
         }
         catalog.push_back(std::move(entry));
     }
-    std::ranges::sort(catalog, {}, [](const building& entry) { return entry.special.str(); });
+    std::ranges::sort(catalog, {}, &building::id);
 
     for (const JsonObject obj : jo.get_array("profiles")) {
         profile entry;

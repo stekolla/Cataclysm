@@ -248,6 +248,7 @@ identical across revisions, toolchains, or generator changes.
 ./game-inspect region --no-build --seed 12345 --overmaps 4
 ./game-inspect region --no-build --seed 12345 --overmaps 4 --city-size 8 --city-spacing 3
 ./game-inspect region --no-build --seed 12345 --street-layout --output out/street-layout.json
+./game-inspect region --no-build --seed 12345 --overmaps 4 --placements --output out/placements.json
 ./game-inspect region --no-build --seed 12345 --overmaps 4 \
   --location robotics_manufacturing_plant --category special --full
 ```
@@ -296,6 +297,22 @@ counts property opportunities by function and `placements` counts successfully c
 property instances, not tiles. These diagnostics describe generation, not subsequent changes
 to the world.
 
+`--placements` adds a `placements` array to each overmap. Each entry is one committed
+settlement catalog property, not one tile. It reports the catalog `id`, `role`, neighborhood
+`profile`, `settlement_center` `[x, y]`, and actual `settlement_size`. The `origin` `[x, y, z]`
+and center are overmap-local; `rotation` is clockwise in degrees from north. Ordinary and
+water-access settlements are included; independently placed rural and unique sites are not.
+
+Use the array to count building families, repeated facilities in one settlement, and large
+anchors by actual generated size. Compare captures with matching seeds and world settings.
+`--placements` works without `--street-layout`; `--location` and `--category` still filter
+only the summary counts. For example, list the catalog placements for size 1–2:
+
+```sh
+jq -r '.overmaps[].placements[] | select(.settlement_size <= 2) | .id' out/placements.json \
+  | sort | uniq -c
+```
+
 ### Diagnose settlement layout
 
 Use the three snapshots from one `region --street-layout` run to locate the first stage
@@ -325,7 +342,7 @@ execution environment matched. Include inland and constrained terrain, plus a sm
 settlement or island control where relevant. A matching seed is not proof that the
 browser and native tools generated the same map.
 
-When timing generation, turn off `--street-layout`. The `generation_ms` field measures
+When timing generation, turn off `--street-layout` and `--placements`. The `generation_ms` field measures
 overmap generation separately from data loading and report export. Include a dense city
 setting and sample both inside and outside the unique-site search region. A preview
 can generate natural terrain and select settlement centers in other overmaps, but it

@@ -165,9 +165,13 @@ void overmapbuffer::generate(const std::vector<point_abs_om>& locs) {
         futures.push_back(
             {loc,
              get_thread_pool().submit_returning(
-                 [loc, dim_id, inputs, observer = citygen::observe_layout] {
+                 [loc, dim_id, inputs, layout = citygen::observe_layout,
+                  placement = citygen::observe_placement] {
                      const auto restore = restore_on_out_of_scope(citygen::observe_layout);
-                     citygen::observe_layout = observer;
+                     const auto restore_placement = restore_on_out_of_scope(
+                         citygen::observe_placement);
+                     citygen::observe_layout = layout;
+                     citygen::observe_placement = placement;
                      auto om = std::make_unique<overmap>(loc, dim_id);
                      om->populate(dim_id, inputs);
                      return om;

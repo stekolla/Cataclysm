@@ -260,10 +260,25 @@ class InspectorTest(unittest.TestCase):
             return {"format_version": 1, "generation": {}, "overmaps": []}
 
         inspect.execute(
-            inspect.parse_args(["region", "--city-spacing", "5", "--center=-24,24", "--street-layout"]),
+            inspect.parse_args(["region", "--city-spacing", "5", "--center=-24,24", "--street-layout", "--placements"]),
             worker,
         )
-        self.assertEqual(calls, [{"city_settings": (None, 5), "street_layout": True, "center": (-24, 24)}])
+        self.assertEqual(calls, [{"city_settings": (None, 5), "street_layout": True, "placements": True, "center": (-24, 24)}])
+
+    def test_region_placements_do_not_require_street_layout_or_full_counts(self):
+        placement = {
+            "settlement_center": [25, 40], "settlement_size": 2, "profile": "crossroads",
+            "role": "commercial", "id": "fixture", "origin": [24, 41, 0], "rotation": 90,
+        }
+
+        def worker(*args, **kwargs):
+            self.assertEqual(kwargs, {"placements": True})
+            return {"overmaps": [{"position": [0, 0], "placements": [placement],
+                                   "terrain_counts": {}, "special_counts": {"fixture": 4}}]}
+
+        result = inspect.execute(inspect.parse_args(["region", "--placements", "--category", "terrain"]), worker)
+        self.assertEqual(result["overmaps"][0]["placements"], [placement])
+        self.assertNotIn("special_counts", result["overmaps"][0])
 
     def test_worker_subprocess_contract_and_cleanup(self):
         scratch = inspect.ROOT / "out"
@@ -275,13 +290,13 @@ class InspectorTest(unittest.TestCase):
                 "#!/usr/bin/env python3\n"
                 "import json, os, sys\n"
                 "from pathlib import Path\n"
-                "mode, location, seed, rotation, limit, user, output = sys.argv[1:]\n"
+                "mode, location, seed, rotation, limit, user, output, *options = sys.argv[1:]\n"
                 "assert Path(user).is_absolute() and Path(user).is_dir()\n"
                 "assert Path(user).parent == Path(os.environ['HOME'])\n"
                 "if location == 'failure':\n"
                 "    sys.exit('synthetic generation failure')\n"
                 "with open(output, 'w') as f:\n"
-                "    json.dump(dict(format_version=1, inputs=sys.argv[1:6], user=user), f)\n",
+                "    json.dump(dict(format_version=1, inputs=sys.argv[1:6], user=user, options=options), f)\n",
                 encoding="utf-8",
             )
             worker.chmod(0o755)
@@ -289,6 +304,9 @@ class InspectorTest(unittest.TestCase):
                 data = inspect.run_worker("find", "fixture", 17, -1, 2)
                 self.assertEqual(data["inputs"], ["find", "fixture", "17", "-1", "2"])
                 self.assertFalse(Path(data["user"]).parent.exists())
+                data = inspect.run_worker("region", "-", 17, 0, 2, city_settings=(None, 5),
+                                          street_layout=True, placements=True, center=(-24, 24))
+                self.assertEqual(data["options"], ["-", "5", "-24", "24", "street-layout,placements"])
                 with self.assertRaisesRegex(inspect.InspectorError, "synthetic generation failure"):
                     inspect.run_worker("generate", "failure", 1, 0, 1)
                 self.assertEqual(list((root / "out").iterdir()), [])

@@ -5318,7 +5318,18 @@ void overmap::place_isolated_cities(const overmap_generation::inputs& inputs, un
                 build_connection(town.pos, sewer.xy(), sewer.z(), sewer_tunnel, false);
             }
         }
-        auto districts = develop_city(town, road_connection, streets, town_seed);
+        // A required shore anchor can still cause this island's development to roll back.
+        std::vector<citygen::property_placement> placements;
+        auto districts = [&] {
+            const auto restore = restore_on_out_of_scope(citygen::observe_placement);
+            if (citygen::observe_placement) {
+                citygen::observe_placement =
+                    [&](const overmap&, const city&, citygen::property_placement placement) {
+                        placements.push_back(std::move(placement));
+                    };
+            }
+            return develop_city(town, road_connection, streets, town_seed);
+        }();
 
         const auto anchor_shore_width = std::min(shore_width, 1);
         trim_island_to_city_shape(
@@ -5366,6 +5377,9 @@ void overmap::place_isolated_cities(const overmap_generation::inputs& inputs, un
         island_towns_.insert(town.pos);
         if (config.register_city) { cities.push_back(town); }
         std::ranges::move(districts, std::back_inserter(neighborhoods_));
+        for (auto& placement : placements) {
+            citygen::observe_placement(*this, town, std::move(placement));
+        }
         placed += 1;
         placement_attempts = 0;
     }
