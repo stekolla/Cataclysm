@@ -106,6 +106,12 @@ eligible profile is tried first, not its land budget. Both the provisional and f
 allocators try alternatives without replacement and skip profiles already selected for that
 settlement. A candidate must still meet the existing frontage, footprint, and area requirements.
 
+Settlement properties use `urban_weight` when the actual settlement size exceeds 10, and
+`weight` otherwise. This applies to early large-property anchors as well as ordinary infill.
+Catalog weights control property selection, not the amount of land a building occupies.
+When listing park or garden variants separately to give them different preferences, divide the
+intended family weight among them, including any retained entry that can select those variants.
+
 Ordinary settlements share one development footprint across district allocation, local street
 planning, and property placement. Outside small villages, the footprint is a union of two or
 three overlapping rectangles. A seed derived from the saved settlement coordinates varies the
