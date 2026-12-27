@@ -36,6 +36,14 @@ an existing unique.
 rural frontage, and **local roads** serve properties and small blocks. Classification
 belongs to each connection, not to the whole intersection.
 
+The relative neighborhood graph supplies one backbone, with an exceptional link to the
+nearest feasible neighbor when a settlement has no usable backbone route. The routes
+serving regional hubs become arterials instead of forming a second network. Collectors
+can reuse the frozen arterial corridors. Optional Gabriel shortcuts can reuse any
+backbone link and must improve travel over the refined backbone enough to justify paving
+new links. Coarse paths bound searches and help score sites; they do not establish road
+access or connectivity.
+
 Follow [physical road links](../../src/overmap/road_network.cpp), including bridge ramps and
 decks, not adjacent sprites or routes drawn in a plan. An outward link reaches the edge
 of an overmap; a crossing is built only when the opposite side links back.
@@ -46,6 +54,9 @@ approach. Each overmap builds only its own segment; never generate or rewrite a 
 to make a seam match. Report unresolved routes instead of overwriting protected sites.
 [Water-access island towns](tune-regional-generation.md#water-access-island-towns) are
 intentionally separate from the mainland network, not failed road connections.
+Their placement uses a separate seed for each overmap so mainland road and property
+generation cannot shift the island placement draws. Terrain and reservations still
+determine which candidate sites can be used.
 
 ## Local streetscapes
 

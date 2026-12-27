@@ -1,10 +1,10 @@
 #include "regional_roads.h"
 
-#include "debug.h"
 #include "overmap_generation_plan.h"
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cassert>
 #include <chrono>
 #include <cmath>
@@ -15,7 +15,6 @@
 #include <numbers>
 #include <optional>
 #include <queue>
-#include <set>
 #include <span>
 #include <tuple>
 #include <unordered_map>
@@ -30,6 +29,27 @@ constexpr int no_direction = 4;
 constexpr int coarse_step = 4;
 constexpr auto coarse_grid = point{coarse_step, coarse_step};
 constexpr int max_ribbon_width = 3;
+
+class planning_timer {
+public:
+    explicit planning_timer(double* elapsed)
+        : elapsed(elapsed),
+          started(
+              elapsed ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{}) {
+    }
+    ~planning_timer() {
+        if (elapsed) {
+            *elapsed +=
+                std::chrono::duration<double, std::milli>(
+                    std::chrono::steady_clock::now() - started)
+                    .count();
+        }
+    }
+
+private:
+    double* elapsed;
+    std::chrono::steady_clock::time_point started;
+};
 
 auto distance_squared(point a, point b) -> std::int64_t {
     const auto dx = static_cast<std::int64_t>(a.x) - b.x;
@@ -57,6 +77,25 @@ auto box_between(point a, point b) -> area {
     return {{std::min(a.x, b.x), std::min(a.y, b.y)}, {std::max(a.x, b.x), std::max(a.y, b.y)}};
 }
 
+auto path_bounds(std::span<const point> path) -> area {
+    auto bounds = area{path.front(), path.front()};
+    for (const auto p : path) {
+        bounds.min = {std::min(p.x, bounds.min.x), std::min(p.y, bounds.min.y)};
+        bounds.max = {std::max(p.x, bounds.max.x), std::max(p.y, bounds.max.y)};
+    }
+    return bounds;
+}
+
+auto coarse_ribbon(std::span<const point> path, int width) -> std::unordered_set<point> {
+    auto cells = std::unordered_set<point>();
+    for (const auto p : path) {
+        for (int y = -width; y <= width; ++y) {
+            for (int x = -width; x <= width; ++x) { cells.insert(p + coarse_step * point{x, y}); }
+        }
+    }
+    return cells;
+}
+
 auto box_gap(area a, area b) -> int {
     return std::max({0, a.min.x - b.max.x, b.min.x - a.max.x})
          + std::max({0, a.min.y - b.max.y, b.min.y - a.max.y});
@@ -69,8 +108,6 @@ struct travel_window {
     auto contains(point p) const -> bool { return box_gap(box, {p, p}) <= slack; }
     auto bounds() const -> area { return pad(box, slack); }
 };
-
-enum class backbone_scope { refined_routes, coarse_trip };
 
 template <typename Apply>
 void each_neighbor(std::span<const settlement> sorted, point a, int radius, const Apply& apply) {
@@ -88,34 +125,34 @@ void each_neighbor(std::span<const settlement> sorted, point a, int radius, cons
 struct endpoints {
     point a;
     point b;
-    road_class kind;
     auto operator<(const endpoints& other) const -> bool {
-        return std::tie(a, b, kind) < std::tie(other.a, other.b, other.kind);
+        return std::tie(a, b) < std::tie(other.a, other.b);
     }
 };
 
-auto between(point a, point b, road_class kind) -> endpoints {
+auto between(point a, point b) -> endpoints {
     if (b < a) { std::swap(a, b); }
-    return {a, b, kind};
+    return {a, b};
 }
 
-auto can_intersect(travel_window window, endpoints pair, int coarse_slack = 0) -> bool {
+auto can_intersect(travel_window window, endpoints pair) -> bool {
     return box_gap(window.box, box_between(pair.a, pair.b))
-        <= window.slack + length(pair.a, pair.b) / 2 + coarse_slack;
+        <= window.slack + length(pair.a, pair.b) / 2;
 }
 
 struct step {
     point p;
     int dir;
+    bool bent = false;
     auto operator==(const step&) const -> bool = default;
     auto operator<(const step& other) const -> bool {
-        return std::tie(p, dir) < std::tie(other.p, other.dir);
+        return std::tie(p, dir, bent) < std::tie(other.p, other.dir, other.bent);
     }
 };
 
 struct step_hash {
     auto operator()(const step& s) const -> std::size_t {
-        return std::hash<point>{}(s.p) ^ (std::size_t{0x9e3779b9} * s.dir);
+        return std::hash<point>{}(s.p) ^ (std::size_t{0x9e3779b9} * (2 * s.dir + s.bent));
     }
 };
 
@@ -125,7 +162,7 @@ struct visit {
 };
 
 // The score is cumulative construction cost; arrival direction is part of the state.
-template <typename Cost>
+template <bool TrackBends = false, typename Cost>
 auto find_path(
     point a, point b, int stride, Cost cost, int* expansions,
     int limit = std::numeric_limits<int>::max(), int step_cost = 1, int arrival = no_direction,
@@ -137,7 +174,7 @@ auto find_path(
     // costs, queue order, or the tie-break for reaching a state.
     const int width = grid ? (grid->max.x - grid->min.x) / stride + 1 : 0;
     const int height = grid ? (grid->max.y - grid->min.y) / stride + 1 : 0;
-    constexpr int directions_per_cell = no_direction + 1;
+    constexpr int directions_per_cell = TrackBends ? 2 * no_direction + 1 : no_direction + 1;
     const auto cells = std::size_t{directions_per_cell} * width * height;
     constexpr std::size_t max_dense_states = 262144;
     auto dense = std::vector<visit>(cells <= max_dense_states ? cells : 0);
@@ -146,7 +183,8 @@ auto find_path(
         assert(grid->contains(s.p));
         const point local = s.p - grid->min;
         const auto tile = local.y / stride * width + local.x / stride;
-        return dense[tile * directions_per_cell + s.dir];
+        const int heading = TrackBends ? 2 * s.dir + s.bent : s.dir;
+        return dense[tile * directions_per_cell + heading];
     };
     const auto start = step{a, arrival};
     state(start) = {0, start};
@@ -171,7 +209,9 @@ auto find_path(
             if (current.dir != no_direction && (dir + 2) % no_direction == current.dir) {
                 continue;
             }
-            const auto next = step{current.p + directions[dir] * stride, dir};
+            const auto next =
+                step{current.p + directions[dir] * stride, dir,
+                     TrackBends && current.dir != no_direction && current.dir != dir};
             const auto weight = cost(current, next);
             if (weight < 0) { continue; }
             const int total = score + weight;
@@ -184,6 +224,56 @@ auto find_path(
     return {};
 }
 
+auto heading(point delta) -> int {
+    return static_cast<int>(std::ranges::find(directions, delta) - directions.begin());
+}
+
+auto opposite(int dir) -> int { return (dir + 2) % no_direction; }
+
+class road_links {
+public:
+    void add(const route& line, travel_window window) {
+        for (std::size_t i = 1; i < line.path.size(); ++i) {
+            const auto a = line.path[i - 1];
+            const auto b = line.path[i];
+            if (!window.contains(a) && !window.contains(b)) { continue; }
+            const auto dir = heading(b - a);
+            links[a] |= 1 << dir;
+            links[b] |= 1 << opposite(dir);
+        }
+    }
+
+    auto at(point p) const -> unsigned {
+        const auto found = links.find(p);
+        return found == links.end() ? 0 : found->second;
+    }
+
+    auto empty() const -> bool { return links.empty(); }
+
+    auto linked(point p, int dir) const -> bool { return at(p) & (1 << dir); }
+
+    auto extra_cost(step from, step to) const -> int {
+        const auto delta = directions[to.dir];
+        const auto side = point{-delta.y, delta.x};
+        for (const auto offset : {side, -side, 2 * side, -2 * side}) {
+            if (linked(from.p + offset, to.dir)) { return 12; }
+        }
+        const auto near_junction = [&](point p) {
+            return at(p) != 0 && std::popcount(at(p)) < 3
+                && std::ranges::any_of(
+                       directions,
+                       [&](point dir) {
+                           return std::popcount(at(p + dir)) >= 3
+                               || std::popcount(at(p + 2 * dir)) >= 3;
+                       });
+        };
+        return near_junction(from.p) || near_junction(to.p) ? 18 : 0;
+    }
+
+private:
+    std::unordered_map<point, std::uint8_t> links;
+};
+
 } // namespace
 
 auto area::contains(point p) const -> bool {
@@ -193,77 +283,12 @@ auto area::contains(point p) const -> bool {
 auto repair_path(
     point first, point last, point arrival, const std::function<int(point, point, bool)>& cost,
     int* expansions) -> std::vector<point> {
-    const auto dir = std::ranges::find(directions, arrival) - directions.begin();
     return find_path(
         first, last, 1,
         [&](step from, step to) {
             return cost(from.p, to.p, from.dir != no_direction && from.dir != to.dir);
         },
-        expansions, std::numeric_limits<int>::max(), 1, static_cast<int>(dir));
-}
-
-auto share_parallel_path(
-    std::span<const point> planned, point arrival, const std::function<bool(point, point)>& linked,
-    const std::function<int(point, point, bool)>& cost, int* expansions) -> std::vector<point> {
-    const auto parallel_steps = [&](std::span<const point> path) {
-        constexpr int minimum_run = 3;
-        auto runs = std::array<int, 2>{};
-        auto previous = point{};
-        int total = 0;
-        for (std::size_t i = 1; i < path.size(); ++i) {
-            const auto a = path[i - 1];
-            const auto b = path[i];
-            const auto dir = b - a;
-            const bool reused = linked(a, b);
-            if (dir != previous || reused) { runs = {}; }
-            previous = dir;
-            if (reused) { continue; }
-            const auto side = point{-dir.y, dir.x};
-            for (std::size_t s = 0; s < runs.size(); ++s) {
-                const auto offset = s == 0 ? side : -side;
-                if (!linked(a + offset, b + offset)) {
-                    runs[s] = 0;
-                    continue;
-                }
-                if (++runs[s] == minimum_run) {
-                    total += minimum_run;
-                } else if (runs[s] > minimum_run) {
-                    ++total;
-                }
-            }
-        }
-        return total;
-    };
-    const int original_parallel = parallel_steps(planned);
-    if (original_parallel == 0) { return {}; }
-
-    auto ribbon = std::unordered_set<point>();
-    for (const auto p : planned) {
-        ribbon.insert(p);
-        for (const auto dir : directions) { ribbon.insert(p + dir); }
-    }
-    auto shared = repair_path(
-        planned.front(), planned.back(), arrival,
-        [&](point a, point b, bool turn) {
-            if (!ribbon.contains(b)) { return -1; }
-            const int base = cost(a, b, turn);
-            return base < 0 ? -1 : base + (linked(a, b) ? 0 : 4);
-        },
-        expansions);
-    // Allow one lateral step onto the shared road and one back off, not a detour.
-    if (shared.empty() || shared.size() > planned.size() + 2
-        || parallel_steps(shared) >= original_parallel) {
-        return {};
-    }
-    const auto reused_steps = [&](std::span<const point> path) {
-        int steps = 0;
-        for (std::size_t i = 1; i < path.size(); ++i) { steps += linked(path[i - 1], path[i]); }
-        return steps;
-    };
-    if (std::ssize(shared) - reused_steps(shared) >= std::ssize(planned) - reused_steps(planned)) {
-        return {};
-    }
-    return shared;
+        expansions, std::numeric_limits<int>::max(), 1, heading(arrival));
 }
 
 class planner::implementation {
@@ -281,14 +306,8 @@ public:
             settlement_expected(config.city_size, [&](int size) { return size >= hub_reference; });
         const double catchment = 1 / std::sqrt(density * hub_fraction);
         hub_range_squared = catchment * catchment;
-        const double disk = std::numbers::pi * hub_range_squared;
-        const double hub_density = -std::expm1(-density * disk) / disk;
-        const auto range = [](double rate) {
-            return static_cast<int>(
-                std::ceil(std::sqrt(4 * std::log(20.0) / (std::numbers::pi * rate))));
-        };
-        local_range = range(density);
-        regional_range = range(hub_density);
+        local_range = static_cast<int>(
+            std::ceil(std::sqrt(4 * std::log(20.0) / (std::numbers::pi * density))));
     }
 
     auto settlements_in(area bounds) -> std::vector<settlement> {
@@ -302,10 +321,15 @@ public:
         const auto [cached, inserted] = backbone_areas.try_emplace(
             std::pair{bounds.min, bounds.max});
         if (inserted) {
-            const auto search = travel_window{bounds, coarse_step};
-            for (const auto& pair : backbone_in(search, nullptr, backbone_scope::coarse_trip)) {
+            // Site scoring is deliberately cheap. These sketches are never used to
+            // establish access, reuse pavement, or compare travel on the backbone.
+            const auto search = travel_window{bounds, 2 * coarse_step};
+            each_pair(search, local_range, [&](endpoints pair) {
+                if (!preferred(pair)) { return; }
+                const auto& coarse = coarse_corridor(pair, nullptr);
+                if (coarse.empty()) { return; }
                 const auto [it, fresh] =
-                    coarse_backbone.try_emplace(pair, route{pair.a, pair.b, pair.kind, false, {}});
+                    estimates.try_emplace(pair, route{pair.a, pair.b, kind(pair), false, {}});
                 auto& line = it->second;
                 if (fresh) {
                     point at = pair.a;
@@ -320,11 +344,11 @@ public:
                             line.path.push_back(at);
                         }
                     };
-                    for (auto p : coarse_corridor(pair, nullptr)) { append(p); }
+                    for (auto p : coarse) { append(p); }
                     append(pair.b);
                 }
-                if (intersects(line, bounds)) { cached->second.push_back(&line); }
-            }
+                if (intersects(line, {bounds})) { cached->second.push_back(&line); }
+            });
         }
         return cached->second;
     }
@@ -342,32 +366,20 @@ public:
         if (local_range <= 0) { return {}; }
         const auto [cached, inserted] = route_areas.try_emplace(std::pair{bounds.min, bounds.max});
         if (!inserted) { return cached->second; }
-        auto selected = backbone_in({bounds}, work);
-        for (const auto kind : {road_class::arterial, road_class::collector}) {
-            const int radius = range(kind);
-            const auto possible = nearby(pad(bounds, discovery_margin(radius)), kind);
-            for (const auto& town : possible) {
-                each_neighbor(possible, town.position, radius, [&](point b) {
-                    if (!(town.position < b)) { return; }
-                    const auto pair = between(town.position, b, kind);
-                    if (!can_intersect({bounds}, pair) || selected.contains(pair)
-                        || !geometric_edge(pair, true)) {
-                        return;
-                    }
-                    const auto& direct = coarse_corridor(pair, work);
-                    if (could_refine_into(direct, bounds) && !short_trip(pair, direct, work)) {
-                        selected.insert(pair);
-                    }
-                });
-            }
-        }
         auto& result = cached->second;
-        for (const auto& pair : selected) {
-            if (const auto* line = corridor(pair, work)) {
-                if (intersects(*line, bounds)) { result.push_back(line); }
-            } else if (work) {
-                ++work->failed_refinements;
-            }
+        backbone_in({bounds}, work, [&](const route& line) { result.push_back(&line); });
+        {
+            const auto timer = planning_timer(work ? &work->shortcut_ms : nullptr);
+            each_pair({bounds}, local_range, [&](endpoints pair) {
+                if (preferred(pair) || !geometric_edge(pair, true)
+                    || !could_refine_into(coarse_corridor(pair, work), {bounds})
+                    || fallback(pair.a, work) == pair.b || fallback(pair.b, work) == pair.a) {
+                    return;
+                }
+                if (const auto* line = shortcut(pair, work); line && intersects(*line, {bounds})) {
+                    result.push_back(line);
+                }
+            });
         }
         std::ranges::sort(result, [](const route* a, const route* b) {
             return std::tuple{a->shortcut, a->kind != road_class::arterial, a->first, a->last}
@@ -384,21 +396,16 @@ private:
     std::mutex mutex;
     double hub_range_squared = 0;
     int local_range = 0;
-    int regional_range = 0;
     std::map<point, bool> hubs;
     std::map<endpoints, bool> preferred_edges;
-    std::map<std::pair<point, road_class>, std::optional<point>> fallback_neighbors;
+    std::map<point, std::optional<point>> fallback_neighbors;
     std::map<endpoints, std::vector<point>> coarse_corridors;
-    std::map<endpoints, route> coarse_backbone;
+    std::map<endpoints, route> estimates;
     std::map<endpoints, std::optional<route>> corridors;
-    std::map<endpoints, bool> shortcut_decisions;
+    std::map<endpoints, std::optional<route>> shortcuts;
     std::map<std::pair<point, point>, std::vector<const route*>> route_areas;
     std::map<std::pair<point, point>, std::vector<const route*>> backbone_areas;
     std::unordered_map<point, int> coarse_ground;
-
-    auto range(road_class kind) const -> int {
-        return kind == road_class::arterial ? regional_range : local_range;
-    }
 
     static auto discovery_margin(int radius) -> int {
         // Each axis can extend D1/2 beyond the endpoints' box. For an endpoint separation
@@ -406,43 +413,40 @@ private:
         return static_cast<int>(std::ceil(std::sqrt(2.5) * radius));
     }
 
-    auto hub(const settlement& town) -> bool {
-        const auto [entry, inserted] = hubs.try_emplace(town.position);
+    auto hub(point p) -> bool {
+        const auto [entry, inserted] = hubs.try_emplace(p);
         if (!inserted) { return entry->second; }
         const auto rank = [&](const settlement& s) {
             return std::tuple{
                 s.size, overmap_generation::sample(config.seed, {s.position.x, s.position.y}),
                 s.position};
         };
-        const auto score = rank(town);
         const auto reach = static_cast<int>(std::ceil(std::sqrt(hub_range_squared)));
-        const auto sites = towns(pad({town.position, town.position}, reach));
+        const auto sites = towns(pad({p, p}, reach));
+        const auto town = std::ranges::find(sites, p, &settlement::position);
+        assert(town != sites.end());
+        const auto score = rank(*town);
         entry->second = std::ranges::none_of(sites, [&](const settlement& other) {
-            return distance_squared(town.position, other.position) <= hub_range_squared
-                && rank(other) > score;
+            return distance_squared(p, other.position) <= hub_range_squared && rank(other) > score;
         });
         return entry->second;
     }
 
-    auto nearby(area bounds, road_class kind) -> std::vector<settlement> {
+    auto nearby(area bounds) -> std::vector<settlement> {
         auto sites = towns(bounds);
-        if (kind == road_class::arterial) {
-            std::erase_if(sites, [&](const settlement& town) { return !hub(town); });
-        }
         std::ranges::sort(sites, std::less{}, &settlement::position);
         return sites;
     }
 
-    auto neighbors(point a, road_class kind, int radius) -> std::vector<point> {
-        auto result = std::vector<point>();
-        for (const auto& town : towns(pad({a, a}, radius))) {
-            if (town.position != a
-                && distance_squared(a, town.position) <= std::int64_t{radius} * radius
-                && (kind != road_class::arterial || hub(town))) {
-                result.push_back(town.position);
-            }
+    template <typename Apply> void each_pair(travel_window window, int radius, const Apply& apply) {
+        const auto sites = nearby(pad(window.bounds(), discovery_margin(radius)));
+        for (const auto& town : sites) {
+            each_neighbor(sites, town.position, radius, [&](point b) {
+                if (!(town.position < b)) { return; }
+                const auto pair = endpoints{town.position, b};
+                if (can_intersect(window, pair)) { apply(pair); }
+            });
         }
-        return result;
     }
 
     auto geometric_edge(endpoints pair, bool gabriel) -> bool {
@@ -455,9 +459,26 @@ private:
             if (town.position == pair.a || town.position == pair.b) { return false; }
             const auto a = distance_squared(pair.a, town.position);
             const auto b = distance_squared(pair.b, town.position);
-            return (gabriel ? a + b : std::max(a, b)) < squared
-                && (pair.kind != road_class::arterial || hub(town));
+            return (gabriel ? a + b : std::max(a, b)) < squared;
         });
+    }
+
+    auto preferred(endpoints pair) -> bool {
+        const auto [at, inserted] = preferred_edges.try_emplace(pair);
+        if (inserted) {
+            at->second =
+                distance_squared(pair.a, pair.b) <= std::int64_t{local_range} * local_range
+                && geometric_edge(pair, false);
+        }
+        return at->second;
+    }
+
+    auto kind(endpoints pair) -> road_class {
+        // Promote the backbone spokes serving regional hubs instead of laying
+        // a second set of hub-to-hub roads over the settlement network.
+        return preferred(pair) && (hub(pair.a) || hub(pair.b))
+                 ? road_class::arterial
+                 : road_class::collector;
     }
 
     auto coarse_cost(point p) -> int {
@@ -475,12 +496,11 @@ private:
         return at->second;
     }
 
-    auto exact_cost(step from, step to, bool arterial) -> int {
+    auto exact_cost(step from, step to) -> int {
         const auto a = surface(from.p);
         const auto b = surface(to.p);
         if (a.construction_cost < 0 || b.construction_cost < 0) { return -1; }
-        const bool turn = from.dir != no_direction && from.dir != to.dir;
-        if (turn && !a.allows_turns) { return -1; }
+        if (to.bent && !a.allows_turns) { return -1; }
         const auto base_a = align(from.p, config.overmap_size);
         const auto base_b = align(to.p, config.overmap_size);
         const auto edge_allowed = [&](point p, point base, ground tile) {
@@ -500,13 +520,14 @@ private:
                 if (approach.construction_cost < 0 || !approach.allows_turns) { return -1; }
             }
         }
-        return 1 + b.construction_cost + (arterial && turn ? 3 : 0);
+        return b.construction_cost;
     }
 
     auto coarse_corridor(endpoints pair, planning_work* work) -> const std::vector<point>& {
         const auto [at, inserted] = coarse_corridors.try_emplace(pair);
         if (!inserted) { return at->second; }
-        const bool arterial = pair.kind == road_class::arterial;
+        const auto timer = planning_timer(work ? &work->coarse_ms : nullptr);
+        const bool arterial = kind(pair) == road_class::arterial;
         const auto can_leave = [&](point p) {
             return coarse_surface(p).construction_cost >= 0
                 && std::ranges::any_of(directions, [&](point dir) {
@@ -525,226 +546,246 @@ private:
                 }
                 const int ground_cost = coarse_cost(to.p);
                 if (ground_cost < 0) { return -1; }
-                const int turn = arterial && from.dir != no_direction && from.dir != to.dir ? 3 : 0;
-                return 1 + ground_cost + turn;
+                const int turn =
+                    from.dir != no_direction && from.dir != to.dir ? (arterial ? 16 : 9) : 0;
+                return 24 + ground_cost + turn;
             },
-            work ? &work->coarse_expansions : nullptr, std::numeric_limits<int>::max(), 1,
+            work ? &work->coarse_expansions : nullptr, std::numeric_limits<int>::max(), 24,
             no_direction, area{align(envelope.min, coarse_grid), align(envelope.max, coarse_grid)});
         return at->second;
     }
 
-    auto corridor(endpoints pair, planning_work* work) -> const route* {
-        const auto [at, inserted] = corridors.try_emplace(pair);
-        if (!inserted) { return at->second ? &*at->second : nullptr; }
+    auto refine(endpoints pair, road_class kind, const road_links& roads, planning_work* work)
+        -> std::vector<point> {
         const auto& coarse = coarse_corridor(pair, work);
-        if (coarse.empty()) { return nullptr; }
+        if (coarse.empty()) { return {}; }
+        const auto timer = planning_timer(work ? &work->exact_ms : nullptr);
         const auto direct = length(pair.a, pair.b);
-        const bool arterial = pair.kind == road_class::arterial;
-        auto ribbon = std::unordered_set<point>();
-        const auto refine = [&](int width) {
-            for (const auto p : coarse) {
-                for (int dy = -width; dy <= width; ++dy) {
-                    for (int dx = -width; dx <= width; ++dx) {
-                        ribbon.insert(p + coarse_step * point{dx, dy});
-                    }
-                }
-            }
+        const int turn_cost = kind == road_class::arterial ? 40 : 24;
+        constexpr int new_step = 24;
+        constexpr int shared_step = 18;
+        auto coarse_bounds = path_bounds(coarse);
+        coarse_bounds.max += coarse_grid - point{1, 1};
+        const auto search = [&](const road_links& reference, area bounds, const auto& ribbon) {
             if (work) { ++work->exact_searches; }
-            return find_path(
+            return find_path<true>(
                 pair.a, pair.b, 1,
                 [&](step from, step to) {
                     if (length(pair.a, to.p) + length(to.p, pair.b) > 2 * direct
                         || !ribbon.contains(align(to.p, coarse_grid))) {
                         return -1;
                     }
-                    return exact_cost(from, to, arterial);
+                    const int ground = exact_cost(from, to);
+                    if (ground < 0) { return -1; }
+                    const int turn = to.bent ? turn_cost + (from.bent ? 20 : 0) : 0;
+                    if (reference.linked(from.p, to.dir)) { return shared_step + turn; }
+                    return new_step + ground + turn
+                         + (reference.empty() ? 0 : reference.extra_cost(from, to));
                 },
-                work ? &work->exact_expansions : nullptr);
+                work ? &work->exact_expansions : nullptr, std::numeric_limits<int>::max(),
+                reference.empty() ? new_step : shared_step, no_direction, bounds);
         };
-        auto path = refine(1);
-        if (path.empty()) {
-            // Refine a wider band once without exhaustively routing the regional envelope.
-            path = refine(max_ribbon_width);
+        for (int width : {1, max_ribbon_width}) {
+            const auto ribbon = coarse_ribbon(coarse, width);
+            const auto bounds = pad(coarse_bounds, width * coarse_step);
+            auto path = search(roads, bounds, ribbon);
+            if (path.empty()) { continue; }
+            const int coarse_length = (static_cast<int>(coarse.size()) - 1) * coarse_step;
+            if (!roads.empty()
+                && static_cast<int>(path.size()) - 1 > std::max(direct, coarse_length) + 4) {
+                auto unshared = search({}, bounds, ribbon);
+                if (!unshared.empty()
+                    && path.size()
+                           > unshared.size() + std::max<std::size_t>(4, unshared.size() / 5)) {
+                    return unshared;
+                }
+            }
+            return path;
         }
-        if (path.empty()) {
-            DebugLog(DL::Warn, DC::MapGen)
-                << "Could not refine destination road " << pair.a.to_string() << " to "
-                << pair.b.to_string();
-            return nullptr;
-        }
-        at->second = route{
-            pair.a, pair.b, pair.kind,
-            shortcut_decisions.contains(pair) && shortcut_decisions.at(pair), std::move(path)};
-        return &*at->second;
+        if (work) { ++work->failed_refinements; }
+        return {};
     }
 
-    auto preferred(endpoints pair, planning_work* work) -> bool {
-        const auto [at, inserted] = preferred_edges.try_emplace(pair);
+    static auto intersects(const route& line, travel_window window) -> bool {
+        return std::ranges::any_of(line.path, [&](point p) { return window.contains(p); });
+    }
+
+    static auto could_refine_into(const std::vector<point>& coarse, travel_window window) -> bool {
+        constexpr int radius = max_ribbon_width * coarse_step;
+        constexpr auto low = point{radius, radius};
+        constexpr auto high = low + coarse_grid - point{1, 1};
+        return std::ranges::any_of(coarse, [&](point p) {
+            return box_gap(window.box, {p - low, p + high}) <= window.slack;
+        });
+    }
+
+    void mark_preferred_access(endpoints pair) {
+        if (preferred(pair)) {
+            fallback_neighbors.try_emplace(pair.a);
+            fallback_neighbors.try_emplace(pair.b);
+        }
+    }
+
+    auto cached_corridor(
+        endpoints pair, road_class type, const road_links& roads, planning_work* work)
+        -> const route* {
+        const auto [at, inserted] = corridors.try_emplace(pair);
         if (inserted) {
-            at->second = geometric_edge(pair, false) && !coarse_corridor(pair, work).empty();
-        }
-        return at->second;
-    }
-
-    auto fallback(point a, road_class kind, std::vector<point> relevant, planning_work* work)
-        -> std::optional<point> {
-        const auto key = std::pair{a, kind};
-        if (const auto at = fallback_neighbors.find(key); at != fallback_neighbors.end()) {
-            return at->second;
-        }
-        const auto rank = [&](point b) { return std::pair{distance_squared(a, b), b}; };
-        const auto r = range(kind);
-        auto local = neighbors(a, kind, r);
-        for (const auto b : local) {
-            if (preferred(between(a, b, kind), work)) {
-                fallback_neighbors.try_emplace(key);
-                return std::nullopt;
+            auto path = refine(pair, type, roads, work);
+            if (!path.empty()) {
+                at->second = route{pair.a, pair.b, type, false, std::move(path)};
+                mark_preferred_access(pair);
             }
         }
-        const auto feasible = [&](point b) {
-            return !coarse_corridor(between(a, b, kind), work).empty();
-        };
-        std::ranges::sort(relevant, {}, rank);
-        const auto candidate = std::ranges::find_if(relevant, feasible);
-        if (candidate == relevant.end()) { return std::nullopt; }
+        return at->second ? &*at->second : nullptr;
+    }
 
-        // A feasible link to this window caps the global nearest-neighbor query. If a
-        // closer link goes elsewhere, it still wins, regardless of the requested window.
-        const auto cutoff = rank(*candidate);
-        if (cutoff.first > std::int64_t{r} * r) {
-            const int reach = static_cast<int>(
-                std::ceil(std::sqrt(static_cast<double>(cutoff.first))));
-            local = neighbors(a, kind, reach);
+    auto corridor(endpoints pair, planning_work* work) -> const route* {
+        if (const auto at = corridors.find(pair); at != corridors.end()) {
+            return at->second ? &*at->second : nullptr;
         }
-        std::ranges::sort(local, {}, rank);
-        auto best = *candidate;
-        for (const auto b : local) {
-            if (rank(b) >= cutoff) { break; }
-            if (feasible(b)) {
-                best = b;
-                break;
-            }
-        }
-        fallback_neighbors.try_emplace(key, best);
-        return best;
-    }
-
-    static auto intersects(const route& line, area bounds) -> bool {
-        return std::ranges::any_of(line.path, [&](point p) { return bounds.contains(p); });
-    }
-
-    static auto could_refine_into(const std::vector<point>& coarse, area bounds) -> bool {
-        const auto search = pad(bounds, (max_ribbon_width + 1) * coarse_step);
-        return std::ranges::any_of(coarse, [&](point p) { return search.contains(p); });
-    }
-
-    auto backbone_in(
-        travel_window window, planning_work* work,
-        backbone_scope scope = backbone_scope::refined_routes) -> std::set<endpoints> {
-        const auto bounds = window.bounds();
-        const bool coarse_only = scope == backbone_scope::coarse_trip;
-        // The starting anchor can be up to three tiles away on each axis before A* steps.
-        const int coarse_slack = coarse_only ? 2 * (coarse_step - 1) : 0;
-        const auto relevant = [&](endpoints pair) {
-            return can_intersect(window, pair, coarse_slack);
-        };
-        const auto overlaps = [&](endpoints pair) {
-            const auto& path = coarse_corridor(pair, work);
-            return coarse_only
-                     ? std::ranges::any_of(path, [&](point p) { return window.contains(p); })
-                     : could_refine_into(path, bounds);
-        };
-        auto found = std::set<endpoints>();
-        for (const auto kind : {road_class::arterial, road_class::collector}) {
-            const int radius = range(kind);
-            const auto local_bounds = pad(bounds, discovery_margin(radius) + coarse_slack);
-            const auto outer = pad(bounds, discovery_margin(2 * radius) + coarse_slack);
-            // Both endpoint-to-window legs are bounded even when the corridor crosses the
-            // window far from either destination.
-            const int max_gap = static_cast<int>(std::ceil(3 * std::sqrt(2.0) * radius));
-            auto possible = towns(outer);
-            std::erase_if(possible, [&](const settlement& town) {
-                return box_gap(window.box, {town.position, town.position})
-                         > window.slack + max_gap + coarse_slack
-                    || (kind == road_class::arterial && !hub(town));
+        const auto type = kind(pair);
+        auto roads = road_links();
+        const auto& coarse = coarse_corridor(pair, work);
+        if (type == road_class::collector && !coarse.empty()) {
+            const auto window = travel_window{path_bounds(coarse), 3 * coarse_step};
+            const auto nearby_cells = coarse_ribbon(coarse, 2);
+            // Only nearby frozen arterial routes are references for collectors. The
+            // coarse screening is independent of which overmaps were requested earlier.
+            each_pair(window, local_range, [&](endpoints edge) {
+                if (kind(edge) == road_class::arterial
+                    && std::ranges::any_of(coarse_corridor(edge, work), [&](point p) {
+                           return nearby_cells.contains(p);
+                       })) {
+                    if (const auto* line = cached_corridor(edge, road_class::arterial, {}, work)) {
+                        roads.add(*line, window);
+                    }
+                }
             });
-            std::ranges::sort(possible, std::less{}, &settlement::position);
-            const auto local_squared = std::int64_t{radius} * radius;
-            for (const auto& town : possible) {
-                const auto a = town.position;
-                auto relevant_neighbors = std::vector<point>();
-                const bool can_be_preferred = local_bounds.contains(a);
-                const auto key = std::pair{a, kind};
-                const bool needs_fallback = !fallback_neighbors.contains(key);
-                if (can_be_preferred || needs_fallback) {
-                    each_neighbor(possible, a, needs_fallback ? 2 * radius : radius, [&](point b) {
-                        const auto pair = between(a, b, kind);
-                        if (!relevant(pair)) { return; }
-                        if (needs_fallback) { relevant_neighbors.push_back(b); }
-                        if (can_be_preferred && a < b && distance_squared(a, b) <= local_squared
-                            && preferred(pair, work)) {
-                            fallback_neighbors.try_emplace(std::pair{a, kind});
-                            fallback_neighbors.try_emplace(std::pair{b, kind});
-                            if (overlaps(pair)) { found.insert(pair); }
-                        }
-                    });
-                }
-                const auto cached = fallback_neighbors.find(key);
-                const auto b =
-                    cached != fallback_neighbors.end() ? cached->second
-                    : relevant_neighbors.empty()
-                        ? std::nullopt
-                        : fallback(a, kind, std::move(relevant_neighbors), work);
-                if (b) {
-                    const auto pair = between(a, *b, kind);
-                    if (relevant(pair) && overlaps(pair)) { found.insert(pair); }
-                }
-            }
         }
-        return found;
+        return cached_corridor(pair, type, roads, work);
     }
 
-    auto short_trip(endpoints pair, const std::vector<point>& direct, planning_work* work) -> bool {
-        const auto [at, inserted] = shortcut_decisions.try_emplace(pair);
-        if (!inserted) { return !at->second; }
-        const auto a = direct.front();
-        const auto b = direct.back();
-        if (a == b) {
-            at->second = true;
+    auto feasible(endpoints pair, planning_work* work) -> bool {
+        if (const auto at = corridors.find(pair); at != corridors.end()) {
+            return bool(at->second);
+        }
+        if (kind(pair) == road_class::arterial) {
+            return cached_corridor(pair, road_class::arterial, {}, work) != nullptr;
+        }
+        // Arterial reuse changes costs, not which terrain steps are legal. Resolve
+        // off-window access without planning its reference arteries unless we need its path.
+        if (refine(pair, road_class::collector, {}, work).empty()) {
+            corridors.try_emplace(pair);
             return false;
         }
-        const int correction = length(pair.a, pair.b) - length(a, b);
-        const int direct_length = (static_cast<int>(direct.size()) - 1) * coarse_step + correction;
-        const int limit = 3 * direct_length / 2 - correction;
-        const auto window = travel_window{box_between(a, b), (limit - length(a, b)) / 2};
+        mark_preferred_access(pair);
+        return true;
+    }
 
-        // Every vertex of a trip within the budget is in this window. Discover its backbone
-        // once, without letting the graph walk issue new requests for surrounding overmaps.
-        auto links = std::unordered_map<point, std::uint8_t>();
-        for (const auto& edge : backbone_in(window, work, backbone_scope::coarse_trip)) {
-            const auto& path = coarse_corridor(edge, work);
-            for (std::size_t i = 1; i < path.size(); ++i) {
-                const auto from = path[i - 1];
-                const auto to = path[i];
-                if (!window.contains(from) || !window.contains(to)) { continue; }
-                const auto dir =
-                    std::ranges::find(directions, (to - from) / coarse_step) - directions.begin();
-                links[from] |= 1 << dir;
-                links[to] |= 1 << ((dir + 2) % no_direction);
+    auto fallback(point a, planning_work* work) -> std::optional<point> {
+        if (const auto entry = fallback_neighbors.find(a); entry != fallback_neighbors.end()) {
+            return entry->second;
+        }
+        const auto timer = planning_timer(work ? &work->fallback_ms : nullptr);
+        if (work) { ++work->fallback_queries; }
+        const int radius = 2 * local_range;
+        auto sites = towns(pad({a, a}, radius));
+        std::erase_if(sites, [&](const settlement& town) {
+            return town.position == a
+                || distance_squared(a, town.position) > std::int64_t{radius} * radius;
+        });
+        std::ranges::sort(sites, {}, [&](const settlement& town) {
+            return std::pair{distance_squared(a, town.position), town.position};
+        });
+        for (const auto& town : sites) {
+            const auto pair = between(a, town.position);
+            if (preferred(pair) && feasible(pair, work)) { return std::nullopt; }
+        }
+        for (const auto& town : sites) {
+            if (feasible(between(a, town.position), work)) {
+                return fallback_neighbors.try_emplace(a, town.position).first->second;
             }
         }
-        if (work) { ++work->detour_searches; }
-        const auto path = find_path(
-            a, b, coarse_step,
-            [&](step from, step to) {
-                const auto found = links.find(from.p);
-                if (found == links.end() || !(found->second & (1 << to.dir))) { return -1; }
-                return coarse_step;
-            },
-            work ? &work->detour_expansions : nullptr, limit, coarse_step);
-        const bool shorter = !path.empty();
-        at->second = !shorter;
-        return shorter;
+        fallback_neighbors.try_emplace(a);
+        return std::nullopt;
+    }
+
+    template <typename Apply>
+    void backbone_in(travel_window window, planning_work* work, const Apply& apply) {
+        const auto add = [&](endpoints pair) {
+            if (!could_refine_into(coarse_corridor(pair, work), window)) { return; }
+            if (const auto* line = corridor(pair, work); line && intersects(*line, window)) {
+                apply(*line);
+            }
+        };
+        each_pair(window, local_range, [&](endpoints pair) {
+            if (preferred(pair)) { add(pair); }
+        });
+        each_pair(window, 2 * local_range, [&](endpoints pair) {
+            const auto might_choose = [&](point a, point b) {
+                const auto found = fallback_neighbors.find(a);
+                return found == fallback_neighbors.end() || found->second == b;
+            };
+            if ((!might_choose(pair.a, pair.b) && !might_choose(pair.b, pair.a))
+                || preferred(pair)) {
+                return;
+            }
+            if (const auto at = coarse_corridors.find(pair);
+                at != coarse_corridors.end() && !could_refine_into(at->second, window)) {
+                return;
+            }
+            if (fallback(pair.a, work) == pair.b || fallback(pair.b, work) == pair.a) { add(pair); }
+        });
+    }
+
+    auto backbone_links(travel_window window, planning_work* work) -> road_links {
+        auto roads = road_links();
+        backbone_in(window, work, [&](const route& line) { roads.add(line, window); });
+        return roads;
+    }
+
+    auto shortcut(endpoints pair, planning_work* work) -> const route* {
+        const auto [at, inserted] = shortcuts.try_emplace(pair);
+        if (!inserted) { return at->second ? &*at->second : nullptr; }
+        const int direct = length(pair.a, pair.b);
+        const auto box = box_between(pair.a, pair.b);
+        const auto short_enough = [&](const road_links& roads, int limit) {
+            const auto timer = planning_timer(work ? &work->detour_ms : nullptr);
+            if (work) { ++work->detour_searches; }
+            const auto trip = find_path(
+                pair.a, pair.b, 1,
+                [&](step from, step to) {
+                    if (!roads.linked(from.p, to.dir)) { return -1; }
+                    const bool turn = from.dir != no_direction && from.dir != to.dir;
+                    return turn && !surface(from.p).allows_turns ? -1 : 1;
+                },
+                work ? &work->detour_expansions : nullptr, limit);
+            return !trip.empty();
+        };
+        // A feasible backbone trip within this lower bound beats any refined shortcut.
+        const int lower_limit = std::max(3 * direct / 2, direct + 4);
+        if (short_enough(backbone_links({box, (lower_limit - direct) / 2}, work), lower_limit)) {
+            return nullptr;
+        }
+        auto roads = backbone_links({box, direct / 2 + 2}, work);
+        auto path = refine(pair, road_class::collector, roads, work);
+        if (path.empty()) { return nullptr; }
+        const int travel = static_cast<int>(path.size()) - 1;
+        int pavement = 0;
+        for (std::size_t i = 1; i < path.size(); ++i) {
+            pavement += !roads.linked(path[i - 1], heading(path[i] - path[i - 1]));
+        }
+        if (pavement == 0) { return nullptr; }
+        // Mostly reused approaches should not create another link for a marginal saving.
+        const int limit = pavement * 4 < travel ? 2 * travel : std::max(3 * travel / 2, travel + 4);
+        const int slack = (limit - direct) / 2;
+        if (limit > lower_limit) {
+            if (slack > direct / 2 + 2) { roads = backbone_links({box, slack}, work); }
+            if (short_enough(roads, limit)) { return nullptr; }
+        }
+        at->second = route{pair.a, pair.b, road_class::collector, true, std::move(path)};
+        return &*at->second;
     }
 };
 

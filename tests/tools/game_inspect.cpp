@@ -187,14 +187,26 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
         std::map<point_abs_om, std::vector<layout_snapshot>> layouts;
         std::map<point_abs_om, std::vector<settlement_placement>> placements;
         std::map<point_abs_om, std::map<std::string, road_network::regional_road_metrics>> roads;
+        std::map<point_abs_om, double> generation_ms;
         std::mutex mutex;
     };
     const auto reports = req.mode == "region" ? std::make_shared<region_reports>() : nullptr;
     const auto generate = [&] {
+        const auto generate_one = [&](point_abs_om area) {
+            const auto started = std::chrono::steady_clock::now();
+            buffer.get(area);
+            if (reports) {
+                reports->generation_ms.try_emplace(
+                    area,
+                    std::chrono::duration<double, std::milli>(
+                        std::chrono::steady_clock::now() - started)
+                        .count());
+            }
+        };
         if (req.generation_order == "reverse") {
-            for (const auto area : areas | std::views::reverse) { buffer.get(area); }
+            for (const auto area : areas | std::views::reverse) { generate_one(area); }
         } else if (req.generation_order == "forward") {
-            for (const auto area : areas) { buffer.get(area); }
+            for (const auto area : areas) { generate_one(area); }
         } else {
             buffer.generate(areas);
         }
@@ -367,6 +379,10 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
             out.member("position", std::array{area.x(), area.y()});
             out.member("city_count", om.cities.size());
             if (req.mode == "region") {
+                if (const auto at = reports->generation_ms.find(area);
+                    at != reports->generation_ms.end()) {
+                    out.member("generation_ms", at->second);
+                }
                 out.member("road_generation");
                 out.start_object();
                 if (const auto it = reports->roads.find(area); it != reports->roads.end()) {

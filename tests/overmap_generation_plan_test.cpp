@@ -422,7 +422,8 @@ TEST_CASE(
             return std::abs(p.x - middle.x) + std::abs(p.y - middle.y) == 1
                      ? regional_roads::ground{-1, false}
                      : regional_roads::ground{0, true};
-        });
+        },
+        [](point) { return regional_roads::ground{0, true}; });
     const auto routes = planner.routes_in({{-20, 0}, {25, 24}});
     REQUIRE(routes.size() == 1);
     CHECK(routes.front()->first == towns.front().position);
@@ -483,39 +484,42 @@ TEST_CASE(
     CHECK(std::ranges::none_of(path, [&](point p) { return protected_site.contains(p); }));
 }
 
-TEST_CASE("destination_road_shares_an_adjacent_run", "[unit][overmap][regional_roads]") {
-    auto planned = std::vector<point>();
-    for (int y = 1; y <= 9; ++y) { planned.emplace_back(2, y); }
-    const auto existing_road = regional_roads::area{{1, 2}, {1, 8}};
-    const auto linked = [&](point a, point b) {
-        return existing_road.contains(a) && existing_road.contains(b);
-    };
-    const auto interior = regional_roads::area{{1, 1}, {2, 9}};
-    const auto cost = [&](point from, point to, bool turn) {
-        return !interior.contains(to) || (from == planned.front() && turn) ? -1 : 1;
-    };
-
-    SECTION("One shared road preserves the endpoints and incoming approach") {
-        const auto path =
-            regional_roads::share_parallel_path(planned, point_south, linked, cost, nullptr);
-        REQUIRE(path.size() >= 2);
-        CHECK(path.front() == planned.front());
-        CHECK(path[1] == planned[1]);
-        CHECK(path.back() == planned.back());
-        for (int y = 3; y <= 7; ++y) {
-            CHECK(std::ranges::contains(path, point{1, y}));
-            CHECK_FALSE(std::ranges::contains(path, point{2, y}));
+TEST_CASE("destination_road_plans_a_shared_corridor", "[unit][overmap][regional_roads]") {
+    const auto towns = std::array{
+        regional_roads::settlement{{20, 20}, 8}, regional_roads::settlement{{60, 20}, 3},
+        regional_roads::settlement{{20, 22}, 4}, regional_roads::settlement{{60, 22}, 4}};
+    const auto sites = [&](regional_roads::area bounds) {
+        auto result = std::vector<regional_roads::settlement>();
+        for (const auto& town : towns) {
+            if (bounds.contains(town.position)) { result.push_back(town); }
         }
-    }
-
-    SECTION("The original route remains available when the shared road cannot be reached") {
-        const auto blocked_cost = [&](point from, point to, bool turn) {
-            return existing_road.contains(to) ? -1 : cost(from, to, turn);
-        };
-        CHECK(
-            regional_roads::share_parallel_path(planned, point_south, linked, blocked_cost, nullptr)
-                .empty());
-    }
+        return result;
+    };
+    const auto ground = [](point) { return regional_roads::ground{0, true}; };
+    const auto settings = regional_roads::settings{world_seed, 8, 3, {256, 256}};
+    auto north_first = regional_roads::planner(settings, sites, ground);
+    auto south_first = regional_roads::planner(settings, sites, ground);
+    const auto north = regional_roads::area{{18, 16}, {62, 20}};
+    const auto south = regional_roads::area{{18, 21}, {62, 24}};
+    const auto north_routes = north_first.routes_in(north);
+    const auto south_routes = south_first.routes_in(south);
+    const auto between = [&](const auto& routes, std::size_t a, std::size_t b) {
+        return std::ranges::find_if(routes, [&](const auto* line) {
+            return line->first == towns[a].position && line->last == towns[b].position;
+        });
+    };
+    const auto arterial = between(north_routes, 0, 1);
+    const auto collector = between(south_routes, 2, 3);
+    REQUIRE(arterial != north_routes.end());
+    REQUIRE(collector != south_routes.end());
+    CHECK((*arterial)->kind == road_network::road_class::arterial);
+    CHECK((*collector)->kind == road_network::road_class::collector);
+    CHECK(std::ranges::search((*collector)->path, (*arterial)->path).size()
+          == (*arterial)->path.size());
+    const auto south_later = north_first.routes_in(south);
+    const auto later = between(south_later, 2, 3);
+    REQUIRE(later != south_later.end());
+    CHECK((*later)->path == (*collector)->path);
 }
 
 using terrain_row = std::vector<int>;
