@@ -69,6 +69,11 @@ crossing. Local repairs can reuse aligned bridge spans and route around protecte
 may not move the crossing or change its reserved approach. Worlds configured without
 settlements still generate through-roads.
 
+Before paving a route, local construction can merge a sustained one-tile parallel run into
+an already-built road. It uses physical road links, requires fewer new links and a short
+detour, and preserves the route endpoints and reserved approaches. If sharing does not fit,
+construction still tries the planned route.
+
 ## Road classes and physical connectivity
 
 - **Arterials** carry intercity routes. Routing favors aligned through routes and avoids

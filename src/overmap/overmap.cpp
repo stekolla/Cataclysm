@@ -4622,18 +4622,63 @@ void overmap::build_destination_roads(
                         ? om_direction::type::invalid
                         : direction(line[i + 1] - line[i]));
             }
-            if (build(path)) { return; }
-
-            // Only the interior may move. Preserve both the crossing and its inward direction.
+            // Both sharing and repair must leave reserved crossing approaches in place.
             const auto first = enters ? destination_approach_tiles - 1 : 0;
             const auto tail = leaves ? destination_approach_tiles - 1 : 0;
-            if (line.size() > first + tail + 1) {
-                const auto last = line.size() - 1 - tail;
+            const bool movable = line.size() > first + tail + 1;
+            const auto last = movable ? line.size() - 1 - tail : first;
+            const auto local = [&](point p) {
+                return tripoint_om_omt(point_om_omt(p - bounds.min), 0);
+            };
+            const int envelope = 2 * manhattan_dist(route->first, route->last);
+            const bool arterial = route->kind == road_network::road_class::arterial;
+            const auto step_cost = [&](point a, point b, bool turn) {
+                const auto prev = local(a);
+                const auto next = local(b);
+                if (!inbounds(next, 1) || !allowed(next) || !can_use_bridge(prev, next)
+                    || manhattan_dist(b, route->first) + manhattan_dist(b, route->last) > envelope) {
+                    return -1;
+                }
+                const auto* next_type = road.pick_subtype_for(ter(next));
+                const auto* prev_type = road.pick_subtype_for(ter(prev));
+                if ((!next_type && !elevated(next))
+                    || (turn && (!prev_type || !prev_type->allows_turns()))) {
+                    return -1;
+                }
+                return 1 + (next_type ? next_type->basic_cost : 0) + (arterial && turn ? 3 : 0);
+            };
+            const auto with_interior = [&](std::span<const point> interior) {
+                auto fixed = pf::directed_path<point_om_omt>();
+                fixed.nodes
+                    .insert(fixed.nodes.end(), path.nodes.begin(), path.nodes.begin() + first);
+                for (std::size_t i = 0; i + 1 < interior.size(); ++i) {
+                    fixed.nodes.emplace_back(
+                        local(interior[i]).xy(), direction(interior[i + 1] - interior[i]));
+                }
+                fixed.nodes.insert(fixed.nodes.end(), path.nodes.begin() + last, path.nodes.end());
+                return fixed;
+            };
+            if (movable) {
+                const auto arrival = enters ? line[first] - line[first - 1] : point{};
+                const auto shared = regional_roads::share_parallel_path(
+                    line.subspan(first, last - first + 1), arrival,
+                    [&](point a, point b) { return physical_link(local(a), local(b)); },
+                    [&](point a, point b, bool turn) {
+                        if (std::ranges::contains(line.first(first), b)
+                            || std::ranges::contains(line.last(tail), b)) {
+                            return -1;
+                        }
+                        return step_cost(a, b, turn);
+                    },
+                    &metrics.expansions);
+                if (!shared.empty() && build(with_interior(shared))) { return; }
+            }
+            if (build(path)) { return; }
+
+            if (movable) {
                 const auto from = line[first];
                 const auto to = line[last];
                 const auto arrival = enters ? from - line[first - 1] : point{};
-                const int envelope = 2 * manhattan_dist(route->first, route->last);
-                const bool arterial = route->kind == road_network::road_class::arterial;
                 for (int width : {4, inland_depth}) {
                     auto ribbon = std::bitset<OMAPX * OMAPY>();
                     for (const auto p : line.subspan(first, last - first + 1)) {
@@ -4650,38 +4695,13 @@ void overmap::build_destination_roads(
                     const auto repaired = regional_roads::repair_path(
                         from, to, arrival,
                         [&](point a, point b, bool turn) {
-                            const auto prev = tripoint_om_omt(point_om_omt(a - bounds.min), 0);
-                            const auto next = tripoint_om_omt(point_om_omt(b - bounds.min), 0);
-                            if (!inbounds(next, 1) || !ribbon.test(surface_index(next.xy()))
-                                || !allowed(next) || !can_use_bridge(prev, next)
-                                || manhattan_dist(b, route->first) + manhattan_dist(b, route->last)
-                                       > envelope) {
-                                return -1;
-                            }
-                            const auto* next_type = road.pick_subtype_for(ter(next));
-                            const auto* prev_type = road.pick_subtype_for(ter(prev));
-                            if ((!next_type && !elevated(next))
-                                || (turn && (!prev_type || !prev_type->allows_turns()))) {
-                                return -1;
-                            }
-                            return 1 + (next_type ? next_type->basic_cost : 0)
-                                 + (arterial && turn ? 3 : 0);
+                            const auto next = local(b);
+                            return inbounds(next, 1) && ribbon.test(surface_index(next.xy()))
+                                     ? step_cost(a, b, turn)
+                                     : -1;
                         },
                         &metrics.expansions);
-                    if (repaired.size() < 2) { continue; }
-                    auto fixed = pf::directed_path<point_om_omt>();
-                    for (std::size_t i = 0; i < first; ++i) {
-                        fixed.nodes.push_back(path.nodes[i]);
-                    }
-                    for (std::size_t i = 0; i + 1 < repaired.size(); ++i) {
-                        fixed.nodes.emplace_back(
-                            point_om_omt(repaired[i] - bounds.min),
-                            direction(repaired[i + 1] - repaired[i]));
-                    }
-                    for (std::size_t i = last; i < line.size(); ++i) {
-                        fixed.nodes.push_back(path.nodes[i]);
-                    }
-                    if (build(fixed)) { return; }
+                    if (repaired.size() >= 2 && build(with_interior(repaired))) { return; }
                 }
             }
             ++metrics.routes_unresolved;

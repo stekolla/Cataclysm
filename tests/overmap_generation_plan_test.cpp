@@ -179,6 +179,41 @@ TEST_CASE(
     CHECK(std::ranges::none_of(path, [&](point p) { return protected_site.contains(p); }));
 }
 
+TEST_CASE("destination_road_shares_an_adjacent_run", "[unit][overmap][regional_roads]") {
+    auto planned = std::vector<point>();
+    for (int y = 1; y <= 9; ++y) { planned.emplace_back(2, y); }
+    const auto existing_road = regional_roads::area{{1, 2}, {1, 8}};
+    const auto linked = [&](point a, point b) {
+        return existing_road.contains(a) && existing_road.contains(b);
+    };
+    const auto interior = regional_roads::area{{1, 1}, {2, 9}};
+    const auto cost = [&](point from, point to, bool turn) {
+        return !interior.contains(to) || (from == planned.front() && turn) ? -1 : 1;
+    };
+
+    SECTION("One shared road preserves the endpoints and incoming approach") {
+        const auto path =
+            regional_roads::share_parallel_path(planned, point_south, linked, cost, nullptr);
+        REQUIRE(path.size() >= 2);
+        CHECK(path.front() == planned.front());
+        CHECK(path[1] == planned[1]);
+        CHECK(path.back() == planned.back());
+        for (int y = 3; y <= 7; ++y) {
+            CHECK(std::ranges::contains(path, point{1, y}));
+            CHECK_FALSE(std::ranges::contains(path, point{2, y}));
+        }
+    }
+
+    SECTION("The original route remains available when the shared road cannot be reached") {
+        const auto blocked_cost = [&](point from, point to, bool turn) {
+            return existing_road.contains(to) ? -1 : cost(from, to, turn);
+        };
+        CHECK(
+            regional_roads::share_parallel_path(planned, point_south, linked, blocked_cost, nullptr)
+                .empty());
+    }
+}
+
 using terrain_row = std::vector<int>;
 using terrain_grid = std::vector<terrain_row>;
 
