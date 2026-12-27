@@ -20,9 +20,10 @@ Ordinary settlements and [water-access island towns](#water-access-island-towns)
 following bundled settings:
 
 - `city.catalog` defines variant eligibility and family membership. `city.families` sets
-  relative candidate frequency, not the mix of functions in a district. A pool counts each
-  eligible family's weight once. `urban_weight` replaces `weight` at actual settlement sizes
-  above ten. See
+  relative candidate frequency, not the mix of functions in a district. Preferred infill,
+  general infill, and anchor pools each count an eligible family's weight once, then draw
+  uniformly among its eligible variants. `urban_weight` replaces `weight` at actual
+  settlement sizes above ten. See
   [overmap placement](place-a-location-on-the-overmap.md#add-a-building-to-the-settlement-catalog)
   for catalog metadata and fit requirements.
 - `city.profiles` control the attempted property mix and street preferences. `block_depth`
@@ -35,10 +36,16 @@ following bundled settings:
   share of placed buildings. If none of those candidates fit, placement tries the full
   eligible role pool. Check coverage by role, footprint, and both weight modes; compare
   single-tile infill separately from larger characteristic lots.
+  Town center and high-density residential profiles exclude the subway-integrated
+  `transit_mixed` form from both anchors and infill.
 - `city.recipes` control which districts a settlement attempts and their provisional land
   budgets. Ordinary settlements budget from developable land before laying local streets,
   then reconcile with actual frontage. Island towns and the ordinary fallback budget from
   built frontage. Shares are not guarantees of final assigned area or building counts.
+  A district's `profiles` can be a list for uniform ordering or an object mapping profile
+  IDs to positive integer weights. These weights order attempts, not land budgets. Both
+  allocators try alternatives without replacement and skip profiles already used in the
+  settlement.
 
 Road class affects frontage preference but does not replace fit and eligibility checks.
 See [how settlements and roads generate](settlement-generation.md) for the pipeline and

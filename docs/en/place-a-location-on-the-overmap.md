@@ -10,53 +10,40 @@ design the rooms, roofs, and frontage; the placement rule does not draw them.
 
 1. Export the accepted plan with
    [`./map-editor architecture --mapgen-output`](../../utilities/map-editor/README.md#construct-and-revise-an-architectural-draft).
-   The export bundles native `mapgen`, `overmap_terrain`, and one fixed `overmap_special`
-   under the unused draft ID and its derived terrain IDs. The optional validation runs
-   forced generation in temporary game data. Neither action registers the location.
-2. Merge the recipes into [local mapgen](../../data/json/mapgen) and the terrain and
-   placement entries into their owning overmap files. Match each `om_terrain` recipe to
-   the corresponding terrain and placement cell, checking tile order, elevation, and
-   orientation. For a reconstruction, [map the export onto the original IDs](#replace-an-existing-layout).
-   Add native-only placements or updates here and retain them when merging a later export.
-3. Choose production placement. Review the exported special's default occurrence,
-   location, distance, and flags instead of treating them as design decisions. For a
-   standalone special, set the footprint, placement filters, occurrence rules, and any
-   infrastructure connections. For a settlement property, add the intended building or
-   terrain to the [settlement catalog](#add-a-building-to-the-settlement-catalog) with
-   the appropriate weight, role, and any justified form and neighborhood preferences.
-   Set the terrain's [land use](#classify-terrain-by-function).
-4. Audit [designed access](#declare-designed-access-openings) against each
-   [weighted layout](#choose-weighted-layouts), and add or retain any
-   [site anchors](#name-important-places-inside-a-site). The export can emit frontage
-   spans, but it does not add road connections, site anchors, settlement catalog entries,
-   or weighted alternatives from the plan.
-5. [Verify the registered result](add-a-building-layout.md#verify-the-result). Format
-   the touched native JSON with the [repository formatter](../../build-scripts/README.md#json-formatting),
-   check references and data loading, generate fresh maps from the production IDs, and
-   test natural placement where applicable. Draft checks do not cover production metadata,
-   added native operations, or gameplay.
+   The export bundles `mapgen`, `overmap_terrain`, and a fixed `overmap_special` under draft
+   IDs. Neither the export nor its optional forced-generation check registers the location.
+2. Merge into the owning [mapgen](../../data/json/mapgen) and overmap files. Match each
+   `om_terrain` recipe to its placement cell, including elevation and orientation.
+   For a reconstruction, [reuse the original IDs](#replace-an-existing-layout). Preserve
+   native-only mapgen additions when merging a later export.
+3. Set [land use](#classify-terrain-by-function) and choose [standalone placement](#place-a-standalone-special)
+   or [settlement catalog placement](#add-a-building-to-the-settlement-catalog).
+   Review the draft's placement defaults rather than treating them as design decisions.
+4. Audit [designed access](#declare-designed-access-openings). The export can emit frontage
+   spans, but not road connections, site anchors, catalog entries, or weighted alternatives.
+   Add those as needed and [verify the registered result](#verify-placement-and-connections).
 
 ### Replace an existing layout
 
-Before exporting, trace the original location and look up its IDs with
-[`data_query.py location` and `refs`](data-query.md#trace-and-validate-locations).
-Search code and Lua as well; a literal JSON reference search does not cover prefix matches
-or callers elsewhere. Use the export as a source of new geometry, not as a replacement
-for the placement definition.
+Before exporting, trace the original with [`data_query.py location` and `refs`](data-query.md#trace-and-validate-locations).
+Search C++ and Lua too; literal JSON references do not cover prefix matches or callers elsewhere.
+Use the export as new geometry, not a replacement for the placement definition.
 
-- For corresponding cells, retain applicable terrain IDs and the special or city-building
-  ID. Retarget the exported `om_terrain` entries and map each tile by coordinate and
-  elevation before replacing the old recipes. Check other users of shared terrain IDs
-  before replacing their mapgen. If a footprint change needs new IDs, audit the affected
-  references rather than renaming everything to the draft IDs.
-- Preserve existing occurrence rules, placement filters, rotations, connections, catalog
-  family, role, form, and preferences unless the design calls for changing them. Keep
-  existing access declarations where the geometry still satisfies them; update and verify
-  any that move. Retain existing weighted variants where they still fit the new contract.
-- Preserve [mission targets](implement-a-quest.md#mission-targets), including terrain matches
-  and native interactions or mapgen updates that use the old layout. Keep site anchor IDs
-  and roles; if a feature moves, update its anchor coordinates and verify the result in
-  every applicable rotation and variant. Check offsets in consumers that do not use anchors.
+- Keep the special or city-building ID and applicable terrain IDs. Retarget `om_terrain` by cell
+  and elevation. Check other users of shared terrain before replacing mapgen, and audit references
+  if the new footprint needs new IDs.
+- Preserve placement rules and catalog metadata unless the design changes them. Keep access
+  declarations and weighted alternatives where the new geometry still satisfies them.
+- Preserve [mission targets](implement-a-quest.md#mission-targets), including terrain matches and
+  layout-dependent interactions or mapgen updates. Keep anchor IDs and roles, update moved
+  coordinates, and check consumers with fixed offsets in every applicable rotation and variant.
+
+## Place a standalone special
+
+Use the [Rural Gas Station](../../data/json/overmap/overmap_special/specials.json#L322) as a
+fixed-special example. Map the footprint in `overmaps`, set the eligible terrain and city
+constraints, and choose `occurrences`. Use `connections` for infrastructure: the example's
+`existing: true` road connection requires a road rather than requesting a new one.
 
 ## Add a building to the settlement catalog
 
@@ -65,21 +52,18 @@ For settlement buildings, add the building or terrain ID with an explicit `famil
 definition alone does not make a building eligible. Established catalog variants use the normal
 weighted pools without occurrence limits.
 
-Reuse an existing family for buildings of comparable function, gameplay utility, and scale.
-Variants share the family's selection weight; adding one does not give the family more weight
-in a pool it already qualifies for. A genuinely new family needs explicit nonnegative `weight`
-and `urban_weight` values under `city.families`. Check its frequency separately from its footprint.
+Reuse a family for comparable function, gameplay utility, and scale. A new family needs
+nonnegative `weight` and `urban_weight` values under `city.families`. See
+[map generation tuning](tune-regional-generation.md#settlement-catalog-profiles-and-recipes)
+for how the pools use those weights.
 
-An entry such as `{ "family": "grocery_stores", "preferences": [ "town_storefronts" ] }`
-can use these additional fields:
+Catalog entries can also set:
 
-- `urban_only` limits this variant to settlements above size 10 without restricting other
-  members of its family.
+- `urban_only` limits the variant, not its family, to settlements above size 10.
 - `role` overrides the function inferred from consistent surface `land_use`. Set it
   explicitly when the site's surface is unclassified or serves several distinct functions.
 - `form` describes the development pattern and lets profiles exclude incompatible forms.
-- `preferences` identify verified traits that existing profiles look for. They do not
-  override the role, form, or placement checks.
+- `preferences` describe verified traits without overriding role, form, or placement checks.
 
 For an existing naturally placed special that should also be eligible in settlements:
 
@@ -107,10 +91,9 @@ neighborhoods:
 | `parking_front`   | Properties dominated by parking or a vehicle forecourt.        |
 | `transit_mixed`   | Mixed-use blocks with integrated subway access.                |
 
-Soft preferences can overlap. Review the surface recipe, its entrances, and all selectable
-frontage variants before tagging an entry. Leave a preference off if only some variants
-satisfy it. Ordinary storefronts, houses with driveways, and shops with modest parking usually
-do not need a hard form.
+Soft preferences can overlap. Use them only if the surface layout and entrances satisfy them
+in every selectable variant. Ordinary storefronts, houses with driveways, and shops with modest
+parking usually do not need a hard form.
 
 | Preference          | Use for                                                                                                               |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -122,13 +105,8 @@ do not need a hard form.
 | `mixed_blocks`      | Compact blocks whose attached uses form a continuous urban frontage.                                                  |
 
 The placement definition still owns the footprint, rotations, access, and infrastructure.
-Check the actual rotated footprint, not just its area or bounding box: a district can
-span a street, but a property cannot occupy that street. Check clearance on all authored
-levels and honor connections marked `existing`. An adjacent road does not prove the
-property's local mapgen has a usable entrance. See
-[map generation tuning](tune-regional-generation.md#settlement-catalog-profiles-and-recipes)
-for weights and [location traces](data-query.md#trace-and-validate-locations) to verify
-registration, inherited settings, and placement metadata.
+A district can span a street, but a property cannot occupy it. Verify the actual rotated
+footprint and clearance on all authored levels, not just the area or bounding box.
 
 ## Classify terrain by function
 
@@ -136,25 +114,20 @@ Set `land_use` on an overmap terrain definition or on a shared `copy-from` paren
 site's function, not its density, wealth, or architectural style. Override the inherited value
 for exceptions, such as a building that combines apartments with shops.
 
-| `land_use`       | Overmap overlay                 | Use for                                                            |
-| ---------------- | ------------------------------- | ------------------------------------------------------------------ |
-| `none` (default) | Normal terrain symbol and color | Undeveloped or natural terrain                                     |
-| `residential`    | Yellow `R`                      | Homes and apartment buildings                                      |
-| `commercial`     | Light blue `C`                  | Shops, offices, hotels, and services                               |
-| `mixed_use`      | Pink `M`                        | Buildings or blocks with distinct uses, such as housing over shops |
-| `industrial`     | Brown `I`                       | Manufacturing, warehousing, mining, and utilities                  |
-| `institutional`  | Light cyan `S`                  | Schools, hospitals, civic buildings, and military facilities       |
-| `recreational`   | Light green `P`                 | Parks, sports facilities, and entertainment venues                 |
-| `agricultural`   | Green `A`                       | Farms, orchards, and other cultivated land                         |
-| `transportation` | Light gray `T`                  | Roads, rail, airports, and parking                                 |
+| `land_use`       | Use for                                            |
+| ---------------- | -------------------------------------------------- |
+| `none` (default) | Undeveloped or natural terrain                     |
+| `residential`    | Homes and apartment buildings                      |
+| `commercial`     | Shops, offices, hotels, and services               |
+| `mixed_use`      | Distinct uses, such as housing over shops          |
+| `industrial`     | Manufacturing, warehousing, mining, and utilities  |
+| `institutional`  | Schools, hospitals, civic and military facilities  |
+| `recreational`   | Parks, sports facilities, and entertainment venues |
+| `agricultural`   | Farms, orchards, and other cultivated land         |
+| `transportation` | Roads, rail, airports, and parking                 |
 
-Press **A** (Toggle Land Use) on the text overmap to see the overlay. This view is available
-when **Use tiles to display overmap** is off. The classification supplies the default catalog
-selection role; it does not make a site eligible or change terrain mechanics. Use explicit overmap
-terrain flags for gameplay: `WOODED` for
-wooded-terrain checks and `SOUND_ABSORPTION_FOREST`, `SOUND_ABSORPTION_OPEN`, or
-`SOUND_ABSORPTION_LIGHT_VEGETATION` for outdoor sound attenuation. Terrain without an
-attenuation flag uses the default sound behavior.
+Check the classification with **Toggle Land Use** on the text overmap. It supplies the
+default catalog role; it does not make a site eligible or change terrain mechanics.
 
 ## Match an overmap terrain
 
@@ -183,15 +156,12 @@ on the east and west sides. Use the north-facing generated layout, including any
 rotation. The overmap terrain's placement rotation turns the openings with the layout. Do not
 overlap ranges on the same side; use `shared` where a driveway also serves as a walk.
 
-Omit the field if the layout has not been audited; use `[]` if it has no designed exterior
-opening. Review each [weighted layout](#choose-weighted-layouts), including nests and random
-rotations that can change access.
-If fixed and mutable placements use the same geometry but expose different edges, give the roles
-distinct terrain IDs. A cell in a multi-tile `om_terrain` grid can list those IDs together so they
-reuse the same authored tile.
-If a driveway must face a street, use the terrain's placement rotation instead of selecting its
-side from neighboring terrain during local mapgen. The `s_lot_frontage` parking lot uses this
-pattern; older `s_lot` tiles keep their original layout behavior and have no access declaration.
+Omit the field for an unaudited layout; use `[]` if there are no designed exterior openings.
+Review each [weighted layout](#choose-weighted-layouts), including nests and random rotations.
+If fixed and mutable placements expose different edges, use distinct terrain IDs. A cell in a
+multi-tile `om_terrain` grid can list both IDs to reuse the same geometry. For a driveway that
+must face the street, use placement rotation rather than choosing a side during local mapgen,
+as `s_lot_frontage` does.
 
 Adjoining road mapgen uses declared openings to keep the roadside clear and connect designed
 approaches. Declarations do not require or build a road or choose a site orientation. Use
@@ -214,9 +184,13 @@ cell choices for layouts that must align across tiles or floors.
 On a repeatable fixed special with a surface `local_road` connection, use one of these
 flags to prefer eligible rural frontage during normal generation:
 
-- `RURAL_HOMESTEAD` groups compatible farms, orchards, and rural houses.
+- `RURAL_HOMESTEAD` groups compatible rural properties.
 - `RURAL_ROADSIDE` favors exterior arterial frontage, especially near a junction.
 - `RURAL_INDUSTRIAL` favors rural frontage without clustering with homes or roadside shops.
+
+Specials named in the [agricultural catalog](../../src/overmap/overmap.cpp#L6444) use the
+[agricultural pass](settlement-generation.md#agricultural-districts) instead of the independent
+roll. Neither agricultural `land_use` nor a rural frontage flag adds a special to that catalog.
 
 Set this on the special, not its terrain. It does not replace a connection declaration,
 change `existing`, or give a new site access anywhere it can fit. Do not use it for
@@ -252,7 +226,10 @@ and [inspector export](game-inspect.md#generate-inspect-and-export).
 
 ## Verify placement and connections
 
-Check location filters, occurrences, rotation, and connections separately. An eligible
-special does not imply a road connection or a usable entrance. Inspect a fresh generated
-overmap and enter the site; a previously explored save will not prove new placement.
-Use [overmap tests](../../tests/overmap_test.cpp) for matching or placement behavior.
+1. Format the [native JSON](../../build-scripts/README.md#json-formatting) and
+   [verify the registered definitions and generated layout](add-a-building-layout.md#verify-the-result).
+2. [Check natural placement](game-inspect.md#check-natural-placement-and-regions) in a fresh
+   overmap. Check eligibility, occurrences, rotations, and connections separately; forced draft
+   generation and previously explored saves do not prove natural placement.
+3. Enter the generated site and check the intended routes and any affected gameplay. An adjacent
+   road does not prove the local mapgen has a usable entrance.

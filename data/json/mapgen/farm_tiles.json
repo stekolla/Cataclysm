@@ -333,7 +333,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "dirt_road" ],
+    "om_terrain": [ "dirt_road", "agricultural_track" ],
     "weight": 100,
     "object": {
       "fill_ter": "t_region_soil",
@@ -371,7 +371,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "dirt_road" ],
+    "om_terrain": [ "dirt_road", "agricultural_track" ],
     "weight": 100,
     "object": {
       "fill_ter": "t_region_soil",
@@ -409,7 +409,7 @@
   {
     "type": "mapgen",
     "method": "json",
-    "om_terrain": [ "dirt_road_3way" ],
+    "om_terrain": [ "dirt_road_3way", "agricultural_track_tee" ],
     "weight": 100,
     "object": {
       "fill_ter": "t_region_soil",

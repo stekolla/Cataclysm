@@ -103,9 +103,25 @@
   },
   {
     "type": "overmap_terrain",
+    "id": "agricultural_track",
+    "copy-from": "dirt_road",
+    "access_openings": [ { "side": "north", "range": [ 8, 15 ], "mode": "shared" }, { "side": "south", "range": [ 8, 15 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
     "id": [ "dirt_road_3way", "dirt_road_3way_forest" ],
     "copy-from": "generic_dirt_road",
     "sym": "┬"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "agricultural_track_tee",
+    "copy-from": "dirt_road_3way",
+    "access_openings": [
+      { "side": "east", "range": [ 8, 15 ], "mode": "shared" },
+      { "side": "south", "range": [ 8, 15 ], "mode": "shared" },
+      { "side": "west", "range": [ 8, 15 ], "mode": "shared" }
+    ]
   },
   {
     "type": "overmap_terrain",
