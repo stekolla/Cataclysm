@@ -189,6 +189,12 @@ def _construction(repo, args):
     source = json.loads(args.plan.read_text(encoding="utf-8"))
     if isinstance(source, dict) and source.get("kind") == "architecture-draft":
         source = source["plan"]
+    elif (isinstance(source, list) and any(isinstance(entry, dict) and entry.get("type") == "mapgen"
+                                          for entry in source)) or (
+        isinstance(source, dict) and (source.get("type") == "mapgen" or {"format_version", "generation"} <= source.keys())
+    ):
+        raise ValueError("Construction authoring information is unavailable for native maps and captures. "
+                         "Supply an explicit construction plan or architecture draft.")
     revision = None
     if args.baseline is not None and args.scope is not None:
         baseline = json.loads(args.baseline.read_text(encoding="utf-8"))

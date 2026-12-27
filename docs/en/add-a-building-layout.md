@@ -22,6 +22,25 @@ For reconstruction, inspect the original recipes and fresh generated maps, then 
 describe the geometry you want to keep or replace. Use a fresh draft ID even when the
 finished layout will keep the original production IDs.
 
+## Set a gameplay target
+
+Describe the primary reason to visit and a relevant survivor baseline, including equipment
+or capabilities the design may assume. Record the primary reward, anticipated obstacles,
+and significant exceptions such as an optional locked cache or an unusually dangerous roll.
+If a difficulty label helps the review, choose one for that primary visit:
+
+| Target   | Intended experience                                                                 |
+| -------- | ----------------------------------------------------------------------------------- |
+| Low      | Useful scavenging with little preparation and credible retreat opportunities.       |
+| Moderate | Meaningful decisions about routes, equipment, encounters, or commitment.            |
+| High     | Substantial preparation, specialized capabilities, or sustained exposure to danger. |
+
+Judge the actual route to the reward: exposure and ways to avoid it, tools and time needed,
+whether the player can get out, and what the reward enables. Realistic occupancy helps make
+a location recognizable; it does not set gameplay difficulty. Assess location availability
+separately from difficulty once found. The target belongs in the brief, not in runtime
+metadata, numerical threat scores, fixed monster budgets, or reward scaling rules.
+
 ## Plan the footprint and routes
 
 Write a brief before drawing rooms. Record the site's original purpose, expected occupancy
@@ -102,12 +121,39 @@ the result you want, then check generated positions and chances separately. For 
 
 ## Render and revise before integration
 
-Rerun the [construction command](../../utilities/map-editor/README.md#construct-and-revise-an-architectural-draft)
-after each design pass. Compare the plan and per-floor preview with the previous accepted
-draft, including routes and placements that do not change the visible tiles. Render the
-native capture in the [generated map viewer](../../utilities/map-editor/README.md#inspect-a-generated-map).
-Review the site from each entrance, inspect every occupied floor at game-tile scale, and
-refine the composition before promoting the export to native definitions.
+Use these checkpoints in the existing workflow, without requiring a separate approval:
+
+| Checkpoint   | Review focus                                                                     |
+| ------------ | -------------------------------------------------------------------------------- |
+| Architecture | Composition, frontage, circulation, access, and retreat.                         |
+| Furnishing   | Functional activities, capacity, working approaches, and purposeful open space.  |
+| Population   | Intended rewards, encounter difficulty, and environmental storytelling.          |
+| Final review | The overall visit against the brief, and how it compares with related locations. |
+
+Compare the plan, per-floor preview, and [construction summary](../../utilities/map-editor/README.md#read-the-construction-summary)
+with the previous accepted draft, including routes and placements that don't change the visible tiles.
+Accept the draft, revise affected stages, or reconsider the brief if the visit, reward, or assumed
+survivor no longer makes sense. Keep the last accepted draft for [scoped revisions](../../utilities/map-editor/README.md#guard-a-scoped-revision).
+Use an unrestricted revision when intentionally changing shared access or the footprint.
+Reserve independent review for major locations, progression-sensitive content, or disputed decisions.
+
+During iteration, rerender changed areas and affected routes rather than generating and
+rendering every floor for each small edit. Before integration, inspect every occupied floor
+at game-tile scale in the [generated map viewer](../../utilities/map-editor/README.md#inspect-a-generated-map).
+Start with one representative capture. Use [native sampling](game-inspect.md#sample-across-seeds-and-rotations)
+when the review depends on a distribution, variant, or rotation. Check gameplay-dependent
+claims, such as whether the player can unlock a door or move a vehicle, in the browser.
+
+### Compare related locations
+
+Document the comparison in the review when an addition or revision could materially affect
+availability, reward balance, or progression. Compare at least one comparable variant or
+alternative source of the same reward for the same survivor baseline: what the player can
+reliably get, the route and commitment it takes, and any rare or gated rewards. Separately
+compare [settlement or regional placement rules](place-a-location-on-the-overmap.md#add-a-building-to-the-settlement-catalog)
+and shared occurrence allowances. If actual availability matters to the decision, use
+[natural-placement evidence](game-inspect.md#check-natural-placement-and-regions); a forced
+capture or catalog weight alone cannot show how often the player will find the location.
 
 ## Integrate native definitions
 

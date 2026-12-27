@@ -680,6 +680,37 @@ Rerun `architecture` to resolve these operations against the current draft. The 
 retains the editable rules; it does not simulate random contents. Use a generated capture
 to inspect actual items and deferred creature spawns.
 
+### Read the construction summary
+
+`architecture` emits a read-only `summary` beside the editable `plan`. It is recomputed
+on each run, ignored when reopening a draft or baseline, and not written to native mapgen.
+`location` covers all owned squares across all floors, `spaces` groups results by named
+space with its elevation, and `unassigned` covers squares and placements outside those spaces.
+
+- `squares` uses construction's clear-floor rules, not visual coverage or in-game
+  maneuverability. Usable floor before furnishing is the sum of furnished and remaining
+  clear squares. `reserved` counts unique reserved cells, including implicit reservations
+  like openings and stair landings. `encounter_excluded_clear` counts clear cells in the
+  union of reservations and protected access points, so the two counts are not additive.
+  Working approaches show their route, purpose, position, and whether encounters exclude
+  that position; an approach does not automatically reserve a cell.
+- `population.exact_items` gives positions and authored percentages; `guaranteed` means
+  a 100% exact-item declaration. `stock` gives the group, the stocking mode, the number of
+  resolved targets, and expected successful group rolls at the default rate:
+  `targets × repeat × chance / 100`. Targets are matching cells for per-cell stock or
+  matching arrangement instances for per-instance stock. This is not an expected item
+  quantity. Native fixture stock, such as vending, lists the group with a `null` roll
+  expectation because its stocking behavior is delegated to mapgen.
+- `population.encounters` lists each direct monster or group, its candidate bounds and
+  percentage. At default density, `chance / 100` is the expected direct spawn request
+  count or, for a group, the expected number of group selections. A selected group can
+  produce zero or several results; the summary does not expand nested groups or predict
+  live creatures. No native sampling is needed to compute the summary.
+
+Legacy native recipes and generated captures lack this authoring information and are not
+construction inputs. Use [native sampling with `--trace-groups`](../../docs/en/game-inspect.md#sample-across-seeds-and-rotations)
+for observed population distributions, not to invent legacy room or arrangement totals.
+
 ## Preview limits and tests
 
 The preview shows source orientation and uses representative alternatives for random

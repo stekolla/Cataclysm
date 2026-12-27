@@ -90,11 +90,29 @@ def test_architecture_draft_can_be_revised_without_painting_space_masks(construc
     assert not list((repo.root / "data/json/mapgen").iterdir())
 
     draft["plan"]["spaces"][2]["approach"] = [14, 14]
+    draft["summary"] = {"ignored": True}
     source.write_text(json.dumps(draft))
-    assert main(args) == 0
+    revised_native = tmp_path / "revised.json"
+    assert main([*args, "--mapgen-output", str(revised_native)]) == 0
     updated = json.loads(capsys.readouterr().out)
     assert updated["plan"]["spaces"][2]["approach"] == [14, 14]
     assert updated["terrain"] == draft["terrain"]
+    assert updated["summary"]["spaces"]["isolated"]["squares"]["usable_before_furnishing"] == 16
+    assert revised_native.read_bytes() == native.read_bytes()
+
+
+@pytest.mark.parametrize("legacy", [
+    [{"type": "mapgen", "om_terrain": "legacy", "object": {}}],
+    {"format_version": 1, "generation": {"mode": "forced"}, "floors": []},
+])
+def test_architecture_summary_requires_authored_construction(construction, tmp_path, capsys, legacy):
+    repo, _ = construction
+    source = tmp_path / "legacy.json"
+    source.write_text(json.dumps(legacy))
+    assert main(["architecture", "--root", str(repo.root), "--id", "test_construction", "--plan", str(source)]) == 1
+    result = capsys.readouterr()
+    assert "Construction authoring information is unavailable" in result.err
+    assert not result.out
 
 
 def test_scoped_cli_rejects_route_deletion_before_export_or_native(construction, tmp_path, capsys, monkeypatch):
@@ -356,7 +374,11 @@ def test_native_furnishing_is_compiled_once_without_a_static_copy(tmp_path):
     draft = Construction(repo, plan)
     (_, native), = draft.compile("test_explicit_fixtures").values()
     compiled = json.loads(native)[-1]["object"]
-    assert draft.preview()["furniture"][1][1:4] == ["f_toilet", "f_vending_reinforced", "f_toilet"]
+    preview = draft.preview()
+    assert preview["furniture"][1][1:4] == ["f_toilet", "f_vending_reinforced", "f_toilet"]
+    assert preview["summary"]["spaces"]["test room"]["population"]["native_fixture_stock"] == [
+        {"at": (2, 1, 0), "item_group": "test_vending", "expected_successful_rolls_at_default_rate": None},
+    ]
     assert compiled["place_toilets"] == [{"x": 1, "y": 1, "amount": 12}]
     assert compiled["place_vendingmachines"] == [{"x": 2, "y": 1, "item_group": "test_vending", "reinforced": True}]
     assert [compiled["furniture"].get(c) for c in compiled["rows"][1][1:4]] == [None, None, "f_toilet"]
@@ -418,6 +440,42 @@ def test_population_compiles_editable_operations_without_changing_construction(p
     obj = json.loads(native)[-1]["object"]
     assert {(p["x"], p["y"]) for p in obj["place_items"]} == {(13, 12), (13, 13), (15, 14), (15, 15)}
     assert obj["place_item"] == [{"item": "test_note", "x": 13, "y": 14, "chance": 100}]
+
+
+@pytest.mark.parametrize(("each", "targets", "expected"), [(False, 2, 2.8), (True, 4, 5.6)])
+def test_construction_summary_partitions_resolved_population(population, each, targets, expected):
+    repo, plan = population
+    plan["population"]["stock"][0]["each"] = each
+    plan["population"]["items"].append({"item": "test_note", "at": [16, 14], "chance": 35})
+    plan["routes"].append({"name": "staff", "origin": [14, 12], "spaces": ["isolated"]})
+    plan["arrangements"][0]["approaches"] = [{"at": [-1, -1], "purpose": "use desk", "route": "staff"}]
+    plan["reserves"] = [[13, 13], [14, 12], [13, 13]]
+    summary = Construction(repo, Plan.model_validate(plan)).preview()["summary"]
+    isolated = summary["spaces"]["isolated"]
+    assert isolated["squares"] == {
+        "usable_before_furnishing": 16, "furnished": 6, "remaining_clear": 10,
+        "reserved": 2, "encounter_excluded_clear": 2,
+    }
+    assert isolated["arrangements"] == [{"name": "paired desks", "instances": 2}]
+    assert [(a["at"], a["encounter_excluded"]) for a in isolated["working_approaches"]] == [
+        ((13, 13, 0), True), ((15, 13, 0), False),
+    ]
+    stock, = isolated["population"]["stock"]
+    assert (stock["item_group"], stock["targets"], stock["expected_successful_rolls_at_default_rate"]) == (
+        "test_stock", targets, expected,
+    )
+    assert isolated["population"]["exact_items"] == [
+        {"item": "test_note", "at": (13, 14, 0), "chance": 100, "guaranteed": True},
+    ]
+    assert summary["unassigned"]["population"]["exact_items"] == [
+        {"item": "test_note", "at": (16, 14, 0), "chance": 35, "guaranteed": False},
+    ]
+    assert len(summary["location"]["population"]["exact_items"]) == 2
+    group, direct = summary["location"]["population"]["encounters"]
+    assert group == {"group": "GROUP_TEST", "chance": 60, "x": [6, 7], "y": [8, 9], "z": 0,
+                     "expected_group_selection_attempts_at_default_density": 0.6}
+    assert direct == {"monster": "mon_test", "chance": 100, "x": 12, "y": 12, "z": 0,
+                      "expected_spawn_requests_at_default_density": 1}
 
 
 @pytest.mark.parametrize(("edit", "label", "position"), [
@@ -557,6 +615,14 @@ def test_multi_level_compiles_rectangles_and_sparse_footprints_in_location_coord
     assert ground["terrain"][15][22:26] == ["t_wall", "t_floor", "t_floor", "t_wall"]
     assert ground["furniture"][6][22:26] == ["f_desk"] * 4
     assert draft.approaches["rear"] in draft.named_reach["delivery"]
+    summary = preview["summary"]
+    assert summary["spaces"]["cellar"]["z"] == -1
+    assert summary["spaces"]["cellar"]["population"]["exact_items"][0]["at"] == (26, 16, -1)
+    assert summary["spaces"]["hall"]["squares"]["remaining_clear"] == 716
+    assert summary["spaces"]["rear"]["squares"]["remaining_clear"] == 384
+    assert summary["unassigned"]["squares"]["remaining_clear"] == 864
+    assert summary["location"]["squares"]["usable_before_furnishing"] == 2544
+    assert summary["location"]["squares"]["furnished"] == 5
 
     (path, (_, raw)), = draft.compile("test_multi_level").items()
     entries = json.loads(raw)

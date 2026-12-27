@@ -2,6 +2,7 @@
 
 import json
 from collections import Counter, defaultdict
+from itertools import groupby
 from typing import Literal
 
 from pydantic import Field, StrictInt, model_validator
@@ -10,7 +11,7 @@ from .design import (
     MAX_FLOOR_SIDE, MAX_FLOOR_TILES, OMT_SIZE, Architecture, Floor, Model, Name, Position, Position3,
     Sketch, SpatialError, Surface, Tile, nearby, points,
 )
-from .furnishing import FurnishingArrangement, Toilet, furnish
+from .furnishing import FurnishingArrangement, Toilet, Vending, furnish
 from .generation_content import DIRECTIONS, compile_new_draft, native_tiles, validate_content
 from .population import ConstructionPopulation, ExactItem, Stock, resolve_population
 from .repository import mapgen_reuse
@@ -670,10 +671,80 @@ class Construction:
             result.append((f"native fixture {operation[1]!r}", None, operation))
         return result
 
+    def summary(self):
+        furnished = self.sketch.occupied
+        clear = {p for p in self.sketch.cells if self.walkable(p)}
+        reserved = self.sketch.reserved
+        exclusions = reserved | self.access_points
+        counts = {
+            "usable_before_furnishing": clear | furnished,
+            "furnished": furnished,
+            "remaining_clear": clear,
+            "reserved": reserved,
+            "encounter_excluded_clear": clear & exclusions,
+        }
+
+        def section(cells):
+            return {
+                "squares": {key: len(points if cells is None else points & cells) for key, points in counts.items()},
+                "arrangements": [],
+                "working_approaches": [],
+                "population": {"exact_items": [], "stock": [], "encounters": [], "native_fixture_stock": []},
+            }
+
+        location = section(None)
+        spaces = {name: {"z": self.approaches[name][2], **section(cells)}
+                  for name, cells in self.sketch.regions.items()}
+        unassigned = section(self.sketch.cells.keys() - self.space_at.keys())
+
+        def add(space, key, record, *, population=False):
+            for bucket in (location, unassigned if space is None else spaces[space]):
+                (bucket["population"] if population else bucket)[key].append(record)
+
+        for spec in self.plan.arrangements:
+            add(spec.space, "arrangements", {"name": spec.name, "instances": len(self.furnishings.instances[spec.name])})
+        for approach in self.furnishings.approaches:
+            add(self.space_at.get(approach.point), "working_approaches", {
+                "arrangement": approach.arrangement, "at": approach.point,
+                "purpose": approach.spec.purpose, "route": approach.spec.route,
+                "encounter_excluded": approach.point in exclusions,
+            })
+
+        # The resolver emits all operations for a declaration together.
+        for _, operations in groupby(self.population_operations, key=lambda entry: id(entry[0])):
+            spec, operation = next(operations)
+            point, _, properties = operation
+            if isinstance(spec, Stock):
+                targets = 1 + sum(1 for _ in operations)
+                add(self.space_at[point], "stock", {
+                    **spec.model_dump(exclude_none=True), "targets": targets,
+                    "expected_successful_rolls_at_default_rate": targets * spec.repeat * spec.chance / 100,
+                }, population=True)
+            elif isinstance(spec, ExactItem):
+                add(self.space_at.get(point), "exact_items", {
+                    "item": spec.item, "at": point, "chance": spec.chance, "guaranteed": spec.chance == 100,
+                }, population=True)
+            else:
+                expectation = ("expected_group_selection_attempts_at_default_density" if spec.group is not None
+                               else "expected_spawn_requests_at_default_density")
+                add(spec.space, "encounters", {
+                    **spec.model_dump(exclude={"space", "at", "rect"}, exclude_none=True),
+                    "x": properties["x"], "y": properties["y"], "z": point[2],
+                    expectation: spec.chance / 100,
+                }, population=True)
+
+        for point, fixture in self.furnishings.native.items():
+            if isinstance(fixture, Vending):
+                add(self.space_at[point], "native_fixture_stock", {
+                    "at": point, "item_group": fixture.item_group, "expected_successful_rolls_at_default_rate": None,
+                }, population=True)
+        return {"location": location, "spaces": spaces, "unassigned": unassigned}
+
     def preview(self):
         draft = {
             "kind": "architecture-draft",
             "plan": self.plan.model_dump(mode="json", by_alias=True, exclude_none=True),
+            "summary": self.summary(),
         }
         previews = []
         for floor in sorted(self.architecture.floors, key=lambda f: f.z):
