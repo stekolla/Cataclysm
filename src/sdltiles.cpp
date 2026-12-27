@@ -763,7 +763,7 @@ std::string cata_tiles::get_omt_id_rotation_and_subtile(
     if (tileset_ptr->find_tile_type("om_rural_road_small")
         || tileset_ptr->find_tile_type("om_rural_road_major")) {
         const auto road = road_profile::resolve(ACTIVE_OVERMAP_BUFFER, omp, ot, false);
-        if (road.rural) {
+        if (road.location != road_profile::setting::legacy) {
             unsigned connections = 0;
             for (const auto dir : om_direction::all) {
                 const auto i = static_cast<unsigned>(dir);
@@ -776,9 +776,14 @@ std::string cata_tiles::get_omt_id_rotation_and_subtile(
                 }
             }
             if (connections != 0) {
-                ot_type.get_linear(connections)->get_rotation_and_subtile(rota, subtile);
-                auto id = road.sprite();
-                return !id.empty() && tileset_ptr->find_tile_type(id) ? id : ot_type_id.id().str();
+                const auto id = road.sprite();
+                const bool styled = !id.empty() && tileset_ptr->find_tile_type(id);
+                if (ot.is_linear() || styled) {
+                    // Manhole terrain has road connections but no line-drawing variants.
+                    const auto& line_type = ot.is_linear() ? ot_type : *oter_type_id("road");
+                    line_type.get_linear(connections)->get_rotation_and_subtile(rota, subtile);
+                    return styled ? id : ot_type_id.id().str();
+                }
             }
         }
     }

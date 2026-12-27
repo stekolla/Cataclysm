@@ -60,11 +60,22 @@ determine which candidate sites can be used.
 
 ## Local streetscapes
 
-Urban roads keep the existing 16-tile carriageway and four roadside tiles on each side.
-Straight streets use the adjoining neighborhood to choose a treatment per block face.
-A sustained neighborhood change can split a face; an isolated property does not. Urban
-corners keep their existing geometry. Dirt roads keep their existing generation; the
-bundled overmap art shows them as two light-brown tracks separated by grass.
+Urban roads use the class of each connection for their cross-section. The overmap uses
+the same class designations and sprites in and out of settlements, independent of width.
+
+| Road       | Class     | Cross-section (tiles) | Centerline    | Typical roadside                          |
+| ---------- | --------- | --------------------: | ------------- | ----------------------------------------- |
+| Major Road | Arterial  |            3 / 18 / 3 | Solid yellow  | Paved sidewalks, frequent lights          |
+| Road       | Collector |            4 / 16 / 4 | Dashed yellow | Neighborhood-dependent, moderate lights   |
+| Small Road | Local     |            4 / 16 / 4 | None          | Residential verges with trees, few lights |
+
+Major Roads do not add lanes or lane dividers in town. On straight streets, the adjoining
+neighborhood and surrounding properties refine treatments per block face. Residential
+Small Roads normally have a two-tile sidewalk outside a two-tile planted verge; commercial
+and industrial frontage can keep a paved treatment. A sustained neighborhood change can
+split a face; an isolated property does not. Verges give way to paving at intersections
+and declared approaches remain clear. Urban corners remain square. Dirt roads keep their
+existing generation; the bundled overmap art shows two light-brown tracks separated by grass.
 
 ## Rural roads and properties
 
@@ -73,9 +84,9 @@ the same effective road profiles. These are the default rural paved cross-sectio
 
 | Road       | Class     | Pavement width | Markings                                               | Roadside                              |
 | ---------- | --------- | -------------: | ------------------------------------------------------ | ------------------------------------- |
-| Small road | Local     |       12 tiles | None                                                   | Natural ground; no generated fixtures |
+| Small Road | Local     |       12 tiles | None                                                   | Natural ground; no generated fixtures |
 | Road       | Collector |       16 tiles | Dashed yellow centerline                               | Existing roadside rules               |
-| Major road | Arterial  |       24 tiles | Solid yellow centerline and dashed white lane dividers | No generated roadside treatments      |
+| Major Road | Arterial  |       24 tiles | Solid yellow centerline and dashed white lane dividers | No generated roadside treatments      |
 
 Match the actual geometry of settlement roads, bridges, dams, and authored road connections.
 Put the taper on the ordinary rural road. On a shared edge, agree on width and paint alignment
@@ -89,7 +100,9 @@ their cardinal approaches without canceling diagonal pavement farther along the 
 
 At a mixed junction, keep the main route readable through the intersection, whether it goes
 straight or turns. Preserve the smaller branch's opening and keep its markings from
-interrupting the main route at ground level. The overmap uses the highest road class's
+interrupting the main route at ground level. A smaller rural arm meets the Major Road at
+its curb without pinching the Major Road's pavement. Fixed approaches such as bridges
+still match their prescribed openings. The overmap uses the highest road class's
 style but shows every connected arm. Roadside treatments follow the road alongside the
 property, not a side branch, and optional treatments must not narrow the carriageway.
 

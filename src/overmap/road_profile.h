@@ -8,9 +8,14 @@
 class overmapbuffer;
 struct oter_t;
 
+namespace road_network {
+enum class road_class;
+}
+
 namespace road_profile {
 
 enum class paint { none, dashed_yellow, solid_yellow, bridge };
+enum class setting { legacy, rural, urban };
 enum class surface {
     roadside,
     pavement,
@@ -31,6 +36,7 @@ struct edge {
     paint markings = paint::none;
     bool major = false;
     bool fixed = false;
+    road_network::road_class kind{};
 
     constexpr auto width() const -> int { return last - first; }
 };
@@ -39,11 +45,11 @@ struct layout {
     layout() = default;
     explicit layout(
         std::array<edge, 4> connections, unsigned diagonal_seams = 0,
-        std::array<int, 4> cardinal_bevels = {});
+        std::array<int, 4> cardinal_bevels = {}, setting location = setting::rural);
 
     // NESW road edges before diagonal projection or beveling, measured eastward or southward.
     const std::array<edge, 4> edges{};
-    const bool rural = false;
+    const setting location = setting::legacy;
 
     // NESW bitmask of a through route that outranks every other arm at a junction.
     auto priority_connections() const -> unsigned { return priority; }
@@ -58,7 +64,7 @@ private:
     unsigned diagonal = 0;
     std::array<int, 4> bevels{};
     int arms = 0;
-    int highest_rank = 0;
+    road_network::road_class strongest{};
     unsigned priority = 0;
     unsigned solid_bend = 0;
     bool bend_centerline = false;

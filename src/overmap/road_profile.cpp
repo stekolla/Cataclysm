@@ -26,6 +26,8 @@ constexpr float root_two = std::numbers::sqrt2_v<float>;
 constexpr edge local_road{6, 18};
 constexpr edge usual_road{4, 20, paint::dashed_yellow};
 constexpr edge major_road{0, extent, paint::solid_yellow, true};
+constexpr edge urban_local_road{4, 20};
+constexpr edge urban_major_road{3, 21, paint::solid_yellow, true};
 
 auto is_ordinary(const oter_t& terrain) -> bool {
     return terrain.get_type_id().str() == "road" || terrain.id == "road_nesw_manhole";
@@ -45,14 +47,16 @@ auto in_settlement(const overmap& om, point_om_omt p) -> bool {
     });
 }
 
-auto is_rural(overmapbuffer& buffer, const tripoint_abs_omt& p, const oter_t& terrain) -> bool {
-    if (p.z() != 0 || !is_ordinary(terrain)) { return false; }
+auto setting_at(overmapbuffer& buffer, const tripoint_abs_omt& p, const oter_t& terrain)
+    -> setting {
+    if (p.z() != 0 || !is_ordinary(terrain)) { return setting::legacy; }
     const auto where = buffer.get_existing_om_global(p);
-    return where && !where.om->overmap_special_at(where.local)
-        && !in_settlement(*where.om, where.local.xy());
+    if (!where || where.om->overmap_special_at(where.local)) { return setting::legacy; }
+    return in_settlement(*where.om, where.local.xy()) ? setting::urban : setting::rural;
 }
 
-auto legacy_edge(const oter_t& fixed, const oter_t& rural, om_direction::type towards_rural)
+auto legacy_edge(
+    const oter_t& fixed, const oter_t& road, om_direction::type towards_road, setting here)
     -> edge {
     edge result = usual_road;
     result.fixed = true;
@@ -61,13 +65,13 @@ auto legacy_edge(const oter_t& fixed, const oter_t& rural, om_direction::type to
         result.markings = paint::bridge;
         return result;
     }
-    if (!is_ordinary(fixed)) { return result; }
-    const auto back = om_direction::opposite(towards_rural);
-    if (count_arms(rural) == 2 && !rural.has_connection(towards_rural)
+    if (here == setting::urban || !is_ordinary(fixed)) { return result; }
+    const auto back = om_direction::opposite(towards_road);
+    if (count_arms(road) == 2 && !road.has_connection(towards_road)
         && !(count_arms(fixed) == 2 && !fixed.has_connection(back))) {
-        const bool left = rural.has_connection(om_direction::turn_left(towards_rural));
+        const bool left = road.has_connection(om_direction::turn_left(towards_road));
         const bool forward_is_north_or_east =
-            towards_rural == om_direction::type::north || towards_rural == om_direction::type::east;
+            towards_road == om_direction::type::north || towards_road == om_direction::type::east;
         if (left == forward_is_north_or_east) {
             result.first = 1;
         } else {
@@ -85,39 +89,44 @@ auto is_property_frontage(const oter_t& terrain, om_direction::type side) -> boo
 }
 
 auto profile_rank(const edge& arm) -> int {
-    return arm.width() == 0 ? 0
-         : arm.major        ? 3
-         : !arm.fixed && arm.width() == local_road.width()
-             ? 1
-             : 2;
+    return arm.width() == 0 ? 0 : arm.major ? 3 : arm.markings == paint::none ? 1 : 2;
 }
 
 auto connection_edge(
-    overmapbuffer& buffer, const tripoint_abs_omt& p, const oter_t& terrain, om_direction::type dir)
-    -> edge {
+    overmapbuffer& buffer, const tripoint_abs_omt& p, const oter_t& terrain, om_direction::type dir,
+    setting here = setting::rural) -> edge {
     if (!is_ordinary(terrain) || !terrain.has_connection(dir)) { return {}; }
     const auto q = p + om_direction::displace(dir);
     const auto& other = *buffer.ter_existing(q);
     const auto back = om_direction::opposite(dir);
     if (is_property_frontage(other, back)) { return {}; }
-    if (!is_rural(buffer, q, other)) {
+    const auto there = setting_at(buffer, q, other);
+    const auto kind = buffer.road_class_at(p, q).value_or(road_network::road_class::unclassified);
+    edge arm;
+    if (there == setting::legacy) {
         const auto target = buffer.get_existing_om_global(q);
         // A property's access link is not a road arm unless the road continues into it.
         if (target && target.om->overmap_special_at(target.local)
             && !road_network::is_road(*target.om, target.local)) {
             return {};
         }
-        return legacy_edge(other, terrain, back);
+        arm = legacy_edge(other, terrain, back, here);
+    } else if (here == setting::urban || there == setting::urban) {
+        using enum road_network::road_class;
+        arm = kind == arterial ? urban_major_road : kind == local ? urban_local_road : usual_road;
+        arm.fixed = here == setting::rural;
+    } else {
+        using enum road_network::road_class;
+        arm = kind == arterial ? major_road : kind == local ? local_road : usual_road;
     }
-    const auto kind = buffer.road_class_at(p, q);
-    if (kind == road_network::road_class::arterial) { return major_road; }
-    return kind == road_network::road_class::local ? local_road : usual_road;
+    arm.kind = kind;
+    return arm;
 }
 
-auto excludes_corner(edge arm, om_direction::type towards_corner) -> bool {
+auto fixed_edge_excludes_corner(edge arm, om_direction::type towards_corner) -> bool {
     const bool first =
         towards_corner == om_direction::type::north || towards_corner == om_direction::type::west;
-    return arm.width() > 0 && (first ? arm.first > 0 : arm.last < extent);
+    return arm.fixed && arm.width() > 0 && (first ? arm.first > 0 : arm.last < extent);
 }
 
 auto is_bend(unsigned mask) -> bool {
@@ -135,7 +144,10 @@ auto rural_bend(overmapbuffer& buffer, const tripoint_abs_omt& p, const oter_t& 
     }
     if (!is_bend(arms)) { return 0; }
     const auto where = buffer.get_existing_om_global(p);
-    if (!where || !overmap::inbounds(where.local, 1) || !is_rural(buffer, p, terrain)) { return 0; }
+    if (!where || !overmap::inbounds(where.local, 1)
+        || setting_at(buffer, p, terrain) != setting::rural) {
+        return 0;
+    }
     for (const auto dir : om_direction::all) {
         const auto q = p + om_direction::displace(dir);
         const auto& other = *buffer.ter_existing(q);
@@ -148,7 +160,7 @@ auto rural_bend(overmapbuffer& buffer, const tripoint_abs_omt& p, const oter_t& 
         if (!terrain.has_connection(dir)) { continue; }
         const auto kind = buffer.road_class_at(p, q);
         if (!kind || *kind == road_network::road_class::arterial || !other.has_connection(back)
-            || !is_rural(buffer, q, other)) {
+            || setting_at(buffer, q, other) != setting::rural) {
             return 0;
         }
     }
@@ -208,13 +220,14 @@ auto in_settlement(overmapbuffer& buffer, const tripoint_abs_omt& p) -> bool {
 auto resolve(
     overmapbuffer& buffer, const tripoint_abs_omt& p, const oter_t& terrain,
     bool include_diagonal_geometry) -> layout {
-    if (!is_rural(buffer, p, terrain)) { return {}; }
+    const auto here = setting_at(buffer, p, terrain);
+    if (here == setting::legacy) { return {}; }
 
     std::array<edge, 4> edges{};
     for (const auto dir : om_direction::all) {
         auto& arm = edges[static_cast<int>(dir)];
-        arm = connection_edge(buffer, p, terrain, dir);
-        if (!arm.major) { continue; }
+        arm = connection_edge(buffer, p, terrain, dir, here);
+        if (here != setting::rural || !arm.major || arm.fixed) { continue; }
 
         using direction = om_direction::type;
         const auto q = p + om_direction::displace(dir);
@@ -224,13 +237,15 @@ auto resolve(
         const auto conflicts = [&](direction side) {
             const auto here = connection_edge(buffer, p, terrain, side);
             const auto there = connection_edge(buffer, q, other, side);
-            if (excludes_corner(here, dir) || excludes_corner(there, back)) { return true; }
+            if (fixed_edge_excludes_corner(here, dir) || fixed_edge_excludes_corner(there, back)) {
+                return true;
+            }
             // A connected major arm can carry a corner conflict from the fourth seam.
             const auto offset = om_direction::displace(side);
             const auto far_conflicts =
                 [&](edge adjacent, const tripoint_abs_omt& from, direction along) {
                     return adjacent.major
-                        && excludes_corner(
+                        && fixed_edge_excludes_corner(
                                connection_edge(buffer, from, *buffer.ter_existing(from), along),
                                om_direction::opposite(side));
                 };
@@ -239,7 +254,7 @@ auto resolve(
         if (conflicts(vertical ? direction::west : direction::north)) { arm.first = 1; }
         if (conflicts(vertical ? direction::east : direction::south)) { arm.last = extent - 1; }
     }
-    if (!include_diagonal_geometry) { return layout(edges); }
+    if (here == setting::urban || !include_diagonal_geometry) { return layout(edges, 0, {}, here); }
     const unsigned bend = rural_bend(buffer, p, terrain);
     unsigned seams = 0;
     std::array<int, 4> bevels{};
@@ -279,9 +294,10 @@ auto resolve(
 }
 
 layout::layout(
-    std::array<edge, 4> connections, unsigned diagonal_seams, std::array<int, 4> cardinal_bevels)
+    std::array<edge, 4> connections, unsigned diagonal_seams, std::array<int, 4> cardinal_bevels,
+    setting location)
     : edges(connections),
-      rural(true),
+      location(location),
       diagonal(diagonal_seams),
       bevels(cardinal_bevels) {
     unsigned main = 0;
@@ -289,10 +305,12 @@ layout::layout(
     unsigned fixed = 0;
     unsigned marked = 0;
     unsigned solid = 0;
+    int highest_rank = 0;
     for (int i = 0; i < 4; ++i) {
         const auto& arm = connections[i];
         const int rank = profile_rank(arm);
         if (rank == 0) { continue; }
+        strongest = std::max(strongest, arm.kind);
         const unsigned bit = 1U << i;
         if (rank > highest_rank) {
             highest_rank = rank;
@@ -406,9 +424,18 @@ auto layout::at(point p, point origin) const -> surface {
             last = (last * (steps - blend) + opposite.last * blend + steps - 1) / steps;
         } else if (arms == 1) {
             limit += 8;
-            if (d > middle + 3) {
+            if (location == setting::rural && d > middle + 3) {
                 first += d - middle - 3;
                 last -= d - middle - 3;
+            }
+        } else if (location == setting::urban) {
+            if (arms == 2) {
+                // Carry each arm to the far curb of the other to form a square bend.
+                const auto& clockwise = edges[(i + 1) % 4];
+                const auto& counterclockwise = edges[(i + 3) % 4];
+                const auto& turning = clockwise.width() ? clockwise : counterclockwise;
+                const bool from_low = i == 0 || i == 3;
+                limit = from_low ? turning.last - 1 : extent - 1 - turning.first;
             }
         } else {
             limit += arm.width() / 2;
@@ -423,16 +450,21 @@ auto layout::at(point p, point origin) const -> surface {
         if (d > limit || a < first || a >= last) { continue; }
         bool overlaps_throat = false;
         for (int j = 0; j < 4; ++j) {
-            if (j == i || edges[j].width() == 0) { continue; }
+            const auto& branch = edges[j];
+            if (j == i || branch.width() == 0) { continue; }
+            // At a smaller branch's opening, the arterial still owns its curb.
+            if (location == setting::rural && arm.major && !branch.major && !branch.fixed) {
+                continue;
+            }
             if ((depth[j] == 0 || (d >= 2 && depth[j] == 1))
-                && (across[j] < edges[j].first || across[j] >= edges[j].last)) {
+                && (across[j] < branch.first || across[j] >= branch.last)) {
                 overlaps_throat = true;
             }
         }
         if (overlaps_throat) { continue; }
         if (result == surface::roadside) { result = surface::pavement; }
 
-        if ((priority != 0 && !on_priority && d != 0)
+        if ((priority != 0 && !on_priority && d >= (location == setting::urban ? 3 : 1))
             || (priority_bend && on_priority && d >= middle)
             || (priority == 0 && arms >= 3 && d >= 4) || (arms == 1 && d >= middle)
             || (arms == 2 && !opposite.width() && d >= middle - (bend_centerline ? 0 : 1))) {
@@ -448,8 +480,8 @@ auto layout::at(point p, point origin) const -> surface {
             && (arm.markings == paint::dashed_yellow || (arm.markings == paint::bridge && d > 0))) {
             result = surface::yellow;
         } else if (
-            result == surface::pavement && arm.major && (a == 5 || a == 18)
-            && (solid_bend == 0 || d < 4) && positive_mod(phase, 6) < 3
+            result == surface::pavement && location == setting::rural && arm.major && !arm.fixed
+            && (a == 5 || a == 18) && (solid_bend == 0 || d < 4) && positive_mod(phase, 6) < 3
             && (opposite.width() || arms != 2 || d < middle - 1)
             && (!opposite.width() || opposite.major || d < 7)) {
             result = i % 2 == 0 ? surface::white_ns : surface::white_ew;
@@ -467,24 +499,24 @@ auto layout::at(point p, point origin) const -> surface {
 }
 
 auto layout::name() const -> std::string {
-    switch (highest_rank) {
-        case 1:
-            return _("Small road");
-        case 2:
+    switch (strongest) {
+        case road_network::road_class::local:
+            return _("Small Road");
+        case road_network::road_class::collector:
             return _("Road");
-        case 3:
-            return _("Major road");
-        default:
-            return {};
+        case road_network::road_class::arterial:
+            return _("Major Road");
+        case road_network::road_class::unclassified:
+            return location == setting::rural && arms > 0 ? _("Road") : std::string{};
     }
+    return {};
 }
 
 auto layout::sprite() const -> std::string {
-    if (!rural) { return {}; }
-    switch (highest_rank) {
-        case 1:
+    switch (strongest) {
+        case road_network::road_class::local:
             return "om_rural_road_small";
-        case 3:
+        case road_network::road_class::arterial:
             return "om_rural_road_major";
         default:
             return {};

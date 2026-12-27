@@ -153,10 +153,12 @@ TEST_CASE(
     CHECK(row(tee, 0, 6)[11] == surface::pavement);
     CHECK(row(tee, 0, 6)[5] == surface::pavement);
 
-    const road_profile::layout priority({major_east_branch, small, major_east_branch, {}});
+    const road_profile::layout priority({major, small, major, {}});
     CHECK(priority.priority_connections() == 0b0101U);
-    CHECK(width(row(priority, 0, 0)) == 23);
-    CHECK(std::ranges::count(row(priority, 1, 0), surface::pavement) == 12);
+    for (int y = 0; y < 24; ++y) {
+        CAPTURE(y);
+        CHECK(width(row(priority, 0, y)) == 24);
+    }
     for (int y : {4, 11, 12, 18}) {
         CAPTURE(y);
         CHECK(priority.at({11, y}, {0, -11}) == surface::solid_ns);
@@ -198,7 +200,10 @@ TEST_CASE(
         CHECK(at({11, 12}) == turns[arm]);
         CHECK(at({17, 11}) == horizontal);
         CHECK(at({17, 12}) == horizontal);
-        CHECK(std::ranges::count(row(major_bend, (arm + 2) % 4, 0), surface::pavement) == 12);
+        const auto branch = row(major_bend, (arm + 2) % 4, 0);
+        CHECK(std::ranges::all_of(branch.begin() + 6, branch.begin() + 18, [](surface tile) {
+            return tile != surface::roadside;
+        }));
         CHECK(at({11, 19}) == surface::pavement);
     }
 
@@ -343,6 +348,107 @@ TEST_CASE("rural mapgen joins only consecutive eligible bends", "[integration][m
     }
 }
 
+// The mapgen resolver reads classifications and settlement footprints from the world's overmap.
+TEST_CASE("urban street profiles meet the rural approach", "[integration][mapgen][roads]") {
+    const auto dim = dimension_id("test_urban_road_seam");
+    const auto cleanup = on_out_of_scope([&] {
+        MAPBUFFER_REGISTRY.unload_dimension(dim);
+        unload_overmapbuffer_dimension(dim);
+    });
+    auto& roads = get_overmapbuffer(dim);
+    pocket_dimension_data pocket;
+    pocket.bounds.boundary_overmap_terrain = oter_str_id("pd_border");
+    pocket.bounds.min_bound = {0, 0, -1};
+    pocket.bounds.max_bound = {2 * OMAPX - 1, 2 * OMAPY - 1, 1};
+    roads.set_pocket_info(pocket);
+    const point_abs_om area{};
+    auto batch = overmap_special_batch(area);
+    roads.create_custom_overmap(area, batch);
+    auto& om = roads.get(area);
+    const tripoint_om_omt junction{30, 30, 0};
+    om.cities.emplace_back(junction.xy(), 4);
+    const auto absolute = [&](tripoint_om_omt p) { return project_combine(area, p); };
+    auto country = junction + tripoint_east;
+    while (road_profile::in_settlement(roads, absolute(country))) { country += tripoint_east; }
+    const auto city_edge = country + tripoint_west;
+    REQUIRE(city_edge != junction);
+
+    om.ter_set(junction, oter_id("road_nesw"));
+    om.ter_set(junction + tripoint_west, oter_id("road_ew"));
+    om.ter_set(junction + tripoint_south, oter_id("road_ns"));
+    const auto bend = junction + tripoint_north;
+    om.ter_set(bend, oter_id("road_es"));
+    om.ter_set(bend + tripoint_east, oter_id("road_ew"));
+    std::stringstream metadata;
+    {
+        JsonOut js(metadata);
+        js.start_object();
+        js.member("road_network");
+        js.start_object();
+        js.member("version", 1);
+        js.member("island_towns", std::vector<point_om_omt>{});
+        js.member("edges");
+        js.start_array();
+        using enum road_network::road_class;
+        const auto write_edge =
+            [&](tripoint_om_omt a, tripoint_om_omt b, road_network::road_class kind) {
+                js.start_array();
+                const auto [first, last] = road_network::canonical_edge(a, b);
+                js.write(first);
+                js.write(last);
+                js.write(static_cast<int>(kind));
+                js.end_array();
+            };
+        write_edge(junction + tripoint_west, junction, arterial);
+        write_edge(junction, junction + tripoint_south, collector);
+        for (auto p = junction; p != country + tripoint_east; p += tripoint_east) {
+            const auto next = p + tripoint_east;
+            om.ter_set(next, oter_id("road_ew"));
+            write_edge(p, next, arterial);
+        }
+        js.end_array();
+        js.end_object();
+        js.end_object();
+    }
+    om.unserialize(metadata, "urban pavement fixture");
+
+    mapgen_constructor scratch(MAPBUFFER_REGISTRY.get(dim));
+    const auto generate = [&](tripoint_om_omt tile) {
+        const auto p = absolute(tile);
+        scratch.reset_scratch_omt(p, ter_id("t_dirt"), f_null, tr_null);
+        auto dat = mapgendata(p, scratch, 0.0f, calendar::turn, nullptr, roads);
+        mapgen_road(dat);
+    };
+    const auto at = [&](int x, int y) { return scratch.ter(point_omt_ms{x, y}); };
+    generate(junction);
+    for (int x = 4; x < 20; ++x) { CHECK(at(x, 0) == t_pavement); }
+    CHECK(at(3, 0) == t_sidewalk);
+    CHECK(at(20, 0) == t_sidewalk);
+    CHECK(at(11, 23) == t_pavement_y);
+    CHECK(at(11, 12) == ter_id("t_pavement_y_solid_ew"));
+
+    generate(bend);
+    CHECK(at(4, 4) == t_pavement);
+    CHECK(at(3, 4) == t_sidewalk);
+    CHECK(at(4, 3) == t_sidewalk);
+
+    std::array<ter_id, 24> city_opening;
+    generate(city_edge);
+    for (int y = 0; y < 24; ++y) { city_opening[y] = at(23, y); }
+    generate(country);
+    for (int y = 3; y < 21; ++y) {
+        const auto expected = y == 11 || y == 12 ? ter_id("t_pavement_y_solid_ew") : t_pavement;
+        CHECK(city_opening[y] == expected);
+        CHECK(at(0, y) == expected);
+    }
+    CHECK(city_opening[2] == t_sidewalk);
+    CHECK(city_opening[21] == t_sidewalk);
+    CHECK(at(0, 2) != t_pavement);
+    CHECK(at(0, 21) != t_pavement);
+    CHECK(at(23, 2) == t_pavement);
+    CHECK(at(23, 21) == t_pavement);
+}
+
 TEST_CASE("mapgen filters vehicle footprints before placement", "[data][mapgen][roads]") {
     mapbuffer buffer;
     mapgen_constructor scratch(buffer);
@@ -463,9 +569,8 @@ TEST_CASE(
     CHECK(build(1) == east);
     CHECK(build(0) == west);
     const ter_id solid_yellow("t_pavement_y_solid_ew");
-    const bool trim_north = (branch >= 0 && !major_branch) || far_turn;
     for (const auto& edge : {west, east}) {
-        CHECK((edge.front() == t_pavement) == !trim_north);
+        CHECK(edge.front() == t_pavement);
         CHECK(edge.back() == t_pavement);
         for (int y = 1; y < 23; ++y) {
             CAPTURE(y);
@@ -478,6 +583,17 @@ TEST_CASE(
     }
     CHECK(west[5] == t_pavement);
     CHECK(east[5] == ter_id("t_pavement_w_ew"));
+
+    if (branch >= 0 && !major_branch) {
+        const auto pos = project_combine(areas[branch], sides[branch] + tripoint_north);
+        scratch.reset_scratch_omt(pos, ter_id("t_dirt"), f_null, tr_null);
+        auto dat = mapgendata(pos, scratch, 0.0f, calendar::turn, nullptr, roads);
+        mapgen_road(dat);
+        for (int x = 0; x < 24; ++x) {
+            CAPTURE(x);
+            CHECK((scratch.ter(point_omt_ms{x, 23}) == t_pavement) == (x >= 6 && x < 18));
+        }
+    }
 }
 
 // Production mapgen needs the active world's overmap and its recorded road classifications.
