@@ -47,6 +47,40 @@
   },
   {
     "type": "overmap_terrain",
+    "id": "robot_recycling_facility_west",
+    "copy-from": "generic_city_building",
+    "land_use": "industrial",
+    "name": "robot recycling facility",
+    "sym": "w",
+    "color": "light_blue",
+    "looks_like": "warehouse",
+    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
+    "access_openings": [ { "side": "north", "range": [ 6, 8 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "robot_recycling_facility_east",
+    "copy-from": "generic_city_building",
+    "land_use": "industrial",
+    "name": "robot recycling facility",
+    "sym": "w",
+    "color": "light_blue",
+    "looks_like": "warehouse",
+    "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
+    "access_openings": [ { "side": "north", "range": [ 7, 11 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "robot_recycling_facility_west_roof", "robot_recycling_facility_east_roof" ],
+    "copy-from": "generic_city_building_roof",
+    "land_use": "industrial",
+    "name": "robot recycling facility roof",
+    "sym": "w",
+    "color": "light_blue",
+    "looks_like": "warehouse_roof"
+  },
+  {
+    "type": "overmap_terrain",
     "id": [ "robotics_manufacturing_plant_NW", "robotics_manufacturing_plant_NC", "robotics_manufacturing_plant_SC" ],
     "copy-from": "warehouse",
     "name": "robotics manufacturing plant",

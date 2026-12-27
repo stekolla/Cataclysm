@@ -1890,6 +1890,17 @@
   },
   {
     "type": "city_building",
+    "id": "robot_recycling_facility",
+    "locations": [ "land" ],
+    "overmaps": [
+      { "point": [ 0, 0, 0 ], "overmap": "robot_recycling_facility_west_north" },
+      { "point": [ 1, 0, 0 ], "overmap": "robot_recycling_facility_east_north" },
+      { "point": [ 0, 0, 1 ], "overmap": "robot_recycling_facility_west_roof_north" },
+      { "point": [ 1, 0, 1 ], "overmap": "robot_recycling_facility_east_roof_north" }
+    ]
+  },
+  {
+    "type": "city_building",
     "id": "s_robotics_service",
     "locations": [ "land" ],
     "overmaps": [

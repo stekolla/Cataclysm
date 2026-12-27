@@ -59,6 +59,7 @@ assumes the default rate.
 | Automated logistics depot    | [Utility and security](#automated-logistics-depot)                                          | Hauler or cleaner (80%; 1–3)          |
 | Robotics service center      | Industrial utility (30%; at most 1)                                                         | Fixed: skitterbot, hauler, grocery    |
 | Robotics showroom            | Grocery (100%; 1–2), extra grocery (50%; 1), skitterbot (50%; 1), security android (10%; 1) | Skitterbot (30%; 1)                   |
+| Robot recycling facility     | Cleaner (75%; 1)                                                                            | Fixed: two grocery bots and a hauler  |
 | Robotics manufacturing plant | [Production and test platforms](#robotics-manufacturing-plant)                              | Civilian assembly rejects (100%; 3–6) |
 | Sewage treatment             | Cleaner (60%; 1–3)                                                                          | Cleaner (15%; 1)                      |
 | Office tower                 | Commercial security (30%; 1–2)                                                              | —                                     |
@@ -137,6 +138,17 @@ living room and kitchen, and consultation desks demonstrate how consumer robots 
 Two to four ordinary zombies share the store with live demonstration and security units.
 The locked retail stockroom rolls independently for an inactive grocery bot (65%) and skitterbot
 (35%). Consumer electronics and manuals round out the inventory, with little specialized salvage.
+
+### Robot recycling facility
+
+This two-tile industrial service site (`robot_recycling_facility`) strips discarded
+civilian robots instead of repairing or selling them. In the north rotation, a west
+dispatch door and a separate east freight entrance face the street. The west racks
+offer a tiny motor and sensor array without tools; a short wall screens the racks
+from the receiving bay. The processing line links heavier wrecks and teardown
+benches to sorted material bins and a metal compactor. Wrecks use ordinary item
+disassembly. The compactor accepts sorted metals, not intact robots, and the
+conveyor does not move items. A worker zombie can spawn in receiving (65%).
 
 ### Robotics manufacturing plant
 

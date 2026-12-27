@@ -1,0 +1,132 @@
+[
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": [ [ "robot_recycling_facility_west", "robot_recycling_facility_east" ] ],
+    "object": {
+      "rows": [
+        "aaaabbbbbbbaaaaaaaaaaaaaaaaaccccccccccccccccaaaa",
+        "aaaabbbbbbbaaaaaaaaaaaaaaaaaccccccccccccccccaaaa",
+        "aaaabbbbbbbaaaaaaaaaaaaaaaaaccccccccccccccccaaaa",
+        "aaaabbbbbbbaaaaaaaaaaaaaaaaaccccccccccccccccaaaa",
+        "aaaabbbbbbbaaaaaaaaaaaaaaaaaccccccccccccccccaaaa",
+        "aaaddedfdeeddddddddddddddddddddgggggdddddddddaaa",
+        "aaadhhhhhhhhdihhhhjjjdggggggggggggggggggggggdaaa",
+        "aaadhhhhhhhhdhhhhhhhhdggggggggggggggggggggggdaaa",
+        "aaadhhhhhklhdhhhhhhhhdgggggggggggggggggmmmggdaaa",
+        "aaadhhhhhhnhdhhhhhhhhdggggggggggggggggggggggdaaa",
+        "aaadhhhhhhhhdddddoddddgggggggggggggggggggppgdaaa",
+        "aaaddddodddddgggggggggggggggggggggggggggggggdaaa",
+        "aaadggggggggdgggggggggggggggggqgggggggggggggdaaa",
+        "aaadgrggggggdgggggggggggggggggqggggqggggggggdaaa",
+        "aaadgrggggggdgggggggggggggggggqggggqggggggggdaaa",
+        "aaadgrggggggdgggggggggggggggggqggggqggggggggdaaa",
+        "aaadggggggggdgggggggggggggsggggggggqggggggggdaaa",
+        "aaadggggggggggggggtttugggtttugggggggggsgggggdaaa",
+        "aaadggggggvvwxxxxxxxxxxxxxxxxxxxxxxxuyyyggggdaaa",
+        "aaadgggvvgggggggggggggggggggggggggggggggggggdaaa",
+        "aaadgggggggggggggggggggggggggggggggggggggggzdaaa",
+        "aaaddddddddddddddddddddddddddddddddddddddddddaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "terrain": {
+        "a": "t_grass",
+        "b": "t_sidewalk",
+        "c": "t_pavement",
+        "d": "t_brick_wall",
+        "e": "t_window",
+        "f": "t_door_metal_c",
+        "g": "t_thconc_floor",
+        "h": "t_floor",
+        "i": "t_floor",
+        "j": "t_floor",
+        "k": "t_floor",
+        "l": "t_floor",
+        "m": "t_thconc_floor",
+        "n": "t_floor",
+        "o": "t_door_c",
+        "p": "t_thconc_floor",
+        "q": "t_pavement_y",
+        "r": "t_thconc_floor",
+        "s": "t_thconc_floor_olight",
+        "t": "t_thconc_floor",
+        "u": "t_thconc_floor",
+        "v": "t_thconc_floor",
+        "w": "t_recycler",
+        "x": "t_conveyor",
+        "y": "t_thconc_floor",
+        "z": "t_thconc_floor"
+      },
+      "furniture": {
+        "i": "f_sink",
+        "j": "f_locker",
+        "k": "f_chair",
+        "l": "f_desk",
+        "m": "f_warehouse_shelf",
+        "n": "f_filing_cabinet",
+        "p": "f_crate_c",
+        "r": "f_rack",
+        "t": "f_workbench",
+        "u": "f_crate_o",
+        "v": "f_recycle_bin",
+        "y": "f_table",
+        "z": "f_dumpster"
+      },
+      "place_items": [
+        { "x": [ 18, 20 ], "y": 17, "item": "tools_electronics", "chance": 45 },
+        { "x": [ 25, 27 ], "y": 17, "item": "tools_electronics", "chance": 45 }
+      ],
+      "place_item": [
+        { "x": 39, "y": 8, "item": "broken_grocerybot_busted", "chance": 100 },
+        { "x": 38, "y": 18, "item": "broken_haulerbot", "chance": 100 },
+        { "x": 26, "y": 17, "item": "broken_grocerybot", "chance": 100 },
+        { "x": 20, "y": 18, "item": "android_chassis", "chance": 100 },
+        { "x": 11, "y": 18, "item": "steel_chunk", "chance": 100 },
+        { "x": 8, "y": 19, "item": "plastic_chunk", "chance": 100 },
+        { "x": 7, "y": 19, "item": "wire", "chance": 100 },
+        { "x": 5, "y": 13, "item": "motor_tiny", "chance": 100 },
+        { "x": 5, "y": 14, "item": "sensor_module", "chance": 100 }
+      ],
+      "place_monster": [
+        { "x": [ 38, 41 ], "y": [ 11, 12 ], "monster": "mon_zombie", "chance": 65, "one_or_none": true },
+        { "x": 42, "y": 19, "monster": "mon_hazmatbot", "chance": 75, "one_or_none": true }
+      ],
+      "place_toilets": [ { "x": 13, "y": 8 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "om_terrain": [ [ "robot_recycling_facility_west_roof", "robot_recycling_facility_east_roof" ] ],
+    "object": {
+      "rows": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "terrain": { "a": "t_open_air", "b": "t_tar_flat_roof" }
+    }
+  }
+]
