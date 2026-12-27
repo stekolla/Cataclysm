@@ -8408,6 +8408,9 @@ void overmap::place_planned_uniques(
             specials.push_back(&entry);
         }
     }
+    constexpr std::array<std::string_view, 6> major_quest_sites{
+        "evac_center", "ranch_camp", "hub_01", "Necropolis", "Central Lab", "bandit_camp"};
+    constexpr int minimum_separation = 180;
     const auto priority = [](const overmap_special_placement* entry) {
         const auto& special = *entry->special_details;
         constexpr std::array<std::string_view, 8>
@@ -8597,10 +8600,22 @@ void overmap::place_planned_uniques(
             };
             const auto refugee_center = placed_site("evac_center");
             const auto id = std::string_view(special.id.str());
+            const bool major = std::ranges::contains(major_quest_sites, id);
+            auto separation_sites = std::vector<tripoint_abs_omt>();
+            if (major) {
+                for (const auto other : major_quest_sites) {
+                    if ((id == "ranch_camp" && other == "evac_center")
+                        || (id == "evac_center" && other == "ranch_camp")) {
+                        continue;
+                    }
+                    if (const auto site = placed_site(other)) {
+                        separation_sites.emplace_back(*site, 0);
+                    }
+                }
+            }
             const auto parent =
-                id == "Central Lab"           ? placed_site("hub_01")
-                : id == "Occupied Lumbermill" ? placed_site("ranch_camp")
-                : required && id != "bandit_camp"
+                id == "Occupied Lumbermill" ? placed_site("ranch_camp")
+                : id == "ranch_camp" || id == "Occupied Chem Lab"
                     ? refugee_center
                     : std::nullopt;
             const auto regional_rank = [&](point_abs_om area) {
@@ -8819,6 +8834,15 @@ void overmap::place_planned_uniques(
                         : std::min<std::ptrdiff_t>(optional_position_budget, std::ssize(candidates));
                 for (const auto& point : candidates | std::views::take(budget)) {
                     const auto origin = tripoint_om_omt(point, 0);
+                    if (!separation_sites.empty()) {
+                        const auto absolute = project_combine(position, origin);
+                        if (std::ranges::any_of(separation_sites, [&](const auto& other) {
+                                return trig_dist_squared(absolute, other)
+                                     < minimum_separation * minimum_separation;
+                            })) {
+                            continue;
+                        }
+                    }
                     if (spans && !city_limits.choose(origin)) { continue; }
                     for (const auto rotation : rotations) {
                         if (!special.is_rotatable() && rotation != om_direction::type::north) {
@@ -8947,17 +8971,21 @@ void overmap::place_planned_uniques(
                     }
                     const int trip =
                         parent ? planned_road_trip(routes, parent->raw(), road_point.raw()) : 0;
-                    int dispersion = 60;
-                    for (const auto& [other_area, placements] : plan.areas) {
-                        for (const auto& other : placements) {
-                            dispersion = std::min(
-                                dispersion,
-                                square_dist(target, project_combine(other_area, other.origin.xy())));
-                        }
-                    }
                     const int travel =
                         id == "ranch_camp" ? std::max({0, 30 - trip, trip - 80}) : trip / 4;
-                    site.score = 3 * access + travel - dispersion / 3;
+                    site.score = 3 * access + travel;
+                    if (!major) {
+                        int dispersion = 60;
+                        for (const auto& [other_area, placements] : plan.areas) {
+                            for (const auto& other : placements) {
+                                dispersion = std::min(
+                                    dispersion,
+                                    square_dist(target,
+                                                project_combine(other_area, other.origin.xy())));
+                            }
+                        }
+                        site.score -= dispersion / 3;
+                    }
                     if (id == "Occupied Lumbermill" && refugee_center) {
                         site.score +=
                             planned_road_trip(routes, refugee_center->raw(), road_point.raw()) / 8;

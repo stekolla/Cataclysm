@@ -30,6 +30,14 @@ normal search fails. `ON_DEMAND_UNIQUE` sites stay out of the regional plan: mis
 place them within the authored range and outside frozen border strips, but cannot relocate
 an existing unique.
 
+The Refugee Center, Tacoma, Hub 01, Necropolis, Central Lab, and Bandit Camp must be at
+least 180 overmap tiles apart, measured in a straight line between their placement
+origins, even across overmap boundaries. The Refugee Center and Tacoma are exempt from
+that pairwise minimum and keep their 30–80 tile road-trip preference. Hub 01 still has
+to meet its 240-tile quest range from the Refugee Center. The wider search for unresolved
+required sites can expand from 3×3 to 5×5 overmaps, subject to authored search restrictions;
+it never relaxes the minimum and reports required sites it cannot reserve.
+
 ## Road classes and physical connectivity
 
 **Arterials** carry intercity traffic, **collectors** provide secondary connections and
