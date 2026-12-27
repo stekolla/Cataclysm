@@ -1423,20 +1423,23 @@ void computer_session::action_emerg_ref_center() {
     std::vector<mission*> missions = ::get_avatar().get_active_missions();
     missions.insert(missions.end(), completed_missions.begin(), completed_missions.end());
 
-    const bool has_mission =
-        std::ranges::any_of(missions, [&mission_type, &mission_target](mission* mission) {
-            if (mission->get_type().id == mission_type) {
-                mission_target = mission->get_target();
-                return true;
-            }
-
-            return false;
-        });
-
-    if (!has_mission) {
+    const auto existing = std::ranges::find_if(missions, [&](const mission* job) {
+        return job->get_type().id == mission_type;
+    });
+    if (existing == missions.end()) {
         const auto mission = mission::reserve_new(mission_type, character_id());
         mission->assign(::get_avatar());
         mission_target = mission->get_target();
+    } else {
+        auto* job = *existing;
+        if (job->in_progress() && !job->has_target()) { mission_start::reveal_refugee_center(job); }
+        mission_target = job->get_target();
+    }
+    if (mission_target == overmap::invalid_tripoint) {
+        print_error(_("No refugee center address could be found."));
+        query_any(_("Press any key to continue…"));
+        reset_terminal();
+        return;
     }
 
     //~555-0164 is a fake phone number in the US, please replace it with a number that will not

@@ -375,6 +375,7 @@ void mission_start::reveal_refugee_center(mission* miss) {
     t.overmap_special = overmap_special_id("evac_center");
     t.mission_pointer = miss;
     t.search_range = 0;
+    t.z = 0;
     t.reveal_radius = 3;
 
     const std::optional<tripoint_abs_omt> target_pos = mission_util::assign_mission_target(t);

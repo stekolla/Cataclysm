@@ -1674,6 +1674,41 @@ TEST_CASE("unique_site_ledger_keeps_committed_coordinates", "[unit][overmap]") {
     CHECK(saved_origin == origin);
 }
 
+// Placement records the unique site's owner in the active world's dimension buffer.
+TEST_CASE(
+    "unique site lookups honor explicit layers and ranges", "[integration][overmap][mission]") {
+    const auto dim = dimension_id("test_unique_site_lookup");
+    const auto cleanup = on_out_of_scope([&] { unload_overmapbuffer_dimension(dim); });
+    auto& buffer = get_overmapbuffer(dim);
+    pocket_dimension_data pocket;
+    pocket.bounds.boundary_overmap_terrain = oter_str_id("pd_border");
+    pocket.bounds.min_bound = {0, 0, -1};
+    pocket.bounds.max_bound = {3 * OMAPX - 1, 2 * OMAPY - 1, 1};
+    buffer.set_pocket_info(pocket);
+    const point_abs_om area{2, 0};
+    auto batch = overmap_special_batch(area);
+    buffer.create_custom_overmap(area, batch);
+    const auto special = overmap_special_id("test_seeded_script_only");
+    const tripoint_om_omt destination{20, 20, 0};
+    REQUIRE_FALSE(
+        buffer.get(area)
+            .place_special(*special, destination, om_direction::type::north, city{}, false, true)
+            .empty());
+
+    const tripoint_abs_omt origin{20, 20, -1};
+    omt_find_params params;
+    params.existing_only = true;
+    params.types.emplace_back("test_seeded_reservation_marker", ot_match_type::type);
+    CHECK(buffer.find_unique_special(special, origin, params).empty());
+    params.search_layers = {0, 0};
+    params.search_range = {0, OMAPX};
+    CHECK(buffer.find_unique_special(special, origin, params).empty());
+    params.search_range = {0, 0};
+    const auto results = buffer.find_unique_special(special, origin, params);
+    REQUIRE_FALSE(results.empty());
+    CHECK(results.front() == project_combine(area, destination));
+}
+
 // Production road mapgen resolves settlement context through the target world's overmap buffer.
 TEST_CASE(
     "settlement_roadside_surfaces_join_at_road_tile_boundaries", "[integration][overmap][mapgen]") {

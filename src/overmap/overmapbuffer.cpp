@@ -1119,7 +1119,11 @@ auto overmapbuffer::find_unique_special(
     std::vector<tripoint_abs_omt> result;
     if (!owner) { return result; }
     const auto layers = params.search_layers.value_or(std::pair{origin.z(), origin.z()});
-    const int maximum = params.search_range.second ? params.search_range.second : OMAPX;
+    // The owner is known, so zero needs no default radius to bound a terrain search.
+    const int maximum = params.search_range.second;
+    const auto beyond_range = [maximum](int distance) {
+        return maximum != 0 && distance > maximum;
+    };
     const auto matches = [&](const overmap& om) {
         for (const auto& [tile, definition] : om.overmap_special_placements) {
             if (definition != id || tile.z() < layers.first || tile.z() > layers.second) {
@@ -1127,12 +1131,14 @@ auto overmapbuffer::find_unique_special(
             }
             const auto abs = project_combine(om.pos(), tile);
             const int distance = square_dist(abs.xy(), origin.xy());
-            if (distance < params.search_range.first || distance > maximum
+            if (distance < params.search_range.first || beyond_range(distance)
                 || (params.seen && om.seen(tile) != *params.seen)
                 || (!params.types.empty()
-                    && std::ranges::none_of(params.types, [&](const auto& type) {
-                           return is_ot_match(type.first, om.ter(tile), type.second);
-                       }))) {
+                    && std::ranges::none_of(
+                        params.types,
+                        [&](const auto& type) {
+                            return is_ot_match(type.first, om.ter(tile), type.second);
+                        }))) {
                 continue;
             }
             result.push_back(abs);
@@ -1147,7 +1153,7 @@ auto overmapbuffer::find_unique_special(
                 {0, corner.x() - origin.x(), origin.x() - corner.x() - OMAPX + 1});
             const int dy_to_map = std::max(
                 {0, corner.y() - origin.y(), origin.y() - corner.y() - OMAPY + 1});
-            if (std::max(dx_to_map, dy_to_map) > maximum) { continue; }
+            if (beyond_range(std::max(dx_to_map, dy_to_map))) { continue; }
             const auto* om = params.existing_only ? get_existing(area) : &get(area);
             if (om) { matches(*om); }
         }

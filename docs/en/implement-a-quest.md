@@ -26,6 +26,9 @@ Choose a goal that matches what the player must do, not merely the available tex
 For `MGOAL_KILL_MONSTERS`, keep all tagged targets in the same 12-by-12 submap. The goal
 counts targets when their submap loads, not when mission mapgen places them. For location
 targets, use the correct [overmap match](place-a-location-on-the-overmap.md#match-an-overmap-terrain).
+Specify `z` when a mission can start on a different layer than its destination. For a
+globally unique destination, a zero search range looks up the site's owner without a
+distance limit; it does not make on-demand placement unbounded.
 
 For stages that share a location or NPC, declare it in the mission's `targets` object, for
 example `"targets": { "workshop": "location", "engineer": "npc" }`. Register the location

@@ -232,6 +232,9 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
         if (!targets.empty()) { return params.random ? random_entry(targets) : targets.front(); }
         if (required_terminal) {
             add_msg(m_bad, _("No working mission terminal could be found."));
+        } else if (params.search_range == 0) {
+            debugmsg("Unable to find mission terrain %s in unique site %s.", params.overmap_terrain,
+                     id.str());
         } else {
             debugmsg("Unable to find mission terrain %s in unique site %s within %d tiles.",
                      params.overmap_terrain, id.str(), params.search_range);
